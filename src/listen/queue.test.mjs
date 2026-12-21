@@ -16,6 +16,9 @@ test('defaults: kirtan shuffles, paath and the rest keep their order', () => {
   assert.equal(Q.DEFAULT_END.kirtan, 'shuffle');
   assert.equal(Q.DEFAULT_END.paath, 'next');
   assert.equal(Q.DEFAULT_END.other, 'next');
+  assert.equal(Q.DEFAULT_END.karaoke, 'stop', 'karaoke starts with Shuffle off: the chosen Shabad plays, then it stops');
+  assert.equal(Q.onEnd(Q.DEFAULT_END.karaoke, { queue: list, current: list[1] }), null, 'nothing else starts by itself');
+  assert.equal(Q.onEnd('next', { queue: list, current: list[1] }).key, 'library:c', 'Play next, when chosen, moves on');
   assert.equal(Q.collectionOf('Kirtan and Shabads'), 'kirtan');
   assert.equal(Q.collectionOf('Nitnem and Paths'), 'paath');
   assert.equal(Q.collectionOf('Katha and Vichar'), 'other');
@@ -116,7 +119,8 @@ test('history: bounded and without immediate duplicates', () => {
 test('saved choices are checked', () => {
   assert.deepEqual(Q.parseModes(null), Q.DEFAULT_END);
   assert.deepEqual(Q.parseModes('{bad'), Q.DEFAULT_END);
-  assert.deepEqual(Q.parseModes('{"kirtan":"repeat","paath":"loop","other":3}'), { kirtan: 'repeat', paath: 'next', other: 'next' });
+  assert.deepEqual(Q.parseModes('{"kirtan":"repeat","paath":"loop","other":3}'), { kirtan: 'repeat', paath: 'next', karaoke: 'stop', other: 'next' });
+  assert.equal(Q.parseModes('{"karaoke":"next"}').karaoke, 'next', 'the karaoke choice is kept');
 });
 
 test('seek words say what they do, in seconds, and differ from track skipping', () => {
@@ -136,7 +140,10 @@ test('wiring: the player and the Kirtan library use the queue', () => {
   assert.match(now, /END_TEXT/);
   assert.doesNotMatch(now, /'play-back'|'play-forward'/, 'no arrow-only seek buttons');
   assert.match(view, /playList\(/, 'Kirtan library plays into a queue');
-  assert.match(view, /collection: 'kirtan'/);
+  assert.match(view, /startIn = \(e: KirtanEntry, collection: 'kirtan' \| 'karaoke' = 'kirtan'\)/, 'a tap plays the list as kirtan');
+  assert.match(view, /startIn\(e, 'karaoke'\)/, 'Sing starts the Shabad as karaoke: no shuffle');
+  assert.match(view, /current\.key !== it\.key \|\| collection !== 'karaoke'\) startIn\(e, 'karaoke'\)/, 'the same Shabad already playing as kirtan becomes karaoke too');
+  assert.match(provider, /if \(cur && cur.key === it.key && sameSource/, 'the same Shabad again carries on where it is');
 });
 
 test('repeat all: loops the list, Next and Previous wrap, failed ones are skipped', () => {

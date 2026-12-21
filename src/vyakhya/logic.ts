@@ -8,6 +8,8 @@
 // SECTIONS and NITNEM_ANGS are a copy of backend/vyakhya.js; the test checks that the two match.
 
 import type { ListenItem } from '../listen/logic';
+// The one style for a person's name (title, name, place in brackets ending in Wale; no 'Ji'), as on the Kirtan library.
+import { shownName } from '../../backend/ragidisplay.js';
 
 export type Scope = 'bani' | 'ang';
 export type Lang = 'pa' | 'hi' | 'en';
@@ -126,7 +128,7 @@ export function cleanItems(rows: unknown, sources: unknown): VyakhyaItem[] {
     if (s && str(s.hidden) === 'yes') return;
     const scope = r.scope === 'bani' || r.scope === 'ang' ? (r.scope as Scope) : null;
     const kind = r.kind === 'audio' || r.kind === 'text' ? r.kind : null;
-    const url = str(r.url), title = str(r.title), speaker = str(r.speaker), source = str(r.source);
+    const url = str(r.url), title = str(r.title), speaker = speakerName(str(r.speaker)), source = str(r.source);
     if (!scope || !kind || !title || !speaker || !source || !https(url.replace(/\{ang4?\}/g, '1'))) return;
     const baniId = num(r.baniId), angFrom = num(r.angFrom), angTo = num(r.angTo);
     if (scope === 'bani' && !baniId) return;
@@ -176,11 +178,31 @@ export const itemsFor = (items: VyakhyaItem[], t: Topic) =>
   t.baniId != null ? forBani(items, t.baniId) : t.from === t.to ? forAng(items, t.from!) : forRange(items, t.from!, t.to!);
 
 // ---------- filters ----------
-// One person once: 'Giani Thakur Singh', 'Giani Thakur Singh Ji' and 'Giani Thakur Singh (Patiala Wale)' are the same name in a list.
-export const speakerKey = (s: string) => s.normalize('NFC').toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w && w !== 'ji').join(' ');
+// One person once. A name's key drops case, punctuation, 'Ji' and the 'Wale' after a place, but keeps the place: two
+// people with the same name from different places ('Bhai X Singh (Ludhiane Wale)', 'Bhai X Singh (Delhi Wale)') stay
+// two people, and a bare name is not assumed to be one of them (backend/scripts/seed-vyakhya.js keeps the same rule).
+const PLACE_WORDS = new Set(['wale', 'vale', 'waale', 'vaale', 'wala', 'vala', 'walae', 'valae']);
+const nameWords = (s: string) => s.normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w && w !== 'ji' && !PLACE_WORDS.has(w)).join(' ');
+// The spellings the sources use for one known person, by key. Giani Thakur Singh is 'Giani Thakur Singh Ji' on
+// SikhLive.com, 'Giani Thakur Singh' on SikhNet Play and 'Giani Thakur Singh (Patiala wale)' on Gurmat Veechar (the
+// same katha of the same Giani; review, 14 Dec 2026).
+const SAME_PERSON: Record<string, string> = { 'giani thakur singh': 'giani thakur singh patiala' };
+export const speakerKey = (s: string) => { const k = nameWords(s); return SAME_PERSON[k] ?? k; };
+// The name a speaker is shown by: one name for a person in SAME_PERSON; any other name takes the Kirtan library's
+// style (backend/ragidisplay.js), or stays as it came when that style cannot read it.
+export const SPEAKER_NAMES: Record<string, string> = {
+  'giani thakur singh patiala': 'Giani Thakur Singh (Patiala Wale)',
+};
+export const speakerName = (raw: string) => {
+  const s = raw.replace(/\s+/g, ' ').trim();
+  return SPEAKER_NAMES[speakerKey(s)] || shownName(s) || s;
+};
 export const speakers = (items: VyakhyaItem[]) => {
   const byKey = new Map<string, string>();
-  for (const i of items) { const k = speakerKey(i.speaker); const have = byKey.get(k); if (!have || i.speaker.length < have.length) byKey.set(k, i.speaker); }
+  for (const i of items) {
+    const k = speakerKey(i.speaker), name = speakerName(i.speaker), have = byKey.get(k);
+    if (!have || (!SPEAKER_NAMES[k] && name.length < have.length)) byKey.set(k, name);
+  }
   return [...byKey.values()].sort((a, b) => a.localeCompare(b));
 };
 export const languages = (items: VyakhyaItem[]) => LANGUAGES.filter((l) => items.some((i) => i.language === l));
@@ -201,8 +223,9 @@ export type Series = { key: string; speaker: string; source: string; sourceUrl: 
 export function seriesOf(items: VyakhyaItem[]): Series[] {
   const out = new Map<string, Series>();
   for (const it of items.filter(playsInApp)) {
-    const key = `${it.speaker}\u0000${it.source}`;
-    const s = out.get(key) ?? { key, speaker: it.speaker, source: it.source, sourceUrl: it.sourceUrl, language: it.language, items: [] };
+    // One person once: spellings of the same name (speakerKey) are one series per source.
+    const key = `${speakerKey(it.speaker)}\u0000${it.source.toLowerCase()}`;
+    const s = out.get(key) ?? { key, speaker: speakerName(it.speaker), source: it.source, sourceUrl: it.sourceUrl, language: it.language, items: [] };
     s.items.push(it);
     out.set(key, s);
   }
@@ -210,6 +233,12 @@ export function seriesOf(items: VyakhyaItem[]): Series[] {
   for (const s of out.values()) s.items.sort((a, b) => (a.angFrom ?? 0) - (b.angFrom ?? 0) || a.title.localeCompare(b.title, 'en', { numeric: true }));
   return [...out.values()];
 }
+// The speaker picker: a person with recordings from two sources is two choices, so each says its source.
+export const seriesLabel = (s: Series, all: Series[]) =>
+  all.some((o) => o !== s && speakerKey(o.speaker) === speakerKey(s.speaker)) ? `${s.speaker} · ${s.source}` : s.speaker;
+// The series chosen for a topic: saved as the series key (older versions saved the speaker's name), else the first.
+export const pickSeries = (all: Series[], picked: string | undefined): Series | null =>
+  (picked ? all.find((x) => x.key === picked) ?? all.find((x) => speakerKey(x.speaker) === speakerKey(picked)) : undefined) ?? all[0] ?? null;
 // Recordings that open the source's own player (album and playlist pages).
 export const pageAudio = (items: VyakhyaItem[]) => items.filter((i) => i.kind === 'audio' && !isDirectAudio(i.url));
 export const written = (items: VyakhyaItem[]) => items.filter((i) => i.kind === 'text');

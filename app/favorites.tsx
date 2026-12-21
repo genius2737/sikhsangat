@@ -20,7 +20,7 @@ import FavFolders from '@/favourites/FavFolders';
 import { useFavFolders } from '@/favourites/FavSheet';
 import { kindOf, removeFromFavourites, routeFor } from '@/favourites/logic';
 import { useRadioRows } from '@/listen/hooks';
-import { allStations, stationGroups } from '@/radio/logic';
+import { allStations, stationGroups, stationIds } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 import { useRegroup } from '@/structure/tree';
 
@@ -86,7 +86,7 @@ export default function Favorites() {
     switch (kind) {
       case 'bani': {
         const title = NITNEM.find((x) => String(x.id) === v)?.title || baniName(Number(v)); // every BaniDB bani has an English name
-        return { key, kind, title, icon: 'bookmark', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
+        return { key, kind, title, icon: 'book-outline', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
       }
       case 'hukamnama': {
         // A dated item opens the shabad kept for that day. The bare key of very old versions has no date to go by.
@@ -105,24 +105,24 @@ export default function Favorites() {
       case 'src': {
         const to = parseReaderKey(key);
         if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
-        return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
+        return { key, kind: 'other', title: key, icon: 'heart-outline' };
       }
       case 'radio':
         // A station the owner has since hidden still opens Radio, which will not list it.
-        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => s.id === v)?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
+        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => stationIds(s).includes(v))?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
       case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).
-        if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'bookmark-outline' };
+        if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'heart-outline' };
         const to = routeFor(key);
-        const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
+        const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'heart-outline';
         // A Shabad saved by an older version kept BaniDB's spelling ("har gun baa(n)Te ||"): shown as plain words.
         const kept = state.favMeta[key]?.title || '';
         const title = kind === 'shabad' && /\(n\)|[a-z][A-Z]|\|/.test(kept) ? plainRoman(kept) || kept : kept;
         return { key, kind, title: title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
-        return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
+        return { key, kind: 'other', title: key, icon: 'heart-outline' };
     }
   };
 
