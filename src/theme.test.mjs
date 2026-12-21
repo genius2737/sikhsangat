@@ -4,16 +4,31 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
-import { accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, edge, light, polishDark, polishLight, radius, raised, tileArch, type } from './theme.ts';
+import { AA_TEXT, accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, edge, light, polishDark, polishLight, radius, raised, TEXT_ON, tileArch, type } from './theme.ts';
 
-for (const [mode, p] of [['light', light], ['dark', dark]]) {
-  const text = [['ink', 'bg'], ['ink', 'card'], ['ink', 'reader'], ['ink', 'sunk'], ['ink', 'sand'], ['ink', 'mint'], ['sub', 'bg'], ['sub', 'card'],
-    ['sub', 'sunk'], ['sub', 'sand'], ['icon', 'bg'], ['icon', 'card'], ['onPrimary', 'primary'], ['onAccent', 'accent'], ['onNavy', 'navy'],
-    ['onNavySub', 'navy'], ['accent', 'navy'], ['danger', 'bg']];
-  for (const [fg, bg] of text) assert.ok(contrast(p[fg], p[bg]) >= 4.5, `${mode}: ${fg} on ${bg} is ${contrast(p[fg], p[bg]).toFixed(2)}`);
-  assert.ok(contrast(p.artLine, p.bg) >= 3, `${mode}: illustration line`);
+// Every text-on-surface pair the theme defines (TEXT_ON) reaches 4.5:1 (WCAG AA, normal text) in all four palettes,
+// with the design's accent and with any accent an admin may pick: words on the gold fill, gold words on navy, icons
+// used as small text, and every text colour on the gold wash.
+assert.equal(AA_TEXT, 4.5);
+const ACCENTS = [DEFAULT_ACCENT, '#8B0000', '#FFFF00', '#0066CC', '#2E7D32', '#808080', '#D4A017', '#C26A0A', '#FF6600', '#E91E63', '#00BCD4',
+  '#9C27B0', '#795548', '#FFFFFF', '#000000', '#12303F', '#F5EFE4'];
+for (let i = 0; i < 200; i++) ACCENTS.push('#' + ((i * 2654435761) >>> 8 & 0xffffff).toString(16).padStart(6, '0').toUpperCase());
+const BASES = [['light', light, false], ['dark', dark, true], ['polish light', polishLight, false], ['polish dark', polishDark, true]];
+let pairs = 0;
+for (const [mode, base, isDark] of BASES) {
+  for (const accent of ACCENTS) {
+    const p = accentPalette(base, isDark, accent);
+    for (const [fg, surfaces] of Object.entries(TEXT_ON)) for (const bg of surfaces) {
+      const c = contrast(p[fg], p[bg]); pairs++;
+      assert.ok(c >= AA_TEXT, `${mode}, accent ${accent}: ${fg} ${p[fg]} on ${bg} ${p[bg]} is ${c.toFixed(2)}:1`);
+    }
+    // Words on the gold are the dark navy ink, never white (review: white on marigold was 2.5:1).
+    assert.notEqual(p.onAccent, '#FFFFFF', `${mode}, accent ${accent}: words on the gold fill are navy`);
+    if (isDark) assert.notEqual(p.onPrimary, '#FFFFFF', `${mode}, accent ${accent}: words on the gold main button are navy`);
+    assert.ok(contrast(p.artLine, p.bg) >= 3, `${mode}: illustration line`);
+  }
 }
-console.log('ok  : text pairs reach 4.5:1 in light and dark');
+console.log(`ok  : ${pairs} text pairs reach 4.5:1 in four palettes with ${ACCENTS.length} accents`);
 
 // Design polish palettes (job 122): the brief's pairs. #566878 is for cream, never navy; navy uses #A9B8C2.
 for (const [mode, p] of [['polish light', polishLight], ['polish dark', polishDark]]) {
@@ -23,6 +38,25 @@ for (const [mode, p] of [['polish light', polishLight], ['polish dark', polishDa
 }
 assert.equal(polishLight.sub, '#566878'); assert.equal(polishDark.sub, '#A9B8C2'); assert.equal(polishLight.onNavySub, '#A9B8C2');
 console.log('ok  : polish palettes reach 4.5:1');
+
+// Gold ornament, illustration colours and surface colours are never used as text in the app's screens and parts
+// (the theme says which pair is text), and screens write no colour literal for text.
+{
+  const { readdirSync, statSync } = await import('node:fs');
+  const root = new URL('..', import.meta.url);
+  const SKIP = /^(app\/sing|src\/sing|src\/calendar)\//; // owned by other work; calendar dots are checked below
+  const files = [];
+  const walk = (rel) => { for (const n of readdirSync(new URL(rel, root))) { const r = `${rel}/${n}`; if (statSync(new URL(r, root)).isDirectory()) walk(r); else if (/\.tsx$/.test(n) && !SKIP.test(r)) files.push(r); } };
+  walk('app'); walk('src');
+  const bad = [];
+  for (const f of files) {
+    const src = readFileSync(new URL(f, root), 'utf8');
+    for (const m of src.matchAll(/[^a-zA-Z]color: *(t|th)\.(gold|artLine|artFill2?|artSky|edge|track|sand|mint|bg|card|reader|sunk)\b/g)) bad.push(`${f}: text in ${m[1]}.${m[2]}`);
+    for (const m of src.matchAll(/[^a-zA-Z]color: *['"](#[0-9A-Fa-f]{3,8}|white|black)['"]/g)) bad.push(`${f}: text colour literal ${m[1]}`);
+  }
+  assert.deepEqual(bad, [], 'text colours come from the theme pairs');
+  console.log(`ok  : ${files.length} screen files take text colours from the theme`);
+}
 
 // Job 217: the light theme is cream and navy; event dots show (3:1) on the page and the card in both modes.
 assert.equal(light.bg, '#F5EFE4'); assert.equal(light.ink, '#12303F');

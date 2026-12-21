@@ -61,6 +61,9 @@ paper card.
 Cream paper and deep navy ink carry the page. Soft gold is for the one main action, the chosen state and
 ornament. Deep gold is for icons. Sage and gold washes mark a quiet band. Dark mode is night navy with parchment ink
 (not pure white), for reading before dawn. Gold is never body text. The admin's accent colour still applies.
+Every text colour has the surfaces it may sit on (`TEXT_ON` in `src/theme.ts`), and each of those pairs reaches 4.5:1
+in light, dark and both polish palettes, with any admin accent: words on a gold fill are the navy ink, never white;
+secondary text on navy is `onNavySub`, never `sub`; icons used as small text reach 4.5:1 too.
 
 ## Typography
 
