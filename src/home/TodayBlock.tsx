@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Button, GText, Pill, SectionTitle, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { NITNEM } from '@/data/nitnem';
@@ -24,15 +24,18 @@ export default function TodayBlock() {
   const words = useChromeLang();
   // `date` is the Hukamnama's own day: an earlier day (today's not here yet, or offline) is named by its date, never as today's.
   const [line, setLine] = useState<{ text: string; ang: number | null; date: string } | 'loading' | 'none'>('loading');
+  // A shared link has Home hidden under it: ask for the Hukamnama only once Home has been looked at.
+  const [seen, setSeen] = useState(false);
+  useFocusEffect(useCallback(() => { setSeen(true); }, []));
   useEffect(() => {
-    if (!on('hukamnama')) return;
+    if (!seen || !on('hukamnama')) return;
     let live = true;
     setLine('loading');
     loadCurrent(serverOn)
       .then((c) => { const text = firstLine(c.day.lines); if (live) setLine(text ? { text, ang: c.day.ang, date: c.day.date } : 'none'); })
       .catch(() => { if (live) setLine('none'); });
     return () => { live = false; };
-  }, [serverOn, on('hukamnama')]);
+  }, [seen, serverOn, on('hukamnama')]);
 
   const morning = amritvelaOrder(NITNEM);
   const open = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
