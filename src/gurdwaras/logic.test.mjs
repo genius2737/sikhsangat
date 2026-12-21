@@ -5,6 +5,7 @@ import {
   CACHE_MS, FinderError, GEOCODE_TIMEOUT_MS, GURDWARA_NAME_RE, LOCATE_TIMEOUT_MS, LOCATION_NOTICE, MIN_ATTEMPT_MS, OVERPASS, SEARCH_LIMIT_MS,
   SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, formatKm,
   geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
+  contactOf, hoursOf, langarOf, readableHours, LANGAR_SERVED,
 } from './logic.ts';
 import { readFileSync } from 'node:fs';
 const amritsar = JSON.parse(readFileSync(new URL('./fixtures/amritsar.json', import.meta.url), 'utf8'));
@@ -265,6 +266,54 @@ if (process.argv.includes('--live')) {
     assert.ok(list.length >= 2);
   });
 }
+await test('round 3: the address uses every addr:* tag that is there, and nothing else', () => {
+  assert.equal(addressOf({ 'addr:street': 'GT Road', 'addr:city': 'Phagwara', 'addr:district': 'Kapurthala', 'addr:state': 'Punjab', 'addr:postcode': '144401' }), 'GT Road, Phagwara, Kapurthala, Punjab, 144401');
+  assert.equal(addressOf({ 'addr:place': 'Model Town', 'addr:city': 'Ludhiana', 'addr:district': 'Ludhiana' }), 'Model Town, Ludhiana', 'a district that repeats the town is not said twice');
+  assert.equal(addressOf({ 'addr:hamlet': 'Chak 12', 'addr:state': 'Punjab' }), 'Chak 12, Punjab');
+  assert.equal(addressOf({ name: 'Gurdwara', 'addr:country': 'IN' }), '', 'no address tag, no address');
+});
+
+await test('round 3: phone from phone, contact:phone, contact:mobile or mobile; website from website or contact:website', () => {
+  assert.equal(contactOf({ 'contact:mobile': '+91 98140 12345' }).phone, '+91 98140 12345');
+  assert.equal(contactOf({ mobile: '+91 98140 12345' }).phone, '+91 98140 12345');
+  assert.equal(contactOf({ phone: '+44 20 8574 4311', 'contact:mobile': '+44 7700 900000' }).phone, '+44 20 8574 4311', 'phone comes first');
+  assert.deepEqual(contactOf({}), { phone: '', website: '' });
+});
+
+await test('round 3: opening_hours read out in plain words, and anything unusual shown exactly as the map has it', () => {
+  assert.equal(readableHours('Mo-Su 05:00-21:00'), 'Every day: 05:00 to 21:00');
+  assert.equal(readableHours('05:00-21:00'), 'Every day: 05:00 to 21:00', 'no days means every day');
+  assert.equal(readableHours('Mo-Fr 09:00-17:00; Sa,Su off'), 'Mon to Fri: 09:00 to 17:00; Sat, Sun: closed');
+  assert.equal(readableHours('Mo-Su 4:30-12:00, 16:00-21:30'), 'Every day: 04:30 to 12:00 and 16:00 to 21:30');
+  assert.equal(readableHours('Su,PH 08:00-13:00'), 'Sun, Public holidays: 08:00 to 13:00');
+  assert.equal(readableHours('Open all day, every day'), 'Open all day, every day');
+  for (const odd of ['sunrise-sunset', 'Mo-Su 05:00-21:00 "Langar"', 'Mo-Fr', 'Jan-Mar 09:00-17:00', 'by appointment']) assert.equal(readableHours(odd), odd, odd);
+  assert.equal(readableHours(''), '');
+  assert.equal(hoursOf({ opening_hours: '24/7' }), 'Open all day, every day');
+  assert.equal(hoursOf({ service_times: 'Su 10:00-13:00' }), 'Su 10:00-13:00', 'service times when there are no opening hours');
+  assert.equal(hoursOf({}), '', 'no tag, no timings');
+});
+
+await test('round 3: langar only when a langar tag says so (never assumed for a Gurdwara)', () => {
+  assert.equal(langarOf({ langar: 'yes' }), LANGAR_SERVED);
+  assert.equal(langarOf({ langar: 'no' }), '');
+  assert.equal(langarOf({ amenity: 'place_of_worship', religion: 'sikh' }), '');
+  assert.equal(langarOf({ langar: 'Mo-Su 11:00-15:00' }), 'Langar: Mo-Su 11:00-15:00');
+  const [p] = parseOverpass({ elements: [{ type: 'node', id: 9, lat: 31.62, lon: 74.88, tags: { name: 'Gurdwara Sahib', amenity: 'place_of_worship', religion: 'sikh' } }] }, { lat: 31.6, lon: 74.9 });
+  assert.equal(p.langar, '');
+  assert.equal(p.hours, '');
+});
+
+await test('round 3: the card shows the address, timings, langar, Directions and Contact, each only when there is something to show', () => {
+  const card = readFileSync(new URL('./PlaceCard.tsx', import.meta.url), 'utf8');
+  assert.match(card, /\{p\.address \?/);
+  assert.match(card, /if \(!hours && !p\.langar\) return null/);
+  assert.match(card, /const contact = details && \(!!p\.phone \|\| !!website\)/);
+  assert.match(card, /openLink\(directionsUrl\(p\)/, 'directions open inside the app');
+  assert.match(card, /openLink\(p\.website!/, 'the website opens inside the app');
+  assert.doesNotMatch(card, /Linking|tel:/, 'the phone number is text, never the dialler');
+});
+
 await test('the location notice names every server the rounded location can go to (audit M11)', () => {
   for (const u of OVERPASS) assert.ok(LOCATION_NOTICE.includes(new URL(u).host), u);
   assert.match(LOCATION_NOTICE, /not saved/);

@@ -15,6 +15,9 @@ export type NamesPage = { total: number; names: BabyName[]; letters: Record<stri
 export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 // The 35 letters of the Gurmukhi alphabet in their usual order.
 export const AKHAR = ['ੳ', 'ਅ', 'ੲ', 'ਸ', 'ਹ', 'ਕ', 'ਖ', 'ਗ', 'ਘ', 'ਙ', 'ਚ', 'ਛ', 'ਜ', 'ਝ', 'ਞ', 'ਟ', 'ਠ', 'ਡ', 'ਢ', 'ਣ', 'ਤ', 'ਥ', 'ਦ', 'ਧ', 'ਨ', 'ਪ', 'ਫ', 'ਬ', 'ਭ', 'ਮ', 'ਯ', 'ਰ', 'ਲ', 'ਵ', 'ੜ'];
+// The letters the letter filter offers: every letter a Punjabi name can begin with. ਙ, ਞ, ਣ and ੜ never begin a word,
+// so they are left out. Letters with no names in the list yet still show (quieter), so the row is always the same.
+export const NAME_AKHAR = AKHAR.filter((l) => !['ਙ', 'ਞ', 'ਣ', 'ੜ'].includes(l));
 export const PAGE = 50;
 // Shortlisted names live in the shared favourites list under this key.
 export const favKey = (id: string) => `name:${id}`;
@@ -43,6 +46,19 @@ export function akharOf(gurmukhi: string): string {
   }
   return '';
 }
+// Naam Karan: the first letter of the first line of the Hukamnama that is Gurbani, after the raag and mahalla headings
+// and the Mool Mantar opening (lines marked `heading` by src/dailyhukamnama/logic.ts isHeading). A vowel counts as its
+// carrier (ਆ is ਅ). Returns that letter and the line it came from (BaniDB text, unchanged), or null.
+export function hukamLetter(lines: readonly { gurmukhi: string; heading: boolean }[]): { letter: string; line: string } | null {
+  for (const l of lines) {
+    const line = String(l?.gurmukhi || '').normalize('NFC').trim();
+    if (!line || l.heading || line.startsWith('ੴ')) continue;
+    const letter = akharOf(line);
+    if (letter) return { letter, line };
+  }
+  return null;
+}
+
 // Harjeet / Harjit, Jasvir / Jasweer give the same key, so a search finds either spelling.
 export function romanKey(name: string): string {
   return String(name || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')

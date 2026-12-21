@@ -42,16 +42,18 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             {DEBUG && n.review === 'needs review' ? (
               <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>The spelling and meaning are still to be checked by a Punjabi speaker.</Text>
             ) : null}
-            {n.origin || n.letter ? (
+            {/* Where the name comes from, as the list has it. The list holds no Gurbani line or Ang for a name, so none is
+                shown (none is made up); the first letter for Naam Karan has its own line. */}
+            {n.origin ? (
               <View style={{ marginTop: 20 }}>
                 <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>Where it comes from</Text>
-                {n.origin ? <P style={{ marginTop: 4 }}>{n.origin}</P> : null}
-                {n.letter ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }} accessible accessibilityLabel={`First letter ${n.letter}, for Naam Karan`}>
-                    <Text style={[type.small, { color: t.sub }]}>First letter, for Naam Karan:</Text>
-                    <GText size={22}>{n.letter}</GText>
-                  </View>
-                ) : null}
+                <P style={{ marginTop: 4 }}>{n.origin}</P>
+              </View>
+            ) : null}
+            {n.letter ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 }} accessible accessibilityLabel={`First letter ${n.letter}, for Naam Karan`}>
+                <Text style={[type.small, { color: t.sub }]}>First letter, for Naam Karan:</Text>
+                <GText size={22}>{n.letter}</GText>
               </View>
             ) : null}
             {n.pronunciation ? (
