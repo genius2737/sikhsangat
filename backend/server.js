@@ -462,7 +462,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gutkas_pothi', label: 'Feature: Gutkas and Pothi Sahib (one home for Nitnem, every bani BaniDB lists, Amrit Keertan and the pothis, with search; replaces the Kirtan Pothi tile in More)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_affirmations', label: 'Feature: Subliminal Affirmation (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirmations', label: 'Feature: Gentle reminders (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_everywhere', label: 'Feature: Background affirmations on every screen (faint lines from your own list, with a photosensitivity notice; never over Gurbani text, kirtan or text boxes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bg_voice', label: 'Feature: Background voice for affirmations (a calm voice at a low audible volume, only after the person presses Start; Run all day on Android; needs Background affirmations on every screen)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_edit', label: 'Feature: Change affirmation lists (edit, reorder, add, duplicate and reset the ready lists and your own; safety limits cannot be changed)', type: 'select', options: ['on', 'off'] },

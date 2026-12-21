@@ -55,10 +55,13 @@ const D: Record<string, { pa: string; hi: string }> = {
   '{n}% read': { pa: '{n}% ਪੜ੍ਹਿਆ', hi: '{n}% पढ़ा' },
   // More: group titles
   'Gurbani': { pa: 'ਗੁਰਬਾਣੀ', hi: 'गुरबाणी' },
-  'Listen and watch': { pa: 'ਸੁਣੋ ਅਤੇ ਵੇਖੋ', hi: 'सुनें और देखें' },
-  'Stories and history': { pa: 'ਸਾਖੀਆਂ ਅਤੇ ਇਤਿਹਾਸ', hi: 'साखियाँ और इतिहास' },
-  'Learning and family': { pa: 'ਸਿੱਖਿਆ ਅਤੇ ਪਰਿਵਾਰ', hi: 'सीखना और परिवार' },
-  'Your app': { pa: 'ਤੁਹਾਡੀ ਐਪ', hi: 'आपका ऐप' },
+  // More: the seven sections (round 3, 21 Dec 2026). New drafts, not checked by a native reader ('Listen' is above).
+  'Gurbani and reading': { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਪਾਠ', hi: 'गुरबाणी और पाठ' },
+  'Katha and videos': { pa: 'ਕਥਾ ਅਤੇ ਵੀਡੀਓ', hi: 'कथा और वीडियो' },
+  'Learn': { pa: 'ਸਿੱਖੋ', hi: 'सीखें' },
+  'Sikh history and life': { pa: 'ਸਿੱਖ ਇਤਿਹਾਸ ਅਤੇ ਜੀਵਨ', hi: 'सिख इतिहास और जीवन' },
+  'Your things': { pa: 'ਤੁਹਾਡੀਆਂ ਚੀਜ਼ਾਂ', hi: 'आपकी चीज़ें' },
+  'Help and about': { pa: 'ਮਦਦ ਅਤੇ ਜਾਣਕਾਰੀ', hi: 'मदद और जानकारी' },
   // More: tiles and their lines
   'Read by Ang': { pa: 'ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ', hi: 'अंग के अनुसार पढ़ें' },
   'Granths': { pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ' },

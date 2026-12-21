@@ -12,6 +12,7 @@ import { ArchCrown, Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
+import { lineStarts, roughLine } from '@/library/roughFollow';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
   LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, timingsId, tr,
@@ -34,8 +35,9 @@ import { isDeadHere } from '@/links/useWebDead';
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
 // with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
 // named; the text from BaniDB in Gurmukhi with Punjabi, English or Hindi; and the archive of earlier days.
-// Karaoke: lines light in time when the day has grade A or B line timings and its audio plays here; otherwise
-// Follow along lights one line at a time at a reading pace. If the audio fails, the text stays.
+// Karaoke: lines light in time when the day has grade A or B line timings and its audio plays here. While the audio
+// plays without timings, the line moves with it, estimated from how far it has played (src/library/roughFollow.ts).
+// Otherwise Follow along lights one line at a time at a reading pace. If the audio fails, the text stays.
 const PREFS_KEY = 'sangat-saathi:daily-hukamnama:v1';
 const TICK_MS = 200;
 const meaningFace = { fontFamily: fonts.body, fontSize: 17, lineHeight: GURMUKHI_LINE(17) };
@@ -69,10 +71,11 @@ function useFollow(day: HukamDay | null) {
     }, TICK_MS);
     return () => clearInterval(h);
   }, [running, end]);
+  const stop = useCallback(() => { setRunning(false); setMs(-1); }, []);
   const toggle = () => { if (running) { setRunning(false); setMs(-1); } else { since.current = Date.now(); setMs(0); setRunning(true); } };
   const setWpm = (n: number) => { const next = clampWpm(n); if (running && ms >= 0) since.current = Date.now() - Math.round(ms * (wpm / next)); setWpmState(next); };
   const k = running && ms >= 0 ? lineAt(schedule, ms) : -1;
-  return { running, toggle, wpm, setWpm, active: k >= 0 && steps[k] ? steps[k].i : -1 };
+  return { running, toggle, stop, wpm, setWpm, active: k >= 0 && steps[k] ? steps[k].i : -1 };
 }
 
 export default function DailyHukamnama() {
@@ -138,14 +141,21 @@ export default function DailyHukamnama() {
   // ---------- karaoke ----------
   const timings = useMemo(() => (day && day.timings ? parseKirtanLines(day.timings, timingsId(day.date)) : null), [day]);
   const index = useMemo(() => (day ? lineIndex(day.lines) : new Map<number, number>()), [day]);
-  const mode = karaokeMode(!!timings, playing('hukamnama') && !failed);
+  const mode = karaokeMode(!!timings, playing('hukamnama') && !failed, listen.duration);
   const follow = useFollow(day);
+  // Without timings, every line (the heading too, which is read aloud) gets its share of the recording by its letters.
+  const starts = useMemo(() => (day ? lineStarts(day.lines.map((l) => l.gurmukhi)) : null), [day]);
+  // The audio leads once it plays: the reading-pace clock stops, so two guides never disagree.
+  const stopFollow = follow.stop;
+  useEffect(() => { if (mode !== 'follow') stopFollow(); }, [mode, stopFollow]);
   let active = -1, lit = false;
   if (mode === 'timed' && timings) {
     const v = kirtanAt(timings, listen.currentTime);
     const occ = v.current >= 0 ? timings.sequence[v.current] : null;
     active = occ ? index.get(occ.lineId) ?? -1 : -1;
     lit = v.lit;
+  } else if (mode === 'rough' && starts) {
+    active = roughLine(starts, listen.currentTime, listen.duration); // an estimate: a wash, never the gold "being read" edge
   } else if (follow.active >= 0) { active = follow.active; lit = true; }
 
   // Settings > Display: the Gurbani size, translation size and line spacing. While it is off the page is as it was.
@@ -226,6 +236,14 @@ export default function DailyHukamnama() {
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: MIN_TOUCH }}>
                 <Icon name="musical-notes" size={20} color={t.icon} />
                 <Text style={[typo('label', tr('karaoke', lang)), { color: t.ink, flexShrink: 1 }]}>{tr('karaoke', lang)}</Text>
+              </View>
+            ) : mode === 'rough' ? (
+              <View style={{ gap: 4, alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: MIN_TOUCH }}>
+                  <Icon name="volume-high" size={20} color={t.icon} />
+                  <Text style={[typo('label', tr('rough', lang)), { color: t.ink, flexShrink: 1 }]}>{tr('rough', lang)}</Text>
+                </View>
+                <Text style={[typo('small', tr('roughHint', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('roughHint', lang)}</Text>
               </View>
             ) : (
               <View style={{ gap: 8 }}>
