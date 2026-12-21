@@ -6,9 +6,14 @@
 //   PRIMARY "Nanakshahi (2003)": the original Nanakshahi solar calendar for its fixed days. Days it keeps lunar
 //     (Guru Nanak Dev Ji's Prakash Purab, Bandi Chhor Divas, Hola Mohalla) and the monthly days are computed.
 //   ALT "SGPC jantri (Bikrami)": the lunar tithi or Bikrami solar date most Gurdwaras in Punjab follow today.
-// When the two give different days, the row uses PRIMARY, names the ALT date in its note and is marked "needs review",
-// so a granthi can confirm which day the sangat keeps.
+// When the two give different days for a Gurpurab or other fixed day, the row uses PRIMARY, names the ALT date in its
+// note and is marked "needs review", so a granthi can confirm which day the sangat keeps. Sangrand is different: the
+// Nanakshahi and Bikrami months start on different days by design, so its row names the Bikrami day without a review.
+// A row is `checked: yes` only when the published jantri days kept in scripts/calendar/jantri.mjs give that same day
+// and nothing else about it needs review; every other row stays "Date to be verified" until the owner confirms it.
 
+import { LUNAR_DAYS, MONTHLY as JANTRI_MONTHLY, SGPC_DAYS } from './jantri.mjs';
+import { monthLabel, monthLabelGurmukhi } from '../../src/review/sangrand.ts';
 import { MONTHS, MONTHS_GURMUKHI, addDays, buildDays, dayNumber, elongation, findLunar, findSolar, lunarOfTithi, nanakshahiDate, sunrise, sunset, ymdKey } from '../../src/calendar/astro.ts';
 
 export const PRIMARY = 'Nanakshahi (2003)';
@@ -202,6 +207,8 @@ function closeCall(rule, day) {
 }
 
 const inYear = (d, y) => d.y === y;
+const rowId = (y, key) => `c${String(y).slice(2)}-${key}`;
+const CHECKED = (y) => `Checked: the published SGPC jantri for ${y} gives this day.`;
 const near = (a, b) => Math.abs(dayNumber(a) - dayNumber(b));
 
 // All rows for the given Gregorian years, in the dashboard's event format.
@@ -211,7 +218,7 @@ export function generate(years) {
   const byKey = new Map(days.map((d) => [d.key, d]));
   const rows = [];
   const add = (y, key, row) => {
-    const base = `c${String(y).slice(2)}-${key}`;
+    const base = rowId(y, key);
     let id = base, n = 2;
     while (rows.some((r) => r.id === id)) id = `${base}-${n++}`;
     rows.push({ id, ...row });
@@ -235,19 +242,26 @@ export function generate(years) {
         }
         if (closeCall(e.primary, day)) review ||= 'The moment that sets this day is close to sunrise, so some calendars may show the day next to it.';
         if (review) lines.push(`Needs review: ${review} Please ask your Gurdwara or a granthi which day your sangat keeps.`);
-        add(y, e.key, { date: ymdKey(p), title: e.t[0], gurmukhi: e.t[1], category: e.cat, note: lines.join('\n'), checked: 'no', review: review ? 'needs review' : '' });
+        const id = rowId(y, e.key), date = ymdKey(p);
+        const checked = !review && (LUNAR_DAYS[id] === date || SGPC_DAYS[id] === date);
+        if (checked) lines.push(CHECKED(y));
+        add(y, e.key, { date, title: e.t[0], gurmukhi: e.t[1], category: e.cat, note: lines.join('\n'), checked: checked ? 'yes' : 'no', review: review ? 'needs review' : '' });
       }
     }
 
-    // Sangrand: the Nanakshahi (2003) month start, with the Bikrami solar Sangrand as the other date.
+    // Sangrand: the Nanakshahi (2003) month start, with the Bikrami solar Sangrand as the other date. The two months
+    // start on different days by design (the Bikrami one moves with the Sun), so that alone is no reason for a review:
+    // the note names both days, and the app shows both (src/calendar/logic.ts calendarOf). The row is checked when the
+    // jantri's Bikrami Sangrand is the Bikrami day we give; its own day is the fixed 2003 month start.
     for (let m = 0; m < 12; m++) {
       const p = nanakshahiDate(m, 1, y);
       const a = findSolar(days, m, 1).sort((x, z) => near(x, p) - near(z, p))[0];
       const differs = a && near(a, p) > 0;
       const lines = [SANGRAND_ABOUT(m), '', `Date rule: 1 ${MONTHS[m]} of the ${PRIMARY} calendar.`,
         differs ? `Other date: ${pretty(a)} in the ${ALT}, when the sun enters the next sign of the zodiac.` : `The ${ALT} gives the same day.`];
-      if (differs) lines.push('Needs review: The calendars differ on this day. Please ask your Gurdwara or a granthi which day your sangat keeps.');
-      add(y, `sangrand-${String(m + 1).padStart(2, '0')}`, { date: ymdKey(p), title: `Sangrand: ${MONTHS[m]}`, gurmukhi: `ਸੰਗਰਾਂਦ: ${MONTHS_GURMUKHI[m]}`, category: 'Sangrand', note: lines.join('\n'), checked: 'no', review: differs ? 'needs review' : '' });
+      const checked = !!a && JANTRI_MONTHLY.Sangrand.includes(ymdKey(a));
+      if (checked) lines.push(`Checked: the published SGPC jantri for ${a.y} gives the same Bikrami Sangrand.`);
+      add(y, `sangrand-${String(m + 1).padStart(2, '0')}`, { date: ymdKey(p), title: `Sangrand of ${monthLabel(m, 'nanakshahi')}`, gurmukhi: `${monthLabelGurmukhi(m, 'nanakshahi')} ਦੀ ਸੰਗਰਾਂਦ`, category: 'Sangrand', note: lines.join('\n'), checked: checked ? 'yes' : 'no', review: '' });
     }
 
     // Puranmashi, Masya and Panchami of every lunar month (sunrise rule), named with the purnimanta month.
@@ -260,13 +274,17 @@ export function generate(years) {
         if (!hit) continue;
         const ln = lunarOfTithi(days, i, want);
         const month = ln.month;
-        const label = `${ln.adhik ? 'Adhik ' : ''}${MONTHS[month]}`;
+        // "Maghar (lunar month)": the lunar month is named with its calendar, so it is never read as the Nanakshahi
+        // month of the same day (src/review/sangrand.ts monthLabel).
+        const label = monthLabel(month, 'lunar', undefined, 'en', ln.adhik);
         const close = closeCall({ type: 'lunar' }, d);
         const lines = [MONTHLY[cat][1], '', `Date rule: ${cat} of ${label}, the day that begins with the ${cat === 'Panchami' ? 'fifth tithi' : cat === 'Masya' ? 'new moon tithi' : 'full moon tithi'} at sunrise in Amritsar (worked out by the app from the sun and moon).`];
         if (close) lines.push('Needs review: The tithi changes close to sunrise, so some calendars may show the day next to it.');
+        const checked = !close && JANTRI_MONTHLY[cat].includes(d.key);
+        if (checked) lines.push(CHECKED(y));
         add(y, `${cat.toLowerCase().slice(0, 5)}-${ln.adhik ? 'a' : ''}${String(month + 1).padStart(2, '0')}`, {
-          date: d.key, title: `${cat} (${label})`, gurmukhi: `${MONTHLY[cat][0]} (${ln.adhik ? 'ਅਧਿਕ ' : ''}${MONTHS_GURMUKHI[month]})`, category: cat,
-          note: lines.join('\n'), checked: 'no', review: close ? 'needs review' : '' });
+          date: d.key, title: `${cat} of ${label}`, gurmukhi: `${monthLabelGurmukhi(month, 'lunar', ln.adhik)} ਦੀ ${MONTHLY[cat][0]}`, category: cat,
+          note: lines.join('\n'), checked: checked ? 'yes' : 'no', review: close ? 'needs review' : '' });
       }
     }
   }

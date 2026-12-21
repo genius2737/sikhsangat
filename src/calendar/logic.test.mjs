@@ -10,10 +10,15 @@ const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 const ev = (date, extra = {}) => toEvents([{ id: 'x', title: 'X', date, ...extra }])[0];
 const ymd = (d) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
-test('seed loads and every starter date is marked unchecked', () => {
+test('seed loads; only days the jantri confirms are checked, and nothing checked still needs review', () => {
   const list = toEvents(seed);
   assert.equal(list.length, seed.length);
-  assert.ok(list.every((e) => !e.checked && !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'unchecked, and the owner-only warning is not in the note people read (audit H3)');
+  assert.ok(list.every((e) => !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'the owner-only warning is not in the note people read (audit H3)');
+  assert.ok(list.every((e) => e.checked === /^Checked: the published SGPC jantri/m.test(e.note)), 'a checked row says what checked it');
+  assert.ok(list.every((e) => !(e.checked && e.needsReview)));
+  const checked = list.filter((e) => e.checked);
+  assert.ok(checked.length > 60 && checked.length < list.length, `${checked.length} checked`);
+  assert.ok(checked.every((e) => e.date < '2028'), 'only years the jantri in the repo covers');
 });
 test('parseDate matches the server rules', () => {
   assert.deepEqual(parseDate('04-14'), { year: null, month: 4, day: 14 });
@@ -77,7 +82,14 @@ test('Home Next up shows only checked dates; owner-only wording is hidden from n
     { id: 'c', date: '12-01', title: 'Checked', category: 'Gurpurab', checked: 'yes', note: '' },
   ]);
   assert.equal(nextUp(list, now).event.id, 'c');
-  assert.equal(nextUp(toEvents(seed), now), undefined, 'the unchecked starter dates never reach Home');
+  // With the shipped seed, Home shows the next day the jantri confirms, never an unchecked or disputed one.
+  const all = toEvents(seed);
+  assert.equal(nextUp(all, now).event.id, 'c26-bandi-chhor');
+  const dec21 = nextUp(all, new Date(2026, 11, 21, 9));
+  assert.deepEqual([dec21.event.id, dec21.event.title, dec21.days], ['c26-puran-09', 'Puranmashi of Maghar (lunar month)', 2]);
+  assert.ok(dec21.event.checked && !dec21.event.needsReview);
+  assert.equal(nextUp(all, new Date(2026, 11, 24)).event.id, 'c27-masya-10', 'the Shaheedi days of late December need review, so they are passed over');
+  assert.equal(nextUp(all, new Date(2027, 11, 1)), undefined, 'nothing checked past the jantri the repo has');
   assert.equal(publicNote('STARTER DATE: VERIFY BEFORE PUBLISHING. Birth of the Khalsa.'), 'Birth of the Khalsa.');
   assert.equal(publicNote('A plain note.'), 'A plain note.');
 });
@@ -99,7 +111,7 @@ test('type filter and the next 10', () => {
   const next = nextEvents(many, new Date(2026, 11, 3, 9));
   assert.deepEqual([next.length, next[0].event.id, next[9].event.id], [10, 'm2', 'm11']);
 });
-test('the full seed: a year of days for 2026 and 2027, unchecked, each kind present', () => {
+test('the full seed: a year of days for 2026 and 2027, each kind present', () => {
   const list = toEvents(seed);
   assert.ok(list.length > 150);
   for (const c of CATEGORIES.filter((x) => x !== 'Other')) assert.ok(list.some((e) => e.category === c), c);

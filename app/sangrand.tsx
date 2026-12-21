@@ -11,7 +11,7 @@ import OfficialEmbed from '@/listen/OfficialEmbed';
 import { isAllowedEmbed } from '@/links/embed';
 import { ReviewGate, useSection } from '@/review/components';
 import { BARAH_MAHA_BANI, FLAG, pauriOfMonth, pauriRange } from '@/review/logic';
-import { sangrandDates, sangrandNow } from '@/review/sangrand';
+import { monthLabel, monthLabelGurmukhi, sangrandDates, sangrandNow } from '@/review/sangrand';
 
 // Sangrand Hukamnama (feat_sangrand, waiting for review: backend/review.js), opened from the Hukamnama screen. On each
 // Sangrand the sangat reads the pauri of Barah Maha Majh (Guru Arjan Dev Ji, Ang 133-136) for the month that begins; this
@@ -37,13 +37,14 @@ export default function Sangrand() {
     if (!r) throw new Error('The month could not be found in Barah Maha');
     return verses.slice(r[0], r[1] + 1);
   }, [now.month]);
-  // The head of the reading: which month begins, in both scripts, and what is read.
+  // The head of the reading: which month begins, in both scripts, and what is read. The month is named with its
+  // calendar, as on the Hukamnama card that opens this screen ("Poh (Nanakshahi)"), since the Bikrami month starts later.
   const centre = { textAlign: 'center' } as const;
   const header = (
     <View style={{ marginBottom: 20, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />
-      <Text accessibilityRole="header" style={[type.title, centre, { color: t.ink, marginTop: 4 }]}>{now.isToday ? `Today is the Sangrand of ${now.name}` : `${now.name} began on ${longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d)}`}</Text>
-      <GText size={20} style={[centre, { marginTop: 4 }]}>{`${now.gurmukhi} ਦੀ ਸੰਗਰਾਂਦ`}</GText>
+      <Text accessibilityRole="header" style={[type.title, centre, { color: t.ink, marginTop: 4 }]}>{now.isToday ? `Today is the Sangrand of ${monthLabel(now.month, 'nanakshahi')}` : `${monthLabel(now.month, 'nanakshahi')} began on ${longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d)}`}</Text>
+      <GText size={20} style={[centre, { marginTop: 4 }]}>{`${monthLabelGurmukhi(now.month, 'nanakshahi')} ਦੀ ਸੰਗਰਾਂਦ`}</GText>
       <Text style={[type.body, centre, { color: t.ink, marginTop: 8 }]}>The month's reading, as read in the gurdwara on Sangrand.</Text>
       <Text style={[type.small, centre, { color: t.sub, marginTop: 6 }]}>{sangrandDates(now)}</Text>
       <Text style={[type.small, centre, { color: t.sub, marginTop: 6 }]}>Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.</Text>

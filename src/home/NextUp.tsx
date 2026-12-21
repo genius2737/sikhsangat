@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { type, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { CategoryDot, VerifyNote } from '@/calendar/EventDetail';
+import { CategoryDot, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { calendarOf, countdown, formatDate, nextUp } from '@/calendar/logic';
 import { HomeRow } from './HomeRow';
@@ -27,16 +27,17 @@ export default function NextUp() {
   const when = lang === 'en' ? countdown(days) : days === 0 ? ct('Today') : days === 1 ? ct('Tomorrow') : ct(days < 0 ? '{n} days ago' : 'in {n} days', { n: Math.abs(days) });
   // In Punjabi the event is named by its own Gurmukhi title, where it has one.
   const title = lang === 'pa' && e.gurmukhi ? e.gurmukhi : e.title;
-  const day = lang === 'en' ? formatDate(date) : new Date(date + 'T12:00:00').toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long' });
+  // `date` is the day itself (a Date at local midnight), so it is formatted as it is in every language.
+  const day = lang === 'en' ? formatDate(date) : date.toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long' });
   return (
-    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${e.category}, ${day}${e.checked ? '' : ', date to be verified'}`} onPress={() => router.push('/calendar')}>
+    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${e.category}, ${day}${e.needsReview ? ', day to be confirmed with your Gurdwara' : e.checked ? '' : ', date to be verified'}`} onPress={() => router.push('/calendar')}>
       <Text style={[type.small, { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
       <Text style={[type.heading, { color: t.ink }]}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <CategoryDot event={e} />
         <Text style={[type.small, { color: t.sub, flex: 1 }]}>{e.category} · {day} · {calendarOf(e.note)}</Text>
       </View>
-      {!e.checked ? <View style={{ marginTop: 4 }}><VerifyNote compact /></View> : null}
+      {e.needsReview ? <View style={{ marginTop: 4 }}><ReviewNote compact /></View> : !e.checked ? <View style={{ marginTop: 4 }}><VerifyNote compact /></View> : null}
     </HomeRow>
   );
 }
