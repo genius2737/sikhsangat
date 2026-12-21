@@ -495,12 +495,12 @@ const CONFIG_FIELDS = [
   { key: 'feat_dhadi', label: 'Feature: Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_history', label: 'Feature: Sikh History (the 10 Guru Sahib, the Gurus family and early Sikhs, early Gursikhs, chronology, the Bhagats, Sikh life)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_nitnem_folder', label: 'Feature: Nitnem folder with ragis (add a bani by a chosen ragi to the Nitnem folder from the reader and the player, reorder, play the whole folder in order and resume; needs Favourites with folders and the Library on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_nitnem_folder', label: 'Feature: Nitnem folder with ragis (Add to my Nitnem recordings: a bani by a chosen ragi goes to the Nitnem folder from the reader and the player, reorder, play the whole folder in order and resume; needs Favourites with folders and the Library on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_fav_folders', label: 'Feature: Favourites with folders (heart on every kind of item, Nitnem and Kirtan example folders, rename, delete with undo, move, sort, search, export and import; kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_granths_regroup', label: 'Feature: Granths only, with Banis and Amrit Keertan inside Gutkas and Pothi Sahib, and the App structure editor here (needs Granths and Banis and Gutkas and Pothi Sahib on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bani_audio_fix', label: 'Feature: Bani audio fix (a bani page also plays Approved Library recordings without word timings, says plainly when a bani has no audio yet, and the Bani audio gaps form in the dashboard)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bani_folders', label: 'Feature: One folder per bani in Paath audio (every reciter version inside; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_my_nitnem', label: 'Feature: Add to my Nitnem (the person builds a daily list of banis, each with the reciters they chose; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_my_nitnem', label: 'Feature: My Nitnem recordings (the person keeps a list of Nitnem recordings, by bani and reciter; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_quote', label: 'Feature: Pangti of the day (one line of the day\'s Hukamnama as a card or phone wallpaper, with Save, Share and an optional daily reminder)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
@@ -569,6 +569,8 @@ const CONFIG_FIELDS = [
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
+  // On since 2026-12-21 (14 Dec review: "no Ardas in the Nitnem list"): Ardas closes the Nitnem list, opened as in Gutkas.
+  'feat_nitnem_ardas',
   // On since 2026-12-03 (owner request): the Sehaj entries (Giani Mehnga Singh) in Guru Granth Sahib.
   'feat_sehaj',
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.

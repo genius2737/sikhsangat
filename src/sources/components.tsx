@@ -23,6 +23,8 @@ import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { ScrollRow } from '@/ScrollRow';
+import { readerMeaningOrder, shownMeanings, toggleMeaningRow, type MeaningKey } from '@/library/rowsLogic';
+import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
 import { DEBUG } from '@/debug';
 
 export function useStrings() {
@@ -79,13 +81,21 @@ export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
 export const openTarget = (t: Target, focus?: string) => router.push({ pathname: '/granths/read', params: { ...targetParams(t), ...(focus ? { focus } : {}) } });
 
 // The Reader's extras for these screens: the aids BaniDB returned for this text, Follow along, and labels.
+// The Punjabi, English and Hindi meanings are the switches every reader and Settings share (src/library/kirtanPrefs.ts),
+// one meaning until the person chooses; the two transliterations stay this screen's own.
 export function useReaderExtras(verses: SourceVerse[] | null) {
   const { L, state, lang } = useStrings();
+  const { on } = useContent();
   const has = aidsOf(verses ?? []);
-  const order: Aid[] = ['punjabi', 'english', 'hindi', 'hindiTranslit', 'translit'];
-  const shown = { punjabi: has.punjabi && state.aids.punjabi, english: has.english && state.aids.english, hindi: has.hindi && state.aids.hindi, hindiTranslit: has.hindiTranslit && state.aids.hindiTranslit, translit: has.translit && state.aids.translit };
+  const mp = shownMeanings(useMeaningChoice(), { pa: has.punjabi, hi: has.hindi, en: has.english });
+  const AID_OF: Record<MeaningKey, Aid> = { pa: 'punjabi', hi: 'hindi', en: 'english' };
+  const KEY_OF: Partial<Record<Aid, MeaningKey>> = { punjabi: 'pa', hindi: 'hi', english: 'en' };
+  const isOn = (k: Aid) => { const m = KEY_OF[k]; return m ? mp[m] : state.aids[k]; };
+  const toggle = (k: Aid) => { const m = KEY_OF[k]; if (m) setMeaningPrefs(toggleMeaningRow(mp, m)); else toggleAid(k); };
+  const order: Aid[] = [...readerMeaningOrder(on('meanings_punjabi')).map((m) => AID_OF[m]), 'hindiTranslit', 'translit'];
+  const shown = { punjabi: has.punjabi && mp.pa, english: has.english && mp.en, hindi: has.hindi && mp.hi, hindiTranslit: has.hindiTranslit && state.aids.hindiTranslit, translit: has.translit && state.aids.translit };
   const aids: ReaderAids = {
-    options: order.filter((k) => has[k]).map((k) => ({ key: k, label: L.aids[k], on: state.aids[k], toggle: () => toggleAid(k) })),
+    options: order.filter((k) => has[k]).map((k) => ({ key: k, label: L.aids[k], on: isOn(k), toggle: () => toggle(k) })),
     shown,
   };
   const follow: ReaderFollow = {

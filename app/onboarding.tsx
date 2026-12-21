@@ -10,7 +10,7 @@ import { useApp } from '@/store';
 import { ReminderStep } from '@/onboarding/ReminderStep';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { useOnboarding } from '@/onboarding/store';
-import { LANGS, LANG_NAMES, STEPS, meaningSettings, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
+import { LANGS, LANG_NAMES, STEPS, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
 import { joinClosingMarks } from '@/reader/closing';
 import { markNoteSeen } from '@/sggsState';
 
@@ -24,12 +24,9 @@ const PICTURE: Record<Step, React.ComponentType<{ style?: object }>> = {
 function Language() {
   const th = useTheme();
   const { saved, setLang } = useOnboarding();
-  const { setSetting } = useApp();
-  const pick = (l: (typeof LANGS)[number]) => {
-    setLang(l);
-    const m = meaningSettings(l);
-    setSetting('punjabi', m.punjabi); setSetting('hindi', m.hindi); setSetting('english', m.english);
-  };
+  // The meaning under Gurbani follows the app language until the person picks meanings in a reader or Settings
+  // (useMeaningChoice in src/library/kirtanPrefs.ts), so nothing else is set here.
+  const pick = (l: (typeof LANGS)[number]) => setLang(l);
   return (
     <View style={{ gap: 10 }} accessibilityRole="radiogroup">
       {LANGS.map((l) => (
@@ -109,7 +106,7 @@ export default function Onboarding() {
             </View>
           )}
           <Text accessibilityLiveRegion="polite" style={[type.small, { color: th.sub }]}>{t('step', { n: stepIndex(step) + 1, total: STEPS.length })}</Text>
-          <Pressable onPress={() => finish(true)} accessibilityRole="button" accessibilityLabel={t('skip')} style={[edge, { alignItems: 'flex-end' }]}>
+          <Pressable onPress={() => { if (step === 'respect') markNoteSeen(); finish(true); }} accessibilityRole="button" accessibilityLabel={t('skip')} style={[edge, { alignItems: 'flex-end' }]}>
             <Text style={[type.label, { color: th.ink }]}>{t('skip')}</Text>
           </Pressable>
         </View>
@@ -117,7 +114,7 @@ export default function Onboarding() {
         <Text accessibilityRole="header" style={[typo('title', title), { color: th.ink }]}>{title}</Text>
         {body ? <Text style={[typo('reading', body), { color: th.sub }]}>{body}</Text> : null}
         {step === 'language' ? <Language /> : step === 'size' ? <Size /> : step === 'reminders' ? <ReminderStep /> : step === 'respect' ? <Respect /> : null}
-        {/* The word on respect is asked once: read here, the Guru Granth Sahib screen does not ask again. */}
+        {/* The word on respect is asked once: read here (Next, Done or Skip on this step), the Guru Granth Sahib screen does not ask again. */}
         <Button title={t(after ? 'next' : 'done')} onPress={() => { if (step === 'respect') markNoteSeen(); if (after) setStep(after); else finish(true); }} />
       </View>
     </Screen>

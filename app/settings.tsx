@@ -30,6 +30,7 @@ import { useAlarmChoices } from '@/alarm/choices';
 import type { ListenItem } from '@/listen/logic';
 import { useAlarmText } from '@/alarm/useAlarmText';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
+import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
@@ -268,6 +269,7 @@ export default function Settings() {
   const s = state.settings;
   const tour = useOnboarding();
   const display = on('display_settings');
+  const meanings = useMeaningChoice().prefs;
   return (
     <Screen>
       {/* Display (feat_display_settings) holds the text sizes and the theme; off, they sit where they always did. */}
@@ -275,14 +277,11 @@ export default function Settings() {
       <SectionTitle title={ct('Reading')} />
       {display ? null : <TextSize />}
       <ListGroup>
-        <Toggle label={ct('English translation')} value={s.english} onChange={(v) => setSetting('english', v)} />
-        {/* With Punjabi meaning first (feat_punjabi_meaning_first) the readers keep their own choice, set in their Text panel. */}
-        {on('punjabi_meaning_first') ? null : (
-          <>
-            <Toggle label={ct('Punjabi translation')} value={s.punjabi} onChange={(v) => setSetting('punjabi', v)} />
-            <Toggle label={ct('Hindi translation')} value={s.hindi} onChange={(v) => setSetting('hindi', v)} />
-          </>
-        )}
+        {/* The meanings under Gurbani in every reader: the same three switches as a reader's Text panel (one store,
+            src/library/kirtanPrefs.ts), so a change in either place shows in both. */}
+        <Toggle label={ct('English translation')} value={meanings.en} onChange={(v) => setMeaningPrefs({ ...meanings, en: v })} />
+        <Toggle label={ct('Punjabi translation')} value={meanings.pa} onChange={(v) => setMeaningPrefs({ ...meanings, pa: v })} />
+        <Toggle label={ct('Hindi translation')} value={meanings.hi} onChange={(v) => setMeaningPrefs({ ...meanings, hi: v })} />
         <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
         {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}

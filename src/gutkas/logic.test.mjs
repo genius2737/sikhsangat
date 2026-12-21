@@ -1,7 +1,9 @@
 // Tests for src/gutkas/logic.ts (Gutkas and Pothi Sahib). Run: npm run test:gutkas
 import assert from 'node:assert/strict';
 import { buildFolders, NITNEM_IDS } from '../sources/logic.ts';
-import { MAX_EXTRA, MORE_FOLDERS, PRAYER_IDS, baniKey, buildSections, cleanExtra, isNitnem, rowsOf, searchRows, toggleExtra } from './logic.ts';
+import { MAX_EXTRA, MORE_FOLDERS, PRAYER_IDS, baniKey, buildSections, cleanExtra, inDailyNitnem, isNitnem, rowsOf, searchRows, toggleExtra } from './logic.ts';
+import { ARDAS } from '../data/nitnem.ts';
+import { readFileSync } from 'node:fs';
 import { S } from './strings.ts';
 
 let n = 0;
@@ -69,6 +71,40 @@ test('strings: all three languages complete, plain names, no emoji', () => {
   const all = JSON.stringify(S);
   assert.ok(!/\p{Extended_Pictographic}/u.test(all.replace(/[\u0A00-\u0A7F\u0900-\u097F]/g, '')));
   assert.equal(S.en.title, 'Gutkas and Pothi Sahib');
+});
+
+// 14 Dec review: "no Ardas in the Nitnem list". The Nitnem tab lists the Ardas Gutkas opens (BaniDB bani 24), opened the same way.
+test('Ardas in Nitnem: the same BaniDB bani and reader key as Gutkas; not offered or listed twice', () => {
+  assert.equal(ARDAS.id, 24);
+  // The ids in src/data/nitnem.ts were written from memory (CLAUDE.md): check 24 against the saved BaniDB /banis list.
+  const listed = JSON.parse(readFileSync(new URL('../../scripts/samples/banis-all.json', import.meta.url), 'utf8'));
+  const all = Array.isArray(listed) ? listed : listed.items;
+  const b24 = all.find((b) => b.ID === 24);
+  assert.equal(b24.token, 'ardas', 'BaniDB bani 24 is Ardas');
+  assert.equal(b24.gurmukhiUni, ARDAS.gurmukhi);
+  assert.ok(PRAYER_IDS.includes(ARDAS.id), 'the Ardas of Gutkas');
+  assert.equal(baniKey(ARDAS.id), 'src:bani:24:s', 'opens in the Granths and Banis reader, as from Gutkas');
+  assert.equal(inDailyNitnem(ARDAS.id, true), true);
+  assert.equal(inDailyNitnem(ARDAS.id, false), false);
+  assert.ok(NITNEM_IDS.every((id) => inDailyNitnem(id, false)));
+  assert.equal(inDailyNitnem(22, true), false);
+  const tab = readFileSync(new URL('../../app/(tabs)/nitnem.tsx', import.meta.url), 'utf8');
+  assert.match(tab, /baniKey\(b\.id\)/, 'read-today and progress use the same key as Gutkas');
+  assert.match(tab, /openListedBani\(b\.id\)/, 'Ardas opens as Gutkas opens it');
+  assert.doesNotMatch(tab, /'bani:' \+ b\.id/);
+  assert.doesNotMatch(tab, /ct\(filter === 'All' \? 'Nitnem'/, 'the screen heading already says Nitnem');
+  const server = readFileSync(new URL('../../backend/server.js', import.meta.url), 'utf8');
+  const mvp = server.slice(server.indexOf('const MVP_ON'), server.indexOf('];', server.indexOf('const MVP_ON')));
+  assert.match(mvp, /'feat_nitnem_ardas'/, 'on by default on the server');
+  assert.match(readFileSync(new URL('../content.tsx', import.meta.url), 'utf8'), /feat_nitnem_ardas: 'on'/, 'and in the app');
+});
+
+test('one name for each: banis go "to Nitnem", recordings go to "my Nitnem recordings"', () => {
+  assert.equal(S.en.addNitnem('Ardas'), 'Add Ardas to Nitnem');
+  const files = ['../paath/logic.ts', '../favourites/nitnemStrings.ts', '../../app/(tabs)/nitnem.tsx'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8'));
+  for (const f of files) assert.doesNotMatch(f, /'(Add to )?[Mm]y Nitnem'|Nitnem folder'|ਨਿਤਨੇਮ ਫੋਲਡਰ|नितनेम फ़ोल्डर/);
+  assert.match(files[0], /en: 'Add to my Nitnem recordings'/);
+  assert.match(files[1], /add: 'Add to my Nitnem recordings'/);
 });
 
 console.log(`${n} tests passed`);

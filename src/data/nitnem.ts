@@ -11,6 +11,6 @@ export const NITNEM = [
   { id: 23, token: 'sohila', title: 'Kirtan Sohila', gurmukhi: 'ਸੋਹਿਲਾ ਸਾਹਿਬ', when: 'Night' },
 ];
 
-// Ardas (feat_nitnem_ardas, off by default): BaniDB bani 24, closes the day's Nitnem. Kept apart from NITNEM so the list
+// Ardas (feat_nitnem_ardas, on by default since 21 Dec 2026): BaniDB bani 24, the same bani Gutkas and Pothi Sahib opens, closes the day's Nitnem. Kept apart from NITNEM so the list
 // above stays the seven banis checked by scripts/check-banidb.js. The title is the usual spelling, not BaniDB's "aradhaas".
 export const ARDAS = { id: 24, token: 'ardas', title: 'Ardas', gurmukhi: 'ਅਰਦਾਸ', when: 'Night' } as const;

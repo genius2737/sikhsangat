@@ -263,7 +263,7 @@ export const PENDING_NATIVE: readonly string[] = [
   'Now playing', 'Continue listening', 'From {time}', 'From {time} of {length}', '{n} min read', 'Learn Gurmukhi', 'Learn Punjabi',
   'Nanakshahi {date} (Bikrami: {bikrami})',
   // Nitnem
-  'Morning', 'Evening', 'Night', 'Morning Banis', 'Read today: {count} of {total}', 'Continue', 'Read', 'My Nitnem',
+  'Morning', 'Evening', 'Night', 'Morning Banis', 'Read today: {count} of {total}', 'Continue', 'Read', 'My Nitnem recordings',
   // Settings
   'Punjabi translation', 'Hindi translation', 'Remind me at {time}', 'Daily Nitnem reminder', 'Nitnem reminder',
   'Use the in-app keyboard on every text box',

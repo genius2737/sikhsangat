@@ -2,6 +2,7 @@
 // Keertan and the other Pothis. No Gurbani is written here: names come from BaniDB (/banis, /amritkeertan) and the
 // placement of a bani in a section follows src/sources/logic.ts (buildFolders), which is the single source of folders.
 import { NITNEM_IDS, readerKey, type BaniEntry, type Folder } from '../sources/logic.ts';
+import { ARDAS } from '../data/nitnem.ts';
 
 export type Lang = 'en' | 'pa' | 'hi';
 
@@ -54,6 +55,9 @@ export function searchRows(rows: Row[], query: string, limit = 60): Row[] {
 // A Nitnem bani opens in its own reader (key bani:<id>); every other bani in the Granths and Banis reader.
 export const isNitnem = (id: number) => NITNEM_IDS.includes(id);
 export const baniKey = (id: number) => (isNitnem(id) ? `bani:${id}` : readerKey({ kind: 'bani', n: id, len: 's' }));
+// In the Nitnem tab's own list: the seven daily banis, and Ardas while feat_nitnem_ardas is on. Such a bani has no
+// "Add to Nitnem" plus, and is not listed again under "Added by you".
+export const inDailyNitnem = (id: number, ardasOn: boolean) => isNitnem(id) || (ardasOn && id === ARDAS.id);
 
 // ---------- "Add to Nitnem": the person's own extra banis, kept on this phone ----------
 export const MAX_EXTRA = 40;

@@ -87,8 +87,12 @@ export async function clearLastAng() {
   await AsyncStorage.setItem(KEY, JSON.stringify(state));
 }
 
+// Accepted once, in the welcome tour or on the Guru Granth Sahib screen, and never asked again. Written at once (after
+// the saved copy is merged in), not after update's 300 ms wait, so closing the app straight after cannot lose it.
 export function markNoteSeen() {
   update((s) => ({ ...s, noteSeen: true }));
+  if (saveTimer) clearTimeout(saveTimer);
+  loadSggsState().then(() => AsyncStorage.setItem(KEY, JSON.stringify(state))).catch(() => {});
 }
 
 // Marks an Ang as just used and deletes the text of any Ang pushed out of the last CACHE_SIZE.

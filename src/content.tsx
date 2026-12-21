@@ -55,7 +55,7 @@ const DEFAULT_CONFIG: Config = {
   feat_display_settings: 'off', // Settings > Display: app and translation text size, line spacing, Home sections, layout, reading width, theme, motion (src/display)
   feat_home_nitnem_now: 'off', // Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)
   feat_home_today: 'off', // Today block on Home: date, Nanakshahi month, next Gurpurab, first line of today's Hukamnama, Amritvela start button
-  feat_nitnem_ardas: 'off', // Ardas in the Nitnem list (opens the Ardas from BaniDB)
+  feat_nitnem_ardas: 'on', // Ardas in the Nitnem list (opens the Ardas from BaniDB, as Gutkas does); on since 21 Dec 2026
   feat_desktop_menu: 'off', // Desktop (1280 px): side menu instead of the bottom bar, wider reading column
   feat_names_hukam_letter: 'off', // Baby names: a button that picks the first letter of today's Hukamnama (Naam Karan)
   feat_seva_private_diary: 'off', // Seva page: hide points and streak, show private diary wording

@@ -137,6 +137,49 @@ test('meanings: all three on by default; saved choices are cleaned and toggled o
   assert.deepEqual(R.toggleMeaningRow(ALL, 'hi'), { pa: true, hi: false, en: true });
 });
 
+test('readers: one meaning until the person chooses, English where the text lacks the app language meaning', () => {
+  const all = { pa: true, hi: true, en: true };
+  const def = (lang) => ({ prefs: R.defaultMeanings(lang), chosen: false });
+  assert.deepEqual(R.shownMeanings(def('en'), all), { pa: false, hi: false, en: true }, 'English app: English only');
+  assert.deepEqual(R.shownMeanings(def('pa'), all), { pa: true, hi: false, en: false }, 'Punjabi app: Punjabi only');
+  assert.deepEqual(R.shownMeanings(def('hi'), all), { pa: false, hi: true, en: false }, 'Hindi app: Hindi only');
+  assert.deepEqual(R.shownMeanings(def('hi'), { pa: true, hi: false, en: true }), { pa: false, hi: false, en: true }, 'no Hindi meaning: English');
+  assert.deepEqual(R.shownMeanings(def('pa'), { pa: false, hi: false, en: false }), { pa: true, hi: false, en: false }, 'nothing to fall back to');
+  const mine = { prefs: { pa: true, hi: true, en: false }, chosen: true };
+  assert.deepEqual(R.shownMeanings(mine, { pa: false, hi: false, en: true }), mine.prefs, 'a choice is kept as it is');
+  assert.deepEqual(R.shownMeanings({ prefs: { pa: false, hi: false, en: false }, chosen: true }, all), { pa: false, hi: false, en: false }, 'all off stays off');
+  assert.deepEqual(R.readerMeaningOrder(true), ['pa', 'hi', 'en']);
+  assert.deepEqual(R.readerMeaningOrder(false), ['pa', 'en', 'hi']);
+});
+
+test('earlier meaning choices carry over to the shared store; an unchanged or new phone gets one meaning', () => {
+  const app = (settings) => JSON.stringify({ version: 5, settings });
+  const src = (aids) => JSON.stringify({ aids });
+  assert.equal(R.legacyMeanings(null, null), null, 'new phone');
+  assert.equal(R.legacyMeanings(app({ english: true, punjabi: false, hindi: false }), src({ english: true, punjabi: false, hindi: false })), null, 'never changed');
+  assert.equal(R.legacyMeanings(app({ fontSize: 30 }), 'not json'), null, 'other settings only, bad data');
+  assert.deepEqual(R.legacyMeanings(app({ english: true, punjabi: true, hindi: true }), null), { pa: true, hi: true, en: true }, 'all three on stays all three');
+  assert.deepEqual(R.legacyMeanings(app({ english: true, hindi: true }), null), { pa: false, hi: true, en: true }, 'tour in Hindi: Hindi and English, as before');
+  assert.deepEqual(R.legacyMeanings(app({ english: false, punjabi: false, hindi: false }), null), { pa: false, hi: false, en: false }, 'all off stays off');
+  assert.deepEqual(R.legacyMeanings(null, src({ english: true, punjabi: true })), { pa: true, hi: false, en: true }, 'Granths reader choice');
+  assert.deepEqual(R.legacyMeanings(app({ english: false, hindi: true }), src({ punjabi: true })), { pa: true, hi: true, en: true }, 'both changed: nothing that was on goes');
+  assert.deepEqual(R.legacyMeanings({ settings: { punjabi: true } }, undefined), { pa: true, hi: false, en: true }, 'an object works too');
+  const kp = readFileSync(new URL('./kirtanPrefs.ts', import.meta.url), 'utf8');
+  assert.match(kp, /legacyMeanings\(app, sources\)/, 'used when the shared store is empty');
+  assert.match(kp, /const APP_KEY = 'sangat-saathi:v1';/);
+  assert.match(kp, /const SOURCES_KEY = 'sangat-saathi:sources:v1';/);
+  assert.match(readFileSync(new URL('../store.tsx', import.meta.url), 'utf8'), /const KEY = 'sangat-saathi:v1';/, 'same key as the app store');
+  assert.match(readFileSync(new URL('../sources/api.ts', import.meta.url), 'utf8'), /const KEY = 'sangat-saathi:sources:v1';/, 'same key as the sources store');
+});
+
+test('the Granths and Banis reader (Gutkas, and Ardas from Nitnem) uses the same meaning switches', () => {
+  const c = readFileSync(new URL('../sources/components.tsx', import.meta.url), 'utf8');
+  const fn = c.slice(c.indexOf('export function useReaderExtras'), c.indexOf('\n}\n', c.indexOf('export function useReaderExtras')));
+  assert.match(fn, /shownMeanings\(useMeaningChoice\(\), \{ pa: has\.punjabi, hi: has\.hindi, en: has\.english \}\)/);
+  assert.match(fn, /setMeaningPrefs\(toggleMeaningRow\(mp, m\)\)/);
+  assert.doesNotMatch(fn, /state\.aids\.(punjabi|english|hindi)\b/, 'not its own meaning switches');
+});
+
 test('with the switch on: Gurmukhi, Punjabi, Hindi, English, then the word rows', () => {
   const words = { devanagari: true, roman: true, en: false, hi: false };
   const aids = { devanagari: 'क', roman: 'k', pa: 'ਅਰਥ', hi: 'ह', en: 'e' };
