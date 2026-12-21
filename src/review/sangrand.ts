@@ -7,11 +7,38 @@ import { addDays, buildDays, ymdKey, type Ymd } from '../calendar/astro.ts';
 import { nanakshahi } from '../calendar/nanakshahi.ts';
 import { MONTHS, MONTHS_GURMUKHI } from './logic.ts';
 
+// `ct` is the screen's translator (src/chrome), plain English without one.
+type Words = (en: string, values?: Record<string, string | number>) => string;
+const english: Words = (en, v) => en.replace(/\{(\w+)\}/g, (m, k) => String(v?.[k] ?? m));
+
 export type SangrandNow = {
   month: number; // 0 (Chet) to 11 (Phagun), Nanakshahi
   name: string; gurmukhi: string; day: number; year: number; sangrand: Ymd; sangrandKey: string; isToday: boolean;
-  bikrami: { day: number; name: string; sangrand: Ymd }; // the Bikrami date today, and the Bikrami Sangrand of `name`
+  bikrami: { day: number; month: number; name: string; sangrand: Ymd }; // the Bikrami solar date today, and the Bikrami Sangrand of `name`
+  lunar: { month: number; adhik: boolean }; // the lunar (tithi) month today, purnimanta naming as the Calendar's Puranmashi, Masya and Panchami
 };
+
+// ---- month names that say which calendar they are from ----
+// Three calendars name months with the same twelve words, so on one day the Nanakshahi month can be Poh while the
+// Bikrami solar month and the lunar month are still Maghar. Every month name the app shows next to a date goes through
+// this one helper, so it always carries its calendar: "Poh (Nanakshahi)", "Maghar (Bikrami)", "Maghar (lunar month)".
+// The Calendar's generated titles use it too (scripts/calendar/rules.mjs): "Sangrand of Poh (Nanakshahi)",
+// "Panchami of Maghar (lunar month)".
+export type MonthCalendar = 'nanakshahi' | 'bikrami' | 'lunar';
+export const MONTH_LABEL: Record<MonthCalendar, string> = { nanakshahi: '{month} (Nanakshahi)', bikrami: '{month} (Bikrami)', lunar: '{month} (lunar month)' };
+// The same words in Gurmukhi, for the Gurmukhi titles of calendar rows (drafts, to be read by a Punjabi speaker:
+// docs/NATIVE-CHECK-217.csv has them for the app's Punjabi words too).
+const MONTH_LABEL_GURMUKHI: Record<MonthCalendar, string> = { nanakshahi: '{month} (ਨਾਨਕਸ਼ਾਹੀ)', bikrami: '{month} (ਬਿਕ੍ਰਮੀ)', lunar: '{month} (ਚੰਦਰ ਮਹੀਨਾ)' };
+
+// month: 0 (Chet) to 11 (Phagun). adhik: the extra lunar month ("Adhik Jeth"). In Punjabi the month is the Gurmukhi name.
+export function monthLabel(month: number, cal: MonthCalendar, ct: Words = english, lang = 'en', adhik = false): string {
+  const pa = lang === 'pa';
+  const name = `${adhik ? (pa ? 'ਅਧਿਕ ' : 'Adhik ') : ''}${pa ? MONTHS_GURMUKHI[month] : MONTHS[month]}`;
+  return ct(MONTH_LABEL[cal], { month: name });
+}
+// The Gurmukhi form, whatever the app language (for a row's Gurmukhi title).
+export const monthLabelGurmukhi = (month: number, cal: MonthCalendar, adhik = false) =>
+  MONTH_LABEL_GURMUKHI[cal].replace('{month}', `${adhik ? 'ਅਧਿਕ ' : ''}${MONTHS_GURMUKHI[month]}`);
 
 const civil = (date: Date): Ymd => ({ y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() });
 
@@ -24,14 +51,13 @@ export function sangrandNow(date: Date = new Date()): SangrandNow {
   const same = buildDays(addDays(sangrand, -6), addDays(sangrand, 6)).find((d) => d.solar.month === month && d.solar.day === 1);
   return {
     month, name: n.name, gurmukhi: n.gurmukhi, day: n.day, year: n.year, sangrand, sangrandKey: ymdKey(sangrand), isToday: n.day === 1,
-    bikrami: { day: b.solar.day, name: MONTHS[b.solar.month], sangrand: same ? { y: same.y, m: same.m, d: same.d } : sangrand },
+    bikrami: { day: b.solar.day, month: b.solar.month, name: MONTHS[b.solar.month], sangrand: same ? { y: same.y, m: same.m, d: same.d } : sangrand },
+    lunar: { month: b.lunar.month, adhik: b.lunar.adhik },
   };
 }
 
 // "Nanakshahi 2 Poh 558 (Bikrami: 30 Maghar)": the line every screen puts beside a date. In Punjabi the month names are
 // the Gurmukhi ones already in the app; `ct` is the screen's translator (src/chrome), English without one.
-type Words = (en: string, values?: Record<string, string | number>) => string;
-const english: Words = (en, v) => en.replace(/\{(\w+)\}/g, (m, k) => String(v?.[k] ?? m));
 export function calendarLine(date: Date = new Date(), ct: Words = english, lang = 'en'): string {
   const s = sangrandNow(date), pa = lang === 'pa';
   const bikrami = pa ? MONTHS_GURMUKHI[(MONTHS as readonly string[]).indexOf(s.bikrami.name)] : s.bikrami.name;
@@ -42,3 +68,11 @@ const dayMonth = (d: Ymd, locale?: string) => new Date(d.y, d.m - 1, d.d).toLoca
 // Under a Sangrand title: which calendar the day is from, and the other one.
 export const sangrandDates = (s: SangrandNow, ct: Words = english, locale?: string) =>
   ct('Nanakshahi: {a}. Bikrami: {b}.', { a: dayMonth(s.sangrand, locale), b: dayMonth(s.bikrami.sangrand, locale) });
+
+// "Poh (Nanakshahi) · Maghar (Bikrami) · Maghar (lunar month)": the month of the day in each of the three calendars,
+// under the date on the Calendar screen, so a lunar day such as "Panchami of Maghar (lunar month)" in the Poh of the
+// Nanakshahi calendar is plainly not a clash.
+export function monthsLine(date: Date = new Date(), ct: Words = english, lang = 'en'): string {
+  const s = sangrandNow(date);
+  return [monthLabel(s.month, 'nanakshahi', ct, lang), monthLabel(s.bikrami.month, 'bikrami', ct, lang), monthLabel(s.lunar.month, 'lunar', ct, lang, s.lunar.adhik)].join(' · ');
+}

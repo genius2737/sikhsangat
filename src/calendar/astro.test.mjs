@@ -1,14 +1,16 @@
 // Tests for the Sikh calendar date calculation: src/calendar/astro.ts and scripts/calendar/rules.mjs.
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/astro.test.mjs (Node 22.18+)
 //
-// The expected days below are what published Punjabi jantris (SGPC calendar as printed by punjabdata.com and
-// dekho-ji.com, checked November 2026) show. They are used only to test our own calculation; the app's calendar is
-// made by the code, never from these lists.
+// The expected days are what published Punjabi jantris (SGPC calendar as printed by punjabdata.com and dekho-ji.com,
+// checked November 2026) show, kept in scripts/calendar/jantri.mjs. They are used only to test our own calculation and
+// to mark the rows they confirm as checked; the app's calendar is made by the code, never from these lists.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as A from './astro.ts';
 import { EVENTS, generate } from '../../scripts/calendar/rules.mjs';
+import { LUNAR_DAYS, MONTHLY as JANTRI, SGPC_DAYS, WHOLE_YEARS } from '../../scripts/calendar/jantri.mjs';
 import { parseDate, toEvents } from './logic.ts';
+import { MONTH_LABEL, monthLabel, sangrandNow } from '../review/sangrand.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -39,20 +41,23 @@ test('days are India dates: a moment late in the UTC evening is the next day in 
   assert.deepEqual(A.istDateOf(jd('2026-01-18T18:29Z')), { y: 2026, m: 1, d: 18 });
   assert.equal(A.ymdKey(A.addDays({ y: 2027, m: 12, d: 31 }, 1)), '2028-01-01');
 });
+// The jantri days of one kind in one year, and ours: the whole year where the jantri was read for the whole year,
+// otherwise as many of our first days as the jantri lists.
+const jantriYear = (kind, y) => JANTRI[kind].filter((k) => k.startsWith(`${y}-`));
+const ours = (list, kind, y) => { const keys = list.map((d) => d.key); return WHOLE_YEARS.includes(y) ? keys : keys.slice(0, jantriYear(kind, y).length); };
 test('Sangrand (Bikrami solar month) matches the jantris for 2026 and early 2027', () => {
   assert.equal(md(year(2026).filter((d) => d.solar.day === 1)), '01-14 02-12 03-14 04-14 05-15 06-15 07-16 08-17 09-17 10-17 11-16 12-16');
   assert.deepEqual(year(2026).filter((d) => d.solar.day === 1).map((d) => A.MONTHS[d.solar.month]), ['Magh', 'Phagun', 'Chet', 'Vaisakh', 'Jeth', 'Harh', 'Sawan', 'Bhadon', 'Assu', 'Katak', 'Maghar', 'Poh']);
-  assert.equal(md(year(2027).filter((d) => d.solar.day === 1).slice(0, 3)), '01-14 02-13 03-15');
+  for (const y of [2026, 2027]) assert.deepEqual(ours(year(y).filter((d) => d.solar.day === 1), 'Sangrand', y), jantriYear('Sangrand', y), `Sangrand ${y}`);
+  assert.equal(jantriYear('Sangrand', 2027).length, 3);
 });
-test('Puranmashi, Masya and Panchami match the jantris for 2026', () => {
-  const y = year(2026);
-  const pick = (t) => md(y.filter((d, i) => firstOf(t)(d, i, y)));
-  assert.equal(pick(15), '01-03 02-01 03-03 04-02 05-01 05-31 06-29 07-29 08-28 09-26 10-26 11-24 12-23');
-  assert.equal(pick(30), '01-18 02-17 03-19 04-17 05-16 06-15 07-14 08-12 09-11 10-10 11-09 12-08');
-  assert.equal(pick(5), '01-23 02-22 03-23 04-21 05-21 06-19 07-18 08-17 09-16 10-15 11-14 12-14');
-  const y7 = year(2027);
-  assert.equal(md(y7.filter((d, i) => firstOf(15)(d, i, y7)).slice(0, 2)), '01-22 02-20', 'Magh Puranmashi 2027 is a skipped (kshaya) tithi, still found');
-  assert.equal(md(y7.filter((d, i) => firstOf(30)(d, i, y7)).slice(0, 3)), '01-07 02-06 03-08');
+test('Puranmashi, Masya and Panchami match the jantris for 2026 (and early 2027)', () => {
+  for (const [kind, t] of [['Puranmashi', 15], ['Masya', 30], ['Panchami', 5]]) for (const y of [2026, 2027]) {
+    const yd = year(y);
+    assert.deepEqual(ours(yd.filter((d, i) => firstOf(t)(d, i, yd)), kind, y), jantriYear(kind, y), `${kind} ${y}`);
+  }
+  assert.equal(md(year(2026).filter((d, i, all) => firstOf(5)(d, i, all))), '01-23 02-22 03-23 04-21 05-21 06-19 07-18 08-17 09-16 10-15 11-14 12-14');
+  assert.deepEqual(jantriYear('Puranmashi', 2027), ['2027-01-22', '2027-02-20'], 'Magh Puranmashi 2027 is a skipped (kshaya) tithi, still found');
 });
 test('lunar months: purnimanta names and the extra (adhik) Jeth of 2026', () => {
   const at = (k) => days.find((d) => d.key === k).lunar;
@@ -75,25 +80,15 @@ const row = (id) => rows.find((r) => r.id === id);
 const other = (id) => (/Other date: \w+, (\d+ \w+ \d{4})/.exec(row(id).note) || [])[1];
 
 test('lunar Gurpurab days match the jantris (2026, and 2027 where published)', () => {
-  assert.equal(row('c26-g1-prakash').date, '2026-11-24');
-  assert.equal(row('c27-g1-prakash').date, '2027-11-14');
+  assert.equal(Object.keys(LUNAR_DAYS).length, 9);
+  for (const [id, date] of Object.entries(LUNAR_DAYS)) assert.equal(row(id).date, date, id);
   assert.equal(row('c26-bandi-chhor').date, '2026-11-08', 'Diwali evening, the day before Masya at sunrise');
-  assert.equal(row('c27-bandi-chhor').date, '2027-10-29');
-  assert.equal(row('c26-hola-mohalla').date, '2026-03-04');
-  for (const [id, date] of [['c26-bhagat-ravidas', '2026-02-01'], ['c26-bhagat-dhanna', '2026-04-21'], ['c26-bhagat-kabir', '2026-06-29'], ['c26-bhagat-namdev', '2026-11-20']]) assert.equal(row(id).date, date, id);
 });
+// "12 Sept 2026", as the notes write a date.
+const noteDay = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 test('the SGPC date named in each note matches the 2026 jantri', () => {
-  const sgpc = {
-    'c26-g7-gurgaddi': '17 Mar 2026', 'c26-g3-gurgaddi': '19 Mar 2026', 'c26-g2-jotijot': '22 Mar 2026', 'c26-g6-jotijot': '23 Mar 2026',
-    'c26-g8-jotijot': '1 Apr 2026', 'c26-g9-gurgaddi': '1 Apr 2026', 'c26-g9-prakash': '7 Apr 2026', 'c26-g5-prakash': '9 Apr 2026',
-    'c26-g3-prakash': '30 Apr 2026', 'c26-g6-gurgaddi': '10 May 2026', 'c26-g5-shaheedi': '18 Jun 2026', 'c26-g6-prakash': '30 Jun 2026',
-    'c26-g8-prakash': '7 Aug 2026', 'c26-granth-prakash': '12 Sept 2026', 'c26-g5-gurgaddi': '13 Sept 2026', 'c26-g4-jotijot': '14 Sept 2026',
-    'c26-g4-gurgaddi': '24 Sept 2026', 'c26-g3-jotijot': '26 Sept 2026', 'c26-g2-gurgaddi': '1 Oct 2026', 'c26-g1-jotijot': '5 Oct 2026',
-    'c26-g4-prakash': '27 Oct 2026', 'c26-g7-jotijot': '3 Nov 2026', 'c26-g8-gurgaddi': '3 Nov 2026', 'c26-granth-gurgaddi': '11 Nov 2026',
-    'c26-g10-jotijot': '14 Nov 2026', 'c26-g10-gurgaddi': '12 Dec 2026', 'c26-g9-shaheedi': '14 Dec 2026', 'c26-vade-sahibzade': '23 Dec 2026',
-    'c26-chhote-sahibzade': '28 Dec 2026', 'c26-maghi': '14 Jan 2026', 'c27-g10-prakash': '15 Jan 2027',
-  };
-  for (const [id, date] of Object.entries(sgpc)) assert.equal(other(id), date, id);
+  assert.equal(Object.keys(SGPC_DAYS).length, 31);
+  for (const [id, date] of Object.entries(SGPC_DAYS)) assert.equal(other(id), noteDay(date), id);
   // Same day in both calendars, so no "other date" and no review flag.
   for (const id of ['c26-g7-prakash', 'c26-g2-prakash', 'c26-vaisakhi']) { assert.equal(other(id), undefined, id); assert.equal(row(id).review, '', id); }
 });
@@ -101,19 +96,73 @@ test('fixed days follow the 2003 Nanakshahi calendar', () => {
   for (const [id, date] of [['c27-g10-prakash', '2027-01-05'], ['c26-g10-prakash', '2026-01-05'], ['c26-g5-shaheedi', '2026-06-16'], ['c26-g9-shaheedi', '2026-11-24'],
     ['c26-g4-prakash', '2026-10-09'], ['c26-vaisakhi', '2026-04-14'], ['c26-chhote-sahibzade', '2026-12-26'], ['c26-sangrand-01', '2026-03-14'], ['c27-sangrand-11', '2027-01-13']]) assert.equal(row(id).date, date, id);
 });
-test('every row is a valid dashboard event: unique short ids, Gurmukhi title, review marked where calendars differ', () => {
+// What the jantri in the repo says about a row: the day it gives for it, or undefined when it does not cover the row.
+const jantriDay = (r) => {
+  if (LUNAR_DAYS[r.id] || SGPC_DAYS[r.id]) return LUNAR_DAYS[r.id] === r.date || SGPC_DAYS[r.id] === r.date ? r.date : 'another day';
+  if (r.category === 'Sangrand') { const b = sangrandNow(new Date(r.date + 'T12:00:00')).bikrami.sangrand; return JANTRI.Sangrand.includes(A.ymdKey(b)) ? r.date : undefined; }
+  if (JANTRI[r.category]) return JANTRI[r.category].includes(r.date) ? r.date : undefined;
+  return undefined;
+};
+test('every row is a valid dashboard event: unique short ids, Gurmukhi title, review marked where calendars really differ', () => {
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
   for (const r of rows) {
     assert.match(r.id, /^[A-Za-z0-9_-]{1,40}$/, r.id);
     assert.ok(parseDate(r.date) && r.title && /[਀-੿]/.test(r.gurmukhi), r.id);
-    assert.equal(r.checked, 'no', 'the owner confirms each date (audit H3)');
     assert.equal(r.review === 'needs review', /Needs review:/.test(r.note), r.id);
-    if (/Other date:/.test(r.note)) assert.equal(r.review, 'needs review', r.id);
+    // A Gurpurab or other fixed day on two different days is a real choice for the sangat; a Sangrand is not (the two
+    // calendars' months start on different days by design, and the note names both).
+    if (/Other date:/.test(r.note)) assert.equal(r.review, r.category === 'Sangrand' ? '' : 'needs review', r.id);
+    // Checked only when the jantri kept in the repo gives this same day and nothing about the row needs review; every
+    // other row stays "Date to be verified" for the owner (audit H3).
+    assert.equal(r.checked, !r.review && jantriDay(r) === r.date ? 'yes' : 'no', r.id);
+    assert.equal(r.checked === 'yes', /^Checked: the published SGPC jantri/m.test(r.note), r.id);
   }
+  // Every day the jantri lists is a checked row, unless a real review holds it back.
+  for (const kind of ['Puranmashi', 'Masya', 'Panchami']) for (const d of JANTRI[kind]) {
+    const r = rows.find((x) => x.category === kind && x.date === d);
+    assert.ok(r && (r.checked === 'yes' || r.review), `${kind} ${d}`);
+  }
+  assert.ok(rows.every((r) => !(r.checked === 'yes' && r.review)), 'a checked row has nothing left to review');
+  assert.equal(rows.filter((r) => r.category === 'Sangrand' && r.checked === 'yes').length, 15, 'all of 2026 and the first three of 2027');
+  assert.ok(rows.filter((r) => r.category === 'Gurpurab' && r.review).length > 40, 'Gurpurabs the repo cannot settle keep their review');
   assert.equal(toEvents(rows).length, rows.length);
   // Each listed event happens once a year (every rule here falls once per Gregorian year in 2026 and 2027).
   for (const e of EVENTS) for (const y of ['26', '27']) assert.ok(row(`c${y}-${e.key}`) && !row(`c${y}-${e.key}-2`), `${e.key} 20${y}`);
   for (const cat of ['Sangrand', 'Puranmashi', 'Masya', 'Panchami']) assert.ok(rows.filter((r) => r.category === cat && r.date.startsWith('2026')).length >= 12, cat);
+});
+test('every Sangrand row is named with the month the app shows for that day (one helper for card, calendar and titles)', () => {
+  const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
+  const sangrands = seed.filter((r) => r.category === 'Sangrand');
+  assert.equal(sangrands.length, 24);
+  for (const r of sangrands) {
+    const s = sangrandNow(new Date(r.date + 'T12:00:00'));
+    assert.ok(s.isToday, `${r.id} is the first day of a Nanakshahi month`);
+    assert.equal(/^Sangrand of (\w+) \(Nanakshahi\)$/.exec(r.title)?.[1], s.name, r.id);
+    assert.equal(r.title, `Sangrand of ${monthLabel(s.month, 'nanakshahi')}`, r.id);
+  }
+  // The lunar days say they are lunar, so "Panchami of Maghar (lunar month)" beside "Sangrand of Poh (Nanakshahi)" on
+  // 14 December 2026 is plainly not a clash.
+  for (const r of seed.filter((x) => ['Puranmashi', 'Masya', 'Panchami'].includes(x.category))) assert.match(r.title, /^(Puranmashi|Masya|Panchami) of (Adhik )?\w+ \(lunar month\)$/, r.id);
+  const dec14 = seed.filter((r) => r.date === '2026-12-14').map((r) => r.title);
+  assert.ok(dec14.includes('Sangrand of Poh (Nanakshahi)') && dec14.includes('Panchami of Maghar (lunar month)'), dec14.join(', '));
+  assert.equal(monthLabel(9, 'nanakshahi'), 'Poh (Nanakshahi)');
+  assert.equal(monthLabel(8, 'bikrami'), 'Maghar (Bikrami)');
+  assert.equal(monthLabel(2, 'lunar', undefined, 'en', true), 'Adhik Jeth (lunar month)');
+  assert.equal(monthLabel(9, 'nanakshahi', undefined, 'pa'), 'ਪੋਹ (Nanakshahi)', 'Punjabi month name; the words wait for a native reader');
+  // The Hukamnama card, the Calendar screen and the generator all go through the same helper.
+  const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  assert.match(src('app/hukamnama.tsx'), /Sangrand of \{name\}[^\n]*monthLabel\(month\.month, 'nanakshahi'/);
+  assert.match(src('app/calendar.tsx'), /monthsLine\(now\)/);
+  // The Sangrand screen the card opens names the month the same way, in both scripts.
+  assert.match(src('app/sangrand.tsx'), /Today is the Sangrand of \$\{monthLabel\(now\.month, 'nanakshahi'\)\}/);
+  assert.match(src('app/sangrand.tsx'), /\$\{monthLabel\(now\.month, 'nanakshahi'\)\} began on/);
+  assert.match(src('app/sangrand.tsx'), /monthLabelGurmukhi\(now\.month, 'nanakshahi'\)\} ਦੀ ਸੰਗਰਾਂਦ/);
+  assert.doesNotMatch(src('app/sangrand.tsx'), /Sangrand of \$\{now\.name\}|\$\{now\.name\} began/);
+  assert.match(src('app/calendar.tsx'), /monthsLine\(new Date\(view\.year, view\.month - 1, selected\)\)/);
+  assert.match(src('src/review/sangrand.ts'), /export function monthsLine[\s\S]*monthLabel\(s\.month, 'nanakshahi'/);
+  assert.match(src('scripts/calendar/rules.mjs'), /Sangrand of \$\{monthLabel\(m, 'nanakshahi'\)\}/);
+  assert.match(src('scripts/calendar/rules.mjs'), /monthLabel\(month, 'lunar'/);
+  assert.deepEqual(Object.keys(MONTH_LABEL), ['nanakshahi', 'bikrami', 'lunar']);
 });
 test('the seed file is exactly what the generator makes (run npm run calendar:generate -- 2026 2027 after changing a rule)', () => {
   const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));

@@ -16,7 +16,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { router } from 'expo-router';
 import { useContent } from '@/content';
 import { FLAG } from '@/review/logic';
-import { calendarLine, sangrandDates, sangrandNow } from '@/review/sangrand';
+import { calendarLine, monthLabel, sangrandDates, sangrandNow } from '@/review/sangrand';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 
 export default function Hukamnama() {
@@ -32,7 +32,7 @@ export default function Hukamnama() {
   const month = on(FLAG.sangrand) && !savedDate ? sangrandNow() : null;
   const sangrand = month ? (
     <ListGroup>
-      <ListItem label={ct(month.isToday ? 'Today is the Sangrand of {name}' : 'Sangrand of {name}', { name: words === 'pa' ? month.gurmukhi : month.name })} detail={ct("The month's pauri of Barah Maha Majh. {dates}", { dates: sangrandDates(month, ct, dateLocale(words)) })} onPress={() => router.push('/sangrand' as never)} />
+      <ListItem label={ct(month.isToday ? 'Today is the Sangrand of {name}' : 'Sangrand of {name}', { name: monthLabel(month.month, 'nanakshahi', ct, words) })} detail={ct("The month's pauri of Barah Maha Majh. {dates}", { dates: sangrandDates(month, ct, dateLocale(words)) })} onPress={() => router.push('/sangrand' as never)} />
     </ListGroup>
   ) : null;
   const lang = useAppLang();
