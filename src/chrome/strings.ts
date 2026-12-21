@@ -281,6 +281,8 @@ export const PENDING_NATIVE: readonly string[] = [
   'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}", 'Nanakshahi: {a}. Bikrami: {b}.',
   '{month} (Nanakshahi)', '{month} (Bikrami)', '{month} (lunar month)', // src/review/sangrand.ts monthLabel
   'Loading…', 'Verse copied', 'Gurmukhi', 'English', 'Roman', 'Hindi meaning', 'Devanagari', 'Hindi script', 'Speed: {value}', 'Find',
+  // Round 3: a Guru's page (app/guru/[id].tsx) and the drawn keyboard of Learn Harmonium (src/harmonium/tutor.tsx).
+  'Gurpurabs', 'Dates from the Calendar. Tap one to open that day.', 'Last in the calendar: {date}', 'Historical Gurdwaras', 'Black keys here: {names}',
 ];
 
 export const CHROME_KEYS = Object.keys(D);

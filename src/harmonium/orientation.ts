@@ -15,6 +15,8 @@ export type SidewaysState = {
 };
 
 const lock = createOrientationLock({
+  // A lesson step: follow the phone (any way the app's config allows), so reading upright is never turned.
+  free: () => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.DEFAULT),
   landscape: () => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE),
   normal: () => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP),
 });
@@ -32,4 +34,16 @@ export function useSideways(active = true): SidewaysState {
     return () => { sub.remove(); release(); };
   }, [active]));
   return { overlay: false, dismiss: noop };
+}
+
+// A lesson step with keys: the screen follows how the phone is held, never turns it and never asks for it. Upright it
+// lays out with the lesson above and the keys below (at most 40% of the height); turned, it uses the sideways layout.
+export function useFollowPhone(active = true) {
+  useFocusEffect(useCallback(() => {
+    if (!active) return;
+    const release = lock.hold('free');
+    lock.setBackground(AppState.currentState === 'background');
+    const sub = AppState.addEventListener('change', (s) => lock.setBackground(s === 'background'));
+    return () => { sub.remove(); release(); };
+  }, [active]));
 }

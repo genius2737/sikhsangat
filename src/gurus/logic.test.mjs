@@ -1,7 +1,9 @@
 // Tests for src/gurus/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurus/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TIMELINE, labelBox, labelLayout, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
+import { dateInYear, linkedDay, nextOccurrence, toEvents } from '../calendar/logic.ts';
+import { toHistoric } from '../review/logic.ts';
+import { TIMELINE, eventGuru, guruDays, guruKey, gurdwarasOf, isoDay, labelBox, labelLayout, namesIn, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
 const list = toGurus(read('gurus'));
@@ -86,5 +88,114 @@ test('number box grows with the text size, never below the base', () => {
   assert.deepEqual(labelBox(0.85), { box: 22, rowH: 20 });
   assert.deepEqual(labelBox(NaN), { box: 22, rowH: 20 });
   assert.deepEqual(labelBox(2), { box: 44, rowH: 38 });
+});
+// ---------- Gurpurabs and historical Gurdwaras on a Guru's page ----------
+const events = toEvents(read('events'));
+const places = toHistoric(read('historic_gurdwaras'));
+const lastOf = (e) => (e.year === null ? null : dateInYear(e, e.year));
+const days = (g, now) => guruDays(g, events, now, nextOccurrence, lastOf);
+const byId = (id) => list.find((g) => g.id === id);
+
+test('event titles split into kind and Guru; titles with no Guru name are not Gurpurabs', () => {
+  assert.deepEqual(eventGuru('Prakash Purab: Guru Arjan Dev Ji'), { kind: 'Prakash Purab', name: 'Guru Arjan Dev Ji' });
+  assert.equal(eventGuru('Hola Mohalla'), null);
+  assert.equal(eventGuru(': Guru Nanak Dev Ji'), null);
+  assert.equal(eventGuru('Prakash Purab:'), null);
+});
+test('every Guru gets their own days from the calendar seed, one per kind, and nobody else\'s', () => {
+  const now = new Date(2026, 11, 21);
+  for (const g of list) {
+    const d = days(g, now);
+    assert.ok(d.length >= (g.id === 'g1' ? 2 : 3), `${g.name} has ${d.length}`); // the founder has no Gurgaddi day
+    const kinds = d.map((x) => x.kind);
+    assert.equal(new Set(kinds).size, kinds.length, `one row per kind for ${g.name}`);
+    for (const x of d) assert.ok(x.event.title.endsWith(g.name), `${x.event.title} on ${g.name}'s page`);
+    assert.ok(kinds.includes('Prakash Purab'), `${g.name}: Prakash Purab`);
+    assert.ok(kinds.includes('Jyoti Jot') !== kinds.includes('Shaheedi'), `${g.name}: Jyoti Jot or Shaheedi, as the calendar has it`);
+  }
+  assert.ok(days(byId('g5'), now).some((x) => x.kind === 'Shaheedi'), 'Guru Arjan Dev Ji: Shaheedi');
+  assert.ok(days(byId('g9'), now).some((x) => x.kind === 'Shaheedi'), 'Guru Tegh Bahadur Sahib Ji: Shaheedi');
+  assert.ok(!days(byId('g1'), now).some((x) => /Granth/.test(x.event.title)), 'Guru Granth Sahib Ji days are not Guru Nanak Dev Ji\'s');
+  // Maghi names Guru Gobind Singh Ji only in its note, not after the colon, so it is not one of his Gurpurabs
+  assert.ok(!days(byId('g10'), now).some((x) => /Maghi/.test(x.event.title)));
+});
+test('each kind shows its next date (the 2027 one once the 2026 one has passed), soonest first', () => {
+  const now = new Date(2026, 11, 21);
+  const g1 = days(byId('g1'), now);
+  const prakash = g1.find((x) => x.kind === 'Prakash Purab');
+  assert.equal(prakash.event.id, 'c27-g1-prakash');
+  assert.equal(isoDay(prakash.date), '2027-11-14');
+  assert.equal(prakash.past, false);
+  assert.equal(prakash.event.checked, true, 'checked mark comes from the calendar row');
+  const jot = g1.find((x) => x.kind === 'Jyoti Jot');
+  assert.equal(jot.event.needsReview, true, 'needs-review mark comes from the calendar row');
+  for (let i = 1; i < g1.length; i++) assert.ok(g1[i - 1].date <= g1[i].date);
+  const g10 = days(byId('g10'), new Date(2026, 0, 1));
+  assert.equal(g10[0].kind, 'Prakash Purab');
+  assert.equal(isoDay(g10[0].date), '2026-01-05');
+});
+test('after the last date in the calendar, each kind shows its latest date marked past', () => {
+  const later = days(byId('g5'), new Date(2028, 5, 1));
+  assert.ok(later.length >= 3 && later.every((x) => x.past && x.event.year === 2027));
+  const yearly = guruDays(byId('g1'), [{ id: 'y', title: 'Prakash Purab: Guru Nanak Dev Ji', month: 11, day: 5, year: null }], new Date(2030, 0, 1), nextOccurrence, lastOf);
+  assert.equal(yearly.length, 1); assert.equal(yearly[0].past, false); assert.equal(isoDay(yearly[0].date), '2030-11-05');
+});
+test('a day on the Guru page opens the same day in the Calendar', () => {
+  const now = new Date(2026, 11, 21);
+  for (const g of list) for (const x of days(g, now)) {
+    const d = linkedDay(isoDay(x.date));
+    assert.deepEqual(d, { year: x.date.getFullYear(), month: x.date.getMonth() + 1, day: x.date.getDate() });
+    assert.ok(events.some((e) => e.id === x.event.id && e.month === d.month && e.day === d.day && (e.year === null || e.year === d.year)), x.event.id);
+  }
+  assert.equal(linkedDay('2027-02-30'), null);
+  assert.equal(linkedDay('11-24'), null, 'a yearly date names no year to open');
+  assert.equal(linkedDay(undefined), null);
+});
+test('historical Gurdwaras: listed under every Guru their Guru field names, and only there', () => {
+  assert.deepEqual(namesIn('Guru Ram Das Ji and Guru Arjan Dev Ji'), ['Guru Ram Das Ji', 'Guru Arjan Dev Ji']);
+  assert.deepEqual(namesIn('A, B & C'), ['A', 'B', 'C']);
+  const harmandir = places.find((p) => p.id === 'hg-harmandir');
+  assert.ok(gurdwarasOf(byId('g4'), places).includes(harmandir));
+  assert.ok(gurdwarasOf(byId('g5'), places).includes(harmandir));
+  assert.ok(!gurdwarasOf(byId('g6'), places).includes(harmandir));
+  assert.equal(gurdwarasOf(byId('g1'), places).length, places.filter((p) => p.guru === 'Guru Nanak Dev Ji').length);
+  for (const g of list) for (const p of gurdwarasOf(g, places)) assert.ok(p.guru.includes(g.name), `${p.name} on ${g.name}'s page`);
+  // Places named after the Sahibzade or the Chali Mukte are not put on a Guru's page
+  const others = places.filter((p) => !list.some((g) => gurdwarasOf(g, places).includes(p)));
+  assert.ok(others.length >= 3 && others.every((p) => !/^Guru /.test(p.guru)), others.map((p) => p.guru).join('; '));
+});
+test('Har Rai, Har Krishan and Hargobind never take each other\'s days or places; rows naming two Gurus go to nobody', () => {
+  const now = new Date(2026, 11, 21);
+  const row = (id, title) => ({ id, title, month: 6, day: 1, year: null });
+  const live = [
+    row('a', 'Gurgaddi: Guru Har Rai Sahib Ji (from Guru Hargobind Sahib Ji)'),
+    row('b', 'Jyoti Jot: Guru Harkrishan Ji'),
+    row('c', 'Prakash Purab: Guru Har Gobind Sahib'),
+    row('d', 'Gurgaddi: Guru Har Krishan Sahib Ji and Guru Tegh Bahadur Sahib Ji'),
+    row('e', 'Gurgaddi: Guru Har Rai Sahib Ji, Guru Hargobind Sahib Ji'),
+    row('f', 'Shaheedi: Guru Har'),
+  ];
+  const ids = (gid) => guruDays(byId(gid), live, now, nextOccurrence, lastOf).map((x) => x.event.id);
+  assert.deepEqual(ids('g7'), ['a'], 'Guru Har Rai: only the row naming him alone');
+  assert.deepEqual(ids('g8'), ['b'], 'Guru Har Krishan: "Harkrishan" is his');
+  assert.deepEqual(ids('g6'), ['c'], 'Guru Hargobind: "Har Gobind" is his');
+  assert.deepEqual(ids('g9'), [], 'a Gurgaddi row naming two Gurus is not put on either page');
+  const keys = list.map((g) => guruKey(g.name));
+  assert.equal(new Set(keys).size, 10, keys.join(' '));
+  assert.ok(keys.every(Boolean));
+  assert.equal(guruKey('Guru Ram Das Ji and Guru Arjan Dev Ji'), '');
+  const two = [{ id: 'p', guru: 'Guru Hargobind Sahib Ji and Guru Har Rai Sahib Ji' }, { id: 'q', guru: 'Guru Har Rai Sahib Ji (with Guru Hargobind Sahib Ji)' }];
+  assert.deepEqual(gurdwarasOf(byId('g6'), two).map((p) => p.id), ['p']);
+  assert.deepEqual(gurdwarasOf(byId('g7'), two).map((p) => p.id), ['p', 'q']);
+  assert.deepEqual(gurdwarasOf(byId('g8'), two), []);
+});
+test('the historical Gurdwaras page opens the place a Guru page asked for, even with old words in its search box', () => {
+  const src = readFileSync(new URL('../../app/historic-gurdwaras.tsx', import.meta.url), 'utf8');
+  assert.match(src, /useState<string \| null>\(typeof openId === 'string' && openId \? openId : null\)/, 'opens with that place shown');
+  assert.match(src, /if \(openId && scoped\.active && !scoped\.shown\.some\(\(g\) => g\.id === openId\)\) scoped\.setQuery\(''\);\n  \}, \[openId\]\)/, 'clears a remembered search that hides it, once');
+  const guru = readFileSync(new URL('../../app/guru/[id].tsx', import.meta.url), 'utf8');
+  assert.match(guru, /pathname: '\/historic-gurdwaras', params: \{ open: p\.id \}/);
+  assert.match(guru, /pathname: '\/calendar', params: \{ date: isoDay\(d\.date\) \}/);
+  assert.match(guru, /useFocusEffect\(useCallback\(\(\) => \{ setSeen/, 'dates are worked out again when the page comes back into view');
 });
 console.log(`${n} tests passed`);

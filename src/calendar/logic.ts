@@ -101,6 +101,12 @@ export function toEvents(rows: unknown): CalEvent[] {
   return out;
 }
 
+// A day named in a link (?date=YYYY-MM-DD): a real date with its year, or null.
+export function linkedDay(v: unknown): { year: number; month: number; day: number } | null {
+  const p = typeof v === 'string' ? parseDate(v.trim()) : null;
+  return p && p.year !== null ? { year: p.year, month: p.month, day: p.day } : null;
+}
+
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 // The event's date in `year`, or null if it doesn't happen that year.

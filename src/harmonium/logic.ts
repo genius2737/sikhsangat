@@ -67,6 +67,9 @@ export function keyLabel(key: number, labels: Labels, shift: number): KeyLabel {
   if (labels === 'western') return { text: westernName(midiOf(key, shift)), komal: false, tivra: false, octave };
   return { text: s.name, komal: s.komal, tivra: s.tivra, octave };
 }
+// The word a black key carries above its name in sargam: "komal" (Re, Ga, Dha, Ni) or "tivra" (Ma), so a black key
+// never shows only the same name as the white key beside it. Empty for white keys and for Western or no names.
+export const markWord = (l: KeyLabel): '' | 'komal' | 'tivra' => (l.komal ? 'komal' : l.tivra ? 'tivra' : '');
 // For screen readers: "komal Re, middle octave, sounds D sharp 4".
 export function keyName(key: number, shift: number): string {
   const s = swaraOf(key);
@@ -510,6 +513,16 @@ const PART_NAMES: Record<PartId, string> = { bellows: 'bellows', keys: 'keys', s
 export function swaraName(key: number): string {
   const sw = swaraOf(key);
   return `${sw.komal ? 'komal ' : sw.tivra ? 'tivra ' : ''}${sw.name}`;
+}
+// A key of the drawn keyboard for a screen reader: "high Sa", "komal Re", "low tivra Ma" (the middle octave needs no word).
+export function drawnName(key: number): string {
+  const o = octaveOf(key);
+  return `${o === 'madhya' ? '' : `${OCTAVE_LABEL[o]} `}${swaraName(key)}`;
+}
+// The lit black keys of a drawing, named in full and once each, lowest first: ["komal Re", "tivra Ma"].
+export function blackKeyNames(keys: number[]): string[] {
+  const seen = new Set<string>();
+  return [...keys].sort((a, b) => a - b).filter(isBlack).map(swaraName).filter((n) => (seen.has(n) ? false : (seen.add(n), true)));
 }
 // Where the glowing key is from the key that was pressed, in plain words.
 export function keyHint(want: number, got: number): string {

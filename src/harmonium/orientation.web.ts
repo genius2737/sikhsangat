@@ -48,3 +48,6 @@ export function useSideways(active = true): SidewaysState {
     turn: canTurn() ? turn : undefined,
   };
 }
+
+// Web: a lesson step never locks and never shows the "turn your phone" overlay; the layout follows the window's shape.
+export function useFollowPhone(_active = true) {}
