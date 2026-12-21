@@ -22,3 +22,9 @@ test('Home Next Gurpurab: the next Gurpurab the jantri confirms, from the shippe
   assert.equal(next.event.id, 'c27-g1-prakash', 'Guru Nanak Dev Ji Prakash Purab, 14 Nov 2027 (lunar, in the jantri)');
   assert.ok(gurpurabOnly(seed).every((e) => !e.needsReview));
 });
+test('Home Next up formats its day in Punjabi and Hindi from the Date itself (it built an invalid date before)', () => {
+  const src = readFileSync(new URL('./NextUp.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /new Date\(date \+/);
+  assert.match(src, /date\.toLocaleDateString\(dateLocale\(lang\)/);
+  for (const loc of ['pa-IN', 'hi-IN']) assert.notEqual(new Date(2026, 11, 23).toLocaleDateString(loc, { day: 'numeric', month: 'long' }), 'Invalid Date');
+});

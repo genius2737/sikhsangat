@@ -27,7 +27,7 @@ was copied, and every description is written in our own simple words, with a Gur
 - **Month names say their calendar.** On one day the Nanakshahi month can be Poh while the Bikrami solar month and the
   lunar month are still Maghar (14 December 2026). So every month name shown beside a date comes from one helper,
   `monthLabel` in `src/review/sangrand.ts`: "Poh (Nanakshahi)", "Maghar (Bikrami)", "Maghar (lunar month)". The
-  Hukamnama card says "Today is the Sangrand of Poh (Nanakshahi)"; the Calendar shows all three under today's date and
+  Hukamnama card and the Sangrand screen it opens say "Today is the Sangrand of Poh (Nanakshahi)"; the Calendar shows all three under today's date and
   under a chosen day ("Poh (Nanakshahi) · Maghar (Bikrami) · Maghar (lunar month)", `monthsLine`); and the generated
   titles are "Sangrand of Poh (Nanakshahi)" and "Panchami of Maghar (lunar month)" (Gurmukhi "ਪੋਹ (ਨਾਨਕਸ਼ਾਹੀ) ਦੀ
   ਸੰਗਰਾਂਦ", "ਮੱਘਰ (ਚੰਦਰ ਮਹੀਨਾ) ਦੀ ਪੰਚਮੀ"). The three label words are in docs/NATIVE-CHECK-217.csv for a native reader

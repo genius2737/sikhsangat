@@ -153,6 +153,11 @@ test('every Sangrand row is named with the month the app shows for that day (one
   const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
   assert.match(src('app/hukamnama.tsx'), /Sangrand of \{name\}[^\n]*monthLabel\(month\.month, 'nanakshahi'/);
   assert.match(src('app/calendar.tsx'), /monthsLine\(now\)/);
+  // The Sangrand screen the card opens names the month the same way, in both scripts.
+  assert.match(src('app/sangrand.tsx'), /Today is the Sangrand of \$\{monthLabel\(now\.month, 'nanakshahi'\)\}/);
+  assert.match(src('app/sangrand.tsx'), /\$\{monthLabel\(now\.month, 'nanakshahi'\)\} began on/);
+  assert.match(src('app/sangrand.tsx'), /monthLabelGurmukhi\(now\.month, 'nanakshahi'\)\} ਦੀ ਸੰਗਰਾਂਦ/);
+  assert.doesNotMatch(src('app/sangrand.tsx'), /Sangrand of \$\{now\.name\}|\$\{now\.name\} began/);
   assert.match(src('app/calendar.tsx'), /monthsLine\(new Date\(view\.year, view\.month - 1, selected\)\)/);
   assert.match(src('src/review/sangrand.ts'), /export function monthsLine[\s\S]*monthLabel\(s\.month, 'nanakshahi'/);
   assert.match(src('scripts/calendar/rules.mjs'), /Sangrand of \$\{monthLabel\(m, 'nanakshahi'\)\}/);
