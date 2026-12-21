@@ -373,10 +373,13 @@ def finish(lines, words, line_of, index_in_line, found, timing, y, method, hidde
             if k == 1:  # the line's first word was not heard: lit with its second
                 ws.insert(0, {'w': words[first_word[li]], 'start': round(s, 2), 'end': round(s, 2), 'score': 0.0})
             phrases.append({'_line': li, '_last': k, 'line_id': lines[li]['id'], 'from': k - (len(ws) - 1), 'start': round(s, 2), 'end': round(e, 2), 'words': ws})
-    phrases = [p for p in phrases if max(x['score'] for x in p['words']) >= MIN_HEARD]
+    # A phrase the subtitle timings also have sung there (the same line, at the same time) stays whatever its scores.
+    timed_at = [(str(o.get('line_id')), float(o['start']), float(o['end'])) for o in timing.get('sequence', []) if 'start' in o and 'end' in o]
+    confirmed = lambda p: any(lid == str(p['line_id']) and s < p['end'] and e > p['start'] for lid, s, e in timed_at)
+    phrases = [p for p in phrases if confirmed(p) or max(x['score'] for x in p['words']) >= MIN_HEARD]
     # A single word on its own, or words squeezed onto a moment the aligner could not find them in (most scores near
     # nothing), would flash a line for a moment: left out.
-    phrases = [p for p in phrases if len(p['words']) >= 2 and float(np.median([x['score'] for x in p['words']])) >= MIN_MEDIAN]
+    phrases = [p for p in phrases if confirmed(p) or (len(p['words']) >= 2 and float(np.median([x['score'] for x in p['words']])) >= MIN_MEDIAN)]
     snap_to_voice(phrases, list(found) + list(hidden), y)
     no_overlap(phrases)
     for p in phrases:
@@ -692,6 +695,27 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
             if j is not None:
                 second.append((a + s0) - (a + hw[j][1]))
             found.append((w, a + s0, a + e0, sc if was_heard else min(sc, 0.3)))
+    # A line the subtitle timings have sung at a moment where nothing at all is shown (Whisper heard it too garbled, as
+    # "ਕੋਈ ਪਲਾਮਰਾਂ ਕੋਈ ਪੁਖਾਲੇ" for ਕੋਈ ਬੋਲੈ ਰਾਮ ਰਾਮ ਕੋਈ ਖੁਦਾਇ): that line's words are timed on that moment, so every
+    # line sung shows.
+    li_of = {str(l.get('id')): i for i, l in enumerate(lines)}
+    for o in timing.get('sequence', []):
+        li = li_of.get(str(o.get('line_id')))
+        if li is None or 'start' not in o or 'end' not in o:
+            continue
+        s0, e0 = float(o['start']), float(o['end'])
+        if any(a0 < e0 and b0 > s0 for _, a0, b0, _ in found):
+            continue  # something shown was found there: the subtitle timings (rougher) do not overrule it
+        ws = [w for w in range(len(words)) if line_of[w] == li]
+        a, b = max(0.0, s0 - 0.3), min(len(y) / SR, e0 + 0.3)
+        got = align_words(model, aligner, torch, y[int(a * SR):int(b * SR)], [toks[w] for w in ws])
+        print(f'  timed {s0:7.2f}-{e0:7.2f}: nothing shown was found there, so the timed line is: ' + ' '.join(words[w] for w in ws)
+              + ('' if got else '  (not timed)'), flush=True)
+        if not got:
+            continue
+        hidden = [h for h in hidden if not (h[1] < b and h[2] > a)]
+        found += [(w, a + x0, a + x1, sc) for w, (x0, x1, sc) in zip(ws, got)]
+    found.sort(key=lambda f: f[1])
     if second:
         d = np.abs(np.array(second))
         print(f'SECOND words {len(d)} median {np.median(d):.2f} s, 90% within {np.percentile(d, 90):.2f} s, '

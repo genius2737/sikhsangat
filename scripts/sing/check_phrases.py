@@ -4,7 +4,9 @@ which were made another way (each whole line aligned on the full recording). CI 
 usage:  python check_phrases.py --api <preview address> --ids a,b,c --dir scripts/sing/samples/phrases
 For every phrase that starts a line, the gap between its first word's start and the start of the nearest sung
 occurrence of that line in the line timings; and every timed occurrence that no phrase covers. Prints LINECHECK lines.
-Exits 1 when a timed line is not covered or a phrase start is more than --worst seconds from its line's start.
+Exits 1 when a timed line is not covered (the Sing screen would show nothing while it is sung). The gaps are for
+reading only: the subtitle line timings are rougher than the word timings (a line can be timed from its middle, or
+across 30 s), so a large gap is often theirs.
 """
 import argparse
 import json
@@ -52,7 +54,6 @@ def compare(timing, words):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--api', required=True); ap.add_argument('--ids', required=True); ap.add_argument('--dir', required=True)
-    ap.add_argument('--worst', type=float, default=1.0)
     ap.add_argument('--timeline', action='store_true', help='print both timings side by side')
     a = ap.parse_args()
     bad = False
@@ -78,8 +79,8 @@ def main():
                       f"from {p.get('from')}: " + ' '.join(f"{w['start']:.2f}" for w in p['words'])) for p in words.get('phrases', []) if p.get('words')]
             for s, kind, e, lid, more in sorted(rows):
                 print(f'TIMELINE {tid} {kind} {s:7.2f}-{e:7.2f} {lid} {more}')
-        if missed or (d and d[-1] > a.worst):
-            bad = True
+        if missed:
+            bad = True  # a line the subtitles have sung that the Sing screen would not show
     sys.exit(1 if bad else 0)
 
 
