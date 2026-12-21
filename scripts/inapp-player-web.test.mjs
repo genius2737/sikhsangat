@@ -143,10 +143,19 @@ async function main() {
         continue;
       }
 
-      await check(`${tag}: the Amritvela SoundCloud row opens our player with Back, Previous, Play and Next`, async () => {
+      // feat_inpage_play is always on since 19 Dec 2026, so a row plays on its own page; our player screen is what a
+      // SoundCloud address opens by itself (a notification, a shared link).
+      await check(`${tag}: the Amritvela SoundCloud row plays on the same page`, async () => {
         await page.goto(`${origin}/amritvela`, { waitUntil: 'networkidle' });
         await page.getByText('SoundCloud: Amritvela Trust').first().click();
-        await page.waitForURL(/\/view\?/, { timeout: 10000 });
+        const sheet = page.getByTestId('inpage-sheet');
+        await sheet.waitFor({ timeout: 10000 });
+        assert(String(await sheet.locator('iframe').first().getAttribute('src')).startsWith('https://w.soundcloud.com/player/'), 'not SoundCloud\'s widget');
+        assert(page.url().startsWith(`${origin}/amritvela`), `left the page: ${page.url()}`);
+        stayed('row');
+      });
+      await check(`${tag}: a SoundCloud address opens our player with Back, Previous, Play and Next`, async () => {
+        await view(GOOD, 'SoundCloud: Amritvela Trust');
         await page.getByTestId('inapp-player').waitFor({ timeout: 10000 });
         for (const n of ['Back', 'Previous track', 'Play', 'Next track']) assert(await page.getByRole('button', { name: n }).first().isVisible(), `no ${n} button`);
         const f = page.locator('[data-testid="inapp-player"] iframe').first();
@@ -169,9 +178,9 @@ async function main() {
         await page.getByText('Paused', { exact: true }).waitFor({ timeout: 8000 });
         stayed('controls');
       });
-      await check(`${tag}: Back returns to Amritvela`, async () => {
+      await check(`${tag}: Back leaves the player for a screen of the app`, async () => {
         await page.getByRole('button', { name: 'Back' }).first().click();
-        await page.waitForURL(/\/amritvela/, { timeout: 10000 });
+        await page.waitForURL((u) => u.origin === origin && !u.pathname.startsWith('/view'), { timeout: 10000 });
         stayed('back');
       });
       await check(`${tag}: keyboard reaches the controls`, async () => {
