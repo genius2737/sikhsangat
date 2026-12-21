@@ -14,7 +14,7 @@ import { useApp } from '@/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { baniTitle } from '@/paath/logic';
 import { openTarget } from '@/sources/components';
-import { baniKey, isNitnem } from './logic';
+import { baniKey, inDailyNitnem, isNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
 import { S, type Strings } from './strings';
 
@@ -36,6 +36,8 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
   const t = useTheme();
   const { isFav, toggleFav } = useApp();
   const extra = useExtraNitnem();
+  const { on } = useContent();
+  const daily = inDailyNitnem(id, on('nitnem_ardas'));
   const key = baniKey(id);
   const fav = isFav(key);
   const added = extra.includes(id);
@@ -49,7 +51,7 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
         {title ? <Text style={[type.small, { color: t.sub }]}>{title}</Text> : null}
       </Pressable>
       <Round icon={fav ? 'heart' : 'heart-outline'} on={fav} label={fav ? L.unfav(name) : L.fav(name)} onPress={() => toggleFav(key)} />
-      {isNitnem(id) ? <View style={{ width: MIN_TOUCH }} /> : (
+      {daily ? <View style={{ width: MIN_TOUCH }} /> : (
         <Round icon={added ? 'remove-circle' : 'add-circle-outline'} on={added} label={added ? L.removeNitnem(name) : L.addNitnem(name)} onPress={() => toggleNitnemExtra(id)} />
       )}
     </View>
@@ -61,11 +63,12 @@ export function AddedNitnem() {
   const { on } = useContent();
   const lang = useAppLang();
   const L = S[lang] ?? S.en;
-  const mine = useExtraNitnem();
+  // A bani already in the Nitnem list itself (Ardas, once it is there) is not listed twice.
+  const mine = useExtraNitnem().filter((id) => !inDailyNitnem(id, on('nitnem_ardas')));
   const list = useLoad(() => (on('gutkas_pothi') && on('sources') && mine.length ? getBaniList() : Promise.resolve(null)), [mine.length > 0]);
-  if (!on('gutkas_pothi') || !mine.length) return null;
   const byId = new Map((list.data?.folders ?? []).flatMap((f) => f.banis).map((b) => [b.id, b]));
   const shown = mine.map((id) => byId.get(id)).filter((b): b is NonNullable<typeof b> => !!b);
+  if (!on('gutkas_pothi') || !mine.length) return null;
   return (
     <View>
       <SectionTitle title={L.addedByYou} />

@@ -245,10 +245,10 @@ export function myNitnemView(list: MyNitnemEntry[], items: PaathItem[]): MyNitne
   return out;
 }
 export const MY_TEXT = {
-  add: { pa: 'ਮੇਰੇ ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੋ', en: 'Add to my Nitnem', hi: 'मेरे नितनेम में जोड़ें' },
-  remove: { pa: 'ਮੇਰੇ ਨਿਤਨੇਮ ਵਿੱਚੋਂ ਹਟਾਓ', en: 'Remove from my Nitnem', hi: 'मेरे नितनेम से हटाएं' },
-  title: { pa: 'ਮੇਰਾ ਨਿਤਨੇਮ', en: 'My Nitnem', hi: 'मेरा नितनेम' },
-  empty: { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ। ਕਿਸੇ ਬਾਣੀ ਦੇ ਫੋਲਡਰ ਵਿੱਚ "ਮੇਰੇ ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ।', en: 'Nothing added yet. Press "Add to my Nitnem" on a recording in any bani folder.', hi: 'अभी कुछ नहीं जोड़ा। किसी बाणी के फोल्डर में "मेरे नितनेम में जोड़ें" दबाएं।' },
+  add: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ', en: 'Add to my Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग में जोड़ें' },
+  remove: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚੋਂ ਹਟਾਓ', en: 'Remove from my Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग से हटाएं' },
+  title: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ', en: 'My Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग' },
+  empty: { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ। ਕਿਸੇ ਬਾਣੀ ਦੇ ਫੋਲਡਰ ਵਿੱਚ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ "ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ।', en: 'Nothing added yet. Press "Add to my Nitnem recordings" on a recording in any bani folder.', hi: 'अभी कुछ नहीं जोड़ा। किसी बाणी के फोल्डर में किसी रिकॉर्डिंग पर "मेरी नितनेम रिकॉर्डिंग में जोड़ें" दबाएं।' },
 } as const;
 
 // A YouTube video link -> its video id (same rule as youtubeEmbed in backend/adminplay.js), else ''.

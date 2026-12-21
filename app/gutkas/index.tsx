@@ -14,7 +14,7 @@ import { getBaniList, getKeertanHeaders } from '@/sources/api';
 import { Loading, useLoad } from '@/sources/components';
 import { SearchBox } from '@/library/components';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { MORE_FOLDERS, buildSections, rowsOf, searchRows } from '@/gutkas/logic';
+import { MORE_FOLDERS, buildSections, inDailyNitnem, rowsOf, searchRows } from '@/gutkas/logic';
 import { useExtraNitnem } from '@/gutkas/store';
 import { BaniRow } from '@/gutkas/components';
 import { S } from '@/gutkas/strings';
@@ -55,7 +55,7 @@ export default function Gutkas() {
     return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
   }
   const searching = !!q.trim();
-  const myList = mine.map((id) => byId.get(id)).filter((b): b is NonNullable<typeof b> => !!b);
+  const myList = mine.filter((id) => !inDailyNitnem(id, on('nitnem_ardas'))).map((id) => byId.get(id)).filter((b): b is NonNullable<typeof b> => !!b);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
