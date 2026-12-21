@@ -1,0 +1,60 @@
+name: Sing phrases
+# What the ragi sings, phrase by phrase, in the sample kirtans (scripts/sing/sing_phrases.py), for the Sing screen.
+# The separated voices and the models are kept between runs, so a change to the search reruns in minutes.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/sing/sing_phrases.py', 'scripts/sing/ci_phrases.py', 'scripts/sing/samples/queries/**', 'scripts/sing/sing_banidb.py', 'scripts/sing/check_onsets.py', '.github/workflows/sing-phrases.yml']
+concurrency:
+  group: sing-phrases-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  phrases:
+    # One machine per kirtan, side by side.
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ['44338fa24b39', '9f9cdc2af0e7', 'de2f62b5bd3d']
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/torch
+            ${{ runner.temp }}/voices
+          key: sing-voices-v1-samples
+          restore-keys: sing-voices-v1-samples-
+      - name: Tools
+        run: |
+          python -m pip install 'torch==2.5.1' 'torchaudio==2.5.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'demucs==4.0.1' 'numpy==1.26.4' 'librosa==0.10.2.post1' 'soundfile==0.12.1' 'faster-whisper==1.1.1'
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python scripts/sing/sing_phrases.py --selftest
+      - name: Voices
+        working-directory: scripts/sing
+        run: python ci_phrases.py --api https://sangat-saathi.genius2737.workers.dev --ids "${{ matrix.id }}" --cache "${{ runner.temp }}/voices" --out "${{ runner.temp }}/phrases" --voices-only
+      - name: Word starts in the sample file against the voice
+        working-directory: scripts/sing
+        run: |
+          python check_onsets.py --selftest
+          python check_onsets.py --vocals "${{ runner.temp }}/voices/${{ matrix.id }}.vocals.wav" --words "samples/phrases/${{ matrix.id }}.json"
+      - name: Phrases
+        working-directory: scripts/sing
+        run: python ci_phrases.py --api https://sangat-saathi.genius2737.workers.dev --ids "${{ matrix.id }}" --cache "${{ runner.temp }}/voices" --out "${{ runner.temp }}/phrases"
+      - name: Word starts in the new file against the voice
+        working-directory: scripts/sing
+        run: python check_onsets.py --vocals "${{ runner.temp }}/voices/${{ matrix.id }}.vocals.wav" --words "${{ runner.temp }}/phrases/${{ matrix.id }}.json"
+      - if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/torch
+            ${{ runner.temp }}/voices
+          key: sing-voices-v1-samples-${{ github.run_id }}-${{ matrix.id }}
