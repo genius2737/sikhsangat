@@ -242,6 +242,12 @@ export function mergeStationQualities(rows: RadioRow[]): RadioRow[] {
 export const stationIds = (r: RadioRow): string[] => [...new Set([r.id, ...(r.qualities || []).map((q) => q.id)])];
 // The quality to play: the one chosen for this station, else the station's own (best) one.
 export const pickedQuality = (r: RadioRow, chosenId: string | undefined): RadioRow => r.qualities?.find((q) => q.id === chosenId) ?? r;
+// The favourite key a station's heart reads and writes: the id it was saved under (perhaps one quality's, saved before
+// the qualities were merged), else the station's own, so a saved station shows as saved and is never saved twice.
+export const stationFavKey = (r: RadioRow, favIds: string[]): string => FAV_PREFIX + (stationIds(r).find((id) => favIds.includes(id)) ?? r.id);
+// The id of the station's quality that the player has loaded now (any state), if any.
+export const loadedQuality = (r: RadioRow, currentKey: string | undefined): string | undefined =>
+  currentKey ? [r, ...(r.qualities || [])].find((q) => stationItem(q)?.key === currentKey)?.id : undefined;
 
 // True when the row plays inside the app: our player (https stream) or the station's official embed player.
 export const playsHere = (row: RadioRow) => !!(row.stream || row.embed);

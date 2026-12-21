@@ -19,7 +19,7 @@ import FavFolders from '@/favourites/FavFolders';
 import { useFavFolders } from '@/favourites/FavSheet';
 import { kindOf, removeFromFavourites, routeFor } from '@/favourites/logic';
 import { useRadioRows } from '@/listen/hooks';
-import { allStations, stationGroups } from '@/radio/logic';
+import { allStations, stationGroups, stationIds } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 import { useRegroup } from '@/structure/tree';
 
@@ -108,7 +108,7 @@ export default function Favorites() {
       }
       case 'radio':
         // A station the owner has since hidden still opens Radio, which will not list it.
-        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => s.id === v)?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
+        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => stationIds(s).includes(v))?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
       case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).

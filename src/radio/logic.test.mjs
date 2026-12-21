@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { radioVolumeMode, withJsApi, youtubeVolumeMessage } from './logic.ts';
 import { cleanRecent, favouriteRows, pushRecent, RECENT_MAX, recentRows, regionGroups, stationKind } from './logic.ts';
-import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, mergeStationQualities, pickedQuality, playsHere, stationIds, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
+import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, loadedQuality, mergeStationQualities, pickedQuality, playsHere, stationFavKey, stationIds, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
 import { embedFor } from '../links/embed.ts';
 import { PLAY_TEXT, linkItems, linkToItem } from '../listen/logic.ts';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF } from '../amritvela/logic.ts';
@@ -286,6 +286,24 @@ test('one station at several sound qualities is one row; saved and recent ids of
   const groups = [{ id: 'other', title: 'More', rows: out }];
   assert.deepEqual(favouriteRows(groups, ['a64']).map((r) => r.id), ['a128'], 'saved under an old quality id');
   assert.deepEqual(recentRows(groups, ['a64', 'a128', 'b']).map((r) => r.id), ['a128', 'b'], 'listed once');
+});
+
+test('a station saved under one quality shows as saved and is not saved twice; the loaded quality is found', () => {
+  const mk = (id, label) => ({ id, label, detail: 'Plays here', note: '', target: 'web', accessibilityLabel: label, url: `https://example.org/${id}`, stream: `https://example.org/${id}.mp3` });
+  const [a] = mergeStationQualities([mk('a24', 'Radio A (24 kbps)'), mk('a128', 'Radio A (128 kbps)')]);
+  assert.equal(stationFavKey(a, []), 'radio:a128', 'not saved: the heart saves the station');
+  assert.equal(stationFavKey(a, ['a24']), 'radio:a24', 'saved before the merge under 24 kbps: the heart reads that key');
+  assert.equal(stationFavKey(a, ['x', 'a128']), 'radio:a128');
+  assert.equal(loadedQuality(a, stationItem(a.qualities[1]).key), 'a24');
+  assert.equal(loadedQuality(a, stationItem(a).key), 'a128');
+  assert.equal(loadedQuality(a, 'radio-stream:other'), undefined);
+  assert.equal(loadedQuality(a, undefined), undefined);
+  // The screen: the heart uses that key; a chosen quality carries on while any quality of the station plays.
+  const screen = read('../../app/radio.tsx');
+  assert.match(screen, /<FavButton item=\{\{ key: stationFavKey\(st, favIds\)/);
+  assert.match(screen, /if \(stationPlaying && next && next\.key !== current\?\.key\) play\(next\)/);
+  assert.match(read('../../app/(tabs)/listen.tsx'), /if \(stationPlaying && next && next\.key !== current\?\.key\) play\(next\)/);
+  assert.match(read('../../app/favorites.tsx'), /stationIds\(s\)\.includes\(v\)/, 'Saved names a station saved under any quality');
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }

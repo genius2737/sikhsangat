@@ -9,7 +9,7 @@ import { Credit, Opener, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
-import { creditText, FAV_PREFIX, favouriteRows, KINDS, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
+import { creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
 import { useApp } from '@/store';
 import { FavButton, useFavFolders } from '@/favourites/FavSheet';
@@ -61,7 +61,9 @@ export default function Radio() {
   // One row per station; a station with several sound qualities plays the chosen one (the best until one is chosen).
   const station = (st: RadioRow) => {
     // Until one is chosen here, a quality already playing (chosen on the Listen tab) is the one shown.
-    const playingQ = st.qualities?.find((q) => current && stationItem(q)?.key === current.key)?.id;
+    const playingQ = loadedQuality(st, current?.key);
+    // Any quality of this station is playing now (not paused): a new quality chosen carries on straight away.
+    const stationPlaying = !!playingQ && phase !== 'paused' && phase !== 'error';
     let row = pickedQuality(st, quality[st.id] ?? playingQ);
     const it = stationItem(row);
     const isCurrent = !!it && current?.key === it.key;
@@ -98,7 +100,7 @@ export default function Radio() {
       </View>
       {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
-    <FavButton item={{ key: `radio:${st.id}`, title: st.label }} />
+    <FavButton item={{ key: stationFavKey(st, favIds), title: st.label }} />
     {star ? (
       <Pressable
         onPress={() => (faved ? savedIds.forEach((id) => toggleFav(FAV_PREFIX + id)) : toggleFav(FAV_PREFIX + st.id))}
@@ -121,7 +123,7 @@ export default function Radio() {
               setQuality((p) => ({ ...p, [st.id]: q.id }));
               // Playing now: carry on in the chosen quality straight away.
               const next = stationItem(q);
-              if (isCurrent && active && next && next.key !== current?.key) play(next);
+              if (stationPlaying && next && next.key !== current?.key) play(next);
             }} />
         ))}
       </ScrollRow>

@@ -133,6 +133,8 @@ export default function Listen() {
     const it = how === 'stream' ? linkToItem(l) : null;
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
+    // Any quality of this station is playing now (not paused): a new quality chosen carries on straight away.
+    const stationPlaying = !!playingQ && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
     const icon = how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
     const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, l.title) : null;
@@ -159,7 +161,7 @@ export default function Listen() {
               setPickedQuality((p) => ({ ...p, [station.key]: q.key }));
               // Playing now: carry on in the chosen quality straight away.
               const next = linkToItem(q);
-              if (isCurrent && active && next && next.key !== current?.key) play(next);
+              if (stationPlaying && next && next.key !== current?.key) play(next);
             }} />)}
         </ScrollRow>
       </View>
