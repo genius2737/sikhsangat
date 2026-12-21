@@ -53,6 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--api', required=True); ap.add_argument('--ids', required=True); ap.add_argument('--dir', required=True)
     ap.add_argument('--worst', type=float, default=1.0)
+    ap.add_argument('--timeline', action='store_true', help='print both timings side by side')
     a = ap.parse_args()
     bad = False
     for tid in [x for x in a.ids.split(',') if x]:
@@ -71,6 +72,12 @@ def main():
             print(f'LINECHECK {tid}   phrase {s:7.2f}  line {o:7.2f}  gap {g:+.2f}  ({lid})')
         for s, e, lid in missed:
             print(f'LINECHECK {tid}   not covered: {s:7.2f}-{e:7.2f} ({lid})')
+        if a.timeline:
+            rows = [(float(o['start']), 'line  ', float(o['end']), o.get('line_id'), '') for o in timing.get('sequence', [])]
+            rows += [(float(p['words'][0]['start']), 'phrase', float(p['words'][-1]['end']), p.get('line_id'),
+                      f"from {p.get('from')}: " + ' '.join(f"{w['start']:.2f}" for w in p['words'])) for p in words.get('phrases', []) if p.get('words')]
+            for s, kind, e, lid, more in sorted(rows):
+                print(f'TIMELINE {tid} {kind} {s:7.2f}-{e:7.2f} {lid} {more}')
         if missed or (d and d[-1] > a.worst):
             bad = True
     sys.exit(1 if bad else 0)
