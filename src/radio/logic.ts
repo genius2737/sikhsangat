@@ -16,6 +16,8 @@
 // Plain TypeScript with no React Native imports, so `npm run test:radio` can load it in Node.
 
 import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
+// The one rule for reading a sound quality off a station's name, shared with the Listen tab (no React imports there).
+import { qualityOf, qualityRank } from '../listen/logic.ts';
 import type { RadioLinkRow } from '../amritvela/logic';
 // Types only: this file has no runtime imports, so the tests load it alone. The words for in-app play are the same as
 // PLAY_TEXT in src/listen/logic.ts (the tests check that they match).
@@ -36,7 +38,8 @@ export const SIKHNET_RADIO_URL = 'https://play.sikhnet.com/radio';
 export type RadioTarget = 'sikhnet' | 'amritvela' | 'web';
 // url: the station's own page, for rows from the dashboard (the built-in rows open SIKHNET_RADIO_URL).
 // stream / embed: the official https stream or embed player from the dashboard (src/listen/logic.ts linkPlay rules).
-export type RadioRow = { id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; region?: string; url?: string; gurmukhi?: string; stream?: string; embed?: string; credit?: string };
+// qualities: the same station at each sound quality, best first (the row itself is the best); quality: '128 kbps'.
+export type RadioRow = { id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; region?: string; url?: string; gurmukhi?: string; stream?: string; embed?: string; credit?: string; qualities?: RadioRow[]; quality?: string };
 export type RadioGroup = { id: string; title: string; rows: RadioRow[] };
 
 // All words are our own, apart from the station names.
@@ -198,21 +201,53 @@ export function stationGroups(rows: unknown, a: AmritvelaParts, amritvelaOn: boo
     // Owner, 30 Nov 2026: a station is listed only when it plays inside the app, in our player (an official https
     // stream) or its official player (an embed). A row with only a website is not shown; docs/RADIO.md lists them.
     .filter(playsHere);
+  const merged = (g: Exclude<GroupId, 'amritvela'>) => mergeStationQualities(pick(g));
   const out: RadioGroup[] = [];
-  const sgpc = pick('sgpc');
+  const sgpc = merged('sgpc');
   if (sgpc.length) out.push({ id: 'sgpc', title: TEXT.sgpcTitle, rows: sgpc });
   for (const g of SIKHNET_GROUPS) {
     const id = g.id as 'sikhnet' | 'gurdwara';
     // The built-in names (used only while the dashboard has no rows of the kind) have no stream, so none is shown.
-    const rowsOf = has(id) ? pick(id) : g.rows.filter(playsHere);
+    const rowsOf = has(id) ? merged(id) : g.rows.filter(playsHere);
     if (rowsOf.length) out.push({ ...g, rows: rowsOf });
   }
-  const other = pick('other');
+  const other = merged('other');
   if (other.length) out.push({ id: 'other', title: TEXT.otherTitle, rows: other });
   const amritvelaRows = ours.filter((r) => KIND_GROUP[str(r.kind)] === 'amritvela');
   if (amritvelaOn && (!amritvelaRows.length || amritvelaRows.some(isShown))) out.push(amritvelaGroup(a));
   return out;
 }
+
+// One station listed once per sound quality ('SGPC Live Kirtan (24 kbps)', '(48 kbps)', '(128 kbps)') becomes one row
+// named without the quality, starting on the best one, with every quality to choose inside it. Rows with no quality in
+// their name, and a quality that is the only one of its station, stay as they are.
+export function mergeStationQualities(rows: RadioRow[]): RadioRow[] {
+  const groups = new Map<string, RadioRow[]>();
+  const order: string[] = [];
+  for (const r of rows) {
+    const { base, quality } = qualityOf(r.label);
+    const k = quality ? 'q|' + nameKey(base) : 'id|' + r.id;
+    if (!groups.has(k)) { groups.set(k, []); order.push(k); }
+    groups.get(k)!.push(quality ? { ...r, quality } : r);
+  }
+  return order.map((k) => {
+    const g = groups.get(k)!;
+    if (g.length < 2) { const { quality: _q, ...one } = g[0]; return one; }
+    const best = [...g].sort((a, b) => qualityRank(b.quality || '') - qualityRank(a.quality || ''));
+    const base = qualityOf(best[0].label).base;
+    return { ...best[0], label: base, accessibilityLabel: `${base}. ${best[0].stream ? PLAY_TEXT.playsHere : PLAY_TEXT.embedHere}. ${g.length} sound qualities`, qualities: best };
+  });
+}
+// A station's own id or the id of any of its qualities (a station saved or played before the qualities were merged).
+export const stationIds = (r: RadioRow): string[] => [...new Set([r.id, ...(r.qualities || []).map((q) => q.id)])];
+// The quality to play: the one chosen for this station, else the station's own (best) one.
+export const pickedQuality = (r: RadioRow, chosenId: string | undefined): RadioRow => r.qualities?.find((q) => q.id === chosenId) ?? r;
+// The favourite key a station's heart reads and writes: the id it was saved under (perhaps one quality's, saved before
+// the qualities were merged), else the station's own, so a saved station shows as saved and is never saved twice.
+export const stationFavKey = (r: RadioRow, favIds: string[]): string => FAV_PREFIX + (stationIds(r).find((id) => favIds.includes(id)) ?? r.id);
+// The id of the station's quality that the player has loaded now (any state), if any.
+export const loadedQuality = (r: RadioRow, currentKey: string | undefined): string | undefined =>
+  currentKey ? [r, ...(r.qualities || [])].find((q) => stationItem(q)?.key === currentKey)?.id : undefined;
 
 // True when the row plays inside the app: our player (https stream) or the station's official embed player.
 export const playsHere = (row: RadioRow) => !!(row.stream || row.embed);
@@ -239,8 +274,8 @@ export const RECENT_MAX = 10;
 export const RECENT_KEY = 'sangat-saathi:radio-recent';
 export const FAV_PREFIX = 'radio:';
 export const REGION_TEXT = {
-  favourites: 'Favourite stations', recent: 'Recently played', all: 'All', kindLabel: 'Kind',
-  empty: 'No stations of this kind yet.', star: 'Add to favourites', unstar: 'Remove from favourites',
+  favourites: 'Saved stations', recent: 'Recently played', all: 'All', kindLabel: 'Kind',
+  empty: 'No stations of this kind yet.', star: 'Save', unstar: 'Remove from Saved',
 } as const;
 
 export function stationKind(row: Pick<RadioRow, 'label' | 'gurmukhi'>): RadioKind {
@@ -260,7 +295,8 @@ export function regionGroups(groups: RadioGroup[], favIds: string[], kind: Radio
   const out: RadioGroup[] = [];
   const stations = allStations(groups).filter((r) => kind === 'all' || stationKind(r) === kind);
   for (const name of [...REGIONS, WORLDWIDE]) {
-    const rows = stations.filter((r) => (r.region || WORLDWIDE) === name).sort((a, b) => Number(fav.has(b.id)) - Number(fav.has(a.id)));
+    const isFav = (r: RadioRow) => stationIds(r).some((id) => fav.has(id));
+    const rows = stations.filter((r) => (r.region || WORLDWIDE) === name).sort((a, b) => Number(isFav(b)) - Number(isFav(a)));
     if (rows.length) out.push({ id: `region-${slug(name)}`, title: name, rows });
   }
   return [...out, ...groups.filter((g) => g.id === 'amritvela' && kind === 'all')];
@@ -268,7 +304,7 @@ export function regionGroups(groups: RadioGroup[], favIds: string[], kind: Radio
 
 export const favouriteRows = (groups: RadioGroup[], favIds: string[]): RadioRow[] => {
   const fav = new Set(favIds);
-  return allStations(groups).filter((r) => fav.has(r.id));
+  return allStations(groups).filter((r) => stationIds(r).some((id) => fav.has(id)));
 };
 
 // The saved list of recent station ids: strings only, no repeats, newest first, at most RECENT_MAX.
@@ -276,8 +312,8 @@ export const cleanRecent = (raw: unknown): string[] => [...new Set((Array.isArra
 export const pushRecent = (list: string[], id: string): string[] => cleanRecent([id, ...list]);
 // Recent ids as rows still listed (a station the owner has since hidden is dropped).
 export const recentRows = (groups: RadioGroup[], ids: string[]): RadioRow[] => {
-  const by = new Map(allStations(groups).map((r) => [r.id, r]));
-  return ids.map((id) => by.get(id)).filter((r): r is RadioRow => !!r);
+  const by = new Map(allStations(groups).flatMap((r) => stationIds(r).map((id) => [id, r] as const)));
+  return [...new Set(ids.map((id) => by.get(id)).filter((r): r is RadioRow => !!r))];
 };
 
 // Where a tap goes. The Amritvela row goes straight to the in-app Amritvela screen (no note: the person stays in this

@@ -592,5 +592,60 @@
     "hi": "नाम के जाप की गिनती के लिए 108 मनकों की माला। मनकों का एक चक्कर एक माला है। ऐप में एक माला 108 गिनतियों की है।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
+  },
+  {
+    "id": "t55",
+    "term": "Puranmashi",
+    "gurmukhi": "ਪੂਰਨਮਾਸ਼ੀ",
+    "hindi": "पूरनमाशी",
+    "en": "The night of the full moon, the last day of the bright half of a lunar month. Many gurdwaras hold a special programme of kirtan and paath on this day. The app's calendar marks it.",
+    "pa": "ਪੂਰੇ ਚੰਨ ਦੀ ਰਾਤ, ਚੰਦਰ ਮਹੀਨੇ ਦੇ ਚਾਨਣੇ ਪੱਖ ਦਾ ਆਖ਼ਰੀ ਦਿਨ। ਕਈ ਗੁਰਦੁਆਰਿਆਂ ਵਿੱਚ ਇਸ ਦਿਨ ਖ਼ਾਸ ਕੀਰਤਨ ਅਤੇ ਪਾਠ ਹੁੰਦਾ ਹੈ। ਐਪ ਦਾ ਕੈਲੰਡਰ ਇਸ ਦਿਨ ਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ।",
+    "hi": "पूरे चाँद की रात, चंद्र मास के उजले पक्ष का अंतिम दिन। कई गुरुद्वारों में इस दिन विशेष कीर्तन और पाठ होता है। ऐप का कैलेंडर इस दिन को दिखाता है।",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t56",
+    "term": "Masya",
+    "gurmukhi": "ਮੱਸਿਆ",
+    "hindi": "मस्या",
+    "en": "The night of the new moon, when the moon cannot be seen; the last day of the dark half of a lunar month. Some gurdwaras hold a special gathering of the sangat on Masya. The app's calendar marks it.",
+    "pa": "ਨਵੇਂ ਚੰਨ ਦੀ ਰਾਤ, ਜਦੋਂ ਚੰਨ ਦਿਖਾਈ ਨਹੀਂ ਦਿੰਦਾ; ਚੰਦਰ ਮਹੀਨੇ ਦੇ ਹਨੇਰੇ ਪੱਖ ਦਾ ਆਖ਼ਰੀ ਦਿਨ। ਕੁਝ ਗੁਰਦੁਆਰਿਆਂ ਵਿੱਚ ਮੱਸਿਆ ਨੂੰ ਸੰਗਤ ਦਾ ਖ਼ਾਸ ਸਮਾਗਮ ਹੁੰਦਾ ਹੈ। ਐਪ ਦਾ ਕੈਲੰਡਰ ਇਸ ਦਿਨ ਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ।",
+    "hi": "नए चाँद की रात, जब चाँद दिखाई नहीं देता; चंद्र मास के अँधेरे पक्ष का अंतिम दिन। कुछ गुरुद्वारों में मस्या पर संगत का विशेष समागम होता है। ऐप का कैलेंडर इस दिन को दिखाता है।",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t57",
+    "term": "Raag",
+    "gurmukhi": "ਰਾਗ",
+    "hindi": "राग",
+    "en": "A melodic mode of Indian music, with its own notes, mood and time of day. Most of the Guru Granth Sahib is arranged by raag, and the raag is named in the heading above its shabads, so kirtan can be sung in that raag.",
+    "pa": "ਭਾਰਤੀ ਸੰਗੀਤ ਦਾ ਇੱਕ ਸੁਰ-ਢਾਂਚਾ, ਜਿਸ ਦੇ ਆਪਣੇ ਸੁਰ, ਭਾਵ ਅਤੇ ਗਾਉਣ ਦਾ ਸਮਾਂ ਹੁੰਦਾ ਹੈ। ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੀ ਬਹੁਤੀ ਬਾਣੀ ਰਾਗਾਂ ਅਨੁਸਾਰ ਤਰਤੀਬ ਵਿੱਚ ਹੈ, ਅਤੇ ਸ਼ਬਦਾਂ ਦੇ ਉੱਪਰ ਸਿਰਲੇਖ ਵਿੱਚ ਰਾਗ ਦਾ ਨਾਮ ਲਿਖਿਆ ਹੈ, ਤਾਂ ਜੋ ਕੀਰਤਨ ਉਸੇ ਰਾਗ ਵਿੱਚ ਗਾਇਆ ਜਾ ਸਕੇ।",
+    "hi": "भारतीय संगीत का एक सुर-ढाँचा, जिसके अपने सुर, भाव और गाने का समय होता है। गुरु ग्रंथ साहिब की अधिकतर बाणी रागों के अनुसार क्रम में है, और शबदों के ऊपर शीर्षक में राग का नाम लिखा है, ताकि कीर्तन उसी राग में गाया जा सके।",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t58",
+    "term": "Ragi",
+    "gurmukhi": "ਰਾਗੀ",
+    "hindi": "रागी",
+    "en": "A singer of kirtan. Ragis usually sing as a small group (a jatha), singing Gurbani to the harmonium and tabla at the gurdwara.",
+    "pa": "ਕੀਰਤਨ ਕਰਨ ਵਾਲਾ ਗਾਇਕ। ਰਾਗੀ ਆਮ ਤੌਰ ਉੱਤੇ ਛੋਟੇ ਜਥੇ ਵਿੱਚ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਤਬਲੇ ਨਾਲ ਗੁਰਬਾਣੀ ਦਾ ਕੀਰਤਨ ਕਰਦੇ ਹਨ।",
+    "hi": "कीर्तन करने वाला गायक। रागी आमतौर पर छोटे जत्थे में गुरुद्वारे में हारमोनियम और तबले के साथ गुरबाणी का कीर्तन करते हैं।",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t59",
+    "term": "Dhadi",
+    "gurmukhi": "ਢਾਡੀ",
+    "hindi": "ढाडी",
+    "en": "A singer of vaars, songs that tell the history of the Gurus and of Sikh heroes. A dhadi jatha is usually two or three singers with a small hand drum (the dhadd) and a sarangi, and one of them tells the story between the verses.",
+    "pa": "ਵਾਰਾਂ ਗਾਉਣ ਵਾਲਾ, ਅਰਥਾਤ ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖ ਸੂਰਮਿਆਂ ਦਾ ਇਤਿਹਾਸ ਗਾ ਕੇ ਸੁਣਾਉਣ ਵਾਲਾ। ਢਾਡੀ ਜਥੇ ਵਿੱਚ ਆਮ ਤੌਰ ਉੱਤੇ ਦੋ-ਤਿੰਨ ਗਾਇਕ ਢੱਡ ਅਤੇ ਸਾਰੰਗੀ ਨਾਲ ਹੁੰਦੇ ਹਨ, ਅਤੇ ਇੱਕ ਜਣਾ ਬੰਦਾਂ ਵਿਚਕਾਰ ਪ੍ਰਸੰਗ ਸੁਣਾਉਂਦਾ ਹੈ।",
+    "hi": "वारें गाने वाला, यानी गुरु साहिबान और सिख शूरवीरों का इतिहास गाकर सुनाने वाला। ढाडी जत्थे में आमतौर पर दो-तीन गायक ढड्ड और सारंगी के साथ होते हैं, और एक जना पदों के बीच प्रसंग सुनाता है।",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
   }
 ]

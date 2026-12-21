@@ -18,9 +18,10 @@ export const END_MODES_ALL: EndMode[] = ['next', 'shuffle', 'repeat', 'all', 'st
 // Repeat all only exists while feat_repeat_all is on; a saved or stale 'all' plays as Play next otherwise.
 export const effectiveMode = (m: EndMode, allowAll: boolean): EndMode => (m === 'all' && !allowAll ? 'next' : m);
 // Kirtan is for continuous listening, so it shuffles by default. Paath keeps its passage order. Katha, vyakhya and
-// anything else keep the order they were listed in.
-export type Collection = 'kirtan' | 'paath' | 'other';
-export const DEFAULT_END: Record<Collection, EndMode> = { kirtan: 'shuffle', paath: 'next', other: 'next' };
+// anything else keep the order they were listed in. Karaoke (a Shabad picked to sing along with, review 14 Dec 2026)
+// plays the one chosen and stops, unless the person chooses Play next, Shuffle or Repeat; that choice is kept for karaoke.
+export type Collection = 'kirtan' | 'paath' | 'karaoke' | 'other';
+export const DEFAULT_END: Record<Collection, EndMode> = { kirtan: 'shuffle', paath: 'next', karaoke: 'stop', other: 'next' };
 
 export const END_TEXT: Record<EndMode, { label: string; note: string }> = {
   next: { label: 'Play next', note: 'When this ends, the next one in the list plays. The list stops at its end.' },

@@ -84,9 +84,10 @@ function useInk() {
 
 // ---------- Layout ----------
 // A screen reads in the `column` (640 px) so lines and cards do not stretch across a wide window; `wide` opts out for
-// the few that draw something wider (the harmonium keys, the family tree). `grid` is a screen of tiles (More, Nitnem):
-// with the side menu on a wide screen it takes the wider `gridColumn`, so its tiles stand three across.
-export function Screen({ children, padded = true, top, bg, style, wide, grid }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle>; wide?: boolean; grid?: boolean }) {
+// the few that draw something wider (the harmonium keys, the family tree). `grid` is a screen of tiles (Nitnem's tile
+// grid): with the side menu on a wide screen it takes the wider `gridColumn`, so its tiles stand three across.
+// onLayout: the screen's visible frame (for a screen that sizes its first view to fit, like Simran's counter).
+export function Screen({ children, padded = true, top, bg, style, wide, grid, onLayout }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle>; wide?: boolean; grid?: boolean; onLayout?: (e: LayoutChangeEvent) => void }) {
   const t = useTheme();
   useDisplay(); // draws again when the window crosses the side-menu width, so the column follows
   const insets = useSafeAreaInsets();
@@ -96,6 +97,7 @@ export function Screen({ children, padded = true, top, bg, style, wide, grid }: 
   return (
     <ScrollView
       ref={scroll}
+      onLayout={onLayout}
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
       contentContainerStyle={[wide ? undefined : grid ? gridColumn : column, padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >
