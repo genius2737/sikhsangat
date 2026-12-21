@@ -8,7 +8,7 @@ import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
 import { nanakshahiSpan } from '@/calendar/nanakshahi';
-import { calendarLine } from '@/review/sangrand';
+import { calendarLine, monthsLine } from '@/review/sangrand';
 import { addMonths, calendarOf, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
@@ -103,7 +103,12 @@ export default function CalendarScreen() {
           <GText size={16} muted>{span.gurmukhi}</GText>
         </View>
       ) : null}
-      {isThisMonth ? <Text style={[type.small, { color: t.sub, textAlign: 'center', marginBottom: 8 }]}>{`Today: ${calendarLine(now)}`}</Text> : null}
+      {isThisMonth ? (
+        <View style={{ alignItems: 'center', marginBottom: 8 }}>
+          <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>{`Today: ${calendarLine(now)}`}</Text>
+          <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>{monthsLine(now)}</Text>
+        </View>
+      ) : null}
       {!isThisMonth ? (
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
           <Pill label="Today" icon="today-outline" onPress={() => { setView({ year: now.getFullYear(), month: now.getMonth() + 1 }); setSelected(null); }} />
@@ -162,7 +167,8 @@ export default function CalendarScreen() {
       {selected && dayEvents.length ? (
         <>
           <SectionTitle title={formatDate(new Date(view.year, view.month - 1, selected), { weekday: 'long', day: 'numeric', month: 'long' })} action="Clear" onAction={() => setSelected(null)} />
-          <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{calendarLine(new Date(view.year, view.month - 1, selected))}</Text>
+          <Text style={[type.small, { color: t.sub }]}>{calendarLine(new Date(view.year, view.month - 1, selected))}</Text>
+          <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{monthsLine(new Date(view.year, view.month - 1, selected))}</Text>
           <ListGroup>
             {dayEvents.map((e) => <EventRow key={e.id} event={e} date={new Date(view.year, view.month - 1, selected)} onOpen={() => setOpen(e)} onMessage={setMessage} />)}
           </ListGroup>

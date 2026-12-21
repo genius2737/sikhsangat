@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { firstLine, amritvelaOrder, gurpurabOnly } from './today.ts';
+import { toEvents, upcoming } from '../calendar/logic.ts';
 
 test('first line skips headings and empty lines', () => {
   assert.equal(firstLine([{ gurmukhi: 'x', heading: true }, { gurmukhi: ' ', heading: false }, { gurmukhi: ' ab ', heading: false }]), 'ab');
@@ -13,4 +15,10 @@ test('Amritvela order is the morning banis in list order', () => {
 test('only checked Gurpurabs', () => {
   const e = [{ category: 'Gurpurab', checked: true }, { category: 'Gurpurab', checked: false }, { category: 'Sangrand', checked: true }];
   assert.equal(gurpurabOnly(e).length, 1);
+});
+test('Home Next Gurpurab: the next Gurpurab the jantri confirms, from the shipped seed', () => {
+  const seed = toEvents(JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8')));
+  const next = upcoming(gurpurabOnly(seed), new Date(2026, 11, 21), 1)[0];
+  assert.equal(next.event.id, 'c27-g1-prakash', 'Guru Nanak Dev Ji Prakash Purab, 14 Nov 2027 (lunar, in the jantri)');
+  assert.ok(gurpurabOnly(seed).every((e) => !e.needsReview));
 });
