@@ -108,3 +108,70 @@ export function labelBox(fontScale: number, line = 18, width = 22): { box: numbe
   const s = Number.isFinite(fontScale) && fontScale > 1 ? fontScale : 1;
   return { box: Math.ceil(width * s), rowH: Math.ceil(line * s) + 2 };
 }
+
+// ---------- Gurpurabs and historical Gurdwaras on a Guru's page ----------
+// Only what the app already holds: the calendar's own events and the Historical Gurdwaras list, matched by the Guru's
+// name. Nothing about the Gurus is written here.
+
+// "Prakash Purab: Guru Arjan Dev Ji" -> its kind ("Prakash Purab") and whose day it is ("Guru Arjan Dev Ji").
+// A title without "kind: name" is not a Guru's day (for example "Maghi: Chali Mukte" names no Guru after the colon).
+export function eventGuru(title: string): { kind: string; name: string } | null {
+  const i = title.indexOf(':');
+  if (i <= 0) return null;
+  const kind = title.slice(0, i).trim(), name = title.slice(i + 1).trim();
+  return kind && name ? { kind, name } : null;
+}
+
+// One Guru's name as a key for matching: honorifics dropped, a note in brackets dropped ("Guru Har Rai Sahib Ji (from
+// Guru Hargobind Sahib Ji)" is Guru Har Rai's), and spaces ignored so "Harkrishan" / "Har Krishan" and "Hargobind" /
+// "Har Gobind" are the same Guru. The ten keys stay apart (guruharrai, guruharkrishan, guruhargobind...). Text that
+// names more than one person ("Guru Har Krishan Sahib Ji and Guru Tegh Bahadur Sahib Ji") is nobody's, so a day or a
+// place is never put on the wrong Guru's page.
+export function guruKey(name: string): string {
+  const plain = name.replace(/\([^)]*\)/g, ' ');
+  if (namesIn(plain).length !== 1) return '';
+  return nameKey(plain).replace(/\s+/g, '');
+}
+
+type DatedEvent = { id: string; title: string };
+export type GuruDay<E> = { event: E; kind: string; date: Date; past: boolean };
+
+// The Guru's own days from the calendar: one row per kind (Prakash Purab, Gurgaddi, Jyoti Jot, Shaheedi), each at its
+// next date on or after `now`. A kind with no date left in the calendar shows its latest date, marked past, so the
+// page still says when it was kept. Sorted by date. `occurs(event, from)` is the calendar's own nextOccurrence and
+// `dateOf(event)` its date for a one-off event (null for a yearly one), so the dates are the Calendar's.
+export function guruDays<E extends DatedEvent>(
+  g: Guru, events: E[], now: Date,
+  occurs: (e: E, from: Date) => Date | null, dateOf: (e: E) => Date | null,
+): GuruDay<E>[] {
+  const key = guruKey(g.name);
+  if (!key) return [];
+  const best = new Map<string, GuruDay<E>>();
+  for (const e of events) {
+    const m = eventGuru(e.title);
+    if (!m || guruKey(m.name) !== key) continue;
+    const next = occurs(e, now);
+    const row: GuruDay<E> | null = next ? { event: e, kind: m.kind, date: next, past: false }
+      : (() => { const d = dateOf(e); return d ? { event: e, kind: m.kind, date: d, past: true } : null; })();
+    if (!row) continue;
+    const k = m.kind.toLowerCase();
+    const have = best.get(k);
+    // An upcoming date beats a past one; among upcoming the nearest wins; among past the latest wins.
+    if (!have || (have.past && !row.past) || (have.past === row.past && (row.past ? row.date > have.date : row.date < have.date))) best.set(k, row);
+  }
+  return [...best.values()].sort((a, b) => Number(a.past) - Number(b.past) || (a.past ? b.date.getTime() - a.date.getTime() : a.date.getTime() - b.date.getTime()));
+}
+
+// "Guru Ram Das Ji and Guru Arjan Dev Ji" names two Gurus; "Guru Hargobind Sahib Ji, Guru Har Rai Sahib Ji" too.
+export function namesIn(text: string): string[] {
+  return text.split(/\s*(?:,|&|\band\b)\s*/i).map((s) => s.trim()).filter(Boolean);
+}
+
+// The historical Gurdwaras whose Guru field names this Guru, in the list's own order.
+export function gurdwarasOf<T extends { guru: string }>(g: Guru, list: T[]): T[] {
+  const key = guruKey(g.name);
+  return key ? list.filter((p) => namesIn(p.guru.replace(/\([^)]*\)/g, ' ')).some((n) => guruKey(n) === key)) : [];
+}
+
+// YYYY-MM-DD in local time, for the Calendar's `date` link.
+export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -11,13 +11,16 @@ export const DAYS = [
 // `url`, `artist` and `kind`: what the alarm screen needs to play a Kirtan library recording or a station's stream
 // without looking it up again (kept only with an https address). An older alarm saved only key and title.
 export type AlarmTrack = { key: string; title: string; url?: string; artist?: string; kind?: 'kirtan' | 'library' | 'radio' };
-export type Alarm = { enabled: boolean; hour: number; minute: number; days: number[]; track: AlarmTrack | null; snooze: number };
-export const DEFAULT_ALARM: Alarm = { enabled: false, hour: 4, minute: 0, days: [1, 2, 3, 4, 5, 6, 7], track: null, snooze: DEFAULT_SNOOZE };
+// `routine`: the alarm also opens the person's Amritvela routine (feat_amritvela_routine, src/amritvela/routine.ts). With it,
+// the kirtan is optional: an alarm with no kirtan opens the routine straight away.
+export type Alarm = { enabled: boolean; hour: number; minute: number; days: number[]; track: AlarmTrack | null; snooze: number; routine: boolean };
+export const DEFAULT_ALARM: Alarm = { enabled: false, hour: 4, minute: 0, days: [1, 2, 3, 4, 5, 6, 7], track: null, snooze: DEFAULT_SNOOZE, routine: false };
 
 const clampInt = (v: unknown, min: number, max: number, fb: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fb;
 
-// Anything read from storage or typed in goes through here. A bad value falls back; an alarm with no track or no day is off.
+// Anything read from storage or typed in goes through here. A bad value falls back; an alarm with no day, or with neither a
+// track nor the routine, is off.
 export function cleanAlarm(v: any): Alarm {
   const days = Array.isArray(v?.days) ? [...new Set(v.days.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 1 && (d as number) <= 7))].sort() as number[] : DEFAULT_ALARM.days;
   const key = typeof v?.track?.key === 'string' ? v.track.key.slice(0, 200) : '';
@@ -27,9 +30,10 @@ export function cleanAlarm(v: any): Alarm {
   const kind = ['kirtan', 'library', 'radio'].includes(v?.track?.kind) ? (v.track.kind as 'kirtan' | 'library' | 'radio') : undefined;
   const track: AlarmTrack | null = key ? { key, title, ...(url && kind ? { url, kind, ...(artist ? { artist } : {}) } : {}) } : null;
   const snooze = (SNOOZE_MINUTES as readonly number[]).includes(v?.snooze) ? v.snooze : DEFAULT_SNOOZE;
+  const routine = v?.routine === true;
   return {
-    enabled: v?.enabled === true && days.length > 0 && !!track,
-    hour: clampInt(v?.hour, 0, 23, DEFAULT_ALARM.hour), minute: clampInt(v?.minute, 0, 59, DEFAULT_ALARM.minute), days, track, snooze,
+    enabled: v?.enabled === true && days.length > 0 && (!!track || routine),
+    hour: clampInt(v?.hour, 0, 23, DEFAULT_ALARM.hour), minute: clampInt(v?.minute, 0, 59, DEFAULT_ALARM.minute), days, track, snooze, routine,
   };
 }
 
@@ -54,7 +58,17 @@ export function describeDays(days: number[], tr: Tr = same) {
 }
 
 export const alarmSummary = (a: Alarm, tr: Tr = same) =>
-  !a.enabled ? tr('Off') : `${String(a.hour).padStart(2, '0')}:${String(a.minute).padStart(2, '0')}, ${describeDays(a.days, tr)}${a.track ? `, ${a.track.title}` : ''}`;
+  !a.enabled ? tr('Off') : `${String(a.hour).padStart(2, '0')}:${String(a.minute).padStart(2, '0')}, ${describeDays(a.days, tr)}${a.track ? `, ${a.track.title}` : ''}${a.routine ? `, ${tr('then your Amritvela routine')}` : ''}`;
+
+// What the alarm does when tapped: start the kirtan, open the routine, or both (kirtan first, with a button to the routine).
+// `routineOn`: feat_amritvela_routine is on now; while it is off the routine part does nothing.
+export type AlarmPlan = { kirtan: boolean; routine: 'none' | 'open' | 'button' | 'off' };
+export function alarmPlan(a: Alarm, routineOn: boolean): AlarmPlan {
+  const kirtan = !!a.track;
+  if (!a.routine) return { kirtan, routine: 'none' };
+  if (!routineOn) return { kirtan, routine: 'off' };
+  return { kirtan, routine: kirtan ? 'button' : 'open' };
+}
 
 // Plain words about what a normal app cannot do. Shown next to the alarm, never hidden.
 export const LIMITS = [

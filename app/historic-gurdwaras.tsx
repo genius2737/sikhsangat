@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, Pill, type, useTheme } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -23,13 +23,27 @@ export default function HistoricGurdwaras() {
   const all = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
   const [q, setQ] = useState('');
   const [country, setCountry] = useState<string>('All');
-  const [open, setOpen] = useState<string | null>(null);
+  // ?open=<id> (from a Guru's page): that Gurdwara opens with its history, scrolled into view once.
+  const { open: openId } = useLocalSearchParams<{ open?: string }>();
+  const [open, setOpen] = useState<string | null>(typeof openId === 'string' && openId ? openId : null);
+  const scroller = useRef<ScrollView>(null);
+  const scrolled = useRef(false);
+  const placed = (id: string, y: number) => {
+    if (scrolled.current || id !== openId) return;
+    scrolled.current = true;
+    scroller.current?.scrollTo({ y: Math.max(0, y - 12), animated: false });
+  };
   const inCountry = useMemo(() => filterHistoric(all, '', country), [all, country]);
   const scoped = useScoped('gurdwaras', inCountry, TEXT_OF.gurdwara);
+  // Words left in the search box from an earlier visit would hide the Gurdwara a Guru's page asked for: clear them,
+  // once, as the page opens (words typed afterwards are the person's own search).
+  useEffect(() => {
+    if (openId && scoped.active && !scoped.shown.some((g) => g.id === openId)) scoped.setQuery('');
+  }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   const old = useMemo(() => searchAny(three, q, (s) => filterHistoric(all, s, country)), [three, all, q, country]);
   const list = scoped.on ? scoped.shown : old;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Historical Gurdwaras' }} />
       <P muted style={{ marginBottom: 12 }}>Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.</P>
       <ReviewGate flag={FLAG.historic} name="Historical Gurdwaras">
@@ -40,7 +54,7 @@ export default function HistoricGurdwaras() {
           {COUNTRIES.map((c) => <Pill key={c} label={c} active={country === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? 'All countries' : `Gurdwaras in ${c}`} />)}
         </View>
         <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{list.length === 1 ? '1 gurdwara' : `${list.length} gurdwaras`}</Text>
-        {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} />)}
+        {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
         {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
         <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>Maps: © OpenStreetMap contributors.</Text>
       </ReviewGate>
@@ -48,10 +62,10 @@ export default function HistoricGurdwaras() {
   );
 }
 
-function Place({ g, open, onToggle }: { g: HistoricGurdwara; open: boolean; onToggle: () => void }) {
+function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
   return (
-    <View>
+    <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
       <EntryRow label={`${g.name}, ${g.place}, ${g.country}. ${open ? 'Hide' : 'Show'} its history`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
         <Text style={[type.heading, { color: t.ink }]}>{g.name}</Text>
         {g.gurmukhi ? <GText size={16}>{g.gurmukhi}</GText> : null}

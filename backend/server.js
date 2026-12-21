@@ -462,7 +462,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gutkas_pothi', label: 'Feature: Gutkas and Pothi Sahib (one home for Nitnem, every bani BaniDB lists, Amrit Keertan and the pothis, with search; replaces the Kirtan Pothi tile in More)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_affirmations', label: 'Feature: Subliminal Affirmation (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirmations', label: 'Feature: Gentle reminders (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_everywhere', label: 'Feature: Background affirmations on every screen (faint lines from your own list, with a photosensitivity notice; never over Gurbani text, kirtan or text boxes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bg_voice', label: 'Feature: Background voice for affirmations (a calm voice at a low audible volume, only after the person presses Start; Run all day on Android; needs Background affirmations on every screen)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_edit', label: 'Feature: Change affirmation lists (edit, reorder, add, duplicate and reset the ready lists and your own; safety limits cannot be changed)', type: 'select', options: ['on', 'off'] },
@@ -507,7 +507,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_easy_mode', label: 'Feature: Easy Home (a short Home with a few big buttons for elders and first-time users; the full Home stays under Everything else)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_display_settings', label: 'Feature: Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_home_nitnem_now',label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, next Gurpurab, first line of today\'s Hukamnama, Amritvela start button', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, the next checked Calendar day, first line of today\'s Hukamnama, the morning banis', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_amritvela_routine', label: 'Feature: Amritvela routine (the person picks the banis of their morning Nitnem and their order, and simran minutes; Start walks through them one after another, resumes where stopped today; the Gurbani alarm can open it; on Home in the morning and on the Amritvela screen)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem_ardas', label: 'Feature: Ardas in the Nitnem list (opens the Ardas from BaniDB)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_desktop_menu', label: 'Feature: Wide screens (1024 px and wider, website or tablet held sideways): side menu instead of the bottom bar, wider reading column', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names_hukam_letter', label: 'Feature: Baby names button that picks the first letter of today\'s Hukamnama (Naam Karan)', type: 'select', options: ['on', 'off'] },
@@ -571,6 +572,10 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
   // On since 2026-12-21 (14 Dec review: "no Ardas in the Nitnem list"): Ardas closes the Nitnem list, opened as in Gutkas.
   'feat_nitnem_ardas',
+  // On since 2026-12-21 (14 Dec review: "no Amritvela routine, alarm or Nitnem start"; "Home: no date, no Gurpurab, no
+  // Sangrand, no Amritvela on the first screen; no preview of today's Hukamnama line"): the person's own morning Nitnem,
+  // and the Today block on Home (date and Nanakshahi month, the next checked Calendar day, today's Hukamnama line).
+  'feat_amritvela_routine', 'feat_home_today',
   // On since 2026-12-03 (owner request): the Sehaj entries (Giani Mehnga Singh) in Guru Granth Sahib.
   'feat_sehaj',
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
@@ -612,6 +617,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // details (137). feat_guru_images stays off: no Guru picture has a clear licence.
   'feat_path_side_pane', 'feat_sources', 'feat_gutkas_pothi', 'feat_granths_regroup', 'feat_design_polish', 'feat_credits_page',
   'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',
+  // On since 2026-12-21 (14 Dec review: "No button to use today's Hukamnama letter for Naam Karan"): Baby names picks the
+  // first letter of the first Gurbani line of the current Hukamnama (src/names/logic.ts hukamLetter) and shows that line.
+  'feat_names_hukam_letter',
   // On since 2026-12-20 (owner: new features on): the listening jobs of the 14 Dec list. Lock-screen controls on the
   // website, Continue where I left off, the Gurbani alarm (phone app), radio regions and favourites, the download
   // manager (phone app) and the background voice. Each still waits for its own section: Listen, Radio, the Library,

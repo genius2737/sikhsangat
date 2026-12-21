@@ -1,16 +1,22 @@
-import React from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router, useLocalSearchParams, Stack } from 'expo-router';
-import { Button, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, typo, useTheme } from '@/ui';
+import { router, useFocusEffect, useLocalSearchParams, Stack } from 'expo-router';
+import { Button, GText, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { EntryRow } from '@/page/parts';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
-import { Guru as GuruRow, gurushipLabel, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
+import { Guru as GuruRow, guruDays, gurdwarasOf, gurushipLabel, isoDay, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
 import { TimelineStrip } from '@/gurus/Timeline';
 import { useSakhis } from '@/sakhis/hooks';
 import { GuruPortrait } from '@/gurus/GuruPortrait';
+import { useEvents } from '@/calendar/hooks';
+import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalEvent } from '@/calendar/logic';
+import { ReviewNote, VerifyNote } from '@/calendar/EventDetail';
+import { toHistoric } from '@/review/logic';
+import { useSection } from '@/review/components';
+import { useChrome } from '@/chrome/useChrome';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
@@ -53,7 +59,14 @@ export default function Guru() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const gurus = useGurus();
   const sakhis = useSakhis();
-  const { on } = useContent();
+  const { content, on } = useContent();
+  const ct = useChrome();
+  const events = useEvents();
+  const historic = useSection('historic_gurdwaras');
+  const places = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
+  // Drawn again each time the page comes back into view, so a Gurpurab that has passed meanwhile moves to its next date.
+  const [, setSeen] = useState(0);
+  useFocusEffect(useCallback(() => { setSeen((v) => v + 1); }, []));
   const header = <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.reader } }} />;
   const index = gurus.findIndex((x) => x.id === id);
   const g = gurus[index];
@@ -67,6 +80,11 @@ export default function Guru() {
   const { prev, next } = neighbours(gurus, g.id);
   const teachings = teachingsList(g.teachings);
   const related = on('sakhis') ? relatedTo(g, sakhis) : [];
+  // The Guru's Gurpurabs from the Calendar's own events (same dates, same checked / needs-review marks), and the
+  // historical Gurdwaras whose Guru field names this Guru. Each part shows only while its feature is on.
+  const now = new Date();
+  const days = on('calendar') ? guruDays<CalEvent>(g, events, now, nextOccurrence, (e) => (e.year === null ? null : dateInYear(e, e.year))) : [];
+  const gurdwaras = historic.shown ? gurdwarasOf(g, places) : [];
   const order = ORDINALS[index] ? `The ${ORDINALS[index].toLowerCase()} Guru` : '';
   return (
     <Screen bg={t.reader}>
@@ -106,6 +124,40 @@ export default function Guru() {
             <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
               {s.summary ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
+            </EntryRow>
+          ))}
+        </View>
+      ) : null}
+      {days.length ? (
+        <View style={{ marginTop: 28 }}>
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>{ct('Gurpurabs')}</Text>
+          <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>{ct('Dates from the Calendar. Tap one to open that day.')}</Text>
+          {days.map((d) => {
+            const e = d.event;
+            const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+            const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now))}`;
+            const note = e.needsReview ? ', day to be confirmed with your Gurdwara' : e.checked ? '' : ', date to be verified';
+            return (
+              <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. Open this day in the Calendar`}
+                onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>
+                <Text style={[type.heading, { color: t.ink }]}>{d.kind}</Text>
+                {e.gurmukhi ? <GText size={15} muted>{e.gurmukhi}</GText> : null}
+                <Text style={[type.small, { color: t.sub }]}>{dateLine}</Text>
+                {e.needsReview ? <ReviewNote compact /> : !e.checked ? <VerifyNote compact /> : null}
+              </EntryRow>
+            );
+          })}
+        </View>
+      ) : null}
+      {gurdwaras.length ? (
+        <View style={{ marginTop: 28 }}>
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>{ct('Historical Gurdwaras')}</Text>
+          {gurdwaras.map((p) => (
+            <EntryRow key={p.id} label={`${p.name}, ${p.place}, ${p.country}. Open its history`}
+              onPress={() => router.push({ pathname: '/historic-gurdwaras', params: { open: p.id } })}>
+              <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
+              {p.gurmukhi ? <GText size={16} muted>{p.gurmukhi}</GText> : null}
+              <Text style={[type.small, { color: t.sub }]}>{`${p.place} · ${p.country}`}</Text>
             </EntryRow>
           ))}
         </View>

@@ -2,8 +2,9 @@
 // a small bar along the top (Back, the title, Settings), the settings and lesson panel under it (Settings hides it to
 // give the keys all the room), and the key row across the whole width between the notches, each key at least
 // 44 points wide. The layout maths is in landscape.ts; the orientation lock in orientation.ts (web: orientation.web.ts).
-// Upright (a reading step, the web version before the phone is turned, or a failed lock): content that scrolls above
-// and a shorter keyboard docked along the bottom.
+// Upright (a lesson step held upright, the web version before the phone is turned, or a failed lock): content that
+// scrolls above and a keyboard docked along the bottom that never takes more than 40% of the height (uprightLayout).
+// A lesson step (`follow`) never turns the phone or asks for it: it follows how the phone is held.
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack } from 'expo-router';
@@ -14,11 +15,11 @@ import { OnboardListen } from '@/art';
 import * as audio from './audio';
 import { useFeel, useHarmonium, useInstrument } from './hooks';
 import { Keyboard } from './Keyboard';
-import { BAR_H, GUTTER, landscapeLayout, ROOMY_H, uprightKeyH } from './landscape';
+import { BAR_H, GUTTER, landscapeLayout, uprightLayout } from './landscape';
 import { tutorLine } from './coach';
 import { useContent } from '@/content';
 import { midiOf } from './logic';
-import { useSideways } from './orientation';
+import { useFollowPhone, useSideways } from './orientation';
 
 // Key presses to sound: remembers which pitch each key started, so a Sa change mid-note still stops the right one.
 export function useKeySound() {
@@ -41,12 +42,13 @@ export function useKeySound() {
   return { down, up, setLevel, level };
 }
 
-export function PlayingScreen({ title, children, lit, onDown, onUp, reading }: {
+export function PlayingScreen({ title, children, lit, onDown, onUp, follow }: {
   title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
-  reading?: boolean; // there is text to read first, so do not turn the phone or ask for it yet
+  follow?: boolean; // a lesson step: there is text to read, so follow the phone instead of turning it
 }) {
   useInstrument();
-  const side = useSideways(!reading);
+  const side = useSideways(!follow);
+  useFollowPhone(!!follow);
   const t = useTheme();
   const { state } = useHarmonium();
   const { x, f } = useFeel();
@@ -64,6 +66,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, reading }: {
   const s = Math.min(x.textScale, 1.3);
 
   if (!wide) {
+    const up = uprightLayout({ height, want: f.keyH, bottomInset: insets.bottom });
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
         <Stack.Screen options={{ title, headerShown: true }} />
@@ -72,7 +75,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, reading }: {
         </ScrollView>
         <View style={{ paddingHorizontal: 8 + Math.max(insets.left, insets.right), paddingTop: 8, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
           <Keyboard
-            whiteW={f.whiteW} keyH={uprightKeyH(height, f.keyH)} compact={height < ROOMY_H} labels={state.settings.labels} shift={state.settings.shift}
+            whiteW={f.whiteW} keyH={up.keyH} compact={!up.octaves} labels={state.settings.labels} shift={state.settings.shift}
             lit={lit} focus={focus} highContrast={f.highContrast} textScale={x.textScale}
             onDown={onDown} onUp={onUp}
           />

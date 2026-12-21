@@ -1,6 +1,6 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
@@ -9,7 +9,7 @@ import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
 import { nanakshahiSpan } from '@/calendar/nanakshahi';
 import { calendarLine, monthsLine } from '@/review/sangrand';
-import { addMonths, calendarOf, type CalEvent, CATEGORIES, countdown, dotColor, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
+import { addMonths, calendarOf, linkedDay, type CalEvent, CATEGORIES, countdown, dotColor, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -66,13 +66,21 @@ export default function CalendarScreen() {
   const { on } = useContent();
   const nsOn = on('calendar_nanakshahi'); // feat_calendar_nanakshahi
   const remindersFix = on('reminders_fix'); // feat_reminders_fix
+  // ?date=YYYY-MM-DD (from a Guru's page): that month opens with the day chosen, so its events show under the grid.
+  const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
+  const linked = linkedDay(dateParam);
   const [filter, setFilter] = useState<FilterKey>('all');
   const events = useMemo(() => filterEvents(all, filter), [all, filter]);
   useEventReminderSync();
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(useCallback(() => { setNow(new Date()); }, []));
-  const [view, setView] = useState(() => ({ year: now.getFullYear(), month: now.getMonth() + 1 }));
-  const [selected, setSelected] = useState<number | null>(null);
+  const [view, setView] = useState(() => (linked ? { year: linked.year, month: linked.month } : { year: now.getFullYear(), month: now.getMonth() + 1 }));
+  const [selected, setSelected] = useState<number | null>(linked ? linked.day : null);
+  useEffect(() => {
+    const d = linkedDay(dateParam);
+    if (!d) return;
+    setFilter('all'); setView({ year: d.year, month: d.month }); setSelected(d.day);
+  }, [dateParam]);
   const [open, setOpen] = useState<CalEvent | null>(null);
   const [message, setMessage] = useState('');
   // feat_search_scopes: every event of the chosen type, each at its next date.

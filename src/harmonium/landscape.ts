@@ -10,7 +10,7 @@ export const BLACK_RATIO = 0.7;
 export const MIN_WHITE = Math.ceil(MIN_KEY / BLACK_RATIO); // 63: the narrowest white key whose black keys are still 44 wide
 export const MAX_WHITE = 110; // on a big screen the whole row fits; past this the keys would only look odd
 export const BAR_H = 52; // the small top bar: a 44 pt row plus 8 pt below
-export const STRIP_H = 52; // the strip under the keys (44 pt plus its 8 pt margin), only when not every key fits
+export const STRIP_H = 56; // the strip under the keys (MIN_TOUCH, 48 pt, plus its 8 pt margin), only when not every key fits
 export const GUTTER = 8;
 export const MIN_KEY_H = 120;
 export const MAX_KEY_H = 360;
@@ -60,6 +60,26 @@ export const UPRIGHT_SHARE = 0.2;
 export const ROOMY_H = 760; // from this height there is also room for the Low, Middle and High buttons
 export const uprightKeyH = (height: number, want: number) => Math.round(Math.max(MIN_KEY_H, Math.min(want, height * UPRIGHT_SHARE)));
 
+// The whole upright keyboard area (padding, keys, the strip that moves along them, and the Low / Middle / High
+// buttons when they fit) never takes more than UPRIGHT_MAX of the screen's height, so the lesson text above always
+// has the larger part (14 Dec review: "the keyboard covers most of the screen"). Only some keys show at once; the
+// strip and the octave buttons move along the rest. On a very short window the keys get shorter, never under
+// MIN_UPRIGHT_KEY_H, which is still a full 44 pt target.
+export const UPRIGHT_MAX = 0.4;
+export const UPRIGHT_PAD = 17; // the 1 pt line above the keyboard, 8 above the keys and 8 below the last row
+export const OCTAVE_ROW_H = 56; // the Low / Middle / High buttons: 48 pt plus their 8 pt margin
+export const MIN_UPRIGHT_KEY_H = 72;
+export type UprightLayout = { keyH: number; octaves: boolean; total: number; budget: number };
+export function uprightLayout(o: { height: number; want: number; bottomInset?: number }): UprightLayout {
+  const inset = Math.max(0, o.bottomInset ?? 0);
+  const budget = Math.floor(o.height * UPRIGHT_MAX);
+  const fixed = UPRIGHT_PAD + STRIP_H + inset;
+  const room = Math.max(MIN_UPRIGHT_KEY_H, budget - fixed);
+  const keyH = Math.max(MIN_UPRIGHT_KEY_H, Math.min(uprightKeyH(o.height, o.want), room));
+  const octaves = o.height >= ROOMY_H && budget - fixed - keyH >= OCTAVE_ROW_H;
+  return { keyH, octaves, total: fixed + keyH + (octaves ? OCTAVE_ROW_H : 0), budget };
+}
+
 // Web: browsers allow an orientation lock only in some cases (usually full screen on Android, never in iOS Safari).
 // When the phone is still upright, ask the person to turn it, unless they chose to play upright.
 export const needsTurnOverlay = (o: { web: boolean; width: number; height: number; dismissed: boolean }) =>
@@ -68,34 +88,41 @@ export const needsTurnOverlay = (o: { web: boolean; width: number; height: numbe
 // The orientation lock. Each playing screen holds it while focused; it is landscape only while someone holds it and
 // the app is in front, and goes back to the normal (upright) lock otherwise. A failed call falls back to upright,
 // and calls run one after another so a quick leave and return cannot finish in the wrong order.
-export type OrientationDriver = { landscape: () => Promise<unknown>; normal: () => Promise<unknown> };
-export type Orientation = 'landscape' | 'normal';
+// A lesson step holds the lock as 'free' instead: the screen follows the phone (upright when held upright, sideways
+// when turned), so a step never turns the phone or asks for it. Landscape wins while any screen holds that.
+export type OrientationDriver = { landscape: () => Promise<unknown>; normal: () => Promise<unknown>; free?: () => Promise<unknown> };
+export type Orientation = 'landscape' | 'free' | 'normal';
 export function createOrientationLock(driver: OrientationDriver) {
-  let holders = 0, background = false, applied: Orientation = 'normal';
+  let holders = 0, free = 0, background = false, applied: Orientation = 'normal';
   let chain: Promise<void> = Promise.resolve();
   const call = (f: () => Promise<unknown>) => { try { return Promise.resolve(f()); } catch (e) { return Promise.reject(e); } };
   const apply = () => {
-    const want: Orientation = holders > 0 && !background ? 'landscape' : 'normal';
+    const want: Orientation = background ? 'normal' : holders > 0 ? 'landscape' : free > 0 && driver.free ? 'free' : 'normal';
     if (want === applied) return chain;
     applied = want;
+    const run = want === 'landscape' ? driver.landscape : want === 'free' && driver.free ? driver.free : driver.normal;
     chain = chain
-      .then(() => call(want === 'landscape' ? driver.landscape : driver.normal))
+      .then(() => call(run))
       .then(() => undefined, () => { applied = 'normal'; return call(driver.normal).then(() => undefined, () => undefined); });
     return chain;
   };
   return {
-    // Returns the release; calling it twice is harmless.
-    hold() {
-      holders++;
+    // Returns the release; calling it twice is harmless. kind 'free': follow the phone (a lesson step).
+    hold(kind: 'landscape' | 'free' = 'landscape') {
+      if (kind === 'free') free++; else holders++;
       apply();
       let done = false;
-      return () => { if (done) return; done = true; holders = Math.max(0, holders - 1); apply(); };
+      return () => {
+        if (done) return; done = true;
+        if (kind === 'free') free = Math.max(0, free - 1); else holders = Math.max(0, holders - 1);
+        apply();
+      };
     },
     setBackground(b: boolean) { background = b; apply(); },
     // Lets go of everything, e.g. after an error.
-    reset() { holders = 0; return apply(); },
+    reset() { holders = 0; free = 0; return apply(); },
     get state(): Orientation { return applied; },
-    get holders() { return holders; },
+    get holders() { return holders + free; },
     settled: () => chain,
   };
 }

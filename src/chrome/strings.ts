@@ -57,10 +57,13 @@ const D: Record<string, { pa: string; hi: string }> = {
   '{n}% read': { pa: '{n}% ਪੜ੍ਹਿਆ', hi: '{n}% पढ़ा' },
   // More: group titles
   'Gurbani': { pa: 'ਗੁਰਬਾਣੀ', hi: 'गुरबाणी' },
-  'Listen and watch': { pa: 'ਸੁਣੋ ਅਤੇ ਵੇਖੋ', hi: 'सुनें और देखें' },
-  'Stories and history': { pa: 'ਸਾਖੀਆਂ ਅਤੇ ਇਤਿਹਾਸ', hi: 'साखियाँ और इतिहास' },
-  'Learning and family': { pa: 'ਸਿੱਖਿਆ ਅਤੇ ਪਰਿਵਾਰ', hi: 'सीखना और परिवार' },
-  'Your app': { pa: 'ਤੁਹਾਡੀ ਐਪ', hi: 'आपका ऐप' },
+  // More: the seven sections (round 3, 21 Dec 2026). New drafts, not checked by a native reader ('Listen' is above).
+  'Gurbani and reading': { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਪਾਠ', hi: 'गुरबाणी और पाठ' },
+  'Katha and videos': { pa: 'ਕਥਾ ਅਤੇ ਵੀਡੀਓ', hi: 'कथा और वीडियो' },
+  'Learn': { pa: 'ਸਿੱਖੋ', hi: 'सीखें' },
+  'Sikh history and life': { pa: 'ਸਿੱਖ ਇਤਿਹਾਸ ਅਤੇ ਜੀਵਨ', hi: 'सिख इतिहास और जीवन' },
+  'Your things': { pa: 'ਤੁਹਾਡੀਆਂ ਚੀਜ਼ਾਂ', hi: 'आपकी चीज़ें' },
+  'Help and about': { pa: 'ਮਦਦ ਅਤੇ ਜਾਣਕਾਰੀ', hi: 'मदद और जानकारी' },
   // More: tiles and their lines
   'Read by Ang': { pa: 'ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ', hi: 'अंग के अनुसार पढ़ें' },
   'Granths': { pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ' },
@@ -274,10 +277,14 @@ export const PENDING_NATIVE: readonly string[] = [
   'On, but switched off for this screen.', 'On. Faint words show behind screens, not over Gurbani.',
   'A calm voice reads your lines quietly. Start, voice, volume and Run all day.',
   'Custom goal: {n} (change it on the Simran tab)', 'Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.',
+  // Round 3: Gurdwara cards (src/gurdwaras/PlaceCard.tsx) and Baby names (app/names.tsx). Drafts in NATIVE-CHECK-217.csv.
+  'Timings', 'Langar served', 'Timings from OpenStreetMap. Please check with the Gurdwara.', 'Phone', 'Website', 'Details come from OpenStreetMap.', 'Address', 'Map', 'Directions', 'Share', 'Contact', 'Hide contact', "Use today's Hukamnama letter", "Looking up today's Hukamnama…", "No letter found in today's Hukamnama.", "Today's Hukamnama begins with the letter {letter}:", 'The Hukamnama of {date} begins with the letter {letter}:', 'Ang {n}', "Today's Hukamnama could not be loaded. Check the internet and try again.", 'No names starting with {letter} in the list yet.', 'Copy number', 'Number copied', 'Could not copy. Select the number to copy it.',
   // Hukamnama and the reader
   'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}", 'Nanakshahi: {a}. Bikrami: {b}.',
   '{month} (Nanakshahi)', '{month} (Bikrami)', '{month} (lunar month)', // src/review/sangrand.ts monthLabel
   'Loading…', 'Verse copied', 'Gurmukhi', 'English', 'Roman', 'Hindi meaning', 'Devanagari', 'Hindi script', 'Speed: {value}', 'Find',
+  // Round 3: a Guru's page (app/guru/[id].tsx) and the drawn keyboard of Learn Harmonium (src/harmonium/tutor.tsx).
+  'Gurpurabs', 'Dates from the Calendar. Tap one to open that day.', 'Last in the calendar: {date}', 'Historical Gurdwaras', 'Black keys here: {names}',
 ];
 
 export const CHROME_KEYS = Object.keys(D);

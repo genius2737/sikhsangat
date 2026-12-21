@@ -259,7 +259,7 @@ A careful review of the four sing-along features after they were merged found th
 
 ## Sing Kirtan section (20 Dec 2026, job 231)
 
-The kirtan karaoke and its sing-along tools have their own section: **More > Sing Kirtan** (Listen and watch) and a **Sing Kirtan** tile on Home under Explore. Both open `/kirtan-karaoke` (app/kirtan-karaoke.tsx), titled Sing Kirtan in English, Punjabi and Hindi. It needs the Kirtan library on and a server.
+The kirtan karaoke and its sing-along tools have their own section: **More > Sing Kirtan** (Listen) and a **Sing Kirtan** tile on Home under Explore. Both open `/kirtan-karaoke` (app/kirtan-karaoke.tsx), titled Sing Kirtan in English, Punjabi and Hindi. It needs the Kirtan library on and a server.
 
 **A sample first (owner, 20 Dec 2026):** start with 2 or 3 well-known kirtans that already have karaoke line timing, made fully ready, then the rest. So while the tune guide switch is on, Sing Kirtan lists only the recordings whose tune guide is ready ("Ready to sing", `GET /api/kirtan-library?karaoke=1&tune=1`). Until the first ones are deployed it says they are being prepared and opens the Kirtan library, where every recording with lit lines is (Karaoke only). With the tune guide off it lists every karaoke recording, as before.
 
