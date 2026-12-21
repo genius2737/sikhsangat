@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Dimensions, Platform, View } from 'react-native';
 import { StackBack } from '@/StackBack';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -37,7 +37,8 @@ import { KeyboardArea } from '@/keyboard/Keyboard';
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 import { ReminderEngine } from '@/calendar/ReminderEngine';
 import { installCsp } from '@/links/csp';
-import { pageFrame } from '@/layout';
+import { menuShown, normalOrientation, pageFrame } from '@/layout';
+import { SideNav } from '@/chrome/SideNav';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
@@ -63,6 +64,8 @@ function Shell() {
   const dark = useDark();
   useColourScheme();
   const display = useDisplay();
+  const side = !!display.side;
+  const path = usePathname();
   const t = useTheme();
   // Accessibility pass (feat_a11y_pass): a clear keyboard focus ring on the web.
   const a11y = useA11yPass();
@@ -101,8 +104,12 @@ function Shell() {
     // In-app keyboard (feat_keyboard): its panel sits under every screen while a box is typed into; nothing while off.
     <KeyboardArea style={{ backgroundColor: t.bg }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      {/* A wide website window: the app sits in a centred column (src/layout.ts); nothing changes on a phone. */}
-      <View style={pageFrame(Platform.OS, display.page)}>
+      {/* A wide website window: the app sits in a centred column (src/layout.ts); nothing changes on a phone.
+          From 1024 px (feat_desktop_menu, a website or a tablet held sideways) the frame is the whole window, the side
+          menu stands at its left edge on every screen and the screens use the rest. */}
+      <View style={pageFrame(Platform.OS, display.page, side)}>
+      {side && menuShown(path) ? <SideNav /> : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
       {/* Website offline (feat_web_offline): the offline banner; renders nothing while the switch is off. */}
       <OfflineHost />
       <Stack
@@ -208,6 +215,7 @@ function Shell() {
       {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}
       <FavSheetHost />
       </View>
+      </View>
     </KeyboardArea>
   );
 }
@@ -224,8 +232,14 @@ function HideSplash() {
 export default function Root() {
   const [loaded, error] = useFonts(appFonts);
   useEffect(() => { removeOldCache(); syncRemindersOnStart(); }, []);
-  // The app is upright; only the harmonium's playing screens lock sideways while open (src/harmonium/orientation.ts).
-  useEffect(() => { if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {}); }, []);
+  // A phone is upright; a tablet turns freely, so held sideways it gets the side menu (src/layout.ts normalOrientation).
+  // Only the harmonium's playing screens lock sideways while open (src/harmonium/orientation.ts).
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const { width, height } = Dimensions.get('screen');
+    const lock = normalOrientation(width, height) === 'any' ? ScreenOrientation.OrientationLock.DEFAULT : ScreenOrientation.OrientationLock.PORTRAIT_UP;
+    ScreenOrientation.lockAsync(lock).catch(() => {});
+  }, []);
   // On the web the fonts download: after 2 seconds the app draws with the browser's own face and swaps as they arrive.
   const [waited, setWaited] = useState(false);
   useEffect(() => {

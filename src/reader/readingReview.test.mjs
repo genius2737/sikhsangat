@@ -36,7 +36,11 @@ test('the respect note: accepted once in the tour (Next, Done or Skip on its ste
 });
 
 test('one shabad has no Sections control', () => {
-  assert.match(read('src/Reader.tsx'), /const hasPane = paneOn && model\.list\.length > 1;/);
+  // A short text has nothing to go to (src/reader/sections.ts paneWorthIt, tested in sections.test.mjs), and the
+  // Hukamnama never shows the pane.
+  assert.match(read('src/Reader.tsx'), /const hasPane = paneOn && paneWorthIt\(model\);/);
+  assert.match(read('src/reader/sections.ts'), /m\.list\.length >= 2 : m\.list\.length >= 3/);
+  assert.match(read('app/hukamnama.tsx'), /<Reader noSections /);
 });
 
 console.log(`${n} reading review tests passed`);

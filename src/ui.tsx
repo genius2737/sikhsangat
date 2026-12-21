@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { Icon, IconName } from './art/Icon';
-import { Href, router, useFocusEffect } from 'expo-router';
+import { Href, router, useFocusEffect, usePathname } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDark } from './store';
@@ -17,8 +17,9 @@ import { shortLabel } from './scrollRowLogic';
 
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
-import { accentPalette, column, dark, edge, polishDark, polishLight, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
+import { accentPalette, column, gridColumn, dark, edge, polishDark, polishLight, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
 import { joinClosingMarks } from './reader/closing';
+import { activeEntry } from './layout';
 export * from './theme';
 
 const themes = new Map<string, Palette>();
@@ -83,10 +84,12 @@ function useInk() {
 
 // ---------- Layout ----------
 // A screen reads in the `column` (640 px) so lines and cards do not stretch across a wide window; `wide` opts out for
-// the few that draw something wider (the harmonium keys, the family tree).
+// the few that draw something wider (the harmonium keys, the family tree). `grid` is a screen of tiles (Nitnem's tile
+// grid): with the side menu on a wide screen it takes the wider `gridColumn`, so its tiles stand three across.
 // onLayout: the screen's visible frame (for a screen that sizes its first view to fit, like Simran's counter).
-export function Screen({ children, padded = true, top, bg, style, wide, onLayout }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle>; wide?: boolean; onLayout?: (e: LayoutChangeEvent) => void }) {
+export function Screen({ children, padded = true, top, bg, style, wide, grid, onLayout }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle>; wide?: boolean; grid?: boolean; onLayout?: (e: LayoutChangeEvent) => void }) {
   const t = useTheme();
+  useDisplay(); // draws again when the window crosses the side-menu width, so the column follows
   const insets = useSafeAreaInsets();
   const extra = useMiniPlayerSpace();
   const scroll = useRef<ScrollView>(null);
@@ -96,7 +99,7 @@ export function Screen({ children, padded = true, top, bg, style, wide, onLayout
       ref={scroll}
       onLayout={onLayout}
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
-      contentContainerStyle={[wide ? undefined : column, padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
+      contentContainerStyle={[wide ? undefined : grid ? gridColumn : column, padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >
       <ScrollTop.Provider value={toTop}>{children}</ScrollTop.Provider>
     </ScrollView>
@@ -267,6 +270,29 @@ export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer,
         {footer ? <View style={{ alignSelf: 'stretch', alignItems: 'center', marginTop: 8 }}>{footer}</View> : null}
       </Pressable>
     </View>
+  );
+}
+
+// One place in the side menu: its icon and name in a row 48 px high, lit while its screen (or one under it) is showing.
+// `navigate`, not `push`: choosing the screen already open does not stack a second copy of it.
+export function MenuRow({ icon, label, detail, href, onPress, accessibilityLabel }: { icon?: IconName; label: string; detail?: string; href?: Href; onPress?: () => void; accessibilityLabel?: string }) {
+  const t = useTheme();
+  const path = usePathname();
+  const to = typeof href === 'string' ? href : href && typeof href === 'object' && 'pathname' in href ? String(href.pathname) : null;
+  const on = to ? activeEntry(path, [to]) !== null : false;
+  const go = onPress ?? (href ? () => router.navigate(href) : undefined);
+  return (
+    <Pressable
+      onPress={go}
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel ?? (detail ? `${label}, ${detail}` : label)}
+      accessibilityState={{ selected: on }}
+      aria-current={on ? 'page' : undefined}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH, paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.chip, backgroundColor: on || pressed ? t.sand : 'transparent' })}
+    >
+      {icon ? <Icon name={icon} size={20} color={on ? t.ink : t.icon} /> : null}
+      <Text style={[typo('label', label), { flex: 1, color: t.ink }]}>{label}</Text>
+    </Pressable>
   );
 }
 

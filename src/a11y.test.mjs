@@ -124,7 +124,8 @@ test('every checked, selected or open state has the aria prop the web reads', ()
       const text = readFileSync(new URL(dir + name, import.meta.url), 'utf8');
       for (const m of text.matchAll(/accessibilityState=\{\{[^{}]*\b(checked|selected|expanded)\b[^{}]*\}\}/g)) {
         const near = text.slice(Math.max(0, m.index - 300), m.index + 500);
-        if (!/aria-checked|aria-selected|aria-expanded|pressedState\(/.test(near)) missing.push(`${name}: ${m[0]}`);
+        // aria-current is how the web marks the link of the screen being shown (the side menu's MenuRow).
+        if (!/aria-checked|aria-selected|aria-expanded|aria-current|pressedState\(/.test(near)) missing.push(`${name}: ${m[0]}`);
       }
     }
   }

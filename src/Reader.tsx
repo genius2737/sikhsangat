@@ -39,7 +39,8 @@ import { useListen } from '@/listen/PlayerProvider';
 import { SectionsPane } from './reader/SectionsPane';
 import { FindPanel } from './reader/FindPanel';
 import { SECTION_TEXT } from './reader/sectionStrings';
-import { buildSections, sectionAt } from './reader/sections';
+import { buildSections, paneWorthIt, sectionAt } from './reader/sections';
+import { paneBeside } from './layout';
 import { loadPlace, savePlace } from './reader/placeStore';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { useFocusEffect } from 'expo-router';
@@ -81,9 +82,10 @@ function AwakeWhileFocused() {
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra, noSections }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
+  noSections?: boolean; // a Hukamnama: read whole, one shabad (now and then two), so no Sections pane
 }) {
   const ct = useChrome();
   const L = { ...TEXT, larivaar: ct(TEXT.larivaar), ...text };
@@ -120,11 +122,13 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setOptions(false); return true; });
     return () => sub.remove();
   }, [options]);
-  // Sections pane (feat_path_side_pane): a side list of the bani's own sections. A column beside the text from 1280 px,
-  // a sheet that slides over it on a phone. Closed again by Back, Escape, a swipe or the close button.
-  const paneOn = on('path_side_pane');
+  // Sections pane (feat_path_side_pane): a side list of the bani's own sections. A column beside the text where the
+  // screen's own area has room for both (src/layout.ts paneBeside), a sheet that slides over it otherwise. Closed again
+  // by Back, Escape, a swipe or the close button.
+  const paneOn = on('path_side_pane') && !noSections;
   const { width: winW } = useWindowDimensions();
-  const wide = winW >= 1280;
+  const { content: area, page: frame } = useDisplay();
+  const wide = paneBeside(area ?? (Platform.OS === 'web' ? Math.min(winW, frame) : winW));
   const [pane, setPane] = useState(false);
   const [secNow, setSecNow] = useState(0);
   const [markAt, setMarkAt] = useState(-1);
@@ -156,7 +160,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
   const model = useMemo(() => (paneOn && verses ? buildSections(verses) : { kind: 'lines' as const, list: [] }), [paneOn, verses]);
-  const hasPane = paneOn && model.list.length > 1; // a single shabad is one section: nothing to go to
+  const hasPane = paneOn && paneWorthIt(model); // a short text (one shabad, one Ang) has nothing to go to
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
   // Which Hindi aids BaniDB returned for this text (readers without their own aids: SGGS, Nitnem, Hukamnama).

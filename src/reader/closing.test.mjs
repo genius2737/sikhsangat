@@ -13,6 +13,17 @@ test('the mark and the last word are joined to the word before, the other spaces
   assert.equal(joinClosingMarks('ਕਰਤਾ ਪੁਰਖੁ ।'), `ਕਰਤਾ${NB}ਪੁਰਖੁ${NB}।`);
   assert.equal(joinClosingMarks('ਲਖ ਵਾਰ ॥ ਚੁਪੈ ਚੁਪ ਨ'), `ਲਖ${NB}ਵਾਰ${NB}॥ ਚੁਪੈ ਚੁਪ ਨ`);
 });
+test('a closing mark written with spaces (॥ ੧ ॥, ॥ ੧ ॥ ਰਹਾਉ ॥) stays on the line with the last word', () => {
+  assert.equal(joinClosingMarks('ਨਾਨਕ ਸਚੁ ਨਾਮੁ ॥ ੧ ॥'), `ਨਾਨਕ ਸਚੁ${NB}ਨਾਮੁ${NB}॥${NB}੧${NB}॥`);
+  assert.equal(joinClosingMarks('ਹਰਿ ਨਾਮੁ ਧਿਆਇ ॥ ੧ ॥ ਰਹਾਉ ॥'), `ਹਰਿ ਨਾਮੁ${NB}ਧਿਆਇ${NB}॥${NB}੧${NB}॥${NB}ਰਹਾਉ${NB}॥`);
+  assert.equal(joinClosingMarks('ਸਚੁ ॥੪॥੧॥੩॥'), `ਸਚੁ${NB}॥੪॥੧॥੩॥`);
+  // word by word (a line lit while it is sung) gives the same joins
+  const w = ['ਨਾਨਕ', 'ਸਚੁ', 'ਨਾਮੁ', '॥', '੧', '॥'];
+  assert.deepEqual([1, 2, 3, 4, 5].map((k) => spaceBefore(w, k)), [' ', NB, NB, NB, NB]);
+  // the Hukamnama reads through the shared reader, whose Gurbani line uses the join
+  assert.match(readFileSync(new URL('../../app/hukamnama.tsx', import.meta.url), 'utf8'), /<Reader /);
+  assert.match(readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), /joinClosingMarks\(v\.gurmukhi\)/);
+});
 test('a line without a mark is unchanged, and the letters are never touched', () => {
   assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ'), 'ਸਤਿ ਨਾਮੁ');
   const line = 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥';

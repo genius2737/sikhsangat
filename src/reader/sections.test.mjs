@@ -2,7 +2,7 @@
 // The fixture is BaniDB's own structure for nine banis (scripts/sections/make-fixture.mjs).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildSections, sectionAt, sectionByNumber, searchLines, gurmukhiInitials, lineIn, HEADING_MIN } from './sections.ts';
+import { buildSections, paneWorthIt, sectionAt, sectionByNumber, searchLines, gurmukhiInitials, lineIn, HEADING_MIN } from './sections.ts';
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const fx = JSON.parse(read('./sections.fixture.json'));
 const verses = (id) => fx[id].rows.map(([header, paragraph, ang, gurmukhi, translit]) => ({ header, paragraph, ang, gurmukhi, translit }));
@@ -77,6 +77,17 @@ const blocks = buildSections(Array.from({ length: 25 }, () => ({ gurmukhi: 'ਅ'
 assert.equal(blocks.kind, 'lines'); assert.equal(blocks.list.length, 3);
 assert.equal(buildSections(null).list.length, 0);
 assert.ok(HEADING_MIN >= 2);
+
+// Worth a pane: every fixture bani (its own headings or paragraphs); a short text (one shabad of 11 to 20 lines, or one
+// shabad over two Angs) has nothing to go to; a long text with nothing but blocks of lines or pages does.
+for (const id of Object.keys(fx)) assert.equal(paneWorthIt(buildSections(verses(id))), true, `${fx[id].name} keeps its pane`);
+assert.equal(paneWorthIt(blocks), true, '25 lines: three blocks');
+assert.equal(paneWorthIt(buildSections(Array.from({ length: 14 }, () => ({ gurmukhi: 'ਅ' })))), false, 'one shabad of 14 lines');
+assert.equal(paneWorthIt(buildSections(Array.from({ length: 12 }, (_, i) => ({ gurmukhi: 'ਅ', ang: i < 6 ? 660 : 661 })))), false, 'one shabad over two Angs');
+assert.equal(paneWorthIt(buildSections(Array.from({ length: 30 }, (_, i) => ({ gurmukhi: 'ਅ', ang: 660 + Math.floor(i / 10) })))), true, 'three Angs');
+assert.equal(paneWorthIt(buildSections([{ gurmukhi: 'ਅ', paragraph: 1 }, { gurmukhi: 'ਅ', paragraph: 2 }])), true, 'two paragraphs of its own');
+assert.equal(paneWorthIt(buildSections([])), false);
+assert.match(read('../Reader.tsx'), /const hasPane = paneOn && paneWorthIt\(model\)/);
 
 // Script choice shows BaniDB's text unchanged; Gurmukhi where the script has none.
 const one = { gurmukhi: 'ਅ', translit: 'a', hindiTranslit: '', english: 'A' };

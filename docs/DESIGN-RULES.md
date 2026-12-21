@@ -48,6 +48,9 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 - **One calm shadow** (`shadow` in `src/theme.ts`), only for things that float above the page: sheets, dialogs, menus
   and the player bar. Never on lists, cards or tiles. The dashboard follows the same rule and the same shapes (job 70).
 - **Columns**: a reading column is the `column` token (`src/theme.ts`), never a written `maxWidth: 640`.
+- **Wide screens**: widths and breakpoints come from `src/layout.ts` (side menu from 1024 px, reading column about
+  820 px beside it, the wider `gridColumn` for a grid of tiles via `<Screen grid>`), never a width written in a screen.
+  The bottom bar never stands wider than the content column. Menu rows keep the 48 px touch target.
 - **Dark mode**: every surface takes its colours from the theme (`useTheme`), so it follows light and dark; no screen
   reads the system colour scheme itself or uses a fixed navy or white.
 
