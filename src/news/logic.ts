@@ -13,8 +13,9 @@ export type AlertsInfo = { on: boolean; expo: boolean; web: boolean; vapidKey: s
 export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; alerts: AlertsInfo; gallery: number; sikh: boolean };
 
 // The phone's own choices, kept on the phone only (AsyncStorage), never sent to the server.
-export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; alerts: boolean };
-export const DEFAULT_PREFS: Prefs = { hiddenTopics: [], hiddenSources: [], alerts: false };
+// calm: the calm view (on unless the person turned it off): party-political headlines are left out, see calmKind.
+export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; alerts: boolean; calm: boolean };
+export const DEFAULT_PREFS: Prefs = { hiddenTopics: [], hiddenSources: [], alerts: false, calm: true };
 export const PREFS_KEY = 'sangat-saathi:news:v1';
 export const CACHE_KEY = 'sangat-saathi:news-cache:v1'; // the last list that loaded, for when the phone is offline
 export const CACHE_ITEMS = 60; // never an unbounded cache
@@ -46,7 +47,7 @@ export function parseNews(j: unknown): News | null {
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length <= 40).slice(0, 50) : []);
 export function cleanPrefs(v: unknown): Prefs {
   const o = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
-  return { hiddenTopics: [...new Set(ids(o.hiddenTopics))], hiddenSources: [...new Set(ids(o.hiddenSources))], alerts: o.alerts === true };
+  return { hiddenTopics: [...new Set(ids(o.hiddenTopics))], hiddenSources: [...new Set(ids(o.hiddenSources))], alerts: o.alerts === true, calm: o.calm !== false };
 }
 export const toggle = (list: string[], id: string): string[] => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -61,6 +62,51 @@ export function readCache(text: string | null): { news: News; savedAt: number } 
     const news = parseNews(o && o.news);
     return news && Number.isFinite(o.savedAt) ? { news, savedAt: o.savedAt } : null;
   } catch { return null; }
+}
+
+// Opening the screen: the list saved on this phone shows at once while the fresh one loads (stale-while-revalidate),
+// unless the fresh list is already here. A damaged cache shows nothing.
+export function savedFirst(text: string | null, freshAlready: boolean): { news: News; savedAt: number } | null {
+  return freshAlready ? null : readCache(text);
+}
+
+// ---------- The calm view (14 Dec review: "Sikh news mixes political headlines") ----------
+// A plain word test on the headline only, no model: a headline about Sikh community life (Gurdwara, Gurpurab, seva,
+// kirtan, langar, culture, heritage) is 'community'; one about parties, elections or political rhetoric is 'political'
+// even if it names a Gurdwara; one that only names a political office (minister, MLA) is 'political' unless it is also
+// about community life ("Minister joins langar seva on Gurpurab" stays). Everything else is 'general'. The calm view
+// leaves out 'political' only; the person can show all. Words can miss: the screen says so.
+// NATIVE CHECK NEEDED: the Punjabi and Hindi words below were written without a native reader.
+export type CalmKind = 'community' | 'political' | 'general';
+const alt = (words: string[]) => words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+const PARTY_EN = /\b(elections?|polls?|by-?polls?|bypolls?|voters?|votes?|voting|manifesto|candidates?|political|politics|bjp|congress|akali dal|shiromani akali|lok sabha|rajya sabha|vidhan sabha|slams?|hits out|lashes out|attacks? (the )?(govt|government|centre))\b/i;
+const PARTY_CAPS = /\b(SAD|AAP|INC|NDA)\b/; // capitals only: "sad news" is not the party
+const PARTY_IN = new RegExp(alt([
+  'ਚੋਣ', 'ਵੋਟ', 'ਪਾਰਟੀ', 'ਭਾਜਪਾ', 'ਕਾਂਗਰਸ', 'ਆਮ ਆਦਮੀ ਪਾਰਟੀ', 'ਅਕਾਲੀ ਦਲ', 'ਵਿਧਾਨ ਸਭਾ', 'ਲੋਕ ਸਭਾ', 'ਰਾਜ ਸਭਾ', 'ਵਿਰੋਧੀ ਧਿਰ', 'ਸਿਆਸ',
+  'चुनाव', 'वोट', 'पार्टी', 'भाजपा', 'कांग्रेस', 'आम आदमी पार्टी', 'अकाली दल', 'विधानसभा', 'लोकसभा', 'राज्यसभा', 'विपक्ष', 'सियास', 'राजनीति',
+]));
+const OFFICE_EN = /\b(ministers?|chief minister|mlas?|parliament|parliamentary|cabinet)\b/i;
+const OFFICE_CAPS = /\b(CM|MPs?)\b/;
+const OFFICE_IN = new RegExp(alt(['ਮੰਤਰੀ', 'ਵਿਧਾਇਕ', 'ਸੰਸਦ', 'मंत्री', 'विधायक', 'सांसद', 'संसद']));
+const COMMUNITY_EN = /\b(gurdwaras?|gurudwaras?|gurpurab|gurpurb|prakash purab|nagar kirtan|kirtan|langar|seva|sewa|sevadars?|sewadars?|ardas|samagam|vaisakhi|baisakhi|bandi chhor|hola mohalla|anand karaj|gatka|dastar|turbans?|sangat|gurbani|akhand path|sehaj path|amrit sanchar|gurmat|heritage|history|shaheedi|sakhi|volunteers?|charity|relief|blood donation|scholarships?|youth camp|culture|cultural|festival)\b/i;
+const COMMUNITY_IN = new RegExp(alt([
+  'ਗੁਰਦੁਆਰ', 'ਗੁਰਪੁਰਬ', 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ', 'ਨਗਰ ਕੀਰਤਨ', 'ਕੀਰਤਨ', 'ਲੰਗਰ', 'ਸੇਵਾ', 'ਅਰਦਾਸ', 'ਸਮਾਗਮ', 'ਵਿਸਾਖੀ', 'ਬੰਦੀ ਛੋੜ', 'ਹੋਲਾ ਮਹੱਲਾ', 'ਆਨੰਦ ਕਾਰਜ', 'ਅਨੰਦ ਕਾਰਜ',
+  'ਗੱਤਕਾ', 'ਦਸਤਾਰ', 'ਸੰਗਤ', 'ਗੁਰਬਾਣੀ', 'ਅਖੰਡ ਪਾਠ', 'ਸਹਿਜ ਪਾਠ', 'ਅੰਮ੍ਰਿਤ ਸੰਚਾਰ', 'ਗੁਰਮਤਿ', 'ਸ਼ਹੀਦੀ', 'ਵਿਰਾਸਤ', 'ਇਤਿਹਾਸ',
+  'गुरुद्वारा', 'गुरद्वारा', 'गुरपर्व', 'प्रकाश पर्व', 'नगर कीर्तन', 'कीर्तन', 'लंगर', 'सेवा', 'अरदास', 'समागम', 'बैसाखी', 'बंदी छोड़', 'होला मोहल्ला', 'आनंद कारज',
+  'गतका', 'दस्तार', 'संगत', 'गुरबाणी', 'अखंड पाठ', 'सहज पाठ', 'शहीदी', 'विरासत', 'इतिहास',
+]));
+export function calmKind(title: string): CalmKind {
+  const t = String(title || '').normalize('NFC');
+  if (PARTY_EN.test(t) || PARTY_CAPS.test(t) || PARTY_IN.test(t)) return 'political';
+  if (COMMUNITY_EN.test(t) || COMMUNITY_IN.test(t)) return 'community';
+  if (OFFICE_EN.test(t) || OFFICE_CAPS.test(t) || OFFICE_IN.test(t)) return 'political';
+  return 'general';
+}
+// The calm view of a list: party-political headlines left out (the owner's own items always stay), and how many.
+export function calmList(items: Item[], calm: boolean): { items: Item[]; hidden: number } {
+  if (!calm) return { items, hidden: 0 };
+  const kept = items.filter((i) => i.own || calmKind(i.title) !== 'political');
+  return { items: kept, hidden: items.length - kept.length };
 }
 
 // The list as the person chose it: their topics and sources, and the one topic picked at the top (or all).
@@ -142,4 +188,10 @@ export const TEXT = {
   retry: 'Try again',
   refresh: 'Refresh',
   linkFailed: 'This link cannot be shown in the app.',
+  refreshing: 'Checking for new headlines…',
+  calmLabel: 'Calm view: leave out party politics',
+  calmDetail: 'Keeps Gurdwara, Gurpurab, seva, kirtan and community news; leaves out headlines about parties, elections and ministers. It goes by words in the headline, so it can miss some.',
+  calmHidden: (n: number) => `${n === 1 ? '1 political headline is' : `${n} political headlines are`} left out by the calm view.`,
+  showAll: 'Show all',
+  calmBack: 'Use the calm view again',
 };

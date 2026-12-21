@@ -153,6 +153,7 @@
     "test:tv-android": "node tv-android/tests/bridge.test.mjs",
     "test:tv-soak": "node tv/tests/soak.test.mjs",
     "test:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/logic.test.mjs",
+    "test:more": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/more/sections.test.mjs",
     "test:list-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/listFilter.test.mjs",
     "test:search-scopes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/scopes.test.mjs",
     "search:banis": "node scripts/search/make-banis.mjs",

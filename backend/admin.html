@@ -714,7 +714,7 @@ const FEATURE_INFO = {
   feat_search_scopes: 'Search in two ways: everywhere (results by section with See all) and only in this section (a search box in Kirtan, Katha, Banis, Sakhis, Gurus, Learn, Radio, names, Gurdwaras, Calendar and more). Gurmukhi, Roman and Hindi spellings all match. Off: search looks as before.',
   feat_share_card: 'Share as a picture: long-press a verse in the reader, then Share picture, or use the button on Learn Gurmukhi. The web downloads a PNG; phones open the share sheet with the card. The verse is exactly as BaniDB gives it, with the app name.',
   feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
-  feat_affirmations: 'Subliminal Affirmation (Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. Switch on after a Punjabi speaker has checked the Punjabi lines.',
+  feat_affirmations: 'Gentle reminders (called Subliminal Affirmation before; Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. Switch on after a Punjabi speaker has checked the Punjabi lines.',
   feat_social_login: 'Sign in with Google (and Apple on iPhone) as another way into the same account. Only the account number Google or Apple gives is kept: no name, email or photo. The buttons work once the keys are in (docs/LOGIN-SETUP.md); making new accounts this way also needs Save my progress online.',
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
@@ -1509,7 +1509,7 @@ const AV = window.AdminPreview;
 const pv = { kind: '', row: null, stop: null, seq: 0, warned: false, words: null, affirmations: null };
 const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const pct = (v) => `${Math.round(v * 100)}%`;
-const SCREEN_LABEL = { library: 'Library track', amritvela: 'Amritvela (YouTube)', nitnem: 'Nitnem', hukamnama: 'Hukamnama', simran: 'Simran', games: 'Learn Gurmukhi / Punjabi', gurdwaras: 'Gurdwara finder', affirmations: 'Subliminal Affirmation (phone)' };
+const SCREEN_LABEL = { library: 'Library track', amritvela: 'Amritvela (YouTube)', nitnem: 'Nitnem', hukamnama: 'Hukamnama', simran: 'Simran', games: 'Learn Gurmukhi / Punjabi', gurdwaras: 'Gurdwara finder', affirmations: 'Gentle reminders (phone)' };
 const previewLabel = (kind) => (schema && schema.collections[kind] ? schema.collections[kind].label : SCREEN_LABEL[kind] || kind);
 const pvLive = (seq) => seq === pv.seq;
 function closePreview() {
@@ -1819,7 +1819,7 @@ async function showPreviews() {
   add('Gurdwara finder', 'feat_gurdwaras', 'gurdwaras', { id: 'finder', title: 'Gurdwaras near you' }, 'OpenStreetMap search');
   let aff = null; try { aff = await loadAffirmations(); } catch (e) { aff = { themes: [], error: e.message }; }
   if (current !== '_previews') return;
-  aff.themes.forEach((t) => add('Subliminal Affirmation (phone)', 'feat_affirmations', 'affirmations', { id: t.id, title: t.label, lines: t.lines }, `${t.detail} · ${t.lines.length} lines`));
+  aff.themes.forEach((t) => add('Gentle reminders (phone)', 'feat_affirmations', 'affirmations', { id: t.id, title: t.label, lines: t.lines }, `${t.detail} · ${t.lines.length} lines`));
   let lastGroup = '';
   $('#main').innerHTML = `<div class="bar"><div><h1>App screens (Preview)</h1><div class="sub">Screens that have no list here, drawn from the same source the app uses. Read-only: nothing is saved.</div></div></div>
     <div class="card section"><div class="tablewrap"><table><thead><tr><th scope="col">Screen</th><th scope="col">What it shows</th><th scope="col">In the app</th><th scope="col"><span class="sr">Preview</span></th></tr></thead><tbody>

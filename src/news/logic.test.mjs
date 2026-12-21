@@ -37,7 +37,10 @@ test('isSafeLink: https pages only', () => {
 });
 
 test('cleanPrefs: only lists of ids and a true/false, nothing else is kept', () => {
-  assert.deepEqual(L.cleanPrefs({ hiddenTopics: ['punjab', 'punjab', 7], hiddenSources: ['sgpc'], alerts: 'yes', name: 'x' }), { hiddenTopics: ['punjab'], hiddenSources: ['sgpc'], alerts: false });
+  assert.deepEqual(L.cleanPrefs({ hiddenTopics: ['punjab', 'punjab', 7], hiddenSources: ['sgpc'], alerts: 'yes', name: 'x' }), { hiddenTopics: ['punjab'], hiddenSources: ['sgpc'], alerts: false, calm: true });
+  assert.equal(L.cleanPrefs({ calm: false }).calm, false, 'the calm view stays off once turned off');
+  assert.equal(L.cleanPrefs({ calm: 'no' }).calm, true, 'anything else keeps the calm default');
+  assert.equal(L.DEFAULT_PREFS.calm, true, 'the calm view is on by default');
   assert.deepEqual(L.cleanPrefs(null), L.DEFAULT_PREFS);
   assert.deepEqual(L.toggle(['a'], 'a'), []);
   assert.deepEqual(L.toggle([], 'a'), ['a']);
@@ -49,6 +52,50 @@ test('visibleItems: the person\'s topics and sources, and the one topic picked',
   assert.deepEqual(L.visibleItems(v.items, { ...L.DEFAULT_PREFS, hiddenSources: ['sgpc'] }, null).map((i) => i.id), ['b']);
   assert.deepEqual(L.visibleItems(v.items, { ...L.DEFAULT_PREFS, hiddenTopics: ['punjab'] }, null).map((i) => i.id), ['a']);
   assert.deepEqual(L.visibleItems(v.items, L.DEFAULT_PREFS, 'punjab').map((i) => i.id), ['b']);
+});
+
+test('calmKind: Sikh community news over party politics, from words in the headline (sample titles)', () => {
+  const community = ['Nagar kirtan marks Gurpurab in Surrey', 'Langar seva at Gurdwara feeds flood-hit families', 'Prakash Purab samagam at Takht Sri Patna Sahib',
+    'Chief Minister joins langar seva on Gurpurab', 'Sikh youth camp teaches gatka and dastar', 'Sad news: elderly sewadar passes away',
+    'ਗੁਰਪੁਰਬ ਮੌਕੇ ਨਗਰ ਕੀਰਤਨ ਸਜਾਇਆ', 'ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ ਵਿਖੇ ਲੰਗਰ ਦੀ ਸੇਵਾ', 'गुरपर्व पर नगर कीर्तन निकाला गया'];
+  const political = ['Akali Dal slams AAP government over SGPC polls', 'SAD, BJP talks on seat sharing', 'Congress names candidates for Vidhan Sabha bypoll',
+    'Minister announces new road project', 'MPs walk out of Parliament', 'Kirtan darbar row: party leaders trade charges in election season',
+    'ਅਕਾਲੀ ਦਲ ਨੇ ਚੋਣਾਂ ਲਈ ਉਮੀਦਵਾਰ ਐਲਾਨੇ', 'ਮੰਤਰੀ ਨੇ ਨਵੀਂ ਸਕੀਮ ਦਾ ਐਲਾਨ ਕੀਤਾ', 'मुख्यमंत्री ने बैठक की', 'भाजपा और कांग्रेस में टकराव'];
+  const general = ['Weather warning for Punjab', 'Sikh student wins science award', 'Fixture: a notice'];
+  for (const t of community) assert.equal(L.calmKind(t), 'community', t);
+  for (const t of political) assert.equal(L.calmKind(t), 'political', t);
+  for (const t of general) assert.equal(L.calmKind(t), 'general', t);
+  assert.equal(L.calmKind(''), 'general');
+});
+
+test('calmList: the calm view leaves out political headlines, never the owner\'s own items; off shows all', () => {
+  const it = (id, title, own) => ({ id, title, snippet: '', link: 'https://sgpc.net/' + id, source: 'sgpc', sourceName: 'SGPC (official)', published: '', topic: 'panth', ...(own ? { own: true, text: 'x' } : {}) });
+  const list = [it('a', 'Nagar kirtan marks Gurpurab'), it('b', 'Akali Dal slams AAP over polls'), it('c', 'Weather warning'), it('d', 'Election note from the team', true)];
+  assert.deepEqual(L.calmList(list, true), { items: [list[0], list[2], list[3]], hidden: 1 });
+  assert.deepEqual(L.calmList(list, false), { items: list, hidden: 0 });
+  assert.equal(L.TEXT.calmHidden(1), '1 political headline is left out by the calm view.');
+  assert.equal(L.TEXT.calmHidden(3), '3 political headlines are left out by the calm view.');
+});
+
+test('savedFirst: the saved list shows at once, unless the fresh one is already here; a damaged cache shows nothing', () => {
+  const v = L.parseNews(reply);
+  const text = L.cacheText(v, 1700000000000);
+  assert.equal(L.savedFirst(text, false).news.items.length, 2);
+  assert.equal(L.savedFirst(text, false).savedAt, 1700000000000);
+  assert.equal(L.savedFirst(text, true), null, 'the fresh list is never replaced by the saved one');
+  assert.equal(L.savedFirst('{bad', false), null);
+  assert.equal(L.savedFirst(null, false), null);
+});
+
+test('the screen: saved list first while the new one loads, and the calm view with Show all', () => {
+  const screen = read('../../app/news.tsx');
+  assert.match(screen, /AsyncStorage\.getItem\(CACHE_KEY\)\.then\(\(text\) => \{ const old = savedFirst\(text, fresh\.current\); if \(old\) setNews\(\(n\) => n \?\? old\.news\); \}\)/, 'the saved list shows before the fresh one');
+  assert.match(screen, /fresh\.current = true;\s*setNews\(v\)/, 'a fresh list marks itself so the saved one cannot replace it');
+  assert.match(screen, /T\.refreshing/, 'says the saved list is showing while new ones load');
+  assert.match(screen, /calmList\(news \? visibleItems\(news\.items, prefs, topic\) : \[\], prefs\.calm\)/);
+  assert.match(screen, /<SwitchRow label=\{T\.calmLabel\}[^\n]*value=\{prefs\.calm\}/, 'the calm view is a switch in Choose what you see');
+  assert.match(screen, /onPress=\{\(\) => save\(\{ \.\.\.prefs, calm: false \}\)\}/, 'Show all turns it off');
+  assert.match(screen, /onPress=\{\(\) => save\(\{ \.\.\.prefs, calm: true \}\)\}/, 'and there is a way back');
 });
 
 test('timeAgo: plain times', () => {

@@ -1,0 +1,92 @@
+// The More tab in sections (14 Dec review: "More has 40 buttons with no grouping"; round 3, 21 Dec 2026).
+// Every tile sits in exactly one section, none is lost, each keeps its own switch, and a section whose tiles are all
+// switched off is hidden. Run: npm run test:more (also part of cd backend && npm test).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { MORE_ROUTES, MORE_SECTIONS, sectionOf, shownSections } from './sections.ts';
+import { CHROME_TEXT } from '../chrome/strings.ts';
+import { S as AFF } from '../affirmations/strings.ts';
+
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+const more = read('../../app/(tabs)/more.tsx');
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+
+// Every place More opened before the sections were made (37 tiles; the Gutkas tile falls back to Kirtan Pothi).
+const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/gutkas', '/vyakhya',
+  '/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/radio', '/amritvela', '/sikhnet-play', '/katha', '/videos', '/speeches', '/dhadi',
+  '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
+  '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback'];
+const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'Sikh history and life', 'Your things', 'Help and about'];
+
+// The tiles as written in the screen: "'/route': <switch> ? <ArchTile ... href=...> : null," one per line.
+const tileLines = [...more.matchAll(/^\s*'(\/[a-z-]+)': (.*)$/gm)].map((m) => ({ route: m[1], code: m[2] }));
+
+test('seven sections, in order, each with a Punjabi and Hindi draft', () => {
+  assert.deepEqual(MORE_SECTIONS.map((s) => s.title), TITLES);
+  for (const s of TITLES) assert.ok(CHROME_TEXT[s] && CHROME_TEXT[s].pa && CHROME_TEXT[s].hi, `no draft for ${s}`);
+  assert.equal(new Set(MORE_SECTIONS.map((s) => s.id)).size, MORE_SECTIONS.length, 'section ids are unique');
+});
+
+test('every tile lands in exactly one section, and none is lost', () => {
+  for (const r of EVERY) assert.equal(MORE_SECTIONS.filter((s) => s.routes.includes(r)).length, 1, `${r}`);
+  assert.deepEqual([...MORE_ROUTES].sort(), [...EVERY].sort(), 'a tile was added or lost');
+  assert.equal(new Set(MORE_ROUTES).size, MORE_ROUTES.length, 'no tile twice');
+  for (const r of EVERY) assert.ok(sectionOf(r), r);
+  assert.equal(sectionOf('/nowhere'), null);
+  for (const s of MORE_SECTIONS) assert.ok(s.routes.length >= 2 && s.routes.length <= 8, `${s.title} has ${s.routes.length} tiles: a section stays short`);
+});
+
+test('the screen draws one tile for each place in the sections, and every tile opens the place it is listed under', () => {
+  assert.deepEqual(tileLines.map((t) => t.route).sort(), [...EVERY].sort());
+  for (const t of tileLines) {
+    const hrefs = [...t.code.matchAll(/href=(?:"([^"]+)"|\{'([^']+)' as never\}|\{\{ pathname: '([^']+)')/g)].map((m) => m[1] || m[2] || m[3]);
+    if (t.route === '/gutkas') assert.deepEqual(hrefs, ['/gutkas', '/pothi'], 'Gutkas and Pothi Sahib, or Kirtan Pothi in its place');
+    else assert.deepEqual(hrefs, [t.route], t.route);
+  }
+  assert.match(more, /const tiles: Record<MoreRoute, React\.ReactNode> = \{/, 'typed by the sections, so a tile cannot go missing');
+  assert.match(more, /shownSections\(\(r\) => !!tiles\[r\]\)\.map\(\(s\) => \(\s*<TileGroup key=\{s\.id\} title=\{ct\(s\.title\)\}>/);
+  const screen = more.slice(more.indexOf('<Screen'), more.indexOf('</Screen>'));
+  assert.doesNotMatch(screen, /<ArchTile/, 'no tile drawn outside the sections');
+});
+
+test('each tile keeps its own switch (Saved and Settings are always there)', () => {
+  for (const t of tileLines) {
+    if (t.route === '/favorites' || t.route === '/settings') { assert.match(t.code, /^<ArchTile/); continue; }
+    assert.match(t.code, /^(?:on\('[a-z_]+'\)|learnOn\(on\))[^?]*\? <ArchTile/, `${t.route} has no switch`);
+  }
+});
+
+test('shownSections: only tiles that are on, and a section with none is hidden', () => {
+  assert.equal(shownSections(() => true).length, MORE_SECTIONS.length);
+  const few = new Set(['/favorites', '/settings', '/sggs']);
+  const shown = shownSections((r) => few.has(r));
+  assert.deepEqual(shown.map((s) => s.id), ['gurbani', 'yours'], 'empty sections are not shown');
+  assert.deepEqual(shown.map((s) => s.routes), [['/sggs'], ['/favorites', '/settings']], 'order kept within a section');
+  assert.deepEqual(shownSections(() => false), []);
+  assert.match(read('../page/parts.tsx'), /export function TileGroup[^\n]*\n\s*if \(!React\.Children\.toArray\(children\)\.length\) return null;/, 'TileGroup draws nothing for an empty section too');
+});
+
+test('the sections hold what their names say', () => {
+  const expect = {
+    gurbani: ['/sggs', '/hukamnama', '/daily-hukamnama', '/gutkas'],
+    listen: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/radio'],
+    katha: ['/katha', '/vyakhya', '/dhadi', '/videos'],
+    learn: ['/learn', '/harmonium'],
+    life: ['/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras'],
+    yours: ['/favorites', '/settings', '/account', '/affirmations'],
+    about: ['/feedback', '/credits'],
+  };
+  for (const [s, routes] of Object.entries(expect)) for (const r of routes) assert.equal(sectionOf(r), s, `${r} belongs in ${s}`);
+});
+
+test('Gentle reminders: the tile uses the name the affirmations screens use, not "Subliminal Affirmation"', () => {
+  assert.equal(AFF.title, 'Gentle reminders');
+  assert.match(more, new RegExp(`label=\\{ct\\('${AFF.title}'\\)\\}[^\\n]*href="/affirmations"`));
+  assert.ok(CHROME_TEXT[AFF.title], 'the tile name has its drafts');
+  assert.doesNotMatch(more, /Subliminal/);
+  assert.doesNotMatch(JSON.stringify(JSON.parse(read('../../app.json'))), /Subliminal/, 'the microphone reason on the phone uses the same name');
+  assert.doesNotMatch(read('../../tv/app/index.html'), /On your phone: Subliminal/, 'the TV points to the phone feature by its name');
+});
+
+console.log(`${n} More section tests passed`);

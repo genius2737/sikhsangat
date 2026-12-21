@@ -28,6 +28,9 @@ export const TEXT = {
   karaoke: { pa: 'ਆਡੀਓ ਨਾਲ ਪੰਕਤੀਆਂ ਜਗਦੀਆਂ ਹਨ', en: 'Lines light with the audio', hi: 'ऑडियो के साथ पंक्तियाँ जगती हैं' },
   follow: { pa: 'ਨਾਲ ਪੜ੍ਹੋ', en: 'Follow along', hi: 'साथ पढ़ें' },
   followHint: { pa: 'ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ, ਆਡੀਓ ਨਾਲ ਜੁੜੀ ਨਹੀਂ', en: 'Reading pace, not linked to the audio', hi: 'पढ़ने की गति, ऑडियो से जुड़ी नहीं' },
+  // DRAFT, native check needed (round 3, 21 Dec 2026): shown while the Hukamnama Audio plays without line timings.
+  rough: { pa: 'ਪੰਕਤੀ ਆਡੀਓ ਦੇ ਨਾਲ ਚੱਲਦੀ ਹੈ (ਅੰਦਾਜ਼ਾ)', en: 'The line moves with the audio (an estimate)', hi: 'पंक्ति ऑडियो के साथ चलती है (अनुमान)' },
+  roughHint: { pa: 'ਆਡੀਓ ਕਿੰਨੀ ਚੱਲੀ ਹੈ, ਉਸ ਤੋਂ ਅੰਦਾਜ਼ਾ; ਇੱਕ-ਦੋ ਪੰਕਤੀਆਂ ਦਾ ਫ਼ਰਕ ਹੋ ਸਕਦਾ ਹੈ', en: 'Worked out from how far the audio has played, so it can be a line or two out', hi: 'ऑडियो कितना चला है, उससे अनुमान; एक-दो पंक्तियों का फ़र्क हो सकता है' },
   start: { pa: 'ਸ਼ੁਰੂ', en: 'Start', hi: 'शुरू' },
   stop: { pa: 'ਰੋਕੋ', en: 'Stop', hi: 'रोकें' },
   slower: { pa: 'ਹੌਲੀ', en: 'Slower', hi: 'धीमा' },
@@ -161,9 +164,14 @@ export function lineIndex(lines: HukamLine[]): Map<number, number> {
 // The lines Follow along steps through: headings are skipped (they are not read as a line of the shabad).
 export const followLines = (lines: HukamLine[]) => lines.map((l, i) => ({ i, l })).filter((x) => !x.l.heading);
 
-// Which way the lines light: 'timed' needs grade A or B timings for the day AND its Hukamnama Audio playing in the app.
-export type Mode = 'timed' | 'follow';
-export const karaokeMode = (hasTimings: boolean, playingHukamnama: boolean): Mode => (hasTimings && playingHukamnama ? 'timed' : 'follow');
+// Which way the lines move: 'timed' needs grade A or B timings for the day AND its Hukamnama Audio playing in the app.
+// 'rough' (14 Dec review: Follow along "moves at a reading pace that is not tied to the audio"): the Hukamnama Audio
+// plays here without timings but its length is known, so the line is estimated from how far the recording has played,
+// counted in letters (src/library/roughFollow.ts, as for untimed bani recordings). It is shown as an estimate, never
+// lit as "being read". Otherwise 'follow': the reading-pace clock, labelled as not tied to the audio.
+export type Mode = 'timed' | 'rough' | 'follow';
+export const karaokeMode = (hasTimings: boolean, playingHukamnama: boolean, audioLength = 0): Mode =>
+  playingHukamnama && hasTimings ? 'timed' : playingHukamnama && audioLength > 0 ? 'rough' : 'follow';
 
 // Saved choice (label and meaning language), checked: a bad value falls back to Punjabi.
 export function cleanPrefs(raw: unknown): { lang: Lang } {

@@ -56,6 +56,18 @@ Papers without a feed are not scraped. If one starts a feed, add it to `SOURCES`
   If-Modified-Since and a plain User-Agent, and honours Retry-After. After an error the wait grows, up to 6 hours.
 - Headlines are kept for 14 days at most (400 items); the app gets the newest 150.
 
+## Calm view and quick start (round 3, 21 Dec 2026)
+
+- **Calm view, on by default** (14 Dec review: "Sikh news mixes political headlines"): headlines about parties,
+  elections, ministers and political rows are left out, so Gurdwara, Gurpurab, seva, kirtan and community news come
+  first. It is a plain word test on the headline (`calmKind` in `src/news/logic.ts`, English, Punjabi and Hindi words,
+  tested with sample titles), so it can miss some; the owner's own items always stay. Under the list's heading the
+  app says how many it left out, with **Show all**; the switch is also in **Choose what you see**, kept on the phone.
+  The Punjabi and Hindi words need a native reader's check.
+- **Quick start** (review: "loads after about 10 seconds"): the list saved on the phone shows at once when the screen
+  opens, with "Checking for new headlines…", and the new list replaces it when it comes. Offline, the saved list stays
+  with its note as before.
+
 ## Easy to find (owner request v4, part 3a)
 
 While News is on (and the build has a server), Home shows a **News** card under Today's Hukamnama and a News tile at
