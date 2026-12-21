@@ -85,7 +85,7 @@ export default function Favorites() {
     switch (kind) {
       case 'bani': {
         const title = NITNEM.find((x) => String(x.id) === v)?.title || 'Bani ' + v;
-        return { key, kind, title, icon: 'bookmark', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
+        return { key, kind, title, icon: 'book-outline', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
       }
       case 'hukamnama': {
         // A dated item opens the shabad kept for that day. The bare key of very old versions has no date to go by.
@@ -104,7 +104,7 @@ export default function Favorites() {
       case 'src': {
         const to = parseReaderKey(key);
         if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
-        return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
+        return { key, kind: 'other', title: key, icon: 'heart-outline' };
       }
       case 'radio':
         // A station the owner has since hidden still opens Radio, which will not list it.
@@ -112,13 +112,13 @@ export default function Favorites() {
       case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).
-        if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'bookmark-outline' };
+        if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'heart-outline' };
         const to = routeFor(key);
-        const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
+        const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'heart-outline';
         return { key, kind, title: state.favMeta[key]?.title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
-        return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
+        return { key, kind: 'other', title: key, icon: 'heart-outline' };
     }
   };
 

@@ -101,7 +101,7 @@ export default function Radio() {
         hitSlop={4}
         style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
       >
-        <View {...decorative(a11y)}><Icon name={faved ? 'star' : 'star-outline'} size={24} color={faved ? t.icon : t.sub} /></View>
+        <View {...decorative(a11y)}><Icon name={faved ? 'heart' : 'heart-outline'} size={24} color={t.icon} /></View>
       </Pressable>
     ) : null}
     </View>

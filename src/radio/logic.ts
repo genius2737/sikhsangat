@@ -239,8 +239,8 @@ export const RECENT_MAX = 10;
 export const RECENT_KEY = 'sangat-saathi:radio-recent';
 export const FAV_PREFIX = 'radio:';
 export const REGION_TEXT = {
-  favourites: 'Favourite stations', recent: 'Recently played', all: 'All', kindLabel: 'Kind',
-  empty: 'No stations of this kind yet.', star: 'Add to favourites', unstar: 'Remove from favourites',
+  favourites: 'Saved stations', recent: 'Recently played', all: 'All', kindLabel: 'Kind',
+  empty: 'No stations of this kind yet.', star: 'Save', unstar: 'Remove from Saved',
 } as const;
 
 export function stationKind(row: Pick<RadioRow, 'label' | 'gurmukhi'>): RadioKind {

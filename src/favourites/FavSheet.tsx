@@ -6,7 +6,7 @@ import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import { closeFavSheet, getSheetItem, openFavSheet, subscribeSheet, type SheetItem } from './sheet';
-import { addToFavourites as addFav, createFolder, foldersOf, removeFromFavourites } from './logic';
+import { addToFavourites as addFav, createFolder, foldersOf, keepTypedFolder, removeFromFavourites } from './logic';
 import { HI, PA, S } from './strings';
 
 const nameError = (e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
@@ -60,8 +60,18 @@ function Sheet({ item }: { item: SheetItem }) {
     updateFav((s) => { const c = createFolder(s, name); return c.error ? s : addFav(c.slice, item, [...foldersOf(c.slice, item.key), c.id]); });
     setName(''); setErr('');
   };
+  // Done, Back or Escape: a folder name typed but not yet created is kept too (or, if it cannot be used, says why and
+  // the sheet stays open), so closing never quietly drops a choice.
+  const finish = () => {
+    if (name.trim()) {
+      const r = keepTypedFolder(slice, item, name);
+      if (r.error) { setErr(nameError(r.error)); return; }
+      updateFav((s) => keepTypedFolder(s, item, name).slice);
+    }
+    closeFavSheet();
+  };
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={closeFavSheet}>
+    <Modal visible transparent animationType="fade" onRequestClose={finish}>
       <KeyboardArea>
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
           <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
@@ -100,7 +110,7 @@ function Sheet({ item }: { item: SheetItem }) {
             </ScrollView>
             <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
               {saved ? <Button title={S.remove} tone="ghost" onPress={() => { updateFav((s) => removeFromFavourites(s, item.key)); closeFavSheet(); }} style={{ flex: 1 }} /> : null}
-              <Button title={S.done} onPress={closeFavSheet} style={{ flex: 1 }} />
+              <Button title={S.done} onPress={finish} style={{ flex: 1 }} />
             </View>
           </View>
         </View>
