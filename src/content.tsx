@@ -57,7 +57,7 @@ const DEFAULT_CONFIG: Config = {
   feat_home_today: 'off', // Today block on Home: date, Nanakshahi month, next Gurpurab, first line of today's Hukamnama, Amritvela start button
   feat_nitnem_ardas: 'on', // Ardas in the Nitnem list (opens the Ardas from BaniDB, as Gutkas does); on since 21 Dec 2026
   feat_desktop_menu: 'off', // Desktop (1280 px): side menu instead of the bottom bar, wider reading column
-  feat_names_hukam_letter: 'off', // Baby names: a button that picks the first letter of today's Hukamnama (Naam Karan)
+  feat_names_hukam_letter: 'on', // On since 2026-12-21 (14 Dec review). Baby names: a button that picks the first letter of today's Hukamnama (Naam Karan)
   feat_seva_private_diary: 'off', // Seva page: hide points and streak, show private diary wording
   feat_reminders_fix: 'on', // Calendar reminders that work: set, list, edit, delete, repeat yearly, on the day or 1 day before, phone and web, Nitnem daily reminder
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)

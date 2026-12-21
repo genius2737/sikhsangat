@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   AKHAR, PAGE, akharOf, appendPage, favKey, fetchNames, filterNames, idFromFavKey, initial, namesUrl, parsePage, queryNames,
-  romanKey, sections, shareShortlistText, shareText, shortlist, shortlistIds, toNames,
+  romanKey, sections, shareShortlistText, shareText, shortlist, shortlistIds, toNames, NAME_AKHAR, hukamLetter, isHukamHeading,
 } from './logic.ts';
+import { isHeading } from '../dailyhukamnama/logic.ts';
 
 const backend = createRequire(import.meta.url)('../../backend/names.js');
 const seed = JSON.parse(readFileSync(new URL('../data/seed/names.json', import.meta.url), 'utf8'));
@@ -112,5 +113,79 @@ await test('share text is plain text', () => {
   assert.equal(shareText(amrit), 'Amrit (ਅੰਮ੍ਰਿਤ): Nectar; immortal, deathless\nSay it: UM-rit\nShared from Sangat Saathi');
   const t = shareShortlistText([amrit]);
   assert.ok(t.startsWith('Our baby name shortlist\n• Amrit') && t.endsWith('Shared from Sangat Saathi'));
+});
+// Naam Karan (feat_names_hukam_letter). The lines are BaniDB's Hukamnama of 25 Nov 2026 (scripts/samples), built by the
+// server's own code, so no Gurbani is typed here.
+const H = createRequire(import.meta.url)('../../backend/dailyhukamnama.js');
+const hukamSample = JSON.parse(readFileSync(new URL('../../scripts/samples/banidb-hukamnama-2026-11-25.json', import.meta.url), 'utf8'));
+const hukamLines = H.fromBaniDB(hukamSample).lines.map((l) => ({ gurmukhi: l.gurmukhi, heading: isHeading(l.gurmukhi) }));
+await test('Hukamnama letter: the first letter of the first Gurbani line after the raag heading', () => {
+  assert.ok(hukamLines[0].heading, 'the sample opens with its raag and mahalla heading');
+  const hit = hukamLetter(hukamLines);
+  assert.equal(hit.line, hukamLines[1].gurmukhi.trim(), 'the line after the heading, as BaniDB gives it');
+  assert.equal(hit.letter, akharOf(hukamLines[1].gurmukhi));
+  assert.equal(hit.letter, 'ਅ', 'a vowel counts under its carrier (the line opens with ਐ)');
+  assert.ok(NAME_AKHAR.includes(hit.letter));
+});
+await test('Hukamnama letter: headings, the Mool Mantar opening and empty lines are skipped; nothing found gives null', () => {
+  const ik = { gurmukhi: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥', heading: false }; // an older copy may not mark it; the ੴ still skips it
+  const hit = hukamLetter([{ gurmukhi: '  ', heading: false }, hukamLines[0], ik, ...hukamLines.slice(1)]);
+  assert.equal(hit.line, hukamLines[1].gurmukhi.trim());
+  assert.equal(hukamLetter([hukamLines[0], ik]), null);
+  assert.equal(hukamLetter([]), null);
+  assert.equal(hukamLetter([{ gurmukhi: '123 abc', heading: false }]), null, 'no Gurmukhi letter, no answer');
+});
+// Real lines with BaniDB's own line types (src/reader/sections.fixture.json: 0 = Gurbani, 2 = heading).
+const sectionsFx = JSON.parse(readFileSync(new URL('../reader/sections.fixture.json', import.meta.url), 'utf8'));
+const fxRow = (bani, text) => sectionsFx[bani].rows.find((r) => r[3] === text)[3];
+await test('Hukamnama letter: no Gurbani line of Japji, Anand Sahib, Rehras, Sohila, Barah Maha, Sukhmani or Asa di Var is taken for a heading', () => {
+  // These banis are Guru Granth Sahib's; Jaap Sahib (4) and the Dasam Granth part of Rehras have their own headings.
+  const wrong = [];
+  for (const [id, b] of Object.entries(sectionsFx)) for (const r of b.rows) {
+    if (r[0] === 0 && isHukamHeading(r[3]) && !/ਧੁਨੀ ॥$/.test(r[3])) wrong.push(`${id}: ${r[3]}`);
+  }
+  assert.deepEqual(wrong, [], 'a Gurbani line skipped as a heading would give the wrong letter');
+  for (const l of ['ਉਤਮ ਸਲੋਕ ਸਾਧ ਕੇ ਬਚਨ ॥', 'ਸਹਜ ਗੁਫਾ ਘਰੁ ਜਾਣੈ ਸਾਚਾ ॥']) {
+    const line = Object.values(sectionsFx).flatMap((b) => b.rows).find((r) => r[3] === l)[3];
+    assert.equal(isHeading(line), true, 'the screen heading rule takes it for a heading');
+    assert.equal(hukamLetter([{ gurmukhi: line, heading: true }]).letter, akharOf(line), `Naam Karan reads it: ${line}`);
+  }
+  for (const [id, b] of Object.entries(sectionsFx)) {
+    if (id === '2' || id === '4' || id === '21') continue;
+    for (const r of b.rows) if (r[0] === 2) assert.ok(isHukamHeading(r[3]), `${id}: heading ${r[3]}`);
+  }
+});
+await test('Hukamnama letter: a Hukamnama that opens with a Salok (Asa di Var) gives the first letter of the Salok', () => {
+  const lines = [fxRow('90', 'ਵਾਰ ਸਲੋਕਾ ਨਾਲਿ ਸਲੋਕ ਭੀ ਮਹਲੇ ਪਹਿਲੇ ਕੇ ਲਿਖੇ ਟੁੰਡੇ ਅਸ ਰਾਜੈ ਕੀ ਧੁਨੀ ॥'), fxRow('90', 'ਸਲੋਕੁ ਮਃ ੧ ॥'),
+    fxRow('90', 'ਬਲਿਹਾਰੀ ਗੁਰ ਆਪਣੇ ਦਿਉਹਾੜੀ ਸਦ ਵਾਰ ॥')].map((g) => ({ gurmukhi: g, heading: isHeading(g) }));
+  assert.equal(lines[0].heading, false, 'the long Var heading is not marked by the screen rule');
+  const hit = hukamLetter(lines);
+  assert.equal(hit.letter, 'ਬ');
+  assert.equal(hit.line, lines[2].gurmukhi);
+  const m = [fxRow('90', 'ਮਹਲਾ ੨ ॥'), fxRow('90', 'ਜੇ ਸਉ ਚੰਦਾ ਉਗਵਹਿ ਸੂਰਜ ਚੜਹਿ ਹਜਾਰ ॥')].map((g) => ({ gurmukhi: g, heading: false }));
+  assert.equal(hukamLetter(m).letter, 'ਜ', 'a ਮਹਲਾ heading is skipped even when not marked');
+});
+await test('Hukamnama letter: raag headings of Bhagat bani are skipped; a line that starts with a Bhagat\'s name is read', () => {
+  // Heading shapes only (titles, not Gurbani lines to show).
+  for (const h of ['ਬਿਲਾਵਲੁ ॥', 'ਆਸਾ ॥', 'ਬਸੰਤੁ ਹਿੰਡੋਲੁ ॥', 'ਸੋਰਠਿ ਰਵਿਦਾਸ ਜੀਉ ॥', 'ਰਾਗੁ ਸੋਰਠਿ ਬਾਣੀ ਭਗਤ ਕਬੀਰ ਜੀ ਕੀ ਘਰੁ ੧', 'ਧਨਾਸਰੀ ਬਾਣੀ ਭਗਤਾਂ ਕੀ ਕਬੀਰ',
+    'ਗਉੜੀ ਕਬੀਰ ਜੀ ॥', 'ਸੋਰਠਿ ਮਹਲਾ ੫ ॥', 'ਸਲੋਕੁ ਮਃ ੩ ॥', 'ਪਉੜੀ ॥', 'ਅਸਟਪਦੀ ॥', 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥']) assert.ok(isHukamHeading(h), h);
+  // Real Gurbani lines that open with a name, a raag-like word or ਨਾਨਕ stay Gurbani.
+  for (const l of [fxRow('2', 'ਨਾਨਕ ਭਗਤਾ ਸਦਾ ਵਿਗਾਸੁ ॥'), fxRow('27', 'ਨਾਨਕ ਹਰਿ ਜੀ ਮਇਆ ਕਰਿ ਸਬਦਿ ਸਵਾਰਣਹਾਰੁ ॥')]) assert.equal(isHukamHeading(l), false, l);
+  const hit = hukamLetter([{ gurmukhi: 'ਬਿਲਾਵਲੁ ॥', heading: false }, { gurmukhi: fxRow('2', 'ਨਾਨਕ ਭਗਤਾ ਸਦਾ ਵਿਗਾਸੁ ॥'), heading: false }]);
+  assert.equal(hit.letter, 'ਨ', 'the raag heading alone is skipped, not the line after it');
+});
+await test('the letter row is complete: every letter a name can start with, in the usual order, and every letter in the list', () => {
+  assert.equal(NAME_AKHAR.length, 31);
+  for (const l of ['ਙ', 'ਞ', 'ਣ', 'ੜ']) assert.ok(!NAME_AKHAR.includes(l), l);
+  assert.deepEqual(NAME_AKHAR, AKHAR.filter((l) => NAME_AKHAR.includes(l)), 'same order as the alphabet');
+  for (const x of list) assert.ok(!x.letter || NAME_AKHAR.includes(x.letter), `${x.name} starts with a letter the row shows`);
+});
+await test('the names screen: the row is NAME_AKHAR, the button uses hukamLetter, and an empty search shows one note, not a gap under the box', () => {
+  const screen = readFileSync(new URL('../../app/names.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /hukamLetter\(c\.day\.lines\)/);
+  assert.match(screen, /NAME_AKHAR\.includes\(letter\) \|\| !letter \? NAME_AKHAR/);
+  assert.match(screen, /search\.total \? search\.total : null/, 'the box under the search never shows its own empty picture');
+  const detail = readFileSync(new URL('./NameDetail.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(detail, /n\.ang|Ang \{n\}|n\.gurbani/, 'no Ang is shown for a name: the list holds none');
 });
 console.log(`${n} tests passed`);

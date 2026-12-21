@@ -27,10 +27,11 @@ The first 70 names are unchanged; they get their first letter from their spellin
 ## In the app
 
 - Search by name, meaning, Gurmukhi or origin; "harjit" also finds Harjeet.
-- Gender filter (Boys and Girls include unisex names) and a **first-letter filter** with the Gurmukhi letters, for the letter given by the Hukamnama at Naam Karan. Letters with no names for the current search are left out.
+- Gender filter (Boys and Girls include unisex names) and a **first-letter filter** with the Gurmukhi letters, for the letter given by the Hukamnama at Naam Karan. The row always shows every letter a name can begin with (ਙ, ਞ, ਣ and ੜ never begin a word, so they are left out); letters with no names for the current search are shown quieter with a dashed edge, and choosing one says that no names start with it yet.
+- **Use today's Hukamnama letter** (`feat_names_hukam_letter`, on since 21 Dec 2026): takes the current Hukamnama (src/dailyhukamnama/current.ts), skips the raag and mahalla heading lines and the Mool Mantar opening, takes the first letter of the first Gurbani line (vowels under their carrier, as above), filters the names by it, and shows the line as BaniDB gives it with its Ang. An older copy (offline) says its date instead of "today".
 - 50 names at a time; more load as you scroll, or with "Show more names".
 - With a server (`EXPO_PUBLIC_API_URL`), names come from `GET /api/names` (the dashboard's edits). Offline or with no server, the same search runs on the names bundled in the app. The shortlist looks names up by id, so a name added in the dashboard still shows there.
-- The detail sheet shows where the name comes from, its first letter, and a note while it still needs review.
+- The detail sheet shows where the name comes from (the `origin` field, when there is one) and its first letter for Naam Karan. The list holds no Gurbani line or Ang for a name, so none is shown; one is never made up. A note shows while the name still needs review (developer builds only).
 
 ## Server
 

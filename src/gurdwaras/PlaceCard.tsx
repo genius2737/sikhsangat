@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import * as Clipboard from 'expo-clipboard';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { Place, directionsUrl, formatKm } from './logic';
+import { LANGAR_SERVED, Place, directionsUrl, formatKm, readableHours } from './logic';
 import { openMap, sharePlace } from './hooks';
 import { openLink } from '@/links/open';
 import { useContent } from '@/content';
 import { isDeadHere } from '@/links/useWebDead';
+import { useChrome } from '@/chrome/useChrome';
 
 function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string; onPress: () => void; a11y: string }) {
   const t = useTheme();
@@ -23,40 +25,90 @@ function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string;
   );
 }
 
-// Details panel (feat_gurdwara_details). Calm layout with no photo: no licensed picture source is approved.
-// Phone and website show only when OpenStreetMap has them. The phone number is text to read and copy: the app never
-// opens the dialler (owner rule 30 Nov 2026), and directions open OpenStreetMap's route page inside the app.
-function Details({ p }: { p: Place }) {
+// What OpenStreetMap knows about the place, on the card itself (feat_gurdwara_details): the address, the timings in
+// plain words and langar, each only when the map has that tag (langar is never assumed). Calm layout with no photo: no
+// licensed picture source is approved. Directions open OpenStreetMap's route page inside the app (owner rule
+// 30 Nov 2026: nothing sends the person to another app); on the website, where that page cannot be shown, the button
+// is left out. Phone and website are under Details, and only when the map has them: the phone number is text to read
+// and copy, the app never opens the dialler.
+function Facts({ p }: { p: Place }) {
   const t = useTheme();
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, minHeight: MIN_TOUCH };
+  const ct = useChrome();
+  const hours = p.hours ? readableHours(p.hours) : '';
+  if (!hours && !p.langar) return null;
   return (
-    <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line, gap: 6 }}>
-      {p.address ? null : <Text style={[type.small, { color: t.sub }]}>No address on OpenStreetMap yet.</Text>}
-      {p.hours ? <Text style={[type.body, { color: t.ink }]}>Timings: {p.hours}</Text> : null}
-      {p.langar ? <Text style={[type.body, { color: t.ink }]}>{p.langar}</Text> : null}
-      {p.phone ? (
-        <View style={row} accessible accessibilityLabel={`Phone ${p.phone}`}>
-          <Icon name="call-outline" size={18} color={t.icon} />
-          <Text selectable style={[type.body, { color: t.ink }]}>{p.phone}</Text>
+    <View style={{ marginTop: 8, gap: 4 }}>
+      {hours ? (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }} accessible accessibilityLabel={`${ct('Timings')}: ${hours}`}>
+          <Icon name="time-outline" size={18} color={t.icon} />
+          <Text style={[type.body, { color: t.ink, flex: 1 }]}>{hours}</Text>
         </View>
       ) : null}
-      {p.website && !isDeadHere(p.website) ? (
-        <Pressable onPress={() => openLink(p.website!, { title: p.name, source: 'Gurdwara website' })} accessibilityRole="link" accessibilityLabel={`Website of ${p.name}`} style={row}>
+      {p.langar ? (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+          <Icon name="people-outline" size={18} color={t.icon} />
+          <Text style={[type.body, { color: t.ink, flex: 1 }]}>{p.langar === LANGAR_SERVED ? ct(LANGAR_SERVED) : p.langar}</Text>
+        </View>
+      ) : null}
+      {hours ? <Text style={[type.small, { color: t.sub }]}>{ct('Timings from OpenStreetMap. Please check with the Gurdwara.')}</Text> : null}
+    </View>
+  );
+}
+
+// The phone number: text that can be selected, and a Copy button (the app never opens the dialler). Copying works the
+// same on the phone and the website (expo-clipboard); if a browser refuses, the person is told to select the number.
+function Contact({ p }: { p: Place }) {
+  const t = useTheme();
+  const ct = useChrome();
+  const [copied, setCopied] = useState<'' | 'ok' | 'failed'>('');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const copy = async () => {
+    let ok = false;
+    try { ok = (await Clipboard.setStringAsync(p.phone ?? '')) !== false; } catch { ok = false; }
+    setCopied(ok ? 'ok' : 'failed');
+    if (ok) AccessibilityInfo.announceForAccessibility?.(ct('Number copied'));
+    if (timer.current) clearTimeout(timer.current);
+    if (ok) timer.current = setTimeout(() => setCopied(''), 2000);
+  };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, minHeight: MIN_TOUCH };
+  return (
+    <View style={{ marginTop: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: t.line, gap: 2 }}>
+      {p.phone ? (
+        <>
+          <View style={[row, { flexWrap: 'wrap' }]}>
+            <View style={[row, { flexShrink: 1 }]} accessible accessibilityLabel={`${ct('Phone')} ${p.phone}`}>
+              <Icon name="call-outline" size={18} color={t.icon} />
+              <Text selectable style={[type.body, { color: t.ink }]}>{p.phone}</Text>
+            </View>
+            <Action icon={copied === 'ok' ? 'checkmark' : 'copy-outline'} label={copied === 'ok' ? ct('Number copied') : ct('Copy number')}
+              a11y={`${ct('Copy number')} ${p.phone}`} onPress={copy} />
+          </View>
+          {copied === 'failed' ? (
+            <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{ct('Could not copy. Select the number to copy it.')}</Text>
+          ) : null}
+        </>
+      ) : null}
+      {p.website ? (
+        <Pressable onPress={() => openLink(p.website!, { title: p.name, source: 'Gurdwara website' })} accessibilityRole="link" accessibilityLabel={`${ct('Website')}: ${p.name}`} style={row}>
           <Icon name="globe-outline" size={18} color={t.icon} />
           <Text numberOfLines={1} style={[type.body, { color: t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{p.website.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
         </Pressable>
       ) : null}
-      {isDeadHere(directionsUrl(p)) ? null : <Action icon="navigate-outline" label="Get directions" a11y={`Get directions to ${p.name}`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${p.name}`, source: 'OpenStreetMap' })} />}
-      <Text style={[type.small, { color: t.sub }]}>Details come from OpenStreetMap. {p.hours ? 'Please check timings with the Gurdwara.' : 'Timings are not listed: please check with the Gurdwara.'}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{ct('Details come from OpenStreetMap.')}</Text>
     </View>
   );
 }
 
 export function PlaceCard({ p }: { p: Place }) {
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const details = on('gurdwara_details');
   const [open, setOpen] = useState(false);
+  const website = p.website && !isDeadHere(p.website) ? p.website : '';
+  const contact = details && (!!p.phone || !!website);
+  const route = details && !isDeadHere(directionsUrl(p));
   return (
     <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
@@ -66,13 +118,20 @@ export function PlaceCard({ p }: { p: Place }) {
         </View>
         <Text style={[type.bodyStrong, { color: t.ink }]} accessibilityLabel={`${formatKm(p.km)} away`}>{formatKm(p.km)}</Text>
       </View>
-      {p.address ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{p.address}</Text> : null}
+      {p.address ? (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 6 }} accessible accessibilityLabel={`${ct('Address')}: ${p.address}`}>
+          <Icon name="location-outline" size={18} color={t.icon} />
+          <Text selectable style={[type.body, { color: t.sub, flex: 1 }]}>{p.address}</Text>
+        </View>
+      ) : null}
+      {details ? <Facts p={p} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <Action icon="map-outline" label="Map" a11y={`${p.name} on the map, inside the app`} onPress={() => openMap(p)} />
-        <Action icon="share-outline" label="Share" a11y={`Share ${p.name}`} onPress={() => sharePlace(p)} />
-        {details ? <Action icon={open ? 'chevron-up' : 'information-circle-outline'} label={open ? 'Hide details' : 'Details'} a11y={`${open ? 'Hide' : 'Show'} details of ${p.name}`} onPress={() => setOpen(!open)} /> : null}
+        <Action icon="map-outline" label={ct('Map')} a11y={`${p.name} on the map, inside the app`} onPress={() => openMap(p)} />
+        {route ? <Action icon="navigate-outline" label={ct('Directions')} a11y={`Directions to ${p.name}, inside the app`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${p.name}`, source: 'OpenStreetMap' })} /> : null}
+        <Action icon="share-outline" label={ct('Share')} a11y={`Share ${p.name}`} onPress={() => sharePlace(p)} />
+        {contact ? <Action icon={open ? 'chevron-up' : 'call-outline'} label={open ? ct('Hide contact') : ct('Contact')} a11y={`${open ? 'Hide' : 'Show'} phone and website of ${p.name}`} onPress={() => setOpen(!open)} /> : null}
       </View>
-      {details && open ? <Details p={p} /> : null}
+      {contact && open ? <Contact p={{ ...p, website }} /> : null}
     </View>
   );
 }

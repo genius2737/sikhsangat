@@ -609,6 +609,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // details (137). feat_guru_images stays off: no Guru picture has a clear licence.
   'feat_path_side_pane', 'feat_sources', 'feat_gutkas_pothi', 'feat_granths_regroup', 'feat_design_polish', 'feat_credits_page',
   'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',
+  // On since 2026-12-21 (14 Dec review: "No button to use today's Hukamnama letter for Naam Karan"): Baby names picks the
+  // first letter of the first Gurbani line of the current Hukamnama (src/names/logic.ts hukamLetter) and shows that line.
+  'feat_names_hukam_letter',
   // On since 2026-12-20 (owner: new features on): the listening jobs of the 14 Dec list. Lock-screen controls on the
   // website, Continue where I left off, the Gurbani alarm (phone app), radio regions and favourites, the download
   // manager (phone app) and the background voice. Each still waits for its own section: Listen, Radio, the Library,
