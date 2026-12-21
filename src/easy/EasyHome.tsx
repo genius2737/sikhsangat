@@ -11,14 +11,14 @@ import { useApp } from '@/store';
 import { useAppLang } from '@/onboarding/store';
 import { HomeRow } from '@/home/HomeRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { easyItems, easyText } from './logic';
+import { easyItems, easyText, greetingFor } from './logic';
+import { useChrome } from '@/chrome/useChrome';
 import { calendarLine } from '@/review/sangrand';
-
-const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
 export default function EasyHome() {
   const t = useTheme();
   const lang = useAppLang();
+  const ct = useChrome();
   const { content, on } = useContent();
   const { state } = useApp();
   const today = new Date();
@@ -27,11 +27,14 @@ export default function EasyHome() {
   const last = NITNEM.map((b) => ({ b, at: state.lastRead['bani:' + b.id] ?? 0 })).filter((x) => x.at > 0).sort((x, y) => y.at - x.at)[0];
   const items = easyItems({ on, hasApi: !!API_URL, lastBaniId: last?.b.id ?? null });
   const hello = easyText('hello', lang);
+  // Translated where src/chrome/strings.ts has it; a Gurmukhi or Hindi greeting takes that script's font (typo).
+  const greetingEn = greetingFor(today.getHours());
+  const greeting = ct(greetingEn);
 
   return (
     <Screen top style={column}>
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{content.config.appName}</Text>
-      <Text style={[type.display, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 16 }]}>{greeting(today.getHours())}</Text>
+      <Text style={[type.display, { fontFamily: fonts.serifItalic }, greeting === greetingEn ? null : typo('display', greeting), { color: t.ink, marginTop: 16 }]}>{greeting}</Text>
       {on('calendar') ? <Text style={[type.small, { color: t.sub }]}>{calendarLine(today)}</Text> : null}
       <Text style={[typo('title', hello.title), { color: t.ink, marginTop: 8 }]}>{hello.title}</Text>
       <Text style={[typo('body', hello.detail), { color: t.sub, marginBottom: 20 }]}>{hello.detail}</Text>

@@ -1,4 +1,4 @@
-// Paath audio (feat_paath_audio, off by default): listen to a bani on its owner's official page, with credit.
+// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): listen to a bani on its owner's official page, with credit.
 // Zero dependencies; used by server.js and backend/paathaudio.test.js.
 // Audio is NEVER downloaded, stored or proxied by the server or the app: a row is only a link to the official player
 // (a SikhNet, Amritvela Trust or official channel page), with the reciter and the source named.

@@ -51,8 +51,8 @@ A link is used only if all of these hold:
 
 | Endpoint | Answer |
 |---|---|
-| `GET /api/hukamnama/today` | Today's record (IST), else the latest earlier one. 404 while off or before the first save. |
-| `GET /api/hukamnama/YYYY-MM-DD` | One day: `{ date, ang, time, shabadIds, lines: [{ id, shabad, ang, line, gurmukhi, translit, translitHi, english, punjabi, hindi }], audio: { hukamnama?, katha? }, credit, timings }`. `timings` is null unless graded A or B and deployable. |
+| `GET /api/hukamnama/today` | Today's record (IST), else the latest recorded earlier day, so its audio and Katha still play. The answer says which: `date` is the record's own day, `today` the server's day (IST), `isToday` false for an earlier day (cached 60 s instead of 300). The app never shows an earlier day as today's: `loadCurrent` keeps the newer of this and BaniDB's today, and an older one is shown with its date and a note (`pickCurrent`, `isStale`). 404 while off or before the first save. |
+| `GET /api/hukamnama/YYYY-MM-DD` | One day: `{ date, today, isToday, ang, time, shabadIds, lines: [{ id, shabad, ang, line, gurmukhi, translit, translitHi, english, punjabi, hindi }], audio: { hukamnama?, katha? }, credit, timings }`. `timings` is null unless graded A or B and deployable. |
 | `GET /api/hukamnama/archive?offset=&limit=` | Newest first: `{ total, items: [{ date, ang, lines, audio, katha, karaoke }] }`. |
 | `GET /api/admin/hukamnama` | Signed in. Switch, times, next run, every saved day with its problems and timings grade, last attempts. |
 | `GET /api/admin/hukamnama/YYYY-MM-DD` | Signed in. One full record (SGPC facts and errors too) and its timings state. |
@@ -139,6 +139,13 @@ stops with a message if any of them is missing.
 
   Where BaniDB has no meaning in that language, the English one shows. Headings are shown smaller and have no meaning
   line.
+- **Save:** the heart button by Play and Katha (Save, Saved: the same words and item as the Hukamnama screen) saves
+  `hukamnama:<date>` and keeps that day's lines on the phone (`src/favourites/savedHukam.ts`), so Saved opens that
+  shabad later, not today's. Tapping Saved unsaves it; with Favourites folders on, the folder sheet opens, with Remove.
+  Unsaving on either Hukamnama screen also removes that day's kept lines (`dropSaved`); Saved clears any others it finds.
+- **One day everywhere:** this screen, the Hukamnama screen, Home and Pangti of the day all take today's Hukamnama from
+  `loadCurrent` (`src/dailyhukamnama/current.ts`). Where that day is an earlier one, Home names it by its date
+  ("Hukamnama of …"), never "Today's Hukamnama".
 - **Archive:** earlier days (60 at most) as date and Ang chips. A chip opens that day (`/daily-hukamnama?date=YYYY-MM-DD`).
   The last copies are kept on the phone for offline.
 - **Needs review:** the Punjabi and Hindi screen words in `src/dailyhukamnama/logic.ts` (`TEXT`) need a Punjabi

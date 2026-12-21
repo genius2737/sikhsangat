@@ -350,7 +350,7 @@ function create({
 
   // ---------- routes ----------
   const nocache = { 'Cache-Control': 'no-store' };
-  //   GET /api/hukamnama/today            today's record (IST), else the latest earlier one
+  //   GET /api/hukamnama/today            today's record (IST), else the latest earlier one; { today, isToday } say which
   //   GET /api/hukamnama/YYYY-MM-DD       one day
   //   GET /api/hukamnama/archive?offset=&limit=   newest first: { total, offset, limit, items: [{ date, ang, audio, katha, karaoke }] }
   // All 404 while feat_daily_hukamnama is off.
@@ -368,14 +368,19 @@ function create({
     }
     if (parts[3]) return send(res, 404, { error: 'not found' });
     let date = p;
+    const today = istDate(now());
     if (p === 'today') {
-      const today = istDate(now());
+      // The latest recorded day on or before today, so its audio and Katha can still play before the day's record is
+      // saved. The answer says which day it is: `date` is the record's own day, `today` the server's day (IST) and
+      // `isToday` false when it is an earlier one. The app never shows an earlier day as today's (isStale, pickCurrent).
       date = dates().find((d) => d <= today && (read(d) || {}).lines) || '';
       if (!date) return send(res, 404, { error: "Today's Hukamnama is not here yet" });
     } else if (!isDate(p)) return send(res, 400, { error: 'Use /api/hukamnama/today or /api/hukamnama/YYYY-MM-DD', field: 'date' });
     const rec = read(date);
     if (!rec || !Array.isArray(rec.lines) || !rec.lines.length) return send(res, 404, { error: `No Hukamnama saved for ${date}` });
-    return send(res, 200, publicRecord(rec, timings(date)), { 'Cache-Control': 'public, max-age=300' });
+    // An earlier day is cached briefly, so the day's own record shows soon after it is saved.
+    const isToday = date === today;
+    return send(res, 200, { ...publicRecord(rec, timings(date)), today, isToday }, { 'Cache-Control': p === 'today' && !isToday ? 'public, max-age=60' : 'public, max-age=300' });
   }
   //   GET  /api/admin/hukamnama            switch, schedule, every saved day with its state, the last attempts
   //   GET  /api/admin/hukamnama/YYYY-MM-DD one saved record in full (errors and SGPC facts too)

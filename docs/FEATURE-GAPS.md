@@ -27,7 +27,7 @@ Free, no sign-in, web plus phone app.
 
 | Their feature | Ours | Status |
 |---|---|---|
-| Nitnem with audio, word-by-word | Nitnem + Paath audio with word light-up and Follow along (`feat_nitnem`, `feat_paath_audio`) | have (Nitnem on by default; Paath audio off) |
+| Nitnem with audio, word-by-word | Nitnem + Paath audio with word light-up and Follow along (`feat_nitnem`, `feat_paath_audio`) | have (Nitnem and Paath audio on by default) |
 | Daily Hukamnama | Hukamnama and Today's Hukamnama with Play/Katha (`feat_hukamnama` on, `feat_daily_hukamnama` off) | have |
 | Guru Granth Sahib, Dasam Granth | Reader for SGGS plus Dasam source (`feat_sggs`, `feat_sources`) | have |
 | Shabad kirtan | Kirtan library, Kirtan Pothi, karaoke practice (`feat_kirtan_library` on, `feat_pothi`, `feat_library`) | have |

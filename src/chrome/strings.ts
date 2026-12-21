@@ -24,6 +24,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Guru Granth Sahib': { pa: 'ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ', hi: 'गुरु ग्रंथ साहिब' },
   'Continue from Ang {n}': { pa: 'ਅੰਗ {n} ਤੋਂ ਜਾਰੀ ਰੱਖੋ', hi: 'अंग {n} से जारी रखें' },
   "Today's Hukamnama": { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', hi: 'आज का हुकमनामा' },
+  // Home, when the day shown is an earlier one (today's not here yet, or offline): needs a native check.
+  'Hukamnama of {date}': { pa: '{date} ਦਾ ਹੁਕਮਨਾਮਾ', hi: '{date} का हुकमनामा' },
   'Begin the day with the daily message': { pa: 'ਦਿਨ ਦੀ ਸ਼ੁਰੂਆਤ ਰੋਜ਼ਾਨਾ ਸੰਦੇਸ਼ ਨਾਲ ਕਰੋ', hi: 'दिन की शुरुआत रोज़ के संदेश से करें' },
   'Read now': { pa: 'ਹੁਣੇ ਪੜ੍ਹੋ', hi: 'अभी पढ़ें' },
   'Simran today': { pa: 'ਅੱਜ ਦਾ ਸਿਮਰਨ', hi: 'आज का सिमरन' },

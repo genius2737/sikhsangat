@@ -302,6 +302,10 @@ function runOtherTests() {
     r = await j('GET', '/api/library/headings'); ok(r.s === 404, 'library endpoints are off with feat_library off');
     r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 200 && Array.isArray(r.j), 'a bani page\'s recordings are served with the Library screen off (feat_bani_audio_fix, on by default)');
     r = await j('GET', '/api/library/track/000000000000'); ok(r.s === 404, 'the rest of the library stays off with the Library screen off');
+    r = await j('GET', '/api/library/banis'); ok(r.s === 200 && Array.isArray(r.j.banis), 'Paath audio\'s list of every bani\'s recordings is served with the Library screen off (feat_bani_audio_fix on)');
+    await j('PUT', '/api/admin/config', { ...cfgL, feat_library: 'off', feat_bani_audio_fix: 'off' }, t);
+    r = await j('GET', '/api/library/banis'); ok(r.s === 404, 'with the Library and Bani audio fix both off, the bani list is off too');
+    r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 404, 'and so is one bani\'s list');
     await j('PUT', '/api/admin/config', { ...cfgL, feat_library: 'on' }, t);
     r = await j('GET', '/api/library/headings'); ok(r.s === 200 && r.j.headings.length === 0, 'library is empty before an import');
 
@@ -442,6 +446,19 @@ function runOtherTests() {
       await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: null }, t);
       for (const bad of ['0', 'x', '12345', '-1']) { r = await j('GET', `/api/library/bani/${bad}/tracks`); ok(r.s === 400 && r.j.field === 'baniId', `bad bani id rejected: ${bad}`); }
       r = await j('GET', '/api/library/bani/2/x'); ok(r.s === 404, 'other bani paths are 404');
+      await j('PUT', '/api/admin/config', { ...cfgB, feat_bani_audio_fix: 'on' }, t);
+      // Paath audio's folders: every bani with a recording, the same tracks as one bani's list (title matches included).
+      const c1 = by['c1.mp3'].id;
+      r = await j('GET', '/api/library/banis');
+      const japji = r.s === 200 && r.j.banis.find((x) => x.baniId === 2);
+      ok(japji && japji.tracks.some((x) => x.id === c1 && x.timed === false && x.title === 'Jap Ji Sahib'), '/api/library/banis lists the untimed "Jap Ji Sahib" under Japji Sahib (bani 2)');
+      ok(r.j.banis.every((x) => x.tracks.length > 0) && r.j.banis.map((x) => x.baniId).join() === [...r.j.banis.map((x) => x.baniId)].sort((a, b) => a - b).join(), 'only banis with tracks, in bani order');
+      const one = await j('GET', '/api/library/bani/2/tracks');
+      ok(JSON.stringify(one.j) === JSON.stringify(japji.tracks), 'the bani list and one bani\'s list agree');
+      await j('PUT', '/api/admin/config', { ...cfgB, feat_bani_audio_fix: 'on', feat_library: 'off' }, t);
+      r = await j('GET', '/api/library/banis'); ok(r.s === 200 && r.j.banis.some((x) => x.baniId === 2 && x.tracks.some((y) => y.id === c1)), '/api/library/banis still lists it with the Library screen off');
+      await j('PUT', '/api/admin/config', { ...cfgB, feat_bani_audio_fix: 'off', feat_library: 'on' }, t);
+      r = await j('GET', '/api/library/banis'); ok(r.s === 200 && !r.j.banis.some((x) => x.tracks.some((y) => y.id === c1)), 'Bani audio fix off: timed tracks only, no title matches');
       await j('PUT', '/api/admin/config', { ...cfgB, feat_bani_audio_fix: 'on' }, t);
       ok(L.baniIdOf('Test [BaniDB shabad 2]') === null && L.baniIdOf('ਜਾਪੁ ਸਾਹਿਬ (jaap saahib)') === 4 && L.baniIdOf('') === null, 'baniIdOf: tag, name list, shabads are no bani');
       // Dasam Granth banis: page numbers as ang, BaniDB's running counter as line, some lines without either

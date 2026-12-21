@@ -24,6 +24,9 @@ export type LibraryTrack = {
   karaoke: Karaoke;
   // false: found by name or attached by the owner, no word timings (the reader keeps auto-scroll). Absent: as before.
   timed?: boolean;
+  // false: a part of the bani or a sung one (backend/baniaudio.js matchTitle): it plays, but the reader does not move the
+  // text along by how far it has played. Absent: a whole reading.
+  follow?: false;
 };
 export type Karaoke = '' | 'lines' | 'words';
 export type TrackPage = { total: number; offset: number; tracks: LibraryTrack[] };
@@ -57,6 +60,7 @@ export function parseTrack(t: any): LibraryTrack | null {
     artistGurmukhi: str(t.artist) ? str(t.artistGurmukhi) : '', artistSource: str(t.artistSource), author: str(t.author),
     karaoke: t.karaoke === 'lines' || t.karaoke === 'words' ? t.karaoke : '',
     ...(t.timed === false ? { timed: false } : {}),
+    ...(t.follow === false ? { follow: false } : {}),
   };
 }
 
@@ -171,6 +175,16 @@ export function baniTag(raw: unknown): number | null {
 // Saved tracks with timings for one bani: the reader's audio bar uses them when the server can't be reached.
 export const savedBaniTracks = (saved: SavedTrack[], baniId: number): LibraryTrack[] =>
   saved.filter((s) => s.words && s.bani === baniId);
+// The tracks a bani page's audio bar has: the server's list, or without internet the copies saved for offline. One rule
+// for the reader (ReaderAudio.tsx) and the "not added yet" note (src/paath/components.tsx), so they always agree.
+export const readerBaniTracks = (load: string, online: LibraryTrack[], saved: SavedTrack[], baniId: number): LibraryTrack[] =>
+  load === 'offline' && baniId > 0 ? savedBaniTracks(saved, baniId) : online;
+// Every bani that has a copy saved for offline, with those copies (Paath audio without internet).
+export function savedBanis(saved: SavedTrack[]): Record<number, LibraryTrack[]> {
+  const out: Record<number, LibraryTrack[]> = {};
+  for (const s of saved) if (s.words && s.bani) (out[s.bani] ??= []).push(s);
+  return out;
+}
 
 // Download manager (feat_download_manager): sizes, the storage total and the Wi-Fi only rule. Pure, so it is tested
 // without a phone. A size of 0 means "not known" (copies saved before sizes were kept).

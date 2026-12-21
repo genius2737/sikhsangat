@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Reader } from '@/Reader';
 import type { Verse } from '@/api/banidb';
 import { getHukamnamaOn } from '@/api/banidb';
-import { dateOfKey, hukamKey, keepSaved, loadSaved } from '@/favourites/savedHukam';
+import { dateOfKey, dropSaved, hukamKey, justUnsaved, keepSaved, loadSaved } from '@/favourites/savedHukam';
 import { loadCurrent, type Current } from '@/dailyhukamnama/current';
 import { dayLabel, indiaDate, isStale, tr } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -61,9 +61,15 @@ export default function Hukamnama() {
   // Saving keeps the shabad itself, under the date of the Hukamnama.
   const saveKey = hukamKey(onDate ?? indiaDate());
   const isSaved = isFav(saveKey);
+  // Unsaved here (Saved tapped again, or Remove in the folder sheet): its kept copy goes too. Saved again on a saved
+  // day's own page, the copy it was opened from is kept again.
+  const lastSave = useRef<{ key: string; saved: boolean } | null>(null);
   useEffect(() => {
-    if (isSaved && day && shown) keepSaved(AsyncStorage, { date: day.date, ang: day.ang, verses: shown }).catch(() => {});
-  }, [isSaved, day, shown]);
+    const snap = day && shown ? { date: day.date, ang: day.ang, verses: shown } : savedDate && kept ? kept : null;
+    if (isSaved && snap) keepSaved(AsyncStorage, snap).catch(() => {});
+    else if (onDate && justUnsaved(lastSave.current, saveKey, isSaved)) dropSaved(AsyncStorage, onDate).catch(() => {});
+    lastSave.current = onDate && snap ? { key: saveKey, saved: isSaved } : null;
+  }, [isSaved, day, shown, kept, savedDate, onDate, saveKey]);
   const centred = { color: t.sub, textAlign: 'center', marginTop: 4 } as const;
   // The date, Ang, time of issue and source crown the page, as a heading would at the top of a manuscript leaf.
   const header = onDate && (day || kept) ? (

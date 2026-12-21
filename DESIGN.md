@@ -1,8 +1,8 @@
 ---
 name: Sangat Saathi
-description: A manuscript page at Amritvela. Warm white, soft gold, deep navy ink.
+description: A manuscript page at Amritvela. Cream paper, soft gold, deep navy ink.
 colors:
-  paper: "#FBF8F1"
+  paper: "#F5EFE4"
   paper-reading: "#FDFAF3"
   sunk: "#F4EEE0"
   card: "#FFFDF8"
@@ -58,7 +58,7 @@ paper card.
 
 ## Colors
 
-Warm white paper and deep navy ink carry the page. Soft gold is for the one main action, the chosen state and
+Cream paper and deep navy ink carry the page. Soft gold is for the one main action, the chosen state and
 ornament. Deep gold is for icons. Sage and gold washes mark a quiet band. Dark mode is night navy with parchment ink
 (not pure white), for reading before dawn. Gold is never body text. The admin's accent colour still applies.
 

@@ -142,3 +142,20 @@ assert.deepEqual([made.date, made.ang, made.time, made.lines[0].id, made.lines[0
 assert.equal(dayFromVerses({ date: null, ang: 1, verses: [] }), null);
 for (const l of LANGS) assert.ok(TEXT.older[l].length > 0, 'older ' + l);
 console.log('ok  : one Hukamnama, the newest wins and an old one is marked');
+// The 14 December case: the server's "today" answers its latest recorded day, 5 December, and says so. The app keeps
+// that date, never relabels it as today, and the newer BaniDB day wins; alone, the old day is marked as old.
+{
+  const { cleanDay } = await import('./logic.ts');
+  const ans = { date: '2026-12-05', today: '2026-12-14', isToday: false, ang: 696, lines: [{ id: 1, gurmukhi: 'ਹਰਿ ਕੇ ਲੋਗਾ ॥', ang: 696 }], audio: {} };
+  const old = { day: cleanDay(ans), fromCache: false };
+  assert.equal(old.day.date, '2026-12-05', 'the record keeps its own date');
+  const dec14 = new Date('2026-12-14T03:00:00Z');
+  assert.equal(pickCurrent(old, { day: { ...old.day, date: '2026-12-14' }, fromCache: false }).day.date, '2026-12-14');
+  const alone = pickCurrent(old, null);
+  assert.equal(alone.day.date, '2026-12-05');
+  assert.equal(isStale(alone.day.date, dec14), true, 'shown with its date and the older note, never as today');
+  const screen = read('../../app/daily-hukamnama.tsx');
+  assert.ok(/want === 'today' && isStale\(day\.date\) \? note\(tr\('older'/.test(screen), 'Today\'s Hukamnama shows the older note for an earlier day');
+  console.log('ok  : the server\'s latest earlier day keeps its date and is never shown as today');
+}
+

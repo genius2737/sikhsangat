@@ -1,7 +1,8 @@
 // Tests for Easy mode (feat_easy_mode). Run: npm run test:easy (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EASY_MAX, EASY_TEXT, easyItems, easyText } from './logic.ts';
+import { EASY_MAX, EASY_TEXT, easyItems, easyText, greetingFor } from './logic.ts';
+import { chromeText } from '../chrome/strings.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 let n = 0;
@@ -54,4 +55,17 @@ test('the switch is off by default in the app, listed in the dashboard and in th
   assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_easy_mode'/);
   assert.match(read('../../app/(tabs)/index.tsx'), /on\('easy_mode'\) \? <EasyHome \/> : <FullHome \/>/);
 });
+test('the greeting follows the app language: Punjabi where strings.ts has it, English otherwise', () => {
+  assert.deepEqual([5, 11, 12, 16, 17, 23].map(greetingFor), ['Good morning', 'Good morning', 'Good afternoon', 'Good afternoon', 'Good evening', 'Good evening']);
+  for (const h of [8, 14, 20]) {
+    const en = greetingFor(h);
+    assert.equal(chromeText('en', en), en);
+    assert.match(chromeText('pa', en), /[\u0A00-\u0A7F]/, `${en} in Punjabi`);
+    assert.match(chromeText('hi', en), /[\u0900-\u097F]/, `${en} in Hindi`);
+  }
+  const src = read('./EasyHome.tsx');
+  assert.match(src, /ct\(greetingEn\)/, 'EasyHome passes the greeting through ct()');
+  assert.ok(!/>\{greetingFor\(/.test(src) && !/'Good morning'/.test(src), 'no hard-coded English greeting on screen');
+});
+
 console.log(`${n} passed`);

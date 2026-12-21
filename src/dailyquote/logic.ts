@@ -1,7 +1,7 @@
 // Daily Gurbani quote and wallpaper (feat_daily_quote, on by default since 20 Dec 2026): one Pangti of the day, taken from the day's
 // Hukamnama (src/dailyhukamnama). The Gurmukhi is used exactly as BaniDB gives it. The meaning comes from the same
 // data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
-import { aidsFor, isLang, isHeading, SGPC_PAGE, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
+import { aidsFor, isLang, isHeading, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
 import type { CardVerse } from '../sharecard/logic.ts';
 
 export const REMINDER_ID = 'daily-quote-reminder';
@@ -46,29 +46,6 @@ export function pickPangti(day: HukamDay | null, lang: Lang): Pangti | null {
   return { gurmukhi: l.gurmukhi, meaning: a.meaning, meaningLang: a.meaningLang, ang: l.ang ?? day.ang, date: day.date };
 }
 
-// Today's Hukamnama straight from BaniDB (/hukamnamas/today, src/api/banidb.ts toHukamnama), as a day this screen can
-// use. Used when our server has no record (Today's Hukamnama switched off, no server, or not fetched yet), so the
-// Pangti never depends on that other feature. Lines without Gurmukhi are dropped; the text is BaniDB's, unchanged.
-export type BaniDBVerse = { id: string; gurmukhi: string; english?: string; translit?: string; punjabi?: string; hindi?: string; hindiTranslit?: string; ang?: number; header?: number };
-export function dayFromBaniDB(meta: { verses: BaniDBVerse[]; date: string | null; ang: number | null } | null, today: string): HukamDay | null {
-  const lines: HukamLine[] = (meta?.verses ?? []).filter((v) => typeof v?.gurmukhi === 'string' && v.gurmukhi.trim()).map((v, i) => ({
-    id: Number.isInteger(Number(v.id)) ? Number(v.id) : i,
-    ang: Number.isInteger(v.ang) ? (v.ang as number) : null,
-    gurmukhi: v.gurmukhi.trim(),
-    heading: v.header === 1 || v.header === 2,
-    translit: v.translit ?? '', translitHi: v.hindiTranslit ?? '',
-    english: v.english ?? '', punjabi: v.punjabi ?? '', hindi: v.hindi ?? '',
-  }));
-  if (!lines.length) return null;
-  return {
-    date: meta?.date && /^\d{4}-\d{2}-\d{2}$/.test(meta.date) ? meta.date : today,
-    ang: meta?.ang ?? lines[0].ang, time: null, lines,
-    audio: { hukamnama: null, katha: null },
-    credit: { text: 'Gurbani, transliteration and translations: BaniDB (api.banidb.com)', audio: '', page: SGPC_PAGE },
-    timings: null,
-  };
-}
-
 export const toCardVerse = (p: Pangti): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined });
 
 export const TEXT = {
@@ -84,6 +61,8 @@ export const TEXT = {
   loading: { pa: 'ਪੰਗਤੀ ਆ ਰਹੀ ਹੈ…', en: 'Loading today’s Pangti…', hi: 'पंगति आ रही है…' },
   retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर कोशिश करें' },
   offline: { pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਪਿਛਲੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਦਿਖਾਈ ਗਈ ਹੈ।', en: 'You are offline. Showing the last saved Pangti.', hi: 'इंटरनेट नहीं है। पिछली सहेजी पंगति दिखाई गई है।' },
+  // DRAFT for a native reader (Punjabi, Hindi): shown when the day's Hukamnama is not here yet and an earlier day's is.
+  older: { pa: 'ਇਹ ਅੱਜ ਦੀ ਪੰਗਤੀ ਨਹੀਂ ਹੈ। ਇਹ ਉੱਪਰ ਲਿਖੀ ਤਾਰੀਖ਼ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚੋਂ ਹੈ।', en: 'This is not today’s Pangti. It is from the Hukamnama of the date shown.', hi: 'यह आज की पंगति नहीं है। यह ऊपर लिखी तारीख़ के हुकमनामे से है।' },
   needsServer: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', en: 'The Pangti of the day needs an internet connection.', hi: 'आज की पंगति के लिए इंटरनेट चाहिए।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਵੇਖੋ।', en: 'Today’s Hukamnama is not here yet. Please check again later.', hi: 'आज का हुकमनामा अभी नहीं आया। थोड़ी देर बाद देखें।' },
   failed: { pa: 'ਪੰਗਤੀ ਨਹੀਂ ਆ ਸਕੀ।', en: 'Could not load the Pangti.', hi: 'पंगति नहीं आ सकी।' },

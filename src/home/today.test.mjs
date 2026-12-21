@@ -28,3 +28,13 @@ test('Home Next up formats its day in Punjabi and Hindi from the Date itself (it
   assert.match(src, /date\.toLocaleDateString\(dateLocale\(lang\)/);
   for (const loc of ['pa-IN', 'hi-IN']) assert.notEqual(new Date(2026, 11, 23).toLocaleDateString(loc, { day: 'numeric', month: 'long' }), 'Invalid Date');
 });
+test('Home names an earlier Hukamnama day by its date, never as today\'s', async () => {
+  const { readFileSync } = await import('node:fs');
+  const s = readFileSync(new URL('./TodayBlock.tsx', import.meta.url), 'utf8');
+  assert.match(s, /isStale\(line\.date\) \? ct\('Hukamnama of \{date\}'/);
+  assert.match(s, /date: c\.day\.date/);
+  assert.doesNotMatch(s, /\{ct\("Today's Hukamnama"\)\}\{typeof line/, 'the row title comes from hukamTitle');
+  const { chromeText } = await import('../chrome/strings.ts');
+  assert.equal(chromeText('pa', 'Hukamnama of {date}', { date: 'X' }), 'X ਦਾ ਹੁਕਮਨਾਮਾ');
+  assert.equal(chromeText('en', 'Hukamnama of {date}', { date: 'X' }), 'Hukamnama of X');
+});

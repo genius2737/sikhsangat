@@ -177,11 +177,6 @@
    "label": "Sign in with username"
   },
   {
-   "key": "welcome_soon",
-   "group": "Welcome screen",
-   "label": "Coming soon"
-  },
-  {
    "key": "perm_notifications_title",
    "group": "Permissions",
    "label": "Notifications: heading"
@@ -259,7 +254,6 @@
    "welcome_google": "Sign in with Google",
    "welcome_apple": "Sign in with Apple",
    "welcome_username": "Sign in with username",
-   "welcome_soon": "Coming soon",
    "perm_notifications_title": "Reminders need your permission",
    "perm_notifications_body": "To show your Amritvela and Nitnem reminders, your phone will ask if Sangat Saathi may send notifications. We send only the reminders you choose.",
    "perm_location_title": "Finding a Gurdwara near you",
@@ -305,7 +299,6 @@
    "welcome_google": "Google ਨਾਲ ਸਾਈਨ ਇਨ",
    "welcome_apple": "Apple ਨਾਲ ਸਾਈਨ ਇਨ",
    "welcome_username": "ਯੂਜ਼ਰਨੇਮ ਨਾਲ ਸਾਈਨ ਇਨ",
-   "welcome_soon": "ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ",
    "perm_notifications_title": "ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ",
    "perm_notifications_body": "ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਅਤੇ ਨਿੱਤਨੇਮ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਦਿਖਾਉਣ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਪੁੱਛੇਗਾ ਕਿ ਸੰਗਤ ਸਾਥੀ ਸੂਚਨਾਵਾਂ ਭੇਜ ਸਕਦਾ ਹੈ ਜਾਂ ਨਹੀਂ। ਅਸੀਂ ਸਿਰਫ਼ ਉਹੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਭੇਜਦੇ ਹਾਂ ਜੋ ਤੁਸੀਂ ਚੁਣੋ।",
    "perm_location_title": "ਨੇੜੇ ਦਾ ਗੁਰਦੁਆਰਾ ਲੱਭਣਾ",
@@ -351,7 +344,6 @@
    "welcome_google": "Google से साइन इन",
    "welcome_apple": "Apple से साइन इन",
    "welcome_username": "यूज़रनेम से साइन इन",
-   "welcome_soon": "जल्द आ रहा है",
    "perm_notifications_title": "याद दिलाने के लिए अनुमति चाहिए",
    "perm_notifications_body": "अमृत वेला और नित्यनेम की याद दिखाने के लिए आपका फ़ोन पूछेगा कि संगत साथी सूचनाएँ भेज सकता है या नहीं। हम केवल वही याद भेजते हैं जो आप चुनें।",
    "perm_location_title": "पास का गुरुद्वारा खोजना",

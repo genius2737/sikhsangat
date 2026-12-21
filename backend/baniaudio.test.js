@@ -4,15 +4,93 @@ const b = require('./baniaudio');
 const fs = require('fs');
 const path = require('path');
 
-assert.strictEqual(b.baniOfTitle('Jaap Sahib'), 4);
-assert.strictEqual(b.baniOfTitle('Rehras  Sahib'), 21);
-assert.strictEqual(b.baniOfTitle('Jaap Sahib Part 2'), null, 'only a whole-title match');
-assert.strictEqual(b.baniOfTitle('Kirtan (Advanced)'), null);
+// Which bani a Library title names (backend/baniaudio.js matchTitle). [title, bani id, reader may follow by length]
+const YES = [
+  // Japji Sahib (2)
+  ['Japji Sahib', 2, true], ['Jap Ji Sahib', 2, true], ['Sri Jap Ji Sahib', 2, true], ['Japjee Sahib', 2, true], ['Japuji Sahib', 2, true],
+  ['Japu Ji Sahib', 2, true], ['Jap.Ji.Sahib', 2, true], ['01 Japji Sahib - Bhai Harbans Singh', 2, true], ['Japji Sahib (Giani Thakur Singh)', 2, true],
+  ['Japji Sahib 2011', 2, true], ['Japji Sahib - Bhai Anand Singh', 2, true], ['Japji Sahib Part 2', 2, false], ['Japji Sahib 2', 2, false],
+  ['Japji Sahib Kirtan (Advanced)', 2, false],
+  // Jaap Sahib (4)
+  ['Jaap Sahib', 4, true], ['Jaap', 4, true], ['Jaap Sahib - Bhai Jarnail Singh', 4, true], ['Sri Jaap Sahib Ji', 4, true], ['Jap Sahib', 4, true],
+  ['Jaap Sahi', 4, true], ['Jaapu Sahib', 4, true], ['Jaap Sahib Part 2', 4, false], ['Jaap Sahib Side B', 4, false],
+  // Tav-Prasad Savaiye (6) and the Deenan set (7)
+  ['Tav Prasad Savaiye', 6, true], ['Tva Prasaad Svaiye', 6, true], ['Twaprasad Swayai', 6, true], ['Tvaprasaad Savaiye', 6, true],
+  ['Tav Parsad Savaiye', 6, true], ['Tavai Prasaadh Savaiye', 6, true], ['Tav Prasad Swaiye (Sravag Sudh)', 6, true],
+  ['Tva Prasad Svaiye (Deenan)', 7, true], ['Savaiye Deenan Ki', 7, true],
+  // Chaupai Sahib (9) and Akal Ustat (29, its Chaupai 8)
+  ['Chaupai Sahib', 9, true], ['Choupai Sahib', 9, true], ['Choupaee Sahib', 9, true], ['Chaupaee Sahib', 9, true], ['Chaupayee Sahib', 9, true],
+  ['Chopay Sahib', 9, true], ['Choupi Sahib', 9, true], ['Benti Choupai', 9, true], ['Benti Chaupai Sahib', 9, true], ['Kabyo Bach Benti Chaupai', 9, true],
+  ['Akal Ustat Chaupai', 8, true], ['Akal Ustat', 29, true],
+  // Anand Sahib (10)
+  ['Anand Sahib', 10, true], ['Aanad Sahib', 10, true], ['Anandu Sahib', 10, true], ['Sri Anand Sahib - Bhai Gurpreet Singh', 10, true],
+  ['Anand Sahib (6 Pauris)', 10, false], ['Anand Sahib Part 1', 10, false],
+  // Rehras Sahib (21)
+  ['Rehras Sahib', 21, true], ['Rehras  Sahib', 21, true], ['Rehraas Sahib', 21, true], ['Rahiras Sahib', 21, true], ['Sampuran Rehiraas Sahib', 21, true],
+  ['Sodar Rehras', 21, true], ['So Dar Rehras Sahib', 21, true], ['Raharaas Saahib', 21, true], ['Rehras Sahib (Live)', 21, true],
+  // Kirtan Sohila (23): "Kirtan" is the bani's name here, not a sung version
+  ['Kirtan Sohila', 23, true], ['Kirtan Sohilaa', 23, true], ['Keertan Shoila', 23, true], ['Kirtan Sohelia', 23, true], ['Kirtan Sohela', 23, true],
+  ['Sohila Sahib', 23, true],
+  // Sukhmani Sahib (31)
+  ['Sukhmani Sahib', 31, true], ['Sukhmani Sahib - Bhai Ragbhir Singh', 31, true], ['Sukhmani Sahib Part 3', 31, false], ['Sukhmani Sahib Ashtpadi 1-8', 31, false],
+  ['Sukhmani Sahib Vol 2', 31, false],
+  // Asa di Vaar (90, sung) and Ardas (24): played, never moved along by length
+  ['Asa Di Vaar', 90, false], ['Asa Ki Var Part 1', 90, false], ['Ardas', 24, false], ['Ardaas', 24, false],
+];
+for (const [title, id, follow] of YES) assert.deepStrictEqual(b.matchTitle(title), { baniId: id, follow }, title);
+const NO = [
+  // talk about a bani, lessons and simran are not a reading of it
+  'Japji Sahib Katha', 'Japji Sahib Viakhya', 'Jaap Sahib Vyakhya Sahit', 'Sukhmani Sahib Arth', 'Japji Sahib Santhya Part 1', 'Learn Japji Sahib',
+  'Rehras Sahib (Intro)', 'Japji Sahib Steek', 'Waheguru Simran',
+  // chanting, other banis, people and places
+  'Mool Mantar Jaap', 'Waheguru Jaap', 'Gurmantar Jaap', 'Sri Anandpur Sahib', 'Anand Karaj', 'Laavan Anand Karaj', 'Bhai Anand Singh',
+  'Rara Sahib Wale', 'Sukhmana Sahib', '33 Savaiye', 'Sri Mukhvak Savaiye', 'Savaiye Mahalle Pehle Ke', 'Shabad Hazare', 'Chandi Di Vaar',
+  'Dukh Bhanjani Sahib', 'Jap', 'Japu',
+  // two banis in one title, compilations, nothing
+  'Japji Sahib and Jaap Sahib', 'Japji Sahib, Jaap Sahib, Tav Prasad Savaiye', 'Anand Sahib & Ardas', 'Tav Prasad Chaupai', 'Nitnem', 'Panj Bania',
+  'Kirtan (Advanced)', '', 'Part 2', '02',
+];
+for (const title of NO) assert.strictEqual(b.baniOfTitle(title), null, `no bani: "${title}"`);
+// A chant or another bani's Chaupai that only shares a word: never the bani.
+for (const title of ['Jaap Waheguru', 'Jaap Waheguru Ji', 'Jaap Mool Mantar', 'Jap Naam', 'Bachitar Natak Chaupai', 'Ram Avtar Chaupai', 'Charitro Pakhyan Chaupai']) {
+  assert.strictEqual(b.baniOfTitle(title), null, `no bani: "${title}"`);
+}
+// Titles in Gurmukhi read by the same rules and guards.
+const GUR_YES = [
+  ['ਜਪੁਜੀ ਸਾਹਿਬ', 2, true], ['ਜਪੁ ਜੀ ਸਾਹਿਬ', 2, true], ['ਜਪੁਜੀ ਸਾਹਿਬ ੨੦੧੧', 2, true], ['ਜਪੁਜੀ ਸਾਹਿਬ ੨', 2, false], ['Japji Sahib ਜਪੁਜੀ ਸਾਹਿਬ', 2, true],
+  ['ਸ੍ਰੀ ਜਾਪੁ ਸਾਹਿਬ', 4, true], ['ਜਾਪੁ ਸਾਹਿਬ - ਭਾਈ ਜਰਨੈਲ ਸਿੰਘ', 4, true], ['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ', 6, true], ['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)', 7, true],
+  ['ਚੌਪਈ ਸਾਹਿਬ', 9, true], ['ਬੇਨਤੀ ਚੌਪਈ', 9, true], ['ਅਨੰਦ ਸਾਹਿਬ', 10, true], ['ਅਨੰਦੁ ਸਾਹਿਬ', 10, true], ['ਰਹਿਰਾਸ', 21, true],
+  ['ਰਹਰਾਸਿ ਸਾਹਿਬ', 21, true], ['ਸੋਦਰੁ ਰਹਰਾਸਿ', 21, true], ['ਕੀਰਤਨ ਸੋਹਿਲਾ', 23, true], ['ਸੁਖਮਨੀ', 31, true], ['ਸੁਖਮਨੀ ਸਾਹਿਬ - ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ', 31, true],
+  ['ਸੁਖਮਨੀ ਸਾਹਿਬ ਭਾਗ ੨', 31, false], ['ਸੁਖਮਨੀ ਸਾਹਿਬ ਅਸ਼ਟਪਦੀ ੧', 31, false], ['ਸੁਖਮਨੀ ਸਾਹਿਬ ਕੀਰਤਨ', 31, false], ['ਅਕਾਲ ਉਸਤਤਿ', 29, true],
+  ['ਆਸਾ ਦੀ ਵਾਰ', 90, false], ['ਅਰਦਾਸ', 24, false],
+];
+for (const [title, id, follow] of GUR_YES) assert.deepStrictEqual(b.matchTitle(title), { baniId: id, follow }, title);
+for (const title of ['ਜਪੁਜੀ ਸਾਹਿਬ ਕਥਾ', 'ਜਪੁਜੀ ਸਾਹਿਬ ਵਿਆਖਿਆ', 'ਜਪੁਜੀ ਸਾਹਿਬ ਸੰਥਿਆ', 'ਸੁਖਮਨੀ ਸਾਹਿਬ ਅਰਥ', 'ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ', 'ਮੂਲ ਮੰਤ੍ਰ ਜਾਪ', 'ਜਾਪ ਵਾਹਿਗੁਰੂ',
+  'ਸ੍ਰੀ ਅਨੰਦਪੁਰ ਸਾਹਿਬ', 'ਅਨੰਦ ਕਾਰਜ', 'ਜਪੁਜੀ ਸਾਹਿਬ ਅਤੇ ਜਾਪੁ ਸਾਹਿਬ', 'ਜਪੁ', 'ਨਿਤਨੇਮ', 'ਭਾਗ ੨']) {
+  assert.strictEqual(b.baniOfTitle(title), null, `no bani: "${title}"`);
+}
+assert.deepStrictEqual(b.matchTitle('ਭਾਗ ੨', 'ਸੁਖਮਨੀ ਸਾਹਿਬ'), { baniId: 31, follow: false }, 'a Gurmukhi part with its album');
+assert.ok(!b.TITLE_BANIS.includes(0), 'the "another bani" marker is never listed as a bani');
+// The title alone names no bani but is a part: the album says which, and the reader does not follow by length.
+assert.deepStrictEqual(b.matchTitle('Part 2', 'Sukhmani Sahib'), { baniId: 31, follow: false });
+assert.deepStrictEqual(b.matchTitle('02', 'Jaap Sahib'), { baniId: 4, follow: false });
+assert.strictEqual(b.baniOfTitle('Part 1', 'Japji Sahib Santhya'), null, 'a santhya album is not a reading');
+assert.strictEqual(b.baniOfTitle('Japji Sahib', 'Nitnem Santhya'), null);
+assert.strictEqual(b.baniOfTitle('Dhan Guru', 'Sukhmani Sahib'), null, 'the album is read only for a title that is just a part');
+// Every whole-title name of the first version still matches its bani.
+const OLD = { 2: ['japji sahib', 'jap ji sahib', 'sri jap ji sahib', 'japjee sahib', 'japuji sahib'], 4: ['jaap sahib', 'jaap sahi', 'jap sahib'],
+  6: ['tav prasad savaiye', 'twaprasad swayai', 'tvaprasaad savaiye', 'tav parsad savaiye', 'tva prasaad svaiye'],
+  9: ['chaupai sahib', 'choupai sahib', 'choupaee sahib', 'chaupaee sahib', 'chopay sahib', 'choupi sahib', 'benti choupai'], 10: ['anand sahib', 'aanad sahib'],
+  21: ['rehraas sahib', 'rehras sahib', 'rahiras sahib', 'sampuran rehiraas sahib'], 23: ['sohila sahib', 'kirtan sohelia', 'kirtan sohila', 'kirtan sohela', 'keertan shoila'], 31: ['sukhmani sahib'] };
+for (const [id, names] of Object.entries(OLD)) for (const n of names) assert.strictEqual(b.baniOfTitle(n), Number(id), n);
+for (const id of [2, 4, 6, 7, 8, 9, 10, 21, 23, 24, 29, 31, 90]) assert.ok(b.TITLE_BANIS.includes(id), `title matches defined for bani ${id}`);
 
 const T = (id, title, heading = b.HEADING) => ({ id, title, heading, artist: 'A', url: 'https://x.test/' + id, credit: 'C' });
-const shown = [T('a', 'Jaap Sahib'), T('b', 'Jaap Sahib Viakhya'), T('c', 'Jaap Sahib', 'Sikh Songs')];
-assert.deepStrictEqual(b.titleTracks(shown, 4).map((t) => t.id), ['a']);
+const shown = [T('p', 'Jaap Sahib Part 2'), T('a', 'Jaap Sahib'), T('b', 'Jaap Sahib Viakhya'), T('c', 'Jaap Sahib', 'Sikh Songs'), T('d', 'Jaap Sahib - Bhai Jarnail Singh'), T('e', 'Japji Sahib')];
+assert.deepStrictEqual(b.titleTracks(shown, 4).map((t) => t.id), ['a', 'd', 'p'], 'whole readings first, then parts; talk and other headings never');
 assert.strictEqual(b.titleTracks(shown, 4)[0].timed, false);
+assert.ok(!('follow' in b.titleTracks(shown, 4)[0]) && b.titleTracks(shown, 4)[2].follow === false, 'a part says follow: false, a whole reading says nothing');
+assert.deepStrictEqual(b.titleTracks(shown, 2).map((t) => t.id), ['e']);
 
 const good = { baniId: '4', title: 'T', artist: 'R', url: 'https://x.test/a.mp3', credit: 'C', licenceNote: 'Mine', proofKept: true, approved: true };
 assert.strictEqual(b.cleanOwned(good).baniId, 4);
