@@ -11,8 +11,9 @@ export const MORE_SECTIONS = [
   { id: 'listen', title: 'Listen', routes: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/sikhnet-play', '/radio'] },
   { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/dhadi', '/speeches', '/videos', '/amritvela'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },
-  { id: 'life', title: 'Sikh history and life', routes: ['/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/names', '/familytree'] },
-  { id: 'yours', title: 'Your things', routes: ['/favorites', '/seva', '/affirmations', '/account', '/settings'] },
+  { id: 'life', title: 'Sikh history and life', routes: ['/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/names', '/kirat'] },
+  // The Family tree is kept on this phone only, so it sits with Your things (Sikh history and life holds eight tiles at most).
+  { id: 'yours', title: 'Your things', routes: ['/favorites', '/familytree', '/seva', '/affirmations', '/account', '/settings'] },
   { id: 'about', title: 'Help and about', routes: ['/feedback', '/credits'] },
 ] as const;
 
