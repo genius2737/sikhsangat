@@ -36,7 +36,7 @@ import { askMic } from '@/harmonium/mic';
 import { addPractice } from '@/library/practiceLogStore';
 import { useKirtanLibrary } from '@/kirtanlibrary/hooks';
 import { toPlayerItem } from '@/kirtanlibrary/logic';
-import { joinClosingMarks } from '@/reader/closing';
+import { isClosingMark, joinClosingMarks } from '@/reader/closing';
 import SingMic, { primeMic } from '@/sing/SingMic';
 import { saveTake, takeFileName } from '@/sing/saveTake';
 import {
@@ -44,6 +44,10 @@ import {
   sessionStart, skipTo, splitWords, trackTimeFor, wordWeights, type Heard, type Jump, type LineScore,
 } from '@/sing/studio';
 
+const NBSP = '\u00a0';
+// The space before word i of a line on the singing card: a no-break space before the last word when it carries the
+// closing mark (॥), so the mark and its word never wrap onto a line of their own (src/reader/closing.ts).
+const wordGap = (ws: string[], i: number) => (!i ? '' : i === ws.length - 1 && ws[i].split(' ').some(isClosingMark) ? NBSP : ' ');
 const HOLD_S = 1.5; // a breath shorter than this between two phrases keeps the one just sung on screen
 const LANE_H = 120, BEHIND_S = 1.5, AHEAD_S = 3.5, TRAIL_S = 1.5;
 const SPEEDS = [0.75, 0.9, 1] as const;
@@ -518,7 +522,7 @@ export default function Sing() {
                 const lit = k >= 0 && fill.lit[i];
                 return (
                   <Text key={i} style={lit ? { color: t.accent, textShadowColor: t.accent, textShadowRadius: 0.5, textShadowOffset: { width: 1, height: 0 } } : { color: k >= 0 && fill.sung[i] ? t.onNavy : t.onNavySub }}>
-                    {i ? ' ' : ''}{w}
+                    {wordGap(words, i)}{w.replace(/ /g, NBSP)}
                   </Text>
                 );
               })}
