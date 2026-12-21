@@ -272,6 +272,8 @@ export const PENDING_NATIVE: readonly string[] = [
   'On, but switched off for this screen.', 'On. Faint words show behind screens, not over Gurbani.',
   'A calm voice reads your lines quietly. Start, voice, volume and Run all day.',
   'Custom goal: {n} (change it on the Simran tab)', 'Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.',
+  // Round 3: Gurdwara cards (src/gurdwaras/PlaceCard.tsx) and Baby names (app/names.tsx). Drafts in NATIVE-CHECK-217.csv.
+  'Timings', 'Langar served', 'Timings from OpenStreetMap. Please check with the Gurdwara.', 'Phone', 'Website', 'Details come from OpenStreetMap.', 'Address', 'Map', 'Directions', 'Share', 'Contact', 'Hide contact', "Use today's Hukamnama letter", "Looking up today's Hukamnama…", "No letter found in today's Hukamnama.", "Today's Hukamnama begins with the letter {letter}:", 'The Hukamnama of {date} begins with the letter {letter}:', 'Ang {n}', "Today's Hukamnama could not be loaded. Check the internet and try again.", 'No names starting with {letter} in the list yet.', 'Copy number', 'Number copied', 'Could not copy. Select the number to copy it.',
   // Hukamnama and the reader
   'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}", 'Nanakshahi: {a}. Bikrami: {b}.',
   '{month} (Nanakshahi)', '{month} (Bikrami)', '{month} (lunar month)', // src/review/sangrand.ts monthLabel

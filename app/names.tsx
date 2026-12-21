@@ -9,14 +9,15 @@ import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
-import { AKHAR, akharOf, GENDER_FILTERS, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
+import { GENDER_FILTERS, NAME_AKHAR, hukamLetter, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
 import { useNameSearch, useNamesById } from '@/names/hooks';
 import { NameGroup, NameRow } from '@/names/NameRow';
 import { NameDetail } from '@/names/NameDetail';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { loadCurrent } from '@/dailyhukamnama/current';
-import { firstLine } from '@/home/today';
+import { isStale } from '@/dailyhukamnama/logic';
+import { useChrome } from '@/chrome/useChrome';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 export default function Names() {
@@ -53,20 +54,31 @@ export default function Names() {
     const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
     if (view === 'all' && search.hasMore && !search.loadingMore && layoutMeasurement.height + contentOffset.y >= contentSize.height - 600) search.loadMore();
   };
-  // Letters with no names for the current search and gender are shown greyed; the chosen one always stays.
-  const letters = AKHAR.filter((l) => search.letters[l] || l === letter);
+  // Every letter a name can begin with, always in the same row; letters with no names for the current search and
+  // gender are shown quieter. A chosen letter outside that list (from a Hukamnama) is added at the end.
+  const letters = NAME_AKHAR.includes(letter) || !letter ? NAME_AKHAR : [...NAME_AKHAR, letter];
+  const ct = useChrome();
 
   const all = view === 'all';
-  // Naam Karan (feat_names_hukam_letter): the first letter of today's Hukamnama picks the first letter of the name.
-  const [hukamNote, setHukamNote] = useState('');
+  // Naam Karan (feat_names_hukam_letter): the first letter of the first line of today's Hukamnama (after the raag
+  // heading) picks the first letter of the name. The line is shown as BaniDB gives it, with its Ang, so the family can
+  // see where the letter came from. An older copy (offline) says its date, never "today".
+  const [hukam, setHukam] = useState<{ note: string; line?: string; ang?: string } | null>(null);
+  const [hukamBusy, setHukamBusy] = useState(false);
   const pickHukamLetter = async () => {
-    setHukamNote('Looking up today\'s Hukamnama…');
+    if (hukamBusy) return;
+    setHukamBusy(true); setHukam({ note: ct("Looking up today's Hukamnama…") });
     try {
       const c = await loadCurrent(on('daily_hukamnama'));
-      const l = akharOf(firstLine(c.day.lines) ?? '');
-      if (!l) { setHukamNote('No letter found in today\'s Hukamnama.'); return; }
-      setLetter(l); setHukamNote(`Today\'s Hukamnama letter: ${l}`);
-    } catch { setHukamNote('Today\'s Hukamnama could not be loaded. Check the internet and try again.'); }
+      const hit = hukamLetter(c.day.lines);
+      if (!hit) { setHukam({ note: ct("No letter found in today's Hukamnama.") }); return; }
+      setLetter(hit.letter); setView('all');
+      const note = isStale(c.day.date)
+        ? ct('The Hukamnama of {date} begins with the letter {letter}:', { date: c.day.date, letter: hit.letter })
+        : ct("Today's Hukamnama begins with the letter {letter}:", { letter: hit.letter });
+      setHukam({ note, line: hit.line, ang: c.day.ang ? ct('Ang {n}', { n: c.day.ang }) : '' });
+    } catch { setHukam({ note: ct("Today's Hukamnama could not be loaded. Check the internet and try again.") }); }
+    finally { setHukamBusy(false); }
   };
   return (
     <>
@@ -83,7 +95,7 @@ export default function Names() {
           <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>Baby names</Text>
           <Text style={[type.body, { color: t.sub }]}>{`${allTotal.current ? `${allTotal.current} names` : 'Names'} with meanings, to choose with love.`}</Text>
           {all && scopes ? (
-            <View style={{ marginTop: 16 }}><ScopedBox scope="names" placeholder="Search names or meanings" query={query} setQuery={setQuery} count={query.trim() && !search.loading ? search.total : null} searching={!!query.trim() && search.loading} /></View>
+            <View style={{ marginTop: 16 }}><ScopedBox scope="names" placeholder="Search names or meanings" query={query} setQuery={setQuery} count={query.trim() && !search.loading && search.total ? search.total : null} searching={!!query.trim() && search.loading} /></View>
           ) : all ? (
             <>
               <SearchField value={query} onChangeText={setQuery} placeholder="Search names or meanings" accessibilityLabel="Search names or meanings" autoCapitalize="none" style={{ marginTop: 16 }} />
@@ -110,14 +122,20 @@ export default function Names() {
               <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: 20 }}>
                 <LetterChip label="All" active={!letter} onPress={() => setLetter('')} a11y="All first letters" />
                 {letters.map((l) => (
-                  <LetterChip key={l} label={l} gurmukhi active={letter === l} onPress={() => setLetter(letter === l ? '' : l)}
-                    a11y={`Names starting with ${l}${search.letters[l] ? `, ${search.letters[l]}` : ''}`} />
+                  <LetterChip key={l} label={l} gurmukhi active={letter === l} quiet={!search.loading && !search.letters[l]} onPress={() => setLetter(letter === l ? '' : l)}
+                    a11y={`Names starting with ${l}, ${search.letters[l] ? search.letters[l] : search.loading ? 'loading' : 'none yet'}`} />
                 ))}
               </ScrollRow>
               {on('names_hukam_letter') ? (
                 <View style={{ paddingHorizontal: 20, gap: 6 }}>
-                  <Button title="Use today's Hukamnama letter" tone="ghost" icon="book-outline" onPress={pickHukamLetter} />
-                  {hukamNote ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{hukamNote}</Text> : null}
+                  <Button title={ct("Use today's Hukamnama letter")} tone="ghost" icon="book-outline" onPress={pickHukamLetter} disabled={hukamBusy} />
+                  {hukam ? (
+                    <View accessibilityLiveRegion="polite" style={{ gap: 2 }}>
+                      <Text style={[type.small, { color: t.sub }]}>{hukam.note}</Text>
+                      {hukam.line ? <GText size={18}>{hukam.line}</GText> : null}
+                      {hukam.ang ? <Text style={[type.small, { color: t.sub }]}>{hukam.ang}</Text> : null}
+                    </View>
+                  ) : null}
                 </View>
               ) : null}
             </>
@@ -145,8 +163,8 @@ export default function Names() {
                   <Button title={search.loadingMore ? 'Loading…' : 'Show more names'} tone="ghost" disabled={search.loadingMore} onPress={() => { search.loadMore(); }} />
                 </View>
               ) : null}
-              {!search.loading && search.total === 0 && !(scopes && query.trim()) ? (
-                <StateNote art={EmptySearch} body={filtered ? 'No names match your search.' : 'No names yet.'}>
+              {!search.loading && search.total === 0 ? (
+                <StateNote art={EmptySearch} body={letter && !query.trim() ? ct('No names starting with {letter} in the list yet.', { letter }) : filtered ? 'No names match your search.' : 'No names yet.'}>
                   {filtered ? <Button title="Show all names" tone="ghost" onPress={clearAll} /> : null}
                 </StateNote>
               ) : null}
@@ -168,15 +186,16 @@ export default function Names() {
   );
 }
 
-// One chip of the first-letter filter: a Gurmukhi letter (or "All"), at least 44 points to tap.
-function LetterChip({ label, gurmukhi, active, onPress, a11y }: { label: string; gurmukhi?: boolean; active: boolean; onPress: () => void; a11y: string }) {
+// One chip of the first-letter filter: a Gurmukhi letter (or "All"), at least 48 points to tap. `quiet`: no names
+// start with it yet (the quiet text colour and a dashed edge, still tappable: it then says so).
+function LetterChip({ label, gurmukhi, active, quiet, onPress, a11y }: { label: string; gurmukhi?: boolean; active: boolean; quiet?: boolean; onPress: () => void; a11y: string }) {
   const t = useTheme();
   const onLayout = useReveal(active);
-  const fg = active ? t.onPrimary : t.ink;
+  const fg = active ? t.onPrimary : quiet ? t.sub : t.ink;
   return (
     <Pressable onLayout={onLayout} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }} {...pressedState(active)}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
-        backgroundColor: active ? t.primary : 'transparent', borderColor: active ? t.primary : t.line }, pressed && { opacity: 0.7 }]}>
+        backgroundColor: active ? t.primary : 'transparent', borderColor: active ? t.primary : t.line, borderStyle: quiet && !active ? 'dashed' : 'solid' }, pressed && { opacity: 0.7 }]}>
       {gurmukhi ? <GText size={20} style={{ color: fg, lineHeight: 28 }}>{label}</GText> : <Text style={[type.bodyStrong, { color: fg }]}>{label}</Text>}
     </Pressable>
   );

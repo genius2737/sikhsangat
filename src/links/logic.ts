@@ -121,6 +121,10 @@ export const LINK_TEXT = {
   mapFailed: (p: string) => `${p}'s map did not load here. Check the connection and try again.`,
   embedFailed: (p: string) => `${p}'s player did not load here. Check the connection and try again.`,
 };
+// The line above an embed in the viewer (src/links/EmbedView.tsx). A map is not a player and has nothing to play, so it
+// never says "player" or "press play" (14 Dec review: the Gurdwara map said "OpenStreetMap's own player").
+export const embedNoteFor = (e: { kind: string; provider: string }) => (e.kind === 'map' ? LINK_TEXT.mapNote(e.provider) : LINK_TEXT.embedNote(e.provider));
+export const embedFailedFor = (e: { kind: string; provider: string }) => (e.kind === 'map' ? LINK_TEXT.mapFailed(e.provider) : LINK_TEXT.embedFailed(e.provider));
 
 // Sites whose pages cannot be shown inside the app on the web: their headers forbid framing, or they refuse the
 // check. Rows that link to them are hidden on the web (they still open inside the phone app's own viewer). Checked

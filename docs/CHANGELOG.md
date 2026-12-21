@@ -1,5 +1,9 @@
 # Changelog
 
+## Gurdwara card details and Baby names Naam Karan letter (round 3, `feature/gurdwara-and-name-details`)
+
+From the 14 Dec review. Gurdwara cards now show, straight on the card, the address (every `addr:*` tag OpenStreetMap has, including district and state), the timings in plain words ("Mo-Su 05:00-21:00" reads "Every day: 05:00 to 21:00"; anything unusual is shown exactly as the map has it) and langar only when a `langar` tag says so (never assumed). A Directions button opens OpenStreetMap's route page inside the app (left out on the website, which cannot show it), and a Contact button shows the phone number (text to copy; `contact:mobile` too) and the website, opened inside the app. The map viewer's line says "OpenStreetMap's own map", never "player" or "press play" (now tested). Baby names: "Use today's Hukamnama letter" is switched on (`feat_names_hukam_letter`); it takes the first letter of the first Gurbani line after the raag heading and the Mool Mantar opening, filters the names, and shows that line with its Ang. The letter row always shows all 31 letters a name can begin with (quieter when no names start with one yet), and a search with no names shows one note under the list instead of a big empty picture under the search box. The names list has no Gurbani line or Ang per name, so none is shown. New words are drafts in `docs/NATIVE-CHECK-217.csv`. Tests: `npm run test:gurdwaras`, `test:names`, `test:links`, `test:chrome-i18n` (all now in the backend chain). Undo: revert the merge.
+
 ## Listening jobs of the 14 Dec list on (`feature/listening-jobs`)
 
 Also on by default since 20 Dec (owner: "Merge and switch on"): the sections they sit in, the Listen tab (`feat_listen`), Radio (`feat_radio`) and the Library (`feat_library`). Tests that checked a switched-off section now switch it off themselves first.
