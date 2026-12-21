@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
-import { Button, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, useTheme } from '@/ui';
+import { Button, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { EntryRow } from '@/page/parts';
@@ -43,7 +43,7 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[type.small, { color: t.sub }]}>{next ? 'Next Guru' : 'Previous Guru'}</Text>
       </View>
-      <Text numberOfLines={2} style={[type.label, { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+      <Text numberOfLines={2} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
     </Pressable>
   );
 }

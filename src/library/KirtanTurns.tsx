@@ -7,7 +7,7 @@
 // play during your turn goes on to the next line, as Next does.
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
 import { useListen } from '@/listen/PlayerProvider';
 import { lineText, type KirtanTimings } from './kirtansync';
 import { firstTurn, movedAway, nextTurn, ragiDone, turnSeconds, turnStart } from './singGuide';
@@ -102,7 +102,7 @@ export default function KirtanTurns({ tm, current, now, recording = false, log =
           </Text>
           {phase === 'error' ? <Text style={[type.small, { color: t.onNavySub }]}>The recording stopped playing. Press Stop, then play the recording again to start the turns once more.</Text> : null}
           {turn.who === 'you' ? (
-            <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 24, lineHeight: 36, color: t.accent }}>{joinClosingMarks(lineText(tm, turn.i))}</Text>
+            <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 24, lineHeight: GURMUKHI_LINE(24), color: t.accent }}>{joinClosingMarks(lineText(tm, turn.i))}</Text>
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {btn('Again', 'Hear the ragi sing this line again', () => ragiSings(turn.i))}

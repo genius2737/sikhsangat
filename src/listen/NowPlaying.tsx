@@ -2,7 +2,7 @@
 // next/previous (library albums), the Gurbani text lit word by word (library tracks with timings) and the sleep timer.
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, typo, useTheme, radius } from '@/ui';
+import { Button, Card, GURMUKHI_LINE, MIN_TOUCH, Pill, Row, fonts, hasGurmukhi, type, typo, useTheme, radius } from '@/ui';
 import { Icon, type IconName } from '@/art/Icon';
 import { ArchCrown } from '@/art';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
@@ -119,13 +119,14 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
         <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}
           accessibilityLabel={`${subtitle(item)}. ${picking ? `Hide the ${ragi.word.one} list` : `Choose another ${ragi.word.one} from the list of ${ragi.list.length}`}`}
           style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
-          <Text style={[type.small, { color: t.onNavy, textDecorationLine: 'underline', flexShrink: 1 }]} numberOfLines={1}>{subtitle(item)}</Text>
+          <Text style={[typo('small', subtitle(item)), { color: t.onNavy, textDecorationLine: 'underline', flexShrink: 1 }]} numberOfLines={1}>{subtitle(item)}</Text>
           <Icon name={picking ? 'chevron-up' : 'chevron-down'} size={16} color={t.onNavySub} />
         </Pressable>
-      ) : <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>}
+      ) : <Text style={[typo('small', subtitle(item)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>}
       {ragi.supported && picking ? <RagiPicker nav={ragi} onDone={() => setPicking(false)} /> : null}
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
-        <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>
+        // The singer's Gurmukhi name sits inside this one line, so the line takes the Gurmukhi line height.
+        <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center', lineHeight: (item.artist && item.artistGurmukhi) || hasGurmukhi(item.author) ? GURMUKHI_LINE(type.small.fontSize) : type.small.lineHeight }]} numberOfLines={1}>
           {item.artist && item.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi }}>{item.artistGurmukhi}</Text> : null}
           {item.artist && item.artistGurmukhi && item.author ? ' · ' : ''}
           {item.author ? `Bani: ${item.author}` : ''}
@@ -259,7 +260,7 @@ function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
               <Pressable key={r.id} onPress={() => { if (!nav.shown(r)) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
                 accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'}`}
                 style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]} {...pressedState(cur)}>
-                <Text style={[type.body, { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>
+                <Text style={[typo('body', r.name), { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>
                 <Text style={[type.small, { color: t.onNavySub }]}>{r.count}</Text>
               </Pressable>
             );
@@ -290,8 +291,8 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
             <Text style={[type.small, { color: t.onNavySub, width: 32, textAlign: 'right' }]}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
-              <Text style={[type.body, { color: cur ? t.accent : t.onNavy }]} numberOfLines={1}>{q.title}</Text>
-              {q.artist ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{q.artist}</Text> : null}
+              <Text style={[typo('body', q.title), { color: cur ? t.accent : t.onNavy }]} numberOfLines={1}>{q.title}</Text>
+              {q.artist ? <Text style={[typo('small', q.artist), { color: t.onNavySub }]} numberOfLines={1}>{q.artist}</Text> : null}
             </View>
             {cur ? <Icon name="volume-high" size={16} color={t.accent} /> : null}
           </Pressable>

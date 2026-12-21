@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } 
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
-import { Button, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
 import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
 import { PlayMark } from '@/listen/page';
@@ -98,14 +98,15 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
           accessibilityLabel={`${active ? 'Pause' : 'Play'} ${shownTitle}${spoken ? `, ${spoken}` : ''}`}
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
-          <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{shownTitle}</Text>
+          <Text numberOfLines={2} style={[typo('bodyStrong', shownTitle), { color: t.ink }]}>{shownTitle}</Text>
           {showArtist ? (
+            // The singer's Gurmukhi name sits inside this line, so the whole line takes the Gurmukhi line height.
             track.artist
-              ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: 20 }]}>{who}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
+              ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: track.artistGurmukhi || hasGurmukhi(who) ? GURMUKHI_LINE(14) : 20 }]}>{who}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
               : <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{clean ? cleanName('') : UNKNOWN_ARTIST}</Text>
           ) : null}
-          {sung ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{sung}</Text> : null}
-          {sub ? <Text numberOfLines={1} style={[type.small, { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
+          {sung ? <Text numberOfLines={1} style={[typo('small', sung), { color: t.sub }]}>{sung}</Text> : null}
+          {sub ? <Text numberOfLines={1} style={[typo('small', sub), { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
         </Pressable>
         <FavButton item={{ key: `track:${track.id}`, title: track.title, sub: track.artist || undefined }} />
         {off.supported ? (

@@ -20,7 +20,7 @@ import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { useAudioPlayer } from 'expo-audio';
-import { Button, Card, fonts, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { Button, Card, fonts, GURMUKHI_LINE, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
@@ -392,7 +392,7 @@ export default function Sing() {
             <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={`Sing from ${clock(l.start)}: ${lineText(tm, i)}`}
               style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }, pressed && { opacity: 0.7 }]}>
               <Text style={[type.small, { color: t.onNavySub, width: 44 }]}>{clock(l.start)}</Text>
-              <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 34, color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
+              <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
             </Pressable>
           )))}
         </Card>
@@ -481,7 +481,7 @@ export default function Sing() {
             <Card tone="navy" style={[cardStyle, { gap: 8, marginTop: 0 }]}>
               {[...scores].sort((a, b) => a.occurrence - b.occurrence).map((s) => (
                 <View key={s.occurrence} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: 32, color: t.onNavy, flex: 1 }} numberOfLines={1}>{joinClosingMarks(lineText(tm, s.occurrence))}</Text>
+                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: GURMUKHI_LINE(17), color: t.onNavy, flex: 1 }} numberOfLines={1}>{joinClosingMarks(lineText(tm, s.occurrence))}</Text>
                   <Text style={[type.label, { color: s.share != null && onTuneShare(s.share) ? t.accent : t.onNavySub }]}>{s.share == null ? 'Not heard' : `${rating(s.share)} ${Math.round(s.share * 100)}%`}</Text>
                 </View>
               ))}
@@ -528,7 +528,7 @@ export default function Sing() {
               })}
             </Text>
           ) : <Text style={[type.body, { color: t.onNavySub, textAlign: 'center' }]}>The last line has been sung.</Text>}
-          {nextWords ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: 36, color: t.onNavySub, textAlign: 'center', marginTop: 10 }}>{nextWords}</Text> : null}
+          {nextWords ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.onNavySub, textAlign: 'center', marginTop: 10 }}>{nextWords}</Text> : null}
           {k < 0 && cd == null && n >= 0 && pendingStart.current == null ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center', marginTop: 8 }]}>Next line in {Math.ceil(tm.sequence[n].start - now)} s</Text> : null}
           {pendingStart.current != null ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center', marginTop: 8 }]}>Starting the music…</Text> : null}
         </View>

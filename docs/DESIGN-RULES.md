@@ -14,7 +14,11 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 - Tiro Gurmukhi for headings and Gurbani, Mukta Mahee / Mukta for interface text, translations and Hindi
   (`fonts` in `src/theme.ts`, files and licences in `assets/fonts`).
 - **Gurmukhi line height: at least 1.9 times the font size.** Use `GURMUKHI_LINE(size)`. The vowel signs above and
-  below the letters need the room, or lines touch.
+  below the letters need the room, or lines touch; under `numberOfLines` they are cut off and Gurbani reads wrong
+  (ਅਜੂਨੀ looks like ਅਜਨੀ). Text that may be Gurmukhi (a title, a singer, a credit) takes `typo(kind, text)`, never a
+  bare `type.label` or `type.small`; a parent of fixed height around it becomes `minHeight`.
+  `npm run test:gurmukhi-line` (in the backend test chain) fails a Gurmukhi style below 1.9; a line can be let off with
+  a `gurmukhi-line-ok: <reason>` comment.
 - Text follows the person's text size setting. Never fix a height that cuts text off.
 
 ## Touch

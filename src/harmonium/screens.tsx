@@ -8,7 +8,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, hasGurmukhi, radius, type, typo, useTheme } from '@/ui';
 import { Icon, type IconName } from '@/art/Icon';
 import { OnboardListen } from '@/art';
 import * as audio from './audio';
@@ -98,7 +98,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, reading }: {
       <Stack.Screen options={{ title, headerShown: false }} />
       <View style={{ height: BAR_H + insets.top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {barBtn('arrow-back', '', 'Back', goBack)}
-        <Text accessibilityRole="header" numberOfLines={1} style={[type.heading, { flex: 1, color: t.ink, fontSize: 17 * s }]}>{title}</Text>
+        <Text accessibilityRole="header" numberOfLines={1} style={[typo('heading', title), { flex: 1, color: t.ink, fontSize: 17 * s, lineHeight: hasGurmukhi(title) ? GURMUKHI_LINE(17 * s) : type.heading.lineHeight }]}>{title}</Text>
         {tutorAvailable ? barBtn('school-outline', 'Tutor', tutor ? 'Turn tutor off' : 'Turn tutor on', () => { setTutor((v) => !v); setLastKey(null); }, tutor) : null}
         {barBtn('options-outline', 'Settings', panel ? 'Hide settings and lesson' : 'Show settings and lesson', () => setPanel((p) => !p), panel)}
       </View>
