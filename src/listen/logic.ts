@@ -78,7 +78,7 @@ export const qualityOf = (title: string): { base: string; quality: string } => {
   const m = QUALITY_END.exec(title);
   return m && m.index > 0 ? { base: title.slice(0, m.index).trim(), quality: m[1].replace(/\s+/g, ' ').trim() } : { base: title, quality: '' };
 };
-const qualityRank = (q: string) => { const k = /^(\d+)/.exec(q); return k ? Number(k[1]) : /low/i.test(q) ? 1 : /med|standard/i.test(q) ? 50 : /high|best|hd/i.test(q) ? 500 : 0; };
+export const qualityRank = (q: string) => { const k = /^(\d+)/.exec(q); return k ? Number(k[1]) : /low/i.test(q) ? 1 : /med|standard/i.test(q) ? 50 : /high|best|hd/i.test(q) ? 500 : 0; };
 export function mergeQualities(links: ListenLink[]): ListenLink[] {
   const groups = new Map<string, ListenLink[]>();
   const order: string[] = [];

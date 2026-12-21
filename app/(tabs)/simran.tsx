@@ -7,7 +7,8 @@ import { useApp } from '@/store';
 import { Button, column, fonts, motion, Pill, ProgressBar, Row, Screen, SectionTitle, SwitchRow, type, typo, useTheme, radius } from '@/ui';
 import { Divider } from '@/art/ornament';
 import { SimranSky } from '@/art/SimranSky';
-import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, streak } from '@/simran/logic';
+import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, skyWidth, streak } from '@/simran/logic';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/hooks';
 import { WeekBars } from '@/simran/WeekBars';
 import { Timer } from '@/simran/Timer';
@@ -34,8 +35,12 @@ export default function Simran() {
   const days = streak(state.simran, state.simranGoals, goal, today);
   const breathing = state.settings.simranBreath && !reducedMotion;
 
-  const { width, height } = useWindowDimensions();
-  const sky = Math.round(Math.min(360, width - 40, height * 0.44));
+  const { width, height, fontScale } = useWindowDimensions();
+  // The counter fits above the mini player while audio plays (review, 14 Dec 2026): the lamp gets smaller, the number
+  // and the buttons stay in view. Until the screen is measured, the old size (a part of the window's height).
+  const player = useMiniPlayerSpace();
+  const [viewH, setViewH] = useState(0);
+  const sky = viewH > 0 ? skyWidth(width, viewH - player, fontScale) : Math.round(Math.min(360, width - 40, (height - player) * 0.44));
 
   // Undo works on this session's additions for today (a tap is 1, "Add 10" is 10). After that it removes one at a time.
   const undo = useRef<number[]>([]);
@@ -70,7 +75,7 @@ export default function Simran() {
   const custom = !GOALS.includes(goal);
 
   return (
-    <Screen style={[column, { alignItems: 'center' }]}>
+    <Screen style={[column, { alignItems: 'center' }]} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
       <Text style={[type.body, { color: t.sub }]}>
         {ct("Today's goal: {goal}", { goal })}{days > 0 && !points ? `  ·  ${ct('{n} day streak', { n: days })}` : ''}
       </Text>

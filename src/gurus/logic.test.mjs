@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dateInYear, linkedDay, nextOccurrence, toEvents } from '../calendar/logic.ts';
 import { toHistoric } from '../review/logic.ts';
-import { TIMELINE, eventGuru, guruDays, gurdwarasOf, isoDay, labelRows, namesIn, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
+import { TIMELINE, eventGuru, guruDays, gurdwarasOf, isoDay, labelBox, labelLayout, namesIn, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
 const list = toGurus(read('gurus'));
@@ -52,13 +52,43 @@ test('neighbours', () => {
   assert.equal(neighbours(list, 'g1').prev, null); assert.equal(neighbours(list, 'g1').next.id, 'g2');
   assert.equal(neighbours(list, 'g10').next, null); assert.deepEqual(neighbours(list, 'x'), { prev: null, next: null });
 });
-
-test('timeline numbers that would touch drop to another row', () => {
-  assert.deepEqual(labelRows([10, 40, 80]), [0, 0, 0]);
-  assert.deepEqual(labelRows([10, 15, 22, 100]), [0, 1, 2, 0]);
-  assert.deepEqual(labelRows([10, 12, 14]), [0, 1, 2]);
+test('timeline numbers that would touch drop to another row, inside the strip', () => {
+  assert.deepEqual(labelLayout([30, 60, 100], 200).map((s) => s.row), [0, 0, 0]);
+  assert.deepEqual(labelLayout([30, 35, 42, 120], 200).map((s) => s.row), [0, 1, 2, 0]);
+  const edge = labelLayout([0, 200], 200);
+  assert.equal(edge[0].left, 0, 'the first number is not cut off at the left');
+  assert.equal(edge[1].left, 178, 'the last number is not cut off at the right');
 });
-
+// The ten Gurus' own bands (seed data): every number shows, at phone and tablet widths and with large text.
+const seedGurus = list;
+test('every Guru number on the timeline shows, none touching another, with large text too', () => {
+  const bands = seedGurus.map((g) => guruship(g)).filter(Boolean);
+  assert.equal(bands.length, 10);
+  for (const width of [280, 320, 360, 414, 640]) {
+    for (const scale of [1, 1.3, 2]) {
+      const { box, rowH } = labelBox(scale);
+      assert.ok(rowH > 18 * scale, 'rows a full line apart');
+      const centres = bands.map((p) => (toFraction(p.start) + toFraction(p.end)) * width / 2);
+      const spots = labelLayout(centres, width, box);
+      assert.equal(spots.length, 10);
+      spots.forEach((s, i) => {
+        assert.ok(s.left >= 0 && s.left + box <= width, `${width}px x${scale}: Guru ${i + 1} inside the strip`);
+        for (let j = 0; j < i; j++) {
+          const o = spots[j];
+          if (o.row === s.row) assert.ok(s.left >= o.left + box, `${width}px x${scale}: Guru ${j + 1} and ${i + 1} do not overlap`);
+        }
+      });
+      // Guru 4, 8 and 9 (the ones the review could not see) each have their own place.
+      for (const i of [3, 7, 8]) assert.ok(spots.filter((o) => o.row === spots[i].row && Math.abs(o.left - spots[i].left) < box).length === 1, `${width}px x${scale}: Guru ${i + 1}`);
+    }
+  }
+});
+test('number box grows with the text size, never below the base', () => {
+  assert.deepEqual(labelBox(1), { box: 22, rowH: 20 });
+  assert.deepEqual(labelBox(0.85), { box: 22, rowH: 20 });
+  assert.deepEqual(labelBox(NaN), { box: 22, rowH: 20 });
+  assert.deepEqual(labelBox(2), { box: 44, rowH: 38 });
+});
 // ---------- Gurpurabs and historical Gurdwaras on a Guru's page ----------
 const events = toEvents(read('events'));
 const places = toHistoric(read('historic_gurdwaras'));

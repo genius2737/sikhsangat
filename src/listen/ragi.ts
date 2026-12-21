@@ -138,7 +138,7 @@ export function ragiAddress(screen: 'album' | 'artist', g: RagiShown) {
 
 // The word on the buttons: ragi for kirtan, reader for paath, artist otherwise.
 export function ragiWord(c: Collection): { one: string; cap: string } {
-  return c === 'kirtan' ? { one: 'ragi', cap: 'Ragi' } : c === 'paath' ? { one: 'reader', cap: 'Reader' } : { one: 'artist', cap: 'Artist' };
+  return c === 'kirtan' || c === 'karaoke' ? { one: 'ragi', cap: 'Ragi' } : c === 'paath' ? { one: 'reader', cap: 'Reader' } : { one: 'artist', cap: 'Artist' };
 }
 
 // The picker's search: every word typed must start a word of the name (case and punctuation ignored).
