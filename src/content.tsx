@@ -75,6 +75,7 @@ const DEFAULT_CONFIG: Config = {
   feat_resume_listening: 'on', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
   feat_gurdwara_details: 'on', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
+  feat_gurdwara_follow: 'on', // Gurdwara finder: Follow and Mark visited on each place, and My Gurdwaras (kept on this phone only)
   feat_share_card: 'off',
   // Always on since 19 Dec 2026 (owner request: every link plays or opens inside the app). ALWAYS_ON below keeps them on
   // even when a saved or older server copy of the settings says off.

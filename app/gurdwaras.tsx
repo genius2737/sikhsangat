@@ -7,6 +7,7 @@ import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEA
 import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { FLAG } from '@/review/logic';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -17,6 +18,7 @@ const NO_PLACES: Place[] = [];
 export default function Gurdwaras() {
   const t = useTheme();
   const { on } = useContent();
+  const ct = useChrome();
   const [saved, save] = useSavedResults();
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS);
   // Where the last search was centred. Kept in memory for this visit only, never saved.
@@ -126,6 +128,12 @@ export default function Gurdwaras() {
       {on(FLAG.historic) ? (
         <ListGroup>
           <ListItem icon="business-outline" label="Historical Gurdwaras" detail="India and Pakistan: their history, search and map" href={'/historic-gurdwaras' as never} />
+        </ListGroup>
+      ) : null}
+
+      {on('gurdwara_follow') ? (
+        <ListGroup>
+          <ListItem icon="bookmark" label={ct('My Gurdwaras')} detail={ct('Followed and visited, kept on this phone')} href={'/my-gurdwaras' as never} />
         </ListGroup>
       ) : null}
 

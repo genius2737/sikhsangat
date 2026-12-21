@@ -8,7 +8,9 @@ import { openMap, sharePlace } from './hooks';
 import { openLink } from '@/links/open';
 import { useContent } from '@/content';
 import { isDeadHere } from '@/links/useWebDead';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang, dateLocale } from '@/chrome/useChrome';
+import { useMyGurdwaras } from './mineHooks';
+import { isFollowed, visitDay, visitText } from './mine';
 
 function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string; onPress: () => void; a11y: string }) {
   const t = useTheme();
@@ -109,6 +111,13 @@ export function PlaceCard({ p }: { p: Place }) {
   const website = p.website && !isDeadHere(p.website) ? p.website : '';
   const contact = details && (!!p.phone || !!website);
   const route = details && !isDeadHere(directionsUrl(p));
+  // Follow and Mark visited (feat_gurdwara_follow): kept on this phone only; see My Gurdwaras.
+  const mine = useMyGurdwaras();
+  const keep = on('gurdwara_follow');
+  const followed = isFollowed(mine.list, p.id);
+  const visited = visitDay(mine.list, p.id);
+  const lang = useChromeLang();
+  const visitedLine = visited ? ct('Visited on {date}', { date: visitText(visited, dateLocale(lang)) }) : '';
   return (
     <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
@@ -125,10 +134,18 @@ export function PlaceCard({ p }: { p: Place }) {
         </View>
       ) : null}
       {details ? <Facts p={p} /> : null}
+      {keep && visitedLine ? (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 8 }} accessible accessibilityLabel={visitedLine}>
+          <Icon name="checkmark-circle" size={18} color={t.icon} />
+          <Text style={[type.body, { color: t.ink, flex: 1 }]}>{visitedLine}</Text>
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         <Action icon="map-outline" label={ct('Map')} a11y={`${p.name} on the map, inside the app`} onPress={() => openMap(p)} />
         {route ? <Action icon="navigate-outline" label={ct('Directions')} a11y={`Directions to ${p.name}, inside the app`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${p.name}`, source: 'OpenStreetMap' })} /> : null}
         <Action icon="share-outline" label={ct('Share')} a11y={`Share ${p.name}`} onPress={() => sharePlace(p)} />
+        {keep ? <Action icon={followed ? 'bookmark-filled' : 'bookmark'} label={followed ? ct('Unfollow') : ct('Follow')} a11y={followed ? `Unfollow ${p.name}` : `Follow ${p.name}, kept on this phone`} onPress={() => (followed ? mine.unfollow(p.id) : mine.follow(p))} /> : null}
+        {keep ? <Action icon={visited ? 'close' : 'checkmark-circle'} label={visited ? ct('Unmark visited') : ct('Mark visited')} a11y={visited ? `Unmark ${p.name} as visited` : `Mark ${p.name} as visited today, kept on this phone`} onPress={() => (visited ? mine.unmarkVisited(p.id) : mine.markVisited(p))} /> : null}
         {contact ? <Action icon={open ? 'chevron-up' : 'call-outline'} label={open ? ct('Hide contact') : ct('Contact')} a11y={`${open ? 'Hide' : 'Show'} phone and website of ${p.name}`} onPress={() => setOpen(!open)} /> : null}
       </View>
       {contact && open ? <Contact p={{ ...p, website }} /> : null}

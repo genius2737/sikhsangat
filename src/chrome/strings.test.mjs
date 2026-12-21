@@ -31,7 +31,9 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // Round 3: a Guru's page and the drawn keyboard of Learn Harmonium
   'app/guru/[id].tsx', 'src/harmonium/tutor.tsx',
   // Round 3: Gurdwara cards and Baby names
-  'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx'];
+  'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx',
+  // My Gurdwaras (feat_gurdwara_follow)
+  'app/my-gurdwaras.tsx', 'app/gurdwaras.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');

@@ -22,6 +22,21 @@ const D: Record<string, { pa: string; hi: string }> = {
   'More': { pa: 'ਹੋਰ', hi: 'और' },
   // The side menu on a wide screen (feat_desktop_menu), its name for screen readers: new, needs a native check.
   'Main menu': { pa: 'ਮੁੱਖ ਮੀਨੂ', hi: 'मुख्य मेनू' },
+  // My Gurdwaras (feat_gurdwara_follow, app/my-gurdwaras.tsx and the Gurdwara cards): new, needs a native check.
+  'My Gurdwaras': { pa: 'ਮੇਰੇ ਗੁਰਦੁਆਰੇ', hi: 'मेरे गुरुद्वारे' },
+  'Followed and visited, kept on this phone': { pa: 'ਫਾਲੋ ਕੀਤੇ ਅਤੇ ਜਾ ਚੁੱਕੇ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਗਏ', hi: 'फ़ॉलो किए और जा चुके, इस फ़ोन में रखे गए' },
+  'Gurdwaras you follow or have visited. Kept on this phone only, so they work with no connection.': { pa: 'ਗੁਰਦੁਆਰੇ ਜਿਨ੍ਹਾਂ ਨੂੰ ਤੁਸੀਂ ਫਾਲੋ ਕਰਦੇ ਹੋ ਜਾਂ ਜਿੱਥੇ ਜਾ ਚੁੱਕੇ ਹੋ। ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਲਈ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਦੇ ਵੀ ਚੱਲਦੇ ਹਨ।', hi: 'वे गुरुद्वारे जिन्हें आप फ़ॉलो करते हैं या जहाँ जा चुके हैं। केवल इसी फ़ोन में रखे जाते हैं, इसलिए बिना इंटरनेट के भी चलते हैं।' },
+  'My Gurdwaras is not switched on.': { pa: 'ਮੇਰੇ ਗੁਰਦੁਆਰੇ ਚਾਲੂ ਨਹੀਂ ਹਨ।', hi: 'मेरे गुरुद्वारे चालू नहीं हैं।' },
+  'Nothing here yet. In Gurdwaras near you, tap Follow or Mark visited on a Gurdwara.': { pa: 'ਅਜੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ। ਨੇੜਲੇ ਗੁਰਦੁਆਰਿਆਂ ਵਿੱਚ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਉੱਤੇ ਫਾਲੋ ਜਾਂ ਜਾ ਚੁੱਕਾ ਦਬਾਓ।', hi: 'अभी यहाँ कुछ नहीं है। आस-पास के गुरुद्वारों में किसी गुरुद्वारे पर फ़ॉलो या जा चुका दबाएँ।' },
+  'Following': { pa: 'ਫਾਲੋ ਕੀਤੇ', hi: 'फ़ॉलो किए' },
+  'Visited': { pa: 'ਜਿੱਥੇ ਜਾ ਚੁੱਕੇ', hi: 'जहाँ जा चुके' },
+  'You are not following any Gurdwara yet.': { pa: 'ਤੁਸੀਂ ਅਜੇ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਨੂੰ ਫਾਲੋ ਨਹੀਂ ਕਰਦੇ।', hi: 'आप अभी किसी गुरुद्वारे को फ़ॉलो नहीं करते।' },
+  'You have not marked any Gurdwara as visited yet.': { pa: 'ਤੁਸੀਂ ਅਜੇ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਨੂੰ ਜਾ ਚੁੱਕਾ ਨਹੀਂ ਚੁਣਿਆ।', hi: 'आपने अभी किसी गुरुद्वारे को जा चुका नहीं चुना।' },
+  'Follow': { pa: 'ਫਾਲੋ ਕਰੋ', hi: 'फ़ॉलो करें' },
+  'Unfollow': { pa: 'ਫਾਲੋ ਹਟਾਓ', hi: 'फ़ॉलो हटाएँ' },
+  'Mark visited': { pa: 'ਜਾ ਚੁੱਕਾ ਚੁਣੋ', hi: 'जा चुका चुनें' },
+  'Unmark visited': { pa: 'ਜਾ ਚੁੱਕਾ ਹਟਾਓ', hi: 'जा चुका हटाएँ' },
+  'Visited on {date}': { pa: '{date} ਨੂੰ ਗਏ', hi: '{date} को गए' },
   // Home
   'Guru Granth Sahib': { pa: 'ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ', hi: 'गुरु ग्रंथ साहिब' },
   'Continue from Ang {n}': { pa: 'ਅੰਗ {n} ਤੋਂ ਜਾਰੀ ਰੱਖੋ', hi: 'अंग {n} से जारी रखें' },
