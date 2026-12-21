@@ -1,8 +1,10 @@
 // News (feat_news, off by default): headlines from Punjabi and Sikh papers, read by the server from each paper's feed.
 // Headlines only; a tap shows the paper's own page inside the app (src/links/open.ts), or our own story card when it
 // cannot be shown. The owner's own items open our card with their text. Photo Gallery: app/news-gallery.tsx.
-// The person's choices (topics, sources, alerts on or off) are kept on this phone only.
-import React, { useCallback, useEffect, useState } from 'react';
+// The person's choices (topics, sources, alerts on or off, the calm view) are kept on this phone only.
+// Opening the screen shows the list saved on this phone at once and loads the new one behind it (stale-while-revalidate;
+// 14 Dec review: "loads after about 10 seconds"). The calm view (on by default) leaves out party-political headlines.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,7 +14,7 @@ import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, cleanPrefs, readCache, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
+import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
 import { SearchBox } from '@/library/components';
@@ -41,6 +43,7 @@ export default function NewsScreen() {
   const [busy, setBusy] = useState(false);
   const [linkError, setLinkError] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null); // set while the list shown is the saved one (offline)
+  const fresh = useRef(false); // a fresh list has arrived, so the saved one must not replace it
   const [typed, setQ] = useState('');
   const scopes = useScopesOn();
   const find = useScopeQuery('news');
@@ -50,6 +53,7 @@ export default function NewsScreen() {
     setState('loading');
     const v = await load();
     if (v) {
+      fresh.current = true;
       setNews(v); setState('ready'); setSavedAt(null);
       AsyncStorage.setItem(CACHE_KEY, cacheText(v, Date.now())).catch(() => {});
       return;
@@ -62,6 +66,8 @@ export default function NewsScreen() {
   useEffect(() => {
     if (!enabled) return;
     AsyncStorage.getItem(PREFS_KEY).then((s) => { try { setPrefs(cleanPrefs(JSON.parse(s || 'null'))); } catch {} }).catch(() => {});
+    // The saved list first, at once; the fresh one replaces it when it comes (refresh, just below).
+    AsyncStorage.getItem(CACHE_KEY).then((text) => { const old = savedFirst(text, fresh.current); if (old) setNews((n) => n ?? old.news); }).catch(() => {});
     refresh();
   }, [enabled, refresh]);
 
@@ -93,7 +99,8 @@ export default function NewsScreen() {
 
   const search = scopes || on(LIST_SEARCH_FLAG);
   const q = scopes ? find.q : typed;
-  const visible = news ? visibleItems(news.items, prefs, topic) : [];
+  const calm = calmList(news ? visibleItems(news.items, prefs, topic) : [], prefs.calm);
+  const visible = calm.items;
   const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
   const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
   const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
@@ -119,7 +126,8 @@ export default function NewsScreen() {
 
       {showChoices && news ? (
         <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 12 }}>
-          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{T.topics}</Text>
+          <SwitchRow label={T.calmLabel} detail={T.calmDetail} value={prefs.calm} onChange={(v) => save({ ...prefs, calm: v })} />
+          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, marginTop: 12 }]}>{T.topics}</Text>
           {news.topics.map((x) => (
             <SwitchRow key={x.id} label={x.label} value={!prefs.hiddenTopics.includes(x.id)}
               onChange={() => { save({ ...prefs, hiddenTopics: toggle(prefs.hiddenTopics, x.id) }); if (topic === x.id) setTopic(null); }} />
@@ -149,6 +157,7 @@ export default function NewsScreen() {
         <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={refresh} />
       ) : null}
       {linkError ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontFamily: fonts.bold }]}>{T.linkFailed}</Text> : null}
+      {state === 'loading' && news && !savedAt ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{T.refreshing}</Text> : null}
       {savedAt ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontFamily: fonts.bold }]}>{T.offlineNote(timeAgo(new Date(savedAt).toISOString(), Date.now()))}</Text> : null}
 
       {news ? (
@@ -156,6 +165,8 @@ export default function NewsScreen() {
           <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
           {scopes ? <ScopedBox scope="other" query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
             : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search headlines" /> : null}
+          {calm.hidden ? <CalmNote text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
+          {!prefs.calm ? <CalmNote action={T.calmBack} onPress={() => save({ ...prefs, calm: true })} /> : null}
           {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : news.sikh ? T.sikhEmpty : T.empty} /> : (
             <ListGroup>
               {items.map((i) => {
@@ -177,5 +188,20 @@ export default function NewsScreen() {
         </>
       ) : null}
     </Screen>
+  );
+}
+
+// One quiet line under the list's heading: how many political headlines the calm view left out, with Show all; or, with
+// all shown, the way back to the calm view.
+function CalmNote({ text, action, onPress }: { text?: string; action: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
+      {text ? <Text style={[type.small, { color: t.sub, flexShrink: 1 }]}>{text}</Text> : null}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text ? `${action}. ${text}` : action} hitSlop={8}
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+        <Text style={[type.small, { color: t.ink, fontFamily: fonts.bold, textDecorationLine: 'underline' }]}>{action}</Text>
+      </Pressable>
+    </View>
   );
 }

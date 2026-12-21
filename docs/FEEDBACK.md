@@ -6,7 +6,7 @@ A way for granthi ji and reviewers to suggest changes from inside the app: a Gur
 
 ## In the app
 
-- **More** → Your app → **Send feedback**.
+- **More** → Help and about → **Send feedback**.
 - A small **Send feedback** link at the bottom of each main screen: Home, Nitnem, a Nitnem bani, Listen, Simran, Hukamnama, Guru Granth Sahib (and each Ang), Sakhis and The Gurus. The link is `src/feedback/FeedbackLink.tsx`; it renders nothing while the switch is off.
 - The screen (`app/feedback.tsx`):
   - **What is it about?** Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea.

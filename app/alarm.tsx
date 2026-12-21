@@ -1,4 +1,6 @@
 // Gurbani alarm (feat_kirtan_alarm): where the alarm notification lands. Starts the chosen kirtan, with Stop and Snooze.
+// With "Open my Amritvela routine" on (feat_amritvela_routine): an alarm with no kirtan opens the routine straight away;
+// with a kirtan, the kirtan starts and a button opens the routine (the kirtan keeps playing while you read).
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -10,7 +12,8 @@ import { useRecordingChanges } from '@/library/hooks';
 import { useAlarmStations } from '@/alarm/choices';
 import { isKirtanLibraryRow } from '@/listen/continueTarget';
 import { cancelSnooze, loadAlarm, snoozeAlarm } from '@/alarm/schedule';
-import { trackItem, type Alarm } from '@/alarm/logic';
+import { alarmPlan, trackItem, type Alarm } from '@/alarm/logic';
+import { ROUTINE_HREF } from '@/amritvela/RoutineCard';
 import { useAlarmText } from '@/alarm/useAlarmText';
 
 // How long the screen waits for the kirtan list before saying the chosen kirtan is gone (the list may still be loading).
@@ -40,6 +43,15 @@ export default function AlarmScreen() {
   const item = all.find((i) => i.key === key) ?? stations.find((i) => i.key === key) ?? (keptOk ? kept : null);
 
   useEffect(() => { loadAlarm().then(setAlarm); }, []);
+  const plan = alarm ? alarmPlan(alarm, on('amritvela_routine')) : null;
+  // No kirtan, only the routine: open it at once (once), in place of this screen.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!on('kirtan_alarm') || plan?.routine !== 'open' || opened.current) return;
+    opened.current = true;
+    cancelSnooze();
+    router.replace(ROUTINE_HREF);
+  }, [plan?.routine, on]);
   useEffect(() => { const id = setTimeout(() => setWaited(true), FIND_MS); return () => clearTimeout(id); }, []);
   // Starts once, as soon as the kirtan list has the chosen track. Browsers may block this until a tap, so Play stays below.
   useEffect(() => {
@@ -50,6 +62,20 @@ export default function AlarmScreen() {
   }, [item, on, listen]);
 
   if (!on('kirtan_alarm')) return <Screen><H>{at('Gurbani alarm')}</H><P muted>{at('This feature is not switched on.')}</P></Screen>;
+  if (plan?.routine === 'open') return <Screen><H>{at('Gurbani alarm')}</H><P muted>{at('Opening your Amritvela routine…')}</P></Screen>;
+  // The alarm was set to open the routine, but the routine is switched off in this app now, and no kirtan was chosen.
+  if (plan && !plan.kirtan && plan.routine === 'off') {
+    return (
+      <Screen>
+        <H>{at('Gurbani alarm')}</H>
+        <P muted>{at('The Amritvela routine is not switched on in this app now. Choose a kirtan for the alarm in Settings.')}</P>
+        <View style={{ gap: 10, marginTop: 12 }}>
+          <Button title={at('Open Settings')} icon="settings-outline" onPress={() => router.replace('/settings')} />
+          <Button title={at('Stop')} tone="ghost" icon="stop" onPress={() => router.replace('/')} />
+        </View>
+      </Screen>
+    );
+  }
   const playing = listen.item?.key === key && (listen.phase === 'playing' || listen.phase === 'buffering' || listen.phase === 'loading');
   const stop = () => { listen.stop(); router.replace('/'); };
   const snooze = async () => {
@@ -68,8 +94,9 @@ export default function AlarmScreen() {
         {msg ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{msg}</Text> : null}
       </Card>
       <View style={{ gap: 10, marginTop: 12 }}>
+        {plan?.routine === 'button' ? <Button title={at('Open my Amritvela routine')} tone="accent" icon="sunny" onPress={() => { cancelSnooze(); router.replace(ROUTINE_HREF); }} /> : null}
         {item && !playing ? <Button title={at('Play')} icon="play" onPress={() => listen.play(item)} /> : null}
-        <Button title={at('Snooze {n} minutes', { n: alarm?.snooze ?? 10 })} tone="accent" icon="alarm-outline" onPress={snooze} disabled={!alarm?.track} />
+        <Button title={at('Snooze {n} minutes', { n: alarm?.snooze ?? 10 })} tone={plan?.routine === 'button' ? 'ghost' : 'accent'} icon="alarm-outline" onPress={snooze} disabled={!alarm?.track} />
         <Button title={at('Stop')} tone="ghost" icon="stop" onPress={stop} />
       </View>
     </Screen>

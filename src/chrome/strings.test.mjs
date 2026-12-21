@@ -29,7 +29,9 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // Screen names (B3): Learn Gurmukhi / Punjabi
   'app/learn/index.tsx', 'app/learn/letters.tsx', 'app/learn/progress.tsx', 'app/learn/course.tsx',
   // Round 3: a Guru's page and the drawn keyboard of Learn Harmonium
-  'app/guru/[id].tsx', 'src/harmonium/tutor.tsx'];
+  'app/guru/[id].tsx', 'src/harmonium/tutor.tsx',
+  // Round 3: Gurdwara cards and Baby names
+  'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');

@@ -88,12 +88,19 @@ export function overpassQuery(o: Origin, radiusKm: number): string {
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
+// The address as OpenStreetMap writes it: addr:full when there is one, otherwise house number and street (or the named
+// place), the town, its district and state when they say more, and the postcode. Only tags that are there; nothing guessed.
 export function addressOf(tags: Record<string, unknown>): string {
   const full = str(tags['addr:full']);
   if (full) return full;
-  const street = [str(tags['addr:housenumber']), str(tags['addr:street'])].filter(Boolean).join(' ');
-  const town = str(tags['addr:city']) || str(tags['addr:town']) || str(tags['addr:village']) || str(tags['addr:suburb']);
-  return [street, town, str(tags['addr:postcode'])].filter(Boolean).join(', ');
+  const street = [str(tags['addr:housenumber']), str(tags['addr:street']) || str(tags['addr:place'])].filter(Boolean).join(' ');
+  const town = str(tags['addr:city']) || str(tags['addr:town']) || str(tags['addr:village']) || str(tags['addr:suburb']) || str(tags['addr:hamlet']);
+  const parts = [street, town];
+  for (const k of ['addr:district', 'addr:state']) {
+    const v = str(tags[k]);
+    if (v && !parts.some((x) => x.toLowerCase() === v.toLowerCase())) parts.push(v);
+  }
+  return [...parts, str(tags['addr:postcode'])].filter(Boolean).join(', ');
 }
 
 // Contact details only when OpenStreetMap has the tag. A phone number keeps digits, + and spaces (6 to 20 characters);
@@ -111,7 +118,7 @@ export function cleanWebsite(v: unknown): string {
   return u;
 }
 export const contactOf = (tags: Record<string, unknown>) => ({
-  phone: cleanPhone(tags.phone || tags['contact:phone']),
+  phone: cleanPhone(tags.phone || tags['contact:phone'] || tags['contact:mobile'] || tags.mobile),
   website: cleanWebsite(tags.website || tags['contact:website']),
 });
 // Directions to the place on OpenStreetMap's own route page. It opens in the in-app viewer like every other link
@@ -121,11 +128,49 @@ export const directionsUrl = (p: Pick<Place, 'lat' | 'lon'>) => `https://www.ope
 // Timings and langar only when OpenStreetMap has them. Its opening_hours text is shown as written there.
 export function hoursOf(tags: Record<string, unknown>): string {
   const h = str(tags.opening_hours) || str(tags.service_times);
-  return h === '24/7' ? 'Open all day, every day' : h.slice(0, 120);
+  // A very long tag is cut with … so the cut copy is never read out as if it were the whole of the timings.
+  return h === '24/7' ? 'Open all day, every day' : h.length > 120 ? `${h.slice(0, 119)}…` : h;
 }
+// OpenStreetMap's opening_hours, read out in plain words for the common forms ("Mo-Su 05:00-21:00" becomes
+// "Every day: 05:00 to 21:00"; "Mo-Fr 09:00-17:00; Sa,Su off" becomes "Mon to Fri: 09:00 to 17:00; Sat, Sun: closed").
+// Anything it does not fully understand is shown exactly as the map has it, so nothing is changed or guessed.
+const DAY: Record<string, string> = { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun', PH: 'Public holidays' };
+const DAYS_RE = /^(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*$/;
+// No trailing + ("open end"): that form is shown as the map has it rather than read as a fixed closing time.
+const SPAN_RE = /^([01]?\d|2[0-4]):([0-5]\d)-([01]?\d|2\d):([0-5]\d)$/;
+const hhmm = (h: string, m: string) => `${h.padStart(2, '0')}:${m}`;
+function daysText(d: string): string {
+  if (d === 'Mo-Su') return 'Every day';
+  return d.split(',').map((part) => part.split('-').map((x) => DAY[x]).join(' to ')).join(', ');
+}
+export function readableHours(hours: string): string {
+  const h = str(hours);
+  if (!h || h === 'Open all day, every day') return h;
+  const rules = h.split(';').map((r) => r.trim()).filter(Boolean);
+  const out: string[] = [];
+  for (const r of rules) {
+    const m = /^(?:(\S+)\s+)?(.+)$/.exec(r);
+    if (!m) return h;
+    let [, days, times] = m;
+    if (days && !DAYS_RE.test(days)) { times = r; days = ''; }
+    const when = days ? daysText(days) : 'Every day';
+    if (/^(off|closed)$/i.test(times)) { out.push(`${when}: closed`); continue; }
+    const spans = times.split(',').map((x) => x.trim());
+    const read: string[] = [];
+    for (const sp of spans) {
+      const t = SPAN_RE.exec(sp);
+      if (!t) return h;
+      read.push(`${hhmm(t[1], t[2])} to ${hhmm(t[3], t[4])}`);
+    }
+    out.push(`${when}: ${read.join(' and ')}`);
+  }
+  return out.join('; ');
+}
+
+export const LANGAR_SERVED = 'Langar served';
 export function langarOf(tags: Record<string, unknown>): string {
   const v = str(tags.langar);
-  return !v || /^no$/i.test(v) ? '' : /^yes$/i.test(v) ? 'Langar served' : `Langar: ${v.slice(0, 120)}`;
+  return !v || /^no$/i.test(v) ? '' : /^yes$/i.test(v) ? LANGAR_SERVED : `Langar: ${v.slice(0, 120)}`;
 }
 
 // The map is edited by anyone, so religion=sikh alone is not enough: a mosque near Amritsar carries it.

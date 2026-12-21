@@ -435,6 +435,14 @@ test('no Gurbani is used as decoration: the button and screen labels are our own
   for (const v of Object.values(L.S)) assert.ok(!/॥/.test(v.en + v.pa + v.hi));
 });
 
+test('the search box placeholder fits a narrow phone (360 px wide) and the hint still names everything', () => {
+  // Box: 360 px phone, 20 px margins each side, the search icon and gaps (about 40 px): about 280 px of text at 17 px,
+  // where a letter is about 8.5 px wide on average. 30 letters is the most that shows whole.
+  for (const lang of ['en', 'pa', 'hi']) assert.ok([...L.S.placeholder[lang]].length <= 30, `${lang}: "${L.S.placeholder[lang]}" is too long`);
+  assert.match(L.S.hint.en, /screen, a bani, a name, a sakhi/, 'the full list stays in the hint under the box');
+  assert.match(read('../../app/search.tsx'), /placeholder=\{inScope \? searchIn\(inScope\.label, lang\) : tr\(S\.placeholder, lang\)\}/);
+});
+
 for (const [name, fn] of tests) {
   try { fn(); n++; console.log('ok -', name); } catch (e) { console.error('FAIL -', name); console.error(e); process.exitCode = 1; }
 }

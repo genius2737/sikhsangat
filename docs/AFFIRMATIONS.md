@@ -1,6 +1,6 @@
-# Subliminal Affirmation (Chardi Kala) (`feat_affirmations`)
+# Gentle reminders (Subliminal Affirmation, Chardi Kala) (`feat_affirmations`)
 
-Called "Positive Words" before; only the name people see changed. The switch (`feat_affirmations`), the route (`/affirmations`) and the saved data (`sangat-saathi:affirmations:v1`) are the same, so old links, settings and lists keep working.
+People see it as **Gentle reminders** (More, Your things; the screen title, the dashboard and the microphone note use the same name). It was called "Positive Words" and then "Subliminal Affirmation" before; only the name people see changed. The switch (`feat_affirmations`), the route (`/affirmations`) and the saved data (`sangat-saathi:affirmations:v1`) are the same, so old links, settings and lists keep working.
 
 Short, kind sentences shown one at a time, with optional sound. Our own design, wording and code: no other app's layout, text or audio is used.
 
