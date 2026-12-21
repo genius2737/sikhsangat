@@ -1,6 +1,7 @@
 // Amritvela routine (feat_amritvela_routine): the saved routine and today's place, kept on this phone only. One small
 // module store, like src/readerState.ts, so the Amritvela screen, Home and the walk all see the same thing at once.
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { localDay } from '@/reader/position';
 import { readToday, useReaderState } from '@/readerState';
@@ -39,13 +40,32 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 const get = () => state;
 const isLoaded = () => loaded;
 
+// The phone's own date, read again when the app comes back to the front and at local midnight, so a screen left open
+// overnight (the routine, the walk, Home) shows the new day's progress and not yesterday's "complete".
+export function useLocalDay(): string {
+  const [day, setDay] = useState(() => localDay());
+  useEffect(() => {
+    const check = () => setDay(localDay());
+    const sub = AppState.addEventListener('change', (a) => { if (a === 'active') check(); });
+    let timer: ReturnType<typeof setTimeout>;
+    const arm = () => {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+      timer = setTimeout(() => { check(); arm(); }, Math.max(1000, next.getTime() - now.getTime()));
+    };
+    arm();
+    return () => { sub.remove(); clearTimeout(timer); };
+  }, []);
+  return day;
+}
+
 // The routine, its steps and today's state. `today` is the phone's own date; `done` comes from the "Read today" store.
 export function useRoutine() {
   useEffect(() => { loadRoutine(); }, []);
   const s = useSyncExternalStore(subscribe, get);
   const ready = useSyncExternalStore(subscribe, isLoaded);
   const { state: rs, ready: readerReady } = useReaderState();
-  const today = localDay();
+  const today = useLocalDay();
   const steps = routineSteps(s.routine);
   const readKeys = rs.read[today] ?? [];
   const done = doneFlags(steps, readKeys, s.progress, today);

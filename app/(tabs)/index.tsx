@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -72,6 +72,11 @@ function FullHome() {
   // The day and hour are read again each time Home comes back into view, so the date and the morning card turn over.
   const [today, setToday] = useState(() => new Date());
   useFocusEffect(useCallback(() => { setToday(new Date()); }, []));
+  // And when the app comes back to the front (Home left open overnight, opened again at Amritvela).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (a) => { if (a === 'active') setToday(new Date()); });
+    return () => sub.remove();
+  }, []);
   // The Nanakshahi date (worked out by the app, src/review/sangrand.ts) beside today's date: with the Calendar or the
   // Today block on. It names no event, so it does not wait for the Calendar's days to be checked.
   const showCalendarLine = on('calendar') || on('home_today');

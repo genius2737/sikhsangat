@@ -148,7 +148,25 @@ t('the walk marks a bani read today in the Nitnem tab\'s store, in the same read
   assert.match(walk, /markFinished\(baniKey\(step\.id\)\)/);
   assert.match(walk, /<BaniView /);
   assert.match(read('../../app/bani/[id].tsx'), /export function BaniView/);
-  assert.match(walk, /if \(next === null\) router\.replace\(ROUTINE_HREF\); else openStep\(next, true\)/, 'Next opens the following step, Finish goes back');
+  assert.match(walk, /if \(next === null\) stop\(\); else openStep\(next, true\)/, 'Next opens the following step, Finish goes back');
+  // Stop and Finish go back to the routine screen below (opened from it), else take this step's place: never a second copy.
+  assert.match(walk, /const stop = \(\) => router\.dismissTo\(ROUTINE_HREF\)/);
+  assert.ok(!/router\.(replace|push)\(ROUTINE_HREF\)/.test(walk), 'the walk never stacks another routine screen');
+});
+
+t('a screen left open overnight turns to the new day', () => {
+  const store = read('./routineStore.ts');
+  assert.match(store, /export function useLocalDay\(\)/);
+  assert.match(store, /AppState\.addEventListener\('change', \(a\) => \{ if \(a === 'active'\) check\(\); \}\)/, 'read again when the app comes back');
+  assert.match(store, /new Date\(now\.getFullYear\(\), now\.getMonth\(\), now\.getDate\(\) \+ 1, 0, 0, 1\)/, 'and just after local midnight');
+  assert.match(store, /const today = useLocalDay\(\);/);
+  const home = read('../../app/(tabs)/index.tsx');
+  assert.match(home, /AppState\.addEventListener\('change', \(a\) => \{ if \(a === 'active'\) setToday\(new Date\(\)\); \}\)/, 'Home turns over too');
+  // Yesterday's place is not used today: the walk starts from the top, nothing counts as done.
+  const steps = R.routineSteps(R.DEFAULT_ROUTINE);
+  const yesterday = { day: YESTERDAY, at: 3, simranDone: true, simranSeconds: 600 };
+  assert.equal(R.resumeAt(R.doneFlags(steps, [], yesterday, TODAY), yesterday, TODAY), 0);
+  assert.equal(R.startedToday(R.doneFlags(steps, [], yesterday, TODAY), yesterday, TODAY), false);
 });
 
 t('on by default; on the Amritvela screen and on Home in the morning; the Today block on too', () => {

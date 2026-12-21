@@ -41,18 +41,20 @@ export default function RoutineStep() {
       <Screen style={column}>
         <Stack.Screen options={{ title: rt('Amritvela routine') }} />
         <P style={{ textAlign: 'center' }}>{rt('This step is no longer in your routine.')}</P>
-        <Button title={rt('Back to the routine')} icon="list" onPress={() => router.replace(ROUTINE_HREF)} style={{ marginTop: 12 }} />
+        <Button title={rt('Back to the routine')} icon="list" onPress={() => router.dismissTo(ROUTINE_HREF)} style={{ marginTop: 12 }} />
       </Screen>
     );
   }
 
   const total = r.steps.length;
   const next = nextAfter(r.steps, i);
-  const stop = () => router.replace(ROUTINE_HREF);
+  // Back to the routine screen: to the one already below in the stack (opened from it), else in place of this step (opened
+  // from Home or the Amritvela screen), so Back never shows the routine screen twice.
+  const stop = () => router.dismissTo(ROUTINE_HREF);
   // Next and Finish: a bani whose end was reached counts as read today, in the Nitnem tab's own store.
   const goOn = (finished: boolean) => {
     if (finished && step.kind === 'bani') markFinished(baniKey(step.id));
-    if (next === null) router.replace(ROUTINE_HREF); else openStep(next, true);
+    if (next === null) stop(); else openStep(next, true);
   };
   const bar = (
     <View style={{ marginBottom: 12 }}>
