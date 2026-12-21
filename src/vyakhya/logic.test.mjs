@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import {
   ALL, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
   isDirectAudio, itemsFor, languages, linkFor, pageAudio, parseSaved, parseTopic, playKey, playsInApp, queueFor, resumeAt, sectionOf,
-  pickSeries, sectionTopic, seriesLabel, seriesOf, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
+  pickSeries, sectionTopic, seriesLabel, seriesOf, speakerKey, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { isRecording, parseSaved as parseListen } from '../listen/logic.ts';
@@ -130,6 +130,17 @@ test('one speaker, one name: the spellings of the sources are shown as one perso
   assert.equal(names.filter((n) => /thakur singh/i.test(n)).length, 1);
   assert.ok(seed.filter((i) => /thakur singh/i.test(i.speaker)).every((i) => i.speaker === 'Giani Thakur Singh (Patiala Wale)'));
   assert.equal(new Set(names.map((n) => n.toLowerCase())).size, names.length, 'no name twice');
+});
+test('different people are never merged: the same name from another place stays apart (review of PR 40)', () => {
+  const a = 'Bhai Harjinder Singh (Srinagar wale)', b = 'Bhai Harjinder Singh (Delhi Wale)', bare = 'Bhai Harjinder Singh';
+  assert.notEqual(speakerKey(a), speakerKey(b), 'two places, two people');
+  assert.notEqual(speakerKey(bare), speakerKey(a), 'a bare name is not assumed to be one of them');
+  assert.equal(speakerKey('Bhai Harjinder Singh Ji (Srinagar Vale)'), speakerKey(a), 'Ji and the spelling of Wale do not matter');
+  assert.notEqual(speakerName('Giani Thakur Singh (Amritsar wale)'), 'Giani Thakur Singh (Patiala Wale)', 'only the known person is renamed');
+  const items = cleanItems([row({ id: 'p1', speaker: a, source: 'Gurmat Veechar' }), row({ id: 'p2', speaker: b, source: 'Gurmat Veechar', url: 'https://x.org/d01.mp3' })]);
+  assert.equal(seriesOf(items).length, 2, 'one series each');
+  assert.equal(speakers(items).length, 2);
+  assert.equal(filterItems(items, { speaker: speakerName(a) }).length, 1);
 });
 test('the speaker picker: one person from two sources says which source; the choice is kept by series', () => {
   const two = cleanItems([row({ id: 'x1', speaker: 'Giani Thakur Singh Ji', source: 'SikhLive.com' }), row({ id: 'x2', speaker: 'Giani Thakur Singh (Patiala wale)', source: 'Gurmat Veechar', url: 'https://x.org/b01.mp3' }), row({ id: 'x3', speaker: 'S9', url: 'https://x.org/c01.mp3' })]);
