@@ -1,0 +1,25 @@
+name: Sing PowerShell
+# The sing kit's PowerShell scripts parsed by Windows PowerShell 5.1 (the owner's PC), so a block never fails on syntax.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/sing/*.ps1', '.github/workflows/sing-ps.yml']
+permissions:
+  contents: read
+jobs:
+  parse:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          $bad = 0
+          foreach ($f in Get-ChildItem scripts\sing\*.ps1) {
+            $tokens = $null; $errs = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errs)
+            if ($errs.Count) { $bad++; foreach ($e in $errs) { Write-Host ("$($f.Name):$($e.Extent.StartLineNumber): $($e.Message)") } } else { Write-Host ("ok $($f.Name)") }
+          }
+          if ($bad) { exit 1 }
