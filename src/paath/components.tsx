@@ -1,7 +1,7 @@
-// Paath audio (feat_paath_audio, off by default): the Listen panel above a bani's text and the Follow along bar under
+// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): the Listen panel above a bani's text and the Follow along bar under
 // it. Both render nothing while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
@@ -13,9 +13,12 @@ import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { ScrollRow } from '@/ScrollRow';
-import { useBaniTracks, useLibraryBanis } from '@/library/hooks';
+import { useBaniTracks, useLibraryBanis, type Load } from '@/library/hooks';
+import { useOffline } from '@/library/offline';
+import { StateNote } from '@/page/parts';
+import { EmptyOffline } from '@/art';
 import { TrackRow } from '@/library/components';
-import type { LibraryTrack } from '@/library/logic';
+import { readerBaniTracks, savedBanis, type LibraryTrack } from '@/library/logic';
 
 const open = (url: string) => { openLink(url); };
 
@@ -73,21 +76,44 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
   );
 }
 
+// The Library's recordings of banis reach the app while the Library screen is on, or with Bani audio fix alone (the
+// server serves the bani lists then too: backend/server.js baniCall). One rule for the reader and Paath audio.
+export const libraryAudioOn = (on: (f: string) => boolean) => on('library') || on('bani_audio_fix');
+
 // The recordings of one bani from both places: the official links (Paath audio) and the Library tracks the reader's
-// player has. The one source for "is there a recording": `none` is true only once both are known to be empty.
+// player has (the same list the reader uses, saved copies included without internet). The one source for "is there a
+// recording": `none` is true only once both are known to be empty.
 export function useBaniRecordings(baniId: number) {
   const { on } = useContent();
   const { enabled, items } = usePaathItems(baniId);
-  const library = on('library') && baniId > 0;
+  const library = libraryAudioOn(on) && baniId > 0;
   const { data, load } = useBaniTracks(library ? baniId : null);
+  const { saved } = useOffline();
+  const tracks = readerBaniTracks(load, data, saved, baniId);
   const official = enabled && baniId > 0 ? items : [];
-  return { items: official, none: !official.length && !data.length && (!library || load === 'ready') };
+  return { items: official, none: !official.length && !tracks.length && (!library || load === 'ready') };
 }
 
-// Every Library recording that belongs to a bani (Paath audio and its folders).
-export function useLibraryRecordings() {
+// Every Library recording that belongs to a bani (Paath audio and its folders), with how its loading went. `load` is
+// 'ready' when the Library is no source here. Without internet the copies saved for offline stand in (offline: true).
+export type LibraryRecordings = { data: Record<number, LibraryTrack[]>; load: Load; reload: () => void; source: boolean; offline: boolean };
+export function useLibraryRecordings(): LibraryRecordings {
   const { on } = useContent();
-  return useLibraryBanis(on('paath_audio') && on('library')).data;
+  const source = on('paath_audio') && libraryAudioOn(on);
+  const { data, load, reload } = useLibraryBanis(source);
+  const { saved } = useOffline();
+  const offline = source && load === 'offline';
+  const shown = useMemo(() => (offline ? savedBanis(saved) : data), [offline, saved, data]);
+  return { data: shown, load: source ? load : 'ready', reload, source, offline };
+}
+
+// While the Library's recordings load, or when they could not be loaded: a clear note, with Try again on a failure.
+// Nothing once they are in (an empty answer is the screen's own empty note).
+export function RecordingsState({ rec, lang }: { rec: LibraryRecordings; lang: Lang }) {
+  if (rec.load === 'loading') return <StateNote kind="loading" body={tr('loadingRecordings', lang)} />;
+  if (rec.load === 'offline') return <StateNote art={EmptyOffline} kind="offline" title={tr('offlineTitle', lang)} body={tr('offlineBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
+  if (rec.load === 'error') return <StateNote art={EmptyOffline} kind="error" title={tr('loadFailed', lang)} body={tr('loadFailedBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
+  return null;
 }
 
 export function LibraryRows({ tracks }: { tracks: LibraryTrack[] }) {

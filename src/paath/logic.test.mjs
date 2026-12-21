@@ -6,8 +6,9 @@ import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
   BANI_NAMES, baniFolders, baniTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
-  timedSchedule, timesFit, totalMs, wordCount, youtubeId,
+  timedSchedule, timesFit, totalMs, wordCount, youtubeId, shownFolders,
 } from './logic.ts';
+import { parseBaniTracks, parseLibraryBanis, readerBaniTracks, savedBanis } from '../library/logic.ts';
 
 const require = createRequire(import.meta.url);
 const AP = require('../../backend/adminplay.js');
@@ -126,11 +127,11 @@ test('lineAt and a speed change keep the same line lit', () => {
   assert.equal(t, 2500);
 });
 
-test('wiring: switch off by default, Reader and bani screen use it, no audio is downloaded', () => {
-  assert.match(read('../content.tsx'), /feat_paath_audio: 'off'/);
+test('wiring: switch on by default (21 Dec 2026), Reader and bani screen use it, no audio is downloaded', () => {
+  assert.match(read('../content.tsx'), /feat_paath_audio: 'on'/);
   const server = read('../../backend/server.js');
   assert.match(server, /key: 'feat_paath_audio'/);
-  assert.doesNotMatch(server.match(/const MVP_ON = \[[^\]]*\]/)[0], /paath/);
+  assert.match(server.match(/const MVP_ON = \[[^\]]*\]/)[0], /'feat_paath_audio'/);
   const reader = read('../Reader.tsx');
   assert.match(reader, /useFollowAlong\(baniId, lines, audio\.tracks\.some\(\(x\) => x\.timed !== false\)\)/);
   assert.match(reader, /<FollowBar fa=\{fa\} \/>/);
@@ -206,6 +207,51 @@ test('titles: our clean name, else the BaniDB spelling without its (n) marks', (
   const listed = JSON.parse(readFileSync(new URL('../../backend/search-banis.json', import.meta.url), 'utf8')).banis;
   for (const b of listed) assert.ok(BANI_NAMES[b.id] && !/\(n\)|[a-z][A-Z]/.test(BANI_NAMES[b.id]), `English name for bani ${b.id}`);
   assert.equal(baniTitle(40, 'ghoReeaa'), 'Ghoriaan');
+});
+
+test('Paath audio screen: while recordings load or fail, no tile says "0 recordings"', () => {
+  const all = baniFolders([], { 4: 3 });
+  assert.ok(all.some((f) => f.baniId === 2 && f.count === 0), 'once the answer is in, an empty Nitnem bani is listed (truthfully 0)');
+  assert.deepEqual(shownFolders(all, false).map((f) => f.baniId), [4], 'before then, only banis that already have recordings');
+  assert.equal(shownFolders(all, true).length, all.length);
+});
+
+test('the reader and the "not added yet" note use the same tracks (offline copies included)', () => {
+  const online = parseBaniTracks([{ id: 'a', title: 'Jaap Sahib', artist: 'R', audioUrl: 'https://sikhlive.com/a.mp3', credit: 'C', timed: false }]);
+  const saved = [{ ...online[0], id: 's', file: 'file:///s.mp3', savedAt: 1, words: 'file:///s.json', bani: 4, size: 1 },
+    { ...online[0], id: 'n', file: 'file:///n.mp3', savedAt: 1, words: '', bani: 4, size: 1 }];
+  assert.deepEqual(readerBaniTracks('ready', online, saved, 4).map((t) => t.id), ['a']);
+  assert.deepEqual(readerBaniTracks('offline', online, saved, 4).map((t) => t.id), ['s'], 'without internet: the saved copy with timings');
+  assert.deepEqual(readerBaniTracks('offline', online, saved, 2), []);
+  assert.deepEqual(Object.keys(savedBanis(saved)), ['4']);
+  assert.deepEqual(savedBanis(saved)[4].map((t) => t.id), ['s']);
+});
+
+test('a part or a sung recording plays but is not followed by its length', () => {
+  const [whole, part] = parseBaniTracks([
+    { id: 'a', title: 'Sukhmani Sahib', audioUrl: 'https://sikhlive.com/a.mp3', timed: false },
+    { id: 'b', title: 'Sukhmani Sahib Part 2', audioUrl: 'https://sikhlive.com/b.mp3', timed: false, follow: false },
+  ]);
+  assert.ok(!('follow' in whole) && part.follow === false);
+  assert.deepEqual(Object.keys(parseLibraryBanis({ banis: [{ baniId: 31, tracks: [{ id: 'a', title: 'T', audioUrl: 'https://sikhlive.com/a.mp3' }] }, { baniId: 2, tracks: [] }] })), ['31']);
+  assert.match(read('../library/ReaderAudio.tsx'), /track\.timed === false && track\.follow !== false/);
+  assert.match(read('../library/ReaderAudio.tsx'), /readerBaniTracks\(load, online, saved/);
+});
+
+test('wiring: load state, Try again, and the Library as a source with Bani audio fix alone', () => {
+  const c = read('./components.tsx');
+  assert.match(c, /on\('library'\) \|\| on\('bani_audio_fix'\)/);
+  assert.match(c, /useLibraryBanis\(source\)/);
+  assert.match(c, /const library = libraryAudioOn\(on\) && baniId > 0/);
+  assert.match(c, /readerBaniTracks\(load, data, saved, baniId\)/);
+  assert.match(c, /onAction=\{rec\.reload\}/);
+  const index = read('../../app/paath/index.tsx'), folder = read('../../app/paath/bani.tsx');
+  for (const screen of [index, folder]) assert.match(screen, /<RecordingsState rec=\{rec\} lang=\{lang\} \/>/);
+  assert.match(index, /const empty = settled && /);
+  assert.match(index, /shownFolders\(/);
+  assert.match(folder, /rec\.load === 'ready' && \(!folder \|\| !folder\.count\)/);
+  // the server serves the bani list with Bani audio fix alone (backend/test.js checks it live)
+  assert.match(read('../../backend/server.js'), /parts\.length === 3 && parts\[2\] === 'banis'/);
 });
 
 let failed = 0;

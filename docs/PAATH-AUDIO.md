@@ -1,7 +1,8 @@
 # Paath audio (`feat_paath_audio`)
 
-Listen to a bani on its owner's official player, and follow its text line by line. Behind the switch
-`feat_paath_audio`, **off by default**, value `on` or `off` (a string, like the other switches). It is not an MVP switch.
+Listen to a bani on its owner's official player or from the Library, and follow its text line by line. Behind the switch
+`feat_paath_audio`, **on by default since 21 December 2026** (owner: features on once they work; it is in `MVP_ON` in
+backend/server.js and `DEFAULT_CONFIG` in src/content.tsx), value `on` or `off` (a string, like the other switches).
 
 **Audio is never downloaded, stored or proxied** by the server or the app. A row is only a link to the official page or
 player (SikhNet Play, Amritvela Trust, the reciter's official channel), with the reciter and the source named. The app
@@ -83,6 +84,48 @@ App settings has the switch; the Feature check page has a row for it (`/api/bani
   The Punjabi and Hindi labels (`TEXT` and `FOLDER_NAMES` in `src/paath/logic.ts`) are **needs review** until a Punjabi
   and a Hindi speaker have read them.
 
+## How recordings are found
+
+A bani's recordings come from two places, and the Paath audio screen, its bani folders, the reader's audio bar and the
+"Audio for this bani is not added yet" note all read the same lists:
+
+1. **Official links**: the approved rows of the dashboard list Paath audio (above), by their `baniId`.
+2. **The Library** (SikhLive.com audio): `GET /api/library/banis` (every bani with a recording) and
+   `GET /api/library/bani/:baniId/tracks` (one bani, what the reader plays). Both are served while the Library screen
+   (`feat_library`) is on, **or** with Bani audio fix (`feat_bani_audio_fix`) alone; the app asks for them on the same
+   condition (`libraryAudioOn` in `src/paath/components.tsx`). For each bani, in this order:
+   - tracks whose word timings follow the bani (the alignment job's `[BaniDB bani N]` tag or the bani's name);
+   - with Bani audio fix on, Approved tracks under the heading **Nitnem and Paths** whose title names the bani
+     (`matchTitle` in `backend/baniaudio.js`), whole readings first, then parts and sung ones;
+   - with Bani audio fix on, the recordings the owner attached in the dashboard (Approved, proof kept).
+
+**Title matching** (`backend/baniaudio.js`, tested with many real title shapes in `backend/baniaudio.test.js`). The title
+is lower-cased, its punctuation and a leading track number taken out. It matches a bani when one of that bani's
+spellings stands in it as whole words, anywhere: Japji / Jap Ji / Japuji / Japjee (2), Jaap / Jaap Sahib / Jap Sahib (4),
+Tav Prasad / Tva Prasaad / Twaprasad Savaiye (6; with "Deenan" the other set, 7), Chaupai / Choupaee / Chaupayee /
+Benti Chaupai (9), Anand Sahib / Anandu (10), Rehras / Rehraas / Rahiras / Sodar Rehras (21), Kirtan Sohila / Sohilaa /
+Keertan Shoila (23), Sukhmani (31), Akal Ustat (29; with Chaupai, 8), Asa di Vaar (90) and Ardas (24). A reciter, a year
+or "Part 2" around the name does not stop the match. It never guesses:
+
+- a title naming two different banis (a Nitnem compilation, "Anand Sahib & Ardas") matches none;
+- katha, viakhya, arth, steek, santhya, a lesson, an intro or a simran is not a reading of the bani: none (the album is
+  checked for these words too);
+- "Anand" needs "Sahib" (or "Anandu"): "Anandpur Sahib", "Anand Karaj" and a reciter named Anand never match;
+- "Jaap" (two a's) is Jaap Sahib and "Jap Ji" is Japji; a bare "Jaap" counts only at the start of the title or before
+  Sahib or Ji, so "Mool Mantar Jaap" and "Waheguru Jaap" never match; "Savaiye" alone (33 Savaiye, Sri Mukhvak Savaiye)
+  is not Tav-Prasad Savaiye; "Akal Ustat Chaupai" is not Benti Chaupai;
+- a title that is only a part ("Part 2", "02") takes the bani from its album, and nothing else does.
+
+A part of a bani (Part, Side, Vol, Ashtpadi, Pauris, a trailing 1 or 2), a sung one (Kirtan, Classical; "Kirtan Sohila"
+is the bani's name), Asa di Vaar and Ardas come with `follow: false`: they play, but the reader does not move the text
+along by the recording's length, since that length says nothing about where the reading is.
+
+**On the screen.** While the Library's lists load, the screen says so and no tile says "0 recordings"; without internet
+or on a bad answer it says that plainly with **Try again** (without internet the copies saved for offline are listed and
+still play). "Not added yet" shows only once both places have answered and neither has a recording of the bani. The
+note under a bani's text counts the same tracks the reader's audio bar has (`readerBaniTracks` in
+`src/library/logic.ts`), saved copies included, so it never shows beside a player that has tracks.
+
 ## Local audio tools
 
 There are none in this feature. Any tool written later that works on local audio files (for example to make line times)
@@ -96,5 +139,7 @@ text in the reader, from BaniDB.
 ## Tests
 
 `npm run test:paath`: `backend/paathaudio.test.js` (fields, checks, public view, seed, Play / Preview / Approve, the
-endpoints) and `src/paath/logic.test.mjs` (folders, cleaning, YouTube rule shared with the dashboard, karaoke choice,
-pace and timing schedules, wiring, no download code). The Feature check row is covered by `backend/adminpreview.test.js`.
+endpoints, on by default) and `src/paath/logic.test.mjs` (folders, cleaning, YouTube rule shared with the dashboard,
+karaoke choice, pace and timing schedules, the load and error states, the reader and the note reading the same tracks,
+wiring, no download code). Title matching: `backend/baniaudio.test.js`. `/api/library/banis` with the Library on and
+off, and with Bani audio fix on and off: `backend/test.js`. The Feature check row is covered by `backend/adminpreview.test.js`.
