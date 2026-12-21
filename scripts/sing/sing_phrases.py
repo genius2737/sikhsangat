@@ -450,9 +450,9 @@ def text_decode(heard, ours, line_of, first_of_line, line_cost=None, after=None)
     while back[j][w] is not None:
         pj, pa, kind, q = back[j][w]
         if kind == 'pair':
-            got += [(w, True, q), (w - 1, True, q)]
+            got += [(w, True, q, pj), (w - 1, True, q, pj)]
         elif kind is not None:
-            got.append((w, kind, q))
+            got.append((w, kind, q, pj if kind else None))
         j, w = pj, pa
     natural = lambda x, y: text_move(x, y, line_of, first_of_line, index_in_line) >= T_PREV_LINE
     in_lines = {}
@@ -460,9 +460,11 @@ def text_decode(heard, ours, line_of, first_of_line, line_cost=None, after=None)
         in_lines.setdefault(ours[b], set()).add(line_of[b])
     telling = [len(in_lines[ours[b]]) < 3 for b in range(W)]  # ਕੋਈ, ਤੂ, ਹਮ stand in many lines: they say which line little
     got = sure_runs(list(reversed(got)), line_of, natural, after, telling)
-    sure = sum(1 for _, k, q in got if k and q >= GOOD_ALIKE)
-    out = [(w, k) for w, k, _ in got]
-    return out, sure, (total / max(1, J)) if out else -9.0
+    sure = sum(1 for e in got if e[1] and e[2] >= GOOD_ALIKE)
+    out = [(e[0], e[1]) for e in got]
+    # For each word, the heard word it was surely matched to (to compare the two timings), or None.
+    heard_at = [e[3] if e[1] and e[2] >= GOOD_ALIKE else None for e in got]
+    return out, sure, ((total / max(1, J)) if out else -9.0), heard_at
 
 
 def sure_runs(got, line_of, natural, after=None, telling=None):
@@ -479,8 +481,8 @@ def sure_runs(got, line_of, natural, after=None, telling=None):
         cur.append(e)
     if cur:
         runs.append(cur)
-    n_sure = [sum(1 for _, k, q in r if k and q >= GOOD_ALIKE) for r in runs]
-    n_telling = [sum(1 for w, k, q in r if k and q >= GOOD_ALIKE and (telling is None or telling[w])) for r in runs]
+    n_sure = [sum(1 for e in r if e[1] and e[2] >= GOOD_ALIKE) for r in runs]
+    n_telling = [sum(1 for e in r if e[1] and e[2] >= GOOD_ALIKE and (telling is None or telling[e[0]])) for r in runs]
     whole = [(r[0][0] == 0 or line_of[r[0][0] - 1] != line_of[r[0][0]]) and
              (r[-1][0] + 1 >= len(line_of) or line_of[r[-1][0] + 1] != line_of[r[-1][0]]) for r in runs]
     kept = [t >= 2 or (t >= 1 and n >= 2) for t, n in zip(n_telling, n_sure)]
@@ -500,7 +502,7 @@ def sure_runs(got, line_of, natural, after=None, telling=None):
 
 def keep_piece(decoded, heard, p0, p1):
     """Whether a stretch was Gurbani sung, not noise: enough of what Whisper heard matched for sure, at a pace people sing."""
-    seq, sure, per_word = decoded
+    seq, sure, per_word = decoded[:3]
     if not seq or not heard:
         return False
     if len(heard) / max(0.1, p1 - p0) > MAX_WORDS_PER_S:
@@ -556,17 +558,22 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
             cut = (lo + int(np.argmin(rms[lo:hi]))) / FPS
             pieces.append((a0, cut)); a0 = cut
         pieces.append((a0, b0))
-    found, after = [], None
+    found, after, second = [], None, []
     for p0, p1 in pieces:
         a, b = max(0.0, p0 - 0.3), min(len(y) / SR, p1 + 0.3)
         clip = y[int(a * SR):int(b * SR)]
-        segs, _ = whisper.transcribe(clip, language='pa', beam_size=5, vad_filter=False, condition_on_previous_text=False)
+        segs, _ = whisper.transcribe(clip, language='pa', beam_size=5, vad_filter=False, condition_on_previous_text=False,
+                                     word_timestamps=True)
+        segs = list(segs)
         text = ' '.join(x.text.strip() for x in segs)
-        heard = [roman(x) for x in text.split() if any('\u0a00' <= c <= '\u0a7f' for c in x)]
+        # Each heard word with when Whisper heard it start: a second timing, made another way, to check the aligner by.
+        hw = [(x.word.strip(), x.start) for sg in segs for x in (sg.words or [])]
+        hw = [(w, t) for w, t in hw if any('\u0a00' <= c <= '\u0a7f' for c in w)]
+        heard = [roman(w) for w, _ in hw]
         if not heard:
             continue
         decoded = text_decode(heard, ours, line_of, first_of_line, [l['_cost'] for l in lines], after)
-        seq, sure, per_word = decoded
+        seq, sure, per_word, heard_at = decoded
         # Noise ("ਮੀਰੀ ਮੀਰੀ", a made-up rush of words) is left out: too little of it matched a Gurbani word for sure.
         if not keep_piece(decoded, heard, p0, p1):
             print(f'  heard {p0:7.2f}-{p1:7.2f}: {text}  ->  left out (sure {sure} of {len(heard)}, {per_word:.2f})', flush=True)
@@ -576,8 +583,14 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
         if not got:
             continue
         after = seq[-1][0]
-        for (w, was_heard), (s0, e0, sc) in zip(seq, got):
+        for (w, was_heard), (s0, e0, sc), j in zip(seq, got, heard_at):
+            if j is not None:
+                second.append((a + s0) - (a + hw[j][1]))
             found.append((w, a + s0, a + e0, sc if was_heard else min(sc, 0.3)))
+    if second:
+        d = np.abs(np.array(second))
+        print(f'SECOND words {len(d)} median {np.median(d):.2f} s, 90% within {np.percentile(d, 90):.2f} s, '
+              f'95% within {np.percentile(d, 95):.2f} s (aligner start against where Whisper heard the same word start)', flush=True)
     return lines, words, line_of, index_in_line, found
 
 
@@ -586,14 +599,14 @@ def selftest():
     # Heard: "tu saagaro tu saagro ratanaa garo" (a repeat, a word heard as two), then the next line.
     ours = ['tuu', 'saagaro', 'ratanaagaro', 'saar', 'na']
     lo, fl = [0, 0, 0, 1, 1], [True, False, False, True, False]
-    got, _, _ = text_decode(['tu', 'saagaro', 'tu', 'saagro', 'ratanaa', 'garo', 'saar', 'na'], ours, lo, fl)
+    got, *_ = text_decode(['tu', 'saagaro', 'tu', 'saagro', 'ratanaa', 'garo', 'saar', 'na'], ours, lo, fl)
     assert [w for w, _ in got] == [0, 1, 0, 1, 2, 3, 4], got
     # Two Gurbani words heard as one ("prabhdaati"), and a half line sung on its own (from its third word).
     ours2 = ['kari', 'kirapaa', 'karahu', 'prabh', 'daati', 'ham', 'maile', 'tum', 'uujal']
     lo2, fl2 = [0, 0, 0, 0, 0, 1, 1, 1, 1], [True, False, False, False, False, True, False, False, False]
-    got, _, _ = text_decode(['kar', 'kiirapaa', 'karo', 'parabadaat'], ours2, lo2, fl2)
+    got, *_ = text_decode(['kar', 'kiirapaa', 'karo', 'parabadaat'], ours2, lo2, fl2)
     assert [w for w, _ in got] == [0, 1, 2, 3, 4], got
-    got, _, _ = text_decode(['tum', 'ujal'], ours2, lo2, fl2)
+    got, *_ = text_decode(['tum', 'ujal'], ours2, lo2, fl2)
     assert [w for w, _ in got] == [7, 8], got
     # Three words: "ab" "cd" (line 0) and "ef" (line 1); tokens 1..6. The fake singer sings ab cd, then ab again, then ef.
     toks = [[1, 2], [3, 4], [5, 6]]
