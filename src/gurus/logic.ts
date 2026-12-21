@@ -122,6 +122,17 @@ export function eventGuru(title: string): { kind: string; name: string } | null 
   return kind && name ? { kind, name } : null;
 }
 
+// One Guru's name as a key for matching: honorifics dropped, a note in brackets dropped ("Guru Har Rai Sahib Ji (from
+// Guru Hargobind Sahib Ji)" is Guru Har Rai's), and spaces ignored so "Harkrishan" / "Har Krishan" and "Hargobind" /
+// "Har Gobind" are the same Guru. The ten keys stay apart (guruharrai, guruharkrishan, guruhargobind...). Text that
+// names more than one person ("Guru Har Krishan Sahib Ji and Guru Tegh Bahadur Sahib Ji") is nobody's, so a day or a
+// place is never put on the wrong Guru's page.
+export function guruKey(name: string): string {
+  const plain = name.replace(/\([^)]*\)/g, ' ');
+  if (namesIn(plain).length !== 1) return '';
+  return nameKey(plain).replace(/\s+/g, '');
+}
+
 type DatedEvent = { id: string; title: string };
 export type GuruDay<E> = { event: E; kind: string; date: Date; past: boolean };
 
@@ -133,12 +144,12 @@ export function guruDays<E extends DatedEvent>(
   g: Guru, events: E[], now: Date,
   occurs: (e: E, from: Date) => Date | null, dateOf: (e: E) => Date | null,
 ): GuruDay<E>[] {
-  const key = nameKey(g.name);
+  const key = guruKey(g.name);
   if (!key) return [];
   const best = new Map<string, GuruDay<E>>();
   for (const e of events) {
     const m = eventGuru(e.title);
-    if (!m || nameKey(m.name) !== key) continue;
+    if (!m || guruKey(m.name) !== key) continue;
     const next = occurs(e, now);
     const row: GuruDay<E> | null = next ? { event: e, kind: m.kind, date: next, past: false }
       : (() => { const d = dateOf(e); return d ? { event: e, kind: m.kind, date: d, past: true } : null; })();
@@ -158,8 +169,8 @@ export function namesIn(text: string): string[] {
 
 // The historical Gurdwaras whose Guru field names this Guru, in the list's own order.
 export function gurdwarasOf<T extends { guru: string }>(g: Guru, list: T[]): T[] {
-  const key = nameKey(g.name);
-  return key ? list.filter((p) => namesIn(p.guru).some((n) => nameKey(n) === key)) : [];
+  const key = guruKey(g.name);
+  return key ? list.filter((p) => namesIn(p.guru.replace(/\([^)]*\)/g, ' ')).some((n) => guruKey(n) === key)) : [];
 }
 
 // YYYY-MM-DD in local time, for the Calendar's `date` link.

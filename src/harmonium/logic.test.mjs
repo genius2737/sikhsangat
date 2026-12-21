@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { experience } from '../learn/logic.ts';
 import {
   BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
-  airAfter, beatMs, blackKeyNames, cleanEvents, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
+  airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
   lessonProgress, markLesson, matchPassed, midiOf, nextBeat, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
   pumpAir, recordPiece, schedule, stepsOf, taalBeats, taalOf, timingWindow, toExercises, toLessons, toMelodies, westernName,
 } from './logic.ts';
@@ -313,6 +313,14 @@ test('every black key says komal or tivra, and its name for a screen reader says
   // The drawn keyboard marks tivra Ma with the line above, never a dot (a dot means the high octave)
   const tutor = readFileSync(new URL('./tutor.tsx', import.meta.url), 'utf8');
   assert.ok(!tutor.includes("'˙'"), 'no dot for tivra');
+  // ... and, as docs/HARMONIUM.md says, a dot above for the high octave and below for the low one, as on the keyboard
+  assert.match(tutor, /l\.octave === 'taar' \|\| l\.octave === 'ati-taar'/, 'high-octave dot on the drawing');
+  assert.match(tutor, /l\.octave === 'mandra'/, 'low-octave dot on the drawing');
+  assert.equal(drawnName(MIDDLE_SA), 'Sa');
+  assert.equal(drawnName(MIDDLE_SA + 12), 'high Sa');
+  assert.equal(drawnName(MIDDLE_SA + 18), 'high tivra Ma');
+  assert.equal(drawnName(MIDDLE_SA - 11), 'low komal Re');
+  assert.equal(drawnName(MIDDLE_SA + 6), 'tivra Ma');
 });
 
 console.log(`${n} harmonium tests passed`);

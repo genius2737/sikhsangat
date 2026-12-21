@@ -10,7 +10,7 @@ import * as audio from './audio';
 import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
 import { useHarmonium } from './hooks';
 import { KEY_COLORS } from './Keyboard';
-import { blackKeyNames, drawRange, isBlack, keyLabel, markWord, MIDDLE_SA, midiOf, parseSargam, schedule, swaraName } from './logic';
+import { blackKeyNames, drawnName, drawRange, isBlack, keyLabel, markWord, MIDDLE_SA, midiOf, parseSargam, schedule } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 import { DEBUG } from '@/debug';
 
@@ -59,6 +59,7 @@ export function useDemo() {
 // ---------- the drawn keyboard ----------
 // Whole octaves from Sa. Lit keys are soft gold with their name; the key sounding during Listen is navy.
 const NOW = KEY_COLORS.inkOnWhite;
+const dot = (color: string) => <View style={{ width: 5, height: 5, borderRadius: radius.round, backgroundColor: color }} />;
 export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | null; x: Experience }) {
   const t = useTheme();
   const ct = useChrome();
@@ -70,7 +71,7 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
   const h = Math.round(Math.min(170, Math.max(110, whiteW * 3.4)) * Math.min(x.textScale, 1.2));
   const lit = (k: number) => keys.includes(k);
   const on = (k: number) => !!now && now.includes(k);
-  const names = keys.map(swaraName).join(', ');
+  const names = keys.map(drawnName).join(', ');
   let white = 0;
   const rects = list.map((k) => {
     const black = isBlack(k);
@@ -84,12 +85,16 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
     const word = black && whiteW * 0.6 >= 40 ? markWord(l) : '';
     return (
       <>
+      {/* As on the playable keyboard and in the notation key: a dot above for the high octave (two for the top one),
+          a short line above for tivra Ma, a dot below for the low octave. */}
+      {l.octave === 'taar' || l.octave === 'ati-taar' ? <View style={{ flexDirection: 'row', gap: 2, marginBottom: 2 }}>{dot(ink)}{l.octave === 'ati-taar' ? dot(ink) : null}</View> : null}
       {l.tivra ? <View style={{ width: 2, height: 6, backgroundColor: ink, marginBottom: 2 }} /> : null}
       {word ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, color: ink, fontSize: 12 }}>{word}</Text> : null}
       <Text allowFontScaling={false} numberOfLines={1}
         style={{ fontFamily: fonts.bold, color: ink, fontSize: Math.max(10, Math.min(black ? 13 : 17, whiteW * (black ? 0.32 : 0.42))), textDecorationLine: l.komal ? 'underline' : 'none' }}>
         {l.text}
       </Text>
+      {l.octave === 'mandra' ? <View style={{ marginTop: 2 }}>{dot(ink)}</View> : null}
       </>
     );
   };

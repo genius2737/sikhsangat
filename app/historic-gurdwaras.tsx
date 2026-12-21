@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, Pill, type, useTheme } from '@/ui';
@@ -35,6 +35,11 @@ export default function HistoricGurdwaras() {
   };
   const inCountry = useMemo(() => filterHistoric(all, '', country), [all, country]);
   const scoped = useScoped('gurdwaras', inCountry, TEXT_OF.gurdwara);
+  // Words left in the search box from an earlier visit would hide the Gurdwara a Guru's page asked for: clear them,
+  // once, as the page opens (words typed afterwards are the person's own search).
+  useEffect(() => {
+    if (openId && scoped.active && !scoped.shown.some((g) => g.id === openId)) scoped.setQuery('');
+  }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   const old = useMemo(() => searchAny(three, q, (s) => filterHistoric(all, s, country)), [three, all, q, country]);
   const list = scoped.on ? scoped.shown : old;
   return (

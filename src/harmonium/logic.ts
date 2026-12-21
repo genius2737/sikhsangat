@@ -514,6 +514,11 @@ export function swaraName(key: number): string {
   const sw = swaraOf(key);
   return `${sw.komal ? 'komal ' : sw.tivra ? 'tivra ' : ''}${sw.name}`;
 }
+// A key of the drawn keyboard for a screen reader: "high Sa", "komal Re", "low tivra Ma" (the middle octave needs no word).
+export function drawnName(key: number): string {
+  const o = octaveOf(key);
+  return `${o === 'madhya' ? '' : `${OCTAVE_LABEL[o]} `}${swaraName(key)}`;
+}
 // The lit black keys of a drawing, named in full and once each, lowest first: ["komal Re", "tivra Ma"].
 export function blackKeyNames(keys: number[]): string[] {
   const seen = new Set<string>();

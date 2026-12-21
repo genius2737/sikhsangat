@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dateInYear, linkedDay, nextOccurrence, toEvents } from '../calendar/logic.ts';
 import { toHistoric } from '../review/logic.ts';
-import { TIMELINE, eventGuru, guruDays, gurdwarasOf, isoDay, labelBox, labelLayout, namesIn, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
+import { TIMELINE, eventGuru, guruDays, guruKey, gurdwarasOf, isoDay, labelBox, labelLayout, namesIn, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
 const list = toGurus(read('gurus'));
@@ -163,5 +163,39 @@ test('historical Gurdwaras: listed under every Guru their Guru field names, and 
   // Places named after the Sahibzade or the Chali Mukte are not put on a Guru's page
   const others = places.filter((p) => !list.some((g) => gurdwarasOf(g, places).includes(p)));
   assert.ok(others.length >= 3 && others.every((p) => !/^Guru /.test(p.guru)), others.map((p) => p.guru).join('; '));
+});
+test('Har Rai, Har Krishan and Hargobind never take each other\'s days or places; rows naming two Gurus go to nobody', () => {
+  const now = new Date(2026, 11, 21);
+  const row = (id, title) => ({ id, title, month: 6, day: 1, year: null });
+  const live = [
+    row('a', 'Gurgaddi: Guru Har Rai Sahib Ji (from Guru Hargobind Sahib Ji)'),
+    row('b', 'Jyoti Jot: Guru Harkrishan Ji'),
+    row('c', 'Prakash Purab: Guru Har Gobind Sahib'),
+    row('d', 'Gurgaddi: Guru Har Krishan Sahib Ji and Guru Tegh Bahadur Sahib Ji'),
+    row('e', 'Gurgaddi: Guru Har Rai Sahib Ji, Guru Hargobind Sahib Ji'),
+    row('f', 'Shaheedi: Guru Har'),
+  ];
+  const ids = (gid) => guruDays(byId(gid), live, now, nextOccurrence, lastOf).map((x) => x.event.id);
+  assert.deepEqual(ids('g7'), ['a'], 'Guru Har Rai: only the row naming him alone');
+  assert.deepEqual(ids('g8'), ['b'], 'Guru Har Krishan: "Harkrishan" is his');
+  assert.deepEqual(ids('g6'), ['c'], 'Guru Hargobind: "Har Gobind" is his');
+  assert.deepEqual(ids('g9'), [], 'a Gurgaddi row naming two Gurus is not put on either page');
+  const keys = list.map((g) => guruKey(g.name));
+  assert.equal(new Set(keys).size, 10, keys.join(' '));
+  assert.ok(keys.every(Boolean));
+  assert.equal(guruKey('Guru Ram Das Ji and Guru Arjan Dev Ji'), '');
+  const two = [{ id: 'p', guru: 'Guru Hargobind Sahib Ji and Guru Har Rai Sahib Ji' }, { id: 'q', guru: 'Guru Har Rai Sahib Ji (with Guru Hargobind Sahib Ji)' }];
+  assert.deepEqual(gurdwarasOf(byId('g6'), two).map((p) => p.id), ['p']);
+  assert.deepEqual(gurdwarasOf(byId('g7'), two).map((p) => p.id), ['p', 'q']);
+  assert.deepEqual(gurdwarasOf(byId('g8'), two), []);
+});
+test('the historical Gurdwaras page opens the place a Guru page asked for, even with old words in its search box', () => {
+  const src = readFileSync(new URL('../../app/historic-gurdwaras.tsx', import.meta.url), 'utf8');
+  assert.match(src, /useState<string \| null>\(typeof openId === 'string' && openId \? openId : null\)/, 'opens with that place shown');
+  assert.match(src, /if \(openId && scoped\.active && !scoped\.shown\.some\(\(g\) => g\.id === openId\)\) scoped\.setQuery\(''\);\n  \}, \[openId\]\)/, 'clears a remembered search that hides it, once');
+  const guru = readFileSync(new URL('../../app/guru/[id].tsx', import.meta.url), 'utf8');
+  assert.match(guru, /pathname: '\/historic-gurdwaras', params: \{ open: p\.id \}/);
+  assert.match(guru, /pathname: '\/calendar', params: \{ date: isoDay\(d\.date\) \}/);
+  assert.match(guru, /useFocusEffect\(useCallback\(\(\) => \{ setSeen/, 'dates are worked out again when the page comes back into view');
 });
 console.log(`${n} tests passed`);

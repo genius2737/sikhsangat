@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router, useLocalSearchParams, Stack } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, Stack } from 'expo-router';
 import { Button, GText, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
@@ -64,6 +64,9 @@ export default function Guru() {
   const events = useEvents();
   const historic = useSection('historic_gurdwaras');
   const places = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
+  // Drawn again each time the page comes back into view, so a Gurpurab that has passed meanwhile moves to its next date.
+  const [, setSeen] = useState(0);
+  useFocusEffect(useCallback(() => { setSeen((v) => v + 1); }, []));
   const header = <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.reader } }} />;
   const index = gurus.findIndex((x) => x.id === id);
   const g = gurus[index];
