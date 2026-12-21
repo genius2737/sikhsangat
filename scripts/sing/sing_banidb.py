@@ -2,7 +2,7 @@ r"""Lines a ragi sings that the line timing file leaves out, as exact BaniDB tex
 shabads, and lines found by their first letters (samples/queries/<id>.txt, one search a line, e.g. an opening line
 from another shabad). Writes samples/extra/<id>.json for sing_phrases.py --extra.
 
-usage:  python ci_banidb.py --timing <timing.json> --id <track id> --out <extra.json>
+usage:  python sing_banidb.py --timing <timing.json> --id <track id> --out <extra.json> [--queries <folder>]
 """
 import argparse
 import json
@@ -45,6 +45,7 @@ def first_letters(line):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--timing', required=True); ap.add_argument('--id', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--queries', default=os.path.join(HERE, 'samples', 'queries'))
     a = ap.parse_args()
     timing = json.load(open(a.timing, encoding='utf-8'))
     have = {l['id'] for l in timing.get('lines', [])}
@@ -62,7 +63,7 @@ def main():
             first = False
             if vid not in have:
                 extra.append({'id': vid, 'gur': gur.strip(), 'why': why}); have.add(vid)
-    qf = os.path.join(HERE, 'samples', 'queries', f'{a.id}.txt')
+    qf = os.path.join(a.queries, f'{a.id}.txt')
     for q in (open(qf, encoding='utf-8').read().split() if os.path.exists(qf) else []):
         found = None
         for st in (1, 0):

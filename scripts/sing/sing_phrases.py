@@ -243,7 +243,7 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=(), aligner=None, wh
     lines = [dict(l, _cost=0.0) for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
     # Lines found by a search (an opening line) cost nothing more; other lines of the shabad a little more to start.
     lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith(('search', 'first', 'rahao')) else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
-    lines = [l for l in lines if not heading(l['gur'])]
+    lines = in_bani_order([l for l in lines if not heading(l['gur'])])
     if whisper is not None:
         lines, words, line_of, index_in_line, found = build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper)
         return finish(lines, words, line_of, index_in_line, found, timing, y, 'Whisper large-v3 hears the words of each stretch; they are matched to the Gurbani words (repeats and line moves); MMS_FA times each word on the Demucs voice')
@@ -322,7 +322,32 @@ EXTRA_HEARD = -1.5       # a word Whisper heard that is no Gurbani word here (a 
 
 # What Whisper hears says which words; these move costs only break ties, so they are gentler than the sound-only ones.
 T_NEXT_LINE, T_SKIP_ONE, T_REPEAT_LINE, T_BACK_IN_LINE, T_LINE_START, T_MID_LINE, T_OTHER_LINE = -0.5, -1.5, -1.0, -1.5, -2.0, -2.5, -1.5
+T_SPLIT = -0.6           # Whisper splitting one word in two, or running two together: it happens, but less often than not
+T_SAME_WORD = -2.5       # the same word again at once: singers hold a word, they rarely say it twice
+T_PREV_LINE = -1.0       # back to the start of the line before (a couplet sung line A, line B, line A again)
 MIN_ALIKE = 0.5          # a stretch whose heard words match the Gurbani words less than this on average is left out
+LOW_ALIKE = 0.35         # a heard word less alike than this is never taken for a Gurbani word (it is a vocable or noise)
+GOOD_ALIKE = 0.55        # a heard word at least this alike is a sure match; a stretch needs two of them (or one strong one)
+MAX_WORDS_PER_S = 5.0    # Whisper "hearing" more words a second than anyone sings is making them up
+
+
+def sung_words(gur):
+    """The words of a line that are sung: all of them but a closing ਰਹਾਉ, which marks the refrain and is not sung.
+    It is the last word, so the place of every other word in the line is unchanged."""
+    ws = split_words(gur)
+    if ws and ws[-1].split()[0].strip('॥੦੧੨੩੪੫੬੭੮੯') == 'ਰਹਾਉ':
+        ws = ws[:-1]
+    return ws
+
+
+def in_bani_order(lines):
+    """The lines in the order they stand in Gurbani (BaniDB verse ids count up through it), so "the next line" means the
+    next line of the shabad and not the next one found. Lines without a number keep their place, after the others."""
+    def key(il):
+        i, l = il
+        v = str(l.get('id', ''))
+        return (0, int(v), i) if v.isdigit() else (1, 0, i)
+    return [l for _, l in sorted(enumerate(lines), key=key)]
 
 
 def text_move(a, b, line_of, first_of_line, index_in_line):
@@ -333,32 +358,54 @@ def text_move(a, b, line_of, first_of_line, index_in_line):
             return T_SKIP_ONE
         if first_of_line[b]:
             return T_REPEAT_LINE
-        if b <= a:
+        if b == a:
+            return T_SAME_WORD
+        if b < a:
             return T_BACK_IN_LINE
     elif first_of_line[b]:
-        return T_NEXT_LINE if line_of[b] == line_of[a] + 1 else T_LINE_START
+        ends_line = a + 1 >= len(line_of) or line_of[a + 1] != line_of[a]
+        if not ends_line:
+            return T_LINE_START  # singers finish a line before the next; leaving one halfway is rare
+        if line_of[b] == line_of[a] + 1:
+            return T_NEXT_LINE
+        if line_of[b] == line_of[a] - 1:
+            return T_PREV_LINE
+        return T_LINE_START
     return T_MID_LINE
 
 
 def alike(a, b):
+    """How alike two Latin spellings sound, 0 to 1. A short word inside a long one ("haan" in "saphaldarasanu") shares
+    its letters but not its sound, so the ratio is scaled down when one is less than half as long as the other."""
     import difflib
-    return difflib.SequenceMatcher(None, a, b).ratio()
+    if not a or not b:
+        return 0.0
+    r = difflib.SequenceMatcher(None, a, b).ratio()
+    return r * min(1.0, math.sqrt(min(len(a), len(b)) / max(len(a), len(b)) / 0.5))
 
 
-def text_decode(heard, ours, line_of, first_of_line, line_cost=None):
+def text_decode(heard, ours, line_of, first_of_line, line_cost=None, after=None):
     """heard: Latin spellings of the words Whisper heard, in order; ours: Latin spellings of the Gurbani words.
-    Returns the Gurbani words sung, in order: [(word index, heard: bool)], and how alike they were on average."""
+    after: the Gurbani word the stretch before ended on (a stretch usually goes on from there), or None.
+    Returns the Gurbani words sung, in order, [(word index, heard: bool)], how many were heard as sure matches, and the
+    average score per heard word."""
     J, W = len(heard), len(ours)
     index_in_line = [0] * W
     for b in range(1, W):
         index_in_line[b] = index_in_line[b - 1] + 1 if line_of[b] == line_of[b - 1] else 0
     # A line the timings never found sung costs a little more to enter (line_cost < 0 for those).
     extra = [(T_OTHER_LINE if line_cost is not None and line_cost[line_of[b]] < 0 else 0.0) for b in range(W)]
-    start = [(0.0 if first_of_line[b] else T_MID_LINE) + extra[b] for b in range(W)]
     move = [[text_move(a, b, line_of, first_of_line, index_in_line) + (extra[b] if line_of[a] != line_of[b] else 0.0) for b in range(W)] for a in range(W)]
-    sim = [[3.0 * (alike(ours[b], heard[j]) - MATCH_AT) for b in range(W)] for j in range(J)]
-    sim2 = [[3.0 * (alike(ours[b], heard[j] + heard[j + 1]) - MATCH_AT) for b in range(W)] for j in range(J - 1)]
-    joined = [[3.0 * (alike(ours[b] + ours[b + 1], heard[j]) - MATCH_AT) if b + 1 < W else -9.0 for b in range(W)] for j in range(J)]
+    start = [(0.0 if first_of_line[b] else T_MID_LINE) + extra[b] for b in range(W)]
+    if after is not None and 0 <= after < W:
+        # Going on from where the singing was is at least as likely as starting afresh.
+        start = [max(start[b], move[after][b]) for b in range(W)]
+
+    def score(x):
+        return 3.0 * (x - MATCH_AT) if x >= LOW_ALIKE else None
+    al = [[alike(ours[b], heard[j]) for b in range(W)] for j in range(J)]
+    al2 = [[alike(ours[b], heard[j] + heard[j + 1]) for b in range(W)] for j in range(J - 1)]
+    alj = [[alike(ours[b] + ours[b + 1], heard[j]) if b + 1 < W else 0.0 for b in range(W)] for j in range(J)]
     NEGV = -1e9
     best = [[NEGV] * (W + 1) for _ in range(J + 1)]   # best[j][w]: j heard words used, Gurbani word w last (W: none yet)
     back = [[None] * (W + 1) for _ in range(J + 1)]
@@ -369,7 +416,7 @@ def text_decode(heard, ours, line_of, first_of_line, line_cost=None):
             if best[j][a] > NEGV and a + 1 < W and line_of[a + 1] == line_of[a]:
                 v = best[j][a] + NOT_HEARD
                 if v > best[j][a + 1]:
-                    best[j][a + 1] = v; back[j][a + 1] = (j, a, False)
+                    best[j][a + 1] = v; back[j][a + 1] = (j, a, False, 0.0)
         if j == J:
             break
         for a in range(W + 1):
@@ -377,33 +424,93 @@ def text_decode(heard, ours, line_of, first_of_line, line_cost=None):
                 continue
             v = best[j][a] + EXTRA_HEARD  # a heard word that is no Gurbani word here
             if v > best[j + 1][a]:
-                best[j + 1][a] = v; back[j + 1][a] = (j, a, None)
+                best[j + 1][a] = v; back[j + 1][a] = (j, a, None, 0.0)
             for b in range(W):
                 m = start[b] if a == W else move[a][b]
-                v = best[j][a] + m + sim[j][b]
-                if v > best[j + 1][b]:
-                    best[j + 1][b] = v; back[j + 1][b] = (j, a, True)
+                sc = score(al[j][b])
+                if sc is not None:
+                    v = best[j][a] + m + sc
+                    if v > best[j + 1][b]:
+                        best[j + 1][b] = v; back[j + 1][b] = (j, a, True, al[j][b])
                 if j + 1 < J:  # one Gurbani word heard as two (ਠਾਕ ਰੋ for ਠਾਕੁਰੋ)
-                    v = best[j][a] + m + sim2[j][b]
-                    if v > best[j + 2][b]:
-                        best[j + 2][b] = v; back[j + 2][b] = (j, a, True)
+                    sc = score(al2[j][b])
+                    if sc is not None:
+                        v = best[j][a] + m + sc + T_SPLIT
+                        if v > best[j + 2][b]:
+                            best[j + 2][b] = v; back[j + 2][b] = (j, a, True, al2[j][b])
                 if b + 1 < W and line_of[b + 1] == line_of[b]:  # two Gurbani words heard as one (ਪਰਬਦਾਤ for ਪ੍ਰਭ ਦਾਤਿ)
-                    v = best[j][a] + m + joined[j][b]
-                    if v > best[j + 1][b + 1]:
-                        best[j + 1][b + 1] = v; back[j + 1][b + 1] = (j, a, 'pair')
+                    sc = score(alj[j][b])
+                    if sc is not None:
+                        v = best[j][a] + m + sc + T_SPLIT
+                        if v > best[j + 1][b + 1]:
+                            best[j + 1][b + 1] = v; back[j + 1][b + 1] = (j, a, 'pair', alj[j][b])
     w = max(range(W + 1), key=lambda x: best[J][x])
-    out, j = [], J
+    total = best[J][w]
+    got, j = [], J
     while back[j][w] is not None:
-        pj, pa, kind = back[j][w]
+        pj, pa, kind, q = back[j][w]
         if kind == 'pair':
-            out += [(w, True), (w - 1, True)]
+            got += [(w, True, q), (w - 1, True, q)]
         elif kind is not None:
-            out.append((w, kind))
+            got.append((w, kind, q))
         j, w = pj, pa
-    out = list(reversed(out))
-    heard_n = sum(1 for _, k in out if k)
-    score = (best[J][max(range(W + 1), key=lambda x: best[J][x])] / max(1, J)) if out else -9.0
-    return out, heard_n, score
+    natural = lambda x, y: text_move(x, y, line_of, first_of_line, index_in_line) >= T_PREV_LINE
+    in_lines = {}
+    for b in range(W):
+        in_lines.setdefault(ours[b], set()).add(line_of[b])
+    telling = [len(in_lines[ours[b]]) < 3 for b in range(W)]  # ਕੋਈ, ਤੂ, ਹਮ stand in many lines: they say which line little
+    got = sure_runs(list(reversed(got)), line_of, natural, after, telling)
+    sure = sum(1 for _, k, q in got if k and q >= GOOD_ALIKE)
+    out = [(w, k) for w, k, _ in got]
+    return out, sure, (total / max(1, J)) if out else -9.0
+
+
+def sure_runs(got, line_of, natural, after=None, telling=None):
+    """Keeps only what is surely sung, so a garbled moment shows nothing rather than a wrong line. The decoded words fall
+    into runs (words in a row of one line). A run is kept when two of its words are sure matches and one of them says
+    which line it is (telling: not a word like ਕੋਈ found in many lines); or when one word is a sure match and the run
+    goes on naturally (natural(a, b): the next word, the next line, the line again, the line before) from a kept run or
+    from where the singing was (after); or when it is a whole line sung between kept runs it naturally follows or leads
+    to (a refrain Whisper hears badly, between lines it hears well)."""
+    runs, cur = [], []
+    for e in got:
+        if cur and not (e[0] == cur[-1][0] + 1 and line_of[e[0]] == line_of[cur[-1][0]]):
+            runs.append(cur); cur = []
+        cur.append(e)
+    if cur:
+        runs.append(cur)
+    n_sure = [sum(1 for _, k, q in r if k and q >= GOOD_ALIKE) for r in runs]
+    n_telling = [sum(1 for w, k, q in r if k and q >= GOOD_ALIKE and (telling is None or telling[w])) for r in runs]
+    whole = [(r[0][0] == 0 or line_of[r[0][0] - 1] != line_of[r[0][0]]) and
+             (r[-1][0] + 1 >= len(line_of) or line_of[r[-1][0] + 1] != line_of[r[-1][0]]) for r in runs]
+    kept = [t >= 2 or (t >= 1 and n >= 2) for t, n in zip(n_telling, n_sure)]
+    changed = True
+    while changed:
+        changed = False
+        for i, r in enumerate(runs):
+            if kept[i]:
+                continue
+            prev_end = runs[i - 1][-1][0] if i > 0 and kept[i - 1] else (after if i == 0 else None)
+            from_prev = prev_end is not None and natural(prev_end, r[0][0])
+            to_next = i + 1 < len(runs) and kept[i + 1] and natural(r[-1][0], runs[i + 1][0][0])
+            if (n_sure[i] >= 1 and from_prev) or (whole[i] and (from_prev or to_next)):
+                kept[i] = changed = True
+    return [e for i, r in enumerate(runs) if kept[i] for e in r]
+
+
+def keep_piece(decoded, heard, p0, p1):
+    """Whether a stretch was Gurbani sung, not noise: enough of what Whisper heard matched for sure, at a pace people sing."""
+    seq, sure, per_word = decoded
+    if not seq or not heard:
+        return False
+    if len(heard) / max(0.1, p1 - p0) > MAX_WORDS_PER_S:
+        return False
+    if per_word < 3.0 * (MIN_ALIKE - MATCH_AT) - 0.6:
+        return False
+    if sure >= 2 and sure >= 0.4 * len(heard):
+        return True
+    # One word sung on its own (a last word held and repeated): only if it is a strong match.
+    return len(heard) == 1 and sure == 1 and per_word >= 0.0
 
 
 def align_words(model, aligner, torch, clip, tokens):
@@ -425,10 +532,10 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
     heading = lambda g: any(x in g for x in ('ੴ', 'ਮਹਲਾ', 'ਰਾਗੁ', 'ਘਰੁ'))
     lines = [dict(l, _cost=0.0) for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
     lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith(('search', 'first', 'rahao')) else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
-    lines = [l for l in lines if not heading(l['gur'])]
+    lines = in_bani_order([l for l in lines if not heading(l['gur'])])
     words, line_of, first_of_line, index_in_line = [], [], [], []
     for li, l in enumerate(lines):
-        for k, w in enumerate(split_words(l['gur'])):
+        for k, w in enumerate(sung_words(l['gur'])):
             words.append(w); line_of.append(li); first_of_line.append(k == 0); index_in_line.append(k)
     ours = [roman(w) for w in words]
     toks = tokenizer(ours)
@@ -449,7 +556,7 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
             cut = (lo + int(np.argmin(rms[lo:hi]))) / FPS
             pieces.append((a0, cut)); a0 = cut
         pieces.append((a0, b0))
-    found = []
+    found, after = [], None
     for p0, p1 in pieces:
         a, b = max(0.0, p0 - 0.3), min(len(y) / SR, p1 + 0.3)
         clip = y[int(a * SR):int(b * SR)]
@@ -458,17 +565,17 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
         heard = [roman(x) for x in text.split() if any('\u0a00' <= c <= '\u0a7f' for c in x)]
         if not heard:
             continue
-        seq, _, per_word = text_decode(heard, ours, line_of, first_of_line, [l['_cost'] for l in lines])
-        if not seq:
-            continue
-        # How alike the heard words are to the Gurbani words chosen, on average; noise ("ਮੀਰੀ ਮੀਰੀ") is left out.
-        if per_word < 3.0 * (MIN_ALIKE - MATCH_AT) - 0.6:
-            print(f'  heard {p0:7.2f}-{p1:7.2f}: {text}  ->  left out (too unlike: {per_word:.2f})', flush=True)
+        decoded = text_decode(heard, ours, line_of, first_of_line, [l['_cost'] for l in lines], after)
+        seq, sure, per_word = decoded
+        # Noise ("ਮੀਰੀ ਮੀਰੀ", a made-up rush of words) is left out: too little of it matched a Gurbani word for sure.
+        if not keep_piece(decoded, heard, p0, p1):
+            print(f'  heard {p0:7.2f}-{p1:7.2f}: {text}  ->  left out (sure {sure} of {len(heard)}, {per_word:.2f})', flush=True)
             continue
         got = align_words(model, aligner, torch, clip, [toks[w] for w, _ in seq])
         print(f'  heard {p0:7.2f}-{p1:7.2f}: {text}  ->  ' + ' '.join(words[w] for w, _ in seq) + ('' if got else '  (not timed)'), flush=True)
         if not got:
             continue
+        after = seq[-1][0]
         for (w, was_heard), (s0, e0, sc) in zip(seq, got):
             found.append((w, a + s0, a + e0, sc if was_heard else min(sc, 0.3)))
     return lines, words, line_of, index_in_line, found

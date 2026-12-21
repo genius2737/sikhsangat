@@ -164,7 +164,7 @@ if ($Action -eq 'setup') {
   & $Py -m pip install --upgrade pip
   & $Py -m pip install 'torch==2.5.1' 'torchaudio==2.5.1'
   if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'torch did not install. Paste the last 20 lines above.' }
-  & $Py -m pip install 'demucs==4.0.1' 'numpy==1.26.4' 'librosa==0.10.2.post1' 'soundfile==0.12.1'
+  & $Py -m pip install 'demucs==4.0.1' 'numpy==1.26.4' 'librosa==0.10.2.post1' 'soundfile==0.12.1' 'faster-whisper==1.1.1'
   if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'demucs or librosa did not install. Paste the last 20 lines above.' }
   Write-Host 'Downloading the voice separation model (one time, about 80 MB)...'
   & $Py -c "from demucs.pretrained import get_model; get_model('htdemucs'); print('model ready')"
@@ -306,9 +306,13 @@ try {
       if ($needWords) {
         Write-Log "track $($t.Id): following the singing phrase by phrase"
         $wordArgs = @('-I', (Join-Path $KitDir 'sing_phrases.py'), '--vocals', $vocals, '--timing', $t.Timing, '--out', $wordsFile)
-        # Lines sung that are not in the shabad (an opening line), when known: sing\extra\<id>.json.
-        $extraFile = Join-Path $SingHome ('extra\' + $t.Id + '.json')
-        if (Test-Path $extraFile) { $wordArgs += @('--extra', $extraFile) }
+        # The rest of the shabad from BaniDB (the line timings may have missed a line the ragi sings), and an opening line
+        # from another shabad when one is listed in sing\queries\<id>.txt (first letters, one a line). Needs the internet;
+        # without it the phrases follow the timed lines only.
+        $extraFile = Join-Path $work 'extra.json'
+        $qDir = Join-Path $SingHome 'queries'
+        $code = Invoke-Python @('-I', (Join-Path $KitDir 'sing_banidb.py'), '--timing', $t.Timing, '--id', $t.Id, '--out', $extraFile, '--queries', $qDir) "$logBase.banidb"
+        if (($code -eq 0) -and (Test-Path $extraFile)) { $wordArgs += @('--extra', $extraFile) } else { Write-Log "track $($t.Id): BaniDB not reached, following the timed lines only" }
         $code = Invoke-Python $wordArgs "$logBase.words"
         if ($code -ne 0) { throw ('word timing failed: ' + (Get-Tail "$logBase.words.err.txt" 3)) }
       }

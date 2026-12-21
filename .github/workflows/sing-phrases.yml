@@ -4,7 +4,7 @@ name: Sing phrases
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/sing/sing_phrases.py', 'scripts/sing/ci_phrases.py', 'scripts/sing/samples/queries/**', 'scripts/sing/ci_banidb.py', '.github/workflows/sing-phrases.yml']
+    paths: ['scripts/sing/sing_phrases.py', 'scripts/sing/ci_phrases.py', 'scripts/sing/samples/queries/**', 'scripts/sing/sing_banidb.py', '.github/workflows/sing-phrases.yml']
 concurrency:
   group: sing-phrases-${{ github.ref }}
   cancel-in-progress: true

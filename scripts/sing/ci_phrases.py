@@ -2,7 +2,7 @@ r"""CI only: what the ragi sings, phrase by phrase, for sample kirtans from the 
 
 usage:  python ci_phrases.py --api <preview address> --ids a,b,c --cache <folder> --out <folder>
 The ragi's voice of each recording is kept in --cache (the workflow keeps that folder between runs), so a second run
-only searches. Extra lines (the rest of the shabad, and lines found by first letters in samples/queries) come from ci_banidb.py.
+only searches. Extra lines (the rest of the shabad, and lines found by first letters in samples/queries) come from sing_banidb.py.
 Prints every file into the log after "WORDSFILE <id> " (base64).
 """
 import argparse
@@ -58,7 +58,7 @@ def main():
         out = os.path.join(a.out, f'{tid}.json')
         cmd = [sys.executable, os.path.join(HERE, 'sing_phrases.py'), '--vocals', vocals, '--timing', tpath, '--out', out]
         extra = os.path.join(a.out, f'{tid}.extra.json')
-        subprocess.run([sys.executable, os.path.join(HERE, 'ci_banidb.py'), '--timing', tpath, '--id', tid, '--out', extra], check=True)
+        subprocess.run([sys.executable, os.path.join(HERE, 'sing_banidb.py'), '--timing', tpath, '--id', tid, '--out', extra], check=True)
         cmd += ['--extra', extra]
         print(f'TRACK {tid}', flush=True)
         subprocess.run(cmd, check=True)
