@@ -142,6 +142,8 @@ test('wiring: the player and the Kirtan library use the queue', () => {
   assert.match(view, /playList\(/, 'Kirtan library plays into a queue');
   assert.match(view, /startIn = \(e: KirtanEntry, collection: 'kirtan' \| 'karaoke' = 'kirtan'\)/, 'a tap plays the list as kirtan');
   assert.match(view, /startIn\(e, 'karaoke'\)/, 'Sing starts the Shabad as karaoke: no shuffle');
+  assert.match(view, /current\.key !== it\.key \|\| collection !== 'karaoke'\) startIn\(e, 'karaoke'\)/, 'the same Shabad already playing as kirtan becomes karaoke too');
+  assert.match(provider, /if \(cur && cur.key === it.key && sameSource/, 'the same Shabad again carries on where it is');
 });
 
 test('repeat all: loops the list, Next and Previous wrap, failed ones are skipped', () => {

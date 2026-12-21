@@ -36,7 +36,7 @@ type Mode = 'raga' | 'ragi' | 'source' | 'all';
 export function KirtanLibraryView({ embedded = false, langState, playerRagi }: { embedded?: boolean; langState?: [Lang, (l: Lang) => void]; playerRagi?: { name: string } | null }) {
   const th = useTheme();
   const { on } = useContent();
-  const { item: current, play, playList, toggle } = useListen();
+  const { item: current, collection, play, playList, toggle } = useListen();
   const own = useKirtanLang();
   const [lang, setLang] = langState ?? own;
   const L = words(lang);
@@ -96,8 +96,9 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const sing = (e: KirtanEntry) => {
     setFailed('');
     const it = toPlayerItem(e);
-    // Karaoke plays the chosen Shabad and stops when it ends (no shuffle), unless the person chooses otherwise.
-    if (!current || current.key !== it.key) startIn(e, 'karaoke');
+    // Karaoke plays the chosen Shabad and stops when it ends (no shuffle), unless the person chooses otherwise. The same
+    // Shabad already playing as kirtan carries on where it is, now as karaoke, so shuffle does not take it away.
+    if (!current || current.key !== it.key || collection !== 'karaoke') startIn(e, 'karaoke');
     router.navigate(KARAOKE_ROUTE);
   };
   const back = () => { setRaga(''); setRagi(''); setRagiShown(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('raga'); };
