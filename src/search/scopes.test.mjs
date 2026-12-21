@@ -143,4 +143,16 @@ test('every section has English, Punjabi and Hindi names, and screens know their
   assert.equal(seeAll(12, SCOPES.find((s) => s.id === 'kirtan').label, 'en'), 'See all 12 in Kirtan');
 });
 
+test('chip labels are plain words: no "Other", "Screens" or bare letter codes (review 14 Dec)', () => {
+  for (const s of SCOPES) {
+    assert.ok(!/^(other|screens?)$/i.test(s.label.en), s.label.en);
+    assert.ok(s.label.en.length > 2 && !/^[A-Z]$/.test(s.label.en), s.label.en);
+  }
+  assert.equal(SCOPES.find((s) => s.id === 'other').label.en, 'App pages');
+  // On a Gurbani search, look-alike baby names leave the Baby names section; its "See all" then shows no count.
+  const sec = read('./SectionResults.tsx');
+  assert.match(sec, /withoutStrayNames\(dedupe\(s\.hits\), query, gurbani\)/);
+  assert.match(sec, /s\.trimmed \? `\$\{SS\.openIn\[lang\]\}/);
+});
+
 console.log(`${passed} search scope tests passed`);

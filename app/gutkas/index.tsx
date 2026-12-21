@@ -5,6 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { ListGroup, ListItem, SectionTitle, column, type, useTheme } from '@/ui';
+import { plainRoman } from '@/paath/logic';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -134,5 +135,5 @@ function OpenSection({ tree, id, lang, L }: { tree: ReturnType<typeof useTree>['
 
 // An Amrit Keertan heading found by search: opens its list of shabads.
 function ListItemKeertan({ gurmukhi, translit, L, id }: { gurmukhi: string; translit: string; L: (typeof S)['en']; id: number }) {
-  return <ListItem icon="musical-notes" label={gurmukhi || translit} detail={[L.kindKeertan, translit].filter(Boolean).join(' · ')} onPress={() => router.push({ pathname: '/granths/keertan', params: { h: String(id) } })} />;
+  return <ListItem icon="musical-notes" label={gurmukhi || plainRoman(translit)} detail={[L.kindKeertan, plainRoman(translit)].filter(Boolean).join(' · ')} onPress={() => router.push({ pathname: '/granths/keertan', params: { h: String(id) } })} />;
 }

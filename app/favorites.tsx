@@ -12,6 +12,7 @@ import { useRecordingChanges } from '@/library/hooks';
 import { getHukamnamaOn } from '@/api/banidb';
 import { LEGACY_NOTE, dateOfKey, isLegacyKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
+import { baniName } from '@/paath/logic';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
@@ -84,7 +85,7 @@ export default function Favorites() {
     const v = i < 0 ? '' : key.slice(i + 1);
     switch (kind) {
       case 'bani': {
-        const title = NITNEM.find((x) => String(x.id) === v)?.title || 'Bani ' + v;
+        const title = NITNEM.find((x) => String(x.id) === v)?.title || baniName(Number(v)); // every BaniDB bani has an English name
         return { key, kind, title, icon: 'bookmark', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
       }
       case 'hukamnama': {

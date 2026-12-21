@@ -90,7 +90,7 @@ export const t = (l: L, lang: Lang) => l[lang] || l.en;
 export type Kind = 'go' | 'bani' | 'line' | 'track' | 'name' | 'sakhi' | 'guru' | 'event' | 'vyakhya' | 'radio';
 export const KINDS: Kind[] = ['go', 'bani', 'line', 'track', 'name', 'sakhi', 'guru', 'event', 'vyakhya', 'radio'];
 export const GROUP: Record<Kind, L> = {
-  go: { en: 'Screens', pa: 'ਸਕਰੀਨਾਂ', hi: 'स्क्रीनें' },
+  go: { en: 'App pages', pa: 'ਐਪ ਦੇ ਪੰਨੇ', hi: 'ऐप के पन्ने' }, // not "Screens" (review 14 Dec): plain words
   bani: { en: 'Banis', pa: 'ਬਾਣੀਆਂ', hi: 'बाणियाँ' },
   line: { en: 'Gurbani lines', pa: 'ਗੁਰਬਾਣੀ ਪੰਗਤੀਆਂ', hi: 'गुरबाणी पंक्तियाँ' },
   track: { en: 'Library', pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' },
@@ -127,6 +127,8 @@ import { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, h
 import type { Key } from '../../backend/searchkey.js';
 export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton, filterRows } from '../../backend/searchkey.js';
 export type { Key } from '../../backend/searchkey.js';
+// English bani names and the plain form of BaniDB's transliteration: no title shows "aradhaas" or "baa(n)Te".
+import { BANI_NAMES as EN_BANI_NAMES, plainRoman, plainTitle } from '../paath/logic.ts';
 
 // ---------- items ----------
 
@@ -221,20 +223,23 @@ export const BANI_NAMES: Record<number, string[]> = {
   29: ['Akal Ustat'], 30: ['Salok Mahalla 9'], 31: ['Sukhmani Sahib'], 32: ['Sukhmana Sahib'], 33: ['Bavan Akhri'], 34: ['Sidh Gosht'],
   35: ['Dakhni Oankar'], 36: ['Dukh Bhanjani Sahib'], 38: ['Raag Mala', 'Ragmala'], 53: ['Ugardanti'], 90: ['Asa di Vaar'],
 };
-const titleCase = (s: string) => s.replace(/\(n\)/g, 'n').replace(/\b\w/g, (c) => c.toUpperCase());
+// The English name a bani is shown by: the name people type, else the bani lists' own English name (every bani BaniDB
+// lists has one, src/paath/baniNames.ts), else BaniDB's spelling as plain words. Never BaniDB's typing spelling.
+export const baniTitleOf = (b: { id: number; en?: string; token?: string }) => BANI_NAMES[b.id]?.[0] ?? EN_BANI_NAMES[b.id] ?? plainTitle(b.en || b.token || '');
 
 export function baniItems(rows: BaniRow[]): Item[] {
   return rows.filter((b) => Number.isInteger(b.id) && b.gurmukhi).map((b) => {
     const known = BANI_NAMES[b.id] ?? [];
+    const title = baniTitleOf(b);
     return {
       id: 'bani:' + b.id,
       kind: 'bani' as const,
-      title: known[0] ?? titleCase(b.en || b.token),
+      title,
       gurmukhi: b.gurmukhi,
       hindi: b.hi || undefined,
       source: isSource(b.source) ? b.source : 'mixed',
-      target: { pathname: '/bani/[id]', params: { id: String(b.id), title: known[0] ?? titleCase(b.en || b.token) } },
-      names: [...known, b.gurmukhi, b.en, b.hi, b.token].filter(Boolean),
+      target: { pathname: '/bani/[id]', params: { id: String(b.id), title } },
+      names: [...known, ...(known.length || !EN_BANI_NAMES[b.id] ? [] : [EN_BANI_NAMES[b.id]]), b.gurmukhi, b.en, b.hi, b.token].filter(Boolean),
     };
   });
 }
@@ -348,20 +353,44 @@ export function jumpOf(hits: Hit[], query: string): Hit | null {
   return rival ? null : top;
 }
 
-// When the text names a bani, baby names that only sound alike are clutter; a name that begins as typed stays.
-export function withoutStrayNames(hits: Hit[], jump: Hit | null, query: string): Hit[] {
-  if (jump?.item.kind !== 'bani') return hits;
+// Gurbani is what was looked for: the text names a bani, or finds a bani or a Gurbani line that fits it well.
+export const GURBANI_HIT = 0.8;
+export const isGurbani = (it: Item) => it.kind === 'bani' || it.kind === 'line';
+export const gurbaniFound = (hits: Hit[], jump: Hit | null = null): boolean =>
+  jump?.item.kind === 'bani' || hits.some((h) => isGurbani(h.item) && h.score >= GURBANI_HIT);
+// A baby name is a result on a real name match: the name itself begins with what was typed ("jap" keeps Japjot).
+// Names that only sound alike ("Jagjeet" for "Japji") or whose meaning matched are clutter when Gurbani was found.
+export const nameMatches = (it: Item, query: string): boolean => {
   const q = keyOf(query).key;
-  return hits.filter((h) => h.item.kind !== 'name' || keyOf(h.item.title).key.startsWith(q));
+  return !!q && it.names.some((n) => { const k = keyOf(n).key; return k === q || k.startsWith(q); });
+};
+export function withoutStrayNames(hits: Hit[], query: string, gurbani: boolean): Hit[] {
+  if (!gurbani) return hits;
+  return hits.filter((h) => h.item.kind !== 'name' || nameMatches(h.item, query));
+}
+
+// The same thing reached two ways (a track saved on the phone and the server's copy, a line BaniDB returns twice, a
+// bani from two lists) is one row: the same id, or the same kind, title and place it opens. The best-scored copy stays.
+const sameThing = (it: Item) => `${it.kind}|${keyOf(it.title).key}|${it.target ? JSON.stringify(it.target) : it.id}`;
+export function dedupe(hits: Hit[]): Hit[] {
+  const ids = new Set<string>(), things = new Set<string>();
+  return [...hits].sort(byScore).filter((h) => {
+    const thing = sameThing(h.item);
+    if (ids.has(h.item.id) || things.has(thing)) return false;
+    ids.add(h.item.id); things.add(thing);
+    return true;
+  });
 }
 // A list shown under the jump row does not repeat it.
 export const belowJump = (hits: Hit[], jump: Hit | null): Hit[] => (jump ? hits.filter((h) => h.item.id !== jump.item.id) : hits);
 
-// The groups to show: banis first; with a jump, its group comes first of all and the jump is its first row.
+// The groups to show: Gurbani first (banis, then Gurbani lines), the rest by their best hit; baby names never above
+// Gurbani. With a jump, its group comes first of all and the jump is its first row. Each thing is shown once.
 export function arrange(hits: Hit[], query: string): { jump: Hit | null; groups: Group[] } {
-  const jump = jumpOf(hits, query);
-  let groups = groupHits(withoutStrayNames(hits, jump, query));
-  groups = [...groups.filter((x) => x.kind === 'bani'), ...groups.filter((x) => x.kind !== 'bani')];
+  const all = dedupe(hits);
+  const jump = jumpOf(all, query);
+  let groups = groupHits(withoutStrayNames(all, query, gurbaniFound(all, jump)));
+  groups = [...groups.filter((x) => x.kind === 'bani'), ...groups.filter((x) => x.kind === 'line'), ...groups.filter((x) => x.kind !== 'bani' && x.kind !== 'line')];
   if (jump) {
     const g = groups.find((x) => x.kind === jump.item.kind)!;
     g.hits = [jump, ...g.hits.filter((h) => h !== jump)];
@@ -428,7 +457,8 @@ export function lineItems(lines: BaniLine[], o: { pothi: boolean; sggs: boolean 
     const target: Target | null = l.source === 'G' && l.ang && o.sggs ? { pathname: '/sggs', params: { ang: String(l.ang) } }
       : l.shabadId && o.pothi ? { pathname: '/pothi/shabad', params: { id: String(l.shabadId) } } : null;
     return {
-      id: 'line:' + l.id, kind: 'line' as const, title: l.translit || l.gurmukhi, gurmukhi: l.gurmukhi, hindi: l.hindi || undefined,
+      // BaniDB's transliteration as plain words ("baa(n)Te" reads "baante"); the raw spelling is still searched.
+      id: 'line:' + l.id, kind: 'line' as const, title: plainRoman(l.translit) || l.gurmukhi, gurmukhi: l.gurmukhi, hindi: l.hindi || undefined,
       detail: l.english, source: l.source ?? 'mixed', target, names: [l.gurmukhi, l.translit, l.hindi].filter(Boolean), extra: [l.english].filter(Boolean),
     };
   });
@@ -481,6 +511,20 @@ export function addRecent(h: History, query: string): History {
 export const removeRecent = (h: History, query: string): History => ({ ...h, recent: h.recent.filter((r) => r !== query) });
 export function addOpened(h: History, o: Opened): History {
   return { ...h, opened: [o, ...h.opened.filter((x) => x.key !== o.key)].slice(0, MAX_OPENED) };
+}
+// "Recently opened" banis by their clean name: an older version saved some under BaniDB's spelling ("aradhaas").
+export function retitleBanis(h: History, nameOf: (id: number) => string | null): History {
+  let changed = false;
+  const opened = h.opened.map((o) => {
+    const m = /^bani:(\d{1,4})$/.exec(o.key);
+    const name = m && o.kind === 'bani' ? nameOf(Number(m[1])) : null;
+    if (!name || (o.title === name && o.params?.title === name)) return o;
+    // Only a title that is BaniDB's spelling or empty is replaced; a name given elsewhere in the app stays.
+    if (o.title && !/\(n\)|[a-z][A-Z]/.test(o.title) && o.title !== o.title.toLowerCase()) return o;
+    changed = true;
+    return { ...o, title: name, params: { ...(o.params ?? {}), title: name } };
+  });
+  return changed ? { ...h, opened } : h;
 }
 export const removeOpened = (h: History, key: string): History => ({ ...h, opened: h.opened.filter((x) => x.key !== key) });
 export const clearHistory = (h: History): History => ({ ...h, recent: [], opened: [] });

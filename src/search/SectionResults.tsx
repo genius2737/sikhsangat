@@ -27,7 +27,7 @@ import { cleanPage, pageUrl, toPlayerItem } from '@/kirtanlibrary/logic';
 import { BANIS, baniText } from './hooks';
 import {
   baniItems, eventItems, filterRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
-  S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter, belowJump, withoutStrayNames } from './logic';
+  S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter, belowJump, dedupe, gurbaniFound, withoutStrayNames } from './logic';
 import { ResultRow } from './ResultRow';
 import { SCOPES, SS, TEXT_OF, resultCount, seeAll, type Scope, type ScopeId } from './scopes';
 
@@ -73,7 +73,9 @@ function useRemote(query: string, wanted: boolean, load: (q: string) => Promise<
   return wanted && state?.query === query ? state : null;
 }
 
-type Section = { scope: Scope; total: number; hits: Hit[]; loading?: boolean; failed?: boolean; open?: boolean };
+// trimmed: rows were left out here (look-alike baby names on a Gurbani search), so "See all" gives no count that the
+// section's own list would not match.
+type Section = { scope: Scope; total: number; hits: Hit[]; loading?: boolean; failed?: boolean; open?: boolean; trimmed?: boolean };
 
 type Props = {
   query: string; lang: Lang; scope: ScopeId | 'all'; source: SourceFilter;
@@ -138,6 +140,8 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
     };
   }, [content, sakhis, gurus, events, words, radioRows, katha, source]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Gurbani was what was looked for: the text names a bani, or a bani or a Gurbani line fits it well.
+  const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);
   const sections = useMemo(() => {
     const ranked = (items: Item[]) => rankFound(query, items);
     return shownScopes.filter((s) => (scope === 'all' || s.id === scope) && (source === 'all' || GURBANI_SCOPES.includes(s.id))).map((s): Section => {
@@ -155,12 +159,16 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       const found = filterRows(lists[s.id], query, (x) => x.text);
       return { scope: s, total: found.length, hits: ranked(found.map((x) => x.it)) };
     }).map((s): Section => {
-      // In "everywhere", the jump row is already on top and a bani search drops look-alike baby names.
+      // In "everywhere", the jump row is already on top, a thing is listed once, and when Gurbani was found baby names
+      // stay only on a real name match.
       if (scope !== 'all') return s;
-      const hits = belowJump(withoutStrayNames(s.hits, jump, query), jump);
-      return { ...s, hits, total: s.total - (s.hits.length - hits.length) };
+      const kept = withoutStrayNames(dedupe(s.hits), query, gurbani);
+      const trimmed = kept.length < s.hits.length;
+      const hits = belowJump(kept, jump);
+      const total = trimmed ? hits.length : s.total - (kept.length - hits.length);
+      return { ...s, hits, total, trimmed };
     }).filter((s) => s.total || s.loading || s.failed);
-  }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seeAllOf = (s: Section) => {
     const { id, href } = s.scope;
@@ -187,7 +195,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
             ) : null}
             {shown.length ? <ListGroup>{shown.map((x) => <ResultRow key={x.item.id} it={x.item} lang={lang} onOpen={onOpen} />)}</ListGroup> : null}
             {to && s.total ? (
-              <Button tone="ghost" onPress={to} title={s.scope.id === 'granths' ? `${SS.openIn[lang]} ${s.scope.label[lang]}` : seeAll(s.total, s.scope.label, lang)} />
+              <Button tone="ghost" onPress={to} title={s.scope.id === 'granths' || s.trimmed ? `${SS.openIn[lang]} ${s.scope.label[lang]}` : seeAll(s.total, s.scope.label, lang)} />
             ) : null}
           </View>
         );
