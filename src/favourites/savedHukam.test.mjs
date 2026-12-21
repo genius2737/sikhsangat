@@ -1,12 +1,12 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/savedHukam.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LEGACY_KEY, LEGACY_NOTE, PREFIX, dateOfKey, hukamKey, isLegacyKey, keepSaved, loadSaved, orphans, readSaved, snapshotOfDay } from './savedHukam.ts';
+import { LEGACY_KEY, LEGACY_NOTE, PREFIX, dateOfKey, dropSaved, hukamKey, isLegacyKey, justUnsaved, keepSaved, loadSaved, orphans, readSaved, snapshotOfDay } from './savedHukam.ts';
 const src = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 let n = 0;
 const test = async (name, fn) => { await fn(); n++; console.log('ok  :', name); };
-const box = () => { const m = new Map(); return { m, getItem: async (k) => m.get(k) ?? null, setItem: async (k, v) => { m.set(k, v); } }; };
+const box = () => { const m = new Map(); return { m, getItem: async (k) => m.get(k) ?? null, setItem: async (k, v) => { m.set(k, v); }, removeItem: async (k) => { m.delete(k); } }; };
 // A marker, not Gurbani: the test only checks the text comes back byte for byte.
 const verses = [{ id: '1', gurmukhi: 'ਕ ॥੧॥', english: 'e', translit: 't', ang: 696 }];
 const never = () => assert.fail('no download needed');
@@ -82,5 +82,33 @@ await test('an old undated saved Hukamnama is shown honestly and can be removed'
   assert.match(f, /removable: true/);
   assert.match(f, /removeFromFavourites\(s, x\.key\)/);
   assert.doesNotMatch(f, /note: "Opens today's Hukamnama"/, 'no longer passed off as a saved day');
+});
+await test('unsaving on screen drops that day\'s copy, and only on a real saved -> not saved change', async () => {
+  const b = box();
+  await keepSaved(b, { date: '2026-12-14', ang: 696, verses });
+  await keepSaved(b, { date: '2026-12-05', ang: 1, verses });
+  // While the saved list loads, every item reads as not saved: no change was seen, so nothing goes.
+  assert.equal(justUnsaved(null, hukamKey('2026-12-14'), false), false);
+  assert.equal(justUnsaved({ key: hukamKey('2026-12-14'), saved: false }, hukamKey('2026-12-14'), false), false);
+  assert.equal(justUnsaved({ key: hukamKey('2026-12-14'), saved: false }, hukamKey('2026-12-14'), true), false, 'saving keeps');
+  assert.equal(justUnsaved({ key: hukamKey('2026-12-05'), saved: true }, hukamKey('2026-12-14'), false), false, 'another day shown is not an unsave');
+  assert.equal(justUnsaved({ key: hukamKey('2026-12-14'), saved: true }, hukamKey('2026-12-14'), false), true);
+  await dropSaved(b, '2026-12-14');
+  assert.equal(await readSaved(b, '2026-12-14'), null);
+  assert.ok(await readSaved(b, '2026-12-05'), 'other saved days keep their copies');
+  await dropSaved(b, '../x');
+  assert.equal(b.m.size, 1, 'a key that is not a date is never touched');
+  for (const f of ['../../app/daily-hukamnama.tsx', '../../app/hukamnama.tsx']) {
+    const s = src(f);
+    assert.match(s, /justUnsaved\(lastSave\.current, saveKey, isSaved\)\) dropSaved\(AsyncStorage, /, f + ': unsaving drops the copy');
+  }
+  assert.match(src('../../app/hukamnama.tsx'), /savedDate && kept \? kept/, 'saved again on a saved day\'s page keeps its copy again');
+});
+await test('the Remove button of the old item sits beside its row, not inside the row\'s button', () => {
+  const f = src('../../app/favorites.tsx');
+  assert.doesNotMatch(f, /right=\{x\.removable/, 'a button inside the row button cannot be reached by a screen reader');
+  assert.match(f, /<View style=\{\{ flex: 1 \}\}><ListItem [^>]*onPress=\{x\.open\} \/><\/View>\s*<Pressable onPress=\{\(\) => remove\(x\)\}/);
+  assert.match(f, /confirmAction\('Remove from Saved\?'/, 'confirmAction works on the web too (window.confirm), unlike Alert.alert');
+  assert.match(src('../ask.ts'), /Platform\.OS === 'web'[\s\S]*window\.confirm/);
 });
 console.log(`\n${n} passed`);

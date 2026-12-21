@@ -69,6 +69,7 @@
     "test:harmonium-kirtan": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/kirtan.test.mjs",
     "test:harmonium-coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/coach.test.mjs",
     "test:daily-quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/logic.test.mjs",
+    "test:home-today": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/home/today.test.mjs",
     "test:share-card": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sharecard/logic.test.mjs",
     "test:harmonium-landscape": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/landscape.test.mjs",
     "sounds:harmonium": "node scripts/make-harmonium-sounds.js",

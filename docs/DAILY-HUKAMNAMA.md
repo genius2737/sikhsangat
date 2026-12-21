@@ -142,8 +142,10 @@ stops with a message if any of them is missing.
 - **Save:** the heart button by Play and Katha (Save, Saved: the same words and item as the Hukamnama screen) saves
   `hukamnama:<date>` and keeps that day's lines on the phone (`src/favourites/savedHukam.ts`), so Saved opens that
   shabad later, not today's. Tapping Saved unsaves it; with Favourites folders on, the folder sheet opens, with Remove.
+  Unsaving on either Hukamnama screen also removes that day's kept lines (`dropSaved`); Saved clears any others it finds.
 - **One day everywhere:** this screen, the Hukamnama screen, Home and Pangti of the day all take today's Hukamnama from
-  `loadCurrent` (`src/dailyhukamnama/current.ts`).
+  `loadCurrent` (`src/dailyhukamnama/current.ts`). Where that day is an earlier one, Home names it by its date
+  ("Hukamnama of …"), never "Today's Hukamnama".
 - **Archive:** earlier days (60 at most) as date and Ang chips. A chip opens that day (`/daily-hukamnama?date=YYYY-MM-DD`).
   The last copies are kept on the phone for offline.
 - **Needs review:** the Punjabi and Hindi screen words in `src/dailyhukamnama/logic.ts` (`TEXT`) need a Punjabi

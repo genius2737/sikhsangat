@@ -7,7 +7,8 @@ import { NITNEM } from '@/data/nitnem';
 import { useEvents } from '@/calendar/hooks';
 import { countdown, formatDate, upcoming } from '@/calendar/logic';
 import { loadCurrent } from '@/dailyhukamnama/current';
-import { useChrome } from '@/chrome/useChrome';
+import { dayLabel, isStale } from '@/dailyhukamnama/logic';
+import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import { HomeRow } from './HomeRow';
 import { amritvelaOrder, firstLine, gurpurabOnly } from './today';
 
@@ -23,13 +24,15 @@ export default function TodayBlock() {
   const gurpurab = on('calendar') ? upcoming(gurpurabOnly(events), now, 1)[0] : undefined;
 
   const serverOn = on('daily_hukamnama');
-  const [line, setLine] = useState<{ text: string; ang: number | null } | 'loading' | 'none'>('loading');
+  const words = useChromeLang();
+  // `date` is the Hukamnama's own day: an earlier day (today's not here yet, or offline) is named by its date, never as today's.
+  const [line, setLine] = useState<{ text: string; ang: number | null; date: string } | 'loading' | 'none'>('loading');
   useEffect(() => {
     if (!on('hukamnama')) return;
     let live = true;
     setLine('loading');
     loadCurrent(serverOn)
-      .then((c) => { const text = firstLine(c.day.lines); if (live) setLine(text ? { text, ang: c.day.ang } : 'none'); })
+      .then((c) => { const text = firstLine(c.day.lines); if (live) setLine(text ? { text, ang: c.day.ang, date: c.day.date } : 'none'); })
       .catch(() => { if (live) setLine('none'); });
     return () => { live = false; };
   }, [serverOn, on('hukamnama')]);
@@ -37,6 +40,7 @@ export default function TodayBlock() {
   const morning = amritvelaOrder(NITNEM);
   const open = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
   const openHukamnama = () => router.push(serverOn && API_URL ? '/daily-hukamnama' : '/hukamnama');
+  const hukamTitle = typeof line === 'object' && isStale(line.date) ? ct('Hukamnama of {date}', { date: dayLabel(line.date, dateLocale(words)) }) : ct("Today's Hukamnama");
   return (
     <View style={{ marginTop: 24 }}>
       {gurpurab ? (
@@ -49,8 +53,8 @@ export default function TodayBlock() {
       ) : null}
       {on('hukamnama') ? (
         <HomeRow icon="book" onPress={openHukamnama}
-          accessibilityLabel={typeof line === 'object' ? `${ct("Today's Hukamnama")}: ${line.text}` : `${ct("Today's Hukamnama")}`}>
-          <Text style={[type.small, { color: t.sub }]}>{ct("Today's Hukamnama")}{typeof line === 'object' && line.ang ? `, Ang ${line.ang}` : ''}</Text>
+          accessibilityLabel={typeof line === 'object' ? `${hukamTitle}: ${line.text}` : hukamTitle}>
+          <Text style={[type.small, { color: t.sub }]}>{hukamTitle}{typeof line === 'object' && line.ang ? `, Ang ${line.ang}` : ''}</Text>
           {typeof line === 'object' ? <GText size={20}>{line.text}</GText>
             : <Text style={[type.body, { color: t.sub }]}>{line === 'loading' ? ct('Loading') : ct('Open to read it')}</Text>}
         </HomeRow>

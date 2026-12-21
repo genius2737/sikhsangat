@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { Button, ListItem, MIN_TOUCH, Screen, useTheme, type IconName } from '@/ui';
@@ -140,12 +140,17 @@ export default function Favorites() {
       ) : null}
       {groups.map((g) => (
         <Group key={g.kind} title={g.label}>
-          {g.list.map((x) => <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} right={x.removable ? (
-            <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`Remove: ${x.title}`} hitSlop={4}
-              style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-              <Icon name="trash" size={22} color={t.icon} />
-            </Pressable>
-          ) : undefined} />)}
+          {g.list.map((x) => (x.removable ? (
+            // Remove sits beside the row, not inside it: a button inside the row's own button cannot be reached by a
+            // screen reader (VoiceOver and TalkBack read the row as one button), and nested buttons are invalid on the web.
+            <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1 }}><ListItem icon={x.icon} label={x.title} detail={x.note} onPress={x.open} /></View>
+              <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`Remove: ${x.title}`} hitSlop={4}
+                style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, marginRight: 6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                <Icon name="trash" size={22} color={t.icon} />
+              </Pressable>
+            </View>
+          ) : <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />))}
         </Group>
       ))}
     </Screen>

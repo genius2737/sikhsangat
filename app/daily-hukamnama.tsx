@@ -26,7 +26,7 @@ import { tidyMeaning } from '@/reader/closing';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
 import { useSaveItem } from '@/favourites/FavSheet';
-import { hukamKey, keepSaved, snapshotOfDay } from '@/favourites/savedHukam';
+import { dropSaved, hukamKey, justUnsaved, keepSaved, snapshotOfDay } from '@/favourites/savedHukam';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { setHukamReminder } from '@/notifications';
 import { isDeadHere } from '@/links/useWebDead';
@@ -109,10 +109,14 @@ export default function DailyHukamnama() {
   const saveItem = useSaveItem();
   const saveKey = day ? hukamKey(day.date) : '';
   const isSaved = !!day && isFav(saveKey);
+  const lastSave = useRef<{ key: string; saved: boolean } | null>(null);
   useEffect(() => {
     const snap = isSaved && day ? snapshotOfDay(day) : null;
     if (snap) keepSaved(AsyncStorage, snap).catch(() => {});
-  }, [isSaved, day]);
+    // Unsaved here: its kept copy goes too.
+    else if (day && justUnsaved(lastSave.current, saveKey, isSaved)) dropSaved(AsyncStorage, day.date).catch(() => {});
+    lastSave.current = day ? { key: saveKey, saved: isSaved } : null;
+  }, [isSaved, day, saveKey]);
 
   // ---------- audio: the shared player streams SGPC's link; nothing is downloaded ----------
   const listen = useListen();

@@ -53,6 +53,15 @@ export async function loadSaved(box: Box, date: string, fetchDate: (date: string
   return snap;
 }
 
+// The copy of a day that was just unsaved (Save tapped again, or Remove in the folder sheet), so nothing is left behind
+// until Saved is next opened. Call it only when the item went from saved to not saved on screen: while the saved list
+// is still loading every item reads as not saved, and a kept copy must never be thrown away then.
+export async function dropSaved(box: { removeItem(k: string): Promise<unknown> }, date: string): Promise<void> {
+  if (dateOfKey(hukamKey(date))) await box.removeItem(PREFIX + date);
+}
+// True once, when the item was saved on the previous look and is not saved now (see dropSaved).
+export const justUnsaved = (before: { key: string; saved: boolean } | null, key: string, saved: boolean) => !!before && before.key === key && before.saved && !saved;
+
 // Copies whose saved item has been removed.
 export function orphans(storageKeys: readonly string[], favorites: readonly string[]): string[] {
   const kept = new Set(favorites.map(dateOfKey));
