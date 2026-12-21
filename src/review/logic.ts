@@ -17,10 +17,11 @@ export const FLAG = {
   about: 'about_sikhism', sangrand: 'sangrand', gatkaTurban: 'gatka_turban',
 } as const;
 
-// Shown on every section while its switch says "review" (only the preview build ever sees one).
+// A developer note (src/debug.ts: only with ?debug=1), shown on a section while its switch says "review". Only a
+// preview server (REVIEW_BUILD=1) sends "review"; the public server sends it as off, so the words below stay true.
 export const REVIEW_TEXT = {
-  title: 'Waiting for review',
-  body: 'This section is new. The owner is checking the text, the translations and the sources before it is shown to everyone.',
+  title: 'Preview only: waiting for review', // developer note: shown with ?debug=1 only (src/debug.ts)
+  body: 'Only the preview build shows this section. To show it to everyone, set it to on in the dashboard (App settings, Waiting for review).', // developer note: shown with ?debug=1 only (src/debug.ts)
 };
 
 const str = (v: unknown) => (v == null ? '' : String(v).trim());

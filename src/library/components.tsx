@@ -210,4 +210,4 @@ export function useLibraryOn() {
   const { on } = useContent();
   return on('library');
 }
-export const LibraryOff = () => <Notice title="Library is switched off" body="The app owner can switch on the Library in the admin dashboard, under App settings." />;
+export const LibraryOff = () => <Notice title="Library is not available" body="The Library is not switched on in this version of the app." />;

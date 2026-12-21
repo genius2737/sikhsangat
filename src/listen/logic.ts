@@ -221,10 +221,10 @@ export function friendlyError(raw: string | null | undefined, kind: ListenKind) 
   const what = kind === 'radio' ? 'This stream' : 'This recording';
   if (r === 'timeout') return `${what} didn't start. The link may be down, or it may not be a direct audio link.`;
   if (/network|internet|offline|host|resolve|connect|timed out|unreachable/.test(r)) return `${what} couldn't be reached. Check your internet connection and try again.`;
-  if (/403|401|forbidden|unauthori/.test(r)) return `${what} refused the connection. The owner needs to check the link in the admin dashboard.`;
-  if (/404|not found|410/.test(r)) return `${what} was not found. The owner needs to update the link in the admin dashboard.`;
+  if (/403|401|forbidden|unauthori/.test(r)) return `${what} refused the connection. Try again later.`;
+  if (/404|not found|410/.test(r)) return `${what} was not found at its link. It may have moved. Try again later.`;
   if (/format|codec|unsupported|decod|source error|parser/.test(r)) return `${what} isn't in a format this phone can play.`;
-  return `${what} couldn't be played. Try again, or ask the owner to check the link.`;
+  return `${what} couldn't be played. Try again later.`;
 }
 
 // "12:05" style remaining time for the sleep timer.

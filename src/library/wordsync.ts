@@ -12,7 +12,7 @@ export const tierOf = (v: unknown): Tier => (v === 'verified-word' || v === 'lin
 export const TIER_NOTE: Record<Tier, string> = {
   'verified-word': 'Word timing passed automatic checks (not checked by ear).',
   'line-level': 'Line timing only: the words could not be checked one by one.',
-  unverified: 'Highlighting is not verified for this recording and may drift.',
+  unverified: 'Highlighting is not verified for this recording and may drift.', // developer note: shown with ?debug=1 only (src/debug.ts)
 };
 
 export type WordTimings = {

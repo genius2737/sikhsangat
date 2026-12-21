@@ -2,7 +2,7 @@
 // Browser test of owner request v4, parts 2 and 3, on the web build against a REAL backend (backend/server.js) on a
 // temporary data folder:
 //  - the preview build (REVIEW_BUILD=1): Sikh History lists About Sikhism, Personalities, Historical Gurdwaras and
-//    Sikh terms; each screen shows the "Waiting for review" note and its content; terms search; the map opens inside
+//    Sikh terms; each screen shows the "Preview only: waiting for review" note (opened with ?debug=1) and its content; terms search; the map opens inside
 //    the app; Sangrand shows this month's pauri (BaniDB answered from scripts/samples/banis-27.json); sakhis in Punjabi.
 //  - News: the Home card; the owner's own item opens our card; a paper whose page cannot be framed shows our story
 //    card (headline, snippet, paper, date and time) with no outside button; the Photo Gallery shows the photo and its
@@ -132,7 +132,8 @@ async function main() {
       const ctx = await context(browser, viewport, preview.base, popups);
       const page = await ctx.newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-      const go = async (path) => { await page.goto(origin + path, { waitUntil: 'networkidle' }); };
+      // The review note is a developer note (src/debug.ts), so the preview checks open the site with ?debug=1.
+      const go = async (path) => { await page.goto(origin + path + (path.includes('?') ? '&' : '?') + 'debug=1', { waitUntil: 'networkidle' }); };
       const see = async (text, timeout = 15000) => {
         try { await page.getByText(text, { exact: false }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout }); }
         catch (e) { if (DEBUG) console.log(`--- looking for "${text}" on ${page.url()}:

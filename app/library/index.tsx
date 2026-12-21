@@ -57,7 +57,7 @@ export default function Library() {
         <>
           {headings.load === 'ready' && headings.data.length ? <Opener art={SangatKirtan} width={260} /> : null}
           {headings.load === 'ready' && !headings.data.length ? (
-            <StateNote art={EmptyListen} body="Nothing in the Library yet. Recordings appear here once the app owner imports them." />
+            <StateNote art={EmptyListen} body="Nothing in the Library yet. Recordings will appear here as they are added." />
           ) : null}
           {headings.load !== 'ready' ? <LoadState load={headings.load} retry={headings.reload} what="the Library" /> : null}
           {cards.length ? (
