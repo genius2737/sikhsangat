@@ -93,6 +93,15 @@ export const sideNavEntries = (all: NavEntry[], on: (flag: string) => boolean) =
 // frame is too narrow: a 300 px pane there took a third of the screen and squeezed the Gurbani lines.
 export const paneBeside = (area: number) => area >= SECTIONS_PANE_WIDTH + READING_MIN + EDGE;
 
-// The side menu is not drawn over screens that take the whole window on purpose (the first-run tour and welcome).
-export const FULL_WINDOW_PATHS = ['/onboarding', '/welcome'];
+// The side menu is not drawn over screens that take the whole window on purpose: the first-run tour and welcome, and
+// the harmonium's playing screens, whose key row is sized to the window's width (src/harmonium/landscape.ts) and would
+// run under a 248 px menu.
+export const FULL_WINDOW_PATHS = ['/onboarding', '/welcome', '/harmonium/play', '/harmonium/instrument', '/harmonium/step', '/harmonium/missed'];
 export const menuShown = (path: string) => !FULL_WINDOW_PATHS.some((p) => path === p || path.startsWith(p + '/'));
+
+// How far the floating mini player stands above the bottom edge: above the tab bar on a tab, but with the side menu the
+// tab bar is hidden, so it sits at the bottom edge like on any other screen. Mirrors the bar's height in
+// app/(tabs)/_layout.tsx.
+export const tabBarHeight = (bottomInset: number) => 64 + Math.max(bottomInset, 20);
+export const miniPlayerBottom = (o: { inTabs: boolean; side: boolean; bottomInset: number; gap: number }) =>
+  (o.inTabs && !o.side ? tabBarHeight(o.bottomInset) : o.bottomInset) + o.gap;

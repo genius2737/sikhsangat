@@ -9,7 +9,7 @@ import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
 import { useChrome } from '@/chrome/useChrome';
-import { barInset } from '@/layout';
+import { barInset, tabBarHeight } from '@/layout';
 
 export default function TabsLayout() {
   const t = useTheme();
@@ -40,7 +40,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: t.sub,
         tabBarStyle: side
           ? { display: 'none' }
-          : { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10, paddingLeft: inset, paddingRight: inset },
+          : { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: tabBarHeight(insets.bottom), paddingTop: 10, paddingLeft: inset, paddingRight: inset },
         tabBarItemStyle: { minHeight: MIN_TOUCH },
         // The highlight is 56 wide, or as wide as the tab when that is narrower (200% zoom on a phone).
         tabBarIconStyle: { width: '100%', maxWidth: 56 },

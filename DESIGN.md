@@ -86,7 +86,8 @@ Marks that are not text, such as the calendar's event dots, reach 3:1 on what th
   A website window under 1024 px keeps the app in a centred page (960 px) with the bottom bar's buttons lined up with
   the screen's column, never wider than it. From 1024 px, on a website or a tablet held sideways (`feat_desktop_menu`,
   on), a side menu (248 px) stands at the left on every screen in place of the bottom bar, with the bar's own places,
-  icons and names and More last. Reading screens then read in a column of about 820 px; a grid of tiles may take the
+  icons and names and More last. The first-run screens and the harmonium's playing screens (keys sized to the window)
+  have no menu. With the menu the tab bar is hidden, so the mini player sits at the bottom edge on the tabs too. Reading screens then read in a column of about 820 px; a grid of tiles may take the
   wider tile column (`<Screen grid>`, up to 1040 px, three tiles across). A reader's Sections pane stands beside the
   text only when the screen has room for the pane and a 640 px text column (`paneBeside`), else it is a sheet; a
   Hukamnama and a short text (one shabad, one Ang) have no Sections pane.

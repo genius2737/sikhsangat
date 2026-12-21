@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   GRID_WIDE, PAGE_MAX_WIDTH, READING_WIDE, SECTIONS_PANE_WIDTH, SIDE_NAV_ENTRIES, SIDE_NAV_WIDTH, WIDE_MIN_WIDTH,
-  activeEntry, barInset, columns, contentWidth, isTablet, menuShown, normalOrientation, pageFrame, paneBeside, sideNav, sideNavEntries,
+  activeEntry, barInset, columns, contentWidth, isTablet, menuShown, miniPlayerBottom, normalOrientation, tabBarHeight, pageFrame, paneBeside, sideNav, sideNavEntries,
 } from './layout.ts';
 
 let n = 0;
@@ -120,6 +120,10 @@ test('the menu is not drawn over the welcome tour', () => {
   assert.equal(menuShown('/welcome'), false);
   assert.equal(menuShown('/hukamnama'), true);
   assert.equal(menuShown('/'), true);
+  // The harmonium's playing screens size the key row to the window: no menu there, so no key runs under it.
+  for (const p of ['/harmonium/play', '/harmonium/instrument', '/harmonium/step', '/harmonium/missed']) assert.equal(menuShown(p), false, p);
+  assert.equal(menuShown('/harmonium'), true, 'the Harmonium home and its lists keep the menu');
+  assert.equal(menuShown('/harmonium/shabads'), true);
 });
 
 test('the Sections pane stands beside the text only with room for the pane and a full reading column', () => {
@@ -144,6 +148,19 @@ test('the root layout puts the side menu, the navigator and the mini player insi
   assert.match(src, /side && menuShown\(path\) \? <SideNav \/> : null/);
   assert.ok(at('<Stack') < at('</Stack>') && at('</Stack>') < at('<MiniPlayer />') && at('<MiniPlayer />') < src.indexOf('</View>', open));
   assert.doesNotMatch(src, /\(tabs\)\/more/, 'the root layout does not reach into the More screen');
+});
+
+test('the mini player sits at the bottom edge when the side menu hides the tab bar', () => {
+  const gap = 8;
+  assert.equal(miniPlayerBottom({ inTabs: true, side: false, bottomInset: 34, gap }), tabBarHeight(34) + gap, 'phone: above the tab bar');
+  assert.equal(miniPlayerBottom({ inTabs: true, side: true, bottomInset: 0, gap }), gap, 'side menu: no tab bar to clear');
+  assert.equal(miniPlayerBottom({ inTabs: false, side: false, bottomInset: 20, gap }), 20 + gap);
+  assert.equal(tabBarHeight(0), 84);
+  assert.match(read('./listen/placement.ts'), /miniPlayerBottom\(\{ inTabs, side, /);
+  assert.match(read('./listen/placement.ts'), /useDisplay\(\)\.side/);
+  const tabs = read('../app/(tabs)/_layout.tsx');
+  assert.match(tabs, /height: tabBarHeight\(insets\.bottom\)/, 'one height for the bar and for the player above it');
+  assert.match(tabs, /tabBarStyle: side\s*\? \{ display: 'none' \}/);
 });
 
 test('one source for the wide-screen rules: the old desktopMenu module is gone and the switch is on by default', () => {
