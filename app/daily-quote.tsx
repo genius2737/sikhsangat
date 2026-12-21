@@ -4,17 +4,17 @@ import { Stack } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, P, Pill, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { LANGS, LANG_NAMES, indiaDate, type HukamDay, type Lang } from '@/dailyhukamnama/logic';
-import { loadDay } from '@/dailyhukamnama/api';
-import { getHukamnamaWithMeta } from '@/api/banidb';
+import { LANGS, LANG_NAMES, dayLabel, isStale, type HukamDay, type Lang } from '@/dailyhukamnama/logic';
+import { loadCurrent } from '@/dailyhukamnama/current';
 import { CARD_H, CARD_W, WALL_H, WALL_W, cardFileName, verseCardSvg, wallpaperSvg } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
-import { DEFAULT_PREFS, REMINDER_ID, cleanPrefs, dayFromBaniDB, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
+import { DEFAULT_PREFS, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
 
 // Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a card or a phone wallpaper, saved or shared
-// as a picture, with an optional daily reminder. Gurbani text is BaniDB's, unchanged. The day comes from our server's
-// Today's Hukamnama record when that feature is on, and otherwise straight from BaniDB, so it works on its own.
+// as a picture, with an optional daily reminder. Gurbani text is BaniDB's, unchanged. The day comes from loadCurrent
+// (src/dailyhukamnama/current.ts), the same resolver as both Hukamnama screens, so all of them show one day: our
+// server's record while Today's Hukamnama is on, or BaniDB's today, whichever is newer. An earlier day keeps its date.
 const PREFS_KEY = 'sangat-saathi:daily-quote:v1';
 
 export default function DailyQuote() {
@@ -37,19 +37,7 @@ export default function DailyQuote() {
   const load = useCallback(() => {
     if (!enabled) return;
     setLoading(true); setProblem('');
-    const today = indiaDate();
-    const fromBaniDB = () => getHukamnamaWithMeta().then((m) => {
-      // A saved copy without a date cannot be placed in time: it is not shown as today's.
-      if (m.fromCache && !m.date) throw new Error('saved copy has no date');
-      const d = dayFromBaniDB(m, today);
-      if (!d) throw new Error('no lines');
-      return { day: d, fromCache: m.fromCache && d.date < today };
-    });
-    // Our server first when Today's Hukamnama is on (same day as that screen); BaniDB when it has nothing, or when the
-    // server's answer is an older saved copy (the newer of the two days is shown).
-    const fromServer = () => loadDay('today').then((r) => (r.fromCache && r.day.date < today
-      ? fromBaniDB().then((b) => (b.day.date > r.day.date ? b : r), () => r) : r));
-    (serverDay ? fromServer().catch(fromBaniDB) : fromBaniDB())
+    loadCurrent(serverDay)
       .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
       .catch(() => { setDay(null); setProblem('failed'); })
       .finally(() => setLoading(false));
@@ -107,9 +95,10 @@ export default function DailyQuote() {
             <Text style={[typo('title', pangti.gurmukhi), { color: t.onNavy }]} accessibilityLanguage="pa">{pangti.gurmukhi}</Text>
             {pangti.meaning ? <Text style={[typo('body', pangti.meaning), { color: t.onNavySub, marginTop: 12 }]}>{pangti.meaning}</Text> : null}
             <Text style={[type.small, { color: t.onNavySub, marginTop: 10 }]}>
-              {[pangti.ang ? `${tr('ang', lang)} ${pangti.ang}` : null, pangti.date !== indiaDate() ? pangti.date : null].filter(Boolean).join(' · ')}
+              {[pangti.ang ? `${tr('ang', lang)} ${pangti.ang}` : null, isStale(pangti.date) ? dayLabel(pangti.date) : null].filter(Boolean).join(' · ')}
             </Text>
-            {fromCache ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>{tr('offline', lang)}</Text> : null}
+            {/* An earlier day is never passed off as today's: it says so, and why when the phone is offline. */}
+            {isStale(pangti.date) ? <Text style={[typo('small', tr(fromCache ? 'offline' : 'older', lang)), { color: t.onNavySub, marginTop: 6 }]} accessibilityLiveRegion="polite">{tr(fromCache ? 'offline' : 'older', lang)}</Text> : null}
           </Card>
 
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>

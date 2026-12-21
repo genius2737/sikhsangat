@@ -1,6 +1,6 @@
 ﻿// Tests for src/dailyquote/logic.ts. Run: npm run test:daily-quote
 import assert from 'node:assert/strict';
-import { pickPangti, candidates, dayFromBaniDB, cleanPrefs, toCardVerse, tr, TEXT, DEFAULT_PREFS, MAX_GURMUKHI } from './logic.ts';
+import { pickPangti, candidates, cleanPrefs, toCardVerse, tr, TEXT, DEFAULT_PREFS, MAX_GURMUKHI } from './logic.ts';
 import { wallpaperSvg, WALL_W, WALL_H, cardFileName } from '../sharecard/logic.ts';
 
 const line = (id, gurmukhi, extra = {}) => ({ id, ang: 5, gurmukhi, heading: false, translit: '', translitHi: '', english: 'EN ' + id, punjabi: '', hindi: 'HI ' + id, ...extra });
@@ -23,12 +23,20 @@ assert.deepEqual(cleanPrefs('nonsense'), DEFAULT_PREFS);
 assert.equal(cleanPrefs({ lang: 'xx', reminder: { enabled: true, hour: 99, minute: -4 } }).reminder.hour, 23);
 assert.equal(cleanPrefs({ reminder: { enabled: 'yes' } }).reminder.enabled, false);
 for (const k of Object.keys(TEXT)) for (const l of ['pa', 'en', 'hi']) assert(tr(k, l).length > 0, k + l);
-// Straight from BaniDB, when our server has no record: headings marked, empty lines dropped, the day's date kept.
-assert.equal(dayFromBaniDB(null, '2026-12-20'), null);
-assert.equal(dayFromBaniDB({ verses: [{ id: '1', gurmukhi: '  ' }], date: null, ang: null }, '2026-12-20'), null);
-const bd = dayFromBaniDB({ verses: [{ id: '7', gurmukhi: 'ਸੋਰਠਿ ਮਹਲਾ ੫ ॥', header: 1, ang: 608 }, { id: '8', gurmukhi: g1, english: 'E8', punjabi: 'P8', ang: 608 }, { id: '9', gurmukhi: '' }], date: '2026-12-19', ang: 608 }, '2026-12-20');
-assert.equal(bd.date, '2026-12-19'); assert.equal(bd.ang, 608); assert.equal(bd.lines.length, 2);
-assert.equal(bd.lines[0].heading, true);
-assert.equal(pickPangti(bd, 'pa').gurmukhi, g1); assert.equal(pickPangti(bd, 'pa').meaning, 'P8');
-assert.equal(dayFromBaniDB({ verses: [{ id: 'x', gurmukhi: g1 }], date: null, ang: null }, '2026-12-20').date, '2026-12-20');
+// One day for every screen: the Pangti screen takes its day from loadCurrent, like both Hukamnama screens, and never
+// resolves the day itself (that is how it could quote a different day from them).
+import { readFileSync } from 'node:fs';
+const screen = readFileSync(new URL('../../app/daily-quote.tsx', import.meta.url), 'utf8');
+assert(/loadCurrent\(serverDay\)/.test(screen) && /serverDay = on\('daily_hukamnama'\)/.test(screen), 'the Pangti uses loadCurrent with the Today\'s Hukamnama switch');
+assert(!/getHukamnamaWithMeta|loadDay\(/.test(screen), 'the Pangti screen asks neither BaniDB nor our server on its own');
+assert(/isStale\(pangti\.date\)/.test(screen) && /'older'/.test(screen), 'an earlier day is labelled with its date, never shown as today\'s');
+// The same day gives the same Pangti whether it came from our server's record or from BaniDB's own today.
+const { cleanDay, dayFromVerses } = await import('../dailyhukamnama/logic.ts');
+const vs = [{ id: '7', gurmukhi: 'ਸੋਰਠਿ ਮਹਲਾ ੫ ॥', english: '', translit: '', ang: 608 }, { id: '8', gurmukhi: g1, english: 'E8', translit: '', punjabi: 'P8', ang: 608 }, { id: '9', gurmukhi: g2, english: 'E9', translit: '', ang: 608 }];
+const fromBani = dayFromVerses({ date: '2026-12-19', ang: 608, verses: vs });
+const fromServer = cleanDay({ date: '2026-12-19', ang: 608, today: '2026-12-19', isToday: true, lines: vs.map((v) => ({ id: Number(v.id), ang: v.ang, gurmukhi: v.gurmukhi, english: v.english, punjabi: v.punjabi })) });
+assert.deepEqual(pickPangti(fromBani, 'en'), pickPangti(fromServer, 'en'), 'one day, one Pangti, from either source');
+assert.equal(fromBani.lines[0].heading, true, 'the heading line is never the Pangti');
+assert.equal(dayFromVerses({ date: null, ang: null, verses: vs }), null, 'an undated BaniDB answer is never taken for today');
+assert(TEXT.older.en.includes('not today'));
 console.log('daily quote ok');
