@@ -124,6 +124,7 @@ const DEFAULT_CONFIG: Config = {
   feat_sync_saved_simran: 'on', // Save my progress online also keeps Saved items and Simran counts (docs/ACCOUNTS.md); needs feat_accounts
   feat_affirm_edit: 'on', // change the ready affirmation lists and your own: edit, reorder, switch lines off, duplicate, reset; synced with an account (docs/AFFIRMATIONS.md)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
+  feat_status_cards: 'off', // Status cards: one Gurbani line with its Ang as a picture (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)
 };
 const BUNDLED: Content = {
   // Sakhis: the approved English stories only; new stories and the Punjabi and Hindi text wait for review.

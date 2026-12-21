@@ -1,0 +1,166 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { SvgXml } from 'react-native-svg';
+import * as ImagePicker from 'expo-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useEvents } from '@/calendar/hooks';
+import { TextBox } from '@/keyboard/Keyboard';
+import { LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
+import { loadCard, type Loaded } from '@/statuscards/source';
+import { canShareHere, saveCard, shareCard } from '@/statuscards/output';
+import {
+  CARD_H, CARD_W, DEFAULT_PREFS, LAYOUTS, MAX_NAME, NAME_KEY, THEMES, cardFile, cardSvg, cleanName, cleanPhoto, cleanPrefs, labelFor,
+  occasions, photoUri, tr, whenWords, type Prefs,
+} from '@/statuscards/logic';
+
+// Status share cards (feat_status_cards): one Gurbani line from BaniDB, with its Ang, as a plain picture for a status or a
+// message. Cards for today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh and Dukh Bhanjan. The person
+// may add their name and a photo they pick; the photo is not kept. Share opens the share sheet, Save writes the picture.
+export default function StatusCards() {
+  const t = useTheme();
+  const { on } = useContent();
+  const enabled = on('status_cards');
+  const events = useEvents();
+  const { width } = useWindowDimensions();
+  const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
+  const [pick, setPick] = useState('today');
+  const [variant, setVariant] = useState(0);
+  const [loaded, setLoaded] = useState<Loaded>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ask = useRef(0);
+  const lang: Lang = prefs.lang;
+
+  useEffect(() => { AsyncStorage.getItem(NAME_KEY).then((s) => setPrefsState(cleanPrefs(s))).catch(() => {}); }, []);
+  const setPrefs = useCallback((p: Prefs) => { setPrefsState(p); AsyncStorage.setItem(NAME_KEY, JSON.stringify(p)).catch(() => {}); }, []);
+
+  const day = new Date().toDateString();
+  const list = useMemo(() => occasions(events, new Date()), [events, day]);
+  const current = list.find((o) => o.key === pick) ?? list[0];
+  const serverDay = on('daily_hukamnama');
+
+  const load = useCallback(() => {
+    if (!enabled) return;
+    const mine = ++ask.current;
+    setState('loading'); setNote('');
+    loadCard(current, lang, variant, serverDay)
+      .then((r) => { if (mine === ask.current) { setLoaded(r); setState('ready'); } })
+      .catch(() => { if (mine === ask.current) { setLoaded(null); setState('failed'); } });
+  }, [enabled, current, lang, variant, serverDay]);
+  useEffect(load, [load]);
+
+  if (!enabled) return <Screen><Stack.Screen options={{ title: tr('title', lang) }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
+
+  // The card as the person sees it and as it will be shared: the same picture.
+  const content = loaded ? { ...loaded.content, meaning: prefs.meaning ? loaded.content.meaning : '', label: labelFor(current, lang) } : null;
+  const svg = content ? cardSvg(content, prefs.theme, prefs.layout, { name: prefs.name, photo }) : '';
+  const shown = Math.min(width - 40, 420);
+
+  const choosePhoto = async () => {
+    setNote('');
+    try {
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true });
+      if (r.canceled) return;
+      const a = r.assets[0];
+      const uri = a?.base64 ? cleanPhoto(photoUri(a.base64, a.mimeType)) : null;
+      if (uri) setPhoto(uri); else setNote(tr('photoBad', lang));
+    } catch { setNote(tr('photoBad', lang)); }
+  };
+
+  const run = async (what: 'share' | 'save') => {
+    if (!svg || busy) return;
+    setBusy(true); setNote('');
+    try {
+      const name = cardFile(current.kind);
+      if (what === 'share') await shareCard(svg, name, tr('title', lang));
+      else if ((await saveCard(svg, name)) === 'saved') setNote(tr('saved', lang));
+    } catch (e) {
+      // A person closing the share sheet is not a failure.
+      if (!/cancel|dismiss|abort/i.test(String((e as Error)?.message ?? e))) Alert.alert(tr(what === 'save' ? 'saveFailed' : 'imageFailed', lang));
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: tr('title', lang) }} />
+      <P>{tr('intro', lang)}</P>
+
+      <SectionTitle title={tr('language', lang)} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
+      </View>
+
+      <SectionTitle title={tr('occasion', lang)} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {list.map((o) => (
+          <Pill key={o.key} label={labelFor(o, lang)} tail={o.days !== null ? ` · ${whenWords(o.days, lang)}` : ''} active={o.key === current.key}
+            onPress={() => { setPick(o.key); setVariant(0); }} />
+        ))}
+      </View>
+
+      {state === 'loading' ? <ActivityIndicator style={{ marginTop: 32 }} color={t.icon} accessibilityLabel={tr('loading', lang)} /> : null}
+      {state === 'failed' ? (
+        <Card style={{ marginTop: 16 }}>
+          <Text style={[type.body, { color: t.ink }]}>{tr('failed', lang)}</Text>
+          <View style={{ flexDirection: 'row', marginTop: 12 }}><Button title={tr('retry', lang)} icon="refresh" onPress={load} /></View>
+        </Card>
+      ) : null}
+      {state === 'ready' && !loaded ? <Card style={{ marginTop: 16 }}><P>{tr('empty', lang)}</P></Card> : null}
+
+      {content ? (
+        <>
+          <View style={{ marginTop: 16, alignItems: 'center' }} accessible accessibilityLabel={`${content.gurmukhi}. ${content.ang ? `${content.angWord} ${content.ang}.` : ''} ${content.source}`}>
+            <SvgXml xml={svg} width={shown} height={Math.round((shown * CARD_H) / CARD_W)} />
+          </View>
+          {loaded?.older ? <Text style={[type.small, { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('dayNote', lang)}</Text> : null}
+          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+            {canShareHere() ? <Button title={tr('share', lang)} icon="share-outline" onPress={() => run('share')} disabled={busy} /> : null}
+            <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveFolder', lang)} icon="download" tone="ghost" onPress={() => run('save')} disabled={busy} />
+            <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => setVariant(variant + 1)} disabled={busy} />
+          </View>
+          {note ? <Text style={[type.small, { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
+          <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{content.credit}</Text>
+          <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>
+        </>
+      ) : null}
+
+      <SectionTitle title={tr('colour', lang)} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {THEMES.map((th) => <Pill key={th.id} label={th.name[lang]} active={th.id === prefs.theme} onPress={() => setPrefs({ ...prefs, theme: th.id })} />)}
+      </View>
+      <SectionTitle title={tr('layout', lang)} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {LAYOUTS.map((l) => <Pill key={l.id} label={l.name[lang]} active={l.id === prefs.layout} onPress={() => setPrefs({ ...prefs, layout: l.id })} />)}
+        <Pill label={tr('meaning', lang)} active={prefs.meaning} onPress={() => setPrefs({ ...prefs, meaning: !prefs.meaning })} />
+      </View>
+
+      <SectionTitle title={tr('yourName', lang)} />
+      <TextBox
+        value={prefs.name}
+        onChangeText={(v) => setPrefs({ ...prefs, name: v.slice(0, MAX_NAME) })}
+        onBlur={() => setPrefs({ ...prefs, name: cleanName(prefs.name) })}
+        accessibilityLabel={tr('yourName', lang)}
+        placeholder={tr('namePlaceholder', lang)}
+        placeholderTextColor={t.sub}
+        maxLength={MAX_NAME}
+        autoCorrect={false}
+        style={{ minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, color: t.ink, fontSize: 18 }}
+      />
+
+      <SectionTitle title={tr('photo', lang)} />
+      <Card>
+        {photo ? <Image source={{ uri: photo }} style={{ width: 96, height: 96, borderRadius: radius.round, marginBottom: 12 }} accessibilityIgnoresInvertColors /> : null}
+        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+          <Button title={tr('photoPick', lang)} icon="image" tone="ghost" onPress={choosePhoto} />
+          {photo ? <Button title={tr('photoRemove', lang)} tone="ghost" onPress={() => setPhoto(null)} /> : null}
+        </View>
+        <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{tr('photoNote', lang)}</Text>
+      </Card>
+    </Screen>
+  );
+}

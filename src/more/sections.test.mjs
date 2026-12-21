@@ -13,7 +13,7 @@ let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
 // Every place More opened before the sections were made (37 tiles; the Gutkas tile falls back to Kirtan Pothi).
-const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/gutkas', '/vyakhya',
+const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/status-cards', '/gutkas', '/vyakhya',
   '/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/radio', '/amritvela', '/sikhnet-play', '/katha', '/videos', '/speeches', '/dhadi',
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',

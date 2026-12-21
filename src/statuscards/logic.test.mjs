@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import {
+  THEMES, LAYOUTS, KINDS, SOURCES, KIND_WORDS, TEXT, CREDIT, MAX_NAME, MAX_GURMUKHI, CARD_W, CARD_H,
+  occasions, pickLine, pickHukamLine, hasSggsAng, fitsCard, cardSvg, cleanName, cleanPhoto, photoUri, cleanPrefs, DEFAULT_PREFS,
+  cardFile, whenWords, labelFor,
+} from './logic.ts';
+import { rasterHtml } from '../sharecard/logic.ts';
+
+// The test lines are filler letters, not Gurbani: real lines only ever come from BaniDB at run time.
+const w = (n) => Array(n).fill('ਕਖਗਘ').join(' ');
+
+// ---- colours: every theme reads well ----
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+assert(THEMES.length >= 4 && LAYOUTS.length >= 3, 'several colour and layout choices');
+for (const t of THEMES) {
+  assert(ratio(t.ink, t.bg) >= 4.5, `${t.id} ink on page`);
+  assert(ratio(t.sub, t.bg) >= 4.5, `${t.id} quiet text on page`);
+  assert(ratio(t.accent, t.bg) >= 3, `${t.id} rule on page`);
+  for (const l of ['pa', 'en', 'hi']) assert(t.name[l], `${t.id} name in ${l}`);
+}
+for (const l of LAYOUTS) for (const k of ['pa', 'en', 'hi']) assert(l.name[k]);
+for (const k of KINDS) for (const l of ['pa', 'en', 'hi']) assert(KIND_WORDS[k][l], `${k} in ${l}`);
+for (const [k, v] of Object.entries(TEXT)) for (const l of ['pa', 'en', 'hi']) assert(v[l], `text ${k} in ${l}`);
+
+// ---- which cards ----
+const ev = (id, title, date, category, extra = {}) => ({ id, title, date, month: Number(date.slice(5, 7)), day: Number(date.slice(8)), year: Number(date.slice(0, 4)), category, gurmukhi: '', note: '', checked: true, needsReview: false, ...extra });
+const now = new Date(2026, 11, 22);
+const events = [
+  ev('a', 'Far Gurpurab', '2027-03-01', 'Gurpurab'),
+  ev('b', 'Near Gurpurab', '2026-12-25', 'Gurpurab', { gurmukhi: 'ਨਮੂਨਾ' }),
+  ev('c', 'Shaheedi day', '2026-12-23', 'Shaheedi'),
+  ev('d', 'Unchecked Gurpurab', '2026-12-23', 'Gurpurab', { checked: false }),
+  ev('e', 'A Sangrand', '2026-12-23', 'Sangrand'),
+];
+let o = occasions(events, now);
+assert.deepEqual(o.map((x) => x.kind), ['today', 'gurpurab', 'shaheedi', 'shukrana', 'sukh', 'dukhbhanjan']);
+assert.equal(o[1].title, 'Near Gurpurab', 'the nearest checked Gurpurab, not the unchecked starter date or the far one');
+assert.equal(o[1].days, 3); assert.equal(o[2].days, 1);
+assert.equal(o[2].eventId, 'c');
+o = occasions([ev('f', 'Far', '2027-06-01', 'Gurpurab')], now);
+assert.deepEqual(o.map((x) => x.kind), ['today', 'shukrana', 'sukh', 'dukhbhanjan'], 'no event in the window: the event cards are left out, not made up');
+assert.equal(occasions([], now).length, 4);
+assert.equal(new Set(occasions(events, now).map((x) => x.key)).size, 6, 'keys are unique');
+assert.equal(whenWords(0, 'en'), 'today'); assert.equal(whenWords(1, 'en'), 'tomorrow'); assert.equal(whenWords(4, 'en'), 'in 4 days');
+assert.equal(labelFor(occasions(events, now)[1], 'pa'), 'ਨਮੂਨਾ'); assert.equal(labelFor(occasions(events, now)[1], 'en'), 'Near Gurpurab');
+assert.equal(labelFor(occasions([], now)[1], 'en'), 'Shukrana');
+
+// ---- the sources: only BaniDB ids already checked in src/data/nitnem.ts ----
+const CHECKED = new Set([2, 4, 6, 9, 10, 21, 23, 24]);
+for (const k of KINDS) { const s = SOURCES[k]; assert(s.type === 'hukamnama' || (CHECKED.has(s.id) && s.name), k); }
+
+// ---- one line ----
+const line = (g, o2 = {}) => ({ gurmukhi: g, ang: 10, line: 3, header: 0, english: 'en ' + g.length, punjabi: 'pa', hindi: 'hi', ...o2 });
+const bani = [line(w(3)), line(w(4)), line(w(5), { header: 1 }), line(w(4), { ang: 1500 }), line(w(4), { line: 99 }), line(w(4), { ang: undefined }), line(w(60)), line('')];
+const p = pickLine(bani, 'sukh:2026-12-22', 'en');
+assert(p && [w(3), w(4)].includes(p.gurmukhi) && p.ang === 10 && p.gurmukhi === pickLine(bani, 'sukh:2026-12-22', 'en').gurmukhi, 'same day, same line');
+const seen = new Set(); for (let i = 0; i < 4; i++) seen.add(pickLine(bani, 's', 'en', i).gurmukhi); assert(seen.size > 1, 'Another line gives another line');
+assert.equal(pickLine(bani, 's', 'pa').meaning, 'pa'); assert.equal(pickLine(bani, 's', 'hi').meaning, 'hi');
+assert.equal(pickLine([line(w(4), { punjabi: '' })], 's', 'pa').meaning, 'en ' + w(4).length, 'falls back to English');
+assert.equal(pickLine([], 's', 'en'), null); assert.equal(pickLine([line(w(60))], 's', 'en'), null, 'a line too long for the card is never cut to fit, it is skipped');
+assert(hasSggsAng({ ang: 1430, line: 30 }) && !hasSggsAng({ ang: 1431, line: 1 }) && !hasSggsAng({ ang: 5 }) && !hasSggsAng({ ang: 0, line: 1 }));
+assert(fitsCard(w(3)) && !fitsCard('') && !fitsCard('ਕ'.repeat(MAX_GURMUKHI + 1)));
+const hk = (g, o2 = {}) => ({ id: 1, ang: null, gurmukhi: g, heading: false, translit: '', translitHi: '', english: 'E', punjabi: 'P', hindi: 'H', ...o2 });
+const hp = pickHukamLine([hk(w(3)), hk(w(2), { heading: true })], '2026-12-22', 693, 'en');
+assert.equal(hp.gurmukhi, w(3)); assert.equal(hp.ang, 693, 'the day Ang is used when the line has none');
+assert.equal(pickHukamLine([hk(w(3), { ang: 5 })], '2026-12-22', 693, 'en').ang, 5);
+assert.equal(pickHukamLine([], '2026-12-22', 1, 'en'), null);
+
+// ---- name and photo ----
+assert.equal(cleanName('  Gur   Singh \n'), 'Gur Singh'); assert.equal(cleanName(5), ''); assert.equal(cleanName('x'.repeat(100)).length, MAX_NAME);
+assert.equal(cleanName('a\u0000b\tc d'), 'a b c d', 'control characters and line breaks become spaces');
+const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+assert.equal(cleanPhoto(PNG), PNG); assert.equal(cleanPhoto('data:image/svg+xml;base64,AAAA'), null); assert.equal(cleanPhoto('javascript:alert(1)'), null);
+assert.equal(cleanPhoto('data:image/png;base64,AAA" onload="x'), null); assert.equal(cleanPhoto('data:image/jpeg;base64,' + 'A'.repeat(3_000_001)), null); assert.equal(cleanPhoto(null), null);
+assert.equal(photoUri('QUJD\n', 'image/png'), 'data:image/png;base64,QUJD'); assert.equal(photoUri('QUJD', 'text/html'), 'data:image/jpeg;base64,QUJD');
+
+// ---- the picture ----
+const content = (o2 = {}) => ({ gurmukhi: w(4), meaning: 'A meaning line that is shown only when asked for', ang: 693, label: 'Sukh', source: 'Anand Sahib', angWord: 'Ang', credit: CREDIT.en, ...o2 });
+const rows = (svg) => [...svg.matchAll(/<text x="(\d+)" y="(\d+)" font-size="(\d+)"[^>]*>([^<]*)<\/text>/g)].map((m) => ({ x: +m[1], y: +m[2], size: +m[3], text: m[4] }));
+for (const t of THEMES) for (const l of LAYOUTS) for (const who of [{ name: '', photo: null }, { name: 'Gur Singh', photo: PNG }]) {
+  const svg = cardSvg(content(), t.id, l.id, who);
+  const r = rows(svg);
+  assert(svg.startsWith('<svg') && svg.endsWith('</svg>') && svg.includes(`viewBox="0 0 ${CARD_W} ${CARD_H}"`));
+  assert(!/gradient/i.test(svg), 'no gradients');
+  assert(!/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(svg), 'no emoji');
+  assert(!svg.includes('☬'), 'no Khanda');
+  const gur = r.filter((x) => /[਀-੿]/.test(x.text));
+  assert(gur.length >= 1);
+  assert.equal(gur.map((x) => x.text).join(' '), w(4), 'the Gurbani is whole and unchanged');
+  for (const g of gur) { assert(g.size >= 56, 'large text'); assert(g.y >= 330 && g.y <= 1050 + g.size, 'inside the page'); }
+  const step = gur.length > 1 ? gur[1].y - gur[0].y : Math.round(gur[0].size * 1.95);
+  assert(step >= gur[0].size * 1.9, 'Gurmukhi line height at least 1.9');
+  assert(svg.includes('Ang 693') && svg.includes('Anand Sahib') && svg.includes(CREDIT.en), 'Ang, bani and the BaniDB credit are on every card');
+  assert(svg.includes(t.bg) && svg.includes(t.ink));
+  if (who.photo) {
+    const im = svg.match(/<image [^>]*y="(\d+)" width="(\d+)" height="(\d+)"/);
+    assert(im && +im[1] + +im[3] < Math.min(...gur.map((x) => x.y - x.size)), 'the photo sits wholly above the Gurbani, never under it');
+    assert(svg.includes('Gur Singh'));
+  } else assert(!svg.includes('<image') && !svg.includes('Gur Singh'));
+}
+// Escaping: a name or a label cannot break out of the picture.
+const bad = cardSvg(content({ label: '<b>&"x' }), 'paper', 'centre', { name: '<script>x</script>', photo: 'javascript:1' });
+assert(!bad.includes('<script>') && !bad.includes('<b>') && bad.includes('&lt;script&gt;') && !bad.includes('javascript:'));
+// A long line is made smaller, not cut; the meaning is dropped before the Gurmukhi is made smaller.
+const small = rows(cardSvg(content({ gurmukhi: w(14), meaning: '' }), 'paper', 'centre', { name: '', photo: null })).filter((x) => /[਀-੿]/.test(x.text));
+const big = rows(cardSvg(content({ gurmukhi: w(2), meaning: '' }), 'paper', 'centre', { name: '', photo: null })).filter((x) => /[਀-੿]/.test(x.text));
+assert(small[0].size < big[0].size && big[0].size >= 90);
+assert.equal(small.map((x) => x.text).join(' '), w(14));
+const noMeaning = cardSvg(content(), 'paper', 'centre', { name: '', photo: null }); assert(noMeaning.includes('A meaning line'));
+assert(!cardSvg(content({ meaning: '' }), 'paper', 'centre', { name: '', photo: null }).includes('A meaning line'));
+// The card is the size the phone's picture maker draws (src/sharecard).
+assert(rasterHtml(cardSvg(content(), 'night', 'frame', { name: 'N', photo: PNG })).includes(`c.width = ${CARD_W}; c.height = ${CARD_H}`));
+assert.equal(cardFile('sukh', new Date(2026, 0, 5)), 'sangat-saathi-sukh-20260105');
+
+// ---- saved choices ----
+assert.deepEqual(cleanPrefs(null), DEFAULT_PREFS); assert.deepEqual(cleanPrefs('not json'), DEFAULT_PREFS);
+assert.deepEqual(cleanPrefs(JSON.stringify({ lang: 'hi', theme: 'sage', layout: 'frame', name: ' Gur ', meaning: true })), { lang: 'hi', theme: 'sage', layout: 'frame', name: 'Gur', meaning: true });
+assert.deepEqual(cleanPrefs({ lang: 'xx', theme: 'nope', layout: 5, name: 3, meaning: 'yes' }), DEFAULT_PREFS);
+console.log('statuscards ok');

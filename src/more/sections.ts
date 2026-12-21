@@ -7,7 +7,7 @@
 // '/gutkas' stands for Gutkas and Pothi Sahib, or Kirtan Pothi when only feat_pothi is on (one tile, never both).
 
 export const MORE_SECTIONS = [
-  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/gutkas'] },
+  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/status-cards', '/gutkas'] },
   { id: 'listen', title: 'Listen', routes: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/sikhnet-play', '/radio'] },
   { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/dhadi', '/speeches', '/videos', '/amritvela'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },

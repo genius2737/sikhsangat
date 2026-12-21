@@ -21,6 +21,7 @@ export default function More() {
     '/hukamnama': on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct("Read today's message")} href="/hukamnama" /> : null,
     '/daily-hukamnama': on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen, from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null,
     '/daily-quote': on('daily_quote') ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct('Card and wallpaper')} href="/daily-quote" /> : null,
+    '/status-cards': on('status_cards') ? <ArchTile icon="share-outline" label={ct('Status cards')} detail={ct('Gurbani line cards to share')} href="/status-cards" /> : null,
     '/gutkas': on('gutkas_pothi') ? <ArchTile icon="reader" label={ct('Gutkas and Pothi Sahib')} detail={ct('Nitnem, banis, Amrit Keertan, pothis')} href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null,
     '/vyakhya': on('vyakhya') ? <ArchTile icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" /> : null,
     '/kirtan-library': on('kirtan_library') && API_URL ? <ArchTile icon="tanpura" label={ct('Kirtan library')} detail={ct('By raga and by ragi')} href="/kirtan-library" /> : null,
