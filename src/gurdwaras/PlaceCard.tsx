@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import * as Clipboard from 'expo-clipboard';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LANGAR_SERVED, Place, directionsUrl, formatKm, readableHours } from './logic';
@@ -54,17 +55,39 @@ function Facts({ p }: { p: Place }) {
   );
 }
 
+// The phone number: text that can be selected, and a Copy button (the app never opens the dialler). Copying works the
+// same on the phone and the website (expo-clipboard); if a browser refuses, the person is told to select the number.
 function Contact({ p }: { p: Place }) {
   const t = useTheme();
   const ct = useChrome();
+  const [copied, setCopied] = useState<'' | 'ok' | 'failed'>('');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const copy = async () => {
+    let ok = false;
+    try { ok = (await Clipboard.setStringAsync(p.phone ?? '')) !== false; } catch { ok = false; }
+    setCopied(ok ? 'ok' : 'failed');
+    if (ok) AccessibilityInfo.announceForAccessibility?.(ct('Number copied'));
+    if (timer.current) clearTimeout(timer.current);
+    if (ok) timer.current = setTimeout(() => setCopied(''), 2000);
+  };
   const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, minHeight: MIN_TOUCH };
   return (
     <View style={{ marginTop: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: t.line, gap: 2 }}>
       {p.phone ? (
-        <View style={row} accessible accessibilityLabel={`${ct('Phone')} ${p.phone}`}>
-          <Icon name="call-outline" size={18} color={t.icon} />
-          <Text selectable style={[type.body, { color: t.ink }]}>{p.phone}</Text>
-        </View>
+        <>
+          <View style={[row, { flexWrap: 'wrap' }]}>
+            <View style={[row, { flexShrink: 1 }]} accessible accessibilityLabel={`${ct('Phone')} ${p.phone}`}>
+              <Icon name="call-outline" size={18} color={t.icon} />
+              <Text selectable style={[type.body, { color: t.ink }]}>{p.phone}</Text>
+            </View>
+            <Action icon={copied === 'ok' ? 'checkmark' : 'copy-outline'} label={copied === 'ok' ? ct('Number copied') : ct('Copy number')}
+              a11y={`${ct('Copy number')} ${p.phone}`} onPress={copy} />
+          </View>
+          {copied === 'failed' ? (
+            <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{ct('Could not copy. Select the number to copy it.')}</Text>
+          ) : null}
+        </>
       ) : null}
       {p.website ? (
         <Pressable onPress={() => openLink(p.website!, { title: p.name, source: 'Gurdwara website' })} accessibilityRole="link" accessibilityLabel={`${ct('Website')}: ${p.name}`} style={row}>

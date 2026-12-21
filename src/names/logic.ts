@@ -46,13 +46,43 @@ export function akharOf(gurmukhi: string): string {
   }
   return '';
 }
-// Naam Karan: the first letter of the first line of the Hukamnama that is Gurbani, after the raag and mahalla headings
-// and the Mool Mantar opening (lines marked `heading` by src/dailyhukamnama/logic.ts isHeading). A vowel counts as its
-// carrier (ਆ is ਅ). Returns that letter and the line it came from (BaniDB text, unchanged), or null.
+// The raags of Guru Granth Sahib as their headings write them (with ਰਾਗੁ and ਵਾਰ, which open longer headings), the
+// words that open a heading line, and the words that only a heading holds after a raag (the Guru, a Bhagat's name,
+// ਘਰੁ, ਬਾਣੀ ...). Used only to tell a heading from a Gurbani line for Naam Karan.
+const RAAGS = new Set(['ਸਿਰੀਰਾਗੁ', 'ਸ੍ਰੀਰਾਗੁ', 'ਮਾਝ', 'ਗਉੜੀ', 'ਆਸਾ', 'ਗੂਜਰੀ', 'ਦੇਵਗੰਧਾਰੀ', 'ਬਿਹਾਗੜਾ', 'ਵਡਹੰਸੁ', 'ਵਡਹੰਸ', 'ਸੋਰਠਿ', 'ਧਨਾਸਰੀ',
+  'ਜੈਤਸਰੀ', 'ਟੋਡੀ', 'ਬੈਰਾੜੀ', 'ਤਿਲੰਗ', 'ਸੂਹੀ', 'ਬਿਲਾਵਲੁ', 'ਗੋਂਡ', 'ਗੋਡ', 'ਰਾਮਕਲੀ', 'ਨਟ', 'ਮਾਲੀ', 'ਮਾਰੂ', 'ਤੁਖਾਰੀ', 'ਕੇਦਾਰਾ', 'ਭੈਰਉ',
+  'ਬਸੰਤੁ', 'ਬਸੰਤ', 'ਸਾਰਗ', 'ਸਾਰੰਗ', 'ਮਲਾਰ', 'ਕਾਨੜਾ', 'ਕਲਿਆਨ', 'ਕਲਿਆਨੁ', 'ਪ੍ਰਭਾਤੀ', 'ਜੈਜਾਵੰਤੀ', 'ਰਾਗੁ', 'ਵਾਰ']);
+const OPENERS = new Set(['ਮਹਲਾ', 'ਮਃ', 'ਮਹਲੁ', 'ਸਲੋਕੁ', 'ਸਲੋਕ', 'ਪਉੜੀ', 'ਛੰਤੁ', 'ਛੰਤ', 'ਅਸਟਪਦੀ', 'ਅਸਟਪਦੀਆ', 'ਡਖਣਾ', 'ਡਖਣੇ', 'ਸਵਈਏ',
+  'ਚਉਪਦੇ', 'ਦੁਪਦੇ']);
+const AFTER_RAAG = new Set(['ਬਾਣੀ', 'ਭਗਤ', 'ਭਗਤਾ', 'ਭਗਤਾਂ', 'ਜੀ', 'ਜੀਉ', 'ਜੀਊ', 'ਕਬੀਰ', 'ਕਬੀਰੁ', 'ਨਾਮਦੇਉ', 'ਨਾਮਦੇਵ', 'ਰਵਿਦਾਸ', 'ਰਵਿਦਾਸੁ',
+  'ਤ੍ਰਿਲੋਚਨ', 'ਧੰਨਾ', 'ਬੇਣੀ', 'ਸੈਣ', 'ਪੀਪਾ', 'ਸਧਨਾ', 'ਭੀਖਨ', 'ਪਰਮਾਨੰਦ', 'ਸੂਰਦਾਸ', 'ਜੈਦੇਉ', 'ਜੈਦੇਵ', 'ਰਾਮਾਨੰਦ', 'ਫਰੀਦ', 'ਮਹਲੇ',
+  'ਮਹਲਾ', 'ਮਃ', 'ਘਰੁ', 'ਧੁਨੀ', 'ਪਦੇ', 'ਚਉਪਦੇ', 'ਦੁਪਦੇ', 'ਤਿਪਦੇ', 'ਇਕਤੁਕੇ', 'ਅਸਟਪਦੀਆ', 'ਸਲੋਕ', 'ਸਲੋਕੁ', 'ਸਲੋਕਾ']);
+const VERSE_END = /॥\s*[੦-੯]+\s*॥/;
+// A line that names the raag, the Guru or the Bhagat instead of being Gurbani to read, as it opens a Hukamnama: the
+// Mool Mantar opening (ੴ), "ਸੋਰਠਿ ਮਹਲਾ ੫ ॥", "ਸਲੋਕੁ ਮਃ ੩ ॥", "ਪਉੜੀ ॥", a raag alone ("ਬਿਲਾਵਲੁ ॥"), a Bhagat's heading
+// ("ਸੋਰਠਿ ਰਵਿਦਾਸ ਜੀਉ ॥", "ਧਨਾਸਰੀ ਬਾਣੀ ਭਗਤਾਂ ਕੀ ਤ੍ਰਿਲੋਚਨ") and a long section heading ("ਰਾਗੁ ਸੋਰਠਿ ਬਾਣੀ ਭਗਤ ਕਬੀਰ ਜੀ ਕੀ ਘਰੁ ੧").
+// Stricter than isHeading (src/dailyhukamnama/logic.ts), which only makes a line smaller on screen and also takes
+// Gurbani lines that hold ਘਰੁ or ਸਲੋਕ ("ਉਤਮ ਸਲੋਕ ਸਾਧ ਕੇ ਬਚਨ ॥"): here a wrong "heading" would skip the line whose
+// letter is wanted. A Gurbani line that starts with a Bhagat's name ("ਕਬੀਰ ...", a Salok) is never a heading.
+export function isHukamHeading(line: string): boolean {
+  const s = String(line || '').normalize('NFC').trim();
+  if (s.startsWith('ੴ')) return true;
+  if (!s || VERSE_END.test(s) || s.includes('ਰਹਾਉ')) return false;
+  const ws = s.replace(/[॥।]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!ws.length || ws.length > 16) return false;
+  if (OPENERS.has(ws[0])) return ws.length <= 8;
+  if (RAAGS.has(ws[0])) return ws.length <= 2 || ws.slice(1).some((w) => AFTER_RAAG.has(w));
+  return ws.length <= 7 && ws.some((w) => w === 'ਮਹਲਾ' || w === 'ਮਃ' || w === 'ਮਹਲੁ');
+}
+// Naam Karan: the first letter of the first line of the Hukamnama that is Gurbani, after the raag and mahalla headings,
+// a Bhagat's heading and the Mool Mantar opening (isHukamHeading). When the Hukamnama opens with a Salok, the
+// ਸਲੋਕੁ heading is skipped and the Salok's first line gives the letter. A vowel counts as its carrier (ਆ is ਅ).
+// Returns that letter and the line it came from (BaniDB text, unchanged), or null. The lines' own `heading` mark (from
+// isHeading) is not trusted here, for the reason above.
 export function hukamLetter(lines: readonly { gurmukhi: string; heading: boolean }[]): { letter: string; line: string } | null {
   for (const l of lines) {
     const line = String(l?.gurmukhi || '').normalize('NFC').trim();
-    if (!line || l.heading || line.startsWith('ੴ')) continue;
+    if (!line || isHukamHeading(line)) continue;
     const letter = akharOf(line);
     if (letter) return { letter, line };
   }

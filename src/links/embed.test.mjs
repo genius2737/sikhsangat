@@ -2,6 +2,7 @@
 import { embedFor, embedHeight, mapEmbed, resolveMedia, webCsp, YOUTUBE_CHANNELS } from './embed.ts';
 import { apiBase } from '../apiBase.ts';
 import { embedFailedFor, embedNoteFor } from './logic.ts';
+import { deadOnWeb } from './plan.ts';
 import { directionsUrl, osmUrl } from '../gurdwaras/logic.ts';
 
 let fail = 0;
@@ -56,5 +57,8 @@ ok(gMap && gMap.kind === 'map' && gMap.provider === 'OpenStreetMap', 'the Gurdwa
 ok(embedNoteFor(gMap) === "OpenStreetMap's own map, inside Sangat Saathi." && !/player|play/i.test(embedNoteFor(gMap)) && !/player|play/i.test(embedFailedFor(gMap)), 'the map says map, never player or press play');
 ok(/own player/.test(embedNoteFor(embedFor('https://www.youtube.com/watch?v=dQw4w9WgXcQ'))), 'a real player still says player');
 ok(embedFor(directionsUrl({ lat: 31.62, lon: 74.8765 })) === null, 'directions open the route page, not an embed');
+// The website cannot show OpenStreetMap's route page, so the card leaves Directions out there (no button that only says
+// it cannot open); the phone app shows it in its own viewer.
+ok(deadOnWeb('web', directionsUrl({ lat: 31.62, lon: 74.8765 })) && !deadOnWeb('android', directionsUrl({ lat: 31.62, lon: 74.8765 })) && !deadOnWeb('ios', directionsUrl({ lat: 31.62, lon: 74.8765 })), 'Directions: phone app only');
 if (fail) process.exit(1);
 console.log('\nembed: passed');

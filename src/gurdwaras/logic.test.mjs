@@ -289,6 +289,12 @@ await test('round 3: opening_hours read out in plain words, and anything unusual
   assert.equal(readableHours('Open all day, every day'), 'Open all day, every day');
   for (const odd of ['sunrise-sunset', 'Mo-Su 05:00-21:00 "Langar"', 'Mo-Fr', 'Jan-Mar 09:00-17:00', 'by appointment']) assert.equal(readableHours(odd), odd, odd);
   assert.equal(readableHours(''), '');
+  assert.equal(readableHours('Mo-Su 05:00-21:00+'), 'Mo-Su 05:00-21:00+', 'an open end is not read as a closing time');
+  assert.equal(readableHours('Mo-Fr 09:00-17:00, Sa 10:00-12:00'), 'Mo-Fr 09:00-17:00, Sa 10:00-12:00', 'a second day rule after a comma is shown raw, never folded into Mon to Fri');
+  assert.equal(readableHours('Mo-Su 05:00 - 21:00'), 'Mo-Su 05:00 - 21:00');
+  const long = 'Mo-Fr 05:00-21:00; ' + 'Sa 05:00-12:00, 13:00-14:00, 15:00-16:00, 17:00-18:00, 19:00-20:00; '.repeat(3);
+  assert.ok(hoursOf({ opening_hours: long }).endsWith('…'), 'a cut tag says it is cut');
+  assert.equal(readableHours(hoursOf({ opening_hours: long })), hoursOf({ opening_hours: long }), 'a cut tag is never read out as complete timings');
   assert.equal(hoursOf({ opening_hours: '24/7' }), 'Open all day, every day');
   assert.equal(hoursOf({ service_times: 'Su 10:00-13:00' }), 'Su 10:00-13:00', 'service times when there are no opening hours');
   assert.equal(hoursOf({}), '', 'no tag, no timings');
@@ -312,6 +318,9 @@ await test('round 3: the card shows the address, timings, langar, Directions and
   assert.match(card, /openLink\(directionsUrl\(p\)/, 'directions open inside the app');
   assert.match(card, /openLink\(p\.website!/, 'the website opens inside the app');
   assert.doesNotMatch(card, /Linking|tel:/, 'the phone number is text, never the dialler');
+  assert.match(card, /Clipboard\.setStringAsync\(p\.phone \?\? ''\)/, 'a Copy button copies the number, on the phone and the website');
+  assert.match(card, /<Text selectable[^>]*>\{p\.phone\}/, 'the number can also be selected');
+  assert.match(card, /const route = details && !isDeadHere\(directionsUrl\(p\)\)/, 'on the website, where the route page cannot be shown, there is no Directions button');
 });
 
 await test('the location notice names every server the rounded location can go to (audit M11)', () => {

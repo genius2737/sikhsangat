@@ -128,14 +128,16 @@ export const directionsUrl = (p: Pick<Place, 'lat' | 'lon'>) => `https://www.ope
 // Timings and langar only when OpenStreetMap has them. Its opening_hours text is shown as written there.
 export function hoursOf(tags: Record<string, unknown>): string {
   const h = str(tags.opening_hours) || str(tags.service_times);
-  return h === '24/7' ? 'Open all day, every day' : h.slice(0, 120);
+  // A very long tag is cut with … so the cut copy is never read out as if it were the whole of the timings.
+  return h === '24/7' ? 'Open all day, every day' : h.length > 120 ? `${h.slice(0, 119)}…` : h;
 }
 // OpenStreetMap's opening_hours, read out in plain words for the common forms ("Mo-Su 05:00-21:00" becomes
 // "Every day: 05:00 to 21:00"; "Mo-Fr 09:00-17:00; Sa,Su off" becomes "Mon to Fri: 09:00 to 17:00; Sat, Sun: closed").
 // Anything it does not fully understand is shown exactly as the map has it, so nothing is changed or guessed.
 const DAY: Record<string, string> = { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun', PH: 'Public holidays' };
 const DAYS_RE = /^(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*$/;
-const SPAN_RE = /^([01]?\d|2[0-4]):([0-5]\d)-([01]?\d|2\d):([0-5]\d)\+?$/;
+// No trailing + ("open end"): that form is shown as the map has it rather than read as a fixed closing time.
+const SPAN_RE = /^([01]?\d|2[0-4]):([0-5]\d)-([01]?\d|2\d):([0-5]\d)$/;
 const hhmm = (h: string, m: string) => `${h.padStart(2, '0')}:${m}`;
 function daysText(d: string): string {
   if (d === 'Mo-Su') return 'Every day';
