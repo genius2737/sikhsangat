@@ -3,7 +3,7 @@ import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-nativ
 import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
-import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
+import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, findGurdwaras, geocodeCity, savedLabel, waitText } from '@/gurdwaras/logic';
 import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 import { useContent } from '@/content';
@@ -35,21 +35,25 @@ export default function Gurdwaras() {
   // so an answer that arrives after Cancel is ignored.
   const job = useRef<AbortController | null>(null);
   const [secs, setSecs] = useState(0);
+  // When the current search's clock started. `startClock` gives the moment it must be over by (SEARCH_LIMIT_MS on).
+  const [since, setSince] = useState(0);
+  const startClock = () => { const at = Date.now(); setSince(at); setSecs(0); return at + SEARCH_LIMIT_MS; };
   useEffect(() => {
     if (!busy) { setSecs(0); return; }
-    const since = Date.now();
-    const h = setInterval(() => setSecs(Math.floor((Date.now() - since) / 1000)), 1000);
+    const h = setInterval(() => setSecs(Math.max(0, Math.floor((Date.now() - since) / 1000))), 1000);
     return () => clearInterval(h);
-  }, [!busy]);
+  }, [!busy, since]);
   useEffect(() => () => job.current?.abort(), []);
   const newJob = () => { job.current?.abort(); return (job.current = new AbortController()); };
   const cancel = () => { job.current?.abort(); setBusy(''); setError(errorText('cancelled')); };
 
-  const run = async (s: Search, km: number, ctl = newJob()) => {
+  // `deadline`: when the whole search must be over, counted from the tap (finding the location or the city
+  // included), so "up to a minute" on the screen holds.
+  const run = async (s: Search, km: number, ctl = newJob(), deadline = startClock()) => {
     search.current = s;
     setBusy('Searching OpenStreetMap…'); setError('');
     try {
-      const list = await findGurdwaras(s.origin, km, { onStatus: setBusy, signal: ctl.signal });
+      const list = await findGurdwaras(s.origin, km, { onStatus: setBusy, signal: ctl.signal, deadline });
       if (ctl.signal.aborted) return;
       setPlaces(list); setShownFor(`within ${km} km of ${s.label}`);
       // An empty answer never replaces useful saved results.
@@ -73,9 +77,11 @@ export default function Gurdwaras() {
   const askAndLocate = async () => {
     setExplain(false); setBusy('Finding your location…'); setError('');
     const ctl = newJob();
-    const r = await locate();
+    // The clock starts at the tap and again once location is allowed: the system prompt's time does not count.
+    let deadline = startClock();
+    const r = await locate(() => { deadline = startClock(); });
     if (ctl.signal.aborted) return;
-    if (r.ok) return run({ origin: r.origin, label: 'your location' }, radiusKm, ctl);
+    if (r.ok) return run({ origin: r.origin, label: 'your location' }, radiusKm, ctl, deadline);
     setBusy('');
     if (r.reason === 'denied') { setBlocked((await locationPermission()) === 'blocked'); openCity('No problem. Type a city or town and we will search there.'); }
     else if (r.reason === 'off') openCity('Location services are switched off on this phone. Turn them on, or type a city instead.');
@@ -90,10 +96,11 @@ export default function Gurdwaras() {
     if (!city.trim()) { setCityNote('Type the name of a city or town first, for example Southall or Amritsar.'); return; }
     setBusy('Looking up the place…'); setError('');
     const ctl = newJob();
+    const deadline = startClock();
     try {
       const g = await geocodeCity(city, { signal: ctl.signal });
       if (ctl.signal.aborted) return;
-      await run({ origin: { lat: g.lat, lon: g.lon }, label: g.label }, radiusKm, ctl);
+      await run({ origin: { lat: g.lat, lon: g.lon }, label: g.label }, radiusKm, ctl, deadline);
     } catch (e) {
       if (ctl.signal.aborted) return;
       setBusy('');
@@ -163,7 +170,7 @@ export default function Gurdwaras() {
             <ActivityIndicator color={t.icon} />
             <View style={{ flex: 1 }}>
               <View accessibilityLiveRegion="polite"><P muted>{busy}</P></View>
-              <Text style={[type.small, { color: t.sub }]}>This can take up to a minute. {secs} seconds so far.</Text>
+              <Text style={[type.small, { color: t.sub }]}>{waitText(secs)}</Text>
             </View>
           </View>
           {secs >= 5 ? <Button title="Cancel search" tone="ghost" icon="close" onPress={cancel} /> : null}

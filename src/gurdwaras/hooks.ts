@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { shareWords } from '@/share';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { Origin, Place, Saved, osmUrl, shareText, toSaved } from './logic';
+import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, osmUrl, shareText, toSaved } from './logic';
 import { openLink } from '@/links/open';
 
 // The last results, for offline viewing. Holds Gurdwara names, distances and coordinates only, never the search origin.
@@ -38,13 +38,15 @@ export async function locationPermission(): Promise<Permission> {
 export type LocateResult = { ok: true; origin: Origin } | { ok: false; reason: 'denied' | 'off' | 'unavailable' };
 
 // Shows the system prompt if needed, then gets one position. The position stays in memory for this visit only.
-export async function locate(): Promise<LocateResult> {
+// `onAllowed` runs once permission is there, so the screen starts its search clock after the prompt, not before.
+export async function locate(onAllowed?: () => void): Promise<LocateResult> {
   try {
     const p = await Location.requestForegroundPermissionsAsync();
     if (!p.granted) return { ok: false, reason: 'denied' };
+    onAllowed?.();
     if (!(await Location.hasServicesEnabledAsync())) return { ok: false, reason: 'off' };
     const fresh = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    const late = new Promise<null>((r) => setTimeout(() => r(null), 15000));
+    const late = new Promise<null>((r) => setTimeout(() => r(null), LOCATE_TIMEOUT_MS));
     const pos = (await Promise.race([fresh, late]).catch(() => null))
       ?? (await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 }).catch(() => null));
     if (!pos) return { ok: false, reason: 'unavailable' };

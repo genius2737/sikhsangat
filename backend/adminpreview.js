@@ -791,19 +791,24 @@
   const OVERPASS = 'https://overpass-api.de/api/interpreter';
   const OVERPASS_MIRROR = 'https://overpass.private.coffee/api/interpreter';
   const roundCoord = (n) => Math.round(n * 1000) / 1000;
-  const overpassQuery = (o, radiusKm) => `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"](around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)});out center tags 600;`;
+  // Places tagged religion=sikh, and places named as a Gurdwara (GURDWARA_NAME_RE in the app), in one answer.
+  const overpassQuery = (o, radiusKm) => {
+    const around = `(around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)})`, pow = 'nwr["amenity"="place_of_worship"]';
+    return `[out:json][timeout:25];(${pow}["religion"="sikh"]${around};${pow}["name"~"gur[ud]*a?wara|gurduara|ਗੁਰਦੁਆਰਾ|ਗੁਰੂਦੁਆਰਾ",i]${around};);out center tags 600;`;
+  };
   function distanceKm(a, b) {
     const R = 6371, rad = (d) => (d * Math.PI) / 180;
     const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  // Overpass answer -> nearest first, named places only (the finder's own list shows more detail).
+  // Overpass answer -> nearest first, leaving out places tagged with another religion (the name clause can return a
+  // mosque on Gurdwara Road); the finder's own list applies all of its checks (isSikhPlace) and shows more detail.
   function overpassPlaces(json, origin) {
     return (Array.isArray(json && json.elements) ? json.elements : []).map((e) => {
       const lat = e.lat ?? (e.center && e.center.lat), lon = e.lon ?? (e.center && e.center.lon), tags = e.tags || {};
       return { name: s(tags.name || tags['name:en'] || tags['name:pa']) || 'Gurdwara', lat, lon, km: Number.isFinite(lat) && Number.isFinite(lon) ? distanceKm(origin, { lat, lon }) : Infinity };
-    }).filter((p) => Number.isFinite(p.km)).sort((a, b) => a.km - b.km);
+    }).filter((p, i) => { const rel = String((json.elements[i].tags || {}).religion || ''); return Number.isFinite(p.km) && (!rel || rel === 'sikh'); }).sort((a, b) => a.km - b.km);
   }
   // The only outside addresses the dashboard may fetch (its CSP connect-src): Gurbani text from BaniDB and the
   // Gurdwara finder's map service, for Preview and Feature check. Text only; audio never goes through here.

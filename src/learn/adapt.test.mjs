@@ -7,7 +7,7 @@ import { GAMES, checkBuild, checkPick, clusters, experience, gamePool, gameQuest
 import { partnersOf } from './coach.ts';
 import {
   ASK_AGAIN, BATCH, EMPTY_ADAPT, MASTER_MIN, MIX_BACK, MOVE_ON, START_OPEN, START_TIER, TIERS, TOP, UP_RUN, acceptOffer, adaptExperience, declineOffer,
-  fluent, isQuick, itemScore, levelUpMessage, lookAlike, masteredIn, newTrack, nextTier, offerDue, parseAdapt, recordQuestion, roundKeys, stepMs, tierOf,
+  fluent, gameProgress, gameProgressText, isQuick, itemScore, otherTracks, levelUpMessage, lookAlike, masteredIn, newTrack, nextTier, offerDue, parseAdapt, recordQuestion, roundKeys, stepMs, tierOf,
   trackScore,
 } from './adapt.ts';
 
@@ -345,6 +345,34 @@ test('saved data survives a round trip and rubbish is ignored', () => {
 test('the messages are kind and never say wrong', () => {
   for (const t of TIERS) assert.ok(!/\bwrong\b/i.test(t.about));
   assert.ok(!/\bwrong\b/i.test(MOVE_ON));
+});
+
+test('My progress: a game played only from the course is not "Not played yet", and nothing is counted twice', () => {
+  let s = EMPTY_ADAPT;
+  const none = gameProgress(s.tracks, 'letter-pop', 'letters');
+  assert.equal(none.played, false); assert.equal(gameProgressText(none), 'Not played yet.'); assert.equal(none.tier, START_TIER);
+  // Three right answers in the course (play.tsx saves these as course:letter-pop), plus a level round.
+  s = play(s, 'course:letter-pop', 'letter:ੳ', 3).state;
+  s = play(s, 'level:2', 'letter:ਅ', 2).state;
+  let gp = gameProgress(s.tracks, 'letter-pop', 'letters');
+  assert.equal(gp.played, true); assert.equal(gp.free, undefined); assert.equal(gp.rights, 3);
+  assert.equal(gp.tier, s.tracks['course:letter-pop'].tier); assert.equal(gp.score, trackScore(s.tracks['course:letter-pop']));
+  assert.match(gameProgressText(gp), /^Played in the step-by-step course: \w+\. Free play here starts at Steady\. 3 answers right at the first try\.$/);
+  assert.deepEqual(otherTracks(s.tracks, gp.ids), ['level:2'], 'the course track is on the card, so it is not listed again; the level stays');
+  // Then free play: its own difficulty leads, the course is mentioned, the right answers of both are added once each.
+  s = play(s, 'letter-pop:letters', 'letter:ੳ', 1, false).state;
+  s = play(s, 'letter-pop:letters', 'letter:ੳ', 2).state;
+  gp = gameProgress(s.tracks, 'letter-pop', 'letters');
+  assert.equal(gp.rights, 5); assert.equal(gp.tier, s.tracks['letter-pop:letters'].tier); assert.equal(gp.score, trackScore(s.tracks['letter-pop:letters']));
+  const text = gameProgressText(gp);
+  assert.ok(text.startsWith(`${TIERS[gp.tier].name}: `) && text.includes('Also played in the step-by-step course') && text.endsWith('5 answers right at the first try.'), text);
+  assert.deepEqual(otherTracks(s.tracks, gp.ids), ['level:2']);
+  // Another game's course track is that game's, not this one's.
+  s = play(s, 'course:trace-it', 'letter:ਸ', 1).state;
+  assert.equal(gameProgress(s.tracks, 'letter-pop', 'letters').rights, 5);
+  assert.equal(gameProgressText(gameProgress(s.tracks, 'trace-it', 'letters')).endsWith('1 answer right at the first try.'), true);
+  const allIds = ['letter-pop', 'trace-it'].flatMap((g) => gameProgress(s.tracks, g, 'letters').ids);
+  assert.deepEqual(otherTracks(s.tracks, allIds), ['level:2']);
 });
 
 console.log(`\n${n} adaptive game tests passed`);

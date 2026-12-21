@@ -2,14 +2,16 @@
 // Add --live to also query the real Overpass and Nominatim servers (Southall, London).
 import assert from 'node:assert/strict';
 import {
-  FinderError, LOCATION_NOTICE, OVERPASS, _resetGeocoder, addressOf, osmUrl, distanceKm, errorText, findGurdwaras, formatKm,
+  CACHE_MS, FinderError, GEOCODE_TIMEOUT_MS, GURDWARA_NAME_RE, LOCATE_TIMEOUT_MS, LOCATION_NOTICE, MIN_ATTEMPT_MS, OVERPASS, SEARCH_LIMIT_MS,
+  SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, formatKm,
   geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
 } from './logic.ts';
 import { readFileSync } from 'node:fs';
 const amritsar = JSON.parse(readFileSync(new URL('./fixtures/amritsar.json', import.meta.url), 'utf8'));
 
 let n = 0;
-const test = async (name, fn) => { await fn(); n++; console.log('ok  :', name); };
+// Each test starts with no remembered answers, so one test's search is never answered from another's.
+const test = async (name, fn) => { _resetAnswers(); await fn(); n++; console.log('ok  :', name); };
 const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => (typeof body === 'string' ? JSON.parse(body) : body) });
 const southall = { lat: 51.5111, lon: -0.3755 };
 const sample = {
@@ -47,6 +49,13 @@ await test('query rounds the location and uses the radius', () => {
   assert.ok(q.includes('(around:5000,51.511,-0.376)'));
   assert.ok(!q.includes('51.511123'));
   assert.ok(q.includes('"religion"="sikh"') && q.includes('out center'));
+});
+await test('query also asks for places named as a Gurdwara, any case, in the same area', () => {
+  const q = overpassQuery({ lat: 31.62, lon: 74.8765 }, 5);
+  assert.ok(q.includes(`(nwr["amenity"="place_of_worship"]["religion"="sikh"](around:5000,31.62,74.877);nwr["amenity"="place_of_worship"]["name"~"${GURDWARA_NAME_RE}",i](around:5000,31.62,74.877););`), q);
+  const re = new RegExp(GURDWARA_NAME_RE, 'i');
+  for (const n of ['Gurdwara Sahib', 'GURUDWARA Singh Sabha', 'Gurudawara Nanaksar', 'gurduara sahib', 'ਗੁਰਦੁਆਰਾ ਸਿੰਘ ਸਭਾ', 'ਗੁਰੂਦੁਆਰਾ ਬਿਬੇਕਸਰ']) assert.ok(re.test(n), n);
+  for (const n of ['Jama Masjid', 'Shiv Mandir', 'Guru Nanak Park']) assert.ok(!re.test(n), n);
 });
 await test('address from tags', () => {
   assert.equal(addressOf({ 'addr:housenumber': '2-8', 'addr:street': 'Park Avenue', 'addr:city': 'Southall' }), '2-8 Park Avenue, Southall');
@@ -139,8 +148,14 @@ await test('saved results: label and cleaning', () => {
 const harmandir = { lat: 31.62, lon: 74.8765 };
 await test('Amritsar: only named Sikh places, no duplicates, nearest first', () => {
   const list = parseOverpass(amritsar, harmandir);
-  assert.deepEqual(list.map((p) => p.name), ['Shri Harmandir Sahib', 'Gurdwara Sahib', 'Gurudwara Bibeksar Sahib', 'Gurdwara Sahib', 'Gurudwara Ramsar Sahib']);
+  assert.deepEqual(list.map((p) => p.name), ['Shri Harmandir Sahib', 'Gurdwara Sahib', 'Gurdwara Singh Sabha', 'Gurudwara Bibeksar Sahib', 'Gurdwara Sahib', 'Gurudwara Ramsar Sahib']);
   assert.ok(list.every((p, i) => !i || list[i - 1].km <= p.km));
+});
+await test('Amritsar: a place named as a Gurdwara without religion=sikh is found; mosques named after the road stay out', () => {
+  const list = parseOverpass(amritsar, harmandir);
+  assert.ok(list.some((p) => p.id === 'node/14' && p.name === 'Gurdwara Singh Sabha'));
+  for (const id of ['node/1', 'node/15', 'node/16']) assert.ok(!list.some((p) => p.id === id), id);
+  assert.ok(!list.some((p) => /masjid/i.test(p.name)));
 });
 await test('timings and langar only where the map has them, also from the duplicate drawing', () => {
   const list = parseOverpass(amritsar, harmandir);
@@ -172,6 +187,59 @@ await test('Cancel stops the search: no retry, no mirror', async () => {
   setTimeout(() => ctl.abort(), 10);
   await assert.rejects(run, (e) => e.kind === 'cancelled');
   assert.deepEqual(calls, [OVERPASS[0]]);
+});
+
+await test('the same search again within 10 minutes is answered from memory, distances from where you are now', async () => {
+  let calls = 0, clock = 1_000_000;
+  const opts = { now: () => clock, fetch: async () => { calls++; return res(200, sample); } };
+  const first = await findGurdwaras(southall, 15, opts);
+  const near = { lat: southall.lat + 0.0003, lon: southall.lon }; // the same rounded area, a few metres away
+  assert.equal(cacheKey(near, 15), cacheKey(southall, 15));
+  clock += CACHE_MS - 1;
+  const again = await findGurdwaras(near, 15, opts);
+  assert.equal(calls, 1, 'no second server call');
+  assert.deepEqual(again.map((p) => p.id), first.map((p) => p.id));
+  assert.notEqual(again[0].km, first[0].km, 'distance worked out again from the new spot');
+  await findGurdwaras(southall, 5, opts);
+  assert.equal(calls, 2, 'another distance is another search');
+  clock += 2;
+  await findGurdwaras(southall, 15, opts);
+  assert.equal(calls, 3, 'after 10 minutes the map is asked again');
+});
+await test('a failed search is not remembered', async () => {
+  let calls = 0;
+  const fail = { retryDelayMs: 0, fetch: async () => { calls++; return res(503, {}); } };
+  await assert.rejects(findGurdwaras(southall, 5, fail), (e) => e.kind === 'busy');
+  const before = calls;
+  const list = await findGurdwaras(southall, 5, { fetch: async () => { calls++; return res(200, sample); } });
+  assert.equal(list.length, 2); assert.equal(calls, before + 1);
+});
+await test('the whole search keeps to its deadline, however slow each server is', async () => {
+  const hang = () => new Promise(() => {});
+  let calls = [];
+  let t0 = Date.now();
+  await assert.rejects(findGurdwaras(southall, 30, { timeoutMs: 10000, deadline: Date.now() + 80, minAttemptMs: 20, fetch: (u) => { calls.push(u); return hang(); } }), (e) => e.kind === 'timeout');
+  assert.ok(Date.now() - t0 < 400, `took ${Date.now() - t0} ms`);
+  assert.deepEqual(calls, [OVERPASS[0]], 'no time left for the mirror, so it is not asked');
+  calls = []; t0 = Date.now();
+  await assert.rejects(findGurdwaras(southall, 30, { timeoutMs: 120, deadline: Date.now() + 220, minAttemptMs: 20, fetch: (u) => { calls.push(u); return hang(); } }), (e) => e.kind === 'timeout');
+  const took = Date.now() - t0;
+  assert.ok(took >= 200 && took < 500, `took ${took} ms`);
+  assert.deepEqual(calls, [OVERPASS[0], OVERPASS[1]], 'the mirror gets only the time that is left');
+  // A busy answer with no time for the pause and a retry goes straight to the mirror.
+  calls = [];
+  await assert.rejects(findGurdwaras(southall, 5, { retryDelayMs: 50, deadline: Date.now() + 40, minAttemptMs: 20, fetch: async (u) => { calls.push(u); return res(503, {}); } }), (e) => e.kind === 'busy');
+  assert.deepEqual(calls, [OVERPASS[0], OVERPASS[1]]);
+});
+await test('the screen says "up to a minute", and the limits add up to that', () => {
+  assert.equal(SEARCH_LIMIT_MS, 60000);
+  assert.equal(waitText(0), 'This can take up to a minute. 0 seconds so far.');
+  assert.equal(waitText(1), 'This can take up to a minute. 1 second so far.');
+  // The longest first step (finding the location, or the city lookup) still leaves time for two map servers.
+  assert.ok(Math.max(GEOCODE_TIMEOUT_MS, LOCATE_TIMEOUT_MS) + 2 * MIN_ATTEMPT_MS <= SEARCH_LIMIT_MS);
+  // The map server is asked to stop a little before the app stops waiting, so its own answer arrives.
+  assert.ok(SERVER_TIMEOUT_S * 1000 < TIMEOUT_MS && TIMEOUT_MS < SEARCH_LIMIT_MS);
+  assert.ok(overpassQuery(southall, 5).startsWith(`[out:json][timeout:${SERVER_TIMEOUT_S}];`));
 });
 
 if (process.argv.includes('--live')) {

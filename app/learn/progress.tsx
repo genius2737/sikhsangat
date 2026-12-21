@@ -6,7 +6,7 @@ import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
 import { clearRounds, useExperience, useLearn, useLearnData, useLook, useRounds, useToday } from '@/learn/hooks';
 import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/logic';
-import { itemScore, masteredIn, START_OPEN, TIERS, TOP, trackScore } from '@/learn/adapt';
+import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, START_OPEN, TIERS, TOP } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
 import { useChrome } from '@/chrome/useChrome';
@@ -34,8 +34,9 @@ function Progress() {
     return { g, pool, id: `${g.id}:${pool.name}` };
   }), [learn.reached, d, x]);
   if (!ready || !learnReady) return <Screen><Stack.Screen options={{ title: ct('My progress') }} /></Screen>;
-  const shown = new Set(games.map((y) => y.id));
-  const others = Object.keys(state.tracks).filter((k) => !shown.has(k)).sort();
+  // A game's card counts its free play and its rounds in the step-by-step course; the rest are listed below it.
+  const cards = games.map((y) => ({ ...y, gp: gameProgress(state.tracks, y.g.id, y.pool.name) }));
+  const others = otherTracks(state.tracks, cards.flatMap((c) => c.gp.ids));
   const dots = (tier: number) => (
     <View style={{ flexDirection: 'row', gap: 4 }}>
       {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: k <= tier ? t.accent : t.track }} />)}
@@ -63,9 +64,9 @@ function Progress() {
 
       <LHeading x={x}>Games</LHeading>
       {games.some(({ pool }) => pool.name === 'sounds') ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 8 }}>{SOUND_COUNT}</P> : null}
-      {games.map(({ g, pool, id }) => {
-        const tr = state.tracks[id];
-        const tier = tr?.tier ?? 1;
+      {cards.map(({ g, pool, id, gp }) => {
+        const tr = gp.free;
+        const { tier, played } = gp;
         const open = Math.min(pool.keys.length, tr?.intro || START_OPEN[g.id]);
         const keys = pool.keys.slice(0, open);
         const done = masteredIn(state, keys);
@@ -76,12 +77,12 @@ function Progress() {
               {dots(tier)}
             </View>
             <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s }]}>
-              {tr ? `${TIERS[tier].name}: ${TIERS[tier].about}.` : 'Not played yet.'} {open} of {pool.keys.length} {pool.label} open, {done} mastered.
+              {gameProgressText(gp)} {open} of {pool.keys.length} {pool.label} open, {done} mastered.
               {tr?.best === TOP ? ' You have reached the top level here.' : ''}
               {tr?.choice === 'stay' ? ' You chose to keep practising here; you will be asked again later.' : ''}
             </Text>
-            <ProgressBar value={trackScore(tr)} />
-            {tr ? (
+            <ProgressBar value={gp.score} />
+            {played ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                 {keys.map((k) => {
                   const rec = state.items[k];
@@ -97,7 +98,7 @@ function Progress() {
                 })}
               </View>
             ) : null}
-            <Button title={tr ? 'Play' : 'Start'} tone="ghost" icon="play" onPress={() => router.push(`/learn/play?game=${g.id}`)} style={{ alignSelf: 'flex-start' }} accessibilityLabel={`${tr ? 'Play' : 'Start'} ${g.title}`} />
+            <Button title={played ? 'Play' : 'Start'} tone="ghost" icon="play" onPress={() => router.push(`/learn/play?game=${g.id}`)} style={{ alignSelf: 'flex-start' }} accessibilityLabel={`${played ? 'Play' : 'Start'} ${g.title}`} />
           </View>
         );
       })}

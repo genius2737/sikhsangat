@@ -19,10 +19,30 @@ export const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 export const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
 // Both services ask apps to identify themselves.
 export const USER_AGENT = 'SangatSaathi/1.0 (Gurdwara finder; https://github.com/punjabiworld2737/sangat-saathi)';
-export const TIMEOUT_MS = 35000;
+// Time limits. The whole search, from the tap to the answer (finding the location or looking up the city
+// included), never takes longer than SEARCH_LIMIT_MS: the screen promises "up to a minute". Each map server gets at
+// most TIMEOUT_MS of it and is asked to give up itself after SERVER_TIMEOUT_S, a little sooner, so its own
+// "timed out" answer arrives instead of a dropped connection. A server is not asked at all with less than
+// MIN_ATTEMPT_MS left.
+export const SEARCH_LIMIT_MS = 60000;
+export const TIMEOUT_MS = 28000;
+export const SERVER_TIMEOUT_S = 25;
+export const GEOCODE_TIMEOUT_MS = 15000; // the city lookup (Nominatim)
+export const LOCATE_TIMEOUT_MS = 15000; // waiting for a fresh position before the last known one is used
+export const MIN_ATTEMPT_MS = 4000;
+// The same search again within CACHE_MS (same rounded area, same distance) is answered from memory, at once.
+export const CACHE_MS = 10 * 60 * 1000;
+const CACHE_MAX = 20;
 
 type Fetch = (url: string, init?: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
 const defaultFetch: Fetch = (url, init) => globalThis.fetch(url, init);
+
+// The line under the spinner. It states the limit that findGurdwaras keeps (SEARCH_LIMIT_MS from the tap).
+export function waitText(secs: number): string {
+  const limit = Math.round(SEARCH_LIMIT_MS / 1000);
+  const upTo = limit === 60 ? 'a minute' : `${limit} seconds`;
+  return `This can take up to ${upTo}. ${secs === 1 ? '1 second' : `${secs} seconds`} so far.`;
+}
 
 // Why a search failed, so the screen can show a friendly sentence.
 export type ErrorKind = 'offline' | 'busy' | 'timeout' | 'notfound' | 'bad' | 'cancelled';
@@ -56,9 +76,13 @@ export function formatKm(km: number): string {
 // The search area sent to the servers is rounded to about 100 m; exact distances are worked out on the phone.
 export const roundCoord = (n: number) => Math.round(n * 1000) / 1000;
 
+// Places of worship tagged religion=sikh, and also those named as a Gurdwara whose religion tag is missing or wrong
+// on the map. Both go through the same checks in parseOverpass (isSikhPlace), so a mosque or a temple stays out.
+export const GURDWARA_NAME_RE = 'gur[ud]*a?wara|gurduara|ਗੁਰਦੁਆਰਾ|ਗੁਰੂਦੁਆਰਾ';
 export function overpassQuery(o: Origin, radiusKm: number): string {
   const around = `(around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)})`;
-  return `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"]${around};out center tags ${FETCH_LIMIT};`;
+  const pow = 'nwr["amenity"="place_of_worship"]';
+  return `[out:json][timeout:${SERVER_TIMEOUT_S}];(${pow}["religion"="sikh"]${around};${pow}["name"~"${GURDWARA_NAME_RE}",i]${around};);out center tags ${FETCH_LIMIT};`;
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -199,24 +223,49 @@ async function overpassOnce(fetcher: Fetch, url: string, q: string, ms: number, 
   return json;
 }
 
+// Answers kept for CACHE_MS, keyed by the rounded area and the distance: the raw server answer, so the distances
+// are worked out again from where the person is now. Only answers that worked are kept.
+const answerCache = new Map<string, { at: number; json: unknown }>();
+export const cacheKey = (o: Origin, radiusKm: number) => `${roundCoord(o.lat)},${roundCoord(o.lon)},${radiusKm}`;
+export const _resetAnswers = () => answerCache.clear();
+
 // Main server; if it fails quickly (busy or a dropped connection) one retry after a short pause;
-// then the mirror. A timeout skips the retry, so the worst case is two timeouts, not three.
+// then the mirror. A timeout skips the retry. Every try fits inside `deadline` (by default SEARCH_LIMIT_MS from the
+// call): a try gets only the time that is left, and none starts with less than MIN_ATTEMPT_MS left.
 export async function findGurdwaras(
   origin: Origin, radiusKm: number,
-  opts: { fetch?: Fetch; timeoutMs?: number; retryDelayMs?: number; onStatus?: (s: string) => void; signal?: AbortSignal } = {},
+  opts: {
+    fetch?: Fetch; timeoutMs?: number; retryDelayMs?: number; onStatus?: (s: string) => void; signal?: AbortSignal;
+    now?: () => number; deadline?: number; minAttemptMs?: number;
+  } = {},
 ): Promise<Place[]> {
-  const fetcher = opts.fetch ?? defaultFetch, ms = opts.timeoutMs ?? TIMEOUT_MS;
+  const fetcher = opts.fetch ?? defaultFetch, ms = opts.timeoutMs ?? TIMEOUT_MS, now = opts.now ?? Date.now;
+  const deadline = opts.deadline ?? now() + SEARCH_LIMIT_MS, minMs = opts.minAttemptMs ?? MIN_ATTEMPT_MS;
+  const key = cacheKey(origin, radiusKm);
+  const hit = answerCache.get(key);
+  if (hit && now() - hit.at < CACHE_MS) return parseOverpass(hit.json, origin);
+  if (hit) answerCache.delete(key);
   const q = overpassQuery(origin, radiusKm);
-  let last: FinderError = new FinderError('bad');
-  const attempt = async (url: string) => parseOverpass(await overpassOnce(fetcher, url, q, ms, opts.signal), origin);
+  let last: FinderError = new FinderError('timeout');
+  const attempt = async (url: string) => {
+    const left = deadline - now();
+    if (left < minMs) throw new FinderError('timeout', 'no time left');
+    const json = await overpassOnce(fetcher, url, q, Math.min(ms, left), opts.signal);
+    answerCache.delete(key);
+    answerCache.set(key, { at: now(), json });
+    while (answerCache.size > CACHE_MAX) answerCache.delete(answerCache.keys().next().value as string);
+    return parseOverpass(json, origin);
+  };
   try { return await attempt(OVERPASS[0]); } catch (e) { last = e as FinderError; }
   if (last.kind === 'cancelled') throw last;
-  if (last.kind !== 'timeout' && last.kind !== 'bad') {
+  const pause = opts.retryDelayMs ?? 1500;
+  if (last.kind !== 'timeout' && last.kind !== 'bad' && deadline - now() - pause >= minMs) {
     opts.onStatus?.('Trying again…');
-    await wait(opts.retryDelayMs ?? 1500);
+    await wait(pause);
     try { return await attempt(OVERPASS[0]); } catch (e) { last = e as FinderError; }
     if (last.kind === 'cancelled') throw last;
   }
+  if (deadline - now() < minMs) throw last;
   opts.onStatus?.('Trying another map server…');
   try { return await attempt(OVERPASS[1]); } catch (e) { throw (e as FinderError).kind === 'cancelled' ? e : rank(last, e as FinderError); }
 }
@@ -234,7 +283,7 @@ export type Geo = Origin & { label: string };
 const geoCache = new Map<string, Geo>();
 let lastGeoAt = 0;
 
-export async function geocodeCity(query: string, opts: { fetch?: Fetch; now?: () => number; sleep?: (ms: number) => Promise<unknown>; signal?: AbortSignal } = {}): Promise<Geo> {
+export async function geocodeCity(query: string, opts: { fetch?: Fetch; now?: () => number; sleep?: (ms: number) => Promise<unknown>; signal?: AbortSignal; timeoutMs?: number } = {}): Promise<Geo> {
   const q = query.trim().replace(/\s+/g, ' ');
   if (q.length < 2) throw new FinderError('notfound');
   const key = q.toLowerCase();
@@ -245,7 +294,7 @@ export async function geocodeCity(query: string, opts: { fetch?: Fetch; now?: ()
   if (gap > 0) await sleep(gap);
   lastGeoAt = now();
   const url = `${NOMINATIM}?q=${encodeURIComponent(q)}&format=jsonv2&limit=1&accept-language=en`;
-  const r = await timed(opts.fetch ?? defaultFetch, url, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT } }, 15000, opts.signal);
+  const r = await timed(opts.fetch ?? defaultFetch, url, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT } }, opts.timeoutMs ?? GEOCODE_TIMEOUT_MS, opts.signal);
   if (r.status === 429 || r.status >= 500) throw new FinderError('busy', `HTTP ${r.status}`);
   if (!r.ok) throw new FinderError('bad', `HTTP ${r.status}`);
   let rows: any;

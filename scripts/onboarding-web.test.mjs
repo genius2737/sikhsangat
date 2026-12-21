@@ -175,7 +175,7 @@ try {
     await page.waitForURL(/\/onboarding/, { timeout: 20000 });
     check(path(page) === '/onboarding', 'first launch goes to the tour');
     check(await page.getByText('Step 1 of 9').isVisible(), 'step counter shows');
-    check(await btn(page, 'Skip').isVisible() && await btn(page, 'Back').count() === 1, 'Skip and Back are there on the first step');
+    check(await btn(page, 'Skip').isVisible() && await btn(page, 'Back').count() === 0, 'Skip is there, and no Back button on the first step (screen readers find none)');
     check(await noSideScroll(page), 'language step does not scroll sideways');
     await shot(page, `${width}-1-language`);
 
@@ -223,9 +223,8 @@ try {
 
     check(await btn(page, 'Carry on as a guest').isVisible(), "the dashboard's edited words show (Continue as guest)");
     check((await page.getByRole('heading').first().innerText()) === 'Waheguru Ji Ka Khalsa,\nWaheguru Ji Ki Fateh', 'the full greeting shows in two lines');
-    const google = btn(page, 'Sign in with Google');
-    check(await google.isDisabled(), 'Sign in with Google is disabled');
-    check(await page.getByText('Coming soon').first().isVisible(), 'Coming soon is shown');
+    check(await btn(page, 'Sign in with Google').count() === 0, 'no Google button while Google sign-in is not set up on the server');
+    check(await page.getByText('Coming soon').count() === 0, 'no "Coming soon" note');
     check(await btn(page, 'Sign in with Apple').count() === 0, 'no Apple button off iPhone');
     check(await btn(page, 'Sign in with username').isVisible(), 'Sign in with username is there');
     check(await noSideScroll(page), 'Welcome does not scroll sideways');
