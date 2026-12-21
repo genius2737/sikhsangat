@@ -338,6 +338,20 @@ def snap_to_voice(phrases, found, y):
         prev_end = ws[-1]['end']
 
 
+def no_overlap(phrases):
+    """One phrase at a time: where two stretches heard apart overlap a little at their edges, the earlier phrase's last
+    word ends where the next phrase starts."""
+    for a, b in zip(phrases, phrases[1:]):
+        last = a['words'][-1]
+        for x in b['words']:  # a start before the earlier phrase's last word: moved to it (a few hundredths at most)
+            if x['start'] < last['start']:
+                x['start'] = last['start']; x['end'] = max(x['end'], x['start'])
+        b['start'] = b['words'][0]['start']
+        if b['start'] < last['end']:
+            last['end'] = b['start']
+            a['end'] = last['end']
+
+
 def finish(lines, words, line_of, index_in_line, found, timing, y, method):
     timed = [(float(o['start']), float(o['end'])) for o in timing.get('sequence', [])]
     # Phrases: words going on in order inside one line; anything else starts a new phrase.
@@ -364,6 +378,7 @@ def finish(lines, words, line_of, index_in_line, found, timing, y, method):
     # nothing), would flash a line for a moment: left out.
     phrases = [p for p in phrases if len(p['words']) >= 2 and float(np.median([x['score'] for x in p['words']])) >= MIN_MEDIAN]
     snap_to_voice(phrases, found, y)
+    no_overlap(phrases)
     for p in phrases:
         del p['_line'], p['_last']
     scores = [x['score'] for p in phrases for x in p['words']]
@@ -710,6 +725,12 @@ def selftest():
     ph2 = [{'words': [{'w': 'a', 'start': 3.8, 'end': 4.5, 'score': 0.5}, {'w': 'b', 'start': 4.6, 'end': 5.9, 'score': 0.5}], 'start': 3.8}]
     snap_to_voice(ph2, [(9, 3.0, 3.6, 0.5), (0, 3.8, 4.5, 0.5), (1, 4.6, 5.9, 0.5)], yp)  # a word not shown sung at 3.0
     assert ph2[0]['words'][0]['start'] == 3.8, ph2
+    po = [{'words': [{'start': 1.0, 'end': 2.5}], 'end': 2.5}, {'words': [{'start': 2.2, 'end': 3.0}], 'end': 3.0}]
+    no_overlap(po)
+    assert po[0]['words'][0]['end'] == 2.2, po
+    po = [{'words': [{'start': 1.0, 'end': 2.5}], 'end': 2.5}, {'words': [{'start': 0.9, 'end': 3.0}], 'end': 3.0}]
+    no_overlap(po)
+    assert po[1]['words'][0]['start'] == 1.0 and po[0]['words'][0]['end'] == 1.0, po
     print('selftest ok: sung ab cd ab ef ->', [int(x) for x in got], '; a held vowel is no word:', [(int(w), a, b) for w, a, b, _ in ws])
 
 

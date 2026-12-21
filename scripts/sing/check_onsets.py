@@ -24,9 +24,12 @@ def onset_gaps(rms, phrases, quiet_s=0.5, look_s=2.0):
     voiced = rms > QUIET * ref
     out = []
     q = int(quiet_s * FPS)
+    prev_end = 0.0
     for p in phrases:
         s = float(p['words'][0]['start'])
-        lo, hi = max(q, int((s - look_s) * FPS)), min(len(rms), int((s + look_s) * FPS))
+        # The voice coming back after the phrase before has ended (one inside it belongs to that phrase's held word).
+        lo, hi = max(q, int((s - look_s) * FPS), int(prev_end * FPS) + 1), min(len(rms), int((s + look_s) * FPS))
+        prev_end = float(p['words'][-1]['end'])
         # The voice coming back near the phrase's start: voiced now, quiet for quiet_s before.
         backs = [i for i in range(lo, hi) if voiced[i] and not voiced[i - q:i].any()]
         if not backs:
