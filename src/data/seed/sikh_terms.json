@@ -610,8 +610,8 @@
     "gurmukhi": "ਮੱਸਿਆ",
     "hindi": "मस्या",
     "en": "The night of the new moon, when the moon cannot be seen; the last day of the dark half of a lunar month. Some gurdwaras hold a special gathering of the sangat on Masya. The app's calendar marks it.",
-    "pa": "ਨਵੇਂ ਚੰਨ ਦੀ ਰਾਤ, ਜਦੋਂ ਚੰਨ ਦਿਖਾਈ ਨਹੀਂ ਦਿੰਦਾ; ਚੰਦਰ ਮਹੀਨੇ ਦੇ ਹਨੇਰੇ ਪੱਖ ਦਾ ਆਖ਼ਰੀ ਦਿਨ। ਕੁਝ ਗੁਰਦੁਆਰਿਆਂ ਵਿੱਚ ਮੱਸਿਆ ਨੂੰ ਸੰਗਤ ਦਾ ਖ਼ਾਸ ਇਕੱਠ ਹੁੰਦਾ ਹੈ। ਐਪ ਦਾ ਕੈਲੰਡਰ ਇਸ ਦਿਨ ਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ।",
-    "hi": "नए चाँद की रात, जब चाँद दिखाई नहीं देता; चंद्र मास के अँधेरे पक्ष का अंतिम दिन। कुछ गुरुद्वारों में मस्या पर संगत का विशेष जमावड़ा होता है। ऐप का कैलेंडर इस दिन को दिखाता है।",
+    "pa": "ਨਵੇਂ ਚੰਨ ਦੀ ਰਾਤ, ਜਦੋਂ ਚੰਨ ਦਿਖਾਈ ਨਹੀਂ ਦਿੰਦਾ; ਚੰਦਰ ਮਹੀਨੇ ਦੇ ਹਨੇਰੇ ਪੱਖ ਦਾ ਆਖ਼ਰੀ ਦਿਨ। ਕੁਝ ਗੁਰਦੁਆਰਿਆਂ ਵਿੱਚ ਮੱਸਿਆ ਨੂੰ ਸੰਗਤ ਦਾ ਖ਼ਾਸ ਸਮਾਗਮ ਹੁੰਦਾ ਹੈ। ਐਪ ਦਾ ਕੈਲੰਡਰ ਇਸ ਦਿਨ ਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ।",
+    "hi": "नए चाँद की रात, जब चाँद दिखाई नहीं देता; चंद्र मास के अँधेरे पक्ष का अंतिम दिन। कुछ गुरुद्वारों में मस्या पर संगत का विशेष समागम होता है। ऐप का कैलेंडर इस दिन को दिखाता है।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
   },
@@ -620,9 +620,9 @@
     "term": "Raag",
     "gurmukhi": "ਰਾਗ",
     "hindi": "राग",
-    "en": "A melodic mode of Indian music, with its own notes, mood and time of day. Most of the Guru Granth Sahib is arranged by raag, and the raag of each shabad is named above it, so kirtan can be sung in that raag.",
-    "pa": "ਭਾਰਤੀ ਸੰਗੀਤ ਦਾ ਇੱਕ ਸੁਰ-ਢਾਂਚਾ, ਜਿਸ ਦੇ ਆਪਣੇ ਸੁਰ, ਭਾਵ ਅਤੇ ਗਾਉਣ ਦਾ ਸਮਾਂ ਹੁੰਦਾ ਹੈ। ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੀ ਬਹੁਤੀ ਬਾਣੀ ਰਾਗਾਂ ਅਨੁਸਾਰ ਤਰਤੀਬ ਵਿੱਚ ਹੈ, ਅਤੇ ਹਰ ਸ਼ਬਦ ਦੇ ਉੱਪਰ ਉਸ ਦਾ ਰਾਗ ਲਿਖਿਆ ਹੈ, ਤਾਂ ਜੋ ਕੀਰਤਨ ਉਸੇ ਰਾਗ ਵਿੱਚ ਗਾਇਆ ਜਾ ਸਕੇ।",
-    "hi": "भारतीय संगीत का एक सुर-ढाँचा, जिसके अपने सुर, भाव और गाने का समय होता है। गुरु ग्रंथ साहिब की अधिकतर बाणी रागों के अनुसार क्रम में है, और हर शबद के ऊपर उसका राग लिखा है, ताकि कीर्तन उसी राग में गाया जा सके।",
+    "en": "A melodic mode of Indian music, with its own notes, mood and time of day. Most of the Guru Granth Sahib is arranged by raag, and the raag is named in the heading above its shabads, so kirtan can be sung in that raag.",
+    "pa": "ਭਾਰਤੀ ਸੰਗੀਤ ਦਾ ਇੱਕ ਸੁਰ-ਢਾਂਚਾ, ਜਿਸ ਦੇ ਆਪਣੇ ਸੁਰ, ਭਾਵ ਅਤੇ ਗਾਉਣ ਦਾ ਸਮਾਂ ਹੁੰਦਾ ਹੈ। ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੀ ਬਹੁਤੀ ਬਾਣੀ ਰਾਗਾਂ ਅਨੁਸਾਰ ਤਰਤੀਬ ਵਿੱਚ ਹੈ, ਅਤੇ ਸ਼ਬਦਾਂ ਦੇ ਉੱਪਰ ਸਿਰਲੇਖ ਵਿੱਚ ਰਾਗ ਦਾ ਨਾਮ ਲਿਖਿਆ ਹੈ, ਤਾਂ ਜੋ ਕੀਰਤਨ ਉਸੇ ਰਾਗ ਵਿੱਚ ਗਾਇਆ ਜਾ ਸਕੇ।",
+    "hi": "भारतीय संगीत का एक सुर-ढाँचा, जिसके अपने सुर, भाव और गाने का समय होता है। गुरु ग्रंथ साहिब की अधिकतर बाणी रागों के अनुसार क्रम में है, और शबदों के ऊपर शीर्षक में राग का नाम लिखा है, ताकि कीर्तन उसी राग में गाया जा सके।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
   },
