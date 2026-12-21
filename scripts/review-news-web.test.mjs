@@ -167,8 +167,14 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
         assert(popups.length === 0, 'a new window opened');
       });
       await check(`${label}: Sangrand shows this month's pauri of Barah Maha`, async () => {
-        await go('/sangrand'); await see('Waiting for review'); await see('SANGRAND');
-        await see('ਮੰਘਿਰਿ ਮਾਹਿ ਸੋਹੰਦੀਆ', 20000);
+        // A date inside Maghar, on its own page: with today's date the pauri (rightly) changes every month.
+        const own = await context(browser, viewport, preview.base, []); // its own context: not counted as a popup
+        const dated = await own.newPage();
+        try {
+          await dated.clock.setFixedTime(new Date(2026, 11, 1, 10));
+          await dated.goto(origin + '/sangrand?debug=1', { waitUntil: 'networkidle' });
+          for (const t of ['Waiting for review', 'SANGRAND', 'ਮੰਘਿਰਿ ਮਾਹਿ ਸੋਹੰਦੀਆ']) await dated.getByText(t, { exact: false }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 20000 });
+        } finally { await own.close(); }
       });
       await check(`${label}: Gurdwaras and Hukamnama link to the new screens`, async () => {
         await go('/gurdwaras'); await see('Historical Gurdwaras');
