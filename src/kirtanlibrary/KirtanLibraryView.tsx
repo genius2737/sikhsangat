@@ -36,7 +36,7 @@ type Mode = 'raga' | 'ragi' | 'source' | 'all';
 export function KirtanLibraryView({ embedded = false, langState, playerRagi }: { embedded?: boolean; langState?: [Lang, (l: Lang) => void]; playerRagi?: { name: string } | null }) {
   const th = useTheme();
   const { on } = useContent();
-  const { item: current, play, playList, toggle } = useListen();
+  const { item: current, collection, play, playList, toggle } = useListen();
   const own = useKirtanLang();
   const [lang, setLang] = langState ?? own;
   const L = words(lang);
@@ -75,12 +75,12 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   // player plays on to another Shabad when one ends (shuffle by default for kirtan, src/listen/queue.ts).
   const rowPlayOf = useRowPlay(); // feat_inpage_play
   const inPage = useInPage();
-  const startIn = (e: KirtanEntry) => {
+  const startIn = (e: KirtanEntry, collection: 'kirtan' | 'karaoke' = 'kirtan') => {
     const src = items.some((x) => x.id === e.id) ? items : first;
     const playable = src.filter((x) => tapAction(x) === 'play');
     const at = playable.findIndex((x) => x.id === e.id);
     if (at < 0) { play(toPlayerItem(e)); return; }
-    playList(playable.map(toPlayerItem), at, { collection: 'kirtan' });
+    playList(playable.map(toPlayerItem), at, { collection });
   };
   const tap = async (e: KirtanEntry) => {
     setFailed('');
@@ -96,7 +96,9 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const sing = (e: KirtanEntry) => {
     setFailed('');
     const it = toPlayerItem(e);
-    if (!current || current.key !== it.key) startIn(e);
+    // Karaoke plays the chosen Shabad and stops when it ends (no shuffle), unless the person chooses otherwise. The same
+    // Shabad already playing as kirtan carries on where it is, now as karaoke, so shuffle does not take it away.
+    if (!current || current.key !== it.key || collection !== 'karaoke') startIn(e, 'karaoke');
     router.navigate(KARAOKE_ROUTE);
   };
   const back = () => { setRaga(''); setRagi(''); setRagiShown(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('raga'); };

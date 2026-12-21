@@ -2,7 +2,8 @@
 // Run: npm run test:simran   (Node 22.18+ / 24 runs the .ts import directly)
 // Each case sets process.env.TZ so the same checks run in zones ahead of, at, and behind UTC.
 import assert from 'node:assert/strict';
-import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, cleanTimer, timerClock, dayKey, history, parseDayKey, streak } from '../src/simran/logic.ts';
+import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, cleanTimer, timerClock, dayKey, history, parseDayKey, streak, skyWidth, SKY_MIN, SKY_RATIO, SIMRAN_FIXED } from '../src/simran/logic.ts';
+import { readFileSync } from 'node:fs';
 
 let passed = 0;
 function test(name, fn) {
@@ -147,6 +148,24 @@ test('timed Simran (feat_simran_timer): a new day starts at nothing and keeps th
   assert.equal(cleanTimer({ date: '2026-12-14', seconds: -4, goalMin: 7 }, '2026-12-14').goalMin, 5);
   assert.equal(timerClock(130), '2:10');
   assert.equal(timerClock(0), '0:00');
+});
+
+test('the counter fits above the mini player (review, 14 Dec 2026)', () => {
+  const MINI = 64 + 8 * 2; // MINI_PLAYER_HEIGHT + gaps (src/listen/placement.ts)
+  for (const [w, view] of [[375, 636], [360, 560], [414, 700], [390, 600]]) {
+    const free = skyWidth(w, view), playing = skyWidth(w, view - MINI);
+    assert.ok(playing <= free, `${w}x${view}: no bigger with the player`);
+    assert.ok(playing * SKY_RATIO + SIMRAN_FIXED <= view - MINI || playing === SKY_MIN, `${w}x${view}: number and buttons above the player`);
+    assert.ok(playing <= w - 40);
+  }
+  assert.equal(skyWidth(375, 2000), 335, 'a tall screen: as wide as the screen allows');
+  assert.equal(skyWidth(1200, 2000), 360, 'never wider than 360');
+  assert.equal(skyWidth(375, 300), SKY_MIN, 'a tiny screen keeps a lamp and scrolls');
+  assert.ok(skyWidth(375, 700, 1.5) < skyWidth(375, 700, 1), 'larger text leaves less room for the lamp');
+  assert.equal(skyWidth(375, 700, NaN), skyWidth(375, 700, 1));
+  const screen = readFileSync(new URL('../app/(tabs)/simran.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /useMiniPlayerSpace\(\)/, 'the screen takes the mini player into account');
+  assert.match(screen, /skyWidth\(width, viewH - player, fontScale\)/);
 });
 
 console.log(`${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -110,3 +110,17 @@ export function cleanTimer(raw: unknown, today: string): SimranTimer {
 
 // 130 -> "2:10"
 export const timerClock = (seconds: number): string => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`;
+
+// ---------- the counter's size ----------
+// The lamp picture is 320 x 220. Everything else in the first view (padding, the goal line, the number, "tap to count",
+// the line under the count, the progress bar with its line, and the Undo / Add 10 / Reset row) takes about 336 px at
+// text size 100%, more with larger text.
+export const SKY_RATIO = 220 / 320;
+export const SIMRAN_FIXED = 336;
+export const SKY_MIN = 120, SKY_MAX = 360;
+// The lamp's width so the whole counter fits in `viewport`, the height the screen shows above the mini player (or the
+// tab bar when nothing plays): never wider than the screen allows, never smaller than SKY_MIN (a tiny screen scrolls).
+export function skyWidth(width: number, viewport: number, fontScale = 1): number {
+  const room = viewport - SIMRAN_FIXED * Math.max(1, Number.isFinite(fontScale) ? fontScale : 1);
+  return Math.floor(Math.max(SKY_MIN, Math.min(SKY_MAX, width - 40, room / SKY_RATIO)));
+}

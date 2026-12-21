@@ -303,7 +303,7 @@ export function lineAt(boxes: ({ y: number; h: number } | undefined)[], scrollY:
 export type GutkaList = { id: string; name: string; items: ShabadRef[] };
 export type PothiState = { v: 1; lists: GutkaList[]; recent: ShabadRef[]; prefs: Prefs };
 export const FAV_ID = 'fav';
-export const FAV_NAME = 'Favourites';
+export const FAV_NAME = 'Saved shabads'; // the same word for saving as everywhere else (Save, Saved, the heart)
 export const MAX_LISTS = 50, MAX_ITEMS = 300, MAX_RECENT = 30, MAX_NAME = 40;
 export const EMPTY: PothiState = { v: 1, lists: [{ id: FAV_ID, name: FAV_NAME, items: [] }], recent: [], prefs: DEFAULT_PREFS };
 
