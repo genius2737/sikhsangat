@@ -153,5 +153,14 @@ await test('the Kirtan library offers Try again and shows its saved first page w
   for (const s of [view, karaoke]) assert.match(s, /onAction=\{(lib\.)?retry\}/);
   assert.match(view, /kind="loading"/);
 });
+await test('Learn Harmonium shabads offer Try again when they cannot be reached', () => {
+  const hook = read('../harmonium/useShabads.ts');
+  assert.match(hook, /\[on, attempt\]/);
+  assert.match(hook, /if \(shared\?\.ask === ask\) shared = null/);
+  assert.match(read('../../app/harmonium/shabads.tsx'), /onAction=\{state === 'offline' \? retry : undefined\}/);
+  const home = read('../../app/harmonium/index.tsx');
+  assert.match(home, /shabads\.state === 'offline' \? <Button title="Try again"[^>]*onPress=\{shabads\.retry\}/);
+  assert.doesNotMatch(home, /try again when you are online/i);
+});
 
 console.log(`offline load: ${n} passed`);

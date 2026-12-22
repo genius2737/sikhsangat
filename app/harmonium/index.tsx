@@ -120,8 +120,9 @@ function Home() {
         <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 8 }}>
           <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * Math.min(s, 1.3), lineHeight: 27 * Math.min(s, 1.3) }]}>What comes next: shabads</Text>
           <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{shabadsOn
-            ? (shabads.state === 'offline' ? 'After H13 come real shabads, line by line. They cannot be reached right now; try again when you are online.' : 'After H13 come real shabads, line by line, with notes worked out from recordings in the Library. They appear here once the first recordings have been worked out. Until then, keep up the daily riyaz in H13 and listen closely to kirtan.')
+            ? (shabads.state === 'offline' ? 'After H13 come real shabads, line by line. They cannot be reached right now. Connect to the internet, then tap Try again.' :'After H13 come real shabads, line by line, with notes worked out from recordings in the Library. They appear here once the first recordings have been worked out. Until then, keep up the daily riyaz in H13 and listen closely to kirtan.')
             : 'After H13 come real shabads, one at a time: the raag\'s notes, the rahao line, then the other lines, in their taal. Until they are added, keep up the daily riyaz in H13 and listen closely to kirtan.'}</P>
+          {shabadsOn && shabads.state === 'offline' ? <Button title="Try again" icon="refresh" tone="ghost" onPress={shabads.retry} /> : null}
         </View>
       ) : null}
 
