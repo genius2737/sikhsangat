@@ -140,4 +140,8 @@ test('every Pressable, touchable, Image and text box in app/ and src/ has a role
   for (const k of Object.keys(found)) if (!found[k].length) delete found[k];
   assert.deepEqual(found, {});
 });
+test('no button is read only as "button": each has a label or text inside', () => {
+  const { scanIconOnly } = createRequire(import.meta.url)('../scripts/scan-a11y.cjs');
+  assert.deepEqual(scanIconOnly(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' ')), []);
+});
 console.log(`a11y: ${n} passed`);
