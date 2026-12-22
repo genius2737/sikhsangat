@@ -99,7 +99,8 @@ let open = 0;
 // Screens that own the drone (every harmonium screen except the karaoke card's keys, which never touch it: C-3/C-4
 // review, a lesson's drone was left playing when the card was open too).
 let droneOpen = 0;
-export function useInstrument({ alongside = false }: { alongside?: boolean } = {}) {
+// ownDrone (the Drone and practice screen): this screen runs its own drone, so the settings' Sa and Pa drone stays off.
+export function useInstrument({ alongside = false, ownDrone = false }: { alongside?: boolean; ownDrone?: boolean } = {}) {
   const { state } = useHarmonium();
   const { shift, droneSa, dronePa, droneVolume } = state.settings;
   const listen = useListen();
@@ -115,7 +116,7 @@ export function useInstrument({ alongside = false }: { alongside?: boolean } = {
   // Drone: middle Sa and the Pa below it, a calm low floor under the melody.
   const active = useRef(AppState.currentState === 'active');
   useEffect(() => {
-    if (alongside) {
+    if (alongside || ownDrone) {
       // Notes only: quiet when the app leaves the foreground; the drone is left to the harmonium screens.
       const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') audio.allOff(); });
       return () => sub.remove();
@@ -131,13 +132,13 @@ export function useInstrument({ alongside = false }: { alongside?: boolean } = {
     });
     // Another harmonium screen still open (a lesson under a piece) keeps the drone going.
     return () => { sub.remove(); if (droneOpen <= 1) audio.setDrone([], 0); };
-  }, [droneSa, dronePa, droneVolume, shift, active, alongside]);
+  }, [droneSa, dronePa, droneVolume, shift, active, alongside, ownDrone]);
   // Declared last: cleanups run in order, so the drone check above still counts this screen as open.
   useEffect(() => {
     // Several harmonium screens can be open at once (a piece over its lesson); the last one to close frees the players.
     open++;
-    if (!alongside) droneOpen++;
+    if (!alongside && !ownDrone) droneOpen++;
     audio.prepareClicks();
-    return () => { if (!alongside) droneOpen--; if (--open === 0) audio.release(); };
+    return () => { if (!alongside && !ownDrone) droneOpen--; if (--open === 0) audio.release(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }

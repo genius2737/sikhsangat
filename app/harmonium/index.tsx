@@ -14,6 +14,7 @@ import { practiceStreak, useCourse, useFeel, useHarmonium, useHarmoniumData } fr
 import { useMisses } from '@/harmonium/coachUi';
 import { chapterProgress, courseDone, nextStep, stepOpen } from '@/harmonium/logic';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { useShabads } from '@/harmonium/useShabads';
 
 export default function HarmoniumHome() {
@@ -33,6 +34,8 @@ function Home() {
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const shabadsOn = useContent().on('harmonium_shabads');
+  const droneOn = useContent().on('harm_drone');
+  const ct = useChrome();
   const shabads = useShabads();
   if (!ready || !learn.ready) return <Screen wide><Stack.Screen options={{ title: 'Learn Harmonium' }} /></Screen>;
 
@@ -129,6 +132,7 @@ function Home() {
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
         <LearnRow x={x} icon="musical-notes" title="Play freely" detail="Keys, drone, metronome and recording" onPress={() => router.push('/harmonium/instrument')} />
         <LearnRow x={x} icon="list" title={more ? 'Exercises and practice melodies' : 'Exercises and tunes'} detail={more ? `${data.exercises.length} exercises, ${data.melodies.length} practice melodies written for this app` : `${data.exercises.length} exercises, ${data.melodies.length} tunes`} onPress={() => router.push('/harmonium/practice')} />
+        {droneOn ? <LearnRow x={x} icon="radio-button-on" title={ct('Drone and practice')} detail={ct('A drone in your Sa, sargam patterns and a check of your note')} onPress={() => router.push('/harmonium/drone')} /> : null}
         <LearnRow x={x} icon="book" title="Notation key" detail="How sargam is written here" onPress={() => router.push('/harmonium/key')} />
         <LearnRow x={x} icon="chatbubble-ellipses" title="Words" detail="Every music word in plain English" onPress={() => router.push('/harmonium/glossary')} />
         <LearnRow x={x} icon="barbell" title="Practice what I missed" detail={missed ? `${missed} note${missed === 1 ? '' : 's'} to practise` : 'Notes that needed a hint'} onPress={() => router.push('/harmonium/missed')} />
