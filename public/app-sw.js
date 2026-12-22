@@ -26,6 +26,27 @@ self.addEventListener('message', (event) => {
   if (type === 'disable') event.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ss-shell-')).map((k) => caches.delete(k)))));
 });
 
+// Our own offline page, for the rare visit with no kept copy of the app yet (the switch went on while offline, or the
+// browser cleared the copy): our words and colours instead of the browser's error page. Built here, never fetched.
+const OFFLINE_PAGE = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sangat Saathi: offline</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5EFE4;color:#12303F;font-family:system-ui,sans-serif}
+main{max-width:28rem;padding:24px;text-align:center}
+h1{font-size:1.4rem;font-weight:600;margin:0 0 12px}
+p{font-size:1rem;line-height:1.6;margin:0 0 24px}
+button{min-width:48px;min-height:48px;padding:0 24px;border-radius:24px;border:1px solid #E3C06E;background:#E3C06E;color:#12303F;font-size:1rem;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){body{background:#0F1520;color:#EBE3D0}}
+</style></head>
+<body><main>
+<h1>You are offline</h1>
+<p>Sangat Saathi needs the internet to open this time. Connect to the internet, then tap Try again.</p>
+<button type="button" onclick="location.reload()">Try again</button>
+</main></body></html>`;
+const offlinePage = () => new Response(OFFLINE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+
 async function trim(cache) {
   const keys = await cache.keys();
   for (const k of keys.slice(0, Math.max(0, keys.length - LIMIT))) await cache.delete(k);
@@ -45,7 +66,7 @@ self.addEventListener('fetch', (event) => {
         if (res.ok && res.type === 'basic') cache.put('/', res.clone()).catch(() => {});
         return res;
       } catch (e) {
-        return (await cache.match('/')) || Response.error();
+        return (await cache.match('/')) || offlinePage();
       }
     }
     if (KEPT.test(url.pathname) && !/\.(mp3|m4a|ogg|wav|mp4)$/i.test(url.pathname)) {
