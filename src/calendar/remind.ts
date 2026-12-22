@@ -93,8 +93,11 @@ export function draftOf(r: Reminder): Draft {
   return { eventId: r.eventId, title: r.title, date: r.year === null ? `${mm}-${dd}` : `${r.year}-${mm}-${dd}`, yearly: r.year === null, hour: r.hour, minute: r.minute, leadDays: r.leadDays };
 }
 
-export function draftForEvent(e: CalEvent, now: Date): Draft {
-  return { eventId: e.id, title: e.title, date: `${String(e.month).padStart(2, '0')}-${String(e.day).padStart(2, '0')}`, yearly: e.year === null, hour: DEFAULT_TIME.hour, minute: DEFAULT_TIME.minute, leadDays: 1 };
+// A one-off event (every generated calendar row is for one year) keeps its own year: without it, build() would take
+// "the next time this day comes round", which for a 2027 row can be the same day of 2026 (docs/CALENDAR-AUDIT.md, bug 1).
+export function draftForEvent(e: CalEvent, _now?: Date): Draft {
+  const mmdd = `${String(e.month).padStart(2, '0')}-${String(e.day).padStart(2, '0')}`;
+  return { eventId: e.id, title: e.title, date: e.year === null ? mmdd : `${e.year}-${mmdd}`, yearly: e.year === null, hour: DEFAULT_TIME.hour, minute: DEFAULT_TIME.minute, leadDays: 1 };
 }
 
 // ---- When it fires ----
@@ -121,6 +124,19 @@ export function firesBetween(r: Reminder, from: Date, to: Date, limit = NATIVE_S
 
 const FAR = (now: Date) => new Date(now.getFullYear() + 12, 11, 31);
 export const nextFires = (r: Reminder, now: Date, limit = NATIVE_SLOTS) => firesBetween(r, now, FAR(now), limit);
+
+// ---- When the phone's schedule must be made again ----
+
+// A phone notification is set for one moment, worked out in the time zone the phone had when it was scheduled. After a
+// move to another zone, or once notifications are allowed in the phone's settings, every reminder must be scheduled
+// again. The key names the zone (and its winter and summer offsets, for an engine without zone names) and the permission;
+// it does not change with daylight saving, which the scheduled moments already allow for.
+export function scheduleKey(now: Date, permission: string, zone?: string): string {
+  let name = zone;
+  if (name === undefined) { try { name = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { name = ''; } }
+  const y = now.getFullYear();
+  return `${name}|${new Date(y, 0, 1).getTimezoneOffset()}|${new Date(y, 6, 1).getTimezoneOffset()}|${permission}`;
+}
 
 // ---- Keeping in step with the calendar ----
 

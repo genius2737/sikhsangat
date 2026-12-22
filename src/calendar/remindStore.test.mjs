@@ -6,11 +6,14 @@ const fake = await import('../../scripts/test-mocks/expo-notifications.mjs');
 const n = globalThis.__n; const store = globalThis.__store;
 globalThis.__os = 'android'; globalThis.__opened = []; globalThis.__pushed = [];
 const draft = { eventId: null, title: 'Birthday', date: '12-25', yearly: true, hour: 7, minute: 5, leadDays: 1 };
+// scheduleOnce (src/notifications.ts) refuses a time before the real clock, so the test's "now" is next year, not a fixed
+// year that the real clock would one day pass (docs/CALENDAR-AUDIT.md).
+const Y = new Date().getFullYear() + 1;
 let passed = 0;
 const test = async (name, fn) => { try { await fn(); passed++; } catch (e) { console.error('FAIL', name, e); process.exitCode = 1; } };
 
 await test('save schedules 3 yearly firings on a phone, at the chosen time', async () => {
-  const r = await S.saveDraft(draft, undefined, new Date(2026, 5, 1, 9, 0));
+  const r = await S.saveDraft(draft, undefined, new Date(Y, 5, 1, 9, 0));
   assert.equal(r.ok, true);
   const mine = n.scheduled.filter((x) => x.identifier.startsWith('rem:'));
   assert.equal(mine.length, 3);
@@ -32,7 +35,7 @@ await test('switch off cancels; delete cancels and forgets; rescheduleAll after 
   await S.setOn(id, true);
   assert.equal(n.scheduled.length, 3);
   fake.reset();
-  await S.rescheduleAll(new Date(2026, 5, 2));
+  await S.rescheduleAll(new Date(Y, 5, 2));
   assert.equal(n.scheduled.length, 3);
   fake.reset();
   await S.remove(id);
@@ -72,4 +75,35 @@ await test('the server is given every coming time of each reminder that is on, w
   assert.ok(f.every((x) => x.tag.startsWith('r1:')), 'a reminder that is off is not sent');
   assert.equal(S.pushFires([], now).length, 0);
 });
-console.log(`reminders store: ${passed}/7 tests passed`);
+// docs/CALENDAR-AUDIT.md, bug 1: the one-time move from the old switch keeps a one-off event's own year.
+await test('old one-switch reminders move over with the event\'s own year', async () => {
+  fake.reset();
+  store.set('sangat-saathi:calendar:reminders:v1', JSON.stringify(['c30-x']));
+  const ev = { id: 'c30-x', title: 'A day in 2030', date: '2030-05-10', month: 5, day: 10, year: 2030, category: 'Gurpurab', gurmukhi: '', note: '', checked: true, needsReview: false };
+  await S.migrateOld([ev]);
+  const moved = JSON.parse(store.get('sangat-saathi:reminders-fix:v1')).find((r) => r.eventId === 'c30-x');
+  assert.ok(moved, 'moved into the new list');
+  assert.equal(moved.year, 2030);
+  assert.ok(n.cancelled.includes('calendar:c30-x'), 'the old schedule is cancelled');
+});
+// docs/CALENDAR-AUDIT.md, bug 2: coming back to the app after allowing notifications in the phone's settings (or after
+// a move to another time zone) schedules every reminder again; nothing changed, nothing is redone.
+await test('back in the app: reschedules only when the permission or the time zone changed', async () => {
+  fake.reset();
+  await S.rescheduleAll();
+  fake.reset();
+  assert.equal(await S.rescheduleIfChanged(), false);
+  assert.equal(n.scheduled.length + n.cancelled.length, 0, 'nothing redone');
+  n.perm = { granted: false, canAskAgain: true };
+  assert.equal(await S.rescheduleIfChanged(), true);
+  assert.equal(n.scheduled.length, 0, 'still not allowed: nothing scheduled');
+  fake.reset(); // allowed again in the phone's settings
+  assert.equal(await S.rescheduleIfChanged(), true);
+  const on = JSON.parse(store.get('sangat-saathi:reminders-fix:v1')).filter((r) => r.on);
+  assert.ok(on.length > 0);
+  for (const r of on) assert.ok(n.scheduled.some((x) => x.identifier === `rem:${r.id}:0`), `rescheduled ${r.title}`);
+  globalThis.__os = 'web'; fake.reset();
+  assert.equal(await S.rescheduleIfChanged(), false, 'a web page has nothing to schedule');
+  globalThis.__os = 'android';
+});
+console.log(`reminders store: ${passed}/9 tests passed`);
