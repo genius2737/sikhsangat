@@ -50,6 +50,12 @@ function addFailure(counts, { list, id, reason }, now = Date.now()) {
   return out;
 }
 
+// The per-address daily lists are forgotten once all their times are a day old, so the map cannot grow without end.
+function pruneDaily(daily, now = Date.now(), max = 20000) {
+  if (daily.size <= max) return;
+  for (const [ip, times] of daily) if (!times.some((t) => now - t < DAY)) daily.delete(ip);
+}
+
 function routes({ dataDir, send, body, clientIp, config, rows, isShown, isHttps }) {
   const f = path.join(dataDir, 'listen-failures.json');
   const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
@@ -71,6 +77,7 @@ function routes({ dataDir, send, body, clientIp, config, rows, isShown, isHttps 
     if (now - (recent.get(key) || 0) < TEN_MIN || day.length >= PER_DAY) return send(res, 200, { ok: true });
     recent.set(key, now); day.push(now); daily.set(ip, day);
     if (recent.size > 20000) { for (const [k, t] of recent) if (now - t >= TEN_MIN) recent.delete(k); }
+    pruneDaily(daily, now);
     counts = addFailure(counts, p, now);
     save();
     return send(res, 200, { ok: true });
@@ -91,4 +98,4 @@ function routes({ dataDir, send, body, clientIp, config, rows, isShown, isHttps 
   return { publicRoute, adminRoute, counts: () => counts };
 }
 
-module.exports = { LISTS, REASONS, reasonOf, playsInApp, parseBody, addFailure, routes };
+module.exports = { LISTS, REASONS, reasonOf, playsInApp, parseBody, addFailure, pruneDaily, routes };
