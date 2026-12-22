@@ -167,8 +167,23 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
         assert(popups.length === 0, 'a new window opened');
       });
       await check(`${label}: Sangrand shows this month's pauri of Barah Maha`, async () => {
-        await go('/sangrand'); await see('Waiting for review'); await see('SANGRAND');
-        await see('ਮੰਘਿਰਿ ਮਾਹਿ ਸੋਹੰਦੀਆ', 20000);
+        // The screen takes the month from today's date (sangrandNow in src/review/sangrand.ts), so the page's clock is
+        // fixed: 1 Dec 2026 falls in Maghar (pauri 10), 23 Dec 2026 in Poh (pauri 11). Each date gets its own browser
+        // context, since a context's clock cannot be given back, and the other checks keep the real time.
+        // The opening lines are those of the BaniDB answer served above (scripts/samples/banis-27.json, verses 85 and 94).
+        for (const [at, month, mine, next] of [['2026-12-01T12:00:00', 'Maghar', 'ਮੰਘਿਰਿ ਮਾਹਿ ਸੋਹੰਦੀਆ', 'ਪੋਖਿ ਤੁਖਾਰੁ ਨ ਵਿਆਪਈ'], ['2026-12-23T12:00:00', 'Poh', 'ਪੋਖਿ ਤੁਖਾਰੁ ਨ ਵਿਆਪਈ', 'ਮੰਘਿਰਿ ਮਾਹਿ ਸੋਹੰਦੀਆ']]) {
+          const sctx = await context(browser, viewport, preview.base, popups);
+          try {
+            await sctx.clock.setFixedTime(new Date(at));
+            const sp = await sctx.newPage();
+            sp.on('pageerror', (e) => errors.push(e.message));
+            const sees = (text, timeout = 15000) => sp.getByText(text, { exact: false }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout });
+            await sp.goto(origin + '/sangrand?debug=1', { waitUntil: 'networkidle' });
+            await sees('Waiting for review'); await sees('SANGRAND'); await sees(month);
+            await sees(mine, 20000);
+            assert(!(await sp.getByText(next, { exact: false }).count()), `${at}: the ${month} reading also shows another month's pauri`);
+          } finally { await sctx.close(); }
+        }
       });
       await check(`${label}: Gurdwaras and Hukamnama link to the new screens`, async () => {
         await go('/gurdwaras'); await see('Historical Gurdwaras');
