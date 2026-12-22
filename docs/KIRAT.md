@@ -49,9 +49,16 @@ and again before it is sent out. Over-long text is refused, not cut. Unknown fie
 - **Rate limits** (per address, kept in memory only): 40 tries an hour on the form, and at most 5 stored posts an hour and 12
   a day; 15 reports an hour and 40 a day, and one report per post per address a day. At most 300 posts may wait for approval at
   once (then the form says it is busy), 5000 in all.
-- **No private fields in public answers.** A public post has: id, type, tab, title, description, category, city, country,
-  contact name, phone, WhatsApp, email, postedAt, expiresAt. Never the status, consent flag, times of creation, reject reason,
-  reports or any address. Replies are `no-store` and `nosniff`. Nothing about the author is kept beyond what they typed.
+- **No private fields in public answers.** A post opened by its address has: id, type, tab, title, description, category,
+  city, country, contact name, phone, WhatsApp, email, postedAt, expiresAt. A **list** item has the same but **no phone,
+  WhatsApp or email** (the cards never showed them), and opening posts is limited to 120 an hour per address, so the board
+  cannot be harvested for phone numbers. Never the status, consent flag, times of creation, reject reason, reports, owner key
+  or any address. Replies are `no-store` and `nosniff`. Nothing about the author is kept beyond what they typed.
+- **The author's own posts (My posts).** No account: a new post answers with an `ownerKey` that the app keeps on the phone
+  (`src/kirat/mine.ts`); the server stores only its SHA-256. With it the author sees where each post stands (waiting, public,
+  ended, not approved), changes it (it is checked like a new post and **waits for approval again**) or deletes it for good
+  with its reports. A wrong key answers exactly like a post that is not there. Edits and deletes: 30 an hour per address.
+- **Ended posts are deleted while the server runs**, checked every hour, not only when it starts.
 - Request bodies are never logged.
 
 ## API
@@ -60,9 +67,12 @@ Public (404 while the switch is off):
 
 - `GET /api/kirat`: tabs, types, categories, report reasons and limits.
 - `GET /api/kirat/posts?tab=&type=&category=&city=&country=&q=&offset=&limit=`: `{ items, total, offset, limit, cities }` (20 a page, at most 50).
-- `GET /api/kirat/posts/:id`
-- `POST /api/kirat/posts`: 201 and a thank-you; 400 with `{ error, field }`; 409 for the same post twice; 429; 503 when full.
+- `GET /api/kirat/posts/:id` (with its contact; 429 after 120 an hour per address)
+- `POST /api/kirat/posts`: 201 `{ ok, message, id, ownerKey }`; 400 with `{ error, field }`; 409 for the same post twice; 429; 503 when full.
 - `POST /api/kirat/posts/:id/report` `{ reason, note? }`: reasons are spam, wrong, offensive, other.
+- `POST /api/kirat/mine` `{ posts: [{ id, key }] }` (at most 30): `{ items: [{ id, state, post? }] }`, state `waiting`, `public`, `ended`, `not-approved` or `gone`.
+- `PUT /api/kirat/posts/:id` `{ key, ...fields, consent: true }`: the author's change; the post waits for approval again.
+- `POST /api/kirat/posts/:id/delete` `{ key }`: the author deletes the post.
 
 Admin (dashboard sign-in; the **Kirat** page in the People group):
 
@@ -105,10 +115,13 @@ Words on the new tabs are English only (see `WORKER-REPORT.md` for the Punjabi a
 ## Tests
 
 `npm run test:kirat`, also part of `cd backend && npm test`: `backend/kirat.test.js` (rules, API, admin, expiry, rate limits,
-logs), `backend/kirat-extra.test.js` (seva, satsang and ardas: rules, public shape, approval, expiry by date, reports, admin
+logs), `backend/kirat-qa.test.js` (My posts, owner edit and delete, no contacts in lists, the view limit, pruning while
+running, no import or phone collection; see `docs/KIRAT-QA.md`), `backend/kirat-extra.test.js` (seva, satsang and ardas: rules, public shape, approval, expiry by date, reports, admin
 edits, rate limit) and `src/kirat/logic.test.mjs` (the app agrees with the server; screens exist and follow the rules).
 
 ## Not done on purpose
 
-No photos, no payments, no messages inside the app, no accounts. Reports do not hide a post by themselves (a stranger could
+No photos, no payments, no messages inside the app, no accounts (an author manages their posts with the key kept on their
+phone; a lost phone means asking for take-down by Report). No import of any kind: every post is typed by its author in the
+app; the dashboard cannot create posts, Import all content refuses them, and the app reads no contacts, clipboard or files. Reports do not hide a post by themselves (a stranger could
 use that to take a post down); the admin decides.
