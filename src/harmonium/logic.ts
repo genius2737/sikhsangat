@@ -221,10 +221,10 @@ export type Match = { i: number; got: number[]; slips: number; onTime: number; t
 export const START_MATCH: Match = { i: 0, got: [], slips: 0, onTime: 0, timed: 0, done: false };
 export type MatchOptions = {
   anyOctave?: boolean; // the same swara in another octave also counts (easy mode, little learners, seniors)
-  timing?: { bpm: number; startMs: number }; // slow mode: when beat 0 of the tune was
+  timing?: { bpm: number; startMs: number; speed?: number }; // slow mode: when beat 0 of the tune was; speed 0.25 to 1 stretches the beats (guided play-along)
 };
 // Forgiving: half a beat either side, and never less than 400 ms.
-export const timingWindow = (bpm: number) => Math.max(400, beatMs(bpm) / 2);
+export const timingWindow = (bpm: number, speed = 1) => Math.max(400, beatMs(bpm) / (speed > 0 ? speed : 1) / 2);
 const same = (a: number, b: number, anyOctave?: boolean) => (anyOctave ? (((a - b) % 12) + 12) % 12 === 0 : a === b);
 export function press(steps: Step[], m: Match, key: number, atMs: number, o: MatchOptions = {}): Match {
   if (m.done || m.i >= steps.length) return { ...m, done: true };
@@ -239,9 +239,10 @@ export function press(steps: Step[], m: Match, key: number, atMs: number, o: Mat
   if (got.length < step.keys.length) return { ...m, got };
   let { onTime, timed } = m;
   if (o.timing) {
-    const due = o.timing.startMs + step.start * beatMs(o.timing.bpm);
+    const sp = o.timing.speed && o.timing.speed > 0 ? o.timing.speed : 1;
+    const due = o.timing.startMs + (step.start * beatMs(o.timing.bpm)) / sp;
     timed++;
-    if (Math.abs(atMs - due) <= timingWindow(o.timing.bpm)) onTime++;
+    if (Math.abs(atMs - due) <= timingWindow(o.timing.bpm, sp)) onTime++;
   }
   const i = m.i + 1;
   return { i, got: [], slips: m.slips, onTime, timed, done: i >= steps.length };
