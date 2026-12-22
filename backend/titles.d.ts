@@ -6,12 +6,14 @@ export type TitleMap = { format: string; entries: Record<string, TitleEntry> };
 export type TitleState = 'owner' | 'machine' | 'english';
 
 export const KINDS: TitleKind[];
+export const SHOWN_KINDS: TitleKind[];
 export const LANGS: TitleLang[];
 export const LIMIT: { title: number; id: number; entries: number };
 export function entryKey(kind: TitleKind, id: string): string;
 export function parseKey(key: string): { kind: string; id: string } | null;
 export function cleanMap(raw: unknown, opts?: { strict?: boolean }): TitleMap;
 export function setTitle(map: TitleMap, change: { kind: string; id: string; en?: string | null; pa?: string | null; hi?: string | null }): TitleMap;
+export function ownerChange(map: TitleMap, change: { kind: string; id: string; en?: string | null; pa?: string | null; hi?: string | null }): TitleMap;
 export function suggest(roman: string, lang: TitleLang): string;
 export function pick(entry: TitleEntry | undefined, english: string, lang: TitleLang): { text: string; state: TitleState };
 export function spellings(entry: TitleEntry | undefined, english: string): string[];

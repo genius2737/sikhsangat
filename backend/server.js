@@ -442,7 +442,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_library', label: 'Feature: Karaoke from the Library and any timed track (not verified label)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_titles_i18n', label: 'Feature: Track, album, folder, ragi and raag titles in the chosen language (Punjabi and Hindi titles not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_titles_i18n', label: 'Feature: Track, album and ragi titles in the chosen language (only the Punjabi and Hindi titles you type in Titles; not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_chrome_i18n', label: 'Feature: Punjabi and Hindi words on the main screens (not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
@@ -1831,13 +1831,13 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'titles' && !parts[3]) {
         if (req.method === 'PUT') {
           const change = await body(req);
-          try { saveTitleMap(titles.setTitle(titleMap(), change)); } catch (e) { return send(res, 400, { error: e.message, field: e.field }); }
+          try { saveTitleMap(titles.ownerChange(titleMap(), change)); } catch (e) { return send(res, 400, { error: e.message, field: e.field }); }
         } else if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
         const map = titleMap();
         const kind = url.searchParams.get('kind') || '', q = (url.searchParams.get('q') || '').slice(0, 100), roman = (url.searchParams.get('suggest') || '').slice(0, 160);
         const rows = Object.keys(map.entries).filter((k) => (!kind || k.startsWith(kind + ':')) && titles.matches(q, map.entries[k], k.split(':').slice(1).join(':'))).slice(0, 500)
           .map((k) => ({ key: k, ...map.entries[k] }));
-        return send(res, 200, { kinds: titles.KINDS, total: Object.keys(map.entries).length, rows, suggest: roman ? { pa: titles.suggest(roman, 'pa'), hi: titles.suggest(roman, 'hi'), flag: 'machine suggestion' } : null }, { 'Cache-Control': 'no-store' });
+        return send(res, 200, { kinds: titles.SHOWN_KINDS, total: Object.keys(map.entries).length, rows, suggest: roman ? { pa: titles.suggest(roman, 'pa'), hi: titles.suggest(roman, 'hi'), flag: 'machine suggestion' } : null }, { 'Cache-Control': 'no-store' });
       }
       if (parts[2] === 'pothi') return await pothiApi.adminRoute(req, res, parts, url);
       // Admin search: every list at once, best rows first, at most `limit` per list with each list's full count. Library

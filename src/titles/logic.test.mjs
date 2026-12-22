@@ -1,6 +1,7 @@
 ﻿// Tests for src/titles/logic.ts (feat_titles_i18n). Run: npm run test:titles
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { EMPTY_MAP, MACHINE_LINE, titleFor, titleMatches, flagged, shownTitle, showsMachine, suggest } from './logic.ts';
 
 let n = 0;
@@ -68,5 +69,25 @@ test('only an answer that says machine: true lets the app show suggestions; the 
   assert.ok(/machine: showsMachine\(j\)/.test(hook), 'the hook reads machine from the answer');
   assert.ok(/const tt = useCallback\([^\n]*shownTitle\(/.test(hook) && /const flag = useCallback\([^\n]*shownTitle\(/.test(hook), 'tt and flag go through shownTitle');
   assert.ok(!/titleFor\(/.test(hook), 'the hook never shows titleFor directly');
+});
+test('every kind the dashboard offers is shown by a screen, in the face for its script', () => {
+  const T = createRequire(import.meta.url)('../../backend/titles.js');
+  assert.deepEqual(T.SHOWN_KINDS, ['track', 'album', 'ragi']);
+  const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  const screens = ['src/library/components.tsx', 'src/listen/NowPlaying.tsx', 'src/listen/MiniPlayer.tsx', 'app/library/artists.tsx', 'app/library/artist.tsx', 'app/library/album.tsx'].map(src).join('\n');
+  for (const k of T.SHOWN_KINDS) assert.ok(new RegExp(`tt\\('${k}'`).test(screens), `a screen shows the ${k} title`);
+  const artist = src('app/library/artist.tsx'), album = src('app/library/album.tsx');
+  assert.ok(artist.includes("typo('title', shownName)") && artist.includes("typo('bodyStrong', albumName(a.name))"), 'the ragi page: its name and the album rows take the Gurmukhi or Hindi line height');
+  assert.ok(album.includes("typo('title', albumName)") && album.includes("typo('label', byLine)"), 'the album page: its name and the ragi line take the Gurmukhi or Hindi line height');
+  assert.ok(!/style=\{\[type\.title[^\n]*\{(shownName|albumName)\}/.test(artist + album), 'no typed title in a fixed English style');
+  // The dashboard is sent only those kinds, and a new title of another kind is refused (clearing an old one is not).
+  const server = src('backend/server.js');
+  assert.ok(server.includes('kinds: titles.SHOWN_KINDS') && server.includes('titles.ownerChange(titleMap(), change)'), 'the dashboard offers and saves only the kinds the app shows');
+  const empty = T.cleanMap({});
+  assert.throws(() => T.ownerChange(empty, { kind: 'folder', id: 'Nitnem', pa: 'ਨਿਤਨੇਮ' }), (e) => e.field === 'kind');
+  assert.throws(() => T.ownerChange(empty, { kind: 'raag', id: 'Asa', hi: 'आसा' }), (e) => e.field === 'kind');
+  assert.deepEqual(T.ownerChange(empty, { kind: 'album', id: 'Nitnem', pa: 'ਨਿਤਨੇਮ' }).entries, { 'album:Nitnem': { pa: 'ਨਿਤਨੇਮ' } });
+  const old = T.cleanMap({ entries: { 'folder:Nitnem': { pa: 'ਨਿਤਨੇਮ' } } });
+  assert.deepEqual(T.ownerChange(old, { kind: 'folder', id: 'Nitnem', pa: '' }).entries, {}, 'an old title of a kind not shown can still be cleared');
 });
 console.log(`${n} passed`);

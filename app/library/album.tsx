@@ -4,7 +4,7 @@
 import React, { useEffect } from 'react';
 import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
-import { type, useTheme } from '@/ui';
+import { type, typo, useTheme } from '@/ui';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { searchReady, useTracks } from '@/library/hooks';
@@ -12,6 +12,7 @@ import { albumLabel, albumSubtitle } from '@/library/logic';
 import { ragiAddress } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, LoadState, PageFooter, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { useTitles } from '@/titles/useTitles';
 
 export default function Album() {
   const t = useTheme();
@@ -36,6 +37,11 @@ export default function Album() {
   }, [missing, artist, name, heading]);
   // The name over the list is the one on its tracks, whatever the address says.
   const by = tracks.tracks[0]?.artist || String(name);
+  // Titles in the chosen language (feat_titles_i18n): the album's and the ragi's name as the owner typed it.
+  const { tt, flag } = useTitles();
+  const albumName = every ? 'All tracks' : String(album) ? tt('album', String(album), albumLabel(String(album))) : albumLabel('');
+  const albumNote = !every && String(album) ? flag('album', String(album), albumLabel(String(album))) : '';
+  const byLine = albumSubtitle(by && artist ? tt('ragi', String(artist), by) : by, tracks.load === 'ready' && !q ? tracks.total : null);
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -49,10 +55,9 @@ export default function Album() {
         )}
         ListHeaderComponent={
           <LibraryHeader ragiPage={ragiPage}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{every ? 'All tracks' : albumLabel(String(album))}</Text>
-            <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
-              {albumSubtitle(by, tracks.load === 'ready' && !q ? tracks.total : null)}
-            </Text>
+            <Text accessibilityRole="header" style={[typo('title', albumName), { color: t.ink }]}>{albumName}</Text>
+            {albumNote ? <Text style={[type.small, { color: t.sub }]}>{albumNote}</Text> : null}
+            <Text style={[typo('label', byLine), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{byLine}</Text>
             {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={q && tracks.load === 'ready' ? tracks.total : null} searching={!!q && tracks.load === 'loading'} /> : null}
             {tracks.load === 'ready' && !tracks.total && !q ? <StateNote art={EmptyListen} body="Nothing here right now." /> : null}
             {tracks.load !== 'ready' ? <LoadState load={tracks.load} retry={tracks.reload} what="tracks" /> : null}
