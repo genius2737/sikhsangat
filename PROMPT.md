@@ -2,6 +2,8 @@
 
 Paste this to an AI coding assistant.
 
+Note (23 Dec 2026): this is the original brief the app was started from, kept for the record. The app now goes well beyond it: Expo SDK 57, 125 on/off feature switches plus 7 review switches, many more dashboard lists, and the Library, Kirtan library, Sehaj Paath, Learn Harmonium and the TV app. For what exists today, see README.md, docs/FEATURE-SWITCHES.md and docs/OWNER-GUIDE.md. The tabs (Home, Nitnem, Listen, Simran, More), the public endpoints `GET /api/content` and `GET /api/version`, and the sync rules below still match the code.
+
 ---
 Build an original mobile app for Sikh daily practice, with a backend and a desktop admin dashboard. Do not copy any existing app's name, text, images, icons, audio or layout.
 
