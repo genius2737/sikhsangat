@@ -72,4 +72,17 @@ test('the public map holds only entries with a Punjabi or Hindi title', () => {
   assert.deepStrictEqual(Object.keys(T.publicMap(m).entries), ['track:b']);
 });
 
+test('the public map says machine: true only when asked (the preview server), never otherwise', () => {
+  const m = T.setTitle(empty(), { kind: 'track', id: 'b', pa: 'ਬ' });
+  assert.strictEqual(T.publicMap(m).machine, undefined);
+  assert.strictEqual(T.publicMap(m, { machine: false }).machine, undefined);
+  assert.strictEqual(T.publicMap(m, { machine: true }).machine, true);
+  assert.deepStrictEqual(T.publicMap(m, { machine: true }).entries, T.publicMap(m).entries);
+  assert.strictEqual(T.showsMachine(T.publicMap(m)), false);
+  assert.strictEqual(T.showsMachine(T.publicMap(m, { machine: true })), true);
+  // server.js asks for it from review.reviewServer() (REVIEW_BUILD=1) only.
+  const src = require('fs').readFileSync(require('path').join(__dirname, 'server.js'), 'utf8');
+  assert.ok(src.includes('titles.publicMap(titleMap(), { machine: review.reviewServer() })'), 'GET /api/titles: machine only on the preview server');
+});
+
 console.log(`${n} passed`);

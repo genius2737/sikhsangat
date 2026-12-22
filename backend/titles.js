@@ -5,7 +5,8 @@
 // Rules:
 //  - A title typed by the owner (admin dashboard) is always shown as written and is never replaced.
 //  - When the owner has not typed one, the Roman title is turned into Gurmukhi or Devanagari by the keyboard's phonetic
-//    rules. That is a "machine suggestion": it is flagged everywhere it can be seen and listed for a native reader.
+//    rules. That is a "machine suggestion": it is flagged everywhere it can be seen and listed for a native reader. The
+//    public app does not show it (publicMap's `machine`): only the preview build does, flagged, so it can be checked.
 //  - BaniDB text is never a title here and is never changed. Only names that the app or the owner supplies are mapped.
 //  - Search matches the English, Punjabi and Hindi spellings (the owner's, and the machine suggestions) at once.
 (function (root, factory) {
@@ -15,6 +16,7 @@
     module.exports.KINDS = T.KINDS; module.exports.LANGS = T.LANGS; module.exports.LIMIT = T.LIMIT; module.exports.entryKey = T.entryKey;
     module.exports.cleanMap = T.cleanMap; module.exports.setTitle = T.setTitle; module.exports.suggest = T.suggest; module.exports.pick = T.pick;
     module.exports.matches = T.matches; module.exports.publicMap = T.publicMap; module.exports.parseKey = T.parseKey; module.exports.spellings = T.spellings;
+    module.exports.showsMachine = T.showsMachine;
   } else root.SSTitles = factory(root.SSKeyboard);
 }(typeof self !== 'undefined' ? self : this, function (K) {
   'use strict';
@@ -125,15 +127,19 @@
     return words.every((w) => hay.includes(w));
   }
 
-  // What the app may fetch: only entries that have a Punjabi or Hindi title.
-  function publicMap(map) {
+  // What the app may fetch: only entries that have a Punjabi or Hindi title. `machine: true` (only from the preview
+  // server, REVIEW_BUILD=1) lets the app show machine suggestions, flagged, so they can be read on a phone; the public
+  // app never shows one, because the phonetic rules misspell many names (Sahib, Bhai).
+  function publicMap(map, opts) {
     const entries = {};
     for (const k of Object.keys(map.entries)) {
       const e = map.entries[k];
       if (e.pa || e.hi) entries[k] = e;
     }
-    return { format: FORMAT, entries };
+    return opts && opts.machine ? { format: FORMAT, entries, machine: true } : { format: FORMAT, entries };
   }
+  // The app's side of the same rule: may this answer's machine suggestions be shown?
+  const showsMachine = (raw) => !!(raw && typeof raw === 'object' && raw.machine === true);
 
-  return { FORMAT, KINDS, LANGS, LIMIT, entryKey, parseKey, cleanMap, setTitle, suggest, pick, spellings, matches, publicMap };
+  return { FORMAT, KINDS, LANGS, LIMIT, entryKey, parseKey, cleanMap, setTitle, suggest, pick, spellings, matches, publicMap, showsMachine };
 }));

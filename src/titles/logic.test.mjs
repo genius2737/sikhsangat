@@ -1,7 +1,7 @@
 ﻿// Tests for src/titles/logic.ts (feat_titles_i18n). Run: npm run test:titles
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EMPTY_MAP, MACHINE_LINE, titleFor, titleMatches, flagged } from './logic.ts';
+import { EMPTY_MAP, MACHINE_LINE, titleFor, titleMatches, flagged, shownTitle, showsMachine, suggest } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -43,5 +43,30 @@ test('the screens that show a title also show the machine line; a failed load is
   assert.ok(/!flag\('track', item\.id, item\.title\) \? tt\(/.test(read('src/listen/MiniPlayer.tsx')), 'the mini player shows a machine suggestion only with its line');
   const hook = read('src/titles/useTitles.ts');
   assert.ok(/if \(!j\) return EMPTY_MAP;\s*cached = /.test(hook), 'only a good answer is cached');
+});
+test('a screen shows a machine suggestion only on the preview build; the public app keeps the title as it came', () => {
+  // The phonetic rules get many names wrong (Sahib as ਸਹਿਬ, Bhai as ਭੈ "fear"), so the public app never shows them.
+  assert.deepEqual(shownTitle(EMPTY_MAP, 'album', 'x', 'Anand Sahib', 'pa', true, false), { text: 'Anand Sahib', state: 'english' });
+  assert.deepEqual(shownTitle(EMPTY_MAP, 'ragi', 'r9', 'Bhai Harjinder Singh Ji', 'hi', true, false), { text: 'Bhai Harjinder Singh Ji', state: 'english' });
+  assert.equal(flagged(shownTitle(EMPTY_MAP, 'album', 'x', 'Anand Sahib', 'pa', true, false)).note, '');
+  // The owner's English spelling is used for the title as it came.
+  assert.equal(shownTitle(map, 'ragi', 'r1', 'Harjinder Singh', 'pa', true, false).text, 'Bhai Harjinder Singh Ji');
+  // The owner's own titles show everywhere.
+  assert.deepEqual(shownTitle(map, 'track', 'a1', 'Tati Vao', 'pa', true, false), { text: 'ਤਾਤੀ ਵਾਉ', state: 'owner' });
+  // Preview build: the suggestion, flagged.
+  const p = shownTitle(EMPTY_MAP, 'album', 'x', 'Anand Sahib', 'pa', true, true);
+  assert.equal(p.state, 'machine'); assert.ok(/[਀-੿]/.test(p.text)); assert.equal(flagged(p).note, 'machine suggestion');
+  // Switch off: as it came, either way.
+  assert.deepEqual(shownTitle(map, 'track', 'a1', 'Tati Vao', 'pa', false, true), { text: 'Tati Vao', state: 'english' });
+  // Search still finds the item by its machine spelling (nothing is shown by that).
+  assert.ok(titleMatches(EMPTY_MAP, 'album', 'x', 'Anand Sahib', suggest('Anand', 'pa'), true));
+});
+test('only an answer that says machine: true lets the app show suggestions; the hook uses shownTitle for tt and flag', () => {
+  assert.equal(showsMachine({ format: 'x', entries: {}, machine: true }), true);
+  for (const j of [{ format: 'x', entries: {} }, { machine: 'true' }, { machine: 1 }, null, undefined, 'machine']) assert.equal(showsMachine(j), false);
+  const hook = readFileSync(new URL('./useTitles.ts', import.meta.url), 'utf8');
+  assert.ok(/machine: showsMachine\(j\)/.test(hook), 'the hook reads machine from the answer');
+  assert.ok(/const tt = useCallback\([^\n]*shownTitle\(/.test(hook) && /const flag = useCallback\([^\n]*shownTitle\(/.test(hook), 'tt and flag go through shownTitle');
+  assert.ok(!/titleFor\(/.test(hook), 'the hook never shows titleFor directly');
 });
 console.log(`${n} passed`);

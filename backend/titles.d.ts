@@ -16,4 +16,5 @@ export function suggest(roman: string, lang: TitleLang): string;
 export function pick(entry: TitleEntry | undefined, english: string, lang: TitleLang): { text: string; state: TitleState };
 export function spellings(entry: TitleEntry | undefined, english: string): string[];
 export function matches(query: string, entry: TitleEntry | undefined, english: string): boolean;
-export function publicMap(map: TitleMap): TitleMap;
+export function publicMap(map: TitleMap, opts?: { machine?: boolean }): TitleMap & { machine?: true };
+export function showsMachine(raw: unknown): boolean;

@@ -1527,8 +1527,9 @@ const server = http.createServer(async (req, res) => {
       return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
     }
     // Titles in the chosen language (feat_titles_i18n): only the owner's Punjabi and Hindi titles; nothing else is sent.
+    // Only the preview server lets the app show machine suggestions (flagged), for a native reader to check on a phone.
     if (req.method === 'GET' && parts[1] === 'titles' && !parts[2]) {
-      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap())) : send(res, 404, { error: 'Titles in your language are turned off' });
+      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap(), { machine: review.reviewServer() })) : send(res, 404, { error: 'Titles in your language are turned off' });
     }
     if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
       const c = loadConfig();
