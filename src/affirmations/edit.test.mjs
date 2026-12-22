@@ -3,6 +3,7 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/edit.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import {
   EMPTY, addItem, addMany, changedReady, cleanState, createList, deleteList, duplicateList, editItem, ensureReady, linesFor, moveItem,
   removeItem, resetReady, setListLang, stamp, toggleItem, readyId, MAX_ITEMS, MAX_LISTS,
@@ -169,7 +170,7 @@ test('new words are in English, Punjabi and Hindi and make no subliminal or medi
 
 test('the ready lists can be changed where people look: in place, and from the player', () => {
   const fs = require('node:fs'); const path = require('node:path');
-  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'); // a real path on Windows too (no /L:/, no %20)
   const list = fs.readFileSync(path.join(root, 'app/affirmations/list.tsx'), 'utf8');
   const play = fs.readFileSync(path.join(root, 'app/affirmations/play.tsx'), 'utf8');
   const home = fs.readFileSync(path.join(root, 'app/affirmations/index.tsx'), 'utf8');
