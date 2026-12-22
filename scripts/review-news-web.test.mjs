@@ -69,7 +69,7 @@ async function startBackend({ review, feedPort }) {
   const proc = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; proc.stdout.on('data', (d) => (logs += d)); proc.stderr.on('data', (d) => (logs += d));
   const base = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 80; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 150; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   const token = (await (await fetch(base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: PW }) })).json()).token;
   const admin = async (method, path, body) => {
     const r = await fetch(base + '/api/admin' + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });

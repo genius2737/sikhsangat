@@ -26,9 +26,10 @@ function runOtherTests() {
   console.log(failed.length ? `\nFAIL: ${failed.join(', ')}` : `\nok  : all ${files.length} app test files passed`);
   return failed.length > 0;
 }
+// Wait for a server to answer (up to 15 s), not a fixed 1.2 s: a busy PC starts it later.
+const waitUp = async (b) => { for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(b + '/api/content'); return; } catch { await new Promise((r) => setTimeout(r, 200)); } } };
 (async () => {
-  // Wait for the server to answer (up to 15 s), not a fixed 1.2 s: a busy PC starts it later.
-  for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(base + '/api/content'); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
+  await waitUp(base);
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'on' && r.j.config.feat_speeches === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
   ok(r.j.config.accent === '#E3C06E', 'default accent is the design soft gold');
   const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names', 'gurmukhi', 'listen', 'radio', 'library'], defOff = ['calendar', 'games', 'familytree'];
@@ -559,7 +560,7 @@ function runOtherTests() {
   {
     const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-')); const base2 = `http://localhost:${port + 1}`;
     const srv2 = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port + 1, DATA_DIR: dir2, ADMIN_PASSWORD: 'testpw', TRUST_PROXY: '1' }, stdio: 'ignore' });
-    await new Promise((res) => setTimeout(res, 1200));
+    await waitUp(base2);
     for (let i = 0; i < 10; i++) await login(base2, 'wrong' + i, '198.51.100.1, 203.0.113.1');
     r = await login(base2, 'testpw', '203.0.113.1'); ok(r.s === 429, 'proxy: client locked out by its forwarded address');
     r = await login(base2, 'testpw', '203.0.113.1, 203.0.113.2'); ok(r.s === 200, 'proxy: other clients can still sign in');
@@ -572,7 +573,7 @@ function runOtherTests() {
     const dir3 = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-')); const base3 = `http://localhost:${port + 2}`;
     const env = { ...process.env, PORT: port + 2, DATA_DIR: dir3, TRUST_PROXY: '1' }; delete env.ADMIN_PASSWORD;
     const srv3 = spawn('node', ['server.js'], { cwd: __dirname, env, stdio: 'ignore' });
-    await new Promise((res) => setTimeout(res, 1200));
+    await waitUp(base3);
     r = await login(base3, 'change-me', '203.0.113.5'); ok(r.s === 403, 'default password: sign-in from another address refused');
     r = await login(base3, 'change-me'); ok(r.s === 200, 'default password: sign-in on the server itself still works');
     // Owner v5, part 2.8: a tunnel connects from this computer, but adds its headers or names its own host.

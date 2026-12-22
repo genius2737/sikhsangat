@@ -58,7 +58,8 @@ const j = async (m, p, b, t) => { const r = await fetch(base + p, { method: m, h
 const lines = encodeURIComponent('meraa man lochai gur dharasan taiee|kuchh hor');
 
 (async () => {
-  await new Promise((r) => setTimeout(r, 1200));
+  // Wait for the server to answer (up to 15 s), not a fixed 1.2 s: a cold start on a busy PC takes longer.
+  for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(base + '/api/content'); break; } catch { await new Promise((res) => setTimeout(res, 200)); } }
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_pothi === 'off', 'feat_pothi is off by default');
   r = await j('GET', '/api/pothi/shabad/1/tracks'); ok(r.s === 404, 'pothi endpoint is off while feat_pothi is off');
   const t = (await j('POST', '/api/admin/login', { password: 'testpw' })).j.token;
