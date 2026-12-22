@@ -29,10 +29,7 @@ import {
   baniItems, eventItems, filterRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
   S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter, belowJump, dedupe, gurbaniFound, withoutStrayNames } from './logic';
 import { ResultRow } from './ResultRow';
-import { SCOPES, SS, TEXT_OF, resultCount, seeAll, type Scope, type ScopeId } from './scopes';
-
-// Gurbani sections: the only ones "Gurbani from" leaves, and the only type chips it stays chosen with.
-export const GURBANI_SCOPES: (ScopeId | 'all')[] = ['all', 'banis', 'granths'];
+import { SCOPES, SS, TEXT_OF, resultCount, sectionsFor, seeAll, type Scope, type ScopeId } from './scopes';
 
 // One plain line when nothing is left; with a chip chosen it offers to clear it.
 export function NoResults({ lang, onClear }: { lang: Lang; onClear?: () => void }) {
@@ -144,7 +141,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);
   const sections = useMemo(() => {
     const ranked = (items: Item[]) => rankFound(query, items);
-    return shownScopes.filter((s) => (scope === 'all' || s.id === scope) && (source === 'all' || GURBANI_SCOPES.includes(s.id))).map((s): Section => {
+    return sectionsFor(shownScopes, scope, source).map((s): Section => {
       if (s.id === 'granths') return { scope: s, total: lines.length, hits: lines, open: true };
       if (s.id === 'kirtan' || s.id === 'library') {
         const r = s.id === 'kirtan' ? kirtan : library;
