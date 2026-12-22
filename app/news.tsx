@@ -14,7 +14,7 @@ import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
+import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, shownTopic, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
 import { SearchBox } from '@/library/components';
@@ -40,7 +40,7 @@ export default function NewsScreen() {
   const [news, setNews] = useState<News | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
-  const [topic, setTopic] = useState<string | null>(null);
+  const [chosen, setTopic] = useState<string | null>(null);
   const [showChoices, setShowChoices] = useState(false);
   const [alertNote, setAlertNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -102,10 +102,12 @@ export default function NewsScreen() {
 
   const search = scopes || on(LIST_SEARCH_FLAG);
   const q = scopes ? find.q : typed;
+  const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
+  // A topic picked before the server's topics changed (Sikh news switched on or off) falls back to All.
+  const topic = shownTopic(chosen, topics);
   const calm = calmList(news ? visibleItems(news.items, prefs, topic) : [], prefs.calm);
   const visible = calm.items;
   const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
-  const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
   const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
 
   return (

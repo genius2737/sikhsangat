@@ -54,6 +54,18 @@ test('visibleItems: the person\'s topics and sources, and the one topic picked',
   assert.deepEqual(L.visibleItems(v.items, L.DEFAULT_PREFS, 'punjab').map((i) => i.id), ['b']);
 });
 
+test('shownTopic: a topic picked before the topics changed (Sikh news on or off) falls back to All', () => {
+  const four = [{ id: 'punjab', label: 'Punjab' }, { id: 'panth', label: 'Panth' }];
+  const five = [{ id: 'sikh-news', label: 'Sikh news' }, { id: 'gurdwara', label: 'Gurdwara and SGPC' }];
+  assert.equal(L.shownTopic('panth', four), 'panth');
+  assert.equal(L.shownTopic('panth', five), null);
+  assert.equal(L.shownTopic(null, five), null);
+  assert.equal(L.shownTopic('gurdwara', five), 'gurdwara');
+  const src = readFileSync(new URL('../../app/news.tsx', import.meta.url), 'utf8');
+  assert.match(src, /const topic = shownTopic\(chosen, topics\);/, 'the screen filters by the topic it still offers');
+  assert.match(src, /value=\{topic \?\? ''\}/, 'the lit tab is the topic it filters by');
+});
+
 test('calmKind: Sikh community news over party politics, from words in the headline (sample titles)', () => {
   const community = ['Nagar kirtan marks Gurpurab in Surrey', 'Langar seva at Gurdwara feeds flood-hit families', 'Prakash Purab samagam at Takht Sri Patna Sahib',
     'Chief Minister joins langar seva on Gurpurab', 'Sikh youth camp teaches gatka and dastar', 'Sad news: elderly sewadar passes away',

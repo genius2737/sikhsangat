@@ -15,18 +15,18 @@ const SIKH_WORDS = [
   'khalsa', 'guru nanak', 'guru gobind', 'guru granth', 'guru arjan', 'guru tegh', 'guru angad', 'guru amar', 'guru ram das', 'guru hargobind', 'guru har rai', 'guru har krishan',
   'darbar sahib', 'harmandir', 'golden temple', 'gurpurab', 'gurpurb', 'prakash purab', 'sangrand', 'jathedar', 'nagar kirtan', 'ardas',
   'amritdhari', 'amrit sanchar', 'panthic', 'dastar', 'kirpan', 'bandi chhor', 'hola mohalla', 'nishan sahib',
-  'singh sabha', 'nankana', 'kartarpur', 'sri hazur sahib', 'takht damdama', 'patna sahib', 'anandpur sahib', 'fatehgarh sahib', 'chamkaur',
+  'singh sabha', 'kartarpur sahib', 'kartarpur corridor', 'sri hazur sahib', 'takht damdama',
   'sahibzade', 'sahibzada', 'banda singh', 'maharaja ranjit singh', 'sikh empire', 'akali', 'nihang', 'bandi singh', 'saka nankana', 'operation blue star', '1984 sikh', 'anand karaj', 'gutka sahib',
   // Punjabi (Gurmukhi)
   'ਸਿੱਖ', 'ਸਿੱਖੀ', 'ਸਿਖ', 'ਗੁਰਦੁਆਰ', 'ਗੁਰਦੁਆਰਾ', 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ', 'ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ', 'ਐੱਸ.ਜੀ.ਪੀ.ਸੀ', 'ਐਸਜੀਪੀਸੀ', 'ਅਕਾਲ ਤਖ਼ਤ', 'ਅਕਾਲ ਤਖ਼ਤ', 'ਅਕਾਲ ਤਖਤ', 'ਗੁਰਬਾਣੀ',
   'ਖ਼ਾਲਸ', 'ਖਾਲਸ', 'ਗੁਰੂ ਨਾਨਕ', 'ਗੁਰੂ ਗੋਬਿੰਦ', 'ਗੁਰੂ ਗ੍ਰੰਥ', 'ਗੁਰੂ ਅਰਜਨ', 'ਗੁਰੂ ਤੇਗ', 'ਦਰਬਾਰ ਸਾਹਿਬ', 'ਹਰਿਮੰਦਰ', 'ਗੁਰਪੁਰਬ', 'ਗੁਰਪੁਰਬ', 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ', 'ਪ੍ਰਕਾਸ਼ ਦਿਹਾੜ',
   'ਸੰਗਰਾਂਦ', 'ਜਥੇਦਾਰ', 'ਨਗਰ ਕੀਰਤਨ', 'ਅਰਦਾਸ', 'ਅੰਮ੍ਰਿਤਧਾਰੀ', 'ਪੰਥਕ', 'ਦਸਤਾਰ', 'ਕਿਰਪਾਨ', 'ਬੰਦੀ ਛੋੜ', 'ਹੋਲਾ ਮਹੱਲਾ', 'ਨਿਸ਼ਾਨ ਸਾਹਿਬ',
-  'ਨਨਕਾਣਾ', 'ਕਰਤਾਰਪੁਰ', 'ਹਜ਼ੂਰ ਸਾਹਿਬ', 'ਸ੍ਰੀ ਆਨੰਦਪੁਰ', 'ਫਤਿਹਗੜ੍ਹ ਸਾਹਿਬ', 'ਸਾਹਿਬਜ਼ਾਦ', 'ਬੰਦਾ ਸਿੰਘ', 'ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ', 'ਨਿਹੰਗ', 'ਬੰਦੀ ਸਿੰਘ', 'ਆਨੰਦ ਕਾਰਜ', 'ਗੁਟਕਾ ਸਾਹਿਬ',
+  'ਕਰਤਾਰਪੁਰ ਸਾਹਿਬ', 'ਕਰਤਾਰਪੁਰ ਲਾਂਘ', 'ਹਜ਼ੂਰ ਸਾਹਿਬ', 'ਸਾਹਿਬਜ਼ਾਦ', 'ਬੰਦਾ ਸਿੰਘ', 'ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ', 'ਨਿਹੰਗ', 'ਬੰਦੀ ਸਿੰਘ', 'ਆਨੰਦ ਕਾਰਜ', 'ਗੁਟਕਾ ਸਾਹਿਬ',
   // Hindi (Devanagari)
   'सिख', 'सिक्ख', 'गुरुद्वार', 'गुरद्वार', 'एसजीपीसी', 'शिरोमणि गुरुद्वारा', 'अकाल तख्त', 'अकाल तख़्त', 'गुरबाणी', 'गुरबानी', 'खालसा',
   'गुरु नानक', 'गुरु गोबिंद', 'गुरु ग्रंथ', 'गुरु अर्जन', 'गुरु तेग', 'दरबार साहिब', 'हरमंदिर', 'स्वर्ण मंदिर', 'गुरपर्व', 'प्रकाश पर्व',
   'जत्थेदार', 'नगर कीर्तन', 'अरदास', 'अमृतधारी', 'पंथिक', 'दस्तार', 'कृपाण', 'बंदी छोड़', 'होला मोहल्ला', 'निशान साहिब',
-  'ननकाना', 'करतारपुर', 'हजूर साहिब', 'आनंदपुर साहिब', 'फतेहगढ़ साहिब', 'साहिबजादे', 'बंदा सिंह', 'महाराजा रणजीत सिंह', 'निहंग', 'आनंद कारज',
+  'करतारपुर साहिब', 'करतारपुर कॉरिडोर', 'करतारपुर गलियार', 'हजूर साहिब', 'साहिबजादे', 'बंदा सिंह', 'महाराजा रणजीत सिंह', 'निहंग', 'आनंद कारज',
 ];
 // Words other faiths and everyday news use too: kirtan and langar (Hindu bhajan-kirtan and bhandara), a turban, Baisakhi
 // (the harvest festival all over the north), shaheedi (any martyr, a soldier too) and panth (Kabir panth, Nath panth).
@@ -37,6 +37,20 @@ const SHARED_WORDS = [
   'kirtan', 'langar', 'turban', 'vaisakhi', 'baisakhi', 'shaheedi',
   'ਕੀਰਤਨ', 'ਲੰਗਰ', 'ਵਿਸਾਖੀ', 'ਸ਼ਹੀਦੀ', 'ਪੰਥ',
   'कीर्तन', 'लंगर', 'बैसाखी', 'शहीदी', 'पंथ',
+];
+// Sikh places that are also a town, a district or an election seat: "Fatehgarh Sahib police", "BJP wins Patna Sahib",
+// a Kartarpur (Jalandhar) road accident. One of these counts only beside a word of pilgrimage or of the sangat (corridor,
+// pilgrims, jatha, darshan, sangat, jor mel, samagam, kirtan, langar) and never beside another faith's words. A Sikh word
+// above (Gurdwara, Takht Sri Patna Sahib, Kartarpur Sahib, Shaheedi in Gurmukhi) still passes on its own.
+const PLACE_WORDS = [
+  'nankana', 'kartarpur', 'anandpur sahib', 'fatehgarh sahib', 'chamkaur', 'patna sahib',
+  'ਨਨਕਾਣਾ', 'ਕਰਤਾਰਪੁਰ', 'ਸ੍ਰੀ ਆਨੰਦਪੁਰ', 'ਆਨੰਦਪੁਰ ਸਾਹਿਬ', 'ਫਤਿਹਗੜ੍ਹ ਸਾਹਿਬ', 'ਫ਼ਤਿਹਗੜ੍ਹ ਸਾਹਿਬ', 'ਚਮਕੌਰ', 'ਪਟਨਾ ਸਾਹਿਬ',
+  'ननकाना', 'करतारपुर', 'आनंदपुर साहिब', 'फतेहगढ़ साहिब', 'चमकौर', 'पटना साहिब',
+];
+const PILGRIM_WORDS = [
+  'corridor', 'pilgrim', 'pilgrimage', 'yatri', 'jatha', 'darshan', 'sangat', 'devotee', 'jor mel', 'samagam', 'kirtan', 'langar',
+  'ਲਾਂਘ', 'ਸ਼ਰਧਾਲੂ', 'ਜਥ', 'ਦਰਸ਼ਨ', 'ਸੰਗਤ', 'ਜੋੜ ਮੇਲ', 'ਸਮਾਗਮ', 'ਕੀਰਤਨ', 'ਲੰਗਰ',
+  'कॉरिडोर', 'गलियार', 'श्रद्धालु', 'जत्थ', 'दर्शन', 'संगत', 'जोड़ मेल', 'समागम', 'कीर्तन', 'लंगर',
 ];
 // Another faith's words: beside them a shared word says nothing about Sikhs. A Sikh word above still passes.
 const OTHER_FAITH = /(?<![\p{L}\p{M}])(?:hindu|mandir|bhajan|bhandara|jagran|jagrata|iskcon|hare krishna|janmashtami|navratri|ram navami|shiv|shiva|krishna|balaji|church|mosque|मंदिर|भजन|भंडार|जागरण|जगराता|जन्माष्टमी|नवरात्र|इस्कॉन|ਮੰਦਰ|ਮੰਦਿਰ|ਭਜਨ|ਭੰਡਾਰ|ਜਾਗਰਣ|ਜਗਰਾਤਾ|ਜਨਮ ਅਸ਼ਟਮੀ|ਨਰਾਤ)/iu;
@@ -55,13 +69,17 @@ function wordRe(w) {
 }
 const SIKH_RE = new RegExp(SIKH_WORDS.map(wordRe).join('|'), 'iu');
 const SHARED_RE = new RegExp(SHARED_WORDS.map(wordRe).join('|'), 'iu');
+const PLACE_RE = new RegExp(PLACE_WORDS.map(wordRe).join('|'), 'iu');
+const PILGRIM_RE = new RegExp(PILGRIM_WORDS.map(wordRe).join('|'), 'iu');
 
 // Punjab words are only used to say a Punjab story is about a place; they never let an item in on their own.
 const PUNJAB = /punjab|amritsar|ludhiana|jalandhar|patiala|bathinda|ਪੰਜਾਬ|ਅੰਮ੍ਰਿਤਸਰ|पंजाब|अमृतसर/i;
 const GURMUKHI = /[਀-੿]/;
 // A shared word counts in Gurmukhi or beside Punjab, and not beside another faith's words.
 const sharedCounts = (t) => SHARED_RE.test(t) && (GURMUKHI.test(t) || PUNJAB.test(t)) && !OTHER_FAITH.test(t);
-const SIKH = { test: (text) => { const t = norm(text); return SIKH_RE.test(t) || sharedCounts(t); } };
+// A Sikh place that is also a town or a seat counts beside a pilgrimage or sangat word only.
+const placeCounts = (t) => PLACE_RE.test(t) && PILGRIM_RE.test(t) && !OTHER_FAITH.test(t);
+const SIKH = { test: (text) => { const t = norm(text); return SIKH_RE.test(t) || sharedCounts(t) || placeCounts(t); } };
 
 // The five categories, in the order shown. Labels are English here; Punjabi and Hindi labels are in the app (flagged there).
 const CATEGORIES = [
@@ -118,11 +136,13 @@ function relevance(item, { trusted = false, allow = [], deny = [] } = {}) {
 const STOP = new Set(['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'and', 'by', 'with', 'is', 'are', 'as', 'from', 'after', 'over']);
 const tokens = (s) => norm(s).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').split(' ').filter((w) => w && !STOP.has(w));
 // Same story from two papers (or twice from one): the same words in the headline, 80% or more. Keeps the first in the list.
+// The owner's own item (`own`) is never dropped: the owner wrote it on purpose, so it stays even beside a paper's newer
+// headline of the same story (and a paper's later copy of it is still dropped).
 function dedupe(list) {
   const kept = [], sets = [];
   for (const it of list) {
     const tk = tokens(it.title), set = new Set(tk);
-    const dup = sets.some((o) => {
+    const dup = !it.own && sets.some((o) => {
       if (!set.size || !o.size) return false;
       let both = 0; for (const w of set) if (o.has(w)) both++;
       return both / (set.size + o.size - both) >= 0.8;
