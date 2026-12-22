@@ -176,3 +176,15 @@ console.log(`${n} calendar tests passed`);
   }
   console.log('ok  : both Nanakshahi month tables give the same day, 2026 to 2028');
 }
+
+// Month grids that need a sixth week, and one that fits in four (the screen draws 6 rows only when the last is used).
+{
+  const { default: a } = await import('node:assert/strict');
+  const aug = monthGrid(2026, 8); // 1 Aug 2026 is a Saturday: 31 days run into a sixth week
+  a.equal(aug.indexOf(1), 6); a.equal(aug.indexOf(31), 36); a.ok(aug.slice(35).some(Boolean));
+  const feb = monthGrid(2026, 2); // 1 Feb 2026 is a Sunday: 28 days fill exactly four weeks
+  a.equal(feb.indexOf(1), 0); a.equal(feb.indexOf(28), 27); a.ok(!feb.slice(28).some(Boolean));
+  const leap = monthGrid(2028, 2); // 1 Feb 2028 is a Tuesday, 29 days
+  a.equal(leap.indexOf(1), 2); a.equal(leap.filter(Boolean).length, 29);
+  console.log('ok  : month grids of four, five and six weeks, and a leap February');
+}
