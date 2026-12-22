@@ -12,5 +12,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 assert.match(read('app/_layout.tsx'), /export const unstable_settings = \{ initialRouteName: '\(tabs\)' \};/);
 console.log('ok  : a deep link has Home under it');
 const bani = read('app/paath/bani.tsx');
-assert.ok(bani.indexOf('if (!(baniId > 0)) return') > 0 && bani.indexOf('if (!(baniId > 0)) return') < bani.indexOf('folderFor(items, baniId)'));
+// folderFor took a third argument in a92180c (the Library track counts), so match the call by its opening only.
+const guard = bani.indexOf('if (!(baniId > 0)) return'), folder = bani.indexOf('folderFor(items, baniId');
+assert.ok(guard > 0 && folder > 0 && guard < folder, 'the no-bani guard comes before the folder is built');
 console.log('ok  : a bani folder address without a bani asks to choose one');
