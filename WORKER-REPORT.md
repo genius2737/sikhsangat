@@ -24,13 +24,49 @@ Branch `feature/harm-keys`. Part: Learn Mode, Demo Mode, slow-down speed, sargam
 **Words in Punjabi / Hindi**: the Learn Harmonium screens are English only today. The pattern used elsewhere is an English-keyed table plus a hook (`src/alarm/strings.ts` + `useAlarmText.ts`, shown only when `feat_chrome_i18n` is on) and a `docs/NATIVE-CHECK-*.csv` for a native reader. This part follows that pattern.
 
 ## Done
-(see list below; updated after each step)
+All behind `feat_harm_guided` (registered in `src/content.tsx`, `backend/server.js` CONFIG_FIELDS and MVP_ON, `backend/admin.html`, `backend/adminpreview.js`, `docs/FEATURE-SWITCHES.md`). Needs `feat_harmonium`. While the switch is off, every screen is exactly as before (the old Listen / Waiting / Slow at a fixed 75%); a test checks this.
+- **Rules, no React** (`src/harmonium/guided.ts`, tests `npm run test:harmonium-guided`): speed 0.25x to 1x (`clampSpeed`, `heardBpm`), the demo plan (`demoPlan`: every note's start and length stretched by the speed, then the hand-over to the learner), sargam with the Western name (`bothNames`, follows the chosen Sa), fit all keys (`fitAll`, `keyWidth`), finger numbers for alankar drills only (`alankarFingers`, `handPlan`), saved choices (`parseGuided`).
+- **Play screen** (`app/harmonium/play.tsx`), on every piece (exercises, melodies, shabad lines and whole shabads):
+  - **Demo**: the app plays the whole piece at the chosen speed with the keys lit, then says "Your turn" and goes to Learn (or to Play along, if that was the last mode chosen).
+  - **Learn**: the glowing key is the next note, and the light waits (the existing `press` matcher, no clock).
+  - **Play along**: count-in, then the beat at the piece's tempo times the speed. The on-time window is widened by the same speed (`logic.ts` `press`, `timingWindow`).
+  - **Speed**: 0.25x, 0.5x, 0.75x and 1x pills, showing the beats a minute you will hear. Changing it restarts the demo or play-along at the new speed.
+  - The Ang of a shabad line shows under the Gurmukhi ("Ang 600" / "Angs 600 to 601"), from BaniDB through the kirtan files (`shabads.ts` `angRange`).
+- **Keys** (`src/harmonium/Keyboard.tsx`, `screens.tsx`, `landscape.ts`): "Sargam and Western" puts the Western note under each sargam name. "Fit all keys" shows all 22 white keys when each can be at least 36 points wide. This works on a tablet or a big phone held sideways; otherwise the option is hidden and the keys scroll with the strip as before. A finger number shows on the lit key (one key only, never on a chord) and is also given to screen readers.
+- **Free play** (`app/harmonium/instrument.tsx`): the same key options. Free play already opens sideways (landscape) and the keyboard already follows every finger (multi-touch, chords, sliding). Both were checked in the code and reused, not rebuilt.
+- **Offline**: no network call in any guided file (a test checks this). Sounds are the bundled `assets/harmonium/*.wav`. Choices are kept on the phone (`guidedStore.ts`, key `sangat-saathi:harmonium:guided:v1`).
+- **Words** in English, Punjabi and Hindi (`guidedStrings.ts` + `useGuidedText`, the same pattern as `src/alarm/strings.ts`, shown in the app language when `feat_chrome_i18n` is on). A test checks that every sentence on the screens is in the table and every draft keeps its `{placeholders}`.
+- Checks run: all `test:harmonium*` suites, `npm run typecheck`, `cd backend && npm test` (all pass; one earlier run of `backend/test.js` failed with ECONNREFUSED while starting its second test server, then passed alone and in the full run: a timing flake from a busy disk, not this part).
 
 ## Left to do
-(updated after each step)
+Nothing in code for this part. What is left needs people (below).
 
 ## Needs a phone or a native reader
-(updated after each step)
+- **Phone**: try Demo, Learn and Play along on a real phone and on a tablet sideways. Check that the sound and light line up at 0.25x, that "Fit all keys" appears only where all 22 keys fit and stay easy to hit, that the Western names stay readable on the black keys, and that two or three fingers at once still sound in free play.
+- **Native Punjabi and Hindi reader**: every Punjabi and Hindi entry in `src/harmonium/guidedStrings.ts` is a NEW DRAFT (`NEEDS_REVIEW = true`). The sheet is `docs/NATIVE-CHECK-GUIDED.csv` (English, draft, where it shows, an empty Correction column). Note especially: "Demo" is drafted as "ਸੁਣੋ ਅਤੇ ਵੇਖੋ / सुनें और देखें" (listen and watch), and "Speed" as "ਰਫ਼ਤਾਰ / गति" (a teacher may prefer "ਲੈਅ / लय").
 
 ## TEACHER TO CHECK
-(updated after each step)
+- **Finger numbers on the alankar drills (not checked by any teacher).** The rule: right hand, thumb 1 to little finger 5, one hand position covers five neighbouring notes. When the tune leaves the hand, the hand lifts and moves once to cover as many of the coming notes as it can: going up, the thumb goes to the lowest of them; going down, finger 5 goes to the highest. This is the beginner "five-finger position" way. It does NOT use thumb-under or finger-over crossings, which a teacher may prefer (for example 1 2 3 1 2 3 4 5 for a scale). Drills with a komal or tivra note, a chord, or leaps wider than one hand (al-11, al-12) get no numbers. The numbers each drill shows today, step by step:
+
+| Drill | Notes | Fingers shown |
+|---|---|---|
+| al-01 | `S R G \| R G M \| G M P \| M P D \| P D N \| D N S' \|\| S' N D \| N D P \| D P M \| P M G \| M G R \| G R S` | 1 2 3 2 3 4 3 4 5 4 5 3 2 3 4 3 4 5 5 4 3 4 3 2 3 2 1 2 1 4 5 4 3 4 3 2 |
+| al-02 | `S R \| R G \| G M \| M P \| P D \| D N \| N S' \|\| S' N \| N D \| D P \| P M \| M G \| G R \| R S` | 1 2 2 3 3 4 4 5 5 3 3 4 4 5 5 4 4 3 3 2 2 1 1 5 5 4 4 3 |
+| al-03 | `S R G M \| R G M P \| G M P D \| M P D N \| P D N S' \|\| S' N D P \| N D P M \| D P M G \| P M G R \| M G R S` | 1 2 3 4 2 3 4 5 3 4 5 3 1 2 3 4 2 3 4 5 5 4 3 2 4 3 2 1 3 2 1 3 5 4 3 2 4 3 2 1 |
+| al-04 | `S G \| R M \| G P \| M D \| P N \| D S' \|\| S' D \| N P \| D M \| P G \| M R \| G S` | 1 3 2 4 3 5 4 3 2 4 3 5 5 3 4 2 3 1 2 4 5 3 4 2 |
+| al-05 | `S R S \| R G R \| G M G \| M P M \| P D P \| D N D \| N S' N \| S':3` | 1 2 1 2 3 2 3 4 3 4 5 4 5 2 1 2 3 2 3 4 3 4 |
+| al-06 | `S S R R \| G G M M \| P P D D \| N N S' S' \|\| S' S' N N \| D D P P \| M M G G \| R R S S` | 1 1 2 2 3 3 4 4 5 5 3 3 4 4 5 5 5 5 4 4 3 3 2 2 1 1 5 5 4 4 3 3 |
+| al-07 | `S R G S \| R G M R \| G M P G \| M P D M \| P D N P \| D N S' D \| S':4` | 1 2 3 1 2 3 4 2 3 4 5 3 4 5 3 1 2 3 4 2 3 4 5 3 5 |
+| al-08 | `S G R G \| R M G M \| G P M P \| M D P D \| P N D N \| D S' N S'` | 1 3 2 3 2 4 3 4 3 5 4 5 4 2 1 2 1 3 2 3 2 4 3 4 |
+| al-09 | `S R G R S \| R G M G R \| G M P M G \| M P D P M \| P D N D P \| D N S' N D \| S':5` | 1 2 3 2 1 2 3 4 3 2 3 4 5 4 3 4 5 3 2 1 2 3 4 3 2 3 4 5 4 3 5 |
+| al-10 | `S' D N P D M P G M R G S:2` | 5 3 4 2 3 1 2 4 5 3 4 2 |
+| al-11 | `S R S G S M S P S D S N S S':2` | no numbers |
+| al-12 | `S' N S' D S' P S' M S' G S' R S' S:2` | no numbers |
+| al-13 | `S' N D N \| D P D P \| M P M G \| M G R G \| R S:3` | 5 4 3 4 3 2 3 2 1 2 1 4 5 4 3 4 3 2 |
+| al-14 | `S R G M P \| R G M P D \| G M P D N \| M P D N S' \| S':5` | 1 2 3 4 5 2 3 4 5 4 1 2 3 4 5 2 3 4 5 1 1 |
+| al-15 | `S M \| R P \| G D \| M N \| P S' \| S':2` | 1 4 2 5 3 3 1 4 2 5 5 |
+
+  The screen says "A suggestion only: a harmonium teacher may fit your hand differently." The learner can switch the numbers off. If a teacher gives a fingering, the simplest change is to store it with each drill in `harmonium_exercises.json` and show that in place of the rule.
+- **Slow play-along**: at 0.25x the beat is a quarter of the piece's tempo (for example 20 beats a minute for an 80 beats a minute shabad), and half a beat early or late counts as on time. A teacher should say whether such a slow beat helps, or whether 0.5x should be the slowest for shabads.
+- **Western names**: each sargam key also shows its Western note for the Sa the learner chose with its octave number (for example middle Sa = C#4 shows "C#4" under Sa). Check that the spelling (sharps only, never flats, so komal Re on C is "C#" not "Db") is what students expect.
+- **Shabad notes**: the shabad lines still carry their existing "worked out from a recording, to be checked by a teacher" note. This part only plays them; it does not change any note.
