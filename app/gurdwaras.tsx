@@ -3,7 +3,7 @@ import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-nativ
 import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
-import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, findGurdwaras, geocodeCity, savedLabel, waitText } from '@/gurdwaras/logic';
+import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, findGurdwaras, geocodeCity, noLocationNote, savedLabel, waitText } from '@/gurdwaras/logic';
 import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 import { useContent } from '@/content';
@@ -70,7 +70,7 @@ export default function Gurdwaras() {
     setError(''); setCityNote('');
     const perm = await locationPermission();
     if (perm === 'granted') return askAndLocate();
-    if (perm === 'blocked') { setBlocked(true); openCity('Location is turned off for Sangat Saathi. You can type a city instead, or allow location in Settings.'); return; }
+    if (perm === 'blocked') { setBlocked(true); openCity(noLocationNote('blocked')); return; }
     setExplain(true);
   };
 
@@ -83,9 +83,8 @@ export default function Gurdwaras() {
     if (ctl.signal.aborted) return;
     if (r.ok) return run({ origin: r.origin, label: 'your location' }, radiusKm, ctl, deadline);
     setBusy('');
-    if (r.reason === 'denied') { setBlocked((await locationPermission()) === 'blocked'); openCity('No problem. Type a city or town and we will search there.'); }
-    else if (r.reason === 'off') openCity('Location services are switched off on this phone. Turn them on, or type a city instead.');
-    else openCity("We couldn't get your location just now. Try again outside or near a window, or type a city instead.");
+    if (r.reason === 'denied') setBlocked((await locationPermission()) === 'blocked');
+    openCity(noLocationNote(r.reason));
   };
 
   const openCity = (note = '') => { setExplain(false); setCityOpen(true); setCityNote(note); };
