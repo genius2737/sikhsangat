@@ -9,17 +9,20 @@ import { useContent } from '@/content';
 import { openLink } from '@/links/open';
 import { mapPage } from '@/links/embed';
 import { ReviewGate, Sources } from '@/review/components';
-import { COUNTRIES, FLAG, filterHistoric, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
+import { COUNTRIES, FLAG, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
+import { PANJ_TAKHT, historicGroups, historicIn } from '@/review/panjTakht';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 
 // Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js).
 // Part of the Gurdwaras folder (src/gurdwaras): opened from the Gurdwaras screen and from Sikh History. History in our own
 // words with its sources; Map shows OpenStreetMap's own map of the place inside the app (the viewer's official embed).
+// Panj Takht (feat_panj_takht, off by default): one more chip that gathers the five Takht entries already in the list.
 export default function HistoricGurdwaras() {
   const t = useTheme();
   const { content, on } = useContent();
   const three = on('keypads');
+  const takhtOn = on('panj_takht');
   const all = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
   const [q, setQ] = useState('');
   const [country, setCountry] = useState<string>('All');
@@ -33,14 +36,17 @@ export default function HistoricGurdwaras() {
     scrolled.current = true;
     scroller.current?.scrollTo({ y: Math.max(0, y - 12), animated: false });
   };
-  const inCountry = useMemo(() => filterHistoric(all, '', country), [all, country]);
+  const groups = useMemo(() => historicGroups(COUNTRIES, all, takhtOn), [all, takhtOn]);
+  // A chip that is no longer offered (Panj Takht switched off, or no Takht entry left) reads as All.
+  const group = groups.includes(country) ? country : 'All';
+  const inCountry = useMemo(() => historicIn(all, '', group, takhtOn), [all, group, takhtOn]);
   const scoped = useScoped('gurdwaras', inCountry, TEXT_OF.gurdwara);
   // Words left in the search box from an earlier visit would hide the Gurdwara a Guru's page asked for: clear them,
   // once, as the page opens (words typed afterwards are the person's own search).
   useEffect(() => {
     if (openId && scoped.active && !scoped.shown.some((g) => g.id === openId)) scoped.setQuery('');
   }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const old = useMemo(() => searchAny(three, q, (s) => filterHistoric(all, s, country)), [three, all, q, country]);
+  const old = useMemo(() => searchAny(three, q, (s) => historicIn(all, s, group, takhtOn)), [three, all, q, group, takhtOn]);
   const list = scoped.on ? scoped.shown : old;
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
@@ -51,7 +57,7 @@ export default function HistoricGurdwaras() {
           <SearchField value={q} onChangeText={setQ} placeholder="Search by name, place or Guru" accessibilityLabel="Search historical gurdwaras" style={{ marginBottom: 12 }} />
         )}
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-          {COUNTRIES.map((c) => <Pill key={c} label={c} active={country === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? 'All countries' : `Gurdwaras in ${c}`} />)}
+          {groups.map((c) => <Pill key={c} label={c} active={group === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? 'All countries' : c === PANJ_TAKHT ? 'The Panj Takht' : `Gurdwaras in ${c}`} />)}
         </View>
         <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{list.length === 1 ? '1 gurdwara' : `${list.length} gurdwaras`}</Text>
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
