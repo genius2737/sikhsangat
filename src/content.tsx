@@ -107,6 +107,9 @@ const DEFAULT_CONFIG: Config = {
   feat_radio_regions: 'on',
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
   feat_daily_quote: 'on', // Pangti of the day as a card or wallpaper (from Today's Hukamnama on our server, else straight from BaniDB)
+  feat_quote_meaning_toggle: 'off', // Pangti of the day: English, Punjabi and Hindi meaning pills on the card; a language the line has no meaning in is disabled
+  feat_saved_quotes: 'off', // Pangti of the day: a Save button on the card and a Saved quotes list on the Saved screen (kept on this phone)
+  feat_meaning_by_section: 'off', // Settings: a meaning language for the Pangti of the day and one for Nitnem, apart from the shared reading choice
   feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
   feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it

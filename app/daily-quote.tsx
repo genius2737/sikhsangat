@@ -9,19 +9,29 @@ import { loadCurrent } from '@/dailyhukamnama/current';
 import { CARD_H, CARD_W, WALL_H, WALL_W, cardFileName, verseCardSvg, wallpaperSvg } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
-import { DEFAULT_PREFS, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
+import { DEFAULT_PREFS, PREFS_KEY, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
+import { MEANING_LANGS, availableLangs, effectiveQuotePref, quoteMeaning } from '@/dailyquote/meaning';
+import { isSavedQuote, quoteKey, toSaved } from '@/dailyquote/saved';
+import { useSavedQuotes } from '@/dailyquote/savedStore';
+import { useApp } from '@/store';
 
 // Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a card or a phone wallpaper, saved or shared
 // as a picture, with an optional daily reminder. Gurbani text is BaniDB's, unchanged. The day comes from loadCurrent
 // (src/dailyhukamnama/current.ts), the same resolver as both Hukamnama screens, so all of them show one day: our
 // server's record while Today's Hukamnama is on, or BaniDB's today, whichever is newer. An earlier day keeps its date.
-const PREFS_KEY = 'sangat-saathi:daily-quote:v1';
+// Meaning pills (feat_quote_meaning_toggle), Saved quotes (feat_saved_quotes) and the Pangti's own meaning choice in
+// Settings (feat_meaning_by_section): src/dailyquote/meaning.ts and saved.ts. All three off: the screen is as before.
 
 export default function DailyQuote() {
   const t = useTheme();
   const { on } = useContent();
   const enabled = on('daily_quote');
   const serverDay = on('daily_hukamnama');
+  const pills = on('quote_meaning_toggle');
+  const savedOn = on('saved_quotes');
+  const { state, setSetting } = useApp();
+  const pref = effectiveQuotePref(state.settings.quoteMeaning, pills, on('meaning_by_section'));
+  const saved = useSavedQuotes();
   const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
   const [kind, setKind] = useState<'card' | 'wallpaper'>('card');
   const [day, setDay] = useState<HukamDay | null>(null);
@@ -47,7 +57,10 @@ export default function DailyQuote() {
   const title = tr('title', lang);
   if (!enabled) return <Screen><Stack.Screen options={{ title }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
 
-  const pangti = pickPangti(day, lang);
+  const pangti = pickPangti(day, lang, pref);
+  const have = pangti ? availableLangs(pangti.meanings) : [];
+  const missing = pangti ? quoteMeaning(pangti.meanings, pref, lang).chosenMissing : false;
+  const isSaved = pangti ? isSavedQuote(saved.list, quoteKey(pangti)) : false;
   const make = async () => {
     if (!pangti) return;
     const v = toCardVerse(pangti);
@@ -71,7 +84,7 @@ export default function DailyQuote() {
   return (
     <Screen>
       <Stack.Screen options={{ title }} />
-      <SectionTitle title={tr('language', lang)} />
+      <SectionTitle title={tr(pills ? 'screenLanguage' : 'language', lang)} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {LANGS.map((l: Lang) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
       </View>
@@ -101,6 +114,21 @@ export default function DailyQuote() {
             {isStale(pangti.date) ? <Text style={[typo('small', tr(fromCache ? 'offline' : 'older', lang)), { color: t.onNavySub, marginTop: 6 }]} accessibilityLiveRegion="polite">{tr(fromCache ? 'offline' : 'older', lang)}</Text> : null}
           </Card>
 
+          {/* The meaning only, from the day's own data: a language the line has no meaning in cannot be chosen. */}
+          {pills ? (
+            <>
+              <Text style={[type.small, { color: t.ink, marginTop: 16 }]}>{tr('language', lang)}</Text>
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                {MEANING_LANGS.map((l) => {
+                  const ok = have.includes(l);
+                  return <Pill key={l} label={LANG_NAMES[l]} active={ok && pangti.meaningLang === l} disabled={!ok} onPress={() => setSetting('quoteMeaning', l)}
+                    accessibilityLabel={ok ? `${tr('language', lang)}: ${LANG_NAMES[l]}` : `${LANG_NAMES[l]}. ${tr('meaningMissing', lang)}`} />;
+                })}
+              </View>
+              {missing ? <Text style={[typo('small', tr('meaningMissing', lang)), { color: t.ink, marginTop: 6 }]} accessibilityLiveRegion="polite">{tr('meaningMissing', lang)}</Text> : null}
+            </>
+          ) : null}
+
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
             <Pill label={tr('card', lang)} active={kind === 'card'} onPress={() => setKind('card')} />
             <Pill label={tr('wallpaper', lang)} active={kind === 'wallpaper'} onPress={() => setKind('wallpaper')} />
@@ -108,6 +136,8 @@ export default function DailyQuote() {
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
             {/* One button: the website downloads the picture; a phone opens the share sheet, which also saves it. */}
             <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveShare', lang)} icon={Platform.OS === 'web' ? 'download' : 'share-outline'} onPress={make} />
+            {/* Saved quotes: kept on this phone, listed on the Saved screen; pressed again it is taken out. */}
+            {savedOn ? <Button title={tr(isSaved ? 'savedQuote' : 'saveQuote', lang)} icon={isSaved ? 'heart' : 'heart-outline'} tone="ghost" onPress={() => saved.toggle(toSaved(pangti))} /> : null}
           </View>
           <Text style={[type.small, { color: t.ink, marginTop: 12 }]}>{tr('source', lang)}</Text>
         </>
