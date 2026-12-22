@@ -11,7 +11,9 @@ import { MissedCard } from '@/learn/CoachCard';
 import { LearnSearch } from '@/learn/LearnSearch';
 import { LEARN_TITLE } from '@/learn/section';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+// feat_admin_tree_more: the owner's names, hides and order for the tiles (src/structure/more.ts).
+import { ID, arrange, isHidden, renamedAs, useMoreTree } from '@/structure/more';
 import { Opener } from '@/listen/page';
 import type { IconName } from '@/art/Icon';
 import type { Experience } from '@/learn/logic';
@@ -27,7 +29,9 @@ export default function LearnHome() {
 // The first lesson: the 35 letters, vowel signs and letter practice. Open to everyone, with no level to reach first.
 function LettersRow({ x }: { x?: Experience }) {
   const ct = useChrome();
-  return <ArchTile scale={x?.textScale} icon="text" label={ct('Alphabet and sounds')} detail={ct('The 35 letters, the vowel signs and letter practice.')} onPress={() => router.push('/learn/letters')} />;
+  const lang = useChromeLang();
+  const more = useMoreTree();
+  return <ArchTile scale={x?.textScale} icon="text" label={renamedAs(more, ID.letters, lang) ?? ct('Alphabet and sounds')} detail={ct('The 35 letters, the vowel signs and letter practice.')} onPress={() => router.push('/learn/letters')} />;
 }
 
 function Home() {
@@ -42,6 +46,8 @@ function Home() {
   // One path (feat_learn_gurmukhi_v2): until the course is finished, it leads and the levels are its practice.
   const path = useCoursePath();
   const content = useContent();
+  const more = useMoreTree();
+  const lang = useChromeLang();
   if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
   const lead = path.lead;
 
@@ -103,7 +109,7 @@ function Home() {
       <View style={{ marginTop: 20 }}>
         <ArchGrid>
           <LettersRow x={x} />
-          {lead ? null : <ArchTile scale={s} icon="school-outline" label={ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />}
+          {lead || isHidden(more, ID.course) ? null : <ArchTile scale={s} icon="school-outline" label={renamedAs(more, ID.course, lang) ?? ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />}
         </ArchGrid>
       </View>
 
@@ -156,8 +162,9 @@ function Home() {
       <LHeading x={x}>Games</LHeading>
       <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }}>Every game changes by itself: harder when you do well, easier when it is tricky.</P>
       <ArchGrid>
-        {GAMES.map((g) => <ArchTile key={g.id} scale={s} icon={g.icon as IconName} label={g.title} detail={g.about} onPress={() => router.push(`/learn/play?game=${g.id}`)} />)}
-        <ArchTile scale={s} icon="stats-chart-outline" label={ct('My progress in the games')} onPress={() => router.push('/learn/progress')} />
+        {arrange(more, 's:learn-games', [...GAMES.map((g) => ({ id: ID.game(g.id), g })), { id: ID.progress, g: null }], (e) => e.id).map(({ id, g }) => (g
+          ? <ArchTile key={g.id} scale={s} icon={g.icon as IconName} label={renamedAs(more, id, lang) ?? g.title} detail={g.about} onPress={() => router.push(`/learn/play?game=${g.id}`)} />
+          : <ArchTile key="progress" scale={s} icon="stats-chart-outline" label={renamedAs(more, id, lang) ?? ct('My progress in the games')} onPress={() => router.push('/learn/progress')} />))}
       </ArchGrid>
 
       <LHeading x={x}>Settings</LHeading>

@@ -10,6 +10,7 @@ import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
 import { ALL, favKey, filterSakhis, people } from '@/sakhis/logic';
 import { useSakhis } from '@/sakhis/hooks';
+import { ID, arrange, useMoreTree } from '@/structure/more';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { LangPills, ReviewNote, useLang, useSection } from '@/review/components';
 import { FLAG, sakhiIn, sakhiLangs } from '@/review/logic';
@@ -20,7 +21,10 @@ import { TEXT_OF } from '@/search/scopes';
 export default function Sakhis() {
   const t = useTheme();
   const { isFav } = useApp();
-  const sakhis = useSakhis();
+  // feat_admin_tree_more: the owner's order, without the stories hidden in the App structure editor.
+  const every = useSakhis();
+  const ownTree = useMoreTree();
+  const sakhis = useMemo(() => arrange(ownTree, 's:sakhis', every, (s) => ID.sakhi(s.id)), [ownTree, every]);
   const { refresh, on } = useContent();
   const three = on('keypads');
   const [refreshing, setRefreshing] = useState(false);
