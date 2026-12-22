@@ -259,6 +259,39 @@ async function main() {
       assert(boxes[0][1] <= boxes[1][0] && boxes[1][1] <= boxes[2][0] && boxes[2][1] <= 360, `the Ang row overlaps: ${JSON.stringify(boxes)}`);
     });
 
+    // Reader audit (docs/READER-AUDIT.md): Next swaps the Ang in the same reader, which used to drop the place in the Ang
+    // being left (it was only kept on a scroll-end event or on leaving the screen).
+    await check('Reader place: the place in an Ang is kept when Next opens the next Ang, and Previous comes back to it', async () => {
+      await go('/sggs?ang=4');
+      await dismissRespect();
+      await text(/ANG 4 OF 1430/i).waitFor({ timeout: 20000 });
+      await page.waitForFunction(() => /[਀-੿]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      // The reader's scroll box: the tallest element that scrolls up and down.
+      const scroller = () => page.evaluate(() => {
+        const list = [...document.querySelectorAll('div')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 200 && /[਀-੿]/.test(e.innerText));
+        list.sort((a, b) => b.scrollHeight - a.scrollHeight);
+        list.forEach((e, i) => e.toggleAttribute('data-reader-scroll', i === 0));
+        return list.length ? { top: list[0].scrollTop, max: list[0].scrollHeight - list[0].clientHeight } : null;
+      });
+      await page.waitForTimeout(1500); // the opening scroll settles
+      const s0 = await scroller();
+      assert(s0 && s0.max > 1000, `Ang 4 is not a long scroll here: ${JSON.stringify(s0)}`);
+      const mid = Math.round(s0.max / 2);
+      await page.evaluate((y) => { document.querySelector('[data-reader-scroll]').scrollTop = y; }, mid);
+      await page.waitForTimeout(800);
+      await btn(/^Next Ang/).click();
+      await text(/ANG 5 OF 1430/i).waitFor({ timeout: 20000 });
+      await page.waitForFunction(() => /[਀-੿]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      await page.waitForTimeout(1500);
+      const s1 = await scroller();
+      assert(s1 && s1.top < 50, `Ang 5 did not open at the top: ${JSON.stringify(s1)}`);
+      await btn(/^Previous Ang/).click();
+      await text(/ANG 4 OF 1430/i).waitFor({ timeout: 20000 });
+      await page.waitForTimeout(2000);
+      const s2 = await scroller();
+      assert(s2 && Math.abs(s2.top - mid) < 150, `Ang 4 did not come back to its place: left at ${mid}, opened at ${JSON.stringify(s2)}`);
+    });
+
     await check('Sikh History: the tile opens the list; a row opens the in-app viewer, not a new tab', async () => {
       await go('/');
       await btn('Sikh History').click();
