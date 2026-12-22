@@ -15,7 +15,7 @@ import { apiBase } from '@/apiBase';
 // The same server address as src/content.tsx's API_URL (read here so this file runs under the plain Node tests).
 const apiUrl = () => apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
 import { type CalEvent, reminderId } from './logic.ts';
-import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, draftForEvent, firesBetween, newId, refresh, scheduleKey, title as titleOf } from './remind.ts';
+import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, draftForEvent, firesBetween, newId, nextFires, refresh, scheduleKey, title as titleOf } from './remind.ts';
 import { reminderWords } from './remindStrings.ts';
 
 const KEY = 'sangat-saathi:reminders-fix:v1';
@@ -62,7 +62,7 @@ async function cancelSlots(id: string) {
 
 export async function scheduleNative(r: Reminder, now = new Date(), lang: Parameters<typeof reminderWords>[0] = 'en') {
   await cancelSlots(r.id);
-  const fires = firesBetween(r, now, new Date(now.getFullYear() + 12, 11, 31), NATIVE_SLOTS);
+  const fires = nextFires(r, now, NATIVE_SLOTS);
   const t = textFor(r, lang);
   for (let i = 0; i < fires.length; i++) await scheduleOnce({ id: slotId(r.id, i), title: t.title, body: t.body, date: fires[i].at, url: '/calendar' });
 }

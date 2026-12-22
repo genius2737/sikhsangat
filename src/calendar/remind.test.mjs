@@ -99,6 +99,15 @@ test('the web clock window crosses midnight and the new year', () => {
   assert.equal(f.length, 1);
   assert.equal(f[0].at.getFullYear(), 2027);
 });
+test('a one-off far ahead is not called "already passed" (docs/CALENDAR-AUDIT.md, bug 5)', () => {
+  const made = R.build({ ...base, date: '2040-05-01', yearly: false, leadDays: 0 }, now, 'a15');
+  assert.ok(made.reminder, JSON.stringify(made));
+  const f = R.nextFires(made.reminder, now, 3);
+  assert.equal(f.length, 1);
+  assert.deepEqual([f[0].at.getFullYear(), f[0].at.getMonth(), f[0].at.getDate(), f[0].at.getHours(), f[0].at.getMinutes()], [2040, 4, 1, 8, 30]);
+  // A yearly reminder still gives its next few years only.
+  assert.equal(R.nextFires(R.build(base, now, 'a16').reminder, now, 20).length, 13);
+});
 test('the device time zone key changes with the zone, not with the season', () => {
   const k = R.scheduleKey(new Date(2026, 0, 10), 'granted');
   assert.equal(R.scheduleKey(new Date(2026, 6, 10), 'granted'), k, 'daylight saving alone does not need a reschedule');

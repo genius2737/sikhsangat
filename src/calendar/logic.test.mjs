@@ -162,3 +162,17 @@ console.log(`${n} calendar tests passed`);
   a.equal(countdown(daysUntil(nextOccurrence(e, new Date(2027, 0, 1, 0, 1)), new Date(2027, 0, 1, 0, 1))), 'Today');
   console.log('ok  : the screens read the date again when the app comes back to the front');
 }
+
+// The Nanakshahi month starts are written twice (src/calendar/nanakshahi.ts for the date line, src/calendar/astro.ts for
+// the generated rows): every day of three years, a leap year among them, must get the same month and day from both.
+{
+  const { default: a } = await import('node:assert/strict');
+  const A = await import('./astro.ts');
+  for (let t = new Date(2026, 0, 1); t < new Date(2029, 0, 1); t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) {
+    const n = nanakshahi(t);
+    const back = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (n.day - 1)); // the month start nanakshahi.ts implies
+    const start = A.nanakshahiDate(n.month - 1, 1, back.getFullYear()); // the month start astro.ts gives
+    a.equal(A.ymdKey(start), A.ymdKey({ y: back.getFullYear(), m: back.getMonth() + 1, d: back.getDate() }), `${t.toDateString()}: ${n.day} ${n.name}`);
+  }
+  console.log('ok  : both Nanakshahi month tables give the same day, 2026 to 2028');
+}

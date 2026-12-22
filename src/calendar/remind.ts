@@ -110,7 +110,8 @@ const fireAt = (date: Date, r: Reminder) => new Date(date.getFullYear(), date.ge
 export function firesBetween(r: Reminder, from: Date, to: Date, limit = NATIVE_SLOTS): Fire[] {
   if (!r.on) return [];
   const out: Fire[] = [];
-  const first = from.getFullYear(), last = Math.min(to.getFullYear() + 1, first + 12);
+  // A one-off has its one year, however far ahead; a yearly reminder looks at most 12 years ahead.
+  const first = from.getFullYear(), last = r.year !== null ? r.year : Math.min(to.getFullYear() + 1, first + 12);
   for (let y = r.year ?? first; y <= last && out.length < limit; y++) {
     if (r.year !== null && y !== r.year) continue;
     if (r.month === 2 && r.day === 29 && new Date(y, 1, 29).getMonth() !== 1) continue; // no 29 Feb this year
@@ -122,8 +123,10 @@ export function firesBetween(r: Reminder, from: Date, to: Date, limit = NATIVE_S
   return out;
 }
 
-const FAR = (now: Date) => new Date(now.getFullYear() + 12, 11, 31);
-export const nextFires = (r: Reminder, now: Date, limit = NATIVE_SLOTS) => firesBetween(r, now, FAR(now), limit);
+// How far ahead the next firings are looked for: 12 years for a yearly reminder; a one-off's own year (it may be later,
+// up to 2200, and was refused as "already passed" before: docs/CALENDAR-AUDIT.md, bug 5).
+const far = (r: Reminder, now: Date) => new Date(Math.max(now.getFullYear() + 12, (r.year ?? 0) + 1), 11, 31);
+export const nextFires = (r: Reminder, now: Date, limit = NATIVE_SLOTS) => firesBetween(r, now, far(r, now), limit);
 
 // ---- When the phone's schedule must be made again ----
 
