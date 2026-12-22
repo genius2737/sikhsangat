@@ -47,6 +47,10 @@ async function check(name, { bani = () => [200, SHABAD], content = 0, contentFai
     const u = r.request().url();
     const send = (status, body) => r.fulfill({ status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
     if (u.startsWith(origin)) return r.continue();
+    // Home stays mounted under a screen opened by its own address (app/_layout.tsx initialRouteName '(tabs)'), and its
+    // Today block (feat_home_today, on since 21 Dec 2026) asks BaniDB for today's Hukamnama. That request is Home's, not
+    // the reader's: it is answered as offline and not counted, so `asked` is still every request the reader makes.
+    if (u.startsWith('https://api.banidb.com/v2/hukamnamas/')) return r.abort();
     if (u.startsWith('https://api.banidb.com/v2')) {
       asked.push(u.slice('https://api.banidb.com/v2'.length));
       const a = bani(u, asked.length);
