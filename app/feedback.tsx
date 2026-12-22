@@ -9,6 +9,7 @@ import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { CATEGORIES, MAX_CONTACT, MAX_TEXT, SCREENS, TEXT, buildPayload, draftError, languageCode, screenName, type Draft } from '@/feedback/logic';
+import { HomeButton } from '@/page/WayOn';
 
 // Send feedback (feat_feedback, off by default). Opened from More or the small link on each main screen.
 // Sends exactly the payload built in src/feedback/logic.ts: nothing about the phone beyond the screen name,
@@ -28,8 +29,8 @@ export default function Feedback() {
   const language = languageCode(deviceLocale());
   const title = <Stack.Screen options={{ title: TEXT.title }} />;
 
-  if (!on('feedback')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer} /></Screen>;
+  if (!on('feedback')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
 
   if (state === 'sent') {
     return (

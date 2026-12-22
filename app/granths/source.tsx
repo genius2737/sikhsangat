@@ -10,6 +10,7 @@ import { useContent } from '@/content';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
 import { LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
+import { HomeButton } from '@/page/WayOn';
 
 const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
@@ -25,7 +26,7 @@ export default function Source() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn} />
+        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn}><HomeButton /></StateNote>
       </ScrollView>
     );
   }

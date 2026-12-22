@@ -9,6 +9,7 @@ import { useAdapt } from '@/learn/adaptStore';
 import { useLearn } from '@/learn/hooks';
 import { COLUMNS, CONSONANTS, barakhadiRound, barakhadiTrack, BarakhadiQuestion, isRight, parseKey, rowKeys, rowMastered, syllableKey } from '@/learn/barakhadi';
 import { LEARN_TITLE } from '@/learn/section';
+import { HomeButton } from '@/page/WayOn';
 
 // Barakhadi (feat_barakhadi): each consonant with every vowel sign. Text only: no audio is recorded for these
 // syllables, so the sound is shown in English letters and the screen says so. Works offline: everything is on the phone.
@@ -41,7 +42,7 @@ export default function Barakhadi() {
   const next = () => { shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1); };
   const detail = useMemo(() => (picked ? parseKey(picked) : null), [picked]);
 
-  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: 'Barakhadi' }} /><Card><P>The Barakhadi chart is not switched on yet.</P></Card></Screen>;
+  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: 'Barakhadi' }} /><Card><P>The Barakhadi chart is not switched on yet.</P><HomeButton /></Card></Screen>;
   if (!ready) return <Screen><Stack.Screen options={{ title: 'Barakhadi' }} /><P muted>Loading your progress…</P></Screen>;
 
   if (row) {

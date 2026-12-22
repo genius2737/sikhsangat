@@ -12,6 +12,7 @@ import { Loading, LangPicker, SourceSearch, openTarget, useStrings } from '@/sou
 import { nameOf } from '../../backend/structure.js';
 import { useEntries, useRegroup, useTree } from '@/structure/tree';
 import { TreeTile } from '@/structure/components';
+import { HomeButton } from '@/page/WayOn';
 
 export default function Granths() {
   const t = useTheme();
@@ -26,7 +27,7 @@ export default function Granths() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <StateNote art={EmptySaved} body={L.notOn} />
+        <StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote>
       </ScrollView>
     );
   }

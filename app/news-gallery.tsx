@@ -8,6 +8,7 @@ import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { TEXT as T, parseGallery, type Photo } from '@/news/logic';
+import { HomeButton } from '@/page/WayOn';
 
 export default function NewsGallery() {
   const t = useTheme();
@@ -22,8 +23,8 @@ export default function NewsGallery() {
   };
   useEffect(() => { if (API_URL && on('news')) load(); }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
   const title = <Stack.Screen options={{ title: T.gallery }} />;
-  if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer} /></Screen>;
+  if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
   const cols = width >= 900 ? 3 : width >= 560 ? 2 : 1;
   const w = (Math.min(width, 1100) - 40 - (cols - 1) * 12) / cols;
   return (

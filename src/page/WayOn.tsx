@@ -1,0 +1,33 @@
+// The way on from a screen that has nothing else to offer (offline audit, 22 Dec 2026; AUDIT-REPORT L5): a switched-off
+// screen, or a link to something that is not there, shows its sentence and a button to Home, never only the sentence.
+// The words follow the app language when feat_chrome_i18n is on (src/page/wayOnText.ts), English otherwise.
+import React from 'react';
+import { Stack, router } from 'expo-router';
+import { Button, Screen } from '@/ui';
+import { EmptySaved } from '@/art';
+import { useContent } from '@/content';
+import { useChromeLang } from '@/chrome/useChrome';
+import { StateNote } from './parts';
+import { wayText } from './wayOnText';
+
+// Back to Home: the screens above it close; when Home is not under this screen (an address opened on its own) it opens.
+export const goHome = () => router.dismissTo('/');
+
+export function HomeButton() {
+  const lang = useChromeLang();
+  return <Button title={wayText('home', lang)} icon="home" tone="ghost" onPress={goHome} />;
+}
+
+// A whole screen behind its feat_ switch, so an address, a saved item or an old reminder cannot open a feature whose
+// tile is hidden. `title` names the screen in the top bar while it is off.
+export function FeatureGate({ flag, title, children }: { flag: string; title: string; children: React.ReactNode }) {
+  const { on } = useContent();
+  const lang = useChromeLang();
+  if (on(flag)) return <>{children}</>;
+  return (
+    <Screen>
+      <Stack.Screen options={{ title }} />
+      <StateNote art={EmptySaved} body={wayText('off', lang)}><HomeButton /></StateNote>
+    </Screen>
+  );
+}

@@ -18,9 +18,10 @@ import { useTracks, searchReady } from '@/library/hooks';
 import { cleanBg, percent, stepVolume, type BgTrack } from './logic';
 import { CAN_RECORD, deleteRecording, keepRecording, setPrefs, useAffirmations } from './storage';
 import { S } from './strings';
+import { HomeButton } from '@/page/WayOn';
 
 export function AffOff() {
-  return <View style={{ padding: 20 }}><StateNote art={EmptySaved} body={S.notOn} /></View>;
+  return <View style={{ padding: 20 }}><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></View>;
 }
 
 // Shown once, before anything plays: what this is for, and what it is not.

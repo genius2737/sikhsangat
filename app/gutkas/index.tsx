@@ -22,6 +22,7 @@ import { TermLink } from '@/review/TermLink';
 import { nameOf } from '../../backend/structure.js';
 import { useEntries, useRegroup, useTree } from '@/structure/tree';
 import { TreeRow } from '@/structure/components';
+import { HomeButton } from '@/page/WayOn';
 
 // Sections shown open on the page; every other folder or item is one row (feat_granths_regroup).
 const OPEN = ['f:nitnem', 'f:prayers', 'f:sukhmani', 'f:pothis'];
@@ -52,7 +53,7 @@ export default function Gutkas() {
   const byId = useMemo(() => new Map(folders.flatMap((f) => f.banis).map((b) => [b.id, b])), [banis.data]);
 
   if (!on('gutkas_pothi')) {
-    return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
+    return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
   }
   const searching = !!q.trim();
   const myList = mine.filter((id) => !inDailyNitnem(id, on('nitnem_ardas'))).map((id) => byId.get(id)).filter((b): b is NonNullable<typeof b> => !!b);

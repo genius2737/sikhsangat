@@ -7,6 +7,7 @@ import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { AGE_GROUPS, AgeGroup, Experience } from './logic';
 import { useLook } from './hooks';
+import { HomeButton } from '@/page/WayOn';
 
 // Shown instead of a Learn Gurmukhi / Punjabi screen while the feature is switched off (e.g. an old link).
 export function GamesGate({ children }: { children: React.ReactNode }) {
@@ -14,7 +15,7 @@ export function GamesGate({ children }: { children: React.ReactNode }) {
   if (on('games')) return <>{children}</>;
   return (
     <Screen>
-      <StateNote art={LearnPhatti} body="Learn Gurmukhi / Punjabi is not switched on yet." />
+      <StateNote art={LearnPhatti} body="Learn Gurmukhi / Punjabi is not switched on yet."><HomeButton /></StateNote>
     </Screen>
   );
 }

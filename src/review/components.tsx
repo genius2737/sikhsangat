@@ -9,6 +9,7 @@ import { useContent } from '@/content';
 import { isLang, LANGS, REVIEW_TEXT, type Lang } from './logic';
 import { ScrollRow } from '@/ScrollRow';
 import { DEBUG } from '@/debug';
+import { HomeButton } from '@/page/WayOn';
 
 // Is this section shown, and is it still waiting for review? (The server sends "review" only to the preview build.)
 export function useSection(flag: string) {
@@ -36,7 +37,7 @@ export function ReviewNote() {
 // A whole screen behind its switch: off says so; in review it shows the note first.
 export function ReviewGate({ flag, name, children }: { flag: string; name: string; children: React.ReactNode }) {
   const { shown, review } = useSection(flag);
-  if (!shown) return <StateNote art={EmptySaved} body={`${name} is not switched on in this version of the app.`} />;
+  if (!shown) return <StateNote art={EmptySaved} body={`${name} is not switched on in this version of the app.`}><HomeButton /></StateNote>;
   return <>{review ? <ReviewNote /> : null}{children}</>;
 }
 

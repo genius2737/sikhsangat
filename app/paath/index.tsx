@@ -14,6 +14,7 @@ import { plural } from '@/library/logic';
 import { useContent } from '@/content';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
+import { HomeButton } from '@/page/WayOn';
 
 // The Library's own name for its folder of paths.
 const LIBRARY_PATHS = 'Nitnem and Paths';
@@ -32,7 +33,7 @@ export default function PaathAudio() {
   const library = rec.data;
   const settled = rec.load === 'ready';
   const paths = useHeadings().data.find((h) => h.name === LIBRARY_PATHS);
-  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><StateNote art={EmptySaved} body="Paath audio is not switched on." /></Screen>;
+  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><StateNote art={EmptySaved} body="Paath audio is not switched on."><HomeButton /></StateNote></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
   const groups: FolderGroup[] = folders ? [] : groupByFolder(items, Object.keys(library).map(Number));

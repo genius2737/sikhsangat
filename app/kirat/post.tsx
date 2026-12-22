@@ -9,6 +9,7 @@ import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { CATEGORIES, LIMITS, TEXT, TYPES, buildPayload, draftError, emptyDraft, isType, type Draft, type FieldName } from '@/kirat/logic';
+import { HomeButton } from '@/page/WayOn';
 
 // The Kirat post form (feat_kirat). Sends exactly the payload built in src/kirat/logic.ts. The server keeps the post
 // hidden until an admin approves it, and checks everything again; its messages are shown next to the field they name.
@@ -21,8 +22,8 @@ export default function KiratPost() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const title = <Stack.Screen options={{ title: TEXT.formTitle }} />;
 
-  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer} /></Screen>;
+  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
 
   if (state === 'sent') {
     return (

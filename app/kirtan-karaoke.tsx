@@ -14,6 +14,7 @@ import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { sing as singWords, whatYouCanDo } from '@/kirtanlibrary/sing';
+import { HomeButton } from '@/page/WayOn';
 
 // Sing Kirtan (More > Sing Kirtan and Home > Explore, owner request 20 Dec 2026, StarMaker-style): karaoke from the
 // Kirtan library (feat_kirtan_library) with its sing-along tools on the player card (tune guide, sing after the ragi,
@@ -49,7 +50,7 @@ export default function KirtanKaraoke() {
   const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke && !!e.trackId);
   // A row opens its Sing screen (app/sing/[id].tsx): the song page, then singing over the music with the words filling.
   const sing = (e: (typeof tracks)[number]) => router.push({ pathname: '/sing/[id]', params: { id: e.trackId } });
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: S.title }} /><StateNote art={EmptyListen} body={L.off} /></Screen>;
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: S.title }} /><StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
   return (
     <Screen>
       <Stack.Screen options={{ title: S.title }} />

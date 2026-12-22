@@ -17,6 +17,7 @@ import { useRoutineText, useStepName } from '@/amritvela/useRoutineText';
 import { loadAlarm } from '@/alarm/schedule';
 import type { Alarm } from '@/alarm/logic';
 import { formatTime } from '@/notifications';
+import { HomeButton } from '@/page/WayOn';
 
 export default function AmritvelaRoutine() {
   const t = useTheme();
@@ -35,7 +36,7 @@ export default function AmritvelaRoutine() {
   useEffect(() => { if (alarmShown) loadAlarm().then(setAlarm).catch(() => {}); }, [alarmShown]);
   const wakes = !!alarm && alarm.enabled && alarm.routine;
   const title = <Stack.Screen options={{ title: rt('Amritvela routine') }} />;
-  if (!on('amritvela_routine')) return <Screen style={column}>{title}<P style={{ textAlign: 'center' }}>{rt('This feature is not switched on.')}</P></Screen>;
+  if (!on('amritvela_routine')) return <Screen style={column}>{title}<P style={{ textAlign: 'center' }}>{rt('This feature is not switched on.')}</P><HomeButton /></Screen>;
   if (!r.ready) return <Screen style={column}>{title}<P muted style={{ textAlign: 'center' }}>{rt('Loading…')}</P></Screen>;
 
   const total = r.steps.length, n = doneCount(r.done);

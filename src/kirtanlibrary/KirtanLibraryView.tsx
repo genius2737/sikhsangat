@@ -20,6 +20,7 @@ import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { isDeadHere } from '@/links/useWebDead';
+import { HomeButton } from '@/page/WayOn';
 
 type Mode = 'raga' | 'ragi' | 'source' | 'all';
 
@@ -131,7 +132,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       ) : null}
       {state === 'offline' ? <StateNote art={EmptyOffline} body={L.offline} /> : null}
       {state === 'error' ? <StateNote art={EmptyOffline} body={L.error} /> : null}
-      {state === 'off' ? <StateNote body={L.off} /> : null}
+      {state === 'off' ? <StateNote body={L.off}><HomeButton /></StateNote> : null}
       {failed ? <Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{failed}</Text> : null}
     </>
   );

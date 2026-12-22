@@ -39,6 +39,7 @@ import { toPlayerItem } from '@/kirtanlibrary/logic';
 import { isClosingMark, joinClosingMarks } from '@/reader/closing';
 import SingMic, { primeMic } from '@/sing/SingMic';
 import { saveTake, takeFileName } from '@/sing/saveTake';
+import { HomeButton } from '@/page/WayOn';
 import {
   AFTER_LINE_S, LEAD_S, OFFSET_STEP, barsOf, grade, nudge, takeTimeFor, countdown, foldInto, laneRange, lineAt, lineProgress, litWords, nextLine, rating, scoreLine, sessionScore,
   sessionStart, skipTo, splitWords, trackTimeFor, wordWeights, type Heard, type Jump, type LineScore,
@@ -306,8 +307,8 @@ export default function Sing() {
   };
 
   // ---------- what is shown ----------
-  if (!trackId) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="This recording could not be found." /></Screen>;
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="The Kirtan library is not switched on in this version of the app." /></Screen>;
+  if (!trackId) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="This recording could not be found."><HomeButton /></StateNote></Screen>;
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="The Kirtan library is not switched on in this version of the app."><HomeButton /></StateNote></Screen>;
   if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={linesState === 'failed' ? 'The words could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with yet.'} /></Screen>;
   const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
   if (loading) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><ActivityIndicator accessibilityLabel="Loading" style={{ marginTop: 40 }} /></Screen>;

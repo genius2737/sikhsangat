@@ -14,6 +14,7 @@ import { baniText } from '@/search/hooks';
 import { baniTitle } from '@/paath/logic';
 import { useRegroup } from '@/structure/tree';
 import { DEBUG } from '@/debug';
+import { HomeButton } from '@/page/WayOn';
 
 export default function Banis() {
   const t = useTheme();
@@ -38,7 +39,7 @@ export default function Banis() {
   // feat_granths_regroup: this list is a folder of Gutkas and Pothi Sahib now; old links open it there.
   if (regroup) return <Redirect href={{ pathname: '/granths/folder', params: { id: folder ? `b:${folder}` : 'f:banis' } } as unknown as Href} />;
 
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>

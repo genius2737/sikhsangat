@@ -6,6 +6,7 @@ import { useContent } from '@/content';
 import { audioShown, BANIDB_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
+import { HomeButton } from '@/page/WayOn';
 
 // Credits (jobs 121 and 122, feat_credits_page): the text source, the fonts, every picture and the audio sources with
 // their licences. Each list comes from src/credits/records.ts; a list with no rows is hidden, never shown as a dummy.
@@ -37,7 +38,7 @@ export default function Credits() {
   const photos = photosShown().map((r) => ({ id: r.id, title: r.title, by: r.author, licence: r.licence, link: r.source, checked: r.checked, note: r.note }));
   const fonts = fontsShown();
   const audio = audioShown();
-  if (!on('credits_page')) return <Screen style={column}><Stack.Screen options={{ title: 'Credits' }} /><P muted>Credits are not switched on.</P></Screen>;
+  if (!on('credits_page')) return <Screen style={column}><Stack.Screen options={{ title: 'Credits' }} /><P muted>Credits are not switched on.</P><HomeButton /></Screen>;
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title: 'Credits' }} />

@@ -9,6 +9,7 @@ import * as V from '@/voice/scripts';
 import { LANGS, toItems } from '@/voice/logic';
 import { useVoice } from '@/voice/engine';
 import { NoVoiceNote, VoiceBar } from '@/voice/components';
+import { HomeButton } from '@/page/WayOn';
 
 // Voice Tutor settings, all kept on this phone: on or off, the voice language (Hindi first, Indian English second),
 // speed and Auto-read, with a test line. Uses the phone's own voice: nothing is downloaded or sent.
@@ -17,7 +18,7 @@ export default function VoiceSettings() {
   const { on } = useContent();
   const sample = useVoice('sample', (lang) => toItems([V.SAMPLE[lang === 'hi-IN' ? 'hi' : 'en']]));
   const { prefs, setPrefs, status } = sample;
-  if (!on('voice')) return <Screen wide><Stack.Screen options={{ title: 'Voice Tutor' }} /><StateNote art={EmptySaved} body="The Voice Tutor is not switched on in this version of the app." /></Screen>;
+  if (!on('voice')) return <Screen wide><Stack.Screen options={{ title: 'Voice Tutor' }} /><StateNote art={EmptySaved} body="The Voice Tutor is not switched on in this version of the app."><HomeButton /></StateNote></Screen>;
   const row = (label: string, detail: string, value: boolean, set: (v: boolean) => void) => (
     <SwitchRow label={label} detail={detail} value={value} onChange={set} labelStyle={type.bodyStrong} />
   );

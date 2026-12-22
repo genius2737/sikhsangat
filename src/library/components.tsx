@@ -28,6 +28,7 @@ import type { Load } from './hooks';
 import { openLink } from '@/links/open';
 import { DEBUG } from '@/debug';
 import { isDeadHere } from '@/links/useWebDead';
+import { HomeButton } from '@/page/WayOn';
 
 // One row of a long list: on the page, between hairlines (the FlatList form of ListGroup).
 export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
@@ -210,4 +211,4 @@ export function useLibraryOn() {
   const { on } = useContent();
   return on('library');
 }
-export const LibraryOff = () => <Notice title="Library is not available" body="The Library is not switched on in this version of the app." />;
+export const LibraryOff = () => <StateNote art={EmptyListen} title="Library is not available" body="The Library is not switched on in this version of the app."><HomeButton /></StateNote>;

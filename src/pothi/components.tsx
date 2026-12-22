@@ -10,6 +10,7 @@ import { useContent } from '@/content';
 import type { ShabadRef } from './logic';
 import { S } from './strings';
 import { joinClosingMarks } from '@/reader/closing';
+import { HomeButton } from '@/page/WayOn';
 
 // A readable column: full width on a phone, centred on a wide web screen.
 export const COLUMN = column;
@@ -22,7 +23,7 @@ export function useReadingTheme(night: boolean): Palette {
 }
 
 export function PothiOff() {
-  return <View style={[COLUMN, { padding: 20 }]}><StateNote art={EmptySaved} body={S.notOn} /></View>;
+  return <View style={[COLUMN, { padding: 20 }]}><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></View>;
 }
 
 // One Shabad in a list: its first line in Gurmukhi, the roman under it, and where it is.
