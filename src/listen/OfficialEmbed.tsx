@@ -10,18 +10,20 @@ import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { embedMayLoad, isAllowedEmbed, isMapEmbed } from '@/links/embed';
 
 import { radius } from '@/theme';
+import { useTheme } from '@/ui';
 import { useNoWayOut } from '@/links/noWayOut';
 export const EMBED_HEIGHT = 170;
 
 export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number /* web only (OfficialEmbed.web.tsx) */ }) {
   const noWayOut = useNoWayOut();
+  const th = useTheme(); // the frame behind the player while it loads: the card colour, so dark mode has no white flash
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
   // A player address off the allowlist is never loaded: the caller shows its "cannot play here" note.
   React.useEffect(() => { if (!allowed) onFailed(); }, [allowed, url]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!allowed) return null;
   const allow = (req: WebViewNavigation & { isTopFrame?: boolean }) => embedMayLoad(url, req.url, req.isTopFrame);
   return (
-    <View style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: '#fff' }}>
+    <View style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: th.card }}>
       <WebView {...noWayOut}
         source={{ uri: url }}
         // originWhitelist ['*'] hands EVERY address to allow, which says no to anything but the player itself. A narrower
