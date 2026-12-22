@@ -19,13 +19,31 @@ const EDGE = 48; // a column never touches the edges of the area it sits in (24 
 
 export type Os = string; // Platform.OS: 'web', 'ios', 'android' (and 'windows', 'macos')
 
+// Desktop layout (feat_desktop_layout, off by default; docs/DESKTOP-LAYOUT.md): a website window from
+// DESKTOP_MIN_WIDTH on gets the side menu (even with feat_desktop_menu off), and a reading column whose text lines are
+// at most about DESKTOP_TEXT_MAX: the column is DESKTOP_READING wide and the screens pad their text 20 to 24 px each
+// side. Below DESKTOP_MIN_WIDTH nothing changes, and phones and tablets never take it (they keep feat_desktop_menu's
+// own rules).
+export const DESKTOP_MIN_WIDTH = 900;
+export const DESKTOP_TEXT_MAX = 720;
+export const DESKTOP_READING = DESKTOP_TEXT_MAX + 48; // the reader pads its text 24 px each side (src/Reader.tsx)
+
 // A tablet, not a phone: by its short side, so a phone held sideways is still a phone.
 export const isTablet = (width: number, height: number) => Math.min(width, height) >= TABLET_MIN_SHORT_SIDE;
 
+// The desktop layout is in force: the switch on, a website, the window DESKTOP_MIN_WIDTH or wider, and the person has
+// not chosen "Phone layout" in Settings > Display.
+export function desktopLayout(opts: { flagOn: boolean; os: Os; width: number; layout?: string }) {
+  const { flagOn, os, width, layout } = opts;
+  return flagOn && os === 'web' && layout !== 'phone' && width >= DESKTOP_MIN_WIDTH;
+}
+
 // The side menu: a website window or a tablet at WIDE_MIN_WIDTH or wider. `layout` is the Display setting; "Phone
-// layout" keeps the phone's bottom bar everywhere. `flagOn` is feat_desktop_menu.
-export function sideNav(opts: { flagOn: boolean; os: Os; width: number; height: number; layout?: string }) {
-  const { flagOn, os, width, height, layout } = opts;
+// layout" keeps the phone's bottom bar everywhere. `flagOn` is feat_desktop_menu; `desktopOn` is feat_desktop_layout,
+// which brings the menu to a website window from DESKTOP_MIN_WIDTH.
+export function sideNav(opts: { flagOn: boolean; os: Os; width: number; height: number; layout?: string; desktopOn?: boolean }) {
+  const { flagOn, os, width, height, layout, desktopOn = false } = opts;
+  if (desktopLayout({ flagOn: desktopOn, os, width, layout })) return true;
   if (!flagOn || layout === 'phone' || width < WIDE_MIN_WIDTH) return false;
   return os === 'web' || ((os === 'ios' || os === 'android') && isTablet(width, height));
 }
@@ -47,11 +65,13 @@ export function contentWidth(opts: { os: Os; width: number; page: number; side: 
 // The two columns a screen reads in. `chosen` is the reading width from Settings > Display (640 unless changed).
 // With the side menu a reading screen gets at least READING_WIDE and a screen of tiles GRID_WIDE, never more than the
 // content area less its edges; a wider chosen width is kept. Without the side menu both stay the chosen width, as before.
-export function columns(opts: { chosen: number; content: number; side: boolean }) {
-  const { chosen, content, side } = opts;
+// `desktop` (feat_desktop_layout in force): the reading column is DESKTOP_READING instead of READING_WIDE, so a line of
+// text is about DESKTOP_TEXT_MAX at most; a wider width the person chose in Settings > Display is still kept.
+export function columns(opts: { chosen: number; content: number; side: boolean; desktop?: boolean }) {
+  const { chosen, content, side, desktop = false } = opts;
   if (!side) return { reading: chosen, grid: chosen };
   const room = Math.max(320, content - EDGE);
-  const reading = Math.min(Math.max(chosen, READING_WIDE), room);
+  const reading = Math.min(Math.max(chosen, desktop ? DESKTOP_READING : READING_WIDE), room);
   return { reading, grid: Math.min(Math.max(reading, GRID_WIDE), room) };
 }
 

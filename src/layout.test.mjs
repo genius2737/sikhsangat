@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   GRID_WIDE, PAGE_MAX_WIDTH, READING_WIDE, SECTIONS_PANE_WIDTH, SIDE_NAV_ENTRIES, SIDE_NAV_WIDTH, WIDE_MIN_WIDTH,
+  DESKTOP_MIN_WIDTH, DESKTOP_READING, DESKTOP_TEXT_MAX, desktopLayout,
   activeEntry, barInset, columns, contentWidth, isTablet, menuShown, miniPlayerBottom, normalOrientation, tabBarHeight, pageFrame, paneBeside, sideNav, sideNavEntries,
 } from './layout.ts';
 
@@ -169,6 +170,96 @@ test('one source for the wide-screen rules: the old desktopMenu module is gone a
   assert.doesNotMatch(display, /desktopMenu/);
   assert.match(read('./content.tsx'), /feat_desktop_menu: 'on'/);
   assert.match(read('../backend/server.js'), /const MVP_ON = \[[\s\S]*'feat_desktop_menu'[\s\S]*?\];/);
+});
+
+// Desktop layout (feat_desktop_layout, off by default; docs/DESKTOP-LAYOUT.md).
+test('desktop layout: a website window from 900 px only, with the switch on, never with Phone layout', () => {
+  assert.equal(DESKTOP_MIN_WIDTH, 900);
+  assert.equal(desktopLayout({ flagOn: true, os: 'web', width: 1280 }), true, 'the review: 1280 px');
+  assert.equal(desktopLayout({ flagOn: true, os: 'web', width: 900 }), true);
+  assert.equal(desktopLayout({ flagOn: true, os: 'web', width: 899 }), false);
+  assert.equal(desktopLayout({ flagOn: false, os: 'web', width: 1920 }), false, 'off by default: nothing changes');
+  assert.equal(desktopLayout({ flagOn: true, os: 'web', width: 1920, layout: 'phone' }), false, 'Display > Phone layout');
+  for (const os of ['ios', 'android']) assert.equal(desktopLayout({ flagOn: true, os, width: 1280 }), false, `${os}: not the website`);
+});
+
+test('desktop layout: the side menu from 900 px on the website, even with feat_desktop_menu off', () => {
+  for (const flagOn of [true, false]) {
+    assert.equal(sideNav({ flagOn, os: 'web', width: 1280, height: 800, desktopOn: true }), true, `1280, menu switch ${flagOn}`);
+    assert.equal(sideNav({ flagOn, os: 'web', width: 900, height: 700, desktopOn: true }), true, `900, menu switch ${flagOn}`);
+    assert.equal(sideNav({ flagOn, os: 'web', width: 960, height: 700, desktopOn: true }), true, `960, menu switch ${flagOn}`);
+  }
+  assert.equal(sideNav({ flagOn: true, os: 'web', width: 1920, height: 1080, layout: 'phone', desktopOn: true }), false, 'Phone layout keeps the bottom bar');
+  // Switch off: exactly the old rules.
+  assert.equal(sideNav({ flagOn: true, os: 'web', width: 960, height: 700, desktopOn: false }), false);
+  assert.equal(sideNav({ flagOn: false, os: 'web', width: 1280, height: 800, desktopOn: false }), false);
+});
+
+test('desktop layout: below 900 px and on phones and tablets the result is the same as with the switch off', () => {
+  const cases = [];
+  for (const os of ['web', 'ios', 'android']) {
+    for (const [width, height] of [[320, 640], [390, 844], [430, 932], [600, 900], [768, 1024], [834, 1194], [899, 700], [932, 430], [1024, 768], [1194, 834], [1280, 800]]) {
+      if (os === 'web' && width >= DESKTOP_MIN_WIDTH) continue; // the website from 900 px is what the switch changes
+      for (const flagOn of [true, false]) for (const layout of ['auto', 'phone', 'wide']) cases.push({ os, width, height, flagOn, layout });
+    }
+  }
+  for (const c of cases) {
+    const off = sideNav({ ...c, desktopOn: false });
+    const onn = sideNav({ ...c, desktopOn: true });
+    assert.equal(onn, off, `menu ${JSON.stringify(c)}`);
+    const desktop = desktopLayout({ flagOn: true, os: c.os, width: c.width, layout: c.layout });
+    assert.equal(desktop, false, `no desktop layout ${JSON.stringify(c)}`);
+    const content = contentWidth({ os: c.os, width: c.width, page: PAGE_MAX_WIDTH, side: off });
+    assert.deepEqual(columns({ chosen: 640, content, side: off, desktop }), columns({ chosen: 640, content, side: off }), `columns ${JSON.stringify(c)}`);
+  }
+  // An 899 px website window: the centred frame, the 640 column, the bottom bar lined up with it, as before.
+  assert.equal(barInset(contentWidth({ os: 'web', width: 899, page: PAGE_MAX_WIDTH, side: false }), 640), 130);
+});
+
+test('desktop layout: text lines of about 720 px at most, tiles still three across', () => {
+  assert.equal(DESKTOP_TEXT_MAX, 720);
+  assert.equal(DESKTOP_READING - 48, DESKTOP_TEXT_MAX, 'the column less the reader\'s 24 px padding each side');
+  assert.match(read('./Reader.tsx'), /contentContainerStyle=\{\[COLUMN, \{ paddingHorizontal: 24,/, 'the reader pads its text 24 px');
+  for (const w of [1280, 1440, 1920, 2560]) {
+    const { reading, grid } = columns({ chosen: 640, content: w - SIDE_NAV_WIDTH, side: true, desktop: true });
+    assert.equal(reading, DESKTOP_READING, `${w} px`);
+    assert.equal(reading - 48, DESKTOP_TEXT_MAX, `${w} px: reader lines 720 px (a 20 px padded screen: 728)`);
+    assert.ok(reading > 640, `${w} px: wider than the phone column`);
+    assert.ok(grid / 3 >= 300 && grid <= w - SIDE_NAV_WIDTH - 48, `${w} px: three tiles inside the edges`);
+  }
+  // 900 to 1023 px: the column fits the room beside the menu, 24 px from each edge.
+  for (const w of [900, 960, 1000]) {
+    const { reading } = columns({ chosen: 640, content: w - SIDE_NAV_WIDTH, side: true, desktop: true });
+    assert.equal(reading, w - SIDE_NAV_WIDTH - 48, `${w} px`);
+  }
+  // A wider reading width chosen in Settings > Display is the person's own choice and is kept.
+  assert.equal(columns({ chosen: 960, content: 1672, side: true, desktop: true }).reading, 960);
+  // Without the desktop layout the side menu's column is as before.
+  assert.equal(columns({ chosen: 640, content: 1032, side: true }).reading, READING_WIDE);
+});
+
+test('desktop layout at 1280 px: no bottom bar, the Hukamnama reads without a Sections pane, other readers keep a full column', () => {
+  const content = contentWidth({ os: 'web', width: 1280, page: PAGE_MAX_WIDTH, side: true });
+  assert.equal(content, 1280 - SIDE_NAV_WIDTH);
+  assert.match(read('../app/(tabs)/_layout.tsx'), /tabBarStyle: side\s*\? \{ display: 'none' \}/, 'the bar is hidden while the menu shows');
+  assert.match(read('../app/hukamnama.tsx'), /<Reader noSections /);
+  // A reader with sections: the pane stands beside the text only with room for a 640 px column next to it.
+  assert.equal(paneBeside(content), true);
+  assert.ok(content - SECTIONS_PANE_WIDTH - 48 >= 640);
+  assert.equal(paneBeside(900 - SIDE_NAV_WIDTH), false, '900 px: the pane is a sheet over the text');
+});
+
+test('desktop layout: the switch is off by default, listed in the dashboard and read by the display provider', () => {
+  assert.match(read('./content.tsx'), /feat_desktop_layout: 'off'/);
+  const server = read('../backend/server.js');
+  assert.match(server, /key: 'feat_desktop_layout'/);
+  assert.doesNotMatch(server.match(/const MVP_ON = \[[\s\S]*?\];/)[0], /feat_desktop_layout/, 'not in MVP_ON');
+  assert.match(read('../backend/adminpreview.js'), /flag: 'feat_desktop_layout'/);
+  const display = read('./display/DisplayProvider.tsx');
+  assert.match(display, /on\('desktop_layout'\)/);
+  assert.match(display, /desktopLayout\(\{ flagOn: desktopOn, os: Platform\.OS, width, layout: base\.layout \}\)/);
+  assert.match(display, /sideNav\(\{ flagOn: menuOn, [^}]*desktopOn \}\)/);
+  assert.match(display, /columns\(\{ chosen: base\.column, content, side, desktop \}\)/);
 });
 
 console.log(`
