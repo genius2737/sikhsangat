@@ -188,6 +188,8 @@ function Shell() {
         <Stack.Screen name="harmonium/key" options={{ title: 'Notation key' }} />
         <Stack.Screen name="harmonium/shabads" options={{ title: 'Shabads' }} />
         <Stack.Screen name="harmonium/shabad" options={{ title: 'Shabad' }} />
+        <Stack.Screen name="harmonium/game" options={{ title: 'Falling notes' }} />
+        <Stack.Screen name="harmonium/game-play" options={{ title: '' }} />
         <Stack.Screen name="library/index" options={{ title: 'Library' }} />
         <Stack.Screen name="library/artists" options={{ title: 'Artists' }} />
         <Stack.Screen name="library/artist" options={{ title: '' }} />

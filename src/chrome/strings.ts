@@ -5,6 +5,7 @@
 // EVERY Punjabi and Hindi entry below is NEW and has NOT been read by a native speaker. They are listed in
 // docs/NATIVE-READER-PACK.html (section "Main screens: tabs, Home, More, Simran and Listen (new, job 85)") for that check.
 import type { Lang } from '@/onboarding/logic';
+import { GAME_TEXT } from '../harmonium/gameStrings.ts';
 
 export const NEEDS_REVIEW = true;
 
@@ -261,6 +262,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'My progress': { pa: 'ਮੇਰੀ ਤਰੱਕੀ', hi: 'मेरी प्रगति' },
   'My progress in the games': { pa: 'ਖੇਡਾਂ ਵਿੱਚ ਮੇਰੀ ਤਰੱਕੀ', hi: 'खेलों में मेरी प्रगति' },
   'Kirtan': { pa: 'ਕੀਰਤਨ', hi: 'कीर्तन' }, // same words as the search page (src/search/scopes.ts)
+  ...GAME_TEXT, // the falling notes game (feat_harm_game): new, needs a native check (WORKER-REPORT.md)
 };
 
 // Job 217: words shown on Home, Nitnem, Settings and Hukamnama that have no checked Punjabi or Hindi yet. They show in
