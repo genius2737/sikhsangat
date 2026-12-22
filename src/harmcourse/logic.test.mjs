@@ -8,6 +8,7 @@ import {
 } from './logic.ts';
 import { parseSargam } from '../harmonium/logic.ts';
 import { toShabads } from '../harmonium/shabads.ts';
+import { COURSE_TEXT, courseText } from './strings.ts';
 
 const seed = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
 const exercises = seed('harmonium_exercises');
@@ -173,6 +174,50 @@ test('text follows the app language and falls back to English', () => {
   assert.equal(pick(x, 'en'), 'A');
   assert.equal(pick(x, 'pa', false), 'A', 'English while the language switch is off');
   assert.equal(pick({ en: 'A', pa: '', hi: '' }, 'hi'), 'A');
+});
+
+// The single-quoted strings inside each ct(...) call: its first argument, both sides of a ternary included.
+function ctKeys(src) {
+  const out = [];
+  for (let i = src.indexOf('ct('); i >= 0; i = src.indexOf('ct(', i + 3)) {
+    if (/[\w.]/.test(src[i - 1] ?? '')) continue; // not part of a longer name
+    let depth = 0, j = i + 2;
+    for (; j < src.length; j++) {
+      const c = src[j];
+      if (c === "'") { let k = j + 1, s = ''; while (src[k] !== "'") { if (src[k] === '\\') { s += src[k + 1]; k += 2; } else s += src[k++]; } out.push(s); j = k; continue; }
+      if (c === '(') depth++;
+      else if (c === ')') { if (--depth === 0) break; }
+      else if (c === ',' && depth === 1) break; // the values come after the comma
+    }
+  }
+  return out;
+}
+test('every screen word has a Punjabi (Gurmukhi) and a Hindi (Devanagari) draft, and placeholders match', () => {
+  const gur = /[਀-੿]/, dev = /[ऀ-ॣ०-ॿ]/, emoji = /\p{Extended_Pictographic}/u;
+  for (const [en, x] of Object.entries(COURSE_TEXT)) {
+    assert.ok(gur.test(x.pa) && !dev.test(x.pa), `pa of "${en}" is Gurmukhi`);
+    assert.ok(dev.test(x.hi) && !gur.test(x.hi), `hi of "${en}" is Devanagari`);
+    assert.ok(!emoji.test(en + x.pa + x.hi), `"${en}" has no emoji`);
+    const ph = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+    assert.equal(ph(x.pa), ph(en), `pa of "${en}" keeps its placeholders`);
+    assert.equal(ph(x.hi), ph(en), `hi of "${en}" keeps its placeholders`);
+  }
+});
+test('every ct() word in the course screens and the Learn Harmonium home is in the dictionary', () => {
+  const used = new Set();
+  for (const f of ['../../app/harmonium/days.tsx', '../../app/harmonium/day.tsx', '../../app/harmonium/index.tsx']) {
+    const keys = ctKeys(readFileSync(new URL(f, import.meta.url), 'utf8'));
+    assert.ok(keys.length > 0, `${f} uses ct()`);
+    for (const k of keys) { used.add(k); assert.ok(COURSE_TEXT[k], `${f}: "${k}" has Punjabi and Hindi`); }
+  }
+  assert.deepEqual(Object.keys(COURSE_TEXT).filter((k) => !used.has(k)), [], 'no dictionary entry is left unused');
+});
+test('courseText switches language, fills values, and stays English while the switch is off', () => {
+  assert.equal(courseText('pa', 'Day {n}', { n: 3 }), 'ਦਿਨ 3');
+  assert.equal(courseText('hi', 'Day {n}', { n: 3 }), 'दिन 3');
+  assert.equal(courseText('en', 'Day {n}', { n: 3 }), 'Day 3');
+  assert.equal(courseText('pa', 'Day {n}', { n: 3 }, false), 'Day 3');
+  assert.equal(courseText('hi', 'No such words'), 'No such words');
 });
 
 console.log(`\n${n} tests passed`);
