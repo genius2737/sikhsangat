@@ -77,6 +77,8 @@ All of it is behind `feat_harm_home`. With the switch off, every screen reads an
   dashboard help line and one preview row. I did not change the test, since it is a shared file and tests must not be
   loosened. Suggested fix for its owner: wait for the server to answer, as the first server in the same file already
   does. Run `cd backend && npm test` again on a quiet PC.
+- Second session (22 Dec 2026): `npm run typecheck` passes again and `npm run test:harm-home` is 25/25. Backend
+  `npm test` could not be started in this session (the command was not allowed). It still needs one full run.
 
 ## Left to do / not possible here
 
