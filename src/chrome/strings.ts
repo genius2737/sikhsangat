@@ -43,6 +43,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Baby names': { pa: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', hi: 'बच्चों के नाम' },
   'Learn Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ', hi: 'हारमोनियम सीखें' },
   'Family tree': { pa: 'ਪਰਿਵਾਰ ਦਾ ਰੁੱਖ', hi: 'परिवार का वृक्ष' },
+  // Kirat (feat_kirat), the More tile: new, needs a native check (docs/KIRAT.md).
+  'Kirat': { pa: 'ਕਿਰਤ', hi: 'किरत' },
+  'Jobs, Businesses, Services': { pa: 'ਨੌਕਰੀਆਂ, ਕਾਰੋਬਾਰ, ਸੇਵਾਵਾਂ', hi: 'नौकरियाँ, कारोबार, सेवाएँ' },
   'Good morning': { pa: 'ਸ਼ੁਭ ਸਵੇਰ', hi: 'सुप्रभात' },
   'Good afternoon': { pa: 'ਸ਼ੁਭ ਦੁਪਹਿਰ', hi: 'शुभ दोपहर' },
   'Good evening': { pa: 'ਸ਼ੁਭ ਸ਼ਾਮ', hi: 'शुभ संध्या' },

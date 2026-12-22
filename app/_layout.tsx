@@ -144,6 +144,9 @@ function Shell() {
         <Stack.Screen name="radio" options={{ title: 'Radio' }} />
         <Stack.Screen name="alarm" options={{ title: 'Gurbani alarm' }} />
         <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
+        <Stack.Screen name="kirat/index" options={{ title: 'Kirat' }} />
+        <Stack.Screen name="kirat/[id]" options={{ title: 'Kirat' }} />
+        <Stack.Screen name="kirat/post" options={{ title: 'Post to Kirat' }} />
         <Stack.Screen name="ask" options={{ title: 'Ask Sangat Saathi' }} />
         <Stack.Screen name="news" options={{ title: 'News' }} />
         <Stack.Screen name="news-item" options={{ title: 'News' }} />

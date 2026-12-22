@@ -12,6 +12,7 @@
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 //              GET /api/onboarding (welcome tour texts, feat_onboarding; see backend/onboarding.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
+//              GET /api/kirat, GET|POST /api/kirat/posts, GET /api/kirat/posts/:id, POST /api/kirat/posts/:id/report (Kirat: jobs, businesses, services, requests; approved posts only; feat_kirat; see backend/kirat.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
 //                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links; each behind its switch;
@@ -29,6 +30,7 @@
 //              GET /api/admin/preview/affirmations (Preview: the phone app's built-in affirmation themes and lines),
 //              GET|PUT /api/admin/pothi, POST /api/admin/pothi/review, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              GET /api/admin/feedback, GET /api/admin/feedback/export.csv, PUT|DELETE /api/admin/feedback/:id (Feedback inbox),
+//              GET /api/admin/kirat, PUT|DELETE /api/admin/kirat/:id, POST /api/admin/kirat/:id/approve|reject|clear-reports (Kirat page: approve, reject, edit, delete, reports),
 //              GET /api/kirtan-removed (ids of the Library recordings the owner removed), GET /api/admin/kirtan-library/ids,
 //              GET /api/admin/kirtan-removed, POST /api/admin/kirtan-removed/delete|hide|restore|forever (backend/kirtanremoved.js),
 //              GET /api/admin/kirtan-library (Kirtan library by raga and ragi: counts, live feeds left in the list, rows for Play / Preview),
@@ -60,6 +62,7 @@ const tvsync = require('./tvsync');
 const tvGate = require('./tvgate');
 const babyNames = require('./names');
 const feedback = require('./feedback');
+const kirat = require('./kirat');
 const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
@@ -479,6 +482,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_kirat', label: 'Feature: Kirat (jobs, businesses, services, requests, seva, satsang and ardas posted by the sangat; each post is hidden until approved in the Kirat page; job, seva and ardas posts end after 45 days, a satsang after its date)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_social_login', label: 'Feature: Sign in with Google and Apple (another way into the same account; needs the keys in docs/LOGIN-SETUP.md and Save my progress online)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_onboarding', label: 'Feature: Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions)', type: 'select', options: ['on', 'off'] },
   { key: 'onboarding_welcome', label: 'Welcome screen: show it only after the tour (once), or on every start while signed out (signedout)', type: 'select', options: ['once', 'signedout'], default: 'once' },
@@ -569,6 +573,8 @@ const CONFIG_FIELDS = [
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
+  // On since 2026-12-22 (Kirat is finished): every post stays hidden until it is approved in the dashboard's Kirat page.
+  'feat_kirat',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
   // On since 2026-12-21 (14 Dec review: "no Ardas in the Nitnem list"): Ardas closes the Nitnem list, opened as in Gutkas.
   'feat_nitnem_ardas',
@@ -1373,6 +1379,9 @@ const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: p
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
 const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
 
+// Kirat (backend/kirat.js): posts for work and livelihood, kept in DATA_DIR/kirat.json. Hidden until approved in the dashboard.
+const kiratApi = kirat.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+
 // Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
 const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
 
@@ -1559,6 +1568,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'points') return await pointsApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
+    if (parts[1] === 'kirat') return await kiratApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
     if (parts[1] === 'gurmukhi-sound') return await gurmukhiSoundApi.publicRoute(req, res, parts);
     if (parts[1] === 'harmonium' && parts[2] === 'shabads') return shabadNotesApi.publicRoute(req, res, parts);
@@ -1643,7 +1653,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
-      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, kiratPending: kiratApi.counts().pending, kiratReported: kiratApi.counts().reported, config: loadConfig() });
       // Feature check (job 71): the dashboard tests a public address through the server (backend/adminprobe.js).
       if (parts[2] === 'probe' && req.method === 'POST') {
         const { url: target = '' } = await body(req);
@@ -1653,6 +1663,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
+      if (parts[2] === 'kirat') return await kiratApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);

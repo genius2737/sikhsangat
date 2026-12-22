@@ -169,7 +169,7 @@ test('new words are in English, Punjabi and Hindi and make no subliminal or medi
 
 test('the ready lists can be changed where people look: in place, and from the player', () => {
   const fs = require('node:fs'); const path = require('node:path');
-  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const root = path.join(path.dirname(require('node:url').fileURLToPath(import.meta.url)), '..', '..'); // .pathname keeps %20 and /C: on Windows
   const list = fs.readFileSync(path.join(root, 'app/affirmations/list.tsx'), 'utf8');
   const play = fs.readFileSync(path.join(root, 'app/affirmations/play.tsx'), 'utf8');
   const home = fs.readFileSync(path.join(root, 'app/affirmations/index.tsx'), 'utf8');

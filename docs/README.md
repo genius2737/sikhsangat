@@ -17,6 +17,7 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 - [EVEN-VOLUME.md](EVEN-VOLUME.md) - Even volume across tracks (owner request B).
 - [FAMILY-TREE.md](FAMILY-TREE.md) - Family tree (`feat_familytree`).
 - [FEEDBACK.md](FEEDBACK.md) - Send feedback (`feat_feedback`).
+- [KIRAT.md](KIRAT.md) - Kirat: jobs, businesses, services and requests (`feat_kirat`).
 - [HARMONIUM.md](HARMONIUM.md) - Learn Harmonium (`feat_harmonium`).
 - [KARAOKE-PRACTICE.md](KARAOKE-PRACTICE.md) - Karaoke practice: sing along, record, feedback, score, export.
 - [KEYBOARD.md](KEYBOARD.md) - In-app keyboard (`feat_keyboard`).

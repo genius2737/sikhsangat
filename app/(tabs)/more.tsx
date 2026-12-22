@@ -6,6 +6,7 @@ import { TileGroup } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
 import { useRegroup } from '@/structure/tree';
 import { SING_TITLE } from '@/kirtanlibrary/sing';
+import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/logic';
 import { shownSections, type MoreRoute } from '@/more/sections';
 
 export default function More() {
@@ -45,6 +46,8 @@ export default function More() {
     '/gurdwaras': on('gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} detail={ct('Find one nearby')} href="/gurdwaras" /> : null,
     '/news': on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} detail={ct('Headlines from Punjabi and Sikh papers')} href="/news" /> : null,
     '/names': on('names') ? <ArchTile icon="happy" label={ct('Baby names')} detail={ct('Names and meanings')} href="/names" /> : null,
+    // Kirat (feat_kirat): jobs, businesses and services posted by the sangat; needs the server for the posts.
+    '/kirat': on('kirat') && API_URL ? <ArchTile icon="business" label={ct('Kirat')} gurmukhi={NAME_GURMUKHI} detail={ct(SUBTITLE)} href="/kirat" /> : null,
     '/familytree': on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} detail={ct('Kept on this phone only')} href="/familytree" /> : null,
     '/favorites': <ArchTile icon="heart" label={ct('Saved')} detail={ct('Banis and Angs you saved')} href="/favorites" />,
     '/seva': on('points') ? <ArchTile icon="diya" label={ct('Seva and streak')} detail={ct('Your diya, days and sangat')} href="/seva" /> : null,

@@ -1,5 +1,9 @@
 # Changelog
 
+## Kirat: jobs, businesses and services (`feature/kirat-section`, `feat_kirat`, on)
+
+A new section in More (Gurmukhi ਕਿਰਤ, "Jobs, Businesses, Services"): tabs for Jobs, Businesses and Services, and Requests, with search and city, category and kind filters, a detail screen (copy the phone, WhatsApp or email, Share, Report) and a form to post. Every post stays hidden until it is approved in the dashboard's new Kirat page (approve, reject, edit, delete, reports); a job post ends 45 days after approval. The server checks and limits every field, strips markup, rate limits posting and reporting, and never sends private fields. No sample posts. The Family tree tile moved to "Your things" to make room. See `docs/KIRAT.md`.
+
 ## Amritvela routine and Home at a glance (`feature/amritvela-routine`, `feat_amritvela_routine` and `feat_home_today`, on)
 
 My Amritvela Nitnem: the person picks the banis of their morning Nitnem and their order (the usual five by default) and simran minutes; Start walks through them one after another in the Nitnem reader, with Next at the end of each, progress, Stop and Resume where they stopped today; each bani finished is Read today on the Nitnem tab too. The Gurbani alarm can open it (a kirtan is then optional). It shows on the Amritvela screen and on Home in the morning. Home's Today block is on: the Nanakshahi date beside today's date, the next checked Calendar day, and the first line of today's Hukamnama. Notes: `docs/AMRITVELA.md`. Test: `npm run test:amritvela-routine`. Punjabi and Hindi words are drafts (`docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv`).
