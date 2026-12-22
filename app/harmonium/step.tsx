@@ -16,6 +16,7 @@ import {
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { big, CheckList, Gurmukhi, HarmoniumDrawing, KeyDrawing, PumpPad, TaalPad, useDemo, WordsBox } from '@/harmonium/tutor';
 import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
+import { TutorTip } from '@/harmhome/HomePanel';
 
 // One numbered step of Start here: learn (explanation, drawing, Listen), Now you try (the next key glows, gentle
 // hints, never a fail screen), then a one-line recap. Back, Repeat and Quick reminder are on every step.
@@ -199,6 +200,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
           {step.explain.map((para, i) => <P key={i} style={{ fontSize: big(x, 18), lineHeight: big(x, 27), marginTop: 12 }}>{para}</P>)}
           {step.pa ? <Gurmukhi text={step.pa} x={x} /> : null}
           <WordsBox title="New words" terms={words} x={x} />
+          <TutorTip x={x} where="step" chapter={step.chapter} />
         </>
       ) : null}
 
