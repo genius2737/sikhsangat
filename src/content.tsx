@@ -56,6 +56,10 @@ const DEFAULT_CONFIG: Config = {
   feat_home_nitnem_now: 'off', // Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)
   feat_home_today: 'on', // Today block on Home: date, Nanakshahi month, the next checked Calendar day, first line of today's Hukamnama, the morning banis; on since 21 Dec 2026
   feat_amritvela_routine: 'on', // Amritvela routine: the person's own morning Nitnem in order (and simran minutes), walked one bani after another, resumed where stopped today; opened by the Gurbani alarm, on Home in the morning and on the Amritvela screen; on since 21 Dec 2026
+  // gapsA, off by default (src/home/liveKirtan.ts, src/review/panjTakht.ts).
+  feat_home_live_kirtan: 'off', // Live kirtan on Home: a row each for Radio and Amritvela Trust, each only while its screen is on
+  feat_home_dasam: 'off', // Dasam Granth tile in Home's Explore, opening the Dasam Bani source screen; needs Granths and Banis
+  feat_panj_takht: 'off', // Panj Takht chip on Historical Gurdwaras: the five Takht entries already written, nothing new
   feat_nitnem_ardas: 'on', // Ardas in the Nitnem list (opens the Ardas from BaniDB, as Gutkas does); on since 21 Dec 2026
   feat_desktop_menu: 'on', // Wide screens (1024 px and wider, website or tablet held sideways): side menu instead of the bottom bar, wider columns
   feat_names_hukam_letter: 'on', // On since 2026-12-21 (14 Dec review). Baby names: a button that picks the first letter of today's Hukamnama (Naam Karan)
