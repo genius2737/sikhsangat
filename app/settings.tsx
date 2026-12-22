@@ -3,7 +3,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type } from '@/ui';
+import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
 import { DisplaySection } from '@/display/DisplaySection';
@@ -97,7 +97,7 @@ function ReminderSettings() {
         <Toggle label={ct('Remind me at {time}', { time: formatTime(r.amrit.hour, r.amrit.minute) })} value={r.amrit.enabled} onChange={(v) => toggle('amrit', v)} />
         <View style={{ paddingVertical: 8 }}>
           <TimePicker label={ct('Amrit Vela reminder')} hour={r.amrit.hour} minute={r.amrit.minute} onChange={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })} />
-          <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{ct('Message')}</Text>
+          <Text style={[typo('label', ct('Message')), { color: t.ink, marginTop: 8 }]}>{ct('Message')}</Text>
           <TextBox
             value={draft ?? r.amrit.message}
             onChangeText={setDraft}
@@ -242,7 +242,7 @@ function TextSize() {
   // The sample sits on the reading page, as the text will look in a reader.
   return (
     <View style={{ backgroundColor: t.reader, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginBottom: 12 }}>
-      <Text style={[type.label, { color: t.ink }]}>{ct('Gurbani text size')}</Text>
+      <Text style={[typo('label', ct('Gurbani text size')), { color: t.ink }]}>{ct('Gurbani text size')}</Text>
       <FixedText>
         <Text
           accessibilityLabel={`Sample text at size ${size}`}

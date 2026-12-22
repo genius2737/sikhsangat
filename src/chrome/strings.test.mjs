@@ -56,4 +56,74 @@ for (const en of ['Learn Gurmukhi / Punjabi', 'Alphabet and sounds', 'The 35 let
   assert.equal(chromeText('hi', en, undefined, false), en, `switch off keeps English: ${en}`);
   assert.ok(names.includes('"' + en + '","' + CHROME_TEXT[en].pa + '","' + CHROME_TEXT[en].hi + '"'), `check file differs from the app: ${en}`);
 }
+
+// Every screen that uses useChrome(): a ct() whose text is chosen by a condition (ct(x ? 'A' : 'B')) must have both words
+// written or listed as waiting, so no screen shows half Punjabi and half English by mistake.
+import { readdirSync, statSync } from 'node:fs';
+const walk = (dir) => readdirSync(dir).flatMap((n) => { const p = dir + '/' + n; return statSync(p).isDirectory() ? (n === 'node_modules' ? [] : walk(p)) : /\.tsx$/.test(n) ? [p] : []; });
+const root = new URL('../../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' ');
+const unmatched = [];
+for (const f of [...walk(root + 'app'), ...walk(root + 'src')]) {
+  const src = readFileSync(f, 'utf8');
+  if (!src.includes('useChrome')) continue;
+  for (const m of src.matchAll(/\bct\(/g)) {
+    let d = 1, j = m.index + 3;
+    for (; j < src.length && d > 0; j++) { const c = src[j]; if (c === '(') d++; else if (c === ')') d--; }
+    const call = src.slice(m.index + 3, j - 1);
+    if (!/\?/.test(call)) continue;
+    for (const q of call.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)) {
+      const k = (q[1] ?? q[2]).replace(/\\'/g, "'");
+      if (k.length < 4 || !/^[A-Z]/.test(k) || !/ /.test(k) && /^[A-Z][A-Z]+$/.test(k)) continue;
+      if (!CHROME_TEXT[k] && !PENDING_NATIVE.includes(k)) unmatched.push(f.slice(root.length) + ': ' + k.slice(0, 80));
+    }
+  }
+}
+assert.deepEqual(unmatched, [], 'ct() with a condition has text with no Punjabi/Hindi:\n' + unmatched.join('\n'));
+
+// With the switch on, ct() text is Gurmukhi or Devanagari. A <Text> that shows it straight from a fixed `type.x` style keeps
+// the English line height (1.4 for type.small), so Gurmukhi vowel signs are cut (docs/DESIGN-RULES.md: at least 1.9).
+// typo('x', text) picks the right face and line height for the script, so every such <Text> must use it.
+const shortLines = [];
+for (const f of [...walk(root + 'app'), ...walk(root + 'src')]) {
+  const src = readFileSync(f, 'utf8');
+  if (!src.includes('useChrome')) continue;
+  for (const m of src.matchAll(/>\s*\{ct\(/g)) {
+    const open = Math.max(...[...src.slice(0, m.index).matchAll(/<Text[\s>]/g)].map((x) => x.index), -1); // not <TextBox
+    if (open < 0 || src.lastIndexOf('</Text>', m.index) > open) continue;
+    const tag = src.slice(open, m.index + 1);
+    if (/\btype\.\w+/.test(tag) && !/\btypo\(/.test(tag)) shortLines.push(f.slice(root.length) + ':' + src.slice(0, m.index).split('\n').length);
+  }
+}
+assert.deepEqual(shortLines, [], 'ct() text in a fixed type style (use typo):\n' + shortLines.join('\n'));
+// The same for a <Text> whose words come through ct by another road: a helper handed ct (readAgo(at, ct), calendarLine(d,
+// ct)), ct inside a condition or a join. Any mention of ct among a <Text>'s children counts.
+const roundabout = [];
+for (const f of [...walk(root + 'app'), ...walk(root + 'src')]) {
+  const src = readFileSync(f, 'utf8');
+  if (!src.includes('useChrome')) continue;
+  for (const m of src.matchAll(/<Text[\s>]/g)) {
+    let d = 0, j = m.index + 5; // the end of the opening tag: the first '>' outside braces
+    for (; j < src.length; j++) { const c = src[j]; if (c === '{') d++; else if (c === '}') d--; else if (c === '>' && d === 0) break; }
+    if (src[j - 1] === '/') continue; // <Text ... />
+    const close = src.indexOf('</Text>', j);
+    if (close < 0) continue;
+    const head = src.slice(m.index, j), kids = src.slice(j + 1, close);
+    if (/\bct\b/.test(kids) && /\btype\.\w+/.test(head) && !/\btypo\(/.test(head)) roundabout.push(f.slice(root.length) + ':' + src.slice(0, m.index).split('\n').length);
+  }
+}
+assert.deepEqual(roundabout, [], 'text made with ct in a fixed type style (use typo):\n' + roundabout.join('\n'));
+// Pieces that show words handed to them by a screen that translates them: Home's hero and tiles, a Gurdwara card's
+// buttons, a Nitnem row. The greeting keeps its italic serif only for English (latinText): that face has no Gurmukhi.
+const read = (p) => readFileSync(root + p, 'utf8');
+for (const [p, wants] of [
+  ['src/home/PolishHero.tsx', ["typo('title', greeting)", 'latinText(greeting) && { fontFamily: fonts.serifItalic }', "typo('small', date)", "typo('small', resume.label)", "typo('heading', resume.title)", "typo('label', q.label)"]],
+  ['src/gurdwaras/PlaceCard.tsx', ["typo('label', label)"]],
+  ['src/nitnem/PolishRows.tsx', ["typo('title', title)", "typo('body', title)"]],
+  ['app/(tabs)/index.tsx', ["typo('heading', baniName)", 'latinText(greeting(today.getHours(), ct)) && { fontFamily: fonts.serifItalic }']],
+]) for (const w of wants) assert.ok(read(p).includes(w), p + ': ' + w);
+assert.ok(!/serifItalic[^\n]*\{greeting/.test(read('src/home/PolishHero.tsx').replace(/latinText\(greeting\) && \{ fontFamily: fonts\.serifItalic \}/, '')), 'the greeting is not always in the italic serif');
+// The shared pieces that show words handed to them (Button, a section's action, a switch row) set them with typo() too.
+const ui = readFileSync(new URL('../ui.tsx', import.meta.url), 'utf8');
+for (const want of ["typo('bodyStrong', title)", "typo('label', action)", "typo('body', label)", "typo('small', detail)"]) assert.ok(ui.includes(want), 'src/ui.tsx: ' + want);
+
 console.log(`chrome-i18n: ${n} strings ok, ${PENDING_NATIVE.length} waiting for a native reader`);

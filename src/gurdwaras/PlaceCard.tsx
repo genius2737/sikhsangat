@@ -20,7 +20,7 @@ function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string;
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', gap: 6 }, pressed && { opacity: 0.7 }]}
     >
       <Icon name={icon} size={18} color={t.icon} />
-      <Text style={[type.label, { color: t.ink }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -35,6 +35,7 @@ function Facts({ p }: { p: Place }) {
   const t = useTheme();
   const ct = useChrome();
   const hours = p.hours ? readableHours(p.hours) : '';
+  const langar = p.langar === LANGAR_SERVED ? ct(LANGAR_SERVED) : p.langar;
   if (!hours && !p.langar) return null;
   return (
     <View style={{ marginTop: 8, gap: 4 }}>
@@ -47,10 +48,10 @@ function Facts({ p }: { p: Place }) {
       {p.langar ? (
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
           <Icon name="people-outline" size={18} color={t.icon} />
-          <Text style={[type.body, { color: t.ink, flex: 1 }]}>{p.langar === LANGAR_SERVED ? ct(LANGAR_SERVED) : p.langar}</Text>
+          <Text style={[typo('body', langar), { color: t.ink, flex: 1 }]}>{langar}</Text>
         </View>
       ) : null}
-      {hours ? <Text style={[type.small, { color: t.sub }]}>{ct('Timings from OpenStreetMap. Please check with the Gurdwara.')}</Text> : null}
+      {hours ? <Text style={[typo('small', ct('Timings from OpenStreetMap. Please check with the Gurdwara.')), { color: t.sub }]}>{ct('Timings from OpenStreetMap. Please check with the Gurdwara.')}</Text> : null}
     </View>
   );
 }
@@ -85,7 +86,7 @@ function Contact({ p }: { p: Place }) {
               a11y={`${ct('Copy number')} ${p.phone}`} onPress={copy} />
           </View>
           {copied === 'failed' ? (
-            <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{ct('Could not copy. Select the number to copy it.')}</Text>
+            <Text accessibilityLiveRegion="polite" style={[typo('small', ct('Could not copy. Select the number to copy it.')), { color: t.sub }]}>{ct('Could not copy. Select the number to copy it.')}</Text>
           ) : null}
         </>
       ) : null}
@@ -95,7 +96,7 @@ function Contact({ p }: { p: Place }) {
           <Text numberOfLines={1} style={[type.body, { color: t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{p.website.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
         </Pressable>
       ) : null}
-      <Text style={[type.small, { color: t.sub }]}>{ct('Details come from OpenStreetMap.')}</Text>
+      <Text style={[typo('small', ct('Details come from OpenStreetMap.')), { color: t.sub }]}>{ct('Details come from OpenStreetMap.')}</Text>
     </View>
   );
 }

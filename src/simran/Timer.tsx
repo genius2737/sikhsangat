@@ -3,7 +3,7 @@ import { AppState, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
-import { Button, Pill, ProgressBar, Row, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Pill, ProgressBar, Row, SectionTitle, type, useTheme, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { TIMER_GOALS, cleanTimer, timerClock, type SimranTimer } from './logic';
 
@@ -57,7 +57,7 @@ export function Timer({ today }: { today: string }) {
     was.current = reached;
   }, [reached, started]);
 
-  if (!saved) return <Text style={[type.small, { color: t.sub, textAlign: 'center', marginTop: 24 }]}>{ct('Loading…')}</Text>;
+  if (!saved) return <Text style={[typo('small', ct('Loading…')), { color: t.sub, textAlign: 'center', marginTop: 24 }]}>{ct('Loading…')}</Text>;
   return (
     <View style={{ alignSelf: 'stretch' }}>
       <SectionTitle title={ct('Timed Simran')} />
@@ -68,7 +68,7 @@ export function Timer({ today }: { today: string }) {
         {`${timerClock(seconds)} / ${data.goalMin}:00`}
       </Text>
       <ProgressBar value={seconds / goal} />
-      {reached ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{ct('Goal reached')}</Text> : null}
+      {reached ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct('Goal reached')), { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{ct('Goal reached')}</Text> : null}
       <View style={{ alignItems: 'center', marginTop: 12 }}>
         <Button title={ct(started === null ? (seconds > 0 ? 'Continue meditating' : 'Start meditating') : 'Pause')} icon={started === null ? 'play' : 'pause'} onPress={started === null ? start : pause} />
       </View>

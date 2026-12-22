@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius } from '@/ui';
+import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius, typo, latinText } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { PolishHero, QuickTiles } from '@/home/PolishHero';
 import { calendarLine } from '@/review/sangrand';
@@ -107,9 +107,9 @@ function FullHome() {
       onPress={() => router.push({ pathname: '/sggs', params: { ang: String(ss.lastAng) } })}
       accessibilityLabel={`${ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}${ss.lastAt ? ', ' + readAgo(ss.lastAt, ct, locale) : ''}`}
     >
-      <Text style={[type.small, { color: t.sub }]}>{ct('Guru Granth Sahib')}</Text>
-      <Text style={[type.heading, { color: t.ink }]}>{ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}</Text>
-      {ss.lastAt ? <Text style={[type.small, { color: t.sub }]}>{readAgo(ss.lastAt, ct, locale)}</Text> : null}
+      <Text style={[typo('small', ct('Guru Granth Sahib')), { color: t.sub }]}>{ct('Guru Granth Sahib')}</Text>
+      <Text style={[typo('heading', ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })), { color: t.ink }]}>{ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}</Text>
+      {ss.lastAt ? <Text style={[typo('small', readAgo(ss.lastAt, ct, locale)), { color: t.sub }]}>{readAgo(ss.lastAt, ct, locale)}</Text> : null}
     </HomeRow>
   ) : null;
 
@@ -135,17 +135,17 @@ function FullHome() {
     ) : (
       <>
         <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
-        <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours(), ct)}</Text>
-        <Text style={[type.body, styles.centred, { color: t.sub }]}>
+        <Text style={[typo('display', greeting(today.getHours(), ct)), styles.centred, { color: t.ink, marginTop: 8 }, latinText(greeting(today.getHours(), ct)) && { fontFamily: fonts.serifItalic }]}>{greeting(today.getHours(), ct)}</Text>
+        <Text style={[typo('body', today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })), styles.centred, { color: t.sub }]}>
           {today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
-        {showCalendarLine ? <Text style={[type.small, styles.centred, { color: t.sub }]}>{calendarLine(today, ct, lang)}</Text> : null}
+        {showCalendarLine ? <Text style={[typo('small', calendarLine(today, ct, lang)), styles.centred, { color: t.sub }]}>{calendarLine(today, ct, lang)}</Text> : null}
       </>
     ),
     hukamnama: (
       <View style={{ alignItems: 'center', marginTop: 36 }}>
-        <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>{ct("Today's Hukamnama")}</Text>
-        <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>{ct('Begin the day with the daily message')}</Text>
+        <Text accessibilityRole="header" style={[typo('title', ct("Today's Hukamnama")), styles.centred, { color: t.ink }]}>{ct("Today's Hukamnama")}</Text>
+        <Text style={[typo('reading', ct('Begin the day with the daily message')), styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>{ct('Begin the day with the daily message')}</Text>
         <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
       </View>
     ),
@@ -155,9 +155,9 @@ function FullHome() {
         {angFirst ? angRow : null}
         {showContinue && !polish ? (
           <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${baniName}${lastBani ? ', ' + readAgo(lastBani.at, ct, locale) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
-            <Text style={[type.small, { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
-            <Text style={[type.heading, { color: t.ink }]}>{baniName}</Text>
-            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at, ct, locale)}</Text> : null}
+            <Text style={[typo('small', ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')), { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
+            <Text style={[typo('heading', baniName), { color: t.ink }]}>{baniName}</Text>
+            {lastBani ? <Text style={[typo('small', readAgo(lastBani.at, ct, locale)), { color: t.sub }]}>{readAgo(lastBani.at, ct, locale)}</Text> : null}
             {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
           </HomeRow>
         ) : null}
@@ -168,8 +168,8 @@ function FullHome() {
       <>
         {showSimran ? (
           <HomeRow icon="mala" onPress={() => router.push('/simran')} accessibilityLabel={`${ct('Simran today')}, ${ct('{done} of {goal}', { done, goal })}`}>
-            <Text style={[type.small, { color: t.sub }]}>{ct('Simran today')}</Text>
-            <Text style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{ct('{done} of {goal}', { done, goal })}</Text>
+            <Text style={[typo('small', ct('Simran today')), { color: t.sub }]}>{ct('Simran today')}</Text>
+            <Text style={[typo('heading', ct('{done} of {goal}', { done, goal })), { color: t.ink, marginBottom: 6 }]}>{ct('{done} of {goal}', { done, goal })}</Text>
             <ProgressBar value={done / goal} />
           </HomeRow>
         ) : null}
@@ -186,8 +186,8 @@ function FullHome() {
     // News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike.
     news: (
       <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel={`${ct('News')}: ${ct('Sikh and Punjabi headlines, and the Photo Gallery')}`}>
-        <Text style={[type.heading, { color: t.ink }]}>{ct('News')}</Text>
-        <Text style={[type.small, { color: t.sub }]}>{ct('Sikh and Punjabi headlines, and the Photo Gallery')}</Text>
+        <Text style={[typo('heading', ct('News')), { color: t.ink }]}>{ct('News')}</Text>
+        <Text style={[typo('small', ct('Sikh and Punjabi headlines, and the Photo Gallery')), { color: t.sub }]}>{ct('Sikh and Punjabi headlines, and the Photo Gallery')}</Text>
       </HomeRow>
     ),
     story: <StoryOfTheDay />,

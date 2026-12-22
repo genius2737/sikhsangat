@@ -269,9 +269,11 @@ export const PENDING_NATIVE: readonly string[] = [
   // Home
   'Next up, {when}', 'Yesterday', 'in {n} days', '{n} days ago', 'Date to be verified', 'Starter date, not yet verified. Please check it with your Gurdwara.',
   'Now playing', 'Continue listening', 'From {time}', 'From {time} of {length}', '{n} min read', 'Learn Gurmukhi', 'Learn Punjabi',
-  'Nanakshahi {date} (Bikrami: {bikrami})',
+  'Nanakshahi {date} (Bikrami: {bikrami})', 'Loading', 'Open to read it', // the Today block (src/home/TodayBlock.tsx)
   // Nitnem
   'Morning', 'Evening', 'Night', 'Morning Banis', 'Read today: {count} of {total}', 'Continue', 'Read', 'My Nitnem recordings',
+  // Simran timer (src/simran/Timer.tsx)
+  'Start meditating', 'Continue meditating', 'Pause',
   // Settings
   'Punjabi translation', 'Hindi translation', 'Remind me at {time}', 'Daily Nitnem reminder', 'Nitnem reminder',
   'Use the in-app keyboard on every text box',

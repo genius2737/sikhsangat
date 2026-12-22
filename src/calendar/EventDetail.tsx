@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius } from '@/ui';
+import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius, typo } from '@/ui';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { useEventReminders } from './hooks';
@@ -24,7 +24,7 @@ export function VerifyNote({ compact }: { compact?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name="alert-circle-outline" size={14} color={t.icon} />
-      <Text style={[type.small, { color: t.sub }]}>{ct(compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.')}</Text>
+      <Text style={[typo('small', ct(compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.')), { color: t.sub }]}>{ct(compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.')}</Text>
     </View>
   );
 }

@@ -59,6 +59,8 @@ export const appFonts = {
 const GURMUKHI = /[\u0A00-\u0A7F]/;
 const DEVANAGARI = /[\u0904-\u0939\u093E-\u094D]/; // letters and signs; the danda alone is used in Gurbani
 export const hasGurmukhi = (s: unknown) => typeof s === 'string' && GURMUKHI.test(s);
+// Neither Gurmukhi nor Devanagari: a Latin-only face (the italic serif of a greeting) may be laid over typo() for it.
+export const latinText = (s: unknown) => !hasGurmukhi(s) && !(typeof s === 'string' && DEVANAGARI.test(s));
 
 // Typography helper: a variant's style, switching to the face drawn for the script of the text.
 export function typo(variant: TypeVariant, text?: unknown): TextStyle {
@@ -162,7 +164,7 @@ export function SectionTitle({ title, action, onAction, mark }: { title: string;
       <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, flex: 1 }]}>{title}</Text>
       {action && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8} style={styles.sectionAction}>
-          <Text style={[type.label, { color: t.ink }]}>{action}</Text>
+          <Text style={[typo('label', action), { color: t.ink }]}>{action}</Text>
           <Icon name="chevron-forward" size={16} color={t.icon} />
         </Pressable>
       ) : null}
@@ -315,7 +317,7 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed]}
     >
-      <Text style={[type.bodyStrong, { color: look.fg }]}>{title}</Text>
+      <Text style={[typo('bodyStrong', title), { color: look.fg }]}>{title}</Text>
       {icon ? <View {...decorative(a11y)}><Icon name={icon} size={18} color={look.fg} /></View> : null}
     </Pressable>
   );
@@ -452,8 +454,8 @@ export function SwitchRow({ label, detail, value, onChange, disabled, labelStyle
       accessibilityState={{ checked: value, disabled: !!disabled }} aria-checked={value} // the web reads aria-checked, not accessibilityState
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6 }, pressed && styles.pressed, style]}>
       <View style={{ flex: 1 }}>
-        <Text style={[type.body, { color: t.ink, fontSize: 16 }, labelStyle]}>{label}</Text>
-        {detail ? <Text style={[type.small, { color: detailColor ?? t.sub }]}>{detail}</Text> : null}
+        <Text style={[typo('body', label), { color: t.ink, fontSize: 16 }, labelStyle]}>{label}</Text>
+        {detail ? <Text style={[typo('small', detail), { color: detailColor ?? t.sub }]}>{detail}</Text> : null}
       </View>
       <SwitchKnob value={value} disabled={disabled} {...knob} />
     </Pressable>

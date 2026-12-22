@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, useTheme, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import type { Experience } from '@/learn/logic';
 import * as audio from './audio';
@@ -60,6 +60,10 @@ export function useDemo() {
 // Whole octaves from Sa. Lit keys are soft gold with their name; the key sounding during Listen is navy.
 const NOW = KEY_COLORS.inkOnWhite;
 const dot = (color: string) => <View style={{ width: 5, height: 5, borderRadius: radius.round, backgroundColor: color }} />;
+// The black-keys line, larger with the text size: the size and the line height grow together, so a Gurmukhi or Hindi
+// line (feat_chrome_i18n) keeps the room typo() gives it for its vowel signs.
+const blackKeysLine = (text: string, k: number) => { const s = typo('small', text); return { ...s, fontSize: (s.fontSize ?? 14) * k, lineHeight: (s.lineHeight ?? 20) * k }; };
+
 export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | null; x: Experience }) {
   const t = useTheme();
   const ct = useChrome();
@@ -121,7 +125,7 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
       )) : null}
     </View>
     {blacks.length ? (
-      <Text importantForAccessibility="no" accessibilityElementsHidden style={[type.small, { color: t.sub, fontSize: 14 * Math.min(x.textScale, 1.3), marginTop: -4, marginBottom: 6 }]}>
+      <Text importantForAccessibility="no" accessibilityElementsHidden style={[blackKeysLine(ct('Black keys here: {names}', { names: blacks.join(', ') }), Math.min(x.textScale, 1.3)), { color: t.sub, marginTop: -4, marginBottom: 6 }]}>
         {ct('Black keys here: {names}', { names: blacks.join(', ') })}
       </Text>
     ) : null}

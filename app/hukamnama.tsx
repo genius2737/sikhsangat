@@ -10,7 +10,7 @@ import { loadCurrent, type Current } from '@/dailyhukamnama/current';
 import { dayLabel, indiaDate, isStale, tr } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
 import { useApp } from '@/store';
-import { ListGroup, ListItem, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, type, typo, useTheme } from '@/ui';
 import { ArchCrown } from '@/art/ornament';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { router } from 'expo-router';
@@ -75,11 +75,11 @@ export default function Hukamnama() {
   const header = onDate && (day || kept) ? (
     <View style={{ marginBottom: 24, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320 }} />
-      <Text style={[type.label, { color: t.ink, textAlign: 'center' }]}>{[dayLabel(onDate), ang ? `${tr('ang', lang)} ${ang}` : null, day?.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
-      <Text style={[type.small, centred]}>{calendarLine(new Date(onDate + 'T12:00:00'), ct, words)}</Text>
-      <Text style={[type.small, centred]}>{tr('place', lang)}</Text>
+      <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center' }]}>{[dayLabel(onDate), ang ? `${tr('ang', lang)} ${ang}` : null, day?.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
+      <Text style={[typo('small', calendarLine(new Date(onDate + 'T12:00:00'), ct, words)), centred]}>{calendarLine(new Date(onDate + 'T12:00:00'), ct, words)}</Text>
+      <Text style={[typo('small', tr('place', lang)), centred]}>{tr('place', lang)}</Text>
       {savedDate ? <Text style={[type.small, centred]}>{kept?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama'}</Text> : null}
-      {day && isStale(day.date) ? <Text style={[type.small, centred]} accessibilityLiveRegion="polite">{tr(now?.fromCache ? 'offline' : 'older', lang)}</Text> : null}
+      {day && isStale(day.date) ? <Text style={[typo('small', tr(now?.fromCache ? 'offline' : 'older', lang)), centred]} accessibilityLiveRegion="polite">{tr(now?.fromCache ? 'offline' : 'older', lang)}</Text> : null}
     </View>
   ) : null;
   return (

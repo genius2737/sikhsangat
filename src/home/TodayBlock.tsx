@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Button, GText, Pill, SectionTitle, type, useTheme } from '@/ui';
+import { Button, GText, Pill, SectionTitle, typo, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { NITNEM } from '@/data/nitnem';
 import { loadCurrent } from '@/dailyhukamnama/current';
@@ -41,15 +41,16 @@ export default function TodayBlock() {
   const open = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
   const openHukamnama = () => router.push(serverOn && API_URL ? '/daily-hukamnama' : '/hukamnama');
   const hukamTitle = typeof line === 'object' && isStale(line.date) ? ct('Hukamnama of {date}', { date: dayLabel(line.date, dateLocale(words)) }) : ct("Today's Hukamnama");
+  const waitLine = line === 'loading' ? ct('Loading') : ct('Open to read it');
   return (
     <View style={{ marginTop: 24 }}>
       <NextUp always />
       {on('hukamnama') ? (
         <HomeRow icon="book" onPress={openHukamnama}
           accessibilityLabel={typeof line === 'object' ? `${hukamTitle}: ${line.text}` : hukamTitle}>
-          <Text style={[type.small, { color: t.sub }]}>{hukamTitle}{typeof line === 'object' && line.ang ? `, Ang ${line.ang}` : ''}</Text>
+          <Text style={[typo('small', hukamTitle), { color: t.sub }]}>{hukamTitle}{typeof line === 'object' && line.ang ? ', ' + ct('Ang {n}', { n: line.ang }) : ''}</Text>
           {typeof line === 'object' ? <GText size={20}>{line.text}</GText>
-            : <Text style={[type.body, { color: t.sub }]}>{line === 'loading' ? ct('Loading') : ct('Open to read it')}</Text>}
+            : <Text style={[typo('body', waitLine), { color: t.sub }]}>{waitLine}</Text>}
         </HomeRow>
       ) : null}
       {on('nitnem') && morning.length && !on('amritvela_routine') ? (

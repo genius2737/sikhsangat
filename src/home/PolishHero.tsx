@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { Khanda } from '@/art/Symbols';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon, type IconName } from '@/art/Icon';
-import { Button, fonts, IconChip, MIN_TOUCH, ProgressBar, radius, raised, type, useTheme } from '@/ui';
+import { Button, fonts, IconChip, latinText, MIN_TOUCH, ProgressBar, radius, raised, typo, useTheme } from '@/ui';
 
 export type HeroProps = {
   greeting: string; date: string;
@@ -31,8 +31,8 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Khanda size={44} color={t.accent} />
           <View style={{ flex: 1 }}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.onNavy, fontFamily: fonts.serifItalic }]}>{greeting}</Text>
-            <Text style={[type.small, { color: t.onNavySub }]}>{date}</Text>
+            <Text accessibilityRole="header" style={[typo('title', greeting), { color: t.onNavy }, latinText(greeting) && { fontFamily: fonts.serifItalic }]}>{greeting}</Text>
+            <Text style={[typo('small', date), { color: t.onNavySub }]}>{date}</Text>
           </View>
         </View>
         {hukamnama ? <Button title={ct("Today's Hukamnama")} tone="accent" icon="arrow-forward" onPress={hukamnama.onPress} /> : null}
@@ -45,8 +45,8 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
           >
             <Icon name="bookmark" size={20} color={t.icon} />
             <View style={{ flex: 1 }}>
-              <Text style={[type.small, { color: t.sub }]}>{resume.label}</Text>
-              <Text style={[type.heading, { color: t.ink }]}>{resume.title}</Text>
+              <Text style={[typo('small', resume.label), { color: t.sub }]}>{resume.label}</Text>
+              <Text style={[typo('heading', resume.title), { color: t.ink }]}>{resume.title}</Text>
               {resume.progress && resume.progress > 0 && resume.progress < 1 ? <View style={{ marginTop: 6 }}><ProgressBar value={resume.progress} /></View> : null}
             </View>
             <Icon name="chevron-forward" size={18} color={t.sub} />
@@ -75,7 +75,7 @@ export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
         >
           <View style={{ width: 24, height: 3, borderRadius: radius.mark, backgroundColor: t.accent }} />
           <IconChip icon={q.icon} size={48} />
-          <Text style={[type.label, { color: t.ink, textAlign: 'center' }]}>{q.label}</Text>
+          <Text style={[typo('label', q.label), { color: t.ink, textAlign: 'center' }]}>{q.label}</Text>
         </Pressable>
       ))}
     </View>
