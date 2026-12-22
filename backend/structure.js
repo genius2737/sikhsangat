@@ -104,7 +104,8 @@ function defaultTree(banis = [], headings = []) {
 
 // ---------- the owner's changes ----------
 const MAX = { added: 200, name: 120, list: 600, ids: 200 };
-const ID = /^(?:[fbxku]:[a-z0-9-]{1,30}|bani:\d{1,4}|granths|pothi|audio)$/;
+// p:, r: and s: are the entries and screens of More sections (backend/structuremore.js, feat_admin_tree_more).
+const ID = /^(?:[fbxkuprs]:[a-z0-9-]{1,30}|bani:\d{1,4}|granths|pothi|audio|more)$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && ID.test(x)))].slice(0, MAX.list) : []);
 const text = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX.name) : '');

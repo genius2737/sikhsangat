@@ -82,6 +82,7 @@ const adminsearch = require('./adminsearch');
 const structure = require('./structure');
 const structureStore = require('./structurestore');
 const structureAdmin = require('./structureadmin');
+const structureMore = require('./structuremore');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
 const news = require('./news');
@@ -544,6 +545,7 @@ const CONFIG_FIELDS = [
   // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
   { key: 'feat_preview_stamp', label: 'Feature: Preview build line ("Built ..., commit ..." at the foot of the app and this dashboard; preview server only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_admin_tree_more', label: 'Feature: More sections in the App structure editor (Dasam Bani page, Vaaran, Rehitnamas, Sakhis, Gurus and Learn: rename, hide and reorder; Amrit Keertan shabads read-only; needs Granths regroup on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_parity', label: 'Feature: Admin parity (this dashboard: Kirtan library search, grade and sort; search on long tables; Hide / Show for tracks and rows)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
   // (scripts/audio-clean), and this server never receives, serves or stores the audio.
@@ -1116,7 +1118,7 @@ function sendAdmin(res) {
     .replace('/* mediaresolve.js */', () => fs.readFileSync(path.join(__dirname, 'mediaresolve.js'), 'utf8'))
     .replace('/* adminplay.js */', () => fs.readFileSync(path.join(__dirname, 'adminplay.js'), 'utf8'))
     .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
-    .replace('/* adminstructure.js */', () => fs.readFileSync(path.join(__dirname, 'adminstructure.js'), 'utf8'))
+    .replace('/* adminstructure.js */', () => ['adminstructure.js', 'admintreemore.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))
@@ -1439,7 +1441,15 @@ function remindRate(ip) {
 const readList = (name, key) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, name), 'utf8'))[key] || []; } catch { return []; } };
 const treeBanis = readList('search-banis.json', 'banis').map((b) => ({ id: b.id, gurmukhi: b.gurmukhi, translit: b.en, hindi: b.hi }));
 const baseTree = structure.defaultTree(treeBanis, readList('keertan-headings.json', 'headings').map((h) => ({ id: h.id, gurmukhi: h.gurmukhi, translit: h.en })));
-const tree = structureStore.create(DATA_DIR, { base: () => baseTree, onChange: bumpVersion });
+// More sections (backend/structuremore.js, feat_admin_tree_more): the other screens' entries, as a fourth root. Built from
+// the same public rows the app gets, so the dashboard lists exactly what the app lists.
+const moreOn = () => { const c = loadConfig(); return c.feat_granths_regroup === 'on' && c.feat_admin_tree_more === 'on'; };
+const moreInputs = () => ({ sakhis: publicRows('sakhis'), gurus: publicRows('gurus') });
+const tree = structureStore.create(DATA_DIR, {
+  base: () => (moreOn() ? structureMore.extend(baseTree, moreInputs()) : baseTree),
+  apply: (b, o, op) => (moreOn() ? structureMore.apply(b, o, op) : structure.apply(b, o, op)),
+  onChange: bumpVersion,
+});
 let recCache = { key: '' };
 function treeRecordings() {
   const index = library();
@@ -1716,7 +1726,7 @@ const server = http.createServer(async (req, res) => {
         const view = () => {
           const t = tree.tree(), recs = treeRecordings();
           for (const n of Object.values(t.nodes)) { n.title = structureAdmin.titleOf(t, n); n.recordings = (recs.byNode.get(n.id) || []).length; }
-          return { roots: t.roots, nodes: t.nodes, history: tree.history() };
+          return { roots: t.roots, nodes: t.nodes, history: tree.history(), more: moreOn() };
         };
         if (req.method === 'GET' && !parts[3]) return send(res, 200, view(), noStore);
         if (req.method === 'POST' && !parts[3]) {
@@ -1726,8 +1736,26 @@ const server = http.createServer(async (req, res) => {
         }
         if (req.method === 'GET' && parts[3] === 'search' && !parts[4]) return send(res, 200, structureAdmin.search(tree.tree(), treeRecordings(), url.searchParams.get('q')), noStore);
         if (req.method === 'GET' && parts[3] === 'parity' && !parts[4]) {
-          const { live, liveError } = url.searchParams.get('live') === '1' ? await structureAdmin.liveBaniIds() : { live: null, liveError: '' };
-          return send(res, 200, { differences: structureAdmin.parity(baseTree, tree.tree(), treeBanis.map((b) => b.id), treeRecordings(), live), checkedLive: !!live, liveError }, noStore);
+          const asked = url.searchParams.get('live') === '1';
+          const { live, liveError } = asked ? await structureAdmin.liveBaniIds() : { live: null, liveError: '' };
+          const t = tree.tree();
+          const differences = structureAdmin.parity(baseTree, t, treeBanis.map((b) => b.id), treeRecordings(), live);
+          let headingError = '';
+          // More sections (feat_admin_tree_more): every entry of the other screens, and the Amrit Keertan headings BaniDB lists.
+          if (moreOn()) {
+            const c = loadConfig(), off = (k) => c[k] !== 'on';
+            differences.push(...structureMore.parity(t, moreInputs(), tree.data(), { sources: off('feat_sources'), sakhis: off('feat_sakhis'), gurus: off('feat_gurus'), learn: off('feat_games') && off('feat_gurmukhi') }));
+            if (asked) { const h = await structureMore.liveHeadingIds(); headingError = h.headingError; if (h.liveHeadings) differences.push(...structureMore.headingParity(t, h.liveHeadings)); }
+          }
+          return send(res, 200, { differences, checkedLive: !!live, liveError: [liveError, headingError].filter(Boolean).join(' '), more: moreOn() }, noStore);
+        }
+        // The shabads BaniDB lists under one Amrit Keertan heading, read-only, asked only when the owner presses the button.
+        //   GET /api/admin/structure/keertan?h=<heading id> (feat_admin_tree_more)
+        if (req.method === 'GET' && parts[3] === 'keertan' && !parts[4]) {
+          if (!moreOn()) return send(res, 404, { error: 'Switch on More sections in the App structure editor in App settings first.' });
+          const h = Number(url.searchParams.get('h'));
+          if (!Number.isInteger(h) || !tree.tree().nodes[`k:${h}`]) return send(res, 400, { error: 'Choose an Amrit Keertan heading' });
+          try { return send(res, 200, { heading: h, shabads: await structureMore.keertanShabads(h) }, noStore); } catch (e) { return send(res, 502, { error: `Could not ask BaniDB: ${e.message}` }); }
         }
         return send(res, 404, { error: 'not found' });
       }

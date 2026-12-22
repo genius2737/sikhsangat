@@ -14,6 +14,7 @@ const stPlaces = (id) => Object.values(ST.data.nodes).filter((n) => (n.children 
 const stKids = (id) => (stNode(id).children || []).filter((x) => stNode(x));
 function stHref(id) {
   const n = stNode(id); if (!n) return '';
+  if (n.more) return n.href || ''; // More sections (admintreemore.js): each entry says where it opens
   const q = (path, p) => path + (p ? '?' + new URLSearchParams(p) : '');
   if (id === 'granths') return '/granths';
   if (id === 'pothi') return '/gutkas';
@@ -24,7 +25,7 @@ function stHref(id) {
   return q(n.link.pathname, n.link.params);
 }
 // The dashboard page that already manages what an entry plays or lists.
-const ST_MANAGE = { 'x:kirtanpothi': '#navPothi', 'x:kirtanlib': '#navKirtanLib', 'x:paath': '#navList [data-k="bani_audio"]', 'f:banis': '#navBaniGaps' };
+const ST_MANAGE = { 'x:kirtanpothi': '#navPothi', 'x:kirtanlib': '#navKirtanLib', 'x:paath': '#navList [data-k="bani_audio"]', 'f:banis': '#navBaniGaps', 's:sakhis': '#navList [data-k="sakhis"]', 's:gurus': '#navList [data-k="gurus"]' };
 
 async function showStructure() {
   current = '_tree'; mark('_tree');
@@ -59,18 +60,19 @@ function renderTree() {
   const tree = $('#stTree'); if (!tree) return;
   const rows = (ids, parent) => ids.map((id, i) => {
     const n = stNode(id), folder = n.kind === 'folder', key = `${parent}|${id}`, open = ST.open.has(id), places = stPlaces(id).length;
+    const lock = n.lock || [], can = (a) => !lock.includes(a);
     const b = (act, label, extra = '') => `<button type="button" class="sm" data-st="${act}" data-id="${esc(id)}" data-from="${esc(parent)}" aria-label="${esc(label)}: ${esc(n.title)}" ${extra}>${esc(label)}</button>`;
     const href = stHref(id);
     return `<li><div class="st-row">
       ${parent ? `<input type="checkbox" class="st-check" data-key="${esc(key)}" ${ST.sel.has(key) ? 'checked' : ''} aria-label="Select ${esc(n.title)}">` : ''}
       ${folder ? `<button type="button" class="sm st-toggle" data-st="toggle" data-id="${esc(id)}" aria-expanded="${open}" aria-label="${open ? 'Close' : 'Open'} folder ${esc(n.title)}">${open ? '−' : '+'}</button>` : ''}
       <div class="st-what"><b>${esc(n.title)}</b>${n.hidden ? ' <span class="hint">(hidden in the app)</span>' : ''}
-        <div class="hint">${n.gurmukhi ? `<span lang="pa">${esc(n.gurmukhi)}</span> · ` : ''}${folder ? `${stKids(id).length} inside` : `${n.recordings} recording${n.recordings === 1 ? '' : 's'}`}${places > 1 ? ` · also in: ${esc(stPlaces(id).filter((p) => p !== parent).map(stName).join(', '))}` : ''}</div></div>
+        <div class="hint">${n.gurmukhi ? `<span lang="pa">${esc(n.gurmukhi)}</span> · ` : ''}${folder ? `${stKids(id).length} inside` : `${n.recordings} recording${n.recordings === 1 ? '' : 's'}`}${places > 1 ? ` · also in: ${esc(stPlaces(id).filter((p) => p !== parent).map(stName).join(', '))}` : ''}${n.detail ? ` · ${esc(n.detail)}` : ''}</div>${stLockNote(n)}</div>
       <div class="row-acts">${href ? `<a class="btnlink" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Open in the app: ${esc(n.title)}">Open</a>` : ''}
-        ${ST_MANAGE[id] ? b('manage', 'Manage') : ''}${b('rename', 'Rename')}
-        ${parent ? b('move', 'Move') + b(n.hidden ? 'show' : 'hide', n.hidden ? 'Show' : 'Hide') + b('up', '↑', i ? '' : 'disabled') + b('down', '↓', i < ids.length - 1 ? '' : 'disabled') : ''}
+        ${ST_MANAGE[id] ? b('manage', 'Manage') : ''}${can('rename') ? b('rename', 'Rename') : ''}${n.kind === 'keertan' && ST.data.more ? b('shabads', 'BaniDB shabads') : ''}
+        ${parent ? (n.more ? '' : b('move', 'Move')) + (can('hide') ? b(n.hidden ? 'show' : 'hide', n.hidden ? 'Show' : 'Hide') : '') + (can('reorder') ? b('up', '↑', i ? '' : 'disabled') + b('down', '↓', i < ids.length - 1 ? '' : 'disabled') : '') : ''}
         ${places > 1 && parent ? b('remove', 'Remove from here') : ''}
-        ${folder ? b('add', 'Add folder') + (ST.clip ? b('pastehere', 'Paste here') : '') + (n.added && !stKids(id).length ? b('delete', 'Delete') : '') : ''}</div></div>
+        ${folder && !n.more ? b('add', 'Add folder') + (ST.clip ? b('pastehere', 'Paste here') : '') + (n.added && !stKids(id).length ? b('delete', 'Delete') : '') : ''}</div></div>
       ${folder && open ? `<ul>${stKids(id).length ? rows(stKids(id), id) : '<li class="hint">Empty folder</li>'}</ul>` : ''}</li>`;
   }).join('');
   tree.innerHTML = `<ul class="st-tree">${rows(ST.data.roots, '')}</ul>`;
@@ -128,6 +130,7 @@ async function stAct(act, id, from) {
   if (act === 'manage') { const el = $(ST_MANAGE[id]); if (el && !el.hidden) el.click(); else toast('Its page is switched off in App settings.', true); return; }
   if (act === 'rename') { const names = await stNames(`Rename ${n.title}`, n); if (names) await stChange({ op: 'rename', id, names }); return; }
   if (act === 'move') return stMove('move', items);
+  if (act === 'shabads') return stKeertan(n);
   if (act === 'hide' || act === 'show') return stChange({ op: 'hide', ids: [id], hidden: act === 'hide' });
   if (act === 'up' || act === 'down') return stChange({ op: 'reorder', folder: from, id, dir: act === 'up' ? -1 : 1 });
   if (act === 'remove') return stChange({ op: 'remove', items });
