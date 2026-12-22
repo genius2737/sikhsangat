@@ -188,6 +188,9 @@ async function keyboardCheck(browser, origin) {
 // ---------- the bottom tabs at every width ----------
 // From 768 px React Navigation puts a tab's label beside its icon unless the label is told to sit below it. Each tab keeps
 // its label inside itself, under the icon, with a tap area of at least 48 px (job 71: the tab bar no longer has a highlight pill).
+// From 1024 px (WIDE_MIN_WIDTH in src/layout.ts, feat_desktop_menu, on by default) the side menu stands in for the bar,
+// which is hidden on purpose (app/(tabs)/_layout.tsx, 21 Dec 2026): there the menu is checked instead, with the same rules.
+const SIDE_MENU_FROM = 1024;
 async function tabBarCheck(browser, origin) {
   const problems = [];
   for (const width of [360, 768, 1366]) {
@@ -197,6 +200,16 @@ async function tabBarCheck(browser, origin) {
     try {
       await page.goto(origin + '/', { waitUntil: 'load', timeout: 30000 });
       await page.waitForTimeout(SETTLE_MS);
+      if (width >= SIDE_MENU_FROM) {
+        const shown = await page.$$eval('[role="tablist"] [role="tab"]', (tabs) => tabs.filter((tab) => tab.getBoundingClientRect().height > 0).length);
+        if (shown) problems.push(`${width} px: the bottom bar still shows ${shown} tabs beside the side menu`);
+        const menu = await page.$$eval('[role="navigation"] [role="link"]', (links) => links.map((a) => ({ label: a.getAttribute('aria-label') || a.textContent.trim(), h: Math.round(a.getBoundingClientRect().height) })));
+        const names = menu.map((m) => m.label);
+        for (const want of ['Home', 'Nitnem', 'Listen', 'Simran', 'More']) if (!names.includes(want)) problems.push(`${width} px: the side menu has no ${want}`);
+        for (const m of menu) if (m.h < 48) problems.push(`${width} px: side menu ${m.label} is ${m.h} px tall`);
+        await context.close();
+        continue;
+      }
       const faults = await page.$$eval('[role="tablist"] [role="tab"]', (tabs) => tabs.map((tab) => {
         const label = [...tab.querySelectorAll('*')].find((el) => !el.childElementCount && /^[A-Z][a-z]+$/.test(el.textContent));
         if (!label) return 'a tab without a label';
@@ -325,7 +338,7 @@ async function main() {
     }
     const tabs = await tabBarCheck(browser, origin);
     if (tabs.length) { failures.push({ route: 'bottom tabs', problems: tabs }); console.log('FAIL: bottom tabs'); tabs.forEach((p) => console.log(`        ${p}`)); }
-    else console.log('ok  : bottom tabs keep a label under each icon, 48 px tall, phone to desktop');
+    else console.log('ok  : bottom tabs keep a label under each icon, 48 px tall, phone to tablet; the side menu stands in from 1024 px');
     const kb = await keyboardCheck(browser, origin);
     if (kb.length) { failures.push({ route: 'in-app keyboard', problems: kb }); console.log('FAIL: in-app keyboard (feat_keyboard on)'); kb.forEach((p) => console.log(`        ${p}`)); }
     else console.log('ok  : in-app keyboard (feat_keyboard on)');
