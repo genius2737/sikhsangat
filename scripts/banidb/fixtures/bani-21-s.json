@@ -1,0 +1,208 @@
+{
+ "_saved": "2026-12-22 from https://api.banidb.com/v2 by scripts/banidb/verify.mjs --save (trimmed: lists cut to the first few items)",
+ "baniInfo": {
+  "baniID": 21,
+  "gurmukhi": "rhrwis swihb",
+  "unicode": "ਰਹਰਾਸਿ ਸਾਹਿਬ",
+  "english": "raharaas saahib",
+  "hindi": "रहरासि साहिब",
+  "en": "raharaas saahib",
+  "hi": "रहरासि साहिब",
+  "ipa": "rəhərɑs sɑhɪb",
+  "ur": "رهراس ساهب",
+  "source": {
+   "sourceId": null,
+   "gurmukhi": null,
+   "unicode": null,
+   "english": null,
+   "pageNo": null
+  },
+  "raag": {
+   "raagId": null,
+   "gurmukhi": null,
+   "unicode": null,
+   "english": null,
+   "raagWithPage": null
+  },
+  "writer": {
+   "writerId": null,
+   "gurmukhi": null,
+   "unicode": null,
+   "english": null
+  }
+ },
+ "verses": [
+  {
+   "header": 1,
+   "mangalPosition": null,
+   "paragraph": 1,
+   "verse": {
+    "verseId": 2628,
+    "verse": {
+     "gurmukhi": "rhrwis swihb",
+     "unicode": "ਰਹਰਾਸਿ ਸਾਹਿਬ"
+    },
+    "larivaar": {
+     "gurmukhi": "rhrwisswihb",
+     "unicode": "ਰਹਰਾਸਿਸਾਹਿਬ"
+    },
+    "translation": {
+     "en": {
+      "bdb": "Rehras Sahib"
+     },
+     "pu": {
+      "ss": {
+       "gurmukhi": null,
+       "unicode": null
+      }
+     },
+     "es": {
+      "sn": null
+     },
+     "hi": {}
+    },
+    "transliteration": {
+     "english": "raharaas saahib",
+     "hindi": "रहरासि साहिब",
+     "en": "raharaas saahib",
+     "hi": "रहरासि साहिब",
+     "ipa": "rəhərɑs sɑhɪb",
+     "ur": "رهراس ساهب"
+    },
+    "pageNo": null,
+    "lineNo": null,
+    "updated": "2020-06-11 00:19:50",
+    "visraam": {}
+   }
+  },
+  {
+   "header": 1,
+   "mangalPosition": "above",
+   "paragraph": 10,
+   "verse": {
+    "verseId": 2647,
+    "verse": {
+     "gurmukhi": "<> siqgur pRswid ]",
+     "unicode": "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥"
+    },
+    "larivaar": {
+     "gurmukhi": "<>siqgurpRswid]",
+     "unicode": "ੴਸਤਿਗੁਰਪ੍ਰਸਾਦਿ॥"
+    },
+    "translation": {
+     "en": {
+      "bdb": "One Universal Creator God. By The Grace Of The True Guru:",
+      "ms": "There is but one God. By the True Guru's grace He is obtained.",
+      "ssk": "One Universal Creator God. By The Grace Of The True Guru:"
+     },
+     "pu": {
+      "ss": {
+       "gurmukhi": null,
+       "unicode": null
+      },
+      "ft": {
+       "gurmukhi": "",
+       "unicode": ""
+      },
+      "bdb": {
+       "gurmukhi": null,
+       "unicode": null
+      },
+      "ms": {
+       "gurmukhi": "vwihgurU kyvl iek hY[ s¤cy gurW dI dieAw duAwrw auh jwixAw jWdw hY[",
+       "unicode": "ਵਾਹਿਗੁਰੂ ਕੇਵਲ ਇਕ ਹੈ। ਸੱਚੇ ਗੁਰਾਂ ਦੀ ਦਇਆ ਦੁਆਰਾ ਉਹ ਜਾਣਿਆ ਜਾਂਦਾ ਹੈ।"
+      }
+     },
+     "es": {
+      "sn": "Un Dios Creador Universal, por la Gracia del Verdadero Guru."
+     },
+     "hi": {
+      "ss": "",
+      "sts": "ईश्वर एक है, जिसे सतगुरु की कृपा से पाया जा सकता है।"
+     }
+    },
+    "transliteration": {
+     "english": "ikOankaar satigur prasaadh ||",
+     "hindi": "ੴ सतिगुर प्रसादि ॥",
+     "en": "ikOankaar satigur prasaadh ||",
+     "hi": "ੴ सतिगुर प्रसादि ॥",
+     "ipa": "ɪk oəŋkɑɾ sət̪ɪGʊr pɹəsɑd̪.",
+     "ur": "اک اونکار ستگر پرساد ۔۔"
+    },
+    "pageNo": 8,
+    "lineNo": 14,
+    "updated": "2026-11-17 03:25:36",
+    "visraam": {
+     "sttm": [
+      {
+       "p": 0,
+       "t": "v"
+      }
+     ],
+     "igurbani": [
+      {
+       "p": 0,
+       "t": "v"
+      }
+     ],
+     "sttm2": []
+    }
+   }
+  },
+  {
+   "header": 1,
+   "mangalPosition": null,
+   "paragraph": 70,
+   "verse": {
+    "verseId": 2881,
+    "verse": {
+     "gurmukhi": "kibXo bwc bynqI ]",
+     "unicode": "ਕਬਿਯੋ ਬਾਚ ਬੇਨਤੀ ॥"
+    },
+    "larivaar": {
+     "gurmukhi": "kibXobwcbynqI]",
+     "unicode": "ਕਬਿਯੋਬਾਚਬੇਨਤੀ॥"
+    },
+    "translation": {
+     "en": {
+      "bdb": "Speech of the poet."
+     },
+     "pu": {
+      "ss": {
+       "gurmukhi": "",
+       "unicode": ""
+      },
+      "ft": {
+       "gurmukhi": "",
+       "unicode": ""
+      },
+      "bdb": {
+       "gurmukhi": "kvI ny bynqI kIqI:",
+       "unicode": "ਕਵੀ ਨੇ ਬੇਨਤੀ ਕੀਤੀ:"
+      }
+     },
+     "es": {
+      "sn": ""
+     },
+     "hi": {}
+    },
+    "transliteration": {
+     "english": "kabiyo baach benatee ||",
+     "hindi": "कबियो बाच बेनती ॥",
+     "en": "kabiyo baach benatee ||",
+     "hi": "कबियो बाच बेनती ॥",
+     "ipa": "kəbɪjɔ bɑt͡ʃ benət̪i.",
+     "ur": "کبےو باچ بےنتیِ ۔۔"
+    },
+    "pageNo": 1386,
+    "lineNo": 140033,
+    "updated": "2026-11-17 03:25:36",
+    "visraam": {
+     "sttm2": [],
+     "sttm": [],
+     "igurbani": []
+    }
+   }
+  }
+ ]
+}

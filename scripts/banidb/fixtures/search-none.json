@@ -1,0 +1,13 @@
+{
+ "_saved": "2026-12-22 from https://api.banidb.com/v2 by scripts/banidb/verify.mjs --save (trimmed: lists cut to the first few items)",
+ "resultsInfo": {
+  "totalResults": 0,
+  "pageResults": 0,
+  "pages": {
+   "page": 0,
+   "resultsPerPage": 20,
+   "totalPages": 0
+  }
+ },
+ "verses": []
+}

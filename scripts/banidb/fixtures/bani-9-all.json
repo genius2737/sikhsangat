@@ -1,0 +1,248 @@
+{
+ "_saved": "2026-12-22 from https://api.banidb.com/v2 by scripts/banidb/verify.mjs --save (trimmed: lists cut to the first few items)",
+ "baniInfo": {
+  "baniID": 9,
+  "gurmukhi": "bynqI cOpeI swihb",
+  "unicode": "ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ",
+  "english": "benatee chauapiee saahib",
+  "hindi": "बेनती चौपई साहिब",
+  "en": "benatee chauapiee saahib",
+  "hi": "बेनती चौपई साहिब",
+  "ipa": "benət̪i t͡ʃɒəpei sɑhɪb",
+  "ur": "بےنتیِ چَوپای ساهب",
+  "source": {
+   "sourceId": "D",
+   "gurmukhi": "dsm bwxI",
+   "unicode": "ਦਸਮ ਬਾਣੀ",
+   "english": "Dasam Bani",
+   "pageNo": 1385
+  },
+  "raag": {
+   "raagId": 63,
+   "gurmukhi": null,
+   "unicode": null,
+   "english": null,
+   "raagWithPage": null
+  },
+  "writer": {
+   "writerId": 47,
+   "gurmukhi": "gurU goibMd isMG jI",
+   "unicode": null,
+   "english": "Guru Gobind Singh Ji"
+  }
+ },
+ "verses": [
+  {
+   "header": 1,
+   "mangalPosition": null,
+   "existsSGPC": 1,
+   "existsMedium": 1,
+   "existsTaksal": 1,
+   "existsBuddhaDal": 1,
+   "paragraph": 14,
+   "verse": {
+    "verseId": 1623,
+    "verse": {
+     "gurmukhi": "<> sRI vwihgurU jI kI Pqh ]",
+     "unicode": "ੴ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ ॥"
+    },
+    "larivaar": {
+     "gurmukhi": "<>sRIvwihgurUjIkIPqh]",
+     "unicode": "ੴਸ੍ਰੀਵਾਹਿਗੁਰੂਜੀਕੀਫਤਹ॥"
+    },
+    "translation": {
+     "en": {
+      "bdb": "There is one god, Waheguroo, Victory is his."
+     },
+     "pu": {
+      "ss": {
+       "gurmukhi": null,
+       "unicode": null
+      }
+     },
+     "es": {
+      "sn": null
+     },
+     "hi": {}
+    },
+    "transliteration": {
+     "english": "ikOankaar sree vaahiguroo jee kee fateh ||",
+     "hindi": "ੴ स्री वाहिगुरू जी की फतह ॥",
+     "en": "ikOankaar sree vaahiguroo jee kee fateh ||",
+     "hi": "ੴ स्री वाहिगुरू जी की फतह ॥",
+     "ipa": "ɪk oəŋkɑɾ sɹi ʋɑhɪGʊru d͡ʒi ki fət̪əh.",
+     "ur": "اک اونکار سریِ واهگرُو جیِ کیِ پھته ۔۔"
+    },
+    "pageNo": null,
+    "lineNo": null,
+    "updated": "2020-06-11 00:19:50",
+    "visraam": {}
+   }
+  },
+  {
+   "header": 2,
+   "mangalPosition": null,
+   "existsSGPC": 1,
+   "existsMedium": 1,
+   "existsTaksal": 1,
+   "existsBuddhaDal": 1,
+   "paragraph": 15,
+   "verse": {
+    "verseId": 1624,
+    "verse": {
+     "gurmukhi": "pwiqSwhI 10 ]",
+     "unicode": "ਪਾਤਿਸ਼ਾਹੀ ੧੦ ॥"
+    },
+    "larivaar": {
+     "gurmukhi": "pwiqSwhI10]",
+     "unicode": "ਪਾਤਿਸ਼ਾਹੀ੧੦॥"
+    },
+    "translation": {
+     "en": {
+      "bdb": "Written by the Sovereign King, Guru Gobind Singh Ji"
+     },
+     "pu": {
+      "ss": {
+       "gurmukhi": null,
+       "unicode": null
+      }
+     },
+     "es": {
+      "sn": null
+     },
+     "hi": {}
+    },
+    "transliteration": {
+     "english": "paatishaahee 10 ||",
+     "hindi": "पातिशाही १० ॥",
+     "en": "paatishaahee 10 ||",
+     "hi": "पातिशाही १० ॥",
+     "ipa": "pɑt̪ɪʃɑhi 1ə0.",
+     "ur": "پاتشاهیِ ۱۰ ۔۔"
+    },
+    "pageNo": null,
+    "lineNo": null,
+    "updated": "2020-06-11 00:19:50",
+    "visraam": {}
+   }
+  },
+  {
+   "header": 2,
+   "mangalPosition": null,
+   "existsSGPC": 0,
+   "existsMedium": 0,
+   "existsTaksal": 0,
+   "existsBuddhaDal": 1,
+   "paragraph": 1,
+   "verse": {
+    "verseId": 1581,
+    "verse": {
+     "gurmukhi": "dohrw ]",
+     "unicode": "ਦੋਹਰਾ ॥"
+    },
+    "larivaar": {
+     "gurmukhi": "dohrw]",
+     "unicode": "ਦੋਹਰਾ॥"
+    },
+    "translation": {
+     "en": {
+      "bdb": ""
+     },
+     "pu": {
+      "ss": {
+       "gurmukhi": "",
+       "unicode": ""
+      },
+      "ft": {
+       "gurmukhi": "",
+       "unicode": ""
+      },
+      "bdb": {
+       "gurmukhi": "dohrw:",
+       "unicode": "ਦੋਹਰਾ:"
+      }
+     },
+     "es": {
+      "sn": ""
+     },
+     "hi": {}
+    },
+    "transliteration": {
+     "english": "dhoharaa ||",
+     "hindi": "दोहरा ॥",
+     "en": "dhoharaa ||",
+     "hi": "दोहरा ॥",
+     "ipa": "d̪ɔhərɑ.",
+     "ur": "دوهرا ۔۔"
+    },
+    "pageNo": 1385,
+    "lineNo": 139991,
+    "updated": "2026-11-17 03:25:36",
+    "visraam": {
+     "sttm": [],
+     "igurbani": [],
+     "sttm2": []
+    }
+   }
+  },
+  {
+   "header": 0,
+   "mangalPosition": null,
+   "existsSGPC": 0,
+   "existsMedium": 0,
+   "existsTaksal": 0,
+   "existsBuddhaDal": 1,
+   "paragraph": 2,
+   "verse": {
+    "verseId": 1582,
+    "verse": {
+     "gurmukhi": "mhw kwl kI srin jy pry su ley bcwie ]",
+     "unicode": "ਮਹਾ ਕਾਲ ਕੀ ਸਰਨਿ ਜੇ ਪਰੇ ਸੁ ਲਏ ਬਚਾਇ ॥"
+    },
+    "larivaar": {
+     "gurmukhi": "mhwkwlkIsrinjyprysuleybcwie]",
+     "unicode": "ਮਹਾਕਾਲਕੀਸਰਨਿਜੇਪਰੇਸੁਲਏਬਚਾਇ॥"
+    },
+    "translation": {
+     "en": {
+      "bdb": ""
+     },
+     "pu": {
+      "ss": {
+       "gurmukhi": "",
+       "unicode": ""
+      },
+      "ft": {
+       "gurmukhi": "",
+       "unicode": ""
+      },
+      "bdb": {
+       "gurmukhi": "mhw kwl dI jo Srn ivc pYNdw hY, aus nUM bcw ilAw jwdw hY।",
+       "unicode": "ਮਹਾ ਕਾਲ ਦੀ ਜੋ ਸ਼ਰਨ ਵਿਚ ਪੈਂਦਾ ਹੈ, ਉਸ ਨੂੰ ਬਚਾ ਲਿਆ ਜਾਦਾ ਹੈ।"
+      }
+     },
+     "es": {
+      "sn": ""
+     },
+     "hi": {}
+    },
+    "transliteration": {
+     "english": "mahaa kaal kee saran je pare su le bachai ||",
+     "hindi": "महा काल की सरनि जे परे सु लए बचाइ ॥",
+     "en": "mahaa kaal kee saran je pare su le bachai ||",
+     "hi": "महा काल की सरनि जे परे सु लए बचाइ ॥",
+     "ipa": "məhɑ kɑl ki sərən d͡ʒe pəre s lee bət͡ʃɑeɪ.",
+     "ur": "مها کال کیِ سرن جے پرے سُ لاے بچاا ۔۔"
+    },
+    "pageNo": 1385,
+    "lineNo": 139992,
+    "updated": "2026-11-17 03:25:36",
+    "visraam": {
+     "sttm2": [],
+     "sttm": [],
+     "igurbani": []
+    }
+   }
+  }
+ ]
+}

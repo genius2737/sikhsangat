@@ -30,7 +30,7 @@ async function fetchJson(url) {
 }
 
 // Keep in step with toVerse() in src/api/banidb.ts.
-const pick = (...v) => v.find((x) => typeof x === 'string' && x.trim().length) ?? '';
+const pick = (...v) => v.find((x) => typeof x === 'string' && x.trim().length)?.trim() ?? '';
 function toVerse(raw, i = 0) {
   const line = raw?.verse?.verseId != null || raw?.verse?.verse ? raw.verse : raw;
   const en = line?.translation?.en ?? {};
@@ -101,7 +101,8 @@ async function check(label, url, firstItems, extra) {
 
   const nitnem = nitnemIds();
   console.log(`\nNitnem ids from src/data/nitnem.ts (${nitnem.length})`);
-  if (nitnem.length !== 7) result(false, 'Nitnem list', `expected 7 entries, parsed ${nitnem.length}`);
+  // The seven Nitnem banis plus Ardas (ARDAS, kept apart in the same file).
+  if (nitnem.length !== 8) result(false, 'Nitnem list', `expected 8 entries (7 banis and Ardas), parsed ${nitnem.length}`);
   for (const b of nitnem) {
     const entry = Array.isArray(list) ? list.find((x) => x.ID === b.id) : null;
     const label = `Bani ${b.id} ${b.title}`;

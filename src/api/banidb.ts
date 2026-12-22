@@ -1,5 +1,6 @@
 // Gurbani text from the public BaniDB API (https://api.banidb.com/v2). Please credit BaniDB in the app.
-// Shapes verified against live responses on 2026-10-21; trimmed samples live in scripts/samples/.
+// Shapes verified against live responses on 2026-10-21 and again on 2026-12-22 by scripts/banidb/verify.mjs, which runs
+// this file's own functions against the live API (docs/BANIDB-VERIFY.md). Trimmed fixtures: scripts/banidb/fixtures/.
 //   /hukamnamas/today -> { date: { gregorian: {year,month,date} }, shabadIds, shabads: [{ shabadInfo: { pageNo }, verses: [line] }] }
 //   /angs/:n/G        -> { page: [line] }
 //   /banis/:id        -> { baniInfo, verses: [{ existsSGPC, existsMedium, existsTaksal, existsBuddhaDal, verse: line }] }
@@ -17,7 +18,9 @@ const BASE = 'https://api.banidb.com/v2';
 // screens have their own mapper with more fallbacks (src/sources/logic.ts).
 export type Verse = { header?: number; paragraph?: number; id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
 
-const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0) ?? '';
+// The first non-empty text, without the spaces BaniDB sometimes leaves at either end (a Punjabi meaning ending "। "),
+// as every other BaniDB mapper in the app (src/sources, src/pothi, backend) reads it. Nothing inside is changed.
+const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0)?.trim() ?? '';
 
 export function toVerse(raw: any, i = 0): Verse {
   // Bani items wrap the line one level deeper ({ verse: { verseId, verse: {...} } }); other endpoints return the line itself.
@@ -150,7 +153,9 @@ const LENGTH_FLAG: Record<BaniLength, string> = { s: 'existsSGPC', m: 'existsMed
 
 export const getBani = (id: number, length: BaniLength = 's') =>
   cached(`bani:${id}:${length}`, `${BASE}/banis/${id}?length=${length}`, (j) =>
-    // The server already filters by ?length; the flag check is a guard in case it ever stops doing so.
+    // ?length=s, m and t come back already filtered (no flags on the items). ?length=xt comes back as the full list with
+    // each item's flags (checked 2026-12-22), so this filter is what makes the Buddha Dal version: Rehras Sahib has
+    // 530 items there, 524 of them marked existsBuddhaDal.
     lines((Array.isArray(j?.verses) ? j.verses : []).filter((x: any) => x?.[LENGTH_FLAG[length]] !== 0)));
 
 // ---------- SGGS reader (app/sggs.tsx) ----------

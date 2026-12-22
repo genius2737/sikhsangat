@@ -15,7 +15,7 @@ Run `node scripts/sources/check-sources.mjs out.json` to check again (ids and co
 | Entry | BaniDB | How it is browsed | What BaniDB serves |
 |---|---|---|---|
 | Sri Guru Granth Sahib Ji | source G | the existing Guru Granth Sahib reader (`/sggs`); search hits open in the same Reader | Angs 1 to 1430 |
-| Dasam Bani | source D | page field, starting points, and its banis | pages 1 to 1428. Jaap Sahib starts on page 1, Bachittar Natak on page 39 (heading "ਅਥ ਬਚਿਤ੍ਰ ਨਾਟਕ ਗ੍ਰੰਥ ਲਿਖ੍ਯਤੇ"), Zafarnama on page 1389 (heading "ਜ਼ਫ਼ਰਨਾਮਹ"). Bachittar Natak and Zafarnama are not in `/banis`: they are offered only as pages of D. Banis with source D: 4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53 |
+| Dasam Bani | source D | page field, starting points, and its banis | pages 1 to 1428. Jaap Sahib starts on page 1, Bachittar Natak on page 39 (heading "ਅਥ ਬਚਿਤ੍ਰ ਨਾਟਕ ਗ੍ਰੰਥ ਲਿਖ੍ਯਤੇ"), Zafarnama on page 1389 (heading "ਜ਼ਫ਼ਰਨਾਮਹ"). Bachittar Natak and Zafarnama are not in `/banis`: they are offered only as pages of D. Banis with source D: 4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53 (checked 2026-12-22 on `/banis/:id` with no `?length`, as the app asks; with `?length=s` BaniDB gives Chaupai Sahib, 9, no source, see docs/BANIDB-VERIFY.md) |
 | Chandi di Vaar | bani 13 (source D) | its own entry; also in the Dasam Bani folder with Chandi Charitar (12), Bhagauti Astotar (25, 26), Jaap Sahib (4), Akal Ustat (8, 29), Shabad Hazare (3, 5) | 6 sections |
 | Banis | `/banis` | folders (below) | 104 banis |
 | Bhai Gurdas Ji Vaaran | source B | Vaaran 1 to 40 (page 0: two opening lines); pauris as sections | 41 pages |

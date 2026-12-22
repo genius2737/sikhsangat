@@ -1,4 +1,5 @@
-// BaniDB bani ids, verified against GET https://api.banidb.com/v2/banis on 2026-10-21 (see scripts/samples/banis.json).
+// BaniDB bani ids, verified against GET https://api.banidb.com/v2/banis on 2026-10-21 (see scripts/samples/banis.json),
+// and again on 2026-12-22 with line counts per length (scripts/banidb/verify.mjs, src/api/banidb.test.mjs).
 // `token` is BaniDB's own slug for the bani; scripts/check-banidb.js uses it to re-check the ids.
 // `gurmukhi` is BaniDB's `gurmukhiUni` name for the bani, unchanged; the check script compares it too.
 export const NITNEM = [
@@ -12,5 +13,5 @@ export const NITNEM = [
 ];
 
 // Ardas (feat_nitnem_ardas, on by default since 21 Dec 2026): BaniDB bani 24, the same bani Gutkas and Pothi Sahib opens, closes the day's Nitnem. Kept apart from NITNEM so the list
-// above stays the seven banis checked by scripts/check-banidb.js. The title is the usual spelling, not BaniDB's "aradhaas".
+// above stays the seven Nitnem banis; scripts/check-banidb.js checks this entry with them. The title is the usual spelling, not BaniDB's "aradhaas".
 export const ARDAS = { id: 24, token: 'ardas', title: 'Ardas', gurmukhi: 'ਅਰਦਾਸ', when: 'Night' } as const;
