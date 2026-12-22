@@ -103,6 +103,20 @@ test('unknown top-level keys are not added', () => {
 });
 test('a bad version keeps the bundled version', () => {
   assert.equal(mergeContent(bundled, { version: 'x' }).version, 0);
+  assert.equal(mergeContent(bundled, { version: Infinity }).version, 0);
+});
+test('reload: each refresh merges over the bundled copy, so what the server stopped sending goes, and the bundle is never changed', () => {
+  const snapshot = JSON.stringify(bundled);
+  const first = mergeContent(bundled, { version: 5, config: { feat_simran: 'off', tagline: 'One' }, sakhis: [{ id: 'b' }], structure: { roots: ['x'] } });
+  assert.deepEqual(first.structure, { roots: ['x'] }, 'the server\'s app structure is taken (feat_granths_regroup)');
+  const second = mergeContent(bundled, { version: 6, config: { feat_simran: 'on' }, sakhis: [] });
+  assert.equal('structure' in second, false, 'regroup switched off on the server: the structure goes on the next refresh');
+  assert.equal(second.config.tagline, undefined, 'a setting the server no longer sends is not kept from the last refresh');
+  assert.deepEqual(second.sakhis, [], 'an empty list from the server is taken as empty (every row deleted), not the bundled rows');
+  assert.equal(second.version, 6);
+  assert.equal(JSON.stringify(bundled), snapshot, 'the bundled copy is not changed by a merge');
+  assert.notEqual(first.config, bundled.config);
+  assert.equal(mergeContent(bundled, { structure: ['x'] }).structure, undefined, 'a structure that is not an object is left out');
 });
 
 // Source checks for the audit's layout and accessibility rules (M9, M10).

@@ -10,7 +10,8 @@ assert.equal(debugAsked(''), false);
 assert.equal(DEBUG, false, 'off when there is no address');
 
 // Every developer note is behind DEBUG.
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+// Line endings as in the repo (LF), so a Windows checkout with CRLF files is scanned the same way.
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const GATED = [
   'src/review/components.tsx', 'src/PreviewStamp.tsx',
   'src/library/components.tsx', 'src/library/KirtanLines.tsx', 'src/library/OpenKaraoke.tsx', 'src/library/ReaderAudio.tsx', 'src/library/SyncedText.tsx',

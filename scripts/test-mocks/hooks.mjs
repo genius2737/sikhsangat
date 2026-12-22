@@ -22,5 +22,11 @@ export async function resolve(spec, ctx, next) {
     const file = [base + '.ts', base + '.tsx', path.join(base, 'index.ts')].find((f) => fs.existsSync(f));
     if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
   }
+  // App files import their neighbours without an extension ('./reader/position'), as Metro allows: try .ts, then .tsx.
+  if ((spec.startsWith('./') || spec.startsWith('../')) && !path.extname(spec) && ctx.parentURL && ctx.parentURL.startsWith('file:')) {
+    const base = path.resolve(path.dirname(fileURLToPath(ctx.parentURL)), spec);
+    const file = [base + '.ts', base + '.tsx'].find((f) => fs.existsSync(f));
+    if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
+  }
   return next(spec, ctx);
 }

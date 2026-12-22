@@ -190,10 +190,10 @@ test('Har Rai, Har Krishan and Hargobind never take each other\'s days or places
   assert.deepEqual(gurdwarasOf(byId('g8'), two), []);
 });
 test('the historical Gurdwaras page opens the place a Guru page asked for, even with old words in its search box', () => {
-  const src = readFileSync(new URL('../../app/historic-gurdwaras.tsx', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../../app/historic-gurdwaras.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // LF as in the repo, also on a CRLF checkout
   assert.match(src, /useState<string \| null>\(typeof openId === 'string' && openId \? openId : null\)/, 'opens with that place shown');
   assert.match(src, /if \(openId && scoped\.active && !scoped\.shown\.some\(\(g\) => g\.id === openId\)\) scoped\.setQuery\(''\);\n  \}, \[openId\]\)/, 'clears a remembered search that hides it, once');
-  const guru = readFileSync(new URL('../../app/guru/[id].tsx', import.meta.url), 'utf8');
+  const guru = readFileSync(new URL('../../app/guru/[id].tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.match(guru, /pathname: '\/historic-gurdwaras', params: \{ open: p\.id \}/);
   assert.match(guru, /pathname: '\/calendar', params: \{ date: isoDay\(d\.date\) \}/);
   assert.match(guru, /useFocusEffect\(useCallback\(\(\) => \{ setSeen/, 'dates are worked out again when the page comes back into view');

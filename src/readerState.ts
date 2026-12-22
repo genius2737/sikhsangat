@@ -19,6 +19,7 @@ const DEFAULT: ReaderState = { pos: {}, read: {}, speed: SPEEDS[1] };
 let state: ReaderState = DEFAULT;
 let loaded = false;
 let loading: Promise<void> | null = null;
+let speedChosen = false; // setSpeed was called in this session (before the load finished, it wins over the saved speed)
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
@@ -30,7 +31,7 @@ export function loadReaderState(): Promise<void> {
         // Damaged entries are dropped (cleanSaved), so a bad copy on disk can't break the reader.
         const saved = cleanSaved(JSON.parse(raw));
         // Anything written before the load finished wins over what was on disk.
-        state = { ...DEFAULT, ...saved, speed: saved.speed ?? state.speed, pos: { ...saved.pos, ...state.pos }, read: { ...saved.read, ...state.read } };
+        state = { ...DEFAULT, ...saved, speed: speedChosen ? state.speed : saved.speed ?? state.speed, pos: { ...saved.pos, ...state.pos }, read: { ...saved.read, ...state.read } };
       })
       .catch(() => {})
       .finally(() => { loaded = true; emit(); });
@@ -84,6 +85,7 @@ export function markFinished(key: string) {
 }
 
 export function setSpeed(speed: number) {
+  speedChosen = true;
   update((s) => ({ ...s, speed }));
 }
 
