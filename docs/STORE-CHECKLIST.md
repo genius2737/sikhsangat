@@ -1,5 +1,9 @@
 # Store checklist (Google Play and Apple App Store)
 
+> **Out of date (23 Dec 2026):** the Data safety answers below say no data is collected except by the Gurdwara finder
+> and that there are no accounts. Since then the finder, Radio and recorder codes are on by default. Use
+> docs/release/RELEASE-CHECKLIST.md, docs/release/DATA-SAFETY.md and docs/release/PRIVACY-POLICY.md instead.
+
 Store rules change. Check each item against the Play Console and App Store Connect screens when you fill them in. The data answers below match the code as of this branch (MVP: Hukamnama, Nitnem, Simran, Sakhis; other features behind `feat_*` switches that the admin can turn on remotely).
 
 ## Before either store

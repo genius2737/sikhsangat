@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Google Play feature graphic, 1024 x 500. Paper background, the icon mark on the left, the app name and one line of
+     our own words on the right. The text uses Mukta Mahee, the app's bundled font (assets/fonts, SIL Open Font Licence):
+     install it on the computer that exports this file, or the words fall back to another sans-serif. Export as 24-bit
+     PNG or JPG with no transparency (Play's rule). Nothing important sits near the edges, where Play may crop. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <title>Sangat Saathi feature graphic</title>
+  <rect width="1024" height="500" fill="#F5EFE4"/>
+  <g transform="translate(250 250) scale(0.55) translate(-512 -512)">
+    <circle cx="512" cy="512" r="300" fill="#12303F"/>
+    <g fill="#E3C06E">
+      <circle cx="512" cy="512" r="56"/>
+      <circle cx="512" cy="322" r="26"/>
+      <circle cx="607" cy="347.46" r="26"/>
+      <circle cx="676.54" cy="417" r="26"/>
+      <circle cx="702" cy="512" r="26"/>
+      <circle cx="676.54" cy="607" r="26"/>
+      <circle cx="607" cy="676.54" r="26"/>
+      <circle cx="512" cy="702" r="26"/>
+      <circle cx="417" cy="676.54" r="26"/>
+      <circle cx="347.46" cy="607" r="26"/>
+      <circle cx="322" cy="512" r="26"/>
+      <circle cx="347.46" cy="417" r="26"/>
+      <circle cx="417" cy="347.46" r="26"/>
+    </g>
+  </g>
+  <rect x="460" y="272" width="72" height="4" fill="#BE9546"/>
+  <text x="460" y="240" fill="#12303F" font-family="'Mukta Mahee', Mukta, 'Segoe UI', Arial, sans-serif" font-size="64" font-weight="600">Sangat Saathi</text>
+  <text x="460" y="326" fill="#566878" font-family="'Mukta Mahee', Mukta, 'Segoe UI', Arial, sans-serif" font-size="30">Hukamnama, Nitnem and Simran,</text>
+  <text x="460" y="366" fill="#566878" font-family="'Mukta Mahee', Mukta, 'Segoe UI', Arial, sans-serif" font-size="30">a quiet companion every day</text>
+</svg>
