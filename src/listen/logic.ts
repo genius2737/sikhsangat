@@ -22,7 +22,7 @@ export type ListenItem = {
   license: string;
   page?: string; // library: the track's page on SikhLive.com, offered when the link is dead (vyakhya: the source's site)
   credit?: string; // library: "Source: SikhLive.com" (vyakhya: the speaker and source)
-  artistGurmukhi?: string; // library: the artist's Gurmukhi spelling, when the app owner added one
+  artistGurmukhi?: string; // library: the artist's Gurmukhi spelling, when one was added in the library
   author?: string; // library: whose bani it is (single Shabads only)
   // Radio and Kirtan rows set to open the official page that play their official stream here (feat_radio): the row,
   // so a failure to play can be counted for the dashboard (POST /api/listen/failed, backend/listenfail.js).

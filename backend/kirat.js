@@ -190,7 +190,7 @@ function cleanPost(input, { requireConsent = true, now = Date.now() } = {}) {
       if (!firstName) throw fieldError('firstName', 'Write your first name, or choose to post without a name.');
       if (!NAME_RE.test(firstName)) throw fieldError('firstName', 'Write your first name only: letters, with no spaces, digits or symbols. Or choose to post without a name.');
     }
-    if ([title, description].some((s) => EMAIL_IN_TEXT.test(s) || PHONE_IN_TEXT.test(s))) throw fieldError('description', 'Please leave phone numbers and email addresses out of an ardas request. It is shown to everyone.');
+    if ([title, description].some((s) => EMAIL_IN_TEXT.test(s) || PHONE_IN_TEXT.test(s))) throw fieldError('description', 'Please leave phone numbers and email addresses out of an ardas request. Anyone using Kirat can read it.');
     if (requireConsent && v.consent !== true) throw fieldError('consent', 'Please tick the box to agree that this request, and your first name if you gave it, can be seen by anyone using Kirat.');
     return { type: v.type, title, description, firstName, anonymous };
   }

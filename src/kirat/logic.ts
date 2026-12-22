@@ -162,7 +162,7 @@ export function draftError(d: Draft, now = Date.now()): FieldError | null {
       if (d.firstName.length > LIMITS.firstName) return { field: 'firstName', msg: `Your first name can be at most ${LIMITS.firstName} characters.` };
       if (!NAME_RE.test(first)) return { field: 'firstName', msg: 'Write your first name only: letters, with no spaces, digits or symbols. Or choose to post without a name.' };
     }
-    if ([title, desc].some((s) => EMAIL_IN_TEXT.test(s) || PHONE_IN_TEXT.test(s))) return { field: 'description', msg: 'Please leave phone numbers and email addresses out of an ardas request. It is shown to everyone.' };
+    if ([title, desc].some((s) => EMAIL_IN_TEXT.test(s) || PHONE_IN_TEXT.test(s))) return { field: 'description', msg: 'Please leave phone numbers and email addresses out of an ardas request. Anyone using Kirat can read it.' };
     if (d.consent !== true) return { field: 'consent', msg: 'Please tick the box to agree that this request, and your first name if you gave it, can be seen by anyone using Kirat.' };
     return null;
   }
