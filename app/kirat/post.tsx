@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
@@ -8,31 +8,59 @@ import { Icon } from '@/art/Icon';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, TEXT, TYPES, buildPayload, categoriesOf, draftError, emptyDraft, isType, shapeOf, type Draft, type FieldName } from '@/kirat/logic';
+import { LIMITS, TEXT, TYPES, buildPayload, categoriesOf, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, parseMineReply, parseSent, shapeOf, type Draft, type FieldName, type MineEntry } from '@/kirat/logic';
+import { addMine, loadMine, retitleMine } from '@/kirat/mine';
 
 // The Kirat post form (feat_kirat). Sends exactly the payload built in src/kirat/logic.ts. The server keeps the post
 // hidden until an admin approves it, and checks everything again; its messages are shown next to the field they name.
+// With ?edit=<id> it changes a post sent from this phone (My posts): the words load into the form, and the changed post
+// waits for approval again. The owner key for it is kept on this phone (src/kirat/mine.ts).
 export default function KiratPost() {
   const t = useTheme();
   const { on } = useContent();
-  const { type: startType } = useLocalSearchParams<{ type?: string }>();
+  const { type: startType, edit } = useLocalSearchParams<{ type?: string; edit?: string }>();
+  const editId = typeof edit === 'string' && edit ? edit : '';
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(isType(startType) ? startType : 'hiring'));
   const [error, setError] = useState<{ field: string; msg: string } | null>(null);
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
-  const title = <Stack.Screen options={{ title: TEXT.formTitle }} />;
+  const [mine, setMine] = useState<MineEntry | null>(null);
+  const [editState, setEditState] = useState<'loading' | 'ready' | 'failed' | 'gone'>(editId ? 'loading' : 'ready');
+  const enabled = on('kirat') && !!API_URL;
+  const title = <Stack.Screen options={{ title: editId ? TEXT.editTitle : TEXT.formTitle }} />;
+
+  const loadEdit = async () => {
+    setEditState('loading');
+    const entry = (await loadMine()).find((e) => e.id === editId);
+    if (!entry) { setEditState('gone'); return; }
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(`${API_URL}/api/kirat/mine`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ posts: [{ id: entry.id, key: entry.key }] }) });
+      if (!r.ok) throw new Error(String(r.status));
+      const item = parseMineReply(await r.json(), [entry.id])[0];
+      if (!item || !item.post) { setEditState('gone'); return; }
+      setMine(entry); setDraft(draftFromPost(item.post)); setEditState('ready');
+    } catch { setEditState('failed'); } finally { clearTimeout(timer); }
+  };
+  useEffect(() => { if (enabled && editId) loadEdit(); }, [enabled, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off} /></Screen>;
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer} /></Screen>;
+  const toMine = () => router.replace('/kirat/mine' as never);
+  if (editState === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.editLoading} /></Screen>;
+  if (editState === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.editFailed} action={TEXT.retry} onAction={loadEdit} /></Screen>;
+  if (editState === 'gone') return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.editGone} action={TEXT.mine} onAction={toMine} /></Screen>;
 
   if (state === 'sent') {
     return (
       <Screen>
         {title}
-        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.heading, { color: t.ink, textAlign: 'center', marginTop: 24 }]}>{TEXT.sentTitle}</Text>
-        <P style={{ textAlign: 'center', marginTop: 8 }}>{TEXT.sentBody}</P>
+        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.heading, { color: t.ink, textAlign: 'center', marginTop: 24 }]}>{editId ? TEXT.editedTitle : TEXT.sentTitle}</Text>
+        <P style={{ textAlign: 'center', marginTop: 8 }}>{editId ? TEXT.editedBody : TEXT.sentBody}</P>
         <Divider />
         <Row style={{ justifyContent: 'center' }}>
-          <Button title={TEXT.another} tone="ghost" onPress={() => { setDraft(emptyDraft(draft.type)); setState('idle'); }} />
+          {editId ? null : <Button title={TEXT.another} tone="ghost" onPress={() => { setDraft(emptyDraft(draft.type)); setState('idle'); }} />}
+          <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={toMine} />
           <Button title={TEXT.done} onPress={() => (router.canGoBack() ? router.back() : router.replace('/kirat' as never))} />
         </Row>
       </Screen>
@@ -52,11 +80,20 @@ export default function KiratPost() {
     try {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 15000);
-      const r = await fetch(`${API_URL}/api/kirat/posts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify(buildPayload(draft)) });
+      const payload = buildPayload(draft);
+      const r = editId && mine
+        ? await fetch(`${API_URL}/api/kirat/posts/${encodeURIComponent(mine.id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ ...payload, key: mine.key }) })
+        : await fetch(`${API_URL}/api/kirat/posts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify(payload) });
       clearTimeout(timer);
-      if (r.ok) { setState('sent'); return; }
       const j = await r.json().catch(() => ({}));
-      setError({ field: j.field || 'form', msg: r.status === 429 ? TEXT.limited : r.status === 503 ? TEXT.busy : r.status === 404 ? TEXT.off : j.error || TEXT.failedSend });
+      if (r.ok) {
+        // Kept on this phone so the author can change or delete the post later (My posts). A storage failure does not
+        // undo the post: it was sent and will be read.
+        if (editId && mine) await retitleMine(mine.id, payload.title, payload.type).catch(() => {});
+        else { const sent = parseSent(j); if (sent) await addMine({ ...sent, title: payload.title, type: payload.type, sentAt: Date.now() }).catch(() => {}); }
+        setState('sent'); return;
+      }
+      setError({ field: j.field || 'form', msg: r.status === 429 ? TEXT.limited : r.status === 503 ? TEXT.busy : r.status === 404 ? (editId ? TEXT.editGone : TEXT.off) : j.error || TEXT.failedSend });
     } catch {
       setError({ field: 'form', msg: TEXT.failedSend });
     }
@@ -72,7 +109,7 @@ export default function KiratPost() {
   return (
     <Screen>
       {title}
-      <P>{TEXT.formIntro}</P>
+      <P>{editId ? TEXT.editIntro : TEXT.formIntro}</P>
 
       <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.kind}</Text>
       <Row gap={8}>
@@ -170,7 +207,7 @@ export default function KiratPost() {
       {fieldError('email')}
       </>) : null}
 
-      <Text style={[type.small, { color: t.sub, marginTop: 16 }]}>{shape === 'satsang' ? `${TEXT.endsWithDate} ${TEXT.satsangNote}` : TEXT.endsIn45}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 16 }]}>{shape === 'satsang' ? `${endsNoteFor(draft.type)} ${TEXT.satsangNote}` : endsNoteFor(draft.type)}</Text>
       <Pressable
         onPress={() => set('consent')(!draft.consent)}
         accessibilityRole="checkbox"
@@ -188,7 +225,7 @@ export default function KiratPost() {
 
       {fieldError('form')}
       <View style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Button title={state === 'sending' ? TEXT.sending : TEXT.send} icon="send" onPress={send} disabled={state === 'sending'} style={{ flex: 1 }} />
+        <Button title={state === 'sending' ? TEXT.sending : editId ? TEXT.editSend : TEXT.send} icon="send" onPress={send} disabled={state === 'sending'} style={{ flex: 1 }} />
         {state === 'sending' ? <ActivityIndicator color={t.icon} /> : null}
       </View>
       <Text style={[type.small, { color: t.sub, marginTop: 16 }]}>{TEXT.safety}</Text>

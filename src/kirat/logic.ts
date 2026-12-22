@@ -209,6 +209,61 @@ export function buildPayload(d: Draft) {
   };
 }
 
+// How long a kind of post stays, as the form says it (the same rule as expiryFor in backend/kirat.js).
+export const TIMED_TYPES: readonly string[] = ['hiring', 'seeking', 'seva-offer', 'seva-request', 'ardas-request'];
+export function endsNoteFor(type: string): string {
+  if (type === 'satsang') return TEXT.endsWithDate;
+  return TIMED_TYPES.includes(type) ? TEXT.endsIn45 : TEXT.staysUntilDeleted;
+}
+
+// ---------- the author's own posts (no account: a key kept on this phone) ----------
+// What the phone keeps for each post it sent: the post's id and the owner key the server gave once, with its title to
+// show while offline. Kept by src/kirat/mine.ts; nothing here is ever sent anywhere but back to the Kirat server.
+export type MineEntry = { id: string; key: string; title: string; type: string; sentAt: number };
+export const MINE_MAX = 30;
+const KEY_RE = /^[0-9a-f]{48}$/;
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+export function parseMineEntries(v: unknown): MineEntry[] {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>();
+  const out: MineEntry[] = [];
+  for (const x of v) {
+    if (!x || typeof x !== 'object') continue;
+    const e = x as Record<string, unknown>;
+    if (typeof e.id !== 'string' || !ID_RE.test(e.id) || typeof e.key !== 'string' || !KEY_RE.test(e.key) || seen.has(e.id)) continue;
+    seen.add(e.id);
+    out.push({ id: e.id, key: e.key, title: plainText(e.title, LIMITS.title), type: isType(e.type) ? e.type : '', sentAt: typeof e.sentAt === 'number' && Number.isFinite(e.sentAt) ? e.sentAt : 0 });
+  }
+  return out.slice(0, MINE_MAX);
+}
+// The answer to a new post: its id and owner key, or null if the server did not give them (an older server).
+export function parseSent(j: any): { id: string; key: string } | null {
+  return j && typeof j.id === 'string' && ID_RE.test(j.id) && typeof j.ownerKey === 'string' && KEY_RE.test(j.ownerKey) ? { id: j.id, key: j.ownerKey } : null;
+}
+// Adds a sent post to the front of the kept list (newest first, at most MINE_MAX).
+export const addEntry = (list: MineEntry[], e: MineEntry): MineEntry[] => [e, ...list.filter((x) => x.id !== e.id)].slice(0, MINE_MAX);
+
+export type MineState = 'waiting' | 'public' | 'ended' | 'not-approved' | 'gone';
+const MINE_STATES: readonly MineState[] = ['waiting', 'public', 'ended', 'not-approved', 'gone'];
+export type MineItem = { id: string; state: MineState; post: Post | null };
+// The server's answer to POST /api/kirat/mine, for the ids asked about. An id the server did not answer for is left out.
+export function parseMineReply(j: any, asked: string[]): MineItem[] {
+  const items = Array.isArray(j?.items) ? j.items : [];
+  const out: MineItem[] = [];
+  for (const id of asked) {
+    const x = items.find((i: any) => i && i.id === id);
+    if (!x || !MINE_STATES.includes(x.state)) continue;
+    const post = x.state === 'gone' ? null : parsePost(x.post);
+    out.push({ id, state: post || x.state === 'gone' ? x.state : 'gone', post });
+  }
+  return out;
+}
+export const stateText = (s: MineState): string => TEXT.mineStates[s];
+// A post's words back in the form, to change them. The consent box starts empty: it is ticked again for the new words.
+export function draftFromPost(p: Post): Draft {
+  return { ...emptyDraft(p.type), title: p.title, description: p.description, category: p.category, city: p.city, country: p.country, contactName: p.contactName, phone: p.phone, whatsapp: p.whatsapp, email: p.email, venue: p.venue, startsOn: p.startsOn, startTime: p.startTime, firstName: p.firstName, anonymous: p.anonymous, consent: false };
+}
+
 // ---------- reading posts from the server ----------
 export type Post = {
   id: string; type: TypeId; tab: TabId; title: string; description: string; category: string; city: string; country: string;
@@ -355,7 +410,37 @@ export const TEXT = {
   startTime: 'Time (optional)',
   startTimeHint: 'On a 24-hour clock, for example 18:30.',
   endsWithDate: 'This post is shown until the day of the satsang has passed.',
-  endsIn45: 'This post is shown for 45 days.',
+  endsIn45: 'This post is shown for 45 days from its approval.',
+  staysUntilDeleted: 'This post stays until you delete it in My posts, or until it is taken down.',
+  // The author's own posts
+  mine: 'My posts',
+  mineIntro: 'Posts sent from this phone. You can change or delete them here. A changed post is read again before it is shown.',
+  mineEmpty: 'Posts you send from this phone show here, so you can change or delete them later.',
+  mineLoading: 'Loading your posts…',
+  mineFailed: 'Your posts could not be loaded. Please check your connection and try again.',
+  mineKeyNote: 'This phone keeps a private key for each post you send. If you remove the app or clear its data, you can no longer change or delete those posts here; use Report on the post to ask for it to be taken down.',
+  mineStates: { waiting: 'Waiting for approval', public: 'Public', ended: 'Ended', 'not-approved': 'Not approved', gone: 'No longer on Kirat' },
+  mineStateNote: { waiting: 'It is read by a person before it is shown.', public: 'Anyone using Kirat can see it.', ended: 'It is no longer shown. Change it to send it again for approval.', 'not-approved': 'It was not approved, so it is not shown. You can change it and send it again.', gone: 'It has been deleted or has ended long ago.' },
+  open: 'Open',
+  change: 'Change',
+  remove: 'Remove from this list',
+  delete: 'Delete',
+  deleteAsk: 'Delete this post for good? This cannot be undone.',
+  deleteYes: 'Yes, delete it',
+  cancel: 'Cancel',
+  deleting: 'Deleting…',
+  deleted: 'Your post has been deleted.',
+  deleteFailed: 'The post could not be deleted. Please check your connection and try again.',
+  editTitle: 'Change your post',
+  editIntro: 'Your changes are read by a person before the post is shown again. Until then it is hidden.',
+  editLoading: 'Loading your post…',
+  editFailed: 'Your post could not be loaded. Please check your connection and try again.',
+  editGone: 'This post is not there any more, so it cannot be changed.',
+  editSend: 'Send changes for approval',
+  editedTitle: 'Changes sent',
+  editedBody: 'Your changes have been received. The post is hidden until it has been read and approved again.',
+  viewsLimited: 'You have opened a lot of posts in a short time. Please try again a little later.',
+  moreFailed: 'More posts could not be loaded. Please check your connection and try again.',
   emptyFiltered: 'No post matches. Try other words, or clear the city and category.',
   clear: 'Clear filters',
   count: (n: number, shown: number) => (n === shown ? (n === 1 ? '1 post' : `${n} posts`) : `Showing ${shown} of ${n} posts`),

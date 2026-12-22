@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { Button, Card, GText, P, Pill, Screen, type, typo, useTheme } from '@/ui';
+import { Button, Card, GText, P, Pill, Row, Screen, type, typo, useTheme } from '@/ui';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { ScrollRow } from '@/ScrollRow';
@@ -41,6 +41,7 @@ export default function Kirat() {
   const [list, setList] = useState<Listing>(EMPTY);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [more, setMore] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
   const seq = useRef(0);
   const enabled = on('kirat') && !!API_URL;
 
@@ -49,6 +50,7 @@ export default function Kirat() {
 
   const load = useCallback(async (offset: number) => {
     const mine = ++seq.current;
+    setMoreFailed(false);
     if (offset === 0) setState('loading'); else setMore(true);
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 15000);
@@ -60,7 +62,9 @@ export default function Kirat() {
       setList((old) => (offset === 0 ? next : { ...next, items: [...old.items, ...next.items.filter((p) => !old.items.some((o) => o.id === p.id))] }));
       setState('ready');
     } catch {
-      if (mine === seq.current) { if (offset === 0) setState('failed'); }
+      // A first page that fails clears the old list, so posts from other filters are never shown under the error;
+      // a later page that fails says so next to Show more and keeps what is already shown.
+      if (mine === seq.current) { if (offset === 0) { setList(EMPTY); setState('failed'); } else setMoreFailed(true); }
     } finally { clearTimeout(timer); if (mine === seq.current) setMore(false); }
   }, [tab, kind, category, city, q]);
 
@@ -85,9 +89,10 @@ export default function Kirat() {
         <Text accessibilityRole="header" style={[type.label, { color: t.sub }]}>{SUBTITLE}</Text>
       </View>
       <P muted>{TEXT.intro}</P>
-      <View style={{ marginTop: 14 }}>
+      <Row style={{ marginTop: 14 }}>
         <Button title={TEXT.post} icon="add" onPress={post} />
-      </View>
+        <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={() => router.push('/kirat/mine' as never)} />
+      </Row>
 
       <Tabs items={TABS.map((x) => ({ key: x.id, label: x.label }))} value={tab} onChange={changeTab} style={{ marginTop: 20 }} />
 
@@ -134,7 +139,8 @@ export default function Kirat() {
         <>
           <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginTop: 12 }]}>{TEXT.count(list.total, list.items.length)}</Text>
           {list.items.map((p) => <PostCard key={p.id} post={p} />)}
-          {list.items.length < list.total ? <View style={{ marginTop: 16 }}><Button title={more ? TEXT.loading : TEXT.more} tone="ghost" disabled={more} onPress={() => load(list.items.length)} /></View> : null}
+          {moreFailed ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 12 }]}>{TEXT.moreFailed}</Text> : null}
+          {list.items.length < list.total ? <View style={{ marginTop: 16 }}><Button title={more ? TEXT.loading : moreFailed ? TEXT.retry : TEXT.more} tone="ghost" disabled={more} onPress={() => load(list.items.length)} /></View> : null}
         </>
       ) : null}
     </Screen>

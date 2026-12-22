@@ -17,7 +17,7 @@ export default function KiratPost() {
   const { on } = useContent();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [post, setPost] = useState<Post | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'gone' | 'failed'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'gone' | 'failed' | 'limited'>('loading');
   const [copied, setCopied] = useState('');
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState<ReasonId | ''>('');
@@ -33,6 +33,7 @@ export default function KiratPost() {
     try {
       const r = await fetch(`${API_URL}/api/kirat/posts/${encodeURIComponent(String(id || ''))}`, { signal: ctl.signal });
       if (r.status === 404) { setState('gone'); return; }
+      if (r.status === 429) { setState('limited'); return; } // posts with their contact are opened at most 120 an hour
       const p = r.ok ? parsePost(await r.json()) : null;
       if (!p) throw new Error('bad');
       setPost(p); setState('ready');
@@ -44,6 +45,7 @@ export default function KiratPost() {
   if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off} /></Screen>;
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer} /></Screen>;
   if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.loading} /></Screen>;
+  if (state === 'limited') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.viewsLimited} action={TEXT.retry} onAction={load} /></Screen>;
   if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.failed} action={TEXT.retry} onAction={load} /></Screen>;
   if (state === 'gone' || !post) return <Screen>{title}<StateNote art={EmptySearch} body={TEXT.gone} action="Back to Kirat" onAction={() => (router.canGoBack() ? router.back() : router.replace('/kirat' as never))} /></Screen>;
 

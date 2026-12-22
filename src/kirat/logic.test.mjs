@@ -213,4 +213,76 @@ test('no money anywhere: the words and screens have no donation, payment or book
   assert.ok(/shape !== 'ardas' \? \(<>/.test(post), 'the contact block is only for kinds that have contact');
 });
 
+// ---- quality check (docs/KIRAT-QA.md) ----
+test('the form says how long each kind stays, exactly as the server ends it (businesses were told 45 days)', () => {
+  const now = Date.UTC(2027, 0, 1);
+  for (const x of L.TYPES) {
+    const ends = B.expiryFor(x.id, now, { startsOn: '2027-01-15' });
+    const note = L.endsNoteFor(x.id);
+    if (x.id === 'satsang') assert.equal(note, L.TEXT.endsWithDate);
+    else if (ends === now + 45 * 24 * 3600 * 1000) assert.ok(/45 days/.test(note), x.id);
+    else { assert.equal(ends, 0, x.id); assert.ok(!/45 days/.test(note) && /delete it in My posts/.test(note), x.id); }
+  }
+  const post = read('app/kirat/post.tsx');
+  assert.ok(/endsNoteFor\(draft\.type\)/.test(post) && !/: TEXT\.endsIn45\}/.test(post), 'the form uses endsNoteFor, not one sentence for every kind');
+});
+
+test('the keys kept on the phone: only well-formed entries, newest first, at most 30, one per post', () => {
+  const k = 'a'.repeat(48);
+  const list = L.parseMineEntries([{ id: 'p1', key: k, title: '<b>T</b>', type: 'hiring', sentAt: 5 }, { id: 'p1', key: k }, { id: 'p2', key: 'short' }, { id: 'bad id!', key: k }, null, 'x', { id: 'p3', key: k, type: 'nope' }]);
+  assert.deepEqual(list.map((e) => e.id), ['p1', 'p3']);
+  assert.equal(list[0].title, 'T'); assert.equal(list[1].type, ''); assert.equal(list[1].sentAt, 0);
+  assert.deepEqual(L.parseMineEntries({}), []);
+  let many = [];
+  for (let i = 0; i < 40; i++) many = L.addEntry(many, { id: 'p' + i, key: k, title: 't', type: 'hiring', sentAt: i });
+  assert.equal(many.length, L.MINE_MAX); assert.equal(many[0].id, 'p39');
+  assert.equal(L.addEntry(many, { ...many[5], title: 'again' })[0].title, 'again');
+  assert.equal(L.addEntry(many, { ...many[5] }).length, L.MINE_MAX);
+  assert.deepEqual(L.parseSent({ ok: true, id: 'ab12', ownerKey: k }), { id: 'ab12', key: k });
+  assert.equal(L.parseSent({ ok: true }), null); assert.equal(L.parseSent({ id: 'ab12', ownerKey: 'nope' }), null); assert.equal(L.parseSent(null), null);
+  assert.equal(L.MINE_MAX, 30);
+});
+
+test('My posts reads the server\'s answer: each state in words, a missing or broken post counts as gone', () => {
+  const now = Date.now();
+  const stored = { id: 'p1', type: 'business', title: 'Kaur Tailoring', description: 'Alterations and suits.', category: 'beauty', city: 'Brampton', country: 'Canada', contactName: 'Simran', phone: '+1 905 555 0147', whatsapp: '', email: '', status: 'approved', approvedAt: now, expiresAt: 0 };
+  const items = L.parseMineReply({ items: [{ id: 'p1', state: 'public', post: B.publicPost(stored) }, { id: 'p2', state: 'gone' }, { id: 'p3', state: 'waiting', post: { junk: 1 } }, { id: 'p4', state: 'weird' }] }, ['p1', 'p2', 'p3', 'p4', 'p5']);
+  assert.deepEqual(items.map((x) => [x.id, x.state]), [['p1', 'public'], ['p2', 'gone'], ['p3', 'gone']]);
+  assert.equal(items[0].post.phone, '+1 905 555 0147');
+  for (const s of ['waiting', 'public', 'ended', 'not-approved', 'gone']) { assert.ok(L.stateText(s).length > 3, s); assert.ok(L.TEXT.mineStateNote[s].length > 15, s); }
+  // Changing a post: the form gets its words back, the consent box must be ticked again, and the server accepts it.
+  const d = L.draftFromPost(items[0].post);
+  assert.equal(d.consent, false); assert.equal(d.phone, '+1 905 555 0147'); assert.equal(d.category, 'beauty');
+  assert.equal(L.draftError(d).field, 'consent');
+  assert.doesNotThrow(() => B.cleanPost(L.buildPayload({ ...d, consent: true })));
+  const ardas = L.parsePost(B.publicPost({ id: 'a1', type: 'ardas-request', title: 'Ardas for my mother', description: 'Please join in an ardas.', firstName: 'Harpreet', anonymous: false, approvedAt: now, expiresAt: now + 1 }));
+  assert.equal(L.draftError({ ...L.draftFromPost(ardas), consent: true }), null);
+});
+
+test('the screens: My posts, the form\'s edit mode, and list errors that never show the wrong posts', () => {
+  const mine = read('app/kirat/mine.tsx');
+  assert.ok(!/\bTextInput\b|Linking|window\.open|Alert\.alert/.test(mine) && !/\p{Emoji_Presentation}/u.test(mine) && /on\('kirat'\)/.test(mine));
+  assert.ok(/\/api\/kirat\/mine/.test(mine) && /\/delete`/.test(mine) && /deleteAsk/.test(mine) && /dropMine/.test(mine) && /edit: e\.id/.test(mine), 'My posts lists, asks before deleting, deletes, forgets and opens the form to change');
+  assert.ok(/mineEmpty/.test(mine) && /mineFailed/.test(mine) && /mineLoading/.test(mine), 'My posts has its empty, error and loading states');
+  const post = read('app/kirat/post.tsx');
+  assert.ok(/method: 'PUT'/.test(post) && /key: mine\.key/.test(post) && /addMine\(/.test(post) && /parseSent\(j\)/.test(post) && /draftFromPost/.test(post), 'the form keeps the key of a new post and sends it back to change one');
+  assert.ok(/editLoading/.test(post) && /editFailed/.test(post) && /editGone/.test(post), 'the edit mode has its loading, error and gone states');
+  const store = read('src/kirat/mine.ts');
+  assert.ok(/AsyncStorage/.test(store) && !/fetch\(/.test(store), 'the keys stay on the phone: the store sends nothing');
+  const index = read('app/kirat/index.tsx');
+  assert.ok(/setList\(EMPTY\); setState\('failed'\)/.test(index) && /setMoreFailed\(true\)/.test(index) && /TEXT\.moreFailed/.test(index), 'a failed first page clears old posts; a failed next page says so');
+  assert.ok(/\/kirat\/mine/.test(index), 'Kirat links to My posts');
+  assert.ok(/status === 429/.test(read('app/kirat/[id].tsx')) && /viewsLimited/.test(read('app/kirat/[id].tsx')), 'the post screen explains the view limit');
+  assert.ok(read('app/_layout.tsx').includes('name="kirat/mine"'));
+});
+
+test('a list item from the server has no contact; the post screen gets it from the post itself', () => {
+  const p = { id: 'x1', type: 'hiring', title: 'Cook', description: 'Weekend cook.', category: 'food', city: 'Surrey', country: 'Canada', contactName: '', phone: '+1 604 555 0123', whatsapp: '', email: 'a@b.co', status: 'approved', approvedAt: 1, expiresAt: 2 };
+  const item = L.parseListing({ items: [B.listItem(p)], total: 1 }).items[0];
+  assert.equal(item.phone, ''); assert.equal(item.email, ''); assert.deepEqual(L.contactRows(item), []);
+  assert.ok(!/604|a@b/.test(JSON.stringify(B.listItem(p))));
+  assert.equal(L.parsePost(B.publicPost(p)).phone, '+1 604 555 0123');
+  assert.ok(!/contactRows|phone/.test(read('app/kirat/index.tsx')), 'the list screen never shows a contact');
+});
+
 console.log(`\nkirat (app): ${n} groups passed`);
