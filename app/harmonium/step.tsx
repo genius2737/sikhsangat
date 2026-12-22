@@ -16,6 +16,8 @@ import {
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { big, CheckList, Gurmukhi, HarmoniumDrawing, KeyDrawing, PumpPad, TaalPad, useDemo, WordsBox } from '@/harmonium/tutor';
 import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { chapterName } from '@/devnotes/logic';
 
 // One numbered step of Start here: learn (explanation, drawing, Listen), Now you try (the next key glows, gentle
 // hints, never a fail screen), then a one-line recap. Back, Repeat and Quick reminder are on every step.
@@ -50,6 +52,7 @@ function Step() {
 type Phase = 'learn' | 'try' | 'recap';
 
 function StepBody({ step, n }: { step: CourseStep; n: number }) {
+  const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const t = useTheme();
   const { state, stepDone } = useHarmonium();
   const { x, f } = useFeel();
@@ -179,7 +182,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const body = (
     <>
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, fontSize: big(x, 30), lineHeight: big(x, 38) }]}>{step.title}</Text>
-      <Text style={[type.small, { color: t.sub, fontSize: big(x, 14) }]}>{`Step ${n} of ${COURSE.length} · ${step.chapter} ${chapter?.title ?? ''}`}</Text>
+      <Text style={[type.small, { color: t.sub, fontSize: big(x, 14) }]}>{`Step ${n} of ${COURSE.length} · ${chapterName(step.chapter, hideDev)} ${chapter?.title ?? ''}`}</Text>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
         <Pill label="Back" icon="arrow-back" onPress={() => go(prev)} accessibilityLabel={prev ? `Back to step ${n - 1}: ${prev.title}` : 'Back to Start here'} />

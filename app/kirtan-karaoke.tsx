@@ -6,6 +6,8 @@ import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { karaokeGrade } from '@/devnotes/logic';
 import { useListen } from '@/listen/PlayerProvider';
 import NowPlaying from '@/listen/NowPlaying';
 import { useKirtanLang, useKirtanLibrary } from '@/kirtanlibrary/hooks';
@@ -29,6 +31,7 @@ const FILTER = { raga: '', ragi: '', source: '', q: '', karaoke: true };
 
 export default function KirtanKaraoke() {
   const { on } = useContent();
+  const hideDev = useHideDevNotes(); // no bare grade letter on release
   const t = useTheme();
   const { item } = useListen();
   const [lang] = useKirtanLang();
@@ -80,7 +83,7 @@ export default function KirtanKaraoke() {
             const cur = item?.key === toPlayerItem(e).key;
             return (
               <ListItem key={e.id} icon="mic-outline" label={e.title} a11y={`Sing ${e.title}, ${e.ragi}`}
-                detail={[cur ? 'Playing now' : '', e.ragi, e.backing && on('sing_backing') ? 'Music only ready' : '', `Line timing, grade ${e.karaoke}`].filter(Boolean).join(' · ')}
+                detail={[cur ? 'Playing now' : '', e.ragi, e.backing && on('sing_backing') ? 'Music only ready' : '', karaokeGrade(String(e.karaoke), hideDev)].filter(Boolean).join(' · ')}
                 onPress={() => sing(e)} />
             );
           })}

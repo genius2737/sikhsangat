@@ -543,6 +543,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_keep_awake', label: 'Feature: Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings)', type: 'select', options: ['on', 'off'] },
   // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
   { key: 'feat_preview_stamp', label: 'Feature: Preview build line ("Built ..., commit ..." at the foot of the app and this dashboard; preview server only)', type: 'select', options: ['on', 'off'] },
+  // Release (docs/DEV-NOTES.md): developer notes hidden even with ?debug=1; codes, letters and file names read as plain words.
+  { key: 'feat_hide_dev_notes', label: 'Feature: Hide developer notes (for release: no review, timing, native speaker, source code, folder or file name notes in the app, even with ?debug=1)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_parity', label: 'Feature: Admin parity (this dashboard: Kirtan library search, grade and sort; search on long tables; Hide / Show for tracks and rows)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool

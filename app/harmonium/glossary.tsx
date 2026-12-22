@@ -9,6 +9,7 @@ import { COURSE_MORE, GLOSSARY, PA_REVIEW, SWARA_PA } from '@/harmonium/course';
 import { useCourse, useFeel } from '@/harmonium/hooks';
 import { big } from '@/harmonium/tutor';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // Every word Start here uses, in plain English, in the order a learner meets them.
 export default function GlossaryScreen() {
@@ -16,6 +17,7 @@ export default function GlossaryScreen() {
 }
 
 function Glossary() {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { x } = useFeel();
   const look = useLook(x);
@@ -49,7 +51,7 @@ function Glossary() {
           ))}
         </View>
       </View>
-      {DEBUG ? <P muted style={{ fontSize: big(x, 14) }}>{`Punjabi words: ${PA_REVIEW} by a Punjabi speaker.`}</P> : null}
+      {(DEBUG && !hideDev) ? <P muted style={{ fontSize: big(x, 14) }}>{`Punjabi words: ${PA_REVIEW} by a Punjabi speaker.`}</P> : null}
     </Screen>
   );
 }

@@ -27,6 +27,7 @@ import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 import { openLink } from '@/links/open';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { isDeadHere } from '@/links/useWebDead';
 
 // One row of a long list: on the page, between hairlines (the FlatList form of ListGroup).
@@ -53,6 +54,7 @@ function IconButton({ icon, label, onPress, color, busy, mark }: { icon: IconNam
 // Title, artist, the grey source line with "Open original page", play/pause and Save for offline.
 // `queue` is the album (or saved list) the track belongs to, for next/previous; leave it out for single tracks.
 export function TrackRow({ track, queue, index, first, last, showArtist = true }: { track: LibraryTrack; queue?: LibraryTrack[]; index: number; first: boolean; last: boolean; showArtist?: boolean }) {
+  const hideDev = useHideDevNotes();
   const { on } = useContent();
   const t = useTheme();
   const { item: current, phase, play, playList, toggle, stop } = useListen();
@@ -125,7 +127,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
             <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Sing karaoke</Text>
           </Pressable>
         ) : null}
-        {DEBUG && track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
+        {(DEBUG && !hideDev) && track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
         {pageShown(track.page) ? (
           <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${shownTitle} on SikhLive.com`}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>

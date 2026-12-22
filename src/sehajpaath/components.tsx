@@ -11,16 +11,18 @@ import type { ListenItem } from '@/listen/logic';
 import data from '@/data/seed/sehaj_mehnga.json';
 import { LICENCE, SOURCE_FOLDER, TEXT, TITLE, angHref, angLabel, cleanTracks, listenItem, sharedAngs, tracksForAng, type Track } from './logic';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 export const TRACKS = cleanTracks(data);
 // The whole paath in order, so Next and Previous move through it.
 const ITEMS = TRACKS.map((t) => listenItem(API_URL, t)).filter((x): x is ListenItem => !!x);
 
 export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void }) {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { item, phase, playList, toggle } = useListen();
   const shared = sharedAngs(TRACKS, track);
-  const detail = [angLabel(track), track.duration, DEBUG && track.timing].filter(Boolean).join(' · ');
+  const detail = [angLabel(track), track.duration, (DEBUG && !hideDev) && track.timing].filter(Boolean).join(' · ');
   const index = ITEMS.findIndex((x) => x.title === track.original_name);
   const mine = index >= 0 && item?.key === ITEMS[index].key;
   const playing = mine && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
@@ -53,6 +55,7 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
 // Under an Ang's heading in the reader: the recording that reads it, or both on a shared boundary Ang. Folded behind
 // one button, so the Gurbani stays at the top of the page; `flat` when it already sits inside a fold.
 export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: number) => void; flat?: boolean }) {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const [open, setOpen] = useState(false);
   const tracks = tracksForAng(TRACKS, ang);
@@ -69,7 +72,7 @@ export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: numb
         <>
           <Text accessibilityRole="header" style={[typo('label', TITLE), { color: t.sub }]}>{TITLE}</Text>
           <ListGroup>{tracks.map((x) => <TrackRow key={x.no} track={x} onAng={() => onGo(x.angFrom)} />)}</ListGroup>
-          <Text style={[type.small, { color: t.sub }]}>{DEBUG ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
+          <Text style={[type.small, { color: t.sub }]}>{(DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
         </>
       ) : null}
     </View>

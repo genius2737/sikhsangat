@@ -7,6 +7,8 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { ListGroup, MIN_TOUCH, radius, SectionTitle, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { plainFileTitle } from '@/devnotes/logic';
 import { cleanLocal, clock, filterLocal, listenItem, LOCAL_TEXT as L, type LocalTrack } from './local';
 
 export function LocalRecordings() {
@@ -26,8 +28,11 @@ export function LocalRecordings() {
       .catch(() => { if (live) setState('error'); });
     return () => { live = false; };
   }, [enabled, online]);
-  const items = useMemo(() => tracks.map((x) => listenItem(API_URL, x)).filter((x): x is NonNullable<typeof x> => !!x), [tracks]);
-  const shown = useMemo(() => filterLocal(tracks, q), [tracks, q]);
+  // Hide developer notes: a row with no title shows its file name; on release it reads as words ("Asa di Vaar 01").
+  const hideDev = useHideDevNotes();
+  const named = useMemo(() => tracks.map((x) => ({ ...x, title: plainFileTitle(x.title, hideDev) })), [tracks, hideDev]);
+  const items = useMemo(() => named.map((x) => listenItem(API_URL, x)).filter((x): x is NonNullable<typeof x> => !!x), [named]);
+  const shown = useMemo(() => filterLocal(named, q), [named, q]);
   if (!enabled) return null;
   if (state === 'ready' && !tracks.length) return null; // nothing approved: the screen is exactly as before
   const failed = item?.kind === 'amritvela' && phase === 'error';

@@ -1,0 +1,6 @@
+# Needs a human: Hide developer notes (feat_hide_dev_notes)
+
+See docs/DEV-NOTES.md for what the switch does.
+
+1. **Punjabi and Hindi reader.** With the switch on, the Granths tiles drop the bare code letter from the source lines, for example "BaniDB ਸਰੋਤ D: ਪੰਨੇ 1 ਤੋਂ 1428, ..." becomes "BaniDB ਸਰੋਤ: ਪੰਨੇ 1 ਤੋਂ 1428, ...", and "BaniDB ਸਰੋਤ R, ਅਤੇ BaniDB ਦੇ ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ" becomes "BaniDB ਸਰੋਤ, ਅਤੇ BaniDB ਦੇ ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ" (Hindi the same with स्रोत). Only the Latin letter was taken out; no word was written. Please check that these still read naturally, in src/sources/strings.ts (en, pa, hi: `dasamDetail`, `bhaiGurdasDetail`, `bhaiGurdasSinghDetail`, `rehitDetail`). The English "BaniDB source, and the Rehat Maryada texts BaniDB serves" may also want better wording from the owner.
+2. **Real phone.** Turn the switch on in the dashboard (App settings, Hide developer notes) and open, with and without `?debug=1` on the website: Search (source chips show names), Granths (tiles and a source page), a section waiting for review on the preview build (still shown on preview, but with no "Preview only: waiting for review" banner), Learn Harmonium (Chapter 11, not H11), Kirtan karaoke (no "grade A"), Amritvela local recordings, Affirmations settings. Check that nothing else moved.

@@ -21,6 +21,7 @@ import { closeInPage } from '@/inpage/store';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { RoutineCard } from '@/amritvela/RoutineCard';
 
 // Amritvela Trust: watch the trust's own YouTube channel here, in YouTube's official embedded player.
@@ -29,6 +30,7 @@ import { RoutineCard } from '@/amritvela/RoutineCard';
 // Nothing on this screen leaves the app (owner, 30 Nov 2026): "More from the trust" plays each channel or album in its
 // provider's official player inside the app (src/links/embed.ts), and there is no YouTube, SoundCloud or store button.
 export default function Amritvela() {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
   const [mode, setMode] = useState<PlayerMode>('idle');
@@ -122,7 +124,7 @@ export default function Amritvela() {
           {sound === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={() => { closeInPage(); setSound('loading'); }} style={{ minHeight: 56 }} /> : null}
         </>
       )}
-      <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{DEBUG ? `${SOUND_TEXT.credit} ${SOUND_TEXT.reported}` : SOUND_TEXT.credit}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{(DEBUG && !hideDev) ? `${SOUND_TEXT.credit} ${SOUND_TEXT.reported}` : SOUND_TEXT.credit}</Text>
 
       <LocalRecordings />
 

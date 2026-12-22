@@ -30,6 +30,7 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { isDeadHere } from '@/links/useWebDead';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // The items the app may show (server rows, or the bundled seed when offline).
 export function useVyakhyaItems() {
@@ -53,6 +54,7 @@ export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic
 }
 
 function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string }) {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
   const all = useVyakhyaItems();
@@ -146,7 +148,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                   <Ionicons name={now && listen.phase === 'playing' ? 'volume-high' : 'play-outline'} size={20} color={now ? t.accent : t.onNavy} />
                   <View style={{ flex: 1 }}>
                     <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={2}>{it.title}</Text>
-                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{`${creditLine(it)}${left ? ` · ${TEXT.resumeAt} ${clock(left)}` : ''}${DEBUG && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
+                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{`${creditLine(it)}${left ? ` · ${TEXT.resumeAt} ${clock(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
                   </View>
                 </Pressable>
               );

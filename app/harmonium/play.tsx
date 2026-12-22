@@ -10,6 +10,8 @@ import { Bellows, DroneControls, HarmoniumGate, NotationView, TaalGuide } from '
 import { useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, taalOf } from '@/harmonium/logic';
 import { useShabads } from '@/harmonium/useShabads';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { chapterName } from '@/devnotes/logic';
 import { shabadPiece } from '@/harmonium/shabads';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 
@@ -39,6 +41,7 @@ function Play() {
 }
 
 function PlayPiece({ piece }: { piece: PlayablePiece }) {
+  const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const t = useTheme();
   const data = useHarmoniumData();
   const { state, played } = useHarmonium();
@@ -163,7 +166,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
           {match.timed ? <P style={{ fontSize: 15 * s }}>{`${match.onTime} of ${match.timed} notes near the beat.`}</P> : null}
           <View style={{ gap: 10, marginTop: 8 }}>
             <Button title="Play again" icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />
-            {lesson ? <Button title={`Back to ${lesson.code}`} tone="ghost" onPress={() => router.back()} /> : null}
+            {lesson ? <Button title={`Back to ${chapterName(lesson.code, hideDev)}`} tone="ghost" onPress={() => router.back()} /> : null}
             {piece.shabadId ? <Button title="Back to the shabad" tone="ghost" onPress={() => router.back()} /> : null}
           </View>
         </View>
