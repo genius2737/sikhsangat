@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, type, typo, useTheme } from '@/ui';
+import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, latinText, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
@@ -22,6 +22,9 @@ import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
+
+// A Hindi headline at 18 px keeps typo()'s Devanagari room (1.7) for its vowel signs, as a Gurmukhi one keeps GURMUKHI_LINE.
+const HINDI_LINE_18 = Math.round(18 * 1.7);
 
 async function load(): Promise<News | null> {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
@@ -175,7 +178,7 @@ export default function NewsScreen() {
                 return (
                   <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={i.own ? T.opensOwn : news.sikh ? T.readFullHint(i.sourceName) : T.opensSite(i.sourceName)}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 6, paddingVertical: 16, backgroundColor: pressed ? t.sand : 'transparent' })}>
-                    <Text style={[typo('heading', i.title), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : 26 }]}>{i.title}</Text>
+                    <Text style={[typo('heading', i.title), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : latinText(i.title) ? 26 : HINDI_LINE_18 }]}>{i.title}</Text>
                     {i.snippet ? <Text numberOfLines={2} style={[typo('small', i.snippet), { color: t.sub, marginTop: 4 }]}>{i.snippet}</Text> : null}
                     <Text style={[type.small, { color: t.icon, marginTop: 6, fontFamily: fonts.medium }]}>{[i.sourceName, when].filter(Boolean).join(' · ')}</Text>
                     {news.sikh ? <Text style={[type.small, { color: t.ink, marginTop: 6, fontFamily: fonts.bold }]}>{T.readFull}</Text> : null}

@@ -32,6 +32,16 @@ ok(!rel('ਸਿੱਖਿਆ ਮੰਤਰੀ ਨੇ ਸਕੂਲਾਂ ਦਾ ਦ
 ok(rel('ਸਿੱਖ ਸੰਗਤ ਨੇ ਸੇਵਾ ਕੀਤੀ').pass && rel('ਸਿੱਖਾਂ ਦੀ ਮੰਗ').pass && rel('ਸਿੱਖੀ ਦਾ ਪ੍ਰਚਾਰ').pass && rel('ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਲੰਗਰ').pass, 'Punjabi: Sikh, Sikhs, Sikhi and Gurdwara still pass');
 ok(!rel('बच्चों को सिखाना जरूरी').pass && !rel('वामपंथी दलों की बैठक').pass, 'Hindi: "to teach" and "leftist" do not pass');
 ok(rel('सिख समुदाय की मांग').pass && rel('सिखों का जत्था रवाना').pass && rel('गुरुद्वारे में लंगर').pass, 'Hindi: Sikh, Sikhs and Gurdwara (any ending) still pass');
+// words other faiths and everyday news share: other news must not be shown as Sikh news
+ok(!rel('Gutka ban extended for another year').pass && !rel('Police seize gutka worth 2 lakh').pass && rel('Gutka Sahib beadbi case').pass, '"gutka" alone (chewing tobacco) does not pass; Gutka Sahib does');
+ok(!rel('ISKCON kirtan draws thousands at Janmashtami').pass && !rel('Bhajan kirtan held at the temple').pass && !rel('मंदिर में भजन कीर्तन का आयोजन').pass && !rel('Bhajan kirtan at Ludhiana mandir').pass && !rel('ਮੰਦਰ ਵਿੱਚ ਭਜਨ ਕੀਰਤਨ').pass, 'Hindu kirtan does not pass, even beside Punjab or in Gurmukhi');
+ok(!rel('मकर संक्रांति पर स्नान के लिए भीड़').pass, 'Makar Sankranti is not Sikh news');
+ok(!rel('भंडारे और लंगर का आयोजन').pass && !rel('Turban-wearing actor in new film').pass && !rel('Army jawan martyred: शहीदी दिवस').pass && !rel('Baisakhi harvest fair in Jammu').pass && !rel('Kabir panth followers gather').pass, 'langar, a turban, shaheedi, Baisakhi and panth alone do not pass');
+ok(rel('Langar for flood victims in Punjab').pass && rel('Vaisakhi celebrations in Amritsar').pass && rel('ਪਿੰਡ ਵਿੱਚ ਕੀਰਤਨ ਦਰਬਾਰ').pass && rel('ਸ਼ਹੀਦੀ ਜੋੜ ਮੇਲ ਦੀਆਂ ਤਿਆਰੀਆਂ').pass, 'a shared word passes in Gurmukhi or beside Punjab');
+ok(rel('Golden Temple kirtan at the Hindu new year').pass && rel('SGPC langar at the mandir fair').pass, 'a Sikh word passes whatever else the headline says');
+ok(!rel('New program launched', { allow: ['ram'] }).pass && rel('Ram Rahim verdict', { allow: ['ram'] }).pass, 'an allow word counts only as a whole word');
+ok(!rel('SGPC award ceremony', { deny: ['war'] }).pass, 'a deny word still hides inside a word (the safe side)');
+ok(S.categoryOf('Pamela visits the Sikh museum') !== 'events' && S.categoryOf('Sikh mela in Surrey') === 'events', '"mela" inside a name is not an Event');
 ok(S.dedupe([{ title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਬਜਟ ਪਾਸ' }, { title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਇਜਲਾਸ ਅੱਜ' }]).length === 2, 'Punjabi: two different headlines are not taken for one story (matras stay inside the words)');
 ok(S.dedupe([{ title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਬਜਟ ਪਾਸ' }, { title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਬਜਟ ਪਾਸ!' }]).length === 1, 'Punjabi: the same headline from two papers shows once');
 

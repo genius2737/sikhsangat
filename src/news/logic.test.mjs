@@ -190,4 +190,10 @@ test('Sikh news (feat_sikh_news): the flag, the offline cache and the Read full 
   const screen = read('../../app/news.tsx');
   assert.ok(screen.includes('T.readFull') && screen.includes('news.sikh') && screen.includes('CACHE_KEY') && screen.includes('T.offlineNote'), 'the screen shows the label, and the saved list with a note when offline');
 });
+test('a Punjabi or Hindi headline keeps room for its vowel signs (docs/DESIGN-RULES.md)', () => {
+  const screen = read('../../app/news.tsx');
+  // The 18 px headline used to set 26 for every headline that was not Gurmukhi, so a Hindi one lost typo()'s 1.7.
+  assert.ok(screen.includes('lineHeight: g ? GURMUKHI_LINE(18) : latinText(i.title) ? 26 : HINDI_LINE_18'), 'Gurmukhi, Latin and Hindi each get their line height');
+  assert.ok(/const HINDI_LINE_18 = Math\.round\(18 \* 1\.7\)/.test(screen));
+});
 console.log(`\nnews (app): ${n} passed`);
