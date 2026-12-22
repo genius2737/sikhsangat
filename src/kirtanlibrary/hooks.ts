@@ -4,6 +4,7 @@ import { useAppLang } from '@/onboarding/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
 import { cleanPage, filterKey, pageUrl, type KirtanEntry, type KirtanPage, type Lang } from './logic';
+import { failureOf } from '@/offline/load';
 
 // One page of GET /api/kirtan-library for the filters, and "load more". The unfiltered first page is kept on the phone
 // so the raga and ragi counts show offline; the audio itself is never saved (it streams from its source when played).
@@ -29,12 +30,22 @@ async function getPage(url: string): Promise<KirtanPage> {
   } finally { clearTimeout(timer); }
 }
 
+// The saved unfiltered first page, or null (none yet, or a damaged copy).
+async function savedFirst(): Promise<KirtanPage | null> {
+  try {
+    const raw = await AsyncStorage.getItem(CACHE_KEY);
+    return raw ? cleanPage(JSON.parse(raw), API_URL || '') : null;
+  } catch { return null; }
+}
+
 export function useKirtanLibrary(f: Filters) {
   const { content } = useContent();
   const [page, setPage] = useState<KirtanPage | null>(null);
   const [items, setItems] = useState<KirtanEntry[]>([]);
   const [state, setState] = useState<LoadState>('loading');
   const [more, setMore] = useState(false);
+  const [saved, setSaved] = useState(false); // the rows held are the saved first page, not the server's answer
+  const [attempt, setAttempt] = useState(0); // Try again
   const seq = useRef(0);
   const [answered, setAnswered] = useState(''); // the filterKey of the rows held
   const key = filterKey(f);
@@ -45,24 +56,31 @@ export function useKirtanLibrary(f: Filters) {
     const me = ++seq.current;
     if (!API_URL) { setState('offline'); return; }
     setState('loading');
+    let landed = false; // the server's answer arrived: the saved copy must not replace it
+    const show = (p: KirtanPage, fromSaved: boolean) => { setPage(p); setItems(p.items); setAnswered(key); setSaved(fromSaved); };
+    // The unfiltered first page: its saved copy is drawn at once while the server is asked, so a slow network shows
+    // the raga and ragi lists straight away instead of a spinner for up to 12 s.
+    if (plain) savedFirst().then((p) => { if (p && !landed && me === seq.current) show(p, true); });
     const timer = setTimeout(async () => {
       try {
         const p = await getPage(pageUrl(API_URL, f, content.version, Platform.OS === 'web'));
         if (me !== seq.current) return;
-        setPage(p); setItems(p.items); setAnswered(key); setState('ready');
+        landed = true;
+        show(p, false); setState('ready');
         if (plain) AsyncStorage.setItem(CACHE_KEY, JSON.stringify(p)).catch(() => {});
       } catch (e: any) {
         if (me !== seq.current) return;
         if (e && e.off) { setState('off'); return; }
-        const saved = plain ? await AsyncStorage.getItem(CACHE_KEY).catch(() => null) : null;
-        const p = saved ? cleanPage(JSON.parse(saved), API_URL || '') : null;
+        const p = plain ? await savedFirst() : null;
         if (me !== seq.current) return;
-        if (p) { setPage(p); setItems(p.items); setAnswered(key); }
-        setState(e instanceof TypeError || (e && e.name === 'AbortError') ? 'offline' : 'error');
+        if (p) show(p, true);
+        setState(failureOf(e));
       }
     }, f.q ? 300 : 0); // wait for typing to pause
     return () => clearTimeout(timer);
-  }, [f.raga, f.ragi, f.source, f.q, f.karaoke, f.tune, content.version, plain]);
+  }, [f.raga, f.ragi, f.source, f.q, f.karaoke, f.tune, content.version, plain, attempt]);
+
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const loadMore = useCallback(async () => {
     if (!page || !fresh || more || items.length >= page.total || !API_URL) return;
@@ -74,7 +92,7 @@ export function useKirtanLibrary(f: Filters) {
     } catch { /* the button stays: try again */ } finally { setMore(false); }
   }, [page, fresh, more, items, f, content.version]);
 
-  return { page, fresh, items: fresh ? items : NONE, state, loadMore, loadingMore: more, hasMore: fresh && !!page && items.length < page.total };
+  return { page, fresh, items: fresh ? items : NONE, state, saved: fresh && saved, retry, loadMore, loadingMore: more, hasMore: fresh && !!page && items.length < page.total };
 }
 
 // The language of the screen: the app language until a chip is tapped, then the tapped one, remembered on the phone.

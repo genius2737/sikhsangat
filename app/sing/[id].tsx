@@ -63,7 +63,7 @@ export default function Sing() {
   const { on } = useContent();
   const listen = useListen();
   const { item, phase, currentTime, speed, duration, volume: musicLevel } = listen;
-  const { tm: lineTm, state: linesState } = useKirtanLinesState(trackId || null);
+  const { tm: lineTm, state: linesState, retry: retryLines } = useKirtanLinesState(trackId || null);
   const { tune, state: tuneState } = useTuneState(trackId || null, on('sing_guide'));
   // When each word is sung (measured from the ragi's voice): each word goes bold at its own moment. Lines without them
   // fill along the tune instead.
@@ -308,10 +308,15 @@ export default function Sing() {
   // ---------- what is shown ----------
   if (!trackId) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="This recording could not be found." /></Screen>;
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="The Kirtan library is not switched on in this version of the app." /></Screen>;
-  if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={linesState === 'failed' ? 'The words could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with yet.'} /></Screen>;
+  if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: 'Sing' }} />{linesState === 'failed'
+    ? <StateNote kind="error" art={EmptyListen} body="The words could not be loaded. Check the connection, then tap Try again." action="Try again" onAction={retryLines} />
+    : <StateNote art={EmptyListen} body="This recording has no karaoke lines to sing with yet." />}</Screen>;
   const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
   if (loading) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><ActivityIndicator accessibilityLabel="Loading" style={{ marginTop: 40 }} /></Screen>;
-  if (!entry) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={gaveUp || lib.state === 'offline' || lib.state === 'error' ? 'The recording could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with.'} /></Screen>;
+  if (!entry) return <Screen><Stack.Screen options={{ title: 'Sing' }} />{gaveUp || lib.state === 'offline' || lib.state === 'error'
+    // Try again starts the looking over: the first page again, then each next page until this recording is found.
+    ? <StateNote kind="error" art={EmptyListen} body="The recording could not be loaded. Check the connection, then tap Try again." action="Try again" onAction={() => { pagedAt.current = -1; setGaveUp(false); lib.retry(); }} />
+    : <StateNote art={EmptyListen} body="This recording has no karaoke lines to sing with." />}</Screen>;
   const title = entry.title;
   const mySession = session.current;
 

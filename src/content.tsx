@@ -1,7 +1,9 @@
 // Loads admin-managed content from the backend, caches it, and falls back to bundled seed data.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState } from 'react-native';
 import { apiBase } from './apiBase';
+import { CONTENT_REFRESH_MS, CONTENT_TIMEOUT_MS, dueForRefresh, fetchJsonWithin, newestOnly, retryDelay } from './offline/load';
 import gurus from './data/seed/gurus.json';
 import sakhis from './data/seed/sakhis.json';
 import names from './data/seed/names.json';
@@ -137,9 +139,6 @@ const BUNDLED: Content = {
   bani_audio: baniAudio.filter((r) => r.permission === 'approved').map(({ permissionNote: _n, ...r }) => r),
 };
 const CACHE_KEY = 'sangat-saathi:content:v1';
-const REFRESH_MS = 5 * 60 * 1000;
-// Job 81: a failed fetch is asked again soon (a restarting backend), not only at the next five-minute refresh.
-const RETRY_MS = [3_000, 10_000, 30_000];
 
 type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean };
 const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online: false, on: () => true });
@@ -148,38 +147,48 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   const [content, setContent] = useState<Content>(BUNDLED);
   const [online, setOnline] = useState(false);
   // Until the switches are known (the saved copy, or the first answer) nothing is drawn: the bundled defaults have most
-  // features off, so a first visit by a link said 'not switched on' and then changed its mind.
+  // features off, so a first visit by a link said 'not switched on' and then changed its mind. The first ask has one
+  // 8 s limit for the answer and its body together (fetchJsonWithin), so the splash never waits longer than that.
   const [known, setKnown] = useState(!API_URL);
   const failed = useRef(0);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const asks = useRef(newestOnly()).current;
+  const lastAsk = useRef(0);
 
+  // Job 81: a failed ask is tried again soon (a restarting backend: src/offline/load.ts retryDelay), not only at the
+  // next five-minute reload. A failure keeps whatever is shown (the saved copy or the bundled content).
   const refresh = useCallback(async () => {
     if (!API_URL) return;
+    const me = asks.ask();
+    lastAsk.current = Date.now();
     try {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 8000);
-      const r = await fetch(`${API_URL}/api/content`, { signal: ctl.signal });
-      clearTimeout(timer);
-      if (!r.ok) throw new Error(String(r.status));
-      const data = await r.json();
+      const data = await fetchJsonWithin(`${API_URL}/api/content`, { timeoutMs: CONTENT_TIMEOUT_MS });
+      if (!asks.isLatest(me)) return; // a newer ask was made meanwhile: its answer (or the next one) wins
       setContent(mergeContent(BUNDLED, data));
       setOnline(true);
       failed.current = 0;
+      clearTimeout(retry.current);
       AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
     } catch {
-      setOnline(false); // keep whatever we have (cache or bundled)
+      if (!asks.isLatest(me)) return;
+      setOnline(false);
       clearTimeout(retry.current);
-      if (failed.current < RETRY_MS.length) retry.current = setTimeout(refresh, RETRY_MS[failed.current++]);
+      const wait = retryDelay(failed.current);
+      if (wait != null) { failed.current++; retry.current = setTimeout(refresh, wait); }
     }
-  }, []);
+  }, [asks]);
 
   useEffect(() => {
     AsyncStorage.getItem(CACHE_KEY)
       .then((s) => { if (s) { setContent(mergeContent(BUNDLED, JSON.parse(s))); setKnown(true); } })
       .catch(() => {})
       .finally(() => refresh().finally(() => setKnown(true)));
-    const id = setInterval(refresh, REFRESH_MS);
-    return () => { clearInterval(id); clearTimeout(retry.current); };
+    const id = setInterval(refresh, CONTENT_REFRESH_MS);
+    // Phones pause timers in the background: back in the front after five minutes or more, ask at once.
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active' && dueForRefresh(lastAsk.current, Date.now())) { failed.current = 0; refresh(); }
+    });
+    return () => { clearInterval(id); clearTimeout(retry.current); sub.remove(); };
   }, [refresh]);
 
   const on = useCallback((f: string) => ALWAYS_ON.includes(`feat_${f}`) || (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
