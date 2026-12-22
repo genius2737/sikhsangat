@@ -26,7 +26,7 @@ export default function Artists() {
   const three = useContent().on('keypads');
   const scoped = useScoped(`artists:${heading}`, artists.data, TEXT_OF.artist);
   const old = useMemo(() => searchAny(three, query, (q) => filterArtists(artists.data, q)), [three, artists.data, query]);
-  const { tt, match, enabled: titlesOn } = useTitles();
+  const { tt, flag, match, enabled: titlesOn } = useTitles();
   // Titles in the chosen language (feat_titles_i18n): the name is searched in all three spellings.
   const shown = titlesOn && query.trim() ? artists.data.filter((a) => match('ragi', a.id, artistName(a.name), query)) : scoped.on ? scoped.shown : old;
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
@@ -48,6 +48,7 @@ export default function Artists() {
             >
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={2} style={[typo('bodyStrong', tt('ragi', a.id, artistName(a.name))), { color: a.name ? t.ink : t.sub }]}>{tt('ragi', a.id, artistName(a.name))}</Text>
+                {flag('ragi', a.id, artistName(a.name)) ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{flag('ragi', a.id, artistName(a.name))}</Text> : null}
                 {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{a.gurmukhi}</Text> : null}
                 <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
               </View>

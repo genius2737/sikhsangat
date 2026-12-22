@@ -21,4 +21,7 @@ export function titleMatches(map: TitleMap, kind: TitleKind, id: string, english
 }
 
 // Read aloud and shown in a notification or a share card: a machine suggestion is marked so it is not taken for checked.
-export const flagged = (r: { text: string; state: TitleState }) => (r.state === 'machine' ? { ...r, note: 'machine suggestion' } : { ...r, note: '' });
+export const flagged = (r:{ text: string; state: TitleState }) => (r.state === 'machine' ? { ...r, note: 'machine suggestion' } : { ...r, note: '' });
+// The line shown beside a title that is only a machine suggestion, so it is never taken for a checked title.
+// NATIVE CHECK NEEDED: English only for now; a Punjabi and a Hindi wording must be written by a native reader.
+export const MACHINE_LINE = 'Title made by the app, not yet checked';

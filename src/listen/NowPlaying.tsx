@@ -30,7 +30,7 @@ import { isDeadHere } from '@/links/useWebDead';
 
 export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const t = useTheme();
-  const { tt } = useTitles();
+  const { tt, flag } = useTitles();
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
@@ -114,6 +114,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {showVolume ? <VolumePanel /> : null}
       <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
       <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
+      {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
       {ragi.supported ? (
         // The ragi's name opens the searchable list of every ragi in this collection.
         <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}

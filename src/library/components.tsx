@@ -86,8 +86,9 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const clean = on('clean_names');
   const who = clean ? cleanName(splitPerformer(track.artist).performer) : track.artist;
   const sung = clean ? splitPerformer(track.artist).sung : '';
-  const { tt } = useTitles();
+  const { tt, flag } = useTitles();
   const shownTitle = tt('track', track.id, track.title);
+  const titleNote = flag('track', track.id, track.title);
   const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist)) : '', track.author ? `bani of ${track.author}` : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
@@ -99,6 +100,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
           <Text numberOfLines={2} style={[typo('bodyStrong', shownTitle), { color: t.ink }]}>{shownTitle}</Text>
+          {titleNote ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{titleNote}</Text> : null}
           {showArtist ? (
             // The singer's Gurmukhi name sits inside this line, so the whole line takes the Gurmukhi line height.
             track.artist

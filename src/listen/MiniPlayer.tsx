@@ -21,8 +21,10 @@ export default function MiniPlayer() {
   const { item, phase, toggle, stop, retry } = useListen();
   const { visible, bottom } = useMiniPlayerPlacement();
   const { on: featureOn } = useContent();
-  const { tt } = useTitles();
-  const shown = item ? (item.kind === 'library' ? tt('track', item.id, item.title) : item.title) : '';
+  const { tt, flag } = useTitles();
+  // The one-line bar has no room for the "not yet checked" line, so a title that is only a machine suggestion shows as it
+  // came here; the full player shows the suggestion with its line.
+  const shown = item ? (item.kind === 'library' && !flag('track', item.id, item.title) ? tt('track', item.id, item.title) : item.title) : '';
   const [showVolume, setShowVolume] = React.useState(false);
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
