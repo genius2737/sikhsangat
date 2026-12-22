@@ -25,6 +25,16 @@ ok(!rel('SGPC announces the Gurpurab quiz sponsored by a casino', { deny: ['casi
 ok(!rel('Bulletin', { trusted: true, deny: ['bulletin'] }).pass, 'a deny word beats a Sikh source');
 ok(rel('Snippet only', { snippet: 'The sangat gathered at the Gurdwara' }).pass, 'the snippet counts as well as the title');
 
+// whole words only (a general story must not slip in because a Sikh word is hidden inside another word)
+ok(!rel('The dastardly plot of the film').pass, 'English: "dastar" inside "dastardly" does not pass');
+ok(rel('Sikhs gather at the Gurdwaras for Gurpurabs').pass && rel("SGPC's new president").pass && rel('Guru Nanak’s message').pass, 'English: plurals and ’s still pass');
+ok(!rel('ਸਿੱਖਿਆ ਮੰਤਰੀ ਨੇ ਸਕੂਲਾਂ ਦਾ ਦੌਰਾ ਕੀਤਾ').pass && !rel('ਨੌਜਵਾਨਾਂ ਲਈ ਸਿੱਖਣ ਦਾ ਮੌਕਾ').pass && !rel('ਸਿਖਰ ਸੰਮੇਲਨ ਵਿੱਚ ਹਿੱਸਾ').pass, 'Punjabi: education, learning and summit words do not pass as Sikh');
+ok(rel('ਸਿੱਖ ਸੰਗਤ ਨੇ ਸੇਵਾ ਕੀਤੀ').pass && rel('ਸਿੱਖਾਂ ਦੀ ਮੰਗ').pass && rel('ਸਿੱਖੀ ਦਾ ਪ੍ਰਚਾਰ').pass && rel('ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਲੰਗਰ').pass, 'Punjabi: Sikh, Sikhs, Sikhi and Gurdwara still pass');
+ok(!rel('बच्चों को सिखाना जरूरी').pass && !rel('वामपंथी दलों की बैठक').pass, 'Hindi: "to teach" and "leftist" do not pass');
+ok(rel('सिख समुदाय की मांग').pass && rel('सिखों का जत्था रवाना').pass && rel('गुरुद्वारे में लंगर').pass, 'Hindi: Sikh, Sikhs and Gurdwara (any ending) still pass');
+ok(S.dedupe([{ title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਬਜਟ ਪਾਸ' }, { title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਇਜਲਾਸ ਅੱਜ' }]).length === 2, 'Punjabi: two different headlines are not taken for one story (matras stay inside the words)');
+ok(S.dedupe([{ title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਬਜਟ ਪਾਸ' }, { title: 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਦਾ ਬਜਟ ਪਾਸ!' }]).length === 1, 'Punjabi: the same headline from two papers shows once');
+
 // categories
 ok(S.categoryOf('Nagar Kirtan in Toronto on Sunday') === 'events', 'a nagar kirtan abroad is an Event (first match wins)');
 ok(S.categoryOf('SGPC budget meeting') === 'gurdwara' && S.categoryOf('Akal Takht jathedar statement') === 'gurdwara', 'SGPC and Akal Takht are Gurdwara and SGPC');
