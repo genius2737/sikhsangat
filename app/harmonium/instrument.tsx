@@ -10,6 +10,7 @@ import { ListenToMe } from '@/harmonium/coachUi';
 import { useFeel, useHarmonium, useRecordings } from '@/harmonium/hooks';
 import { cleanEvents, KeyEvent, MAX_EVENTS, MAX_RECORD_MS, MAX_RECORDINGS, midiOf, Recording } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
+import { GuidedKeyOptions } from '@/harmonium/GuidedUi';
 
 export default function InstrumentScreen() {
   return <HarmoniumGate><Instrument /></HarmoniumGate>;
@@ -105,6 +106,7 @@ function Instrument() {
       <DroneControls x={x} />
       <Metronome x={x} />
       <LabelPicker x={x} />
+      <GuidedKeyOptions />
 
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginTop: 24, marginBottom: 6 }]}>Record (on this phone only)</Text>
       <View>

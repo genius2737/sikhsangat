@@ -452,6 +452,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_gurmukhi_record', label: 'Feature: Record the letters in the app (a person you give a recorder code records each Gurmukhi letter, vowel sign, barakhadi box and word in Learn Gurmukhi, hears it back, redoes it and sends it; approved recordings play in the course before the phone\'s voice; needs Gurmukhi sound)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_shabads', label: 'Feature: Shabads in Learn Harmonium (harmonium notes for about five well-known shabads, worked out from Library recordings and marked "to be checked by a teacher" until checked in the dashboard; hear the ragi sing each line, then play it; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harm_guided', label: 'Feature: Guided harmonium keyboard (Demo plays the piece first, then it is your turn; Learn lights the next key and waits; Play along at 0.25x to 1x; sargam with the Western name beside it; fit all keys or scroll; finger numbers on the alankar drills only; works offline; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_course_v2', label: 'Feature: Learn Harmonium toward kirtan (chapters H11 to H13: taal, your own Sa and singing, daily riyaz; held notes are checked; app-written tunes labelled as practice melodies; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (always on): audio and video play in our player; SikhNet Play and SikhLive.com pages list their recordings for our player; other pages in the viewer; nothing opens another site or app', type: 'select', options: ['on'] },
@@ -594,6 +595,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_sing_backing', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound',
   // On since 2026-12-20 (owner: new features on): shabad notes in Learn Harmonium and recording the letters in the app.
   'feat_harmonium_shabads', 'feat_gurmukhi_record', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
+  // On since 2026-12-22 (the guided keyboard is finished): Demo, Learn and Play along at 0.25x to 1x in Learn Harmonium.
+  'feat_harm_guided',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of

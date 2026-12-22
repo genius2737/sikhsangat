@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  alankarFingers, bothNames, clampSpeed, DEFAULT_GUIDED, DEMO_LEAD_MS, DEMO_TAIL_MS, demoPlan, fingerFor, fitAll, FIT_MIN_WHITE, heardBpm,
+  alankarFingers, handPlan, MAX_MOVE_SHARE, bothNames, clampSpeed, DEFAULT_GUIDED, DEMO_LEAD_MS, DEMO_TAIL_MS, demoPlan, fingerFor, fitAll, FIT_MIN_WHITE, heardBpm,
   keyWidth, parseGuided, speedLabel, SPEEDS,
 } from './guided.ts';
 import { parseSargam, press, START_MATCH, stepsOf, timingWindow, toExercises } from './logic.ts';
@@ -116,6 +116,35 @@ test('finger numbers: going down moves the hand so the new note falls under fing
   assert.deepEqual(f, [5, 4, 3, 2, 1, 5, 4, 3]);
 });
 
+test('finger numbers: a zigzag drill moves the hand once to cover the coming notes, not on every note', () => {
+  const zig = parseSargam('S G | R M | G P | M D | P N | D S\'');
+  const f = alankarFingers('alankar', zig);
+  // S G R M G P M under the first hand; at D the hand moves once to cover the rest, P to S' (thumb on Pa).
+  assert.deepEqual(f, [1, 3, 2, 4, 3, 5, 4, 2, 1, 3, 2, 4]);
+  assert.equal(handPlan([0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7]).moves, 1);
+  // Nowhere do two notes in a row both jump between thumb and little finger.
+  for (let i = 2; i < f.length; i++) assert.ok(!(Math.abs(f[i] - f[i - 1]) === 4 && Math.abs(f[i - 1] - f[i - 2]) === 4), `step ${i}`);
+});
+
+test('finger numbers: leaps wider than one hand, again and again, get no numbers', () => {
+  // Sa to Dha and Ni is a stretch past five notes: the hand would move on nearly every note.
+  assert.equal(alankarFingers('alankar', parseSargam('S R S G S M S P S D S N S S\'')), null);
+  assert.equal(alankarFingers('alankar', parseSargam('S\' N S\' D S\' P S\' M S\' G S\' R S\' S')), null);
+  assert.equal(MAX_MOVE_SHARE, 4);
+  assert.deepEqual(handPlan([]), { fingers: [], moves: 0 });
+});
+
+test('finger numbers: every seed drill that gets numbers moves the hand at most once every four notes', () => {
+  const rows = toExercises(seed('harmonium_exercises')).filter((p) => p.type === 'alankar');
+  for (const p of rows) {
+    const f = alankarFingers(p.type, p.parsed);
+    if (!f) continue;
+    let jumps = 0;
+    for (let i = 1; i < f.length; i++) if (Math.abs(f[i] - f[i - 1]) === 4) jumps++;
+    assert.ok(jumps * MAX_MOVE_SHARE <= f.length, `${p.id}: thumb-to-little-finger jumps ${jumps} in ${f.length} notes`);
+  }
+});
+
 test('finger numbers: only alankar drills, only plain shuddh notes', () => {
   const p = parseSargam('S R G');
   assert.equal(alankarFingers('finger', p), null);
@@ -145,6 +174,80 @@ test('fingerFor: the number for the lit step, or none', () => {
   assert.equal(fingerFor([1, 2, 3], 3), null);
   assert.equal(fingerFor([1, 2, 3], -1), null);
   assert.equal(fingerFor(null, 0), null);
+});
+
+// ---------- words in Punjabi and Hindi, and how the screens use them ----------
+const { GUIDED_KEYS, GUIDED_TEXT, guidedText, NEEDS_REVIEW } = await import('./guidedStrings.ts');
+const src = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+const ui = src('./GuidedUi.tsx'), play = src('../../app/harmonium/play.tsx');
+const used = (s) => [...s.matchAll(/\btr\(\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'"));
+
+test('words: every Punjabi and Hindi draft is written, keeps its {placeholders} and is marked for a native reader', () => {
+  assert.equal(NEEDS_REVIEW, true);
+  for (const en of GUIDED_KEYS) {
+    const e = GUIDED_TEXT[en], want = (en.match(/\{\w+\}/g) || []).sort().join();
+    for (const lang of ['pa', 'hi']) {
+      assert.ok(e[lang] && e[lang].trim(), `${lang} for "${en}"`);
+      assert.equal((e[lang].match(/\{\w+\}/g) || []).sort().join(), want, `${lang} placeholders for "${en}"`);
+    }
+    assert.match(e.pa, /[਀-੿]/, `Punjabi in Gurmukhi for "${en}"`);
+    assert.match(e.hi, /[ऀ-ॿ]/, `Hindi in Devanagari for "${en}"`);
+  }
+});
+
+test('words: English while the language switch is off, the draft when it is on, values filled in', () => {
+  assert.equal(guidedText('pa', 'Speed', undefined, false), 'Speed');
+  assert.equal(guidedText('en', 'Speed'), 'Speed');
+  assert.equal(guidedText('pa', 'Speed'), GUIDED_TEXT.Speed.pa);
+  assert.equal(guidedText('hi', 'Ang {n}', { n: 600 }), 'अंग 600');
+  assert.equal(guidedText('pa', 'Not in the table {x}', { x: 1 }), 'Not in the table 1');
+});
+
+test('words: every sentence the screens show is in the table, and every table entry is shown', () => {
+  for (const s of [...used(ui), ...used(play)]) assert.ok(GUIDED_KEYS.includes(s), `"${s}" has Punjabi and Hindi drafts`);
+  // Some words are picked through a ternary inside tr(...), so look for each entry as a quoted string in the screens.
+  const both = ui + play;
+  for (const k of GUIDED_KEYS) assert.ok(both.includes(`'${k.replace(/'/g, "\\'")}'`), `"${k}" is used on a screen`);
+});
+
+test('the native-reader sheet lists every draft', () => {
+  const csv = src('../../docs/NATIVE-CHECK-GUIDED.csv');
+  for (const k of GUIDED_KEYS) assert.ok(csv.includes(`"${k.replace(/"/g, '""')}"`), `"${k}" is in docs/NATIVE-CHECK-GUIDED.csv`);
+});
+
+test('the switch: registered everywhere, and every guided control checks it', () => {
+  const root = (p) => src(`../../${p}`);
+  assert.match(root('src/content.tsx'), /feat_harm_guided: 'on'/);
+  assert.match(root('backend/server.js'), /key: 'feat_harm_guided'/);
+  assert.match(root('backend/server.js'), /\n  'feat_harm_guided',/, 'on by default (MVP_ON)');
+  assert.match(root('backend/admin.html'), /feat_harm_guided:/);
+  assert.match(root('backend/adminpreview.js'), /flag: 'feat_harm_guided'/);
+  assert.match(root('docs/FEATURE-SWITCHES.md'), /`feat_harm_guided`/);
+  assert.match(src('./guidedStore.ts'), /feature\('harmonium'\) && feature\('harm_guided'\)/);
+  for (const name of ['GuidedKeyOptions', 'SpeedControl', 'FingerToggle']) {
+    const body = ui.slice(ui.indexOf(`export function ${name}`));
+    assert.match(body.slice(0, body.indexOf('return (')), /if \(!g\.on\) return null;/, `${name} hides while the switch is off`);
+  }
+  // Off: the play screen keeps the three old modes and the fixed 75% slow tempo.
+  assert.match(play, /label: 'Listen' \}, \{ id: 'wait', label: 'Waiting' \}/);
+  assert.match(play, /gOn \? beatMs\(piece\.bpm\) \/ sp : beatMs\(slowBpm\)/);
+  const screens = src('./screens.tsx');
+  assert.match(screens, /const both = guided\.on && guided\.prefs\.both, fit = guided\.on && guided\.prefs\.fit;/);
+});
+
+test('free play and the play screen both offer the key options; finger numbers only on alankar drills', () => {
+  assert.match(src('../../app/harmonium/instrument.tsx'), /<GuidedKeyOptions \/>/);
+  assert.match(play, /<GuidedKeyOptions \/>/);
+  assert.match(play, /alankarFingers\(piece\.type, piece\.parsed\)/);
+  assert.match(play, /piece\.type === 'alankar' \? <FingerToggle \/>/);
+  // The finger shows on one lit key only, never on a chord.
+  assert.match(play, /finger != null && lit\.length === 1 \? \{ \[lit\[0\]\]: finger \}/);
+});
+
+test('everything offline: no network call in the guided code', () => {
+  for (const s of [src('./guided.ts'), src('./guidedStore.ts'), src('./guidedStrings.ts'), ui]) {
+    assert.doesNotMatch(s, /\bfetch\(|XMLHttpRequest|WebSocket|@\/api/);
+  }
 });
 
 console.log(`\n${n} guided tests passed`);

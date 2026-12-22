@@ -229,5 +229,26 @@ test('lesson steps use the follow-the-phone screen; other playing screens keep t
   assert.match(web, /export function useFollowPhone\(/, 'the web version has the hook too, and it never asks to turn');
 });
 
+// feat_harm_guided: "Fit all keys" lets the keys go down to FIT_MIN_WHITE so that all 22 show on a big phone sideways.
+test('fit all keys: the keys narrow to 36 points so every key shows, when they can', async () => {
+  const { FIT_MIN_WHITE } = await import('./landscape.ts');
+  assert.equal(FIT_MIN_WHITE, 36);
+  const big = { width: 932, height: 430, insets: { top: 0, bottom: 21, left: 59, right: 59 } };
+  const plain = landscapeLayout({ ...big, minWhite: 64, panel: false });
+  const fit = landscapeLayout({ ...big, minWhite: 64, panel: false, fit: true });
+  assert.equal(plain.fitsAll, false, 'at the normal size the strip is needed');
+  assert.equal(fit.fitsAll, true);
+  assert.equal(fit.whiteW, 36);
+  assert.equal(fit.visibleWhites, WHITE_KEYS);
+  assert.ok(fit.keysW <= 932 - 2 * (GUTTER + 59));
+  // A narrower screen cannot fit them all even then: it scrolls, and the keys keep the learner's own size.
+  const small = landscapeLayout({ ...iphone, minWhite: 64, panel: false, fit: true });
+  assert.equal(small.fitsAll, false);
+  assert.ok(small.whiteW >= 36);
+  assert.deepEqual(small, landscapeLayout({ ...iphone, minWhite: 64, panel: false }), 'no smaller keys when they cannot all fit');
+  // Without the choice nothing changes.
+  assert.deepEqual(landscapeLayout({ ...big, minWhite: 64, panel: false, fit: false }), plain);
+});
+
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} harmonium landscape tests passed`);

@@ -19,6 +19,8 @@ import { BAR_H, GUTTER, landscapeLayout, uprightLayout } from './landscape';
 import { tutorLine } from './coach';
 import { useContent } from '@/content';
 import { midiOf } from './logic';
+import { keyWidth } from './guided';
+import { useGuided } from './guidedStore';
 import { useFollowPhone, useSideways } from './orientation';
 
 // Key presses to sound: remembers which pitch each key started, so a Sa change mid-note still stops the right one.
@@ -42,8 +44,9 @@ export function useKeySound() {
   return { down, up, setLevel, level };
 }
 
-export function PlayingScreen({ title, children, lit, onDown, onUp, follow }: {
+export function PlayingScreen({ title, children, lit, onDown, onUp, follow, fingers }: {
   title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
+  fingers?: Record<number, number>; // feat_harm_guided: finger numbers on lit keys (alankar drills)
   follow?: boolean; // a lesson step: there is text to read, so follow the phone instead of turning it
 }) {
   useInstrument();
@@ -52,6 +55,8 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow }: {
   const t = useTheme();
   const { state } = useHarmonium();
   const { x, f } = useFeel();
+  const guided = useGuided();
+  const both = guided.on && guided.prefs.both, fit = guided.on && guided.prefs.fit;
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [panel, setPanel] = useState(true);
@@ -67,6 +72,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow }: {
 
   if (!wide) {
     const up = uprightLayout({ height, want: f.keyH, bottomInset: insets.bottom });
+    const kw = keyWidth(f.whiteW, width - 16 - 2 * Math.max(insets.left, insets.right), fit); // Fit all keys: when all 22 can fit
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
         <Stack.Screen options={{ title, headerShown: true }} />
@@ -75,8 +81,8 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow }: {
         </ScrollView>
         <View style={{ paddingHorizontal: 8 + Math.max(insets.left, insets.right), paddingTop: 8, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
           <Keyboard
-            whiteW={f.whiteW} keyH={up.keyH} compact={!up.octaves} labels={state.settings.labels} shift={state.settings.shift}
-            lit={lit} focus={focus} highContrast={f.highContrast} textScale={x.textScale}
+            whiteW={kw.whiteW} keyH={up.keyH} compact={!up.octaves || kw.fits} strip={!kw.fits} labels={state.settings.labels} shift={state.settings.shift}
+            lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale}
             onDown={onDown} onUp={onUp}
           />
         </View>
@@ -85,7 +91,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow }: {
     );
   }
 
-  const L = landscapeLayout({ width, height, insets, minWhite: f.whiteW, panel });
+  const L = landscapeLayout({ width, height, insets, minWhite: f.whiteW, panel, fit });
   const barBtn = (icon: IconName, label: string, a11y: string, onPress: () => void, expanded?: boolean) => (
     <Pressable
       onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
@@ -114,7 +120,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow }: {
       <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: GUTTER, paddingLeft: L.padLeft, paddingRight: L.padRight, paddingBottom: GUTTER + insets.bottom, borderTopWidth: panel ? 1 : 0, borderColor: t.line }}>
         <Keyboard
           whiteW={L.whiteW} keyH={L.keyH} labels={state.settings.labels} shift={state.settings.shift}
-          lit={lit} focus={focus} highContrast={f.highContrast} textScale={x.textScale} compact strip={!L.fitsAll}
+          lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale} compact strip={!L.fitsAll}
           onDown={pressed} onUp={onUp}
         />
       </View>

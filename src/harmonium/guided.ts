@@ -5,6 +5,7 @@
 //   - both names on a key: sargam with the Western note beside it
 //   - fit all keys on screen, or scroll
 //   - finger numbers, only for the alankar drills (NOT checked by a teacher yet: see WORKER-REPORT.md)
+import { FIT_MIN_WHITE, WHITE_KEYS } from './landscape.ts';
 import { keyLabel, midiOf, schedule, westernName, type NoteEvent, type Parsed } from './logic.ts';
 
 // ---------- speed ----------
@@ -55,8 +56,7 @@ export function bothNames(key: number, shift: number): BothNames {
 }
 
 // ---------- fit all keys, or scroll ----------
-export const WHITE_KEYS = 22;
-export const FIT_MIN_WHITE = 36; // the narrowest white key the fit option will make (black keys are then 25 wide)
+export { FIT_MIN_WHITE };
 export type Fit = { possible: boolean; whiteW: number };
 // `avail` is the width the key row may use. All 22 white keys fit when each is at least FIT_MIN_WHITE wide.
 export function fitAll(avail: number): Fit {
@@ -86,14 +86,38 @@ export function alankarFingers(type: string, parsed: Parsed): number[] | null {
     degrees.push(Math.floor(o / 12) * 7 + deg);
   }
   if (!degrees.length) return null;
-  // A drill that starts by going down puts its first note under finger 5, so there is room to go down.
+  // A drill whose leaps are wider than one hand (Sa to Dha and back, again and again) would move the hand nearly every
+  // note: that needs a stretch a teacher shows in person, so it gets no numbers rather than jumpy ones.
+  const plan = handPlan(degrees);
+  return plan.moves * MAX_MOVE_SHARE > degrees.length ? null : plan.fingers;
+}
+export const MAX_MOVE_SHARE = 4; // at most one hand move for every four notes
+// The notes from i on that one hand position can cover (at most five neighbouring notes), lowest and highest.
+function reach(degrees: number[], i: number): { lo: number; hi: number } {
+  let lo = degrees[i], hi = degrees[i];
+  for (let j = i + 1; j < degrees.length; j++) {
+    const nlo = Math.min(lo, degrees[j]), nhi = Math.max(hi, degrees[j]);
+    if (nhi - nlo > 4) break;
+    lo = nlo; hi = nhi;
+  }
+  return { lo, hi };
+}
+// Where the hand sits (the note under the thumb) for each note, and how often it moves. When the tune leaves the hand,
+// the hand moves once to cover as many of the coming notes as it can, so a zigzag drill does not jump on every note.
+// Going up, the thumb goes to the lowest of those notes (room above); going down, finger 5 goes to the highest.
+export function handPlan(degrees: number[]): { fingers: number[]; moves: number } {
+  if (!degrees.length) return { fingers: [], moves: 0 };
+  // A drill that starts by going down puts its first notes under finger 5 and below, so there is room to go down.
   const next = degrees.find((d) => d !== degrees[0]);
-  let anchor = next !== undefined && next < degrees[0] ? degrees[0] - 4 : degrees[0];
-  return degrees.map((d) => {
-    if (d > anchor + 4) anchor = d;
-    else if (d < anchor) anchor = d - 4;
+  const first = reach(degrees, 0);
+  let anchor = next !== undefined && next < degrees[0] ? first.hi - 4 : first.lo;
+  let moves = 0;
+  const fingers = degrees.map((d, i) => {
+    if (d > anchor + 4) { anchor = reach(degrees, i).lo; moves++; }
+    else if (d < anchor) { anchor = reach(degrees, i).hi - 4; moves++; }
     return d - anchor + 1;
   });
+  return { fingers, moves };
 }
 // The finger for the key lit now: steps and the fingers line up one to one.
 export function fingerFor(fingers: number[] | null, stepIndex: number): number | null {
