@@ -3,6 +3,9 @@
 // data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
 import { aidsFor, isLang, isHeading, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
 import type { CardVerse } from '../sharecard/logic.ts';
+import { meaningsOf, quoteMeaning, type Meanings, type QuoteMeaning } from './meaning.ts';
+
+export const PREFS_KEY = 'sangat-saathi:daily-quote:v1'; // the Pangti screen's language and reminder (cleanPrefs)
 
 export const REMINDER_ID = 'daily-quote-reminder';
 export const MAX_GURMUKHI = 130; // longer lines do not fit the card, so they are not chosen
@@ -34,16 +37,19 @@ export function candidates(day: HukamDay): HukamLine[] {
   return day.lines.filter((l) => l.gurmukhi.trim() && !l.heading && !isHeading(l.gurmukhi) && l.gurmukhi.length <= MAX_GURMUKHI);
 }
 
-export type Pangti = { gurmukhi: string; meaning: string; meaningLang: Lang; ang: number | null; date: string };
+// `meanings` keeps the line's three meanings as the data has them, for the meaning pills and Saved quotes.
+export type Pangti = { gurmukhi: string; meaning: string; meaningLang: Lang; ang: number | null; date: string; lineId: number; meanings: Meanings };
 
-// null when the day has no usable line (the screen then says so).
-export function pickPangti(day: HukamDay | null, lang: Lang): Pangti | null {
+// null when the day has no usable line (the screen then says so). `pref` is the meaning choice (src/dailyquote/meaning.ts);
+// 'same', the default, is the screen language's meaning with English where it is missing, as before.
+export function pickPangti(day: HukamDay | null, lang: Lang, pref: QuoteMeaning = 'same'): Pangti | null {
   if (!day) return null;
   const c = candidates(day);
   if (!c.length) return null;
   const l = c[dateSeed(day.date) % c.length];
-  const a = aidsFor(l, lang);
-  return { gurmukhi: l.gurmukhi, meaning: a.meaning, meaningLang: a.meaningLang, ang: l.ang ?? day.ang, date: day.date };
+  const meanings = meaningsOf(l);
+  const a = pref === 'same' ? aidsFor(l, lang) : quoteMeaning(meanings, pref, lang);
+  return { gurmukhi: l.gurmukhi, meaning: a.meaning, meaningLang: a.meaningLang, ang: l.ang ?? day.ang, date: day.date, lineId: l.id, meanings };
 }
 
 export const toCardVerse = (p: Pangti): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined });
@@ -76,6 +82,14 @@ export const TEXT = {
   reminderBody: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਤਿਆਰ ਹੈ।', en: 'Today’s Pangti is ready.', hi: 'आज की पंगति तैयार है।' },
   source: { pa: 'ਗੁਰਬਾਣੀ: BaniDB (api.banidb.com)', en: 'Gurbani: BaniDB (api.banidb.com)', hi: 'गुरबाणी: BaniDB (api.banidb.com)' },
   off: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', en: 'Pangti of the day is not switched on.', hi: 'आज की पंगति अभी चालू नहीं है।' },
+  // DRAFT for a native reader (Punjabi, Hindi), docs/NEEDS-HUMAN-gapsB.md: the words below are screen words, never
+  // Gurbani or its meaning.
+  // feat_quote_meaning_toggle: the top row then sets only the screen's words, the pills on the card set the meaning.
+  screenLanguage: { pa: 'ਸਕ੍ਰੀਨ ਦੀ ਭਾਸ਼ਾ', en: 'Screen language', hi: 'स्क्रीन की भाषा' },
+  meaningMissing: { pa: 'ਇਸ ਪੰਗਤੀ ਦਾ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ ਨਹੀਂ ਹੈ।', en: 'This Pangti has no meaning in that language.', hi: 'इस पंगति का इस भाषा में अर्थ नहीं है।' },
+  // feat_saved_quotes
+  saveQuote: { pa: 'ਪੰਗਤੀ ਸੰਭਾਲੋ', en: 'Save Pangti', hi: 'पंगति सहेजें' },
+  savedQuote: { pa: 'ਸੰਭਾਲੀ ਹੋਈ', en: 'Saved', hi: 'सहेजी गई' },
 } as const;
 export type TextKey = keyof typeof TEXT;
 export const tr = (k: TextKey, lang: Lang) => TEXT[k][lang];
