@@ -106,4 +106,21 @@ await test('back in the app: reschedules only when the permission or the time zo
   assert.equal(await S.rescheduleIfChanged(), false, 'a web page has nothing to schedule');
   globalThis.__os = 'android';
 });
-console.log(`reminders store: ${passed}/9 tests passed`);
+// docs/CALENDAR-AUDIT.md, bug 3: reminders saved while notifications were refused are scheduled once they are allowed,
+// for example when the next reminder is added, not only the one just added.
+await test('allowing notifications on the next save schedules the reminders saved before', async () => {
+  fake.reset();
+  await S.rescheduleAll();
+  n.perm = { granted: false, canAskAgain: false };
+  const a = await S.saveDraft({ ...draft, title: 'Saved while refused' });
+  assert.equal(a.permission, 'blocked');
+  fake.reset(); // allowed now
+  const b = await S.saveDraft({ ...draft, title: 'Added once allowed' });
+  assert.equal(b.permission, 'granted');
+  assert.ok(n.scheduled.some((x) => x.identifier === `rem:${a.reminder.id}:0`), 'the earlier reminder is scheduled too');
+  assert.ok(n.scheduled.some((x) => x.identifier === `rem:${b.reminder.id}:0`));
+  fake.reset(); // nothing changed: one more save schedules only its own reminder
+  const c = await S.saveDraft({ ...draft, title: 'One more' });
+  assert.ok(n.scheduled.length > 0 && n.scheduled.every((x) => x.identifier.startsWith(`rem:${c.reminder.id}:`)));
+});
+console.log(`reminders store: ${passed}/10 tests passed`);

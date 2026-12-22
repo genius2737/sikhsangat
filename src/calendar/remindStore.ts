@@ -127,7 +127,8 @@ export async function saveDraft(d: Draft, editId?: string, now = new Date()): Pr
   list = editId && prev ? list.map((x) => (x.id === editId ? reminder : x)) : [...list, reminder];
   emit();
   await persist();
-  if (!isWeb()) await scheduleNative(reminder, now, lastLang).catch(() => {});
+  // Notifications just allowed (or the zone changed): every saved reminder is scheduled, not only this one.
+  if (!isWeb()) { if (!(await rescheduleIfChanged(now).catch(() => false))) await scheduleNative(reminder, now, lastLang).catch(() => {}); }
   else await syncWebPush(now);
   return { ok: true, reminder, permission };
 }
@@ -299,6 +300,7 @@ export async function sendTestIn1Minute(): Promise<Permission | 'unsupported'> {
     if (p === 'granted') await syncWebPush(new Date(), { at, title: w.testTitle, body: w.testBody, tag: 'rem-test' });
     return p;
   }
+  await rescheduleIfChanged().catch(() => false); // allowed just now: the saved reminders are scheduled as well
   await cancel(TEST_ID);
   await Notifications.scheduleNotificationAsync({
     identifier: TEST_ID,
