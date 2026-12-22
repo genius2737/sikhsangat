@@ -10,7 +10,7 @@ import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
-import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
 import { opensAsRecordings } from '@/pageaudio/logic';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
@@ -67,6 +67,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const active = sections.includes(section) ? section : sections.length > 1 || (sections.length === 1 && !!sectionTop?.[sections[0]]) ? sections[0] : '';
   const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
+  const drawn = useMemo(() => plan(groups, open, !!q.trim()), [groups, open, q]);
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
   // A list with no rows left but a section with its own top (History's Gurus timeline on the website) still shows it.
@@ -122,15 +123,15 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></View> : null}
       {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
       {gatkaEmpty && !q.trim() ? <StateNote body={TEXT.reviewEmpty} /> : null}
-      {groups.map((g) => {
-        const all = !!open[g.name] || !!q.trim();
-        const shown = all ? g.rows : g.rows.slice(0, FIRST_ROWS);
+      {groups.map((g, k) => {
+        const opened = !!open[g.name];
+        const { shown, more } = drawn[k];
         return (
           <View key={g.name} style={{ marginTop: 20 }}>
             <Text accessibilityRole="header" style={[typo('heading', g.name), { color: th.ink, fontSize: 18, marginBottom: 6 }]}>{`${g.name} · ${g.rows.length}`}</Text>
-            <ListGroup>{shown.map(linkRow)}</ListGroup>
-            {g.rows.length > FIRST_ROWS && !q.trim() ? (
-              <Button title={all ? TEXT.showLess : `${TEXT.showAll} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !all })} style={{ marginTop: 6 }} />
+            {shown.length ? <ListGroup>{shown.map(linkRow)}</ListGroup> : null}
+            {more || (opened && g.rows.length > FIRST_ROWS) ? (
+              <Button title={opened ? TEXT.showLess : `${TEXT.showAll} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !opened })} style={{ marginTop: 6 }} />
             ) : null}
           </View>
         );

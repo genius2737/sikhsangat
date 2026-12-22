@@ -4,6 +4,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchJson } from '@/api/banidb';
+import { networkOrSaved } from '@/offline/load';
 import {
   LANGS, PACES, baniVerses, buildFolders, chapterText, chapters, isSourceId, keertanHeaders, keertanIndex, keertanShabadPath, lengthChoices, maryadas,
   pageOf, parseSearch, searchPath, shabadPage, touchKey,
@@ -93,24 +94,24 @@ export const toggleAid = (k: Aid) => update((s) => ({ ...s, aids: { ...s.aids, [
 export const setPace = (pace: Pace) => update((s) => ({ ...s, pace }));
 export const setLast = (where: string, label: string) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now() } } }));
 
-// Network first; on failure the copy on the phone, if any (marked fromCache so the reader can say so).
+// Network first; on failure, or when the network has not answered within a few seconds, the copy on the phone, if any
+// (marked fromCache so the reader can say so). A slow answer still lands and is kept for the next open
+// (src/offline/load.ts networkOrSaved).
 async function kept<T>(key: string, path: string, map: (j: any) => T, isEmpty: (v: T) => boolean): Promise<{ value: T; fromCache: boolean }> {
   await load();
-  try {
+  const { value, fromSaved } = await networkOrSaved(async () => {
     const value = map(await ask(path));
     if (isEmpty(value)) throw Object.assign(new Error('BaniDB returned nothing'), { status: 404 });
     AsyncStorage.setItem(copyKey(key), JSON.stringify(value)).catch(() => {});
     const { order, dropped } = touchKey(state.saved, key);
     update((s) => ({ ...s, saved: order }));
     if (dropped.length) AsyncStorage.multiRemove(dropped.map(copyKey)).catch(() => {});
-    return { value, fromCache: false };
-  } catch (e) {
-    try {
-      const c = await AsyncStorage.getItem(copyKey(key));
-      if (c) return { value: JSON.parse(c) as T, fromCache: true };
-    } catch {}
-    throw e;
-  }
+    return value;
+  }, async () => {
+    const c = await AsyncStorage.getItem(copyKey(key));
+    return c ? (JSON.parse(c) as T) : null;
+  });
+  return { value, fromCache: fromSaved };
 }
 export const isSaved = (s: SourcesState, key: string) => s.saved.includes(key);
 

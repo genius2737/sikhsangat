@@ -103,6 +103,27 @@ await test('offline is no connection or a time out; anything else is a failure',
   assert.equal(failureOf(null), 'error');
 });
 
+await test('a search of the official links draws one budget of rows, never all 1,250', async () => {
+  const { plan, groupsOf, FIRST_ROWS, SEARCH_ROWS } = await import('../officiallinks/logic.ts');
+  const rows = JSON.parse(read('../data/seed/kirtan_links.json'));
+  const groups = groupsOf(rows, '', 'a');
+  assert.ok(groups.reduce((n, g) => n + g.rows.length, 0) > 1000, 'the case this guards: a one-letter search matches about everything');
+  const drawn = plan(groups, {}, true);
+  const total = drawn.reduce((n, d) => n + d.shown.length, 0);
+  assert.equal(total, SEARCH_ROWS);
+  drawn.forEach((d, i) => {
+    assert.ok(d.shown.length <= FIRST_ROWS);
+    assert.equal(d.shown.length + d.more, groups[i].rows.length, 'every held-back row is counted on its Show all button');
+  });
+  // Opened by the person: that group shows every row, searching or not.
+  const opened = plan(groups, { [groups[3].name]: true }, true);
+  assert.equal(opened[3].shown.length, groups[3].rows.length);
+  assert.equal(opened[3].more, 0);
+  // Without a search: the first rows of each group, as before.
+  const quiet = plan([{ name: 'a', rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }, { name: 'b', rows: [1, 2] }], {}, false);
+  assert.deepEqual(quiet.map((d) => [d.shown.length, d.more]), [[FIRST_ROWS, 10 - FIRST_ROWS], [2, 0]]);
+});
+
 // The places that use these rules really do (a copy of the rule in a screen would drift).
 await test('the content provider uses one time limit, newest-only answers and the foreground refresh', () => {
   const src = read('../content.tsx');
@@ -113,9 +134,15 @@ await test('the content provider uses one time limit, newest-only answers and th
   assert.match(src, /setInterval\(refresh, CONTENT_REFRESH_MS\)/);
   assert.doesNotMatch(src, /clearTimeout\(timer\);\s*\n\s*if \(!r\.ok\)/, 'the limit is not cleared before the body is read');
 });
-await test('BaniDB banis and the Hukamnama show the saved copy when the network is slow', () => {
-  const src = read('../api/banidb.ts');
-  assert.equal((src.match(/networkOrSaved\(/g) || []).length, 2);
+await test('BaniDB banis, the Hukamnama and the Granths copies show the saved copy when the network is slow', () => {
+  assert.equal((read('../api/banidb.ts').match(/networkOrSaved\(/g) || []).length, 2);
+  assert.equal((read('../sources/api.ts').match(/networkOrSaved\(/g) || []).length, 1);
+});
+await test('the official links search uses the row budget', () => {
+  assert.match(read('../officiallinks/OfficialLinks.tsx'), /plan\(groups, open, !!q\.trim\(\)\)/);
+});
+await test('the Gurdwara finder offers Try again for a failed search', () => {
+  assert.match(read('../../app/gurdwaras.tsx'), /title="Try again"[^\n]*again\.current/);
 });
 await test('the Kirtan library offers Try again and shows its saved first page while it loads', () => {
   const hook = read('../kirtanlibrary/hooks.ts');

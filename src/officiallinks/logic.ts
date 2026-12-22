@@ -122,6 +122,23 @@ export function groupsOf(rows: LinkRow[], section: string, q = ''): Group[] {
 
 // A long group shows its first rows with Show all (dhadi jathas have up to 95 vaaran).
 export const FIRST_ROWS = 8;
+// While searching, every group's matches are listed (the section tabs are set aside), so the rows drawn share one
+// budget: a one-letter search of the 1,250 kirtan links matched all of them in 29 groups and drew every row on each
+// key press (docs/OFFLINE-AUDIT.md, slow renders). Each group still shows at most FIRST_ROWS until it is opened, and
+// once SEARCH_ROWS rows are drawn the later groups show their heading and Show all only.
+export const SEARCH_ROWS = 60;
+
+// The rows each group draws: all when the person opened it, else its first rows. `more` is how many it holds back,
+// for its Show all button (0: no button).
+export function plan<T>(groups: { name: string; rows: T[] }[], opened: Record<string, boolean>, searching: boolean): { shown: T[]; more: number }[] {
+  let left = searching ? SEARCH_ROWS : Infinity;
+  return groups.map((g) => {
+    if (opened[g.name]) { left -= g.rows.length; return { shown: g.rows, more: 0 }; }
+    const n = Math.max(0, Math.min(g.rows.length, FIRST_ROWS, left));
+    left -= n;
+    return { shown: g.rows.slice(0, n), more: g.rows.length - n };
+  });
+}
 
 // What a tap does (owner request v5, part 1.2, resolved by backend/mediaresolve.js): an official https stream plays in
 // the app's player bar; an address with an allowed official embed (YouTube, SoundCloud, Spotify, Apple Music) plays in
