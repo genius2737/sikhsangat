@@ -15,10 +15,18 @@
 //   GET  /api/kirat                          -> { on, tabs, types, categories, reasons, limits }
 //   GET  /api/kirat/posts?tab=&type=&category=&city=&country=&q=&offset=&limit=
 //                                            -> { items, total, offset, limit, cities: [{ name, count }] }   (approved, not expired)
-//   GET  /api/kirat/posts/:id                -> one approved post, else 404
+//                                            A list item never holds the phone, WhatsApp or email: those are only in one post's
+//                                            own answer below, which is rate limited per address, so the board cannot be
+//                                            harvested for phone numbers a page of 50 at a time.
+//   GET  /api/kirat/posts/:id                -> one approved post with its contact, else 404   (rate limited)
 //   POST /api/kirat/posts                    { type, title, description, category, city, country, contactName?, phone?, whatsapp?,
-//                                              email?, consent: true } -> 201 { ok, message }   (stored as pending; rate limited)
+//                                              email?, consent: true } -> 201 { ok, message, id, ownerKey }   (stored as pending; rate limited)
 //   POST /api/kirat/posts/:id/report         { reason, note? } -> 201 { ok, message }   (rate limited, once per post per address)
+// The author's own posts (no account: the ownerKey given once at creation, kept on the author's phone; only its SHA-256
+// is stored, so the file alone cannot be used to change a post). A wrong key answers exactly like a post that is not there.
+//   POST /api/kirat/mine                     { posts: [{ id, key }] } -> { items: [{ id, state: waiting|public|ended|not-approved|gone, post? }] }
+//   PUT  /api/kirat/posts/:id                { key, ...the same fields as a new post, consent: true } -> the post waits for approval again
+//   POST /api/kirat/posts/:id/delete         { key } -> the post and its reports are deleted for good
 // Admin API (dashboard sign-in):
 //   GET    /api/admin/kirat?status=pending|approved|rejected|expired|reported|all&type=&q=  -> { items (with reports), counts, ... }
 //   PUT    /api/admin/kirat/:id               edit any field (checked by the same rules)
@@ -102,10 +110,18 @@ const DAY = 24 * 3600 * 1000, HOUR = 3600 * 1000;
 const JOB_DAYS = 45; // a job post (hiring or looking for work) is public for 45 days from its approval
 const KEEP_AFTER_DAYS = 30; // rejected posts, and job posts this long after they expired, are deleted
 const ATTEMPTS_PER_HOUR = 40, SUBMIT_PER_HOUR = 5, SUBMIT_PER_DAY = 12, REPORT_PER_HOUR = 15, REPORT_PER_DAY = 40;
+const VIEWS_PER_HOUR = 120; // one post's own answer (with its contact) per address an hour: plenty to browse, slow to harvest
+const OWNER_PER_HOUR = 30; // edits and deletes by an author, per address an hour
+const MINE_MAX = 30; // posts one "My posts" request may ask about
+const PRUNE_EVERY = HOUR; // ended and rejected posts are looked for this often while the server runs, not only at start
+const KEY_RE = /^[0-9a-f]{48}$/;
+const hashKey = (k) => crypto.createHash('sha256').update(String(k)).digest('hex');
 const MAX_PENDING = 300, MAX_POSTS = 5000, MAX_REPORTS_PER_POST = 50;
 const PAGE = 20, MAX_PAGE = 50;
 const THANKS = 'Thank you. Your post has been received. It will show in Kirat once it has been read and approved.';
 const REPORTED = 'Thank you. Your report has been sent and will be looked at.';
+const EDITED = 'Your changes have been received. The post is hidden until it has been read and approved again.';
+const DELETED = 'Your post has been deleted.';
 
 const fieldError = (field, msg) => Object.assign(new Error(msg), { field });
 const fold = (s) => String(s || '').normalize('NFC').toLowerCase();
@@ -231,6 +247,19 @@ function publicPost(p) {
   if (shape === 'satsang') return { ...base, venue: s(p.venue, LIMITS.venue), startsOn: Number.isNaN(dayOf(p.startsOn)) ? '' : p.startsOn, startTime: TIME_RE.test(p.startTime || '') ? p.startTime : '', ...place, ...times };
   return { ...base, category: p.category, ...place, ...times };
 }
+// A post as it shows in a list: everything public except the ways to reach its author (those come with the post itself).
+function listItem(p) {
+  const x = publicPost(p);
+  delete x.phone; delete x.whatsapp; delete x.email;
+  return x;
+}
+// Where a post stands, as its author is told (the admin's reason for not approving it is the admin's own note, not shown).
+const ownerState = (p, now = Date.now()) => (p.status === 'pending' ? 'waiting' : p.status === 'rejected' ? 'not-approved' : isExpired(p, now) ? 'ended' : 'public');
+// True when key is the owner key this post was created with. Compared on hashes, in constant time.
+function isOwner(p, key) {
+  if (!p || typeof p.ownerHash !== 'string' || p.ownerHash.length !== 64 || typeof key !== 'string' || !KEY_RE.test(key)) return false;
+  return crypto.timingSafeEqual(Buffer.from(hashKey(key), 'hex'), Buffer.from(p.ownerHash, 'hex'));
+}
 
 // The words of a search, matched against what is shown (not against anything private).
 function matchesQuery(p, q) {
@@ -282,7 +311,8 @@ function limiter(max, windowMs) {
   };
 }
 
-function routes({ dataDir, send, body, clientIp, config }) {
+// clock is Date.now; tests pass their own to move time on without waiting.
+function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
   const f = path.join(dataDir, 'kirat.json');
   const read = () => {
     try {
@@ -293,12 +323,16 @@ function routes({ dataDir, send, body, clientIp, config }) {
   const state = read();
   let rev = 0;
   const save = () => {
-    prune(state); rev++;
+    prune(state, clock()); rev++;
     fs.writeFileSync(f + '.tmp', JSON.stringify(state, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f);
   };
-  if (prune(state)) save();
+  if (prune(state, clock())) save();
+  // While the server runs, ended and rejected posts are deleted within the hour they are due, even if nothing else is saved.
+  let prunedAt = clock();
+  const pruneNow = () => { const now = clock(); if (now - prunedAt < PRUNE_EVERY) return; prunedAt = now; if (prune(state, now)) save(); };
   const attempts = limiter(ATTEMPTS_PER_HOUR, HOUR), submitHour = limiter(SUBMIT_PER_HOUR, HOUR), submitDay = limiter(SUBMIT_PER_DAY, DAY);
   const reportHour = limiter(REPORT_PER_HOUR, HOUR), reportDay = limiter(REPORT_PER_DAY, DAY), reportOnce = limiter(1, DAY);
+  const views = limiter(VIEWS_PER_HOUR, HOUR), ownerActs = limiter(OWNER_PER_HOUR, HOUR);
   const isOn = () => config().feat_kirat === 'on';
   const NO_STORE = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
   const reply = (res, code, obj) => send(res, code, obj, NO_STORE);
@@ -312,9 +346,24 @@ function routes({ dataDir, send, body, clientIp, config }) {
 
   async function publicRoute(req, res, parts, url) {
     if (!isOn()) return reply(res, 404, { error: 'Kirat is turned off' });
+    pruneNow();
     if (!parts[2]) return req.method === 'GET' ? reply(res, 200, meta()) : reply(res, 404, { error: 'not found' });
+    const now = clock();
+    const gone = { error: 'This post is not there. It may have ended.' };
+
+    // The author's own posts, by the keys kept on their phone.
+    if (parts[2] === 'mine' && !parts[3] && req.method === 'POST') {
+      if (!ownerActs.take(clientIp(req))) return reply(res, 429, { error: 'Please try again a little later.' });
+      const v = await body(req, 8000);
+      const asked = Array.isArray(v.posts) ? v.posts.slice(0, MINE_MAX) : [];
+      const items = asked.filter((x) => x && typeof x.id === 'string' && x.id.length <= 40).map((x) => {
+        const p = state.posts.find((y) => y.id === x.id);
+        if (!isOwner(p, x.key)) return { id: x.id, state: 'gone' };
+        return { id: p.id, state: ownerState(p, now), post: { ...publicPost(p), postedAt: p.approvedAt || 0, sentAt: p.createdAt } };
+      });
+      return reply(res, 200, { items });
+    }
     if (parts[2] !== 'posts') return reply(res, 404, { error: 'not found' });
-    const now = Date.now();
 
     if (!parts[3]) {
       if (req.method === 'GET') {
@@ -325,7 +374,7 @@ function routes({ dataDir, send, body, clientIp, config }) {
         if (category && !CATEGORY_IDS.includes(category) && !SEVA_CATEGORY_IDS.includes(category)) return reply(res, 400, { error: 'Unknown category', field: 'category' });
         const limit = Math.min(MAX_PAGE, Math.max(1, parseInt(q.get('limit'), 10) || PAGE)), offset = Math.max(0, parseInt(q.get('offset'), 10) || 0);
         const all = listPosts(state.posts, { tab, type, category, city: String(q.get('city') || '').slice(0, 80), country: String(q.get('country') || '').slice(0, 80), q: String(q.get('q') || '').slice(0, 100) }, now);
-        return reply(res, 200, { items: all.slice(offset, offset + limit).map(publicPost), total: all.length, offset, limit, cities: citiesOf(state.posts, tab, now) });
+        return reply(res, 200, { items: all.slice(offset, offset + limit).map(listItem), total: all.length, offset, limit, cities: citiesOf(state.posts, tab, now) });
       }
       if (req.method !== 'POST') return reply(res, 404, { error: 'not found' });
       const ip = clientIp(req);
@@ -338,17 +387,40 @@ function routes({ dataDir, send, body, clientIp, config }) {
       if (!submitHour.take(ip) || !submitDay.take(ip)) return reply(res, 429, busy);
       if (state.posts.filter((p) => p.status === 'pending').length >= MAX_PENDING) return reply(res, 503, { error: 'Kirat is very busy just now. Please try again in a day or two.' });
       if (state.posts.length >= MAX_POSTS) return reply(res, 503, { error: 'Kirat is full just now. Please try again later.' });
-      state.posts.push({ id: newId(), createdAt: now, updatedAt: now, ...clean, consent: true, status: 'pending', approvedAt: 0, expiresAt: 0, rejectReason: '' });
+      // The owner key is given once, here, and kept only on the author's phone; the server keeps its hash.
+      const id = newId(), ownerKey = crypto.randomBytes(24).toString('hex');
+      state.posts.push({ id, createdAt: now, updatedAt: now, ...clean, consent: true, status: 'pending', approvedAt: 0, expiresAt: 0, rejectReason: '', ownerHash: hashKey(ownerKey) });
       save();
-      return reply(res, 201, { ok: true, message: THANKS });
+      return reply(res, 201, { ok: true, message: THANKS, id, ownerKey });
     }
 
     const post = state.posts.find((p) => p.id === parts[3]);
-    if (!parts[4]) {
-      if (req.method !== 'GET') return reply(res, 404, { error: 'not found' });
-      if (!post || !isVisible(post, now)) return reply(res, 404, { error: 'This post is not there. It may have ended.' });
+    if (!parts[4] && req.method === 'GET') {
+      if (!views.take(clientIp(req))) return reply(res, 429, { error: 'You have opened a lot of posts in a short time. Please try again a little later.' });
+      if (!post || !isVisible(post, now)) return reply(res, 404, gone);
       return reply(res, 200, publicPost(post));
     }
+    // The author edits their post: checked like a new one, then it waits for approval again (nothing changed goes public unread).
+    if (!parts[4] && req.method === 'PUT') {
+      if (!ownerActs.take(clientIp(req)) || !attempts.take(clientIp(req))) return reply(res, 429, { error: 'You have made a lot of changes in a short time. Please try again a little later.' });
+      const input = await body(req, MAX_BODY);
+      if (!isOwner(post, input.key)) return reply(res, 404, gone);
+      const clean = cleanPost(input, { now });
+      if (state.posts.some((p) => p.id !== post.id && p.status !== 'rejected' && same(p, clean))) return reply(res, 409, { error: 'This post has already been sent.', field: 'title' });
+      for (const k of EDITABLE) if (!(k in clean)) delete post[k];
+      Object.assign(post, clean, { consent: true, status: 'pending', approvedAt: 0, expiresAt: 0, rejectReason: '', updatedAt: now });
+      save();
+      return reply(res, 200, { ok: true, message: EDITED });
+    }
+    if (parts[4] === 'delete' && !parts[5] && req.method === 'POST') {
+      if (!ownerActs.take(clientIp(req))) return reply(res, 429, { error: 'Please try again a little later.' });
+      const v = await body(req, 2000);
+      if (!isOwner(post, v.key)) return reply(res, 404, gone);
+      state.posts = state.posts.filter((x) => x.id !== post.id);
+      save();
+      return reply(res, 200, { ok: true, message: DELETED });
+    }
+    if (!parts[4]) return reply(res, 404, { error: 'not found' });
     if (parts[4] === 'report' && !parts[5] && req.method === 'POST') {
       const ip = clientIp(req);
       if (!reportHour.take(ip) || !reportDay.take(ip)) return reply(res, 429, { error: 'You have sent a lot of reports in a short time. Please try again a little later.' });
@@ -377,7 +449,8 @@ function routes({ dataDir, send, body, clientIp, config }) {
     }
     return c;
   };
-  const adminItem = (p, now = Date.now()) => ({ ...p, tab: tabOf(p.type), expired: isExpired(p, now), reports: reportsOf(p.id) });
+  // Everything about a post except the hash of its owner key (no use to the admin, and kept off every screen).
+  const adminItem = (p, now = clock()) => { const { ownerHash, ...rest } = p; return { ...rest, tab: tabOf(p.type), expired: isExpired(p, now), reports: reportsOf(p.id) }; };
   const adminList = (q, now = Date.now()) => {
     const withReports = new Set(state.reports.map((r) => r.postId));
     return state.posts.filter((p) => {
@@ -392,7 +465,8 @@ function routes({ dataDir, send, body, clientIp, config }) {
   };
 
   async function adminRoute(req, res, parts, url) {
-    const now = Date.now();
+    pruneNow();
+    const now = clock();
     if (req.method === 'GET' && !parts[3]) {
       const q = { status: String(url.searchParams.get('status') || 'pending'), type: String(url.searchParams.get('type') || ''), q: String(url.searchParams.get('q') || '').slice(0, 100) };
       if (!['pending', 'approved', 'rejected', 'expired', 'reported', 'all'].includes(q.status)) return reply(res, 400, { error: 'Unknown status', field: 'status' });
@@ -445,5 +519,5 @@ function routes({ dataDir, send, body, clientIp, config }) {
 
 module.exports = {
   TABS, TYPES, CATEGORIES, SEVA_CATEGORIES, REASONS, LIMITS, JOB_DAYS, KEEP_AFTER_DAYS, MAX_BODY, SUBMIT_PER_HOUR, SUBMIT_PER_DAY, REPORT_PER_HOUR, MAX_PENDING, THANKS, REPORTED,
-  cleanPost, publicPost, listPosts, citiesOf, isExpired, isVisible, expiryFor, matchesQuery, prune, routes,
+  VIEWS_PER_HOUR, OWNER_PER_HOUR, EDITED, DELETED, cleanPost, publicPost, listItem, ownerState, isOwner, hashKey, listPosts, citiesOf, isExpired, isVisible, expiryFor, matchesQuery, prune, routes,
 };

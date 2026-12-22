@@ -131,7 +131,7 @@ const j = async (m, p, b, t) => {
   r = await j('GET', '/api/kirat/posts?tab=ardas');
   ok(r.j.total === 2 && r.j.items.every((x) => Object.keys(x).sort().join() === 'anonymous,description,expiresAt,firstName,id,postedAt,tab,title,type'), 'public ardas: only the published fields');
   ok(r.j.items.find((x) => x.anonymous).firstName === '' && r.j.items.find((x) => !x.anonymous).firstName === 'Harpreet' && !/<|>|555|Surrey|Singh/.test(r.text) && !r.text.includes('alert(1)<'), 'public ardas: first name or none, no markup, nothing else about the person');
-  r = await j('GET', '/api/kirat/posts?tab=satsang'); ok(r.j.total === 1 && r.j.items[0].venue === 'Gurdwara hall, 12 Main Road' && r.j.items[0].startTime === '18:30' && r.j.items[0].phone === '+1 604 555 0123', 'public satsang: venue, date, time and the contact it was given');
+  r = await j('GET', '/api/kirat/posts?tab=satsang'); ok(r.j.total === 1 && r.j.items[0].venue === 'Gurdwara hall, 12 Main Road' && r.j.items[0].startTime === '18:30' && !('phone' in r.j.items[0]) && (await j('GET', `/api/kirat/posts/${r.j.items[0].id}`)).j.phone === '+1 604 555 0123', 'public satsang: venue, date and time in the list, and the contact it was given on the post itself');
   r = await j('GET', '/api/kirat/posts?tab=seva'); ok(r.j.total === 2, 'public seva: offered and needed');
   r = await j('GET', '/api/kirat/posts?tab=seva&type=seva-request'); ok(r.j.total === 1 && r.j.items[0].category === 'repairs', 'seva: filter by kind');
   r = await j('GET', '/api/kirat/posts?tab=seva&category=driving'); ok(r.j.total === 1 && r.j.items[0].title.startsWith('Can drive'), 'seva: filter by category');
