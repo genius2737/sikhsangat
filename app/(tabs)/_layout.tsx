@@ -8,7 +8,8 @@ import { fonts, usePolish, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { chromeFace } from '@/chrome/strings';
 import { barInset, tabBarHeight } from '@/layout';
 
 export default function TabsLayout() {
@@ -17,6 +18,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { on } = useContent();
   const ct = useChrome();
+  const lang = useChromeLang(); // Hindi labels and titles take a face that draws Devanagari (chromeFace)
   // The header and the bottom bar are as wide as the frame, the screens read in a narrower column: the header's title
   // and search button, and the bar's buttons, move in to line up with the column (src/layout.ts barInset).
   // With the side menu (feat_desktop_menu, 1024 px and wider) the root layout draws the menu and this bar is hidden.
@@ -47,11 +49,11 @@ export default function TabsLayout() {
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
         // At about 200 px (200% zoom on a small phone) five tabs leave 29 px for a label: a smaller size lets "Nitnem" and "Simran" show whole.
-        tabBarLabelStyle: { fontFamily: polish ? fonts.bold : fonts.medium, fontSize: win < 220 ? 9 : 12 * bigger, marginTop: 4 },
+        tabBarLabelStyle: { fontFamily: chromeFace(lang, polish ? fonts.bold : fonts.medium, fonts.devanagari), fontSize: win < 220 ? 9 : 12 * bigger, marginTop: 4 },
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.ink,
-        headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 * bigger },
+        headerTitleStyle: { fontFamily: chromeFace(lang, fonts.serif, fonts.devanagariSerif), fontSize: 18 * bigger },
         headerTitleContainerStyle: { marginLeft: inset ? inset + 20 : undefined },
         sceneStyle: { backgroundColor: t.bg },
         // Search (feat_search): renders nothing while it is off.

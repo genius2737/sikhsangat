@@ -2,7 +2,7 @@
 // Run: npm run test:chrome-i18n
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHROME_TEXT, PENDING_NATIVE, chromeText } from './strings.ts';
+import { CHROME_TEXT, PENDING_NATIVE, chromeFace, chromeText } from './strings.ts';
 
 const GURMUKHI = /[\u0A00-\u0A7F]/, DEVA = /[\u0900-\u097F]/;
 const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
@@ -125,5 +125,20 @@ assert.ok(!/serifItalic[^\n]*\{greeting/.test(read('src/home/PolishHero.tsx').re
 // The shared pieces that show words handed to them (Button, a section's action, a switch row) set them with typo() too.
 const ui = readFileSync(new URL('../ui.tsx', import.meta.url), 'utf8');
 for (const want of ["typo('bodyStrong', title)", "typo('label', action)", "typo('body', label)", "typo('small', detail)"]) assert.ok(ui.includes(want), 'src/ui.tsx: ' + want);
+
+// The tab bar's labels and the screens' header titles are set in one style for every text, so typo() cannot pick the
+// face. Mukta Mahee and Tiro Gurmukhi have no Devanagari: with Hindi chosen they must take the Hindi face (chromeFace).
+assert.equal(chromeFace('hi', 'MuktaMahee_500Medium', 'Mukta_400Regular'), 'Mukta_400Regular');
+assert.equal(chromeFace('pa', 'MuktaMahee_500Medium', 'Mukta_400Regular'), 'MuktaMahee_500Medium', 'Mukta Mahee draws Gurmukhi');
+assert.equal(chromeFace('en', 'TiroGurmukhi_400Regular', 'TiroDevanagariHindi_400Regular'), 'TiroGurmukhi_400Regular');
+{
+  const tabs = read('app/(tabs)/_layout.tsx'), rootLayout = read('app/_layout.tsx');
+  assert.ok(/tabBarLabelStyle: \{ fontFamily: chromeFace\(lang, [^)]*, fonts\.devanagari\)/.test(tabs), 'tab labels: Hindi face');
+  assert.ok(tabs.includes('headerTitleStyle: { fontFamily: chromeFace(lang, fonts.serif, fonts.devanagariSerif)'), 'tab headers: Hindi face');
+  assert.ok(tabs.includes('const lang = useChromeLang()'), 'tab layout: the language follows the switch');
+  assert.ok(rootLayout.includes('headerTitleStyle: { fontFamily: chromeFace(chromeLang, fonts.serif, fonts.devanagariSerif)'), 'screen headers: Hindi face');
+  assert.ok(rootLayout.includes('const chromeLang = useChromeLang()'), 'root layout: the language follows the switch');
+  for (const [f, s] of [['app/(tabs)/_layout.tsx', tabs], ['app/_layout.tsx', rootLayout]]) assert.ok(!/(tabBarLabelStyle|headerTitleStyle): \{ fontFamily: fonts\./.test(s), f + ': no fixed face for translated words');
+}
 
 console.log(`chrome-i18n: ${n} strings ok, ${PENDING_NATIVE.length} waiting for a native reader`);

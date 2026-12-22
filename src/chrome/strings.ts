@@ -295,6 +295,11 @@ export const PENDING_NATIVE: readonly string[] = [
 export const CHROME_KEYS = Object.keys(D);
 export const CHROME_TEXT = D;
 
+/** The face for words set in one style for every text (the tab bar's labels, a screen's header title), where typo()
+ *  cannot look at each text. Mukta Mahee and Tiro Gurmukhi draw Gurmukhi and Latin but no Devanagari, so with Hindi
+ *  chosen the words take the Hindi face of the same family (it draws Latin too, for a word still waiting for its Hindi). */
+export const chromeFace = (lang: Lang, face: string, hindiFace: string) => (lang === 'hi' ? hindiFace : face);
+
 /** The text for `en` in `lang`: English (the key itself) when the language is English, the switch is off, or no
  *  Punjabi/Hindi is written. `{name}` holes are filled from `values`. */
 export function chromeText(lang: Lang, en: string, values?: Record<string, string | number>, enabled = true): string {
