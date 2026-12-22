@@ -1,4 +1,66 @@
-# Every audio entry: does it load and play? (owner request C-2, 30 Nov 2026)
+# Audio audit
+
+Two parts: the code audit of the players (23 Dec 2026), then the earlier check that every audio entry loads and
+plays (30 Nov 2026). Checks that need a real phone are in docs/NEEDS-HUMAN-audio.md.
+
+## Part 1. Code audit of the players (23 Dec 2026)
+
+Read: `src/listen/PlayerProvider.tsx` (the one shared player: Listen, radio, Library, Kirtan library, vyakhya, Sehaj,
+karaoke), `src/listen/logic.ts`, `queue.ts`, `resume.ts`, `resumeStore.ts`, `src/radio/logic.ts`,
+`src/library/KirtanSing.tsx` (Sing and record), `app/sing/[id].tsx` with `src/sing/*` (Sing Kirtan), and the word
+and line timing parsers (`src/library/wordsync.ts`, `kirtansync.ts`, `src/sing/words.ts`). Not part of this audit:
+harmonium, Learn Gurmukhi sounds, affirmations, simran (other workers' areas).
+
+### Fixed
+
+| # | Where | Problem | Fix | Test |
+| --- | --- | --- | --- | --- |
+| 1 | PlayerProvider, station retries | A station that failed is tried twice by itself. The count was only reset when a station really played or on Try again, so pressing Play on the row or the mini player after a failure gave no more automatic tries, against the rule in the code's own comment. | Every start the listener asks for resets the count (`triesAfterStart` in `src/listen/logic.ts`, applied in `start()`); only the player's own retries count up. | `src/listen/queue.test.mjs`, "station tries" |
+| 2 | Sing screen and Sing and record, hearing a take back | The voice played over the music, but when the music stopped (lock screen, headphones, a call, the mini player, or it failed) the voice played on alone until the take ended. | `takeShouldStop` (`src/sing/studio.ts`): once the voice has started, the music being paused, failed, gone or another track stops the voice too. Loading and buffering (a seek, the switch to music only) do not. | `src/sing/studio.test.mjs`, "hearing a take back" |
+| 3 | Sing screen, word-by-word bold | The phrase word timings were checked against the word-timing file's own copy of each line, but the screen shows the line-timing file's copy. If the two copies ever differ, the wrong words would go bold. | `phraseFits` (`src/sing/words.ts`): word-by-word bold only where the phrase's words are the shown words at their places; otherwise the line fills along the tune, the same as a recording with no word timings. | `src/sing/studio.test.mjs`, "word-by-word bold only where" |
+| 4 | `src/sing/SingMic.tsx` (phone) | Leaving the Sing screen while the microphone stream was still starting: the clean-up's `stop()` ran first, then `start()` finished, and the microphone stayed open after the screen had gone. | After `start()` resolves, if the screen has gone, stop the stream again. | `src/sing/studio.test.mjs`, "the phone microphone is stopped again" (source check: it is a native component) |
+
+### Checked and found sound
+
+- **expo-audio players and leaks.** Every player in these features comes from `useAudioPlayer`, which releases the
+  player when its component unmounts (expo-audio's own docs, `build/ExpoAudio.d.ts`): the shared player (one for the
+  app), the take players in KirtanSing and the Sing screen. Every `addListener` is removed in its effect's clean-up.
+  `createAudioPlayer` (no automatic release) is used only by the harmonium and voice clips, which call `remove()`.
+  The recorder in KirtanSing is stopped on unmount, on a track change and when the track pauses or fails mid-take,
+  and the playback audio mode is put back each time.
+- **Playback state.** `phaseOf` treats "playing but not loaded" as loading (expo-audio's web player reports playing
+  as soon as `play()` is called), so the 20 s load watchdog and the position watchdog both run. A pause just after an
+  app seek is held back for 3 s and checked again, so a real pause (lock screen, headphones, a call) is still seen.
+  Play/pause from outside the app updates what the listener wants (`want`), so the screen never shows Playing while
+  paused.
+- **Stream failure and fallback.** A tapped recording that fails shows its error with Retry; a recording reached by
+  playing on is skipped, at most 3 in a row, then playback stops and says why (`afterFailure`, tested). A dead
+  Library link says to try the track's original page on SikhLive.com (`friendlyError`). Official station failures are counted for the dashboard once per
+  attempt. Not built: falling back to a station's lower sound quality by itself when the chosen one fails; the
+  listener can pick another quality on the row.
+- **Queue.** Next, Previous, Shuffle (no recent repeats), Repeat this, Repeat all (behind its flag) and Stop are pure
+  functions in `queue.ts` with their own tests; a track that failed is not picked again in the same list.
+- **Resume.** Saved about every 10 s and on pause, only for recordings, never in the first 5 s or the last 10 s;
+  a damaged saved copy is dropped, not thrown; only an https address is kept for the Continue card.
+- **Missing word timings.** Library tracks with no word timings show no synced text, and words marked not sung
+  are shown but never lit (`wordsync.ts`, tested);
+  karaoke lines with no timing file show "This recording has no karaoke lines to sing with yet"; a timing file that
+  fails to load says so with "Check the connection"; the Sing screen without word timings fills each line along the
+  ragi's tune (or by letters when there is no tune), and says so on the song page.
+- **Background play.** `setAudioModeAsync` asks for background play and silent-switch play; the expo-audio config
+  plugin adds `UIBackgroundModes: audio` and the Android media-playback foreground service by default
+  (`enableBackgroundPlayback` defaults to true in `plugin/build/withAudio.js`). Whether it really keeps playing is a
+  phone check (docs/NEEDS-HUMAN-audio.md).
+
+### Left as is (noted, not changed)
+
+- `stop()` pauses the shared player and clears the lock-screen controls but keeps the last source loaded; the player
+  itself is released only when the app closes. A paused live stream may keep its buffer. Worth a look on a phone
+  (memory after many plays, docs/NEEDS-HUMAN-audio.md item 17) before changing it.
+- After a phone call ends the app does not resume by itself; it shows Paused and Play continues. This is deliberate
+  (no surprise sound), but how each phone behaves needs checking.
+
+## Part 2. Every audio entry: does it load and play? (owner request C-2, 30 Nov 2026)
 
 Checked on 30 Nov 2026 against the owner's live data (read only). Nothing was downloaded or kept: audio was decoded
 by ffmpeg straight from each source's own link and thrown away; pages were checked by their status line and headers
