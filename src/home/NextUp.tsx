@@ -1,11 +1,11 @@
 // Home row: the next Sikh occasion with a countdown ("in 12 days"). Opens the calendar.
-import React, { useCallback, useState } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { CategoryDot, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
-import { useEventReminderSync, useEvents } from '@/calendar/hooks';
+import { useEventReminderSync, useEvents, useNow } from '@/calendar/hooks';
 import { calendarOf, countdown, formatDate, nextUp } from '@/calendar/logic';
 import { HomeRow } from './HomeRow';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -20,9 +20,9 @@ export default function NextUp({ always = false }: { always?: boolean }) {
   const events = useEvents();
   // Home is always mounted, so this keeps event reminders in step with each content refresh.
   useEventReminderSync();
-  // Re-read the date when Home comes back into view, so the countdown turns over after midnight.
-  const [now, setNow] = useState(() => new Date());
-  useFocusEffect(useCallback(() => { setNow(new Date()); }, []));
+  // Re-read the date when Home comes back into view or the app comes back to the front, so the countdown turns over
+  // after midnight (src/calendar/hooks.ts useNow).
+  const now = useNow();
   const next = nextUp(events, now);
   const calendar = on('calendar');
   if ((!calendar && !always) || !next) return null;

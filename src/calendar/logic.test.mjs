@@ -145,3 +145,20 @@ console.log(`${n} calendar tests passed`);
   for (const r of [JSON.parse(rows)].flatMap((j) => j.events ?? j)) a.notEqual(calendarOf(r.note), 'Calendar not stated', r.id);
   console.log('ok  : the calendar of every shipped event is named');
 }
+
+// docs/CALENDAR-AUDIT.md, bug 4: "Today" and the countdowns turn over after midnight when the app comes back to the
+// front, not only when the screen is opened again (a phone locked on the Calendar or Home overnight).
+{
+  const { default: a } = await import('node:assert/strict');
+  const src = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  a.match(src('./hooks.ts'), /export function useNow\(\)[\s\S]*?useFocusEffect\([\s\S]*?AppState\.addEventListener\('change', \(a\) => \{ if \(a === 'active'\) setNow\(new Date\(\)\); \}\)/);
+  for (const f of ['../../app/calendar.tsx', '../home/NextUp.tsx']) {
+    a.match(src(f), /const now = useNow\(\);/, f);
+    a.doesNotMatch(src(f), /useState\(\(\) => new Date\(\)\)/, `${f} keeps no date of its own`);
+  }
+  // The day turning over moves the countdown: an event on 1 January is "Tomorrow" on 31 December and "Today" after.
+  const [e] = toEvents([{ id: 'ny', title: 'New year day', date: '2027-01-01' }]);
+  a.equal(countdown(daysUntil(nextOccurrence(e, new Date(2026, 11, 31, 23, 59)), new Date(2026, 11, 31, 23, 59))), 'Tomorrow');
+  a.equal(countdown(daysUntil(nextOccurrence(e, new Date(2027, 0, 1, 0, 1)), new Date(2027, 0, 1, 0, 1))), 'Today');
+  console.log('ok  : the screens read the date again when the app comes back to the front');
+}
