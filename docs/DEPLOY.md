@@ -2,6 +2,8 @@
 
 This guide puts the backend (content API + admin dashboard) on a small VPS with Docker and Caddy, then builds the app against it with EAS.
 
+**Untested:** no recorded check has built or run `backend/Dockerfile` or `docker-compose.yml` (23 Dec 2026). Do a trial run on a test server first. Running `node server.js` directly (README, section 1) is the tested path.
+
 What runs where:
 
 | Piece | Where | Notes |
