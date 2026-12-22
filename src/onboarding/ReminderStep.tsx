@@ -10,8 +10,7 @@ import { formatTime, useReminders, type Reminders } from '@/notifications';
 import { askPermission, currentPermission } from '@/calendar/remindStore';
 import { reminderWords } from '@/calendar/remindStrings';
 import { useOnboarding } from './store';
-
-type Stage = 'idle' | 'ask' | 'set' | 'blocked' | 'notAllowed' | 'noBrowser';
+import { stageAfterAsk, stageOnSwitch, withTourReminders, type ReminderStage as Stage } from './logic';
 
 const isWeb = Platform.OS === 'web';
 
@@ -28,7 +27,7 @@ export function ReminderStep() {
   const enabled = r.amrit.enabled || r.nitnem.enabled;
   const open = enabled || stage !== 'idle';
   const times = `${formatTime(r.amrit.hour, r.amrit.minute)}, ${formatTime(r.nitnem.hour, r.nitnem.minute)}`;
-  const both = (on: boolean): Reminders => ({ ...r, amrit: { ...r.amrit, enabled: on }, nitnem: { ...r.nitnem, enabled: on } });
+  const both = (on: boolean): Reminders => withTourReminders(r, on);
   const message = stage === 'blocked' ? w.blocked : stage === 'notAllowed' ? w.notAllowed : stage === 'noBrowser' ? w.noBrowser
     : enabled ? w.setFor(times) : '';
 
@@ -41,23 +40,23 @@ export function ReminderStep() {
     await update(both(true), { ask: false });
     show('set', w.setFor(times));
   };
+  const say = (next: Stage | 'turnOn') =>
+    next === 'turnOn' ? turnOn()
+      : next === 'noBrowser' ? show('noBrowser', w.noBrowser)
+      : next === 'blocked' ? show('blocked', w.blocked)
+      : next === 'notAllowed' ? show('notAllowed', w.notAllowed)
+      : setStage(next);
   const toggle = async (on: boolean) => {
     if (!on) { setStage('idle'); await update(both(false), { ask: false }); return; }
     setStage('ask');
-    const p = await currentPermission();
-    if (p === 'granted') await turnOn();
-    else if (p === 'unsupported') show('noBrowser', w.noBrowser);
-    else if (isWeb && p === 'blocked') show('blocked', w.blocked);
+    await say(stageOnSwitch(await currentPermission()));
   };
   // A tap of its own, so the reason above is read before the question appears.
   const allow = async () => {
     let p = await askPermission(false);
     // A browser that was told no will not ask again, so "switch it on again" would be wrong there.
     if (isWeb && p === 'denied' && (await currentPermission()) === 'blocked') p = 'blocked';
-    if (p === 'granted') await turnOn();
-    else if (p === 'unsupported') show('noBrowser', w.noBrowser);
-    else if (p === 'blocked') show('blocked', w.blocked);
-    else show('notAllowed', w.notAllowed);
+    await say(stageAfterAsk(p));
   };
   const setTime = (key: 'amrit' | 'nitnem') => (hour: number, minute: number) =>
     update({ ...r, [key]: { ...r[key], hour, minute } }, { debounce: true });
