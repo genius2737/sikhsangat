@@ -7,14 +7,18 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 - Switches are set in the admin dashboard and stored in `config.json`. Missing values fall back to `CONFIG_DEFAULT` in `backend/server.js`.
 - `CONFIG_FIELDS` (`backend/server.js`) lists each switch with its label. A switch is `on` by default only if it is in `MVP_ON` (same file). Every other `CONFIG_FIELDS` switch is `off`.
 - Review-gated switches come from `FLAGS` in `backend/review.js`. Their default is `review`: shown only in the preview build (`REVIEW_BUILD=1`), never to public users. Set `on` once approved.
-- The app reads the switch values through `/api/config`. Backend readers check `config.feat_*` directly.
+- The app reads the switch values from the `config` part of `GET /api/content` (`src/content.tsx`). The dashboard reads and saves them with `GET` and `PUT /api/admin/config`. Backend readers check `config.feat_*` directly.
 - The app also keeps its own fallback in `DEFAULT_CONFIG` (`src/content.tsx`). It is used before the server config arrives. Its `on()` helper treats a missing `feat_*` key as `on`, so a switch absent from the server config is shown. Keep both lists in step when a switch's default changes.
 
-## Defaults on (44)
+## Defaults on (64)
 
-`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_sing_backing`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_harmonium_shabads`, `feat_gurmukhi_record`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`, `feat_bani_audio_fix`, `feat_saved_pages`, `feat_path_side_pane`, `feat_sources`, `feat_gutkas_pothi`, `feat_granths_regroup`, `feat_design_polish`, `feat_credits_page`, `feat_daily_quote`, `feat_gurmukhi`, `feat_barakhadi`, `feat_gurdwara_details`, `feat_names_hukam_letter`. Of these, 16 have been on since 19 Dec 2026 (owner request); `feat_harmonium_shabads`, `feat_gurmukhi_record`, `feat_bani_audio_fix`, `feat_saved_pages` and the last ten (the 14 Dec screen jobs 112, 114, 121, 122, 135 to 137) since 20 Dec 2026; `feat_names_hukam_letter` since 21 Dec 2026. Each still does nothing while its parent section is off or its data is missing.
+Checked against `MVP_ON` in `backend/server.js` on 23 Dec 2026. The comments next to `MVP_ON` give the date each one was switched on.
 
-## Switch list (86)
+`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_nitnem_ardas`, `feat_amritvela_routine`, `feat_home_today`, `feat_sehaj`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_sing_backing`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_kirtan_local`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_harmonium_shabads`, `feat_gurmukhi_record`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`, `feat_bani_audio_fix`, `feat_paath_audio`, `feat_clean_names`, `feat_affirm_edit`, `feat_reminders_fix`, `feat_saved_pages`, `feat_desktop_menu`, `feat_path_side_pane`, `feat_sources`, `feat_gutkas_pothi`, `feat_granths_regroup`, `feat_design_polish`, `feat_credits_page`, `feat_daily_quote`, `feat_gurmukhi`, `feat_barakhadi`, `feat_gurdwara_details`, `feat_names_hukam_letter`, `feat_lockscreen_controls`, `feat_resume_listening`, `feat_kirtan_alarm`, `feat_radio_regions`, `feat_download_manager`, `feat_bg_voice`, `feat_listen`, `feat_radio`, `feat_library`.
+
+Each still does nothing while its parent section is off or its data is missing (for example `feat_harmonium_shabads` while `feat_harmonium` is off, or `feat_bg_voice` while `feat_affirm_everywhere` is off).
+
+## Switch list (125 on/off switches, plus the 7 review switches)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -36,10 +40,10 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_amritvela` | on | `src/amritvela/logic.ts`, `backend/server.js` | Amritvela Trust channel in the official YouTube player. |
 | `feat_amritvela_routine` | on (21 Dec 2026) | `src/amritvela/routine.ts`, `app/amritvela-routine/` | Amritvela routine: the person's own morning Nitnem in order (the usual five by default) and simran minutes, walked one bani after another in the reader, resumed where stopped today; the Gurbani alarm can open it; on Home in the morning and on the Amritvela screen. Kept on the phone. See `docs/AMRITVELA.md`. |
 | `feat_home_today` | on (21 Dec 2026) | `src/home/TodayBlock.tsx`, `app/(tabs)/index.tsx` | Today block on Home: the Nanakshahi date beside today's date, the next checked Calendar day (even while Calendar is off, with no Calendar link then), the first line of today's Hukamnama. |
-| `feat_listen` | off | `app/(tabs)/listen.tsx`, `src/listen/logic.ts` | Radio and Kirtan on the Listen tab. |
+| `feat_listen` | on (20 Dec 2026) | `app/(tabs)/listen.tsx`, `src/listen/logic.ts` | Radio and Kirtan on the Listen tab. |
 | `feat_calendar` | off | `backend/server.js`, `src/content.tsx` | Calendar of Gurpurabs and events, with reminders. |
 | `feat_gurmukhi` | on (20 Dec 2026) | `backend/server.js`, `src/content.tsx` | Learn Gurmukhi letter by letter. |
-| `feat_library` | off | `backend/pothi.js`, `backend/server.js` | Library screen (SikhLive.com audio). |
+| `feat_library` | on (20 Dec 2026) | `backend/pothi.js`, `backend/server.js` | Library screen (SikhLive.com audio). |
 | `feat_games` | off | `backend/server.js`, `src/content.tsx` | Learn Punjabi levels and games. |
 | `feat_harmonium` | off | `backend/harmonium.js`, `backend/server.js` | Learn Harmonium. |
 | `feat_familytree` | off | `backend/server.js`, `src/content.tsx` | Family tree, kept on the phone only. |
@@ -52,7 +56,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
 | `feat_sync_saved_simran` | on | `src/accounts/mirror.ts`, `src/accounts/sync.ts`, `backend/progress.js` | Save my progress online also keeps Saved items (with folders and titles) and Simran counts per day. Needs `feat_accounts`. Settings stay on the phone. |
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
-| `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
+| `feat_radio` | on (20 Dec 2026) | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
 | `feat_sikhnet_links` | always on (19 Dec 2026) | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play catalogue: each track opens our Recordings screen and plays in the app player (`src/pageaudio`). |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
 | `feat_points` | off | `backend/points.js`, `backend/pointsapi.js`, `src/points` | Points, streak and opt-in leaderboard, worked out on the server (docs/POINTS-FORMULA.md). App: `/seva` and `/seva/board`, counted from the bani reader and Simran. Dashboard: Seva points. |
@@ -111,6 +115,54 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_gurmukhi_sound` | on | `src/gurmukhi/useSound.ts`, `backend/gurmukhisound.js` | Tap a letter, sign or word to hear it: the owner's approved recording, else the phone's Punjabi voice (labelled computer voice), else nothing |
 | `feat_chrome_i18n` | on | `src/chrome/strings.ts` | Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (not yet read by a native reader) |
 | `feat_inapp_links` | always on (19 Dec 2026) | `src/links/open.ts`, `src/links/plan.ts` | Links open inside the app: media plays in our player, SikhNet Play and SikhLive.com pages as our Recordings screen (`src/pageaudio`), other pages in the viewer |
+
+### Switches added to this list on 23 Dec 2026
+
+These were in `CONFIG_FIELDS` but missing from the table above. The purpose is the switch's own label in the dashboard, and "Read by" names two files that check the switch (found by searching the code).
+
+| Switch | Default | Read by | Purpose |
+|---|---|---|---|
+| `feat_kirtan_alarm` | on | `app/alarm.tsx`, `app/settings.tsx` | Gurbani alarm (a wake-up notification that starts a chosen kirtan; Settings) |
+| `feat_resume_listening` | on | `src/listen/ContinueListening.tsx`, `src/listen/PlayerProvider.tsx` | Continue where I left off (the last track resumes at its saved position, on this phone only) |
+| `feat_sehaj` | on | `app/sehaj-paath.tsx`, `app/sggs.tsx` | Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR) |
+| `feat_sehaj_speed_fix` | off | `backend/sehaj.js`, `backend/adminpreview.js` | Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified) |
+| `feat_karaoke_library` | off | `app/library/karaoke.tsx`, `src/library/karaokeLabel.ts` | Karaoke from the Library and any timed track (not verified label) |
+| `feat_titles_i18n` | off | `app/library/artists.tsx`, `src/titles/logic.ts` | Track, album, folder, ragi and raag titles in the chosen language (Punjabi and Hindi titles not read by a native speaker yet) |
+| `feat_karaoke_scripts` | off | `src/library/hooks.ts`, `src/library/KirtanLines.tsx` | Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line) |
+| `feat_meanings_punjabi` | off | `src/library/KirtanLines.tsx`, `src/library/kirtanPrefs.ts` | Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts) |
+| `feat_share_card` | off | `app/_layout.tsx`, `src/Reader.tsx` | Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name) |
+| `feat_list_search` | off | `app/granths/keertan.tsx`, `app/kirtan-karaoke.tsx` | Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines) |
+| `feat_search_scopes` | off | `app/calendar.tsx`, `app/granths/banis.tsx` | Two search modes (everywhere, or only in this section) with a search box in every long list |
+| `feat_affirm_everywhere` | off | `app/affirmations/background.tsx`, `app/_layout.tsx` | Background affirmations on every screen (faint lines from your own list, with a photosensitivity notice; never over Gurbani text, kirtan or text boxes) |
+| `feat_bg_voice` | on | `app/affirmations/voice.tsx`, `app/_layout.tsx` | Background voice for affirmations (a calm voice at a low audible volume, only after the person presses Start; Run all day on Android; needs Background affirmations on every screen) |
+| `feat_amritvela_local` | off | `src/amritvela/local.ts`, `src/amritvela/LocalRecordings.tsx` | Amritvela Trust local recordings (plays only files the owner approved one by one in Amritvela (local); needs Amritvela Trust on; folder AMRITVELA_LOCAL_DIR) |
+| `feat_radio_volume` | off | `app/radio.tsx`, `src/listen/EmbedCard.tsx` | Radio volume (the app's Volume on every Radio station player: streams, and YouTube station players on the web) |
+| `feat_radio_regions` | on | `app/radio.tsx`, `src/radio/hooks.ts` | Radio regions and favourites (stations grouped by region and kind, a star to keep favourites first, and a Recently played row) |
+| `feat_admin_volume` | off | `backend/adminpreview.js`, `backend/admin.html` | Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library) |
+| `feat_kirtan_local` | on | `src/kirtanlibrary/logic.ts`, `backend/kirtanlocal.js` | Our own kirtan copies (the downloads sorted by ragi with npm run kirtan:sort, listed in kirtan-local.json; they play from this server, and the outside link of the same Shabad by the same ragi leaves the Kirtan library) |
+| `feat_bani_folders` | off | `app/paath/bani.tsx`, `app/paath/index.tsx` | One folder per bani in Paath audio (every reciter version inside; needs Paath audio on) |
+| `feat_my_nitnem` | off | `app/paath/mynitnem.tsx`, `src/favourites/nitnemStrings.ts` | My Nitnem recordings (the person keeps a list of Nitnem recordings, by bani and reciter; needs Paath audio on) |
+| `feat_easy_mode` | off | `app/(tabs)/index.tsx`, `src/easy/EasyHome.tsx` | Easy Home (a short Home with a few big buttons for elders and first-time users; the full Home stays under Everything else) |
+| `feat_display_settings` | off | `app/settings.tsx`, `src/display/context.ts` | Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display) |
+| `feat_home_nitnem_now` | off | `src/nitnem/now.ts`, `src/home/NitnemNow.tsx` | Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on) |
+| `feat_nitnem_ardas` | on | `app/(tabs)/nitnem.tsx`, `src/amritvela/routine.ts` | Ardas in the Nitnem list (opens the Ardas from BaniDB) |
+| `feat_desktop_menu` | on | `app/(tabs)/_layout.tsx`, `app/_layout.tsx` | Wide screens (1024 px and wider, website or tablet held sideways): side menu instead of the bottom bar, wider reading column |
+| `feat_seva_private_diary` | off | `src/points/diary.ts`, `backend/adminpreview.js` | Seva page: hide points and streak, show private diary wording |
+| `feat_seek10` | off | `src/listen/SeekTen.tsx`, `backend/adminpreview.js` | Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar |
+| `feat_lockscreen_controls` | on | `src/listen/mediaSession.ts`, `src/listen/PlayerProvider.tsx` | Lock-screen and notification controls on the website (Play, Pause, Next, Previous, title and ragi) |
+| `feat_repeat_all` | off | `src/listen/PlayerProvider.tsx`, `src/listen/queue.ts` | Repeat all (the player can loop the whole list; Next and Previous wrap round) |
+| `feat_download_manager` | on | `app/library/saved.tsx`, `src/library/logic.ts` | Download manager (Saved shows sizes and storage used, Delete all, Retry, and Download only on Wi-Fi; phone app only) |
+| `feat_calendar_nanakshahi` | off | `app/calendar.tsx`, `src/calendar/nanakshahi.ts` | Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on) |
+| `feat_practice_score` | off | `src/library/KirtanSing.tsx`, `src/library/practiceScore.ts` | Practice score (word accuracy of a sing-along take, in Library karaoke) |
+| `feat_harmonium_tutor_landscape` | off | `src/harmonium/coach.ts`, `src/harmonium/screens.tsx` | Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was) |
+| `feat_simran_timer` | off | `src/simran/logic.ts`, `src/simran/Timer.tsx` | Timed Simran (choose minutes, start and pause, see the time against today's goal) |
+| `feat_reader_find` | off | `src/reader/find.ts`, `src/reader/FindPanel.tsx` | Find in this text (search the open bani, Ang or Hukamnama and jump to the line) |
+| `feat_reader_small_player` | off | `src/library/ReaderAudio.tsx`, `src/settings.ts` | Small player in the reader (the listener can fold the player under the text to one small bar; the choice is remembered) |
+| `feat_three_scripts` | off | `src/library/rowsLogic.ts`, `src/Reader.tsx` | Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings) |
+| `feat_a11y_pass` | off | `app/_layout.tsx`, `src/a11y.ts` | Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus) |
+| `feat_reduced_motion` | off | `app/_layout.tsx`, `src/a11y.ts` | Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it) |
+| `feat_keep_awake` | off | `src/Reader.tsx`, `src/settings.ts` | Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings) |
+| `feat_sikh_news` | off | `src/news/logic.ts`, `backend/adminpreview.js` | Sikh news only (needs News on: keeps only Sikh, Sikhi, Gurdwara and SGPC stories, in five categories, with no repeats) |
 
 ## Always on (19 Dec 2026)
 
