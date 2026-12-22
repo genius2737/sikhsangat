@@ -10,7 +10,9 @@ assert.equal(debugAsked(''), false);
 assert.equal(DEBUG, false, 'off when there is no address');
 
 // Every developer note is behind DEBUG.
-const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+// Line endings are made LF first: a Windows checkout (core.autocrlf) has CRLF, and a line's \r kept the comment
+// stripper below from matching, so a word in a comment was taken for words on screen.
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const GATED = [
   'src/review/components.tsx', 'src/PreviewStamp.tsx',
   'src/library/components.tsx', 'src/library/KirtanLines.tsx', 'src/library/OpenKaraoke.tsx', 'src/library/ReaderAudio.tsx', 'src/library/SyncedText.tsx',
