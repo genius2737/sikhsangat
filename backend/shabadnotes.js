@@ -39,6 +39,8 @@ const path = require('path');
 
 const FORMAT = 'sangat-saathi-harmonium-shabads';
 const COUNT = 5;
+// The Ang (page of Sri Guru Granth Sahib Ji, 1 to 1430) of a line, as the kirtan line data gives it from BaniDB; null if not known.
+const angOf = (v) => (Number.isInteger(v) && v >= 1 && v <= 1430 ? v : null);
 const STEP = 0.1; // seconds per tune guide point
 const LOW = -12, HIGH = 24; // the app's keyboard: low Sa to the Sa two octaves up (offsets from middle Sa)
 const MIN_NOTE = 2; // points (0.2 s): shorter is an ornament or a slide
@@ -263,7 +265,7 @@ function transcribe(kirtan, pitch, shabad = null) {
   const sungLines = kirtan.lines.filter((l) => own.has(l.id) && kirtan.sequence.some((o) => o.line_id === l.id));
   const lines = sungLines.map((l) => {
     const x = picked.get(l.id);
-    const base = { line_id: l.id, gur: l.gur, rahao: /ਰਹਾਉ/.test(l.gur) };
+    const base = { line_id: l.id, gur: l.gur, rahao: /ਰਹਾਉ/.test(l.gur), ang: angOf(l.ang) };
     if (!x) return { ...base, notation: '', start: null, end: null, sure: 0, times: 0 };
     return { ...base, notation: notationOf(x.take.runs, beat), start: x.take.start, end: x.take.end, sure: x.sure, times: x.times };
   });
@@ -313,9 +315,10 @@ function makeLessons(sources, { count = COUNT, keep = [], withdrawn = [], ragaOf
     const t = s.pitch ? transcribe(s.kirtan, s.pitch, l.shabad) : null;
     const at = new Map((t ? t.lines : []).filter((x) => x.start != null).map((x) => [x.line_id, x]));
     const sungAt = (id) => { const o = s.kirtan.sequence.find((q) => q.line_id === id); return o ? { start: o.start, end: o.end } : null; };
+    const angAt = (id) => { const k = s.kirtan.lines.find((q) => q.id === id); return angOf(k && k.ang); };
     return {
       ...l, audioUrl: s.track.url, ragi: s.track.artist || l.ragi, credit: s.track.credit || l.credit,
-      lines: l.lines.map((x) => { const y = at.get(x.line_id) || sungAt(x.line_id); return y ? { ...x, start: y.start, end: y.end } : { ...x, start: null, end: null }; }),
+      lines: l.lines.map((x) => { const y = at.get(x.line_id) || sungAt(x.line_id); const ang = angAt(x.line_id); return y ? { ...x, ang, start: y.start, end: y.end } : { ...x, ang, start: null, end: null }; }),
     };
   });
   // Only the lessons the app may show take a place among the five.
@@ -341,7 +344,7 @@ const plain = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(
 const publicOf = (l) => ({
   id: l.id, shabad: l.shabad, track: l.track, title: l.title, ragi: l.ragi, raag: l.raag, audioUrl: l.audioUrl, credit: l.credit,
   sa: { pc: l.sa.pc, name: l.sa.name, shift: l.sa.shift }, bpm: l.bpm, sungBy: l.sungBy || 1,
-  lines: l.lines.map((x) => ({ line_id: x.line_id, gur: x.gur, rahao: x.rahao, notation: x.notation, start: x.start, end: x.end, sure: x.sure >= SURE })),
+  lines: l.lines.map((x) => ({ line_id: x.line_id, gur: x.gur, rahao: x.rahao, ang: angOf(x.ang), notation: x.notation, start: x.start, end: x.end, sure: x.sure >= SURE })),
   checked: l.status === 'checked', checkedBy: l.status === 'checked' ? l.checkedBy : '', checkedOn: l.status === 'checked' ? l.checkedOn : '', edited: !!l.edited,
 });
 

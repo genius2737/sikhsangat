@@ -5,7 +5,8 @@
 // dashboard, every screen that shows it says so.
 import { clampBpm, clampShift, parseSargam, type Piece } from './logic.ts';
 
-export type ShabadLine = { lineId: number; gur: string; rahao: boolean; notation: string; start: number | null; end: number | null; sure: boolean };
+// ang: the Ang of Sri Guru Granth Sahib Ji the line is on (from BaniDB through the server), null when not known.
+export type ShabadLine = { lineId: number; gur: string; rahao: boolean; notation: string; start: number | null; end: number | null; sure: boolean; ang?: number | null };
 export type ShabadLesson = {
   id: string; shabad: number; track: string; title: string; ragi: string; raag: { en: string; pa: string } | null;
   audioUrl: string; credit: string; sa: { pc: number; name: string; shift: number }; bpm: number; sungBy: number;
@@ -32,7 +33,8 @@ export function toShabads(raw: unknown): ShabadLesson[] {
       const start = num(l.start), end = num(l.end);
       const timed = start != null && end != null && start >= 0 && end > start;
       const ok = !!notation && parseSargam(notation).errors.length === 0;
-      return { lineId: l.line_id, gur: str(l.gur, 1000), rahao: l.rahao === true, notation: ok ? notation : '', start: timed ? start : null, end: timed ? end : null, sure: ok && l.sure === true };
+      const ang = Number.isInteger(l.ang) && l.ang >= 1 && l.ang <= 1430 ? l.ang : null;
+      return { lineId: l.line_id, gur: str(l.gur, 1000), rahao: l.rahao === true, notation: ok ? notation : '', start: timed ? start : null, end: timed ? end : null, sure: ok && l.sure === true, ang };
     }).filter((l: ShabadLine | null): l is ShabadLine => !!l);
     if (!lines.some((l) => l.notation)) continue;
     const shift = clampShift(o.sa && o.sa.shift);

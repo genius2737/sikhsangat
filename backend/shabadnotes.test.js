@@ -114,6 +114,7 @@ const made = N.makeLessons(sources, { ragaOfAng: raga, now: '2026-12-20T00:00:00
 ok(made.lessons.length === 5, 'five shabads by default');
 ok(made.lessons[0].shabad === 1 && made.lessons[0].sungBy === 3 && made.lessons[1].shabad === 2, 'the shabads sung by the most ragis come first');
 ok(made.lessons.every((l) => l.status === 'draft' && l.from === 'recording' && l.lines.length === 3 && l.raag.en === 'Sorath'), 'each starts as "to be checked by a teacher", with its raag');
+ok(made.lessons.every((l) => l.lines.every((x) => x.ang === 600)), 'each line carries its Ang from the kirtan line data');
 ok(made.lessons[0].title === 'ਪਹਿਲੀ ਤੁਕ' && made.lessons[0].audioUrl === 'https://sikhlive.com/100000000001.mp3', 'its title is its first line, and it plays the recording it came from');
 ok(new Set(made.lessons.map((l) => l.shabad)).size === 5, 'one lesson per shabad');
 const kept = { ...made.lessons[0], status: 'checked', checkedBy: 'Giani Ji' };
@@ -127,6 +128,9 @@ ok(again.lessons[0].shabad === 1 && again.lessons[0].status === 'checked' && aga
   const r2 = N.makeLessons(moved, { keep: [edited], ragaOfAng: raga });
   const k = r2.lessons[0];
   ok(k.audioUrl === 'https://sikhlive.com/new.mp3' && k.lines[0].notation === 'S R G' && k.lines[0].start === edited.lines[0].start + 100, 'a checked lesson keeps the teacher\'s notes and follows the redone timings');
+  // The Ang comes from the kirtan line data, also for a lesson saved before lines had one.
+  const noAng = { ...edited, lines: edited.lines.map(({ ang, ...x }) => x) };
+  ok(N.makeLessons(moved, { keep: [noAng], ragaOfAng: raga }).lessons[0].lines.every((x) => x.ang === 600), 'a kept lesson gets each line\'s Ang from the kirtan line data');
   const hidden = N.makeLessons(sources, { keep: [edited], ragaOfAng: raga, allowed: (id) => id !== '100000000001' });
   ok(hidden.lessons.filter((l) => l.status !== 'withdrawn' && l.track !== '100000000001').length === 5, 'a kept lesson the app may not show does not take one of the five places');
 }
