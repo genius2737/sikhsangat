@@ -15,6 +15,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { AddedNitnem, openBani as openListedBani } from '@/gutkas/components';
 import { baniKey, isNitnem } from '@/gutkas/logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { FeatureGate } from '@/page/WayOn';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -25,7 +26,12 @@ const SKY = { Morning: NitnemDawn, Evening: NitnemDusk, Night: NitnemNight };
 const skyNow = (h: number) => (h < 4 || h >= 20 ? NitnemNight : h < 11 ? NitnemDawn : h < 16 ? NitnemNoon : NitnemDusk);
 
 // Nitnem is a day in order: the morning banis, then the evening's, then the night's.
-export default function Nitnem() {
+// Behind feat_nitnem, like its tab: the address cannot open it while the tab is hidden.
+export default function NitnemGated() {
+  return <FeatureGate flag="nitnem" title="Nitnem"><Nitnem /></FeatureGate>;
+}
+
+function Nitnem() {
   const t = useTheme();
   const ct = useChrome();
   const pa = useChromeLang() === 'pa';

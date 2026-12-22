@@ -17,8 +17,14 @@ import { useContent } from '@/content';
 import { simranCounted, simranReset } from '@/points/store';
 import { SevaLink } from '@/points/SevaLink';
 import { useChrome } from '@/chrome/useChrome';
+import { FeatureGate } from '@/page/WayOn';
 
-export default function Simran() {
+// Behind feat_simran, like its tab: the address cannot open it while the tab is hidden.
+export default function SimranGated() {
+  return <FeatureGate flag="simran" title="Simran"><Simran /></FeatureGate>;
+}
+
+function Simran() {
   useKeepAwakeWhileFocused();
   const t = useTheme();
   const ct = useChrome();

@@ -10,11 +10,17 @@ import { useContent } from '@/content';
 import { FLAG } from '@/review/logic';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
+import { FeatureGate } from '@/page/WayOn';
 
 type Search = { origin: Origin; label: string };
 const NO_PLACES: Place[] = [];
 
-export default function Gurdwaras() {
+// Behind feat_gurdwaras, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function GurdwarasGated() {
+  return <FeatureGate flag="gurdwaras" title="Gurdwaras"><Gurdwaras /></FeatureGate>;
+}
+
+function Gurdwaras() {
   const t = useTheme();
   const { on } = useContent();
   const [saved, save] = useSavedResults();

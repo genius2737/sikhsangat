@@ -12,6 +12,7 @@ import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
 import { LangPills, ReviewNote, Sources, useLang, useSection } from '@/review/components';
 import { FLAG, sakhiIn, sakhiLangs, sourcesList } from '@/review/logic';
 import { pressedState } from '@/a11y';
+import { FeatureGate } from '@/page/WayOn';
 
 // Round icon button for the row of reading controls.
 function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; selected?: boolean }) {
@@ -50,7 +51,12 @@ function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }
   );
 }
 
-export default function Sakhi() {
+// Behind feat_sakhis, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function SakhiGated() {
+  return <FeatureGate flag="sakhis" title="Sakhi"><Sakhi /></FeatureGate>;
+}
+
+function Sakhi() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const sakhis = useSakhis();
