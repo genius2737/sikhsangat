@@ -576,6 +576,8 @@ const CONFIG_FIELDS = [
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   // On since 2026-12-22 (Kirat is finished): every post stays hidden until it is approved in the dashboard's Kirat page.
   'feat_kirat',
+  // On since 2026-12-22 (the 30-day course is finished): Learn Harmonium's 30 short days; still nothing while feat_harmonium is off.
+  'feat_harm_course',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
   // On since 2026-12-21 (14 Dec review: "no Ardas in the Nitnem list"): Ardas closes the Nitnem list, opened as in Gutkas.
   'feat_nitnem_ardas',

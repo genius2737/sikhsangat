@@ -220,4 +220,15 @@ test('courseText switches language, fills values, and stays English while the sw
   assert.equal(courseText('hi', 'No such words'), 'No such words');
 });
 
+// ---------- the switch ----------
+test('feat_harm_course is on in the app and the server, listed in the dashboard and the switch list, and read by the screens', () => {
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const server = read('../../backend/server.js'), content = read('../content.tsx'), docs = read('../../docs/FEATURE-SWITCHES.md');
+  assert.ok(server.match(/const MVP_ON = \[([^\]]*)\]/)[1].includes("'feat_harm_course'"), 'in MVP_ON');
+  assert.ok(server.includes("key: 'feat_harm_course'"), 'a dashboard field');
+  assert.match(content, /feat_harm_course: 'on'/);
+  assert.match(docs, /\| `feat_harm_course` \| on \|/);
+  for (const f of ['../../app/harmonium/days.tsx', '../../app/harmonium/day.tsx', '../../app/harmonium/index.tsx']) assert.ok(read(f).includes("on('harm_course')"), `${f} reads the switch`);
+});
+
 console.log(`\n${n} tests passed`);
