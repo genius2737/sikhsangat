@@ -1,5 +1,6 @@
 // Tests for the Sing screen's helpers (src/sing/studio.ts). Timings and notes are made up; the Gurmukhi is one SGGS line.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as S from './studio.ts';
 import { floatTo16, wavOf } from './wav.ts';
 import * as W from './words.ts';
@@ -127,6 +128,31 @@ test('phrases: what is really sung, each word bold at its own start, repeats and
   // A count-in only after a real break, never between phrases on one breath.
   assert.equal(S.countdown(st, 11.9), null);
   assert.equal(S.countdown(st, 8.5), 2);
+});
+
+// Audio audit (Dec 2026): the word fill only trusts phrase words that are the words shown at their places.
+test('phrases: word-by-word bold only where the phrase words are the shown words, else the tune fill', () => {
+  const shown = S.splitWords('ਤੂੰ ਸਾਗਰੋ ਰਤਨਾਗਰੋ ਰਾਮ ॥');
+  const p = (from, ws) => ({ lineId: 7, from, start: 1, end: 2, words: ws.map((w, i) => ({ w, start: 1 + i * 0.2, end: 1.1 + i * 0.2 })) });
+  assert.equal(W.phraseFits(p(0, ['ਤੂੰ', 'ਸਾਗਰੋ']), shown), true);
+  assert.equal(W.phraseFits(p(3, ['ਰਾਮ ॥']), shown), true);
+  assert.equal(W.phraseFits(p(3, ['ਰਾਮ ॥']), shown), true, 'a no-break space is a space');
+  assert.equal(W.phraseFits(p(1, ['ਤੂੰ']), shown), false, 'another word at that place');
+  assert.equal(W.phraseFits(p(3, ['ਰਾਮ ॥', 'ਤੂੰ']), shown), false, 'runs past the shown line');
+  assert.equal(W.phraseFits(p(0, ['ਤੂੰ']), []), false, 'nothing shown');
+});
+
+test('hearing a take back: the voice stops when the music stops or fails, not while it loads or seeks', () => {
+  const stop = (phase, o = {}) => S.takeShouldStop({ voiceStarted: true, phase, sameTrack: true, ...o });
+  for (const ph of ['paused', 'error', 'idle']) assert.equal(stop(ph), true, ph);
+  for (const ph of ['playing', 'loading', 'buffering']) assert.equal(stop(ph), false, ph);
+  assert.equal(stop('playing', { sameTrack: false }), true, 'another recording chosen');
+  assert.equal(stop('paused', { voiceStarted: false }), false, 'still waiting for the music to start');
+});
+
+test('the phone microphone is stopped again when the screen goes while it is still starting', () => {
+  const src = readFileSync(new URL('./SingMic.tsx', import.meta.url), 'utf8');
+  assert.match(src, /await stream\.start\(\);[\s\S]{0,300}if \(on\) live\.current\.onStart\?\.\(\); else \{ try \{ stream\.stop\(\); \} catch \{\} \}/);
 });
 
 console.log(`${n} sing studio tests passed`);

@@ -64,6 +64,16 @@ export function phraseTune(sp: SingPhrases, segs: TuneSegment[]): (TuneSegment |
   });
 }
 
+// Whether a phrase's words are the very words shown on screen at their places. The phrases were checked against the
+// word-timing file's own copy of the line, while the screen shows the line-timing file's copy (sungTimings keeps it):
+// if the two copies ever differ, word-by-word bold would light the wrong words, so the screen falls back to filling
+// along the tune instead (audio audit, Dec 2026). A no-break space (joinClosingMarks) counts as a plain space.
+const same = (s: string) => s.replace(/ /g, ' ').normalize('NFC');
+export function phraseFits(p: Phrase, shown: string[]): boolean {
+  if (p.from < 0 || p.from + p.words.length > shown.length) return false;
+  return p.words.every((w, k) => same(w.w) === same(shown[p.from + k]));
+}
+
 // The words of a phrase's line on screen at t: lit (sung or being sung), sung (part of this phrase; the others are
 // shown quieter), current (the word being sung, -1 before the first).
 export function phraseFill(p: Phrase, lineWords: number, t: number): { current: number; lit: boolean[]; sung: boolean[] } {
