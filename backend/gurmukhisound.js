@@ -59,12 +59,14 @@ const csvCell = (v) => {
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
-function missingCsv(clips) {
+// `hasFile`: whether a clip's audio file is really in the folder. An approved clip whose file is gone is missing too.
+function missingCsv(clips, hasFile = () => true) {
   const lines = ['key,kind,gurmukhi,name,roman,english,status,text_check,recorded_by,licence_note'];
   for (const it of ITEMS) {
     const c = clips[it.key];
-    if (c && c.status === 'approved') continue;
-    lines.push([it.key, it.kind, it.text, it.name, it.roman, it.english, c ? c.status : 'no recording', it.review, '', ''].map(csvCell).join(','));
+    const gone = c && !hasFile(c);
+    if (c && c.status === 'approved' && !gone) continue;
+    lines.push([it.key, it.kind, it.text, it.name, it.roman, it.english, gone ? 'file missing' : c ? c.status : 'no recording', it.review, '', ''].map(csvCell).join(','));
   }
   return '﻿' + lines.join('\r\n') + '\r\n';
 }
@@ -138,6 +140,8 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     fs.writeFileSync(path.join(dataDir, 'version.json'), JSON.stringify({ version: Date.now() })); // the app asks again after a change
   };
 
+  // The audio file is really there (an index entry can outlive its file, for example after a restore of index.json only).
+  const hasFile = (clip) => { try { return fs.statSync(path.join(dir, clip.file)).isFile(); } catch { return false; } };
   function sendFile(req, res, clip, cache) {
     let buf;
     try { buf = fs.readFileSync(path.join(dir, clip.file)); } catch { return send(res, 404, { error: 'No recording' }); }
@@ -266,7 +270,8 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     const clips = read();
     if (!parts[2]) {
       const out = {};
-      for (const [k, c] of Object.entries(clips)) if (c.status === 'approved') out[k] = { text: BY_KEY.get(k).text, url: `/api/gurmukhi-sound/file/${k}?v=${c.file.split('-').pop().split('.')[0]}`, speaker: c.speaker };
+      // Only clips whose file is there: the app shows a Hear button for every clip listed, so a lost file would be a dead button.
+      for (const [k, c] of Object.entries(clips)) if (c.status === 'approved' && hasFile(c)) out[k] = { text: BY_KEY.get(k).text, url: `/api/gurmukhi-sound/file/${k}?v=${c.file.split('-').pop().split('.')[0]}`, speaker: c.speaker };
       return send(res, 200, { on: true, clips: out }, { 'Cache-Control': 'no-cache' });
     }
     if (parts[2] === 'file' && parts.length === 4 && validKey(parts[3]) && clips[parts[3]] && clips[parts[3]].status === 'approved') {
@@ -290,7 +295,7 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     }
     if (sub === 'missing.csv' && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="gurmukhi-sound-missing.csv"', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
-      return res.end(missingCsv(clips));
+      return res.end(missingCsv(clips, hasFile));
     }
     if (sub === 'file' && parts.length === 5 && req.method === 'GET') {
       return validKey(parts[4]) && clips[parts[4]] ? sendFile(req, res, clips[parts[4]], 'no-store') : send(res, 404, { error: 'No recording' });
