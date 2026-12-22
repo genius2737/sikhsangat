@@ -292,7 +292,8 @@ async function main() {
       await page.getByRole('button', { name: /^Play Track One/ }).click();
       await page.getByText('ਕਖ ਗਘ ॥').first().waitFor({ timeout: 8000 });
       const txt = await page.locator('body').innerText();
-      assert(/line by line, not word by word/.test(txt), 'no note that the timing is per line');
+      // The timing note is a developer note since job 218 (e1884d3): shown only with ?debug=1 (src/debug.test.mjs).
+      assert(!/line by line, not word by word/.test(txt), 'the developer timing note shows without ?debug=1');
       await page.getByRole('checkbox', { name: 'English transliteration in Roman letters' }).click();
       await page.getByRole('checkbox', { name: 'Hindi transliteration in Devanagari' }).click();
       await page.getByRole('checkbox', { name: 'English meaning' }).click();
@@ -448,9 +449,16 @@ async function main() {
     await check('the karaoke screen lists recordings to pick when nothing is chosen', async () => {
       const p2 = await context.newPage();
       await p2.goto(origin + '/kirtan-karaoke', { waitUntil: 'load', timeout: 30000 });
-      await p2.getByText('Pick a recording below to sing along', { exact: false }).waitFor({ timeout: 8000 });
-      await p2.getByText(/Recordings with karaoke lines/).waitFor({ timeout: 8000 });
-      await p2.getByText('Track One').first().waitFor({ timeout: 8000 });
+      // Sing Kirtan (20 Dec 2026, src/kirtanlibrary/sing.ts): new words, and with the tune guide on (feat_sing_guide, on
+      // by default) the list is headed "Ready to sing" (only recordings with their tune; the server does the filtering).
+      const onScreen = async () => (await p2.locator('body').innerText()).replace(/\s+/g, ' ').slice(-400);
+      await p2.getByText('Pick a recording below to sing it', { exact: false }).waitFor({ timeout: 8000 })
+        .catch(async () => { throw new Error(`no "Pick a recording" note: ${await onScreen()}`); });
+      await p2.getByText(/^Ready to sing/).waitFor({ timeout: 8000 })
+        .catch(async () => { throw new Error(`no "Ready to sing" heading: ${await onScreen()}`); });
+      // Visible only: Home stays mounted (hidden) under this screen, and its Continue listening card names Track One too.
+      await p2.getByText('Track One').filter({ visible: true }).first().waitFor({ timeout: 8000 })
+        .catch(async () => { throw new Error(`Track One is not listed: ${await onScreen()}`); });
       assert(await p2.getByText(/Line timing, grade A/).count(), 'the grade and timing level are not shown');
       await p2.close();
     });
@@ -469,7 +477,9 @@ async function main() {
       // in the check above are kept in this browser, so the line is matched in the page text, not as one element.)
       await p3.waitForFunction(() => { const x = document.body.innerText.replace(/\s+/g, ' '); return /Track One/.test(x) && /\bPlaying\b/.test(x) && /ਕਖ ਗਘ/.test(x); }, null, { timeout: 8000 })
         .catch(async () => { throw new Error(`not playing Track One with its line: ${(await p3.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`); });
-      assert(await p3.getByText(/Timing is line by line/).count(), 'the line-timing note is not shown');
+      // The line-timing note is a developer note since job 218: only with ?debug=1. The button above already says
+      // "lines light up as they are sung" (line timing), which is what a person reads.
+      assert(!(await p3.getByText(/Timing is line by line/).count()), 'the developer line-timing note shows without ?debug=1');
       await p3.close();
       // A fresh browser (no last-played track kept): the screen says how to start, never an empty card.
       const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
