@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { parseSargam } from './logic.ts';
-import { angText, checkNote, lineCount, linePieceId, shabadPiece, toShabads, wholePieceId } from './shabads.ts';
+import { angRange, angText, checkNote, lineCount, linePieceId, shabadPiece, toShabads, wholePieceId } from './shabads.ts';
 
 const require = createRequire(import.meta.url);
 const N = require('../../backend/shabadnotes.js');
@@ -104,8 +104,12 @@ test('the Ang of each line comes from the server, and a bad Ang is dropped', () 
   assert.equal(angText([]), '');
   const raw = lessonRaw(); raw.lines[0].ang = 99999; raw.lines[1].ang = 'x';
   assert.deepEqual(toShabads({ lessons: [raw] })[0].lines.map((x) => x.ang), [null, null, null]);
-  assert.equal(shabadPiece([l], linePieceId(l.id, 1)).ang, 'Ang 600');
-  assert.equal(shabadPiece([l], wholePieceId(l.id)).ang, 'Angs 600 to 601');
+  assert.deepEqual(shabadPiece([l], linePieceId(l.id, 1)).ang, { lo: 600, hi: 600 });
+  assert.deepEqual(shabadPiece([l], wholePieceId(l.id)).ang, { lo: 600, hi: 601 });
+  // The piece carries the range so the screen can word it in the app language; in English it still reads as before.
+  assert.equal(angText([{ ang: shabadPiece([l], linePieceId(l.id, 1)).ang.lo }]), 'Ang 600');
+  assert.equal(angText(l.lines.slice(0, 2)), 'Angs 600 to 601');
+  assert.equal(angRange([]), null);
 });
 
 test('the switch is on by default and every screen checks it', () => {
