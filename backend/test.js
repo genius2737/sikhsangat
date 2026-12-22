@@ -7,6 +7,8 @@ const base = `http://localhost:${port}`;
 const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+// Waits until a server answers, however slow the PC is (up to 60 seconds), not a fixed time.
+const waitUp = async (b) => { for (const end = Date.now() + 60000; ; await new Promise((r) => setTimeout(r, 100))) { try { await fetch(b + '/api/version'); return; } catch (e) { if (Date.now() > end) throw e; } } };
 const login = async (b, password, fwd) => { const r = await fetch(b + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(fwd ? { 'X-Forwarded-For': fwd } : {}) }, body: JSON.stringify({ password }) }); return { s: r.status }; };
 const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); }; let fail = false;
 // The app's pure-logic tests (scripts/test-*.mjs, src/**/*.test.mjs) run after the server tests, each in its own Node.
@@ -559,7 +561,7 @@ function runOtherTests() {
   {
     const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-')); const base2 = `http://localhost:${port + 1}`;
     const srv2 = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port + 1, DATA_DIR: dir2, ADMIN_PASSWORD: 'testpw', TRUST_PROXY: '1' }, stdio: 'ignore' });
-    await new Promise((res) => setTimeout(res, 1200));
+    await waitUp(base2);
     for (let i = 0; i < 10; i++) await login(base2, 'wrong' + i, '198.51.100.1, 203.0.113.1');
     r = await login(base2, 'testpw', '203.0.113.1'); ok(r.s === 429, 'proxy: client locked out by its forwarded address');
     r = await login(base2, 'testpw', '203.0.113.1, 203.0.113.2'); ok(r.s === 200, 'proxy: other clients can still sign in');
@@ -572,7 +574,7 @@ function runOtherTests() {
     const dir3 = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-')); const base3 = `http://localhost:${port + 2}`;
     const env = { ...process.env, PORT: port + 2, DATA_DIR: dir3, TRUST_PROXY: '1' }; delete env.ADMIN_PASSWORD;
     const srv3 = spawn('node', ['server.js'], { cwd: __dirname, env, stdio: 'ignore' });
-    await new Promise((res) => setTimeout(res, 1200));
+    await waitUp(base3);
     r = await login(base3, 'change-me', '203.0.113.5'); ok(r.s === 403, 'default password: sign-in from another address refused');
     r = await login(base3, 'change-me'); ok(r.s === 200, 'default password: sign-in on the server itself still works');
     // Owner v5, part 2.8: a tunnel connects from this computer, but adds its headers or names its own host.

@@ -28,6 +28,7 @@
 //   GET    /api/gurmukhi-sound/recorder/file/<key>       -> the audio of any clip, to hear what is there now
 const fs = require('fs');
 const path = require('path');
+const { writeAtomic, writeVersion } = require('./atomicjson');
 const crypto = require('crypto');
 
 const ITEMS = JSON.parse(fs.readFileSync(path.join(__dirname, 'gurmukhi-sound-items.json'), 'utf8'));
@@ -135,7 +136,7 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(indexFile + '.tmp', JSON.stringify({ clips }, null, 1), { mode: 0o600 });
     fs.renameSync(indexFile + '.tmp', indexFile);
-    fs.writeFileSync(path.join(dataDir, 'version.json'), JSON.stringify({ version: Date.now() })); // the app asks again after a change
+    writeVersion(dataDir); // the app asks again after a change
   };
 
   function sendFile(req, res, clip, cache) {
@@ -166,7 +167,7 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     const sha = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10);
     const file = `${key}-${sha}.${kind.ext}`;
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, file), buf, { mode: 0o600 }); // an earlier file of this item stays in the folder
+    writeAtomic(path.join(dir, file), buf, { mode: 0o600 }); // an earlier file of this item stays in the folder
     clips[key] = { file, bytes: buf.length, speaker, licence, status, updated: new Date().toISOString(), ...extra };
     write(clips);
     return clips[key];
