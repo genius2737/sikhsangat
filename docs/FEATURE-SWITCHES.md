@@ -80,6 +80,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_keypads` | off | `src/keyboard/LangSwitcher.tsx`, `app/pothi/index.tsx` | Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard. |
 | `feat_admin_search` | off | `backend/adminsearch.js`, `backend/server.js` | Dashboard: one search box for every list. |
 | `feat_admin_parity` | off | `backend/admin.html`, `backend/rowhide.js`, `backend/server.js` | Dashboard: Kirtan library search, grade and sort; table search; Hide / Show for tracks and rows. |
+| `feat_admin_tree_more` | off | `backend/structuremore.js`, `backend/admintreemore.js`, `src/structure/more.ts` | App structure editor: More sections (Dasam Bani page, Vaaran, Rehitnamas, Sakhis, Gurus, Learn) to rename, hide and reorder; Amrit Keertan shabads read-only. Needs `feat_granths_regroup`. See docs/ADMIN-TREE.md. |
 | `feat_audio_clean` | off | `backend/audiocleanpage.js`, `backend/server.js` | Dashboard: A and B review page for cleaned audio. |
 | `feat_ask_ai` | off | `backend/ask.js`, `app/ask.tsx` | Ask Sangat Saathi (answers with citations; needs `ASK_AI_KEY`). |
 | `feat_preview_stamp` | off | `backend/server.js`, `src/PreviewStamp.tsx`, `backend/admin.html` | Preview only: "Built ..., commit ..." at the foot of the app and dashboard (needs `PREVIEW_BUILD_INFO` on the server). |
