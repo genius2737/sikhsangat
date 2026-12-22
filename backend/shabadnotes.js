@@ -263,7 +263,7 @@ function transcribe(kirtan, pitch, shabad = null) {
   const sungLines = kirtan.lines.filter((l) => own.has(l.id) && kirtan.sequence.some((o) => o.line_id === l.id));
   const lines = sungLines.map((l) => {
     const x = picked.get(l.id);
-    const base = { line_id: l.id, gur: l.gur, rahao: /ਰਹਾਉ/.test(l.gur) };
+    const base = { line_id: l.id, gur: l.gur, rahao: /ਰਹਾਉ/.test(l.gur), ang: Number.isInteger(l.ang) && l.ang > 0 ? l.ang : 0 };
     if (!x) return { ...base, notation: '', start: null, end: null, sure: 0, times: 0 };
     return { ...base, notation: notationOf(x.take.runs, beat), start: x.take.start, end: x.take.end, sure: x.sure, times: x.times };
   });
@@ -315,7 +315,11 @@ function makeLessons(sources, { count = COUNT, keep = [], withdrawn = [], ragaOf
     const sungAt = (id) => { const o = s.kirtan.sequence.find((q) => q.line_id === id); return o ? { start: o.start, end: o.end } : null; };
     return {
       ...l, audioUrl: s.track.url, ragi: s.track.artist || l.ragi, credit: s.track.credit || l.credit,
-      lines: l.lines.map((x) => { const y = at.get(x.line_id) || sungAt(x.line_id); return y ? { ...x, start: y.start, end: y.end } : { ...x, start: null, end: null }; }),
+      lines: l.lines.map((x) => {
+        const y = at.get(x.line_id) || sungAt(x.line_id), k = s.kirtan.lines.find((q) => q.id === x.line_id); // the Ang is taken from the current files too
+        const ang = k && Number.isInteger(k.ang) && k.ang > 0 ? k.ang : x.ang || 0;
+        return y ? { ...x, ang, start: y.start, end: y.end } : { ...x, ang, start: null, end: null };
+      }),
     };
   });
   // Only the lessons the app may show take a place among the five.
@@ -341,7 +345,7 @@ const plain = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(
 const publicOf = (l) => ({
   id: l.id, shabad: l.shabad, track: l.track, title: l.title, ragi: l.ragi, raag: l.raag, audioUrl: l.audioUrl, credit: l.credit,
   sa: { pc: l.sa.pc, name: l.sa.name, shift: l.sa.shift }, bpm: l.bpm, sungBy: l.sungBy || 1,
-  lines: l.lines.map((x) => ({ line_id: x.line_id, gur: x.gur, rahao: x.rahao, notation: x.notation, start: x.start, end: x.end, sure: x.sure >= SURE })),
+  lines: l.lines.map((x) => ({ line_id: x.line_id, gur: x.gur, ang: Number.isInteger(x.ang) && x.ang > 0 ? x.ang : 0, rahao: x.rahao, notation: x.notation, start: x.start, end: x.end, sure: x.sure >= SURE })),
   checked: l.status === 'checked', checkedBy: l.status === 'checked' ? l.checkedBy : '', checkedOn: l.status === 'checked' ? l.checkedOn : '', edited: !!l.edited,
 });
 
