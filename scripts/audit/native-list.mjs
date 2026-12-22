@@ -1,0 +1,84 @@
+// Writes docs/NATIVE-READER-LIST.md: every user-facing Punjabi or Hindi string that is missing or still English, from the
+// offline scanners in scripts/audit/translations.mjs. Run: node scripts/audit/native-list.mjs  (no network, no packages)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './translations.mjs';
+
+// Entries the table scanner finds that are not words a person reads: type shapes, empty holders filled at run time,
+// option keys and review markers.
+const notWords = (e) =>
+  (e.en == null && [e.pa, e.hi].every((v) => v == null || v === '' || /^[a-z][a-z\-]*$/.test(v))) ||
+  ([e.en, e.pa, e.hi].every((v) => v == null || /^[a-z][a-z\-]*$/.test(v)));
+
+// Whose part a file is, so each list goes to the right reader and worker.
+const AREA = [
+  [/harmonium/, 'Learn Harmonium (another worker\'s part: listed only)'],
+  [/familytree/, 'Family tree'],
+  [/learn|gurmukhi/, 'Learn Gurmukhi / Punjabi'],
+  [/voice/, 'Voice Tutor'],
+  [/sing|kirtan|library|listen|paath|radio|sikhnet/, 'Listen, Library and Sing'],
+  [/sggs|bani|granths|gutkas|sources|pothi|reader|Reader|hukamnama|sehaj|vyakhya|sangrand/, 'Gurbani reading'],
+  [/_layout/, 'Top bar screen titles'],
+];
+const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'])[1];
+
+const md = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+
+export function buildList() {
+  const problems = tableProblems(scanTables()).filter((e) => !notWords(e));
+  const english = scanEnglishInScreens();
+  const out = [];
+  out.push('# Native reader list: Punjabi and Hindi that is missing or still English');
+  out.push('');
+  out.push('Made by `node scripts/audit/native-list.mjs` (offline audit, 22 Dec 2026). Run it again after any change; do not edit by hand.');
+  out.push('It reads the code only: nothing here was checked by a native reader, and nothing here is Gurbani (Gurbani comes from BaniDB).');
+  out.push('');
+  out.push('How the app shows languages: most screens are English in code; the main screens follow the app language through `feat_chrome_i18n` (src/chrome/strings.ts), and some features keep their own `{ en, pa, hi }` tables. A string in part B stays English when the app language is Punjabi or Hindi.');
+  out.push('');
+  out.push('Already written but still waiting for a native check (not repeated here): docs/NATIVE-READER-PACK.html, docs/native-reader-pack.csv, docs/NATIVE-CHECK-217.csv, docs/NATIVE-CHECK-ALARM.csv, docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv, docs/NATIVE-CHECK-SCREEN-NAMES.csv, and `PENDING_NATIVE` in src/chrome/strings.ts.');
+  out.push('');
+  out.push('## New in this audit: drafts to check');
+  out.push('');
+  out.push('| Where | English | Punjabi draft | Hindi draft |');
+  out.push('|---|---|---|---|');
+  out.push('| src/page/wayOnText.ts (button on every switched-off or bad-link card) | Go to Home | ਮੁੱਖ ਪੰਨੇ ਤੇ ਜਾਓ | होम पेज पर जाएँ |');
+  out.push('| src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |');
+  out.push('| src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |');
+  out.push('');
+  out.push(`## A. Tables with a Punjabi or Hindi line missing or still English (${problems.length})`);
+  out.push('');
+  out.push('Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.');
+  out.push('');
+  const byAreaA = new Map();
+  for (const p of problems) { const a = areaOf(p.file); if (!byAreaA.has(a)) byAreaA.set(a, []); byAreaA.get(a).push(p); }
+  for (const [a, rows] of byAreaA) {
+    out.push(`### ${a} (${rows.length})`);
+    out.push('');
+    out.push('| Where | Problem | English | Punjabi now | Hindi now |');
+    out.push('|---|---|---|---|---|');
+    for (const p of rows) out.push(`| ${p.file}:${p.line} | ${p.why.join(', ')} | ${md(p.en ?? p.key)} | ${md(p.pa) || '(none)'} | ${md(p.hi) || '(none)'} |`);
+    out.push('');
+  }
+  out.push(`## B. English written straight into a screen, with no Punjabi or Hindi (${english.length})`);
+  out.push('');
+  out.push('Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.');
+  out.push('');
+  const byArea = new Map();
+  for (const e of english) { const a = areaOf(e.file); if (!byArea.has(a)) byArea.set(a, []); byArea.get(a).push(e); }
+  for (const [a, rows] of [...byArea].sort((x, y) => x[0].localeCompare(y[0]))) {
+    out.push(`### ${a} (${rows.length})`);
+    out.push('');
+    out.push('| Where | Kind | English |');
+    out.push('|---|---|---|');
+    for (const e of rows.sort((x, y) => x.file.localeCompare(y.file) || x.line - y.line)) out.push(`| ${e.file}:${e.line} | ${e.kind} | ${md(e.text)} |`);
+    out.push('');
+  }
+  return { text: out.join('\n'), problems: problems.length, english: english.length };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const r = buildList();
+  fs.writeFileSync(path.join(ROOT, 'docs', 'NATIVE-READER-LIST.md'), r.text + '\n');
+  console.log(`docs/NATIVE-READER-LIST.md: ${r.problems} table entries, ${r.english} English strings`);
+}

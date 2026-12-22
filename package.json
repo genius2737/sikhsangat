@@ -36,6 +36,7 @@
     "timing:audit": "node scripts/timing-audit/audit.cjs",
     "test:queue": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/queue.test.mjs",
     "test:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/embed.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/plan.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/links/no-direct-open.test.mjs && node backend/framecheck.test.js",
+    "test:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit/audit.test.mjs",
     "test:ci-checks": "node scripts/ci/checks.test.mjs",
     "test:ci-web": "node scripts/ci/run-checks.mjs web",
     "test:saved-pages": "node backend/savedpages.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/savedpages/logic.test.mjs",
