@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (466)
+## Listening screens: drafts for a native reader (507)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -348,6 +348,47 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Now tap the last line of the part. | ਹੁਣ ਹਿੱਸੇ ਦੀ ਆਖ਼ਰੀ ਲਾਈਨ ਤੇ ਛੋਹੋ। | अब भाग की आख़िरी पंक्ति को छुएँ। | draft, needs a native reader |
 | Line {n} at {time}: {text} | ਲਾਈਨ {n}, {time} ਤੇ: {text} | पंक्ति {n}, {time} पर: {text} | draft, needs a native reader |
 | Chosen as the first line | ਪਹਿਲੀ ਲਾਈਨ ਵਜੋਂ ਚੁਣੀ ਗਈ | पहली पंक्ति के रूप में चुनी गई | draft, needs a native reader |
+| ragi | ਰਾਗੀ | रागी | draft, needs a native reader |
+| reader | ਪਾਠੀ | पाठी | draft, needs a native reader |
+| artist | ਕਲਾਕਾਰ | कलाकार | draft, needs a native reader |
+| Previous {cap} | ਪਿਛਲਾ {cap} | पिछला {cap} | draft, needs a native reader |
+| Next {cap} | ਅਗਲਾ {cap} | अगला {cap} | draft, needs a native reader |
+| Previous {word}: play the {word} before this one in the list | ਪਿਛਲਾ {word}: ਸੂਚੀ ਵਿੱਚ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ {word} ਚਲਾਓ | पिछला {word}: सूची में इससे पहले वाला {word} चलाएँ | draft, needs a native reader |
+| Previous {word}: play the {word} heard before | ਪਿਛਲਾ {word}: ਪਹਿਲਾਂ ਸੁਣਿਆ {word} ਚਲਾਓ | पिछला {word}: पहले सुना हुआ {word} चलाएँ | draft, needs a native reader |
+| Next {word}: play a different {word}, picked at random | ਅਗਲਾ {word}: ਕੋਈ ਹੋਰ {word} ਚਲਾਓ, ਬੇਤਰਤੀਬ ਚੁਣਿਆ | अगला {word}: कोई दूसरा {word} चलाएँ, यादृच्छिक चुना हुआ | draft, needs a native reader |
+| Next {word}: play a different {word}, next in the list | ਅਗਲਾ {word}: ਕੋਈ ਹੋਰ {word} ਚਲਾਓ, ਸੂਚੀ ਵਿੱਚ ਅਗਲਾ | अगला {word}: कोई दूसरा {word} चलाएँ, सूची में अगला | draft, needs a native reader |
+| Loading the {word}’s recordings… | {word} ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ… | {word} की रिकॉर्डिंग लोड हो रही हैं… | draft, needs a native reader |
+| Only one {word} in this collection, so there is no other to move to. | ਇਸ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਸਿਰਫ਼ ਇੱਕ {word} ਹੈ, ਇਸ ਲਈ ਜਾਣ ਲਈ ਕੋਈ ਹੋਰ ਨਹੀਂ। | इस संग्रह में केवल एक {word} है, इसलिए जाने के लिए कोई और नहीं। | draft, needs a native reader |
+| No {word} list for this recording. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਲਈ ਕੋਈ {word} ਸੂਚੀ ਨਹੀਂ। | इस रिकॉर्डिंग के लिए कोई {word} सूची नहीं। | draft, needs a native reader |
+| The {word} list could not be loaded. | {word} ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। | {word} सूची लोड नहीं हो सकी। | draft, needs a native reader |
+| This recording has no known {word}, so Next {cap} is not offered. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਦਾ ਕੋਈ {word} ਪਤਾ ਨਹੀਂ, ਇਸ ਲਈ ਅਗਲਾ {cap} ਨਹੀਂ ਦਿੱਤਾ ਜਾਂਦਾ। | इस रिकॉर्डिंग का कोई {word} ज्ञात नहीं, इसलिए अगला {cap} नहीं दिया जाता। | draft, needs a native reader |
+| Previous {cap}: no earlier {word} heard yet. | ਪਿਛਲਾ {cap}: ਅਜੇ ਤੱਕ ਕੋਈ ਪਹਿਲਾਂ ਦਾ {word} ਨਹੀਂ ਸੁਣਿਆ। | पिछला {cap}: अभी तक कोई पहले का {word} नहीं सुना। | draft, needs a native reader |
+| No earlier {word} heard yet. | ਅਜੇ ਤੱਕ ਕੋਈ ਪਹਿਲਾਂ ਦਾ {word} ਨਹੀਂ ਸੁਣਿਆ। | अभी तक कोई पहले का {word} नहीं सुना। | draft, needs a native reader |
+| No recordings of {name} can be played right now. | {name} ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਹੁਣੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀਆਂ। | {name} की रिकॉर्डिंग अभी नहीं चल सकतीं। | draft, needs a native reader |
+| The recordings of {name} could not be loaded. Check the connection and try again. | {name} ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | {name} की रिकॉर्डिंग लोड नहीं हो सकीं। कनेक्शन जाँचें और फिर कोशिश करें। | draft, needs a native reader |
+| Search {n} {word} | ਇਨ੍ਹਾਂ {n} ਵਿੱਚ ਖੋਜੋ ({word}) | इन {n} में खोजें ({word}) | draft, needs a native reader |
+| Search the {word} list | {word} ਸੂਚੀ ਵਿੱਚ ਖੋਜੋ | {word} सूची में खोजें | draft, needs a native reader |
+| No {word} matches “{q}”. | ਕੋਈ {word} “{q}” ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ। | कोई {word} “{q}” से मेल नहीं खाता। | draft, needs a native reader |
+| Playing now: {name} | ਹੁਣ ਚੱਲ ਰਿਹਾ: {name} | अभी चल रहा: {name} | draft, needs a native reader |
+| Play {name} | {name} ਚਲਾਓ | {name} चलाएँ | draft, needs a native reader |
+| {n} recording | {n} ਰਿਕਾਰਡਿੰਗ | {n} रिकॉर्डिंग | draft, needs a native reader |
+| Show all {n} tracks | ਸਾਰੇ {n} ਟਰੈਕ ਦਿਖਾਓ | सभी {n} ट्रैक दिखाएँ | draft, needs a native reader |
+| Show all {n} | ਸਾਰੇ {n} ਦਿਖਾਓ | सभी {n} दिखाएँ | draft, needs a native reader |
+| Continue listening: {title} | ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ: {title} | सुनना जारी रखें: {title} | draft, needs a native reader |
+| , from {time} | , {time} ਤੋਂ | , {time} से | draft, needs a native reader |
+| . Open {name} | । {name} ਖੋਲ੍ਹੋ | । {name} खोलें | draft, needs a native reader |
+| Listen along | ਨਾਲ ਸੁਣੋ | साथ सुनें | draft, needs a native reader |
+| Paused at {time} | {time} ਤੇ ਰੁਕਿਆ | {time} पर रुका | draft, needs a native reader |
+| Couldn't play. Tap to try again. | ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ। | चल नहीं सका। दोबारा कोशिश के लिए छुएँ। | draft, needs a native reader |
+| Recording: {title}, {artist} | ਰਿਕਾਰਡਿੰਗ: {title}, {artist} | रिकॉर्डिंग: {title}, {artist} | draft, needs a native reader |
+| recording {n} | ਰਿਕਾਰਡਿੰਗ {n} | रिकॉर्डिंग {n} | draft, needs a native reader |
+| Try playing {name} again | {name} ਫਿਰ ਚਲਾ ਕੇ ਵੇਖੋ | {name} फिर चलाकर देखें | draft, needs a native reader |
+| Pause {name} | {name} ਰੋਕੋ | {name} रोकें | draft, needs a native reader |
+| Show the whole player | ਪੂਰਾ ਪਲੇਅਰ ਦਿਖਾਓ | पूरा प्लेयर दिखाएँ | draft, needs a native reader |
+| Make the player smaller | ਪਲੇਅਰ ਛੋਟਾ ਕਰੋ | प्लेयर छोटा करें | draft, needs a native reader |
+| The text moves along with this recording by its length. Sections jump the recording to the part you pick. | ਲਿਖਤ ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੀ ਲੰਬਾਈ ਮੁਤਾਬਕ ਇਸ ਦੇ ਨਾਲ ਚੱਲਦੀ ਹੈ। ਭਾਗਾਂ ਤੇ ਛੋਹਣ ਨਾਲ ਰਿਕਾਰਡਿੰਗ ਤੁਹਾਡੇ ਚੁਣੇ ਹਿੱਸੇ ਤੇ ਪਹੁੰਚ ਜਾਂਦੀ ਹੈ। | पाठ इस रिकॉर्डिंग की लंबाई के अनुसार इसके साथ चलता है। भागों को छूने से रिकॉर्डिंग आपके चुने हिस्से पर पहुँच जाती है। | draft, needs a native reader |
+| This recording is a part of the bani or a sung one, so the text does not move with it: scroll yourself, or turn Auto-scroll on. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਬਾਣੀ ਦਾ ਇੱਕ ਹਿੱਸਾ ਹੈ ਜਾਂ ਗਾਈ ਹੋਈ ਹੈ, ਇਸ ਲਈ ਲਿਖਤ ਇਸ ਦੇ ਨਾਲ ਨਹੀਂ ਚੱਲਦੀ: ਆਪ ਸਕ੍ਰੌਲ ਕਰੋ, ਜਾਂ ਆਪਣੇ-ਆਪ ਸਕ੍ਰੌਲ ਚਾਲੂ ਕਰੋ। | यह रिकॉर्डिंग बाणी का एक हिस्सा है या गाई हुई है, इसलिए पाठ इसके साथ नहीं चलता: खुद स्क्रॉल करें, या ऑटो-स्क्रॉल चालू करें। | draft, needs a native reader |
+| Gurbani text: {text} | ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ: {text} | गुरबाणी का पाठ: {text} | draft, needs a native reader |
 | Sing and record | ਗਾਓ ਅਤੇ ਰਿਕਾਰਡ ਕਰੋ | गाएँ और रिकॉर्ड करें | draft, needs a native reader |
 | Use headphones, so the microphone hears only you. Your voice stays on this device until you export it. | ਹੈੱਡਫ਼ੋਨ ਲਗਾਓ, ਤਾਂ ਜੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਸੁਣੇ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਸ ਡਿਵਾਈਸ ਤੇ ਹੀ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸ ਨੂੰ ਐਕਸਪੋਰਟ ਨਹੀਂ ਕਰਦੇ। | हेडफ़ोन लगाएँ, ताकि माइक्रोफ़ोन केवल आपको सुने। आपकी आवाज़ इसी डिवाइस पर रहती है जब तक आप उसे एक्सपोर्ट नहीं करते। | draft, needs a native reader |
 | This recording is listed as instrumental: there is no voice in it to follow, only the lines lit on screen. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਸਾਜ਼ਾਂ ਵਾਲੀ ਵਜੋਂ ਦਰਜ ਹੈ: ਇਸ ਵਿੱਚ ਪਿੱਛੇ ਚੱਲਣ ਲਈ ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ, ਸਿਰਫ਼ ਸਕ੍ਰੀਨ ਤੇ ਜਗਦੀਆਂ ਲਾਈਨਾਂ ਹਨ। | यह रिकॉर्डिंग साज़ वाली के रूप में दर्ज है: इसमें पीछे चलने के लिए कोई आवाज़ नहीं, केवल स्क्रीन पर जगती पंक्तियाँ हैं। | draft, needs a native reader |
@@ -627,7 +668,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (893)
+## B. English written straight into a screen, with no Punjabi or Hindi (884)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -1128,7 +1169,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (100)
+### Listen, Library and Sing (91)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1210,21 +1251,12 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/library/ReaderAudio.tsx:155 | accessibilityLabel | Listen along |
-| src/library/ReaderAudio.tsx:164 | accessibilityLabel | Listen along |
-| src/library/ReaderAudio.tsx:175 | label | ${artistName(x.artist)} · ${x.title} |
-| src/library/ReaderAudio.tsx:179 | accessibilityLabel | Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? |
-| src/library/SyncedText.tsx:113 | accessibilityLabel | Gurbani text: ${tm.text} |
-| src/listen/ContinueListening.tsx:56 | accessibilityLabel | Continue listening: ${item.title}${from > 0 ? |
+| src/library/ReaderAudio.tsx:178 | label | ${artistName(x.artist)} · ${x.title} |
 | src/listen/EmbedCard.tsx:55 | title | Try again |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:194 | title | Try again |
-| src/listen/NowPlaying.tsx:203 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:256 | placeholder | Search ${nav.list.length} ${nav.word.one}s |
-| src/listen/NowPlaying.tsx:257 | accessibilityLabel | Search the ${nav.word.one} list |
-| src/listen/NowPlaying.tsx:267 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'} |
-| src/listen/NowPlaying.tsx:296 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? |
-| src/listen/NowPlaying.tsx:308 | accessibilityLabel | Show all ${queue.length} tracks |
+| src/listen/NowPlaying.tsx:207 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:274 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: r.name })}, ${ct(r.count === 1 ? '{n} recording' : '{n} recordings', { n: r.count })} |
+| src/listen/NowPlaying.tsx:304 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |

@@ -3,9 +3,11 @@
 // without them, or for words marked not sung, nothing is lit and nothing is said. Keeps the sung line in view.
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { fonts, GURMUKHI_LINE, type, useMotionOff, useTheme } from '@/ui';
+import { fonts, GURMUKHI_LINE, type, typo, useMotionOff, useTheme } from '@/ui';
+import { trKaraokeCredit } from '@/listen/words';
 import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { useAngAids, useWordsState } from './hooks';
 import { LineRows, RowToggles } from './ThreeLanguageRows';
@@ -65,6 +67,7 @@ function ExtraRows({ line, a, rp, mp, active, word }: { line: SyncLine; a: LineA
 }
 
 export default function SyncedText() {
+  const ct = useChrome();
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const still = useMotionOff();
@@ -104,13 +107,13 @@ export default function SyncedText() {
       </Text>
       {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       {three ? <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} /> : null}
-      {three && angAids.used.size ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{rowsCredit(angAids.used, rp, mp)}</Text> : null}
+      {three && angAids.used.size ? (() => { const credit = trKaraokeCredit(ct, rowsCredit(angAids.used, rp, mp)); return <Text style={[typo('small', credit), { color: t.onNavySub, marginBottom: 6 }]}>{credit}</Text>; })() : null}
       <ScrollView
         ref={scroll}
         style={{ maxHeight: PANEL_HEIGHT }}
         nestedScrollEnabled
         onScrollBeginDrag={() => { userAt.current = Date.now(); }}
-        accessibilityLabel={`Gurbani text: ${tm.text}`}
+        accessibilityLabel={ct('Gurbani text: {text}', { text: tm.text })}
       >
         {tm.lines.map((l, i) => {
           const state = lineState(l, now, i === focus);

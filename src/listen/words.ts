@@ -358,6 +358,49 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Now tap the last line of the part.': { pa: 'ਹੁਣ ਹਿੱਸੇ ਦੀ ਆਖ਼ਰੀ ਲਾਈਨ ਤੇ ਛੋਹੋ।', hi: 'अब भाग की आख़िरी पंक्ति को छुएँ।' },
   'Line {n} at {time}: {text}': { pa: 'ਲਾਈਨ {n}, {time} ਤੇ: {text}', hi: 'पंक्ति {n}, {time} पर: {text}' },
   'Chosen as the first line': { pa: 'ਪਹਿਲੀ ਲਾਈਨ ਵਜੋਂ ਚੁਣੀ ਗਈ', hi: 'पहली पंक्ति के रूप में चुनी गई' },
+  // Next and Previous ragi, the ragi list and the queue's reading labels (src/listen/ragi.ts, useRagi.ts, NowPlaying.tsx).
+  // The word is ragi, reader or artist; the names of people stay as written.
+  'ragi': { pa: 'ਰਾਗੀ', hi: 'रागी' },
+  'reader': { pa: 'ਪਾਠੀ', hi: 'पाठी' },
+  'artist': { pa: 'ਕਲਾਕਾਰ', hi: 'कलाकार' },
+  'Previous {cap}': { pa: 'ਪਿਛਲਾ {cap}', hi: 'पिछला {cap}' },
+  'Next {cap}': { pa: 'ਅਗਲਾ {cap}', hi: 'अगला {cap}' },
+  'Previous {word}: play the {word} before this one in the list': { pa: 'ਪਿਛਲਾ {word}: ਸੂਚੀ ਵਿੱਚ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ {word} ਚਲਾਓ', hi: 'पिछला {word}: सूची में इससे पहले वाला {word} चलाएँ' },
+  'Previous {word}: play the {word} heard before': { pa: 'ਪਿਛਲਾ {word}: ਪਹਿਲਾਂ ਸੁਣਿਆ {word} ਚਲਾਓ', hi: 'पिछला {word}: पहले सुना हुआ {word} चलाएँ' },
+  'Next {word}: play a different {word}, picked at random': { pa: 'ਅਗਲਾ {word}: ਕੋਈ ਹੋਰ {word} ਚਲਾਓ, ਬੇਤਰਤੀਬ ਚੁਣਿਆ', hi: 'अगला {word}: कोई दूसरा {word} चलाएँ, यादृच्छिक चुना हुआ' },
+  'Next {word}: play a different {word}, next in the list': { pa: 'ਅਗਲਾ {word}: ਕੋਈ ਹੋਰ {word} ਚਲਾਓ, ਸੂਚੀ ਵਿੱਚ ਅਗਲਾ', hi: 'अगला {word}: कोई दूसरा {word} चलाएँ, सूची में अगला' },
+  'Loading the {word}’s recordings…': { pa: '{word} ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ…', hi: '{word} की रिकॉर्डिंग लोड हो रही हैं…' },
+  'Only one {word} in this collection, so there is no other to move to.': { pa: 'ਇਸ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਸਿਰਫ਼ ਇੱਕ {word} ਹੈ, ਇਸ ਲਈ ਜਾਣ ਲਈ ਕੋਈ ਹੋਰ ਨਹੀਂ।', hi: 'इस संग्रह में केवल एक {word} है, इसलिए जाने के लिए कोई और नहीं।' },
+  'No {word} list for this recording.': { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਲਈ ਕੋਈ {word} ਸੂਚੀ ਨਹੀਂ।', hi: 'इस रिकॉर्डिंग के लिए कोई {word} सूची नहीं।' },
+  'The {word} list could not be loaded.': { pa: '{word} ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।', hi: '{word} सूची लोड नहीं हो सकी।' },
+  'This recording has no known {word}, so Next {cap} is not offered.': { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਦਾ ਕੋਈ {word} ਪਤਾ ਨਹੀਂ, ਇਸ ਲਈ ਅਗਲਾ {cap} ਨਹੀਂ ਦਿੱਤਾ ਜਾਂਦਾ।', hi: 'इस रिकॉर्डिंग का कोई {word} ज्ञात नहीं, इसलिए अगला {cap} नहीं दिया जाता।' },
+  'Previous {cap}: no earlier {word} heard yet.': { pa: 'ਪਿਛਲਾ {cap}: ਅਜੇ ਤੱਕ ਕੋਈ ਪਹਿਲਾਂ ਦਾ {word} ਨਹੀਂ ਸੁਣਿਆ।', hi: 'पिछला {cap}: अभी तक कोई पहले का {word} नहीं सुना।' },
+  'No earlier {word} heard yet.': { pa: 'ਅਜੇ ਤੱਕ ਕੋਈ ਪਹਿਲਾਂ ਦਾ {word} ਨਹੀਂ ਸੁਣਿਆ।', hi: 'अभी तक कोई पहले का {word} नहीं सुना।' },
+  'No recordings of {name} can be played right now.': { pa: '{name} ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਹੁਣੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀਆਂ।', hi: '{name} की रिकॉर्डिंग अभी नहीं चल सकतीं।' },
+  'The recordings of {name} could not be loaded. Check the connection and try again.': { pa: '{name} ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: '{name} की रिकॉर्डिंग लोड नहीं हो सकीं। कनेक्शन जाँचें और फिर कोशिश करें।' },
+  'Search {n} {word}': { pa: 'ਇਨ੍ਹਾਂ {n} ਵਿੱਚ ਖੋਜੋ ({word})', hi: 'इन {n} में खोजें ({word})' },
+  'Search the {word} list': { pa: '{word} ਸੂਚੀ ਵਿੱਚ ਖੋਜੋ', hi: '{word} सूची में खोजें' },
+  'No {word} matches “{q}”.': { pa: 'ਕੋਈ {word} “{q}” ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।', hi: 'कोई {word} “{q}” से मेल नहीं खाता।' },
+  'Playing now: {name}': { pa: 'ਹੁਣ ਚੱਲ ਰਿਹਾ: {name}', hi: 'अभी चल रहा: {name}' },
+  'Play {name}': { pa: '{name} ਚਲਾਓ', hi: '{name} चलाएँ' },
+  '{n} recording': { pa: '{n} ਰਿਕਾਰਡਿੰਗ', hi: '{n} रिकॉर्डिंग' },
+  'Show all {n} tracks': { pa: 'ਸਾਰੇ {n} ਟਰੈਕ ਦਿਖਾਓ', hi: 'सभी {n} ट्रैक दिखाएँ' },
+  'Show all {n}': { pa: 'ਸਾਰੇ {n} ਦਿਖਾਓ', hi: 'सभी {n} दिखाएँ' },
+  'Continue listening: {title}': { pa: 'ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ: {title}', hi: 'सुनना जारी रखें: {title}' },
+  ', from {time}': { pa: ', {time} ਤੋਂ', hi: ', {time} से' },
+  '. Open {name}': { pa: '। {name} ਖੋਲ੍ਹੋ', hi: '। {name} खोलें' },
+  'Listen along': { pa: 'ਨਾਲ ਸੁਣੋ', hi: 'साथ सुनें' },
+  'Paused at {time}': { pa: '{time} ਤੇ ਰੁਕਿਆ', hi: '{time} पर रुका' },
+  "Couldn't play. Tap to try again.": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ।', hi: 'चल नहीं सका। दोबारा कोशिश के लिए छुएँ।' },
+  'Recording: {title}, {artist}': { pa: 'ਰਿਕਾਰਡਿੰਗ: {title}, {artist}', hi: 'रिकॉर्डिंग: {title}, {artist}' },
+  'recording {n}': { pa: 'ਰਿਕਾਰਡਿੰਗ {n}', hi: 'रिकॉर्डिंग {n}' },
+  'Try playing {name} again': { pa: '{name} ਫਿਰ ਚਲਾ ਕੇ ਵੇਖੋ', hi: '{name} फिर चलाकर देखें' },
+  'Pause {name}': { pa: '{name} ਰੋਕੋ', hi: '{name} रोकें' },
+  'Show the whole player': { pa: 'ਪੂਰਾ ਪਲੇਅਰ ਦਿਖਾਓ', hi: 'पूरा प्लेयर दिखाएँ' },
+  'Make the player smaller': { pa: 'ਪਲੇਅਰ ਛੋਟਾ ਕਰੋ', hi: 'प्लेयर छोटा करें' },
+  'The text moves along with this recording by its length. Sections jump the recording to the part you pick.': { pa: 'ਲਿਖਤ ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੀ ਲੰਬਾਈ ਮੁਤਾਬਕ ਇਸ ਦੇ ਨਾਲ ਚੱਲਦੀ ਹੈ। ਭਾਗਾਂ ਤੇ ਛੋਹਣ ਨਾਲ ਰਿਕਾਰਡਿੰਗ ਤੁਹਾਡੇ ਚੁਣੇ ਹਿੱਸੇ ਤੇ ਪਹੁੰਚ ਜਾਂਦੀ ਹੈ।', hi: 'पाठ इस रिकॉर्डिंग की लंबाई के अनुसार इसके साथ चलता है। भागों को छूने से रिकॉर्डिंग आपके चुने हिस्से पर पहुँच जाती है।' },
+  'This recording is a part of the bani or a sung one, so the text does not move with it: scroll yourself, or turn Auto-scroll on.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਬਾਣੀ ਦਾ ਇੱਕ ਹਿੱਸਾ ਹੈ ਜਾਂ ਗਾਈ ਹੋਈ ਹੈ, ਇਸ ਲਈ ਲਿਖਤ ਇਸ ਦੇ ਨਾਲ ਨਹੀਂ ਚੱਲਦੀ: ਆਪ ਸਕ੍ਰੌਲ ਕਰੋ, ਜਾਂ ਆਪਣੇ-ਆਪ ਸਕ੍ਰੌਲ ਚਾਲੂ ਕਰੋ।', hi: 'यह रिकॉर्डिंग बाणी का एक हिस्सा है या गाई हुई है, इसलिए पाठ इसके साथ नहीं चलता: खुद स्क्रॉल करें, या ऑटो-स्क्रॉल चालू करें।' },
+  'Gurbani text: {text}': { pa: 'ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ: {text}', hi: 'गुरबाणी का पाठ: {text}' },
   // Karaoke card, sing and record (src/library/KirtanSing.tsx; the feedback lines come from feedbackOf in singing.ts).
   // The file name "Sangat Saathi practice" is written by the app and stays as it is.
   'Sing and record': { pa: 'ਗਾਓ ਅਤੇ ਰਿਕਾਰਡ ਕਰੋ', hi: 'गाएँ और रिकॉर्ड करें' },
@@ -542,6 +585,29 @@ export function trKaraokeCredit(tr: Tr, line: string): string {
   const m = /^(Transliteration: BaniDB)?(?:\. )?(?:Meanings: (.+) \(via BaniDB\))?$/.exec(line);
   if (!m) return line;
   return [m[1] ? tr('Transliteration: BaniDB') : '', m[2] ? tr('Meanings: {names} (via BaniDB)', { names: m[2] }) : ''].filter(Boolean).join('. ');
+}
+
+// The reasons and messages of the Next / Previous ragi buttons (src/listen/ragi.ts, useRagi.ts). `word` is the English word
+// (ragi, reader or artist); the name of a person in a message stays as it is.
+export function trRagiLine(tr: Tr, line: string): string {
+  const W = (w: string) => tr(w.toLowerCase());
+  let m = /^Only one (\w+) in this collection, so there is no other to move to\.$/.exec(line);
+  if (m) return tr('Only one {word} in this collection, so there is no other to move to.', { word: W(m[1]) });
+  m = /^No (\w+) list for this recording\.$/.exec(line);
+  if (m) return tr('No {word} list for this recording.', { word: W(m[1]) });
+  m = /^The (\w+) list could not be loaded\.$/.exec(line);
+  if (m) return tr('The {word} list could not be loaded.', { word: W(m[1]) });
+  m = /^This recording has no known (\w+), so Next (\w+) is not offered\.$/.exec(line);
+  if (m) return tr('This recording has no known {word}, so Next {cap} is not offered.', { word: W(m[1]), cap: W(m[2]) });
+  m = /^Previous (\w+): no earlier (\w+) heard yet\.$/.exec(line);
+  if (m) return tr('Previous {cap}: no earlier {word} heard yet.', { cap: W(m[1]), word: W(m[2]) });
+  m = /^No earlier (\w+) heard yet\.$/.exec(line);
+  if (m) return tr('No earlier {word} heard yet.', { word: W(m[1]) });
+  m = /^No recordings of (.+) can be played right now\.$/.exec(line);
+  if (m) return tr('No recordings of {name} can be played right now.', { name: m[1] });
+  m = /^The recordings of (.+) could not be loaded\. Check the connection and try again\.$/.exec(line);
+  if (m) return tr('The recordings of {name} could not be loaded. Check the connection and try again.', { name: m[1] });
+  return tr(line);
 }
 
 // The lines of feedbackOf() and Overall.why (src/library/singing.ts), in the app language.

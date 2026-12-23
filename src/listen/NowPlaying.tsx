@@ -14,6 +14,7 @@ import { LangHint } from '@/keyboard/LangSwitcher';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
+import { trRagiLine } from './words';
 import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
@@ -86,6 +87,9 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
     </Pressable>
   );
 
+  // The ragi / reader / artist word of the Next and Previous buttons, in the app language.
+  const ragiWord = ct(ragi.word.one);
+  const ragiNote = (text: string, live = false, top = 6) => <Text accessibilityLiveRegion={live ? 'polite' : undefined} style={[typo('small', text), { color: t.onNavySub, marginTop: top, textAlign: 'center' }]}>{text}</Text>;
   // Shabad for kirtan, track for everything else (the same Next / Previous, named for what it skips).
   const skip = collection === 'kirtan' || collection === 'karaoke' ? { one: 'Shabad' } : { one: 'track' };
   // Back −10 s / Forward +10 s: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone.
@@ -172,14 +176,14 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {ragi.supported ? (
         <View style={{ marginTop: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-            {textBtn(`Previous ${ragi.word.cap}`, `Previous ${ragi.word.one}: ${ragi.prevFrom === 'list' ? `play the ${ragi.word.one} before this one in the list` : `play the ${ragi.word.one} heard before`}`, ragi.prev, !ragi.prevOn)}
-            {textBtn(`Next ${ragi.word.cap}`, `Next ${ragi.word.one}: play a different ${ragi.word.one}${endMode === 'shuffle' ? ', picked at random' : ', next in the list'}`, ragi.next, !ragi.on)}
+            {textBtn(ct('Previous {cap}', { cap: ragiWord }), ct(ragi.prevFrom === 'list' ? 'Previous {word}: play the {word} before this one in the list' : 'Previous {word}: play the {word} heard before', { word: ragiWord }), ragi.prev, !ragi.prevOn)}
+            {textBtn(ct('Next {cap}', { cap: ragiWord }), ct(endMode === 'shuffle' ? 'Next {word}: play a different {word}, picked at random' : 'Next {word}: play a different {word}, next in the list', { word: ragiWord }), ragi.next, !ragi.on)}
           </View>
-          {ragi.busy ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>Loading the {ragi.word.one}’s recordings…</Text> : null}
-          {ragi.reason ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>{ragi.reason}</Text> : null}
-          {ragi.message ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>{ragi.message}</Text> : null}
+          {ragi.busy ? ragiNote(ct('Loading the {word}’s recordings…', { word: ragiWord })) : null}
+          {ragi.reason ? ragiNote(trRagiLine(ct, ragi.reason)) : null}
+          {ragi.message ? ragiNote(trRagiLine(ct, ragi.message), true) : null}
         </View>
-      ) : item.kind === 'library' && ragi.reason ? <Text style={[type.small, { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{ragi.reason}</Text> : null}
+      ) : item.kind === 'library' && ragi.reason ? ragiNote(trRagiLine(ct, ragi.reason), false, 10) : null}
 
       {/* Row 4: Shuffle, Repeat and the Queue. Shuffle and Repeat are the same setting as "When this ends" below. */}
       {kirtan ? (
@@ -191,7 +195,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       ) : null}
       {kirtan && queued && showQueue ? <QueueList queue={queue} currentKey={item.key} onPick={playAt} /> : null}
       {note ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{note}</Text> : null}
-      {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
+      {phase === 'error' || stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play next track')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
       {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj' || item.kind === 'amritvela') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
@@ -248,23 +252,26 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
 // The ragi list: every ragi in this collection, searchable. Choosing one starts their recordings.
 function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
   const t = useTheme();
+  const ct = useChrome();
+  const word = ct(nav.word.one);
   const [q, setQ] = React.useState('');
   const three = useContent().on('keypads');
   const rows = searchAny(three, q, (s) => filterRagis(nav.list, s));
+  const none = ct('No {word} matches “{q}”.', { word, q });
   return (
     <View style={{ marginTop: 8, padding: 10, borderRadius: radius.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
-      <TextBox value={q} onChangeText={setQ} placeholder={`Search ${nav.list.length} ${nav.word.one}s`} placeholderTextColor={t.onNavySub}
-        accessibilityLabel={`Search the ${nav.word.one} list`} autoCorrect={false}
+      <TextBox value={q} onChangeText={setQ} placeholder={ct('Search {n} {word}', { n: nav.list.length, word })} placeholderTextColor={t.onNavySub}
+        accessibilityLabel={ct('Search the {word} list', { word })} autoCorrect={false}
         style={{ minHeight: MIN_TOUCH, color: t.onNavy, fontFamily: fonts.body, fontSize: 16, borderBottomWidth: 1, borderBottomColor: t.onNavySub, paddingHorizontal: 4 }} />
       <LangHint color={t.onNavySub} />
-      {!rows.length ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>No {nav.word.one} matches “{q}”.</Text> : null}
+      {!rows.length ? <Text style={[typo('small', none), { color: t.onNavySub, marginTop: 8 }]}>{none}</Text> : null}
       <View style={{ maxHeight: 320, marginTop: 4 }}>
         <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
           {rows.map((r) => {
             const cur = nav.current?.id === r.id;
             return (
               <Pressable key={r.id} onPress={() => { if (!nav.shown(r)) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
-                accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'}`}
+                accessibilityLabel={`${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: r.name })}, ${ct(r.count === 1 ? '{n} recording' : '{n} recordings', { n: r.count })}`}
                 style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]} {...pressedState(cur)}>
                 <Text style={[typo('body', r.name), { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>
                 <Text style={[type.small, { color: t.onNavySub }]}>{r.count}</Text>
@@ -282,6 +289,7 @@ function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
 const QUEUE_WINDOW = 30;
 const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: { queue: ListenItem[]; currentKey: string; onPick: (key: string) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const [all, setAll] = React.useState(false);
   const pos = Math.max(0, queue.findIndex((q) => q.key === currentKey));
   const from = all ? 0 : Math.max(0, Math.min(pos - 3, queue.length - QUEUE_WINDOW));
@@ -293,7 +301,7 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
         const cur = q.key === currentKey;
         return (
           <Pressable key={q.key} onPress={() => onPick(q.key)} accessibilityRole="button" accessibilityState={{ selected: cur }} {...pressedState(cur)}
-            accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? `, ${q.artist}` : ''}`}
+            accessibilityLabel={`${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? `, ${q.artist}` : ''}`}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
             <Text style={[type.small, { color: t.onNavySub, width: 32, textAlign: 'right' }]}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
@@ -305,9 +313,9 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
         );
       })}
       {!all && queue.length > rows.length ? (
-        <Pressable onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={`Show all ${queue.length} tracks`}
+        <Pressable onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={ct('Show all {n} tracks', { n: queue.length })}
           style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
-          <Text style={[type.label, { color: t.accent }]}>Show all {queue.length}</Text>
+          <Text style={[typo('label', ct('Show all {n}', { n: queue.length })), { color: t.accent }]}>{ct('Show all {n}', { n: queue.length })}</Text>
         </Pressable>
       ) : null}
     </View>

@@ -53,7 +53,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
     <HomeRow
       icon="headset-outline"
       onPress={() => router.navigate(target.href as never)}
-      accessibilityLabel={`Continue listening: ${item.title}${from > 0 ? `, from ${clock(from)}` : ''}. Open ${target.name}`}
+      accessibilityLabel={`${ct('Continue listening: {title}', { title: item.title })}${from > 0 ? ct(', from {time}', { time: clock(from) }) : ''}${ct('. Open {name}', { name: ct(target.name) })}`}
       right={
         <Pressable
           onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item))}
