@@ -18,6 +18,8 @@ import { toHistoric } from '@/review/logic';
 import { useSection } from '@/review/components';
 import { useChrome } from '@/chrome/useChrome';
 import { FeatureGate } from '@/page/WayOn';
+import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
+import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
@@ -91,10 +93,17 @@ function Guru() {
   const now = new Date();
   const days = on('calendar') ? guruDays<CalEvent>(g, events, now, nextOccurrence, (e) => (e.year === null ? null : dateInYear(e, e.year))) : [];
   const gurdwaras = historic.shown ? gurdwarasOf(g, places) : [];
+  const cards = on(GURUS_LAYOUT_FLAG);
   const order = ORDINALS[index] ? `The ${ORDINALS[index].toLowerCase()} Guru` : '';
   return (
     <Screen bg={t.reader}>
       {header}
+      {/* feat_gurus_layout (off by default): a hero card with the facts at a glance, then the timeline in its card. */}
+      {cards ? (<>
+        <GuruHero guru={g} index={index} />
+        <GuruPortrait name={g.name} id={g.id} />
+        <TimelineCard gurus={gurus} active={g.id} />
+      </>) : (<>
       <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>{g.name}</Text>
       <Text style={[type.body, { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
       <GuruPortrait name={g.name} id={g.id} />
@@ -105,13 +114,14 @@ function Guru() {
         <Fact icon="location-outline" label="Place of birth" value={g.place} />
         <Fact icon="time-outline" label={index === 0 ? 'Guru (founder)' : 'Guruship'} value={gurushipLabel(g)} />
       </View>
+      </>)}
       {g.summary ? (
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 10 }]}>Life</Text>
           {paragraphs(g.summary).map((p, i) => <P key={i} style={{ fontSize: 18, lineHeight: 30, marginBottom: 14 }}>{p}</P>)}
         </View>
       ) : null}
-      {teachings.length ? (
+      {cards ? <TeachingsCard lines={teachings} /> : teachings.length ? (
         <View>
           <Divider />
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>Key teachings</Text>
@@ -168,7 +178,7 @@ function Guru() {
           ))}
         </View>
       ) : null}
-      {prev || next ? (
+      {cards ? <NeighbourCards prev={prev} next={next} number={(x) => gurus.indexOf(x) + 1} /> : prev || next ? (
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 28 }}>
           <GuruLink guru={prev} dir="prev" />
           <GuruLink guru={next} dir="next" />
