@@ -199,6 +199,8 @@ function Shell() {
         <Stack.Screen name="harmonium/shabad" options={{ title: tr('Shabad') }} />
         <Stack.Screen name="harmonium/game" options={{ title: tr('Falling notes') }} />
         <Stack.Screen name="harmonium/game-play" options={{ title: '' }} />
+        <Stack.Screen name="harmonium/tutor" options={{ title: tr('Harmonium') }} />
+        <Stack.Screen name="harmonium/tutor-play" options={{ title: '' }} />
         <Stack.Screen name="library/index" options={{ title: tr('Library') }} />
         <Stack.Screen name="library/artists" options={{ title: tr('Artists') }} />
         <Stack.Screen name="library/artist" options={{ title: '' }} />
