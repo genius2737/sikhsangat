@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (66)
+## Listening screens: drafts for a native reader (147)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -54,6 +54,87 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | This station is not playing right now. Trying again… | ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰ ਰਹੇ ਹਾਂ… | यह स्टेशन अभी नहीं चल रहा। फिर कोशिश कर रहे हैं… | draft, needs a native reader |
 | Live radio | ਲਾਈਵ ਰੇਡੀਓ | लाइव रेडियो | draft, needs a native reader |
 | Unknown artist | ਅਣਜਾਣ ਕਲਾਕਾਰ | अज्ञात कलाकार | draft, needs a native reader |
+| {size} used by {n} download | {n} ਡਾਊਨਲੋਡ ਵੱਲੋਂ {size} ਵਰਤਿਆ ਗਿਆ | {n} डाउनलोड द्वारा {size} इस्तेमाल हुआ | draft, needs a native reader |
+| {size} used by {n} downloads | {n} ਡਾਊਨਲੋਡਾਂ ਵੱਲੋਂ {size} ਵਰਤਿਆ ਗਿਆ | {n} डाउनलोड द्वारा {size} इस्तेमाल हुआ | draft, needs a native reader |
+| Download only on Wi-Fi | ਸਿਰਫ਼ Wi-Fi ਉੱਤੇ ਡਾਊਨਲੋਡ ਕਰੋ | केवल Wi-Fi पर डाउनलोड करें | draft, needs a native reader |
+| Saving waits until you are on Wi-Fi, so mobile data is not used. | ਸੰਭਾਲਣਾ ਉਦੋਂ ਤੱਕ ਉਡੀਕਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ Wi-Fi ਉੱਤੇ ਨਹੀਂ ਹੁੰਦੇ, ਤਾਂ ਜੋ ਮੋਬਾਈਲ ਡਾਟਾ ਨਾ ਵਰਤਿਆ ਜਾਵੇ। | सहेजना तब तक रुकता है जब तक आप Wi-Fi पर नहीं होते, ताकि मोबाइल डेटा इस्तेमाल न हो। | draft, needs a native reader |
+| "{title}" is waiting for Wi-Fi. It starts by itself when this phone is on Wi-Fi. | "{title}" Wi-Fi ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ। ਜਦੋਂ ਇਹ ਫ਼ੋਨ Wi-Fi ਉੱਤੇ ਹੋਵੇਗਾ ਇਹ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਹੋ ਜਾਵੇਗਾ। | "{title}" Wi-Fi की प्रतीक्षा में है। जब यह फ़ोन Wi-Fi पर होगा, यह अपने आप शुरू हो जाएगा। | draft, needs a native reader |
+| "{title}" did not download. | "{title}" ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। | "{title}" डाउनलोड नहीं हो सका। | draft, needs a native reader |
+| Try again | ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर कोशिश करें | draft, needs a native reader |
+| Try again to save {title} | {title} ਨੂੰ ਸੰਭਾਲਣ ਦੀ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ | {title} को सहेजने की फिर कोशिश करें | draft, needs a native reader |
+| Cancel the download of {title} | {title} ਦਾ ਡਾਊਨਲੋਡ ਰੱਦ ਕਰੋ | {title} का डाउनलोड रद्द करें | draft, needs a native reader |
+| Remove {title} from failed downloads | {title} ਨੂੰ ਨਾਕਾਮ ਡਾਊਨਲੋਡਾਂ ਵਿੱਚੋਂ ਹਟਾਓ | {title} को असफल डाउनलोड में से हटाएँ | draft, needs a native reader |
+| Delete all downloads | ਸਾਰੇ ਡਾਊਨਲੋਡ ਮਿਟਾਓ | सभी डाउनलोड मिटाएँ | draft, needs a native reader |
+| Delete all downloads? | ਸਾਰੇ ਡਾਊਨਲੋਡ ਮਿਟਾਉਣੇ ਹਨ? | सभी डाउनलोड मिटाने हैं? | draft, needs a native reader |
+| Delete all | ਸਭ ਮਿਟਾਓ | सब मिटाएँ | draft, needs a native reader |
+| {n} track will be removed from this phone. You can still stream them. | {n} ਟ੍ਰੈਕ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਸ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} ट्रैक इस फ़ोन से हटा दिया जाएगा। आप फिर भी इसे इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
+| {n} tracks will be removed from this phone. You can still stream them. | {n} ਟ੍ਰੈਕ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਨ੍ਹਾਂ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} ट्रैक इस फ़ोन से हटा दिए जाएँगे। आप फिर भी इन्हें इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
+| This recording was removed. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੈ। | यह रिकॉर्डिंग हटा दी गई है। | draft, needs a native reader |
+| Delete from this phone | ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਮਿਟਾਓ | इस फ़ोन से मिटाएँ | draft, needs a native reader |
+| {n} track on this phone. It plays without internet. Tap the bin to delete it. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ {n} ਟ੍ਰੈਕ ਹੈ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਉੱਤੇ ਛੋਹੋ। | इस फ़ोन पर {n} ट्रैक है। यह इंटरनेट के बिना चलता है। मिटाने के लिए कूड़ेदान को छुएँ। | draft, needs a native reader |
+| {n} tracks on this phone. They play without internet. Tap the bin to delete one. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ {n} ਟ੍ਰੈਕ ਹਨ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੇ ਹਨ। ਇੱਕ ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਉੱਤੇ ਛੋਹੋ। | इस फ़ोन पर {n} ट्रैक हैं। ये इंटरनेट के बिना चलते हैं। एक मिटाने के लिए कूड़ेदान को छुएँ। | draft, needs a native reader |
+| Nothing saved yet. Tap the download button on a track to keep it on this phone. | ਅਜੇ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਕਿਸੇ ਟ੍ਰੈਕ ਨੂੰ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖਣ ਲਈ ਉਸ ਦੇ ਡਾਊਨਲੋਡ ਬਟਨ ਉੱਤੇ ਛੋਹੋ। | अभी कुछ भी सहेजा नहीं गया। किसी ट्रैक को इस फ़ोन पर रखने के लिए उसके डाउनलोड बटन को छुएँ। | draft, needs a native reader |
+| Saving for offline works in the Android and iPhone apps. | ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਣਾ Android ਅਤੇ iPhone ਐਪਾਂ ਵਿੱਚ ਕੰਮ ਕਰਦਾ ਹੈ। | ऑफ़लाइन के लिए सहेजना Android और iPhone ऐप्स में काम करता है। | draft, needs a native reader |
+| Not available | ਉਪਲਬਧ ਨਹੀਂ | उपलब्ध नहीं | draft, needs a native reader |
+| Delete offline copy? | ਔਫ਼ਲਾਈਨ ਕਾਪੀ ਮਿਟਾਉਣੀ ਹੈ? | ऑफ़लाइन कॉपी मिटानी है? | draft, needs a native reader |
+| "{title}" will be removed from this phone. You can still stream it. | "{title}" ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਸ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | "{title}" इस फ़ोन से हटा दी जाएगी। आप फिर भी इसे इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
+| Delete | ਮਿਟਾਓ | मिटाएँ | draft, needs a native reader |
+| Bani: {author} | ਬਾਣੀ: {author} | बाणी: {author} | draft, needs a native reader |
+| bani of {author} | {author} ਦੀ ਬਾਣੀ | {author} की बाणी | draft, needs a native reader |
+| Saved for offline | ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਿਆ | ऑफ़लाइन के लिए सहेजा | draft, needs a native reader |
+| Couldn't save | ਸੰਭਾਲ ਨਹੀਂ ਸਕਿਆ | सहेज नहीं सका | draft, needs a native reader |
+| Pause {title} | {title} ਰੋਕੋ | {title} रोकें | draft, needs a native reader |
+| Play {title} | {title} ਚਲਾਓ | {title} चलाएँ | draft, needs a native reader |
+| Delete offline copy of {title} | {title} ਦੀ ਔਫ਼ਲਾਈਨ ਕਾਪੀ ਮਿਟਾਓ | {title} की ऑफ़लाइन कॉपी मिटाएँ | draft, needs a native reader |
+| Save {title} for offline | {title} ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੋ | {title} ऑफ़लाइन के लिए सहेजें | draft, needs a native reader |
+| Sing karaoke: {title} | ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ: {title} | कराओके के साथ गाएँ: {title} | draft, needs a native reader |
+| lines light up as they are sung | ਗਾਉਂਦੇ ਸਮੇਂ ਸਤਰਾਂ ਰੌਸ਼ਨ ਹੁੰਦੀਆਂ ਹਨ | गाते समय पंक्तियाँ रोशन होती हैं | draft, needs a native reader |
+| words light up as they are read | ਪੜ੍ਹਦੇ ਸਮੇਂ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ | पढ़ते समय शब्द रोशन होते हैं | draft, needs a native reader |
+| Sing karaoke | ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ | कराओके के साथ गाएँ | draft, needs a native reader |
+| Open original page for {title} on SikhLive.com | SikhLive.com ਉੱਤੇ {title} ਦਾ ਅਸਲ ਪੰਨਾ ਖੋਲ੍ਹੋ | SikhLive.com पर {title} का मूल पेज खोलें | draft, needs a native reader |
+| Open original page | ਅਸਲ ਪੰਨਾ ਖੋਲ੍ਹੋ | मूल पेज खोलें | draft, needs a native reader |
+| Clear search | ਖੋਜ ਸਾਫ਼ ਕਰੋ | खोज साफ़ करें | draft, needs a native reader |
+| search results | ਖੋਜ ਦੇ ਨਤੀਜੇ | खोज के नतीजे | draft, needs a native reader |
+| the Library | ਲਾਇਬ੍ਰੇਰੀ | लाइब्रेरी | draft, needs a native reader |
+| tracks | ਟ੍ਰੈਕ | ट्रैक | draft, needs a native reader |
+| albums | ਐਲਬਮਾਂ | एल्बम | draft, needs a native reader |
+| artists | ਕਲਾਕਾਰ | कलाकार | draft, needs a native reader |
+| Loading {what}… | {what} ਲੋਡ ਹੋ ਰਹੇ ਹਨ… | {what} लोड हो रहे हैं… | draft, needs a native reader |
+| No internet connection | ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ | इंटरनेट नहीं है | draft, needs a native reader |
+| Connect to load {what}. Tracks saved for offline still play from Saved for offline. | {what} ਲੋਡ ਕਰਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੇ ਟ੍ਰੈਕ ਫਿਰ ਵੀ "ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਿਆ" ਵਿੱਚੋਂ ਚੱਲਦੇ ਹਨ। | {what} लोड करने के लिए इंटरनेट से जुड़ें। ऑफ़लाइन के लिए सहेजे ट्रैक फिर भी "ऑफ़लाइन के लिए सहेजा" में से चलते हैं। | draft, needs a native reader |
+| Couldn't load {what} | {what} ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ | {what} लोड नहीं हो सके | draft, needs a native reader |
+| The server didn't answer properly. Try again in a moment. | ਸਰਵਰ ਨੇ ਠੀਕ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | सर्वर ने ठीक से जवाब नहीं दिया। थोड़ी देर बाद फिर कोशिश करें। | draft, needs a native reader |
+| Couldn't load more. Check your connection. | ਹੋਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਦੇਖੋ। | और लोड नहीं हो सका। अपना कनेक्शन देखें। | draft, needs a native reader |
+| Show more ({shown} of {total}) | ਹੋਰ ਦਿਖਾਓ ({total} ਵਿੱਚੋਂ {shown}) | और दिखाएँ ({total} में से {shown}) | draft, needs a native reader |
+| Audio streamed from SikhLive.com with permission. | ਆਵਾਜ਼ SikhLive.com ਤੋਂ ਇਜਾਜ਼ਤ ਨਾਲ ਚਲਾਈ ਜਾਂਦੀ ਹੈ। | ऑडियो SikhLive.com से अनुमति के साथ चलाया जाता है। | draft, needs a native reader |
+| Library is not available | ਲਾਇਬ੍ਰੇਰੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ | लाइब्रेरी उपलब्ध नहीं है | draft, needs a native reader |
+| The Library is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਲਾਇਬ੍ਰੇਰੀ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में लाइब्रेरी चालू नहीं है। | draft, needs a native reader |
+| {n} track | {n} ਟ੍ਰੈਕ | {n} ट्रैक | draft, needs a native reader |
+| {n} tracks | {n} ਟ੍ਰੈਕ | {n} ट्रैक | draft, needs a native reader |
+| {n} album | {n} ਐਲਬਮ | {n} एल्बम | draft, needs a native reader |
+| {n} albums | {n} ਐਲਬਮਾਂ | {n} एल्बम | draft, needs a native reader |
+| {n} artist | {n} ਕਲਾਕਾਰ | {n} कलाकार | draft, needs a native reader |
+| {n} artists | {n} ਕਲਾਕਾਰ | {n} कलाकार | draft, needs a native reader |
+| {count} found | {count} ਮਿਲੇ | {count} मिले | draft, needs a native reader |
+| Artists | ਕਲਾਕਾਰ | कलाकार | draft, needs a native reader |
+| Who sings and reads | ਕੌਣ ਗਾਉਂਦਾ ਅਤੇ ਪੜ੍ਹਦਾ ਹੈ | कौन गाता और पढ़ता है | draft, needs a native reader |
+| Search titles, artists and albums | ਸਿਰਲੇਖ, ਕਲਾਕਾਰ ਅਤੇ ਐਲਬਮਾਂ ਖੋਜੋ | शीर्षक, कलाकार और एल्बम खोजें | draft, needs a native reader |
+| Nothing matches "{query}". | "{query}" ਨਾਲ ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। | "{query}" से कुछ नहीं मिला। | draft, needs a native reader |
+| Nothing in the Library yet. Recordings will appear here as they are added. | ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਅਜੇ ਕੁਝ ਨਹੀਂ। ਰਿਕਾਰਡਿੰਗਾਂ ਜੋੜੀਆਂ ਜਾਣ ਤੇ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੀਆਂ। | लाइब्रेरी में अभी कुछ नहीं। रिकॉर्डिंग जोड़े जाने पर यहाँ दिखाई देंगी। | draft, needs a native reader |
+| Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline. | ਆਵਾਜ਼ SikhLive.com ਤੋਂ ਇਜਾਜ਼ਤ ਨਾਲ ਚਲਾਈ ਜਾਂਦੀ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੋ" ਉੱਤੇ ਨਾ ਛੋਹੋ, ਕੁਝ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੁੰਦਾ। | ऑडियो SikhLive.com से अनुमति के साथ चलाया जाता है। जब तक आप "ऑफ़लाइन के लिए सहेजें" को न छुएँ, कुछ डाउनलोड नहीं होता। | draft, needs a native reader |
+| Nothing here right now. | ਇਸ ਵੇਲੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ। | अभी यहाँ कुछ नहीं। | draft, needs a native reader |
+| All tracks by {name} | {name} ਦੇ ਸਾਰੇ ਟ੍ਰੈਕ | {name} के सभी ट्रैक | draft, needs a native reader |
+| All tracks | ਸਾਰੇ ਟ੍ਰੈਕ | सभी ट्रैक | draft, needs a native reader |
+| Find an artist | ਕਲਾਕਾਰ ਲੱਭੋ | कलाकार खोजें | draft, needs a native reader |
+| No artist matches that name. | ਇਸ ਨਾਮ ਦਾ ਕੋਈ ਕਲਾਕਾਰ ਨਹੀਂ ਮਿਲਿਆ। | इस नाम का कोई कलाकार नहीं मिला। | draft, needs a native reader |
+| Karaoke | ਕਰਾਓਕੇ | कराओके | draft, needs a native reader |
+| The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it. | ਸਤਰਾਂ ਜਾਂ ਸ਼ਬਦ ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਦਿੱਤਾ ਹੋਵੇ। ਪਲੇਅਰ ਇਸ ਟ੍ਰੈਕ ਨੂੰ ਰੱਖਦਾ ਹੈ, ਇਸ ਲਈ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਵਾਪਸ ਜਾਣ ਨਾਲ ਇਹ ਨਹੀਂ ਰੁਕਦਾ। | पंक्तियाँ या शब्द केवल उन्हीं रिकॉर्डिंग में रोशन होते हैं जिनका समय दिया हो। प्लेयर इस ट्रैक को रखता है, इसलिए लाइब्रेरी में वापस जाने से यह नहीं रुकता। | draft, needs a native reader |
+| Nothing playing | ਕੁਝ ਨਹੀਂ ਚੱਲ ਰਿਹਾ | कुछ नहीं चल रहा | draft, needs a native reader |
+| Open the Library and tap Sing karaoke on a track to sing or read along with it. | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਟ੍ਰੈਕ ਉੱਤੇ "ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ" ਛੋਹੋ, ਤਾਂ ਜੋ ਉਸ ਨਾਲ ਗਾ ਜਾਂ ਪੜ੍ਹ ਸਕੋ। | लाइब्रेरी खोलें और किसी ट्रैक पर "कराओके के साथ गाएँ" छुएँ, ताकि उसके साथ गा या पढ़ सकें। | draft, needs a native reader |
+| Open the Library | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ | लाइब्रेरी खोलें | draft, needs a native reader |
+| Open the Kirtan library and play a recording with karaoke lines, then tap {button} on its player card. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਰਾਓਕੇ ਸਤਰਾਂ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ, ਫਿਰ ਉਸ ਦੇ ਪਲੇਅਰ ਕਾਰਡ ਉੱਤੇ "{button}" ਛੋਹੋ। | कीर्तन लाइब्रेरी खोलें और कराओके पंक्तियों वाली रिकॉर्डिंग चलाएँ, फिर उसके प्लेयर कार्ड पर "{button}" छुएँ। | draft, needs a native reader |
+| Open the Kirtan library | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ | कीर्तन लाइब्रेरी खोलें | draft, needs a native reader |
+| Open karaoke | ਕਰਾਓਕੇ ਖੋਲ੍ਹੋ | कराओके खोलें | draft, needs a native reader |
 | Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen: every station here plays inside this app. | ਗੁਰਬਾਣੀ ਕੀਰਤਨ, ਕਥਾ, ਲਾਈਵ ਗੁਰਦੁਆਰਾ ਚੈਨਲ ਅਤੇ ਪੰਜਾਬੀ ਰੇਡੀਓ। ਸੁਣਨ ਲਈ ਕਿਸੇ ਸਟੇਸ਼ਨ ਤੇ ਛੋਹੋ: ਇੱਥੇ ਹਰ ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਚੱਲਦਾ ਹੈ। | गुरबाणी कीर्तन, कथा, लाइव गुरुद्वारा चैनल और पंजाबी रेडियो। सुनने के लिए किसी स्टेशन को छुएँ: यहाँ हर स्टेशन इसी ऐप के अंदर चलता है। | draft, needs a native reader |
 | Radio is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਰੇਡੀਓ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में रेडियो चालू नहीं है। | draft, needs a native reader |
 | SGPC Gurbani radio | SGPC ਗੁਰਬਾਣੀ ਰੇਡੀਓ | SGPC गुरबाणी रेडियो | draft, needs a native reader |
@@ -227,7 +308,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (986)
+## B. English written straight into a screen, with no Punjabi or Hindi (950)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -728,7 +809,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (193)
+### Listen, Library and Sing (157)
 
 | Where | Kind | English |
 |---|---|---|
@@ -741,26 +822,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/kirtan-karaoke.tsx:70 | body | The list of karaoke recordings could not be loaded. Check the connection, then tap Try again. |
 | app/kirtan-karaoke.tsx:70 | action | Try again |
 | app/kirtan-karaoke.tsx:79 | body | No recording has karaoke lines yet. |
-| app/library/album.tsx:62 | body | Nothing here right now. |
-| app/library/artist.tsx:49 | accessibilityLabel | ${albumName(a.name)}, ${plural(a.count, 'track')} |
-| app/library/artist.tsx:78 | accessibilityLabel | All tracks by ${shownName}, ${plural(total, 'track')} |
-| app/library/artist.tsx:83 | text | All tracks |
-| app/library/artists.tsx:46 | accessibilityLabel | ${tt('ragi', a.id, artistName(a.name))}, ${artistDetail(a)} |
-| app/library/artists.tsx:64 | placeholder | Find an artist |
-| app/library/index.tsx:44 | detail | Who sings and reads |
-| app/library/index.tsx:50 | placeholder | Search titles, artists and albums |
-| app/library/index.tsx:54 | body | Nothing matches "${query.trim()}". |
-| app/library/index.tsx:60 | body | Nothing in the Library yet. Recordings will appear here as they are added. |
-| app/library/index.tsx:68 | text | Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline. |
-| app/library/karaoke.tsx:28 | title | Karaoke |
-| app/library/karaoke.tsx:38 | title | Nothing playing |
-| app/library/saved.tsx:31 | label | Download only on Wi-Fi |
-| app/library/saved.tsx:32 | detail | Saving waits until you are on Wi-Fi, so mobile data is not used. |
-| app/library/saved.tsx:42 | title | Try again |
-| app/library/saved.tsx:42 | accessibilityLabel | Try again to save ${track.title} |
-| app/library/saved.tsx:49 | title | Delete all downloads |
-| app/library/saved.tsx:78 | text | This recording was removed. |
-| app/library/saved.tsx:79 | title | Delete from this phone |
+| app/library/artist.tsx:52 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'track')} |
+| app/library/artists.tsx:50 | accessibilityLabel | ${tt('ragi', a.id, artistName(a.name))}, ${detailOf(a)} |
 | app/paath/bani.tsx:25 | body | Bani folders are not switched on. |
 | app/paath/bani.tsx:25 | title | Bani folder |
 | app/paath/bani.tsx:27 | label | Paath audio |
@@ -832,25 +895,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:129 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
-| src/library/components.tsx:102 | accessibilityLabel | ${active ? 'Pause' : 'Play'} ${shownTitle}${spoken ? |
-| src/library/components.tsx:119 | label | Delete offline copy of ${shownTitle} |
-| src/library/components.tsx:120 | label | Save ${shownTitle} for offline |
-| src/library/components.tsx:127 | accessibilityLabel | Sing karaoke: ${shownTitle}, ${karaokeDetail(track.karaoke)} |
-| src/library/components.tsx:130 | text | Sing karaoke |
-| src/library/components.tsx:135 | accessibilityLabel | Open original page for ${shownTitle} on SikhLive.com |
-| src/library/components.tsx:137 | text | Open original page |
-| src/library/components.tsx:179 | body | Loading ${what}… |
-| src/library/components.tsx:180 | title | No internet connection |
-| src/library/components.tsx:180 | body | Connect to load ${what}. Tracks saved for offline still play from Saved for offline. |
-| src/library/components.tsx:180 | action | Try again |
-| src/library/components.tsx:181 | title | Couldn't load ${what} |
-| src/library/components.tsx:181 | body | The server didn't answer properly. Try again in a moment. |
-| src/library/components.tsx:181 | action | Try again |
-| src/library/components.tsx:191 | text | Couldn't load more. Check your connection. |
-| src/library/components.tsx:192 | title | Show more (${shown} of ${total.toLocaleString()}) |
-| src/library/components.tsx:193 | text | Audio streamed from SikhLive.com with permission. |
-| src/library/components.tsx:218 | title | Library is not available |
-| src/library/components.tsx:218 | body | The Library is not switched on in this version of the app. |
+| src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/library/KirtanBacking.tsx:60 | text | Ragi's voice |
 | src/library/KirtanHarmonium.tsx:76 | text | Harmonium |
 | src/library/KirtanHarmonium.tsx:77 | label | Play harmonium along |

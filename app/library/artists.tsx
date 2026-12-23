@@ -4,6 +4,8 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { trCount } from '@/listen/words';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -11,13 +13,15 @@ import { useArtists } from '@/library/hooks';
 import { useContent } from '@/content';
 import { useTitles } from '@/titles/useTitles';
 import { searchAny } from '@/keyboard/logic';
-import { artistDetail, artistName, filterArtists, plural } from '@/library/logic';
+import { artistName, filterArtists, type LibraryArtist } from '@/library/logic';
 import { LibraryHeader, LibraryOff, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 
 export default function Artists() {
   const t = useTheme();
+  const ct = useChrome();
+  const detailOf = (a: LibraryArtist) => `${trCount(ct, a.count, 'track')}${a.albums > 1 ? ` - ${trCount(ct, a.albums, 'album')}` : ''}`;
   const enabled = useLibraryOn();
   const list = useListStyle();
   const { heading = '' } = useLocalSearchParams<{ heading: string }>();
@@ -43,14 +47,14 @@ export default function Artists() {
             <Pressable
               onPress={() => router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } })}
               accessibilityRole="button"
-              accessibilityLabel={`${tt('ragi', a.id, artistName(a.name))}, ${artistDetail(a)}`}
+              accessibilityLabel={`${tt('ragi', a.id, artistName(a.name))}, ${detailOf(a)}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={2} style={[typo('bodyStrong', tt('ragi', a.id, artistName(a.name))), { color: a.name ? t.ink : t.sub }]}>{tt('ragi', a.id, artistName(a.name))}</Text>
                 {flag('ragi', a.id, artistName(a.name)) ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{flag('ragi', a.id, artistName(a.name))}</Text> : null}
                 {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{a.gurmukhi}</Text> : null}
-                <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
+                <Text style={[typo('small', detailOf(a)), { color: t.sub }]}>{detailOf(a)}</Text>
               </View>
               <Icon name="chevron-forward" size={18} color={t.sub} />
             </Pressable>
@@ -61,11 +65,11 @@ export default function Artists() {
             {artists.load === 'ready' ? (
               <>
                 {scoped.on ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} />
-                  : artists.data.length > 8 ? <SearchBox value={query} onChange={setQuery} placeholder="Find an artist" /> : null}
-                <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>
-                  {query.trim() ? `${shown.length} of ${plural(artists.data.length, 'artist')}` : plural(artists.data.length, 'artist')}
+                  : artists.data.length > 8 ? <SearchBox value={query} onChange={setQuery} placeholder={ct('Find an artist')} /> : null}
+                <Text style={[typo('label', ct('{n} of {total}')), { color: t.sub, marginBottom: 8 }]}>
+                  {query.trim() ? ct('{n} of {total}', { n: shown.length, total: trCount(ct, artists.data.length, 'artist') }) : trCount(ct, artists.data.length, 'artist')}
                 </Text>
-                {!shown.length && !scoped.active ? <StateNote art={artists.data.length ? EmptySearch : EmptyListen} body={artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'} /> : null}
+                {!shown.length && !scoped.active ? <StateNote art={artists.data.length ? EmptySearch : EmptyListen} body={ct(artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.')} /> : null}
               </>
             ) : <LoadState load={artists.load} retry={artists.reload} what="artists" />}
           </LibraryHeader>
