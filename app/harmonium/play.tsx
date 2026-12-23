@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, GText, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { Button, GText, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useLook } from '@/learn/hooks';
@@ -28,6 +29,7 @@ export default function PlayScreen() {
 // A piece is an exercise or melody from the admin lists, or a line of a shabad (feat_harmonium_shabads, id shabad:...).
 type PlayablePiece = Piece & { shabadId?: string; gur?: string[]; ang?: { lo: number; hi: number } | null };
 function Play() {
+  const ct = useChrome();
   const { id } = useLocalSearchParams<{ id: string }>();
   const data = useHarmoniumData();
   const shabads = useShabads();
@@ -36,8 +38,8 @@ function Play() {
   if (!piece) {
     return (
       <Screen wide>
-        <Stack.Screen options={{ title: 'Practice' }} />
-        {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body="Opening the shabad" /> : <StateNote art={LearnPhatti} body="This piece is not available." />}
+        <Stack.Screen options={{ title: ct('Practice') }} />
+        {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')} />}
       </Screen>
     );
   }
@@ -45,6 +47,7 @@ function Play() {
 }
 
 function PlayPiece({ piece }: { piece: PlayablePiece }) {
+  const ct = useChrome();
   const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const t = useTheme();
   const data = useHarmoniumData();
@@ -172,6 +175,15 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
     if (mode === 'listen') listen(v); else if (mode === 'slow') slow(v);
   };
   const lesson = data.lessons.find((l) => l.code === piece.lesson);
+  const playedLine = mode === 'listen' ? '' : ct('{a} of {b} notes played', { a: match.i, b: steps.length });
+  const factsLine = [piece.lesson, tl ? ct('{name} ({n} beats)', { name: tl.name, n: tl.beats }) : null, ct('{n} beats/min', { n: piece.bpm }), ps?.passed ? ct('played through') : null].filter(Boolean).join(' · ');
+  const hintLine = gOn
+    ? (mode === 'listen' ? tr('Watch and listen first. Then it is your turn.')
+      : mode === 'slow' ? (countIn ? tr('Get ready: {n}', { n: countIn }) : tr('Play along with the beat at {bpm} beats a minute. Half a beat early or late is fine.', { bpm: heardBpm(piece.bpm, speed) }))
+      : turn ? tr('Your turn. The glowing key is the next note.') : tr('The glowing key is the next note. The light waits for you.'))
+    : mode === 'listen' ? ct('Watch the light and listen. Then play it yourself.')
+    : mode === 'slow' ? (countIn ? ct('Get ready: {n}', { n: countIn }) : ct('Play along with the beat at {bpm} beats a minute. Half a beat early or late is fine.', { bpm: slowBpm }))
+    : ct('The light shows the next key and waits for you.');
 
   return (
     <PlayingScreen title={piece.title} lit={lit} onDown={onDown} onUp={sound.up} fingers={fingerMap}>
@@ -179,13 +191,13 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
       {piece.gur ? piece.gur.map((g, i) => <GText key={i} size={19 * Math.min(s, 1.3)}>{g}</GText>) : null}
       {piece.ang ? <Text style={[type.small, { color: look.sub, fontSize: 13 * s, marginTop: 2 }]}>{piece.ang.lo === piece.ang.hi ? tr('Ang {n}', { n: piece.ang.lo }) : tr('Angs {a} to {b}', { a: piece.ang.lo, b: piece.ang.hi })}</Text> : null}
       {piece.about ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{piece.about}</P> : null}
-      <Text style={[type.small, { color: look.sub, fontSize: 13 * s, marginBottom: 8 }]}>
-        {[piece.lesson, tl ? `${tl.name} (${tl.beats} beats)` : null, `${piece.bpm} beats/min`, ps?.passed ? 'played through' : null].filter(Boolean).join(' · ')}
+      <Text style={[typo('small', factsLine, 13 * s), { color: look.sub, marginBottom: 8 }]}>
+        {factsLine}
       </Text>
 
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
         {modes.map((md) => (
-          <Pill key={md.id} label={md.label} active={mode === md.id} accessibilityLabel={gOn ? tr(md.id === 'listen' ? 'Demo mode' : md.id === 'wait' ? 'Learn mode' : 'Play along mode') : `${md.label} mode`}
+          <Pill key={md.id} label={gOn ? md.label : ct(md.label)} active={mode === md.id} accessibilityLabel={gOn ? tr(md.id === 'listen' ? 'Demo mode' : md.id === 'wait' ? 'Learn mode' : 'Play along mode') : ct('{label} mode', { label: ct(md.label) })}
             onPress={() => {
               if (gOn && md.id !== 'listen') after.current = md.id === 'slow' ? 'slow' : 'wait';
               if (md.id === 'listen') listen(); else if (md.id === 'slow') slow(); else restart('wait');
@@ -193,15 +205,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
         ))}
       </View>
       {gOn ? <SpeedControl speed={speed} bpm={piece.bpm} onChange={chooseSpeed} /> : null}
-      <Text accessibilityLiveRegion="polite" style={[type.small, { color: look.sub, fontSize: 13 * s, lineHeight: 18 * s, marginBottom: 10 }]}>
-        {gOn
-          ? (mode === 'listen' ? tr('Watch and listen first. Then it is your turn.')
-            : mode === 'slow' ? (countIn ? tr('Get ready: {n}', { n: countIn }) : tr('Play along with the beat at {bpm} beats a minute. Half a beat early or late is fine.', { bpm: heardBpm(piece.bpm, speed) }))
-            : turn ? tr('Your turn. The glowing key is the next note.') : tr('The glowing key is the next note. The light waits for you.'))
-          : mode === 'listen' ? 'Watch the light and listen. Then play it yourself.'
-          : mode === 'slow' ? (countIn ? `Get ready: ${countIn}` : `Play along with the beat at ${slowBpm} beats a minute. Half a beat early or late is fine.`)
-          : 'The light shows the next key and waits for you.'}
-      </Text>
+      <Text accessibilityLiveRegion="polite" style={[typo('small', hintLine, 13 * s, 18 * s), { color: look.sub, marginBottom: 10 }]}>{hintLine}</Text>
       {finger != null && lit.length === 1 && mode !== 'slow' ? <FingerNote name={swaraName(lit[0])} finger={finger} /> : null}
 
       <TutorTip x={x} where="piece" pieceType={piece.type} chapter={piece.lesson} slips={match.slips} />
@@ -210,17 +214,17 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
 
       {match.done ? (
         <View style={{ backgroundColor: passed ? t.mint : t.sand, borderRadius: radius.card, padding: 16, marginTop: 14 }}>
-          <Text style={[type.heading, { color: t.ink, fontSize: 18 * Math.min(s, 1.3) }]}>{pieceMessage(x.age, match, steps)}</Text>
-          {match.timed ? <P style={{ fontSize: 15 * s }}>{`${match.onTime} of ${match.timed} notes near the beat.`}</P> : null}
+          <Text style={[typo('heading', pieceMessage(x.age, match, steps), 18 * Math.min(s, 1.3)), { color: t.ink }]}>{pieceMessage(x.age, match, steps)}</Text>
+          {match.timed ? <P style={{ fontSize: 15 * s }}>{ct('{a} of {b} notes near the beat.', { a: match.onTime, b: match.timed })}</P> : null}
           <View style={{ gap: 10, marginTop: 8 }}>
-            <Button title="Play again" icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />
-            {lesson ? <Button title={`Back to ${chapterName(lesson.code, hideDev)}`} tone="ghost" onPress={() => router.back()} /> : null}
-            {piece.shabadId ? <Button title="Back to the shabad" tone="ghost" onPress={() => router.back()} /> : null}
+            <Button title={ct('Play again')} icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />
+            {lesson ? <Button title={ct('Back to {name}', { name: chapterName(lesson.code, hideDev) })} tone="ghost" onPress={() => router.back()} /> : null}
+            {piece.shabadId ? <Button title={ct('Back to the shabad')} tone="ghost" onPress={() => router.back()} /> : null}
           </View>
         </View>
       ) : (
-        <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s, marginTop: 12 }]}>
-          {mode === 'listen' ? '' : `${match.i} of ${steps.length} notes played`}
+        <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', playedLine, 15 * s), { color: t.ink, marginTop: 12 }]}>
+          {playedLine}
         </Text>
       )}
 
