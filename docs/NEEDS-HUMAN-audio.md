@@ -51,3 +51,24 @@ phone (model, Android or iOS version) and the result next to each.
     microphone indicator (green or orange dot) goes off within a second or two and stays off (fixed in this audit).
 17. Play 30 recordings one after another with Next (Library album or Kirtan library), then check that memory and
     battery use stay normal (Android: Settings > Battery; iPhone: Settings > Battery).
+
+## Owner decisions from the Listen review (23 Dec 2026)
+
+18. Kirtan line-timing note. Since e1884d3 (15 Dec) the note "Timing is line by line, not word by word, from an
+    automatic audio check (not listened through)" shows only with `?debug=1` (src/library/KirtanLines.tsx). The
+    browser test `npm run test:player-web` still expects it on screen, so two of its checks fail ("karaoke lines:
+    scripts and meanings switch..." and "Library album: Sing karaoke only on the track with timings..."). Decide:
+    show the note to everyone (it tells people the timing was not listened through), or keep it debug-only and have
+    those two checks open the page with `?debug=1`. The test was left as it is until you choose.
+19. Kirtan library: when an entry's link cannot be opened, the message shown is the list error ("The list could not
+    be loaded. Please try again later.") followed by the address (src/kirtanlibrary/KirtanLibraryView.tsx, `tap`).
+    It needs its own words ("This link could not be opened here...") in English, Punjabi and Hindi; the Punjabi and
+    Hindi need a fluent reader, so they were not written in the review.
+20. On a phone: a station whose official player (embed) fails to load now shows Try again under the message. Press
+    it with the connection back on. Expected: the station's player loads.
+21. `npm run test:player-web`, check "the karaoke screen lists recordings to pick when nothing is chosen": it fails
+    since Sing Kirtan (49b47e9, 20 Dec). With feat_sing_guide on (the default) /kirtan-karaoke is titled "Ready to
+    sing", lists only recordings whose tune guide is ready, and its opener now reads "Pick a recording below to sing
+    it..." (the check waits for "...to sing along" and "Recordings with karaoke lines"). The check needs rewriting
+    for the new screen (stand-in tracks marked tune-ready, the new words); left for you, as it changes what is tested.
+    Result on 23 Dec 2026: 26 of 29 checks pass; the 3 failures are this one and the two in item 18.

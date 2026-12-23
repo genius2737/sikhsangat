@@ -181,4 +181,19 @@ test('station tries: only the player\'s own tries count up; a tap on Play starts
   assert.match(readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8'),
     /stationTries\.current = triesAfterStart\(stationTries\.current, auto\)/, 'start() applies the rule');
 });
+// Back / Forward 10 s and the seek bar (also the web lock screen, which offers seeking for any recording): with a
+// known length the jump stops just short of the end; with no length known yet (0, NaN) it must not jump to the start.
+test('seekTarget keeps a jump inside a known length and never sends an unknown length to 0:00', () => {
+  assert.equal(Q.seekTarget(40, 300), 40);
+  assert.equal(Q.seekTarget(-5, 300), 0);
+  assert.equal(Q.seekTarget(400, 300), 299, 'just short of the end');
+  assert.equal(Q.seekTarget(50, 0), 50, 'unknown length: forward stays forward');
+  assert.equal(Q.seekTarget(50, NaN), 50);
+  assert.equal(Q.seekTarget(-3, 0), 0);
+  assert.equal(Q.seekTarget(NaN, 300), 0);
+  assert.equal(Q.seekTarget(0.5, 0.5), 0);
+  const src = readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8');
+  assert.match(src, /player\.seekTo\(seekTarget\(\(status\.currentTime \|\| 0\) \+ seconds, status\.duration\)\)/, 'seekBy uses it');
+  assert.match(src, /player\.seekTo\(seekTarget\(seconds, status\.duration\)\)/, 'seekTo uses it');
+});
 console.log(`\n${n} queue tests passed`);

@@ -3,7 +3,7 @@
 // If the frame fails to load, a plain message replaces it and the failure is counted for the dashboard (report.ts).
 import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { Card, MIN_TOUCH, type, typo, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import OfficialEmbed from './OfficialEmbed';
 import { PLAY_TEXT, sourceLine } from './logic';
@@ -24,6 +24,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
   const support = embedSupportOf('YouTube', Platform.OS, volumeSupport);
   const ytLevel = mode === 'youtube' ? (muted ? 0 : support === 'full' ? Math.round(appVolume * 100) : 100) : undefined;
   const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0); // Try again: a new frame each time
   const fail = () => {
     if (failed) return;
     setFailed(true);
@@ -42,7 +43,11 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
       {station.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{sourceLine(station.credit)}</Text> : null}
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
         {failed ? (
-          <Text style={[type.body, { color: t.onNavy }]}>{PLAY_TEXT.embedFailed}</Text>
+          <>
+            <Text style={[type.body, { color: t.onNavy }]}>{PLAY_TEXT.embedFailed}</Text>
+            {/* The words say try again: this loads the station's player afresh (a new frame). */}
+            <Button title="Try again" tone="ghost" icon="refresh" onPress={() => { setFailed(false); setTries((n) => n + 1); }} style={{ marginTop: 12 }} />
+          </>
         ) : (
           <>
             <Text style={[type.small, { color: t.onNavySub, marginBottom: 8 }]}>{PLAY_TEXT.embedNote}</Text>
@@ -57,7 +62,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
               /* A station's own frame offers no volume API we can use, so the app's Volume does not reach it (request A). */
               <Text testID="embed-volume-note" style={[type.small, { color: t.onNavySub, marginBottom: 8 }]}>Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player.</Text>
             )}
-            <OfficialEmbed url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />
+            <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />
           </>
         )}
       </View>
