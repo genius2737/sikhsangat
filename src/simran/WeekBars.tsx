@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { type, useTheme, radius } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { HistoryDay, parseDayKey } from './logic';
 
 const BAR_H = 64;
@@ -8,9 +9,10 @@ const BAR_H = 64;
 // Seven small bars, oldest on the left. A bar is full height at the day's goal; deep gold when the goal was met.
 export function WeekBars({ days, today }: { days: HistoryDay[]; today: string }) {
   const t = useTheme();
-  const summary = days.map((d) => `${label(d.day, 'long')} ${d.count} of ${d.goal}${d.met ? ', goal reached' : ''}`).join('; ');
+  const ct = useChrome();
+  const summary = days.map((d) => `${ct('{day} {count} of {goal}', { day: label(d.day, 'long'), count: d.count, goal: d.goal })}${d.met ? ', ' + ct('goal reached') : ''}`).join('; ');
   return (
-    <View accessible accessibilityLabel={`Last 7 days: ${summary}`} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%' }}>
+    <View accessible accessibilityLabel={ct('Last 7 days: {summary}', { summary })} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%' }}>
       {days.map((d) => {
         const pct = d.goal > 0 ? Math.min(1, d.count / d.goal) : 0;
         const isToday = d.day === today;

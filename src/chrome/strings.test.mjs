@@ -33,7 +33,7 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // Round 3: Gurdwara cards and Baby names
   'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx',
   // My Gurdwaras (feat_gurdwara_follow)
-  'app/my-gurdwaras.tsx', 'app/gurdwaras.tsx', 'app/historic-gurdwaras.tsx', 'app/sangrand.tsx', 'app/calendar.tsx',
+  'app/my-gurdwaras.tsx', 'app/gurdwaras.tsx', 'app/historic-gurdwaras.tsx', 'app/sangrand.tsx', 'app/calendar.tsx', 'src/calendar/Layout.tsx', 'src/simran/WeekBars.tsx', 'src/simran/Timer.tsx',
   // The falling notes game (feat_harm_game); Learn Harmonium home calls it chromeT, as ct there is the 30-day course's
   'app/harmonium/game.tsx', 'app/harmonium/game-play.tsx', 'app/harmonium/index.tsx',
   // Learn Harmonium: Drone and practice (feat_harm_drone)

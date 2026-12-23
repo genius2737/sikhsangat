@@ -15,6 +15,174 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
+## Drafts for the daily screens (161): written 24 Dec 2026, NOT read by a native speaker
+
+Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are in the table of src/chrome/strings.ts (shown when `feat_chrome_i18n` is on and the app language is Punjabi or Hindi) and (below) for the reader to correct; a CSV copy, docs/NATIVE-CHECK-DAILY.csv, is only on the machine that made it, because *.csv is git-ignored; the Hukamnama button labels are in `TEXT` of src/dailyhukamnama/logic.ts. Event titles, Gurdwara names, people's names and all Gurbani stay as they are. The Latin names Guru Arjan Dev Ji and Barah Maha Majh are kept on purpose.
+
+| Screen | English | Punjabi draft | Hindi draft |
+|---|---|---|---|
+| Calendar (app/calendar.tsx, src/calendar) | Gurpurab | ਗੁਰਪੁਰਬ | गुरपुरब |
+| Calendar (app/calendar.tsx, src/calendar) | Historical | ਇਤਿਹਾਸਕ | ऐतिहासिक |
+| Calendar (app/calendar.tsx, src/calendar) | Shaheedi | ਸ਼ਹੀਦੀ | शहीदी |
+| Calendar (app/calendar.tsx, src/calendar) | Bhagat | ਭਗਤ | भगत |
+| Calendar (app/calendar.tsx, src/calendar) | Sangrand | ਸੰਗਰਾਂਦ | संगरांद |
+| Calendar (app/calendar.tsx, src/calendar) | Puranmashi | ਪੂਰਨਮਾਸ਼ੀ | पूरनमाशी |
+| Calendar (app/calendar.tsx, src/calendar) | Masya | ਮੱਸਿਆ | मस्सिया |
+| Calendar (app/calendar.tsx, src/calendar) | Panchami | ਪੰਚਮੀ | पंचमी |
+| Calendar (app/calendar.tsx, src/calendar) | Other | ਹੋਰ | अन्य |
+| Calendar (app/calendar.tsx, src/calendar) | Show events of type | ਕਿਸਮ ਅਨੁਸਾਰ ਦਿਹਾੜੇ ਦਿਖਾਓ | प्रकार के अनुसार दिवस दिखाएँ |
+| Calendar (app/calendar.tsx, src/calendar) | {label} events | {label} ਦਿਹਾੜੇ | {label} दिवस |
+| Calendar (app/calendar.tsx, src/calendar) | Previous month | ਪਿਛਲਾ ਮਹੀਨਾ | पिछला महीना |
+| Calendar (app/calendar.tsx, src/calendar) | Next month | ਅਗਲਾ ਮਹੀਨਾ | अगला महीना |
+| Calendar (app/calendar.tsx, src/calendar) | Nanakshahi: {date} | ਨਾਨਕਸ਼ਾਹੀ: {date} | नानकशाही: {date} |
+| Calendar (app/calendar.tsx, src/calendar) | Today: {date} | ਅੱਜ: {date} | आज: {date} |
+| Calendar (app/calendar.tsx, src/calendar) | Sun | ਐਤ | रवि |
+| Calendar (app/calendar.tsx, src/calendar) | Mon | ਸੋਮ | सोम |
+| Calendar (app/calendar.tsx, src/calendar) | Tue | ਮੰਗਲ | मंगल |
+| Calendar (app/calendar.tsx, src/calendar) | Wed | ਬੁੱਧ | बुध |
+| Calendar (app/calendar.tsx, src/calendar) | Thu | ਵੀਰ | गुरु |
+| Calendar (app/calendar.tsx, src/calendar) | Fri | ਸ਼ੁੱਕਰ | शुक्र |
+| Calendar (app/calendar.tsx, src/calendar) | Sat | ਸ਼ਨੀ | शनि |
+| Calendar (app/calendar.tsx, src/calendar) | Sunday | ਐਤਵਾਰ | रविवार |
+| Calendar (app/calendar.tsx, src/calendar) | Monday | ਸੋਮਵਾਰ | सोमवार |
+| Calendar (app/calendar.tsx, src/calendar) | Tuesday | ਮੰਗਲਵਾਰ | मंगलवार |
+| Calendar (app/calendar.tsx, src/calendar) | Wednesday | ਬੁੱਧਵਾਰ | बुधवार |
+| Calendar (app/calendar.tsx, src/calendar) | Thursday | ਵੀਰਵਾਰ | गुरुवार |
+| Calendar (app/calendar.tsx, src/calendar) | Friday | ਸ਼ੁੱਕਰਵਾਰ | शुक्रवार |
+| Calendar (app/calendar.tsx, src/calendar) | Saturday | ਸ਼ਨਿੱਚਰਵਾਰ | शनिवार |
+| Calendar (app/calendar.tsx, src/calendar) | No events | ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ | कोई दिवस नहीं |
+| Calendar (app/calendar.tsx, src/calendar) | Clear | ਹਟਾਓ | हटाएँ |
+| Calendar (app/calendar.tsx, src/calendar) | Events in {month} | {month} ਦੇ ਦਿਹਾੜੇ | {month} के दिवस |
+| Calendar (app/calendar.tsx, src/calendar) | No events this month. | ਇਸ ਮਹੀਨੇ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | इस महीने कोई दिवस नहीं। |
+| Calendar (app/calendar.tsx, src/calendar) | No events of this type this month. | ਇਸ ਮਹੀਨੇ ਇਸ ਕਿਸਮ ਦਾ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | इस महीने इस प्रकार का कोई दिवस नहीं। |
+| Calendar (app/calendar.tsx, src/calendar) | Next {n} | ਅਗਲੇ {n} | अगले {n} |
+| Calendar (app/calendar.tsx, src/calendar) | No upcoming events. | ਅੱਗੇ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | आगे कोई दिवस नहीं। |
+| Calendar (app/calendar.tsx, src/calendar) | No upcoming events of this type. | ਅੱਗੇ ਇਸ ਕਿਸਮ ਦਾ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | आगे इस प्रकार का कोई दिवस नहीं। |
+| Calendar (app/calendar.tsx, src/calendar) | Dates are the day in India. Main calendar: Nanakshahi (2003), with the Bikrami date given beside it. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. | ਤਾਰੀਖ਼ਾਂ ਭਾਰਤ ਦੇ ਦਿਨ ਅਨੁਸਾਰ ਹਨ। ਮੁੱਖ ਕੈਲੰਡਰ: ਨਾਨਕਸ਼ਾਹੀ (2003), ਨਾਲ ਬਿਕ੍ਰਮੀ ਤਾਰੀਖ਼ ਵੀ ਦਿੱਤੀ ਗਈ ਹੈ। ਗੁਰਪੁਰਬ 2003 ਦੇ ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ ਅਨੁਸਾਰ ਹਨ; ਪੂਰਨਮਾਸ਼ੀ, ਮੱਸਿਆ, ਪੰਚਮੀ ਅਤੇ ਹੋਰ ਚੰਦਰ ਦਿਨ ਐਪ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਗਿਣਦੀ ਹੈ। ਜਿੱਥੇ ਕੈਲੰਡਰ ਵੱਖਰੇ ਹਨ, ਉੱਥੇ ਦਿਹਾੜਾ ਇਹ ਦੱਸਦਾ ਹੈ ਅਤੇ ਦੂਜੀ ਤਾਰੀਖ਼ ਦਿੰਦਾ ਹੈ: ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਨੇੜਲੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛ ਲਓ। | तारीख़ें भारत के दिन के अनुसार हैं। मुख्य कैलेंडर: नानकशाही (2003), साथ में बिक्रमी तारीख़ भी दी गई है। गुरपुरब 2003 के नानकशाही कैलेंडर के अनुसार हैं; पूरनमाशी, मस्सिया, पंचमी और अन्य चंद्र दिन ऐप सूरज और चाँद से गिनता है। जहाँ कैलेंडर अलग हैं, वहाँ दिवस यह बताता है और दूसरी तारीख़ देता है: कृपया अपने स्थानीय गुरुद्वारे से पूछ लें। |
+| Calendar (app/calendar.tsx, src/calendar) | The switch reminds you at 8 AM the day before. | ਸਵਿੱਚ ਤੁਹਾਨੂੰ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਸਵੇਰੇ 8 ਵਜੇ ਯਾਦ ਕਰਾਉਂਦਾ ਹੈ। | स्विच आपको एक दिन पहले सुबह 8 बजे याद दिलाता है। |
+| Calendar (app/calendar.tsx, src/calendar) | Calendar not stated | ਕੈਲੰਡਰ ਨਹੀਂ ਦੱਸਿਆ ਗਿਆ | कैलेंडर नहीं बताया गया |
+| Calendar (app/calendar.tsx, src/calendar) | Nanakshahi (2003) | ਨਾਨਕਸ਼ਾਹੀ (2003) | नानकशाही (2003) |
+| Calendar (app/calendar.tsx, src/calendar) | Bikrami solar calendar | ਬਿਕ੍ਰਮੀ ਸੂਰਜੀ ਕੈਲੰਡਰ | बिक्रमी सौर कैलेंडर |
+| Calendar (app/calendar.tsx, src/calendar) | Bikrami lunar calendar | ਬਿਕ੍ਰਮੀ ਚੰਦਰ ਕੈਲੰਡਰ | बिक्रमी चंद्र कैलेंडर |
+| Calendar (app/calendar.tsx, src/calendar) | Historical date (common calendar) | ਇਤਿਹਾਸਕ ਤਾਰੀਖ਼ (ਆਮ ਕੈਲੰਡਰ) | ऐतिहासिक तारीख़ (सामान्य कैलेंडर) |
+| Calendar (app/calendar.tsx, src/calendar) | {main}. Bikrami (SGPC): {date} | {main}। ਬਿਕ੍ਰਮੀ (SGPC): {date} | {main}। बिक्रमी (SGPC): {date} |
+| Calendar (app/calendar.tsx, src/calendar) | Every year | ਹਰ ਸਾਲ | हर साल |
+| Calendar (app/calendar.tsx, src/calendar) | {year} only | ਸਿਰਫ਼ {year} | केवल {year} |
+| Calendar (app/calendar.tsx, src/calendar) | Day to be confirmed with your Gurdwara | ਦਿਨ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੱਕਾ ਕਰੋ | दिन अपने गुरुद्वारे से पक्का करें |
+| Calendar (app/calendar.tsx, src/calendar) | Calendars may give a different day for this; the note below says why. Please ask your Gurdwara or a granthi which day your sangat keeps. | ਵੱਖ-ਵੱਖ ਕੈਲੰਡਰ ਇਸ ਲਈ ਵੱਖਰਾ ਦਿਨ ਦੇ ਸਕਦੇ ਹਨ; ਹੇਠਲਾ ਨੋਟ ਕਾਰਨ ਦੱਸਦਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਜਾਂ ਗ੍ਰੰਥੀ ਤੋਂ ਪੁੱਛੋ ਕਿ ਤੁਹਾਡੀ ਸੰਗਤ ਕਿਹੜਾ ਦਿਨ ਮਨਾਉਂਦੀ ਹੈ। | अलग-अलग कैलेंडर इसके लिए अलग दिन दे सकते हैं; नीचे का नोट कारण बताता है। कृपया अपने गुरुद्वारे या ग्रंथी से पूछें कि आपकी संगत कौन-सा दिन मनाती है। |
+| Calendar (app/calendar.tsx, src/calendar) | The reminder could not be set. Please try again. | ਯਾਦ-ਦਹਾਨੀ ਲਗਾਈ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | अनुस्मारक नहीं लग सका। कृपया फिर से कोशिश करें। |
+| Calendar (app/calendar.tsx, src/calendar) | It is too late for a reminder: there is no 8 AM the day before left for this date. | ਯਾਦ-ਦਹਾਨੀ ਲਈ ਦੇਰ ਹੋ ਗਈ ਹੈ: ਇਸ ਤਾਰੀਖ਼ ਤੋਂ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਦੇ ਸਵੇਰ 8 ਵਜੇ ਲੰਘ ਚੁੱਕੇ ਹਨ। | अनुस्मारक के लिए देर हो गई है: इस तारीख़ से एक दिन पहले के सुबह 8 बजे बीत चुके हैं। |
+| Calendar (app/calendar.tsx, src/calendar) | Reminders need the Sangat Saathi app on your phone. A web page cannot send reminders while it is closed. | ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ Sangat Saathi ਐਪ ਚਾਹੀਦੀ ਹੈ। ਵੈੱਬ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਯਾਦ-ਦਹਾਨੀਆਂ ਨਹੀਂ ਭੇਜ ਸਕਦਾ। | अनुस्मारकों के लिए आपके फ़ोन पर Sangat Saathi ऐप चाहिए। वेब पेज बंद होने पर अनुस्मारक नहीं भेज सकता। |
+| Calendar (app/calendar.tsx, src/calendar) | To get reminders, open Settings, tap Notifications, choose Sangat Saathi and turn on Allow Notifications. | ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Settings ਖੋਲ੍ਹੋ, Notifications ਦਬਾਓ, Sangat Saathi ਚੁਣੋ ਅਤੇ Allow Notifications ਚਾਲੂ ਕਰੋ। | अनुस्मारकों के लिए Settings खोलें, Notifications दबाएँ, Sangat Saathi चुनें और Allow Notifications चालू करें। |
+| Calendar (app/calendar.tsx, src/calendar) | To get reminders, open Settings, tap Apps, choose Sangat Saathi, tap Notifications and turn them on. | ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Settings ਖੋਲ੍ਹੋ, Apps ਦਬਾਓ, Sangat Saathi ਚੁਣੋ, Notifications ਦਬਾਓ ਅਤੇ ਚਾਲੂ ਕਰੋ। | अनुस्मारकों के लिए Settings खोलें, Apps दबाएँ, Sangat Saathi चुनें, Notifications दबाएँ और चालू करें। |
+| Calendar (app/calendar.tsx, src/calendar) | Remind me the day before {title}, at {hour} AM | {title} ਤੋਂ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ, ਸਵੇਰੇ {hour} ਵਜੇ ਯਾਦ ਕਰਾਓ | {title} से एक दिन पहले, सुबह {hour} बजे याद दिलाएँ |
+| Calendar (app/calendar.tsx, src/calendar) | Close | ਬੰਦ ਕਰੋ | बंद करें |
+| Calendar (app/calendar.tsx, src/calendar) | This date has passed | ਇਹ ਤਾਰੀਖ਼ ਲੰਘ ਗਈ ਹੈ | यह तारीख़ बीत चुकी है |
+| Calendar (app/calendar.tsx, src/calendar) | No note added yet. | ਅਜੇ ਕੋਈ ਨੋਟ ਨਹੀਂ ਜੋੜਿਆ ਗਿਆ। | अभी कोई नोट नहीं जोड़ा गया। |
+| Calendar (app/calendar.tsx, src/calendar) | Remind me | ਯਾਦ ਕਰਾਓ | याद दिलाएँ |
+| Calendar (app/calendar.tsx, src/calendar) | The day before, at {hour} AM | ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ, ਸਵੇਰੇ {hour} ਵਜੇ | एक दिन पहले, सुबह {hour} बजे |
+| Calendar (app/calendar.tsx, src/calendar) | Next event: {title} | ਅਗਲਾ ਦਿਹਾੜਾ: {title} | अगला दिवस: {title} |
+| Calendar (app/calendar.tsx, src/calendar) | Open details | ਵੇਰਵਾ ਖੋਲ੍ਹੋ | विवरण खोलें |
+| Calendar (app/calendar.tsx, src/calendar) | Next | ਅਗਲਾ | अगला |
+| Calendar (app/calendar.tsx, src/calendar) | Details | ਵੇਰਵਾ | विवरण |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Gurdwaras near you | ਤੁਹਾਡੇ ਨੇੜੇ ਗੁਰਦੁਆਰੇ | आपके पास गुरुद्वारे |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Find a Gurdwara nearby, see it on the map or share it with family. | ਨੇੜੇ ਦਾ ਗੁਰਦੁਆਰਾ ਲੱਭੋ, ਨਕਸ਼ੇ ਉੱਤੇ ਵੇਖੋ ਜਾਂ ਪਰਿਵਾਰ ਨਾਲ ਸਾਂਝਾ ਕਰੋ। | पास का गुरुद्वारा खोजिए, नक्शे पर देखिए या परिवार के साथ साझा कीजिए। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | India and Pakistan: their history, search and map | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ: ਇਤਿਹਾਸ, ਖੋਜ ਅਤੇ ਨਕਸ਼ਾ | भारत और पाकिस्तान: इतिहास, खोज और नक्शा |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search within | ਇੰਨੀ ਦੂਰੀ ਤੱਕ ਲੱਭੋ | इतनी दूरी तक खोजें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | {km} km | {km} ਕਿ.ਮੀ. | {km} कि.मी. |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search within {km} kilometres | {km} ਕਿਲੋਮੀਟਰ ਤੱਕ ਲੱਭੋ | {km} किलोमीटर तक खोजें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Use your location? | ਆਪਣੀ ਥਾਂ ਵਰਤਣੀ ਹੈ? | अपनी लोकेशन इस्तेमाल करें? |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved. | ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਤੁਹਾਡੀ ਥਾਂ ਸਾਂਝੀ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਮੰਗੇਗਾ। ਇਹ ਸਿਰਫ਼ ਇਸ ਖੋਜ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ: ਇੱਕ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ (ਲਗਭਗ 100 ਮੀਟਰ) overpass-api.de ਉੱਤੇ OpenStreetMap ਦੀ ਨਕਸ਼ਾ ਸੇਵਾ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਜੇ ਉਹ ਜਵਾਬ ਨਾ ਦੇਵੇ ਤਾਂ ਉਹੀ ਖੋਜ ਉਸ ਦੇ ਭਾਈਚਾਰਕ ਮਿਰਰ overpass.private.coffee ਨੂੰ ਜਾਂਦੀ ਹੈ, ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। ਤੁਹਾਡੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ। | आपके पास के गुरुद्वारे खोजने के लिए आपका फ़ोन आपकी लोकेशन साझा करने की अनुमति माँगेगा। यह केवल इसी खोज के लिए इस्तेमाल होती है: एक गोल किया हुआ इलाक़ा (लगभग 100 मीटर) overpass-api.de पर OpenStreetMap की नक्शा सेवा को भेजा जाता है। अगर वह जवाब न दे तो वही खोज उसके सामुदायिक मिरर overpass.private.coffee को जाती है, जिसे OpenStreetMap नहीं चलाता। आपकी लोकेशन सहेजी नहीं जाती। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Type a city instead | ਇਸ ਦੀ ਥਾਂ ਸ਼ਹਿਰ ਲਿਖੋ | इसके बजाय शहर लिखें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Find nearby | ਨੇੜੇ ਲੱਭੋ | पास में खोजें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search by city | ਸ਼ਹਿਰ ਰਾਹੀਂ ਲੱਭੋ | शहर से खोजें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | City or town, e.g. Southall | ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ, ਜਿਵੇਂ Southall | शहर या कस्बा, जैसे Southall |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | City or town | ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ | शहर या कस्बा |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search | ਖੋਜ | खोज |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it. | ਬਾਅਦ ਵਿੱਚ ਥਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਫ਼ੋਨ ਦੀ Settings ਖੋਲ੍ਹੋ, Sangat Saathi ਲੱਭੋ, Location (ਜਾਂ Permissions) ਦਬਾਓ ਅਤੇ ਇਜਾਜ਼ਤ ਦਿਓ। | बाद में लोकेशन की अनुमति देने के लिए: फ़ोन की Settings खोलें, Sangat Saathi ढूँढें, Location (या Permissions) दबाएँ और अनुमति दें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Cancel search | ਖੋਜ ਰੱਦ ਕਰੋ | खोज रद्द करें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Try again | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर से कोशिश करें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Your saved results are shown below. | ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਨਤੀਜੇ ਹੇਠਾਂ ਦਿਖਾਏ ਗਏ ਹਨ। | आपके सहेजे हुए नतीजे नीचे दिखाए गए हैं। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Distances are from where you searched then. Search again for up-to-date results. | ਦੂਰੀਆਂ ਉਸ ਥਾਂ ਤੋਂ ਹਨ ਜਿੱਥੋਂ ਤੁਸੀਂ ਉਦੋਂ ਲੱਭਿਆ ਸੀ। ਤਾਜ਼ਾ ਨਤੀਜਿਆਂ ਲਈ ਦੁਬਾਰਾ ਲੱਭੋ। | दूरियाँ उस जगह से हैं जहाँ से आपने तब खोजा था। ताज़ा नतीजों के लिए फिर से खोजें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search within 30 km | 30 ਕਿ.ਮੀ. ਤੱਕ ਲੱਭੋ | 30 कि.मी. तक खोजें |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Missing a Gurdwara? Anyone can add it on openstreetmap.org. | ਕੋਈ ਗੁਰਦੁਆਰਾ ਗੁੰਮ ਹੈ? ਕੋਈ ਵੀ ਇਸ ਨੂੰ openstreetmap.org ਉੱਤੇ ਜੋੜ ਸਕਦਾ ਹੈ। | कोई गुरुद्वारा छूटा है? कोई भी उसे openstreetmap.org पर जोड़ सकता है। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | a minute | ਇੱਕ ਮਿੰਟ | एक मिनट |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | {n} seconds | {n} ਸਕਿੰਟ | {n} सेकंड |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | 1 second | 1 ਸਕਿੰਟ | 1 सेकंड |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | This can take up to {upTo}. {sofar} so far. | ਇਸ ਵਿੱਚ {upTo} ਤੱਕ ਲੱਗ ਸਕਦਾ ਹੈ। ਹੁਣ ਤੱਕ {sofar}। | इसमें {upTo} तक लग सकता है। अब तक {sofar}। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | today | ਅੱਜ | आज |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | yesterday | ਕੱਲ੍ਹ | कल |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Jan | ਜਨਵਰੀ | जनवरी |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Feb | ਫ਼ਰਵਰੀ | फ़रवरी |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Mar | ਮਾਰਚ | मार्च |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Apr | ਅਪ੍ਰੈਲ | अप्रैल |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | May | ਮਈ | मई |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Jun | ਜੂਨ | जून |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Jul | ਜੁਲਾਈ | जुलाई |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Aug | ਅਗਸਤ | अगस्त |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Sep | ਸਤੰਬਰ | सितंबर |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Oct | ਅਕਤੂਬਰ | अक्तूबर |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Nov | ਨਵੰਬਰ | नवंबर |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Dec | ਦਸੰਬਰ | दिसंबर |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Saved {day} at {time} · within {km} km of {label} | {day} {time} ਵਜੇ ਸੰਭਾਲਿਆ · {label} ਤੋਂ {km} ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | {day} {time} बजे सहेजा · {label} से {km} कि.मी. के भीतर |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | your location | ਤੁਹਾਡੀ ਥਾਂ | आपकी लोकेशन |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | within {km} km of {label} | {label} ਤੋਂ {km} ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | {label} से {km} कि.मी. के भीतर |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | 1 Gurdwara | 1 ਗੁਰਦੁਆਰਾ | 1 गुरुद्वारा |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | {n} Gurdwaras | {n} ਗੁਰਦੁਆਰੇ | {n} गुरुद्वारे |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | No Gurdwaras found in your last search on OpenStreetMap. | ਤੁਹਾਡੀ ਪਿਛਲੀ ਖੋਜ ਵਿੱਚ OpenStreetMap ਉੱਤੇ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | आपकी पिछली खोज में OpenStreetMap पर कोई गुरुद्वारा नहीं मिला। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | No Gurdwaras found within {km} km of {label} on OpenStreetMap. | OpenStreetMap ਉੱਤੇ {label} ਤੋਂ {km} ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | OpenStreetMap पर {label} से {km} कि.मी. के भीतर कोई गुरुद्वारा नहीं मिला। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Searching OpenStreetMap… | OpenStreetMap ਵਿੱਚ ਲੱਭ ਰਹੇ ਹਾਂ… | OpenStreetMap में खोज रहे हैं… |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Finding your location… | ਤੁਹਾਡੀ ਥਾਂ ਲੱਭ ਰਹੇ ਹਾਂ… | आपकी लोकेशन ढूँढ रहे हैं… |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Looking up the place… | ਥਾਂ ਲੱਭ ਰਹੇ ਹਾਂ… | जगह ढूँढ रहे हैं… |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Trying again… | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਹੋ ਰਹੀ ਹੈ… | फिर से कोशिश हो रही है… |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Trying another map server… | ਦੂਜਾ ਨਕਸ਼ਾ ਸਰਵਰ ਅਜ਼ਮਾ ਰਹੇ ਹਾਂ… | दूसरा नक्शा सर्वर आज़मा रहे हैं… |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | You seem to be offline. Check your connection and try again. | ਲੱਗਦਾ ਹੈ ਤੁਸੀਂ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਾਹਰ ਹੋ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | लगता है आप इंटरनेट से बाहर हैं। कनेक्शन जाँचें और फिर से कोशिश करें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | The map servers are busy right now. Please try again in a minute. | ਨਕਸ਼ਾ ਸਰਵਰ ਹੁਣ ਰੁੱਝੇ ਹੋਏ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | नक्शा सर्वर अभी व्यस्त हैं। कृपया एक मिनट बाद फिर से कोशिश करें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | The map servers took too long to answer. Please try again, or pick a smaller distance. | ਨਕਸ਼ਾ ਸਰਵਰਾਂ ਨੇ ਜਵਾਬ ਦੇਣ ਵਿੱਚ ਬਹੁਤ ਦੇਰ ਲਾਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਘੱਟ ਦੂਰੀ ਚੁਣੋ। | नक्शा सर्वरों ने जवाब देने में बहुत देर लगाई। कृपया फिर से कोशिश करें, या कम दूरी चुनें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | We couldn't find that place. Try a city or town name, for example “Southall” or “Amritsar”. | ਅਸੀਂ ਉਹ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖ ਕੇ ਵੇਖੋ, ਜਿਵੇਂ “Southall” ਜਾਂ “ਅੰਮ੍ਰਿਤਸਰ”। | हम वह जगह नहीं ढूँढ सके। शहर या कस्बे का नाम लिखकर देखें, जैसे “Southall” या “अमृतसर”। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search cancelled. | ਖੋਜ ਰੱਦ ਕੀਤੀ ਗਈ। | खोज रद्द की गई। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Something went wrong while searching. Please try again. | ਖੋਜ ਦੌਰਾਨ ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | खोज के दौरान कुछ गलत हो गया। कृपया फिर से कोशिश करें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Location is turned off for Sangat Saathi. You can type a city instead, or allow location in Settings. | Sangat Saathi ਲਈ ਥਾਂ ਬੰਦ ਹੈ। ਤੁਸੀਂ ਸ਼ਹਿਰ ਲਿਖ ਸਕਦੇ ਹੋ, ਜਾਂ Settings ਵਿੱਚ ਥਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇ ਸਕਦੇ ਹੋ। | Sangat Saathi के लिए लोकेशन बंद है। आप शहर लिख सकते हैं, या Settings में लोकेशन की अनुमति दे सकते हैं। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | No problem. Type a city or town and we will search there. | ਕੋਈ ਗੱਲ ਨਹੀਂ। ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ ਲਿਖੋ ਅਤੇ ਅਸੀਂ ਉੱਥੇ ਲੱਭਾਂਗੇ। | कोई बात नहीं। शहर या कस्बा लिखें और हम वहीं खोजेंगे। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Location services are switched off on this phone. Turn them on, or type a city instead. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਲੋਕੇਸ਼ਨ ਸੇਵਾਵਾਂ ਬੰਦ ਹਨ। ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ। | इस फ़ोन पर लोकेशन सेवाएँ बंद हैं। उन्हें चालू करें, या शहर लिखें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | We couldn't get your location just now. Try again outside or near a window, or type a city instead. | ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡੀ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਬਾਹਰ ਜਾਂ ਖਿੜਕੀ ਕੋਲ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ। | हम अभी आपकी लोकेशन नहीं पा सके। बाहर या खिड़की के पास फिर से कोशिश करें, या शहर लिखें। |
+| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Type the name of a city or town first, for example Southall or Amritsar. | ਪਹਿਲਾਂ ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖੋ, ਜਿਵੇਂ Southall ਜਾਂ ਅੰਮ੍ਰਿਤਸਰ। | पहले शहर या कस्बे का नाम लिखें, जैसे Southall या अमृतसर। |
+| Sangrand (app/sangrand.tsx) | {name} began on {date} | {name} {date} ਨੂੰ ਸ਼ੁਰੂ ਹੋਇਆ | {name} {date} को शुरू हुआ |
+| Sangrand (app/sangrand.tsx) | The month's reading, as read in the gurdwara on Sangrand. | ਮਹੀਨੇ ਦਾ ਪਾਠ, ਜਿਵੇਂ ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। | महीने का पाठ, जैसे संगरांद के दिन गुरुद्वारे में पढ़ा जाता है। |
+| Sangrand (app/sangrand.tsx) | Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB. | Barah Maha Majh, Guru Arjan Dev Ji (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ। | Barah Maha Majh, Guru Arjan Dev Ji (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से। |
+| Sangrand (app/sangrand.tsx) | Listen to the reading | ਪਾਠ ਸੁਣੋ | पाठ सुनें |
+| Sangrand (app/sangrand.tsx) | The audio is not playing right now. The reading is below. | ਆਵਾਜ਼ ਹੁਣ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਪਾਠ ਹੇਠਾਂ ਹੈ। | आवाज़ अभी नहीं चल रही। पाठ नीचे है। |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words. | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਗੁਰਦੁਆਰੇ ਜੋ ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖ ਇਤਿਹਾਸ ਨਾਲ ਜੁੜੇ ਹਨ, ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ। | भारत और पाकिस्तान के गुरुद्वारे जो गुरु साहिबान और सिख इतिहास से जुड़े हैं, हमारे अपने शब्दों में। |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Search by name, place or Guru | ਨਾਂ, ਥਾਂ ਜਾਂ ਗੁਰੂ ਰਾਹੀਂ ਲੱਭੋ | नाम, जगह या गुरु से खोजें |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Search historical gurdwaras | ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਲੱਭੋ | ऐतिहासिक गुरुद्वारे खोजें |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | India | ਭਾਰਤ | भारत |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Pakistan | ਪਾਕਿਸਤਾਨ | पाकिस्तान |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | All countries | ਸਾਰੇ ਦੇਸ਼ | सभी देश |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | The Panj Takht | ਪੰਜ ਤਖ਼ਤ | पाँच तख़्त |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Gurdwaras in {country} | {country} ਦੇ ਗੁਰਦੁਆਰੇ | {country} के गुरुद्वारे |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | 1 gurdwara | 1 ਗੁਰਦੁਆਰਾ | 1 गुरुद्वारा |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | {n} gurdwaras | {n} ਗੁਰਦੁਆਰੇ | {n} गुरुद्वारे |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Nothing matches. Try another word. | ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਵਰਤੋ। | कुछ नहीं मिला। कोई और शब्द आज़माएँ। |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Nothing has been published here yet. Please check back soon. | ਇੱਥੇ ਅਜੇ ਕੁਝ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਇਆ। ਕਿਰਪਾ ਕਰਕੇ ਜਲਦੀ ਫਿਰ ਆਓ। | यहाँ अभी कुछ प्रकाशित नहीं हुआ है। कृपया जल्दी फिर आइए। |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Maps: © OpenStreetMap contributors. | ਨਕਸ਼ੇ: © OpenStreetMap contributors। | नक्शे: © OpenStreetMap contributors। |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Hide its history | ਇਤਿਹਾਸ ਲੁਕਾਓ | इतिहास छिपाएँ |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Show its history | ਇਤਿਹਾਸ ਵੇਖੋ | इतिहास देखें |
+| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Map of {name}, shown in the app | {name} ਦਾ ਨਕਸ਼ਾ, ਐਪ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ | {name} का नक्शा, ऐप में दिखाया गया |
+| Gurdwara cards (src/gurdwaras/PlaceCard.tsx) | {distance} away | {distance} ਦੂਰ | {distance} दूर |
+| Gurdwara cards (src/gurdwaras/PlaceCard.tsx) | Map data © | ਨਕਸ਼ੇ ਦਾ ਡੇਟਾ © | नक्शे का डेटा © |
+| Simran and Home labels for screen readers (src/simran, src/home) | {day} {count} of {goal} | {day}: {goal} ਵਿੱਚੋਂ {count} | {day}: {goal} में से {count} |
+| Simran and Home labels for screen readers (src/simran, src/home) | goal reached | ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ | लक्ष्य पूरा हुआ |
+| Simran and Home labels for screen readers (src/simran, src/home) | Last 7 days: {summary} | ਪਿਛਲੇ 7 ਦਿਨ: {summary} | पिछले 7 दिन: {summary} |
+| Simran and Home labels for screen readers (src/simran, src/home) | {time} of {n} minutes today | ਅੱਜ {n} ਮਿੰਟ ਵਿੱਚੋਂ {time} | आज {n} मिनट में से {time} |
+| Simran and Home labels for screen readers (src/simran, src/home) | Sri Harmandir Sahib, Amritsar | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਅੰਮ੍ਰਿਤਸਰ | श्री हरिमंदर साहिब, अमृतसर |
+| Simran timer (src/simran/Timer.tsx) | Timed Simran | ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ | समयबद्ध सिमरन |
+| Simran timer (src/simran/Timer.tsx) | {n} min | {n} ਮਿੰਟ | {n} मिनट |
+| Simran timer (src/simran/Timer.tsx) | Goal reached | ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ | लक्ष्य पूरा हुआ |
+| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | {name} on the map, inside the app | {name} ਨਕਸ਼ੇ ਉੱਤੇ, ਐਪ ਦੇ ਅੰਦਰ | {name} नक्शे पर, ऐप के अंदर |
+| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Share {name} | {name} ਸਾਂਝਾ ਕਰੋ | {name} साझा करें |
+| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Unfollow {name} | {name} ਨੂੰ ਫਾਲੋ ਕਰਨਾ ਹਟਾਓ | {name} को फ़ॉलो करना हटाएँ |
+| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Unmark {name} as visited | {name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ | {name} से जा चुका हटाएँ |
+
 ## A. Tables with a Punjabi or Hindi line missing or still English (110)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
@@ -154,7 +322,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (909)
+## B. English written straight into a screen, with no Punjabi or Hindi (926)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -166,17 +334,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/person.tsx:155 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
 | app/familytree/tree.tsx:95 | text | Promise |
 
-### Gurbani reading (83)
+### Gurbani reading (76)
 
 | Where | Kind | English |
 |---|---|---|
 | app/bani/[id].tsx:23 | text | Promise |
-| app/daily-hukamnama.tsx:212 | accessibilityLabel | ${playLabel('hukamnama')}: Hukamnama audio from SGPC |
-| app/daily-hukamnama.tsx:213 | accessibilityLabel | ${playLabel('katha')}: Katha audio from SGPC |
-| app/daily-hukamnama.tsx:216 | accessibilityLabel | ${barTr(isSaved ? 'barSaved' : 'barSave', lang)}: Hukamnama, ${dayLabel(day.date)} |
 | app/daily-hukamnama.tsx:294 | label | ${x.date}${x.ang ? ' · ' + x.ang : ''} |
-| app/daily-hukamnama.tsx:295 | accessibilityLabel | ${dayLabel(x.date)}${x.ang ? |
-| app/granths/banis.tsx:61 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
+| app/granths/banis.tsx:62 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
 | app/hukamnama.tsx:25 | title | Hukamnama |
 | app/pothi/gutka.tsx:46 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:47 | label | ${S.moveDown}: ${l.name} |
@@ -187,21 +351,18 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:186 | title | ${S.byAng} ${r.from} |
 | app/pothi/index.tsx:226 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/shabad.tsx:227 | label | Speed: ${SPEED_NAMES[p.speed]} |
-| app/sangrand.tsx:48 | text | The month's reading, as read in the gurdwara on Sangrand. |
-| app/sangrand.tsx:50 | text | Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB. |
-| app/sangrand.tsx:56 | title | Sangrand |
-| app/sangrand.tsx:59 | title | Sangrand |
-| app/sggs.tsx:36 | title | Guru Granth Sahib |
-| app/sggs.tsx:79 | title | Ang ${ang} |
-| app/sggs.tsx:84 | accessibilityLabel | Search and index |
-| app/sggs.tsx:118 | title | Guru Granth Sahib |
-| app/sggs.tsx:149 | title | Find a shabad |
-| app/sggs.tsx:154 | title | Go to an Ang |
-| app/sggs.tsx:157 | title | Search by first letters |
-| app/sggs.tsx:162 | title | Bookmarked Angs |
-| app/sggs.tsx:164 | label | Ang ${n} |
-| app/sggs.tsx:166 | text | Tap Save while reading an Ang to bookmark it. |
-| app/sggs.tsx:169 | text | Text courtesy of BaniDB (banidb.com). |
+| app/sggs.tsx:38 | title | Guru Granth Sahib |
+| app/sggs.tsx:101 | title | Ang ${ang} |
+| app/sggs.tsx:111 | title | Ang ${ang} |
+| app/sggs.tsx:116 | accessibilityLabel | Search and index |
+| app/sggs.tsx:150 | title | Guru Granth Sahib |
+| app/sggs.tsx:181 | title | Find a shabad |
+| app/sggs.tsx:186 | title | Go to an Ang |
+| app/sggs.tsx:189 | title | Search by first letters |
+| app/sggs.tsx:194 | title | Bookmarked Angs |
+| app/sggs.tsx:196 | label | Ang ${n} |
+| app/sggs.tsx:198 | text | Tap Save while reading an Ang to bookmark it. |
+| app/sggs.tsx:201 | text | Text courtesy of BaniDB (banidb.com). |
 | app/vyakhya/index.tsx:43 | detail | ${topic.detail} · ${none && filtered ? 'None for these filters' : countLabel(c)} |
 | app/vyakhya/index.tsx:66 | accessibilityLabel | All languages |
 | app/vyakhya/index.tsx:67 | accessibilityLabel | Language: ${LANGUAGE_LABEL[l]} |
@@ -214,14 +375,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pothi/components.tsx:38 | accessibilityLabel | ${line \|\| r.first}. ${where} |
 | src/pothi/PlayAlong.tsx:96 | label | ${artistName(x.artist)} · ${x.title} |
 | src/Reader.tsx:90 | text | Promise |
-| src/Reader.tsx:376 | alert | Could not make the picture. |
-| src/Reader.tsx:384 | alert | Verse |
-| src/Reader.tsx:524 | label | ${along.paceLabel}: ${along.paceName(p)} |
-| src/Reader.tsx:532 | accessibilityLabel | Smaller text, now ${s.fontSize} |
-| src/Reader.tsx:533 | accessibilityLabel | Larger text, now ${s.fontSize} |
-| src/Reader.tsx:543 | accessibilityLabel | Hindi transliteration (Devanagari) |
-| src/Reader.tsx:549 | accessibilityLabel | Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change. |
-| src/Reader.tsx:641 | accessibilityHint | Long press to copy this verse |
+| src/Reader.tsx:394 | alert | Could not make the picture. |
+| src/Reader.tsx:402 | alert | Verse |
+| src/Reader.tsx:542 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:550 | accessibilityLabel | Smaller text, now ${s.fontSize} |
+| src/Reader.tsx:551 | accessibilityLabel | Larger text, now ${s.fontSize} |
+| src/Reader.tsx:561 | accessibilityLabel | Hindi transliteration (Devanagari) |
+| src/Reader.tsx:567 | accessibilityLabel | Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change. |
+| src/Reader.tsx:659 | accessibilityHint | Long press to copy this verse |
 | src/reader/FindPanel.tsx:17 | placeholder | Find in this text |
 | src/reader/FindPanel.tsx:24 | accessibilityLabel | Go to line ${i + 1}: ${verses[i].translit \|\| verses[i].gurmukhi} |
 | src/reader/PolishSectionsPane.tsx:35 | accessibilityLabel | Close |
@@ -254,7 +415,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/vyakhya/Panel.tsx:162 | label | ${m} min |
 | src/vyakhya/Panel.tsx:193 | label | ${TEXT.readWritten} · ${creditLine(it)} |
 
-### Learn Gurmukhi / Punjabi (193)
+### Learn Gurmukhi / Punjabi (195)
 
 | Where | Kind | English |
 |---|---|---|
@@ -280,39 +441,41 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/learn/course.tsx:98 | title | Clear steps |
 | app/learn/course.tsx:99 | title | Keep them |
 | app/learn/course.tsx:104 | text | Clear my step-by-step progress |
-| app/learn/index.tsx:61 | text | Who is learning? |
-| app/learn/index.tsx:62 | text | The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time. |
-| app/learn/index.tsx:64 | text | Or start with the letters |
-| app/learn/index.tsx:85 | text | Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part. |
-| app/learn/index.tsx:90 | title | See all the steps |
-| app/learn/index.tsx:91 | title | Practise: Level ${state.reached}, ${LEVELS[state.reached - 1].title} |
-| app/learn/index.tsx:105 | title | Continue: Level ${state.reached} |
-| app/learn/index.tsx:120 | text | Already read some Gurmukhi? |
-| app/learn/index.tsx:121 | text | A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are. |
-| app/learn/index.tsx:123 | title | Take the short check |
-| app/learn/index.tsx:128 | text | New here? |
-| app/learn/index.tsx:129 | text | Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open. |
-| app/learn/index.tsx:131 | title | Take the short check |
-| app/learn/index.tsx:132 | title | Start at Level 1 |
-| app/learn/index.tsx:138 | text | Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before. |
-| app/learn/index.tsx:153 | label | Level ${l.n}, ${l.title}. ${open ? |
-| app/learn/index.tsx:162 | text | Games |
-| app/learn/index.tsx:163 | text | Every game changes by itself: harder when you do well, easier when it is tricky. |
-| app/learn/index.tsx:170 | text | Settings |
-| app/learn/index.tsx:172 | accessibilityLabel | Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'} |
-| app/learn/index.tsx:174 | text | Learner |
-| app/learn/index.tsx:180 | label | Easy mode |
-| app/learn/index.tsx:180 | detail | Fewer bubbles, and a hint after the first try |
-| app/learn/index.tsx:181 | label | Calm motion |
-| app/learn/index.tsx:181 | detail | Bubbles stay still (also on when your phone asks for reduced motion) |
-| app/learn/index.tsx:182 | label | Stopwatch |
-| app/learn/index.tsx:182 | detail | Shows how long a round takes. Nothing ever runs out. |
-| app/learn/index.tsx:184 | accessibilityLabel | Record the letters. For the person the owner chose; needs a recorder code. |
-| app/learn/index.tsx:185 | text | Record the letters |
-| app/learn/index.tsx:186 | text | For the person the owner chose to record the sounds (needs a recorder code) |
-| app/learn/index.tsx:196 | title | Clear progress |
-| app/learn/index.tsx:197 | title | Keep it |
-| app/learn/index.tsx:202 | text | Clear my progress |
+| app/learn/index.tsx:63 | text | Who is learning? |
+| app/learn/index.tsx:64 | text | The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time. |
+| app/learn/index.tsx:66 | text | Or start with the letters |
+| app/learn/index.tsx:92 | text | Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part. |
+| app/learn/index.tsx:97 | title | See all the steps |
+| app/learn/index.tsx:98 | title | Practise: Level ${state.reached}, ${LEVELS[state.reached - 1].title} |
+| app/learn/index.tsx:112 | title | Continue: Level ${state.reached} |
+| app/learn/index.tsx:127 | text | Already read some Gurmukhi? |
+| app/learn/index.tsx:128 | text | A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are. |
+| app/learn/index.tsx:130 | title | Take the short check |
+| app/learn/index.tsx:135 | text | New here? |
+| app/learn/index.tsx:136 | text | Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open. |
+| app/learn/index.tsx:138 | title | Take the short check |
+| app/learn/index.tsx:139 | title | Start at Level 1 |
+| app/learn/index.tsx:145 | text | Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before. |
+| app/learn/index.tsx:160 | label | Level ${l.n}, ${l.title}. ${open ? |
+| app/learn/index.tsx:169 | text | Games |
+| app/learn/index.tsx:170 | text | Every game changes by itself: harder when you do well, easier when it is tricky. |
+| app/learn/index.tsx:177 | text | Settings |
+| app/learn/index.tsx:184 | accessibilityLabel | Learner and game settings. Learner: ${ageLabel}. ${settingsOpen ? 'Close' : 'Open'} |
+| app/learn/index.tsx:189 | text | Learner and game settings |
+| app/learn/index.tsx:197 | accessibilityLabel | Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'} |
+| app/learn/index.tsx:199 | text | Learner |
+| app/learn/index.tsx:205 | label | Easy mode |
+| app/learn/index.tsx:205 | detail | Fewer bubbles, and a hint after the first try |
+| app/learn/index.tsx:206 | label | Calm motion |
+| app/learn/index.tsx:206 | detail | Bubbles stay still (also on when your phone asks for reduced motion) |
+| app/learn/index.tsx:207 | label | Stopwatch |
+| app/learn/index.tsx:207 | detail | Shows how long a round takes. Nothing ever runs out. |
+| app/learn/index.tsx:209 | accessibilityLabel | Record the letters. For the person the owner chose; needs a recorder code. |
+| app/learn/index.tsx:210 | text | Record the letters |
+| app/learn/index.tsx:211 | text | For the person the owner chose to record the sounds (needs a recorder code) |
+| app/learn/index.tsx:221 | title | Clear progress |
+| app/learn/index.tsx:222 | title | Keep it |
+| app/learn/index.tsx:227 | text | Clear my progress |
 | app/learn/letters.tsx:44 | title | Share picture |
 | app/learn/letters.tsx:44 | title | Alphabet and sounds |
 | app/learn/letters.tsx:46 | label | Letters |
@@ -452,7 +615,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/learn/games.tsx:450 | title | Next |
 | src/learn/screens.tsx:18 | body | Learn Gurmukhi / Punjabi is not switched on yet. |
 
-### Learn Harmonium (another worker's part: listed only) (150)
+### Learn Harmonium (another worker's part: listed only) (195)
 
 | Where | Kind | English |
 |---|---|---|
@@ -460,6 +623,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/harmonium/glossary.tsx:31 | text | Every music word used in Start here, in the order you meet it. |
 | app/harmonium/glossary.tsx:42 | text | The seven notes |
 | app/harmonium/index.tsx:153 | title | Try again |
+| app/harmonium/index.tsx:159 | title | Harmonium tutor |
+| app/harmonium/index.tsx:159 | detail | 15 levels: the next key glows, with your accuracy and speed |
 | app/harmonium/instrument.tsx:102 | title | Harmonium |
 | app/harmonium/instrument.tsx:111 | text | Record (on this phone only) |
 | app/harmonium/instrument.tsx:113 | text | Records the keys you press and their timing, not the microphone. Recordings stay on this phone and are never uploaded. Delete them any time. |
@@ -597,17 +762,60 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/GameBoard.tsx:35 | accessibilityLabel | Falling notes. Tap each key as its note reaches the keys. |
 | src/harmonium/Keyboard.tsx:148 | accessibilityLabel | Show the ${label.toLowerCase()} octave |
 | src/harmonium/Keyboard.tsx:239 | accessibilityLabel | Move along the keyboard |
-| src/harmonium/screens.tsx:156 | text | Turn your phone sideways |
-| src/harmonium/screens.tsx:157 | text | The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone. |
-| src/harmonium/screens.tsx:161 | title | Full screen, sideways |
-| src/harmonium/screens.tsx:162 | title | Play upright anyway |
-| src/harmonium/screens.tsx:163 | title | Back |
+| src/harmonium/screens.tsx:175 | text | Turn your phone sideways |
+| src/harmonium/screens.tsx:176 | text | The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone. |
+| src/harmonium/screens.tsx:180 | title | Full screen, sideways |
+| src/harmonium/screens.tsx:181 | title | Play upright anyway |
+| src/harmonium/screens.tsx:182 | title | Back |
 | src/harmonium/tutor.tsx:149 | accessibilityLabel | ${label}${g ? ', glowing: tap it' : d ? ', found' : ''} |
 | src/harmonium/tutor.tsx:203 | accessibilityLabel | Bellows pad. Stroke ${Math.min(count + 1, total)} of ${total}. Slide across to pump. |
 | src/harmonium/tutor.tsx:266 | accessibilityLabel | Beat ${i + 1}: ${BEAT_LABEL[b].toLowerCase()}${i === 0 ? ', the sam' : ''}${done ? ', done' : glow ? ', next' : ''} |
 | src/harmonium/tutor.tsx:311 | text | All the words, in plain English |
+| src/harmonium/tutor/screens.tsx:32 | body | The harmonium tutor is not switched on. |
+| src/harmonium/tutor/screens.tsx:32 | title | Harmonium tutor |
+| src/harmonium/tutor/screens.tsx:49 | title | Harmonium tutor |
+| src/harmonium/tutor/screens.tsx:58 | title | Harmonium tutor |
+| src/harmonium/tutor/screens.tsx:59 | text | Harmonium tutor |
+| src/harmonium/tutor/screens.tsx:60 | text | Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet. |
+| src/harmonium/tutor/screens.tsx:65 | text | Your progress |
+| src/harmonium/tutor/screens.tsx:66 | accessibilityLabel | ${passed} of ${LEVELS.length} levels passed |
+| src/harmonium/tutor/screens.tsx:74 | title | Practise my weak notes |
+| src/harmonium/tutor/screens.tsx:75 | text | Notes you missed come back here, each between steady neighbours, until you play them right. |
+| src/harmonium/tutor/screens.tsx:78 | text | Levels |
+| src/harmonium/tutor/screens.tsx:79 | text | Each level opens when the one before it is passed. Passed levels can be played again any time. |
+| src/harmonium/tutor/screens.tsx:89 | accessibilityLabel | Level ${l.n}, ${l.title}. ${state} |
+| src/harmonium/tutor/screens.tsx:108 | text | Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that. |
+| src/harmonium/tutor/screens.tsx:110 | title | Clear tutor progress |
+| src/harmonium/tutor/screens.tsx:111 | title | Keep it |
+| src/harmonium/tutor/screens.tsx:116 | text | Clear my tutor progress |
+| src/harmonium/tutor/screens.tsx:120 | text | Your levels and marks are kept on this phone only. The finger numbers are a plan for the right hand and have not been checked by a teacher yet. The two practice melodies were written for Sangat Saathi; they are exercises, not shabads. |
+| src/harmonium/tutor/screens.tsx:138 | body | This level is not available. |
+| src/harmonium/tutor/screens.tsx:138 | action | Back to the levels |
+| src/harmonium/tutor/screens.tsx:138 | title | Harmonium tutor |
+| src/harmonium/tutor/screens.tsx:142 | body | Level ${level.n} is locked. Pass level ${level.n - 1} first. |
+| src/harmonium/tutor/screens.tsx:142 | action | Back to the levels |
+| src/harmonium/tutor/screens.tsx:142 | title | Harmonium tutor |
+| src/harmonium/tutor/screens.tsx:267 | text | No weak notes to practise now: every note you missed has since been played right. |
+| src/harmonium/tutor/screens.tsx:269 | title | Back to the levels |
+| src/harmonium/tutor/screens.tsx:291 | label | Accuracy |
+| src/harmonium/tutor/screens.tsx:292 | label | Notes a minute |
+| src/harmonium/tutor/screens.tsx:293 | label | Slips |
+| src/harmonium/tutor/screens.tsx:294 | label | On the beat |
+| src/harmonium/tutor/screens.tsx:296 | title | Stop and start again |
+| src/harmonium/tutor/screens.tsx:306 | text | Notes played right here come off your weak list. Notes missed stay on it. |
+| src/harmonium/tutor/screens.tsx:310 | label | Accuracy |
+| src/harmonium/tutor/screens.tsx:311 | label | Notes a minute |
+| src/harmonium/tutor/screens.tsx:312 | label | Notes right |
+| src/harmonium/tutor/screens.tsx:313 | label | Slips |
+| src/harmonium/tutor/screens.tsx:314 | label | On the beat |
+| src/harmonium/tutor/screens.tsx:315 | label | Time per note |
+| src/harmonium/tutor/screens.tsx:319 | text | Notes to work on |
+| src/harmonium/tutor/screens.tsx:325 | title | Next: level ${nextLevel.n}, ${nextLevel.title} |
+| src/harmonium/tutor/screens.tsx:327 | text | Your weak list is clear for the levels up to this one. |
+| src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
+| src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (197)
+### Listen, Library and Sing (196)
 
 | Where | Kind | English |
 |---|---|---|
@@ -633,10 +841,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/library/index.tsx:54 | body | Nothing matches "${query.trim()}". |
 | app/library/index.tsx:60 | body | Nothing in the Library yet. Recordings will appear here as they are added. |
 | app/library/index.tsx:68 | text | Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline. |
-| app/library/karaoke.tsx:24 | title | Karaoke |
-| app/library/karaoke.tsx:34 | title | Nothing playing |
-| app/library/karaoke.tsx:34 | body | Open the Library and tap Sing karaoke on a track to sing or read along with it. |
-| app/library/karaoke.tsx:35 | action | Open the Library |
+| app/library/karaoke.tsx:28 | title | Karaoke |
+| app/library/karaoke.tsx:38 | title | Nothing playing |
 | app/library/saved.tsx:31 | label | Download only on Wi-Fi |
 | app/library/saved.tsx:32 | detail | Saving waits until you are on Wi-Fi, so mobile data is not used. |
 | app/library/saved.tsx:42 | title | Try again |
@@ -776,10 +982,11 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/ReaderAudio.tsx:179 | accessibilityLabel | Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? |
 | src/library/SyncedText.tsx:113 | accessibilityLabel | Gurbani text: ${tm.text} |
 | src/listen/ContinueListening.tsx:56 | accessibilityLabel | Continue listening: ${item.title}${from > 0 ? |
-| src/listen/EmbedCard.tsx:36 | text | Official player |
-| src/listen/EmbedCard.tsx:37 | accessibilityLabel | Close the station's player |
-| src/listen/EmbedCard.tsx:52 | note | Sets YouTube's own player volume for this station. Not your phone's volume. |
-| src/listen/EmbedCard.tsx:58 | text | Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player. |
+| src/listen/EmbedCard.tsx:37 | text | Official player |
+| src/listen/EmbedCard.tsx:38 | accessibilityLabel | Close the station's player |
+| src/listen/EmbedCard.tsx:49 | title | Try again |
+| src/listen/EmbedCard.tsx:57 | note | Sets YouTube's own player volume for this station. Not your phone's volume. |
+| src/listen/EmbedCard.tsx:63 | text | Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player. |
 | src/listen/MiniPlayer.tsx:59 | accessibilityLabel | ${shown}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] \|\| 'paused'}. Open player |
 | src/listen/MiniPlayer.tsx:83 | accessibilityLabel | ${PLAY_TEXT.openOnSite}: ${item.title} |
 | src/listen/MiniPlayer.tsx:87 | accessibilityLabel | Stop and close player |
@@ -809,7 +1016,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/sehajpaath/components.tsx:63 | label | Sehaj Paath: ${tracks.length === 1 ? '1 recording' : |
 | src/sehajpaath/components.tsx:68 | accessibilityLabel | ${label}, ${TITLE}. ${open ? 'Hide' : 'Show'} |
 
-### Other screens (258)
+### Other screens (236)
 
 | Where | Kind | English |
 |---|---|---|
@@ -824,31 +1031,22 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/account.tsx:115 | text | Promise |
 | app/account.tsx:185 | label | Seva and streak |
 | app/account.tsx:185 | detail | Your diya, points and the sangat board |
-| app/affirmations/index.tsx:58 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
-| app/affirmations/index.tsx:82 | detail | ${S.voice}, ${S.bgSound.toLowerCase()}, ${S.colours.toLowerCase()}, ${S.reminder.toLowerCase()} |
+| app/affirmations/index.tsx:65 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
+| app/affirmations/index.tsx:89 | detail | ${S.voice}, ${S.bgSound.toLowerCase()}, ${S.colours.toLowerCase()}, ${S.reminder.toLowerCase()} |
 | app/affirmations/list.tsx:187 | label | ${L(EDIT.lineOn)}: ${l.text} |
 | app/affirmations/list.tsx:189 | label | ${S.moveUp}: ${l.text} |
 | app/affirmations/list.tsx:190 | label | ${S.moveDown}: ${l.text} |
 | app/affirmations/lists.tsx:52 | label | ${S.moveUp}: ${l.name} |
 | app/affirmations/lists.tsx:53 | label | ${S.moveDown}: ${l.name} |
-| app/affirmations/play.tsx:142 | accessibilityLabel | ${i + 1}. ${l.text}${now ? ', now showing' : ''} |
-| app/affirmations/play.tsx:178 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
-| app/affirmations/settings.tsx:136 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/play.tsx:125 | accessibilityLabel | ${S.textSize} ${size} |
+| app/affirmations/play.tsx:166 | accessibilityLabel | ${i + 1}. ${l.text}${now ? ', now showing' : ''} |
+| app/affirmations/play.tsx:202 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
+| app/affirmations/settings.tsx:142 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:83 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:112 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/amritvela.tsx:131 | title | More from the trust |
 | app/ask.tsx:118 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
-| app/calendar.tsx:38 | accessibilityLabel | ${event.title}, ${event.category}, ${when}${event.needsReview ? ', day to be confirmed with your Gurdwara' : event.checked ? '' : ', date to be verified'} |
-| app/calendar.tsx:57 | accessibilityLabel | Show events of type |
-| app/calendar.tsx:59 | accessibilityLabel | ${f.label} events |
-| app/calendar.tsx:66 | title | Calendar |
-| app/calendar.tsx:109 | label | Previous month |
-| app/calendar.tsx:111 | label | Next month |
-| app/calendar.tsx:127 | label | Today |
-| app/calendar.tsx:153 | label | ${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}${today ? ', today' : ''}${evs.length ? |
-| app/calendar.tsx:182 | action | Clear |
-| app/calendar.tsx:193 | title | Events in ${monthTitle(view.year, view.month)} |
-| app/calendar.tsx:202 | title | Next ${NEXT_COUNT} |
+| app/calendar.tsx:81 | title | Calendar |
 | app/credits.tsx:25 | accessibilityLabel | ${label} for ${row.title} |
 | app/credits.tsx:41 | title | Credits |
 | app/credits.tsx:41 | text | Credits are not switched on. |
@@ -862,72 +1060,45 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/credits.tsx:53 | label | Font page |
 | app/credits.tsx:54 | title | Audio |
 | app/credits.tsx:55 | label | Source page |
-| app/favorites.tsx:40 | label | Nitnem |
-| app/favorites.tsx:41 | label | Hukamnama |
-| app/favorites.tsx:42 | label | Guru Granth Sahib |
-| app/favorites.tsx:43 | label | Stories |
-| app/favorites.tsx:44 | label | Baby names |
-| app/favorites.tsx:45 | label | Granths and Banis |
-| app/favorites.tsx:46 | label | Radio stations |
-| app/favorites.tsx:47 | label | Other |
-| app/favorites.tsx:102 | title | Hukamnama, day not known |
-| app/favorites.tsx:103 | title | Hukamnama, |
-| app/favorites.tsx:106 | title | Ang |
-| app/favorites.tsx:123 | note | This recording was removed |
-| app/favorites.tsx:148 | body | Nothing saved yet. Tap “Save” inside any reader or story. |
-| app/favorites.tsx:149 | title | Open Nitnem |
-| app/favorites.tsx:159 | accessibilityLabel | Remove: ${x.title} |
+| app/favorites.tsx:42 | label | Nitnem |
+| app/favorites.tsx:43 | label | Hukamnama |
+| app/favorites.tsx:44 | label | Guru Granth Sahib |
+| app/favorites.tsx:45 | label | Stories |
+| app/favorites.tsx:46 | label | Baby names |
+| app/favorites.tsx:47 | label | Granths and Banis |
+| app/favorites.tsx:48 | label | Radio stations |
+| app/favorites.tsx:49 | label | Other |
+| app/favorites.tsx:106 | title | Hukamnama, day not known |
+| app/favorites.tsx:107 | title | Hukamnama, |
+| app/favorites.tsx:110 | title | Ang |
+| app/favorites.tsx:127 | note | This recording was removed |
+| app/favorites.tsx:154 | accessibilityLabel | Remove: ${x.title} |
+| app/favorites.tsx:170 | title | Nothing saved yet |
+| app/favorites.tsx:170 | body | Tap “Save” inside any reader or story, and it waits for you here. |
+| app/favorites.tsx:171 | title | Open Nitnem |
+| app/favorites.tsx:183 | accessibilityLabel | Show |
+| app/favorites.tsx:203 | body | Nothing saved yet. Tap “Save” inside any reader or story. |
+| app/favorites.tsx:204 | title | Open Nitnem |
 | app/feedback.tsx:43 | title | Done |
 | app/gurdwaras.tsx:21 | title | Gurdwaras |
 | app/gurdwaras.tsx:95 | label | your location |
-| app/gurdwaras.tsx:134 | text | Gurdwaras near you |
-| app/gurdwaras.tsx:135 | text | Find a Gurdwara nearby, see it on the map or share it with family. |
-| app/gurdwaras.tsx:139 | label | Historical Gurdwaras |
-| app/gurdwaras.tsx:139 | detail | India and Pakistan: their history, search and map |
-| app/gurdwaras.tsx:149 | text | Search within |
-| app/gurdwaras.tsx:152 | label | ${km} km |
-| app/gurdwaras.tsx:152 | accessibilityLabel | Search within ${km} kilometres |
-| app/gurdwaras.tsx:158 | text | Use your location? |
-| app/gurdwaras.tsx:161 | title | Continue |
-| app/gurdwaras.tsx:162 | title | Type a city instead |
-| app/gurdwaras.tsx:167 | title | Find nearby |
-| app/gurdwaras.tsx:168 | title | Search by city |
-| app/gurdwaras.tsx:175 | placeholder | City or town, e.g. Southall |
-| app/gurdwaras.tsx:175 | accessibilityLabel | City or town |
-| app/gurdwaras.tsx:177 | title | Search |
-| app/gurdwaras.tsx:179 | text | To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it. |
-| app/gurdwaras.tsx:193 | title | Cancel search |
-| app/gurdwaras.tsx:200 | text | Your saved results are shown below. |
-| app/gurdwaras.tsx:202 | title | Try again |
-| app/gurdwaras.tsx:211 | text | Distances are from where you searched then. Search again for up-to-date results. |
-| app/gurdwaras.tsx:221 | body | No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap. |
-| app/gurdwaras.tsx:222 | title | Search within 30 km |
-| app/gurdwaras.tsx:225 | text | Missing a Gurdwara? Anyone can add it on openstreetmap.org. |
-| app/guru/[id].tsx:46 | accessibilityLabel | ${next ? 'Next' : 'Previous'} Guru: ${guru.name} |
-| app/guru/[id].tsx:60 | title | The Gurus |
-| app/guru/[id].tsx:82 | text | This page isn't available. It may have been removed or renamed. |
-| app/guru/[id].tsx:83 | title | All Gurus |
-| app/guru/[id].tsx:104 | label | Born |
-| app/guru/[id].tsx:105 | label | Place of birth |
-| app/guru/[id].tsx:110 | text | Life |
-| app/guru/[id].tsx:117 | text | Key teachings |
-| app/guru/[id].tsx:128 | text | Related sakhis |
-| app/guru/[id].tsx:130 | label | ${s.title}, ${readingTime(s.body)} |
-| app/guru/[id].tsx:147 | label | ${e.title}, ${dateLine}${note}. Open this day in the Calendar |
-| app/guru/[id].tsx:162 | label | ${p.name}, ${p.place}, ${p.country}. Open its history |
-| app/guru/[id].tsx:178 | text | All Gurus |
-| app/gurus.tsx:19 | title | The Gurus |
-| app/gurus.tsx:34 | text | The Ten Gurus |
-| app/gurus.tsx:35 | text | Ten lives, one light, passed from Guru to Guru. |
-| app/gurus.tsx:53 | text | No Gurus to show yet. |
-| app/historic-gurdwaras.tsx:53 | title | Historical Gurdwaras |
-| app/historic-gurdwaras.tsx:54 | text | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words. |
-| app/historic-gurdwaras.tsx:57 | placeholder | Search by name, place or Guru |
-| app/historic-gurdwaras.tsx:57 | accessibilityLabel | Search historical gurdwaras |
-| app/historic-gurdwaras.tsx:65 | text | Maps: © OpenStreetMap contributors. |
-| app/historic-gurdwaras.tsx:75 | label | ${g.name}, ${g.place}, ${g.country}. ${open ? 'Hide' : 'Show'} its history |
-| app/historic-gurdwaras.tsx:84 | title | Map |
-| app/historic-gurdwaras.tsx:84 | accessibilityLabel | Map of ${g.name}, shown in the app |
+| app/guru/[id].tsx:48 | accessibilityLabel | ${next ? 'Next' : 'Previous'} Guru: ${guru.name} |
+| app/guru/[id].tsx:62 | title | The Gurus |
+| app/guru/[id].tsx:84 | text | This page isn't available. It may have been removed or renamed. |
+| app/guru/[id].tsx:85 | title | All Gurus |
+| app/guru/[id].tsx:113 | label | Born |
+| app/guru/[id].tsx:114 | label | Place of birth |
+| app/guru/[id].tsx:120 | text | Life |
+| app/guru/[id].tsx:127 | text | Key teachings |
+| app/guru/[id].tsx:138 | text | Related sakhis |
+| app/guru/[id].tsx:140 | label | ${s.title}, ${readingTime(s.body)} |
+| app/guru/[id].tsx:157 | label | ${e.title}, ${dateLine}${note}. Open this day in the Calendar |
+| app/guru/[id].tsx:172 | label | ${p.name}, ${p.place}, ${p.country}. Open its history |
+| app/guru/[id].tsx:188 | text | All Gurus |
+| app/gurus.tsx:21 | title | The Gurus |
+| app/gurus.tsx:37 | text | The Ten Gurus |
+| app/gurus.tsx:38 | text | Ten lives, one light, passed from Guru to Guru. |
+| app/gurus.tsx:65 | text | No Gurus to show yet. |
 | app/history.tsx:18 | label | About Sikhism |
 | app/history.tsx:19 | label | Sikh personalities and martyrs |
 | app/history.tsx:19 | detail | Short pages in our own words, with sources |
@@ -939,21 +1110,32 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/kirat/[id].tsx:51 | action | Back to Kirat |
 | app/kirat/[id].tsx:118 | title | Cancel |
 | app/kirat/index.tsx:74 | title | Kirat |
-| app/names.tsx:26 | title | Baby names |
-| app/names.tsx:56 | title | Baby name shortlist |
-| app/names.tsx:101 | text | Baby names |
-| app/names.tsx:104 | placeholder | Search names or meanings |
-| app/names.tsx:107 | placeholder | Search names or meanings |
-| app/names.tsx:115 | label | All names |
-| app/names.tsx:116 | label | My shortlist${mine.length ? |
-| app/names.tsx:127 | text | First letter (from the Hukamnama at Naam Karan) |
-| app/names.tsx:129 | label | All |
-| app/names.tsx:154 | text | Offline: showing the names saved in the app. |
-| app/names.tsx:155 | body | Loading names… |
-| app/names.tsx:174 | title | Show all names |
-| app/names.tsx:181 | title | Share shortlist |
-| app/names.tsx:184 | body | Your shortlist is empty. Tap the heart next to any name to keep it here. |
-| app/names.tsx:185 | title | Browse names |
+| app/names.tsx:28 | title | Baby names |
+| app/names.tsx:58 | title | Baby name shortlist |
+| app/names.tsx:110 | label | All |
+| app/names.tsx:120 | title | Show all names |
+| app/names.tsx:129 | body | Your shortlist is empty. Tap the heart next to any name to keep it here. |
+| app/names.tsx:130 | title | Browse names |
+| app/names.tsx:144 | text | Baby names |
+| app/names.tsx:147 | label | All names |
+| app/names.tsx:148 | label | My shortlist${mine.length ? |
+| app/names.tsx:154 | placeholder | Search names or meanings |
+| app/names.tsx:157 | placeholder | Search names or meanings |
+| app/names.tsx:162 | text | Gender |
+| app/names.tsx:165 | text | First letter |
+| app/names.tsx:166 | text | At Naam Karan the Hukamnama gives the first letter of the name. |
+| app/names.tsx:170 | text | Offline: showing the names saved in the app. |
+| app/names.tsx:171 | body | Loading names… |
+| app/names.tsx:189 | title | Share shortlist |
+| app/names.tsx:210 | text | Baby names |
+| app/names.tsx:213 | placeholder | Search names or meanings |
+| app/names.tsx:216 | placeholder | Search names or meanings |
+| app/names.tsx:224 | label | All names |
+| app/names.tsx:225 | label | My shortlist${mine.length ? |
+| app/names.tsx:231 | text | First letter (from the Hukamnama at Naam Karan) |
+| app/names.tsx:241 | text | Offline: showing the names saved in the app. |
+| app/names.tsx:242 | body | Loading names… |
+| app/names.tsx:258 | title | Share shortlist |
 | app/news-gallery.tsx:34 | body | Loading… |
 | app/news-item.tsx:38 | body | Loading… |
 | app/news-item.tsx:44 | title | Open the link (shown here) |
@@ -996,6 +1178,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/settings.tsx:273 | alert | Reading progress reset |
 | app/settings.tsx:273 | alert | Reading progress was not fully reset |
 | app/settings.tsx:273 | alert | Please try again. |
+| app/settings.tsx:278 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:24 | title | Sikh terms |
 | app/terms.tsx:25 | text | Sikh terms and meanings |
@@ -1012,12 +1195,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/amritvela/SoundPlayer.web.tsx:50 | title | ${TEXT.title}: SoundCloud player |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
-| src/calendar/EventDetail.tsx:53 | message | The reminder could not be set. Please try again. |
-| src/calendar/EventDetail.tsx:60 | accessibilityLabel | Remind me the day before ${event.title}, at ${REMINDER_HOUR} AM |
-| src/calendar/EventDetail.tsx:85 | accessibilityLabel | Close |
-| src/calendar/EventDetail.tsx:114 | text | Remind me |
 | src/calendar/RemindersPanel.tsx:48 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
-| src/content.tsx:163 | text | Promise |
+| src/content.tsx:173 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dailyquote/SavedQuotes.tsx:28 | title | Saved quotes |
 | src/dailyquote/SavedQuotes.tsx:38 | title | Open Ang ${q.ang} |
@@ -1028,30 +1207,38 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/favourites/FavFolders.tsx:132 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/FavSheet.tsx:105 | accessibilityLabel | ${S.newFolder} / ${PA.newFolder} / ${HI.newFolder} |
 | src/favourites/NitnemFolder.tsx:71 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
-| src/gurdwaras/PlaceCard.tsx:129 | accessibilityLabel | ${formatKm(p.km)} away |
-| src/gurdwaras/PlaceCard.tsx:161 | text | Map data © OpenStreetMap contributors |
-| src/gurdwaras/PlaceCard.tsx:168 | text | Map data © |
-| src/gurdwaras/PlaceCard.tsx:169 | text | OpenStreetMap contributors |
+| src/gurdwaras/PlaceCard.tsx:171 | text | OpenStreetMap contributors |
+| src/gurus/GuruCards.tsx:30 | text | Timeline |
+| src/gurus/GuruCards.tsx:34 | label | Lifetime |
+| src/gurus/GuruCards.tsx:35 | label | Years as Guru |
+| src/gurus/GuruCards.tsx:127 | text | Key teachings |
 | src/gurus/GuruPortrait.tsx:21 | text | No picture is shown for this Guru |
-| src/home/PolishHero.tsx:26 | accessibilityLabel | Sri Harmandir Sahib, Amritsar |
-| src/home/StoryOfTheDay.tsx:28 | accessibilityLabel | Story of the day: ${s.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(s.body)} |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
 | src/keyboard/LangSwitcher.tsx:17 | accessibilityLabel | Keypad language |
 | src/links/EmbedView.tsx:27 | accessibilityLabel | Show ${useAlt ? 'the first player' : e.alt.label} |
 | src/links/Viewer.tsx:108 | accessibilityLabel | ${source}: page |
 | src/links/Viewer.web.tsx:37 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
-| src/names/NameDetail.tsx:31 | accessibilityLabel | Close |
-| src/names/NameDetail.tsx:42 | text | Meaning |
-| src/names/NameDetail.tsx:45 | text | The spelling and meaning are still to be checked by a Punjabi speaker. |
-| src/names/NameDetail.tsx:51 | text | Where it comes from |
-| src/names/NameDetail.tsx:56 | accessibilityLabel | First letter ${n.letter}, for Naam Karan |
-| src/names/NameDetail.tsx:57 | text | First letter, for Naam Karan: |
-| src/names/NameDetail.tsx:63 | text | How to say it |
-| src/names/NameDetail.tsx:65 | text | A rough English guide. Capitals show the stressed part. |
-| src/names/NameDetail.tsx:75 | title | Share |
+| src/names/Layout.tsx:55 | label | Clear all |
+| src/names/NameDetail.tsx:35 | accessibilityLabel | Close |
+| src/names/NameDetail.tsx:44 | label | First letter |
+| src/names/NameDetail.tsx:47 | text | Meaning |
+| src/names/NameDetail.tsx:50 | text | The spelling and meaning are still to be checked by a Punjabi speaker. |
+| src/names/NameDetail.tsx:58 | text | Where it comes from |
+| src/names/NameDetail.tsx:65 | text | How to say it |
+| src/names/NameDetail.tsx:67 | text | A rough English guide. Capitals show the stressed part. |
+| src/names/NameDetail.tsx:79 | title | Share |
+| src/names/NameDetail.tsx:91 | accessibilityLabel | Close |
+| src/names/NameDetail.tsx:102 | text | Meaning |
+| src/names/NameDetail.tsx:105 | text | The spelling and meaning are still to be checked by a Punjabi speaker. |
+| src/names/NameDetail.tsx:111 | text | Where it comes from |
+| src/names/NameDetail.tsx:116 | accessibilityLabel | First letter ${n.letter}, for Naam Karan |
+| src/names/NameDetail.tsx:117 | text | First letter, for Naam Karan: |
+| src/names/NameDetail.tsx:123 | text | How to say it |
+| src/names/NameDetail.tsx:125 | text | A rough English guide. Capitals show the stressed part. |
+| src/names/NameDetail.tsx:135 | title | Share |
 | src/names/NameRow.tsx:32 | accessibilityLabel | ${n.name}, ${genderLabel(n.gender)}${n.meaning ? ', ' + n.meaning : ''} |
 | src/names/NameRow.tsx:33 | accessibilityHint | Shows the meaning and how to say it |
-| src/nitnem/PolishRows.tsx:31 | accessibilityLabel | ${title ?? gurmukhi}${status ? ', ' + status : ''} |
+| src/nitnem/PolishRows.tsx:32 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/onboarding/store.tsx:25 | text | Promise |
 | src/page/parts.tsx:25 | accessibilityLabel | Clear search |
 | src/pageaudio/Recordings.tsx:88 | title | ${words('playAll', lang)} (${items.length}) |
@@ -1065,8 +1252,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/review/components.tsx:43 | body | ${name} is not switched on in this version of the app. |
 | src/review/components.tsx:60 | accessibilityLabel | Read in ${l.a11y} |
 | src/search/SectionResults.tsx:60 | text | Promise |
-| src/simran/Timer.tsx:67 | accessibilityLabel | ${timerClock(seconds)} of ${data.goalMin} minutes today |
-| src/simran/WeekBars.tsx:13 | accessibilityLabel | Last 7 days: ${summary} |
 | src/store.tsx:27 | text | Partial |
 | src/TimePicker.tsx:22 | accessibilityLabel | ${label} ${name}, later |
 | src/TimePicker.tsx:26 | accessibilityLabel | ${label} ${name}, earlier |
@@ -1076,9 +1261,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:41 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:43 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:190 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
+| app/affirmations/voice.tsx:44 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:46 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:193 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 | app/voice.tsx:21 | body | The Voice Tutor is not switched on in this version of the app. |
 | app/voice.tsx:21 | title | Voice Tutor |
 | app/voice.tsx:27 | title | Voice Tutor |

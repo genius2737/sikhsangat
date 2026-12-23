@@ -23,7 +23,7 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
     <View style={[raised(t), styles.hero, { backgroundColor: t.navy, borderColor: t.navy, borderBottomColor: t.navy }]}>
       <Image
         source={require('../../assets/images/darbar-sahib-01.jpg')}
-        accessibilityLabel="Sri Harmandir Sahib, Amritsar"
+        accessibilityLabel={ct('Sri Harmandir Sahib, Amritsar')}
         resizeMode="cover"
         style={[styles.photo, wide && { height: 250 }]}
       />
