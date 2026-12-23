@@ -171,8 +171,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
   const fa = useFollowAlong(baniId, lines, audio.tracks.some((x) => x.timed !== false));
-  // The wide screen opens with the column showing; the person's own mark comes back from the phone.
-  useEffect(() => { if (hasPane && wide) setPane(true); }, [hasPane, wide]);
+  // The wide screen opens with the column showing; when the screen turns narrow (a window made smaller) it closes, so
+  // it does not stay over the text as a sheet nobody opened. The person's own mark comes back from the phone.
+  useEffect(() => { if (hasPane) setPane(wide); }, [hasPane, wide]);
   useEffect(() => { if (hasPane) loadPlace(id).then(setPlaceId); }, [hasPane, id]);
   // While a recording plays (or Follow along runs) the section follows the line being sung; else the line on screen.
   const sungVerse = audio.playing && audio.focus >= 0 ? audio.focus : fa.running && fa.line >= 0 ? fa.line : -1;

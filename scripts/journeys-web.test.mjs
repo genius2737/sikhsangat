@@ -103,7 +103,9 @@ async function main() {
     const src = readFileSync(join(ROOT, 'src', 'content.tsx'), 'utf8');
     const flags = [...new Set([...src.matchAll(/\b(feat_[a-z0-9_]+)\b/g)].map((m) => m[1]))];
     // JOURNEY_OFF=feat_a,feat_b keeps those switches off (job 82: every journey with the search switch off).
-    const off = (process.env.JOURNEY_OFF || '').split(',').filter(Boolean);
+    // feat_easy_mode is not a screen but another Home (efa88da: a few big rows instead of the full page), so it stays
+    // off here: these journeys start from the full Home and its Explore tiles. Easy Home has its own test (test:easy).
+    const off = [...(process.env.JOURNEY_OFF || '').split(',').filter(Boolean), 'feat_easy_mode'];
     writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, off.includes(f) ? 'off' : 'on'])), null, 2));
   }
   if (process.env.JOURNEY_DATA) {
@@ -168,7 +170,8 @@ async function main() {
       try { await fits('self-test'); } catch { caught = true; }
       await page.evaluate(() => document.getElementById('too-wide').remove());
       assert(caught, 'the edge check did not catch a 900 px element');
-      await btn('Read now').click();
+      // With feat_design_polish on (as here) the Hukamnama button sits in the Home hero (3bc14f8), named Today's Hukamnama.
+      await btn(/^(Read now|Today's Hukamnama)/).click();
       await page.waitForURL(/hukamnama/, { timeout: 10000 });
       await go('/');
       await btn(/^Simran today/).click();
@@ -263,13 +266,22 @@ async function main() {
       await go('/');
       await btn('Sikh History').click();
       await page.waitForURL(/\/history/, { timeout: 10000 });
+      await text('The 10 Guru Sahib in this app').waitFor({ timeout: 10000 });
       const rows = page.getByRole('link', { name: /Read the page here/ }).or(page.getByRole('button', { name: /Plays here/ }));
-      assert(await rows.count() >= 1, 'no rows');
       const pages = context.pages().length;
-      await rows.first().click();
-      await page.waitForURL(/\/view\?/, { timeout: 10000 });
-      assert(context.pages().length === pages, 'a new tab opened');
-      await fits('history viewer');
+      if (await rows.count()) {
+        await rows.first().click();
+        await page.waitForURL(/\/view\?/, { timeout: 10000 });
+        assert(context.pages().length === pages, 'a new tab opened');
+        await fits('history viewer');
+      } else {
+        // The website keeps only rows with a saved copy (163b0da, 20 Dec); with none saved it says plainly where the
+        // rest open, and the Gurus row still opens inside the app, in the same tab.
+        assert(/more pages? opens? inside the Sangat Saathi phone app/.test(await body()), 'no rows and no note that they open in the phone app');
+        await btn(/^The 10 Guru Sahib in this app/).click();
+        await page.waitForURL(/\/gurus/, { timeout: 10000 });
+        assert(context.pages().length === pages, 'a new tab opened');
+      }
     });
 
     await check('Sakhis: a Guru filter narrows the list; a story opens with its text; search finds a story by a word', async () => {
@@ -517,13 +529,14 @@ async function main() {
       assert(!/Continue from Ang 9/.test(await body()), 'still offers to continue from Ang 9');
     });
 
-    await check('Calendar: Remind me on the web says reminders need the phone app (no phone settings steps)', async () => {
+    // With feat_reminders_fix on (as here) the day-before switch is replaced by My reminders, which on the web says
+    // honestly that a reminder comes only while the page is open (adding, deleting and the test reminder: test:reminders-web).
+    await check('Calendar: reminders on the web say honestly what a web page can do (no phone settings steps)', async () => {
       await go('/calendar');
-      await page.getByRole('button', { name: /^Remind me the day before/ }).first().click().catch(async () => { await page.getByRole('switch', { name: /^Remind me/ }).first().click(); });
-      await page.waitForTimeout(1500);
+      await text('My reminders').waitFor({ timeout: 10000 });
       const t = await body();
       assert(!/tap Apps|tap Notifications/.test(t), 'shows phone settings steps on the web');
-      assert(/phone/.test(t) && /web page cannot send reminders/.test(t), 'no message about the phone app');
+      assert(/only while it is open|even when this page is closed/.test(t), 'no honest note about reminders on the web');
     });
 
     await check('Search: typing a bani name finds it and opens it', async () => {
@@ -698,7 +711,9 @@ async function main() {
           await box('Search in Calendar').fill('ਗੁਰਪੁਰਬ');
           await text(/results$|^1 result$|^No results$/).waitFor({ timeout: 5000 });
           await shot('calendar-scoped');
-          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/historic-gurdwaras', 'Search in Gurdwaras'], ['/katha', 'Search in Katha'], ['/granths/banis', 'Search in Banis']]) {
+          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/historic-gurdwaras', 'Search in Gurdwaras'], ['/katha', 'Search in Katha'],
+            // With feat_granths_regroup on (as here) Banis is a tree of folders; a long one (Other banis, 27) has its own box.
+            ['/granths/banis?folder=other', 'Search this list']]) {
             await go(path);
             await box(name).waitFor({ timeout: 10000 });
             await box(name).fill('a');
@@ -721,11 +736,14 @@ async function main() {
         const chip = (name) => page.getByRole('button', { name, exact: true }).first();
         const pressed = async (name) => (await chip(name).getAttribute('aria-pressed')) === 'true';
         const heads = () => page.getByRole('heading').allInnerTexts().then((a) => a.filter((t) => /\(/.test(t)).join(' | '));
-        const nand = 'N · Bhai Nand Lal Ji', gurdas = 'B · Bhai Gurdas Ji Vaaran';
+        // The chips are named as BaniDB names the source, without a letter in front (SOURCE_LABEL in src/search/logic.ts).
+        const nand = 'Bhai Nand Lal Ji', gurdas = 'Bhai Gurdas Ji Vaaran';
         try {
           await go('/search');
           const box = page.getByRole('textbox', { name: 'Search the whole app' }).first();
-          await box.fill('amritvela');
+          // "Gurbani from" shows only when Gurbani is in the results (11ba1e6): kirtan finds Radio rows and the bani
+          // Kirtan Sohila (bundled), so the source chips are there.
+          await box.fill('kirtan');
           await text(/^Radio \(\d+\)$/).waitFor({ timeout: 15000 });
           await chip(nand).click();
           await btn('Clear filter').waitFor({ timeout: 15000 });
