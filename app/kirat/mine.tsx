@@ -5,7 +5,7 @@ import { Button, Card, P, Row, Screen, type, typo, useTheme } from '@/ui';
 import { EmptyOffline, EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { TEXT, parseMineReply, stateText, typeLabel, type MineEntry, type MineItem } from '@/kirat/logic';
+import { TEXT, ownerFailText, parseMineReply, stateText, typeLabel, type MineEntry, type MineItem } from '@/kirat/logic';
 import { dropMine, loadMine } from '@/kirat/mine';
 import { HomeButton } from '@/page/WayOn';
 
@@ -17,6 +17,7 @@ export default function KiratMine() {
   const [entries, setEntries] = useState<MineEntry[]>([]);
   const [items, setItems] = useState<MineItem[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [failText, setFailText] = useState<string>(TEXT.mineFailed);
   const [asking, setAsking] = useState(''); // the id whose Delete is waiting for Yes
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState<{ id: string; msg: string } | null>(null);
@@ -31,10 +32,10 @@ export default function KiratMine() {
     const timer = setTimeout(() => ctl.abort(), 15000);
     try {
       const r = await fetch(`${API_URL}/api/kirat/mine`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ posts: kept.map((e) => ({ id: e.id, key: e.key })) }) });
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) { setFailText(ownerFailText(r.status, TEXT.mineFailed)); setState('failed'); return; }
       setItems(parseMineReply(await r.json(), kept.map((e) => e.id)));
       setState('ready');
-    } catch { setState('failed'); } finally { clearTimeout(timer); }
+    } catch { setFailText(TEXT.mineFailed); setState('failed'); } finally { clearTimeout(timer); }
   }, []);
   // Loaded again each time the screen is shown, so a change made in the form shows here at once.
   useFocusEffect(useCallback(() => { if (enabled) load(); }, [enabled, load]));
@@ -44,7 +45,7 @@ export default function KiratMine() {
   if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
   if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.mineLoading} /></Screen>;
-  if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.mineFailed} action={TEXT.retry} onAction={load} /></Screen>;
+  if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={failText} action={TEXT.retry} onAction={load} /></Screen>;
   if (!entries.length) {
     return (
       <Screen>
@@ -63,7 +64,7 @@ export default function KiratMine() {
       const r = await fetch(`${API_URL}/api/kirat/posts/${encodeURIComponent(e.id)}/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ key: e.key }) });
       // 404: it is not there (already deleted, or ended long ago): either way it is gone, so it leaves the list too.
       if (r.ok || r.status === 404) { await forget(e.id); setNote({ id: '', msg: TEXT.deleted }); }
-      else setNote({ id: e.id, msg: r.status === 429 ? TEXT.limited : TEXT.deleteFailed });
+      else setNote({ id: e.id, msg: ownerFailText(r.status, TEXT.deleteFailed) });
     } catch { setNote({ id: e.id, msg: TEXT.deleteFailed }); } finally { clearTimeout(timer); setBusy(''); setAsking(''); }
   };
 

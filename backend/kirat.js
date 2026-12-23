@@ -341,6 +341,9 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
   // The same post sent twice: same kind and title, and the same contact (an ardas request has none, so its words; a satsang, its day).
   const same = (a, b) => fold(a.title) === fold(b.title) && a.type === b.type
     && (a.type === 'ardas-request' ? fold(a.description) === fold(b.description) : contactKey(a) === contactKey(b) && (a.type !== 'satsang' || a.startsOn === b.startsOn));
+  // Only a waiting or live post counts as "already sent": a rejected one, or one that has ended (kept 30 days only so the
+  // admin can renew it), does not stop its author posting it again.
+  const blocksRepost = (p, now) => p.status === 'pending' || isVisible(p, now);
 
   const meta = () => ({ on: true, tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS } });
 
@@ -383,7 +386,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       // only a post that is really stored counts toward the small hourly and daily limit.
       if (!attempts.take(ip)) return reply(res, 429, busy);
       const clean = cleanPost(await body(req, MAX_BODY));
-      if (state.posts.some((p) => p.status !== 'rejected' && same(p, clean))) return reply(res, 409, { error: 'This post has already been sent.', field: 'title' });
+      if (state.posts.some((p) => blocksRepost(p, now) && same(p, clean))) return reply(res, 409, { error: 'This post has already been sent.', field: 'title' });
       if (!submitHour.take(ip) || !submitDay.take(ip)) return reply(res, 429, busy);
       if (state.posts.filter((p) => p.status === 'pending').length >= MAX_PENDING) return reply(res, 503, { error: 'Kirat is very busy just now. Please try again in a day or two.' });
       if (state.posts.length >= MAX_POSTS) return reply(res, 503, { error: 'Kirat is full just now. Please try again later.' });
@@ -406,7 +409,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       const input = await body(req, MAX_BODY);
       if (!isOwner(post, input.key)) return reply(res, 404, gone);
       const clean = cleanPost(input, { now });
-      if (state.posts.some((p) => p.id !== post.id && p.status !== 'rejected' && same(p, clean))) return reply(res, 409, { error: 'This post has already been sent.', field: 'title' });
+      if (state.posts.some((p) => p.id !== post.id && blocksRepost(p, now) && same(p, clean))) return reply(res, 409, { error: 'This post has already been sent.', field: 'title' });
       for (const k of EDITABLE) if (!(k in clean)) delete post[k];
       Object.assign(post, clean, { consent: true, status: 'pending', approvedAt: 0, expiresAt: 0, rejectReason: '', updatedAt: now });
       save();

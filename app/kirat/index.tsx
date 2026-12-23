@@ -12,7 +12,7 @@ import { HomeButton } from '@/page/WayOn';
 
 // Kirat (feat_kirat): jobs, businesses and services, and requests, posted by the sangat. The server shows only posts an
 // admin has approved, so a new list starts empty and says so. Opened from More. src/kirat/logic.ts has the words and rules.
-const EMPTY: Listing = { items: [], total: 0, cities: [] };
+const EMPTY: Listing = { items: [], total: 0, cities: [], next: 0 };
 
 function PostCard({ post }: { post: Post }) {
   const t = useTheme();
@@ -141,7 +141,7 @@ export default function Kirat() {
           <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginTop: 12 }]}>{TEXT.count(list.total, list.items.length)}</Text>
           {list.items.map((p) => <PostCard key={p.id} post={p} />)}
           {moreFailed ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 12 }]}>{TEXT.moreFailed}</Text> : null}
-          {list.items.length < list.total ? <View style={{ marginTop: 16 }}><Button title={more ? TEXT.loading : moreFailed ? TEXT.retry : TEXT.more} tone="ghost" disabled={more} onPress={() => load(list.items.length)} /></View> : null}
+          {list.next < list.total ? <View style={{ marginTop: 16 }}><Button title={more ? TEXT.loading : moreFailed ? TEXT.retry : TEXT.more} tone="ghost" disabled={more} onPress={() => load(list.next)} /></View> : null}
         </>
       ) : null}
     </Screen>

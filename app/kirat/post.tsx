@@ -8,7 +8,7 @@ import { Icon } from '@/art/Icon';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, TEXT, TYPES, buildPayload, categoriesOf, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, parseMineReply, parseSent, shapeOf, type Draft, type FieldName, type MineEntry } from '@/kirat/logic';
+import { LIMITS, TEXT, TYPES, buildPayload, categoriesOf, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, ownerFailText, parseMineReply, parseSent, shapeOf, type Draft, type FieldName, type MineEntry } from '@/kirat/logic';
 import { addMine, loadMine, retitleMine } from '@/kirat/mine';
 import { HomeButton } from '@/page/WayOn';
 
@@ -26,6 +26,7 @@ export default function KiratPost() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [mine, setMine] = useState<MineEntry | null>(null);
   const [editState, setEditState] = useState<'loading' | 'ready' | 'failed' | 'gone'>(editId ? 'loading' : 'ready');
+  const [editFailText, setEditFailText] = useState<string>(TEXT.editFailed);
   const enabled = on('kirat') && !!API_URL;
   const title = <Stack.Screen options={{ title: editId ? TEXT.editTitle : TEXT.formTitle }} />;
 
@@ -37,11 +38,11 @@ export default function KiratPost() {
     const timer = setTimeout(() => ctl.abort(), 15000);
     try {
       const r = await fetch(`${API_URL}/api/kirat/mine`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ posts: [{ id: entry.id, key: entry.key }] }) });
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) { setEditFailText(ownerFailText(r.status, TEXT.editFailed)); setEditState('failed'); return; }
       const item = parseMineReply(await r.json(), [entry.id])[0];
       if (!item || !item.post) { setEditState('gone'); return; }
       setMine(entry); setDraft(draftFromPost(item.post)); setEditState('ready');
-    } catch { setEditState('failed'); } finally { clearTimeout(timer); }
+    } catch { setEditFailText(TEXT.editFailed); setEditState('failed'); } finally { clearTimeout(timer); }
   };
   useEffect(() => { if (enabled && editId) loadEdit(); }, [enabled, editId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -49,7 +50,7 @@ export default function KiratPost() {
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
   const toMine = () => router.replace('/kirat/mine' as never);
   if (editState === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.editLoading} /></Screen>;
-  if (editState === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.editFailed} action={TEXT.retry} onAction={loadEdit} /></Screen>;
+  if (editState === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={editFailText} action={TEXT.retry} onAction={loadEdit} /></Screen>;
   if (editState === 'gone') return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.editGone} action={TEXT.mine} onAction={toMine} /></Screen>;
 
   if (state === 'sent') {
@@ -94,7 +95,7 @@ export default function KiratPost() {
         else { const sent = parseSent(j); if (sent) await addMine({ ...sent, title: payload.title, type: payload.type, sentAt: Date.now() }).catch(() => {}); }
         setState('sent'); return;
       }
-      setError({ field: j.field || 'form', msg: r.status === 429 ? TEXT.limited : r.status === 503 ? TEXT.busy : r.status === 404 ? (editId ? TEXT.editGone : TEXT.off) : j.error || TEXT.failedSend });
+      setError({ field: j.field || 'form', msg: r.status === 429 ? (editId ? TEXT.mineLimited : TEXT.limited) : r.status === 503 ? TEXT.busy : r.status === 404 ? (editId ? TEXT.editGone : TEXT.off) : j.error || TEXT.failedSend });
     } catch {
       setError({ field: 'form', msg: TEXT.failedSend });
     }
