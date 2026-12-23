@@ -33,6 +33,18 @@ export const SCOPES: Scope[] = [
 ];
 export const scopeById = (id: string) => SCOPES.find((s) => s.id === id) ?? null;
 
+// ---------- what the chips do (used by app/search.tsx and SectionResults; tested in chips.test.mjs) ----------
+
+// The chips under which "Gurbani from" (a BaniDB source) means something.
+export const GURBANI_SCOPES: (ScopeId | 'all')[] = ['all', 'banis', 'granths'];
+// The sections listed for the chosen scope chip and source chip: one section, or every shown one; with a source
+// chosen only the Gurbani sections stay, since nothing else comes from a BaniDB source.
+export const sectionsFor = <T extends { id: ScopeId }>(shown: T[], scope: ScopeId | 'all', source: string): T[] =>
+  shown.filter((s) => (scope === 'all' || s.id === scope) && (source === 'all' || GURBANI_SCOPES.includes(s.id)));
+// Picking a section that holds no Gurbani lets go of the source chip: it could only show nothing.
+export const sourceAfterScope = <S extends string>(scope: ScopeId | 'all', source: S | 'all'): S | 'all' =>
+  (GURBANI_SCOPES.includes(scope) ? source : 'all');
+
 // The section a screen belongs to, for the search button in its top bar.
 const PATHS: [RegExp, ScopeId][] = [
   [/^\/(bani\/|granths\/banis|nitnem)/, 'banis'], [/^\/(granths|sggs|sehaj-paath)/, 'granths'], [/^\/(kirtan-library|kirtan-karaoke|listen)/, 'kirtan'],

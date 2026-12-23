@@ -80,6 +80,19 @@ const upload = { audio: mp3.toString('base64'), speaker: 'owner', licence: 'reco
   ok(fs.readdirSync(path.join(dir, 'gurmukhi-sound')).some((f) => f.startsWith('l01-')), 'the audio file is kept in the folder');
   r = await j('GET', '/api/admin/gurmukhi-sound', null, t); ok(r.j.counts.none === r.j.counts.total, 'back to no recordings');
 
+  // An approved clip whose audio file is lost (an index restored without its files): no dead Hear button in the app.
+  await j('PUT', '/api/admin/gurmukhi-sound/l05', upload, t);
+  await j('POST', '/api/admin/gurmukhi-sound/l05/approve', { approved: true }, t);
+  r = await j('GET', '/api/gurmukhi-sound'); ok(r.j.clips.l05, 'an approved clip with its file is listed');
+  const l05 = JSON.parse(fs.readFileSync(path.join(dir, 'gurmukhi-sound', 'index.json'), 'utf8')).clips.l05.file;
+  fs.renameSync(path.join(dir, 'gurmukhi-sound', l05), path.join(dir, 'gurmukhi-sound', l05 + '.lost'));
+  r = await j('GET', '/api/gurmukhi-sound'); ok(r.s === 200 && !('l05' in r.j.clips), 'its file gone: the app is not told about it, so it shows no sound button for it');
+  r = await j('GET', '/api/admin/gurmukhi-sound/missing.csv', null, t); ok(/\nl05,[^\n]*,file missing,/.test(r.buf.toString()), 'the missing list names it as file missing');
+  fs.renameSync(path.join(dir, 'gurmukhi-sound', l05 + '.lost'), path.join(dir, 'gurmukhi-sound', l05));
+  r = await j('GET', '/api/gurmukhi-sound'); ok(r.j.clips.l05, 'the file back: listed again');
+  await j('DELETE', '/api/admin/gurmukhi-sound/l05', null, t);
+  r = await j('GET', '/api/admin/gurmukhi-sound', null, t); ok(r.j.counts.none === r.j.counts.total, 'and taken out again');
+
   // ---------- Record the letters in the app (feat_gurmukhi_record): recorder codes ----------
   r = await j('GET', '/api/content');
   ok(r.j.config.feat_gurmukhi_record === 'on', 'feat_gurmukhi_record is on by default');

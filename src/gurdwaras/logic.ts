@@ -217,6 +217,16 @@ function tidy(all: Place[]): Place[] {
   return out.slice(0, MAX_RESULTS);
 }
 
+// ---------- No location: what the screen says when it opens the city box instead ----------
+// 'blocked': the phone will not ask again (found before asking); the rest are what locate() reports after asking.
+export type NoLocation = 'blocked' | 'denied' | 'off' | 'unavailable';
+export function noLocationNote(why: NoLocation): string {
+  if (why === 'blocked') return 'Location is turned off for Sangat Saathi. You can type a city instead, or allow location in Settings.';
+  if (why === 'denied') return 'No problem. Type a city or town and we will search there.';
+  if (why === 'off') return 'Location services are switched off on this phone. Turn them on, or type a city instead.';
+  return "We couldn't get your location just now. Try again outside or near a window, or type a city instead.";
+}
+
 // Overpass JSON → named Sikh places, nearest first, each shown once.
 export function parseOverpass(json: unknown, origin: Origin): Place[] {
   const els = (json as any)?.elements;

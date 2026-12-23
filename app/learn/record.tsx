@@ -171,7 +171,7 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
         <P muted style={{ textAlign: 'center' }}>{statusLabel(item)}</P>
       </View>
       {sound.enabled && src.kind !== 'none' ? (
-        <Button title={`Hear it now (${src.kind === 'recording' ? 'the course\'s recording' : 'computer voice'})`} tone="ghost" icon="volume-high" onPress={() => sound.play(item.text)} />
+        <Button title={`Hear it now (${src.kind === 'recording' ? 'the course\'s recording' : src.kind === 'hindi' ? 'Hindi computer voice' : 'computer voice'})`} tone="ghost" icon="volume-high" onPress={() => sound.play(item.text)} />
       ) : null}
       {blocked ? <P>{item.mine ? 'Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.' : 'This one already has a recording by someone else. Only the owner can replace it.'}</P> : rec.state === 'unavailable' ? (
         <P>This device cannot record here. On a computer, use a browser with a microphone and allow it when asked.</P>

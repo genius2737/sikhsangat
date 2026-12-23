@@ -85,3 +85,22 @@ export const withPermission = (saved: Saved, p: Permission): Saved =>
 
 // The Apple button belongs to iPhone only; Google is on every platform.
 export const showApple = (os: string) => os === 'ios';
+
+// ---------- the reminder switch on the tour (src/onboarding/ReminderStep.tsx) ----------
+// One switch sets the Amrit Vela and Nitnem daily reminders; the Hukamnama reminder (Settings) is left as it is.
+
+export type ReminderStage = 'idle' | 'ask' | 'set' | 'blocked' | 'notAllowed' | 'noBrowser';
+export type NotifyPermission = 'granted' | 'denied' | 'blocked' | 'unsupported' | 'default';
+type TourReminders = { amrit: { enabled: boolean }; nitnem: { enabled: boolean } };
+
+export const withTourReminders = <R extends TourReminders>(r: R, on: boolean): R =>
+  ({ ...r, amrit: { ...r.amrit, enabled: on }, nitnem: { ...r.nitnem, enabled: on } });
+
+// Switched on, after only checking permission: 'turnOn' when already allowed; 'ask' shows the reason and a Continue
+// button; a phone or browser that will not ask again says so at once instead of offering a button that cannot help.
+export const stageOnSwitch = (p: NotifyPermission): 'turnOn' | ReminderStage =>
+  p === 'granted' ? 'turnOn' : p === 'unsupported' ? 'noBrowser' : p === 'blocked' ? 'blocked' : 'ask';
+
+// After the phone's or browser's own question was answered.
+export const stageAfterAsk = (p: NotifyPermission): 'turnOn' | ReminderStage =>
+  p === 'granted' ? 'turnOn' : p === 'unsupported' ? 'noBrowser' : p === 'blocked' ? 'blocked' : 'notAllowed';

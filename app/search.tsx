@@ -21,8 +21,8 @@ import {
 import { ResultRow } from '@/search/ResultRow';
 import { ScrollRow } from '@/ScrollRow';
 import { useScopesOn } from '@/search/Scoped';
-import { GURBANI_SCOPES, NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
-import { scopeById, searchIn, type ScopeId } from '@/search/scopes';
+import { NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
+import { scopeById, searchIn, sourceAfterScope, type ScopeId } from '@/search/scopes';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
 const FIRST = 5;
@@ -69,7 +69,7 @@ export default function SearchScreen() {
   const gurbaniShown = groups.some((g) => g.kind === 'bani' || g.kind === 'line') || online.status === 'loading';
   const pickSource = (s: SourceFilter) => setSource(pickChip(source, s));
   // A type that holds no Gurbani lets go of "Gurbani from": it could only show nothing.
-  const pickScope = (s: ScopeId | 'all') => { setScope(s); if (!GURBANI_SCOPES.includes(s)) setSource('all'); };
+  const pickScope = (s: ScopeId | 'all') => { setScope(s); setSource((now) => sourceAfterScope(s, now)); };
   const clearFilter = source !== 'all' || inScope ? () => { setSource('all'); setScope('all'); } : undefined;
 
   // A source picked with nothing typed lists that source's banis (the Dasam Granth entry shows Dasam Bani).
