@@ -190,7 +190,7 @@ const initials = (p: Person) => (displayName(p) || '?').split(' ').filter(Boolea
 export function Avatar({ p, size }: { p: Person; size: number }) {
   const look = useLook();
   const { t } = look;
-  if (p.photo) return <Image source={{ uri: p.photo }} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.sand }} />;
+  if (p.photo) return <Image source={{ uri: p.photo }} accessibilityLabel={displayName(p) || undefined} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.sand }} />;
   const bg = p.gender === 'f' ? t.sand : p.gender === 'm' ? t.mint : t.track;
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: look.highContrast ? 1 : 0, borderColor: t.ink }}>

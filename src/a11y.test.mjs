@@ -1,5 +1,6 @@
 // Tests for the accessibility pass (src/a11y.ts, feat_a11y_pass). Run: npm run test:a11y
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
 import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing, REDUCED_MOTION_FLAG, REDUCED_MOTION_STYLE_ID, REDUCED_MOTION_CSS, motionOff, scrollAnimated, stackAnimation, modalAnimation, setReducedMotionCss, pressedState } from './a11y.ts';
 
@@ -130,5 +131,17 @@ test('every checked, selected or open state has the aria prop the web reads', ()
     }
   }
   assert.deepEqual(missing, []);
+});
+test('every Pressable, touchable, Image and text box in app/ and src/ has a role or a label', () => {
+  const { scan } = createRequire(import.meta.url)('../scripts/scan-a11y.cjs');
+  const found = scan(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' '));
+  // src/keyboard/Keyboard.tsx:237 is a type name (forwardRef<TextInput>), not an element.
+  if (found.TextInput) found.TextInput = found.TextInput.filter((x) => !x.startsWith('src/keyboard/Keyboard.tsx'));
+  for (const k of Object.keys(found)) if (!found[k].length) delete found[k];
+  assert.deepEqual(found, {});
+});
+test('no button is read only as "button": each has a label or text inside', () => {
+  const { scanIconOnly } = createRequire(import.meta.url)('../scripts/scan-a11y.cjs');
+  assert.deepEqual(scanIconOnly(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' ')), []);
 });
 console.log(`a11y: ${n} passed`);
