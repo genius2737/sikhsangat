@@ -85,6 +85,7 @@
     "test:status-cards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/statuscards/logic.test.mjs",
     "test:harmonium-landscape": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/landscape.test.mjs",
     "test:harmonium-drone": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/drone.test.mjs",
+    "test:harmonium-tutor-core": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/tutor/engine.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/tutor/lessons.test.mjs",
     "sounds:harmonium": "node scripts/make-harmonium-sounds.js",
     "test:titles": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/titles/logic.test.mjs",
     "test:chrome-i18n": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/chrome/strings.test.mjs",

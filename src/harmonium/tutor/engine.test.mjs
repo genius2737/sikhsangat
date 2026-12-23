@@ -1,5 +1,6 @@
 // Tests for src/harmonium/tutor/engine.ts. Run: npm run test:harmonium-tutor-core (Node 22.18+)
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   BELLOWS_HAND, COUNT_IN, fingerFromThumb, fingerName, handWords, IDLE_CAP_MS, judge, KEYS_HAND, keysToNotation, nextTarget, pressKey, REPEAT_MAX, results,
   sessionFromNotation, TUTOR_CORE_FLAG, tutorCoreOn, weakDrill, weakNotes,
@@ -18,6 +19,18 @@ test('the switch: its own name, and it also needs Learn Harmonium', () => {
   assert.equal(tutorCoreOn(cfg({ harmonium: 'on', harm_tutor_core: 'on' })), true);
   assert.equal(tutorCoreOn(cfg({ harmonium: 'on', harm_tutor_core: 'off' })), false);
   assert.equal(tutorCoreOn(cfg({ harmonium: 'off', harm_tutor_core: 'on' })), false);
+});
+
+test('the switch is off by default and wired like the other features, with its admin switch', () => {
+  const read = (p) => readFileSync(new URL('../../../' + p, import.meta.url), 'utf8');
+  assert.match(read('src/content.tsx'), /feat_harm_tutor_core: 'off'/);
+  const server = read('backend/server.js');
+  assert.match(server, /key: 'feat_harm_tutor_core'/);
+  assert.doesNotMatch(server.match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_harm_tutor_core'/, 'off by default (not in MVP_ON)');
+  assert.match(read('backend/admin.html'), /feat_harm_tutor_core: '/);
+  assert.match(read('backend/adminpreview.js'), /flag: 'feat_harm_tutor_core'/);
+  assert.match(read('docs/FEATURE-SWITCHES.md'), /`feat_harm_tutor_core` \| off/);
+  assert.match(read('package.json'), /"test:harmonium-tutor-core":/);
 });
 
 test('bad notation gives no session; a good one starts clean', () => {
