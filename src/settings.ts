@@ -102,6 +102,14 @@ export function cleanSettings(raw: unknown): Settings {
   };
 }
 
+// Settings > Content: the server row. With no server there is nothing to ask, so it is plain words, not a button that
+// does nothing. While it is asking it says so (and is not a button), so a tap is seen to do something.
+export function contentRow(hasApi: boolean, online: boolean, checking: boolean): { label: string; canRefresh: boolean } {
+  if (!hasApi) return { label: 'No server configured. Using built-in content.', canRefresh: false };
+  if (checking) return { label: 'Checking the server…', canRefresh: false };
+  return { label: online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.', canRefresh: true };
+}
+
 // Reader keys (e.g. "bani:2") to finite numbers. Anything else in saved data is dropped.
 export function cleanNumbers(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {};
