@@ -65,6 +65,13 @@ test('a LearnRow without a press is plain text, and a disabled one has no arrow'
 test('a LearnRow is at least the touch size tall', () => {
   assert.match(html(React.createElement(LearnRow, { x, title: 'T', onPress: () => {} })), new RegExp(`min-height:${theme.MIN_TOUCH + 16}px`));
 });
+test('with the roomy layout (feat_learn_roomy) a LearnRow and a PathStep are taller, with more padding', () => {
+  const roomy = { ...x, age: 'adults', roomy: true }, seniors = { ...x, age: 'seniors', roomy: true };
+  const row = html(React.createElement(LearnRow, { x: roomy, title: 'T', onPress: () => {} }));
+  assert.match(row, new RegExp(`min-height:${theme.MIN_TOUCH + 24}px`)); assert.match(row, /padding-top:16px/);
+  assert.match(html(React.createElement(LearnRow, { x: seniors, title: 'T', onPress: () => {} })), new RegExp(`min-height:${theme.MIN_TOUCH + 32}px`));
+  assert.match(html(React.createElement(PathStep, { x: roomy, n: 1, title: 'One', done: false, open: true, label: 'Step 1', onPress: () => {} })), new RegExp(`min-height:${theme.MIN_TOUCH + 28}px`));
+});
 test('a PathStep shows its number when open, a tick when done and a lock when closed', () => {
   const step = (p) => html(React.createElement(PathStep, { x, n: 3, title: 'Step three', done: false, open: false, label: 'Step 3', onPress: () => {}, ...p }));
   assert.match(step({ open: true }), />3</); assert.match(step({ open: true }), /chevron-forward/);

@@ -34,6 +34,8 @@ export type Experience = {
   hints: boolean; // the Hint and Show me buttons
   lookAlike: number; // 0 plain wrong answers, 1 one look-alike, 2 as many look-alikes as there are
   guide: number; // how strongly the grey shape shows in Trace It (1 full, lower fades it)
+  // Roomy layout (feat_learn_roomy): set by useExperience from the switch; experience() leaves it out (off).
+  roomy?: boolean;
 };
 
 const PROFILES: Record<AgeGroup, Omit<Experience, 'age' | 'easy' | 'floatMs' | 'hints' | 'lookAlike' | 'guide'>> = {
@@ -62,6 +64,28 @@ export function experience(age: AgeGroup, mode: Mode = 'normal', reducedMotion =
     lookAlike: 0,
     guide: 1,
   };
+}
+
+// ---------- the room around things on the Learn screens ----------
+// Off (or no learner): the spacing the screens have always had. Roomy layout (feat_learn_roomy) on: more space between
+// sections, taller rows with more padding, wider gaps between buttons and a little more line height for English text;
+// little learners and seniors get the most room. Gurmukhi line height is never touched here (GURMUKHI_LINE keeps it).
+export type LearnSpace = {
+  section: number; // space above a section heading
+  headingGap: number; // space under a section heading
+  rowPad: number; // padding above and below the words of a row
+  rowExtra: number; // a row is at least the touch size plus this
+  gap: number; // between buttons and blocks inside a section
+  line: number; // multiplies the line height of English text
+  cardPad: number; // inside the Today card on the Learn home (0: no card)
+  foldSettings: boolean; // the Learn home keeps its settings behind one row until opened
+};
+export const LEARN_SPACE_OFF: LearnSpace = { section: 28, headingGap: 8, rowPad: 12, rowExtra: 16, gap: 10, line: 1, cardPad: 0, foldSettings: false };
+const ROOMY: LearnSpace = { section: 40, headingGap: 12, rowPad: 16, rowExtra: 24, gap: 14, line: 1.12, cardPad: 20, foldSettings: true };
+const ROOMIEST: LearnSpace = { section: 48, headingGap: 14, rowPad: 20, rowExtra: 32, gap: 18, line: 1.18, cardPad: 24, foldSettings: true };
+export function learnSpace(x?: { age?: AgeGroup; roomy?: boolean } | null): LearnSpace {
+  if (!x?.roomy) return LEARN_SPACE_OFF;
+  return x.age === 'little' || x.age === 'seniors' ? ROOMIEST : ROOMY;
 }
 
 // Kind words. Never "wrong"; seniors get the calmest wording.
