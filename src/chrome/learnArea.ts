@@ -1,0 +1,163 @@
+// Punjabi (Gurmukhi) and Hindi words for the screens of Learn Gurmukhi / Punjabi and its games, Baby names, the Gurus,
+// Sakhis and Sikh history. The English sentence is the key, as in src/chrome/strings.ts, where this table is joined to
+// the main one, so a screen shows these only while feat_chrome_i18n is on and Punjabi or Hindi is the app language.
+// Labels, buttons and sentences of the app only: no Gurbani, no BaniDB text and no person's name is written here.
+// EVERY Punjabi and Hindi entry below is a NEW DRAFT that has NOT been read by a native speaker. All of them are listed,
+// screen by screen, in docs/NATIVE-CHECK-LEARN-AREA.csv (made by `node scripts/audit/learn-area-csv.mjs`) for that check.
+// A line already in the main table is not repeated here (the test in strings.test.mjs fails if one is).
+type Words = Record<string, { pa: string; hi: string }>;
+
+export const LEARN_AREA: Record<string, Words> = {
+  // Learn Gurmukhi / Punjabi home (app/learn/index.tsx) and its shared pieces (src/learn/screens.tsx, components.tsx)
+  'app/learn/index.tsx': {
+    'Who is learning?': { pa: 'ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ?', hi: 'कौन सीख रहा है?' },
+    'The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time.': {
+      pa: 'ਪੱਧਰ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦੇ ਹਨ। ਇਹ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਬਿਨਾਂ ਖਾਤੇ ਦੇ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
+      hi: 'स्तर सबके लिए एक जैसे हैं; इससे अक्षरों का आकार, गति और संकेत बदलते हैं। यह केवल इसी फ़ोन में रखा जाता है, बिना खाते के, और आप इसे कभी भी बदल सकते हैं।',
+    },
+    'Or start with the letters': { pa: 'ਜਾਂ ਅੱਖਰਾਂ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'या अक्षरों से शुरू करें' },
+    'Step {n} of {total}: {title}': { pa: '{total} ਵਿੱਚੋਂ ਕਦਮ {n}: {title}', hi: '{total} में से कदम {n}: {title}' },
+    'Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part.': {
+      pa: 'ਪਹਿਲੇ ਅੱਖਰ ਤੋਂ ਮੂਲ ਮੰਤਰ ਤੱਕ, ਇੱਕ-ਇੱਕ ਛੋਟਾ ਕਦਮ ਕਰਕੇ ਗੁਰਮੁਖੀ ਪੜ੍ਹਨੀ ਸਿੱਖੋ। ਹੇਠਾਂ ਅਭਿਆਸ ਦੇ ਪੱਧਰ ਹਰ ਹਿੱਸਾ ਪਾਸ ਕਰਨ ਨਾਲ ਖੁੱਲ੍ਹਦੇ ਜਾਂਦੇ ਹਨ।',
+      hi: 'पहले अक्षर से मूल मंत्र तक, एक-एक छोटा कदम करके गुरमुखी पढ़ना सीखें। नीचे अभ्यास के स्तर हर हिस्सा पास करने पर खुलते जाते हैं।',
+    },
+    '{passed} of {total} steps passed · {due} letters and words due for review': {
+      pa: '{total} ਵਿੱਚੋਂ {passed} ਕਦਮ ਪਾਸ · {due} ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ ਦੁਹਰਾਉਣ ਲਈ',
+      hi: '{total} में से {passed} कदम पास · {due} अक्षर और शब्द दोहराने के लिए',
+    },
+    'Continue: step {n}': { pa: 'ਜਾਰੀ ਰੱਖੋ: ਕਦਮ {n}', hi: 'जारी रखें: कदम {n}' },
+    'Start step 1': { pa: 'ਕਦਮ 1 ਸ਼ੁਰੂ ਕਰੋ', hi: 'कदम 1 शुरू करें' },
+    'See all the steps': { pa: 'ਸਾਰੇ ਕਦਮ ਵੇਖੋ', hi: 'सारे कदम देखें' },
+    'Practise: Level {n}, {title}': { pa: 'ਅਭਿਆਸ: ਪੱਧਰ {n}, {title}', hi: 'अभ्यास: स्तर {n}, {title}' },
+    'Level {n}: {title}': { pa: 'ਪੱਧਰ {n}: {title}', hi: 'स्तर {n}: {title}' },
+    'Whenever you are ready, a short round is waiting.': { pa: 'ਜਦੋਂ ਵੀ ਤੁਸੀਂ ਤਿਆਰ ਹੋਵੋ, ਇੱਕ ਛੋਟਾ ਗੇੜ ਉਡੀਕ ਰਿਹਾ ਹੈ।', hi: 'जब भी आप तैयार हों, एक छोटा दौर इंतज़ार कर रहा है।' },
+    'Ready to play?': { pa: 'ਖੇਡਣ ਲਈ ਤਿਆਰ ਹੋ?', hi: 'खेलने के लिए तैयार हो?' },
+    'A short round a day keeps it fresh.': { pa: 'ਰੋਜ਼ ਇੱਕ ਛੋਟਾ ਗੇੜ ਯਾਦ ਨੂੰ ਤਾਜ਼ਾ ਰੱਖਦਾ ਹੈ।', hi: 'रोज़ एक छोटा दौर याद को ताज़ा रखता है।' },
+    'You practised {n} today. Well done.': { pa: 'ਅੱਜ ਤੁਸੀਂ {n} ਦਾ ਅਭਿਆਸ ਕੀਤਾ। ਬਹੁਤ ਵਧੀਆ।', hi: 'आज आपने {n} का अभ्यास किया। बहुत बढ़िया।' },
+    '{right} of {answered} right today. Nice work.': { pa: 'ਅੱਜ {answered} ਵਿੱਚੋਂ {right} ਸਹੀ। ਵਧੀਆ ਕੰਮ।', hi: 'आज {answered} में से {right} सही। अच्छा काम।' },
+    '{answered} answered today · {due} due for review': { pa: 'ਅੱਜ {answered} ਦੇ ਜਵਾਬ ਦਿੱਤੇ · {due} ਦੁਹਰਾਉਣ ਲਈ', hi: 'आज {answered} के जवाब दिए · {due} दोहराने के लिए' },
+    '1 day of practice in a row': { pa: 'ਲਗਾਤਾਰ 1 ਦਿਨ ਦਾ ਅਭਿਆਸ', hi: 'लगातार 1 दिन का अभ्यास' },
+    '{n} days of practice in a row': { pa: 'ਲਗਾਤਾਰ {n} ਦਿਨਾਂ ਦਾ ਅਭਿਆਸ', hi: 'लगातार {n} दिनों का अभ्यास' },
+    'Start your streak today': { pa: 'ਅੱਜ ਤੋਂ ਲਗਾਤਾਰ ਅਭਿਆਸ ਸ਼ੁਰੂ ਕਰੋ', hi: 'आज से लगातार अभ्यास शुरू करें' },
+    '. One missed day was forgiven. Two in a row end the streak.': { pa: '। ਇੱਕ ਖੁੰਝਿਆ ਦਿਨ ਮਾਫ਼ ਕੀਤਾ ਗਿਆ। ਲਗਾਤਾਰ ਦੋ ਦਿਨ ਖੁੰਝਣ ਨਾਲ ਲੜੀ ਟੁੱਟ ਜਾਂਦੀ ਹੈ।', hi: '। एक छूटा दिन माफ़ किया गया। लगातार दो दिन छूटने पर सिलसिला टूट जाता है।' },
+    'Continue: Level {n}': { pa: 'ਜਾਰੀ ਰੱਖੋ: ਪੱਧਰ {n}', hi: 'जारी रखें: स्तर {n}' },
+    'Already read some Gurmukhi?': { pa: 'ਕੀ ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਕੁਝ ਗੁਰਮੁਖੀ ਪੜ੍ਹ ਲੈਂਦੇ ਹੋ?', hi: 'क्या आप पहले से कुछ गुरमुखी पढ़ लेते हैं?' },
+    'A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are.': {
+      pa: 'ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਉਹ ਅਭਿਆਸ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ ਜਿਨ੍ਹਾਂ ਲਈ ਤੁਸੀਂ ਤਿਆਰ ਹੋ। ਉੱਪਰਲੇ ਕਦਮ ਫਿਰ ਵੀ ਉੱਥੋਂ ਹੀ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ।',
+      hi: 'एक छोटी जाँच (लगभग 12 सवाल) वे अभ्यास स्तर खोलती है जिनके लिए आप तैयार हैं। ऊपर के कदम फिर भी वहीं से शुरू होते हैं जहाँ आप हैं।',
+    },
+    'Take the short check': { pa: 'ਛੋਟੀ ਜਾਂਚ ਕਰੋ', hi: 'छोटी जाँच करें' },
+    'New here?': { pa: 'ਇੱਥੇ ਨਵੇਂ ਹੋ?', hi: 'यहाँ नए हैं?' },
+    'Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open.': {
+      pa: 'ਆਪਣਾ ਪੱਧਰ ਲੱਭਣ ਲਈ ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਕਰੋ, ਜਾਂ ਸਿੱਧਾ ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਪਹਿਲੇ ਪੱਧਰ ਹਮੇਸ਼ਾ ਖੁੱਲ੍ਹੇ ਰਹਿੰਦੇ ਹਨ।',
+      hi: 'अपना स्तर जानने के लिए एक छोटी जाँच (लगभग 12 सवाल) करें, या सीधे स्तर 1 से शुरू करें। पहले के स्तर हमेशा खुले रहते हैं।',
+    },
+    'Start at Level 1': { pa: 'ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'स्तर 1 से शुरू करें' },
+    'Practice levels': { pa: 'ਅਭਿਆਸ ਦੇ ਪੱਧਰ', hi: 'अभ्यास के स्तर' },
+    'Your levels': { pa: 'ਤੁਹਾਡੇ ਪੱਧਰ', hi: 'आपके स्तर' },
+    'Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before.': {
+      pa: 'ਖੇਡਾਂ ਜੋ ਕਦਮਾਂ ਵਿੱਚ ਸਿਖਾਈ ਗੱਲ ਦਾ ਅਭਿਆਸ ਕਰਵਾਉਂਦੀਆਂ ਹਨ। ਪੱਧਰ 2 ਤੋਂ 5 ਕਦਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਪਾਸ ਕਰਨ ਨਾਲ ਖੁੱਲ੍ਹਦੇ ਹਨ; ਹਰ ਪੱਧਰ ਪਿਛਲੇ ਪੱਧਰ ਵਿੱਚ 80% ਹੋਣ ਨਾਲ ਵੀ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
+      hi: 'खेल जो कदमों में सिखाई बात का अभ्यास कराते हैं। स्तर 2 से 5 कदमों का वह हिस्सा पास करने पर खुलते हैं; हर स्तर पिछले स्तर में 80% होने पर भी खुलता है।',
+    },
+    'Opens with the steps, or at 80% in level {n}': { pa: 'ਕਦਮਾਂ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਜਾਂ ਪੱਧਰ {n} ਵਿੱਚ 80% ਹੋਣ ਨਾਲ', hi: 'कदमों से खुलता है, या स्तर {n} में 80% होने पर' },
+    'Opens at 80% in level {n}': { pa: 'ਪੱਧਰ {n} ਵਿੱਚ 80% ਹੋਣ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ', hi: 'स्तर {n} में 80% होने पर खुलता है' },
+    'Level {n}, {title}. {percent} percent mastered': { pa: 'ਪੱਧਰ {n}, {title}। {percent} ਪ੍ਰਤੀਸ਼ਤ ਪੱਕਾ', hi: 'स्तर {n}, {title}। {percent} प्रतिशत पक्का' },
+    'Level {n}, {title}. Locked. Pass that part of the steps, or reach 80 percent in level {before}, to open it.': {
+      pa: 'ਪੱਧਰ {n}, {title}। ਬੰਦ। ਇਸ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਕਦਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਪਾਸ ਕਰੋ, ਜਾਂ ਪੱਧਰ {before} ਵਿੱਚ 80 ਪ੍ਰਤੀਸ਼ਤ ਤੱਕ ਪਹੁੰਚੋ।',
+      hi: 'स्तर {n}, {title}। बंद। इसे खोलने के लिए कदमों का वह हिस्सा पास करें, या स्तर {before} में 80 प्रतिशत तक पहुँचें।',
+    },
+    'Level {n}, {title}. Locked. Reach 80 percent in level {before} to open it.': {
+      pa: 'ਪੱਧਰ {n}, {title}। ਬੰਦ। ਇਸ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਪੱਧਰ {before} ਵਿੱਚ 80 ਪ੍ਰਤੀਸ਼ਤ ਤੱਕ ਪਹੁੰਚੋ।',
+      hi: 'स्तर {n}, {title}। बंद। इसे खोलने के लिए स्तर {before} में 80 प्रतिशत तक पहुँचें।',
+    },
+    'Games': { pa: 'ਖੇਡਾਂ', hi: 'खेल' },
+    'Every game changes by itself: harder when you do well, easier when it is tricky.': {
+      pa: 'ਹਰ ਖੇਡ ਆਪਣੇ ਆਪ ਬਦਲਦੀ ਹੈ: ਜਦੋਂ ਤੁਸੀਂ ਚੰਗਾ ਕਰਦੇ ਹੋ ਤਾਂ ਔਖੀ, ਜਦੋਂ ਮੁਸ਼ਕਲ ਲੱਗੇ ਤਾਂ ਸੌਖੀ।',
+      hi: 'हर खेल अपने आप बदलता है: जब आप अच्छा करते हैं तो कठिन, जब मुश्किल लगे तो आसान।',
+    },
+    'Learner and game settings': { pa: 'ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ', hi: 'सीखने वाला और खेल की सेटिंग्स' },
+    'Learner and game settings. Learner: {age}. Open': { pa: 'ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਖੋਲ੍ਹੋ', hi: 'सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। खोलें' },
+    'Learner and game settings. Learner: {age}. Close': { pa: 'ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ', hi: 'सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। बंद करें' },
+    '{age} · Easy mode on': { pa: '{age} · ਸੌਖਾ ਢੰਗ ਚਾਲੂ', hi: '{age} · आसान मोड चालू' },
+    '{age} · Easy mode off': { pa: '{age} · ਸੌਖਾ ਢੰਗ ਬੰਦ', hi: '{age} · आसान मोड बंद' },
+    'Learner: {age}. Close': { pa: 'ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ', hi: 'सीखने वाला: {age}। बंद करें' },
+    'Learner: {age}. Change': { pa: 'ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬਦਲੋ', hi: 'सीखने वाला: {age}। बदलें' },
+    'Learner': { pa: 'ਸਿੱਖਣ ਵਾਲਾ', hi: 'सीखने वाला' },
+    'Close': { pa: 'ਬੰਦ ਕਰੋ', hi: 'बंद करें' },
+    'Change': { pa: 'ਬਦਲੋ', hi: 'बदलें' },
+    'Easy mode': { pa: 'ਸੌਖਾ ਢੰਗ', hi: 'आसान मोड' },
+    'Fewer bubbles, and a hint after the first try': { pa: 'ਘੱਟ ਬੁਲਬੁਲੇ, ਅਤੇ ਪਹਿਲੀ ਕੋਸ਼ਿਸ਼ ਤੋਂ ਬਾਅਦ ਇੱਕ ਸੰਕੇਤ', hi: 'कम बुलबुले, और पहली कोशिश के बाद एक संकेत' },
+    'Calm motion': { pa: 'ਸ਼ਾਂਤ ਹਿਲਜੁਲ', hi: 'शांत हलचल' },
+    'Bubbles stay still (also on when your phone asks for reduced motion)': {
+      pa: 'ਬੁਲਬੁਲੇ ਟਿਕੇ ਰਹਿੰਦੇ ਹਨ (ਜਦੋਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗੇ ਤਾਂ ਵੀ ਚਾਲੂ)',
+      hi: 'बुलबुले स्थिर रहते हैं (जब आपका फ़ोन कम हलचल माँगे तब भी चालू)',
+    },
+    'Stopwatch': { pa: 'ਸਟਾਪਵਾਚ', hi: 'स्टॉपवॉच' },
+    'Shows how long a round takes. Nothing ever runs out.': { pa: 'ਦਿਖਾਉਂਦੀ ਹੈ ਕਿ ਇੱਕ ਗੇੜ ਵਿੱਚ ਕਿੰਨਾ ਸਮਾਂ ਲੱਗਦਾ ਹੈ। ਕਦੇ ਵੀ ਸਮਾਂ ਖ਼ਤਮ ਨਹੀਂ ਹੁੰਦਾ।', hi: 'दिखाती है कि एक दौर में कितना समय लगता है। कभी भी समय ख़त्म नहीं होता।' },
+    'Record the letters. For the person the owner chose; needs a recorder code.': {
+      pa: 'ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ। ਉਸ ਵਿਅਕਤੀ ਲਈ ਜਿਸ ਨੂੰ ਮਾਲਕ ਨੇ ਚੁਣਿਆ; ਰਿਕਾਰਡਰ ਕੋਡ ਚਾਹੀਦਾ ਹੈ।',
+      hi: 'अक्षर रिकॉर्ड करें। उस व्यक्ति के लिए जिसे मालिक ने चुना; रिकॉर्डर कोड चाहिए।',
+    },
+    'Record the letters': { pa: 'ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ', hi: 'अक्षर रिकॉर्ड करें' },
+    'For the person the owner chose to record the sounds (needs a recorder code)': {
+      pa: 'ਉਸ ਵਿਅਕਤੀ ਲਈ ਜਿਸ ਨੂੰ ਮਾਲਕ ਨੇ ਆਵਾਜ਼ਾਂ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਚੁਣਿਆ (ਰਿਕਾਰਡਰ ਕੋਡ ਚਾਹੀਦਾ ਹੈ)',
+      hi: 'उस व्यक्ति के लिए जिसे मालिक ने आवाज़ें रिकॉर्ड करने के लिए चुना (रिकॉर्डर कोड चाहिए)',
+    },
+    'Take the placement check': { pa: 'ਪੱਧਰ ਦੀ ਜਾਂਚ ਕਰੋ', hi: 'स्तर की जाँच करें' },
+    'Take the placement check (last result: Level {n})': { pa: 'ਪੱਧਰ ਦੀ ਜਾਂਚ ਕਰੋ (ਪਿਛਲਾ ਨਤੀਜਾ: ਪੱਧਰ {n})', hi: 'स्तर की जाँच करें (पिछला नतीजा: स्तर {n})' },
+    'Clear the game progress on this phone? Levels go back to Level {n}, because the steps you passed keep their levels open. To clear the steps too, use Clear steps on the steps page.': {
+      pa: 'ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਖੇਡਾਂ ਦੀ ਤਰੱਕੀ ਮਿਟਾਉਣੀ ਹੈ? ਪੱਧਰ ਵਾਪਸ ਪੱਧਰ {n} ਤੇ ਆ ਜਾਣਗੇ, ਕਿਉਂਕਿ ਪਾਸ ਕੀਤੇ ਕਦਮ ਆਪਣੇ ਪੱਧਰ ਖੁੱਲ੍ਹੇ ਰੱਖਦੇ ਹਨ। ਕਦਮ ਵੀ ਮਿਟਾਉਣ ਲਈ, ਕਦਮਾਂ ਵਾਲੇ ਪੰਨੇ ਤੇ ਕਦਮ ਮਿਟਾਓ ਵਰਤੋ।',
+      hi: 'क्या इस फ़ोन से खेलों की प्रगति मिटानी है? स्तर वापस स्तर {n} पर आ जाएँगे, क्योंकि पास किए कदम अपने स्तर खुले रखते हैं। कदम भी मिटाने के लिए, कदमों वाले पेज पर कदम मिटाएँ इस्तेमाल करें।',
+    },
+    'Clear all Learn Gurmukhi / Punjabi progress on this phone? Levels go back to Level 1.': {
+      pa: 'ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖਣ ਦੀ ਸਾਰੀ ਤਰੱਕੀ ਮਿਟਾਉਣੀ ਹੈ? ਪੱਧਰ ਵਾਪਸ ਪੱਧਰ 1 ਤੇ ਆ ਜਾਣਗੇ।',
+      hi: 'क्या इस फ़ोन से गुरमुखी / पंजाबी सीखने की सारी प्रगति मिटानी है? स्तर वापस स्तर 1 पर आ जाएँगे।',
+    },
+    'Clear progress': { pa: 'ਤਰੱਕੀ ਮਿਟਾਓ', hi: 'प्रगति मिटाएँ' },
+    'Keep it': { pa: 'ਰਹਿਣ ਦਿਓ', hi: 'रहने दें' },
+    'Clear my progress': { pa: 'ਮੇਰੀ ਤਰੱਕੀ ਮਿਟਾਓ', hi: 'मेरी प्रगति मिटाएँ' },
+    'Learn Gurmukhi / Punjabi is not switched on yet.': { pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'गुरमुखी / पंजाबी सीखें अभी चालू नहीं है।' },
+    // who is learning (src/learn/logic.ts AGE_GROUPS)
+    'Little learners': { pa: 'ਨੰਨ੍ਹੇ ਸਿਖਿਆਰਥੀ', hi: 'नन्हे सीखने वाले' },
+    'Ages 4 to 7': { pa: 'ਉਮਰ 4 ਤੋਂ 7', hi: 'उम्र 4 से 7' },
+    'Pictures, short rounds, a few big bubbles': { pa: 'ਤਸਵੀਰਾਂ, ਛੋਟੇ ਗੇੜ, ਕੁਝ ਵੱਡੇ ਬੁਲਬੁਲੇ', hi: 'तस्वीरें, छोटे दौर, कुछ बड़े बुलबुले' },
+    'Kids': { pa: 'ਬੱਚੇ', hi: 'बच्चे' },
+    'Ages 8 to 12': { pa: 'ਉਮਰ 8 ਤੋਂ 12', hi: 'उम्र 8 से 12' },
+    'Bubble games with hints': { pa: 'ਸੰਕੇਤਾਂ ਵਾਲੀਆਂ ਬੁਲਬੁਲਾ ਖੇਡਾਂ', hi: 'संकेतों वाले बुलबुला खेल' },
+    'Teens': { pa: 'ਨੌਜਵਾਨ', hi: 'किशोर' },
+    'Ages 13 to 17': { pa: 'ਉਮਰ 13 ਤੋਂ 17', hi: 'उम्र 13 से 17' },
+    'Quicker rounds, more words and sentences': { pa: 'ਤੇਜ਼ ਗੇੜ, ਵੱਧ ਸ਼ਬਦ ਅਤੇ ਵਾਕ', hi: 'तेज़ दौर, ज़्यादा शब्द और वाक्य' },
+    'Adults': { pa: 'ਵੱਡੇ', hi: 'वयस्क' },
+    'Ages 18 to 59': { pa: 'ਉਮਰ 18 ਤੋਂ 59', hi: 'उम्र 18 से 59' },
+    'Clear lessons at your own pace': { pa: 'ਆਪਣੀ ਰਫ਼ਤਾਰ ਨਾਲ ਸਾਫ਼ ਪਾਠ', hi: 'अपनी गति से साफ़ पाठ' },
+    'Seniors': { pa: 'ਬਜ਼ੁਰਗ', hi: 'बुज़ुर्ग' },
+    'Ages 60 and over': { pa: 'ਉਮਰ 60 ਅਤੇ ਵੱਧ', hi: 'उम्र 60 और ऊपर' },
+    'Largest text, high contrast, slow and calm, never a timer': { pa: 'ਸਭ ਤੋਂ ਵੱਡੇ ਅੱਖਰ, ਗੂੜ੍ਹਾ ਫ਼ਰਕ, ਹੌਲੀ ਅਤੇ ਸ਼ਾਂਤ, ਕਦੇ ਟਾਈਮਰ ਨਹੀਂ', hi: 'सबसे बड़े अक्षर, गहरा अंतर, धीमा और शांत, कभी टाइमर नहीं' },
+    // the ten levels (src/learn/logic.ts LEVELS; the Gurmukhi name beside each is the app's own and is not changed)
+    'Sounds': { pa: 'ਧੁਨੀਆਂ', hi: 'ध्वनियाँ' },
+    'Letters': { pa: 'ਅੱਖਰ', hi: 'अक्षर' },
+    'Vowel signs': { pa: 'ਲਗਾਂ ਮਾਤਰਾਂ', hi: 'मात्राएँ' },
+    'Special signs': { pa: 'ਖ਼ਾਸ ਚਿੰਨ੍ਹ', hi: 'विशेष चिह्न' },
+    'Words': { pa: 'ਸ਼ਬਦ', hi: 'शब्द' },
+    'Sentences': { pa: 'ਵਾਕ', hi: 'वाक्य' },
+    'Writing': { pa: 'ਲਿਖਣਾ', hi: 'लिखना' },
+    'Spelling': { pa: 'ਸ਼ਬਦ-ਜੋੜ', hi: 'वर्तनी' },
+    'Mastery review': { pa: 'ਪੱਕੀ ਦੁਹਰਾਈ', hi: 'पक्की दोहराई' },
+    // the six games (src/learn/logic.ts GAMES)
+    'Letter Pop': { pa: 'ਅੱਖਰ ਫੋੜੋ', hi: 'अक्षर फोड़ो' },
+    'Pop the bubble that matches.': { pa: 'ਮਿਲਦਾ ਬੁਲਬੁਲਾ ਫੋੜੋ।', hi: 'मिलता हुआ बुलबुला फोड़ें।' },
+    'Word Builder': { pa: 'ਸ਼ਬਦ ਬਣਾਓ', hi: 'शब्द बनाओ' },
+    'Tap letter bubbles in order to build a word.': { pa: 'ਸ਼ਬਦ ਬਣਾਉਣ ਲਈ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲੇ ਤਰਤੀਬ ਨਾਲ ਦਬਾਓ।', hi: 'शब्द बनाने के लिए अक्षरों के बुलबुले क्रम से दबाएँ।' },
+    'Sentence Bubbles': { pa: 'ਵਾਕ ਬਣਾਓ', hi: 'वाक्य बनाओ' },
+    'Tap word bubbles in order to make a sentence.': { pa: 'ਵਾਕ ਬਣਾਉਣ ਲਈ ਸ਼ਬਦਾਂ ਦੇ ਬੁਲਬੁਲੇ ਤਰਤੀਬ ਨਾਲ ਦਬਾਓ।', hi: 'वाक्य बनाने के लिए शब्दों के बुलबुले क्रम से दबाएँ।' },
+    'Match Pairs': { pa: 'ਜੋੜੇ ਮਿਲਾਓ', hi: 'जोड़े मिलाओ' },
+    'Join each Gurmukhi bubble with its partner.': { pa: 'ਹਰ ਗੁਰਮੁਖੀ ਬੁਲਬੁਲੇ ਨੂੰ ਉਸ ਦੇ ਜੋੜੀਦਾਰ ਨਾਲ ਮਿਲਾਓ।', hi: 'हर गुरमुखी बुलबुले को उसके जोड़ीदार से मिलाएँ।' },
+    'Trace It': { pa: 'ਉੱਤੇ ਲਿਖੋ', hi: 'ऊपर लिखो' },
+    'Trace letters and words with your finger.': { pa: 'ਉਂਗਲ ਨਾਲ ਅੱਖਰਾਂ ਅਤੇ ਸ਼ਬਦਾਂ ਉੱਤੇ ਲਿਖੋ।', hi: 'उँगली से अक्षरों और शब्दों के ऊपर लिखें।' },
+    'Sign Mixer': { pa: 'ਲਗਾਂ ਜੋੜੋ', hi: 'मात्रा जोड़ो' },
+    'Add the vowel sign that makes the sound.': { pa: 'ਉਹ ਲਗ ਜੋੜੋ ਜੋ ਇਹ ਧੁਨੀ ਬਣਾਉਂਦੀ ਹੈ।', hi: 'वह मात्रा जोड़ें जो यह ध्वनि बनाती है।' },
+  },
+};
+
+/** Every line above in one table, joined into src/chrome/strings.ts. */
+export const LEARN_AREA_TEXT: Words = Object.assign({}, ...Object.values(LEARN_AREA));

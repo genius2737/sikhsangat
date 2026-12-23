@@ -6,6 +6,7 @@
 // docs/NATIVE-READER-PACK.html (section "Main screens: tabs, Home, More, Simran and Listen (new, job 85)") for that check.
 import type { Lang } from '@/onboarding/logic';
 import { GAME_TEXT } from '../harmonium/gameStrings.ts';
+import { LEARN_AREA_TEXT } from './learnArea.ts';
 
 export const NEEDS_REVIEW = true;
 
@@ -280,7 +281,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'My progress': { pa: 'ਮੇਰੀ ਤਰੱਕੀ', hi: 'मेरी प्रगति' },
   'My progress in the games': { pa: 'ਖੇਡਾਂ ਵਿੱਚ ਮੇਰੀ ਤਰੱਕੀ', hi: 'खेलों में मेरी प्रगति' },
   'Kirtan': { pa: 'ਕੀਰਤਨ', hi: 'कीर्तन' }, // same words as the search page (src/search/scopes.ts)
-  ...GAME_TEXT, // the falling notes game (feat_harm_game): new, needs a native check (WORKER-REPORT.md)
+  ...LEARN_AREA_TEXT, // Learn Gurmukhi / Punjabi, Baby names, Gurus, Sakhis, History: new drafts (src/chrome/learnArea.ts)
+  ...GAME_TEXT, //the falling notes game (feat_harm_game): new, needs a native check (WORKER-REPORT.md)
   // Learn Harmonium: Drone and practice (feat_harm_drone; app/harmonium/drone.tsx, src/harmonium/droneUi.tsx, drone.ts). New drafts, NOT read by a native speaker: listed in WORKER-REPORT.md.
   'Drone and practice': { pa: 'ਡਰੋਨ ਅਤੇ ਅਭਿਆਸ', hi: 'ड्रोन और अभ्यास' },
   'A drone in your Sa, sargam patterns and a check of your note': { pa: 'ਤੁਹਾਡੇ ਸਾ ਵਿੱਚ ਡਰੋਨ, ਸਰਗਮ ਦੇ ਪੈਟਰਨ ਅਤੇ ਤੁਹਾਡੇ ਸੁਰ ਦੀ ਜਾਂਚ', hi: 'आपके सा में ड्रोन, सरगम के पैटर्न और आपके स्वर की जाँच' },
