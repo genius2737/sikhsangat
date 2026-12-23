@@ -1036,7 +1036,7 @@ function throttled(ip) {
 
 // ---------- helpers ----------
 const send = (res, code, obj, extra = {}) => {
-  res.writeHead(code, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', ...extra });
+  res.writeHead(code, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Kirat-Key', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', ...extra });
   res.end(JSON.stringify(obj));
 };
 // Parse errors stay generic: Node's JSON.parse message quotes the input, which could be a password.
