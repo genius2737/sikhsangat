@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, MIN_TOUCH, P, radius, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, radius, type, typo, hasGurmukhi, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { drillTargets, finishWords, harmoniumScore, missedList, missLabel, noteName } from '@/harmonium/coach';
@@ -22,6 +23,7 @@ const SLOW_BPM = 40;
 const same = (a: number, b: number, anyOctave: boolean) => (anyOctave ? (((a - b) % 12) + 12) % 12 === 0 : a === b);
 
 function Missed() {
+  const ct = useChrome();
   const t = useTheme();
   const { x, f } = useFeel();
   const { state } = useHarmonium();
@@ -55,59 +57,60 @@ function Missed() {
   useEffect(() => { if (showing && !demo.playing) { setShowing(false); coach.retry(); } }, [showing, demo.playing, coach]);
 
   const lit = demo.now?.length ? demo.now : want != null && !dim ? [want] : [];
-  const size = (n: number) => ({ fontSize: big(x, n), lineHeight: big(x, Math.round(n * 1.4)) });
+  // Line height follows the script of the words shown: at least 1.9 for Gurmukhi, 1.7 for Devanagari, 1.4 for English.
+  const size = (n: number, text?: string) => ({ fontSize: big(x, n), lineHeight: big(x, Math.round(n * (hasGurmukhi(text) ? 1.9 : text && /[\u0900-\u097F]/.test(text) ? 1.7 : 1.4))) });
   return (
-    <PlayingScreen title="Practice what I missed" lit={lit} onDown={onDown} onUp={sound.up}>
-      <Text accessibilityRole="header" style={[type.display, { color: t.ink, fontSize: big(x, 28), lineHeight: big(x, 35) }]}>Practice what I missed</Text>
-      <P style={{ ...size(16), marginTop: 6 }}>Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list.</P>
+    <PlayingScreen title={ct('Practice what I missed')} lit={lit} onDown={onDown} onUp={sound.up}>
+      <Text accessibilityRole="header" style={[typo('display', ct('Practice what I missed'), big(x, 28)), { color: t.ink }]}>{ct('Practice what I missed')}</Text>
+      <P style={{ ...size(16, ct('Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list.')), marginTop: 6 }}>{ct('Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list.')}</P>
 
       {!ready ? null : !round ? (
         list.notes.length || list.steps.length ? (
           <>
             {list.notes.length ? (
               <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
-                <Text accessibilityRole="header" style={[type.heading, { color: t.ink }, size(19)]}>Notes</Text>
+                <Text accessibilityRole="header" style={[typo('heading', ct('Notes'), big(x, 19)), { color: t.ink }]}>{ct('Notes')}</Text>
                 {list.notes.map((n) => <Text key={n.key} style={[type.bodyStrong, { color: t.ink, marginTop: 6 }, size(17)]}>{missLabel(n.key, n.count)}</Text>)}
-                <View style={{ marginTop: 12 }}><Button title="Practise these notes" icon="barbell" tone="accent" onPress={start} /></View>
+                <View style={{ marginTop: 12 }}><Button title={ct('Practise these notes')} icon="barbell" tone="accent" onPress={start} /></View>
               </View>
             ) : null}
             {list.steps.length ? (
               <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
-                <Text accessibilityRole="header" style={[type.heading, { color: t.ink }, size(19)]}>Steps to try again</Text>
+                <Text accessibilityRole="header" style={[typo('heading', ct('Steps to try again'), big(x, 19)), { color: t.ink }]}>{ct('Steps to try again')}</Text>
                 {list.steps.map((s) => {
                   const idx = COURSE.findIndex((c) => c.id === s.id);
                   if (idx < 0 || !stepOpen(COURSE, state.steps, idx)) return null;
                   return (
-                    <Pressable key={s.id} onPress={() => router.push(`/harmonium/step?id=${s.id}`)} accessibilityRole="button" accessibilityLabel={`Step ${idx + 1}, ${COURSE[idx].title}. Try it again.`}
+                    <Pressable key={s.id} onPress={() => router.push(`/harmonium/step?id=${s.id}`)} accessibilityRole="button" accessibilityLabel={ct('Step {n}, {title}. Try it again.', { n: idx + 1, title: COURSE[idx].title })}
                       style={{ minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <Text style={[type.bodyStrong, { flex: 1, color: t.ink }, size(17)]}>{`Step ${idx + 1}: ${COURSE[idx].title}`}</Text>
+                      <Text style={[typo('bodyStrong', ct('Step {n}: {title}', { n: '', title: '' }), big(x, 17)), { flex: 1, color: t.ink }]}>{ct('Step {n}: {title}', { n: idx + 1, title: COURSE[idx].title })}</Text>
                       <Icon name="chevron-forward" size={18} color={t.sub} />
                     </Pressable>
                   );
                 })}
-                <Text style={[type.small, { color: t.sub, fontSize: big(x, 13), marginTop: 4 }]}>A step leaves this list when you play it through with no slips.</Text>
+                <Text style={[typo('small', ct('A step leaves this list when you play it through with no slips.'), big(x, 13)), { color: t.sub, marginTop: 4 }]}>{ct('A step leaves this list when you play it through with no slips.')}</Text>
               </View>
             ) : null}
             {confirm ? (
               <View style={{ gap: 8, marginTop: 12 }}>
-                <P style={size(15)}>Clear this list? Your Start here progress is kept.</P>
+                <P style={size(15, ct('Clear this list? Your Start here progress is kept.'))}>{ct('Clear this list? Your Start here progress is kept.')}</P>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Button title="Clear" onPress={() => { clear(); setConfirm(false); }} style={{ flex: 1 }} />
-                  <Button title="Keep it" tone="ghost" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
+                  <Button title={ct('Clear')} onPress={() => { clear(); setConfirm(false); }} style={{ flex: 1 }} />
+                  <Button title={ct('Keep it')} tone="ghost" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
                 </View>
               </View>
             ) : (
               <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH + 8, justifyContent: 'center', marginTop: 8 }}>
-                <Text style={[type.body, { color: t.sub, fontSize: big(x, 15) }]}>Clear this list</Text>
+                <Text style={[typo('body', ct('Clear this list'), big(x, 15)), { color: t.sub }]}>{ct('Clear this list')}</Text>
               </Pressable>
             )}
           </>
         ) : (
           <View style={{ marginTop: 20, alignItems: 'center' }}>
             <LearnPhatti style={{ maxWidth: 160, marginBottom: 12 }} />
-            <Text accessibilityRole="header" style={[type.heading, { color: t.ink, textAlign: 'center' }, size(19)]}>Nothing to practise right now.</Text>
-            <P style={{ ...size(16), marginTop: 4, textAlign: 'center' }}>When a note needs a hint in Start here, it is saved here so you can come back to it.</P>
-            <View style={{ marginTop: 10 }}><Button title="Back" icon="arrow-back" tone="ghost" onPress={() => router.back()} /></View>
+            <Text accessibilityRole="header" style={[typo('heading', ct('Nothing to practise right now.'), big(x, 19)), { color: t.ink, textAlign: 'center' }]}>{ct('Nothing to practise right now.')}</Text>
+            <P style={{ ...size(16, ct('When a note needs a hint in Start here, it is saved here so you can come back to it.')), marginTop: 4, textAlign: 'center' }}>{ct('When a note needs a hint in Start here, it is saved here so you can come back to it.')}</P>
+            <View style={{ marginTop: 10 }}><Button title={ct('Back')} icon="arrow-back" tone="ghost" onPress={() => router.back()} /></View>
           </View>
         )
       ) : done ? (
@@ -116,18 +119,18 @@ function Missed() {
           <Shabaash x={x} />
           <P style={{ ...size(16), marginTop: 6 }}>{harmoniumScore(round?.length ?? 0, coach.slips).words}</P>
           <View style={{ gap: 10, marginTop: 12 }}>
-            {list.notes.length ? <Button title="Practise again" icon="refresh" onPress={start} /> : null}
-            <Button title="Back to the list" icon="list" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} />
+            {list.notes.length ? <Button title={ct('Practise again')} icon="refresh" onPress={start} /> : null}
+            <Button title={ct('Back to the list')} icon="list" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} />
           </View>
         </View>
       ) : (
         <>
           <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
-            <Text style={[type.small, { color: t.sub, fontSize: big(x, 14) }]}>{`Note ${i + 1} of ${round.length}`}</Text>
-            <Text style={[type.title, { color: t.ink, marginTop: 4 }, size(26)]}>{want != null ? `Play ${noteName(want)}: the glowing key` : ''}</Text>
+            <Text style={[typo('small', ct('Note {n} of {total}', { n: '', total: '' }), big(x, 14)), { color: t.sub }]}>{ct('Note {n} of {total}', { n: i + 1, total: round.length })}</Text>
+            <Text style={[typo('title', ct('Play {name}: the glowing key', { name: '' }), big(x, 26)), { color: t.ink, marginTop: 4 }]}>{want != null ? ct('Play {name}: the glowing key', { name: noteName(want) }) : ''}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-              <Button title={demo.playing ? 'Playing...' : 'Hear it'} icon="volume-high" tone="ghost" onPress={() => want != null && slowly(want)} style={{ flex: 1 }} />
-              <Button title="Stop" icon="close" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} style={{ flex: 1 }} />
+              <Button title={demo.playing ? ct('Playing...') : ct('Hear it')} icon="volume-high" tone="ghost" onPress={() => want != null && slowly(want)} style={{ flex: 1 }} />
+              <Button title={ct('Stop')} icon="close" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} style={{ flex: 1 }} />
             </View>
             <CoachLine say={coach.say} showMe={!!coach.help?.showMe || showing} onShowMe={showMe} showing={showing} x={x} />
           </View>
