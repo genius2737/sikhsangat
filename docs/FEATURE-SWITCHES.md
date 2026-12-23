@@ -33,6 +33,7 @@ Each still does nothing while its parent section is off or its data is missing (
 | `feat_gurdwaras` | on | `app/gurdwaras.tsx`, `backend/server.js` | Gurdwara finder. |
 | `feat_names` | on | `backend/server.js`, `src/content.tsx` | Baby names. |
 | `feat_names_hukam_letter` | on (21 Dec 2026) | `app/names.tsx`, `src/names/logic.ts` | Baby names: "Use today's Hukamnama letter" picks the first letter of the first Gurbani line of the current Hukamnama (after the raag and mahalla headings and the Mool Mantar opening), filters the names by it, and shows that line and its Ang. An older (offline) copy says its date. |
+| `feat_names_layout` | off | `app/names.tsx`, `src/names/Layout.tsx`, `src/names/NameDetail.tsx`, `src/names/logic.ts` | Baby names new layout: centred in the reading column; search, gender, first letter and the Hukamnama letter button in one card with labels; the count and one removable chip per filter above the list (Clear all with two or more); a raised card per first letter; the name sheet with gender and first letter as chips, the meaning in a sand card, origin and pronunciation in one card, the buttons side by side. Off keeps the old layout. |
 | `feat_kirtan_library` | on | `backend/kirtanlibrary.js`, `app/kirtan-library.tsx` | Kirtan library by raga and by ragi. |
 | `feat_katha` | on | `app/katha.tsx`, `backend/officiallinks.js` | Katha: official SikhNet and SikhLive.com links. |
 | `feat_videos` | on | `app/videos.tsx`, `backend/officiallinks.js` | Videos: official SikhLive.com links. |

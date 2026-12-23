@@ -66,6 +66,7 @@ const DEFAULT_CONFIG: Config = {
   feat_desktop_menu: 'on', // Wide screens (1024 px and wider, website or tablet held sideways): side menu instead of the bottom bar, wider columns
   feat_desktop_layout: 'off', // Desktop layout on the website: from 900 px the side menu, no bottom bar, text lines of about 720 px at most; below 900 px unchanged (src/layout.ts desktopLayout, docs/DESKTOP-LAYOUT.md)
   feat_names_hukam_letter: 'on', // On since 2026-12-21 (14 Dec review). Baby names: a button that picks the first letter of today's Hukamnama (Naam Karan)
+  feat_names_layout: 'off', // Baby names new layout: filters in one card, removable filter chips, a card per letter, a clearer name sheet (docs/BABY-NAMES.md)
   feat_seva_private_diary: 'off', // Seva page: hide points and streak, show private diary wording
   feat_reminders_fix: 'on', // Calendar reminders that work: set, list, edit, delete, repeat yearly, on the day or 1 day before, phone and web, Nitnem daily reminder
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
