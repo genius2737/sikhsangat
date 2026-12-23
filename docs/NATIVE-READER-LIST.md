@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (160)
+## Listening screens: drafts for a native reader (212)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -81,7 +81,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Delete | ਮਿਟਾਓ | मिटाएँ | draft, needs a native reader |
 | Bani: {author} | ਬਾਣੀ: {author} | बाणी: {author} | draft, needs a native reader |
 | bani of {author} | {author} ਦੀ ਬਾਣੀ | {author} की बाणी | draft, needs a native reader |
-| Saved for offline | ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਿਆ | ऑफ़लाइन के लिए सहेजा | draft, needs a native reader |
+| Saved for offline | ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਲਈ ਸੰਭਾਲੇ | बिना इंटरनेट के लिए सहेजे | draft, needs a native reader |
 | Couldn't save | ਸੰਭਾਲ ਨਹੀਂ ਸਕਿਆ | सहेज नहीं सका | draft, needs a native reader |
 | Pause {title} | {title} ਰੋਕੋ | {title} रोकें | draft, needs a native reader |
 | Play {title} | {title} ਚਲਾਓ | {title} चलाएँ | draft, needs a native reader |
@@ -148,6 +148,58 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | The browser could not be opened on this device. You can visit this address yourself: | ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਬ੍ਰਾਊਜ਼ਰ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਤੁਸੀਂ ਇਹ ਪਤਾ ਆਪ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ: | इस डिवाइस पर ब्राउज़र नहीं खुल सका। आप यह पता स्वयं खोल सकते हैं: | draft, needs a native reader |
 | No Gatka or Turban tying videos yet. A video is added here only after its maker gives permission. | ਅਜੇ ਕੋਈ ਗਤਕਾ ਜਾਂ ਦਸਤਾਰ ਬੰਨ੍ਹਣ ਦੇ ਵੀਡੀਓ ਨਹੀਂ। ਵੀਡੀਓ ਇੱਥੇ ਤਾਂ ਹੀ ਜੋੜਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਉਸ ਦਾ ਬਣਾਉਣ ਵਾਲਾ ਇਜਾਜ਼ਤ ਦੇਵੇ। | अभी कोई गतका या दस्तार बाँधने के वीडियो नहीं। वीडियो यहाँ तभी जोड़ा जाता है जब उसका बनाने वाला अनुमति दे। | draft, needs a native reader |
 | Links to {list}. Each is shown inside the app, with credit. We are not affiliated with them. | {list} ਦੇ ਲਿੰਕ। ਹਰ ਇੱਕ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ ਐਪ ਦੇ ਅੰਦਰ ਦਿਖਾਇਆ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਉਨ੍ਹਾਂ ਨਾਲ ਜੁੜੇ ਹੋਏ ਨਹੀਂ ਹਾਂ। | {list} के लिंक। हर एक स्रोत के नाम सहित ऐप के अंदर दिखाया जाता है। हम उनसे संबद्ध नहीं हैं। | draft, needs a native reader |
+| {title}, {state}. Open player | {title}, {state}। ਪਲੇਅਰ ਖੋਲ੍ਹੋ | {title}, {state}। प्लेयर खोलें | draft, needs a native reader |
+| couldn't play, retry | ਚੱਲ ਨਹੀਂ ਸਕਿਆ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ | चल नहीं सका, फिर कोशिश करें | draft, needs a native reader |
+| paused | ਰੁਕਿਆ ਹੋਇਆ | रुका हुआ | draft, needs a native reader |
+| Retry | ਮੁੜ ਕੋਸ਼ਿਸ਼ | फिर कोशिश | draft, needs a native reader |
+| Play | ਚਲਾਓ | चलाएँ | draft, needs a native reader |
+| Shuffle off | ਮਿਲਾ ਕੇ ਚਲਾਓ ਬੰਦ | मिलाकर चलाएँ बंद | draft, needs a native reader |
+| Repeat this {what} on | ਇਹ {what} ਦੁਹਰਾਓ ਚਾਲੂ | यह {what} दोहराएँ चालू | draft, needs a native reader |
+| Repeat this {what} off | ਇਹ {what} ਦੁਹਰਾਓ ਬੰਦ | यह {what} दोहराएँ बंद | draft, needs a native reader |
+| Hide the list of tracks | ਟ੍ਰੈਕਾਂ ਦੀ ਸੂਚੀ ਲੁਕਾਓ | ट्रैकों की सूची छिपाएँ | draft, needs a native reader |
+| Show the {n} tracks in this list to pick one | ਇੱਕ ਚੁਣਨ ਲਈ ਇਸ ਸੂਚੀ ਦੇ {n} ਟ੍ਰੈਕ ਦਿਖਾਓ | एक चुनने के लिए इस सूची के {n} ट्रैक दिखाएँ | draft, needs a native reader |
+| Details: | ਵੇਰਵਾ: | विवरण: | draft, needs a native reader |
+| Stop and close player | ਰੋਕੋ ਅਤੇ ਪਲੇਅਰ ਬੰਦ ਕਰੋ | रोकें और प्लेयर बंद करें | draft, needs a native reader |
+| Library | ਲਾਇਬ੍ਰੇਰੀ | लाइब्रेरी | draft, needs a native reader |
+| Vyakhya | ਵਿਆਖਿਆ | व्याख्या | draft, needs a native reader |
+| Paused by the sleep timer | ਨੀਂਦ ਟਾਈਮਰ ਨੇ ਰੋਕਿਆ | नींद टाइमर ने रोका | draft, needs a native reader |
+| this is taking a while. A slow connection or a busy stream. | ਇਸ ਵਿੱਚ ਕੁਝ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ। ਹੌਲੀ ਕਨੈਕਸ਼ਨ ਜਾਂ ਰੁੱਝੀ ਹੋਈ ਧਾਰਾ। | इसमें कुछ समय लग रहा है। धीमा कनेक्शन या व्यस्त स्ट्रीम। | draft, needs a native reader |
+| Back −10 s | ਪਿੱਛੇ −10 ਸਕਿੰਟ | पीछे −10 सेकंड | draft, needs a native reader |
+| Forward +10 s | ਅੱਗੇ +10 ਸਕਿੰਟ | आगे +10 सेकंड | draft, needs a native reader |
+| Back 10 seconds in this recording | ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ 10 ਸਕਿੰਟ ਪਿੱਛੇ | इस रिकॉर्डिंग में 10 सेकंड पीछे | draft, needs a native reader |
+| Forward 10 seconds in this recording | ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ 10 ਸਕਿੰਟ ਅੱਗੇ | इस रिकॉर्डिंग में 10 सेकंड आगे | draft, needs a native reader |
+| Previous Shabad | ਪਿਛਲਾ ਸ਼ਬਦ | पिछला शबद | draft, needs a native reader |
+| Next Shabad | ਅਗਲਾ ਸ਼ਬਦ | अगला शबद | draft, needs a native reader |
+| Previous track | ਪਿਛਲਾ ਟ੍ਰੈਕ | पिछला ट्रैक | draft, needs a native reader |
+| Next track | ਅਗਲਾ ਟ੍ਰੈਕ | अगला ट्रैक | draft, needs a native reader |
+| Shabad | ਸ਼ਬਦ | शबद | draft, needs a native reader |
+| track | ਟ੍ਰੈਕ | ट्रैक | draft, needs a native reader |
+| Previous and Next {what}: this was started on its own, with no list. | ਪਿਛਲਾ ਅਤੇ ਅਗਲਾ ({what}): ਇਹ ਇਕੱਲਾ ਸ਼ੁਰੂ ਕੀਤਾ ਗਿਆ ਸੀ, ਕਿਸੇ ਸੂਚੀ ਤੋਂ ਬਿਨਾਂ। | पिछला और अगला ({what}): यह अकेला शुरू किया गया था, किसी सूची के बिना। | draft, needs a native reader |
+| Shuffle | ਮਿਲਾ ਕੇ ਚਲਾਓ | मिलाकर चलाएँ | draft, needs a native reader |
+| Shuffle on | ਮਿਲਾ ਕੇ ਚਲਾਓ ਚਾਲੂ | मिलाकर चलाएँ चालू | draft, needs a native reader |
+| Repeat | ਦੁਹਰਾਓ | दोहराएँ | draft, needs a native reader |
+| Repeat on | ਦੁਹਰਾਓ ਚਾਲੂ | दोहराएँ चालू | draft, needs a native reader |
+| Hide queue | ਸੂਚੀ ਲੁਕਾਓ | सूची छिपाएँ | draft, needs a native reader |
+| Queue ({pos} of {total}) | ਸੂਚੀ ({total} ਵਿੱਚੋਂ {pos}) | सूची ({total} में से {pos}) | draft, needs a native reader |
+| Queue ({total}) | ਸੂਚੀ ({total}) | सूची ({total}) | draft, needs a native reader |
+| Play next track | ਅਗਲਾ ਟ੍ਰੈਕ ਚਲਾਓ | अगला ट्रैक चलाएँ | draft, needs a native reader |
+| When this ends | ਜਦੋਂ ਇਹ ਖ਼ਤਮ ਹੋਵੇ | जब यह समाप्त हो | draft, needs a native reader |
+| Play next | ਅਗਲਾ ਚਲਾਓ | अगला चलाएँ | draft, needs a native reader |
+| Repeat this | ਇਹੀ ਦੁਹਰਾਓ | यही दोहराएँ | draft, needs a native reader |
+| Repeat all | ਸਭ ਦੁਹਰਾਓ | सब दोहराएँ | draft, needs a native reader |
+| Stop | ਰੋਕੋ | रोकें | draft, needs a native reader |
+| When this ends, the next one in the list plays. The list stops at its end. | ਇਹ ਖ਼ਤਮ ਹੋਣ ਤੇ ਸੂਚੀ ਦਾ ਅਗਲਾ ਚੱਲਦਾ ਹੈ। ਸੂਚੀ ਆਪਣੇ ਅੰਤ ਤੇ ਰੁਕ ਜਾਂਦੀ ਹੈ। | यह समाप्त होने पर सूची का अगला चलता है। सूची अपने अंत पर रुक जाती है। | draft, needs a native reader |
+| When this ends, another one from the list plays at random. Recent ones are not picked again. | ਇਹ ਖ਼ਤਮ ਹੋਣ ਤੇ ਸੂਚੀ ਵਿੱਚੋਂ ਕੋਈ ਹੋਰ ਬੇਤਰਤੀਬ ਚੱਲਦਾ ਹੈ। ਹਾਲ ਹੀ ਵਿੱਚ ਚੱਲੇ ਦੁਬਾਰਾ ਨਹੀਂ ਚੁਣੇ ਜਾਂਦੇ। | यह समाप्त होने पर सूची में से कोई और बेतरतीब चलता है। हाल में चले दोबारा नहीं चुने जाते। | draft, needs a native reader |
+| This one plays again each time it ends, until you change this. | ਇਹ ਹਰ ਵਾਰ ਖ਼ਤਮ ਹੋਣ ਤੇ ਫਿਰ ਚੱਲਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਹ ਨਾ ਬਦਲੋ। | यह हर बार समाप्त होने पर फिर चलता है, जब तक आप इसे न बदलें। | draft, needs a native reader |
+| When this ends, the next one in the list plays. After the last one the list starts again. | ਇਹ ਖ਼ਤਮ ਹੋਣ ਤੇ ਸੂਚੀ ਦਾ ਅਗਲਾ ਚੱਲਦਾ ਹੈ। ਆਖ਼ਰੀ ਤੋਂ ਬਾਅਦ ਸੂਚੀ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ। | यह समाप्त होने पर सूची का अगला चलता है। आख़िरी के बाद सूची फिर से शुरू होती है। | draft, needs a native reader |
+| Playback stops when this one ends. | ਇਹ ਖ਼ਤਮ ਹੋਣ ਤੇ ਚੱਲਣਾ ਰੁਕ ਜਾਂਦਾ ਹੈ। | यह समाप्त होने पर चलना रुक जाता है। | draft, needs a native reader |
+| Sleep timer | ਨੀਂਦ ਟਾਈਮਰ | नींद टाइमर | draft, needs a native reader |
+| Stops in {time} | {time} ਵਿੱਚ ਰੁਕੇਗਾ | {time} में रुकेगा | draft, needs a native reader |
+| Stops in {n} minutes | {n} ਮਿੰਟ ਵਿੱਚ ਰੁਕੇਗਾ | {n} मिनट में रुकेगा | draft, needs a native reader |
+| Off | ਬੰਦ | बंद | draft, needs a native reader |
+| Sleep timer off | ਨੀਂਦ ਟਾਈਮਰ ਬੰਦ | नींद टाइमर बंद | draft, needs a native reader |
+| {n} min | {n} ਮਿੰਟ | {n} मिनट | draft, needs a native reader |
+| Stop playing after {n} minutes | {n} ਮਿੰਟ ਬਾਅਦ ਚਲਾਉਣਾ ਰੋਕੋ | {n} मिनट बाद चलाना रोकें | draft, needs a native reader |
 | Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen: every station here plays inside this app. | ਗੁਰਬਾਣੀ ਕੀਰਤਨ, ਕਥਾ, ਲਾਈਵ ਗੁਰਦੁਆਰਾ ਚੈਨਲ ਅਤੇ ਪੰਜਾਬੀ ਰੇਡੀਓ। ਸੁਣਨ ਲਈ ਕਿਸੇ ਸਟੇਸ਼ਨ ਤੇ ਛੋਹੋ: ਇੱਥੇ ਹਰ ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਚੱਲਦਾ ਹੈ। | गुरबाणी कीर्तन, कथा, लाइव गुरुद्वारा चैनल और पंजाबी रेडियो। सुनने के लिए किसी स्टेशन को छुएँ: यहाँ हर स्टेशन इसी ऐप के अंदर चलता है। | draft, needs a native reader |
 | Radio is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਰੇਡੀਓ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में रेडियो चालू नहीं है। | draft, needs a native reader |
 | SGPC Gurbani radio | SGPC ਗੁਰਬਾਣੀ ਰੇਡੀਓ | SGPC गुरबाणी रेडियो | draft, needs a native reader |
@@ -321,7 +373,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (950)
+## B. English written straight into a screen, with no Punjabi or Hindi (939)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -822,7 +874,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (157)
+### Listen, Library and Sing (146)
 
 | Where | Kind | English |
 |---|---|---|
@@ -955,25 +1007,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/EmbedCard.tsx:49 | title | Try again |
 | src/listen/EmbedCard.tsx:57 | note | Sets YouTube's own player volume for this station. Not your phone's volume. |
 | src/listen/EmbedCard.tsx:63 | text | Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player. |
-| src/listen/MiniPlayer.tsx:59 | accessibilityLabel | ${shown}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] \|\| 'paused'}. Open player |
-| src/listen/MiniPlayer.tsx:83 | accessibilityLabel | ${PLAY_TEXT.openOnSite}: ${item.title} |
-| src/listen/MiniPlayer.tsx:87 | accessibilityLabel | Stop and close player |
-| src/listen/NowPlaying.tsx:110 | accessibilityLabel | Stop and close player |
-| src/listen/NowPlaying.tsx:189 | title | Try again |
-| src/listen/NowPlaying.tsx:190 | title | Play next track |
-| src/listen/NowPlaying.tsx:198 | accessibilityLabel | ${PLAY_TEXT.openOnSite}: ${shown} |
-| src/listen/NowPlaying.tsx:213 | text | When this ends |
-| src/listen/NowPlaying.tsx:229 | text | Sleep timer |
-| src/listen/NowPlaying.tsx:230 | accessibilityLabel | Stops in ${Math.ceil(sleepLeft / 60000)} minutes |
-| src/listen/NowPlaying.tsx:233 | label | Off |
-| src/listen/NowPlaying.tsx:233 | accessibilityLabel | Sleep timer off |
-| src/listen/NowPlaying.tsx:235 | label | ${m} min |
-| src/listen/NowPlaying.tsx:235 | accessibilityLabel | Stop playing after ${m} minutes |
-| src/listen/NowPlaying.tsx:251 | placeholder | Search ${nav.list.length} ${nav.word.one}s |
-| src/listen/NowPlaying.tsx:252 | accessibilityLabel | Search the ${nav.word.one} list |
-| src/listen/NowPlaying.tsx:262 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'} |
-| src/listen/NowPlaying.tsx:291 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? |
-| src/listen/NowPlaying.tsx:303 | accessibilityLabel | Show all ${queue.length} tracks |
+| src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:194 | title | Try again |
+| src/listen/NowPlaying.tsx:203 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:256 | placeholder | Search ${nav.list.length} ${nav.word.one}s |
+| src/listen/NowPlaying.tsx:257 | accessibilityLabel | Search the ${nav.word.one} list |
+| src/listen/NowPlaying.tsx:267 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'} |
+| src/listen/NowPlaying.tsx:296 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? |
+| src/listen/NowPlaying.tsx:308 | accessibilityLabel | Show all ${queue.length} tracks |
 | src/listen/SeekBar.tsx:31 | accessibilityLabel | Position |
 | src/listen/VolumeControl.tsx:24 | label | ${VOLUME_TEXT.button}, ${shown}. ${open ? 'Hide volume controls' : 'Show volume controls'} |
 | src/listen/VolumeControl.tsx:119 | accessibilityLabel | ${VOLUME_TEXT.evenOn}. ${VOLUME_TEXT.evenNote} |

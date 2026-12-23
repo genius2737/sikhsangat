@@ -13,6 +13,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
+import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
@@ -30,6 +31,8 @@ import { isDeadHere } from '@/links/useWebDead';
 
 export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const t = useTheme();
+  const ct = useChrome();
+  const tr = useHeaderTitle();
   const { tt, flag } = useTitles();
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
@@ -72,14 +75,14 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const modeBtn = (label: string, a11y: string, onPress: () => void, checked: boolean) => (
     <Pressable key={label} onPress={onPress} accessibilityRole="radio" accessibilityLabel={a11y} accessibilityState={{ checked }} aria-checked={checked}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: checked ? t.accent : t.onNavySub, backgroundColor: checked ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
-      <Text style={[type.label, { color: checked ? t.onAccent : t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', ct(label)), { color: checked ? t.onAccent : t.onNavy }]}>{ct(label)}</Text>
     </Pressable>
   );
   // A small text button on the navy card (seek steps, the queue).
   const textBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean, active?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled, selected: !!active }} aria-selected={!!active}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
-      <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', ct(label)), { color: active ? t.onAccent : t.onNavy }]}>{ct(label)}</Text>
     </Pressable>
   );
 
@@ -89,7 +92,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
-      <Text style={[type.small, { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{label}</Text>
+      <Text style={[typo('small', ct(label)), { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{ct(label)}</Text>
     </Pressable>
   );
   // An on / off button (Shuffle, Repeat): a switch for screen readers, marigold when on.
@@ -97,17 +100,19 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
     <Pressable key={label} onPress={onPress} accessibilityRole="switch" accessibilityLabel={a11y} accessibilityState={{ checked: onNow }} aria-checked={onNow}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', borderWidth: 1, borderColor: onNow ? t.accent : t.onNavySub, backgroundColor: onNow ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
       <Icon name={label === 'Shuffle' ? 'shuffle' : 'repeat'} size={18} color={onNow ? t.onAccent : t.onNavy} />
-      <Text style={[type.label, { color: onNow ? t.onAccent : t.onNavy }]}>{label}{onNow ? ' on' : ''}</Text>
+      <Text style={[typo('label', ct(label)), { color: onNow ? t.onAccent : t.onNavy }]}>{ct(onNow ? label + ' on' : label)}</Text>
     </Pressable>
   );
 
+  // Amritvela Trust is an organisation's name: kept as written. Sehaj Paath is a screen name, so it follows the top bar.
+  const kindLabel = item.kind === 'amritvela' ? 'Amritvela Trust' : item.kind === 'sehaj' ? tr('Sehaj Paath') : ct(item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : kirtan ? 'Kirtan' : 'Live radio');
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
-        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : item.kind === 'sehaj' ? 'Sehaj Paath' : item.kind === 'amritvela' ? 'Amritvela Trust' : kirtan ? 'Kirtan' : 'Live radio'}</Text>
+        <Text style={[typo('label', kindLabel), { color: t.onNavySub, flex: 1 }]}>{kindLabel}</Text>
         <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
-        <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
+        <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
@@ -137,14 +142,14 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12, alignItems: 'center' }}>
         {phase === 'error' ? (
           <View style={{ gap: 6 }}>
-            <Text style={[type.bodyStrong, { color: t.accent }]}>{phaseLabel.error}</Text>
-            <Text style={[type.body, { color: t.onNavy }]}>{station ? (retrying ? PLAY_TEXT.retrying : PLAY_TEXT.failed) : friendlyError(error, item.kind)}</Text>
-            {error && error !== 'timeout' ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={2}>Details: {error}</Text> : null}
+            <Text style={[typo('bodyStrong', ct(phaseLabel.error)), { color: t.accent }]}>{ct(phaseLabel.error)}</Text>
+            <Text style={[typo('body', ct(PLAY_TEXT.failed)), { color: t.onNavy }]}>{ct(station ? (retrying ? PLAY_TEXT.retrying : PLAY_TEXT.failed) : friendlyError(error, item.kind))}</Text>
+            {error && error !== 'timeout' ? <Text style={[typo('small', ct('Details:')), { color: t.onNavySub }]} numberOfLines={2}>{ct('Details:')} {error}</Text> : null}
           </View>
         ) : (
-          <Text style={[type.label, { color: t.onNavySub, textAlign: 'center' }]}>
-            {sleptAt ? 'Paused by the sleep timer' : phaseLabel[phase]}
-            {stalled ? ' · this is taking a while. A slow connection or a busy stream.' : ''}
+          <Text style={[typo('label', ct(phaseLabel[phase])), { color: t.onNavySub, textAlign: 'center' }]}>
+            {ct(sleptAt ? 'Paused by the sleep timer' : phaseLabel[phase])}
+            {stalled ? ` · ${ct('this is taking a while. A slow connection or a busy stream.')}` : ''}
           </Text>
         )}
       </View>
@@ -155,13 +160,13 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {/* Row 2: Back −10 s, Previous Shabad, Play / Pause (largest, centre), Next Shabad, Forward +10 s. Skipping to
           another track is kept apart from seeking inside this one. The lock screen shows seek back / forward only (expo-audio), never ragi. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan ? 'space-between' : 'center', gap: 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
-        {kirtan ? seekBtn(SEEK_TEXT.back, SEEK_TEXT.backLabel, () => seekBy(-SEEK_SECONDS), duration <= 0) : null}
-        {kirtan || queued ? round('play-skip-back', `Previous ${skip.one}`, prev, false, !queued || (!hasPrev && currentTime <= 3)) : null}
-        {round(phase === 'error' ? 'refresh' : on ? 'pause' : 'play', phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play', toggle, true)}
-        {kirtan || queued ? round('play-skip-forward', `Next ${skip.one}`, next, false, !queued || !hasNext) : null}
-        {kirtan ? seekBtn(SEEK_TEXT.forward, SEEK_TEXT.forwardLabel, () => seekBy(SEEK_SECONDS), duration <= 0) : null}
+        {kirtan ? seekBtn(SEEK_TEXT.back, ct(SEEK_TEXT.backLabel), () => seekBy(-SEEK_SECONDS), duration <= 0) : null}
+        {kirtan || queued ? round('play-skip-back', ct(`Previous ${skip.one}`), prev, false, !queued || (!hasPrev && currentTime <= 3)) : null}
+        {round(phase === 'error' ? 'refresh' : on ? 'pause' : 'play', ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play'), toggle, true)}
+        {kirtan || queued ? round('play-skip-forward', ct(`Next ${skip.one}`), next, false, !queued || !hasNext) : null}
+        {kirtan ? seekBtn(SEEK_TEXT.forward, ct(SEEK_TEXT.forwardLabel), () => seekBy(SEEK_SECONDS), duration <= 0) : null}
       </View>
-      {kirtan && !queued ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>Previous and Next {skip.one}: this was started on its own, with no list.</Text> : null}
+      {kirtan && !queued ? <Text style={[typo('small', ct('Previous and Next {what}: this was started on its own, with no list.', { what: ct(skip.one) })), { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>{ct('Previous and Next {what}: this was started on its own, with no list.', { what: ct(skip.one) })}</Text> : null}
 
       {/* Row 3: Previous Ragi / Next Ragi, in words, so they are never taken for the Shabad skip above. */}
       {ragi.supported ? (
@@ -179,15 +184,15 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {/* Row 4: Shuffle, Repeat and the Queue. Shuffle and Repeat are the same setting as "When this ends" below. */}
       {kirtan ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-          {queued ? toggleBtn('Shuffle', endMode === 'shuffle', `Shuffle ${endMode === 'shuffle' ? 'on' : 'off'}. ${END_TEXT.shuffle.note}`, () => setEndMode(endMode === 'shuffle' ? offTo('shuffle') : 'shuffle')) : null}
-          {toggleBtn('Repeat', endMode === 'repeat', `Repeat this ${skip.one} ${endMode === 'repeat' ? 'on' : 'off'}. ${END_TEXT.repeat.note}`, () => setEndMode(endMode === 'repeat' ? (queued ? offTo('repeat') : 'stop') : 'repeat'))}
-          {queued ? textBtn(showQueue ? 'Hide queue' : `Queue (${pos >= 0 ? `${pos + 1} of ` : ''}${queue.length})`, showQueue ? 'Hide the list of tracks' : `Show the ${queue.length} tracks in this list to pick one`, () => setShowQueue(!showQueue), false, showQueue) : null}
+          {queued ? toggleBtn('Shuffle', endMode === 'shuffle', `${ct(endMode === 'shuffle' ? 'Shuffle on' : 'Shuffle off')}. ${ct(END_TEXT.shuffle.note)}`, () => setEndMode(endMode === 'shuffle' ? offTo('shuffle') : 'shuffle')) : null}
+          {toggleBtn('Repeat', endMode === 'repeat', `${ct(endMode === 'repeat' ? 'Repeat this {what} on' : 'Repeat this {what} off', { what: ct(skip.one) })}. ${ct(END_TEXT.repeat.note)}`, () => setEndMode(endMode === 'repeat' ? (queued ? offTo('repeat') : 'stop') : 'repeat'))}
+          {queued ? textBtn(showQueue ? ct('Hide queue') : pos >= 0 ? ct('Queue ({pos} of {total})', { pos: pos + 1, total: queue.length }) : ct('Queue ({total})', { total: queue.length }), showQueue ? ct('Hide the list of tracks') : ct('Show the {n} tracks in this list to pick one', { n: queue.length }), () => setShowQueue(!showQueue), false, showQueue) : null}
         </View>
       ) : null}
       {kirtan && queued && showQueue ? <QueueList queue={queue} currentKey={item.key} onPick={playAt} /> : null}
       {note ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{note}</Text> : null}
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
-      {phase === 'error' && queued && hasNext ? <Button title="Play next track" tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
+      {phase === 'error' && queued && hasNext ? <Button title={ct('Play next track')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
       {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj' || item.kind === 'amritvela') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {station ? (
@@ -195,10 +200,10 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
           <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
           {siteLink ? (
-          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${shown}`}
+          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${ct(PLAY_TEXT.openOnSite)}: ${shown}`}
             style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub }}>
             <Icon name="open-outline" size={16} color={t.onNavy} />
-            <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
+            <Text style={[typo('label', ct(PLAY_TEXT.openOnSite)), { color: t.onNavy }]}>{ct(PLAY_TEXT.openOnSite)}</Text>
           </Pressable>
           ) : null}
         </View>
@@ -210,15 +215,15 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
 
       {kirtan ? (
         <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>
-          <Text style={[type.label, { color: t.onNavy, marginBottom: 10 }]}>When this ends</Text>
+          <Text style={[typo('label', ct('When this ends')), { color: t.onNavy, marginBottom: 10 }]}>{ct('When this ends')}</Text>
           {/* One choice, shown as radio buttons. A single track (no list) can only repeat or stop. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
             {(queued ? (repeatAll ? END_MODES_ALL : END_MODES) : (['repeat', 'stop'] as const)).map((m) => {
               const sel = queued ? endMode === m : (m === 'repeat') === (endMode === 'repeat');
-              return modeBtn(END_TEXT[m].label, `When this ends: ${END_TEXT[m].label}. ${END_TEXT[m].note}`, () => setEndMode(m), sel);
+              return modeBtn(END_TEXT[m].label, `${ct('When this ends')}: ${ct(END_TEXT[m].label)}. ${ct(END_TEXT[m].note)}`, () => setEndMode(m), sel);
             })}
           </View>
-          <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>{queued || endMode === 'repeat' ? END_TEXT[endMode].note : END_TEXT.stop.note}</Text>
+          <Text style={[typo('small', ct(END_TEXT.stop.note)), { color: t.onNavySub, marginTop: 8 }]}>{ct(queued || endMode === 'repeat' ? END_TEXT[endMode].note : END_TEXT.stop.note)}</Text>
           {ragi.supported ? <Text style={[type.small, { color: t.onNavySub, marginTop: 4 }]}>Next {ragi.word.cap} starts that {ragi.word.one}’s recordings as the list; this choice then applies to them.</Text> : null}
         </View>
       ) : null}
@@ -226,13 +231,13 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
           <Icon name="moon-outline" size={16} color={t.accent} />
-          <Text style={[type.label, { color: t.onNavy, flex: 1 }]}>Sleep timer</Text>
-          {sleepEndsAt != null ? <Text style={[type.label, { color: t.onNavySub }]} accessibilityLabel={`Stops in ${Math.ceil(sleepLeft / 60000)} minutes`}>Stops in {formatRemaining(sleepLeft)}</Text> : null}
+          <Text style={[typo('label', ct('Sleep timer')), { color: t.onNavy, flex: 1 }]}>{ct('Sleep timer')}</Text>
+          {sleepEndsAt != null ? <Text style={[typo('label', ct('Stops in {time}')), { color: t.onNavySub }]} accessibilityLabel={ct('Stops in {n} minutes', { n: Math.ceil(sleepLeft / 60000) })}>{ct('Stops in {time}', { time: formatRemaining(sleepLeft) })}</Text> : null}
         </View>
         <Row gap={8}>
-          <Pill label="Off" active={sleepEndsAt == null} onPress={() => setSleep(null)} accessibilityLabel="Sleep timer off" />
+          <Pill label={ct('Off')} active={sleepEndsAt == null} onPress={() => setSleep(null)} accessibilityLabel={ct('Sleep timer off')} />
           {SLEEP_MINUTES.map((m) => (
-            <Pill key={m} label={`${m} min`} active={sleepMinutes === m} onPress={() => setSleep(m)} accessibilityLabel={`Stop playing after ${m} minutes`} />
+            <Pill key={m} label={ct('{n} min', { n: m })} active={sleepMinutes === m} onPress={() => setSleep(m)} accessibilityLabel={ct('Stop playing after {n} minutes', { n: m })} />
           ))}
         </Row>
       </View>

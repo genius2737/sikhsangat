@@ -9,6 +9,7 @@ import { MIN_TOUCH, typo, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
@@ -18,6 +19,7 @@ import { isDeadHere } from '@/links/useWebDead';
 
 export default function MiniPlayer() {
   const t = useTheme();
+  const ct = useChrome();
   const { item, phase, toggle, stop, retry } = useListen();
   const { visible, bottom } = useMiniPlayerPlacement();
   const { on: featureOn } = useContent();
@@ -37,7 +39,7 @@ export default function MiniPlayer() {
   const station = !!item.report && !!item.page;
   // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
   const siteLink = station && !isDeadHere(item.page);
-  const line = phase === 'error' ? "Couldn't play · tap to retry" : station && phase === 'playing' ? item.credit || phaseLabel[phase] : phase === 'paused' ? subtitle(item) : phaseLabel[phase];
+  const line = phase === 'error' ? ct("Couldn't play · tap to retry") : station && phase === 'playing' ? item.credit || ct(phaseLabel[phase]) : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
   // Stations play from the Listen tab or the Radio screen; the bar opens whichever the app shows.
   const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : item.kind === 'sehaj' ? '/sehaj-paath' : item.kind === 'amritvela' ? '/amritvela' : station && !featureOn('listen') ? '/radio' : '/listen';
   return (
@@ -56,7 +58,7 @@ export default function MiniPlayer() {
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"
-          accessibilityLabel={`${shown}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] || 'paused'}. Open player`}
+          accessibilityLabel={ct('{title}, {state}. Open player', { title: shown, state: phase === 'error' ? ct("couldn't play, retry") : ct(phaseLabel[phase] || 'paused') })}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}
         >
           <View style={{ width: 40, height: 40, borderRadius: radius.chip, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
@@ -71,7 +73,7 @@ export default function MiniPlayer() {
         <Pressable
           onPress={toggle}
           accessibilityRole="button"
-          accessibilityLabel={phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play'}
+          accessibilityLabel={ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}
           hitSlop={4}
           style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}
         >
@@ -80,11 +82,11 @@ export default function MiniPlayer() {
         {station ? null : <SeekTen />}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         {siteLink ? (
-          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${ct(PLAY_TEXT.openOnSite)}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="open-outline" size={20} color={t.onNavySub} />
           </Pressable>
         ) : null}
-        <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
