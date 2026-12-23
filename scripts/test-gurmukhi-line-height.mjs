@@ -182,6 +182,13 @@ export function scan(src, types, helpers = new Set()) {
       }
     }
   }
+  // GText (src/ui.tsx) sets GURMUKHI_LINE(size) itself; a style that overrides it with a smaller number cuts the signs.
+  for (const m of src.matchAll(/<GText\b[^>]*?\bsize=\{(\d+(?:\.\d+)?)\}[^>]*?\blineHeight:\s*(\d+(?:\.\d+)?)/g)) {
+    const ln = lineOf(m.index);
+    if (exempt(ln)) continue;
+    const fs = Number(m[1]), lh = Number(m[2]);
+    if (lh < RATIO * fs) problems.push({ line: ln, why: `GText size ${fs} with lineHeight ${lh}, below 1.9 x ${fs}; leave the line height to GText` });
+  }
   return problems;
 }
 
@@ -244,6 +251,8 @@ if (isMain) {
   assert.equal(t(`<Text numberOfLines={1} style={[type.small, { color: c, lineHeight: g ? GURMUKHI_LINE(14) : 20 }]}>{a}<Text style={{ fontFamily: fonts.gurmukhi }}>{g}</Text></Text>`), 0, 'lets the span pass when the outer line makes room');
   assert.equal(t(`<Text style={[type.small, { color: c }]}>{a}<Text style={{ fontFamily: fonts.gurmukhi }}>{g}</Text></Text>`), 0, 'a span in a Text that wraps is not cut');
   assert.equal(t(`<Text numberOfLines={1} style={type.small}>{a}</Text><Text style={{ fontFamily: fonts.gurmukhi }}>{g}</Text>`), 0, 'a closed Text before it is not its parent');
+  assert.equal(t(`<GText size={20} style={{ color: fg, lineHeight: 28 }}>x</GText>`), 1, 'catches a GText whose own line height is overridden too small');
+  assert.equal(t(`<GText size={20} style={{ color: fg }}>x</GText>`), 0, 'a GText left to its own line height passes');
   console.log('ok  : the scanner catches short Gurmukhi lines and lets good ones pass');
 
   const files = ['app', 'src'].flatMap((d) => walk(d));

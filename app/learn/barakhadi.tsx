@@ -64,7 +64,7 @@ export default function Barakhadi() {
         ) : q ? (
           <>
             <P muted>Question {at + 1} of {round.length}. How does this sound?</P>
-            <View style={{ alignItems: 'center', marginVertical: 12 }} accessibilityLabel={`Syllable ${q.text}`}><GText size={110} style={{ lineHeight: 150 }}>{q.text}</GText></View>
+            <View style={{ alignItems: 'center', marginVertical: 12 }} accessibilityLabel={`Syllable ${q.text}`}><GText size={110}>{q.text}</GText></View>
             {q.options.map((o) => {
               const right = chosen && isRight(q, o), wrong = chosen === o && !right;
               return (
@@ -89,7 +89,7 @@ export default function Barakhadi() {
       {detail ? (
         <Card>
           <View style={{ alignItems: 'center' }}>
-            <GText size={120} style={{ lineHeight: 160 }}>{detail.text}</GText>
+            <GText size={120}>{detail.text}</GText>
             <Text style={[type.display, { color: t.ink }]}>{detail.roman}</Text>
             <P muted>{COLUMNS.find((c) => c.name === detail.vowel)!.name} ({detail.vowel === 'mukta' ? 'no sign' : COLUMNS.find((c) => c.name === detail.vowel)!.sign})</P>
           </View>
