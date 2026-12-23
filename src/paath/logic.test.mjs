@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  BANI_NAMES, baniFolders, baniTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
+  BANI_NAMES, baniFolders, baniTitle, readerTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId, shownFolders,
 } from './logic.ts';
@@ -19,6 +19,19 @@ const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 
 const item = (over = {}) => ({ id: 'a', baniId: 2, title: 'Japji Sahib', artist: 'Chardikala Jatha', language: 'pa', url: 'https://play.sikhnet.com/track/japji-sahib-0', credit: 'SikhNet Play', lineTimes: [], ...over });
+
+test('the bani reader is titled by the link, else by the bani, never only "Bani" for a known bani', () => {
+  assert.equal(readerTitle('Japji Sahib', '2'), 'Japji Sahib');
+  assert.equal(readerTitle(undefined, '2'), 'Japji Sahib', 'Gutkas opens a bani with no title');
+  assert.equal(readerTitle('', '21'), 'Rehras Sahib');
+  assert.equal(readerTitle(['Anand Sahib', 'x'], '10'), 'Anand Sahib', 'a title given twice: the first');
+  assert.equal(readerTitle(undefined, ['23', '2']), 'Kirtan Sohila');
+  assert.equal(readerTitle(undefined, 'abc'), 'Bani');
+  assert.equal(readerTitle(undefined, '99999'), 'Bani');
+  const screen = read('../../app/bani/[id].tsx');
+  assert.match(screen, /title: readerTitle\(title, one\)/);
+  assert.match(screen, /<BaniView id=\{one\} \/>/);
+});
 
 test('Nitnem ids and order are the same as src/data/nitnem.ts', () => {
   // The NITNEM list only: ARDAS (feat_nitnem_ardas) is kept apart in the same file on purpose.
