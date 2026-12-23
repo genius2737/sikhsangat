@@ -72,7 +72,7 @@ function Nitnem() {
             const key = keyOf(b);
             const pos = rs.pos[key];
             const pct = pos && !pos.done ? fraction(pos) : 0;
-            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : b.title} progress={pct}
+            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : b.title} when={ct(b.when)} progress={pct}
               status={readToday(rs, key) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b)} />;
           }) : <ArchGrid>
             {NITNEM.filter((b) => b.when === when).map((b) => {

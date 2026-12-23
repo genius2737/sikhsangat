@@ -20,15 +20,16 @@ export function NitnemHero({ title, count, total, onStart }: { title: string; co
   );
 }
 
-// `title` is left out when the Gurmukhi name is the only one wanted (Punjabi).
-export function NitnemRow({ n, gurmukhi, title, status, progress, onPress }: { n: number; gurmukhi?: string; title?: string; status: string; progress: number; onPress: () => void }) {
+// `title` is left out when the Gurmukhi name is the only one wanted (Punjabi). `when` (Morning, Evening, Night, already
+// in the app language) is spoken after the name, as on the Nitnem tiles.
+export function NitnemRow({ n, gurmukhi, title, when, status, progress, onPress }: { n: number; gurmukhi?: string; title?: string; when?: string; status: string; progress: number; onPress: () => void }) {
   const t = useTheme();
   const ct = useChrome();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${title ?? gurmukhi}${status ? ', ' + status : ''}`}
+      accessibilityLabel={`${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''}`}
       style={({ pressed }) => [raised(t), { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: MIN_TOUCH + 28, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 }, pressed && { backgroundColor: t.sand }]}
     >
       <View style={{ width: 36, height: 36, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>

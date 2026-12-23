@@ -29,8 +29,7 @@ function runOtherTests() {
   return failed.length > 0;
 }
 (async () => {
-  // Wait for the server to answer (up to 15 s), not a fixed 1.2 s: a busy PC starts it later.
-  for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(base + '/api/content'); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
+  await waitUp(base);
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'on' && r.j.config.feat_speeches === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
   ok(r.j.config.accent === '#E3C06E', 'default accent is the design soft gold');
   const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names', 'gurmukhi', 'listen', 'radio', 'library'], defOff = ['calendar', 'games', 'familytree'];
