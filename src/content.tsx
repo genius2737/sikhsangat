@@ -81,6 +81,7 @@ const DEFAULT_CONFIG: Config = {
   feat_sing_log: 'on', // Practice log in kirtan karaoke: your tune-guide and turns sessions, kept on this phone only
   feat_resume_listening: 'on', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
+  feat_harm_tutor_core: 'off', // Learn Harmonium: typing-tutor engine and lesson plan (src/harmonium/tutor), logic and tests only, no screen yet
   feat_harm_course: 'on', // Learn Harmonium: a 30-day course, one short lesson a day, each opens after the one before (src/harmcourse); needs Learn Harmonium
   feat_harm_game: 'on', // Learn Harmonium: the falling notes timing game (alankars and shabad lines, six speeds, score and best record on the phone); needs Learn Harmonium
   feat_harm_home: 'off', // Learn Harmonium home: progress, tutor tip, entries to the other Learn Harmonium parts, daily reminder, Punjabi and Hindi
