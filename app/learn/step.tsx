@@ -3,7 +3,8 @@ import { ScrollTop } from '@/scrollTop';
 import { Platform, ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FavButton } from '@/favourites/FavSheet';
-import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type } from '@/ui';
+import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type, typo } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useCoursePath, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { GameButton, HearIt, LText } from '@/learn/components';
@@ -22,6 +23,7 @@ export default function StepScreen() {
 }
 
 function Step() {
+  const ct = useChrome();
   const { n: raw } = useLocalSearchParams<{ n?: string }>();
   const d = useCourseData();
   const steps = d.steps;
@@ -55,7 +57,8 @@ function Step() {
   const questions = useMemo(() => (phase === 'check' ? stepCheck(d, index, x, Math.random, course, today) : []), [phase, attempt, d, index, x]);
   const games = useMemo(() => courseGames(index, d, x), [index, d, x]);
   const s = x.textScale;
-  const title = `Step ${index + 1}: ${step.title}`;
+  // The page's own text (its title, big letters, body lines and new words) is lesson content and stays as it is.
+  const title = ct('Step {n}: {title}', { n: index + 1, title: ct(step.title) });
   if (!ready || page == null) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }}><Stack.Screen options={{ title }} /></ScrollView>;
 
   const open = stepOpen(course, steps, index);
@@ -64,34 +67,50 @@ function Step() {
   const pg = pages[page];
   const long = pg?.big ? Array.from(pg.big).length > 12 : false;
 
+  const openLine = ct('This step opens when you pass the quick check in step {n}.', { n: index });
+  const gamesLine = ct('These games only use what you have learned up to step {n}.', { n: index + 1 });
+  const stepLine = `${ct('Step {n} of {total}', { n: index + 1, total: steps.length })}${passed ? ` · ${ct('passed')}` : ''}`;
+  const pageLine = ct('Page {n} of {total}', { n: page + 1, total: pages.length });
+  const repeatLine = ct('Repeat goes back to the first page of this step.') + (pages[0].say && canHear(pages[0].say) ? ` ${ct('It says the page again.')}` : '');
+  const newWords = ct('New words');
+  const noVoice =ct('This phone has no Punjabi voice yet');
+  const hindiVoice = ct('Until it has one, a Hindi computer voice reads the sounds Hindi shares with Punjabi: close, but not exact. The tonal letters (ਘ ਝ ਢ ਧ ਭ) are left for a recording.');
+  const hindiNow = recorded && !!pg?.say && sound.source(pg.say).kind === 'hindi';
+  const android = Platform.OS === 'android';
+  const voiceHelp = hindiNow
+    ? (android ? ct("For the real Punjabi sound you can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again.")
+      : ct('For the real Punjabi sound, ask a Punjabi reader to say the letters with you.'))
+    : (android ? ct("So the sounds are written in English letters. You can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. It is a computer voice, so check Gurbani with a Giani or teacher.")
+      : ct('So the sounds are written in English letters. This device has no Punjabi text-to-speech voice, so ask a Punjabi reader to say the letters with you.'));
   const gameList = (
     <View style={{ gap: 10 }}>
       {games.length ? games.map((g) => {
         const info = GAMES.find((y) => y.id === g)!;
-        return <GameButton key={g} title={`${info.title}: ${info.about}`} icon="game-controller-outline" onPress={() => router.push(`/learn/play?step=${index}&game=${g}`)} x={x} />;
-      }) : <LText x={x} muted>Games start after the first letters, in the next step.</LText>}
+        return <GameButton key={g} title={`${ct(info.title)}: ${ct(info.about)}`} icon="game-controller-outline" onPress={() => router.push(`/learn/play?step=${index}&game=${g}`)} x={x} />;
+      }) : <LText x={x} muted>{ct('Games start after the first letters, in the next step.')}</LText>}
     </View>
   );
 
+  const playWord = ct('Play a game');
   const result = (results: RoundResult[]) => {
     const r = checkResult(results, index);
     const last = index === steps.length - 1;
     return (
       <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12, gap: 12 }}>
-        <LText x={x} muted center>Quick check</LText>
+        <LText x={x} muted center>{ct('Quick check')}</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{r.right} / {r.total}</Text>
         <LText x={x} center bold>
-          {r.passed ? (last ? 'Well done. You have finished the course.' : `Step ${index + 1} passed. Step ${index + 2} is open.`) : 'Not yet. Read the step again, then try the check once more. There is no limit.'}
+          {r.passed ? (last ? ct('Well done. You have finished the course.') : ct('Step {n} passed. Step {next} is open.', { n: index + 1, next: index + 2 })) : ct('Not yet. Read the step again, then try the check once more. There is no limit.')}
         </LText>
-        {r.passed ? null : <LText x={x} center muted>{`To pass, get ${Math.ceil(r.total * 0.75)} of ${r.total} right at the first try.`}</LText>}
+        {r.passed ? null : <LText x={x} center muted>{ct('To pass, get {need} of {total} right at the first try.', { need: Math.ceil(r.total * 0.75), total: r.total })}</LText>}
         <MissedCard step={index} scale={s} />
-        <Text accessibilityRole="header" style={[type.heading, { color: look.ink, fontSize: 18 * s, marginTop: 6 }]}>Play a game</Text>
+        <Text accessibilityRole="header" style={[typo('heading', playWord, 18 * s), { color: look.ink, marginTop: 6 }]}>{playWord}</Text>
         {gameList}
         <View style={{ gap: 10, marginTop: 6 }}>
-          {r.passed && !last ? <GameButton title={`Next: step ${index + 2}`} icon="arrow-forward" tone="primary" onPress={() => router.replace(`/learn/step?n=${index + 1}`)} x={x} /> : null}
-          {r.passed ? null : <GameButton title="Try the check again" icon="refresh" tone="primary" onPress={() => setAttempt((a) => a + 1)} x={x} />}
-          <GameButton title="Repeat the lesson" icon="book-outline" onPress={() => { go(0); setPhase('pages'); }} x={x} />
-          <GameButton title="All steps" onPress={() => router.replace('/learn/course')} x={x} />
+          {r.passed && !last ? <GameButton title={ct('Next: step {n}', { n: index + 2 })} icon="arrow-forward" tone="primary" onPress={() => router.replace(`/learn/step?n=${index + 1}`)} x={x} /> : null}
+          {r.passed ? null : <GameButton title={ct('Try the check again')} icon="refresh" tone="primary" onPress={() => setAttempt((a) => a + 1)} x={x} />}
+          <GameButton title={ct('Repeat the lesson')} icon="book-outline" onPress={() => { go(0); setPhase('pages'); }} x={x} />
+          <GameButton title={ct('All steps')} onPress={() => router.replace('/learn/course')} x={x} />
         </View>
       </View>
     );
@@ -101,12 +120,12 @@ function Step() {
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title, headerRight: () => <FavButton item={{ key: `lesson:${index}`, title }} /> }} />
       {!open ? (
-        <View style={{ gap: 12 }}><P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>This step opens when you pass the quick check in step {index}.</P><GameButton title="Go to step 1 of the course" onPress={() => router.replace('/learn/course')} x={x} /></View>
+        <View style={{ gap: 12 }}><P style={typo('body', openLine, 16 * s, 24 * s)}>{openLine}</P><GameButton title={ct('Go to step 1 of the course')} onPress={() => router.replace('/learn/course')} x={x} /></View>
       ) : phase === 'check' ? (
         <ScrollTop.Provider value={toTop}>
         <Round
           key={attempt}
-          name={`Step ${index + 1} quick check`}
+          name={ct('Step {n} quick check', { n: index + 1 })}
           questions={questions}
           x={x}
           speech={speech}
@@ -115,7 +134,7 @@ function Step() {
           onAnswer={answer}
           onFinish={(r) => finish(index, r)}
           onExit={() => setPhase('pages')}
-          exitLabel="Back to the lesson"
+          exitLabel={ct('Back to the lesson')}
           finishView={result}
           stopwatch={false}
           screenReader={screenReader}
@@ -124,16 +143,16 @@ function Step() {
         </ScrollTop.Provider>
       ) : phase === 'games' ? (
         <View style={{ gap: 12 }}>
-          <Text accessibilityRole="header" style={[type.title, { color: look.ink, fontSize: 22 * s, lineHeight: 30 * s }]}>Play a game</Text>
-          <LText x={x} muted>These games only use what you have learned up to step {index + 1}.</LText>
+          <Text accessibilityRole="header" style={[typo('title', playWord, 22 * s, 30 * s), { color: look.ink }]}>{playWord}</Text>
+          <LText x={x} muted>{gamesLine}</LText>
           {gameList}
-          <GameButton title="Back to the lesson" onPress={() => setPhase('pages')} x={x} />
+          <GameButton title={ct('Back to the lesson')} onPress={() => setPhase('pages')} x={x} />
         </View>
       ) : (
         <View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <LText x={x} muted>Step {index + 1} of {steps.length}{passed ? ' · passed' : ''}</LText>
-            <LText x={x} muted>Page {page + 1} of {pages.length}</LText>
+            <LText x={x} muted>{stepLine}</LText>
+            <LText x={x} muted>{pageLine}</LText>
           </View>
           <View style={{ marginBottom: 14 }}><ProgressBar value={(page + 1) / pages.length} /></View>
           <View style={{ gap: 10, paddingBottom: 14, borderBottomWidth: look.border, borderBottomColor: look.line }}>
@@ -145,19 +164,15 @@ function Step() {
             {pg.say ? <View style={{ alignItems: 'center' }}>{recorded ? <SpeakRow sound={sound} text={pg.say} name={pg.title} center rate={x.speechRate} scale={s} /> : <HearIt text={pg.say} speech={speech} x={x} />}</View> : null}
             {path.on && pg.say && speech.checked && !speech.available && !(recorded && (sound.state === 'loading' || sound.source(pg.say).kind === 'recording')) && page === pages.findIndex((p) => p.say) ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 4 }}>
-                <Text style={[type.bodyStrong, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>This phone has no Punjabi voice yet</Text>
-                {recorded && sound.source(pg.say).kind === 'hindi' ? <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>Until it has one, a Hindi computer voice reads the sounds Hindi shares with Punjabi: close, but not exact. The tonal letters (ਘ ਝ ਢ ਧ ਭ) are left for a recording.</Text> : null}
-                <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>{recorded && sound.source(pg.say).kind === 'hindi' ? (Platform.OS === 'android'
-                  ? "For the real Punjabi sound you can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again."
-                  : 'For the real Punjabi sound, ask a Punjabi reader to say the letters with you.') : Platform.OS === 'android'
-                  ? "So the sounds are written in English letters. You can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. It is a computer voice, so check Gurbani with a Giani or teacher."
-                  : 'So the sounds are written in English letters. This device has no Punjabi text-to-speech voice, so ask a Punjabi reader to say the letters with you.'}</Text>
+                <Text style={[typo('bodyStrong', noVoice, 15 * s, 22 * s), { color: look.ink }]}>{noVoice}</Text>
+                {recorded && sound.source(pg.say).kind === 'hindi' ? <Text style={[typo('body', hindiVoice, 15 * s, 22 * s), { color: look.ink }]}>{hindiVoice}</Text> : null}
+                <Text style={[typo('body', voiceHelp, 15 * s, 22 * s), { color: look.ink }]}>{voiceHelp}</Text>
               </View>
             ) : null}
             {pg.body.map((line, i) => <Text key={i} style={{ fontFamily: /[਀-੿]/.test(line) ? fonts.gurmukhi : fonts.body, color: look.ink, fontSize: 18 * s, lineHeight: /[\u0A00-\u0A7F]/.test(line) ? GURMUKHI_LINE(18 * s) : 28 * s }}>{line}</Text>)}
             {pg.terms?.length ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 6 }}>
-                <Text accessibilityRole="header" style={[type.bodyStrong, { color: look.ink, fontSize: 16 * s }]}>New words</Text>
+                <Text accessibilityRole="header" style={[typo('bodyStrong', newWords, 16 * s), { color: look.ink }]}>{newWords}</Text>
                 {pg.terms.map((term) => (
                   <Text key={term.term} style={[type.body, { color: look.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>
                     <Text style={{ fontFamily: fonts.bold }}>{term.term}</Text>: {term.meaning}
@@ -168,16 +183,16 @@ function Step() {
           </View>
           <LearnPageVoice step={step} index={page} page={pg} last={page === pages.length - 1} scale={s} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-            <View style={{ flex: 1 }}><GameButton title="Back" icon="arrow-back" onPress={() => (page === 0 ? router.back() : go(page - 1))} x={x} /></View>
-            <View style={{ flex: 1 }}><GameButton title="Repeat" icon="refresh" onPress={() => { go(0); if (pages[0].say) { if (canHear(pages[0].say) && recorded) sound.play(pages[0].say, 'normal', x.speechRate); else speech.speak(pages[0].say); } }} x={x} disabled={page === 0 && !(pages[0].say && canHear(pages[0].say))} /></View>
+            <View style={{ flex: 1 }}><GameButton title={ct('Back')} icon="arrow-back" onPress={() => (page === 0 ? router.back() : go(page - 1))} x={x} /></View>
+            <View style={{ flex: 1 }}><GameButton title={ct('Repeat')} icon="refresh" onPress={() => { go(0); if (pages[0].say) { if (canHear(pages[0].say) && recorded) sound.play(pages[0].say, 'normal', x.speechRate); else speech.speak(pages[0].say); } }} x={x} disabled={page === 0 && !(pages[0].say && canHear(pages[0].say))} /></View>
           </View>
           <View style={{ marginTop: 10 }}>
             {page < pages.length - 1
-              ? <GameButton title="Next" icon="arrow-forward" tone="primary" onPress={() => { go(page + 1); toTop(); }} x={x} />
-              : <GameButton title={passed ? 'Take the quick check again' : 'Start the quick check'} icon="checkmark-circle-outline" tone="primary" onPress={() => { sound.stop(); setAttempt((a) => a + 1); setPhase('check'); }} x={x} />}
+              ? <GameButton title={ct('Next page')} icon="arrow-forward" tone="primary" onPress={() => { go(page + 1); toTop(); }} x={x} />
+              : <GameButton title={passed ? ct('Take the quick check again') : ct('Start the quick check')} icon="checkmark-circle-outline" tone="primary" onPress={() => { sound.stop(); setAttempt((a) => a + 1); setPhase('check'); }} x={x} />}
           </View>
-          <LText x={x} muted style={{ marginTop: 8, fontSize: 14 * s }}>Repeat goes back to the first page of this step{pages[0].say && canHear(pages[0].say) ? ' and says it again' : ''}.</LText>
-          {passed && games.length ? <View style={{ marginTop: 10 }}><GameButton title="Play a game" icon="game-controller-outline" tone="accent" onPress={() => setPhase('games')} x={x} /></View> : null}
+          <LText x={x} muted style={{ marginTop: 8, fontSize: 14 * s }}>{repeatLine}</LText>
+          {passed && games.length ? <View style={{ marginTop: 10 }}><GameButton title={playWord} icon="game-controller-outline" tone="accent" onPress={() => setPhase('games')} x={x} /></View> : null}
         </View>
       )}
     </ScrollView>
