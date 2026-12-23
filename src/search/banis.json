@@ -1,5 +1,5 @@
 {
- "_note": "GET https://api.banidb.com/v2/banis names and baniInfo.source.sourceId, 2026-11-20. Names only.",
+ "_note": "GET https://api.banidb.com/v2/banis names and baniInfo.source.sourceId, 2026-12-22. Names only.",
  "banis": [
   {
    "id": 1,
@@ -71,7 +71,7 @@
    "gurmukhi": "ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ",
    "en": "benatee chauapiee saahib",
    "hi": "बेनती चौपई साहिब",
-   "source": null
+   "source": "D"
   },
   {
    "id": 10,

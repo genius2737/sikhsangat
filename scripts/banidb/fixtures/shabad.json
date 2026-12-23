@@ -1,0 +1,251 @@
+{
+ "_saved": "2026-12-22 from https://api.banidb.com/v2 by scripts/banidb/verify.mjs --save (trimmed: lists cut to the first few items)",
+ "shabadInfo": {
+  "shabadId": 2434,
+  "shabadName": 27892,
+  "pageNo": 645,
+  "source": {
+   "sourceId": "G",
+   "gurmukhi": "sRI gurU gRMQ swihb jI",
+   "unicode": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+   "english": "Sri Guru Granth Sahib Ji",
+   "pageNo": 645
+  },
+  "raag": {
+   "raagId": 13,
+   "gurmukhi": "rwgu soriT",
+   "unicode": "ਰਾਗੁ ਸੋਰਠਿ",
+   "english": "Raag Sorath",
+   "raagWithPage": "Sorath (595-659)"
+  },
+  "writer": {
+   "writerId": 3,
+   "gurmukhi": "mÚ 3",
+   "unicode": null,
+   "english": "Guru Amar Daas Ji"
+  }
+ },
+ "count": 5,
+ "navigation": {
+  "previous": 2433,
+  "next": 2435
+ },
+ "verses": [
+  {
+   "verseId": 27891,
+   "shabadId": 2434,
+   "verse": {
+    "gurmukhi": "sloku mÚ 3 ]",
+    "unicode": "ਸਲੋਕੁ ਮਃ ੩ ॥"
+   },
+   "larivaar": {
+    "gurmukhi": "slokumÚ3]",
+    "unicode": "ਸਲੋਕੁਮਃ੩॥"
+   },
+   "translation": {
+    "en": {
+     "bdb": "Shalok, Third Mehla:",
+     "ms": "Slok 3rd Guru.",
+     "ssk": "Salok, Third Mehl:"
+    },
+    "pu": {
+     "ss": {
+      "gurmukhi": null,
+      "unicode": null
+     },
+     "ft": {
+      "gurmukhi": "",
+      "unicode": ""
+     },
+     "bdb": {
+      "gurmukhi": null,
+      "unicode": null
+     },
+     "ms": {
+      "gurmukhi": "slok qIjI pwiqSwhI[",
+      "unicode": "ਸਲੋਕ ਤੀਜੀ ਪਾਤਿਸ਼ਾਹੀ।"
+     },
+     "ghs": {
+      "gurmukhi": "slok m: 3",
+      "unicode": "ਸਲੋਕ ਮ: ੩"
+     }
+    },
+    "es": {
+     "sn": "Shlok, Mejl Guru Amar Das, Tercer Canal Divino."
+    },
+    "hi": {
+     "ss": "",
+     "sts": "श्लोक महला ३॥"
+    }
+   },
+   "transliteration": {
+    "english": "salok mahalaa teejaa ||",
+    "hindi": "सलोकु म: ३ ॥",
+    "en": "salok mahalaa teejaa ||",
+    "hi": "सलोकु म: ३ ॥",
+    "ipa": "səlɔk mahalaa t̪id͡ʒɑ.",
+    "ur": "سلوک مÚ ۳ ۔۔"
+   },
+   "pageNo": 645,
+   "lineNo": 6,
+   "updated": "2026-12-10 18:09:29",
+   "visraam": {
+    "sttm2": [],
+    "sttm": [],
+    "igurbani": []
+   }
+  },
+  {
+   "verseId": 27892,
+   "shabadId": 2434,
+   "verse": {
+    "gurmukhi": "siqgur qy jo muh iPry sy bDy duK shwih ]",
+    "unicode": "ਸਤਿਗੁਰ ਤੇ ਜੋ ਮੁਹ ਫਿਰੇ ਸੇ ਬਧੇ ਦੁਖ ਸਹਾਹਿ ॥"
+   },
+   "larivaar": {
+    "gurmukhi": "siqgurqyjomuhiPrysybDyduKshwih]",
+    "unicode": "ਸਤਿਗੁਰਤੇਜੋਮੁਹਫਿਰੇਸੇਬਧੇਦੁਖਸਹਾਹਿ॥"
+   },
+   "translation": {
+    "en": {
+     "ms": "They, who turn their face away from the True Guru, suffer sorrow tied down.",
+     "bdb": "Those who turn their faces away from the True Guru, suffer in sorrow and bondage.",
+     "ssk": "Those who turn their faces away from the True Guru, suffer in sorrow and bondage."
+    },
+    "pu": {
+     "ft": {
+      "gurmukhi": "jo siqguroN sy muK Pyrqy hYN, so bWDy hUey jmoN ky duKoN ko shwrqy hYN]",
+      "unicode": "ਜੋ ਸਤਿਗੁਰੋਂ ਸੇ ਮੁਖ ਫੇਰਤੇ ਹੈਂ, ਸੋ ਬਾਂਧੇ ਹੂਏ ਜਮੋਂ ਕੇ ਦੁਖੋਂ ਕੋ ਸਹਾਰਤੇ ਹੈਂ॥"
+     },
+     "ms": {
+      "gurmukhi": "ijhVy s¤cy gurW v¤loN mUMh moVdy hn, auh nrVy hoey kSt auTwauNdy hn[",
+      "unicode": "ਜਿਹੜੇ ਸੱਚੇ ਗੁਰਾਂ ਵੱਲੋਂ ਮੂੰਹ ਮੋੜਦੇ ਹਨ, ਉਹ ਨਰੜੇ ਹੋਏ ਕਸ਼ਟ ਉਠਾਉਂਦੇ ਹਨ।"
+     },
+     "ss": {
+      "gurmukhi": "jo mnu`K siqgurU vloN mnmuK hn, auh (AMq ƒ) b`Dy duK sihMdy hn",
+      "unicode": "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਵਲੋਂ ਮਨਮੁਖ ਹਨ, ਉਹ (ਅੰਤ ਨੂੰ) ਬੱਧੇ ਦੁਖ ਸਹਿੰਦੇ ਹਨ"
+     },
+     "bdb": {
+      "gurmukhi": "jo mnu`K siqgurU vloN mnmuK hn, auh (AMq ƒ) b`Dy duK sihMdy hn",
+      "unicode": "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਵਲੋਂ ਮਨਮੁਖ ਹਨ, ਉਹ (ਅੰਤ ਨੂੰ) ਬੱਧੇ ਦੁਖ ਸਹਿੰਦੇ ਹਨ"
+     },
+     "pss": {
+      "gurmukhi": "muh iPry = {muhiPrw = auh mnu`K ijs ny mUMh moiVAw hoieAw \nhovy} mnmuK[",
+      "unicode": "ਮੁਹ ਫਿਰੇ = {ਮੁਹਫਿਰਾ = ਉਹ ਮਨੁੱਖ ਜਿਸ ਨੇ ਮੂੰਹ ਮੋੜਿਆ ਹੋਇਆ \nਹੋਵੇ} ਮਨਮੁਖ।"
+     },
+     "ghs": {
+      "gurmukhi": "(hy BweI!) jo mnu`K siqgurU vloN (Awpxw) mUMh moV lYNdy hn Eh (AMq smyN jmW dy) b`Dy hoey duK shwrdy hn",
+      "unicode": "(ਹੇ ਭਾਈ!) ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਵਲੋਂ (ਆਪਣਾ) ਮੂੰਹ ਮੋੜ ਲੈਂਦੇ ਹਨ ਓਹ (ਅੰਤ ਸਮੇਂ ਜਮਾਂ ਦੇ) ਬੱਧੇ ਹੋਏ ਦੁਖ ਸਹਾਰਦੇ ਹਨ"
+     }
+    },
+    "es": {
+     "sn": "Aquél que le da la espalda al Guru, sufre pena atado al deseo. "
+    },
+    "hi": {
+     "ss": "जो मनुष्य सतिगुरू की ओर से मनमुख हैं।वह (अंत में) बँधे दुख सहते हैं।",
+     "sts": "जो व्यक्ति सतगुरु की तरफ से मुँह मोड़ लेता है, वे यमपुरी में बंधे हुए दुःख सहन करता रहता है।"
+    }
+   },
+   "transliteration": {
+    "english": "satigur te jo muh fire se badhe dhukh sahaeh ||",
+    "hindi": "सतिगुर ते जो मुह फिरे से बधे दुख सहाहि ॥",
+    "en": "satigur te jo muh fire se badhe dhukh sahaeh ||",
+    "hi": "सतिगुर ते जो मुह फिरे से बधे दुख सहाहि ॥",
+    "ipa": "sət̪ɪGʊr t̪e d͡ʒɔ mʊh fɪre se bət̪e d̪ʊkʰ səhɑh.",
+    "ur": "ستگر تے جو مُه پھرے سے بدھے دُکھ سهاه ۔۔"
+   },
+   "pageNo": 645,
+   "lineNo": 6,
+   "updated": "2026-12-10 18:09:29",
+   "visraam": {
+    "sttm": [
+     {
+      "p": 4,
+      "t": "v"
+     }
+    ],
+    "igurbani": [
+     {
+      "p": 4,
+      "t": "v"
+     }
+    ],
+    "sttm2": [
+     {
+      "p": 4,
+      "t": "v"
+     }
+    ]
+   }
+  },
+  {
+   "verseId": 27893,
+   "shabadId": 2434,
+   "verse": {
+    "gurmukhi": "iPir iPir imlxu n pwienI jMmih qY mir jwih ]",
+    "unicode": "ਫਿਰਿ ਫਿਰਿ ਮਿਲਣੁ ਨ ਪਾਇਨੀ ਜੰਮਹਿ ਤੈ ਮਰਿ ਜਾਹਿ ॥"
+   },
+   "larivaar": {
+    "gurmukhi": "iPiriPirimlxunpwienIjMmihqYmirjwih]",
+    "unicode": "ਫਿਰਿਫਿਰਿਮਿਲਣੁਨਪਾਇਨੀਜੰਮਹਿਤੈਮਰਿਜਾਹਿ॥"
+   },
+   "translation": {
+    "en": {
+     "bdb": "Again and again, they are born only to die; they cannot meet their Lord.",
+     "ms": "Over and over they come and go and cannot meet with their Lord.",
+     "ssk": "Again and again, they are born only to die; they cannot meet their Lord."
+    },
+    "pu": {
+     "ss": {
+      "gurmukhi": "pRBU ƒ iml nhIN skdy, muV muV jMmdy qy mrdy hn; ",
+      "unicode": "ਪ੍ਰਭੂ ਨੂੰ ਮਿਲ ਨਹੀਂ ਸਕਦੇ, ਮੁੜ ਮੁੜ ਜੰਮਦੇ ਤੇ ਮਰਦੇ ਹਨ; "
+     },
+     "ft": {
+      "gurmukhi": "vhu punw punw jnmqy AOr mr jwqy hYN, ikauNik vwihgurU ky swQ vhu imlnw nhIN pwvqy]",
+      "unicode": "ਵਹੁ ਪੁਨਾ ਪੁਨਾ ਜਨਮਤੇ ਔਰ ਮਰ ਜਾਤੇ ਹੈਂ, ਕਿਉਂਕਿ ਵਾਹਿਗੁਰੂ ਕੇ ਸਾਥ ਵਹੁ ਮਿਲਨਾ ਨਹੀਂ ਪਾਵਤੇ॥"
+     },
+     "bdb": {
+      "gurmukhi": "pRBU ƒ iml nhIN skdy, muV muV jMmdy qy mrdy hn; ",
+      "unicode": "ਪ੍ਰਭੂ ਨੂੰ ਮਿਲ ਨਹੀਂ ਸਕਦੇ, ਮੁੜ ਮੁੜ ਜੰਮਦੇ ਤੇ ਮਰਦੇ ਹਨ; "
+     },
+     "ms": {
+      "gurmukhi": "muV muV ky auh jMmdy hn qy mrdy hn Aqy Awpxy suAwmI nwl nhIN iml skdy[",
+      "unicode": "ਮੁੜ ਮੁੜ ਕੇ ਉਹ ਜੰਮਦੇ ਹਨ ਤੇ ਮਰਦੇ ਹਨ ਅਤੇ ਆਪਣੇ ਸੁਆਮੀ ਨਾਲ ਨਹੀਂ ਮਿਲ ਸਕਦੇ।"
+     },
+     "ghs": {
+      "gurmukhi": "(Eh) muV muV jMmdy Aqy mrdy rihMdy hn, (ikauNik pRBU nUM) iml nhIN skdy",
+      "unicode": "(ਓਹ) ਮੁੜ ਮੁੜ ਜੰਮਦੇ ਅਤੇ ਮਰਦੇ ਰਹਿੰਦੇ ਹਨ, (ਕਿਉਂਕਿ ਪ੍ਰਭੂ ਨੂੰ) ਮਿਲ ਨਹੀਂ ਸਕਦੇ"
+     }
+    },
+    "es": {
+     "sn": "Nace sólo para morir una y otra vez sin poder encontrar a su Dios. "
+    },
+    "hi": {
+     "ss": "प्रभू को मिल नहीं सकते।बार-बार पैदा होते मरते रहते हैं;",
+     "sts": "वह बार-बार जन्मता-मरता रहता है और उसका भगवान से मिलन नहीं होता।"
+    }
+   },
+   "transliteration": {
+    "english": "fir fir milan na painee ja(n)meh tai mar jaeh ||",
+    "hindi": "फिरि फिरि मिलणु न पाइनी जंमहि तै मरि जाहि ॥",
+    "en": "fir fir milan na painee ja(n)meh tai mar jaeh ||",
+    "hi": "फिरि फिरि मिलणु न पाइनी जंमहि तै मरि जाहि ॥",
+    "ipa": "fɪr fɪr mɪləɳ nə pɑeɪni d͡ʒəŋməh t̪æ mər d͡ʒɑh.",
+    "ur": "پھِر پھر ملݨ ن پاانیِ جںمه تَے مرِ جاه ۔۔"
+   },
+   "pageNo": 645,
+   "lineNo": 6,
+   "updated": "2026-12-10 18:09:29",
+   "visraam": {
+    "sttm": [],
+    "igurbani": [],
+    "sttm2": [
+     {
+      "p": 4,
+      "t": "v"
+     }
+    ]
+   }
+  }
+ ]
+}

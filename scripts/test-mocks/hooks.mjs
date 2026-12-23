@@ -22,5 +22,11 @@ export async function resolve(spec, ctx, next) {
     const file = [base + '.ts', base + '.tsx', path.join(base, 'index.ts')].find((f) => fs.existsSync(f));
     if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
   }
+  // App code imports its neighbours without an extension ('./retry'), as Metro allows; node needs the file name.
+  if (spec.startsWith('.') && !path.extname(spec) && ctx.parentURL?.startsWith('file:') && /\.tsx?$/.test(ctx.parentURL)) {
+    const base = path.resolve(path.dirname(fileURLToPath(ctx.parentURL)), spec);
+    const file = [base + '.ts', base + '.tsx', path.join(base, 'index.ts')].find((f) => fs.existsSync(f));
+    if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
+  }
   return next(spec, ctx);
 }

@@ -7,6 +7,8 @@
 
 // ---------- which banis go in which folder (BaniDB ids; buildFolders in src/sources/logic.ts uses these) ----------
 const NITNEM_IDS = [2, 4, 6, 9, 10, 21, 23];
+// The banis whose BaniDB source (baniInfo.source.sourceId of GET /banis/:id, asked with no ?length as the Granths
+// screen asks) is D, checked by scripts/banidb/verify.mjs on 2026-12-22.
 const DASAM_IDS = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53];
 const DASAM_REVIEW_IDS = [3, 5]; // BaniDB gives them no single source
 const PRAYER_IDS = [22, 24, 11]; // Aaratee, Aradhaas, Laavaan

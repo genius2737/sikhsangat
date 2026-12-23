@@ -3,7 +3,9 @@
 // Nothing here holds katha text, meanings or audio: no audio is downloaded, stored or proxied, and no book text is copied.
 // The app has its own copy of NITNEM and SECTIONS in src/vyakhya/logic.ts; npm run test:vyakhya checks the two match.
 
-// The Nitnem banis (BaniDB ids, as in src/data/nitnem.ts). `angs` is where the bani sits in Guru Granth Sahib, if it does.
+// The Nitnem banis (BaniDB ids, as in src/data/nitnem.ts). `angs` is where the bani starts in Guru Granth Sahib, if it
+// does, and the end of that opening stretch. Rehras Sahib (SGPC version) goes on after Ang 12 with lines from Angs 917,
+// 922 and 1429 (checked against BaniDB on 2026-12-22, scripts/banidb/verify.mjs); only its start, Ang 8, is used.
 const NITNEM = [
   { id: 2, title: 'Japji Sahib', angs: [1, 8] },
   { id: 4, title: 'Jaap Sahib' },

@@ -1,0 +1,553 @@
+{
+ "_saved": "2026-12-22 from https://api.banidb.com/v2 by scripts/banidb/verify.mjs --save (trimmed: lists cut to the first few items)",
+ "isLatest": true,
+ "date": {
+  "gregorian": {
+   "month": 12,
+   "date": 22,
+   "year": 2026
+  }
+ },
+ "shabadIds": [
+  2434,
+  2435,
+  2436
+ ],
+ "shabads": [
+  {
+   "shabadInfo": {
+    "shabadId": 2434,
+    "shabadName": 27892,
+    "pageNo": 645,
+    "source": {
+     "sourceId": "G",
+     "gurmukhi": "sRI gurU gRMQ swihb jI",
+     "unicode": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+     "english": "Sri Guru Granth Sahib Ji",
+     "pageNo": 645
+    },
+    "raag": {
+     "raagId": 13,
+     "gurmukhi": "rwgu soriT",
+     "unicode": "ਰਾਗੁ ਸੋਰਠਿ",
+     "english": "Raag Sorath",
+     "raagWithPage": "Sorath (595-659)"
+    },
+    "writer": {
+     "writerId": 3,
+     "gurmukhi": "mÚ 3",
+     "unicode": null,
+     "english": "Guru Amar Daas Ji"
+    }
+   },
+   "count": 5,
+   "navigation": {
+    "previous": 2433,
+    "next": 2435
+   },
+   "verses": [
+    {
+     "verseId": 27891,
+     "shabadId": 2434,
+     "verse": {
+      "gurmukhi": "sloku mÚ 3 ]",
+      "unicode": "ਸਲੋਕੁ ਮਃ ੩ ॥"
+     },
+     "larivaar": {
+      "gurmukhi": "slokumÚ3]",
+      "unicode": "ਸਲੋਕੁਮਃ੩॥"
+     },
+     "translation": {
+      "en": {
+       "bdb": "Shalok, Third Mehla:",
+       "ms": "Slok 3rd Guru.",
+       "ssk": "Salok, Third Mehl:"
+      },
+      "pu": {
+       "ss": {
+        "gurmukhi": null,
+        "unicode": null
+       },
+       "ft": {
+        "gurmukhi": "",
+        "unicode": ""
+       },
+       "bdb": {
+        "gurmukhi": null,
+        "unicode": null
+       },
+       "ms": {
+        "gurmukhi": "slok qIjI pwiqSwhI[",
+        "unicode": "ਸਲੋਕ ਤੀਜੀ ਪਾਤਿਸ਼ਾਹੀ।"
+       },
+       "ghs": {
+        "gurmukhi": "slok m: 3",
+        "unicode": "ਸਲੋਕ ਮ: ੩"
+       }
+      },
+      "es": {
+       "sn": "Shlok, Mejl Guru Amar Das, Tercer Canal Divino."
+      },
+      "hi": {
+       "ss": "",
+       "sts": "श्लोक महला ३॥"
+      }
+     },
+     "transliteration": {
+      "english": "salok mahalaa teejaa ||",
+      "hindi": "सलोकु म: ३ ॥",
+      "en": "salok mahalaa teejaa ||",
+      "hi": "सलोकु म: ३ ॥",
+      "ipa": "səlɔk mahalaa t̪id͡ʒɑ.",
+      "ur": "سلوک مÚ ۳ ۔۔"
+     },
+     "pageNo": 645,
+     "lineNo": 6,
+     "updated": "2026-12-10 18:09:29",
+     "visraam": {
+      "sttm2": [],
+      "sttm": [],
+      "igurbani": []
+     }
+    },
+    {
+     "verseId": 27892,
+     "shabadId": 2434,
+     "verse": {
+      "gurmukhi": "siqgur qy jo muh iPry sy bDy duK shwih ]",
+      "unicode": "ਸਤਿਗੁਰ ਤੇ ਜੋ ਮੁਹ ਫਿਰੇ ਸੇ ਬਧੇ ਦੁਖ ਸਹਾਹਿ ॥"
+     },
+     "larivaar": {
+      "gurmukhi": "siqgurqyjomuhiPrysybDyduKshwih]",
+      "unicode": "ਸਤਿਗੁਰਤੇਜੋਮੁਹਫਿਰੇਸੇਬਧੇਦੁਖਸਹਾਹਿ॥"
+     },
+     "translation": {
+      "en": {
+       "ms": "They, who turn their face away from the True Guru, suffer sorrow tied down.",
+       "bdb": "Those who turn their faces away from the True Guru, suffer in sorrow and bondage.",
+       "ssk": "Those who turn their faces away from the True Guru, suffer in sorrow and bondage."
+      },
+      "pu": {
+       "ft": {
+        "gurmukhi": "jo siqguroN sy muK Pyrqy hYN, so bWDy hUey jmoN ky duKoN ko shwrqy hYN]",
+        "unicode": "ਜੋ ਸਤਿਗੁਰੋਂ ਸੇ ਮੁਖ ਫੇਰਤੇ ਹੈਂ, ਸੋ ਬਾਂਧੇ ਹੂਏ ਜਮੋਂ ਕੇ ਦੁਖੋਂ ਕੋ ਸਹਾਰਤੇ ਹੈਂ॥"
+       },
+       "ms": {
+        "gurmukhi": "ijhVy s¤cy gurW v¤loN mUMh moVdy hn, auh nrVy hoey kSt auTwauNdy hn[",
+        "unicode": "ਜਿਹੜੇ ਸੱਚੇ ਗੁਰਾਂ ਵੱਲੋਂ ਮੂੰਹ ਮੋੜਦੇ ਹਨ, ਉਹ ਨਰੜੇ ਹੋਏ ਕਸ਼ਟ ਉਠਾਉਂਦੇ ਹਨ।"
+       },
+       "ss": {
+        "gurmukhi": "jo mnu`K siqgurU vloN mnmuK hn, auh (AMq ƒ) b`Dy duK sihMdy hn",
+        "unicode": "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਵਲੋਂ ਮਨਮੁਖ ਹਨ, ਉਹ (ਅੰਤ ਨੂੰ) ਬੱਧੇ ਦੁਖ ਸਹਿੰਦੇ ਹਨ"
+       },
+       "bdb": {
+        "gurmukhi": "jo mnu`K siqgurU vloN mnmuK hn, auh (AMq ƒ) b`Dy duK sihMdy hn",
+        "unicode": "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਵਲੋਂ ਮਨਮੁਖ ਹਨ, ਉਹ (ਅੰਤ ਨੂੰ) ਬੱਧੇ ਦੁਖ ਸਹਿੰਦੇ ਹਨ"
+       },
+       "pss": {
+        "gurmukhi": "muh iPry = {muhiPrw = auh mnu`K ijs ny mUMh moiVAw hoieAw \nhovy} mnmuK[",
+        "unicode": "ਮੁਹ ਫਿਰੇ = {ਮੁਹਫਿਰਾ = ਉਹ ਮਨੁੱਖ ਜਿਸ ਨੇ ਮੂੰਹ ਮੋੜਿਆ ਹੋਇਆ \nਹੋਵੇ} ਮਨਮੁਖ।"
+       },
+       "ghs": {
+        "gurmukhi": "(hy BweI!) jo mnu`K siqgurU vloN (Awpxw) mUMh moV lYNdy hn Eh (AMq smyN jmW dy) b`Dy hoey duK shwrdy hn",
+        "unicode": "(ਹੇ ਭਾਈ!) ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਵਲੋਂ (ਆਪਣਾ) ਮੂੰਹ ਮੋੜ ਲੈਂਦੇ ਹਨ ਓਹ (ਅੰਤ ਸਮੇਂ ਜਮਾਂ ਦੇ) ਬੱਧੇ ਹੋਏ ਦੁਖ ਸਹਾਰਦੇ ਹਨ"
+       }
+      },
+      "es": {
+       "sn": "Aquél que le da la espalda al Guru, sufre pena atado al deseo. "
+      },
+      "hi": {
+       "ss": "जो मनुष्य सतिगुरू की ओर से मनमुख हैं।वह (अंत में) बँधे दुख सहते हैं।",
+       "sts": "जो व्यक्ति सतगुरु की तरफ से मुँह मोड़ लेता है, वे यमपुरी में बंधे हुए दुःख सहन करता रहता है।"
+      }
+     },
+     "transliteration": {
+      "english": "satigur te jo muh fire se badhe dhukh sahaeh ||",
+      "hindi": "सतिगुर ते जो मुह फिरे से बधे दुख सहाहि ॥",
+      "en": "satigur te jo muh fire se badhe dhukh sahaeh ||",
+      "hi": "सतिगुर ते जो मुह फिरे से बधे दुख सहाहि ॥",
+      "ipa": "sət̪ɪGʊr t̪e d͡ʒɔ mʊh fɪre se bət̪e d̪ʊkʰ səhɑh.",
+      "ur": "ستگر تے جو مُه پھرے سے بدھے دُکھ سهاه ۔۔"
+     },
+     "pageNo": 645,
+     "lineNo": 6,
+     "updated": "2026-12-10 18:09:29",
+     "visraam": {
+      "sttm": [
+       {
+        "p": 4,
+        "t": "v"
+       }
+      ],
+      "igurbani": [
+       {
+        "p": 4,
+        "t": "v"
+       }
+      ],
+      "sttm2": [
+       {
+        "p": 4,
+        "t": "v"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "shabadInfo": {
+    "shabadId": 2435,
+    "shabadName": 27897,
+    "pageNo": 645,
+    "source": {
+     "sourceId": "G",
+     "gurmukhi": "sRI gurU gRMQ swihb jI",
+     "unicode": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+     "english": "Sri Guru Granth Sahib Ji",
+     "pageNo": 645
+    },
+    "raag": {
+     "raagId": 13,
+     "gurmukhi": "rwgu soriT",
+     "unicode": "ਰਾਗੁ ਸੋਰਠਿ",
+     "english": "Raag Sorath",
+     "raagWithPage": "Sorath (595-659)"
+    },
+    "writer": {
+     "writerId": 3,
+     "gurmukhi": "mÚ 3",
+     "unicode": null,
+     "english": "Guru Amar Daas Ji"
+    }
+   },
+   "count": 4,
+   "navigation": {
+    "previous": 2434,
+    "next": 2436
+   },
+   "verses": [
+    {
+     "verseId": 27896,
+     "shabadId": 2435,
+     "verse": {
+      "gurmukhi": "mÚ 3 ]",
+      "unicode": "ਮਃ ੩ ॥"
+     },
+     "larivaar": {
+      "gurmukhi": "mÚ3]",
+      "unicode": "ਮਃ੩॥"
+     },
+     "translation": {
+      "en": {
+       "bdb": "Third Mehla:",
+       "ms": "3rd Guru.",
+       "ssk": "Third Mehl:"
+      },
+      "pu": {
+       "ss": {
+        "gurmukhi": null,
+        "unicode": null
+       },
+       "ft": {
+        "gurmukhi": "",
+        "unicode": ""
+       },
+       "bdb": {
+        "gurmukhi": null,
+        "unicode": null
+       },
+       "ms": {
+        "gurmukhi": "qIjI pwiqSwhI[",
+        "unicode": "ਤੀਜੀ ਪਾਤਿਸ਼ਾਹੀ।"
+       },
+       "ghs": {
+        "gurmukhi": "m:3",
+        "unicode": "ਮ:੩"
+       }
+      },
+      "es": {
+       "sn": "Mejl Guru Amar Das, Tercer Canal Divino."
+      },
+      "hi": {
+       "ss": "",
+       "sts": "महला ३॥"
+      }
+     },
+     "transliteration": {
+      "english": "mahalaa teejaa ||",
+      "hindi": "म: ३ ॥",
+      "en": "mahalaa teejaa ||",
+      "hi": "म: ३ ॥",
+      "ipa": "mahalaa t̪id͡ʒɑ.",
+      "ur": "مÚ ۳ ۔۔"
+     },
+     "pageNo": 645,
+     "lineNo": 8,
+     "updated": "2026-12-10 18:09:29",
+     "visraam": {
+      "sttm2": [],
+      "sttm": [],
+      "igurbani": []
+     }
+    },
+    {
+     "verseId": 27897,
+     "shabadId": 2435,
+     "verse": {
+      "gurmukhi": "jo siqgur qy muh iPry iqnw Taur n Twau ]",
+      "unicode": "ਜੋ ਸਤਿਗੁਰ ਤੇ ਮੁਹ ਫਿਰੇ ਤਿਨਾ ਠਉਰ ਨ ਠਾਉ ॥"
+     },
+     "larivaar": {
+      "gurmukhi": "josiqgurqymuhiPryiqnwTaurnTwau]",
+      "unicode": "ਜੋਸਤਿਗੁਰਤੇਮੁਹਫਿਰੇਤਿਨਾਠਉਰਨਠਾਉ॥"
+     },
+     "translation": {
+      "en": {
+       "bdb": "Those who turn their faces away from the True Guru, shall find no place of rest or shelter.",
+       "ms": "They, who turn their back upon the True Guru, find no place or room of refuge.",
+       "ssk": "Those who turn their faces away from the True Guru, shall find no place of rest or shelter."
+      },
+      "pu": {
+       "ss": {
+        "gurmukhi": "jo mnu`K siqgurU qoN mnmuK hn auhnW dw nwh QW nwh iQ`qw",
+        "unicode": "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਤੋਂ ਮਨਮੁਖ ਹਨ ਉਹਨਾਂ ਦਾ ਨਾਹ ਥਾਂ ਨਾਹ ਥਿੱਤਾ"
+       },
+       "ft": {
+        "gurmukhi": "jo mnmuK siqguroN sy muK Pyrqy hYN, iqn bymuKoN ko ies lok ivKy sMqoN myN Taur nhIN AOr Awgy prlok myN koeI QwauN nhIN imlqw, vw iqn ky Tihrny ko koeI QwauN nhIN]",
+        "unicode": "ਜੋ ਮਨਮੁਖ ਸਤਿਗੁਰੋਂ ਸੇ ਮੁਖ ਫੇਰਤੇ ਹੈਂ, ਤਿਨ ਬੇਮੁਖੋਂ ਕੋ ਇਸ ਲੋਕ ਵਿਖੇ ਸੰਤੋਂ ਮੇਂ ਠਉਰ ਨਹੀਂ ਔਰ ਆਗੇ ਪਰਲੋਕ ਮੇਂ ਕੋਈ ਥਾਉਂ ਨਹੀਂ ਮਿਲਤਾ, ਵਾ ਤਿਨ ਕੇ ਠਹਿਰਨੇ ਕੋ ਕੋਈ ਥਾਉਂ ਨਹੀਂ॥"
+       },
+       "bdb": {
+        "gurmukhi": "jo mnu`K siqgurU qoN mnmuK hn auhnW dw nwh QW nwh iQ`qw",
+        "unicode": "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਤੋਂ ਮਨਮੁਖ ਹਨ ਉਹਨਾਂ ਦਾ ਨਾਹ ਥਾਂ ਨਾਹ ਥਿੱਤਾ"
+       },
+       "ms": {
+        "gurmukhi": "ijhVy s¤cy gurW ƒ ip`T idMdy hn, aunHW ƒ pnwh dI koeI QW jW jgHw nhIN imldI[",
+        "unicode": "ਜਿਹੜੇ ਸੱਚੇ ਗੁਰਾਂ ਨੂੰ ਪਿੱਠ ਦਿੰਦੇ ਹਨ, ਉਨ੍ਹਾਂ ਨੂੰ ਪਨਾਹ ਦੀ ਕੋਈ ਥਾਂ ਜਾਂ ਜਗ੍ਹਾ ਨਹੀਂ ਮਿਲਦੀ।"
+       },
+       "ghs": {
+        "gurmukhi": "jo (mnu`K) siqgurU qoN mUMh moV lYNdy hn aunHW nUM (koeI) QW itkwxw nhIN (imldw)",
+        "unicode": "ਜੋ (ਮਨੁੱਖ) ਸਤਿਗੁਰੂ ਤੋਂ ਮੂੰਹ ਮੋੜ ਲੈਂਦੇ ਹਨ ਉਨ੍ਹਾਂ ਨੂੰ (ਕੋਈ) ਥਾਂ ਟਿਕਾਣਾ ਨਹੀਂ (ਮਿਲਦਾ)"
+       }
+      },
+      "es": {
+       "sn": "Aquéllos que dan la espalda al Guru, no encuentran refugio, "
+      },
+      "hi": {
+       "ss": "जो मनुष्य सतिगुरू से मनमुख हैं उनका ना ठौर ना ठिकाना;",
+       "sts": "जो व्यक्ति सतगुरु की तरफ से मुंह मोड़ लेते हैं, अर्थात् विमुख हो जाते हैं, उन्हें कहीं भी शरण नहीं मिलती।"
+      }
+     },
+     "transliteration": {
+      "english": "jo satigur te muh fire tinaa Thaur na Thaau ||",
+      "hindi": "जो सतिगुर ते मुह फिरे तिना ठउर न ठाउ ॥",
+      "en": "jo satigur te muh fire tinaa Thaur na Thaau ||",
+      "hi": "जो सतिगुर ते मुह फिरे तिना ठउर न ठाउ ॥",
+      "ipa": "d͡ʒɔ sət̪ɪGʊr t̪e mʊh fɪre t̪ɪnɑ ʈʰoʊr nə ʈʰɑo.",
+      "ur": "جو ستگر تے مُه پھرے تنا ٹھار ن ٹھاا ۔۔"
+     },
+     "pageNo": 645,
+     "lineNo": 8,
+     "updated": "2026-12-10 18:09:29",
+     "visraam": {
+      "sttm": [
+       {
+        "p": 4,
+        "t": "v"
+       }
+      ],
+      "igurbani": [
+       {
+        "p": 4,
+        "t": "v"
+       }
+      ],
+      "sttm2": [
+       {
+        "p": 4,
+        "t": "v"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "shabadInfo": {
+    "shabadId": 2436,
+    "shabadName": 27901,
+    "pageNo": 645,
+    "source": {
+     "sourceId": "G",
+     "gurmukhi": "sRI gurU gRMQ swihb jI",
+     "unicode": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+     "english": "Sri Guru Granth Sahib Ji",
+     "pageNo": 645
+    },
+    "raag": {
+     "raagId": 13,
+     "gurmukhi": "rwgu soriT",
+     "unicode": "ਰਾਗੁ ਸੋਰਠਿ",
+     "english": "Raag Sorath",
+     "raagWithPage": "Sorath (595-659)"
+    },
+    "writer": {
+     "writerId": 3,
+     "gurmukhi": "mÚ 3",
+     "unicode": null,
+     "english": "Guru Amar Daas Ji"
+    }
+   },
+   "count": 6,
+   "navigation": {
+    "previous": 2435,
+    "next": 2437
+   },
+   "verses": [
+    {
+     "verseId": 27900,
+     "shabadId": 2436,
+     "verse": {
+      "gurmukhi": "pauVI ]",
+      "unicode": "ਪਉੜੀ ॥"
+     },
+     "larivaar": {
+      "gurmukhi": "pauVI]",
+      "unicode": "ਪਉੜੀ॥"
+     },
+     "translation": {
+      "en": {
+       "bdb": "Pauree:",
+       "ms": "Pauri.",
+       "ssk": "Pauree:"
+      },
+      "pu": {
+       "ss": {
+        "gurmukhi": null,
+        "unicode": null
+       },
+       "ft": {
+        "gurmukhi": "",
+        "unicode": ""
+       },
+       "bdb": {
+        "gurmukhi": null,
+        "unicode": null
+       },
+       "ms": {
+        "gurmukhi": "pauVI[",
+        "unicode": "ਪਉੜੀ।"
+       },
+       "ghs": {
+        "gurmukhi": "pauVI",
+        "unicode": "ਪਉੜੀ"
+       }
+      },
+      "es": {
+       "sn": "Pauri"
+      },
+      "hi": {
+       "ss": "",
+       "sts": "पउड़ी॥"
+      }
+     },
+     "transliteration": {
+      "english": "pauRee ||",
+      "hindi": "पउड़ी ॥",
+      "en": "pauRee ||",
+      "hi": "पउड़ी ॥",
+      "ipa": "poʊɽi.",
+      "ur": "پاڑیِ ۔۔"
+     },
+     "pageNo": 645,
+     "lineNo": 9,
+     "updated": "2026-12-10 18:09:30",
+     "visraam": {
+      "sttm": [],
+      "igurbani": [],
+      "sttm2": []
+     }
+    },
+    {
+     "verseId": 27901,
+     "shabadId": 2436,
+     "verse": {
+      "gurmukhi": "jo syvih siq murwir sy Bvjl qir gieAw ]",
+      "unicode": "ਜੋ ਸੇਵਹਿ ਸਤਿ ਮੁਰਾਰਿ ਸੇ ਭਵਜਲ ਤਰਿ ਗਇਆ ॥"
+     },
+     "larivaar": {
+      "gurmukhi": "josyvihsiqmurwirsyBvjlqirgieAw]",
+      "unicode": "ਜੋਸੇਵਹਿਸਤਿਮੁਰਾਰਿਸੇਭਵਜਲਤਰਿਗਇਆ॥"
+     },
+     "translation": {
+      "en": {
+       "bdb": "Those who serve the True Lord, the Destroyer of ego, cross over the terrifying world-ocean.",
+       "ms": "They, who server the True Lord, the slayer of Mur demon, swim, across the terrible ocean.",
+       "ssk": "Those who serve the True Lord, the Destroyer of ego, cross over the terrifying world-ocean."
+      },
+      "pu": {
+       "ss": {
+        "gurmukhi": "jo mnu`K s`cy hrI ƒ syNvdy hn, auh sMswr-smuMdr ƒ qr jWdy hn, ",
+        "unicode": "ਜੋ ਮਨੁੱਖ ਸੱਚੇ ਹਰੀ ਨੂੰ ਸੇਂਵਦੇ ਹਨ, ਉਹ ਸੰਸਾਰ-ਸਮੁੰਦਰ ਨੂੰ ਤਰ ਜਾਂਦੇ ਹਨ, "
+       },
+       "ft": {
+        "gurmukhi": "hy BweI! jo sq srUp murwrI kO syvqy hYN, iqn kw smdwX jo hY, so ies sMswr smuMdr ko qr igAw hY[",
+        "unicode": "ਹੇ ਭਾਈ! ਜੋ ਸਤ ਸਰੂਪ ਮੁਰਾਰੀ ਕੌ ਸੇਵਤੇ ਹੈਂ, ਤਿਨ ਕਾ ਸਮਦਾਯ ਜੋ ਹੈ, ਸੋ ਇਸ ਸੰਸਾਰ ਸਮੁੰਦਰ ਕੋ ਤਰ ਗਿਆ ਹੈ।"
+       },
+       "bdb": {
+        "gurmukhi": "jo mnu`K s`cy hrI ƒ syNvdy hn, auh sMswr-smuMdr ƒ qr jWdy hn, ",
+        "unicode": "ਜੋ ਮਨੁੱਖ ਸੱਚੇ ਹਰੀ ਨੂੰ ਸੇਂਵਦੇ ਹਨ, ਉਹ ਸੰਸਾਰ-ਸਮੁੰਦਰ ਨੂੰ ਤਰ ਜਾਂਦੇ ਹਨ, "
+       },
+       "ms": {
+        "gurmukhi": "ijhVy mur rwKS ƒ mwrn vwly s¤cy suAwmI (pR¨BU) dI syvw krdy hn, auh iBAwnk smuMdr qoN pwr ho jWdy hn[",
+        "unicode": "ਜਿਹੜੇ ਮੁਰ ਰਾਖਸ਼ ਨੂੰ ਮਾਰਨ ਵਾਲੇ ਸੱਚੇ ਸੁਆਮੀ (ਪ੍ਰੂਭੂ) ਦੀ ਸੇਵਾ ਕਰਦੇ ਹਨ, ਉਹ ਭਿਆਨਕ ਸਮੁੰਦਰ ਤੋਂ ਪਾਰ ਹੋ ਜਾਂਦੇ ਹਨ।"
+       },
+       "ghs": {
+        "gurmukhi": "jo (mnu`K) s`cy prmySr nUM syNvdy (ismrdy) hn, (aunHW dw jo smdwie hY) Eh sMswr smuMdr qoN qr igAw",
+        "unicode": "ਜੋ (ਮਨੁੱਖ) ਸੱਚੇ ਪਰਮੇਸ਼ਰ ਨੂੰ ਸੇਂਵਦੇ (ਸਿਮਰਦੇ) ਹਨ, (ਉਨ੍ਹਾਂ ਦਾ ਜੋ ਸਮਦਾਇ ਹੈ) ਓਹ ਸੰਸਾਰ ਸਮੁੰਦਰ ਤੋਂ ਤਰ ਗਿਆ"
+       }
+      },
+      "es": {
+       "sn": "Aquél que sirve al Dios Verdadero, es llevado a través del mar de la existencia."
+      },
+      "hi": {
+       "ss": "जो मनुष्य सच्चे हरी को सेवते हैं।वे संसार समुंद्र को पार कर लेते हैं;",
+       "sts": "जो व्यक्ति परम-सत्य प्रभु की आराधना करते हैं, वे भवसागर से पार हो जाते हैं।"
+      }
+     },
+     "transliteration": {
+      "english": "jo seveh sat muraar se bhavajal tar giaa ||",
+      "hindi": "जो सेवहि सति मुरारि से भवजल तरि गइआ ॥",
+      "en": "jo seveh sat muraar se bhavajal tar giaa ||",
+      "hi": "जो सेवहि सति मुरारि से भवजल तरि गइआ ॥",
+      "ipa": "d͡ʒɔ seʋəh sət̪ mʊrɑr se ɓəʋəd͡ʒəl t̪ər Gɪɑ.",
+      "ur": "جو سےوه ست مُرار سے بھوجل ترِ گایا ۔۔"
+     },
+     "pageNo": 645,
+     "lineNo": 9,
+     "updated": "2026-12-10 18:09:30",
+     "visraam": {
+      "sttm": [
+       {
+        "p": 3,
+        "t": "v"
+       }
+      ],
+      "igurbani": [
+       {
+        "p": 3,
+        "t": "v"
+       }
+      ],
+      "sttm2": [
+       {
+        "p": 3,
+        "t": "v"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

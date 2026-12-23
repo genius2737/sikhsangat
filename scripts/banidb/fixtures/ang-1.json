@@ -1,0 +1,263 @@
+{
+ "_saved": "2026-12-22 from https://api.banidb.com/v2 by scripts/banidb/verify.mjs --save (trimmed: lists cut to the first few items)",
+ "source": {
+  "sourceId": "G",
+  "gurmukhi": "sRI gurU gRMQ swihb jI",
+  "unicode": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+  "english": "Sri Guru Granth Sahib Ji",
+  "pageNo": 1
+ },
+ "count": 23,
+ "navigation": {
+  "previous": null,
+  "next": 2
+ },
+ "page": [
+  {
+   "verseId": 1,
+   "shabadId": 1,
+   "verse": {
+    "gurmukhi": "<> siq nwmu krqw purKu inrBau inrvYru Akwl mUriq AjUnI sYBM gur pRswid ]",
+    "unicode": "ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥"
+   },
+   "larivaar": {
+    "gurmukhi": "<>siqnwmukrqwpurKuinrBauinrvYruAkwlmUriqAjUnIsYBMgurpRswid]",
+    "unicode": "ੴਸਤਿਨਾਮੁਕਰਤਾਪੁਰਖੁਨਿਰਭਉਨਿਰਵੈਰੁਅਕਾਲਮੂਰਤਿਅਜੂਨੀਸੈਭੰਗੁਰਪ੍ਰਸਾਦਿ॥"
+   },
+   "translation": {
+    "en": {
+     "bdb": "One Universal Creator God. The Name Is Truth. Creative Being Personified. No Fear. No Hatred. Image Of The Undying, Beyond Birth, Self-Existent. By Guru's Grace ~",
+     "ms": "There is but one God. True is His Name, creative His personality and immortal His form. He is without fear sans enmity, unborn and self-illumined. By the Guru's grace He is obtained.",
+     "ssk": "One Universal Creator God. The Name Is Truth. Creative Being Personified. No Fear. No Hatred. Image Of The Undying, Beyond Birth, Self-Existent. By Guru's Grace ~"
+    },
+    "pu": {
+     "ss": {
+      "gurmukhi": "Akwl purK ie`k hY, ijs dw nwm 'hoNd vwlw' hY jo isRStI dw rcnhwr hY, jo sB ivc ivAwpk hY, BY qoN rihq hY, vYr-rihq hY, ijs dw srUp kwl qoN pry hY, (Bwv, ijs dw srIr nws-rihq hY), jo jUnW ivc nhIN AwauNdw, ijs dw pRkwS Awpxy Awp qoN hoieAw hY Aqy  jo siqgurU dI ikrpw nwl imldw hY[",
+      "unicode": "ਅਕਾਲ ਪੁਰਖ ਇੱਕ ਹੈ, ਜਿਸ ਦਾ ਨਾਮ 'ਹੋਂਦ ਵਾਲਾ' ਹੈ ਜੋ ਸ੍ਰਿਸ਼ਟੀ ਦਾ ਰਚਨਹਾਰ ਹੈ, ਜੋ ਸਭ ਵਿਚ ਵਿਆਪਕ ਹੈ, ਭੈ ਤੋਂ ਰਹਿਤ ਹੈ, ਵੈਰ-ਰਹਿਤ ਹੈ, ਜਿਸ ਦਾ ਸਰੂਪ ਕਾਲ ਤੋਂ ਪਰੇ ਹੈ, (ਭਾਵ, ਜਿਸ ਦਾ ਸਰੀਰ ਨਾਸ-ਰਹਿਤ ਹੈ), ਜੋ ਜੂਨਾਂ ਵਿਚ ਨਹੀਂ ਆਉਂਦਾ, ਜਿਸ ਦਾ ਪ੍ਰਕਾਸ਼ ਆਪਣੇ ਆਪ ਤੋਂ ਹੋਇਆ ਹੈ ਅਤੇ  ਜੋ ਸਤਿਗੁਰੂ ਦੀ ਕਿਰਪਾ ਨਾਲ ਮਿਲਦਾ ਹੈ।"
+     },
+     "ft": {
+      "gurmukhi": "byd sUpu aupdys my 'EN' ky Awid my 'eyk' AMgu nhIN khw, eIhW khw hY[ iqs kw eyih qwqprXu hY, so sB ko pRqIq ho jwvy, jo isDWq vsqU AdÍYq hY, dÍYq nhIN[ XW qy jIv eIs eyk rUpu hYN, Byd vwdIXoN ky mq vq do nhIN[ kyeI ik eyk AMgu Awid my kihny kw eyih hyqU khqy hYN, jo eyih aupdysu purK iesqRI mwqR ko sWJw hY[ Aru vyd my qIn vrxoN ky purKoN ibnW inKl vrxoN kI iesqRIAW Ar purKoN ko 'EN' ky muK sy aucwrn krn kI AwgÎw nhIN[ XW qy sWJw aupdysu BI krnw AOr pUrb vyd my khI hUeI ApnI AwgÎw BI shI rKnI, eyh ivcwr ky pRmysÍr ny 'EN' ky Awid mY pVdw rK dIAw hY, jo pVdy sy sBI bolyN[ pVdy sy bolxy my doSu nhIN[ eyhI bwq smJ ky bwlmIk ko irKIXoN ny 'rwm' mMqR kw aultw, 'mrw' aupdysu kIAw Qw[ pVdy kw ArQu eyih hY, jo pihly pwT sy AOr rIiq kw pwTu kr dyxw[ ArQu ies p`K mY BI 'eyk' kw vhI hY, jo pICy khw hY[ 'EN' kw ArQu vÎwkrx vwly nwmu lyny mwqR sy, 'r`KÎw krny vwlw' prmysÍru khqy hYN[ 'Av' Dwqu sy bnwvqy hYN 'Av' kw ArQu 'rKXw' hY[ XW qy rKXw krny vwly kw nwm 'EN' khy hYN[ AOr gRMQoN vwly 'A'+'au'+'m' ien qIn m",
+      "unicode": "ਬੇਦ ਸੂਪੁ ਉਪਦੇਸ ਮੇ 'ਓਂ' ਕੇ ਆਦਿ ਮੇ 'ਏਕ' ਅੰਗੁ ਨਹੀਂ ਕਹਾ, ਈਹਾਂ ਕਹਾ ਹੈ। ਤਿਸ ਕਾ ਏਹਿ ਤਾਤਪਰਯੁ ਹੈ, ਸੋ ਸਭ ਕੋ ਪ੍ਰਤੀਤ ਹੋ ਜਾਵੇ, ਜੋ ਸਿਧਾਂਤ ਵਸਤੂ ਅਦ੍ਵੈਤ ਹੈ, ਦ੍ਵੈਤ ਨਹੀਂ। ਯਾਂ ਤੇ ਜੀਵ ਈਸ ਏਕ ਰੂਪੁ ਹੈਂ, ਭੇਦ ਵਾਦੀਯੋਂ ਕੇ ਮਤ ਵਤ ਦੋ ਨਹੀਂ। ਕੇਈ ਕਿ ਏਕ ਅੰਗੁ ਆਦਿ ਮੇ ਕਹਿਨੇ ਕਾ ਏਹਿ ਹੇਤੂ ਕਹਤੇ ਹੈਂ, ਜੋ ਏਹਿ ਉਪਦੇਸੁ ਪੁਰਖ ਇਸਤ੍ਰੀ ਮਾਤ੍ਰ ਕੋ ਸਾਂਝਾ ਹੈ। ਅਰੁ ਵੇਦ ਮੇ ਤੀਨ ਵਰਣੋਂ ਕੇ ਪੁਰਖੋਂ ਬਿਨਾਂ ਨਿਖਲ ਵਰਣੋਂ ਕੀ ਇਸਤ੍ਰੀਆਂ ਅਰ ਪੁਰਖੋਂ ਕੋ 'ਓਂ' ਕੇ ਮੁਖ ਸੇ ਉਚਾਰਨ ਕਰਨ ਕੀ ਆਗ੍ਯਾ ਨਹੀਂ। ਯਾਂ ਤੇ ਸਾਂਝਾ ਉਪਦੇਸੁ ਭੀ ਕਰਨਾ ਔਰ ਪੂਰਬ ਵੇਦ ਮੇ ਕਹੀ ਹੂਈ ਅਪਨੀ ਆਗ੍ਯਾ ਭੀ ਸਹੀ ਰਖਨੀ, ਏਹ ਵਿਚਾਰ ਕੇ ਪ੍ਰਮੇਸ੍ਵਰ ਨੇ 'ਓਂ' ਕੇ ਆਦਿ ਮੈ ਪੜਦਾ ਰਖ ਦੀਆ ਹੈ, ਜੋ ਪੜਦੇ ਸੇ ਸਭੀ ਬੋਲੇਂ। ਪੜਦੇ ਸੇ ਬੋਲਣੇ ਮੇ ਦੋਸ਼ੁ ਨਹੀਂ। ਏਹੀ ਬਾਤ ਸਮਝ ਕੇ ਬਾਲਮੀਕ ਕੋ ਰਿਖੀਯੋਂ ਨੇ 'ਰਾਮ' ਮੰਤ੍ਰ ਕਾ ਉਲਟਾ, 'ਮਰਾ' ਉਪਦੇਸੁ ਕੀਆ ਥਾ। ਪੜਦੇ ਕਾ ਅਰਥੁ ਏਹਿ ਹੈ, ਜੋ ਪਹਿਲੇ ਪਾਠ ਸੇ ਔਰ ਰੀਤਿ ਕਾ ਪਾਠੁ ਕਰ ਦੇਣਾ। ਅਰਥੁ ਇਸ ਪੱਖ ਮੈ ਭੀ 'ਏਕ' ਕਾ ਵਹੀ ਹੈ, ਜੋ ਪੀਛੇ ਕਹਾ ਹੈ। 'ਓਂ' ਕਾ ਅਰਥੁ ਵ੍ਯਾਕਰਣ ਵਾਲੇ ਨਾਮੁ ਲੇਨੇ ਮਾਤ੍ਰ ਸੇ, 'ਰੱਖ੍ਯਾ ਕਰਨੇ ਵਾਲਾ' ਪਰਮੇਸ੍ਵਰੁ ਕਹਤੇ ਹੈਂ। 'ਅਵ' ਧਾਤੁ ਸੇ ਬਨਾਵਤੇ ਹੈਂ 'ਅਵ' ਕਾ ਅਰਥੁ 'ਰਖਯਾ' ਹੈ। ਯਾਂ ਤੇ ਰਖਯਾ ਕਰਨੇ ਵਾਲੇ ਕਾ ਨਾਮ 'ਓਂ' ਕਹੇ ਹੈਂ। ਔਰ ਗ੍ਰੰਥੋਂ ਵਾਲੇ 'ਅ'+'ਉ'+'ਮ' ਇਨ ਤੀਨ ਮ"
+     },
+     "bdb": {
+      "gurmukhi": "Akwl purK ie`k hY, ijs dw nwm 'hoNd vwlw' hY jo isRStI dw rcnhwr hY, jo sB ivc ivAwpk hY, BY qoN rihq hY, vYr-rihq hY, ijs dw srUp kwl qoN pry hY, (Bwv, ijs dw srIr nws-rihq hY), jo jUnW ivc nhIN AwauNdw, ijs dw pRkwS Awpxy Awp qoN hoieAw hY Aqy  jo siqgurU dI ikrpw nwl imldw hY[",
+      "unicode": "ਅਕਾਲ ਪੁਰਖ ਇੱਕ ਹੈ, ਜਿਸ ਦਾ ਨਾਮ 'ਹੋਂਦ ਵਾਲਾ' ਹੈ ਜੋ ਸ੍ਰਿਸ਼ਟੀ ਦਾ ਰਚਨਹਾਰ ਹੈ, ਜੋ ਸਭ ਵਿਚ ਵਿਆਪਕ ਹੈ, ਭੈ ਤੋਂ ਰਹਿਤ ਹੈ, ਵੈਰ-ਰਹਿਤ ਹੈ, ਜਿਸ ਦਾ ਸਰੂਪ ਕਾਲ ਤੋਂ ਪਰੇ ਹੈ, (ਭਾਵ, ਜਿਸ ਦਾ ਸਰੀਰ ਨਾਸ-ਰਹਿਤ ਹੈ), ਜੋ ਜੂਨਾਂ ਵਿਚ ਨਹੀਂ ਆਉਂਦਾ, ਜਿਸ ਦਾ ਪ੍ਰਕਾਸ਼ ਆਪਣੇ ਆਪ ਤੋਂ ਹੋਇਆ ਹੈ ਅਤੇ  ਜੋ ਸਤਿਗੁਰੂ ਦੀ ਕਿਰਪਾ ਨਾਲ ਮਿਲਦਾ ਹੈ।"
+     },
+     "ms": {
+      "gurmukhi": "vwihgurU kyvl iek hY[ s`cw hY aus dw nwm, rcnhwr aus dI ivAkqI Aqy Amr aus dw srUp[ auh infr, kInw-rihq, Ajnmw qy svY-pRkwSvwn hY[ gurW dI dXw duAwrw auh prwpq huMdw hY[",
+      "unicode": "ਵਾਹਿਗੁਰੂ ਕੇਵਲ ਇਕ ਹੈ। ਸੱਚਾ ਹੈ ਉਸ ਦਾ ਨਾਮ, ਰਚਨਹਾਰ ਉਸ ਦੀ ਵਿਅਕਤੀ ਅਤੇ ਅਮਰ ਉਸ ਦਾ ਸਰੂਪ। ਉਹ ਨਿਡਰ, ਕੀਨਾ-ਰਹਿਤ, ਅਜਨਮਾ ਤੇ ਸਵੈ-ਪ੍ਰਕਾਸ਼ਵਾਨ ਹੈ। ਗੁਰਾਂ ਦੀ ਦਯਾ ਦੁਆਰਾ ਉਹ ਪਰਾਪਤ ਹੁੰਦਾ ਹੈ।"
+     },
+     "ghs": {
+      "gurmukhi": "1 (eyk, eykMkwr, Awid SkqI dw kyNdr inrgux qy srgux smUh ivSv ivc iek rs ivAwpk DunI vwlw) EAMkwr hY (aus dw) nwm sdIvI hoNd vwlw hY, (auh) smUh isRStI nUM pYdw krn vwlw (Adu`qI) purKu hY, (auh hr pRkwr dy) fr qoN rihq, vYr-Bwvnw qoN rihq Aqy kwl (smyN dI hoNd qoN) rihq hsqI vwlw hY, (auh) jUnW qoN rihq (Ajnmw purK) hY, (auh) sÍY-srUp (ArQwq Awpxy Awp qoN) pRkwSmwn hoieAw hY, (aus dw smUhk drSn) gurU dI ikrpw nwl (ibAMn AKVIAW duAwrw pRwpq huMdw hY)",
+      "unicode": "੧ (ਏਕ, ਏਕੰਕਾਰ, ਆਦਿ ਸ਼ਕਤੀ ਦਾ ਕੇਂਦਰ ਨਿਰਗੁਣ ਤੇ ਸਰਗੁਣ ਸਮੂਹ ਵਿਸ਼ਵ ਵਿਚ ਇਕ ਰਸ ਵਿਆਪਕ ਧੁਨੀ ਵਾਲਾ) ਓਅੰਕਾਰ ਹੈ (ਉਸ ਦਾ) ਨਾਮ ਸਦੀਵੀ ਹੋਂਦ ਵਾਲਾ ਹੈ, (ਉਹ) ਸਮੂਹ ਸ੍ਰਿਸ਼ਟੀ ਨੂੰ ਪੈਦਾ ਕਰਨ ਵਾਲਾ (ਅਦੁੱਤੀ) ਪੁਰਖੁ ਹੈ, (ਉਹ ਹਰ ਪ੍ਰਕਾਰ ਦੇ) ਡਰ ਤੋਂ ਰਹਿਤ, ਵੈਰ-ਭਾਵਨਾ ਤੋਂ ਰਹਿਤ ਅਤੇ ਕਾਲ (ਸਮੇਂ ਦੀ ਹੋਂਦ ਤੋਂ) ਰਹਿਤ ਹਸਤੀ ਵਾਲਾ ਹੈ, (ਉਹ) ਜੂਨਾਂ ਤੋਂ ਰਹਿਤ (ਅਜਨਮਾ ਪੁਰਖ) ਹੈ, (ਉਹ) ਸ੍ਵੈ-ਸਰੂਪ (ਅਰਥਾਤ ਆਪਣੇ ਆਪ ਤੋਂ) ਪ੍ਰਕਾਸ਼ਮਾਨ ਹੋਇਆ ਹੈ, (ਉਸ ਦਾ ਸਮੂਹਕ ਦਰਸ਼ਨ) ਗੁਰੂ ਦੀ ਕਿਰਪਾ ਨਾਲ (ਬਿਅੰਨ ਅਖੜੀਆਂ ਦੁਆਰਾ ਪ੍ਰਾਪਤ ਹੁੰਦਾ ਹੈ)"
+     }
+    },
+    "es": {
+     "sn": "Un sólo Creador Universal, Verdad es Su Nombre. Creativa Su Personalidad. Sin Miedo, sin Venganza. Inmortal, Sin Principio, Sin Fin, Auto Existente. Por la Gracia del Verdadero Guru."
+    },
+    "hi": {
+     "ss": "अकाल-पुरख एक है~ जिसका नाम ‘अस्तित्व वाला’ है जो सृष्टि का रचनहार है~ (करता है) जो सभ में व्यापक है~ भय से रहित है (निर्भय)~ वैर से रहित है (निर्वेर)~ जिसका स्वरूप काल से परे है~ (भाव~ जिसका शरीर नाश-रहित है)~ जो यौनियों में नहीं आता~जिसका प्रकाश अपने आप से हुआ है और जो सत्गुरू की कृपा से मिलता है।",
+     "sts": "ੴ- इस शब्द का शुद्ध उच्चारण है - 'एक ओंकार'। इसके उच्चारण में इसके तीन अंश किए जाते हैं। इन तीनों के भावार्थ भी अलग-अलग ही हैं। १ - एक (अद्वितीय)। ऑ- वही। ओंकार (~) निरंकार ; अर्थात्-ब्रह्म, करतार, ईश्वर, परमात्मा, भगवान, वाहिगुरु । १ ऑ- निरंकार वही एक है। सति नामु - उसका नाम सत्य है। करता - वह सृष्टि व उसके जीवों की रचना करने वाला है। पुरखु - वह यह सब कुछ करने में परिपूर्ण (शक्तिवान) है। निरभउ - उसमें किसी तरह का भय व्याप्त नहीं। अर्थात् - अन्य देव-दैत्यों तथा सांसारिक जीवों की भाँति उसमें द्वेष अथवा जन्म-मरण का भय नहीं है ; वह इन सबसे परे हैं। निरवैरु- वह बैर (द्वेष/दुश्मनी) से रहित है। अकाल- वह काल (मृत्यु) से परे है; अर्थात्-वह अविनाशी है। मूरति - वह अविनाशी होने के कारण उसका अस्तित्व सदैव रहता है। अजूनी - वह कोई योनि धारण नहीं करता, क्योंकि वह आवागमन के चक्कर से रहित है। सैभं - वह स्वयं से प्रकाशमान हुआ है। गुर - अंधकार (अज्ञान) में प्रकाश (ज्ञान) करने वाला (गुरु)। प्रसादि- कृपा की बख्शिश। अर्थात्-गुरु की कृपा से यह सब उपलब्ध हो सकता है।"
+    }
+   },
+   "transliteration": {
+    "english": "ikOankaar sat naam karataa purakh nirabhau niravair akaal moorat ajoonee saibha(n) gur prasaadh ||",
+    "hindi": "ੴ सति नामु करता पुरखु निरभउ निरवैरु अकाल मूरति अजूनी सैभं गुर प्रसादि ॥",
+    "en": "ikOankaar sat naam karataa purakh nirabhau niravair akaal moorat ajoonee saibha(n) gur prasaadh ||",
+    "hi": "ੴ सति नामु करता पुरखु निरभउ निरवैरु अकाल मूरति अजूनी सैभं गुर प्रसादि ॥",
+    "ipa": "ɪk oəŋkɑɾ sət̪ nɑm kərət̪ɑ pʊrəkʰ nɪrɓo nɪrəʋær əkɑl murət̪ əd͡ʒuni sæɓəŋ Gʊr pɹəsɑd̪.",
+    "ur": "اک اونکار ست نام کرتا پُرکھ نربھا نروَےر اکال مُورت اجٌیِ سَےبھں گُر پرساد ۔۔"
+   },
+   "pageNo": 1,
+   "lineNo": 1,
+   "updated": "2026-12-10 17:28:40",
+   "visraam": {
+    "sttm2": [],
+    "sttm": [],
+    "igurbani": []
+   },
+   "writer": {
+    "writerId": 1,
+    "gurmukhi": "mÚ 1",
+    "unicode": null,
+    "english": "Guru Nanak Dev Ji"
+   },
+   "raag": {
+    "raagId": 1,
+    "gurmukhi": "jp",
+    "unicode": "ਜਪ",
+    "english": "Jap",
+    "raagWithPage": "Jap (1-8)"
+   }
+  },
+  {
+   "verseId": 2,
+   "shabadId": 1,
+   "verse": {
+    "gurmukhi": "] jpu ]",
+    "unicode": "॥ ਜਪੁ ॥"
+   },
+   "larivaar": {
+    "gurmukhi": "]jpu]",
+    "unicode": "॥ਜਪੁ॥"
+   },
+   "translation": {
+    "en": {
+     "bdb": "Name of the Composition, \"Jup\". Chant And Meditate:",
+     "ms": "Embrace His meditation.",
+     "ssk": "Chant And Meditate:"
+    },
+    "pu": {
+     "ss": {
+      "gurmukhi": "ies swrI bwxI dw nwm 'jpu' hY [",
+      "unicode": "ਇਸ ਸਾਰੀ ਬਾਣੀ ਦਾ ਨਾਮ 'ਜਪੁ' ਹੈ ।"
+     },
+     "ft": {
+      "gurmukhi": "ies AsQwn mY jp sbd ky kihny sy ies bwxI kw nwmu jpu hI khqy hYN[ ijs pRmwqmw ky nwm kw jpu ivDwn kIAw hY so prmwqmw kYsw hY iqsu pr khqy hYN (krqw) inKl sMswr kwkwrxu hY Bwv Xyh hY ik Xwvq kwl iksI bsqU kw lCnu nhIN kIAw jwqw hY qwvq kwl prXMq vsqU kI is`DI nhIN hoqI hY ies soijsu eIsÍr ky nwm kw jpu khw hY aus kw BI lCxu khw cwhIey nhIN qo aus kI is`DI nhIN hogI so lCxu do pRkwr kw hoqw hY eyk sÍrUp lCxu AOru eyk qtsQ lCxu qhW jo Drmu sÍrUp sy iBMn n hoxy sy ArQwq bsqu sÍrUp hony sy AiviBcwrI hUAw vsqu ko AnÎ sy iBMn boDn krqw hY so sÍrUp lCxu hY[ jYsw ik iksI ny pUCw ik dyvd`q kw gRh kOnu hY qb aus ny khw ik jo sB sy aUcw AOr AtwrI vwlw hY[ so dyvd`q kw gRh hY so iehu srUp lCn hY kÎoNik srb sy aUcwpnw AOr AtwrI XukqqÍ Xyh dono dyvd`q gRwh rUp vsqu kw sÍrUp hony sy AiviBcwrI hUey hUey aus gRh ko AnÎ gRhoN sy iBMn boDn kr dyqy hYN AOr jo Drmu bsqu ky sÍrUpu sy iBMn hony sy iviBcwrI hUAw hUAw vsqU ko AnÎ sy iBMn boDn krqw hY vhu qtsQ lCnu hY jYsw ik kwk vwlw dyvd`q kw gRh hY kÎoNik kwk ky",
+      "unicode": "ਇਸ ਅਸਥਾਨ ਮੈ ਜਪ ਸਬਦ ਕੇ ਕਹਿਨੇ ਸੇ ਇਸ ਬਾਣੀ ਕਾ ਨਾਮੁ ਜਪੁ ਹੀ ਕਹਤੇ ਹੈਂ। ਜਿਸ ਪ੍ਰਮਾਤਮਾ ਕੇ ਨਾਮ ਕਾ ਜਪੁ ਵਿਧਾਨ ਕੀਆ ਹੈ ਸੋ ਪਰਮਾਤਮਾ ਕੈਸਾ ਹੈ ਤਿਸੁ ਪਰ ਕਹਤੇ ਹੈਂ (ਕਰਤਾ) ਨਿਖਲ ਸੰਸਾਰ ਕਾਕਾਰਣੁ ਹੈ ਭਾਵ ਯੇਹ ਹੈ ਕਿ ਯਾਵਤ ਕਾਲ ਕਿਸੀ ਬਸਤੂ ਕਾ ਲਛਨੁ ਨਹੀਂ ਕੀਆ ਜਾਤਾ ਹੈ ਤਾਵਤ ਕਾਲ ਪਰਯੰਤ ਵਸਤੂ ਕੀ ਸਿੱਧੀ ਨਹੀਂ ਹੋਤੀ ਹੈ ਇਸ ਸੋਜਿਸੁ ਈਸ੍ਵਰ ਕੇ ਨਾਮ ਕਾ ਜਪੁ ਕਹਾ ਹੈ ਉਸ ਕਾ ਭੀ ਲਛਣੁ ਕਹਾ ਚਾਹੀਏ ਨਹੀਂ ਤੋ ਉਸ ਕੀ ਸਿੱਧੀ ਨਹੀਂ ਹੋਗੀ ਸੋ ਲਛਣੁ ਦੋ ਪ੍ਰਕਾਰ ਕਾ ਹੋਤਾ ਹੈ ਏਕ ਸ੍ਵਰੂਪ ਲਛਣੁ ਔਰੁ ਏਕ ਤਟਸਥ ਲਛਣੁ ਤਹਾਂ ਜੋ ਧਰਮੁ ਸ੍ਵਰੂਪ ਸੇ ਭਿੰਨ ਨ ਹੋਣੇ ਸੇ ਅਰਥਾਤ ਬਸਤੁ ਸ੍ਵਰੂਪ ਹੋਨੇ ਸੇ ਅਵਿਭਿਚਾਰੀ ਹੂਆ ਵਸਤੁ ਕੋ ਅਨ੍ਯ ਸੇ ਭਿੰਨ ਬੋਧਨ ਕਰਤਾ ਹੈ ਸੋ ਸ੍ਵਰੂਪ ਲਛਣੁ ਹੈ। ਜੈਸਾ ਕਿ ਕਿਸੀ ਨੇ ਪੂਛਾ ਕਿ ਦੇਵਦੱਤ ਕਾ ਗ੍ਰਹ ਕੌਨੁ ਹੈ ਤਬ ਉਸ ਨੇ ਕਹਾ ਕਿ ਜੋ ਸਭ ਸੇ ਊਚਾ ਔਰ ਅਟਾਰੀ ਵਾਲਾ ਹੈ। ਸੋ ਦੇਵਦੱਤ ਕਾ ਗ੍ਰਹ ਹੈ ਸੋ ਇਹੁ ਸਰੂਪ ਲਛਨ ਹੈ ਕ੍ਯੋਂਕਿ ਸਰਬ ਸੇ ਊਚਾਪਨਾ ਔਰ ਅਟਾਰੀ ਯੁਕਤਤ੍ਵ ਯੇਹ ਦੋਨੋ ਦੇਵਦੱਤ ਗ੍ਰਾਹ ਰੂਪ ਵਸਤੁ ਕਾ ਸ੍ਵਰੂਪ ਹੋਨੇ ਸੇ ਅਵਿਭਿਚਾਰੀ ਹੂਏ ਹੂਏ ਉਸ ਗ੍ਰਹ ਕੋ ਅਨ੍ਯ ਗ੍ਰਹੋਂ ਸੇ ਭਿੰਨ ਬੋਧਨ ਕਰ ਦੇਤੇ ਹੈਂ ਔਰ ਜੋ ਧਰਮੁ ਬਸਤੁ ਕੇ ਸ੍ਵਰੂਪੁ ਸੇ ਭਿੰਨ ਹੋਨੇ ਸੇ ਵਿਭਿਚਾਰੀ ਹੂਆ ਹੂਆ ਵਸਤੂ ਕੋ ਅਨ੍ਯ ਸੇ ਭਿੰਨ ਬੋਧਨ ਕਰਤਾ ਹੈ ਵਹੁ ਤਟਸਥ ਲਛਨੁ ਹੈ ਜੈਸਾ ਕਿ ਕਾਕ ਵਾਲਾ ਦੇਵਦੱਤ ਕਾ ਗ੍ਰਹ ਹੈ ਕ੍ਯੋਂਕਿ ਕਾਕ ਕੇ"
+     },
+     "bdb": {
+      "gurmukhi": "ies swrI bwxI dw nwm 'jpu' hY [",
+      "unicode": "ਇਸ ਸਾਰੀ ਬਾਣੀ ਦਾ ਨਾਮ 'ਜਪੁ' ਹੈ ।"
+     },
+     "ms": {
+      "gurmukhi": "aus dw ismrn kr[",
+      "unicode": "ਉਸ ਦਾ ਸਿਮਰਨ ਕਰ।"
+     }
+    },
+    "es": {
+     "sn": "Canta y medita en esto,"
+    },
+    "hi": {
+     "ss": "इस सारी बाणी का नाम ‘जपु’ है ।",
+     "sts": "जाप करो। (इसे गुरु की वाणी का शीर्षक भी माना गया है।)"
+    }
+   },
+   "transliteration": {
+    "english": "|| jap ||",
+    "hindi": "॥ जपु ॥",
+    "en": "|| jap ||",
+    "hi": "॥ जपु ॥",
+    "ipa": ". d͡ʒəp.",
+    "ur": "۔۔ جپ ۔۔"
+   },
+   "pageNo": 1,
+   "lineNo": 3,
+   "updated": "2025-12-30 06:44:34",
+   "visraam": {
+    "sttm": [],
+    "igurbani": [],
+    "sttm2": []
+   },
+   "writer": {
+    "writerId": 1,
+    "gurmukhi": "mÚ 1",
+    "unicode": null,
+    "english": "Guru Nanak Dev Ji"
+   },
+   "raag": {
+    "raagId": 1,
+    "gurmukhi": "jp",
+    "unicode": "ਜਪ",
+    "english": "Jap",
+    "raagWithPage": "Jap (1-8)"
+   }
+  },
+  {
+   "verseId": 3,
+   "shabadId": 1,
+   "verse": {
+    "gurmukhi": "Awid scu jugwid scu ]",
+    "unicode": "ਆਦਿ ਸਚੁ ਜੁਗਾਦਿ ਸਚੁ ॥"
+   },
+   "larivaar": {
+    "gurmukhi": "Awidscujugwidscu]",
+    "unicode": "ਆਦਿਸਚੁਜੁਗਾਦਿਸਚੁ॥"
+   },
+   "translation": {
+    "en": {
+     "ms": "True in the prime, True in the beginning of ages,",
+     "bdb": "True In The Primal Beginning. True Throughout The Ages.",
+     "ssk": "True In The Primal Beginning. True Throughout The Ages."
+    },
+    "pu": {
+     "ft": {
+      "gurmukhi": "Awid khIey srb kI auqpqI sy pihly BI vhu purKu scu hI Qw[ jb sUKmu AOr AsQUlu prpMcu ho gÎw prMqU sqjug AwidkoN ky Drm kw ivsqwru nhIN hUAw Qw, aus kwl kw nwmu jugwid hY, iqs kwl mY BI s`cu hI Qw]",
+      "unicode": "ਆਦਿ ਕਹੀਏ ਸਰਬ ਕੀ ਉਤਪਤੀ ਸੇ ਪਹਿਲੇ ਭੀ ਵਹੁ ਪੁਰਖੁ ਸਚੁ ਹੀ ਥਾ। ਜਬ ਸੂਖਮੁ ਔਰ ਅਸਥੂਲੁ ਪਰਪੰਚੁ ਹੋ ਗ੍ਯਾ ਪਰੰਤੂ ਸਤਜੁਗ ਆਦਿਕੋਂ ਕੇ ਧਰਮ ਕਾ ਵਿਸਤਾਰੁ ਨਹੀਂ ਹੂਆ ਥਾ, ਉਸ ਕਾਲ ਕਾ ਨਾਮੁ ਜੁਗਾਦਿ ਹੈ, ਤਿਸ ਕਾਲ ਮੈ ਭੀ ਸੱਚੁ ਹੀ ਥਾ॥"
+     },
+     "ms": {
+      "gurmukhi": "prwrMB iv`c s`cw, XugW dy SurU iv`c s`cw,",
+      "unicode": "ਪਰਾਰੰਭ ਵਿੱਚ ਸੱਚਾ, ਯੁਗਾਂ ਦੇ ਸ਼ੁਰੂ ਵਿੱਚ ਸੱਚਾ,"
+     },
+     "ss": {
+      "gurmukhi": "hy nwnk ! Akwl purK mu`F qoN hoNd vwlw hY, jugW dy mu`F qoN mOjUd hY [ ",
+      "unicode": "ਹੇ ਨਾਨਕ ! ਅਕਾਲ ਪੁਰਖ ਮੁੱਢ ਤੋਂ ਹੋਂਦ ਵਾਲਾ ਹੈ, ਜੁਗਾਂ ਦੇ ਮੁੱਢ ਤੋਂ ਮੌਜੂਦ ਹੈ । "
+     },
+     "bdb": {
+      "gurmukhi": "hy nwnk ! Akwl purK mu`F qoN hoNd vwlw hY, jugW dy mu`F qoN mOjUd hY [ ",
+      "unicode": "ਹੇ ਨਾਨਕ ! ਅਕਾਲ ਪੁਰਖ ਮੁੱਢ ਤੋਂ ਹੋਂਦ ਵਾਲਾ ਹੈ, ਜੁਗਾਂ ਦੇ ਮੁੱਢ ਤੋਂ ਮੌਜੂਦ ਹੈ । "
+     },
+     "pss": {
+      "gurmukhi": "Awid = mu`F qoN[ scu = hoNd vwlw[ sæbd 'scu' sMsikRq dy 'sqX' dw pRwikRq hY, ijs dw DwqU 'As' hY[ 'As' dw ArQ hY 'hoxw'[ jugwid = jugW dy mu`F qoN[",
+      "unicode": "ਆਦਿ = ਮੁੱਢ ਤੋਂ। ਸਚੁ = ਹੋਂਦ ਵਾਲਾ। ਸ਼ਬਦ 'ਸਚੁ' ਸੰਸਕ੍ਰਿਤ ਦੇ 'ਸਤਯ' ਦਾ ਪ੍ਰਾਕ੍ਰਿਤ ਹੈ, ਜਿਸ ਦਾ ਧਾਤੂ 'ਅਸ' ਹੈ। 'ਅਸ' ਦਾ ਅਰਥ ਹੈ 'ਹੋਣਾ'। ਜੁਗਾਦਿ = ਜੁਗਾਂ ਦੇ ਮੁੱਢ ਤੋਂ।"
+     },
+     "ghs": {
+      "gurmukhi": "nwnk (gurU jI PurmwauNdy hn ik) Akwl purK (jo) Awid Aqy jugwid qoN pihlW sdIvI hoNd vwlw sI,",
+      "unicode": "ਨਾਨਕ (ਗੁਰੂ ਜੀ ਫੁਰਮਾਉਂਦੇ ਹਨ ਕਿ) ਅਕਾਲ ਪੁਰਖ (ਜੋ) ਆਦਿ ਅਤੇ ਜੁਗਾਦਿ ਤੋਂ ਪਹਿਲਾਂ ਸਦੀਵੀ ਹੋਂਦ ਵਾਲਾ ਸੀ,"
+     }
+    },
+    "es": {
+     "sn": "era Verdad en el principio, Él ha sido Verdad a través de todas las épocas. "
+    },
+    "hi": {
+     "ss": "अकाल पुरख आरम्भ से ही अस्तित्व वाला है~ युगों के आरम्भ से मौजूद है।",
+     "sts": "निरंकार (अकाल पुरुष) सृष्टि की रचना से पहले सत्य था, युगों के प्रारम्भ में भी सत्य (स्वरूप) था।"
+    }
+   },
+   "transliteration": {
+    "english": "aadh sach jugaadh sach ||",
+    "hindi": "आदि सचु जुगादि सचु ॥",
+    "en": "aadh sach jugaadh sach ||",
+    "hi": "आदि सचु जुगादि सचु ॥",
+    "ipa": "əɑd̪ sət͡ʃ d͡ʒʊGɑd̪ sət͡ʃ.",
+    "ur": "آد سچ جُگاد سچ ۔۔"
+   },
+   "pageNo": 1,
+   "lineNo": 4,
+   "updated": "2026-12-10 17:28:40",
+   "visraam": {
+    "sttm": [
+     {
+      "p": 1,
+      "t": "v"
+     }
+    ],
+    "igurbani": [
+     {
+      "p": 1,
+      "t": "v"
+     }
+    ],
+    "sttm2": [
+     {
+      "p": 1,
+      "t": "v"
+     }
+    ]
+   },
+   "writer": {
+    "writerId": 1,
+    "gurmukhi": "mÚ 1",
+    "unicode": null,
+    "english": "Guru Nanak Dev Ji"
+   },
+   "raag": {
+    "raagId": 1,
+    "gurmukhi": "jp",
+    "unicode": "ਜਪ",
+    "english": "Jap",
+    "raagWithPage": "Jap (1-8)"
+   }
+  }
+ ]
+}
