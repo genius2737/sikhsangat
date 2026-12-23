@@ -1,5 +1,6 @@
 // Pure helpers for the Guru Granth Sahib reader. No React Native imports, so scripts can run them in Node.
 import { asciiDigits } from '../../backend/keyboard.js';
+import { cleanLetters } from '../search/firstletter.ts';
 
 export const FIRST_ANG = 1;
 export const LAST_ANG = 1430;
@@ -30,8 +31,10 @@ export function angParam(v: unknown): number | null {
   return 'ang' in r ? r.ang : null;
 }
 
-// First-letter queries: letters only, no spaces or punctuation. Gurmukhi letters or GurbaniAkhar keys (snkp) both work.
-export const cleanQuery = (q: string) => q.replace(/[\s\d੦-੯०-९.,;:!?'"()\-॥।]/g, '');
+// First-letter queries: letters only, no spaces, punctuation or vowel signs. Gurmukhi letters or GurbaniAkhar keys (snkp)
+// both work. The same cleaning as the shabad search box (src/search/firstletter.ts), so "ਸਿਨਕਪ" finds what "ਸਨਕਪ" finds
+// in both; before, this box sent the sihari on to BaniDB and found nothing.
+export const cleanQuery = (q: string) => cleanLetters(q);
 
 // Most recently used first, at most `max` entries, no repeats.
 export function touch(order: number[], ang: number, max = CACHE_SIZE): { order: number[]; dropped: number[] } {

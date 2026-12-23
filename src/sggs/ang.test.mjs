@@ -2,7 +2,7 @@
 // Run: node src/sggs/ang.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { angParam, clampAng, isAng, parseAng, touch } from './ang.ts';
+import { angParam, clampAng, cleanQuery, isAng, parseAng, touch } from './ang.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -31,6 +31,13 @@ test('parseAng, clampAng, isAng and touch keep their rules', () => {
   assert.equal(isAng(1430), true);
   assert.equal(isAng(1431), false);
   assert.deepEqual(touch([1, 2, 3], 2, 2), { order: [2, 1], dropped: [3] });
+});
+
+test('the first-letter box drops vowel signs, spaces and marks, as the shabad search does', () => {
+  assert.equal(cleanQuery('ਸਿਨਕਪ'), 'ਸਨਕਪ');
+  assert.equal(cleanQuery('ਸ ਨ ਕ ਪ ॥੧॥'), 'ਸਨਕਪ');
+  assert.equal(cleanQuery('snkp'), 'snkp');
+  assert.equal(cleanQuery('ਸੰਨਕਪ'), 'ਸਨਕਪ');
 });
 
 test('the screen reads its link through angParam', () => {
