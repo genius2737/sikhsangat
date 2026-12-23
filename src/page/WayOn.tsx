@@ -6,7 +6,7 @@ import { Stack, router } from 'expo-router';
 import { Button, Screen } from '@/ui';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
-import { useChromeLang } from '@/chrome/useChrome';
+import { useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
 import { StateNote } from './parts';
 import { wayText } from './wayOnText';
 
@@ -23,10 +23,11 @@ export function HomeButton() {
 export function FeatureGate({ flag, title, children }: { flag: string; title: string; children: React.ReactNode }) {
   const { on } = useContent();
   const lang = useChromeLang();
+  const tr = useHeaderTitle(); // the top bar name, as the root layout gives it (src/chrome/headerTitles.ts)
   if (on(flag)) return <>{children}</>;
   return (
     <Screen>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title: tr(title) }} />
       <StateNote art={EmptySaved} body={wayText('off', lang)}><HomeButton /></StateNote>
     </Screen>
   );

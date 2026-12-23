@@ -7,7 +7,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { QUOTES, SAVED_DESIGN_FLAG, SECTION_ICON, currentPick, pills, quotesShown, shownSections, type Pick } from '@/favourites/savedLayout';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
-import { confirmAction } from '@/ask';
+import { confirmAction as askConfirm } from '@/ask';
 import { EmptySaved } from '@/art';
 import { StateNote, Group } from '@/page/parts';
 import { useApp } from '@/store';
@@ -79,7 +79,10 @@ export default function Favorites() {
   const lang = useChromeLang();
   const { state, ready, updateFav } = useApp();
   // The note about an old Hukamnama is said only for that row. Titles and notes are already in the app language.
-  const remove = (x: Saved) => confirmAction(ct('Remove from Saved?'), x.legacy ? `${x.title}. ${x.note}` : x.title, ct('Remove'), () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
+  // The shared confirm box (works on the web too), with its heading and buttons in the app language.
+  const confirmAction = (title: string, message: string, okText: string, onOk: () => void, opts: { destructive?: boolean } = {}) =>
+    askConfirm(ct(title), message, ct(okText), onOk, { ...opts, cancelText: ct('Cancel') });
+  const remove = (x: Saved) => confirmAction('Remove from Saved?', x.legacy ? `${x.title}. ${x.note}` : x.title, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
   const angs = useSavedAngs(state.favorites, ready);
   const sakhis = useSakhis();
   const folders = useFavFolders();
@@ -106,7 +109,7 @@ export default function Favorites() {
         // A dated item opens the shabad kept for that day. The bare key of very old versions has no date to go by.
         const date = dateOfKey(key);
         // It cannot be turned back into its own shabad, so it says so plainly, opens today's, and can be removed here.
-        if (!date || isLegacyKey(key)) return { key, kind, title: ct('Hukamnama, day not known'), note: ct(LEGACY_NOTE), legacy: true, icon: 'sunny-outline', removable: true, open: () => router.push('/hukamnama') };
+        if (!date || isLegacyKey(key)) return { key, kind, title: ct('Hukamnama, day not known'), note: LEGACY_NOTE, legacy: true, icon: 'sunny-outline', removable: true, open: () => router.push('/hukamnama') };
         return { key, kind, title: ct('Hukamnama, {day}', { day: dayLabel(date, lang) }), note: angs[date] ? ct('Ang {n}', { n: angs[date]! }) : undefined, icon: 'sunny-outline', open: () => router.push({ pathname: '/hukamnama', params: { date } }) };
       }
       case 'ang':
@@ -140,7 +143,8 @@ export default function Favorites() {
     }
   };
 
-  const items = state.favorites.map(toItem);
+  // The old Hukamnama's note is put in the app language here, once (its English stays LEGACY_NOTE in savedHukam.ts).
+  const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
   if (folders) return <Screen><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
     const list = items.filter((x) => x.kind === g.kind);
