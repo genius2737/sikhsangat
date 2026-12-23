@@ -13,6 +13,7 @@ import {
 import { printTree, saveBackup } from '@/familytree/files';
 import { S } from '@/familytree/strings';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 const GAP = 8, GROUP_PAD = 8, GROUP_GAP = 14, SIDE = 16;
 const groupWidth = (n: number, cw: number) => n * cw + (n - 1) * GAP + GROUP_PAD * 2 + 2; // cards, gaps, padding, 1px border each side
@@ -25,6 +26,7 @@ export default function TreeScreen() {
 }
 
 function TreeView() {
+  const hideDev = useHideDevNotes();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, ready, saveTree, setPrefs } = useFamily();
   const tree = state.trees.find((t) => t.id === id);
@@ -109,7 +111,7 @@ function TreeView() {
                 : <Tool icon="contract" label={S.foldAll} onPress={() => saveTree({ ...tree, collapsed: autoCollapse(tree, tree.rootId, 40) })} look={look} />}
               <Tool icon={panel ? 'close' : 'document-text-outline'} label={S.backup} onPress={() => setPanel(!panel)} look={look} />
             </View>
-            <T muted size={13} style={{ marginTop: 6 }}>{S.viewFrom(me)} {DEBUG ? S.reviewNote : ''}</T>
+            <T muted size={13} style={{ marginTop: 6 }}>{S.viewFrom(me)} {(DEBUG && !hideDev) ? S.reviewNote : ''}</T>
             {L.visible < Object.keys(tree.people).length ? <T muted size={13}>{S.bigTree}</T> : null}
             {panel ? (
               <View style={{ marginTop: 8 }}>

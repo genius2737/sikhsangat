@@ -23,6 +23,7 @@ import { lineStarts, roughLine, roughTime } from './roughFollow';
 import { ScrollRow } from '@/ScrollRow';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 const TICK_MS = 100;
 // Said under a recording without word timings, so nobody waits for words to light up.
@@ -98,6 +99,7 @@ const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${M
 
 // The bar above Auto-scroll and Save. onPlay runs when the listener starts this track (the reader then follows it).
 export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: () => void }) {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
   const off = useOffline();
@@ -198,7 +200,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[typo('small', credits), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{credits}</Text>
       {track.timed === false ? <Text style={[typo('small', track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE), { color: t.onNavySub }]}>{track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE}</Text> : null}
-      {DEBUG && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
+      {(DEBUG && !hideDev) && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
     </View>
   );

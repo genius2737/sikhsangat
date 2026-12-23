@@ -26,12 +26,19 @@ import { ScrollRow } from '@/ScrollRow';
 import { readerMeaningOrder, shownMeanings, toggleMeaningRow, type MeaningKey } from '@/library/rowsLogic';
 import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { dropSourceCodes, sourceChipLabel, unknownSource } from '@/devnotes/logic';
+
+// Hide developer notes: the tables without bare source letters ("BaniDB source D: ..."), made once per language.
+const PLAIN: Partial<Record<Lang, (typeof S)[Lang]>> = {};
+const plainStrings = (lang: Lang) => (PLAIN[lang] ??= dropSourceCodes(S[lang], true));
 
 export function useStrings() {
   const { state, ready } = useSources();
   const app = useAppLang();
+  const hideDev = useHideDevNotes();
   const lang: Lang = state.picked ? state.lang : app;
-  return { L: S[lang], lang, state, ready };
+  return { L: hideDev ? plainStrings(lang) : S[lang], lang, state, ready };
 }
 
 export const LANG_NAME: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
@@ -50,11 +57,13 @@ export function Message({ text, onRetry, retry }: { text: string; onRetry?: () =
 
 // A small label naming the source of a line, on every search result (never unlabelled mixing).
 export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang }) {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
-  const name = src ? (lang === 'pa' ? SOURCES[src].pa : SOURCES[src].en) : '?';
+  const name = src ? (lang === 'pa' ? SOURCES[src].pa : SOURCES[src].en) : unknownSource(hideDev);
+  if (!name) return null; // Hide developer notes: no bare '?' badge
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
-      <Text style={[type.overline, { color: t.ink }]}>{src && DEBUG ? `${src} · ${name}` : name}</Text>
+      <Text style={[type.overline, { color: t.ink }]}>{src && (DEBUG && !hideDev) ? `${src} · ${name}` : name}</Text>
     </View>
   );
 }
@@ -133,6 +142,7 @@ export function SourceSearch() {
   const [attempt, setAttempt] = useState(0);
   const [focused, setFocused] = useState(false);
   const { on } = useContent();
+  const hideDev = useHideDevNotes(); // the source chips: names, not BaniDB letters
   const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   const current = useRef('');
   const key = `${src}|${q}`;
@@ -162,7 +172,7 @@ export function SourceSearch() {
     <View>
       <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
         {SEARCH_SOURCES.map((s) => (
-          <Pill key={s} label={s === 'all' ? L.all : s} active={s === src} icon={s === src ? 'checkmark' : undefined}
+          <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev)} active={s === src} icon={s === src ? 'checkmark' : undefined}
             accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
         ))}
       </ScrollRow>

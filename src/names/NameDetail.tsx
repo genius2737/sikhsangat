@@ -8,9 +8,11 @@ import { ArchCrown, Divider } from '@/art';
 import { useApp } from '@/store';
 import { type BabyName, favKey, genderLabel, shareText } from './logic';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // Sheet with one name's meaning, Gurmukhi spelling and pronunciation. `name` null closes it.
 export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: () => void }) {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { isFav, toggleFav } = useApp();
@@ -39,7 +41,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             <Divider />
             <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>Meaning</Text>
             <P style={{ marginTop: 4, fontSize: 18, lineHeight: 30 }}>{n.meaning || 'No meaning added yet.'}</P>
-            {DEBUG && n.review === 'needs review' ? (
+            {(DEBUG && !hideDev) && n.review === 'needs review' ? (
               <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>The spelling and meaning are still to be checked by a Punjabi speaker.</Text>
             ) : null}
             {/* Where the name comes from, as the list has it. The list holds no Gurbani line or Ang for a name, so none is

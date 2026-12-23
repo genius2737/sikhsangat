@@ -781,6 +781,9 @@
     // Audio clean: a page in this dashboard only. No API: the files are opened from this PC in the browser.
     { flag: 'feat_preview_stamp', open: '', admin: true, note: 'No API of its own: the preview server adds the line to /api/content. A normal server shows nothing.',
       works: ['In the preview: "Built ..., commit ..." at the foot of the app screen and of this dashboard', 'A plain refresh after an update shows the new time and commit', 'Switch off, or any server that is not the preview: no line'] },
+    // Hide developer notes (docs/DEV-NOTES.md): for release. Only wording changes; which sections show is not touched.
+    { flag: 'feat_hide_dev_notes', open: 'granths', note: 'No API: the app reads the switch from /api/content. Sections waiting for review stay hidden from the public exactly as before.',
+      works: ['Granths: source lines say "BaniDB source: ..." with no code letter; Search chips show source names, not letters', 'Learn Harmonium shows "Chapter 11", not "H11"; Kirtan karaoke rows have no "grade A"; local recordings show words, not file names ending .mp3', 'Even with ?debug=1: no waiting-for-review banner, no timing, native speaker, granthi, permission, folder or build line notes', 'Switch off: everything as before'] },
     { flag: 'feat_daily_quote', open: 'daily-quote', note: 'Uses our server’s record of the day’s Hukamnama when Today’s Hukamnama is on, and BaniDB’s Hukamnama straight from the app otherwise.',
       works: ['One line of the day as a card or a phone wallpaper', 'Save (website) or Save or share (phone)', 'An optional daily reminder'] },
     { flag: 'feat_audio_clean', open: '', admin: true,note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',

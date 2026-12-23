@@ -7,6 +7,8 @@ import { GText, ListGroup, ListItem, Pill, SectionTitle, type, useTheme, column 
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { sourceLine } from '@/devnotes/logic';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
 import { LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
@@ -19,6 +21,7 @@ const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a +
 export default function Source() {
   const t = useTheme();
   const { on } = useContent();
+  const hideDev = useHideDevNotes();
   const { L, lang } = useStrings();
   const p = useLocalSearchParams<{ src?: string }>();
   const src: SourceId | null = isSourceId(p.src) && p.src !== 'G' && p.src !== 'A' ? p.src : null;
@@ -37,7 +40,7 @@ export default function Source() {
       <Stack.Screen options={{ title: name }} />
       <LangPicker />
       <GText size={26} bold>{SOURCES[src].pa}</GText>
-      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{`BaniDB source ${src} · ${SOURCES[src].en}`}</Text>
+      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src].en, hideDev)}</Text>
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}

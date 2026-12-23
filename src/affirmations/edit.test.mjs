@@ -3,6 +3,7 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/edit.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import {
   EMPTY, addItem, addMany, changedReady, cleanState, createList, deleteList, duplicateList, editItem, ensureReady, linesFor, moveItem,
   removeItem, resetReady, setListLang, stamp, toggleItem, readyId, MAX_ITEMS, MAX_LISTS,
@@ -171,7 +172,7 @@ test('the ready lists can be changed where people look: in place, and from the p
   const fs = require('node:fs'); const path = require('node:path');
   // fileURLToPath, not URL.pathname: on Windows the pathname is "/L:/..." with %20 for spaces, which is no file path;
   // fileURLToPath keeps a drive letter and a space in the folder name ('Gurbani App Data') correct.
-  const root = path.join(path.dirname(require('node:url').fileURLToPath(import.meta.url)), '..', '..');
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const list = fs.readFileSync(path.join(root, 'app/affirmations/list.tsx'), 'utf8');
   const play = fs.readFileSync(path.join(root, 'app/affirmations/play.tsx'), 'utf8');
   const home = fs.readFileSync(path.join(root, 'app/affirmations/index.tsx'), 'utf8');

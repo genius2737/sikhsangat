@@ -15,6 +15,8 @@ import { useMisses } from '@/harmonium/coachUi';
 import { chapterProgress, courseDone, nextStep, stepOpen } from '@/harmonium/logic';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { chapterName } from '@/devnotes/logic';
 import { useShabads } from '@/harmonium/useShabads';
 import { useCourseText } from '@/harmcourse/useCourseText';
 import { useHarmCourseToday } from '@/harmcourse/store';
@@ -28,6 +30,7 @@ export default function HarmoniumHome() {
 }
 
 function Home() {
+  const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const t = useTheme();
   const h = useHarmText(); // the words in the app language while feat_harm_home and feat_chrome_i18n are on; English otherwise
   const learn = useLearn();
@@ -110,7 +113,7 @@ function Home() {
               <Text accessibilityRole="header" style={[type.heading, { flex: 1, color: t.ink, fontSize: 19 * Math.min(s, 1.3), lineHeight: 27 * Math.min(s, 1.3) }]}>{c.title}</Text>
               {pr.done === pr.total ? <Icon name="checkmark-circle" size={24} color={t.ink} accessibilityLabel={h('Chapter done')} /> : null}
             </View>
-            <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }]}>{c.code}. {c.goal}</Text>
+            <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }]}>{chapterName(c.code, hideDev)}. {c.goal}</Text>
             <View accessibilityRole="list">
               {steps.map(({ st, i }, n) => {
                 const open = stepOpen(COURSE, state.steps, i), done = state.steps.includes(st.id);
@@ -122,7 +125,7 @@ function Home() {
               })}
             </View>
             {practice && pr.open ? (
-              <Pressable onPress={() => router.push(`/harmonium/lesson?code=${c.code}`)} accessibilityRole="button" accessibilityLabel={h('Extra practice for {code}: {n} pieces', { code: c.code, n: practice })}
+              <Pressable onPress={() => router.push(`/harmonium/lesson?code=${c.code}`)} accessibilityRole="button" accessibilityLabel={h('Extra practice for {code}: {n} pieces', { code: chapterName(c.code, hideDev), n: practice })}
                 style={{ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, paddingLeft: 16 }}>
                 <Icon name="barbell-outline" size={20} color={t.icon} />
                 <Text style={[type.label, { color: t.ink, fontSize: 15 * Math.min(s, 1.3) }]}>{h('Extra practice ({n})', { n: practice })}</Text>

@@ -15,8 +15,10 @@ import { baniTitle } from '@/paath/logic';
 import { useRegroup } from '@/structure/tree';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 export default function Banis() {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
   const { L } = useStrings();
@@ -31,7 +33,7 @@ export default function Banis() {
     <ListItem
       key={b.id}
       label={b.gurmukhi || `Bani ${b.id}`}
-      detail={[baniTitle(b.id, b.translit), DEBUG && b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
+      detail={[baniTitle(b.id, b.translit), (DEBUG && !hideDev) && b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
       onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
     />
   );
@@ -56,7 +58,7 @@ export default function Banis() {
               <ListItem
                 key={f.id}
                 label={L.folders[f.id]}
-                detail={`${f.banis.length}${DEBUG && f.needsReview ? ` · ${L.needsReview}` : ''}`}
+                detail={`${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? ` · ${L.needsReview}` : ''}`}
                 onPress={() => router.push({ pathname: '/granths/banis', params: { folder: f.id } })}
               />
             ))}

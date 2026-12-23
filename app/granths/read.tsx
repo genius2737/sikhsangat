@@ -22,6 +22,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 type Info = { title: string; head?: string; sub: string;source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
@@ -29,6 +30,7 @@ const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, 
 const shabadList = (src: 'N' | 'R') => SHABAD_RUNS[src].flatMap((r) => r.ids);
 
 export default function Read() {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
   const { L, lang } = useStrings();
@@ -131,7 +133,7 @@ export default function Read() {
           <View style={{ marginBottom: 24 }}>
             <GText size={26} bold>{info.title}</GText>
             <Text style={[typo('small', info.fromCache ? L.offlineCopy : ''), { color: t.sub, marginTop: 2 }]}>
-              {[info.source ? `${DEBUG ? `${info.source} · ` : ''}${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
+              {[info.source ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
             </Text>
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>

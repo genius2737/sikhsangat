@@ -16,6 +16,7 @@ import { NOT_VERIFIED_NOTE } from './karaokeLabel';
 import { TIER_NOTE, currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // Maroon lightened so it reads on the navy card (about 5:1); a dark maroon would vanish there.
 const MAROON = '#D98A96';
@@ -64,6 +65,7 @@ function ExtraRows({ line, a, rp, mp, active, word }: { line: SyncLine; a: LineA
 }
 
 export default function SyncedText() {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const still = useMotionOff();
   const { on } = useContent();
@@ -90,7 +92,7 @@ export default function SyncedText() {
   }, [tm, focus, still]);
 
   // A Sehaj Paath recording whose word timing did not pass the automatic checks: say so, light nothing.
-  if (!tm) return DEBUG && none && item?.kind === 'sehaj' ? (
+  if (!tm) return (DEBUG && !hideDev) && none && item?.kind === 'sehaj' ? (
     <Text style={[type.small, { color: t.onNavySub, marginTop: 16 }]}>{NOT_VERIFIED}</Text>
   ) : null;
   const cur = currentWord(tm, now);
@@ -98,9 +100,9 @@ export default function SyncedText() {
   return (
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 12 }}>
       <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
-        Gurbani, lit as it is sung. Text: BaniDB. {DEBUG ? TIER_NOTE[tm.tier] : ''}
+        Gurbani, lit as it is sung. Text: BaniDB. {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
       </Text>
-      {DEBUG && on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
+      {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       {three ? <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} /> : null}
       {three && angAids.used.size ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{rowsCredit(angAids.used, rp, mp)}</Text> : null}
       <ScrollView

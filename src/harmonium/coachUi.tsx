@@ -13,6 +13,7 @@ import { askMic, MicStream } from './mic';
 import { big } from './tutor';
 import { setMicOn } from '@/voice/store';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // ---------- Practice what I missed: saved on this phone only ----------
 export const MISSES_KEY = 'sangat-saathi:harmonium:misses:v1';
@@ -199,12 +200,13 @@ export function CoachLine({ say, showMe, onShowMe, showing, x }: { say: string |
 
 // The finish line, with one Punjabi word of praise (marked for review).
 export function Shabaash({ x }: { x: Experience }) {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
       <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: GURMUKHI_LINE(big(x, 20)) }}>{CHEER_PA.pa}</Text>
       <Text style={[type.small, { color: t.ink, fontSize: big(x, 14) }]}>{`(${CHEER_PA.say}: ${CHEER_PA.means})`}</Text>
-      {DEBUG ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${CHEER_PA.review}`}</Text> : null}
+      {(DEBUG && !hideDev) ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${CHEER_PA.review}`}</Text> : null}
     </View>
   );
 }

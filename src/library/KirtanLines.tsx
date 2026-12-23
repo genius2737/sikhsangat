@@ -31,6 +31,7 @@ import {
 } from './kirtanText';
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // Line heights by script (docs/DESIGN-RULES.md): Gurmukhi and Devanagari at least 1.9, so the vowel signs above and
 // below the letters (aunkar, dulainkar, sihari, bihari, tippi) are never cut; Latin rows at least 1.6.
@@ -40,6 +41,7 @@ const lineFor = (fontFamily: string, fs: number) => (fontFamily === fonts.medium
 export const TIMING_NOTE = 'Timing is line by line, not word by word, from an automatic audio check (not listened through).';
 
 export default function KirtanLines() {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
   const { item, phase, currentTime, speed } = useListen();
@@ -106,7 +108,7 @@ export default function KirtanLines() {
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 8 }}>
       <SwitchRow
         label="Show lines"
-        detail={`The Gurbani line being sung, and the next one. Text: BaniDB.${DEBUG ? ` ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}` : ''}`}
+        detail={`The Gurbani line being sung, and the next one. Text: BaniDB.${(DEBUG && !hideDev) ? ` ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}` : ''}`}
         value={prefs.show}
         onChange={(v) => setKirtanPrefs({ show: v })}
         labelStyle={{ color: t.onNavy }}

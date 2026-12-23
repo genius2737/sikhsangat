@@ -12,12 +12,14 @@ import {
 import { deletePhoto } from '@/familytree/files';
 import { LINK_ERROR, REL_BUTTONS, S } from '@/familytree/strings';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 export default function PersonScreen() {
   return <FamilyGate><Person /></FamilyGate>;
 }
 
 function Person() {
+  const hideDev = useHideDevNotes();
   const { tree: treeId, id } = useLocalSearchParams<{ tree: string; id: string }>();
   const { state, ready, saveTree } = useFamily();
   const look = useLook();
@@ -103,7 +105,7 @@ function Person() {
               <T>{[rel.roman, rel.english].filter(Boolean).join(' · ') || '—'}</T>
             </>
           )}
-          {DEBUG ? <T muted size={12} style={{ textAlign: 'center', marginTop: 4 }}>{S.reviewNote}</T> : null}
+          {(DEBUG && !hideDev) ? <T muted size={12} style={{ textAlign: 'center', marginTop: 4 }}>{S.reviewNote}</T> : null}
         </View>
       </View>
 

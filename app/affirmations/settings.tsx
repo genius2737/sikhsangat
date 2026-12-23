@@ -14,6 +14,7 @@ import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { AffOff, BgPicker, Choice, Help, Label, Toggle, Volume, useBgAvailable } from '@/affirmations/components';
 import { MODE_TEXT, S, SCHEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
 import { pressedState } from '@/a11y';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 const REMINDER_ID = 'affirmations-reminder';
 
@@ -21,6 +22,7 @@ export default function AffirmationSettings() {
   const t = useTheme();
   const appDark = useDark();
   const { on } = useContent();
+  const hideDev = useHideDevNotes(); // no native speaker review note on release
   const { prefs } = useAffirmations();
   const avail = useBgAvailable();
   const [picker, setPicker] = useState(false);
@@ -123,7 +125,7 @@ export default function AffirmationSettings() {
           <Text style={[type.bodyStrong, { color: t.ink, minWidth: 40, textAlign: 'center' }]}>{prefs.textSize}</Text>
           <Button title="A+" tone="ghost" accessibilityLabel={S.bigger} disabled={prefs.textSize >= TEXT_MAX} onPress={() => setPrefs({ textSize: prefs.textSize + TEXT_STEP })} />
         </View>
-        <Toggle label={S.showPunjabi} value={prefs.showPunjabi} onChange={(v) => setPrefs({ showPunjabi: v })} detail={S.punjabiNote} />
+        <Toggle label={S.showPunjabi} value={prefs.showPunjabi} onChange={(v) => setPrefs({ showPunjabi: v })} detail={hideDev ? undefined : S.punjabiNote} />
 
         {/* ---------- reminder ---------- */}
         <SectionTitle title={S.reminder} />

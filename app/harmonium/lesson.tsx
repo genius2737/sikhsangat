@@ -9,6 +9,8 @@ import { LearnRow, LHeading } from '@/learn/components';
 import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { chapterName } from '@/devnotes/logic';
 import { chapterProgress, lessonProgress, nextStep, Piece, piecesFor, stepsIn } from '@/harmonium/logic';
 
 export default function LessonScreen() {
@@ -16,6 +18,7 @@ export default function LessonScreen() {
 }
 
 function Lesson() {
+  const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const { code } = useLocalSearchParams<{ code: string }>();
   const t = useTheme();
   const { state } = useHarmonium();
@@ -25,10 +28,11 @@ function Lesson() {
   const { course: COURSE, more } = useCourse();
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
   if (!lesson) return <Screen wide><Stack.Screen options={{ title: 'Lesson' }} /><StateNote art={LearnPhatti} body="This lesson is not available." /></Screen>;
+  const cn = chapterName(lesson.code, hideDev);
   // Each chapter's practice opens with the chapter's first step in Start here.
   const ch = chapterProgress(COURSE, state.steps, lesson.code);
   if (!ch.open) {
-    return <Screen wide><Stack.Screen options={{ title: lesson.code }} /><StateNote art={LearnPhatti} body={`This practice opens when you reach ${lesson.code} in Start here. Earlier chapters always stay open.`} /></Screen>;
+    return <Screen wide><Stack.Screen options={{ title: cn }} /><StateNote art={LearnPhatti} body={`This practice opens when you reach ${cn} in Start here. Earlier chapters always stay open.`} /></Screen>;
   }
   const s = x.textScale;
   const pieces = piecesFor(data.pieces, lesson.code);
@@ -39,9 +43,9 @@ function Lesson() {
   const resume = left ?? nextStep(COURSE, state.steps);
   return (
     <Screen wide>
-      <Stack.Screen options={{ title: `${lesson.code}: ${lesson.title}` }} />
+      <Stack.Screen options={{ title: `${cn}: ${lesson.title}` }} />
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, fontSize: 28 * Math.min(s, 1.3), lineHeight: 36 * Math.min(s, 1.3) }]}>{lesson.title}</Text>
-      <Text style={[type.small, { color: look.sub, fontSize: 14 * s }]}>{`${lesson.code} practice · ${ch.done} of ${ch.total} steps done`}</Text>
+      <Text style={[type.small, { color: look.sub, fontSize: 14 * s }]}>{`${cn} practice · ${ch.done} of ${ch.total} steps done`}</Text>
       <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s, marginTop: 6 }]}>{lesson.goal}</Text>
       {lesson.body.map((para, i) => <P key={i} style={{ fontSize: 15 * s, lineHeight: 23 * s, marginTop: 10 }}>{para}</P>)}
 
@@ -75,7 +79,7 @@ function Lesson() {
       ) : null}
 
       <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 10 }}>
-        <P style={{ fontSize: 15 * s }}>{left ? `The steps for ${lesson.code} are in Start here. Practice pieces are extra: play them whenever you like.` : 'Practice pieces are extra: play them whenever you like, as often as you like.'}</P>
+        <P style={{ fontSize: 15 * s }}>{left ? `The steps for ${cn} are in Start here. Practice pieces are extra: play them whenever you like.` : 'Practice pieces are extra: play them whenever you like, as often as you like.'}</P>
         {resume ? <Button title={`Start here: step ${COURSE.indexOf(resume) + 1}, ${resume.title}`} icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${resume.id}`)} /> : null}
       </View>
     </Screen>

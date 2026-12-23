@@ -14,6 +14,7 @@ import { LIST_SEARCH_FLAG, angTrackMatches } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { filterRows } from '@/search/logic';
 import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj), from the Guru Granth Sahib section: one entry per recording,
 // under its exact name, with the Angs it reads. Shown in blocks of Angs so the long list is easy to move through.
@@ -21,6 +22,7 @@ const BLOCK = 100;
 const COLUMN = column;
 
 export default function SehajPaath() {
+  const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
   const { item } = useListen();
@@ -53,7 +55,7 @@ export default function SehajPaath() {
           </ListGroup>
         </View>
       ))}
-      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>{DEBUG ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>{(DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
     </Screen>
   );
 }
