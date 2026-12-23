@@ -39,7 +39,8 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // Learn Harmonium: Drone and practice (feat_harm_drone)
   'app/harmonium/drone.tsx', 'src/harmonium/droneUi.tsx',
   // Learn Harmonium screens other than the tutor (src/harmonium/screenStrings.ts)
-  'app/harmonium/glossary.tsx', 'app/harmonium/key.tsx'];
+  'app/harmonium/glossary.tsx', 'app/harmonium/key.tsx', 'app/harmonium/instrument.tsx', 'app/harmonium/lesson.tsx', 'app/harmonium/practice.tsx', 'app/harmonium/play.tsx', 'src/harmonium/screens.tsx',
+  'app/harmonium/missed.tsx', 'app/harmonium/shabads.tsx', 'app/harmonium/shabad.tsx', 'app/harmonium/step.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');

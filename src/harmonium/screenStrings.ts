@@ -132,6 +132,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/play.tsx (one piece)',
     text: {
+      'Practice': { pa: 'ਅਭਿਆਸ', hi: 'अभ्यास' },
       'Waiting': { pa: 'ਉਡੀਕ', hi: 'प्रतीक्षा' },
       'Slow': { pa: 'ਹੌਲੀ', hi: 'धीमा' },
       '{label} mode': { pa: '{label} ਢੰਗ', hi: '{label} तरीका' },
@@ -266,6 +267,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/step.tsx (a step of Start here)',
     text: {
+      'Start here': { pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'यहाँ से शुरू करें' },
       'This step is not available.': { pa: 'ਇਹ ਕਦਮ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।', hi: 'यह कदम उपलब्ध नहीं है।' },
       'Step {n}': { pa: 'ਕਦਮ {n}', hi: 'कदम {n}' },
       'Step {n} opens when the steps before it are done. They go in order, one at a time.': {
