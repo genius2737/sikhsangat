@@ -13,6 +13,8 @@ import { COUNTRIES, FLAG, paragraphs, toHistoric, type HistoricGurdwara } from '
 import { PANJ_TAKHT, historicGroups, historicIn } from '@/review/panjTakht';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 // Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js).
 // Part of the Gurdwaras folder (src/gurdwaras): opened from the Gurdwaras screen and from Sikh History. History in our own
@@ -56,9 +58,13 @@ export default function HistoricGurdwaras() {
         {scoped.on ? <ScopedBox scope="gurdwaras" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? list.length : null} /> : (
           <SearchField value={q} onChangeText={setQ} placeholder="Search by name, place or Guru" accessibilityLabel="Search historical gurdwaras" style={{ marginBottom: 12 }} />
         )}
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-          {groups.map((c) => <Pill key={c} label={c} active={group === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? 'All countries' : c === PANJ_TAKHT ? 'The Panj Takht' : `Gurdwaras in ${c}`} />)}
-        </View>
+        {needsDropdown(groups.length) ? (
+          <Dropdown style={{ marginBottom: 12 }} label="Country" value={group} choices={groups.map((c) => ({ value: c, label: c }))} onChange={setCountry} />
+        ) : (
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            {groups.map((c) => <Pill key={c} label={c} active={group === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? 'All countries' : c === PANJ_TAKHT ? 'The Panj Takht' : `Gurdwaras in ${c}`} />)}
+          </View>
+        )}
         <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{list.length === 1 ? '1 gurdwara' : `${list.length} gurdwaras`}</Text>
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
         {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}

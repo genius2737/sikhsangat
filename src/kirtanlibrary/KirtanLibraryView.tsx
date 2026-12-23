@@ -15,6 +15,7 @@ import { TEXT as LINKS } from '@/officiallinks/logic';
 import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
 import { groupPeople, personName } from '@/raginame/logic';
 import { PeopleList } from '@/raginame/PeopleList';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
@@ -46,7 +47,6 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const clean = on('clean_names');
   const [ragi, setRagi] = useState('');
   const [ragiShown, setRagiShown] = useState(''); // the person's display name while their page is open (clean names)
-  const [peopleQ, setPeopleQ] = useState('');
   const [source, setSource] = useState('');
   const [typed, setQ] = useState('');
   const scopes = useScopesOn();
@@ -103,7 +103,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     router.navigate(KARAOKE_ROUTE);
   };
   const back = () => { setRaga(''); setRagi(''); setRagiShown(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('raga'); };
-  const pickMode = (m: Mode) => { setMode(m); setRaga(''); setRagi(''); setRagiShown(''); setPeopleQ(''); setSource(''); };
+  const pickMode = (m: Mode) => { setMode(m); setRaga(''); setRagi(''); setRagiShown(''); setSource(''); };
 
   const header = (
     <>
@@ -220,19 +220,37 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         mode === 'raga' ? (
           <View>
             <SectionTitle title={L.byRaga} />
-            <ListGroup>{groups.map((g) => row(g.id, g.n < 99 ? `${g.n}. ${g.title}` : g.title, g.detail, g.count, () => setRaga(g.id), lang === 'pa'))}</ListGroup>
+            <Dropdown
+              label={L.byRaga}
+              placeholder={L.byRaga}
+              value={null}
+              choices={groups.map((g) => ({ value: g.id, label: g.n < 99 ? `${g.n}. ${g.title}` : g.title, detail: `${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()}`, keywords: g.detail }))}
+              onChange={setRaga}
+            />
           </View>
         ) : mode === 'ragi' ? (
           <View>
             <SectionTitle title={L.byRagi} />
-            {clean ? <PeopleList ragis={page.ragis} lang={lang} q={peopleQ} setQ={setPeopleQ} row={row} onPick={(names, shown) => { setRagi(names); setRagiShown(shown); }} search={L.search} none={L.noResults} /> : (
-              <ListGroup>{page.ragis.filter((r) => r.name).map((r) => row(`ragi:${r.name}`, ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), '', r.count, () => setRagi(r.name), lang === 'pa' && !!r.gurmukhi))}</ListGroup>
+            {clean ? <PeopleList ragis={page.ragis} lang={lang} label={L.byRagi} onPick={(names, shown) => { setRagi(names); setRagiShown(shown); }} /> : (
+              <Dropdown
+                label={L.byRagi}
+                placeholder={L.byRagi}
+                value={null}
+                choices={page.ragis.filter((r) => r.name).map((r) => ({ value: r.name, label: ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), detail: r.count.toLocaleString(), keywords: `${r.name} ${r.gurmukhi ?? ''}` }))}
+                onChange={setRagi}
+              />
             )}
           </View>
         ) : (
           <View>
             <SectionTitle title={L.bySource} />
-            <ListGroup>{page.sources.map((x) => row(`source:${x.name}`, x.name, '', x.count, () => setSource(x.name)))}</ListGroup>
+            <Dropdown
+              label={L.bySource}
+              placeholder={L.bySource}
+              value={null}
+              choices={page.sources.map((x) => ({ value: x.name, label: x.name, detail: x.count.toLocaleString() }))}
+              onChange={setSource}
+            />
           </View>
         )
       ) : null}
