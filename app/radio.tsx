@@ -163,7 +163,7 @@ export default function Radio() {
               accessibilityLabel={k.label}
               accessibilityState={{ selected: kind === k.id }}
               aria-checked={kind === k.id}
-              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1, borderColor: kind === k.id ? t.primary : t.line, backgroundColor: kind === k.id ? t.primary : 'transparent' }}
+              style={{ minHeight: 48, minWidth: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1, borderColor: kind === k.id ? t.primary : t.line, backgroundColor: kind === k.id ? t.primary : 'transparent' }}
             >
               <Text style={[type.label, { color: kind === k.id ? t.onPrimary : t.ink }]}>{k.label}</Text>
             </Pressable>

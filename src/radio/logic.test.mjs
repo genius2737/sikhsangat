@@ -306,5 +306,12 @@ test('a station saved under one quality shows as saved and is not saved twice; t
   assert.match(read('../../app/favorites.tsx'), /stationIds\(s\)\.includes\(v\)/, 'Saved names a station saved under any quality');
 });
 
+// docs/DESIGN-RULES.md: 48 px touch targets. The Kind pills set their size on a line of their own, which the
+// repo-wide check (scripts/test-design-rules.mjs, same line as Pressable only) does not see.
+test('no control on the Radio screen sets a minimum size under 48', () => {
+  const small = [...read('../../app/radio.tsx').matchAll(/min(?:Height|Width): (\d+)/g)].filter((m) => +m[1] < 48).map((m) => m[0]);
+  assert.deepEqual(small, []);
+});
+
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} radio tests passed`);
