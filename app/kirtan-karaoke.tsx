@@ -17,6 +17,7 @@ import { LIST_SEARCH_FLAG } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { sing as singWords, whatYouCanDo } from '@/kirtanlibrary/sing';
 import { HomeButton } from '@/page/WayOn';
+import { useChrome } from '@/chrome/useChrome';
 
 // Sing Kirtan (More > Sing Kirtan and Home > Explore, owner request 20 Dec 2026, StarMaker-style): karaoke from the
 // Kirtan library (feat_kirtan_library) with its sing-along tools on the player card (tune guide, sing after the ragi,
@@ -38,6 +39,7 @@ export default function KirtanKaraoke() {
   const [lang] = useKirtanLang();
   const L = words(lang);
   const S = singWords(lang);
+  const ct = useChrome();
   // Search (feat_list_search): the Kirtan library's own search, over every karaoke recording.
   const scopes = useScopesOn();
   const find = useScopeQuery('kirtan-karaoke', 0); // useKirtanLibrary waits for the pause
@@ -62,12 +64,12 @@ export default function KirtanKaraoke() {
       <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
         {can.map((w) => <Text key={w} style={[type.small, { color: t.sub }]}>{`•  ${w}`}</Text>)}
       </View>
-      <SectionTitle title={`${guide ? S.ready : 'Recordings with karaoke lines'}${count != null ? ` (${count.toLocaleString()})` : ''}`} />
+      <SectionTitle title={`${guide ? S.ready : ct('Recordings with karaoke lines')}${count != null ? ` (${count.toLocaleString()})` : ''}`} />
       {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && lib.fresh && lib.page ? lib.page.total : null} searching={!!q.trim() && lib.state === 'loading'} />
         : search ? <SearchBox value={q} onChange={find.setQuery} placeholder={L.search} /> : null}
-      {lib.state === 'loading' && !tracks.length ? <ActivityIndicator accessibilityLabel="Loading" style={{ marginVertical: 16 }} /> : null}
+      {lib.state === 'loading' && !tracks.length ? <ActivityIndicator accessibilityLabel={L.loading} style={{ marginVertical: 16 }} /> : null}
       {lib.state === 'offline' || lib.state === 'error' ? (
-        <StateNote kind={lib.state} art={EmptyOffline} body="The list of karaoke recordings could not be loaded. Check the connection, then tap Try again." action="Try again" onAction={lib.retry} />
+        <StateNote kind={lib.state} art={EmptyOffline} body={ct('The list of karaoke recordings could not be loaded. Check the connection, then tap {button}.', { button: L.retry })} action={L.retry} onAction={lib.retry} />
       ) : null}
       {lib.state === 'ready' && lib.fresh && !tracks.length && !(scopes && q.trim()) ? (
         search && q.trim() ? <StateNote art={EmptySearch} body={L.noResults} />
@@ -76,7 +78,7 @@ export default function KirtanKaraoke() {
               <StateNote body={S.samplePending} />
               <Button title={S.openLibrary} tone="ghost" onPress={() => router.push('/kirtan-library')} />
             </View>
-          ) : <StateNote body="No recording has karaoke lines yet." />
+          ) : <StateNote body={ct('No recording has karaoke lines yet.')} />
       ) : null}
       {tracks.length ? (
         <ListGroup>

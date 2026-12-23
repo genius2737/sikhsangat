@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (212)
+## Listening screens: drafts for a native reader (257)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -200,6 +200,51 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Sleep timer off | ਨੀਂਦ ਟਾਈਮਰ ਬੰਦ | नींद टाइमर बंद | draft, needs a native reader |
 | {n} min | {n} ਮਿੰਟ | {n} मिनट | draft, needs a native reader |
 | Stop playing after {n} minutes | {n} ਮਿੰਟ ਬਾਅਦ ਚਲਾਉਣਾ ਰੋਕੋ | {n} मिनट बाद चलाना रोकें | draft, needs a native reader |
+| Official player | ਅਧਿਕਾਰਤ ਪਲੇਅਰ | आधिकारिक प्लेयर | draft, needs a native reader |
+| Close the station's player | ਸਟੇਸ਼ਨ ਦਾ ਪਲੇਅਰ ਬੰਦ ਕਰੋ | स्टेशन का प्लेयर बंद करें | draft, needs a native reader |
+| Source: {credit} | ਸਰੋਤ: {credit} | स्रोत: {credit} | draft, needs a native reader |
+| Sets YouTube's own player volume for this station. Not your phone's volume. | ਇਸ ਸਟੇਸ਼ਨ ਲਈ YouTube ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। | इस स्टेशन के लिए YouTube के अपने प्लेयर की आवाज़ तय करता है। आपके फ़ोन की आवाज़ नहीं। | draft, needs a native reader |
+| Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player. | ਆਵਾਜ਼: ਸਟੇਸ਼ਨ ਪਲੇਅਰ ਦਾ ਆਪਣਾ ਕੰਟਰੋਲ ਜਾਂ ਆਪਣੇ ਫ਼ੋਨ ਦੇ ਬਟਨ ਵਰਤੋ। ਐਪ ਦਾ ਆਵਾਜ਼ ਬਟਨ ਇਸ ਪਲੇਅਰ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਦਾ। | आवाज़: स्टेशन प्लेयर का अपना नियंत्रण या अपने फ़ोन के बटन इस्तेमाल करें। ऐप का आवाज़ बटन इस प्लेयर तक नहीं पहुँचता। | draft, needs a native reader |
+| This station's player has its own volume control. The app's Volume does not reach it here: use the player's control or your phone's buttons. | ਇਸ ਸਟੇਸ਼ਨ ਦੇ ਪਲੇਅਰ ਦਾ ਆਪਣਾ ਆਵਾਜ਼ ਕੰਟਰੋਲ ਹੈ। ਐਪ ਦੀ ਆਵਾਜ਼ ਇੱਥੇ ਇਸ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਦੀ: ਪਲੇਅਰ ਦਾ ਕੰਟਰੋਲ ਜਾਂ ਆਪਣੇ ਫ਼ੋਨ ਦੇ ਬਟਨ ਵਰਤੋ। | इस स्टेशन के प्लेयर का अपना आवाज़ नियंत्रण है। ऐप की आवाज़ यहाँ इस तक नहीं पहुँचती: प्लेयर का नियंत्रण या अपने फ़ोन के बटन इस्तेमाल करें। | draft, needs a native reader |
+| Volume | ਆਵਾਜ਼ | आवाज़ | draft, needs a native reader |
+| Position | ਥਾਂ | स्थान | draft, needs a native reader |
+| Mute | ਚੁੱਪ | म्यूट | draft, needs a native reader |
+| Muted | ਚੁੱਪ ਹੈ | म्यूट है | draft, needs a native reader |
+| Phone buttons | ਫ਼ੋਨ ਦੇ ਬਟਨ | फ़ोन के बटन | draft, needs a native reader |
+| Hide volume controls | ਆਵਾਜ਼ ਕੰਟਰੋਲ ਲੁਕਾਓ | आवाज़ नियंत्रण छिपाएँ | draft, needs a native reader |
+| Show volume controls | ਆਵਾਜ਼ ਕੰਟਰੋਲ ਦਿਖਾਓ | आवाज़ नियंत्रण दिखाएँ | draft, needs a native reader |
+| Mute. On: press to hear it again at {level} | ਚੁੱਪ। ਚਾਲੂ: {level} ਤੇ ਫਿਰ ਸੁਣਨ ਲਈ ਦਬਾਓ | म्यूट। चालू: {level} पर फिर सुनने के लिए दबाएँ | draft, needs a native reader |
+| Quieter, now {level} | ਹੌਲੀ, ਹੁਣ {level} | धीमा, अभी {level} | draft, needs a native reader |
+| Louder, now {level} | ਉੱਚੀ, ਹੁਣ {level} | तेज़, अभी {level} | draft, needs a native reader |
+| Sets the recordings this app plays (Listen, Library, Paath, Katha, karaoke, Learn clips), not your phone's volume. The harmonium and Affirmations keep their own sound settings; spoken voices follow the phone's volume. | ਇਹ ਐਪ ਜੋ ਰਿਕਾਰਡਿੰਗਾਂ ਚਲਾਉਂਦੀ ਹੈ (ਸੁਣੋ, ਲਾਇਬ੍ਰੇਰੀ, ਪਾਠ, ਕਥਾ, ਕਰਾਓਕੇ, ਸਿੱਖਣ ਦੀਆਂ ਕਲਿੱਪਾਂ) ਉਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ, ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਅਫ਼ਰਮੇਸ਼ਨਾਂ ਦੀਆਂ ਆਪਣੀਆਂ ਆਵਾਜ਼ ਸੈਟਿੰਗਾਂ ਹਨ; ਬੋਲੀਆਂ ਆਵਾਜ਼ਾਂ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਮੁਤਾਬਕ ਚੱਲਦੀਆਂ ਹਨ। | यह ऐप जो रिकॉर्डिंग चलाता है (सुनें, लाइब्रेरी, पाठ, कथा, कराओके, सीखने की क्लिप) उनकी आवाज़ तय करता है, आपके फ़ोन की आवाज़ नहीं। हारमोनियम और अफ़र्मेशन की अपनी आवाज़ सेटिंग हैं; बोली गई आवाज़ें फ़ोन की आवाज़ के अनुसार चलती हैं। | draft, needs a native reader |
+| On iPhone and iPad the browser uses only the phone's side buttons for volume, so this page cannot set a level. Mute works. | iPhone ਅਤੇ iPad ਉੱਤੇ ਬ੍ਰਾਊਜ਼ਰ ਆਵਾਜ਼ ਲਈ ਸਿਰਫ਼ ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਪੰਨਾ ਪੱਧਰ ਤੈਅ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਚੁੱਪ ਕੰਮ ਕਰਦਾ ਹੈ। | iPhone और iPad पर ब्राउज़र आवाज़ के लिए केवल फ़ोन के किनारे वाले बटन इस्तेमाल करता है, इसलिए यह पेज स्तर तय नहीं कर सकता। म्यूट काम करता है। | draft, needs a native reader |
+| On iPhone and iPad, YouTube's player ignores a volume level set by an app: use the phone's side buttons. The app's Mute works. | iPhone ਅਤੇ iPad ਉੱਤੇ YouTube ਦਾ ਪਲੇਅਰ ਕਿਸੇ ਐਪ ਵੱਲੋਂ ਤੈਅ ਆਵਾਜ਼ ਨਹੀਂ ਮੰਨਦਾ: ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤੋ। ਐਪ ਦਾ ਚੁੱਪ ਕੰਮ ਕਰਦਾ ਹੈ। | iPhone और iPad पर YouTube का प्लेयर किसी ऐप की तय की गई आवाज़ नहीं मानता: फ़ोन के किनारे वाले बटन इस्तेमाल करें। ऐप का म्यूट काम करता है। | draft, needs a native reader |
+| On iPhone and iPad, SoundCloud's player ignores volume set by an app: use its own controls or the phone's side buttons. | iPhone ਅਤੇ iPad ਉੱਤੇ SoundCloud ਦਾ ਪਲੇਅਰ ਕਿਸੇ ਐਪ ਵੱਲੋਂ ਤੈਅ ਆਵਾਜ਼ ਨਹੀਂ ਮੰਨਦਾ: ਇਸ ਦੇ ਆਪਣੇ ਕੰਟਰੋਲ ਜਾਂ ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤੋ। | iPhone और iPad पर SoundCloud का प्लेयर किसी ऐप की तय की गई आवाज़ नहीं मानता: इसके अपने नियंत्रण या फ़ोन के किनारे वाले बटन इस्तेमाल करें। | draft, needs a native reader |
+| Step {n}%. | ਕਦਮ {n}%। | कदम {n}%। | draft, needs a native reader |
+| Even volume | ਇੱਕਸਾਰ ਆਵਾਜ਼ | एक समान आवाज़ | draft, needs a native reader |
+| Even volume on | ਇੱਕਸਾਰ ਆਵਾਜ਼ ਚਾਲੂ | एक समान आवाज़ चालू | draft, needs a native reader |
+| Even volume off | ਇੱਕਸਾਰ ਆਵਾਜ਼ ਬੰਦ | एक समान आवाज़ बंद | draft, needs a native reader |
+| Turns louder recordings down to match the others. It cannot make a quiet one louder. | ਉੱਚੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਨੂੰ ਬਾਕੀਆਂ ਦੇ ਬਰਾਬਰ ਹੌਲੀ ਕਰਦਾ ਹੈ। ਇਹ ਹੌਲੀ ਰਿਕਾਰਡਿੰਗ ਨੂੰ ਉੱਚੀ ਨਹੀਂ ਕਰ ਸਕਦਾ। | तेज़ रिकॉर्डिंग को बाकियों के बराबर धीमा करता है। यह धीमी रिकॉर्डिंग को तेज़ नहीं कर सकता। | draft, needs a native reader |
+| Louder boost | ਵਾਧੂ ਉੱਚੀ ਆਵਾਜ਼ | अतिरिक्त तेज़ आवाज़ | draft, needs a native reader |
+| Louder boost on | ਵਾਧੂ ਉੱਚੀ ਆਵਾਜ਼ ਚਾਲੂ | अतिरिक्त तेज़ आवाज़ चालू | draft, needs a native reader |
+| Louder boost off | ਵਾਧੂ ਉੱਚੀ ਆਵਾਜ਼ ਬੰਦ | अतिरिक्त तेज़ आवाज़ बंद | draft, needs a native reader |
+| Makes quiet recordings louder, with a limiter so loud parts do not distort badly. Background noise gets louder too. Start with your volume low. | ਹੌਲੀ ਰਿਕਾਰਡਿੰਗਾਂ ਨੂੰ ਉੱਚਾ ਕਰਦਾ ਹੈ, ਇੱਕ ਹੱਦਬੰਦੀ ਨਾਲ ਤਾਂ ਜੋ ਉੱਚੇ ਹਿੱਸੇ ਬਹੁਤ ਨਾ ਵਿਗੜਨ। ਪਿੱਛੇ ਦਾ ਸ਼ੋਰ ਵੀ ਉੱਚਾ ਹੁੰਦਾ ਹੈ। ਆਵਾਜ਼ ਘੱਟ ਰੱਖ ਕੇ ਸ਼ੁਰੂ ਕਰੋ। | धीमी रिकॉर्डिंग को तेज़ करता है, एक सीमक के साथ ताकि तेज़ हिस्से बहुत न बिगड़ें। पीछे का शोर भी तेज़ होता है। आवाज़ कम रखकर शुरू करें। | draft, needs a native reader |
+| This recording cannot be boosted here, so it plays at its normal level. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਉੱਚੀ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ, ਇਸ ਲਈ ਇਹ ਆਪਣੇ ਆਮ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | यह रिकॉर्डिंग यहाँ तेज़ नहीं की जा सकती, इसलिए यह अपने सामान्य स्तर पर चलती है। | draft, needs a native reader |
+| Off: this recording plays at its own level. | ਬੰਦ: ਇਹ ਰਿਕਾਰਡਿੰਗ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | बंद: यह रिकॉर्डिंग अपने स्तर पर चलती है। | draft, needs a native reader |
+| Not applied on this browser: it ignores volume settings. | ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਉੱਤੇ ਲਾਗੂ ਨਹੀਂ: ਇਹ ਆਵਾਜ਼ ਸੈਟਿੰਗਾਂ ਨਹੀਂ ਮੰਨਦਾ। | इस ब्राउज़र पर लागू नहीं: यह आवाज़ सेटिंग नहीं मानता। | draft, needs a native reader |
+| Only Library recordings are measured. This one plays at its own level. | ਸਿਰਫ਼ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਮਾਪੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਇਹ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | केवल लाइब्रेरी की रिकॉर्डिंग मापी जाती हैं। यह अपने स्तर पर चलती है। | draft, needs a native reader |
+| Checking this recording… | ਇਹ ਰਿਕਾਰਡਿੰਗ ਜਾਂਚੀ ਜਾ ਰਹੀ ਹੈ… | यह रिकॉर्डिंग जाँची जा रही है… | draft, needs a native reader |
+| Its numbers could not be fetched (offline or no answer), so it plays at its own level. | ਇਸ ਦੇ ਅੰਕੜੇ ਨਹੀਂ ਮਿਲ ਸਕੇ (ਔਫ਼ਲਾਈਨ ਜਾਂ ਕੋਈ ਜਵਾਬ ਨਹੀਂ), ਇਸ ਲਈ ਇਹ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | इसके आँकड़े नहीं मिल सके (ऑफ़लाइन या कोई जवाब नहीं), इसलिए यह अपने स्तर पर चलती है। | draft, needs a native reader |
+| This recording has not been measured yet, so it plays at its own level. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਮਾਪੀ ਨਹੀਂ ਗਈ, ਇਸ ਲਈ ਇਹ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | यह रिकॉर्डिंग अभी मापी नहीं गई, इसलिए यह अपने स्तर पर चलती है। | draft, needs a native reader |
+| Measured at {lv}: turned down to {pct}% to match the others ({target} LUFS). | {lv} ਮਾਪੀ ਗਈ: ਬਾਕੀਆਂ ਦੇ ਬਰਾਬਰ ਕਰਨ ਲਈ {pct}% ਤੱਕ ਹੌਲੀ ਕੀਤੀ ({target} LUFS)। | {lv} मापी गई: बाकियों के बराबर करने के लिए {pct}% तक धीमी की गई ({target} LUFS)। | draft, needs a native reader |
+| Measured at {lv}: quieter than the others ({target} LUFS). It cannot be made louder here. | {lv} ਮਾਪੀ ਗਈ: ਬਾਕੀਆਂ ਨਾਲੋਂ ਹੌਲੀ ({target} LUFS)। ਇਸ ਨੂੰ ਇੱਥੇ ਉੱਚਾ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। | {lv} मापी गई: बाकियों से धीमी ({target} LUFS)। इसे यहाँ तेज़ नहीं किया जा सकता। | draft, needs a native reader |
+| Measured at {lv}: already at the common level. | {lv} ਮਾਪੀ ਗਈ: ਪਹਿਲਾਂ ਹੀ ਸਾਂਝੇ ਪੱਧਰ ਤੇ ਹੈ। | {lv} मापी गई: पहले से ही साझा स्तर पर है। | draft, needs a native reader |
+| {who}'s player has its own volume here. | {who} ਦੇ ਪਲੇਅਰ ਦੀ ਇੱਥੇ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ। | {who} के प्लेयर की यहाँ अपनी आवाज़ है। | draft, needs a native reader |
+| Sets {who}'s own player volume. | {who} ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ। | {who} के अपने प्लेयर की आवाज़ तय करता है। | draft, needs a native reader |
+| Uses {who}'s own volume control. The volume inside {who}'s player can still be changed there. Not your phone's volume. | {who} ਦਾ ਆਪਣਾ ਆਵਾਜ਼ ਕੰਟਰੋਲ ਵਰਤਦਾ ਹੈ। {who} ਦੇ ਪਲੇਅਰ ਦੇ ਅੰਦਰ ਦੀ ਆਵਾਜ਼ ਉੱਥੇ ਅਜੇ ਵੀ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। | {who} का अपना आवाज़ नियंत्रण इस्तेमाल करता है। {who} के प्लेयर के अंदर की आवाज़ वहाँ अब भी बदली जा सकती है। आपके फ़ोन की आवाज़ नहीं। | draft, needs a native reader |
+| Recordings with karaoke lines | ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | कराओके पंक्तियों वाली रिकॉर्डिंग | draft, needs a native reader |
+| The list of karaoke recordings could not be loaded. Check the connection, then tap {button}. | ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ {button} ਤੇ ਛੋਹੋ। | कराओके रिकॉर्डिंग की सूची लोड नहीं हो सकी। कनेक्शन जाँचें, फिर {button} को छुएँ। | draft, needs a native reader |
+| No recording has karaoke lines yet. | ਅਜੇ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਨਹੀਂ ਹਨ। | अभी किसी रिकॉर्डिंग में कराओके पंक्तियाँ नहीं हैं। | draft, needs a native reader |
 | Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen: every station here plays inside this app. | ਗੁਰਬਾਣੀ ਕੀਰਤਨ, ਕਥਾ, ਲਾਈਵ ਗੁਰਦੁਆਰਾ ਚੈਨਲ ਅਤੇ ਪੰਜਾਬੀ ਰੇਡੀਓ। ਸੁਣਨ ਲਈ ਕਿਸੇ ਸਟੇਸ਼ਨ ਤੇ ਛੋਹੋ: ਇੱਥੇ ਹਰ ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਚੱਲਦਾ ਹੈ। | गुरबाणी कीर्तन, कथा, लाइव गुरुद्वारा चैनल और पंजाबी रेडियो। सुनने के लिए किसी स्टेशन को छुएँ: यहाँ हर स्टेशन इसी ऐप के अंदर चलता है। | draft, needs a native reader |
 | Radio is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਰੇਡੀਓ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में रेडियो चालू नहीं है। | draft, needs a native reader |
 | SGPC Gurbani radio | SGPC ਗੁਰਬਾਣੀ ਰੇਡੀਓ | SGPC गुरबाणी रेडियो | draft, needs a native reader |
@@ -373,7 +418,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (939)
+## B. English written straight into a screen, with no Punjabi or Hindi (928)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -874,7 +919,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (146)
+### Listen, Library and Sing (135)
 
 | Where | Kind | English |
 |---|---|---|
@@ -882,11 +927,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/listen.tsx:35 | label | Kirtan |
 | app/(tabs)/listen.tsx:40 | title | Listen |
 | app/(tabs)/listen.tsx:121 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
-| app/kirtan-karaoke.tsx:65 | title | ${guide ? S.ready : 'Recordings with karaoke lines'}${count != null ? |
-| app/kirtan-karaoke.tsx:68 | accessibilityLabel | Loading |
-| app/kirtan-karaoke.tsx:70 | body | The list of karaoke recordings could not be loaded. Check the connection, then tap Try again. |
-| app/kirtan-karaoke.tsx:70 | action | Try again |
-| app/kirtan-karaoke.tsx:79 | body | No recording has karaoke lines yet. |
 | app/library/artist.tsx:52 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'track')} |
 | app/library/artists.tsx:50 | accessibilityLabel | ${tt('ragi', a.id, artistName(a.name))}, ${detailOf(a)} |
 | app/paath/bani.tsx:25 | body | Bani folders are not switched on. |
@@ -1002,11 +1042,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/ReaderAudio.tsx:179 | accessibilityLabel | Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? |
 | src/library/SyncedText.tsx:113 | accessibilityLabel | Gurbani text: ${tm.text} |
 | src/listen/ContinueListening.tsx:56 | accessibilityLabel | Continue listening: ${item.title}${from > 0 ? |
-| src/listen/EmbedCard.tsx:37 | text | Official player |
-| src/listen/EmbedCard.tsx:38 | accessibilityLabel | Close the station's player |
-| src/listen/EmbedCard.tsx:49 | title | Try again |
-| src/listen/EmbedCard.tsx:57 | note | Sets YouTube's own player volume for this station. Not your phone's volume. |
-| src/listen/EmbedCard.tsx:63 | text | Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player. |
+| src/listen/EmbedCard.tsx:55 | title | Try again |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
 | src/listen/NowPlaying.tsx:194 | title | Try again |
 | src/listen/NowPlaying.tsx:203 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
@@ -1015,11 +1051,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/NowPlaying.tsx:267 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'} |
 | src/listen/NowPlaying.tsx:296 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? |
 | src/listen/NowPlaying.tsx:308 | accessibilityLabel | Show all ${queue.length} tracks |
-| src/listen/SeekBar.tsx:31 | accessibilityLabel | Position |
-| src/listen/VolumeControl.tsx:24 | label | ${VOLUME_TEXT.button}, ${shown}. ${open ? 'Hide volume controls' : 'Show volume controls'} |
-| src/listen/VolumeControl.tsx:119 | accessibilityLabel | ${VOLUME_TEXT.evenOn}. ${VOLUME_TEXT.evenNote} |
-| src/listen/VolumeControl.tsx:132 | accessibilityLabel | ${VOLUME_TEXT.boostName}. ${VOLUME_TEXT.boostNote} |
-| src/listen/VolumeControl.tsx:196 | note | Uses ${who}'s own volume control. The volume inside ${who}'s player can still be changed there. Not your phone's volume. |
+| src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
+| src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
+| src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:45 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 | src/sehajpaath/components.tsx:34 | accessibilityLabel | ${track.original_name}. ${detail}. Read Ang ${track.angFrom} |
 | src/sehajpaath/components.tsx:63 | label | Sehaj Paath: ${tracks.length === 1 ? '1 recording' : |
