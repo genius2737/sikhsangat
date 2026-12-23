@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { cancel, ensurePermission, permissionHelp, scheduleOnce } from '@/notifications';
 import { type CalEvent, nextReminder, reminderId, reminderText, toEvents } from './logic';
@@ -53,6 +54,20 @@ export function useEvents() {
   }, []);
   useEffect(() => { readCache().then(() => fetchEvents(content.version)); }, [content.version]);
   return useMemo(() => toEvents(rows ?? content.events), [rows, content.events]);
+}
+
+// ---- Today ----
+// The date a calendar screen counts from: read again when the screen comes back into view and when the app comes back to
+// the front, so "Today" and the countdowns turn over after midnight even when the phone was locked on this screen
+// (docs/CALENDAR-AUDIT.md, bug 4).
+export function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useFocusEffect(useCallback(() => { setNow(new Date()); }, []));
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (a) => { if (a === 'active') setNow(new Date()); });
+    return () => sub.remove();
+  }, []);
+  return now;
 }
 
 // ---- Reminder switches ----

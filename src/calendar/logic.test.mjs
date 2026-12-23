@@ -145,3 +145,46 @@ console.log(`${n} calendar tests passed`);
   for (const r of [JSON.parse(rows)].flatMap((j) => j.events ?? j)) a.notEqual(calendarOf(r.note), 'Calendar not stated', r.id);
   console.log('ok  : the calendar of every shipped event is named');
 }
+
+// docs/CALENDAR-AUDIT.md, bug 4: "Today" and the countdowns turn over after midnight when the app comes back to the
+// front, not only when the screen is opened again (a phone locked on the Calendar or Home overnight).
+{
+  const { default: a } = await import('node:assert/strict');
+  const src = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  a.match(src('./hooks.ts'), /export function useNow\(\)[\s\S]*?useFocusEffect\([\s\S]*?AppState\.addEventListener\('change', \(a\) => \{ if \(a === 'active'\) setNow\(new Date\(\)\); \}\)/);
+  for (const f of ['../../app/calendar.tsx', '../home/NextUp.tsx']) {
+    a.match(src(f), /const now = useNow\(\);/, f);
+    a.doesNotMatch(src(f), /useState\(\(\) => new Date\(\)\)/, `${f} keeps no date of its own`);
+  }
+  // The day turning over moves the countdown: an event on 1 January is "Tomorrow" on 31 December and "Today" after.
+  const [e] = toEvents([{ id: 'ny', title: 'New year day', date: '2027-01-01' }]);
+  a.equal(countdown(daysUntil(nextOccurrence(e, new Date(2026, 11, 31, 23, 59)), new Date(2026, 11, 31, 23, 59))), 'Tomorrow');
+  a.equal(countdown(daysUntil(nextOccurrence(e, new Date(2027, 0, 1, 0, 1)), new Date(2027, 0, 1, 0, 1))), 'Today');
+  console.log('ok  : the screens read the date again when the app comes back to the front');
+}
+
+// The Nanakshahi month starts are written twice (src/calendar/nanakshahi.ts for the date line, src/calendar/astro.ts for
+// the generated rows): every day of three years, a leap year among them, must get the same month and day from both.
+{
+  const { default: a } = await import('node:assert/strict');
+  const A = await import('./astro.ts');
+  for (let t = new Date(2026, 0, 1); t < new Date(2029, 0, 1); t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) {
+    const n = nanakshahi(t);
+    const back = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (n.day - 1)); // the month start nanakshahi.ts implies
+    const start = A.nanakshahiDate(n.month - 1, 1, back.getFullYear()); // the month start astro.ts gives
+    a.equal(A.ymdKey(start), A.ymdKey({ y: back.getFullYear(), m: back.getMonth() + 1, d: back.getDate() }), `${t.toDateString()}: ${n.day} ${n.name}`);
+  }
+  console.log('ok  : both Nanakshahi month tables give the same day, 2026 to 2028');
+}
+
+// Month grids that need a sixth week, and one that fits in four (the screen draws 6 rows only when the last is used).
+{
+  const { default: a } = await import('node:assert/strict');
+  const aug = monthGrid(2026, 8); // 1 Aug 2026 is a Saturday: 31 days run into a sixth week
+  a.equal(aug.indexOf(1), 6); a.equal(aug.indexOf(31), 36); a.ok(aug.slice(35).some(Boolean));
+  const feb = monthGrid(2026, 2); // 1 Feb 2026 is a Sunday: 28 days fill exactly four weeks
+  a.equal(feb.indexOf(1), 0); a.equal(feb.indexOf(28), 27); a.ok(!feb.slice(28).some(Boolean));
+  const leap = monthGrid(2028, 2); // 1 Feb 2028 is a Tuesday, 29 days
+  a.equal(leap.indexOf(1), 2); a.equal(leap.filter(Boolean).length, 29);
+  console.log('ok  : month grids of four, five and six weeks, and a leap February');
+}

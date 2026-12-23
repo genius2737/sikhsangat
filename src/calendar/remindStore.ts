@@ -15,7 +15,7 @@ import { apiBase } from '@/apiBase';
 // The same server address as src/content.tsx's API_URL (read here so this file runs under the plain Node tests).
 const apiUrl = () => apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
 import { type CalEvent, reminderId } from './logic.ts';
-import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, firesBetween, newId, refresh, title as titleOf } from './remind.ts';
+import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, draftForEvent, firesBetween, newId, nextFires, refresh, scheduleKey, title as titleOf } from './remind.ts';
 import { reminderWords } from './remindStrings.ts';
 
 const KEY = 'sangat-saathi:reminders-fix:v1';
@@ -62,7 +62,7 @@ async function cancelSlots(id: string) {
 
 export async function scheduleNative(r: Reminder, now = new Date(), lang: Parameters<typeof reminderWords>[0] = 'en') {
   await cancelSlots(r.id);
-  const fires = firesBetween(r, now, new Date(now.getFullYear() + 12, 11, 31), NATIVE_SLOTS);
+  const fires = nextFires(r, now, NATIVE_SLOTS);
   const t = textFor(r, lang);
   for (let i = 0; i < fires.length; i++) await scheduleOnce({ id: slotId(r.id, i), title: t.title, body: t.body, date: fires[i].at, url: '/calendar' });
 }
@@ -70,9 +70,23 @@ export async function scheduleNative(r: Reminder, now = new Date(), lang: Parame
 let lastLang: Parameters<typeof reminderWords>[0] = 'en';
 export const setReminderLang = (l: typeof lastLang) => { lastLang = l; };
 
+// What the phone's schedule was last made for (time zone and permission, remind.ts scheduleKey).
+let scheduledFor = '';
+
 export async function rescheduleAll(now = new Date()) {
   if (isWeb()) return;
+  scheduledFor = scheduleKey(now, await ensurePermission(false));
   for (const r of list) await scheduleNative(r, now, lastLang).catch(() => {});
+}
+
+// When the app comes back to the front: if notifications were allowed in the phone's settings meanwhile, or the phone
+// is now in another time zone, every reminder is scheduled again (docs/CALENDAR-AUDIT.md, bug 2). Otherwise nothing.
+export async function rescheduleIfChanged(now = new Date()): Promise<boolean> {
+  if (isWeb()) return false;
+  await load();
+  if (scheduleKey(now, await ensurePermission(false)) === scheduledFor) return false;
+  await rescheduleAll(now);
+  return true;
 }
 
 // ---- Permission ----
@@ -113,7 +127,8 @@ export async function saveDraft(d: Draft, editId?: string, now = new Date()): Pr
   list = editId && prev ? list.map((x) => (x.id === editId ? reminder : x)) : [...list, reminder];
   emit();
   await persist();
-  if (!isWeb()) await scheduleNative(reminder, now, lastLang).catch(() => {});
+  // Notifications just allowed (or the zone changed): every saved reminder is scheduled, not only this one.
+  if (!isWeb()) { if (!(await rescheduleIfChanged(now).catch(() => false))) await scheduleNative(reminder, now, lastLang).catch(() => {}); }
   else await syncWebPush(now);
   return { ok: true, reminder, permission };
 }
@@ -162,7 +177,8 @@ export async function migrateOld(events: CalEvent[]) {
       for (const id of ids) {
         const e = typeof id === 'string' ? byId.get(id) : undefined;
         if (!e || list.some((r) => r.eventId === e.id)) continue;
-        const made = build({ eventId: e.id, title: e.title, date: `${String(e.month).padStart(2, '0')}-${String(e.day).padStart(2, '0')}`, yearly: e.year === null, hour: 8, minute: 0, leadDays: 1 }, new Date());
+        // The old switch's rule (8 AM the day before), with a one-off event's own year (draftForEvent).
+        const made = build(draftForEvent(e), new Date());
         if ('reminder' in made) list = [...list, made.reminder];
         await cancel(reminderId(e.id));
       }
@@ -284,6 +300,7 @@ export async function sendTestIn1Minute(): Promise<Permission | 'unsupported'> {
     if (p === 'granted') await syncWebPush(new Date(), { at, title: w.testTitle, body: w.testBody, tag: 'rem-test' });
     return p;
   }
+  await rescheduleIfChanged().catch(() => false); // allowed just now: the saved reminders are scheduled as well
   await cancel(TEST_ID);
   await Notifications.scheduleNotificationAsync({
     identifier: TEST_ID,

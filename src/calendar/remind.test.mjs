@@ -63,4 +63,55 @@ test('draftOf round-trips', () => {
   const { reminder: r2 } = R.build(R.draftOf(reminder), now, 'a8');
   assert.deepEqual(r2, reminder);
 });
+// docs/CALENDAR-AUDIT.md, bug 1: a reminder made from a one-off event (the seed's rows are all for one year) must
+// follow that event's own year, not "the next time this day comes round".
+const oneOff = (date) => { const [y, m, d] = date.split('-').map(Number); return { id: 'c27-x', title: 'Shown in 2027', date, month: m, day: d, year: y, category: 'Gurpurab', gurmukhi: '', note: '', checked: true, needsReview: false }; };
+test('a one-off event in a later year: the reminder is for that year, not this one', () => {
+  const ev = oneOff('2027-12-25');
+  const d = R.draftForEvent(ev, now);
+  assert.equal(d.date, '2027-12-25');
+  const { reminder } = R.build(d, now, 'a9');
+  assert.equal(reminder.year, 2027);
+  const f = R.nextFires(reminder, now, 3);
+  assert.equal(f.length, 1);
+  assert.deepEqual([f[0].at.getFullYear(), f[0].at.getMonth(), f[0].at.getDate()], [2027, 11, 24]);
+});
+test('a one-off event already past is refused, not moved to next year', () => {
+  assert.equal(R.build(R.draftForEvent(oneOff('2026-03-14'), now), now, 'a10').error, 'past');
+});
+test('a repeating event still makes a yearly reminder; draftOf of an event reminder gives the same draft', () => {
+  const ev = { ...oneOff('2026-12-25'), date: '12-25', year: null };
+  const d = R.draftForEvent(ev, now);
+  assert.deepEqual([d.date, d.yearly], ['12-25', true]);
+  const { reminder } = R.build(R.draftForEvent(oneOff('2027-01-05'), now), now, 'a11');
+  assert.deepEqual(R.draftOf(reminder), R.draftForEvent(oneOff('2027-01-05'), now));
+});
+test('a year boundary: 1 January, a day before, fires on 31 December of the year before', () => {
+  const { reminder } = R.build(R.draftForEvent(oneOff('2027-01-01'), now), now, 'a12');
+  const [f] = R.nextFires(reminder, now, 1);
+  assert.deepEqual([f.at.getFullYear(), f.at.getMonth(), f.at.getDate(), f.at.getHours()], [2026, 11, 31, 8]);
+  // Already 31 December after 8 AM: too late, refused.
+  assert.equal(R.build(R.draftForEvent(oneOff('2027-01-01'), new Date(2026, 11, 31, 8, 1)), new Date(2026, 11, 31, 8, 1), 'a13').error, 'past');
+});
+test('the web clock window crosses midnight and the new year', () => {
+  const { reminder } = R.build({ ...base, date: '01-01', leadDays: 0, hour: 0, minute: 0 }, now, 'a14');
+  const f = R.firesBetween(reminder, new Date(2026, 11, 31, 23, 59, 50), new Date(2027, 0, 1, 0, 0, 5));
+  assert.equal(f.length, 1);
+  assert.equal(f[0].at.getFullYear(), 2027);
+});
+test('a one-off far ahead is not called "already passed" (docs/CALENDAR-AUDIT.md, bug 5)', () => {
+  const made = R.build({ ...base, date: '2040-05-01', yearly: false, leadDays: 0 }, now, 'a15');
+  assert.ok(made.reminder, JSON.stringify(made));
+  const f = R.nextFires(made.reminder, now, 3);
+  assert.equal(f.length, 1);
+  assert.deepEqual([f[0].at.getFullYear(), f[0].at.getMonth(), f[0].at.getDate(), f[0].at.getHours(), f[0].at.getMinutes()], [2040, 4, 1, 8, 30]);
+  // A yearly reminder still gives its next few years only.
+  assert.equal(R.nextFires(R.build(base, now, 'a16').reminder, now, 20).length, 13);
+});
+test('the device time zone key changes with the zone, not with the season', () => {
+  const k = R.scheduleKey(new Date(2026, 0, 10), 'granted');
+  assert.equal(R.scheduleKey(new Date(2026, 6, 10), 'granted'), k, 'daylight saving alone does not need a reschedule');
+  assert.notEqual(R.scheduleKey(new Date(2026, 0, 10), 'denied'), k);
+  assert.notEqual(R.scheduleKey(new Date(2026, 0, 10), 'granted', 'Europe/London'), R.scheduleKey(new Date(2026, 0, 10), 'granted', 'Asia/Kolkata'));
+});
 console.log(`reminders logic: ${n} tests passed`);
