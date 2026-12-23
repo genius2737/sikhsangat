@@ -5,7 +5,6 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import Constants from 'expo-constants';
-import { useChrome } from '@/chrome/useChrome';
 import { isSoundCloudFrame, isSoundPlayerAddress, playerBaseUrl, readSoundMessage, soundcloudHtml, TEXT, type SoundReport } from './logic';
 
 import { radius } from '@/theme';
@@ -13,7 +12,6 @@ import { useNoWayOut } from '@/links/noWayOut';
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier;
 
 export default function SoundPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: SoundReport) => void }) {
-  const ct = useChrome();
   const noWayOut = useNoWayOut();
   const source = useMemo(() => ({ html: soundcloudHtml(), baseUrl: playerBaseUrl(APP_ID) }), []);
   const base = source.baseUrl;
@@ -48,7 +46,7 @@ export default function SoundPlayer({ onReport, volume = 100 }: { volume?: numbe
         domStorageEnabled
         cacheEnabled={false}
         incognito
-        accessibilityLabel={ct('{title}: SoundCloud player', { title: TEXT.title })}
+        accessibilityLabel={`${TEXT.title}: SoundCloud player`}
         style={{ flex: 1 }}
       />
     </View>

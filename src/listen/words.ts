@@ -13,6 +13,7 @@ export const sameTr: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m,
 // colour theme; a kirtan's theme is its subject). Read with the app language, not through ct().
 export const LISTEN_IN_CONTEXT: Record<string, { pa: string; hi: string }> = {
   'Theme': { pa: 'ਵਿਸ਼ਾ', hi: 'विषय' },
+  'Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' }, // the same word as the top bar's (src/chrome/headerTitles.ts), which ct() does not read
 };
 
 export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
@@ -257,7 +258,6 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'The recording with the ragi could not be loaded just now. Check the connection and try again.': { pa: 'ਰਾਗੀ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਹੁਣੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'रागी वाली रिकॉर्डिंग अभी लोड नहीं हो सकी। कनेक्शन जाँचें और फिर कोशिश करें।' },
   'The voice can be switched once the take is done.': { pa: 'ਟੇਕ ਪੂਰਾ ਹੋਣ ਤੇ ਆਵਾਜ਼ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ।', hi: 'टेक पूरा होने पर आवाज़ बदली जा सकती है।' },
   'Music only keeps the harmonium, tabla and the rest. The voice was taken out by a computer, so a little of it may still be heard.': { pa: 'ਸਿਰਫ਼ ਸੰਗੀਤ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ, ਤਬਲਾ ਅਤੇ ਬਾਕੀ ਸਾਜ਼ ਰਹਿੰਦੇ ਹਨ। ਆਵਾਜ਼ ਕੰਪਿਊਟਰ ਨੇ ਕੱਢੀ ਹੈ, ਇਸ ਲਈ ਉਸ ਦਾ ਥੋੜ੍ਹਾ ਹਿੱਸਾ ਅਜੇ ਵੀ ਸੁਣਾਈ ਦੇ ਸਕਦਾ ਹੈ।', hi: 'केवल संगीत में हारमोनियम, तबला और बाकी साज़ रहते हैं। आवाज़ कंप्यूटर ने निकाली है, इसलिए उसका थोड़ा हिस्सा अब भी सुनाई दे सकता है।' },
-  'Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' },
   'Play harmonium along': { pa: 'ਨਾਲ ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ', hi: 'साथ में हारमोनियम बजाएँ' },
   'The kirtan keeps playing': { pa: 'ਕੀਰਤਨ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ', hi: 'कीर्तन चलता रहता है' },
   'Play by ear here. This recording is also a shabad in Learn Harmonium, with its notes worked out line by line: open it to hear each line and practise it.': { pa: 'ਇੱਥੇ ਕੰਨ ਨਾਲ ਵਜਾਓ। ਇਹ ਰਿਕਾਰਡਿੰਗ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਵੀ ਇੱਕ ਸ਼ਬਦ ਹੈ, ਜਿਸ ਦੇ ਸੁਰ ਲਾਈਨ ਦਰ ਲਾਈਨ ਲਿਖੇ ਹਨ: ਇਸ ਨੂੰ ਖੋਲ੍ਹ ਕੇ ਹਰ ਲਾਈਨ ਸੁਣੋ ਅਤੇ ਅਭਿਆਸ ਕਰੋ।', hi: 'यहाँ कान से बजाएँ। यह रिकॉर्डिंग हारमोनियम सीखें में भी एक शबद है, जिसके सुर पंक्ति दर पंक्ति लिखे हैं: इसे खोलकर हर पंक्ति सुनें और अभ्यास करें।' },
@@ -394,8 +394,6 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   "Couldn't play. Tap to try again.": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ।', hi: 'चल नहीं सका। दोबारा कोशिश के लिए छुएँ।' },
   'Recording: {title}, {artist}': { pa: 'ਰਿਕਾਰਡਿੰਗ: {title}, {artist}', hi: 'रिकॉर्डिंग: {title}, {artist}' },
   'recording {n}': { pa: 'ਰਿਕਾਰਡਿੰਗ {n}', hi: 'रिकॉर्डिंग {n}' },
-  '{title}: YouTube video player': { pa: '{title}: YouTube ਵੀਡੀਓ ਪਲੇਅਰ', hi: '{title}: YouTube वीडियो प्लेयर' },
-  '{title}: SoundCloud player': { pa: '{title}: SoundCloud ਪਲੇਅਰ', hi: '{title}: SoundCloud प्लेयर' },
   'Try playing {name} again': { pa: '{name} ਫਿਰ ਚਲਾ ਕੇ ਵੇਖੋ', hi: '{name} फिर चलाकर देखें' },
   'Pause {name}': { pa: '{name} ਰੋਕੋ', hi: '{name} रोकें' },
   'Show the whole player': { pa: 'ਪੂਰਾ ਪਲੇਅਰ ਦਿਖਾਓ', hi: 'पूरा प्लेयर दिखाएँ' },

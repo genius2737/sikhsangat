@@ -18,7 +18,8 @@ import { useKeySound } from '@/harmonium/screens';
 import { SA_OPTIONS, midiOf } from '@/harmonium/logic';
 import { logAlong } from './alongLog';
 import { stepVolume } from './singing';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { LISTEN_IN_CONTEXT } from '@/listen/words';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -71,11 +72,13 @@ function Keys({ lessonId }: { lessonId: string | null }) {
 export default function KirtanHarmonium({ trackId }: { trackId: string }) {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
+  const harmonium = lang === 'en' ? 'Harmonium' : LISTEN_IN_CONTEXT.Harmonium[lang];
   const [on, setOn] = useState(false);
   const lesson = useShabads().lessons.find((l) => l.track === trackId) ?? null;
   return (
     <View style={{ marginTop: 16 }}>
-      <Text style={[typo('label', ct('Harmonium')), { color: t.onNavy, marginBottom: 4 }]}>{ct('Harmonium')}</Text>
+      <Text style={[typo('label', harmonium), { color: t.onNavy, marginBottom: 4 }]}>{harmonium}</Text>
       <SwitchRow label={ct('Play harmonium along')} detail={ct('The kirtan keeps playing')} value={on} onChange={setOn} labelStyle={{ color: t.onNavy }} detailColor={t.onNavySub} />
       {on ? <Keys lessonId={lesson ? lesson.id : null} /> : null}
     </View>
