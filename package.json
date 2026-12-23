@@ -63,6 +63,7 @@
     "test:learn-section": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/section.test.mjs",
     "test:course": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/course.test.mjs",
     "test:learn-path": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/path.test.mjs",
+    "test:learn-roomy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/roomy.test.mjs",
     "test:coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/coach.test.mjs",
     "test:barakhadi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/barakhadi.test.mjs",
     "test:adapt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/adapt.test.mjs",

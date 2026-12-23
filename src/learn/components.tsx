@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, typo, useA11yPass, useTheme } from '@/ui';
 import { Icon, type IconName } from '@/art/Icon';
-import type { Experience, Prompt } from './logic';
+import { learnSpace, type Experience, type Prompt } from './logic';
 import { useLook } from './hooks';
 import { decorative, pressedState } from '@/a11y';
 
@@ -98,11 +98,12 @@ export function HearIt({ text, speech, x, label = 'Hear it' }: { text?: string; 
 export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x: Experience; speech: { available: boolean; speak: (s: string) => void }; children?: React.ReactNode }) {
   const look = useLook(x);
   const { t } = look;
+  const sp = learnSpace(x);
   return (
-    <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: 16, alignItems: 'center', gap: 6, marginBottom: 14 }}>
+    <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: x.roomy ? 16 + sp.rowPad : 16, alignItems: 'center', gap: x.roomy ? 10 : 6, marginBottom: x.roomy ? 14 + sp.gap : 14 }}>
       {prompt.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 52 * x.textScale, lineHeight: GURMUKHI_LINE(52 * x.textScale), textAlign: 'center' }}>{prompt.gurmukhi}</Text> : null}
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, textAlign: 'center', fontSize: 18 * x.textScale, lineHeight: 26 * x.textScale }]}>{prompt.text}</Text>
-      {prompt.english ? <Text style={[type.body, { color: look.sub, textAlign: 'center', fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale }]}>{prompt.english}</Text> : null}
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, textAlign: 'center', fontSize: 18 * x.textScale, lineHeight: 26 * x.textScale * sp.line }]}>{prompt.text}</Text>
+      {prompt.english ? <Text style={[type.body, { color: look.sub, textAlign: 'center', fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale * sp.line }]}>{prompt.english}</Text> : null}
       <HearIt text={prompt.say} speech={speech} x={x} />
       {children}
     </View>
@@ -113,7 +114,7 @@ export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x:
 export function LText({ x, children, muted, bold, center, style }: { x: Experience; children: React.ReactNode; muted?: boolean; bold?: boolean; center?: boolean; style?: object }) {
   const look = useLook(x);
   return (
-    <Text style={[bold ? type.bodyStrong : type.body, { color: muted ? look.sub : look.ink, fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale, textAlign: center ? 'center' : 'left' }, style]}>
+    <Text style={[bold ? type.bodyStrong : type.body, { color: muted ? look.sub : look.ink, fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale * learnSpace(x).line, textAlign: center ? 'center' : 'left' }, style]}>
       {children}
     </Text>
   );
@@ -130,7 +131,7 @@ export function GameButton({ title, icon, onPress, x, tone = 'ghost', disabled }
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => ({ minHeight: Math.max(48, 48 * x.textScale * 0.9), paddingHorizontal: 18, borderRadius: radius.control, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ minHeight: Math.max(x.roomy ? 56 : 48, 48 * x.textScale * 0.9), paddingHorizontal: x.roomy ? 22 : 18, borderRadius: radius.control, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
     >
       {icon ? <Icon name={icon} size={18 * x.textScale} color={c.fg} /> : null}
       <Text style={[type.bodyStrong, { color: c.fg, fontSize: 15 * x.textScale }]}>{title}</Text>
@@ -148,18 +149,19 @@ export function LearnRow({ x, icon, left, title, extra, detail, children, label,
   const a11y = useA11yPass();
   const s = x?.textScale ?? 1;
   const sub = x?.highContrast ? t.ink : t.sub;
+  const sp = learnSpace(x);
   const body = (
     <>
       {left ?? (icon ? <View {...decorative(a11y)} style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={24} color={t.icon} /></View> : null)}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[type.bodyStrong, { color: disabled ? sub : t.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>{title}{extra}</Text>
-        {detail ? <Text style={[typo('small', detail), { color: sub, fontSize: 14 * s, lineHeight: 20 * s }]}>{detail}</Text> : null}
+        <Text style={[type.bodyStrong, { color: disabled ? sub : t.ink, fontSize: 16 * s, lineHeight: 24 * s * sp.line }]}>{title}{extra}</Text>
+        {detail ? <Text style={[typo('small', detail), { color: sub, fontSize: 14 * s, lineHeight: 20 * s * sp.line }]}>{detail}</Text> : null}
         {children}
       </View>
       {right ?? (onPress && !disabled ? <Icon name="chevron-forward" size={18} color={sub} /> : null)}
     </>
   );
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: MIN_TOUCH + 16, paddingVertical: 12, paddingHorizontal: 4, borderRadius: radius.chip, borderBottomWidth: x?.highContrast ? 2 : 1, borderBottomColor: x?.highContrast ? t.ink : t.line };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: MIN_TOUCH + sp.rowExtra, paddingVertical: sp.rowPad, paddingHorizontal: x?.roomy ? 8 : 4, borderRadius: radius.chip, borderBottomWidth: x?.highContrast ? 2 : 1, borderBottomColor: x?.highContrast ? t.ink : t.line };
   if (!onPress) return <View style={row}>{body}</View>;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} accessibilityLabel={label ?? (detail ? `${title}. ${detail}` : title)}
@@ -183,7 +185,8 @@ export function StepMark({ n, done, open, size = 40 }: { n: number; done: boolea
 export function LHeading({ x, children, style }: { x?: Experience; children: React.ReactNode; style?: object }) {
   const t = useTheme();
   const s = x?.textScale ?? 1;
-  return <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 20 * s, lineHeight: 28 * s, marginTop: 28, marginBottom: 8 }, style]}>{children}</Text>;
+  const sp = learnSpace(x);
+  return <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 20 * s, lineHeight: 28 * s * sp.line, marginTop: sp.section, marginBottom: sp.headingGap }, style]}>{children}</Text>;
 }
 
 // One step of a course drawn as a path: its mark on a thread that runs to the step before and after.
@@ -194,6 +197,7 @@ export function PathStep({ x, n, title, done, open, current, first, last, label,
   const look = useLook(x);
   const { t } = look;
   const s = Math.min(x.textScale, 1.45);
+  const sp = learnSpace(x);
   return (
     <Pressable
       disabled={!open}
@@ -201,15 +205,15 @@ export function PathStep({ x, n, title, done, open, current, first, last, label,
       accessibilityRole="button"
       accessibilityState={{ disabled: !open }}
       accessibilityLabel={label}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 14, minHeight: MIN_TOUCH + 20, paddingHorizontal: 8, borderRadius: radius.chip, backgroundColor: current || pressed ? t.sand : 'transparent' })}
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 14, minHeight: MIN_TOUCH + sp.rowExtra + 4, paddingHorizontal: 8, borderRadius: radius.chip, backgroundColor: current || pressed ? t.sand : 'transparent' })}
     >
       <View style={{ alignItems: 'center', width: 40 }}>
         <View style={{ width: 1, height: 10, backgroundColor: first ? 'transparent' : look.line }} />
         <StepMark n={n} done={done} open={open} />
         <View style={{ width: 1, flex: 1, minHeight: 10, backgroundColor: last ? 'transparent' : look.line }} />
       </View>
-      <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 12 }}>
-        <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 16 * s, lineHeight: 24 * s }]}>{title}</Text>
+      <View style={{ flex: 1, justifyContent: 'center', paddingVertical: sp.rowPad }}>
+        <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 16 * s, lineHeight: 24 * s * sp.line }]}>{title}</Text>
         {children}
       </View>
       {open ? <View style={{ alignSelf: 'center' }}><Icon name="chevron-forward" size={18} color={look.sub} /></View> : null}

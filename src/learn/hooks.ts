@@ -166,7 +166,8 @@ export function useScreenReader() {
 export function useExperience(): Experience {
   const { state: s } = useLearn();
   const phone = useReducedMotion();
-  return useMemo(() => experience(s.age ?? 'adults', s.mode, phone || s.reduceMotion), [s.age, s.mode, s.reduceMotion, phone]);
+  const roomy = useContent().on('learn_roomy'); // Roomy layout (feat_learn_roomy): more space on every Learn screen
+  return useMemo(() => ({ ...experience(s.age ?? 'adults', s.mode, phone || s.reduceMotion), roomy }), [s.age, s.mode, s.reduceMotion, phone, roomy]);
 }
 
 // The course is for complete beginners, so its text is never smaller than 1.15x.
