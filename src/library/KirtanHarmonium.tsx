@@ -11,18 +11,20 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useShabads } from '@/harmonium/useShabads';
-import { MIN_TOUCH, SwitchRow, type, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, SwitchRow, typo, useTheme, radius } from '@/ui';
 import { useHarmonium, useInstrument } from '@/harmonium/hooks';
 import { Keyboard } from '@/harmonium/Keyboard';
 import { useKeySound } from '@/harmonium/screens';
 import { SA_OPTIONS, midiOf } from '@/harmonium/logic';
 import { logAlong } from './alongLog';
 import { stepVolume } from './singing';
+import { useChrome } from '@/chrome/useChrome';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 function Keys({ lessonId }: { lessonId: string | null }) {
   const t = useTheme();
+  const ct = useChrome();
   useInstrument({ alongside: true });
   const { state, settings } = useHarmonium();
   const sound = useKeySound();
@@ -35,46 +37,46 @@ function Keys({ lessonId }: { lessonId: string | null }) {
   const pill = (label: string, a11y: string, onPress: () => void, disabled: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled }}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }]}>
-      <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.onNavy }]}>{label}</Text>
     </Pressable>
   );
+  const intro = lessonId
+    ? ct('Play by ear here. This recording is also a shabad in Learn Harmonium, with its notes worked out line by line: open it to hear each line and practise it.')
+    : ct("No notes are mapped to this recording, so there is no tutor guidance here: play by ear. Set Sa to the ragi's key by ear (it is the same Sa as in Learn Harmonium). Learn Harmonium has lessons with notation, and scores your playing there.");
+  const saLine = ct('Sa: {name}', { name });
+  const volLine = ct('Harmonium: {level}', { level: pct(level) });
+  const keysNote = ct('The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a phone the export is your voice only, so the take holds the harmonium only if the microphone heard it.');
   return (
     <View style={{ gap: 8, marginTop: 6 }}>
-      <Text style={[type.small, { color: t.onNavySub }]}>
-        {lessonId
-          ? 'Play by ear here. This recording is also a shabad in Learn Harmonium, with its notes worked out line by line: open it to hear each line and practise it.'
-          : 'No notes are mapped to this recording, so there is no tutor guidance here: play by ear. Set Sa to the ragi\'s key by ear (it is the same Sa as in Learn Harmonium). Learn Harmonium has lessons with notation, and scores your playing there.'}
-      </Text>
-      {lessonId ? pill('Open the shabad\'s notes', 'Open this shabad in Learn Harmonium', () => router.push(`/harmonium/shabad?id=${encodeURIComponent(lessonId)}`), false) : null}
+      <Text style={[typo('small', intro), { color: t.onNavySub }]}>{intro}</Text>
+      {lessonId ? pill(ct("Open the shabad's notes"), ct('Open this shabad in Learn Harmonium'), () => router.push(`/harmonium/shabad?id=${encodeURIComponent(lessonId)}`), false) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <Text style={[type.small, { color: t.onNavy, width: 96 }]} accessibilityLiveRegion="polite">Sa: {name}</Text>
-        {pill('Lower', `Sa lower, now ${spoken || name}`, () => pickSa(-1), sa <= 0)}
-        {pill('Higher', `Sa higher, now ${spoken || name}`, () => pickSa(1), sa >= SA_OPTIONS.length - 1)}
+        <Text style={[typo('small', saLine), { color: t.onNavy, width: 96 }]} accessibilityLiveRegion="polite">{saLine}</Text>
+        {pill(ct('Lower'), ct('Sa lower, now {name}', { name: spoken || name }), () => pickSa(-1), sa <= 0)}
+        {pill(ct('Higher'), ct('Sa higher, now {name}', { name: spoken || name }), () => pickSa(1), sa >= SA_OPTIONS.length - 1)}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <Text style={[type.small, { color: t.onNavy, width: 96 }]} accessibilityLiveRegion="polite">Harmonium: {pct(level)}</Text>
-        {pill('Quieter', `Harmonium quieter, now ${pct(level)}`, () => setVol(stepVolume(level, -1)), level <= 0)}
-        {pill('Louder', `Harmonium louder, now ${pct(level)}`, () => setVol(stepVolume(level, 1)), level >= 1)}
+        <Text style={[typo('small', volLine), { color: t.onNavy, width: 96 }]} accessibilityLiveRegion="polite">{volLine}</Text>
+        {pill(ct('Quieter'), ct('Harmonium quieter, now {level}', { level: pct(level) }), () => setVol(stepVolume(level, -1)), level <= 0)}
+        {pill(ct('Louder'), ct('Harmonium louder, now {level}', { level: pct(level) }), () => setVol(stepVolume(level, 1)), level >= 1)}
       </View>
       <Keyboard whiteW={44} keyH={150} labels={state.settings.labels} shift={state.settings.shift} highContrast={false}
         onDown={(k) => { sound.down(k); logAlong(midiOf(k, state.settings.shift), 1, sound.level.current); }}
         onUp={(k) => { sound.up(k); logAlong(midiOf(k, state.settings.shift), 0, sound.level.current); }} />
-      <Text style={[type.small, { color: t.onNavySub }]}>
-        The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a
-        phone the export is your voice only, so the take holds the harmonium only if the microphone heard it.
-      </Text>
+      <Text style={[typo('small', keysNote), { color: t.onNavySub }]}>{keysNote}</Text>
     </View>
   );
 }
 
 export default function KirtanHarmonium({ trackId }: { trackId: string }) {
   const t = useTheme();
+  const ct = useChrome();
   const [on, setOn] = useState(false);
   const lesson = useShabads().lessons.find((l) => l.track === trackId) ?? null;
   return (
     <View style={{ marginTop: 16 }}>
-      <Text style={[type.label, { color: t.onNavy, marginBottom: 4 }]}>Harmonium</Text>
-      <SwitchRow label="Play harmonium along" detail="The kirtan keeps playing" value={on} onChange={setOn} labelStyle={{ color: t.onNavy }} detailColor={t.onNavySub} />
+      <Text style={[typo('label', ct('Harmonium')), { color: t.onNavy, marginBottom: 4 }]}>{ct('Harmonium')}</Text>
+      <SwitchRow label={ct('Play harmonium along')} detail={ct('The kirtan keeps playing')} value={on} onChange={setOn} labelStyle={{ color: t.onNavy }} detailColor={t.onNavySub} />
       {on ? <Keys lessonId={lesson ? lesson.id : null} /> : null}
     </View>
   );

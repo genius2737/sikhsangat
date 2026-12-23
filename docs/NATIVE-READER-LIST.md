@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (257)
+## Listening screens: drafts for a native reader (307)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -242,6 +242,56 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | {who}'s player has its own volume here. | {who} ਦੇ ਪਲੇਅਰ ਦੀ ਇੱਥੇ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ। | {who} के प्लेयर की यहाँ अपनी आवाज़ है। | draft, needs a native reader |
 | Sets {who}'s own player volume. | {who} ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ। | {who} के अपने प्लेयर की आवाज़ तय करता है। | draft, needs a native reader |
 | Uses {who}'s own volume control. The volume inside {who}'s player can still be changed there. Not your phone's volume. | {who} ਦਾ ਆਪਣਾ ਆਵਾਜ਼ ਕੰਟਰੋਲ ਵਰਤਦਾ ਹੈ। {who} ਦੇ ਪਲੇਅਰ ਦੇ ਅੰਦਰ ਦੀ ਆਵਾਜ਼ ਉੱਥੇ ਅਜੇ ਵੀ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। | {who} का अपना आवाज़ नियंत्रण इस्तेमाल करता है। {who} के प्लेयर के अंदर की आवाज़ वहाँ अब भी बदली जा सकती है। आपके फ़ोन की आवाज़ नहीं। | draft, needs a native reader |
+| Ragi's voice | ਰਾਗੀ ਦੀ ਆਵਾਜ਼ | रागी की आवाज़ | draft, needs a native reader |
+| With the ragi | ਰਾਗੀ ਨਾਲ | रागी के साथ | draft, needs a native reader |
+| Play the recording with the ragi singing | ਰਾਗੀ ਦੇ ਗਾਇਨ ਨਾਲ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ | रागी के गायन के साथ रिकॉर्डिंग चलाएँ | draft, needs a native reader |
+| Music only | ਸਿਰਫ਼ ਸੰਗੀਤ | केवल संगीत | draft, needs a native reader |
+| Play only the music, without the ragi's voice, so you lead the singing | ਸਿਰਫ਼ ਸੰਗੀਤ ਚਲਾਓ, ਰਾਗੀ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ, ਤਾਂ ਜੋ ਗਾਇਨ ਤੁਸੀਂ ਕਰੋ | केवल संगीत चलाएँ, रागी की आवाज़ के बिना, ताकि गायन आप करें | draft, needs a native reader |
+| The recording with the ragi could not be loaded just now. Check the connection and try again. | ਰਾਗੀ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਹੁਣੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | रागी वाली रिकॉर्डिंग अभी लोड नहीं हो सकी। कनेक्शन जाँचें और फिर कोशिश करें। | draft, needs a native reader |
+| The voice can be switched once the take is done. | ਟੇਕ ਪੂਰਾ ਹੋਣ ਤੇ ਆਵਾਜ਼ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ। | टेक पूरा होने पर आवाज़ बदली जा सकती है। | draft, needs a native reader |
+| Music only keeps the harmonium, tabla and the rest. The voice was taken out by a computer, so a little of it may still be heard. | ਸਿਰਫ਼ ਸੰਗੀਤ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ, ਤਬਲਾ ਅਤੇ ਬਾਕੀ ਸਾਜ਼ ਰਹਿੰਦੇ ਹਨ। ਆਵਾਜ਼ ਕੰਪਿਊਟਰ ਨੇ ਕੱਢੀ ਹੈ, ਇਸ ਲਈ ਉਸ ਦਾ ਥੋੜ੍ਹਾ ਹਿੱਸਾ ਅਜੇ ਵੀ ਸੁਣਾਈ ਦੇ ਸਕਦਾ ਹੈ। | केवल संगीत में हारमोनियम, तबला और बाकी साज़ रहते हैं। आवाज़ कंप्यूटर ने निकाली है, इसलिए उसका थोड़ा हिस्सा अब भी सुनाई दे सकता है। | draft, needs a native reader |
+| Harmonium | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
+| Play harmonium along | ਨਾਲ ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ | साथ में हारमोनियम बजाएँ | draft, needs a native reader |
+| The kirtan keeps playing | ਕੀਰਤਨ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ | कीर्तन चलता रहता है | draft, needs a native reader |
+| Play by ear here. This recording is also a shabad in Learn Harmonium, with its notes worked out line by line: open it to hear each line and practise it. | ਇੱਥੇ ਕੰਨ ਨਾਲ ਵਜਾਓ। ਇਹ ਰਿਕਾਰਡਿੰਗ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਵੀ ਇੱਕ ਸ਼ਬਦ ਹੈ, ਜਿਸ ਦੇ ਸੁਰ ਲਾਈਨ ਦਰ ਲਾਈਨ ਲਿਖੇ ਹਨ: ਇਸ ਨੂੰ ਖੋਲ੍ਹ ਕੇ ਹਰ ਲਾਈਨ ਸੁਣੋ ਅਤੇ ਅਭਿਆਸ ਕਰੋ। | यहाँ कान से बजाएँ। यह रिकॉर्डिंग हारमोनियम सीखें में भी एक शबद है, जिसके सुर पंक्ति दर पंक्ति लिखे हैं: इसे खोलकर हर पंक्ति सुनें और अभ्यास करें। | draft, needs a native reader |
+| No notes are mapped to this recording, so there is no tutor guidance here: play by ear. Set Sa to the ragi's key by ear (it is the same Sa as in Learn Harmonium). Learn Harmonium has lessons with notation, and scores your playing there. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੇ ਸੁਰ ਲਿਖੇ ਨਹੀਂ ਗਏ, ਇਸ ਲਈ ਇੱਥੇ ਸਿਖਾਉਣ ਵਾਲੀ ਅਗਵਾਈ ਨਹੀਂ: ਕੰਨ ਨਾਲ ਵਜਾਓ। ਸਾ ਨੂੰ ਕੰਨ ਨਾਲ ਰਾਗੀ ਦੀ ਸੁਰ ਤੇ ਲਗਾਓ (ਇਹ ਉਹੀ ਸਾ ਹੈ ਜੋ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਹੈ)। ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸੁਰ-ਲਿਪੀ ਵਾਲੇ ਪਾਠ ਹਨ ਅਤੇ ਉੱਥੇ ਤੁਹਾਡੇ ਵਜਾਉਣ ਦੇ ਅੰਕ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ। | इस रिकॉर्डिंग के सुर लिखे नहीं गए हैं, इसलिए यहाँ सिखाने वाला मार्गदर्शन नहीं है: कान से बजाएँ। सा को कान से रागी के सुर पर लगाएँ (यह वही सा है जो हारमोनियम सीखें में है)। हारमोनियम सीखें में सुर-लिपि वाले पाठ हैं और वहाँ आपके बजाने के अंक दिए जाते हैं। | draft, needs a native reader |
+| Open the shabad's notes | ਸ਼ਬਦ ਦੇ ਸੁਰ ਖੋਲ੍ਹੋ | शबद के सुर खोलें | draft, needs a native reader |
+| Open this shabad in Learn Harmonium | ਇਹ ਸ਼ਬਦ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਖੋਲ੍ਹੋ | यह शबद हारमोनियम सीखें में खोलें | draft, needs a native reader |
+| Sa: {name} | ਸਾ: {name} | सा: {name} | draft, needs a native reader |
+| Lower | ਨੀਵਾਂ | नीचा | draft, needs a native reader |
+| Higher | ਉੱਚਾ | ऊँचा | draft, needs a native reader |
+| Sa lower, now {name} | ਸਾ ਨੀਵਾਂ, ਹੁਣ {name} | सा नीचा, अभी {name} | draft, needs a native reader |
+| Sa higher, now {name} | ਸਾ ਉੱਚਾ, ਹੁਣ {name} | सा ऊँचा, अभी {name} | draft, needs a native reader |
+| Harmonium: {level} | ਹਾਰਮੋਨੀਅਮ: {level} | हारमोनियम: {level} | draft, needs a native reader |
+| Quieter | ਹੌਲੀ | धीमा | draft, needs a native reader |
+| Louder | ਉੱਚੀ | तेज़ | draft, needs a native reader |
+| Harmonium quieter, now {level} | ਹਾਰਮੋਨੀਅਮ ਹੌਲੀ, ਹੁਣ {level} | हारमोनियम धीमा, अभी {level} | draft, needs a native reader |
+| Harmonium louder, now {level} | ਹਾਰਮੋਨੀਅਮ ਉੱਚਾ, ਹੁਣ {level} | हारमोनियम तेज़, अभी {level} | draft, needs a native reader |
+| The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a phone the export is your voice only, so the take holds the harmonium only if the microphone heard it. | ਟੇਕ ਦੌਰਾਨ ਤੁਸੀਂ ਜੋ ਸੁਰਾਂ ਵਜਾਉਂਦੇ ਹੋ ਉਹ ਟੇਕ ਨਾਲ ਸਾਂਭੀਆਂ ਜਾਂਦੀਆਂ ਹਨ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਉਨ੍ਹਾਂ ਨੂੰ ਸਾਫ਼ ਮਿਲਾ ਸਕਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਐਕਸਪੋਰਟ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਟੇਕ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਤਾਂ ਹੀ ਹੁੰਦਾ ਹੈ ਜੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਉਸ ਨੂੰ ਸੁਣਿਆ ਹੋਵੇ। | टेक के दौरान आप जो सुर बजाते हैं वे टेक के साथ सहेजे जाते हैं: ब्राउज़र में रिकॉर्डिंग एक्सपोर्ट उन्हें साफ़ मिला सकता है। फ़ोन पर एक्सपोर्ट केवल आपकी आवाज़ होती है, इसलिए टेक में हारमोनियम तभी होता है जब माइक्रोफ़ोन ने उसे सुना हो। | draft, needs a native reader |
+| Your practice | ਤੁਹਾਡਾ ਅਭਿਆਸ | आपका अभ्यास | draft, needs a native reader |
+| Last 7 days, all recordings: {sessions} on {days}. | ਪਿਛਲੇ 7 ਦਿਨ, ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ: {days} ਵਿੱਚ {sessions}। | पिछले 7 दिन, सभी रिकॉर्डिंग: {days} में {sessions}। | draft, needs a native reader |
+| {n} session | {n} ਅਭਿਆਸ-ਸੈਸ਼ਨ | {n} अभ्यास सत्र | draft, needs a native reader |
+| {n} sessions | {n} ਅਭਿਆਸ-ਸੈਸ਼ਨ | {n} अभ्यास सत्र | draft, needs a native reader |
+| {n} day | {n} ਦਿਨ | {n} दिन | draft, needs a native reader |
+| {n} days | {n} ਦਿਨ | {n} दिन | draft, needs a native reader |
+| {n} line | {n} ਲਾਈਨ | {n} पंक्ति | draft, needs a native reader |
+| {n} lines | {n} ਲਾਈਨਾਂ | {n} पंक्तियाँ | draft, needs a native reader |
+| {when}, tune guide: {score}% on the tune over {lines} | {when}, ਸੁਰ ਗਾਈਡ: {lines} ਵਿੱਚ ਸੁਰ ਤੇ {score}% | {when}, सुर गाइड: {lines} में सुर पर {score}% | draft, needs a native reader |
+| {when}, tune guide: too little heard to say over {lines} | {when}, ਸੁਰ ਗਾਈਡ: {lines} ਵਿੱਚ ਕਹਿਣ ਜੋਗਾ ਸੁਣਿਆ ਨਹੀਂ ਗਿਆ | {when}, सुर गाइड: {lines} में कहने लायक सुना नहीं गया | draft, needs a native reader |
+| {when}, sang after the ragi: {lines} | {when}, ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਇਆ: {lines} | {when}, रागी के पीछे गाया: {lines} | draft, needs a native reader |
+| No practice on this recording yet. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਤੇ ਅਜੇ ਕੋਈ ਅਭਿਆਸ ਨਹੀਂ। | इस रिकॉर्डिंग पर अभी कोई अभ्यास नहीं। | draft, needs a native reader |
+| Kept on this phone only. | ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਤੇ ਸਾਂਭਿਆ ਹੈ। | केवल इस फ़ोन पर सहेजा है। | draft, needs a native reader |
+| Yes, clear the whole practice log | ਹਾਂ, ਪੂਰਾ ਅਭਿਆਸ ਲੌਗ ਸਾਫ਼ ਕਰੋ | हाँ, पूरा अभ्यास लॉग साफ़ करें | draft, needs a native reader |
+| Clear the practice log | ਅਭਿਆਸ ਲੌਗ ਸਾਫ਼ ਕਰੋ | अभ्यास लॉग साफ़ करें | draft, needs a native reader |
+| Yes, clear all | ਹਾਂ, ਸਭ ਸਾਫ਼ ਕਰੋ | हाँ, सब साफ़ करें | draft, needs a native reader |
+| Clear log | ਲੌਗ ਸਾਫ਼ ਕਰੋ | लॉग साफ़ करें | draft, needs a native reader |
+| Keep the practice log | ਅਭਿਆਸ ਲੌਗ ਰੱਖੋ | अभ्यास लॉग रखें | draft, needs a native reader |
+| Keep it | ਰੱਖੋ | रखें | draft, needs a native reader |
+| Practice speed | ਅਭਿਆਸ ਦੀ ਰਫ਼ਤਾਰ | अभ्यास की गति | draft, needs a native reader |
+| Normal speed | ਆਮ ਰਫ਼ਤਾਰ | सामान्य गति | draft, needs a native reader |
+| A take is recorded and played back at normal speed. | ਟੇਕ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ ਅਤੇ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ। | टेक सामान्य गति पर रिकॉर्ड होता है और चलाया जाता है। | draft, needs a native reader |
+| Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed. | ਹੌਲੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਧੁਨ ਸਿੱਖ ਸਕਦੇ ਹੋ। ਟੇਕ ਹਮੇਸ਼ਾ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ। | धीमी गति में सुर वही रहता है, इसलिए आप धुन सीख सकते हैं। टेक हमेशा सामान्य गति पर रिकॉर्ड होता है। | draft, needs a native reader |
+| {speed} speed, pitch kept | {speed} ਰਫ਼ਤਾਰ, ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ | {speed} गति, सुर वही रहता है | draft, needs a native reader |
 | Recordings with karaoke lines | ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | कराओके पंक्तियों वाली रिकॉर्डिंग | draft, needs a native reader |
 | The list of karaoke recordings could not be loaded. Check the connection, then tap {button}. | ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ {button} ਤੇ ਛੋਹੋ। | कराओके रिकॉर्डिंग की सूची लोड नहीं हो सकी। कनेक्शन जाँचें, फिर {button} को छुएँ। | draft, needs a native reader |
 | No recording has karaoke lines yet. | ਅਜੇ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਨਹੀਂ ਹਨ। | अभी किसी रिकॉर्डिंग में कराओके पंक्तियाँ नहीं हैं। | draft, needs a native reader |
@@ -418,7 +468,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (928)
+## B. English written straight into a screen, with no Punjabi or Hindi (918)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -919,7 +969,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (135)
+### Listen, Library and Sing (125)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1001,10 +1051,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/library/KirtanBacking.tsx:60 | text | Ragi's voice |
-| src/library/KirtanHarmonium.tsx:76 | text | Harmonium |
-| src/library/KirtanHarmonium.tsx:77 | label | Play harmonium along |
-| src/library/KirtanHarmonium.tsx:77 | detail | The kirtan keeps playing |
 | src/library/KirtanLines.tsx:110 | label | Show lines |
 | src/library/KirtanLines.tsx:111 | detail | The Gurbani line being sung, and the next one. Text: BaniDB.${(DEBUG && !hideDev) ? |
 | src/library/KirtanLines.tsx:120 | text | Text size |
@@ -1013,11 +1059,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/KirtanLines.tsx:135 | text | Meaning (none, one, two or all three) |
 | src/library/KirtanLines.tsx:166 | text | Loading the transliteration and meanings… |
 | src/library/KirtanLines.tsx:167 | text | The transliteration and meanings need the internet the first time. The Gurmukhi is shown. |
-| src/library/KirtanLog.tsx:18 | text | Your practice |
-| src/library/KirtanLog.tsx:22 | text | No practice on this recording yet. |
-| src/library/KirtanLog.tsx:24 | text | Kept on this phone only. |
-| src/library/KirtanLog.tsx:32 | accessibilityLabel | Keep the practice log |
-| src/library/KirtanLog.tsx:34 | text | Keep it |
 | src/library/KirtanPractice.tsx:76 | text | Practise a part |
 | src/library/KirtanPractice.tsx:88 | text | Part practice is off while recording. |
 | src/library/KirtanPractice.tsx:98 | accessibilityLabel | Line ${i + 1} at ${clock(o.start)}: ${lineText(tm, i)}${sel ? '. Chosen as the first line' : ''} |
@@ -1026,7 +1067,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/KirtanSing.tsx:297 | text | On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone. |
 | src/library/KirtanSing.tsx:311 | accessibilityLabel | Feedback on your take |
 | src/library/KirtanSing.tsx:330 | text | In the exported file: |
-| src/library/KirtanSpeed.tsx:20 | text | Practice speed |
 | src/library/KirtanTune.tsx:92 | text | Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work. |
 | src/library/KirtanTune.tsx:132 | text | Tune guide |
 | src/library/KirtanTune.tsx:157 | text | Listen to me is off while a take is recorded or played back. |

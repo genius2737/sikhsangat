@@ -247,6 +247,58 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   "{who}'s player has its own volume here.": { pa: '{who} ਦੇ ਪਲੇਅਰ ਦੀ ਇੱਥੇ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ।', hi: '{who} के प्लेयर की यहाँ अपनी आवाज़ है।' },
   "Sets {who}'s own player volume.": { pa: '{who} ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ।', hi: '{who} के अपने प्लेयर की आवाज़ तय करता है।' },
   "Uses {who}'s own volume control. The volume inside {who}'s player can still be changed there. Not your phone's volume.": { pa: '{who} ਦਾ ਆਪਣਾ ਆਵਾਜ਼ ਕੰਟਰੋਲ ਵਰਤਦਾ ਹੈ। {who} ਦੇ ਪਲੇਅਰ ਦੇ ਅੰਦਰ ਦੀ ਆਵਾਜ਼ ਉੱਥੇ ਅਜੇ ਵੀ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ।', hi: '{who} का अपना आवाज़ नियंत्रण इस्तेमाल करता है। {who} के प्लेयर के अंदर की आवाज़ वहाँ अब भी बदली जा सकती है। आपके फ़ोन की आवाज़ नहीं।' },
+  // Karaoke card tools, first group: Ragi's voice (src/library/KirtanBacking.tsx), Harmonium (KirtanHarmonium.tsx),
+  // Your practice (KirtanLog.tsx) and Practice speed (KirtanSpeed.tsx). Sa is the note's name and stays Sa.
+  "Ragi's voice": { pa: 'ਰਾਗੀ ਦੀ ਆਵਾਜ਼', hi: 'रागी की आवाज़' },
+  'With the ragi': { pa: 'ਰਾਗੀ ਨਾਲ', hi: 'रागी के साथ' },
+  'Play the recording with the ragi singing': { pa: 'ਰਾਗੀ ਦੇ ਗਾਇਨ ਨਾਲ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ', hi: 'रागी के गायन के साथ रिकॉर्डिंग चलाएँ' },
+  'Music only': { pa: 'ਸਿਰਫ਼ ਸੰਗੀਤ', hi: 'केवल संगीत' },
+  "Play only the music, without the ragi's voice, so you lead the singing": { pa: 'ਸਿਰਫ਼ ਸੰਗੀਤ ਚਲਾਓ, ਰਾਗੀ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ, ਤਾਂ ਜੋ ਗਾਇਨ ਤੁਸੀਂ ਕਰੋ', hi: 'केवल संगीत चलाएँ, रागी की आवाज़ के बिना, ताकि गायन आप करें' },
+  'The recording with the ragi could not be loaded just now. Check the connection and try again.': { pa: 'ਰਾਗੀ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਹੁਣੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'रागी वाली रिकॉर्डिंग अभी लोड नहीं हो सकी। कनेक्शन जाँचें और फिर कोशिश करें।' },
+  'The voice can be switched once the take is done.': { pa: 'ਟੇਕ ਪੂਰਾ ਹੋਣ ਤੇ ਆਵਾਜ਼ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ।', hi: 'टेक पूरा होने पर आवाज़ बदली जा सकती है।' },
+  'Music only keeps the harmonium, tabla and the rest. The voice was taken out by a computer, so a little of it may still be heard.': { pa: 'ਸਿਰਫ਼ ਸੰਗੀਤ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ, ਤਬਲਾ ਅਤੇ ਬਾਕੀ ਸਾਜ਼ ਰਹਿੰਦੇ ਹਨ। ਆਵਾਜ਼ ਕੰਪਿਊਟਰ ਨੇ ਕੱਢੀ ਹੈ, ਇਸ ਲਈ ਉਸ ਦਾ ਥੋੜ੍ਹਾ ਹਿੱਸਾ ਅਜੇ ਵੀ ਸੁਣਾਈ ਦੇ ਸਕਦਾ ਹੈ।', hi: 'केवल संगीत में हारमोनियम, तबला और बाकी साज़ रहते हैं। आवाज़ कंप्यूटर ने निकाली है, इसलिए उसका थोड़ा हिस्सा अब भी सुनाई दे सकता है।' },
+  'Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' },
+  'Play harmonium along': { pa: 'ਨਾਲ ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ', hi: 'साथ में हारमोनियम बजाएँ' },
+  'The kirtan keeps playing': { pa: 'ਕੀਰਤਨ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ', hi: 'कीर्तन चलता रहता है' },
+  'Play by ear here. This recording is also a shabad in Learn Harmonium, with its notes worked out line by line: open it to hear each line and practise it.': { pa: 'ਇੱਥੇ ਕੰਨ ਨਾਲ ਵਜਾਓ। ਇਹ ਰਿਕਾਰਡਿੰਗ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਵੀ ਇੱਕ ਸ਼ਬਦ ਹੈ, ਜਿਸ ਦੇ ਸੁਰ ਲਾਈਨ ਦਰ ਲਾਈਨ ਲਿਖੇ ਹਨ: ਇਸ ਨੂੰ ਖੋਲ੍ਹ ਕੇ ਹਰ ਲਾਈਨ ਸੁਣੋ ਅਤੇ ਅਭਿਆਸ ਕਰੋ।', hi: 'यहाँ कान से बजाएँ। यह रिकॉर्डिंग हारमोनियम सीखें में भी एक शबद है, जिसके सुर पंक्ति दर पंक्ति लिखे हैं: इसे खोलकर हर पंक्ति सुनें और अभ्यास करें।' },
+  "No notes are mapped to this recording, so there is no tutor guidance here: play by ear. Set Sa to the ragi's key by ear (it is the same Sa as in Learn Harmonium). Learn Harmonium has lessons with notation, and scores your playing there.": { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੇ ਸੁਰ ਲਿਖੇ ਨਹੀਂ ਗਏ, ਇਸ ਲਈ ਇੱਥੇ ਸਿਖਾਉਣ ਵਾਲੀ ਅਗਵਾਈ ਨਹੀਂ: ਕੰਨ ਨਾਲ ਵਜਾਓ। ਸਾ ਨੂੰ ਕੰਨ ਨਾਲ ਰਾਗੀ ਦੀ ਸੁਰ ਤੇ ਲਗਾਓ (ਇਹ ਉਹੀ ਸਾ ਹੈ ਜੋ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਹੈ)। ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸੁਰ-ਲਿਪੀ ਵਾਲੇ ਪਾਠ ਹਨ ਅਤੇ ਉੱਥੇ ਤੁਹਾਡੇ ਵਜਾਉਣ ਦੇ ਅੰਕ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ।', hi: 'इस रिकॉर्डिंग के सुर लिखे नहीं गए हैं, इसलिए यहाँ सिखाने वाला मार्गदर्शन नहीं है: कान से बजाएँ। सा को कान से रागी के सुर पर लगाएँ (यह वही सा है जो हारमोनियम सीखें में है)। हारमोनियम सीखें में सुर-लिपि वाले पाठ हैं और वहाँ आपके बजाने के अंक दिए जाते हैं।' },
+  "Open the shabad's notes": { pa: 'ਸ਼ਬਦ ਦੇ ਸੁਰ ਖੋਲ੍ਹੋ', hi: 'शबद के सुर खोलें' },
+  'Open this shabad in Learn Harmonium': { pa: 'ਇਹ ਸ਼ਬਦ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਖੋਲ੍ਹੋ', hi: 'यह शबद हारमोनियम सीखें में खोलें' },
+  'Sa: {name}': { pa: 'ਸਾ: {name}', hi: 'सा: {name}' },
+  'Lower': { pa: 'ਨੀਵਾਂ', hi: 'नीचा' },
+  'Higher': { pa: 'ਉੱਚਾ', hi: 'ऊँचा' },
+  'Sa lower, now {name}': { pa: 'ਸਾ ਨੀਵਾਂ, ਹੁਣ {name}', hi: 'सा नीचा, अभी {name}' },
+  'Sa higher, now {name}': { pa: 'ਸਾ ਉੱਚਾ, ਹੁਣ {name}', hi: 'सा ऊँचा, अभी {name}' },
+  'Harmonium: {level}': { pa: 'ਹਾਰਮੋਨੀਅਮ: {level}', hi: 'हारमोनियम: {level}' },
+  'Quieter': { pa: 'ਹੌਲੀ', hi: 'धीमा' },
+  'Louder': { pa: 'ਉੱਚੀ', hi: 'तेज़' },
+  'Harmonium quieter, now {level}': { pa: 'ਹਾਰਮੋਨੀਅਮ ਹੌਲੀ, ਹੁਣ {level}', hi: 'हारमोनियम धीमा, अभी {level}' },
+  'Harmonium louder, now {level}': { pa: 'ਹਾਰਮੋਨੀਅਮ ਉੱਚਾ, ਹੁਣ {level}', hi: 'हारमोनियम तेज़, अभी {level}' },
+  'The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a phone the export is your voice only, so the take holds the harmonium only if the microphone heard it.': { pa: 'ਟੇਕ ਦੌਰਾਨ ਤੁਸੀਂ ਜੋ ਸੁਰਾਂ ਵਜਾਉਂਦੇ ਹੋ ਉਹ ਟੇਕ ਨਾਲ ਸਾਂਭੀਆਂ ਜਾਂਦੀਆਂ ਹਨ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਉਨ੍ਹਾਂ ਨੂੰ ਸਾਫ਼ ਮਿਲਾ ਸਕਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਐਕਸਪੋਰਟ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਟੇਕ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਤਾਂ ਹੀ ਹੁੰਦਾ ਹੈ ਜੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਉਸ ਨੂੰ ਸੁਣਿਆ ਹੋਵੇ।', hi: 'टेक के दौरान आप जो सुर बजाते हैं वे टेक के साथ सहेजे जाते हैं: ब्राउज़र में रिकॉर्डिंग एक्सपोर्ट उन्हें साफ़ मिला सकता है। फ़ोन पर एक्सपोर्ट केवल आपकी आवाज़ होती है, इसलिए टेक में हारमोनियम तभी होता है जब माइक्रोफ़ोन ने उसे सुना हो।' },
+  'Your practice': { pa: 'ਤੁਹਾਡਾ ਅਭਿਆਸ', hi: 'आपका अभ्यास' },
+  'Last 7 days, all recordings: {sessions} on {days}.': { pa: 'ਪਿਛਲੇ 7 ਦਿਨ, ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ: {days} ਵਿੱਚ {sessions}।', hi: 'पिछले 7 दिन, सभी रिकॉर्डिंग: {days} में {sessions}।' },
+  '{n} session': { pa: '{n} ਅਭਿਆਸ-ਸੈਸ਼ਨ', hi: '{n} अभ्यास सत्र' },
+  '{n} sessions': { pa: '{n} ਅਭਿਆਸ-ਸੈਸ਼ਨ', hi: '{n} अभ्यास सत्र' },
+  '{n} day': { pa: '{n} ਦਿਨ', hi: '{n} दिन' },
+  '{n} days': { pa: '{n} ਦਿਨ', hi: '{n} दिन' },
+  '{n} line': { pa: '{n} ਲਾਈਨ', hi: '{n} पंक्ति' },
+  '{n} lines': { pa: '{n} ਲਾਈਨਾਂ', hi: '{n} पंक्तियाँ' },
+  '{when}, tune guide: {score}% on the tune over {lines}': { pa: '{when}, ਸੁਰ ਗਾਈਡ: {lines} ਵਿੱਚ ਸੁਰ ਤੇ {score}%', hi: '{when}, सुर गाइड: {lines} में सुर पर {score}%' },
+  '{when}, tune guide: too little heard to say over {lines}': { pa: '{when}, ਸੁਰ ਗਾਈਡ: {lines} ਵਿੱਚ ਕਹਿਣ ਜੋਗਾ ਸੁਣਿਆ ਨਹੀਂ ਗਿਆ', hi: '{when}, सुर गाइड: {lines} में कहने लायक सुना नहीं गया' },
+  '{when}, sang after the ragi: {lines}': { pa: '{when}, ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਇਆ: {lines}', hi: '{when}, रागी के पीछे गाया: {lines}' },
+  'No practice on this recording yet.': { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਤੇ ਅਜੇ ਕੋਈ ਅਭਿਆਸ ਨਹੀਂ।', hi: 'इस रिकॉर्डिंग पर अभी कोई अभ्यास नहीं।' },
+  'Kept on this phone only.': { pa: 'ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਤੇ ਸਾਂਭਿਆ ਹੈ।', hi: 'केवल इस फ़ोन पर सहेजा है।' },
+  'Yes, clear the whole practice log': { pa: 'ਹਾਂ, ਪੂਰਾ ਅਭਿਆਸ ਲੌਗ ਸਾਫ਼ ਕਰੋ', hi: 'हाँ, पूरा अभ्यास लॉग साफ़ करें' },
+  'Clear the practice log': { pa: 'ਅਭਿਆਸ ਲੌਗ ਸਾਫ਼ ਕਰੋ', hi: 'अभ्यास लॉग साफ़ करें' },
+  'Yes, clear all': { pa: 'ਹਾਂ, ਸਭ ਸਾਫ਼ ਕਰੋ', hi: 'हाँ, सब साफ़ करें' },
+  'Clear log': { pa: 'ਲੌਗ ਸਾਫ਼ ਕਰੋ', hi: 'लॉग साफ़ करें' },
+  'Keep the practice log': { pa: 'ਅਭਿਆਸ ਲੌਗ ਰੱਖੋ', hi: 'अभ्यास लॉग रखें' },
+  'Keep it': { pa: 'ਰੱਖੋ', hi: 'रखें' },
+  'Practice speed': { pa: 'ਅਭਿਆਸ ਦੀ ਰਫ਼ਤਾਰ', hi: 'अभ्यास की गति' },
+  'Normal speed': { pa: 'ਆਮ ਰਫ਼ਤਾਰ', hi: 'सामान्य गति' },
+  'A take is recorded and played back at normal speed.': { pa: 'ਟੇਕ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ ਅਤੇ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ।', hi: 'टेक सामान्य गति पर रिकॉर्ड होता है और चलाया जाता है।' },
+  'Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed.': { pa: 'ਹੌਲੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਧੁਨ ਸਿੱਖ ਸਕਦੇ ਹੋ। ਟੇਕ ਹਮੇਸ਼ਾ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ।', hi: 'धीमी गति में सुर वही रहता है, इसलिए आप धुन सीख सकते हैं। टेक हमेशा सामान्य गति पर रिकॉर्ड होता है।' },
+  '{speed} speed, pitch kept': { pa: '{speed} ਰਫ਼ਤਾਰ, ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ', hi: '{speed} गति, सुर वही रहता है' },
   // Sing Kirtan list (app/kirtan-karaoke.tsx)
   'Recordings with karaoke lines': { pa: 'ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'कराओके पंक्तियों वाली रिकॉर्डिंग' },
   'The list of karaoke recordings could not be loaded. Check the connection, then tap {button}.': { pa: 'ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ {button} ਤੇ ਛੋਹੋ।', hi: 'कराओके रिकॉर्डिंग की सूची लोड नहीं हो सकी। कनेक्शन जाँचें, फिर {button} को छुएँ।' },
@@ -315,3 +367,15 @@ export function trLinks(line: string, tr: Tr): string {
 }
 // "5 tracks" / "1 track" in the app language; the same words as plural() in src/library/logic.ts in English.
 export const trCount = (tr: Tr, n: number, unit: 'track' | 'album' | 'artist') => tr(n === 1 ? `{n} ${unit}` : `{n} ${unit}s`, { n: n.toLocaleString() });
+
+// The practice log (src/library/practiceLog.ts): the same sentences as weekSummary() and entryText(), in the app language.
+const trN = (tr: Tr, n: number, one: string, many: string) => tr(n === 1 ? one : many, { n });
+export const trWeek = (tr: Tr, w: { sessions: number; days: number }) =>
+  tr('Last 7 days, all recordings: {sessions} on {days}.', { sessions: trN(tr, w.sessions, '{n} session', '{n} sessions'), days: trN(tr, w.days, '{n} day', '{n} days') });
+export function trEntry(tr: Tr, e: { at: number; kind: 'tune' | 'turns'; lines: number; score: number | null }, locale?: string): string {
+  const when = new Date(e.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const lines = trN(tr, e.lines, '{n} line', '{n} lines');
+  if (e.kind === 'turns') return tr('{when}, sang after the ragi: {lines}', { when, lines });
+  return e.score == null ? tr('{when}, tune guide: too little heard to say over {lines}', { when, lines })
+    : tr('{when}, tune guide: {score}% on the tune over {lines}', { when, score: e.score, lines });
+}
