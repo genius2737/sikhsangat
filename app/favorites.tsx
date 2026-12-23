@@ -4,7 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { Button, Card, IconChip, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, space, type, typo, useTheme, type IconName } from '@/ui';
 import { ScrollRow } from '@/ScrollRow';
-import { SAVED_DESIGN_FLAG, SECTION_ICON, currentPick, pills, quotesShown, shownSections, summary, type Pick } from '@/favourites/savedLayout';
+import { QUOTES, SAVED_DESIGN_FLAG, SECTION_ICON, currentPick, pills, quotesShown, shownSections, type Pick } from '@/favourites/savedLayout';
+import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { confirmAction } from '@/ask';
 import { EmptySaved } from '@/art';
@@ -29,12 +30,12 @@ import { useContent } from '@/content';
 import { SavedQuotes } from '@/dailyquote/SavedQuotes';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
 
-type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; icon: IconName; open?: () => void; removable?: boolean };
+type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; legacy?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
 // "2026-10-22" -> "22 Oct 2026"
-function dayLabel(v: string) {
+function dayLabel(v: string, lang: string) {
   const [y, m, d] = v.split('-').map(Number);
-  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : v;
+  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'short', year: 'numeric' }) : v;
 }
 
 // Saved items are favourite keys "<kind>:<id>": bani, hukamnama, ang, sakhi, name, src (Granths and Banis).
@@ -74,9 +75,11 @@ function useSavedAngs(favorites: string[], ready: boolean) {
 export default function Favorites() {
   const regroup = useRegroup();
   const t = useTheme();
+  const ct = useChrome();
+  const lang = useChromeLang();
   const { state, ready, updateFav } = useApp();
-  // The note about an old Hukamnama is said only for that row.
-  const remove = (x: Saved) => confirmAction('Remove from Saved?', x.note === LEGACY_NOTE ? `${x.title}. ${LEGACY_NOTE}` : x.title, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
+  // The note about an old Hukamnama is said only for that row. Titles and notes are already in the app language.
+  const remove = (x: Saved) => confirmAction(ct('Remove from Saved?'), x.legacy ? `${x.title}. ${x.note}` : x.title, ct('Remove'), () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
   const angs = useSavedAngs(state.favorites, ready);
   const sakhis = useSakhis();
   const folders = useFavFolders();
@@ -103,16 +106,16 @@ export default function Favorites() {
         // A dated item opens the shabad kept for that day. The bare key of very old versions has no date to go by.
         const date = dateOfKey(key);
         // It cannot be turned back into its own shabad, so it says so plainly, opens today's, and can be removed here.
-        if (!date || isLegacyKey(key)) return { key, kind, title: 'Hukamnama, day not known', note: LEGACY_NOTE, icon: 'sunny-outline', removable: true, open: () => router.push('/hukamnama') };
-        return { key, kind, title: 'Hukamnama, ' + dayLabel(date), note: angs[date] ? `Ang ${angs[date]}` : undefined, icon: 'sunny-outline', open: () => router.push({ pathname: '/hukamnama', params: { date } }) };
+        if (!date || isLegacyKey(key)) return { key, kind, title: ct('Hukamnama, day not known'), note: ct(LEGACY_NOTE), legacy: true, icon: 'sunny-outline', removable: true, open: () => router.push('/hukamnama') };
+        return { key, kind, title: ct('Hukamnama, {day}', { day: dayLabel(date, lang) }), note: angs[date] ? ct('Ang {n}', { n: angs[date]! }) : undefined, icon: 'sunny-outline', open: () => router.push({ pathname: '/hukamnama', params: { date } }) };
       }
       case 'ang':
-        return { key, kind, title: 'Ang ' + v, icon: 'book', open: () => router.push({ pathname: '/sggs', params: { ang: v } }) };
+        return { key, kind, title: ct('Ang {n}', { n: v }), icon: 'book', open: () => router.push({ pathname: '/sggs', params: { ang: v } }) };
       case 'sakhi':
         // A story deleted in the admin opens the detail screen's "not available" message, which links back.
-        return { key, kind, title: sakhis.find((s) => s.id === v)?.title || 'Story (no longer available)', icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
+        return { key, kind, title: sakhis.find((s) => s.id === v)?.title || ct('Story (no longer available)'), icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
       case 'name':
-        return { key, kind, title: names.get(v)?.name || 'Baby name (removed)', icon: 'heart-outline', open: () => router.push('/names') };
+        return { key, kind, title: names.get(v)?.name || ct('Baby name (removed)'), icon: 'heart-outline', open: () => router.push('/names') };
       case 'src': {
         const to = parseReaderKey(key);
         if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
@@ -120,11 +123,11 @@ export default function Favorites() {
       }
       case 'radio':
         // A station the owner has since hidden still opens Radio, which will not list it.
-        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => stationIds(s).includes(v))?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
+        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => stationIds(s).includes(v))?.label || ct('Radio station (no longer listed)'), note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
       case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).
-        if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'heart-outline' };
+        if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || ct('Recording'), note: ct('This recording was removed'), gone: true, icon: 'heart-outline' };
         const to = routeFor(key);
         const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'heart-outline';
         // A Shabad saved by an older version kept BaniDB's spelling ("har gun baa(n)Te ||"): shown as plain words.
@@ -143,7 +146,7 @@ export default function Favorites() {
     const list = items.filter((x) => x.kind === g.kind);
     // Angs read in book order; everything else in the order it was saved.
     if (g.kind === 'ang') list.sort((a, b) => Number(a.key.slice(4)) - Number(b.key.slice(4)));
-    return { ...g, label: regroup && g.kind === 'src' ? 'Granths' : g.label, list };
+    return { ...g, label: ct(regroup && g.kind === 'src' ? 'Granths' : g.label), list };
   }).filter((g) => g.list.length > 0);
 
   const row = (x: Saved) => (offersRemove(x) ? (
@@ -151,7 +154,7 @@ export default function Favorites() {
     // screen reader (VoiceOver and TalkBack read the row as one button), and nested buttons are invalid on the web.
     <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ flex: 1 }}><ListItem icon={x.icon} label={x.title} detail={x.note} onPress={x.open} /></View>
-      <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`Remove: ${x.title}`} hitSlop={4}
+      <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={ct('Remove: {title}', { title: x.title })} hitSlop={4}
         style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, marginRight: 6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
         <Icon name="trash" size={22} color={t.icon} />
       </Pressable>
@@ -162,25 +165,30 @@ export default function Favorites() {
   if (on(SAVED_DESIGN_FLAG)) {
     const nQuotes = hasQuotes ? quotes.list.length : 0;
     const chosen = currentPick(pick, groups, nQuotes);
-    const head = summary(groups, nQuotes);
-    const choices = pills(groups, nQuotes);
+    // The labels of the groups are already in the app language; "All" and "Saved quotes" come from the layout in English.
+    const total = groups.reduce((a, g) => a + g.list.length, 0) + nQuotes;
+    const head = {
+      headline: ct(total === 1 ? '{n} saved item' : '{n} saved items', { n: total }),
+      parts: [...groups.map((g) => `${g.label} ${g.list.length}`), ...(nQuotes ? [`${ct('Saved quotes')} ${nQuotes}`] : [])].join(' · '),
+    };
+    const choices = pills(groups, nQuotes).map((c) => (c.id === 'all' || c.id === QUOTES ? { ...c, label: ct(c.label) } : c));
     return (
       <Screen>
         {items.length === 0 && !hasQuotes ? (
-          <StateNote art={EmptySaved} title="Nothing saved yet" body="Tap “Save” inside any reader or story, and it waits for you here.">
-            <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} />
+          <StateNote art={EmptySaved} title={ct('Nothing saved yet')} body={ct('Tap “Save” inside any reader or story, and it waits for you here.')}>
+            <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} />
           </StateNote>
         ) : (
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.md }}>
             <IconChip icon="heart-outline" />
             <View style={{ flex: 1 }} accessible accessibilityLabel={`${head.headline}. ${head.parts}`}>
-              <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{head.headline}</Text>
+              <Text accessibilityRole="header" style={[typo('heading', head.headline), { color: t.ink }]}>{head.headline}</Text>
               <Text style={[typo('small', head.parts), { color: t.sub, marginTop: 2 }]}>{head.parts}</Text>
             </View>
           </Card>
         )}
         {choices.length ? (
-          <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }} accessibilityLabel="Show">
+          <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }} accessibilityLabel={ct('Show')}>
             {choices.map((c) => (
               <Pill key={c.id} label={`${c.label} ${c.count}`} active={chosen === c.id} onPress={() => setPick(c.id)} accessibilityLabel={`${c.label}, ${c.count}`} />
             ))}
@@ -200,8 +208,8 @@ export default function Favorites() {
   return (
     <Screen>
       {items.length === 0 && !hasQuotes ? (
-        <StateNote art={EmptySaved} body="Nothing saved yet. Tap “Save” inside any reader or story.">
-          {on('nitnem') ? <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} /> : null}
+        <StateNote art={EmptySaved} body={ct('Nothing saved yet. Tap “Save” inside any reader or story.')}>
+          {on('nitnem') ? <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} /> : null}
         </StateNote>
       ) : null}
       {groups.map((g) => (

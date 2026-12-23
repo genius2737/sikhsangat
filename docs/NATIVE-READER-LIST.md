@@ -64,6 +64,32 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Search needs an internet connection. Check it and try again. | ਖੋਜ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। ਇਸ ਨੂੰ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | खोज के लिए इंटरनेट चाहिए। इसे जाँचें और फिर से कोशिश करें। |
 | src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Type at least {n} letters. | ਘੱਟੋ-ਘੱਟ {n} ਅੱਖਰ ਲਿਖੋ। | कम से कम {n} अक्षर लिखें। |
 | src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | No lines start with those letters. Check the order of the letters. | ਇਨ੍ਹਾਂ ਅੱਖਰਾਂ ਨਾਲ ਕੋਈ ਪੰਗਤੀ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੀ। ਅੱਖਰਾਂ ਦਾ ਕ੍ਰਮ ਦੇਖੋ। | इन अक्षरों से कोई पंक्ति शुरू नहीं होती। अक्षरों का क्रम देखें। |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Stories | ਸਾਖੀਆਂ | साखियाँ |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Radio stations | ਰੇਡੀਓ ਸਟੇਸ਼ਨ | रेडियो स्टेशन |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Other | ਹੋਰ | अन्य |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Show | ਦਿਖਾਓ | दिखाएँ |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Saved quotes | ਸੰਭਾਲੀਆਂ ਪੰਗਤੀਆਂ | सहेजी हुई पंक्तियाँ |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | {n} saved item | {n} ਸੰਭਾਲੀ ਚੀਜ਼ | {n} सहेजी हुई चीज़ |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | {n} saved items | {n} ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ | {n} सहेजी हुई चीज़ें |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Remove: {title} | ਹਟਾਓ: {title} | हटाएँ: {title} |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Remove from Saved? | ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਹੈ? | सहेजे हुए में से हटाना है? |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Open Nitnem | ਨਿਤਨੇਮ ਖੋਲ੍ਹੋ | नितनेम खोलें |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Nothing saved yet | ਹਾਲੇ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ | अभी तक कुछ भी सहेजा नहीं |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Tap “Save” inside any reader or story, and it waits for you here. | ਕਿਸੇ ਵੀ ਪਾਠ ਜਾਂ ਸਾਖੀ ਵਿੱਚ “ਸੰਭਾਲੋ” ਦਬਾਓ, ਉਹ ਇੱਥੇ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰੇਗੀ। | किसी भी पाठ या साखी में “सहेजें” दबाएँ, वह यहाँ आपकी प्रतीक्षा करेगी। |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Nothing saved yet. Tap “Save” inside any reader or story. | ਹਾਲੇ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ। ਕਿਸੇ ਵੀ ਪਾਠ ਜਾਂ ਸਾਖੀ ਵਿੱਚ “ਸੰਭਾਲੋ” ਦਬਾਓ। | अभी तक कुछ भी सहेजा नहीं। किसी भी पाठ या साखी में “सहेजें” दबाएँ। |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Hukamnama, {day} | ਹੁਕਮਨਾਮਾ, {day} | हुकमनामा, {day} |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Hukamnama, day not known | ਹੁਕਮਨਾਮਾ, ਦਿਨ ਪਤਾ ਨਹੀਂ | हुकमनामा, दिन पता नहीं |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Saved before the date was kept, so its day is not known. Opens today’s Hukamnama. Save the day you want again from the Hukamnama, and remove this one. | ਤਾਰੀਖ਼ ਸੰਭਾਲਣ ਤੋਂ ਪਹਿਲਾਂ ਸੰਭਾਲਿਆ ਗਿਆ ਸੀ, ਇਸ ਲਈ ਇਸ ਦਾ ਦਿਨ ਪਤਾ ਨਹੀਂ। ਇਹ ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਖੋਲ੍ਹਦਾ ਹੈ। ਜਿਹੜਾ ਦਿਨ ਚਾਹੀਦਾ ਹੈ ਉਹ ਹੁਕਮਨਾਮੇ ਤੋਂ ਦੁਬਾਰਾ ਸੰਭਾਲੋ, ਅਤੇ ਇਹ ਹਟਾ ਦਿਓ। | तारीख़ सहेजने से पहले सहेजा गया था, इसलिए इसका दिन पता नहीं। यह आज का हुकमनामा खोलता है। जो दिन चाहिए उसे हुकमनामे से दोबारा सहेजें, और इसे हटा दें। |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Story (no longer available) | ਸਾਖੀ (ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ) | साखी (अब उपलब्ध नहीं) |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Baby name (removed) | ਬੱਚੇ ਦਾ ਨਾਮ (ਹਟਾਇਆ ਗਿਆ) | बच्चे का नाम (हटाया गया) |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Radio station (no longer listed) | ਰੇਡੀਓ ਸਟੇਸ਼ਨ (ਹੁਣ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ) | रेडियो स्टेशन (अब सूची में नहीं) |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Recording | ਰਿਕਾਰਡਿੰਗ | रिकॉर्डिंग |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | This recording was removed | ਇਹ ਰਿਕਾਰਡਿੰਗ ਹਟਾ ਦਿੱਤੀ ਗਈ | यह रिकॉर्डिंग हटा दी गई |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Open Ang {n} | ਅੰਗ {n} ਖੋਲ੍ਹੋ | अंग {n} खोलें |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Remove saved quote from {where} | {where} ਦੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਹਟਾਓ | {where} की सहेजी हुई पंक्ति हटाएँ |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Remove this quote? | ਇਹ ਪੰਗਤੀ ਹਟਾਉਣੀ ਹੈ? | यह पंक्ति हटानी है? |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | The saved Pangti from {where} leaves Saved. | {where} ਦੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗੀ। | {where} की सहेजी हुई पंक्ति सहेजे हुए में से हट जाएगी। |
+| src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone. | ਗੁਰਬਾਣੀ ਅਤੇ ਅਰਥ: BaniDB (api.banidb.com)। ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖੇ ਗਏ। | गुरबाणी और अर्थ: BaniDB (api.banidb.com)। इस फ़ोन पर रखे गए। |
 
 ## A. Tables with a Punjabi or Hindi line missing or still English (110)
 

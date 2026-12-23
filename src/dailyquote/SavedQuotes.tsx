@@ -5,7 +5,8 @@ import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, Card, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, Card, SectionTitle, typo, useTheme } from '@/ui';
+import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { useApp } from '@/store';
 import { confirmAction } from '@/ask';
@@ -16,6 +17,8 @@ import { useSavedQuotes } from './savedStore';
 
 export function SavedQuotes() {
   const t = useTheme();
+  const ct = useChrome();
+  const lang = useChromeLang();
   const { on } = useContent();
   const { state } = useApp();
   const { list, remove } = useSavedQuotes();
@@ -25,24 +28,24 @@ export function SavedQuotes() {
   const pref = effectiveQuotePref(state.settings.quoteMeaning, on('quote_meaning_toggle'), on('meaning_by_section'));
   return (
     <>
-      <SectionTitle title="Saved quotes" />
+      <SectionTitle title={ct('Saved quotes')} />
       {list.map((q) => {
         const m = quoteMeaning(q.meanings, pref, screenLang).meaning;
-        const where = [q.ang ? `Ang ${q.ang}` : null, dayLabel(q.date)].filter(Boolean).join(' · ');
+        const where = [q.ang ? ct('Ang {n}', { n: q.ang }) : null, dayLabel(q.date, dateLocale(lang))].filter(Boolean).join(' · ');
         return (
           <Card key={q.key} style={{ marginBottom: 12 }}>
             <Text style={[typo('heading', q.gurmukhi), { color: t.ink }]} accessibilityLanguage="pa">{q.gurmukhi}</Text>
             {m ? <Text style={[typo('body', m), { color: t.ink, marginTop: 8 }]}>{m}</Text> : null}
-            <Text style={[type.small, { color: t.ink, marginTop: 8 }]}>{where}</Text>
+            <Text style={[typo('small', where), { color: t.ink, marginTop: 8 }]}>{where}</Text>
             <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
-              {q.ang && on('sggs') ? <Button title={`Open Ang ${q.ang}`} icon="book" tone="ghost" onPress={() => router.push({ pathname: '/sggs', params: { ang: String(q.ang) } })} /> : null}
-              <Button title="Remove" icon="trash" tone="ghost" accessibilityLabel={`Remove saved quote from ${where}`}
-                onPress={() => confirmAction('Remove this quote?', `The saved Pangti from ${where} leaves Saved.`, 'Remove', () => remove(q.key), { destructive: true })} />
+              {q.ang && on('sggs') ? <Button title={ct('Open Ang {n}', { n: q.ang })} icon="book" tone="ghost" onPress={() => router.push({ pathname: '/sggs', params: { ang: String(q.ang) } })} /> : null}
+              <Button title={ct('Remove')} icon="trash" tone="ghost" accessibilityLabel={ct('Remove saved quote from {where}', { where })}
+                onPress={() => confirmAction(ct('Remove this quote?'), ct('The saved Pangti from {where} leaves Saved.', { where }), ct('Remove'), () => remove(q.key), { destructive: true })} />
             </View>
           </Card>
         );
       })}
-      <Text style={[type.small, { color: t.ink }]}>Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone.</Text>
+      <Text style={[typo('small', ct('Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone.')), { color: t.ink }]}>{ct('Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone.')}</Text>
     </>
   );
 }
