@@ -11,7 +11,9 @@ import type { SearchHit } from '@/api/banidb';
 import { useApp } from '@/store';
 import { savePosition } from '@/readerState';
 import { isAngSaved, loadAng, markNoteSeen, prefetchAng, setLastAng, useSggsState } from '@/sggsState';
-import { LAST_ANG, angParam } from '@/sggs/ang';
+import { LAST_ANG, angParam, lineParam } from '@/sggs/ang';
+import { StateNote } from '@/page/parts';
+import { useChrome } from '@/chrome/useChrome';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
@@ -38,17 +40,37 @@ export default function SggsGated() {
 
 function Sggs() {
   const t = useTheme();
+  const ct = useChrome();
   const { state } = useApp();
   const { on } = useContent();
   const { state: ss, ready } = useSggsState();
   const { saved: vy } = useVyakhyaSaved();
-  const params = useLocalSearchParams<{ ang?: string | string[] }>();
+  const params = useLocalSearchParams<{ ang?: string | string[]; line?: string | string[] }>();
   // A link with the parameter twice gives an array; angParam takes the first (parseAng alone expects text).
   const linkedAng = angParam(params.ang);
+  // A Search result names its line too: the Ang opens at that line, as a result found on this screen does.
+  const linkedLine = linkedAng ? lineParam(params.line) : null;
   const [ang, setAng] = useState<number | null>(linkedAng);
+  const [placing, setPlacing] = useState(!!linkedLine);
   const opening = useRef(false);
 
   useEffect(() => { if (linkedAng) setAng(linkedAng); }, [linkedAng]);
+
+  // The line's position is saved first, and the Reader resumes there. A line not on that Ang changes nothing.
+  const placeAt = async (a: number, id: string) => {
+    try {
+      const verses = await loadAng(a);
+      const i = verses.findIndex((v) => v.id === id);
+      if (i >= 0) savePosition('ang:' + a, { verse: i, ratio: 0, y: 0, of: verses.length });
+    } catch {} // the Reader shows the error and a Retry button
+  };
+  useEffect(() => {
+    if (!linkedAng || !linkedLine) return;
+    let live = true;
+    setPlacing(true);
+    placeAt(linkedAng, linkedLine).finally(() => { if (live) setPlacing(false); });
+    return () => { live = false; };
+  }, [linkedAng, linkedLine]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Android back goes from an Ang to the index, unless the screen was opened straight on an Ang. Set up once per
   // reading, not again for each Ang: Android asks the newest handler first, so one added again on Next or the slider
@@ -65,16 +87,23 @@ function Sggs() {
   const openHit = async (h: { id: SearchHit['id']; ang: SearchHit['ang'] | null }) => {
     if (h.ang == null || opening.current) return;
     opening.current = true;
-    try {
-      const verses = await loadAng(h.ang);
-      const i = verses.findIndex((v) => v.id === h.id);
-      if (i >= 0) savePosition('ang:' + h.ang, { verse: i, ratio: 0, y: 0, of: verses.length });
-    } catch {} // the Reader shows the error and a Retry button
+    await placeAt(h.ang, h.id);
     opening.current = false;
     setAng(h.ang);
   };
 
   const note = <RespectNote visible={ready && !ss.noteSeen} onClose={markNoteSeen} />;
+
+  // Until the linked line's place is saved: the Reader would otherwise open at the old place and stay there.
+  if (ang != null && placing && ang === linkedAng) {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <Stack.Screen options={{ title: `Ang ${ang}` }} />
+        {note}
+        <StateNote kind="loading" body={ct('Loading…')} />
+      </View>
+    );
+  }
 
   if (ang != null) {
     return (

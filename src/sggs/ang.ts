@@ -31,6 +31,13 @@ export function angParam(v: unknown): number | null {
   return 'ang' in r ? r.ang : null;
 }
 
+// The line a link names (/sggs?ang=12&line=345, from the Search screen): BaniDB's verse id, digits only, or null.
+// Given twice, the first counts, as with the Ang.
+export function lineParam(v: unknown): string | null {
+  const s = Array.isArray(v) ? v[0] : v;
+  return typeof s === 'string' && /^\d{1,9}$/.test(s.trim()) ? s.trim() : null;
+}
+
 // First-letter queries: letters only, no spaces, punctuation or vowel signs. Gurmukhi letters or GurbaniAkhar keys (snkp)
 // both work. The same cleaning as the shabad search box (src/search/firstletter.ts), so "ਸਿਨਕਪ" finds what "ਸਨਕਪ" finds
 // in both; before, this box sent the sihari on to BaniDB and found nothing.

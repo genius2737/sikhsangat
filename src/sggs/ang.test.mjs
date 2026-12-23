@@ -2,7 +2,7 @@
 // Run: node src/sggs/ang.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { angParam, clampAng, cleanQuery, isAng, parseAng, touch } from './ang.ts';
+import { angParam, clampAng, cleanQuery, isAng, lineParam, parseAng, touch } from './ang.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -38,6 +38,20 @@ test('the first-letter box drops vowel signs, spaces and marks, as the shabad se
   assert.equal(cleanQuery('ਸ ਨ ਕ ਪ ॥੧॥'), 'ਸਨਕਪ');
   assert.equal(cleanQuery('snkp'), 'snkp');
   assert.equal(cleanQuery('ਸੰਨਕਪ'), 'ਸਨਕਪ');
+});
+
+test('a Search result opens its Ang at the line found, not wherever that Ang was left', () => {
+  assert.equal(lineParam('12345'), '12345');
+  assert.equal(lineParam(['77', '88']), '77');
+  assert.equal(lineParam(undefined), null);
+  assert.equal(lineParam(''), null);
+  assert.equal(lineParam('12a'), null);
+  assert.equal(lineParam({}), null);
+  const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
+  assert.match(s, /lineParam\(params\.line\)/);
+  // The place is saved before the Reader opens (it restores once, on its first load).
+  assert.match(s, /placeAt\(linkedAng, linkedLine\)\.finally/);
+  assert.match(s, /if \(ang != null && placing && ang === linkedAng\)/);
 });
 
 test('the screen reads its link through angParam', () => {

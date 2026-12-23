@@ -344,7 +344,8 @@ test('BaniDB lines keep their source; Guru Granth Sahib lines open at their Ang'
   ] });
   assert.equal(lines.length, 2);
   const [g, d] = L.lineItems(lines, { pothi: false, sggs: true });
-  assert.deepEqual(g.target, { pathname: '/sggs', params: { ang: '1402' } });
+  // The line's own verse id goes too, so the Ang opens at the line found (app/sggs.tsx lineParam).
+  assert.deepEqual(g.target, { pathname: '/sggs', params: { ang: '1402', line: '1' } });
   assert.equal(d.source, 'D');
   assert.equal(d.target, null, 'with Kirtan Pothi off a Dasam line has nothing to open');
   assert.deepEqual(L.lineItems(lines, { pothi: true, sggs: true })[1].target, { pathname: '/pothi/shabad', params: { id: '7405' } });
