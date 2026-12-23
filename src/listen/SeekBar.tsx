@@ -2,7 +2,7 @@
 // Plain responder events (no extra library), so it works the same on Android, iPhone and the web preview.
 import React, { useRef, useState } from 'react';
 import { Text, View, type GestureResponderEvent } from 'react-native';
-import { type, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { formatRemaining } from './logic';
 
 const clock = (s: number) => formatRemaining(Math.max(0, s) * 1000);
@@ -32,8 +32,8 @@ export default function SeekBar({ currentTime, duration, onSeek }: { currentTime
         accessibilityValue={{ text: `${clock(shown)} of ${clock(duration)}` }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => onSeek(currentTime + (e.nativeEvent.actionName === 'increment' ? STEP : -STEP))}
-        // 44px tall touch area around a thin track.
-        style={{ height: 44, justifyContent: 'center' }}
+        // A 48 px (MIN_TOUCH) tall touch area around a thin track.
+        style={{ height: MIN_TOUCH, justifyContent: 'center' }}
       >
         <View pointerEvents="none" style={{ height: 6, borderRadius: radius.round, backgroundColor: t.onNavySub, overflow: 'visible' }}>
           <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: radius.round, backgroundColor: t.accent }} />

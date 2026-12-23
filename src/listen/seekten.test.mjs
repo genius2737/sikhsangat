@@ -16,6 +16,11 @@ test('the buttons appear only with the switch on and a known length', () => {
   assert.match(src, /seekBy\(by\)/);
   assert.match(src, /SEEK_TEXT\.backLabel/);
 });
+test('the seek bar is a 48 px touch area (docs/DESIGN-RULES.md), not 44', () => {
+  const src = read('./SeekBar.tsx');
+  assert.match(src, /style=\{\{ height: MIN_TOUCH, justifyContent: 'center' \}\}/);
+  assert.doesNotMatch(src, /height: 44/);
+});
 test('the mini player and the reader bar carry them', () => {
   assert.match(read('./MiniPlayer.tsx'), /<SeekTen \/>/);
   assert.match(read('../library/ReaderAudio.tsx'), /<SeekTen \/>/);
