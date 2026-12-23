@@ -10,6 +10,8 @@ import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
+import { trLinks } from '@/listen/words';
 import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
 import { opensAsRecordings } from '@/pageaudio/logic';
@@ -32,6 +34,7 @@ import { filterRows } from '@/search/logic';
 // sectionTop: something shown at the top of one section (History puts the app's own Gurus timeline in The 10 Guru Sahib).
 export function OfficialLinks({ list, heading, intro, sectionTop }: { list: ListId; heading?: string; intro?: string; sectionTop?: Record<string, React.ReactNode> }) {
   const th = useTheme();
+  const ct = useChrome();
   const { rows: all } = useOfficialLinks(list);
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
@@ -73,7 +76,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // A list with no rows left but a section with its own top (History's Gurus timeline on the website) still shows it.
   const ownTop = active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null;
   if (!rows.length && ownTop) return <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}{ownTop}{onPhone ? <P muted>{onPhone}</P> : null}</View>;
-  if (!rows.length) return gatkaEmpty ? <StateNote body={TEXT.reviewEmpty} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}<P muted>{onPhone}</P></View> : null;
+  if (!rows.length) return gatkaEmpty ? <StateNote body={ct(TEXT.reviewEmpty)} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}<P muted>{onPhone}</P></View> : null;
 
   const reading = list === 'history_links';
   const tap = async (r: LinkRow) => {
@@ -84,7 +87,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       return;
     }
     // History rows are reading pages: they open as the page itself, never as a list of recordings.
-    if (!openLink(r.url, { title: r.title, source: r.credit, asPage: reading })) setFailed(`${TEXT.failed} ${r.url}`);
+    if (!openLink(r.url, { title: r.title, source: r.credit, asPage: reading })) setFailed(`${ct(TEXT.failed)} ${r.url}`);
   };
 
   const linkRow = (r: LinkRow) => {
@@ -92,15 +95,15 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     const playing = plays && !!current && current.key === toPlayerItem(r).key;
     const detail = detailOf({ ...r, group: '' }); // the group is already the heading above the row
     const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, r.title) : null;
-    const words = here ? here.words : buttonText(r, reading);
+    const words = here ? here.words : ct(buttonText(r, reading));
     return (
       <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
-        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${buttonText(r, reading)}`}
+        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', r.title), { color: th.ink, fontSize: 16 }]}>{r.title}</Text>
           {/* What a tap does, in words, after the details (the same words as the Listen tab and Radio). */}
-          <Text style={[type.small, { color: th.sub }]}>{[detail, words].filter(Boolean).join(' · ')}</Text>
+          <Text style={[typo('small', words), { color: th.sub }]}>{[detail, words].filter(Boolean).join(' · ')}</Text>
         </View>
         {here?.play ? <InPageMark current={inPage?.url === r.url} />
           : plays ? <PlayMark playing={playing} current={playing} />
@@ -118,11 +121,11 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
       {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
-        : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={{ en: TEXT.search, pa: TEXT.search, hi: TEXT.search }} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
-        : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={TEXT.search} /></View> : null}
-      {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></View> : null}
-      {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
-      {gatkaEmpty && !q.trim() ? <StateNote body={TEXT.reviewEmpty} /> : null}
+        : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={{ en: TEXT.search, pa: ct(TEXT.search), hi: ct(TEXT.search) }} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
+        : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={ct(TEXT.search)} /></View> : null}
+      {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[typo('body', failed), { color: th.ink }]}>{failed}</Text></View> : null}
+      {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={ct(TEXT.none)} /> : null}
+      {gatkaEmpty && !q.trim() ? <StateNote body={ct(TEXT.reviewEmpty)} /> : null}
       {groups.map((g, k) => {
         const opened = !!open[g.name];
         const { shown, more } = drawn[k];
@@ -131,13 +134,13 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
             <Text accessibilityRole="header" style={[typo('heading', g.name), { color: th.ink, fontSize: 18, marginBottom: 6 }]}>{`${g.name} · ${g.rows.length}`}</Text>
             {shown.length ? <ListGroup>{shown.map(linkRow)}</ListGroup> : null}
             {more || (opened && g.rows.length > FIRST_ROWS) ? (
-              <Button title={opened ? TEXT.showLess : `${TEXT.showAll} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !opened })} style={{ marginTop: 6 }} />
+              <Button title={opened ? ct(TEXT.showLess) : `${ct(TEXT.showAll)} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !opened })} style={{ marginTop: 6 }} />
             ) : null}
           </View>
         );
       })}
       {onPhone ? <P muted>{onPhone}</P> : null}
-      <Credit>{creditLine(rows)}</Credit>
+      <Credit>{trLinks(creditLine(rows), ct)}</Credit>
     </View>
   );
 }

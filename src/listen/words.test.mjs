@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT, sameTr } from './words.ts';
 import { CHROME_TEXT, chromeText } from '../chrome/strings.ts';
 import { PLAY_TEXT, phaseLabel, linkSubtitle, subtitle } from './logic.ts';
-import { trDetail, trSpoken, trCredit } from './words.ts';
+import { trDetail, trSpoken, trCredit, trLinks } from './words.ts';
+import { TEXT as LINKS, videosIntroFor, creditLine } from '../officiallinks/logic.ts';
 import { TEXT as RADIO, REGION_TEXT, REGIONS, WORLDWIDE, KINDS, SIKHNET_GROUPS, creditText } from '../radio/logic.ts';
 
 const GURMUKHI = /[਀-੿]/, DEVA = /[ऀ-ॿ]/;
@@ -57,7 +58,11 @@ const all4 = ['sgpc', 'sikhnet', 'amritvela', 'other'].map((id) => ({ id, title:
 assert.equal(trCredit(creditText(all4), sameTr), creditText(all4), 'English stays as written');
 assert.ok(GURMUKHI.test(trCredit(creditText(all4), pa)) && trCredit(creditText(all4), pa).includes('SikhNet'));
 assert.equal(trCredit(creditText([]), pa), pa(RADIO.credit));
-const FILES = ['app/(tabs)/listen.tsx', 'app/radio.tsx', 'app/library/saved.tsx', 'src/library/components.tsx', 'app/library/index.tsx', 'app/library/artist.tsx', 'app/library/artists.tsx', 'app/library/album.tsx', 'app/library/karaoke.tsx'];
+for (const s of [LINKS.kathaTitle, LINKS.kathaIntro, LINKS.kathaOff, LINKS.videosTitle, videosIntroFor('web'), videosIntroFor('ios'), LINKS.videosOff, LINKS.search, LINKS.none, LINKS.showAll, LINKS.showLess, LINKS.failed, LINKS.reviewEmpty, LINKS.opens, LINKS.plays]) assert.ok(CHROME_TEXT[s], `no draft: ${s}`);
+const two = [{ credit: 'SikhNet Play' }, { credit: 'SikhLive.com' }];
+assert.equal(trLinks(creditLine(two), sameTr), creditLine(two), 'English stays as written');
+assert.ok(GURMUKHI.test(trLinks(creditLine(two), pa)) && trLinks(creditLine(two), pa).includes('SikhNet Play'));
+const FILES = ['app/(tabs)/listen.tsx', 'app/radio.tsx', 'app/library/saved.tsx', 'src/library/components.tsx', 'app/library/index.tsx', 'app/library/artist.tsx', 'app/library/artists.tsx', 'app/library/album.tsx', 'app/library/karaoke.tsx', 'src/officiallinks/OfficialLinks.tsx', 'src/officiallinks/LinksFolder.tsx'];
 const missing = [];
 for (const f of FILES) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
@@ -76,7 +81,7 @@ for (const f of FILES) {
 assert.deepEqual(missing, [], 'ct() text with no Punjabi/Hindi:\n' + missing.join('\n'));
 
 // No English is left in these drafts (a Latin word in a draft is a name of a site or service only).
-const NAMES = /SGPC|Android|\.com|SikhNet|SikhLive|YouTube|SoundCloud|BaniDB|Wi-Fi|\{\w+\}|LUFS|iPhone|iPad/g;
+const NAMES = /SGPC|Android|\.com|SikhNet Play|SikhNet|SikhLive|YouTube|SoundCloud|BaniDB|Wi-Fi|\{\w+\}|LUFS|iPhone|iPad/g;
 for (const [en, v] of Object.entries(LISTEN_TEXT)) {
   for (const s of [v.pa, v.hi]) assert.ok(!LATIN_WORD.test(s.replace(NAMES, '')), `English left in a draft of: ${en}`);
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import { Stack } from 'expo-router';
 import { Screen } from '@/ui';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { EmptyListen, OnboardListen, OnboardRead, OnboardSangat, SangatKirtan } from '@/art';
 import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
@@ -19,12 +20,13 @@ const PICTURE: Partial<Record<ListId, React.ComponentProps<typeof Opener>['art']
 // site, are on the first screen; `top` (History's Gurus card) sits above it. Nothing is downloaded or stored here.
 export function LinksFolder({ list, title, intro, off, top, sectionTop }: { list: ListId; title: string; intro: string; off: string; top?: React.ReactNode; sectionTop?: Record<string, React.ReactNode> }) {
   const { on } = useContent();
-  if (!on(LISTS[list].flag)) return <Screen><Stack.Screen options={{ title }} /><StateNote art={EmptyListen} body={off}><HomeButton /></StateNote></Screen>;
+  const ct = useChrome();
+  if (!on(LISTS[list].flag)) return <Screen><Stack.Screen options={{ title: ct(title) }} /><StateNote art={EmptyListen} body={ct(off)}><HomeButton /></StateNote></Screen>;
   return (
     <Screen>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title: ct(title) }} />
       {top}
-      <Opener art={PICTURE[list]} width={240}>{intro}</Opener>
+      <Opener art={PICTURE[list]} width={240}>{ct(intro)}</Opener>
       <OfficialLinks list={list} sectionTop={sectionTop} />
     </Screen>
   );
