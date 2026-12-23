@@ -79,7 +79,7 @@ export const TOOL_ROUTES: Record<Tool, { preferred: string; fallback: string }> 
   rhythm: { preferred: '/harmonium/rhythm', fallback: FALLBACK_ROUTE },
   drone: { preferred: '/harmonium/drone', fallback: FALLBACK_ROUTE },
 };
-export const AVAILABLE_ROUTES: readonly string[] = ['/harmonium/instrument'];
+export const AVAILABLE_ROUTES: readonly string[] = ['/harmonium/instrument', '/harmonium/drone'];
 export const toolRoute = (tool: Tool, available: readonly string[] = AVAILABLE_ROUTES) => {
   const r = TOOL_ROUTES[tool];
   return available.includes(r.preferred) ? r.preferred : r.fallback;

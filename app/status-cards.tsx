@@ -154,7 +154,7 @@ export default function StatusCards() {
 
       <SectionTitle title={tr('photo', lang)} />
       <Card>
-        {photo ? <Image source={{ uri: photo }} style={{ width: 96, height: 96, borderRadius: radius.round, marginBottom: 12 }} accessibilityIgnoresInvertColors /> : null}
+        {photo ? <Image source={{ uri: photo }} style={{ width: 96, height: 96, borderRadius: radius.round, marginBottom: 12 }} accessibilityIgnoresInvertColors accessibilityLabel={tr('photo', lang)} /> : null}
         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           <Button title={tr('photoPick', lang)} icon="image" tone="ghost" onPress={choosePhoto} />
           {photo ? <Button title={tr('photoRemove', lang)} tone="ghost" onPress={() => setPhoto(null)} /> : null}
