@@ -9,7 +9,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ListenPanel, NoBaniAudioNote, useBaniRecordings } from '@/paath/components';
 import { Fold } from '@/reader/Fold';
 import { useAppLang } from '@/onboarding/store';
-import { tr } from '@/paath/logic';
+import { readerTitle, tr } from '@/paath/logic';
 import { useVyakhyaSaved } from '@/vyakhya/store';
 import { useContent } from '@/content';
 import { useApp } from '@/store';
@@ -50,6 +50,8 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
 }
 
 export default function BaniScreen() {
-  const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-  return (<><Stack.Screen options={{ title: title || 'Bani' }} /><BaniView id={id} /></>);
+  const { id, title } = useLocalSearchParams<{ id: string | string[]; title?: string | string[] }>();
+  // A link with no title (Gutkas) names the bani; a parameter given twice arrives as an array, and the first counts.
+  const one = Array.isArray(id) ? id[0] ?? '' : id;
+  return (<><Stack.Screen options={{ title: readerTitle(title, one) }} /><BaniView id={one} /></>);
 }

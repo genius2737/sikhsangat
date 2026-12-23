@@ -375,8 +375,10 @@ export function withoutStrayNames(hits: Hit[], query: string, gurbani: boolean):
 // bani from two lists) is one row: the same id. A Gurbani line is also the same when its Gurmukhi and the Ang or Shabad
 // it opens are the same. Nothing else is matched by its title: two recordings of one shabad (by different ragis, or in
 // one album), two Gurdwaras or Sangrand in two months share a title and a screen, and are still two results.
-// The best-scored copy stays.
-const sameLine = (it: Item) => (it.kind === 'line' && it.target ? `${(it.gurmukhi || it.title).replace(/\s+/g, ' ').trim()}|${JSON.stringify(it.target)}` : null);
+// The best-scored copy stays. The line's own verse id (params.line, where in the Ang it opens) is left out of the match:
+// the same words on the same Ang are one row, whichever of the two places it opens at.
+const openTarget = (t: Target) => ('params' in t && t.params && 'line' in t.params ? { ...t, params: Object.fromEntries(Object.entries(t.params).filter(([k]) => k !== 'line')) } : t);
+const sameLine = (it: Item) => (it.kind === 'line' && it.target ? `${(it.gurmukhi || it.title).replace(/\s+/g, ' ').trim()}|${JSON.stringify(openTarget(it.target))}` : null);
 export function dedupe(hits: Hit[]): Hit[] {
   const ids = new Set<string>(), lines = new Set<string>();
   return [...hits].sort(byScore).filter((h) => {
@@ -455,11 +457,11 @@ export function parseBaniDbLines(j: any): BaniLine[] {
   }).filter((l: BaniLine) => l.gurmukhi);
 }
 
-// A line opens at its Ang in the Guru Granth Sahib reader; other sources open their Shabad in Kirtan Pothi, which
+// A line opens at its Ang in the Guru Granth Sahib reader, at that line (app/sggs.tsx reads `line`); other sources open their Shabad in Kirtan Pothi, which
 // reads any BaniDB Shabad. With Kirtan Pothi off such a line is shown but has nothing to open.
 export function lineItems(lines: BaniLine[], o: { pothi: boolean; sggs: boolean }): Item[] {
   return lines.map((l) => {
-    const target: Target | null = l.source === 'G' && l.ang && o.sggs ? { pathname: '/sggs', params: { ang: String(l.ang) } }
+    const target: Target | null = l.source === 'G' && l.ang && o.sggs ? { pathname: '/sggs', params: { ang: String(l.ang), line: l.id } }
       : l.shabadId && o.pothi ? { pathname: '/pothi/shabad', params: { id: String(l.shabadId) } } : null;
     return {
       // BaniDB's transliteration as plain words ("baa(n)Te" reads "baante"); the raw spelling is still searched.

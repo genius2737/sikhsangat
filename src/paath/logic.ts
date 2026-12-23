@@ -64,6 +64,15 @@ export const plainTitle = (raw: unknown) => plainRoman(raw).replace(/(^|\s)(\p{L
 // ("aradhaas", "ana(n)dh saahib") is for typing, not a title; for an id we do not know it is shown as plain words.
 export const baniTitle = (id: number, translit: string) => BANI_NAMES[id] ?? plainTitle(translit);
 
+// The header of the bani reader (app/bani/[id].tsx): the title the link gave (the first, if the link gave it twice), else
+// the bani's own name. Gutkas and some saved links open a bani with no title, and the header said only "Bani".
+export function readerTitle(param: unknown, id: unknown): string {
+  const given = Array.isArray(param) ? param[0] : param;
+  if (typeof given === 'string' && given.trim()) return given.trim();
+  const n = Number(Array.isArray(id) ? id[0] : id);
+  return Number.isInteger(n) && n > 0 && BANI_NAMES[n] ? BANI_NAMES[n] : 'Bani';
+}
+
 // ---------- languages ----------
 export type Lang = 'pa' | 'en' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];

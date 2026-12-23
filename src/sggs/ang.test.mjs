@@ -1,0 +1,78 @@
+// The Guru Granth Sahib screen's link parameter (/sggs?ang=700) and its Ang helpers.
+// Run: node src/sggs/ang.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { angParam, clampAng, cleanQuery, isAng, lineParam, parseAng, touch } from './ang.ts';
+
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+
+test('a link names an Ang: plain, Gurmukhi or Hindi digits', () => {
+  assert.equal(angParam('700'), 700);
+  assert.equal(angParam(' 1 '), 1);
+  assert.equal(angParam('੭੦੦'), 700);
+  assert.equal(angParam('1430'), 1430);
+});
+
+test('a link with the Ang given twice (an array) opens the first, and does not crash', () => {
+  assert.equal(angParam(['5', '9']), 5);
+  assert.equal(angParam([]), null);
+});
+
+test('a missing or wrong Ang opens the index', () => {
+  for (const bad of [undefined, null, '', '0', '1431', 'abc', '5.5', 7, {}]) assert.equal(angParam(bad), null, String(bad));
+});
+
+test('parseAng, clampAng, isAng and touch keep their rules', () => {
+  assert.deepEqual(parseAng('12'), { ang: 12 });
+  assert.ok('error' in parseAng('x'));
+  assert.equal(clampAng(0), 1);
+  assert.equal(clampAng(5000), 1430);
+  assert.equal(isAng(1430), true);
+  assert.equal(isAng(1431), false);
+  assert.deepEqual(touch([1, 2, 3], 2, 2), { order: [2, 1], dropped: [3] });
+});
+
+test('the first-letter box drops vowel signs, spaces and marks, as the shabad search does', () => {
+  assert.equal(cleanQuery('ਸਿਨਕਪ'), 'ਸਨਕਪ');
+  assert.equal(cleanQuery('ਸ ਨ ਕ ਪ ॥੧॥'), 'ਸਨਕਪ');
+  assert.equal(cleanQuery('snkp'), 'snkp');
+  assert.equal(cleanQuery('ਸੰਨਕਪ'), 'ਸਨਕਪ');
+});
+
+test('a Search result opens its Ang at the line found, not wherever that Ang was left', () => {
+  assert.equal(lineParam('12345'), '12345');
+  assert.equal(lineParam(['77', '88']), '77');
+  assert.equal(lineParam(undefined), null);
+  assert.equal(lineParam(''), null);
+  assert.equal(lineParam('12a'), null);
+  assert.equal(lineParam({}), null);
+  const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
+  assert.match(s, /lineParam\(params\.line\)/);
+  // The place is saved before the Reader opens (it restores once, on its first load).
+  assert.match(s, /placeAt\(linkedAng, linkedLine\)\.finally/);
+  assert.match(s, /if \(ang != null && placing && ang === linkedAng\)/);
+});
+
+test('the screen reads its link through angParam', () => {
+  const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
+  assert.match(s, /angParam\(params\.ang\)/);
+  assert.doesNotMatch(s, /parseAng\(params\.ang/, 'parseAng expects text, and a repeated parameter is an array');
+});
+
+test('Android Back is set up once per reading, not again on every Ang (it would jump ahead of the Reader\'s own Back)', () => {
+  const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
+  const at = s.indexOf("BackHandler.addEventListener('hardwareBackPress', () => { setAng(null)");
+  assert.ok(at > 0);
+  const deps = s.slice(at, s.indexOf('\n', s.indexOf('});', at) + 1) + 80);
+  assert.doesNotMatch(deps, /\}, \[ang, linkedAng\]\)/, 'a new Ang would register the handler again, above the reading options and Sections pane');
+  assert.match(deps, /\}, \[reading, linkedAng\]\)/);
+});
+
+test('the Ang slider is at least 48 px tall to touch', () => {
+  const s = readFileSync(new URL('./AngSlider.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(s, /height: 44/);
+  assert.match(s, /height: MIN_TOUCH/);
+});
+
+console.log(`sggs ang: ${n} tests passed`);

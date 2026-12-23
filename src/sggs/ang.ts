@@ -1,5 +1,6 @@
 // Pure helpers for the Guru Granth Sahib reader. No React Native imports, so scripts can run them in Node.
 import { asciiDigits } from '../../backend/keyboard.js';
+import { cleanLetters } from '../search/firstletter.ts';
 
 export const FIRST_ANG = 1;
 export const LAST_ANG = 1430;
@@ -21,8 +22,26 @@ export function parseAng(text: string): { ang: number } | { error: string } {
   return { ang: n };
 }
 
-// First-letter queries: letters only, no spaces or punctuation. Gurmukhi letters or GurbaniAkhar keys (snkp) both work.
-export const cleanQuery = (q: string) => q.replace(/[\s\d੦-੯०-९.,;:!?'"()\-॥।]/g, '');
+// The Ang a link names (/sggs?ang=700), or null for the index. A parameter given twice arrives as an array: the first
+// one counts. Anything else that is not an Ang (missing, a number type, an object) opens the index too.
+export function angParam(v: unknown): number | null {
+  const s = Array.isArray(v) ? v[0] : v;
+  if (typeof s !== 'string') return null;
+  const r = parseAng(s);
+  return 'ang' in r ? r.ang : null;
+}
+
+// The line a link names (/sggs?ang=12&line=345, from the Search screen): BaniDB's verse id, digits only, or null.
+// Given twice, the first counts, as with the Ang.
+export function lineParam(v: unknown): string | null {
+  const s = Array.isArray(v) ? v[0] : v;
+  return typeof s === 'string' && /^\d{1,9}$/.test(s.trim()) ? s.trim() : null;
+}
+
+// First-letter queries: letters only, no spaces, punctuation or vowel signs. Gurmukhi letters or GurbaniAkhar keys (snkp)
+// both work. The same cleaning as the shabad search box (src/search/firstletter.ts), so "ਸਿਨਕਪ" finds what "ਸਨਕਪ" finds
+// in both; before, this box sent the sihari on to BaniDB and found nothing.
+export const cleanQuery = (q: string) => cleanLetters(q);
 
 // Most recently used first, at most `max` entries, no repeats.
 export function touch(order: number[], ang: number, max = CACHE_SIZE): { order: number[]; dropped: number[] } {
