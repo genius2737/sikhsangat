@@ -481,6 +481,29 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Location services are switched off on this phone. Turn them on, or type a city instead.': { pa: 'ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਲੋਕੇਸ਼ਨ ਸੇਵਾਵਾਂ ਬੰਦ ਹਨ। ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ।', hi: 'इस फ़ोन पर लोकेशन सेवाएँ बंद हैं। उन्हें चालू करें, या शहर लिखें।' },
   "We couldn't get your location just now. Try again outside or near a window, or type a city instead.": { pa: 'ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡੀ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਬਾਹਰ ਜਾਂ ਖਿੜਕੀ ਕੋਲ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ।', hi: 'हम अभी आपकी लोकेशन नहीं पा सके। बाहर या खिड़की के पास फिर से कोशिश करें, या शहर लिखें।' },
   'Type the name of a city or town first, for example Southall or Amritsar.': { pa: 'ਪਹਿਲਾਂ ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖੋ, ਜਿਵੇਂ Southall ਜਾਂ ਅੰਮ੍ਰਿਤਸਰ।', hi: 'पहले शहर या कस्बे का नाम लिखें, जैसे Southall या अमृतसर।' },
+  // Sangrand (app/sangrand.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
+  '{name} began on {date}': { pa: '{name} {date} ਨੂੰ ਸ਼ੁਰੂ ਹੋਇਆ', hi: '{name} {date} को शुरू हुआ' },
+  "The month's reading, as read in the gurdwara on Sangrand.": { pa: 'ਮਹੀਨੇ ਦਾ ਪਾਠ, ਜਿਵੇਂ ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'महीने का पाठ, जैसे संगरांद के दिन गुरुद्वारे में पढ़ा जाता है।' },
+  'Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.': { pa: 'Barah Maha Majh, Guru Arjan Dev Ji (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ।', hi: 'Barah Maha Majh, Guru Arjan Dev Ji (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से।' },
+  'Listen to the reading': { pa: 'ਪਾਠ ਸੁਣੋ', hi: 'पाठ सुनें' },
+  'The audio is not playing right now. The reading is below.': { pa: 'ਆਵਾਜ਼ ਹੁਣ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਪਾਠ ਹੇਠਾਂ ਹੈ।', hi: 'आवाज़ अभी नहीं चल रही। पाठ नीचे है।' },
+  // Historical Gurdwaras (app/historic-gurdwaras.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
+  'Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.': { pa: 'ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਗੁਰਦੁਆਰੇ ਜੋ ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖ ਇਤਿਹਾਸ ਨਾਲ ਜੁੜੇ ਹਨ, ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ।', hi: 'भारत और पाकिस्तान के गुरुद्वारे जो गुरु साहिबान और सिख इतिहास से जुड़े हैं, हमारे अपने शब्दों में।' },
+  'Search by name, place or Guru': { pa: 'ਨਾਂ, ਥਾਂ ਜਾਂ ਗੁਰੂ ਰਾਹੀਂ ਲੱਭੋ', hi: 'नाम, जगह या गुरु से खोजें' },
+  'Search historical gurdwaras': { pa: 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਲੱਭੋ', hi: 'ऐतिहासिक गुरुद्वारे खोजें' },
+  'India': { pa: 'ਭਾਰਤ', hi: 'भारत' },
+  'Pakistan': { pa: 'ਪਾਕਿਸਤਾਨ', hi: 'पाकिस्तान' },
+  'All countries': { pa: 'ਸਾਰੇ ਦੇਸ਼', hi: 'सभी देश' },
+  'The Panj Takht': { pa: 'ਪੰਜ ਤਖ਼ਤ', hi: 'पाँच तख़्त' },
+  'Gurdwaras in {country}': { pa: '{country} ਦੇ ਗੁਰਦੁਆਰੇ', hi: '{country} के गुरुद्वारे' },
+  '1 gurdwara': { pa: '1 ਗੁਰਦੁਆਰਾ', hi: '1 गुरुद्वारा' },
+  '{n} gurdwaras': { pa: '{n} ਗੁਰਦੁਆਰੇ', hi: '{n} गुरुद्वारे' },
+  'Nothing matches. Try another word.': { pa: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਵਰਤੋ।', hi: 'कुछ नहीं मिला। कोई और शब्द आज़माएँ।' },
+  'Nothing has been published here yet. Please check back soon.': { pa: 'ਇੱਥੇ ਅਜੇ ਕੁਝ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਇਆ। ਕਿਰਪਾ ਕਰਕੇ ਜਲਦੀ ਫਿਰ ਆਓ।', hi: 'यहाँ अभी कुछ प्रकाशित नहीं हुआ है। कृपया जल्दी फिर आइए।' },
+  'Maps: © OpenStreetMap contributors.': { pa: 'ਨਕਸ਼ੇ: © OpenStreetMap contributors।', hi: 'नक्शे: © OpenStreetMap contributors।' },
+  'Hide its history': { pa: 'ਇਤਿਹਾਸ ਲੁਕਾਓ', hi: 'इतिहास छिपाएँ' },
+  'Show its history': { pa: 'ਇਤਿਹਾਸ ਵੇਖੋ', hi: 'इतिहास देखें' },
+  'Map of {name}, shown in the app': { pa: '{name} ਦਾ ਨਕਸ਼ਾ, ਐਪ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ', hi: '{name} का नक्शा, ऐप में दिखाया गया' },
 };
 
 // Job 217: words shown on Home, Nitnem, Settings and Hukamnama that have no checked Punjabi or Hindi yet. They show in

@@ -3,7 +3,8 @@ import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Reader } from '@/Reader';
 import { getBani } from '@/api/banidb';
-import { Button, column, GText, Screen, type, useTheme } from '@/ui';
+import { Button, column, GText, Screen, type, typo, useTheme } from '@/ui';
+import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
 import { ArchCrown } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -25,10 +26,13 @@ const SANGRAND_TEXT = {
   pause: 'Pause',
   failed: 'The audio is not playing right now. The reading is below.',
 };
-const longDate = (y: number, m: number, d: number) => new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const longDate = (y: number, m: number, d: number, locale?: string) => new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function Sangrand() {
   const t = useTheme();
+  const ct = useChrome();
+  const words = useChromeLang();
+  const title = useHeaderTitle();
   const { shown } = useSection(FLAG.sangrand);
   const now = useMemo(() => sangrandNow(), []);
   const load = useCallback(async () => {
@@ -40,23 +44,27 @@ export default function Sangrand() {
   // The head of the reading: which month begins, in both scripts, and what is read. The month is named with its
   // calendar, as on the Hukamnama card that opens this screen ("Poh (Nanakshahi)"), since the Bikrami month starts later.
   const centre = { textAlign: 'center' } as const;
+  const name = monthLabel(now.month, 'nanakshahi', ct, words);
+  const headline = now.isToday ? ct('Today is the Sangrand of {name}', { name }) : ct('{name} began on {date}', { name, date: longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d, dateLocale(words)) });
+  const dates = sangrandDates(now, ct, dateLocale(words));
+  const source = ct('Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.');
   const header = (
     <View style={{ marginBottom: 20, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />
-      <Text accessibilityRole="header" style={[type.title, centre, { color: t.ink, marginTop: 4 }]}>{now.isToday ? `Today is the Sangrand of ${monthLabel(now.month, 'nanakshahi')}` : `${monthLabel(now.month, 'nanakshahi')} began on ${longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d)}`}</Text>
+      <Text accessibilityRole="header" style={[typo('title', headline), centre, { color: t.ink, marginTop: 4 }]}>{headline}</Text>
       <GText size={20} style={[centre, { marginTop: 4 }]}>{`${monthLabelGurmukhi(now.month, 'nanakshahi')} ਦੀ ਸੰਗਰਾਂਦ`}</GText>
-      <Text style={[type.body, centre, { color: t.ink, marginTop: 8 }]}>The month's reading, as read in the gurdwara on Sangrand.</Text>
-      <Text style={[type.small, centre, { color: t.sub, marginTop: 6 }]}>{sangrandDates(now)}</Text>
-      <Text style={[type.small, centre, { color: t.sub, marginTop: 6 }]}>Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.</Text>
+      <Text style={[typo('body', ct("The month's reading, as read in the gurdwara on Sangrand.")), centre, { color: t.ink, marginTop: 8 }]}>{ct("The month's reading, as read in the gurdwara on Sangrand.")}</Text>
+      <Text style={[typo('small', dates), centre, { color: t.sub, marginTop: 6 }]}>{dates}</Text>
+      <Text style={[typo('small', source), centre, { color: t.sub, marginTop: 6 }]}>{source}</Text>
       <SangrandAudio monthKey={now.sangrandKey} />
     </View>
   );
   const gate = (child: React.ReactNode) => <ReviewGate flag={FLAG.sangrand} name="Sangrand">{child}</ReviewGate>;
   // Switched off: the gate's own message, with the page's margins.
-  if (!shown) return <Screen style={column}><Stack.Screen options={{ title: 'Sangrand' }} />{gate(null)}</Screen>;
+  if (!shown) return <Screen style={column}><Stack.Screen options={{ title: title('Sangrand') }} />{gate(null)}</Screen>;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Stack.Screen options={{ title: 'Sangrand' }} />
+      <Stack.Screen options={{ title: title('Sangrand') }} />
       {gate(<View style={{ flex: 1 }}><Reader id={'sangrand:' + now.sangrandKey} load={load} header={header} /></View>)}
     </View>
   );
@@ -64,13 +72,14 @@ export default function Sangrand() {
 
 function SangrandAudio({ monthKey }: { monthKey: string }) {
   const t = useTheme();
+  const ct = useChrome();
   const { content } = useContent();
   const listen = useListen();
   const [failed, setFailed] = useState(false);
   const url = String(content.config.sangrand_audio_url || '');
   const title = String(content.config.sangrand_audio_title || '') || 'Sangrand reading';
   if (!url) return null;
-  if (failed) return <Text style={[type.small, { color: t.sub, marginTop: 10 }]}>{SANGRAND_TEXT.failed}</Text>;
+  if (failed) return <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 10 }]}>{ct(SANGRAND_TEXT.failed)}</Text>;
   if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><OfficialEmbed url={url} title={title} onFailed={() => setFailed(true)} /></View>;
   if (!/^https:\/\//i.test(url)) return null;
   const key = `vyakhya:sangrand-${monthKey}`;
@@ -79,11 +88,11 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
   return (
     <View style={{ marginTop: 12, alignItems: 'center' }}>
       <Button
-        title={playing ? SANGRAND_TEXT.pause : SANGRAND_TEXT.listen}
+        title={playing ? ct('Pause') : ct('Listen to the reading')}
         icon={playing ? 'pause' : 'play'}
         onPress={() => (mine ? listen.toggle() : listen.play({ key, id: `sangrand-${monthKey}`, kind: 'vyakhya', url, title, artist: '', theme: '', note: '', license: '', credit: title }))}
       />
-      {mine && listen.phase === 'error' ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{SANGRAND_TEXT.failed}</Text> : null}
+      {mine && listen.phase === 'error' ? <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 6 }]}>{ct(SANGRAND_TEXT.failed)}</Text> : null}
     </View>
   );
 }
