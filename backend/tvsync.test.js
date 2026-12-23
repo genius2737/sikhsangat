@@ -43,7 +43,8 @@ const CODE = 'AB3K9Q', CODE2 = 'ZZ7HWX';
 
 const one = start(), two = start({ TV_KEEP_MS: '1500' });
 (async () => {
-  await wait(1300);
+  // Wait until both servers answer (up to 60 s each): a fixed 1.3 s was too short when two start together on a slow machine.
+  for (const s of [one, two]) for (let i = 0; i < 600; i++) { try { await fetch(s.base + '/api/version'); break; } catch { await wait(100); } }
   const { j } = one;
   const t = (await j('POST', '/api/admin/login', { password: 'testpw' })).j.token;
 
