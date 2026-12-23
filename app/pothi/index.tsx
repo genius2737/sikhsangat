@@ -171,27 +171,24 @@ export default function Pothi() {
         {mode === 'raag' ? (
           <View style={{ marginTop: 12 }}>
             <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{S.raagHelp}</Text>
-            {RAAGS.map((r) => {
-              const sel = r.id === raag;
-              return (
-                <View key={r.id} style={{ borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: sel ? t.sand : 'transparent', borderRadius: sel ? radius.chip : 0 }}>
-                  <Pressable onPress={() => setRaag(sel ? null : r.id)} accessibilityRole="button" accessibilityState={{ expanded: sel }} aria-expanded={sel} accessibilityLabel={`${r.english}, ${S.raagAngs(r.from, r.to)}`}
-                    style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: sel ? 12 : 0, gap: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[type.bodyStrong, { color: t.ink }]}>{r.english}</Text>
-                      <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: GURMUKHI_LINE(16), color: sel ? t.ink : t.sub }}>{joinClosingMarks(r.gurmukhi)}</Text>
-                    </View>
-                    <Text style={[type.small, { color: sel ? t.ink : t.sub }]}>{S.raagAngs(r.from, r.to)}</Text>
-                  </Pressable>
-                  {sel ? (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 14, paddingBottom: 14 }}>
-                      <Button title={`${S.byAng} ${r.from}`} icon="book" onPress={() => { goAng(r.from); setMode('ang'); }} />
-                      <Button title={S.byLetters} tone="ghost" icon="search" onPress={() => setMode('letters')} />
-                    </View>
-                  ) : null}
+            <Dropdown
+              label={S.byRaag}
+              placeholder={S.byRaag}
+              value={raag ?? 0}
+              choices={[{ value: 0, label: 'All raags' }, ...RAAGS.map((r) => ({ value: r.id, label: r.english, detail: S.raagAngs(r.from, r.to), keywords: r.gurmukhi }))]}
+              onChange={(id) => setRaag(id || null)}
+            />
+            {chosenRaag ? (
+              <View style={{ marginTop: 12, padding: 12, borderRadius: radius.chip, backgroundColor: t.sand }}>
+                <Text style={[type.bodyStrong, { color: t.ink }]}>{chosenRaag.english}</Text>
+                <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: GURMUKHI_LINE(16), color: t.ink }}>{joinClosingMarks(chosenRaag.gurmukhi)}</Text>
+                <Text style={[type.small, { color: t.ink }]}>{S.raagAngs(chosenRaag.from, chosenRaag.to)}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 10 }}>
+                  <Button title={`${S.byAng} ${chosenRaag.from}`} icon="book" onPress={() => { goAng(chosenRaag.from); setMode('ang'); }} />
+                  <Button title={S.byLetters} tone="ghost" icon="search" onPress={() => setMode('letters')} />
                 </View>
-              );
-            })}
+              </View>
+            ) : null}
           </View>
         ) : null}
 
