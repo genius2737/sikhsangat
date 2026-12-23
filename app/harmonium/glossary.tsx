@@ -10,6 +10,7 @@ import { useCourse, useFeel } from '@/harmonium/hooks';
 import { big } from '@/harmonium/tutor';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { useChrome } from '@/chrome/useChrome';
 
 // Every word Start here uses, in plain English, in the order a learner meets them.
 export default function GlossaryScreen() {
@@ -18,6 +19,7 @@ export default function GlossaryScreen() {
 
 function Glossary() {
   const hideDev = useHideDevNotes();
+  const ct = useChrome();
   const t = useTheme();
   const { x } = useFeel();
   const look = useLook(x);
@@ -27,8 +29,8 @@ function Glossary() {
   const words = more ? GLOSSARY : GLOSSARY.filter((g) => !later.has(g.id));
   return (
     <Screen wide>
-      <Stack.Screen options={{ title: 'Words in plain English' }} />
-      <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26) }}>Every music word used in Start here, in the order you meet it.</P>
+      <Stack.Screen options={{ title: ct('Words in plain English') }} />
+      <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26) }}>{ct('Every music word used in Start here, in the order you meet it.')}</P>
       <View>
         {words.map((g, i) => (
           <View key={g.id} accessible style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: look.line }}>
@@ -39,7 +41,7 @@ function Glossary() {
           </View>
         ))}
       </View>
-      <LHeading x={x}>The seven notes</LHeading>
+      <LHeading x={x}>{ct('The seven notes')}</LHeading>
       <View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
           {Object.entries(SWARA_PA).map(([en, pa]) => (

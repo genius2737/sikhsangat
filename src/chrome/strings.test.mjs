@@ -37,7 +37,9 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // The falling notes game (feat_harm_game); Learn Harmonium home calls it chromeT, as ct there is the 30-day course's
   'app/harmonium/game.tsx', 'app/harmonium/game-play.tsx', 'app/harmonium/index.tsx',
   // Learn Harmonium: Drone and practice (feat_harm_drone)
-  'app/harmonium/drone.tsx', 'src/harmonium/droneUi.tsx'];
+  'app/harmonium/drone.tsx', 'src/harmonium/droneUi.tsx',
+  // Learn Harmonium screens other than the tutor (src/harmonium/screenStrings.ts)
+  'app/harmonium/glossary.tsx', 'app/harmonium/key.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
