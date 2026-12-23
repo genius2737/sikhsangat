@@ -42,6 +42,23 @@ export function atEnd(y: number, viewport: number, content: number, slack = 80):
   return content > 0 && viewport > 0 && y + viewport >= content - slack;
 }
 
+// Where a text opens: its saved place, an older build's raw offset, or the top. A text read to the end, or never opened,
+// opens at the top: said outright, because the Guru Granth Sahib reader and the Amritvela routine swap one text for the
+// next in the same scroll view, and a scroll view does not have to move back up by itself when its content changes.
+export function openAt(saved: Position | undefined, legacyY: number | undefined, count: number): { verse: number; ratio: number } | { y: number } {
+  if (saved && !saved.done) return { verse: Math.max(0, Math.min(saved.verse, count - 1)), ratio: saved.ratio };
+  if (!saved && legacyY) return { y: legacyY };
+  return { y: 0 };
+}
+
+// One auto-scroll tick: the next offset, and whether auto-scroll should stop. It stops at the end of the text, and also
+// when the whole text already fits on the screen (once the text is laid out), where there is nothing to scroll.
+export function autoScrollStep(y: number, speed: number, viewport: number, content: number, laidOut: boolean): { to: number; stop: boolean } {
+  const max = content - viewport;
+  const to = Math.min(y + speed, Math.max(0, max));
+  return { to, stop: (max > 0 && to >= max) || (laidOut && viewport > 0 && content > 0 && max <= 0) };
+}
+
 // Fraction of the bani read so far, 0..1.
 export function fraction(pos: Position | undefined): number {
   if (!pos) return 0;

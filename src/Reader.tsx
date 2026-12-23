@@ -23,7 +23,7 @@ import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { usePaathPoints } from './points/store';
-import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
+import { atEnd, autoScrollStep, offsetFor, openAt, positionAt, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
@@ -219,13 +219,20 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   };
 
   const [attempt, setAttempt] = useState(0);
+  // The id the verses on screen were loaded for. The Hukamnama's id is its date, known only once it has loaded, so an
+  // older copy changes the id while the first text may still be on screen; a saved place is applied to the second load.
+  const loadedFor = useRef<string | null>(null);
   useEffect(() => {
     let alive = true;
+    loadedFor.current = null;
     setVerses(null); setErr('');
     boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     setHl(-1); setFollowing(false);
-    load().then((v) => alive && setVerses(v)).catch((e) => alive && setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)));
-    return () => { alive = false; };
+    load().then((v) => { if (alive) { loadedFor.current = id; setVerses(v); } }).catch((e) => alive && setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)));
+    // Another text in the same reader (the next Ang, the routine's next bani): the place in this one is kept first, as
+    // leaving the screen keeps it. Auto-scroll has no scroll-end event, so without this its place was lost.
+    const was = id;
+    return () => { alive = false; persistRef.current(was); };
   }, [id, attempt]);
 
   const apply = () => {
@@ -242,12 +249,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
 
   // Once the text and the saved positions are both loaded, go back to where this bani was left.
   useEffect(() => {
-    if (!verses?.length || !rs.ready || restored.current) return;
+    if (!verses?.length || !rs.ready || restored.current || loadedFor.current !== id) return;
     restored.current = true;
     markRead(id);
-    const p = rs.state.pos[id];
-    if (p) aimAt(p.done ? null : { verse: Math.min(p.verse, verses.length - 1), ratio: p.ratio });
-    else if (state.progress[id]) aimAt({ y: state.progress[id] });
+    aimAt(openAt(rs.state.pos[id], state.progress[id], verses.length));
   }, [verses, rs.ready]);
 
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
@@ -258,17 +263,22 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
   const countPaath = usePaathPoints(baniId, () => restored.current && !!verses?.length && !target.current && atEnd(y.current, view.current.h, view.current.content));
 
-  const persist = () => {
-    if (!restored.current || !verses?.length || target.current) return;
-    countPaath();
+  // `key` is this text's id, or the text just being left when the reader moves on to another (see the load effect):
+  // then the verses, layout and offset in the refs are still the old text's, as its rows have not been replaced yet.
+  const versesRef = useRef(verses);
+  versesRef.current = verses;
+  const persist = (key: string = id) => {
+    const vs = versesRef.current;
+    if (!restored.current || !vs?.length || target.current) return;
+    if (key === id) countPaath();
     if (atEnd(y.current, view.current.h, view.current.content)) {
-      if (!finished.current) markFinished(id);
+      if (!finished.current) markFinished(key);
       finished.current = true;
     } else {
       finished.current = false;
-      savePosition(id, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: verses.length });
+      savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length });
     }
-    markRead(id);
+    markRead(key);
   };
   const persistRef = useRef(persist);
   persistRef.current = persist;
@@ -283,9 +293,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     if (!auto) return;
     target.current = null;
     const h = setInterval(() => {
-      const max = view.current.content - view.current.h;
-      scrollOwn(Math.min(y.current + speed, Math.max(0, max)));
-      if (max > 0 && y.current >= max) setAuto(false);
+      const vs = versesRef.current;
+      const step = autoScrollStep(y.current, speed, view.current.h, view.current.content, !!vs?.length && !!boxes.current[vs.length - 1]);
+      scrollOwn(step.to);
+      if (step.stop) setAuto(false);
     }, 40);
     return () => { clearInterval(h); persistRef.current(); };
   }, [auto, speed]);
@@ -441,8 +452,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
         onContentSizeChange={(_, h) => { view.current.content = h; apply(); }}
         onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
         onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); byHand(); }}
-        onScrollEndDrag={persist}
-        onMomentumScrollEnd={persist}
+        onScrollEndDrag={() => persist()}
+        onMomentumScrollEnd={() => persist()}
         contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56 }]}
       >
         {verses && header ? header : null}

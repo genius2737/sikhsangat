@@ -1,6 +1,6 @@
 // Tests for src/reader/position.ts. Run: node scripts/test-reader.mjs (Node 22.6+ strips the TypeScript types).
 import assert from 'node:assert/strict';
-import { atEnd, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
+import { atEnd, autoScrollStep, openAt, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -58,6 +58,32 @@ test('cleanSaved keeps good entries only', () => {
   assert.equal(cleanSaved({ speed: 1.2 }).speed, 1.2);
   assert.deepEqual(cleanSaved(null), { pos: {}, read: {} });
   assert.deepEqual(cleanSaved([1]), { pos: {}, read: {} });
+});
+
+// Reader audit (docs/READER-AUDIT.md): where a text opens, and when auto-scroll stops.
+test('openAt resumes a saved place, clamped to the text', () => {
+  assert.deepEqual(openAt({ verse: 4, ratio: 0.3, y: 900, at: 1 }, undefined, 10), { verse: 4, ratio: 0.3 });
+  assert.deepEqual(openAt({ verse: 40, ratio: 0.3, y: 900, at: 1 }, undefined, 10), { verse: 9, ratio: 0.3 }, 'a shorter text than when saved');
+});
+test('openAt goes to the top for a finished or new text, not wherever the last text was left', () => {
+  assert.deepEqual(openAt({ verse: 0, ratio: 0, y: 0, at: 1, done: true }, undefined, 10), { y: 0 });
+  assert.deepEqual(openAt(undefined, undefined, 10), { y: 0 });
+  assert.deepEqual(openAt(undefined, 0, 10), { y: 0 });
+  assert.deepEqual(openAt({ verse: 0, ratio: 0, y: 0, at: 1, done: true }, 700, 10), { y: 0 }, 'a newer finished mark wins over an old offset');
+});
+test('openAt falls back to an older build offset', () => assert.deepEqual(openAt(undefined, 640, 10), { y: 640 }));
+
+test('autoScrollStep moves by the speed and stops at the end', () => {
+  assert.deepEqual(autoScrollStep(100, 1.2, 600, 2000, true), { to: 101.2, stop: false });
+  assert.deepEqual(autoScrollStep(1399.5, 1.2, 600, 2000, true), { to: 1400, stop: true });
+});
+test('autoScrollStep stops when the whole text fits on the screen', () => {
+  assert.deepEqual(autoScrollStep(0, 1.2, 800, 640, true), { to: 0, stop: true });
+  assert.deepEqual(autoScrollStep(0, 1.2, 800, 800, true), { to: 0, stop: true });
+});
+test('autoScrollStep keeps going while the text is still loading', () => {
+  assert.deepEqual(autoScrollStep(0, 1.2, 800, 76, false), { to: 0, stop: false });
+  assert.deepEqual(autoScrollStep(0, 1.2, 0, 0, true), { to: 0, stop: false }, 'not measured yet');
 });
 
 console.log(`${n} tests passed`);

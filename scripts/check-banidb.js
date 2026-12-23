@@ -99,10 +99,14 @@ async function check(label, url, firstItems, extra) {
     result(false, 'Bani list', e.message);
   }
 
+  // The seven Nitnem banis (NITNEM) plus Ardas (ARDAS, bani 24), kept apart in the same file since 219.
   const nitnem = nitnemIds();
   console.log(`\nNitnem ids from src/data/nitnem.ts (${nitnem.length})`);
   // The seven Nitnem banis plus Ardas (ARDAS, kept apart in the same file).
   if (nitnem.length !== 8) result(false, 'Nitnem list', `expected 8 entries (7 banis and Ardas), parsed ${nitnem.length}`);
+  const ardas = nitnem.filter((b) => b.token === 'ardas');
+  if (nitnem.length - ardas.length !== 7) result(false, 'Nitnem banis', `expected 7 Nitnem banis, parsed ${nitnem.length - ardas.length}`);
+  if (ardas.length !== 1 || ardas[0].id !== 24) result(false, 'Ardas entry', `expected one Ardas entry with id 24, parsed ${ardas.map((b) => b.id).join(', ') || 'none'}`);
   for (const b of nitnem) {
     const entry = Array.isArray(list) ? list.find((x) => x.ID === b.id) : null;
     const label = `Bani ${b.id} ${b.title}`;
