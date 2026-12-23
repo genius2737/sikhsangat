@@ -318,7 +318,11 @@ function makeLessons(sources, { count = COUNT, keep = [], withdrawn = [], ragaOf
     const angAt = (id) => { const k = s.kirtan.lines.find((q) => q.id === id); return angOf(k && k.ang); };
     return {
       ...l, audioUrl: s.track.url, ragi: s.track.artist || l.ragi, credit: s.track.credit || l.credit,
-      lines: l.lines.map((x) => { const y = at.get(x.line_id) || sungAt(x.line_id); const ang = angAt(x.line_id); return y ? { ...x, ang, start: y.start, end: y.end } : { ...x, ang, start: null, end: null }; }),
+      lines: l.lines.map((x) => {
+        // The Ang is taken from the current files too; a line they do not know keeps the Ang it had.
+        const y = at.get(x.line_id) || sungAt(x.line_id), ang = angAt(x.line_id) ?? angOf(x.ang);
+        return y ? { ...x, ang, start: y.start, end: y.end } : { ...x, ang, start: null, end: null };
+      }),
     };
   });
   // Only the lessons the app may show take a place among the five.

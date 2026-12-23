@@ -6,6 +6,7 @@
 
 export const WHITE_KEYS = 22; // 37 keys from low Sa to top Sa: 22 white, 15 black
 export const MIN_KEY = 44; // smallest tap target, in points
+export const FIT_MIN_WHITE = 36; // feat_harm_guided "fit all keys": the narrowest white key it will make (black keys are then 25 wide)
 export const BLACK_RATIO = 0.7;
 export const MIN_WHITE = Math.ceil(MIN_KEY / BLACK_RATIO); // 63: the narrowest white key whose black keys are still 44 wide
 export const MAX_WHITE = 110; // on a big screen the whole row fits; past this the keys would only look odd
@@ -32,11 +33,14 @@ export type LandscapeLayout = {
 // The key row runs across the whole width between the notches. Every key stays at least 44 points wide: if all 22
 // white keys fit at that size they all show, otherwise as many whole keys as fit show and the strip moves along.
 // minWhite is the learner's own key size (bigger for little learners and seniors) and is never shrunk.
-export function landscapeLayout(o: { width: number; height: number; insets: Insets; minWhite: number; panel: boolean }): LandscapeLayout {
+// fit (the learner chose "Fit all keys"): the keys may go down to FIT_MIN_WHITE so that all 22 show when they can.
+// When even that is too narrow the keys keep the learner's own size and scroll, as without the choice.
+export function landscapeLayout(o: { width: number; height: number; insets: Insets; minWhite: number; panel: boolean; fit?: boolean }): LandscapeLayout {
   const ins = o.insets;
   const left = GUTTER + Math.max(0, ins.left), right = GUTTER + Math.max(0, ins.right);
   const avail = Math.max(0, o.width - left - right);
-  const minWhite = Math.max(MIN_WHITE, Math.round(o.minWhite) || 0);
+  const own = Math.max(MIN_WHITE, Math.round(o.minWhite) || 0);
+  const minWhite = o.fit && avail / WHITE_KEYS >= FIT_MIN_WHITE ? Math.min(own, FIT_MIN_WHITE) : own;
   const fit = avail / WHITE_KEYS;
   let whiteW: number, visible: number;
   if (fit >= minWhite) { whiteW = Math.min(MAX_WHITE, Math.floor(fit)); visible = WHITE_KEYS; }

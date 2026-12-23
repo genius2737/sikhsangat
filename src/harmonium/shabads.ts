@@ -6,7 +6,7 @@
 import { clampBpm, clampShift, parseSargam, type Piece } from './logic.ts';
 
 // ang: the Ang of Sri Guru Granth Sahib Ji the line is on (from BaniDB through the server), null when not known.
-export type ShabadLine = { lineId: number; gur: string; rahao: boolean; notation: string; start: number | null; end: number | null; sure: boolean; ang?: number | null };
+export type ShabadLine = { lineId: number; gur: string; ang: number | null; rahao: boolean; notation: string; start: number | null; end: number | null; sure: boolean };
 export type ShabadLesson = {
   id: string; shabad: number; track: string; title: string; ragi: string; raag: { en: string; pa: string } | null;
   audioUrl: string; credit: string; sa: { pc: number; name: string; shift: number }; bpm: number; sungBy: number;
@@ -34,7 +34,7 @@ export function toShabads(raw: unknown): ShabadLesson[] {
       const timed = start != null && end != null && start >= 0 && end > start;
       const ok = !!notation && parseSargam(notation).errors.length === 0;
       const ang = Number.isInteger(l.ang) && l.ang >= 1 && l.ang <= 1430 ? l.ang : null;
-      return { lineId: l.line_id, gur: str(l.gur, 1000), rahao: l.rahao === true, notation: ok ? notation : '', start: timed ? start : null, end: timed ? end : null, sure: ok && l.sure === true, ang };
+      return { lineId: l.line_id, gur: str(l.gur, 1000), ang, rahao: l.rahao === true, notation: ok ? notation : '', start: timed ? start : null, end: timed ? end : null, sure: ok && l.sure === true };
     }).filter((l: ShabadLine | null): l is ShabadLine => !!l);
     if (!lines.some((l) => l.notation)) continue;
     const shift = clampShift(o.sa && o.sa.shift);
@@ -53,7 +53,7 @@ export function toShabads(raw: unknown): ShabadLesson[] {
 // Piece ids: shabad:<lesson>:<line number from 1> for one line, shabad:<lesson>:all for the whole shabad.
 export const linePieceId = (lessonId: string, n: number) => `shabad:${lessonId}:${n}`;
 export const wholePieceId = (lessonId: string) => `shabad:${lessonId}:all`;
-export function shabadPiece(lessons: ShabadLesson[], id: string): (Piece & { lesson: ''; shabadId: string; gur: string[] }) | null {
+export function shabadPiece(lessons: ShabadLesson[], id: string): (Piece & { lesson: ''; shabadId: string; gur: string[]; ang: { lo: number; hi: number } | null }) | null {
   const m = /^shabad:(sh-\d+):(all|\d+)$/.exec(id);
   if (!m) return null;
   const l = lessons.find((x) => x.id === m[1]);
@@ -66,7 +66,7 @@ export function shabadPiece(lessons: ShabadLesson[], id: string): (Piece & { les
   const n = m[2] === 'all' ? 0 : Number(m[2]);
   return {
     id, kind: 'melody', type: 'shabad', title: m[2] === 'all' ? 'The whole shabad' : `Line ${n}${lines[0].rahao ? ' (rahao)' : ''}`,
-    about: checkNote(l), lesson: '', required: false, notation, parsed, bpm: l.bpm, taal: null, licence: l.credit, shabadId: l.id, gur: lines.map((x) => x.gur),
+    about: checkNote(l), lesson: '', required: false, notation, parsed, bpm: l.bpm, taal: null, licence: l.credit, shabadId: l.id, gur: lines.map((x) => x.gur), ang: angRange(lines),
   };
 }
 
@@ -76,5 +76,14 @@ export function checkNote(l: ShabadLesson): string {
   return l.edited
     ? 'Worked out from a recording by the app and corrected in the dashboard. To be checked by a teacher.'
     : 'Worked out from a recording by the app, to be checked by a teacher. The notes follow how this ragi sings it; a teacher may change some.';
+}
+// The Ang (page of Sri Guru Granth Sahib Ji) the lines are on, from BaniDB through the kirtan files: "Ang 600", or "Angs 600 to 601", or "" if unknown.
+export function angRange(lines: { ang: number | null }[]): { lo: number; hi: number } | null {
+  const a = lines.map((x) => x.ang).filter((x): x is number => x != null);
+  return a.length ? { lo: Math.min(...a), hi: Math.max(...a) } : null;
+}
+export function angText(lines: { ang: number | null }[]): string {
+  const r = angRange(lines);
+  return !r ? '' : r.lo === r.hi ? `Ang ${r.lo}` : `Angs ${r.lo} to ${r.hi}`;
 }
 export const lineCount = (l: ShabadLesson) => l.lines.filter((x) => x.notation).length;

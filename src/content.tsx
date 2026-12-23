@@ -97,6 +97,7 @@ const DEFAULT_CONFIG: Config = {
   feat_harmonium_shabads: 'on', // Learn Harmonium: shabads with notes worked out from Library recordings, marked until a teacher checks them
   feat_gurmukhi_record: 'on', // Learn Gurmukhi: a recorder the owner chose records each letter, sign and word in the app
   feat_harmonium_course_v2: 'on', // Learn Harmonium: chapters H11 to H13 (taal, your own Sa and singing, daily riyaz), held notes checked, honest labels
+  feat_harm_guided: 'on', // Learn Harmonium: Demo then your turn, Learn (the light waits), Play along at 0.25x to 1x, sargam with Western names, fit all keys, finger numbers on the alankar drills
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_search_firstletter: 'off', // Guru Granth Sahib: find a shabad by the first letter of each word, a word or an Ang number, with a row of letters (src/search/firstletter.ts)
   feat_download_manager: 'on', // Downloads screen in Saved (sizes, storage used, delete all, retry) and Download only on Wi-Fi; phone app only

@@ -6,6 +6,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
 import { fonts, light, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { useScreenReader } from '@/learn/hooks';
+import { bothNames } from './guided';
 import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, markWord, MIDDLE_SA, type KeyRect } from './logic';
 
 // Ivory and navy keys with a soft gold light, the same in both themes: an instrument does not change colour at night.
@@ -22,6 +23,8 @@ type Props = {
   shift: number;
   lit?: number[]; // keys the light points to (the next note or chord)
   focus?: number | null; // keep this key in view
+  both?: boolean; // feat_harm_guided: the Western note under each name
+  fingers?: Record<number, number>; // feat_harm_guided: finger number to show on a lit key (alankar drills only)
   highContrast?: boolean;
   textScale?: number;
   compact?: boolean; // landscape: no octave buttons (the strip still moves along the keys)
@@ -30,7 +33,7 @@ type Props = {
   onUp: (key: number) => void;
 };
 
-export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, highContrast, textScale = 1, compact, strip = true, onDown, onUp }: Props) {
+export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, both, fingers, highContrast, textScale = 1, compact, strip = true, onDown, onUp }: Props) {
   const t = useTheme();
   const sr = useScreenReader();
   const layout = useMemo(() => keyboardLayout(whiteW, keyH), [whiteW, keyH]);
@@ -96,7 +99,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
 
   const keys = (black: boolean) => layout.keys.filter((r) => r.black === black).map((r) => (
     <Key
-      key={r.key} r={r} labels={labels} shift={shift} down={down.includes(r.key)} lit={lit.includes(r.key)}
+      key={r.key} r={r} labels={labels} shift={shift} down={down.includes(r.key)} lit={lit.includes(r.key)} both={!!both && labels !== 'none'} finger={fingers?.[r.key] ?? null}
       highContrast={!!highContrast} textScale={textScale} sr={sr} onTap={tap}
     />
   ));
@@ -157,10 +160,11 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
 // Web: the browser must not scroll, zoom or select text while fingers are on the keys.
 const NO_BROWSER_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
 
-const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textScale, sr, onTap }: {
-  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void;
+const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highContrast, textScale, sr, onTap }: {
+  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; both: boolean; finger: number | null; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void;
 }) {
-  const l = keyLabel(r.key, labels, shift);
+  const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
+  const western = both ? bothNames(r.key, shift).western : '';
   const bg = lit ? KEY_COLORS.lit : r.black ? (down ? KEY_COLORS.blackDown : KEY_COLORS.black) : down ? KEY_COLORS.whiteDown : KEY_COLORS.white;
   const ink = lit ? KEY_COLORS.litInk : r.black ? KEY_COLORS.inkOnBlack : KEY_COLORS.inkOnWhite;
   const size = Math.round((r.black ? 12 : 14) * Math.min(textScale, 1.35));
@@ -169,6 +173,11 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
   const body = (
     <>
       {isMiddleSa ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: KEY_COLORS.sa }} /> : null}
+      {finger != null ? (
+        <View style={{ position: 'absolute', top: 10, alignSelf: 'center', minWidth: 24, height: 24, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: KEY_COLORS.black }}>
+          <Text allowFontScaling={false} style={{ fontFamily: fonts.bold, fontSize: 14, color: KEY_COLORS.inkOnBlack }}>{finger}</Text>
+        </View>
+      ) : null}
       {l.text ? (
         <View style={{ alignItems: 'center', gap: 2 }}>
           {l.octave === 'taar' || l.octave === 'ati-taar' ? <View style={{ flexDirection: 'row', gap: 2 }}>{dot}{l.octave === 'ati-taar' ? dot : null}</View> : null}
@@ -181,6 +190,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
             {l.text}
           </Text>
           {l.octave === 'mandra' ? dot : null}
+          {western ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: Math.round((r.black ? 10 : 11) * Math.min(textScale, 1.2)), color: ink }}>{western}</Text> : null}
         </View>
       ) : null}
     </>
@@ -193,7 +203,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
   };
   if (sr) {
     return (
-      <Pressable style={style} onPress={() => onTap(r.key)} accessibilityRole="button" accessibilityLabel={keyName(r.key, shift)} accessibilityState={{ selected: lit }} accessibilityHint={lit ? 'This is the next note' : undefined}>
+      <Pressable style={style} onPress={() => onTap(r.key)} accessibilityRole="button" accessibilityLabel={keyName(r.key, shift)} accessibilityState={{ selected: lit }} accessibilityHint={lit ? (finger != null ? `This is the next note. Finger ${finger}` : 'This is the next note') : undefined}>
         {body}
       </Pressable>
     );

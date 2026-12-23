@@ -8,7 +8,10 @@ import { useLook } from '@/learn/hooks';
 import * as audio from '@/harmonium/audio';
 import { Bellows, DroneControls, HarmoniumGate, NotationView, TaalGuide } from '@/harmonium/components';
 import { useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
-import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, taalOf } from '@/harmonium/logic';
+import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, swaraName, taalOf } from '@/harmonium/logic';
+import { alankarFingers, demoPlan, fingerFor, heardBpm } from '@/harmonium/guided';
+import { useGuided, useGuidedText } from '@/harmonium/guidedStore';
+import { FingerNote, FingerToggle, GuidedKeyOptions, SpeedControl } from '@/harmonium/GuidedUi';
 import { useShabads } from '@/harmonium/useShabads';
 import { shabadPiece } from '@/harmonium/shabads';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
@@ -21,7 +24,7 @@ export default function PlayScreen() {
 }
 
 // A piece is an exercise or melody from the admin lists, or a line of a shabad (feat_harmonium_shabads, id shabad:...).
-type PlayablePiece = Piece & { shabadId?: string; gur?: string[] };
+type PlayablePiece = Piece & { shabadId?: string; gur?: string[]; ang?: { lo: number; hi: number } | null };
 function Play() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const data = useHarmoniumData();
@@ -48,11 +51,15 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
   const sound = useKeySound();
   const steps = useMemo(() => stepsOf(piece.parsed.events), [piece]);
   const slowBpm = clampBpm(Math.round(piece.bpm * 0.75));
+  const guided = useGuided(), tr = useGuidedText();
+  const gOn = guided.on, speed = guided.prefs.speed;
   const [mode, setMode] = useState<Mode>('wait');
+  const after = useRef<'wait' | 'slow'>('wait'); // feat_harm_guided: what the learner does after the demo
+  const [turn, setTurn] = useState(false); // the demo has ended and it is the learner's turn
   const [match, setMatch] = useState<Match>(START_MATCH);
   const m = useRef(match);
   const [demo, setDemo] = useState<{ i: number; keys: number[] } | null>(null);
-  const [timing, setTiming] = useState<{ bpm: number; startMs: number } | null>(null);
+  const [timing, setTiming] = useState<{ bpm: number; startMs: number; speed?: number } | null>(null);
   const [countIn, setCountIn] = useState(0);
   const [beat, setBeat] = useState(-1);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -72,14 +79,32 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
   const restart = useCallback((next: Mode = mode) => {
     clearTimers();
     m.current = START_MATCH; setMatch(START_MATCH);
-    setDemo(null); setTiming(null); setCountIn(0); setBeat(-1);
+    setDemo(null); setTiming(null); setCountIn(0); setBeat(-1); setTurn(false);
     saved.current = false;
     setMode(next);
   }, [clearTimers, mode]);
 
   // Listen: the app plays the piece and the light shows each key (follow the light).
-  const listen = useCallback(() => {
+  const listen = useCallback((sp = speed) => {
     restart('listen');
+    if (gOn) {
+      // Demo (feat_harm_guided): the app plays the whole piece at the chosen speed, then it is the learner's turn.
+      const plan = demoPlan(piece.parsed.events, piece.bpm, sp);
+      for (const it of plan.items) {
+        timers.current.push(setTimeout(() => {
+          setDemo({ i: it.i, keys: it.keys });
+          for (const k of it.keys) { const n = midiOf(k, state.settings.shift); demoNotes.current.add(n); audio.noteOn(n, sound.level.current); }
+        }, it.at));
+        timers.current.push(setTimeout(() => {
+          for (const k of it.keys) { const n = midiOf(k, state.settings.shift); demoNotes.current.delete(n); audio.noteOff(n); }
+        }, it.end));
+      }
+      timers.current.push(setTimeout(() => {
+        setDemo(null);
+        if (after.current === 'slow') slowRef.current(sp); else { setMode('wait'); setTurn(true); }
+      }, plan.handoverAt));
+      return;
+    }
     const sch = schedule(piece.parsed.events, piece.bpm);
     const lead = 300;
     sch.forEach((ev, i) => {
@@ -93,12 +118,13 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
     });
     const end = sch.length ? sch[sch.length - 1].start + sch[sch.length - 1].dur : 0;
     timers.current.push(setTimeout(() => { setDemo(null); setMode('wait'); }, lead + end + 400));
-  }, [piece, restart, state.settings.shift, sound.level]);
+  }, [piece, restart, state.settings.shift, sound.level, gOn, speed]);
 
   // Slow: four clicks to count in, then the beat keeps going while you play along.
-  const slow = useCallback(() => {
+  const slow = useCallback((sp = speed) => {
     restart('slow');
-    const b = beatMs(slowBpm), t0 = Date.now() + 400, start = t0 + 4 * b;
+    // Guided: the beat is the piece's own tempo times the chosen speed (0.25x to 1x); otherwise the fixed 75%.
+    const b = gOn ? beatMs(piece.bpm) / sp : beatMs(slowBpm), t0 = Date.now() + 400, start = t0 + 4 * b;
     for (let i = 0; i < 4; i++) timers.current.push(setTimeout(() => { audio.click(i === 0); setCountIn(4 - i); }, t0 + i * b - Date.now()));
     const total = Math.ceil(piece.parsed.beats) + 4;
     for (let i = 0; i < total; i++) {
@@ -109,8 +135,10 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
       }, start + i * b - Date.now()));
     }
     timers.current.push(setTimeout(() => setBeat(-1), start + total * b - Date.now()));
-    setTiming({ bpm: slowBpm, startMs: start });
-  }, [restart, slowBpm, piece, tl]);
+    setTiming(gOn ? { bpm: piece.bpm, startMs: start, speed: sp } : { bpm: slowBpm, startMs: start });
+  }, [restart, slowBpm, piece, tl, gOn, speed]);
+  const slowRef = useRef(slow);
+  slowRef.current = slow;
 
   const onDown = useCallback((k: number) => {
     sound.down(k);
@@ -129,15 +157,24 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
   const at = mode === 'listen' ? demo?.i ?? -1 : match.i;
   const passed = matchPassed(match, steps);
   const ps = state.pieces[piece.id];
-  const modes: { id: Mode; label: string }[] = [
-    { id: 'listen', label: 'Listen' }, { id: 'wait', label: 'Waiting' }, ...(f.slowMode ? [{ id: 'slow' as Mode, label: 'Slow' }] : []),
-  ];
+  const modes: { id: Mode; label: string }[] = gOn
+    ? [{ id: 'listen', label: tr('Demo') }, { id: 'wait', label: tr('Learn') }, ...(f.slowMode ? [{ id: 'slow' as Mode, label: tr('Play along') }] : [])]
+    : [{ id: 'listen', label: 'Listen' }, { id: 'wait', label: 'Waiting' }, ...(f.slowMode ? [{ id: 'slow' as Mode, label: 'Slow' }] : [])];
+  // Finger numbers: alankar drills only, and only the key that is lit now.
+  const fingers = useMemo(() => (gOn && guided.prefs.fingers ? alankarFingers(piece.type, piece.parsed) : null), [gOn, guided.prefs.fingers, piece]);
+  const finger = fingerFor(fingers, at);
+  const fingerMap = finger != null && lit.length === 1 ? { [lit[0]]: finger } : undefined;
+  const chooseSpeed = (v: number) => {
+    guided.set({ speed: v });
+    if (mode === 'listen') listen(v); else if (mode === 'slow') slow(v);
+  };
   const lesson = data.lessons.find((l) => l.code === piece.lesson);
 
   return (
-    <PlayingScreen title={piece.title} lit={lit} onDown={onDown} onUp={sound.up}>
+    <PlayingScreen title={piece.title} lit={lit} onDown={onDown} onUp={sound.up} fingers={fingerMap}>
       <Text style={[type.title, { color: t.ink, fontSize: 22 * Math.min(s, 1.3), lineHeight: 28 * Math.min(s, 1.3) }]}>{piece.title}</Text>
       {piece.gur ? piece.gur.map((g, i) => <GText key={i} size={19 * Math.min(s, 1.3)}>{g}</GText>) : null}
+      {piece.ang ? <Text style={[type.small, { color: look.sub, fontSize: 13 * s, marginTop: 2 }]}>{piece.ang.lo === piece.ang.hi ? tr('Ang {n}', { n: piece.ang.lo }) : tr('Angs {a} to {b}', { a: piece.ang.lo, b: piece.ang.hi })}</Text> : null}
       {piece.about ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{piece.about}</P> : null}
       <Text style={[type.small, { color: look.sub, fontSize: 13 * s, marginBottom: 8 }]}>
         {[piece.lesson, tl ? `${tl.name} (${tl.beats} beats)` : null, `${piece.bpm} beats/min`, ps?.passed ? 'played through' : null].filter(Boolean).join(' · ')}
@@ -145,15 +182,24 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
 
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
         {modes.map((md) => (
-          <Pill key={md.id} label={md.label} active={mode === md.id} accessibilityLabel={`${md.label} mode`}
-            onPress={() => (md.id === 'listen' ? listen() : md.id === 'slow' ? slow() : restart('wait'))} />
+          <Pill key={md.id} label={md.label} active={mode === md.id} accessibilityLabel={gOn ? tr(md.id === 'listen' ? 'Demo mode' : md.id === 'wait' ? 'Learn mode' : 'Play along mode') : `${md.label} mode`}
+            onPress={() => {
+              if (gOn && md.id !== 'listen') after.current = md.id === 'slow' ? 'slow' : 'wait';
+              if (md.id === 'listen') listen(); else if (md.id === 'slow') slow(); else restart('wait');
+            }} />
         ))}
       </View>
-      <Text style={[type.small, { color: look.sub, fontSize: 13 * s, lineHeight: 18 * s, marginBottom: 10 }]}>
-        {mode === 'listen' ? 'Watch the light and listen. Then play it yourself.'
+      {gOn ? <SpeedControl speed={speed} bpm={piece.bpm} onChange={chooseSpeed} /> : null}
+      <Text accessibilityLiveRegion="polite" style={[type.small, { color: look.sub, fontSize: 13 * s, lineHeight: 18 * s, marginBottom: 10 }]}>
+        {gOn
+          ? (mode === 'listen' ? tr('Watch and listen first. Then it is your turn.')
+            : mode === 'slow' ? (countIn ? tr('Get ready: {n}', { n: countIn }) : tr('Play along with the beat at {bpm} beats a minute. Half a beat early or late is fine.', { bpm: heardBpm(piece.bpm, speed) }))
+            : turn ? tr('Your turn. The glowing key is the next note.') : tr('The glowing key is the next note. The light waits for you.'))
+          : mode === 'listen' ? 'Watch the light and listen. Then play it yourself.'
           : mode === 'slow' ? (countIn ? `Get ready: ${countIn}` : `Play along with the beat at ${slowBpm} beats a minute. Half a beat early or late is fine.`)
           : 'The light shows the next key and waits for you.'}
       </Text>
+      {finger != null && lit.length === 1 && mode !== 'slow' ? <FingerNote name={swaraName(lit[0])} finger={finger} /> : null}
 
       <TutorTip x={x} where="piece" pieceType={piece.type} chapter={piece.lesson} slips={match.slips} />
       <NotationView events={piece.parsed.events} at={at} x={x} />
@@ -175,6 +221,8 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
         </Text>
       )}
 
+      {gOn && piece.type === 'alankar' ? <FingerToggle /> : null}
+      <GuidedKeyOptions />
       <Bellows x={x} allowPump={f.pump} onLevel={sound.setLevel} />
       {lesson?.tools.includes('drone') || piece.shabadId ? <DroneControls x={x} /> : null}
     </PlayingScreen>
