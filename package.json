@@ -108,7 +108,7 @@
     "test:share-words": "node scripts/links/share-words.test.mjs",
     "test:audio-route": "node backend/audioroute.test.js",
     "test:settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/settings.test.mjs",
-    "test:fav-folders": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/nitnem.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/storeMigrate.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/savedHukam.test.mjs",
+    "test:fav-folders": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/nitnem.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/storeMigrate.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/savedHukam.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/favourites/savedLayout.test.mjs",
     "test:store-migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/storeMigrate.test.mjs",
     "test:reminders-web": "node scripts/reminders-web.test.mjs",
     "test:reminders": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/remind.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/remindStore.test.mjs",

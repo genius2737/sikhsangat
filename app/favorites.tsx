@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { Button, ListItem, MIN_TOUCH, Screen, useTheme, type IconName } from '@/ui';
+import { Button, Card, IconChip, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, space, type, typo, useTheme, type IconName } from '@/ui';
+import { ScrollRow } from '@/ScrollRow';
+import { SAVED_DESIGN_FLAG, SECTION_ICON, currentPick, pills, quotesShown, shownSections, summary, type Pick } from '@/favourites/savedLayout';
 import { Icon } from '@/art/Icon';
 import { confirmAction } from '@/ask';
 import { EmptySaved } from '@/art';
@@ -85,6 +87,7 @@ export default function Favorites() {
   const { on } = useContent();
   const quotes = useSavedQuotes();
   const hasQuotes = on('saved_quotes') && quotes.list.length > 0;
+  const [pick, setPick] = useState<Pick>('all'); // the filter pill chosen (feat_design_saved)
 
   const toItem = (key: string): Saved => {
     const i = key.indexOf(':');
@@ -142,6 +145,57 @@ export default function Favorites() {
     return { ...g, label: regroup && g.kind === 'src' ? 'Granths' : g.label, list };
   }).filter((g) => g.list.length > 0);
 
+  const row = (x: Saved) => (x.removable ? (
+    // Remove sits beside the row, not inside it: a button inside the row's own button cannot be reached by a
+    // screen reader (VoiceOver and TalkBack read the row as one button), and nested buttons are invalid on the web.
+    <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ flex: 1 }}><ListItem icon={x.icon} label={x.title} detail={x.note} onPress={x.open} /></View>
+      <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`Remove: ${x.title}`} hitSlop={4}
+        style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, marginRight: 6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        <Icon name="trash" size={22} color={t.icon} />
+      </Pressable>
+    </View>
+  ) : <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />);
+
+  // The Saved screen layout (feat_design_saved): summary card, filter pills, a heading with icon and count per section.
+  if (on(SAVED_DESIGN_FLAG)) {
+    const nQuotes = hasQuotes ? quotes.list.length : 0;
+    const chosen = currentPick(pick, groups, nQuotes);
+    const head = summary(groups, nQuotes);
+    const choices = pills(groups, nQuotes);
+    return (
+      <Screen>
+        {items.length === 0 && !hasQuotes ? (
+          <StateNote art={EmptySaved} title="Nothing saved yet" body="Tap “Save” inside any reader or story, and it waits for you here.">
+            <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} />
+          </StateNote>
+        ) : (
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.md }}>
+            <IconChip icon="heart-outline" />
+            <View style={{ flex: 1 }} accessible accessibilityLabel={`${head.headline}. ${head.parts}`}>
+              <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{head.headline}</Text>
+              <Text style={[typo('small', head.parts), { color: t.sub, marginTop: 2 }]}>{head.parts}</Text>
+            </View>
+          </Card>
+        )}
+        {choices.length ? (
+          <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }} accessibilityLabel="Show">
+            {choices.map((c) => (
+              <Pill key={c.id} label={`${c.label} ${c.count}`} active={chosen === c.id} onPress={() => setPick(c.id)} accessibilityLabel={`${c.label}, ${c.count}`} />
+            ))}
+          </ScrollRow>
+        ) : null}
+        {shownSections(groups, chosen).map((g) => (
+          <React.Fragment key={g.kind}>
+            <SectionTitle title={`${g.label} · ${g.list.length}`} mark={SECTION_ICON[g.kind] ?? 'heart-outline'} />
+            <ListGroup>{g.list.map(row)}</ListGroup>
+          </React.Fragment>
+        ))}
+        {quotesShown(chosen) ? <SavedQuotes /> : null}
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
       {items.length === 0 && !hasQuotes ? (
@@ -151,17 +205,7 @@ export default function Favorites() {
       ) : null}
       {groups.map((g) => (
         <Group key={g.kind} title={g.label}>
-          {g.list.map((x) => (x.removable ? (
-            // Remove sits beside the row, not inside it: a button inside the row's own button cannot be reached by a
-            // screen reader (VoiceOver and TalkBack read the row as one button), and nested buttons are invalid on the web.
-            <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <View style={{ flex: 1 }}><ListItem icon={x.icon} label={x.title} detail={x.note} onPress={x.open} /></View>
-              <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`Remove: ${x.title}`} hitSlop={4}
-                style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, marginRight: 6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                <Icon name="trash" size={22} color={t.icon} />
-              </Pressable>
-            </View>
-          ) : <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />))}
+          {g.list.map(row)}
         </Group>
       ))}
       <SavedQuotes />
