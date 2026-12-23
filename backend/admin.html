@@ -1025,7 +1025,8 @@ $('#navTheme').onclick = () => { const order = [null, 'light', 'dark']; const ne
 
 // ---------- shell ----------
 async function boot() {
-  try { schema = await api('GET', '/admin/schema'); } catch { return logout(); }
+  // A failure here (not only an expired session) goes back to the sign-in box and says why, instead of a silent bounce.
+  try { schema = await api('GET', '/admin/schema'); } catch (e) { logout(); $('#loginErr').textContent = `The dashboard could not load: ${e.message}`; return; }
   $('#login').style.display = 'none'; $('#app').style.display = 'grid';
   $('#navList').innerHTML = Object.entries(schema.collections).map(([k, v]) =>
     `<button class="item" data-k="${esc(k)}"><span class="dot none" data-dot="${esc(k)}"></span><span class="lbl">${esc(v.label)}</span><span class="count" data-count="${esc(k)}">·</span></button>`).join('');
@@ -3826,7 +3827,11 @@ async function showSettings() {
   // The Ask Sangat Saathi limits get their own card (they are also on the Ask Sangat Saathi page).
   const isAskLimit = (f) => f.key.startsWith('ask_ai_');
   const switches = fields.filter(isSwitch), askLimits = fields.filter(isAskLimit);
-  const reviewSw = fields.filter((f) => !isSwitch(f) && /^feat_/.test(f.key)), general = fields.filter((f) => !isSwitch(f) && !isAskLimit(f) && !/^feat_/.test(f.key));
+  // Switched on for good (ALWAYS_ON in backend/server.js, options ['on']): shown as text, not as a one-choice dropdown.
+  const isAlwaysOn = (f) => f.type === 'select' && f.options.length === 1 && f.options[0] === 'on';
+  const alwaysOn = fields.filter(isAlwaysOn);
+  const reviewSw = fields.filter((f) => !isSwitch(f) && !isAlwaysOn(f) && /^feat_/.test(f.key)), general = fields.filter((f) => !isSwitch(f) && !isAskLimit(f) && !/^feat_/.test(f.key));
+  const fixed = (f) => `<div class="switch-row" data-find="${esc(f.key)}"><div><b>${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}</div><span class="hint" style="margin:0;white-space:nowrap">Always on</span><input type="hidden" name="${esc(f.key)}" value="on"></div>`;
   const found = (f) => `<div data-find="${esc(f.key)}">${plain(f)}</div>`;
   const mvp = switches.filter((f) => schema.mvpOn.includes(f.key)), extras = switches.filter((f) => !schema.mvpOn.includes(f.key));
   const fid = (f) => 'c-' + f.key;
@@ -3846,6 +3851,7 @@ async function showSettings() {
           ${reviewSw.length ? `<div class="card section"><h2>Waiting for review</h2><p class="hint">review: only a preview server shows it. on: everyone. off: nobody.</p>${reviewSw.map(found).join('')}</div>` : ''}
           <div class="card section"><h2>MVP features</h2><p class="hint">The core of the first release. On by default.</p>${mvp.map(sw).join('') || '<p class="hint">None.</p>'}</div>
           <div class="card section"><h2>Extras</h2><p class="hint">Turned on as each feature is finished. Turning one on shows it in the app's menu on next refresh.</p>${extras.map(sw).join('') || '<p class="hint">None.</p>'}</div>
+          ${alwaysOn.length ? `<div class="card section"><h2>Always on</h2><p class="hint">Part of how the app works now. They cannot be switched off.</p>${alwaysOn.map(fixed).join('')}</div>` : ''}
           ${askLimits.length ? `<div class="card section"><h2>Ask Sangat Saathi limits</h2><p class="hint">Whole numbers. 0 means nobody can ask. Usage counts and a Preview are on the Ask Sangat Saathi page.</p>${askLimits.map(found).join('')}</div>` : ''}
         </div>
         <div class="card preview" aria-label="Live preview">
