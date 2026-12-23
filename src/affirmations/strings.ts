@@ -67,6 +67,7 @@ export const S = {
   // settings
   speed: 'Speed', slow: 'Slow', normal: 'Normal', quick: 'Quick',
   textSize: 'Text size', smaller: 'Smaller text', bigger: 'Bigger text',
+  more: 'More', // the player's last group of controls (feat_affirm_layout): What's playing, Sound and look
   colours: 'Colours', darkMode: 'Dark mode', showPunjabi: 'Show Punjabi too',
   order: 'Order', inOrder: 'In order', shuffle: 'Shuffle', loop: 'Play again from the start (loop)',
   voice: 'Voice', voiceVolume: 'Voice volume', bgSound: 'Background sound', bgVolume: 'Background volume',

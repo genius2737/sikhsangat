@@ -6,7 +6,8 @@ import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, radius } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, radius, space } from '@/ui';
+import { PlayerGroup, PlayerPanel, useAffLayout } from '@/affirmations/layout';
 import { useDark } from '@/store';
 import { useDisplay } from '@/display/context';
 import { useContent } from '@/content';
@@ -55,6 +56,7 @@ export default function Play() {
   const lines = useMemo(() => linesFor(source, WORDS, lists), [source, lists]);
   const p = useAffirmationPlayer(lines, prefs, recordings);
   const [panel, setPanel] = useState(false);
+  const layout = useAffLayout();
   const name = source.kind === 'theme' ? THEME_TEXT[source.theme].label : lists.find((l) => l.id === source.id)?.name ?? S.myLists;
 
   // The fade: in at the start of a line, out before it ends (Silent mode flashes it briefly, softly, at the moment the
@@ -73,6 +75,13 @@ export default function Play() {
   if (!on('affirmations')) return <AffOff />;
   const size = clampTextSize(prefs.textSize);
   const status = p.slept ? S.sleptNote : p.done ? S.finished : !p.playing && p.line ? S.paused : '';
+  // The player's own controls, made once and set out by the layout below (grouped under labels with feat_affirm_layout).
+  const speedChips = (Object.keys(SPEEDS) as Speed[]).map((sp) => <Chip key={sp} label={S[sp]} active={prefs.speed === sp} onPress={() => setPrefs({ speed: sp })} ink={ink} a11y={`${S.speed}: ${S[sp]}`} />);
+  const smaller = <Chip label="A−" onPress={() => setPrefs({ textSize: Math.max(TEXT_MIN, size - TEXT_STEP) })} ink={ink} a11y={S.smaller} />;
+  const bigger = <Chip label="A+" onPress={() => setPrefs({ textSize: Math.min(TEXT_MAX, size + TEXT_STEP) })} ink={ink} a11y={S.bigger} />;
+  const darkChip = appDark ? null : <Chip label={S.darkMode} active={prefs.dark} onPress={() => setPrefs({ dark: !prefs.dark })} ink={ink} />;
+  const nowChip = <Chip label={S.nowPlaying} onPress={() => setPanel(true)} ink={ink} />;
+  const settingsChip = <Chip label={S.soundAndLook} onPress={() => router.push('/affirmations/settings')} ink={ink} />;
 
   return (
     <>
@@ -107,16 +116,27 @@ export default function Play() {
           <Ctl icon="stop" label={S.stop} onPress={p.stop} ink={ink} />
         </View>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 }}>
-          {(Object.keys(SPEEDS) as Speed[]).map((sp) => <Chip key={sp} label={S[sp]} active={prefs.speed === sp} onPress={() => setPrefs({ speed: sp })} ink={ink} a11y={`${S.speed}: ${S[sp]}`} />)}
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 }}>
-          <Chip label="A−" onPress={() => setPrefs({ textSize: Math.max(TEXT_MIN, size - TEXT_STEP) })} ink={ink} a11y={S.smaller} />
-          <Chip label="A+" onPress={() => setPrefs({ textSize: Math.min(TEXT_MAX, size + TEXT_STEP) })} ink={ink} a11y={S.bigger} />
-          {appDark ? null : <Chip label={S.darkMode} active={prefs.dark} onPress={() => setPrefs({ dark: !prefs.dark })} ink={ink} />}
-          <Chip label={S.nowPlaying} onPress={() => setPanel(true)} ink={ink} />
-          <Chip label={S.soundAndLook} onPress={() => router.push('/affirmations/settings')} ink={ink} />
-        </View>
+        {layout ? (
+          // Affirmations layout (feat_affirm_layout): the same controls, grouped under small labels on one quiet panel.
+          <PlayerPanel ink={ink} style={{ marginTop: 20, paddingTop: 0 }}>
+            <PlayerGroup label={S.speed} ink={ink}>{speedChips}</PlayerGroup>
+            <PlayerGroup label={S.textSize} ink={ink}>
+              {smaller}
+              <Text style={[type.bodyStrong, { color: ink.fg, minWidth: 40, textAlign: 'center' }]} accessibilityLabel={`${S.textSize} ${size}`}>{size}</Text>
+              {bigger}
+            </PlayerGroup>
+            <PlayerGroup label={S.more} ink={ink}>{darkChip}{nowChip}{settingsChip}</PlayerGroup>
+          </PlayerPanel>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 }}>
+              {speedChips}
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 }}>
+              {smaller}{bigger}{darkChip}{nowChip}{settingsChip}
+            </View>
+          </>
+        )}
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 28, marginBottom: 6 }}>
           <Text accessibilityRole="header" style={[type.heading, { color: ink.fg, flexShrink: 1 }]}>{S.allWords}</Text>
@@ -126,7 +146,11 @@ export default function Play() {
               onPress={() => router.push(source.kind === 'theme' ? { pathname: '/affirmations/list', params: { theme: source.theme } } : { pathname: '/affirmations/list', params: { id: source.id } })} />
           ) : null}
         </View>
-        <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />
+        {layout ? (
+          <PlayerPanel ink={ink} style={{ padding: space.sm }}>
+            <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />
+          </PlayerPanel>
+        ) : <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />}
       </ScrollView>
       <NowPlaying visible={panel} onClose={() => setPanel(false)} p={p} name={name} lines={lines} ink={ink} />
     </>
