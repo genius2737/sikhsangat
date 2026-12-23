@@ -34,6 +34,17 @@ export const light = {
   artSky: '#F7E9D8',
 };
 export type Palette = typeof light;
+// The drawn harmonium (src/harmonium/tutor, feat_harm_drawn): sheesham wood, brass knobs, black bellows cloth, ivory and
+// ebony keys. The same in both themes, like the plain keys: an instrument does not change colour at night. Flat
+// colours only (no gradients); depth comes from darker and lighter bands of the same wood.
+export const INSTRUMENT = {
+  woodDeep: '#4A2A1A', wood: '#73452A', woodLight: '#93603D', grain: '#5C3520', rail: '#633A23', railEdge: '#A87650',
+  brass: '#C9A24E', brassDeep: '#8C6A26', brassLight: '#E6CB86',
+  cloth: '#2B2522', clothFold: '#4B413B', clothEdge: '#7A5B3A', grille: '#3A2216',
+  ivory: '#FBF6EA', ivoryEdge: '#D6CAB2', ivoryDown: '#E8DDC6', ivoryShade: '#EFE6D4',
+  ebony: '#1F1B19', ebonyTop: '#3B3531', ebonyDown: '#4C443E',
+  glow: '#E3C06E', glowInk: '#12303F', inkOnIvory: '#12303F', inkOnEbony: '#F6F0E1', saMark: '#7A5600',
+};
 // Dark is for Amritvela: night navy, parchment ink that does not glare, the same gold.
 export const dark: Palette = {
   bg: '#0F1520',

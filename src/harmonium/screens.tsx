@@ -15,7 +15,8 @@ import { OnboardListen } from '@/art';
 import * as audio from './audio';
 import { useFeel, useHarmonium, useInstrument } from './hooks';
 import { Keyboard } from './Keyboard';
-import { BAR_H, GUTTER, landscapeLayout, uprightLayout } from './landscape';
+import { BAR_H, GUTTER, landscapeLayout, OCTAVE_ROW_H, STRIP_H, uprightLayout } from './landscape';
+import { DrawnHarmonium } from './tutor/DrawnHarmonium';
 import { tutorLine } from './coach';
 import { useContent } from '@/content';
 import { midiOf } from './logic';
@@ -63,6 +64,8 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow, fing
   // Tutor mode (feat_harmonium_tutor_landscape, off by default): a Tutor button on the sideways bar and one line above the keys.
   const { on } = useContent();
   const tutorAvailable = on('harmonium_tutor_landscape');
+  // The drawn harmonium (feat_harm_drawn, off by default): wood, bellows and stops around the same keys, in the same room.
+  const drawn = on('harm_drawn');
   const [tutor, setTutor] = useState(false);
   const [lastKey, setLastKey] = useState<number | null>(null);
   const pressed = (k: number) => { if (tutor) setLastKey(k); onDown(k); };
@@ -80,11 +83,19 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow, fing
           {children}
         </ScrollView>
         <View style={{ paddingHorizontal: 8 + Math.max(insets.left, insets.right), paddingTop: 8, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
-          <Keyboard
-            whiteW={kw.whiteW} keyH={up.keyH} compact={!up.octaves || kw.fits} strip={!kw.fits} labels={state.settings.labels} shift={state.settings.shift}
-            lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale}
-            onDown={onDown} onUp={onUp}
-          />
+          {drawn ? (
+            <DrawnHarmonium
+              height={up.keyH + STRIP_H + (up.octaves ? OCTAVE_ROW_H : 0)} minWhite={f.whiteW} fit={fit} orientation="upright" labels={state.settings.labels} shift={state.settings.shift}
+              lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale}
+              onDown={onDown} onUp={onUp}
+            />
+          ) : (
+            <Keyboard
+              whiteW={kw.whiteW} keyH={up.keyH} compact={!up.octaves || kw.fits} strip={!kw.fits} labels={state.settings.labels} shift={state.settings.shift}
+              lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale}
+              onDown={onDown} onUp={onUp}
+            />
+          )}
         </View>
         {side.overlay ? <TurnOverlay onTurn={side.turn} onUpright={side.dismiss} textScale={s} /> : null}
       </View>
@@ -117,12 +128,20 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow, fing
         </ScrollView>
       ) : null}
       {tutorAvailable && tutor ? <TutorLine want={focus} got={lastKey} textScale={s} /> : null}
-      <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: GUTTER, paddingLeft: L.padLeft, paddingRight: L.padRight, paddingBottom: GUTTER + insets.bottom, borderTopWidth: panel ? 1 : 0, borderColor: t.line }}>
-        <Keyboard
-          whiteW={L.whiteW} keyH={L.keyH} labels={state.settings.labels} shift={state.settings.shift}
-          lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale} compact strip={!L.fitsAll}
-          onDown={pressed} onUp={onUp}
-        />
+      <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: GUTTER, paddingLeft: drawn ? GUTTER + insets.left : L.padLeft, paddingRight: drawn ? GUTTER + insets.right : L.padRight, paddingBottom: GUTTER + insets.bottom, borderTopWidth: panel ? 1 : 0, borderColor: t.line }}>
+        {drawn ? (
+          <DrawnHarmonium
+            height={L.keyH + (L.fitsAll ? 0 : STRIP_H)} minWhite={f.whiteW} fit={fit} orientation="sideways" labels={state.settings.labels} shift={state.settings.shift}
+            lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale}
+            onDown={pressed} onUp={onUp}
+          />
+        ) : (
+          <Keyboard
+            whiteW={L.whiteW} keyH={L.keyH} labels={state.settings.labels} shift={state.settings.shift}
+            lit={lit} focus={focus} both={both} fingers={fingers} highContrast={f.highContrast} textScale={x.textScale} compact strip={!L.fitsAll}
+            onDown={pressed} onUp={onUp}
+          />
+        )}
       </View>
     </View>
   );
