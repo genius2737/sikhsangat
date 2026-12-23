@@ -9,6 +9,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getJson } from './retry';
 import { mapSearch, searchUrl, type Page } from '../search/firstletter';
+import { networkOrSaved } from '../offline/load';
 
 const BASE = 'https://api.banidb.com/v2';
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
@@ -70,18 +71,20 @@ export async function removeOldCache(): Promise<number> {
   } catch { return 0; }
 }
 
-// Network first, cached copy when offline. An empty result counts as a failure so it never overwrites a good cache.
+// Network first, cached copy when offline, and also when the network is slow: with a saved copy, a reader waits at
+// most SAVED_GRACE_MS before showing it, and the download carries on to save the fresh copy for the next open
+// (src/offline/load.ts networkOrSaved). An empty result counts as a failure so it never overwrites a good cache.
 async function cached<T>(key: string, url: string, map: (j: any) => T[], allowEmpty = false): Promise<T[]> {
-  try {
+  const { value } = await networkOrSaved(async () => {
     const out = map(await fetchJson(url));
     if (!out.length && !allowEmpty) throw new Error('BaniDB returned no verses');
     write(key, out);
     return out;
-  } catch (e) {
+  }, async () => {
     const c = await read<T[]>(key);
-    if (c) return c;
-    throw e;
-  }
+    return Array.isArray(c) && (allowEmpty || c.length) ? c : null;
+  });
+  return value;
 }
 
 const lines = (list: any) => (Array.isArray(list) ? list : []).map((x: any, i: number) => toVerse(x, i)).filter((v) => v.gurmukhi);
@@ -130,15 +133,15 @@ const HUKAM_KEY = 'hukam:latest';
 export async function getHukamnamaWithMeta(opts: { force?: boolean } = {}): Promise<HukamnamaMeta> {
   const saved = await read<Omit<HukamnamaMeta, 'fromCache'>>(HUKAM_KEY);
   if (!opts.force && saved?.verses?.length && saved.date && saved.date >= indiaDate()) return { ...saved, fromCache: true };
-  try {
+  // An older saved copy is shown when BaniDB fails or is slow (its date says it is not today's: isStale in
+  // src/dailyhukamnama/logic.ts); today's, once it arrives, is saved for the next open.
+  const { value, fromSaved } = await networkOrSaved(async () => {
     const fresh = toHukamnama(await fetchJson(`${BASE}/hukamnamas/today`));
     if (!fresh.verses.length) throw new Error('BaniDB returned no verses');
     write(HUKAM_KEY, fresh);
-    return { ...fresh, fromCache: false };
-  } catch (e) {
-    if (saved?.verses?.length) return { ...saved, fromCache: true };
-    throw e;
-  }
+    return fresh;
+  }, async () => (saved?.verses?.length ? saved : null), opts.force ? { graceMs: 60_000 } : {});
+  return { ...value, fromCache: fromSaved };
 }
 
 export const getHukamnama = (): Promise<Verse[]> => getHukamnamaWithMeta().then((m) => m.verses);

@@ -195,7 +195,7 @@ export function useKirtanLines(id: string | null): KirtanTimings | null {
 }
 // The same, with where the asking stands (the Sing screen says "no lines" or "no connection" instead of waiting).
 export type LinesState = 'loading' | 'ready' | 'none' | 'failed';
-export function useKirtanLinesState(id: string | null): { tm: KirtanTimings | null; state: LinesState } {
+export function useKirtanLinesState(id: string | null): { tm: KirtanTimings | null; state: LinesState; retry: () => void } {
   const first = (): { tm: KirtanTimings | null; state: LinesState } => {
     if (!id) return { tm: null, state: 'none' };
     if (!linesCache.has(id)) return { tm: null, state: 'loading' };
@@ -203,6 +203,8 @@ export function useKirtanLinesState(id: string | null): { tm: KirtanTimings | nu
     return { tm: v, state: v ? 'ready' : 'none' };
   };
   const [got, setGot] = useState(first);
+  const [attempt, setAttempt] = useState(0); // Try again after a failed ask (a failure is never kept, so it asks anew)
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
   useEffect(() => {
     if (!id || linesCache.has(id)) { setGot(first()); return; }
     let live = true;
@@ -216,8 +218,8 @@ export function useKirtanLinesState(id: string | null): { tm: KirtanTimings | nu
       },
     );
     return () => { live = false; };
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return got;
+  }, [id, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { ...got, retry };
 }
 
 // The tune guide of a kirtan track (feat_sing_guide): the ragi's notes per sung line, measured on the owner's PC. Asked

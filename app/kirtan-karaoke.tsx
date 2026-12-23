@@ -64,7 +64,7 @@ export default function KirtanKaraoke() {
         : search ? <SearchBox value={q} onChange={find.setQuery} placeholder={L.search} /> : null}
       {lib.state === 'loading' && !tracks.length ? <ActivityIndicator accessibilityLabel="Loading" style={{ marginVertical: 16 }} /> : null}
       {lib.state === 'offline' || lib.state === 'error' ? (
-        <StateNote art={EmptyOffline} body="The list of karaoke recordings could not be loaded. Check the connection and open this screen again." />
+        <StateNote kind={lib.state} art={EmptyOffline} body="The list of karaoke recordings could not be loaded. Check the connection, then tap Try again." action="Try again" onAction={lib.retry} />
       ) : null}
       {lib.state === 'ready' && lib.fresh && !tracks.length && !(scopes && q.trim()) ? (
         search && q.trim() ? <StateNote art={EmptySearch} body={L.noResults} />

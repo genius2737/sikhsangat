@@ -54,7 +54,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const q = scopes ? find.query : typed;
   const [karaoke, setKaraoke] = useState(false);
   const [failed, setFailed] = useState('');
-  const { page, fresh, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke });
+  const { page, fresh, items, state, saved, retry, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke });
   // Another ragi chosen on the player card while one ragi's recordings are listed: list the new one's.
   React.useEffect(() => {
     if (!playerRagi) return;
@@ -130,8 +130,11 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
             accessibilityLabel={`${L.karaokeOnly}. ${L.karaokeNote}`} />
         </View>
       ) : null}
-      {state === 'offline' ? <StateNote art={EmptyOffline} body={L.offline} /> : null}
-      {state === 'error' ? <StateNote art={EmptyOffline} body={L.error} /> : null}
+      {/* Offline with the saved first page on screen: it says so. Otherwise (nothing saved for this view, or the server
+          refused) it says the list could not be loaded. Either way Try again asks once more. */}
+      {state === 'offline' || state === 'error' ? (
+        <StateNote kind={state} art={EmptyOffline} body={state === 'offline' && saved ? L.offline : L.error} action={L.retry} onAction={retry} />
+      ) : null}
       {state === 'off' ? <StateNote body={L.off}><HomeButton /></StateNote> : null}
       {failed ? <Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{failed}</Text> : null}
     </>
@@ -245,7 +248,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           {hasMore ? <Button title={loadingMore ? L.loading : L.more} tone="ghost" onPress={loadMore} disabled={loadingMore} style={{ marginTop: 12 }} /> : null}
         </View>
       ) : null}
-      {state === 'loading' && (!page || (picked && !fresh)) ? <StateNote body={L.loading} /> : null}
+      {state === 'loading' && (!page || (picked && !fresh)) ? <StateNote kind="loading" body={L.loading} /> : null}
       {embedded ? portalSection : null}
       {/* Official SikhNet Play and SikhLive.com kirtan collections and artists A to Z (feat_sources; src/officiallinks). */}
       {!picked && on('sources') ? <OfficialLinks list="kirtan_links" heading={LINKS.kirtanHeading} /> : null}

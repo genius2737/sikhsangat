@@ -1,6 +1,6 @@
 // Shabads in Learn Harmonium (feat_harmonium_shabads): one shared fetch of /api/harmonium/shabads, asked again after
 // five minutes, and the last good answer kept on the phone so the lessons open offline too.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
 import { toShabads, type ShabadLesson } from './shabads';
@@ -34,15 +34,19 @@ async function saved(): Promise<ShabadLesson[]> {
   try { const raw = await AsyncStorage.getItem(KEY); return raw ? toShabads(JSON.parse(raw)) : []; } catch { return []; }
 }
 
-export function useShabads(): ShabadsState {
+// retry: Try again after a failed ask (a failed ask is never kept, so it really asks the server again).
+export function useShabads(): ShabadsState & { retry: () => void } {
   const on = useContent().on('harmonium_shabads');
   const [st, setSt] = useState<ShabadsState>(() => (last ? { state: 'ready', lessons: last } : { state: 'loading', lessons: [] }));
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
   useEffect(() => {
     if (!on) { setSt({ state: 'off', lessons: [] }); return; }
     let live = true;
+    if (attempt) setSt((s) => (s.lessons.length ? s : { state: 'loading', lessons: [] }));
     load().then((lessons) => { if (live) setSt({ state: 'ready', lessons }); })
       .catch(async () => { const kept = last ?? (await saved()); if (live) setSt({ state: 'offline', lessons: kept }); });
     return () => { live = false; };
-  }, [on]);
-  return st;
+  }, [on, attempt]);
+  return { ...st, retry };
 }

@@ -29,6 +29,8 @@ function Gurdwaras() {
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS);
   // Where the last search was centred. Kept in memory for this visit only, never saved.
   const search = useRef<Search | null>(null);
+  // The last search asked for (a place and radius, or a city), so a failed or cancelled one has its own Try again.
+  const again = useRef<(() => void) | null>(null);
   const [places, setPlaces] = useState<Place[] | null>(null);
   const [shownFor, setShownFor] = useState('');
   const [busy, setBusy] = useState('');
@@ -59,6 +61,7 @@ function Gurdwaras() {
   // included), so "up to a minute" on the screen holds.
   const run = async (s: Search, km: number, ctl = newJob(), deadline = startClock()) => {
     search.current = s;
+    again.current = () => run(s, km);
     setBusy('Searching OpenStreetMap…'); setError('');
     try {
       const list = await findGurdwaras(s.origin, km, { onStatus: setBusy, signal: ctl.signal, deadline });
@@ -103,6 +106,7 @@ function Gurdwaras() {
     if (busy) return;
     if (!city.trim()) { setCityNote('Type the name of a city or town first, for example Southall or Amritsar.'); return; }
     setBusy('Looking up the place…'); setError('');
+    again.current = searchCity;
     const ctl = newJob();
     const deadline = startClock();
     try {
@@ -195,6 +199,8 @@ function Gurdwaras() {
         <Card tone="sand" accessibilityLabel={error}>
           <P>{error}</P>
           {saved && places === null ? <P muted style={{ marginTop: 6 }}>Your saved results are shown below.</P> : null}
+          {/* The same search again (the place or city and radius last asked for), right where the message is. */}
+          {again.current && !busy ? <Button title="Try again" tone="ghost" icon="refresh" onPress={() => { again.current?.(); }} style={{ marginTop: 10 }} /> : null}
         </Card>
       ) : null}
 

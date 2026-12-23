@@ -21,7 +21,7 @@ export default function ShabadsScreen() {
 function Shabads() {
   const t = useTheme();
   const on = useContent().on('harmonium_shabads');
-  const { state, lessons } = useShabads();
+  const { state, lessons, retry } = useShabads();
   const { state: h } = useHarmonium();
   const { x } = useFeel();
   const look = useLook(x);
@@ -34,7 +34,8 @@ function Shabads() {
       <Screen wide>
         {title}
         <StateNote art={LearnPhatti} kind={state === 'offline' ? 'offline' : 'empty'}
-          body={state === 'offline' ? 'The shabads cannot be reached right now. Try again when you are online.' : 'No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves.'} />
+          body={state === 'offline' ? 'The shabads cannot be reached right now. Connect to the internet, then tap Try again.' : 'No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves.'}
+          action={state === 'offline' ? 'Try again' : undefined} onAction={state === 'offline' ? retry : undefined} />
       </Screen>
     );
   }

@@ -67,6 +67,7 @@ export const LABELS = {
     offline: 'You are offline. The saved list is shown.',
     off: 'The Kirtan library is not switched on in this version of the app.',
     error: 'The list could not be loaded. Please try again later.',
+    retry: 'Try again',
     loading: 'Loading…',
     opensNote: 'Opens on the source’s own website.',
     creditNote: 'Each recording is credited to its source. We are not affiliated with them.',
@@ -103,6 +104,7 @@ export const LABELS = {
     offline: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਸੰਭਾਲੀ ਸੂਚੀ ਵਿਖਾਈ ਗਈ ਹੈ।',
     off: 'ਇਸ ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।',
     error: 'ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', // needs-review (Punjabi): the same words as the Granths screens' Try again (src/sources/strings.ts)
     loading: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
     opensNote: 'ਸਰੋਤ ਦੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
     creditNote: 'ਹਰ ਰਿਕਾਰਡਿੰਗ ਉਸ ਦੇ ਸਰੋਤ ਦੇ ਨਾਂ ਨਾਲ ਹੈ। ਸਾਡਾ ਉਹਨਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ।',
@@ -139,6 +141,7 @@ export const LABELS = {
     offline: 'आप ऑफ़लाइन हैं। सहेजी गई सूची दिखाई गई है।',
     off: 'इस ऐप में कीर्तन लाइब्रेरी अभी चालू नहीं है।',
     error: 'सूची नहीं खुल सकी। कृपया बाद में फिर कोशिश करें।',
+    retry: 'फिर कोशिश करें', // needs-review (Hindi): the same words as the Granths screens' Try again (src/sources/strings.ts)
     loading: 'खुल रहा है…',
     opensNote: 'स्रोत की अपनी वेबसाइट पर खुलता है।',
     creditNote: 'हर रिकॉर्डिंग उसके स्रोत के नाम के साथ है। हमारा उनसे कोई संबंध नहीं।',
