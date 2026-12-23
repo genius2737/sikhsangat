@@ -53,11 +53,13 @@ function Home() {
   if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
   const lead = path.lead;
 
-  // First open: who is learning?
+  // First open: who is learning? Learn's search (lessons and words, the same for every age) is here too, so
+  // "See all in Learn" from the Search screen (/learn?q=) shows its words before a learner is chosen.
   if (!state.age) {
     return (
       <Screen>
         <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
+        <LearnSearch />
         <Opener art={LearnPhatti} width={260} />
         <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
         <LHeading x={x}>Who is learning?</LHeading>
