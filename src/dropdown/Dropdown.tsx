@@ -1,0 +1,203 @@
+// The one drop-down box for a long list of choices (ragis, reciters, cities, raags, sources, categories ...).
+// A closed box shows the current choice; a tap opens the list directly under it (above it when there is no room), with a
+// search box when there are more than 8 choices, the current choice marked, 44 px rows, and closes on a tap outside, on
+// Escape, on the Android back button or on a choice. Keys: arrows, Home, End, Enter, Escape; a screen reader hears the box
+// as a collapsed or expanded button and each row as selected or not. Text goes in a TextBox (the app's keyboard).
+// Screens pass the same choices they showed as chips; what a choice does stays in the screen's onChange.
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Modal, Platform, Pressable, StyleProp, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Icon } from '@/art/Icon';
+import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
+import { useAppLang } from '@/onboarding/store';
+import { MIN_TOUCH, radius, shadow, typo, useTheme } from '@/ui';
+import { Choice, filterChoices, moveLit, needsSearch, placeList, ROW_HEIGHT, shownLabel } from './logic';
+
+export type { Choice };
+
+// Punjabi and Hindi: native reader check pending (job 80).
+const WORDS = {
+  search: { en: 'Search', pa: 'ਖੋਜੋ', hi: 'खोजें' },
+  none: { en: 'Nothing matches', pa: 'ਕੋਈ ਮੇਲ ਨਹੀਂ', hi: 'कोई मेल नहीं' },
+  close: { en: 'Close the list', pa: 'ਸੂਚੀ ਬੰਦ ਕਰੋ', hi: 'सूची बंद करें' },
+  current: { en: 'current choice', pa: 'ਮੌਜੂਦਾ ਚੋਣ', hi: 'वर्तमान चुनाव' },
+};
+const SEARCH_BOX = 56;
+
+type Props<V extends string | number> = {
+  label: string; // what is being chosen ("Ragi"): a small caption in the box and the screen reader's name for it
+  value: V | null | undefined;
+  choices: Choice<V>[];
+  onChange: (value: V) => void;
+  placeholder?: string; // shown while nothing is chosen
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  searchable?: boolean; // default: more than 8 choices
+  testID?: string;
+};
+
+export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, testID }: Props<V>) {
+  const t = useTheme();
+  const lang = useAppLang();
+  const win = useWindowDimensions();
+  const box = useRef<View>(null);
+  const [rect, setRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const [query, setQuery] = useState('');
+  const [lit, setLit] = useState(-1);
+  const rows = useRef(new Map<number, any>());
+  const list = useRef<FlatList<Choice<V>>>(null);
+  const open = rect !== null;
+  const withSearch = searchable ?? needsSearch(choices.length);
+  const shown = useMemo(() => filterChoices(choices, query), [choices, query]);
+  const pick = placeholder ?? label;
+  const closed = shownLabel(choices, value, pick);
+  const isWeb = Platform.OS === 'web';
+
+  const close = useCallback((back = true) => {
+    setRect(null); setQuery(''); setLit(-1);
+    if (back && isWeb) setTimeout(() => (box.current as any)?.focus?.(), 0);
+  }, [isWeb]);
+  const show = useCallback(() => {
+    if (disabled) return;
+    box.current?.measureInWindow((x, y, width, height) => {
+      setRect({ x, y, width, height });
+      const at = choices.findIndex((c) => c.value === value);
+      setLit(at);
+    });
+  }, [choices, disabled, value]);
+  const choose = useCallback((c: Choice<V>) => { close(); onChange(c.value); }, [close, onChange]);
+
+  // The list opens on the current choice.
+  const startAt = useMemo(() => Math.max(0, shown.findIndex((c) => c.value === value)), [shown, value]);
+  useEffect(() => {
+    if (!open) return;
+    if (!withSearch && isWeb && lit >= 0) setTimeout(() => rows.current.get(lit)?.focus?.(), 30);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const press = (key: string) => {
+    if (key === 'Escape') { close(); return true; }
+    if (key === 'Enter') { if (withSearch && lit >= 0 && shown[lit]) { choose(shown[lit]); return true; } return false; }
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(key)) {
+      const next = moveLit(lit, key, shown.length);
+      setLit(next);
+      if (next >= 0) {
+        list.current?.scrollToIndex({ index: next, viewPosition: 0.5, animated: false });
+        if (!withSearch && isWeb) setTimeout(() => rows.current.get(next)?.focus?.(), 0);
+      }
+      return true;
+    }
+    return false;
+  };
+  const webKeys = isWeb ? {
+    onKeyDown: (e: any) => { if (e.nativeEvent?.key && press(e.nativeEvent.key)) { e.preventDefault?.(); e.stopPropagation?.(); } },
+  } : {};
+
+  const place = rect ? placeList(rect, win.height, Math.max(1, shown.length) * ROW_HEIGHT, withSearch ? SEARCH_BOX : 0) : null;
+  const width = rect ? Math.min(win.width - 24, Math.max(rect.width, 240)) : 0;
+  const left = rect ? Math.max(12, Math.min(rect.x, win.width - 12 - width)) : 0;
+  const boxProps: any = isWeb
+    ? { 'aria-haspopup': 'listbox', 'aria-expanded': open, onKeyDown: (e: any) => { const k = e.nativeEvent?.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault?.(); show(); } } }
+    : {};
+
+  return (
+    <View style={style}>
+      <Pressable
+        ref={box}
+        testID={testID}
+        onPress={() => (open ? close() : show())}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${closed}`}
+        accessibilityState={{ expanded: open, disabled: !!disabled }}
+        {...boxProps}
+        style={({ pressed }) => ({
+          minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 4,
+          borderRadius: radius.field, borderWidth: 1, borderColor: open ? t.primary : t.line, backgroundColor: t.card,
+          opacity: disabled ? 0.55 : 1, ...(pressed ? { backgroundColor: t.sand } : null),
+        })}
+      >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {value != null && placeholder === undefined ? <Text numberOfLines={1} style={[typo('small', label), { color: t.sub }]}>{label}</Text> : null}
+          <Text numberOfLines={1} style={[typo('bodyStrong', closed), { color: value != null ? t.ink : t.sub }]}>{closed}</Text>
+        </View>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color={t.icon} />
+      </Pressable>
+
+      {open && place ? (
+        <Modal transparent visible animationType="none" onRequestClose={() => close()} statusBarTranslucent>
+          <KeyboardArea style={{ flex: 1 }}>
+            <Pressable
+              onPress={() => close()}
+              accessibilityRole="button"
+              accessibilityLabel={WORDS.close[lang] ?? WORDS.close.en}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+            />
+            <View
+              {...(isWeb ? ({ role: 'listbox', 'aria-label': label } as any) : null)}
+              {...webKeys}
+              style={[{
+                position: 'absolute', left, top: place.top, width, maxHeight: place.maxHeight, backgroundColor: t.card,
+                borderRadius: radius.field, borderWidth: 1, borderColor: t.line, overflow: 'hidden',
+              }, shadow as any]}
+            >
+              {withSearch ? (
+                <View style={{ height: SEARCH_BOX, padding: 6, borderBottomWidth: 1, borderBottomColor: t.line }}>
+                  <TextBox
+                    value={query}
+                    onChangeText={(q) => { setQuery(q); setLit(q.trim() ? 0 : Math.max(0, choices.findIndex((c) => c.value === value))); }}
+                    placeholder={WORDS.search[lang] ?? WORDS.search.en}
+                    accessibilityLabel={`${WORDS.search[lang] ?? WORDS.search.en}: ${label}`}
+                    autoFocus={isWeb}
+                    autoCorrect={false}
+                    returnKeyType="done"
+                    onSubmitEditing={() => { if (!isWeb && shown[lit < 0 ? 0 : lit]) choose(shown[lit < 0 ? 0 : lit]); }}
+                    placeholderTextColor={t.sub}
+                    style={[{ flex: 1, minHeight: 40, paddingHorizontal: 10, borderRadius: radius.field, backgroundColor: t.bg, color: t.ink }, typo('body', query)]}
+                  />
+                </View>
+              ) : null}
+              {shown.length === 0 ? (
+                <View style={{ height: ROW_HEIGHT, justifyContent: 'center', paddingHorizontal: 14 }}>
+                  <Text style={[typo('body'), { color: t.sub }]}>{WORDS.none[lang] ?? WORDS.none.en}</Text>
+                </View>
+              ) : (
+                <FlatList
+                  ref={list}
+                  data={shown}
+                  keyExtractor={(c) => String(c.value)}
+                  keyboardShouldPersistTaps="handled"
+                  getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
+                  initialScrollIndex={query ? undefined : Math.min(startAt, Math.max(0, shown.length - 1))}
+                  onScrollToIndexFailed={() => {}}
+                  renderItem={({ item, index }) => {
+                    const on = item.value === value;
+                    const lighter = index === lit;
+                    const state: any = isWeb
+                      ? { role: 'option', 'aria-selected': on }
+                      : { accessibilityRole: 'radio', accessibilityState: { checked: on, selected: on } };
+                    return (
+                      <Pressable
+                        ref={(r) => { if (r) rows.current.set(index, r); else rows.current.delete(index); }}
+                        onPress={() => choose(item)}
+                        accessibilityLabel={item.detail ? `${item.label}, ${item.detail}${on ? ', ' + (WORDS.current[lang] ?? WORDS.current.en) : ''}` : on ? `${item.label}, ${WORDS.current[lang] ?? WORDS.current.en}` : item.label}
+                        {...state}
+                        style={({ pressed }) => ({
+                          height: ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14,
+                          backgroundColor: on ? t.sand : lighter || pressed ? t.mint : 'transparent',
+                        })}
+                      >
+                        <Text numberOfLines={1} style={[typo(on ? 'bodyStrong' : 'body', item.label), { flex: 1, color: t.ink }]}>{item.label}</Text>
+                        {item.detail ? <Text numberOfLines={1} style={[typo('small', item.detail), { color: t.sub, maxWidth: '40%' }]}>{item.detail}</Text> : null}
+                        {on ? <Icon name="checkmark" size={20} color={t.primary} /> : <View style={{ width: 20 }} />}
+                      </Pressable>
+                    );
+                  }}
+                />
+              )}
+            </View>
+          </KeyboardArea>
+        </Modal>
+      ) : null}
+    </View>
+  );
+}

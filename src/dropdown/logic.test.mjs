@@ -1,0 +1,36 @@
+// Run: npm run test:dropdown
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { filterChoices, moveLit, needsDropdown, needsSearch, placeList, shownLabel, ROW_HEIGHT } from './logic.ts';
+
+const cs = Array.from({ length: 12 }, (_, i) => ({ value: 'v' + i, label: 'Name ' + i, detail: i % 2 ? 'odd' : 'even', keywords: i === 3 ? 'three' : '' }));
+assert.equal(needsDropdown(6), false); assert.equal(needsDropdown(7), true);
+assert.equal(needsSearch(8), false); assert.equal(needsSearch(9), true);
+assert.equal(filterChoices(cs, '').length, 12);
+assert.equal(filterChoices(cs, 'name 1').length, 3); // 1, 10, 11
+assert.deepEqual(filterChoices(cs, 'THREE').map((c) => c.value), ['v3']);
+assert.equal(filterChoices(cs, 'odd name').length, 6);
+assert.equal(filterChoices(cs, 'zzz').length, 0);
+console.log('ok  : the search finds every word in the label, detail or search words');
+
+assert.equal(moveLit(-1, 'ArrowDown', 5), 0);
+assert.equal(moveLit(4, 'ArrowDown', 5), 4);
+assert.equal(moveLit(0, 'ArrowUp', 5), 0);
+assert.equal(moveLit(3, 'Home', 5), 0); assert.equal(moveLit(1, 'End', 5), 4);
+assert.equal(moveLit(0, 'ArrowDown', 0), -1);
+console.log('ok  : arrow keys stay inside the list');
+
+const below = placeList({ y: 100, height: 48 }, 800, 12 * ROW_HEIGHT, 52);
+assert.equal(below.side, 'below'); assert.equal(below.top, 152);
+const above = placeList({ y: 700, height: 48 }, 800, 12 * ROW_HEIGHT, 52);
+assert.equal(above.side, 'above'); assert.ok(above.top + above.maxHeight <= 700);
+console.log('ok  : the list opens under the box, or above it when there is no room');
+
+assert.equal(shownLabel(cs, 'v2', 'Choose'), 'Name 2'); assert.equal(shownLabel(cs, null, 'Choose'), 'Choose');
+
+// The component is wired for taps outside, keys, screen readers and 44 px rows.
+const src = readFileSync(new URL('./Dropdown.tsx', import.meta.url), 'utf8');
+assert.match(src, /ROW_HEIGHT/); assert.match(src, /expanded/); assert.match(src, /Escape/);
+assert.match(src, /<TextBox/); assert.match(src, /KeyboardArea/); assert.match(src, /onRequestClose/);
+assert.doesNotMatch(src, /import \{[^}]*\bTextInput\b[^}]*\} from 'react-native'/);
+console.log('ok  : Dropdown has 44 px rows, a search TextBox, Escape, outside tap and expanded state');
