@@ -280,6 +280,34 @@ export const LEARN_AREA: Record<string, Words> = {
     'Remove from shortlist': { pa: 'ਪਸੰਦ ਦੀ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾਓ', hi: 'पसंद की सूची से हटाएँ' },
     'Add to shortlist': { pa: 'ਪਸੰਦ ਦੀ ਸੂਚੀ ਵਿੱਚ ਜੋੜੋ', hi: 'पसंद की सूची में जोड़ें' },
   },
+  // Sikh personalities and martyrs (app/personalities.tsx): a person's name, years and page are never changed.
+  'app/personalities.tsx': {
+    'Personalities and martyrs': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'व्यक्तित्व और शहीद' },
+    'Short pages in our own words, with the sources the facts were checked in.': { pa: 'ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਛੋਟੇ ਪੰਨੇ, ਉਹਨਾਂ ਸਰੋਤਾਂ ਸਮੇਤ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਤੱਥ ਪਰਖੇ ਗਏ।', hi: 'हमारे अपने शब्दों में छोटे पेज, उन स्रोतों सहित जिनमें तथ्य जाँचे गए।' },
+    'Search names': { pa: 'ਨਾਮ ਖੋਜੋ', hi: 'नाम खोजें' },
+    'Search personalities and martyrs': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ ਖੋਜੋ', hi: 'व्यक्तित्व और शहीद खोजें' },
+    'Read the page': { pa: 'ਪੰਨਾ ਪੜ੍ਹੋ', hi: 'पेज पढ़ें' },
+    'Hide the page': { pa: 'ਪੰਨਾ ਲੁਕਾਓ', hi: 'पेज छिपाएँ' },
+    'Nothing matches. Try another word.': { pa: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਅਜ਼ਮਾਓ।', hi: 'कुछ नहीं मिला। कोई और शब्द आज़माएँ।' },
+    'Nothing has been published here yet. Please check back soon.': { pa: 'ਇੱਥੇ ਅਜੇ ਕੁਝ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਇਆ। ਕਿਰਪਾ ਕਰਕੇ ਜਲਦੀ ਫਿਰ ਵੇਖੋ।', hi: 'यहाँ अभी कुछ प्रकाशित नहीं हुआ है। कृपया जल्दी फिर देखें।' },
+  },
+  // Historical Gurdwaras (app/historic-gurdwaras.tsx): a Gurdwara's name, place and history are never changed.
+  'app/historic-gurdwaras.tsx': {
+    'Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.': { pa: 'ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖ ਇਤਿਹਾਸ ਨਾਲ ਜੁੜੇ ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਗੁਰਦੁਆਰੇ, ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ।', hi: 'गुरु साहिबान और सिख इतिहास से जुड़े भारत और पाकिस्तान के गुरुद्वारे, हमारे अपने शब्दों में।' },
+    'Search by name, place or Guru': { pa: 'ਨਾਮ, ਥਾਂ ਜਾਂ ਗੁਰੂ ਨਾਲ ਖੋਜੋ', hi: 'नाम, जगह या गुरु से खोजें' },
+    'Search historical gurdwaras': { pa: 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਖੋਜੋ', hi: 'ऐतिहासिक गुरुद्वारे खोजें' },
+    'India': { pa: 'ਭਾਰਤ', hi: 'भारत' },
+    'Pakistan': { pa: 'ਪਾਕਿਸਤਾਨ', hi: 'पाकिस्तान' },
+    'All countries': { pa: 'ਸਾਰੇ ਦੇਸ਼', hi: 'सभी देश' },
+    'The Panj Takht': { pa: 'ਪੰਜ ਤਖ਼ਤ', hi: 'पाँच तख़्त' },
+    'Gurdwaras in {country}': { pa: '{country} ਦੇ ਗੁਰਦੁਆਰੇ', hi: '{country} के गुरुद्वारे' },
+    '1 gurdwara': { pa: '1 ਗੁਰਦੁਆਰਾ', hi: '1 गुरुद्वारा' },
+    '{n} gurdwaras': { pa: '{n} ਗੁਰਦੁਆਰੇ', hi: '{n} गुरुद्वारे' },
+    'Maps: © OpenStreetMap contributors.': { pa: 'ਨਕਸ਼ੇ: © OpenStreetMap ਯੋਗਦਾਨੀ।', hi: 'नक्शे: © OpenStreetMap योगदानकर्ता।' },
+    'Show its history': { pa: 'ਇਸ ਦਾ ਇਤਿਹਾਸ ਵੇਖੋ', hi: 'इसका इतिहास देखें' },
+    'Hide its history': { pa: 'ਇਸ ਦਾ ਇਤਿਹਾਸ ਲੁਕਾਓ', hi: 'इसका इतिहास छिपाएँ' },
+    'Map of {name}, shown in the app': { pa: '{name} ਦਾ ਨਕਸ਼ਾ, ਐਪ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ', hi: '{name} का नक्शा, ऐप में दिखाया गया' },
+  },
   // Sikh History folder (app/history.tsx): the four cards of our own pages
   'app/history.tsx': {
     'About Sikhism': { pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' },

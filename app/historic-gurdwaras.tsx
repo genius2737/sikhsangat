@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Button, GText, P, Pill, type, useTheme } from '@/ui';
+import { Button, GText, P, Pill, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
@@ -20,6 +21,7 @@ import { TEXT_OF } from '@/search/scopes';
 // Panj Takht (feat_panj_takht, off by default): one more chip that gathers the five Takht entries already in the list.
 export default function HistoricGurdwaras() {
   const t = useTheme();
+  const ct = useChrome();
   const { content, on } = useContent();
   const three = on('keypads');
   const takhtOn = on('panj_takht');
@@ -48,21 +50,23 @@ export default function HistoricGurdwaras() {
   }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   const old = useMemo(() => searchAny(three, q, (s) => historicIn(all, s, group, takhtOn)), [three, all, q, group, takhtOn]);
   const list = scoped.on ? scoped.shown : old;
+  const countLine = list.length === 1 ? ct('1 gurdwara') : ct('{n} gurdwaras', { n: list.length });
+  const mapsCredit = ct('Maps: © OpenStreetMap contributors.');
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Historical Gurdwaras' }} />
-      <P muted style={{ marginBottom: 12 }}>Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.</P>
-      <ReviewGate flag={FLAG.historic} name="Historical Gurdwaras">
+      <Stack.Screen options={{ title: ct('Historical Gurdwaras') }} />
+      <P muted style={{ marginBottom: 12 }}>{ct('Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.')}</P>
+      <ReviewGate flag={FLAG.historic} name={ct('Historical Gurdwaras')}>
         {scoped.on ? <ScopedBox scope="gurdwaras" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? list.length : null} /> : (
-          <SearchField value={q} onChangeText={setQ} placeholder="Search by name, place or Guru" accessibilityLabel="Search historical gurdwaras" style={{ marginBottom: 12 }} />
+          <SearchField value={q} onChangeText={setQ} placeholder={ct('Search by name, place or Guru')} accessibilityLabel={ct('Search historical gurdwaras')} style={{ marginBottom: 12 }} />
         )}
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-          {groups.map((c) => <Pill key={c} label={c} active={group === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? 'All countries' : c === PANJ_TAKHT ? 'The Panj Takht' : `Gurdwaras in ${c}`} />)}
+          {groups.map((c) => <Pill key={c} label={c === 'All' || c === 'India' || c === 'Pakistan' ? ct(c) : c} active={group === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? ct('All countries') : c === PANJ_TAKHT ? ct('The Panj Takht') : ct('Gurdwaras in {country}', { country: c === 'India' || c === 'Pakistan' ? ct(c) : c })} />)}
         </View>
-        <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{list.length === 1 ? '1 gurdwara' : `${list.length} gurdwaras`}</Text>
+        <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 8 }]}>{countLine}</Text>
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
-        {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
-        <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>Maps: © OpenStreetMap contributors.</Text>
+        {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? ct('Nothing matches. Try another word.') : ct('Nothing has been published here yet. Please check back soon.')} />}
+        <Text style={[typo('small', mapsCredit), { color: t.sub, marginTop: 8 }]}>{mapsCredit}</Text>
       </ReviewGate>
     </ScrollView>
   );
@@ -70,9 +74,10 @@ export default function HistoricGurdwaras() {
 
 function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
-      <EntryRow label={`${g.name}, ${g.place}, ${g.country}. ${open ? 'Hide' : 'Show'} its history`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
+      <EntryRow label={`${g.name}, ${g.place}, ${g.country}. ${open ? ct('Hide its history') : ct('Show its history')}`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
         <Text style={[type.heading, { color: t.ink }]}>{g.name}</Text>
         {g.gurmukhi ? <GText size={16}>{g.gurmukhi}</GText> : null}
         <Text style={[type.small, { color: t.sub }]}>{[`${g.place} · ${g.country}`, g.guru].filter(Boolean).join(' · ')}</Text>
@@ -81,7 +86,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
         <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
           {paragraphs(g.history).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}
           {g.lat !== null && g.lon !== null ? (
-            <Button title="Map" icon="map-outline" tone="ghost" accessibilityLabel={`Map of ${g.name}, shown in the app`}
+            <Button title={ct('Map')} icon="map-outline" tone="ghost" accessibilityLabel={ct('Map of {name}, shown in the app', { name: g.name })}
               onPress={() => openLink(mapPage(g.lat as number, g.lon as number), { title: g.name, source: 'OpenStreetMap' })} />
           ) : null}
           <Sources list={g.sources} />
