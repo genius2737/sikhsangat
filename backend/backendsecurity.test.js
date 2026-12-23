@@ -23,6 +23,14 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   let threw = false; try { A.writeAtomic(f, JSON.stringify({ a: 3 })); } catch { threw = true; } finally { fs.renameSync = real; }
   ok(threw && JSON.parse(fs.readFileSync(f, 'utf8')).a === 2, 'writeAtomic: a failed write leaves the old file whole');
   ok(fs.readdirSync(d).join() === 'x.json', 'writeAtomic: a failed write removes its temporary file');
+  // Windows: the target is held open for a moment by another program (EPERM), as seen in an npm test run on Windows.
+  let tries = 0;
+  fs.renameSync = (...a) => { if (++tries <= 2) throw Object.assign(new Error('held open'), { code: 'EPERM' }); return real(...a); };
+  let busyErr = null; try { A.writeAtomic(f, JSON.stringify({ a: 4 })); } catch (e) { busyErr = e; } finally { fs.renameSync = real; }
+  ok(!busyErr && tries === 3 && JSON.parse(fs.readFileSync(f, 'utf8')).a === 4 && fs.readdirSync(d).join() === 'x.json', `writeAtomic: a rename refused for a moment (EPERM) is tried again and the save goes through (${tries} tries${busyErr ? ', ' + busyErr.code : ''})`);
+  fs.renameSync = () => { throw Object.assign(new Error('held open'), { code: 'EBUSY' }); };
+  busyErr = null; try { A.writeAtomic(f, JSON.stringify({ a: 5 })); } catch (e) { busyErr = e; } finally { fs.renameSync = real; }
+  ok(busyErr && busyErr.code === 'EBUSY' && JSON.parse(fs.readFileSync(f, 'utf8')).a === 4 && fs.readdirSync(d).join() === 'x.json', 'writeAtomic: a rename that stays refused gives up, keeps the old file whole and removes its temporary file');
   A.writeVersion(d);
   ok(typeof JSON.parse(fs.readFileSync(path.join(d, 'version.json'), 'utf8')).version === 'number', 'writeVersion: version.json holds a number');
   // No direct writes of the shared data files remain in the server and the modules that write beside it.
@@ -150,6 +158,18 @@ const rawGet = (p) => new Promise((resolve) => {
   ok(r.s === 500 && !/secret-looking|Unexpected|JSON|position|sakhis\.json|ss-security/i.test(r.text), `a damaged data file answers a plain 500 (got ${r.s} ${r.text.slice(0, 100)})`);
   ok(/GET \/api\/sakhis failed/.test(logs), 'the details of the fault go to the server log');
   r = await j('GET', '/api/version'); ok(r.s === 200, 'the server is still up after the fault');
+
+  // A fault inside the accounts module (here: a file named "progress" where its folder should be) is a plain 500 too.
+  // accounts.js caught its own errors and showed e.message, which named the data folder.
+  {
+    const cfg = (await j('GET', '/api/admin/config', null, t2)).j;
+    await j('PUT', '/api/admin/config', { ...cfg, feat_accounts: 'on', feat_points: 'on' }, t2);
+    fs.writeFileSync(path.join(dir, 'progress'), 'not a folder');
+    const su = await j('POST', '/api/account/signup', { username: 'fault-test', password: 'fault-test-password' });
+    const sy = await j('POST', '/api/account/sync', { progress: {}, base: {} }, su.j.token);
+    ok(su.s === 201 && sy.s === 500 && !/progress|ss-security|EEXIST|ENOTDIR|mkdir/i.test(sy.text), `a file error in Save my progress online answers a plain 500 (got ${sy.s} ${sy.text.slice(0, 100)})`);
+    ok(/\/api\/account\/sync failed/.test(logs), 'its details go to the server log');
+  }
 
   srv.kill();
   if (fail) { console.error('SECURITY TESTS FAILED'); process.exit(1); }

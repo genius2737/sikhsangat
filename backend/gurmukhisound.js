@@ -239,26 +239,30 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
       const name = plain(b.name);
       if (name.length < 2) throw fieldError('name', 'Write the name of the person who will record (it is shown as the speaker).');
       if (name.length > 80) throw fieldError('name', 'Keep the name under 80 characters.');
-      if (list.filter((x) => !x.revoked).length >= MAX_RECORDERS) throw fieldError('name', `At most ${MAX_RECORDERS} recorder codes. Take one back first.`);
+      // The list as it is now: a code taken back while this body was arriving must stay taken back.
+      const now = readRecorders();
+      if (now.filter((x) => !x.revoked).length >= MAX_RECORDERS) throw fieldError('name', `At most ${MAX_RECORDERS} recorder codes. Take one back first.`);
       const code = newCode();
       const rec = { id: 'r' + crypto.randomBytes(4).toString('hex'), name, hash: hashCode(code), canPublish: b.canPublish === true, created: new Date().toISOString(), lastUsed: '', revoked: false };
-      writeRecorders([...list, rec]);
+      writeRecorders([...now, rec]);
       return send(res, 200, { ok: true, recorder: view(rec), code }, { 'Cache-Control': 'no-store' });
     }
-    const i = list.findIndex((x) => x.id === id);
-    if (i < 0) return send(res, 404, { error: 'No such recorder' });
+    if (list.findIndex((x) => x.id === id) < 0) return send(res, 404, { error: 'No such recorder' });
     if (req.method === 'POST' && parts.length === 5) {
       const b = await body(req, 2000);
-      const next = { ...list[i] };
+      // Read again now that the body is here, so another change made meanwhile (a code taken back) is not written over.
+      const fresh = readRecorders();
+      const i = fresh.findIndex((x) => x.id === id);
+      if (i < 0) return send(res, 404, { error: 'No such recorder' });
+      const next = { ...fresh[i] };
       if (typeof b.canPublish === 'boolean') next.canPublish = b.canPublish;
       if (typeof b.revoked === 'boolean') next.revoked = b.revoked;
-      list[i] = next;
-      writeRecorders(list);
+      fresh[i] = next;
+      writeRecorders(fresh);
       return send(res, 200, { ok: true, recorder: view(next) });
     }
     if (req.method === 'DELETE' && parts.length === 5) {
-      list.splice(i, 1);
-      writeRecorders(list);
+      writeRecorders(list.filter((x) => x.id !== id));
       return send(res, 200, { ok: true });
     }
     return send(res, 404, { error: 'not found' });
@@ -316,11 +320,15 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     }
     if (parts.length === 5 && parts[4] === 'approve' && req.method === 'POST') {
       const b = await body(req, 2000);
-      if (!clips[sub]) throw fieldError('approved', 'Upload a recording first.');
+      // The index as it is now: a recording sent or taken out while this body was arriving is kept as it is.
+      const now = read();
+      if (!now[sub]) throw fieldError('approved', 'Upload a recording first.');
       if (typeof b.approved !== 'boolean') throw fieldError('approved', 'Say approve or not.');
-      clips[sub] = { ...clips[sub], status: b.approved ? 'approved' : 'pending' };
-      write(clips);
-      return send(res, 200, { ok: true, status: clips[sub].status });
+      // A new recording arrived meanwhile: the owner has not heard it, so it is not approved unheard.
+      if (clips[sub] && now[sub].file !== clips[sub].file) throw fieldError('approved', 'A new recording of this one has just arrived. Listen to it, then approve it.');
+      now[sub] = { ...now[sub], status: b.approved ? 'approved' : 'pending' };
+      write(now);
+      return send(res, 200, { ok: true, status: now[sub].status });
     }
     if (parts.length === 4 && req.method === 'DELETE') {
       if (!clips[sub]) return send(res, 404, { error: 'No recording' });

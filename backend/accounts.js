@@ -33,6 +33,7 @@ const path = require('path');
 const crypto = require('crypto');
 const progress = require('./progress');
 const sociallogin = require('./sociallogin');
+const httpError = require('./httperror');
 
 const FORMAT = 'sangat-saathi-accounts';
 const SESSION_MS = Number(process.env.ACCOUNT_SESSION_MS) > 0 ? Number(process.env.ACCOUNT_SESSION_MS) : 30 * 24 * 3600 * 1000; // 30 days
@@ -290,6 +291,9 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
         const { user } = who(req);
         if (!on()) return reply(403, { error: M.off, off: true });
         const b = await body(req, 8_000_000); // progress and base, each with learning progress, Saved and Simran at their limits
+        // Signed in still? The account may have been deleted (or signed out) while this large body was arriving; its
+        // progress file must not be written again after Delete account removed it.
+        if (who(req).user !== user) throw fieldError('token', M.signIn, 401);
         // Saved items and Simran are taken only while feat_sync_saved_simran is on; what the server already has is kept.
         // skipped tells the phone which of them were not taken, so it leaves its own copy of those as it is.
         const skipped = [], tooBig = [];
@@ -336,7 +340,11 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
       }
       return reply(404, { error: 'not found' });
     } catch (e) {
-      return reply(e.status || 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}), ...(e.expired ? { expired: true } : {}) });
+      // Messages written for people are shown; a fault inside the server (a file error with its path, engine text)
+      // answers a plain 500 and goes to the log only (backend/httperror.js, docs/BACKEND-SECURITY.md).
+      const a = httpError.describe(e);
+      if (a.internal) console.error(`${req.method} /api/account/${parts.slice(2).join('/').slice(0, 100)} failed:`, e && e.stack ? e.stack : e);
+      return reply(a.status, { ...a.body, ...(e && e.expired ? { expired: true } : {}) });
     }
   }
 

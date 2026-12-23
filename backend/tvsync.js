@@ -156,9 +156,10 @@ function routes({ dataDir, send, body, clientIp, keepMs }) {
       return send(res, 200, { ok: true, removed: n });
     }
     if (parts[3] !== 'lists') return send(res, 404, { error: 'not found' });
-    const c = db.codes[code];
+    let c = db.codes[code];
     if (req.method === 'POST' && !parts[4]) {
       const { name, lines, dropped } = cleanList(await body(req, 64_000));
+      c = db.codes[code]; // as it is now: the code may have been cleared while the body was arriving
       const now = Date.now();
       const same = c && c.lists.find((l) => l.name.toLowerCase() === name.toLowerCase());
       if (same) { Object.assign(same, { name, lines, updatedAt: now }); save(); return send(res, 200, { ...view(same), dropped, replaced: true }); }
@@ -168,10 +169,13 @@ function routes({ dataDir, send, body, clientIp, keepMs }) {
       (db.codes[code] ||= { lists: [] }).lists.push(l); save();
       return send(res, 201, { ...view(l), dropped, replaced: false });
     }
-    const l = c && parts[4] ? c.lists.find((x) => x.id === parts[4]) : null;
-    if (!l) return send(res, 404, { error: 'That list is not on this TV code (copies are kept for 30 days).' });
+    const findList = () => { c = db.codes[code]; return c && parts[4] ? c.lists.find((x) => x.id === parts[4]) : null; };
+    const notHere = { error: 'That list is not on this TV code (copies are kept for 30 days).' };
+    let l = findList();
+    if (!l) return send(res, 404, notHere);
     if (req.method === 'PUT') {
       const input = await body(req, 64_000);
+      if (!(l = findList())) return send(res, 404, notHere); // removed while the body was arriving
       const out = cleanList({ name: input.name == null ? l.name : input.name, lines: input.lines });
       if (out.name.toLowerCase() !== l.name.toLowerCase() && c.lists.some((x) => x !== l && x.name.toLowerCase() === out.name.toLowerCase())) throw fieldError('name', 'This TV already has a list with that name.');
       Object.assign(l, { name: out.name, lines: out.lines, updatedAt: Date.now() }); save();

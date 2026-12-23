@@ -15,6 +15,10 @@ ok(['http://localhost/', 'http://127.0.0.1/', 'http://10.1.2.3/', 'http://192.16
   .every((u) => /private network/.test(C.refuse(u))), 'links to this machine or a private network are refused');
 ok(C.refuse('https://play.sikhnet.com/radio/mixed') === '' && C.refuse('https://live.sgpc.net:8443/;') === '', 'public links may be checked');
 ok(C.isPrivateIp('::ffff:127.0.0.1') && !C.isPrivateIp('8.8.8.8'), 'mapped IPv6 loopback is private, a public address is not');
+// The same rule as framecheck: NAT64 and site-local addresses, and the benchmark range, used to pass here.
+ok(C.isPrivateIp('64:ff9b::7f00:1') && C.isPrivateIp('64:ff9b::10.0.0.1') && C.isPrivateIp('fec0::1') && C.isPrivateIp('198.18.0.1') && C.isPrivateIp('::ffff:7f00:1'),
+  'NAT64, site-local, benchmark and hex-mapped private addresses are private');
+ok(!C.isPrivateIp('2606:4700:4700::1111') && !C.isPrivateIp('1.1.1.1'), 'public IPv4 and IPv6 addresses are not private');
 ok(C.parseBody({ urls: [] }).error && C.parseBody({ urls: Array(11).fill('https://a/') }).error && C.parseBody({ urls: [5] }).error && C.parseBody({ urls: ['https://a/'] }).urls, 'the request body: 1 to 10 links');
 ok(C.describe({ status: 200, type: 'audio/mpeg; charset=x' }) === 'HTTP 200 · audio/mpeg' && C.describe({ status: 0, error: 'timed out' }) === 'no answer (timed out)', 'short words for the dashboard');
 

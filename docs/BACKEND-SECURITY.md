@@ -19,6 +19,30 @@ docs/DEPLOY.md.
 | 8 | **No `X-Content-Type-Options` on JSON answers.** Fonts, the dashboard and audio already had it. JSON answers did not. | Low | `send()` and `sendCached()` add `X-Content-Type-Options: nosniff`. |
 | 9 | **A short `ADMIN_PASSWORD` gave no warning.** Only the default `change-me` was warned about. | Low | Any password under 12 characters is warned about in the log at every start. It still works, because the owner chose it. |
 
+## Second review (23 Dec 2026): writes that wait for a body
+
+An independent pass over the same code, with every test run again. Each fix below has a check that failed on the
+old code and passes now: `backend/racewrites.test.js` (new, part of `npm test`), `backend/backendsecurity.test.js`
+and `backend/linkcheck.test.js`.
+
+| # | Problem | Severity | Fix |
+|---|---------|----------|-----|
+| 10 | **Lost updates.** Many routes read what was stored, then waited for the request body, then saved. Anything saved by another request while that body was still arriving was written over: a row added to a content list at the same time disappeared, a deleted row came back, a settings change was undone by a Review queue switch, a Kirtan Pothi link change was lost (`review(links.read(), await body)` reads the file before the body arrives). A recorder code taken back could become valid again when another code was changed or made at the same moment. | Medium | Each route now reads the stored data after the body has arrived: content lists (`/api/admin/:collection` POST and PUT), Review queue switch, Pothi links, Gurmukhi sound recorder codes and clip approval, News sources. |
+| 11 | **Changes landed on the wrong row.** The Feedback inbox and News (your own items and gallery captions) found the row's position before the body arrived. If another item was deleted meanwhile, the change went to the next item, or made a new item with no id. | Medium | The row is found again by its id after the body arrives; 404 if it is gone. Kirat edits and rejects, and TV list edits, also answer 404 now when the post or list was deleted meanwhile (before, they answered 200 although nothing was kept). |
+| 12 | **Data written back after Delete account.** A progress sync (up to 8 MB) or a points profile change that was still arriving when the person deleted their account wrote the progress file back, and the points change answered 400 with Node's internal message. | Medium | Both check that the account is still signed in once the body has arrived, and answer 401 if not. Nothing is written. |
+| 13 | **Clip approved unheard.** If a recorder sent a new recording while the owner's Approve was on its way, the old one was approved and the new one was lost. | Low | Approve now reads the index after the body. If the recording changed meanwhile, it asks the owner to listen to the new one first. |
+| 14 | **Wrong admin passwords could go uncounted.** When more than 10,000 addresses had tried to sign in, another sign-in could remove this address's entry while its body was arriving. The wrong password then caused a 500 and was counted neither per address nor in the overall limit. | Low | The wrong try is always counted. |
+| 15 | **Saves failed on Windows.** A rename over a file another program holds open for a moment (virus scanner, search indexer, backup) fails with `EPERM`. Seen in this review: a settings save answered 500 during `npm test` (adminaudit.test.js). | Medium (Windows) | `writeAtomic` tries such a rename again a few times (about 0.6 s in all) before giving up. The old file stays whole either way. Library settings, artist credits, title map and attached bani recordings now use `writeAtomic` too. |
+| 16 | **Accounts and points still leaked internal errors.** Fix 4 covered server.js, but accounts.js and pointsapi.js catch their own errors and answered `e.message`: a file error on Save my progress online showed the full path of the data folder (tested: `EEXIST: file already exists, mkdir 'C:\...\progress'`), and an engine error showed Node's text. | Medium | Both use `httperror.describe`: messages written for people are kept, anything else is a plain 500 and the stack goes to the log. The News and App structure admin routes still show such text, to the signed-in owner only. |
+| 17 | **Check link reached some private addresses.** The dashboard's Check link had its own, shorter list of private addresses, so NAT64 (`64:ff9b::`), site-local (`fec0::`) and 198.18.0.0/15 addresses were fetched. | Low (admin only) | It uses the frame check's `privateAddress`. |
+
+Checked in this pass and fine: admin token signing and expiry, sign-in limits, CORS with Bearer tokens, body size
+limits, JSON parse errors, `isCollection` own-key check, import validation, path checks on every file route (font,
+Sehaj, Amritvela, own kirtan copies, saved pages and pictures, TV page, Gurmukhi sound), push endpoints (known push
+services only), framecheck and pageaudio address checks (lookup inside the connection, redirects checked), account
+passwords (scrypt, timing-safe, separate limits for codes), the dashboard's HTML escaping (`esc()`) and its
+nonce-only script policy.
+
 ## Checked and fine as it is
 
 - **Admin sign-in limits**: at most 10 wrong passwords per address and 100 for everyone together in 15 minutes (`throttled()`). The address map is pruned. `X-Forwarded-For` is believed only with `TRUST_PROXY=1` and only from a private or local peer.
@@ -55,3 +79,13 @@ with and without this review's changes. Each now waits until its server answers 
 2. After deploying this change, look at the server log once for `DATA_DIR/.secret was empty or too short`. If it appears, the old key could have been used to forge tokens. Change `ADMIN_PASSWORD` too, to be safe.
 3. Watch the log for lines ending in `failed:` with a stack trace. Each one is an input the server does not check properly yet, and should be reported as a bug.
 4. Keep `TRUST_PROXY=1` only behind Caddy with `BACKEND_BIND=127.0.0.1` (docs/DEPLOY.md). Otherwise the sign-in limits can be dodged.
+5. (Second review) Other modules still save with their own `file.tmp` and rename: accounts, feedback, Kirat, points,
+   TV codes, Pothi, onboarding, ragi names, removed recordings, shabad notes, App structure, Ask usage, News, reminders,
+   Daily Hukamnama, Amritvela approvals. They are safe against a crash, but on a Windows server the same EPERM can make
+   a save fail with a 500 (nothing is lost; the person can try again). The Docker image (docs/DEPLOY.md) runs on Linux,
+   where this does not happen. Decide whether the Windows preview PC needs them moved to `writeAtomic` too.
+6. (Second review) News photos are still written in place (`news.js`, gallery upload), as noted above. A crash
+   mid-write leaves a broken photo that is listed. It is rare and only the owner uploads photos.
+7. (Second review) Many settings are read from disk on every request (`loadConfig()` several times per request, the
+   Library's settings, the hidden rows). This is correct, but it costs time on a busy server. Worth measuring once the
+   app has real traffic, before anything is changed.

@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const P = require('./points');
+const httpError = require('./httperror');
 // Bani names for the dashboard's weights table.
 const banis = (() => { try { return require('./search-banis.json').banis.map(({ id, gurmukhi, en, hi }) => ({ id, gurmukhi, en, hi })); } catch { return []; } })();
 
@@ -165,18 +166,24 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       if (req.method === 'POST' && what === 'events') {
         if (!calls.take(user.id)) throw err('rate', 'Too many requests. Please try again in a minute.', 429);
         const b = await body(req, 120_000);
+        // Signed in still? An account deleted while the body was arriving must not get a points file back.
+        if (who(req).user.id !== user.id) throw err('token', 'Sign in first.', 401);
         if (!b || !Array.isArray(b.events) || b.events.length > MAX_EVENTS_PER_CALL) throw err('events', `Send a list of at most ${MAX_EVENTS_PER_CALL} events.`);
         return reply(200, { ...addEvents(user.id, b.events), me: meView(user.id) });
       }
       if (req.method === 'PUT' && what === 'profile') {
+        const input = await body(req, 2000);
+        if (who(req).user.id !== user.id) throw err('token', 'Sign in first.', 401);
         const u = userOf(user.id);
-        u.profile = cleanProfile(await body(req, 2000), takenBy, user.id);
+        u.profile = cleanProfile(input, takenBy, user.id);
         saveUser(user.id);
         return reply(200, meView(user.id));
       }
       return reply(404, { error: 'not found' });
     } catch (e) {
-      return reply(e.status || 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
+      const x = httpError.describe(e); // engine and file errors: a plain 500, details to the log only
+      if (x.internal) console.error(`${req.method} /api/points failed:`, e && e.stack ? e.stack : e);
+      return reply(x.status, x.body);
     }
   }
 
@@ -236,7 +243,9 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       }
       return send(res, 404, { error: 'not found' });
     } catch (e) {
-      return send(res, e.status || 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
+      const x = httpError.describe(e);
+      if (x.internal) console.error(`${req.method} /api/admin/points failed:`, e && e.stack ? e.stack : e);
+      return send(res, x.status, x.body);
     }
   }
 

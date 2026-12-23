@@ -147,11 +147,16 @@ function routes({ dataDir, send, body, clientIp, config }) {
       res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="sangat-saathi-feedback-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       return res.end(toCsv(filterItems(items, q)));
     }
-    const i = parts[3] && !parts[4] ? items.findIndex((x) => x.id === parts[3]) : -1;
-    if (i < 0) return send(res, 404, { error: 'That feedback is not there (it may have been deleted).' });
+    const find = () => (parts[3] && !parts[4] ? items.findIndex((x) => x.id === parts[3]) : -1);
+    const gone = { error: 'That feedback is not there (it may have been deleted).' };
+    let i = find();
+    if (i < 0) return send(res, 404, gone);
     if (req.method === 'PUT') {
       const { status } = await body(req, 1000);
       if (!STATUS_IDS.includes(status)) throw fieldError('status', 'Status must be New, Seen or Done.');
+      // Found again by id: a message deleted or added while the body was arriving moves the others along the list.
+      i = find();
+      if (i < 0) return send(res, 404, gone);
       items[i] = { ...items[i], status }; save();
       return send(res, 200, items[i]);
     }

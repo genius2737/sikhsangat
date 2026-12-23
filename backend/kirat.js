@@ -397,7 +397,9 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       return reply(res, 201, { ok: true, message: THANKS, id, ownerKey });
     }
 
-    const post = state.posts.find((p) => p.id === parts[3]);
+    let post = state.posts.find((p) => p.id === parts[3]);
+    // Found again once a body has arrived: the post may have been deleted (or ended) meanwhile.
+    const again = () => (post = state.posts.find((p) => p.id === parts[3]));
     if (!parts[4] && req.method === 'GET') {
       if (!views.take(clientIp(req))) return reply(res, 429, { error: 'You have opened a lot of posts in a short time. Please try again a little later.' });
       if (!post || !isVisible(post, now)) return reply(res, 404, gone);
@@ -407,7 +409,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
     if (!parts[4] && req.method === 'PUT') {
       if (!ownerActs.take(clientIp(req)) || !attempts.take(clientIp(req))) return reply(res, 429, { error: 'You have made a lot of changes in a short time. Please try again a little later.' });
       const input = await body(req, MAX_BODY);
-      if (!isOwner(post, input.key)) return reply(res, 404, gone);
+      if (!isOwner(again(), input.key)) return reply(res, 404, gone);
       const clean = cleanPost(input, { now });
       if (state.posts.some((p) => p.id !== post.id && blocksRepost(p, now) && same(p, clean))) return reply(res, 409, { error: 'This post has already been sent.', field: 'title' });
       for (const k of EDITABLE) if (!(k in clean)) delete post[k];
@@ -418,7 +420,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
     if (parts[4] === 'delete' && !parts[5] && req.method === 'POST') {
       if (!ownerActs.take(clientIp(req))) return reply(res, 429, { error: 'Please try again a little later.' });
       const v = await body(req, 2000);
-      if (!isOwner(post, v.key)) return reply(res, 404, gone);
+      if (!isOwner(again(), v.key)) return reply(res, 404, gone);
       state.posts = state.posts.filter((x) => x.id !== post.id);
       save();
       return reply(res, 200, { ok: true, message: DELETED });
@@ -430,7 +432,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       const v = await body(req, 3000);
       if (!REASON_IDS.includes(v.reason)) throw fieldError('reason', 'Choose why you are reporting this post.');
       if (v.note != null && (typeof v.note !== 'string' || v.note.length > LIMITS.note)) throw fieldError('note', `The note can be at most ${LIMITS.note} characters.`);
-      if (!post || !isVisible(post, now)) return reply(res, 404, { error: 'This post is not there. It may have ended.' });
+      if (!again() || !isVisible(post, now)) return reply(res, 404, { error: 'This post is not there. It may have ended.' });
       if (!reportOnce.take(ip + '|' + post.id)) return reply(res, 200, { ok: true, message: REPORTED }); // the same person again: nothing more is stored
       if (state.reports.filter((r) => r.postId === post.id).length < MAX_REPORTS_PER_POST) {
         state.reports.push({ id: newId(), postId: post.id, createdAt: now, reason: v.reason, note: plain(v.note, LIMITS.note) });
@@ -476,12 +478,16 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       if (q.type && !TYPE_IDS.includes(q.type)) return reply(res, 400, { error: 'Unknown type', field: 'type' });
       return reply(res, 200, { items: adminList(q, now), counts: counts(now), on: isOn(), tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS }, keepDays: KEEP_AFTER_DAYS });
     }
-    const p = parts[3] ? state.posts.find((x) => x.id === parts[3]) : null;
-    if (!p) return reply(res, 404, { error: 'That post is not there (it may have been deleted).' });
+    const find = () => (parts[3] ? state.posts.find((x) => x.id === parts[3]) : null);
+    const missing = { error: 'That post is not there (it may have been deleted).' };
+    let p = find();
+    if (!p) return reply(res, 404, missing);
     const action = parts[4] || '';
     if (parts[5]) return reply(res, 404, { error: 'not found' });
     if (req.method === 'PUT' && !action) {
       const input = await body(req, MAX_BODY);
+      // Found again: the author may have deleted it while this body was arriving.
+      if (!(p = find())) return reply(res, 404, missing);
       const merged = Object.fromEntries(EDITABLE.map((k) => [k, k in input ? input[k] : p[k]]));
       const clean = cleanPost(merged, { requireConsent: false });
       for (const k of EDITABLE) if (!(k in clean)) delete p[k]; // a field the kind does not have (a phone on an ardas request) is not kept
@@ -500,6 +506,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
     if (req.method === 'POST' && action === 'reject') {
       const v = await body(req, 2000);
       if (v.reason != null && (typeof v.reason !== 'string' || v.reason.length > LIMITS.reason)) throw fieldError('reason', `The reason can be at most ${LIMITS.reason} characters.`);
+      if (!(p = find())) return reply(res, 404, missing);
       Object.assign(p, { status: 'rejected', approvedAt: 0, expiresAt: 0, rejectReason: plain(v.reason, LIMITS.reason), updatedAt: now });
       save();
       return reply(res, 200, adminItem(p, now));

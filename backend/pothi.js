@@ -295,9 +295,11 @@ function routes(deps) {
       const brief = (t) => ({ id: t.id, title: t.title, artist: t.artist, album: t.album, words: !!deps.hasWords(t.id), ...playFields(t), ...(t.score != null ? { score: t.score } : {}) });
       return deps.send(res, 200, { suggested: suggest(all, lines).map(brief), found: found.map(brief) });
     }
-    if (parts[3] === 'review' && parts.length === 4 && req.method === 'POST') links.write(review(links.read(), await deps.body(req)));
+    // The body first, then the links as they are now (the arguments of review(links.read(), await ...) would read the
+    // file before the body arrives, so a change saved meanwhile was written over).
+    if (parts[3] === 'review' && parts.length === 4 && req.method === 'POST') { const b = await deps.body(req); links.write(review(links.read(), b)); }
     else if (parts.length !== 3) return deps.send(res, 404, { error: 'not found' });
-    else if (req.method === 'PUT') links.write(setLink(links.read(), await deps.body(req)));
+    else if (req.method === 'PUT') { const b = await deps.body(req); links.write(setLink(links.read(), b)); }
     else if (req.method !== 'GET') return deps.send(res, 404, { error: 'not found' });
     const byId = new Map(((lib && lib.tracks) || []).map((t) => [t.id, t]));
     const info = (id) => {
