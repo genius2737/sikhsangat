@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
+import { tell } from '@/ask';
 import { Stack } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
 import * as ImagePicker from 'expo-image-picker';
@@ -81,7 +82,7 @@ export default function StatusCards() {
       else if ((await saveCard(svg, name)) === 'saved') setNote(tr('saved', lang));
     } catch (e) {
       // A person closing the share sheet is not a failure.
-      if (!/cancel|dismiss|abort/i.test(String((e as Error)?.message ?? e))) Alert.alert(tr(what === 'save' ? 'saveFailed' : 'imageFailed', lang));
+      if (!/cancel|dismiss|abort/i.test(String((e as Error)?.message ?? e))) tell(tr(what === 'save' ? 'saveFailed' : 'imageFailed', lang));
     } finally { setBusy(false); }
   };
 

@@ -8,6 +8,7 @@ import { Platform } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { Directory, File, Paths } from 'expo-file-system';
 import { renderPng } from '@/sharecard/raster';
+import { shareCard as downloadPng } from '@/sharecard/share'; // on the website this downloads the PNG
 import { CARD_H, CARD_W } from './logic';
 
 export type SaveResult = 'saved' | 'cancelled';
@@ -53,13 +54,8 @@ export async function shareCard(svg: string, name: string, title: string): Promi
 
 export async function saveCard(svg: string, name: string): Promise<SaveResult> {
   if (Platform.OS === 'web') {
-    const blob = await webPng(svg);
-    const url = URL.createObjectURL(blob);
-    try {
-      const a = document.createElement('a');
-      a.href = url; a.download = name + '.png';
-      document.body.appendChild(a); a.click(); a.remove();
-    } finally { setTimeout(() => URL.revokeObjectURL(url), 4000); }
+    // The website download is the share card's own (src/sharecard/share.ts): the PNG made in the browser, saved as a file.
+    await downloadPng(svg, name, CARD_W, CARD_H);
     return 'saved';
   }
   const png = await renderPng(svg);

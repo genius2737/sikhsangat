@@ -4,6 +4,7 @@ import { H, P, Row, radius, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { Icon } from '@/art/Icon';
 import { StateNote } from '@/page/parts';
+import { HomeButton } from '@/page/WayOn';
 import { useContent } from '@/content';
 import { useChrome, useChromeLang, dateLocale } from '@/chrome/useChrome';
 import { Mine, asPlace, followedList, visitText, visitedList } from '@/gurdwaras/mine';
@@ -64,7 +65,7 @@ export default function MyGurdwaras() {
       <H>{ct('My Gurdwaras')}</H>
       <P muted style={{ marginBottom: 8 }}>{ct('Gurdwaras you follow or have visited. Kept on this phone only, so they work with no connection.')}</P>
       {!on('gurdwara_follow') ? (
-        <StateNote art={EmptySearch} body={ct('My Gurdwaras is not switched on.')} />
+        <StateNote art={EmptySearch} body={ct('My Gurdwaras is not switched on.')}><HomeButton /></StateNote>
       ) : !ready ? null : !list.length ? (
         <StateNote art={EmptySearch} body={ct('Nothing here yet. In Gurdwaras near you, tap Follow or Mark visited on a Gurdwara.')} />
       ) : (
