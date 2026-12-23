@@ -377,6 +377,9 @@ export const PENDING_NATIVE: readonly string[] = [
   'Loading…', 'Verse copied', 'Gurmukhi', 'English', 'Roman', 'Hindi meaning', 'Devanagari', 'Hindi script', 'Speed: {value}', 'Find',
   // Round 3: a Guru's page (app/guru/[id].tsx) and the drawn keyboard of Learn Harmonium (src/harmonium/tutor.tsx).
   'Gurpurabs', 'Dates from the Calendar. Tap one to open that day.', 'Last in the calendar: {date}', 'Historical Gurdwaras', 'Black keys here: {names}',
+  // gapsA: the Live kirtan rows and the Dasam Granth tile on Home (src/home/liveKirtan.ts). No draft written yet: a
+  // native reader supplies the Punjabi and Hindi (docs/NEEDS-HUMAN-gapsA.md); the rows' other words are in the table.
+  'Live kirtan', 'Dasam Granth',
 ];
 
 export const CHROME_KEYS = Object.keys(D);

@@ -15,6 +15,7 @@ import { useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
 import { useSggsState } from '@/sggsState';
 import { HomeRow } from '@/home/HomeRow';
+import { DASAM_TILE, dasamTileOn, liveKirtanLinks } from '@/home/liveKirtan';
 import NextUp from '@/home/NextUp';
 import NitnemNow from '@/home/NitnemNow';
 import TodayBlock from '@/home/TodayBlock';
@@ -181,6 +182,14 @@ function FullHome() {
         <ContinueListening />
         {/* With the Today block on, Next up is shown there, near the top. */}
         {on('home_today') ? null : <NextUp />}
+        {/* Live kirtan (feat_home_live_kirtan): one tap to Radio or Amritvela Trust, each only while its screen is on. */}
+        {liveKirtanLinks(on).map((l) => (
+          <HomeRow key={l.key} icon={l.icon} onPress={() => router.push(l.href)} accessibilityLabel={`${ct('Live kirtan')}: ${ct(l.label)}, ${ct(l.detail)}`}>
+            <Text style={[type.small, { color: t.sub }]}>{ct('Live kirtan')}</Text>
+            <Text style={[type.heading, { color: t.ink }]}>{ct(l.label)}</Text>
+            <Text style={[type.small, { color: t.sub }]}>{ct(l.detail)}</Text>
+          </HomeRow>
+        ))}
       </>
     ),
     // News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike.
@@ -197,6 +206,8 @@ function FullHome() {
         <ArchGrid>
           {on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
           {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
+          {/* Dasam Granth (feat_home_dasam, needs Granths and Banis): our Dasam Bani source screen. */}
+          {dasamTileOn(on) ? <ArchTile icon="book" label={ct('Dasam Granth')} onPress={() => router.push({ pathname: DASAM_TILE.pathname, params: DASAM_TILE.params })} /> : null}
           {on('sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
           {on('gurus') ? <ArchTile icon="people" label={ct('The Gurus')} href="/gurus" /> : null}
           {on('history') ? <ArchTile icon="time-outline" label={ct('Sikh History')} href="/history" /> : null}
