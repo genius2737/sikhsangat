@@ -393,6 +393,60 @@ export const LEARN_AREA: Record<string, Words> = {
     'no sign': { pa: 'ਕੋਈ ਲਗ ਨਹੀਂ', hi: 'कोई मात्रा नहीं' },
     '{n} of {total} mastered': { pa: '{total} ਵਿੱਚੋਂ {n} ਪੱਕੇ', hi: '{total} में से {n} पक्के' },
   },
+  // A practice level's page (app/learn/level.tsx). A letter's name, its roman sound, the example words and their meanings are lesson data and are not changed.
+  // The level names and what each level is about are above (the home screen and Find your level).
+  'app/learn/level.tsx': {
+    'Level {n} of {total}': { pa: '{total} ਵਿੱਚੋਂ ਪੱਧਰ {n}', hi: '{total} में से स्तर {n}' },
+    'Speak': { pa: 'ਬੋਲਣਾ', hi: 'बोलना' },
+    'Understand': { pa: 'ਸਮਝਣਾ', hi: 'समझना' },
+    'Write': { pa: 'ਲਿਖਣਾ', hi: 'लिखना' },
+    '{right} of your last {total} answers right.': { pa: 'ਤੁਹਾਡੇ ਪਿਛਲੇ {total} ਜਵਾਬਾਂ ਵਿੱਚੋਂ {right} ਸਹੀ।', hi: 'आपके पिछले {total} जवाबों में से {right} सही।' },
+    'Level {n} is open.': { pa: 'ਪੱਧਰ {n} ਖੁੱਲ੍ਹਾ ਹੈ।', hi: 'स्तर {n} खुला है।' },
+    '{percent}% opens Level {n}.': { pa: '{percent}% ਨਾਲ ਪੱਧਰ {n} ਖੁੱਲ੍ਹਦਾ ਹੈ।', hi: '{percent}% होने पर स्तर {n} खुलता है।' },
+    'Keep reviewing what is due.': { pa: 'ਜੋ ਦੁਹਰਾਉਣ ਵਾਲਾ ਹੈ ਉਸ ਨੂੰ ਦੁਹਰਾਉਂਦੇ ਰਹੋ।', hi: 'जो दोहराना है उसे दोहराते रहें।' },
+    'This level opens when you pass that part of the steps, or reach 80% in Level {before}, or after the placement check.': {
+      pa: 'ਇਹ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਕਦਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਪਾਸ ਕਰੋ, ਜਾਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੱਕ ਪਹੁੰਚੋ, ਜਾਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ।',
+      hi: 'यह स्तर तब खुलता है जब आप कदमों का वह हिस्सा पास करें, या स्तर {before} में 80% तक पहुँचें, या जाँच के बाद।',
+    },
+    'This level opens when you reach 80% in Level {before}, or after the placement check.': {
+      pa: 'ਇਹ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੱਕ ਪਹੁੰਚੋ, ਜਾਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ।',
+      hi: 'यह स्तर तब खुलता है जब आप स्तर {before} में 80% तक पहुँचें, या जाँच के बाद।',
+    },
+    'Read and answer': { pa: 'ਪੜ੍ਹੋ ਅਤੇ ਜਵਾਬ ਦਿਓ', hi: 'पढ़ें और जवाब दें' },
+    'Practise this level': { pa: 'ਇਸ ਪੱਧਰ ਦਾ ਅਭਿਆਸ ਕਰੋ', hi: 'इस स्तर का अभ्यास करें' },
+    'Hear': { pa: 'ਸੁਣੋ', hi: 'सुनें' },
+    'Tap a letter to see its name and sound.': { pa: 'ਕਿਸੇ ਅੱਖਰ ਦਾ ਨਾਮ ਅਤੇ ਧੁਨੀ ਵੇਖਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ।', hi: 'किसी अक्षर का नाम और ध्वनि देखने के लिए उसे दबाएँ।' },
+    '{name}, says {sound}': { pa: '{name}, ਧੁਨੀ {sound}', hi: '{name}, ध्वनि {sound}' },
+    'Sound: {base}. {sound}': { pa: 'ਧੁਨੀ: {base}। {sound}', hi: 'ध्वनि: {base}। {sound}' },
+    'As in {examples}': { pa: 'ਜਿਵੇਂ {examples}', hi: 'जैसे {examples}' },
+    'Vowel signs on ਕ': { pa: 'ਕ ਉੱਤੇ ਲਗਾਂ ਮਾਤਰਾਂ', hi: 'ਕ पर मात्राएँ' },
+    'With no sign (mukta), ਕ reads "ka".': { pa: 'ਬਿਨਾਂ ਲਗ (ਮੁਕਤਾ) ਦੇ, ਕ "ka" ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'बिना मात्रा (मुक्ता) के, ਕ "ka" पढ़ा जाता है।' },
+    'Letters with a dot at the foot': { pa: 'ਪੈਰ ਵਿੱਚ ਬਿੰਦੀ ਵਾਲੇ ਅੱਖਰ', hi: 'पैर में बिंदी वाले अक्षर' },
+    'Words by theme': { pa: 'ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸ਼ਬਦ', hi: 'विषय के अनुसार शब्द' },
+    'Sentences by theme': { pa: 'ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਵਾਕ', hi: 'विषय के अनुसार वाक्य' },
+    'Passages': { pa: 'ਪਾਠ', hi: 'पाठ' },
+    '{n} lines': { pa: '{n} ਸਤਰਾਂ', hi: '{n} पंक्तियाँ' },
+    'Read {title}': { pa: '{title} ਪੜ੍ਹੋ', hi: '{title} पढ़ें' },
+    'How tracing works': { pa: 'ਉੱਤੇ ਲਿਖਣਾ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ', hi: 'ऊपर लिखना कैसे काम करता है' },
+    'How spelling works': { pa: 'ਸ਼ਬਦ-ਜੋੜ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ', hi: 'वर्तनी कैसे काम करती है' },
+    'How review works': { pa: 'ਦੁਹਰਾਈ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ', hi: 'दोहराई कैसे काम करती है' },
+    'A grey letter or word appears. Go over it with your finger, then tap Done. The app only checks that you covered the shape; it does not read handwriting.': {
+      pa: 'ਇੱਕ ਸਲੇਟੀ ਅੱਖਰ ਜਾਂ ਸ਼ਬਦ ਦਿਸਦਾ ਹੈ। ਉਸ ਉੱਤੇ ਉਂਗਲ ਫੇਰੋ, ਫਿਰ "ਹੋ ਗਿਆ" ਦਬਾਓ। ਐਪ ਸਿਰਫ਼ ਇਹ ਵੇਖਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਸ਼ਕਲ ਢੱਕੀ ਹੈ; ਉਹ ਹੱਥ-ਲਿਖਤ ਨਹੀਂ ਪੜ੍ਹਦੀ।',
+      hi: 'एक धूसर अक्षर या शब्द दिखता है। उस पर उँगली फेरें, फिर "हो गया" दबाएँ। ऐप केवल यह देखती है कि आपने आकार ढका है; वह हस्तलेख नहीं पढ़ती।',
+    },
+    'Listen to the word (or look at the picture), then tap the letter bubbles in order to build it.': {
+      pa: 'ਸ਼ਬਦ ਸੁਣੋ (ਜਾਂ ਤਸਵੀਰ ਵੇਖੋ), ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਇਸ ਨੂੰ ਬਣਾਓ।',
+      hi: 'शब्द सुनें (या चित्र देखें), फिर अक्षरों के बुलबुलों को क्रम से दबाकर उसे बनाएँ।',
+    },
+    'Look at the picture and meaning, then tap the letter bubbles in order to build the word. Your phone has no Punjabi voice, so listening is not available.': {
+      pa: 'ਤਸਵੀਰ ਅਤੇ ਅਰਥ ਵੇਖੋ, ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਸ਼ਬਦ ਬਣਾਓ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸੁਣਨਾ ਉਪਲਬਧ ਨਹੀਂ।',
+      hi: 'चित्र और अर्थ देखें, फिर अक्षरों के बुलबुलों को क्रम से दबाकर शब्द बनाएँ। आपके फ़ोन में पंजाबी आवाज़ नहीं है, इसलिए सुनना उपलब्ध नहीं है।',
+    },
+    'Things you have learned come back after 1, 3, 7, 14 and 30 days. A miss brings an item back the same day, so it gets another chance.': {
+      pa: 'ਜੋ ਤੁਸੀਂ ਸਿੱਖਿਆ ਹੈ ਉਹ 1, 3, 7, 14 ਅਤੇ 30 ਦਿਨਾਂ ਬਾਅਦ ਮੁੜ ਆਉਂਦਾ ਹੈ। ਗ਼ਲਤੀ ਹੋਣ ਤੇ ਚੀਜ਼ ਉਸੇ ਦਿਨ ਮੁੜ ਆ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਜੋ ਇੱਕ ਹੋਰ ਮੌਕਾ ਮਿਲੇ।',
+      hi: 'जो आपने सीखा है वह 1, 3, 7, 14 और 30 दिन बाद फिर आता है। गलती होने पर चीज़ उसी दिन लौट आती है, ताकि एक और मौका मिले।',
+    },
+  },
   // The Gurus (app/gurus.tsx) and a Guru's page (app/guru/[id].tsx). A Guru's own name is never changed.
   'app/gurus.tsx': {
     'The Ten Gurus': { pa: 'ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'दस गुरु साहिबान' },
