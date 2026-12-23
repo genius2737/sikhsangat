@@ -111,6 +111,7 @@ const pageAudio = require('./pageaudio').create();
 // Saved pages of four sites that refuse framing, for the app's own reader (backend/savedpages.js; saved by
 // backend/scripts/save-pages.js into DATA_DIR/saved_pages).
 const savedPages = require('./savedpages').create({ dataDir: DATA_DIR });
+const { limitKey } = require('./clientip');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 // With the default password the dashboard only accepts sign-ins from this computer, so a server started
 // without ADMIN_PASSWORD can't be taken over from the internet.
@@ -132,7 +133,7 @@ const FROM_PROXY = /^(127\.|::1$|::ffff:127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|::f
 function clientIp(req) {
   const peer = req.socket.remoteAddress || '';
   const fwd = process.env.TRUST_PROXY === '1' && FROM_PROXY.test(peer) ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
-  return fwd || peer;
+  return limitKey(fwd || peer); // an IPv6 address counts as its /64, so a limit cannot be walked round (backend/clientip.js)
 }
 
 fs.mkdirSync(DATA_DIR, { recursive: true });

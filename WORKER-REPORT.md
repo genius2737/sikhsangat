@@ -494,3 +494,31 @@ Nothing in code for this part. What is left needs people (below).
 - **Slow play-along**: at 0.25x the beat is a quarter of the piece's tempo (for example 20 beats a minute for an 80 beats a minute shabad), and half a beat early or late counts as on time. A teacher should say whether such a slow beat helps, or whether 0.5x should be the slowest for shabads.
 - **Western names**: each sargam key also shows its Western note for the Sa the learner chose with its octave number (for example middle Sa = C#4 shows "C#4" under Sa). Check that the spelling (sharps only, never flats, so komal Re on C is "C#" not "Db") is what students expect.
 - **Shabad notes**: the shabad lines still carry their existing "worked out from a recording, to be checked by a teacher" note. This part only plays them; it does not change any note.
+
+---
+
+# Worker report: security review of public input
+
+Part: review every public-input route and the admin sign-in; fix real problems; test; write docs/SECURITY-REVIEW.md.
+(Not a Learn Harmonium part. No Harmonium files touched.)
+
+## Done
+- Reviewed Kirat (posts, reports, admin), Feedback, accounts, Listen failures, Ask, News and reminder push, recorder, file
+  paths, admin sign-in and token, dashboard escaping. Details: docs/SECURITY-REVIEW.md.
+- Fixed: IPv6 addresses bypassed every per-address limit (now counted as /64, backend/clientip.js); Listen failure daily map
+  grew without end (backend/listenfail.js `pruneDaily`).
+- Added backend/security.test.js (in `npm test`): limit key, prune, admin routes without token, forged tokens, odd bodies on
+  13 public POSTs, private fields, path climbing, dashboard headers, sign-in lock.
+- Checks run and passing: full `cd backend && npm test` (security.test.js included) and `npm run typecheck`.
+- Confirmed every caller of `clientIp` (accounts, points, TV sync, feedback, Kirat, Gurmukhi sound, Listen failures, Ask,
+  news, reminders, page-audio, admin sign-in) uses it only as a limit key, so the /64 change affects nothing else.
+
+## Left to do
+- Nothing in code for this part.
+- Owner items listed under "What remains" in docs/SECURITY-REVIEW.md (TRUST_PROXY on the live server, Pending queue size).
+
+## Needs a phone or a native reader
+- Nothing. No app screens or translated strings were changed.
+
+## TEACHER TO CHECK
+- Nothing. No Gurbani or music content touched.
