@@ -432,7 +432,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Search by city': { pa: 'ਸ਼ਹਿਰ ਰਾਹੀਂ ਲੱਭੋ', hi: 'शहर से खोजें' },
   'City or town, e.g. Southall': { pa: 'ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ, ਜਿਵੇਂ Southall', hi: 'शहर या कस्बा, जैसे Southall' },
   'City or town': { pa: 'ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ', hi: 'शहर या कस्बा' },
-  'Search': { pa: 'ਲੱਭੋ', hi: 'खोजें' },
+  'Search': { pa: 'ਖੋਜ', hi: 'खोज' }, // the app's word for Search (src/search/logic.ts), also the top bar's (src/chrome/headerTitles.ts)
   "To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.": { pa: 'ਬਾਅਦ ਵਿੱਚ ਥਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਫ਼ੋਨ ਦੀ Settings ਖੋਲ੍ਹੋ, Sangat Saathi ਲੱਭੋ, Location (ਜਾਂ Permissions) ਦਬਾਓ ਅਤੇ ਇਜਾਜ਼ਤ ਦਿਓ।', hi: 'बाद में लोकेशन की अनुमति देने के लिए: फ़ोन की Settings खोलें, Sangat Saathi ढूँढें, Location (या Permissions) दबाएँ और अनुमति दें।' },
   'Cancel search': { pa: 'ਖੋਜ ਰੱਦ ਕਰੋ', hi: 'खोज रद्द करें' },
   'Try again': { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' },
@@ -504,6 +504,24 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Hide its history': { pa: 'ਇਤਿਹਾਸ ਲੁਕਾਓ', hi: 'इतिहास छिपाएँ' },
   'Show its history': { pa: 'ਇਤਿਹਾਸ ਵੇਖੋ', hi: 'इतिहास देखें' },
   'Map of {name}, shown in the app': { pa: '{name} ਦਾ ਨਕਸ਼ਾ, ਐਪ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ', hi: '{name} का नक्शा, ऐप में दिखाया गया' },
+  // Gurdwara cards (src/gurdwaras/PlaceCard.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
+  '{distance} away': { pa: '{distance} ਦੂਰ', hi: '{distance} दूर' },
+  'Map data ©': { pa: 'ਨਕਸ਼ੇ ਦਾ ਡੇਟਾ ©', hi: 'नक्शे का डेटा ©' },
+  // Simran and Home labels for screen readers (src/simran, src/home): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
+  '{day} {count} of {goal}': { pa: '{day}: {goal} ਵਿੱਚੋਂ {count}', hi: '{day}: {goal} में से {count}' },
+  'goal reached': { pa: 'ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ', hi: 'लक्ष्य पूरा हुआ' },
+  'Last 7 days: {summary}': { pa: 'ਪਿਛਲੇ 7 ਦਿਨ: {summary}', hi: 'पिछले 7 दिन: {summary}' },
+  '{time} of {n} minutes today': { pa: 'ਅੱਜ {n} ਮਿੰਟ ਵਿੱਚੋਂ {time}', hi: 'आज {n} मिनट में से {time}' },
+  'Sri Harmandir Sahib, Amritsar': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਅੰਮ੍ਰਿਤਸਰ', hi: 'श्री हरिमंदर साहिब, अमृतसर' },
+  // Simran timer (src/simran/Timer.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
+  'Timed Simran': { pa: 'ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ', hi: 'समयबद्ध सिमरन' },
+  '{n} min': { pa: '{n} ਮਿੰਟ', hi: '{n} मिनट' },
+  'Goal reached': { pa: 'ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ', hi: 'लक्ष्य पूरा हुआ' },
+  // My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers: new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
+  '{name} on the map, inside the app': { pa: '{name} ਨਕਸ਼ੇ ਉੱਤੇ, ਐਪ ਦੇ ਅੰਦਰ', hi: '{name} नक्शे पर, ऐप के अंदर' },
+  'Share {name}': { pa: '{name} ਸਾਂਝਾ ਕਰੋ', hi: '{name} साझा करें' },
+  'Unfollow {name}': { pa: '{name} ਨੂੰ ਫਾਲੋ ਕਰਨਾ ਹਟਾਓ', hi: '{name} को फ़ॉलो करना हटाएँ' },
+  'Unmark {name} as visited': { pa: '{name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ', hi: '{name} से जा चुका हटाएँ' },
 };
 
 // Job 217: words shown on Home, Nitnem, Settings and Hukamnama that have no checked Punjabi or Hindi yet. They show in

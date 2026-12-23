@@ -43,11 +43,11 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
       ) : null}
       {visit ? <Text style={[type.body, { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}
       <Row style={{ flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <Btn icon="map-outline" label={ct('Map')} a11y={`${m.name} on the map, inside the app`} onPress={() => openMap(p)} />
-        <Btn icon="share-outline" label={ct('Share')} a11y={`Share ${m.name}`} onPress={() => sharePlace(p)} />
+        <Btn icon="map-outline" label={ct('Map')} a11y={ct('{name} on the map, inside the app', { name: m.name })} onPress={() => openMap(p)} />
+        <Btn icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name: m.name })} onPress={() => sharePlace(p)} />
         {kind === 'followed'
-          ? <Btn icon="bookmark-filled" label={ct('Unfollow')} a11y={`Unfollow ${m.name}`} onPress={() => mine.unfollow(m.id)} />
-          : <Btn icon="close" label={ct('Unmark visited')} a11y={`Unmark ${m.name} as visited`} onPress={() => mine.unmarkVisited(m.id)} />}
+          ? <Btn icon="bookmark-filled" label={ct('Unfollow')} a11y={ct('Unfollow {name}', { name: m.name })} onPress={() => mine.unfollow(m.id)} />
+          : <Btn icon="close" label={ct('Unmark visited')} a11y={ct('Unmark {name} as visited', { name: m.name })} onPress={() => mine.unmarkVisited(m.id)} />}
       </Row>
     </View>
   );

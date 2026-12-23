@@ -2,7 +2,7 @@
 // only while feat_chrome_i18n is on too. The English name is the key and stays in the layout's code, so every top bar
 // reads exactly as before until both switches are on and Punjabi or Hindi is the app language.
 // Screen names only: no Gurbani, and no meaning of any Gurbani, is written here.
-// A name already in src/chrome/strings.ts (Home, Settings, Radio and the rest) is taken from there. A name in
+// A name already in src/chrome/strings.ts (Home, Settings, Radio, Search, Sangrand and the rest) is taken from there. A name in
 // PENDING_NATIVE there stays English, as on every other screen, until its draft is checked.
 // NOT READ BY A NATIVE SPEAKER: every word below is listed in docs/NATIVE-CHECK-HEADER-TITLES.csv for that check.
 import type { Lang } from '@/onboarding/logic';
@@ -12,7 +12,6 @@ type Words = Record<string, { pa: string; hi: string }>;
 
 /** Words copied as they are from another table of the app (the file is named after each), so no new Punjabi or Hindi. */
 export const HEADER_REUSED: Words = {
-  'Search': { pa: 'ਖੋਜ', hi: 'खोज' }, // src/search/logic.ts, title
   'Background affirmations': { pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ', hi: 'पृष्ठभूमि के सकारात्मक शब्द' }, // src/affirmations/everywhereText.ts
   'Gurbani alarm': { pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, // src/alarm/strings.ts
   'Exercises and tunes': { pa: 'ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ', hi: 'अभ्यास और धुनें' }, // src/harmhome/strings.ts
@@ -30,7 +29,6 @@ export const HEADER_NEW: Words = {
   'Post to Kirat': { pa: 'ਕਿਰਤ ਵਿੱਚ ਪਾਓ', hi: 'किरत में डालें' },
   'My posts': { pa: 'ਮੇਰੀਆਂ ਪੋਸਟਾਂ', hi: 'मेरी पोस्ट' },
   'Photo Gallery': { pa: 'ਫ਼ੋਟੋ ਗੈਲਰੀ', hi: 'फ़ोटो गैलरी' },
-  'Sangrand': { pa: 'ਸੰਗਰਾਂਦ', hi: 'संगरांद' },
   'Personalities and martyrs': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'व्यक्तित्व और शहीद' },
   'Sikh terms': { pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' },
   'About Sikhism': { pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' },
