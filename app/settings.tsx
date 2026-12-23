@@ -64,9 +64,9 @@ function ReminderSettings() {
   if (!r) return null;
   const explain = (p: Permission) => {
     if (p === 'granted') return;
-    if (Platform.OS === 'web') tell('Notifications are off', p === 'blocked' ? words.blocked : words.notAllowed);
+    if (Platform.OS === 'web') tell(ct('Notifications are off'), p === 'blocked' ? words.blocked : words.notAllowed);
     // Written steps only: the app never opens another app, the phone's Settings included (owner, 30 Nov 2026).
-    else tell('Notifications are off', permissionHelp());
+    else tell(ct('Notifications are off'), ct(permissionHelp()));
   };
   const toggle = async (which: 'hukam' | 'amrit' | 'nitnem', v: boolean) => {
     const p = await update({ ...r, [which]: { ...r[which], enabled: v } }, { ask: v });
@@ -74,7 +74,7 @@ function ReminderSettings() {
   };
   const test = async () => {
     const p = await sendTestNotification();
-    if (p === 'granted') tell('Test sent', 'It should arrive in about 5 seconds. You can lock your phone to see it.');
+    if (p === 'granted') tell(ct('Test sent'), ct('It should arrive in about 5 seconds. You can lock your phone to see it.'));
     else explain(p);
   };
   const saveMessage = () => {
@@ -158,6 +158,7 @@ function AlarmPicker({ onPick }: { onPick: (i: ListenItem) => void }) {
 function AlarmSettings() {
   const t = useTheme();
   const at = useAlarmText();
+  const ct = useChrome();
   const { on } = useContent();
   // "Open my Amritvela routine" (feat_amritvela_routine): with it the alarm can ring with no kirtan chosen.
   const routineOn = on('amritvela_routine');
@@ -179,7 +180,7 @@ function AlarmSettings() {
     setA(clean);
     const res = await applyAlarm(clean, ask, at);
     setA(res.alarm);
-    if (res.permission !== 'granted') tell(at('Notifications are off'), permissionHelp());
+    if (res.permission !== 'granted') tell(at('Notifications are off'), ct(permissionHelp()));
     return res;
   };
   const turnOn = async (v: boolean) => {
@@ -193,7 +194,7 @@ function AlarmSettings() {
     const r = await testAlarm(routineOn ? a : { ...a, routine: false }, at);
     if (r === 'no-track') { setNote(at(routineOn ? 'Choose a kirtan, or switch on "Open my Amritvela routine".' : 'Choose a kirtan first.')); setPicking(true); }
     else if (r === 'granted') tell(at('Test sent'), at(a.track ? 'The alarm notification arrives in about 5 seconds. Tap it to start the kirtan.' : 'The alarm notification arrives in about 5 seconds. Tap it to open your Amritvela routine.'));
-    else tell(at('Notifications are off'), permissionHelp());
+    else tell(at('Notifications are off'), ct(permissionHelp()));
   };
   const time = formatTime(a.hour, a.minute);
   return (
@@ -246,7 +247,7 @@ function TextSize() {
       <Text style={[typo('label', ct('Gurbani text size')), { color: t.ink }]}>{ct('Gurbani text size')}</Text>
       <FixedText>
         <Text
-          accessibilityLabel={`Sample text at size ${size}`}
+          accessibilityLabel={ct('Sample text at size {size}', { size })}
           style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: spaced(GURMUKHI_LINE(size)), marginVertical: 8, textAlign: 'center' }}
         >
           ਵਾਹਿਗੁਰੂ
@@ -258,8 +259,8 @@ function TextSize() {
         ) : null}
       </FixedText>
       <Row style={{ justifyContent: 'center' }}>
-        <Pill label="A−" accessibilityLabel={`Smaller text, now ${size}`} disabled={size <= MIN_FONT} onPress={() => by(-FONT_STEP)} />
-        <Pill label="A+" accessibilityLabel={`Larger text, now ${size}`} disabled={size >= MAX_FONT} onPress={() => by(FONT_STEP)} />
+        <Pill label="A−" accessibilityLabel={ct('Smaller text, now {size}', { size })} disabled={size <= MIN_FONT} onPress={() => by(-FONT_STEP)} />
+        <Pill label="A+" accessibilityLabel={ct('Larger text, now {size}', { size })} disabled={size >= MAX_FONT} onPress={() => by(FONT_STEP)} />
         {size !== DEFAULT_SETTINGS.fontSize ? <Pill label={ct('Reset')} onPress={() => setSetting('fontSize', DEFAULT_SETTINGS.fontSize)} /> : null}
       </Row>
     </View>
@@ -268,9 +269,9 @@ function TextSize() {
 
 // Forgets every saved reader position and "read today" mark, and the old-build scroll offsets in the store
 // (the Reader falls back to those), so banis, Angs and Hukamnama start from the beginning and Home shows no progress bar.
-function confirmResetReading(clearProgress: () => void) {
-  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.', 'Reset',
-    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), clearResume()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
+function confirmResetReading(clearProgress: () => void, ct: ReturnType<typeof useChrome>) {
+  confirmAction(ct('Reset reading progress?'), ct('Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.'), ct('Reset'),
+    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), clearResume()]).then(() => tell(ct('Reading progress reset')), () => tell(ct('Reading progress was not fully reset'), ct('Please try again.'))); }, { destructive: true });
 }
 
 // The server row (src/settings.ts contentRow): plain words with no server; "Checking the server…" while it asks, then
@@ -307,7 +308,7 @@ export default function Settings() {
         <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
         {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
-        <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress)} />
+        <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress, ct)} />
       </ListGroup>
       {/* Meaning language by section (feat_meaning_by_section, off): the Pangti of the day and Nitnem apart from the rest. */}
       {on('meaning_by_section') ? <MeaningSettings /> : null}
