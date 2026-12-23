@@ -74,6 +74,7 @@ const DEFAULT_CONFIG: Config = {
   feat_sing_log: 'on', // Practice log in kirtan karaoke: your tune-guide and turns sessions, kept on this phone only
   feat_resume_listening: 'on', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
+  feat_harm_course: 'on', // Learn Harmonium: a 30-day course, one short lesson a day, each opens after the one before (src/harmcourse); needs Learn Harmonium
   feat_gurdwara_details: 'on', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_gurdwara_follow: 'on', // Gurdwara finder: Follow and Mark visited on each place, and My Gurdwaras (kept on this phone only)
   feat_share_card: 'off',

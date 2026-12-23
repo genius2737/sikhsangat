@@ -531,6 +531,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_sing_slow', label: 'Feature: Practice speed in kirtan karaoke (75% or 90% with the pitch kept; takes are recorded at normal speed)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sing_backing', label: 'Feature: Music only in Sing Kirtan (a backing track made on the PC without the ragi\'s voice: harmonium, tabla and the rest; needs the singbacking files)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sing_log', label: 'Feature: Practice log in kirtan karaoke (your tune-guide and turns sessions, kept on the phone only)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harm_course', label: 'Feature: Learn Harmonium 30-day course (30 short lessons in order: note names, hand position, rhythm, komal and tivra, bellows, loud and soft, alankars, then shabads that have tune guides, with 4 review checkpoints; each day opens after the one before; progress on the phone; English, Punjabi and Hindi; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_web_offline', label: 'Feature: Website works offline (keeps the app shell, shows an offline banner, and answers in 5 seconds when the network is blocked)', type: 'select', options: ['on', 'off'] },
@@ -578,6 +579,8 @@ const CONFIG_FIELDS = [
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   // On since 2026-12-22 (Kirat is finished): every post stays hidden until it is approved in the dashboard's Kirat page.
   'feat_kirat',
+  // On since 2026-12-22 (the 30-day course is finished): Learn Harmonium's 30 short days; still nothing while feat_harmonium is off.
+  'feat_harm_course',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
   // On since 2026-12-21 (14 Dec review: "no Ardas in the Nitnem list"): Ardas closes the Nitnem list, opened as in Gutkas.
   'feat_nitnem_ardas',

@@ -15,6 +15,8 @@ import { useMisses } from '@/harmonium/coachUi';
 import { chapterProgress, courseDone, nextStep, stepOpen } from '@/harmonium/logic';
 import { useContent } from '@/content';
 import { useShabads } from '@/harmonium/useShabads';
+import { useCourseText } from '@/harmcourse/useCourseText';
+import { useHarmCourseToday } from '@/harmcourse/store';
 
 export default function HarmoniumHome() {
   return <HarmoniumGate><Home /></HarmoniumGate>;
@@ -33,6 +35,9 @@ function Home() {
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const shabadsOn = useContent().on('harmonium_shabads');
+  const courseOn = useContent().on('harm_course');
+  const { ct } = useCourseText();
+  const hc = useHarmCourseToday();
   const shabads = useShabads();
   if (!ready || !learn.ready) return <Screen wide><Stack.Screen options={{ title: 'Learn Harmonium' }} /></Screen>;
 
@@ -72,6 +77,7 @@ function Home() {
         <View style={{ marginTop: 14, gap: 10, alignSelf: 'stretch' }}>
           <Button title={courseDone(COURSE, state.steps) ? 'Start here: all steps done' : stepsDone ? `Continue: step ${COURSE.indexOf(next) + 1}, ${next.title}` : 'Start here: step 1'} tone="accent" icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${next.id}`)} />
           <Button title="Play the harmonium" tone="ghost" icon="musical-notes" onPress={() => router.push('/harmonium/instrument')} />
+          {courseOn ? <Button title={hc.today ? ct('Day {n} today', { n: hc.today }) + ': ' + ct('30-day course') : ct('Course finished') + ': ' + ct('30-day course')} tone="ghost" icon="calendar" onPress={() => router.push('/harmonium/days')} /> : null}
         </View>
       </View>
 
