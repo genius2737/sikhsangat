@@ -54,7 +54,7 @@ export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessag
   const on = isOn(event.id);
   const change = async (want: boolean) => {
     setBusy(true);
-    const r = await toggle(event, want).catch(() => ({ on: false, message: 'The reminder could not be set. Please try again.' }));
+    const r = await toggle(event, want).catch(() => ({ on: false, message: ct('The reminder could not be set. Please try again.') }));
     setBusy(false);
     onMessage(r.message ?? '');
   };
