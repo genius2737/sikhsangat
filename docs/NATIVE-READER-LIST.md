@@ -14,6 +14,56 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (button on every switched-off or bad-link card) | Go to Home | ਮੁੱਖ ਪੰਨੇ ਤੇ ਜਾਓ | होम पेज पर जाएँ |
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Continue from Ang {n} | ਅੰਗ {n} ਤੋਂ ਜਾਰੀ ਰੱਖੋ | अंग {n} से जारी रखें |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Ang unknown | ਅੰਗ ਪਤਾ ਨਹੀਂ | अंग पता नहीं |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Opens that Ang. | ਉਹ ਅੰਗ ਖੁੱਲ੍ਹਦਾ ਹੈ। | वह अंग खुलता है। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Vyakhya | ਵਿਆਖਿਆ | व्याख्या |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Search and index | ਖੋਜ ਅਤੇ ਸੂਚੀ | खोज और सूची |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Ang {n} of {total} | ਕੁੱਲ {total} ਵਿੱਚੋਂ ਅੰਗ {n} | {total} में से अंग {n} |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Ang {n} of {total} · saved for offline | ਕੁੱਲ {total} ਵਿੱਚੋਂ ਅੰਗ {n} · ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਲਈ ਸੰਭਾਲਿਆ | {total} में से अंग {n} · बिना इंटरनेट के लिए सहेजा गया |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Listen and vyakhya | ਸੁਣੋ ਅਤੇ ਵਿਆਖਿਆ | सुनें और व्याख्या |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Read by Ang, 1 to {last}. | ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ, 1 ਤੋਂ {last} ਤੱਕ। | अंग के अनुसार पढ़ें, 1 से {last} तक। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Begin at Ang 1 | ਅੰਗ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | अंग 1 से शुरू करें |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Last read today | ਆਖ਼ਰੀ ਵਾਰ ਅੱਜ ਪੜ੍ਹਿਆ | पिछली बार आज पढ़ा |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Last read {date} | ਆਖ਼ਰੀ ਵਾਰ {date} ਨੂੰ ਪੜ੍ਹਿਆ | पिछली बार {date} को पढ़ा |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Find a shabad | ਸ਼ਬਦ ਲੱਭੋ | शबद खोजें |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Go to an Ang | ਅੰਗ ਉੱਤੇ ਜਾਓ | अंग पर जाएँ |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Search by first letters | ਪਹਿਲੇ ਅੱਖਰਾਂ ਨਾਲ ਖੋਜੋ | पहले अक्षरों से खोजें |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Bookmarked Angs | ਨਿਸ਼ਾਨ ਲਗਾਏ ਅੰਗ | बुकमार्क किए अंग |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Tap Save while reading an Ang to bookmark it. | ਕਿਸੇ ਅੰਗ ਉੱਤੇ ਨਿਸ਼ਾਨ ਲਗਾਉਣ ਲਈ, ਉਸ ਨੂੰ ਪੜ੍ਹਦੇ ਸਮੇਂ ਸੰਭਾਲੋ ਦਬਾਓ। | किसी अंग को बुकमार्क करने के लिए, उसे पढ़ते समय सहेजें दबाएँ। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Text courtesy of BaniDB (banidb.com). | ਪਾਠ BaniDB (banidb.com) ਦੇ ਸਹਿਯੋਗ ਨਾਲ। | पाठ BaniDB (banidb.com) के सौजन्य से। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Ang | ਅੰਗ | अंग |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Ang number, {first} to {last} | ਅੰਗ ਨੰਬਰ, {first} ਤੋਂ {last} | अंग संख्या, {first} से {last} |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Ang number, {first} to {last}. Press Enter to open it | ਅੰਗ ਨੰਬਰ, {first} ਤੋਂ {last}। ਖੋਲ੍ਹਣ ਲਈ Enter ਦਬਾਓ | अंग संख्या, {first} से {last}। खोलने के लिए Enter दबाएँ |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Go | ਜਾਓ | जाएँ |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Open this Ang | ਇਹ ਅੰਗ ਖੋਲ੍ਹੋ | यह अंग खोलें |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Previous Ang, {n} | ਪਿਛਲਾ ਅੰਗ, {n} | पिछला अंग, {n} |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Previous Ang (this is the first) | ਪਿਛਲਾ ਅੰਗ (ਇਹ ਪਹਿਲਾ ਅੰਗ ਹੈ) | पिछला अंग (यह पहला अंग है) |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Next Ang, {n} | ਅਗਲਾ ਅੰਗ, {n} | अगला अंग, {n} |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Next Ang (this is the last) | ਅਗਲਾ ਅੰਗ (ਇਹ ਆਖ਼ਰੀ ਅੰਗ ਹੈ) | अगला अंग (यह आख़िरी अंग है) |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Enter an Ang number. | ਅੰਗ ਨੰਬਰ ਲਿਖੋ। | अंग संख्या लिखें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Use numbers only, from 1 to 1430. | ਸਿਰਫ਼ ਅੰਕ ਵਰਤੋ, 1 ਤੋਂ 1430 ਤੱਕ। | केवल अंक लिखें, 1 से 1430 तक। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Guru Granth Sahib has Angs 1 to 1430. | ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਅੰਗ 1 ਤੋਂ 1430 ਹਨ। | गुरु ग्रंथ साहिब में अंग 1 से 1430 हैं। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Ang slider | ਅੰਗ ਸਲਾਈਡਰ | अंग स्लाइडर |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Respect while reading | ਪੜ੍ਹਦੇ ਸਮੇਂ ਸਤਿਕਾਰ | पढ़ते समय आदर |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Gurbani is the living word of the Guru. Read it with love and a calm mind. | ਗੁਰਬਾਣੀ ਗੁਰੂ ਦਾ ਜੀਵਤ ਸ਼ਬਦ ਹੈ। ਇਸ ਨੂੰ ਪਿਆਰ ਅਤੇ ਸ਼ਾਂਤ ਮਨ ਨਾਲ ਪੜ੍ਹੋ। | गुरबाणी गुरु का जीवंत शब्द है। इसे प्रेम और शांत मन से पढ़ें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | If you can, cover your head and read with clean hands. | ਜੇ ਹੋ ਸਕੇ ਤਾਂ ਸਿਰ ਢੱਕੋ ਅਤੇ ਸਾਫ਼ ਹੱਥਾਂ ਨਾਲ ਪੜ੍ਹੋ। | हो सके तो सिर ढकें और साफ़ हाथों से पढ़ें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Keep the phone off the floor and out of unclean places while Gurbani is on the screen. | ਜਦੋਂ ਸਕਰੀਨ ਉੱਤੇ ਗੁਰਬਾਣੀ ਹੋਵੇ, ਫ਼ੋਨ ਨੂੰ ਫ਼ਰਸ਼ ਉੱਤੇ ਨਾ ਰੱਖੋ ਅਤੇ ਅਸ਼ੁੱਧ ਥਾਵਾਂ ਤੋਂ ਦੂਰ ਰੱਖੋ। | जब स्क्रीन पर गुरबाणी हो, फ़ोन को फ़र्श पर न रखें और अशुद्ध जगहों से दूर रखें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | The English is an interpretation to help understanding. The Gurmukhi is the Guru’s word. | ਅੰਗਰੇਜ਼ੀ ਸਮਝਣ ਵਿੱਚ ਮਦਦ ਲਈ ਇੱਕ ਵਿਆਖਿਆ ਹੈ। ਗੁਰਮੁਖੀ ਗੁਰੂ ਦਾ ਸ਼ਬਦ ਹੈ। | अंग्रेज़ी समझने में मदद के लिए एक व्याख्या है। गुरमुखी गुरु का शब्द है। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | I understand | ਠੀਕ ਹੈ, ਸਮਝ ਲਿਆ | ठीक है, समझ लिया |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp). | ਪੰਗਤੀ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਲਿਖੋ, ਗੁਰਮੁਖੀ ਵਿੱਚ (ਸਨਕਪ) ਜਾਂ GurbaniAkhar ਕੀਬੋਰਡ ਨਾਲ (snkp)। | पंक्ति के हर शब्द का पहला अक्षर लिखें, गुरमुखी में (ਸਨਕਪ) या GurbaniAkhar कीबोर्ड से (snkp)। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | First letters, e.g. ਸਨਕਪ | ਪਹਿਲੇ ਅੱਖਰ, ਜਿਵੇਂ ਸਨਕਪ | पहले अक्षर, जैसे ਸਨਕਪ |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Search by the first letter of each word | ਹਰ ਸ਼ਬਦ ਦੇ ਪਹਿਲੇ ਅੱਖਰ ਨਾਲ ਖੋਜੋ | हर शब्द के पहले अक्षर से खोजें |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Clear search | ਖੋਜ ਮਿਟਾਓ | खोज मिटाएँ |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Try again | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर से कोशिश करें |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Show more | ਹੋਰ ਦਿਖਾਓ | और दिखाएँ |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Could not load more. Check your connection. | ਹੋਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ। | और लोड नहीं हो सका। इंटरनेट जाँचें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | 1 line | 1 ਪੰਗਤੀ | 1 पंक्ति |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | {shown} of {total} lines | {total} ਵਿੱਚੋਂ {shown} ਪੰਗਤੀਆਂ | {total} में से {shown} पंक्तियाँ |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | BaniDB could not search for that. Check the letters and try again. | BaniDB ਇਸ ਲਈ ਖੋਜ ਨਹੀਂ ਕਰ ਸਕਿਆ। ਅੱਖਰ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | BaniDB इसके लिए खोज नहीं कर सका। अक्षर देखें और फिर से कोशिश करें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Search needs an internet connection. Check it and try again. | ਖੋਜ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। ਇਸ ਨੂੰ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | खोज के लिए इंटरनेट चाहिए। इसे जाँचें और फिर से कोशिश करें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | Type at least {n} letters. | ਘੱਟੋ-ਘੱਟ {n} ਅੱਖਰ ਲਿਖੋ। | कम से कम {n} अक्षर लिखें। |
+| src/chrome/readingStrings.ts: Guru Granth Sahib (new draft, 24 Dec 2026) | No lines start with those letters. Check the order of the letters. | ਇਨ੍ਹਾਂ ਅੱਖਰਾਂ ਨਾਲ ਕੋਈ ਪੰਗਤੀ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੀ। ਅੱਖਰਾਂ ਦਾ ਕ੍ਰਮ ਦੇਖੋ। | इन अक्षरों से कोई पंक्ति शुरू नहीं होती। अक्षरों का क्रम देखें। |
 
 ## A. Tables with a Punjabi or Hindi line missing or still English (110)
 

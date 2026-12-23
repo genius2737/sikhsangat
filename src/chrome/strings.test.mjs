@@ -24,6 +24,8 @@ assert.equal(chromeText('hi', '{n} to go', { n: 5 }), '5 बाकी');
 
 // every ct('...') in the five screens has Punjabi and Hindi (a plain string literal only)
 const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/more.tsx', 'app/(tabs)/simran.tsx', 'app/(tabs)/listen.tsx', 'app/settings.tsx', 'src/display/DisplaySection.tsx',
+  // Reading: Guru Granth Sahib (24 Dec 2026)
+  'app/sggs.tsx', 'src/sggs/AngNavigator.tsx', 'src/sggs/AngSlider.tsx', 'src/sggs/RespectNote.tsx', 'src/sggs/Search.tsx',
   // Job 217
   'app/(tabs)/nitnem.tsx', 'app/hukamnama.tsx', 'app/daily-hukamnama.tsx', 'app/affirmations/background.tsx', 'src/Reader.tsx', 'src/nitnem/PolishRows.tsx', 'src/home/PolishHero.tsx', 'src/home/NextUp.tsx', 'src/home/StoryOfTheDay.tsx', 'src/listen/ContinueListening.tsx', 'src/calendar/EventDetail.tsx',
   // Screen names (B3): Learn Gurmukhi / Punjabi

@@ -6,10 +6,14 @@
 // docs/NATIVE-READER-PACK.html (section "Main screens: tabs, Home, More, Simran and Listen (new, job 85)") for that check.
 import type { Lang } from '@/onboarding/logic';
 import { GAME_TEXT } from '../harmonium/gameStrings.ts';
+import { READING_TEXT } from './readingStrings.ts';
 
 export const NEEDS_REVIEW = true;
 
 const D: Record<string, { pa: string; hi: string }> = {
+  // First, so a word already written below keeps its words: Guru Granth Sahib, the reader, Nitnem, Paath, Search and
+  // Saved (new drafts of 24 Dec 2026, NOT read by a native speaker; docs/NATIVE-READER-LIST.md).
+  ...READING_TEXT,
   // tab bar
   'Home': { pa: 'ਮੁੱਖ', hi: 'होम' },
   // Home, Nitnem of the hour (feat_home_nitnem_now): needs a native check.

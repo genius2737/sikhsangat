@@ -6,7 +6,8 @@ import { toGurmukhi } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { Icon } from '@/art/Icon';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
-import { Button, GURMUKHI_LINE, fonts, type, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { Button, GURMUKHI_LINE, fonts, type, typo, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
 import { joinClosingMarks } from '@/reader/closing';
 
@@ -28,7 +29,8 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
   const { on } = useContent();
-  const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
+  const ct = useChrome();
+  const q =cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   // Answers that arrive after the query changed are dropped.
   const current = useRef('');
 
@@ -43,7 +45,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
         .catch((e) => {
           if (current.current !== q) return;
           const code = (e as { status?: number })?.status;
-          setStatus({ kind: 'error', message: code && code < 500 ? 'BaniDB could not search for that. Check the letters and try again.' : 'Search needs an internet connection. Check it and try again.' });
+          setStatus({ kind: 'error', message: code && code < 500 ? 'BaniDB could not search for that. Check the letters and try again.' : 'Search needs an internet connection. Check it and try again.' }); // English keys, shown through ct
         });
     }, DEBOUNCE_MS);
     return () => clearTimeout(h);
@@ -65,16 +67,16 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
         <TextBox
           value={text}
           onChangeText={setText}
-          placeholder="First letters, e.g. ਸਨਕਪ"
+          placeholder={ct('First letters, e.g. ਸਨਕਪ')}
           placeholderTextColor={t.sub}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
-          accessibilityLabel="Search by the first letter of each word"
+          accessibilityLabel={ct('Search by the first letter of each word')}
           style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={ct('Clear search')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}
@@ -83,19 +85,19 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
       <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {status.kind === 'idle' ? (
-          <Text style={[type.small, { color: t.sub }]}>Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).</Text>
+          <Text style={[typo('small', ct('Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).')), { color: t.sub }]}>{ct('Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).')}</Text>
         ) : null}
-        {status.kind === 'short' ? <Text style={[type.small, { color: t.sub }]}>{`Type at least ${MIN_QUERY} letters.`}</Text> : null}
+        {status.kind === 'short' ? <Text style={[typo('small', ct('Type at least {n} letters.', { n: MIN_QUERY })), { color: t.sub }]}>{ct('Type at least {n} letters.', { n: MIN_QUERY })}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} /> : null}
         {status.kind === 'error' ? (
           <View>
-            <Text style={[type.body, { color: t.ink, marginBottom: 10 }]}>{status.message}</Text>
-            <Button title="Try again" tone="ghost" onPress={() => setAttempt((n) => n + 1)} />
+            <Text style={[typo('body', ct(status.message)), { color: t.ink, marginBottom: 10 }]}>{ct(status.message)}</Text>
+            <Button title={ct('Try again')} tone="ghost" onPress={() => setAttempt((n) => n + 1)} />
           </View>
         ) : null}
-        {status.kind === 'done' && !status.hits.length ? <Text style={[type.body, { color: t.sub }]}>No lines start with those letters. Check the order of the letters.</Text> : null}
+        {status.kind === 'done' && !status.hits.length ? <Text style={[typo('body', ct('No lines start with those letters. Check the order of the letters.')), { color: t.sub }]}>{ct('No lines start with those letters. Check the order of the letters.')}</Text> : null}
         {status.kind === 'done' && status.hits.length ? (
-          <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? '1 line' : `${status.hits.length} of ${status.total} lines`}</Text>
+          <Text style={[typo('small', ct('1 line')), { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? ct('1 line') : ct('{shown} of {total} lines', { shown: status.hits.length, total: status.total })}</Text>
         ) : null}
       </View>
 
@@ -105,22 +107,22 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
             key={h.id + ':' + i}
             onPress={() => onOpen(h)}
             accessibilityRole="button"
-            accessibilityLabel={`${h.gurmukhi}. Ang ${h.ang ?? 'unknown'}. Opens that Ang.`}
+            accessibilityLabel={`${h.gurmukhi}. ${h.ang != null ? ct('Ang {n}', { n: h.ang }) : ct('Ang unknown')}. ${ct('Opens that Ang.')}`}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
               {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
             </View>
-            <Text style={[type.label, { color: t.sub }]}>{`Ang ${h.ang ?? '–'}`}</Text>
+            <Text style={[typo('label', ct('Ang {n}', { n: h.ang ?? '–' })), { color: t.sub }]}>{ct('Ang {n}', { n: h.ang ?? '–' })}</Text>
           </Pressable>
         ))
         : null}
 
       {status.kind === 'done' && status.page < status.pages ? (
         <View style={{ marginTop: 8 }}>
-          {status.more === 'error' ? <Text style={[type.small, { color: it, marginBottom: 6 }]}>Could not load more. Check your connection.</Text> : null}
-          {status.more === 'loading' ? <ActivityIndicator color={t.icon} /> : <Button title="Show more" tone="ghost" onPress={more} />}
+          {status.more === 'error' ? <Text style={[typo('small', ct('Could not load more. Check your connection.')), { color: it, marginBottom: 6 }]}>{ct('Could not load more. Check your connection.')}</Text> : null}
+          {status.more === 'loading' ? <ActivityIndicator color={t.icon} /> : <Button title={ct('Show more')} tone="ghost" onPress={more} />}
         </View>
       ) : null}
     </View>

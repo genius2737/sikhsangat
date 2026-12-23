@@ -13,12 +13,12 @@ import { savePosition } from '@/readerState';
 import { isAngSaved, loadAng, markNoteSeen, prefetchAng, setLastAng, useSggsState } from '@/sggsState';
 import { LAST_ANG, angParam, lineParam } from '@/sggs/ang';
 import { StateNote } from '@/page/parts';
-import { useChrome } from '@/chrome/useChrome';
+import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
 import { RespectNote } from '@/sggs/RespectNote';
-import { GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, type, useTheme, column } from '@/ui';
+import { GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, typo, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -27,9 +27,12 @@ import { SehajForAng } from '@/sehajpaath/components';
 import { TITLE as SEHAJ_TITLE } from '@/sehajpaath/logic';
 import { FeatureGate } from '@/page/WayOn';
 
-const when = (ms: number) => {
+// "Last read today" or "Last read 3 Dec" in the app language (the date in the phone's own form while it is English).
+const lastRead = (ms: number, ct: ReturnType<typeof useChrome>, lang: string) => {
   const d = new Date(ms);
-  return d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return d.toDateString() === new Date().toDateString()
+    ? ct('Last read today')
+    : ct('Last read {date}', { date: d.toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'short' }) });
 };
 
 // Guru Granth Sahib by Ang. Opens on an index (continue, jump, search, bookmarks) unless a link names an Ang: /sggs?ang=700.
@@ -41,6 +44,8 @@ export default function SggsGated() {
 function Sggs() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
+  const header = useHeaderTitle();
   const { state } = useApp();
   const { on } = useContent();
   const { state: ss, ready } = useSggsState();
@@ -98,7 +103,7 @@ function Sggs() {
   if (ang != null && placing && ang === linkedAng) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <Stack.Screen options={{ title: `Ang ${ang}` }} />
+        <Stack.Screen options={{ title: ct('Ang {n}', { n: ang }) }} />
         {note}
         <StateNote kind="loading" body={ct('Loading…')} />
       </View>
@@ -106,25 +111,24 @@ function Sggs() {
   }
 
   if (ang != null) {
+    const where = ct(isAngSaved(ss, ang) ? 'Ang {n} of {total} · saved for offline' : 'Ang {n} of {total}', { n: ang, total: LAST_ANG });
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <Stack.Screen options={{ title: `Ang ${ang}` }} />
+        <Stack.Screen options={{ title: ct('Ang {n}', { n: ang }) }} />
         {note}
         <AngNavigator
           ang={ang}
           onGo={setAng}
-          right={<Pill label="" icon="search" accessibilityLabel="Search and index" onPress={() => setAng(null)} />}
+          right={<Pill label="" icon="search" accessibilityLabel={ct('Search and index')} onPress={() => setAng(null)} />}
         />
         <Reader
           id={'ang:' + ang}
           load={() => loadAng(ang).then((v) => { setLastAng(ang); prefetchAng(ang + 1); return v; })}
           header={
             <>
-              <Text style={[type.small, { color: t.sub, textAlign: 'center', marginBottom: 16 }]}>
-                {`Ang ${ang} of ${LAST_ANG}${isAngSaved(ss, ang) ? '  ·  saved for offline' : ''}`}
-              </Text>
+              <Text style={[typo('small', where), { color: t.sub, textAlign: 'center', marginBottom: 16 }]}>{where}</Text>
               {on('vyakhya') || on('sehaj') ? (
-                <Fold key={ang} label={on('sehaj') && on('vyakhya') ? 'Listen and vyakhya' : on('sehaj') ? 'Listen' : 'Vyakhya'} startOpen={on('vyakhya') && vy.mode === 'vyakhya'}>
+                <Fold key={ang} label={ct(on('sehaj') && on('vyakhya') ? 'Listen and vyakhya' : on('sehaj') ? 'Listen' : 'Vyakhya')} startOpen={on('vyakhya') && vy.mode === 'vyakhya'}>
                   {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
                   <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
                   {/* Sehaj Paath (feat_sehaj): the recording of this Ang, or both on a shared boundary Ang. */}
@@ -144,25 +148,30 @@ function Sggs() {
     .filter((k) => /^ang:\d+$/.test(k))
     .map((k) => Number(k.slice(4)))
     .sort((a, b) => a - b);
+  const readBy = ct('Read by Ang, 1 to {last}.', { last: LAST_ANG });
+  const begin = ready && ss.lastAng ? ct('Continue from Ang {n}', { n: ss.lastAng }) : ct('Begin at Ang 1');
+  const last = ready && ss.lastAng && ss.lastAt ? lastRead(ss.lastAt, ct, lang) : '';
+  const bookmarkHint = ct('Tap Save while reading an Ang to bookmark it.');
+  const courtesy = ct('Text courtesy of BaniDB (banidb.com).');
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Guru Granth Sahib' }} />
+      <Stack.Screen options={{ title: header('Guru Granth Sahib') }} />
       {note}
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <GText size={26} bold style={{ textAlign: 'center' }}>ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ</GText>
-      <Text style={[type.body, { color: t.sub, textAlign: 'center', marginBottom: 24 }]}>{`Read by Ang, 1 to ${LAST_ANG}.`}</Text>
+      <Text style={[typo('body', readBy), { color: t.sub, textAlign: 'center', marginBottom: 24 }]}>{readBy}</Text>
 
       {/* One thing to do now: go back to where you were, or begin. */}
       <Pressable
         onPress={() => setAng(ready && ss.lastAng ? ss.lastAng : 1)}
         accessibilityRole="button"
-        accessibilityLabel={ready && ss.lastAng ? `Continue from Ang ${ss.lastAng}` : 'Begin at Ang 1'}
+        accessibilityLabel={begin}
         style={({ pressed }) => ({ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14, borderRadius: radius.card, backgroundColor: t.sand, opacity: pressed ? 0.8 : 1 })}
       >
         <View style={{ flex: 1 }}>
-          <Text style={[type.title, { color: t.ink }]}>{ready && ss.lastAng ? `Continue from Ang ${ss.lastAng}` : 'Begin at Ang 1'}</Text>
-          {ready && ss.lastAng && ss.lastAt ? <Text style={[type.small, { color: t.ink }]}>{`Last read ${when(ss.lastAt)}`}</Text> : null}
+          <Text style={[typo('title', begin), { color: t.ink }]}>{begin}</Text>
+          {last ? <Text style={[typo('small', last), { color: t.ink }]}>{last}</Text> : null}
         </View>
         <Icon name="arrow-forward" size={24} color={t.ink} />
       </Pressable>
@@ -178,27 +187,27 @@ function Sggs() {
       {/* feat_search_firstletter (off by default): one box for first letters, a word or an Ang number replaces the two below. */}
       {on('search_firstletter') ? (
         <>
-          <SectionTitle title="Find a shabad" />
+          <SectionTitle title={ct('Find a shabad')} />
           <ShabadSearch onOpen={openHit} onAng={setAng} />
         </>
       ) : (
         <>
-          <SectionTitle title="Go to an Ang" />
+          <SectionTitle title={ct('Go to an Ang')} />
           <AngField onGo={setAng} />
 
-          <SectionTitle title="Search by first letters" />
+          <SectionTitle title={ct('Search by first letters')} />
           <FirstLetterSearch onOpen={openHit} />
         </>
       )}
 
-      <SectionTitle title="Bookmarked Angs" />
+      <SectionTitle title={ct('Bookmarked Angs')} />
       {bookmarks.length ? (
-        <Row>{bookmarks.map((n) => <Pill key={n} label={`Ang ${n}`} icon="bookmark" onPress={() => setAng(n)} />)}</Row>
+        <Row>{bookmarks.map((n) => <Pill key={n} label={ct('Ang {n}', { n })} icon="bookmark" onPress={() => setAng(n)} />)}</Row>
       ) : (
-        <Text style={[type.small, { color: t.sub }]}>Tap Save while reading an Ang to bookmark it.</Text>
+        <Text style={[typo('small', bookmarkHint), { color: t.sub }]}>{bookmarkHint}</Text>
       )}
 
-      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>Text courtesy of BaniDB (banidb.com).</Text>
+      <Text style={[typo('small', courtesy), { color: t.sub, marginTop: 28 }]}>{courtesy}</Text>
       <FeedbackLink screen="sggs" />
     </ScrollView>
   );
