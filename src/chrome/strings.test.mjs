@@ -33,11 +33,15 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // Round 3: Gurdwara cards and Baby names
   'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx',
   // My Gurdwaras (feat_gurdwara_follow)
-  'app/my-gurdwaras.tsx', 'app/gurdwaras.tsx'];
+  'app/my-gurdwaras.tsx', 'app/gurdwaras.tsx',
+  // The falling notes game (feat_harm_game); Learn Harmonium home calls it chromeT, as ct there is the 30-day course's
+  'app/harmonium/game.tsx', 'app/harmonium/game-play.tsx', 'app/harmonium/index.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-  for (const m of src.matchAll(/\bct\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g)) {
+  const name = f === 'app/harmonium/index.tsx' ? 'chromeT' : 'ct';
+  const call = name === 'ct' ? /\bct\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g : /\bchromeT\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+  for (const m of src.matchAll(call)) {
     const key = (m[1] ?? m[2]).replace(/\\'/g, "'");
     if (!CHROME_TEXT[key] && !PENDING_NATIVE.includes(key)) missing.push(`${f}: ${key}`);
   }

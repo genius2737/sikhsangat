@@ -533,6 +533,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_sing_log', label: 'Feature: Practice log in kirtan karaoke (your tune-guide and turns sessions, kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harm_course', label: 'Feature: Learn Harmonium 30-day course (30 short lessons in order: note names, hand position, rhythm, komal and tivra, bellows, loud and soft, alankars, then shabads that have tune guides, with 4 review checkpoints; each day opens after the one before; progress on the phone; English, Punjabi and Hindi; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harm_game', label: 'Feature: Falling notes game in Learn Harmonium (notes fall toward the keys and the learner taps the right key as each arrives; alankar patterns and shabad lines that already have notes; six speeds from 0.25x to 1.5x; score, accuracy and best score kept on the phone; works offline; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_web_offline', label: 'Feature: Website works offline (keeps the app shell, shows an offline banner, and answers in 5 seconds when the network is blocked)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keypads', label: 'Feature: Three keypads (Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard)', type: 'select', options: ['on', 'off'] },
@@ -600,6 +601,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_sing_backing', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound',
   // On since 2026-12-20 (owner: new features on): shabad notes in Learn Harmonium and recording the letters in the app.
   'feat_harmonium_shabads', 'feat_gurmukhi_record', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
+  // On since 2026-12-22 (finished): the falling notes timing game in Learn Harmonium. Does nothing while Learn Harmonium is off.
+  'feat_harm_game',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of

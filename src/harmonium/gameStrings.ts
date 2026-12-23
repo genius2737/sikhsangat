@@ -1,0 +1,96 @@
+// Words of the falling notes game (feat_harm_game, app/harmonium/game.tsx and game-play.tsx) in Punjabi (Gurmukhi)
+// and Hindi. The English sentence is the key, as in src/chrome/strings.ts, where this table is joined to the main one,
+// so it shows only while Punjabi or Hindi is the app language and feat_chrome_i18n is on. Labels and sentences only: no
+// Gurbani, and no meaning of any Gurbani, is written here.
+// EVERY Punjabi and Hindi entry below is NEW and has NOT been read by a native speaker; they are listed in
+// WORKER-REPORT.md under TEACHER TO CHECK. Two words in particular need a musician: "ਚਾਬੀਆਂ / कुंजियाँ" for the keys of
+// the harmonium, and "ਸੁਰ / सुर" for a note.
+export const GAME_TEXT: Record<string, { pa: string; hi: string }> = {
+  // the list
+  'Tap each key as its note reaches the keys': { pa: 'ਹਰ ਸੁਰ ਦੇ ਚਾਬੀਆਂ ਤੱਕ ਪਹੁੰਚਦਿਆਂ ਹੀ ਉਸ ਦੀ ਚਾਬੀ ਦਬਾਓ', hi: 'हर सुर के कुंजियों तक पहुँचते ही उसकी कुंजी दबाएँ' },
+  'Falling notes': { pa: 'ਡਿੱਗਦੇ ਸੁਰ', hi: 'गिरते सुर' },
+  'The falling notes game is not switched on.': { pa: 'ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'गिरते सुरों का खेल अभी चालू नहीं है।' },
+  'Notes fall toward the keys. Tap the right key at the moment each note touches them. It works without the internet.': {
+    pa: 'ਸੁਰ ਹਾਰਮੋਨੀਅਮ ਦੀਆਂ ਚਾਬੀਆਂ ਵੱਲ ਡਿੱਗਦੇ ਹਨ। ਜਿਸ ਪਲ ਹਰ ਸੁਰ ਚਾਬੀਆਂ ਨੂੰ ਛੂੰਹਦਾ ਹੈ, ਉਸੇ ਪਲ ਸਹੀ ਚਾਬੀ ਦਬਾਓ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੀ ਹੈ।',
+    hi: 'सुर हारमोनियम की कुंजियों की ओर गिरते हैं। जिस क्षण हर सुर कुंजियों को छूए, उसी क्षण सही कुंजी दबाएँ। यह इंटरनेट के बिना चलता है।',
+  },
+  'Speed': { pa: 'ਰਫ਼ਤਾਰ', hi: 'गति' },
+  '1x is the pace of the piece itself. Start slowly.': { pa: '1x ਰਚਨਾ ਦੀ ਆਪਣੀ ਰਫ਼ਤਾਰ ਹੈ। ਹੌਲੀ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ।', hi: '1x रचना की अपनी गति है। धीमे से शुरू करें।' },
+  'Speed {speed}': { pa: 'ਰਫ਼ਤਾਰ {speed}', hi: 'गति {speed}' },
+  'Looking for pieces to play': { pa: 'ਵਜਾਉਣ ਲਈ ਰਚਨਾਵਾਂ ਲੱਭ ਰਹੇ ਹਾਂ', hi: 'बजाने के लिए रचनाएँ खोज रहे हैं' },
+  'Nothing to play yet.': { pa: 'ਹਾਲੇ ਵਜਾਉਣ ਲਈ ਕੁਝ ਨਹੀਂ।', hi: 'अभी बजाने के लिए कुछ नहीं।' },
+  'Alankar patterns': { pa: 'ਅਲੰਕਾਰ', hi: 'अलंकार' },
+  'Shabads': { pa: 'ਸ਼ਬਦ', hi: 'शब्द' },
+  "The notes of each shabad line were worked out by the app from a ragi's singing. They stay marked until a teacher has checked them.": {
+    pa: 'ਹਰ ਸ਼ਬਦ ਦੀ ਤੁਕ ਦੇ ਸੁਰ ਐਪ ਨੇ ਰਾਗੀ ਦੇ ਗਾਇਨ ਤੋਂ ਕੱਢੇ ਹਨ। ਜਦੋਂ ਤੱਕ ਕੋਈ ਉਸਤਾਦ ਇਨ੍ਹਾਂ ਨੂੰ ਜਾਂਚ ਨਾ ਲਵੇ, ਇਨ੍ਹਾਂ ਉੱਤੇ ਨਿਸ਼ਾਨ ਲੱਗਾ ਰਹਿੰਦਾ ਹੈ।',
+    hi: 'हर शब्द की पंक्ति के सुर ऐप ने रागी के गायन से निकाले हैं। जब तक कोई उस्ताद इन्हें जाँच न ले, इन पर निशान लगा रहता है।',
+  },
+  'You are offline. Showing the shabads kept on this phone.': { pa: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਸ਼ਬਦ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।', hi: 'आप ऑफ़लाइन हैं। इस फ़ोन में रखे शब्द दिखाए जा रहे हैं।' },
+  'The shabads cannot be reached right now. The alankar patterns work without the internet.': { pa: 'ਸ਼ਬਦ ਇਸ ਵੇਲੇ ਨਹੀਂ ਮਿਲ ਰਹੇ। ਅਲੰਕਾਰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੇ ਹਨ।', hi: 'शब्द अभी नहीं मिल रहे। अलंकार इंटरनेट के बिना चलते हैं।' },
+  'Your best scores are kept on this phone only.': { pa: 'ਤੁਹਾਡੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਜਾਂਦੇ ਹਨ।', hi: 'आपके सबसे अच्छे अंक केवल इसी फ़ोन में रखे जाते हैं।' },
+  'Best at {speed}: {score} points, {accuracy}% of notes': { pa: '{speed} ਤੇ ਸਭ ਤੋਂ ਵਧੀਆ: {score} ਅੰਕ, {accuracy}% ਸੁਰ', hi: '{speed} पर सबसे अच्छा: {score} अंक, {accuracy}% सुर' },
+  'Not played yet at {speed}': { pa: '{speed} ਤੇ ਹਾਲੇ ਨਹੀਂ ਵਜਾਇਆ', hi: '{speed} पर अभी नहीं बजाया' },
+  // where the shabad is in Sri Guru Granth Sahib Ji (the Ang from BaniDB)
+  'On Ang {n}': { pa: 'ਅੰਗ {n}', hi: 'अंग {n}' },
+  'On Ang {from} to {to}': { pa: 'ਅੰਗ {from} ਤੋਂ {to}', hi: 'अंग {from} से {to}' },
+  // one piece
+  'Opening the shabad': { pa: 'ਸ਼ਬਦ ਖੋਲ੍ਹ ਰਹੇ ਹਾਂ', hi: 'शब्द खोल रहे हैं' },
+  'This piece is not available.': { pa: 'ਇਹ ਰਚਨਾ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।', hi: 'यह रचना उपलब्ध नहीं है।' },
+  'Back to the list': { pa: 'ਸੂਚੀ ਵਿੱਚ ਵਾਪਸ', hi: 'सूची में वापस' },
+  'Back': { pa: 'ਪਿੱਛੇ', hi: 'पीछे' },
+  'Score {score}, combo {combo}': { pa: 'ਅੰਕ {score}, ਲਗਾਤਾਰ {combo}', hi: 'अंक {score}, लगातार {combo}' },
+  'Score {score}': { pa: 'ਅੰਕ {score}', hi: 'अंक {score}' },
+  'Combo {combo}': { pa: 'ਲਗਾਤਾਰ {combo}', hi: 'लगातार {combo}' },
+  'Stop': { pa: 'ਰੋਕੋ', hi: 'रोकें' },
+  'Stop and choose again': { pa: 'ਰੋਕੋ ਅਤੇ ਦੁਬਾਰਾ ਚੁਣੋ', hi: 'रोकें और फिर से चुनें' },
+  'Turn your phone sideways': { pa: 'ਫ਼ੋਨ ਨੂੰ ਪਾਸੇ ਵੱਲ ਘੁਮਾਓ', hi: 'फ़ोन को आड़ा घुमाएँ' },
+  'The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.': {
+    pa: 'ਡਿੱਗਦੇ ਸੁਰਾਂ ਲਈ ਚਾਬੀਆਂ ਨੂੰ ਪੂਰੀ ਚੌੜਾਈ ਚਾਹੀਦੀ ਹੈ। ਜੇ ਇਹ ਨਾ ਘੁੰਮੇ, ਤਾਂ ਵੇਖੋ ਕਿ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਘੁੰਮਾਉਣਾ ਬੰਦ ਤਾਂ ਨਹੀਂ।',
+    hi: 'गिरते सुरों के लिए कुंजियों को पूरी चौड़ाई चाहिए। अगर यह न घूमे, तो देखें कि आपके फ़ोन में रोटेशन बंद तो नहीं।',
+  },
+  'Full screen, sideways': { pa: 'ਪੂਰੀ ਸਕਰੀਨ, ਪਾਸੇ ਵੱਲ', hi: 'पूरी स्क्रीन, आड़ी' },
+  'Play upright anyway': { pa: 'ਫਿਰ ਵੀ ਸਿੱਧਾ ਵਜਾਓ', hi: 'फिर भी सीधा बजाएँ' },
+  'Start': { pa: 'ਸ਼ੁਰੂ ਕਰੋ', hi: 'शुरू करें' },
+  'Tap the key under each note at the moment the note touches the keys. A wrong key or a tap with no note is not a hit.': {
+    pa: 'ਹਰ ਸੁਰ ਦੇ ਹੇਠਾਂ ਵਾਲੀ ਚਾਬੀ ਉਸ ਪਲ ਦਬਾਓ ਜਦੋਂ ਸੁਰ ਚਾਬੀਆਂ ਨੂੰ ਛੂੰਹਦਾ ਹੈ। ਗ਼ਲਤ ਚਾਬੀ ਜਾਂ ਬਿਨਾਂ ਸੁਰ ਦੇ ਦਬਾਉਣਾ ਸਹੀ ਨਹੀਂ ਗਿਣਿਆ ਜਾਂਦਾ।',
+    hi: 'हर सुर के नीचे वाली कुंजी उसी क्षण दबाएँ जब सुर कुंजियों को छूए। गलत कुंजी या बिना सुर के दबाना सही नहीं गिना जाता।',
+  },
+  'This piece spans more keys than fit on the screen, so each note is shown in the nearest octave on screen. Tap the same swara there.': {
+    pa: 'ਇਹ ਰਚਨਾ ਸਕਰੀਨ ਤੇ ਸਮਾਉਣ ਨਾਲੋਂ ਵੱਧ ਚਾਬੀਆਂ ਵਿੱਚ ਹੈ, ਇਸ ਲਈ ਹਰ ਸੁਰ ਸਕਰੀਨ ਦੇ ਸਭ ਤੋਂ ਨੇੜਲੇ ਸਪਤਕ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ ਹੈ। ਉੱਥੇ ਉਹੀ ਸੁਰ ਦਬਾਓ।',
+    hi: 'यह रचना स्क्रीन पर समाने से अधिक कुंजियों में है, इसलिए हर सुर स्क्रीन के सबसे पास वाले सप्तक में दिखाया गया है। वहाँ वही सुर दबाएँ।',
+  },
+  'Get ready': { pa: 'ਤਿਆਰ ਹੋਵੋ', hi: 'तैयार हों' },
+  'Next note: {name}': { pa: 'ਅਗਲਾ ਸੁਰ: {name}', hi: 'अगला सुर: {name}' },
+  // the result
+  'Play again at {speed}': { pa: '{speed} ਤੇ ਦੁਬਾਰਾ ਵਜਾਓ', hi: '{speed} पर फिर बजाएँ' },
+  'Try {speed}': { pa: '{speed} ਅਜ਼ਮਾਓ', hi: '{speed} आज़माएँ' },
+  'Result at {speed}': { pa: '{speed} ਦਾ ਨਤੀਜਾ', hi: '{speed} का परिणाम' },
+  '{score} points': { pa: '{score} ਅੰਕ', hi: '{score} अंक' },
+  'Your first score for this piece at this speed.': { pa: 'ਇਸ ਰਚਨਾ ਲਈ ਇਸ ਰਫ਼ਤਾਰ ਤੇ ਤੁਹਾਡੇ ਪਹਿਲੇ ਅੰਕ।', hi: 'इस रचना के लिए इस गति पर आपके पहले अंक।' },
+  'A new best score. The last best was {score}.': { pa: 'ਨਵੇਂ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ। ਪਿਛਲੇ ਸਭ ਤੋਂ ਵਧੀਆ {score} ਸਨ।', hi: 'नए सबसे अच्छे अंक। पिछले सबसे अच्छे {score} थे।' },
+  'Best so far: {score} points.': { pa: 'ਹੁਣ ਤੱਕ ਸਭ ਤੋਂ ਵਧੀਆ: {score} ਅੰਕ।', hi: 'अब तक सबसे अच्छा: {score} अंक।' },
+  'Accuracy': { pa: 'ਸ਼ੁੱਧਤਾ', hi: 'सटीकता' },
+  'Notes hit': { pa: 'ਸਹੀ ਲੱਗੇ ਸੁਰ', hi: 'सही लगे सुर' },
+  '{hit} of {total}': { pa: '{total} ਵਿੱਚੋਂ {hit}', hi: '{total} में से {hit}' },
+  'Perfect': { pa: 'ਬਿਲਕੁਲ ਸਹੀ', hi: 'बिल्कुल सही' },
+  'Good': { pa: 'ਚੰਗਾ', hi: 'अच्छा' },
+  'Early or late': { pa: 'ਜਲਦੀ ਜਾਂ ਦੇਰ ਨਾਲ', hi: 'जल्दी या देर से' },
+  'Missed': { pa: 'ਰਹਿ ਗਏ', hi: 'छूट गए' },
+  'Taps with no note': { pa: 'ਬਿਨਾਂ ਸੁਰ ਦੇ ਦਬਾਏ', hi: 'बिना सुर के दबाए' },
+  'Longest run of hits': { pa: 'ਲਗਾਤਾਰ ਸਹੀ ਦੀ ਸਭ ਤੋਂ ਲੰਮੀ ਲੜੀ', hi: 'लगातार सही की सबसे लंबी कड़ी' },
+  // what the game says (src/harmonium/game.ts)
+  'Not now. Wait for the note.': { pa: 'ਹੁਣ ਨਹੀਂ। ਸੁਰ ਦੀ ਉਡੀਕ ਕਰੋ।', hi: 'अभी नहीं। सुर की प्रतीक्षा करें।' },
+  'Good, a little early': { pa: 'ਚੰਗਾ, ਥੋੜ੍ਹਾ ਜਲਦੀ', hi: 'अच्छा, थोड़ा जल्दी' },
+  'Good, a little late': { pa: 'ਚੰਗਾ, ਥੋੜ੍ਹਾ ਦੇਰ ਨਾਲ', hi: 'अच्छा, थोड़ी देर से' },
+  'Early': { pa: 'ਜਲਦੀ', hi: 'जल्दी' },
+  'Late': { pa: 'ਦੇਰ ਨਾਲ', hi: 'देर से' },
+  'Missed. The next one is coming.': { pa: 'ਰਹਿ ਗਿਆ। ਅਗਲਾ ਆ ਰਿਹਾ ਹੈ।', hi: 'छूट गया। अगला आ रहा है।' },
+  'Nothing to play here.': { pa: 'ਇੱਥੇ ਵਜਾਉਣ ਲਈ ਕੁਝ ਨਹੀਂ।', hi: 'यहाँ बजाने के लिए कुछ नहीं।' },
+  'Beautifully played. Every note near the beat.': { pa: 'ਬਹੁਤ ਸੋਹਣਾ ਵਜਾਇਆ। ਹਰ ਸੁਰ ਤਾਲ ਦੇ ਨੇੜੇ ਸੀ।', hi: 'बहुत सुंदर बजाया। हर सुर ताल के पास था।' },
+  'Well done. Most notes were on the beat.': { pa: 'ਸ਼ਾਬਾਸ਼। ਜ਼ਿਆਦਾਤਰ ਸੁਰ ਤਾਲ ਉੱਤੇ ਸਨ।', hi: 'शाबाश। ज़्यादातर सुर ताल पर थे।' },
+  'A good start. Slow down a little and let each note arrive before you tap.': { pa: 'ਚੰਗੀ ਸ਼ੁਰੂਆਤ। ਥੋੜ੍ਹਾ ਹੌਲੀ ਕਰੋ ਅਤੇ ਦਬਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਸੁਰ ਨੂੰ ਪਹੁੰਚਣ ਦਿਓ।', hi: 'अच्छी शुरुआत। थोड़ा धीमे करें और दबाने से पहले हर सुर को पहुँचने दें।' },
+  'Keep going. Try a slower speed, and watch the note as it reaches the keys.': { pa: 'ਲੱਗੇ ਰਹੋ। ਹੌਲੀ ਰਫ਼ਤਾਰ ਅਜ਼ਮਾਓ ਅਤੇ ਸੁਰ ਨੂੰ ਚਾਬੀਆਂ ਤੱਕ ਪਹੁੰਚਦਿਆਂ ਵੇਖੋ।', hi: 'लगे रहें। धीमी गति आज़माएँ और सुर को कुंजियों तक पहुँचते देखें।' },
+  'Most of your taps came a little early: wait until the note touches the keys.': { pa: 'ਤੁਹਾਡੇ ਜ਼ਿਆਦਾਤਰ ਦਬਾਅ ਥੋੜ੍ਹਾ ਜਲਦੀ ਆਏ: ਸੁਰ ਦੇ ਚਾਬੀਆਂ ਨੂੰ ਛੂਹਣ ਤੱਕ ਉਡੀਕ ਕਰੋ।', hi: 'आपके ज़्यादातर टैप थोड़ा जल्दी आए: सुर के कुंजियों को छूने तक प्रतीक्षा करें।' },
+  'Most of your taps came a little late: tap the moment the note touches the keys.': { pa: 'ਤੁਹਾਡੇ ਜ਼ਿਆਦਾਤਰ ਦਬਾਅ ਥੋੜ੍ਹਾ ਦੇਰ ਨਾਲ ਆਏ: ਸੁਰ ਦੇ ਚਾਬੀਆਂ ਨੂੰ ਛੂਹਦੇ ਹੀ ਦਬਾਓ।', hi: 'आपके ज़्यादातर टैप थोड़ी देर से आए: सुर के कुंजियों को छूते ही दबाएँ।' },
+  'Your taps were well timed, neither early nor late.': { pa: 'ਤੁਹਾਡੇ ਦਬਾਅ ਸਮੇਂ ਸਿਰ ਸਨ, ਨਾ ਜਲਦੀ ਨਾ ਦੇਰ ਨਾਲ।', hi: 'आपके टैप सही समय पर थे, न जल्दी न देर से।' },
+};
