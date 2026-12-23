@@ -641,6 +641,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_harm_guided',
   // On since 2026-12-23 (feature/harm-drone, finished): Drone and practice in Learn Harmonium. Needs Learn Harmonium.
   'feat_harm_drone',
+  // On since 2026-12-23 (feature/new-tutor-screen, finished): the Harmonium tutor in Learn Harmonium. Needs Learn Harmonium.
+  'feat_harm_tutor',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of
