@@ -292,7 +292,8 @@ async function main() {
       await page.getByRole('button', { name: /^Play Track One/ }).click();
       await page.getByText('ਕਖ ਗਘ ॥').first().waitFor({ timeout: 8000 });
       const txt = await page.locator('body').innerText();
-      assert(/line by line, not word by word/.test(txt), 'no note that the timing is per line');
+      // The timing note is a developer note, shown only with ?debug=1 (e1884d3, 15 Dec); the Library album check below opens it so.
+      assert(!/line by line, not word by word/.test(txt), 'the developer note on line timing shows without ?debug=1');
       await page.getByRole('checkbox', { name: 'English transliteration in Roman letters' }).click();
       await page.getByRole('checkbox', { name: 'Hindi transliteration in Devanagari' }).click();
       await page.getByRole('checkbox', { name: 'English meaning' }).click();
@@ -448,9 +449,11 @@ async function main() {
     await check('the karaoke screen lists recordings to pick when nothing is chosen', async () => {
       const p2 = await context.newPage();
       await p2.goto(origin + '/kirtan-karaoke', { waitUntil: 'load', timeout: 30000 });
-      await p2.getByText('Pick a recording below to sing along', { exact: false }).waitFor({ timeout: 8000 });
-      await p2.getByText(/Recordings with karaoke lines/).waitFor({ timeout: 8000 });
-      await p2.getByText('Track One').first().waitFor({ timeout: 8000 });
+      await p2.getByText('Pick a recording below to sing it', { exact: false }).waitFor({ timeout: 8000 });
+      // With the tune guide on (the default) the list is headed Ready to sing (9de443c, owner 20 Dec 2026).
+      await p2.getByText(/Ready to sing/).waitFor({ timeout: 8000 });
+      // The row itself (a button "Sing <title>, <ragi>"): a hidden copy of the title text can come first in the page.
+      await p2.getByRole('button', { name: /^Sing Track One, / }).waitFor({ timeout: 8000 });
       assert(await p2.getByText(/Line timing, grade A/).count(), 'the grade and timing level are not shown');
       await p2.close();
     });
@@ -458,7 +461,8 @@ async function main() {
     await check('Library album: Sing karaoke only on the track with timings; it plays that track on the karaoke screen', async () => {
       libOn = true;
       const p3 = await context.newPage();
-      await p3.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A', { waitUntil: 'load', timeout: 30000 });
+      // ?debug=1 (kept for this tab only): the line-timing note is a developer note.
+      await p3.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A&debug=1', { waitUntil: 'load', timeout: 30000 });
       await p3.getByText('Track Two').first().waitFor({ timeout: 10000 });
       const sing = p3.getByRole('button', { name: /^Sing karaoke: / });
       assert((await sing.count()) === 1, `Sing karaoke buttons: ${await sing.count()} (want 1, on Track One only)`);
