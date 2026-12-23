@@ -14,7 +14,7 @@ const post = (over = {}) => ({ type: 'hiring', title: 'Cook needed at a Gurdwara
 
 // ---------- the rules, no server ----------
 {
-  ok(K.TYPES.map((x) => x.id).join() === 'hiring,seeking,business,service,request' && K.TABS.map((x) => x.label).join('|') === 'Jobs|Businesses and Services|Requests', 'three tabs, five kinds of post');
+  ok(K.TYPES.map((x) => x.id).join() === 'hiring,seeking,business,service,request,seva-offer,seva-request,satsang,ardas-request' && K.TABS.map((x) => x.label).join('|') === 'Jobs|Businesses and Services|Requests|Seva|Satsang|Ardas', 'six tabs, nine kinds of post (seva, satsang and ardas added to the original three tabs)');
   const c = K.cleanPost(post({ title: ' <b>Cook</b>  wanted <script>alert(1)</script> ', description: 'Line one\r\n\r\n\r\n\r\nLine <i>two</i> here', admin: true, ip: '1.2.3.4', status: 'approved' }));
   ok(!/[<>]/.test(JSON.stringify(c)) && c.title === 'Cook wanted alert(1)' && c.description === 'Line one\n\nLine two here', 'cleanPost: markup and angle brackets are removed, line breaks kept');
   ok(Object.keys(c).sort().join() === 'category,city,contactName,country,description,email,phone,title,type,whatsapp', 'cleanPost: unknown fields (status, address, flags) are dropped, consent is not copied in');
@@ -70,8 +70,8 @@ const j = async (m, p, b, t, raw) => {
 };
 
 (async () => {
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
-  const t = (await j('POST', '/api/admin/login', { password: 'testpw-kirat' })).j.token;
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  const t =(await j('POST', '/api/admin/login', { password: 'testpw-kirat' })).j.token;
 
   // The switch
   let r = await j('GET', '/api/content');
@@ -86,7 +86,7 @@ const j = async (m, p, b, t, raw) => {
   ok(!fs.existsSync(path.join(dir, 'kirat.json')), 'nothing written while off');
   await j('PUT', '/api/admin/config', { ...cfg, feat_kirat: 'on' }, t);
   r = await j('GET', '/api/kirat');
-  ok(r.s === 200 && r.j.on === true && r.j.tabs.length === 3 && r.j.types.length === 5 && r.j.categories.length >= 10 && r.j.limits.title === 100 && r.j.limits.jobDays === 45, 'switched on: GET /api/kirat lists tabs, types, categories and limits');
+  ok(r.s === 200 && r.j.on === true && r.j.tabs.length === 6 && r.j.types.length === 9 && r.j.sevaCategories.length >= 5 && r.j.categories.length >= 10 && r.j.limits.title === 100 && r.j.limits.jobDays === 45, 'switched on: GET /api/kirat lists tabs, types, categories and limits');
 
   // Empty at first
   r = await j('GET', '/api/kirat/posts'); ok(r.s === 200 && r.j.total === 0 && r.j.items.length === 0 && r.j.cities.length === 0, 'no posts at first: an empty list (nothing made up)');
@@ -121,9 +121,9 @@ const j = async (m, p, b, t, raw) => {
   r = await j('GET', '/api/kirat/posts');
   ok(r.j.total === 1 && r.j.items[0].id === p1.id && r.j.cities[0].name === 'Surrey', 'the approved post is public; the other, still pending, is not');
   const item = r.j.items[0];
-  ok(Object.keys(item).sort().join() === 'category,city,contactName,country,description,email,expiresAt,id,phone,postedAt,tab,title,type,whatsapp', 'public post: only the published fields');
-  ok(!Object.keys(item).some((k) => ['consent', 'status', 'rejectReason', 'createdAt', 'updatedAt', 'ip', 'reports'].includes(k)) && !/<|>/.test(r.text), 'public post: no status, consent flag, address or markup');
-  ok(item.phone === '+1 604 555 0123' && item.tab === 'jobs', 'public post: shows the contact it was given with consent');
+  ok(Object.keys(item).sort().join() === 'category,city,contactName,country,description,expiresAt,id,postedAt,tab,title,type', 'public list item: only the published fields, and no phone, WhatsApp or email (those come with the post itself)');
+  ok(!Object.keys(item).some((k) => ['consent', 'status', 'rejectReason', 'createdAt', 'updatedAt', 'ip', 'reports', 'ownerHash', 'ownerKey'].includes(k)) && !/<|>/.test(r.text) && !r.text.includes('555 0123'), 'public list: no status, consent flag, owner key, address, markup or phone number');
+  ok(item.tab === 'jobs' && (await j('GET', `/api/kirat/posts/${p1.id}`)).j.phone === '+1 604 555 0123', 'one post opened: shows the contact it was given with consent');
   ok(r.h.get('x-content-type-options') === 'nosniff' && /no-store/.test(r.h.get('cache-control')), 'public replies are not cached and are not sniffed');
   r = await j('GET', `/api/kirat/posts/${p1.id}`); ok(r.s === 200 && r.j.id === p1.id && r.j.title.includes('Cook'), 'one approved post can be opened');
   r = await j('GET', '/api/kirat/posts/nope'); ok(r.s === 404, 'an unknown post: 404');
@@ -137,8 +137,8 @@ const j = async (m, p, b, t, raw) => {
   for (const x of all) await j('POST', `/api/admin/kirat/${x.id}/approve`, null, t);
   r = await j('GET', '/api/kirat/posts?tab=jobs'); ok(r.j.total === 3 && r.j.items.every((x) => x.tab === 'jobs'), 'tab Jobs: hiring and looking for work');
   r = await j('GET', '/api/kirat/posts?tab=jobs&type=seeking'); ok(r.j.total === 1 && r.j.items[0].title.startsWith('Truck'), 'filter by type');
-  r = await j('GET', '/api/kirat/posts?tab=business'); ok(r.j.total === 1 && r.j.items[0].title === 'Singh Sweets' && r.j.items[0].email === 'sweets@example.com', 'tab Businesses and Services');
-  r = await j('GET', '/api/kirat/posts?tab=requests'); ok(r.j.total === 1 && r.j.items[0].whatsapp === '+91 98765 43210', 'tab Requests');
+  r = await j('GET', '/api/kirat/posts?tab=business'); ok(r.j.total === 1 && r.j.items[0].title === 'Singh Sweets' && (await j('GET', `/api/kirat/posts/${r.j.items[0].id}`)).j.email === 'sweets@example.com', 'tab Businesses and Services');
+  r = await j('GET', '/api/kirat/posts?tab=requests'); ok(r.j.total === 1 && (await j('GET', `/api/kirat/posts/${r.j.items[0].id}`)).j.whatsapp === '+91 98765 43210', 'tab Requests');
   r = await j('GET', '/api/kirat/posts?tab=jobs&city=surrey'); ok(r.j.total === 3, 'filter by city');
   r = await j('GET', '/api/kirat/posts?city=Delhi&country=India'); ok(r.j.total === 1, 'filter by city and country');
   r = await j('GET', '/api/kirat/posts?category=transport'); ok(r.j.total === 1, 'filter by category');
@@ -188,7 +188,7 @@ const j = async (m, p, b, t, raw) => {
   srv.kill();
   await new Promise((res) => srv.once('exit', res));
   const file = path.join(dir, 'kirat.json'); const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
-  ok(stored.posts.every((x) => Object.keys(x).sort().join() === 'approvedAt,category,city,consent,contactName,country,createdAt,description,email,expiresAt,id,phone,rejectReason,status,title,type,updatedAt,whatsapp'), 'stored: the post, consent and times only (no address or device)');
+  ok(stored.posts.every((x) => Object.keys(x).sort().join() === 'approvedAt,category,city,consent,contactName,country,createdAt,description,email,expiresAt,id,ownerHash,phone,rejectReason,status,title,type,updatedAt,whatsapp' && /^[0-9a-f]{64}$/.test(x.ownerHash)), 'stored: the post, consent, times and the hash of its owner key only (no address or device)');
   const aged = stored.posts.find((x) => x.type === 'seeking'); aged.expiresAt = Date.now() - 1000; // its 45 days are over
   const gone = stored.posts.find((x) => x.type === 'request'); gone.expiresAt = 0;
   const hiring = stored.posts.filter((x) => x.type === 'hiring'); hiring.forEach((x) => { x.expiresAt = Date.now() - 1000; });
@@ -197,7 +197,7 @@ const j = async (m, p, b, t, raw) => {
   fs.writeFileSync(file, JSON.stringify(stored));
   const srv2 = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-kirat' }, stdio: ['ignore', 'pipe', 'pipe'] });
   srv2.stdout.on('data', (d) => logs += d); srv2.stderr.on('data', (d) => logs += d);
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((res) => setTimeout(res, 100)); } }
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((res) => setTimeout(res, 100)); } }
   const t2 = (await j('POST', '/api/admin/login', { password: 'testpw-kirat' })).j.token;
   r = await j('GET', '/api/kirat/posts?tab=jobs'); ok(r.j.total === 0, 'job posts whose 45 days are over are not public (even one that is only just over)');
   r = await j('GET', `/api/kirat/posts/${aged.id}`); ok(r.s === 404, 'an expired post cannot be opened by its address');

@@ -49,9 +49,16 @@ and again before it is sent out. Over-long text is refused, not cut. Unknown fie
 - **Rate limits** (per address, kept in memory only): 40 tries an hour on the form, and at most 5 stored posts an hour and 12
   a day; 15 reports an hour and 40 a day, and one report per post per address a day. At most 300 posts may wait for approval at
   once (then the form says it is busy), 5000 in all.
-- **No private fields in public answers.** A public post has: id, type, tab, title, description, category, city, country,
-  contact name, phone, WhatsApp, email, postedAt, expiresAt. Never the status, consent flag, times of creation, reject reason,
-  reports or any address. Replies are `no-store` and `nosniff`. Nothing about the author is kept beyond what they typed.
+- **No private fields in public answers.** A post opened by its address has: id, type, tab, title, description, category,
+  city, country, contact name, phone, WhatsApp, email, postedAt, expiresAt. A **list** item has the same but **no phone,
+  WhatsApp or email** (the cards never showed them), and opening posts is limited to 120 an hour per address, so the board
+  cannot be harvested for phone numbers. Never the status, consent flag, times of creation, reject reason, reports, owner key
+  or any address. Replies are `no-store` and `nosniff`. Nothing about the author is kept beyond what they typed.
+- **The author's own posts (My posts).** No account: a new post answers with an `ownerKey` that the app keeps on the phone
+  (`src/kirat/mine.ts`); the server stores only its SHA-256. With it the author sees where each post stands (waiting, public,
+  ended, not approved), changes it (it is checked like a new post and **waits for approval again**) or deletes it for good
+  with its reports. A wrong key answers exactly like a post that is not there. Edits and deletes: 30 an hour per address.
+- **Ended posts are deleted while the server runs**, checked every hour, not only when it starts.
 - Request bodies are never logged.
 
 ## API
@@ -60,9 +67,12 @@ Public (404 while the switch is off):
 
 - `GET /api/kirat`: tabs, types, categories, report reasons and limits.
 - `GET /api/kirat/posts?tab=&type=&category=&city=&country=&q=&offset=&limit=`: `{ items, total, offset, limit, cities }` (20 a page, at most 50).
-- `GET /api/kirat/posts/:id`
-- `POST /api/kirat/posts`: 201 and a thank-you; 400 with `{ error, field }`; 409 for the same post twice; 429; 503 when full.
+- `GET /api/kirat/posts/:id` (with its contact; 429 after 120 an hour per address)
+- `POST /api/kirat/posts`: 201 `{ ok, message, id, ownerKey }`; 400 with `{ error, field }`; 409 for the same post twice; 429; 503 when full.
 - `POST /api/kirat/posts/:id/report` `{ reason, note? }`: reasons are spam, wrong, offensive, other.
+- `POST /api/kirat/mine` `{ posts: [{ id, key }] }` (at most 30): `{ items: [{ id, state, post? }] }`, state `waiting`, `public`, `ended`, `not-approved` or `gone`.
+- `PUT /api/kirat/posts/:id` `{ key, ...fields, consent: true }`: the author's change; the post waits for approval again.
+- `POST /api/kirat/posts/:id/delete` `{ key }`: the author deletes the post.
 
 Admin (dashboard sign-in; the **Kirat** page in the People group):
 
@@ -75,12 +85,43 @@ The menu shows the number of posts waiting and the Feature check lists the switc
 Reports show under each post (reason, note, time); **Reported** is a view of its own. Posts are kept in
 `DATA_DIR/kirat.json` (mode 600, never committed) and are not part of Export all content.
 
+## Extra tabs: Seva, Satsang, Ardas (same switch `feat_kirat`)
+
+Three more tabs, after Jobs, Businesses and Services, and Requests. They use the same API, the same plain-text rules, the
+same rate limits, the same report button and the same admin page. **Nothing is public until an admin approves it.**
+
+| Kind (`type`) | Tab | What it holds | Ends |
+| --- | --- | --- | --- |
+| `seva-offer` (Seva offered), `seva-request` (Seva needed) | Seva | title, description, a seva category (langar, upkeep, driving, visiting, errands, teaching, repairs, care, other), city, country, contact, consent | 45 days after approval |
+| `satsang` | Satsang | title, description, venue (3 to 120), date `YYYY-MM-DD`, optional time `HH:MM`, city, country, contact, consent | after its date (see below) |
+| `ardas-request` | Ardas | title, description, a **first name only** (letters, no spaces) or `anonymous: true`, consent | 45 days after approval |
+
+- **Ardas requests** collect no phone, email, place or category. The first name has letters only (no spaces, digits or
+  symbols), 2 to 30 characters; an anonymous request keeps no name at all. Phone numbers and email addresses in the title or
+  description are refused (the words are shown to everyone). The public API never returns a contact or place for one, even if a
+  stored file held it, and the app drops them again when reading. The admin reads every request before approving it.
+- **Satsang** is public until its date has passed: it ends 36 hours after midnight (UTC) of its date, so it is still shown on
+  the day itself anywhere in the world. A new satsang cannot be dated in the past (yesterday is allowed, for time zones) or more
+  than 366 days ahead. An admin cannot approve a satsang whose date has gone (edit the date first). The list shows the soonest
+  first. Approved satsangs that ended are deleted 30 days later, like other ending posts.
+- **Seva** is free service: Kirat has no donations, payments, bookings or family directory, and says so on the screens.
+- Businesses, services and requests still never end; jobs still end after 45 days.
+- Existing admin editing: the dialog shows the fields of the chosen kind; changing the kind removes fields the new kind does not
+  have (a phone number on a post turned into an ardas request is deleted, not kept).
+- `GET /api/kirat` also returns `sevaCategories`.
+
+Words on the new tabs are English only (see `WORKER-REPORT.md` for the Punjabi and Hindi drafts that need a native reader).
+
 ## Tests
 
 `npm run test:kirat`, also part of `cd backend && npm test`: `backend/kirat.test.js` (rules, API, admin, expiry, rate limits,
-logs) and `src/kirat/logic.test.mjs` (the app agrees with the server; screens exist and follow the rules).
+logs), `backend/kirat-qa.test.js` (My posts, owner edit and delete, no contacts in lists, the view limit, pruning while
+running, no import or phone collection; see `docs/KIRAT-QA.md`), `backend/kirat-extra.test.js` (seva, satsang and ardas: rules, public shape, approval, expiry by date, reports, admin
+edits, rate limit) and `src/kirat/logic.test.mjs` (the app agrees with the server; screens exist and follow the rules).
 
 ## Not done on purpose
 
-No photos, no payments, no messages inside the app, no accounts. Reports do not hide a post by themselves (a stranger could
+No photos, no payments, no messages inside the app, no accounts (an author manages their posts with the key kept on their
+phone; a lost phone means asking for take-down by Report). No import of any kind: every post is typed by its author in the
+app; the dashboard cannot create posts, Import all content refuses them, and the app reads no contacts, clipboard or files. Reports do not hide a post by themselves (a stranger could
 use that to take a post down); the admin decides.

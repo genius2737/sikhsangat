@@ -151,6 +151,7 @@ function Shell() {
         <Stack.Screen name="kirat/index" options={{ title: 'Kirat' }} />
         <Stack.Screen name="kirat/[id]" options={{ title: 'Kirat' }} />
         <Stack.Screen name="kirat/post" options={{ title: 'Post to Kirat' }} />
+        <Stack.Screen name="kirat/mine" options={{ title: 'My posts' }} />
         <Stack.Screen name="ask" options={{ title: 'Ask Sangat Saathi' }} />
         <Stack.Screen name="news" options={{ title: 'News' }} />
         <Stack.Screen name="news-item" options={{ title: 'News' }} />

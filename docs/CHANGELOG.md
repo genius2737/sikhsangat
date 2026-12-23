@@ -1,5 +1,9 @@
 # Changelog
 
+## Kirat quality check (`feature/more2-kiratqa`)
+
+Authors can now change or delete their own Kirat posts from **My posts**, with a key kept on their phone (no account); a changed post waits for approval again. Phone numbers, WhatsApp numbers and email addresses are no longer in Kirat lists, only on a post itself, which can be opened at most 120 times an hour per address, so the board cannot be harvested. Ended posts are deleted within the hour while the server runs. The form no longer tells business, service and request authors that their post ends after 45 days. A failed Show more says so, and a failed reload no longer shows the previous filter's posts. Findings and tests: `docs/KIRAT-QA.md`. Test: `npm run test:kirat`.
+
 ## Kirat: jobs, businesses and services (`feature/kirat-section`, `feat_kirat`, on)
 
 A new section in More (Gurmukhi ਕਿਰਤ, "Jobs, Businesses, Services"): tabs for Jobs, Businesses and Services, and Requests, with search and city, category and kind filters, a detail screen (copy the phone, WhatsApp or email, Share, Report) and a form to post. Every post stays hidden until it is approved in the dashboard's new Kirat page (approve, reject, edit, delete, reports); a job post ends 45 days after approval. The server checks and limits every field, strips markup, rate limits posting and reporting, and never sends private fields. No sample posts. The Family tree tile moved to "Your things" to make room. See `docs/KIRAT.md`.

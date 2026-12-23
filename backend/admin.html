@@ -726,7 +726,7 @@ const FEATURE_INFO = {
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
-  feat_kirat: 'Kirat (ਕਿਰਤ): Jobs, Businesses, Services. A section in More where the sangat finds work, hires, lists a business or service, or asks for a service. Three tabs (Jobs, Businesses and Services, Requests) with search and city and category filters, a detail screen with copy buttons for the phone, WhatsApp and email, Share, and Report. Anyone can send a post (type, title, description, category, city, country, contact, and a required box agreeing that the contact is shown to everyone). Every post stays hidden until you approve it in the Kirat page; you can also edit, reject and delete, and read reports. A job post is public for 45 days after approval. Switched off, the section is gone from the app and the server answers 404. There are no sample posts.',
+  feat_kirat: 'Kirat (ਕਿਰਤ): Jobs, Businesses, Services. A section in More where the sangat finds work, hires, lists a business or service, or asks for a service. Six tabs (Jobs, Businesses and Services, Requests, Seva, Satsang, Ardas) with search and city and category filters, a detail screen with copy buttons for the phone, WhatsApp and email, Share, and Report. Anyone can send a post (type, title, description, category, city, country, contact, and a required box agreeing that the contact is shown to everyone). Every post stays hidden until you approve it in the Kirat page; you can also edit, reject and delete, and read reports. A job, seva or ardas post is public for 45 days after approval; a satsang until its date has passed. An ardas request shows a first name only (or none) and has no contact details. There is no money, booking or donation anywhere. Switched off, the section is gone from the app and the server answers 404. There are no sample posts.',
   feat_katha: 'Katha: its own folder in More with official links to SikhNet Play (Katha, English Katha, Podcasts, Audio Books) and SikhLive.com, in three sections with search: Katha, Browse by orator (every katha vaachak of the SikhLive.com katha index and the orators of the SikhNet Play Artists Directory, each opening that orator\'s own page) and Kirtan with katha. Every row opens the source\'s own page (Opens official site) and shows its credit; nothing is downloaded, stored or copied, and no track list is copied. The list is Katha: official links. The license field says owner to ask on every row.',
   feat_videos: 'Videos: its own folder in More with the SikhLive.com Videos page, The Golden Temple, the katha video series and Sikh song videos. Every row opens the official page (videos are never downloaded or hosted). The list is Videos: official links. The license field says owner to ask on every row.',
   feat_speeches: 'Speeches: its own folder in More with the SikhLive.com Speeches page, audio and video speeches by speaker and the human rights interviews. Every row opens the official page; nothing is downloaded or hosted. The list is Speeches: official links. The license field says owner to ask on every row.',
@@ -3744,7 +3744,7 @@ async function showFeedback() {
 // from the app show under each post. Everything shown is plain text from the server and escaped again here.
 const kiView = { status: 'pending', type: '', q: '' };
 const kiQuery = () => new URLSearchParams(Object.entries(kiView).filter(([, v]) => v)).toString();
-const KI_STATUSES = [['pending', 'Waiting for approval'], ['reported', 'Reported'], ['approved', 'Public'], ['expired', 'Ended (job posts)'], ['rejected', 'Rejected'], ['all', 'All']];
+const KI_STATUSES = [['pending', 'Waiting for approval'], ['reported', 'Reported'], ['approved', 'Public'], ['expired', 'Ended'], ['rejected', 'Rejected'], ['all', 'All']];
 async function showKirat() {
   current = '_kirat'; mark('_kirat');
   let d; try { d = await api('GET', '/admin/kirat?' + kiQuery()); } catch (e) { return pageError(e, showKirat); }
@@ -3754,10 +3754,12 @@ async function showKirat() {
   const stateTag = (x) => x.status === 'pending' ? 'Waiting for approval' : x.status === 'rejected' ? 'Rejected' : x.expired ? 'Ended' : 'Public';
   const item = (x) => `<div class="fb-item ${x.status === 'pending' ? 'is-new' : ''}" data-id="${esc(x.id)}">
       <div class="fb-meta"><span class="fb-tag ${x.status === 'pending' ? 'new' : ''}">${esc(stateTag(x))}</span><b style="color:var(--ink)">${esc(label(d.types, x.type, 'pick'))}</b>
-        <span>${esc(label(d.categories, x.category))}</span><span>· ${esc(x.city)}, ${esc(x.country)}</span><span>· sent ${esc(when(x.createdAt))}</span>
+        ${x.type === 'ardas-request' ? '' : `${x.category ? `<span>${esc(label(x.type.startsWith('seva') ? d.sevaCategories : d.categories, x.category))}</span>` : ''}<span>· ${esc(x.city)}, ${esc(x.country)}</span>`}<span>· sent ${esc(when(x.createdAt))}</span>
         ${x.status === 'approved' && x.expiresAt ? `<span>· ${x.expired ? 'ended' : 'ends'} ${esc(when(x.expiresAt))}</span>` : ''}</div>
       <div class="fb-text"><b>${esc(x.title)}</b>\n${esc(x.description)}</div>
-      <div class="fb-meta" style="margin-bottom:10px">Contact (shown to everyone once public; the author agreed): ${[x.contactName, x.phone && 'phone ' + x.phone, x.whatsapp && 'WhatsApp ' + x.whatsapp, x.email].filter(Boolean).map((v) => `<b style="color:var(--ink)">${esc(v)}</b>`).join(' · ')}</div>
+      ${x.type === 'satsang' ? `<div class="fb-meta" style="margin-bottom:10px">Date <b style="color:var(--ink)">${esc(x.startsOn)}${x.startTime ? ' ' + esc(x.startTime) : ''}</b> · Venue <b style="color:var(--ink)">${esc(x.venue)}</b></div>` : ''}
+      ${x.type === 'ardas-request' ? `<div class="fb-meta" style="margin-bottom:10px">Shown to everyone as: <b style="color:var(--ink)">${x.anonymous ? 'Anonymous (no name kept)' : esc(x.firstName) + ' (first name only)'}</b>. No contact details are collected for an ardas request.</div>`
+        : `<div class="fb-meta" style="margin-bottom:10px">Contact (shown to everyone once public; the author agreed): ${[x.contactName, x.phone && 'phone ' + x.phone, x.whatsapp && 'WhatsApp ' + x.whatsapp, x.email].filter(Boolean).map((v) => `<b style="color:var(--ink)">${esc(v)}</b>`).join(' · ')}</div>`}
       ${x.rejectReason ? `<div class="fb-meta" style="margin-bottom:10px">Rejected because: ${esc(x.rejectReason)}</div>` : ''}
       ${x.reports.length ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>${x.reports.length} report${x.reports.length === 1 ? '' : 's'}</b><ul style="margin:6px 0 0 18px">${x.reports.map((r) => `<li>${esc(label(d.reasons, r.reason))}, ${esc(when(r.createdAt))}${r.note ? ': ' + esc(r.note) : ''}</li>`).join('')}</ul></div></div>` : ''}
       <div class="fb-acts">
@@ -3772,7 +3774,7 @@ async function showKirat() {
         <input id="kiQ" type="search" placeholder="Search posts" aria-label="Search posts" value="${esc(kiView.q)}" style="width:200px"></div></div>
     ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Kirat is hidden in the app because <b>${esc(flagLabel('feat_kirat'))}</b> is off, so no new posts can arrive and none show. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     <div class="card">${d.items.length ? d.items.map(item).join('') : emptyState(c.total ? 'EmptySearch' : 'EmptySaved', c.total ? 'Nothing here' : 'No posts yet', `<p>${c.total ? 'Try another view above.' : 'Posts sent from Kirat in the app wait here until you approve them. Nothing is shown to the public before that.'}</p>`)}</div>
-    <div class="card section" style="margin-top:20px"><h2>Rules</h2><p class="hint">Nothing is public until you press Approve. A job post (hiring or looking for work) is public for ${Number(d.limits.jobDays)} days from its approval, then it ends by itself; Renew starts the ${Number(d.limits.jobDays)} days again. Other posts stay until you delete them. A rejected post, and a job post ${Number(d.keepDays)} days after it ended, are deleted for good so contact details do not linger. A post shows only what its author typed, with their agreement that the contact is shown to everyone: no internet address or device is kept. Reports hold a reason and a short note only. Kirat posts are not part of Export all content.</p></div>`;
+    <div class="card section" style="margin-top:20px"><h2>Rules</h2><p class="hint">Nothing is public until you press Approve. A job post (hiring or looking for work), a seva post and an ardas request are public for ${Number(d.limits.jobDays)} days from their approval, then they end by themselves; Renew starts the ${Number(d.limits.jobDays)} days again. A satsang is public until its date has passed (it cannot be approved once the date is over; edit the date first). Businesses, services and requests stay until you or their author delete them. An author can change or delete their own post from My posts in the app (with a key kept on their phone); a changed post comes back here to wait for approval again.An ardas request shows a first name only, or none, and has no contact details; read each one before you approve it. Kirat has no donations, payments, bookings or family directory. A rejected post, and an ending post ${Number(d.keepDays)} days after it ended, are deleted for good so contact details do not linger. A post shows only what its author typed, with their agreement that the contact is shown to everyone: no internet address or device is kept. Reports hold a reason and a short note only. Kirat posts are not part of Export all content.</p></div>`;
   const reload = async () => { await refreshStats(); showKirat(); };
   $('#kiStatus').onchange = (e) => { kiView.status = e.target.value; showKirat(); };
   $('#kiType').onchange = (e) => { kiView.type = e.target.value; showKirat(); };
@@ -3798,20 +3800,42 @@ async function showKirat() {
 // The edit dialog: the same fields and rules as the app's form (the server checks them again).
 function kiEdit(d, x, done) {
   const form = $('#form'), dlg = $('#dlg');
-  const fields = [['title', 'Title', 'text'], ['description', 'Description', 'textarea'], ['city', 'City', 'text'], ['country', 'Country', 'text'], ['contactName', 'Contact name (optional)', 'text'], ['phone', 'Phone number', 'text'], ['whatsapp', 'WhatsApp number', 'text'], ['email', 'Email address', 'text']];
+  // Which fields a kind of post has (the server drops the others): work and seva posts have a category and contact, a
+  // satsang a date and venue and contact, an ardas request only a first name (or none): no place, no contact.
+  const shapeOf = (type) => (type === 'ardas-request' ? 'ardas' : type === 'satsang' ? 'satsang' : type.startsWith('seva') ? 'seva' : 'work');
+  const fields = [['title', 'Title', 'text', 'all'], ['description', 'Description', 'textarea', 'all'],
+    ['firstName', 'First name only (leave empty if anonymous)', 'text', 'ardas'],
+    ['venue', 'Venue', 'text', 'satsang'], ['startsOn', 'Date (year-month-day, for example 2027-01-15)', 'text', 'satsang'], ['startTime', 'Time (24-hour, for example 18:30; optional)', 'text', 'satsang'],
+    ['city', 'City', 'text', 'place'], ['country', 'Country', 'text', 'place'], ['contactName', 'Contact name (optional)', 'text', 'place'], ['phone', 'Phone number', 'text', 'place'], ['whatsapp', 'WhatsApp number', 'text', 'place'], ['email', 'Email address', 'text', 'place']];
+  const has = (group, shape) => group === 'all' || (group === 'ardas' ? shape === 'ardas' : group === 'satsang' ? shape === 'satsang' : shape !== 'ardas');
   const opt = (list, value, text) => list.map((o) => `<option value="${esc(o.id)}" ${o.id === value ? 'selected' : ''}>${esc(o[text])}</option>`).join('');
   form.innerHTML = `<div class="dhead"><h2 id="dlgTitle">Edit · Kirat post</h2></div>
     <div class="dbody"><label for="ki-type">Kind of post</label><select id="ki-type" name="type">${opt(d.types, x.type, 'pick')}</select><div class="ferr" id="ki-type-err" role="alert"></div>
-      <label for="ki-category">Category</label><select id="ki-category" name="category">${opt(d.categories, x.category, 'label')}</select><div class="ferr" id="ki-category-err" role="alert"></div>
-      ${fields.map(([k, l, t]) => `<label for="ki-${k}">${esc(l)}</label>${t === 'textarea' ? `<textarea id="ki-${k}" name="${k}" rows="6">${esc(x[k])}</textarea>` : `<input id="ki-${k}" name="${k}" type="text" value="${esc(x[k])}">`}<div class="ferr" id="ki-${k}-err" role="alert"></div>`).join('')}
-      <p class="hint">Changing a post to or from a job post changes when it ends. Whether it is public is changed only by Approve and Reject.</p>
+      <div data-kg="category"><label for="ki-category">Category</label><select id="ki-category" name="category"></select><div class="ferr" id="ki-category-err" role="alert"></div></div>
+      <div data-kg="anonymous"><label><input type="checkbox" id="ki-anonymous" name="anonymous" ${x.anonymous ? 'checked' : ''}> Post without a name (anonymous)</label><div class="ferr" id="ki-anonymous-err" role="alert"></div></div>
+      ${fields.map(([k, l, t, g]) => `<div data-kg="${g}"><label for="ki-${k}">${esc(l)}</label>${t === 'textarea' ? `<textarea id="ki-${k}" name="${k}" rows="6">${esc(x[k])}</textarea>` : `<input id="ki-${k}" name="${k}" type="text" value="${esc(x[k])}">`}<div class="ferr" id="ki-${k}-err" role="alert"></div></div>`).join('')}
+      <p class="hint">Changing a post's kind changes which fields it has and when it ends (45 days for a job, seva or ardas post, its date for a satsang). Fields the new kind does not have are removed. Whether it is public is changed only by Approve and Reject.</p>
       <div class="err" id="formErr" role="alert"></div></div>
     <div class="dfoot"><div class="left"></div><button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">Save changes</button></div>`;
+  // Show the groups the chosen kind has; the others are hidden and disabled so they are not sent. d.sevaCategories holds the seva list.
+  const arrange = (keepCategory) => {
+    const type = $('#ki-type').value, shape = shapeOf(type);
+    const list = shape === 'seva' ? d.sevaCategories : d.categories;
+    $$('[data-kg]', form).forEach((el) => {
+      const g = el.dataset.kg, show = g === 'category' ? (shape === 'work' || shape === 'seva') : g === 'anonymous' ? shape === 'ardas' : has(g, shape);
+      el.hidden = !show; $$('input,select,textarea', el).forEach((f) => { f.disabled = !show; });
+    });
+    const cur = keepCategory ? x.category : '';
+    $('#ki-category').innerHTML = (list.some((o) => o.id === cur) ? '' : '<option value="">Choose a category</option>') + opt(list, cur, 'label');
+  };
+  $('#ki-type').onchange = () => arrange(false);
+  arrange(true);
   form.onsubmit = (e) => e.preventDefault(); form.oninput = form.onchange = null; dlg.isDirty = null;
   dlg.oncancel = () => {}; dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
   $('#cancel').onclick = () => dlg.close();
   $('#save').onclick = async () => {
     const data = Object.fromEntries(new FormData(form)); $('#formErr').textContent = ''; $$('.ferr', form).forEach((el) => { el.textContent = ''; });
+    if (!$('#ki-anonymous').disabled) data.anonymous = $('#ki-anonymous').checked; else delete data.anonymous;
     $('#save').disabled = true;
     try { await api('PUT', '/admin/kirat/' + encodeURIComponent(x.id), data); dlg.close(); toast('Saved'); await done(); }
     catch (e) { const err = e.field && $('#ki-' + e.field + '-err'); if (err) err.textContent = e.message; else $('#formErr').textContent = e.message; }
