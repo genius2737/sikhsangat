@@ -18,7 +18,7 @@ Checked against `MVP_ON` in `backend/server.js` on 23 Dec 2026. The comments nex
 
 Each still does nothing while its parent section is off or its data is missing (for example `feat_harmonium_shabads` while `feat_harmonium` is off, or `feat_bg_voice` while `feat_affirm_everywhere` is off).
 
-## Switch list (125 on/off switches, plus the 7 review switches)
+## Switch list (126 on/off switches, plus the 7 review switches)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -165,6 +165,7 @@ These were in `CONFIG_FIELDS` but missing from the table above. The purpose is t
 | `feat_download_manager` | on | `app/library/saved.tsx`, `src/library/logic.ts` | Download manager (Saved shows sizes and storage used, Delete all, Retry, and Download only on Wi-Fi; phone app only) |
 | `feat_calendar_nanakshahi` | off | `app/calendar.tsx`, `src/calendar/nanakshahi.ts` | Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on) |
 | `feat_practice_score` | off | `src/library/KirtanSing.tsx`, `src/library/practiceScore.ts` | Practice score (word accuracy of a sing-along take, in Library karaoke) |
+| `feat_harm_drawn` | off | `src/harmonium/tutor/frame.ts`, `src/harmonium/tutor/DrawnHarmonium.tsx`, `src/harmonium/screens.tsx` | Drawn harmonium on every playing screen, upright and sideways: wooden case, bellows that open while keys sound, a row of brass stops (drawing only), ivory and ebony keys, several fingers at once, the next key glowing with its finger number, buttons in the wooden ends to move the keys when not all fit; drawn in code, no picture files; needs `feat_harmonium` |
 | `feat_harmonium_tutor_landscape` | off | `src/harmonium/coach.ts`, `src/harmonium/screens.tsx` | Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was) |
 | `feat_simran_timer` | off | `src/simran/logic.ts`, `src/simran/Timer.tsx` | Timed Simran (choose minutes, start and pause, see the time against today's goal) |
 | `feat_reader_find` | off | `src/reader/find.ts`, `src/reader/FindPanel.tsx` | Find in this text (search the open bani, Ang or Hukamnama and jump to the line) |
