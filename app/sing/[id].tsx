@@ -20,7 +20,8 @@ import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { useAudioPlayer } from 'expo-audio';
-import { Button, Card, fonts, GURMUKHI_LINE, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { Button, Card, fonts, GURMUKHI_LINE, MIN_TOUCH, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
@@ -57,10 +58,16 @@ type Source = { at: number; url: string }; // from this second of the take, the 
 type Take = { uri: string; seconds: number; from: number; jumps: Jump[]; sources: Source[]; rate: number };
 const LEVELS = [{ v: 0.4, label: 'Soft' }, { v: 0.7, label: 'Middle' }, { v: 1, label: 'Full' }] as const;
 
+// A line of words in the app language: the face and the line height follow the script (Gurmukhi at 1.9 or more).
+function Tx({ v, text, style, polite }: { v: 'small' | 'label' | 'body' | 'heading' | 'title'; text: string; style?: object; polite?: boolean }) {
+  return <Text accessibilityLiveRegion={polite ? 'polite' : undefined} style={[typo(v, text), style]}>{text}</Text>;
+}
+
 export default function Sing() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const trackId = /^[0-9a-f]{12}$/.test(String(id || '')) ? String(id) : '';
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const listen = useListen();
   const { item, phase, currentTime, speed, duration, volume: musicLevel } = listen;
@@ -101,7 +108,7 @@ export default function Sing() {
   const [micLive, setMicLive] = useState(false); // the microphone runs once the music is at the session's start
   const [singer, setSinger] = useState<number | null>(null);
   const [scores, setScores] = useState<LineScore[]>([]);
-  const [flash, setFlash] = useState<{ text: string; until: number } | null>(null);
+  const [flash, setFlash] = useState<{ rating: string; pct: number; until: number } | null>(null);
   const [take, setTake] = useState<Take | null>(null);
   const [hearing, setHearing] = useState(false);
   const [laneW, setLaneW] = useState(0);
@@ -207,7 +214,7 @@ export default function Sing() {
       const s = scoreLine(tm, matched[lastLine.current] ?? null, lastLine.current, heard.current);
       setScores((xs) => [...xs.filter((x) => x.occurrence !== s.occurrence), s]);
       const r = rating(s.share);
-      if (r) setFlash({ text: `${r}  ${Math.round((s.share ?? 0) * 100)}%`, until: Date.now() + 2200 });
+      if (r) setFlash({ rating: r, pct: Math.round((s.share ?? 0) * 100), until: Date.now() + 2200 });
     }
     if (k >= 0) lastLine.current = k;
     else if (lastLine.current >= 0 && k < 0) lastLine.current = -1;
@@ -311,24 +318,24 @@ export default function Sing() {
   };
 
   // ---------- what is shown ----------
-  if (!trackId) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="This recording could not be found."><HomeButton /></StateNote></Screen>;
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="The Kirtan library is not switched on in this version of the app."><HomeButton /></StateNote></Screen>;
-  if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: 'Sing' }} />{linesState === 'failed'
-    ? <StateNote kind="error" art={EmptyListen} body="The words could not be loaded. Check the connection, then tap Try again." action="Try again" onAction={retryLines} />
-    : <StateNote art={EmptyListen} body="This recording has no karaoke lines to sing with yet." />}</Screen>;
+  if (!trackId) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><StateNote art={EmptyListen} body={ct('This recording could not be found.')}><HomeButton /></StateNote></Screen>;
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><StateNote art={EmptyListen} body={ct('The Kirtan library is not switched on in this version of the app.')}><HomeButton /></StateNote></Screen>;
+  if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{linesState === 'failed'
+    ? <StateNote kind="error" art={EmptyListen} body={ct('The words could not be loaded. Check the connection, then tap Try again.')} action={ct('Try again')} onAction={retryLines} />
+    : <StateNote art={EmptyListen} body={ct('This recording has no karaoke lines to sing with yet.')} />}</Screen>;
   const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
-  if (loading) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><ActivityIndicator accessibilityLabel="Loading" style={{ marginTop: 40 }} /></Screen>;
-  if (!entry) return <Screen><Stack.Screen options={{ title: 'Sing' }} />{gaveUp || lib.state === 'offline' || lib.state === 'error'
+  if (loading) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><ActivityIndicator accessibilityLabel={ct('Loading')} style={{ marginTop: 40 }} /></Screen>;
+  if (!entry) return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{gaveUp || lib.state === 'offline' || lib.state === 'error'
     // Try again starts the looking over: the first page again, then each next page until this recording is found.
-    ? <StateNote kind="error" art={EmptyListen} body="The recording could not be loaded. Check the connection, then tap Try again." action="Try again" onAction={() => { pagedAt.current = -1; setGaveUp(false); lib.retry(); }} />
-    : <StateNote art={EmptyListen} body="This recording has no karaoke lines to sing with." />}</Screen>;
+    ? <StateNote kind="error" art={EmptyListen} body={ct('The recording could not be loaded. Check the connection, then tap Try again.')} action={ct('Try again')} onAction={() => { pagedAt.current = -1; setGaveUp(false); lib.retry(); }} />
+    : <StateNote art={EmptyListen} body={ct('This recording has no karaoke lines to sing with.')} />}</Screen>;
   const title = entry.title;
   const mySession = session.current;
 
   const chip = (label: string, a11y: string, active: boolean, onPress: () => void, disabled = false) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityLabel={a11y} accessibilityState={{ checked: active, disabled }} aria-checked={active}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.45 : 1 }, pressed && { opacity: 0.85 }]}>
-      <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
   );
   const cardStyle = { padding: 16, marginTop: 12, borderRadius: radius.card } as const;
@@ -337,69 +344,65 @@ export default function Sing() {
   if (stage === 'ready') {
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Sing' }} />
+        <Stack.Screen options={{ title: ct('Sing') }} />
         <Card tone="navy" style={cardStyle}>
           <Text style={[type.title, { color: t.onNavy }]}>{title}</Text>
           <Text style={[type.body, { color: t.onNavySub }]}>{entry.ragi}</Text>
-          <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>
-            {tm.sequence.length} lines to sing{tune ? ', with the ragi\'s tune' : ''}{backing ? ', music only ready' : ''}.
-          </Text>
-          <View style={{ marginTop: 14 }}><Button title="Start singing" tone="accent" icon="mic" onPress={() => begin(sessionStart(tm))} /></View>
-          <Text style={[type.small, { color: t.onNavySub, marginTop: 10 }]}>Use headphones, so the microphone hears only you and not the music.</Text>
+          <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={ct(tune ? (backing ? "{n} lines to sing, with the ragi's tune, music only ready." : "{n} lines to sing, with the ragi's tune.") : (backing ? '{n} lines to sing, music only ready.' : '{n} lines to sing.'), { n: tm.sequence.length })} />
+          <View style={{ marginTop: 14 }}><Button title={ct('Start singing')} tone="accent" icon="mic" onPress={() => begin(sessionStart(tm))} /></View>
+          <Tx v="small" style={{ color: t.onNavySub, marginTop: 10 }} text={ct('Use headphones, so the microphone hears only you and not the music.')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12, alignItems: 'center' }}>
-            {testing ? chip('Stop the test', 'Stop the microphone test', false, () => setTesting(false)) : chip('Test my microphone', 'Test the microphone: sing a long note', false, startTest)}
-            {testing ? <Text style={[type.label, { color: testHeard ? t.accent : t.onNavySub }]} accessibilityLiveRegion="polite">{testHeard ? 'I can hear you. You are ready.' : 'Sing a long "aa"…'}</Text> : null}
+            {testing ? chip(ct('Stop the test'), ct('Stop the microphone test'), false, () => setTesting(false)) : chip(ct('Test my microphone'), ct('Test the microphone: sing a long note'), false, startTest)}
+            {testing ? <Tx v="label" style={{ color: testHeard ? t.accent : t.onNavySub }} polite text={testHeard ? ct('I can hear you. You are ready.') : ct('Sing a long "aa"…')} /> : null}
           </View>
-          {mic === 'denied' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone is not allowed. Allow it in the phone or browser settings to be scored and recorded.</Text> : null}
-          {mic === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone could not be used here.</Text> : null}
+          {mic === 'denied' ? <Tx v="small" style={{ color: t.onNavySub, marginTop: 6 }} text={ct('The microphone is not allowed. Allow it in the phone or browser settings to be scored and recorded.')} /> : null}
+          {mic === 'unavailable' ? <Tx v="small" style={{ color: t.onNavySub, marginTop: 6 }} text={ct('The microphone could not be used here.')} /> : null}
         </Card>
         {testing ? <SingMic record={false} paused={false} onPitch={(p) => { if (p) setHeardAt(Date.now()); }} onFail={(why) => { setMic(why); setTesting(false); }} onTake={() => {}} /> : null}
-        <SectionTitle title="Before you start" />
+        <SectionTitle title={ct('Before you start')} />
         <Card tone="navy" style={[cardStyle, { gap: 12, marginTop: 0 }]}>
           <View style={{ gap: 6 }}>
-            <Text style={[type.label, { color: t.onNavy }]}>Ragi's voice</Text>
+            <Tx v="label" style={{ color: t.onNavy }} text={ct("Ragi's voice")} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {chip('Music only', 'Sing over the music only, without the ragi\'s voice', !guide && !!backing, () => setGuide(false), !backing)}
-              {chip('With the ragi', 'Sing along with the ragi\'s voice as a guide', guide || !backing, () => setGuide(true))}
+              {chip(ct('Music only'), ct("Sing over the music only, without the ragi's voice"), !guide && !!backing, () => setGuide(false), !backing)}
+              {chip(ct('With the ragi'), ct("Sing along with the ragi's voice as a guide"), guide || !backing, () => setGuide(true))}
             </View>
-            {!backing ? <Text style={[type.small, { color: t.onNavySub }]}>Music only is not made for this recording yet, so the ragi is heard.</Text> : null}
+            {!backing ? <Tx v="small" style={{ color: t.onNavySub }} text={ct('Music only is not made for this recording yet, so the ragi is heard.')} /> : null}
           </View>
           <View style={{ gap: 6 }}>
-            <Text style={[type.label, { color: t.onNavy }]}>Long breaks between lines</Text>
+            <Tx v="label" style={{ color: t.onNavy }} text={ct('Long breaks between lines')} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {chip('Skip them', 'Skip long breaks of music between the lines', skipBreaks, () => setSkipBreaks(true))}
-              {chip('Play them', 'Play the whole recording, breaks included', !skipBreaks, () => setSkipBreaks(false))}
-            </View>
-          </View>
-          <View style={{ gap: 6 }}>
-            <Text style={[type.label, { color: t.onNavy }]}>Record my voice</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {chip('Record', 'Record my singing, to hear it back with the music', record, () => setRecord(true))}
-              {chip('Don\'t record', 'Do not record my singing', !record, () => setRecord(false))}
+              {chip(ct('Skip them'), ct('Skip long breaks of music between the lines'), skipBreaks, () => setSkipBreaks(true))}
+              {chip(ct('Play them'), ct('Play the whole recording, breaks included'), !skipBreaks, () => setSkipBreaks(false))}
             </View>
           </View>
           <View style={{ gap: 6 }}>
-            <Text style={[type.label, { color: t.onNavy }]}>Music level under your voice</Text>
+            <Tx v="label" style={{ color: t.onNavy }} text={ct('Record my voice')} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {LEVELS.map((l) => chip(l.label, `Music ${l.label.toLowerCase()}`, Math.abs(level - l.v) < 0.001, () => setLevel(l.v)))}
+              {chip(ct('Record'), ct('Record my singing, to hear it back with the music'), record, () => setRecord(true))}
+              {chip(ct("Don't record"), ct('Do not record my singing'), !record, () => setRecord(false))}
+            </View>
+          </View>
+          <View style={{ gap: 6 }}>
+            <Tx v="label" style={{ color: t.onNavy }} text={ct('Music level under your voice')} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {LEVELS.map((l) => chip(ct(l.label), ct(`Music ${l.label.toLowerCase()}`), Math.abs(level - l.v) < 0.001, () => setLevel(l.v)))}
             </View>
           </View>
           {on('sing_slow') ? (
             <View style={{ gap: 6 }}>
-              <Text style={[type.label, { color: t.onNavy }]}>Speed</Text>
+              <Tx v="label" style={{ color: t.onNavy }} text={ct('Speed')} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {SPEEDS.map((v) => chip(v === 1 ? 'Normal' : `${Math.round(v * 100)}%`, v === 1 ? 'Normal speed' : `${Math.round(v * 100)}% speed, pitch kept`, Math.abs(rate - v) < 0.001, () => setRate(v)))}
+                {SPEEDS.map((v) => chip(v === 1 ? ct('Normal') : `${Math.round(v * 100)}%`, v === 1 ? ct('Normal speed') : ct('{n}% speed, pitch kept', { n: Math.round(v * 100) }), Math.abs(rate - v) < 0.001, () => setRate(v)))}
               </View>
             </View>
           ) : null}
-          <Text style={[type.small, { color: t.onNavySub }]}>
-            {sp ? 'Each word goes bold at the moment the ragi sings it (measured from the ragi\'s own voice).' : 'The words fill along the ragi\'s tune: this recording has line timings only, so the fill follows the singing closely, not word by word.'} The microphone is used to show your note and score you; your recording stays on this device.
-          </Text>
+          <Tx v="small" style={{ color: t.onNavySub }} text={`${sp ? ct("Each word goes bold at the moment the ragi sings it (measured from the ragi's own voice).") : ct("The words fill along the ragi's tune: this recording has line timings only, so the fill follows the singing closely, not word by word.")} ${ct('The microphone is used to show your note and score you; your recording stays on this device.')}`} />
         </Card>
-        <SectionTitle title="The words (tap a line to start there)" />
+        <SectionTitle title={ct('The words (tap a line to start there)')} />
         <Card tone="navy" style={[cardStyle, { gap: 2, marginTop: 0 }]}>
           {tm.sequence.map((l, i) => (i > 0 && tm.sequence[i - 1].lineId === l.lineId ? null : (
-            <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={`Sing from ${clock(l.start)}: ${lineText(tm, i)}`}
+            <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={ct('Sing from {time}: {line}', { time: clock(l.start), line: lineText(tm, i) })}
               style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }, pressed && { opacity: 0.7 }]}>
               <Text style={[type.small, { color: t.onNavySub, width: 44 }]}>{clock(l.start)}</Text>
               <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
@@ -434,65 +437,63 @@ export default function Sing() {
     const weakest = scores.filter((s) => s.share != null).sort((a, b) => (a.share ?? 0) - (b.share ?? 0))[0];
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Your singing' }} />
+        <Stack.Screen options={{ title: ct('Your singing') }} />
         <Card tone="navy" style={cardStyle}>
-          <Text style={[type.title, { color: t.onNavy }]}>{score != null ? `Score ${score}  ·  Grade ${grade(score)}` : 'Well done'}</Text>
+          <Tx v="title" style={{ color: t.onNavy }} text={score != null ? ct('Score {score}  ·  Grade {grade}', { score, grade: grade(score) ?? '' }) : ct('Well done')} />
           <Text style={[type.body, { color: t.onNavySub }]}>{title}</Text>
-          <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>
-            {score != null ? `On the ragi's tune ${score}% of the time your voice was heard, over ${scores.filter((s) => s.share != null).length} lines.`
-              : mic === 'denied' ? 'The microphone was not allowed, so no score: allow it in the phone or browser settings to be scored.'
-                : mic === 'unavailable' ? 'The microphone could not be used here, so no score.'
-                  : 'Too little singing was heard to give a score. Sing a little louder, with headphones on.'}
-          </Text>
+          <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={score != null ? ct("On the ragi's tune {score}% of the time your voice was heard, over {n} lines.", { score, n: scores.filter((s) => s.share != null).length })
+            : mic === 'denied' ? ct('The microphone was not allowed, so no score: allow it in the phone or browser settings to be scored.')
+              : mic === 'unavailable' ? ct('The microphone could not be used here, so no score.')
+                : ct('Too little singing was heard to give a score. Sing a little louder, with headphones on.')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-            {take ? (hearing ? <Button title="Stop" tone="ghost" icon="stop" onPress={stopHearing} /> : <Button title="Hear my singing" tone="accent" icon="play" onPress={hear} />) : null}
-            <Button title="Sing again" tone="ghost" icon="refresh" onPress={() => { stopHearing(); setStage('ready'); }} />
-            {weakest && (weakest.share ?? 1) < 0.6 ? <Button title="Practise the weakest line" tone="ghost" onPress={() => { stopHearing(); const l = tm.sequence[weakest.occurrence]; begin(Math.max(0, l.start - LEAD_S), l.end); }} /> : null}
+            {take ? (hearing ? <Button title={ct('Stop')} tone="ghost" icon="stop" onPress={stopHearing} /> : <Button title={ct('Hear my singing')} tone="accent" icon="play" onPress={hear} />) : null}
+            <Button title={ct('Sing again')} tone="ghost" icon="refresh" onPress={() => { stopHearing(); setStage('ready'); }} />
+            {weakest && (weakest.share ?? 1) < 0.6 ? <Button title={ct('Practise the weakest line')} tone="ghost" onPress={() => { stopHearing(); const l = tm.sequence[weakest.occurrence]; begin(Math.max(0, l.start - LEAD_S), l.end); }} /> : null}
           </View>
-          {record && !take && mic === 'on' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>No recording was kept (too short, or the recorder was not available).</Text> : null}
-          {take ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>Your recording ({Math.round(take.seconds)} s) plays with the music; it stays on this device until you sing again.</Text> : null}
+          {record && !take && mic === 'on' ? <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={ct('No recording was kept (too short, or the recorder was not available).')} /> : null}
+          {take ? <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={ct('Your recording ({n} s) plays with the music; it stays on this device until you sing again.', { n: Math.round(take.seconds) })} /> : null}
         </Card>
         {take ? (
           <>
-            <SectionTitle title="Your recording" />
+            <SectionTitle title={ct('Your recording')} />
             <Card tone="navy" style={[cardStyle, { gap: 12, marginTop: 0 }]}>
               <View style={{ gap: 6 }}>
-                <Text style={[type.label, { color: t.onNavy }]}>Your voice</Text>
+                <Tx v="label" style={{ color: t.onNavy }} text={ct('Your voice')} />
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {LEVELS.map((l) => chip(l.label, `Your voice ${l.label.toLowerCase()}`, Math.abs(voiceLevel - l.v) < 0.001, () => setVoiceLevel(l.v)))}
+                  {LEVELS.map((l) => chip(ct(l.label), ct(`Your voice ${l.label.toLowerCase()}`), Math.abs(voiceLevel - l.v) < 0.001, () => setVoiceLevel(l.v)))}
                 </View>
               </View>
               <View style={{ gap: 6 }}>
-                <Text style={[type.label, { color: t.onNavy }]}>The music</Text>
+                <Tx v="label" style={{ color: t.onNavy }} text={ct('The music')} />
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {LEVELS.map((l) => chip(l.label, `Music ${l.label.toLowerCase()}`, Math.abs(level - l.v) < 0.001, () => setLevel(l.v)))}
+                  {LEVELS.map((l) => chip(ct(l.label), ct(`Music ${l.label.toLowerCase()}`), Math.abs(level - l.v) < 0.001, () => setLevel(l.v)))}
                 </View>
               </View>
               <View style={{ gap: 6 }}>
-                <Text style={[type.label, { color: t.onNavy }]}>Voice timing{offset ? `: ${offset > 0 ? 'later' : 'earlier'} by ${Math.abs(offset).toFixed(2)} s` : ''}</Text>
+                <Tx v="label" style={{ color: t.onNavy }} text={offset ? ct(offset > 0 ? 'Voice timing: later by {n} s' : 'Voice timing: earlier by {n} s', { n: Math.abs(offset).toFixed(2) }) : ct('Voice timing')} />
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {chip('Earlier', 'Move my voice earlier against the music', false, () => moveVoice(-OFFSET_STEP), offset <= -0.5)}
-                  {chip('Later', 'Move my voice later against the music', false, () => moveVoice(OFFSET_STEP), offset >= 0.5)}
-                  {offset ? chip('In step', 'Put my voice back where it was recorded', false, () => { setOffset(0); resync.current = true; }) : null}
+                  {chip(ct('Earlier'), ct('Move my voice earlier against the music'), false, () => moveVoice(-OFFSET_STEP), offset <= -0.5)}
+                  {chip(ct('Later'), ct('Move my voice later against the music'), false, () => moveVoice(OFFSET_STEP), offset >= 0.5)}
+                  {offset ? chip(ct('In step'), ct('Put my voice back where it was recorded'), false, () => { setOffset(0); resync.current = true; }) : null}
                 </View>
-                <Text style={[type.small, { color: t.onNavySub }]}>If your voice sounds behind the music, move it earlier while it plays.</Text>
+                <Tx v="small" style={{ color: t.onNavySub }} text={ct('If your voice sounds behind the music, move it earlier while it plays.')} />
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <Button title="Save my recording" tone="ghost" icon="download" onPress={async () => setSaved(await saveTake(take.uri, takeFileName(title)))} />
+                <Button title={ct('Save my recording')} tone="ghost" icon="download" onPress={async () => setSaved(await saveTake(take.uri, takeFileName(title)))} />
               </View>
-              {saved === 'done' ? <Text style={[type.small, { color: t.onNavySub }]}>Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file.</Text> : null}
-              {saved === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub }]}>The recording could not be saved on this device.</Text> : null}
+              {saved === 'done' ? <Tx v="small" style={{ color: t.onNavySub }} text={ct("Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file.")} /> : null}
+              {saved === 'unavailable' ? <Tx v="small" style={{ color: t.onNavySub }} text={ct('The recording could not be saved on this device.')} /> : null}
             </Card>
           </>
         ) : null}
         {scores.length ? (
           <>
-            <SectionTitle title="Line by line" />
+            <SectionTitle title={ct('Line by line')} />
             <Card tone="navy" style={[cardStyle, { gap: 8, marginTop: 0 }]}>
               {[...scores].sort((a, b) => a.occurrence - b.occurrence).map((s) => (
                 <View key={s.occurrence} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
                   <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: GURMUKHI_LINE(17), color: t.onNavy, flex: 1 }} numberOfLines={1}>{joinClosingMarks(lineText(tm, s.occurrence))}</Text>
-                  <Text style={[type.label, { color: s.share != null && onTuneShare(s.share) ? t.accent : t.onNavySub }]}>{s.share == null ? 'Not heard' : `${rating(s.share)} ${Math.round(s.share * 100)}%`}</Text>
+                  <Tx v="label" style={{ color: s.share != null && onTuneShare(s.share) ? t.accent : t.onNavySub }} text={s.share == null ? ct('Not heard') : `${ct(rating(s.share) ?? '')} ${Math.round(s.share * 100)}%`} />
                 </View>
               ))}
             </Card>
@@ -504,15 +505,15 @@ export default function Sing() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Sing' }} />
+      <Stack.Screen options={{ title: ct('Sing') }} />
       <Card tone="navy" style={[cardStyle, { paddingBottom: 18 }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={[type.label, { color: t.onNavySub, flex: 1 }]} numberOfLines={1}>{title}</Text>
-          <Text style={[type.label, { color: t.accent }]} accessibilityLabel={score != null ? `Score ${score}` : 'No score yet'}>{score != null ? `Score ${score}` : ' '}</Text>
+          <Text style={[typo('label', ct('Score {score}', { score: 0 })), { color: t.accent }]} accessibilityLabel={score != null ? ct('Score {score}', { score }) : ct('No score yet')}>{score != null ? ct('Score {score}', { score }) : ' '}</Text>
         </View>
         {/* The pitch lane: the ragi's notes scroll in from the right; the line marks now; your note is the dot. */}
         <View onLayout={(e) => setLaneW(Math.round(e.nativeEvent.layout.width))} accessible
-          accessibilityLabel={singer != null && k >= 0 ? `Your note ${onLaneNow(singer, matched[k] ?? null, now) ? 'is on the tune' : 'is off the tune'}` : 'The ragi\'s tune'}
+          accessibilityLabel={singer != null && k >= 0 ? (onLaneNow(singer, matched[k] ?? null, now) ? ct('Your note is on the tune') : ct('Your note is off the tune')) : ct("The ragi's tune")}
           style={{ height: LANE_H, marginTop: 10, borderRadius: radius.chip, overflow: 'hidden' }}>
           {laneW ? (
             <Svg width={laneW} height={LANE_H}>
@@ -537,21 +538,21 @@ export default function Sing() {
                 );
               })}
             </Text>
-          ) : <Text style={[type.body, { color: t.onNavySub, textAlign: 'center' }]}>The last line has been sung.</Text>}
+          ) : <Tx v="body" style={{ color: t.onNavySub, textAlign: 'center' }} text={ct('The last line has been sung.')} />}
           {nextWords ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.onNavySub, textAlign: 'center', marginTop: 10 }}>{nextWords}</Text> : null}
-          {k < 0 && cd == null && n >= 0 && pendingStart.current == null ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center', marginTop: 8 }]}>Next line in {Math.ceil(tm.sequence[n].start - now)} s</Text> : null}
-          {pendingStart.current != null ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center', marginTop: 8 }]}>Starting the music…</Text> : null}
+          {k < 0 && cd == null && n >= 0 && pendingStart.current == null ? <Tx v="small" style={{ color: t.onNavySub, textAlign: 'center', marginTop: 8 }} text={ct('Next line in {n} s', { n: Math.ceil(tm.sequence[n].start - now) })} /> : null}
+          {pendingStart.current != null ? <Tx v="small" style={{ color: t.onNavySub, textAlign: 'center', marginTop: 8 }} text={ct('Starting the music…')} /> : null}
         </View>
-        {flash ? <Text style={[type.heading, { color: t.accent, textAlign: 'center', marginTop: 6 }]} accessibilityLiveRegion="polite">{flash.text}</Text> : null}
-        {phase === 'error' && mine ? <Text style={[type.small, { color: t.onNavy, marginTop: 8 }]}>The music could not be played. Press Finish, then Start singing again.</Text> : null}
-        {mic === 'denied' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>The microphone is not allowed, so there is no note or score; the words still fill. Allow it in the phone or browser settings.</Text> : null}
-        {mic === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>The microphone could not be used here, so there is no note or score.</Text> : null}
+        {flash ? <Tx v="heading" style={{ color: t.accent, textAlign: 'center', marginTop: 6 }} polite text={`${ct(flash.rating)}  ${flash.pct}%`} /> : null}
+        {phase === 'error' && mine ? <Tx v="small" style={{ color: t.onNavy, marginTop: 8 }} text={ct('The music could not be played. Press Finish, then Start singing again.')} /> : null}
+        {mic === 'denied' ? <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={ct('The microphone is not allowed, so there is no note or score; the words still fill. Allow it in the phone or browser settings.')} /> : null}
+        {mic === 'unavailable' ? <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={ct('The microphone could not be used here, so there is no note or score.')} /> : null}
         {/* Controls. */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16, justifyContent: 'center' }}>
-          {chip(playing ? 'Pause' : 'Play', playing ? 'Pause the music' : 'Play the music', false, () => listen.toggle(), !mine)}
-          {backing ? chip(musicOnly ? 'Ragi\'s voice: off' : 'Ragi\'s voice: on', musicOnly ? 'Turn the ragi\'s voice on as a guide' : 'Turn the ragi\'s voice off, music only', !musicOnly, () => listen.swapSource(musicOnly ? original : music), !mine || !original) : null}
-          {chip('Start again', 'Start the singing again from the beginning', false, () => { setMicLive(false); begin(sessionStart(tm)); })}
-          {chip('Finish', 'Finish and see your score', false, finish)}
+          {chip(playing ? ct('Pause') : ct('Play'), playing ? ct('Pause the music') : ct('Play the music'), false, () => listen.toggle(), !mine)}
+          {backing ? chip(musicOnly ? ct("Ragi's voice: off") : ct("Ragi's voice: on"), musicOnly ? ct("Turn the ragi's voice on as a guide") : ct("Turn the ragi's voice off, music only"), !musicOnly, () => listen.swapSource(musicOnly ? original : music), !mine || !original) : null}
+          {chip(ct('Start again'), ct('Start the singing again from the beginning'), false, () => { setMicLive(false); begin(sessionStart(tm)); })}
+          {chip(ct('Finish'), ct('Finish and see your score'), false, finish)}
         </View>
       </Card>
       {micLive && mic === 'on' && stage === 'singing' ? <SingMic record={record} paused={!playing} onPitch={onPitch} onFail={(why) => { setMic(why); setMicLive(false); }} onTake={(u, secs) => onTake(mySession, u, secs)} onStart={() => onMicStart(mySession)} key={mySession} /> : null}
