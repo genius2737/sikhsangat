@@ -391,18 +391,18 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
 
   // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture. React Native web has no
   // Alert box, so there the verse is copied first and then the browser asks about the picture.
-  const picture = (v: Verse) => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => tell('Could not make the picture.')); };
+  const picture = (v: Verse) => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => tell(ct('Could not make the picture.'))); };
   const pick = async (v: Verse) => {
     if (!on('share_card')) return copy(v);
     if (Platform.OS === 'web') {
       await copy(v);
-      confirmAction('Verse copied', 'Save it as a picture too?', 'Save picture', () => picture(v));
+      confirmAction(ct('Verse copied'), ct('Save it as a picture too?'), ct('Save picture'), () => picture(v));
       return;
     }
-    Alert.alert('Verse', undefined, [
-      { text: 'Copy', onPress: () => { copy(v); } },
-      { text: 'Share picture', onPress: () => picture(v) },
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(ct('Verse'), undefined, [
+      { text: ct('Copy'), onPress: () => { copy(v); } },
+      { text: ct('Share picture'), onPress: () => picture(v) },
+      { text: ct('Cancel'), style: 'cancel' },
     ]);
   };
   const copy = async (v: Verse) => {
@@ -547,8 +547,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       {options ? (
         <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[COLUMN, { padding: 16, gap: 12 }]}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Pill label="A−" accessibilityLabel={`Smaller text, now ${s.fontSize}`} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
-            <Pill label="A+" accessibilityLabel={`Larger text, now ${s.fontSize}`} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
+            <Pill label="A−" accessibilityLabel={ct('Smaller text, now {n}', { n: s.fontSize })} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
+            <Pill label="A+" accessibilityLabel={ct('Larger text, now {n}', { n: s.fontSize })} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
             {/* A tick as well as the fill, so on and off don't rely on colour alone. */}
             {aids ? aids.options.map((o) => <Pill key={o.key} label={o.label} icon={o.on ? 'checkmark' : undefined} active={o.on} onPress={o.toggle} />) : (
               <>
@@ -558,13 +558,13 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
                 {readerMeaningOrder(on('meanings_punjabi')).filter((k) => haveMeaning[k]).map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeanings(toggleMeaningRow(mp, k))} />)}
                 <Pill label={ct('Roman')} icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
                 {/* Hindi (Devanagari) transliteration, only when BaniDB returned it for this text. */}
-                {has.hindiTranslit ? <Pill label={ct(three ? 'Devanagari' : 'Hindi script')} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
+                {has.hindiTranslit ? <Pill label={ct(three ? 'Devanagari' : 'Hindi script')} accessibilityLabel={ct('Hindi transliteration (Devanagari)')} icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
               </>
             )}
             <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
             <Pill
               label={ct('Speed: {value}', { value: SPEED_LABELS[speedIdx] })}
-              accessibilityLabel={`Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change.`}
+              accessibilityLabel={ct('Auto-scroll speed {value}. Tap to change.', { value: SPEED_LABELS[speedIdx] })}
               onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
             />
           </View>
@@ -619,6 +619,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
+  const ct = useChrome();
   const a11y = useA11yPass();
   const { translationSize, lineSpacing } = useDisplay(); // Settings > Display; 1 and 1 while it is off
   const sub = Math.max(14, fontSize * 0.6 * translationSize);
@@ -656,7 +657,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
       accessibilityState={followed || lineLit ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
       {...verseRowRole(a11y, !!onTap)}
-      accessibilityHint="Long press to copy this verse"
+      accessibilityHint={ct('Long press to copy this verse')}
       onLayout={(e) => onLayoutAt(i, e)}
     >
       {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)) }}>

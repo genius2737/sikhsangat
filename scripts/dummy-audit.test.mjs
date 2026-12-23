@@ -61,7 +61,7 @@ const problems = [];
 const used = new Set();
 // [file, kind, regex tested on the matched line, reason]. Each must match at least once, or the audit fails.
 const ALLOWED = [
-  ['src/Reader.tsx', 'web-silent', /Alert\.alert\('Verse'/,
+  ['src/Reader.tsx', 'web-silent', /Alert\.alert\(ct\('Verse'\)/,
     'native only: pick() returns early on the web (Platform.OS === \'web\') and uses copy + confirmAction there'],
   ['src/ask.ts', 'web-silent', /Alert\.alert\(title/, 'the helper itself: its web branch uses window.alert / window.confirm'],
 ];

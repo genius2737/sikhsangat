@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { PanResponder, Text, View } from 'react-native';
-import { type, useTheme, radius, MIN_TOUCH } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { type, typo, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { FIRST_ANG, LAST_ANG, clampAng } from './ang';
 
 const THUMB = 22;
@@ -9,6 +10,7 @@ const THUMB = 22;
 // Screen readers get it as an adjustable control that steps one Ang at a time. The touch area is MIN_TOUCH (48 px) tall.
 export function AngSlider({ value, onChange }: { value: number; onChange: (ang: number) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const [width, setWidth] = useState(0);
   const [drag, setDrag] = useState<number | null>(null);
   const start = useRef(0);
@@ -44,8 +46,8 @@ export function AngSlider({ value, onChange }: { value: number; onChange: (ang: 
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Ang slider"
-        accessibilityValue={{ min: FIRST_ANG, max: LAST_ANG, now: shown, text: `Ang ${shown} of ${LAST_ANG}` }}
+        accessibilityLabel={ct('Ang slider')}
+        accessibilityValue={{ min: FIRST_ANG, max: LAST_ANG, now: shown, text: ct('Ang {n} of {total}', { n: shown, total: LAST_ANG }) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => onChange(clampAng(value + (e.nativeEvent.actionName === 'increment' ? 1 : -1)))}
         {...pan.panHandlers}
@@ -59,7 +61,7 @@ export function AngSlider({ value, onChange }: { value: number; onChange: (ang: 
         />
         {drag != null ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(left - 24, width - 70)), top: -26, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.mark, backgroundColor: t.navy }}>
-            <Text style={[type.label, { color: t.onNavy }]}>{`Ang ${drag}`}</Text>
+            <Text style={[typo('label', ct('Ang {n}', { n: drag })), { color: t.onNavy }]}>{ct('Ang {n}', { n: drag })}</Text>
           </View>
         ) : null}
       </View>

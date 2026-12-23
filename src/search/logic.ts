@@ -74,8 +74,8 @@ export const S = {
     hi: 'आपकी खोजें और इतिहास केवल इस फ़ोन पर रहते हैं, हमारे सर्वर को कभी नहीं भेजे जाते। गुरबाणी में खोजे गए शब्द पंक्तियाँ ढूँढने के लिए BaniDB को भेजे जाते हैं।',
   },
   language: { en: 'Language', pa: 'ਭਾਸ਼ਾ', hi: 'भाषा' },
-  // Needs a native reader's Punjabi and Hindi (job 211): English until then.
-  clearFilter: { en: 'Clear filter', pa: 'Clear filter', hi: 'Clear filter' },
+  // Drafts for a native reader to check (docs/NATIVE-READER-LIST.md, 24 Dec 2026).
+  clearFilter: { en: 'Clear filter', pa: 'ਫਿਲਟਰ ਹਟਾਓ', hi: 'फ़िल्टर हटाएँ' },
   sourceFilter: { en: 'Gurbani from', pa: 'ਗੁਰਬਾਣੀ ਸਰੋਤ', hi: 'गुरबाणी स्रोत' },
   credit: { en: 'Gurbani text from BaniDB.', pa: 'ਗੁਰਬਾਣੀ ਪਾਠ BaniDB ਤੋਂ।', hi: 'गुरबाणी पाठ BaniDB से।' },
   off: { en: 'Search is not switched on in this version of the app.', pa: 'ਇਸ ਐਪ ਵਿੱਚ ਖੋਜ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'इस ऐप में खोज अभी चालू नहीं है।' },

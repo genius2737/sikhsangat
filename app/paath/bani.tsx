@@ -10,11 +10,14 @@ import { baniName, folderFor, tr, versionsText } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useContent } from '@/content';
+import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
 
 // One bani's folder (feat_bani_folders, with feat_paath_audio): every reciter version of the bani, grouped by reciter.
 export default function BaniFolderScreen() {
   const t = useTheme();
+  const ct = useChrome();
+  const ht = useHeaderTitle();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const baniId = Number(id);
   const { on } = useContent();
@@ -22,9 +25,10 @@ export default function BaniFolderScreen() {
   const { lang, setLang } = usePaathPrefs();
   const rec = useLibraryRecordings();
   const name = NITNEM.find((b) => b.id === baniId)?.title ?? baniName(baniId);
-  if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><StateNote art={EmptySaved} body="Bani folders are not switched on."><HomeButton /></StateNote></Screen>;
+  // "Bani folder" is a top bar name (src/chrome/headerTitles.ts), as the root layout shows it.
+  if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: ht('Bani folder') }} /><StateNote art={EmptySaved} body={ct('Bani folders are not switched on.')}><HomeButton /></StateNote></Screen>;
   // An address without a bani (a cut-off link) said "Bani NaN".
-  if (!(baniId > 0)) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><P style={{ textAlign: 'center' }}>Choose a bani from Paath audio.</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label="Paath audio" icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
+  if (!(baniId > 0)) return <Screen style={column}><Stack.Screen options={{ title: ht('Bani folder') }} /><P style={{ textAlign: 'center' }}>{ct('Choose a bani from Paath audio.')}</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label={tr('paathAudio', lang)} icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
   const tracks = rec.data[baniId] ?? [];
   const folder = folderFor(items, baniId, tracks.length ? { [baniId]: tracks.length } : undefined);
   return (

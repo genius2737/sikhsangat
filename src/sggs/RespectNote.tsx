@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, ScrollView, Text, View } from 'react-native';
-import { Button, GText, radius, type, useIconText, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { Button, GText, radius, typo, useIconText, useTheme } from '@/ui';
 import { Divider } from '@/art/ornament';
 
 const POINTS = [
@@ -14,22 +15,25 @@ const POINTS = [
 export function RespectNote({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useTheme();
   const it = useIconText();
+  const ct = useChrome();
+  const heading = ct('Respect while reading');
+  const courtesy = ct('Text courtesy of BaniDB (banidb.com).');
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>
         <View accessibilityViewIsModal style={{ backgroundColor: t.card, borderRadius: radius.sheet, padding: 24, maxHeight: '85%', width: '100%', maxWidth: 480, alignSelf: 'center' }}>
           <ScrollView>
             <GText size={22} bold style={{ textAlign: 'center' }}>ਸਤਿਕਾਰ ਸਹਿਤ</GText>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginBottom: 0 }]}>Respect while reading</Text>
+            <Text accessibilityRole="header" style={[typo('title', heading), { color: t.ink, textAlign: 'center', marginBottom: 0 }]}>{heading}</Text>
             <Divider style={{ marginVertical: 16 }} />
             {POINTS.map((p) => (
               <View key={p} style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
-                <Text style={[type.body, { color: it }]}>{'•'}</Text>
-                <Text style={[type.body, { color: t.ink, flex: 1 }]}>{p}</Text>
+                <Text style={[typo('body', ct(p)), { color: it }]}>{'•'}</Text>
+                <Text style={[typo('body', ct(p)), { color: t.ink, flex: 1 }]}>{ct(p)}</Text>
               </View>
             ))}
-            <Text style={[type.small, { color: t.sub, marginTop: 4, marginBottom: 18 }]}>Text courtesy of BaniDB (banidb.com).</Text>
-            <Button title="I understand" onPress={onClose} />
+            <Text style={[typo('small', courtesy), { color: t.sub, marginTop: 4, marginBottom: 18 }]}>{courtesy}</Text>
+            <Button title={ct('I understand')} onPress={onClose} />
           </ScrollView>
         </View>
       </View>

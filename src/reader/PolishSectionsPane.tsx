@@ -6,7 +6,8 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { IkOnkar } from '@/art/Symbols';
 import { modalAnimation } from '@/a11y';
-import { MIN_TOUCH, Pill, fonts, radius, type, useMotionOff, useTheme } from '@/ui';
+import { MIN_TOUCH, Pill, fonts, radius, type, typo, useMotionOff, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 
 export type SectionItem = { label: string; index: number };
 
@@ -20,6 +21,8 @@ export const currentSection = (sections: SectionItem[], verse: number) => {
 export function SectionsPane({ sections, title, current, onPick }: { sections: SectionItem[]; title: string; current: () => number; onPick: (s: SectionItem) => void }) {
   const t = useTheme();
   const motionOff = useMotionOff();
+  const ct = useChrome();
+  const reading = ct('Reading');
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
   const show = () => { setAt(currentSection(sections, current())); setOpen(true); };
@@ -32,7 +35,7 @@ export function SectionsPane({ sections, title, current, onPick }: { sections: S
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 8 }}>
               <IkOnkar size={28} color={t.icon} />
               <Text accessibilityRole="header" style={[type.title, { color: t.ink, flex: 1 }]}>{title}</Text>
-              <Pressable onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel={ct('Close')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close" size={24} color={t.ink} />
               </Pressable>
             </View>
@@ -45,17 +48,17 @@ export function SectionsPane({ sections, title, current, onPick }: { sections: S
                     onPress={() => { setOpen(false); onPick(s); }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: here }} aria-selected={here}
-                    accessibilityLabel={`${k + 1}. ${s.label}${here ? ', reading' : ''}`}
+                    accessibilityLabel={`${k + 1}. ${s.label}${here ? ', ' + reading : ''}`}
                     style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: radius.field, backgroundColor: here ? t.card : 'transparent', borderLeftWidth: 4, borderLeftColor: here ? t.accent : 'transparent' }}
                   >
                     <Text style={[type.body, { flex: 1, color: t.ink, fontFamily: here ? fonts.bold : fonts.body }]}>{`${k + 1}. ${s.label}`}</Text>
-                    {here ? <Text style={[type.small, { color: t.icon, fontFamily: fonts.bold }]}>Reading</Text> : null}
+                    {here ? <Text style={[typo('small', reading), { color: t.icon, fontFamily: fonts.bold }]}>{reading}</Text> : null}
                   </Pressable>
                 );
               })}
             </ScrollView>
           </View>
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(11,30,40,0.45)' }} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close sections" />
+          <Pressable style={{ flex: 1, backgroundColor: 'rgba(11,30,40,0.45)' }} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel={ct('Close sections')} />
         </View>
       </Modal>
     </View>

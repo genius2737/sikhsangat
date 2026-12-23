@@ -12,6 +12,7 @@ import { LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordin
 import { useHeadings } from '@/library/hooks';
 import { plural } from '@/library/logic';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { HomeButton } from '@/page/WayOn';
@@ -23,6 +24,7 @@ const LIBRARY_PATHS = 'Nitnem and Paths';
 // (Nitnem, Sukhmani Sahib, Dasam Bani, ...). Listen opens the official player; Read opens the bani with Follow along.
 export default function PaathAudio() {
   const t = useTheme();
+  const ct = useChrome();
   const { enabled, items } = usePaathItems();
   const { lang, setLang } = usePaathPrefs();
   const { on } = useContent();
@@ -33,7 +35,7 @@ export default function PaathAudio() {
   const library = rec.data;
   const settled = rec.load === 'ready';
   const paths = useHeadings().data.find((h) => h.name === LIBRARY_PATHS);
-  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><StateNote art={EmptySaved} body="Paath audio is not switched on."><HomeButton /></StateNote></Screen>;
+  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title }} /><StateNote art={EmptySaved} body={ct('Paath audio is not switched on.')}><HomeButton /></StateNote></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
   const groups: FolderGroup[] = folders ? [] : groupByFolder(items, Object.keys(library).map(Number));
