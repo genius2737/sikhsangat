@@ -54,7 +54,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   },
   'Open the shabads': { pa: 'ਸ਼ਬਦ ਖੋਲ੍ਹੋ', hi: 'शबद खोलें' },
   'What comes next: shabads': { pa: 'ਅੱਗੇ ਕੀ ਹੈ: ਸ਼ਬਦ', hi: 'आगे क्या है: शबद' },
-  'After H13 come real shabads, line by line. They cannot be reached right now; try again when you are online.': {
+  'After H13 come real shabads, line by line. They cannot be reached right now. Connect to the internet, then tap Try again.': {
     pa: 'H13 ਤੋਂ ਬਾਅਦ ਅਸਲ ਸ਼ਬਦ ਆਉਂਦੇ ਹਨ, ਪੰਕਤੀ-ਪੰਕਤੀ ਕਰਕੇ। ਇਸ ਵੇਲੇ ਇਹ ਨਹੀਂ ਮਿਲ ਸਕਦੇ; ਇੰਟਰਨੈੱਟ ਹੋਣ ਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
     hi: 'H13 के बाद असली शबद आते हैं, पंक्ति-पंक्ति करके। इस समय ये नहीं मिल सकते; इंटरनेट होने पर फिर कोशिश करें।',
   },
