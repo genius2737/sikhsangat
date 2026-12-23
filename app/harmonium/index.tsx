@@ -156,7 +156,7 @@ function Home() {
 
       <LHeading x={x}>{h('Practice')}</LHeading>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
-        {content.on('harm_tutor') ? <LearnRow x={x} icon="school-outline" title="Harmonium tutor" detail="15 levels: the next key glows, with your accuracy and speed" onPress={() => router.push('/harmonium/tutor')} /> : null}
+        {content.on('harm_tutor') ? <LearnRow x={x} icon="school-outline" title={chromeT('Harmonium tutor')} detail={chromeT('15 levels: the next key glows, with your accuracy and speed')} onPress={() => router.push('/harmonium/tutor')} /> : null}
         <LearnRow x={x} icon="musical-notes" title={h('Play freely')} detail={h('Keys, drone, metronome and recording')} onPress={() => router.push('/harmonium/instrument')} />
         <LearnRow x={x} icon="list" title={more ? h('Exercises and practice melodies') : h('Exercises and tunes')} detail={more ? h('{a} exercises, {b} practice melodies written for this app', { a: data.exercises.length, b: data.melodies.length }) : h('{a} exercises, {b} tunes', { a: data.exercises.length, b: data.melodies.length })} onPress={() => router.push('/harmonium/practice')} />
         {gameOn && !homeOn ? <LearnRow x={x} icon="play" title={chromeT('Falling notes')} detail={chromeT('Tap each key as its note reaches the keys')} onPress={() => router.push('/harmonium/game')} /> : null}

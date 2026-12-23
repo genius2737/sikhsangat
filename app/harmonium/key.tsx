@@ -27,13 +27,16 @@ function NotationKey() {
       <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('This is the simple way sargam is written in Sangat Saathi. On the keys and in the lessons, komal notes are underlined, tivra Ma has a small line above, and a dot above or below a note means the high or low octave.')}</P>
       <LHeading x={x}>{ct('Signs')}</LHeading>
       <View>
-        {NOTATION_KEY.map((k, i) => (
-          <View key={k.sign} accessible accessibilityLabel={`${k.sign.replace(/'/g, ' apostrophe').replace(/,/g, ' comma')}: ${k.meaning}`}
-            style={{ flexDirection: 'row', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderColor: look.line }}>
-            <Text style={[type.bodyStrong, { color: t.ink, width: 110 * Math.min(s, 1.2), fontSize: 15 * s }]}>{k.sign}</Text>
-            <Text style={[type.body, { color: t.ink, flex: 1, fontSize: 15 * s, lineHeight: 22 * s }]}>{k.meaning}</Text>
-          </View>
-        ))}
+        {NOTATION_KEY.map((k, i) => {
+          const meaning = ct(k.meaning);
+          return (
+            <View key={k.sign} accessible accessibilityLabel={`${k.sign.replace(/'/g, ' ' + ct('apostrophe')).replace(/,/g, ' ' + ct('comma'))}: ${meaning}`}
+              style={{ flexDirection: 'row', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderColor: look.line }}>
+              <Text style={[type.bodyStrong, { color: t.ink, width: 110 * Math.min(s, 1.2), fontSize: 15 * s }]}>{k.sign}</Text>
+              <Text style={[typo('body', meaning, 15 * s, 22 * s), { color: t.ink, flex: 1 }]}>{meaning}</Text>
+            </View>
+          );
+        })}
       </View>
       <LHeading x={x}>{ct('The twelve notes from Sa')}</LHeading>
       <View>

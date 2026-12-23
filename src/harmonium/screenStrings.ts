@@ -41,6 +41,32 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       '{name} (never komal or tivra)': { pa: '{name} (ਕਦੇ ਕੋਮਲ ਜਾਂ ਤੀਵਰ ਨਹੀਂ)', hi: '{name} (कभी कोमल या तीव्र नहीं)' },
       '{n} key above Sa': { pa: 'ਸਾ ਤੋਂ {n} ਕੁੰਜੀ ਉੱਪਰ', hi: 'सा से {n} कुंजी ऊपर' },
       '{n} keys above Sa': { pa: 'ਸਾ ਤੋਂ {n} ਕੁੰਜੀਆਂ ਉੱਪਰ', hi: 'सा से {n} कुंजियाँ ऊपर' },
+      // The meaning of each sign (NOTATION_KEY in src/harmonium/logic.ts); the signs themselves stay as written.
+      'Sa Re Ga Ma Pa Dha Ni (shuddh, the natural notes, white keys when Sa is C)': {
+        pa: 'ਸਾ ਰੇ ਗਾ ਮਾ ਪਾ ਧਾ ਨੀ (ਸ਼ੁੱਧ, ਕੁਦਰਤੀ ਸੁਰ, ਜਦੋਂ ਸਾ C ਹੋਵੇ ਤਾਂ ਚਿੱਟੀਆਂ ਕੁੰਜੀਆਂ)',
+        hi: 'सा रे ग म प ध नि (शुद्ध, प्राकृतिक सुर, जब सा C हो तो सफ़ेद कुंजियाँ)',
+      },
+      'Komal (soft) Re, Ga, Dha and Ni, one key lower. Shown underlined on the keys.': {
+        pa: 'ਕੋਮਲ (ਨਰਮ) ਰੇ, ਗਾ, ਧਾ ਅਤੇ ਨੀ, ਇੱਕ ਕੁੰਜੀ ਹੇਠਾਂ। ਕੁੰਜੀਆਂ ਉੱਤੇ ਹੇਠਾਂ ਲਕੀਰ ਨਾਲ ਦਿਖਾਏ ਜਾਂਦੇ ਹਨ।',
+        hi: 'कोमल (नरम) रे, ग, ध और नि, एक कुंजी नीचे। कुंजियों पर नीचे रेखा के साथ दिखाए जाते हैं।',
+      },
+      'Tivra (sharp) Ma, one key higher than Ma. Shown with a mark above.': {
+        pa: 'ਤੀਵਰ (ਤਿੱਖਾ) ਮਾ, ਮਾ ਤੋਂ ਇੱਕ ਕੁੰਜੀ ਉੱਪਰ। ਉੱਤੇ ਇੱਕ ਨਿਸ਼ਾਨ ਨਾਲ ਦਿਖਾਇਆ ਜਾਂਦਾ ਹੈ।',
+        hi: 'तीव्र (तीखा) म, म से एक कुंजी ऊपर। ऊपर एक निशान के साथ दिखाया जाता है।',
+      },
+      "High octave (taar saptak): add a ' after the note": { pa: "ਉੱਚਾ ਸਪਤਕ (ਤਾਰ ਸਪਤਕ): ਸੁਰ ਦੇ ਬਾਅਦ ' ਲਗਾਓ", hi: "ऊँचा सप्तक (तार सप्तक): सुर के बाद ' लगाएँ" },
+      'Low octave (mandra saptak): add a , after the note': { pa: 'ਨੀਵਾਂ ਸਪਤਕ (ਮੰਦਰ ਸਪਤਕ): ਸੁਰ ਦੇ ਬਾਅਦ , ਲਗਾਓ', hi: 'नीचा सप्तक (मंद्र सप्तक): सुर के बाद , लगाएँ' },
+      'How many beats the note lasts (1 if not written)': { pa: 'ਸੁਰ ਕਿੰਨੀਆਂ ਮਾਤਰਾਂ ਚੱਲਦਾ ਹੈ (ਨਾ ਲਿਖਿਆ ਹੋਵੇ ਤਾਂ 1)', hi: 'सुर कितनी मात्राओं तक चलता है (न लिखा हो तो 1)' },
+      'Hold the note before it for one more beat': { pa: 'ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲੇ ਸੁਰ ਨੂੰ ਇੱਕ ਮਾਤਰਾ ਹੋਰ ਟਿਕਾਓ', hi: 'इससे पहले वाले सुर को एक मात्रा और रोकें' },
+      'Rest: one beat of silence (_:2 for two)': { pa: 'ਠਹਿਰਾਅ: ਇੱਕ ਮਾਤਰਾ ਦੀ ਚੁੱਪ (ਦੋ ਲਈ _:2)', hi: 'विराम: एक मात्रा का मौन (दो के लिए _:2)' },
+      'A chord: these keys together': { pa: 'ਕੌਰਡ: ਇਹ ਕੁੰਜੀਆਂ ਇਕੱਠੀਆਂ', hi: 'कॉर्ड: ये कुंजियाँ एक साथ' },
+      'Bar line and end line (only for reading; they take no time)': {
+        pa: 'ਬਾਰ ਲਕੀਰ ਅਤੇ ਅੰਤ ਲਕੀਰ (ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ; ਇਹ ਕੋਈ ਸਮਾਂ ਨਹੀਂ ਲੈਂਦੀਆਂ)',
+        hi: 'बार रेखा और अंत रेखा (सिर्फ़ पढ़ने के लिए; ये कोई समय नहीं लेतीं)',
+      },
+      // Read aloud for the signs ' and , by a screen reader.
+      'apostrophe': { pa: 'ਅਪੌਸਟ੍ਰਫ਼ੀ', hi: 'एपॉस्ट्रॉफ़ी' },
+      'comma': { pa: 'ਕੌਮਾ', hi: 'अल्पविराम' },
     },
   },
   {
@@ -430,9 +456,14 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
     },
   },
   {
-    where: 'app/harmonium/index.tsx (Learn Harmonium home: the shabads card)',
+    where: 'app/harmonium/index.tsx (Learn Harmonium home: the shabads card and the row to the tutor)',
     text: {
       'Try again': { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' },
+      'Harmonium tutor': { pa: 'ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ', hi: 'हारमोनियम ट्यूटर' },
+      '15 levels: the next key glows, with your accuracy and speed': {
+        pa: '15 ਪੱਧਰ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਤੁਹਾਡੀ ਸ਼ੁੱਧਤਾ ਅਤੇ ਰਫ਼ਤਾਰ',
+        hi: '15 स्तर: अगली कुंजी चमकती है, साथ में आपकी सटीकता और रफ़्तार',
+      },
     },
   },
 ];
