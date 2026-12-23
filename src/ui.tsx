@@ -63,17 +63,22 @@ export const hasGurmukhi = (s: unknown) => typeof s === 'string' && GURMUKHI.tes
 export const latinText = (s: unknown) => !hasGurmukhi(s) && !(typeof s === 'string' && DEVANAGARI.test(s));
 
 // Typography helper: a variant's style, switching to the face drawn for the script of the text.
-export function typo(variant: TypeVariant, text?: unknown): TextStyle {
+// size (optional) sets the font size, for text scaled by the reader's text size; the line height follows it: at least 1.9
+// for Gurmukhi, 1.7 for Devanagari, and latinLine (or the variant's own ratio) for English.
+export function typo(variant: TypeVariant, text?: unknown, size?: number, latinLine?: number): TextStyle {
   const base = type[variant];
   const heading = variant === 'display' || variant === 'title' || variant === 'heading';
+  const fontSize = size ?? base.fontSize;
   if (hasGurmukhi(text)) {
     const family = variant === 'bodyStrong' ? fonts.gurmukhiBold : fonts.gurmukhi;
-    return { ...base, fontFamily: family, lineHeight: GURMUKHI_LINE(base.fontSize) };
+    return { ...base, fontFamily: family, fontSize, lineHeight: GURMUKHI_LINE(fontSize) };
   }
   if (typeof text === 'string' && DEVANAGARI.test(text)) {
-    return { ...base, fontFamily: heading ? fonts.devanagariSerif : fonts.devanagari, lineHeight: Math.round(base.fontSize * 1.7) };
+    return { ...base, fontFamily: heading ? fonts.devanagariSerif : fonts.devanagari, fontSize, lineHeight: Math.round(fontSize * 1.7) };
   }
-  return base;
+  if (size == null) return base;
+  const ratio = base.lineHeight && base.fontSize ? base.lineHeight / base.fontSize : 1.4;
+  return { ...base, fontSize, lineHeight: latinLine ?? Math.round(fontSize * ratio) };
 }
 
 // Text on a navy surface reads in cream; Card tone="navy" sets this for its children.

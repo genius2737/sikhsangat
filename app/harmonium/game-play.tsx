@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, GText, MIN_TOUCH, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -179,7 +179,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
       </Pressable>
       <Text accessibilityRole="header" numberOfLines={1} style={[type.heading, { flex: 1, color: t.ink, fontSize: 17 * s }]}>{source.title}</Text>
       {phase === 'play' && song ? (
-        <Text accessibilityLabel={ct('Score {score}, combo {combo}', { score: run.score, combo: run.combo })} style={[type.label, { color: t.ink, fontSize: 15 * s }]}>{ct('Score {score}', { score: run.score })}{run.combo > 1 ? `  ·  ${ct('Combo {combo}', { combo: run.combo })}` : ''}</Text>
+        <Text accessibilityLabel={ct('Score {score}, combo {combo}', { score: run.score, combo: run.combo })} style={[typo('label', ct('Score {score}', { score: run.score }), 15 * s), { color: t.ink }]}>{ct('Score {score}', { score: run.score })}{run.combo > 1 ? `  ·  ${ct('Combo {combo}', { combo: run.combo })}` : ''}</Text>
       ) : null}
       {phase === 'play' ? <Pill label={ct('Stop')} active={false} accessibilityLabel={ct('Stop and choose again')} onPress={toReady} /> : null}
     </View>
@@ -190,8 +190,8 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
       <View accessibilityViewIsModal style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
         <Stack.Screen options={{ title: ct('Falling notes'), headerShown: false }} />
         <Icon name="phone-landscape-outline" size={40} color={t.icon} />
-        <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontSize: 24 * s, textAlign: 'center' }]}>{ct('Turn your phone sideways')}</Text>
-        <Text style={[type.body, { color: t.sub, fontSize: 16 * s, lineHeight: 23 * s, textAlign: 'center', maxWidth: 420 }]}>{ct('The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.')}</Text>
+        <Text accessibilityRole="header" style={[typo('title', ct('Turn your phone sideways'), 24 * s), { color: t.ink, textAlign: 'center' }]}>{ct('Turn your phone sideways')}</Text>
+        <Text style={[typo('body', ct('The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.'), 16 * s, 23 * s), { color: t.sub, textAlign: 'center', maxWidth: 420 }]}>{ct('The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.')}</Text>
         <View style={{ gap: 10, alignSelf: 'stretch', maxWidth: 420, width: '100%' }}>
           {side.turn ? <Button title={ct('Full screen, sideways')} icon="expand-outline" onPress={side.turn} /> : null}
           <Button title={ct('Play upright anyway')} tone="ghost" onPress={side.dismiss} />
@@ -221,14 +221,18 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
           {source.piece.gur ? source.piece.gur.map((g, i) => <GText key={i} size={19 * s}>{g}</GText>) : null}
           {(() => {
             const a = angRange(source.angs);
-            return a ? <Text style={[type.small, { color: t.sub, fontSize: 14 * s }]}>{a.from === a.to ? ct('On Ang {n}', { n: a.from }) : ct('On Ang {from} to {to}', a)}</Text> : null;
+            const words = a ? (a.from === a.to ? ct('On Ang {n}', { n: a.from }) : ct('On Ang {from} to {to}', a)) : '';
+            return a ? <Text style={[typo('small', words, 14 * s), { color: t.sub }]}>{words}</Text> : null;
           })()}
           {source.piece.about ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{source.piece.about}</P> : null}
           <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Tap the key under each note at the moment the note touches the keys. A wrong key or a tap with no note is not a hit.')}</P>
           {plan.folded ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('This piece spans more keys than fit on the screen, so each note is shown in the nearest octave on screen. Tap the same swara there.')}</P> : null}
-          <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s }]}>{ct('Speed')}</Text>
+          <Text style={[typo('bodyStrong', ct('Speed'), 16 * s), { color: t.ink }]}>{ct('Speed')}</Text>
           {pills}
-          <Text style={[type.small, { color: t.sub, fontSize: 14 * s }]}>{bestNow ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: bestNow.score, accuracy: percent(bestNow.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) })}</Text>
+          {(() => {
+            const words = bestNow ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: bestNow.score, accuracy: percent(bestNow.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) });
+            return <Text style={[typo('small', words, 14 * s), { color: t.sub }]}>{words}</Text>;
+          })()}
           <Button title={ct('Start')} icon="play" tone="accent" disabled={!best.ready} onPress={() => start(speed)} />
         </ScrollView>
       ) : null}
@@ -236,8 +240,11 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
       {phase === 'play' && song ? (
         <View style={{ flex: 1, alignItems: 'center', paddingBottom: GUTTER + insets.bottom }}>
           <View accessibilityLiveRegion="polite" style={{ height: 56, justifyContent: 'center', paddingHorizontal: 16 }}>
-            <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s, textAlign: 'center' }]}>{said ? ct(said) : now < song.notes[0].at - 300 ? ct('Get ready') : ''}</Text>
-            {nextName ? <Text style={[type.small, { color: t.sub, fontSize: 13 * s, textAlign: 'center' }]}>{ct('Next note: {name}', { name: nextName })}</Text> : null}
+            {(() => {
+              const words = said ? ct(said) : now < song.notes[0].at - 300 ? ct('Get ready') : '';
+              return <Text style={[typo('bodyStrong', words, 16 * s), { color: t.ink, textAlign: 'center' }]}>{words}</Text>;
+            })()}
+            {nextName ? <Text style={[typo('small', ct('Next note: {name}', { name: nextName }), 13 * s), { color: t.sub, textAlign: 'center' }]}>{ct('Next note: {name}', { name: nextName })}</Text> : null}
           </View>
           <FallingBoard song={song} run={run} now={now} height={boardH} labels={state.settings.labels} shift={state.settings.shift} highContrast={f.highContrast} textScale={x.textScale} />
           <GameKeys plan={song.plan} keyH={keyH} labels={state.settings.labels} shift={state.settings.shift} lit={lit} highContrast={f.highContrast} textScale={x.textScale} onDown={onDown} onUp={sound.up} />
@@ -262,19 +269,18 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
 function Result({ done, speed, ct, s }: { done: Done; speed: Speed; ct: ReturnType<typeof useChrome>; s: number }) {
   const t = useTheme();
   const { sum } = done;
+  const bestWords = done.newBest ? (done.previousScore == null ? ct('Your first score for this piece at this speed.') : ct('A new best score. The last best was {score}.', { score: done.previousScore })) : ct('Best so far: {score} points.', { score: done.previousScore ?? sum.score });
   const line = (label: string, value: string | number) => (
     <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 32, alignItems: 'center' }}>
-      <Text style={[type.body, { color: t.ink, fontSize: 16 * s }]}>{label}</Text>
-      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s }]}>{value}</Text>
+      <Text style={[typo('body', label, 16 * s), { color: t.ink }]}>{label}</Text>
+      <Text style={[typo('bodyStrong', value, 16 * s), { color: t.ink }]}>{value}</Text>
     </View>
   );
   return (
     <View accessibilityLiveRegion="polite" style={{ backgroundColor: sum.accuracy >= 0.7 ? t.mint : t.sand, borderRadius: radius.card, padding: 16, gap: 6 }}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 20 * s }]}>{ct('Result at {speed}', { speed: speedLabel(speed) })}</Text>
-      <Text style={[type.title, { color: t.ink, fontSize: 30 * s, lineHeight: 38 * s }]}>{ct('{score} points', { score: sum.score })}</Text>
-      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s }]}>
-        {done.newBest ? (done.previousScore == null ? ct('Your first score for this piece at this speed.') : ct('A new best score. The last best was {score}.', { score: done.previousScore })) : ct('Best so far: {score} points.', { score: done.previousScore ?? sum.score })}
-      </Text>
+      <Text accessibilityRole="header" style={[typo('heading', ct('Result at {speed}', { speed: speedLabel(speed) }), 20 * s), { color: t.ink }]}>{ct('Result at {speed}', { speed: speedLabel(speed) })}</Text>
+      <Text style={[typo('title', ct('{score} points', { score: sum.score }), 30 * s, 38 * s), { color: t.ink }]}>{ct('{score} points', { score: sum.score })}</Text>
+      <Text style={[typo('bodyStrong', bestWords, 16 * s), { color: t.ink }]}>{bestWords}</Text>
       <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{ct(resultWords(sum))}</P>
       {leaningWords(sum.leaning) ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct(leaningWords(sum.leaning))}</P> : null}
       <View style={{ marginTop: 6 }}>

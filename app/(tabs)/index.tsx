@@ -185,9 +185,9 @@ function FullHome() {
         {/* Live kirtan (feat_home_live_kirtan): one tap to Radio or Amritvela Trust, each only while its screen is on. */}
         {liveKirtanLinks(on).map((l) => (
           <HomeRow key={l.key} icon={l.icon} onPress={() => router.push(l.href)} accessibilityLabel={`${ct('Live kirtan')}: ${ct(l.label)}, ${ct(l.detail)}`}>
-            <Text style={[type.small, { color: t.sub }]}>{ct('Live kirtan')}</Text>
-            <Text style={[type.heading, { color: t.ink }]}>{ct(l.label)}</Text>
-            <Text style={[type.small, { color: t.sub }]}>{ct(l.detail)}</Text>
+            <Text style={[typo('small', ct('Live kirtan')), { color: t.sub }]}>{ct('Live kirtan')}</Text>
+            <Text style={[typo('heading', ct(l.label)), { color: t.ink }]}>{ct(l.label)}</Text>
+            <Text style={[typo('small', ct(l.detail)), { color: t.sub }]}>{ct(l.detail)}</Text>
           </HomeRow>
         ))}
       </>

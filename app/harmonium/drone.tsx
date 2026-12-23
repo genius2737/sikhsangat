@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { P, Pill, Screen, type, useTheme } from '@/ui';
+import { P, Pill, Screen, type, typo, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
@@ -63,7 +63,9 @@ function Drone() {
           <Pill key={semis} label={SWARAS[semis].name} active={target === semis} onPress={() => setTarget(semis)} accessibilityLabel={ct('Check the note {name}', { name: SWARAS[semis].name })} />
         ))}
       </View>
-      <Text style={[type.small, { color: x.highContrast ? t.ink : t.sub, marginTop: 6, fontSize: 13 * s }]}>{ct('Sa is {sa} on this phone. The same note in another octave also counts.', { sa: saName(state.settings.shift) })}</Text>
+      {(() => { const saLine = ct('Sa is {sa} on this phone. The same note in another octave also counts.', { sa: saName(state.settings.shift) }); return (
+        <Text style={[typo('small', saLine, 13 * s), { color: x.highContrast ? t.ink : t.sub, marginTop: 6 }]}>{saLine}</Text>
+      ); })()}
       <ListenToMe target={MIDDLE_SA + target} shift={state.settings.shift} paused={droneOn || trainOn} x={x} />
     </Screen>
   );

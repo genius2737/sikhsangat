@@ -3,7 +3,7 @@
 // sound (audio.ts), so the trainer sounds like the harmonium and sits over the drone.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
-import { Button, MIN_TOUCH, Pill, radius, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, Pill, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useChrome } from '@/chrome/useChrome';
 import { SwitchRow } from '@/learn/screens';
@@ -176,7 +176,7 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => setBpm(bpm + (e.nativeEvent.actionName === 'increment' ? 5 : -5))}
           style={{ flex: 1, alignItems: 'center' }}>
           <Text style={[type.title, { color: t.ink, fontSize: big(x, 22) }]}>{bpm}</Text>
-          <Text style={[type.small, { color: x.highContrast ? t.ink : t.sub }]}>{ct('notes a minute')}</Text>
+          <Text style={[typo('small', ct('notes a minute')), { color: x.highContrast ? t.ink : t.sub }]}>{ct('notes a minute')}</Text>
         </View>
         <Round icon="add" label={ct('Faster')} disabled={bpm >= BPM_MAX} onPress={() => setBpm(bpm + 5)} />
       </View>
@@ -189,7 +189,11 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
       </View>
 
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12, minHeight: big(x, 44), alignItems: 'center', justifyContent: 'center' }}>
-        {word ? <Text style={[type.title, { color: t.ink, fontSize: big(x, 30), lineHeight: big(x, 40) }]}>{word.high ? ct('{name}, high', { name: word.name }) : word.name}</Text> : null}
+        {(() => {
+          if (!word) return null;
+          const words = word.high ? ct('{name}, high', { name: word.name }) : word.name;
+          return <Text style={[typo('title', words, big(x, 30), big(x, 40)), { color: t.ink }]}>{words}</Text>;
+        })()}
       </View>
       <View accessible accessibilityLabel={ct('The notes: {list}', { list: groups.map(groupText).join(', ') })} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
         {groups.map((g, i) => {

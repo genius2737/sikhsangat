@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { GText, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { GText, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
 import { Icon } from '@/art/Icon';
 import { StateNote } from '@/page/parts';
@@ -65,7 +65,7 @@ function GameList() {
   return (
     <Screen wide>
       {title}
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontSize: 25 * s, lineHeight: 34 * s }]}>{ct('Falling notes')}</Text>
+      <Text accessibilityRole="header" style={[typo('title', ct('Falling notes'), 25 * s, 34 * s), { color: t.ink }]}>{ct('Falling notes')}</Text>
       <P style={{ fontSize: 16 * s, lineHeight: 24 * s, marginTop: 6 }}>{ct('Notes fall toward the keys. Tap the right key at the moment each note touches them. It works without the internet.')}</P>
 
       <LHeading x={x}>{ct('Speed')}</LHeading>
@@ -96,7 +96,8 @@ function GameList() {
               <GText size={19 * Math.min(s, 1.3)}>{g.title}</GText>
               {(() => {
                 const a = angRange(g.angs);
-                return a ? <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s }]}>{a.from === a.to ? ct('On Ang {n}', { n: a.from }) : ct('On Ang {from} to {to}', a)}</Text> : null;
+                const words = a ? (a.from === a.to ? ct('On Ang {n}', { n: a.from }) : ct('On Ang {from} to {to}', a)) : '';
+                return a ? <Text style={[typo('small', words, 14 * s, 20 * s), { color: look.sub }]}>{words}</Text> : null;
               })()}
               <View style={{ marginTop: 6 }}>{g.items.map(row)}</View>
             </View>

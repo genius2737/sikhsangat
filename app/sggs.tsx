@@ -58,7 +58,8 @@ function Sggs() {
   }, [ang, linkedAng]);
 
   // A search result opens its Ang at that line: the line's position is saved first, and the Reader resumes there.
-  const openHit = async (h: Pick<SearchHit, 'id' | 'ang'>) => {
+  // A hit with no Ang (some search results have none) does nothing.
+  const openHit = async (h: { id: SearchHit['id']; ang: SearchHit['ang'] | null }) => {
     if (h.ang == null || opening.current) return;
     opening.current = true;
     try {
