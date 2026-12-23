@@ -17,6 +17,10 @@ export type ClipRecorder = {
   base64: () => Promise<string | null>;
 };
 export const MAX_CLIP_MS = 5000;
+// The app's player mode (src/listen/PlayerProvider.tsx), given back in full after a clip: expo-audio fills any key left
+// out with its default, so a short mode would stop the kirtan player when the screen locks and break its lock-screen
+// controls (which need doNotMix).
+const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', interruptionModeAndroid: 'doNotMix', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
 
 export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -41,11 +45,14 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
       recording.current = false;
       try { await recorder.stop(); if (recorder.uri) new File(recorder.uri).delete(); } catch { /* already stopped or gone */ }
     }
-    await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
+    await setAudioModeAsync(PLAYBACK).catch(() => {});
   }, [recorder]);
   const haltRef = useRef(halt);
   haltRef.current = halt;
-  useEffect(() => { live.current = true; return () => { live.current = false; haltRef.current().finally(drop); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Bumped by Discard and by leaving: a start still waiting (the permission question, the recorder being prepared)
+  // then records nothing, so the microphone never opens after the card has gone.
+  const gen = useRef(0);
+  useEffect(() => { live.current = true; return () => { live.current = false; gen.current++; haltRef.current().finally(drop); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (playing && status.didJustFinish) setPlaying(false); }, [status.didJustFinish, playing]);
 
   const stop = useCallback(async () => {
@@ -53,7 +60,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
     if (!recording.current) return;
     recording.current = false;
     try { await recorder.stop(); uri.current = recorder.uri; } catch { uri.current = null; }
-    await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
+    await setAudioModeAsync(PLAYBACK).catch(() => {});
     if (!live.current) return;
     const took = Date.now() - began.current;
     setMs(took);
@@ -65,14 +72,17 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const start = useCallback(async () => {
     if (busy.current || recording.current) return;
     busy.current = true;
+    const mine = gen.current;
     try {
       const ok = (await getRecordingPermissionsAsync()).granted || ((await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted);
+      if (gen.current !== mine) return;
       if (!ok) { if (live.current) setState('denied'); return; }
       try { player.pause(); } catch { /* nothing playing */ }
       setPlaying(false);
       drop();
-      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
+      await setAudioModeAsync({ ...PLAYBACK, allowsRecording: true });
       await recorder.prepareToRecordAsync();
+      if (gen.current !== mine) { await setAudioModeAsync(PLAYBACK).catch(() => {}); return; }
       recorder.record();
       recording.current = true;
       began.current = Date.now();
@@ -80,12 +90,13 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
       timer.current = setTimeout(() => { stopRef.current(); }, maxMs);
     } catch {
       recording.current = false;
-      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
+      await setAudioModeAsync(PLAYBACK).catch(() => {});
       if (live.current) setState('unavailable');
     } finally { busy.current = false; }
   }, [recorder, player, maxMs]);
 
   const discard = useCallback(() => {
+    gen.current++;
     halt().finally(drop);
     try { player.pause(); } catch { /* nothing playing */ }
     setPlaying(false); setMs(0); setState('idle');

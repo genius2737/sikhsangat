@@ -1,6 +1,7 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/karaokeLabel.test.mjs
 import assert from 'node:assert/strict';
-import { NOT_VERIFIED_LABEL, canOpenKaraoke, timingLabel } from './karaokeLabel.ts';
+import { readFileSync } from 'node:fs';
+import { NOT_VERIFIED_LABEL, OPEN_KARAOKE, canOpenKaraoke, nothingPlaying, timingLabel } from './karaokeLabel.ts';
 import { parseWords } from './wordsync.ts';
 
 const file = (extra = {}) => ({ id: 'abc', sequence: [{ ang: 1, line: 1, words: [{ w: 'x', start: 0, end: 1, sung: true }] }], ...extra });
@@ -15,3 +16,12 @@ assert.equal(canOpenKaraoke(null, null), false);
 assert.equal(canOpenKaraoke({ lines: [1] }, null), true);
 assert.equal(canOpenKaraoke(null, { sequence: [1] }), true);
 console.log('ok  : karaokeLabel');
+// Nothing playing on the karaoke screen: the way on is a screen that is switched on, never the Library's "not available".
+assert.equal(nothingPlaying(true).to, '/library');
+assert.equal(nothingPlaying(false).to, '/kirtan-library');
+assert.match(nothingPlaying(false).body, new RegExp(OPEN_KARAOKE));
+assert.doesNotMatch(nothingPlaying(false).body + nothingPlaying(false).action, /the Library/);
+const screen = readFileSync(new URL('../../app/library/karaoke.tsx', import.meta.url), 'utf8');
+assert.match(screen, /nothingPlaying\(/, 'the karaoke screen takes its way on from nothingPlaying');
+assert.doesNotMatch(screen, /router\.navigate\('\/library'\)/, 'no fixed button to the Library');
+console.log('ok  : karaoke with nothing playing opens a screen that is on');
