@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { writeAtomic } = require('./atomicjson');
 const np = require('./newspush');
 
 const KIND = 'sangat-saathi-reminder';
@@ -70,7 +71,7 @@ function create(dataDir, { env = process.env, fetchImpl = (...a) => fetch(...a),
       try { own = JSON.parse(fs.readFileSync(keyFile, 'utf8')); } catch { own = null; }
       if (!own || !own.publicKey || !own.privateKey) {
         own = np.makeVapidKeys();
-        try { fs.writeFileSync(keyFile, JSON.stringify(own), { mode: 0o600 }); } catch (e) { log(`Reminders: key not saved (${e.code || 'error'})`); }
+        try { writeAtomic(keyFile, JSON.stringify(own), { mode: 0o600 }); } catch (e) { log(`Reminders: key not saved (${e.code || 'error'})`); }
       }
     }
     const subject = String(env.VAPID_SUBJECT || '').trim() || (/^https:\/\//.test(origin || '') ? origin : 'https://github.com/genius2737/sikhsangat');

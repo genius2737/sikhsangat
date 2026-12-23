@@ -47,6 +47,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
+// Safe writes (temporary file, then rename) and what a caller is told when a request fails (docs/BACKEND-SECURITY.md).
+const { writeAtomic, writeVersion } = require('./atomicjson');
+const httpError = require('./httperror');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 const { checkKirtanLines, isKirtanFile, kirtanSummary, servable } = require('./kirtanlines');
 const adminplay = require('./adminplay');
@@ -117,6 +120,9 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 // without ADMIN_PASSWORD can't be taken over from the internet.
 const DEFAULT_PASSWORD = ADMIN_PASSWORD === 'change-me';
 if (DEFAULT_PASSWORD) console.warn('WARNING: using default admin password; sign-in works from this computer only. Set ADMIN_PASSWORD before deploying.');
+// A set but short password still works (the owner chose it), but is easy to guess: say so at every start.
+const MIN_PASSWORD = 12;
+if (!DEFAULT_PASSWORD && ADMIN_PASSWORD.length < MIN_PASSWORD) console.warn(`WARNING: ADMIN_PASSWORD is short (${ADMIN_PASSWORD.length} characters). Use at least ${MIN_PASSWORD}, for example four or five unrelated words.`);
 const isLoopback = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 // A tunnel (cloudflared, ngrok) or a proxy on this computer connects from 127.0.0.1, so the address alone does not
 // prove the person is at this computer. With the default password (owner v5, part 2.8), sign-in is also refused when the
@@ -403,17 +409,18 @@ function load(c) {
   if (!fs.existsSync(file(c))) {
     const seed = path.join(SEED_DIR, c + '.json');
     const initial = fs.existsSync(seed) ? fs.readFileSync(seed, 'utf8') : '[]';
-    fs.writeFileSync(file(c), initial);
+    writeAtomic(file(c), initial);
   }
   return JSON.parse(fs.readFileSync(file(c), 'utf8'));
 }
+// A real collection name, never one every object has ("constructor", "__proto__", "toString").
+const isCollection = (c) => typeof c === 'string' && Object.prototype.hasOwnProperty.call(SCHEMA, c);
+const isLinkList = (c) => typeof c === 'string' && Object.prototype.hasOwnProperty.call(officialLinks.LISTS, c);
 function save(c, rows) {
-  const tmp = file(c) + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(rows, null, 2));
-  fs.renameSync(tmp, file(c));
+  writeAtomic(file(c), JSON.stringify(rows, null, 2));
   bumpVersion();
 }
-function bumpVersion() { fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() })); }
+function bumpVersion() { writeVersion(DATA_DIR); }
 function version() {
   try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'version.json'), 'utf8')).version; } catch { return 0; }
 }
@@ -673,8 +680,8 @@ function cleanConfig(input) {
 }
 function saveConfig(input) {
   const out = cleanConfig(input);
-  fs.writeFileSync(path.join(DATA_DIR, 'config.json'), JSON.stringify(out, null, 2));
-  fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
+  writeAtomic(path.join(DATA_DIR, 'config.json'), JSON.stringify(out, null, 2));
+  writeVersion(DATA_DIR);
   return out;
 }
 
@@ -856,7 +863,7 @@ function wordsAdmin() {
 function sendCached(req, res, obj) {
   const json = JSON.stringify(obj);
   const etag = '"' + crypto.createHash('sha1').update(json).digest('base64url').slice(0, 20) + '"';
-  const head = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60', ETag: etag, Vary: 'Accept-Encoding' };
+  const head = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60', ETag: etag, Vary: 'Accept-Encoding' };
   if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
   if (json.length > 1024 && /gzip/.test(req.headers['accept-encoding'] || '')) {
     res.writeHead(200, { ...head, 'Content-Encoding': 'gzip' }); return res.end(zlib.gzipSync(json));
@@ -970,12 +977,18 @@ function libraryRoute(req, res, parts, url) {
 
 // ---------- auth ----------
 const secretFile = path.join(DATA_DIR, '.secret');
-if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
-let SECRET = fs.readFileSync(secretFile, 'utf8');
 // "Sign out everywhere": a new secret invalidates every token issued so far.
 function rotateSecret() {
   SECRET = crypto.randomBytes(32).toString('hex');
-  fs.writeFileSync(secretFile, SECRET, { mode: 0o600 });
+  writeAtomic(secretFile, SECRET, { mode: 0o600 });
+}
+// The signing key for admin tokens. An empty or cut-short file (an old crash in the middle of a write, a hand edit)
+// would sign tokens with a key anyone can guess, so such a key is replaced with a new random one.
+let SECRET = '';
+try { SECRET = fs.readFileSync(secretFile, 'utf8').trim(); } catch { /* made below */ }
+if (SECRET.length < 32) {
+  if (fs.existsSync(secretFile)) console.warn('WARNING: DATA_DIR/.secret was empty or too short; a new one was made (admin sign-ins start again).');
+  rotateSecret();
 }
 const sign = (s) => crypto.createHmac('sha256', SECRET).update(s).digest('hex');
 const safeEq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -1000,7 +1013,7 @@ function throttled(ip) {
 
 // ---------- helpers ----------
 const send = (res, code, obj, extra = {}) => {
-  res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', ...extra });
+  res.writeHead(code, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', ...extra });
   res.end(JSON.stringify(obj));
 };
 // Parse errors stay generic: Node's JSON.parse message quotes the input, which could be a password.
@@ -1043,9 +1056,8 @@ function clean(c, input) {
 const hiddenFile = path.join(DATA_DIR, 'hidden.json');
 function hiddenRows() { try { return rowHide.clean(JSON.parse(fs.readFileSync(hiddenFile, 'utf8'))); } catch { return {}; } }
 function saveHiddenRows(h) {
-  fs.writeFileSync(hiddenFile + '.tmp', JSON.stringify(h, null, 2));
-  fs.renameSync(hiddenFile + '.tmp', hiddenFile);
-  fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
+  writeAtomic(hiddenFile, JSON.stringify(h, null, 2));
+  writeVersion(DATA_DIR);
 }
 const shownRows = (c) => rowHide.visible(hiddenRows(), c, load(c));
 // What the app may read of a collection: Vyakhya rows without hidden ones, sources without their permission notes.
@@ -1092,7 +1104,7 @@ function importAll(input) {
   if (!input || input.format !== 'sangat-saathi-content' || typeof input.collections !== 'object' || !input.collections) throw new Error('Not a Sangat Saathi export file');
   const staged = {};
   for (const [c, rows] of Object.entries(input.collections)) {
-    if (!SCHEMA[c]) throw new Error(`Unknown collection "${c}"`);
+    if (!isCollection(c)) throw new Error(`Unknown collection "${c}"`);
     if (!Array.isArray(rows)) throw new Error(`${SCHEMA[c].label} must be a list`);
     const seen = new Set();
     staged[c] = rows.map((r, i) => {
@@ -1504,7 +1516,12 @@ if (process.env.HUKAMNAMA_SCHEDULER !== 'off') hukamApi.start();
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
-    const url = new URL(req.url, 'http://x');
+    // "." and ".." in an address (also written %2e) would be folded away by the URL parser, so /api/admin/%2e%2e/x
+    // would reach another route than the one a proxy or a log shows. No real address has them: answered like any
+    // address that does not exist (404, as backend/tvgate.test.js expects for /tv/../server.js).
+    if (/(^|\/)(\.|%2e){1,2}(\/|$)/i.test(String(req.url).split('?')[0])) return send(res, 404, { error: 'not found' });
+    // "//x" reads as another host and does not parse: the caller's mistake, so a 400, not a fault of the server.
+    let url; try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, { error: 'Bad address' }); }
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(res);
@@ -1620,7 +1637,7 @@ const server = http.createServer(async (req, res) => {
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
     // address answers the same way, so a switched-off list is never served.
-    if (req.method === 'GET' && ((parts[1] === 'links' && officialLinks.LISTS[parts[2]] && !parts[3]) || (officialLinks.LISTS[parts[1]] && !parts[2]))) {
+    if (req.method === 'GET' && ((parts[1] === 'links' && isLinkList(parts[2]) && !parts[3]) || (isLinkList(parts[1]) && !parts[2]))) {
       const list = parts[1] === 'links' ? parts[2] : parts[1];
       const v = officialLinks.appView(list, load(list), loadConfig());
       if (!v) return send(res, 404, { error: 'This list is turned off' });
@@ -1643,7 +1660,7 @@ const server = http.createServer(async (req, res) => {
       const blocked = [...removedStore.blocked()];
       return sendCached(req, res, { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names });
     }
-    if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
+    if (req.method === 'GET' && isCollection(parts[1])) return send(res, 200, publicRows(parts[1]));
 
     // admin
     if (parts[1] === 'admin') {
@@ -1651,8 +1668,9 @@ const server = http.createServer(async (req, res) => {
         const ip = clientIp(req);
         if (DEFAULT_PASSWORD && (!isLoopback(ip) || !isLoopback(req.socket.remoteAddress || '') || viaTunnel(req))) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address).' });
         if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try later.' });
-        const { password = '' } = await body(req);
-        if (!safeEq(String(password), ADMIN_PASSWORD)) { attempts.get(ip).push(Date.now()); allFails.push(Date.now()); return send(res, 401, { error: 'Wrong password' }); }
+        // Only text is a password: String(['pw']) is 'pw', so a list holding the password must not match it.
+        const { password } = await body(req);
+        if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { attempts.get(ip).push(Date.now()); allFails.push(Date.now()); return send(res, 401, { error: 'Wrong password' }); }
         return send(res, 200, { token: makeToken() });
       }
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
@@ -1923,7 +1941,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'vyakhya' && parts[3] === 'coverage' && req.method === 'GET') return send(res, 200, vyakhya.coverage(load('vyakhya'), load('sources')));
       if (parts[2] === 'export' && req.method === 'GET') return send(res, 200, exportAll(), { 'Content-Disposition': 'attachment; filename="sangat-saathi-content.json"' });
       if (parts[2] === 'import' && req.method === 'POST') return send(res, 200, importAll(await body(req, 20_000_000)));
-      const c = parts[2]; if (!SCHEMA[c]) return send(res, 404, { error: 'unknown collection' });
+      const c = parts[2]; if (!isCollection(c)) return send(res, 404, { error: 'unknown collection' });
       if (parts[3] === 'order' && req.method === 'PUT') return send(res, 200, reorder(c, await body(req)));
       const rows = load(c);
       if (req.method === 'GET' && !parts[3]) return send(res, 200, rows);
@@ -1939,7 +1957,12 @@ const server = http.createServer(async (req, res) => {
     }
     send(res, 404, { error: 'not found' });
   } catch (e) {
-    send(res, e.status === 413 ? 413 : 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
+    // Messages written for people (a missing field, "Request too large") are shown; a fault inside the server (a
+    // TypeError, a file error with a path in it) answers a plain 500 and its details go to the log only (backend/httperror.js).
+    const a = httpError.describe(e);
+    if (a.internal) console.error(`${req.method} ${String(req.url).split('?')[0].slice(0, 200)} failed:`, e && e.stack ? e.stack : e);
+    if (res.headersSent) return res.end();
+    send(res, a.status, a.body);
   }
 });
 

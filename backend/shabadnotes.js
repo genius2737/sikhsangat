@@ -36,6 +36,7 @@
 //          POST /api/admin/harmonium-shabads/<id>/restore
 const fs = require('fs');
 const path = require('path');
+const { writeVersion } = require('./atomicjson');
 
 const FORMAT = 'sangat-saathi-harmonium-shabads';
 const COUNT = 5;
@@ -370,7 +371,7 @@ function create({ dataDir, send, body, config, sources, allowed = () => true, ra
     fs.writeFileSync(file + '.tmp', JSON.stringify({ format: FORMAT, v: 1, ...st }, null, 1));
     fs.renameSync(file + '.tmp', file);
     cache = st;
-    try { fs.writeFileSync(path.join(dataDir, 'version.json'), JSON.stringify({ version: Date.now() })); } catch { /* the app asks again later anyway */ }
+    try { writeVersion(dataDir); } catch { /* the app asks again later anyway */ }
   };
   // The lessons a teacher touched stay; drafts are worked out again whenever the tune guides or timings change.
   const remake = (force) => {
