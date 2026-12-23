@@ -185,3 +185,164 @@ explanation teaches technique.
 | 2 | middle octave | ਵਿਚਕਾਰਲਾ ਸਪਤਕ | मध्य सप्तक |
 | 3 | high octave | ਉੱਚਾ ਸਪਤਕ | ऊँचा सप्तक |
 | 4 | top octave | ਸਭ ਤੋਂ ਉੱਚਾ ਸਪਤਕ | सबसे ऊँचा सप्तक |
+
+<!-- tutor-native-list:start -->
+## Harmonium tutor (`feat_harm_tutor`): Punjabi and Hindi drafts
+
+Every Punjabi (Gurmukhi) and Hindi line below is a **new draft written by the app's developers and not yet read by a
+native speaker**. They show only while `feat_harm_tutor` and `feat_chrome_i18n` are `on` and the app language is
+Punjabi or Hindi. With either switch off, or in English, the tutor reads exactly as before.
+
+- Source: `src/harmonium/tutor/strings.ts` (screens and the fifteen levels) and `src/harmonium/tutor/say.ts` (the coach).
+  The English sentence is the key; change only the `pa` and `hi` text, and keep every `{name}` placeholder as written.
+- Teaching and screen words only. **There is no Gurbani in this list.** The two practice melodies are exercises written
+  for this app, not shabads.
+- Words that need a harmonium teacher as well as a native reader: the note names, the octave names (low, middle, high,
+  top: ਸਪਤਕ / सप्तक), the finger names, "bellows", and the way the coach says where a key is.
+- New words to decide: level ਪੱਧਰ / स्तर, slip ਭੁੱਲ / चूक, weak notes ਕਮਜ਼ੋਰ ਸੁਰ / कमज़ोर सुर, click ਕਲਿੱਕ / क्लिक,
+  tutor ਸਿਖਾਂਦਰੂ / शिक्षक. Key, note, bellows and beat are the same words as Learn Harmonium home above.
+- The coach says numbers and note names inside sentences (for example "Press Ga (middle octave)."). Those sentences are
+  built from the pieces in `say.ts` (the note names, octaves, fingers, left and right, counts), so reading the whole
+  sentences in the second table also checks the pieces.
+
+### Tutor screens and levels (116)
+
+| # | English (the key in the code) | Punjabi draft | Hindi draft |
+|---|---|---|---|
+| 1 | Harmonium tutor | ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਂਦਰੂ | हारमोनियम शिक्षक |
+| 2 | The harmonium tutor is not switched on. | ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਂਦਰੂ ਚਾਲੂ ਨਹੀਂ ਹੈ। | हारमोनियम शिक्षक चालू नहीं है। |
+| 3 | Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet. | ਕੁੰਜੀਆਂ ਉਵੇਂ ਸਿੱਖੋ ਜਿਵੇਂ ਟਾਈਪਿੰਗ ਸਿਖਾਉਣ ਵਾਲਾ ਅੱਖਰ ਸਿਖਾਉਂਦਾ ਹੈ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਹੀ ਵਰਤਣ ਵਾਲੀ ਉਂਗਲ ਵੀ। ਸਹੀ ਸੁਰ ਅਤੇ ਸਥਿਰ ਚਾਲ ਰਫ਼ਤਾਰ ਨਾਲੋਂ ਵੱਧ ਮਾਇਨੇ ਰੱਖਦੇ ਹਨ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। | कुंजियाँ वैसे सीखें जैसे टाइपिंग सिखाने वाला अक्षर सिखाता है: अगली कुंजी चमकती है, साथ में इस्तेमाल करने वाली उँगली भी। सही सुर और स्थिर चाल गति से ज़्यादा मायने रखते हैं। यह इंटरनेट के बिना चलता है। |
+| 4 | Your progress | ਤੁਹਾਡੀ ਤਰੱਕੀ | आपकी प्रगति |
+| 5 | {passed} of {total} levels passed | {total} ਵਿੱਚੋਂ {passed} ਪੱਧਰ ਪਾਸ | {total} में से {passed} स्तर पास |
+| 6 | All levels passed: play level {n} again | ਸਾਰੇ ਪੱਧਰ ਪਾਸ: ਪੱਧਰ {n} ਫਿਰ ਵਜਾਓ | सभी स्तर पास: स्तर {n} फिर बजाएँ |
+| 7 | Continue: level {n}, {title} | ਜਾਰੀ ਰੱਖੋ: ਪੱਧਰ {n}, {title} | जारी रखें: स्तर {n}, {title} |
+| 8 | Start: level {n}, {title} | ਸ਼ੁਰੂ ਕਰੋ: ਪੱਧਰ {n}, {title} | शुरू करें: स्तर {n}, {title} |
+| 9 | Practise my weak notes | ਮੇਰੇ ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ | मेरे कमज़ोर सुरों का अभ्यास |
+| 10 | Notes you missed come back here, each between steady neighbours, until you play them right. | ਜਿਹੜੇ ਸੁਰ ਤੁਹਾਥੋਂ ਖੁੰਝੇ, ਉਹ ਇੱਥੇ ਮੁੜ ਆਉਂਦੇ ਹਨ, ਹਰ ਇੱਕ ਪੱਕੇ ਗੁਆਂਢੀ ਸੁਰਾਂ ਦੇ ਵਿਚਕਾਰ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਉਨ੍ਹਾਂ ਨੂੰ ਸਹੀ ਨਾ ਵਜਾ ਲਵੋ। | जो सुर आपसे छूटे, वे यहाँ लौट आते हैं, हर एक जाने-पहचाने पड़ोसी सुरों के बीच, जब तक आप उन्हें सही न बजा लें। |
+| 11 | Levels | ਪੱਧਰ | स्तर |
+| 12 | Each level opens when the one before it is passed. Passed levels can be played again any time. | ਹਰ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਉਸ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ ਪਾਸ ਹੋ ਜਾਵੇ। ਪਾਸ ਕੀਤੇ ਪੱਧਰ ਕਦੇ ਵੀ ਫਿਰ ਵਜਾਏ ਜਾ ਸਕਦੇ ਹਨ। | हर स्तर तब खुलता है जब उससे पहले वाला पास हो जाए। पास किए स्तर कभी भी फिर बजाए जा सकते हैं। |
+| 13 | 1 try | 1 ਕੋਸ਼ਿਸ਼ | 1 प्रयास |
+| 14 | {n} tries | {n} ਕੋਸ਼ਿਸ਼ਾਂ | {n} प्रयास |
+| 15 | Passed. Best {accuracy}% right, {speed} notes a minute, {tries}. | ਪਾਸ। ਸਭ ਤੋਂ ਵਧੀਆ: {accuracy}% ਸਹੀ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ {speed} ਸੁਰ, {tries}। | पास। सबसे अच्छा: {accuracy}% सही, एक मिनट में {speed} सुर, {tries}। |
+| 16 | Passed. Best {accuracy}% right, {tries}. | ਪਾਸ। ਸਭ ਤੋਂ ਵਧੀਆ: {accuracy}% ਸਹੀ, {tries}। | पास। सबसे अच्छा: {accuracy}% सही, {tries}। |
+| 17 | Locked: pass level {n} first. | ਬੰਦ: ਪਹਿਲਾਂ ਪੱਧਰ {n} ਪਾਸ ਕਰੋ। | बंद: पहले स्तर {n} पास करें। |
+| 18 | Not passed yet. Best {accuracy}% right, {tries}. | ਅਜੇ ਪਾਸ ਨਹੀਂ। ਸਭ ਤੋਂ ਵਧੀਆ: {accuracy}% ਸਹੀ, {tries}। | अभी पास नहीं। सबसे अच्छा: {accuracy}% सही, {tries}। |
+| 19 | Open. | ਖੁੱਲ੍ਹਾ। | खुला। |
+| 20 | Level {n}, {title}. {state} | ਪੱਧਰ {n}, {title}। {state} | स्तर {n}, {title}। {state} |
+| 21 | Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that. | ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਸਿਖਾਂਦਰੂ ਦੇ ਪੱਧਰ, ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਅਤੇ ਕਮਜ਼ੋਰ ਸੁਰ ਮਿਟਾਉਣੇ ਹਨ? ਉਸ ਤੋਂ ਬਾਅਦ ਸਿਰਫ਼ ਪੱਧਰ 1 ਖੁੱਲ੍ਹਾ ਰਹੇਗਾ। | क्या इस फ़ोन से शिक्षक के स्तर, सबसे अच्छे अंक और कमज़ोर सुर मिटाने हैं? उसके बाद केवल स्तर 1 खुला रहेगा। |
+| 22 | Clear tutor progress | ਸਿਖਾਂਦਰੂ ਦੀ ਤਰੱਕੀ ਮਿਟਾਓ | शिक्षक की प्रगति मिटाएँ |
+| 23 | Keep it | ਰੱਖੋ | रखें |
+| 24 | Clear my tutor progress | ਮੇਰੀ ਸਿਖਾਂਦਰੂ ਤਰੱਕੀ ਮਿਟਾਓ | मेरी शिक्षक प्रगति मिटाएँ |
+| 25 | Your levels and marks are kept on this phone only. The finger numbers are a plan for the right hand and have not been checked by a teacher yet. The two practice melodies were written for Sangat Saathi; they are exercises, not shabads. | ਤੁਹਾਡੇ ਪੱਧਰ ਅਤੇ ਅੰਕ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਜਾਂਦੇ ਹਨ। ਉਂਗਲਾਂ ਦੇ ਨੰਬਰ ਸੱਜੇ ਹੱਥ ਲਈ ਇੱਕ ਯੋਜਨਾ ਹਨ ਅਤੇ ਅਜੇ ਕਿਸੇ ਉਸਤਾਦ ਨੇ ਨਹੀਂ ਜਾਂਚੇ। ਅਭਿਆਸ ਦੀਆਂ ਦੋ ਧੁਨਾਂ ਸੰਗਤ ਸਾਥੀ ਲਈ ਲਿਖੀਆਂ ਗਈਆਂ ਹਨ; ਇਹ ਅਭਿਆਸ ਹਨ, ਸ਼ਬਦ ਨਹੀਂ। | आपके स्तर और अंक केवल इसी फ़ोन में रखे जाते हैं। उँगलियों के नंबर दाएँ हाथ के लिए एक योजना हैं और अभी किसी उस्ताद ने नहीं जाँचे। अभ्यास की दो धुनें संगत साथी के लिए लिखी गई हैं; ये अभ्यास हैं, शब्द नहीं। |
+| 26 | This level is not available. | ਇਹ ਪੱਧਰ ਮੌਜੂਦ ਨਹੀਂ ਹੈ। | यह स्तर उपलब्ध नहीं है। |
+| 27 | Back to the levels | ਪੱਧਰਾਂ ਵੱਲ ਵਾਪਸ | स्तरों पर वापस |
+| 28 | Level {n} is locked. Pass level {m} first. | ਪੱਧਰ {n} ਬੰਦ ਹੈ। ਪਹਿਲਾਂ ਪੱਧਰ {m} ਪਾਸ ਕਰੋ। | स्तर {n} बंद है। पहले स्तर {m} पास करें। |
+| 29 | none yet | ਅਜੇ ਕੋਈ ਨਹੀਂ | अभी कोई नहीं |
+| 30 | Practise weak notes | ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ | कमज़ोर सुरों का अभ्यास |
+| 31 | Level {n} | ਪੱਧਰ {n} | स्तर {n} |
+| 32 | Level {n}: {title} | ਪੱਧਰ {n}: {title} | स्तर {n}: {title} |
+| 33 | The notes you missed, each between steady neighbours. Press the key that glows. | ਜਿਹੜੇ ਸੁਰ ਤੁਹਾਥੋਂ ਖੁੰਝੇ, ਹਰ ਇੱਕ ਪੱਕੇ ਗੁਆਂਢੀ ਸੁਰਾਂ ਦੇ ਵਿਚਕਾਰ। ਜਿਹੜੀ ਕੁੰਜੀ ਚਮਕੇ, ਉਹ ਦਬਾਓ। | जो सुर आपसे छूटे, हर एक जाने-पहचाने पड़ोसी सुरों के बीच। जो कुंजी चमके, उसे दबाएँ। |
+| 34 | Four clicks first, then begin: one note on each click, at {bpm} beats a minute. | ਪਹਿਲਾਂ ਚਾਰ ਕਲਿੱਕ, ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ: ਹਰ ਕਲਿੱਕ ਉੱਤੇ ਇੱਕ ਸੁਰ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ {bpm} ਤਾਲਾਂ ਦੀ ਚਾਲ ਨਾਲ। | पहले चार क्लिक, फिर शुरू करें: हर क्लिक पर एक सुर, एक मिनट में {bpm} ताल की चाल से। |
+| 35 | The tutor waits for every key. There is no hurry. | ਸਿਖਾਂਦਰੂ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। | शिक्षक हर कुंजी का इंतज़ार करता है। कोई जल्दी नहीं। |
+| 36 | To pass: {accuracy}% of presses right. | ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ। | पास होने के लिए: {accuracy}% दबाव सही। |
+| 37 | To pass: {accuracy}% of presses right, about {speed} notes a minute. | ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਲਗਭਗ {speed} ਸੁਰ। | पास होने के लिए: {accuracy}% दबाव सही, एक मिनट में लगभग {speed} सुर। |
+| 38 | To pass: {accuracy}% of presses right, most notes on the beat. | ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ, ਜ਼ਿਆਦਾਤਰ ਸੁਰ ਤਾਲ ਉੱਤੇ। | पास होने के लिए: {accuracy}% दबाव सही, ज़्यादातर सुर ताल पर। |
+| 39 | To pass: {accuracy}% of presses right, about {speed} notes a minute, most notes on the beat. | ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਲਗਭਗ {speed} ਸੁਰ, ਜ਼ਿਆਦਾਤਰ ਸੁਰ ਤਾਲ ਉੱਤੇ। | पास होने के लिए: {accuracy}% दबाव सही, एक मिनट में लगभग {speed} सुर, ज़्यादातर सुर ताल पर। |
+| 40 | No weak notes to practise now: every note you missed has since been played right. | ਹੁਣ ਅਭਿਆਸ ਲਈ ਕੋਈ ਕਮਜ਼ੋਰ ਸੁਰ ਨਹੀਂ: ਜਿਹੜਾ ਵੀ ਸੁਰ ਖੁੰਝਿਆ ਸੀ, ਉਹ ਬਾਅਦ ਵਿੱਚ ਸਹੀ ਵਜਾ ਲਿਆ ਗਿਆ ਹੈ। | अभी अभ्यास के लिए कोई कमज़ोर सुर नहीं: जो भी सुर छूटा था, वह बाद में सही बजा लिया गया है। |
+| 41 | Start practice | ਅਭਿਆਸ ਸ਼ੁਰੂ ਕਰੋ | अभ्यास शुरू करें |
+| 42 | Start | ਸ਼ੁਰੂ ਕਰੋ | शुरू करें |
+| 43 | Listen to the clicks: {n} of {total} | ਕਲਿੱਕ ਸੁਣੋ: {total} ਵਿੱਚੋਂ {n} | क्लिक सुनें: {total} में से {n} |
+| 44 | Note {n} of {total} | {total} ਵਿੱਚੋਂ ਸੁਰ {n} | {total} में से सुर {n} |
+| 45 | Note {n} of {total}, on the click | {total} ਵਿੱਚੋਂ ਸੁਰ {n}, ਕਲਿੱਕ ਉੱਤੇ | {total} में से सुर {n}, क्लिक पर |
+| 46 | Not that one. | ਇਹ ਨਹੀਂ। | यह नहीं। |
+| 47 | Accuracy | ਸ਼ੁੱਧਤਾ | सटीकता |
+| 48 | Notes a minute | ਸੁਰ ਪ੍ਰਤੀ ਮਿੰਟ | सुर प्रति मिनट |
+| 49 | Slips | ਭੁੱਲਾਂ | चूकें |
+| 50 | On the beat | ਤਾਲ ਉੱਤੇ | ताल पर |
+| 51 | Stop and start again | ਰੋਕੋ ਅਤੇ ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ | रोकें और फिर शुरू करें |
+| 52 | Practice round finished | ਅਭਿਆਸ ਦਾ ਗੇੜ ਪੂਰਾ | अभ्यास का दौर पूरा |
+| 53 | Level {n} passed | ਪੱਧਰ {n} ਪਾਸ | स्तर {n} पास |
+| 54 | Not passed yet: try once more | ਅਜੇ ਪਾਸ ਨਹੀਂ: ਇੱਕ ਵਾਰ ਹੋਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ | अभी पास नहीं: एक बार और प्रयास करें |
+| 55 | Notes played right here come off your weak list. Notes missed stay on it. | ਇੱਥੇ ਸਹੀ ਵਜਾਏ ਸੁਰ ਤੁਹਾਡੀ ਕਮਜ਼ੋਰ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦੇ ਹਨ। ਖੁੰਝੇ ਸੁਰ ਉਸ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ। | यहाँ सही बजाए सुर आपकी कमज़ोर सूची से हट जाते हैं। छूटे सुर उसमें रहते हैं। |
+| 56 | Level {n} is open: {title}. | ਪੱਧਰ {n} ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ: {title}। | स्तर {n} खुल गया है: {title}। |
+| 57 | Notes right | ਸਹੀ ਸੁਰ | सही सुर |
+| 58 | Time per note | ਹਰ ਸੁਰ ਦਾ ਸਮਾਂ | हर सुर का समय |
+| 59 | {s} s | {s} ਸਕਿੰਟ | {s} सेकंड |
+| 60 | Notes to work on | ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਉੱਤੇ ਮਿਹਨਤ ਕਰਨੀ ਹੈ | जिन सुरों पर मेहनत करनी है |
+| 61 | missed | ਖੁੰਝਿਆ | छूटा |
+| 62 | slow | ਹੌਲੀ | धीमा |
+| 63 | missed and slow | ਖੁੰਝਿਆ ਅਤੇ ਹੌਲੀ | छूटा और धीमा |
+| 64 | ({n} slip) | ({n} ਭੁੱਲ) | ({n} चूक) |
+| 65 | ({n} slips) | ({n} ਭੁੱਲਾਂ) | ({n} चूकें) |
+| 66 | {s} s a note | ਹਰ ਸੁਰ {s} ਸਕਿੰਟ | हर सुर {s} सेकंड |
+| 67 | Next: level {n}, {title} | ਅਗਲਾ: ਪੱਧਰ {n}, {title} | अगला: स्तर {n}, {title} |
+| 68 | Your weak list is clear for the levels up to this one. | ਇਸ ਪੱਧਰ ਤੱਕ ਤੁਹਾਡੀ ਕਮਜ਼ੋਰ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ। | इस स्तर तक आपकी कमज़ोर सूची ख़ाली है। |
+| 69 | Practise again | ਫਿਰ ਅਭਿਆਸ ਕਰੋ | फिर अभ्यास करें |
+| 70 | Play this level again | ਇਹ ਪੱਧਰ ਫਿਰ ਵਜਾਓ | यह स्तर फिर बजाएँ |
+| 71 | Try again | ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर प्रयास करें |
+| 72 | Your first note: Sa | ਤੁਹਾਡਾ ਪਹਿਲਾ ਸੁਰ: ਸਾ | आपका पहला सुर: सा |
+| 73 | Find middle Sa and press it eight times, calmly. | ਵਿਚਕਾਰਲਾ ਸਾ ਲੱਭੋ ਅਤੇ ਇਸ ਨੂੰ ਅੱਠ ਵਾਰ ਸ਼ਾਂਤੀ ਨਾਲ ਦਬਾਓ। | मध्य सा ढूँढ़ें और उसे आठ बार शांति से दबाएँ। |
+| 74 | Rest your right thumb on Sa. Keep the bellows moving gently with your left hand. | ਆਪਣਾ ਸੱਜਾ ਅੰਗੂਠਾ ਸਾ ਉੱਤੇ ਟਿਕਾਓ। ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ। | अपना दायाँ अँगूठा सा पर टिकाएँ। बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें। |
+| 75 | Sa and Re | ਸਾ ਅਤੇ ਰੇ | सा और रे |
+| 76 | Re is the next white key to the right of Sa. Move between the two. | ਰੇ ਸਾ ਦੇ ਸੱਜੇ ਪਾਸੇ ਅਗਲੀ ਚਿੱਟੀ ਕੁੰਜੀ ਹੈ। ਦੋਵਾਂ ਵਿਚਕਾਰ ਆਓ-ਜਾਓ। | रे सा के दाईं ओर की अगली सफ़ेद कुंजी है। दोनों के बीच आते-जाते रहें। |
+| 77 | Thumb on Sa, index finger on Re. Let the fingers stay curved. | ਅੰਗੂਠਾ ਸਾ ਉੱਤੇ, ਪਹਿਲੀ ਉਂਗਲ ਰੇ ਉੱਤੇ। ਉਂਗਲਾਂ ਮੁੜੀਆਂ ਰਹਿਣ ਦਿਓ। | अँगूठा सा पर, तर्जनी रे पर। उँगलियाँ मुड़ी रहने दें। |
+| 78 | Ga joins | ਗਾ ਜੁੜਦਾ ਹੈ | ग जुड़ता है |
+| 79 | Ga is one white key to the right of Re. | ਗਾ ਰੇ ਦੇ ਸੱਜੇ ਪਾਸੇ ਇੱਕ ਚਿੱਟੀ ਕੁੰਜੀ ਹੈ। | ग रे के दाईं ओर एक सफ़ेद कुंजी है। |
+| 80 | Middle finger on Ga. Your hand does not move: only the fingers do. | ਵਿਚਕਾਰਲੀ ਉਂਗਲ ਗਾ ਉੱਤੇ। ਤੁਹਾਡਾ ਹੱਥ ਨਹੀਂ ਹਿੱਲਦਾ: ਸਿਰਫ਼ ਉਂਗਲਾਂ ਹਿੱਲਦੀਆਂ ਹਨ। | बीच की उँगली ग पर। आपका हाथ नहीं हिलता: केवल उँगलियाँ हिलती हैं। |
+| 81 | Ma joins | ਮਾ ਜੁੜਦਾ ਹੈ | म जुड़ता है |
+| 82 | Ma is the white key just right of Ga, with no black key between them. | ਮਾ ਗਾ ਦੇ ਬਿਲਕੁਲ ਸੱਜੇ ਪਾਸੇ ਵਾਲੀ ਚਿੱਟੀ ਕੁੰਜੀ ਹੈ, ਦੋਵਾਂ ਵਿਚਕਾਰ ਕੋਈ ਕਾਲੀ ਕੁੰਜੀ ਨਹੀਂ। | म ग के ठीक दाईं ओर वाली सफ़ेद कुंजी है, दोनों के बीच कोई काली कुंजी नहीं। |
+| 83 | Ring finger on Ma. Press with the tip of the finger, not the flat. | ਤੀਜੀ ਉਂਗਲ ਮਾ ਉੱਤੇ। ਉਂਗਲ ਦੀ ਨੋਕ ਨਾਲ ਦਬਾਓ, ਸਪਾਟ ਹਿੱਸੇ ਨਾਲ ਨਹੀਂ। | अनामिका म पर। उँगली की नोक से दबाएँ, सपाट हिस्से से नहीं। |
+| 84 | Pa joins: five notes under one hand | ਪਾ ਜੁੜਦਾ ਹੈ: ਇੱਕ ਹੱਥ ਹੇਠ ਪੰਜ ਸੁਰ | प जुड़ता है: एक हाथ के नीचे पाँच सुर |
+| 85 | Pa completes the five notes your hand covers without moving. | ਪਾ ਨਾਲ ਉਹ ਪੰਜ ਸੁਰ ਪੂਰੇ ਹੁੰਦੇ ਹਨ ਜਿਹੜੇ ਤੁਹਾਡਾ ਹੱਥ ਬਿਨਾਂ ਹਿੱਲੇ ਢੱਕਦਾ ਹੈ। | प से वे पाँच सुर पूरे होते हैं जिन्हें आपका हाथ बिना हिले ढकता है। |
+| 86 | Little finger on Pa. Thumb to little finger: Sa Re Ga Ma Pa. | ਛੋਟੀ ਉਂਗਲ ਪਾ ਉੱਤੇ। ਅੰਗੂਠੇ ਤੋਂ ਛੋਟੀ ਉਂਗਲ ਤੱਕ: ਸਾ ਰੇ ਗਾ ਮਾ ਪਾ। | सबसे छोटी उँगली प पर। अँगूठे से सबसे छोटी उँगली तक: सा रे ग म प। |
+| 87 | Up and down | ਉੱਪਰ ਅਤੇ ਹੇਠਾਂ | ऊपर और नीचे |
+| 88 | Climb from Sa to Pa and come back down, one finger after another. | ਸਾ ਤੋਂ ਪਾ ਤੱਕ ਚੜ੍ਹੋ ਅਤੇ ਵਾਪਸ ਹੇਠਾਂ ਆਓ, ਇੱਕ ਉਂਗਲ ਤੋਂ ਬਾਅਦ ਦੂਜੀ। | सा से प तक चढ़ें और वापस नीचे आएँ, एक उँगली के बाद दूसरी। |
+| 89 | Lift each finger as the next one presses, so the notes do not blur. | ਜਦੋਂ ਅਗਲੀ ਉਂਗਲ ਦਬਾਏ, ਪਿਛਲੀ ਚੁੱਕ ਲਵੋ, ਤਾਂ ਜੋ ਸੁਰ ਆਪਸ ਵਿੱਚ ਨਾ ਰਲਣ। | जब अगली उँगली दबाए, पिछली उठा लें, ताकि सुर आपस में न मिलें। |
+| 90 | Little skips | ਛੋਟੀਆਂ ਛਾਲਾਂ | छोटी छलाँगें |
+| 91 | Skip over a note and step back: the fingers learn their places. | ਇੱਕ ਸੁਰ ਛੱਡ ਕੇ ਅੱਗੇ ਜਾਓ ਅਤੇ ਇੱਕ ਕਦਮ ਪਿੱਛੇ ਆਓ: ਉਂਗਲਾਂ ਆਪਣੀਆਂ ਥਾਵਾਂ ਸਿੱਖਦੀਆਂ ਹਨ। | एक सुर छोड़कर आगे जाएँ और एक कदम पीछे आएँ: उँगलियाँ अपनी जगहें सीखती हैं। |
+| 92 | Look at the next note before you press. Slow and right beats fast and wrong. | ਦਬਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਅਗਲਾ ਸੁਰ ਵੇਖੋ। ਹੌਲੀ ਅਤੇ ਸਹੀ, ਤੇਜ਼ ਅਤੇ ਗ਼ਲਤ ਨਾਲੋਂ ਚੰਗਾ ਹੈ। | दबाने से पहले अगला सुर देखें। धीमा और सही, तेज़ और ग़लत से बेहतर है। |
+| 93 | Dha, Ni and high Sa: the hand moves up | ਧਾ, ਨੀ ਅਤੇ ਉੱਚਾ ਸਾ: ਹੱਥ ਉੱਪਰ ਜਾਂਦਾ ਹੈ | ध, नि और ऊँचा सा: हाथ ऊपर जाता है |
+| 94 | Move your hand so your thumb sits on Ma; then Dha, Ni and high Sa are under your fingers. | ਹੱਥ ਨੂੰ ਇੰਨਾ ਸਰਕਾਓ ਕਿ ਅੰਗੂਠਾ ਮਾ ਉੱਤੇ ਆ ਜਾਵੇ; ਫਿਰ ਧਾ, ਨੀ ਅਤੇ ਉੱਚਾ ਸਾ ਤੁਹਾਡੀਆਂ ਉਂਗਲਾਂ ਹੇਠ ਹੁੰਦੇ ਹਨ। | हाथ को इतना खिसकाएँ कि अँगूठा म पर आ जाए; फिर ध, नि और ऊँचा सा आपकी उँगलियों के नीचे होते हैं। |
+| 95 | Thumb on Ma, then index on Pa, middle on Dha, ring on Ni, little finger on high Sa. | ਅੰਗੂਠਾ ਮਾ ਉੱਤੇ, ਫਿਰ ਪਹਿਲੀ ਉਂਗਲ ਪਾ ਉੱਤੇ, ਵਿਚਕਾਰਲੀ ਧਾ ਉੱਤੇ, ਤੀਜੀ ਨੀ ਉੱਤੇ, ਛੋਟੀ ਉਂਗਲ ਉੱਚੇ ਸਾ ਉੱਤੇ। | अँगूठा म पर, फिर तर्जनी प पर, बीच की उँगली ध पर, अनामिका नि पर, सबसे छोटी उँगली ऊँचे सा पर। |
+| 96 | The whole scale | ਪੂਰਾ ਸਪਤਕ | पूरा सप्तक |
+| 97 | Sa to high Sa and back: all eight notes of the scale. | ਸਾ ਤੋਂ ਉੱਚੇ ਸਾ ਤੱਕ ਅਤੇ ਵਾਪਸ: ਸਪਤਕ ਦੇ ਸਾਰੇ ਅੱਠ ਸੁਰ। | सा से ऊँचे सा तक और वापस: सप्तक के सभी आठ सुर। |
+| 98 | Your hand moves once going up and once coming down. Take your time at each move. | ਤੁਹਾਡਾ ਹੱਥ ਇੱਕ ਵਾਰ ਚੜ੍ਹਦਿਆਂ ਅਤੇ ਇੱਕ ਵਾਰ ਉਤਰਦਿਆਂ ਸਰਕਦਾ ਹੈ। ਹਰ ਵਾਰ ਸਰਕਣ ਵੇਲੇ ਆਰਾਮ ਨਾਲ ਕਰੋ। | आपका हाथ एक बार चढ़ते और एक बार उतरते समय खिसकता है। हर बार खिसकते समय आराम से करें। |
+| 99 | Alankar in threes | ਤਿੰਨ-ਤਿੰਨ ਦਾ ਅਲੰਕਾਰ | तीन-तीन का अलंकार |
+| 100 | Three notes, then start again one note higher: the first alankar. | ਤਿੰਨ ਸੁਰ, ਫਿਰ ਇੱਕ ਸੁਰ ਉੱਚਾ ਤੋਂ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ: ਪਹਿਲਾ ਅਲੰਕਾਰ। | तीन सुर, फिर एक सुर ऊपर से दोबारा शुरू करें: पहला अलंकार। |
+| 101 | Say the names in your head as you play: Sa Re Ga, Re Ga Ma. | ਵਜਾਉਂਦੇ ਸਮੇਂ ਮਨ ਵਿੱਚ ਨਾਮ ਬੋਲੋ: ਸਾ ਰੇ ਗਾ, ਰੇ ਗਾ ਮਾ। | बजाते समय मन में नाम बोलें: सा रे ग, रे ग म। |
+| 102 | Alankar in threes, coming down | ਤਿੰਨ-ਤਿੰਨ ਦਾ ਅਲੰਕਾਰ, ਉਤਰਦਿਆਂ | तीन-तीन का अलंकार, उतरते हुए |
+| 103 | The same pattern from high Sa down to Sa. | ਉਹੀ ਅਲੰਕਾਰ ਉੱਚੇ ਸਾ ਤੋਂ ਹੇਠਾਂ ਸਾ ਤੱਕ। | वही अलंकार ऊँचे सा से नीचे सा तक। |
+| 104 | Coming down, lead with the little finger and let the others follow. | ਉਤਰਦਿਆਂ ਛੋਟੀ ਉਂਗਲ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਬਾਕੀ ਉਂਗਲਾਂ ਨੂੰ ਪਿੱਛੇ ਆਉਣ ਦਿਓ। | उतरते समय सबसे छोटी उँगली से शुरू करें और बाकी उँगलियों को पीछे आने दें। |
+| 105 | With the beat: five notes | ਤਾਲ ਦੇ ਨਾਲ: ਪੰਜ ਸੁਰ | ताल के साथ: पाँच सुर |
+| 106 | Play each note on a click. Four clicks first, then begin. | ਹਰ ਸੁਰ ਇੱਕ ਕਲਿੱਕ ਉੱਤੇ ਵਜਾਓ। ਪਹਿਲਾਂ ਚਾਰ ਕਲਿੱਕ, ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ। | हर सुर एक क्लिक पर बजाएँ। पहले चार क्लिक, फिर शुरू करें। |
+| 107 | Listen to the clicks and press as each one sounds. Waiting is part of the music. | ਕਲਿੱਕ ਸੁਣੋ ਅਤੇ ਹਰ ਕਲਿੱਕ ਵੱਜਦੇ ਹੀ ਦਬਾਓ। ਉਡੀਕ ਕਰਨਾ ਵੀ ਸੰਗੀਤ ਦਾ ਹਿੱਸਾ ਹੈ। | क्लिक सुनें और हर क्लिक बजते ही दबाएँ। इंतज़ार करना भी संगीत का हिस्सा है। |
+| 108 | With the beat: the whole scale | ਤਾਲ ਦੇ ਨਾਲ: ਪੂਰਾ ਸਪਤਕ | ताल के साथ: पूरा सप्तक |
+| 109 | The scale up and down, one note on each click. | ਸਪਤਕ ਉੱਪਰ ਅਤੇ ਹੇਠਾਂ, ਹਰ ਕਲਿੱਕ ਉੱਤੇ ਇੱਕ ਸੁਰ। | सप्तक ऊपर और नीचे, हर क्लिक पर एक सुर। |
+| 110 | Keep pumping the bellows evenly, so every note is as strong as the last. | ਧੌਂਕਣੀ ਇੱਕਸਾਰ ਚਲਾਉਂਦੇ ਰਹੋ, ਤਾਂ ਜੋ ਹਰ ਸੁਰ ਪਿਛਲੇ ਜਿੰਨਾ ਹੀ ਤਕੜਾ ਹੋਵੇ। | धौंकनी एक-सी चलाते रहें, ताकि हर सुर पिछले जितना ही मज़बूत हो। |
+| 111 | Practice melody 1 (written for this app) | ਅਭਿਆਸ ਧੁਨ 1 (ਇਸ ਐਪ ਲਈ ਲਿਖੀ ਗਈ) | अभ्यास धुन 1 (इस ऐप के लिए लिखी गई) |
+| 112 | A short tune on the five notes, with one held note at the end. | ਪੰਜ ਸੁਰਾਂ ਉੱਤੇ ਇੱਕ ਛੋਟੀ ਧੁਨ, ਅੰਤ ਵਿੱਚ ਇੱਕ ਲੰਮਾ ਰੱਖਿਆ ਸੁਰ। | पाँच सुरों पर एक छोटी धुन, अंत में एक लंबा रखा सुर। |
+| 113 | Hold Sa for its two beats: keep the key down and keep the bellows moving. | ਸਾ ਨੂੰ ਉਸ ਦੀਆਂ ਦੋ ਤਾਲਾਂ ਤੱਕ ਰੱਖੋ: ਕੁੰਜੀ ਦੱਬੀ ਰੱਖੋ ਅਤੇ ਧੌਂਕਣੀ ਚਲਦੀ ਰੱਖੋ। | सा को उसकी दो ताल तक रखें: कुंजी दबी रखें और धौंकनी चलती रखें। |
+| 114 | Practice melody 2 (written for this app) | ਅਭਿਆਸ ਧੁਨ 2 (ਇਸ ਐਪ ਲਈ ਲਿਖੀ ਗਈ) | अभ्यास धुन 2 (इस ऐप के लिए लिखी गई) |
+| 115 | A tune that climbs to high Sa and comes home, with held notes. | ਇੱਕ ਧੁਨ ਜਿਹੜੀ ਉੱਚੇ ਸਾ ਤੱਕ ਚੜ੍ਹਦੀ ਹੈ ਅਤੇ ਘਰ ਮੁੜਦੀ ਹੈ, ਲੰਮੇ ਰੱਖੇ ਸੁਰਾਂ ਨਾਲ। | एक धुन जो ऊँचे सा तक चढ़ती है और घर लौटती है, लंबे रखे सुरों के साथ। |
+| 116 | Two hand moves in this tune. Watch the lit key and keep with the clicks. | ਇਸ ਧੁਨ ਵਿੱਚ ਹੱਥ ਦੋ ਵਾਰ ਸਰਕਦਾ ਹੈ। ਚਮਕਦੀ ਕੁੰਜੀ ਵੇਖੋ ਅਤੇ ਕਲਿੱਕਾਂ ਦੇ ਨਾਲ ਰਹੋ। | इस धुन में हाथ दो बार खिसकता है। चमकती कुंजी देखें और क्लिक के साथ रहें। |
+
+### Coach sentences that are always the same (15)
+
+| # | English (the key in the code) | Punjabi draft | Hindi draft |
+|---|---|---|---|
+| 1 | Keep the bellows moving gently with your left hand. | ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ। | बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें। |
+| 2 | Right hand, any comfortable finger. | ਸੱਜਾ ਹੱਥ, ਕੋਈ ਵੀ ਆਰਾਮਦਾਇਕ ਉਂਗਲ। | दायाँ हाथ, कोई भी आरामदायक उँगली। |
+| 3 | Good. Now the next key of the chord. | ਵਧੀਆ। ਹੁਣ ਕੌਰਡ ਦੀ ਅਗਲੀ ਕੁੰਜੀ। | अच्छा। अब कॉर्ड की अगली कुंजी। |
+| 4 | Tap Show me: I will play it slowly, then you try again. | "ਮੈਨੂੰ ਵਿਖਾਓ" ਦਬਾਓ: ਮੈਂ ਇਸ ਨੂੰ ਹੌਲੀ ਵਜਾਵਾਂਗਾ, ਫਿਰ ਤੁਸੀਂ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨਾ। | "मुझे दिखाओ" दबाएँ: मैं इसे धीरे बजाऊँगा, फिर आप दोबारा प्रयास करें। |
+| 5 | Listen: here it is again, slowly. Press the bright key. | ਸੁਣੋ: ਇਹ ਫਿਰ ਹੈ, ਹੌਲੀ। ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ। | सुनें: यह फिर से है, धीरे। चमकती कुंजी दबाएँ। |
+| 6 | There it is! | ਇਹ ਰਿਹਾ! | यह रहा! |
+| 7 | Yes, you found it. | ਹਾਂ, ਤੁਸੀਂ ਲੱਭ ਲਿਆ। | हाँ, आपने ढूँढ़ लिया। |
+| 8 | That is the one. Well done. | ਇਹੀ ਹੈ। ਸ਼ਾਬਾਸ਼। | यही है। शाबाश। |
+| 9 | Good, you kept going. | ਵਧੀਆ, ਤੁਸੀਂ ਰੁਕੇ ਨਹੀਂ। | अच्छा, आप रुके नहीं। |
+| 10 | Lovely. | ਬਹੁਤ ਸੋਹਣਾ। | बहुत सुंदर। |
+| 11 | Nice and steady. | ਵਧੀਆ ਅਤੇ ਟਿਕਵਾਂ। | बढ़िया और सधा हुआ। |
+| 12 | Good. | ਵਧੀਆ। | अच्छा। |
+| 13 | Keep going. | ਜਾਰੀ ਰੱਖੋ। | जारी रखें। |
+| 14 | Round finished. Every note right. | ਗੇੜ ਪੂਰਾ। ਹਰ ਸੁਰ ਸਹੀ। | दौर पूरा। हर सुर सही। |
+| 15 | Finish the round first. | ਪਹਿਲਾਂ ਗੇੜ ਪੂਰਾ ਕਰੋ। | पहले दौर पूरा करें। |
+<!-- tutor-native-list:end -->

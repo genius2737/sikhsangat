@@ -6,10 +6,14 @@
 // docs/NATIVE-READER-PACK.html (section "Main screens: tabs, Home, More, Simran and Listen (new, job 85)") for that check.
 import type { Lang } from '@/onboarding/logic';
 import { GAME_TEXT } from '../harmonium/gameStrings.ts';
+import { TUTOR_TEXT } from '../harmonium/tutor/strings.ts';
 
 export const NEEDS_REVIEW = true;
 
 const D: Record<string, { pa: string; hi: string }> = {
+  // The harmonium tutor (feat_harm_tutor, src/harmonium/tutor/strings.ts): new drafts, need a native check
+  // (docs/HARMONIUM-NATIVE-READER-LIST.md). First, so a word already in this table keeps its own Punjabi and Hindi.
+  ...TUTOR_TEXT,
   // tab bar
   'Home': { pa: 'ਮੁੱਖ', hi: 'होम' },
   // Home, Nitnem of the hour (feat_home_nitnem_now): needs a native check.
