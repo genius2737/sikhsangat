@@ -17,6 +17,8 @@ import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update, usePothi } from '@/pothi/storage';
 import { COLUMN, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
 import { PA, S } from '@/pothi/strings';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { joinClosingMarks } from '@/reader/closing';
 
 type Mode = 'letters' | 'words' | 'ang' | 'raag';
@@ -221,7 +223,15 @@ function KirtanShabads() {
       {state.kind === 'error' ? <Message art="offline" text={S.kirtanListError} retry={retry} /> : null}
       {state.kind === 'done' ? (
         <>
-          {state.list.sources.length ? (
+          {state.list.sources.length && needsDropdown(state.list.sources.length + 1) ? (
+            <Dropdown
+              style={{ marginBottom: 6 }}
+              label={S.withKirtan}
+              value={source ?? ''}
+              choices={[{ value: '', label: `${S.allSources} (${state.list.shabads.length})` }, ...state.list.sources.map((x) => ({ value: x.code, label: `${x.label} (${x.count})` }))]}
+              onChange={(code) => pick(code || null)}
+            />
+          ) : state.list.sources.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }} accessibilityRole="radiogroup">
               <Pill label={`${S.allSources} (${state.list.shabads.length})`} active={!source} onPress={() => pick(null)} />
               {state.list.sources.map((x) => <Pill key={x.code} label={`${x.label} (${x.count})`} active={source === x.code} onPress={() => pick(x.code)} />)}

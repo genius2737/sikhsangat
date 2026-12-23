@@ -12,6 +12,8 @@ import { useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { ScrollRow } from '@/ScrollRow';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 // Sikh personalities and martyrs (feat_personalities, waiting for review: backend/review.js). Part of Sikh History:
 // our own short pages, each with its sources. The official Warriors and martyrs links stay in the History folder.
@@ -36,9 +38,13 @@ export default function Personalities() {
       <P muted style={{ marginBottom: 12 }}>Short pages in our own words, with the sources the facts were checked in.</P>
       <ReviewGate flag={FLAG.personalities} name="Sikh personalities and martyrs">
         <SearchField value={q} onChangeText={setQ} placeholder="Search names" accessibilityLabel="Search personalities and martyrs" style={{ marginBottom: 12 }} />
-        <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
-          {kinds.map((k) => <Pill key={k} label={k} active={kind === k} onPress={() => setKind(k)} />)}
-        </ScrollRow>
+        {needsDropdown(kinds.length) ? (
+          <Dropdown style={{ marginBottom: 12 }} label="Kind" value={kind} choices={kinds.map((k) => ({ value: k, label: k }))} onChange={setKind} />
+        ) : (
+          <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+            {kinds.map((k) => <Pill key={k} label={k} active={kind === k} onPress={() => setKind(k)} />)}
+          </ScrollRow>
+        )}
         {list.map((p) => {
           const isOpen = open === p.id;
           return (

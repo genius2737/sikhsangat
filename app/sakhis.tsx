@@ -18,6 +18,8 @@ import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { FeatureGate } from '@/page/WayOn';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 // Behind feat_sakhis, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function SakhisGated() {
@@ -67,7 +69,11 @@ function Sakhis() {
       </View>
       {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><LangPills lang={shownLang} onChange={setLang} langs={langs} /></View> : null}
       {more.review ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><ReviewNote /></View> : null}
-      {persons.length > 1 ? (
+      {persons.length > 1 && needsDropdown(persons.length + 1) ? (
+        <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+          <Dropdown label="Stories about" value={active} choices={[ALL, ...persons].map((p) => ({ value: p, label: p }))} onChange={setPerson} />
+        </View>
+      ) : persons.length > 1 ? (
         <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 16 }}>
           {[ALL, ...persons].map((p) => (
             <Pill key={p} label={p} active={active === p} onPress={() => setPerson(p)} accessibilityLabel={p === ALL ? 'All stories' : `Stories about ${p}`} />

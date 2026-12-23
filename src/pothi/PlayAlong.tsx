@@ -19,6 +19,8 @@ import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
 import { fetchTracks } from './api';
 import { PA, S } from './strings';
 import { ScrollRow } from '@/ScrollRow';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 const TICK_MS = 100;
 
@@ -86,7 +88,16 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
   };
   return (
     <View accessibilityLabel={S.listen} style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
-      {tracks.length > 1 ? (
+      {tracks.length > 1 && needsDropdown(tracks.length) ? (
+        <View style={{ marginBottom: 8 }}>
+          <Dropdown
+            label="Recording"
+            value={track.id}
+            choices={tracks.map((x) => ({ value: x.id, label: `${artistName(x.artist)} · ${x.title}${x.attached ? '' : ` · ${S.suggested}`}` }))}
+            onChange={(id) => pa.pick(id)}
+          />
+        </View>
+      ) : tracks.length > 1 ? (
         <ScrollRow compact navy contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
             const sel = x.id === track.id;

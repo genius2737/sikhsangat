@@ -23,6 +23,8 @@ import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { ScrollRow } from '@/ScrollRow';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { readerMeaningOrder, shownMeanings, toggleMeaningRow, type MeaningKey } from '@/library/rowsLogic';
 import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
 import { DEBUG } from '@/debug';
@@ -170,12 +172,23 @@ export function SourceSearch() {
 
   return (
     <View>
-      <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
-        {SEARCH_SOURCES.map((s) => (
-          <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev)} active={s === src} icon={s === src ? 'checkmark' : undefined}
-            accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
-        ))}
-      </ScrollRow>
+      {needsDropdown(SEARCH_SOURCES.length) ? (
+        <View style={{ paddingBottom: 10 }}>
+          <Dropdown
+            label={L.search}
+            value={src}
+            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev) }))}
+            onChange={setSrc}
+          />
+        </View>
+      ) : (
+        <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
+          {SEARCH_SOURCES.map((s) => (
+            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev)} active={s === src} icon={s === src ? 'checkmark' : undefined}
+              accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
+          ))}
+        </ScrollRow>
+      )}
       <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: radius.field, minHeight: 48 }, frame(t, focused)]}>
         <Icon name="search" size={18} color={t.icon} />
         <TextBox

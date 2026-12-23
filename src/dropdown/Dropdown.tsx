@@ -96,7 +96,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const width = rect ? Math.min(win.width - 24, Math.max(rect.width, 240)) : 0;
   const left = rect ? Math.max(12, Math.min(rect.x, win.width - 12 - width)) : 0;
   const boxProps: any = isWeb
-    ? { 'aria-haspopup': 'listbox', 'aria-expanded': open, onKeyDown: (e: any) => { const k = e.nativeEvent?.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault?.(); show(); } } }
+    ? { 'aria-haspopup': 'listbox', onKeyDown: (e: any) => { const k = e.nativeEvent?.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault?.(); show(); } } }
     : {};
 
   return (
@@ -108,7 +108,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${closed}`}
-        accessibilityState={{ expanded: open, disabled: !!disabled }}
+        accessibilityState={{ expanded: open, disabled: !!disabled }} aria-expanded={open}
         {...boxProps}
         style={({ pressed }) => ({
           minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 4,

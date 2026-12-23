@@ -28,6 +28,8 @@ import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { isDeadHere } from '@/links/useWebDead';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -123,12 +125,16 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
           {series.length > 1 ? (
             <View>
               <Text style={[type.overline, { color: t.onNavySub, marginBottom: 6 }]}>{TEXT.speaker.toUpperCase()}</Text>
-              <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
-                {series.map((x) => {
-                  const sel = x.key === s.key;
-                  return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => setSpeaker(topic.key, x.key)} accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`} />;
-                })}
-              </ScrollRow>
+              {needsDropdown(series.length) ? (
+                <Dropdown label={TEXT.speaker} value={s.key} choices={series.map((x) => ({ value: x.key, label: seriesLabel(x, series), detail: x.source }))} onChange={(key) => setSpeaker(topic.key, key)} />
+              ) : (
+                <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
+                  {series.map((x) => {
+                    const sel = x.key === s.key;
+                    return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => setSpeaker(topic.key, x.key)} accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`} />;
+                  })}
+                </ScrollRow>
+              )}
             </View>
           ) : null}
 
