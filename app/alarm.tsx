@@ -15,6 +15,7 @@ import { cancelSnooze, loadAlarm, snoozeAlarm } from '@/alarm/schedule';
 import { alarmPlan, trackItem, type Alarm } from '@/alarm/logic';
 import { ROUTINE_HREF } from '@/amritvela/RoutineCard';
 import { useAlarmText } from '@/alarm/useAlarmText';
+import { HomeButton } from '@/page/WayOn';
 
 // How long the screen waits for the kirtan list before saying the chosen kirtan is gone (the list may still be loading).
 const FIND_MS = 8000;
@@ -61,7 +62,7 @@ export default function AlarmScreen() {
     listen.play(item);
   }, [item, on, listen]);
 
-  if (!on('kirtan_alarm')) return <Screen><H>{at('Gurbani alarm')}</H><P muted>{at('This feature is not switched on.')}</P></Screen>;
+  if (!on('kirtan_alarm')) return <Screen><H>{at('Gurbani alarm')}</H><P muted>{at('This feature is not switched on.')}</P><HomeButton /></Screen>;
   if (plan?.routine === 'open') return <Screen><H>{at('Gurbani alarm')}</H><P muted>{at('Opening your Amritvela routine…')}</P></Screen>;
   // The alarm was set to open the routine, but the routine is switched off in this app now, and no kirtan was chosen.
   if (plan && !plan.kirtan && plan.routine === 'off') {

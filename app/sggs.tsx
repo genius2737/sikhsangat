@@ -23,6 +23,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
 import { SehajForAng } from '@/sehajpaath/components';
 import { TITLE as SEHAJ_TITLE } from '@/sehajpaath/logic';
+import { FeatureGate } from '@/page/WayOn';
 
 const when = (ms: number) => {
   const d = new Date(ms);
@@ -30,7 +31,12 @@ const when = (ms: number) => {
 };
 
 // Guru Granth Sahib by Ang. Opens on an index (continue, jump, search, bookmarks) unless a link names an Ang: /sggs?ang=700.
-export default function Sggs() {
+// Behind feat_sggs, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function SggsGated() {
+  return <FeatureGate flag="sggs" title="Guru Granth Sahib"><Sggs /></FeatureGate>;
+}
+
+function Sggs() {
   const t = useTheme();
   const { state } = useApp();
   const { on } = useContent();

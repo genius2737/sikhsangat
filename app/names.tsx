@@ -19,8 +19,14 @@ import { loadCurrent } from '@/dailyhukamnama/current';
 import { isStale } from '@/dailyhukamnama/logic';
 import { useChrome } from '@/chrome/useChrome';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { FeatureGate } from '@/page/WayOn';
 
-export default function Names() {
+// Behind feat_names, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function NamesGated() {
+  return <FeatureGate flag="names" title="Baby names"><Names /></FeatureGate>;
+}
+
+function Names() {
   const t = useTheme();
   const { state } = useApp();
   const { refresh, on } = useContent();

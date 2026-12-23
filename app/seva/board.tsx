@@ -13,6 +13,7 @@ import { usePaathPrefs } from '@/paath/hooks';
 import { LangPicker } from '@/paath/components';
 import { leaderboard, saveProfile, sync, usePoints } from '@/points/store';
 import { WORDS, type Words } from '@/points/strings';
+import { HomeButton } from '@/page/WayOn';
 
 type Period = 'week' | 'month' | 'season' | 'all';
 type Board = Awaited<ReturnType<typeof leaderboard>>;
@@ -42,7 +43,7 @@ export default function SevaBoard() {
   useEffect(() => { if (live) sync(); }, [live]);
 
   const title = <Stack.Screen options={{ title: w.board }} />;
-  if (!live) return <Screen style={column}>{title}<StateNote art={EmptySaved} body={w.off} /></Screen>;
+  if (!live) return <Screen style={column}>{title}<StateNote art={EmptySaved} body={w.off}><HomeButton /></StateNote></Screen>;
 
   const profile = p.me?.profile;
   const mine = (profile?.optIn && profile.nickname) || '';

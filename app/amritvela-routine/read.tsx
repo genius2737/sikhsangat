@@ -15,6 +15,7 @@ import { setProgress, useRoutine } from '@/amritvela/routineStore';
 import { openStep, ROUTINE_HREF } from '@/amritvela/RoutineCard';
 import { useRoutineText, useStepName } from '@/amritvela/useRoutineText';
 import { useKeepAwakeWhileFocused } from '@/simran/hooks';
+import { HomeButton } from '@/page/WayOn';
 
 export default function RoutineStep() {
   const t = useTheme();
@@ -34,7 +35,7 @@ export default function RoutineStep() {
     setProgress(openedStep(r.progress, r.today, i));
   }, [r.ready, i, !!step]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!on('amritvela_routine')) return <Screen style={column}><Stack.Screen options={{ title: rt('Amritvela routine') }} /><P style={{ textAlign: 'center' }}>{rt('This feature is not switched on.')}</P></Screen>;
+  if (!on('amritvela_routine')) return <Screen style={column}><Stack.Screen options={{ title: rt('Amritvela routine') }} /><P style={{ textAlign: 'center' }}>{rt('This feature is not switched on.')}</P><HomeButton /></Screen>;
   if (!r.ready) return <Screen style={column}><Stack.Screen options={{ title: rt('Amritvela routine') }} /><P muted style={{ textAlign: 'center' }}>{rt('Loading…')}</P></Screen>;
   if (!step) {
     return (

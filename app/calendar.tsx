@@ -14,6 +14,7 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
+import { FeatureGate } from '@/page/WayOn';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -60,7 +61,12 @@ function TypeFilter({ value, onChange }: { value: FilterKey; onChange: (k: Filte
   );
 }
 
-export default function CalendarScreen() {
+// Behind feat_calendar, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function CalendarScreenGated() {
+  return <FeatureGate flag="calendar" title="Calendar"><CalendarScreen /></FeatureGate>;
+}
+
+function CalendarScreen() {
   const t = useTheme();
   const all = useEvents();
   const { on } = useContent();

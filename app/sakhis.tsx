@@ -16,8 +16,14 @@ import { FLAG, sakhiIn, sakhiLangs } from '@/review/logic';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
+import { FeatureGate } from '@/page/WayOn';
 
-export default function Sakhis() {
+// Behind feat_sakhis, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function SakhisGated() {
+  return <FeatureGate flag="sakhis" title="Sakhis"><Sakhis /></FeatureGate>;
+}
+
+function Sakhis() {
   const t = useTheme();
   const { isFav } = useApp();
   const sakhis = useSakhis();

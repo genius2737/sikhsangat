@@ -21,6 +21,7 @@ import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
 import { DEBUG } from '@/debug';
+import { HomeButton } from '@/page/WayOn';
 
 type Info = { title: string; head?: string; sub: string;source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
@@ -42,7 +43,7 @@ export default function Read() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn} />
+        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn}><HomeButton /></StateNote>
       </ScrollView>
     );
   }

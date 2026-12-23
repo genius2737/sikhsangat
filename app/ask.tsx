@@ -10,6 +10,7 @@ import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
 import { joinClosingMarks } from '@/reader/closing';
 import { plainRoman } from '@/paath/logic';
+import { HomeButton } from '@/page/WayOn';
 
 // Ask Sangat Saathi (feat_ask_ai, off by default; the server also hides it while it has no key). A question goes to
 // POST /api/ask, which finds the sources and writes the answer (backend/ask.js). Each [n] in the answer opens its
@@ -39,8 +40,8 @@ export default function Ask() {
   const T = TEXT[lang];
   const title = <Stack.Screen options={{ title: T.title }} />;
 
-  if (!on('ask_ai')) return <Screen>{title}<StateNote art={EmptyOffline} body={T.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer} /></Screen>;
+  if (!on('ask_ai')) return <Screen>{title}<StateNote art={EmptyOffline} body={T.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
 
   const send = async () => {
     const q = question.trim();

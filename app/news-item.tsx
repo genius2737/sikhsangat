@@ -12,6 +12,7 @@ import { StoryCard } from '@/news/StoryCard';
 import { FavButton } from '@/favourites/FavSheet';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
+import { HomeButton } from '@/page/WayOn';
 
 export default function NewsItem() {
   const { on } = useContent();
@@ -36,7 +37,7 @@ export default function NewsItem() {
       <Stack.Screen options={{ title: T.title, headerRight: () => (item && typeof item === 'object' ? <FavButton item={{ key: `news:${item.id}`, title: item.title }} /> : null) }} />
       {item === 'loading' ? <StateNote kind="loading" body="Loading…" />
         : item === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={T.failed} action={T.retry} onAction={() => setAttempt((n) => n + 1)} />
-        : !item ? <StateNote art={EmptySearch} body={T.ownGone} />
+        : !item ? <StateNote art={EmptySearch} body={T.ownGone}><HomeButton /></StateNote>
         : (
           <View style={{ gap: 12 }}>
             <StoryCard title={item.title} text={item.text} paper={item.sourceName} published={item.published} />

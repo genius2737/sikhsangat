@@ -9,6 +9,7 @@ import { StateNote } from '@/page/parts';
 import { shareWords } from '@/share';
 import { API_URL, useContent } from '@/content';
 import { LIMITS, REASONS, TEXT, categoryLabel, contactRows, endsText, parsePost, placeText, postedText, shareMessage, typeLabel, type Post, type ReasonId } from '@/kirat/logic';
+import { HomeButton } from '@/page/WayOn';
 
 // One Kirat post (feat_kirat). Contact details are shown as text and copied with a button: Sangat Saathi does not open
 // the phone, WhatsApp or email app. Share sends the post's words; Report tells the admin, who reads every report.
@@ -41,8 +42,8 @@ export default function KiratPost() {
   useEffect(() => { if (enabled) load(); }, [enabled, load]);
 
   const title = <Stack.Screen options={{ title: 'Kirat' }} />;
-  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer} /></Screen>;
+  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
   if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.loading} /></Screen>;
   if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.failed} action={TEXT.retry} onAction={load} /></Screen>;
   if (state === 'gone' || !post) return <Screen>{title}<StateNote art={EmptySearch} body={TEXT.gone} action="Back to Kirat" onAction={() => (router.canGoBack() ? router.back() : router.replace('/kirat' as never))} /></Screen>;

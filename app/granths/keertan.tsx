@@ -16,6 +16,7 @@ import { joinClosingMarks } from '@/reader/closing';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { filterRows } from '@/search/logic';
 import { useRegroup } from '@/structure/tree';
+import { HomeButton } from '@/page/WayOn';
 
 export default function Keertan() {
   const t = useTheme();
@@ -40,7 +41,7 @@ export default function Keertan() {
   const none = !!query.trim() && (header ? !!index.data && !shabads.length : !!heads.data && !headings.length);
   // feat_granths_regroup: the list of headings is the Amrit Keertan folder; one heading's shabads stay here.
   if (regroup && !header) return <Redirect href={{ pathname: '/granths/folder', params: { id: 'f:keertan' } } as unknown as Href} />;
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
   const title = header ? heads.data?.value.find((h) => h.id === header)?.gurmukhi : null;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>

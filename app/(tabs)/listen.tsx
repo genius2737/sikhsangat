@@ -27,13 +27,19 @@ import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { isDeadHere } from '@/links/useWebDead';
+import { FeatureGate } from '@/page/WayOn';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'musical-notes-outline' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },
   { key: 'kirtan', label: 'Kirtan', icon: 'musical-notes-outline' },
 ];
 
-export default function Listen() {
+// Behind feat_listen, like its tab: the address cannot open it while the tab is hidden.
+export default function ListenGated() {
+  return <FeatureGate flag="listen" title="Listen"><Listen /></FeatureGate>;
+}
+
+function Listen() {
   const t = useTheme();
   const ct = useChrome();
   // The two halves' names in the app language (feat_chrome_i18n); English while the switch is off.

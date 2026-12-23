@@ -16,6 +16,7 @@ import { searchAny } from '@/keyboard/logic';
 import { useKirtanLang } from '@/kirtanlibrary/hooks';
 import { LANGS } from '@/kirtanlibrary/logic';
 import { LABELS, PAGE, TITLE, filterTracks, groups, readableTitle, trackUrl, type Catalogue, type TrackRow } from '@/sikhnetplay/logic';
+import { HomeButton } from '@/page/WayOn';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const index = (v: string | undefined, size: number) => (v != null && /^\d+$/.test(v) && Number(v) < size ? Number(v) : undefined);
@@ -56,7 +57,7 @@ export default function SikhnetPlay() {
     [data, picked, by, query, three]);
 
   const title = <Stack.Screen options={{ title: TITLE }} />;
-  if (!enabled) return <Screen style={column}>{title}<StateNote art={EmptyListen} body={L.off} /></Screen>;
+  if (!enabled) return <Screen style={column}>{title}<StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
 
   const typed = (v: string) => { setQuery(v); setShown(PAGE); };
   const more = (total: number) => (total > shown ? <Button title={L.more} tone="ghost" onPress={() => setShown(shown + PAGE)} style={{ marginTop: 12 }} /> : null);

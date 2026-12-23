@@ -11,8 +11,14 @@ import { TEXT as LINKS } from '@/officiallinks/logic';
 import { EntryRow } from '@/page/parts';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
+import { FeatureGate } from '@/page/WayOn';
 
-export default function Gurus() {
+// Behind feat_gurus, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function GurusGated() {
+  return <FeatureGate flag="gurus" title="The Gurus"><Gurus /></FeatureGate>;
+}
+
+function Gurus() {
   const t = useTheme();
   const gurus = useGurus();
   const { on } = useContent();

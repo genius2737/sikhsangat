@@ -7,6 +7,7 @@ import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { OfficialLinks } from './OfficialLinks';
 import { LISTS, type ListId } from './logic';
+import { HomeButton } from '@/page/WayOn';
 
 // Each folder opens with its own picture; History has the Gurus card instead.
 const PICTURE: Partial<Record<ListId, React.ComponentProps<typeof Opener>['art']>> = {
@@ -18,7 +19,7 @@ const PICTURE: Partial<Record<ListId, React.ComponentProps<typeof Opener>['art']
 // site, are on the first screen; `top` (History's Gurus card) sits above it. Nothing is downloaded or stored here.
 export function LinksFolder({ list, title, intro, off, top, sectionTop }: { list: ListId; title: string; intro: string; off: string; top?: React.ReactNode; sectionTop?: Record<string, React.ReactNode> }) {
   const { on } = useContent();
-  if (!on(LISTS[list].flag)) return <Screen><Stack.Screen options={{ title }} /><StateNote art={EmptyListen} body={off} /></Screen>;
+  if (!on(LISTS[list].flag)) return <Screen><Stack.Screen options={{ title }} /><StateNote art={EmptyListen} body={off}><HomeButton /></StateNote></Screen>;
   return (
     <Screen>
       <Stack.Screen options={{ title }} />

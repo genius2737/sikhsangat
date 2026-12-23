@@ -11,12 +11,13 @@ import { useContent } from '@/content';
 import { displayName, lifeYears, type Person, type Relation } from './logic';
 import { useFamily, useLook, type Look } from './hooks';
 import { S } from './strings';
+import { HomeButton } from '@/page/WayOn';
 
 // Shown instead of a Family tree screen while the feature is switched off (e.g. an old link).
 export function FamilyGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('familytree')) return <>{children}</>;
-  return <Screen wide><StateNote art={EmptySaved} body={S.notOn} /></Screen>;
+  return <Screen wide><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></Screen>;
 }
 
 export function NotFound() {

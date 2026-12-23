@@ -15,6 +15,7 @@ import { nameOf } from '../../backend/structure.js';
 import { useEntries, useRegroup, useTree } from '@/structure/tree';
 import { TreeRow } from '@/structure/components';
 import { filterRows } from '@/search/logic';
+import { HomeButton } from '@/page/WayOn';
 
 export default function Folder() {
   const t = useTheme();
@@ -39,7 +40,7 @@ export default function Folder() {
       {all.length > 12 ? <SearchBox value={q} onChange={setQ} placeholder={src.filterList} label={src.filterList} clearLabel={L.clear} /> : null}
       {shown.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === shown.length - 1} />)}
       {waiting ? <Loading err={banis.err || heads.err} retry={() => { banis.retry(); heads.retry(); }} />
-        : !node || node.hidden ? <StateNote art={EmptySaved} body={src.badLink} />
+        : !node || node.hidden ? <StateNote art={EmptySaved} body={src.badLink}><HomeButton /></StateNote>
           : !shown.length ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub }]}>{src.filterNone}</Text> : null}
       <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{src.credit}</Text>
     </ScrollView>

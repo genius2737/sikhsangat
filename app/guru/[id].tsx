@@ -17,6 +17,7 @@ import { ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { toHistoric } from '@/review/logic';
 import { useSection } from '@/review/components';
 import { useChrome } from '@/chrome/useChrome';
+import { FeatureGate } from '@/page/WayOn';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
@@ -54,7 +55,12 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
   );
 }
 
-export default function Guru() {
+// Behind feat_gurus, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function GuruGated() {
+  return <FeatureGate flag="gurus" title="The Gurus"><Guru /></FeatureGate>;
+}
+
+function Guru() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const gurus = useGurus();

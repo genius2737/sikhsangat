@@ -9,6 +9,7 @@ import { MY_TEXT, baniName, myNitnemView, tr, versionsText } from '@/paath/logic
 import { useMyNitnem, usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { LangPicker, ListenRow } from '@/paath/components';
 import { useContent } from '@/content';
+import { HomeButton } from '@/page/WayOn';
 
 // My Nitnem recordings (feat_my_nitnem, with feat_paath_audio): the recordings the person added, by bani and reciter.
 export default function MyNitnemScreen() {
@@ -17,7 +18,7 @@ export default function MyNitnemScreen() {
   const { enabled, items } = usePaathItems();
   const { list } = useMyNitnem();
   const { lang, setLang } = usePaathPrefs();
-  if (!enabled || !on('my_nitnem')) return <Screen style={column}><Stack.Screen options={{ title: MY_TEXT.title.en }} /><StateNote art={EmptySaved} body="My Nitnem recordings is not switched on." /></Screen>;
+  if (!enabled || !on('my_nitnem')) return <Screen style={column}><Stack.Screen options={{ title: MY_TEXT.title.en }} /><StateNote art={EmptySaved} body="My Nitnem recordings is not switched on."><HomeButton /></StateNote></Screen>;
   const view = myNitnemView(list, items);
   return (
     <Screen style={column}>

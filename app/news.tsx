@@ -22,6 +22,7 @@ import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
+import { HomeButton } from '@/page/WayOn';
 
 async function load(): Promise<News | null> {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
@@ -74,8 +75,8 @@ export default function NewsScreen() {
   const save = (p: Prefs) => { setPrefs(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).catch(() => {}); };
   const title = <Stack.Screen options={{ title: T.title }} />;
 
-  if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer} /></Screen>;
+  if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
 
   const open = (i: Item) => {
     setLinkError(false);

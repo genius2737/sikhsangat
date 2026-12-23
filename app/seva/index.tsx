@@ -13,6 +13,7 @@ import { keepGuestEvents, moveGuestEvents, sync, usePoints } from '@/points/stor
 import { Calendar } from '@/points/Calendar';
 import { WORDS } from '@/points/strings';
 import { DIARY } from '@/points/diary';
+import { HomeButton } from '@/page/WayOn';
 
 const PERIODS = ['week', 'month', 'all'] as const;
 const clock = (min: number) => `${Math.floor(min / 60) % 12 || 12}:${String(min % 60).padStart(2, '0')} ${min % 1440 < 720 ? 'AM' : 'PM'}`;
@@ -28,7 +29,7 @@ export default function Seva() {
   const diary = on('seva_private_diary'); // no points or leaderboard; the days stay private
   useFocusEffect(useCallback(() => { if (live) sync(); }, [live]));
   const title = <Stack.Screen options={{ title: w.title }} />;
-  if (!live) return <Screen style={column}>{title}<StateNote art={EmptySaved} body={w.off} /></Screen>;
+  if (!live) return <Screen style={column}>{title}<StateNote art={EmptySaved} body={w.off}><HomeButton /></StateNote></Screen>;
   if (!p.ready) return <Screen style={column}>{title}<StateNote kind="loading" body={w.loading} /></Screen>;
 
   const { overview: o, config: c } = p;

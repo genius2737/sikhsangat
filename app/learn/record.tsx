@@ -16,13 +16,14 @@ import { useClipRecorder, MAX_CLIP_MS } from '@/gurmukhi/clipRecorder';
 import { useSound, forgetClips } from '@/gurmukhi/useSound';
 import { forgetCode, loadRecorder, removeTake, RecordError, saveCode, savedCode, sendTake } from '@/gurmukhi/recordApi';
 import { afterRemove, afterSend, cleanCode, counts, KINDS, nextToRecord, ofKind, statusLabel, type RecorderInfo, type RecordItem, type RecordKind, type RecordStatus } from '@/gurmukhi/recorder';
+import { HomeButton } from '@/page/WayOn';
 
 const CONSENT_KEY = 'sangat-saathi:gurmukhi:recorder-consent:v1';
 
 export default function RecordScreen() {
   const { on } = useContent();
   const title = <Stack.Screen options={{ title: 'Record the letters' }} />;
-  if (!on('gurmukhi_record') || !on('gurmukhi_sound')) return <Screen wide>{title}<StateNote art={LearnPhatti} body="Recording the letters in the app is not switched on." /></Screen>;
+  if (!on('gurmukhi_record') || !on('gurmukhi_sound')) return <Screen wide>{title}<StateNote art={LearnPhatti} body="Recording the letters in the app is not switched on."><HomeButton /></StateNote></Screen>;
   return <Screen wide>{title}<Recorder /></Screen>;
 }
 

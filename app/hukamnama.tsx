@@ -18,8 +18,14 @@ import { useContent } from '@/content';
 import { FLAG } from '@/review/logic';
 import { calendarLine, monthLabel, sangrandDates, sangrandNow } from '@/review/sangrand';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
+import { FeatureGate } from '@/page/WayOn';
 
-export default function Hukamnama() {
+// Behind feat_hukamnama, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+export default function HukamnamaGated() {
+  return <FeatureGate flag="hukamnama" title="Hukamnama"><Hukamnama /></FeatureGate>;
+}
+
+function Hukamnama() {
   const t = useTheme();
   const ct = useChrome();
   const words = useChromeLang();

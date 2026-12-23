@@ -8,6 +8,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
 import { CATEGORIES, NAME_GURMUKHI, SUBTITLE, TABS, TEXT, categoryLabel, defaultType, endsText, listPath, parseListing, placeText, postedText, typeLabel, typesOf, type Listing, type Post, type TabId } from '@/kirat/logic';
+import { HomeButton } from '@/page/WayOn';
 
 // Kirat (feat_kirat): jobs, businesses and services, and requests, posted by the sangat. The server shows only posts an
 // admin has approved, so a new list starts empty and says so. Opened from More. src/kirat/logic.ts has the words and rules.
@@ -66,8 +67,8 @@ export default function Kirat() {
   useEffect(() => { if (enabled) load(0); }, [enabled, load]);
 
   const title = <Stack.Screen options={{ title: 'Kirat' }} />;
-  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer} /></Screen>;
+  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
 
   const filtered = !!(kind || category || city || q);
   const clear = () => { setKind(''); setCategory(''); setCity(''); setTyped(''); setQ(''); };
