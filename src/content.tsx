@@ -82,7 +82,7 @@ const DEFAULT_CONFIG: Config = {
   feat_sing_log: 'on', // Practice log in kirtan karaoke: your tune-guide and turns sessions, kept on this phone only
   feat_resume_listening: 'on', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
-  feat_harm_tutor_core: 'off', // Learn Harmonium: typing-tutor engine and lesson plan (src/harmonium/tutor), logic and tests only, no screen yet
+  feat_harm_tutor_core: 'off', // Learn Harmonium: typing-tutor engine and lesson plan (src/harmonium/tutor); the tutor screen uses it under feat_harm_tutor, so this switch changes nothing
   feat_harm_tutor: 'on', // Learn Harmonium: the tutor screen (levels, next key glows, accuracy and speed, results, progress); needs Learn Harmonium
   feat_harm_drawn: 'off', // Learn Harmonium: the playing screens show a drawn harmonium (wood, bellows, stops) around the keys (src/harmonium/tutor)
   feat_harm_course: 'on', // Learn Harmonium: a 30-day course, one short lesson a day, each opens after the one before (src/harmcourse); needs Learn Harmonium
