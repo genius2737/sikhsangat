@@ -1,0 +1,174 @@
+// The calmer Gurus layout (feat_gurus_layout, off by default), built only from the design system: raised paper cards,
+// round number seats in the gold wash, hairline dividers, theme colours and type. No picture of any Guru and no sacred
+// symbol: a Guru is shown by his number and name. All words come from the Guru rows (src/gurus/cards.ts).
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Card, MIN_TOUCH, fonts, latinText, radius, raised, space, type, typo, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import type { Guru } from './logic';
+import { LifeBar, TimelineStrip } from './Timeline';
+import { glanceFacts, heroLines, listLine, rowLabel, showsLifeBars } from './cards';
+
+// The Guru's number in a round seat. Hidden from screen readers: every row and card says the number in its own label.
+// The seat grows with the person's text size rather than cutting the number off.
+export function GuruNumber({ n, size = 44, strong }: { n: number; size?: number; strong?: boolean }) {
+  const t = useTheme();
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden
+      style={{ minWidth: size, minHeight: size, paddingHorizontal: space.xs, borderRadius: radius.round, backgroundColor: strong ? t.accent : t.sand, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={[size < 40 ? type.label : type.heading, { color: strong ? t.onAccent : t.icon }]}>{n}</Text>
+    </View>
+  );
+}
+
+// The timeline in its own card, with a key for the small bars on the list (lifetime, and the years as Guru).
+export function TimelineCard({ gurus, active, legend }: { gurus: Guru[]; active?: string; legend?: boolean }) {
+  const t = useTheme();
+  return (
+    <Card style={{ marginBottom: space.lg }}>
+      <Text style={[type.overline, { color: t.sub, marginBottom: space.sm }]}>Timeline</Text>
+      <TimelineStrip gurus={gurus} active={active} />
+      {legend && showsLifeBars(gurus) ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, marginTop: space.md }}>
+          <Key color={t.ink} faint label="Lifetime" />
+          <Key color={t.accent} label="Years as Guru" />
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+// One entry of the key: a short bar drawn as LifeBar draws it, and its words.
+function Key({ color, faint, label }: { color: string; faint?: boolean; label: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <View style={{ width: 20, height: 4, borderRadius: radius.round, backgroundColor: t.track, overflow: 'hidden' }}>
+        <View style={{ flex: 1, backgroundColor: color, opacity: faint ? 0.25 : 1 }} />
+      </View>
+      <Text style={[type.small, { color: t.sub }]}>{label}</Text>
+    </View>
+  );
+}
+
+// All the Gurus in one raised card, a hairline between rows: number seat, name, years as Guru, essence and life bar.
+// `number(g)` is the Guru's own place (1 to 10), kept when the owner hides or reorders rows.
+export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Guru) => number }) {
+  const t = useTheme();
+  if (!gurus.length) return null;
+  return (
+    <View style={[raised(t), { overflow: 'hidden' }]}>
+      {gurus.map((g, k) => {
+        const n = number(g);
+        const line = listLine(g);
+        return (
+          <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={rowLabel(g, n)}
+            onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}
+            style={({ pressed }) => [styles.row, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line }, pressed && { backgroundColor: t.sand }]}>
+            <GuruNumber n={n} />
+            <View style={{ flex: 1 }}>
+              <Text style={[typo('heading', g.name), { color: t.ink }]}>{g.name}</Text>
+              {line ? <Text style={[typo('small', line), { color: t.sub }]}>{line}</Text> : null}
+              {g.essence ? <Text style={[typo('body', g.essence), { color: t.ink, marginTop: space.xs }]}>{g.essence}</Text> : null}
+              <LifeBar guru={g} />
+            </View>
+            <Icon name="chevron-forward" size={18} color={t.sub} style={{ marginTop: space.md }} />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// The top of a Guru's page: number seat and "The fifth Guru", the years of life, the name, the essence, then the facts
+// at a glance in cells that wrap two or three across (one across with large text).
+export function GuruHero({ guru, index }: { guru: Guru; index: number }) {
+  const t = useTheme();
+  const { overline, years } = heroLines(guru, index);
+  const facts = glanceFacts(guru, index);
+  return (
+    <Card style={{ marginBottom: space.lg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        {index >= 0 ? <GuruNumber n={index + 1} size={48} strong /> : null}
+        <View style={{ flex: 1 }}>
+          {overline ? <Text style={[type.overline, { color: t.sub }]}>{overline}</Text> : null}
+          {years ? <Text style={[typo('body', years), { color: t.sub }]}>{years}</Text> : null}
+        </View>
+      </View>
+      <Text accessibilityRole="header" style={[typo('display', guru.name), { color: t.ink, marginTop: space.md }]}>{guru.name}</Text>
+      {guru.essence ? (
+        <Text style={[typo('heading', guru.essence), latinText(guru.essence) ? { fontFamily: fonts.serifItalic } : null, { color: t.sub, marginTop: space.sm }]}>{guru.essence}</Text>
+      ) : null}
+      {facts.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.lg }}>
+          {facts.map((f) => (
+            <View key={f.key} accessible accessibilityLabel={`${f.label}: ${f.value}`}
+              style={{ flexGrow: 1, flexBasis: 140, padding: space.md, borderRadius: radius.field, backgroundColor: t.sunk }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+                <Icon name={f.icon} size={16} color={t.icon} />
+                <Text style={[type.small, { color: t.sub }]}>{f.label}</Text>
+              </View>
+              <Text style={[typo('bodyStrong', f.value), { color: t.ink, marginTop: space.xs }]}>{f.value}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+// Key teachings in one card, a hairline between them and a small gold dot at each (a plain dot, not a symbol).
+export function TeachingsCard({ lines }: { lines: string[] }) {
+  const t = useTheme();
+  if (!lines.length) return null;
+  return (
+    <View style={{ marginTop: space.xl }}>
+      <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: space.sm }]}>Key teachings</Text>
+      <View style={[raised(t), { paddingHorizontal: space.lg }]}>
+        {lines.map((line, i) => (
+          <View key={i} style={[{ flexDirection: 'row', gap: space.md, paddingVertical: space.md }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line }]}>
+            <View style={{ width: 6, height: 6, borderRadius: radius.round, backgroundColor: t.gold, marginTop: 12 }} />
+            <Text style={[typo('reading', line), { color: t.ink, flex: 1 }]}>{line}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+// Previous and next Guru as two raised cards side by side; an empty side keeps its room so the other stays put.
+export function NeighbourCards({ prev, next, number }: { prev: Guru | null; next: Guru | null; number: (g: Guru) => number }) {
+  if (!prev && !next) return null;
+  return (
+    <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.xl }}>
+      <Neighbour guru={prev} dir="prev" number={number} />
+      <Neighbour guru={next} dir="next" number={number} />
+    </View>
+  );
+}
+
+function Neighbour({ guru, dir, number }: { guru: Guru | null; dir: 'prev' | 'next'; number: (g: Guru) => number }) {
+  const t = useTheme();
+  if (!guru) return <View style={{ flex: 1 }} />;
+  const next = dir === 'next';
+  const word = next ? 'Next Guru' : 'Previous Guru';
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${word}: ${guru.name}`}
+      onPress={() => router.replace({ pathname: '/guru/[id]', params: { id: guru.id } })}
+      style={({ pressed }) => [raised(t, pressed ? t.sand : t.card), { flex: 1, minHeight: MIN_TOUCH, padding: space.md, alignItems: next ? 'flex-end' : 'flex-start' }]}>
+      <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: space.xs }}>
+        <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
+        <Text style={[type.small, { color: t.sub }]}>{word}</Text>
+      </View>
+      <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm }}>
+        <GuruNumber n={number(guru)} size={32} />
+        <Text style={[typo('label', guru.name), { color: t.ink, flexShrink: 1, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: MIN_TOUCH + 24, paddingVertical: space.lg, paddingHorizontal: space.lg },
+});

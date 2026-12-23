@@ -13,6 +13,8 @@ import { EntryRow } from '@/page/parts';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { FeatureGate } from '@/page/WayOn';
+import { GuruListCard, TimelineCard } from '@/gurus/GuruCards';
+import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
 
 // Behind feat_gurus, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function GurusGated() {
@@ -27,12 +29,21 @@ function Gurus() {
   const gurus = useMemo(() => arrange(more, 's:gurus', every, (g) => ID.guru(g.id)), [more, every]);
   const { on } = useContent();
   const scoped = useScoped('gurus', gurus, TEXT_OF.guru);
+  const cards = on(GURUS_LAYOUT_FLAG);
   return (
     <Screen>
       <Stack.Screen options={{ title: '' }} />
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, textAlign: 'center' }]}>The Ten Gurus</Text>
       <Text style={[type.body, { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>Ten lives, one light, passed from Guru to Guru.</Text>
+      {/* feat_gurus_layout (off by default): the timeline in a card with a key, and the Gurus in one raised card. */}
+      {cards ? (
+        <View>
+          <TimelineCard gurus={gurus} legend />
+          {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
+          <GuruListCard gurus={scoped.shown} number={(g) => every.indexOf(g) + 1} />
+        </View>
+      ) : (<>
       <TimelineStrip gurus={gurus} />
       <View style={{ marginTop: 16 }}>
         {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
@@ -50,6 +61,7 @@ function Gurus() {
           </EntryRow>
         ); })}
       </View>
+      </>)}
       {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>No Gurus to show yet.</P> : null}
       {/* The rest of Sikh history (the Gurus' family, early Gursikhs, chronology, the Bhagats, Sikh life) is in the Sikh History folder
           (feat_history; app/history.tsx), which opens this screen for the Gurus: one Gurus history, not two. */}
