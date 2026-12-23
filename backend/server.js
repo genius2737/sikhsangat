@@ -542,6 +542,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_desktop_menu', label: 'Feature: Wide screens (1024 px and wider, website or tablet held sideways): side menu instead of the bottom bar, wider reading column', type: 'select', options: ['on', 'off'] },
   { key: 'feat_desktop_layout', label: 'Feature: Desktop layout on the website (900 px and wider: side menu, no bottom bar, text lines of about 720 px at most; narrower windows and phones unchanged)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names_hukam_letter', label: 'Feature: Baby names button that picks the first letter of today\'s Hukamnama (Naam Karan)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_names_layout', label: 'Feature: Baby names new layout (search and filters in one card, filter chips you can tap to remove, each letter in its own card, a clearer name sheet, centred on wide screens)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seva_private_diary', label: 'Feature: Seva page: hide points and streak, show private diary wording', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reminders_fix', label: 'Feature: Calendar reminders that work (set, list, edit and delete reminders for any calendar day or your own date, on the day or 1 day before, every year; test reminder; daily Nitnem reminder)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },

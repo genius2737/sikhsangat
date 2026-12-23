@@ -223,6 +223,24 @@ export function shortlist(byId: Map<string, BabyName> | BabyName[], favorites: s
 }
 export const shortlistIds = (favorites: string[]) => favorites.map(idFromFavKey).filter((id): id is string => !!id);
 
+// The count line above the list: "1 name", "Showing 50 of 312 names" while more pages wait, or "12 names".
+export function countText(shown: number, total: number): string {
+  return total === 1 ? '1 name' : shown < total ? `Showing ${shown} of ${total} names` : `${total} names`;
+}
+
+// Layout (feat_names_layout): the filters in force, one chip each, in the order search, gender, first letter. A tap on a
+// chip takes that one filter away; `key` says which.
+export type ActiveFilter = { key: 'query' | 'gender' | 'letter'; label: string; gurmukhi: boolean; a11y: string };
+export function activeFilters(o: { query: string; gender: GenderFilter; letter: string }): ActiveFilter[] {
+  const out: ActiveFilter[] = [];
+  const q = o.query.trim();
+  if (q) out.push({ key: 'query', label: `"${q}"`, gurmukhi: false, a11y: `Remove search ${q}` });
+  const g = o.gender !== 'all' ? GENDER_FILTERS.find((x) => x.value === o.gender) : undefined;
+  if (g) out.push({ key: 'gender', label: g.label, gurmukhi: false, a11y: `Remove filter ${g.label}` });
+  if (o.letter) out.push({ key: 'letter', label: o.letter, gurmukhi: true, a11y: `Remove first letter ${o.letter}` });
+  return out;
+}
+
 const line = (n: BabyName) => n.name + (n.gurmukhi ? ` (${n.gurmukhi})` : '') + (n.meaning ? `: ${n.meaning}` : '');
 
 export function shareText(n: BabyName): string {

@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import {
   AKHAR, PAGE, akharOf, appendPage, favKey, fetchNames, filterNames, idFromFavKey, initial, namesUrl, parsePage, queryNames,
   romanKey, sections, shareShortlistText, shareText, shortlist, shortlistIds, toNames, NAME_AKHAR, hukamLetter, isHukamHeading,
+  countText, activeFilters,
 } from './logic.ts';
 import { isHeading } from '../dailyhukamnama/logic.ts';
 
@@ -187,5 +188,31 @@ await test('the names screen: the row is NAME_AKHAR, the button uses hukamLetter
   assert.match(screen, /search\.total \? search\.total : null/, 'the box under the search never shows its own empty picture');
   const detail = readFileSync(new URL('./NameDetail.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(detail, /n\.ang|Ang \{n\}|n\.gurbani/, 'no Ang is shown for a name: the list holds none');
+});
+// Layout (feat_names_layout, off by default).
+await test('countText: one name, a page of a longer list, or the whole answer', () => {
+  assert.equal(countText(1, 1), '1 name');
+  assert.equal(countText(50, 312), 'Showing 50 of 312 names');
+  assert.equal(countText(12, 12), '12 names');
+  assert.equal(countText(0, 0), '0 names');
+});
+await test('activeFilters: one removable chip per filter in force, in the order search, gender, letter', () => {
+  assert.deepEqual(activeFilters({ query: '  ', gender: 'all', letter: '' }), []);
+  assert.deepEqual(activeFilters({ query: ' preet ', gender: 'F', letter: 'ਸ' }), [
+    { key: 'query', label: '"preet"', gurmukhi: false, a11y: 'Remove search preet' },
+    { key: 'gender', label: 'Girls', gurmukhi: false, a11y: 'Remove filter Girls' },
+    { key: 'letter', label: 'ਸ', gurmukhi: true, a11y: 'Remove first letter ਸ' },
+  ]);
+  assert.deepEqual(activeFilters({ query: '', gender: 'U', letter: '' }).map((f) => f.label), ['Unisex']);
+});
+await test('the new layout is behind feat_names_layout, off by default, with its dashboard switch and Feature check row', () => {
+  const screen = readFileSync(new URL('../../app/names.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /on\('names_layout'\)/);
+  assert.match(readFileSync(new URL('./NameDetail.tsx', import.meta.url), 'utf8'), /on\('names_layout'\)/);
+  assert.match(readFileSync(new URL('../content.tsx', import.meta.url), 'utf8'), /feat_names_layout: 'off'/);
+  const server = readFileSync(new URL('../../backend/server.js', import.meta.url), 'utf8');
+  assert.match(server, /key: 'feat_names_layout'/);
+  assert.doesNotMatch(server.match(/const MVP_ON = \[[\s\S]*?\];/)[0], /feat_names_layout/, 'not in MVP_ON');
+  assert.match(readFileSync(new URL('../../backend/adminpreview.js', import.meta.url), 'utf8'), /flag: 'feat_names_layout'/);
 });
 console.log(`${n} tests passed`);
