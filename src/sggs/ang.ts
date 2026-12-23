@@ -21,6 +21,15 @@ export function parseAng(text: string): { ang: number } | { error: string } {
   return { ang: n };
 }
 
+// The Ang a link names (/sggs?ang=700), or null for the index. A parameter given twice arrives as an array: the first
+// one counts. Anything else that is not an Ang (missing, a number type, an object) opens the index too.
+export function angParam(v: unknown): number | null {
+  const s = Array.isArray(v) ? v[0] : v;
+  if (typeof s !== 'string') return null;
+  const r = parseAng(s);
+  return 'ang' in r ? r.ang : null;
+}
+
 // First-letter queries: letters only, no spaces or punctuation. Gurmukhi letters or GurbaniAkhar keys (snkp) both work.
 export const cleanQuery = (q: string) => q.replace(/[\s\d੦-੯०-९.,;:!?'"()\-॥।]/g, '');
 

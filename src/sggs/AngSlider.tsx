@@ -1,12 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { PanResponder, Text, View } from 'react-native';
-import { type, useTheme, radius } from '@/ui';
+import { type, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { FIRST_ANG, LAST_ANG, clampAng } from './ang';
 
 const THUMB = 22;
 
 // A slider over Angs 1 to 1430. Shows the Ang under the thumb while dragging and calls onChange on release.
-// Screen readers get it as an adjustable control that steps one Ang (or ten with the slider's own actions).
+// Screen readers get it as an adjustable control that steps one Ang at a time. The touch area is MIN_TOUCH (48 px) tall.
 export function AngSlider({ value, onChange }: { value: number; onChange: (ang: number) => void }) {
   const t = useTheme();
   const [width, setWidth] = useState(0);
@@ -40,7 +40,7 @@ export function AngSlider({ value, onChange }: { value: number; onChange: (ang: 
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Text style={[type.small, { color: t.sub, minWidth: 14 }]}>{FIRST_ANG}</Text>
       <View
-        style={{ flex: 1, height: 44, justifyContent: 'center' }}
+        style={{ flex: 1, height: MIN_TOUCH, justifyContent: 'center' }}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         accessible
         accessibilityRole="adjustable"

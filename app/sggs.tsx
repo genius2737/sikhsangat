@@ -11,7 +11,7 @@ import type { SearchHit } from '@/api/banidb';
 import { useApp } from '@/store';
 import { savePosition } from '@/readerState';
 import { isAngSaved, loadAng, markNoteSeen, prefetchAng, setLastAng, useSggsState } from '@/sggsState';
-import { LAST_ANG, parseAng } from '@/sggs/ang';
+import { LAST_ANG, angParam } from '@/sggs/ang';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
@@ -42,20 +42,23 @@ function Sggs() {
   const { on } = useContent();
   const { state: ss, ready } = useSggsState();
   const { saved: vy } = useVyakhyaSaved();
-  const params = useLocalSearchParams<{ ang?: string }>();
-  const linked = parseAng(params.ang ?? '');
-  const linkedAng = 'ang' in linked ? linked.ang : null;
+  const params = useLocalSearchParams<{ ang?: string | string[] }>();
+  // A link with the parameter twice gives an array; angParam takes the first (parseAng alone expects text).
+  const linkedAng = angParam(params.ang);
   const [ang, setAng] = useState<number | null>(linkedAng);
   const opening = useRef(false);
 
   useEffect(() => { if (linkedAng) setAng(linkedAng); }, [linkedAng]);
 
-  // Android back goes from an Ang to the index, unless the screen was opened straight on an Ang.
+  // Android back goes from an Ang to the index, unless the screen was opened straight on an Ang. Set up once per
+  // reading, not again for each Ang: Android asks the newest handler first, so one added again on Next or the slider
+  // came before the Reader's own (reading options, Sections pane) and Back left for the index with them still open.
+  const reading = ang != null;
   useEffect(() => {
-    if (ang == null || linkedAng) return;
+    if (!reading || linkedAng) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setAng(null); return true; });
     return () => sub.remove();
-  }, [ang, linkedAng]);
+  }, [reading, linkedAng]);
 
   // A search result opens its Ang at that line: the line's position is saved first, and the Reader resumes there.
   // A hit with no Ang (some search results have none) does nothing.
