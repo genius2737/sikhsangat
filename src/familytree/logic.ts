@@ -102,12 +102,12 @@ export const nameMissing = (input: PersonInput) => !str(input.name, 80);
 
 // The name to show; '' when no name is known (the screen then says so). Older files may have only a Gurmukhi name.
 export const displayName = (p: Person | undefined) => (p ? p.name || p.gurmukhi || p.nickname : '');
-// "1932 – 2010", "Born 1960", "Died 1990" or ''.
-export function lifeYears(p: Person) {
+// "1932 – 2010", "Born 1960", "Died 1990" or ''. `w` gives the words Born and Died in the app language (strings.ts).
+export function lifeYears(p: Person, w: { born: string; died: string } = { born: 'Born', died: 'Died' }) {
   const b = yearOf(p.born), d = yearOf(p.died);
   if (b && d) return `${b} – ${d}`;
-  if (b) return `Born ${b}`;
-  if (d) return `Died ${d}`;
+  if (b) return `${w.born} ${b}`;
+  if (d) return `${w.died} ${d}`;
   return '';
 }
 
@@ -450,51 +450,52 @@ export function autoCollapse(t: Tree, rootId = t.rootId, limit = 80): string[] {
   return best;
 }
 
-// ---------- Punjabi relation names, from one person's point of view ----------
+// ---------- Punjabi and Hindi relation names, from one person's point of view ----------
 // NEEDS REVIEW BY A PUNJABI SPEAKER: every Gurmukhi word and Roman spelling below (see docs/FAMILY-TREE.md).
+// NEEDS REVIEW BY A HINDI SPEAKER: every `hi` word is a new draft (docs/NATIVE-READER-LIST.md, Family tree).
 // Path letters: F father, M mother, P parent; S son, D daughter, C child; H husband, W wife, E spouse;
 // B brother, Z sister, X sibling. "F.B>" is father's elder brother, "F.B<" his younger brother.
-export type Term = { pa: string; roman: string };
+export type Term = { pa: string; hi: string; roman: string };
 export const TERMS: Record<string, Term> = {
-  F: { pa: 'ਪਿਤਾ ਜੀ', roman: 'Pita ji' }, M: { pa: 'ਮਾਤਾ ਜੀ', roman: 'Mata ji' },
-  S: { pa: 'ਪੁੱਤਰ', roman: 'Puttar' }, D: { pa: 'ਧੀ', roman: 'Dhee' },
-  H: { pa: 'ਪਤੀ', roman: 'Pati' }, W: { pa: 'ਪਤਨੀ', roman: 'Patni' },
-  B: { pa: 'ਭਰਾ', roman: 'Bhra' }, Z: { pa: 'ਭੈਣ', roman: 'Bhain' },
-  'F.F': { pa: 'ਦਾਦਾ ਜੀ', roman: 'Dada ji' }, 'F.M': { pa: 'ਦਾਦੀ ਜੀ', roman: 'Dadi ji' },
-  'M.F': { pa: 'ਨਾਨਾ ਜੀ', roman: 'Nana ji' }, 'M.M': { pa: 'ਨਾਨੀ ਜੀ', roman: 'Nani ji' },
-  'F.F.F': { pa: 'ਪੜਦਾਦਾ ਜੀ', roman: 'Pardada ji' }, 'F.F.M': { pa: 'ਪੜਦਾਦੀ ਜੀ', roman: 'Pardadi ji' },
-  'M.F.F': { pa: 'ਪੜਨਾਨਾ ਜੀ', roman: 'Parnana ji' }, 'M.F.M': { pa: 'ਪੜਨਾਨੀ ਜੀ', roman: 'Parnani ji' },
-  'S.S': { pa: 'ਪੋਤਾ', roman: 'Pota' }, 'S.D': { pa: 'ਪੋਤੀ', roman: 'Poti' },
-  'D.S': { pa: 'ਦੋਹਤਾ', roman: 'Dohta' }, 'D.D': { pa: 'ਦੋਹਤੀ', roman: 'Dohti' },
-  'S.S.S': { pa: 'ਪੜਪੋਤਾ', roman: 'Parpota' }, 'S.S.D': { pa: 'ਪੜਪੋਤੀ', roman: 'Parpoti' },
-  'F.B>': { pa: 'ਤਾਇਆ ਜੀ', roman: 'Taya ji' }, 'F.B<': { pa: 'ਚਾਚਾ ਜੀ', roman: 'Chacha ji' },
-  'F.B>.W': { pa: 'ਤਾਈ ਜੀ', roman: 'Tai ji' }, 'F.B<.W': { pa: 'ਚਾਚੀ ਜੀ', roman: 'Chachi ji' },
-  'F.Z': { pa: 'ਭੂਆ ਜੀ', roman: 'Bhua ji' }, 'F.Z.H': { pa: 'ਫੁੱਫੜ ਜੀ', roman: 'Phuphar ji' },
-  'M.B': { pa: 'ਮਾਮਾ ਜੀ', roman: 'Mama ji' }, 'M.B.W': { pa: 'ਮਾਮੀ ਜੀ', roman: 'Mami ji' },
-  'M.Z': { pa: 'ਮਾਸੀ ਜੀ', roman: 'Masi ji' }, 'M.Z.H': { pa: 'ਮਾਸੜ ਜੀ', roman: 'Masar ji' },
-  'F.B>.S': { pa: 'ਚਚੇਰਾ ਭਰਾ', roman: 'Chachera bhra' }, 'F.B<.S': { pa: 'ਚਚੇਰਾ ਭਰਾ', roman: 'Chachera bhra' },
-  'F.B>.D': { pa: 'ਚਚੇਰੀ ਭੈਣ', roman: 'Chacheri bhain' }, 'F.B<.D': { pa: 'ਚਚੇਰੀ ਭੈਣ', roman: 'Chacheri bhain' },
-  'F.Z.S': { pa: 'ਫੁਫੇਰਾ ਭਰਾ', roman: 'Phuphera bhra' }, 'F.Z.D': { pa: 'ਫੁਫੇਰੀ ਭੈਣ', roman: 'Phupheri bhain' },
-  'M.B.S': { pa: 'ਮਮੇਰਾ ਭਰਾ', roman: 'Mamera bhra' }, 'M.B.D': { pa: 'ਮਮੇਰੀ ਭੈਣ', roman: 'Mameri bhain' },
-  'M.Z.S': { pa: 'ਮਸੇਰਾ ਭਰਾ', roman: 'Masera bhra' }, 'M.Z.D': { pa: 'ਮਸੇਰੀ ਭੈਣ', roman: 'Maseri bhain' },
-  'B.S': { pa: 'ਭਤੀਜਾ', roman: 'Bhateeja' }, 'B.D': { pa: 'ਭਤੀਜੀ', roman: 'Bhateeji' },
-  'Z.S': { pa: 'ਭਾਣਜਾ', roman: 'Bhanja' }, 'Z.D': { pa: 'ਭਾਣਜੀ', roman: 'Bhanji' },
+  F: { pa: 'ਪਿਤਾ ਜੀ', hi: 'पिता जी', roman: 'Pita ji' }, M: { pa: 'ਮਾਤਾ ਜੀ', hi: 'माता जी', roman: 'Mata ji' },
+  S: { pa: 'ਪੁੱਤਰ', hi: 'बेटा', roman: 'Puttar' }, D: { pa: 'ਧੀ', hi: 'बेटी', roman: 'Dhee' },
+  H: { pa: 'ਪਤੀ', hi: 'पति', roman: 'Pati' }, W: { pa: 'ਪਤਨੀ', hi: 'पत्नी', roman: 'Patni' },
+  B: { pa: 'ਭਰਾ', hi: 'भाई', roman: 'Bhra' }, Z: { pa: 'ਭੈਣ', hi: 'बहन', roman: 'Bhain' },
+  'F.F': { pa: 'ਦਾਦਾ ਜੀ', hi: 'दादा जी', roman: 'Dada ji' }, 'F.M': { pa: 'ਦਾਦੀ ਜੀ', hi: 'दादी जी', roman: 'Dadi ji' },
+  'M.F': { pa: 'ਨਾਨਾ ਜੀ', hi: 'नाना जी', roman: 'Nana ji' }, 'M.M': { pa: 'ਨਾਨੀ ਜੀ', hi: 'नानी जी', roman: 'Nani ji' },
+  'F.F.F': { pa: 'ਪੜਦਾਦਾ ਜੀ', hi: 'परदादा जी', roman: 'Pardada ji' }, 'F.F.M': { pa: 'ਪੜਦਾਦੀ ਜੀ', hi: 'परदादी जी', roman: 'Pardadi ji' },
+  'M.F.F': { pa: 'ਪੜਨਾਨਾ ਜੀ', hi: 'परनाना जी', roman: 'Parnana ji' }, 'M.F.M': { pa: 'ਪੜਨਾਨੀ ਜੀ', hi: 'परनानी जी', roman: 'Parnani ji' },
+  'S.S': { pa: 'ਪੋਤਾ', hi: 'पोता', roman: 'Pota' }, 'S.D': { pa: 'ਪੋਤੀ', hi: 'पोती', roman: 'Poti' },
+  'D.S': { pa: 'ਦੋਹਤਾ', hi: 'नाती', roman: 'Dohta' }, 'D.D': { pa: 'ਦੋਹਤੀ', hi: 'नातिन', roman: 'Dohti' },
+  'S.S.S': { pa: 'ਪੜਪੋਤਾ', hi: 'परपोता', roman: 'Parpota' }, 'S.S.D': { pa: 'ਪੜਪੋਤੀ', hi: 'परपोती', roman: 'Parpoti' },
+  'F.B>': { pa: 'ਤਾਇਆ ਜੀ', hi: 'ताऊ जी', roman: 'Taya ji' }, 'F.B<': { pa: 'ਚਾਚਾ ਜੀ', hi: 'चाचा जी', roman: 'Chacha ji' },
+  'F.B>.W': { pa: 'ਤਾਈ ਜੀ', hi: 'ताई जी', roman: 'Tai ji' }, 'F.B<.W': { pa: 'ਚਾਚੀ ਜੀ', hi: 'चाची जी', roman: 'Chachi ji' },
+  'F.Z': { pa: 'ਭੂਆ ਜੀ', hi: 'बुआ जी', roman: 'Bhua ji' }, 'F.Z.H': { pa: 'ਫੁੱਫੜ ਜੀ', hi: 'फूफा जी', roman: 'Phuphar ji' },
+  'M.B': { pa: 'ਮਾਮਾ ਜੀ', hi: 'मामा जी', roman: 'Mama ji' }, 'M.B.W': { pa: 'ਮਾਮੀ ਜੀ', hi: 'मामी जी', roman: 'Mami ji' },
+  'M.Z': { pa: 'ਮਾਸੀ ਜੀ', hi: 'मौसी जी', roman: 'Masi ji' }, 'M.Z.H': { pa: 'ਮਾਸੜ ਜੀ', hi: 'मौसा जी', roman: 'Masar ji' },
+  'F.B>.S': { pa: 'ਚਚੇਰਾ ਭਰਾ', hi: 'चचेरा भाई', roman: 'Chachera bhra' }, 'F.B<.S': { pa: 'ਚਚੇਰਾ ਭਰਾ', hi: 'चचेरा भाई', roman: 'Chachera bhra' },
+  'F.B>.D': { pa: 'ਚਚੇਰੀ ਭੈਣ', hi: 'चचेरी बहन', roman: 'Chacheri bhain' }, 'F.B<.D': { pa: 'ਚਚੇਰੀ ਭੈਣ', hi: 'चचेरी बहन', roman: 'Chacheri bhain' },
+  'F.Z.S': { pa: 'ਫੁਫੇਰਾ ਭਰਾ', hi: 'फुफेरा भाई', roman: 'Phuphera bhra' }, 'F.Z.D': { pa: 'ਫੁਫੇਰੀ ਭੈਣ', hi: 'फुफेरी बहन', roman: 'Phupheri bhain' },
+  'M.B.S': { pa: 'ਮਮੇਰਾ ਭਰਾ', hi: 'ममेरा भाई', roman: 'Mamera bhra' }, 'M.B.D': { pa: 'ਮਮੇਰੀ ਭੈਣ', hi: 'ममेरी बहन', roman: 'Mameri bhain' },
+  'M.Z.S': { pa: 'ਮਸੇਰਾ ਭਰਾ', hi: 'मौसेरा भाई', roman: 'Masera bhra' }, 'M.Z.D': { pa: 'ਮਸੇਰੀ ਭੈਣ', hi: 'मौसेरी बहन', roman: 'Maseri bhain' },
+  'B.S': { pa: 'ਭਤੀਜਾ', hi: 'भतीजा', roman: 'Bhateeja' }, 'B.D': { pa: 'ਭਤੀਜੀ', hi: 'भतीजी', roman: 'Bhateeji' },
+  'Z.S': { pa: 'ਭਾਣਜਾ', hi: 'भांजा', roman: 'Bhanja' }, 'Z.D': { pa: 'ਭਾਣਜੀ', hi: 'भांजी', roman: 'Bhanji' },
   // in-laws
-  'H.F': { pa: 'ਸਹੁਰਾ ਜੀ', roman: 'Sauhra ji' }, 'W.F': { pa: 'ਸਹੁਰਾ ਜੀ', roman: 'Sauhra ji' },
-  'H.M': { pa: 'ਸੱਸ ਜੀ', roman: 'Sass ji' }, 'W.M': { pa: 'ਸੱਸ ਜੀ', roman: 'Sass ji' },
-  'S.W': { pa: 'ਨੂੰਹ', roman: 'Nooh' }, 'D.H': { pa: 'ਜਵਾਈ', roman: 'Jawai' },
-  'W.B': { pa: 'ਸਾਲਾ', roman: 'Saala' }, 'W.Z': { pa: 'ਸਾਲੀ', roman: 'Saali' },
-  'H.B>': { pa: 'ਜੇਠ', roman: 'Jeth' }, 'H.B<': { pa: 'ਦਿਓਰ', roman: 'Deor' }, 'H.Z': { pa: 'ਨਣਾਨ', roman: 'Nanaan' },
-  'B.W': { pa: 'ਭਰਜਾਈ', roman: 'Bharjai' }, 'Z.H': { pa: 'ਜੀਜਾ ਜੀ', roman: 'Jija ji' },
-  'W.Z.H': { pa: 'ਸਾਂਢੂ', roman: 'Saandhu' }, 'W.B.W': { pa: 'ਸਾਲੇਹਾਰ', roman: 'Salehar' },
-  'H.B>.W': { pa: 'ਜਠਾਣੀ', roman: 'Jethani' }, 'H.B<.W': { pa: 'ਦਰਾਣੀ', roman: 'Darani' }, 'H.Z.H': { pa: 'ਨਣਦੋਈਆ', roman: 'Nandoiya' },
-  'S.W.F': { pa: 'ਕੁੜਮ', roman: 'Kurham' }, 'S.W.M': { pa: 'ਕੁੜਮਣੀ', roman: 'Kurhmani' },
-  'D.H.F': { pa: 'ਕੁੜਮ', roman: 'Kurham' }, 'D.H.M': { pa: 'ਕੁੜਮਣੀ', roman: 'Kurhmani' },
-  'S.S.W': { pa: 'ਪੋਤ ਨੂੰਹ', roman: 'Pot nooh' },
+  'H.F': { pa: 'ਸਹੁਰਾ ਜੀ', hi: 'ससुर जी', roman: 'Sauhra ji' }, 'W.F': { pa: 'ਸਹੁਰਾ ਜੀ', hi: 'ससुर जी', roman: 'Sauhra ji' },
+  'H.M': { pa: 'ਸੱਸ ਜੀ', hi: 'सास जी', roman: 'Sass ji' }, 'W.M': { pa: 'ਸੱਸ ਜੀ', hi: 'सास जी', roman: 'Sass ji' },
+  'S.W': { pa: 'ਨੂੰਹ', hi: 'बहू', roman: 'Nooh' }, 'D.H': { pa: 'ਜਵਾਈ', hi: 'दामाद', roman: 'Jawai' },
+  'W.B': { pa: 'ਸਾਲਾ', hi: 'साला', roman: 'Saala' }, 'W.Z': { pa: 'ਸਾਲੀ', hi: 'साली', roman: 'Saali' },
+  'H.B>': { pa: 'ਜੇਠ', hi: 'जेठ', roman: 'Jeth' }, 'H.B<': { pa: 'ਦਿਓਰ', hi: 'देवर', roman: 'Deor' }, 'H.Z': { pa: 'ਨਣਾਨ', hi: 'ननद', roman: 'Nanaan' },
+  'B.W': { pa: 'ਭਰਜਾਈ', hi: 'भाभी', roman: 'Bharjai' }, 'Z.H': { pa: 'ਜੀਜਾ ਜੀ', hi: 'जीजा जी', roman: 'Jija ji' },
+  'W.Z.H': { pa: 'ਸਾਂਢੂ', hi: 'साढ़ू', roman: 'Saandhu' }, 'W.B.W': { pa: 'ਸਾਲੇਹਾਰ', hi: 'सलहज', roman: 'Salehar' },
+  'H.B>.W': { pa: 'ਜਠਾਣੀ', hi: 'जेठानी', roman: 'Jethani' }, 'H.B<.W': { pa: 'ਦਰਾਣੀ', hi: 'देवरानी', roman: 'Darani' }, 'H.Z.H': { pa: 'ਨਣਦੋਈਆ', hi: 'ननदोई', roman: 'Nandoiya' },
+  'S.W.F': { pa: 'ਕੁੜਮ', hi: 'समधी', roman: 'Kurham' }, 'S.W.M': { pa: 'ਕੁੜਮਣੀ', hi: 'समधन', roman: 'Kurhmani' },
+  'D.H.F': { pa: 'ਕੁੜਮ', hi: 'समधी', roman: 'Kurham' }, 'D.H.M': { pa: 'ਕੁੜਮਣੀ', hi: 'समधन', roman: 'Kurhmani' },
+  'S.S.W': { pa: 'ਪੋਤ ਨੂੰਹ', hi: 'पोते की बहू', roman: 'Pot nooh' },
   // step family (a parent's other spouse, a spouse's child from another marriage)
-  'F.W': { pa: 'ਮਤਰੇਈ ਮਾਂ', roman: 'Matrei maa' }, 'M.H': { pa: 'ਮਤਰੇਆ ਪਿਤਾ', roman: 'Matreya pita' },
-  'H.S': { pa: 'ਮਤਰੇਆ ਪੁੱਤਰ', roman: 'Matreya puttar' }, 'W.S': { pa: 'ਮਤਰੇਆ ਪੁੱਤਰ', roman: 'Matreya puttar' },
-  'H.D': { pa: 'ਮਤਰੇਈ ਧੀ', roman: 'Matrei dhee' }, 'W.D': { pa: 'ਮਤਰੇਈ ਧੀ', roman: 'Matrei dhee' },
+  'F.W': { pa: 'ਮਤਰੇਈ ਮਾਂ', hi: 'सौतेली माँ', roman: 'Matrei maa' }, 'M.H': { pa: 'ਮਤਰੇਆ ਪਿਤਾ', hi: 'सौतेले पिता', roman: 'Matreya pita' },
+  'H.S': { pa: 'ਮਤਰੇਆ ਪੁੱਤਰ', hi: 'सौतेला बेटा', roman: 'Matreya puttar' }, 'W.S': { pa: 'ਮਤਰੇਆ ਪੁੱਤਰ', hi: 'सौतेला बेटा', roman: 'Matreya puttar' },
+  'H.D': { pa: 'ਮਤਰੇਈ ਧੀ', hi: 'सौतेली बेटी', roman: 'Matrei dhee' }, 'W.D': { pa: 'ਮਤਰੇਈ ਧੀ', hi: 'सौतेली बेटी', roman: 'Matrei dhee' },
 };
 const WORDS: Record<string, string> = {
   F: 'father', M: 'mother', P: 'parent', S: 'son', D: 'daughter', C: 'child', H: 'husband', W: 'wife', E: 'spouse', B: 'brother', Z: 'sister', X: 'sibling',
@@ -587,7 +588,39 @@ function termFor(t: Tree, toks: Tok[]): Term | null {
     if (!term) return null;
     if (!found.some((f) => f.pa === term.pa)) found.push(term);
   }
-  return { pa: found.map((f) => f.pa).join(' / '), roman: found.map((f) => f.roman).join(' / ') };
+  const hi = [...new Set(found.map((f) => f.hi))];
+  return { pa: found.map((f) => f.pa).join(' / '), hi: hi.join(' / '), roman: found.map((f) => f.roman).join(' / ') };
+}
+
+// The family path ("Father's brother's son") in Punjabi or Hindi, for relations with no single name. Each word before
+// the last is followed by ਦਾ/ਦੀ (का/की), which agrees with the next word; a masculine word that is itself followed by
+// one takes the oblique ਦੇ (के). DRAFT: needs a native reader (docs/NATIVE-READER-LIST.md, Family tree).
+const PATH_WORDS: Record<'pa' | 'hi', Record<string, [string, 'm' | 'f']>> = {
+  pa: {
+    F: ['ਪਿਤਾ', 'm'], M: ['ਮਾਤਾ', 'f'], P: ['ਮਾਤਾ ਜਾਂ ਪਿਤਾ', 'm'], S: ['ਪੁੱਤਰ', 'm'], D: ['ਧੀ', 'f'], C: ['ਬੱਚਾ', 'm'],
+    H: ['ਪਤੀ', 'm'], W: ['ਪਤਨੀ', 'f'], E: ['ਜੀਵਨ ਸਾਥੀ', 'm'], B: ['ਭਰਾ', 'm'], Z: ['ਭੈਣ', 'f'], X: ['ਭੈਣ ਜਾਂ ਭਰਾ', 'm'],
+  },
+  hi: {
+    F: ['पिता', 'm'], M: ['माता', 'f'], P: ['माता या पिता', 'm'], S: ['बेटा', 'm'], D: ['बेटी', 'f'], C: ['बच्चा', 'm'],
+    H: ['पति', 'm'], W: ['पत्नी', 'f'], E: ['जीवनसाथी', 'm'], B: ['भाई', 'm'], Z: ['बहन', 'f'], X: ['भाई या बहन', 'm'],
+  },
+};
+const OF = { pa: { m: 'ਦਾ', f: 'ਦੀ', o: 'ਦੇ' }, hi: { m: 'का', f: 'की', o: 'के' } };
+const HALF = { pa: { m: 'ਮਤਰੇਆ', f: 'ਮਤਰੇਈ' }, hi: { m: 'सौतेला', f: 'सौतेली' } };
+export function relationPath(r: Relation, lang: 'en' | 'pa' | 'hi'): string {
+  if (lang === 'en' || !r.path) return r.english;
+  const letters = r.path.split('.').map((x) => x.replace(/[<>]/g, ''));
+  const words = PATH_WORDS[lang];
+  if (letters.some((x) => !words[x])) return r.english;
+  let out = '';
+  letters.forEach((x, i) => {
+    const [w, g] = words[x];
+    const last = i === letters.length - 1;
+    const word = last && r.half ? `${HALF[lang][g]} ${w}` : w;
+    if (i === 0) { out = word; return; }
+    out += ` ${g === 'f' ? OF[lang].f : last ? OF[lang].m : OF[lang].o} ${word}`;
+  });
+  return out;
 }
 
 // ---------- saved data and backup files ----------
@@ -702,24 +735,35 @@ export function parseImport(text: string, newTreeId = newId('t')): ImportResult 
 
 // ---------- printable page (for PDF) ----------
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-export function printHtml(t: Tree, opts: { phones?: boolean; unknown?: string; now?: Date } = {}): string {
+// The printed page's own words; English unless the screen passes the app language's (src/familytree/strings.ts).
+export type PrintWords = {
+  born: string; died: string; notLinked: string; generation: (n: number) => string; childrenOf: (names: string) => string;
+  people: (n: number) => string; madeWith: string;
+};
+const PRINT_EN: PrintWords = {
+  born: 'Born', died: 'Died', notLinked: 'Not linked yet', generation: (n) => `Generation ${n}`, childrenOf: (names) => `Children of ${names}`,
+  people: (n) => `${n} people`, madeWith: 'Made on this phone with Sangat Saathi',
+};
+export function printHtml(t: Tree, opts: { phones?: boolean; unknown?: string; now?: Date; words?: PrintWords; lang?: string } = {}): string {
   const L = layout(t, t.rootId, []);
   const unknown = opts.unknown ?? 'Name not known';
+  const w = opts.words ?? PRINT_EN;
   const card = (id: string, spouse: boolean) => {
     const p = t.people[id];
-    const bits = [lifeYears(p), p.place, opts.phones ? p.phone : ''].filter(Boolean).map(esc).join(' · ');
+    const bits = [lifeYears(p, w), p.place, opts.phones ? p.phone : ''].filter(Boolean).map(esc).join(' · ');
     return `<div class="p${spouse ? ' s' : ''}"><b>${esc(displayName(p) || unknown)}</b>${p.gurmukhi && p.name ? `<div class="g">${esc(p.gurmukhi)}</div>` : ''}${bits ? `<div class="m">${bits}</div>` : ''}</div>`;
   };
-  const rows = L.rows.map((r) => `<section>${r.apart ? '<h3>Not linked yet</h3>' : ''}<h2>Generation ${r.gen + 1}</h2>${r.groups.map((g) => {
+  const rows = L.rows.map((r) => `<section>${r.apart ? `<h3>${esc(w.notLinked)}</h3>` : ''}<h2>${esc(w.generation(r.gen + 1))}</h2>${r.groups.map((g) => {
     const parents = g.parents.map((x) => esc(displayName(t.people[x]) || unknown)).join(' &amp; ');
-    return `<div class="grp">${parents ? `<div class="of">Children of ${parents}</div>` : ''}${g.members.map((m) => card(m.id, m.spouse)).join('')}</div>`;
+    return `<div class="grp">${parents ? `<div class="of">${w.childrenOf(parents)}</div>` : ''}${g.members.map((m) => card(m.id, m.spouse)).join('')}</div>`;
   }).join('')}</section>`).join('');
   const date = localDate(opts.now ?? new Date());
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(t.name)}</title><style>
-body{font-family:-apple-system,Segoe UI,Roboto,'Noto Sans Gurmukhi',sans-serif;color:#12303F;margin:24px}
+  const lang = opts.lang && /^[a-z]{2}$/.test(opts.lang) ? ` lang="${opts.lang}"` : '';
+  return `<!doctype html><html${lang}><head><meta charset="utf-8"><title>${esc(t.name)}</title><style>
+body{font-family:-apple-system,Segoe UI,Roboto,'Noto Sans Gurmukhi','Noto Sans Devanagari',sans-serif;color:#12303F;margin:24px;line-height:1.9}
 h1{margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #E4DAC8}h3{margin:24px 0 0;font-size:14px}
 .grp{display:inline-block;vertical-align:top;border:1px solid #E4DAC8;border-radius:10px;padding:6px;margin:0 8px 8px 0;page-break-inside:avoid}
 .of{font-size:11px;color:#4F6470;margin-bottom:4px}.p{display:inline-block;vertical-align:top;min-width:120px;padding:6px 8px;margin:2px;border-radius:8px;background:#F5EFE4}
 .p.s{background:#FCE9C4}.g{font-size:14px}.m{font-size:11px;color:#4F6470}small{color:#4F6470}
-</style></head><body><h1>${esc(t.name)}</h1><small>${Object.keys(t.people).length} people · ${date} · Made on this phone with Sangat Saathi</small>${rows}</body></html>`;
+</style></head><body><h1>${esc(t.name)}</h1><small>${esc(w.people(Object.keys(t.people).length))} · ${date} · ${esc(w.madeWith)}</small>${rows}</body></html>`;
 }

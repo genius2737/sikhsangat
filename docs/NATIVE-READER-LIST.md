@@ -15,7 +15,18 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## A. Tables with a Punjabi or Hindi line missing or still English (110)
+## Family tree, accounts, settings, onboarding and feedback: drafts to check
+
+Written 24 Dec 2026 by hand (not by the audit script). Every line below is a DRAFT: no native reader has checked it. None of it is Gurbani. People's names and tree names that a person types are never translated. The screens show these only when `feat_chrome_i18n` is on and the app language is Punjabi or Hindi, as on every other screen.
+
+| Where | What | Check |
+|---|---|---|
+| src/familytree/strings.ts `PA` and `HI` | Every Family tree screen word (about 140 lines each: tree list, tree view, person, add and edit, backup and print, link errors, "Add son" buttons) | Plain, polite words for elders. "Sangat Saathi" is written in Gurmukhi and Devanagari in the print footer: check that spelling. |
+| src/familytree/logic.ts `TERMS[...].hi` | Hindi relation names (about 75): पिता जी, ताऊ जी, चाचा जी, बुआ जी, मौसा जी, भाभी, जेठानी, समधी and the rest | The Punjabi names there were already waiting for a check; the Hindi ones are new. Two to look at first: D.S / D.D (daughter's son and daughter) are नाती / नातिन; W.B.W (wife's brother's wife) is सलहज. |
+| src/familytree/logic.ts `PATH_WORDS`, `OF`, `HALF` | The path for a relation with no single name, for example "ਪਿਤਾ ਦੇ ਭਰਾ ਦਾ ਪੁੱਤਰ" and "पिता के भाई का बेटा" | The ਦਾ/ਦੀ/ਦੇ and का/की/के agreement with the next word, and ਮਤਰੇਆ/ਮਤਰੇਈ, सौतेला/सौतेली for half relations. |
+| src/familytree/logic.ts `printHtml` (words passed from `printWords` in strings.ts) | The printed page: Born, Died, Generation n, Children of, Not linked yet, n people, made-with line | Reads well on paper. |
+
+ or still English (110)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
 

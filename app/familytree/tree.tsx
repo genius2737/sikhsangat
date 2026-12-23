@@ -5,13 +5,13 @@ import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
 import { IconName, MIN_TOUCH, radius, type } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, relationText, SwitchRow, T } from '@/familytree/components';
-import { currentTree, useFamily, useLook, type Look } from '@/familytree/hooks';
+import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, SwitchRow, T, useRelationText } from '@/familytree/components';
+import { currentTree, useFamily, useLook, useWords, type Look } from '@/familytree/hooks';
+import { useChromeLang } from '@/chrome/useChrome';
 import {
   autoCollapse, displayName, indexTree, layout, lifeYears, relationsFrom, searchPeople, toggleCollapsed, visibleSlice, type Index, type Relation, type Row, type Tree,
 } from '@/familytree/logic';
 import { printTree, saveBackup } from '@/familytree/files';
-import { S } from '@/familytree/strings';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -31,6 +31,9 @@ function TreeView() {
   const { state, ready, saveTree, setPrefs } = useFamily();
   const tree = state.trees.find((t) => t.id === id);
   const look = useLook();
+  const S = useWords();
+  const lang = useChromeLang();
+  const relText = useRelationText();
   const { t } = look;
   const { width: winW } = useWindowDimensions();
   const [zoom, setZoom] = useState(1);
@@ -116,8 +119,8 @@ function TreeView() {
             {panel ? (
               <View style={{ marginTop: 8 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 }}>
-                  <BigButton label={S.exportJson} icon="save-outline" onPress={() => run(() => saveBackup(tree), S.exported)} />
-                  <BigButton label={S.printPdf} icon="print-outline" onPress={() => run(() => printTree(tree, state.prefs.phonesInPrint), '')} />
+                  <BigButton label={S.exportJson} icon="save-outline" onPress={() => run(() => saveBackup(tree, S), S.exported)} />
+                  <BigButton label={S.printPdf} icon="print-outline" onPress={() => run(() => printTree(tree, state.prefs.phonesInPrint, S, lang), '')} />
                 </View>
                 <T muted size={13} style={{ marginTop: 4 }}>{S.exportJsonDetail}</T>
                 <SwitchRow label={S.phonesInPrint} value={state.prefs.phonesInPrint} onChange={(v) => setPrefs({ phonesInPrint: v })} />
@@ -132,12 +135,12 @@ function TreeView() {
         <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
           {results.length === 0 ? <T muted>{S.noMatch}</T> : results.map((pid) => {
             const p = tree.people[pid];
-            const r = relationText(rels.get(pid));
+            const r = relText(rels.get(pid));
             return (
               <Pressable key={pid} onPress={() => openPerson(pid)} accessibilityRole="button"
                 style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: look.line, opacity: pressed ? 0.8 : 1 })}>
                 <T bold>{displayName(p) || S.unknownName}{p.gurmukhi && p.name ? `  ${p.gurmukhi}` : ''}</T>
-                <T muted size={13}>{[r.pa && `${r.pa} ${r.roman}`, r.english, lifeYears(p), p.place].filter(Boolean).join(' · ')}</T>
+                <T muted size={13}>{[r.pa && `${r.pa} ${r.roman}`, r.english, lifeYears(p, S), p.place].filter(Boolean).join(' · ')}</T>
               </Pressable>
             );
           })}
@@ -188,6 +191,7 @@ const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hidden
   onPress: (id: string) => void; onToggle: (id: string) => void; left: number; right: number;
 }) {
   const { t } = look;
+  const S = useWords();
   const names = (ids: string[]) => ids.map((x) => displayName(tree.people[x]) || S.unknownName).join(' & ');
   const cw = cardWidth(zoom, look.scale);
   // Cards far to the side become spacers of the same width (see visibleSlice).
