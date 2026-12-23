@@ -134,7 +134,7 @@ test('words make no subliminal or medical claims, and Punjabi and Hindi exist fo
   let count = 0;
   walk(TEXT, (x) => { count++; assert.ok(x.en.trim() && x.pa.trim() && x.hi.trim()); assert.ok(!/subliminal|subconscious|cure|heal|treat(s|ment) /i.test(x.en), x.en); });
   assert.ok(count >= 15);
-  assert.match(TEXT.title.en, /Background affirmations/);
+  assert.match(TEXT.title.en, /Positive affirmations/);
 });
 console.log(`\n${n} tests passed`);
 

@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import {
   EMPTY, addItem, addMany, changedReady, cleanState, createList, deleteList, duplicateList, editItem, ensureReady, linesFor, moveItem,
-  removeItem, resetReady, setListLang, stamp, toggleItem, readyId, MAX_ITEMS, MAX_LISTS,
+  removeItem, resetReady, restoreItem, originalText, setListLang, stamp, toggleItem, readyId, MAX_ITEMS, MAX_LISTS,
 } from './logic.ts';
 import { WORDS } from './words.ts';
 import { CAPS, DEFAULT_PREFS, cleanPrefs, cleanUserLines, everySeconds, parseChoice, perHour, placeFor, planFor, opacityAt, STRENGTH } from './everywhere.ts';
@@ -166,6 +166,29 @@ test('new words are in English, Punjabi and Hindi and make no subliminal or medi
   let count = 0;
   walk(EDIT, (x) => { count++; assert.ok(x.en.trim() && x.pa.trim() && x.hi.trim()); assert.ok(!/subliminal|subconscious|cure|heal|treat(s|ment) /i.test(x.en)); });
   assert.ok(count >= 30);
+});
+
+test('every line, built-in or own, has a visible Edit button that saves by itself, and a changed built-in line can be restored', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  let s = ensureReady(EMPTY, 'calm', WORDS, 'Calm');
+  const id = readyId('calm');
+  assert.equal(restoreItem(s, id, calm[0].id, WORDS), null, 'an unchanged line has nothing to restore');
+  s = editItem(s, id, calm[0].id, 'My breath is slow.');
+  assert.equal(originalText(changedReady(s.lists, 'calm'), calm[0].id, WORDS), calm[0].en);
+  const back = restoreItem(s, id, calm[0].id, WORDS);
+  assert.equal(changedReady(back.lists, 'calm').items.find((i) => i.id === calm[0].id).text, calm[0].en);
+  assert.equal(restoreItem(s, id, 'nope', WORDS), null);
+  // A line the person added, or a line of their own list, has no built-in words to restore.
+  s = addItem(s, id, 'Mine', 'mx9');
+  assert.equal(restoreItem(s, id, 'mx9', WORDS), null);
+  const own = createList(EMPTY, 'Mine', 'l1', [{ id: 'a', text: 'x' }]);
+  assert.equal(restoreItem(own, 'l1', 'a', WORDS), null);
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const src = fs.readFileSync(path.join(root, 'app/affirmations/list.tsx'), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(src, /<Button title=\{L\(EDIT\.editLine\)\}/, 'a labelled Edit button beside every line');
+  assert.match(src, /typeEdit/, 'saves while typing');
+  assert.match(src, /restoreItem\(s, id, l\.id, WORDS\)/, 'Restore original is wired');
+  assert.ok(!/const saveEdit/.test(src), 'no Save step is needed');
 });
 
 test('the ready lists can be changed where people look: in place, and from the player', () => {

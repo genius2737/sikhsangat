@@ -44,6 +44,7 @@ import { chromeFace } from '@/chrome/strings';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
+import OverlayDriver from '@/affirmations/OverlayDriver';
 import { OfflineHost } from '@/offline/web';
 import { OnboardingProvider } from '@/onboarding/store';
 
@@ -143,7 +144,7 @@ function Shell() {
         <Stack.Screen name="seva/index" options={{ title: tr('Seva and streak') }} />
         <Stack.Screen name="seva/board" options={{ title: tr('Sangat leaderboard') }} />
         <Stack.Screen name="settings" options={{ title: tr('Settings') }} />
-        <Stack.Screen name="affirmations/background" options={{ title: tr('Background affirmations') }} />
+        <Stack.Screen name="affirmations/background" options={{ title: tr('Positive affirmations') }} />
         <Stack.Screen name="account" options={{ title: tr('My progress online') }} />
         <Stack.Screen name="voice" options={{ title: tr('Voice Tutor') }} />
         <Stack.Screen name="amritvela" options={{ title: tr('Amritvela Trust') }} />
@@ -222,10 +223,11 @@ function Shell() {
       {/* One official player on the page (feat_inpage_play): nothing until a row's Play is pressed. */}
       <InPageSheet />
       <MiniPlayer />
-      {/* Background affirmations (feat_affirm_everywhere): faint words behind every screen; nothing while off. Never takes a tap. */}
+      {/* Positive affirmations (feat_affirm_everywhere): faint words behind every screen; nothing while off. Never takes a tap. */}
       <Everywhere />
       {/* Background voice (feat_bg_voice): draws nothing; speaks only after the person presses Start. */}
       <BackgroundVoice />
+      <OverlayDriver />
       {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
       <RasterHost />
       {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}

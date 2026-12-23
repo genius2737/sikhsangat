@@ -1,4 +1,4 @@
-// Words for background affirmations, in English, Punjabi and Hindi. No medical or "subliminal" claims anywhere (a test checks).
+// Words for positive affirmations, in English, Punjabi and Hindi. No medical or "subliminal" claims anywhere (a test checks).
 // The Punjabi and Hindi lines are our own first version: NEEDS CHECK by a native speaker (see docs/AFFIRMATIONS.md).
 import type { ScreenGroup, Speed } from './everywhere';
 
@@ -6,13 +6,13 @@ export type L3 = { en: string; pa: string; hi: string };
 export type Lang = keyof L3;
 
 export const TEXT = {
-  title: { en: 'Background affirmations', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ', hi: 'पृष्ठभूमि के सकारात्मक शब्द' },
+  title: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' },
   intro: {
     en: 'Short, kind words from your own list come and go faintly behind every screen. They never block a tap.',
     pa: 'ਤੁਹਾਡੀ ਆਪਣੀ ਸੂਚੀ ਦੇ ਛੋਟੇ, ਸ਼ੁਭ ਸ਼ਬਦ ਹਰ ਸਕਰੀਨ ਦੇ ਪਿੱਛੇ ਹਲਕੇ ਜਿਹੇ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ। ਇਹ ਕਦੇ ਛੋਹ ਨੂੰ ਨਹੀਂ ਰੋਕਦੇ।',
     hi: 'आपकी अपनी सूची के छोटे, अच्छे शब्द हर स्क्रीन के पीछे हल्के से आते और जाते हैं। ये कभी टैप को नहीं रोकते।',
   },
-  on: { en: 'Show background affirmations', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਦਿਖਾਓ', hi: 'पृष्ठभूमि के शब्द दिखाएँ' },
+  on: { en: 'Show positive affirmations', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਦਿਖਾਓ', hi: 'पृष्ठभूमि के शब्द दिखाएँ' },
   pause: { en: 'Pause affirmations', pa: 'ਸ਼ਬਦ ਰੋਕੋ', hi: 'शब्द रोकें' },
   pauseHelp: { en: 'Stops them at once. Switch it off to carry on.', pa: 'ਇਕਦਮ ਰੋਕਦਾ ਹੈ। ਜਾਰੀ ਰੱਖਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।', hi: 'तुरंत रोकता है। जारी रखने के लिए इसे बंद करें।' },
   speed: { en: 'Speed', pa: 'ਰਫ਼ਤਾਰ', hi: 'गति' },
@@ -46,7 +46,7 @@ export const TEXT = {
   },
   accept: { en: 'I understand, start', pa: 'ਮੈਂ ਸਮਝ ਗਿਆ/ਗਈ, ਸ਼ੁਰੂ ਕਰੋ', hi: 'मैं समझ गया/गई, शुरू करें' },
   cancel: { en: 'Not now', pa: 'ਹੁਣ ਨਹੀਂ', hi: 'अभी नहीं' },
-  off: { en: 'Background affirmations are not switched on yet.', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਕੀਤੇ ਗਏ।', hi: 'पृष्ठभूमि के शब्द अभी चालू नहीं किए गए हैं।' },
+  off: { en: 'Positive affirmations are not switched on yet.', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਕੀਤੇ ਗਏ।', hi: 'पृष्ठभूमि के शब्द अभी चालू नहीं किए गए हैं।' },
   reducedMotion: { en: 'Your device asks for less motion, so a single steady faint line is shown and it changes slowly.', pa: 'ਤੁਹਾਡਾ ਯੰਤਰ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗਦਾ ਹੈ, ਇਸ ਲਈ ਇੱਕ ਟਿਕੀ ਹੋਈ ਹਲਕੀ ਸਤਰ ਦਿਖਦੀ ਹੈ ਜੋ ਹੌਲੀ ਬਦਲਦੀ ਹੈ।', hi: 'आपका उपकरण कम गति माँगता है, इसलिए एक स्थिर हल्की पंक्ति दिखती है जो धीरे बदलती है।' },
 } as const;
 

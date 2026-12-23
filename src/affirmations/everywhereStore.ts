@@ -1,4 +1,4 @@
-// Background affirmations: the person's choices, kept on this phone only (AsyncStorage). Nothing is sent anywhere.
+// Positive affirmations: the person's choices, kept on this phone only (AsyncStorage). Nothing is sent anywhere.
 import { useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useContent } from '@/content';

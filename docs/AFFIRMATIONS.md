@@ -1,6 +1,6 @@
-# Gentle reminders (Subliminal Affirmation, Chardi Kala) (`feat_affirmations`)
+# Positive affirmations (Subliminal Affirmation, Chardi Kala) (`feat_affirmations`)
 
-People see it as **Gentle reminders** (More, Your things; the screen title, the dashboard and the microphone note use the same name). It was called "Positive Words" and then "Subliminal Affirmation" before; only the name people see changed. The switch (`feat_affirmations`), the route (`/affirmations`) and the saved data (`sangat-saathi:affirmations:v1`) are the same, so old links, settings and lists keep working.
+People see it as **Positive affirmations** (More, Your things; the screen title, the dashboard and the microphone note use the same name). It was called "Positive Words" and then "Subliminal Affirmation" before; only the name people see changed. The switch (`feat_affirmations`), the route (`/affirmations`) and the saved data (`sangat-saathi:affirmations:v1`) are the same, so old links, settings and lists keep working.
 
 Short, kind sentences shown one at a time, with optional sound. Our own design, wording and code: no other app's layout, text or audio is used.
 
@@ -44,15 +44,15 @@ At first use the app shows a short note, which must be accepted before anything 
 - `app/affirmations/` screens: `index`, `play`, `settings`, `lists`, `list`.
 - Tests: `npm run test:affirmations` (`src/affirmations/logic.test.mjs`, also run by `npm test --prefix backend`).
 
-## Background affirmations on every screen (`feat_affirm_everywhere`, job 88)
+## Positive affirmations on every screen (`feat_affirm_everywhere`, job 88)
 
 Called **"background affirmations"** everywhere; the app makes no claim that they work on the mind. Off by default (`DEFAULT_CONFIG`, and not in `MVP_ON`). In-app only: a layer over other apps is the Android overlay jobs.
 
 - **One layer**, `src/affirmations/BackgroundLayer.tsx`, mounted once in `app/_layout.tsx` above the screens (a Modal still draws over it). `pointerEvents="none"` (never takes a tap), hidden from screen readers.
-- **Words**: only the owner's lines from the dashboard collection **Background affirmations** (`affirm_lines`, 60 letters at most, a list name, Show in app?). Gurbani marks are refused by the dashboard and dropped again by the app. Never BaniDB text.
+- **Words**: only the owner's lines from the dashboard collection **Positive affirmations** (`affirm_lines`, 60 letters at most, a list name, Show in app?). Gurbani marks are refused by the dashboard and dropped again by the app. Never BaniDB text.
 - **Safety limits** (`CAPS` in `src/affirmations/everywhere.ts`, not adjustable): at most 2 lines a second and at least 500 ms apart (in practice one line every 4 s or slower, one at a time), opacity 0.22 or less (drawn at 0.18), fades 180 ms or more (drawn 1.2 s), one short faint line (never the whole screen), no red, native-driver fades. Reduced motion: one steady faint line, no fade, changed slowly.
 - **Never shown** over Gurbani reading screens, while audio plays, or while a text box is focused, unless the separate sub-switch "Also over reading and while audio plays" is on (text boxes are never covered).
-- **Settings** (More > Settings > Background affirmations, `app/affirmations/background.tsx`): on/off (first time needs the photosensitivity notice, accepted), a visible **Pause affirmations** switch, speed, which list, screens to leave out. English, Punjabi, Hindi (`everywhereText.ts`). **Punjabi and Hindi lines are our own first version: native speaker to check.**
+- **Settings** (More > Settings > Positive affirmations, `app/affirmations/background.tsx`): on/off (first time needs the photosensitivity notice, accepted), a visible **Pause affirmations** switch, speed, which list, screens to leave out. English, Punjabi, Hindi (`everywhereText.ts`). **Punjabi and Hindi lines are our own first version: native speaker to check.**
 - Tests: `npm run test:affirm-everywhere` (caps, limiter, off by default, where it may show, cleaning, wording) and `npm run test:affirm-everywhere-web` (390 and 1280 px, taps pass through, opacity, reader screens).
 - Undo: switch `feat_affirm_everywhere` off in the dashboard (nothing is drawn, the Settings row hides). To remove the code: delete `<Everywhere />` from `app/_layout.tsx`.
 
@@ -75,7 +75,7 @@ Off by default (`DEFAULT_CONFIG`, not in `MVP_ON`). With it off nothing below sh
 - **Ready lists** (Calm, Confidence, Sleep and the rest) can be changed: "Change this list" makes the person's own version (`r-<theme>`, `base` set, same line ids). Edit, delete, reorder, add, switch a line off (eye button) and see "Seen N times". **Back to the original** removes that version; the words in `words.ts` are never edited, so the dashboard and Preview keep the defaults. Recordings survive a reset.
 - **Own lists**: name, language (English, Punjabi, Hindi), lines (several at once with semicolons or new lines), make a copy, rename, reorder, delete. Limits: 100 lines, 140 letters a line, 30 lists. Gurbani marks are refused as before.
 - **Where it is kept**: on the phone (`affirmations:v1`). With an account and `feat_accounts` on, the lists (not recordings, not look or sound choices) go in the sync section `affirm_lists` (`backend/progress.js`): newest copy of a list wins, deleted lists are remembered (`gone`). Sent only while `feat_affirm_edit` is on.
-- **Background layer** (job 88): Settings > Background affirmations has "Which words": the dashboard list or any ready or own list (only lines switched on), a status card ("Active - showing N messages, every N seconds" with a Stop button), a lines-an-hour read-out, position, text size and "how faint". Every choice goes through the PR #84 limits (`CAPS`); the faintest to clearest values are 0.10 to 0.22 and cannot go higher. Font and colour choice and a background voice for the layer came with job 120 (below); both jobs share the same saved settings.
+- **Background layer** (job 88): Settings > Positive affirmations has "Which words": the dashboard list or any ready or own list (only lines switched on), a status card ("Active - showing N messages, every N seconds" with a Stop button), a lines-an-hour read-out, position, text size and "how faint". Every choice goes through the PR #84 limits (`CAPS`); the faintest to clearest values are 0.10 to 0.22 and cannot go higher. Font and colour choice and a background voice for the layer came with job 120 (below); both jobs share the same saved settings.
 - Words: `src/affirmations/editText.ts` (English, Punjabi, Hindi). Punjabi and Hindi are our own first version and need a native speaker's check.
 - Tests: `npm run test:affirm-edit`.
 - Undo: switch `feat_affirm_edit` off. Saved changes stay on the phone and show again when it is switched back on.
@@ -90,3 +90,30 @@ Off by default (`DEFAULT_CONFIG`, not in `MVP_ON`). It changes only where things
 - **Unchanged either way**: the first-use note, the photosensitivity warning before Silent mode and its confirmation, the Silent label, the volume cap line, every greyed control's reason, Stop always pressable, and all PR #84 limits. These sit outside the layout choice.
 - Tests: `node src/affirmations/layout.test.mjs` (also in `cd backend && npm test`).
 - Undo: switch `feat_affirm_layout` off.
+
+## Over other apps and after the app is closed (Android only, `feat_affirm_everywhere` and `feat_bg_voice`)
+
+People see this as **Positive affirmations**. On the Android app the words can also show briefly over other apps, and the
+background voice keeps going after the app is closed.
+
+- **How it runs.** The same foreground service as the background voice (`modules/sangat-bgvoice`, `BgVoiceService.kt`) owns a
+  small drawing layer (`OverlayLayer.kt`). The service shows a notification the whole time, with Pause/Play and a **Stop**
+  button. Pressing Start on the Background voice screen starts it; Stop there or in the notification ends it. Nothing starts
+  by itself, and there is no boot receiver.
+- **Permission.** `SYSTEM_ALERT_WINDOW` ("Display over other apps"), added by `plugins/withOverlay.js`. The app explains it in
+  plain words first (`src/affirmations/OverOtherApps.tsx`, words in `overlayText.ts`) and only then opens Android's own
+  settings screen; "Not now" really switches the choice off. Without the permission the words still show inside the app.
+- **After the app is closed.** The app hands the helper the next 600 lines (in the order the voice reads them) and the timing
+  (`overlay.ts`); the helper counts the time itself. While the app is open it sends a fresh window of lines before the old one
+  runs out, and speaks the voice itself. Once the app has been closed, the helper speaks the same lines with the phone's own
+  text-to-speech (the "computer voice"; a voice recorded in your own voice is played only while the app is open). A reopened
+  app picks the running session up again (`adoptSession`).
+- **Safety limits, unchanged** (`src/affirmations/everywhere.ts` CAPS): one short faint line at a time, never more often
+  than every 4 seconds (the helper allows 2 a second at the very most, and 500 ms apart), opacity 0.22 at most, fades of at
+  least 180 ms, no saturated red, no flashing. The Kotlin helper checks the same numbers again (a test compares them). The
+  window takes no tap and no keyboard focus, is hidden from screen readers, and is not drawn while the app is on screen (the
+  app's own layer does it there) or, unless the person allowed it, while the app plays audio. The photosensitivity notice
+  must have been accepted before anything starts. The app makes no claim about effects on the mind.
+- **Web and iPhone** say plainly that this works only in the Android app, and offer nothing to press there.
+- **Not verified on a real phone yet**: the drawing over other apps, the notification buttons, the text-to-speech after the
+  app is closed, and what each phone maker's battery settings do. See the report in the pull request.

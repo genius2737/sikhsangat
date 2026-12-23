@@ -39,12 +39,27 @@ class BgVoiceService : Service() {
 
     @Volatile var running = false
     @Volatile var onAction: ((String) -> Unit)? = null
+    // Positive affirmations over other apps (OverlayLayer): the latest settings from the app, the live service, and whether
+    // the app itself is on screen (then the app draws the words itself and the overlay stays out of the way).
+    @Volatile var overlayConfig: String? = null
+    @Volatile var instance: BgVoiceService? = null
+    @Volatile var appForeground = false
+    // True while the app's JavaScript is alive (it speaks the voice itself). After the app is closed the service goes on by
+    // itself: OverlayLayer then speaks the same lines with the phone's text-to-speech.
+    @Volatile var jsAlive = false
+
+    fun setOverlay(json: String?) {
+      overlayConfig = json
+      val layer = instance?.layer
+      if (json != null) layer?.configure(json) else layer?.configure("{}")
+    }
 
     fun intent(context: Context, action: String, title: String = "", text: String = "", pause: String = "Pause", play: String = "Play", stop: String = "Stop"): Intent =
       Intent(context, BgVoiceService::class.java).setAction(action)
         .putExtra("title", title).putExtra("text", text).putExtra("pause", pause).putExtra("play", play).putExtra("stop", stop)
   }
 
+  @Volatile private var layer: OverlayLayer? = null
   private var session: MediaSession? = null
   private var wake: PowerManager.WakeLock? = null
   private var focus: AudioFocusRequest? = null
@@ -69,13 +84,13 @@ class BgVoiceService : Service() {
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     val action = intent?.action ?: return START_NOT_STICKY
-    if (intent.hasExtra("title")) {
-      title = intent.getStringExtra("title") ?: title
-      text = intent.getStringExtra("text") ?: text
-      pauseLabel = intent.getStringExtra("pause") ?: pauseLabel
-      playLabel = intent.getStringExtra("play") ?: playLabel
-      stopLabel = intent.getStringExtra("stop") ?: stopLabel
-    }
+    // The labels are set by Start. Later calls (Pause, Play, a tap on the notification) carry empty ones and must not blank them.
+    fun given(key: String) = intent.getStringExtra(key)?.takeIf { it.isNotEmpty() }
+    given("title")?.let { title = it }
+    given("pause")?.let { pauseLabel = it }
+    given("play")?.let { playLabel = it }
+    given("stop")?.let { stopLabel = it }
+    if (action == ACTION_START) text = intent.getStringExtra("text") ?: text else given("text")?.let { text = it }
     when (action) {
       ACTION_START -> { begin(); setPlaying(true) }
       // Only a tap on the notification is reported back; the app's own calls are not, or they would overwrite its state.
@@ -89,8 +104,13 @@ class BgVoiceService : Service() {
   private fun begin() {
     val nm = getSystemService(NotificationManager::class.java)
     if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, title.ifEmpty { "Background voice" }, NotificationManager.IMPORTANCE_LOW))
+    // Start pressed again while it already runs (for example after the app was reopened): replace, never double up.
+    session?.release()
+    layer?.release()
     session = MediaSession(this, "SangatBgVoice").apply { isActive = true }
     running = true
+    instance = this
+    layer = OverlayLayer(this).also { l -> overlayConfig?.let { l.configure(it) } }
     show(true)
     handler.removeCallbacks(tick)
     handler.postDelayed(tick, TICK_MS)
@@ -99,6 +119,7 @@ class BgVoiceService : Service() {
   private fun setPlaying(on: Boolean) {
     if (!running) return
     playing = on
+    layer?.setPlaying(on) // Pause hides the words over other apps too
     if (on) { takeFocus(); holdWake() } else { if (!interrupted) dropFocus(); releaseWake() }
     session?.setPlaybackState(PlaybackState.Builder()
       .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP)
@@ -163,6 +184,9 @@ class BgVoiceService : Service() {
     handler.removeCallbacks(tick)
     dropFocus(); releaseWake()
     session?.release(); session = null
+    layer?.release(); layer = null
+    instance = null
+    overlayConfig = null
     running = false
     stopForeground(STOP_FOREGROUND_REMOVE)
     stopSelf()
@@ -170,6 +194,8 @@ class BgVoiceService : Service() {
 
   override fun onDestroy() {
     handler.removeCallbacks(tick)
+    layer?.release(); layer = null
+    if (instance === this) instance = null
     if (running) { running = false; dropFocus(); releaseWake(); session?.release(); session = null }
     super.onDestroy()
   }

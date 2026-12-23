@@ -7,6 +7,9 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://sangat-saathi.genius2737.workers.dev"
+      },
       "android": {
         "buildType": "apk"
       }

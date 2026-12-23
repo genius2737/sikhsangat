@@ -504,6 +504,20 @@ export function duplicateList(s: State, listId: string, name: string, now: numbe
 export const setListLang = (s: State, id: string, lang: ListLang) => withList(s, id, (l) => (l.lang === lang ? null : { ...l, lang }));
 export const toggleItem = (s: State, listId: string, id: string) =>
   withList(s, listId, (l) => (l.items.some((i) => i.id === id) ? { ...l, items: l.items.map((i) => (i.id === id ? (i.off ? { id: i.id, text: i.text } : { ...i, off: true }) : i)) } : null));
+// The built-in words of one line of a changed ready list (null for a line the person added, or for their own list).
+export function originalText(list: MyList | undefined | null, itemId: string, words: Affirmation[]): string | null {
+  if (!list?.base) return null;
+  return words.find((w) => w.theme === list.base && w.id === itemId)?.en ?? null;
+}
+// Puts one line of a ready list back to its built-in words. Nothing changes (null) when it is already the original.
+export function restoreItem(s: State, listId: string, id: string, words: Affirmation[]): State | null {
+  const l = s.lists.find((x) => x.id === listId);
+  const was = originalText(l, id, words);
+  if (was == null) return null;
+  const item = l!.items.find((i) => i.id === id);
+  if (!item || item.text === was) return null;
+  return withList(s, listId, (x) => ({ ...x, items: x.items.map((i) => (i.id === id ? { ...i, text: was } : i)) }));
+}
 // Several lines at once (typed with semicolons or on new lines): the ones that fit are added, the rest are counted.
 export function addMany(s: State, listId: string, raw: string, now: number): { state: State | null; added: number; skipped: number } {
   const parts = raw.split(/[;\n]+/).map((x) => x.trim()).filter(Boolean);

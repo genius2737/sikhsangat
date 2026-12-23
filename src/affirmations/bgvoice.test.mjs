@@ -17,7 +17,7 @@ test('on by default, in the app and in the dashboard list', () => {
   assert.match(fs.readFileSync('src/content.tsx', 'utf8'), /feat_bg_voice: 'on'/);
   const srv = fs.readFileSync('backend/server.js', 'utf8');
   assert.match(srv, /key: 'feat_bg_voice'/);
-  assert.ok(/MVP_ON = \[[^\]]*feat_bg_voice/s.test(srv), 'on by default (it still needs Background affirmations on)');
+  assert.ok(/MVP_ON = \[[^\]]*feat_bg_voice/s.test(srv), 'on by default (it still needs Positive affirmations on)');
   assert.equal(DEFAULT_BGVOICE.voiceOn, false);
   assert.equal(DEFAULT_BGVOICE.allDay.on, false);
 });

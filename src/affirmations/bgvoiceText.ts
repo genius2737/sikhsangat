@@ -9,7 +9,7 @@ export const V = {
   title: { en: 'Background voice', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼', hi: 'पृष्ठभूमि की आवाज़' },
   off: { en: 'Background voice is switched off.', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼ ਬੰਦ ਹੈ।', hi: 'पृष्ठभूमि की आवाज़ बंद है।' },
   intro: {
-    en: 'A calm voice reads your own lines quietly while background affirmations run. It is an ordinary voice at a low, audible volume. Nothing is hidden, and nothing starts until you press Start.',
+    en: 'A calm voice reads your own lines quietly while positive affirmations run. It is an ordinary voice at a low, audible volume. Nothing is hidden, and nothing starts until you press Start.',
     pa: 'ਜਦੋਂ ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਚੱਲਦੇ ਹਨ, ਇੱਕ ਸ਼ਾਂਤ ਆਵਾਜ਼ ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਸਤਰਾਂ ਹੌਲੀ ਪੜ੍ਹਦੀ ਹੈ। ਇਹ ਆਮ ਆਵਾਜ਼ ਹੈ, ਘੱਟ ਪਰ ਸੁਣਨਯੋਗ। ਕੁਝ ਲੁਕਿਆ ਨਹੀਂ, ਅਤੇ ਸ਼ੁਰੂ ਦਬਾਉਣ ਤੱਕ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ।',
     hi: 'जब पृष्ठभूमि के शब्द चलते हैं, एक शांत आवाज़ आपकी अपनी पंक्तियाँ धीरे पढ़ती है। यह सामान्य आवाज़ है, धीमी पर सुनाई देने वाली। कुछ छिपा नहीं है, और शुरू दबाने तक कुछ नहीं चलता।',
   },
@@ -32,7 +32,7 @@ export const V = {
   minimise: { en: 'Minimise when started', pa: 'ਸ਼ੁਰੂ ਹੋਣ ਤੇ ਛੋਟਾ ਕਰੋ', hi: 'शुरू होने पर छोटा करें' },
   cantStart: {
     noLines: { en: 'Choose at least one line first.', pa: 'ਪਹਿਲਾਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਸਤਰ ਚੁਣੋ।', hi: 'पहले कम से कम एक पंक्ति चुनें।' },
-    feature: { en: 'Background affirmations are switched off.', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਬੰਦ ਹਨ।', hi: 'पृष्ठभूमि के शब्द बंद हैं।' },
+    feature: { en: 'Positive affirmations are switched off.', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਬੰਦ ਹਨ।', hi: 'पृष्ठभूमि के शब्द बंद हैं।' },
   },
   // the status card, in pieces so every language reads naturally
   active: { en: 'Active', pa: 'ਚਾਲੂ', hi: 'चालू' },

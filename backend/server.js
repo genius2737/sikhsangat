@@ -377,9 +377,9 @@ const SCHEMA = {
     // Gatka and Turban tying videos (owner v5, part 2.2): a row can be shown only with a permission or licence note.
     ...(n === 'videos_links' ? { check: (row) => (['Gatka', 'Turban tying'].includes(row.section) && (row.status || 'shown') === 'shown' && !review.hasPermission(row)
       ? { field: 'license', msg: 'Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then.' } : null) } : {}) }])),
-  // Background affirmations (feat_affirm_everywhere): the owner's own short lines, shown faintly behind every screen.
+  // Positive affirmations (feat_affirm_everywhere): the owner's own short lines, shown faintly behind every screen.
   // Never Gurbani: verse marks and the Ik Onkar sign are refused here, and the app drops them again on its side.
-  affirm_lines: { label: 'Background affirmations', notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
+  affirm_lines: { label: 'Positive affirmations', notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
     { key: 'text', label: 'Line', type: 'text', required: true,
       check: (v) => (String(v || '').trim().length > 60 ? 'Keep it to 60 letters or fewer.'
         : /[॥ੴ]/.test(String(v || '')) ? 'Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words.' : null) },
@@ -479,9 +479,9 @@ const CONFIG_FIELDS = [
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gutkas_pothi', label: 'Feature: Gutkas and Pothi Sahib (one home for Nitnem, every bani BaniDB lists, Amrit Keertan and the pothis, with search; replaces the Kirtan Pothi tile in More)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_affirmations', label: 'Feature: Gentle reminders (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_affirm_everywhere', label: 'Feature: Background affirmations on every screen (faint lines from your own list, with a photosensitivity notice; never over Gurbani text, kirtan or text boxes)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_bg_voice', label: 'Feature: Background voice for affirmations (a calm voice at a low audible volume, only after the person presses Start; Run all day on Android; needs Background affirmations on every screen)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirmations', label: 'Feature: Positive affirmations (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirm_everywhere', label: 'Feature: Positive affirmations on every screen (faint lines from your own list, with a photosensitivity notice; never over Gurbani text, kirtan or text boxes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_bg_voice', label: 'Feature: Background voice for affirmations (a calm voice at a low audible volume, only after the person presses Start; Run all day on Android; needs Positive affirmations on every screen)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_edit', label: 'Feature: Change affirmation lists (edit, reorder, add, duplicate and reset the ready lists and your own; safety limits cannot be changed)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_layout', label: 'Feature: Affirmations layout (each group of choices on a paper card, the player\'s controls grouped under labels, the words on a quiet panel; every notice and safety limit unchanged)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
@@ -681,7 +681,7 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: new features on): the listening jobs of the 14 Dec list. Lock-screen controls on the
   // website, Continue where I left off, the Gurbani alarm (phone app), radio regions and favourites, the download
   // manager (phone app) and the background voice. Each still waits for its own section: Listen, Radio, the Library,
-  // and for the background voice the Background affirmations switch, whose lines it reads aloud.
+  // and for the background voice the Positive affirmations switch, whose lines it reads aloud.
   'feat_lockscreen_controls', 'feat_resume_listening', 'feat_kirtan_alarm', 'feat_radio_regions', 'feat_download_manager', 'feat_bg_voice',
   // On since 2026-12-20 (owner: "Merge and switch on"): the sections those listening features sit in. The Listen tab
   // (Radio and Kirtan), Radio stations (official streams and players only), and the Library (SikhLive.com audio).

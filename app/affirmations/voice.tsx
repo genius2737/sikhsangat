@@ -25,6 +25,7 @@ import { native, openPermission, readPermissions, permissionKeys, type PermState
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
 import { useDark } from '@/store';
+import OverOtherApps from '@/affirmations/OverOtherApps';
 import { StateNote } from '@/page/parts';
 import { HomeButton } from '@/page/WayOn';
 import { EmptySaved } from '@/art';
@@ -142,6 +143,7 @@ export default function BackgroundVoiceSettings() {
             ) : null}
             {caps.minimise ? <Toggle label={L(V.minimise)} value={vp.minimiseOnStart} onChange={(v) => setBgVoice({ minimiseOnStart: v })} /> : null}
             <Help>{L(os === 'android' ? V.screenOffAndroid : os === 'ios' ? V.screenOffIos : V.screenOffWeb)}</Help>
+            <OverOtherApps />
           </>
         );
       case 'lines': {

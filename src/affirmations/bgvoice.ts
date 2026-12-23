@@ -49,11 +49,12 @@ export type BgVoicePrefs = {
   source: VoiceSource; voiceId: string; speed: VoiceSpeed;
   volume: number; ownVolume: number; bgSoundVolume: number;
   minimiseOnStart: boolean; // only shown where the phone app can do it
+  overOtherApps: boolean; // Android only: also show the words briefly over other apps (needs Display over other apps)
   allDay: AllDay;
 };
 export const DEFAULT_BGVOICE: BgVoicePrefs = {
   voiceOn: false, source: 'device', voiceId: '', speed: 'normal', volume: VOLUME.default, ownVolume: 1, bgSoundVolume: 0.3,
-  minimiseOnStart: false, allDay: DEFAULT_ALL_DAY,
+  minimiseOnStart: false, overOtherApps: false, allDay: DEFAULT_ALL_DAY,
 };
 export function cleanBgVoice(raw: unknown): BgVoicePrefs {
   let v: any = raw;
@@ -68,6 +69,7 @@ export function cleanBgVoice(raw: unknown): BgVoicePrefs {
     speed: (VOICE_SPEEDS as readonly string[]).includes(v.speed) ? v.speed : 'normal',
     volume: clampVoiceVolume(v.volume), ownVolume: clampMix(v.ownVolume, 1), bgSoundVolume: clampMix(v.bgSoundVolume, 0.3),
     minimiseOnStart: v.minimiseOnStart === true,
+    overOtherApps: v.overOtherApps === true,
     allDay: {
       on: a.on === true, warningSeen: a.warningSeen === true, stopBelow: cleanBatteryStop(a.stopBelow ?? 20),
       schedule: { on: s.on === true, start: cleanMinutes(s.start, DEFAULT_SCHEDULE.start), end: cleanMinutes(s.end, DEFAULT_SCHEDULE.end) },
