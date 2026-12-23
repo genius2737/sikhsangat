@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (483)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (524)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
@@ -369,6 +369,47 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/step.tsx | Next page | ਅਗਲਾ ਪੰਨਾ | अगला पृष्ठ |
 | app/learn/step.tsx | Take the quick check again | ਛੋਟੀ ਜਾਂਚ ਫਿਰ ਕਰੋ | छोटी जाँच फिर करें |
 | app/learn/step.tsx | Start the quick check | ਛੋਟੀ ਜਾਂਚ ਸ਼ੁਰੂ ਕਰੋ | छोटी जाँच शुरू करें |
+| app/learn/record.tsx | Recording the letters in the app is not switched on. | ਐਪ ਵਿੱਚ ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप में अक्षरों की रिकॉर्डिंग चालू नहीं है। |
+| app/learn/record.tsx | Opening the recorder | ਰਿਕਾਰਡਰ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | रिकॉर्डर खुल रहा है |
+| app/learn/record.tsx | This is for the person the app's owner chose to record the Gurmukhi letters, vowel signs and words, so learners hear a real voice instead of a computer voice. | ਇਹ ਉਸ ਵਿਅਕਤੀ ਲਈ ਹੈ ਜਿਸ ਨੂੰ ਐਪ ਦੇ ਮਾਲਕ ਨੇ ਗੁਰਮੁਖੀ ਅੱਖਰ, ਲਗਾਂ ਮਾਤਰਾਂ ਅਤੇ ਸ਼ਬਦ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਚੁਣਿਆ ਹੈ, ਤਾਂ ਜੋ ਸਿੱਖਣ ਵਾਲੇ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਦੀ ਥਾਂ ਅਸਲੀ ਆਵਾਜ਼ ਸੁਣਨ। | यह उस व्यक्ति के लिए है जिसे ऐप के मालिक ने गुरमुखी अक्षर, मात्राएँ और शब्द रिकॉर्ड करने के लिए चुना है, ताकि सीखने वाले कंप्यूटर की आवाज़ की जगह असली आवाज़ सुनें। |
+| app/learn/record.tsx | Enter the recorder code the owner gave you. It looks like ABCD-EFGH-JKMN. It is kept on this phone or in this browser only, until you sign out here. | ਮਾਲਕ ਵੱਲੋਂ ਦਿੱਤਾ ਰਿਕਾਰਡਰ ਕੋਡ ਭਰੋ। ਇਹ ABCD-EFGH-JKMN ਵਰਗਾ ਦਿਸਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਜਾਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇੱਥੋਂ ਸਾਈਨ ਆਊਟ ਨਹੀਂ ਕਰਦੇ। | मालिक का दिया रिकॉर्डर कोड भरें। यह ABCD-EFGH-JKMN जैसा दिखता है। यह केवल इसी फ़ोन या इसी ब्राउज़र में रखा जाता है, जब तक आप यहाँ से साइन आउट नहीं करते। |
+| app/learn/record.tsx | Recorder code | ਰਿਕਾਰਡਰ ਕੋਡ | रिकॉर्डर कोड |
+| app/learn/record.tsx | A code has 12 letters and digits, like ABCD-EFGH-JKMN. | ਕੋਡ ਵਿੱਚ 12 ਅੱਖਰ ਅਤੇ ਅੰਕ ਹੁੰਦੇ ਹਨ, ਜਿਵੇਂ ABCD-EFGH-JKMN। | कोड में 12 अक्षर और अंक होते हैं, जैसे ABCD-EFGH-JKMN। |
+| app/learn/record.tsx | Start recording | ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਕਰੋ | रिकॉर्डिंग शुरू करें |
+| app/learn/record.tsx | Recording as {name} | {name} ਵਜੋਂ ਰਿਕਾਰਡਿੰਗ | {name} के रूप में रिकॉर्डिंग |
+| app/learn/record.tsx | Your recordings go straight into the course, where learners hear them before the phone's voice. | ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸਿੱਧੀਆਂ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ, ਜਿੱਥੇ ਸਿੱਖਣ ਵਾਲੇ ਉਨ੍ਹਾਂ ਨੂੰ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਸੁਣਦੇ ਹਨ। | आपकी रिकॉर्डिंग सीधे कोर्स में जाती हैं, जहाँ सीखने वाले उन्हें फ़ोन की आवाज़ से पहले सुनते हैं। |
+| app/learn/record.tsx | Your recordings go to the owner, who approves each one before learners hear it. | ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਮਾਲਕ ਕੋਲ ਜਾਂਦੀਆਂ ਹਨ, ਜੋ ਸਿੱਖਣ ਵਾਲਿਆਂ ਦੇ ਸੁਣਨ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਇੱਕ ਨੂੰ ਮਨਜ਼ੂਰ ਕਰਦਾ ਹੈ। | आपकी रिकॉर्डिंग मालिक के पास जाती हैं, जो सीखने वालों के सुनने से पहले हर एक को मंज़ूर करता है। |
+| app/learn/record.tsx | {approved} of {total} in the course · {pending} waiting for Approve · {none} not recorded yet | {total} ਵਿੱਚੋਂ {approved} ਕੋਰਸ ਵਿੱਚ · {pending} ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ · {none} ਅਜੇ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਏ | {total} में से {approved} कोर्स में · {pending} मंज़ूरी की प्रतीक्षा में · {none} अभी रिकॉर्ड नहीं हुए |
+| app/learn/record.tsx | Sign out of the recorder on this device | ਇਸ ਡਿਵਾਈਸ ਤੇ ਰਿਕਾਰਡਰ ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰੋ | इस डिवाइस पर रिकॉर्डर से साइन आउट करें |
+| app/learn/record.tsx | I agree my voice recordings are used in Sangat Saathi | ਮੈਂ ਸਹਿਮਤ ਹਾਂ ਕਿ ਮੇਰੀਆਂ ਆਵਾਜ਼ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸੰਗਤ ਸਾਥੀ ਵਿੱਚ ਵਰਤੀਆਂ ਜਾਣ | मैं सहमत हूँ कि मेरी आवाज़ की रिकॉर्डिंग संगत साथी में उपयोग की जाएँ |
+| app/learn/record.tsx | Learners of the app hear them. You can take your own recordings out here at any time. | ਐਪ ਦੇ ਸਿੱਖਣ ਵਾਲੇ ਉਨ੍ਹਾਂ ਨੂੰ ਸੁਣਦੇ ਹਨ। ਤੁਸੀਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਇੱਥੋਂ ਹਟਾ ਸਕਦੇ ਹੋ। | ऐप के सीखने वाले उन्हें सुनते हैं। आप अपनी रिकॉर्डिंग कभी भी यहाँ से हटा सकते हैं। |
+| app/learn/record.tsx | {kind} ({n} left) | {kind} ({n} ਬਾਕੀ) | {kind} ({n} बाकी) |
+| app/learn/record.tsx | Not recorded yet | ਅਜੇ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਏ | अभी रिकॉर्ड नहीं हुए |
+| app/learn/record.tsx | In the course | ਕੋਰਸ ਵਿੱਚ | कोर्स में |
+| app/learn/record.tsx | Waiting | ਉਡੀਕ ਵਿੱਚ | प्रतीक्षा में |
+| app/learn/record.tsx | Everything here has a recording. Choose All to hear or redo one. | ਇੱਥੇ ਹਰ ਚੀਜ਼ ਦੀ ਰਿਕਾਰਡਿੰਗ ਹੈ। ਸੁਣਨ ਜਾਂ ਦੁਬਾਰਾ ਕਰਨ ਲਈ "ਸਾਰੇ" ਚੁਣੋ। | यहाँ हर चीज़ की रिकॉर्डिंग है। सुनने या दोबारा करने के लिए "सभी" चुनें। |
+| app/learn/record.tsx | Nothing here. | ਇੱਥੇ ਕੁਝ ਨਹੀਂ। | यहाँ कुछ नहीं। |
+| app/learn/record.tsx | Tick that you agree first (above), then use the recording. | ਪਹਿਲਾਂ (ਉੱਪਰ) ਟਿੱਕ ਕਰੋ ਕਿ ਤੁਸੀਂ ਸਹਿਮਤ ਹੋ, ਫਿਰ ਰਿਕਾਰਡਿੰਗ ਵਰਤੋ। | पहले (ऊपर) टिक करें कि आप सहमत हैं, फिर रिकॉर्डिंग उपयोग करें। |
+| app/learn/record.tsx | Saved. Learners now hear your recording in the course. | ਸੰਭਾਲ ਲਈ ਗਈ। ਸਿੱਖਣ ਵਾਲੇ ਹੁਣ ਕੋਰਸ ਵਿੱਚ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣਦੇ ਹਨ। | सहेज ली गई। सीखने वाले अब कोर्स में आपकी रिकॉर्डिंग सुनते हैं। |
+| app/learn/record.tsx | Sent. It waits for the owner's Approve. | ਭੇਜ ਦਿੱਤੀ ਗਈ। ਇਹ ਮਾਲਕ ਦੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। | भेज दी गई। यह मालिक की मंज़ूरी की प्रतीक्षा करती है। |
+| app/learn/record.tsx | Taken out of the course. Learners hear the computer voice for it again, where there is one. | ਕੋਰਸ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀ ਗਈ। ਸਿੱਖਣ ਵਾਲੇ ਇਸ ਲਈ ਫਿਰ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਸੁਣਦੇ ਹਨ, ਜਿੱਥੇ ਇਹ ਹੈ। | कोर्स से हटा दी गई। सीखने वाले इसके लिए फिर कंप्यूटर की आवाज़ सुनते हैं, जहाँ वह है। |
+| app/learn/record.tsx | Taken out. It is no longer waiting for Approve. | ਹਟਾ ਦਿੱਤੀ ਗਈ। ਇਹ ਹੁਣ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਨਹੀਂ ਹੈ। | हटा दी गई। यह अब मंज़ूरी की प्रतीक्षा में नहीं है। |
+| app/learn/record.tsx | Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first. | ਇਸ ਦੀ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਮਨਜ਼ੂਰ ਹੋ ਕੇ ਕੋਰਸ ਵਿੱਚ ਹੈ। ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰਨ ਲਈ, ਪਹਿਲਾਂ ਮਾਲਕ ਨੂੰ ਇਸ ਨੂੰ ਉਡੀਕ ਵਿੱਚ ਵਾਪਸ ਭੇਜਣ ਲਈ ਕਹੋ। | इसकी आपकी रिकॉर्डिंग मंज़ूर होकर कोर्स में है। इसे दोबारा रिकॉर्ड करने के लिए, पहले मालिक से इसे प्रतीक्षा में वापस भेजने को कहें। |
+| app/learn/record.tsx | This one already has a recording by someone else. Only the owner can replace it. | ਇਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਪਹਿਲਾਂ ਹੀ ਕਿਸੇ ਹੋਰ ਨੇ ਕੀਤੀ ਹੈ। ਸਿਰਫ਼ ਮਾਲਕ ਇਸ ਨੂੰ ਬਦਲ ਸਕਦਾ ਹੈ। | इसकी रिकॉर्डिंग पहले ही किसी और ने की है। केवल मालिक इसे बदल सकता है। |
+| app/learn/record.tsx | This device cannot record here. On a computer, use a browser with a microphone and allow it when asked. | ਇਹ ਡਿਵਾਈਸ ਇੱਥੇ ਰਿਕਾਰਡ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਕੰਪਿਊਟਰ ਤੇ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਾਲਾ ਬ੍ਰਾਊਜ਼ਰ ਵਰਤੋ ਅਤੇ ਪੁੱਛਣ ਤੇ ਇਜਾਜ਼ਤ ਦਿਓ। | यह डिवाइस यहाँ रिकॉर्ड नहीं कर सकता। कंप्यूटर पर, माइक्रोफ़ोन वाला ब्राउज़र उपयोग करें और पूछने पर अनुमति दें। |
+| app/learn/record.tsx | The microphone was not allowed. Allow it in the phone's or browser's settings, then try again. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ ਗਈ। ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਜ਼ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | माइक्रोफ़ोन की अनुमति नहीं दी गई। फ़ोन या ब्राउज़र की सेटिंग्स में अनुमति दें, फिर दोबारा कोशिश करें। |
+| app/learn/record.tsx | No voice was heard. Check that the microphone is on, then record again. | ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਵੇਖੋ ਕਿ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਹੈ, ਫਿਰ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ। | कोई आवाज़ नहीं सुनी गई। देखें कि माइक्रोफ़ोन चालू है, फिर दोबारा रिकॉर्ड करें। |
+| app/learn/record.tsx | Stop (stops by itself in {n} s) | ਰੁਕੋ (ਆਪਣੇ-ਆਪ {n} ਸਕਿੰਟ ਵਿੱਚ ਰੁਕਦੀ ਹੈ) | रुकें (अपने-आप {n} सेकंड में रुकती है) |
+| app/learn/record.tsx | Redo: record again | ਦੁਬਾਰਾ: ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ | दोबारा: फिर रिकॉर्ड करें |
+| app/learn/record.tsx | Record | ਰਿਕਾਰਡ ਕਰੋ | रिकॉर्ड करें |
+| app/learn/record.tsx | Record a new one | ਨਵੀਂ ਰਿਕਾਰਡ ਕਰੋ | नई रिकॉर्ड करें |
+| app/learn/record.tsx | Say it once, clearly, as you would teach it. Recording stops by itself after 5 seconds. | ਇਸ ਨੂੰ ਇੱਕ ਵਾਰ, ਸਾਫ਼, ਉਵੇਂ ਬੋਲੋ ਜਿਵੇਂ ਤੁਸੀਂ ਸਿਖਾਓਗੇ। ਰਿਕਾਰਡਿੰਗ 5 ਸਕਿੰਟ ਬਾਅਦ ਆਪਣੇ-ਆਪ ਰੁਕ ਜਾਂਦੀ ਹੈ। | इसे एक बार, साफ़, वैसे बोलें जैसे आप सिखाएँगे। रिकॉर्डिंग 5 सेकंड बाद अपने-आप रुक जाती है। |
+| app/learn/record.tsx | Hear my recording | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣੋ | मेरी रिकॉर्डिंग सुनें |
+| app/learn/record.tsx | Sending | ਭੇਜ ਰਿਹਾ ਹੈ | भेज रहा है |
+| app/learn/record.tsx | Use this recording | ਇਹ ਰਿਕਾਰਡਿੰਗ ਵਰਤੋ | यह रिकॉर्डिंग उपयोग करें |
+| app/learn/record.tsx | Send for approval | ਮਨਜ਼ੂਰੀ ਲਈ ਭੇਜੋ | मंज़ूरी के लिए भेजें |
+| app/learn/record.tsx | Next not recorded | ਅਗਲੀ ਜੋ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਈ | अगली जो रिकॉर्ड नहीं हुई |
+| app/learn/record.tsx | Take my recording out | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਹਟਾਓ | मेरी रिकॉर्डिंग हटाएँ |
 | app/gurus.tsx | The Ten Gurus | ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ | दस गुरु साहिबान |
 | app/gurus.tsx | Ten lives, one light, passed from Guru to Guru. | ਦਸ ਜੀਵਨ, ਇੱਕ ਜੋਤ, ਗੁਰੂ ਤੋਂ ਗੁਰੂ ਤੱਕ ਸੌਂਪੀ ਗਈ। | दस जीवन, एक ज्योति, गुरु से गुरु को सौंपी गई। |
 | app/gurus.tsx | No Gurus to show yet. | ਅਜੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਗੁਰੂ ਨਹੀਂ। | अभी दिखाने के लिए कोई गुरु नहीं। |
@@ -644,7 +685,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (772)
+## B. English written straight into a screen, with no Punjabi or Hindi (749)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -745,7 +786,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/vyakhya/Panel.tsx:162 | label | ${m} min |
 | src/vyakhya/Panel.tsx:193 | label | ${TEXT.readWritten} · ${creditLine(it)} |
 
-### Learn Gurmukhi / Punjabi (62)
+### Learn Gurmukhi / Punjabi (39)
 
 | Where | Kind | English |
 |---|---|---|
@@ -759,31 +800,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/learn/progress.tsx:127 | title | Yes, start again |
 | app/learn/progress.tsx:128 | title | Keep my scores |
 | app/learn/progress.tsx:130 | title | Start the scores again |
-| app/learn/record.tsx:25 | title | Record the letters |
-| app/learn/record.tsx:26 | body | Recording the letters in the app is not switched on. |
-| app/learn/record.tsx:49 | body | Opening the recorder |
-| app/learn/record.tsx:61 | text | This is for the person the app's owner chose to record the Gurmukhi letters, vowel signs and words, so learners hear a real voice instead of a computer voice. |
-| app/learn/record.tsx:62 | text | Enter the recorder code the owner gave you. It looks like ABCD-EFGH-JKMN. It is kept on this phone or in this browser only, until you sign out here. |
-| app/learn/record.tsx:63 | text | Recorder code |
-| app/learn/record.tsx:64 | accessibilityLabel | Recorder code |
-| app/learn/record.tsx:67 | text | A code has 12 letters and digits, like ABCD-EFGH-JKMN. |
-| app/learn/record.tsx:69 | title | Start recording |
-| app/learn/record.tsx:95 | text | Sign out of the recorder on this device |
-| app/learn/record.tsx:99 | label | I agree my voice recordings are used in Sangat Saathi |
-| app/learn/record.tsx:99 | detail | Learners of the app hear them. You can take your own recordings out here at any time. |
-| app/learn/record.tsx:108 | label | ${k.label} (${ofKind(info.items, k.id).filter((i) => i.status === 'none').length} left) |
-| app/learn/record.tsx:109 | label | Not recorded yet |
-| app/learn/record.tsx:109 | label | All |
-| app/learn/record.tsx:113 | accessibilityLabel | ${i.name \|\| i.text}. ${statusLabel(i)} |
-| app/learn/record.tsx:174 | title | Hear it now (${src.kind === 'recording' ? 'the course's recording' : src.kind === 'hindi' ? 'Hindi computer voice' : 'computer voice'}) |
-| app/learn/record.tsx:177 | text | This device cannot record here. On a computer, use a browser with a microphone and allow it when asked. |
-| app/learn/record.tsx:180 | text | The microphone was not allowed. Allow it in the phone's or browser's settings, then try again. |
-| app/learn/record.tsx:181 | text | No voice was heard. Check that the microphone is on, then record again. |
-| app/learn/record.tsx:183 | title | Stop (stops by itself in ${left} s) |
-| app/learn/record.tsx:187 | text | Say it once, clearly, as you would teach it. Recording stops by itself after 5 seconds. |
-| app/learn/record.tsx:198 | title | Next not recorded |
-| app/learn/record.tsx:199 | title | Take my recording out |
-| app/learn/record.tsx:200 | title | Close |
+| app/learn/record.tsx:128 | accessibilityLabel | ${i.name \|\| i.text}. ${statusLabel(i)} |
+| app/learn/record.tsx:194 | title | Hear it now (${src.kind === 'recording' ? 'the course's recording' : src.kind === 'hindi' ? 'Hindi computer voice' : 'computer voice'}) |
 | src/learn/games.tsx:67 | title | Hint |
 | src/learn/games.tsx:142 | label | ${textOf(id)}, tap to take back |
 | src/learn/games.tsx:143 | text | Tap the bubbles below in order |

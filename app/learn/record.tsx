@@ -6,7 +6,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, GText, MIN_TOUCH, P, radius, Screen, SwitchRow, type, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, P, radius, Screen, SwitchRow, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -22,12 +23,15 @@ const CONSENT_KEY = 'sangat-saathi:gurmukhi:recorder-consent:v1';
 
 export default function RecordScreen() {
   const { on } = useContent();
-  const title = <Stack.Screen options={{ title: 'Record the letters' }} />;
-  if (!on('gurmukhi_record') || !on('gurmukhi_sound')) return <Screen wide>{title}<StateNote art={LearnPhatti} body="Recording the letters in the app is not switched on."><HomeButton /></StateNote></Screen>;
+  const ct = useChrome();
+  // Only the screen's own words are drafted. Messages from the server, the kind names and the status words (src/gurmukhi/recorder.ts) are not.
+  const title = <Stack.Screen options={{ title: ct('Record the letters') }} />;
+  if (!on('gurmukhi_record') || !on('gurmukhi_sound')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('Recording the letters in the app is not switched on.')}><HomeButton /></StateNote></Screen>;
   return <Screen wide>{title}<Recorder /></Screen>;
 }
 
 function Recorder() {
+  const ct = useChrome();
   const [code, setCode] = useState<string | null>(null);
   const [info, setInfo] = useState<RecorderInfo | null>(null);
   const [phase, setPhase] = useState<'start' | 'code' | 'checking' | 'ready'>('start');
@@ -46,27 +50,32 @@ function Recorder() {
   }, []);
   useEffect(() => { savedCode().then((c) => (c ? open(c, false) : setPhase('code'))); }, [open]);
   const signOut = async () => { await forgetCode(); setCode(null); setInfo(null); setPhase('code'); };
-  if (phase === 'start' || (phase === 'checking' && !problem)) return <StateNote kind="loading" body="Opening the recorder" />;
+  if (phase === 'start' || (phase === 'checking' && !problem)) return <StateNote kind="loading" body={ct('Opening the recorder')} />;
   if (phase === 'code' || !code || !info) return <CodeForm problem={problem} onCode={(c) => open(c, true)} />;
   return <Recording code={code} info={info} setInfo={setInfo} onSignOut={signOut} />;
 }
 
 function CodeForm({ problem, onCode }: { problem: string; onCode: (c: string) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const [text, setText] = useState('');
   const [bad, setBad] = useState(false);
   const go = () => { const c = cleanCode(text); if (!c) { setBad(true); return; } setBad(false); onCode(c); };
+  const forWho = ct("This is for the person the app's owner chose to record the Gurmukhi letters, vowel signs and words, so learners hear a real voice instead of a computer voice.");
+  const enterLine = ct('Enter the recorder code the owner gave you. It looks like ABCD-EFGH-JKMN. It is kept on this phone or in this browser only, until you sign out here.');
+  const codeWord = ct('Recorder code');
+  const badLine = ct('A code has 12 letters and digits, like ABCD-EFGH-JKMN.');
   return (
     <View style={{ gap: 12 }}>
-      <P>This is for the person the app's owner chose to record the Gurmukhi letters, vowel signs and words, so learners hear a real voice instead of a computer voice.</P>
-      <P muted>Enter the recorder code the owner gave you. It looks like ABCD-EFGH-JKMN. It is kept on this phone or in this browser only, until you sign out here.</P>
-      <Text style={[type.label, { color: t.ink }]}>Recorder code</Text>
-      <TextBox value={text} onChangeText={setText} accessibilityLabel="Recorder code" autoCapitalize="characters" autoCorrect={false} autoComplete="off" maxLength={20}
+      <P style={typo('body', forWho)}>{forWho}</P>
+      <P muted style={typo('body', enterLine)}>{enterLine}</P>
+      <Text style={[typo('label', codeWord), { color: t.ink }]}>{codeWord}</Text>
+      <TextBox value={text} onChangeText={setText} accessibilityLabel={codeWord} autoCapitalize="characters" autoCorrect={false} autoComplete="off" maxLength={20}
         onSubmitEditing={go} returnKeyType="go"
-        style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: bad || problem ? t.danger : t.line, borderRadius: radius.chip, backgroundColor: t.card, paddingHorizontal: 12, paddingVertical: 10, letterSpacing: 1 }]} />
-      {bad ? <P style={{ color: t.danger }}>A code has 12 letters and digits, like ABCD-EFGH-JKMN.</P> : null}
-      {problem ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger }]}>{problem}</Text> : null}
-      <Button title="Start recording" icon="mic" onPress={go} disabled={!text.trim()} />
+        style={[typo('body'), { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: bad || problem ? t.danger : t.line, borderRadius: radius.chip, backgroundColor: t.card, paddingHorizontal: 12, paddingVertical: 10, letterSpacing: 1 }]} />
+      {bad ? <P style={{ ...typo('body', badLine), color: t.danger }}>{badLine}</P> : null}
+      {problem ? <Text accessibilityLiveRegion="polite" style={[typo('body', problem), { color: t.danger }]}>{problem}</Text> : null}
+      <Button title={ct('Start recording')} icon="mic" onPress={go} disabled={!text.trim()} />
     </View>
   );
 }
@@ -74,6 +83,7 @@ function CodeForm({ problem, onCode }: { problem: string; onCode: (c: string) =>
 type Filter = 'todo' | 'all';
 function Recording({ code, info, setInfo, onSignOut }: { code: string; info: RecorderInfo; setInfo: (i: RecorderInfo) => void; onSignOut: () => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const [kind, setKind] = useState<RecordKind>('letter');
   const [filter, setFilter] = useState<Filter>('todo');
   const [open, setOpen] = useState<string | null>(null);
@@ -84,19 +94,24 @@ function Recording({ code, info, setInfo, onSignOut }: { code: string; info: Rec
   const list = useMemo(() => ofKind(info.items, kind).filter((i) => filter === 'all' || i.status === 'none'), [info.items, kind, filter]);
   const item = open ? info.items.find((i) => i.key === open) ?? null : null;
   const update = (items: RecordItem[]) => setInfo({ ...info, items });
+  // The recorder's own name is a person's name and is not changed.
+  const asLine = ct('Recording as {name}', { name: info.name });
+  const goesLine = info.canPublish ? ct("Your recordings go straight into the course, where learners hear them before the phone's voice.") : ct('Your recordings go to the owner, who approves each one before learners hear it.');
+  const countLine = ct('{approved} of {total} in the course · {pending} waiting for Approve · {none} not recorded yet', { approved: c.approved, total: c.total, pending: c.pending, none: c.none });
+  const signOutLine = ct('Sign out of the recorder on this device');
 
   return (
     <View style={{ gap: 12 }}>
       <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, gap: 4 }}>
-        <Text style={[type.bodyStrong, { color: t.ink }]}>{`Recording as ${info.name}`}</Text>
-        <P>{info.canPublish ? 'Your recordings go straight into the course, where learners hear them before the phone\'s voice.' : 'Your recordings go to the owner, who approves each one before learners hear it.'}</P>
-        <P muted>{`${c.approved} of ${c.total} in the course · ${c.pending} waiting for Approve · ${c.none} not recorded yet`}</P>
+        <Text style={[typo('bodyStrong', asLine), { color: t.ink }]}>{asLine}</Text>
+        <P style={typo('body', goesLine)}>{goesLine}</P>
+        <P muted style={typo('body', countLine)}>{countLine}</P>
         <Pressable onPress={onSignOut} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
-          <Text style={[type.label, { color: t.ink }]}>Sign out of the recorder on this device</Text>
+          <Text style={[typo('label', signOutLine), { color: t.ink }]}>{signOutLine}</Text>
         </Pressable>
       </View>
 
-      <SwitchRow label="I agree my voice recordings are used in Sangat Saathi" detail="Learners of the app hear them. You can take your own recordings out here at any time." value={consent === true} onChange={agree} />
+      <SwitchRow label={ct('I agree my voice recordings are used in Sangat Saathi')} detail={ct('Learners of the app hear them. You can take your own recordings out here at any time.')} value={consent === true} onChange={agree} />
 
       {item ? (
         <ItemCard key={item.key} code={code} item={item} info={info} consent={consent === true}
@@ -105,19 +120,19 @@ function Recording({ code, info, setInfo, onSignOut }: { code: string; info: Rec
           onNext={(k) => setOpen(k)} onClose={() => setOpen(null)} />
       ) : null}
 
-      <Tabs items={KINDS.map((k) => ({ key: k.id, label: `${k.label} (${ofKind(info.items, k.id).filter((i) => i.status === 'none').length} left)` }))} value={kind} onChange={(k) => { setKind(k); setOpen(null); }} />
-      <Tabs items={[{ key: 'todo' as Filter, label: 'Not recorded yet' }, { key: 'all' as Filter, label: 'All' }]} value={filter} onChange={setFilter} role="button" />
+      <Tabs items={KINDS.map((k) => ({ key: k.id, label: ct('{kind} ({n} left)', { kind: ct(k.label), n: ofKind(info.items, k.id).filter((i) => i.status === 'none').length }) }))} value={kind} onChange={(k) => { setKind(k); setOpen(null); }} />
+      <Tabs items={[{ key: 'todo' as Filter, label: ct('Not recorded yet') }, { key: 'all' as Filter, label: ct('All') }]} value={filter} onChange={setFilter} role="button" />
       {list.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {list.map((i) => (
             <Pressable key={i.key} onPress={() => setOpen(i.key)} accessibilityRole="button" accessibilityLabel={`${i.name || i.text}. ${statusLabel(i)}`}
               style={({ pressed }) => ({ minWidth: kind === 'word' ? 110 : 76, minHeight: 76, flexGrow: kind === 'word' ? 1 : 0, paddingHorizontal: 10, borderRadius: radius.chip, borderWidth: open === i.key ? 2 : 1, borderColor: open === i.key ? t.primary : t.line, backgroundColor: pressed ? t.sand : i.status === 'approved' ? t.mint : t.card, alignItems: 'center', justifyContent: 'center' })}>
               <GText size={kind === 'word' ? 24 : 34}>{i.text}</GText>
-              <Text style={[type.small, { color: t.sub }]}>{i.status === 'approved' ? 'In the course' : i.status === 'pending' ? 'Waiting' : i.name || ' '}</Text>
+              <Text style={[typo('small', i.name), { color: t.sub }]}>{i.status === 'approved' ? ct('In the course') : i.status === 'pending' ? ct('Waiting') : i.name || ' '}</Text>
             </Pressable>
           ))}
         </View>
-      ) : <P muted>{filter === 'todo' ? 'Everything here has a recording. Choose All to hear or redo one.' : 'Nothing here.'}</P>}
+      ) : <P muted>{filter === 'todo' ? ct('Everything here has a recording. Choose All to hear or redo one.') : ct('Nothing here.')}</P>}
     </View>
   );
 }
@@ -127,6 +142,7 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
   onSent: (s: RecordStatus) => void; onRemoved: () => void; onNext: (key: string) => void; onClose: () => void;
 }) {
   const t = useTheme();
+  const ct = useChrome();
   const rec = useClipRecorder();
   const sound = useSound();
   const [busy, setBusy] = useState(false);
@@ -142,7 +158,7 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
     return () => clearInterval(id);
   }, [rec.state]);
   const send = async () => {
-    if (!consent) { setMsg('Tick that you agree first (above), then use the recording.'); return; }
+    if (!consent) { setMsg(ct('Tick that you agree first (above), then use the recording.')); return; }
     setBusy(true); setMsg('');
     try {
       const audio = await rec.base64();
@@ -151,53 +167,57 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
       onSent(status);
       rec.discard();
       sound.refresh(); // so Hear it now plays the recording that is now in the course
-      setMsg(status === 'approved' ? 'Saved. Learners now hear your recording in the course.' : 'Sent. It waits for the owner\'s Approve.');
+      setMsg(status === 'approved' ? ct('Saved. Learners now hear your recording in the course.') : ct("Sent. It waits for the owner's Approve."));
     } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   };
   const remove = async () => {
     setBusy(true); setMsg('');
     const was = item.status;
-    try { await removeTake(code, item.key); onRemoved(); sound.refresh(); setMsg(was === 'approved' ? 'Taken out of the course. Learners hear the computer voice for it again, where there is one.' : 'Taken out. It is no longer waiting for Approve.'); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
+    try { await removeTake(code, item.key); onRemoved(); sound.refresh(); setMsg(was === 'approved' ? ct('Taken out of the course. Learners hear the computer voice for it again, where there is one.') : ct('Taken out. It is no longer waiting for Approve.')); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   };
   // Matches the server: a recorder who may not publish changes only their own recording that is still waiting.
   const blocked = !info.canPublish && item.status !== 'none' && (!item.mine || item.status === 'approved');
   const src = sound.source(item.text);
+  const nameLine = [item.name, item.roman].filter(Boolean).join(' · ');
+  // The "Hear it now" button below stays as written: src/gurmukhi/missing.test.mjs checks its exact source.
+  const blockedLine = item.mine ? ct('Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.') : ct('This one already has a recording by someone else. Only the owner can replace it.');
+  const sayLine = ct('Say it once, clearly, as you would teach it. Recording stops by itself after 5 seconds.');
   return (
     <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 10 }}>
       <View style={{ alignItems: 'center', gap: 4 }}>
         <GText size={item.kind === 'word' ? 44 : 72}>{item.text}</GText>
-        <Text style={[type.bodyStrong, { color: t.ink, textAlign: 'center' }]}>{[item.name, item.roman].filter(Boolean).join(' · ')}</Text>
+        <Text style={[typo('bodyStrong', nameLine), { color: t.ink, textAlign: 'center' }]}>{nameLine}</Text>
         {item.english ? <P muted style={{ textAlign: 'center' }}>{item.english}</P> : null}
         <P muted style={{ textAlign: 'center' }}>{statusLabel(item)}</P>
       </View>
       {sound.enabled && src.kind !== 'none' ? (
         <Button title={`Hear it now (${src.kind === 'recording' ? 'the course\'s recording' : src.kind === 'hindi' ? 'Hindi computer voice' : 'computer voice'})`} tone="ghost" icon="volume-high" onPress={() => sound.play(item.text)} />
       ) : null}
-      {blocked ? <P>{item.mine ? 'Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.' : 'This one already has a recording by someone else. Only the owner can replace it.'}</P> : rec.state === 'unavailable' ? (
-        <P>This device cannot record here. On a computer, use a browser with a microphone and allow it when asked.</P>
+      {blocked ? <P style={typo('body', blockedLine)}>{blockedLine}</P> : rec.state === 'unavailable' ? (
+        <P>{ct('This device cannot record here. On a computer, use a browser with a microphone and allow it when asked.')}</P>
       ) : (
         <>
-          {rec.state === 'denied' ? <P>The microphone was not allowed. Allow it in the phone's or browser's settings, then try again.</P> : null}
-          {rec.state === 'silent' ? <P>No voice was heard. Check that the microphone is on, then record again.</P> : null}
+          {rec.state === 'denied' ? <P>{ct("The microphone was not allowed. Allow it in the phone's or browser's settings, then try again.")}</P> : null}
+          {rec.state === 'silent' ? <P>{ct('No voice was heard. Check that the microphone is on, then record again.')}</P> : null}
           {rec.state === 'recording' ? (
-            <Button title={`Stop (stops by itself in ${left} s)`} tone="accent" icon="stop" onPress={rec.stop} />
+            <Button title={ct('Stop (stops by itself in {n} s)', { n: left })} tone="accent" icon="stop" onPress={rec.stop} />
           ) : (
-            <Button title={rec.state === 'ready' ? 'Redo: record again' : item.status === 'none' ? 'Record' : 'Record a new one'} tone={rec.state === 'ready' ? 'ghost' : 'primary'} icon="mic" onPress={() => { setMsg(''); rec.start(); }} disabled={busy} />
+            <Button title={rec.state === 'ready' ? ct('Redo: record again') : item.status === 'none' ? ct('Record') : ct('Record a new one')} tone={rec.state === 'ready' ? 'ghost' : 'primary'} icon="mic" onPress={() => { setMsg(''); rec.start(); }} disabled={busy} />
           )}
-          {rec.state === 'idle' ? <P muted>Say it once, clearly, as you would teach it. Recording stops by itself after 5 seconds.</P> : null}
+          {rec.state === 'idle' ? <P muted style={typo('body', sayLine)}>{sayLine}</P> : null}
           {rec.state === 'ready' ? (
             <>
-              <Button title={rec.playing ? 'Stop' : 'Hear my recording'} tone="ghost" icon={rec.playing ? 'stop' : 'play'} onPress={rec.playing ? rec.stopPlaying : rec.play} />
-              <Button title={busy ? 'Sending' : info.canPublish ? 'Use this recording' : 'Send for approval'} icon="checkmark" onPress={send} disabled={busy} />
+              <Button title={rec.playing ? ct('Stop') : ct('Hear my recording')} tone="ghost" icon={rec.playing ? 'stop' : 'play'} onPress={rec.playing ? rec.stopPlaying : rec.play} />
+              <Button title={busy ? ct('Sending') : info.canPublish ? ct('Use this recording') : ct('Send for approval')} icon="checkmark" onPress={send} disabled={busy} />
             </>
           ) : null}
         </>
       )}
-      {msg ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{msg}</Text> : null}
+      {msg ? <Text accessibilityLiveRegion="polite" style={[typo('body', msg), { color: t.ink }]}>{msg}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {next ? <Button title="Next not recorded" tone="ghost" icon="arrow-forward" onPress={() => onNext(next.key)} /> : null}
-        {item.mine && item.status !== 'none' && (info.canPublish || item.status === 'pending') ? <Button title="Take my recording out" tone="ghost" icon="trash-outline" onPress={remove} disabled={busy} /> : null}
-        <Button title="Close" tone="ghost" onPress={onClose} />
+        {next ? <Button title={ct('Next not recorded')} tone="ghost" icon="arrow-forward" onPress={() => onNext(next.key)} /> : null}
+        {item.mine && item.status !== 'none' && (info.canPublish || item.status === 'pending') ? <Button title={ct('Take my recording out')} tone="ghost" icon="trash-outline" onPress={remove} disabled={busy} /> : null}
+        <Button title={ct('Close')} tone="ghost" onPress={onClose} />
       </View>
     </View>
   );
