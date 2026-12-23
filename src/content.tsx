@@ -86,6 +86,7 @@ const DEFAULT_CONFIG: Config = {
   feat_inapp_external_player: 'on', // SoundCloud links play inside our own player screen (src/inapp/logic.ts)
   feat_path_side_pane: 'on', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
   feat_reader_find: 'off', // Find in this text (search the open bani, Ang or Hukamnama and jump to the line)
+  feat_voice_paath: 'off', // Voice Paath: read aloud, each word of the line lights as it is matched (needs a phone speech recogniser; see src/voicepaath/recognizer.ts)
   feat_reader_small_player: 'off', // the reader's player can be folded to one small bar
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_barakhadi: 'on',
