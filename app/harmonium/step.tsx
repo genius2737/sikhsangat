@@ -268,7 +268,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
       {step.tools?.includes('metronome') ? <Metronome x={x} showTaal={false} /> : null}
     </>
   );
-  if (keysStep) return <PlayingScreen title={`Step ${n}`} follow lit={lit} onDown={onDown} onUp={onUp}>{body}</PlayingScreen>;
+  if (keysStep) return <PlayingScreen title={ct('Step {n}', { n })} follow lit={lit} onDown={onDown} onUp={onUp}>{body}</PlayingScreen>;
   return <PlainStep title={ct('Step {n}', { n })}>{body}</PlainStep>;
 }
 
