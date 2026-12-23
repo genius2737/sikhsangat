@@ -9,6 +9,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { SwitchRow } from '@/learn/screens';
 import type { Experience } from '@/learn/logic';
 import * as audio from './audio';
+import { useContent } from '@/content';
 import { useHarmonium } from './hooks';
 import { BPM_MAX, BPM_MIN, clampBpm, MIDDLE_SA, midiOf } from './logic';
 import {
@@ -54,12 +55,16 @@ export function DronePanel({ x, onSounding }: { x: Experience; onSounding: (on: 
   sounding.current = onSounding;
   useEffect(() => { sounding.current(on); }, [on]);
 
-  // Starts, or follows a change of Sa, tuning, style, pace or volume while it plays.
+  // The sound set (feat_harm_reed_sound). Set here as well as in useInstrument: this panel's effects run before the
+  // screen's, so the drone below already opens the chosen set (a second call with the same value does nothing).
+  const reed = useContent().on('harm_reed_sound');
+  useEffect(() => { audio.setReedSound(reed); }, [reed]);
+  // Starts, or follows a change of Sa, tuning, style, pace, volume or sound set while it plays.
   useEffect(() => {
     if (!on) { stopDrone(); return; }
     startDrone({ style, tuning, shift, volume: droneVolume, intervalMs: paceMs(pace) });
-  }, [on, style, tuning, shift, droneVolume, pace]);
-  useEffect(() => { prepareDrone(shift, tuning); }, [shift, tuning]);
+  }, [on, style, tuning, shift, droneVolume, pace, reed]);
+  useEffect(() => { prepareDrone(shift, tuning); }, [shift, tuning, reed]);
   // Quiet when the app goes to the background or the screen closes.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') setOn(false); });

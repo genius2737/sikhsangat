@@ -2,8 +2,14 @@
 // The files are steady loops, so a note starts by fading its player in (soft attack) and stops by fading it out
 // (soft release). Players are created ahead of time for the keys on screen, so a key press only sets a volume and
 // calls play(): no file is opened while you play. The audio mode is set by the Listen player (silent switch on).
+//
+// Reed sound (feat_harm_reed_sound, off by default; set by useInstrument in hooks.ts): the keys and the drone use the
+// richer reed loops in assets/harmonium/reed/ instead, a key swells in and trails off along the curves of
+// envelope.ts instead of straight fades, and the bellows one-shots (the pallet opening and closing) play over them.
+// Both sets are synthesised by scripts/make-harmonium-sounds.js; neither is a recording.
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
-import { NOTE_FILES, NOTE_HIGH, NOTE_LOW, TICK, TOCK } from './sounds';
+import { BELLOWS_IN, BELLOWS_OUT, NOTE_FILES, NOTE_HIGH, NOTE_LOW, REED_FILES, TICK, TOCK } from './sounds';
+import { BELLOWS_IN_SHARE, BELLOWS_OUT_SHARE, REED_ATTACK_MS, REED_RELEASE_MS, shapedLevel, shouldPuff } from './envelope';
 
 const ATTACK_MS = 30;
 const RELEASE_MS = 160;
@@ -14,12 +20,17 @@ type Voice = { player: AudioPlayer; level: number; target: number; timer: Return
 const voices = new Map<string, Voice>(); // "k:<midi>" for keys, "d:<midi>" for the drone
 const inRange = (midi: number) => midi >= NOTE_LOW && midi <= NOTE_HIGH && !!NOTE_FILES[midi];
 
+let reed = false;
+export const reedSoundOn = () => reed;
+// The file of one pitch in the sound set now in use (the reed set has the same range as the first set).
+export const noteFile = (midi: number) => (reed && REED_FILES[midi] ? REED_FILES[midi] : NOTE_FILES[midi]);
+
 function voice(id: string, midi: number): Voice | null {
   if (!inRange(midi)) return null;
   let v = voices.get(id);
   if (!v) {
     try {
-      const player = createAudioPlayer(NOTE_FILES[midi]);
+      const player = createAudioPlayer(noteFile(midi));
       player.loop = true;
       player.volume = 0;
       v = { player, level: 0, target: 0, timer: null, on: false };
@@ -32,14 +43,16 @@ function voice(id: string, midi: number): Voice | null {
 }
 
 // Moves the volume to its target in small steps, then pauses the player once it is silent.
-function ramp(v: Voice, ms: number) {
+// shaped (reed sound only): along the attack or release curve of envelope.ts instead of a straight line.
+function ramp(v: Voice, ms: number, shaped = false) {
   if (v.timer) clearInterval(v.timer);
   const steps = Math.max(1, Math.round(ms / STEP_MS));
+  const from = v.level;
   const delta = (v.target - v.level) / steps;
   let n = 0;
   v.timer = setInterval(() => {
     n++;
-    v.level = n >= steps ? v.target : v.level + delta;
+    v.level = n >= steps ? v.target : shaped ? shapedLevel(from, v.target, n / steps) : v.level + delta;
     try { v.player.volume = Math.max(0, Math.min(1, v.level)); } catch {}
     if (n >= steps) {
       if (v.timer) clearInterval(v.timer);
@@ -49,20 +62,44 @@ function ramp(v: Voice, ms: number) {
   }, STEP_MS);
 }
 
+// Bellows one-shots (reed sound): one player each, played from the start. Keys pressed together share one.
+const puffs = new Map<'in' | 'out', AudioPlayer>();
+const lastPuff = { in: -Infinity, out: -Infinity };
+function puff(k: 'in' | 'out', volume: number) {
+  const now = Date.now();
+  if (volume <= 0 || !shouldPuff(now, lastPuff[k])) return;
+  lastPuff[k] = now;
+  let p = puffs.get(k);
+  if (!p) {
+    try { p = createAudioPlayer(k === 'in' ? BELLOWS_IN : BELLOWS_OUT); puffs.set(k, p); } catch { return; }
+  }
+  const player = p;
+  try {
+    player.volume = Math.max(0, Math.min(1, volume));
+    player.seekTo(0).catch(() => {}).finally(() => { try { player.play(); } catch {} });
+  } catch {}
+}
+
 function start(id: string, midi: number, volume: number) {
   const v = voice(id, midi);
   if (!v) return;
   v.on = true;
   v.target = Math.max(0, Math.min(1, volume)) * VOICE_GAIN;
   try { v.player.play(); } catch {}
-  ramp(v, ATTACK_MS);
+  if (reed) {
+    if (id.startsWith('k:')) puff('in', v.target * BELLOWS_IN_SHARE);
+    ramp(v, REED_ATTACK_MS, true);
+  } else ramp(v, ATTACK_MS);
 }
-function stop(id: string) {
+// quiet: no bellows sound (everything going silent at once, e.g. the app going to the background).
+function stop(id: string, quiet = false) {
   const v = voices.get(id);
   if (!v || !v.on) return;
   v.on = false;
+  if (reed && !quiet && id.startsWith('k:')) puff('out', v.level * BELLOWS_OUT_SHARE);
   v.target = 0;
-  ramp(v, RELEASE_MS);
+  if (reed) ramp(v, REED_RELEASE_MS, true);
+  else ramp(v, RELEASE_MS);
 }
 
 export const noteOn = (midi: number, volume: number) => start('k:' + midi, midi, volume);
@@ -92,7 +129,7 @@ export function setDrone(midis: number[], volume: number) {
 }
 
 export function allOff() {
-  for (const id of voices.keys()) stop(id);
+  for (const id of voices.keys()) stop(id, true);
   droneOn = new Set();
 }
 
@@ -121,6 +158,16 @@ export function release() {
   droneOn = new Set();
   for (const c of clicks.values()) { try { c.remove(); } catch {} }
   clicks.clear();
+  for (const p of puffs.values()) { try { p.pause(); p.remove(); } catch {} }
+  puffs.clear();
+}
+
+// Chooses the sound set (feat_harm_reed_sound). A change frees every player, so the next note, the drone and
+// prepare() open the other set's files. useInstrument calls prepare() and setDrone() again after a change.
+export function setReedSound(on: boolean) {
+  if (on === reed) return;
+  release();
+  reed = on;
 }
 
 // Metronome clicks: "tock" on the first beat of a cycle, "tick" on the others.

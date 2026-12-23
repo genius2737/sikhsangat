@@ -1,8 +1,10 @@
 // The sound of the drone screen (feat_harm_drone): a tanpura-style drone and a held drone, made from the same reed
 // loops as the keys (src/harmonium/sounds.ts). Its players are its own, so it never fights the drone switches of the
 // other harmonium screens. A tanpura-style pluck is a loop that rises fast and then fades over about three plucks.
+// With the reed sound on (feat_harm_reed_sound) the strings use the reed loops, like the keys (noteFile in audio.ts).
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { NOTE_FILES, NOTE_HIGH, NOTE_LOW } from './sounds';
+import { noteFile, reedSoundOn } from './audio';
 import { heldShare, nextPluck, pluckLevel, stringKeys, type DroneStyle } from './drone';
 import { midiOf } from './logic';
 
@@ -22,12 +24,18 @@ let interval = 1200;
 let startAt = 0;
 
 const inRange = (midi: number) => midi >= NOTE_LOW && midi <= NOTE_HIGH && !!NOTE_FILES[midi];
+let reedSet = reedSoundOn(); // the sound set the open string players were made from
+function freeStrings() {
+  for (const s of strings.values()) { try { s.player.pause(); s.player.remove(); } catch {} }
+  strings.clear();
+}
 function stringFor(midi: number): Str | null {
   if (!inRange(midi)) return null;
+  if (reedSet !== reedSoundOn()) { freeStrings(); reedSet = reedSoundOn(); }
   let s = strings.get(midi);
   if (!s) {
     try {
-      const player = createAudioPlayer(NOTE_FILES[midi]);
+      const player = createAudioPlayer(noteFile(midi));
       player.loop = true;
       player.volume = 0;
       s = { player, plucked: -Infinity, peak: 0, held: false };
@@ -97,7 +105,7 @@ export type DroneSettings = { style: DroneStyle; tuning: string; shift: number; 
 
 // Starts the drone, or changes a running one to these settings (a new Sa or tuning replaces the strings at once).
 export function startDrone(o: DroneSettings) {
-  const changed = !running || o.style !== style || o.tuning !== tuning || o.shift !== shift || o.intervalMs !== interval;
+  const changed = !running || o.style !== style || o.tuning !== tuning || o.shift !== shift || o.intervalMs !== interval || reedSet !== reedSoundOn();
   style = o.style; tuning = o.tuning; shift = o.shift; volume = o.volume; interval = o.intervalMs;
   if (running && !changed) { // volume only
     if (style === 'held') applyHeld();
@@ -122,6 +130,5 @@ export const droneRunning = () => running;
 // Leaving the screen: silence and free the players.
 export function releaseDrone() {
   stopDrone();
-  for (const s of strings.values()) { try { s.player.remove(); } catch {} }
-  strings.clear();
+  freeStrings();
 }
