@@ -18,9 +18,10 @@ import { phaseLabel } from '@/listen/logic';
 import { collectionOf } from '@/listen/queue';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
 import { router } from 'expo-router';
-import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, authorLine, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
+import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { timingLabel } from './karaokeLabel';
 import { cleanName, splitPerformer } from '@/raginame/logic';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
@@ -58,12 +59,13 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const hideDev = useHideDevNotes();
   const { on } = useContent();
   const t = useTheme();
+  const ct = useChrome();
   const { item: current, phase, play, playList, toggle, stop } = useListen();
   const off = useOffline();
   const key = `library:${track.id}`;
   const isCurrent = current?.key === key;
   const active = isCurrent && phase !== 'paused' && phase !== 'error';
-  const state = isCurrent ? (phase === 'error' ? 'Not available' : phaseLabel[phase]) : '';
+  const state = isCurrent ? (phase === 'error' ? ct('Not available') : ct(phaseLabel[phase])) : '';
   const file = off.fileFor(track.id);
   const busy = off.isBusy(track.id);
   const start = () => {
@@ -74,7 +76,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   };
   const remove = () => {
     const go = () => { if (isCurrent && current?.url === file) stop(); deleteOffline(track.id); };
-    confirmAction('Delete offline copy?', `"${track.title}" will be removed from this phone. You can still stream it.`, 'Delete', go, { destructive: true });
+    confirmAction(ct('Delete offline copy?'), ct('"{title}" will be removed from this phone. You can still stream it.', { title: track.title }), ct('Delete'), go, { destructive: true });
   };
   // Sing karaoke: the same track (same id, queue and player) started unless it is already the one playing, then the
   // karaoke screen with its lines or words lit. Only on tracks the server has timings for.
@@ -83,7 +85,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
     else if (phase === 'paused' || phase === 'error') toggle(); // toggle() restarts a failed track
     router.navigate(KARAOKE_SCREEN);
   };
-  const sub = [state, authorLine(track.author), file ? 'Saved for offline' : off.hasFailed(track.id) ? "Couldn't save" : ''].filter(Boolean).join(' - ');
+  const sub = [state, track.author ? ct('Bani: {author}', { author: track.author }) : '', file ? ct('Saved for offline') : off.hasFailed(track.id) ? ct("Couldn't save") : ''].filter(Boolean).join(' - ');
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
   // feat_clean_names: one display name with the title kept, a bani in the artist field shown as its own line, never blank.
   const clean = on('clean_names');
@@ -92,14 +94,14 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const { tt, flag } = useTitles();
   const shownTitle = tt('track', track.id, track.title);
   const titleNote = flag('track', track.id, track.title);
-  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist)) : '', track.author ? `bani of ${track.author}` : ''].filter(Boolean).join(', ');
+  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10 }}>
         <Pressable
           onPress={start}
           accessibilityRole="button"
-          accessibilityLabel={`${active ? 'Pause' : 'Play'} ${shownTitle}${spoken ? `, ${spoken}` : ''}`}
+          accessibilityLabel={`${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? `, ${spoken}` : ''}`}
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
           <Text numberOfLines={2} style={[typo('bodyStrong', shownTitle), { color: t.ink }]}>{shownTitle}</Text>
@@ -108,7 +110,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
             // The singer's Gurmukhi name sits inside this line, so the whole line takes the Gurmukhi line height.
             track.artist
               ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: track.artistGurmukhi || hasGurmukhi(who) ? GURMUKHI_LINE(14) : 20 }]}>{who}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
-              : <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{clean ? cleanName('') : UNKNOWN_ARTIST}</Text>
+              : <Text numberOfLines={1} style={[typo('small', clean ? cleanName('') : ct(UNKNOWN_ARTIST)), { color: t.sub }]}>{clean ? cleanName('') : ct(UNKNOWN_ARTIST)}</Text>
           ) : null}
           {sung ? <Text numberOfLines={1} style={[typo('small', sung), { color: t.sub }]}>{sung}</Text> : null}
           {sub ? <Text numberOfLines={1} style={[typo('small', sub), { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
@@ -116,25 +118,25 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
         <FavButton item={{ key: `track:${track.id}`, title: track.title, sub: track.artist || undefined }} />
         {off.supported ? (
           file
-            ? <IconButton icon="trash-outline" label={`Delete offline copy of ${shownTitle}`} onPress={remove} color={t.sub} />
-            : <IconButton icon="arrow-down-circle-outline" label={`Save ${shownTitle} for offline`} onPress={() => saveForOffline(track)} color={t.sub} busy={busy} />
+            ? <IconButton icon="trash-outline" label={ct('Delete offline copy of {title}', { title: shownTitle })} onPress={remove} color={t.sub} />
+            : <IconButton icon="arrow-down-circle-outline" label={ct('Save {title} for offline', { title: shownTitle })} onPress={() => saveForOffline(track)} color={t.sub} busy={busy} />
         ) : null}
-        <IconButton icon={active ? 'pause' : 'play'} label={active ? `Pause ${shownTitle}` : `Play ${shownTitle}`} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
+        <IconButton icon={active ? 'pause' : 'play'} label={ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
         <Text style={[type.small, { color: t.sub }]}>{track.credit}</Text>
         {track.karaoke ? (
-          <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`Sing karaoke: ${shownTitle}, ${karaokeDetail(track.karaoke)}`}
+          <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing karaoke: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
             <Icon name="mic-outline" size={16} color={t.icon} />
-            <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Sing karaoke</Text>
+            <Text style={[typo('small', ct('Sing karaoke')), { color: t.ink, textDecorationLine: 'underline' }]}>{ct('Sing karaoke')}</Text>
           </Pressable>
         ) : null}
         {(DEBUG && !hideDev) && track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
         {pageShown(track.page) ? (
-          <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${shownTitle} on SikhLive.com`}
+          <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={ct('Open original page for {title} on SikhLive.com', { title: shownTitle })}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
-            <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Open original page</Text>
+            <Text style={[typo('small', ct('Open original page')), { color: t.ink, textDecorationLine: 'underline' }]}>{ct('Open original page')}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -144,6 +146,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
 
 export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'Clear search' }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string; clearLabel?: string }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <View style={{ marginBottom: 12 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderColor: t.line, borderWidth: 1, borderRadius: radius.field, paddingLeft: 16, minHeight: MIN_TOUCH + 4 }}>
@@ -159,7 +162,7 @@ export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'C
         style={{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
       />
       {value ? (
-        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={ct(clearLabel)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close-circle" size={18} color={t.sub} />
         </Pressable>
       ) : null}
@@ -176,21 +179,24 @@ export function Notice({ art = EmptyListen, title, body, action, onAction }: { a
 
 // The standard state for a load that isn't ready: a spinner, or why it failed with a retry.
 export function LoadState({ load, retry, what }: { load: Load; retry: () => void; what: string }) {
-  if (load === 'loading') return <StateNote kind="loading" body={`Loading ${what}…`} />;
-  if (load === 'offline') return <Notice art={EmptyOffline} title="No internet connection" body={`Connect to load ${what}. Tracks saved for offline still play from Saved for offline.`} action="Try again" onAction={retry} />;
-  if (load === 'error') return <Notice art={EmptyOffline} title={`Couldn't load ${what}`} body="The server didn't answer properly. Try again in a moment." action="Try again" onAction={retry} />;
+  const ct = useChrome();
+  const thing = ct(what);
+  if (load === 'loading') return <StateNote kind="loading" body={ct('Loading {what}…', { what: thing })} />;
+  if (load === 'offline') return <Notice art={EmptyOffline} title={ct('No internet connection')} body={ct('Connect to load {what}. Tracks saved for offline still play from Saved for offline.', { what: thing })} action={ct('Try again')} onAction={retry} />;
+  if (load === 'error') return <Notice art={EmptyOffline} title={ct("Couldn't load {what}", { what: thing })} body={ct("The server didn't answer properly. Try again in a moment.")} action={ct('Try again')} onAction={retry} />;
   return null;
 }
 
 // Footer for paged lists: a spinner while the next 50 load, a retry if that failed, the source credit at the end.
 export function PageFooter({ more, canLoadMore, loadMore, shown, total }: { more: 'idle' | 'loading' | 'error'; canLoadMore: boolean; loadMore: () => void; shown: number; total: number }) {
   const t = useTheme();
+  const ct = useChrome();
   if (more === 'loading') return <View style={{ paddingVertical: 16 }}><ActivityIndicator color={t.icon} /></View>;
   return (
     <View style={{ gap: 8 }}>
-      {more === 'error' ? <Text style={[type.small, { color: t.sub }]}>Couldn't load more. Check your connection.</Text> : null}
-      {canLoadMore ? <Button title={`Show more (${shown} of ${total.toLocaleString()})`} tone="ghost" onPress={loadMore} /> : null}
-      {shown ? <Text style={[type.small, { color: t.sub }]}>Audio streamed from SikhLive.com with permission.</Text> : null}
+      {more === 'error' ? <Text style={[typo('small', ct("Couldn't load more. Check your connection.")), { color: t.sub }]}>{ct("Couldn't load more. Check your connection.")}</Text> : null}
+      {canLoadMore ? <Button title={ct('Show more ({shown} of {total})', { shown, total: total.toLocaleString() })} tone="ghost" onPress={loadMore} /> : null}
+      {shown ? <Text style={[typo('small', ct('Audio streamed from SikhLive.com with permission.')), { color: t.sub }]}>{ct('Audio streamed from SikhLive.com with permission.')}</Text> : null}
     </View>
   );
 }
@@ -215,4 +221,7 @@ export function useLibraryOn() {
   const { on } = useContent();
   return on('library');
 }
-export const LibraryOff = () => <StateNote art={EmptyListen} title="Library is not available" body="The Library is not switched on in this version of the app."><HomeButton /></StateNote>;
+export function LibraryOff() {
+  const ct = useChrome();
+  return <StateNote art={EmptyListen} title={ct('Library is not available')} body={ct('The Library is not switched on in this version of the app.')}><HomeButton /></StateNote>;
+}

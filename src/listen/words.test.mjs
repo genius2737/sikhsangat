@@ -1,0 +1,88 @@
+// Tests for the Punjabi and Hindi drafts of the listening screens (src/listen/words.ts, joined to src/chrome/strings.ts).
+// Run: npm run test:listen-words
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { LISTEN_TEXT, LISTEN_IN_CONTEXT, sameTr } from './words.ts';
+import { CHROME_TEXT, chromeText } from '../chrome/strings.ts';
+import { PLAY_TEXT, phaseLabel, linkSubtitle, subtitle } from './logic.ts';
+import { trDetail, trSpoken, trCredit, trLinks } from './words.ts';
+import { TEXT as LINKS, videosIntroFor, creditLine } from '../officiallinks/logic.ts';
+import { TEXT as RADIO, REGION_TEXT, REGIONS, WORLDWIDE, KINDS, SIKHNET_GROUPS, creditText } from '../radio/logic.ts';
+
+const GURMUKHI = /[਀-੿]/, DEVA = /[ऀ-ॿ]/;
+const LATIN_WORD = /[A-Za-z]{3,}/;
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+
+// Every draft: Punjabi in Gurmukhi, Hindi in Devanagari, the same {holes} as the English, no emoji.
+for (const [en, v] of Object.entries({ ...LISTEN_TEXT, ...LISTEN_IN_CONTEXT })) {
+  assert.ok(GURMUKHI.test(v.pa), `Punjabi has no Gurmukhi: ${en}`);
+  assert.ok(DEVA.test(v.hi), `Hindi has no Devanagari: ${en}`);
+  assert.ok(!DEVA.test(v.pa.replace(/[।॥]/g, '')), `Punjabi has Devanagari: ${en}`); // the danda is shared
+  assert.ok(!GURMUKHI.test(v.hi), `Hindi has Gurmukhi: ${en}`);
+  assert.equal(holes(v.pa), holes(en), `Punjabi holes differ: ${en}`);
+  assert.equal(holes(v.hi), holes(en), `Hindi holes differ: ${en}`);
+  assert.ok(!EMOJI.test(en + v.pa + v.hi), `emoji: ${en}`);
+}
+// Joined to the main table, and no word written there for another screen is changed by them.
+for (const [en, v] of Object.entries(LISTEN_TEXT)) assert.deepEqual(CHROME_TEXT[en], v, `differs from src/chrome/strings.ts: ${en}`);
+
+// Switch off or English: the English as written.
+assert.equal(chromeText('pa', 'Clear filters', undefined, false), 'Clear filters');
+assert.equal(chromeText('en', 'Clear filters'), 'Clear filters');
+assert.equal(chromeText('pa', 'Clear filters'), LISTEN_TEXT['Clear filters'].pa);
+assert.equal(chromeText('hi', '{n} of {total}', { n: 3, total: 9 }), '9 में से 3');
+assert.equal(sameTr('Opens {host}', { host: 'a.org' }), 'Opens a.org');
+
+// The fixed words of the player (src/listen/logic.ts) all have drafts, so ct(PLAY_TEXT.x) never stays English.
+for (const s of [...Object.values(PLAY_TEXT), ...Object.values(phaseLabel).filter(Boolean)]) assert.ok(LISTEN_TEXT[s] || CHROME_TEXT[s], `no draft: ${s}`);
+
+// The helpers keep English without a translator, and take one when given.
+const pa = (en, v) => chromeText('pa', en, v);
+const link = { kind: 'radio', id: 'x', key: 'x', title: 'T', url: 'https://www.example.org/a', credit: '', detail: '', stream: '', embed: '' };
+assert.equal(linkSubtitle(link, false), 'Opens example.org');
+assert.equal(linkSubtitle(link, false, pa), chromeText('pa', 'Opens {host}', { host: 'example.org' }));
+assert.equal(subtitle({ kind: 'radio', note: '' }), 'Live radio');
+assert.equal(subtitle({ kind: 'radio', note: '' }, pa), LISTEN_TEXT['Live radio'].pa);
+assert.equal(subtitle({ kind: 'radio', note: 'Gurbani kirtan, all day' }, pa), 'Gurbani kirtan, all day', 'the admin\'s own note stays as written');
+assert.equal(subtitle({ kind: 'library', artist: '', theme: '' }, pa), LISTEN_TEXT['Unknown artist'].pa);
+
+// Every ct('...') with a plain string in the listening screens has a Punjabi and Hindi line (or one written elsewhere).
+// Radio: every fixed English line of src/radio/logic.ts that the screen shows has a draft; names and places stay as written.
+for (const s of [RADIO.title, RADIO.intro, RADIO.off, RADIO.credit, RADIO.sgpcTitle, RADIO.otherTitle, RADIO.sikhnetDetail, RADIO.sgpcDetail, RADIO.sgpcYoutubeDetail, RADIO.otherDetail, ...Object.values(REGION_TEXT), ...KINDS.map((k) => k.label), ...REGIONS, WORLDWIDE, ...SIKHNET_GROUPS.map((g) => g.title)]) assert.ok(CHROME_TEXT[s], `no draft: ${s}`);
+assert.equal(trDetail('Amritsar · Plays here', pa), 'Amritsar · ' + LISTEN_TEXT['Plays here'].pa, 'a place stays, the phrase is written');
+assert.equal(trDetail('Plays here', (x) => x), 'Plays here');
+assert.equal(trSpoken('Station. Plays here. 3 sound qualities', pa), 'Station. ' + LISTEN_TEXT['Plays here'].pa + '. ' + chromeText('pa', '{n} sound qualities', { n: 3 }));
+assert.equal(creditText([{ id: 'sgpc', title: '', rows: [] }, { id: 'sikhnet', title: '', rows: [] }]), 'Radio is provided by SikhNet and the SGPC (Shiromani Gurdwara Parbandhak Committee). We are not affiliated with them.');
+const all4 = ['sgpc', 'sikhnet', 'amritvela', 'other'].map((id) => ({ id, title: '', rows: [] }));
+assert.equal(trCredit(creditText(all4), sameTr), creditText(all4), 'English stays as written');
+assert.ok(GURMUKHI.test(trCredit(creditText(all4), pa)) && trCredit(creditText(all4), pa).includes('SikhNet'));
+assert.equal(trCredit(creditText([]), pa), pa(RADIO.credit));
+for (const s of [LINKS.kathaTitle, LINKS.kathaIntro, LINKS.kathaOff, LINKS.videosTitle, videosIntroFor('web'), videosIntroFor('ios'), LINKS.videosOff, LINKS.search, LINKS.none, LINKS.showAll, LINKS.showLess, LINKS.failed, LINKS.reviewEmpty, LINKS.opens, LINKS.plays]) assert.ok(CHROME_TEXT[s], `no draft: ${s}`);
+const two = [{ credit: 'SikhNet Play' }, { credit: 'SikhLive.com' }];
+assert.equal(trLinks(creditLine(two), sameTr), creditLine(two), 'English stays as written');
+assert.ok(GURMUKHI.test(trLinks(creditLine(two), pa)) && trLinks(creditLine(two), pa).includes('SikhNet Play'));
+const FILES = ['app/(tabs)/listen.tsx', 'app/radio.tsx', 'app/library/saved.tsx', 'src/library/components.tsx', 'app/library/index.tsx', 'app/library/artist.tsx', 'app/library/artists.tsx', 'app/library/album.tsx', 'app/library/karaoke.tsx', 'src/officiallinks/OfficialLinks.tsx', 'src/officiallinks/LinksFolder.tsx'];
+const missing = [];
+for (const f of FILES) {
+  const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  for (const m of src.matchAll(/\bct\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g)) {
+    const key = (m[1] ?? m[2]).replace(/\\'/g, "'");
+    if (!CHROME_TEXT[key]) missing.push(`${f}: ${key}`);
+  }
+  // ct(a ? 'X' : 'Y'): both words written.
+  for (const m of src.matchAll(/\bct\(([^()]*\?[^()]*)\)/g)) {
+    for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)) {
+      const k = (q[1] ?? q[2]).replace(/\\'/g, "'");
+      if (/^[A-Z]/.test(k) && / /.test(k) && !CHROME_TEXT[k]) missing.push(`${f}: ${k}`);
+    }
+  }
+}
+assert.deepEqual(missing, [], 'ct() text with no Punjabi/Hindi:\n' + missing.join('\n'));
+
+// No English is left in these drafts (a Latin word in a draft is a name of a site or service only).
+const NAMES = /SGPC|Android|\.com|SikhNet Play|SikhNet|SikhLive|YouTube|SoundCloud|BaniDB|Wi-Fi|\{\w+\}|LUFS|iPhone|iPad/g;
+for (const [en, v] of Object.entries(LISTEN_TEXT)) {
+  for (const s of [v.pa, v.hi]) assert.ok(!LATIN_WORD.test(s.replace(NAMES, '')), `English left in a draft of: ${en}`);
+}
+console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.length} screens checked`);

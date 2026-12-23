@@ -3,7 +3,8 @@
 // their word count equals the Gurmukhi line's (src/library/rowsLogic.ts). A row BaniDB has no text for says so.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme, radius } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { MEANING_ORDER, ROW_LABEL, NOT_AVAILABLE, TOGGLE_KEYS, WORD_KEYS, litFor, splitWords, toggleMeaningRow, toggleRow, type LineRow, type MeaningPrefs, type RowKey, type RowPrefs } from './rowsLogic';
 import { setMeaningPrefs } from './kirtanPrefs';
 import { tr } from '@/paath/logic';
@@ -19,6 +20,7 @@ export const rowLine = (k: RowKey, fs: number) => (rowFont(k) === fonts.medium ?
 // Punjabi, Hindi and English meaning switches come first, then the word rows.
 export function RowToggles({ prefs, onChange, meanings }: { prefs: RowPrefs; onChange: (p: RowPrefs) => void; meanings?: MeaningPrefs }) {
   const t = useTheme();
+  const ct = useChrome();
   const lang = useAppLang();
   const switches = meanings
     ? [
@@ -31,7 +33,7 @@ export function RowToggles({ prefs, onChange, meanings }: { prefs: RowPrefs; onC
       {switches.map(({ k, active, flip }) => {
         return (
           <Pressable key={k} onPress={flip} accessibilityRole="checkbox"
-            accessibilityLabel={`${ROW_LABEL[k].a11y}, ${active ? 'shown' : 'hidden'}`}
+            accessibilityLabel={ct(active ? '{label}, shown' : '{label}, hidden', { label: ct(ROW_LABEL[k].a11y) })}
             accessibilityState={{ checked: active }} aria-checked={active}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
             <Text style={{ fontFamily: rowFont(k), fontSize: 15, lineHeight: rowLine(k, 15), color: active ? t.onAccent : t.onNavy }}>{tr(ROW_LABEL[k].text, lang)}</Text>
@@ -45,13 +47,15 @@ export function RowToggles({ prefs, onChange, meanings }: { prefs: RowPrefs; onC
 // The rows of one line under its Gurmukhi. `gurRow` is false when the caller already draws the Gurmukhi itself.
 export function LineRows({ rows, gur, active, word, size, gurRow = true }: { rows: LineRow[]; gur: string; active: boolean; word: number | null; size: number; gurRow?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
   const lang = useAppLang();
   return (
     <View>
       {rows.map((r, i) => {
         if (r.key === 'gurmukhi' && !gurRow) return null;
         if (r.missing) {
-          return <Text key={r.key} style={[type.small, { color: t.onNavySub, marginTop: 4 }]}>{tr(ROW_LABEL[r.key].text, lang)}: {NOT_AVAILABLE}</Text>;
+          const line = `${tr(ROW_LABEL[r.key].text, lang)}: ${ct(NOT_AVAILABLE)}`;
+          return <Text key={r.key} style={[typo('small', line), { color: t.onNavySub, marginTop: 4 }]}>{line}</Text>;
         }
         const lit = litFor(r, gur, active, word);
         const fs = r.kind === 'meaning' ? Math.max(15, Math.round(size * 0.55)) : i === 0 ? size : Math.round(size * 0.72);

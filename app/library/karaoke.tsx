@@ -5,7 +5,9 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { type, useTheme } from '@/ui';
+import { type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { OPEN_KARAOKE } from '@/library/karaokeLabel';
 import NowPlaying from '@/listen/NowPlaying';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -14,6 +16,7 @@ import { nothingPlaying } from '@/library/karaokeLabel';
 
 export default function LibraryKaraoke() {
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   // With feat_karaoke_library, any timed track opens here, also when only the Kirtan library is on.
   const libraryOn = useLibraryOn();
@@ -25,17 +28,16 @@ export default function LibraryKaraoke() {
   const playing = item?.kind === 'library';
   return (
     <ScrollView style={list.style} contentContainerStyle={list.contentContainerStyle} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Karaoke' }} />
+      <Stack.Screen options={{ title: ct('Karaoke') }} />
       {!enabled ? <LibraryOff /> : playing ? (
         <>
           <NowPlaying />
-          <Text style={[type.small, { color: t.sub, marginTop: 8, textAlign: 'center' }]}>
-            The lines or words light up only on recordings with timings. The player keeps this track, so going back to
-            the Library does not stop it.
+          <Text style={[typo('small', ct('The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it.')), { color: t.sub, marginTop: 8, textAlign: 'center' }]}>
+            {ct('The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it.')}
           </Text>
         </>
       ) : (
-        <Notice title="Nothing playing" body={way.body} action={way.action} onAction={() => router.navigate(way.to)} />
+        <Notice title={ct('Nothing playing')} body={libraryOn ? ct(way.body) : ct('Open the Kirtan library and play a recording with karaoke lines, then tap {button} on its player card.', { button: ct(OPEN_KARAOKE) })} action={ct(way.action)} onAction={() => router.navigate(way.to)} />
       )}
     </ScrollView>
   );

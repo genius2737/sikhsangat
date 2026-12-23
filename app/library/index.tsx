@@ -3,12 +3,14 @@
 import React, { useState } from 'react';
 import { FlatList, Text } from 'react-native';
 import { router } from 'expo-router';
-import { ListGroup, ListItem, type IconName, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, type IconName, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { trCount } from '@/listen/words';
 import { EmptyListen, EmptySearch, SangatKirtan } from '@/art';
 import { Credit, Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { searchReady, useHeadings, useTracks } from '@/library/hooks';
-import { plural, type LibraryHeading } from '@/library/logic';
+import { type LibraryHeading } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import { useContent } from '@/content';
 import { toGurmukhi } from '@/keyboard/logic';
@@ -21,6 +23,7 @@ const ICONS: Record<string, IconName> = {
 
 export default function Library() {
   const t = useTheme();
+  const ct = useChrome();
   const enabled = useLibraryOn();
   const list = useListStyle();
   const headings = useHeadings();
@@ -37,27 +40,27 @@ export default function Library() {
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 
   const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.map((h: LibraryHeading) => ({
-    name: h.name, detail: plural(h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
+    name: h.name, detail: trCount(ct, h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
     go: () => router.push({ pathname: '/library/artists', params: { heading: h.name } }),
   }));
   // Every artist across all headings, with track counts (Unknown artist last).
-  if (headings.data.length) cards.push({ name: 'Artists', detail: 'Who sings and reads', icon: 'people-outline', go: () => router.push('/library/artists') });
-  if (off.supported && off.saved.length) cards.push({ name: 'Saved for offline', detail: plural(off.saved.length, 'track'), icon: 'download-outline', go: () => router.push('/library/saved') });
+  if (headings.data.length) cards.push({ name: ct('Artists'), detail: ct('Who sings and reads'), icon: 'people-outline', go: () => router.push('/library/artists') });
+  if (off.supported && off.saved.length) cards.push({ name: ct('Saved for offline'), detail: trCount(ct, off.saved.length, 'track'), icon: 'download-outline', go: () => router.push('/library/saved') });
 
   const header = (
     <LibraryHeader>
       {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={searching && search.load === 'ready' ? search.total : null} searching={searching && search.load === 'loading'} />
-        : <SearchBox value={typed} onChange={setTyped} placeholder="Search titles, artists and albums" />}
+        : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search titles, artists and albums')} />}
       {searching ? (
         search.load === 'ready' ? (
-          scopes ? null : search.total ? <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>{`${plural(search.total, 'track')} found`}</Text>
-            : <StateNote art={EmptySearch} body={`Nothing matches "${query.trim()}".`} />
+          scopes ? null : search.total ? <Text style={[typo('label', ct('{count} found')), { color: t.sub, marginBottom: 8 }]}>{ct('{count} found', { count: trCount(ct, search.total, 'track') })}</Text>
+            : <StateNote art={EmptySearch} body={ct('Nothing matches "{query}".', { query: query.trim() })} />
         ) : <LoadState load={search.load} retry={search.reload} what="search results" />
       ) : (
         <>
           {headings.load === 'ready' && headings.data.length ? <Opener art={SangatKirtan} width={260} /> : null}
           {headings.load === 'ready' && !headings.data.length ? (
-            <StateNote art={EmptyListen} body="Nothing in the Library yet. Recordings will appear here as they are added." />
+            <StateNote art={EmptyListen} body={ct('Nothing in the Library yet. Recordings will appear here as they are added.')} />
           ) : null}
           {headings.load !== 'ready' ? <LoadState load={headings.load} retry={headings.reload} what="the Library" /> : null}
           {cards.length ? (
@@ -65,7 +68,7 @@ export default function Library() {
               {cards.map((c) => <ListItem key={c.name} icon={c.icon} label={c.name} detail={c.detail} onPress={c.go} />)}
             </ListGroup>
           ) : null}
-          {headings.data.length ? <Credit>Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline.</Credit> : null}
+          {headings.data.length ? <Credit>{ct('Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline.')}</Credit> : null}
         </>
       )}
     </LibraryHeader>

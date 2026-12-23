@@ -3,9 +3,11 @@ import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
 import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { trCount } from '@/listen/words';
 import { Icon } from '@/art/Icon';
 import { useAlbums } from '@/library/hooks';
-import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel, plural } from '@/library/logic';
+import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel } from '@/library/logic';
 import { ragiAddress, type RagiShown } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, LoadState, frame, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -14,6 +16,7 @@ import { useTitles } from '@/titles/useTitles';
 
 export default function Artist() {
   const t = useTheme();
+  const ct = useChrome();
   const enabled = useLibraryOn();
   const list = useListStyle();
   const { artist = '', name = '', heading = '' } = useLocalSearchParams<{ artist: string; name?: string; heading?: string }>();
@@ -46,14 +49,14 @@ export default function Artist() {
             <Pressable
               onPress={() => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, album: a.name, heading: String(heading) } })}
               accessibilityRole="button"
-              accessibilityLabel={`${albumName(a.name)}, ${plural(a.count, 'track')}`}
+              accessibilityLabel={`${albumName(a.name)}, ${trCount(ct, a.count, 'track')}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <Icon name="albums-outline" size={22} color={t.icon} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={2} style={[typo('bodyStrong', albumName(a.name)), { color: t.ink }]}>{albumName(a.name)}</Text>
                 {albumNote(a.name) ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{albumNote(a.name)}</Text> : null}
-                <Text style={[type.small, { color: t.sub }]}>{plural(a.count, 'track')}</Text>
+                <Text style={[typo('small', trCount(ct, a.count, 'track')), { color: t.sub }]}>{trCount(ct, a.count, 'track')}</Text>
               </View>
               <Icon name="chevron-forward" size={18} color={t.sub} />
             </Pressable>
@@ -66,8 +69,8 @@ export default function Artist() {
             {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.sub }}>{albums.data.gurmukhi}</Text> : null}
             {albums.load === 'ready' ? (
               <>
-                <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
-                  {rows.length ? `${plural(rows.length, 'album')} - ${plural(total, 'track')}` : 'Nothing here right now.'}
+                <Text style={[typo('label', ct('Nothing here right now.')), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
+                  {rows.length ? `${trCount(ct, rows.length, 'album')} - ${trCount(ct, total, 'track')}` : ct('Nothing here right now.')}
                 </Text>
                 {scoped.on && rows.length > 1 ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
                 {rows.length > 1 && !scoped.active ? (
@@ -75,13 +78,13 @@ export default function Artist() {
                     <Pressable
                       onPress={openAll}
                       accessibilityRole="button"
-                      accessibilityLabel={`All tracks by ${shownName}, ${plural(total, 'track')}`}
+                      accessibilityLabel={`${ct('All tracks by {name}', { name: shownName })}, ${trCount(ct, total, 'track')}`}
                       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
                     >
                       <Icon name="list" size={22} color={t.icon} />
                       <View style={{ flex: 1 }}>
-                        <Text style={[type.bodyStrong, { color: t.ink }]}>All tracks</Text>
-                        <Text style={[type.small, { color: t.sub }]}>{plural(total, 'track')}</Text>
+                        <Text style={[typo('bodyStrong', ct('All tracks')), { color: t.ink }]}>{ct('All tracks')}</Text>
+                        <Text style={[typo('small', trCount(ct, total, 'track')), { color: t.sub }]}>{trCount(ct, total, 'track')}</Text>
                       </View>
                       <Icon name="chevron-forward" size={18} color={t.sub} />
                     </Pressable>

@@ -39,9 +39,7 @@ export const HEADER_NEW: Words = {
   'Record the letters': { pa: 'ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ', hi: 'अक्षर रिकॉर्ड करें' },
   'Find your level': { pa: 'ਆਪਣਾ ਪੱਧਰ ਲੱਭੋ', hi: 'अपना स्तर जानें' },
   'Words in plain English': { pa: 'ਸਾਦੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਸ਼ਬਦ', hi: 'सादी अंग्रेज़ी में शब्द' }, // the glossary itself is in English
-  'Shabad': { pa: 'ਸ਼ਬਦ', hi: 'शबद' },
-  'Artists': { pa: 'ਕਲਾਕਾਰ', hi: 'कलाकार' },
-  'Saved for offline': { pa: 'ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਲਈ ਸੰਭਾਲੇ', hi: 'बिना इंटरनेट के लिए सहेजे' },
+  // Shabad, Artists and Saved for offline: now in src/listen/words.ts (same words), so taken from src/chrome/strings.ts.
 };
 
 export const HEADER_TEXT: Words = { ...HEADER_REUSED, ...HEADER_NEW };

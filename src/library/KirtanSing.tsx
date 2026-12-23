@@ -13,7 +13,9 @@ import { explainFirst } from '@/onboarding/explain';
 import {
   RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, typo, useTheme, radius } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { trTakeFeedback } from '@/listen/words';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
 import { clock, type KirtanTimings } from './kirtansync';
@@ -31,6 +33,7 @@ const OPTIONS = { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true };
 // starting: asking for the microphone, preparing and waiting for the track; the Record button is off, so a second tap
 // cannot start a second take that the first one's clean-up would stop (review finding 6, 2026-11-29).
 type Phase = 'idle' | 'starting' | 'recording' | 'saving' | 'take' | 'hearing';
+const EXPORT_FILE = 'Sangat Saathi practice'; // the start of the exported file's name (takeFileName in singing.ts)
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 // Voice-in-step steps when hearing a take back (seconds): phones add about 0.05 to 0.3 s between what is heard and what
 // is recorded; Bluetooth headphones can add more.
@@ -41,6 +44,7 @@ const MAX_LAG = 0.6;
 // its speed, wait for it to end).
 export default function KirtanSing({ tm, current, now, onRecording, onHearing }: { tm: KirtanTimings; current: number; now: number; onRecording?: (on: boolean) => void; onHearing?: (on: boolean) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const listen = useListen();
   const recorder = useAudioRecorder(OPTIONS);
   const takePlayer = useAudioPlayer(null);
@@ -81,8 +85,8 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
     const until = Date.now() + 4000;
     const tick = () => {
       if (takeToken.current !== tok || !live.current) return resolve(false);
-      const ct = listenRef.current.currentTime;
-      if (listenRef.current.phase === 'playing' && ct >= at - 0.25 && ct <= at + 1.0) return resolve(true);
+      const pos = listenRef.current.currentTime;
+      if (listenRef.current.phase === 'playing' && pos >= at - 0.25 && pos <= at + 1.0) return resolve(true);
       if (Date.now() > until) return resolve(true); // start anyway; the samples carry the track's own clock
       setTimeout(tick, 50);
     };
@@ -154,7 +158,7 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
     try {
       const ok = (await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted;
       if (takeToken.current !== tok) return back();
-      if (!ok) { setProblem('The microphone is not allowed. Allow it for this app (on a phone: Settings), then try again.'); return back(); }
+      if (!ok) { setProblem(ct('The microphone is not allowed. Allow it for this app (on a phone: Settings), then try again.')); return back(); }
       takePlayer.pause();
       await setAudioModeAsync({ ...PLAYBACK, allowsRecording: true });
       await recorder.prepareToRecordAsync();
@@ -174,7 +178,7 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
       phaseRef.current = 'recording';
       setPhase('recording');
     } catch {
-      setProblem('Recording could not start on this device. The karaoke still works without it.');
+      setProblem(ct('Recording could not start on this device. The karaoke still works without it.'));
       setAudioModeAsync(PLAYBACK).catch(() => {});
       back('idle');
     }
@@ -192,7 +196,7 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
     const uri = await endRecorder();
     if (!live.current || takeToken.current !== tok) return;
     if (listenRef.current.item?.key === recordedOver.current) listenRef.current.pause();
-    if (!uri) { setProblem('Nothing was recorded. Try again.'); setPhase('idle'); return; }
+    if (!uri) { setProblem(ct('Nothing was recorded. Try again.')); setPhase('idle'); return; }
     setTake({ uri, from: from.current, to, result: timingOf(tm, samples.current, from.current, to, { harmonium: along.some((e) => e.d === 1) }), at: new Date(), along });
     setChoice('voice');
     setWords(null);
@@ -218,7 +222,7 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
       if (lagRef.current) await Promise.resolve(takePlayer.seekTo(lagRef.current)).catch(() => {});
       takePlayer.play();
       setVoiceOn(true);
-    } catch { setProblem('The take could not be played.'); setPhase('take'); }
+    } catch { setProblem(ct('The take could not be played.')); setPhase('take'); }
   };
   // The track stopped while the take is heard (lock screen, headphones, a call, the mini player) or failed: the voice
   // stops with it, so it never plays on alone (src/sing/studio.ts takeShouldStop).
@@ -256,21 +260,24 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
     if (!take) return;
     try {
       const r = await writeExport({ uri: take.uri, title: listen.item?.title || tm.text, at: take.at, choice, events: take.along, voiceLag: lag });
-      setExported(r.tagged ? r.name : `${r.name} (without the Sangat Saathi tags: this phone's file type is not one the app can tag)`);
-    } catch { setProblem('The recording could not be exported on this device.'); }
+      setExported(r.tagged ? r.name : ct("{name} (without the Sangat Saathi tags: this phone's file type is not one the app can tag)", { name: r.name }));
+    } catch { setProblem(ct('The recording could not be exported on this device.')); }
   };
 
   const btn = (label: string, a11y: string, onPress: () => void, opts: { disabled?: boolean; strong?: boolean } = {}) => (
     <Pressable key={label} onPress={onPress} disabled={opts.disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!opts.disabled }}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: opts.strong ? t.accent : t.onNavySub, backgroundColor: opts.strong ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: opts.disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
-      <Text style={[type.label, { color: opts.strong ? t.onAccent : t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: opts.strong ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
+  );
+  const small = (text: string, color: string, extra: object = {}, live = false) => (
+    <Text style={[typo('small', text), { color }, extra]} accessibilityLiveRegion={live ? 'polite' : undefined}>{text}</Text>
   );
   const vol = (what: string, v: number, set: (v: number) => void) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Text style={[type.small, { color: t.onNavy, width: 96 }]} accessibilityLiveRegion="polite">{what}: {pct(v)}</Text>
-      {btn('Quieter', `${what} quieter, now ${pct(v)}`, () => set(stepVolume(v, -1)), { disabled: v <= 0 })}
-      {btn('Louder', `${what} louder, now ${pct(v)}`, () => set(stepVolume(v, 1)), { disabled: v >= 1 })}
+      {small(`${what}: ${pct(v)}`, t.onNavy, { width: 96 }, true)}
+      {btn(ct('Quieter'), ct('{what} quieter, now {level}', { what, level: pct(v) }), () => set(stepVolume(v, -1)), { disabled: v <= 0 })}
+      {btn(ct('Louder'), ct('{what} louder, now {level}', { what, level: pct(v) }), () => set(stepVolume(v, 1)), { disabled: v >= 1 })}
     </View>
   );
 
@@ -281,72 +288,68 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
   const overall = r ? (scoreOn ? practiceOverall(words, r, null) : overallScore({ words: null, timing: r.score, pitch: null })) : null;
   return (
     <View style={{ marginTop: 16 }}>
-      <Text style={[type.label, { color: t.onNavy, marginBottom: 4 }]}>Sing and record</Text>
-      <Text style={[type.small, { color: t.onNavySub, marginBottom: 8 }]}>
-        Use headphones, so the microphone hears only you. Your voice stays on this device until you export it.
-      </Text>
-      <Text style={[type.small, { color: t.onNavySub, marginBottom: 8 }]}>
-        {instrumental
-          ? 'This recording is listed as instrumental: there is no voice in it to follow, only the lines lit on screen.'
-          : 'You sing over the ragi\'s own recording, their voice included: turn the Track down to hear yourself. There is no backing track without the voice, and the app does not separate voices.'}
-      </Text>
+      <Text style={[typo('label', ct('Sing and record')), { color: t.onNavy, marginBottom: 4 }]}>{ct('Sing and record')}</Text>
+      {small(ct('Use headphones, so the microphone hears only you. Your voice stays on this device until you export it.'), t.onNavySub, { marginBottom: 8 })}
+      {small(ct(instrumental
+        ? 'This recording is listed as instrumental: there is no voice in it to follow, only the lines lit on screen.'
+        : "You sing over the ragi's own recording, their voice included: turn the Track down to hear yourself. There is no backing track without the voice, and the app does not separate voices."), t.onNavySub, { marginBottom: 8 })}
       <View style={{ gap: 8 }}>
-        {vol('Track', trackVol, setTrackVol)}
-        {take ? vol('My voice', voiceVol, setVoiceVol) : null}
+        {vol(ct('Track'), trackVol, setTrackVol)}
+        {take ? vol(ct('My voice'), voiceVol, setVoiceVol) : null}
         {/* iPhone / iPad browsers ignore page volume levels, so these two cannot change the mix there (review finding 6). */}
-        {listen.volumeSupport !== 'full' ? <Text style={[type.small, { color: t.onNavySub }]}>On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone.</Text> : null}
+        {listen.volumeSupport !== 'full' ? small(ct('On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone.'), t.onNavySub) : null}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
         {phase === 'recording'
-          ? btn('Stop recording', 'Stop recording your voice', () => { stop(); }, { strong: true })
-          : btn(take ? 'Record again' : 'Record my voice', take ? 'Record a new take; the last one is replaced' : 'Record your voice while the track plays from the line being sung', start, { disabled: phase === 'starting' || phase === 'saving' || phase === 'hearing', strong: !take })}
+          ? btn(ct('Stop recording'), ct('Stop recording your voice'), () => { stop(); }, { strong: true })
+          : btn(ct(take ? 'Record again' : 'Record my voice'), ct(take ? 'Record a new take; the last one is replaced' : 'Record your voice while the track plays from the line being sung'), start, { disabled: phase === 'starting' || phase === 'saving' || phase === 'hearing', strong: !take })}
         {take && phase !== 'recording' ? (phase === 'hearing'
-          ? btn('Stop', 'Stop hearing the take', stopHearing)
-          : btn('Hear my take', 'Hear your take over the track', hear, { disabled: phase === 'saving' })) : null}
-        {take && phase === 'take' ? btn('Export recording', `Export recording: ${choice === 'voice' ? 'your voice' : 'your voice and the harmonium you played'}, as a file named Sangat Saathi practice`, exportTake) : null}
+          ? btn(ct('Stop'), ct('Stop hearing the take'), stopHearing)
+          : btn(ct('Hear my take'), ct('Hear your take over the track'), hear, { disabled: phase === 'saving' })) : null}
+        {take && phase === 'take' ? btn(ct('Export recording'), ct(choice === 'voice' ? 'Export recording: your voice, as a file named {file}' : 'Export recording: your voice and the harmonium you played, as a file named {file}', { file: EXPORT_FILE }), exportTake) : null}
       </View>
-      {phase === 'recording' ? <Text style={[type.small, { color: t.accent, marginTop: 8 }]} accessibilityLiveRegion="polite">Recording from {clock(from.current)}. Sing along with the lit line.</Text> : null}
-      {problem ? <Text style={[type.small, { color: t.accent, marginTop: 8 }]} accessibilityLiveRegion="polite">{problem}</Text> : null}
+      {phase === 'recording' ? small(ct('Recording from {time}. Sing along with the lit line.', { time: clock(from.current) }), t.accent, { marginTop: 8 }, true) : null}
+      {problem ? small(problem, t.accent, { marginTop: 8 }, true) : null}
       {take && r ? (
-        <View style={{ marginTop: 10, gap: 4 }} accessibilityLabel="Feedback on your take">
-          <Text style={[type.small, { color: t.onNavy }]}>Take: {clock(take.from)} to {clock(take.to)}</Text>
-          <Text style={[type.small, { color: t.onNavy }]}>Timing: {r.leak ? 'not scored: the microphone heard the track or the room' : r.score == null ? 'not scored' : `${r.score} / 100 (${r.sungLines} of ${r.totalLines} lines sung along)`}</Text>
+        <View style={{ marginTop: 10, gap: 4 }} accessibilityLabel={ct('Feedback on your take')}>
+          {small(ct('Take: {from} to {to}', { from: clock(take.from), to: clock(take.to) }), t.onNavy)}
+          {small(r.leak ? ct('Timing: not scored: the microphone heard the track or the room') : r.score == null ? ct('Timing: not scored') : ct('Timing: {score} / 100 ({sung} of {total} lines sung along)', { score: r.score, sung: r.sungLines, total: r.totalLines }), t.onNavy)}
           {words ? (
             <>
-              <Text style={[type.small, { color: t.onNavy }]}>Words: {words.score == null ? 'not scored' : `${words.score} / 100`}{overall?.score != null ? `. Overall: ${overall.score} / 100` : ''}</Text>
-              {wordFeedback(words).map((f) => <Text key={f} style={[type.small, { color: t.onNavy }]}>{f}</Text>)}
+              {small(`Words: ${words.score == null ? 'not scored' : `${words.score} / 100`}${overall?.score != null ? `. Overall: ${overall.score} / 100` : ''}`, t.onNavy)}
+              {wordFeedback(words).map((f) => <React.Fragment key={f}>{small(f, t.onNavy)}</React.Fragment>)}
             </>
-          ) : <Text style={[type.small, { color: t.onNavySub }]}>Words: not checked on this device. {overall?.why}</Text>}
-          {feedbackOf(r).map((f) => <Text key={f} style={[type.small, { color: t.onNavy }]}>{f}</Text>)}
+          ) : small(`${ct('Words: not checked on this device.')} ${overall?.why ? trTakeFeedback(ct, overall.why) : ''}`.trim(), t.onNavySub)}
+          {feedbackOf(r).map((f) => <React.Fragment key={f}>{small(trTakeFeedback(ct, f), t.onNavy)}</React.Fragment>)}
           {take && phase !== 'recording' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <Text style={[type.small, { color: t.onNavy }]} accessibilityLiveRegion="polite">My voice in step: {lag ? `${lag.toFixed(2)} s earlier` : 'as recorded'}</Text>
-              {btn('Voice earlier', `Move my voice earlier against the track, now ${lag.toFixed(2)} seconds`, () => nudge(LAG_STEP), { disabled: lag >= MAX_LAG })}
-              {btn('Voice later', `Move my voice later against the track, now ${lag.toFixed(2)} seconds`, () => nudge(-LAG_STEP), { disabled: lag <= 0 })}
+              {small(ct('My voice in step: {x}', { x: lag ? ct('{n} s earlier', { n: lag.toFixed(2) }) : ct('as recorded') }), t.onNavy, {}, true)}
+              {btn(ct('Voice earlier'), ct('Move my voice earlier against the track, now {n} seconds', { n: lag.toFixed(2) }), () => nudge(LAG_STEP), { disabled: lag >= MAX_LAG })}
+              {btn(ct('Voice later'), ct('Move my voice later against the track, now {n} seconds', { n: lag.toFixed(2) }), () => nudge(-LAG_STEP), { disabled: lag <= 0 })}
             </View>
           ) : null}
           {take && phase === 'take' ? (
             <View style={{ gap: 6 }}>
-              <Text style={[type.small, { color: t.onNavy }]}>In the exported file:</Text>
+              {small(ct('In the exported file:'), t.onNavy)}
               <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                {([['voice', 'My voice'], ['voice+harmonium', 'My voice and harmonium']] as const).map(([k, label]) => {
+                {([['voice', ct('My voice')], ['voice+harmonium', ct('My voice and harmonium')]] as const).map(([k, label]) => {
                   const off = k === 'voice+harmonium' && (!canMixHarmonium() || !take.along.length);
                   return (
                     <Pressable key={k} onPress={() => { setChoice(k); setExported(null); }} disabled={off} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: choice === k, disabled: off }} aria-checked={choice === k}
                       style={{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: choice === k ? t.accent : t.onNavySub, backgroundColor: choice === k ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
-                      <Text style={[type.label, { color: choice === k ? t.onAccent : t.onNavy }]}>{label}</Text>
+                      <Text style={[typo('label', label), { color: choice === k ? t.onAccent : t.onNavy }]}>{label}</Text>
                     </Pressable>
                   );
                 })}
               </View>
-              <Text style={[type.small, { color: t.onNavySub }]}>
-                {!take.along.length ? 'No harmonium was played during this take. ' : !canMixHarmonium() ? 'On a phone the harmonium cannot be mixed in (no audio encoder in the app here). ' : ''}
-                {take.result.leak ? 'The microphone heard the track, so this take may hold the ragi\'s recording: record again with headphones before you share it. ' : ''}
-                The kirtan recording is never mixed in: it is the artist's. The file carries the name Sangat Saathi in its details{Platform.OS === 'web' ? ' (a WAV file: no cover picture in this format)' : ', with the app picture as cover'}.
-              </Text>
+              {small(
+                (!take.along.length ? ct('No harmonium was played during this take. ') : !canMixHarmonium() ? ct('On a phone the harmonium cannot be mixed in (no audio encoder in the app here). ') : '')
+                + (take.result.leak ? ct("The microphone heard the track, so this take may hold the ragi's recording: record again with headphones before you share it. ") : '')
+                + ct("The kirtan recording is never mixed in: it is the artist's. The file carries the name Sangat Saathi in its details{extra}.", { extra: ct(Platform.OS === 'web' ? ' (a {format} file: no cover picture in this format)' : ', with the app picture as cover', { format: 'WAV' }) }),
+                t.onNavySub)}
             </View>
           ) : null}
-          {exported ? <Text style={[type.small, { color: t.onNavySub }]} accessibilityLiveRegion="polite">Exported: {exported}</Text> : null}
+          {exported ? small(ct('Exported: {name}', { name: exported }), t.onNavySub, {}, true) : null}
         </View>
       ) : null}
     </View>

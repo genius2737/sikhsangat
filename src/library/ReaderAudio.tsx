@@ -24,6 +24,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { useChrome } from '@/chrome/useChrome';
 
 const TICK_MS = 100;
 // Said under a recording without word timings, so nobody waits for words to light up.
@@ -101,6 +102,7 @@ const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${M
 export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: () => void }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
+  const ct = useChrome();
   const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
   const off = useOffline();
   const { track, tracks, mine } = audio;
@@ -128,7 +130,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
     <Pressable
       onPress={press}
       accessibilityRole="button"
-      accessibilityLabel={failed ? `Try playing ${name} again` : on ? `Pause ${name}` : `Play ${name}`}
+      accessibilityLabel={ct(failed ? 'Try playing {name} again' : on ? 'Pause {name}' : 'Play {name}', { name })}
       style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
     >
       {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
@@ -138,7 +140,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
     <Pressable
       onPress={() => { setShowVolume(false); setSetting('smallPlayer', !small); }}
       accessibilityRole="button"
-      accessibilityLabel={small ? 'Show the whole player' : 'Make the player smaller'}
+      accessibilityLabel={ct(small ? 'Show the whole player' : 'Make the player smaller')}
       accessibilityState={{ expanded: !small }} aria-expanded={!small}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
     >
@@ -146,13 +148,14 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
     </Pressable>
   ) : null;
   // A Gurmukhi title, singer or credit takes the 1.9 line height (typo), so one-line rows never cut its vowel signs.
-  const headline = failed ? "Couldn't play. Tap to try again." : busy ? 'Loading…' : mine ? `Paused at ${clock(currentTime)}` : `Listen along${several ? '' : ` · ${track.title}`}`;
+  const headline = failed ? ct("Couldn't play. Tap to try again.") : busy ? ct('Loading…') : mine ? ct('Paused at {time}', { time: clock(currentTime) }) : `${ct('Listen along')}${several ? '' : ` · ${track.title}`}`;
   const credits = `${artistLine(track)} · ${track.credit}`;
-  const status = failed ? "Couldn't play. Tap to try again." : busy ? 'Loading…' : mine && !on ? `Paused at ${clock(currentTime)}` : mine ? clock(currentTime) : 'Listen along';
+  const timedNote = ct(track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE);
+  const status = failed ? ct("Couldn't play. Tap to try again.") : busy ? ct('Loading…') : mine && !on ? ct('Paused at {time}', { time: clock(currentTime) }) : mine ? clock(currentTime) : ct('Listen along');
 
   if (small) {
     return (
-      <View accessibilityLabel="Listen along" style={[bar, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+      <View accessibilityLabel={ct('Listen along')} style={[bar, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         {playButton}
         <Text style={[typo('label', track.title), { flex: 1, color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion={mine && on ? 'none' : 'polite'}>{`${status} · ${track.title}`}</Text>
         {fold}
@@ -161,14 +164,14 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
   }
 
   return (
-    <View accessibilityLabel="Listen along" style={bar}>
+    <View accessibilityLabel={ct('Listen along')} style={bar}>
       {several ? (
         <ScrollRow compact navy contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
             const sel = x.id === track.id;
             // Two recordings with the same singer and title (C-3/C-4 tester): the album, or a number, tells them apart.
             const twins = tracks.filter((y) => y.artist === x.artist && y.title === x.title);
-            const extra = twins.length < 2 ? '' : x.album && x.album !== x.title && new Set(twins.map((y) => y.album)).size === twins.length ? x.album : `recording ${twins.indexOf(x) + 1}`;
+            const extra = twins.length < 2 ? '' : x.album && x.album !== x.title && new Set(twins.map((y) => y.album)).size === twins.length ? x.album : ct('recording {n}', { n: twins.indexOf(x) + 1 });
             return (
               <Pill
                 key={x.id}
@@ -176,7 +179,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
                 tail={twins.length < 2 ? '' : ` · ${twins.indexOf(x) + 1}`}
                 active={sel}
                 onPress={() => audio.pick(x.id)}
-                accessibilityLabel={`Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
+                accessibilityLabel={`${ct('Recording: {title}, {artist}', { title: x.title, artist: artistSpoken(x.artist) })}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
               />
             );
           })}
@@ -199,7 +202,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[typo('small', credits), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{credits}</Text>
-      {track.timed === false ? <Text style={[typo('small', track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE), { color: t.onNavySub }]}>{track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE}</Text> : null}
+      {track.timed === false ? <Text style={[typo('small', timedNote), { color: t.onNavySub }]}>{timedNote}</Text> : null}
       {(DEBUG && !hideDev) && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
     </View>

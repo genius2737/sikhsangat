@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { MIN_TOUCH, useTheme } from '@/ui';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { SEEK_TEXT } from './queue';
 
@@ -12,6 +13,7 @@ export const seekTenShown = (flagOn: boolean, duration: number) => flagOn && dur
 
 export default function SeekTen({ onNavy = true }: { onNavy?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const { duration, seekBy } = useListen();
   if (!seekTenShown(on('seek10'), duration)) return null;
@@ -24,8 +26,8 @@ export default function SeekTen({ onNavy = true }: { onNavy?: boolean }) {
   );
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {btn('play-back', SEEK_TEXT.backLabel, -SEEK_SECONDS)}
-      {btn('play-forward', SEEK_TEXT.forwardLabel, SEEK_SECONDS)}
+      {btn('play-back', ct(SEEK_TEXT.backLabel), -SEEK_SECONDS)}
+      {btn('play-forward', ct(SEEK_TEXT.forwardLabel), SEEK_SECONDS)}
     </View>
   );
 }

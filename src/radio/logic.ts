@@ -17,8 +17,7 @@
 
 import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
 // The one rule for reading a sound quality off a station's name, shared with the Listen tab (no React imports there).
-import { qualityOf, qualityRank } from '../listen/logic.ts';
-import type { RadioLinkRow } from '../amritvela/logic';
+import { qualityOf, qualityRank } from '../listen/logic.ts';import type { RadioLinkRow } from '../amritvela/logic';
 // Types only: this file has no runtime imports, so the tests load it alone. The words for in-app play are the same as
 // PLAY_TEXT in src/listen/logic.ts (the tests check that they match).
 import type { ListenItem } from '../listen/logic';

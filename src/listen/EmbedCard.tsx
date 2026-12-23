@@ -6,7 +6,10 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { Button, Card, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import OfficialEmbed from './OfficialEmbed';
-import { PLAY_TEXT, sourceLine } from './logic';
+import { PLAY_TEXT } from './logic';
+import { useChrome } from '@/chrome/useChrome';
+
+const EMBED_VOLUME_NOTE = "Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player.";
 import { reportFailure } from './report';
 import { useListen } from './PlayerProvider';
 import { VolumeButton, VolumePanel } from './VolumeControl';
@@ -18,6 +21,8 @@ export type EmbedStation = { list: 'radio' | 'kirtan'; id: string; title: string
 // volumeOn: feat_radio_volume. Off, the card is exactly as before.
 export default function EmbedCard({ station, onClose, volumeOn }: { station: EmbedStation; onClose: () => void; volumeOn?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
+  const source = station.credit ? ct('Source: {credit}', { credit: station.credit }) : '';
   const { appVolume, muted, volumeSupport } = useListen();
   const [showVolume, setShowVolume] = useState(false);
   const mode = radioVolumeMode(!!volumeOn, { embed: station.embed }, Platform.OS);
@@ -34,33 +39,34 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="radio-outline" size={18} color={t.accent} />
-        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>Official player</Text>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close the station's player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
+        <Text style={[typo('label', ct('Official player')), { color: t.onNavySub, flex: 1 }]}>{ct('Official player')}</Text>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct("Close the station's player")} hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
       <Text style={[typo('title', station.title), { color: t.onNavy }]} numberOfLines={2}>{station.title}</Text>
-      {station.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{sourceLine(station.credit)}</Text> : null}
+      {/* The credit is a name: only the word Source is in the app language. */}
+      {station.credit ? <Text style={[typo('small', source), { color: t.onNavySub, marginTop: 2 }]}>{source}</Text> : null}
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
         {failed ? (
           <>
-            <Text style={[type.body, { color: t.onNavy }]}>{PLAY_TEXT.embedFailed}</Text>
+            <Text style={[typo('body', ct(PLAY_TEXT.embedFailed)), { color: t.onNavy }]}>{ct(PLAY_TEXT.embedFailed)}</Text>
             {/* The words say try again: this loads the station's player afresh (a new frame). */}
             <Button title="Try again" tone="ghost" icon="refresh" onPress={() => { setFailed(false); setTries((n) => n + 1); }} style={{ marginTop: 12 }} />
           </>
         ) : (
           <>
-            <Text style={[type.small, { color: t.onNavySub, marginBottom: 8 }]}>{PLAY_TEXT.embedNote}</Text>
+            <Text style={[typo('small', ct(PLAY_TEXT.embedNote)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(PLAY_TEXT.embedNote)}</Text>
             {mode === 'youtube' ? (
               <View testID="radio-embed-volume" style={{ marginBottom: 8 }}>
                 <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} support={support} />
-                {showVolume ? <VolumePanel showEven={false} support={support} note="Sets YouTube's own player volume for this station. Not your phone's volume." /> : null}
+                {showVolume ? <VolumePanel showEven={false} support={support} note={ct("Sets YouTube's own player volume for this station. Not your phone's volume.")} /> : null}
               </View>
             ) : mode === 'own' ? (
-              <Text testID="radio-embed-volume-own" style={[type.small, { color: t.onNavySub, marginBottom: 8 }]}>{RADIO_VOLUME_TEXT.own}</Text>
+              <Text testID="radio-embed-volume-own" style={[typo('small', ct(RADIO_VOLUME_TEXT.own)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(RADIO_VOLUME_TEXT.own)}</Text>
             ) : (
               /* A station's own frame offers no volume API we can use, so the app's Volume does not reach it (request A). */
-              <Text testID="embed-volume-note" style={[type.small, { color: t.onNavySub, marginBottom: 8 }]}>Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player.</Text>
+              <Text testID="embed-volume-note" style={[typo('small', ct(EMBED_VOLUME_NOTE)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(EMBED_VOLUME_NOTE)}</Text>
             )}
             <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />
           </>
