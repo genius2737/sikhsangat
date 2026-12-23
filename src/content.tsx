@@ -119,6 +119,7 @@ const DEFAULT_CONFIG: Config = {
   feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
   feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it
+  feat_admin_tree_more: 'off', // the owner's renames, hides and order for Dasam Bani, Vaaran, Rehitnamas, Sakhis, Gurus and Learn (src/structure/more.ts)
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_web_offline: 'off', // the website keeps its app shell for offline, an offline banner, and a 5 s limit with a clear message (src/offline)
   feat_news: 'off', feat_news_alerts: 'off', feat_sikh_news: 'off', // News headlines, the rare AI-chosen alerts (docs/NEWS.md), and Sikh-only filtering with five categories

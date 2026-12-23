@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { ListGroup, ListItem, P, Screen, type, useTheme } from '@/ui';
 import { ArchCrown } from '@/art';
 import { useGurus } from '@/gurus/hooks';
+import { ID, arrange, useMoreTree } from '@/structure/more';
 import { LifeBar, TimelineStrip } from '@/gurus/Timeline';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
@@ -20,7 +21,10 @@ export default function GurusGated() {
 
 function Gurus() {
   const t = useTheme();
-  const gurus = useGurus();
+  // feat_admin_tree_more: without the Gurus hidden in the App structure editor. Each keeps his own number (1 to 10).
+  const every = useGurus();
+  const more = useMoreTree();
+  const gurus = useMemo(() => arrange(more, 's:gurus', every, (g) => ID.guru(g.id)), [more, every]);
   const { on } = useContent();
   const scoped = useScoped('gurus', gurus, TEXT_OF.guru);
   return (
@@ -32,7 +36,7 @@ function Gurus() {
       <TimelineStrip gurus={gurus} />
       <View style={{ marginTop: 16 }}>
         {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
-        {scoped.shown.map((g) => { const i = gurus.indexOf(g); return (
+        {scoped.shown.map((g) => { const i = every.indexOf(g); return (
           <EntryRow key={g.id} label={`${i + 1}. ${g.name}, ${g.years}. ${g.essence}`} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
               <Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{i + 1}</Text>

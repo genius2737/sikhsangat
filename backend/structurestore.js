@@ -7,7 +7,8 @@ const structure = require('./structure');
 
 const MAX_HISTORY = 50;
 
-function create(dataDir, { base, onChange = () => {} }) {
+// apply: the change rules, structure.apply unless More sections (backend/structuremore.js) is on.
+function create(dataDir, { base, onChange = () => {}, apply = structure.apply }) {
   const file = path.join(dataDir, 'structure.json');
   const histFile = path.join(dataDir, 'structure-history.json');
   const read = (f, or) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw new Error(`${path.basename(f)} cannot be read; it was left as it is`); return or; } };
@@ -35,7 +36,7 @@ function create(dataDir, { base, onChange = () => {} }) {
         onChange();
         return what;
       }
-      const r = structure.apply(base(), data(), op || {});
+      const r = apply(base(), data(), op || {});
       save(r.overrides, r.what, hist);
       return r.what;
     },

@@ -760,6 +760,15 @@
         'Kirtan library: Hide / Show and Edit artist on each recorded track; Hidden tracks lists what is hidden',
         'Search on Library headings, word timings, ragi counts, Review queue, Cannot play inside, Daily Hukamnama, News and Feedback',
         'Hide / Show on Gurus, Calendar events, Baby names, Learn and Harmonium rows'] },
+    // More sections in the App structure editor (backend/structuremore.js, docs/ADMIN-TREE.md). No probe: its one extra
+    // endpoint asks BaniDB live for an Amrit Keertan heading's shabads, only when the owner presses the button.
+    { flag: 'feat_admin_tree_more', open: '', admin: true, note: 'No API of its own: a fourth root, More sections, in the App structure editor. Needs Granths regroup on.',
+      works: ['More sections lists the Dasam Bani page starts, every Vaar of both Vaaran, the Bhai Nand Lal Ji and Rehitnama writer groups, the Rehat Maryada texts, Sakhis, Gurus and Learn, in the app order',
+        'Rename, Hide and the arrows show only where allowed; a locked entry says why; Undo and History cover these changes',
+        'The app shows the new names, leaves hidden entries out and keeps the new order; Gurbani text is never edited',
+        'Amrit Keertan headings: BaniDB shabads lists the shabads read-only, asked from BaniDB when pressed',
+        'The Parity check also lists entries missing from the tree, changes for entries since deleted, and switched-off screens',
+        'Switch off: every screen shows its own list as before'] },
     { flag: 'feat_radio_regions', open: 'radio', counts: ['radio'], note: 'Radio grouped by region and kind, with favourite stars and a Recently played row.',
       works: ['Stations are grouped under India, Canada, UK, USA, Australia or Worldwide, by the Region set on each station', 'Kind buttons (Kirtan, Katha, Simran) filter the list', 'A star keeps a station first and in Saved', 'Recently played shows the last 10 stations on this device'] },
     { flag: 'feat_radio_volume', open: 'radio', counts: ['radio'], note: 'Volume on the Radio screen: the app’s Volume for a stream, and for a YouTube station player on the web.',
