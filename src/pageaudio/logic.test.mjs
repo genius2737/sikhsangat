@@ -49,6 +49,27 @@ test('the answer is checked: https only, names on everything, folders only to re
   assert.equal(cleanAnswer({ url: 'https://evil.example/', tracks: [] }), null, 'an answer for another site is refused');
   assert.equal(cleanAnswer('x'), null);
 });
+// 24 Dec 2026: SikhLive.com pages write their YouTube players as http://www.youtube.com/embed/<id>. The app used to drop
+// them (https only), so the Speeches and Videos rows that are YouTube videos showed only the site's menu.
+test('a YouTube player written as http on the page is kept as its https address; other http stays out', () => {
+  const a = cleanAnswer({ url: 'https://sikhlive.com/s/p.htm', site: 'sikhlive.com', title: 'Speech', tracks: [
+    { title: 'YouTube video', audio: 'http://www.youtube.com/embed/zY8IGDLSjH8', kind: 'embed' },
+    { title: 'Same again', audio: 'https://www.youtube.com/embed/zY8IGDLSjH8', kind: 'embed' },
+    { title: 'Plain file', audio: 'http://sikhlive.com/a.mp3', kind: 'audio' },
+    { title: 'Not a player', audio: 'http://evil.example/embed/x', kind: 'embed' },
+    { title: 'Look-alike', audio: 'http://www.youtube.com.evil.example/embed/zY8IGDLSjH8', kind: 'embed' },
+  ] });
+  assert.deepEqual(a.tracks.map((t) => [t.title, t.audio, t.kind]), [['YouTube video', 'https://www.youtube.com/embed/zY8IGDLSjH8', 'embed']]);
+  assert.equal(cleanAnswer({ url: 'https://sikhlive.com/s/p.htm', tracks: [{ title: 'x', audio: 'http://sikhlive.com/v.mp4', kind: 'video' }] }).tracks.length, 0, 'an http video file is still left out');
+});
+// The page's only player is the old Flash player (.swf / .flv), which no browser or phone plays any more.
+test('a page whose only player is Flash says so', () => {
+  const flash = cleanAnswer({ url: 'https://sikhlive.com/v/p.htm', site: 'sikhlive.com', title: 'Katha', tracks: [], folders: [], oldPlayer: 'flash' });
+  assert.equal(flash.oldPlayer, 'flash');
+  assert.equal(cleanAnswer({ url: 'https://sikhlive.com/v/p.htm', tracks: [], oldPlayer: 'script' }).oldPlayer, '', 'only a known kind is taken');
+  assert.equal(cleanAnswer({ url: 'https://sikhlive.com/v/p.htm', tracks: [] }).oldPlayer, '');
+  for (const l of ['en', 'pa', 'hi']) assert.ok(words('flash', l, { s: 'SikhLive.com' }).length > 20 && !words('flash', l, { s: 'SikhLive.com' }).includes('{s}'), `flash.${l}`);
+});
 test('the player list: audio only, in order, with a stable key and the source named', () => {
   const a = cleanAnswer({ url: 'https://sikhlive.com/a.htm', site: 'sikhlive.com', title: 'Asa Kee Vaar', tracks: [
     { title: 'Part 1', audio: 'https://sikhlive.com/1.mp3' }, { title: 'Clip', audio: 'https://sikhlive.com/v.mp4', kind: 'video' }, { title: 'Part 2', audio: 'https://sikhlive.com/2.mp3' }] });

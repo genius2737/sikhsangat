@@ -2,7 +2,8 @@
 // must play or open inside Sangat Saathi, never in the other site or its app; the owner reports he has the permissions).
 //
 //   GET /api/page-audio?url=<https page>
-//     200 { url, site, title, tracks: [{ title, artist, album, duration, audio, page, kind }], folders: [{ title, url }], readAt }
+//     200 { url, site, title, tracks: [{ title, artist, album, duration, audio, page, kind }], folders: [{ title, url }], readAt,
+//           oldPlayer? }   oldPlayer 'flash': nothing to play, because the page's only player is Flash
 //     400 not a page this reads; 404 the site no longer has the page; 502 the page could not be read (the app says so
 //     and offers Try again)
 //
@@ -163,7 +164,10 @@ function readSikhlive(html, pageUrl) {
         if (key && !seenAudio.has(key) && tracks.length < MAX_TRACKS && e.kind === 'video') {
           seenAudio.add(key);
           const words = tag === 'a' ? text(html.slice(LINK.lastIndex, Math.max(LINK.lastIndex, html.indexOf('</a', LINK.lastIndex)))) : '';
-          tracks.push({ title: words || text(ATTR(attrs, 'title')) || 'YouTube video', artist: '', album: '', duration: '', audio: e.page || u.href, page: base.href, kind: 'embed' });
+          // SikhLive.com writes its players as http://www.youtube.com/embed/...; the app takes https addresses only.
+          const watch = new URL(e.page || u.href);
+          watch.protocol = 'https:';
+          tracks.push({ title: words || text(ATTR(attrs, 'title')) || 'YouTube video', artist: '', album: '', duration: '', audio: watch.href, page: base.href, kind: 'embed' });
         }
       }
       continue;
@@ -192,8 +196,14 @@ function readSikhlive(html, pageUrl) {
       folders.push({ title: words || fileTitle(u) || u.pathname, url: key });
     }
   }
-  return { title: text(titleTag ? titleTag[1] : '').replace(/\s*[-|:]\s*sikhlive\.com\s*$/i, ''), tracks, folders };
+  const out = { title: text(titleTag ? titleTag[1] : '').replace(/\s*[-|:]\s*sikhlive\.com\s*$/i, ''), tracks, folders };
+  // Many SikhLive.com video pages (Sant Singh Ji Maskeen's katha videos, some songs and speeches) play only in the old
+  // Flash player (a .swf with an .flv file). No browser or phone has played Flash since 2021, on SikhLive.com either,
+  // and an .flv file does not play in a browser's own video player. The answer says so, so the app can say it plainly.
+  if (!tracks.length && FLASH.test(html)) out.oldPlayer = 'flash';
+  return out;
 }
+const FLASH = /\.(swf|flv)\b/i;
 
 function readPage(site, html, pageUrl) {
   return site === SIKHNET ? readSikhnet(html, pageUrl) : readSikhlive(html, pageUrl);
@@ -282,7 +292,7 @@ function create({ now = () => Date.now(), get = null } = {}) {
         await slot();
         try {
           const r = await run(start);
-          return { ok: true, answer: { status: 200, body: { url: r.url, site: start.site, title: r.title, tracks: r.tracks, folders: r.folders, readAt: new Date(now()).toISOString() } } };
+          return { ok: true, answer: { status: 200, body: { url: r.url, site: start.site, title: r.title, tracks: r.tracks, folders: r.folders, readAt: new Date(now()).toISOString(), ...(r.oldPlayer ? { oldPlayer: r.oldPlayer } : {}) } } };
         } catch (e) {
           // A page the site no longer has is told apart, so the app does not offer Try again for it (not 502, which
           // some proxies replace with a page of their own).

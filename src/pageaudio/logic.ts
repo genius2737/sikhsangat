@@ -3,11 +3,13 @@
 // (GET /api/page-audio, backend/pageaudio.js); this file holds the rules and words the screen uses. Plain TypeScript
 // with no React Native imports, so logic.test.mjs runs it under Node.
 import type { ListenItem } from '../listen/logic.ts';
+import { resolveMedia } from '../links/embed.ts';
 
 export type Lang = 'en' | 'pa' | 'hi';
 export type Track = { title: string; artist: string; album: string; duration: string; audio: string; page: string; kind: 'audio' | 'video' | 'embed' };
 export type Folder = { title: string; url: string };
-export type Answer = { url: string; site: string; title: string; tracks: Track[]; folders: Folder[]; readAt: string };
+// oldPlayer 'flash': the page's only player is the old Flash player, which nothing plays any more (backend/pageaudio.js).
+export type Answer = { url: string; site: string; title: string; tracks: Track[]; folders: Folder[]; readAt: string; oldPlayer: '' | 'flash' };
 
 const SIKHNET = 'play.sikhnet.com';
 const SIKHLIVE = 'sikhlive.com';
@@ -31,6 +33,14 @@ export const siteLabel = (site: string) => (site === SIKHNET ? 'SikhNet Play' : 
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const https = (v: unknown) => { const s = str(v, 2000); return /^https:\/\/[^\s]+$/i.test(s) ? s : ''; };
+// A YouTube player on a SikhLive.com page is often written as http://www.youtube.com/embed/<id>. It is kept, as its https
+// address, only when the one resolver (backend/mediaresolve.js) says it is an official player; any other http stays out.
+const playerAddress = (v: unknown) => {
+  const s = str(v, 2000);
+  if (!/^http:\/\/[^\s]+$/i.test(s)) return https(s);
+  const up = `https://${s.slice('http://'.length)}`;
+  return resolveMedia(up).kind === 'official-embed' && resolveMedia(s).kind === 'official-embed' ? up : '';
+};
 // The server's answer, checked: https addresses only, folders only to pages this screen reads, a name on everything.
 export function cleanAnswer(raw: unknown): Answer | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -42,8 +52,8 @@ export function cleanAnswer(raw: unknown): Answer | null {
   for (const x of Array.isArray(r.tracks) ? r.tracks : []) {
     if (!x || typeof x !== 'object') continue;
     const t = x as Record<string, unknown>;
-    const audio = https(t.audio), title = str(t.title);
     const kind = t.kind === 'video' || t.kind === 'embed' ? t.kind : 'audio';
+    const audio = kind === 'embed' ? playerAddress(t.audio) : https(t.audio), title = str(t.title);
     if (!audio || !title || seen.has(audio)) continue;
     seen.add(audio);
     tracks.push({ title, artist: str(t.artist), album: str(t.album), duration: str(t.duration, 12), audio, page: https(t.page) || url, kind });
@@ -58,7 +68,7 @@ export function cleanAnswer(raw: unknown): Answer | null {
     fseen.add(fu);
     folders.push({ title, url: fu });
   }
-  return { url, site: str(r.site, 40), title: str(r.title), tracks, folders, readAt: str(r.readAt, 40) };
+  return { url, site: str(r.site, 40), title: str(r.title), tracks, folders, readAt: str(r.readAt, 40), oldPlayer: r.oldPlayer === 'flash' ? 'flash' : '' };
 }
 
 // The player's list: the page's audio, in its order. Videos open their own player on this screen instead.
@@ -88,6 +98,7 @@ const W = {
   offline: { en: 'You seem to be offline. The recordings need the internet.', pa: 'ਲੱਗਦਾ ਹੈ ਇੰਟਰਨੈੱਟ ਬੰਦ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', hi: 'लगता है इंटरनेट बंद है। रिकॉर्डिंग के लिए इंटरनेट चाहिए।' },
   gone: { en: 'This page is no longer on the website, so there is nothing here to play.', pa: 'ਇਹ ਪੰਨਾ ਹੁਣ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇੱਥੇ ਚਲਾਉਣ ਲਈ ਕੁਝ ਨਹੀਂ।', hi: 'यह पेज अब वेबसाइट पर नहीं है, इसलिए यहाँ चलाने को कुछ नहीं है।' },
   noServer: { en: 'This version of the app has no server to read the page.', pa: 'ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਕੋਲ ਪੰਨਾ ਪੜ੍ਹਨ ਲਈ ਸਰਵਰ ਨਹੀਂ ਹੈ।', hi: 'ऐप के इस संस्करण के पास पेज पढ़ने के लिए सर्वर नहीं है।' },
+  flash: { en: 'This video cannot play here. {s} made it for the old Flash player, which no browser or phone can play any more, so it does not play on {s} either. Nothing is copied or changed to make it play.', pa: 'ਇਹ ਵੀਡੀਓ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। {s} ਨੇ ਇਸ ਨੂੰ ਪੁਰਾਣੇ Flash ਪਲੇਅਰ ਲਈ ਬਣਾਇਆ ਸੀ, ਜਿਸ ਨੂੰ ਹੁਣ ਕੋਈ ਬ੍ਰਾਊਜ਼ਰ ਜਾਂ ਫ਼ੋਨ ਨਹੀਂ ਚਲਾ ਸਕਦਾ, ਇਸ ਲਈ ਇਹ {s} ਉੱਤੇ ਵੀ ਨਹੀਂ ਚੱਲਦੀ। ਇਸ ਨੂੰ ਚਲਾਉਣ ਲਈ ਕੁਝ ਕਾਪੀ ਜਾਂ ਬਦਲਿਆ ਨਹੀਂ ਜਾਂਦਾ।', hi: 'यह वीडियो यहाँ नहीं चल सकता। {s} ने इसे पुराने Flash प्लेयर के लिए बनाया था, जिसे अब कोई ब्राउज़र या फ़ोन नहीं चला सकता, इसलिए यह {s} पर भी नहीं चलता। इसे चलाने के लिए कुछ कॉपी या बदला नहीं जाता।' },
   empty: { en: 'This page has no recordings the app can play.', pa: 'ਇਸ ਪੰਨੇ ਉੱਤੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਜੋ ਐਪ ਚਲਾ ਸਕੇ।', hi: 'इस पेज पर कोई रिकॉर्डिंग नहीं जिसे ऐप चला सके।' },
   retry: { en: 'Try again', pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर कोशिश करें' },
   showPage: { en: 'Show the page in the app', pa: 'ਪੰਨਾ ਐਪ ਵਿੱਚ ਦਿਖਾਓ', hi: 'पेज ऐप में दिखाएँ' },

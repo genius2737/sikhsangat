@@ -27,7 +27,10 @@ export default function Recordings({ url, title }: { url: string; title: string 
   if (view.state === 'loading') return <ScrollView contentContainerStyle={{ padding: 16 }}><StateNote kind="loading" body={words('loading', lang)} /></ScrollView>;
   if (view.state === 'failed') return <NotPlayable url={url} title={title} body={words(view.why, lang)} onRetry={view.why === 'noServer' || view.why === 'gone' ? undefined : retry} />;
   const a = view.answer;
-  if (!a.tracks.length && !a.folders.length) return <NotPlayable url={url} title={title} body={words('empty', lang)} onRetry={retry} />;
+  // A Flash-only page gets no Try again: asking again cannot make it play.
+  if (!a.tracks.length && !a.folders.length) return a.oldPlayer === 'flash'
+    ? <NotPlayable url={url} title={title} body={words('flash', lang, { s: siteLabel(a.site) })} />
+    : <NotPlayable url={url} title={title} body={words('empty', lang)} onRetry={retry} />;
   return <List a={a} title={title} />;
 }
 
@@ -83,6 +86,8 @@ function List({ a, title }: { a: Answer; title: string }) {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
       <Text accessibilityRole="header" style={[typo('heading', heading), { color: th.ink, fontSize: 22 }]}>{heading}</Text>
+      {/* The page's only player is Flash: said plainly, with no button that could not work. Its other parts stay below. */}
+      {a.oldPlayer === 'flash' ? <StateNote kind="error" body={words('flash', lang, { s: site })} style={{ marginTop: 12 }} /> : null}
       {items.length ? (
         <View style={{ flexDirection: 'row', marginTop: 12 }}>
           <Button title={`${words('playAll', lang)} (${items.length})`} icon="play" onPress={() => { setVideo(null); playList(items, 0, { collection: 'other' }); }} />

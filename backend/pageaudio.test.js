@@ -80,6 +80,17 @@ ok(s.tracks.filter((t) => t.kind !== 'embed').every((t) => t.audio.startsWith('h
 ok(/youtube/.test(s.tracks[4].audio), 'the YouTube video keeps its YouTube address, for the official player');
 eq(s.tracks[0].audio, 'https://sikhlive.com/Kirtan/A/Bhai%20Avtar%20Singh%20Jee/Asa%20Kee%20Vaar/01%20Asa%20Kee%20Vaar%20Part%201.mp3', 'relative addresses resolved against the page');
 eq(s.folders, [{ title: 'Other album', url: 'https://sikhlive.com/Kirtan/A/Bhai%20Avtar%20Singh%20Jee/Other/Other.htm' }, { title: 'list', url: 'https://sikhlive.com/Kirtan/A/Bhai%20Avtar%20Singh%20Jee/Asa%20Kee%20Vaar/list.htm' }], 'folders: other sikhlive pages and framed pages, not the home page or the page itself');
+// 24 Dec 2026: SikhLive.com writes its YouTube players as http://; the app takes https only, so the address sent is https.
+const yt = P.readPage('sikhlive.com', '<iframe width="533" src="http://www.youtube.com/embed/zY8IGDLSjH8" frameborder="0"></iframe>', 'https://sikhlive.com/Speeches/p.htm');
+eq(yt.tracks.map((t) => [t.audio, t.kind]), [['https://www.youtube.com/embed/zY8IGDLSjH8', 'embed']], 'an http YouTube player is sent as its https address');
+ok(!yt.oldPlayer, 'a page with a YouTube player is not a Flash page');
+// A page whose only player is Flash (player.swf with an .flv): nothing to play, and the answer says why.
+const fl = P.readPage('sikhlive.com', '<object classid="clsid:d27cdb6e"><param name="movie" value="player.swf" /><param name="FlashVars" value="flvURL=part 01.flv" /><embed src="player.swf" FlashVars="flvURL=part 01.flv"></object><a href="../Part-2/p2.htm">PART-2</a>', 'https://sikhlive.com/videos/K/Part-1/p1.htm');
+eq(fl.tracks, [], 'a Flash player is not a track');
+eq(fl.oldPlayer, 'flash', 'the page is marked as Flash only');
+eq(fl.folders.map((f) => f.title), ['PART-2'], 'its other parts are still listed');
+ok(!P.readPage('sikhlive.com', '<embed src="player.swf"><a href="a.mp3">Part 1</a>', 'https://sikhlive.com/k/p.htm').oldPlayer, 'a Flash player next to a recording: the recording plays, no mark');
+ok(!s.oldPlayer && !r.oldPlayer, 'ordinary pages have no mark');
 eq(P.readable('https://sikhlive.com/Kirtan1.html?n=1').url, 'https://sikhlive.com/Kirtan1.html', 'a SikhLive query is dropped: one page is one page');
 const tr = P.readPage('play.sikhnet.com', nextPage({ items: [{ title: 'The artist', action: { pathSlug: 'artist/x' } }, { title: 'Album', action: { pathSlug: 'album/y' } }] }), 'https://play.sikhnet.com/artist/x/tracks');
 eq(tr.folders.map((f) => f.title), ['Album'], 'an artist\'s tracks page does not list the artist itself');
