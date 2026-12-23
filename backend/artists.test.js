@@ -110,7 +110,8 @@ const j = async (m, p, body, t) => { const r = await fetch(base + p, { method: m
 const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must differ for the server to reload
 
 (async () => {
-  for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+  // Wait up to 60 s for the server to start (it can take over 20 s on a busy machine, as in kirat.test.js).
+  for (let i = 0; i < 400; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   let r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
   r = await j('GET', '/api/admin/config', null, t); await j('PUT', '/api/admin/config', { ...r.j, feat_library: 'on' }, t);
 
