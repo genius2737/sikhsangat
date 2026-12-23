@@ -285,4 +285,15 @@ test('a list item from the server has no contact; the post screen gets it from t
   assert.ok(!/contactRows|phone/.test(read('app/kirat/index.tsx')), 'the list screen never shows a contact');
 });
 
+test('the author\'s hourly limit is named as such, not as a lost connection or as too many new posts', () => {
+  assert.equal(L.ownerFailText(429, L.TEXT.mineFailed), L.TEXT.mineLimited);
+  assert.equal(L.ownerFailText(500, L.TEXT.mineFailed), L.TEXT.mineFailed);
+  assert.equal(L.ownerFailText(503, L.TEXT.deleteFailed), L.TEXT.deleteFailed);
+  assert.ok(!/connection/.test(L.TEXT.mineLimited) && /later/.test(L.TEXT.mineLimited));
+  const mine = read('app/kirat/mine.tsx'), post = read('app/kirat/post.tsx');
+  assert.ok(/ownerFailText\(r\.status, TEXT\.mineFailed\)/.test(mine) && /body=\{failText\}/.test(mine), 'My posts says when the limit is reached');
+  assert.ok(/ownerFailText\(r\.status, TEXT\.deleteFailed\)/.test(mine) && !/TEXT\.limited/.test(mine), 'a limited Delete is not called "a lot of posts sent"');
+  assert.ok(/ownerFailText\(r\.status, TEXT\.editFailed\)/.test(post) && /body=\{editFailText\}/.test(post) && /editId \? TEXT\.mineLimited : TEXT\.limited/.test(post), 'the form changing a post says when the limit is reached');
+});
+
 console.log(`\nkirat (app): ${n} groups passed`);

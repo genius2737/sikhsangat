@@ -259,6 +259,9 @@ export function parseMineReply(j: any, asked: string[]): MineItem[] {
   return out;
 }
 export const stateText = (s: MineState): string => TEXT.mineStates[s];
+// What My posts, and the form changing a post, say when the server did not answer as hoped. The author's own reads, edits
+// and deletes share a small hourly limit per address (backend/kirat.js OWNER_PER_HOUR); hitting it is not a connection fault.
+export const ownerFailText = (status: number, fallback: string): string => (status === 429 ? TEXT.mineLimited : fallback);
 // A post's words back in the form, to change them. The consent box starts empty: it is ticked again for the new words.
 export function draftFromPost(p: Post): Draft {
   return { ...emptyDraft(p.type), title: p.title, description: p.description, category: p.category, city: p.city, country: p.country, contactName: p.contactName, phone: p.phone, whatsapp: p.whatsapp, email: p.email, venue: p.venue, startsOn: p.startsOn, startTime: p.startTime, firstName: p.firstName, anonymous: p.anonymous, consent: false };
@@ -418,6 +421,7 @@ export const TEXT = {
   mineEmpty: 'Posts you send from this phone show here, so you can change or delete them later.',
   mineLoading: 'Loading your posts…',
   mineFailed: 'Your posts could not be loaded. Please check your connection and try again.',
+  mineLimited: 'You have opened or changed your posts many times in a short time. Please try again a little later.',
   mineKeyNote: 'This phone keeps a private key for each post you send. If you remove the app or clear its data, you can no longer change or delete those posts here; use Report on the post to ask for it to be taken down.',
   mineStates: { waiting: 'Waiting for approval', public: 'Public', ended: 'Ended', 'not-approved': 'Not approved', gone: 'No longer on Kirat' },
   mineStateNote: { waiting: 'It is read by a person before it is shown.', public: 'Anyone using Kirat can see it.', ended: 'It is no longer shown. Change it to send it again for approval.', 'not-approved': 'It was not approved, so it is not shown. You can change it and send it again.', gone: 'It has been deleted or has ended long ago.' },
