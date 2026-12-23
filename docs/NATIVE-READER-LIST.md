@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (34)
+## Listening screens: drafts for a native reader (66)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -54,6 +54,38 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | This station is not playing right now. Trying again… | ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰ ਰਹੇ ਹਾਂ… | यह स्टेशन अभी नहीं चल रहा। फिर कोशिश कर रहे हैं… | draft, needs a native reader |
 | Live radio | ਲਾਈਵ ਰੇਡੀਓ | लाइव रेडियो | draft, needs a native reader |
 | Unknown artist | ਅਣਜਾਣ ਕਲਾਕਾਰ | अज्ञात कलाकार | draft, needs a native reader |
+| Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen: every station here plays inside this app. | ਗੁਰਬਾਣੀ ਕੀਰਤਨ, ਕਥਾ, ਲਾਈਵ ਗੁਰਦੁਆਰਾ ਚੈਨਲ ਅਤੇ ਪੰਜਾਬੀ ਰੇਡੀਓ। ਸੁਣਨ ਲਈ ਕਿਸੇ ਸਟੇਸ਼ਨ ਤੇ ਛੋਹੋ: ਇੱਥੇ ਹਰ ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਚੱਲਦਾ ਹੈ। | गुरबाणी कीर्तन, कथा, लाइव गुरुद्वारा चैनल और पंजाबी रेडियो। सुनने के लिए किसी स्टेशन को छुएँ: यहाँ हर स्टेशन इसी ऐप के अंदर चलता है। | draft, needs a native reader |
+| Radio is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਰੇਡੀਓ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में रेडियो चालू नहीं है। | draft, needs a native reader |
+| SGPC Gurbani radio | SGPC ਗੁਰਬਾਣੀ ਰੇਡੀਓ | SGPC गुरबाणी रेडियो | draft, needs a native reader |
+| SikhNet channels | SikhNet ਚੈਨਲ | SikhNet चैनल | draft, needs a native reader |
+| Live Gurdwara channels | ਲਾਈਵ ਗੁਰਦੁਆਰਾ ਚੈਨਲ | लाइव गुरुद्वारा चैनल | draft, needs a native reader |
+| More stations | ਹੋਰ ਸਟੇਸ਼ਨ | और स्टेशन | draft, needs a native reader |
+| Amritvela | ਅੰਮ੍ਰਿਤ ਵੇਲਾ | अमृत वेला | draft, needs a native reader |
+| Amritvela live kirtan | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਲਾਈਵ ਕੀਰਤਨ | अमृत वेला लाइव कीर्तन | draft, needs a native reader |
+| Opens SikhNet radio | SikhNet ਰੇਡੀਓ ਖੁੱਲ੍ਹਦਾ ਹੈ | SikhNet रेडियो खुलता है | draft, needs a native reader |
+| Opens the SGPC website | SGPC ਦੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹਦੀ ਹੈ | SGPC की वेबसाइट खुलती है | draft, needs a native reader |
+| Opens SGPC on YouTube | YouTube ਉੱਤੇ SGPC ਖੁੱਲ੍ਹਦਾ ਹੈ | YouTube पर SGPC खुलता है | draft, needs a native reader |
+| Opens the station’s website | ਸਟੇਸ਼ਨ ਦੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹਦੀ ਹੈ | स्टेशन की वेबसाइट खुलती है | draft, needs a native reader |
+| Couldn't play · tap to retry | ਚੱਲ ਨਹੀਂ ਸਕਿਆ · ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ | चल नहीं सका · दोबारा कोशिश के लिए छुएँ | draft, needs a native reader |
+| Pauses the station | ਸਟੇਸ਼ਨ ਨੂੰ ਰੋਕਦਾ ਹੈ | स्टेशन को रोकता है | draft, needs a native reader |
+| Plays the station in this app | ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਵਿੱਚ ਚਲਾਉਂਦਾ ਹੈ | स्टेशन इसी ऐप में चलाता है | draft, needs a native reader |
+| Saved stations | ਸੰਭਾਲੇ ਸਟੇਸ਼ਨ | सहेजे हुए स्टेशन | draft, needs a native reader |
+| Recently played | ਹਾਲ ਹੀ ਵਿੱਚ ਚਲਾਏ | हाल में चलाए गए | draft, needs a native reader |
+| Kind | ਕਿਸਮ | प्रकार | draft, needs a native reader |
+| No stations of this kind yet. | ਇਸ ਕਿਸਮ ਦਾ ਅਜੇ ਕੋਈ ਸਟੇਸ਼ਨ ਨਹੀਂ। | इस प्रकार का अभी कोई स्टेशन नहीं। | draft, needs a native reader |
+| Remove from Saved | ਸੰਭਾਲੇ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे हुए में से हटाएँ | draft, needs a native reader |
+| India | ਭਾਰਤ | भारत | draft, needs a native reader |
+| Canada | ਕੈਨੇਡਾ | कनाडा | draft, needs a native reader |
+| UK | ਯੂ.ਕੇ. | यू.के. | draft, needs a native reader |
+| USA | ਅਮਰੀਕਾ | अमेरिका | draft, needs a native reader |
+| Australia | ਆਸਟ੍ਰੇਲੀਆ | ऑस्ट्रेलिया | draft, needs a native reader |
+| Worldwide | ਸੰਸਾਰ ਭਰ ਵਿੱਚ | दुनिया भर में | draft, needs a native reader |
+| Radio is provided by {list}. We are not affiliated with them. | {list} ਵੱਲੋਂ ਰੇਡੀਓ ਮੁਹੱਈਆ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਉਨ੍ਹਾਂ ਨਾਲ ਜੁੜੇ ਹੋਏ ਨਹੀਂ ਹਾਂ। | {list} की ओर से रेडियो उपलब्ध कराया जाता है। हम उनसे संबद्ध नहीं हैं। | draft, needs a native reader |
+| Radio is provided by SikhNet and Amritvela Trust. We are not affiliated with them. | ਰੇਡੀਓ SikhNet ਅਤੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਵੱਲੋਂ ਮੁਹੱਈਆ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਉਨ੍ਹਾਂ ਨਾਲ ਜੁੜੇ ਹੋਏ ਨਹੀਂ ਹਾਂ। | रेडियो SikhNet और अमृत वेला ट्रस्ट की ओर से उपलब्ध कराया जाता है। हम उनसे संबद्ध नहीं हैं। | draft, needs a native reader |
+| the SGPC (Shiromani Gurdwara Parbandhak Committee) | SGPC (ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ ਪ੍ਰਬੰਧਕ ਕਮੇਟੀ) | SGPC (शिरोमणि गुरुद्वारा प्रबंधक कमेटी) | draft, needs a native reader |
+| the stations named on each row | ਹਰ ਸਤਰ ਵਿੱਚ ਨਾਮ ਦਿੱਤੇ ਸਟੇਸ਼ਨ | हर पंक्ति में नामित स्टेशन | draft, needs a native reader |
+| {a} and {b} | {a} ਅਤੇ {b} | {a} और {b} | draft, needs a native reader |
+| {n} sound qualities | {n} ਆਵਾਜ਼ ਗੁਣਵੱਤਾਵਾਂ | {n} आवाज़ गुणवत्ताएँ | draft, needs a native reader |
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 
 ## A. Tables with a Punjabi or Hindi line missing or still English (110)
@@ -195,7 +227,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (987)
+## B. English written straight into a screen, with no Punjabi or Hindi (986)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -696,7 +728,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (194)
+### Listen, Library and Sing (193)
 
 | Where | Kind | English |
 |---|---|---|
@@ -738,7 +770,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:36 | body | Paath audio is not switched on. |
 | app/paath/index.tsx:36 | title | Paath audio |
 | app/paath/mynitnem.tsx:21 | body | My Nitnem recordings is not switched on. |
-| app/radio.tsx:122 | accessibilityLabel | ${st.label}, sound quality ${q.quality \|\| 'Standard'} |
 | app/sehaj-paath.tsx:32 | title | Sehaj Paath |
 | app/sehaj-paath.tsx:41 | title | Sehaj Paath |
 | app/sehaj-paath.tsx:45 | placeholder | Search by Ang number or name |

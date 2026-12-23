@@ -50,4 +50,56 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'This station is not playing right now. Trying again…': { pa: 'ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰ ਰਹੇ ਹਾਂ…', hi: 'यह स्टेशन अभी नहीं चल रहा। फिर कोशिश कर रहे हैं…' },
   'Live radio': { pa: 'ਲਾਈਵ ਰੇਡੀਓ', hi: 'लाइव रेडियो' },
   'Unknown artist': { pa: 'ਅਣਜਾਣ ਕਲਾਕਾਰ', hi: 'अज्ञात कलाकार' },
+  // Radio (app/radio.tsx; the English comes from src/radio/logic.ts and src/amritvela/logic.ts)
+  'Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen: every station here plays inside this app.': { pa: 'ਗੁਰਬਾਣੀ ਕੀਰਤਨ, ਕਥਾ, ਲਾਈਵ ਗੁਰਦੁਆਰਾ ਚੈਨਲ ਅਤੇ ਪੰਜਾਬੀ ਰੇਡੀਓ। ਸੁਣਨ ਲਈ ਕਿਸੇ ਸਟੇਸ਼ਨ ਤੇ ਛੋਹੋ: ਇੱਥੇ ਹਰ ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਚੱਲਦਾ ਹੈ।', hi: 'गुरबाणी कीर्तन, कथा, लाइव गुरुद्वारा चैनल और पंजाबी रेडियो। सुनने के लिए किसी स्टेशन को छुएँ: यहाँ हर स्टेशन इसी ऐप के अंदर चलता है।' },
+  'Radio is not switched on in this version of the app.': { pa: 'ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਰੇਡੀਓ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'ऐप के इस संस्करण में रेडियो चालू नहीं है।' },
+  'SGPC Gurbani radio': { pa: 'SGPC ਗੁਰਬਾਣੀ ਰੇਡੀਓ', hi: 'SGPC गुरबाणी रेडियो' },
+  'SikhNet channels': { pa: 'SikhNet ਚੈਨਲ', hi: 'SikhNet चैनल' },
+  'Live Gurdwara channels': { pa: 'ਲਾਈਵ ਗੁਰਦੁਆਰਾ ਚੈਨਲ', hi: 'लाइव गुरुद्वारा चैनल' },
+  'More stations': { pa: 'ਹੋਰ ਸਟੇਸ਼ਨ', hi: 'और स्टेशन' },
+  'Amritvela': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ', hi: 'अमृत वेला' },
+  'Amritvela live kirtan': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਲਾਈਵ ਕੀਰਤਨ', hi: 'अमृत वेला लाइव कीर्तन' },
+  'Opens SikhNet radio': { pa: 'SikhNet ਰੇਡੀਓ ਖੁੱਲ੍ਹਦਾ ਹੈ', hi: 'SikhNet रेडियो खुलता है' },
+  'Opens the SGPC website': { pa: 'SGPC ਦੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹਦੀ ਹੈ', hi: 'SGPC की वेबसाइट खुलती है' },
+  'Opens SGPC on YouTube': { pa: 'YouTube ਉੱਤੇ SGPC ਖੁੱਲ੍ਹਦਾ ਹੈ', hi: 'YouTube पर SGPC खुलता है' },
+  'Opens the station’s website': { pa: 'ਸਟੇਸ਼ਨ ਦੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹਦੀ ਹੈ', hi: 'स्टेशन की वेबसाइट खुलती है' },
+  "Couldn't play · tap to retry": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ · ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ', hi: 'चल नहीं सका · दोबारा कोशिश के लिए छुएँ' },
+  'Pauses the station': { pa: 'ਸਟੇਸ਼ਨ ਨੂੰ ਰੋਕਦਾ ਹੈ', hi: 'स्टेशन को रोकता है' },
+  'Plays the station in this app': { pa: 'ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਵਿੱਚ ਚਲਾਉਂਦਾ ਹੈ', hi: 'स्टेशन इसी ऐप में चलाता है' },
+  'Saved stations': { pa: 'ਸੰਭਾਲੇ ਸਟੇਸ਼ਨ', hi: 'सहेजे हुए स्टेशन' },
+  'Recently played': { pa: 'ਹਾਲ ਹੀ ਵਿੱਚ ਚਲਾਏ', hi: 'हाल में चलाए गए' },
+  'Kind': { pa: 'ਕਿਸਮ', hi: 'प्रकार' },
+  'No stations of this kind yet.': { pa: 'ਇਸ ਕਿਸਮ ਦਾ ਅਜੇ ਕੋਈ ਸਟੇਸ਼ਨ ਨਹੀਂ।', hi: 'इस प्रकार का अभी कोई स्टेशन नहीं।' },
+  'Remove from Saved': { pa: 'ਸੰਭਾਲੇ ਵਿੱਚੋਂ ਹਟਾਓ', hi: 'सहेजे हुए में से हटाएँ' },
+  'India': { pa: 'ਭਾਰਤ', hi: 'भारत' },
+  'Canada': { pa: 'ਕੈਨੇਡਾ', hi: 'कनाडा' },
+  'UK': { pa: 'ਯੂ.ਕੇ.', hi: 'यू.के.' },
+  'USA': { pa: 'ਅਮਰੀਕਾ', hi: 'अमेरिका' },
+  'Australia': { pa: 'ਆਸਟ੍ਰੇਲੀਆ', hi: 'ऑस्ट्रेलिया' },
+  'Worldwide': { pa: 'ਸੰਸਾਰ ਭਰ ਵਿੱਚ', hi: 'दुनिया भर में' },
+  'Radio is provided by {list}. We are not affiliated with them.': { pa: '{list} ਵੱਲੋਂ ਰੇਡੀਓ ਮੁਹੱਈਆ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਉਨ੍ਹਾਂ ਨਾਲ ਜੁੜੇ ਹੋਏ ਨਹੀਂ ਹਾਂ।', hi: '{list} की ओर से रेडियो उपलब्ध कराया जाता है। हम उनसे संबद्ध नहीं हैं।' },
+  'Radio is provided by SikhNet and Amritvela Trust. We are not affiliated with them.': { pa: 'ਰੇਡੀਓ SikhNet ਅਤੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਵੱਲੋਂ ਮੁਹੱਈਆ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਉਨ੍ਹਾਂ ਨਾਲ ਜੁੜੇ ਹੋਏ ਨਹੀਂ ਹਾਂ।', hi: 'रेडियो SikhNet और अमृत वेला ट्रस्ट की ओर से उपलब्ध कराया जाता है। हम उनसे संबद्ध नहीं हैं।' },
+  'the SGPC (Shiromani Gurdwara Parbandhak Committee)': { pa: 'SGPC (ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ ਪ੍ਰਬੰਧਕ ਕਮੇਟੀ)', hi: 'SGPC (शिरोमणि गुरुद्वारा प्रबंधक कमेटी)' },
+  'the stations named on each row': { pa: 'ਹਰ ਸਤਰ ਵਿੱਚ ਨਾਮ ਦਿੱਤੇ ਸਟੇਸ਼ਨ', hi: 'हर पंक्ति में नामित स्टेशन' },
+  '{a} and {b}': { pa: '{a} ਅਤੇ {b}', hi: '{a} और {b}' },
+  '{n} sound qualities': { pa: '{n} ਆਵਾਜ਼ ਗੁਣਵੱਤਾਵਾਂ', hi: '{n} आवाज़ गुणवत्ताएँ' },
 };
+
+// Radio rows are built in src/radio/logic.ts in English. These two read the fixed phrase at the end of a row's line
+// ("Amritsar · Plays here", "Station. Plays here. 3 sound qualities") and leave a name or place as it was.
+export function trDetail(detail: string, tr: Tr): string {
+  const i = detail.lastIndexOf(' · ');
+  return i < 0 ? tr(detail) : `${detail.slice(0, i)} · ${tr(detail.slice(i + 3))}`;
+}
+// The credit line of creditText() (src/radio/logic.ts): the fixed sentence, with the names it lists kept as they are.
+export function trCredit(credit: string, tr: Tr): string {
+  const whole = tr(credit); // the fixed SikhNet and Amritvela Trust sentence is written whole
+  const m = /^Radio is provided by (.+)\. We are not affiliated with them\.$/.exec(credit);
+  if (!m || whole !== credit) return whole;
+  const parts = m[1].split(/, | and (?=[^,]*$)/).map((p) => tr(p));
+  const list = parts.length > 1 ? tr('{a} and {b}', { a: parts.slice(0, -1).join(', '), b: parts[parts.length - 1] }) : parts[0];
+  return tr('Radio is provided by {list}. We are not affiliated with them.', { list });
+}
+export function trSpoken(label: string, tr: Tr): string {
+  return label.split('. ').map((p) => { const q = /^(\d+) sound qualities$/.exec(p); return q ? tr('{n} sound qualities', { n: q[1] }) : tr(p); }).join('. ');
+}

@@ -8,6 +8,8 @@ import { EmptyListen, OnboardListen } from '@/art';
 import { Credit, Opener, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
+import { trCredit, trDetail, trSpoken } from '@/listen/words';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
@@ -38,6 +40,7 @@ const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
 export default function Radio() {
   const t = useTheme();
   const a11y = useA11yPass();
+  const ct = useChrome();
   const { on, content } = useContent();
   const radioRows = useRadioRows();
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
@@ -55,7 +58,7 @@ export default function Radio() {
   const all = stationGroups(radioRows, AMRITVELA, on('amritvela'));
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
-  if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><StateNote art={EmptyListen} body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!on('radio')) return <Screen><Stack.Screen options={{ title: ct(TEXT.title) }} /><StateNote art={EmptyListen} body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
 
 
   const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
@@ -69,14 +72,17 @@ export default function Radio() {
     const it = stationItem(row);
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
-    const state = isCurrent ? (phase === 'error' ? "Couldn't play · tap to retry" : phaseLabel[phase]) : '';
+    const state = isCurrent ? (phase === 'error' ? ct("Couldn't play · tap to retry") : ct(phaseLabel[phase])) : '';
     const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
     const savedIds = stationIds(st).filter((id) => favIds.includes(id));
     const faved = savedIds.length > 0;
     // With favourite folders on, their heart button saves the same 'radio:<id>' favourite, so no second button.
     const star = regionsOn && !folders && row.target !== 'amritvela';
     const here = rowPlayOf && !it && row.target !== 'amritvela' ? rowPlayOf(row.embed || row.url || '', row.label) : null;
-    if (here) row = { ...row, accessibilityLabel: here.name };
+    row = { ...row, accessibilityLabel: here ? here.name : trSpoken(row.accessibilityLabel, ct) };
+    const stName = row.target === 'amritvela' ? ct(st.label) : st.label; // only the ready-made Amritvela row; a station's name stays as written
+    const detailShown = trDetail(row.detail, ct);
+    const detailText = state ? `${state} · ${detailShown}` : here && !here.play ? `${detailShown} · ${here.words}` : detailShown;
     return (
     <View key={st.id}>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -91,13 +97,13 @@ export default function Radio() {
       }}
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
-      accessibilityHint={it ? (active ? 'Pauses the station' : 'Plays the station in this app') : row.detail}
+      accessibilityHint={it ? ct(active ? 'Pauses the station' : 'Plays the station in this app') : trDetail(row.detail, ct)}
       style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{st.label}</Text>
+        <Text numberOfLines={2} style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
         {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
-        <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : here && !here.play ? `${row.detail} · ${here.words}` : row.detail}</Text>
+        <Text style={[typo('small', detailText), { color: t.sub }]}>{detailText}</Text>
       </View>
       {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
@@ -106,7 +112,7 @@ export default function Radio() {
       <Pressable
         onPress={() => (faved ? savedIds.forEach((id) => toggleFav(FAV_PREFIX + id)) : toggleFav(FAV_PREFIX + st.id))}
         accessibilityRole="button"
-        accessibilityLabel={`${faved ? REGION_TEXT.unstar : REGION_TEXT.star}: ${st.label}`}
+        accessibilityLabel={`${ct(faved ? REGION_TEXT.unstar : REGION_TEXT.star)}: ${st.label}`}
         accessibilityState={{ selected: faved }}
         {...pressedState(faved)}
         hitSlop={4}
@@ -119,7 +125,7 @@ export default function Radio() {
     {st.qualities ? (
       <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 6, paddingBottom: 8 }}>
         {st.qualities.map((q) => (
-          <Pill key={q.id} label={q.quality || 'Standard'} active={q.id === row.id} accessibilityLabel={`${st.label}, sound quality ${q.quality || 'Standard'}`}
+          <Pill key={q.id} label={q.quality || ct('Standard')} active={q.id === row.id} accessibilityLabel={ct('{title}, sound quality {quality}', { title: st.label, quality: q.quality || ct('Standard') })}
             onPress={() => {
               setQuality((p) => ({ ...p, [st.id]: q.id }));
               // Playing now: carry on in the chosen quality straight away.
@@ -139,7 +145,7 @@ export default function Radio() {
   const recentList = regionsOn ? recentRows(groups, recent.ids) : [];
   return (
     <Screen>
-      <Stack.Screen options={{ title: TEXT.title }} />
+      <Stack.Screen options={{ title: ct(TEXT.title) }} />
       {current?.report ? <NowPlaying /> : null}
       {volumeOn && current?.kind === 'radio' && !embedFor ? (
         <Card tone="navy" style={{ marginBottom: 20 }}>
@@ -151,35 +157,35 @@ export default function Radio() {
         </Card>
       ) : null}
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
-      {current || embedFor ? null : <Opener art={OnboardListen} width={220}>{TEXT.intro}</Opener>}
+      {current || embedFor ? null : <Opener art={OnboardListen} width={220}>{ct(TEXT.intro)}</Opener>}
       {find.on ? <ScopedBox scope="radio" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
       {regionsOn ? (
-        <View accessibilityRole="radiogroup" accessibilityLabel={REGION_TEXT.kindLabel} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
-          {[{ id: 'all' as const, label: REGION_TEXT.all }, ...KINDS].map((k) => (
+        <View accessibilityRole="radiogroup" accessibilityLabel={ct(REGION_TEXT.kindLabel)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
+          {[{ id: 'all' as const, label: ct(REGION_TEXT.all) }, ...KINDS].map((k) => (
             <Pressable
               key={k.id}
               onPress={() => setKind(k.id)}
               accessibilityRole="radio"
-              accessibilityLabel={k.label}
+              accessibilityLabel={ct(k.label)}
               accessibilityState={{ selected: kind === k.id }}
               aria-checked={kind === k.id}
               style={{ minHeight: 48, minWidth: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1, borderColor: kind === k.id ? t.primary : t.line, backgroundColor: kind === k.id ? t.primary : 'transparent' }}
             >
-              <Text style={[type.label, { color: kind === k.id ? t.onPrimary : t.ink }]}>{k.label}</Text>
+              <Text style={[typo('label', ct(k.label)), { color: kind === k.id ? t.onPrimary : t.ink }]}>{ct(k.label)}</Text>
             </Pressable>
           ))}
         </View>
       ) : null}
-      {favRows.length ? <View><SectionTitle title={REGION_TEXT.favourites} /><ListGroup>{favRows.map(station)}</ListGroup></View> : null}
-      {recentList.length ? <View><SectionTitle title={REGION_TEXT.recent} /><ListGroup>{recentList.map(station)}</ListGroup></View> : null}
-      {regionsOn && shown.length === 0 ? <Card><P muted>{REGION_TEXT.empty}</P></Card> : null}
+      {favRows.length ? <View><SectionTitle title={ct(REGION_TEXT.favourites)} /><ListGroup>{favRows.map(station)}</ListGroup></View> : null}
+      {recentList.length ? <View><SectionTitle title={ct(REGION_TEXT.recent)} /><ListGroup>{recentList.map(station)}</ListGroup></View> : null}
+      {regionsOn && shown.length === 0 ? <Card><P muted>{ct(REGION_TEXT.empty)}</P></Card> : null}
       {shown.map((g) => (
         <View key={g.id}>
-          <SectionTitle title={g.title} />
+          <SectionTitle title={ct(g.title)} />
           <ListGroup>{g.rows.map(station)}</ListGroup>
         </View>
       ))}
-      <Credit>{creditText(groups)}</Credit>
+      <Credit>{trCredit(creditText(groups), ct)}</Credit>
     </Screen>
   );
 }
