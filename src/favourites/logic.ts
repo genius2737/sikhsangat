@@ -239,6 +239,10 @@ export function restoreItem(s: FavSlice, item: { key: string; meta?: Meta; folde
 }
 export const foldersOf = (s: FavSlice, key: string): string[] => s.favFolders.filter((f) => f.keys.includes(key)).map((f) => f.id);
 
+// The plain Saved list (app/favorites.tsx, feat_fav_folders off): a row with nothing to open (a recording the owner
+// removed, a kind this version does not know) offers Remove beside it, or it would stay in the list with no button.
+export const offersRemove = (item: { open?: unknown; removable?: boolean }): boolean => !!item.removable || !item.open;
+
 // Where a saved key opens, for the kinds that have no reader of their own. null = the screen knows (or nothing to open).
 export function routeFor(key: string): { pathname: string; params?: Record<string, string> } | null {
   const v = key.slice(key.indexOf(':') + 1);

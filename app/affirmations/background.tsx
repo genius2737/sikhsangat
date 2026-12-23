@@ -12,6 +12,9 @@ import { EDIT } from '@/affirmations/editText';
 import { listChoices } from '@/affirmations/listChoices';
 import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
 import { TEXT, t3 } from '@/affirmations/everywhereText';
+import { StateNote } from '@/page/parts';
+import { HomeButton } from '@/page/WayOn';
+import { EmptySaved } from '@/art';
 
 export default function BackgroundAffirmations() {
   const t = useTheme();
@@ -38,7 +41,7 @@ export default function BackgroundAffirmations() {
     <>
       <Stack.Screen options={{ title: L(TEXT.title) }} />
       <Screen>
-        {!enabled ? <Text accessibilityRole="text" style={[type.body, { color: t.ink }]}>{L(TEXT.off)}</Text> : (
+        {!enabled ? <StateNote art={EmptySaved} body={L(TEXT.off)}><HomeButton /></StateNote> : (
           <>
             <Text style={[type.body, { color: t.ink }]}>{L(TEXT.intro)}</Text>
             <Toggle label={L(TEXT.on)} value={p.on} onChange={turnOn} />

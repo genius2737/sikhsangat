@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addToFavourites, checkName, cleanFav, createFolder, deleteFolder, exportFavourites, foldersOf, importFavourites, itemsIn, keepTypedFolder, kindOf, LIMITS, moveItem,
-  removeFromFavourites, renameFolder, restoreFolder, restoreItem, routeFor, searchItems, SEED_FOLDERS, sortItems, toItems,
+  removeFromFavourites, renameFolder, restoreFolder, restoreItem, routeFor, searchItems, SEED_FOLDERS, sortItems, toItems, offersRemove,
 } from './logic.ts';
 
 const base = () => cleanFav({ favorites: ['bani:2', 'ang:12', 'sakhi:s1'] });
@@ -154,4 +154,14 @@ test('a folder name typed in the save sheet is kept when the sheet closes withou
   const long = keepTypedFolder(s, item, 'x'.repeat(LIMITS.name + 1));
   assert.equal(long.error, 'long');
   assert.equal(long.slice, s);
+});
+
+test('plain Saved list: a row that cannot be opened still offers Remove, so it is never stuck there', () => {
+  // A recording the owner removed, or a key of a kind this version does not know: nothing to open.
+  assert.equal(offersRemove({}), true);
+  assert.equal(offersRemove({ open: undefined, gone: true }), true);
+  // An old Hukamnama with no day: opens today's, and offers Remove (it cannot be saved again as itself).
+  assert.equal(offersRemove({ open: () => {}, removable: true }), true);
+  // Everything else opens its screen, where it is unsaved with the heart, as before.
+  assert.equal(offersRemove({ open: () => {} }), false);
 });

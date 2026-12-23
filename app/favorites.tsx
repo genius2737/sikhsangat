@@ -18,7 +18,7 @@ import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
 import FavFolders from '@/favourites/FavFolders';
 import { useFavFolders } from '@/favourites/FavSheet';
-import { kindOf, removeFromFavourites, routeFor } from '@/favourites/logic';
+import { kindOf, offersRemove, removeFromFavourites, routeFor } from '@/favourites/logic';
 import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups, stationIds } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
@@ -73,7 +73,8 @@ export default function Favorites() {
   const regroup = useRegroup();
   const t = useTheme();
   const { state, ready, updateFav } = useApp();
-  const remove = (x: Saved) => confirmAction('Remove from Saved?', `${x.title}. ${LEGACY_NOTE}`, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
+  // The note about an old Hukamnama is said only for that row.
+  const remove = (x: Saved) => confirmAction('Remove from Saved?', x.note === LEGACY_NOTE ? `${x.title}. ${LEGACY_NOTE}` : x.title, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
   const angs = useSavedAngs(state.favorites, ready);
   const sakhis = useSakhis();
   const folders = useFavFolders();
@@ -146,12 +147,12 @@ export default function Favorites() {
     <Screen>
       {items.length === 0 && !hasQuotes ? (
         <StateNote art={EmptySaved} body="Nothing saved yet. Tap “Save” inside any reader or story.">
-          <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} />
+          {on('nitnem') ? <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} /> : null}
         </StateNote>
       ) : null}
       {groups.map((g) => (
         <Group key={g.kind} title={g.label}>
-          {g.list.map((x) => (x.removable ? (
+          {g.list.map((x) => (offersRemove(x) ? (
             // Remove sits beside the row, not inside it: a button inside the row's own button cannot be reached by a
             // screen reader (VoiceOver and TalkBack read the row as one button), and nested buttons are invalid on the web.
             <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center' }}>

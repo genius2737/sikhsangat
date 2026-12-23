@@ -35,6 +35,8 @@ export function scanText(text) {
     }
     // A plain sentence that ends a whole screen: <Screen ...>...<P>...not switched on...</P></Screen>
     if (/<Screen\b/.test(ln) && /not switched on/.test(ln) && !/<HomeButton\b|<Button\b|<StateNote\b/.test(ln)) out.push({ line: i + 1, card: ln.trim().slice(0, 120) });
+    // A bare "switched off" sentence in a Text, outside any card: <Text ...>{L(TEXT.off)}</Text>
+    else if (/<Text\b[^>]*>\s*\{\s*\w+\(\s*(?:TEXT|V|S|T)\.off\s*\)\s*\}\s*<\/Text>/.test(ln) && !/<HomeButton\b|<Button\b|<StateNote\b/.test(ln)) out.push({ line: i + 1, card: ln.trim().slice(0, 120) });
   });
   return out;
 }

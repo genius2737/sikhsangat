@@ -23,7 +23,7 @@ import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
 import { GOALS } from '@/simran/logic';
-import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
+import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont, contentRow } from '@/settings';
 import { applyAlarm, loadAlarm, testAlarm } from '@/alarm/schedule';
 import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, pickedTrack, type Alarm } from '@/alarm/logic';
 import { useAlarmChoices } from '@/alarm/choices';
@@ -273,6 +273,16 @@ function confirmResetReading(clearProgress: () => void) {
     () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), clearResume()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
 }
 
+// The server row (src/settings.ts contentRow): plain words with no server; "Checking the server…" while it asks, then
+// what it found.
+function ContentRow({ refresh, online }: { refresh: () => Promise<void>; online: boolean }) {
+  const ct = useChrome();
+  const [checking, setChecking] = useState(false);
+  const row = contentRow(!!API_URL, online, checking);
+  const ask = () => { setChecking(true); refresh().finally(() => setChecking(false)); };
+  return <ListItem icon="refresh" onPress={row.canRefresh ? ask : undefined} label={ct(row.label)} />;
+}
+
 export default function Settings() {
   const ct = useChrome();
   const lang = useChromeLang();
@@ -356,7 +366,7 @@ export default function Settings() {
       ) : null}
       <SectionTitle title={ct('Content')} />
       <ListGroup>
-        <ListItem icon="refresh" onPress={refresh} label={ct(API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.')} />
+        <ContentRow refresh={refresh} online={online} />
       </ListGroup>
       <P muted style={{ fontSize: 13, marginTop: 16 }}>{ct('Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.')}</P>
     </Screen>

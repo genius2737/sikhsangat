@@ -81,6 +81,10 @@ test('dead-end scan: a switched-off or bad-link card needs a button', () => {
   assert.equal(scanText('<StateNote body="Not available." action="All shabads" onAction={go} />').length, 0);
   assert.equal(scanText('<StateNote art={A} body="Nothing matches." />').length, 0, 'an empty search is not a dead end');
   assert.equal(scanText('// <StateNote body={T.off} />').length, 0);
+  // A bare "switched off" sentence in a Text, with no card and no button (Settings > background affirmations, 23 Dec 2026).
+  assert.equal(scanText('{!enabled ? <Text style={s}>{L(TEXT.off)}</Text> : (').length, 1);
+  assert.equal(scanText('<Screen><Text accessibilityRole="text" style={s}>{L(V.off)}</Text></Screen>').length, 1);
+  assert.equal(scanText('<Text style={s}>{L(TEXT.off)}</Text><HomeButton />').length, 0);
   const d = deadEnds();
   assert.deepEqual(d, [], d.map((x) => `${x.file}:${x.line} ${x.card}`).join('\n'));
 });

@@ -25,6 +25,9 @@ import { native, openPermission, readPermissions, permissionKeys, type PermState
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
 import { useDark } from '@/store';
+import { StateNote } from '@/page/parts';
+import { HomeButton } from '@/page/WayOn';
+import { EmptySaved } from '@/art';
 
 type SectionId = 'start' | 'lines' | 'position' | 'look' | 'interval' | 'voice' | 'mixer' | 'guide' | 'allday';
 const SECTION_IDS: SectionId[] = ['start', 'lines', 'position', 'look', 'interval', 'voice', 'mixer', 'guide', 'allday'];
@@ -82,7 +85,7 @@ export default function BackgroundVoiceSettings() {
     return (
       <>
         <Stack.Screen options={{ title: L(V.title) }} />
-        <Screen><Text accessibilityRole="text" style={[type.body, { color: t.ink }]}>{L(V.off)}</Text></Screen>
+        <Screen><StateNote art={EmptySaved} body={L(V.off)}><HomeButton /></StateNote></Screen>
       </>
     );
   }

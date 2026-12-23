@@ -1,6 +1,7 @@
 // Tests for cleaning saved settings and content. Run: npm run test:settings   (Node 22.18+ runs the .ts imports directly)
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont, cleanNumbers, cleanSettings } from './settings.ts';
+import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont, cleanNumbers, cleanSettings, contentRow } from './settings.ts';
+import { CHROME_TEXT as CHROME } from './chrome/strings.ts';
 import { mergeContent } from './contentMerge.ts';
 
 let passed = 0;
@@ -174,6 +175,28 @@ test('cleanNumbers keeps only finite numbers and does not change its input', () 
   assert.deepEqual(cleanNumbers(raw), { a: 1, e: -3 });
   assert.deepEqual(raw, copy);
   for (const bad of [null, undefined, 'x', 5, []]) assert.deepEqual(cleanNumbers(bad), {});
+});
+
+// --- Settings > Content: the server row ---
+test('content row: with no server it is plain words, not a button that does nothing', () => {
+  for (const online of [true, false]) for (const checking of [true, false]) {
+    const r = contentRow(false, online, checking);
+    assert.equal(r.canRefresh, false);
+    assert.equal(r.label, 'No server configured. Using built-in content.');
+  }
+});
+test('content row: with a server it can be tapped, and says what it found', () => {
+  assert.deepEqual(contentRow(true, true, false), { label: 'Connected. Tap to refresh.', canRefresh: true });
+  assert.deepEqual(contentRow(true, false, false), { label: 'Server unreachable. Using saved content. Tap to retry.', canRefresh: true });
+});
+test('content row: while it is asking it says so, and a second tap does not ask again', () => {
+  for (const online of [true, false]) assert.deepEqual(contentRow(true, online, true), { label: 'Checking the server…', canRefresh: false });
+});
+test('content row: every label it can show has a Punjabi and Hindi draft', () => {
+  for (const api of [true, false]) for (const online of [true, false]) for (const checking of [true, false]) {
+    const { label } = contentRow(api, online, checking);
+    assert.ok(CHROME[label]?.pa && CHROME[label]?.hi, label);
+  }
 });
 
 console.log(`${passed} settings and content tests passed`);
