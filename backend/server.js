@@ -463,6 +463,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_shabads', label: 'Feature: Shabads in Learn Harmonium (harmonium notes for about five well-known shabads, worked out from Library recordings and marked "to be checked by a teacher" until checked in the dashboard; hear the ragi sing each line, then play it; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harm_guided', label: 'Feature: Guided harmonium keyboard (Demo plays the piece first, then it is your turn; Learn lights the next key and waits; Play along at 0.25x to 1x; sargam with the Western name beside it; fit all keys or scroll; finger numbers on the alankar drills only; works offline; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harm_drone', label: 'Feature: Drone and practice in Learn Harmonium (a tanpura-style drone with a choice of Sa and volume, alankar patterns up and down at an adjustable tempo, and a microphone check of the note you sing; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_course_v2', label: 'Feature: Learn Harmonium toward kirtan (chapters H11 to H13: taal, your own Sa and singing, daily riyaz; held notes are checked; app-written tunes labelled as practice melodies; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (always on): audio and video play in our player; SikhNet Play and SikhLive.com pages list their recordings for our player; other pages in the viewer; nothing opens another site or app', type: 'select', options: ['on'] },
@@ -624,6 +625,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_harm_game',
   // On since 2026-12-22 (the guided keyboard is finished): Demo, Learn and Play along at 0.25x to 1x in Learn Harmonium.
   'feat_harm_guided',
+  // On since 2026-12-23 (feature/harm-drone, finished): Drone and practice in Learn Harmonium. Needs Learn Harmonium.
+  'feat_harm_drone',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of

@@ -51,7 +51,8 @@ function Home() {
   const { ct } = useCourseText();
   const hc = useHarmCourseToday();
   const gameOn = content.on('harm_game');
-  // The game's words live in the chrome dictionary (src/chrome/strings.ts); ct above is the course's dictionary.
+  const droneOn = content.on('harm_drone'); // Drone and practice (feat_harm_drone)
+  // The game's and the drone's words live in the chrome dictionary (src/chrome/strings.ts); ct above is the course's dictionary.
   const chromeT = useChrome();
   const shabads = useShabads();
   const title = h('Learn Harmonium');
@@ -158,6 +159,7 @@ function Home() {
         <LearnRow x={x} icon="musical-notes" title={h('Play freely')} detail={h('Keys, drone, metronome and recording')} onPress={() => router.push('/harmonium/instrument')} />
         <LearnRow x={x} icon="list" title={more ? h('Exercises and practice melodies') : h('Exercises and tunes')} detail={more ? h('{a} exercises, {b} practice melodies written for this app', { a: data.exercises.length, b: data.melodies.length }) : h('{a} exercises, {b} tunes', { a: data.exercises.length, b: data.melodies.length })} onPress={() => router.push('/harmonium/practice')} />
         {gameOn && !homeOn ? <LearnRow x={x} icon="play" title={chromeT('Falling notes')} detail={chromeT('Tap each key as its note reaches the keys')} onPress={() => router.push('/harmonium/game')} /> : null}
+        {droneOn && !homeOn ? <LearnRow x={x} icon="radio-button-on" title={chromeT('Drone and practice')} detail={chromeT('A drone in your Sa, sargam patterns and a check of your note')} onPress={() => router.push('/harmonium/drone')} /> : null}
         <LearnRow x={x} icon="book" title={h('Notation key')} detail={h('How sargam is written here')} onPress={() => router.push('/harmonium/key')} />
         <LearnRow x={x} icon="chatbubble-ellipses" title={h('Words')} detail={h('Every music word in plain English')} onPress={() => router.push('/harmonium/glossary')} />
         <LearnRow x={x} icon="barbell" title={h('Practice what I missed')} detail={missed ? h(missed === 1 ? '{n} note to practise' : '{n} notes to practise', { n: missed }) : h('Notes that needed a hint')} onPress={() => router.push('/harmonium/missed')} />
