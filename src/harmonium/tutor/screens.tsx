@@ -68,7 +68,7 @@ function TutorList() {
           <View style={{ width: `${Math.round((100 * passed) / LEVELS.length)}%`, height: 8, backgroundColor: t.accent }} />
         </View>
         <Button
-          title={finished ? 'All levels passed: play level 15 again' : curBest ? `Continue: level ${cur.n}, ${cur.title}` : `Start: level ${cur.n}, ${cur.title}`}
+          title={finished ? `All levels passed: play level ${cur.n} again` : curBest ? `Continue: level ${cur.n}, ${cur.title}` : `Start: level ${cur.n}, ${cur.title}`}
           tone="accent" icon="arrow-forward" onPress={() => router.push(playRoute(cur.id) as never)}
         />
         {practice ? <Button title="Practise my weak notes" tone="ghost" icon="barbell" onPress={() => router.push(playRoute(cur.id, true) as never)} /> : null}
@@ -250,6 +250,8 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
   const counting = !!(session && session.bpm && beat < COUNT_IN);
   const title = practice ? 'Practise weak notes' : `Level ${level.n}`;
   const nextLevel = LEVELS[level.n] ?? null;
+  // A practice round needs weak notes; once every one is played right there is nothing to start, so no Start button.
+  const canPractise = !!practiceRound(progress, level);
 
   const panel = (
     <View style={{ gap: 12 }}>
@@ -261,7 +263,9 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
           {practice ? null : <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{level.tip}</P>}
           <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{BELLOWS_WORDS}{level.bpm && !practice ? ` Four clicks first, then begin: one note on each click, at ${level.bpm} beats a minute.` : ' The tutor waits for every key. There is no hurry.'}</P>
           {!practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>To pass: {level.pass.accuracy}% of presses right{level.pass.speed ? `, about ${level.pass.speed} notes a minute` : ''}{level.pass.beat ? ', most notes on the beat' : ''}.</P> : null}
-          <Button title={practice ? 'Start practice' : 'Start'} tone="accent" icon="play" onPress={start} />
+          {practice && !canPractise
+            ? <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>No weak notes to practise now: every note you missed has since been played right.</P>
+            : <Button title={practice ? 'Start practice' : 'Start'} tone="accent" icon="play" onPress={start} />}
           <Button title="Back to the levels" tone="ghost" icon="arrow-back" onPress={() => router.replace(TUTOR_ROUTE as never)} />
         </>
       ) : null}
@@ -319,8 +323,10 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
             </View>
           ) : null}
           {!out.practice && out.verdict?.passed && nextLevel ? <Button title={`Next: level ${nextLevel.n}, ${nextLevel.title}`} tone="accent" icon="arrow-forward" onPress={() => router.replace(playRoute(nextLevel.id) as never)} /> : null}
-          <Button title={out.practice ? 'Practise again' : out.verdict?.passed ? 'Play this level again' : 'Try again'} tone={out.verdict?.passed && nextLevel ? 'ghost' : 'accent'} icon="refresh" onPress={start} />
-          {!out.practice && practiceRound(progress, level) ? <Button title="Practise my weak notes" tone="ghost" icon="barbell" onPress={() => router.replace(playRoute(level.id, true) as never)} /> : null}
+          {out.practice && !canPractise
+            ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Your weak list is clear for the levels up to this one.</P>
+            : <Button title={out.practice ? 'Practise again' : out.verdict?.passed ? 'Play this level again' : 'Try again'} tone={out.verdict?.passed && nextLevel ? 'ghost' : 'accent'} icon="refresh" onPress={start} />}
+          {!out.practice && canPractise ?<Button title="Practise my weak notes" tone="ghost" icon="barbell" onPress={() => router.replace(playRoute(level.id, true) as never)} /> : null}
           <Button title="Back to the levels" tone="ghost" icon="list" onPress={() => router.replace(TUTOR_ROUTE as never)} />
         </>
       ) : null}

@@ -1,4 +1,4 @@
-// Tests for Start here (src/harmonium/course.ts and its rules in src/harmonium/logic.ts). Run: npm run test:harmonium-tutor
+// Tests for Start here (src/harmonium/course.ts and its rules in src/harmonium/logic.ts). Run: npm run test:harmonium-start
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHAPTERS, COURSE, courseFor, GLOSSARY, PA_REVIEW, PARTS, SWARA_PA } from './course.ts';
