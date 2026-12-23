@@ -140,8 +140,10 @@ const state = (page, sel) => page.$eval(sel, (el) => ({ paused: el.paused, t: el
     ok((await state(page, '[data-ab="b2"]')).src.startsWith('blob:'), 'B plays from a local blob: address');
 
     await page.$eval('[data-ab="b2"]', (el) => el.play());
-    await wait(900);
+    // Wait until it has played past 0.3 s (up to 5 s), not a fixed 0.9 s: on a PC busy with other test runs playback
+    // started late and the check read 0.00 s. A CSP block still fails: the element errors or never moves.
     let b = await state(page, '[data-ab="b2"]');
+    for (const t0 = Date.now(); !(b.t > 0.3) && !b.err && Date.now() - t0 < 5000; b = await state(page, '[data-ab="b2"]')) await wait(100);
     ok(!b.paused && b.t > 0.3 && !b.err, `B plays under the dashboard's CSP (at ${b.t.toFixed(2)} s)`);
     await page.click('[data-swap="2"]');
     await wait(150);

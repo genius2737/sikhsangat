@@ -23,7 +23,7 @@ export default function Banis() {
   const { on } = useContent();
   const { L } = useStrings();
   const regroup = useRegroup();
-  const { folder } = useLocalSearchParams<{ folder?: string }>();
+  const { folder, q } = useLocalSearchParams<{ folder?: string; q?: string }>();
   const { data, err, retry } = useLoad(() => getBaniList(), []);
   const open = data?.folders.find((f) => f.id === folder) ?? null;
   // feat_search_scopes: every bani of the folder shown, or of all folders, once each.
@@ -38,8 +38,9 @@ export default function Banis() {
     />
   );
 
-  // feat_granths_regroup: this list is a folder of Gutkas and Pothi Sahib now; old links open it there.
-  if (regroup) return <Redirect href={{ pathname: '/granths/folder', params: { id: folder ? `b:${folder}` : 'f:banis' } } as unknown as Href} />;
+  // feat_granths_regroup: this list is a folder of Gutkas and Pothi Sahib now; old links open it there, with the words
+  // of Search's "See all in Banis" (?q=) kept for the folder's own Banis box.
+  if (regroup) return <Redirect href={{ pathname: '/granths/folder', params: { id: folder ? `b:${folder}` : 'f:banis', ...(typeof q === 'string' && q ? { q } : {}) } } as unknown as Href} />;
 
   if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
 

@@ -124,7 +124,9 @@ async function reminderStep(width, scheme, answer) {
   check(await checked() === 'false', `${tag}: the switch starts off`);
   await sw.click(); await settle(page, 500);
   check(await page.getByRole('button', { name: /Amrit Vela reminder hour, later/ }).count() === 1 && await page.getByRole('button', { name: /Nitnem hour, later/ }).count() === 1, `${tag}: both time pickers show`);
-  check(await see('needs your permission to show notifications') && await see('while this page is closed, so they show only while it is open'), `${tag}: the reason and the open-page note show`);
+  // The open-page note is webNote in src/calendar/remindStrings.ts (worded this way since 0d6c9a2). It stays true for
+  // these daily reminders: on the web they come from the open page's own clock only (src/notifications.ts), never by push.
+  check(await see('needs your permission to show notifications') && await see('cannot get reminders while this page is closed, so they show only while it is open'), `${tag}: the reason and the open-page note show`);
   check(await page.evaluate(() => window.__asked) === 0, `${tag}: the browser has not been asked yet`);
   if (answer !== 'unsupported') {
     check(await checked() === 'true', `${tag}: the switch is visibly on`);

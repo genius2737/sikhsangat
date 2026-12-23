@@ -48,7 +48,8 @@ let failed = 0, n = 0;
 const check = (cond, msg) => { n++; if (cond) console.log('ok  :', msg); else { failed++; console.error('FAIL:', msg); } };
 const json = (body) => ({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' }, body: JSON.stringify(body) });
 const HARMONIUM = 'sangat-saathi:harmonium:v1';
-// The offer's heading with feat_sync_saved_simran on (its default): src/accounts/strings.ts guestTitleMore.
+// The offer to add this phone's progress, as worded while feat_sync_saved_simran is on (its default since a162e84,
+// src/content.tsx; app/account.tsx shows S.guestTitleMore then, S.guestTitle only with the switch off).
 const OFFER = 'This phone already has progress, saved items or Simran counts';
 
 async function open(browser, { on, keys, width, scheme = 'light' }) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Browser test of job 99 (feat_inapp_external_player): outside audio plays inside our own player screen on the web build.
-//  - A SoundCloud row opens our player (title, credit, Back, Previous, Play/Pause, Next, 48 px targets) around SoundCloud's
+//  - A SoundCloud row plays on its own page (feat_inpage_play, always on); a SoundCloud address opens our player (title, credit, Back, Previous, Play/Pause, Next, 48 px targets) around SoundCloud's
 //    widget; Play shows "Playing"; Next changes the title. No popup, no tab, no move to another origin.
 //  - A track the widget refuses says "This track cannot play inside the app" with Try again; nothing leaves the app
 //    (owner, 19 Dec 2026). A SikhNet Play page is our Recordings screen (src/pageaudio), never framed.
@@ -178,9 +178,12 @@ async function main() {
         await page.getByText('Paused', { exact: true }).waitFor({ timeout: 8000 });
         stayed('controls');
       });
-      await check(`${tag}: Back leaves the player for a screen of the app`, async () => {
+      // Opened by its address (a fresh page load), the player has nothing before it in the app: Back goes Home
+      // (app/view.tsx: router.canGoBack() ? router.back() : router.replace('/')), still inside the app.
+      await check(`${tag}: Back with nothing before it in the app goes Home`, async () => {
         await page.getByRole('button', { name: 'Back' }).first().click();
-        await page.waitForURL((u) => u.origin === origin && !u.pathname.startsWith('/view'), { timeout: 10000 });
+        await page.waitForURL((u) => u.origin === origin && !/\/view/.test(u.pathname), { timeout: 10000 });
+        assert(new URL(page.url()).pathname === '/', `Back went to ${page.url()}`);
         stayed('back');
       });
       await check(`${tag}: keyboard reaches the controls`, async () => {

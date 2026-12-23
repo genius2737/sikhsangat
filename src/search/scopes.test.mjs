@@ -156,4 +156,17 @@ test('chip labels are plain words: no "Other", "Screens" or bare letter codes (r
   assert.match(sec, /s\.trimmed \? `\$\{SS\.openIn\[lang\]\}/);
 });
 
+test('Banis with the regroup on: "See all in Banis" keeps its words and the folder has the Banis box (testsred, 23 Dec 2026)', () => {
+  // /granths/banis redirects to the Banis folder when feat_granths_regroup is on (its default); the words came along
+  // in ?q= and the box was gone, so the Banis section of Search led to a list that ignored them.
+  assert.equal(SCOPES.find((s) => s.id === 'banis').href, '/granths/banis');
+  const banis = read('../../app/granths/banis.tsx');
+  assert.match(banis, /pathname: '\/granths\/folder', params: \{ id: folder \? `b:\$\{folder\}` : 'f:banis', \.\.\.\(typeof q === 'string' && q \? \{ q \} : \{\}\) \}/);
+  const folder = read('../../app/granths/folder.tsx');
+  assert.match(folder, /const isBanis = \(id: string\) => id === 'f:banis' \|\| id\.startsWith\('b:'\);/);
+  assert.match(folder, /const scoped = useScopeQuery\('banis'\);/, 'the same words as the Banis box everywhere else (?q= fills it)');
+  assert.match(folder, /<ScopedBox scope="banis"/);
+  assert.match(folder, /filterRows\(banisBox \? banisUnder\(tree, id\) : all, q, textOf\)/, 'every bani under the folder, not only its sub-folder names');
+});
+
 console.log(`${passed} search scope tests passed`);

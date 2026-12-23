@@ -29,7 +29,13 @@ function runOtherTests() {
   return failed.length > 0;
 }
 (async () => {
-  await waitUp(base);
+  // Wait for the server to answer, not a fixed 1.2 s: a busy PC starts it later. A cold start measured 6 s on an idle
+  // PC and passed 15 s while other test runs shared the machine, so wait up to 60 s. Stop at once if the server exits,
+  // and say why it never answered (its own output) instead of a bare "fetch failed".
+  let exited = null; srv.on('exit', (code) => { exited = code; });
+  let up = false;
+  for (const t0 = Date.now(); !up && exited === null && Date.now() - t0 < 60000;) { try { await fetch(base + '/api/content'); up = true; } catch { await new Promise((r) => setTimeout(r, 200)); } }
+  if (!up) throw new Error(`the server on port ${port} never answered (${exited === null ? 'still starting after 60 s' : 'it exited with code ' + exited}). Its output:\n${logs}`);
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'on' && r.j.config.feat_speeches === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
   ok(r.j.config.accent === '#E3C06E', 'default accent is the design soft gold');
   const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names', 'gurmukhi', 'listen', 'radio', 'library'], defOff = ['calendar', 'games', 'familytree'];

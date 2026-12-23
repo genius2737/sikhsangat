@@ -45,8 +45,9 @@ export function ReviewNote({ compact }: { compact?: boolean }) {
 export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessage: (m: string) => void }) {
   const { isOn, toggle } = useEventReminders();
   const { on: featureOn } = useContent();
-  if (featureOn('reminders_fix')) return null; // feat_reminders_fix: reminders are made with the Remind me button and listed under My reminders
+  // Every hook before the early return: the switch can change while this row is on screen (the server's config arrives).
   const [busy, setBusy] = useState(false);
+  if (featureOn('reminders_fix')) return null; // feat_reminders_fix: reminders are made with the Remind me button and listed under My reminders
   const on = isOn(event.id);
   const change = async (want: boolean) => {
     setBusy(true);

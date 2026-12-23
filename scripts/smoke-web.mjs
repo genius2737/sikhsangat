@@ -188,6 +188,9 @@ async function keyboardCheck(browser, origin) {
 // ---------- the bottom tabs at every width ----------
 // From 768 px React Navigation puts a tab's label beside its icon unless the label is told to sit below it. Each tab keeps
 // its label inside itself, under the icon, with a tap area of at least 48 px (job 71: the tab bar no longer has a highlight pill).
+// From 1024 px (WIDE_MIN_WIDTH in src/layout.ts, feat_desktop_menu, on by default) the side menu stands in for the bar,
+// which is hidden on purpose (app/(tabs)/_layout.tsx, 21 Dec 2026): there the menu is checked instead, with the same rules.
+const SIDE_MENU_FROM = 1024;
 async function tabBarCheck(browser, origin) {
   const problems = [];
   for (const width of [360, 768, 1366]) {
@@ -199,7 +202,7 @@ async function tabBarCheck(browser, origin) {
       await page.waitForTimeout(SETTLE_MS);
       // From 1024 px the side menu stands in place of the bottom bar (feat_desktop_menu): the same places, 48 px tall, each
       // with its icon, and the bar not shown.
-      if (width >= 1024) {
+      if (width >= SIDE_MENU_FROM) {
         const menu = await page.$$eval('[role="navigation"] a, [role="navigation"] [role="link"]', (links) => links.map((l) => {
           const name = l.getAttribute('aria-label') || l.textContent;
           if (l.getBoundingClientRect().height < 48) return { name, fault: name + ' is ' + Math.round(l.getBoundingClientRect().height) + ' px tall' };
@@ -340,7 +343,7 @@ async function main() {
     }
     const tabs = await tabBarCheck(browser, origin);
     if (tabs.length) { failures.push({ route: 'bottom tabs', problems: tabs }); console.log('FAIL: bottom tabs'); tabs.forEach((p) => console.log(`        ${p}`)); }
-    else console.log('ok  : bottom tabs keep a label under each icon, 48 px tall, phone to desktop');
+    else console.log('ok  : bottom tabs keep a label under each icon, 48 px tall, phone to tablet; the side menu stands in from 1024 px');
     const kb = await keyboardCheck(browser, origin);
     if (kb.length) { failures.push({ route: 'in-app keyboard', problems: kb }); console.log('FAIL: in-app keyboard (feat_keyboard on)'); kb.forEach((p) => console.log(`        ${p}`)); }
     else console.log('ok  : in-app keyboard (feat_keyboard on)');
