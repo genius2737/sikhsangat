@@ -82,6 +82,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app. | ਇੱਥੇ ਸਭ ਕੁਝ ਖੁੱਲ੍ਹਾ ਹੈ, ਤੁਸੀਂ ਭਾਵੇਂ ਕਿਸੇ ਵੀ ਸਬਕ ਉੱਤੇ ਹੋਵੋ। ਸਾਰੇ ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ ਇਸ ਐਪ ਲਈ ਲਿਖੀਆਂ ਗਈਆਂ ਹਨ। | यहाँ सब कुछ खुला है, आप चाहे किसी भी पाठ पर हों। सभी अभ्यास और धुनें इस ऐप के लिए लिखी गई हैं। |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | {title}, lesson {lesson}. {state} | {title}, ਸਬਕ {lesson}। {state} | {title}, पाठ {lesson}। {state} |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Nothing in this group yet. | ਇਸ ਹਿੱਸੇ ਵਿੱਚ ਹਾਲੇ ਕੁਝ ਨਹੀਂ। | इस समूह में अभी कुछ नहीं। |
+| app/harmonium/play.tsx (one piece) (NEW DRAFT) | Practice | ਅਭਿਆਸ | अभ्यास |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Waiting | ਉਡੀਕ | प्रतीक्षा |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Slow | ਹੌਲੀ | धीमा |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | {label} mode | {label} ਢੰਗ | {label} तरीका |
@@ -162,6 +163,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Checked by {name} | {name} ਨੇ ਜਾਂਚਿਆ | {name} ने जाँचा |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | a teacher | ਉਸਤਾਦ | उस्ताद |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Worked out from a recording, to be checked by a teacher | ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਕੱਢਿਆ, ਉਸਤਾਦ ਵੱਲੋਂ ਜਾਂਚ ਬਾਕੀ | एक रिकॉर्डिंग से निकाला, उस्ताद द्वारा जाँच बाकी |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Start here | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ | यहाँ से शुरू करें |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | This step is not available. | ਇਹ ਕਦਮ ਮੌਜੂਦ ਨਹੀਂ ਹੈ। | यह कदम उपलब्ध नहीं है। |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Step {n} | ਕਦਮ {n} | कदम {n} |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Step {n} opens when the steps before it are done. They go in order, one at a time. | ਕਦਮ {n} ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਉਸ ਤੋਂ ਪਹਿਲਾਂ ਦੇ ਕਦਮ ਪੂਰੇ ਹੋ ਜਾਣ। ਇਹ ਤਰਤੀਬ ਨਾਲ, ਇੱਕ-ਇੱਕ ਕਰਕੇ ਚੱਲਦੇ ਹਨ। | कदम {n} तब खुलता है जब उससे पहले के कदम पूरे हो जाएँ। ये क्रम से, एक-एक करके चलते हैं। |
@@ -183,6 +185,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | All steps done: back to Start here | ਸਾਰੇ ਕਦਮ ਪੂਰੇ: ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਤੇ ਵਾਪਸ | सभी कदम पूरे: यहाँ से शुरू करें पर वापस |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Repeat this step | ਇਹ ਕਦਮ ਦੁਹਰਾਓ | यह कदम दोहराएँ |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Learn Harmonium is not switched on yet. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | हारमोनियम सीखें अभी चालू नहीं है। |
+| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Sargam | ਸਰਗਮ | सरगम |
+| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Western | ਪੱਛਮੀ | पश्चिमी |
+| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | None | ਕੋਈ ਨਹੀਂ | कोई नहीं |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Key names | ਕੁੰਜੀਆਂ ਦੇ ਨਾਂ | कुंजियों के नाम |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Key names: {name} | ਕੁੰਜੀਆਂ ਦੇ ਨਾਂ: {name} | कुंजियों के नाम: {name} |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Sa (scale) | ਸਾ (ਸਕੇਲ) | सा (स्केल) |
@@ -263,6 +268,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | Show settings and lesson | ਸੈਟਿੰਗਾਂ ਅਤੇ ਸਬਕ ਦਿਖਾਓ | सेटिंग्स और पाठ दिखाएँ |
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone. | ਹਾਰਮੋਨੀਅਮ ਪਾਸੇ ਵੱਲ ਵੱਜਦਾ ਹੈ, ਤਾਂ ਜੋ ਹਰ ਕੁੰਜੀ ਦਬਾਉਣ ਲਈ ਕਾਫ਼ੀ ਚੌੜੀ ਹੋਵੇ। ਜੇ ਇਹ ਨਾ ਘੁੰਮੇ, ਤਾਂ ਵੇਖੋ ਕਿ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਘੁੰਮਾਉਣਾ ਬੰਦ ਤਾਂ ਨਹੀਂ। | हारमोनियम आड़ा बजता है, ताकि हर कुंजी दबाने लायक चौड़ी हो। अगर यह न घूमे, तो देखें कि आपके फ़ोन में रोटेशन बंद तो नहीं। |
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | Harmonium keyboard, three octaves. Touch keys to play; several at once is fine. | ਹਾਰਮੋਨੀਅਮ ਦਾ ਕੀ-ਬੋਰਡ, ਤਿੰਨ ਸਪਤਕ। ਵਜਾਉਣ ਲਈ ਕੁੰਜੀਆਂ ਛੂਹੋ; ਇੱਕੋ ਵੇਲੇ ਕਈ ਵੀ ਠੀਕ ਹਨ। | हारमोनियम का कीबोर्ड, तीन सप्तक। बजाने के लिए कुंजियाँ छुएँ; एक साथ कई भी ठीक हैं। |
+| src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | Middle | ਵਿਚਕਾਰਲਾ | बीच का |
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | Show the {name} octave | {name} ਸਪਤਕ ਦਿਖਾਓ | {name} सप्तक दिखाएँ |
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | This is the next note. Finger {n} | ਇਹ ਅਗਲਾ ਸੁਰ ਹੈ। ਉਂਗਲ {n} | यह अगला सुर है। उँगली {n} |
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | This is the next note | ਇਹ ਅਗਲਾ ਸੁਰ ਹੈ | यह अगला सुर है |
@@ -410,7 +416,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (989)
+## B. English written straight into a screen, with no Punjabi or Hindi (855)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -711,158 +717,24 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/learn/games.tsx:450 | title | Next |
 | src/learn/screens.tsx:18 | body | Learn Gurmukhi / Punjabi is not switched on yet. |
 
-### Learn Harmonium (another worker's part: listed only) (195)
+### Learn Harmonium (another worker's part: listed only) (61)
 
 | Where | Kind | English |
 |---|---|---|
-| app/harmonium/glossary.tsx:30 | title | Words in plain English |
-| app/harmonium/glossary.tsx:31 | text | Every music word used in Start here, in the order you meet it. |
-| app/harmonium/glossary.tsx:42 | text | The seven notes |
-| app/harmonium/index.tsx:153 | title | Try again |
 | app/harmonium/index.tsx:159 | title | Harmonium tutor |
 | app/harmonium/index.tsx:159 | detail | 15 levels: the next key glows, with your accuracy and speed |
-| app/harmonium/instrument.tsx:102 | title | Harmonium |
-| app/harmonium/instrument.tsx:111 | text | Record (on this phone only) |
-| app/harmonium/instrument.tsx:113 | text | Records the keys you press and their timing, not the microphone. Recordings stay on this phone and are never uploaded. Delete them any time. |
-| app/harmonium/instrument.tsx:117 | title | Stop and save |
-| app/harmonium/instrument.tsx:130 | accessibilityLabel | ${playing === r.id ? 'Stop' : 'Play'} ${r.name} |
-| app/harmonium/instrument.tsx:131 | label | Delete |
-| app/harmonium/instrument.tsx:131 | accessibilityLabel | Delete ${r.name} |
-| app/harmonium/instrument.tsx:138 | title | Delete |
-| app/harmonium/instrument.tsx:139 | title | Keep |
-| app/harmonium/instrument.tsx:145 | text | Delete all recordings |
-| app/harmonium/key.tsx:24 | title | Notation key |
-| app/harmonium/key.tsx:25 | text | This is the simple way sargam is written in Sangat Saathi. On the keys and in the lessons, komal notes are underlined, tivra Ma has a small line above, and a dot above or below a note means the high or low octave. |
-| app/harmonium/key.tsx:26 | text | Signs |
-| app/harmonium/key.tsx:29 | accessibilityLabel | ${k.sign.replace(/'/g, ' apostrophe').replace(/,/g, ' comma')}: ${k.meaning} |
-| app/harmonium/key.tsx:36 | text | The twelve notes from Sa |
-| app/harmonium/key.tsx:48 | text | Example |
-| app/harmonium/key.tsx:52 | text | Sa, Re, Ga held for two beats, Ma for two beats, Pa, a rest, low Ni, Sa and high Sa. |
-| app/harmonium/lesson.tsx:30 | body | This lesson is not available. |
-| app/harmonium/lesson.tsx:30 | title | Lesson |
-| app/harmonium/lesson.tsx:35 | body | This practice opens when you reach ${cn} in Start here. Earlier chapters always stay open. |
-| app/harmonium/lesson.tsx:55 | text | Three chords to try |
-| app/harmonium/lesson.tsx:62 | text | Open the notation key |
-| app/harmonium/lesson.tsx:65 | title | Play freely and record |
-| app/harmonium/lesson.tsx:76 | text | Extra practice |
-| app/harmonium/lesson.tsx:83 | title | Start here: step ${COURSE.indexOf(resume) + 1}, ${resume.title} |
-| app/harmonium/lesson.tsx:102 | label | ${p.title}. ${p.kind === 'melody' ? (more ? 'Practice melody' : 'Tune') : 'Exercise'}. ${ps?.passed ? 'Played through.' : 'Not played yet.'} |
-| app/harmonium/missed.tsx:60 | title | Practice what I missed |
-| app/harmonium/missed.tsx:61 | text | Practice what I missed |
-| app/harmonium/missed.tsx:62 | text | Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list. |
-| app/harmonium/missed.tsx:69 | text | Notes |
-| app/harmonium/missed.tsx:71 | title | Practise these notes |
-| app/harmonium/missed.tsx:76 | text | Steps to try again |
-| app/harmonium/missed.tsx:81 | accessibilityLabel | Step ${idx + 1}, ${COURSE[idx].title}. Try it again. |
-| app/harmonium/missed.tsx:88 | text | A step leaves this list when you play it through with no slips. |
-| app/harmonium/missed.tsx:93 | text | Clear this list? Your Start here progress is kept. |
-| app/harmonium/missed.tsx:95 | title | Clear |
-| app/harmonium/missed.tsx:96 | title | Keep it |
-| app/harmonium/missed.tsx:101 | text | Clear this list |
-| app/harmonium/missed.tsx:108 | text | Nothing to practise right now. |
-| app/harmonium/missed.tsx:109 | text | When a note needs a hint in Start here, it is saved here so you can come back to it. |
-| app/harmonium/missed.tsx:110 | title | Back |
-| app/harmonium/missed.tsx:119 | title | Practise again |
-| app/harmonium/missed.tsx:120 | title | Back to the list |
-| app/harmonium/missed.tsx:130 | title | Stop |
-| app/harmonium/play.tsx:39 | title | Practice |
-| app/harmonium/play.tsx:40 | body | Opening the shabad |
-| app/harmonium/play.tsx:40 | body | This piece is not available. |
-| app/harmonium/play.tsx:165 | label | Listen |
-| app/harmonium/play.tsx:165 | label | Waiting |
-| app/harmonium/play.tsx:165 | label | Slow |
-| app/harmonium/play.tsx:216 | title | Play again |
-| app/harmonium/play.tsx:217 | title | Back to ${chapterName(lesson.code, hideDev)} |
-| app/harmonium/play.tsx:218 | title | Back to the shabad |
-| app/harmonium/practice.tsx:14 | title | Tunes |
-| app/harmonium/practice.tsx:15 | title | Alankars |
-| app/harmonium/practice.tsx:16 | title | Fingers and scales |
-| app/harmonium/practice.tsx:17 | title | Reading and rhythm |
-| app/harmonium/practice.tsx:18 | title | Komal and tivra |
-| app/harmonium/practice.tsx:19 | title | Singing and chords |
-| app/harmonium/practice.tsx:34 | title | Practice melodies |
-| app/harmonium/practice.tsx:52 | label | ${p.title}, lesson ${p.lesson}. ${done ? 'Played through.' : ''} |
-| app/harmonium/practice.tsx:57 | text | Nothing in this group yet. |
-| app/harmonium/shabad.tsx:31 | title | Shabad |
-| app/harmonium/shabad.tsx:32 | body | Opening the shabad |
-| app/harmonium/shabad.tsx:32 | body | This shabad is not available any more. |
-| app/harmonium/shabad.tsx:32 | action | All shabads |
-| app/harmonium/shabad.tsx:51 | title | Shabad |
-| app/harmonium/shabad.tsx:67 | title | Set my Sa to ${ragiSa?.name ?? l.sa.name} |
-| app/harmonium/shabad.tsx:70 | title | Practise the whole shabad |
-| app/harmonium/shabad.tsx:73 | text | Line by line |
-| app/harmonium/shabad.tsx:74 | text | Hear the ragi sing a line, then practise it. The rahao is the line the ragi comes back to. |
-| app/harmonium/shabad.tsx:75 | text | Offline: hearing the ragi needs the internet. Practising works offline. |
-| app/harmonium/shabad.tsx:87 | accessibilityLabel | Played through |
-| app/harmonium/shabad.tsx:93 | text | The ragi sings this line a little differently each time, so these notes are less sure. |
-| app/harmonium/shabad.tsx:100 | title | Practise this line |
-| app/harmonium/shabad.tsx:100 | accessibilityLabel | Practise line ${i + 1} |
-| app/harmonium/shabad.tsx:103 | text | The recording could not be played just now. Check the internet and try again. |
-| app/harmonium/shabad.tsx:106 | text | No notes for this line: the singing was not clear enough in this recording to work them out. |
-| app/harmonium/shabad.tsx:114 | text | How the notes are written |
-| app/harmonium/shabads.tsx:29 | title | Shabads |
-| app/harmonium/shabads.tsx:30 | body | Shabads in Learn Harmonium are not switched on. |
-| app/harmonium/shabads.tsx:31 | body | Looking for shabads with notes |
-| app/harmonium/shabads.tsx:45 | text | Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys. |
-| app/harmonium/shabads.tsx:46 | text | The app worked these notes out from the ragi's singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it. |
-| app/harmonium/shabads.tsx:47 | text | Offline: showing the shabads saved on this phone. Hearing the ragi needs the internet. |
-| app/harmonium/shabads.tsx:56 | accessibilityLabel | ${l.title}. ${meta}. ${l.checked ? 'Checked by a teacher.' : 'To be checked by a teacher.'} |
-| app/harmonium/step.tsx:35 | title | Start here |
-| app/harmonium/step.tsx:36 | body | This step is not available. |
-| app/harmonium/step.tsx:36 | title | Start here |
-| app/harmonium/step.tsx:41 | title | Step ${i + 1} |
-| app/harmonium/step.tsx:45 | title | Go to step ${COURSE.indexOf(next) + 1}: ${next.title} |
-| app/harmonium/step.tsx:189 | label | Back |
-| app/harmonium/step.tsx:190 | label | Repeat |
-| app/harmonium/step.tsx:190 | accessibilityLabel | Repeat this step from the start |
-| app/harmonium/step.tsx:191 | label | Quick reminder |
-| app/harmonium/step.tsx:196 | title | Words in this step |
-| app/harmonium/step.tsx:205 | title | New words |
-| app/harmonium/step.tsx:222 | title | Now you try |
-| app/harmonium/step.tsx:227 | text | Now you try |
-| app/harmonium/step.tsx:253 | title | Next: step ${n + 1}, ${next.title} |
-| app/harmonium/step.tsx:253 | title | All steps done: back to Start here |
-| app/harmonium/step.tsx:254 | title | Repeat this step |
-| app/harmonium/step.tsx:255 | title | Practice what I missed |
-| app/harmonium/step.tsx:265 | title | Step ${n} |
-| app/harmonium/step.tsx:266 | title | Step ${n} |
-| src/harmonium/coachUi.tsx:132 | text | Listen to me (optional) |
-| src/harmonium/coachUi.tsx:136 | title | Listen to me |
-| src/harmonium/coachUi.tsx:141 | text | This uses the phone's microphone to hear the note you sing or play. It listens only while Listen to me is on. Everything happens on this phone: nothing is recorded, saved or sent anywhere. |
-| src/harmonium/coachUi.tsx:143 | title | Allow the microphone |
-| src/harmonium/coachUi.tsx:144 | title | Not now |
-| src/harmonium/coachUi.tsx:148 | text | Asking for the microphone... |
-| src/harmonium/coachUi.tsx:155 | title | Close |
-| src/harmonium/coachUi.tsx:166 | text | Tip: turn the drone off and hold each note steady. Nothing is recorded. |
-| src/harmonium/coachUi.tsx:167 | title | Stop listening |
-| src/harmonium/components.tsx:22 | body | Learn Harmonium is not switched on yet. |
-| src/harmonium/components.tsx:39 | text | Key names |
-| src/harmonium/components.tsx:41 | accessibilityLabel | Key names: ${l.label} |
-| src/harmonium/components.tsx:62 | text | Sa (scale) |
-| src/harmonium/components.tsx:65 | accessibilityLabel | Sa sounds at |
-| src/harmonium/components.tsx:69 | text | Choose the Sa that suits your voice. The keys stay the same. |
-| src/harmonium/components.tsx:129 | label | Pump mode |
-| src/harmonium/components.tsx:129 | detail | Air runs out slowly; drag the bellows back and forth to keep playing |
-| src/harmonium/components.tsx:142 | text | Drone |
-| src/harmonium/components.tsx:144 | accessibilityLabel | Sa drone ${s.droneSa ? 'on' : 'off'} |
-| src/harmonium/components.tsx:145 | accessibilityLabel | Pa drone ${s.dronePa ? 'on' : 'off'} |
-| src/harmonium/components.tsx:147 | accessibilityLabel | Drone softer |
-| src/harmonium/components.tsx:148 | accessibilityLabel | Drone louder |
-| src/harmonium/components.tsx:184 | text | Metronome |
-| src/harmonium/components.tsx:186 | accessibilityLabel | Slower |
-| src/harmonium/components.tsx:187 | accessibilityLabel | Tempo |
-| src/harmonium/components.tsx:193 | accessibilityLabel | Faster |
-| src/harmonium/components.tsx:201 | accessibilityLabel | ${tt.name}, ${tt.beats} beats |
-| src/harmonium/components.tsx:224 | accessibilityLabel | Beat ${b.n}${b.sam ? ', sam' : ''}: ${b.action === 'clap' ? 'clap' : b.action === 'wave' ? 'wave' : 'tap'} |
-| src/harmonium/components.tsx:244 | accessibilityLabel | Notation: ${events.map(eventSpoken).join(', ')} |
-| src/harmonium/GameBoard.tsx:35 | accessibilityLabel | Falling notes. Tap each key as its note reaches the keys. |
-| src/harmonium/Keyboard.tsx:148 | accessibilityLabel | Show the ${label.toLowerCase()} octave |
-| src/harmonium/Keyboard.tsx:239 | accessibilityLabel | Move along the keyboard |
-| src/harmonium/screens.tsx:175 | text | Turn your phone sideways |
-| src/harmonium/screens.tsx:176 | text | The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone. |
-| src/harmonium/screens.tsx:180 | title | Full screen, sideways |
-| src/harmonium/screens.tsx:181 | title | Play upright anyway |
-| src/harmonium/screens.tsx:182 | title | Back |
+| app/harmonium/key.tsx:31 | accessibilityLabel | ${k.sign.replace(/'/g, ' apostrophe').replace(/,/g, ' comma')}: ${k.meaning} |
+| app/harmonium/play.tsx:168 | label | Listen |
+| app/harmonium/play.tsx:168 | label | Waiting |
+| app/harmonium/play.tsx:168 | label | Slow |
+| app/harmonium/practice.tsx:15 | title | Tunes |
+| app/harmonium/practice.tsx:16 | title | Alankars |
+| app/harmonium/practice.tsx:17 | title | Fingers and scales |
+| app/harmonium/practice.tsx:18 | title | Reading and rhythm |
+| app/harmonium/practice.tsx:19 | title | Komal and tivra |
+| app/harmonium/practice.tsx:20 | title | Singing and chords |
+| app/harmonium/practice.tsx:36 | title | Practice melodies |
+| app/harmonium/step.tsx:271 | title | Step ${n} |
 | src/harmonium/tutor.tsx:149 | accessibilityLabel | ${label}${g ? ', glowing: tap it' : d ? ', found' : ''} |
 | src/harmonium/tutor.tsx:203 | accessibilityLabel | Bellows pad. Stroke ${Math.min(count + 1, total)} of ${total}. Slide across to pump. |
 | src/harmonium/tutor.tsx:266 | accessibilityLabel | Beat ${i + 1}: ${BEAT_LABEL[b].toLowerCase()}${i === 0 ? ', the sam' : ''}${done ? ', done' : glow ? ', next' : ''} |

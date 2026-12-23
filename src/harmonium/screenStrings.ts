@@ -300,6 +300,9 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
     where: 'src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation)',
     text: {
       'Learn Harmonium is not switched on yet.': { pa: 'ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'हारमोनियम सीखें अभी चालू नहीं है।' },
+      'Sargam': { pa: 'ਸਰਗਮ', hi: 'सरगम' },
+      'Western': { pa: 'ਪੱਛਮੀ', hi: 'पश्चिमी' },
+      'None': { pa: 'ਕੋਈ ਨਹੀਂ', hi: 'कोई नहीं' },
       'Key names': { pa: 'ਕੁੰਜੀਆਂ ਦੇ ਨਾਂ', hi: 'कुंजियों के नाम' },
       'Key names: {name}': { pa: 'ਕੁੰਜੀਆਂ ਦੇ ਨਾਂ: {name}', hi: 'कुंजियों के नाम: {name}' },
       'Sa (scale)': { pa: 'ਸਾ (ਸਕੇਲ)', hi: 'सा (स्केल)' },
@@ -414,6 +417,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
         pa: 'ਹਾਰਮੋਨੀਅਮ ਦਾ ਕੀ-ਬੋਰਡ, ਤਿੰਨ ਸਪਤਕ। ਵਜਾਉਣ ਲਈ ਕੁੰਜੀਆਂ ਛੂਹੋ; ਇੱਕੋ ਵੇਲੇ ਕਈ ਵੀ ਠੀਕ ਹਨ।',
         hi: 'हारमोनियम का कीबोर्ड, तीन सप्तक। बजाने के लिए कुंजियाँ छुएँ; एक साथ कई भी ठीक हैं।',
       },
+      'Middle': { pa: 'ਵਿਚਕਾਰਲਾ', hi: 'बीच का' },
       'Show the {name} octave': { pa: '{name} ਸਪਤਕ ਦਿਖਾਓ', hi: '{name} सप्तक दिखाएँ' },
       'This is the next note. Finger {n}': { pa: 'ਇਹ ਅਗਲਾ ਸੁਰ ਹੈ। ਉਂਗਲ {n}', hi: 'यह अगला सुर है। उँगली {n}' },
       'This is the next note': { pa: 'ਇਹ ਅਗਲਾ ਸੁਰ ਹੈ', hi: 'यह अगला सुर है' },

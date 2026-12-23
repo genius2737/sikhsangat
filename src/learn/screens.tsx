@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, raised, Screen, SwitchKnob, type } from '@/ui';
+import { MIN_TOUCH, raised, Screen, SwitchKnob, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -67,8 +67,8 @@ export function SwitchRow({ label, detail, value, onChange, x }: { label: string
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}
     >
       <View style={{ flex: 1 }}>
-        <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * x.textScale }]}>{label}</Text>
-        {detail ? <Text style={[type.small, { color: look.sub, fontSize: 14 * x.textScale, lineHeight: 20 * x.textScale }]}>{detail}</Text> : null}
+        <Text style={[typo('bodyStrong', label, 15 * x.textScale), { color: t.ink }]}>{label}</Text>
+        {detail ? <Text style={[typo('small', detail, 14 * x.textScale, 20 * x.textScale), { color: look.sub }]}>{detail}</Text> : null}
       </View>
       <SwitchKnob value={value} />
     </Pressable>

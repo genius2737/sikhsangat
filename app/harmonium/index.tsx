@@ -150,7 +150,7 @@ function Home() {
           <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{shabadsOn
             ? (shabads.state === 'offline' ? h('After H13 come real shabads, line by line. They cannot be reached right now. Connect to the internet, then tap Try again.') : h('After H13 come real shabads, line by line, with notes worked out from recordings in the Library. They appear here once the first recordings have been worked out. Until then, keep up the daily riyaz in H13 and listen closely to kirtan.'))
             : h("After H13 come real shabads, one at a time: the raag's notes, the rahao line, then the other lines, in their taal. Until they are added, keep up the daily riyaz in H13 and listen closely to kirtan.")}</P>
-          {shabadsOn && shabads.state === 'offline' ? <Button title="Try again" icon="refresh" tone="ghost" onPress={shabads.retry} /> : null}
+          {shabadsOn && shabads.state === 'offline' ? <Button title={chromeT('Try again')} icon="refresh" tone="ghost" onPress={shabads.retry} /> : null}
         </View>
       ) : null}
 
