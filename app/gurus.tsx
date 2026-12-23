@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ListGroup, ListItem, P, Screen, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, P, Screen, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { ArchCrown } from '@/art';
 import { useGurus } from '@/gurus/hooks';
 import { ID, arrange, useMoreTree } from '@/structure/more';
@@ -18,11 +19,13 @@ import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
 
 // Behind feat_gurus, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function GurusGated() {
-  return <FeatureGate flag="gurus" title="The Gurus"><Gurus /></FeatureGate>;
+  const ct = useChrome();
+  return <FeatureGate flag="gurus" title={ct('The Gurus')}><Gurus /></FeatureGate>;
 }
 
 function Gurus() {
   const t = useTheme();
+  const ct = useChrome();
   // feat_admin_tree_more: without the Gurus hidden in the App structure editor. Each keeps his own number (1 to 10).
   const every = useGurus();
   const more = useMoreTree();
@@ -34,8 +37,8 @@ function Gurus() {
     <Screen>
       <Stack.Screen options={{ title: '' }} />
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
-      <Text accessibilityRole="header" style={[type.display, { color: t.ink, textAlign: 'center' }]}>The Ten Gurus</Text>
-      <Text style={[type.body, { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>Ten lives, one light, passed from Guru to Guru.</Text>
+      <Text accessibilityRole="header" style={[typo('display', ct('The Ten Gurus')), { color: t.ink, textAlign: 'center' }]}>{ct('The Ten Gurus')}</Text>
+      <Text style={[typo('body', ct('Ten lives, one light, passed from Guru to Guru.')), { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>{ct('Ten lives, one light, passed from Guru to Guru.')}</Text>
       {/* feat_gurus_layout (off by default): the timeline in a card with a key, and the Gurus in one raised card. */}
       {cards ? (
         <View>
@@ -62,7 +65,7 @@ function Gurus() {
         ); })}
       </View>
       </>)}
-      {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>No Gurus to show yet.</P> : null}
+      {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>{ct('No Gurus to show yet.')}</P> : null}
       {/* The rest of Sikh history (the Gurus' family, early Gursikhs, chronology, the Bhagats, Sikh life) is in the Sikh History folder
           (feat_history; app/history.tsx), which opens this screen for the Gurus: one Gurus history, not two. */}
       {on('history') ? (
