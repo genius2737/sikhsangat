@@ -2,7 +2,7 @@
 // the other settings and applied at once. The Gurbani size control is Settings' own, passed in as `gurbani`.
 import React from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
-import { Button, ListGroup, MIN_TOUCH, P, Pill, Row, SectionTitle, SwitchRow, type, useTheme } from '@/ui';
+import { Button, ListGroup, MIN_TOUCH, P, Pill, Row, SectionTitle, SwitchRow, type, useTheme, typo } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -69,7 +69,7 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
       {/* Easy Home (the owner's switch) has its own short page, so there is nothing to arrange then. */}
       {on('easy_mode') ? null : (
         <>
-          <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginBottom: 4 }]}>{ct('Home page sections')}</Text>
+          <Text accessibilityRole="header" style={[typo('label', ct('Home page sections')), { color: t.ink, marginBottom: 4 }]}>{ct('Home page sections')}</Text>
           <P muted style={{ fontSize: 14, marginBottom: 8 }}>{ct('Choose what Home shows, and in what order.')}</P>
           <ListGroup>
             {listed.map((id, i) => {

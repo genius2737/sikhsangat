@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArchGrid, ArchTile, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme, typo } from '@/ui';
 import { NitnemHero, NitnemRow } from '@/nitnem/PolishRows';
 import { decorative } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
@@ -64,7 +64,7 @@ function Nitnem() {
         {FILTERS.map((f) => <Pill key={f} label={ct(f)} active={filter === f} onPress={() => setFilter(f)} />)}
       </ScrollRow>
       {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label={ct('My Nitnem recordings')} icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
-      {polish ? null : <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{ct('Read today: {count} of {total}', { count: doneCount, total: NITNEM.length })}</Text>}
+      {polish ? null : <Text style={[typo('label', ct('Read today: {count} of {total}', { count: doneCount, total: NITNEM.length })), { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{ct('Read today: {count} of {total}', { count: doneCount, total: NITNEM.length })}</Text>}
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
           <SectionTitle title={ct(when)} mark={WHEN_ICON[when]} />

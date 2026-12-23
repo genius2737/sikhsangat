@@ -146,6 +146,10 @@ export function calmList(items: Item[], calm: boolean): { items: Item[]; hidden:
 }
 
 // The list as the person chose it: their topics and sources, and the one topic picked at the top (or all).
+// The chosen topic, only while the list still offers it. When the server's topics change (Sikh news switched on or off,
+// so the five categories replace the four topics) a topic chosen before would show an empty list with no tab lit.
+export const shownTopic = (topic: string | null, topics: Topic[]): string | null => (topic && topics.some((x) => x.id === topic) ? topic : null);
+
 export function visibleItems(items: Item[], prefs: Prefs, topic: string | null): Item[] {
   return items.filter((i) => !prefs.hiddenSources.includes(i.source) && !prefs.hiddenTopics.includes(i.topic) && (!topic || i.topic === topic));
 }

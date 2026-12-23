@@ -92,3 +92,8 @@
 "Search banis, sakhis, names…","ਬਾਣੀ, ਸਾਖੀ, ਨਾਮ ਖੋਜੋ…","बाणी, साखी, नाम खोजें…","Search box placeholder, shortened to fit a phone (round 3)"
 "The line moves with the audio (an estimate)","ਪੰਕਤੀ ਆਡੀਓ ਦੇ ਨਾਲ ਚੱਲਦੀ ਹੈ (ਅੰਦਾਜ਼ਾ)","पंक्ति ऑडियो के साथ चलती है (अनुमान)","Today's Hukamnama: audio playing without line timings (round 3)"
 "Worked out from how far the audio has played, so it can be a line or two out","ਆਡੀਓ ਕਿੰਨੀ ਚੱਲੀ ਹੈ, ਉਸ ਤੋਂ ਅੰਦਾਜ਼ਾ; ਇੱਕ-ਦੋ ਪੰਕਤੀਆਂ ਦਾ ਫ਼ਰਕ ਹੋ ਸਕਦਾ ਹੈ","ऑडियो कितना चला है, उससे अनुमान; एक-दो पंक्तियों का फ़र्क हो सकता है","Today's Hukamnama: hint under the line above (round 3)"
+"Start meditating","ਸਿਮਰਨ ਸ਼ੁਰੂ ਕਰੋ","सिमरन शुरू करें","Simran tab: the timer button (feat_chrome_i18n safety pass)"
+"Continue meditating","ਸਿਮਰਨ ਜਾਰੀ ਰੱਖੋ","सिमरन जारी रखें","Simran tab: the timer button"
+"Pause","ਰੋਕੋ","रोकें","Simran tab: the timer button"
+"Loading","ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ","खुल रहा है","Home, Today block: while the Hukamnama first line loads (same words as Loading…)"
+"Open to read it","ਪੜ੍ਹਨ ਲਈ ਖੋਲ੍ਹੋ","पढ़ने के लिए खोलें","Home, Today block: when the first line could not be loaded"

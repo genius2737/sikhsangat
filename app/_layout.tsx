@@ -39,6 +39,8 @@ import { ReminderEngine } from '@/calendar/ReminderEngine';
 import { installCsp } from '@/links/csp';
 import { menuShown, normalOrientation, pageFrame } from '@/layout';
 import { SideNav } from '@/chrome/SideNav';
+import { useChromeLang } from '@/chrome/useChrome';
+import { chromeFace } from '@/chrome/strings';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
@@ -78,6 +80,8 @@ function Shell() {
   // Gurbani alarm (feat_kirtan_alarm): reschedules the saved alarm; while the switch is off nothing is scheduled.
   // The notification's words follow the app language (src/alarm/strings.ts), so it is scheduled again when that changes.
   const { on } = useContent();
+  // Screen titles in Hindi (feat_chrome_i18n) take a face that draws Devanagari (chromeFace).
+  const chromeLang = useChromeLang();
   const alarmWords = useAlarmText();
   // A boolean, not `on` itself: `on` changes with every content refresh, and the alarm must not be re-made each time.
   const alarmOn = on('kirtan_alarm');
@@ -120,7 +124,7 @@ function Shell() {
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
           animation: stackAnimation(still),
-          headerTitleStyle: { fontFamily: fonts.serif, fontSize: 19 * Math.min(display.appText, 1.3) },
+          headerTitleStyle: { fontFamily: chromeFace(chromeLang, fonts.serif, fonts.devanagariSerif), fontSize: 19 * Math.min(display.appText, 1.3) },
           headerBackButtonDisplayMode: 'minimal',
           // A83-001: our own back arrow, 48 x 48 px (the library's is 30 x 30). Only when there is a screen to go back to.
           headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack /> : null),

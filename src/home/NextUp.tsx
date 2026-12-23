@@ -2,7 +2,7 @@
 import React, { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { type, useTheme } from '@/ui';
+import { type, useTheme, typo } from '@/ui';
 import { useContent } from '@/content';
 import { CategoryDot, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
@@ -34,7 +34,7 @@ export default function NextUp({ always = false }: { always?: boolean }) {
   const day = lang === 'en' ? formatDate(date) : date.toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long' });
   return (
     <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${e.category}, ${day}${e.needsReview ? ', day to be confirmed with your Gurdwara' : e.checked ? '' : ', date to be verified'}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
-      <Text style={[type.small, { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
+      <Text style={[typo('small', ct('Next up, {when}', { when })), { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
       <Text style={[type.heading, { color: t.ink }]}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <CategoryDot event={e} />

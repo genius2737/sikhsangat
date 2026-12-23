@@ -3978,17 +3978,19 @@ async function showReviewQueue() {
 
 // ---------- Cannot play inside (owner v5, part 1.4) ----------
 // Every media source the app cannot play inside itself, with the reason. None of them is ever opened outside the app.
-// Titles in Punjabi and Hindi (feat_titles_i18n): the name of a track, album, folder, ragi, raag or category in each language.
-// A title typed here is shown as written. Where none is typed the app shows a machine suggestion, flagged for a native reader.
+// Titles in Punjabi and Hindi (feat_titles_i18n): the name of a track, album or ragi in each language (the kinds the app
+// shows; the server sends only those and refuses a new title of another kind).
+// A title typed here is shown as written. Where none is typed the public app shows the title as it came; the preview
+// build (REVIEW_BUILD=1) shows a machine suggestion, flagged for a native reader.
 async function showTitles() {
   current = '_titles'; mark('_titles');
   const q = { kind: '', q: '' };
   const load = async () => api('GET', '/admin/titles?kind=' + encodeURIComponent(q.kind) + '&q=' + encodeURIComponent(q.q));
   let d; try { d = await load(); } catch (e) { return pageError(e, showTitles); }
-  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub">${d.total} titles typed. Leave a language empty to use the machine suggestion, which the app shows marked for a native reader. Gurbani text is never changed here.</div></div></div>
+  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub">${d.total} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here.</div></div></div>
     <div class="card section"><h2>Add or change a title</h2>
       <label for="tiKind">Kind</label><select id="tiKind">${d.kinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select>
-      <label for="tiId">Id (the track id, or the exact album, folder, ragi or raag name)</label><input id="tiId" maxlength="160">
+      <label for="tiId">Id: for a track its id; for an album its exact name as the app shows it; for a ragi the name in small letters with dashes (bhai-harjinder-singh-sri-nagar-wale), as in the address of the ragi's page</label><input id="tiId" maxlength="160">
       <label for="tiEn">English</label><input id="tiEn" maxlength="160">
       <label for="tiPa">Punjabi (Gurmukhi)</label><input id="tiPa" maxlength="160" lang="pa">
       <label for="tiHi">Hindi (Devanagari)</label><input id="tiHi" maxlength="160" lang="hi">

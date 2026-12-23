@@ -136,8 +136,8 @@ function Guru() {
       ) : null}
       {days.length ? (
         <View style={{ marginTop: 28 }}>
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>{ct('Gurpurabs')}</Text>
-          <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>{ct('Dates from the Calendar. Tap one to open that day.')}</Text>
+          <Text accessibilityRole="header" style={[typo('title', ct('Gurpurabs')), { color: t.ink, marginBottom: 4 }]}>{ct('Gurpurabs')}</Text>
+          <Text style={[typo('small', ct('Dates from the Calendar. Tap one to open that day.')), { color: t.sub, marginBottom: 4 }]}>{ct('Dates from the Calendar. Tap one to open that day.')}</Text>
           {days.map((d) => {
             const e = d.event;
             const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
@@ -157,7 +157,7 @@ function Guru() {
       ) : null}
       {gurdwaras.length ? (
         <View style={{ marginTop: 28 }}>
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>{ct('Historical Gurdwaras')}</Text>
+          <Text accessibilityRole="header" style={[typo('title', ct('Historical Gurdwaras')), { color: t.ink, marginBottom: 4 }]}>{ct('Historical Gurdwaras')}</Text>
           {gurdwaras.map((p) => (
             <EntryRow key={p.id} label={`${p.name}, ${p.place}, ${p.country}. Open its history`}
               onPress={() => router.push({ pathname: '/historic-gurdwaras', params: { open: p.id } })}>

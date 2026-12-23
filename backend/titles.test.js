@@ -72,4 +72,27 @@ test('the public map holds only entries with a Punjabi or Hindi title', () => {
   assert.deepStrictEqual(Object.keys(T.publicMap(m).entries), ['track:b']);
 });
 
+test('the public map says machine: true only when asked (the preview server), never otherwise', () => {
+  const m = T.setTitle(empty(), { kind: 'track', id: 'b', pa: 'ਬ' });
+  assert.strictEqual(T.publicMap(m).machine, undefined);
+  assert.strictEqual(T.publicMap(m, { machine: false }).machine, undefined);
+  assert.strictEqual(T.publicMap(m, { machine: true }).machine, true);
+  assert.deepStrictEqual(T.publicMap(m, { machine: true }).entries, T.publicMap(m).entries);
+  assert.strictEqual(T.showsMachine(T.publicMap(m)), false);
+  assert.strictEqual(T.showsMachine(T.publicMap(m, { machine: true })), true);
+  // server.js asks for it from review.reviewServer() (REVIEW_BUILD=1) only.
+  const src = require('fs').readFileSync(require('path').join(__dirname, 'server.js'), 'utf8');
+  assert.ok(src.includes('titles.publicMap(titleMap(), { machine: review.reviewServer() })'), 'GET /api/titles: machine only on the preview server');
+});
+
+test('the dashboard saves titles only for the kinds the app shows (track, album, ragi); an old one of another kind can be cleared', () => {
+  assert.deepStrictEqual(T.SHOWN_KINDS, ['track', 'album', 'ragi']);
+  assert.ok(T.SHOWN_KINDS.every((k) => T.KINDS.includes(k)));
+  for (const kind of ['folder', 'raag', 'category']) assert.throws(() => T.ownerChange(empty(), { kind, id: 'x', pa: 'ਬ' }), (e) => e.field === 'kind' && /track, an album or a ragi/.test(e.message));
+  for (const kind of T.SHOWN_KINDS) assert.deepStrictEqual(T.ownerChange(empty(), { kind, id: 'x', hi: 'ब' }).entries, { [kind + ':x']: { hi: 'ब' } });
+  const old = T.cleanMap({ entries: { 'raag:Asa': { pa: 'ਆਸਾ', hi: 'आसा' } } });
+  assert.deepStrictEqual(T.ownerChange(old, { kind: 'raag', id: 'Asa', pa: null, hi: '' }).entries, {});
+  assert.throws(() => T.ownerChange(empty(), { kind: 'nope', id: 'x', pa: 'ਬ' }), (e) => e.field === 'kind', 'an unknown kind is still refused by setTitle');
+});
+
 console.log(`${n} passed`);

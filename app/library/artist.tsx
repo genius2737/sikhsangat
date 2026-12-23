@@ -10,6 +10,7 @@ import { ragiAddress, type RagiShown } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, LoadState, frame, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
+import { useTitles } from '@/titles/useTitles';
 
 export default function Artist() {
   const t = useTheme();
@@ -18,6 +19,13 @@ export default function Artist() {
   const { artist = '', name = '', heading = '' } = useLocalSearchParams<{ artist: string; name?: string; heading?: string }>();
   const albums = useAlbums(String(artist), String(heading));
   const title = String(artist) === UNKNOWN_ARTIST_ID ? UNKNOWN_ARTIST : albums.data.artist || String(name) || 'Artist';
+  // Titles in the chosen language (feat_titles_i18n): the ragi's and each album's name as the owner typed it.
+  const { tt, flag } = useTitles();
+  const known = String(artist) !== UNKNOWN_ARTIST_ID;
+  const shownName = known ? tt('ragi', String(artist), title) : title;
+  const nameNote = known ? flag('ragi', String(artist), title) : '';
+  const albumName = (n: string) => (n ? tt('album', n, albumLabel(n)) : albumLabel(n));
+  const albumNote = (n: string) => (n ? flag('album', n, albumLabel(n)) : '');
   const rows = albums.data.albums;
   const total = rows.reduce((n, a) => n + a.count, 0);
   const scoped = useScoped(`albums:${artist}`, rows, TEXT_OF.album);
@@ -38,12 +46,13 @@ export default function Artist() {
             <Pressable
               onPress={() => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, album: a.name, heading: String(heading) } })}
               accessibilityRole="button"
-              accessibilityLabel={`${albumLabel(a.name)}, ${plural(a.count, 'track')}`}
+              accessibilityLabel={`${albumName(a.name)}, ${plural(a.count, 'track')}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <Icon name="albums-outline" size={22} color={t.icon} />
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[typo('bodyStrong', albumLabel(a.name)), { color: t.ink }]}>{albumLabel(a.name)}</Text>
+                <Text numberOfLines={2} style={[typo('bodyStrong', albumName(a.name)), { color: t.ink }]}>{albumName(a.name)}</Text>
+                {albumNote(a.name) ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{albumNote(a.name)}</Text> : null}
                 <Text style={[type.small, { color: t.sub }]}>{plural(a.count, 'track')}</Text>
               </View>
               <Icon name="chevron-forward" size={18} color={t.sub} />
@@ -52,7 +61,8 @@ export default function Artist() {
         )}
         ListHeaderComponent={
           <LibraryHeader ragiPage={ragiPage}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title}</Text>
+            <Text accessibilityRole="header" style={[typo('title', shownName), { color: t.ink }]}>{shownName}</Text>
+            {nameNote ? <Text style={[type.small, { color: t.sub }]}>{nameNote}</Text> : null}
             {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.sub }}>{albums.data.gurmukhi}</Text> : null}
             {albums.load === 'ready' ? (
               <>
@@ -65,7 +75,7 @@ export default function Artist() {
                     <Pressable
                       onPress={openAll}
                       accessibilityRole="button"
-                      accessibilityLabel={`All tracks by ${title}, ${plural(total, 'track')}`}
+                      accessibilityLabel={`All tracks by ${shownName}, ${plural(total, 'track')}`}
                       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
                     >
                       <Icon name="list" size={22} color={t.icon} />

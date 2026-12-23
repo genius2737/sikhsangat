@@ -5,7 +5,8 @@
 // Rules:
 //  - A title typed by the owner (admin dashboard) is always shown as written and is never replaced.
 //  - When the owner has not typed one, the Roman title is turned into Gurmukhi or Devanagari by the keyboard's phonetic
-//    rules. That is a "machine suggestion": it is flagged everywhere it can be seen and listed for a native reader.
+//    rules. That is a "machine suggestion": it is flagged everywhere it can be seen and listed for a native reader. The
+//    public app does not show it (publicMap's `machine`): only the preview build does, flagged, so it can be checked.
 //  - BaniDB text is never a title here and is never changed. Only names that the app or the owner supplies are mapped.
 //  - Search matches the English, Punjabi and Hindi spellings (the owner's, and the machine suggestions) at once.
 (function (root, factory) {
@@ -15,12 +16,17 @@
     module.exports.KINDS = T.KINDS; module.exports.LANGS = T.LANGS; module.exports.LIMIT = T.LIMIT; module.exports.entryKey = T.entryKey;
     module.exports.cleanMap = T.cleanMap; module.exports.setTitle = T.setTitle; module.exports.suggest = T.suggest; module.exports.pick = T.pick;
     module.exports.matches = T.matches; module.exports.publicMap = T.publicMap; module.exports.parseKey = T.parseKey; module.exports.spellings = T.spellings;
+    module.exports.showsMachine = T.showsMachine; module.exports.SHOWN_KINDS = T.SHOWN_KINDS; module.exports.ownerChange = T.ownerChange;
   } else root.SSTitles = factory(root.SSKeyboard);
 }(typeof self !== 'undefined' ? self : this, function (K) {
   'use strict';
 
   const FORMAT = 'sangat-saathi-title-map';
   const KINDS = ['track', 'album', 'folder', 'ragi', 'raag', 'category'];
+  // The kinds the app shows a title for (track rows, the players, the ragi list and page, the album rows and page). The
+  // dashboard offers only these, and saving another kind is refused, so the owner never types a title nobody sees.
+  // A title kept for another kind (from before) stays in the file and is not shown.
+  const SHOWN_KINDS = ['track', 'album', 'ragi'];
   const LANGS = ['en', 'pa', 'hi'];
   const LIMIT = { title: 160, id: 160, entries: 60000 };
   const GURMUKHI = /[਀-੿]/;
@@ -90,6 +96,15 @@
     return { format: FORMAT, entries };
   }
 
+  // A change typed in the dashboard: like setTitle, but a new title for a kind the app does not show (SHOWN_KINDS) is
+  // refused, so it cannot sit unseen. Clearing an old title of such a kind is still allowed.
+  function ownerChange(map, change) {
+    const kind = String(change && change.kind || '');
+    const typed = LANGS.some((l) => change && Object.prototype.hasOwnProperty.call(change, l) && squash(change[l]));
+    if (KINDS.includes(kind) && !SHOWN_KINDS.includes(kind) && typed) throw fieldError('kind', 'The app shows titles only for a track, an album or a ragi; this kind is not shown yet');
+    return setTitle(map, change);
+  }
+
   // Machine suggestion for a Roman title. Always flagged; never saved as an owner title.
   function suggest(roman, lang) {
     const r = squash(roman);
@@ -125,15 +140,19 @@
     return words.every((w) => hay.includes(w));
   }
 
-  // What the app may fetch: only entries that have a Punjabi or Hindi title.
-  function publicMap(map) {
+  // What the app may fetch: only entries that have a Punjabi or Hindi title. `machine: true` (only from the preview
+  // server, REVIEW_BUILD=1) lets the app show machine suggestions, flagged, so they can be read on a phone; the public
+  // app never shows one, because the phonetic rules misspell many names (Sahib, Bhai).
+  function publicMap(map, opts) {
     const entries = {};
     for (const k of Object.keys(map.entries)) {
       const e = map.entries[k];
       if (e.pa || e.hi) entries[k] = e;
     }
-    return { format: FORMAT, entries };
+    return opts && opts.machine ? { format: FORMAT, entries, machine: true } : { format: FORMAT, entries };
   }
+  // The app's side of the same rule: may this answer's machine suggestions be shown?
+  const showsMachine = (raw) => !!(raw && typeof raw === 'object' && raw.machine === true);
 
-  return { FORMAT, KINDS, LANGS, LIMIT, entryKey, parseKey, cleanMap, setTitle, suggest, pick, spellings, matches, publicMap };
+  return { FORMAT, KINDS, SHOWN_KINDS, LANGS, LIMIT, entryKey, parseKey, cleanMap, setTitle, ownerChange, suggest, pick, spellings, matches, publicMap, showsMachine };
 }));

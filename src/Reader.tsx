@@ -495,7 +495,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       </ScrollView>
       {copied ? (
         <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
-          <Text style={[type.label, { color: t.onNavy }]}>{ct('Verse copied')}</Text>
+          <Text style={[typo('label', ct('Verse copied')), { color: t.onNavy }]}>{ct('Verse copied')}</Text>
         </View>
       ) : null}
       {followAsked || fa.mode === 'wordsync' ? <FollowBar fa={fa} /> : null}

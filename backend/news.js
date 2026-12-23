@@ -329,7 +329,8 @@ function routes(deps) {
   const newsOn = () => deps.config().feat_news === 'on';
   const sikhOn = () => newsOn() && deps.config().feat_sikh_news === 'on';
   // Whether a headline may show. Off: everything passes (News as before). On: only Sikh news, then no repeats of one story.
-  const rel = (i) => { const st = settings(); return sikh.relevance(i, { trusted: !!(byId.get(i.source) || {}).trusted, allow: st.allow, deny: st.deny }); };
+  // `st`: the settings already read for this list, so a list of 400 headlines reads news-settings.json once, not 400 times.
+  const rel = (i, st = settings()) => sikh.relevance(i, { trusted: !!(byId.get(i.source) || {}).trusted, allow: st.allow, deny: st.deny });
   const alertsOn = () => newsOn() && deps.config().feat_news_alerts === 'on';
   const channels = () => delivery.channels();
   const canDeliver = () => { const c = channels(); return c.expo || c.web; };
@@ -403,7 +404,8 @@ function routes(deps) {
   async function findAlerts() {
     if (!key) return;
     const t = now();
-    const todo = items.filter((i) => !checked[i.id] && t - i.published < FRESH_MS && sourceOn(i.source) && (!sikhOn() || rel(i).pass)).sort((a, b) => a.published - b.published);
+    const st = settings(), sk = sikhOn(), srcOn = (id) => st.sources[id] !== false;
+    const todo = items.filter((i) => !checked[i.id] && t - i.published < FRESH_MS && srcOn(i.source) && (!sk || rel(i, st).pass)).sort((a, b) => a.published - b.published);
     for (let n = 0; n < MAX_CALLS_PER_POLL && todo.length; n++) {
       const batch = todo.splice(0, BATCH);
       const openEvents = alerts.filter((a) => ['waiting', 'pending', 'approved', 'sent'].includes(a.status) && t - a.createdAt < WAIT_MS)
@@ -524,7 +526,7 @@ function routes(deps) {
 
   // ---------- views ----------
   const publicItem = (i) => ({ id: i.id, title: i.title, snippet: i.snippet, link: i.link, source: i.source, sourceName: sourceName(i.source), published: new Date(i.published).toISOString(), topic: i.topic });
-  const publicSources = () => sources.filter((s) => sourceOn(s.id)).map((s) => ({ id: s.id, name: s.name, lang: s.lang, site: s.site, official: !!s.official }));
+  const publicSources = (st = settings()) => sources.filter((s) => st.sources[s.id] !== false).map((s) => ({ id: s.id, name: s.name, lang: s.lang, site: s.site, official: !!s.official }));
   const adminAlert = (a) => ({ ...a, sourceName: sourceName(a.source), categoryLabel: CATEGORY_LABEL[a.category] || a.category, papers: papers(a).map(sourceName), official: isOfficial(a),
     items: a.items.map((i) => ({ ...i, sourceName: sourceName(i.source) })), createdAt: new Date(a.createdAt).toISOString(), sendAt: a.sendAt ? new Date(a.sendAt).toISOString() : '', sentAt: a.sentAt ? new Date(a.sentAt).toISOString() : '' });
 
@@ -601,16 +603,18 @@ function routes(deps) {
     const head = { 'Cache-Control': 'no-store' };
     if (!newsOn()) return deps.send(res, 404, { error: 'News is turned off' }, head);
     if (!parts[2] && req.method === 'GET') {
-      const on = new Set(publicSources().map((s) => s.id)), hidden = new Set(settings().hidden);
+      const st = settings();
+      const shownSources = publicSources(st);
+      const on = new Set(shownSources.map((s) => s.id)), hidden = new Set(st.hidden);
       const c = channels(), aOn = alertsOn() && canDeliver();
       const fetched = Math.max(0, ...Object.values(feedState).map((s) => s.lastOk || 0));
       const sk = sikhOn();
-      let list = [...own.filter((i) => !hidden.has(i.id)).map(publicOwn), ...items.filter((i) => on.has(i.source) && !hidden.has(i.id) && (!sk || rel(i).pass)).map(publicItem)]
+      let list = [...own.filter((i) => !hidden.has(i.id)).map(publicOwn), ...items.filter((i) => on.has(i.source) && !hidden.has(i.id) && (!sk || rel(i, st).pass)).map(publicItem)]
         .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
       // Sikh News: each headline gets one of five categories, and one story told by two papers shows once.
       if (sk) list = sikh.dedupe(list.map((i) => ({ ...i, topic: i.own ? sikh.categoryOfTopic(i.topic) : sikh.categoryOf(`${i.title} ${i.snippet}`) })));
       return deps.send(res, 200, {
-        sources: publicSources(), topics: sk ? sikh.CATEGORIES : TOPICS, gallery: gallery.length, sikh: sk,
+        sources: shownSources, topics: sk ? sikh.CATEGORIES : TOPICS, gallery: gallery.length, sikh: sk,
         items: list.slice(0, PUBLIC_ITEMS),
         fetchedAt: fetched ? new Date(fetched).toISOString() : '',
         alerts: { on: aOn, expo: aOn && c.expo, web: aOn && c.web, vapidKey: aOn && c.web ? delivery.vapidPublicKey() : '', perDay: MAX_PER_DAY },
@@ -672,7 +676,7 @@ function routes(deps) {
       sikh: { on: sikhOn(), allow: s.allow, deny: s.deny, categories: sikh.CATEGORIES, maxTerms: sikh.MAX_TERMS, maxCustom: MAX_CUSTOM },
       alerts: alerts.slice().reverse().slice(0, 100).map(adminAlert),
       audit: audit.slice().reverse().slice(0, 200).map((e) => ({ ...e, at: new Date(e.at).toISOString() })),
-      headlines: items.slice(0, 60).map((i) => { const r = rel(i); return { ...publicItem(i), hidden: s.hidden.includes(i.id), sikhPass: r.pass, sikhWhy: r.reason, category: sikh.categoryOf(`${i.title} ${i.snippet}`) }; }),
+      headlines: items.slice(0, 60).map((i) => { const r = rel(i, s); return { ...publicItem(i), hidden: s.hidden.includes(i.id), sikhPass: r.pass, sikhWhy: r.reason, category: sikh.categoryOf(`${i.title} ${i.snippet}`) }; }),
       own: own.map((i) => ({ ...publicOwn(i), hidden: s.hidden.includes(i.id) })),
       gallery: gallery.map(publicPhoto), galleryLimits: { maxBytes: MAX_PHOTO_BYTES, max: MAX_PHOTOS, types: Object.keys(PHOTO_TYPES) },
     };

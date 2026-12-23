@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { Button, GText, MIN_TOUCH, ProgressBar, radius, raised, type, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, ProgressBar, radius, raised, type, useTheme, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 
 export function NitnemHero({ title, count, total, onStart }: { title: string; count: number; total: number; onStart: () => void }) {
@@ -12,8 +12,8 @@ export function NitnemHero({ title, count, total, onStart }: { title: string; co
   return (
     <View style={{ backgroundColor: t.navy, borderRadius: radius.card, padding: 20, gap: 14, marginTop: 8 }}>
       <View>
-        <Text accessibilityRole="header" style={[type.title, { color: t.onNavy }]}>{title}</Text>
-        <Text style={[type.label, { color: t.onNavySub, marginTop: 4 }]}>{ct('Read today: {count} of {total}', { count, total })}</Text>
+        <Text accessibilityRole="header" style={[typo('title', title), { color: t.onNavy }]}>{title}</Text>
+        <Text style={[typo('label', ct('Read today: {count} of {total}', { count, total })), { color: t.onNavySub, marginTop: 4 }]}>{ct('Read today: {count} of {total}', { count, total })}</Text>
       </View>
       <Button title={ct(count > 0 && count < total ? 'Continue' : 'Start')} tone="accent" icon="arrow-forward" onPress={onStart} />
     </View>
@@ -36,10 +36,10 @@ export function NitnemRow({ n, gurmukhi, title, status, progress, onPress }: { n
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         {gurmukhi ? <GText size={20}>{gurmukhi}</GText> : null}
-        {title ? <Text style={[type.body, { color: t.sub }]}>{title}</Text> : null}
+        {title ? <Text style={[typo('body', title), { color: t.sub }]}>{title}</Text> : null}
         {progress > 0 ? <View style={{ marginTop: 4 }}><ProgressBar value={progress} /></View> : null}
       </View>
-      <Text style={[type.label, { color: t.ink }]}>{status || ct('Read')}</Text>
+      <Text style={[typo('label', status || ct('Read')), { color: t.ink }]}>{status || ct('Read')}</Text>
       <Icon name="chevron-forward" size={18} color={t.sub} />
     </Pressable>
   );

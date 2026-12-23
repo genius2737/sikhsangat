@@ -54,6 +54,18 @@ test('visibleItems: the person\'s topics and sources, and the one topic picked',
   assert.deepEqual(L.visibleItems(v.items, L.DEFAULT_PREFS, 'punjab').map((i) => i.id), ['b']);
 });
 
+test('shownTopic: a topic picked before the topics changed (Sikh news on or off) falls back to All', () => {
+  const four = [{ id: 'punjab', label: 'Punjab' }, { id: 'panth', label: 'Panth' }];
+  const five = [{ id: 'sikh-news', label: 'Sikh news' }, { id: 'gurdwara', label: 'Gurdwara and SGPC' }];
+  assert.equal(L.shownTopic('panth', four), 'panth');
+  assert.equal(L.shownTopic('panth', five), null);
+  assert.equal(L.shownTopic(null, five), null);
+  assert.equal(L.shownTopic('gurdwara', five), 'gurdwara');
+  const src = readFileSync(new URL('../../app/news.tsx', import.meta.url), 'utf8');
+  assert.match(src, /const topic = shownTopic\(chosen, topics\);/, 'the screen filters by the topic it still offers');
+  assert.match(src, /value=\{topic \?\? ''\}/, 'the lit tab is the topic it filters by');
+});
+
 test('calmKind: Sikh community news over party politics, from words in the headline (sample titles)', () => {
   const community = ['Nagar kirtan marks Gurpurab in Surrey', 'Langar seva at Gurdwara feeds flood-hit families', 'Prakash Purab samagam at Takht Sri Patna Sahib',
     'Chief Minister joins langar seva on Gurpurab', 'Sikh youth camp teaches gatka and dastar', 'Sad news: elderly sewadar passes away',
@@ -189,5 +201,11 @@ test('Sikh news (feat_sikh_news): the flag, the offline cache and the Read full 
   assert.equal(L.TEXT.readFull, 'Read full story');
   const screen = read('../../app/news.tsx');
   assert.ok(screen.includes('T.readFull') && screen.includes('news.sikh') && screen.includes('CACHE_KEY') && screen.includes('T.offlineNote'), 'the screen shows the label, and the saved list with a note when offline');
+});
+test('a Punjabi or Hindi headline keeps room for its vowel signs (docs/DESIGN-RULES.md)', () => {
+  const screen = read('../../app/news.tsx');
+  // The 18 px headline used to set 26 for every headline that was not Gurmukhi, so a Hindi one lost typo()'s 1.7.
+  assert.ok(screen.includes('lineHeight: g ? GURMUKHI_LINE(18) : latinText(i.title) ? 26 : HINDI_LINE_18'), 'Gurmukhi, Latin and Hindi each get their line height');
+  assert.ok(/const HINDI_LINE_18 = Math\.round\(18 \* 1\.7\)/.test(screen));
 });
 console.log(`\nnews (app): ${n} passed`);

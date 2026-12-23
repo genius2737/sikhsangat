@@ -65,7 +65,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
         </Pressable>
       }
     >
-      <Text style={[type.small, { color: t.sub }]}>{ct(playingNow ? 'Now playing' : 'Continue listening')}</Text>
+      <Text style={[typo('small', ct(playingNow ? 'Now playing' : 'Continue listening')), { color: t.sub }]}>{ct(playingNow ? 'Now playing' : 'Continue listening')}</Text>
       <Text numberOfLines={2} style={[typo('heading', item.title), { color: t.ink }]}>{item.title}</Text>
       <Text numberOfLines={1} style={[typo('small', subtitle(item)), { color: t.sub }]}>{from > 0 && !playingNow ? `${resume && resume.dur > 0 ? ct('From {time} of {length}', { time: clock(from), length: clock(resume.dur) }) : ct('From {time}', { time: clock(from) })} · ` : ''}{subtitle(item)}</Text>
     </HomeRow>

@@ -8,13 +8,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, type, typo, useTheme } from '@/ui';
+import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, latinText, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
+import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, shownTopic, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
 import { SearchBox } from '@/library/components';
@@ -23,6 +23,9 @@ import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { HomeButton } from '@/page/WayOn';
+
+// A Hindi headline at 18 px keeps typo()'s Devanagari room (1.7) for its vowel signs, as a Gurmukhi one keeps GURMUKHI_LINE.
+const HINDI_LINE_18 = Math.round(18 * 1.7);
 
 async function load(): Promise<News | null> {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
@@ -38,7 +41,7 @@ export default function NewsScreen() {
   const [news, setNews] = useState<News | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
-  const [topic, setTopic] = useState<string | null>(null);
+  const [chosen, setTopic] = useState<string | null>(null);
   const [showChoices, setShowChoices] = useState(false);
   const [alertNote, setAlertNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -100,10 +103,12 @@ export default function NewsScreen() {
 
   const search = scopes || on(LIST_SEARCH_FLAG);
   const q = scopes ? find.q : typed;
+  const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
+  // A topic picked before the server's topics changed (Sikh news switched on or off) falls back to All.
+  const topic = shownTopic(chosen, topics);
   const calm = calmList(news ? visibleItems(news.items, prefs, topic) : [], prefs.calm);
   const visible = calm.items;
   const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
-  const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
   const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
 
   return (
@@ -176,7 +181,7 @@ export default function NewsScreen() {
                 return (
                   <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={i.own ? T.opensOwn : news.sikh ? T.readFullHint(i.sourceName) : T.opensSite(i.sourceName)}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 6, paddingVertical: 16, backgroundColor: pressed ? t.sand : 'transparent' })}>
-                    <Text style={[typo('heading', i.title), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : 26 }]}>{i.title}</Text>
+                    <Text style={[typo('heading', i.title), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : latinText(i.title) ? 26 : HINDI_LINE_18 }]}>{i.title}</Text>
                     {i.snippet ? <Text numberOfLines={2} style={[typo('small', i.snippet), { color: t.sub, marginTop: 4 }]}>{i.snippet}</Text> : null}
                     <Text style={[type.small, { color: t.icon, marginTop: 6, fontFamily: fonts.medium }]}>{[i.sourceName, when].filter(Boolean).join(' · ')}</Text>
                     {news.sikh ? <Text style={[type.small, { color: t.ink, marginTop: 6, fontFamily: fonts.bold }]}>{T.readFull}</Text> : null}

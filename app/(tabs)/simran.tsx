@@ -39,6 +39,7 @@ function Simran() {
   const reached = count >= goal;
   const week = history(state.simran, state.simranGoals, goal, today);
   const days = streak(state.simran, state.simranGoals, goal, today);
+  const streakLine = days === 0 ? ct('Reach your goal today to start a streak.') : ct(days === 1 ? 'Streak: {n} day at goal' : 'Streak: {n} days at goal', { n: days });
   const breathing = state.settings.simranBreath && !reducedMotion;
 
   const { width, height, fontScale } = useWindowDimensions();
@@ -82,7 +83,7 @@ function Simran() {
 
   return (
     <Screen style={[column, { alignItems: 'center' }]} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
-      <Text style={[type.body, { color: t.sub }]}>
+      <Text style={[typo('body', ct("Today's goal: {goal}", { goal })), { color: t.sub }]}>
         {ct("Today's goal: {goal}", { goal })}{days > 0 && !points ? `  ·  ${ct('{n} day streak', { n: days })}` : ''}
       </Text>
 
@@ -96,7 +97,7 @@ function Simran() {
       >
         <SimranSky progress={goal > 0 ? count / goal : 0} breathe={breathing} style={{ width: sky }} />
         <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.serif, fontSize: 68, lineHeight: 84, color: t.ink }}>{count}</Text>
-        <Text style={[type.label, { color: t.sub }]}>{ct('tap to count')}</Text>
+        <Text style={[typo('label', ct('tap to count')), { color: t.sub }]}>{ct('tap to count')}</Text>
       </Pressable>
 
       <NoteLine note={state.settings.simranNote} editing={editingNote} setEditing={setEditingNote} onSave={(s) => setSetting('simranNote', s)} />
@@ -107,7 +108,7 @@ function Simran() {
           {reached ? (
             <Animated.Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, textAlign: 'center', opacity: fade }]}>{ct('Goal reached. Waheguru.')}</Animated.Text>
           ) : (
-            <Text style={[type.body, { color: t.sub, textAlign: 'center' }]}>{ct('{n} to go', { n: goal - count })}</Text>
+            <Text style={[typo('body', ct('{n} to go', { n: goal - count })), { color: t.sub, textAlign: 'center' }]}>{ct('{n} to go', { n: goal - count })}</Text>
           )}
         </View>
       </View>
@@ -119,7 +120,7 @@ function Simran() {
       </Row>
       {confirmReset ? (
         <View accessibilityLiveRegion="polite" style={{ width: '100%', maxWidth: 320, alignItems: 'center', padding: 16, borderRadius: radius.card, backgroundColor: t.sand, marginTop: 12 }}>
-          <Text style={[type.body, { color: t.ink, textAlign: 'center', marginBottom: 12 }]}>{ct("Reset today's count of {count} to 0?", { count })}</Text>
+          <Text style={[typo('body', ct("Reset today's count of {count} to 0?", { count })), { color: t.ink, textAlign: 'center', marginBottom: 12 }]}>{ct("Reset today's count of {count} to 0?", { count })}</Text>
           <Row style={{ justifyContent: 'center' }}>
             <Pill label={ct('Cancel')} onPress={() => setConfirmReset(false)} />
             <Button title={ct('Reset')} onPress={() => { resetSimranToday(); if (points) simranReset(today); undo.current = []; setConfirmReset(false); Haptics.selectionAsync().catch(() => {}); }} />
@@ -134,9 +135,7 @@ function Simran() {
         <SectionTitle title={ct('Last 7 days')} />
         <WeekBars days={week} today={today} />
         {points ? <SevaLink /> : (
-          <Text style={[type.small, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>
-            {days === 0 ? ct('Reach your goal today to start a streak.') : ct(days === 1 ? 'Streak: {n} day at goal' : 'Streak: {n} days at goal', { n: days })}
-          </Text>
+          <Text style={[typo('small', streakLine), { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{streakLine}</Text>
         )}
 
         <SectionTitle title={ct('Goal')} />
@@ -219,7 +218,7 @@ function GoalEditor({ initial, onSave, onCancel }: { initial?: number; onSave: (
         onSubmitEditing={save}
         style={[type.bodyStrong, { width: 160, minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
       />
-      {text && n === null ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{ct('Choose a number from 1 to 100,000')}</Text> : null}
+      {text && n === null ? <Text style={[typo('small', ct('Choose a number from 1 to 100,000')), { color: t.sub, marginTop: 6 }]}>{ct('Choose a number from 1 to 100,000')}</Text> : null}
       <Row style={{ justifyContent: 'center', marginTop: 10 }}>
         <Pill label={ct('Cancel')} onPress={onCancel} />
         <Button title={ct('Set goal')} onPress={save} disabled={n === null} />
