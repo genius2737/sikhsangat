@@ -39,7 +39,7 @@ import { ReminderEngine } from '@/calendar/ReminderEngine';
 import { installCsp } from '@/links/csp';
 import { menuShown, normalOrientation, pageFrame } from '@/layout';
 import { SideNav } from '@/chrome/SideNav';
-import { useChromeLang } from '@/chrome/useChrome';
+import { useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
 import { chromeFace } from '@/chrome/strings';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
@@ -82,6 +82,8 @@ function Shell() {
   const { on } = useContent();
   // Screen titles in Hindi (feat_chrome_i18n) take a face that draws Devanagari (chromeFace).
   const chromeLang = useChromeLang();
+  // Screen names in the top bar in Punjabi or Hindi (feat_header_i18n, off by default; src/chrome/headerTitles.ts).
+  const tr = useHeaderTitle();
   const alarmWords = useAlarmText();
   // A boolean, not `on` itself: `on` changes with every content refresh, and the alarm must not be re-made each time.
   const alarmOn = on('kirtan_alarm');
@@ -119,7 +121,7 @@ function Shell() {
       <Stack
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
-          title: 'Sangat Saathi',
+          title: tr('Sangat Saathi'),
           headerTintColor: t.ink,
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
@@ -134,84 +136,84 @@ function Shell() {
           ...(SEARCH_ON_SCREENS.has(route.name) ? { headerRight: () => <SearchButton /> } : {}),
         })}
       >
-        <Stack.Screen name="(tabs)" options={{ title: 'Home', headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ title: tr('Home'), headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="search" options={{ title: 'Search' }} />
-        <Stack.Screen name="seva/index" options={{ title: 'Seva and streak' }} />
-        <Stack.Screen name="seva/board" options={{ title: 'Sangat leaderboard' }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-        <Stack.Screen name="affirmations/background" options={{ title: 'Background affirmations' }} />
-        <Stack.Screen name="account" options={{ title: 'My progress online' }} />
-        <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
-        <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
-        <Stack.Screen name="radio" options={{ title: 'Radio' }} />
-        <Stack.Screen name="alarm" options={{ title: 'Gurbani alarm' }} />
-        <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
-        <Stack.Screen name="kirat/index" options={{ title: 'Kirat' }} />
-        <Stack.Screen name="kirat/[id]" options={{ title: 'Kirat' }} />
-        <Stack.Screen name="kirat/post" options={{ title: 'Post to Kirat' }} />
-        <Stack.Screen name="kirat/mine" options={{ title: 'My posts' }} />
-        <Stack.Screen name="ask" options={{ title: 'Ask Sangat Saathi' }} />
-        <Stack.Screen name="news" options={{ title: 'News' }} />
-        <Stack.Screen name="news-item" options={{ title: 'News' }} />
-        <Stack.Screen name="news-gallery" options={{ title: 'Photo Gallery' }} />
-        <Stack.Screen name="sangrand" options={{ title: 'Sangrand' }} />
-        <Stack.Screen name="historic-gurdwaras" options={{ title: 'Historical Gurdwaras' }} />
-        <Stack.Screen name="personalities" options={{ title: 'Personalities and martyrs' }} />
-        <Stack.Screen name="terms" options={{ title: 'Sikh terms' }} />
-        <Stack.Screen name="about-sikhism" options={{ title: 'About Sikhism' }} />
-        <Stack.Screen name="view" options={{ title: 'Page' }} />
-        <Stack.Screen name="saved-page" options={{ title: 'Page' }} />
-        <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
-        <Stack.Screen name="paath/index" options={{ title: 'Paath audio' }} />
-        <Stack.Screen name="sehaj-paath" options={{ title: 'Sehaj Paath' }} />
-        <Stack.Screen name="paath/bani" options={{ title: 'Bani folder' }} />
-        <Stack.Screen name="paath/mynitnem" options={{ title: 'My Nitnem recordings' }} />
-        <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />
-        <Stack.Screen name="favorites" options={{ title: 'Saved' }} />
-        <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />
-        <Stack.Screen name="gurus" options={{ title: 'The Gurus' }} />
-        <Stack.Screen name="names" options={{ title: 'Baby names' }} />
-        <Stack.Screen name="gurdwaras" options={{ title: 'Gurdwaras' }} />
-        <Stack.Screen name="my-gurdwaras" options={{ title: 'My Gurdwaras' }} />
+        <Stack.Screen name="search" options={{ title: tr('Search') }} />
+        <Stack.Screen name="seva/index" options={{ title: tr('Seva and streak') }} />
+        <Stack.Screen name="seva/board" options={{ title: tr('Sangat leaderboard') }} />
+        <Stack.Screen name="settings" options={{ title: tr('Settings') }} />
+        <Stack.Screen name="affirmations/background" options={{ title: tr('Background affirmations') }} />
+        <Stack.Screen name="account" options={{ title: tr('My progress online') }} />
+        <Stack.Screen name="voice" options={{ title: tr('Voice Tutor') }} />
+        <Stack.Screen name="amritvela" options={{ title: tr('Amritvela Trust') }} />
+        <Stack.Screen name="radio" options={{ title: tr('Radio') }} />
+        <Stack.Screen name="alarm" options={{ title: tr('Gurbani alarm') }} />
+        <Stack.Screen name="feedback" options={{ title: tr('Send feedback') }} />
+        <Stack.Screen name="kirat/index" options={{ title: tr('Kirat') }} />
+        <Stack.Screen name="kirat/[id]" options={{ title: tr('Kirat') }} />
+        <Stack.Screen name="kirat/post" options={{ title: tr('Post to Kirat') }} />
+        <Stack.Screen name="kirat/mine" options={{ title: tr('My posts') }} />
+        <Stack.Screen name="ask" options={{ title: tr('Ask Sangat Saathi') }} />
+        <Stack.Screen name="news" options={{ title: tr('News') }} />
+        <Stack.Screen name="news-item" options={{ title: tr('News') }} />
+        <Stack.Screen name="news-gallery" options={{ title: tr('Photo Gallery') }} />
+        <Stack.Screen name="sangrand" options={{ title: tr('Sangrand') }} />
+        <Stack.Screen name="historic-gurdwaras" options={{ title: tr('Historical Gurdwaras') }} />
+        <Stack.Screen name="personalities" options={{ title: tr('Personalities and martyrs') }} />
+        <Stack.Screen name="terms" options={{ title: tr('Sikh terms') }} />
+        <Stack.Screen name="about-sikhism" options={{ title: tr('About Sikhism') }} />
+        <Stack.Screen name="view" options={{ title: tr('Page') }} />
+        <Stack.Screen name="saved-page" options={{ title: tr('Page') }} />
+        <Stack.Screen name="vyakhya/index" options={{ title: tr('Vyakhya') }} />
+        <Stack.Screen name="paath/index" options={{ title: tr('Paath audio') }} />
+        <Stack.Screen name="sehaj-paath" options={{ title: tr('Sehaj Paath') }} />
+        <Stack.Screen name="paath/bani" options={{ title: tr('Bani folder') }} />
+        <Stack.Screen name="paath/mynitnem" options={{ title: tr('My Nitnem recordings') }} />
+        <Stack.Screen name="vyakhya/topic" options={{ title: tr('Vyakhya') }} />
+        <Stack.Screen name="favorites" options={{ title: tr('Saved') }} />
+        <Stack.Screen name="calendar" options={{ title: tr('Calendar') }} />
+        <Stack.Screen name="gurus" options={{ title: tr('The Gurus') }} />
+        <Stack.Screen name="names" options={{ title: tr('Baby names') }} />
+        <Stack.Screen name="gurdwaras" options={{ title: tr('Gurdwaras') }} />
+        <Stack.Screen name="my-gurdwaras" options={{ title: tr('My Gurdwaras') }} />
         <Stack.Screen name="gurmukhi" options={{ headerShown: false }} />
         <Stack.Screen name="learn/index" options={{ title: LEARN_TITLE }} />
-        <Stack.Screen name="learn/letters" options={{ title: 'Alphabet and sounds' }} />
-        <Stack.Screen name="learn/record" options={{ title: 'Record the letters' }} />
+        <Stack.Screen name="learn/letters" options={{ title: tr('Alphabet and sounds') }} />
+        <Stack.Screen name="learn/record" options={{ title: tr('Record the letters') }} />
         <Stack.Screen name="learn/level" options={{ title: '' }} />
         <Stack.Screen name="learn/play" options={{ title: '' }} />
-        <Stack.Screen name="learn/placement" options={{ title: 'Find your level' }} />
-        <Stack.Screen name="learn/course" options={{ title: 'Step by step' }} />
+        <Stack.Screen name="learn/placement" options={{ title: tr('Find your level') }} />
+        <Stack.Screen name="learn/course" options={{ title: tr('Step by step') }} />
         <Stack.Screen name="learn/step" options={{ title: '' }} />
-        <Stack.Screen name="harmonium/index" options={{ title: 'Learn Harmonium' }} />
+        <Stack.Screen name="harmonium/index" options={{ title: tr('Learn Harmonium') }} />
         <Stack.Screen name="harmonium/lesson" options={{ title: '' }} />
         <Stack.Screen name="harmonium/step" options={{ title: '' }} />
-        <Stack.Screen name="harmonium/glossary" options={{ title: 'Words in plain English' }} />
+        <Stack.Screen name="harmonium/glossary" options={{ title: tr('Words in plain English') }} />
         <Stack.Screen name="harmonium/play" options={{ title: '' }} />
-        <Stack.Screen name="harmonium/instrument" options={{ title: 'Harmonium' }} />
-        <Stack.Screen name="harmonium/practice" options={{ title: 'Exercises and tunes' }} />
-        <Stack.Screen name="harmonium/key" options={{ title: 'Notation key' }} />
-        <Stack.Screen name="harmonium/shabads" options={{ title: 'Shabads' }} />
-        <Stack.Screen name="harmonium/drone" options={{ title: 'Drone and practice' }} />
-        <Stack.Screen name="harmonium/shabad" options={{ title: 'Shabad' }} />
-        <Stack.Screen name="harmonium/game" options={{ title: 'Falling notes' }} />
+        <Stack.Screen name="harmonium/instrument" options={{ title: tr('Harmonium') }} />
+        <Stack.Screen name="harmonium/practice" options={{ title: tr('Exercises and tunes') }} />
+        <Stack.Screen name="harmonium/key" options={{ title: tr('Notation key') }} />
+        <Stack.Screen name="harmonium/shabads" options={{ title: tr('Shabads') }} />
+        <Stack.Screen name="harmonium/drone" options={{ title: tr('Drone and practice') }} />
+        <Stack.Screen name="harmonium/shabad" options={{ title: tr('Shabad') }} />
+        <Stack.Screen name="harmonium/game" options={{ title: tr('Falling notes') }} />
         <Stack.Screen name="harmonium/game-play" options={{ title: '' }} />
-        <Stack.Screen name="library/index" options={{ title: 'Library' }} />
-        <Stack.Screen name="library/artists" options={{ title: 'Artists' }} />
+        <Stack.Screen name="library/index" options={{ title: tr('Library') }} />
+        <Stack.Screen name="library/artists" options={{ title: tr('Artists') }} />
         <Stack.Screen name="library/artist" options={{ title: '' }} />
         <Stack.Screen name="library/album" options={{ title: '' }} />
-        <Stack.Screen name="library/saved" options={{ title: 'Saved for offline' }} />
-        <Stack.Screen name="familytree/index" options={{ title: 'Family tree' }} />
+        <Stack.Screen name="library/saved" options={{ title: tr('Saved for offline') }} />
+        <Stack.Screen name="familytree/index" options={{ title: tr('Family tree') }} />
         <Stack.Screen name="familytree/tree" options={{ title: '' }} />
         <Stack.Screen name="familytree/person" options={{ title: '' }} />
         <Stack.Screen name="familytree/edit" options={{ title: '' }} />
-        <Stack.Screen name="gutkas/index" options={{ title: 'Gutkas and Pothi Sahib' }} />
-        <Stack.Screen name="granths/index" options={{ title: 'Granths and Banis' }} />
-        <Stack.Screen name="granths/banis" options={{ title: 'Banis' }} />
+        <Stack.Screen name="gutkas/index" options={{ title: tr('Gutkas and Pothi Sahib') }} />
+        <Stack.Screen name="granths/index" options={{ title: tr('Granths and Banis') }} />
+        <Stack.Screen name="granths/banis" options={{ title: tr('Banis') }} />
         <Stack.Screen name="granths/folder" options={{ title: '' }} />
         <Stack.Screen name="granths/source" options={{ title: '' }} />
-        <Stack.Screen name="granths/keertan" options={{ title: 'Amrit Keertan' }} />
+        <Stack.Screen name="granths/keertan" options={{ title: tr('Amrit Keertan') }} />
         <Stack.Screen name="granths/read" options={{ title: '' }} />
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
