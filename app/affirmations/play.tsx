@@ -20,6 +20,9 @@ import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { useAffirmationPlayer, type Player } from '@/affirmations/player';
 import { AffOff, FirstNote, FlashNote } from '@/affirmations/components';
 import { MODE_TEXT, S, THEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
+import { EDIT } from '@/affirmations/editText';
+import { t3 } from '@/affirmations/everywhereText';
+import { useOnboarding } from '@/onboarding/store';
 import { pressedState } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 
@@ -58,6 +61,11 @@ export default function Play() {
   const [panel, setPanel] = useState(false);
   const layout = useAffLayout();
   const name = source.kind === 'theme' ? THEME_TEXT[source.theme].label : lists.find((l) => l.id === source.id)?.name ?? S.myLists;
+
+  // Edit beside a line (feat_affirm_edit; your own lists can always be changed): opens the list with that line ready to change.
+  const editLine = on('affirm_edit') || source.kind === 'list'
+    ? (id: string) => router.push({ pathname: '/affirmations/list', params: { ...(source.kind === 'theme' ? { theme: source.theme } : { id: source.id }), edit: id } })
+    : undefined;
 
   // The fade: in at the start of a line, out before it ends (Silent mode flashes it briefly, softly, at the moment the
   // quiet voice starts). Off with Reduce Motion. While paused the line stays shown.
@@ -148,16 +156,17 @@ export default function Play() {
         </View>
         {layout ? (
           <PlayerPanel ink={ink} style={{ padding: space.sm }}>
-            <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />
+            <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} onEdit={editLine} />
           </PlayerPanel>
-        ) : <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />}
+        ) : <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} onEdit={editLine} />}
       </ScrollView>
-      <NowPlaying visible={panel} onClose={() => setPanel(false)} p={p} name={name} lines={lines} ink={ink} />
+      <NowPlaying visible={panel} onClose={() => setPanel(false)} p={p} name={name} lines={lines} ink={ink} onEdit={editLine} />
     </>
   );
 }
 
-function WordList({ order, current, ink, punjabi }: { order: Line[]; current?: string; ink: Ink; punjabi: boolean }) {
+function WordList({ order, current, ink, punjabi, onEdit }: { order: Line[]; current?: string; ink: Ink; punjabi: boolean; onEdit?: (id: string) => void }) {
+  const lang = useOnboarding().saved.lang;
   return (
     <View>
       {order.map((l, i) => {
@@ -170,6 +179,13 @@ function WordList({ order, current, ink, punjabi }: { order: Line[]; current?: s
               <Text style={[type.body, { color: now ? ink.bg : ink.fg }]}>{l.text}</Text>
               {punjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: now ? ink.bg : ink.sub }}>{l.pa}</Text> : null}
             </View>
+            {/* An Edit button beside every line: it opens the list with this line ready to change. Changes save by themselves. */}
+            {onEdit ? (
+              <Pressable onPress={() => onEdit(l.id)} accessibilityRole="button" accessibilityLabel={`${S.edit}: ${l.text}`}
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                <Text style={[type.label, { color: now ? ink.bg : ink.fg }]}>{t3(EDIT.editLine, lang)}</Text>
+              </Pressable>
+            ) : null}
           </View>
         );
       })}
@@ -179,7 +195,7 @@ function WordList({ order, current, ink, punjabi }: { order: Line[]; current?: s
 
 // Everything that is playing, in plain words: what, which voice and how loud, which sound and how loud, the mode,
 // the timer, and the full list of words.
-function NowPlaying({ visible, onClose, p, name, lines, ink }: { visible: boolean; onClose: () => void; p: Player; name: string; lines: Line[]; ink: Ink }) {
+function NowPlaying({ visible, onClose, p, name, lines, ink, onEdit }: { visible: boolean; onClose: () => void; p: Player; name: string; lines: Line[]; ink: Ink; onEdit?: (id: string) => void }) {
   const { prefs } = useAffirmations();
   const insets = useSafeAreaInsets();
   const row = (k: string, v: string) => (
@@ -205,7 +221,7 @@ function NowPlaying({ visible, onClose, p, name, lines, ink }: { visible: boolea
         {mode === 'silent' ? <Text style={[type.small, { color: ink.fg, marginTop: 12 }]}>{S.silentLabel}</Text> : null}
         <Text style={[type.small, { color: ink.sub, marginTop: 12 }]}>{S.volumeCap}</Text>
         <Text accessibilityRole="header" style={[type.heading, { color: ink.fg, marginTop: 20, marginBottom: 6 }]}>{S.allWords}</Text>
-        <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />
+        <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} onEdit={onEdit ? (id) => { onClose(); onEdit(id); } : undefined} />
       </ScrollView>
     </Modal>
   );

@@ -1,7 +1,7 @@
 // One list of words. A theme (?theme=calm): see its lines, record them in your voice, copy it into your own lists, and
 // with feat_affirm_edit change its lines right here (the first change makes your own version; the original can always
 // be brought back). Your own list (?id=...) can also be renamed, written, edited, reordered and deleted.
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -9,7 +9,7 @@ import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme, radius
 import { API_URL, useContent } from '@/content';
 import {
   LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor,
-  moveItem, newId, readyId, removeItem, renameList, resetReady, setListLang, toggleItem,
+  moveItem, newId, originalText, readyId, removeItem, renameList, resetReady, restoreItem, setListLang, toggleItem,
   type Line, type Source, type State,
 } from '@/affirmations/logic';
 import { EDIT } from '@/affirmations/editText';
@@ -28,7 +28,7 @@ export default function AffirmationList() {
   const t = useTheme();
   const { on } = useContent();
   const st = useAffirmations();
-  const params = useLocalSearchParams<{ theme?: string; id?: string }>();
+  const params = useLocalSearchParams<{ theme?: string; id?: string; edit?: string }>();
   const theme = isTheme(params.theme) ? params.theme : null;
   const edit = on('affirm_edit'); // feat_affirm_edit: ready lists can be changed too, lines can be switched off, copied and reset
   const lang = useOnboarding().saved.lang;
@@ -43,6 +43,9 @@ export default function AffirmationList() {
   const [sureDelete, setSureDelete] = useState(false);
   const [recordLine, setRecordLine] = useState<{ id: string; text: string } | null>(null);
   const [note, setNote] = useState('');
+  const opened = useRef(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current); }, []);
   const [tv, setTv] = useState<{ code: string; busy: boolean; msg: string } | null>(null);
   if (!on('affirmations')) return <AffOff />;
   if (!theme && !list) return <Screen><Text style={[type.body, { color: t.ink }]}>{S.listGone}</Text></Screen>;
@@ -54,10 +57,18 @@ export default function AffirmationList() {
   // Nothing is saved, and no version is made, when the change itself changes nothing.
   const change = (fn: (s: State, id: string) => State | null) => update((s) => (targetId ? fn(ensure(s), targetId) : null));
   const lines: Line[] = linesFor(source, WORDS, st.lists);
+  // The built-in words of a line in your version of a ready list, to show "Restore original" only where it was changed.
+  const was = (id: string) => originalText(list, id, WORDS);
   const title = theme ? THEME_TEXT[theme].label : list!.name;
   // What the rows show: a list shows every line, switched off ones too; an unchanged ready list shows the original.
   const rows: (Line & { off?: boolean })[] = list ? list.items.map((i) => ({ id: i.id, text: i.text, pa: '', off: i.off })) : lines;
 
+  // Opened from the player's Edit button beside a line: that line is ready to change.
+  if (params.edit && !opened.current && targetId) {
+    opened.current = true;
+    const r = rows.find((x) => x.id === params.edit);
+    if (r) setEditing({ id: r.id, text: r.text });
+  }
   const why = (v: string) => {
     if (v.trim().length > MAX_TEXT) return S.tooLong;
     const c = checkText(v);
@@ -79,15 +90,26 @@ export default function AffirmationList() {
     change((s, id) => addItem(s, id, text, newId('m', s, Date.now())));
     setText('');
   };
-  const saveEdit = () => {
-    if (!editing || !targetId) return;
-    // Saving a line as it was is no change: no own version is made for it.
-    if (editing.text.trim() === (rows.find((r) => r.id === editing.id)?.text ?? '').trim()) { setEditing(null); setProblem(''); return; }
-    const p = why(editing.text);
+  // Changes save by themselves: a moment after the last key, and at once on Done. A line that is empty, too long or Gurbani is
+  // not saved and the reason is shown. A line saved as it was is no change, so no own version is made for it.
+  const commit = (id: string, value: string) => {
+    if (!targetId) return;
+    if (value.trim() === (rows.find((r) => r.id === id)?.text ?? '').trim()) { setProblem(''); return; }
+    const p = why(value);
     setProblem(p);
     if (p) return;
-    change((s, id) => editItem(s, id, editing.id, editing.text));
+    change((s, lid) => editItem(s, lid, id, value));
+  };
+  const typeEdit = (id: string, value: string) => {
+    setEditing({ id, text: value });
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => { saveTimer.current = null; commit(id, value); }, 500);
+  };
+  const finishEdit = () => {
+    if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null; }
+    if (editing) { const p = why(editing.text); if (!p) commit(editing.id, editing.text); else { setProblem(p); return; } }
     setEditing(null);
+    setProblem('');
   };
   const play = () => { update((s) => ({ ...s, source })); router.push('/affirmations/play'); };
   // Send to TV: a copy of this list's words goes to the TV code typed here. Nothing about the phone list changes.
@@ -162,14 +184,14 @@ export default function AffirmationList() {
           <View key={l.id} style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingVertical: 8 }}>
             {editing?.id === l.id ? (
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                <TextBox value={editing.text} onChangeText={(v) => setEditing({ id: l.id, text: v })} onSubmitEditing={saveEdit} maxLength={MAX_TEXT + 1} accessibilityLabel={S.edit} style={input(t)} autoFocus />
-                <RoundButton icon="checkmark" label={S.save} onPress={saveEdit} />
-                <RoundButton icon="close" label={S.cancel} onPress={() => { setEditing(null); setProblem(''); }} />
+                <TextBox value={editing.text} onChangeText={(v) => typeEdit(l.id, v)} onSubmitEditing={finishEdit} maxLength={MAX_TEXT + 1} accessibilityLabel={`${S.edit}: ${l.text}`} style={input(t)} autoFocus />
+                <Button title={L(EDIT.done)} icon="checkmark" onPress={finishEdit} />
               </View>
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, paddingRight: 6 }}>
                   <Text style={[type.body, { color: t.ink, opacity: l.off ? 0.5 : 1, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
+                  {list?.base && was(l.id) != null && was(l.id) !== l.text ? <Text style={[type.small, { color: t.sub }]}>{L(EDIT.changedTag)}</Text> : null}
                   {edit && seen[l.id] ? <Text style={[type.small, { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
                   {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}
                   {st.recordings[l.id] ? (
@@ -185,7 +207,8 @@ export default function AffirmationList() {
                 {targetId ? (
                   <>
                     {edit ? <RoundButton icon="eye" color={l.off ? t.sub : undefined} label={`${L(EDIT.lineOn)}: ${l.text}`} onPress={() => change((s, id) => toggleItem(s, id, l.id))} /> : null}
-                    <RoundButton icon="create-outline" label={`${S.edit}: ${l.text}`} onPress={() => { setEditing({ id: l.id, text: l.text }); setProblem(''); }} />
+                    <Button title={L(EDIT.editLine)} icon="create-outline" tone="ghost" accessibilityLabel={`${S.edit}: ${l.text}`} onPress={() => { setEditing({ id: l.id, text: l.text }); setProblem(''); }} />
+                    {was(l.id) != null && was(l.id) !== l.text ? <RoundButton icon="refresh" label={`${L(EDIT.restoreLine)}: ${l.text}`} onPress={() => change((s, id) => restoreItem(s, id, l.id, WORDS))} /> : null}
                     <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.text}`} disabled={i === 0} onPress={() => change((s, id) => moveItem(s, id, i, i - 1))} />
                     <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.text}`} disabled={i === rows.length - 1} onPress={() => change((s, id) => moveItem(s, id, i, i + 1))} />
                     <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => change((s, id) => removeItem(s, id, l.id))} />
@@ -208,7 +231,7 @@ export default function AffirmationList() {
           </>
         ) : null}
 
-        {edit ? <Help>{L(EDIT.limits)}</Help> : null}
+        {edit ? <Help>{`${L(EDIT.autosaved)} ${L(EDIT.limits)}`}</Help> : null}
         {list && !list.base ? (
           <Button
             title={sureDelete ? S.deleteSure : S.delete}
