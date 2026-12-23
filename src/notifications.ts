@@ -34,7 +34,7 @@ export const DEFAULT_REMINDERS: Reminders = {
 };
 
 // Where a tap goes. Only these routes are allowed.
-const ROUTES = ['/hukamnama', '/nitnem', '/calendar', '/affirmations', '/alarm', '/daily-quote'] as const;
+const ROUTES = ['/hukamnama', '/nitnem', '/calendar', '/affirmations', '/alarm', '/daily-quote', '/harmonium'] as const;
 type Route = (typeof ROUTES)[number];
 
 const clampInt = (v: unknown, min: number, max: number, fallback: number) =>

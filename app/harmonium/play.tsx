@@ -12,6 +12,7 @@ import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, pres
 import { useShabads } from '@/harmonium/useShabads';
 import { shabadPiece } from '@/harmonium/shabads';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
+import { TutorTip } from '@/harmhome/HomePanel';
 
 type Mode = 'wait' | 'slow' | 'listen';
 
@@ -154,6 +155,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
           : 'The light shows the next key and waits for you.'}
       </Text>
 
+      <TutorTip x={x} where="piece" pieceType={piece.type} chapter={piece.lesson} slips={match.slips} />
       <NotationView events={piece.parsed.events} at={at} x={x} />
       {mode === 'slow' && tl ? <TaalGuide id={tl.id} beat={beat} x={x} /> : null}
 

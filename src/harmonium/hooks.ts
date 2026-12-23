@@ -6,6 +6,7 @@ import { useContent } from '@/content';
 import { useExperience } from '@/learn/hooks';
 import { dayKey, streak } from '@/learn/logic';
 import { useListen } from '@/listen/PlayerProvider';
+import { usePracticeClock } from '@/harmhome/store';
 import * as audio from './audio';
 import { chaptersFor, courseFor } from './course';
 import {
@@ -102,6 +103,7 @@ let droneOpen = 0;
 export function useInstrument({ alongside = false }: { alongside?: boolean } = {}) {
   const { state } = useHarmonium();
   const { shift, droneSa, dronePa, droneVolume } = state.settings;
+  usePracticeClock(!alongside); // the time practised on the Learn Harmonium home (feat_harm_home); nothing while that is off
   const listen = useListen();
   const pauseListen = useRef(listen.pause);
   pauseListen.current = listen.pause;
