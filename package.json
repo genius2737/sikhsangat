@@ -158,6 +158,7 @@
     "test:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/logic.test.mjs",
     "test:more": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/more/sections.test.mjs",
     "test:list-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/listFilter.test.mjs",
+    "test:search-firstletter": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/firstletter.test.mjs",
     "test:search-scopes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/scopes.test.mjs",
     "search:banis": "node scripts/search/make-banis.mjs",
     "test:path-pane-web": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/path-pane-web.test.mjs",

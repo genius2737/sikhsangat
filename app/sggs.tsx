@@ -14,6 +14,7 @@ import { isAngSaved, loadAng, markNoteSeen, prefetchAng, setLastAng, useSggsStat
 import { LAST_ANG, parseAng } from '@/sggs/ang';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
+import { ShabadSearch } from '@/sggs/ShabadSearch';
 import { RespectNote } from '@/sggs/RespectNote';
 import { GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, type, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
@@ -51,7 +52,7 @@ export default function Sggs() {
   }, [ang, linkedAng]);
 
   // A search result opens its Ang at that line: the line's position is saved first, and the Reader resumes there.
-  const openHit = async (h: SearchHit) => {
+  const openHit = async (h: Pick<SearchHit, 'id' | 'ang'>) => {
     if (h.ang == null || opening.current) return;
     opening.current = true;
     try {
@@ -135,11 +136,21 @@ export default function Sggs() {
         </View>
       ) : null}
 
-      <SectionTitle title="Go to an Ang" />
-      <AngField onGo={setAng} />
+      {/* feat_search_firstletter (off by default): one box for first letters, a word or an Ang number replaces the two below. */}
+      {on('search_firstletter') ? (
+        <>
+          <SectionTitle title="Find a shabad" />
+          <ShabadSearch onOpen={openHit} onAng={setAng} />
+        </>
+      ) : (
+        <>
+          <SectionTitle title="Go to an Ang" />
+          <AngField onGo={setAng} />
 
-      <SectionTitle title="Search by first letters" />
-      <FirstLetterSearch onOpen={openHit} />
+          <SectionTitle title="Search by first letters" />
+          <FirstLetterSearch onOpen={openHit} />
+        </>
+      )}
 
       <SectionTitle title="Bookmarked Angs" />
       {bookmarks.length ? (

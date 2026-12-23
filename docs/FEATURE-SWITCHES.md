@@ -61,6 +61,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_social_login` | off | `src/accounts/social.ts`, `backend/sociallogin.js`, `backend/accounts.js` | Sign in with Google (and Apple on iPhone) into the same account. Needs the keys (`docs/LOGIN-SETUP.md`) and `feat_accounts`. |
 | `feat_onboarding` | off | `app/onboarding.tsx`, `app/welcome.tsx`, `src/onboarding`, `backend/onboarding.js` | First-launch tour, Welcome screen (guest, username, and Google and Apple only once their keys are on the server), permission explainers, Welcome texts in the dashboard. `onboarding_welcome` (once or signedout) says when Welcome returns. |
 | `feat_search` | off | `app/search.tsx`, `src/search/logic.ts` | One search for the whole app. |
+| `feat_search_firstletter` | off | `src/search/firstletter.ts`, `src/sggs/ShabadSearch.tsx`, `app/sggs.tsx` | Find a shabad in Guru Granth Sahib by the first letter of each word, a word, or an Ang number; a row of Gurmukhi letters to tap. Voice search left out (no speech recognition installed). |
 | `feat_sources` | on (20 Dec 2026) | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
 | `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: official SikhLive.com links. |
 | `feat_dhadi` | off | `app/dhadi.tsx`, `backend/officiallinks.js` | Dhadi Vaar and SikhSong: official links. |

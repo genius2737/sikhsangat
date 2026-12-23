@@ -7,6 +7,7 @@
 // where line = { verseId, verse: { unicode }, translation: { en: { bdb, ssk, ms } }, transliteration: { en, english }, pageNo }
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getJson } from './retry';
+import { mapSearch, searchUrl, type Page } from '../search/firstletter';
 
 const BASE = 'https://api.banidb.com/v2';
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
@@ -184,6 +185,12 @@ export async function searchFirstLettersPage(q: string, page = 1): Promise<Searc
     .filter((v: SearchHit) => v.gurmukhi);
   const info = j?.resultsInfo;
   return { hits, total: Number(info?.totalResults) || hits.length, page, pages: Number(info?.pages?.totalPages) || 1 };
+}
+
+// Shabad search (feat_search_firstletter): first letters, whole words or the English meaning, Guru Granth Sahib only.
+// The request and the reading of the answer are in src/search/firstletter.ts (tested without the network).
+export async function searchShabadsPage(q: string, type: 1 | 2 | 3, page = 1): Promise<Page> {
+  return mapSearch(await fetchJson(searchUrl(q, type, page)), page);
 }
 
 // An old getAng() (now removed) kept every Ang it ever loaded under banidb:ang:<n>. The SGGS screen never
