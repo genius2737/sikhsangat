@@ -10,7 +10,9 @@ import { Platform } from 'react-native';
 import { Asset } from 'expo-asset';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
-import { NOTE_FILES } from '@/harmonium/sounds';
+import { BELLOWS_IN, BELLOWS_OUT, NOTE_FILES } from '@/harmonium/sounds';
+import { noteFile, reedSoundOn } from '@/harmonium/audio';
+import { BELLOWS_IN_SHARE, BELLOWS_OUT_SHARE, REED_ATTACK_MS, REED_RELEASE_MS, shapedLevel, shouldPuff } from '@/harmonium/envelope';
 import { notesOf, type AlongEvent } from './alongLog';
 import { tagM4a, takeTags, wavWithInfo } from './exportTag';
 import { takeFileName } from './singing';
@@ -41,13 +43,32 @@ async function renderWeb(uri: string, events: AlongEvent[] | null, voiceLag: num
   v.start(0, Math.min(voiceLag, Math.max(0, voice.duration - 0.01)));
   if (events && events.length) {
     const notes = notesOf(events, voice.duration * 1000);
+    const decode = async (mod: number) => {
+      const bytes = await assetBytes(mod);
+      return probe.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+    };
+    // The sound set the keys used (feat_harm_reed_sound): the reed loops, curved fades and bellows one-shots, as heard.
+    const reed = reedSoundOn();
     const buffers = new Map<number, AudioBuffer>();
     for (const n of notes) {
       if (!NOTE_FILES[n.midi] || buffers.has(n.midi)) continue;
-      const bytes = await assetBytes(NOTE_FILES[n.midi]);
-      buffers.set(n.midi, await probe.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer));
+      buffers.set(n.midi, await decode(noteFile(n.midi)));
     }
-    for (const n of notes) {
+    const puffs = reed ? { in: await decode(BELLOWS_IN), out: await decode(BELLOWS_OUT) } : null;
+    const lastPuff = { in: -Infinity, out: -Infinity };
+    const puff = (k: 'in' | 'out', at: number, level: number) => {
+      if (!puffs || level <= 0 || at < 0 || !shouldPuff(at * 1000, lastPuff[k])) return;
+      lastPuff[k] = at * 1000;
+      const p = ctx.createBufferSource(), pg = ctx.createGain();
+      p.buffer = puffs[k];
+      pg.gain.setValueAtTime(level, at);
+      p.connect(pg); pg.connect(ctx.destination);
+      p.start(at);
+    };
+    // The gain values of a fade along the reed curve (envelope.ts) from `from` to `to`, for setValueCurveAtTime.
+    const curve = (from: number, to: number, steps = 24) => Float32Array.from({ length: steps + 1 }, (_, i) => shapedLevel(from, to, i / steps));
+    const attackS = reed ? REED_ATTACK_MS / 1000 : ATTACK_S, releaseS = reed ? REED_RELEASE_MS / 1000 : RELEASE_S;
+    for (const n of [...notes].sort((a, b) => a.start - b.start)) { // in time order, so keys pressed together share one rush of air
       const b = buffers.get(n.midi);
       if (!b) continue;
       const s = ctx.createBufferSource();
@@ -56,12 +77,25 @@ async function renderWeb(uri: string, events: AlongEvent[] | null, voiceLag: num
       const t0 = n.start / 1000 - voiceLag, t1 = n.end / 1000 - voiceLag, peak = Math.max(0, Math.min(1, n.level)) * VOICE_GAIN;
       if (t1 <= 0) continue;
       const at = Math.max(0, t0);
-      g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(peak, at + ATTACK_S);
-      g.gain.setValueAtTime(peak, Math.max(at + ATTACK_S, t1));
-      g.gain.linearRampToValueAtTime(0, Math.max(at + ATTACK_S, t1) + RELEASE_S);
+      const off = Math.max(at + attackS, t1);
+      if (reed) {
+        g.gain.setValueCurveAtTime(curve(0, peak), at, attackS); // holds at peak after the curve
+        g.gain.setValueCurveAtTime(curve(peak, 0), off, releaseS);
+        puff('in', at, peak * BELLOWS_IN_SHARE);
+      } else {
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(peak, at + ATTACK_S);
+        g.gain.setValueAtTime(peak, off);
+        g.gain.linearRampToValueAtTime(0, off + RELEASE_S);
+      }
       s.connect(g); g.connect(ctx.destination);
-      s.start(at); s.stop(Math.max(at + ATTACK_S, t1) + RELEASE_S + 0.02);
+      s.start(at); s.stop(off + releaseS + 0.02);
+    }
+    // Let-go sounds in time order (keys let go together share one), as the instrument plays them.
+    if (reed) {
+      const ends = notes.map((n) => ({ at: Math.max(Math.max(0, n.start / 1000 - voiceLag) + attackS, n.end / 1000 - voiceLag), level: Math.max(0, Math.min(1, n.level)) * VOICE_GAIN }))
+        .filter((e) => e.at > 0).sort((a, b) => a.at - b.at);
+      for (const e of ends) puff('out', e.at, e.level * BELLOWS_OUT_SHARE);
     }
   }
   const out = (await ctx.startRendering()).getChannelData(0);

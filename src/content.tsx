@@ -85,6 +85,7 @@ const DEFAULT_CONFIG: Config = {
   feat_harm_drawn: 'off', // Learn Harmonium: the playing screens show a drawn harmonium (wood, bellows, stops) around the keys (src/harmonium/tutor)
   feat_harm_course: 'on', // Learn Harmonium: a 30-day course, one short lesson a day, each opens after the one before (src/harmcourse); needs Learn Harmonium
   feat_harm_game: 'on', // Learn Harmonium: the falling notes timing game (alankars and shabad lines, six speeds, score and best record on the phone); needs Learn Harmonium
+  feat_harm_reed_sound: 'off', // Learn Harmonium: the richer synthesised reed sound (three reeds, bellows attack and release, seamless loop; scripts/make-harmonium-sounds.js); needs Learn Harmonium
   feat_harm_home: 'off', // Learn Harmonium home: progress, tutor tip, entries to the other Learn Harmonium parts, daily reminder, Punjabi and Hindi
   feat_gurdwara_details: 'on', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_gurdwara_follow: 'on', // Gurdwara finder: Follow and Mark visited on each place, and My Gurdwaras (kept on this phone only)

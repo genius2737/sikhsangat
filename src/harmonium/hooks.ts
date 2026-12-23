@@ -109,10 +109,14 @@ export function useInstrument({ alongside = false, ownDrone = false }: { alongsi
   const pauseListen = useRef(listen.pause);
   pauseListen.current = listen.pause;
   const playing = listen.phase === 'playing';
+  // Reed sound (feat_harm_reed_sound, off by default): the richer synthesised reeds with bellows attack and release.
+  // Declared before prepare() so the players are opened from the chosen set; a change reopens them and the drone.
+  const reed = useContent().on('harm_reed_sound');
+  useEffect(() => { audio.setReedSound(reed); }, [reed]);
 
   useEffect(() => {
     audio.prepare(Array.from({ length: KEY_COUNT }, (_, k) => midiOf(k, shift)));
-  }, [shift]);
+  }, [shift, reed]);
   useEffect(() => { if (playing && !alongside) pauseListen.current(); }, [playing, alongside]);
 
   // Drone: middle Sa and the Pa below it, a calm low floor under the melody.
@@ -134,7 +138,7 @@ export function useInstrument({ alongside = false, ownDrone = false }: { alongsi
     });
     // Another harmonium screen still open (a lesson under a piece) keeps the drone going.
     return () => { sub.remove(); if (droneOpen <= 1) audio.setDrone([], 0); };
-  }, [droneSa, dronePa, droneVolume, shift, active, alongside, ownDrone]);
+  }, [droneSa, dronePa, droneVolume, shift, active, alongside, ownDrone, reed]);
   // Declared last: cleanups run in order, so the drone check above still counts this screen as open.
   useEffect(() => {
     // Several harmonium screens can be open at once (a piece over its lesson); the last one to close frees the players.
