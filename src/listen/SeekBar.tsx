@@ -4,12 +4,14 @@ import React, { useRef, useState } from 'react';
 import { Text, View, type GestureResponderEvent } from 'react-native';
 import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { formatRemaining } from './logic';
+import { useChrome } from '@/chrome/useChrome';
 
 const clock = (s: number) => formatRemaining(Math.max(0, s) * 1000);
 const STEP = 15;
 
 export default function SeekBar({ currentTime, duration, onSeek }: { currentTime: number; duration: number; onSeek: (seconds: number) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const width = useRef(1);
   const [drag, setDrag] = useState<number | null>(null); // seconds under the finger, while dragging
   const at = (e: GestureResponderEvent) => Math.max(0, Math.min(1, e.nativeEvent.locationX / width.current)) * duration;
@@ -28,7 +30,7 @@ export default function SeekBar({ currentTime, duration, onSeek }: { currentTime
         onResponderTerminate={() => setDrag(null)}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Position"
+        accessibilityLabel={ct('Position')}
         accessibilityValue={{ text: `${clock(shown)} of ${clock(duration)}` }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => onSeek(currentTime + (e.nativeEvent.actionName === 'increment' ? STEP : -STEP))}
