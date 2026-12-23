@@ -71,7 +71,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
     let media: MediaStream;
     try {
       media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    } catch (e) { starting.current = false; if (live.current) setState(e && (e as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable'); return; }
+    } catch (e) { starting.current = false; stale.current = false; if (live.current) setState(e && (e as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable'); return; }
     starting.current = false;
     if (!live.current || stale.current) { stale.current = false; media.getTracks().forEach((t) => t.stop()); return; }
     const Ctx = (window.AudioContext || (window as WebkitWindow).webkitAudioContext) as typeof AudioContext;

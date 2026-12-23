@@ -111,4 +111,17 @@ test('after a clip the phone audio goes back to the player mode, so kirtan still
   assert.match(mode, /interruptionModeAndroid: 'doNotMix'/);
   assert.match(mode, /allowsRecording: false/);
 });
+test('in a browser, a clip discarded while the microphone was refused does not swallow the next Record', () => {
+  // Record, then Discard while the browser asks, then Block: the discard mark must not stay set, or the next Record
+  // (after allowing the microphone) would be thrown away as soon as it starts.
+  const src = readFileSync(new URL('./clipRecorder.web.ts', import.meta.url), 'utf8');
+  const onRefused = src.match(/catch \(e\) \{[^}]*\}/)?.[0] || '';
+  assert.match(onRefused, /stale\.current = false/);
+});
+test('on a phone, a clip discarded or left while it is still starting never opens the microphone', () => {
+  const src = readFileSync(new URL('./clipRecorder.ts', import.meta.url), 'utf8');
+  assert.match(src, /const discard = useCallback\(\(\) => \{\s*gen\.current\+\+;/, 'Discard marks a waiting start as gone');
+  assert.match(src, /return \(\) => \{ live\.current = false; gen\.current\+\+;/, 'so does leaving');
+  assert.match(src, /prepareToRecordAsync\(\);\s*if \(gen\.current !== mine\) \{ await setAudioModeAsync\(PLAYBACK\)\.catch\(\(\) => \{\}\); return; \}\s*recorder\.record\(\);/, 'checked again just before recording');
+});
 console.log(`gurmukhi record: ${n} checks passed`);
