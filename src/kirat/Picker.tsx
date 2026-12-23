@@ -1,0 +1,143 @@
+import React, { useMemo, useState } from 'react';
+import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
+import { Button, MIN_TOUCH, radius, space, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { SearchField } from '@/page/parts';
+import { LIMITS, TEXT, ownNameProblem, pickMatches } from './logic';
+
+// One compact line that opens a searchable list, like a city picker: the line shows what is chosen, a tap opens a sheet with a
+// search box and the options, a tap on an option chooses it and closes the sheet. With `other`, the last row is "Other": it
+// opens a box to type your own name, which is saved (kept on this phone, and offered to everyone once a post using it is approved).
+export type PickOption = { id: string; label: string };
+export type PickOther = { title: string; hint: string; onSave: (text: string) => void };
+
+export function Picker({ label, value, empty, options, selected, onSelect, other, invalid, last }: {
+  label: string;
+  value: string; // what is chosen, in words ('' = nothing yet)
+  empty: string; // the line when nothing is chosen
+  options: readonly PickOption[];
+  selected: string; // the id that is chosen
+  onSelect: (id: string) => void;
+  other?: PickOther;
+  invalid?: boolean;
+  last?: boolean;
+}) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const [step, setStep] = useState<'list' | 'other'>('list');
+  const [own, setOwn] = useState('');
+  const [problem, setProblem] = useState('');
+  const shown = useMemo(() => pickMatches(options, q), [options, q]);
+  const close = () => { setOpen(false); setQ(''); setStep('list'); setOwn(''); setProblem(''); };
+  const choose = (id: string) => { onSelect(id); close(); };
+  const typed = q.trim();
+  const toOther = (start: string) => { setOwn(start.slice(0, LIMITS.custom)); setProblem(''); setStep('other'); };
+  const saveOwn = () => {
+    const msg = ownNameProblem(own);
+    if (msg) { setProblem(msg); return; }
+    other?.onSave(own.trim());
+    close();
+  };
+
+  return (
+    <>
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${value || empty}`}
+        accessibilityHint={TEXT.pickerHint}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginTop: last ? 0 : 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.field, borderWidth: 1, borderColor: invalid ? t.danger : t.line, backgroundColor: t.card, opacity: pressed ? 0.75 : 1 })}
+      >
+        <Text style={[type.small, { color: t.sub }]}>{label}</Text>
+        <Text numberOfLines={1} style={[type.bodyStrong, { color: value ? t.ink : t.sub, flex: 1, textAlign: 'right' }]}>{value || empty}</Text>
+        <Icon name="chevron-down" size={18} color={t.icon} />
+      </Pressable>
+
+      <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
+        <KeyboardArea>
+          <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
+            <Pressable accessibilityLabel={TEXT.pickerClose} onPress={close} style={{ flex: 1 }} />
+            <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, maxHeight: '85%', minHeight: '55%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{label}</Text>
+                <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={TEXT.pickerClose} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="close" size={22} color={t.icon} />
+                </Pressable>
+              </View>
+
+              {step === 'list' ? (
+                <>
+                  <SearchField value={q} onChangeText={setQ} placeholder={TEXT.pickerSearch} accessibilityLabel={TEXT.pickerSearch} autoCapitalize="none" />
+                  <FlatList
+                    data={shown}
+                    keyExtractor={(o) => o.id}
+                    keyboardShouldPersistTaps="handled"
+                    style={{ flexGrow: 0 }}
+                    ListEmptyComponent={<Text style={[type.body, { color: t.sub, paddingVertical: 12 }]}>{TEXT.pickerNone}</Text>}
+                    renderItem={({ item }) => {
+                      const on = item.id === selected;
+                      return (
+                        <Pressable
+                          onPress={() => choose(item.id)}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: on }}
+                          aria-selected={on}
+                          accessibilityLabel={item.label}
+                          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}
+                        >
+                          <Text style={[on ? type.bodyStrong : type.body, { color: t.ink, flex: 1 }]}>{item.label}</Text>
+                          {on ? <Icon name="checkmark" size={20} color={t.primary} /> : null}
+                        </Pressable>
+                      );
+                    }}
+                    ListFooterComponent={other ? (
+                      <>
+                        {typed ? (
+                          <Pressable onPress={() => toOther(typed)} accessibilityRole="button" accessibilityLabel={TEXT.otherUse(typed)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
+                            <Icon name="add" size={20} color={t.primary} />
+                            <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{TEXT.otherUse(typed)}</Text>
+                          </Pressable>
+                        ) : null}
+                        <Pressable onPress={() => toOther('')} accessibilityRole="button" accessibilityLabel={`${TEXT.otherLabel}. ${other.title}`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, paddingVertical: 8, paddingHorizontal: 4, opacity: pressed ? 0.7 : 1 })}>
+                          <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{TEXT.otherLabel}</Text>
+                          <Icon name="chevron-forward" size={18} color={t.icon} />
+                        </Pressable>
+                      </>
+                    ) : null}
+                  />
+                </>
+              ) : (
+                <View style={{ gap: space.sm }}>
+                  <Pressable onPress={() => setStep('list')} accessibilityRole="button" accessibilityLabel={TEXT.otherBack} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: MIN_TOUCH }}>
+                    <Icon name="chevron-back" size={18} color={t.icon} />
+                    <Text style={[type.label, { color: t.ink }]}>{TEXT.otherBack}</Text>
+                  </Pressable>
+                  <Text style={[type.label, { color: t.ink }]}>{other?.title}</Text>
+                  <TextBox
+                    value={own}
+                    onChangeText={(v: string) => { setOwn(v); setProblem(''); }}
+                    accessibilityLabel={other?.title}
+                    accessibilityHint={other?.hint}
+                    placeholder={other?.hint}
+                    placeholderTextColor={t.sub}
+                    maxLength={LIMITS.custom}
+                    autoFocus
+                    returnKeyType="done"
+                    onSubmitEditing={saveOwn}
+                    style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: problem ? t.danger : t.line, borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }]}
+                  />
+                  <Text style={[type.small, { color: t.sub, textAlign: 'right' }]}>{`${own.length} / ${LIMITS.custom}`}</Text>
+                  {problem ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger }]}>{problem}</Text> : null}
+                  <Text style={[type.small, { color: t.sub }]}>{TEXT.otherRemembered}</Text>
+                  <Button title={TEXT.otherSave} onPress={saveOwn} />
+                </View>
+              )}
+            </View>
+          </View>
+        </KeyboardArea>
+      </Modal>
+    </>
+  );
+}

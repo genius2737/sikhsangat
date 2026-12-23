@@ -5,7 +5,7 @@ import { Button, Card, P, Row, Screen, type, typo, useTheme } from '@/ui';
 import { EmptyOffline, EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { TEXT, ownerFailText, parseMineReply, stateText, typeLabel, type MineEntry, type MineItem } from '@/kirat/logic';
+import { TEXT, kindLabel, ownerFailText, parseMineReply, stateText, typeLabel, type MineEntry, type MineItem } from '@/kirat/logic';
 import { dropMine, loadMine } from '@/kirat/mine';
 import { HomeButton } from '@/page/WayOn';
 
@@ -79,7 +79,7 @@ export default function KiratMine() {
         const shown = it?.post?.title || e.title;
         return (
           <Card key={e.id} style={{ marginTop: 12 }}>
-            <Text style={[type.overline, { color: t.icon }]}>{(typeLabel(it?.post?.type || e.type) || TEXT.title).toUpperCase()}</Text>
+            <Text style={[type.overline, { color: t.icon }]}>{((it?.post ? kindLabel(it.post) : '') || typeLabel(e.type) || TEXT.title).toUpperCase()}</Text>
             <Text style={[typo('bodyStrong', shown), { color: t.ink, marginTop: 4 }]}>{shown}</Text>
             <Text style={[type.label, { color: s === 'public' ? t.ink : t.sub, marginTop: 6 }]}>{stateText(s)}</Text>
             <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{TEXT.mineStateNote[s]}</Text>

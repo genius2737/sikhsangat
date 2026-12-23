@@ -112,16 +112,44 @@ same rate limits, the same report button and the same admin page. **Nothing is p
 
 Words on the new tabs are English only (see `WORKER-REPORT.md` for the Punjabi and Hindi drafts that need a native reader).
 
+## Searchable lists, Other, photos and a video link (same switch `feat_kirat`)
+
+- **One line that opens a list.** What you want to post, the category and (on the board) the kind, category and city filters
+  are each one compact line showing the choice. A tap opens a sheet with a search box (every word must match; capitals and
+  accents do not matter) and the options; a tap on an option chooses it. No blocks of buttons. Code: `src/kirat/Picker.tsx`.
+- **Other.** The last row of the kind list and of the category list is Other. It opens a box (2 to 40 characters, no phone
+  number or email address) to type your own category, or your own kind of post. The name is kept on that phone at once and
+  offered next time on that phone; it is offered to everyone once the admin **approves a post that uses it** (so a name nobody has
+  read is never offered). A typed name equal to a listed one becomes the listed one. A kind typed by the person is sent as a
+  service with `customType`, listed under Businesses and Services; a category is sent as `other` with `customCategory`. The
+  board's category filter offers the saved names too (`custom=<name>`).
+- **Saved names in the dashboard.** The Kirat page lists every saved name (category for work, seva category, kind), how many posts
+  use it, and a Remove button (with a question first). A removed name is no longer offered; posts that use it keep their words.
+- **Photos.** A post can carry up to 4 photos. Each is sent on its own (`POST /api/kirat/photos`, the picture's own bytes,
+  `image/jpeg|png|webp`, at most 3 MB, 20 an hour and 60 a day per address). The server checks the file by its bytes, not its name
+  or the type it was sent as: a real JPEG, PNG or WebP of 16 to 16000 pixels a side, not animated (SVG, GIF and everything else is
+  refused). It is then rewritten **without its hidden data** (where it was taken, the camera, the time; only the turn of the picture
+  is kept) and stored as a file beside `kirat.json` under a name the sender cannot pick. A photo is **only shown while its post is
+  public**: the address answers 404 for a waiting, rejected or ended post, except to the post's author (their key in the
+  `X-Kirat-Key` header, so the change form can show them). A photo no post lists is deleted after 2 hours; photos go when their
+  post is deleted, rejected posts are deleted after 30 days, or when the author or admin takes them off. An ardas request has no
+  photos or video. The dashboard shows each photo of a post (fetched with the sign-in) and can take photos off or fix the video link.
+- **Video link.** Optional: a YouTube or Vimeo link only (any other address is refused). It is kept in one plain form
+  (`https://www.youtube.com/watch?v=...` or `https://vimeo.com/<number>`), shown on the post screen with **Watch the video**, which
+  opens it in the app's own viewer (`openLink`, never another app) and **Copy video link**, and added to Share.
+- No new package: `expo-image-picker` was already a dependency (and a plugin in `app.json`).
+
 ## Tests
 
-`npm run test:kirat`, also part of `cd backend && npm test`: `backend/kirat.test.js` (rules, API, admin, expiry, rate limits,
+`npm run test:kirat`, also part of `cd backend && npm test`: `backend/kirat-media.test.js` (Other, saved names, photos, video
+links) and `src/kirat/media.test.mjs` (the app agrees; the screens use the pickers), then: `backend/kirat.test.js` (rules, API, admin, expiry, rate limits,
 logs), `backend/kirat-qa.test.js` (My posts, owner edit and delete, no contacts in lists, the view limit, pruning while
 running, no import or phone collection; see `docs/KIRAT-QA.md`), `backend/kirat-extra.test.js` (seva, satsang and ardas: rules, public shape, approval, expiry by date, reports, admin
 edits, rate limit) and `src/kirat/logic.test.mjs` (the app agrees with the server; screens exist and follow the rules).
 
 ## Not done on purpose
 
-No photos, no payments, no messages inside the app, no accounts (an author manages their posts with the key kept on their
+No payments, no messages inside the app, no accounts (an author manages their posts with the key kept on their
 phone; a lost phone means asking for take-down by Report). No import of any kind: every post is typed by its author in the
 app; the dashboard cannot create posts, Import all content refuses them, and the app reads no contacts, clipboard or files. Reports do not hide a post by themselves (a stranger could
 use that to take a post down); the admin decides.

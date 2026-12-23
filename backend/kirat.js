@@ -27,7 +27,18 @@
 //   POST /api/kirat/mine                     { posts: [{ id, key }] } -> { items: [{ id, state: waiting|public|ended|not-approved|gone, post? }] }
 //   PUT  /api/kirat/posts/:id                { key, ...the same fields as a new post, consent: true } -> the post waits for approval again
 //   POST /api/kirat/posts/:id/delete         { key } -> the post and its reports are deleted for good
+// A post may also hold (all optional, only shown once the post is approved):
+//   category 'other' + customCategory (2 to 40 characters)   the person's own category; offered to everyone once a post using it is approved
+//   type 'service' + customType (2 to 40 characters)         the person's own kind of post, listed under Businesses and Services
+//   photos: [id, ...] (at most 4)    ids from POST /api/kirat/photos; videoUrl: a YouTube or Vimeo link, kept in one plain form
+//   POST /api/kirat/photos           the picture's own bytes, Content-Type image/jpeg|png|webp, at most 3 MB -> 201 { ok, id }
+//                                    (checked by its bytes, rewritten without its hidden location data, 20 an hour per address;
+//                                    deleted after 2 hours if no post lists it)
+//   GET  /api/kirat/photos/:id       the image, only while its post is public (the author may add X-Kirat-Key to see their own)
+//   GET /api/kirat also answers saved: { categories: [{ id, scope, label }], types: [{ id, label }] }; GET posts takes custom=<name>.
 // Admin API (dashboard sign-in):
+//   GET    /api/admin/kirat/saved             the saved names, with how many posts use each;  DELETE /api/admin/kirat/saved/:id removes one
+//   GET    /api/admin/kirat/photos/:id        a photo whatever state its post is in
 //   GET    /api/admin/kirat?status=pending|approved|rejected|expired|reported|all&type=&q=  -> { items (with reports), counts, ... }
 //   PUT    /api/admin/kirat/:id               edit any field (checked by the same rules)
 //   POST   /api/admin/kirat/:id/approve       -> goes public; a job post is then live for 45 days
@@ -40,6 +51,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { plain } = require('./feedback');
 
 const TABS = [
@@ -104,10 +116,12 @@ const categoriesOf = (type) => (shapeOf(type) === 'seva' ? SEVA_CATEGORIES : sha
 const categoryLabel = (type, id) => (categoriesOf(type).find((c) => c.id === id) || {}).label || '';
 const tabOf = (type) => (TYPES.find((x) => x.id === type) || {}).tab || 'jobs';
 
-const LIMITS = { title: 100, titleMin: 3, description: 1500, descriptionMin: 10, city: 60, country: 60, contactName: 80, email: 120, phone: 25, note: 300, reason: 200, venue: 120, firstName: 30 };
+const LIMITS = { title: 100, titleMin: 3, description: 1500, descriptionMin: 10, city: 60, country: 60, contactName: 80, email: 120, phone: 25, note: 300, reason: 200, venue: 120, firstName: 30, custom: 40, photos: 4, video: 300 };
 const MAX_BODY = 14_000; // bytes; 1500 Gurmukhi letters (3 bytes each) and the other fields still fit
 const DAY = 24 * 3600 * 1000, HOUR = 3600 * 1000;
 const JOB_DAYS = 45; // a job post (hiring or looking for work) is public for 45 days from its approval
+const UNUSED_PHOTO_MS = 2 * HOUR; // a photo uploaded but never put in a post is deleted after this
+const PHOTO_PER_HOUR = 20, PHOTO_PER_DAY = 60, PHOTO_VIEWS_PER_HOUR = 1500, MAX_UNUSED_PHOTOS = 200, MAX_PHOTOS = 6000;
 const KEEP_AFTER_DAYS = 30; // rejected posts, and job posts this long after they expired, are deleted
 const ATTEMPTS_PER_HOUR = 40, SUBMIT_PER_HOUR = 5, SUBMIT_PER_DAY = 12, REPORT_PER_HOUR = 15, REPORT_PER_DAY = 40;
 const VIEWS_PER_HOUR = 120; // one post's own answer (with its contact) per address an hour: plenty to browse, slow to harvest
@@ -172,6 +186,154 @@ function dayOf(s) {
   const d = new Date(t);
   return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : NaN;
 }
+// A video link: only YouTube or Vimeo, kept in one plain form (https, no tracking or playlist parts). Anything else is refused,
+// so a post can never hold a link to some other site.
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+function parseVideo(raw) {
+  if (typeof raw !== 'string') return '';
+  const s = raw.trim();
+  if (!s || s.length > LIMITS.video || /\s/.test(s)) return '';
+  let u;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : 'https://' + s); } catch { return ''; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+  if (u.username || u.password || (u.port && u.port !== '443' && u.port !== '80')) return '';
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const seg = u.pathname.split('/').filter(Boolean);
+  let yt = '';
+  if (host === 'youtu.be') yt = seg[0] || '';
+  else if (['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com'].includes(host)) yt = seg[0] === 'watch' ? u.searchParams.get('v') || '' : ['shorts', 'embed', 'live', 'v'].includes(seg[0]) ? seg[1] || '' : '';
+  if (yt) return YT_ID.test(yt) ? `https://www.youtube.com/watch?v=${yt}` : '';
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const m = /^\/(?:video\/)?(\d{6,12})\/?$/.exec(u.pathname);
+    return m ? `https://vimeo.com/${m[1]}` : '';
+  }
+  return '';
+}
+const PHOTO_ID = /^[0-9a-f]{12}$/;
+function cleanPhotoIds(v) {
+  if (v == null || (Array.isArray(v) && !v.length)) return [];
+  if (!Array.isArray(v)) throw fieldError('photos', 'The photos must be a list.');
+  if (v.length > LIMITS.photos) throw fieldError('photos', `A post can have at most ${LIMITS.photos} photos.`);
+  const out = [];
+  for (const id of v) {
+    if (typeof id !== 'string' || !PHOTO_ID.test(id)) throw fieldError('photos', 'One of the photos is not valid. Add it again.');
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+// ---------- photos ----------
+// A photo is checked by its own bytes, not by its name or the type the phone said: JPEG, PNG or WebP only, a real picture
+// (its size is read from the file), not animated, not huge. It is then rewritten without its hidden data (where it was
+// taken, the camera, the time): the picture itself is kept as it is, only the orientation is kept so it is not turned.
+const PHOTO_MAX = 3_000_000, PHOTO_MIN = 100, PHOTO_SIDE_MAX = 16000;
+const PHOTO_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const PHOTO_MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const badPhoto = (msg = 'That file is not a photo this app can use. Choose a JPEG, PNG or WebP picture.') => fieldError('photos', msg);
+function jpegOrientation(app1) {
+  try {
+    if (app1.length < 14 || app1.toString('latin1', 0, 6) !== 'Exif\0\0') return 1;
+    const t = app1.subarray(6), le = t.toString('latin1', 0, 2) === 'II';
+    const u16 = (o) => (le ? t.readUInt16LE(o) : t.readUInt16BE(o)), u32 = (o) => (le ? t.readUInt32LE(o) : t.readUInt32BE(o));
+    const ifd = u32(4), n = u16(ifd);
+    for (let k = 0; k < Math.min(n, 64); k++) { const o = ifd + 2 + k * 12; if (u16(o) === 0x0112) { const v = u16(o + 8); return v >= 1 && v <= 8 ? v : 1; } }
+  } catch { /* an unreadable block is simply dropped */ }
+  return 1;
+}
+function stripJpeg(b) {
+  const out = [b.subarray(0, 2)];
+  let i = 2, w = 0, h = 0, orient = 1, sos = false;
+  while (i + 4 <= b.length) {
+    if (b[i] !== 0xff) return null;
+    const m = b[i + 1];
+    if (m === 0xff) { i++; continue; }
+    if (m === 0xd9) { out.push(b.subarray(i, i + 2)); i += 2; break; }
+    if (m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { out.push(b.subarray(i, i + 2)); i += 2; continue; }
+    const len = b.readUInt16BE(i + 2);
+    if (len < 2 || i + 2 + len > b.length) return null;
+    if (m === 0xda) { sos = true; out.push(b.subarray(i)); i = b.length; break; } // the picture data follows, up to the end marker
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { if (len < 8) return null; h = b.readUInt16BE(i + 5); w = b.readUInt16BE(i + 7); }
+    if (m === 0xe1) { const o = jpegOrientation(b.subarray(i + 4, i + 2 + len)); if (o > 1) orient = o; }
+    const drop = m === 0xe1 || (m >= 0xe3 && m <= 0xed) || m === 0xfe; // EXIF and XMP, the other APP blocks, comments
+    if (!drop) out.push(b.subarray(i, i + 2 + len));
+    i += 2 + len;
+  }
+  if (!sos || !w || !h) return null;
+  if (orient > 1) { const e = Buffer.alloc(36); e.set([0xff, 0xe1, 0, 34]); e.write('Exif\0\0', 4, 'latin1'); e.write('MM', 10, 'latin1'); e.writeUInt16BE(42, 12); e.writeUInt32BE(8, 14); e.writeUInt16BE(1, 18); e.writeUInt16BE(0x0112, 20); e.writeUInt16BE(3, 22); e.writeUInt32BE(1, 24); e.writeUInt16BE(orient, 28); out.splice(1, 0, e); }
+  return { buf: Buffer.concat(out), w, h };
+}
+function stripPng(b) {
+  const KEEP = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'sBIT', 'pHYs']);
+  const out = [b.subarray(0, 8)];
+  let i = 8, w = 0, h = 0, first = true, idat = false, end = false;
+  const data = [];
+  while (i + 12 <= b.length) {
+    const len = b.readUInt32BE(i), name = b.toString('latin1', i + 4, i + 8);
+    if (i + 12 + len > b.length) return null;
+    if (first) { if (name !== 'IHDR' || len !== 13) return null; w = b.readUInt32BE(i + 8); h = b.readUInt32BE(i + 12); first = false; }
+    if (name === 'acTL' || name === 'fcTL' || name === 'fdAT') return null; // animated
+    if (name === 'IDAT') { idat = true; data.push(b.subarray(i + 8, i + 8 + len)); }
+    if (KEEP.has(name)) out.push(b.subarray(i, i + 12 + len));
+    i += 12 + len;
+    if (name === 'IEND') { end = true; break; }
+  }
+  if (!idat || !end || !w || !h) return null;
+  try { zlib.inflateSync(Buffer.concat(data), { maxOutputLength: 200_000_000 }); } catch { return null; } // the picture data must be real
+  return { buf: Buffer.concat(out), w, h };
+}
+function stripWebp(b) {
+  if (b.length < 20 || b.readUInt32LE(4) + 8 > b.length) return null;
+  const out = [];
+  let i = 12, w = 0, h = 0, data = false;
+  while (i + 8 <= b.length) {
+    const tag = b.toString('latin1', i, i + 4), len = b.readUInt32LE(i + 4), total = 8 + len + (len & 1);
+    if (i + 8 + len > b.length) return null;
+    if (tag === 'ANIM' || tag === 'ANMF') return null; // animated
+    let chunk = b.subarray(i, Math.min(i + total, b.length));
+    if (tag === 'VP8X') {
+      if (len < 10) return null;
+      if (b[i + 8] & 0x02) return null; // animation flag
+      chunk = Buffer.from(chunk); chunk[8] &= ~(0x08 | 0x04); // no EXIF or XMP is kept
+      w = (b[i + 12] | (b[i + 13] << 8) | (b[i + 14] << 16)) + 1; h = (b[i + 15] | (b[i + 16] << 8) | (b[i + 17] << 16)) + 1;
+    }
+    if (tag === 'VP8 ' && len >= 10 && !w) { w = b.readUInt16LE(i + 14) & 0x3fff; h = b.readUInt16LE(i + 16) & 0x3fff; }
+    if (tag === 'VP8L' && len >= 5 && !w) { const v = b.readUInt32LE(i + 9); w = (v & 0x3fff) + 1; h = ((v >> 14) & 0x3fff) + 1; }
+    if (tag === 'VP8 ' || tag === 'VP8L') data = true;
+    if (tag !== 'EXIF' && tag !== 'XMP ') out.push(chunk);
+    i += total;
+  }
+  if (!data || !w || !h) return null;
+  const body = Buffer.concat(out), head = Buffer.alloc(12);
+  head.write('RIFF', 0, 'latin1'); head.writeUInt32LE(4 + body.length, 4); head.write('WEBP', 8, 'latin1');
+  return { buf: Buffer.concat([head, body]), w, h };
+}
+// The bytes of an upload -> { ext, buf (cleaned), w, h }, or a refusal that names the photos field.
+function checkImage(raw, claimedType) {
+  if (!Buffer.isBuffer(raw) || raw.length < PHOTO_MIN) throw badPhoto();
+  if (raw.length > PHOTO_MAX) throw Object.assign(badPhoto(`A photo can be at most ${PHOTO_MAX / 1_000_000} MB. Choose a smaller one.`), { status: 413 });
+  let ext = '', r = null;
+  if (raw[0] === 0xff && raw[1] === 0xd8 && raw[2] === 0xff) { ext = 'jpg'; r = stripJpeg(raw); }
+  else if (raw.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) { ext = 'png'; r = stripPng(raw); }
+  else if (raw.toString('latin1', 0, 4) === 'RIFF' && raw.toString('latin1', 8, 12) === 'WEBP') { ext = 'webp'; r = stripWebp(raw); }
+  if (!ext || !r) throw badPhoto();
+  if (claimedType && PHOTO_TYPES[claimedType] !== ext) throw badPhoto('The file is not the kind of picture it says it is.');
+  if (r.w < 16 || r.h < 16 || r.w > PHOTO_SIDE_MAX || r.h > PHOTO_SIDE_MAX) throw badPhoto(r.w < 16 || r.h < 16 ? 'That picture is too small to be a photo.' : 'That picture is too large. Choose a smaller one.');
+  return { ext, buf: r.buf, w: r.w, h: r.h };
+}
+// The raw bytes of a request, refused with 413 past the limit (what is still arriving is read and dropped).
+function rawBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    let n = 0, big = false; const chunks = [];
+    req.on('data', (c) => {
+      n += c.length;
+      if (n > limit + 4_000_000) return req.destroy();
+      if (n > limit) { chunks.length = 0; if (!big) { big = true; reject(Object.assign(fieldError('photos', `A photo can be at most ${limit / 1_000_000} MB. Choose a smaller one.`), { status: 413 })); } } else if (!big) chunks.push(c);
+    });
+    req.on('end', () => { if (!big) resolve(Buffer.concat(chunks)); });
+    req.on('error', reject);
+  });
+}
+
 const SATSANG_AHEAD_DAYS = 366;
 function cleanPost(input, { requireConsent = true, now = Date.now() } = {}) {
   const v = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
@@ -195,10 +357,23 @@ function cleanPost(input, { requireConsent = true, now = Date.now() } = {}) {
     return { type: v.type, title, description, firstName, anonymous };
   }
 
-  let category = '';
+  let category = '', customCategory = '', customType = '';
   if (shape === 'work' || shape === 'seva') {
     if (!(shape === 'seva' ? SEVA_CATEGORY_IDS : CATEGORY_IDS).includes(v.category)) throw fieldError('category', 'Choose a category.');
     category = v.category;
+    // "Other" with the person's own words. A name that is already in the list is that listed category, not a new one.
+    if (category === 'other' && v.customCategory != null && v.customCategory !== '') {
+      const c = text(v.customCategory, 'customCategory', 'The category', { min: 2, max: LIMITS.custom, required: false });
+      if (EMAIL_IN_TEXT.test(c) || PHONE_IN_TEXT.test(c)) throw fieldError('customCategory', 'Write only the name of the category, with no phone number or email address.');
+      const hit = categoriesOf(v.type).find((x) => x.id !== 'other' && fold(x.label) === fold(c));
+      if (hit) category = hit.id; else customCategory = c;
+    }
+  }
+  // A kind of post the person names themselves is a service, listed under Businesses and Services.
+  if (v.customType != null && v.customType !== '') {
+    if (v.type !== 'service') throw fieldError('type', 'A kind of post you name yourself is listed as a service.');
+    customType = text(v.customType, 'customType', 'What you want to post', { min: 2, max: LIMITS.custom, required: false });
+    if (EMAIL_IN_TEXT.test(customType) || PHONE_IN_TEXT.test(customType)) throw fieldError('customType', 'Write only a short name, with no phone number or email address.');
   }
   let satsang = null;
   if (shape === 'satsang') {
@@ -218,10 +393,21 @@ function cleanPost(input, { requireConsent = true, now = Date.now() } = {}) {
   const email = cleanEmail(v.email);
   if (!phone && !whatsapp && !email) throw fieldError('phone', 'Give at least one way to reach you: a phone number, a WhatsApp number or an email address.');
   if (requireConsent && v.consent !== true) throw fieldError('consent', 'Please tick the box to agree that anyone using Kirat can see your contact details.');
-  if (satsang) return { type: v.type, title, description, ...satsang, city, country, contactName, phone, whatsapp, email };
-  return { type: v.type, title, description, category, city, country, contactName, phone, whatsapp, email };
+  // Only what the person gave is kept: a post with no photo, video link or name of its own has none of these fields.
+  const extra = {};
+  if (customCategory) extra.customCategory = customCategory;
+  if (customType) extra.customType = customType;
+  const photos = cleanPhotoIds(v.photos);
+  if (photos.length) extra.photos = photos;
+  if (v.videoUrl != null && v.videoUrl !== '') {
+    const video = parseVideo(v.videoUrl);
+    if (!video) throw fieldError('videoUrl', 'Paste a YouTube or Vimeo link, for example https://www.youtube.com/watch?v=...');
+    extra.videoUrl = video;
+  }
+  if (satsang) return { type: v.type, title, description, ...satsang, city, country, contactName, phone, whatsapp, email, ...extra };
+  return { type: v.type, title, description, category, city, country, contactName, phone, whatsapp, email, ...extra };
 }
-const EDITABLE = ['type', 'title', 'description', 'category', 'city', 'country', 'contactName', 'phone', 'whatsapp', 'email', 'venue', 'startsOn', 'startTime', 'firstName', 'anonymous'];
+const EDITABLE = ['type', 'title', 'description', 'category', 'customCategory', 'customType', 'photos', 'videoUrl', 'city', 'country', 'contactName', 'phone', 'whatsapp', 'email', 'venue', 'startsOn', 'startTime', 'firstName', 'anonymous'];
 
 // ---------- states ----------
 const isExpired = (p, now = Date.now()) => p.status === 'approved' && p.expiresAt > 0 && p.expiresAt <= now;
@@ -244,8 +430,16 @@ function publicPost(p) {
   const shape = shapeOf(p.type);
   if (shape === 'ardas') { const anonymous = p.anonymous === true; return { ...base, firstName: anonymous ? '' : s(p.firstName, LIMITS.firstName), anonymous, ...times }; }
   const place = { city: s(p.city, LIMITS.city), country: s(p.country, LIMITS.country), contactName: s(p.contactName, LIMITS.contactName), phone: s(p.phone, LIMITS.phone), whatsapp: s(p.whatsapp, LIMITS.phone), email: s(p.email, LIMITS.email) };
-  if (shape === 'satsang') return { ...base, venue: s(p.venue, LIMITS.venue), startsOn: Number.isNaN(dayOf(p.startsOn)) ? '' : p.startsOn, startTime: TIME_RE.test(p.startTime || '') ? p.startTime : '', ...place, ...times };
-  return { ...base, category: p.category, ...place, ...times };
+  // What the author added on top, only when there is something: a name of their own, photos, a video.
+  const extra = {};
+  if (p.customCategory && p.category === 'other') extra.customCategory = s(p.customCategory, LIMITS.custom);
+  if (p.customType && p.type === 'service') extra.customType = s(p.customType, LIMITS.custom);
+  const photos = Array.isArray(p.photos) ? p.photos.filter((id) => typeof id === 'string' && PHOTO_ID.test(id)).slice(0, LIMITS.photos) : [];
+  if (photos.length) extra.photos = photos;
+  const video = parseVideo(p.videoUrl);
+  if (video) extra.videoUrl = video;
+  if (shape === 'satsang') return { ...base, venue: s(p.venue, LIMITS.venue), startsOn: Number.isNaN(dayOf(p.startsOn)) ? '' : p.startsOn, startTime: TIME_RE.test(p.startTime || '') ? p.startTime : '', ...place, ...extra, ...times };
+  return { ...base, category: p.category, ...place, ...extra, ...times };
 }
 // A post as it shows in a list: everything public except the ways to reach its author (those come with the post itself).
 function listItem(p) {
@@ -265,14 +459,14 @@ function isOwner(p, key) {
 function matchesQuery(p, q) {
   const words = fold(q).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const hay = fold([p.title, p.description, p.city, p.country, p.contactName, categoryLabel(p.type, p.category), p.venue, p.anonymous === true ? '' : p.firstName].join(' '));
+  const hay = fold([p.title, p.description, p.city, p.country, p.contactName, categoryLabel(p.type, p.category), p.customCategory, p.customType, p.venue, p.anonymous === true ? '' : p.firstName].join(' '));
   return words.every((w) => hay.includes(w));
 }
 // Approved, live posts for a tab and the person's filters, newest first (a satsang list: the soonest date first).
 function listPosts(posts, f = {}, now = Date.now()) {
   const city = fold(f.city), country = fold(f.country);
   const out = posts.filter((p) => isVisible(p, now)
-    && (!f.tab || tabOf(p.type) === f.tab) && (!f.type || p.type === f.type) && (!f.category || p.category === f.category)
+    && (!f.tab || tabOf(p.type) === f.tab) && (!f.type || p.type === f.type) && (!f.category || p.category === f.category) && (!f.custom || fold(p.customCategory) === fold(f.custom))
     && (!city || fold(p.city) === city) && (!country || fold(p.country) === country) && matchesQuery(p, f.q));
   return f.tab === 'satsang'
     ? out.sort((a, b) => String(a.startsOn + (a.startTime || '')).localeCompare(String(b.startsOn + (b.startTime || ''))) || b.approvedAt - a.approvedAt)
@@ -317,22 +511,49 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
   const read = () => {
     try {
       const v = JSON.parse(fs.readFileSync(f, 'utf8'));
-      return { posts: Array.isArray(v.posts) ? v.posts.filter((p) => p && p.id) : [], reports: Array.isArray(v.reports) ? v.reports.filter((r) => r && r.id) : [] };
-    } catch { return { posts: [], reports: [] }; }
+      return {
+        posts: Array.isArray(v.posts) ? v.posts.filter((p) => p && p.id) : [], reports: Array.isArray(v.reports) ? v.reports.filter((r) => r && r.id) : [],
+        saved: Array.isArray(v.saved) ? v.saved.filter((x) => x && typeof x.id === 'string' && (x.kind === 'category' || x.kind === 'type') && plain(x.label, LIMITS.custom)) : [],
+        photos: Array.isArray(v.photos) ? v.photos.filter((x) => x && typeof x.id === 'string' && PHOTO_ID.test(x.id) && PHOTO_MIME[x.ext]) : [],
+      };
+    } catch { return { posts: [], reports: [], saved: [], photos: [] }; }
   };
   const state = read();
   let rev = 0;
+  // Photos are files beside kirat.json (never in the code folder); the list of them is in kirat.json.
+  const photoDir = path.join(dataDir, 'kirat-photos');
+  const photoFile = (x) => path.join(photoDir, `${x.id}.${x.ext}`);
+  const dropFile = (x) => { try { fs.unlinkSync(photoFile(x)); } catch { /* already gone */ } };
+  // A photo goes when its post is gone, when the post no longer lists it, or when it was uploaded and never used for 2 hours.
+  const sweepPhotos = (now) => {
+    const live = new Map(state.posts.map((p) => [p.id, p]));
+    const keep = [];
+    for (const x of state.photos) {
+      const p = x.postId ? live.get(x.postId) : null;
+      const used = p ? Array.isArray(p.photos) && p.photos.includes(x.id) : !x.postId && now - x.createdAt < UNUSED_PHOTO_MS;
+      if (used) keep.push(x); else dropFile(x);
+    }
+    const changed = keep.length !== state.photos.length;
+    state.photos = keep;
+    return changed;
+  };
+  // Files in the photo folder that the list does not know (a crash between writing the file and the list) are removed at start.
+  const sweepStrays = () => {
+    try { const known = new Set(state.photos.map((x) => `${x.id}.${x.ext}`)); for (const n of fs.readdirSync(photoDir)) if (!known.has(n)) fs.unlinkSync(path.join(photoDir, n)); } catch { /* no folder yet */ }
+  };
   const save = () => {
-    prune(state, clock()); rev++;
+    prune(state, clock()); sweepPhotos(clock()); rev++;
     fs.writeFileSync(f + '.tmp', JSON.stringify(state, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f);
   };
-  if (prune(state, clock())) save();
+  sweepStrays();
+  if (prune(state, clock()) | sweepPhotos(clock())) save();
   // While the server runs, ended and rejected posts are deleted within the hour they are due, even if nothing else is saved.
   let prunedAt = clock();
-  const pruneNow = () => { const now = clock(); if (now - prunedAt < PRUNE_EVERY) return; prunedAt = now; if (prune(state, now)) save(); };
+  const pruneNow = () => { const now = clock(); if (now - prunedAt < PRUNE_EVERY) return; prunedAt = now; if (prune(state, now) | sweepPhotos(now)) save(); };
   const attempts = limiter(ATTEMPTS_PER_HOUR, HOUR), submitHour = limiter(SUBMIT_PER_HOUR, HOUR), submitDay = limiter(SUBMIT_PER_DAY, DAY);
   const reportHour = limiter(REPORT_PER_HOUR, HOUR), reportDay = limiter(REPORT_PER_DAY, DAY), reportOnce = limiter(1, DAY);
   const views = limiter(VIEWS_PER_HOUR, HOUR), ownerActs = limiter(OWNER_PER_HOUR, HOUR);
+  const photoHour = limiter(PHOTO_PER_HOUR, HOUR), photoDay = limiter(PHOTO_PER_DAY, DAY), photoViews = limiter(PHOTO_VIEWS_PER_HOUR, HOUR);
   const isOn = () => config().feat_kirat === 'on';
   const NO_STORE = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
   const reply = (res, code, obj) => send(res, code, obj, NO_STORE);
@@ -345,7 +566,72 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
   // admin can renew it), does not stop its author posting it again.
   const blocksRepost = (p, now) => p.status === 'pending' || isVisible(p, now);
 
-  const meta = () => ({ on: true, tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS } });
+  // The names people typed under "Other" that an admin approved in a post: offered to everyone next time. The admin can remove
+  // any of them in the dashboard (a post that already uses one keeps its own words).
+  const MAX_SAVED = 300;
+  const savedShown = () => state.saved.map((x) => ({ id: x.id, kind: x.kind, scope: x.scope || '', label: plain(x.label, LIMITS.custom) })).sort((a, b) => a.label.localeCompare(b.label));
+  const learn = (p, now) => {
+    const add = (kind, scope, label) => {
+      if (!label) return;
+      const k = fold(label);
+      if (state.saved.some((x) => x.kind === kind && (x.scope || '') === scope && fold(x.label) === k)) return;
+      if (state.saved.length < MAX_SAVED) state.saved.push({ id: newId(), kind, scope, label: plain(label, LIMITS.custom), addedAt: now });
+    };
+    if (p.customCategory && p.category === 'other') add('category', shapeOf(p.type), p.customCategory);
+    if (p.customType && p.type === 'service') add('type', '', p.customType);
+  };
+  const meta = () => {
+    const s = savedShown();
+    return { on: true, tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS },
+      saved: { categories: s.filter((x) => x.kind === 'category').map(({ id, scope, label }) => ({ id, scope, label })), types: s.filter((x) => x.kind === 'type').map(({ id, label }) => ({ id, label })) } };
+  };
+
+  // The photos a post lists must be ones that were uploaded and are free (or already this post's). Checked before anything is stored.
+  const checkPhotos = (ids, postId) => {
+    for (const id of ids || []) {
+      const x = state.photos.find((y) => y.id === id);
+      if (!x || (x.postId && x.postId !== postId)) throw fieldError('photos', 'One of the photos is not there any more. Add it again.');
+    }
+  };
+  const bindPhotos = (ids, postId) => { for (const x of state.photos) if (ids && ids.includes(x.id)) x.postId = postId; };
+  // A photo's bytes, as an image. Never cached by anything shared, and the browser is told not to run it as anything else.
+  const sendPhoto = (res, x, cache) => {
+    let buf;
+    try { buf = fs.readFileSync(photoFile(x)); } catch { return reply(res, 404, { error: 'This photo is not there.' }); }
+    res.writeHead(200, { 'Content-Type': PHOTO_MIME[x.ext], 'Content-Length': buf.length, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Content-Disposition': 'inline', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+    res.end(buf);
+  };
+
+  async function photoRoute(req, res, parts, now) {
+    // Upload: the picture's own bytes, one photo a request. It waits unattached until a post lists it (then it is under that
+    // post's approval); a photo nobody uses is deleted after 2 hours.
+    if (!parts[3] && req.method === 'POST') {
+      const ip = clientIp(req);
+      const claimed = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      if (!PHOTO_TYPES[claimed]) return reply(res, 415, { error: 'Photos can be JPEG, PNG or WebP pictures.', field: 'photos' });
+      if (!photoHour.take(ip) || !photoDay.take(ip)) return reply(res, 429, { error: 'You have added a lot of photos in a short time. Please try again a little later.' });
+      if (state.photos.filter((x) => !x.postId).length >= MAX_UNUSED_PHOTOS || state.photos.length >= MAX_PHOTOS) return reply(res, 503, { error: 'Kirat cannot take more photos just now. Please try again later.' });
+      const img = checkImage(await rawBody(req, PHOTO_MAX), claimed);
+      const x = { id: crypto.randomBytes(6).toString('hex'), ext: img.ext, bytes: img.buf.length, createdAt: now, postId: '' };
+      fs.mkdirSync(photoDir, { recursive: true });
+      fs.writeFileSync(photoFile(x), img.buf, { mode: 0o600 });
+      state.photos.push(x);
+      try { save(); } catch (e) { state.photos.pop(); dropFile(x); throw e; }
+      return reply(res, 201, { ok: true, id: x.id, bytes: x.bytes });
+    }
+    // Show: only a photo of a post that is public now. The post's author may also see their own (their key in X-Kirat-Key),
+    // so the change form can show them while the post waits for approval. Anything else answers like a photo that is not there.
+    if (parts[3] && !parts[4] && req.method === 'GET') {
+      if (!photoViews.take(clientIp(req))) return reply(res, 429, { error: 'Please try again a little later.' });
+      const x = state.photos.find((y) => y.id === parts[3]);
+      const p = x && x.postId ? state.posts.find((y) => y.id === x.postId) : null;
+      const key = req.headers['x-kirat-key'];
+      if (p && isVisible(p, now)) return sendPhoto(res, x, 'public, max-age=3600');
+      if (p && key && isOwner(p, String(key))) return sendPhoto(res, x, 'private, no-store');
+      return reply(res, 404, { error: 'This photo is not there.' });
+    }
+    return reply(res, 404, { error: 'not found' });
+  }
 
   async function publicRoute(req, res, parts, url) {
     if (!isOn()) return reply(res, 404, { error: 'Kirat is turned off' });
@@ -366,6 +652,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       });
       return reply(res, 200, { items });
     }
+    if (parts[2] === 'photos') return photoRoute(req, res, parts, now);
     if (parts[2] !== 'posts') return reply(res, 404, { error: 'not found' });
 
     if (!parts[3]) {
@@ -376,7 +663,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
         if (type && !TYPE_IDS.includes(type)) return reply(res, 400, { error: 'Unknown type', field: 'type' });
         if (category && !CATEGORY_IDS.includes(category) && !SEVA_CATEGORY_IDS.includes(category)) return reply(res, 400, { error: 'Unknown category', field: 'category' });
         const limit = Math.min(MAX_PAGE, Math.max(1, parseInt(q.get('limit'), 10) || PAGE)), offset = Math.max(0, parseInt(q.get('offset'), 10) || 0);
-        const all = listPosts(state.posts, { tab, type, category, city: String(q.get('city') || '').slice(0, 80), country: String(q.get('country') || '').slice(0, 80), q: String(q.get('q') || '').slice(0, 100) }, now);
+        const all = listPosts(state.posts, { tab, type, category, custom: String(q.get('custom') || '').slice(0, LIMITS.custom), city: String(q.get('city') || '').slice(0, 80), country: String(q.get('country') || '').slice(0, 80), q: String(q.get('q') || '').slice(0, 100) }, now);
         return reply(res, 200, { items: all.slice(offset, offset + limit).map(listItem), total: all.length, offset, limit, cities: citiesOf(state.posts, tab, now) });
       }
       if (req.method !== 'POST') return reply(res, 404, { error: 'not found' });
@@ -392,7 +679,9 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       if (state.posts.length >= MAX_POSTS) return reply(res, 503, { error: 'Kirat is full just now. Please try again later.' });
       // The owner key is given once, here, and kept only on the author's phone; the server keeps its hash.
       const id = newId(), ownerKey = crypto.randomBytes(24).toString('hex');
+      checkPhotos(clean.photos, '');
       state.posts.push({ id, createdAt: now, updatedAt: now, ...clean, consent: true, status: 'pending', approvedAt: 0, expiresAt: 0, rejectReason: '', ownerHash: hashKey(ownerKey) });
+      bindPhotos(clean.photos, id);
       save();
       return reply(res, 201, { ok: true, message: THANKS, id, ownerKey });
     }
@@ -412,8 +701,10 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       if (!isOwner(again(), input.key)) return reply(res, 404, gone);
       const clean = cleanPost(input, { now });
       if (state.posts.some((p) => p.id !== post.id && blocksRepost(p, now) && same(p, clean))) return reply(res, 409, { error: 'This post has already been sent.', field: 'title' });
+      checkPhotos(clean.photos, post.id);
       for (const k of EDITABLE) if (!(k in clean)) delete post[k];
       Object.assign(post, clean, { consent: true, status: 'pending', approvedAt: 0, expiresAt: 0, rejectReason: '', updatedAt: now });
+      bindPhotos(clean.photos, post.id);
       save();
       return reply(res, 200, { ok: true, message: EDITED });
     }
@@ -478,6 +769,23 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       if (q.type && !TYPE_IDS.includes(q.type)) return reply(res, 400, { error: 'Unknown type', field: 'type' });
       return reply(res, 200, { items: adminList(q, now), counts: counts(now), on: isOn(), tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS }, keepDays: KEEP_AFTER_DAYS });
     }
+    // A photo as the admin sees it, whatever state its post is in (the dashboard fetches it with its sign-in).
+    if (parts[3] === 'photos') {
+      const x = req.method === 'GET' && parts[4] && !parts[5] ? state.photos.find((y) => y.id === parts[4]) : null;
+      return x ? sendPhoto(res, x, 'private, no-store') : reply(res, 404, { error: 'This photo is not there.' });
+    }
+    // The saved names (typed under "Other"): the owner sees them and removes any.
+    if (parts[3] === 'saved') {
+      if (req.method === 'GET' && !parts[4]) return reply(res, 200, { items: savedShown().map((x) => ({ ...x, uses: state.posts.filter((p) => (x.kind === 'category' ? fold(p.customCategory) === fold(x.label) && shapeOf(p.type) === x.scope : fold(p.customType) === fold(x.label))).length })) });
+      if (req.method === 'DELETE' && parts[4] && !parts[5]) {
+        const before = state.saved.length;
+        state.saved = state.saved.filter((x) => x.id !== parts[4]);
+        if (state.saved.length === before) return reply(res, 404, { error: 'That saved name is not there (it may have been removed).' });
+        save();
+        return reply(res, 200, { ok: true });
+      }
+      return reply(res, 404, { error: 'not found' });
+    }
     const find = () => (parts[3] ? state.posts.find((x) => x.id === parts[3]) : null);
     const missing = { error: 'That post is not there (it may have been deleted).' };
     let p = find();
@@ -490,8 +798,10 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       if (!(p = find())) return reply(res, 404, missing);
       const merged = Object.fromEntries(EDITABLE.map((k) => [k, k in input ? input[k] : p[k]]));
       const clean = cleanPost(merged, { requireConsent: false });
+      checkPhotos(clean.photos, p.id);
       for (const k of EDITABLE) if (!(k in clean)) delete p[k]; // a field the kind does not have (a phone on an ardas request) is not kept
       Object.assign(p, clean, { updatedAt: now });
+      bindPhotos(clean.photos, p.id);
       if (p.status === 'approved') p.expiresAt = expiryFor(p.type, p.approvedAt || now, p) || 0; // changing a post's kind or a satsang's date changes its end
       save();
       return reply(res, 200, adminItem(p, now));
@@ -500,6 +810,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       const expiresAt = expiryFor(p.type, now, p);
       if (expiresAt > 0 && expiresAt <= now) throw fieldError('startsOn', 'This satsang date has already passed, so it cannot be made public. Edit the date first.');
       Object.assign(p, { status: 'approved', approvedAt: now, expiresAt, rejectReason: '', updatedAt: now });
+      learn(p, now);
       save();
       return reply(res, 200, adminItem(p, now));
     }
@@ -524,10 +835,11 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
     return reply(res, 404, { error: 'not found' });
   }
 
-  return { publicRoute, adminRoute, counts, rows: () => ({ rev, posts: state.posts, reports: state.reports }) };
+  return { publicRoute, adminRoute, counts, rows: () => ({ rev, posts: state.posts, reports: state.reports, photos: state.photos, saved: state.saved }) };
 }
 
 module.exports = {
   TABS, TYPES, CATEGORIES, SEVA_CATEGORIES, REASONS, LIMITS, JOB_DAYS, KEEP_AFTER_DAYS, MAX_BODY, SUBMIT_PER_HOUR, SUBMIT_PER_DAY, REPORT_PER_HOUR, MAX_PENDING, THANKS, REPORTED,
+  parseVideo, checkImage, PHOTO_MAX, PHOTO_PER_HOUR, UNUSED_PHOTO_MS,
   VIEWS_PER_HOUR, OWNER_PER_HOUR, EDITED, DELETED, cleanPost, publicPost, listItem, ownerState, isOwner, hashKey, listPosts, citiesOf, isExpired, isVisible, expiryFor, matchesQuery, prune, routes,
 };

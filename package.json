@@ -172,7 +172,7 @@
     "test:onboarding-web": "node scripts/onboarding-web.test.mjs",
     "test:social-web": "node scripts/social-login-web.test.mjs",
     "test:feedback": "node backend/feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/feedback/logic.test.mjs",
-    "test:kirat": "node backend/kirat.test.js && node backend/kirat-extra.test.js && node backend/kirat-qa.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/kirat/logic.test.mjs",
+    "test:kirat": "node backend/kirat.test.js && node backend/kirat-extra.test.js && node backend/kirat-qa.test.js && node backend/kirat-media.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/kirat/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/kirat/media.test.mjs",
     "test:tv":"node backend/tvsync.test.js && node backend/tvgate.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/phone.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/remote.test.mjs && node tv/tests/browser.test.mjs && node tv/tests/gate.test.mjs",
     "test:tv-android": "node tv-android/tests/bridge.test.mjs",
     "test:tv-soak": "node tv/tests/soak.test.mjs",

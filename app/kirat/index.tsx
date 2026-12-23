@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { Button, Card, GText, P, Pill, Row, Screen, type, typo, useTheme } from '@/ui';
+import { Button, Card, GText, P, Row, Screen, radius, type, typo, useTheme } from '@/ui';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
-import { ScrollRow } from '@/ScrollRow';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
-import { NAME_GURMUKHI, SUBTITLE, TABS, TEXT, categoriesOfTab, defaultType, listPath, parseListing, typeLabel, typesOf, whenText, whoText, type Listing, type Post, type TabId } from '@/kirat/logic';
+import { NAME_GURMUKHI, NO_SAVED, SUBTITLE, TABS, TEXT, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId } from '@/kirat/logic';
+import { loadOwnNames } from '@/kirat/mine';
+import { Picker } from '@/kirat/Picker';
 import { HomeButton } from '@/page/WayOn';
 
 // Kirat (feat_kirat): jobs, businesses and services, and requests, posted by the sangat. The server shows only posts an
@@ -17,14 +18,20 @@ const EMPTY: Listing = { items: [], total: 0, cities: [], next: 0 };
 function PostCard({ post }: { post: Post }) {
   const t = useTheme();
   const who = whoText(post);
-  const meta = [typeLabel(post.type), who].filter(Boolean).join(' · ');
+  const meta = [kindLabel(post), who].filter(Boolean).join(' · ');
   const when = whenText(post);
   return (
     <Card onPress={() => router.push({ pathname: '/kirat/[id]', params: { id: post.id } } as never)} accessibilityLabel={`${post.title}. ${meta}. ${when}`} style={{ marginTop: 12 }}>
-      <Text style={[type.overline, { color: t.icon }]}>{typeLabel(post.type).toUpperCase()}</Text>
+      <Text style={[type.overline, { color: t.icon }]}>{kindLabel(post).toUpperCase()}</Text>
       <Text style={[typo('bodyStrong', post.title), { color: t.ink, marginTop: 4 }]}>{post.title}</Text>
       <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${who}` : who}</Text>
       <Text numberOfLines={2} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
+      {post.photos.length ? (
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+          {post.photos.slice(0, 3).map((id, i) => <Image key={id} source={{ uri: photoUrl(API_URL, id) }} accessibilityLabel={TEXT.photoN(i + 1)} style={{ width: 64, height: 64, borderRadius: radius.chip, backgroundColor: t.sunk }} />)}
+          {post.photos.length > 3 ? <Text style={[type.small, { color: t.sub, alignSelf: 'center' }]}>{`+${post.photos.length - 3}`}</Text> : null}
+        </View>
+      ) : null}
       {when ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{when}</Text> : null}
     </Card>
   );
@@ -45,6 +52,18 @@ export default function Kirat() {
   const [moreFailed, setMoreFailed] = useState(false);
   const seq = useRef(0);
   const enabled = on('kirat') && !!API_URL;
+  // Category names people typed under Other: approved ones from the server, and the ones typed on this device.
+  const [saved, setSaved] = useState<SavedNames>(NO_SAVED);
+  const [own, setOwn] = useState<OwnName[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    loadOwnNames().then((x) => { if (live) setOwn(x); });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    fetch(`${API_URL}/api/kirat`, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (live && j) setSaved(parseSaved(j)); }).catch(() => {}).finally(() => clearTimeout(timer));
+    return () => { live = false; ctl.abort(); clearTimeout(timer); };
+  }, [enabled]);
 
   // The search waits for a pause in typing.
   useEffect(() => { const id = setTimeout(() => setQ(typed.trim()), 350); return () => clearTimeout(id); }, [typed]);
@@ -56,7 +75,7 @@ export default function Kirat() {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 15000);
     try {
-      const r = await fetch(`${API_URL}${listPath({ tab, type: kind, category, city, q, offset })}`, { signal: ctl.signal });
+      const r = await fetch(`${API_URL}${listPath({ tab, type: kind, ...filterFromCategory(category), city, q, offset })}`, { signal: ctl.signal });
       if (!r.ok) throw new Error(String(r.status));
       const next = parseListing(await r.json());
       if (mine !== seq.current) return;
@@ -99,35 +118,26 @@ export default function Kirat() {
 
       <SearchField value={typed} onChangeText={setTyped} placeholder={TEXT.searchPlaceholder} accessibilityLabel={TEXT.searchPlaceholder} autoCapitalize="none" style={{ marginTop: 16 }} />
 
-      {kinds.length > 1 ? (
-        <ScrollRow contentContainerStyle={{ columnGap: 8, paddingVertical: 12 }}>
-          <Pill label={TEXT.allKinds} active={!kind} onPress={() => setKind('')} />
-          {kinds.map((k) => <Pill key={k.id} label={k.label} active={kind === k.id} onPress={() => setKind(kind === k.id ? '' : k.id)} />)}
-        </ScrollRow>
-      ) : null}
-      {categories.length ? (
-        <>
-          <Text style={[type.overline, { color: t.sub, marginTop: 8 }]}>{TEXT.category.toUpperCase()}</Text>
-          <ScrollRow contentContainerStyle={{ columnGap: 8, paddingVertical: 8 }}>
-            <Pill label={TEXT.allCategories} active={!category} onPress={() => setCategory('')} />
-            {categories.map((c) => <Pill key={c.id} label={c.label} active={category === c.id} onPress={() => setCategory(category === c.id ? '' : c.id)} />)}
-          </ScrollRow>
-        </>
-      ) : null}
+      {/* Each filter is one line that opens a searchable list. */}
+      <View style={{ marginTop: 12 }}>
+        {kinds.length > 1 ? (
+          <Picker label={TEXT.kindLine} empty={TEXT.allKinds} value={kinds.find((k) => k.id === kind)?.label ?? ''} selected={kind}
+            options={[{ id: '', label: TEXT.allKinds }, ...kinds.map((k) => ({ id: k.id, label: k.label }))]} onSelect={setKind} />
+        ) : null}
+        {categories.length ? (
+          <Picker label={TEXT.category} empty={TEXT.allCategories}
+            value={category.startsWith(CUSTOM_PREFIX) ? category.slice(CUSTOM_PREFIX.length) : categories.find((c) => c.id === category)?.label ?? ''} selected={category}
+            options={[{ id: '', label: TEXT.allCategories }, ...categories.map((c) => ({ id: c.id, label: c.label })), ...namesFor('category', tab === 'seva' ? 'seva' : 'work', saved, own).map((n) => ({ id: customFilter(n), label: n }))]} onSelect={setCategory} />
+        ) : null}
+        {tab !== 'ardas' && (list.cities.length || city) ? (
+          <Picker label={TEXT.city} empty={TEXT.allCities} value={city} selected={city.toLowerCase()}
+            options={[{ id: '', label: TEXT.allCities }, ...(list.cities.some((c) => c.name.toLowerCase() === city.toLowerCase()) || !city ? list.cities : [{ name: city, count: 0 }, ...list.cities]).map((c) => ({ id: c.name.toLowerCase(), label: c.count ? `${c.name} (${c.count})` : c.name }))]}
+            onSelect={(id) => setCity(id ? (list.cities.find((c) => c.name.toLowerCase() === id)?.name ?? city) : '')} last />
+        ) : null}
+      </View>
       {tab === 'seva' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.sevaNote}</Text> : null}
       {tab === 'satsang' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.satsangNote}</Text> : null}
       {tab === 'ardas' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.ardasNote}</Text> : null}
-      {tab !== 'ardas' && (list.cities.length || city) ? (
-        <>
-          <Text style={[type.overline, { color: t.sub, marginTop: 8 }]}>{TEXT.city.toUpperCase()}</Text>
-          <ScrollRow contentContainerStyle={{ columnGap: 8, paddingVertical: 8 }}>
-            <Pill label={TEXT.allCities} active={!city} onPress={() => setCity('')} />
-            {(list.cities.some((c) => c.name.toLowerCase() === city.toLowerCase()) || !city ? list.cities : [{ name: city, count: 0 }, ...list.cities]).map((c) => (
-              <Pill key={c.name} label={c.name} active={city.toLowerCase() === c.name.toLowerCase()} onPress={() => setCity(city.toLowerCase() === c.name.toLowerCase() ? '' : c.name)} />
-            ))}
-          </ScrollRow>
-        </>
-      ) : null}
 
       {state === 'loading' && !list.items.length ? <StateNote kind="loading" body={TEXT.loading} /> : null}
       {state === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={TEXT.failed} action={TEXT.retry} onAction={() => load(0)} /> : null}
