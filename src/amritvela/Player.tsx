@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import Constants from 'expo-constants';
+import { useChrome } from '@/chrome/useChrome';
 import { isPlayerAddress, playerBaseUrl, playerHtml, readMessage, TEXT, type PlayerReport } from './logic';
 
 import { radius } from '@/theme';
@@ -12,6 +13,7 @@ import { useNoWayOut } from '@/links/noWayOut';
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier;
 
 export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: PlayerReport) => void }) {
+  const ct = useChrome();
   const noWayOut = useNoWayOut();
   const source = useMemo(() => ({ html: playerHtml(), baseUrl: playerBaseUrl(APP_ID) }), []);
   const base = source.baseUrl;
@@ -49,7 +51,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: n
         domStorageEnabled
         cacheEnabled={false}
         incognito
-        accessibilityLabel={`${TEXT.title}: YouTube video player`}
+        accessibilityLabel={ct('{title}: YouTube video player', { title: TEXT.title })}
         style={{ flex: 1, backgroundColor: '#000' }}
       />
     </View>

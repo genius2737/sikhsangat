@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (507)
+## Listening screens: drafts for a native reader (509)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -382,6 +382,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Couldn't play. Tap to try again. | ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ। | चल नहीं सका। दोबारा कोशिश के लिए छुएँ। | draft, needs a native reader |
 | Recording: {title}, {artist} | ਰਿਕਾਰਡਿੰਗ: {title}, {artist} | रिकॉर्डिंग: {title}, {artist} | draft, needs a native reader |
 | recording {n} | ਰਿਕਾਰਡਿੰਗ {n} | रिकॉर्डिंग {n} | draft, needs a native reader |
+| {title}: YouTube video player | {title}: YouTube ਵੀਡੀਓ ਪਲੇਅਰ | {title}: YouTube वीडियो प्लेयर | draft, needs a native reader |
+| {title}: SoundCloud player | {title}: SoundCloud ਪਲੇਅਰ | {title}: SoundCloud प्लेयर | draft, needs a native reader |
 | Try playing {name} again | {name} ਫਿਰ ਚਲਾ ਕੇ ਵੇਖੋ | {name} फिर चलाकर देखें | draft, needs a native reader |
 | Pause {name} | {name} ਰੋਕੋ | {name} रोकें | draft, needs a native reader |
 | Show the whole player | ਪੂਰਾ ਪਲੇਅਰ ਦਿਖਾਓ | पूरा प्लेयर दिखाएँ | draft, needs a native reader |
@@ -668,7 +670,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (884)
+## B. English written straight into a screen, with no Punjabi or Hindi (879)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -1169,7 +1171,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (91)
+### Listen, Library and Sing (90)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1252,7 +1254,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/library/ReaderAudio.tsx:178 | label | ${artistName(x.artist)} · ${x.title} |
-| src/listen/EmbedCard.tsx:55 | title | Try again |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
 | src/listen/NowPlaying.tsx:207 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
 | src/listen/NowPlaying.tsx:274 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: r.name })}, ${ct(r.count === 1 ? '{n} recording' : '{n} recordings', { n: r.count })} |
@@ -1265,7 +1266,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/sehajpaath/components.tsx:63 | label | Sehaj Paath: ${tracks.length === 1 ? '1 recording' : |
 | src/sehajpaath/components.tsx:68 | accessibilityLabel | ${label}, ${TITLE}. ${open ? 'Hide' : 'Show'} |
 
-### Other screens (291)
+### Other screens (287)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1479,10 +1480,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/affirmations/components.tsx:88 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
 | src/affirmations/components.tsx:89 | label | ${S.volumeDown}: ${label} |
 | src/affirmations/components.tsx:91 | label | ${S.volumeUp}: ${label} |
-| src/amritvela/Player.tsx:52 | accessibilityLabel | ${TEXT.title}: YouTube video player |
-| src/amritvela/Player.web.tsx:38 | title | ${TEXT.title}: YouTube video player |
-| src/amritvela/SoundPlayer.tsx:49 | accessibilityLabel | ${TEXT.title}: SoundCloud player |
-| src/amritvela/SoundPlayer.web.tsx:50 | title | ${TEXT.title}: SoundCloud player |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/EventDetail.tsx:54 | message | The reminder could not be set. Please try again. |

@@ -52,7 +52,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
           <>
             <Text style={[typo('body', ct(PLAY_TEXT.embedFailed)), { color: t.onNavy }]}>{ct(PLAY_TEXT.embedFailed)}</Text>
             {/* The words say try again: this loads the station's player afresh (a new frame). */}
-            <Button title="Try again" tone="ghost" icon="refresh" onPress={() => { setFailed(false); setTries((n) => n + 1); }} style={{ marginTop: 12 }} />
+            <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={() => { setFailed(false); setTries((n) => n + 1); }} style={{ marginTop: 12 }} />
           </>
         ) : (
           <>

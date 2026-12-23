@@ -3,11 +3,13 @@
 // Nothing is fetched, stored or proxied here. The phone version is src/amritvela/Player.tsx.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
+import { useChrome } from '@/chrome/useChrome';
 import { playerHtml, readMessage, TEXT, type PlayerReport } from './logic';
 import { FRAME_REFERRER, FRAME_SANDBOX } from '@/links/embed';
 
 import { radius } from '@/theme';
 export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: PlayerReport) => void }) {
+  const ct = useChrome();
   const ref = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(playerHtml, []);
   const report = useRef(onReport);
@@ -35,7 +37,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: n
         ref,
         srcDoc: html,
         onLoad: sendVol,
-        title: `${TEXT.title}: YouTube video player`,
+        title: ct('{title}: YouTube video player', { title: TEXT.title }),
         allow: 'encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
         referrerPolicy: FRAME_REFERRER,

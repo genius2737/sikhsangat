@@ -394,6 +394,8 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   "Couldn't play. Tap to try again.": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ।', hi: 'चल नहीं सका। दोबारा कोशिश के लिए छुएँ।' },
   'Recording: {title}, {artist}': { pa: 'ਰਿਕਾਰਡਿੰਗ: {title}, {artist}', hi: 'रिकॉर्डिंग: {title}, {artist}' },
   'recording {n}': { pa: 'ਰਿਕਾਰਡਿੰਗ {n}', hi: 'रिकॉर्डिंग {n}' },
+  '{title}: YouTube video player': { pa: '{title}: YouTube ਵੀਡੀਓ ਪਲੇਅਰ', hi: '{title}: YouTube वीडियो प्लेयर' },
+  '{title}: SoundCloud player': { pa: '{title}: SoundCloud ਪਲੇਅਰ', hi: '{title}: SoundCloud प्लेयर' },
   'Try playing {name} again': { pa: '{name} ਫਿਰ ਚਲਾ ਕੇ ਵੇਖੋ', hi: '{name} फिर चलाकर देखें' },
   'Pause {name}': { pa: '{name} ਰੋਕੋ', hi: '{name} रोकें' },
   'Show the whole player': { pa: 'ਪੂਰਾ ਪਲੇਅਰ ਦਿਖਾਓ', hi: 'पूरा प्लेयर दिखाएँ' },
