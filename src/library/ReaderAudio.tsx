@@ -21,6 +21,8 @@ import { artistLine, artistName, artistSpoken, readerBaniTracks, toListenItem, t
 import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, timeOfVerse, type Tier } from './wordsync';
 import { lineStarts, roughLine, roughTime } from './roughFollow';
 import { ScrollRow } from '@/ScrollRow';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -162,7 +164,19 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
 
   return (
     <View accessibilityLabel="Listen along" style={bar}>
-      {several ? (
+      {several && needsDropdown(tracks.length) ? (
+        <View style={{ marginBottom: 8 }}>
+          <Dropdown
+            label="Recording"
+            value={track.id}
+            choices={tracks.map((x) => {
+              const twins = tracks.filter((y) => y.artist === x.artist && y.title === x.title);
+              return { value: x.id, label: `${artistName(x.artist)} · ${x.title}${twins.length < 2 ? "" : ` · ${twins.indexOf(x) + 1}`}`, detail: twins.length > 1 && x.album && x.album !== x.title ? x.album : undefined };
+            })}
+            onChange={(id) => audio.pick(id)}
+          />
+        </View>
+      ) : several ? (
         <ScrollRow compact navy contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
             const sel = x.id === track.id;
