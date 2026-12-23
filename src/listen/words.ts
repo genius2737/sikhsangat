@@ -334,6 +334,61 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Meanings: {names} (via BaniDB)': { pa: 'ਅਰਥ: {names} (BaniDB ਰਾਹੀਂ)', hi: 'अर्थ: {names} (BaniDB के माध्यम से)' },
   'Text and meanings: BaniDB': { pa: 'ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB', hi: 'पाठ और अर्थ: BaniDB' },
   'Text and meanings: BaniDB ({keys})': { pa: 'ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB ({keys})', hi: 'पाठ और अर्थ: BaniDB ({keys})' },
+  'None': { pa: 'ਕੋਈ ਨਹੀਂ', hi: 'कोई नहीं' },
+  // Karaoke card, practise a part and Shabad jumps (src/library/KirtanPractice.tsx)
+  'This recording sings {n} Shabads in turn{where}.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ {n} ਸ਼ਬਦ ਵਾਰੀ-ਵਾਰੀ ਗਾਉਂਦੀ ਹੈ{where}।', hi: 'यह रिकॉर्डिंग {n} शबद बारी-बारी से गाती है{where}।' },
+  'This recording sings {n} Shabads, in {parts} parts{where}.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ {n} ਸ਼ਬਦ ਗਾਉਂਦੀ ਹੈ, {parts} ਹਿੱਸਿਆਂ ਵਿੱਚ{where}।', hi: 'यह रिकॉर्डिंग {n} शबद गाती है, {parts} भागों में{where}।' },
+  '; now part {i} of {total}': { pa: '; ਹੁਣ ਹਿੱਸਾ {i} / {total}', hi: '; अभी भाग {i} / {total}' },
+  '(this Shabad, time {nth} of {times})': { pa: '(ਇਹ ਸ਼ਬਦ, ਵਾਰ {nth} / {times})', hi: '(यह शबद, बार {nth} / {times})' },
+  'Shabad jumps are off while recording.': { pa: 'ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ ਸ਼ਬਦ ਤੇ ਛਾਲ ਬੰਦ ਹੈ।', hi: 'रिकॉर्डिंग के दौरान शबद पर छलाँग बंद है।' },
+  'Go to the previous Shabad in this recording': { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਪਿਛਲੇ ਸ਼ਬਦ ਤੇ ਜਾਓ', hi: 'इस रिकॉर्डिंग में पिछले शबद पर जाएँ' },
+  'Go to the next Shabad in this recording': { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਅਗਲੇ ਸ਼ਬਦ ਤੇ ਜਾਓ', hi: 'इस रिकॉर्डिंग में अगले शबद पर जाएँ' },
+  'Practise a part': { pa: 'ਇੱਕ ਹਿੱਸੇ ਦਾ ਅਭਿਆਸ ਕਰੋ', hi: 'एक भाग का अभ्यास करें' },
+  'Repeating line {n} of {total} sung ({from} to {to}).': { pa: 'ਗਾਈਆਂ {total} ਲਾਈਨਾਂ ਵਿੱਚੋਂ ਲਾਈਨ {n} ਦੁਹਰਾਈ ਜਾ ਰਹੀ ਹੈ ({from} ਤੋਂ {to})।', hi: 'गाई गई {total} पंक्तियों में से पंक्ति {n} दोहराई जा रही है ({from} से {to})।' },
+  'Repeating lines {a} to {b} of {total} sung ({from} to {to}).': { pa: 'ਗਾਈਆਂ {total} ਲਾਈਨਾਂ ਵਿੱਚੋਂ ਲਾਈਨ {a} ਤੋਂ {b} ਦੁਹਰਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ ({from} ਤੋਂ {to})।', hi: 'गाई गई {total} पंक्तियों में से पंक्ति {a} से {b} दोहराई जा रही हैं ({from} से {to})।' },
+  'Stop repeating': { pa: 'ਦੁਹਰਾਉਣਾ ਰੋਕੋ', hi: 'दोहराना रोकें' },
+  'Stop repeating this part and play on': { pa: 'ਇਸ ਹਿੱਸੇ ਨੂੰ ਦੁਹਰਾਉਣਾ ਰੋਕੋ ਅਤੇ ਅੱਗੇ ਚਲਾਓ', hi: 'इस भाग को दोहराना रोकें और आगे चलाएँ' },
+  'Repeat this line': { pa: 'ਇਹ ਲਾਈਨ ਦੁਹਰਾਓ', hi: 'यह पंक्ति दोहराएँ' },
+  'Repeat the line being sung until you stop it': { pa: 'ਗਾਈ ਜਾ ਰਹੀ ਲਾਈਨ ਨੂੰ ਉਦੋਂ ਤੱਕ ਦੁਹਰਾਓ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਰੋਕੋ', hi: 'गाई जा रही पंक्ति को तब तक दोहराएँ जब तक आप रोकें' },
+  'Choose a part': { pa: 'ਹਿੱਸਾ ਚੁਣੋ', hi: 'भाग चुनें' },
+  'Cancel choosing a part': { pa: 'ਹਿੱਸਾ ਚੁਣਨਾ ਰੱਦ ਕਰੋ', hi: 'भाग चुनना रद्द करें' },
+  'Choose the first and last sung line of a part to repeat': { pa: 'ਦੁਹਰਾਉਣ ਲਈ ਹਿੱਸੇ ਦੀ ਪਹਿਲੀ ਅਤੇ ਆਖ਼ਰੀ ਗਾਈ ਲਾਈਨ ਚੁਣੋ', hi: 'दोहराने के लिए भाग की पहली और आख़िरी गाई गई पंक्ति चुनें' },
+  'Part practice is off while recording.': { pa: 'ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ ਹਿੱਸੇ ਦਾ ਅਭਿਆਸ ਬੰਦ ਹੈ।', hi: 'रिकॉर्डिंग के दौरान भाग का अभ्यास बंद है।' },
+  'Tap the first line of the part.': { pa: 'ਹਿੱਸੇ ਦੀ ਪਹਿਲੀ ਲਾਈਨ ਤੇ ਛੋਹੋ।', hi: 'भाग की पहली पंक्ति को छुएँ।' },
+  'Now tap the last line of the part.': { pa: 'ਹੁਣ ਹਿੱਸੇ ਦੀ ਆਖ਼ਰੀ ਲਾਈਨ ਤੇ ਛੋਹੋ।', hi: 'अब भाग की आख़िरी पंक्ति को छुएँ।' },
+  'Line {n} at {time}: {text}': { pa: 'ਲਾਈਨ {n}, {time} ਤੇ: {text}', hi: 'पंक्ति {n}, {time} पर: {text}' },
+  'Chosen as the first line': { pa: 'ਪਹਿਲੀ ਲਾਈਨ ਵਜੋਂ ਚੁਣੀ ਗਈ', hi: 'पहली पंक्ति के रूप में चुनी गई' },
+  // Karaoke card, tune guide (src/library/KirtanTune.tsx; the result lines come from tuneFeedback in singGuide.ts)
+  'Tune guide': { pa: 'ਸੁਰ ਗਾਈਡ', hi: 'सुर गाइड' },
+  'Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work.': { pa: 'ਸੁਰ ਗਾਈਡ: ਇਸ ਰਿਕਾਰਡਿੰਗ ਲਈ ਅਜੇ ਮਾਪੀ ਨਹੀਂ ਗਈ। ਲਾਈਨਾਂ, ਵਾਰੀਆਂ, ਰਫ਼ਤਾਰ ਅਤੇ ਰਿਕਾਰਡਿੰਗ ਸਭ ਕੰਮ ਕਰਦੇ ਹਨ।', hi: 'सुर गाइड: इस रिकॉर्डिंग के लिए अभी मापी नहीं गई। पंक्तियाँ, बारियाँ, गति और रिकॉर्डिंग सब काम करते हैं।' },
+  "The ragi's tune for this line": { pa: 'ਇਸ ਲਾਈਨ ਲਈ ਰਾਗੀ ਦੀ ਸੁਰ', hi: 'इस पंक्ति के लिए रागी की सुर' },
+  'you are on the tune': { pa: 'ਤੁਸੀਂ ਸੁਰ ਤੇ ਹੋ', hi: 'आप सुर पर हैं' },
+  'you are below the tune': { pa: 'ਤੁਸੀਂ ਸੁਰ ਤੋਂ ਹੇਠਾਂ ਹੋ', hi: 'आप सुर से नीचे हैं' },
+  'you are above the tune': { pa: 'ਤੁਸੀਂ ਸੁਰ ਤੋਂ ਉੱਪਰ ਹੋ', hi: 'आप सुर से ऊपर हैं' },
+  'No tune for this line': { pa: 'ਇਸ ਲਾਈਨ ਲਈ ਕੋਈ ਸੁਰ ਨਹੀਂ', hi: 'इस पंक्ति के लिए कोई सुर नहीं' },
+  'The tune shows when a line is sung.': { pa: 'ਲਾਈਨ ਗਾਈ ਜਾਣ ਤੇ ਸੁਰ ਦਿਸਦੀ ਹੈ।', hi: 'पंक्ति गाई जाने पर सुर दिखती है।' },
+  'No tune measured for this line.': { pa: 'ਇਸ ਲਾਈਨ ਲਈ ਕੋਈ ਸੁਰ ਮਾਪੀ ਨਹੀਂ ਗਈ।', hi: 'इस पंक्ति के लिए कोई सुर मापी नहीं गई।' },
+  'Listening… the recording is paused; play it to sing along.': { pa: 'ਸੁਣ ਰਿਹਾ ਹੈ… ਰਿਕਾਰਡਿੰਗ ਰੁਕੀ ਹੈ; ਨਾਲ ਗਾਉਣ ਲਈ ਇਸ ਨੂੰ ਚਲਾਓ।', hi: 'सुन रहा है… रिकॉर्डिंग रुकी है; साथ गाने के लिए इसे चलाएँ।' },
+  'Listening… sing with the ragi.': { pa: 'ਸੁਣ ਰਿਹਾ ਹੈ… ਰਾਗੀ ਨਾਲ ਗਾਓ।', hi: 'सुन रहा है… रागी के साथ गाएँ।' },
+  'Listening… waiting for the next line.': { pa: 'ਸੁਣ ਰਿਹਾ ਹੈ… ਅਗਲੀ ਲਾਈਨ ਦੀ ਉਡੀਕ।', hi: 'सुन रहा है… अगली पंक्ति की प्रतीक्षा।' },
+  'On the tune.': { pa: 'ਸੁਰ ਤੇ।', hi: 'सुर पर।' },
+  'A little low.': { pa: 'ਥੋੜ੍ਹਾ ਨੀਵਾਂ।', hi: 'थोड़ा नीचा।' },
+  'A little high.': { pa: 'ਥੋੜ੍ਹਾ ਉੱਚਾ।', hi: 'थोड़ा ऊँचा।' },
+  'Stop listening': { pa: 'ਸੁਣਨਾ ਬੰਦ ਕਰੋ', hi: 'सुनना बंद करें' },
+  'Stop listening and show how close to the tune you were': { pa: 'ਸੁਣਨਾ ਬੰਦ ਕਰੋ ਅਤੇ ਦਿਖਾਓ ਕਿ ਤੁਸੀਂ ਸੁਰ ਦੇ ਕਿੰਨੇ ਨੇੜੇ ਸੀ', hi: 'सुनना बंद करें और दिखाएँ कि आप सुर के कितने करीब थे' },
+  'Listen to me': { pa: 'ਮੈਨੂੰ ਸੁਣੋ', hi: 'मुझे सुनें' },
+  "Listen to my singing and show my note against the ragi's tune": { pa: 'ਮੇਰਾ ਗਾਇਨ ਸੁਣੋ ਅਤੇ ਮੇਰੀ ਸੁਰ ਰਾਗੀ ਦੀ ਸੁਰ ਨਾਲ ਦਿਖਾਓ', hi: 'मेरा गायन सुनें और मेरी सुर रागी की सुर के साथ दिखाएँ' },
+  'Listen to me is off while a take is recorded or played back.': { pa: 'ਟੇਕ ਰਿਕਾਰਡ ਹੋਣ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ ਮੈਨੂੰ ਸੁਣੋ ਬੰਦ ਰਹਿੰਦਾ ਹੈ।', hi: 'टेक रिकॉर्ड होने या चलने के दौरान मुझे सुनें बंद रहता है।' },
+  "The microphone is not on. Press Listen to me to try again, or allow the microphone in the phone's settings. The guide line still shows.": { pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਨਹੀਂ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਮੈਨੂੰ ਸੁਣੋ ਦਬਾਓ, ਜਾਂ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। ਗਾਈਡ ਲਾਈਨ ਫਿਰ ਵੀ ਦਿਸਦੀ ਹੈ।', hi: 'माइक्रोफ़ोन चालू नहीं है। दोबारा कोशिश के लिए मुझे सुनें दबाएँ, या फ़ोन की सेटिंग में माइक्रोफ़ोन की अनुमति दें। गाइड लाइन फिर भी दिखती है।' },
+  'The microphone could not be used here. The guide line still shows.': { pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਇੱਥੇ ਵਰਤਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਗਾਈਡ ਲਾਈਨ ਫਿਰ ਵੀ ਦਿਸਦੀ ਹੈ।', hi: 'माइक्रोफ़ोन यहाँ इस्तेमाल नहीं हो सका। गाइड लाइन फिर भी दिखती है।' },
+  'Play that line': { pa: 'ਉਹ ਲਾਈਨ ਚਲਾਓ', hi: 'वह पंक्ति चलाएँ' },
+  'Play the line to practise again from its start': { pa: 'ਅਭਿਆਸ ਲਈ ਲਾਈਨ ਨੂੰ ਇਸ ਦੇ ਸ਼ੁਰੂ ਤੋਂ ਫਿਰ ਚਲਾਓ', hi: 'अभ्यास के लिए पंक्ति को उसके शुरू से फिर चलाएँ' },
+  "The tune is measured by a computer from the ragi's own singing; it can be off where the instruments are loud. Your note counts in any octave. Use headphones so the microphone hears only you. Nothing is recorded.": { pa: 'ਸੁਰ ਕੰਪਿਊਟਰ ਨੇ ਰਾਗੀ ਦੇ ਆਪਣੇ ਗਾਇਨ ਤੋਂ ਮਾਪੀ ਹੈ; ਜਿੱਥੇ ਸਾਜ਼ ਉੱਚੇ ਹੋਣ ਉੱਥੇ ਇਹ ਗ਼ਲਤ ਹੋ ਸਕਦੀ ਹੈ। ਤੁਹਾਡੀ ਸੁਰ ਕਿਸੇ ਵੀ ਸਪਤਕ ਵਿੱਚ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਹੈੱਡਫ਼ੋਨ ਲਗਾਓ ਤਾਂ ਜੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਸੁਣੇ। ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਨਹੀਂ ਹੁੰਦਾ।', hi: 'सुर कंप्यूटर ने रागी के अपने गायन से मापी है; जहाँ साज़ तेज़ हों वहाँ यह गलत हो सकती है। आपकी सुर किसी भी सप्तक में गिनी जाती है। हेडफ़ोन लगाएँ ताकि माइक्रोफ़ोन केवल आपको सुने। कुछ भी रिकॉर्ड नहीं होता।' },
+  " The ragi's resting note sounds like {sa} (a guess; set Sa by ear).": { pa: ' ਰਾਗੀ ਦਾ ਟਿਕਾਅ ਵਾਲਾ ਸੁਰ {sa} ਵਰਗਾ ਲੱਗਦਾ ਹੈ (ਅੰਦਾਜ਼ਾ; ਸਾ ਕੰਨ ਨਾਲ ਲਗਾਓ)।', hi: ' रागी का ठहराव वाला सुर {sa} जैसा लगता है (अंदाज़ा; सा कान से लगाएँ)।' },
+  'No note was heard while a line with a tune was sung. Sing closer to the microphone, with headphones on.': { pa: 'ਸੁਰ ਵਾਲੀ ਲਾਈਨ ਗਾਈ ਜਾਣ ਦੌਰਾਨ ਕੋਈ ਸੁਰ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਹੈੱਡਫ਼ੋਨ ਲਗਾ ਕੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੇ ਨੇੜੇ ਗਾਓ।', hi: 'सुर वाली पंक्ति गाए जाने के दौरान कोई सुर नहीं सुनी गई। हेडफ़ोन लगाकर माइक्रोफ़ोन के पास गाएँ।' },
+  'Too little singing was heard to say how close to the tune it was.': { pa: 'ਇਹ ਕਹਿਣ ਲਈ ਬਹੁਤ ਘੱਟ ਗਾਇਨ ਸੁਣਿਆ ਗਿਆ ਕਿ ਇਹ ਸੁਰ ਦੇ ਕਿੰਨੇ ਨੇੜੇ ਸੀ।', hi: 'यह कहने के लिए बहुत कम गायन सुना गया कि वह सुर के कितने करीब था।' },
+  'On the tune: {n}% of the time your voice was heard.': { pa: 'ਸੁਰ ਤੇ: ਜਦੋਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਸੁਣੀ ਗਈ ਉਸ ਦੇ {n}% ਸਮੇਂ।', hi: 'सुर पर: जब आपकी आवाज़ सुनी गई उसके {n}% समय।' },
+  'Practise the line at {time} again: {n}% on the tune.': { pa: '{time} ਵਾਲੀ ਲਾਈਨ ਦਾ ਫਿਰ ਅਭਿਆਸ ਕਰੋ: ਸੁਰ ਤੇ {n}%।', hi: '{time} वाली पंक्ति का फिर अभ्यास करें: सुर पर {n}%।' },
   // Karaoke card, sing after the ragi (src/library/KirtanTurns.tsx)
   'Sing after the ragi': { pa: 'ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਓ', hi: 'रागी के पीछे गाएँ' },
   'Line {n} of {total}: listen to the ragi.': { pa: 'ਲਾਈਨ {n} / {total}: ਰਾਗੀ ਨੂੰ ਸੁਣੋ।', hi: 'पंक्ति {n} / {total}: रागी को सुनें।' },
@@ -425,6 +480,15 @@ export function trKaraokeCredit(tr: Tr, line: string): string {
   const m = /^(Transliteration: BaniDB)?(?:\. )?(?:Meanings: (.+) \(via BaniDB\))?$/.exec(line);
   if (!m) return line;
   return [m[1] ? tr('Transliteration: BaniDB') : '', m[2] ? tr('Meanings: {names} (via BaniDB)', { names: m[2] }) : ''].filter(Boolean).join('. ');
+}
+
+// The result lines of tuneFeedback() (src/library/singGuide.ts), in the app language.
+export function trTuneFeedback(tr: Tr, line: string): string {
+  let m = /^On the tune: (\d+)% of the time your voice was heard\.$/.exec(line);
+  if (m) return tr('On the tune: {n}% of the time your voice was heard.', { n: m[1] });
+  m = /^Practise the line at (\S+) again: (\d+)% on the tune\.$/.exec(line);
+  if (m) return tr('Practise the line at {time} again: {n}% on the tune.', { time: m[1], n: m[2] });
+  return tr(line);
 }
 
 // The practice log (src/library/practiceLog.ts): the same sentences as weekSummary() and entryText(), in the app language.

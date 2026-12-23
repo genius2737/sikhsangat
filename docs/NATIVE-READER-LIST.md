@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (353)
+## Listening screens: drafts for a native reader (406)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -325,6 +325,59 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Meanings: {names} (via BaniDB) | ਅਰਥ: {names} (BaniDB ਰਾਹੀਂ) | अर्थ: {names} (BaniDB के माध्यम से) | draft, needs a native reader |
 | Text and meanings: BaniDB | ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB | पाठ और अर्थ: BaniDB | draft, needs a native reader |
 | Text and meanings: BaniDB ({keys}) | ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB ({keys}) | पाठ और अर्थ: BaniDB ({keys}) | draft, needs a native reader |
+| None | ਕੋਈ ਨਹੀਂ | कोई नहीं | draft, needs a native reader |
+| This recording sings {n} Shabads in turn{where}. | ਇਹ ਰਿਕਾਰਡਿੰਗ {n} ਸ਼ਬਦ ਵਾਰੀ-ਵਾਰੀ ਗਾਉਂਦੀ ਹੈ{where}। | यह रिकॉर्डिंग {n} शबद बारी-बारी से गाती है{where}। | draft, needs a native reader |
+| This recording sings {n} Shabads, in {parts} parts{where}. | ਇਹ ਰਿਕਾਰਡਿੰਗ {n} ਸ਼ਬਦ ਗਾਉਂਦੀ ਹੈ, {parts} ਹਿੱਸਿਆਂ ਵਿੱਚ{where}। | यह रिकॉर्डिंग {n} शबद गाती है, {parts} भागों में{where}। | draft, needs a native reader |
+| ; now part {i} of {total} | ; ਹੁਣ ਹਿੱਸਾ {i} / {total} | ; अभी भाग {i} / {total} | draft, needs a native reader |
+| (this Shabad, time {nth} of {times}) | (ਇਹ ਸ਼ਬਦ, ਵਾਰ {nth} / {times}) | (यह शबद, बार {nth} / {times}) | draft, needs a native reader |
+| Shabad jumps are off while recording. | ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ ਸ਼ਬਦ ਤੇ ਛਾਲ ਬੰਦ ਹੈ। | रिकॉर्डिंग के दौरान शबद पर छलाँग बंद है। | draft, needs a native reader |
+| Go to the previous Shabad in this recording | ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਪਿਛਲੇ ਸ਼ਬਦ ਤੇ ਜਾਓ | इस रिकॉर्डिंग में पिछले शबद पर जाएँ | draft, needs a native reader |
+| Go to the next Shabad in this recording | ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਅਗਲੇ ਸ਼ਬਦ ਤੇ ਜਾਓ | इस रिकॉर्डिंग में अगले शबद पर जाएँ | draft, needs a native reader |
+| Practise a part | ਇੱਕ ਹਿੱਸੇ ਦਾ ਅਭਿਆਸ ਕਰੋ | एक भाग का अभ्यास करें | draft, needs a native reader |
+| Repeating line {n} of {total} sung ({from} to {to}). | ਗਾਈਆਂ {total} ਲਾਈਨਾਂ ਵਿੱਚੋਂ ਲਾਈਨ {n} ਦੁਹਰਾਈ ਜਾ ਰਹੀ ਹੈ ({from} ਤੋਂ {to})। | गाई गई {total} पंक्तियों में से पंक्ति {n} दोहराई जा रही है ({from} से {to})। | draft, needs a native reader |
+| Repeating lines {a} to {b} of {total} sung ({from} to {to}). | ਗਾਈਆਂ {total} ਲਾਈਨਾਂ ਵਿੱਚੋਂ ਲਾਈਨ {a} ਤੋਂ {b} ਦੁਹਰਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ ({from} ਤੋਂ {to})। | गाई गई {total} पंक्तियों में से पंक्ति {a} से {b} दोहराई जा रही हैं ({from} से {to})। | draft, needs a native reader |
+| Stop repeating | ਦੁਹਰਾਉਣਾ ਰੋਕੋ | दोहराना रोकें | draft, needs a native reader |
+| Stop repeating this part and play on | ਇਸ ਹਿੱਸੇ ਨੂੰ ਦੁਹਰਾਉਣਾ ਰੋਕੋ ਅਤੇ ਅੱਗੇ ਚਲਾਓ | इस भाग को दोहराना रोकें और आगे चलाएँ | draft, needs a native reader |
+| Repeat this line | ਇਹ ਲਾਈਨ ਦੁਹਰਾਓ | यह पंक्ति दोहराएँ | draft, needs a native reader |
+| Repeat the line being sung until you stop it | ਗਾਈ ਜਾ ਰਹੀ ਲਾਈਨ ਨੂੰ ਉਦੋਂ ਤੱਕ ਦੁਹਰਾਓ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਰੋਕੋ | गाई जा रही पंक्ति को तब तक दोहराएँ जब तक आप रोकें | draft, needs a native reader |
+| Choose a part | ਹਿੱਸਾ ਚੁਣੋ | भाग चुनें | draft, needs a native reader |
+| Cancel choosing a part | ਹਿੱਸਾ ਚੁਣਨਾ ਰੱਦ ਕਰੋ | भाग चुनना रद्द करें | draft, needs a native reader |
+| Choose the first and last sung line of a part to repeat | ਦੁਹਰਾਉਣ ਲਈ ਹਿੱਸੇ ਦੀ ਪਹਿਲੀ ਅਤੇ ਆਖ਼ਰੀ ਗਾਈ ਲਾਈਨ ਚੁਣੋ | दोहराने के लिए भाग की पहली और आख़िरी गाई गई पंक्ति चुनें | draft, needs a native reader |
+| Part practice is off while recording. | ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ ਹਿੱਸੇ ਦਾ ਅਭਿਆਸ ਬੰਦ ਹੈ। | रिकॉर्डिंग के दौरान भाग का अभ्यास बंद है। | draft, needs a native reader |
+| Tap the first line of the part. | ਹਿੱਸੇ ਦੀ ਪਹਿਲੀ ਲਾਈਨ ਤੇ ਛੋਹੋ। | भाग की पहली पंक्ति को छुएँ। | draft, needs a native reader |
+| Now tap the last line of the part. | ਹੁਣ ਹਿੱਸੇ ਦੀ ਆਖ਼ਰੀ ਲਾਈਨ ਤੇ ਛੋਹੋ। | अब भाग की आख़िरी पंक्ति को छुएँ। | draft, needs a native reader |
+| Line {n} at {time}: {text} | ਲਾਈਨ {n}, {time} ਤੇ: {text} | पंक्ति {n}, {time} पर: {text} | draft, needs a native reader |
+| Chosen as the first line | ਪਹਿਲੀ ਲਾਈਨ ਵਜੋਂ ਚੁਣੀ ਗਈ | पहली पंक्ति के रूप में चुनी गई | draft, needs a native reader |
+| Tune guide | ਸੁਰ ਗਾਈਡ | सुर गाइड | draft, needs a native reader |
+| Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work. | ਸੁਰ ਗਾਈਡ: ਇਸ ਰਿਕਾਰਡਿੰਗ ਲਈ ਅਜੇ ਮਾਪੀ ਨਹੀਂ ਗਈ। ਲਾਈਨਾਂ, ਵਾਰੀਆਂ, ਰਫ਼ਤਾਰ ਅਤੇ ਰਿਕਾਰਡਿੰਗ ਸਭ ਕੰਮ ਕਰਦੇ ਹਨ। | सुर गाइड: इस रिकॉर्डिंग के लिए अभी मापी नहीं गई। पंक्तियाँ, बारियाँ, गति और रिकॉर्डिंग सब काम करते हैं। | draft, needs a native reader |
+| The ragi's tune for this line | ਇਸ ਲਾਈਨ ਲਈ ਰਾਗੀ ਦੀ ਸੁਰ | इस पंक्ति के लिए रागी की सुर | draft, needs a native reader |
+| you are on the tune | ਤੁਸੀਂ ਸੁਰ ਤੇ ਹੋ | आप सुर पर हैं | draft, needs a native reader |
+| you are below the tune | ਤੁਸੀਂ ਸੁਰ ਤੋਂ ਹੇਠਾਂ ਹੋ | आप सुर से नीचे हैं | draft, needs a native reader |
+| you are above the tune | ਤੁਸੀਂ ਸੁਰ ਤੋਂ ਉੱਪਰ ਹੋ | आप सुर से ऊपर हैं | draft, needs a native reader |
+| No tune for this line | ਇਸ ਲਾਈਨ ਲਈ ਕੋਈ ਸੁਰ ਨਹੀਂ | इस पंक्ति के लिए कोई सुर नहीं | draft, needs a native reader |
+| The tune shows when a line is sung. | ਲਾਈਨ ਗਾਈ ਜਾਣ ਤੇ ਸੁਰ ਦਿਸਦੀ ਹੈ। | पंक्ति गाई जाने पर सुर दिखती है। | draft, needs a native reader |
+| No tune measured for this line. | ਇਸ ਲਾਈਨ ਲਈ ਕੋਈ ਸੁਰ ਮਾਪੀ ਨਹੀਂ ਗਈ। | इस पंक्ति के लिए कोई सुर मापी नहीं गई। | draft, needs a native reader |
+| Listening… the recording is paused; play it to sing along. | ਸੁਣ ਰਿਹਾ ਹੈ… ਰਿਕਾਰਡਿੰਗ ਰੁਕੀ ਹੈ; ਨਾਲ ਗਾਉਣ ਲਈ ਇਸ ਨੂੰ ਚਲਾਓ। | सुन रहा है… रिकॉर्डिंग रुकी है; साथ गाने के लिए इसे चलाएँ। | draft, needs a native reader |
+| Listening… sing with the ragi. | ਸੁਣ ਰਿਹਾ ਹੈ… ਰਾਗੀ ਨਾਲ ਗਾਓ। | सुन रहा है… रागी के साथ गाएँ। | draft, needs a native reader |
+| Listening… waiting for the next line. | ਸੁਣ ਰਿਹਾ ਹੈ… ਅਗਲੀ ਲਾਈਨ ਦੀ ਉਡੀਕ। | सुन रहा है… अगली पंक्ति की प्रतीक्षा। | draft, needs a native reader |
+| On the tune. | ਸੁਰ ਤੇ। | सुर पर। | draft, needs a native reader |
+| A little low. | ਥੋੜ੍ਹਾ ਨੀਵਾਂ। | थोड़ा नीचा। | draft, needs a native reader |
+| A little high. | ਥੋੜ੍ਹਾ ਉੱਚਾ। | थोड़ा ऊँचा। | draft, needs a native reader |
+| Stop listening | ਸੁਣਨਾ ਬੰਦ ਕਰੋ | सुनना बंद करें | draft, needs a native reader |
+| Stop listening and show how close to the tune you were | ਸੁਣਨਾ ਬੰਦ ਕਰੋ ਅਤੇ ਦਿਖਾਓ ਕਿ ਤੁਸੀਂ ਸੁਰ ਦੇ ਕਿੰਨੇ ਨੇੜੇ ਸੀ | सुनना बंद करें और दिखाएँ कि आप सुर के कितने करीब थे | draft, needs a native reader |
+| Listen to me | ਮੈਨੂੰ ਸੁਣੋ | मुझे सुनें | draft, needs a native reader |
+| Listen to my singing and show my note against the ragi's tune | ਮੇਰਾ ਗਾਇਨ ਸੁਣੋ ਅਤੇ ਮੇਰੀ ਸੁਰ ਰਾਗੀ ਦੀ ਸੁਰ ਨਾਲ ਦਿਖਾਓ | मेरा गायन सुनें और मेरी सुर रागी की सुर के साथ दिखाएँ | draft, needs a native reader |
+| Listen to me is off while a take is recorded or played back. | ਟੇਕ ਰਿਕਾਰਡ ਹੋਣ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ ਮੈਨੂੰ ਸੁਣੋ ਬੰਦ ਰਹਿੰਦਾ ਹੈ। | टेक रिकॉर्ड होने या चलने के दौरान मुझे सुनें बंद रहता है। | draft, needs a native reader |
+| The microphone is not on. Press Listen to me to try again, or allow the microphone in the phone's settings. The guide line still shows. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਨਹੀਂ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਮੈਨੂੰ ਸੁਣੋ ਦਬਾਓ, ਜਾਂ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। ਗਾਈਡ ਲਾਈਨ ਫਿਰ ਵੀ ਦਿਸਦੀ ਹੈ। | माइक्रोफ़ोन चालू नहीं है। दोबारा कोशिश के लिए मुझे सुनें दबाएँ, या फ़ोन की सेटिंग में माइक्रोफ़ोन की अनुमति दें। गाइड लाइन फिर भी दिखती है। | draft, needs a native reader |
+| The microphone could not be used here. The guide line still shows. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਇੱਥੇ ਵਰਤਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਗਾਈਡ ਲਾਈਨ ਫਿਰ ਵੀ ਦਿਸਦੀ ਹੈ। | माइक्रोफ़ोन यहाँ इस्तेमाल नहीं हो सका। गाइड लाइन फिर भी दिखती है। | draft, needs a native reader |
+| Play that line | ਉਹ ਲਾਈਨ ਚਲਾਓ | वह पंक्ति चलाएँ | draft, needs a native reader |
+| Play the line to practise again from its start | ਅਭਿਆਸ ਲਈ ਲਾਈਨ ਨੂੰ ਇਸ ਦੇ ਸ਼ੁਰੂ ਤੋਂ ਫਿਰ ਚਲਾਓ | अभ्यास के लिए पंक्ति को उसके शुरू से फिर चलाएँ | draft, needs a native reader |
+| The tune is measured by a computer from the ragi's own singing; it can be off where the instruments are loud. Your note counts in any octave. Use headphones so the microphone hears only you. Nothing is recorded. | ਸੁਰ ਕੰਪਿਊਟਰ ਨੇ ਰਾਗੀ ਦੇ ਆਪਣੇ ਗਾਇਨ ਤੋਂ ਮਾਪੀ ਹੈ; ਜਿੱਥੇ ਸਾਜ਼ ਉੱਚੇ ਹੋਣ ਉੱਥੇ ਇਹ ਗ਼ਲਤ ਹੋ ਸਕਦੀ ਹੈ। ਤੁਹਾਡੀ ਸੁਰ ਕਿਸੇ ਵੀ ਸਪਤਕ ਵਿੱਚ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਹੈੱਡਫ਼ੋਨ ਲਗਾਓ ਤਾਂ ਜੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਸੁਣੇ। ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਨਹੀਂ ਹੁੰਦਾ। | सुर कंप्यूटर ने रागी के अपने गायन से मापी है; जहाँ साज़ तेज़ हों वहाँ यह गलत हो सकती है। आपकी सुर किसी भी सप्तक में गिनी जाती है। हेडफ़ोन लगाएँ ताकि माइक्रोफ़ोन केवल आपको सुने। कुछ भी रिकॉर्ड नहीं होता। | draft, needs a native reader |
+| The ragi's resting note sounds like {sa} (a guess; set Sa by ear). | ਰਾਗੀ ਦਾ ਟਿਕਾਅ ਵਾਲਾ ਸੁਰ {sa} ਵਰਗਾ ਲੱਗਦਾ ਹੈ (ਅੰਦਾਜ਼ਾ; ਸਾ ਕੰਨ ਨਾਲ ਲਗਾਓ)। | रागी का ठहराव वाला सुर {sa} जैसा लगता है (अंदाज़ा; सा कान से लगाएँ)। | draft, needs a native reader |
+| No note was heard while a line with a tune was sung. Sing closer to the microphone, with headphones on. | ਸੁਰ ਵਾਲੀ ਲਾਈਨ ਗਾਈ ਜਾਣ ਦੌਰਾਨ ਕੋਈ ਸੁਰ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਹੈੱਡਫ਼ੋਨ ਲਗਾ ਕੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੇ ਨੇੜੇ ਗਾਓ। | सुर वाली पंक्ति गाए जाने के दौरान कोई सुर नहीं सुनी गई। हेडफ़ोन लगाकर माइक्रोफ़ोन के पास गाएँ। | draft, needs a native reader |
+| Too little singing was heard to say how close to the tune it was. | ਇਹ ਕਹਿਣ ਲਈ ਬਹੁਤ ਘੱਟ ਗਾਇਨ ਸੁਣਿਆ ਗਿਆ ਕਿ ਇਹ ਸੁਰ ਦੇ ਕਿੰਨੇ ਨੇੜੇ ਸੀ। | यह कहने के लिए बहुत कम गायन सुना गया कि वह सुर के कितने करीब था। | draft, needs a native reader |
+| On the tune: {n}% of the time your voice was heard. | ਸੁਰ ਤੇ: ਜਦੋਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਸੁਣੀ ਗਈ ਉਸ ਦੇ {n}% ਸਮੇਂ। | सुर पर: जब आपकी आवाज़ सुनी गई उसके {n}% समय। | draft, needs a native reader |
+| Practise the line at {time} again: {n}% on the tune. | {time} ਵਾਲੀ ਲਾਈਨ ਦਾ ਫਿਰ ਅਭਿਆਸ ਕਰੋ: ਸੁਰ ਤੇ {n}%। | {time} वाली पंक्ति का फिर अभ्यास करें: सुर पर {n}%। | draft, needs a native reader |
 | Sing after the ragi | ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਓ | रागी के पीछे गाएँ | draft, needs a native reader |
 | Line {n} of {total}: listen to the ragi. | ਲਾਈਨ {n} / {total}: ਰਾਗੀ ਨੂੰ ਸੁਣੋ। | पंक्ति {n} / {total}: रागी को सुनें। | draft, needs a native reader |
 | Line {n} of {total}: your turn, {s} s. | ਲਾਈਨ {n} / {total}: ਤੁਹਾਡੀ ਵਾਰੀ, {s} ਸਕਿੰਟ। | पंक्ति {n} / {total}: आपकी बारी, {s} सेकंड। | draft, needs a native reader |
@@ -514,7 +567,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (906)
+## B. English written straight into a screen, with no Punjabi or Hindi (898)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -1015,7 +1068,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (113)
+### Listen, Library and Sing (105)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1097,19 +1150,11 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/library/KirtanPractice.tsx:76 | text | Practise a part |
-| src/library/KirtanPractice.tsx:88 | text | Part practice is off while recording. |
-| src/library/KirtanPractice.tsx:98 | accessibilityLabel | Line ${i + 1} at ${clock(o.start)}: ${lineText(tm, i)}${sel ? '. Chosen as the first line' : ''} |
 | src/library/KirtanSing.tsx:284 | text | Sing and record |
 | src/library/KirtanSing.tsx:285 | text | Use headphones, so the microphone hears only you. Your voice stays on this device until you export it. |
 | src/library/KirtanSing.tsx:297 | text | On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone. |
 | src/library/KirtanSing.tsx:311 | accessibilityLabel | Feedback on your take |
 | src/library/KirtanSing.tsx:330 | text | In the exported file: |
-| src/library/KirtanTune.tsx:92 | text | Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work. |
-| src/library/KirtanTune.tsx:132 | text | Tune guide |
-| src/library/KirtanTune.tsx:157 | text | Listen to me is off while a take is recorded or played back. |
-| src/library/KirtanTune.tsx:158 | text | The microphone is not on. Press Listen to me to try again, or allow the microphone in the phone's settings. The guide line still shows. |
-| src/library/KirtanTune.tsx:159 | text | The microphone could not be used here. The guide line still shows. |
 | src/library/ReaderAudio.tsx:155 | accessibilityLabel | Listen along |
 | src/library/ReaderAudio.tsx:164 | accessibilityLabel | Listen along |
 | src/library/ReaderAudio.tsx:175 | label | ${artistName(x.artist)} · ${x.title} |
