@@ -13,11 +13,12 @@ import type { Provider, SocialCredential } from '@/accounts/logic';
 import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
 import { AccountError, socialSignIn } from '@/accounts/sync';
-import { S } from '@/accounts/strings';
+import { accountWords } from '@/accounts/translated';
 
 export default function Welcome() {
   const th = useTheme();
-  const { t, flagOn, ready, welcomeDone } = useOnboarding();
+  const { t, flagOn, ready, welcomeDone, saved } = useOnboarding();
+  const S = accountWords(saved.lang); // the note about Google and Apple in the language chosen in the tour
   const { on } = useContent();
   const social = useSocial(flagOn && on('social_login'));
   const [err, setErr] = useState('');
