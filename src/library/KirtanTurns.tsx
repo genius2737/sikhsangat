@@ -7,7 +7,8 @@
 // play during your turn goes on to the next line, as Next does.
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, typo, useTheme, radius } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { lineText, type KirtanTimings } from './kirtansync';
 import { firstTurn, movedAway, nextTurn, ragiDone, turnSeconds, turnStart } from './singGuide';
@@ -19,6 +20,7 @@ type Turn = { i: number; who: 'ragi' | 'you'; until: number };
 // log: keep the session in the practice log (feat_sing_log, this phone only).
 export default function KirtanTurns({ tm, current, now, recording = false, log = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean; log?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
   const { playFrom, pause, phase, item, speed } = useListen();
   const [turn, setTurn] = useState<Turn | null>(null);
   const [left, setLeft] = useState(0);
@@ -85,38 +87,39 @@ export default function KirtanTurns({ tm, current, now, recording = false, log =
   const btn = (label: string, a11y: string, onPress: () => void, disabled = false) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled }}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
-      <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.onNavy }]}>{label}</Text>
     </Pressable>
   );
+  const small = (text: string, color = t.onNavySub) => <Text style={[typo('small', text), { color }]}>{text}</Text>;
 
+  const where = turn ? (turn.who === 'ragi' ? ct('Line {n} of {total}: listen to the ragi.', { n: turn.i + 1, total: tm.sequence.length })
+    : ct('Line {n} of {total}: your turn, {s} s.', { n: turn.i + 1, total: tm.sequence.length, s: left })) : '';
   const begin = () => { const i = firstTurn(tm, current, now); if (i != null) ragiSings(i); };
   const canBegin = !recording && firstTurn(tm, current, now) != null;
 
   return (
     <View style={{ marginTop: 14 }}>
-      <Text style={[type.label, { color: t.onNavy, marginBottom: 6 }]}>Sing after the ragi</Text>
+      <Text style={[typo('label', ct('Sing after the ragi')), { color: t.onNavy, marginBottom: 6 }]}>{ct('Sing after the ragi')}</Text>
       {turn ? (
         <View style={{ gap: 8 }}>
-          <Text style={[type.small, { color: t.onNavySub }]} accessibilityLiveRegion="polite">
-            Line {turn.i + 1} of {tm.sequence.length}: {turn.who === 'ragi' ? 'listen to the ragi.' : `your turn, ${left} s.`}
-          </Text>
-          {phase === 'error' ? <Text style={[type.small, { color: t.onNavySub }]}>The recording stopped playing. Press Stop, then play the recording again to start the turns once more.</Text> : null}
+          <Text style={[typo('small', where), { color: t.onNavySub }]} accessibilityLiveRegion="polite">{where}</Text>
+          {phase === 'error' ? small(ct('The recording stopped playing. Press Stop, then play the recording again to start the turns once more.')) : null}
           {turn.who === 'you' ? (
             <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 24, lineHeight: GURMUKHI_LINE(24), color: t.accent }}>{joinClosingMarks(lineText(tm, turn.i))}</Text>
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {btn('Again', 'Hear the ragi sing this line again', () => ragiSings(turn.i))}
-            {btn('Next', 'Go on to the next sung line', () => { if (turn.who === 'you') goOn(turn.i); else { const n = nextTurn(tm, turn.i); if (n == null) finish(); else ragiSings(n); } })}
-            {btn('Stop', 'Stop singing after the ragi', () => { if (turn.who === 'you') sung.current++; finish(); })}
+            {btn(ct('Again'), ct('Hear the ragi sing this line again'), () => ragiSings(turn.i))}
+            {btn(ct('Next'), ct('Go on to the next sung line'), () => { if (turn.who === 'you') goOn(turn.i); else { const n = nextTurn(tm, turn.i); if (n == null) finish(); else ragiSings(n); } })}
+            {btn(ct('Stop'), ct('Stop singing after the ragi'), () => { if (turn.who === 'you') sung.current++; finish(); })}
           </View>
         </View>
       ) : (
         <View style={{ gap: 6 }}>
-          <Text style={[type.small, { color: t.onNavySub }]}>The ragi sings a line, the recording waits while you sing it back, then the next line plays.</Text>
+          {small(ct('The ragi sings a line, the recording waits while you sing it back, then the next line plays.'))}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {btn('Start turns', 'Start singing each line after the ragi', begin, !canBegin)}
+            {btn(ct('Start turns'), ct('Start singing each line after the ragi'), begin, !canBegin)}
           </View>
-          {recording ? <Text style={[type.small, { color: t.onNavySub }]}>Turns are off while a take is recorded or played back.</Text> : null}
+          {recording ? small(ct('Turns are off while a take is recorded or played back.')) : null}
         </View>
       )}
     </View>

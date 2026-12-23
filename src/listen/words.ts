@@ -299,6 +299,55 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'A take is recorded and played back at normal speed.': { pa: 'ਟੇਕ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ ਅਤੇ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ।', hi: 'टेक सामान्य गति पर रिकॉर्ड होता है और चलाया जाता है।' },
   'Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed.': { pa: 'ਹੌਲੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਧੁਨ ਸਿੱਖ ਸਕਦੇ ਹੋ। ਟੇਕ ਹਮੇਸ਼ਾ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ।', hi: 'धीमी गति में सुर वही रहता है, इसलिए आप धुन सीख सकते हैं। टेक हमेशा सामान्य गति पर रिकॉर्ड होता है।' },
   '{speed} speed, pitch kept': { pa: '{speed} ਰਫ਼ਤਾਰ, ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ', hi: '{speed} गति, सुर वही रहता है' },
+  // Karaoke card, lines and reading rows (src/library/KirtanLines.tsx, ThreeLanguageRows.tsx). BaniDB and the
+  // translators' names stay as written; the Gurbani lines themselves are never put through this table.
+  'Show lines': { pa: 'ਲਾਈਨਾਂ ਦਿਖਾਓ', hi: 'पंक्तियाँ दिखाएँ' },
+  'The Gurbani line being sung, and the next one. Text: BaniDB.': { pa: 'ਜੋ ਗੁਰਬਾਣੀ ਦੀ ਪੰਕਤੀ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਅਤੇ ਅਗਲੀ। ਪਾਠ: BaniDB।', hi: 'जो गुरबाणी की पंक्ति गाई जा रही है, और अगली। पाठ: BaniDB।' },
+  'Text size': { pa: 'ਲਿਖਤ ਦਾ ਆਕਾਰ', hi: 'पाठ का आकार' },
+  'Smaller Gurbani text': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਛੋਟੀ', hi: 'गुरबाणी का पाठ छोटा' },
+  'Larger Gurbani text': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਵੱਡੀ', hi: 'गुरबाणी का पाठ बड़ा' },
+  'Rows under each Gurmukhi line (each on or off)': { pa: 'ਹਰ ਗੁਰਮੁਖੀ ਲਾਈਨ ਹੇਠਾਂ ਕਤਾਰਾਂ (ਹਰ ਇੱਕ ਚਾਲੂ ਜਾਂ ਬੰਦ)', hi: 'हर गुरमुखी पंक्ति के नीचे की कतारें (हर एक चालू या बंद)' },
+  'Read in (one or more)': { pa: 'ਇਨ੍ਹਾਂ ਵਿੱਚ ਪੜ੍ਹੋ (ਇੱਕ ਜਾਂ ਵੱਧ)', hi: 'इनमें पढ़ें (एक या अधिक)' },
+  'Meaning (none, one, two or all three)': { pa: 'ਅਰਥ (ਕੋਈ ਨਹੀਂ, ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੋਂ)', hi: 'अर्थ (कोई नहीं, एक, दो या तीनों)' },
+  'No meanings': { pa: 'ਕੋਈ ਅਰਥ ਨਹੀਂ', hi: 'कोई अर्थ नहीं' },
+  'At least one reading script stays on': { pa: 'ਘੱਟੋ-ਘੱਟ ਇੱਕ ਪੜ੍ਹਨ ਦੀ ਲਿਪੀ ਚਾਲੂ ਰਹਿੰਦੀ ਹੈ', hi: 'कम से कम एक पढ़ने की लिपि चालू रहती है' },
+  'Gurmukhi, the original': { pa: 'ਗੁਰਮੁਖੀ, ਅਸਲ', hi: 'गुरमुखी, मूल' },
+  'English transliteration in Roman letters': { pa: 'ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਲਿਪੀਅੰਤਰ', hi: 'रोमन अक्षरों में अंग्रेज़ी लिप्यंतरण' },
+  'Hindi transliteration in Devanagari': { pa: 'ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ', hi: 'देवनागरी में हिन्दी लिप्यंतरण' },
+  'Punjabi meaning': { pa: 'ਪੰਜਾਬੀ ਅਰਥ', hi: 'पंजाबी अर्थ' },
+  'English meaning': { pa: 'ਅੰਗਰੇਜ਼ੀ ਅਰਥ', hi: 'अंग्रेज़ी अर्थ' },
+  'Gurmukhi, always shown': { pa: 'ਗੁਰਮੁਖੀ, ਹਮੇਸ਼ਾ ਦਿਖਾਈ ਜਾਂਦੀ', hi: 'गुरमुखी, हमेशा दिखाई जाती है' },
+  'Hindi words in Devanagari': { pa: 'ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਸ਼ਬਦ', hi: 'देवनागरी में हिन्दी शब्द' },
+  'Words in Roman letters': { pa: 'ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ ਸ਼ਬਦ', hi: 'रोमन अक्षरों में शब्द' },
+  '{label}, shown': { pa: '{label}, ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ', hi: '{label}, दिखाया जा रहा है' },
+  '{label}, hidden': { pa: '{label}, ਲੁਕਾਇਆ ਹੋਇਆ', hi: '{label}, छिपा हुआ' },
+  'not available': { pa: 'ਉਪਲਬਧ ਨਹੀਂ', hi: 'उपलब्ध नहीं' },
+  'Being sung: {rows}': { pa: 'ਗਾਈ ਜਾ ਰਹੀ: {rows}', hi: 'गाई जा रही: {rows}' },
+  'Last sung: {rows}': { pa: 'ਆਖ਼ਰੀ ਗਾਈ ਗਈ: {rows}', hi: 'आख़िरी गाई गई: {rows}' },
+  'Next: {line}': { pa: 'ਅਗਲੀ: {line}', hi: 'अगली: {line}' },
+  'Next line: {line}': { pa: 'ਅਗਲੀ ਪੰਕਤੀ: {line}', hi: 'अगली पंक्ति: {line}' },
+  'Gurbani lines': { pa: 'ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੰਕਤੀਆਂ', hi: 'गुरबाणी की पंक्तियाँ' },
+  'Loading the transliteration and meanings…': { pa: 'ਲਿਪੀਅੰਤਰ ਅਤੇ ਅਰਥ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…', hi: 'लिप्यंतरण और अर्थ लोड हो रहे हैं…' },
+  'The transliteration and meanings need the internet the first time. The Gurmukhi is shown.': { pa: 'ਲਿਪੀਅੰਤਰ ਅਤੇ ਅਰਥਾਂ ਲਈ ਪਹਿਲੀ ਵਾਰ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। ਗੁਰਮੁਖੀ ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ।', hi: 'लिप्यंतरण और अर्थ के लिए पहली बार इंटरनेट चाहिए। गुरमुखी दिखाई जा रही है।' },
+  'Not available for this line: {list}.': { pa: 'ਇਸ ਲਾਈਨ ਲਈ ਉਪਲਬਧ ਨਹੀਂ: {list}।', hi: 'इस पंक्ति के लिए उपलब्ध नहीं: {list}।' },
+  'Transliteration: BaniDB': { pa: 'ਲਿਪੀਅੰਤਰ: BaniDB', hi: 'लिप्यंतरण: BaniDB' },
+  'Meanings: {names} (via BaniDB)': { pa: 'ਅਰਥ: {names} (BaniDB ਰਾਹੀਂ)', hi: 'अर्थ: {names} (BaniDB के माध्यम से)' },
+  'Text and meanings: BaniDB': { pa: 'ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB', hi: 'पाठ और अर्थ: BaniDB' },
+  'Text and meanings: BaniDB ({keys})': { pa: 'ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB ({keys})', hi: 'पाठ और अर्थ: BaniDB ({keys})' },
+  // Karaoke card, sing after the ragi (src/library/KirtanTurns.tsx)
+  'Sing after the ragi': { pa: 'ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਓ', hi: 'रागी के पीछे गाएँ' },
+  'Line {n} of {total}: listen to the ragi.': { pa: 'ਲਾਈਨ {n} / {total}: ਰਾਗੀ ਨੂੰ ਸੁਣੋ।', hi: 'पंक्ति {n} / {total}: रागी को सुनें।' },
+  'Line {n} of {total}: your turn, {s} s.': { pa: 'ਲਾਈਨ {n} / {total}: ਤੁਹਾਡੀ ਵਾਰੀ, {s} ਸਕਿੰਟ।', hi: 'पंक्ति {n} / {total}: आपकी बारी, {s} सेकंड।' },
+  'The recording stopped playing. Press Stop, then play the recording again to start the turns once more.': { pa: 'ਰਿਕਾਰਡਿੰਗ ਚੱਲਣੋਂ ਰੁਕ ਗਈ। ਰੋਕੋ ਦਬਾਓ, ਫਿਰ ਵਾਰੀਆਂ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਰਿਕਾਰਡਿੰਗ ਫਿਰ ਚਲਾਓ।', hi: 'रिकॉर्डिंग चलना बंद हो गई। रोकें दबाएँ, फिर बारियाँ दोबारा शुरू करने के लिए रिकॉर्डिंग फिर चलाएँ।' },
+  'Again': { pa: 'ਫਿਰ', hi: 'फिर' },
+  'Hear the ragi sing this line again': { pa: 'ਰਾਗੀ ਨੂੰ ਇਹ ਲਾਈਨ ਫਿਰ ਗਾਉਂਦੇ ਸੁਣੋ', hi: 'रागी को यह पंक्ति फिर गाते सुनें' },
+  'Next': { pa: 'ਅਗਲੀ', hi: 'अगली' },
+  'Go on to the next sung line': { pa: 'ਅਗਲੀ ਗਾਈ ਜਾਣ ਵਾਲੀ ਲਾਈਨ ਤੇ ਜਾਓ', hi: 'अगली गाई जाने वाली पंक्ति पर जाएँ' },
+  'Stop singing after the ragi': { pa: 'ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਉਣਾ ਰੋਕੋ', hi: 'रागी के पीछे गाना रोकें' },
+  'The ragi sings a line, the recording waits while you sing it back, then the next line plays.': { pa: 'ਰਾਗੀ ਇੱਕ ਲਾਈਨ ਗਾਉਂਦਾ ਹੈ, ਤੁਹਾਡੇ ਉਹ ਲਾਈਨ ਦੁਹਰਾਉਣ ਤੱਕ ਰਿਕਾਰਡਿੰਗ ਉਡੀਕਦੀ ਹੈ, ਫਿਰ ਅਗਲੀ ਲਾਈਨ ਚੱਲਦੀ ਹੈ।', hi: 'रागी एक पंक्ति गाते हैं, आपके उसे दोहराने तक रिकॉर्डिंग रुकी रहती है, फिर अगली पंक्ति चलती है।' },
+  'Start turns': { pa: 'ਵਾਰੀਆਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'बारियाँ शुरू करें' },
+  'Start singing each line after the ragi': { pa: 'ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਹਰ ਲਾਈਨ ਗਾਉਣਾ ਸ਼ੁਰੂ ਕਰੋ', hi: 'रागी के पीछे हर पंक्ति गाना शुरू करें' },
+  'Turns are off while a take is recorded or played back.': { pa: 'ਟੇਕ ਰਿਕਾਰਡ ਹੋਣ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ ਵਾਰੀਆਂ ਬੰਦ ਰਹਿੰਦੀਆਂ ਹਨ।', hi: 'टेक रिकॉर्ड होने या चलने के दौरान बारियाँ बंद रहती हैं।' },
   // Sing Kirtan list (app/kirtan-karaoke.tsx)
   'Recordings with karaoke lines': { pa: 'ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'कराओके पंक्तियों वाली रिकॉर्डिंग' },
   'The list of karaoke recordings could not be loaded. Check the connection, then tap {button}.': { pa: 'ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ {button} ਤੇ ਛੋਹੋ।', hi: 'कराओके रिकॉर्डिंग की सूची लोड नहीं हो सकी। कनेक्शन जाँचें, फिर {button} को छुएँ।' },
@@ -367,6 +416,16 @@ export function trLinks(line: string, tr: Tr): string {
 }
 // "5 tracks" / "1 track" in the app language; the same words as plural() in src/library/logic.ts in English.
 export const trCount = (tr: Tr, n: number, unit: 'track' | 'album' | 'artist') => tr(n === 1 ? `{n} ${unit}` : `{n} ${unit}s`, { n: n.toLocaleString() });
+
+// The credit line under the karaoke lines (aidsCredit in src/library/kirtanText.ts, rowsCredit in rowsLogic.ts). The
+// translators' names and BaniDB's keys stay as they are.
+export function trKaraokeCredit(tr: Tr, line: string): string {
+  const rows = /^Text and meanings: BaniDB(?: \((.+)\))?$/.exec(line);
+  if (rows) return rows[1] ? tr('Text and meanings: BaniDB ({keys})', { keys: rows[1] }) : tr('Text and meanings: BaniDB');
+  const m = /^(Transliteration: BaniDB)?(?:\. )?(?:Meanings: (.+) \(via BaniDB\))?$/.exec(line);
+  if (!m) return line;
+  return [m[1] ? tr('Transliteration: BaniDB') : '', m[2] ? tr('Meanings: {names} (via BaniDB)', { names: m[2] }) : ''].filter(Boolean).join('. ');
+}
 
 // The practice log (src/library/practiceLog.ts): the same sentences as weekSummary() and entryText(), in the app language.
 const trN = (tr: Tr, n: number, one: string, many: string) => tr(n === 1 ? one : many, { n });

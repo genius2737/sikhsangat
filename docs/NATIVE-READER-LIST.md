@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-## Listening screens: drafts for a native reader (307)
+## Listening screens: drafts for a native reader (353)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -292,6 +292,52 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | A take is recorded and played back at normal speed. | ਟੇਕ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ ਅਤੇ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ। | टेक सामान्य गति पर रिकॉर्ड होता है और चलाया जाता है। | draft, needs a native reader |
 | Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed. | ਹੌਲੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਧੁਨ ਸਿੱਖ ਸਕਦੇ ਹੋ। ਟੇਕ ਹਮੇਸ਼ਾ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ। | धीमी गति में सुर वही रहता है, इसलिए आप धुन सीख सकते हैं। टेक हमेशा सामान्य गति पर रिकॉर्ड होता है। | draft, needs a native reader |
 | {speed} speed, pitch kept | {speed} ਰਫ਼ਤਾਰ, ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ | {speed} गति, सुर वही रहता है | draft, needs a native reader |
+| Show lines | ਲਾਈਨਾਂ ਦਿਖਾਓ | पंक्तियाँ दिखाएँ | draft, needs a native reader |
+| The Gurbani line being sung, and the next one. Text: BaniDB. | ਜੋ ਗੁਰਬਾਣੀ ਦੀ ਪੰਕਤੀ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਅਤੇ ਅਗਲੀ। ਪਾਠ: BaniDB। | जो गुरबाणी की पंक्ति गाई जा रही है, और अगली। पाठ: BaniDB। | draft, needs a native reader |
+| Text size | ਲਿਖਤ ਦਾ ਆਕਾਰ | पाठ का आकार | draft, needs a native reader |
+| Smaller Gurbani text | ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਛੋਟੀ | गुरबाणी का पाठ छोटा | draft, needs a native reader |
+| Larger Gurbani text | ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਵੱਡੀ | गुरबाणी का पाठ बड़ा | draft, needs a native reader |
+| Rows under each Gurmukhi line (each on or off) | ਹਰ ਗੁਰਮੁਖੀ ਲਾਈਨ ਹੇਠਾਂ ਕਤਾਰਾਂ (ਹਰ ਇੱਕ ਚਾਲੂ ਜਾਂ ਬੰਦ) | हर गुरमुखी पंक्ति के नीचे की कतारें (हर एक चालू या बंद) | draft, needs a native reader |
+| Read in (one or more) | ਇਨ੍ਹਾਂ ਵਿੱਚ ਪੜ੍ਹੋ (ਇੱਕ ਜਾਂ ਵੱਧ) | इनमें पढ़ें (एक या अधिक) | draft, needs a native reader |
+| Meaning (none, one, two or all three) | ਅਰਥ (ਕੋਈ ਨਹੀਂ, ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੋਂ) | अर्थ (कोई नहीं, एक, दो या तीनों) | draft, needs a native reader |
+| No meanings | ਕੋਈ ਅਰਥ ਨਹੀਂ | कोई अर्थ नहीं | draft, needs a native reader |
+| At least one reading script stays on | ਘੱਟੋ-ਘੱਟ ਇੱਕ ਪੜ੍ਹਨ ਦੀ ਲਿਪੀ ਚਾਲੂ ਰਹਿੰਦੀ ਹੈ | कम से कम एक पढ़ने की लिपि चालू रहती है | draft, needs a native reader |
+| Gurmukhi, the original | ਗੁਰਮੁਖੀ, ਅਸਲ | गुरमुखी, मूल | draft, needs a native reader |
+| English transliteration in Roman letters | ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਲਿਪੀਅੰਤਰ | रोमन अक्षरों में अंग्रेज़ी लिप्यंतरण | draft, needs a native reader |
+| Hindi transliteration in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ | देवनागरी में हिन्दी लिप्यंतरण | draft, needs a native reader |
+| Punjabi meaning | ਪੰਜਾਬੀ ਅਰਥ | पंजाबी अर्थ | draft, needs a native reader |
+| English meaning | ਅੰਗਰੇਜ਼ੀ ਅਰਥ | अंग्रेज़ी अर्थ | draft, needs a native reader |
+| Gurmukhi, always shown | ਗੁਰਮੁਖੀ, ਹਮੇਸ਼ਾ ਦਿਖਾਈ ਜਾਂਦੀ | गुरमुखी, हमेशा दिखाई जाती है | draft, needs a native reader |
+| Hindi words in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਸ਼ਬਦ | देवनागरी में हिन्दी शब्द | draft, needs a native reader |
+| Words in Roman letters | ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ ਸ਼ਬਦ | रोमन अक्षरों में शब्द | draft, needs a native reader |
+| {label}, shown | {label}, ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ | {label}, दिखाया जा रहा है | draft, needs a native reader |
+| {label}, hidden | {label}, ਲੁਕਾਇਆ ਹੋਇਆ | {label}, छिपा हुआ | draft, needs a native reader |
+| not available | ਉਪਲਬਧ ਨਹੀਂ | उपलब्ध नहीं | draft, needs a native reader |
+| Being sung: {rows} | ਗਾਈ ਜਾ ਰਹੀ: {rows} | गाई जा रही: {rows} | draft, needs a native reader |
+| Last sung: {rows} | ਆਖ਼ਰੀ ਗਾਈ ਗਈ: {rows} | आख़िरी गाई गई: {rows} | draft, needs a native reader |
+| Next: {line} | ਅਗਲੀ: {line} | अगली: {line} | draft, needs a native reader |
+| Next line: {line} | ਅਗਲੀ ਪੰਕਤੀ: {line} | अगली पंक्ति: {line} | draft, needs a native reader |
+| Gurbani lines | ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੰਕਤੀਆਂ | गुरबाणी की पंक्तियाँ | draft, needs a native reader |
+| Loading the transliteration and meanings… | ਲਿਪੀਅੰਤਰ ਅਤੇ ਅਰਥ ਲੋਡ ਹੋ ਰਹੇ ਹਨ… | लिप्यंतरण और अर्थ लोड हो रहे हैं… | draft, needs a native reader |
+| The transliteration and meanings need the internet the first time. The Gurmukhi is shown. | ਲਿਪੀਅੰਤਰ ਅਤੇ ਅਰਥਾਂ ਲਈ ਪਹਿਲੀ ਵਾਰ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। ਗੁਰਮੁਖੀ ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ। | लिप्यंतरण और अर्थ के लिए पहली बार इंटरनेट चाहिए। गुरमुखी दिखाई जा रही है। | draft, needs a native reader |
+| Not available for this line: {list}. | ਇਸ ਲਾਈਨ ਲਈ ਉਪਲਬਧ ਨਹੀਂ: {list}। | इस पंक्ति के लिए उपलब्ध नहीं: {list}। | draft, needs a native reader |
+| Transliteration: BaniDB | ਲਿਪੀਅੰਤਰ: BaniDB | लिप्यंतरण: BaniDB | draft, needs a native reader |
+| Meanings: {names} (via BaniDB) | ਅਰਥ: {names} (BaniDB ਰਾਹੀਂ) | अर्थ: {names} (BaniDB के माध्यम से) | draft, needs a native reader |
+| Text and meanings: BaniDB | ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB | पाठ और अर्थ: BaniDB | draft, needs a native reader |
+| Text and meanings: BaniDB ({keys}) | ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB ({keys}) | पाठ और अर्थ: BaniDB ({keys}) | draft, needs a native reader |
+| Sing after the ragi | ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਓ | रागी के पीछे गाएँ | draft, needs a native reader |
+| Line {n} of {total}: listen to the ragi. | ਲਾਈਨ {n} / {total}: ਰਾਗੀ ਨੂੰ ਸੁਣੋ। | पंक्ति {n} / {total}: रागी को सुनें। | draft, needs a native reader |
+| Line {n} of {total}: your turn, {s} s. | ਲਾਈਨ {n} / {total}: ਤੁਹਾਡੀ ਵਾਰੀ, {s} ਸਕਿੰਟ। | पंक्ति {n} / {total}: आपकी बारी, {s} सेकंड। | draft, needs a native reader |
+| The recording stopped playing. Press Stop, then play the recording again to start the turns once more. | ਰਿਕਾਰਡਿੰਗ ਚੱਲਣੋਂ ਰੁਕ ਗਈ। ਰੋਕੋ ਦਬਾਓ, ਫਿਰ ਵਾਰੀਆਂ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਰਿਕਾਰਡਿੰਗ ਫਿਰ ਚਲਾਓ। | रिकॉर्डिंग चलना बंद हो गई। रोकें दबाएँ, फिर बारियाँ दोबारा शुरू करने के लिए रिकॉर्डिंग फिर चलाएँ। | draft, needs a native reader |
+| Again | ਫਿਰ | फिर | draft, needs a native reader |
+| Hear the ragi sing this line again | ਰਾਗੀ ਨੂੰ ਇਹ ਲਾਈਨ ਫਿਰ ਗਾਉਂਦੇ ਸੁਣੋ | रागी को यह पंक्ति फिर गाते सुनें | draft, needs a native reader |
+| Next | ਅਗਲੀ | अगली | draft, needs a native reader |
+| Go on to the next sung line | ਅਗਲੀ ਗਾਈ ਜਾਣ ਵਾਲੀ ਲਾਈਨ ਤੇ ਜਾਓ | अगली गाई जाने वाली पंक्ति पर जाएँ | draft, needs a native reader |
+| Stop singing after the ragi | ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਉਣਾ ਰੋਕੋ | रागी के पीछे गाना रोकें | draft, needs a native reader |
+| The ragi sings a line, the recording waits while you sing it back, then the next line plays. | ਰਾਗੀ ਇੱਕ ਲਾਈਨ ਗਾਉਂਦਾ ਹੈ, ਤੁਹਾਡੇ ਉਹ ਲਾਈਨ ਦੁਹਰਾਉਣ ਤੱਕ ਰਿਕਾਰਡਿੰਗ ਉਡੀਕਦੀ ਹੈ, ਫਿਰ ਅਗਲੀ ਲਾਈਨ ਚੱਲਦੀ ਹੈ। | रागी एक पंक्ति गाते हैं, आपके उसे दोहराने तक रिकॉर्डिंग रुकी रहती है, फिर अगली पंक्ति चलती है। | draft, needs a native reader |
+| Start turns | ਵਾਰੀਆਂ ਸ਼ੁਰੂ ਕਰੋ | बारियाँ शुरू करें | draft, needs a native reader |
+| Start singing each line after the ragi | ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਹਰ ਲਾਈਨ ਗਾਉਣਾ ਸ਼ੁਰੂ ਕਰੋ | रागी के पीछे हर पंक्ति गाना शुरू करें | draft, needs a native reader |
+| Turns are off while a take is recorded or played back. | ਟੇਕ ਰਿਕਾਰਡ ਹੋਣ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ ਵਾਰੀਆਂ ਬੰਦ ਰਹਿੰਦੀਆਂ ਹਨ। | टेक रिकॉर्ड होने या चलने के दौरान बारियाँ बंद रहती हैं। | draft, needs a native reader |
 | Recordings with karaoke lines | ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | कराओके पंक्तियों वाली रिकॉर्डिंग | draft, needs a native reader |
 | The list of karaoke recordings could not be loaded. Check the connection, then tap {button}. | ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ {button} ਤੇ ਛੋਹੋ। | कराओके रिकॉर्डिंग की सूची लोड नहीं हो सकी। कनेक्शन जाँचें, फिर {button} को छुएँ। | draft, needs a native reader |
 | No recording has karaoke lines yet. | ਅਜੇ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਨਹੀਂ ਹਨ। | अभी किसी रिकॉर्डिंग में कराओके पंक्तियाँ नहीं हैं। | draft, needs a native reader |
@@ -468,7 +514,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (918)
+## B. English written straight into a screen, with no Punjabi or Hindi (906)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -969,7 +1015,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:329 | title | Practise my weak notes |
 | src/harmonium/tutor/screens.tsx:330 | title | Back to the levels |
 
-### Listen, Library and Sing (125)
+### Listen, Library and Sing (113)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1051,14 +1097,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/library/KirtanLines.tsx:110 | label | Show lines |
-| src/library/KirtanLines.tsx:111 | detail | The Gurbani line being sung, and the next one. Text: BaniDB.${(DEBUG && !hideDev) ? |
-| src/library/KirtanLines.tsx:120 | text | Text size |
-| src/library/KirtanLines.tsx:126 | text | Rows under each Gurmukhi line (each on or off) |
-| src/library/KirtanLines.tsx:131 | text | Read in (one or more) |
-| src/library/KirtanLines.tsx:135 | text | Meaning (none, one, two or all three) |
-| src/library/KirtanLines.tsx:166 | text | Loading the transliteration and meanings… |
-| src/library/KirtanLines.tsx:167 | text | The transliteration and meanings need the internet the first time. The Gurmukhi is shown. |
 | src/library/KirtanPractice.tsx:76 | text | Practise a part |
 | src/library/KirtanPractice.tsx:88 | text | Part practice is off while recording. |
 | src/library/KirtanPractice.tsx:98 | accessibilityLabel | Line ${i + 1} at ${clock(o.start)}: ${lineText(tm, i)}${sel ? '. Chosen as the first line' : ''} |
@@ -1072,10 +1110,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/KirtanTune.tsx:157 | text | Listen to me is off while a take is recorded or played back. |
 | src/library/KirtanTune.tsx:158 | text | The microphone is not on. Press Listen to me to try again, or allow the microphone in the phone's settings. The guide line still shows. |
 | src/library/KirtanTune.tsx:159 | text | The microphone could not be used here. The guide line still shows. |
-| src/library/KirtanTurns.tsx:97 | text | Sing after the ragi |
-| src/library/KirtanTurns.tsx:103 | text | The recording stopped playing. Press Stop, then play the recording again to start the turns once more. |
-| src/library/KirtanTurns.tsx:115 | text | The ragi sings a line, the recording waits while you sing it back, then the next line plays. |
-| src/library/KirtanTurns.tsx:119 | text | Turns are off while a take is recorded or played back. |
 | src/library/ReaderAudio.tsx:155 | accessibilityLabel | Listen along |
 | src/library/ReaderAudio.tsx:164 | accessibilityLabel | Listen along |
 | src/library/ReaderAudio.tsx:175 | label | ${artistName(x.artist)} · ${x.title} |
