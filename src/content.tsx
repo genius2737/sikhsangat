@@ -131,6 +131,7 @@ const DEFAULT_CONFIG: Config = {
   feat_daily_quote: 'on', // Pangti of the day as a card or wallpaper (from Today's Hukamnama on our server, else straight from BaniDB)
   feat_quote_meaning_toggle: 'off', // Pangti of the day: English, Punjabi and Hindi meaning pills on the card; a language the line has no meaning in is disabled
   feat_saved_quotes: 'off', // Pangti of the day: a Save button on the card and a Saved quotes list on the Saved screen (kept on this phone)
+  feat_design_saved: 'off', // Saved screen layout: a summary card, filter pills by kind, a heading with icon and count over each section
   feat_meaning_by_section: 'off', // Settings: a meaning language for the Pangti of the day and one for Nitnem, apart from the shared reading choice
   feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so

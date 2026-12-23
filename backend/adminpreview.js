@@ -805,6 +805,8 @@
       works: ['English, Punjabi and Hindi pills on the Pangti card change only the meaning', 'A language the line has no meaning in is disabled, never translated', 'The top row then sets only the screen\'s words', 'Switch off: one language row, as before'] },
     { flag: 'feat_saved_quotes', open: 'favorites', note: 'No API: the saved Pangtis are kept on the phone with BaniDB\'s text unchanged (needs Pangti of the day on).',
       works: ['Save Pangti on the Pangti of the day card, pressed again to take it out', 'A Saved quotes list on the Saved screen with the Ang and date', 'Open the Ang, and Remove with a confirmation', 'Switch off: no Save button and no list (the saved ones stay on the phone)'] },
+    { flag: 'feat_design_saved', open: 'favorites', note: 'No API: a new layout for what is already saved on the phone (only while Favourites with folders is off).',
+      works: ['A summary card at the top: how many items are saved, and how many of each kind', 'Filter pills (All, then each kind with its count, then Saved quotes) when there is more than one kind', 'An icon and the count by each section heading', 'Switch off: the plain list, as before'] },
     { flag: 'feat_meaning_by_section', open: 'settings', note: 'No API: two choices in Settings, kept with the other settings on the phone.',
       works: ['Pangti of the day: Same as now, English, Punjabi or Hindi', 'Nitnem: same as all reading, or its own meanings', 'A change in a Nitnem bani\'s Text panel then stays in Nitnem', 'Switch off: one choice for all reading, as before'] },
     { flag: 'feat_audio_clean', open: '', admin: true,note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
