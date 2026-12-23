@@ -2,14 +2,18 @@
 // The rules (next key, hand and finger, right or wrong, timing, accuracy, speed, weak notes, pass or try again) are in
 // engine.ts and lessons.ts; this file only draws and listens. The next key glows on the drawn harmonium while
 // feat_harm_drawn is on, and on the plain keys otherwise (PlayingScreen in ../screens.tsx picks which).
+// Words: every label goes through `ct` (src/chrome/strings.ts, joined from ./strings.ts) and every sentence the tutor or
+// coach puts together through `sayTutor` (./say.ts), so they read in Punjabi or Hindi when that is the app language and
+// feat_chrome_i18n is on, and in English otherwise. Those Punjabi and Hindi words are drafts that need a native reader.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, View, type TextProps } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useLook } from '@/learn/hooks';
 import { LHeading } from '@/learn/components';
 import * as audio from '../audio';
@@ -20,16 +24,33 @@ import { beatMs } from '../logic';
 import {
   BELLOWS_WORDS, COUNT_IN, judge, nextTarget, pressKey, results, type Results, type Session, type Verdict,
 } from './engine';
+import { noteWord, sayTutor } from './say';
 import { allPassed, currentLevel, LEVELS, levelById, levelOpen, practiceRound, recordPractice, recordTry, startLevel, type Level } from './lessons';
 import { useTutorProgress } from './store';
 
 const clock = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 export const TUTOR_ROUTE = '/harmonium/tutor';
 const playRoute = (id: string, practice = false) => `/harmonium/tutor-play?level=${id}${practice ? '&practice=1' : ''}`;
-const times = (n: number) => (n === 1 ? '1 try' : `${n} tries`);
+
+type Say = (en: string, values?: Record<string, string | number>) => string;
+
+// Words that may be Punjabi or Hindi: typo() picks the face and the line height for the script (Gurmukhi at least 1.9).
+function Tx({ v, size, color, children, ...rest }: { v: 'title' | 'heading' | 'body' | 'bodyStrong' | 'small' | 'label'; size?: number; color: string; children: string } & Omit<TextProps, 'style' | 'children'>) {
+  return <Text {...rest} style={[typo(v, children, size), { color }]}>{children}</Text>;
+}
+
+// "To pass: ..." in four fixed shapes, so each can be looked up whole.
+function passLine(ct: Say, level: Level): string {
+  const { accuracy, speed, beat } = level.pass;
+  if (speed && beat) return ct('To pass: {accuracy}% of presses right, about {speed} notes a minute, most notes on the beat.', { accuracy, speed });
+  if (speed) return ct('To pass: {accuracy}% of presses right, about {speed} notes a minute.', { accuracy, speed });
+  if (beat) return ct('To pass: {accuracy}% of presses right, most notes on the beat.', { accuracy });
+  return ct('To pass: {accuracy}% of presses right.', { accuracy });
+}
 
 function Off() {
-  return <Screen wide><Stack.Screen options={{ title: 'Harmonium tutor' }} /><StateNote art={LearnPhatti} body="The harmonium tutor is not switched on." /></Screen>;
+  const ct = useChrome();
+  return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('The harmonium tutor is not switched on.')} /></Screen>;
 }
 
 // ---------- the list of levels ----------
@@ -40,13 +61,15 @@ export function TutorListScreen() {
 function TutorList() {
   const t = useTheme();
   const { on } = useContent();
+  const ct = useChrome();
+  const times = (n: number) => (n === 1 ? ct('1 try') : ct('{n} tries', { n }));
   const { x } = useFeel();
   const look = useLook(x);
   const { progress, ready, update, clear } = useTutorProgress();
   const [confirm, setConfirm] = useState(false);
   const s = Math.min(x.textScale, 1.3);
   if (!on('harm_tutor')) return <Off />;
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: 'Harmonium tutor' }} /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /></Screen>;
 
   const passed = LEVELS.filter((l) => progress.best[l.id]?.passed).length;
   const cur = currentLevel(progress);
@@ -55,46 +78,49 @@ function TutorList() {
   const finished = allPassed(progress);
   return (
     <Screen wide>
-      <Stack.Screen options={{ title: 'Harmonium tutor' }} />
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontSize: 25 * s, lineHeight: 34 * s }]}>Harmonium tutor</Text>
+      <Stack.Screen options={{ title: ct('Harmonium tutor') }} />
+      <Tx accessibilityRole="header" v="title" size={25 * s} color={t.ink}>{ct('Harmonium tutor')}</Tx>
       <P style={{ fontSize: 16 * s, lineHeight: 24 * s, marginTop: 6 }}>
-        Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet.
+        {ct('Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet.')}
       </P>
 
       <View style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginTop: 16, gap: 10 }}>
-        <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * s, lineHeight: 27 * s }]}>Your progress</Text>
-        <Text accessibilityLabel={`${passed} of ${LEVELS.length} levels passed`} style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>{passed} of {LEVELS.length} levels passed</Text>
+        <Tx accessibilityRole="header" v="heading" size={19 * s} color={t.ink}>{ct('Your progress')}</Tx>
+        <Tx accessibilityLabel={ct('{passed} of {total} levels passed', { passed, total: LEVELS.length })} v="body" size={16 * s} color={t.ink}>{ct('{passed} of {total} levels passed', { passed, total: LEVELS.length })}</Tx>
         <View style={{ height: 8, borderRadius: radius.round, backgroundColor: t.sand, overflow: 'hidden' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <View style={{ width: `${Math.round((100 * passed) / LEVELS.length)}%`, height: 8, backgroundColor: t.accent }} />
         </View>
         <Button
-          title={finished ? `All levels passed: play level ${cur.n} again` : curBest ? `Continue: level ${cur.n}, ${cur.title}` : `Start: level ${cur.n}, ${cur.title}`}
+          title={finished ? ct('All levels passed: play level {n} again', { n: cur.n }) : curBest ? ct('Continue: level {n}, {title}', { n: cur.n, title: ct(cur.title) }) : ct('Start: level {n}, {title}', { n: cur.n, title: ct(cur.title) })}
           tone="accent" icon="arrow-forward" onPress={() => router.push(playRoute(cur.id) as never)}
         />
-        {practice ? <Button title="Practise my weak notes" tone="ghost" icon="barbell" onPress={() => router.push(playRoute(cur.id, true) as never)} /> : null}
-        {practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>Notes you missed come back here, each between steady neighbours, until you play them right.</P> : null}
+        {practice ? <Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.push(playRoute(cur.id, true) as never)} /> : null}
+        {practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('Notes you missed come back here, each between steady neighbours, until you play them right.')}</P> : null}
       </View>
 
-      <LHeading x={x}>Levels</LHeading>
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }}>Each level opens when the one before it is passed. Passed levels can be played again any time.</P>
+      <LHeading x={x}>{ct('Levels')}</LHeading>
+      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }}>{ct('Each level opens when the one before it is passed. Passed levels can be played again any time.')}</P>
       <View accessibilityRole="list" style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
         {LEVELS.map((l) => {
           const open = levelOpen(progress, l.n), b = progress.best[l.id];
-          const state = b?.passed ? `Passed. Best ${b.accuracy}% right${b.speed ? `, ${b.speed} notes a minute` : ''}, ${times(b.tries)}.`
-            : !open ? `Locked: pass level ${l.n - 1} first.`
-            : b ? `Not passed yet. Best ${b.accuracy}% right, ${times(b.tries)}.` : 'Open.';
+          const state = b?.passed
+            ? (b.speed
+              ? ct('Passed. Best {accuracy}% right, {speed} notes a minute, {tries}.', { accuracy: b.accuracy, speed: b.speed, tries: times(b.tries) })
+              : ct('Passed. Best {accuracy}% right, {tries}.', { accuracy: b.accuracy, tries: times(b.tries) }))
+            : !open ? ct('Locked: pass level {n} first.', { n: l.n - 1 })
+            : b ? ct('Not passed yet. Best {accuracy}% right, {tries}.', { accuracy: b.accuracy, tries: times(b.tries) }) : ct('Open.');
           return (
             <Pressable
               key={l.id} disabled={!open} onPress={() => router.push(playRoute(l.id) as never)} accessibilityRole="button"
-              accessibilityLabel={`Level ${l.n}, ${l.title}. ${state}`} accessibilityState={{ disabled: !open }}
+              accessibilityLabel={ct('Level {n}, {title}. {state}', { n: l.n, title: ct(l.title), state })} accessibilityState={{ disabled: !open }}
               style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: look.border, borderBottomColor: look.line, opacity: pressed ? 0.8 : 1 })}
             >
               <View style={{ width: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center', backgroundColor: l.id === cur.id && !b?.passed ? t.sand : 'transparent' }}>
                 <Text importantForAccessibility="no" style={[type.label, { color: open ? t.ink : t.sub }]}>{l.n}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[type.bodyStrong, { color: open ? t.ink : t.sub, fontSize: 16 * s }]}>{l.title}</Text>
-                <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s }]}>{state}</Text>
+                <Tx v="bodyStrong" size={16 * s} color={open ? t.ink : t.sub}>{ct(l.title)}</Tx>
+                <Tx v="small" size={14 * s} color={look.sub}>{state}</Tx>
               </View>
               <Icon name={b?.passed ? 'checkmark-circle' : open ? 'play' : 'lock-closed'} size={22} color={open ? t.icon : t.sub} />
             </Pressable>
@@ -105,20 +131,20 @@ function TutorList() {
       <View style={{ marginTop: 20 }}>
         {confirm ? (
           <View style={{ gap: 8 }}>
-            <P style={{ fontSize: 15 * s }}>Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that.</P>
+            <P style={{ fontSize: 15 * s }}>{ct("Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that.")}</P>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button title="Clear tutor progress" onPress={() => { clear(); setConfirm(false); }} style={{ flex: 1 }} />
-              <Button title="Keep it" tone="ghost" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
+              <Button title={ct('Clear tutor progress')} onPress={() => { clear(); setConfirm(false); }} style={{ flex: 1 }} />
+              <Button title={ct('Keep it')} tone="ghost" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
             </View>
           </View>
         ) : (
           <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH + 12, justifyContent: 'center' }}>
-            <Text style={[type.body, { color: look.sub, fontSize: 15 * s }]}>Clear my tutor progress</Text>
+            <Tx v="body" size={15 * s} color={look.sub}>{ct('Clear my tutor progress')}</Tx>
           </Pressable>
         )}
       </View>
       <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 6 }}>
-        Your levels and marks are kept on this phone only. The finger numbers are a plan for the right hand and have not been checked by a teacher yet. The two practice melodies were written for Sangat Saathi; they are exercises, not shabads.
+        {ct('Your levels and marks are kept on this phone only. The finger numbers are a plan for the right hand and have not been checked by a teacher yet. The two practice melodies were written for Sangat Saathi; they are exercises, not shabads.')}
       </P>
     </Screen>
   );
@@ -131,15 +157,16 @@ export function TutorPlayScreen({ levelId, practice }: { levelId: string; practi
 
 function Entry({ levelId, practice }: { levelId: string; practice: boolean }) {
   const { on } = useContent();
+  const ct = useChrome();
   const { ready, progress } = useTutorProgress();
   const level = levelById(levelId);
   if (!on('harm_tutor')) return <Off />;
   if (!level) {
-    return <Screen wide><Stack.Screen options={{ title: 'Harmonium tutor' }} /><StateNote art={LearnPhatti} body="This level is not available." action="Back to the levels" onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
+    return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('This level is not available.')} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
   }
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: level.title }} /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: ct(level.title) }} /></Screen>;
   if (!levelOpen(progress, level.n)) {
-    return <Screen wide><Stack.Screen options={{ title: 'Harmonium tutor' }} /><StateNote art={LearnPhatti} body={`Level ${level.n} is locked. Pass level ${level.n - 1} first.`} action="Back to the levels" onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
+    return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('Level {n} is locked. Pass level {m} first.', { n: level.n, m: level.n - 1 })} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
   }
   return <Play key={`${level.id}${practice ? 'p' : ''}`} level={level} practice={practice} />;
 }
@@ -151,17 +178,18 @@ function Stat({ label, value, s }: { label: string; value: string; s: number }) 
   const t = useTheme();
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flexBasis: '30%', flexGrow: 1, minWidth: 96 }}>
-      <Text importantForAccessibility="no" style={[type.small, { color: t.sub, fontSize: 13 * s }]}>{label}</Text>
-      <Text importantForAccessibility="no" style={[type.title, { color: t.ink, fontSize: 22 * s, lineHeight: 30 * s }]}>{value}</Text>
+      <Tx importantForAccessibility="no" v="small" size={13 * s} color={t.sub}>{label}</Tx>
+      <Tx importantForAccessibility="no" v="title" size={22 * s} color={t.ink}>{value}</Tx>
     </View>
   );
 }
 
-const pct = (v: number | null) => (v == null ? 'none yet' : `${v}%`);
-const rate = (v: number | null) => (v == null ? 'none yet' : String(v));
-
 function Play({ level, practice }: { level: Level; practice: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
+  const lang = useChromeLang();
+  const pct = (v: number | null) => (v == null ? ct('none yet') : `${v}%`);
+  const rate = (v: number | null) => (v == null ? ct('none yet') : String(v));
   const { x } = useFeel();
   const { state } = useHarmonium();
   const sound = useKeySound();
@@ -248,25 +276,26 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
   const fingers = useMemo(() => (target && target.finger != null ? { [target.key]: target.finger } : undefined), [target]);
   const live = session ? results(session) : null;
   const counting = !!(session && session.bpm && beat < COUNT_IN);
-  const title = practice ? 'Practise weak notes' : `Level ${level.n}`;
+  const title = practice ? ct('Practise weak notes') : ct('Level {n}', { n: level.n });
+  const levelTitle = ct('Level {n}: {title}', { n: level.n, title: ct(level.title) });
   const nextLevel = LEVELS[level.n] ?? null;
   // A practice round needs weak notes; once every one is played right there is nothing to start, so no Start button.
   const canPractise = !!practiceRound(progress, level);
 
   const panel = (
     <View style={{ gap: 12 }}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 20 * s, lineHeight: 28 * s }]}>{practice ? title : `${title}: ${level.title}`}</Text>
+      <Tx accessibilityRole="header" v="heading" size={20 * s} color={t.ink}>{practice ? title : levelTitle}</Tx>
 
       {phase === 'ready' ? (
         <>
-          <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{practice ? 'The notes you missed, each between steady neighbours. Press the key that glows.' : level.goal}</P>
-          {practice ? null : <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{level.tip}</P>}
-          <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{BELLOWS_WORDS}{level.bpm && !practice ? ` Four clicks first, then begin: one note on each click, at ${level.bpm} beats a minute.` : ' The tutor waits for every key. There is no hurry.'}</P>
-          {!practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>To pass: {level.pass.accuracy}% of presses right{level.pass.speed ? `, about ${level.pass.speed} notes a minute` : ''}{level.pass.beat ? ', most notes on the beat' : ''}.</P> : null}
+          <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{practice ? ct('The notes you missed, each between steady neighbours. Press the key that glows.') : ct(level.goal)}</P>
+          {practice ? null : <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct(level.tip)}</P>}
+          <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{sayTutor(lang, BELLOWS_WORDS)} {level.bpm && !practice ? ct('Four clicks first, then begin: one note on each click, at {bpm} beats a minute.', { bpm: level.bpm }) : ct('The tutor waits for every key. There is no hurry.')}</P>
+          {!practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{passLine(ct, level)}</P> : null}
           {practice && !canPractise
-            ? <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>No weak notes to practise now: every note you missed has since been played right.</P>
-            : <Button title={practice ? 'Start practice' : 'Start'} tone="accent" icon="play" onPress={start} />}
-          <Button title="Back to the levels" tone="ghost" icon="arrow-back" onPress={() => router.replace(TUTOR_ROUTE as never)} />
+            ? <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{ct('No weak notes to practise now: every note you missed has since been played right.')}</P>
+            : <Button title={practice ? ct('Start practice') : ct('Start')} tone="accent" icon="play" onPress={start} />}
+          <Button title={ct('Back to the levels')} tone="ghost" icon="arrow-back" onPress={() => router.replace(TUTOR_ROUTE as never)} />
         </>
       ) : null}
 
@@ -274,64 +303,64 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
         <>
           <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, gap: 4 }}>
             {counting ? (
-              <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, fontSize: 18 * s, lineHeight: 26 * s }]}>Listen to the clicks: {beat + 1} of {COUNT_IN}</Text>
+              <Tx accessibilityLiveRegion="polite" v="bodyStrong" size={18 * s} color={t.ink}>{ct('Listen to the clicks: {n} of {total}', { n: beat + 1, total: COUNT_IN })}</Tx>
             ) : target ? (
               <>
-                <Text style={[type.small, { color: t.sub, fontSize: 13 * s }]}>Note {target.index + 1} of {target.total}{target.dueMs != null ? ', on the click' : ''}</Text>
-                <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, fontSize: 18 * s, lineHeight: 26 * s }]}>{target.words}</Text>
+                <Tx v="small" size={13 * s} color={t.sub}>{target.dueMs != null ? ct('Note {n} of {total}, on the click', { n: target.index + 1, total: target.total }) : ct('Note {n} of {total}', { n: target.index + 1, total: target.total })}</Tx>
+                <Tx accessibilityLiveRegion="polite" v="bodyStrong" size={18 * s} color={t.ink}>{sayTutor(lang, target.words)}</Tx>
               </>
             ) : null}
           </View>
           <View accessibilityLiveRegion="polite" style={{ minHeight: 44, justifyContent: 'center' }}>
             {session.feedback && session.feedback.kind !== 'done' ? (
-              <Text style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>{session.feedback.kind === 'wrong' ? 'Not that one. ' : ''}{session.feedback.words}</Text>
+              <Tx v="body" size={16 * s} color={t.ink}>{`${session.feedback.kind === 'wrong' ? `${ct('Not that one.')} ` : ''}${sayTutor(lang, session.feedback.words)}`}</Tx>
             ) : null}
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-            <Stat s={s} label="Accuracy" value={pct(live?.accuracy ?? null)} />
-            <Stat s={s} label="Notes a minute" value={rate(live?.speed ?? null)} />
-            <Stat s={s} label="Slips" value={String(live?.slips ?? 0)} />
-            {session.bpm ? <Stat s={s} label="On the beat" value={live?.onTime == null ? 'none yet' : `${Math.round(live.onTime * 100)}%`} /> : null}
+            <Stat s={s} label={ct('Accuracy')} value={pct(live?.accuracy ?? null)} />
+            <Stat s={s} label={ct('Notes a minute')} value={rate(live?.speed ?? null)} />
+            <Stat s={s} label={ct('Slips')} value={String(live?.slips ?? 0)} />
+            {session.bpm ? <Stat s={s} label={ct('On the beat')} value={live?.onTime == null ? ct('none yet') : `${Math.round(live.onTime * 100)}%`} /> : null}
           </View>
-          <Button title="Stop and start again" tone="ghost" icon="stop" onPress={toReady} />
+          <Button title={ct('Stop and start again')} tone="ghost" icon="stop" onPress={toReady} />
         </>
       ) : null}
 
       {phase === 'done' && out ? (
         <>
           <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, gap: 6 }}>
-            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.heading, { color: t.ink, fontSize: 19 * s, lineHeight: 27 * s }]}>
-              {out.practice ? 'Practice round finished' : out.verdict?.passed ? `Level ${level.n} passed` : 'Not passed yet: try once more'}
-            </Text>
-            {out.verdict ? out.verdict.words.map((w, i) => <Text key={i} style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>{w}</Text>) : <Text style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>Notes played right here come off your weak list. Notes missed stay on it.</Text>}
-            {out.newlyOpened && nextLevel ? <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s }]}>Level {nextLevel.n} is open: {nextLevel.title}.</Text> : null}
+            <Tx accessibilityRole="header" accessibilityLiveRegion="polite" v="heading" size={19 * s} color={t.ink}>
+              {out.practice ? ct('Practice round finished') : out.verdict?.passed ? ct('Level {n} passed', { n: level.n }) : ct('Not passed yet: try once more')}
+            </Tx>
+            {out.verdict ? out.verdict.words.map((w, i) => <Tx key={i} v="body" size={16 * s} color={t.ink}>{sayTutor(lang, w)}</Tx>) : <Tx v="body" size={16 * s} color={t.ink}>{ct('Notes played right here come off your weak list. Notes missed stay on it.')}</Tx>}
+            {out.newlyOpened && nextLevel ? <Tx v="bodyStrong" size={16 * s} color={t.ink}>{ct('Level {n} is open: {title}.', { n: nextLevel.n, title: ct(nextLevel.title) })}</Tx> : null}
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-            <Stat s={s} label="Accuracy" value={pct(out.r.accuracy)} />
-            <Stat s={s} label="Notes a minute" value={rate(out.r.speed)} />
-            <Stat s={s} label="Notes right" value={String(out.r.notes)} />
-            <Stat s={s} label="Slips" value={String(out.r.slips)} />
-            {out.r.onTime != null ? <Stat s={s} label="On the beat" value={`${Math.round(out.r.onTime * 100)}%`} /> : null}
-            {out.r.avgMs != null ? <Stat s={s} label="Time per note" value={`${(out.r.avgMs / 1000).toFixed(1)} s`} /> : null}
+            <Stat s={s} label={ct('Accuracy')} value={pct(out.r.accuracy)} />
+            <Stat s={s} label={ct('Notes a minute')} value={rate(out.r.speed)} />
+            <Stat s={s} label={ct('Notes right')} value={String(out.r.notes)} />
+            <Stat s={s} label={ct('Slips')} value={String(out.r.slips)} />
+            {out.r.onTime != null ? <Stat s={s} label={ct('On the beat')} value={`${Math.round(out.r.onTime * 100)}%`} /> : null}
+            {out.r.avgMs != null ? <Stat s={s} label={ct('Time per note')} value={ct('{s} s', { s: (out.r.avgMs / 1000).toFixed(1) })} /> : null}
           </View>
           {out.r.weak.length ? (
             <View accessibilityRole="list" style={{ gap: 4 }}>
-              <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s }]}>Notes to work on</Text>
+              <Tx accessibilityRole="header" v="bodyStrong" size={16 * s} color={t.ink}>{ct('Notes to work on')}</Tx>
               {out.r.weak.map((w) => (
-                <Text key={w.key} style={[type.body, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>{w.name}: {w.why}{w.wrong ? ` (${w.wrong} ${w.wrong === 1 ? 'slip' : 'slips'})` : ''}{w.avgMs != null && w.why !== 'missed' ? `, ${(w.avgMs / 1000).toFixed(1)} s a note` : ''}</Text>
+                <Tx key={w.key} v="body" size={15 * s} color={t.ink}>{`${noteWord(lang, w.name)}: ${ct(w.why)}${w.wrong ? ` ${ct(w.wrong === 1 ? '({n} slip)' : '({n} slips)', { n: w.wrong })}` : ''}${w.avgMs != null && w.why !== 'missed' ? `, ${ct('{s} s a note', { s: (w.avgMs / 1000).toFixed(1) })}` : ''}`}</Tx>
               ))}
             </View>
           ) : null}
-          {!out.practice && out.verdict?.passed && nextLevel ? <Button title={`Next: level ${nextLevel.n}, ${nextLevel.title}`} tone="accent" icon="arrow-forward" onPress={() => router.replace(playRoute(nextLevel.id) as never)} /> : null}
+          {!out.practice && out.verdict?.passed && nextLevel ? <Button title={ct('Next: level {n}, {title}', { n: nextLevel.n, title: ct(nextLevel.title) })} tone="accent" icon="arrow-forward" onPress={() => router.replace(playRoute(nextLevel.id) as never)} /> : null}
           {out.practice && !canPractise
-            ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Your weak list is clear for the levels up to this one.</P>
-            : <Button title={out.practice ? 'Practise again' : out.verdict?.passed ? 'Play this level again' : 'Try again'} tone={out.verdict?.passed && nextLevel ? 'ghost' : 'accent'} icon="refresh" onPress={start} />}
-          {!out.practice && canPractise ?<Button title="Practise my weak notes" tone="ghost" icon="barbell" onPress={() => router.replace(playRoute(level.id, true) as never)} /> : null}
-          <Button title="Back to the levels" tone="ghost" icon="list" onPress={() => router.replace(TUTOR_ROUTE as never)} />
+            ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Your weak list is clear for the levels up to this one.')}</P>
+            : <Button title={out.practice ? ct('Practise again') : out.verdict?.passed ? ct('Play this level again') : ct('Try again')} tone={out.verdict?.passed && nextLevel ? 'ghost' : 'accent'} icon="refresh" onPress={start} />}
+          {!out.practice && canPractise ?<Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.replace(playRoute(level.id, true) as never)} /> : null}
+          <Button title={ct('Back to the levels')} tone="ghost" icon="list" onPress={() => router.replace(TUTOR_ROUTE as never)} />
         </>
       ) : null}
     </View>
   );
 
-  return <PlayingScreen title={practice ? 'Practise weak notes' : `Level ${level.n}: ${level.title}`} lit={lit} fingers={fingers} onDown={onDown} onUp={sound.up} follow>{panel}</PlayingScreen>;
+  return <PlayingScreen title={practice ? ct('Practise weak notes') : levelTitle} lit={lit} fingers={fingers} onDown={onDown} onUp={sound.up} follow>{panel}</PlayingScreen>;
 }
