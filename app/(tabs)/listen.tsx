@@ -2,14 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router } from 'expo-router';
-import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
 import { Credit, PlayMark, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { LISTEN_IN_CONTEXT } from '@/listen/words';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import ContinueListening from '@/listen/ContinueListening';
@@ -42,6 +43,7 @@ export default function ListenGated() {
 function Listen() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   // The two halves' names in the app language (feat_chrome_i18n); English while the switch is off.
   const segmentName: Partial<Record<ListenKind, string>> = { radio: ct('Radio'), kirtan: ct('Kirtan') };
   const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
@@ -71,7 +73,7 @@ function Listen() {
     // The station's own player in a frame: our player bar pauses, so two sounds never play at once.
     if (how === 'embed') { closeInPage(); pause(); return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url }); }
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
-    if (!openInApp(l.url, { title: l.title, source: l.credit })) setLinkFailed(`This link could not be opened in the app. You can visit ${linkHost(l.url)} yourself.`);
+    if (!openInApp(l.url, { title: l.title, source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
   };
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
   const choose = (k: ListenKind) => { setLocalTab(k); setTab(k); };
@@ -96,12 +98,12 @@ function Listen() {
   const row = (it: ListenItem) => {
     const isCurrent = current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
-    const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
+    const state = isCurrent ? ct(phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
     return (
       <ListItem
         key={it.key}
         label={it.title}
-        detail={state ? `${state} · ${subtitle(it)}` : subtitle(it)}
+        detail={state ? `${state} · ${subtitle(it, ct)}` : subtitle(it, ct)}
         // Kirtan rows play into the list shown, so playback goes on to another Shabad (src/listen/queue.ts); radio is live.
         onPress={() => (isCurrent ? toggle() : it.kind === 'kirtan' && shown.length > 1 && shown.some((x) => x.key === it.key)
           ? playList(shown, shown.findIndex((x) => x.key === it.key), { collection: 'kirtan' }) : play(it))}
@@ -113,10 +115,10 @@ function Listen() {
   const facetRow = (label: string, values: string[], value: string, set: (v: string) => void) =>
     values.length > 1 ? (
       <View style={{ marginBottom: 10 }}>
-        <Text style={[type.label, { color: t.sub, marginBottom: 6 }]}>{label}</Text>
+        <Text style={[typo('label', label), { color: t.sub, marginBottom: 6 }]}>{label}</Text>
         <ScrollRow compact keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
           {[ALL, ...values].map((v) => (
-            <Pill key={v} label={v} active={value === v} onPress={() => set(v)} accessibilityLabel={`${label}: ${v}`} />
+            <Pill key={v} label={v === ALL ? ct(ALL) : v} active={value === v} onPress={() => set(v)} accessibilityLabel={`${label}: ${v === ALL ? ct(ALL) : v}`} />
           ))}
         </ScrollRow>
       </View>
@@ -141,7 +143,7 @@ function Listen() {
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     // Any quality of this station is playing now (not paused): a new quality chosen carries on straight away.
     const stationPlaying = !!playingQ && phase !== 'paused' && phase !== 'error';
-    const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
+    const state = isCurrent ? ct(phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
     const icon = how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
     const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, l.title) : null;
     const playsHere = how === 'embed' && here ? rowPlayOf!(l.url, l.title) : here;
@@ -149,12 +151,12 @@ function Listen() {
       <ListItem
         key={station.key}
         label={station.title}
-        detail={[state, l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn)].filter(Boolean).join(' · ')}
+        detail={[state, l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
         a11y={here?.name}
         onPress={() => openLink(l)}
         right={here?.play ? <InPageMark current={inPage?.url === (how === 'embed' ? l.embed : l.url)} />
           : how === 'stream' ? <PlayMark playing={active} current={isCurrent} />
-          : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} accessibilityLabel={how === 'embed' ? PLAY_TEXT.embedHere : "Opens the source's own page"} /></View>}
+          : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} accessibilityLabel={ct(how === 'embed' ? PLAY_TEXT.embedHere : "Opens the source's own page")} /></View>}
       />
     );
     if (!station.qualities) return row;
@@ -162,7 +164,7 @@ function Listen() {
       <View key={station.key}>
         {row}
         <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
-          {station.qualities.map((q) => <Pill key={q.key} label={q.quality || 'Standard'} active={q.key === l.key} accessibilityLabel={`${station.title}, sound quality ${q.quality || 'Standard'}`}
+          {station.qualities.map((q) => <Pill key={q.key} label={q.quality || ct('Standard')} active={q.key === l.key} accessibilityLabel={ct('{title}, sound quality {quality}', { title: station.title, quality: q.quality || ct('Standard') })}
             onPress={() => {
               setPickedQuality((p) => ({ ...p, [station.key]: q.key }));
               // Playing now: carry on in the chosen quality straight away.
@@ -185,29 +187,29 @@ function Listen() {
       {tab === 'kirtan' && libraryHere ? (
         <KirtanLibraryView embedded playerRagi={playerRagi} />
       ) : list.length === 0 && links.length === 0 ? (
-        <StateNote art={EmptyListen} title={tab === 'radio' ? 'No radio stations yet' : 'No kirtan yet'}
-          body={tab === 'radio' ? 'Radio stations will be shown here when they are added. Please check again soon.' : 'Kirtan recordings will be shown here when they are added. Please check again soon.'} />
+        <StateNote art={EmptyListen} title={ct(tab === 'radio' ? 'No radio stations yet' : 'No kirtan yet')}
+          body={ct(tab === 'radio' ? 'Radio stations will be shown here when they are added. Please check again soon.' : 'Kirtan recordings will be shown here when they are added. Please check again soon.')} />
       ) : tab === 'radio' ? (
         radio.length ? <ListGroup>{radio.map(row)}</ListGroup> : null
       ) : kirtan.length === 0 ? null : (
         <>
           {scopes ? <ScopedBox scope="kirtan" query={find.query} setQuery={find.setQuery} count={query ? shown.length : null} />
             : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search by title')} label={ct('Search kirtan by title')} />}
-          {facetRow('Theme', themes, theme, setTheme)}
-          {facetRow('Artist', artists, artist, setArtist)}
-          <Text style={[type.label, { color: t.sub, marginVertical: 8 }]}>{filtered ? `${shown.length} of ${kirtan.length}` : `${kirtan.length} recordings`}</Text>
+          {facetRow(lang === 'en' ? 'Theme' : LISTEN_IN_CONTEXT.Theme[lang], themes, theme, setTheme)}
+          {facetRow(ct('Artist'), artists, artist, setArtist)}
+          <Text style={[typo('label', ct('Artist')), { color: t.sub, marginVertical: 8 }]}>{filtered ? ct('{n} of {total}', { n: shown.length, total: kirtan.length }) : ct('{n} recordings', { n: kirtan.length })}</Text>
           {shown.length ? (
             <ListGroup>{shown.map(row)}</ListGroup>
           ) : scopes && query ? null : (
-            <StateNote art={EmptySearch} body="Nothing matches these filters." action="Clear filters" onAction={() => { setQuery(''); setTheme(ALL); setArtist(ALL); }} />
+            <StateNote art={EmptySearch} body={ct('Nothing matches these filters.')} action={ct('Clear filters')} onAction={() => { setQuery(''); setTheme(ALL); setArtist(ALL); }} />
           )}
         </>
       )}
       {links.length && !(tab === 'kirtan' && libraryHere) ? (
         <>
-          <SectionTitle title={tab === 'radio' ? (radioOn ? 'Stations from their broadcasters' : 'Stations on their own sites') : 'Kirtan on official sites'} />
+          <SectionTitle title={ct(tab === 'radio' ? (radioOn ? 'Stations from their broadcasters' : 'Stations on their own sites') : 'Kirtan on official sites')} />
           {linkFailed ? (
-            <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
+            <Text accessibilityLiveRegion="polite" style={[typo('body', linkFailed), { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
           ) : null}
           <ListGroup>{links.map(linkRow)}</ListGroup>
           <Credit>{Platform.OS === 'web' ? '' : `${ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} `}{ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>

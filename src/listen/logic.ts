@@ -4,6 +4,7 @@
 // Rows the dashboard sets to open the official page (the starter Radio and Kirtan lists: SikhNet, SGPC, Amritvela Trust)
 // are never played here: they are links (linkItems) that open the source's own page or player, with credit.
 import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
+import { sameTr, type Tr } from './words.ts';
 
 // 'library' tracks, 'vyakhya' katha and the 'sehaj' paath play like kirtan recordings (seekable, resumable); only radio
 // is live.
@@ -123,9 +124,10 @@ export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[]
 }
 // The line under a link's title: the credit (who provides it) and where it opens.
 export const linkHost = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0];
-export const linkSubtitle = (l: ListenLink, radioOn = false) => {
+// tr: the app's ct() for the words in Punjabi or Hindi (src/listen/words.ts); English when left out.
+export const linkSubtitle = (l: ListenLink, radioOn = false, tr: Tr = sameTr) => {
   const how = linkPlay(l, radioOn);
-  const where = how === 'amritvela' ? 'Opens the Amritvela screen' : how === 'stream' ? PLAY_TEXT.playsHere : how === 'embed' ? PLAY_TEXT.embedHere : radioOn ? PLAY_TEXT.opensSite : `Opens ${linkHost(l.url)}`;
+  const where = how === 'amritvela' ? tr('Opens the Amritvela screen') : how === 'stream' ? tr(PLAY_TEXT.playsHere) : how === 'embed' ? tr(PLAY_TEXT.embedHere) : radioOn ? tr(PLAY_TEXT.opensSite) : tr('Opens {host}', { host: linkHost(l.url) });
   return [l.credit || l.detail, where].filter(Boolean).join(' · ');
 };
 
@@ -175,9 +177,9 @@ export function failReason(raw: string | null | undefined): string {
 
 // One line under the title: artist · theme for kirtan (artist · album for the library), the admin's note for radio.
 // A library track with no known artist says so quietly ("Unknown artist") rather than leaving the line blank.
-export const subtitle = (it: ListenItem) => (it.kind === 'radio' ? it.note || 'Live radio'
-  : it.kind === 'library' ? [it.artist || 'Unknown artist', it.theme].filter(Boolean).join(' · ')
-  : [it.artist, it.theme].filter(Boolean).join(' · ') || 'Kirtan');
+export const subtitle = (it: ListenItem, tr: Tr = sameTr) => (it.kind === 'radio' ? (it.note && it.note !== 'Live radio' ? it.note : tr('Live radio'))
+  : it.kind === 'library' ? [it.artist || tr('Unknown artist'), it.theme].filter(Boolean).join(' · ')
+  : [it.artist, it.theme].filter(Boolean).join(' · ') || tr('Kirtan'));
 
 // Distinct non-empty values, sorted, for the filter pills.
 export const facet = (items: ListenItem[], field: 'theme' | 'artist') =>

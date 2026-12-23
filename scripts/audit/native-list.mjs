@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './translations.mjs';
+import { LISTEN_TEXT, LISTEN_IN_CONTEXT } from '../../src/listen/words.ts';
 
 // Entries the table scanner finds that are not words a person reads: type shapes, empty holders filled at run time,
 // option keys and review markers.
@@ -45,6 +46,18 @@ export function buildList() {
   out.push('| src/page/wayOnText.ts (button on every switched-off or bad-link card) | Go to Home | ਮੁੱਖ ਪੰਨੇ ਤੇ ਜਾਓ | होम पेज पर जाएँ |');
   out.push('| src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |');
   out.push('| src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |');
+  out.push('');
+  // The listening screens' table (src/listen/words.ts): every line is a new draft, written for a native reader to check.
+  const listen = Object.entries(LISTEN_TEXT);
+  const context = Object.entries(LISTEN_IN_CONTEXT);
+  out.push(`## Listening screens: drafts for a native reader (${listen.length + context.length})`);
+  out.push('');
+  out.push('Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person\'s name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.');
+  out.push('');
+  out.push('| English | Punjabi draft | Hindi draft | Status |');
+  out.push('|---|---|---|---|');
+  for (const [en, v] of listen) out.push(`| ${md(en)} | ${md(v.pa)} | ${md(v.hi)} | draft, needs a native reader |`);
+  for (const [en, v] of context) out.push(`| ${md(en)} (of a kirtan: its subject) | ${md(v.pa)} | ${md(v.hi)} | draft, needs a native reader |`);
   out.push('');
   out.push(`## A. Tables with a Punjabi or Hindi line missing or still English (${problems.length})`);
   out.push('');
