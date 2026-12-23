@@ -73,6 +73,7 @@ const DEFAULT_CONFIG: Config = {
   feat_repeat_all: 'off',
   feat_kirtan_alarm: 'on', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
   feat_calendar_nanakshahi: 'off', // Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on)
+  feat_calendar_layout: 'off', // Calendar layout: next-event hero, month grid on a card, date tiles on event rows (same dates; needs Calendar on)
   feat_practice_score: 'off',
   feat_sing_guide: 'on', // Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note while you sing (needs the PC tune files)
   feat_sing_turns: 'on', // Sing after the ragi in kirtan karaoke: the ragi sings a line, the app pauses, you sing it back

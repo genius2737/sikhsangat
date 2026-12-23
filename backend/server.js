@@ -546,6 +546,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_repeat_all', label: 'Feature: Repeat all (the player can loop the whole list; Next and Previous wrap round)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_download_manager', label: 'Feature: Download manager (Saved shows sizes and storage used, Delete all, Retry, and Download only on Wi-Fi; phone app only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_calendar_nanakshahi', label: 'Feature: Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_calendar_layout', label: 'Feature: Calendar layout (the next event in a navy card with its countdown, the month grid on a paper card, a date tile on each event row; same dates; needs Calendar on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_practice_score', label: 'Feature: Practice score (word accuracy of a sing-along take, in Library karaoke)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sing_guide', label: 'Feature: Tune guide in kirtan karaoke (the ragi\'s own notes for the lit line, your note while you sing, on-the-tune share; needs the PC tune files)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sing_turns', label: 'Feature: Sing after the ragi in kirtan karaoke (the ragi sings a line, the app pauses, you sing it back)', type: 'select', options: ['on', 'off'] },
