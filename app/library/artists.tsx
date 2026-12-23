@@ -1,20 +1,18 @@
-// Artists under one Library heading, or across every heading (opened from the Artists card), with a name filter.
+// Artists under one Library heading, or across every heading (opened from the Artists card), as one drop-down box with a name search.
 // Tracks with no known artist are grouped last as "Unknown artist"; they are never hidden.
-import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import React from 'react';
+import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
-import { Icon } from '@/art/Icon';
-import { EmptyListen, EmptySearch } from '@/art';
+import { type, useTheme } from '@/ui';
+import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useArtists } from '@/library/hooks';
 import { useContent } from '@/content';
 import { useTitles } from '@/titles/useTitles';
 import { searchAny } from '@/keyboard/logic';
 import { artistDetail, artistName, filterArtists, plural } from '@/library/logic';
-import { LibraryHeader, LibraryOff, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
-import { ScopedBox, useScoped } from '@/search/Scoped';
-import { TEXT_OF } from '@/search/scopes';
+import { LibraryHeader, LibraryOff, LoadState, useLibraryOn, useListStyle } from '@/library/components';
+import { Dropdown } from '@/dropdown/Dropdown';
 
 export default function Artists() {
   const t = useTheme();
@@ -22,50 +20,38 @@ export default function Artists() {
   const list = useListStyle();
   const { heading = '' } = useLocalSearchParams<{ heading: string }>();
   const artists = useArtists(String(heading));
-  const [query, setQuery] = useState('');
   const three = useContent().on('keypads');
-  const scoped = useScoped(`artists:${heading}`, artists.data, TEXT_OF.artist);
-  const old = useMemo(() => searchAny(three, query, (q) => filterArtists(artists.data, q)), [three, artists.data, query]);
   const { tt, flag, match, enabled: titlesOn } = useTitles();
   // Titles in the chosen language (feat_titles_i18n): the name is searched in all three spellings.
-  const shown = titlesOn && query.trim() ? artists.data.filter((a) => match('ragi', a.id, artistName(a.name), query)) : scoped.on ? scoped.shown : old;
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
       <Stack.Screen options={{ title: String(heading) || 'Artists' }} />
       <FlatList
         {...list}
-        keyboardDismissMode="on-drag"
-        data={artists.load === 'ready' ? shown : []}
-        keyExtractor={(a) => a.id}
-        renderItem={({ item: a, index }) => (
-          <View style={frame(t, index === 0, index === shown.length - 1)}>
-            <Pressable
-              onPress={() => router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } })}
-              accessibilityRole="button"
-              accessibilityLabel={`${tt('ragi', a.id, artistName(a.name))}, ${artistDetail(a)}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
-            >
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[typo('bodyStrong', tt('ragi', a.id, artistName(a.name))), { color: a.name ? t.ink : t.sub }]}>{tt('ragi', a.id, artistName(a.name))}</Text>
-                {flag('ragi', a.id, artistName(a.name)) ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{flag('ragi', a.id, artistName(a.name))}</Text> : null}
-                {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{a.gurmukhi}</Text> : null}
-                <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
-              </View>
-              <Icon name="chevron-forward" size={18} color={t.sub} />
-            </Pressable>
-          </View>
-        )}
+        keyboardShouldPersistTaps="handled"
+        data={[]}
+        renderItem={null}
         ListHeaderComponent={
           <LibraryHeader>
             {artists.load === 'ready' ? (
               <>
-                {scoped.on ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} />
-                  : artists.data.length > 8 ? <SearchBox value={query} onChange={setQuery} placeholder="Find an artist" /> : null}
-                <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>
-                  {query.trim() ? `${shown.length} of ${plural(artists.data.length, 'artist')}` : plural(artists.data.length, 'artist')}
-                </Text>
-                {!shown.length && !scoped.active ? <StateNote art={artists.data.length ? EmptySearch : EmptyListen} body={artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'} /> : null}
+                <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>{plural(artists.data.length, 'artist')}</Text>
+                {artists.data.length ? (
+                  // One box in place of the long list: it opens the artists (searchable in three scripts) right under it.
+                  <Dropdown
+                    label="Artist"
+                    placeholder={`Choose an artist (${artists.data.length})`}
+                    value={null}
+                    searchable
+                    choices={artists.data.map((a) => ({ value: a.id, label: tt('ragi', a.id, artistName(a.name)), detail: [flag('ragi', a.id, artistName(a.name)), artistDetail(a)].filter(Boolean).join(' · '), keywords: `${a.name} ${a.gurmukhi ?? ''}` }))}
+                    filter={(all, q) => {
+                      const ids = new Set((titlesOn ? artists.data.filter((a) => match('ragi', a.id, artistName(a.name), q)) : searchAny(three, q, (s) => filterArtists(artists.data, s))).map((a) => a.id));
+                      return all.filter((c) => ids.has(c.value));
+                    }}
+                    onChange={(id) => { const a = artists.data.find((x) => x.id === id); if (a) router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } }); }}
+                  />
+                ) : <StateNote art={EmptyListen} body="Nothing here right now." />}
               </>
             ) : <LoadState load={artists.load} retry={artists.reload} what="artists" />}
           </LibraryHeader>
