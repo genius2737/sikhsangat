@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const P = require('./points');
+const httpError = require('./httperror');
 // Bani names for the dashboard's weights table.
 const banis = (() => { try { return require('./search-banis.json').banis.map(({ id, gurmukhi, en, hi }) => ({ id, gurmukhi, en, hi })); } catch { return []; } })();
 
@@ -180,7 +181,9 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       }
       return reply(404, { error: 'not found' });
     } catch (e) {
-      return reply(e.status || 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
+      const x = httpError.describe(e); // engine and file errors: a plain 500, details to the log only
+      if (x.internal) console.error(`${req.method} /api/points failed:`, e && e.stack ? e.stack : e);
+      return reply(x.status, x.body);
     }
   }
 
@@ -240,7 +243,9 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       }
       return send(res, 404, { error: 'not found' });
     } catch (e) {
-      return send(res, e.status || 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
+      const x = httpError.describe(e);
+      if (x.internal) console.error(`${req.method} /api/admin/points failed:`, e && e.stack ? e.stack : e);
+      return send(res, x.status, x.body);
     }
   }
 

@@ -159,6 +159,18 @@ const rawGet = (p) => new Promise((resolve) => {
   ok(/GET \/api\/sakhis failed/.test(logs), 'the details of the fault go to the server log');
   r = await j('GET', '/api/version'); ok(r.s === 200, 'the server is still up after the fault');
 
+  // A fault inside the accounts module (here: a file named "progress" where its folder should be) is a plain 500 too.
+  // accounts.js caught its own errors and showed e.message, which named the data folder.
+  {
+    const cfg = (await j('GET', '/api/admin/config', null, t2)).j;
+    await j('PUT', '/api/admin/config', { ...cfg, feat_accounts: 'on', feat_points: 'on' }, t2);
+    fs.writeFileSync(path.join(dir, 'progress'), 'not a folder');
+    const su = await j('POST', '/api/account/signup', { username: 'fault-test', password: 'fault-test-password' });
+    const sy = await j('POST', '/api/account/sync', { progress: {}, base: {} }, su.j.token);
+    ok(su.s === 201 && sy.s === 500 && !/progress|ss-security|EEXIST|ENOTDIR|mkdir/i.test(sy.text), `a file error in Save my progress online answers a plain 500 (got ${sy.s} ${sy.text.slice(0, 100)})`);
+    ok(/\/api\/account\/sync failed/.test(logs), 'its details go to the server log');
+  }
+
   srv.kill();
   if (fail) { console.error('SECURITY TESTS FAILED'); process.exit(1); }
   console.log('security tests passed');
