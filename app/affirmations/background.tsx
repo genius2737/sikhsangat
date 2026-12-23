@@ -12,6 +12,7 @@ import { EDIT } from '@/affirmations/editText';
 import { listChoices } from '@/affirmations/listChoices';
 import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
 import { TEXT, t3 } from '@/affirmations/everywhereText';
+import OverOtherApps from '@/affirmations/OverOtherApps';
 import { StateNote } from '@/page/parts';
 import { HomeButton } from '@/page/WayOn';
 import { EmptySaved } from '@/art';
@@ -90,6 +91,7 @@ export default function BackgroundAffirmations() {
                 <Help>{L(EDIT.perm)}</Help>
               </>
             ) : null}
+            <OverOtherApps showStartLink={on('bg_voice')} />
 
             {!own && categoriesOf(lines).length > 1 ? (
               <>

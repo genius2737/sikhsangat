@@ -79,6 +79,20 @@ class BgVoiceModule : Module() {
       if (BgVoiceService.running) context.startService(BgVoiceService.intent(context, BgVoiceService.ACTION_STOP))
       true
     }
+    // Positive affirmations over other apps (OverlayLayer inside the service). The app hands over the lines and their timing
+    // as one JSON text; the service draws them itself, also after the app is closed. Only used while a session runs.
+    Function("overlayConfigure") { json: String -> BgVoiceService.setOverlay(json); true }
+    Function("overlayClear") { BgVoiceService.setOverlay(null); true }
+    // What the running session was started with (its JSON), so a reopened app can pick the session up instead of starting a second.
+    Function("overlaySession") { BgVoiceService.overlayConfig }
+    OnCreate { BgVoiceService.jsAlive = true }
+    OnDestroy { BgVoiceService.jsAlive = false }
+    // While the app is on screen it draws the words itself, so the overlay stays out of the way.
+    Function("setAppForeground") { on: Boolean -> BgVoiceService.appForeground = on; true }
+    OnActivityEntersForeground { BgVoiceService.appForeground = true }
+    OnActivityEntersBackground { BgVoiceService.appForeground = false }
+    OnActivityDestroys { BgVoiceService.appForeground = false }
+
     // "Minimise when started": send the app to the back, like pressing Home.
     Function("minimise") { appContext.currentActivity?.moveTaskToBack(true) ?: false }
   }

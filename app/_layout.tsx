@@ -44,6 +44,7 @@ import { chromeFace } from '@/chrome/strings';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
+import OverlayDriver from '@/affirmations/OverlayDriver';
 import { OfflineHost } from '@/offline/web';
 import { OnboardingProvider } from '@/onboarding/store';
 
@@ -226,6 +227,7 @@ function Shell() {
       <Everywhere />
       {/* Background voice (feat_bg_voice): draws nothing; speaks only after the person presses Start. */}
       <BackgroundVoice />
+      <OverlayDriver />
       {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
       <RasterHost />
       {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}

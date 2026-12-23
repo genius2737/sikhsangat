@@ -14,7 +14,7 @@ import { planFor } from './everywhere';
 import { useBackgroundLines, useEverywhere, setEverywhere } from './everywhereStore';
 import { useAffirmations } from './storage';
 import { RATE, allDayMayRun, effectiveVolume, lineForSlot } from './bgvoice';
-import { pauseSession, stopSession, useSession, waitSession, useBgVoice } from './bgvoiceStore';
+import { getSession, pauseSession, stopSession, useSession, waitSession, useBgVoice } from './bgvoiceStore';
 import { native, readBattery, type ServiceAction } from './bgvoiceNative';
 import { V, t3 } from './bgvoiceText';
 
@@ -41,6 +41,8 @@ export default function BackgroundVoice() {
   const otherAudio = useListen().phase === 'playing';
   const feature = on('bg_voice') && on('affirm_everywhere');
   const live = feature && session.running;
+  const featureNow = useRef(feature);
+  featureNow.current = feature;
   const { pool } = useBackgroundLines(ev);
   const plan = planFor(ev.speed, ev.intervalSec);
 
@@ -82,7 +84,13 @@ export default function BackgroundVoice() {
         cleanupWeb = () => { try { ['play', 'pause', 'stop'].forEach((a) => ms.setActionHandler(a, null)); ms.metadata = null; } catch {} };
       } catch {}
     }
-    return () => { off?.remove(); cleanupWeb(); silence(); try { native?.stop(); } catch {} };
+    return () => {
+      off?.remove(); cleanupWeb(); silence();
+      // Closing the app unmounts this while the session is still running: the service must carry on then (the words over other
+      // apps and the voice go on, with the notification and its Stop button). Only a session that ended, or a feature switched
+      // off, stops it.
+      if (!getSession().running || !featureNow.current) { try { native?.stop(); } catch {} }
+    };
   }, [live]);
 
   // Keep the notification's button in step with Pause/Play (the service holds the wake lock only while playing).

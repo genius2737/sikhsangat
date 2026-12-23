@@ -39,6 +39,9 @@ const set = (s: Session) => { session = s; sub2.forEach((l) => l()); };
 // Called only from the Start button.
 export const startSession = () => set({ running: true, paused: false, waiting: false, stopped: null, startedAt: Date.now(), seed: Math.floor(Math.random() * 1e6) + 1 });
 export const stopSession = (why: StopReason = 'user') => set({ ...IDLE, stopped: why });
+// A reopened app finds the helper still running (it carries on after the app is closed): take that session up, with the same
+// start time and order of lines, instead of starting a second one.
+export const adoptSession = (startedAt: number, seed: number) => set({ running: true, paused: false, waiting: false, stopped: null, startedAt, seed });
 export const pauseSession = (paused: boolean) => { if (session.running && session.paused !== paused) set({ ...session, paused }); };
 export const waitSession = (waiting: boolean) => { if (session.running && session.waiting !== waiting) set({ ...session, waiting }); };
 export const getSession = () => session;

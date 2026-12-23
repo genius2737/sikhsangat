@@ -122,6 +122,7 @@
     "test:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/logic.test.mjs",
     "test:affirm-everywhere": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/everywhere.test.mjs",
     "test:bg-voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/bgvoice.test.mjs",
+    "test:affirm-overlay": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/overlay.test.mjs",
     "test:bg-voice-web": "node scripts/bg-voice-web.test.mjs",
     "test:affirm-edit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/edit.test.mjs",
     "test:affirm-everywhere-web": "node scripts/affirm-everywhere-web.test.mjs",

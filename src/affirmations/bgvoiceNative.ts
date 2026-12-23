@@ -20,6 +20,11 @@ type NativeBgVoice = {
   setPlaying(on: boolean, text: string): boolean;
   stop(): boolean;
   minimise(): boolean;
+  // Positive affirmations over other apps (OverlayLayer.kt, inside the same service): lines and timing as JSON, see overlay.ts.
+  overlayConfigure(json: string): boolean;
+  overlayClear(): boolean;
+  overlaySession(): string | null;
+  setAppForeground(on: boolean): boolean;
   addListener(event: 'onAction', listener: (e: { action: ServiceAction }) => void): { remove(): void };
 };
 export const native = Platform.OS === 'android' ? requireOptionalNativeModule<NativeBgVoice>('SangatBgVoice') : null;
