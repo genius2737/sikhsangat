@@ -1,5 +1,7 @@
 # Branching and backups
 
+Note (23 Dec 2026): on GitHub the default branch is now `gurbani-consolidated`, and pull requests are merged into it. The remote has no `develop` or `main` branch at the moment. The plan below is the original one. The owner decides whether to bring `develop` and `main` back (docs/NEEDS-HUMAN-docs.md).
+
 ```
 main        stable, always runnable. Tagged releases (v0.1.0 ...)
  └─ develop integration branch

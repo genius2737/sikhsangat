@@ -67,6 +67,8 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 
 ## Setup, hosting and release
 
+- [OWNER-GUIDE.md](OWNER-GUIDE.md) - Plain-English guide for the owner: start the backend, the dashboard, the preview, the switches, what is finished and what is not.
+- [NEEDS-HUMAN-docs.md](NEEDS-HUMAN-docs.md) - Open points from the docs check of 23 Dec 2026 (owner decisions, Windows test failures, Docker, preview scripts).
 - [SETUP.md](SETUP.md) - Setup guide, to do once.
 - [DEPLOY.md](DEPLOY.md) - Going live.
 - [HOSTING.md](HOSTING.md) - Hosting: from a quick tunnel to a fixed https address (owner request v5, part 2.11).

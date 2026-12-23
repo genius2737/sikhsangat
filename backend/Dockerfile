@@ -1,3 +1,4 @@
+# UNTESTED: no recorded check has built or run this image (23 Dec 2026). See docker-compose.yml and docs/DEPLOY.md.
 FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app
