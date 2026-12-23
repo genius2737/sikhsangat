@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { Button, Card, MIN_TOUCH, Screen, type, useTheme, radius } from '@/ui';
 import { useDark } from '@/store';
 import { useContent } from '@/content';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
@@ -14,6 +14,7 @@ import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { AffOff, BgPicker, Choice, Help, Label, Toggle, Volume, useBgAvailable } from '@/affirmations/components';
 import { MODE_TEXT, S, SCHEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
 import { pressedState } from '@/a11y';
+import { AffSection } from '@/affirmations/layout';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 const REMINDER_ID = 'affirmations-reminder';
@@ -48,13 +49,14 @@ export default function AffirmationSettings() {
       <Stack.Screen options={{ title: S.soundAndLook }} />
       <Screen>
         {/* ---------- sound ---------- */}
-        <SectionTitle title={S.voice} />
+        <AffSection title={S.voice}>
         <Choice<Voice> label={S.voice} value={prefs.voice} options={VOICES.map((v) => [v, VOICE_TEXT[v].label])} onChange={(v) => setPrefs({ voice: v })} />
         <Help>{VOICE_TEXT[prefs.voice].detail}</Help>
         <Label>{S.voiceVolume}</Label>
         <Volume label={S.voiceVolume} value={prefs.voiceVolume} onChange={(v) => setPrefs({ voiceVolume: v })} disabled={prefs.voice === 'off'} reason={S.needVoice} />
+        </AffSection>
 
-        <SectionTitle title={S.bgSound} />
+        <AffSection title={S.bgSound}>
         {avail.any ? (
           <>
             <Text style={[type.body, { color: t.ink }]}>{prefs.bg ? prefs.bg.title : S.bgNone}</Text>
@@ -68,8 +70,9 @@ export default function AffirmationSettings() {
             <Help>{S.bgHelp}</Help>
           </>
         ) : <Help>{S.bgNeedsLibrary}</Help>}
+        </AffSection>
 
-        <SectionTitle title={S.mode} />
+        <AffSection title={S.mode}>
         <Choice<Mode> label={S.mode} value={prefs.mode} options={MODES.filter((m) => m !== 'silent' || prefs.silentUnlocked).map((m) => [m, MODE_TEXT[m].label])} onChange={pickMode} />
         <Help>{MODE_TEXT[prefs.mode].detail}</Help>
         {mode === 'silent' && !prefs.bg ? <Help>{S.silentNoiseBed}</Help> : null}
@@ -92,9 +95,10 @@ export default function AffirmationSettings() {
             </View>
           </Card>
         ) : null}
+        </AffSection>
 
         {/* ---------- playing ---------- */}
-        <SectionTitle title={S.speed} />
+        <AffSection title={S.speed}>
         <Choice<Speed> label={S.speed} value={prefs.speed} options={(Object.keys(SPEEDS) as Speed[]).map((s) => [s, S[s]])} onChange={(s) => setPrefs({ speed: s })} />
         <Label>{S.order}</Label>
         <Choice<'in' | 'shuffle'> label={S.order} value={prefs.shuffle ? 'shuffle' : 'in'} options={[['in', S.inOrder], ['shuffle', S.shuffle]]} onChange={(o) => setPrefs({ shuffle: o === 'shuffle' })} />
@@ -103,9 +107,10 @@ export default function AffirmationSettings() {
         <Choice<number> label={S.sleepTimer} value={prefs.sleepMinutes} options={SLEEP_OPTIONS.map((m) => [m, m ? S.minutes(m) : S.sleepOff])} onChange={(m) => setPrefs({ sleepMinutes: m })} />
         <Toggle label={S.keepAwake} value={prefs.keepAwake} onChange={(v) => setPrefs({ keepAwake: v })} />
         <Help>{S.backgroundNote}</Help>
+        </AffSection>
 
         {/* ---------- look ---------- */}
-        <SectionTitle title={S.colours} />
+        <AffSection title={S.colours}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {SCHEME_IDS.map((id) => {
             const c = colours(id, prefs.dark || appDark);
@@ -126,9 +131,10 @@ export default function AffirmationSettings() {
           <Button title="A+" tone="ghost" accessibilityLabel={S.bigger} disabled={prefs.textSize >= TEXT_MAX} onPress={() => setPrefs({ textSize: prefs.textSize + TEXT_STEP })} />
         </View>
         <Toggle label={S.showPunjabi} value={prefs.showPunjabi} onChange={(v) => setPrefs({ showPunjabi: v })} detail={hideDev ? undefined : S.punjabiNote} />
+        </AffSection>
 
         {/* ---------- reminder ---------- */}
-        <SectionTitle title={S.reminder} />
+        <AffSection title={S.reminder}>
         <Toggle label={S.reminderOn} value={prefs.reminder.enabled} onChange={(v) => setReminder({ ...prefs.reminder, enabled: v })} />
         {prefs.reminder.enabled ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -140,6 +146,7 @@ export default function AffirmationSettings() {
           </View>
         ) : null}
         {perm === 'blocked' ? <Help>{S.reminderBlocked}</Help> : null}
+        </AffSection>
       </Screen>
       <BgPicker visible={picker} onClose={() => setPicker(false)} />
     </>

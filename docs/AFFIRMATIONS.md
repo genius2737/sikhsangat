@@ -79,3 +79,14 @@ Off by default (`DEFAULT_CONFIG`, not in `MVP_ON`). With it off nothing below sh
 - Words: `src/affirmations/editText.ts` (English, Punjabi, Hindi). Punjabi and Hindi are our own first version and need a native speaker's check.
 - Tests: `npm run test:affirm-edit`.
 - Undo: switch `feat_affirm_edit` off. Saved changes stay on the phone and show again when it is switched back on.
+
+## Affirmations layout (`feat_affirm_layout`)
+
+Off by default (`DEFAULT_CONFIG`, not in `MVP_ON`). It changes only where things sit, using the shared design system (`raised` paper card, `IconChip`, `ListGroup`, `space`, `radius`); the pieces are in `src/affirmations/layout.tsx`.
+
+- **Affirmations**: the themes on one paper card with a round icon seat by each and a thin line before See the words; My lists is one card that ends with a New list row (always there).
+- **Sound and look**: each group (voice, background sound, mode, speed and order, colours and text, daily reminder) on its own card under its heading.
+- **Player**: Speed, Text size (with the size shown) and More (Dark mode, What's playing, Sound and look) grouped under small labels on one quiet panel; the words on a second panel. The panels are a thin line in the player's own colours, with no shadow.
+- **Unchanged either way**: the first-use note, the photosensitivity warning before Silent mode and its confirmation, the Silent label, the volume cap line, every greyed control's reason, Stop always pressable, and all PR #84 limits. These sit outside the layout choice.
+- Tests: `node src/affirmations/layout.test.mjs` (also in `cd backend && npm test`).
+- Undo: switch `feat_affirm_layout` off.

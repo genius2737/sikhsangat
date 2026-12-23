@@ -149,6 +149,7 @@ const DEFAULT_CONFIG: Config = {
   feat_affirm_everywhere: 'off', // faint background affirmations on every screen, from the owner's own list (src/affirmations/BackgroundLayer.tsx)
   feat_sync_saved_simran: 'on', // Save my progress online also keeps Saved items and Simran counts (docs/ACCOUNTS.md); needs feat_accounts
   feat_affirm_edit: 'on', // change the ready affirmation lists and your own: edit, reorder, switch lines off, duplicate, reset; synced with an account (docs/AFFIRMATIONS.md)
+  feat_affirm_layout: 'off', // Affirmations layout: each group on a paper card, the player's controls grouped and labelled, the words on a quiet panel (src/affirmations/layout.tsx)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
   feat_status_cards: 'off', // Status cards: one Gurbani line with its Ang as a picture (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)
 };
