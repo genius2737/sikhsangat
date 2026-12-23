@@ -1,5 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { shareWords } from '@/share';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
@@ -114,6 +116,21 @@ function Names() {
       ))}
     </>
   );
+  // The same letters as one drop-down box (searchable): each says how many names begin with it.
+  const letterPick = (
+    <Dropdown
+      label="First letter"
+      value={letter}
+      choices={[
+        { value: '', label: 'All' },
+        ...letters.map((l) => ({ value: l, label: l, detail: search.letters[l] ? String(search.letters[l]) : search.loading ? 'loading' : 'none yet' })),
+      ]}
+      onChange={setLetter}
+    />
+  );
+  const letterRow = (pad: number) => needsDropdown(letters.length + 1)
+    ? <View style={{ paddingHorizontal: pad }}>{letterPick}</View>
+    : <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: pad }}>{letterChips}</ScrollRow>;
   const showCount = (filtered || search.hasMore) && !(scopes && query.trim());
   const emptyNote = !search.loading && search.total === 0 ? (
     <StateNote art={EmptySearch} body={letter && !query.trim() ? ct('No names starting with {letter} in the list yet.', { letter }) : filtered ? 'No names match your search.' : 'No names yet.'}>
@@ -164,7 +181,7 @@ function Names() {
                 <CardRule />
                 <FilterLabel>First letter</FilterLabel>
                 <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>At Naam Karan the Hukamnama gives the first letter of the name.</Text>
-                <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6 }}>{letterChips}</ScrollRow>
+                {letterRow(0)}
                 {hukamOn ? <View style={{ gap: 8, marginTop: 12 }}>{hukamButton}{hukamNote}</View> : null}
               </Card>
               {search.offline ? <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>Offline: showing the names saved in the app.</Text> : null}
@@ -229,7 +246,7 @@ function Names() {
               <ScrollRow contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>{genderPills}</ScrollRow>
               {/* Naam Karan: the first letter of the Hukamnama gives the first letter of the name. */}
               <Text style={[type.small, { color: t.sub, paddingHorizontal: 20 }]}>First letter (from the Hukamnama at Naam Karan)</Text>
-              <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: 20 }}>{letterChips}</ScrollRow>
+              {letterRow(20)}
               {hukamOn ? <View style={{ paddingHorizontal: 20, gap: 6 }}>{hukamButton}{hukamNote}</View> : null}
             </>
           ) : null}

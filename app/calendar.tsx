@@ -16,6 +16,8 @@ import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { FeatureGate } from '@/page/WayOn';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -61,6 +63,13 @@ function EventRow({ event, date, days, onOpen, onMessage, tile }: { event: CalEv
 
 // Type filter: one row of chips that scrolls sideways.
 function TypeFilter({ value, onChange }: { value: FilterKey; onChange: (k: FilterKey) => void }) {
+  if (needsDropdown(FILTERS.length)) {
+    return (
+      <View style={{ marginBottom: 12 }}>
+        <Dropdown label="Show events of type" value={value} choices={FILTERS.map((f) => ({ value: f.key as FilterKey, label: f.label }))} onChange={onChange} />
+      </View>
+    );
+  }
   return (
     <ScrollRow accessibilityLabel="Show events of type"
       style={{ marginHorizontal: -20, marginBottom: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
