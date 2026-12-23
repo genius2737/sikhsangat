@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router, Stack } from 'expo-router';
-import { Button, Pill, readingTime, type, useTheme } from '@/ui';
+import { Button, Pill, readingTime, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -21,11 +22,13 @@ import { FeatureGate } from '@/page/WayOn';
 
 // Behind feat_sakhis, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function SakhisGated() {
-  return <FeatureGate flag="sakhis" title="Sakhis"><Sakhis /></FeatureGate>;
+  const ct = useChrome();
+  return <FeatureGate flag="sakhis" title={ct('Sakhis')}><Sakhis /></FeatureGate>;
 }
 
 function Sakhis() {
   const t = useTheme();
+  const ct = useChrome();
   const { isFav } = useApp();
   // feat_admin_tree_more: the owner's order, without the stories hidden in the App structure editor.
   const every = useSakhis();
@@ -51,6 +54,8 @@ function Sakhis() {
   const [lang, setLang] = useLang('sakhis');
   const langs = useMemo(() => (more.shown ? sakhiLangs(sakhis.map((s) => ({ ...s, ...s.extra }))) : ['en' as const]), [more.shown, sakhis]);
   const shownLang = langs.includes(lang) ? lang : 'en';
+  const storiesLine = ct('{n} stories from Sikh history, told simply.', { n: sakhis.length });
+  const countLine = shown.length === 1 ? ct('1 story') : ct('{n} stories', { n: shown.length });
   return (
     // Pull to refresh fetches the latest admin content (only when a backend is configured).
     <ScrollView
@@ -60,35 +65,35 @@ function Sakhis() {
     >
       <Stack.Screen options={{ title: '' }} />
       <View style={{ paddingHorizontal: 20 }}>
-        <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>Sakhis</Text>
-        <Text style={[type.body, { color: t.sub }]}>{`${sakhis.length} stories from Sikh history, told simply.`}</Text>
-        {scoped.on ? <View style={{ marginTop: 16 }}><ScopedBox scope="sakhis" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} placeholder="Search stories" /></View>
-          : <SearchField value={query} onChangeText={setQuery} placeholder="Search stories" accessibilityLabel="Search stories" style={{ marginTop: 16 }} />}
+        <Text accessibilityRole="header" style={[typo('display', ct('Sakhis')), { color: t.ink }]}>{ct('Sakhis')}</Text>
+        <Text style={[typo('body', storiesLine), { color: t.sub }]}>{storiesLine}</Text>
+        {scoped.on ? <View style={{ marginTop: 16 }}><ScopedBox scope="sakhis" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} placeholder={ct('Search stories')} /></View>
+          : <SearchField value={query} onChangeText={setQuery} placeholder={ct('Search stories')} accessibilityLabel={ct('Search stories')} style={{ marginTop: 16 }} />}
       </View>
       {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><LangPills lang={shownLang} onChange={setLang} langs={langs} /></View> : null}
       {more.review ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><ReviewNote /></View> : null}
       {persons.length > 1 ? (
         <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 16 }}>
           {[ALL, ...persons].map((p) => (
-            <Pill key={p} label={p} active={active === p} onPress={() => setPerson(p)} accessibilityLabel={p === ALL ? 'All stories' : `Stories about ${p}`} />
+            <Pill key={p} label={p} active={active === p} onPress={() => setPerson(p)} accessibilityLabel={p === ALL ? ct('All stories') : ct('Stories about {name}', { name: p })} />
           ))}
         </ScrollRow>
       ) : null}
       <View style={{ padding: 20, paddingBottom: 48 }}>
-        {filtered && !scoped.on ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 12 }]}>{shown.length === 1 ? '1 story' : `${shown.length} stories`}</Text> : null}
+        {filtered && !scoped.on ? <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 12 }]}>{countLine}</Text> : null}
         {shown.map((s) => { const x = sakhiIn({ ...s, ...s.extra }, shownLang); return (
           <EntryRow key={s.id} label={`${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
             <Text style={[type.heading, { color: t.ink }]}>{x.title}</Text>
             {x.summary ? <Text numberOfLines={2} style={[type.body, { color: t.ink }]}>{x.summary}</Text> : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              {isFav(favKey(s.id)) ? <Icon name="heart" size={14} color={t.icon} accessibilityLabel="Saved" /> : null}
+              {isFav(favKey(s.id)) ? <Icon name="heart" size={14} color={t.icon} accessibilityLabel={ct('Saved')} /> : null}
               <Text style={[type.small, { color: t.sub, flex: 1 }]}>{[s.guru, readingTime(x.body)].filter(Boolean).join(' · ')}</Text>
             </View>
           </EntryRow>
         ); })}
         {shown.length === 0 && !scoped.active ? (
-          <StateNote art={EmptySearch} body={sakhis.length ? 'No stories match your search.' : 'No stories yet.'}>
-            {filtered ? <Button title="Show all stories" tone="ghost" onPress={() => { setQuery(''); scoped.setQuery(''); setPerson(ALL); }} /> : null}
+          <StateNote art={EmptySearch} body={sakhis.length ? ct('No stories match your search.') : ct('No stories yet.')}>
+            {filtered ? <Button title={ct('Show all stories')} tone="ghost" onPress={() => { setQuery(''); scoped.setQuery(''); setPerson(ALL); }} /> : null}
           </StateNote>
         ) : null}
         <FeedbackLink screen="sakhis" />

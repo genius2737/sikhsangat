@@ -22,6 +22,19 @@ assert.equal(chromeText('pa', 'Read now', undefined, false), 'Read now', 'switch
 assert.equal(chromeText('pa', 'Not in the list'), 'Not in the list', 'unknown text falls back to English');
 assert.equal(chromeText('hi', '{n} to go', { n: 5 }), '5 बाकी');
 
+// The Learn / Gurus / Sakhis / History table (src/chrome/learnArea.ts) never repeats a line of the main table, or its own.
+{
+  const { LEARN_AREA } = await import('./learnArea.ts');
+  const mainSrc = readFileSync(new URL('./strings.ts', import.meta.url), 'utf8');
+  const seen = new Map();
+  for (const [file, words] of Object.entries(LEARN_AREA)) for (const en of Object.keys(words)) {
+    const q = en.includes("'") ? '"' + en + '"' : "'" + en + "'";
+    assert.ok(!mainSrc.includes('\n  ' + q + ': {'), `already in src/chrome/strings.ts: ${en}`);
+    assert.ok(!seen.has(en), `written twice in learnArea.ts (${seen.get(en)} and ${file}): ${en}`);
+    assert.ok(!PENDING_NATIVE.includes(en), `both pending and written: ${en}`);
+    seen.set(en, file);
+  }
+}
 // every ct('...') in the five screens has Punjabi and Hindi (a plain string literal only)
 const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/more.tsx', 'app/(tabs)/simran.tsx', 'app/(tabs)/listen.tsx', 'app/settings.tsx', 'src/display/DisplaySection.tsx',
   // Job 217
@@ -31,7 +44,7 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // Round 3: a Guru's page and the drawn keyboard of Learn Harmonium
   'app/guru/[id].tsx', 'src/harmonium/tutor.tsx',
   // The Learn / Gurus / History words (src/chrome/learnArea.ts)
-  'app/gurus.tsx', 'app/history.tsx',
+  'app/gurus.tsx', 'app/history.tsx', 'app/sakhis.tsx', 'app/sakhi/[id].tsx',
   // Round 3: Gurdwara cards and Baby names
   'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx',
   // My Gurdwaras (feat_gurdwara_follow)

@@ -12,6 +12,7 @@ import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
 import { LangPills, ReviewNote, Sources, useLang, useSection } from '@/review/components';
 import { FLAG, sakhiIn, sakhiLangs, sourcesList } from '@/review/logic';
 import { pressedState } from '@/a11y';
+import { useChrome } from '@/chrome/useChrome';
 import { FeatureGate } from '@/page/WayOn';
 
 // Round icon button for the row of reading controls.
@@ -33,18 +34,20 @@ function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: Icon
 
 function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }) {
   const t = useTheme();
+  const ct = useChrome();
   if (!story) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
+  const stepWord = next ? ct('Next') : ct('Previous');
   return (
     <Pressable
       style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
       accessibilityRole="button"
-      accessibilityLabel={`${next ? 'Next' : 'Previous'} story: ${story.title}`}
+      accessibilityLabel={ct(next ? 'Next story: {title}' : 'Previous story: {title}', { title: story.title })}
       onPress={() => router.replace({ pathname: '/sakhi/[id]', params: { id: story.id } })}
     >
       <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
-        <Text style={[type.small, { color: t.sub }]}>{next ? 'Next' : 'Previous'}</Text>
+        <Text style={[typo('small', stepWord), { color: t.sub }]}>{stepWord}</Text>
       </View>
       <Text numberOfLines={2} style={[typo('label', story.title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{story.title}</Text>
     </Pressable>
@@ -53,11 +56,13 @@ function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }
 
 // Behind feat_sakhis, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function SakhiGated() {
-  return <FeatureGate flag="sakhis" title="Sakhi"><Sakhi /></FeatureGate>;
+  const ct = useChrome();
+  return <FeatureGate flag="sakhis" title={ct('Sakhi')}><Sakhi /></FeatureGate>;
 }
 
 function Sakhi() {
   const t = useTheme();
+  const ct = useChrome();
   const { id } = useLocalSearchParams<{ id: string }>();
   const sakhis = useSakhis();
   const s = sakhis.find((x) => x.id === id);
@@ -71,8 +76,8 @@ function Sakhi() {
   if (!s) return (
     <Screen>
       {header}
-      <P>This story isn't available. It may have been removed or renamed.</P>
-      <Button title="All stories" tone="ghost" icon="chevron-forward" style={{ marginTop: 16 }} onPress={() => router.replace('/sakhis')} />
+      <P>{ct("This story isn't available. It may have been removed or renamed.")}</P>
+      <Button title={ct('All stories')} tone="ghost" icon="chevron-forward" style={{ marginTop: 16 }} onPress={() => router.replace('/sakhis')} />
     </Screen>
   );
   const langs = more.shown ? sakhiLangs([{ ...s, ...s.extra }]) : ['en' as const];
@@ -87,11 +92,11 @@ function Sakhi() {
       <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{[s.guru, readingTime(text.body)].filter(Boolean).join(' · ')}</Text>
       {langs.length > 1 ? <View style={{ marginTop: 12 }}><LangPills lang={langs.includes(lang) ? lang : 'en'} onChange={setLang} langs={langs} /></View> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 }}>
-        <HeaderAction icon="remove" label="Smaller text" disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
-        <HeaderAction icon="add" label="Larger text" disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
+        <HeaderAction icon="remove" label={ct('Smaller text')} disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
+        <HeaderAction icon="add" label={ct('Larger text')} disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
         <View style={{ flex: 1 }} />
-        <HeaderAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Remove from Saved' : 'Save story'} selected={saved} onPress={() => save({ key: favKey(s.id), title: s.title })} />
-        <HeaderAction icon="share-outline" label="Share story" onPress={share} />
+        <HeaderAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? ct('Remove from Saved') : ct('Save story')} selected={saved} onPress={() => save({ key: favKey(s.id), title: s.title })} />
+        <HeaderAction icon="share-outline" label={ct('Share story')} onPress={share} />
       </View>
       <Divider />
       {more.review && s.extra ? <ReviewNote /> : null}
@@ -101,7 +106,7 @@ function Sakhi() {
       ))}
       {text.lesson ? (
         <View style={{ marginTop: 8, backgroundColor: t.sand, borderRadius: radius.card, padding: 18 }}>
-          <Text accessibilityRole="header" style={[type.label, { color: t.ink }]}>What it teaches</Text>
+          <Text accessibilityRole="header" style={[typo('label', ct('What it teaches')), { color: t.ink }]}>{ct('What it teaches')}</Text>
           <Text style={[type.heading, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 6, fontSize: Math.max(17, size), lineHeight: Math.round(Math.max(17, size) * 1.5) }]}>{text.lesson}</Text>
         </View>
       ) : null}
@@ -113,7 +118,7 @@ function Sakhi() {
         </View>
       ) : null}
       <Pressable onPress={() => router.dismissTo('/sakhis')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.control }}>
-        <Text style={[type.label, { color: t.sub }]}>All stories</Text>
+        <Text style={[typo('label', ct('All stories')), { color: t.sub }]}>{ct('All stories')}</Text>
       </Pressable>
     </Screen>
   );

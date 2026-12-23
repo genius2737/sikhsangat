@@ -195,6 +195,32 @@ export const LEARN_AREA: Record<string, Words> = {
     'Open this day in the Calendar': { pa: 'ਇਸ ਦਿਨ ਨੂੰ ਕੈਲੰਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ', hi: 'इस दिन को कैलेंडर में खोलें' },
     'Open its history': { pa: 'ਇਸ ਦਾ ਇਤਿਹਾਸ ਖੋਲ੍ਹੋ', hi: 'इसका इतिहास खोलें' },
   },
+  // Sakhis (app/sakhis.tsx) and one story (app/sakhi/[id].tsx). A story's own title and text, and the people in it, are not changed.
+  'app/sakhis.tsx': {
+    '{n} stories from Sikh history, told simply.': { pa: 'ਸਿੱਖ ਇਤਿਹਾਸ ਦੀਆਂ {n} ਕਹਾਣੀਆਂ, ਸਰਲ ਢੰਗ ਨਾਲ ਸੁਣਾਈਆਂ ਗਈਆਂ।', hi: 'सिख इतिहास की {n} कहानियाँ, सरल ढंग से सुनाई गईं।' },
+    'Search stories': { pa: 'ਕਹਾਣੀਆਂ ਖੋਜੋ', hi: 'कहानियाँ खोजें' },
+    'All stories': { pa: 'ਸਾਰੀਆਂ ਕਹਾਣੀਆਂ', hi: 'सभी कहानियाँ' },
+    'Stories about {name}': { pa: '{name} ਬਾਰੇ ਕਹਾਣੀਆਂ', hi: '{name} के बारे में कहानियाँ' },
+    '1 story': { pa: '1 ਕਹਾਣੀ', hi: '1 कहानी' },
+    '{n} stories': { pa: '{n} ਕਹਾਣੀਆਂ', hi: '{n} कहानियाँ' },
+    'No stories match your search.': { pa: 'ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੋਈ ਕਹਾਣੀ ਨਹੀਂ ਮਿਲਦੀ।', hi: 'आपकी खोज से कोई कहानी नहीं मिलती।' },
+    'No stories yet.': { pa: 'ਅਜੇ ਕੋਈ ਕਹਾਣੀ ਨਹੀਂ।', hi: 'अभी कोई कहानी नहीं।' },
+    'Show all stories': { pa: 'ਸਾਰੀਆਂ ਕਹਾਣੀਆਂ ਵੇਖੋ', hi: 'सभी कहानियाँ देखें' },
+  },
+  'app/sakhi/[id].tsx': {
+    'Sakhi': { pa: 'ਸਾਖੀ', hi: 'साखी' },
+    'Next': { pa: 'ਅਗਲੀ', hi: 'अगली' },
+    'Previous': { pa: 'ਪਿਛਲੀ', hi: 'पिछली' },
+    'Next story: {title}': { pa: 'ਅਗਲੀ ਕਹਾਣੀ: {title}', hi: 'अगली कहानी: {title}' },
+    'Previous story: {title}': { pa: 'ਪਿਛਲੀ ਕਹਾਣੀ: {title}', hi: 'पिछली कहानी: {title}' },
+    "This story isn't available. It may have been removed or renamed.": { pa: 'ਇਹ ਕਹਾਣੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੋਵੇ ਜਾਂ ਇਸ ਦਾ ਨਾਮ ਬਦਲ ਗਿਆ ਹੋਵੇ।', hi: 'यह कहानी उपलब्ध नहीं है। हो सकता है इसे हटा दिया गया हो या इसका नाम बदल गया हो।' },
+    'Smaller text': { pa: 'ਛੋਟੇ ਅੱਖਰ', hi: 'छोटे अक्षर' },
+    'Larger text': { pa: 'ਵੱਡੇ ਅੱਖਰ', hi: 'बड़े अक्षर' },
+    'Remove from Saved': { pa: 'ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ', hi: 'सहेजे हुए से हटाएँ' },
+    'Save story': { pa: 'ਕਹਾਣੀ ਸੰਭਾਲੋ', hi: 'कहानी सहेजें' },
+    'Share story': { pa: 'ਕਹਾਣੀ ਸਾਂਝੀ ਕਰੋ', hi: 'कहानी साझा करें' },
+    'What it teaches': { pa: 'ਇਹ ਕੀ ਸਿਖਾਉਂਦੀ ਹੈ', hi: 'यह क्या सिखाती है' },
+  },
   // Sikh History folder (app/history.tsx): the four cards of our own pages
   'app/history.tsx': {
     'About Sikhism': { pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' },
