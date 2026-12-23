@@ -1,5 +1,9 @@
 # Changelog
 
+## Positive affirmations: one name, Edit on every line, over other apps (`feature/ka-affirm`)
+
+The feature is called **Positive affirmations** everywhere (More, search, the TV, the dashboard, the microphone reason, the top bar). Every affirmation, the built-in ones too, has a labelled **Edit** button beside it, in the list and in the player; changes save as you type, the first change to a ready list makes your own version, and **Restore original** puts one line (or the whole list) back. On the Android app the words can also show briefly over other apps and the background voice carries on after the app is closed: a local Expo module (`modules/sangat-bgvoice`), the "Display over other apps" permission (`plugins/withOverlay.js`) asked for in plain words first, and the foreground service with its visible notification and Stop button. The safety limits and the photosensitivity notice are unchanged. On the web and on iPhone the screens say it works only in the Android app. `eas.json` sets `EXPO_PUBLIC_API_URL` for the preview build. Tests: `npm run test:affirm-overlay`, `npm run test:affirm-edit`. Notes: `docs/AFFIRMATIONS.md`. Not tried on a real phone.
+
 ## Kirat quality check (`feature/more2-kiratqa`)
 
 Authors can now change or delete their own Kirat posts from **My posts**, with a key kept on their phone (no account); a changed post waits for approval again. Phone numbers, WhatsApp numbers and email addresses are no longer in Kirat lists, only on a post itself, which can be opened at most 120 times an hour per address, so the board cannot be harvested. Ended posts are deleted within the hour while the server runs. The form no longer tells business, service and request authors that their post ends after 45 days. A failed Show more says so, and a failed reload no longer shows the previous filter's posts. Findings and tests: `docs/KIRAT-QA.md`. Test: `npm run test:kirat`.

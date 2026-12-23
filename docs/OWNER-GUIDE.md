@@ -137,7 +137,7 @@ for every screen it covers and for all 8 Nitnem banis.
 | Learn Gurmukhi / Punjabi (whole section with games) | `feat_games` | A Punjabi speaker checks the words, sentences and passages |
 | Family tree | `feat_familytree` | A Punjabi speaker checks the relation names |
 | Learn Harmonium | `feat_harmonium` | The real-phone checklist in docs/HARMONIUM.md |
-| Gentle reminders (affirmations) | `feat_affirmations` | Your decisions in docs/AUDIT-FOLLOWUP.md (background sounds, Silent mode) |
+| Positive affirmations (affirmations) | `feat_affirmations` | Your decisions in docs/AUDIT-FOLLOWUP.md (background sounds, Silent mode) |
 | Voice Tutor | `feat_voice` | A native Hindi reader checks the scripts |
 | Ask Sangat Saathi | `feat_ask_ai` | An AI key (`ASK_AI_KEY`) on the server; hidden in the app without it |
 | News and News alerts | `feat_news`, `feat_news_alerts` | Your review; alerts also need the AI key and a push key |
