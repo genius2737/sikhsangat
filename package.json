@@ -124,6 +124,7 @@
     "test:scroll-row": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/scrollRowLogic.test.mjs",
     "test:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/logic.test.mjs",
     "test:offline-load": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/load.test.mjs",
+    "test:audit83": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-audit83.mjs",
     "test:banidb": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/api/retry.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/api/banidb.test.mjs",
     "verify:banidb": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/banidb/verify.mjs",
     "test:flaky-web": "node scripts/flaky-web.test.mjs",
