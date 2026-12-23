@@ -261,10 +261,30 @@ async function main() {
     await check('Guru Granth Sahib: go to Ang 2, Next to Ang 3, Previous back to 2; the reader names the Ang', async () => {
       await go('/sggs');
       await dismissRespect();
-      const box = page.locator('input[aria-label^="Ang number"]').first();
-      await box.click();
-      await box.fill('2');
-      await btn('Open this Ang').click();
+      // Two layouts of the index (app/sggs.tsx): the "Go to an Ang" box (AngField, its Go is "Open this Ang"), or with
+      // feat_search_firstletter on, the one "Find a shabad" box (src/sggs/ShabadSearch.tsx) whose Ang mode opens an Ang.
+      // Exactly one is shown; either way an Ang number is typed and its own button opens it.
+      await btn(/^(Begin at Ang 1|Continue from Ang \d+)$/).waitFor({ timeout: 20000 });
+      const field = page.locator('input[aria-label^="Ang number"]');
+      const finder = page.getByRole('button', { name: 'Search by: Ang', exact: true });
+      const layouts = [await field.count(), await finder.count()];
+      assert((layouts[0] > 0) !== (layouts[1] > 0), `the index should show one Ang box, not ${JSON.stringify(layouts)} (AngField, Find a shabad)`);
+      if (layouts[0]) {
+        await field.first().click();
+        await field.first().fill('2');
+        await btn('Open this Ang').click();
+      } else {
+        // In First letters mode digits are an Ang too; the Ang mode names the box for an Ang number.
+        const shabad = page.getByRole('textbox', { name: 'Search by the first letter of each word' }).first();
+        await shabad.fill('2');
+        await btn('Open Ang 2').waitFor({ timeout: 5000 });
+        await shabad.fill('');
+        await finder.first().click();
+        const box = page.getByRole('textbox', { name: 'Go to an Ang number' }).first();
+        await box.click();
+        await box.fill('2');
+        await btn('Open Ang 2').click();
+      }
       await dismissRespect();
       await text(/ANG 2 OF 1430/i).waitFor({ timeout: 20000 });
       await btn(/^Next Ang/).click();
