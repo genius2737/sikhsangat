@@ -164,6 +164,7 @@ These were in `CONFIG_FIELDS` but missing from the table above. The purpose is t
 | `feat_repeat_all` | off | `src/listen/PlayerProvider.tsx`, `src/listen/queue.ts` | Repeat all (the player can loop the whole list; Next and Previous wrap round) |
 | `feat_download_manager` | on | `app/library/saved.tsx`, `src/library/logic.ts` | Download manager (Saved shows sizes and storage used, Delete all, Retry, and Download only on Wi-Fi; phone app only) |
 | `feat_calendar_nanakshahi` | off | `app/calendar.tsx`, `src/calendar/nanakshahi.ts` | Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on) |
+| `feat_calendar_layout` | off | `app/calendar.tsx`, `src/calendar/Layout.tsx` | Calendar layout (the next event in a navy card with its countdown, the month grid on a paper card, a date tile on each event row; same dates; needs Calendar on) |
 | `feat_practice_score` | off | `src/library/KirtanSing.tsx`, `src/library/practiceScore.ts` | Practice score (word accuracy of a sing-along take, in Library karaoke) |
 | `feat_harmonium_tutor_landscape` | off | `src/harmonium/coach.ts`, `src/harmonium/screens.tsx` | Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was) |
 | `feat_simran_timer` | off | `src/simran/logic.ts`, `src/simran/Timer.tsx` | Timed Simran (choose minutes, start and pause, see the time against today's goal) |

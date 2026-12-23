@@ -20,7 +20,7 @@
     "test:voice-paath": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voicepaath/match.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voicepaath/wiring.test.mjs",
     "test:reader-find":"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/find.test.mjs",
     "test:reader": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-reader.mjs",
-    "test:calendar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/astro.test.mjs && node backend/calendar.test.js",
+    "test:calendar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/astro.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/layout.test.mjs && node backend/calendar.test.js",
     "calendar:generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/calendar/generate.mjs",
     "seed:calendar": "node backend/scripts/seed-calendar.js",
     "test:gurdwara-follow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurdwaras/mine.test.mjs",
