@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Splash mark (would replace assets/splash-icon.png). See-through background: app.json's expo-splash-screen plugin
+     already paints paper #F5EFE4 behind it and draws the image 200 px wide, centred. The mark fills the square edge to
+     edge so those 200 px are all mark. Export at 1024 x 1024 PNG with alpha. No text: the splash shows only the mark. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="212 212 600 600">
+  <title>Sangat Saathi splash mark</title>
+  <circle cx="512" cy="512" r="300" fill="#12303F"/>
+  <g fill="#E3C06E">
+    <circle cx="512" cy="512" r="56"/>
+    <circle cx="512" cy="322" r="26"/>
+    <circle cx="607" cy="347.46" r="26"/>
+    <circle cx="676.54" cy="417" r="26"/>
+    <circle cx="702" cy="512" r="26"/>
+    <circle cx="676.54" cy="607" r="26"/>
+    <circle cx="607" cy="676.54" r="26"/>
+    <circle cx="512" cy="702" r="26"/>
+    <circle cx="417" cy="676.54" r="26"/>
+    <circle cx="347.46" cy="607" r="26"/>
+    <circle cx="322" cy="512" r="26"/>
+    <circle cx="347.46" cy="417" r="26"/>
+    <circle cx="417" cy="347.46" r="26"/>
+  </g>
+</svg>

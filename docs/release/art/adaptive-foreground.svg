@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Android adaptive icon foreground (would replace assets/adaptive-icon.png). See-through background: app.json already
+     sets the adaptive background colour to paper #F5EFE4. The mark (radius 300 of 1024) sits inside the 66 dp safe
+     circle of the 108 dp canvas (radius 313 of 1024), so no launcher mask cuts it. Export at 1024 x 1024 PNG with alpha. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Sangat Saathi adaptive icon foreground</title>
+  <circle cx="512" cy="512" r="300" fill="#12303F"/>
+  <g fill="#E3C06E">
+    <circle cx="512" cy="512" r="56"/>
+    <circle cx="512" cy="322" r="26"/>
+    <circle cx="607" cy="347.46" r="26"/>
+    <circle cx="676.54" cy="417" r="26"/>
+    <circle cx="702" cy="512" r="26"/>
+    <circle cx="676.54" cy="607" r="26"/>
+    <circle cx="607" cy="676.54" r="26"/>
+    <circle cx="512" cy="702" r="26"/>
+    <circle cx="417" cy="676.54" r="26"/>
+    <circle cx="347.46" cy="607" r="26"/>
+    <circle cx="322" cy="512" r="26"/>
+    <circle cx="347.46" cy="417" r="26"/>
+    <circle cx="417" cy="347.46" r="26"/>
+  </g>
+</svg>

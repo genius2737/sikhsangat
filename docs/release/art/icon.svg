@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sangat Saathi app icon, full square (store icon and iOS icon). Original plain geometric mark: a navy disc with a
+     ring of twelve small gold lights around one centre light (the sangat sitting together). No lettering, no sacred
+     symbol, no figure. Colours from src/theme.ts: paper #F5EFE4, navy #12303F, soft gold #E3C06E.
+     Export at 1024 x 1024 (iOS) and 512 x 512 (Google Play). Do not add rounded corners: the stores add them. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Sangat Saathi icon</title>
+  <rect width="1024" height="1024" fill="#F5EFE4"/>
+  <circle cx="512" cy="512" r="300" fill="#12303F"/>
+  <g fill="#E3C06E">
+    <circle cx="512" cy="512" r="56"/>
+    <circle cx="512" cy="322" r="26"/>
+    <circle cx="607" cy="347.46" r="26"/>
+    <circle cx="676.54" cy="417" r="26"/>
+    <circle cx="702" cy="512" r="26"/>
+    <circle cx="676.54" cy="607" r="26"/>
+    <circle cx="607" cy="676.54" r="26"/>
+    <circle cx="512" cy="702" r="26"/>
+    <circle cx="417" cy="676.54" r="26"/>
+    <circle cx="347.46" cy="607" r="26"/>
+    <circle cx="322" cy="512" r="26"/>
+    <circle cx="347.46" cy="417" r="26"/>
+    <circle cx="417" cy="347.46" r="26"/>
+  </g>
+</svg>

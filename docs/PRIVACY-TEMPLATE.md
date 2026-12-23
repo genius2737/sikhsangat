@@ -1,5 +1,8 @@
 # Privacy policy (draft)
 
+> **Superseded (23 Dec 2026)** by docs/release/PRIVACY-POLICY.md, which also covers recorder codes, Ask's thumbs-down,
+> Points and Send to TV, and names the file each statement was checked in.
+
 This is a draft, updated on 2 December 2026 to match the app as it is now (owner request v5, part 2.7). The owner
 fills in the `[brackets]`, deletes the notes in *italics* and any section for a feature that is not switched on in the
 release, and publishes the result at a public https address. The same address goes into Google Play and App Store

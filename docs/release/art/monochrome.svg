@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Android 13+ themed icon (monochrome layer). Android uses only the alpha channel and tints it, so the lights are cut
+     out of one solid disc. Same geometry and safe zone as adaptive-foreground.svg. Export at 1024 x 1024 PNG with alpha.
+     app.json has no monochromeImage yet; adding one is proposed in docs/release/RELEASE-CHECKLIST.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Sangat Saathi themed icon</title>
+  <defs>
+    <mask id="lights">
+      <rect width="1024" height="1024" fill="#FFFFFF"/>
+      <g fill="#000000">
+        <circle cx="512" cy="512" r="56"/>
+        <circle cx="512" cy="322" r="26"/>
+        <circle cx="607" cy="347.46" r="26"/>
+        <circle cx="676.54" cy="417" r="26"/>
+        <circle cx="702" cy="512" r="26"/>
+        <circle cx="676.54" cy="607" r="26"/>
+        <circle cx="607" cy="676.54" r="26"/>
+        <circle cx="512" cy="702" r="26"/>
+        <circle cx="417" cy="676.54" r="26"/>
+        <circle cx="347.46" cy="607" r="26"/>
+        <circle cx="322" cy="512" r="26"/>
+        <circle cx="347.46" cy="417" r="26"/>
+        <circle cx="417" cy="347.46" r="26"/>
+      </g>
+    </mask>
+  </defs>
+  <circle cx="512" cy="512" r="300" fill="#000000" mask="url(#lights)"/>
+</svg>
