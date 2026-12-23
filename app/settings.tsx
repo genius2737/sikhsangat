@@ -31,6 +31,7 @@ import type { ListenItem } from '@/listen/logic';
 import { useAlarmText } from '@/alarm/useAlarmText';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
+import { MeaningSettings } from '@/dailyquote/MeaningSettings';
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
@@ -298,6 +299,8 @@ export default function Settings() {
         {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
         <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress)} />
       </ListGroup>
+      {/* Meaning language by section (feat_meaning_by_section, off): the Pangti of the day and Nitnem apart from the rest. */}
+      {on('meaning_by_section') ? <MeaningSettings /> : null}
       {tour.flagOn ? (
         <>
         <SectionTitle title={ct('App language')} />

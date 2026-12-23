@@ -12,6 +12,9 @@ import { useAppLang } from '@/onboarding/store';
 import { tr } from '@/paath/logic';
 import { useVyakhyaSaved } from '@/vyakhya/store';
 import { useContent } from '@/content';
+import { useApp } from '@/store';
+import { nitnemOverride } from '@/dailyquote/meaning';
+import type { MeaningPrefs } from '@/library/rowsLogic';
 
 // One Nitnem bani in the reader, with its Listen and Vyakhya panels. Used by the bani screen (below) and by
 // the Amritvela routine (app/amritvela-routine/read.tsx), which adds its own step bar above (`top`) and its Next button
@@ -37,8 +40,13 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
     </Fold>
   ) : null;
   const header = folded || noAudio || top ? <>{top}{noAudio}{folded}</> : undefined;
+  // Meaning language by section (feat_meaning_by_section, off by default): a Nitnem bani (one of the Nitnem list, or the
+  // routine's Ardas) uses Nitnem's own meanings from Settings when the person made that choice; otherwise the shared one.
+  const { state, setSetting } = useApp();
+  const own = nitnemOverride(state.settings.nitnemMeanings, on('meaning_by_section'), !!bani || !!readerId);
+  const meanings = own ? { choice: own, set: (p: MeaningPrefs) => setSetting('nitnemMeanings', p) } : undefined;
   // Send feedback (feat_feedback, off by default): the link renders nothing while it is off.
-  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} header={header} footer={<>{after}<FeedbackLink screen="bani" /></>} />;
+  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} header={header} footer={<>{after}<FeedbackLink screen="bani" /></>} meanings={meanings} />;
 }
 
 export default function BaniScreen() {

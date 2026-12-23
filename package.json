@@ -76,6 +76,7 @@
     "test:harmonium-guided": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/guided.test.mjs",
     "test:harmonium-coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/coach.test.mjs",
     "test:daily-quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/logic.test.mjs",
+    "test:quote-meaning": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/meaning.test.mjs",
     "test:home-today": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/home/today.test.mjs",
     "test:share-card": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sharecard/logic.test.mjs",
     "test:harmonium-game": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/game.test.mjs",

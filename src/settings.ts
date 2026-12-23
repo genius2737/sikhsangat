@@ -2,6 +2,8 @@
 // Only pure imports, so `node src/settings.test.mjs` can run them directly. The Simran goal and note are
 // cleaned with src/simran/logic.ts by the store; here they only have to be the right type.
 import { DISPLAY_DEFAULTS, cleanDisplay, type DisplayPrefs } from './display/logic.ts';
+import { cleanOwnMeanings, isQuoteMeaning, type QuoteMeaning } from './dailyquote/meaning.ts';
+import type { MeaningPrefs } from './library/rowsLogic.ts';
 
 export type Settings = DisplayPrefs & { // DisplayPrefs: Settings > Display (feat_display_settings)
   fontSize: number;
@@ -22,6 +24,11 @@ export type Settings = DisplayPrefs & { // DisplayPrefs: Settings > Display (fea
   keepAwake: boolean; // screen stays on while reading (feat_keep_awake)
   smallPlayer: boolean; // the reader's player is folded to one small bar (feat_reader_small_player)
   keyboard: 'device' | 'app'; // in-app keyboard (feat_keyboard): the phone's own keyboard, or the in-app one on every box
+  // Meaning language by section (feat_meaning_by_section; the Pangti one also by feat_quote_meaning_toggle),
+  // src/dailyquote/meaning.ts. The defaults keep today's behaviour: the Pangti follows its screen's language, Nitnem the
+  // shared reading choice.
+  quoteMeaning: QuoteMeaning;
+  nitnemMeanings: MeaningPrefs | null;
 };
 
 // Gurbani text size in the reader, in points.
@@ -48,6 +55,8 @@ export const DEFAULT_SETTINGS: Settings = {
   keyboard: 'device',
   keepAwake: true,
   smallPlayer: false,
+  quoteMeaning: 'same',
+  nitnemMeanings: null,
   ...DISPLAY_DEFAULTS,
 };
 
@@ -87,6 +96,8 @@ export function cleanSettings(raw: unknown): Settings {
     keyboard: s.keyboard === 'app' ? 'app' : 'device',
     keepAwake: s.keepAwake !== false,
     smallPlayer: s.smallPlayer === true,
+    quoteMeaning: isQuoteMeaning(s.quoteMeaning) ? s.quoteMeaning : d.quoteMeaning,
+    nitnemMeanings: cleanOwnMeanings(s.nitnemMeanings),
     ...cleanDisplay(s),
   };
 }

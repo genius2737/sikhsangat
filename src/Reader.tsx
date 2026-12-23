@@ -11,6 +11,7 @@ import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
 import { ROW_LABEL, readerMeaningOrder, scriptsViewOn, shownMeanings, toggleMeaningRow } from './library/rowsLogic';
 import { setMeaningPrefs, useMeaningChoice } from './library/kirtanPrefs';
+import type { MeaningChoice, MeaningPrefs } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
@@ -85,10 +86,12 @@ function AwakeWhileFocused() {
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra, noSections }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
   noSections?: boolean; // a Hukamnama: read whole, one shabad (now and then two), so no Sections pane
+  // A section's own meaning choice (Nitnem with feat_meaning_by_section): used and changed instead of the shared one.
+  meanings?: { choice: MeaningChoice; set: (p: MeaningPrefs) => void };
 }) {
   const ct = useChrome();
   const L = { ...TEXT, larivaar: ct(TEXT.larivaar), ...text };
@@ -106,7 +109,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
   // The Punjabi, Hindi and English meaning switches, shared with Settings and the karaoke views. Until the person chooses,
   // one meaning shows (the app language's). Punjabi meaning first (feat_meanings_punjabi) only changes their order.
-  const meaningChoice = useMeaningChoice();
+  const sharedMeanings = useMeaningChoice();
+  const meaningChoice = ownMeanings ? ownMeanings.choice : sharedMeanings;
+  const setMeanings = ownMeanings ? ownMeanings.set : setMeaningPrefs;
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
@@ -532,7 +537,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
                 {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
                 {three ? <Pill label={ct('Gurmukhi')} icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
                 {/* One switch for each meaning BaniDB returned for this text, in the order they are shown. */}
-                {readerMeaningOrder(on('meanings_punjabi')).filter((k) => haveMeaning[k]).map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)}
+                {readerMeaningOrder(on('meanings_punjabi')).filter((k) => haveMeaning[k]).map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeanings(toggleMeaningRow(mp, k))} />)}
                 <Pill label={ct('Roman')} icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
                 {/* Hindi (Devanagari) transliteration, only when BaniDB returned it for this text. */}
                 {has.hindiTranslit ? <Pill label={ct(three ? 'Devanagari' : 'Hindi script')} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}

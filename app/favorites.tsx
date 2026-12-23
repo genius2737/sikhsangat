@@ -23,6 +23,9 @@ import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups, stationIds } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 import { useRegroup } from '@/structure/tree';
+import { useContent } from '@/content';
+import { SavedQuotes } from '@/dailyquote/SavedQuotes';
+import { useSavedQuotes } from '@/dailyquote/savedStore';
 
 type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
@@ -78,6 +81,10 @@ export default function Favorites() {
   const changes = useRecordingChanges();
   const radioRows = useRadioRows();
   const stations = allStations(stationGroups(radioRows, { group: { title: '', rows: [] }, href: '' }, false));
+  // Saved quotes (feat_saved_quotes): the Pangtis saved on the Pangti of the day, below the other saved items.
+  const { on } = useContent();
+  const quotes = useSavedQuotes();
+  const hasQuotes = on('saved_quotes') && quotes.list.length > 0;
 
   const toItem = (key: string): Saved => {
     const i = key.indexOf(':');
@@ -127,7 +134,7 @@ export default function Favorites() {
   };
 
   const items = state.favorites.map(toItem);
-  if (folders) return <Screen><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /></Screen>;
+  if (folders) return <Screen><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
     const list = items.filter((x) => x.kind === g.kind);
     // Angs read in book order; everything else in the order it was saved.
@@ -137,7 +144,7 @@ export default function Favorites() {
 
   return (
     <Screen>
-      {items.length === 0 ? (
+      {items.length === 0 && !hasQuotes ? (
         <StateNote art={EmptySaved} body="Nothing saved yet. Tap “Save” inside any reader or story.">
           <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} />
         </StateNote>
@@ -157,6 +164,7 @@ export default function Favorites() {
           ) : <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />))}
         </Group>
       ))}
+      <SavedQuotes />
     </Screen>
   );
 }
