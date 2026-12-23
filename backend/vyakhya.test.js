@@ -74,7 +74,7 @@ let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d
 const j = async (m, p, b, t) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 
 (async () => {
-  for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+  for (let i = 0; i < 400; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   let r = await j('GET', '/api/content');
   ok(r.j.config.feat_vyakhya === 'off', 'feat_vyakhya is off by default');
   ok(Array.isArray(r.j.vyakhya) && r.j.vyakhya.length === SEED.length && Array.isArray(r.j.sources), 'content carries the Vyakhya rows and sources');

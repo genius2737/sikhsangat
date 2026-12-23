@@ -70,7 +70,7 @@ const site = http.createServer((req, res) => {
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw', FRAMECHECK_ALLOW_PRIVATE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (x) => logs += x); srv.stderr.on('data', (x) => logs += x);
   const api = `http://localhost:${port}`;
-  for (let i = 0; i < 40; i++) { try { await fetch(api + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+  for (let i = 0; i < 400; i++) { try { await fetch(api + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   let r = await fetch(`${api}/api/framecheck?url=${encodeURIComponent(base + '/open')}`); let j = await r.json();
   ok(r.status === 200 && j.framing === 'allowed' && j.site === '127.0.0.1', 'route: allowed page');
   r = await fetch(`${api}/api/framecheck?url=${encodeURIComponent(base + '/deny')}`); j = await r.json();

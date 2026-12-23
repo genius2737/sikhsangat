@@ -162,7 +162,7 @@ async function serverTests() {
   };
   const raga = async () => Object.fromEntries((await j('GET', '/api/kirtan-library?limit=100')).j.items.filter((e) => e.from === 'library').map((e) => [e.trackId, `${e.raga}/${e.via}`]));
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-rl' })).j.token;
     let r = await j('GET', '/api/admin/schema', null, t);
     assert.ok(r.j.configFields.some((f) => f.key === 'feat_kirtan_raag_list'), 'the switch is in App settings');

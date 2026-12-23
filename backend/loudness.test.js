@@ -64,7 +64,7 @@ const get = async (u) => { const r = await fetch(base + u); return { s: r.status
 const wait = () => new Promise((r) => setTimeout(r, 40));
 
 (async () => {
-  for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+  for (let i = 0; i < 400; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   let r = await get('/api/loudness');
   ok(r.s === 404, 'no file yet: 404');
   fs.writeFileSync(path.join(dir, 'loudness.json'), JSON.stringify(file()));

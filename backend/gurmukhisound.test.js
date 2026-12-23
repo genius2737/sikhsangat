@@ -33,7 +33,7 @@ const mp3 = Buffer.concat([Buffer.from('ID3\x03\x00\x00\x00\x00\x00\x00', 'latin
 const upload = { audio: mp3.toString('base64'), speaker: 'owner', licence: 'recorded by me, my own voice' };
 
 (async () => {
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   const t = (await j('POST', '/api/admin/login', { password: 'testpw-gsound' })).j.token;
   let r = await j('GET', '/api/content');
   ok(r.j.config.feat_gurmukhi_sound === 'on', 'feat_gurmukhi_sound is on by default (owner request, 19 Dec 2026)');

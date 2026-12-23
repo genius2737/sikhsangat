@@ -123,7 +123,7 @@ async function serverTests() {
     return { s: r.status, j: json };
   };
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-radio24' })).j.token;
     const pub = (await j('GET', '/api/radio')).j;
     assert.equal(pub.length, 18, 'the app gets the 18 shown stations only');

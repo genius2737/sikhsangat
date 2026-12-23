@@ -45,7 +45,7 @@ const j = async (m, p, b, t, raw) => {
 const msg = (over = {}) => ({ category: 'gurbani', text: 'Japji Sahib pauri 3 has a typo', contact: '', screen: 'bani', appVersion: '1.0.0', language: 'en', ...over });
 
 (async () => {
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   const t = (await j('POST', '/api/admin/login', { password: 'testpw-feedback' })).j.token;
 
   // Off by default

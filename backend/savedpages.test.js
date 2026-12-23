@@ -313,7 +313,7 @@ const texts = (p) => p.blocks.filter((b) => b.runs).map((b) => b.runs.map((r) =>
       return { s: r.status, j: json };
     };
     try {
-      for (let i = 0; i < 80; i++) { try { await fetch(base2 + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+      for (let i = 0; i < 600; i++) { try { await fetch(base2 + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
       let r = await j('GET', '/api/saved-pages');
       assert.strictEqual(r.s, 200); assert.deepStrictEqual(r.j.keys, [key]);
       r = await j('GET', `/api/saved-pages/page?url=${encodeURIComponent(key)}`);

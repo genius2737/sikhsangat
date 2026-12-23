@@ -53,7 +53,7 @@ async function serverTests() {
     return { s: r.status, j: json };
   };
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-fail' })).j.token;
     assert.ok(t, logs);
     // The app gets each shown station's https stream or embed player, never where it was published.

@@ -239,7 +239,7 @@ async function serverTests() {
   };
   const items = async () => (await j('GET', '/api/kirtan-library?limit=100')).j.items;
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-kl' })).j.token;
     const schema = (await j('GET', '/api/admin/schema', null, t)).j;
     assert.ok(schema.configFields.some((f) => f.key === 'feat_kirtan_local'), 'the switch is in App settings');

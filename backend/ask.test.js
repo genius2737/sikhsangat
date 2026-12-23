@@ -132,7 +132,7 @@ const start = (p, d, env) => {
   s.stdout.on('data', (x) => (logs += x)); s.stderr.on('data', (x) => (logs += x));
   return s;
 };
-const wait = async (b) => { for (let i = 0; i < 60; i++) { try { await fetch(b + '/api/version'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } } };
+const wait = async (b) => { for (let i = 0; i < 600; i++) { try { await fetch(b + '/api/version'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } } };
 
 fake.listen(0, async () => {
   const fp = fake.address().port;

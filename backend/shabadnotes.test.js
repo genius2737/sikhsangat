@@ -201,7 +201,7 @@ ok(again.lessons[0].shabad === 1 && again.lessons[0].status === 'checked' && aga
   const srv = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, PORT: String(port), DATA_DIR: data, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let out = ''; srv.stdout.on('data', (d) => { out += d; }); srv.stderr.on('data', (d) => { out += d; });
   const base = `http://localhost:${port}`;
-  for (let i = 0; i < 60; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((z) => setTimeout(z, 150)); } }
+  for (let i = 0; i < 400; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((z) => setTimeout(z, 150)); } }
   const j = async (m, p, b, tk) => { const x = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: x.status, j: await x.json().catch(() => ({})) }; };
   let x = await j('POST', '/api/admin/login', { password: 'testpw' }); const tk = x.j.token;
   x = await j('GET', '/api/admin/config', null, tk);

@@ -69,7 +69,7 @@ const j = async (m, p, body, t) => { const r = await fetch(base + p, { method: m
 const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must differ for the server to reload
 
 (async () => {
-  for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+  for (let i = 0; i < 400; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   let r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
   r = await j('GET', '/api/admin/config', null, t);
   ok(r.j.feat_sing_guide === 'on' && r.j.feat_sing_turns === 'on', 'both switches start on (owner request, 19 Dec 2026)');

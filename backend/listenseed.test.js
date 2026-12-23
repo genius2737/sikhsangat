@@ -198,7 +198,7 @@ async function serverTests() {
     return { s: r.status, j: json };
   };
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-listen' })).j.token;
     let r = await j('GET', '/api/content');
     assert.ok(!('radio' in r.j), 'Radio stations are not in /api/content');

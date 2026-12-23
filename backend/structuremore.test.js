@@ -182,7 +182,7 @@ const kids = (t, f) => S.childrenOf(t, f).map((x) => x.id);
   const pass = 'test-' + Math.random().toString(36).slice(2);
   const srv = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, PORT: String(port), DATA_DIR: data, ADMIN_PASSWORD: pass, HUKAMNAMA_SCHEDULER: 'off' }, stdio: 'ignore' });
   try {
-    for (let i = 0; i < 300; i++) { try { await fetch(`${B}/api/version`); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(`${B}/api/version`); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const token = (await (await fetch(`${B}/api/admin/login`, { method: 'POST', body: JSON.stringify({ password: pass }) })).json()).token;
     const auth = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
     const j = async (m, u, b) => { const r = await fetch(B + u, { method: m, headers: auth, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };

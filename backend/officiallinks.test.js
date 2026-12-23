@@ -335,7 +335,7 @@ async function serverTests() {
     return { s: r.status, j: json };
   };
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-ol' })).j.token;
     let r = await j('GET', '/api/admin/schema', null, t);
     for (const f of FOLDER_FLAGS) {

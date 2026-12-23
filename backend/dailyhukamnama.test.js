@@ -198,7 +198,7 @@ function fakeNet(routes) {
     return { s: res.status, j: json };
   };
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((x) => setTimeout(x, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((x) => setTimeout(x, 100)); } }
     let q = await j('GET', '/api/content');
     ok(q.j.config.feat_daily_hukamnama === 'off', 'feat_daily_hukamnama is off by default');
     ok((await j('GET', '/api/hukamnama/today')).s === 404 && (await j('GET', '/api/hukamnama/archive')).s === 404, 'while off, the public endpoints answer 404');

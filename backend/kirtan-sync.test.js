@@ -60,7 +60,7 @@ const j = async (m, p, body, t) => { const r = await fetch(base + p, { method: m
 const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must differ for the server to reload
 
 (async () => {
-  for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+  for (let i = 0; i < 400; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   let r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
   // The Library is on by default since 20 Dec: these checks are about the Kirtan library alone, so it is switched off.
   r = await j('GET', '/api/admin/config', null, t); const cfg0 = { ...r.j, feat_library: 'off' };

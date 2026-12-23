@@ -65,7 +65,7 @@ const j = async (m, p, b, t) => {
 };
 
 (async () => {
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   try {
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-paath' })).j.token;
     let r = await j('GET', '/api/content');

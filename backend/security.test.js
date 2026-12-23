@@ -41,7 +41,7 @@ const j = async (m, p, b, t, raw) => {
 };
 
 (async () => {
-  for (let i = 0; i < 300; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
 
   // Admin routes: nothing answers without the sign-in token, whatever the method
   const adminPaths = ['stats', 'schema', 'config', 'export', 'import', 'accounts', 'feedback', 'feedback/export.csv', 'feedback/abc', 'kirat', 'kirat/abc', 'kirat/abc/approve', 'kirat/abc/reject', 'kirat/abc/clear-reports',

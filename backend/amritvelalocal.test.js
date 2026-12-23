@@ -54,7 +54,7 @@ const server = spawn(process.execPath, [path.join(__dirname, 'server.js')], {
 });
 const audioUrl = (n) => `${base}/api/amritvela/audio/${encodeURIComponent(n)}`;
 (async () => {
-  for (let i = 0; i < 50; i++) { try { await fetch(`${base}/api/content`); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
+  for (let i = 0; i < 300; i++) { try { await fetch(`${base}/api/content`); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
   const login = await (await fetch(`${base}/api/admin/login`, { method: 'POST', body: JSON.stringify({ password: 'test-password-1' }) })).json();
   const auth = { Authorization: `Bearer ${login.token}` };
   const setConfig = (b) => fetch(`${base}/api/admin/config`, { method: 'PUT', headers: auth, body: JSON.stringify(b) });

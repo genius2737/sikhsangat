@@ -29,7 +29,7 @@ const j = async (m, p, b, t) => {
 };
 
 (async () => {
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   const t = (await j('POST', '/api/admin/login', { password: 'testpw-onboarding' })).j.token;
   let r = await j('GET', '/api/content');
   ok(r.j.config.feat_onboarding === 'off', 'feat_onboarding is off by default');

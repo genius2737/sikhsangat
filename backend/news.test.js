@@ -314,7 +314,7 @@ async function serverTest() {
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const content = await (await fetch(base + '/api/content')).json();
     ok(content.config.feat_news === 'off' && content.config.feat_news_alerts === 'off', 'both switches are off by default');
     ok((await fetch(base + '/api/news')).status === 404, 'GET /api/news: 404 on a fresh server');

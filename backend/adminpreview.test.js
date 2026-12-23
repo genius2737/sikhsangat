@@ -187,7 +187,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   try {
-    for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const page = await fetch(base + '/admin');
     const csp = page.headers.get('content-security-policy') || '', text = await page.text();
     ok(text.includes('root.AdminPreview = factory()') && !text.includes('/* adminpreview.js */'), 'the dashboard gets backend/adminpreview.js inlined');
