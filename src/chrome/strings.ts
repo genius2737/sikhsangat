@@ -6,6 +6,7 @@
 // docs/NATIVE-READER-PACK.html (section "Main screens: tabs, Home, More, Simran and Listen (new, job 85)") for that check.
 import type { Lang } from '@/onboarding/logic';
 import { GAME_TEXT } from '../harmonium/gameStrings.ts';
+import { HARM_SCREEN_TEXT } from '../harmonium/screenStrings.ts';
 
 export const NEEDS_REVIEW = true;
 
@@ -280,6 +281,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'My progress': { pa: 'ਮੇਰੀ ਤਰੱਕੀ', hi: 'मेरी प्रगति' },
   'My progress in the games': { pa: 'ਖੇਡਾਂ ਵਿੱਚ ਮੇਰੀ ਤਰੱਕੀ', hi: 'खेलों में मेरी प्रगति' },
   'Kirtan': { pa: 'ਕੀਰਤਨ', hi: 'कीर्तन' }, // same words as the search page (src/search/scopes.ts)
+  ...HARM_SCREEN_TEXT, // Learn Harmonium screens other than the tutor (src/harmonium/screenStrings.ts): new drafts, listed in docs/NATIVE-READER-LIST.md
   ...GAME_TEXT, // the falling notes game (feat_harm_game): new, needs a native check (WORKER-REPORT.md)
   // Learn Harmonium: Drone and practice (feat_harm_drone; app/harmonium/drone.tsx, src/harmonium/droneUi.tsx, drone.ts). New drafts, NOT read by a native speaker: listed in WORKER-REPORT.md.
   'Drone and practice': { pa: 'ਡਰੋਨ ਅਤੇ ਅਭਿਆਸ', hi: 'ड्रोन और अभ्यास' },
