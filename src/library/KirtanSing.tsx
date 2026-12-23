@@ -24,6 +24,7 @@ import { startAlong, stopAlong, type AlongEvent } from './alongLog';
 import { useContent } from '@/content';
 import { recognise, wordFeedback, wordScore, practiceOverall, type WordResult } from './practiceScore';
 import { canMixHarmonium, exportTake as writeExport, type ExportChoice } from './exportTake';
+import { takeShouldStop } from '@/sing/studio';
 
 const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', interruptionModeAndroid: 'doNotMix', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
 const OPTIONS = { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true };
@@ -216,8 +217,20 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
       if (!(await whenTrackPlays(take.from, tok)) || phaseRef.current !== 'hearing') return;
       if (lagRef.current) await Promise.resolve(takePlayer.seekTo(lagRef.current)).catch(() => {});
       takePlayer.play();
+      setVoiceOn(true);
     } catch { setProblem('The take could not be played.'); setPhase('take'); }
   };
+  // The track stopped while the take is heard (lock screen, headphones, a call, the mini player) or failed: the voice
+  // stops with it, so it never plays on alone (src/sing/studio.ts takeShouldStop).
+  const [voiceOn, setVoiceOn] = useState(false);
+  useEffect(() => {
+    if (phase !== 'hearing') { if (voiceOn) setVoiceOn(false); return; }
+    if (!takeShouldStop({ voiceStarted: voiceOn, phase: listen.phase, sameTrack: listen.item?.key === recordedOver.current })) return;
+    setVoiceOn(false);
+    try { takePlayer.pause(); } catch {}
+    phaseRef.current = 'take';
+    setPhase('take');
+  }, [phase, voiceOn, listen.phase, listen.item?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   // Voice earlier / later while hearing: the take is moved to where it should be against the track now.
   const nudge = (d: number) => {
     const v = Math.max(0, Math.min(MAX_LAG, Math.round((lag + d) * 100) / 100));

@@ -8,8 +8,8 @@ import { makeResume, resumeAt, shouldWrite, type Resume } from './resume';
 import { loadResume, onResumeCleared, saveResume } from './resumeStore';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import {
-  EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, subtitle,
-  type ListenItem, type ListenKind, type Phase, type Saved,
+  EMPTY_SAVED, LOAD_TIMEOUT_MS, NO_TRIES, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, subtitle, triesAfterStart, triesOf,
+  type ListenItem, type ListenKind, type Phase, type Saved, type StationTries,
 } from './logic';
 import { reportFailure } from './report';
 import { attach as attachSession, sessionOf, setPositionState } from './mediaSession';
@@ -292,15 +292,15 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   // A station that fails is tried again by itself (STATION_RETRIES, STATION_RETRY_MS) before the message shows; a tap
   // on Play or Try again starts the count afresh. Recordings are never retried by themselves.
-  const stationTries = useRef<{ key: string; n: number }>({ key: '', n: 0 });
+  const stationTries = useRef<StationTries>(NO_TRIES);
   const [retrying, setRetrying] = useState(false);
   useEffect(() => {
     if (phase !== 'error' || !item) { if (phase === 'playing') stationTries.current = { key: item?.key || '', n: 0 }; setRetrying(false); return; }
-    const t = stationTries.current.key === item.key ? stationTries.current : { key: item.key, n: 0 };
-    if (!autoRetry(item.kind, t.n)) { setRetrying(false); return; }
+    const n = triesOf(stationTries.current, item.key);
+    if (!autoRetry(item.kind, n)) { setRetrying(false); return; }
     setRetrying(true);
     const it = item;
-    const id = setTimeout(() => { stationTries.current = { key: it.key, n: t.n + 1 }; start(it, true); }, STATION_RETRY_MS);
+    const id = setTimeout(() => { stationTries.current = { key: it.key, n: n + 1 }; start(it, true); }, STATION_RETRY_MS);
     return () => clearTimeout(id);
   }, [phase, item, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -383,6 +383,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     const it = chosen && chosen.original === given.url ? { ...given, url: chosen.url } : given;
     setSwapAt(null);
     autoRef.current = auto;
+    stationTries.current = triesAfterStart(stationTries.current, auto);
     playToken.current++;
     if (!auto) { skipsRef.current = 0; setNote(null); }
     historyRef.current = pushHistory(historyRef.current, it.key);

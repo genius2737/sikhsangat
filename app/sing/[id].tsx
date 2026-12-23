@@ -27,7 +27,7 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { usePlaybackTime } from '@/library/SyncedText';
 import { useKirtanLinesState, useSingWords, useTuneState } from '@/library/hooks';
-import { phraseFill, phraseTune, sungTimings } from '@/sing/words';
+import { phraseFill, phraseFits, phraseTune, sungTimings } from '@/sing/words';
 import { backingUrl, hasBacking } from '@/library/api';
 import { lineText } from '@/library/kirtansync';
 import { centsOff, matchTune, onTune } from '@/library/singGuide';
@@ -42,7 +42,7 @@ import { saveTake, takeFileName } from '@/sing/saveTake';
 import { HomeButton } from '@/page/WayOn';
 import {
   AFTER_LINE_S, LEAD_S, OFFSET_STEP, barsOf, grade, nudge, takeTimeFor, countdown, foldInto, laneRange, lineAt, lineProgress, litWords, nextLine, rating, scoreLine, sessionScore,
-  sessionStart, skipTo, splitWords, trackTimeFor, wordWeights, type Heard, type Jump, type LineScore,
+  sessionStart, skipTo, splitWords, takeShouldStop, trackTimeFor, wordWeights, type Heard, type Jump, type LineScore,
 } from '@/sing/studio';
 
 const NBSP = '\u00a0';
@@ -252,9 +252,11 @@ export default function Sing() {
   const offRef = useRef(0); offRef.current = offset;
   const resync = useRef(false); // the voice timing was changed: the music is moved to it at once
   const seekedAt = useRef(0); // the music is left to settle after a seek before it is checked again
+  const voiceOn = useRef(false); // the take's voice has been started (the waits for the music are over)
   const hear = async () => {
     if (!take || !entry) return;
     const tok = ++hearTok.current;
+    voiceOn.current = false;
     setHearing(true);
     try { takePlayer.replace({ uri: take.uri }); } catch { setHearing(false); return; }
     const wait = async (ok: () => boolean, ms: number) => {
@@ -272,16 +274,18 @@ export default function Sing() {
     const start = trackTimeFor(take.jumps, take.from, 0, offRef.current, take.rate);
     listen.playFrom(Math.max(0, start));
     if (!(await wait(() => live.current.phase === 'playing' && Math.abs(nowRef.current - start) < 1, 10000))) { if (hearTok.current === tok) stopHearing(); return; }
-    try { takePlayer.volume = voiceLevel; takePlayer.seekTo(0); takePlayer.play(); } catch {}
+    try { takePlayer.volume = voiceLevel; takePlayer.seekTo(0); takePlayer.play(); voiceOn.current = true; } catch {}
     resync.current = true; // the music is then put exactly where the voice is
   };
-  const stopHearing = () => { hearTok.current++; setHearing(false); try { takePlayer.pause(); } catch {} if (live.current.mine && live.current.phase === 'playing') listen.pause(); };
+  const stopHearing = () => { hearTok.current++; voiceOn.current = false; setHearing(false); try { takePlayer.pause(); } catch {} if (live.current.mine && live.current.phase === 'playing') listen.pause(); };
   // The music follows the take, with the same jumps as when it was sung; at the take's end both stop.
   useEffect(() => {
     if (!hearing || !take) return;
     const h = setInterval(() => {
       const tt = takePlayer.currentTime || 0;
       if (tt >= take.seconds - 0.2 || (takePlayer.isLoaded && !takePlayer.playing && tt > 1)) { stopHearing(); return; }
+      // The music was stopped (lock screen, headphones, a call, the player bar) or failed: the voice stops with it.
+      if (takeShouldStop({ voiceStarted: voiceOn.current, phase: live.current.phase, sameTrack: live.current.mine })) { stopHearing(); return; }
       // The music the take was sung over at this moment (music only, or with the ragi).
       let url = take.sources[0].url;
       for (const src of take.sources) if (src.at <= tt) url = src.url;
@@ -412,7 +416,7 @@ export default function Sing() {
   if (k < 0) { const before = tm.sequence.findIndex((o, i) => o.end <= now && (i + 1 >= tm.sequence.length || tm.sequence[i + 1].start > now)); if (before >= 0 && now - tm.sequence[before].end < HOLD_S) k = before; }
   const n = k >= 0 ? k : nextLine(tm, now);
   const words = n >= 0 ? splitWords(joinClosingMarks(lineText(tm, n))) : [];
-  const fill = k >= 0 && sp && sp.phrases[k] ? phraseFill(sp.phrases[k], words.length, now)
+  const fill = k >= 0 && sp && sp.phrases[k] && phraseFits(sp.phrases[k], words) ? phraseFill(sp.phrases[k], words.length, now)
     : k >= 0 ? { ...litWords(wordWeights(words), lineProgress(tm.sequence[k].start, tm.sequence[k].end, matched[k] ?? null, now)), sung: words.map(() => true) }
       : { current: -1, lit: words.map(() => false), sung: words.map(() => true) };
   const nextWords = n >= 0 && n + 1 < tm.sequence.length ? joinClosingMarks(lineText(tm, k >= 0 ? k + 1 : n + 1)) : '';

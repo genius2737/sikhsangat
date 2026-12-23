@@ -184,6 +184,13 @@ export function trackTimeFor(jumps: Jump[], from: number, takeT: number, offset 
   for (const j of jumps) { if (j.at <= takeT) { base = j.to; baseAt = j.at; } else break; }
   return base + (takeT - baseAt) * rate;
 }
+// Hearing a take back over the music (this screen and src/library/KirtanSing.tsx): once the voice has started, the music
+// stopping (paused from the lock screen, headphones, a call or the player bar; failed; or another recording chosen)
+// stops the voice too, so the singer's voice never plays on alone (audio audit, Dec 2026). Loading and buffering (a
+// seek, a swap to the music-only copy) are not a stop.
+export function takeShouldStop(o: { voiceStarted: boolean; phase: string; sameTrack: boolean }): boolean {
+  return o.voiceStarted && (!o.sameTrack || o.phase === 'paused' || o.phase === 'error' || o.phase === 'idle');
+}
 // The other way: how far into the take a moment of the music is, given the jumps so far (to record the next jump).
 export function takeTimeFor(jumps: Jump[], from: number, trackT: number, rate = 1): number {
   const last = jumps[jumps.length - 1];

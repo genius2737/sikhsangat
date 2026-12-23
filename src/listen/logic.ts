@@ -22,7 +22,7 @@ export type ListenItem = {
   license: string;
   page?: string; // library: the track's page on SikhLive.com, offered when the link is dead (vyakhya: the source's site)
   credit?: string; // library: "Source: SikhLive.com" (vyakhya: the speaker and source)
-  artistGurmukhi?: string; // library: the artist's Gurmukhi spelling, when the app owner added one
+  artistGurmukhi?: string; // library: the Gurmukhi spelling of the artist, when the owner added one
   author?: string; // library: whose bani it is (single Shabads only)
   // Radio and Kirtan rows set to open the official page that play their official stream here (feat_radio): the row,
   // so a failure to play can be counted for the dashboard (POST /api/listen/failed, backend/listenfail.js).
@@ -39,6 +39,13 @@ export const STALL_MS = 15000;
 export const STATION_RETRIES = 2;
 export const STATION_RETRY_MS = 4000;
 export const autoRetry = (kind: ListenKind, tries: number) => kind === 'radio' && tries < STATION_RETRIES;
+// The automatic tries made so far, per station. Only the player's own tries count up; every start the listener asks for
+// (a tap on Play, on the row, on Try again, in the mini player) starts the count afresh, so a station that failed earlier
+// is again tried STATION_RETRIES times by itself (audio audit, Dec 2026: Play after a failure used to give no retries).
+export type StationTries = { key: string; n: number };
+export const NO_TRIES: StationTries = { key: '', n: 0 };
+export const triesOf = (t: StationTries, key: string) => (t.key === key ? t.n : 0);
+export const triesAfterStart = (t: StationTries, auto: boolean): StationTries => (auto ? t : NO_TRIES);
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
 export const isPlayableUrl = (u: string) => /^https?:\/\/\S+$/i.test(u);

@@ -45,7 +45,12 @@ export default function SingMic({ record, paused, onPitch, onFail, onTake, onSta
     (async () => {
       try {
         await setAudioModeAsync({ ...PLAYBACK, allowsRecording: true }).catch(() => {});
-        if (on) { await stream.start(); if (on) live.current.onStart?.(); }
+        if (on) {
+          await stream.start();
+          // Left while the start was pending: the clean-up's stop() came first, so stop it again here, or the
+          // microphone would stay open after the screen has gone (audio audit, Dec 2026).
+          if (on) live.current.onStart?.(); else { try { stream.stop(); } catch {} }
+        }
       } catch {
         if (on) live.current.onFail('unavailable');
       }

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import * as Q from './queue.ts';
+import * as L from './logic.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 let n = 0;
@@ -166,5 +167,18 @@ test('repeat all exists only with feat_repeat_all', () => {
   assert.match(readFileSync(join(ROOT, 'src/content.tsx'), 'utf8'), /feat_repeat_all: 'off'/);
   assert.match(readFileSync(join(ROOT, 'backend/server.js'), 'utf8'), /key: 'feat_repeat_all'/);
   assert.match(readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8'), /\.on\('repeat_all'\)/, 'on() adds feat_ itself');
+});
+// Audio audit (Dec 2026): a station's automatic tries start afresh on every start the listener asks for.
+test('station tries: only the player\'s own tries count up; a tap on Play starts the count afresh', () => {
+  assert.equal(L.triesOf(L.NO_TRIES, 'radio:a'), 0);
+  const used = { key: 'radio:a', n: L.STATION_RETRIES }; // both automatic tries used up
+  assert.equal(L.autoRetry('radio', L.triesOf(used, 'radio:a')), false);
+  assert.equal(L.triesOf(used, 'radio:b'), 0, 'another station has its own count');
+  assert.deepEqual(L.triesAfterStart(used, true), used, 'the player\'s own retry keeps counting');
+  const tapped = L.triesAfterStart(used, false);
+  assert.equal(L.triesOf(tapped, 'radio:a'), 0, 'a tap on Play gives the station its tries again');
+  assert.equal(L.autoRetry('radio', L.triesOf(tapped, 'radio:a')), true);
+  assert.match(readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8'),
+    /stationTries\.current = triesAfterStart\(stationTries\.current, auto\)/, 'start() applies the rule');
 });
 console.log(`\n${n} queue tests passed`);
