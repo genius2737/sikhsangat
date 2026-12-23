@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Button, MIN_TOUCH, P, Pill, radius, Row, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, radius, Row, Screen, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, TEXT, TYPES, buildPayload, categoriesOf, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, ownerFailText, parseMineReply, parseSent, shapeOf, type Draft, type FieldName, type MineEntry } from '@/kirat/logic';
-import { addMine, loadMine, retitleMine } from '@/kirat/mine';
+import { LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT, TYPES, buildPayload, categoriesOf, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, namesFor, ownerFailText, parseMineReply, parseSaved, parseSent, photoUrl, scopeOf, shapeOf, type Draft, type FieldName, type MineEntry, type OwnName, type SavedNames } from '@/kirat/logic';
+import { addMine, addOwnNameKept, loadMine, loadOwnNames, retitleMine } from '@/kirat/mine';
+import { Picker } from '@/kirat/Picker';
+import { choosePhotos, uploadPhoto } from '@/kirat/photos';
 import { HomeButton } from '@/page/WayOn';
 
 // The Kirat post form (feat_kirat). Sends exactly the payload built in src/kirat/logic.ts. The server keeps the post
@@ -29,6 +31,22 @@ export default function KiratPost() {
   const [editFailText, setEditFailText] = useState<string>(TEXT.editFailed);
   const enabled = on('kirat') && !!API_URL;
   const title = <Stack.Screen options={{ title: editId ? TEXT.editTitle : TEXT.formTitle }} />;
+  // Names others typed under Other (from the server, once approved) and the ones this phone typed.
+  const [saved, setSaved] = useState<SavedNames>(NO_SAVED);
+  const [own, setOwn] = useState<OwnName[]>([]);
+  // Photos: the local picture of each one added here (so it shows at once), and what is being sent.
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [adding, setAdding] = useState(0);
+  const [photoError, setPhotoError] = useState('');
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    loadOwnNames().then((x) => { if (live) setOwn(x); });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    fetch(`${API_URL}/api/kirat`, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (live && j) setSaved(parseSaved(j)); }).catch(() => {}).finally(() => clearTimeout(timer));
+    return () => { live = false; ctl.abort(); clearTimeout(timer); };
+  }, [enabled]);
 
   const loadEdit = async () => {
     setEditState('loading');
@@ -72,9 +90,47 @@ export default function KiratPost() {
   const shape = shapeOf(draft.type);
   const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => {
     // A new kind may have other categories: keep the chosen one only if the new kind has it.
-    setDraft((d) => ({ ...d, [k]: v, ...(k === 'type' && !categoriesOf(String(v)).some((c) => c.id === d.category) ? { category: '' } : {}) }));
+    setDraft((d) => ({ ...d, [k]: v, ...(k === 'type' && !categoriesOf(String(v)).some((c) => c.id === d.category) ? { category: '', customCategory: '' } : {}) }));
     if (error?.field === k) setError(null);
   };
+  // The kind chooser: a listed kind, a name this phone or the sangat typed before, or a new name typed under Other.
+  const OWN = 'own:';
+  const chooseKind = (id: string) => setDraft((d) => {
+    const next = id.startsWith(OWN) ? { type: OTHER_KIND, customType: id.slice(OWN.length) } : { type: id, customType: '' };
+    return { ...d, ...next, ...(!categoriesOf(next.type).some((c) => c.id === d.category) ? { category: '', customCategory: '' } : {}) };
+  });
+  const saveKind = (text: string) => {
+    chooseKind(OWN + text);
+    addOwnNameKept({ kind: 'type', scope: '', label: text }).then(setOwn).catch(() => {});
+    if (error?.field === 'type' || error?.field === 'customType') setError(null);
+  };
+  const chooseCategory = (id: string) => {
+    setDraft((d) => (id.startsWith(OWN) ? { ...d, category: OTHER_CATEGORY, customCategory: id.slice(OWN.length) } : { ...d, category: id, customCategory: '' }));
+    if (error?.field === 'category' || error?.field === 'customCategory') setError(null);
+  };
+  const saveCategory = (text: string) => {
+    chooseCategory(OWN + text);
+    addOwnNameKept({ kind: 'category', scope: scopeOf(draft.type), label: text }).then(setOwn).catch(() => {});
+  };
+  const addPhotos = async () => {
+    const room = LIMITS.photos - draft.photos.length - adding;
+    if (room <= 0) { setPhotoError(TEXT.photoLimit); return; }
+    setPhotoError('');
+    let picked: Awaited<ReturnType<typeof choosePhotos>> = [];
+    try { picked = await choosePhotos(room); } catch { setPhotoError(TEXT.photoDenied); return; }
+    if (!picked.length) return;
+    setAdding((n) => n + picked.length);
+    for (const p of picked) {
+      try {
+        const id = await uploadPhoto(API_URL, p);
+        setPreviews((m) => ({ ...m, [id]: p.uri }));
+        setDraft((d) => (d.photos.length < LIMITS.photos && !d.photos.includes(id) ? { ...d, photos: [...d.photos, id] } : d));
+        if (error?.field === 'photos') setError(null);
+      } catch (e) { setPhotoError(e instanceof Error && e.message ? e.message : TEXT.photoFailed); }
+      setAdding((n) => n - 1);
+    }
+  };
+  const removePhoto = (id: string) => { setDraft((d) => ({ ...d, photos: d.photos.filter((x) => x !== id) })); setPhotoError(''); };
   const send = async () => {
     const e = draftError(draft);
     if (e) { setError(e); return; }
@@ -114,10 +170,16 @@ export default function KiratPost() {
       <P>{editId ? TEXT.editIntro : TEXT.formIntro}</P>
 
       <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.kind}</Text>
-      <Row gap={8}>
-        {TYPES.map((x) => <Pill key={x.id} label={x.pick} active={draft.type === x.id} onPress={() => set('type')(x.id)} />)}
-      </Row>
+      <Picker
+        label={TEXT.kindLine} empty={TEXT.pickerChoose} invalid={bad('type') || bad('customType')}
+        value={draft.type === OTHER_KIND ? draft.customType : TYPES.find((x) => x.id === draft.type)?.pick ?? ''}
+        selected={draft.type === OTHER_KIND ? OWN + draft.customType : draft.type}
+        options={[...TYPES.map((x) => ({ id: x.id, label: x.pick })), ...namesFor('type', '', saved, own).map((n) => ({ id: OWN + n, label: n }))]}
+        onSelect={chooseKind}
+        other={{ title: TEXT.otherTypeKind, hint: TEXT.otherKindHint, onSave: saveKind }}
+      />
       {fieldError('type')}
+      {fieldError('customType')}
 
       {label(TEXT.titleLabel)}
       <TextBox value={draft.title} onChangeText={set('title')} accessibilityLabel={TEXT.titleLabel} accessibilityHint={TEXT.titleHintFor(shape)} placeholder={TEXT.titleHintFor(shape)} placeholderTextColor={t.sub} maxLength={LIMITS.title} style={input(bad('title'))} />
@@ -133,10 +195,16 @@ export default function KiratPost() {
       {shape === 'work' || shape === 'seva' ? (
         <>
           <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 16, marginBottom: 8 }]}>{TEXT.category}</Text>
-          <Row gap={8}>
-            {categoriesOf(draft.type).map((c) => <Pill key={c.id} label={c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
-          </Row>
+          <Picker
+            label={TEXT.categoryLine} empty={TEXT.pickerChoose} invalid={bad('category') || bad('customCategory')}
+            value={draft.category === OTHER_CATEGORY ? draft.customCategory || TEXT.otherLabel : categoriesOf(draft.type).find((c) => c.id === draft.category)?.label ?? ''}
+            selected={draft.category === OTHER_CATEGORY ? (draft.customCategory ? OWN + draft.customCategory : '') : draft.category}
+            options={[...categoriesOf(draft.type).filter((c) => c.id !== OTHER_CATEGORY), ...namesFor('category', scopeOf(draft.type), saved, own).map((n) => ({ id: OWN + n, label: n }))]}
+            onSelect={chooseCategory}
+            other={{ title: TEXT.otherTypeCategory, hint: TEXT.otherCategoryHint, onSave: saveCategory }}
+          />
           {fieldError('category')}
+          {fieldError('customCategory')}
         </>
       ) : null}
       {shape === 'seva' ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{TEXT.sevaNote}</Text> : null}
@@ -192,6 +260,41 @@ export default function KiratPost() {
         </>
       ) : null}
 
+      {shape !== 'ardas' ? (
+        <>
+          <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginTop: 28 }]}>{TEXT.photosHeading}</Text>
+          <P muted style={{ marginTop: 4 }}>{TEXT.photosNote}</P>
+          {draft.photos.map((id, i) => (
+            <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
+              <Image
+                source={previews[id] ? { uri: previews[id] } : { uri: photoUrl(API_URL, id), headers: mine ? { 'X-Kirat-Key': mine.key } : undefined }}
+                accessibilityLabel={TEXT.photoN(i + 1)}
+                style={{ width: 72, height: 72, borderRadius: radius.chip, backgroundColor: t.sunk, borderWidth: 1, borderColor: t.line }}
+              />
+              <Text style={[type.body, { color: t.ink, flex: 1 }]}>{TEXT.photoN(i + 1)}</Text>
+              <Button title={TEXT.photoRemove} tone="ghost" icon="trash" accessibilityLabel={TEXT.photoRemoveN(i + 1)} onPress={() => removePhoto(id)} />
+            </View>
+          ))}
+          {adding > 0 ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: MIN_TOUCH }}>
+              <ActivityIndicator color={t.icon} />
+              <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub }]}>{TEXT.photoUploading}</Text>
+            </View>
+          ) : null}
+          {draft.photos.length + adding < LIMITS.photos ? (
+            <View style={{ marginTop: 12, alignItems: 'flex-start' }}>
+              <Button title={draft.photos.length ? TEXT.photoAddMore : TEXT.photoAdd} tone="ghost" icon="image" onPress={addPhotos} disabled={adding > 0} />
+            </View>
+          ) : null}
+          {photoError ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 6 }]}>{photoError}</Text> : null}
+          {fieldError('photos')}
+          {label(TEXT.videoLabel)}
+          <TextBox value={draft.videoUrl} onChangeText={set('videoUrl')} accessibilityLabel={TEXT.videoLabel} accessibilityHint={TEXT.videoHint} placeholder="https://www.youtube.com/watch?v=" placeholderTextColor={t.sub} keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={LIMITS.video} style={input(bad('videoUrl'))} />
+          <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.videoHint}</Text>
+          {fieldError('videoUrl')}
+        </>
+      ) : null}
+
       {shape !== 'ardas' ? (<>
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginTop: 28 }]}>{TEXT.contactHeading}</Text>
       <P muted style={{ marginTop: 4 }}>{TEXT.contactIntro}</P>
@@ -227,7 +330,7 @@ export default function KiratPost() {
 
       {fieldError('form')}
       <View style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Button title={state === 'sending' ? TEXT.sending : editId ? TEXT.editSend : TEXT.send} icon="send" onPress={send} disabled={state === 'sending'} style={{ flex: 1 }} />
+        <Button title={state === 'sending' ? TEXT.sending : editId ? TEXT.editSend : TEXT.send} icon="send" onPress={send} disabled={state === 'sending' || adding > 0} style={{ flex: 1 }} />
         {state === 'sending' ? <ActivityIndicator color={t.icon} /> : null}
       </View>
       <Text style={[type.small, { color: t.sub, marginTop: 16 }]}>{TEXT.safety}</Text>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Kirat: searchable lists, Other, photos and a video link (`feature/ka-kirat`, `feat_kirat`)
+
+Every chooser in Kirat (what you want to post, the category, and the board's kind, category and city filters) is now one compact line that opens a searchable list instead of blocks of buttons. Each of the kind and category lists ends with Other, which opens a box to type your own name; it is kept on the phone and offered next time, offered to everyone once a post using it is approved, and the owner can see and remove saved names on the dashboard's Kirat page. A post can carry up to 4 photos (JPEG, PNG or WebP, 3 MB each, checked by their bytes on the server, location data removed, shown only once the post is approved) and an optional YouTube or Vimeo link that opens in the app's own viewer. See `docs/KIRAT.md`.
+
 ## Kirat quality check (`feature/more2-kiratqa`)
 
 Authors can now change or delete their own Kirat posts from **My posts**, with a key kept on their phone (no account); a changed post waits for approval again. Phone numbers, WhatsApp numbers and email addresses are no longer in Kirat lists, only on a post itself, which can be opened at most 120 times an hour per address, so the board cannot be harvested. Ended posts are deleted within the hour while the server runs. The form no longer tells business, service and request authors that their post ends after 45 days. A failed Show more says so, and a failed reload no longer shows the previous filter's posts. Findings and tests: `docs/KIRAT-QA.md`. Test: `npm run test:kirat`.

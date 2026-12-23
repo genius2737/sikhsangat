@@ -68,7 +68,13 @@ export const REASONS = [
 ] as const;
 export type ReasonId = (typeof REASONS)[number]['id'];
 
-export const LIMITS = { title: 100, titleMin: 3, description: 1500, descriptionMin: 10, city: 60, country: 60, contactName: 80, email: 120, phone: 25, note: 300, venue: 120, firstName: 30 } as const;
+export const LIMITS = { title: 100, titleMin: 3, description: 1500, descriptionMin: 10, city: 60, country: 60, contactName: 80, email: 120, phone: 25, note: 300, venue: 120, firstName: 30, custom: 40, photos: 4, video: 300 } as const;
+// A photo: the server accepts JPEG, PNG or WebP up to this size and checks the file itself (backend/kirat.js).
+export const PHOTO_MAX_BYTES = 3_000_000;
+export const PHOTO_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
+// "Other" in the list of kinds: the person types their own name for it. It is sent as a service with that name.
+export const OTHER_KIND = 'other';
+export const OTHER_CATEGORY = 'other';
 export const JOB_DAYS = 45; // job, seva and ardas posts end this many days after approval; a satsang ends after its date
 export const PAGE = 20;
 
@@ -81,6 +87,10 @@ export const categoriesOf = (type: string): readonly { id: string; label: string
 // The categories a tab's filter offers (none for Satsang and Ardas).
 export const categoriesOfTab = (tab: string): readonly { id: string; label: string }[] => (tab === 'seva' ? SEVA_CATEGORIES : tab === 'satsang' || tab === 'ardas' ? [] : CATEGORIES);
 export const categoryLabel = (id: string, type?: string) => (type ? categoriesOf(type) : [...CATEGORIES, ...SEVA_CATEGORIES]).find((x) => x.id === id)?.label ?? '';
+// A post's category as shown: the person's own words when they chose Other and typed a name.
+export const categoryText = (p: { category: string; type: string; customCategory?: string }) => (p.category === OTHER_CATEGORY && p.customCategory ? p.customCategory : categoryLabel(p.category, p.type));
+// A post's kind as shown: the person's own name for it, or the listed kind.
+export const kindLabel = (p: { type: string; customType?: string }) => p.customType || typeLabel(p.type);
 export const hasPlace = (type: string) => shapeOf(type) !== 'ardas';
 export const typesOf = (tab: string) => TYPES.filter((x) => x.tab === tab);
 // The kind a tab's Post button starts with.
@@ -104,9 +114,112 @@ export type Draft = {
   type: string; title: string; description: string; category: string; city: string; country: string;
   contactName: string; phone: string; whatsapp: string; email: string; consent: boolean;
   venue: string; startsOn: string; startTime: string; firstName: string; anonymous: boolean;
+  // Your own words under Other (a category, or a kind of post), a video link, and the ids of the photos already uploaded.
+  customCategory: string; customType: string; videoUrl: string; photos: string[];
 };
-export const emptyDraft = (type: string = 'hiring'): Draft => ({ type, title: '', description: '', category: '', city: '', country: '', contactName: '', phone: '', whatsapp: '', email: '', consent: false, venue: '', startsOn: '', startTime: '', firstName: '', anonymous: false });
-export type FieldName = 'type' | 'title' | 'description' | 'category' | 'city' | 'country' | 'contactName' | 'phone' | 'whatsapp' | 'email' | 'consent' | 'venue' | 'startsOn' | 'startTime' | 'firstName' | 'anonymous';
+export const emptyDraft = (type: string = 'hiring'): Draft => ({ type, title: '', description: '', category: '', city: '', country: '', contactName: '', phone: '', whatsapp: '', email: '', consent: false, venue: '', startsOn: '', startTime: '', firstName: '', anonymous: false, customCategory: '', customType: '', videoUrl: '', photos: [] });
+export type FieldName = 'type' | 'title' | 'description' | 'category' | 'city' | 'country' | 'contactName' | 'phone' | 'whatsapp' | 'email' | 'consent' | 'venue' | 'startsOn' | 'startTime' | 'firstName' | 'anonymous' | 'customCategory' | 'customType' | 'videoUrl' | 'photos';
+
+// A YouTube or Vimeo link in the one plain form the server keeps, or '' (same rules as parseVideo in backend/kirat.js).
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+export function parseVideo(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const s = raw.trim();
+  if (!s || s.length > LIMITS.video || /\s/.test(s)) return '';
+  let u: URL;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : 'https://' + s); } catch { return ''; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+  if (u.username || u.password || (u.port && u.port !== '443' && u.port !== '80')) return '';
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const seg = u.pathname.split('/').filter(Boolean);
+  let yt = '';
+  if (host === 'youtu.be') yt = seg[0] || '';
+  else if (['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com'].includes(host)) yt = /^\/watch\/?$/.test(u.pathname) ? u.searchParams.get('v') || '' : ['shorts', 'embed', 'live', 'v'].includes(seg[0]) ? seg[1] || '' : '';
+  if (yt) return YT_ID.test(yt) ? `https://www.youtube.com/watch?v=${yt}` : '';
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const m = /^\/(?:video\/)?(\d{6,12})\/?$/.exec(u.pathname);
+    return m ? `https://vimeo.com/${m[1]}` : '';
+  }
+  return '';
+}
+// The kind the server is told about: "Other" is a service with the name the person typed.
+export const realType = (type: string) => (type === OTHER_KIND ? 'service' : type);
+// What is wrong with a picture chosen on the phone before it is sent, or null. The server checks the file itself again.
+export function photoProblem(f: { size?: number | null; mime?: string | null }): string | null {
+  if (f.mime && !PHOTO_TYPES.includes(f.mime.toLowerCase())) return TEXT.photoBadType;
+  if (typeof f.size === 'number' && f.size > PHOTO_MAX_BYTES) return TEXT.photoTooBig;
+  return null;
+}
+// What to tell the person when the server did not take a photo (its own message is used for a picture it refused).
+export function photoFailText(status: number, serverMessage?: string): string {
+  if (status === 429) return 'You have added a lot of photos in a short time. Please try again a little later.';
+  if (status === 413) return TEXT.photoTooBig;
+  if (status === 400 || status === 415) return typeof serverMessage === 'string' && serverMessage ? serverMessage : TEXT.photoBadType;
+  if (status === 503) return TEXT.busy;
+  return TEXT.photoFailed;
+}
+// The picture type from what the phone says, else from the file name ('' if neither is a type the server takes).
+export function photoMime(mime: string | null | undefined, uri: string): string {
+  const m = (mime || '').toLowerCase();
+  if (PHOTO_TYPES.includes(m)) return m;
+  if (m) return m; // some other type: refused by photoProblem with its own message
+  const ext = /\.([a-z0-9]+)(?:[?#].*)?$/i.exec(uri)?.[1]?.toLowerCase();
+  return ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : '';
+}
+export const photoUrl =(base: string, id: string) => `${base}/api/kirat/photos/${encodeURIComponent(id)}`;
+
+// ---------- names typed under Other ----------
+// Offered next time: the names an admin approved (from the server) and the ones this phone typed (kept on the phone).
+export type SavedNames = { categories: { id: string; scope: string; label: string }[]; types: { id: string; label: string }[] };
+export const NO_SAVED: SavedNames = { categories: [], types: [] };
+export function parseSaved(j: any): SavedNames {
+  const s = j && typeof j === 'object' ? j.saved : null;
+  const cats = Array.isArray(s?.categories) ? s.categories : [], types = Array.isArray(s?.types) ? s.types : [];
+  return {
+    categories: cats.filter((x: any) => x && typeof x.id === 'string' && typeof x.label === 'string' && (x.scope === 'work' || x.scope === 'seva')).map((x: any) => ({ id: x.id.slice(0, 40), scope: x.scope, label: plainText(x.label, LIMITS.custom) })).filter((x: any) => x.label),
+    types: types.filter((x: any) => x && typeof x.id === 'string' && typeof x.label === 'string').map((x: any) => ({ id: x.id.slice(0, 40), label: plainText(x.label, LIMITS.custom) })).filter((x: any) => x.label),
+  };
+}
+export type OwnName = { kind: 'category' | 'type'; scope: string; label: string };
+export const OWN_MAX = 30;
+const fold = (s: string) => s.normalize('NFC').toLowerCase();
+export function parseOwnNames(v: unknown): OwnName[] {
+  if (!Array.isArray(v)) return [];
+  const out: OwnName[] = [];
+  for (const x of v) {
+    if (!x || typeof x !== 'object') continue;
+    const e = x as Record<string, unknown>;
+    const label = plainText(e.label, LIMITS.custom);
+    if ((e.kind !== 'category' && e.kind !== 'type') || label.length < 2 || (e.kind === 'category' && e.scope !== 'work' && e.scope !== 'seva')) continue;
+    if (out.some((o) => o.kind === e.kind && o.scope === (e.scope || '') && fold(o.label) === fold(label))) continue;
+    out.push({ kind: e.kind, scope: e.kind === 'type' ? '' : String(e.scope), label });
+  }
+  return out.slice(0, OWN_MAX);
+}
+// Adds a name to the front of the phone's own list (once per kind and place, newest first, at most OWN_MAX).
+export const addOwnName = (list: OwnName[], n: OwnName): OwnName[] => [n, ...list.filter((o) => !(o.kind === n.kind && o.scope === n.scope && fold(o.label) === fold(n.label)))].slice(0, OWN_MAX);
+// The names to offer in a list: the server's approved ones and the phone's own, each name once, in A to Z order.
+export function namesFor(kind: 'category' | 'type', scope: string, saved: SavedNames, own: OwnName[]): string[] {
+  const all = [...(kind === 'type' ? saved.types.map((x) => x.label) : saved.categories.filter((x) => x.scope === scope).map((x) => x.label)), ...own.filter((o) => o.kind === kind && (kind === 'type' || o.scope === scope)).map((o) => o.label)];
+  const seen = new Set<string>();
+  return all.filter((l) => { const k = fold(l); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.localeCompare(b));
+}
+// What is wrong with a name typed under Other, or null (the same rules as the form and the server).
+export function ownNameProblem(s: string): string | null {
+  const own = plainText(s, LIMITS.custom + 1);
+  if (own.length < 2) return own ? 'Write at least 2 characters.' : 'Type a name first.';
+  if (s.length > LIMITS.custom) return `This can be at most ${LIMITS.custom} characters.`;
+  if (EMAIL_IN_TEXT.test(own) || PHONE_IN_TEXT.test(own)) return 'Write only a short name, with no phone number or email address.';
+  return null;
+}
+// The place a category name belongs to: seva, or work (jobs, businesses, services, requests).
+export const scopeOf = (type: string): string => (shapeOf(type) === 'seva' ? 'seva' : 'work');
+// A search through a list of options: every word must be in the label, capitals and accents do not matter.
+export function pickMatches<T extends { label: string }>(options: readonly T[], query: string): T[] {
+  const words = fold(query).normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(Boolean);
+  if (!words.length) return [...options];
+  return options.filter((o) => { const hay = fold(o.label).normalize('NFD').replace(/[̀-ͯ]/g, ''); return words.every((w) => hay.includes(w)); });
+}
 export type FieldError = { field: FieldName; msg: string };
 
 const PHONE_CHARS = /^\+?[0-9 ()\-.]+$/;
@@ -145,7 +258,13 @@ export const dateText = (ms: number): string => { const d = new Date(ms); return
 
 // The first thing wrong with a draft, for the screen to show next to its field, or null. Same rules as the backend.
 export function draftError(d: Draft, now = Date.now()): FieldError | null {
-  if (!isType(d.type)) return { field: 'type', msg: 'Choose what you want to post.' };
+  if (!isType(d.type) && d.type !== OTHER_KIND) return { field: 'type', msg: 'Choose what you want to post.' };
+  if (d.type === OTHER_KIND) {
+    const own = plainText(d.customType, LIMITS.custom + 1);
+    if (own.length < 2) return { field: 'customType', msg: own ? 'Write at least 2 characters, for example Carpool.' : 'Type what you want to post, for example Carpool.' };
+    if (d.customType.length > LIMITS.custom) return { field: 'customType', msg: `This can be at most ${LIMITS.custom} characters.` };
+    if (EMAIL_IN_TEXT.test(own) || PHONE_IN_TEXT.test(own)) return { field: 'customType', msg: 'Write only a short name, with no phone number or email address.' };
+  }
   const shape = shapeOf(d.type);
   const title = plainText(d.title, LIMITS.title + 1);
   if (title.length < LIMITS.titleMin) return { field: 'title', msg: title ? `The title needs at least ${LIMITS.titleMin} characters.` : 'Write a title.' };
@@ -167,6 +286,15 @@ export function draftError(d: Draft, now = Date.now()): FieldError | null {
     return null;
   }
   if (shape !== 'satsang' && !categoriesOf(d.type).some((c) => c.id === d.category)) return { field: 'category', msg: 'Choose a category.' };
+  // The form always asks for the name when Other is chosen; a post made before that (plain Other) can still be sent as it is.
+  if (shape !== 'satsang' && d.category === OTHER_CATEGORY && d.customCategory.trim()) {
+    const own = plainText(d.customCategory, LIMITS.custom + 1);
+    if (own.length < 2) return { field: 'customCategory', msg: 'Write at least 2 characters.' };
+    if (d.customCategory.length > LIMITS.custom) return { field: 'customCategory', msg: `The category can be at most ${LIMITS.custom} characters.` };
+    if (EMAIL_IN_TEXT.test(own) || PHONE_IN_TEXT.test(own)) return { field: 'customCategory', msg: 'Write only the name of the category, with no phone number or email address.' };
+  }
+  if (d.videoUrl.trim() && !parseVideo(d.videoUrl)) return { field: 'videoUrl', msg: 'Paste a YouTube or Vimeo link, for example https://www.youtube.com/watch?v=... Or leave it empty.' };
+  if (d.photos.length > LIMITS.photos) return { field: 'photos', msg: `You can add at most ${LIMITS.photos} photos.` };
   if (shape === 'satsang') {
     const venue = plainText(d.venue, LIMITS.venue + 1);
     if (venue.length < 3) return { field: 'venue', msg: venue ? 'The venue needs at least 3 characters.' : 'Write the venue.' };
@@ -194,18 +322,24 @@ export function draftError(d: Draft, now = Date.now()): FieldError | null {
 // The exact body sent to POST /api/kirat/posts. Nothing else is added.
 export function buildPayload(d: Draft) {
   const shape = shapeOf(d.type);
-  const words = { type: d.type, title: plainText(d.title, LIMITS.title), description: plainText(d.description, LIMITS.description, true) };
+  const words = { type: realType(d.type), title: plainText(d.title, LIMITS.title), description: plainText(d.description, LIMITS.description, true) };
   if (shape === 'ardas') return { ...words, firstName: d.anonymous ? '' : plainText(d.firstName, LIMITS.firstName), anonymous: d.anonymous === true, consent: d.consent === true };
+  // Only what the person gave: their own names, the photos and the video link are left out when empty.
+  const extra: { customType?: string; customCategory?: string; photos?: string[]; videoUrl?: string } = {};
+  if (d.type === OTHER_KIND) extra.customType = plainText(d.customType, LIMITS.custom);
+  if (shape !== 'satsang' && d.category === OTHER_CATEGORY && plainText(d.customCategory, LIMITS.custom)) extra.customCategory = plainText(d.customCategory, LIMITS.custom);
+  if (d.photos.length) extra.photos = d.photos.slice(0, LIMITS.photos);
+  if (d.videoUrl.trim()) extra.videoUrl = parseVideo(d.videoUrl) || d.videoUrl.trim();
   if (shape === 'satsang') {
     return {
       ...words, venue: plainText(d.venue, LIMITS.venue), startsOn: d.startsOn.trim(), startTime: d.startTime.trim(), city: plainText(d.city, LIMITS.city), country: plainText(d.country, LIMITS.country),
-      contactName: plainText(d.contactName, LIMITS.contactName), phone: d.phone.trim(), whatsapp: d.whatsapp.trim(), email: d.email.trim().toLowerCase(), consent: d.consent === true,
+      contactName: plainText(d.contactName, LIMITS.contactName), phone: d.phone.trim(), whatsapp: d.whatsapp.trim(), email: d.email.trim().toLowerCase(), consent: d.consent === true, ...extra,
     };
   }
   return {
-    type: d.type, title: plainText(d.title, LIMITS.title), description: plainText(d.description, LIMITS.description, true), category: d.category,
+    type: realType(d.type), title: plainText(d.title, LIMITS.title), description: plainText(d.description, LIMITS.description, true), category: d.category,
     city: plainText(d.city, LIMITS.city), country: plainText(d.country, LIMITS.country), contactName: plainText(d.contactName, LIMITS.contactName),
-    phone: d.phone.trim(), whatsapp: d.whatsapp.trim(), email: d.email.trim().toLowerCase(), consent: d.consent === true,
+    phone: d.phone.trim(), whatsapp: d.whatsapp.trim(), email: d.email.trim().toLowerCase(), consent: d.consent === true, ...extra,
   };
 }
 
@@ -264,7 +398,7 @@ export const stateText = (s: MineState): string => TEXT.mineStates[s];
 export const ownerFailText = (status: number, fallback: string): string => (status === 429 ? TEXT.mineLimited : fallback);
 // A post's words back in the form, to change them. The consent box starts empty: it is ticked again for the new words.
 export function draftFromPost(p: Post): Draft {
-  return { ...emptyDraft(p.type), title: p.title, description: p.description, category: p.category, city: p.city, country: p.country, contactName: p.contactName, phone: p.phone, whatsapp: p.whatsapp, email: p.email, venue: p.venue, startsOn: p.startsOn, startTime: p.startTime, firstName: p.firstName, anonymous: p.anonymous, consent: false };
+  return { ...emptyDraft(p.customType ? OTHER_KIND : p.type), title: p.title, description: p.description, category: p.category, city: p.city, country: p.country, contactName: p.contactName, phone: p.phone, whatsapp: p.whatsapp, email: p.email, venue: p.venue, startsOn: p.startsOn, startTime: p.startTime, firstName: p.firstName, anonymous: p.anonymous, customCategory: p.customCategory, customType: p.customType, videoUrl: p.videoUrl, photos: p.photos, consent: false };
 }
 
 // ---------- reading posts from the server ----------
@@ -272,6 +406,7 @@ export type Post = {
   id: string; type: TypeId; tab: TabId; title: string; description: string; category: string; city: string; country: string;
   contactName: string; phone: string; whatsapp: string; email: string; postedAt: number; expiresAt: number;
   venue: string; startsOn: string; startTime: string; firstName: string; anonymous: boolean;
+  customCategory: string; customType: string; photos: string[]; videoUrl: string;
 };
 const str = (v: unknown, max: number) => (typeof v === 'string' ? plainText(v, max, true) : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -285,10 +420,15 @@ export function parsePost(v: any): Post | null {
   if (v.type === 'satsang' && !startsOn) return null; // a satsang without a real date is not shown half-made
   // An ardas request has no contact, place or category, whatever the server sent: nothing but a first name is ever shown.
   const own = (x: unknown, max: number) => (v.type === 'ardas-request' ? '' : str(x, max));
+  // Photos and a video are shown only as the server sent them: real photo ids, and a link it already made plain.
+  const photos = v.type === 'ardas-request' || !Array.isArray(v.photos) ? [] : v.photos.filter((x: unknown) => typeof x === 'string' && /^[0-9a-f]{12}$/.test(x)).slice(0, LIMITS.photos) as string[];
+  const category = own(v.category, 30);
   return {
+    customCategory: category === OTHER_CATEGORY ? own(v.customCategory, LIMITS.custom) : '', customType: v.type === 'service' ? own(v.customType, LIMITS.custom) : '',
+    photos, videoUrl: v.type === 'ardas-request' ? '' : parseVideo(v.videoUrl),
     venue: str(v.venue, LIMITS.venue), startsOn, startTime: typeof v.startTime === 'string' && TIME_RE.test(v.startTime) ? v.startTime : '',
     firstName: anonymous ? '' : str(v.firstName, LIMITS.firstName), anonymous,
-    id: v.id.slice(0, 40), type: v.type, tab: tabOf(v.type), title, description: str(v.description, LIMITS.description), category: own(v.category, 30),
+    id: v.id.slice(0, 40), type: v.type, tab: tabOf(v.type), title, description: str(v.description, LIMITS.description), category,
     city: own(v.city, LIMITS.city), country: own(v.country, LIMITS.country), contactName: own(v.contactName, LIMITS.contactName),
     phone: own(v.phone, LIMITS.phone), whatsapp: own(v.whatsapp, LIMITS.phone), email: own(v.email, LIMITS.email), postedAt: num(v.postedAt), expiresAt: num(v.expiresAt),
   };
@@ -303,11 +443,19 @@ export function parseListing(j: any): Listing {
   return { items, total: num(j?.total), cities, next: Math.max(0, num(j?.offset)) + raw.length };
 }
 
-export type Filters = { tab: TabId; type?: string; category?: string; city?: string; q?: string; offset?: number; limit?: number };
+export type Filters = { tab: TabId; type?: string; category?: string; custom?: string; city?: string; q?: string; offset?: number; limit?: number };
+// The category filter is one value: a listed category's id, or "custom:" and a name someone typed (the server's category is then Other).
+export const CUSTOM_PREFIX = 'custom:';
+export const customFilter = (id: string) => `${CUSTOM_PREFIX}${id}`;
+export function filterFromCategory(value: string): { category?: string; custom?: string } {
+  if (value.startsWith(CUSTOM_PREFIX)) return { category: OTHER_CATEGORY, custom: value.slice(CUSTOM_PREFIX.length) };
+  return value ? { category: value } : {};
+}
 export function listPath(f: Filters): string {
   const q = new URLSearchParams({ tab: f.tab });
   if (f.type) q.set('type', f.type);
   if (f.category) q.set('category', f.category);
+  if (f.custom) q.set('custom', f.custom.slice(0, LIMITS.custom));
   if (f.city) q.set('city', f.city);
   const text = (f.q || '').trim().slice(0, 100);
   if (text) q.set('q', text);
@@ -349,10 +497,10 @@ export function whenText(p: Pick<Post, 'type' | 'startsOn' | 'startTime' | 'post
   return [postedText(p.postedAt, now), endsText(p.expiresAt, now)].filter(Boolean).join(' · ');
 }
 // What a post says about who and where, for the card: an ardas request has a first name or "Anonymous"; a satsang its venue.
-export function whoText(p: Pick<Post, 'type' | 'category' | 'city' | 'country' | 'venue' | 'firstName' | 'anonymous'>): string {
+export function whoText(p: Pick<Post, 'type' | 'category' | 'city' | 'country' | 'venue' | 'firstName' | 'anonymous'> & { customCategory?: string }): string {
   if (p.type === 'ardas-request') return p.anonymous || !p.firstName ? 'Anonymous' : p.firstName;
   if (p.type === 'satsang') return [p.venue, placeText(p)].filter(Boolean).join(' · ');
-  return [categoryLabel(p.category, p.type), placeText(p)].filter(Boolean).join(' · ');
+  return [categoryText(p), placeText(p)].filter(Boolean).join(' · ');
 }
 
 // The ways to reach the author, only those given. Each one is copied, never dialled or opened: Sangat Saathi does not open
@@ -368,9 +516,10 @@ export function contactRows(p: Pick<Post, 'phone' | 'whatsapp' | 'email'>): { ki
 
 // The words shared from a post (the contact is what its author agreed to show everyone).
 export function shareMessage(p: Post): string {
-  const head = p.type === 'ardas-request' ? `${typeLabel(p.type)} · ${whoText(p)}` : p.type === 'satsang' ? `${typeLabel(p.type)} · ${satsangWhen(p)} · ${whoText(p)}` : `${typeLabel(p.type)} · ${categoryLabel(p.category, p.type)} · ${placeText(p)}`;
+  const head = p.type === 'ardas-request' ? `${typeLabel(p.type)} · ${whoText(p)}` : p.type === 'satsang' ? `${typeLabel(p.type)} · ${satsangWhen(p)} · ${whoText(p)}` : `${kindLabel(p)} · ${categoryText(p)} · ${placeText(p)}`;
   const lines = [p.title, head, '', p.description, ''];
   for (const r of contactRows(p)) lines.push(`${r.label}: ${r.value}`);
+  if (p.videoUrl) lines.push(`Video: ${p.videoUrl}`);
   lines.push('', 'Shared from Kirat in Sangat Saathi');
   return lines.join('\n').replace(/\n{3,}/g, '\n\n');
 }
@@ -491,4 +640,44 @@ export const TEXT = {
   reportChoose: 'Choose why you are reporting this post.',
   safety: 'Sangat Saathi does not check the people or businesses here. Meet in a public place, and never send money before you are sure.',
   copyFailed: 'It could not be copied. You can select the text above and copy it yourself.',
+  // The searchable lists (one line that opens a list, like a city picker)
+  pickerSearch: 'Search this list',
+  pickerHint: 'Opens a list you can search',
+  pickerNone: 'Nothing in the list matches.',
+  pickerClose: 'Close',
+  pickerChoose: 'Choose',
+  otherLabel: 'Other',
+  otherUse: (s: string) => `Use "${s}"`,
+  otherTypeKind: 'Type what you want to post',
+  otherKindHint: 'For example: Carpool, Rental room, Lost and found.',
+  otherTypeCategory: 'Type your own category',
+  otherCategoryHint: 'For example: Bee keeping, Pottery, Translation.',
+  otherSave: 'Save',
+  otherRemembered: 'It is kept on this phone and offered next time. Others see it after your post is approved.',
+  otherBack: 'Back to the list',
+  kindLine: 'I want to post',
+  categoryLine: 'Category',
+  cityLine: 'City',
+  yourOwn: (s: string) => `${s} (your own)`,
+  // Photos and a video link
+  photosHeading: 'Photos (optional)',
+  photosNote: 'Up to 4 pictures (JPEG, PNG or WebP, at most 3 MB each). They are shown only once your post is approved. Where a picture was taken is removed.',
+  photoAdd: 'Add a photo',
+  photoAddMore: 'Add another photo',
+  photoRemove: 'Remove photo',
+  photoRemoveN: (n: number) => `Remove photo ${n}`,
+  photoN: (n: number) => `Photo ${n}`,
+  photoUploading: 'Adding the photo…',
+  photoBadType: 'Choose a JPEG, PNG or WebP picture.',
+  photoTooBig: 'That photo is larger than 3 MB. Choose a smaller one.',
+  photoFailed: 'The photo could not be added. Please check your connection and try again.',
+  photoDenied: 'Sangat Saathi needs your permission to choose a photo. You can allow it in your phone settings.',
+  photoLimit: 'You can add at most 4 photos.',
+  photoMissing: 'This photo is waiting for approval.',
+  videoLabel: 'Video link (optional)',
+  videoHint: 'A YouTube or Vimeo link. It opens inside the app.',
+  videoTitle: 'Video',
+  videoWatch: 'Watch the video',
+  videoCopy: 'Copy video link',
+  videoCopied: 'The video link is copied.',
 } as const;
