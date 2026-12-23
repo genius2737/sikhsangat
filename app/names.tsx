@@ -25,8 +25,7 @@ import { FeatureGate } from '@/page/WayOn';
 
 // Behind feat_names, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function NamesGated() {
-  const ct = useChrome();
-  return <FeatureGate flag="names" title={ct('Baby names')}><Names /></FeatureGate>;
+  return <FeatureGate flag="names" title="Baby names"><Names /></FeatureGate>;
 }
 
 function Names() {

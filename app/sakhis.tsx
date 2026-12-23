@@ -22,8 +22,7 @@ import { FeatureGate } from '@/page/WayOn';
 
 // Behind feat_sakhis, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function SakhisGated() {
-  const ct = useChrome();
-  return <FeatureGate flag="sakhis" title={ct('Sakhis')}><Sakhis /></FeatureGate>;
+  return <FeatureGate flag="sakhis" title="Sakhis"><Sakhis /></FeatureGate>;
 }
 
 function Sakhis() {

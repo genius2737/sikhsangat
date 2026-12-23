@@ -56,8 +56,7 @@ function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }
 
 // Behind feat_sakhis, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function SakhiGated() {
-  const ct = useChrome();
-  return <FeatureGate flag="sakhis" title={ct('Sakhi')}><Sakhi /></FeatureGate>;
+  return <FeatureGate flag="sakhis" title="Sakhi"><Sakhi /></FeatureGate>;
 }
 
 function Sakhi() {

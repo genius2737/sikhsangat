@@ -61,8 +61,7 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
 
 // Behind feat_gurus, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function GuruGated() {
-  const ct = useChrome();
-  return <FeatureGate flag="gurus" title={ct('The Gurus')}><Guru /></FeatureGate>;
+  return <FeatureGate flag="gurus" title="The Gurus"><Guru /></FeatureGate>;
 }
 
 function Guru() {

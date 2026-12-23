@@ -66,7 +66,8 @@ test('the switch: on by default in the app and the server since 19 Dec 2026 (own
   const home = read('app/learn/index.tsx');
   assert.match(home, /const lead = path\.lead/);
   assert.match(home, /!\(path\.on && path\.started\)/, 'a learner who has passed steps is not called new');
-  assert.match(home, /Continue: Level \$\{state\.reached\}/, 'the old home is still there with the switch off');
+  // The old home's button, now through ct() (feat_chrome_i18n): 'Continue: Level {n}' with n = state.reached.
+  assert.match(home, /Continue: Level \{n\}', \{ n: state\.reached \}/, 'the old home is still there with the switch off');
   const step = read('app/learn/step.tsx');
   assert.match(step, /speech\.checked && !speech\.available/, 'the no-voice note waits until the phone has answered');
   assert.match(step, /recorded \? <SpeakRow sound=\{sound\}/, "the course plays the owner's approved recordings first, labelled, when Gurmukhi sound is on");

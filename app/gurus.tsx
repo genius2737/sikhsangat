@@ -19,8 +19,7 @@ import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
 
 // Behind feat_gurus, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function GurusGated() {
-  const ct = useChrome();
-  return <FeatureGate flag="gurus" title={ct('The Gurus')}><Gurus /></FeatureGate>;
+  return <FeatureGate flag="gurus" title="The Gurus"><Gurus /></FeatureGate>;
 }
 
 function Gurus() {
