@@ -214,6 +214,18 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const [finding, setFinding] = useState(false);
   const [found, setFound] = useState(-1);
   useEffect(() => { setFinding(false); setFound(-1); }, [id]);
+  // Back (Android) and Escape (web) close the Find panel first, as they close the reading options: before, Back left the
+  // reader (or the Guru Granth Sahib Ang) with the panel still open.
+  useEffect(() => {
+    if (!finding) return;
+    if (Platform.OS === 'web') {
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setFinding(false); };
+      window.addEventListener('keydown', key);
+      return () => window.removeEventListener('keydown', key);
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setFinding(false); return true; });
+    return () => sub.remove();
+  }, [finding]);
   const goToLine = (i: number) => {
     setFinding(false);
     setAuto(false);
