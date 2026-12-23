@@ -8,7 +8,9 @@ import { Button, MIN_TOUCH, P, Pill, radius, Row, Screen, type, useTheme } from 
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { CATEGORIES, MAX_CONTACT, MAX_TEXT, SCREENS, TEXT, buildPayload, draftError, languageCode, screenName, type Draft } from '@/feedback/logic';
+import { CATEGORIES, MAX_CONTACT, MAX_TEXT, buildPayload, draftError, languageCode, screenName, type Draft } from '@/feedback/logic';
+import { draftErrorText } from '@/feedback/strings';
+import { useFeedbackText } from '@/feedback/useFeedbackText';
 import { HomeButton } from '@/page/WayOn';
 
 // Send feedback (feat_feedback, off by default). Opened from More or the small link on each main screen.
@@ -18,6 +20,7 @@ const deviceLocale = () => { try { return Intl.DateTimeFormat().resolvedOptions(
 
 export default function Feedback() {
   const t = useTheme();
+  const TEXT = useFeedbackText(); // the words in the app language (English until feat_chrome_i18n is on)
   const { on } = useContent();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const [draft, setDraft] = useState<Draft>({ category: '', text: '', contact: '' });
@@ -40,7 +43,7 @@ export default function Feedback() {
         <Divider />
         <Row style={{ justifyContent: 'center' }}>
           <Button title={TEXT.again} tone="ghost" onPress={() => { setDraft({ category: '', text: '', contact: '' }); setState('idle'); }} />
-          {router.canGoBack() ? <Button title="Done" onPress={() => router.back()} /> : null}
+          {router.canGoBack() ? <Button title={TEXT.done} onPress={() => router.back()} /> : null}
         </Row>
       </Screen>
     );
@@ -49,7 +52,7 @@ export default function Feedback() {
   const set = (k: keyof Draft) => (v: string) => { setDraft((d) => ({ ...d, [k]: v })); if (error?.field === k) setError(null); };
   const send = async () => {
     const e = draftError(draft);
-    if (e) { setError(e); return; }
+    if (e) { setError({ field: e.field, msg: draftErrorText(e, draft, TEXT, { text: MAX_TEXT, contact: MAX_CONTACT }) }); return; }
     setError(null); setState('sending');
     try {
       const ctl = new AbortController();
@@ -78,7 +81,7 @@ export default function Feedback() {
 
       <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.category}</Text>
       <Row gap={8}>
-        {CATEGORIES.map((c) => <Pill key={c.id} label={c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
+        {CATEGORIES.map((c) => <Pill key={c.id} label={TEXT.categories[c.id] ?? c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
       </Row>
       {fieldError('category')}
 
@@ -112,7 +115,7 @@ export default function Feedback() {
       <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.contactHint}</Text>
       {fieldError('contact')}
 
-      <Text style={[type.small, { color: t.sub, marginTop: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}>{TEXT.privacy(SCREENS[screen], version, language)}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}>{TEXT.privacy(TEXT.screens[screen], version, language)}</Text>
 
       {fieldError('form')}
       <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

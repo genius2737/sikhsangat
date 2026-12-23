@@ -6,10 +6,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { MIN_TOUCH, type, useTheme } from '@/ui';
-import { TEXT } from './logic';
+import { useFeedbackText } from './useFeedbackText';
 
 export function FeedbackLink({ screen, onNavy, style }: { screen: string; onNavy?: boolean; style?: ViewStyle }) {
   const t = useTheme();
+  const TEXT = useFeedbackText();
   const { on } = useContent();
   if (!on('feedback') || !API_URL) return null;
   const color = onNavy ? t.onNavySub : t.sub;

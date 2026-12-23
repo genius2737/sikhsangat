@@ -25,6 +25,7 @@ Written 24 Dec 2026 by hand (not by the audit script). Every line below is a DRA
 | src/familytree/logic.ts `TERMS[...].hi` | Hindi relation names (about 75): पिता जी, ताऊ जी, चाचा जी, बुआ जी, मौसा जी, भाभी, जेठानी, समधी and the rest | The Punjabi names there were already waiting for a check; the Hindi ones are new. Two to look at first: D.S / D.D (daughter's son and daughter) are नाती / नातिन; W.B.W (wife's brother's wife) is सलहज. |
 | src/familytree/logic.ts `PATH_WORDS`, `OF`, `HALF` | The path for a relation with no single name, for example "ਪਿਤਾ ਦੇ ਭਰਾ ਦਾ ਪੁੱਤਰ" and "पिता के भाई का बेटा" | The ਦਾ/ਦੀ/ਦੇ and का/की/के agreement with the next word, and ਮਤਰੇਆ/ਮਤਰੇਈ, सौतेला/सौतेली for half relations. |
 | src/familytree/logic.ts `printHtml` (words passed from `printWords` in strings.ts) | The printed page: Born, Died, Generation n, Children of, Not linked yet, n people, made-with line | Reads well on paper. |
+| src/feedback/strings.ts `PA` and `HI` | Send feedback screen and the small link on each main screen: intro, the five category names (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), the privacy note, thanks, errors, and the 12 screen names used in the privacy note | The privacy note must still say exactly what is sent and what is not. What is sent (category id, screen id, version, language) is the same in every language. |
 
  or still English (110)
 
