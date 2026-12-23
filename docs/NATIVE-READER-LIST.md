@@ -154,7 +154,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (978)
+## B. English written straight into a screen, with no Punjabi or Hindi (909)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -162,21 +162,21 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/familytree/person.tsx:76 | accessibilityLabel | ${S.unlink} ${nameOf(x)} |
-| app/familytree/person.tsx:153 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
-| app/familytree/tree.tsx:93 | text | Promise |
+| app/familytree/person.tsx:78 | accessibilityLabel | ${S.unlink} ${nameOf(x)} |
+| app/familytree/person.tsx:155 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
+| app/familytree/tree.tsx:95 | text | Promise |
 
-### Gurbani reading (81)
+### Gurbani reading (83)
 
 | Where | Kind | English |
 |---|---|---|
-| app/bani/[id].tsx:20 | text | Promise |
+| app/bani/[id].tsx:23 | text | Promise |
 | app/daily-hukamnama.tsx:212 | accessibilityLabel | ${playLabel('hukamnama')}: Hukamnama audio from SGPC |
 | app/daily-hukamnama.tsx:213 | accessibilityLabel | ${playLabel('katha')}: Katha audio from SGPC |
 | app/daily-hukamnama.tsx:216 | accessibilityLabel | ${barTr(isSaved ? 'barSaved' : 'barSave', lang)}: Hukamnama, ${dayLabel(day.date)} |
 | app/daily-hukamnama.tsx:294 | label | ${x.date}${x.ang ? ' · ' + x.ang : ''} |
 | app/daily-hukamnama.tsx:295 | accessibilityLabel | ${dayLabel(x.date)}${x.ang ? |
-| app/granths/banis.tsx:59 | detail | ${f.banis.length}${DEBUG && f.needsReview ? |
+| app/granths/banis.tsx:61 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
 | app/hukamnama.tsx:25 | title | Hukamnama |
 | app/pothi/gutka.tsx:46 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:47 | label | ${S.moveDown}: ${l.name} |
@@ -191,16 +191,17 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sangrand.tsx:50 | text | Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB. |
 | app/sangrand.tsx:56 | title | Sangrand |
 | app/sangrand.tsx:59 | title | Sangrand |
-| app/sggs.tsx:35 | title | Guru Granth Sahib |
-| app/sggs.tsx:77 | title | Ang ${ang} |
-| app/sggs.tsx:82 | accessibilityLabel | Search and index |
-| app/sggs.tsx:116 | title | Guru Granth Sahib |
-| app/sggs.tsx:144 | title | Go to an Ang |
-| app/sggs.tsx:147 | title | Search by first letters |
-| app/sggs.tsx:150 | title | Bookmarked Angs |
-| app/sggs.tsx:152 | label | Ang ${n} |
-| app/sggs.tsx:154 | text | Tap Save while reading an Ang to bookmark it. |
-| app/sggs.tsx:157 | text | Text courtesy of BaniDB (banidb.com). |
+| app/sggs.tsx:36 | title | Guru Granth Sahib |
+| app/sggs.tsx:79 | title | Ang ${ang} |
+| app/sggs.tsx:84 | accessibilityLabel | Search and index |
+| app/sggs.tsx:118 | title | Guru Granth Sahib |
+| app/sggs.tsx:149 | title | Find a shabad |
+| app/sggs.tsx:154 | title | Go to an Ang |
+| app/sggs.tsx:157 | title | Search by first letters |
+| app/sggs.tsx:162 | title | Bookmarked Angs |
+| app/sggs.tsx:164 | label | Ang ${n} |
+| app/sggs.tsx:166 | text | Tap Save while reading an Ang to bookmark it. |
+| app/sggs.tsx:169 | text | Text courtesy of BaniDB (banidb.com). |
 | app/vyakhya/index.tsx:43 | detail | ${topic.detail} · ${none && filtered ? 'None for these filters' : countLabel(c)} |
 | app/vyakhya/index.tsx:66 | accessibilityLabel | All languages |
 | app/vyakhya/index.tsx:67 | accessibilityLabel | Language: ${LANGUAGE_LABEL[l]} |
@@ -212,15 +213,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/vyakhya/topic.tsx:46 | accessibilityLabel | Language: ${LANGUAGE_LABEL[l]} |
 | src/pothi/components.tsx:38 | accessibilityLabel | ${line \|\| r.first}. ${where} |
 | src/pothi/PlayAlong.tsx:96 | label | ${artistName(x.artist)} · ${x.title} |
-| src/Reader.tsx:86 | text | Promise |
-| src/Reader.tsx:344 | alert | Could not make the picture. |
-| src/Reader.tsx:352 | alert | Verse |
-| src/Reader.tsx:490 | label | ${along.paceLabel}: ${along.paceName(p)} |
-| src/Reader.tsx:498 | accessibilityLabel | Smaller text, now ${s.fontSize} |
-| src/Reader.tsx:499 | accessibilityLabel | Larger text, now ${s.fontSize} |
-| src/Reader.tsx:509 | accessibilityLabel | Hindi transliteration (Devanagari) |
-| src/Reader.tsx:515 | accessibilityLabel | Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change. |
-| src/Reader.tsx:604 | accessibilityHint | Long press to copy this verse |
+| src/Reader.tsx:90 | text | Promise |
+| src/Reader.tsx:376 | alert | Could not make the picture. |
+| src/Reader.tsx:384 | alert | Verse |
+| src/Reader.tsx:524 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:532 | accessibilityLabel | Smaller text, now ${s.fontSize} |
+| src/Reader.tsx:533 | accessibilityLabel | Larger text, now ${s.fontSize} |
+| src/Reader.tsx:543 | accessibilityLabel | Hindi transliteration (Devanagari) |
+| src/Reader.tsx:549 | accessibilityLabel | Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change. |
+| src/Reader.tsx:641 | accessibilityHint | Long press to copy this verse |
 | src/reader/FindPanel.tsx:17 | placeholder | Find in this text |
 | src/reader/FindPanel.tsx:24 | accessibilityLabel | Go to line ${i + 1}: ${verses[i].translit \|\| verses[i].gurmukhi} |
 | src/reader/PolishSectionsPane.tsx:35 | accessibilityLabel | Close |
@@ -242,15 +243,16 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/sggs/Search.tsx:108 | accessibilityLabel | ${h.gurmukhi}. Ang ${h.ang ?? 'unknown'}. Opens that Ang. |
 | src/sggs/Search.tsx:122 | text | Could not load more. Check your connection. |
 | src/sggs/Search.tsx:123 | title | Show more |
-| src/sources/components.tsx:63 | text | Promise |
-| src/sources/components.tsx:78 | body | Loading… |
-| src/sources/components.tsx:178 | accessibilityLabel | Clear |
-| src/vyakhya/Panel.tsx:96 | label | See all vyakhya |
-| src/vyakhya/Panel.tsx:127 | accessibilityLabel | Speaker: ${x.speaker}, from ${x.source} |
-| src/vyakhya/Panel.tsx:143 | accessibilityLabel | ${now && listen.phase === 'playing' ? 'Pause' : 'Play'} ${it.title}, ${creditLine(it)}${left ? |
-| src/vyakhya/Panel.tsx:159 | label | Off |
-| src/vyakhya/Panel.tsx:160 | label | ${m} min |
-| src/vyakhya/Panel.tsx:191 | label | ${TEXT.readWritten} · ${creditLine(it)} |
+| src/sggs/ShabadSearch.tsx:76 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
+| src/sources/components.tsx:72 | text | Promise |
+| src/sources/components.tsx:87 | body | Loading… |
+| src/sources/components.tsx:188 | accessibilityLabel | Clear |
+| src/vyakhya/Panel.tsx:98 | label | See all vyakhya |
+| src/vyakhya/Panel.tsx:129 | accessibilityLabel | Speaker: ${x.speaker}, from ${x.source} |
+| src/vyakhya/Panel.tsx:145 | accessibilityLabel | ${now && listen.phase === 'playing' ? 'Pause' : 'Play'} ${it.title}, ${creditLine(it)}${left ? |
+| src/vyakhya/Panel.tsx:161 | label | Off |
+| src/vyakhya/Panel.tsx:162 | label | ${m} min |
+| src/vyakhya/Panel.tsx:193 | label | ${TEXT.readWritten} · ${creditLine(it)} |
 
 ### Learn Gurmukhi / Punjabi (193)
 
@@ -278,39 +280,39 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/learn/course.tsx:98 | title | Clear steps |
 | app/learn/course.tsx:99 | title | Keep them |
 | app/learn/course.tsx:104 | text | Clear my step-by-step progress |
-| app/learn/index.tsx:55 | text | Who is learning? |
-| app/learn/index.tsx:56 | text | The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time. |
-| app/learn/index.tsx:58 | text | Or start with the letters |
-| app/learn/index.tsx:79 | text | Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part. |
-| app/learn/index.tsx:84 | title | See all the steps |
-| app/learn/index.tsx:85 | title | Practise: Level ${state.reached}, ${LEVELS[state.reached - 1].title} |
-| app/learn/index.tsx:99 | title | Continue: Level ${state.reached} |
-| app/learn/index.tsx:114 | text | Already read some Gurmukhi? |
-| app/learn/index.tsx:115 | text | A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are. |
-| app/learn/index.tsx:117 | title | Take the short check |
-| app/learn/index.tsx:122 | text | New here? |
-| app/learn/index.tsx:123 | text | Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open. |
-| app/learn/index.tsx:125 | title | Take the short check |
-| app/learn/index.tsx:126 | title | Start at Level 1 |
-| app/learn/index.tsx:132 | text | Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before. |
-| app/learn/index.tsx:147 | label | Level ${l.n}, ${l.title}. ${open ? |
-| app/learn/index.tsx:156 | text | Games |
-| app/learn/index.tsx:157 | text | Every game changes by itself: harder when you do well, easier when it is tricky. |
-| app/learn/index.tsx:163 | text | Settings |
-| app/learn/index.tsx:165 | accessibilityLabel | Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'} |
-| app/learn/index.tsx:167 | text | Learner |
-| app/learn/index.tsx:173 | label | Easy mode |
-| app/learn/index.tsx:173 | detail | Fewer bubbles, and a hint after the first try |
-| app/learn/index.tsx:174 | label | Calm motion |
-| app/learn/index.tsx:174 | detail | Bubbles stay still (also on when your phone asks for reduced motion) |
-| app/learn/index.tsx:175 | label | Stopwatch |
-| app/learn/index.tsx:175 | detail | Shows how long a round takes. Nothing ever runs out. |
-| app/learn/index.tsx:177 | accessibilityLabel | Record the letters. For the person the owner chose; needs a recorder code. |
-| app/learn/index.tsx:178 | text | Record the letters |
-| app/learn/index.tsx:179 | text | For the person the owner chose to record the sounds (needs a recorder code) |
-| app/learn/index.tsx:189 | title | Clear progress |
-| app/learn/index.tsx:190 | title | Keep it |
-| app/learn/index.tsx:195 | text | Clear my progress |
+| app/learn/index.tsx:61 | text | Who is learning? |
+| app/learn/index.tsx:62 | text | The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time. |
+| app/learn/index.tsx:64 | text | Or start with the letters |
+| app/learn/index.tsx:85 | text | Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part. |
+| app/learn/index.tsx:90 | title | See all the steps |
+| app/learn/index.tsx:91 | title | Practise: Level ${state.reached}, ${LEVELS[state.reached - 1].title} |
+| app/learn/index.tsx:105 | title | Continue: Level ${state.reached} |
+| app/learn/index.tsx:120 | text | Already read some Gurmukhi? |
+| app/learn/index.tsx:121 | text | A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are. |
+| app/learn/index.tsx:123 | title | Take the short check |
+| app/learn/index.tsx:128 | text | New here? |
+| app/learn/index.tsx:129 | text | Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open. |
+| app/learn/index.tsx:131 | title | Take the short check |
+| app/learn/index.tsx:132 | title | Start at Level 1 |
+| app/learn/index.tsx:138 | text | Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before. |
+| app/learn/index.tsx:153 | label | Level ${l.n}, ${l.title}. ${open ? |
+| app/learn/index.tsx:162 | text | Games |
+| app/learn/index.tsx:163 | text | Every game changes by itself: harder when you do well, easier when it is tricky. |
+| app/learn/index.tsx:170 | text | Settings |
+| app/learn/index.tsx:172 | accessibilityLabel | Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'} |
+| app/learn/index.tsx:174 | text | Learner |
+| app/learn/index.tsx:180 | label | Easy mode |
+| app/learn/index.tsx:180 | detail | Fewer bubbles, and a hint after the first try |
+| app/learn/index.tsx:181 | label | Calm motion |
+| app/learn/index.tsx:181 | detail | Bubbles stay still (also on when your phone asks for reduced motion) |
+| app/learn/index.tsx:182 | label | Stopwatch |
+| app/learn/index.tsx:182 | detail | Shows how long a round takes. Nothing ever runs out. |
+| app/learn/index.tsx:184 | accessibilityLabel | Record the letters. For the person the owner chose; needs a recorder code. |
+| app/learn/index.tsx:185 | text | Record the letters |
+| app/learn/index.tsx:186 | text | For the person the owner chose to record the sounds (needs a recorder code) |
+| app/learn/index.tsx:196 | title | Clear progress |
+| app/learn/index.tsx:197 | title | Keep it |
+| app/learn/index.tsx:202 | text | Clear my progress |
 | app/learn/letters.tsx:44 | title | Share picture |
 | app/learn/letters.tsx:44 | title | Alphabet and sounds |
 | app/learn/letters.tsx:46 | label | Letters |
@@ -379,7 +381,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/learn/record.tsx:109 | label | Not recorded yet |
 | app/learn/record.tsx:109 | label | All |
 | app/learn/record.tsx:113 | accessibilityLabel | ${i.name \|\| i.text}. ${statusLabel(i)} |
-| app/learn/record.tsx:174 | title | Hear it now (${src.kind === 'recording' ? 'the course's recording' : 'computer voice'}) |
+| app/learn/record.tsx:174 | title | Hear it now (${src.kind === 'recording' ? 'the course's recording' : src.kind === 'hindi' ? 'Hindi computer voice' : 'computer voice'}) |
 | app/learn/record.tsx:177 | text | This device cannot record here. On a computer, use a browser with a microphone and allow it when asked. |
 | app/learn/record.tsx:180 | text | The microphone was not allowed. Allow it in the phone's or browser's settings, then try again. |
 | app/learn/record.tsx:181 | text | No voice was heard. Check that the microphone is on, then record again. |
@@ -450,52 +452,24 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/learn/games.tsx:450 | title | Next |
 | src/learn/screens.tsx:18 | body | Learn Gurmukhi / Punjabi is not switched on yet. |
 
-### Learn Harmonium (another worker's part: listed only) (178)
+### Learn Harmonium (another worker's part: listed only) (150)
 
 | Where | Kind | English |
 |---|---|---|
-| app/harmonium/glossary.tsx:28 | title | Words in plain English |
-| app/harmonium/glossary.tsx:29 | text | Every music word used in Start here, in the order you meet it. |
-| app/harmonium/glossary.tsx:40 | text | The seven notes |
-| app/harmonium/index.tsx:37 | title | Learn Harmonium |
-| app/harmonium/index.tsx:43 | title | Learn Harmonium |
-| app/harmonium/index.tsx:45 | text | Who is learning? |
-| app/harmonium/index.tsx:46 | text | The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is saved on this phone only, shared with Learn Gurmukhi / Punjabi, and you can change it any time. |
-| app/harmonium/index.tsx:59 | title | Learn Harmonium |
-| app/harmonium/index.tsx:74 | title | Play the harmonium |
-| app/harmonium/index.tsx:78 | text | Start here |
-| app/harmonium/index.tsx:79 | text | No music knowledge needed. Short numbered steps, one at a time: read, listen, then try. Each step opens when the one before it is done. |
-| app/harmonium/index.tsx:89 | accessibilityLabel | Chapter done |
-| app/harmonium/index.tsx:98 | label | Step ${i + 1}, ${st.title}. ${done ? 'Done.' : open ? 'Open.' : 'Locked: opens after the step before it.'} |
-| app/harmonium/index.tsx:103 | accessibilityLabel | Extra practice for ${c.code}: ${practice} pieces |
-| app/harmonium/index.tsx:115 | text | Shabads |
-| app/harmonium/index.tsx:117 | title | Open the shabads |
-| app/harmonium/index.tsx:121 | text | What comes next: shabads |
-| app/harmonium/index.tsx:128 | text | Practice |
-| app/harmonium/index.tsx:130 | title | Play freely |
-| app/harmonium/index.tsx:130 | detail | Keys, drone, metronome and recording |
-| app/harmonium/index.tsx:132 | title | Notation key |
-| app/harmonium/index.tsx:132 | detail | How sargam is written here |
-| app/harmonium/index.tsx:133 | title | Words |
-| app/harmonium/index.tsx:133 | detail | Every music word in plain English |
-| app/harmonium/index.tsx:134 | title | Practice what I missed |
-| app/harmonium/index.tsx:137 | text | Settings |
-| app/harmonium/index.tsx:139 | accessibilityLabel | Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'} |
-| app/harmonium/index.tsx:141 | text | Learner |
-| app/harmonium/index.tsx:150 | text | Clear all Learn Harmonium progress on this phone? Start here goes back to step 1. Your recordings and settings are kept. |
-| app/harmonium/index.tsx:152 | title | Clear progress |
-| app/harmonium/index.tsx:153 | title | Keep it |
-| app/harmonium/index.tsx:158 | text | Clear my progress |
-| app/harmonium/instrument.tsx:101 | title | Harmonium |
-| app/harmonium/instrument.tsx:109 | text | Record (on this phone only) |
-| app/harmonium/instrument.tsx:111 | text | Records the keys you press and their timing, not the microphone. Recordings stay on this phone and are never uploaded. Delete them any time. |
-| app/harmonium/instrument.tsx:115 | title | Stop and save |
-| app/harmonium/instrument.tsx:128 | accessibilityLabel | ${playing === r.id ? 'Stop' : 'Play'} ${r.name} |
-| app/harmonium/instrument.tsx:129 | label | Delete |
-| app/harmonium/instrument.tsx:129 | accessibilityLabel | Delete ${r.name} |
-| app/harmonium/instrument.tsx:136 | title | Delete |
-| app/harmonium/instrument.tsx:137 | title | Keep |
-| app/harmonium/instrument.tsx:143 | text | Delete all recordings |
+| app/harmonium/glossary.tsx:30 | title | Words in plain English |
+| app/harmonium/glossary.tsx:31 | text | Every music word used in Start here, in the order you meet it. |
+| app/harmonium/glossary.tsx:42 | text | The seven notes |
+| app/harmonium/index.tsx:153 | title | Try again |
+| app/harmonium/instrument.tsx:102 | title | Harmonium |
+| app/harmonium/instrument.tsx:111 | text | Record (on this phone only) |
+| app/harmonium/instrument.tsx:113 | text | Records the keys you press and their timing, not the microphone. Recordings stay on this phone and are never uploaded. Delete them any time. |
+| app/harmonium/instrument.tsx:117 | title | Stop and save |
+| app/harmonium/instrument.tsx:130 | accessibilityLabel | ${playing === r.id ? 'Stop' : 'Play'} ${r.name} |
+| app/harmonium/instrument.tsx:131 | label | Delete |
+| app/harmonium/instrument.tsx:131 | accessibilityLabel | Delete ${r.name} |
+| app/harmonium/instrument.tsx:138 | title | Delete |
+| app/harmonium/instrument.tsx:139 | title | Keep |
+| app/harmonium/instrument.tsx:145 | text | Delete all recordings |
 | app/harmonium/key.tsx:24 | title | Notation key |
 | app/harmonium/key.tsx:25 | text | This is the simple way sargam is written in Sangat Saathi. On the keys and in the lessons, komal notes are underlined, tivra Ma has a small line above, and a dot above or below a note means the high or low octave. |
 | app/harmonium/key.tsx:26 | text | Signs |
@@ -503,15 +477,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/harmonium/key.tsx:36 | text | The twelve notes from Sa |
 | app/harmonium/key.tsx:48 | text | Example |
 | app/harmonium/key.tsx:52 | text | Sa, Re, Ga held for two beats, Ma for two beats, Pa, a rest, low Ni, Sa and high Sa. |
-| app/harmonium/lesson.tsx:27 | body | This lesson is not available. |
-| app/harmonium/lesson.tsx:27 | title | Lesson |
-| app/harmonium/lesson.tsx:31 | body | This practice opens when you reach ${lesson.code} in Start here. Earlier chapters always stay open. |
-| app/harmonium/lesson.tsx:51 | text | Three chords to try |
-| app/harmonium/lesson.tsx:58 | text | Open the notation key |
-| app/harmonium/lesson.tsx:61 | title | Play freely and record |
-| app/harmonium/lesson.tsx:72 | text | Extra practice |
-| app/harmonium/lesson.tsx:79 | title | Start here: step ${COURSE.indexOf(resume) + 1}, ${resume.title} |
-| app/harmonium/lesson.tsx:98 | label | ${p.title}. ${p.kind === 'melody' ? (more ? 'Practice melody' : 'Tune') : 'Exercise'}. ${ps?.passed ? 'Played through.' : 'Not played yet.'} |
+| app/harmonium/lesson.tsx:30 | body | This lesson is not available. |
+| app/harmonium/lesson.tsx:30 | title | Lesson |
+| app/harmonium/lesson.tsx:35 | body | This practice opens when you reach ${cn} in Start here. Earlier chapters always stay open. |
+| app/harmonium/lesson.tsx:55 | text | Three chords to try |
+| app/harmonium/lesson.tsx:62 | text | Open the notation key |
+| app/harmonium/lesson.tsx:65 | title | Play freely and record |
+| app/harmonium/lesson.tsx:76 | text | Extra practice |
+| app/harmonium/lesson.tsx:83 | title | Start here: step ${COURSE.indexOf(resume) + 1}, ${resume.title} |
+| app/harmonium/lesson.tsx:102 | label | ${p.title}. ${p.kind === 'melody' ? (more ? 'Practice melody' : 'Tune') : 'Exercise'}. ${ps?.passed ? 'Played through.' : 'Not played yet.'} |
 | app/harmonium/missed.tsx:60 | title | Practice what I missed |
 | app/harmonium/missed.tsx:61 | text | Practice what I missed |
 | app/harmonium/missed.tsx:62 | text | Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list. |
@@ -530,16 +504,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/harmonium/missed.tsx:119 | title | Practise again |
 | app/harmonium/missed.tsx:120 | title | Back to the list |
 | app/harmonium/missed.tsx:130 | title | Stop |
-| app/harmonium/play.tsx:33 | title | Practice |
-| app/harmonium/play.tsx:34 | body | Opening the shabad |
-| app/harmonium/play.tsx:34 | body | This piece is not available. |
-| app/harmonium/play.tsx:132 | label | Listen |
-| app/harmonium/play.tsx:132 | label | Waiting |
-| app/harmonium/play.tsx:132 | label | Slow |
-| app/harmonium/play.tsx:147 | accessibilityLabel | ${md.label} mode |
-| app/harmonium/play.tsx:165 | title | Play again |
-| app/harmonium/play.tsx:166 | title | Back to ${lesson.code} |
-| app/harmonium/play.tsx:167 | title | Back to the shabad |
+| app/harmonium/play.tsx:39 | title | Practice |
+| app/harmonium/play.tsx:40 | body | Opening the shabad |
+| app/harmonium/play.tsx:40 | body | This piece is not available. |
+| app/harmonium/play.tsx:165 | label | Listen |
+| app/harmonium/play.tsx:165 | label | Waiting |
+| app/harmonium/play.tsx:165 | label | Slow |
+| app/harmonium/play.tsx:216 | title | Play again |
+| app/harmonium/play.tsx:217 | title | Back to ${chapterName(lesson.code, hideDev)} |
+| app/harmonium/play.tsx:218 | title | Back to the shabad |
 | app/harmonium/practice.tsx:14 | title | Tunes |
 | app/harmonium/practice.tsx:15 | title | Alankars |
 | app/harmonium/practice.tsx:16 | title | Fingers and scales |
@@ -569,38 +542,38 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/harmonium/shabads.tsx:29 | title | Shabads |
 | app/harmonium/shabads.tsx:30 | body | Shabads in Learn Harmonium are not switched on. |
 | app/harmonium/shabads.tsx:31 | body | Looking for shabads with notes |
-| app/harmonium/shabads.tsx:44 | text | Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys. |
-| app/harmonium/shabads.tsx:45 | text | The app worked these notes out from the ragi's singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it. |
-| app/harmonium/shabads.tsx:46 | text | Offline: showing the shabads saved on this phone. Hearing the ragi needs the internet. |
-| app/harmonium/shabads.tsx:55 | accessibilityLabel | ${l.title}. ${meta}. ${l.checked ? 'Checked by a teacher.' : 'To be checked by a teacher.'} |
-| app/harmonium/step.tsx:32 | title | Start here |
-| app/harmonium/step.tsx:33 | body | This step is not available. |
-| app/harmonium/step.tsx:33 | title | Start here |
-| app/harmonium/step.tsx:38 | title | Step ${i + 1} |
-| app/harmonium/step.tsx:42 | title | Go to step ${COURSE.indexOf(next) + 1}: ${next.title} |
-| app/harmonium/step.tsx:185 | label | Back |
-| app/harmonium/step.tsx:186 | label | Repeat |
-| app/harmonium/step.tsx:186 | accessibilityLabel | Repeat this step from the start |
-| app/harmonium/step.tsx:187 | label | Quick reminder |
-| app/harmonium/step.tsx:192 | title | Words in this step |
-| app/harmonium/step.tsx:201 | title | New words |
-| app/harmonium/step.tsx:217 | title | Now you try |
-| app/harmonium/step.tsx:222 | text | Now you try |
-| app/harmonium/step.tsx:248 | title | Next: step ${n + 1}, ${next.title} |
-| app/harmonium/step.tsx:248 | title | All steps done: back to Start here |
-| app/harmonium/step.tsx:249 | title | Repeat this step |
-| app/harmonium/step.tsx:250 | title | Practice what I missed |
-| app/harmonium/step.tsx:260 | title | Step ${n} |
-| app/harmonium/step.tsx:261 | title | Step ${n} |
-| src/harmonium/coachUi.tsx:131 | text | Listen to me (optional) |
-| src/harmonium/coachUi.tsx:135 | title | Listen to me |
-| src/harmonium/coachUi.tsx:140 | text | This uses the phone's microphone to hear the note you sing or play. It listens only while Listen to me is on. Everything happens on this phone: nothing is recorded, saved or sent anywhere. |
-| src/harmonium/coachUi.tsx:142 | title | Allow the microphone |
-| src/harmonium/coachUi.tsx:143 | title | Not now |
-| src/harmonium/coachUi.tsx:147 | text | Asking for the microphone... |
-| src/harmonium/coachUi.tsx:154 | title | Close |
-| src/harmonium/coachUi.tsx:165 | text | Tip: turn the drone off and hold each note steady. Nothing is recorded. |
-| src/harmonium/coachUi.tsx:166 | title | Stop listening |
+| app/harmonium/shabads.tsx:45 | text | Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys. |
+| app/harmonium/shabads.tsx:46 | text | The app worked these notes out from the ragi's singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it. |
+| app/harmonium/shabads.tsx:47 | text | Offline: showing the shabads saved on this phone. Hearing the ragi needs the internet. |
+| app/harmonium/shabads.tsx:56 | accessibilityLabel | ${l.title}. ${meta}. ${l.checked ? 'Checked by a teacher.' : 'To be checked by a teacher.'} |
+| app/harmonium/step.tsx:35 | title | Start here |
+| app/harmonium/step.tsx:36 | body | This step is not available. |
+| app/harmonium/step.tsx:36 | title | Start here |
+| app/harmonium/step.tsx:41 | title | Step ${i + 1} |
+| app/harmonium/step.tsx:45 | title | Go to step ${COURSE.indexOf(next) + 1}: ${next.title} |
+| app/harmonium/step.tsx:189 | label | Back |
+| app/harmonium/step.tsx:190 | label | Repeat |
+| app/harmonium/step.tsx:190 | accessibilityLabel | Repeat this step from the start |
+| app/harmonium/step.tsx:191 | label | Quick reminder |
+| app/harmonium/step.tsx:196 | title | Words in this step |
+| app/harmonium/step.tsx:205 | title | New words |
+| app/harmonium/step.tsx:222 | title | Now you try |
+| app/harmonium/step.tsx:227 | text | Now you try |
+| app/harmonium/step.tsx:253 | title | Next: step ${n + 1}, ${next.title} |
+| app/harmonium/step.tsx:253 | title | All steps done: back to Start here |
+| app/harmonium/step.tsx:254 | title | Repeat this step |
+| app/harmonium/step.tsx:255 | title | Practice what I missed |
+| app/harmonium/step.tsx:265 | title | Step ${n} |
+| app/harmonium/step.tsx:266 | title | Step ${n} |
+| src/harmonium/coachUi.tsx:132 | text | Listen to me (optional) |
+| src/harmonium/coachUi.tsx:136 | title | Listen to me |
+| src/harmonium/coachUi.tsx:141 | text | This uses the phone's microphone to hear the note you sing or play. It listens only while Listen to me is on. Everything happens on this phone: nothing is recorded, saved or sent anywhere. |
+| src/harmonium/coachUi.tsx:143 | title | Allow the microphone |
+| src/harmonium/coachUi.tsx:144 | title | Not now |
+| src/harmonium/coachUi.tsx:148 | text | Asking for the microphone... |
+| src/harmonium/coachUi.tsx:155 | title | Close |
+| src/harmonium/coachUi.tsx:166 | text | Tip: turn the drone off and hold each note steady. Nothing is recorded. |
+| src/harmonium/coachUi.tsx:167 | title | Stop listening |
 | src/harmonium/components.tsx:22 | body | Learn Harmonium is not switched on yet. |
 | src/harmonium/components.tsx:39 | text | Key names |
 | src/harmonium/components.tsx:41 | accessibilityLabel | Key names: ${l.label} |
@@ -621,19 +594,20 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/components.tsx:201 | accessibilityLabel | ${tt.name}, ${tt.beats} beats |
 | src/harmonium/components.tsx:224 | accessibilityLabel | Beat ${b.n}${b.sam ? ', sam' : ''}: ${b.action === 'clap' ? 'clap' : b.action === 'wave' ? 'wave' : 'tap'} |
 | src/harmonium/components.tsx:244 | accessibilityLabel | Notation: ${events.map(eventSpoken).join(', ')} |
-| src/harmonium/Keyboard.tsx:145 | accessibilityLabel | Show the ${label.toLowerCase()} octave |
-| src/harmonium/Keyboard.tsx:229 | accessibilityLabel | Move along the keyboard |
-| src/harmonium/screens.tsx:150 | text | Turn your phone sideways |
-| src/harmonium/screens.tsx:151 | text | The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone. |
-| src/harmonium/screens.tsx:155 | title | Full screen, sideways |
-| src/harmonium/screens.tsx:156 | title | Play upright anyway |
-| src/harmonium/screens.tsx:157 | title | Back |
-| src/harmonium/tutor.tsx:144 | accessibilityLabel | ${label}${g ? ', glowing: tap it' : d ? ', found' : ''} |
-| src/harmonium/tutor.tsx:198 | accessibilityLabel | Bellows pad. Stroke ${Math.min(count + 1, total)} of ${total}. Slide across to pump. |
-| src/harmonium/tutor.tsx:261 | accessibilityLabel | Beat ${i + 1}: ${BEAT_LABEL[b].toLowerCase()}${i === 0 ? ', the sam' : ''}${done ? ', done' : glow ? ', next' : ''} |
-| src/harmonium/tutor.tsx:304 | text | All the words, in plain English |
+| src/harmonium/GameBoard.tsx:35 | accessibilityLabel | Falling notes. Tap each key as its note reaches the keys. |
+| src/harmonium/Keyboard.tsx:148 | accessibilityLabel | Show the ${label.toLowerCase()} octave |
+| src/harmonium/Keyboard.tsx:239 | accessibilityLabel | Move along the keyboard |
+| src/harmonium/screens.tsx:156 | text | Turn your phone sideways |
+| src/harmonium/screens.tsx:157 | text | The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone. |
+| src/harmonium/screens.tsx:161 | title | Full screen, sideways |
+| src/harmonium/screens.tsx:162 | title | Play upright anyway |
+| src/harmonium/screens.tsx:163 | title | Back |
+| src/harmonium/tutor.tsx:149 | accessibilityLabel | ${label}${g ? ', glowing: tap it' : d ? ', found' : ''} |
+| src/harmonium/tutor.tsx:203 | accessibilityLabel | Bellows pad. Stroke ${Math.min(count + 1, total)} of ${total}. Slide across to pump. |
+| src/harmonium/tutor.tsx:266 | accessibilityLabel | Beat ${i + 1}: ${BEAT_LABEL[b].toLowerCase()}${i === 0 ? ', the sam' : ''}${done ? ', done' : glow ? ', next' : ''} |
+| src/harmonium/tutor.tsx:311 | text | All the words, in plain English |
 
-### Listen, Library and Sing (190)
+### Listen, Library and Sing (197)
 
 | Where | Kind | English |
 |---|---|---|
@@ -643,16 +617,17 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/listen.tsx:165 | accessibilityLabel | ${station.title}, sound quality ${q.quality \|\| 'Standard'} |
 | app/(tabs)/listen.tsx:202 | body | Nothing matches these filters. |
 | app/(tabs)/listen.tsx:202 | action | Clear filters |
-| app/kirtan-karaoke.tsx:62 | title | ${guide ? S.ready : 'Recordings with karaoke lines'}${count != null ? |
-| app/kirtan-karaoke.tsx:65 | accessibilityLabel | Loading |
-| app/kirtan-karaoke.tsx:67 | body | The list of karaoke recordings could not be loaded. Check the connection and open this screen again. |
-| app/kirtan-karaoke.tsx:76 | body | No recording has karaoke lines yet. |
-| app/library/album.tsx:57 | body | Nothing here right now. |
-| app/library/artist.tsx:41 | accessibilityLabel | ${albumLabel(a.name)}, ${plural(a.count, 'track')} |
-| app/library/artist.tsx:68 | accessibilityLabel | All tracks by ${title}, ${plural(total, 'track')} |
-| app/library/artist.tsx:73 | text | All tracks |
+| app/kirtan-karaoke.tsx:65 | title | ${guide ? S.ready : 'Recordings with karaoke lines'}${count != null ? |
+| app/kirtan-karaoke.tsx:68 | accessibilityLabel | Loading |
+| app/kirtan-karaoke.tsx:70 | body | The list of karaoke recordings could not be loaded. Check the connection, then tap Try again. |
+| app/kirtan-karaoke.tsx:70 | action | Try again |
+| app/kirtan-karaoke.tsx:79 | body | No recording has karaoke lines yet. |
+| app/library/album.tsx:62 | body | Nothing here right now. |
+| app/library/artist.tsx:49 | accessibilityLabel | ${albumName(a.name)}, ${plural(a.count, 'track')} |
+| app/library/artist.tsx:78 | accessibilityLabel | All tracks by ${shownName}, ${plural(total, 'track')} |
+| app/library/artist.tsx:83 | text | All tracks |
 | app/library/artists.tsx:46 | accessibilityLabel | ${tt('ragi', a.id, artistName(a.name))}, ${artistDetail(a)} |
-| app/library/artists.tsx:63 | placeholder | Find an artist |
+| app/library/artists.tsx:64 | placeholder | Find an artist |
 | app/library/index.tsx:44 | detail | Who sings and reads |
 | app/library/index.tsx:50 | placeholder | Search titles, artists and albums |
 | app/library/index.tsx:54 | body | Nothing matches "${query.trim()}". |
@@ -679,93 +654,99 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:36 | title | Paath audio |
 | app/paath/mynitnem.tsx:21 | body | My Nitnem recordings is not switched on. |
 | app/radio.tsx:122 | accessibilityLabel | ${st.label}, sound quality ${q.quality \|\| 'Standard'} |
-| app/sehaj-paath.tsx:30 | title | Sehaj Paath |
-| app/sehaj-paath.tsx:39 | title | Sehaj Paath |
-| app/sehaj-paath.tsx:43 | placeholder | Search by Ang number or name |
-| app/sehaj-paath.tsx:44 | placeholder | Search by Ang number or name |
-| app/sehaj-paath.tsx:46 | body | Nothing matches. |
-| app/sehaj-paath.tsx:50 | title | From Ang ${b * BLOCK + 1} |
+| app/sehaj-paath.tsx:32 | title | Sehaj Paath |
+| app/sehaj-paath.tsx:41 | title | Sehaj Paath |
+| app/sehaj-paath.tsx:45 | placeholder | Search by Ang number or name |
+| app/sehaj-paath.tsx:46 | placeholder | Search by Ang number or name |
+| app/sehaj-paath.tsx:48 | body | Nothing matches. |
+| app/sehaj-paath.tsx:52 | title | From Ang ${b * BLOCK + 1} |
 | app/sikhnet-play.tsx:70 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
 | app/sikhnet-play.tsx:121 | detail | ${L.tracks}: ${n.toLocaleString()} |
 | app/sing/[id].tsx:58 | label | Soft |
 | app/sing/[id].tsx:58 | label | Middle |
 | app/sing/[id].tsx:58 | label | Full |
-| app/sing/[id].tsx:310 | body | This recording could not be found. |
-| app/sing/[id].tsx:310 | title | Sing |
-| app/sing/[id].tsx:311 | body | The Kirtan library is not switched on in this version of the app. |
-| app/sing/[id].tsx:311 | title | Sing |
-| app/sing/[id].tsx:312 | title | Sing |
-| app/sing/[id].tsx:314 | accessibilityLabel | Loading |
+| app/sing/[id].tsx:314 | body | This recording could not be found. |
 | app/sing/[id].tsx:314 | title | Sing |
+| app/sing/[id].tsx:315 | body | The Kirtan library is not switched on in this version of the app. |
 | app/sing/[id].tsx:315 | title | Sing |
-| app/sing/[id].tsx:331 | title | Sing |
-| app/sing/[id].tsx:338 | title | Start singing |
-| app/sing/[id].tsx:339 | text | Use headphones, so the microphone hears only you and not the music. |
-| app/sing/[id].tsx:344 | text | The microphone is not allowed. Allow it in the phone or browser settings to be scored and recorded. |
-| app/sing/[id].tsx:345 | text | The microphone could not be used here. |
-| app/sing/[id].tsx:348 | title | Before you start |
-| app/sing/[id].tsx:351 | text | Ragi's voice |
-| app/sing/[id].tsx:356 | text | Music only is not made for this recording yet, so the ragi is heard. |
-| app/sing/[id].tsx:359 | text | Long breaks between lines |
-| app/sing/[id].tsx:366 | text | Record my voice |
-| app/sing/[id].tsx:373 | text | Music level under your voice |
-| app/sing/[id].tsx:380 | text | Speed |
-| app/sing/[id].tsx:390 | title | The words (tap a line to start there) |
-| app/sing/[id].tsx:393 | accessibilityLabel | Sing from ${clock(l.start)}: ${lineText(tm, i)} |
-| app/sing/[id].tsx:428 | title | Your singing |
-| app/sing/[id].tsx:439 | title | Stop |
-| app/sing/[id].tsx:439 | title | Hear my singing |
-| app/sing/[id].tsx:440 | title | Sing again |
-| app/sing/[id].tsx:441 | title | Practise the weakest line |
-| app/sing/[id].tsx:443 | text | No recording was kept (too short, or the recorder was not available). |
-| app/sing/[id].tsx:448 | title | Your recording |
-| app/sing/[id].tsx:451 | text | Your voice |
-| app/sing/[id].tsx:457 | text | The music |
-| app/sing/[id].tsx:469 | text | If your voice sounds behind the music, move it earlier while it plays. |
-| app/sing/[id].tsx:472 | title | Save my recording |
-| app/sing/[id].tsx:474 | text | Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file. |
-| app/sing/[id].tsx:475 | text | The recording could not be saved on this device. |
-| app/sing/[id].tsx:481 | title | Line by line |
-| app/sing/[id].tsx:498 | title | Sing |
-| app/sing/[id].tsx:531 | text | The last line has been sung. |
-| app/sing/[id].tsx:534 | text | Starting the music… |
-| app/sing/[id].tsx:537 | text | The music could not be played. Press Finish, then Start singing again. |
-| app/sing/[id].tsx:538 | text | The microphone is not allowed, so there is no note or score; the words still fill. Allow it in the phone or browser settings. |
-| app/sing/[id].tsx:539 | text | The microphone could not be used here, so there is no note or score. |
+| app/sing/[id].tsx:316 | title | Sing |
+| app/sing/[id].tsx:317 | body | The words could not be loaded. Check the connection, then tap Try again. |
+| app/sing/[id].tsx:317 | action | Try again |
+| app/sing/[id].tsx:318 | body | This recording has no karaoke lines to sing with yet. |
+| app/sing/[id].tsx:320 | accessibilityLabel | Loading |
+| app/sing/[id].tsx:320 | title | Sing |
+| app/sing/[id].tsx:321 | title | Sing |
+| app/sing/[id].tsx:323 | body | The recording could not be loaded. Check the connection, then tap Try again. |
+| app/sing/[id].tsx:323 | action | Try again |
+| app/sing/[id].tsx:324 | body | This recording has no karaoke lines to sing with. |
+| app/sing/[id].tsx:340 | title | Sing |
+| app/sing/[id].tsx:347 | title | Start singing |
+| app/sing/[id].tsx:348 | text | Use headphones, so the microphone hears only you and not the music. |
+| app/sing/[id].tsx:353 | text | The microphone is not allowed. Allow it in the phone or browser settings to be scored and recorded. |
+| app/sing/[id].tsx:354 | text | The microphone could not be used here. |
+| app/sing/[id].tsx:357 | title | Before you start |
+| app/sing/[id].tsx:360 | text | Ragi's voice |
+| app/sing/[id].tsx:365 | text | Music only is not made for this recording yet, so the ragi is heard. |
+| app/sing/[id].tsx:368 | text | Long breaks between lines |
+| app/sing/[id].tsx:375 | text | Record my voice |
+| app/sing/[id].tsx:382 | text | Music level under your voice |
+| app/sing/[id].tsx:389 | text | Speed |
+| app/sing/[id].tsx:399 | title | The words (tap a line to start there) |
+| app/sing/[id].tsx:402 | accessibilityLabel | Sing from ${clock(l.start)}: ${lineText(tm, i)} |
+| app/sing/[id].tsx:437 | title | Your singing |
+| app/sing/[id].tsx:448 | title | Stop |
+| app/sing/[id].tsx:448 | title | Hear my singing |
+| app/sing/[id].tsx:449 | title | Sing again |
+| app/sing/[id].tsx:450 | title | Practise the weakest line |
+| app/sing/[id].tsx:452 | text | No recording was kept (too short, or the recorder was not available). |
+| app/sing/[id].tsx:457 | title | Your recording |
+| app/sing/[id].tsx:460 | text | Your voice |
+| app/sing/[id].tsx:466 | text | The music |
+| app/sing/[id].tsx:478 | text | If your voice sounds behind the music, move it earlier while it plays. |
+| app/sing/[id].tsx:481 | title | Save my recording |
+| app/sing/[id].tsx:483 | text | Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file. |
+| app/sing/[id].tsx:484 | text | The recording could not be saved on this device. |
+| app/sing/[id].tsx:490 | title | Line by line |
+| app/sing/[id].tsx:507 | title | Sing |
+| app/sing/[id].tsx:540 | text | The last line has been sung. |
+| app/sing/[id].tsx:543 | text | Starting the music… |
+| app/sing/[id].tsx:546 | text | The music could not be played. Press Finish, then Start singing again. |
+| app/sing/[id].tsx:547 | text | The microphone is not allowed, so there is no note or score; the words still fill. Allow it in the phone or browser settings. |
+| app/sing/[id].tsx:548 | text | The microphone could not be used here, so there is no note or score. |
 | src/kirtanlibrary/KirtanLibraryView.tsx:129 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:211 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
-| src/library/components.tsx:99 | accessibilityLabel | ${active ? 'Pause' : 'Play'} ${shownTitle}${spoken ? |
-| src/library/components.tsx:115 | label | Delete offline copy of ${shownTitle} |
-| src/library/components.tsx:116 | label | Save ${shownTitle} for offline |
-| src/library/components.tsx:123 | accessibilityLabel | Sing karaoke: ${shownTitle}, ${karaokeDetail(track.karaoke)} |
-| src/library/components.tsx:126 | text | Sing karaoke |
-| src/library/components.tsx:131 | accessibilityLabel | Open original page for ${shownTitle} on SikhLive.com |
-| src/library/components.tsx:133 | text | Open original page |
-| src/library/components.tsx:175 | body | Loading ${what}… |
-| src/library/components.tsx:176 | title | No internet connection |
-| src/library/components.tsx:176 | body | Connect to load ${what}. Tracks saved for offline still play from Saved for offline. |
-| src/library/components.tsx:176 | action | Try again |
-| src/library/components.tsx:177 | title | Couldn't load ${what} |
-| src/library/components.tsx:177 | body | The server didn't answer properly. Try again in a moment. |
-| src/library/components.tsx:177 | action | Try again |
-| src/library/components.tsx:187 | text | Couldn't load more. Check your connection. |
-| src/library/components.tsx:188 | title | Show more (${shown} of ${total.toLocaleString()}) |
-| src/library/components.tsx:189 | text | Audio streamed from SikhLive.com with permission. |
-| src/library/components.tsx:214 | title | Library is not available |
-| src/library/components.tsx:214 | body | The Library is not switched on in this version of the app. |
+| src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
+| src/library/components.tsx:102 | accessibilityLabel | ${active ? 'Pause' : 'Play'} ${shownTitle}${spoken ? |
+| src/library/components.tsx:119 | label | Delete offline copy of ${shownTitle} |
+| src/library/components.tsx:120 | label | Save ${shownTitle} for offline |
+| src/library/components.tsx:127 | accessibilityLabel | Sing karaoke: ${shownTitle}, ${karaokeDetail(track.karaoke)} |
+| src/library/components.tsx:130 | text | Sing karaoke |
+| src/library/components.tsx:135 | accessibilityLabel | Open original page for ${shownTitle} on SikhLive.com |
+| src/library/components.tsx:137 | text | Open original page |
+| src/library/components.tsx:179 | body | Loading ${what}… |
+| src/library/components.tsx:180 | title | No internet connection |
+| src/library/components.tsx:180 | body | Connect to load ${what}. Tracks saved for offline still play from Saved for offline. |
+| src/library/components.tsx:180 | action | Try again |
+| src/library/components.tsx:181 | title | Couldn't load ${what} |
+| src/library/components.tsx:181 | body | The server didn't answer properly. Try again in a moment. |
+| src/library/components.tsx:181 | action | Try again |
+| src/library/components.tsx:191 | text | Couldn't load more. Check your connection. |
+| src/library/components.tsx:192 | title | Show more (${shown} of ${total.toLocaleString()}) |
+| src/library/components.tsx:193 | text | Audio streamed from SikhLive.com with permission. |
+| src/library/components.tsx:218 | title | Library is not available |
+| src/library/components.tsx:218 | body | The Library is not switched on in this version of the app. |
 | src/library/KirtanBacking.tsx:60 | text | Ragi's voice |
 | src/library/KirtanHarmonium.tsx:76 | text | Harmonium |
 | src/library/KirtanHarmonium.tsx:77 | label | Play harmonium along |
 | src/library/KirtanHarmonium.tsx:77 | detail | The kirtan keeps playing |
-| src/library/KirtanLines.tsx:108 | label | Show lines |
-| src/library/KirtanLines.tsx:109 | detail | The Gurbani line being sung, and the next one. Text: BaniDB.${DEBUG ? |
-| src/library/KirtanLines.tsx:118 | text | Text size |
-| src/library/KirtanLines.tsx:124 | text | Rows under each Gurmukhi line (each on or off) |
-| src/library/KirtanLines.tsx:129 | text | Read in (one or more) |
-| src/library/KirtanLines.tsx:133 | text | Meaning (none, one, two or all three) |
-| src/library/KirtanLines.tsx:164 | text | Loading the transliteration and meanings… |
-| src/library/KirtanLines.tsx:165 | text | The transliteration and meanings need the internet the first time. The Gurmukhi is shown. |
+| src/library/KirtanLines.tsx:110 | label | Show lines |
+| src/library/KirtanLines.tsx:111 | detail | The Gurbani line being sung, and the next one. Text: BaniDB.${(DEBUG && !hideDev) ? |
+| src/library/KirtanLines.tsx:120 | text | Text size |
+| src/library/KirtanLines.tsx:126 | text | Rows under each Gurmukhi line (each on or off) |
+| src/library/KirtanLines.tsx:131 | text | Read in (one or more) |
+| src/library/KirtanLines.tsx:135 | text | Meaning (none, one, two or all three) |
+| src/library/KirtanLines.tsx:166 | text | Loading the transliteration and meanings… |
+| src/library/KirtanLines.tsx:167 | text | The transliteration and meanings need the internet the first time. The Gurmukhi is shown. |
 | src/library/KirtanLog.tsx:18 | text | Your practice |
 | src/library/KirtanLog.tsx:22 | text | No practice on this recording yet. |
 | src/library/KirtanLog.tsx:24 | text | Kept on this phone only. |
@@ -774,11 +755,11 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/KirtanPractice.tsx:76 | text | Practise a part |
 | src/library/KirtanPractice.tsx:88 | text | Part practice is off while recording. |
 | src/library/KirtanPractice.tsx:98 | accessibilityLabel | Line ${i + 1} at ${clock(o.start)}: ${lineText(tm, i)}${sel ? '. Chosen as the first line' : ''} |
-| src/library/KirtanSing.tsx:271 | text | Sing and record |
-| src/library/KirtanSing.tsx:272 | text | Use headphones, so the microphone hears only you. Your voice stays on this device until you export it. |
-| src/library/KirtanSing.tsx:284 | text | On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone. |
-| src/library/KirtanSing.tsx:298 | accessibilityLabel | Feedback on your take |
-| src/library/KirtanSing.tsx:317 | text | In the exported file: |
+| src/library/KirtanSing.tsx:284 | text | Sing and record |
+| src/library/KirtanSing.tsx:285 | text | Use headphones, so the microphone hears only you. Your voice stays on this device until you export it. |
+| src/library/KirtanSing.tsx:297 | text | On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone. |
+| src/library/KirtanSing.tsx:311 | accessibilityLabel | Feedback on your take |
+| src/library/KirtanSing.tsx:330 | text | In the exported file: |
 | src/library/KirtanSpeed.tsx:20 | text | Practice speed |
 | src/library/KirtanTune.tsx:92 | text | Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work. |
 | src/library/KirtanTune.tsx:132 | text | Tune guide |
@@ -789,46 +770,46 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/KirtanTurns.tsx:103 | text | The recording stopped playing. Press Stop, then play the recording again to start the turns once more. |
 | src/library/KirtanTurns.tsx:115 | text | The ragi sings a line, the recording waits while you sing it back, then the next line plays. |
 | src/library/KirtanTurns.tsx:119 | text | Turns are off while a take is recorded or played back. |
-| src/library/ReaderAudio.tsx:153 | accessibilityLabel | Listen along |
-| src/library/ReaderAudio.tsx:162 | accessibilityLabel | Listen along |
-| src/library/ReaderAudio.tsx:173 | label | ${artistName(x.artist)} · ${x.title} |
-| src/library/ReaderAudio.tsx:177 | accessibilityLabel | Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? |
-| src/library/SyncedText.tsx:111 | accessibilityLabel | Gurbani text: ${tm.text} |
+| src/library/ReaderAudio.tsx:155 | accessibilityLabel | Listen along |
+| src/library/ReaderAudio.tsx:164 | accessibilityLabel | Listen along |
+| src/library/ReaderAudio.tsx:175 | label | ${artistName(x.artist)} · ${x.title} |
+| src/library/ReaderAudio.tsx:179 | accessibilityLabel | Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? |
+| src/library/SyncedText.tsx:113 | accessibilityLabel | Gurbani text: ${tm.text} |
 | src/listen/ContinueListening.tsx:56 | accessibilityLabel | Continue listening: ${item.title}${from > 0 ? |
 | src/listen/EmbedCard.tsx:36 | text | Official player |
 | src/listen/EmbedCard.tsx:37 | accessibilityLabel | Close the station's player |
 | src/listen/EmbedCard.tsx:52 | note | Sets YouTube's own player volume for this station. Not your phone's volume. |
 | src/listen/EmbedCard.tsx:58 | text | Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player. |
-| src/listen/MiniPlayer.tsx:57 | accessibilityLabel | ${shown}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] \|\| 'paused'}. Open player |
-| src/listen/MiniPlayer.tsx:81 | accessibilityLabel | ${PLAY_TEXT.openOnSite}: ${item.title} |
-| src/listen/MiniPlayer.tsx:85 | accessibilityLabel | Stop and close player |
+| src/listen/MiniPlayer.tsx:59 | accessibilityLabel | ${shown}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] \|\| 'paused'}. Open player |
+| src/listen/MiniPlayer.tsx:83 | accessibilityLabel | ${PLAY_TEXT.openOnSite}: ${item.title} |
+| src/listen/MiniPlayer.tsx:87 | accessibilityLabel | Stop and close player |
 | src/listen/NowPlaying.tsx:110 | accessibilityLabel | Stop and close player |
-| src/listen/NowPlaying.tsx:188 | title | Try again |
-| src/listen/NowPlaying.tsx:189 | title | Play next track |
-| src/listen/NowPlaying.tsx:197 | accessibilityLabel | ${PLAY_TEXT.openOnSite}: ${shown} |
-| src/listen/NowPlaying.tsx:212 | text | When this ends |
-| src/listen/NowPlaying.tsx:228 | text | Sleep timer |
-| src/listen/NowPlaying.tsx:229 | accessibilityLabel | Stops in ${Math.ceil(sleepLeft / 60000)} minutes |
-| src/listen/NowPlaying.tsx:232 | label | Off |
-| src/listen/NowPlaying.tsx:232 | accessibilityLabel | Sleep timer off |
-| src/listen/NowPlaying.tsx:234 | label | ${m} min |
-| src/listen/NowPlaying.tsx:234 | accessibilityLabel | Stop playing after ${m} minutes |
-| src/listen/NowPlaying.tsx:250 | placeholder | Search ${nav.list.length} ${nav.word.one}s |
-| src/listen/NowPlaying.tsx:251 | accessibilityLabel | Search the ${nav.word.one} list |
-| src/listen/NowPlaying.tsx:261 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'} |
-| src/listen/NowPlaying.tsx:290 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? |
-| src/listen/NowPlaying.tsx:302 | accessibilityLabel | Show all ${queue.length} tracks |
+| src/listen/NowPlaying.tsx:189 | title | Try again |
+| src/listen/NowPlaying.tsx:190 | title | Play next track |
+| src/listen/NowPlaying.tsx:198 | accessibilityLabel | ${PLAY_TEXT.openOnSite}: ${shown} |
+| src/listen/NowPlaying.tsx:213 | text | When this ends |
+| src/listen/NowPlaying.tsx:229 | text | Sleep timer |
+| src/listen/NowPlaying.tsx:230 | accessibilityLabel | Stops in ${Math.ceil(sleepLeft / 60000)} minutes |
+| src/listen/NowPlaying.tsx:233 | label | Off |
+| src/listen/NowPlaying.tsx:233 | accessibilityLabel | Sleep timer off |
+| src/listen/NowPlaying.tsx:235 | label | ${m} min |
+| src/listen/NowPlaying.tsx:235 | accessibilityLabel | Stop playing after ${m} minutes |
+| src/listen/NowPlaying.tsx:251 | placeholder | Search ${nav.list.length} ${nav.word.one}s |
+| src/listen/NowPlaying.tsx:252 | accessibilityLabel | Search the ${nav.word.one} list |
+| src/listen/NowPlaying.tsx:262 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'} |
+| src/listen/NowPlaying.tsx:291 | accessibilityLabel | ${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? |
+| src/listen/NowPlaying.tsx:303 | accessibilityLabel | Show all ${queue.length} tracks |
 | src/listen/SeekBar.tsx:31 | accessibilityLabel | Position |
 | src/listen/VolumeControl.tsx:24 | label | ${VOLUME_TEXT.button}, ${shown}. ${open ? 'Hide volume controls' : 'Show volume controls'} |
 | src/listen/VolumeControl.tsx:119 | accessibilityLabel | ${VOLUME_TEXT.evenOn}. ${VOLUME_TEXT.evenNote} |
 | src/listen/VolumeControl.tsx:132 | accessibilityLabel | ${VOLUME_TEXT.boostName}. ${VOLUME_TEXT.boostNote} |
 | src/listen/VolumeControl.tsx:196 | note | Uses ${who}'s own volume control. The volume inside ${who}'s player can still be changed there. Not your phone's volume. |
 | src/paath/components.tsx:45 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
-| src/sehajpaath/components.tsx:32 | accessibilityLabel | ${track.original_name}. ${detail}. Read Ang ${track.angFrom} |
-| src/sehajpaath/components.tsx:60 | label | Sehaj Paath: ${tracks.length === 1 ? '1 recording' : |
-| src/sehajpaath/components.tsx:65 | accessibilityLabel | ${label}, ${TITLE}. ${open ? 'Hide' : 'Show'} |
+| src/sehajpaath/components.tsx:34 | accessibilityLabel | ${track.original_name}. ${detail}. Read Ang ${track.angFrom} |
+| src/sehajpaath/components.tsx:63 | label | Sehaj Paath: ${tracks.length === 1 ? '1 recording' : |
+| src/sehajpaath/components.tsx:68 | accessibilityLabel | ${label}, ${TITLE}. ${open ? 'Hide' : 'Show'} |
 
-### Other screens (251)
+### Other screens (258)
 
 | Where | Kind | English |
 |---|---|---|
@@ -852,22 +833,22 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/lists.tsx:53 | label | ${S.moveDown}: ${l.name} |
 | app/affirmations/play.tsx:142 | accessibilityLabel | ${i + 1}. ${l.text}${now ? ', now showing' : ''} |
 | app/affirmations/play.tsx:178 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
-| app/affirmations/settings.tsx:134 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
-| app/amritvela.tsx:81 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
-| app/amritvela.tsx:110 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
-| app/amritvela.tsx:129 | title | More from the trust |
+| app/affirmations/settings.tsx:136 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/amritvela.tsx:83 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
+| app/amritvela.tsx:112 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
+| app/amritvela.tsx:131 | title | More from the trust |
 | app/ask.tsx:118 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:38 | accessibilityLabel | ${event.title}, ${event.category}, ${when}${event.needsReview ? ', day to be confirmed with your Gurdwara' : event.checked ? '' : ', date to be verified'} |
 | app/calendar.tsx:57 | accessibilityLabel | Show events of type |
 | app/calendar.tsx:59 | accessibilityLabel | ${f.label} events |
 | app/calendar.tsx:66 | title | Calendar |
-| app/calendar.tsx:110 | label | Previous month |
-| app/calendar.tsx:112 | label | Next month |
-| app/calendar.tsx:128 | label | Today |
-| app/calendar.tsx:154 | label | ${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}${today ? ', today' : ''}${evs.length ? |
-| app/calendar.tsx:183 | action | Clear |
-| app/calendar.tsx:194 | title | Events in ${monthTitle(view.year, view.month)} |
-| app/calendar.tsx:203 | title | Next ${NEXT_COUNT} |
+| app/calendar.tsx:109 | label | Previous month |
+| app/calendar.tsx:111 | label | Next month |
+| app/calendar.tsx:127 | label | Today |
+| app/calendar.tsx:153 | label | ${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}${today ? ', today' : ''}${evs.length ? |
+| app/calendar.tsx:182 | action | Clear |
+| app/calendar.tsx:193 | title | Events in ${monthTitle(view.year, view.month)} |
+| app/calendar.tsx:202 | title | Next ${NEXT_COUNT} |
 | app/credits.tsx:25 | accessibilityLabel | ${label} for ${row.title} |
 | app/credits.tsx:41 | title | Credits |
 | app/credits.tsx:41 | text | Credits are not switched on. |
@@ -881,46 +862,47 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/credits.tsx:53 | label | Font page |
 | app/credits.tsx:54 | title | Audio |
 | app/credits.tsx:55 | label | Source page |
-| app/favorites.tsx:37 | label | Nitnem |
-| app/favorites.tsx:38 | label | Hukamnama |
-| app/favorites.tsx:39 | label | Guru Granth Sahib |
-| app/favorites.tsx:40 | label | Stories |
-| app/favorites.tsx:41 | label | Baby names |
-| app/favorites.tsx:42 | label | Granths and Banis |
-| app/favorites.tsx:43 | label | Radio stations |
-| app/favorites.tsx:44 | label | Other |
-| app/favorites.tsx:95 | title | Hukamnama, day not known |
-| app/favorites.tsx:96 | title | Hukamnama, |
-| app/favorites.tsx:99 | title | Ang |
-| app/favorites.tsx:116 | note | This recording was removed |
-| app/favorites.tsx:141 | body | Nothing saved yet. Tap “Save” inside any reader or story. |
-| app/favorites.tsx:142 | title | Open Nitnem |
-| app/favorites.tsx:152 | accessibilityLabel | Remove: ${x.title} |
+| app/favorites.tsx:40 | label | Nitnem |
+| app/favorites.tsx:41 | label | Hukamnama |
+| app/favorites.tsx:42 | label | Guru Granth Sahib |
+| app/favorites.tsx:43 | label | Stories |
+| app/favorites.tsx:44 | label | Baby names |
+| app/favorites.tsx:45 | label | Granths and Banis |
+| app/favorites.tsx:46 | label | Radio stations |
+| app/favorites.tsx:47 | label | Other |
+| app/favorites.tsx:102 | title | Hukamnama, day not known |
+| app/favorites.tsx:103 | title | Hukamnama, |
+| app/favorites.tsx:106 | title | Ang |
+| app/favorites.tsx:123 | note | This recording was removed |
+| app/favorites.tsx:148 | body | Nothing saved yet. Tap “Save” inside any reader or story. |
+| app/favorites.tsx:149 | title | Open Nitnem |
+| app/favorites.tsx:159 | accessibilityLabel | Remove: ${x.title} |
 | app/feedback.tsx:43 | title | Done |
-| app/gurdwaras.tsx:20 | title | Gurdwaras |
-| app/gurdwaras.tsx:90 | label | your location |
-| app/gurdwaras.tsx:129 | text | Gurdwaras near you |
-| app/gurdwaras.tsx:130 | text | Find a Gurdwara nearby, see it on the map or share it with family. |
-| app/gurdwaras.tsx:134 | label | Historical Gurdwaras |
-| app/gurdwaras.tsx:134 | detail | India and Pakistan: their history, search and map |
-| app/gurdwaras.tsx:138 | text | Search within |
-| app/gurdwaras.tsx:141 | label | ${km} km |
-| app/gurdwaras.tsx:141 | accessibilityLabel | Search within ${km} kilometres |
-| app/gurdwaras.tsx:147 | text | Use your location? |
-| app/gurdwaras.tsx:150 | title | Continue |
-| app/gurdwaras.tsx:151 | title | Type a city instead |
-| app/gurdwaras.tsx:156 | title | Find nearby |
-| app/gurdwaras.tsx:157 | title | Search by city |
-| app/gurdwaras.tsx:164 | placeholder | City or town, e.g. Southall |
-| app/gurdwaras.tsx:164 | accessibilityLabel | City or town |
-| app/gurdwaras.tsx:166 | title | Search |
-| app/gurdwaras.tsx:168 | text | To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it. |
-| app/gurdwaras.tsx:182 | title | Cancel search |
-| app/gurdwaras.tsx:189 | text | Your saved results are shown below. |
-| app/gurdwaras.tsx:198 | text | Distances are from where you searched then. Search again for up-to-date results. |
-| app/gurdwaras.tsx:208 | body | No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap. |
-| app/gurdwaras.tsx:209 | title | Search within 30 km |
-| app/gurdwaras.tsx:212 | text | Missing a Gurdwara? Anyone can add it on openstreetmap.org. |
+| app/gurdwaras.tsx:21 | title | Gurdwaras |
+| app/gurdwaras.tsx:95 | label | your location |
+| app/gurdwaras.tsx:134 | text | Gurdwaras near you |
+| app/gurdwaras.tsx:135 | text | Find a Gurdwara nearby, see it on the map or share it with family. |
+| app/gurdwaras.tsx:139 | label | Historical Gurdwaras |
+| app/gurdwaras.tsx:139 | detail | India and Pakistan: their history, search and map |
+| app/gurdwaras.tsx:149 | text | Search within |
+| app/gurdwaras.tsx:152 | label | ${km} km |
+| app/gurdwaras.tsx:152 | accessibilityLabel | Search within ${km} kilometres |
+| app/gurdwaras.tsx:158 | text | Use your location? |
+| app/gurdwaras.tsx:161 | title | Continue |
+| app/gurdwaras.tsx:162 | title | Type a city instead |
+| app/gurdwaras.tsx:167 | title | Find nearby |
+| app/gurdwaras.tsx:168 | title | Search by city |
+| app/gurdwaras.tsx:175 | placeholder | City or town, e.g. Southall |
+| app/gurdwaras.tsx:175 | accessibilityLabel | City or town |
+| app/gurdwaras.tsx:177 | title | Search |
+| app/gurdwaras.tsx:179 | text | To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it. |
+| app/gurdwaras.tsx:193 | title | Cancel search |
+| app/gurdwaras.tsx:200 | text | Your saved results are shown below. |
+| app/gurdwaras.tsx:202 | title | Try again |
+| app/gurdwaras.tsx:211 | text | Distances are from where you searched then. Search again for up-to-date results. |
+| app/gurdwaras.tsx:221 | body | No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap. |
+| app/gurdwaras.tsx:222 | title | Search within 30 km |
+| app/gurdwaras.tsx:225 | text | Missing a Gurdwara? Anyone can add it on openstreetmap.org. |
 | app/guru/[id].tsx:46 | accessibilityLabel | ${next ? 'Next' : 'Previous'} Guru: ${guru.name} |
 | app/guru/[id].tsx:60 | title | The Gurus |
 | app/guru/[id].tsx:82 | text | This page isn't available. It may have been removed or renamed. |
@@ -934,18 +916,18 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/guru/[id].tsx:147 | label | ${e.title}, ${dateLine}${note}. Open this day in the Calendar |
 | app/guru/[id].tsx:162 | label | ${p.name}, ${p.place}, ${p.country}. Open its history |
 | app/guru/[id].tsx:178 | text | All Gurus |
-| app/gurus.tsx:18 | title | The Gurus |
-| app/gurus.tsx:30 | text | The Ten Gurus |
-| app/gurus.tsx:31 | text | Ten lives, one light, passed from Guru to Guru. |
-| app/gurus.tsx:49 | text | No Gurus to show yet. |
-| app/historic-gurdwaras.tsx:47 | title | Historical Gurdwaras |
-| app/historic-gurdwaras.tsx:48 | text | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words. |
-| app/historic-gurdwaras.tsx:51 | placeholder | Search by name, place or Guru |
-| app/historic-gurdwaras.tsx:51 | accessibilityLabel | Search historical gurdwaras |
-| app/historic-gurdwaras.tsx:59 | text | Maps: © OpenStreetMap contributors. |
-| app/historic-gurdwaras.tsx:69 | label | ${g.name}, ${g.place}, ${g.country}. ${open ? 'Hide' : 'Show'} its history |
-| app/historic-gurdwaras.tsx:78 | title | Map |
-| app/historic-gurdwaras.tsx:78 | accessibilityLabel | Map of ${g.name}, shown in the app |
+| app/gurus.tsx:19 | title | The Gurus |
+| app/gurus.tsx:34 | text | The Ten Gurus |
+| app/gurus.tsx:35 | text | Ten lives, one light, passed from Guru to Guru. |
+| app/gurus.tsx:53 | text | No Gurus to show yet. |
+| app/historic-gurdwaras.tsx:53 | title | Historical Gurdwaras |
+| app/historic-gurdwaras.tsx:54 | text | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words. |
+| app/historic-gurdwaras.tsx:57 | placeholder | Search by name, place or Guru |
+| app/historic-gurdwaras.tsx:57 | accessibilityLabel | Search historical gurdwaras |
+| app/historic-gurdwaras.tsx:65 | text | Maps: © OpenStreetMap contributors. |
+| app/historic-gurdwaras.tsx:75 | label | ${g.name}, ${g.place}, ${g.country}. ${open ? 'Hide' : 'Show'} its history |
+| app/historic-gurdwaras.tsx:84 | title | Map |
+| app/historic-gurdwaras.tsx:84 | accessibilityLabel | Map of ${g.name}, shown in the app |
 | app/history.tsx:18 | label | About Sikhism |
 | app/history.tsx:19 | label | Sikh personalities and martyrs |
 | app/history.tsx:19 | detail | Short pages in our own words, with sources |
@@ -953,10 +935,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:20 | detail | India and Pakistan: history, search and map |
 | app/history.tsx:21 | label | Sikh terms and meanings |
 | app/history.tsx:21 | detail | Searchable, in three languages |
-| app/kirat/[id].tsx:44 | title | Kirat |
-| app/kirat/[id].tsx:49 | action | Back to Kirat |
-| app/kirat/[id].tsx:110 | title | Cancel |
-| app/kirat/index.tsx:69 | title | Kirat |
+| app/kirat/[id].tsx:45 | title | Kirat |
+| app/kirat/[id].tsx:51 | action | Back to Kirat |
+| app/kirat/[id].tsx:118 | title | Cancel |
+| app/kirat/index.tsx:74 | title | Kirat |
 | app/names.tsx:26 | title | Baby names |
 | app/names.tsx:56 | title | Baby name shortlist |
 | app/names.tsx:101 | text | Baby names |
@@ -975,9 +957,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/news-gallery.tsx:34 | body | Loading… |
 | app/news-item.tsx:38 | body | Loading… |
 | app/news-item.tsx:44 | title | Open the link (shown here) |
-| app/news.tsx:167 | placeholder | Search headlines |
-| app/news.tsx:168 | placeholder | Search headlines |
-| app/news.tsx:177 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
+| app/news.tsx:172 | placeholder | Search headlines |
+| app/news.tsx:173 | placeholder | Search headlines |
+| app/news.tsx:182 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/personalities.tsx:34 | title | Personalities and martyrs |
 | app/personalities.tsx:35 | text | Sikh personalities and martyrs |
 | app/personalities.tsx:36 | text | Short pages in our own words, with the sources the facts were checked in. |
@@ -993,27 +975,27 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sakhi/[id].tsx:94 | label | Share story |
 | app/sakhi/[id].tsx:104 | text | What it teaches |
 | app/sakhi/[id].tsx:116 | text | All stories |
-| app/sakhis.tsx:23 | title | Sakhis |
-| app/sakhis.tsx:59 | text | Sakhis |
-| app/sakhis.tsx:61 | placeholder | Search stories |
-| app/sakhis.tsx:62 | placeholder | Search stories |
-| app/sakhis.tsx:76 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)} |
-| app/sakhis.tsx:80 | accessibilityLabel | Saved |
-| app/sakhis.tsx:87 | title | Show all stories |
+| app/sakhis.tsx:24 | title | Sakhis |
+| app/sakhis.tsx:63 | text | Sakhis |
+| app/sakhis.tsx:65 | placeholder | Search stories |
+| app/sakhis.tsx:66 | placeholder | Search stories |
+| app/sakhis.tsx:80 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)} |
+| app/sakhis.tsx:84 | accessibilityLabel | Saved |
+| app/sakhis.tsx:91 | title | Show all stories |
 | app/search.tsx:137 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
 | app/search.tsx:184 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:237 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:259 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:66 | alert | Notifications are off |
-| app/settings.tsx:68 | alert | Notifications are off |
-| app/settings.tsx:76 | alert | Test sent |
-| app/settings.tsx:76 | alert | It should arrive in about 5 seconds. You can lock your phone to see it. |
-| app/settings.tsx:248 | accessibilityLabel | Sample text at size ${size} |
-| app/settings.tsx:260 | accessibilityLabel | Smaller text, now ${size} |
-| app/settings.tsx:261 | accessibilityLabel | Larger text, now ${size} |
-| app/settings.tsx:272 | alert | Reading progress reset |
-| app/settings.tsx:272 | alert | Reading progress was not fully reset |
-| app/settings.tsx:272 | alert | Please try again. |
+| app/settings.tsx:67 | alert | Notifications are off |
+| app/settings.tsx:69 | alert | Notifications are off |
+| app/settings.tsx:77 | alert | Test sent |
+| app/settings.tsx:77 | alert | It should arrive in about 5 seconds. You can lock your phone to see it. |
+| app/settings.tsx:249 | accessibilityLabel | Sample text at size ${size} |
+| app/settings.tsx:261 | accessibilityLabel | Smaller text, now ${size} |
+| app/settings.tsx:262 | accessibilityLabel | Larger text, now ${size} |
+| app/settings.tsx:273 | alert | Reading progress reset |
+| app/settings.tsx:273 | alert | Reading progress was not fully reset |
+| app/settings.tsx:273 | alert | Please try again. |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:24 | title | Sikh terms |
 | app/terms.tsx:25 | text | Sikh terms and meanings |
@@ -1035,15 +1017,21 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/calendar/EventDetail.tsx:85 | accessibilityLabel | Close |
 | src/calendar/EventDetail.tsx:114 | text | Remind me |
 | src/calendar/RemindersPanel.tsx:48 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
-| src/content.tsx:144 | text | Promise |
+| src/content.tsx:163 | text | Promise |
+| src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
+| src/dailyquote/SavedQuotes.tsx:28 | title | Saved quotes |
+| src/dailyquote/SavedQuotes.tsx:38 | title | Open Ang ${q.ang} |
+| src/dailyquote/SavedQuotes.tsx:39 | title | Remove |
+| src/dailyquote/SavedQuotes.tsx:39 | accessibilityLabel | Remove saved quote from ${where} |
+| src/dailyquote/SavedQuotes.tsx:45 | text | Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone. |
 | src/favourites/FavFolders.tsx:92 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
 | src/favourites/FavFolders.tsx:132 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/FavSheet.tsx:105 | accessibilityLabel | ${S.newFolder} / ${PA.newFolder} / ${HI.newFolder} |
 | src/favourites/NitnemFolder.tsx:71 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
-| src/gurdwaras/PlaceCard.tsx:119 | accessibilityLabel | ${formatKm(p.km)} away |
-| src/gurdwaras/PlaceCard.tsx:143 | text | Map data © OpenStreetMap contributors |
-| src/gurdwaras/PlaceCard.tsx:150 | text | Map data © |
-| src/gurdwaras/PlaceCard.tsx:151 | text | OpenStreetMap contributors |
+| src/gurdwaras/PlaceCard.tsx:129 | accessibilityLabel | ${formatKm(p.km)} away |
+| src/gurdwaras/PlaceCard.tsx:161 | text | Map data © OpenStreetMap contributors |
+| src/gurdwaras/PlaceCard.tsx:168 | text | Map data © |
+| src/gurdwaras/PlaceCard.tsx:169 | text | OpenStreetMap contributors |
 | src/gurus/GuruPortrait.tsx:21 | text | No picture is shown for this Guru |
 | src/home/PolishHero.tsx:26 | accessibilityLabel | Sri Harmandir Sahib, Amritsar |
 | src/home/StoryOfTheDay.tsx:28 | accessibilityLabel | Story of the day: ${s.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(s.body)} |
@@ -1052,15 +1040,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/links/EmbedView.tsx:27 | accessibilityLabel | Show ${useAlt ? 'the first player' : e.alt.label} |
 | src/links/Viewer.tsx:108 | accessibilityLabel | ${source}: page |
 | src/links/Viewer.web.tsx:37 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
-| src/names/NameDetail.tsx:29 | accessibilityLabel | Close |
-| src/names/NameDetail.tsx:40 | text | Meaning |
-| src/names/NameDetail.tsx:43 | text | The spelling and meaning are still to be checked by a Punjabi speaker. |
-| src/names/NameDetail.tsx:49 | text | Where it comes from |
-| src/names/NameDetail.tsx:54 | accessibilityLabel | First letter ${n.letter}, for Naam Karan |
-| src/names/NameDetail.tsx:55 | text | First letter, for Naam Karan: |
-| src/names/NameDetail.tsx:61 | text | How to say it |
-| src/names/NameDetail.tsx:63 | text | A rough English guide. Capitals show the stressed part. |
-| src/names/NameDetail.tsx:73 | title | Share |
+| src/names/NameDetail.tsx:31 | accessibilityLabel | Close |
+| src/names/NameDetail.tsx:42 | text | Meaning |
+| src/names/NameDetail.tsx:45 | text | The spelling and meaning are still to be checked by a Punjabi speaker. |
+| src/names/NameDetail.tsx:51 | text | Where it comes from |
+| src/names/NameDetail.tsx:56 | accessibilityLabel | First letter ${n.letter}, for Naam Karan |
+| src/names/NameDetail.tsx:57 | text | First letter, for Naam Karan: |
+| src/names/NameDetail.tsx:63 | text | How to say it |
+| src/names/NameDetail.tsx:65 | text | A rough English guide. Capitals show the stressed part. |
+| src/names/NameDetail.tsx:75 | title | Share |
 | src/names/NameRow.tsx:32 | accessibilityLabel | ${n.name}, ${genderLabel(n.gender)}${n.meaning ? ', ' + n.meaning : ''} |
 | src/names/NameRow.tsx:33 | accessibilityHint | Shows the meaning and how to say it |
 | src/nitnem/PolishRows.tsx:31 | accessibilityLabel | ${title ?? gurmukhi}${status ? ', ' + status : ''} |
@@ -1074,77 +1062,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:152 | title | ${words('more', lang)} · ${a.folders.length} |
 | src/pageaudio/Recordings.tsx:156 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/pageaudio/Recordings.tsx:170 | body | Nothing matches. |
-| src/review/components.tsx:40 | body | ${name} is not switched on in this version of the app. |
-| src/review/components.tsx:57 | accessibilityLabel | Read in ${l.a11y} |
-| src/search/SectionResults.tsx:63 | text | Promise |
+| src/review/components.tsx:43 | body | ${name} is not switched on in this version of the app. |
+| src/review/components.tsx:60 | accessibilityLabel | Read in ${l.a11y} |
+| src/search/SectionResults.tsx:60 | text | Promise |
 | src/simran/Timer.tsx:67 | accessibilityLabel | ${timerClock(seconds)} of ${data.goalMin} minutes today |
 | src/simran/WeekBars.tsx:13 | accessibilityLabel | Last 7 days: ${summary} |
 | src/store.tsx:27 | text | Partial |
 | src/TimePicker.tsx:22 | accessibilityLabel | ${label} ${name}, later |
 | src/TimePicker.tsx:26 | accessibilityLabel | ${label} ${name}, earlier |
-| src/ui.tsx:190 | accessibilityLabel | Loading |
-
-### Top bar screen titles (57)
-
-| Where | Kind | English |
-|---|---|---|
-| app/_layout.tsx:118 | title | Sangat Saathi |
-| app/_layout.tsx:133 | title | Home |
-| app/_layout.tsx:136 | title | Search |
-| app/_layout.tsx:137 | title | Seva and streak |
-| app/_layout.tsx:138 | title | Sangat leaderboard |
-| app/_layout.tsx:139 | title | Settings |
-| app/_layout.tsx:140 | title | Background affirmations |
-| app/_layout.tsx:141 | title | My progress online |
-| app/_layout.tsx:142 | title | Voice Tutor |
-| app/_layout.tsx:143 | title | Amritvela Trust |
-| app/_layout.tsx:144 | title | Radio |
-| app/_layout.tsx:145 | title | Gurbani alarm |
-| app/_layout.tsx:146 | title | Send feedback |
-| app/_layout.tsx:147 | title | Kirat |
-| app/_layout.tsx:148 | title | Kirat |
-| app/_layout.tsx:149 | title | Post to Kirat |
-| app/_layout.tsx:150 | title | Ask Sangat Saathi |
-| app/_layout.tsx:151 | title | News |
-| app/_layout.tsx:152 | title | News |
-| app/_layout.tsx:153 | title | Photo Gallery |
-| app/_layout.tsx:154 | title | Sangrand |
-| app/_layout.tsx:155 | title | Historical Gurdwaras |
-| app/_layout.tsx:156 | title | Personalities and martyrs |
-| app/_layout.tsx:157 | title | Sikh terms |
-| app/_layout.tsx:158 | title | About Sikhism |
-| app/_layout.tsx:159 | title | Page |
-| app/_layout.tsx:160 | title | Page |
-| app/_layout.tsx:161 | title | Vyakhya |
-| app/_layout.tsx:162 | title | Paath audio |
-| app/_layout.tsx:163 | title | Sehaj Paath |
-| app/_layout.tsx:164 | title | Bani folder |
-| app/_layout.tsx:165 | title | My Nitnem recordings |
-| app/_layout.tsx:166 | title | Vyakhya |
-| app/_layout.tsx:167 | title | Saved |
-| app/_layout.tsx:168 | title | Calendar |
-| app/_layout.tsx:169 | title | The Gurus |
-| app/_layout.tsx:170 | title | Baby names |
-| app/_layout.tsx:171 | title | Gurdwaras |
-| app/_layout.tsx:174 | title | Alphabet and sounds |
-| app/_layout.tsx:175 | title | Record the letters |
-| app/_layout.tsx:178 | title | Find your level |
-| app/_layout.tsx:179 | title | Step by step |
-| app/_layout.tsx:181 | title | Learn Harmonium |
-| app/_layout.tsx:184 | title | Words in plain English |
-| app/_layout.tsx:186 | title | Harmonium |
-| app/_layout.tsx:187 | title | Exercises and tunes |
-| app/_layout.tsx:188 | title | Notation key |
-| app/_layout.tsx:189 | title | Shabads |
-| app/_layout.tsx:190 | title | Shabad |
-| app/_layout.tsx:191 | title | Library |
-| app/_layout.tsx:192 | title | Artists |
-| app/_layout.tsx:195 | title | Saved for offline |
-| app/_layout.tsx:196 | title | Family tree |
-| app/_layout.tsx:200 | title | Gutkas and Pothi Sahib |
-| app/_layout.tsx:201 | title | Granths and Banis |
-| app/_layout.tsx:202 | title | Banis |
-| app/_layout.tsx:205 | title | Amrit Keertan |
+| src/ui.tsx:197 | accessibilityLabel | Loading |
 
 ### Voice Tutor (25)
 

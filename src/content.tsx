@@ -121,6 +121,7 @@ const DEFAULT_CONFIG: Config = {
   feat_keep_awake: 'off', // Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings)
   feat_titles_i18n: 'off', // track, album, folder, ragi and raag titles in Punjabi or Hindi (src/titles); needs a native reader
   feat_chrome_i18n: 'on', // Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (src/chrome/strings.ts); needs a native reader
+  feat_header_i18n: 'off', // screen names in the top bar in Punjabi or Hindi (src/chrome/headerTitles.ts); needs feat_chrome_i18n and a native reader
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_radio_regions: 'on',
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB

@@ -530,6 +530,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_home_nitnem_now',label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, the next checked Calendar day, first line of today\'s Hukamnama, the morning banis', type: 'select', options: ['on', 'off'] },
   // gapsA (src/home/liveKirtan.ts, src/review/panjTakht.ts): three small additions, each off by default.
+  { key: 'feat_header_i18n', label: 'Feature: Screen names in the top bar in Punjabi or Hindi (Search, Settings, Sangrand and the rest; needs the Punjabi and Hindi words switch on; not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_home_live_kirtan', label: 'Feature: Live kirtan on Home (a row each for Radio and Amritvela Trust, one tap to open; each shows only while Radio or Amritvela Trust is on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_home_dasam', label: 'Feature: Dasam Granth tile on Home (in Explore, opens the Dasam Bani source screen; needs Granths and Banis on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_panj_takht', label: 'Feature: Panj Takht on Historical Gurdwaras (a chip that gathers the entries already written for the five Takhts; needs Historical Gurdwaras)', type: 'select', options: ['on', 'off'] },
