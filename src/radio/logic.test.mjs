@@ -188,6 +188,14 @@ test('the screen shows the player for a station it plays, and the embed card', (
   assert.match(src, /else if \('play' in act\)/);
   assert.match(src, /else if \('embed' in act\) \{ pause\(\);/, 'opening an embed pauses the player bar, so two sounds never play');
 });
+// PLAY_TEXT.embedFailed says "try again": the card gives a Try again that loads the station's player afresh, so the
+// only way back is not closing the card and finding the station again (dead end, review 23 Dec 2026).
+test('a station player that did not load offers Try again, which loads it afresh', () => {
+  const src = read('../listen/EmbedCard.tsx');
+  assert.match(PLAY_TEXT.embedFailed, /try again/i);
+  assert.match(src, /<Button title="Try again"[^>]*onPress=\{\(\) => \{ setFailed\(false\); setTries\(\(n\) => n \+ 1\); \}\}/);
+  assert.match(src, /<OfficialEmbed key=\{tries\}/, 'a new try is a new frame');
+});
 test('rows set to the in-app player, or with no kind, are not Radio screen rows', () => {
   const streams = [{ id: 's', name: 'Licensed stream', url: 'https://example.org/live', opens: 'in-app player', kind: 'Other' }, { id: 't', name: 'Old row', url: 'https://example.org/x' }];
   assert.deepEqual(stationGroups(streams, A, true).map((g) => g.id), ['amritvela']);
