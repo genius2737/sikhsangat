@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, endsSession, parseBase, parseSession, problem, signedIn, when, writes, appRedirect, hasProgress, mustAsk } from './logic.ts';
 import { PA, PA_REVIEW, S } from './strings.ts';
+import { ACCOUNT_HI, ACCOUNT_PA, accountWords, whenIn } from './translated.ts';
 const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1', RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
 
 let n = 0;
@@ -129,6 +130,26 @@ test('words: plain English, every message has text, Punjabi marked needs-review'
   assert.ok(Object.values(PA).every((v) => /[਀-੿]/.test(v) && !/[A-Za-z]/.test(v)));
   const all = JSON.stringify(S);
   assert.ok(!/\b(authenticate|credentials|sync conflict|token)\b/i.test(all), 'no jargon on screen');
+});
+
+test('Punjabi and Hindi drafts: every English line has one, in the right script, with the same holes', () => {
+  for (const [w, script] of [[ACCOUNT_PA, /[਀-੿]/], [ACCOUNT_HI, /[ऀ-ॿ]/]]) {
+    assert.deepEqual(Object.keys(w).sort(), Object.keys(S).sort());
+    for (const k of Object.keys(S)) {
+      assert.equal(typeof w[k], typeof S[k], k);
+      if (typeof S[k] === 'string') assert.ok(script.test(w[k]), k);
+      if (Array.isArray(S[k])) { assert.equal(w[k].length, S[k].length, k); assert.ok(w[k].every((x) => script.test(x)), k); }
+      if (typeof S[k] === 'function') assert.equal(w[k].length, S[k].length, k + ' takes the same values');
+    }
+    assert.match(w.link('Google'), /Google/); assert.match(w.continueWith('Apple'), /Apple/);
+    assert.match(w.signedInAs('gurpreet'), /gurpreet/);
+    assert.ok(/ABCD-EFGH-JKLM-NPQR/.test(w.codeHelp), 'the example code stays as it is');
+  }
+  assert.equal(accountWords('en'), S);
+  assert.equal(whenIn(0, 'hi'), '');
+  assert.equal(whenIn(1000, 'pa', 1000 + 5 * 60000), '5 ਮਿੰਟ ਪਹਿਲਾਂ');
+  assert.equal(whenIn(1000, 'hi', 1000 + 3 * 3600000), '3 घंटे पहले');
+  assert.equal(whenIn(1000, 'en', 1000 + 5 * 60000), '5 minutes ago');
 });
 
 test('Google and Apple: progress already on the phone is offered, never merged or lost without asking', () => {
