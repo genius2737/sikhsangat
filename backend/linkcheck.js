@@ -13,20 +13,12 @@ const MAX_URLS = 10;
 const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 10000;
 
-// 127.x, 10.x, 172.16-31.x, 192.168.x, 169.254.x, 0.x, 100.64-127.x (carrier NAT), ::1, fc00::/7, fe80::/10.
-function isPrivateIp(ip) {
-  const v = net.isIP(ip);
-  if (v === 4) {
-    const [a, b] = ip.split('.').map(Number);
-    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
-  }
-  if (v === 6) {
-    const x = ip.toLowerCase();
-    if (x.startsWith('::ffff:')) return isPrivateIp(x.slice(7));
-    return x === '::' || x === '::1' || /^f[cd]/.test(x) || /^fe[89ab]/.test(x);
-  }
-  return true;
-}
+// The same rule as the app's frame check (backend/framecheck.js privateAddress): 127.x, 10.x, 172.16-31.x, 192.168.x,
+// 169.254.x, 0.x, 100.64-127.x (carrier NAT), 198.18-19.x, multicast and above, ::, ::1, fc00::/7, fe80::/10, fec0::/10,
+// multicast, and the IPv4-mapped and NAT64 (64:ff9b::) forms of a private IPv4 address. Its own shorter list let a
+// NAT64 or site-local address through. Anything that is not an IP address counts as private.
+const { privateAddress } = require('./framecheck');
+const isPrivateIp = (ip) => !net.isIP(String(ip)) || privateAddress(String(ip));
 
 // '' when the link may be checked, otherwise why not.
 function refuseScheme(url) {
