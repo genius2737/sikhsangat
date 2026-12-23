@@ -169,7 +169,8 @@ test('new words are in English, Punjabi and Hindi and make no subliminal or medi
 
 test('the ready lists can be changed where people look: in place, and from the player', () => {
   const fs = require('node:fs'); const path = require('node:path');
-  // fileURLToPath, not URL.pathname: on Windows the pathname is "/L:/..." with %20 for spaces, which is no file path.
+  // fileURLToPath, not URL.pathname: on Windows the pathname is "/L:/..." with %20 for spaces, which is no file path;
+  // fileURLToPath keeps a drive letter and a space in the folder name ('Gurbani App Data') correct.
   const root = path.join(path.dirname(require('node:url').fileURLToPath(import.meta.url)), '..', '..');
   const list = fs.readFileSync(path.join(root, 'app/affirmations/list.tsx'), 'utf8');
   const play = fs.readFileSync(path.join(root, 'app/affirmations/play.tsx'), 'utf8');
