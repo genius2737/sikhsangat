@@ -293,11 +293,14 @@ export function parsePost(v: any): Post | null {
     phone: own(v.phone, LIMITS.phone), whatsapp: own(v.whatsapp, LIMITS.phone), email: own(v.email, LIMITS.email), postedAt: num(v.postedAt), expiresAt: num(v.expiresAt),
   };
 }
-export type Listing = { items: Post[]; total: number; cities: { name: string; count: number }[] };
+// next: where the following page starts on the server (its offset plus the items it sent). Counted from what the server
+// sent, not from what is shown, so a post dropped here as not well formed never makes Show more ask for the same page again.
+export type Listing = { items: Post[]; total: number; cities: { name: string; count: number }[]; next: number };
 export function parseListing(j: any): Listing {
-  const items = Array.isArray(j?.items) ? (j.items.map(parsePost).filter(Boolean) as Post[]) : [];
+  const raw = Array.isArray(j?.items) ? j.items : [];
+  const items = raw.map(parsePost).filter(Boolean) as Post[];
   const cities = Array.isArray(j?.cities) ? j.cities.filter((c: any) => c && typeof c.name === 'string').map((c: any) => ({ name: plainText(c.name, LIMITS.city), count: num(c.count) })) : [];
-  return { items, total: num(j?.total), cities };
+  return { items, total: num(j?.total), cities, next: Math.max(0, num(j?.offset)) + raw.length };
 }
 
 export type Filters = { tab: TabId; type?: string; category?: string; city?: string; q?: string; offset?: number; limit?: number };

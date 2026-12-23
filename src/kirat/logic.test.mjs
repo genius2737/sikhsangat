@@ -142,7 +142,12 @@ test('parsePost keeps a good post and drops a broken one; the text is plain', ()
   for (const bad of [null, 5, {}, { id: 'x' }, { id: 'x', type: 'nope', title: 't' }, { id: 'x', type: 'hiring', title: '' }, { id: '', type: 'hiring', title: 't' }]) assert.equal(L.parsePost(bad), null);
   const l = L.parseListing({ items: [good, { junk: 1 }], total: 7, cities: [{ name: 'Delhi', count: 2 }, { nope: 1 }] });
   assert.equal(l.items.length, 1); assert.equal(l.total, 7); assert.deepEqual(l.cities, [{ name: 'Delhi', count: 2 }]);
-  assert.deepEqual(L.parseListing(null), { items: [], total: 0, cities: [] });
+  assert.deepEqual(L.parseListing(null), { items: [], total: 0, cities: [], next: 0 });
+  // Show more starts where the server's page ended, even when a post in it was dropped here as not well formed.
+  assert.equal(l.next, 2);
+  assert.equal(L.parseListing({ items: [good, { junk: 1 }], total: 45, offset: 20 }).next, 22);
+  const index = read('app/kirat/index.tsx');
+  assert.ok(/list\.next < list\.total/.test(index) && /load\(list\.next\)/.test(index) && !/load\(list\.items\.length\)/.test(index), 'Show more asks for the page after the one the server sent');
 });
 
 test('listPath builds the query the server reads', () => {
