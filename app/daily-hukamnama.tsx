@@ -209,11 +209,11 @@ export default function DailyHukamnama() {
           </Text>
           {fromCache && (want !== 'today' || isStale(day.date)) ? note(tr('offline', lang)) : want === 'today' && isStale(day.date) ? note(tr('older', lang)) : null}
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
-            {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={`${playLabel('hukamnama')}: Hukamnama audio from SGPC`} /> : null}
-            {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={`${playLabel('katha')}: Katha audio from SGPC`} /> : null}
+            {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={tr('hukamAudioLabel', lang, { label: playLabel('hukamnama') })} /> : null}
+            {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={tr('kathaAudioLabel', lang, { label: playLabel('katha') })} /> : null}
             {/* Saving again (Saved) unsaves it, or opens the folder sheet with Remove while Favourites folders are on. */}
             <Button title={barTr(isSaved ? 'barSaved' : 'barSave', lang)} tone="ghost" icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => saveItem({ key: saveKey, title: '' })}
-              accessibilityLabel={`${barTr(isSaved ? 'barSaved' : 'barSave', lang)}: Hukamnama, ${dayLabel(day.date)}`} />
+              accessibilityLabel={tr('saveLabel', lang, { label: barTr(isSaved ? 'barSaved' : 'barSave', lang), date: dayLabel(day.date) })} />
           </View>
           {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? note(tr('loadingAudio', lang)) : null}
           {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
@@ -292,7 +292,7 @@ export default function DailyHukamnama() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
             {archive.map((x) => (
               <Pill key={x.date} label={`${x.date}${x.ang ? ' · ' + x.ang : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
-                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date)}${x.ang ? `, Ang ${x.ang}` : ''}`} />
+                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date)}${x.ang ? `, ${tr('angLabel', lang, { n: x.ang })}` : ''}`} />
             ))}
           </View>
         </View>

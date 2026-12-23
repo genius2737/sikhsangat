@@ -53,9 +53,17 @@ export const TEXT = {
   remind: { pa: 'ਆਉਣ ਤੇ ਯਾਦ ਕਰਾਓ', en: 'Remind me when it arrives', hi: 'आने पर याद दिलाएँ' },
   remindOn: { pa: 'ਯਾਦ-ਦਹਾਨੀ ਚਾਲੂ ਹੈ।', en: 'The reminder is on.', hi: 'याद दिलाना चालू है।' },
   off: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਚਾਲੂ ਨਹੀਂ।', en: "Today's Hukamnama is not switched on.", hi: 'आज का हुकमनामा चालू नहीं।' },
+  // DRAFT, native check needed (24 Dec 2026): the spoken labels of the buttons, for screen readers. {label}, {date} and {n} are filled in.
+  hukamAudioLabel: { pa: '{label}: SGPC ਵੱਲੋਂ ਹੁਕਮਨਾਮੇ ਦੀ ਆਡੀਓ', en: '{label}: Hukamnama audio from SGPC', hi: '{label}: एसजीपीसी की ओर से हुकमनामे का ऑडियो' },
+  kathaAudioLabel: { pa: '{label}: SGPC ਵੱਲੋਂ ਕਥਾ ਦੀ ਆਡੀਓ', en: '{label}: Katha audio from SGPC', hi: '{label}: एसजीपीसी की ओर से कथा का ऑडियो' },
+  saveLabel: { pa: '{label}: ਹੁਕਮਨਾਮਾ, {date}', en: '{label}: Hukamnama, {date}', hi: '{label}: हुकमनामा, {date}' },
+  angLabel: { pa: 'ਅੰਗ {n}', en: 'Ang {n}', hi: 'अंग {n}' },
 } as const;
 export type TextKey = keyof typeof TEXT;
-export const tr = (k: TextKey, lang: Lang) => TEXT[k][lang];
+export const tr = (k: TextKey, lang: Lang, values?: Record<string, string | number>) => {
+  const s: string = TEXT[k][lang];
+  return values ? s.replace(/\{(\w+)\}/g, (m, key) => (key in values ? String(values[key]) : m)) : s;
+};
 
 // ---------- the day's record ----------
 export type HukamLine = {
