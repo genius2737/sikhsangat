@@ -10,7 +10,8 @@ assert.equal(debugAsked(''), false);
 assert.equal(DEBUG, false, 'off when there is no address');
 
 // Every developer note is behind DEBUG.
-// Line ends as \n whatever the checkout uses: with CRLF, noComment's `.*$` stops at the \r and keeps a trailing comment.
+// Line endings are made LF first: a Windows checkout (core.autocrlf) has CRLF, and with CRLF noComment's `.*$`
+// stops at the \r and keeps a trailing comment, so a word in a comment was taken for words on screen.
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const GATED = [
   'src/review/components.tsx', 'src/PreviewStamp.tsx',

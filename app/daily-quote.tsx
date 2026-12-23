@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, P, Pill, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
@@ -8,6 +8,7 @@ import { LANGS, LANG_NAMES, dayLabel, isStale, type HukamDay, type Lang } from '
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { CARD_H, CARD_W, WALL_H, WALL_W, cardFileName, verseCardSvg, wallpaperSvg } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
+import { tell } from '@/ask';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import { DEFAULT_PREFS, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
 
@@ -54,7 +55,7 @@ export default function DailyQuote() {
     try {
       if (kind === 'wallpaper') await shareCard(wallpaperSvg(v), cardFileName('wallpaper'), WALL_W, WALL_H);
       else await shareCard(verseCardSvg(v), cardFileName('verse'), CARD_W, CARD_H);
-    } catch { Alert.alert(tr('imageFailed', lang)); }
+    } catch { tell(tr('imageFailed', lang)); }
   };
 
   const setReminder = async (r: Reminder) => {

@@ -190,7 +190,7 @@ test('Har Rai, Har Krishan and Hargobind never take each other\'s days or places
   assert.deepEqual(gurdwarasOf(byId('g8'), two), []);
 });
 test('the historical Gurdwaras page opens the place a Guru page asked for, even with old words in its search box', () => {
-  // Line ends as \n whatever the checkout uses (the pattern below spans a line end).
+  // LF first: a Windows checkout (core.autocrlf) has CRLF, which the \n in the pattern below (spanning a line end) would not match.
   const src = readFileSync(new URL('../../app/historic-gurdwaras.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.match(src, /useState<string \| null>\(typeof openId === 'string' && openId \? openId : null\)/, 'opens with that place shown');
   assert.match(src, /if \(openId && scoped\.active && !scoped\.shown\.some\(\(g\) => g\.id === openId\)\) scoped\.setQuery\(''\);\n  \}, \[openId\]\)/, 'clears a remembered search that hides it, once');
