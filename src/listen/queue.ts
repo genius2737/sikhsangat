@@ -145,6 +145,14 @@ export function parseModes(raw: string | null | undefined, allowAll = false): En
 // is exactly 0 (AudioUtils.web.js: currentTime > 0), which showed Paused for a moment while it was playing.
 export const RESTART_AT = 0.05;
 
+// Where a seek lands: never before the start, and with a known length just short of the end (so it does not count as
+// finished). With no length known (0 or NaN, e.g. before the browser has read it) only the start is a limit: clamping
+// to "length - 1" there sent Forward 10 s back to 0:00.
+export function seekTarget(to: number, duration: number): number {
+  const t = Number.isFinite(to) ? Math.max(0, to) : 0;
+  return Number.isFinite(duration) && duration > 0 ? Math.min(Math.max(0, duration - 1), t) : t;
+}
+
 // The seek step of the player's Back and Forward buttons, and their words.
 export const SEEK_STEP = 10;
 export const SEEK_TEXT = {

@@ -18,7 +18,7 @@ import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
 import { API_URL, useContent } from '@/content';
 import {
-  DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, pushHistory, skipNote,
+  DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
 
@@ -524,15 +524,14 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   const seekBy = useCallback((seconds: number) => {
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
-    const to = Math.max(0, Math.min((status.duration || 0) - 1, (status.currentTime || 0) + seconds));
     armGrace();
-    player.seekTo(to).catch(() => {});
+    player.seekTo(seekTarget((status.currentTime || 0) + seconds, status.duration)).catch(() => {});
   }, [player, status?.isLoaded, status?.duration, status?.currentTime]);
 
   const seekTo = useCallback((seconds: number) => {
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
     armGrace();
-    player.seekTo(Math.max(0, Math.min((status.duration || 0) - 1, seconds))).catch(() => {});
+    player.seekTo(seekTarget(seconds, status.duration)).catch(() => {});
   }, [player, status?.isLoaded, status?.duration]);
 
   // auto: the list was started by the player's own choice (Next Ragi), not a tap on that track, so a first one that will
