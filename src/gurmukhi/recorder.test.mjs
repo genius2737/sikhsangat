@@ -98,4 +98,17 @@ test('the switch, the screen and the server agree', () => {
   assert.match(screen, /consent/, 'nothing is sent before the recorder agrees');
   assert.doesNotMatch(read('src/gurmukhi/SoundParts.tsx'), /sendTake|recordApi/, "the tutor's own recordings are never sent");
 });
+test('after a clip the phone audio goes back to the player mode, so kirtan still plays with the screen locked', () => {
+  // expo-audio fills every key left out of setAudioModeAsync with its default (shouldPlayInBackground false, mixing
+  // with other apps), so a short mode here would stop the kirtan player in the background and its lock-screen controls.
+  const src = readFileSync(new URL('./clipRecorder.ts', import.meta.url), 'utf8');
+  const calls = src.match(/setAudioModeAsync\([^)]*\)/g) || [];
+  assert.ok(calls.length >= 4, 'every mode change is checked');
+  for (const c of calls) assert.match(c, /PLAYBACK/, `${c}: uses the full player mode`);
+  const mode = src.match(/const PLAYBACK = \{[^}]*\}/)?.[0] || '';
+  assert.match(mode, /shouldPlayInBackground: true/);
+  assert.match(mode, /interruptionMode: 'doNotMix'/);
+  assert.match(mode, /interruptionModeAndroid: 'doNotMix'/);
+  assert.match(mode, /allowsRecording: false/);
+});
 console.log(`gurmukhi record: ${n} checks passed`);
