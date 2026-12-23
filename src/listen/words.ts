@@ -358,6 +358,68 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Now tap the last line of the part.': { pa: 'ਹੁਣ ਹਿੱਸੇ ਦੀ ਆਖ਼ਰੀ ਲਾਈਨ ਤੇ ਛੋਹੋ।', hi: 'अब भाग की आख़िरी पंक्ति को छुएँ।' },
   'Line {n} at {time}: {text}': { pa: 'ਲਾਈਨ {n}, {time} ਤੇ: {text}', hi: 'पंक्ति {n}, {time} पर: {text}' },
   'Chosen as the first line': { pa: 'ਪਹਿਲੀ ਲਾਈਨ ਵਜੋਂ ਚੁਣੀ ਗਈ', hi: 'पहली पंक्ति के रूप में चुनी गई' },
+  // Karaoke card, sing and record (src/library/KirtanSing.tsx; the feedback lines come from feedbackOf in singing.ts).
+  // The file name "Sangat Saathi practice" is written by the app and stays as it is.
+  'Sing and record': { pa: 'ਗਾਓ ਅਤੇ ਰਿਕਾਰਡ ਕਰੋ', hi: 'गाएँ और रिकॉर्ड करें' },
+  'Use headphones, so the microphone hears only you. Your voice stays on this device until you export it.': { pa: 'ਹੈੱਡਫ਼ੋਨ ਲਗਾਓ, ਤਾਂ ਜੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਸੁਣੇ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਸ ਡਿਵਾਈਸ ਤੇ ਹੀ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸ ਨੂੰ ਐਕਸਪੋਰਟ ਨਹੀਂ ਕਰਦੇ।', hi: 'हेडफ़ोन लगाएँ, ताकि माइक्रोफ़ोन केवल आपको सुने। आपकी आवाज़ इसी डिवाइस पर रहती है जब तक आप उसे एक्सपोर्ट नहीं करते।' },
+  'This recording is listed as instrumental: there is no voice in it to follow, only the lines lit on screen.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਸਾਜ਼ਾਂ ਵਾਲੀ ਵਜੋਂ ਦਰਜ ਹੈ: ਇਸ ਵਿੱਚ ਪਿੱਛੇ ਚੱਲਣ ਲਈ ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ, ਸਿਰਫ਼ ਸਕ੍ਰੀਨ ਤੇ ਜਗਦੀਆਂ ਲਾਈਨਾਂ ਹਨ।', hi: 'यह रिकॉर्डिंग साज़ वाली के रूप में दर्ज है: इसमें पीछे चलने के लिए कोई आवाज़ नहीं, केवल स्क्रीन पर जगती पंक्तियाँ हैं।' },
+  "You sing over the ragi's own recording, their voice included: turn the Track down to hear yourself. There is no backing track without the voice, and the app does not separate voices.": { pa: 'ਤੁਸੀਂ ਰਾਗੀ ਦੀ ਆਪਣੀ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ ਗਾਉਂਦੇ ਹੋ, ਉਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਸਮੇਤ: ਆਪਣੇ ਆਪ ਨੂੰ ਸੁਣਨ ਲਈ ਟਰੈਕ ਹੌਲੀ ਕਰੋ। ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ ਕੋਈ ਬੈਕਿੰਗ ਟਰੈਕ ਨਹੀਂ ਹੈ, ਅਤੇ ਐਪ ਆਵਾਜ਼ਾਂ ਨੂੰ ਵੱਖ ਨਹੀਂ ਕਰਦੀ।', hi: 'आप रागी की अपनी रिकॉर्डिंग पर गाते हैं, उनकी आवाज़ समेत: खुद को सुनने के लिए ट्रैक धीमा करें। आवाज़ के बिना कोई बैकिंग ट्रैक नहीं है, और ऐप आवाज़ें अलग नहीं करता।' },
+  'Track': { pa: 'ਟਰੈਕ', hi: 'ट्रैक' },
+  'My voice': { pa: 'ਮੇਰੀ ਆਵਾਜ਼', hi: 'मेरी आवाज़' },
+  '{what} quieter, now {level}': { pa: '{what} ਹੌਲੀ, ਹੁਣ {level}', hi: '{what} धीमा, अभी {level}' },
+  '{what} louder, now {level}': { pa: '{what} ਉੱਚੀ, ਹੁਣ {level}', hi: '{what} तेज़, अभी {level}' },
+  'On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone.': { pa: 'iPhone ਅਤੇ iPad ਦੇ ਬ੍ਰਾਊਜ਼ਰਾਂ ਵਿੱਚ ਟਰੈਕ ਅਤੇ ਮੇਰੀ ਆਵਾਜ਼ ਦੇ ਪੱਧਰ ਨਹੀਂ ਬਦਲੇ ਜਾ ਸਕਦੇ: ਦੋਵੇਂ ਪੂਰੀ ਆਵਾਜ਼ ਤੇ ਚੱਲਦੇ ਹਨ। ਹੈੱਡਫ਼ੋਨ ਵਰਤੋ, ਜਾਂ ਫ਼ੋਨ ਤੇ ਐਪ।', hi: 'iPhone और iPad के ब्राउज़र में ट्रैक और मेरी आवाज़ के स्तर नहीं बदले जा सकते: दोनों पूरी आवाज़ पर चलते हैं। हेडफ़ोन इस्तेमाल करें, या फ़ोन पर ऐप।' },
+  'Stop recording': { pa: 'ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ', hi: 'रिकॉर्डिंग रोकें' },
+  'Stop recording your voice': { pa: 'ਆਪਣੀ ਆਵਾਜ਼ ਦੀ ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ', hi: 'अपनी आवाज़ की रिकॉर्डिंग रोकें' },
+  'Record again': { pa: 'ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ', hi: 'फिर रिकॉर्ड करें' },
+  'Record my voice': { pa: 'ਮੇਰੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ', hi: 'मेरी आवाज़ रिकॉर्ड करें' },
+  'Record a new take; the last one is replaced': { pa: 'ਨਵਾਂ ਟੇਕ ਰਿਕਾਰਡ ਕਰੋ; ਪਿਛਲਾ ਬਦਲ ਦਿੱਤਾ ਜਾਵੇਗਾ', hi: 'नया टेक रिकॉर्ड करें; पिछला बदल दिया जाएगा' },
+  'Record your voice while the track plays from the line being sung': { pa: 'ਟਰੈਕ ਗਾਈ ਜਾ ਰਹੀ ਲਾਈਨ ਤੋਂ ਚੱਲਦੇ ਸਮੇਂ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ', hi: 'ट्रैक के गाई जा रही पंक्ति से चलते समय अपनी आवाज़ रिकॉर्ड करें' },
+  'Stop hearing the take': { pa: 'ਟੇਕ ਸੁਣਨਾ ਰੋਕੋ', hi: 'टेक सुनना रोकें' },
+  'Hear my take': { pa: 'ਮੇਰਾ ਟੇਕ ਸੁਣੋ', hi: 'मेरा टेक सुनें' },
+  'Hear your take over the track': { pa: 'ਟਰੈਕ ਦੇ ਨਾਲ ਆਪਣਾ ਟੇਕ ਸੁਣੋ', hi: 'ट्रैक के साथ अपना टेक सुनें' },
+  'Export recording': { pa: 'ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਕਰੋ', hi: 'रिकॉर्डिंग एक्सपोर्ट करें' },
+  'Export recording: your voice, as a file named {file}': { pa: 'ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਕਰੋ: ਤੁਹਾਡੀ ਆਵਾਜ਼, {file} ਨਾਂ ਦੀ ਫ਼ਾਈਲ ਵਜੋਂ', hi: 'रिकॉर्डिंग एक्सपोर्ट करें: आपकी आवाज़, {file} नाम की फ़ाइल के रूप में' },
+  'Export recording: your voice and the harmonium you played, as a file named {file}': { pa: 'ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਕਰੋ: ਤੁਹਾਡੀ ਆਵਾਜ਼ ਅਤੇ ਤੁਹਾਡਾ ਵਜਾਇਆ ਹਾਰਮੋਨੀਅਮ, {file} ਨਾਂ ਦੀ ਫ਼ਾਈਲ ਵਜੋਂ', hi: 'रिकॉर्डिंग एक्सपोर्ट करें: आपकी आवाज़ और आपका बजाया हारमोनियम, {file} नाम की फ़ाइल के रूप में' },
+  'Recording from {time}. Sing along with the lit line.': { pa: '{time} ਤੋਂ ਰਿਕਾਰਡਿੰਗ। ਜਗਦੀ ਲਾਈਨ ਨਾਲ ਗਾਓ।', hi: '{time} से रिकॉर्डिंग। जगती पंक्ति के साथ गाएँ।' },
+  'The microphone is not allowed. Allow it for this app (on a phone: Settings), then try again.': { pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ। ਇਸ ਐਪ ਲਈ ਇਜਾਜ਼ਤ ਦਿਓ (ਫ਼ੋਨ ਤੇ: ਸੈਟਿੰਗਾਂ), ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'माइक्रोफ़ोन की अनुमति नहीं है। इस ऐप के लिए अनुमति दें (फ़ोन पर: सेटिंग), फिर कोशिश करें।' },
+  'Recording could not start on this device. The karaoke still works without it.': { pa: 'ਇਸ ਡਿਵਾਈਸ ਤੇ ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਰਾਓਕੇ ਇਸ ਤੋਂ ਬਿਨਾਂ ਵੀ ਚੱਲਦਾ ਹੈ।', hi: 'इस डिवाइस पर रिकॉर्डिंग शुरू नहीं हो सकी। कराओके इसके बिना भी चलता है।' },
+  'Nothing was recorded. Try again.': { pa: 'ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'कुछ भी रिकॉर्ड नहीं हुआ। फिर कोशिश करें।' },
+  'The take could not be played.': { pa: 'ਟੇਕ ਚਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।', hi: 'टेक चलाया नहीं जा सका।' },
+  'The recording could not be exported on this device.': { pa: 'ਇਸ ਡਿਵਾਈਸ ਤੇ ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਨਹੀਂ ਹੋ ਸਕੀ।', hi: 'इस डिवाइस पर रिकॉर्डिंग एक्सपोर्ट नहीं हो सकी।' },
+  "{name} (without the Sangat Saathi tags: this phone's file type is not one the app can tag)": { pa: '{name} (ਸੰਗਤ ਸਾਥੀ ਟੈਗਾਂ ਤੋਂ ਬਿਨਾਂ: ਇਸ ਫ਼ੋਨ ਦੀ ਫ਼ਾਈਲ ਕਿਸਮ ਉੱਤੇ ਐਪ ਟੈਗ ਨਹੀਂ ਲਗਾ ਸਕਦੀ)', hi: '{name} (संगत साथी टैग के बिना: इस फ़ोन की फ़ाइल किस्म पर ऐप टैग नहीं लगा सकता)' },
+  'Exported: {name}': { pa: 'ਐਕਸਪੋਰਟ ਹੋਈ: {name}', hi: 'एक्सपोर्ट हुई: {name}' },
+  'Feedback on your take': { pa: 'ਤੁਹਾਡੇ ਟੇਕ ਬਾਰੇ ਫੀਡਬੈਕ', hi: 'आपके टेक पर फ़ीडबैक' },
+  'Take: {from} to {to}': { pa: 'ਟੇਕ: {from} ਤੋਂ {to}', hi: 'टेक: {from} से {to}' },
+  'Timing: not scored: the microphone heard the track or the room': { pa: 'ਸਮਾਂ: ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ: ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਟਰੈਕ ਜਾਂ ਕਮਰੇ ਦੀ ਆਵਾਜ਼ ਸੁਣੀ', hi: 'समय: अंक नहीं दिए गए: माइक्रोफ़ोन ने ट्रैक या कमरे की आवाज़ सुनी' },
+  'Timing: not scored': { pa: 'ਸਮਾਂ: ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ', hi: 'समय: अंक नहीं दिए गए' },
+  'Timing: {score} / 100 ({sung} of {total} lines sung along)': { pa: 'ਸਮਾਂ: {score} / 100 ({total} ਵਿੱਚੋਂ {sung} ਲਾਈਨਾਂ ਨਾਲ ਗਾਈਆਂ)', hi: 'समय: {score} / 100 ({total} में से {sung} पंक्तियाँ साथ गाईं)' },
+  'Words: not checked on this device.': { pa: 'ਸ਼ਬਦ: ਇਸ ਡਿਵਾਈਸ ਤੇ ਜਾਂਚੇ ਨਹੀਂ ਗਏ।', hi: 'शब्द: इस डिवाइस पर जाँचे नहीं गए।' },
+  'No overall score: the words were not checked on this device, and the score is led by the words.': { pa: 'ਕੋਈ ਕੁੱਲ ਅੰਕ ਨਹੀਂ: ਇਸ ਡਿਵਾਈਸ ਤੇ ਸ਼ਬਦ ਜਾਂਚੇ ਨਹੀਂ ਗਏ, ਅਤੇ ਅੰਕ ਸ਼ਬਦਾਂ ਉੱਤੇ ਨਿਰਭਰ ਹੈ।', hi: 'कोई कुल अंक नहीं: इस डिवाइस पर शब्द जाँचे नहीं गए, और अंक शब्दों पर निर्भर है।' },
+  'Words and timing (no pitch heard).': { pa: 'ਸ਼ਬਦ ਅਤੇ ਸਮਾਂ (ਕੋਈ ਸੁਰ ਨਹੀਂ ਸੁਣੀ)।', hi: 'शब्द और समय (कोई सुर नहीं सुनी)।' },
+  'Words, timing and pitch.': { pa: 'ਸ਼ਬਦ, ਸਮਾਂ ਅਤੇ ਸੁਰ।', hi: 'शब्द, समय और सुर।' },
+  'No sung line was inside this take. Record while a line is being sung.': { pa: 'ਇਸ ਟੇਕ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ। ਲਾਈਨ ਗਾਈ ਜਾਣ ਵੇਲੇ ਰਿਕਾਰਡ ਕਰੋ।', hi: 'इस टेक में कोई गाई गई पंक्ति नहीं थी। पंक्ति गाई जाते समय रिकॉर्ड करें।' },
+  "The microphone heard sound between the lines as much as during them: most likely the track through the speaker, or a noisy room. Use headphones and record again: until then the timing is not scored, because the ragi's own voice could count as yours.": { pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਲਾਈਨਾਂ ਦੇ ਵਿਚਕਾਰ ਵੀ ਓਨੀ ਹੀ ਆਵਾਜ਼ ਸੁਣੀ ਜਿੰਨੀ ਲਾਈਨਾਂ ਦੌਰਾਨ: ਸ਼ਾਇਦ ਸਪੀਕਰ ਰਾਹੀਂ ਟਰੈਕ, ਜਾਂ ਰੌਲੇ ਵਾਲਾ ਕਮਰਾ। ਹੈੱਡਫ਼ੋਨ ਲਗਾ ਕੇ ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ: ਉਦੋਂ ਤੱਕ ਸਮੇਂ ਦੇ ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ ਜਾਂਦੇ, ਕਿਉਂਕਿ ਰਾਗੀ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਗਿਣੀ ਜਾ ਸਕਦੀ ਹੈ।', hi: 'माइक्रोफ़ोन ने पंक्तियों के बीच भी उतनी ही आवाज़ सुनी जितनी पंक्तियों के दौरान: शायद स्पीकर से ट्रैक, या शोर वाला कमरा। हेडफ़ोन लगाकर फिर रिकॉर्ड करें: तब तक समय के अंक नहीं दिए जाते, क्योंकि रागी की अपनी आवाज़ आपकी गिनी जा सकती है।' },
+  'You sang along with all {n} lines.': { pa: 'ਤੁਸੀਂ ਸਾਰੀਆਂ {n} ਲਾਈਨਾਂ ਨਾਲ ਗਾਇਆ।', hi: 'आपने सभी {n} पंक्तियों के साथ गाया।' },
+  'Your voice was not heard during the lines. Sing closer to the microphone, or check it is allowed.': { pa: 'ਲਾਈਨਾਂ ਦੌਰਾਨ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੇ ਨੇੜੇ ਗਾਓ, ਜਾਂ ਜਾਂਚੋ ਕਿ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਹੈ।', hi: 'पंक्तियों के दौरान आपकी आवाज़ नहीं सुनी गई। माइक्रोफ़ोन के पास गाएँ, या जाँचें कि उसकी अनुमति है।' },
+  'You sang along with {a} of {b} lines.': { pa: 'ਤੁਸੀਂ {b} ਵਿੱਚੋਂ {a} ਲਾਈਨਾਂ ਨਾਲ ਗਾਇਆ।', hi: 'आपने {b} में से {a} पंक्तियों के साथ गाया।' },
+  'Practise again from {time}: your voice was not heard there.': { pa: '{time} ਤੋਂ ਫਿਰ ਅਭਿਆਸ ਕਰੋ: ਉੱਥੇ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ।', hi: '{time} से फिर अभ्यास करें: वहाँ आपकी आवाज़ नहीं सुनी गई।' },
+  'Much of your singing was where no line is sung. Follow the lit line to come in on time.': { pa: 'ਤੁਹਾਡਾ ਬਹੁਤਾ ਗਾਇਨ ਉੱਥੇ ਸੀ ਜਿੱਥੇ ਕੋਈ ਲਾਈਨ ਨਹੀਂ ਗਾਈ ਜਾਂਦੀ। ਸਮੇਂ ਸਿਰ ਆਉਣ ਲਈ ਜਗਦੀ ਲਾਈਨ ਦੇ ਪਿੱਛੇ ਚੱਲੋ।', hi: 'आपका अधिकतर गायन वहाँ था जहाँ कोई पंक्ति नहीं गाई जाती। समय पर आने के लिए जगती पंक्ति का अनुसरण करें।' },
+  'My voice in step: {x}': { pa: 'ਮੇਰੀ ਆਵਾਜ਼ ਤਾਲ ਵਿੱਚ: {x}', hi: 'मेरी आवाज़ ताल में: {x}' },
+  '{n} s earlier': { pa: '{n} ਸਕਿੰਟ ਪਹਿਲਾਂ', hi: '{n} सेकंड पहले' },
+  'as recorded': { pa: 'ਜਿਵੇਂ ਰਿਕਾਰਡ ਹੋਈ', hi: 'जैसी रिकॉर्ड हुई' },
+  'Voice earlier': { pa: 'ਆਵਾਜ਼ ਪਹਿਲਾਂ', hi: 'आवाज़ पहले' },
+  'Voice later': { pa: 'ਆਵਾਜ਼ ਬਾਅਦ ਵਿੱਚ', hi: 'आवाज़ बाद में' },
+  'Move my voice earlier against the track, now {n} seconds': { pa: 'ਮੇਰੀ ਆਵਾਜ਼ ਨੂੰ ਟਰੈਕ ਦੇ ਮੁਕਾਬਲੇ ਪਹਿਲਾਂ ਕਰੋ, ਹੁਣ {n} ਸਕਿੰਟ', hi: 'मेरी आवाज़ को ट्रैक के मुकाबले पहले करें, अभी {n} सेकंड' },
+  'Move my voice later against the track, now {n} seconds': { pa: 'ਮੇਰੀ ਆਵਾਜ਼ ਨੂੰ ਟਰੈਕ ਦੇ ਮੁਕਾਬਲੇ ਬਾਅਦ ਵਿੱਚ ਕਰੋ, ਹੁਣ {n} ਸਕਿੰਟ', hi: 'मेरी आवाज़ को ट्रैक के मुकाबले बाद में करें, अभी {n} सेकंड' },
+  'In the exported file:': { pa: 'ਐਕਸਪੋਰਟ ਕੀਤੀ ਫ਼ਾਈਲ ਵਿੱਚ:', hi: 'एक्सपोर्ट की गई फ़ाइल में:' },
+  'My voice and harmonium': { pa: 'ਮੇਰੀ ਆਵਾਜ਼ ਅਤੇ ਹਾਰਮੋਨੀਅਮ', hi: 'मेरी आवाज़ और हारमोनियम' },
+  'No harmonium was played during this take. ': { pa: 'ਇਸ ਟੇਕ ਦੌਰਾਨ ਹਾਰਮੋਨੀਅਮ ਨਹੀਂ ਵਜਾਇਆ ਗਿਆ। ', hi: 'इस टेक के दौरान हारमोनियम नहीं बजाया गया। ' },
+  'On a phone the harmonium cannot be mixed in (no audio encoder in the app here). ': { pa: 'ਫ਼ੋਨ ਤੇ ਹਾਰਮੋਨੀਅਮ ਮਿਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ (ਇੱਥੇ ਐਪ ਵਿੱਚ ਕੋਈ ਆਡੀਓ ਏਨਕੋਡਰ ਨਹੀਂ)। ', hi: 'फ़ोन पर हारमोनियम मिलाया नहीं जा सकता (यहाँ ऐप में कोई ऑडियो एनकोडर नहीं)। ' },
+  "The microphone heard the track, so this take may hold the ragi's recording: record again with headphones before you share it. ": { pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਟਰੈਕ ਸੁਣਿਆ, ਇਸ ਲਈ ਇਸ ਟੇਕ ਵਿੱਚ ਰਾਗੀ ਦੀ ਰਿਕਾਰਡਿੰਗ ਹੋ ਸਕਦੀ ਹੈ: ਸਾਂਝਾ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਹੈੱਡਫ਼ੋਨ ਨਾਲ ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ। ', hi: 'माइक्रोफ़ोन ने ट्रैक सुना, इसलिए इस टेक में रागी की रिकॉर्डिंग हो सकती है: साझा करने से पहले हेडफ़ोन के साथ फिर रिकॉर्ड करें। ' },
+  "The kirtan recording is never mixed in: it is the artist's. The file carries the name Sangat Saathi in its details{extra}.": { pa: 'ਕੀਰਤਨ ਦੀ ਰਿਕਾਰਡਿੰਗ ਕਦੇ ਨਹੀਂ ਮਿਲਾਈ ਜਾਂਦੀ: ਉਹ ਕਲਾਕਾਰ ਦੀ ਹੈ। ਫ਼ਾਈਲ ਦੇ ਵੇਰਵੇ ਵਿੱਚ ਸੰਗਤ ਸਾਥੀ ਦਾ ਨਾਂ ਹੁੰਦਾ ਹੈ{extra}।', hi: 'कीर्तन की रिकॉर्डिंग कभी नहीं मिलाई जाती: वह कलाकार की है। फ़ाइल के विवरण में संगत साथी का नाम होता है{extra}।' },
+  ' (a {format} file: no cover picture in this format)': { pa: ' ({format} ਫ਼ਾਈਲ: ਇਸ ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਕਵਰ ਤਸਵੀਰ ਨਹੀਂ)', hi: ' ({format} फ़ाइल: इस फ़ॉर्मैट में कवर तस्वीर नहीं)' },
+  ', with the app picture as cover': { pa: ', ਐਪ ਦੀ ਤਸਵੀਰ ਕਵਰ ਵਜੋਂ', hi: ', ऐप की तस्वीर कवर के रूप में' },
   // Karaoke card, tune guide (src/library/KirtanTune.tsx; the result lines come from tuneFeedback in singGuide.ts)
   'Tune guide': { pa: 'ਸੁਰ ਗਾਈਡ', hi: 'सुर गाइड' },
   'Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work.': { pa: 'ਸੁਰ ਗਾਈਡ: ਇਸ ਰਿਕਾਰਡਿੰਗ ਲਈ ਅਜੇ ਮਾਪੀ ਨਹੀਂ ਗਈ। ਲਾਈਨਾਂ, ਵਾਰੀਆਂ, ਰਫ਼ਤਾਰ ਅਤੇ ਰਿਕਾਰਡਿੰਗ ਸਭ ਕੰਮ ਕਰਦੇ ਹਨ।', hi: 'सुर गाइड: इस रिकॉर्डिंग के लिए अभी मापी नहीं गई। पंक्तियाँ, बारियाँ, गति और रिकॉर्डिंग सब काम करते हैं।' },
@@ -480,6 +542,17 @@ export function trKaraokeCredit(tr: Tr, line: string): string {
   const m = /^(Transliteration: BaniDB)?(?:\. )?(?:Meanings: (.+) \(via BaniDB\))?$/.exec(line);
   if (!m) return line;
   return [m[1] ? tr('Transliteration: BaniDB') : '', m[2] ? tr('Meanings: {names} (via BaniDB)', { names: m[2] }) : ''].filter(Boolean).join('. ');
+}
+
+// The lines of feedbackOf() and Overall.why (src/library/singing.ts), in the app language.
+export function trTakeFeedback(tr: Tr, line: string): string {
+  let m = /^You sang along with all (\d+) lines\.$/.exec(line);
+  if (m) return tr('You sang along with all {n} lines.', { n: m[1] });
+  m = /^You sang along with (\d+) of (\d+) lines\.$/.exec(line);
+  if (m) return tr('You sang along with {a} of {b} lines.', { a: m[1], b: m[2] });
+  m = /^Practise again from (\S+): your voice was not heard there\.$/.exec(line);
+  if (m) return tr('Practise again from {time}: your voice was not heard there.', { time: m[1] });
+  return tr(line);
 }
 
 // The result lines of tuneFeedback() (src/library/singGuide.ts), in the app language.
