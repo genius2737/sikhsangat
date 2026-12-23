@@ -33,8 +33,30 @@ async function pruneWhileRunning() {
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+// ---------- an ended post does not block sending the same post again ----------
+// The "already sent" check is there to stop a double tap. A job post whose 45 days are over is not live any more, and is
+// kept 30 days only so the admin can renew it; its author (on a new phone, without the key) must be able to post it again.
+async function repostAfterEnd() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-kiratqa-repost-'));
+  let now = Date.UTC(2027, 0, 1);
+  const T0 = now;
+  const job = { type: 'seeking', title: 'Truck driver looking for work', description: 'Class 1 licence, ten years of long haul.', category: 'transport', city: 'Surrey', country: 'Canada', contactName: '', phone: '+1 604 555 0177', whatsapp: '', email: '', consent: true };
+  fs.writeFileSync(path.join(dir, 'kirat.json'), JSON.stringify({ posts: [{ id: 'old1', ...job, status: 'approved', createdAt: T0 - 50 * DAY, updatedAt: T0 - 50 * DAY, approvedAt: T0 - 46 * DAY, expiresAt: T0 - DAY, rejectReason: '' }], reports: [] }));
+  const sent = []; let next = {};
+  const api = K.routes({ dataDir: dir, send: (res, code, obj) => sent.push({ code, obj }), body: async () => next, clientIp: () => '10.0.0.2', config: () => ({ feat_kirat: 'on' }), clock: () => now });
+  const call = async (method, p, b) => { next = b || {}; await api.publicRoute({ method }, {}, p.split('/'), new URL('http://x/' + p)); return sent[sent.length - 1]; };
+  let r = await call('POST', 'api/kirat/posts', job);
+  ok(r.code === 201, 'repost: the same job post can be sent again once the old one has ended');
+  const { id: newId, ownerKey: newKey } = r.obj;
+  r = await call('POST', 'api/kirat/posts', job);
+  ok(r.code === 409, 'repost: sending it twice while the new one waits is still refused');
+  r = await call('PUT', 'api/kirat/posts/' + newId, { ...job, description: 'Class 1 licence, ten years of long haul, clean record.', key: newKey });
+  ok(r.code === 200, 'repost: the author can change the new post although the ended one has the same title and contact');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 // ---------- the server ----------
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-kiratqa-'));
+const dir =fs.mkdtempSync(path.join(os.tmpdir(), 'ss-kiratqa-'));
 const port = pickPort(6300, 90), base = `http://localhost:${port}`;
 const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-kiratqa' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
@@ -46,6 +68,7 @@ const j = async (m, p, b, t) => {
 
 (async () => {
   await pruneWhileRunning();
+  await repostAfterEnd();
   for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   const t = (await j('POST', '/api/admin/login', { password: 'testpw-kiratqa' })).j.token;
   const file = () => fs.readFileSync(path.join(dir, 'kirat.json'), 'utf8');
