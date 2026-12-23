@@ -8,8 +8,14 @@ export const OFFLINE_TEXT: Record<Lang, { banner: string; back: string }> = {
   hi: { banner: 'आप ऑफ़लाइन हैं। रखे हुए पन्ने खुलेंगे; नए के लिए इंटरनेट चाहिए।', back: 'आप फिर ऑनलाइन हैं।' }, // needs-review (Hindi)
 };
 
-// The reader's message for a failed load when its screen gives none: tells slow from offline (English only, like the reader).
+// The server's own answer that the text is not there (BaniDB says 404 for a bani id it does not have). Trying again
+// cannot help, so the reader offers Go back instead of Retry.
+export const isNotFound = (e: unknown): boolean => (e as { status?: number } | null)?.status === 404;
+
+// The reader's message for a failed load when its screen gives none: tells not found, slow and offline apart
+// (English only, like the reader).
 export function loadMessage(e: unknown, offline: boolean): string {
+  if (isNotFound(e)) return 'This text was not found. Go back and choose it from the list.';
   if ((e as { code?: string } | null)?.code === 'slow') return 'This is taking too long. Check your connection, then tap Retry.';
   if (offline) return 'You are offline. Connect to the internet, then tap Retry.';
   return 'Could not load. Check your connection and try again.';

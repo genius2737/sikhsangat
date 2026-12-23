@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isFastFail } from '@/api/retry';
-import { loadMessage } from '@/offline/logic';
+import { isNotFound, loadMessage } from '@/offline/logic';
 import { Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Icon, type IconName } from './art/Icon';
@@ -47,7 +47,7 @@ import { buildSections, paneWorthIt, sectionAt } from './reader/sections';
 import { paneBeside } from './layout';
 import { loadPlace, savePlace } from './reader/placeStore';
 import { useSaveItem } from '@/favourites/FavSheet';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
@@ -69,8 +69,8 @@ export type ReaderFollow = {
   start: string; stop: string; note: string; next: string; paceLabel: string;
   pace: number; paces: readonly number[]; paceName: (p: number) => string; setPace: (p: number) => void; lineMs: (gurmukhi: string, wpm: number) => number;
 };
-export type ReaderText = { autoScroll: string; stopScroll: string; save: string; saved: string; retry: string; noText: string; credit: string; sections: string; larivaar: string; options: string; optionsLabel: string };
-const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll', save: 'Save', saved: 'Saved', retry: 'Retry', noText: 'No text returned.', credit: 'Text courtesy of BaniDB (banidb.com).', sections: 'Go to a section', larivaar: 'Larivaar', options: 'Text', optionsLabel: 'Reading options' };
+export type ReaderText = { autoScroll: string; stopScroll: string; save: string; saved: string; retry: string; back: string; noText: string; credit: string; sections: string; larivaar: string; options: string; optionsLabel: string };
+const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll', save: 'Save', saved: 'Saved', retry: 'Retry', back: 'Go back', noText: 'No text returned.', credit: 'Text courtesy of BaniDB (banidb.com).', sections: 'Go to a section', larivaar: 'Larivaar', options: 'Text', optionsLabel: 'Reading options' };
 
 // The reading column: on a wide screen the lines stay short enough to follow.
 const COLUMN = column;
@@ -114,6 +114,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const setMeanings = ownMeanings ? ownMeanings.set : setMeaningPrefs;
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
+  // BaniDB's own answer that the text is not there (a bad link such as /bani/999999): Retry cannot help, Go back can.
+  const [missing, setMissing] = useState(false);
   const [auto, setAuto] = useState(false);
   const [copied, setCopied] = useState(false);
   // Reading options (text size, scripts, Larivaar, speed) wait behind one button, so the text has the page.
@@ -230,15 +232,18 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   useEffect(() => {
     let alive = true;
     loadedFor.current = null;
-    setVerses(null); setErr('');
+    setVerses(null); setErr(''); setMissing(false);
     boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     setHl(-1); setFollowing(false);
-    load().then((v) => { if (alive) { loadedFor.current = id; setVerses(v); } }).catch((e) => alive && setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)));
+    load().then((v) => { if (alive) { loadedFor.current = id; setVerses(v); } }).catch((e) => { if (!alive) return; setMissing(isNotFound(e)); setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)); });
     // Another text in the same reader (the next Ang, the routine's next bani): the place in this one is kept first, as
     // leaving the screen keeps it. Auto-scroll has no scroll-end event, so without this its place was lost.
     const was = id;
     return () => { alive = false; persistRef.current(was); };
   }, [id, attempt]);
+
+  // Opened from a link with no history (a shared /bani/999999), Back has nowhere to go: Home instead.
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const apply = () => {
     const p = target.current;
@@ -446,7 +451,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       {sideColumn ? <View style={{ width: 300 }}>{sectionsPane}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
       {err ? (
-        <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
+        <StateNote kind="error" art={missing ? undefined : EmptyOffline} body={err} action={missing ? L.back : L.retry} onAction={missing ? goBack : () => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {err ? errorExtra : null}
       {!verses && !err ? <StateNote kind="loading" body={ct('Loading…')} /> : null}
