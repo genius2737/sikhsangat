@@ -809,9 +809,14 @@ async function main() {
           await box('Search in Calendar').fill('ਗੁਰਪੁਰਬ');
           await text(/results$|^1 result$|^No results$/).waitFor({ timeout: 5000 });
           await shot('calendar-scoped');
+          // With feat_granths_regroup on (as here) Banis is a tree of folders. A Banis folder, even a long one (Other banis,
+          // 27), has the Banis section's box, so Search's "See all in Banis" keeps its words there (app/granths/folder.tsx);
+          // any other long folder (Amrit Keertan, its headings) keeps its own "Search this list" box. With the switch off the
+          // old Banis list has the same Banis box, and the Amrit Keertan list has the Granths box.
+          const regroupOff = (process.env.JOURNEY_OFF || '').includes('feat_granths_regroup');
           for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/historic-gurdwaras', 'Search in Gurdwaras'], ['/katha', 'Search in Katha'],
-            // With feat_granths_regroup on (as here) Banis is a tree of folders; a long one (Other banis, 27) has its own box.
-            ['/granths/banis?folder=other', 'Search this list']]) {
+            ['/granths/banis?folder=other', 'Search in Banis'],
+            regroupOff ? ['/granths/keertan', 'Search in Granths'] : ['/granths/folder?id=f:keertan', 'Search this list']]) {
             await go(path);
             await box(name).waitFor({ timeout: 10000 });
             await box(name).fill('a');
