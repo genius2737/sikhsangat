@@ -155,8 +155,10 @@ export const getHukamnamaOn = async (date: string) => toHukamnama(await fetchJso
 export type BaniLength = 's' | 'm' | 't' | 'xt';
 const LENGTH_FLAG: Record<BaniLength, string> = { s: 'existsSGPC', m: 'existsMedium', t: 'existsTaksal', xt: 'existsBuddhaDal' };
 
+// BaniDB answers 404 for a bani id it does not have (checked live 2026-12-23 for 999999, 0 and NaN). An id that cannot be
+// one (/bani/abc gives NaN) gets the same not-found answer here, without asking, so the reader never blames the connection.
 export const getBani = (id: number, length: BaniLength = 's') =>
-  cached(`bani:${id}:${length}`, `${BASE}/banis/${id}?length=${length}`, (j) =>
+  !Number.isInteger(id) || id < 1 ? Promise.reject(Object.assign(new Error('No such bani'), { status: 404 })) : cached(`bani:${id}:${length}`, `${BASE}/banis/${id}?length=${length}`, (j) =>
     // ?length=s, m and t come back already filtered (no flags on the items). ?length=xt comes back as the full list with
     // each item's flags (checked 2026-12-22), so this filter is what makes the Buddha Dal version: Rehras Sahib has
     // 530 items there, 524 of them marked existsBuddhaDal.

@@ -235,7 +235,7 @@ None found.
 - **Fix:** Add a "Go to Learn Harmonium" button to the not-available cards. Add `app/+not-found.tsx` with a friendly message and a Home button. Use `router.canGoBack() ? back() : replace(parent)`.
 
 ### L6. Bad ids show "Check your connection"
-- **Status:** deferred (AUDIT-FOLLOWUP.md).
+- **Status:** fixed for the bani reader (23 Dec 2026). `/bani/999999` and `/bani/abc` now say "This text was not found" and offer Go back (Home when there is no history) instead of a Retry that could never work. An id that cannot be a bani is not sent to BaniDB at all. Test: `src/reader/notfound.test.mjs`. `/pothi/shabad?id=abc` is still open (AUDIT-FOLLOWUP.md).
 - **Reproduce:** `/bani/999999` shows "Could not load. Check your connection". `/pothi/shabad?id=abc` requests `api.banidb.com/v2/shabads/NaN` (400) and shows "Check your internet connection".
 - **Screenshots:** `phone-bani-999999.png`, `phone-pothi-shabad-id-abc.png`
 - **Fix:** Validate the id before fetching. Tell a 404 apart from offline ("This Bani/Shabad was not found").
