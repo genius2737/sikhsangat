@@ -15,6 +15,8 @@ import {
 } from './logic';
 import { HI, PA, S } from './strings';
 import { NitnemPlayAll, useNitnemOn } from './NitnemFolder';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { moveInNitnem, nitnemFolderId } from './nitnem';
 import { N } from './nitnemStrings';
 
@@ -111,12 +113,28 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   return (
     <View style={{ gap: space.md }}>
       {!online ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{S.offlineNote}</Text> : null}
-      <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
-        {pill(S.all, 'all', items.length)}
-        {state.favFolders.map((f) => pill(f.name, f.id, f.keys.length))}
-        {pill(S.notInFolder, 'none', itemsIn(slice, base, null).length)}
-        <Pill label={S.newFolder} icon="add" onPress={askNew} />
-      </ScrollRow>
+      {needsDropdown(state.favFolders.length + 2) ? (
+        <View style={{ gap: space.sm }}>
+          <Dropdown
+            label={S.all}
+            value={current}
+            choices={[
+              { value: 'all', label: S.all, detail: String(items.length) },
+              ...state.favFolders.map((f) => ({ value: f.id, label: f.name, detail: String(f.keys.length) })),
+              { value: 'none', label: S.notInFolder, detail: String(itemsIn(slice, base, null).length) },
+            ]}
+            onChange={setFolder}
+          />
+          <View style={{ alignSelf: 'flex-start' }}><Pill label={S.newFolder} icon="add" onPress={askNew} /></View>
+        </View>
+      ) : (
+        <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
+          {pill(S.all, 'all', items.length)}
+          {state.favFolders.map((f) => pill(f.name, f.id, f.keys.length))}
+          {pill(S.notInFolder, 'none', itemsIn(slice, base, null).length)}
+          <Pill label={S.newFolder} icon="add" onPress={askNew} />
+        </ScrollRow>
+      )}
       {cur ? (
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Button title={S.rename} icon="create" tone="ghost" onPress={() => askRename(cur)} style={{ flex: 1 }} />

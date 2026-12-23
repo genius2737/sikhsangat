@@ -32,10 +32,11 @@ type Props<V extends string | number> = {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   searchable?: boolean; // default: more than 8 choices
+  filter?: (choices: Choice<V>[], query: string) => Choice<V>[]; // a screen's own search (for example across scripts)
   testID?: string;
 };
 
-export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, testID }: Props<V>) {
+export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, filter, testID }: Props<V>) {
   const t = useTheme();
   const lang = useAppLang();
   const win = useWindowDimensions();
@@ -47,7 +48,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const list = useRef<FlatList<Choice<V>>>(null);
   const open = rect !== null;
   const withSearch = searchable ?? needsSearch(choices.length);
-  const shown = useMemo(() => filterChoices(choices, query), [choices, query]);
+  const shown = useMemo(() => (filter ? (query.trim() ? filter(choices, query) : choices) : filterChoices(choices, query)), [choices, query, filter]);
   const pick = placeholder ?? label;
   const closed = shownLabel(choices, value, pick);
   const isWeb = Platform.OS === 'web';
