@@ -12,7 +12,7 @@
 // (PLAYER_SKIP_BUILD=1 / LINKS_SKIP_BUILD=1 reuse <os temp>/sangat-saathi-smoke/web-player as it is).
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
@@ -22,6 +22,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
 const WEB = join(WORK, 'web-player');
 const API = 'http://api.test';
+// The Sikh History row the journey opens (its address is a row of src/data/seed/history_links.json).
+const HISTORY_PAGE = { url: 'https://www.sikh-history.com/sikhhist/gurus/nanak1.html', title: 'Sri Guru Nanak Dev ji', words: 'Journey test: a saved copy of this page, read in the app.' };
 const isWin = process.platform === 'win32';
 if (WORK === ROOT || WORK.startsWith(ROOT + sep)) { console.error('SMOKE_DIR must be outside the repo'); process.exit(1); }
 
@@ -62,12 +64,13 @@ async function freePort() {
 async function startBackend(dataDir) {
   const port = await freePort();
   if (port === 4000) throw new Error('refusing port 4000');
-  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', ADMIN_PASSWORD: 'journeys-' + Math.random().toString(36).slice(2) }, stdio: ['ignore', 'ignore', 'pipe'] });
+  const password = 'journeys-' + Math.random().toString(36).slice(2);
+  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', ADMIN_PASSWORD: password }, stdio: ['ignore', 'ignore', 'pipe'] });
   let err = '';
   child.stderr.on('data', (d) => { err += d; });
   const url = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 60; i++) {
-    try { const r = await fetch(url + '/api/content'); if (r.ok) return { url, child }; } catch {}
+    try { const r = await fetch(url + '/api/content'); if (r.ok) return { url, child, password }; } catch {}
     await new Promise((ok) => setTimeout(ok, 250));
   }
   child.kill();
@@ -103,14 +106,38 @@ async function main() {
     const src = readFileSync(join(ROOT, 'src', 'content.tsx'), 'utf8');
     const flags = [...new Set([...src.matchAll(/\b(feat_[a-z0-9_]+)\b/g)].map((m) => m[1]))];
     // JOURNEY_OFF=feat_a,feat_b keeps those switches off (job 82: every journey with the search switch off).
-    const off = (process.env.JOURNEY_OFF || '').split(',').filter(Boolean);
+    // feat_easy_mode is a different Home, not a screen: on, it swaps the whole Home page for Easy Home
+    // (app/(tabs)/index.tsx), so none of the Home journeys below could reach their tiles. Easy Home has its own test
+    // (src/easy/logic.test.mjs); here it stays off unless JOURNEY_EASY=1.
+    const off = (process.env.JOURNEY_OFF || '').split(',').filter(Boolean).concat(process.env.JOURNEY_EASY === '1' ? [] : ['feat_easy_mode']);
     writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, off.includes(f) ? 'off' : 'on'])), null, 2));
+  }
+  // On the website a Sikh History row is listed only when the app keeps a saved copy of its page (owner, 20 Dec 2026:
+  // src/officiallinks/OfficialLinks.tsx), and then opens in the app's own reader (src/links/open.ts). A fresh data
+  // folder has none, so one page is saved here, in the saver's own format (backend/savedpages.js), with test words only.
+  if (!existsSync(join(data, 'saved_pages', 'index.json'))) {
+    const sp = createRequire(import.meta.url)(join(ROOT, 'backend', 'savedpages.js'));
+    const key = sp.savedKey(HISTORY_PAGE.url);
+    const id = sp.pageId(key);
+    const savedAt = new Date().toISOString();
+    mkdirSync(join(data, 'saved_pages', 'pages'), { recursive: true });
+    writeFileSync(join(data, 'saved_pages', 'pages', `${id}.json`), JSON.stringify({ v: 1, key, url: HISTORY_PAGE.url, finalUrl: HISTORY_PAGE.url, site: 'sikh-history.com', siteName: 'Sikh History (sikh-history.com)', title: HISTORY_PAGE.title, savedAt, blocks: [{ t: 'p', runs: [{ text: HISTORY_PAGE.words }] }] }));
+    writeFileSync(join(data, 'saved_pages', 'index.json'), JSON.stringify({ v: 1, at: savedAt, pages: { [key]: { id, title: HISTORY_PAGE.title, site: 'sikh-history.com', url: HISTORY_PAGE.url, savedAt, chars: HISTORY_PAGE.words.length } } }));
   }
   if (process.env.JOURNEY_DATA) {
     // What the owner runs after this branch is merged (backend/calendar.js removes the first release's placeholders).
     console.log(execFileSync(process.execPath, [join(ROOT, 'backend', 'scripts', 'seed-calendar.js')], { env: { ...process.env, DATA_DIR: data }, encoding: 'utf8' }).trim());
   }
   const backend = await startBackend(data);
+  // A switch changed on this run's own server, as the owner's dashboard does: PUT /api/admin/config saves the whole
+  // settings (backend/server.js saveConfig), so the current ones are read first and only these are changed.
+  const setConfig = async (body) => {
+    const login = await (await fetch(`${backend.url}/api/admin/login`, { method: 'POST', body: JSON.stringify({ password: backend.password }) })).json();
+    const auth = { Authorization: `Bearer ${login.token}` };
+    const now = await (await fetch(`${backend.url}/api/admin/config`, { headers: auth })).json();
+    const r = await fetch(`${backend.url}/api/admin/config`, { method: 'PUT', headers: auth, body: JSON.stringify({ ...now, ...body }) });
+    if (!r.ok) throw new Error(`could not set ${Object.keys(body).join(', ')}: ${r.status}`);
+  };
   const web = await serveWeb();
   const origin = `http://127.0.0.1:${web.address().port}`;
   const browser = await chromium.launch({ headless: true });
@@ -160,6 +187,8 @@ async function main() {
   try {
     await check('Home: today\'s Hukamnama card opens the Hukamnama; the Simran card opens Simran; every Explore tile is a button', async () => {
       await go('/');
+      // The splash (public/index.html) stays until the app draws, which can be after the network is idle.
+      await btn('Sikh History').waitFor({ timeout: 20000 });
       for (const tile of ['Guru Granth Sahib', 'Sakhis', 'The Gurus', 'Sikh History', 'Calendar', 'Gurdwaras', 'Learn Gurmukhi / Punjabi', 'Baby names', 'Learn Harmonium', 'Family tree']) assert(await btn(tile).count(), `no ${tile} tile`);
       await fits('home');
       // The edge check itself must catch a too-wide element inside a screen (C-1 review: the old one could not fail).
@@ -168,7 +197,9 @@ async function main() {
       try { await fits('self-test'); } catch { caught = true; }
       await page.evaluate(() => document.getElementById('too-wide').remove());
       assert(caught, 'the edge check did not catch a 900 px element');
-      await btn('Read now').click();
+      // feat_design_polish (on by default, src/content.tsx) puts today's Hukamnama in the hero as "Today's Hukamnama"
+      // (src/home/PolishHero.tsx) instead of the "Read now" card (src/display/home.ts: no hukamnama section with polish).
+      await btn(/^(Read now|Today's Hukamnama)$/).click();
       await page.waitForURL(/hukamnama/, { timeout: 10000 });
       await go('/');
       await btn(/^Simran today/).click();
@@ -259,17 +290,20 @@ async function main() {
       assert(boxes[0][1] <= boxes[1][0] && boxes[1][1] <= boxes[2][0] && boxes[2][1] <= 360, `the Ang row overlaps: ${JSON.stringify(boxes)}`);
     });
 
-    await check('Sikh History: the tile opens the list; a row opens the in-app viewer, not a new tab', async () => {
+    await check('Sikh History: the tile opens the list; a row opens the saved copy in the app\'s own reader, not a new tab', async () => {
       await go('/');
       await btn('Sikh History').click();
       await page.waitForURL(/\/history/, { timeout: 10000 });
-      const rows = page.getByRole('link', { name: /Read the page here/ }).or(page.getByRole('button', { name: /Plays here/ }));
-      assert(await rows.count() >= 1, 'no rows');
+      // On the website only rows with a saved copy are listed (the one saved above); they open the app's own reader.
+      const row = page.getByRole('link', { name: new RegExp(`^${HISTORY_PAGE.title}\\..*Read the page here$`) }).first();
+      await row.waitFor({ timeout: 15000 }).catch(() => {});
+      assert(await row.count() >= 1, 'no rows');
       const pages = context.pages().length;
-      await rows.first().click();
-      await page.waitForURL(/\/view\?/, { timeout: 10000 });
+      await row.click();
+      await page.waitForURL(/\/saved-page\?/, { timeout: 10000 });
       assert(context.pages().length === pages, 'a new tab opened');
-      await fits('history viewer');
+      await text(HISTORY_PAGE.words).waitFor({ timeout: 15000 });
+      await fits('history saved page');
     });
 
     await check('Sakhis: a Guru filter narrows the list; a story opens with its text; search finds a story by a word', async () => {
@@ -442,10 +476,14 @@ async function main() {
 
     await check('Nitnem: Morning shows the morning banis only; Japji Sahib opens with Gurbani; the Listen box does not deny the recordings below', async () => {
       await go('/nitnem');
+      await page.getByRole('button', { name: /^Rehras Sahib(, |$)/ }).first().waitFor({ timeout: 10000 }); // listed under All
       await btn('Morning').click();
       await page.waitForTimeout(300);
-      assert(!(await page.getByRole('button', { name: /Rehras Sahib, Evening/ }).count()), 'Morning still lists Rehras Sahib');
-      await page.getByRole('button', { name: /^Japji Sahib, Morning/ }).click();
+      // A tile is "Japji Sahib, Morning"; a polished row (feat_design_polish, on by default: src/nitnem/PolishRows.tsx)
+      // is "Japji Sahib" under the Morning heading. Either way, Morning lists Japji Sahib and not Rehras Sahib.
+      await page.getByRole('button', { name: /^Japji Sahib(, |$)/ }).first().waitFor({ timeout: 10000 });
+      assert(!(await page.getByRole('button', { name: /^Rehras Sahib(, |$)/ }).count()), 'Morning still lists Rehras Sahib');
+      await page.getByRole('button', { name: /^Japji Sahib(, |$)/ }).first().click();
       await page.waitForURL(/\/bani\//, { timeout: 10000 });
       await dismissRespect();
       await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
@@ -517,13 +555,23 @@ async function main() {
       assert(!/Continue from Ang 9/.test(await body()), 'still offers to continue from Ang 9');
     });
 
-    await check('Calendar: Remind me on the web says reminders need the phone app (no phone settings steps)', async () => {
-      await go('/calendar');
-      await page.getByRole('button', { name: /^Remind me the day before/ }).first().click().catch(async () => { await page.getByRole('switch', { name: /^Remind me/ }).first().click(); });
-      await page.waitForTimeout(1500);
-      const t = await body();
-      assert(!/tap Apps|tap Notifications/.test(t), 'shows phone settings steps on the web');
-      assert(/phone/.test(t) && /web page cannot send reminders/.test(t), 'no message about the phone app');
+    // The day-before switch is the Calendar's reminder only with feat_reminders_fix off (src/calendar/EventDetail.tsx);
+    // on (its default) the Remind me button and My reminders take its place, checked by scripts/reminders-web.test.mjs.
+    // So this journey turns feat_reminders_fix off on its own server for the switch, and back on after.
+    await check('Calendar (feat_reminders_fix off): Remind me on the web says reminders need the phone app (no phone settings steps)', async () => {
+      try {
+        await setConfig({ feat_reminders_fix: 'off' });
+        await go('/calendar');
+        const sw = page.getByRole('switch', { name: /^Remind me the day before/ }).first();
+        await sw.waitFor({ timeout: 15000 });
+        await sw.click();
+        await page.waitForTimeout(1500);
+        const t = await body();
+        assert(!/tap Apps|tap Notifications/.test(t), 'shows phone settings steps on the web');
+        assert(/phone/.test(t) && /web page cannot send reminders/.test(t), 'no message about the phone app');
+      } finally {
+        await setConfig({ feat_reminders_fix: 'on' });
+      }
     });
 
     await check('Search: typing a bani name finds it and opens it', async () => {
@@ -721,23 +769,32 @@ async function main() {
         const chip = (name) => page.getByRole('button', { name, exact: true }).first();
         const pressed = async (name) => (await chip(name).getAttribute('aria-pressed')) === 'true';
         const heads = () => page.getByRole('heading').allInnerTexts().then((a) => a.filter((t) => /\(/.test(t)).join(' | '));
-        const nand = 'N · Bhai Nand Lal Ji', gurdas = 'B · Bhai Gurdas Ji Vaaran';
+        // Since 11ba1e6 (21 Dec 2026) the "Gurbani from" chips carry the full source name (no "N · " code;
+        // src/search/logic.test.mjs) and show only when there is Gurbani to filter, so this starts from a Gurbani search.
+        const nand = 'Bhai Nand Lal Ji', gurdas = 'Bhai Gurdas Ji Vaaran';
+        // Result sections that are not Gurbani (Gurus, Sakhis, Baby names...): "Gurbani from" leaves none of them.
+        const others = async () => (await page.getByRole('heading').allInnerTexts()).filter((h) => /\(\d/.test(h) && !/^(Banis|Granths) \(/.test(h));
+        const until = async (fn, what) => { for (let i = 0; i < 60; i++) { if (await fn()) return; await page.waitForTimeout(250); } throw new Error(what); };
         try {
           await go('/search');
           const box = page.getByRole('textbox', { name: 'Search the whole app' }).first();
-          await box.fill('amritvela');
-          await text(/^Radio \(\d+\)$/).waitFor({ timeout: 15000 });
-          await chip(nand).click();
-          await btn('Clear filter').waitFor({ timeout: 15000 });
-          assert(await pressed(nand), 'the chip shows pressed');
-          assert((await text(/^Radio \(\d+\)$/).count()) === 0, 'results that are not from Bhai Nand Lal Ji stay');
-          await chip(nand).click();
-          await text(/^Radio \(\d+\)$/).waitFor({ timeout: 15000 });
-          assert(!(await pressed(nand)), 'a second press clears the chip');
-          await chip(nand).click();
-          await btn('Clear filter').click();
-          await text(/^Radio \(\d+\)$/).waitFor({ timeout: 15000 });
           await box.fill('gobind');
+          await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });
+          await until(async () => (await others()).length > 0, 'gobind finds nothing but Gurbani');
+          await chip(nand).click();
+          assert(await pressed(nand), 'the chip shows pressed');
+          await until(async () => (await others()).length === 0, 'results that are not from Bhai Nand Lal Ji stay');
+          await chip(nand).click();
+          await until(async () => (await others()).length > 0, 'the other results do not come back');
+          assert(!(await pressed(nand)), 'a second press clears the chip');
+          // Clear filter: offered when a chosen source leaves nothing.
+          await chip(nand).click();
+          await box.fill('qqqqzzzz');
+          await btn('Clear filter').click({ timeout: 15000 });
+          await box.fill('gobind');
+          await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });
+          await until(async () => (await others()).length > 0, 'after Clear filter the other results do not come back');
+          assert(!(await pressed(nand)), 'Clear filter lets go of the source');
           await chip(nand).click();
           await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });
           await page.waitForTimeout(1500);
