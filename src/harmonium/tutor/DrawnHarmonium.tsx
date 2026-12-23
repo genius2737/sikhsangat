@@ -75,7 +75,7 @@ export function DrawnHarmonium({ height, minWhite, fit, orientation, labels, shi
             style={[{ position: 'absolute', left: F.keysX, top: F.bellowsH + F.boardH, width: F.keysW, height: F.keysH, overflow: 'hidden', backgroundColor: C.ebony }, NO_BROWSER_GESTURES]}
             {...(sr ? {} : touch.handlers)}
             accessible={!sr}
-            accessibilityLabel={sr ? undefined : 'Harmonium, three octaves. Touch keys to play; several at once is fine. The next key glows.'}
+            accessibilityLabel={sr ? undefined : 'Harmonium keyboard, three octaves. Touch keys to play; several at once is fine. The next key glows.'}
           >
             <View pointerEvents={sr ? 'box-none' : 'none'} style={{ width: layout.width, height: F.keysH, transform: [{ translateX: -x }] }}>
               <Keys layout={layout} down={touch.down} lit={lit} highContrast={!!highContrast} />
