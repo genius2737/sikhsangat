@@ -219,7 +219,7 @@ const JUMPS = {
   Harmonium: 'go:harmonium', 'Dasam Granth': 'go:dasam', 'Chandi di Vaar': 'bani:13', Nitnem: 'go:nitnem', Hukamnama: 'go:hukamnama',
   Sakhis: 'go:sakhis', Gurus: 'go:gurus', Calendar: 'go:calendar', Radio: 'go:radio', Amritvela: 'go:amritvela', Names: 'go:names',
   Games: 'go:learn', Library: 'go:library', Pothi: 'go:pothi', Vyakhya: 'go:vyakhya', Simran: 'go:simran',
-  'Gentle reminders': 'go:affirmations', Gurdwaras: 'go:gurdwaras', Learn: 'go:learn', 'Family tree': 'go:familytree',
+  'Positive affirmations': 'go:affirmations', Gurdwaras: 'go:gurdwaras', Learn: 'go:learn', 'Family tree': 'go:familytree',
   'Send feedback': 'go:feedback', Settings: 'go:settings',
 };
 test('every named screen is the first result and the jump', () => {

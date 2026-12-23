@@ -1,12 +1,12 @@
-// Background affirmations on every screen (feat_affirm_everywhere, off by default): pure rules, no React and no native
+// Positive affirmations on every screen (feat_affirm_everywhere, off by default): pure rules, no React and no native
 // modules, so they run under plain Node tests. The words come and go faintly behind whatever screen is open.
 //
 // SAFETY LIMITS: the same as the TV overlay. They are constants here, not settings: every value that reaches the screen
 // goes through a clamp below, and nothing the person or the dashboard sets can get past them.
 //   at most 2 lines a second (in practice far fewer), at least 500 ms apart, opacity 0.22 at most, a fade of at least
 //   180 ms in and out, no saturated red, never the whole screen (one short faint line), never a millisecond flash.
-// Only the owner's own list (dashboard: Background affirmations) is shown. Never BaniDB or Gurbani text.
-// The app makes no claim that this does anything to the mind: it is called "background affirmations".
+// Only the owner's own list (dashboard: Positive affirmations) is shown. Never BaniDB or Gurbani text.
+// The app makes no claim that this does anything to the mind: it is called "positive affirmations".
 import { looksLikeGurbani } from './logic.ts';
 
 export const CAPS = { maxPerSecond: 2, minGapMs: 500, maxOpacity: 0.22, minFadeMs: 180 } as const;

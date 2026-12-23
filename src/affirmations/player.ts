@@ -147,7 +147,7 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
       if (loadedUrl.current !== bgUrl) {
         bg.replace({ uri: bgUrl, name: bgTitle });
         loadedUrl.current = bgUrl;
-        bg.setActiveForLockScreen(true, { title: 'Gentle reminders', artist: bgTitle, albumTitle: 'Sangat Saathi' });
+        bg.setActiveForLockScreen(true, { title: 'Positive affirmations', artist: bgTitle, albumTitle: 'Sangat Saathi' });
       }
       bg.loop = true;
       bg.volume = bgVolume;

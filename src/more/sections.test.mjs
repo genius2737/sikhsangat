@@ -81,8 +81,8 @@ test('the sections hold what their names say', () => {
   for (const [s, routes] of Object.entries(expect)) for (const r of routes) assert.equal(sectionOf(r), s, `${r} belongs in ${s}`);
 });
 
-test('Gentle reminders: the tile uses the name the affirmations screens use, not "Subliminal Affirmation"', () => {
-  assert.equal(AFF.title, 'Gentle reminders');
+test('Positive affirmations: the tile uses the name the affirmations screens use, not "Subliminal Affirmation"', () => {
+  assert.equal(AFF.title, 'Positive affirmations');
   assert.match(more, new RegExp(`label=\\{ct\\('${AFF.title}'\\)\\}[^\\n]*href="/affirmations"`));
   assert.ok(CHROME_TEXT[AFF.title], 'the tile name has its drafts');
   assert.doesNotMatch(more, /Subliminal/);

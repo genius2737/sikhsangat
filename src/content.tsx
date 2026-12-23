@@ -34,7 +34,7 @@ export type Content = {
   learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Gurmukhi / Punjabi, cleaned in src/learn/logic.ts
   harmonium_lessons: any[]; harmonium_exercises: any[]; harmonium_melodies: any[]; // Learn Harmonium, cleaned in src/harmonium/logic.ts
   vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
-  affirm_lines: any[]; // Background affirmations: the owner's own lines from the dashboard, cleaned in src/affirmations/everywhere.ts
+  affirm_lines: any[]; // Positive affirmations: the owner's own lines from the dashboard, cleaned in src/affirmations/everywhere.ts
   bani_audio: any[]; // Paath audio: approved links to official players, cleaned in src/paath/logic.ts
   // Sections waiting for review (owner request v4, part 2; backend/review.js), cleaned in src/review/logic.ts. They come
   // only from the server, which sends them once their switch shows them: the app carries none of them itself.

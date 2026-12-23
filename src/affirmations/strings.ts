@@ -27,14 +27,14 @@ export const VOICE_TEXT: Record<Voice, { label: string; detail: string }> = {
 export const SCHEME_TEXT = { cream: 'Cream', marigold: 'Marigold', mint: 'Mint', dusk: 'Dusk', navy: 'Navy' } as const;
 
 export const S = {
-  title: 'Gentle reminders',
+  title: 'Positive affirmations',
   subtitle: 'Chardi Kala',
   card: 'Short, kind words',
-  notOn: 'Gentle reminders are not switched on yet.',
+  notOn: 'Positive affirmations are not switched on yet.',
   intro: 'Pick a theme. Short, kind sentences show on screen one at a time. You can add a voice and a soft background sound if you like.',
 
   firstNoteTitle: 'Before you start',
-  firstNote: 'Gentle reminders are for encouragement. It is not a replacement for professional help: if you are struggling, please talk to a doctor or someone you trust. Do not use it while driving.',
+  firstNote: 'Positive affirmations are for encouragement. It is not a replacement for professional help: if you are struggling, please talk to a doctor or someone you trust. Do not use it while driving.',
   firstNoteOk: 'I understand',
   startAfterNote: 'Tap “I understand” above to start.',
 
@@ -73,7 +73,7 @@ export const S = {
   voice: 'Voice', voiceVolume: 'Voice volume', bgSound: 'Background sound', bgVolume: 'Background volume',
   bgNone: 'None', bgChoose: 'Choose a sound', bgChange: 'Change', bgRemove: 'Remove',
   bgHelp: 'A music track from the Library, streamed from its own link while you play. Out of respect, Kirtan, Paath, Katha and Dhadi are never used as a background. Nothing is downloaded or stored.',
-  bgOnlyMusic: 'Only music that is not Gurbani can be a background sound, and none matches yet. You can play gentle reminders without one.',
+  bgOnlyMusic: 'Only music that is not Gurbani can be a background sound, and none matches yet. You can play positive affirmations without one.',
   bgNeedsLibrary: 'Background sounds come from the Library, which is not available in this version of the app.',
   bgSearch: 'Search the Library', bgSearchHint: 'Type a title or artist', bgPickerTitle: 'Choose a background sound',
   bgNoResults: 'Nothing found. Try other words.', bgOffline: 'Could not reach the Library. Check your internet.',

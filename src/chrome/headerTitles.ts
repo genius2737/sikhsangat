@@ -13,7 +13,6 @@ type Words = Record<string, { pa: string; hi: string }>;
 /** Words copied as they are from another table of the app (the file is named after each), so no new Punjabi or Hindi. */
 export const HEADER_REUSED: Words = {
   'Search': { pa: 'ਖੋਜ', hi: 'खोज' }, // src/search/logic.ts, title
-  'Background affirmations': { pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ', hi: 'पृष्ठभूमि के सकारात्मक शब्द' }, // src/affirmations/everywhereText.ts
   'Gurbani alarm': { pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, // src/alarm/strings.ts
   'Exercises and tunes': { pa: 'ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ', hi: 'अभ्यास और धुनें' }, // src/harmhome/strings.ts
   'Notation key': { pa: 'ਸੰਕੇਤਾਂ ਦੀ ਕੁੰਜੀ', hi: 'संकेतों की कुंजी' }, // src/harmhome/strings.ts

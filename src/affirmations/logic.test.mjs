@@ -54,7 +54,7 @@ test('no medical, guaranteed or "it works" claims in the words or the screens', 
     assert.ok(!claims.test(s), s);
   }
   assert.match(S.silentLabel, /^Experimental: .*very quiet.*its effects are not scientifically proven\.$/);
-  assert.equal(S.title, 'Gentle reminders', 'the name people see');
+  assert.equal(S.title, 'Positive affirmations', 'the name people see');
   assert.match(S.firstNote, /encouragement/);
   assert.match(S.firstNote, /not a replacement for professional help/);
   assert.match(S.firstNote, /driving/);
