@@ -290,6 +290,9 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
         const { user } = who(req);
         if (!on()) return reply(403, { error: M.off, off: true });
         const b = await body(req, 8_000_000); // progress and base, each with learning progress, Saved and Simran at their limits
+        // Signed in still? The account may have been deleted (or signed out) while this large body was arriving; its
+        // progress file must not be written again after Delete account removed it.
+        if (who(req).user !== user) throw fieldError('token', M.signIn, 401);
         // Saved items and Simran are taken only while feat_sync_saved_simran is on; what the server already has is kept.
         // skipped tells the phone which of them were not taken, so it leaves its own copy of those as it is.
         const skipped = [], tooBig = [];

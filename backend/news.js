@@ -573,7 +573,12 @@ function routes(deps) {
       }
       const i = parts[4] && !parts[5] ? own.findIndex((x) => x.id === parts[4]) : -1;
       if (i < 0) throw Object.assign(new Error('No such item'), { status: 404 });
-      if (req.method === 'PUT') { own[i] = cleanOwn(await deps.body(req, 20000), own[i]); writeJson(f('news-own.json'), own); note('own-edited', 'owner', own[i].title); saveLog(); return done({ item: publicOwn(own[i]) }); }
+      if (req.method === 'PUT') {
+        // Found again once the body is here: deleting or adding an item meanwhile moves the others along the list.
+        const v = await deps.body(req, 20000); const j = own.findIndex((x) => x.id === parts[4]);
+        if (j < 0) throw Object.assign(new Error('No such item'), { status: 404 });
+        own[j] = cleanOwn(v, own[j]); writeJson(f('news-own.json'), own); note('own-edited', 'owner', own[j].title); saveLog(); return done({ item: publicOwn(own[j]) });
+      }
       if (req.method === 'DELETE') { const [x] = own.splice(i, 1); writeJson(f('news-own.json'), own); note('own-deleted', 'owner', x.title); saveLog(); return done({ ok: true }); }
     }
     if (parts[3] === 'gallery') {
@@ -593,7 +598,11 @@ function routes(deps) {
       }
       const i = parts[4] && !parts[5] ? gallery.findIndex((x) => x.id === parts[4]) : -1;
       if (i < 0) throw Object.assign(new Error('No such photo'), { status: 404 });
-      if (req.method === 'PUT') { gallery[i] = cleanPhotoText(await deps.body(req, 4000), gallery[i]); writeJson(f('news-gallery.json'), gallery); saveLog(); return done({ photo: publicPhoto(gallery[i]) }); }
+      if (req.method === 'PUT') {
+        const v = await deps.body(req, 4000); const j = gallery.findIndex((x) => x.id === parts[4]); // found again, as above
+        if (j < 0) throw Object.assign(new Error('No such photo'), { status: 404 });
+        gallery[j] = cleanPhotoText(v, gallery[j]); writeJson(f('news-gallery.json'), gallery); saveLog(); return done({ photo: publicPhoto(gallery[j]) });
+      }
       if (req.method === 'DELETE') { const [p] = gallery.splice(i, 1); try { fs.unlinkSync(photoFile(p)); } catch {} writeJson(f('news-gallery.json'), gallery); note('photo-deleted', 'owner', p.caption || 'Photo'); saveLog(); return done({ ok: true }); }
     }
     return deps.send(res, 404, { error: 'not found' }, head);
@@ -714,10 +723,14 @@ function routes(deps) {
         return deps.send(res, 200, adminView(), head);
       }
       if (parts[3] === 'sources' && !parts[5]) {
-        const s = settings();
+        let s = settings();
         if (!parts[4] && req.method === 'POST') {
           if (s.custom.length >= MAX_CUSTOM) return deps.send(res, 400, { error: `At most ${MAX_CUSTOM} sources of your own; remove one first` }, head);
-          const v = await deps.body(req, 4000), name = plainLine(v.name, 60), terms = plainLine(v.terms, 400), lang = plainLine(v.lang, 40);
+          const v = await deps.body(req, 4000);
+          // The settings as they are now: Pause all or a source switched off while this body was arriving is kept.
+          s = settings();
+          if (s.custom.length >= MAX_CUSTOM) return deps.send(res, 400, { error: `At most ${MAX_CUSTOM} sources of your own; remove one first` }, head);
+          const name = plainLine(v.name, 60), terms = plainLine(v.terms, 400), lang = plainLine(v.lang, 40);
           const site = publicHttps(v.site), feed = publicHttps(v.feed);
           if (!name) return deps.send(res, 400, { error: 'Write the name of the paper or site', field: 'name' }, head);
           if (!site) return deps.send(res, 400, { error: 'The site must be a public https:// address', field: 'site' }, head);

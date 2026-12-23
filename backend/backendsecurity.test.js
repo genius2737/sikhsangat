@@ -23,6 +23,14 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   let threw = false; try { A.writeAtomic(f, JSON.stringify({ a: 3 })); } catch { threw = true; } finally { fs.renameSync = real; }
   ok(threw && JSON.parse(fs.readFileSync(f, 'utf8')).a === 2, 'writeAtomic: a failed write leaves the old file whole');
   ok(fs.readdirSync(d).join() === 'x.json', 'writeAtomic: a failed write removes its temporary file');
+  // Windows: the target is held open for a moment by another program (EPERM), as seen in an npm test run on Windows.
+  let tries = 0;
+  fs.renameSync = (...a) => { if (++tries <= 2) throw Object.assign(new Error('held open'), { code: 'EPERM' }); return real(...a); };
+  let busyErr = null; try { A.writeAtomic(f, JSON.stringify({ a: 4 })); } catch (e) { busyErr = e; } finally { fs.renameSync = real; }
+  ok(!busyErr && tries === 3 && JSON.parse(fs.readFileSync(f, 'utf8')).a === 4 && fs.readdirSync(d).join() === 'x.json', `writeAtomic: a rename refused for a moment (EPERM) is tried again and the save goes through (${tries} tries${busyErr ? ', ' + busyErr.code : ''})`);
+  fs.renameSync = () => { throw Object.assign(new Error('held open'), { code: 'EBUSY' }); };
+  busyErr = null; try { A.writeAtomic(f, JSON.stringify({ a: 5 })); } catch (e) { busyErr = e; } finally { fs.renameSync = real; }
+  ok(busyErr && busyErr.code === 'EBUSY' && JSON.parse(fs.readFileSync(f, 'utf8')).a === 4 && fs.readdirSync(d).join() === 'x.json', 'writeAtomic: a rename that stays refused gives up, keeps the old file whole and removes its temporary file');
   A.writeVersion(d);
   ok(typeof JSON.parse(fs.readFileSync(path.join(d, 'version.json'), 'utf8')).version === 'number', 'writeVersion: version.json holds a number');
   // No direct writes of the shared data files remain in the server and the modules that write beside it.

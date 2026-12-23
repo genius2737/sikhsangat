@@ -165,12 +165,16 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       if (req.method === 'POST' && what === 'events') {
         if (!calls.take(user.id)) throw err('rate', 'Too many requests. Please try again in a minute.', 429);
         const b = await body(req, 120_000);
+        // Signed in still? An account deleted while the body was arriving must not get a points file back.
+        if (who(req).user.id !== user.id) throw err('token', 'Sign in first.', 401);
         if (!b || !Array.isArray(b.events) || b.events.length > MAX_EVENTS_PER_CALL) throw err('events', `Send a list of at most ${MAX_EVENTS_PER_CALL} events.`);
         return reply(200, { ...addEvents(user.id, b.events), me: meView(user.id) });
       }
       if (req.method === 'PUT' && what === 'profile') {
+        const input = await body(req, 2000);
+        if (who(req).user.id !== user.id) throw err('token', 'Sign in first.', 401);
         const u = userOf(user.id);
-        u.profile = cleanProfile(await body(req, 2000), takenBy, user.id);
+        u.profile = cleanProfile(input, takenBy, user.id);
         saveUser(user.id);
         return reply(200, meView(user.id));
       }

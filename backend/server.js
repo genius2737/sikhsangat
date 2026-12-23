@@ -717,19 +717,14 @@ function librarySettings() {
 function libraryCredits() {
   try { return artists.cleanCredits(JSON.parse(fs.readFileSync(libCreditsFile, 'utf8'))); } catch { return artists.cleanCredits({}); }
 }
-function saveLibraryCredits(data) {
-  fs.writeFileSync(libCreditsFile + '.tmp', JSON.stringify(data, null, 2));
-  fs.renameSync(libCreditsFile + '.tmp', libCreditsFile);
-}
+function saveLibraryCredits(data) { writeAtomic(libCreditsFile, JSON.stringify(data, null, 2)); }
 // Title mapping (backend/titles.js): the owner's English, Punjabi and Hindi titles, apart from library.json so a re-import keeps them.
 const titleMapFile = path.join(DATA_DIR, 'title-map.json');
 function titleMap() {
   try { return titles.cleanMap(JSON.parse(fs.readFileSync(titleMapFile, 'utf8'))); } catch { return titles.cleanMap({}); }
 }
-function saveTitleMap(data) {
-  fs.writeFileSync(titleMapFile + '.tmp', JSON.stringify(data, null, 2));
-  fs.renameSync(titleMapFile + '.tmp', titleMapFile);
-}// Tracks removed from the Kirtan library in the dashboard: every public answer is built without them.
+function saveTitleMap(data) { writeAtomic(titleMapFile, JSON.stringify(data, null, 2)); }
+// Tracks removed from the Kirtan library in the dashboard: every public answer is built without them.
 const removedStore = kirtanRemoved.create(DATA_DIR);
 // Ragi names the owner moved or merged (backend/raginames.js): only the shown name changes, never the stored files.
 const ragiStore = ragiNames.create(DATA_DIR, { onChange: bumpVersion });
@@ -767,8 +762,7 @@ function library() {
 }
 function saveLibrarySetting(...changes) {
   const out = changes.reduce(applySetting, librarySettings());
-  fs.writeFileSync(libSettingsFile + '.tmp', JSON.stringify(out, null, 2));
-  fs.renameSync(libSettingsFile + '.tmp', libSettingsFile);
+  writeAtomic(libSettingsFile, JSON.stringify(out, null, 2));
   return out;
 }
 // Word timings: DATA_DIR/wordsync/<id>.json, written by the alignment job. Each file is checked when it changes; a bad
@@ -852,7 +846,7 @@ function baniTracksFixed(index, baniId) {
 // Recordings the owner attached in the dashboard (own or with permission): DATA_DIR/bani-owned-audio.json.
 const ownedFile = path.join(DATA_DIR, 'bani-owned-audio.json');
 function ownedAudio() { try { return baniaudio.cleanOwnedList(JSON.parse(fs.readFileSync(ownedFile, 'utf8'))); } catch { return []; } }
-function saveOwnedAudio(rows) { fs.writeFileSync(ownedFile + '.tmp', JSON.stringify(rows, null, 2)); fs.renameSync(ownedFile + '.tmp', ownedFile); }
+function saveOwnedAudio(rows) { writeAtomic(ownedFile, JSON.stringify(rows, null, 2)); }
 // What each bani has, for the dashboard's Bani audio gaps table.
 function baniGaps() {
   const index = library();
@@ -1694,7 +1688,9 @@ const server = http.createServer(async (req, res) => {
         if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try later.' });
         // Only text is a password: String(['pw']) is 'pw', so a list holding the password must not match it.
         const { password } = await body(req);
-        if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { attempts.get(ip).push(Date.now()); allFails.push(Date.now()); return send(res, 401, { error: 'Wrong password' }); }
+        // The address's entry may have been pruned by another sign-in while this body was arriving: count the wrong
+        // try all the same (attempts.get(ip) alone would throw, answer 500 and count nothing).
+        if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { const now = Date.now(); allFails.push(now); attempts.set(ip, [...(attempts.get(ip) || []), now]); return send(res, 401, { error: 'Wrong password' }); }
         return send(res, 200, { token: makeToken() });
       }
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
@@ -1930,9 +1926,10 @@ const server = http.createServer(async (req, res) => {
       //   POST /api/admin/review-queue { collection, ids: [...] | 'all', action: approve | hide | wait }
       //   POST /api/admin/review-queue { flag, value: on | off | review }   (a section's switch)
       if (parts[2] === 'review-queue' && !parts[3]) {
-        const cfg = loadConfig();
         if (req.method === 'POST') {
           const b = await body(req);
+          // Read after the body: a settings change saved meanwhile is kept (saveConfig writes every switch).
+          const cfg = loadConfig();
           if (b.flag) {
             if (!review.KEYS.includes(b.flag) || !review.VALUES.includes(b.value)) return send(res, 400, { error: 'Unknown switch or value' });
             saveConfig({ ...cfg, [b.flag]: b.value });
@@ -1985,16 +1982,19 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'import' && req.method === 'POST') return send(res, 200, importAll(await body(req, 20_000_000)));
       const c = parts[2]; if (!isCollection(c)) return send(res, 404, { error: 'unknown collection' });
       if (parts[3] === 'order' && req.method === 'PUT') return send(res, 200, reorder(c, await body(req)));
+      // The body first, then the list as it is now: a row saved or deleted while a slow body was still arriving is never
+      // written over with an older copy of the list (docs/BACKEND-SECURITY.md, lost updates).
+      const input = req.method === 'POST' || (req.method === 'PUT' && parts[3]) ? await body(req) : null;
       const rows = load(c);
       if (req.method === 'GET' && !parts[3]) return send(res, 200, rows);
       if (req.method === 'POST') {
-        const row = { id: newId(), ...clean(c, await body(req)) };
+        const row = { id: newId(), ...clean(c, input) };
         checkUnique(c, rows, row, row.id);
         rows.push(row); save(c, rows); return send(res, 201, row);
       }
       const i = rows.findIndex((r) => r.id === parts[3]);
       if (i < 0) return send(res, 404, { error: 'not found' });
-      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, await body(req)) }; checkUnique(c, rows, row, row.id); rows[i] = row; save(c, rows); return send(res, 200, rows[i]); }
+      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); rows[i] = row; save(c, rows); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
     }
     send(res, 404, { error: 'not found' });
