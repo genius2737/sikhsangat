@@ -24,8 +24,10 @@ export async function resolve(spec, ctx, next) {
   }
   // App code imports its neighbours without an extension ('./retry', './reader/position'), as Metro allows;
   // node needs the file name: try .ts, then .tsx, then a folder's index.ts.
-  if (spec.startsWith('.') && !path.extname(spec) && ctx.parentURL?.startsWith('file:') && /\.tsx?$/.test(ctx.parentURL)) {
-    const base = path.resolve(path.dirname(fileURLToPath(ctx.parentURL)), spec);
+  // A test may import its own copy of a module with a query ('./readerState.ts?case=x'); the query is not part of the file.
+  const parent = ctx.parentURL?.split(/[?#]/)[0];
+  if (spec.startsWith('.') && !path.extname(spec) && parent?.startsWith('file:') && /\.tsx?$/.test(parent)) {
+    const base = path.resolve(path.dirname(fileURLToPath(parent)), spec);
     const file = [base + '.ts', base + '.tsx', path.join(base, 'index.ts')].find((f) => fs.existsSync(f));
     if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
   }
