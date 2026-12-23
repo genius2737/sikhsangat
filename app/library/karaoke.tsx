@@ -10,12 +10,16 @@ import NowPlaying from '@/listen/NowPlaying';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { LibraryOff, Notice, useLibraryOn, useListStyle } from '@/library/components';
+import { nothingPlaying } from '@/library/karaokeLabel';
 
 export default function LibraryKaraoke() {
   const t = useTheme();
   const { on } = useContent();
   // With feat_karaoke_library, any timed track opens here, also when only the Kirtan library is on.
-  const enabled = useLibraryOn() || (on('karaoke_library') && on('kirtan_library'));
+  const libraryOn = useLibraryOn();
+  const enabled = libraryOn || (on('karaoke_library') && on('kirtan_library'));
+  // With nothing playing: the Library, or the Kirtan library when the Library is off (never its "not available").
+  const way = nothingPlaying(libraryOn);
   const list = useListStyle();
   const { item } = useListen();
   const playing = item?.kind === 'library';
@@ -31,8 +35,7 @@ export default function LibraryKaraoke() {
           </Text>
         </>
       ) : (
-        <Notice title="Nothing playing" body="Open the Library and tap Sing karaoke on a track to sing or read along with it."
-          action="Open the Library" onAction={() => router.navigate('/library')} />
+        <Notice title="Nothing playing" body={way.body} action={way.action} onAction={() => router.navigate(way.to)} />
       )}
     </ScrollView>
   );
