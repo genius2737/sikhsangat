@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Browser test of request D (29 Nov 2026): outside links open inside the app on the web build.
-//  - A link row (as the owner adds it in the dashboard, served by /api/links/history_links) opens the in-app viewer
-//    (/view) with our header, Back and the source's name; no new browser tab or window opens.
+//  - Link rows the owner adds in the dashboard (served by /api/links/history_links) that the website can neither play
+//    nor show are left out of History there and counted (20 Dec 2026). A page address (as a notification or a shared
+//    link carries it) opens the in-app viewer (/view) with our header, Back and the source's name; no new tab opens.
 //  - A site whose headers allow framing is shown in a frame; a site that forbids it gets our own card, with no button
 //    that leaves the app (owner, 30 Nov 2026: NOTHING may send the person out of the app).
 //  - A YouTube link plays in YouTube's official embed player inside the app; a row whose site is known to forbid
 //    framing (sikh-history.com) is not listed on the web; the Amritvela screen has no YouTube, SoundCloud or store button.
-//  - Back returns to the list. Checked in a phone layout (360x740) and a desktop layout (1280x800), signed out.
+//  - Back with nothing before it goes Home. Checked in a phone layout (360x740) and a desktop layout (1280x800), signed out.
 //  - Owner request v5, part 1 (2 Dec 2026): the website frames only the four allowed players (youtube-nocookie,
 //    SoundCloud, Spotify, Apple Music) and the map, never another site's page, so every page gets our card. Every play
 //    and open control on Radio, Sikh History and Amritvela is clicked; none may open a popup or a new tab, or move the
@@ -132,17 +133,24 @@ async function main() {
         assert(offOrigin.length === 0, `${what}: the page moved to another origin: ${offOrigin.join(', ')}`);
       };
 
-      const openRow = async (title) => {
-        await page.goto(`${origin}/history`, { waitUntil: 'networkidle' });
-        let row = page.getByText(title).first();
-        if (!(await row.isVisible().catch(() => false))) { await page.getByText('Test section').first().click(); row = page.getByText(title).first(); }
-        await row.waitFor({ state: 'visible', timeout: 15000 });
-        await row.click();
-        await page.waitForURL(/\/view\?/, { timeout: 10000 });
+      // Since 19-20 Dec 2026 a dashboard-added row cannot reach the viewer from a list on the website: History there lists
+      // only pages the app keeps a saved copy of (src/officiallinks/OfficialLinks.tsx, owner 20 Dec 2026), every list
+      // leaves out a row the website can neither play nor show (feat_web_hide_pages, always on: src/content.tsx
+      // ALWAYS_ON, src/officiallinks/webPages.ts), and a row with an official player plays on its own page
+      // (feat_inpage_play, always on: src/links/open.ts). The viewer is still what a page address opens on the website
+      // (a notification or a shared link: viewerPath in src/links/open.ts), so it is opened by its address here.
+      const openView = async (url, source) => {
+        await page.goto(`${origin}/view?url=${encodeURIComponent(url)}&title=${encodeURIComponent('Test page')}&source=${encodeURIComponent(source)}`, { waitUntil: 'networkidle' });
       };
 
-      await check(`${label}: a dashboard-added link opens the in-app viewer, not a new tab`, async () => {
-        await openRow(ROWS.items[0].title);
+      await check(`${label}: History on the website leaves out the dashboard-added rows it cannot show, and counts them`, async () => {
+        await page.goto(`${origin}/history`, { waitUntil: 'networkidle' });
+        await page.getByText(/more pages? opens? inside the Sangat Saathi phone app/).first().waitFor({ timeout: 15000 });
+        for (const r of ROWS.items) assert(await page.getByText(r.title).count() === 0, `listed on the web: ${r.title}`);
+        stayedInside('history list');
+      });
+      await check(`${label}: a page address opens the in-app viewer, not a new tab`, async () => {
+        await openView(OPEN, 'Open Test Site');
         assert(popups.length === 0, `a new window opened: ${popups.map((p) => p.url()).join(', ')}`);
         await page.getByTestId('link-viewer-source').waitFor({ timeout: 10000 });
         const src = await page.getByTestId('link-viewer-source').innerText();
@@ -156,12 +164,14 @@ async function main() {
         assert(/never another site/.test(card), `card text: ${card.slice(0, 120)}`);
         stayedInside('open page');
       });
-      await check(`${label}: Back returns to the list`, async () => {
+      await check(`${label}: Back with nothing before it in the app goes Home (app/view.tsx), still inside the app`, async () => {
         await page.getByRole('button', { name: 'Back' }).first().click();
-        await page.waitForURL(/\/history/, { timeout: 10000 });
+        await page.waitForURL((u) => u.origin === origin && !/\/view/.test(u.pathname), { timeout: 10000 });
+        assert(new URL(page.url()).pathname === '/', `Back went to ${page.url()}`);
+        stayedInside('Back');
       });
       await check(`${label}: a page that forbids framing gets our card, never the page`, async () => {
-        await openRow(ROWS.items[1].title);
+        await openView(BLOCKED, 'Blocked Test Site');
         await page.getByTestId('link-viewer-card').waitFor({ timeout: 10000 });
         assert(await page.locator('iframe').count() === 0, 'a frame was shown for a blocked page');
         const card = await page.getByTestId('link-viewer-card').innerText();
@@ -177,7 +187,7 @@ async function main() {
         assert(popups.length === 0, 'a new window opened');
       });
       await check(`${label}: a YouTube link plays in YouTube's official embed player inside the app`, async () => {
-        await openRow(ROWS.items[2].title);
+        await openView(ROWS.items[2].url, 'YouTube');
         await page.getByTestId('link-viewer-embed').waitFor({ timeout: 10000 });
         const f = page.locator('[data-testid="link-viewer-embed"] iframe').first();
         const src = String(await f.getAttribute('src'));
@@ -189,23 +199,24 @@ async function main() {
         assert(popups.length === 0, 'a new window opened');
       });
       await check(`${label}: a row whose site forbids framing (sikh-history.com) is not listed on the web`, async () => {
+        // This run keeps no saved copy of the sikh-history.com page (that row is listed only with one: journeys-web).
         await page.goto(`${origin}/history`, { waitUntil: 'networkidle' });
-        const first = page.getByText(ROWS.items[0].title).first();
-        if (!(await first.isVisible().catch(() => false))) await page.getByText('Test section').first().click();
-        await page.getByText(ROWS.items[0].title).first().waitFor({ timeout: 10000 });
+        await page.getByText(/more pages? opens? inside the Sangat Saathi phone app/).first().waitFor({ timeout: 15000 });
         assert(await page.getByText(ROWS.items[3].title).count() === 0, 'the Sikh History row is listed on the web');
       });
-      await check(`${label}: the Amritvela screen has no YouTube, SoundCloud or app-store button`, async () => {
+      await check(`${label}: the Amritvela screen has no YouTube, SoundCloud or app-store button; an Apple Music row plays on the page`, async () => {
         await page.goto(`${origin}/amritvela`, { waitUntil: 'networkidle' });
         await page.getByText('More from the trust').first().waitFor({ timeout: 10000 });
         const text = await page.locator('body').innerText();
         assert(!/Open on YouTube|Open on SoundCloud|Open the Amritvela app|leaves the app/.test(text), 'an outside button is shown');
         await page.getByText('Apple Music: Bhai Gurpreet Singh Rinku Veerji Amritvela Trust').first().click();
-        await page.waitForURL(/\/view\?/, { timeout: 10000 });
-        await page.getByTestId('link-viewer-embed').waitFor({ timeout: 10000 });
-        const src = String(await page.locator('[data-testid="link-viewer-embed"] iframe').first().getAttribute('src'));
+        // feat_inpage_play (always on): the official player opens under the list (src/inpage/Sheet.tsx), not on /view.
+        await page.getByTestId('inpage-sheet').waitFor({ timeout: 10000 });
+        assert(/\/amritvela/.test(page.url()), `the row left the Amritvela screen: ${page.url()}`);
+        await page.locator('[data-testid="inpage-sheet"] [data-testid="link-viewer-embed"]').waitFor({ timeout: 10000 });
+        const src = String(await page.locator('[data-testid="inpage-sheet"] [data-testid="link-viewer-embed"] iframe').first().getAttribute('src'));
         assert(src.startsWith('https://embed.music.apple.com/'), `Apple Music frame: ${src}`);
-        assert(popups.length === 0, 'a new window opened');
+        stayedInside('Apple Music row');
       });
       await check(`${label}: Radio: every play control is clicked; nothing leaves the page (v5)`, async () => {
         await page.goto(`${origin}/radio`, { waitUntil: 'networkidle' });
