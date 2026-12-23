@@ -15,7 +15,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (351)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (392)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
@@ -237,6 +237,47 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/course.tsx | {n} letters and signs tripped you up. A few minutes on them now makes them stick. | {n} ਅੱਖਰਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਹਨਾਂ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕੇ ਹੋ ਜਾਂਦੇ ਹਨ। | {n} अक्षरों और चिह्नों ने आपको उलझाया। अभी इन पर कुछ मिनट लगाने से ये पक्के हो जाते हैं। |
 | app/learn/course.tsx | Practise them | ਇਹਨਾਂ ਦਾ ਅਭਿਆਸ ਕਰੋ | इनका अभ्यास करें |
 | app/learn/placement.tsx | Find your level | ਆਪਣਾ ਪੱਧਰ ਲੱਭੋ | अपना स्तर जानें |
+| app/learn/placement.tsx | A short check | ਇੱਕ ਛੋਟੀ ਜਾਂਚ | एक छोटी जाँच |
+| app/learn/placement.tsx | About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open. | ਲਗਭਗ 12 ਸਵਾਲ, ਧੁਨੀਆਂ ਤੋਂ ਵਾਕਾਂ ਤੱਕ। ਕੋਈ ਟਾਈਮਰ ਨਹੀਂ ਅਤੇ ਕੁਝ ਨਹੀਂ ਗੁਆਚਦਾ: ਇਹ ਸਿਰਫ਼ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ, ਅਤੇ ਹਰ ਪਹਿਲਾ ਪੱਧਰ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ। | लगभग 12 सवाल, ध्वनियों से वाक्यों तक। कोई टाइमर नहीं और कुछ नहीं खोता: यह केवल स्तर खोलती है, और हर पहले का स्तर खुला रहता है। |
+| app/learn/placement.tsx | Start the check | ਜਾਂਚ ਸ਼ੁਰੂ ਕਰੋ | जाँच शुरू करें |
+| app/learn/placement.tsx | Not now | ਹੁਣ ਨਹੀਂ | अभी नहीं |
+| app/learn/placement.tsx | Suggested start | ਸੁਝਾਈ ਸ਼ੁਰੂਆਤ | सुझाई गई शुरुआत |
+| app/learn/placement.tsx | Level {n} | ਪੱਧਰ {n} | स्तर {n} |
+| app/learn/placement.tsx | You already have up to Level {n} open; that stays as it is. | ਤੁਹਾਡੇ ਲਈ ਪੱਧਰ {n} ਤੱਕ ਪਹਿਲਾਂ ਹੀ ਖੁੱਲ੍ਹਾ ਹੈ; ਉਹ ਉਵੇਂ ਹੀ ਰਹੇਗਾ। | आपके लिए स्तर {n} तक पहले से खुला है; वह वैसा ही रहेगा। |
+| app/learn/placement.tsx | Start at Level {n} | ਪੱਧਰ {n} ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | स्तर {n} से शुरू करें |
+| app/learn/placement.tsx | Start at Level 1 instead | ਇਸ ਦੀ ਥਾਂ ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | इसके बजाय स्तर 1 से शुरू करें |
+| app/learn/placement.tsx | Hear and say the sound of each letter, and find the letter that makes it. | ਹਰ ਅੱਖਰ ਦੀ ਧੁਨੀ ਸੁਣੋ ਅਤੇ ਬੋਲੋ, ਅਤੇ ਉਹ ਅੱਖਰ ਲੱਭੋ ਜੋ ਇਹ ਧੁਨੀ ਬਣਾਉਂਦਾ ਹੈ। | हर अक्षर की ध्वनि सुनें और बोलें, और वह अक्षर ढूँढें जो यह ध्वनि बनाता है। |
+| app/learn/placement.tsx | Know all 35 letters by name and shape. | ਸਾਰੇ 35 ਅੱਖਰ ਨਾਮ ਅਤੇ ਸ਼ਕਲ ਤੋਂ ਪਛਾਣੋ। | सभी 35 अक्षर नाम और आकार से पहचानें। |
+| app/learn/placement.tsx | Add the vowel signs (laga matra) to letters: ਕ, ਕਾ, ਕਿ, ਕੀ... | ਅੱਖਰਾਂ ਨਾਲ ਲਗਾਂ ਮਾਤਰਾਂ ਲਾਓ: ਕ, ਕਾ, ਕਿ, ਕੀ... | अक्षरों के साथ मात्राएँ (लगाँ मात्राँ) लगाएँ: ਕ, ਕਾ, ਕਿ, ਕੀ... |
+| app/learn/placement.tsx | Bindi, tippi, adhak, joined letters and the dot at the foot. | ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ, ਪੈਰ ਵਿੱਚ ਅੱਖਰ ਅਤੇ ਪੈਰ ਬਿੰਦੀ। | बिंदी, टिप्पी, अधक, पैर में अक्षर और पैर बिंदी। |
+| app/learn/placement.tsx | Everyday words by theme. | ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਰੋਜ਼ਾਨਾ ਦੇ ਸ਼ਬਦ। | विषय के अनुसार रोज़मर्रा के शब्द। |
+| app/learn/placement.tsx | Put scrambled word bubbles in order to make a sentence. | ਵਾਕ ਬਣਾਉਣ ਲਈ ਰਲੇ-ਮਿਲੇ ਸ਼ਬਦਾਂ ਦੇ ਬੁਲਬੁਲੇ ਤਰਤੀਬ ਵਿੱਚ ਲਾਓ। | वाक्य बनाने के लिए उलझे शब्दों के बुलबुले क्रम में लगाएँ। |
+| app/learn/placement.tsx | Read short passages. Tap any word to see what it means. | ਛੋਟੇ ਪਾਠ ਪੜ੍ਹੋ। ਕਿਸੇ ਵੀ ਸ਼ਬਦ ਦਾ ਅਰਥ ਵੇਖਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ। | छोटे पाठ पढ़ें। किसी भी शब्द का अर्थ देखने के लिए उसे दबाएँ। |
+| app/learn/placement.tsx | Trace letters and short words with your finger. | ਉਂਗਲ ਨਾਲ ਅੱਖਰਾਂ ਅਤੇ ਛੋਟੇ ਸ਼ਬਦਾਂ ਉੱਤੇ ਲਿਖੋ। | उँगली से अक्षरों और छोटे शब्दों के ऊपर लिखें। |
+| app/learn/placement.tsx | Build words from letter bubbles. Listen and spell when your phone can speak Punjabi. | ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਤੋਂ ਸ਼ਬਦ ਬਣਾਓ। ਜਦੋਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਪੰਜਾਬੀ ਬੋਲ ਸਕੇ, ਸੁਣੋ ਅਤੇ ਸ਼ਬਦ-ਜੋੜ ਕਰੋ। | अक्षरों के बुलबुलों से शब्द बनाएँ। जब आपका फ़ोन पंजाबी बोल सके, सुनें और वर्तनी लिखें। |
+| app/learn/placement.tsx | Short reviews of what is due, spaced out so it stays with you. | ਜੋ ਦੁਹਰਾਉਣ ਵਾਲਾ ਹੈ ਉਸ ਦੀਆਂ ਛੋਟੀਆਂ ਦੁਹਰਾਈਆਂ, ਵਕਫ਼ੇ ਨਾਲ, ਤਾਂ ਜੋ ਯਾਦ ਰਹੇ। | जो दोहराना है उसकी छोटी दोहराइयाँ, अंतराल के साथ, ताकि याद रहे। |
+| app/learn/missed.tsx | One is still on your list. | ਇੱਕ ਅਜੇ ਵੀ ਤੁਹਾਡੀ ਸੂਚੀ ਵਿੱਚ ਹੈ। | एक अभी भी आपकी सूची में है। |
+| app/learn/missed.tsx | {n} are still on your list. | {n} ਅਜੇ ਵੀ ਤੁਹਾਡੀ ਸੂਚੀ ਵਿੱਚ ਹਨ। | {n} अभी भी आपकी सूची में हैं। |
+| app/learn/missed.tsx | Your list is clear. Well done! | ਤੁਹਾਡੀ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ। ਸ਼ਾਬਾਸ਼! | आपकी सूची खाली है। शाबाश! |
+| app/learn/missed.tsx | Practise again | ਫਿਰ ਅਭਿਆਸ ਕਰੋ | फिर से अभ्यास करें |
+| app/learn/missed.tsx | Stop for now | ਹੁਣ ਲਈ ਰੁਕੋ | अभी के लिए रुकें |
+| app/learn/missed.tsx | The list is kept on this phone only. Nothing is sent anywhere. | ਇਹ ਸੂਚੀ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਕੁਝ ਵੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। | यह सूची केवल इसी फ़ोन में रखी जाती है। कुछ भी कहीं नहीं भेजा जाता। |
+| app/learn/missed.tsx | Clear my list | ਮੇਰੀ ਸੂਚੀ ਮਿਟਾਓ | मेरी सूची मिटाएँ |
+| app/learn/barakhadi.tsx | Barakhadi | ਬਾਰਾਖੜੀ | बारहखड़ी |
+| app/learn/barakhadi.tsx | The Barakhadi chart is not switched on yet. | ਬਾਰਾਖੜੀ ਦਾ ਚਾਰਟ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | बारहखड़ी का चार्ट अभी चालू नहीं है। |
+| app/learn/barakhadi.tsx | Loading your progress… | ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ… | आपकी प्रगति लोड हो रही है… |
+| app/learn/barakhadi.tsx | Practise {name} | {name} ਦਾ ਅਭਿਆਸ ਕਰੋ | {name} का अभ्यास करें |
+| app/learn/barakhadi.tsx | Could not make a round for this row. Please go back and try again. | ਇਸ ਕਤਾਰ ਲਈ ਗੇੜ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਵਾਪਸ ਜਾਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | इस पंक्ति के लिए दौर नहीं बन सका। कृपया वापस जाएँ और दोबारा कोशिश करें। |
+| app/learn/barakhadi.tsx | {right} of {total} right | {total} ਵਿੱਚੋਂ {right} ਸਹੀ | {total} में से {right} सही |
+| app/learn/barakhadi.tsx | {n} of {total} sounds in this row are mastered. | ਇਸ ਕਤਾਰ ਦੀਆਂ {total} ਵਿੱਚੋਂ {n} ਧੁਨੀਆਂ ਪੱਕੀਆਂ ਹੋ ਗਈਆਂ ਹਨ। | इस पंक्ति की {total} में से {n} ध्वनियाँ पक्की हो गई हैं। |
+| app/learn/barakhadi.tsx | Practise this row again | ਇਸ ਕਤਾਰ ਦਾ ਫਿਰ ਅਭਿਆਸ ਕਰੋ | इस पंक्ति का फिर से अभ्यास करें |
+| app/learn/barakhadi.tsx | Back to the chart | ਚਾਰਟ ਤੇ ਵਾਪਸ | चार्ट पर वापस |
+| app/learn/barakhadi.tsx | Question {n} of {total}. How does this sound? | {total} ਵਿੱਚੋਂ ਸਵਾਲ {n}। ਇਹ ਕਿਵੇਂ ਬੋਲਿਆ ਜਾਂਦਾ ਹੈ? | {total} में से सवाल {n}। यह कैसे बोला जाता है? |
+| app/learn/barakhadi.tsx | Syllable {text} | ਅੱਖਰ-ਧੁਨੀ {text} | अक्षर-ध्वनि {text} |
+| app/learn/barakhadi.tsx | Stop and go back | ਰੁਕੋ ਅਤੇ ਵਾਪਸ ਜਾਓ | रुकें और वापस जाएँ |
+| app/learn/barakhadi.tsx | {section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters. | {section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ। ਇਹਨਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ। | {section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है, इसलिए ये अंग्रेज़ी अक्षरों में दिखाई गई हैं। |
+| app/learn/barakhadi.tsx | no sign | ਕੋਈ ਲਗ ਨਹੀਂ | कोई मात्रा नहीं |
+| app/learn/barakhadi.tsx | {n} of {total} mastered | {total} ਵਿੱਚੋਂ {n} ਪੱਕੇ | {total} में से {n} पक्के |
 | app/gurus.tsx | The Ten Gurus | ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ | दस गुरु साहिबान |
 | app/gurus.tsx | Ten lives, one light, passed from Guru to Guru. | ਦਸ ਜੀਵਨ, ਇੱਕ ਜੋਤ, ਗੁਰੂ ਤੋਂ ਗੁਰੂ ਤੱਕ ਸੌਂਪੀ ਗਈ। | दस जीवन, एक ज्योति, गुरु से गुरु को सौंपी गई। |
 | app/gurus.tsx | No Gurus to show yet. | ਅਜੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਗੁਰੂ ਨਹੀਂ। | अभी दिखाने के लिए कोई गुरु नहीं। |
@@ -512,7 +553,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (836)
+## B. English written straight into a screen, with no Punjabi or Hindi (807)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -613,24 +654,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/vyakhya/Panel.tsx:162 | label | ${m} min |
 | src/vyakhya/Panel.tsx:193 | label | ${TEXT.readWritten} · ${creditLine(it)} |
 
-### Learn Gurmukhi / Punjabi (126)
+### Learn Gurmukhi / Punjabi (97)
 
 | Where | Kind | English |
 |---|---|---|
-| app/learn/barakhadi.tsx:45 | title | Barakhadi |
-| app/learn/barakhadi.tsx:45 | text | The Barakhadi chart is not switched on yet. |
-| app/learn/barakhadi.tsx:46 | title | Barakhadi |
-| app/learn/barakhadi.tsx:46 | text | Loading your progress… |
-| app/learn/barakhadi.tsx:53 | title | Practise ${letter.name} |
-| app/learn/barakhadi.tsx:55 | text | Could not make a round for this row. Please go back and try again. |
-| app/learn/barakhadi.tsx:60 | title | Practise this row again |
-| app/learn/barakhadi.tsx:62 | title | Back to the chart |
-| app/learn/barakhadi.tsx:67 | accessibilityLabel | Syllable ${q.text} |
-| app/learn/barakhadi.tsx:80 | title | Stop and go back |
-| app/learn/barakhadi.tsx:87 | title | Barakhadi |
-| app/learn/barakhadi.tsx:96 | title | Close |
-| app/learn/barakhadi.tsx:109 | accessibilityLabel | ${s.roman}, ${l.name} with ${c.name} |
-| app/learn/barakhadi.tsx:117 | title | Practise ${l.name} |
 | app/learn/level.tsx:28 | title | Level ${n} |
 | app/learn/level.tsx:34 | title | Level ${n}: ${level.title} |
 | app/learn/level.tsx:71 | label | Hear |
@@ -642,21 +669,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/learn/level.tsx:131 | text | Passages |
 | app/learn/level.tsx:133 | detail | ${p.lines.length} lines |
 | app/learn/level.tsx:133 | label | Read ${p.titleEnglish} |
-| app/learn/missed.tsx:51 | text | Practice what I missed |
-| app/learn/missed.tsx:54 | title | Practise again |
-| app/learn/missed.tsx:55 | title | Back |
-| app/learn/missed.tsx:62 | title | Practice what I missed |
-| app/learn/missed.tsx:85 | title | Back |
-| app/learn/missed.tsx:88 | text | The list is kept on this phone only. Nothing is sent anywhere. |
-| app/learn/missed.tsx:89 | title | Clear my list |
-| app/learn/placement.tsx:33 | title | Find your level |
-| app/learn/placement.tsx:37 | text | A short check |
-| app/learn/placement.tsx:38 | text | About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open. |
-| app/learn/placement.tsx:40 | title | Start the check |
-| app/learn/placement.tsx:41 | title | Not now |
-| app/learn/placement.tsx:48 | text | Suggested start |
-| app/learn/placement.tsx:53 | title | Start at Level ${result} |
-| app/learn/placement.tsx:54 | title | Start at Level 1 instead |
 | app/learn/play.tsx:120 | text | Last time you chose to keep practising here. That is fine too. |
 | app/learn/play.tsx:122 | title | Yes |
 | app/learn/play.tsx:123 | title | Keep practising here |

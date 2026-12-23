@@ -338,6 +338,60 @@ export const LEARN_AREA: Record<string, Words> = {
   // Find your level (app/learn/placement.tsx). The screen name was drafted first in src/chrome/headerTitles.ts, same words.
   'app/learn/placement.tsx': {
     'Find your level': { pa: 'ਆਪਣਾ ਪੱਧਰ ਲੱਭੋ', hi: 'अपना स्तर जानें' },
+    'A short check': { pa: 'ਇੱਕ ਛੋਟੀ ਜਾਂਚ', hi: 'एक छोटी जाँच' },
+    'About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open.': {
+      pa: 'ਲਗਭਗ 12 ਸਵਾਲ, ਧੁਨੀਆਂ ਤੋਂ ਵਾਕਾਂ ਤੱਕ। ਕੋਈ ਟਾਈਮਰ ਨਹੀਂ ਅਤੇ ਕੁਝ ਨਹੀਂ ਗੁਆਚਦਾ: ਇਹ ਸਿਰਫ਼ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ, ਅਤੇ ਹਰ ਪਹਿਲਾ ਪੱਧਰ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ।',
+      hi: 'लगभग 12 सवाल, ध्वनियों से वाक्यों तक। कोई टाइमर नहीं और कुछ नहीं खोता: यह केवल स्तर खोलती है, और हर पहले का स्तर खुला रहता है।',
+    },
+    'Start the check': { pa: 'ਜਾਂਚ ਸ਼ੁਰੂ ਕਰੋ', hi: 'जाँच शुरू करें' },
+    'Not now': { pa: 'ਹੁਣ ਨਹੀਂ', hi: 'अभी नहीं' },
+    'Suggested start': { pa: 'ਸੁਝਾਈ ਸ਼ੁਰੂਆਤ', hi: 'सुझाई गई शुरुआत' },
+    'Level {n}': { pa: 'ਪੱਧਰ {n}', hi: 'स्तर {n}' },
+    'You already have up to Level {n} open; that stays as it is.': { pa: 'ਤੁਹਾਡੇ ਲਈ ਪੱਧਰ {n} ਤੱਕ ਪਹਿਲਾਂ ਹੀ ਖੁੱਲ੍ਹਾ ਹੈ; ਉਹ ਉਵੇਂ ਹੀ ਰਹੇਗਾ।', hi: 'आपके लिए स्तर {n} तक पहले से खुला है; वह वैसा ही रहेगा।' },
+    'Start at Level {n}': { pa: 'ਪੱਧਰ {n} ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'स्तर {n} से शुरू करें' },
+    'Start at Level 1 instead': { pa: 'ਇਸ ਦੀ ਥਾਂ ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'इसके बजाय स्तर 1 से शुरू करें' },
+    // what each level is about (src/learn/logic.ts LEVELS; the seventh level's name, Reading, is in the main table)
+    'Hear and say the sound of each letter, and find the letter that makes it.': { pa: 'ਹਰ ਅੱਖਰ ਦੀ ਧੁਨੀ ਸੁਣੋ ਅਤੇ ਬੋਲੋ, ਅਤੇ ਉਹ ਅੱਖਰ ਲੱਭੋ ਜੋ ਇਹ ਧੁਨੀ ਬਣਾਉਂਦਾ ਹੈ।', hi: 'हर अक्षर की ध्वनि सुनें और बोलें, और वह अक्षर ढूँढें जो यह ध्वनि बनाता है।' },
+    'Know all 35 letters by name and shape.': { pa: 'ਸਾਰੇ 35 ਅੱਖਰ ਨਾਮ ਅਤੇ ਸ਼ਕਲ ਤੋਂ ਪਛਾਣੋ।', hi: 'सभी 35 अक्षर नाम और आकार से पहचानें।' },
+    'Add the vowel signs (laga matra) to letters: ਕ, ਕਾ, ਕਿ, ਕੀ...': { pa: 'ਅੱਖਰਾਂ ਨਾਲ ਲਗਾਂ ਮਾਤਰਾਂ ਲਾਓ: ਕ, ਕਾ, ਕਿ, ਕੀ...', hi: 'अक्षरों के साथ मात्राएँ (लगाँ मात्राँ) लगाएँ: ਕ, ਕਾ, ਕਿ, ਕੀ...' },
+    'Bindi, tippi, adhak, joined letters and the dot at the foot.': { pa: 'ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ, ਪੈਰ ਵਿੱਚ ਅੱਖਰ ਅਤੇ ਪੈਰ ਬਿੰਦੀ।', hi: 'बिंदी, टिप्पी, अधक, पैर में अक्षर और पैर बिंदी।' },
+    'Everyday words by theme.': { pa: 'ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਰੋਜ਼ਾਨਾ ਦੇ ਸ਼ਬਦ।', hi: 'विषय के अनुसार रोज़मर्रा के शब्द।' },
+    'Put scrambled word bubbles in order to make a sentence.': { pa: 'ਵਾਕ ਬਣਾਉਣ ਲਈ ਰਲੇ-ਮਿਲੇ ਸ਼ਬਦਾਂ ਦੇ ਬੁਲਬੁਲੇ ਤਰਤੀਬ ਵਿੱਚ ਲਾਓ।', hi: 'वाक्य बनाने के लिए उलझे शब्दों के बुलबुले क्रम में लगाएँ।' },
+    'Read short passages. Tap any word to see what it means.': { pa: 'ਛੋਟੇ ਪਾਠ ਪੜ੍ਹੋ। ਕਿਸੇ ਵੀ ਸ਼ਬਦ ਦਾ ਅਰਥ ਵੇਖਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ।', hi: 'छोटे पाठ पढ़ें। किसी भी शब्द का अर्थ देखने के लिए उसे दबाएँ।' },
+    'Trace letters and short words with your finger.': { pa: 'ਉਂਗਲ ਨਾਲ ਅੱਖਰਾਂ ਅਤੇ ਛੋਟੇ ਸ਼ਬਦਾਂ ਉੱਤੇ ਲਿਖੋ।', hi: 'उँगली से अक्षरों और छोटे शब्दों के ऊपर लिखें।' },
+    'Build words from letter bubbles. Listen and spell when your phone can speak Punjabi.': { pa: 'ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਤੋਂ ਸ਼ਬਦ ਬਣਾਓ। ਜਦੋਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਪੰਜਾਬੀ ਬੋਲ ਸਕੇ, ਸੁਣੋ ਅਤੇ ਸ਼ਬਦ-ਜੋੜ ਕਰੋ।', hi: 'अक्षरों के बुलबुलों से शब्द बनाएँ। जब आपका फ़ोन पंजाबी बोल सके, सुनें और वर्तनी लिखें।' },
+    'Short reviews of what is due, spaced out so it stays with you.': { pa: 'ਜੋ ਦੁਹਰਾਉਣ ਵਾਲਾ ਹੈ ਉਸ ਦੀਆਂ ਛੋਟੀਆਂ ਦੁਹਰਾਈਆਂ, ਵਕਫ਼ੇ ਨਾਲ, ਤਾਂ ਜੋ ਯਾਦ ਰਹੇ।', hi: 'जो दोहराना है उसकी छोटी दोहराइयाँ, अंतराल के साथ, ताकि याद रहे।' },
+  },
+  // Practice what I missed (app/learn/missed.tsx). The coach's intro and cheer are lesson text (src/learn/coach.ts).
+  'app/learn/missed.tsx': {
+    'One is still on your list.': { pa: 'ਇੱਕ ਅਜੇ ਵੀ ਤੁਹਾਡੀ ਸੂਚੀ ਵਿੱਚ ਹੈ।', hi: 'एक अभी भी आपकी सूची में है।' },
+    '{n} are still on your list.': { pa: '{n} ਅਜੇ ਵੀ ਤੁਹਾਡੀ ਸੂਚੀ ਵਿੱਚ ਹਨ।', hi: '{n} अभी भी आपकी सूची में हैं।' },
+    'Your list is clear. Well done!': { pa: 'ਤੁਹਾਡੀ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ। ਸ਼ਾਬਾਸ਼!', hi: 'आपकी सूची खाली है। शाबाश!' },
+    'Practise again': { pa: 'ਫਿਰ ਅਭਿਆਸ ਕਰੋ', hi: 'फिर से अभ्यास करें' },
+    'Stop for now': { pa: 'ਹੁਣ ਲਈ ਰੁਕੋ', hi: 'अभी के लिए रुकें' },
+    'The list is kept on this phone only. Nothing is sent anywhere.': { pa: 'ਇਹ ਸੂਚੀ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਕੁਝ ਵੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।', hi: 'यह सूची केवल इसी फ़ोन में रखी जाती है। कुछ भी कहीं नहीं भेजा जाता।' },
+    'Clear my list': { pa: 'ਮੇਰੀ ਸੂਚੀ ਮਿਟਾਓ', hi: 'मेरी सूची मिटाएँ' },
+  },
+  // Barakhadi (app/learn/barakhadi.tsx). A letter's name, a vowel sign's name and the roman sound are data and are not changed.
+  'app/learn/barakhadi.tsx': {
+    'Barakhadi': { pa: 'ਬਾਰਾਖੜੀ', hi: 'बारहखड़ी' },
+    'The Barakhadi chart is not switched on yet.': { pa: 'ਬਾਰਾਖੜੀ ਦਾ ਚਾਰਟ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'बारहखड़ी का चार्ट अभी चालू नहीं है।' },
+    'Loading your progress…': { pa: 'ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…', hi: 'आपकी प्रगति लोड हो रही है…' },
+    'Practise {name}': { pa: '{name} ਦਾ ਅਭਿਆਸ ਕਰੋ', hi: '{name} का अभ्यास करें' },
+    'Could not make a round for this row. Please go back and try again.': { pa: 'ਇਸ ਕਤਾਰ ਲਈ ਗੇੜ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਵਾਪਸ ਜਾਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस पंक्ति के लिए दौर नहीं बन सका। कृपया वापस जाएँ और दोबारा कोशिश करें।' },
+    '{right} of {total} right': { pa: '{total} ਵਿੱਚੋਂ {right} ਸਹੀ', hi: '{total} में से {right} सही' },
+    '{n} of {total} sounds in this row are mastered.': { pa: 'ਇਸ ਕਤਾਰ ਦੀਆਂ {total} ਵਿੱਚੋਂ {n} ਧੁਨੀਆਂ ਪੱਕੀਆਂ ਹੋ ਗਈਆਂ ਹਨ।', hi: 'इस पंक्ति की {total} में से {n} ध्वनियाँ पक्की हो गई हैं।' },
+    'Practise this row again': { pa: 'ਇਸ ਕਤਾਰ ਦਾ ਫਿਰ ਅਭਿਆਸ ਕਰੋ', hi: 'इस पंक्ति का फिर से अभ्यास करें' },
+    'Back to the chart': { pa: 'ਚਾਰਟ ਤੇ ਵਾਪਸ', hi: 'चार्ट पर वापस' },
+    'Question {n} of {total}. How does this sound?': { pa: '{total} ਵਿੱਚੋਂ ਸਵਾਲ {n}। ਇਹ ਕਿਵੇਂ ਬੋਲਿਆ ਜਾਂਦਾ ਹੈ?', hi: '{total} में से सवाल {n}। यह कैसे बोला जाता है?' },
+    'Syllable {text}': { pa: 'ਅੱਖਰ-ਧੁਨੀ {text}', hi: 'अक्षर-ध्वनि {text}' },
+    'Stop and go back': { pa: 'ਰੁਕੋ ਅਤੇ ਵਾਪਸ ਜਾਓ', hi: 'रुकें और वापस जाएँ' },
+    '{section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.': {
+      pa: '{section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ। ਇਹਨਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ।',
+      hi: '{section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है, इसलिए ये अंग्रेज़ी अक्षरों में दिखाई गई हैं।',
+    },
+    'no sign': { pa: 'ਕੋਈ ਲਗ ਨਹੀਂ', hi: 'कोई मात्रा नहीं' },
+    '{n} of {total} mastered': { pa: '{total} ਵਿੱਚੋਂ {n} ਪੱਕੇ', hi: '{total} में से {n} पक्के' },
   },
   // The Gurus (app/gurus.tsx) and a Guru's page (app/guru/[id].tsx). A Guru's own name is never changed.
   'app/gurus.tsx': {
