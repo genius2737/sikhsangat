@@ -87,6 +87,33 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   'Remove this quote?': { pa: 'ਇਹ ਪੰਗਤੀ ਹਟਾਉਣੀ ਹੈ?', hi: 'यह पंक्ति हटानी है?' },
   'The saved Pangti from {where} leaves Saved.': { pa: '{where} ਦੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗੀ।', hi: '{where} की सहेजी हुई पंक्ति सहेजे हुए में से हट जाएगी।' },
   'Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone.': { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਅਰਥ: BaniDB (api.banidb.com)। ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖੇ ਗਏ।', hi: 'गुरबाणी और अर्थ: BaniDB (api.banidb.com)। इस फ़ोन पर रखे गए।' },
+  // Paath audio screens, when switched off or opened without a bani (app/paath/*.tsx). Their other words come from
+  // src/paath/logic.ts, which has its own Punjabi, English and Hindi; "Bani folder" is a top bar name (headerTitles.ts).
+  'Paath audio is not switched on.': { pa: 'ਪਾਠ ਆਡੀਓ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'पाठ ऑडियो चालू नहीं है।' },
+  'Bani folders are not switched on.': { pa: 'ਬਾਣੀ ਫੋਲਡਰ ਚਾਲੂ ਨਹੀਂ ਹਨ।', hi: 'बाणी फ़ोल्डर चालू नहीं हैं।' },
+  'Choose a bani from Paath audio.': { pa: 'ਪਾਠ ਆਡੀਓ ਵਿੱਚੋਂ ਇੱਕ ਬਾਣੀ ਚੁਣੋ।', hi: 'पाठ ऑडियो में से एक बाणी चुनें।' },
+  'My Nitnem recordings is not switched on.': { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਚਾਲੂ ਨਹੀਂ ਹਨ।', hi: 'मेरी नितनेम रिकॉर्डिंग चालू नहीं हैं।' },
+  // The reader that Nitnem, Guru Granth Sahib and the Granths open in (src/Reader.tsx), its Find panel and its Sections pane.
+  // "Verse copied", "Cancel" and "Reading" are already in src/chrome/strings.ts (one of them waits for a native reader).
+  'Verse': { pa: 'ਪੰਗਤੀ', hi: 'पंक्ति' },
+  'Copy': { pa: 'ਕਾਪੀ ਕਰੋ', hi: 'कॉपी करें' },
+  'Share picture': { pa: 'ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ', hi: 'तस्वीर साझा करें' },
+  'Save picture': { pa: 'ਤਸਵੀਰ ਸੰਭਾਲੋ', hi: 'तस्वीर सहेजें' },
+  'Save it as a picture too?': { pa: 'ਇਸ ਨੂੰ ਤਸਵੀਰ ਵਜੋਂ ਵੀ ਸੰਭਾਲਣਾ ਹੈ?', hi: 'क्या इसे तस्वीर के रूप में भी सहेजना है?' },
+  'Could not make the picture.': { pa: 'ਤਸਵੀਰ ਨਹੀਂ ਬਣ ਸਕੀ।', hi: 'तस्वीर नहीं बन सकी।' },
+  'Smaller text, now {n}': { pa: 'ਛੋਟੇ ਅੱਖਰ, ਹੁਣ {n}', hi: 'छोटे अक्षर, अब {n}' },
+  'Larger text, now {n}': { pa: 'ਵੱਡੇ ਅੱਖਰ, ਹੁਣ {n}', hi: 'बड़े अक्षर, अब {n}' },
+  'Hindi transliteration (Devanagari)': { pa: 'ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ (ਦੇਵਨਾਗਰੀ)', hi: 'हिंदी लिप्यंतरण (देवनागरी)' },
+  'Auto-scroll speed {value}. Tap to change.': { pa: 'ਆਪੇ ਸਕਰੋਲ ਦੀ ਰਫ਼ਤਾਰ {value}। ਬਦਲਣ ਲਈ ਦਬਾਓ।', hi: 'अपने आप स्क्रोल की गति {value}। बदलने के लिए दबाएँ।' },
+  'Long press to copy this verse': { pa: 'ਇਹ ਪੰਗਤੀ ਕਾਪੀ ਕਰਨ ਲਈ ਦੇਰ ਤੱਕ ਦਬਾਓ', hi: 'यह पंक्ति कॉपी करने के लिए देर तक दबाएँ' },
+  'Find in this text': { pa: 'ਇਸ ਪਾਠ ਵਿੱਚ ਲੱਭੋ', hi: 'इस पाठ में खोजें' },
+  'Clear find': { pa: 'ਖੋਜ ਮਿਟਾਓ', hi: 'खोज मिटाएँ' },
+  'Not found in this text.': { pa: 'ਇਸ ਪਾਠ ਵਿੱਚ ਨਹੀਂ ਮਿਲਿਆ।', hi: 'इस पाठ में नहीं मिला।' },
+  'Showing the first {max} of {n} lines': { pa: '{n} ਪੰਗਤੀਆਂ ਵਿੱਚੋਂ ਪਹਿਲੀਆਂ {max} ਦਿਖਾ ਰਹੇ ਹਾਂ', hi: '{n} पंक्तियों में से पहली {max} दिखा रहे हैं' },
+  '{n} lines': { pa: '{n} ਪੰਗਤੀਆਂ', hi: '{n} पंक्तियाँ' },
+  'Go to line {n}: {line}': { pa: 'ਪੰਗਤੀ {n} ਉੱਤੇ ਜਾਓ: {line}', hi: 'पंक्ति {n} पर जाएँ: {line}' },
+  'Close': { pa: 'ਬੰਦ ਕਰੋ', hi: 'बंद करें' },
+  'Close sections': { pa: 'ਭਾਗਾਂ ਦੀ ਸੂਚੀ ਬੰਦ ਕਰੋ', hi: 'भागों की सूची बंद करें' },
   'Type at least {n} letters.': { pa: 'ਘੱਟੋ-ਘੱਟ {n} ਅੱਖਰ ਲਿਖੋ।', hi: 'कम से कम {n} अक्षर लिखें।' },
   'No lines start with those letters. Check the order of the letters.': { pa: 'ਇਨ੍ਹਾਂ ਅੱਖਰਾਂ ਨਾਲ ਕੋਈ ਪੰਗਤੀ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੀ। ਅੱਖਰਾਂ ਦਾ ਕ੍ਰਮ ਦੇਖੋ।', hi: 'इन अक्षरों से कोई पंक्ति शुरू नहीं होती। अक्षरों का क्रम देखें।' },
 };

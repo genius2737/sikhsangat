@@ -90,6 +90,30 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Remove this quote? | ਇਹ ਪੰਗਤੀ ਹਟਾਉਣੀ ਹੈ? | यह पंक्ति हटानी है? |
 | src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | The saved Pangti from {where} leaves Saved. | {where} ਦੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗੀ। | {where} की सहेजी हुई पंक्ति सहेजे हुए में से हट जाएगी। |
 | src/chrome/readingStrings.ts: Saved (new draft, 24 Dec 2026) | Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone. | ਗੁਰਬਾਣੀ ਅਤੇ ਅਰਥ: BaniDB (api.banidb.com)। ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖੇ ਗਏ। | गुरबाणी और अर्थ: BaniDB (api.banidb.com)। इस फ़ोन पर रखे गए। |
+| src/chrome/readingStrings.ts: Paath audio (new draft, 24 Dec 2026) | Paath audio is not switched on. | ਪਾਠ ਆਡੀਓ ਚਾਲੂ ਨਹੀਂ ਹੈ। | पाठ ऑडियो चालू नहीं है। |
+| src/chrome/readingStrings.ts: Paath audio (new draft, 24 Dec 2026) | Bani folders are not switched on. | ਬਾਣੀ ਫੋਲਡਰ ਚਾਲੂ ਨਹੀਂ ਹਨ। | बाणी फ़ोल्डर चालू नहीं हैं। |
+| src/chrome/readingStrings.ts: Paath audio (new draft, 24 Dec 2026) | Choose a bani from Paath audio. | ਪਾਠ ਆਡੀਓ ਵਿੱਚੋਂ ਇੱਕ ਬਾਣੀ ਚੁਣੋ। | पाठ ऑडियो में से एक बाणी चुनें। |
+| src/chrome/readingStrings.ts: Paath audio (new draft, 24 Dec 2026) | My Nitnem recordings is not switched on. | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਚਾਲੂ ਨਹੀਂ ਹਨ। | मेरी नितनेम रिकॉर्डिंग चालू नहीं हैं। |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Verse | ਪੰਗਤੀ | पंक्ति |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Copy | ਕਾਪੀ ਕਰੋ | कॉपी करें |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Share picture | ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ | तस्वीर साझा करें |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Save picture | ਤਸਵੀਰ ਸੰਭਾਲੋ | तस्वीर सहेजें |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Save it as a picture too? | ਇਸ ਨੂੰ ਤਸਵੀਰ ਵਜੋਂ ਵੀ ਸੰਭਾਲਣਾ ਹੈ? | क्या इसे तस्वीर के रूप में भी सहेजना है? |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Could not make the picture. | ਤਸਵੀਰ ਨਹੀਂ ਬਣ ਸਕੀ। | तस्वीर नहीं बन सकी। |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Smaller text, now {n} | ਛੋਟੇ ਅੱਖਰ, ਹੁਣ {n} | छोटे अक्षर, अब {n} |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Larger text, now {n} | ਵੱਡੇ ਅੱਖਰ, ਹੁਣ {n} | बड़े अक्षर, अब {n} |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Hindi transliteration (Devanagari) | ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ (ਦੇਵਨਾਗਰੀ) | हिंदी लिप्यंतरण (देवनागरी) |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Auto-scroll speed {value}. Tap to change. | ਆਪੇ ਸਕਰੋਲ ਦੀ ਰਫ਼ਤਾਰ {value}। ਬਦਲਣ ਲਈ ਦਬਾਓ। | अपने आप स्क्रोल की गति {value}। बदलने के लिए दबाएँ। |
+| src/chrome/readingStrings.ts: Reader (new draft, 24 Dec 2026) | Long press to copy this verse | ਇਹ ਪੰਗਤੀ ਕਾਪੀ ਕਰਨ ਲਈ ਦੇਰ ਤੱਕ ਦਬਾਓ | यह पंक्ति कॉपी करने के लिए देर तक दबाएँ |
+| src/chrome/readingStrings.ts: Reader, Find panel (new draft, 24 Dec 2026) | Find in this text | ਇਸ ਪਾਠ ਵਿੱਚ ਲੱਭੋ | इस पाठ में खोजें |
+| src/chrome/readingStrings.ts: Reader, Find panel (new draft, 24 Dec 2026) | Clear find | ਖੋਜ ਮਿਟਾਓ | खोज मिटाएँ |
+| src/chrome/readingStrings.ts: Reader, Find panel (new draft, 24 Dec 2026) | Not found in this text. | ਇਸ ਪਾਠ ਵਿੱਚ ਨਹੀਂ ਮਿਲਿਆ। | इस पाठ में नहीं मिला। |
+| src/chrome/readingStrings.ts: Reader, Find panel (new draft, 24 Dec 2026) | Showing the first {max} of {n} lines | {n} ਪੰਗਤੀਆਂ ਵਿੱਚੋਂ ਪਹਿਲੀਆਂ {max} ਦਿਖਾ ਰਹੇ ਹਾਂ | {n} पंक्तियों में से पहली {max} दिखा रहे हैं |
+| src/chrome/readingStrings.ts: Reader, Find panel (new draft, 24 Dec 2026) | {n} lines | {n} ਪੰਗਤੀਆਂ | {n} पंक्तियाँ |
+| src/chrome/readingStrings.ts: Reader, Find panel (new draft, 24 Dec 2026) | Go to line {n}: {line} | ਪੰਗਤੀ {n} ਉੱਤੇ ਜਾਓ: {line} | पंक्ति {n} पर जाएँ: {line} |
+| src/chrome/readingStrings.ts: Reader, Sections pane (new draft, 24 Dec 2026) | Close | ਬੰਦ ਕਰੋ | बंद करें |
+| src/search/logic.ts: Search, no results with a source chosen (new draft, 24 Dec 2026; was English) | Clear filter | ਫਿਲਟਰ ਹਟਾਓ | फ़िल्टर हटाएँ |
+| src/chrome/readingStrings.ts: Reader, Sections pane (new draft, 24 Dec 2026) | Close sections | ਭਾਗਾਂ ਦੀ ਸੂਚੀ ਬੰਦ ਕਰੋ | भागों की सूची बंद करें |
 
 ## A. Tables with a Punjabi or Hindi line missing or still English (110)
 
