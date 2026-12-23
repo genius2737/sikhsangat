@@ -94,6 +94,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
   'Pangti of the day': { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंक्ति' },
   'Card and wallpaper': { pa: 'ਕਾਰਡ ਅਤੇ ਵਾਲਪੇਪਰ', hi: 'कार्ड और वॉलपेपर' },
+  'Status cards': { pa: 'ਸਟੇਟਸ ਕਾਰਡ', hi: 'स्टेटस कार्ड' },
+  'Gurbani line cards to share': { pa: 'ਸਾਂਝੇ ਕਰਨ ਲਈ ਗੁਰਬਾਣੀ ਦੇ ਕਾਰਡ', hi: 'साझा करने के लिए गुरबाणी के कार्ड' },
   'Kirtan Pothi': { pa: 'ਕੀਰਤਨ ਪੋਥੀ', hi: 'कीर्तन पोथी' },
   'Gutkas and Pothi Sahib': { pa: 'ਗੁਟਕੇ ਅਤੇ ਪੋਥੀ ਸਾਹਿਬ', hi: 'गुटके और पोथी साहिब' },
   'Nitnem, banis, Amrit Keertan, pothis': { pa: 'ਨਿਤਨੇਮ, ਬਾਣੀਆਂ, ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ, ਪੋਥੀਆਂ', hi: 'नितनेम, बाणियां, अमृत कीर्तन, पोथियां' },
