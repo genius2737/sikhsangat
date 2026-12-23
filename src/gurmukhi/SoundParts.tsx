@@ -2,16 +2,19 @@
 // Every screen that uses these first checks on('gurmukhi_sound'); while it is off none of this is drawn.
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, GText, P, radius, type, useTheme } from '@/ui';
+import { Button, GText, P, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
+import { useChrome } from '@/chrome/useChrome';
 import { useClipRecorder } from './clipRecorder';
 import { VOWELS, type Letter } from '@/data/gurmukhi';
 import { LetterGrid } from './LetterGrid';
-import { CONSONANTS, barakhadiRow, mouthHint, nextStep, sourceLabel, type Speed, type TutorStep } from './sound';
+import { CONSONANTS, barakhadiRow, mouthHint, nextStep, sourceLabel, type Source, type Speed, type TutorStep } from './sound';
 import type { Sound } from './useSound';
 
-// Every new word on these screens. The Punjabi and Hindi versions are not written yet: they wait for a Punjabi speaker (see notes).
+// Every new word on these screens, in English. The screens show them through ct() (feat_chrome_i18n): the Punjabi and Hindi
+// drafts are in src/chrome/learnArea.ts, waiting for a native reader. The mouth-position hints of sound.ts stay English
+// until a Punjabi speaker has checked them (they teach pronunciation).
 export const S = {
   hear: 'Hear it', slow: 'Hear it slowly', hearLabel: (w: string) => `Hear ${w}`, slowLabel: (w: string) => `Hear ${w} slowly`,
   none: 'Sound not added yet', loading: 'Looking for recordings', offline: 'Offline: recordings cannot be reached, so the phone\'s own voice is used when it has one.',
@@ -31,33 +34,46 @@ export const S = {
   quizHear: 'Listen, then pick the letter', quizNone: 'The sound quiz needs a recording, or a Punjabi or Hindi voice on this phone, and none is here yet.',
 };
 
+// Where a sound comes from, in the app language (sourceLabel in sound.ts gives the English).
+function sourceWord(src: Source, ct: (en: string, v?: Record<string, string | number>) => string) {
+  return src.kind === 'recording' && src.speaker ? ct('Recording: {name}', { name: src.speaker }) : ct(sourceLabel(src));
+}
+
 // Hear it / Hear it slowly, with the name of the voice under them. With no sound at all it says so plainly and shows no button.
 // `rate` and `scale` (optional) follow the learner's speech speed and text size, as in the Learn course.
 export function SpeakRow({ sound, text, name, center, rate = 1, scale = 1 }: { sound: Sound; text: string; name: string; center?: boolean; rate?: number; scale?: number }) {
   const t = useTheme();
+  const ct = useChrome();
   const src = sound.source(text);
   if (!sound.enabled) return null;
+  // A size for the learner's text size, with the line height of the script the words come out in.
+  const sized = (s: string) => (scale !== 1 ? typo('body', s, 15 * scale) : undefined);
   if (src.kind === 'none') {
-    return <P muted style={{ textAlign: center ? 'center' : 'left', ...(scale !== 1 ? { fontSize: 15 * scale } : null) }}>{sound.state === 'loading' ? S.loading : sound.state === 'offline' ? S.offline : S.none}</P>;
+    // sized() needs only the script, which is the same for the three lines (all three are in the table)
+    return <P muted style={{ textAlign: center ? 'center' : 'left', ...sized(ct(S.none)) }}>{ct(sound.state === 'loading' ? S.loading : sound.state === 'offline' ? S.offline : S.none)}</P>;
   }
-  const Btn = ({ speed }: { speed: Speed }) => (
-    <Pressable
-      onPress={() => sound.play(text, speed, rate)}
-      accessibilityRole="button"
-      accessibilityLabel={speed === 'slow' ? S.slowLabel(name) : S.hearLabel(name)}
-      style={({ pressed }) => ({ minHeight: 48, minWidth: 48, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card })}
-    >
-      <Icon name="volume-high" size={20} color={t.ink} />
-      <Text style={[type.bodyStrong, { color: t.ink, ...(scale !== 1 ? { fontSize: 15 * scale } : null) }]}>{speed === 'slow' ? S.slow : S.hear}</Text>
-    </Pressable>
-  );
+  const Btn = ({ speed }: { speed: Speed }) => {
+    const word = ct(speed === 'slow' ? S.slow : S.hear);
+    return (
+      <Pressable
+        onPress={() => sound.play(text, speed, rate)}
+        accessibilityRole="button"
+        accessibilityLabel={speed === 'slow' ? ct('Hear {name} slowly', { name }) : ct('Hear {name}', { name })}
+        style={({ pressed }) => ({ minHeight: 48, minWidth: 48, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card })}
+      >
+        <Icon name="volume-high" size={20} color={t.ink} />
+        <Text style={[typo('bodyStrong', word, scale !== 1 ? 15 * scale : undefined), { color: t.ink }]}>{word}</Text>
+      </Pressable>
+    );
+  };
+  const from = sourceWord(src, ct) + (sound.state === 'offline' && src.kind !== 'recording' ? '. ' + ct(S.offline) : '');
   return (
     <View style={{ alignItems: center ? 'center' : 'flex-start', gap: 6 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: center ? 'center' : 'flex-start' }}>
         <Btn speed="normal" />
         <Btn speed="slow" />
       </View>
-      <P muted style={scale !== 1 ? { fontSize: 15 * scale } : undefined}>{sourceLabel(src)}{sound.state === 'offline' && src.kind !== 'recording' ? '. ' + S.offline : ''}</P>
+      <P muted style={sized(from)}>{from}</P>
     </View>
   );
 }
@@ -65,9 +81,10 @@ export function SpeakRow({ sound, text, name, center, rate = 1, scale = 1 }: { s
 // Normal / Slow choice used by the grid.
 function SpeedPick({ value, onChange }: { value: Speed; onChange: (s: Speed) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-      <P muted>{S.speed}</P>
+      <P muted>{ct(S.speed)}</P>
       {(['normal', 'slow'] as Speed[]).map((s) => (
         <Pressable
           key={s}
@@ -77,7 +94,7 @@ function SpeedPick({ value, onChange }: { value: Speed; onChange: (s: Speed) => 
           aria-checked={value === s}
           style={{ minHeight: 48, minWidth: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: value === s ? 2 : 1, borderColor: value === s ? t.primary : t.line, backgroundColor: value === s ? t.sand : t.card }}
         >
-          <Text style={[type.bodyStrong, { color: t.ink }]}>{s === 'slow' ? S.slowSpeed : S.normal}</Text>
+          <Text style={[typo('bodyStrong', ct(s === 'slow' ? S.slowSpeed : S.normal)), { color: t.ink }]}>{ct(s === 'slow' ? S.slowSpeed : S.normal)}</Text>
         </Pressable>
       ))}
     </View>
@@ -87,6 +104,7 @@ function SpeedPick({ value, onChange }: { value: Speed; onChange: (s: Speed) => 
 // Barakhadi: pick a consonant, tap each vowel-sign box to hear it. A box with no sound at all is only shown, never a dead button.
 export function Barakhadi({ sound }: { sound: Sound }) {
   const t = useTheme();
+  const ct = useChrome();
   const [pick, setPick] = useState(0);
   const [speed, setSpeed] = useState<Speed>('normal');
   if (!sound.enabled) return null;
@@ -94,9 +112,9 @@ export function Barakhadi({ sound }: { sound: Sound }) {
   const cells = barakhadiRow(letter);
   return (
     <View>
-      <LHeading>{S.barakhadi}</LHeading>
-      <P muted style={{ marginBottom: 10 }}>{S.barakhadiHelp}</P>
-      <LetterGrid letters={CONSONANTS} selected={pick} onOpen={setPick} labelOf={(l) => S.pickLetter(l.name)} />
+      <LHeading>{ct(S.barakhadi)}</LHeading>
+      <P muted style={{ marginBottom: 10 }}>{ct(S.barakhadiHelp)}</P>
+      <LetterGrid letters={CONSONANTS} selected={pick} onOpen={setPick} labelOf={(l) => ct('Letter {name}', { name: l.name })} />
       <SpeedPick value={speed} onChange={setSpeed} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {cells.map((c, i) => {
@@ -109,7 +127,7 @@ export function Barakhadi({ sound }: { sound: Sound }) {
           );
           const box = { width: '30%' as const, flexGrow: 1, minHeight: 84, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, alignItems: 'center' as const, justifyContent: 'center' as const };
           return speakable ? (
-            <Pressable key={c.text} onPress={() => sound.play(c.text, speed)} accessibilityRole="button" accessibilityLabel={`${S.hearLabel(`${letter.name} with ${VOWELS[i].name}`)}`} style={({ pressed }) => [box, { backgroundColor: pressed ? t.sand : t.card }]}>
+            <Pressable key={c.text} onPress={() => sound.play(c.text, speed)} accessibilityRole="button" accessibilityLabel={ct('Hear {name}', { name: ct('{letter} with {sign}', { letter: letter.name, sign: VOWELS[i].name }) })} style={({ pressed }) => [box, { backgroundColor: pressed ? t.sand : t.card }]}>
               {body}
             </Pressable>
           ) : (
@@ -117,8 +135,8 @@ export function Barakhadi({ sound }: { sound: Sound }) {
           );
         })}
       </View>
-      {cells.every((c) => sound.source(c.text).kind === 'none') ? <P muted style={{ marginTop: 10 }}>{sound.state === 'loading' ? S.loading : S.none}</P> : null}
-      {sound.state === 'offline' ? <P muted style={{ marginTop: 6 }}>{S.offline}</P> : null}
+      {cells.every((c) => sound.source(c.text).kind === 'none') ? <P muted style={{ marginTop: 10 }}>{ct(sound.state === 'loading' ? S.loading : S.none)}</P> : null}
+      {sound.state === 'offline' ? <P muted style={{ marginTop: 6 }}>{ct(S.offline)}</P> : null}
     </View>
   );
 }
@@ -126,6 +144,7 @@ export function Barakhadi({ sound }: { sound: Sound }) {
 // Hear, repeat, compare for one letter, with the mouth position in words.
 export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
   const t = useTheme();
+  const ct = useChrome();
   const [step, setStep] = useState<TutorStep>('hear');
   // The learner's own try, for comparing: kept on this phone or browser only, deleted on leaving, never sent.
   const mine = useClipRecorder();
@@ -134,43 +153,45 @@ export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
   if (!sound.enabled) return null;
   const n = step === 'hear' ? 1 : step === 'repeat' ? 2 : 3;
   const hint = mouthHint(letter);
+  const tutorWord = ct(S.tutor);
+  const mouthWord = ct(S.mouth);
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginBottom: 12 }}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{S.tutor}</Text>
-      <P muted>{S.stepOf(n)}: {step === 'hear' ? S.s1 : step === 'repeat' ? S.s2 : S.s3}</P>
-      <P style={{ marginVertical: 8 }}>{step === 'hear' ? S.s1Help : step === 'repeat' ? S.s2Help : S.s3Help}</P>
+      <Text accessibilityRole="header" style={[typo('heading', tutorWord), { color: t.ink }]}>{tutorWord}</Text>
+      <P muted>{ct('Step {n} of 3', { n })}: {ct(step === 'hear' ? S.s1 : step === 'repeat' ? S.s2 : S.s3)}</P>
+      <P style={{ marginVertical: 8 }}>{ct(step === 'hear' ? S.s1Help : step === 'repeat' ? S.s2Help : S.s3Help)}</P>
 
       {hint ? (
         <View style={{ marginBottom: 10 }}>
-          <Text style={[type.bodyStrong, { color: t.ink }]}>{S.mouth}</Text>
+          <Text style={[typo('bodyStrong', mouthWord), { color: t.ink }]}>{mouthWord}</Text>
           <P>{hint}</P>
-          <P muted>{S.mouthNote}</P>
+          <P muted>{ct(S.mouthNote)}</P>
         </View>
       ) : null}
 
       {step !== 'repeat' ? <SpeakRow sound={sound} text={letter.glyph} name={letter.name} /> : null}
 
       {step === 'repeat' ? (
-        mine.state === 'unavailable' || !mine.canRecord ? <P muted>{S.noRecord}</P> : (
+        mine.state === 'unavailable' || !mine.canRecord ? <P muted>{ct(S.noRecord)}</P> : (
           <View style={{ gap: 10 }}>
-            {mine.state === 'idle' || mine.state === 'denied' ? <P muted>{S.consent}</P> : null}
-            {mine.state === 'denied' ? <P>{S.denied}</P> : null}
-            {mine.state === 'silent' ? <P>{S.silent}</P> : null}
-            {mine.state === 'recording' ? <Button title={S.recording} icon="stop" tone="accent" onPress={mine.stop} /> : <Button title={mine.state === 'ready' ? S.again2 : S.record} icon="mic" tone="ghost" onPress={mine.start} />}
-            {mine.state === 'ready' ? <P muted>{S.recorded}</P> : null}
+            {mine.state === 'idle' || mine.state === 'denied' ? <P muted>{ct(S.consent)}</P> : null}
+            {mine.state === 'denied' ? <P>{ct(S.denied)}</P> : null}
+            {mine.state === 'silent' ? <P>{ct(S.silent)}</P> : null}
+            {mine.state === 'recording' ? <Button title={ct(S.recording)} icon="stop" tone="accent" onPress={mine.stop} /> : <Button title={ct(mine.state === 'ready' ? S.again2 : S.record)} icon="mic" tone="ghost" onPress={mine.start} />}
+            {mine.state === 'ready' ? <P muted>{ct(S.recorded)}</P> : null}
           </View>
         )
       ) : null}
 
       {step === 'compare' && mine.state === 'ready' ? (
         <View style={{ gap: 10, marginTop: 10 }}>
-          <Button title={mine.playing ? S.stopMine : S.mine} icon={mine.playing ? 'stop' : 'play'} tone="ghost" onPress={mine.playing ? mine.stopPlaying : mine.play} />
-          <Button title={S.discard} icon="trash-outline" tone="ghost" onPress={mine.discard} />
+          <Button title={ct(mine.playing ? S.stopMine : S.mine)} icon={mine.playing ? 'stop' : 'play'} tone="ghost" onPress={mine.playing ? mine.stopPlaying : mine.play} />
+          <Button title={ct(S.discard)} icon="trash-outline" tone="ghost" onPress={mine.discard} />
         </View>
       ) : null}
 
       <View style={{ marginTop: 12 }}>
-        {step !== 'compare' ? <Button title={S.next} onPress={() => { if (mine.state === 'recording') mine.stop(); setStep(nextStep(step)); }} /> : <Button title={S.again} tone="ghost" onPress={() => { mine.discard(); setStep('hear'); }} />}
+        {step !== 'compare' ? <Button title={ct(S.next)} onPress={() => { if (mine.state === 'recording') mine.stop(); setStep(nextStep(step)); }} /> : <Button title={ct(S.again)} tone="ghost" onPress={() => { mine.discard(); setStep('hear'); }} />}
       </View>
     </View>
   );

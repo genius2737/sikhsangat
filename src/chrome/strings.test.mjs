@@ -45,6 +45,7 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   'app/guru/[id].tsx', 'src/harmonium/tutor.tsx',
   // The Learn / Gurus / History words (src/chrome/learnArea.ts)
   'app/gurus.tsx', 'app/history.tsx', 'app/sakhis.tsx', 'app/sakhi/[id].tsx', 'app/personalities.tsx', 'app/historic-gurdwaras.tsx', 'src/names/NameDetail.tsx', 'src/names/NameRow.tsx', 'src/names/Layout.tsx',
+  'src/gurmukhi/LetterDetail.tsx', 'src/gurmukhi/Practice.tsx', 'src/gurmukhi/SoundParts.tsx', 'src/learn/components.tsx', 'src/learn/CoachCard.tsx',
   // Round 3: Gurdwara cards and Baby names
   'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx',
   // My Gurdwaras (feat_gurdwara_follow)

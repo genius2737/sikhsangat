@@ -31,14 +31,12 @@ export const HEADER_NEW: Words = {
   'My posts': { pa: 'ਮੇਰੀਆਂ ਪੋਸਟਾਂ', hi: 'मेरी पोस्ट' },
   'Photo Gallery': { pa: 'ਫ਼ੋਟੋ ਗੈਲਰੀ', hi: 'फ़ोटो गैलरी' },
   'Sangrand': { pa: 'ਸੰਗਰਾਂਦ', hi: 'संगरांद' },
-  'Personalities and martyrs': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'व्यक्तित्व और शहीद' },
+  // 'Personalities and martyrs', 'About Sikhism', 'Record the letters' and 'Find your level' were drafted here first; the same
+  // words are now in src/chrome/learnArea.ts (the screens use them too), so the top bar takes them from there.
   'Sikh terms': { pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' },
-  'About Sikhism': { pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' },
   'Page': { pa: 'ਪੰਨਾ', hi: 'पन्ना' },
   'Sehaj Paath': { pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' },
   'Bani folder': { pa: 'ਬਾਣੀ ਫੋਲਡਰ', hi: 'बाणी फ़ोल्डर' },
-  'Record the letters': { pa: 'ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ', hi: 'अक्षर रिकॉर्ड करें' },
-  'Find your level': { pa: 'ਆਪਣਾ ਪੱਧਰ ਲੱਭੋ', hi: 'अपना स्तर जानें' },
   'Words in plain English': { pa: 'ਸਾਦੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਸ਼ਬਦ', hi: 'सादी अंग्रेज़ी में शब्द' }, // the glossary itself is in English
   'Shabad': { pa: 'ਸ਼ਬਦ', hi: 'शबद' },
   'Artists': { pa: 'ਕਲਾਕਾਰ', hi: 'कलाकार' },

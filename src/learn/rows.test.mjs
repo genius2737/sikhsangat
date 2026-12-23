@@ -33,6 +33,8 @@ const stubs = {
   './hooks': { useLook: (x) => ({ t: theme.light, ink: theme.light.ink, sub: theme.light.sub, line: theme.light.line, border: 1, scale: x.textScale }) },
   '@/art/Icon': { Icon: ({ name }) => require('react').createElement('i', { 'data-icon': name }) },
   '@/a11y': { decorative: () => ({}), pressedState: () => ({}) },
+  // The words in English, as with feat_chrome_i18n off: holes filled, nothing looked up.
+  '@/chrome/useChrome': { useChrome: () => (en, v) => (v ? en.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : en) },
   'react-native': require('react-native-web'),
 };
 const resolve = Module._resolveFilename;
