@@ -73,6 +73,7 @@
         }
       ],
       "./plugins/withRadioNetwork",
+      "./plugins/withAllDay",
       "./plugins/withBgVoice",
       "./plugins/withOverlay",
       "expo-web-browser"

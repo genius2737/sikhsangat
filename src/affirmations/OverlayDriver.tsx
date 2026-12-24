@@ -11,8 +11,10 @@ import { useContent } from '@/content';
 import { useDark } from '@/store';
 import { useReducedMotion } from '@/simran/hooks';
 import { useListen } from '@/listen/PlayerProvider';
-import { useBackgroundLines, useEverywhere } from './everywhereStore';
-import { adoptSession, getSession, useBgVoice, useSession } from './bgvoiceStore';
+import { useOnboarding } from '@/onboarding/store';
+import { setEverywhere, useBackgroundLines, useEverywhere } from './everywhereStore';
+import { adoptSession, getSession, stopSession, useBgVoice, useSession } from './bgvoiceStore';
+import { notificationWords } from './allDayText';
 import { RATE, effectiveVolume } from './bgvoice';
 import { native } from './bgvoiceNative';
 import { buildOverlay, mayDrawOver, needsRefresh, overlayState, type OverlayConfig } from './overlay';
@@ -27,6 +29,7 @@ export default function OverlayDriver() {
   const audio = useListen().phase === 'playing';
   const { pool } = useBackgroundLines(ev);
   const sent = useRef<OverlayConfig | null>(null);
+  const lang = useOnboarding().saved.lang;
 
   const live = on('bg_voice') && on('affirm_everywhere') && session.running && Platform.OS === 'android' && !!native;
 
@@ -42,6 +45,28 @@ export default function OverlayDriver() {
         else native.stop(); // a notification with nothing behind it: remove it
       }
     } catch {}
+  }, []);
+
+  // The notification's words (On, Pause / Resume, Turn off, and the Off notification's Turn on) and the person's "start
+  // again after the phone restarts" choice, kept by the helper so they work with the app closed or after a restart.
+  useEffect(() => {
+    if (!native) return;
+    try { native.allDaySetup(JSON.stringify(notificationWords(lang, vp.restartAfterBoot))); } catch {}
+  }, [lang, vp.restartAfterBoot]);
+
+  // The helper turned itself on (Turn on in its Off notification) or stopped at the battery stop: follow it.
+  useEffect(() => {
+    if (!native) return;
+    const sub = native.addListener('onAction', (e) => {
+      if (e.action === 'battery') { stopSession('battery'); return; }
+      if (e.action !== 'on' || getSession().running) return;
+      try {
+        const raw = native!.overlaySession();
+        const o = raw ? JSON.parse(raw) : null;
+        if (o && Number.isFinite(o.startedAt) && Number.isFinite(o.seed)) { setEverywhere({ on: true, paused: false }); adoptSession(o.startedAt, o.seed); }
+      } catch {}
+    });
+    return () => sub.remove();
   }, []);
 
   // The helper draws only while the app is not on screen: inside the app the app's own layer shows the words.
@@ -65,7 +90,7 @@ export default function OverlayDriver() {
     }
     const voice = { on: vp.voiceOn && vp.source === 'device', volume: effectiveVolume(vp, false), rate: RATE[vp.speed], voiceId: vp.voiceId };
     const send = () => {
-      const cfg = buildOverlay({ pool, seed: session.seed, startedAt: session.startedAt, now: Date.now(), prefs: ev, dark, still, draw: canDraw, voice });
+      const cfg = buildOverlay({ pool, seed: session.seed, startedAt: session.startedAt, now: Date.now(), prefs: ev, dark, still, draw: canDraw, voice, allDay: vp.allDay, keepAwake: vp.voiceOn });
       if (!cfg) { sent.current = null; try { native!.overlayClear(); } catch {} return; }
       sent.current = cfg;
       try { native!.overlayConfigure(JSON.stringify(cfg)); } catch {}
@@ -77,7 +102,7 @@ export default function OverlayDriver() {
       if (e.action === 'tick' && sent.current && needsRefresh(sent.current, Date.now())) send();
     });
     return () => sub.remove();
-  }, [live, wantDraw, pool, session.seed, session.startedAt, ev.speed, ev.intervalSec, ev.opacity, ev.place, ev.size, ev.colour, ev.noticeAccepted, dark, still, vp.voiceOn, vp.source, vp.volume, vp.ownVolume, vp.speed, vp.voiceId]);
+  }, [live, wantDraw, pool, session.seed, session.startedAt, ev.speed, ev.intervalSec, ev.opacity, ev.place, ev.size, ev.colour, ev.noticeAccepted, dark, still, vp.voiceOn, vp.source, vp.volume, vp.ownVolume, vp.speed, vp.voiceId, vp.allDay]);
 
   // When a session ends (Stop, battery, the feature switched off) the helper's own Stop clears what it was given.
   return null;
