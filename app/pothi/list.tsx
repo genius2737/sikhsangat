@@ -8,7 +8,8 @@ import { Button, fonts, radius, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FAV_ID, deleteList, listById, moveItem, removeFromList, renameList, type ShabadRef } from '@/pothi/logic';
-import { update, usePothi } from '@/pothi/storage';
+import { update } from '@/pothi/storage';
+import { usePothiLists, useSavedShabads } from '@/pothi/saved';
 import { COLUMN, IconButton, Message, PothiOff, ShabadRow } from '@/pothi/components';
 import { S } from '@/pothi/strings';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -21,7 +22,8 @@ export default function ListScreen() {
   const { on } = useContent();
   const extra = useMiniPlayerSpace();
   const { id = '' } = useLocalSearchParams<{ id: string }>();
-  const st = usePothi();
+  const st = usePothiLists();
+  const saved = useSavedShabads();
   const list = listById(st, String(id));
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -54,9 +56,9 @@ export default function ListScreen() {
             onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id), list: list.id } })}
             right={(
               <View style={{ flexDirection: 'row' }}>
-                {find.active ? null : <IconButton icon="arrow-up" label={S.moveUp} disabled={i === 0} onPress={() => update((s) => moveItem(s, list.id, i, i - 1))} />}
-                {find.active ? null : <IconButton icon="arrow-down" label={S.moveDown} disabled={i === list.items.length - 1} onPress={() => update((s) => moveItem(s, list.id, i, i + 1))} />}
-                <IconButton icon="close" label={S.remove} onPress={() => update((s) => removeFromList(s, list.id, r.id))} />
+                {find.active ? null : <IconButton icon="arrow-up" label={S.moveUp} disabled={i === 0} onPress={() => (isFav ? saved.move(r.id, -1) : update((s) => moveItem(s, list.id, i, i - 1)))} />}
+                {find.active ? null : <IconButton icon="arrow-down" label={S.moveDown} disabled={i === list.items.length - 1} onPress={() => (isFav ? saved.move(r.id, 1) : update((s) => moveItem(s, list.id, i, i + 1)))} />}
+                <IconButton icon="close" label={S.remove} onPress={() => (isFav ? saved.toggle(r) : update((s) => removeFromList(s, list.id, r.id)))} />
               </View>
             )}
           />

@@ -14,7 +14,8 @@ import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
 import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
-import { update, usePothi } from '@/pothi/storage';
+import { update } from '@/pothi/storage';
+import { usePothiLists } from '@/pothi/saved';
 import { COLUMN, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
 import { PA, S } from '@/pothi/strings';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -30,7 +31,7 @@ export default function Pothi() {
   const t = useTheme();
   const { on } = useContent();
   const extra = useMiniPlayerSpace();
-  const st = usePothi();
+  const st = usePothiLists();
   const [mode, setMode] = useState<Mode>('letters');
   const [letters, setLetters] = useState('');
   const [anywhere, setAnywhere] = useState(false);

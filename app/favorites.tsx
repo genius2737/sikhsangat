@@ -45,6 +45,7 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'bani', label: 'Nitnem' },
   { kind: 'hukamnama', label: 'Hukamnama' },
   { kind: 'ang', label: 'Guru Granth Sahib' },
+  { kind: 'shabad', label: 'Shabads' },
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
   { kind: 'src', label: 'Granths and Banis' }, // shown as Granths while feat_granths_regroup is on
@@ -149,7 +150,8 @@ export default function Favorites() {
   const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
   if (folders) return <Screen><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
-    const list = items.filter((x) => x.kind === g.kind);
+    // A kind saved while feat_fav_folders was on (a recording, a news item) still shows, under Other.
+    const list = items.filter((x) => x.kind === g.kind || (g.kind === 'other' && !KINDS.some((k) => k.kind === x.kind)));
     // Angs read in book order; everything else in the order it was saved.
     if (g.kind === 'ang') list.sort((a, b) => Number(a.key.slice(4)) - Number(b.key.slice(4)));
     return { ...g, label: ct(regroup && g.kind === 'src' ? 'Granths' : g.label), list };

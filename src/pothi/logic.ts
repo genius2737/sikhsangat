@@ -300,16 +300,18 @@ export function lineAt(boxes: ({ y: number; h: number } | undefined)[], scrollY:
 }
 
 // ---------- My Gutka (stored on the phone) ----------
+// The first list, FAV_ID, is the app's own Saved list: what is in it is decided there (src/favourites/savedShabads.ts).
 export type GutkaList = { id: string; name: string; items: ShabadRef[] };
 export type PothiState = { v: 1; lists: GutkaList[]; recent: ShabadRef[]; prefs: Prefs };
 export const FAV_ID = 'fav';
 export const FAV_NAME = 'Saved shabads'; // the same word for saving as everywhere else (Save, Saved, the heart)
-export const MAX_LISTS = 50, MAX_ITEMS = 300, MAX_RECENT = 30, MAX_NAME = 40;
+export const MAX_LISTS = 50, MAX_ITEMS = 300, MAX_SAVED = 5000, // Saved shabads are the app's Saved list, which holds 5000
+  MAX_RECENT = 30, MAX_NAME = 40;
 export const EMPTY: PothiState = { v: 1, lists: [{ id: FAV_ID, name: FAV_NAME, items: [] }], recent: [], prefs: DEFAULT_PREFS };
 
 function cleanRef(v: unknown): ShabadRef | null {
   const r = obj(v);
-  if (!isShabadId(r.id) || !str(r.first)) return null;
+  if (!isShabadId(r.id) || !(str(r.first) || str(r.roman))) return null; // saved elsewhere: only a title until its text is fetched
   return { id: r.id, first: str(r.first).slice(0, 300), roman: str(r.roman).slice(0, 300), ang: posInt(r.ang, 1430), raag: str(r.raag).slice(0, 60) };
 }
 const uniqRefs = (v: unknown, max: number) => {
@@ -327,7 +329,7 @@ export function cleanState(raw: string | null): PothiState {
     const id = str(l?.id);
     if (!/^[a-z0-9]{1,20}$/.test(id) || ids.has(id)) return null;
     ids.add(id);
-    return { id, name: id === FAV_ID ? FAV_NAME : cleanName(l.name) || 'My list', items: uniqRefs(l.items, MAX_ITEMS) };
+    return { id, name: id === FAV_ID ? FAV_NAME : cleanName(l.name) || 'My list', items: uniqRefs(l.items, id === FAV_ID ? MAX_SAVED : MAX_ITEMS) };
   }).filter(Boolean).slice(0, MAX_LISTS) as GutkaList[];
   const fav = lists.find((l) => l.id === FAV_ID) ?? { id: FAV_ID, name: FAV_NAME, items: [] };
   return { v: 1, lists: [fav, ...lists.filter((l) => l.id !== FAV_ID)], recent: uniqRefs(r.recent, MAX_RECENT), prefs: cleanPrefs(r.prefs) };
@@ -363,7 +365,6 @@ export function addToList(s: PothiState, listId: string, ref: ShabadRef): PothiS
   return mapList(s, listId, (x) => ({ ...x, items: [...x.items, r] }));
 }
 export const removeFromList = (s: PothiState, listId: string, shabadId: number) => mapList(s, listId, (l) => ({ ...l, items: l.items.filter((x) => x.id !== shabadId) }));
-export const toggleFavourite = (s: PothiState, ref: ShabadRef) => (inList(s, FAV_ID, ref.id) ? removeFromList(s, FAV_ID, ref.id) : addToList(s, FAV_ID, ref));
 
 // Moves one entry from index `from` to index `to` (both clamped); the rest keep their order.
 export function move<T>(list: T[], from: number, to: number): T[] {

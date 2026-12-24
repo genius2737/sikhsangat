@@ -9,6 +9,7 @@ export type State = {
   favFolders: { id: string; name: string; keys: string[] }[]; // Favourites folders (feat_fav_folders); hold keys from `favorites`
   favMeta: Record<string, { title: string; sub?: string }>; // titles of saved things the phone cannot look up
   favSeeded: boolean; // the example folders Nitnem and Kirtan were made once
+  pothiJoined: boolean; // Kirtan Pothi's own old list of saved shabads was put into `favorites` (src/favourites/savedShabads.ts)
   simran: Record<string, number>; // yyyy-mm-dd (local date) -> count
   simranGoals: Record<string, number>; // yyyy-mm-dd -> the goal that day, so changing the goal doesn't rewrite history
   // Save my progress online (feat_sync_saved_simran): the part of each day's count made on the person's other phones
@@ -28,6 +29,7 @@ export const DEFAULT: State = {
   favFolders: SEED_FOLDERS,
   favMeta: {},
   favSeeded: true,
+  pothiJoined: false,
   simran: {},
   simranGoals: {},
   simranOthers: {},
@@ -52,6 +54,7 @@ export function migrate(raw: unknown): State {
     settings,
     favorites: Array.isArray(saved.favorites) ? [...new Set(saved.favorites.filter((f) => typeof f === 'string'))] : [],
     ...folderFields(saved),
+    pothiJoined: saved.pothiJoined === true,
     simran: cleanDays(saved.simran),
     simranGoals: cleanGoals(saved.simranGoals),
     simranOthers: cleanDays(saved.simranOthers, (v) => v >= 0 && v <= 1e7),

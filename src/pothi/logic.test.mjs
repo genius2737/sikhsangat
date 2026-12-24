@@ -7,7 +7,7 @@ import {
   addToList, angOf, cleanLetters, cleanPrefs, cleanState, cleanWords, createList, credits, deleteList, firstLetters, inList, keptIds,
   letterOf, lineAt, listById, listsWith, matchLines, matchesLetters, move, moveItem, moveList, newListId, parseAngShabads, parseSavedShabad,
   parseSearch, parseShabad, parseTracks, pickTrack, pushRecent, refOf, removeFromList, renameList, searchSaved, shareText, stepInList,
-  titleLine, toggleFavourite, wordsMode, wordsQuery, SOURCES, parseKirtanList, filterKirtan, letterQuery, addLetter, dropLetter,
+  titleLine, wordsMode, wordsQuery, SOURCES, parseKirtanList, filterKirtan, letterQuery, addLetter, dropLetter,
 } from './logic.ts';
 import { matchVerses, readerFocus } from '../library/wordsync.ts';
 
@@ -184,7 +184,7 @@ test('lists: create, rename, delete; Favourites always there, first, and cannot 
   assert.deepEqual(s.lists.map((l) => l.id), [FAV_ID]);
 });
 
-test('lists: add once, remove, favourite toggle, next and previous Shabad', () => {
+test('lists: add once, remove, saved shabads, next and previous Shabad', () => {
   let s = createList(EMPTY, 'Kirtan', 'k1');
   for (const i of [1, 2, 3]) s = addToList(s, 'k1', ref(i));
   s = addToList(s, 'k1', ref(2));
@@ -195,11 +195,11 @@ test('lists: add once, remove, favourite toggle, next and previous Shabad', () =
   assert.equal(stepInList(s, 'k1', 9), null);
   s = removeFromList(s, 'k1', 2);
   assert.deepEqual(listById(s, 'k1').items.map((x) => x.id), [1, 3]);
-  s = toggleFavourite(s, ref(3));
+  s = addToList(s, FAV_ID, ref(3));
   assert.ok(inList(s, FAV_ID, 3));
   assert.deepEqual(listsWith(s, 3), [FAV_ID, 'k1']);
   assert.deepEqual([...keptIds(s)].sort(), [1, 3]);
-  s = toggleFavourite(s, ref(3));
+  s = removeFromList(s, FAV_ID, ref(3).id);
   assert.ok(!inList(s, FAV_ID, 3));
   assert.equal(addToList(s, 'nope', ref(5)), s);
   assert.equal(addToList(s, 'k1', { id: 0, first: 'x' }), s, 'a bad Shabad is not added');
@@ -232,7 +232,7 @@ test('recent: newest first, each once, capped', () => {
 
 test('storage: saved data round-trips; damaged data never crashes and keeps Favourites', () => {
   let s = createList(EMPTY, 'K', 'k1');
-  s = addToList(toggleFavourite(s, ref(4)), 'k1', ref(5));
+  s = addToList(addToList(s, FAV_ID, ref(4)), 'k1', ref(5));
   s = { ...pushRecent(s, ref(6)), prefs: { ...s.prefs, size: 30, night: true } };
   assert.deepEqual(cleanState(JSON.stringify(s)), s);
   for (const bad of [null, '', '{oops', '[]', '{"lists":"x"}', JSON.stringify({ lists: [{ id: 'BAD ID', name: 'x' }, { id: 'k1', items: [{ id: -1, first: 'x' }, ref(2), ref(2)] }], prefs: { size: 999, speed: 9, night: 'yes' } })]) {

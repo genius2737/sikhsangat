@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dayKey } from './simran/logic';
 import type { Settings } from './settings';
 import { addToFavourites as addFav, type FavSlice } from './favourites/logic';
+import { joinPothi, POTHI_KEY } from './favourites/savedShabads.ts';
 import { DEFAULT, migrate, type State } from './storeMigrate.ts';
 
 export type { Settings } from './settings';
@@ -39,10 +40,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        if (raw) setState(migrate(JSON.parse(raw)));
-      })
+    // Kirtan Pothi's own old list of saved shabads joins Saved here, once (src/favourites/savedShabads.ts).
+    Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(POTHI_KEY).catch(() => undefined)])
+      .then(([raw, pothi]) => setState(joinPothi(raw ? migrate(JSON.parse(raw)) : DEFAULT, pothi)))
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
