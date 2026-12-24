@@ -139,6 +139,24 @@ function readSikhnet(html, pageUrl) {
 // href, src and the <param name="src|url|filename|FileName" value=...> of old embedded players.
 const LINK = /<(a|area|embed|source|audio|video|iframe|param|frame)\b([^>]*)>/gi;
 const ATTR = (tag, name) => { const m = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag); return m ? (m[2] ?? m[3] ?? m[4] ?? '') : ''; };
+// Every SikhLive.com page carries the site's own menu (Home, donate, Contact, Donors List, the front page of each
+// section). A link of the page itself leads to more recordings when it stays in the page's own section; the menu's do not,
+// so they are left out (critique H21). Names checked against the 700 SikhLive pages in src/data/seed/*_links.json.
+const MENU_WORD = /\b(donat\w*|donors?|contact(\s*us)?|guest\s*book|feed\s*back|site\s*map|privacy|disclaimer|advertis\w*|subscri\w*|volunteers?|webmaster|log\s*in|sign\s*(in|up)|register)\b/i;
+const MENU_NAME = /^(home|home\s*page|main(\s*(menu|page))?|menu|index|about(\s*us)?|links?|search|news|help|faqs?|credits?|back|next|top|history(\s*menu)?|photos?|gallery|download(s)?)$/i;
+const partsOf = (u) => u.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+const stemOf = (name) => String(name || '').replace(/\.[a-z0-9]{2,5}$/i, '').trim().toLowerCase();
+const A_TO_Z = 'a to z pages all'; // the lists of artists: only the section front pages and each other lead there
+function leadsToRecordings(page, link, title) {
+  const from = partsOf(page), to = partsOf(link);
+  const name = stemOf(to[to.length - 1]);
+  if ([String(title || '').trim(), name].some((x) => MENU_WORD.test(x) || MENU_NAME.test(x))) return false;
+  // A page at the top of the site is a section's front page (the menu), unless this one is a part of it ("Sikh Song remix").
+  if (to.length === 1) return from.length === 1 && name.startsWith(stemOf(from[0]).replace(/[\s\d]+$/, ''));
+  if (from.length === 1) return true; // a section's front page lists its own artists and albums
+  const [a, b] = [from[0].toLowerCase(), to[0].toLowerCase()];
+  return a === b || a === A_TO_Z;
+}
 function readSikhlive(html, pageUrl) {
   const base = new URL(pageUrl);
   const tracks = [], folders = [];
@@ -193,6 +211,7 @@ function readSikhlive(html, pageUrl) {
       const key = u.href;
       if (seenFolder.has(key) || folders.length >= MAX_FOLDERS || u.pathname === '/' || /^\/index\.html?$/i.test(u.pathname)) continue;
       seenFolder.add(key);
+      if (!leadsToRecordings(base, u, words)) continue;
       folders.push({ title: words || fileTitle(u) || u.pathname, url: key });
     }
   }
@@ -311,4 +330,4 @@ function create({ now = () => Date.now(), get = null } = {}) {
   return { read };
 }
 
-module.exports = { MAX_NEW_PER_WINDOW, MAX_NEW_PER_CLIENT, clientKey, create, readable, readPage, readSikhnet, readSikhlive, fileTitle, HOSTS, SIKHNET_AUDIO };
+module.exports = { MAX_NEW_PER_WINDOW, MAX_NEW_PER_CLIENT, clientKey, create, readable, readPage, readSikhnet, readSikhlive, leadsToRecordings, fileTitle, HOSTS, SIKHNET_AUDIO };

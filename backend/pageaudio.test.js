@@ -98,8 +98,19 @@ eq(P.fileTitle(new URL('https://sikhlive.com/a/01_Giani%20X%20-%20Sikhlive.Com.m
 
 eq([P.clientKey('203.0.113.9'), P.clientKey('::ffff:203.0.113.9'), P.clientKey('2001:db8:1:2:aaaa::1'), P.clientKey('2001:db8:1:2:bbbb:cccc:dddd:eeee'), P.clientKey('2001:db8::1')],
   ['203.0.113.9', '203.0.113.9', '2001:db8:1:2::/64', '2001:db8:1:2::/64', '2001:db8:0:0::/64'], 'visitors: IPv4 as it is, IPv6 by its /64');
-const www = P.readPage('sikhlive.com', '<a href="https://sikhlive.com/Kirtan1.html">me</a><a href="Kirtan1.html?x=1">me again</a><a href="b.htm?y=2">B</a><a href="b.htm">B again</a>', 'https://www.sikhlive.com/Kirtan1.html');
-eq(www.folders, [{ title: 'B', url: 'https://sikhlive.com/b.htm' }], 'reached by its www. form, the page is still not its own folder; a query makes no second folder');
+// Critique H21: a video's page listed the site's own menu ("donate", "Contact", "Donors List") as recordings.
+const menu = ['index.html|Home', 'donate.html|donate', 'Contact.html|Contact', 'Donors%20List.html|Donors List', 'Kirtan1.html|Kirtan', 'katha1.html|Katha', 'Videos.html|Videos', 'Dhadi%20Wara.html|Dhadi Wara',
+  'A%20TO%20Z%20PAGES%20ALL/A%20TO%20Z%20Kirtan%20PAGES/A%20artist.html|A', 'Speeches/Video%20Speeches/x/x.htm|A speech'].map((x) => { const [h, w] = x.split('|'); return `<a href="https://sikhlive.com/${h}">${w}</a>`; }).join('');
+const vid = P.readPage('sikhlive.com', `${menu}<a href="../part-2/ROG%20SOG%20part-2.htm">part-2</a><video src="a.mp4"></video>`, 'https://sikhlive.com/videos/Videos%20Katha%20sant%20singh%20maskeen%20ji/ROG%20SOG/part-1/ROG%20SOG%20part-1.htm');
+eq(vid.folders.map((f) => f.title), ['part-2'], 'only the video\'s other part, nothing of the site\'s menu');
+eq(P.readPage('sikhlive.com', `${menu}<a href="videos/Golden%20temple%20view/Short/x.html">Golden Temple</a>`, 'https://sikhlive.com/Videos.html').folders.map((f) => f.title), ['A', 'A speech', 'Golden Temple'], 'a section\'s front page still lists the pages below it, and no other front page');
+// Every SikhLive page in the app's own lists is one a section's front page may lead to.
+const seedDir = require('path').join(__dirname, '..', 'src', 'data', 'seed');
+const sl2 = ['kirtan', 'katha', 'videos', 'speeches', 'dhadi', 'paath'].flatMap((l) => JSON.parse(require('fs').readFileSync(require('path').join(seedDir, `${l}_links.json`), 'utf8'))).filter((x) => /\/\/(www\.)?sikhlive\.com\/[^/]+\/./.test(x.url));
+ok(sl2.length > 500, `${sl2.length} pages`);
+eq(sl2.filter((x) => !P.leadsToRecordings(new URL('https://sikhlive.com/Kirtan1.html'), new URL(x.url), x.title)).map((x) => x.title), [], 'no page of ours is taken for the menu');
+const www = P.readPage('sikhlive.com', '<a href="https://sikhlive.com/Kirtan1.html">me</a><a href="Kirtan1.html?x=1">me again</a><a href="Kirtan/b.htm?y=2">B</a><a href="Kirtan/b.htm">B again</a>', 'https://www.sikhlive.com/Kirtan1.html');
+eq(www.folders, [{ title: 'B', url: 'https://sikhlive.com/Kirtan/b.htm' }], 'reached by its www. form, the page is still not its own folder; a query makes no second folder');
 
 // ---------- fetching ----------
 (async () => {
