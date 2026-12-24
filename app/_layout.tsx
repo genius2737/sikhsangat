@@ -144,6 +144,7 @@ function Shell() {
         <Stack.Screen name="seva/index" options={{ title: tr('Seva and streak') }} />
         <Stack.Screen name="seva/board" options={{ title: tr('Sangat leaderboard') }} />
         <Stack.Screen name="settings" options={{ title: tr('Settings') }} />
+        <Stack.Screen name="privacy" options={{ title: tr('Privacy policy') }} />
         <Stack.Screen name="affirmations/background" options={{ title: tr('Positive affirmations') }} />
         <Stack.Screen name="account" options={{ title: tr('My progress online') }} />
         <Stack.Screen name="voice" options={{ title: tr('Voice Tutor') }} />

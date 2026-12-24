@@ -357,14 +357,11 @@ export default function Settings() {
           </ListGroup>
         </>
       ) : null}
-      {on('credits_page') ? (
-        <>
-          <SectionTitle title={ct('About')} />
-          <ListGroup>
-            <ListItem icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts, text and audio sources')} href="/credits" />
-          </ListGroup>
-        </>
-      ) : null}
+      <SectionTitle title={ct('About')} />
+      <ListGroup>
+        <ListItem icon="lock-closed" label={ct('Privacy policy')} detail={ct('What stays on your device, and what is sent')} href="/privacy" />
+        {on('credits_page') ? <ListItem icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts, text and audio sources')} href="/credits" /> : null}
+      </ListGroup>
       <SectionTitle title={ct('Content')} />
       <ListGroup>
         <ContentRow refresh={refresh} online={online} />

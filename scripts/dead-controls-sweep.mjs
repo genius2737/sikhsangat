@@ -40,7 +40,7 @@ const ROUTES = [
   '/kirtan-library', '/learn', '/learn/course', '/learn/letters', '/learn/level', '/learn/missed', '/learn/placement',
   '/learn/play', '/learn/progress', '/learn/step', '/library', '/library/album', '/library/artist', '/library/artists',
   '/library/karaoke', '/library/saved', '/names', '/news', '/news-gallery', '/news-item', '/paath', '/paath/bani',
-  '/paath/mynitnem', '/personalities', '/pothi', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/radio',
+  '/paath/mynitnem', '/personalities', '/pothi', '/privacy', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/radio',
   `/sakhi/${first('sakhis')}`, '/sakhis', '/sangrand', '/sehaj-paath', '/seva', '/seva/board', '/sggs?ang=1',
   '/sikhnet-play', '/speeches', '/terms', '/videos', '/view', '/voice', '/vyakhya', '/vyakhya/topic', '/no-such-page',
   'admin:preview',

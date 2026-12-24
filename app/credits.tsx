@@ -1,12 +1,13 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { column, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { column, ListGroup, ListItem, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { audioShown, BANIDB_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
+import { useChrome } from '@/chrome/useChrome';
 
 // Credits (jobs 121 and 122, feat_credits_page): the text source, the fonts, every picture and the audio sources with
 // their licences. Each list comes from src/credits/records.ts; a list with no rows is hidden, never shown as a dummy.
@@ -34,6 +35,7 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
 }
 
 export default function Credits() {
+  const ct = useChrome();
   const { on } = useContent();
   const photos = photosShown().map((r) => ({ id: r.id, title: r.title, by: r.author, licence: r.licence, link: r.source, checked: r.checked, note: r.note }));
   const fonts = fontsShown();
@@ -53,6 +55,8 @@ export default function Credits() {
       {fonts.map((r) => <LinkRow key={r.id} row={r} label="Font page" />)}
       {audio.length ? <SectionTitle title="Audio" /> : null}
       {audio.map((r) => <LinkRow key={r.id} row={r} label="Source page" />)}
+      <SectionTitle title={ct('Privacy policy')} />
+      <ListGroup><ListItem icon="lock-closed" label={ct('Privacy policy')} detail={ct('What stays on your device, and what is sent')} href="/privacy" /></ListGroup>
     </Screen>
   );
 }

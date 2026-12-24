@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARM_SCREEN_GROUPS } from '../../src/harmonium/screenStrings.ts';
+import { SHELL_GROUPS } from '../../src/chrome/shellStrings.ts';
 import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './translations.mjs';
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT } from '../../src/listen/words.ts';
 import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
@@ -47,7 +48,7 @@ const AREA = [
 const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'])[1];
 
 // New Punjabi and Hindi drafts written as screen tables (each is read through src/chrome/strings.ts): one row each.
-const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS];
+const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...SHELL_GROUPS];
 
 const md =(s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 

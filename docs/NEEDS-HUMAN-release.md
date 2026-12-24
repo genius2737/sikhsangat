@@ -30,10 +30,14 @@ of it was guessed. The documents are in docs/release (start with RELEASE-CHECKLI
    symbol as decoration". Decide before screenshots are taken. (Checklist section 6.)
 6. **Ask Sangat Saathi's provider.** If Ask is switched on, decide whether Anthropic is declared as "shared" or as a
    service provider in the Data safety form, and link Anthropic's terms in the privacy policy.
-7. **Privacy policy details:** publisher name, contact email, postal address if needed, the published URL, and
-   whether the hosting company keeps access logs (the app's server keeps none).
-8. **In-app privacy policy link.** Once the policy has a URL, a developer adds a row in Settings and on the Credits page
-   that opens it. No such link exists today.
+7. **Privacy policy: read and approve the draft, and give its missing details.** They are one list, `OWNER_DETAILS` in
+   src/privacy/policy.ts: date of publishing, publisher name, contact email, postal address if needed, website address,
+   answer time in days, and whether the hosting company keeps access logs (the app's server keeps none). Until one is
+   given, the page leaves out the sentence that needs it, so today the page has no contact address.
+8. **In-app privacy policy link.** Done 24 December 2026: the page is `/privacy`, linked from Settings, Save my progress
+   online and Credits. The website's `/privacy` address is the one to give the stores, once the owner has approved it.
+9. **Kirat in the store forms.** Kirat is on by default and collects names, phone numbers, emails and photos. It was
+   missing from DATA-SAFETY.md Part A; the rows are there now, for the owner to confirm.
 
 ## Test run on this Windows worktree (23 Dec 2026)
 

@@ -11,10 +11,14 @@ import { READING_TEXT } from './readingStrings.ts';
 import { LISTEN_TEXT } from '../listen/words.ts';
 import { LEARN_AREA_TEXT } from './learnArea.ts';
 import { HARM_SCREEN_TEXT } from '../harmonium/screenStrings.ts';
+import { SHELL_TEXT } from './shellStrings.ts';
 
 export const NEEDS_REVIEW = true;
 
 const D: Record<string, { pa: string; hi: string }> = {
+  // Settings, Privacy, notifications and the shared pieces (src/chrome/shellStrings.ts): new drafts, listed in
+  // docs/NATIVE-READER-LIST.md. First of all, so a word another table already writes keeps its words.
+  ...SHELL_TEXT,
   // Learn Harmonium screens other than the tutor (src/harmonium/screenStrings.ts): new drafts, listed in
   // docs/NATIVE-READER-LIST.md. Very first, so a word another table (or this one) already writes keeps its words.
   ...HARM_SCREEN_TEXT,
