@@ -68,7 +68,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
           <>
             <Text style={[typo('body', ct(PLAY_TEXT.embedFailed)), { color: t.onNavy }]}>{ct(PLAY_TEXT.embedFailed)}</Text>
             {/* The words say try again: this loads the station's player afresh (a new frame). */}
-            <Button title="Try again" tone="ghost" icon="refresh" onPress={() => { setFailed(false); setTries((n) => n + 1); }} style={{ marginTop: 12 }} />
+            <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={() => { setFailed(false); setTries((n) => n + 1); }} style={{ marginTop: 12 }} />
           </>
         ) : (
           <>
@@ -84,7 +84,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
               /* A station's own frame offers no volume API we can use, so the app's Volume does not reach it (request A). */
               <Text testID="embed-volume-note" style={[typo('small', ct(EMBED_VOLUME_NOTE)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(EMBED_VOLUME_NOTE)}</Text>
             )}
-            {live ? <LivePlayer key={tries} live={live} label={`${station.title}: official player`} volume={ytLevel ?? 100} onReport={hear} /> : <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />}
+            {live ? <LivePlayer key={tries} live={live} label={ct('{title}: official player', { title: station.title })} volume={ytLevel ?? 100} onReport={hear} /> : <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />}
           </>
         )}
       </View>

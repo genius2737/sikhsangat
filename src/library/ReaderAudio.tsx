@@ -125,7 +125,7 @@ export function useReaderPlay(audio: ReaderAudio, onPlay: () => void) {
   const slow = starting && waitingLong(since.current, Date.now());
   const on = mine && !slow && (phase === 'playing' || busy);
   const failed = mine && phase === 'error';
-  const name = track ? `${track.title}, ${artistSpoken(track.artist)}` : '';
+  const name = track ? `${track.title}, ${artistSpoken(track.artist, ct)}` : '';
   const press = () => {
     if (!track) return;
     if (!on) onPlay();
@@ -222,7 +222,7 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen }: { audio
                 tail={twins.length < 2 ? '' : ` · ${twins.indexOf(x) + 1}`}
                 active={sel}
                 onPress={() => audio.pick(x.id)}
-                accessibilityLabel={`${ct('Recording: {title}, {artist}', { title: x.title, artist: artistSpoken(x.artist) })}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
+                accessibilityLabel={`${ct('Recording: {title}, {artist}', { title: x.title, artist: artistSpoken(x.artist, ct) })}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
               />
             );
           })}

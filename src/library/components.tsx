@@ -99,7 +99,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const shownTitle = tt('track', track.id, track.title);
   const lines = useLines();
   const titleNote = flag('track', track.id, track.title);
-  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
+  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist, ct)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10 }}>

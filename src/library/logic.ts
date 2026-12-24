@@ -108,7 +108,8 @@ export const artistName = (name: string) => name || UNKNOWN_ARTIST;
 // The line under a track's title: "Bhai Harjinder Singh Ji · ਭਾਈ ਹਰਜਿੰਦਰ ਸਿੰਘ ਜੀ", or "Unknown artist".
 export const artistLine = (t: { artist: string; artistGurmukhi?: string }) => (t.artist ? [t.artist, t.artistGurmukhi].filter(Boolean).join(' · ') : UNKNOWN_ARTIST);
 // For screen readers: "by Bhai Harjinder Singh Ji", or "artist not known".
-export const artistSpoken = (artist: string) => (artist ? `by ${artist}` : 'artist not known');
+// `tr` is useChrome()'s: the words around the name in the app language.
+export const artistSpoken = (artist: string, tr?: (en: string, v?: Record<string, string>) => string) => (!tr ? (artist ? `by ${artist}` : 'artist not known') : artist ? tr('by {artist}', { artist }) : tr('artist not known'));
 export const authorLine = (author: string) => (author ? `Bani: ${author}` : '');
 
 // The player's item for a track. With a saved copy, the local file plays (works offline, uses no data).

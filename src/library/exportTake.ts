@@ -110,7 +110,7 @@ export type ExportChoice = 'voice' | 'voice+harmonium';
 export const canMixHarmonium = () => Platform.OS === 'web';
 
 // Returns the file name written (browser) or shared (phone), and whether the branding tags are inside it.
-export async function exportTake(o: { uri: string; title: string; at: Date; choice: ExportChoice; events: AlongEvent[]; voiceLag: number }): Promise<{ name: string; tagged: boolean }> {
+export async function exportTake(o: { uri: string; title: string; at: Date; choice: ExportChoice; events: AlongEvent[]; voiceLag: number; shareTitle?: string }): Promise<{ name: string; tagged: boolean }> {
   const withHarm = o.choice === 'voice+harmonium' && canMixHarmonium() && o.events.length > 0;
   const tags = takeTags(o.title, o.at, withHarm);
   if (Platform.OS === 'web') {
@@ -135,6 +135,6 @@ export async function exportTake(o: { uri: string; title: string; at: Date; choi
   f.create();
   f.write(bytes);
   if (!(await Sharing.isAvailableAsync())) throw new Error('no share');
-  await Sharing.shareAsync(f.uri, { mimeType: 'audio/mp4', UTI: 'public.mpeg-4-audio', dialogTitle: 'Share your practice from Sangat Saathi' });
+  await Sharing.shareAsync(f.uri, { mimeType: 'audio/mp4', UTI: 'public.mpeg-4-audio', dialogTitle: o.shareTitle ?? 'Share your practice from Sangat Saathi' });
   return { name, tagged };
 }

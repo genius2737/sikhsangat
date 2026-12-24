@@ -1118,6 +1118,306 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/names (Baby names: what is shared; the names and their meanings stay as they are) (NEW DRAFT) | Shared from Sangat Saathi | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਸਾਂਝਾ ਕੀਤਾ | संगत साथी से साझा किया |
 | src/names (Baby names: what is shared; the names and their meanings stay as they are) (NEW DRAFT) | Our baby name shortlist | ਸਾਡੀ ਬੱਚੇ ਦੇ ਨਾਮਾਂ ਦੀ ਪਸੰਦ | बच्चे के नामों की हमारी पसंद |
 | src/names (Baby names: what is shared; the names and their meanings stay as they are) (NEW DRAFT) | Say it: {how} | ਇਉਂ ਬੋਲੋ: {how} | ऐसे बोलें: {how} |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Words: {score} / 100 | ਸ਼ਬਦ: {score} / 100 | शब्द: {score} / 100 |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Words: not scored | ਸ਼ਬਦ: ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ | शब्द: अंक नहीं दिए गए |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Overall: {score} / 100 | ਕੁੱਲ ਮਿਲਾ ਕੇ: {score} / 100 | कुल मिलाकर: {score} / 100 |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | No sung line was inside this take, so the words were not checked. | ਇਸ ਟੇਕ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ਸ਼ਬਦ ਜਾਂਚੇ ਨਹੀਂ ਗਏ। | इस टेक में कोई गाई गई पंक्ति नहीं थी, इसलिए शब्द जाँचे नहीं गए। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | All the words of {n} line were heard. | {n} ਲਾਈਨ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ। | {n} पंक्ति के सभी शब्द सुनाई दिए। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | All the words of {n} lines were heard. | {n} ਲਾਈਨਾਂ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ। | {n} पंक्तियों के सभी शब्द सुनाई दिए। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Words heard in full in {n} of {total} lines. | {total} ਵਿੱਚੋਂ {n} ਲਾਈਨਾਂ ਦੇ ਸ਼ਬਦ ਪੂਰੇ ਸੁਣਾਈ ਦਿੱਤੇ। | {total} में से {n} पंक्तियों के शब्द पूरे सुनाई दिए। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Practise line {n} again: not heard: {words}. | ਲਾਈਨ {n} ਦਾ ਦੁਬਾਰਾ ਅਭਿਆਸ ਕਰੋ: ਇਹ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤੇ: {words}। | पंक्ति {n} का फिर अभ्यास करें: ये सुनाई नहीं दिए: {words}। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Gurbani, lit as it is sung. Text: BaniDB. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਗਾਈ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। ਪਾਠ: BaniDB। | गुरबाणी, जैसे-जैसे गाई जाती है रोशन होती है। पाठ: BaniDB। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | {title}: official player | {title}: ਅਧਿਕਾਰਤ ਪਲੇਅਰ | {title}: आधिकारिक प्लेयर |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Share your practice from Sangat Saathi | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਆਪਣਾ ਅਭਿਆਸ ਸਾਂਝਾ ਕਰੋ | संगत साथी से अपना अभ्यास साझा करें |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | by {artist} | {artist} ਵੱਲੋਂ | {artist} द्वारा |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | artist not known | ਕਲਾਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ | कलाकार का पता नहीं |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Pause {title}. {detail} | {title} ਰੋਕੋ। {detail} | {title} रोकें। {detail} |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Play {title}. {detail} | {title} ਚਲਾਓ। {detail} | {title} चलाएँ। {detail} |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | The Voice Tutor is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में वॉइस ट्यूटर चालू नहीं है। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi, and shows the same words on screen with the sentence being spoken lit up. | ਵੌਇਸ ਟਿਊਟਰ "ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ" (ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ) ਅਤੇ "ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ" ਵਿੱਚ ਪਾਠ ਦਾ ਹਰ ਕਦਮ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ ਅਤੇ ਉਹੀ ਸ਼ਬਦ ਸਕਰੀਨ ਉੱਤੇ ਦਿਖਾਉਂਦਾ ਹੈ; ਜੋ ਵਾਕ ਬੋਲਿਆ ਜਾ ਰਿਹਾ ਹੋਵੇ ਉਹ ਰੌਸ਼ਨ ਹੁੰਦਾ ਹੈ। | वॉइस ट्यूटर "हारमोनियम सीखें" (यहाँ से शुरू करें) और "गुरमुखी / पंजाबी सीखें" में पाठ का हर कदम बोलकर सुनाता है और वही शब्द स्क्रीन पर दिखाता है; जो वाक्य बोला जा रहा हो वह रोशन होता है। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Off by default. Remembered on this phone. | ਪਹਿਲਾਂ ਬੰਦ ਹੁੰਦਾ ਹੈ। ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਯਾਦ ਰਹਿੰਦਾ ਹੈ। | पहले से बंद रहता है। इस फ़ोन में याद रहता है। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Auto-read | ਆਪੇ ਪੜ੍ਹੋ | अपने आप पढ़ें |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Reads each step by itself, says what to do next, then waits for you. | ਹਰ ਕਦਮ ਆਪਣੇ-ਆਪ ਪੜ੍ਹਦਾ ਹੈ, ਦੱਸਦਾ ਹੈ ਕਿ ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। | हर कदम अपने-आप पढ़ता है, बताता है कि आगे क्या करना है, फिर आपका इंतज़ार करता है। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | VOICE LANGUAGE | ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ | आवाज़ की भाषा |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | The voice follows the app language until you choose one here. For Punjabi it is Hindi, the nearest voice. | ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇੱਥੇ ਨਹੀਂ ਚੁਣਦੇ, ਆਵਾਜ਼ ਐਪ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ ਹੁੰਦੀ ਹੈ। ਪੰਜਾਬੀ ਲਈ ਇਹ ਹਿੰਦੀ ਹੈ, ਜੋ ਸਭ ਤੋਂ ਨੇੜੇ ਦੀ ਆਵਾਜ਼ ਹੈ। | जब तक आप यहाँ नहीं चुनते, आवाज़ ऐप की भाषा में होती है। पंजाबी के लिए यह हिंदी है, जो सबसे पास की आवाज़ है। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | SPEED | ਰਫ਼ਤਾਰ | गति |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | A Hindi voice was found on this phone. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਿੰਦੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ। | इस फ़ोन में हिंदी आवाज़ मिल गई। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | An English voice was found on this phone. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ। | इस फ़ोन में अंग्रेज़ी आवाज़ मिल गई। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Turn on the Voice Tutor above to hear a test line. | ਪਰਖ ਲਈ ਇੱਕ ਵਾਕ ਸੁਣਨ ਵਾਸਤੇ ਉੱਪਰ ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਕਰੋ। | जाँच के लिए एक वाक्य सुनने हेतु ऊपर वॉइस ट्यूटर चालू करें। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Free and on the phone: it uses the phone's own text-to-speech voice. Nothing is downloaded, recorded, stored or sent to a server. | ਮੁਫ਼ਤ ਅਤੇ ਫ਼ੋਨ ਵਿੱਚ ਹੀ: ਇਹ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੜ੍ਹਨ ਵਾਲੀ ਆਵਾਜ਼ ਵਰਤਦਾ ਹੈ। ਕੁਝ ਵੀ ਡਾਊਨਲੋਡ, ਰਿਕਾਰਡ, ਜਮ੍ਹਾਂ ਜਾਂ ਸਰਵਰ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। | मुफ़्त और फ़ोन में ही: यह फ़ोन की अपनी पढ़ने वाली आवाज़ इस्तेमाल करता है। कुछ भी डाउनलोड, रिकॉर्ड, जमा या सर्वर को नहीं भेजा जाता। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher. | ਗੁਰਬਾਣੀ ਅਤੇ ਪਵਿੱਤਰ ਸ਼ਬਦ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਕਦੇ ਨਹੀਂ ਪੜ੍ਹਦੀ। ਉਨ੍ਹਾਂ ਦਾ ਉਚਾਰਨ ਗਿਆਨੀ ਜੀ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਸਿੱਖੋ। | गुरबाणी और पवित्र शब्द फ़ोन की आवाज़ कभी नहीं पढ़ती। उनका उच्चारण ज्ञानी जी या शिक्षक से सीखें। |
+| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Gurmukhi letter names and Sa Re Ga Ma are said by the Hindi voice from their Hindi spelling, so they are close but not exact. Real Punjabi sounds come only from recordings by a Punjabi speaker (Hear it), when they are added. | ਗੁਰਮੁਖੀ ਅੱਖਰਾਂ ਦੇ ਨਾਮ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਹਿੰਦੀ ਆਵਾਜ਼ ਹਿੰਦੀ ਲਿਖਤ ਤੋਂ ਬੋਲਦੀ ਹੈ, ਇਸ ਲਈ ਉਹ ਨੇੜੇ ਹਨ ਪਰ ਬਿਲਕੁਲ ਸਹੀ ਨਹੀਂ। ਅਸਲ ਪੰਜਾਬੀ ਆਵਾਜ਼ਾਂ ਸਿਰਫ਼ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ (ਸੁਣੋ) ਤੋਂ ਆਉਂਦੀਆਂ ਹਨ, ਜਦੋਂ ਉਹ ਜੋੜੀਆਂ ਜਾਣ। | गुरमुखी अक्षरों के नाम और सा रे ग म हिंदी आवाज़ हिंदी लिखावट से बोलती है, इसलिए वे पास हैं पर बिल्कुल सही नहीं। असली पंजाबी ध्वनियाँ केवल पंजाबी बोलने वाले की रिकॉर्डिंग (सुनें) से आती हैं, जब वे जोड़ी जाएँ। |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English. | ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਕਰੋ। ਇਹ ਹਰ ਕਦਮ ਹਿੰਦੀ ਜਾਂ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ। | वॉइस ट्यूटर चालू करें। यह हर कदम हिंदी या भारतीय अंग्रेज़ी में बोलकर सुनाता है। |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Pause the voice | ਆਵਾਜ਼ ਰੋਕੋ | आवाज़ रोकें |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Play: read this aloud | ਚਲਾਓ: ਇਹ ਬੋਲ ਕੇ ਸੁਣਾਓ | चलाएँ: इसे बोलकर सुनाएँ |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Read it again from the start | ਸ਼ੁਰੂ ਤੋਂ ਦੁਬਾਰਾ ਪੜ੍ਹੋ | शुरू से फिर पढ़ें |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Speed: slow. Tap for normal speed | ਰਫ਼ਤਾਰ: ਹੌਲੀ। ਆਮ ਰਫ਼ਤਾਰ ਲਈ ਦਬਾਓ | गति: धीमी। सामान्य गति के लिए दबाएँ |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Speed: normal. Tap for slow speed | ਰਫ਼ਤਾਰ: ਆਮ। ਹੌਲੀ ਰਫ਼ਤਾਰ ਲਈ ਦਬਾਓ | गति: सामान्य। धीमी गति के लिए दबाएँ |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Auto-read is on: each step is read by itself, then the voice waits for you | "ਆਪੇ ਪੜ੍ਹੋ" ਚਾਲੂ ਹੈ: ਹਰ ਕਦਮ ਆਪਣੇ-ਆਪ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ, ਫਿਰ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦੀ ਹੈ | "अपने आप पढ़ें" चालू है: हर कदम अपने-आप पढ़ा जाता है, फिर आवाज़ आपका इंतज़ार करती है |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Auto-read is off | "ਆਪੇ ਪੜ੍ਹੋ" ਬੰਦ ਹੈ | "अपने आप पढ़ें" बंद है |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Voice Tutor settings: language and more | ਵੌਇਸ ਟਿਊਟਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ: ਭਾਸ਼ਾ ਅਤੇ ਹੋਰ | वॉइस ट्यूटर की सेटिंग्स: भाषा और अन्य |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Turn off the Voice Tutor | ਵੌਇਸ ਟਿਊਟਰ ਬੰਦ ਕਰੋ | वॉइस ट्यूटर बंद करें |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | The voice waits while Listen to me is listening. | ਜਦੋਂ "ਮੈਨੂੰ ਸੁਣੋ" ਸੁਣ ਰਿਹਾ ਹੋਵੇ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ। | जब "मुझे सुनें" सुन रहा हो, आवाज़ इंतज़ार करती है। |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | The voice waits while the harmonium plays. | ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਵੱਜਦਾ ਹੈ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ। | जब हारमोनियम बजता है, आवाज़ इंतज़ार करती है। |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਾਲੇ ਹਿੰਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ, ਫਿਰ ਐਪ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। | इस फ़ोन में अभी हिंदी आवाज़ नहीं है। फ़ोन की सेटिंग्स में जोड़ें, फिर ऐप दोबारा खोलें। |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Or choose Indian English as the voice language. | ਜਾਂ ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ ਲਈ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਚੁਣੋ। | या आवाज़ की भाषा के लिए भारतीय अंग्रेज़ी चुनें। |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | This phone has no Indian English voice; another English voice is used. To add one: Settings > Text-to-speech (Android) or Settings > Accessibility > Spoken Content > Voices (iPhone). | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ; ਅੰਗਰੇਜ਼ੀ ਦੀ ਕੋਈ ਹੋਰ ਆਵਾਜ਼ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ। ਜੋੜਨ ਲਈ: Settings > Text-to-speech (Android) ਜਾਂ Settings > Accessibility > Spoken Content > Voices (iPhone)। | इस फ़ोन में भारतीय अंग्रेज़ी आवाज़ नहीं है; अंग्रेज़ी की कोई और आवाज़ इस्तेमाल हो रही है। जोड़ने के लिए: Settings > Text-to-speech (Android) या Settings > Accessibility > Spoken Content > Voices (iPhone)। |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Use Indian English | ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਰਤੋ | भारतीय अंग्रेज़ी इस्तेमाल करें |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Hear it: {word} | ਸੁਣੋ: {word} | सुनें: {word} |
+| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Hear it, recorded by a Punjabi speaker: {name} | ਸੁਣੋ, ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਦੀ ਰਿਕਾਰਡਿੰਗ: {name} | सुनें, पंजाबी बोलने वाले की रिकॉर्डिंग: {name} |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Jobs | ਨੌਕਰੀਆਂ | नौकरियाँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Businesses and Services | ਕਾਰੋਬਾਰ ਅਤੇ ਸੇਵਾਵਾਂ | कारोबार और सेवाएँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Requests | ਬੇਨਤੀਆਂ | अनुरोध |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Seva | ਸੇਵਾ | सेवा |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Satsang | ਸਤਸੰਗ | सत्संग |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Ardas | ਅਰਦਾਸ | अरदास |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Hiring | ਕੰਮ ਤੇ ਰੱਖਣਾ | काम पर रखना |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am hiring | ਮੈਂ ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ | मुझे किसी को काम पर रखना है |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Looking for work | ਕੰਮ ਦੀ ਭਾਲ | काम की तलाश |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am looking for work | ਮੈਂ ਕੰਮ ਲੱਭ ਰਿਹਾ/ਰਹੀ ਹਾਂ | मैं काम ढूँढ रहा/रही हूँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Business | ਕਾਰੋਬਾਰ | कारोबार |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I run a business | ਮੇਰਾ ਕਾਰੋਬਾਰ ਹੈ | मेरा कारोबार है |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Service | ਕੰਮਕਾਜੀ ਸੇਵਾ | कामकाजी सेवा |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I offer a service | ਮੈਂ ਕੋਈ ਕੰਮ ਕਰਕੇ ਦਿੰਦਾ/ਦਿੰਦੀ ਹਾਂ | मैं कोई काम करके देता/देती हूँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Request | ਬੇਨਤੀ | अनुरोध |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am asking for a service | ਮੈਨੂੰ ਕਿਸੇ ਕੰਮ ਲਈ ਮਦਦ ਚਾਹੀਦੀ ਹੈ | मुझे किसी काम के लिए मदद चाहिए |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Seva offered | ਸੇਵਾ ਦੀ ਪੇਸ਼ਕਸ਼ | सेवा की पेशकश |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I can offer seva | ਮੈਂ ਸੇਵਾ ਕਰ ਸਕਦਾ/ਸਕਦੀ ਹਾਂ | मैं सेवा कर सकता/सकती हूँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Seva needed | ਸੇਵਾ ਦੀ ਲੋੜ | सेवा की ज़रूरत |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I need help with seva | ਮੈਨੂੰ ਸੇਵਾ ਵਿੱਚ ਮਦਦ ਚਾਹੀਦੀ ਹੈ | मुझे सेवा में मदद चाहिए |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am announcing a satsang | ਮੈਂ ਸਤਸੰਗ ਦੀ ਸੂਚਨਾ ਦੇਣੀ ਹੈ | मुझे सत्संग की सूचना देनी है |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Ardas request | ਅਰਦਾਸ ਲਈ ਬੇਨਤੀ | अरदास के लिए विनती |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I would like an ardas said | ਮੈਂ ਅਰਦਾਸ ਕਰਵਾਉਣੀ ਚਾਹੁੰਦਾ/ਚਾਹੁੰਦੀ ਹਾਂ | मैं अरदास करवाना चाहता/चाहती हूँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Food and catering | ਖਾਣਾ ਅਤੇ ਕੇਟਰਿੰਗ | खाना और केटरिंग |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Shops and retail | ਦੁਕਾਨਾਂ | दुकानें |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Driving and transport | ਡਰਾਈਵਰੀ ਅਤੇ ਢੋਆ-ਢੁਆਈ | ड्राइविंग और परिवहन |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Construction and trades | ਉਸਾਰੀ ਅਤੇ ਮਿਸਤਰੀ ਦਾ ਕੰਮ | निर्माण और मिस्त्री का काम |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Home and repairs | ਘਰ ਅਤੇ ਮੁਰੰਮਤ | घर और मरम्मत |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Farming | ਖੇਤੀਬਾੜੀ | खेती-बाड़ी |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Office and finance | ਦਫ਼ਤਰ ਅਤੇ ਹਿਸਾਬ-ਕਿਤਾਬ | दफ़्तर और हिसाब-किताब |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Health and care | ਸਿਹਤ ਅਤੇ ਦੇਖਭਾਲ | सेहत और देखभाल |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Teaching and tutoring | ਪੜ੍ਹਾਉਣਾ ਅਤੇ ਟਿਊਸ਼ਨ | पढ़ाना और ट्यूशन |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Technology | ਤਕਨਾਲੋਜੀ | तकनीक |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Beauty and tailoring | ਬਿਊਟੀ ਅਤੇ ਸਿਲਾਈ | ब्यूटी और सिलाई |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Events and printing | ਸਮਾਗਮ ਅਤੇ ਛਪਾਈ | समारोह और छपाई |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Langar and kitchen | ਲੰਗਰ ਅਤੇ ਰਸੋਈ | लंगर और रसोई |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Cleaning and upkeep | ਸਫ਼ਾਈ ਅਤੇ ਸਾਂਭ-ਸੰਭਾਲ | सफ़ाई और रखरखाव |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Driving and lifts | ਗੱਡੀ ਚਲਾਉਣਾ ਅਤੇ ਲੈ ਕੇ ਜਾਣਾ | गाड़ी चलाना और ले जाना |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Visiting and company | ਮਿਲਣ ਜਾਣਾ ਅਤੇ ਸਾਥ ਦੇਣਾ | मिलने जाना और साथ देना |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Shopping and errands | ਖ਼ਰੀਦਦਾਰੀ ਅਤੇ ਛੋਟੇ ਕੰਮ | ख़रीदारी और छोटे काम |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Teaching and reading | ਪੜ੍ਹਾਉਣਾ ਅਤੇ ਪੜ੍ਹ ਕੇ ਸੁਣਾਉਣਾ | पढ़ाना और पढ़कर सुनाना |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Repairs and building | ਮੁਰੰਮਤ ਅਤੇ ਉਸਾਰੀ | मरम्मत और निर्माण |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Care and health support | ਦੇਖਭਾਲ ਅਤੇ ਸਿਹਤ ਵਿੱਚ ਮਦਦ | देखभाल और सेहत में मदद |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Spam or a scam | ਫ਼ਜ਼ੂਲ ਜਾਂ ਧੋਖਾ | फ़ालतू या धोखा |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Wrong or out of date | ਗ਼ਲਤ ਜਾਂ ਪੁਰਾਣੀ | ग़लत या पुरानी |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Offensive or unsafe | ਅਪਮਾਨਜਨਕ ਜਾਂ ਅਸੁਰੱਖਿਅਤ | अपमानजनक या असुरक्षित |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Something else | ਕੁਝ ਹੋਰ | कुछ और |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Find work, hire, list a business or a service, or ask for one. Offer or ask for seva, announce a satsang, or ask the sangat to join in an ardas. Every post is read before it is shown. There is no money in Kirat: no donations, payments or bookings. | ਕੰਮ ਲੱਭੋ, ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖੋ, ਆਪਣਾ ਕਾਰੋਬਾਰ ਜਾਂ ਸੇਵਾ ਦੱਸੋ, ਜਾਂ ਮਦਦ ਮੰਗੋ। ਸੇਵਾ ਕਰੋ ਜਾਂ ਸੇਵਾ ਲਈ ਬੇਨਤੀ ਕਰੋ, ਸਤਸੰਗ ਦੀ ਸੂਚਨਾ ਦਿਓ, ਜਾਂ ਸੰਗਤ ਨੂੰ ਅਰਦਾਸ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣ ਲਈ ਬੇਨਤੀ ਕਰੋ। ਹਰ ਪੋਸਟ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ। ਕਿਰਤ ਵਿੱਚ ਪੈਸੇ ਦਾ ਕੋਈ ਲੈਣ-ਦੇਣ ਨਹੀਂ: ਨਾ ਦਾਨ, ਨਾ ਭੁਗਤਾਨ, ਨਾ ਬੁਕਿੰਗ। | काम ढूँढें, किसी को काम पर रखें, अपना कारोबार या सेवा बताएँ, या मदद माँगें। सेवा करें या सेवा के लिए विनती करें, सत्संग की सूचना दें, या संगत को अरदास में शामिल होने की विनती करें। हर पोस्ट दिखाने से पहले पढ़ी जाती है। किरत में पैसे का कोई लेन-देन नहीं: न दान, न भुगतान, न बुकिंग। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Kirat is not available yet. | ਕਿਰਤ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। | किरत अभी उपलब्ध नहीं है। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Kirat needs the app to be connected to its server, which this build is not. | ਕਿਰਤ ਲਈ ਐਪ ਦਾ ਆਪਣੇ ਸਰਵਰ ਨਾਲ ਜੁੜਿਆ ਹੋਣਾ ਜ਼ਰੂਰੀ ਹੈ; ਐਪ ਦਾ ਇਹ ਰੂਪ ਜੁੜਿਆ ਨਹੀਂ ਹੈ। | किरत के लिए ऐप का अपने सर्वर से जुड़ा होना ज़रूरी है; ऐप का यह रूप जुड़ा नहीं है। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Search posts | ਪੋਸਟਾਂ ਖੋਜੋ | पोस्ट खोजें |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | All cities | ਸਾਰੇ ਸ਼ਹਿਰ | सभी शहर |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | All categories | ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ | सभी श्रेणियाँ |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | City | ਸ਼ਹਿਰ | शहर |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Category | ਸ਼੍ਰੇਣੀ | श्रेणी |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Post to Kirat | ਕਿਰਤ ਵਿੱਚ ਪਾਓ | किरत में डालें |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Loading posts… | ਪੋਸਟਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ… | पोस्ट लोड हो रही हैं… |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | The posts could not be loaded. Please check your connection and try again. | ਪੋਸਟਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | पोस्ट लोड नहीं हो सकीं। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No posts yet | ਹਾਲੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ | अभी कोई पोस्ट नहीं |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No post matches | ਕੋਈ ਪੋਸਟ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ | कोई पोस्ट मेल नहीं खाती |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No jobs are listed yet. Be the first to post one: you can say you are hiring, or that you are looking for work. | ਹਾਲੇ ਕੋਈ ਨੌਕਰੀ ਨਹੀਂ ਪਾਈ ਗਈ। ਪਹਿਲ ਤੁਸੀਂ ਕਰੋ: ਦੱਸੋ ਕਿ ਤੁਸੀਂ ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ ਜਾਂ ਤੁਹਾਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ। | अभी कोई नौकरी नहीं डाली गई। पहल आप करें: बताएँ कि आपको किसी को काम पर रखना है या आपको काम चाहिए। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No businesses or services are listed yet. Be the first to list yours. | ਹਾਲੇ ਕੋਈ ਕਾਰੋਬਾਰ ਜਾਂ ਸੇਵਾ ਨਹੀਂ ਪਾਈ ਗਈ। ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੀ ਪਾਓ। | अभी कोई कारोबार या सेवा नहीं डाली गई। सबसे पहले अपनी डालें। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No seva is listed yet. You can offer your time, or ask for a helping hand. Seva here is always free. | ਹਾਲੇ ਕੋਈ ਸੇਵਾ ਨਹੀਂ ਪਾਈ ਗਈ। ਤੁਸੀਂ ਆਪਣਾ ਸਮਾਂ ਦੇ ਸਕਦੇ ਹੋ, ਜਾਂ ਮਦਦ ਮੰਗ ਸਕਦੇ ਹੋ। ਇੱਥੇ ਸੇਵਾ ਹਮੇਸ਼ਾ ਮੁਫ਼ਤ ਹੈ। | अभी कोई सेवा नहीं डाली गई। आप अपना समय दे सकते हैं, या मदद माँग सकते हैं। यहाँ सेवा हमेशा मुफ़्त है। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No satsang is announced yet. If your sangat is gathering, tell people the day, the time and the place. | ਹਾਲੇ ਕਿਸੇ ਸਤਸੰਗ ਦੀ ਸੂਚਨਾ ਨਹੀਂ ਹੈ। ਜੇ ਤੁਹਾਡੀ ਸੰਗਤ ਜੁੜ ਰਹੀ ਹੈ, ਤਾਂ ਦਿਨ, ਸਮਾਂ ਅਤੇ ਥਾਂ ਦੱਸੋ। | अभी किसी सत्संग की सूचना नहीं है। यदि आपकी संगत जुड़ रही है, तो दिन, समय और जगह बताएँ। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No ardas requests yet. If you would like the sangat to join in an ardas for you or your family, you can ask here. | ਹਾਲੇ ਅਰਦਾਸ ਲਈ ਕੋਈ ਬੇਨਤੀ ਨਹੀਂ। ਜੇ ਤੁਸੀਂ ਚਾਹੁੰਦੇ ਹੋ ਕਿ ਸੰਗਤ ਤੁਹਾਡੇ ਜਾਂ ਤੁਹਾਡੇ ਪਰਿਵਾਰ ਲਈ ਅਰਦਾਸ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੇ, ਤਾਂ ਇੱਥੇ ਬੇਨਤੀ ਕਰ ਸਕਦੇ ਹੋ। | अभी अरदास के लिए कोई विनती नहीं। यदि आप चाहते हैं कि संगत आपके या आपके परिवार के लिए अरदास में शामिल हो, तो यहाँ विनती कर सकते हैं। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | No requests yet. If you need a service, ask for it here. | ਹਾਲੇ ਕੋਈ ਬੇਨਤੀ ਨਹੀਂ। ਜੇ ਤੁਹਾਨੂੰ ਕੋਈ ਸੇਵਾ ਚਾਹੀਦੀ ਹੈ, ਤਾਂ ਇੱਥੇ ਪੁੱਛੋ। | अभी कोई अनुरोध नहीं। यदि आपको कोई सेवा चाहिए, तो यहाँ पूछें। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Seva is given freely. Kirat is not a place to ask for or send money. | ਸੇਵਾ ਨਿਸ਼ਕਾਮ ਹੁੰਦੀ ਹੈ। ਕਿਰਤ ਪੈਸੇ ਮੰਗਣ ਜਾਂ ਭੇਜਣ ਦੀ ਥਾਂ ਨਹੀਂ ਹੈ। | सेवा निष्काम होती है। किरत पैसे माँगने या भेजने की जगह नहीं है। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Sangat Saathi does not book places or take payments. Contact the host to ask about the gathering. | ਸੰਗਤ ਸਾਥੀ ਥਾਂ ਬੁੱਕ ਨਹੀਂ ਕਰਦਾ ਅਤੇ ਨਾ ਹੀ ਭੁਗਤਾਨ ਲੈਂਦਾ ਹੈ। ਇਕੱਠ ਬਾਰੇ ਪੁੱਛਣ ਲਈ ਪ੍ਰਬੰਧਕ ਨਾਲ ਸੰਪਰਕ ਕਰੋ। | संगत साथी जगह बुक नहीं करता और न ही भुगतान लेता है। आयोजन के बारे में पूछने के लिए आयोजक से संपर्क करें। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Only a first name, or no name at all, is shown. Do not put phone numbers or email addresses in your request. | ਸਿਰਫ਼ ਪਹਿਲਾ ਨਾਮ ਦਿਖਾਇਆ ਜਾਂਦਾ ਹੈ, ਜਾਂ ਕੋਈ ਨਾਮ ਨਹੀਂ। ਆਪਣੀ ਬੇਨਤੀ ਵਿੱਚ ਫ਼ੋਨ ਨੰਬਰ ਜਾਂ ਈਮੇਲ ਪਤੇ ਨਾ ਲਿਖੋ। | केवल पहला नाम दिखाया जाता है, या कोई नाम नहीं। अपनी विनती में फ़ोन नंबर या ईमेल पते न लिखें। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Asked by | ਬੇਨਤੀ ਕਰਨ ਵਾਲੇ | विनती करने वाले |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Anonymous | ਬਿਨਾਂ ਨਾਮ | बिना नाम |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Try other words, or clear the city and category. | ਹੋਰ ਸ਼ਬਦ ਅਜ਼ਮਾਓ, ਜਾਂ ਸ਼ਹਿਰ ਅਤੇ ਸ਼੍ਰੇਣੀ ਹਟਾਓ। | दूसरे शब्द आज़माएँ, या शहर और श्रेणी हटाएँ। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | 1 post | 1 ਪੋਸਟ | 1 पोस्ट |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | {n} posts | {n} ਪੋਸਟਾਂ | {n} पोस्ट |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Showing {shown} of {total} posts | {total} ਵਿੱਚੋਂ {shown} ਪੋਸਟਾਂ ਦਿਖਾ ਰਹੇ ਹਾਂ | {total} में से {shown} पोस्ट दिखा रहे हैं |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | More posts could not be loaded. Please check your connection and try again. | ਹੋਰ ਪੋਸਟਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | और पोस्ट लोड नहीं हो सकीं। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Posted today | ਅੱਜ ਪਾਈ | आज डाली |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Posted yesterday | ਕੱਲ੍ਹ ਪਾਈ | कल डाली |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Posted {n} days ago | {n} ਦਿਨ ਪਹਿਲਾਂ ਪਾਈ | {n} दिन पहले डाली |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Ends today | ਅੱਜ ਖ਼ਤਮ | आज समाप्त |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Ends tomorrow | ਕੱਲ੍ਹ ਖ਼ਤਮ | कल समाप्त |
+| app/kirat/index.tsx (Kirat: the list of posts) (NEW DRAFT) | Ends in {n} days | {n} ਦਿਨਾਂ ਵਿੱਚ ਖ਼ਤਮ | {n} दिन में समाप्त |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | I want to post | ਮੈਂ ਪੋਸਟ ਕਰਨੀ ਹੈ | मुझे पोस्ट करना है |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Search this list | ਇਸ ਸੂਚੀ ਵਿੱਚ ਖੋਜੋ | इस सूची में खोजें |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Opens a list you can search | ਇੱਕ ਸੂਚੀ ਖੁੱਲ੍ਹਦੀ ਹੈ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਖੋਜ ਸਕਦੇ ਹੋ | एक सूची खुलती है जिसमें आप खोज सकते हैं |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Nothing in the list matches. | ਸੂਚੀ ਵਿੱਚ ਕੁਝ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ। | सूची में कुछ मेल नहीं खाता। |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Choose | ਚੁਣੋ | चुनें |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Use "{text}" | "{text}" ਵਰਤੋ | "{text}" इस्तेमाल करें |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | {text} (your own) | {text} (ਤੁਹਾਡਾ ਆਪਣਾ) | {text} (आपका अपना) |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Type what you want to post | ਲਿਖੋ ਕਿ ਤੁਸੀਂ ਕੀ ਪੋਸਟ ਕਰਨਾ ਹੈ | लिखें कि आपको क्या पोस्ट करना है |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | For example: Carpool, Rental room, Lost and found. | ਜਿਵੇਂ: ਸਾਂਝੀ ਗੱਡੀ, ਕਿਰਾਏ ਦਾ ਕਮਰਾ, ਗੁਆਚਿਆ ਤੇ ਲੱਭਿਆ ਸਮਾਨ। | जैसे: साझा गाड़ी, किराए का कमरा, खोया-पाया सामान। |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Type your own category | ਆਪਣੀ ਸ਼੍ਰੇਣੀ ਲਿਖੋ | अपनी श्रेणी लिखें |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | For example: Bee keeping, Pottery, Translation. | ਜਿਵੇਂ: ਮਧੂ-ਮੱਖੀ ਪਾਲਣ, ਮਿੱਟੀ ਦੇ ਭਾਂਡੇ, ਅਨੁਵਾਦ। | जैसे: मधुमक्खी पालन, मिट्टी के बर्तन, अनुवाद। |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | It is kept on this phone and offered next time. Others see it after your post is approved. | ਇਹ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ ਅਤੇ ਅਗਲੀ ਵਾਰ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ। ਬਾਕੀਆਂ ਨੂੰ ਤੁਹਾਡੀ ਪੋਸਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਦਿਸਦੀ ਹੈ। | यह इस फ़ोन में रखी जाती है और अगली बार दिखाई जाती है। बाकी लोगों को आपकी पोस्ट मंज़ूर होने के बाद दिखती है। |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Type a name first. | ਪਹਿਲਾਂ ਨਾਮ ਲਿਖੋ। | पहले नाम लिखें। |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Write at least 2 characters. | ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰ ਲਿਖੋ। | कम से कम 2 अक्षर लिखें। |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | This can be at most {max} characters. | ਇਹ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | यह अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| src/kirat/Picker.tsx (Kirat: the lists you can search, and your own name under Other) (NEW DRAFT) | Write only a short name, with no phone number or email address. | ਸਿਰਫ਼ ਛੋਟਾ ਨਾਮ ਲਿਖੋ, ਬਿਨਾਂ ਫ਼ੋਨ ਨੰਬਰ ਜਾਂ ਈਮੇਲ ਪਤੇ ਦੇ। | केवल छोटा नाम लिखें, बिना फ़ोन नंबर या ईमेल पते के। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your post is read by a person before it is shown, usually within a few days. Do not send money to anyone you do not know. | ਤੁਹਾਡੀ ਪੋਸਟ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਇੱਕ ਵਿਅਕਤੀ ਪੜ੍ਹਦਾ ਹੈ, ਆਮ ਤੌਰ ਤੇ ਕੁਝ ਦਿਨਾਂ ਵਿੱਚ। ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਨਹੀਂ ਜਾਣਦੇ, ਉਸ ਨੂੰ ਪੈਸੇ ਨਾ ਭੇਜੋ। | आपकी पोस्ट दिखाने से पहले एक व्यक्ति पढ़ता है, आमतौर पर कुछ दिनों में। जिसे आप नहीं जानते, उसे पैसे न भेजें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | What do you want to post? | ਤੁਸੀਂ ਕੀ ਪੋਸਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ? | आप क्या पोस्ट करना चाहते हैं? |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Title | ਸਿਰਲੇਖ | शीर्षक |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Description | ਵੇਰਵਾ | विवरण |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | For example: Lifts to the gurdwara on Sundays, Help needed with langar. | ਜਿਵੇਂ: ਐਤਵਾਰ ਨੂੰ ਗੁਰਦੁਆਰੇ ਲੈ ਕੇ ਜਾਣਾ, ਲੰਗਰ ਵਿੱਚ ਮਦਦ ਚਾਹੀਦੀ ਹੈ। | जैसे: रविवार को गुरुद्वारे ले जाना, लंगर में मदद चाहिए। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | For example: Weekly satsang, Akhand path, Kirtan darbar. | ਜਿਵੇਂ: ਹਫ਼ਤਾਵਾਰੀ ਸਤਸੰਗ, ਅਖੰਡ ਪਾਠ, ਕੀਰਤਨ ਦਰਬਾਰ। | जैसे: साप्ताहिक सत्संग, अखंड पाठ, कीर्तन दरबार। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | For example: Ardas for my mother’s health. | ਜਿਵੇਂ: ਮੇਰੇ ਮਾਤਾ ਜੀ ਦੀ ਸਿਹਤ ਲਈ ਅਰਦਾਸ। | जैसे: मेरी माता जी की सेहत के लिए अरदास। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | For example: Cook needed, Truck driver looking for work, Tailoring and alterations. | ਜਿਵੇਂ: ਰਸੋਈਏ ਦੀ ਲੋੜ ਹੈ, ਟਰੱਕ ਡਰਾਈਵਰ ਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ, ਕੱਪੜਿਆਂ ਦੀ ਸਿਲਾਈ। | जैसे: रसोइए की ज़रूरत है, ट्रक ड्राइवर को काम चाहिए, कपड़ों की सिलाई। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | What help is offered or needed, when, and where. Seva is free: no payment. | ਕਿਹੜੀ ਮਦਦ ਦੇ ਸਕਦੇ ਹੋ ਜਾਂ ਚਾਹੀਦੀ ਹੈ, ਕਦੋਂ ਅਤੇ ਕਿੱਥੇ। ਸੇਵਾ ਮੁਫ਼ਤ ਹੈ: ਕੋਈ ਭੁਗਤਾਨ ਨਹੀਂ। | कौन-सी मदद दे सकते हैं या चाहिए, कब और कहाँ। सेवा मुफ़्त है: कोई भुगतान नहीं। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | What is happening, who is welcome, and anything people should know. | ਕੀ ਹੋ ਰਿਹਾ ਹੈ, ਕੌਣ ਆ ਸਕਦਾ ਹੈ, ਅਤੇ ਹੋਰ ਜੋ ਲੋਕਾਂ ਨੂੰ ਪਤਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। | क्या हो रहा है, कौन आ सकता है, और जो कुछ लोगों को पता होना चाहिए। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | What you would like the sangat to join in an ardas for. Keep it short and kind. | ਤੁਸੀਂ ਸੰਗਤ ਤੋਂ ਕਿਸ ਲਈ ਅਰਦਾਸ ਚਾਹੁੰਦੇ ਹੋ। ਛੋਟਾ ਅਤੇ ਪਿਆਰ ਨਾਲ ਲਿਖੋ। | आप संगत से किसके लिए अरदास चाहते हैं। छोटा और प्रेम से लिखें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | What the work or service is, hours, pay if you like, and anything people should know. | ਕੰਮ ਜਾਂ ਸੇਵਾ ਕੀ ਹੈ, ਸਮਾਂ, ਚਾਹੋ ਤਾਂ ਤਨਖ਼ਾਹ, ਅਤੇ ਹੋਰ ਜੋ ਲੋਕਾਂ ਨੂੰ ਪਤਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। | काम या सेवा क्या है, समय, चाहें तो वेतन, और जो कुछ लोगों को पता होना चाहिए। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your first name | ਤੁਹਾਡਾ ਪਹਿਲਾ ਨਾਮ | आपका पहला नाम |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | First name only, no surname. | ਸਿਰਫ਼ ਪਹਿਲਾ ਨਾਮ, ਗੋਤ ਨਹੀਂ। | केवल पहला नाम, उपनाम नहीं। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Post without my name (anonymous) | ਮੇਰੇ ਨਾਮ ਤੋਂ ਬਿਨਾਂ ਪੋਸਟ ਕਰੋ | मेरे नाम के बिना पोस्ट करें |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | I agree that this request, and my first name if I gave it, can be seen by anyone using Kirat. | ਮੈਂ ਸਹਿਮਤ ਹਾਂ ਕਿ ਇਹ ਬੇਨਤੀ, ਅਤੇ ਜੇ ਮੈਂ ਲਿਖਿਆ ਹੈ ਤਾਂ ਮੇਰਾ ਪਹਿਲਾ ਨਾਮ, ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਵੇਖ ਸਕਦਾ ਹੈ। | मैं सहमत हूँ कि यह विनती, और यदि मैंने लिखा है तो मेरा पहला नाम, किरत इस्तेमाल करने वाला हर कोई देख सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Venue | ਸਥਾਨ | आयोजन की जगह |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The gurdwara, hall or address where the satsang is held. | ਗੁਰਦੁਆਰਾ, ਹਾਲ ਜਾਂ ਪਤਾ ਜਿੱਥੇ ਸਤਸੰਗ ਹੋਵੇਗਾ। | गुरुद्वारा, हॉल या पता जहाँ सत्संग होगा। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Date | ਤਾਰੀਖ਼ | तारीख़ |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Year-month-day, for example 2027-01-15. | ਸਾਲ-ਮਹੀਨਾ-ਦਿਨ, ਜਿਵੇਂ 2027-01-15। | साल-महीना-दिन, जैसे 2027-01-15। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Time (optional) | ਸਮਾਂ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | समय (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | On a 24-hour clock, for example 18:30. | 24 ਘੰਟੇ ਵਾਲੀ ਘੜੀ ਅਨੁਸਾਰ, ਜਿਵੇਂ 18:30। | 24 घंटे वाली घड़ी के अनुसार, जैसे 18:30। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post is shown until the day of the satsang has passed. | ਇਹ ਪੋਸਟ ਸਤਸੰਗ ਦਾ ਦਿਨ ਲੰਘਣ ਤੱਕ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ। | यह पोस्ट सत्संग का दिन बीतने तक दिखाई जाती है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post is shown for 45 days from its approval. | ਇਹ ਪੋਸਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ 45 ਦਿਨ ਤੱਕ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ। | यह पोस्ट मंज़ूर होने से 45 दिन तक दिखाई जाती है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post stays until you delete it in My posts, or until it is taken down. | ਇਹ ਪੋਸਟ ਓਦੋਂ ਤੱਕ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸ ਨੂੰ "ਮੇਰੀਆਂ ਪੋਸਟਾਂ" ਵਿੱਚੋਂ ਨਹੀਂ ਮਿਟਾਉਂਦੇ, ਜਾਂ ਇਸ ਨੂੰ ਹਟਾਇਆ ਨਹੀਂ ਜਾਂਦਾ। | यह पोस्ट तब तक रहती है जब तक आप इसे "मेरी पोस्ट" से नहीं मिटाते, या इसे हटाया नहीं जाता। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | How can people reach you? | ਲੋਕ ਤੁਹਾਡੇ ਨਾਲ ਕਿਵੇਂ ਸੰਪਰਕ ਕਰਨ? | लोग आपसे कैसे संपर्क करें? |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Give at least one. Anyone who opens your post can see these details. | ਘੱਟੋ-ਘੱਟ ਇੱਕ ਲਿਖੋ। ਤੁਹਾਡੀ ਪੋਸਟ ਖੋਲ੍ਹਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਹ ਵੇਰਵੇ ਵੇਖ ਸਕਦਾ ਹੈ। | कम से कम एक लिखें। आपकी पोस्ट खोलने वाला हर कोई ये विवरण देख सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your name (optional) | ਤੁਹਾਡਾ ਨਾਮ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | आपका नाम (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Phone number | ਫ਼ੋਨ ਨੰਬਰ | फ़ोन नंबर |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | WhatsApp number | WhatsApp ਨੰਬਰ | WhatsApp नंबर |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Email address | ਈਮੇਲ ਪਤਾ | ईमेल पता |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | I agree that anyone using Kirat can see the contact details above. | ਮੈਂ ਸਹਿਮਤ ਹਾਂ ਕਿ ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਉੱਪਰ ਲਿਖੇ ਸੰਪਰਕ ਵੇਰਵੇ ਵੇਖ ਸਕਦਾ ਹੈ। | मैं सहमत हूँ कि किरत इस्तेमाल करने वाला हर कोई ऊपर लिखे संपर्क विवरण देख सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Sending… | ਭੇਜ ਰਹੇ ਹਾਂ… | भेज रहे हैं… |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Thank you | ਧੰਨਵਾਦ | धन्यवाद |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your post has been received. It will show in Kirat once it has been read and approved. | ਤੁਹਾਡੀ ਪੋਸਟ ਮਿਲ ਗਈ ਹੈ। ਪੜ੍ਹੇ ਅਤੇ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਇਹ ਕਿਰਤ ਵਿੱਚ ਦਿਸੇਗੀ। | आपकी पोस्ट मिल गई है। पढ़े और मंज़ूर होने के बाद यह किरत में दिखेगी। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Post another | ਇੱਕ ਹੋਰ ਪੋਸਟ ਕਰੋ | एक और पोस्ट करें |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The post could not be sent. Please check your connection and try again. | ਪੋਸਟ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | पोस्ट भेजी नहीं जा सकी। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | You have sent a lot of posts in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਪੋਸਟਾਂ ਭੇਜੀਆਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपने थोड़े समय में बहुत पोस्ट भेजी हैं। कृपया थोड़ी देर बाद फिर कोशिश करें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Kirat is very busy just now. Please try again in a day or two. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਬਹੁਤ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ-ਦੋ ਦਿਨਾਂ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | किरत अभी बहुत व्यस्त है। कृपया एक-दो दिन में फिर कोशिश करें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Kirat is full just now. Please try again later. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਭਰਿਆ ਹੋਇਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | किरत अभी भरा हुआ है। कृपया बाद में फिर कोशिश करें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post has already been sent. | ਇਹ ਪੋਸਟ ਪਹਿਲਾਂ ਹੀ ਭੇਜੀ ਜਾ ਚੁੱਕੀ ਹੈ। | यह पोस्ट पहले ही भेजी जा चुकी है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Change your post | ਆਪਣੀ ਪੋਸਟ ਬਦਲੋ | अपनी पोस्ट बदलें |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your changes are read by a person before the post is shown again. Until then it is hidden. | ਪੋਸਟ ਦੁਬਾਰਾ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਇੱਕ ਵਿਅਕਤੀ ਪੜ੍ਹਦਾ ਹੈ। ਓਦੋਂ ਤੱਕ ਇਹ ਲੁਕੀ ਰਹਿੰਦੀ ਹੈ। | पोस्ट फिर दिखाने से पहले आपके बदलाव एक व्यक्ति पढ़ता है। तब तक यह छिपी रहती है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Loading your post… | ਤੁਹਾਡੀ ਪੋਸਟ ਲੋਡ ਹੋ ਰਹੀ ਹੈ… | आपकी पोस्ट लोड हो रही है… |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your post could not be loaded. Please check your connection and try again. | ਤੁਹਾਡੀ ਪੋਸਟ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपकी पोस्ट लोड नहीं हो सकी। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post is not there any more, so it cannot be changed. | ਇਹ ਪੋਸਟ ਹੁਣ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਸ ਨੂੰ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। | यह पोस्ट अब नहीं है, इसलिए इसे बदला नहीं जा सकता। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Send changes for approval | ਤਬਦੀਲੀਆਂ ਮਨਜ਼ੂਰੀ ਲਈ ਭੇਜੋ | बदलाव मंज़ूरी के लिए भेजें |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Changes sent | ਤਬਦੀਲੀਆਂ ਭੇਜੀਆਂ ਗਈਆਂ | बदलाव भेजे गए |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your changes have been received. The post is hidden until it has been read and approved again. | ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਮਿਲ ਗਈਆਂ ਹਨ। ਪੋਸਟ ਦੁਬਾਰਾ ਪੜ੍ਹੇ ਅਤੇ ਮਨਜ਼ੂਰ ਹੋਣ ਤੱਕ ਲੁਕੀ ਰਹੇਗੀ। | आपके बदलाव मिल गए हैं। पोस्ट फिर पढ़े और मंज़ूर होने तक छिपी रहेगी। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Photos (optional) | ਤਸਵੀਰਾਂ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | तस्वीरें (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Up to 4 pictures (JPEG, PNG or WebP, at most 3 MB each). They are shown only once your post is approved. Where a picture was taken is removed. | 4 ਤਸਵੀਰਾਂ ਤੱਕ (JPEG, PNG ਜਾਂ WebP, ਹਰ ਇੱਕ ਵੱਧ ਤੋਂ ਵੱਧ 3 MB)। ਇਹ ਪੋਸਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿਖਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਤਸਵੀਰ ਕਿੱਥੇ ਖਿੱਚੀ ਗਈ ਸੀ, ਇਹ ਜਾਣਕਾਰੀ ਹਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। | 4 तस्वीरें तक (JPEG, PNG या WebP, हर एक अधिक से अधिक 3 MB)। ये पोस्ट मंज़ूर होने के बाद ही दिखाई जाती हैं। तस्वीर कहाँ खींची गई थी, यह जानकारी हटा दी जाती है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Add a photo | ਤਸਵੀਰ ਜੋੜੋ | तस्वीर जोड़ें |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Add another photo | ਇੱਕ ਹੋਰ ਤਸਵੀਰ ਜੋੜੋ | एक और तस्वीर जोड़ें |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Remove photo | ਤਸਵੀਰ ਹਟਾਓ | तस्वीर हटाएँ |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Remove photo {n} | ਤਸਵੀਰ {n} ਹਟਾਓ | तस्वीर {n} हटाएँ |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Photo {n} | ਤਸਵੀਰ {n} | तस्वीर {n} |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Adding the photo… | ਤਸਵੀਰ ਜੋੜੀ ਜਾ ਰਹੀ ਹੈ… | तस्वीर जोड़ी जा रही है… |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Choose a JPEG, PNG or WebP picture. | JPEG, PNG ਜਾਂ WebP ਤਸਵੀਰ ਚੁਣੋ। | JPEG, PNG या WebP तस्वीर चुनें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Photos can be JPEG, PNG or WebP pictures. | ਤਸਵੀਰਾਂ JPEG, PNG ਜਾਂ WebP ਹੋ ਸਕਦੀਆਂ ਹਨ। | तस्वीरें JPEG, PNG या WebP हो सकती हैं। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | That photo is larger than 3 MB. Choose a smaller one. | ਉਹ ਤਸਵੀਰ 3 MB ਤੋਂ ਵੱਡੀ ਹੈ। ਛੋਟੀ ਤਸਵੀਰ ਚੁਣੋ। | वह तस्वीर 3 MB से बड़ी है। छोटी तस्वीर चुनें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The photo could not be added. Please check your connection and try again. | ਤਸਵੀਰ ਜੋੜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | तस्वीर जोड़ी नहीं जा सकी। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Sangat Saathi needs your permission to choose a photo. You can allow it in your phone settings. | ਤਸਵੀਰ ਚੁਣਨ ਲਈ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਤੁਹਾਡੀ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ। ਤੁਸੀਂ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇ ਸਕਦੇ ਹੋ। | तस्वीर चुनने के लिए संगत साथी को आपकी अनुमति चाहिए। आप फ़ोन की सेटिंग्स में अनुमति दे सकते हैं। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | You can add at most {max} photos. | ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਤਸਵੀਰਾਂ ਜੋੜ ਸਕਦੇ ਹੋ। | आप अधिक से अधिक {max} तस्वीरें जोड़ सकते हैं। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | You have added a lot of photos in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਤਸਵੀਰਾਂ ਜੋੜੀਆਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपने थोड़े समय में बहुत तस्वीरें जोड़ी हैं। कृपया थोड़ी देर बाद फिर कोशिश करें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This photo is waiting for approval. | ਇਹ ਤਸਵੀਰ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ। | यह तस्वीर मंज़ूरी के इंतज़ार में है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Video link (optional) | ਵੀਡੀਓ ਲਿੰਕ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | वीडियो लिंक (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | A YouTube or Vimeo link. It opens inside the app. | YouTube ਜਾਂ Vimeo ਦਾ ਲਿੰਕ। ਇਹ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦਾ ਹੈ। | YouTube या Vimeo का लिंक। यह ऐप के अंदर ही खुलता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Choose what you want to post. | ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਕੀ ਪੋਸਟ ਕਰਨਾ ਹੈ। | चुनें कि आपको क्या पोस्ट करना है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write at least 2 characters, for example Carpool. | ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰ ਲਿਖੋ, ਜਿਵੇਂ ਸਾਂਝੀ ਗੱਡੀ। | कम से कम 2 अक्षर लिखें, जैसे साझा गाड़ी। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Type what you want to post, for example Carpool. | ਲਿਖੋ ਕਿ ਤੁਸੀਂ ਕੀ ਪੋਸਟ ਕਰਨਾ ਹੈ, ਜਿਵੇਂ ਸਾਂਝੀ ਗੱਡੀ। | लिखें कि आपको क्या पोस्ट करना है, जैसे साझा गाड़ी। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The title needs at least {min} characters. | ਸਿਰਲੇਖ ਵਿੱਚ ਘੱਟੋ-ਘੱਟ {min} ਅੱਖਰ ਚਾਹੀਦੇ ਹਨ। | शीर्षक में कम से कम {min} अक्षर चाहिए। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write a title. | ਸਿਰਲੇਖ ਲਿਖੋ। | शीर्षक लिखें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The title can be at most {max} characters. | ਸਿਰਲੇਖ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | शीर्षक अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Say a little more: at least {min} characters. | ਥੋੜ੍ਹਾ ਹੋਰ ਦੱਸੋ: ਘੱਟੋ-ਘੱਟ {min} ਅੱਖਰ। | थोड़ा और बताएँ: कम से कम {min} अक्षर। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write a description. | ਵੇਰਵਾ ਲਿਖੋ। | विवरण लिखें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The description can be at most {max} characters. | ਵੇਰਵਾ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | विवरण अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write your first name, or choose to post without a name. | ਆਪਣਾ ਪਹਿਲਾ ਨਾਮ ਲਿਖੋ, ਜਾਂ ਬਿਨਾਂ ਨਾਮ ਪੋਸਟ ਕਰਨਾ ਚੁਣੋ। | अपना पहला नाम लिखें, या बिना नाम पोस्ट करना चुनें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your first name needs at least 2 characters. | ਤੁਹਾਡੇ ਪਹਿਲੇ ਨਾਮ ਵਿੱਚ ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰ ਚਾਹੀਦੇ ਹਨ। | आपके पहले नाम में कम से कम 2 अक्षर चाहिए। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your first name can be at most {max} characters. | ਤੁਹਾਡਾ ਪਹਿਲਾ ਨਾਮ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | आपका पहला नाम अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write your first name only: letters, with no spaces, digits or symbols. Or choose to post without a name. | ਸਿਰਫ਼ ਆਪਣਾ ਪਹਿਲਾ ਨਾਮ ਲਿਖੋ: ਅੱਖਰ, ਬਿਨਾਂ ਖ਼ਾਲੀ ਥਾਂ, ਅੰਕਾਂ ਜਾਂ ਚਿੰਨ੍ਹਾਂ ਦੇ। ਜਾਂ ਬਿਨਾਂ ਨਾਮ ਪੋਸਟ ਕਰਨਾ ਚੁਣੋ। | केवल अपना पहला नाम लिखें: अक्षर, बिना खाली जगह, अंक या चिह्नों के। या बिना नाम पोस्ट करना चुनें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Please leave phone numbers and email addresses out of an ardas request. Anyone using Kirat can read it. | ਕਿਰਪਾ ਕਰਕੇ ਅਰਦਾਸ ਦੀ ਬੇਨਤੀ ਵਿੱਚ ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਈਮੇਲ ਪਤੇ ਨਾ ਲਿਖੋ। ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਸ ਨੂੰ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। | कृपया अरदास की विनती में फ़ोन नंबर और ईमेल पते न लिखें। किरत इस्तेमाल करने वाला हर कोई इसे पढ़ सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Please tick the box to agree that this request, and your first name if you gave it, can be seen by anyone using Kirat. | ਕਿਰਪਾ ਕਰਕੇ ਖ਼ਾਨੇ ਤੇ ਨਿਸ਼ਾਨ ਲਾ ਕੇ ਸਹਿਮਤੀ ਦਿਓ ਕਿ ਇਹ ਬੇਨਤੀ, ਅਤੇ ਜੇ ਤੁਸੀਂ ਲਿਖਿਆ ਹੈ ਤਾਂ ਤੁਹਾਡਾ ਪਹਿਲਾ ਨਾਮ, ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਵੇਖ ਸਕਦਾ ਹੈ। | कृपया खाने पर निशान लगाकर सहमति दें कि यह विनती, और यदि आपने लिखा है तो आपका पहला नाम, किरत इस्तेमाल करने वाला हर कोई देख सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Choose a category. | ਸ਼੍ਰੇਣੀ ਚੁਣੋ। | श्रेणी चुनें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The category can be at most {max} characters. | ਸ਼੍ਰੇਣੀ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦੀ ਹੋ ਸਕਦੀ ਹੈ। | श्रेणी अधिक से अधिक {max} अक्षरों की हो सकती है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write only the name of the category, with no phone number or email address. | ਸਿਰਫ਼ ਸ਼੍ਰੇਣੀ ਦਾ ਨਾਮ ਲਿਖੋ, ਬਿਨਾਂ ਫ਼ੋਨ ਨੰਬਰ ਜਾਂ ਈਮੇਲ ਪਤੇ ਦੇ। | केवल श्रेणी का नाम लिखें, बिना फ़ोन नंबर या ईमेल पते के। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Paste a YouTube or Vimeo link, for example https://www.youtube.com/watch?v=... Or leave it empty. | YouTube ਜਾਂ Vimeo ਦਾ ਲਿੰਕ ਪਾਓ, ਜਿਵੇਂ https://www.youtube.com/watch?v=... ਜਾਂ ਇਸ ਨੂੰ ਖ਼ਾਲੀ ਛੱਡੋ। | YouTube या Vimeo का लिंक डालें, जैसे https://www.youtube.com/watch?v=... या इसे खाली छोड़ें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The venue needs at least 3 characters. | ਸਥਾਨ ਵਿੱਚ ਘੱਟੋ-ਘੱਟ 3 ਅੱਖਰ ਚਾਹੀਦੇ ਹਨ। | जगह के नाम में कम से कम 3 अक्षर चाहिए। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write the venue. | ਸਥਾਨ ਲਿਖੋ। | आयोजन की जगह लिखें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The venue can be at most {max} characters. | ਸਥਾਨ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | जगह का नाम अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write the date as year-month-day, for example 2027-01-15. | ਤਾਰੀਖ਼ ਸਾਲ-ਮਹੀਨਾ-ਦਿਨ ਲਿਖੋ, ਜਿਵੇਂ 2027-01-15। | तारीख़ साल-महीना-दिन लिखें, जैसे 2027-01-15। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | That date has already passed. | ਉਹ ਤਾਰੀਖ਼ ਲੰਘ ਚੁੱਕੀ ਹੈ। | वह तारीख़ बीत चुकी है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The date can be at most {max} days ahead. | ਤਾਰੀਖ਼ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਦਿਨ ਅੱਗੇ ਦੀ ਹੋ ਸਕਦੀ ਹੈ। | तारीख़ अधिक से अधिक {max} दिन आगे की हो सकती है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write the time as hours:minutes on a 24-hour clock, for example 18:30, or leave it empty. | ਸਮਾਂ 24 ਘੰਟੇ ਵਾਲੀ ਘੜੀ ਅਨੁਸਾਰ ਘੰਟੇ:ਮਿੰਟ ਲਿਖੋ, ਜਿਵੇਂ 18:30, ਜਾਂ ਖ਼ਾਲੀ ਛੱਡੋ। | समय 24 घंटे वाली घड़ी के अनुसार घंटे:मिनट लिखें, जैसे 18:30, या खाली छोड़ें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write the city. | ਸ਼ਹਿਰ ਲਿਖੋ। | शहर लिखें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The city can be at most {max} characters. | ਸ਼ਹਿਰ ਦਾ ਨਾਮ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | शहर का नाम अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write the country. | ਦੇਸ਼ ਲਿਖੋ। | देश लिखें। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The country can be at most {max} characters. | ਦੇਸ਼ ਦਾ ਨਾਮ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | देश का नाम अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The name can be at most {max} characters. | ਨਾਮ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | नाम अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The phone number can be at most {max} characters. | ਫ਼ੋਨ ਨੰਬਰ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | फ़ोन नंबर अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The WhatsApp number can be at most {max} characters. | WhatsApp ਨੰਬਰ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | WhatsApp नंबर अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The phone number should be a phone number with 7 to 15 digits, for example +1 604 555 0123. | ਫ਼ੋਨ ਨੰਬਰ 7 ਤੋਂ 15 ਅੰਕਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਵੇਂ +1 604 555 0123। | फ़ोन नंबर 7 से 15 अंकों का होना चाहिए, जैसे +1 604 555 0123। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The WhatsApp number should be a phone number with 7 to 15 digits, for example +1 604 555 0123. | WhatsApp ਨੰਬਰ 7 ਤੋਂ 15 ਅੰਕਾਂ ਦਾ ਫ਼ੋਨ ਨੰਬਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਵੇਂ +1 604 555 0123। | WhatsApp नंबर 7 से 15 अंकों का फ़ोन नंबर होना चाहिए, जैसे +1 604 555 0123। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The email address can be at most {max} characters. | ਈਮੇਲ ਪਤਾ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। | ईमेल पता अधिक से अधिक {max} अक्षरों का हो सकता है। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | That email address does not look right. It should be like name@example.com. | ਉਹ ਈਮੇਲ ਪਤਾ ਠੀਕ ਨਹੀਂ ਲੱਗਦਾ। ਇਹ name@example.com ਵਰਗਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। | वह ईमेल पता ठीक नहीं लगता। यह name@example.com जैसा होना चाहिए। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Give at least one way to reach you: a phone number, a WhatsApp number or an email address. | ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਦਾ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਤਰੀਕਾ ਲਿਖੋ: ਫ਼ੋਨ ਨੰਬਰ, WhatsApp ਨੰਬਰ ਜਾਂ ਈਮੇਲ ਪਤਾ। | आपसे संपर्क का कम से कम एक तरीका लिखें: फ़ोन नंबर, WhatsApp नंबर या ईमेल पता। |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Please tick the box to agree that anyone using Kirat can see your contact details. | ਕਿਰਪਾ ਕਰਕੇ ਖ਼ਾਨੇ ਤੇ ਨਿਸ਼ਾਨ ਲਾ ਕੇ ਸਹਿਮਤੀ ਦਿਓ ਕਿ ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਤੁਹਾਡੇ ਸੰਪਰਕ ਵੇਰਵੇ ਵੇਖ ਸਕਦਾ ਹੈ। | कृपया खाने पर निशान लगाकर सहमति दें कि किरत इस्तेमाल करने वाला हर कोई आपके संपर्क विवरण देख सकता है। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | My posts | ਮੇਰੀਆਂ ਪੋਸਟਾਂ | मेरी पोस्ट |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Posts sent from this phone. You can change or delete them here. A changed post is read again before it is shown. | ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜੀਆਂ ਪੋਸਟਾਂ। ਤੁਸੀਂ ਇੱਥੇ ਇਨ੍ਹਾਂ ਨੂੰ ਬਦਲ ਜਾਂ ਮਿਟਾ ਸਕਦੇ ਹੋ। ਬਦਲੀ ਹੋਈ ਪੋਸਟ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਦੁਬਾਰਾ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ। | इस फ़ोन से भेजी गई पोस्ट। आप यहाँ इन्हें बदल या मिटा सकते हैं। बदली हुई पोस्ट दिखाने से पहले फिर पढ़ी जाती है। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Posts you send from this phone show here, so you can change or delete them later. | ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜੀਆਂ ਤੁਹਾਡੀਆਂ ਪੋਸਟਾਂ ਇੱਥੇ ਦਿਸਦੀਆਂ ਹਨ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਇਨ੍ਹਾਂ ਨੂੰ ਬਦਲ ਜਾਂ ਮਿਟਾ ਸਕੋ। | इस फ़ोन से भेजी गई आपकी पोस्ट यहाँ दिखती हैं, ताकि आप बाद में इन्हें बदल या मिटा सकें। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Loading your posts… | ਤੁਹਾਡੀਆਂ ਪੋਸਟਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ… | आपकी पोस्ट लोड हो रही हैं… |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Your posts could not be loaded. Please check your connection and try again. | ਤੁਹਾਡੀਆਂ ਪੋਸਟਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपकी पोस्ट लोड नहीं हो सकीं। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | You have opened or changed your posts many times in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਆਪਣੀਆਂ ਪੋਸਟਾਂ ਕਈ ਵਾਰ ਖੋਲ੍ਹੀਆਂ ਜਾਂ ਬਦਲੀਆਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपने थोड़े समय में अपनी पोस्ट कई बार खोली या बदली हैं। कृपया थोड़ी देर बाद फिर कोशिश करें। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | This phone keeps a private key for each post you send. If you remove the app or clear its data, you can no longer change or delete those posts here; use Report on the post to ask for it to be taken down. | ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਭੇਜੀ ਹਰ ਪੋਸਟ ਲਈ ਇੱਕ ਨਿੱਜੀ ਕੁੰਜੀ ਰੱਖਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਇਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਤੁਸੀਂ ਉਹ ਪੋਸਟਾਂ ਇੱਥੇ ਬਦਲ ਜਾਂ ਮਿਟਾ ਨਹੀਂ ਸਕੋਗੇ; ਪੋਸਟ ਹਟਵਾਉਣ ਲਈ ਉਸ ਉੱਤੇ "ਇਸ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਰੋ" ਵਰਤੋ। | यह फ़ोन आपकी भेजी हर पोस्ट के लिए एक निजी कुंजी रखता है। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो आप वे पोस्ट यहाँ बदल या मिटा नहीं सकेंगे; पोस्ट हटवाने के लिए उस पर "इस पोस्ट की रिपोर्ट करें" इस्तेमाल करें। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Waiting for approval | ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ | मंज़ूरी के इंतज़ार में |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Public | ਸਭ ਨੂੰ ਦਿਸਦੀ ਹੈ | सबको दिखती है |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Ended | ਖ਼ਤਮ ਹੋ ਗਈ | समाप्त हो गई |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Not approved | ਮਨਜ਼ੂਰ ਨਹੀਂ ਹੋਈ | मंज़ूर नहीं हुई |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | No longer on Kirat | ਹੁਣ ਕਿਰਤ ਉੱਤੇ ਨਹੀਂ ਹੈ | अब किरत पर नहीं है |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | It is read by a person before it is shown. | ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਨੂੰ ਇੱਕ ਵਿਅਕਤੀ ਪੜ੍ਹਦਾ ਹੈ। | दिखाने से पहले इसे एक व्यक्ति पढ़ता है। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Anyone using Kirat can see it. | ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਸ ਨੂੰ ਵੇਖ ਸਕਦਾ ਹੈ। | किरत इस्तेमाल करने वाला हर कोई इसे देख सकता है। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | It is no longer shown. Change it to send it again for approval. | ਇਹ ਹੁਣ ਨਹੀਂ ਦਿਖਾਈ ਜਾਂਦੀ। ਦੁਬਾਰਾ ਮਨਜ਼ੂਰੀ ਲਈ ਭੇਜਣ ਵਾਸਤੇ ਇਸ ਨੂੰ ਬਦਲੋ। | यह अब नहीं दिखाई जाती। फिर मंज़ूरी के लिए भेजने हेतु इसे बदलें। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | It was not approved, so it is not shown. You can change it and send it again. | ਇਹ ਮਨਜ਼ੂਰ ਨਹੀਂ ਹੋਈ, ਇਸ ਲਈ ਦਿਖਾਈ ਨਹੀਂ ਜਾਂਦੀ। ਤੁਸੀਂ ਇਸ ਨੂੰ ਬਦਲ ਕੇ ਦੁਬਾਰਾ ਭੇਜ ਸਕਦੇ ਹੋ। | यह मंज़ूर नहीं हुई, इसलिए दिखाई नहीं जाती। आप इसे बदलकर फिर भेज सकते हैं। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | It has been deleted or has ended long ago. | ਇਹ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਹੈ ਜਾਂ ਬਹੁਤ ਪਹਿਲਾਂ ਖ਼ਤਮ ਹੋ ਚੁੱਕੀ ਹੈ। | यह मिटा दी गई है या बहुत पहले समाप्त हो चुकी है। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Remove from this list | ਇਸ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾਓ | इस सूची से हटाएँ |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Delete this post for good? This cannot be undone. | ਕੀ ਇਹ ਪੋਸਟ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਉਣੀ ਹੈ? ਇਸ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦਾ ਜਾ ਸਕਦਾ। | क्या यह पोस्ट हमेशा के लिए मिटानी है? इसे वापस नहीं लाया जा सकता। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Yes, delete it | ਹਾਂ, ਮਿਟਾਓ | हाँ, मिटाएँ |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Deleting… | ਮਿਟਾ ਰਹੇ ਹਾਂ… | मिटा रहे हैं… |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | Your post has been deleted. | ਤੁਹਾਡੀ ਪੋਸਟ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਹੈ। | आपकी पोस्ट मिटा दी गई है। |
+| app/kirat/mine.tsx (Kirat: My posts) (NEW DRAFT) | The post could not be deleted. Please check your connection and try again. | ਪੋਸਟ ਮਿਟਾਈ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | पोस्ट मिटाई नहीं जा सकी। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | You have opened a lot of posts in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਪੋਸਟਾਂ ਖੋਲ੍ਹੀਆਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपने थोड़े समय में बहुत पोस्ट खोली हैं। कृपया थोड़ी देर बाद फिर कोशिश करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | This post is not there any more. It may have ended or been taken down. | ਇਹ ਪੋਸਟ ਹੁਣ ਨਹੀਂ ਹੈ। ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਖ਼ਤਮ ਹੋ ਗਈ ਹੋਵੇ ਜਾਂ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੋਵੇ। | यह पोस्ट अब नहीं है। हो सकता है यह समाप्त हो गई हो या हटा दी गई हो। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Sangat Saathi does not open your phone, WhatsApp or email app. Copy the detail and use it there. | ਸੰਗਤ ਸਾਥੀ ਤੁਹਾਡੀ ਫ਼ੋਨ, WhatsApp ਜਾਂ ਈਮੇਲ ਐਪ ਨਹੀਂ ਖੋਲ੍ਹਦਾ। ਵੇਰਵਾ ਕਾਪੀ ਕਰੋ ਅਤੇ ਉੱਥੇ ਵਰਤੋ। | संगत साथी आपका फ़ोन, WhatsApp या ईमेल ऐप नहीं खोलता। विवरण कॉपी करें और वहाँ इस्तेमाल करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Back to Kirat | ਕਿਰਤ ਤੇ ਵਾਪਸ | किरत पर वापस |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Email | ਈਮੇਲ | ईमेल |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Copy number to call | ਕਾਲ ਕਰਨ ਲਈ ਨੰਬਰ ਕਾਪੀ ਕਰੋ | कॉल करने के लिए नंबर कॉपी करें |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Copy WhatsApp number | WhatsApp ਨੰਬਰ ਕਾਪੀ ਕਰੋ | WhatsApp नंबर कॉपी करें |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Copy email address | ਈਮੇਲ ਪਤਾ ਕਾਪੀ ਕਰੋ | ईमेल पता कॉपी करें |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | The phone number is copied. Paste it in your phone app to call. | ਫ਼ੋਨ ਨੰਬਰ ਕਾਪੀ ਹੋ ਗਿਆ। ਕਾਲ ਕਰਨ ਲਈ ਇਸ ਨੂੰ ਆਪਣੀ ਫ਼ੋਨ ਐਪ ਵਿੱਚ ਪੇਸਟ ਕਰੋ। | फ़ोन नंबर कॉपी हो गया। कॉल करने के लिए इसे अपने फ़ोन ऐप में पेस्ट करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | The WhatsApp number is copied. Paste it in WhatsApp to message. | WhatsApp ਨੰਬਰ ਕਾਪੀ ਹੋ ਗਿਆ। ਸੁਨੇਹਾ ਭੇਜਣ ਲਈ ਇਸ ਨੂੰ WhatsApp ਵਿੱਚ ਪੇਸਟ ਕਰੋ। | WhatsApp नंबर कॉपी हो गया। संदेश भेजने के लिए इसे WhatsApp में पेस्ट करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | The email address is copied. Paste it in your email app. | ਈਮੇਲ ਪਤਾ ਕਾਪੀ ਹੋ ਗਿਆ। ਇਸ ਨੂੰ ਆਪਣੀ ਈਮੇਲ ਐਪ ਵਿੱਚ ਪੇਸਟ ਕਰੋ। | ईमेल पता कॉपी हो गया। इसे अपने ईमेल ऐप में पेस्ट करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Shared from Kirat in Sangat Saathi | ਸੰਗਤ ਸਾਥੀ ਦੇ ਕਿਰਤ ਭਾਗ ਤੋਂ ਸਾਂਝਾ ਕੀਤਾ | संगत साथी के किरत भाग से साझा किया |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Report this post | ਇਸ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਰੋ | इस पोस्ट की रिपोर्ट करें |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Why are you reporting this post? | ਤੁਸੀਂ ਇਸ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਿਉਂ ਕਰ ਰਹੇ ਹੋ? | आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं? |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Add a note (optional) | ਕੁਝ ਲਿਖੋ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | कुछ लिखें (वैकल्पिक) |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Send report | ਰਿਪੋਰਟ ਭੇਜੋ | रिपोर्ट भेजें |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Thank you. Your report has been sent and will be looked at. | ਧੰਨਵਾਦ। ਤੁਹਾਡੀ ਰਿਪੋਰਟ ਭੇਜ ਦਿੱਤੀ ਗਈ ਹੈ ਅਤੇ ਵੇਖੀ ਜਾਵੇਗੀ। | धन्यवाद। आपकी रिपोर्ट भेज दी गई है और देखी जाएगी। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | The report could not be sent. Please check your connection and try again. | ਰਿਪੋਰਟ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | रिपोर्ट भेजी नहीं जा सकी। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Choose why you are reporting this post. | ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਇਸ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਿਉਂ ਕਰ ਰਹੇ ਹੋ। | चुनें कि आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | You have sent a lot of reports in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਰਿਪੋਰਟਾਂ ਭੇਜੀਆਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपने थोड़े समय में बहुत रिपोर्ट भेजी हैं। कृपया थोड़ी देर बाद फिर कोशिश करें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Sangat Saathi does not check the people or businesses here. Meet in a public place, and never send money before you are sure. | ਸੰਗਤ ਸਾਥੀ ਇੱਥੇ ਦੇ ਲੋਕਾਂ ਜਾਂ ਕਾਰੋਬਾਰਾਂ ਦੀ ਜਾਂਚ ਨਹੀਂ ਕਰਦਾ। ਜਨਤਕ ਥਾਂ ਤੇ ਮਿਲੋ, ਅਤੇ ਪੂਰਾ ਯਕੀਨ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਕਦੇ ਪੈਸੇ ਨਾ ਭੇਜੋ। | संगत साथी यहाँ के लोगों या कारोबारों की जाँच नहीं करता। सार्वजनिक जगह पर मिलें, और पूरा यक़ीन होने से पहले कभी पैसे न भेजें। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | It could not be copied. You can select the text above and copy it yourself. | ਇਹ ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਤੁਸੀਂ ਉੱਪਰਲੀ ਲਿਖਤ ਚੁਣ ਕੇ ਆਪ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ। | यह कॉपी नहीं हो सका। आप ऊपर का लेख चुनकर ख़ुद कॉपी कर सकते हैं। |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Video | ਵੀਡੀਓ | वीडियो |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Watch the video | ਵੀਡੀਓ ਵੇਖੋ | वीडियो देखें |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Copy video link | ਵੀਡੀਓ ਲਿੰਕ ਕਾਪੀ ਕਰੋ | वीडियो लिंक कॉपी करें |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | The video link is copied. | ਵੀਡੀਓ ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ। | वीडियो लिंक कॉपी हो गया। |
 
 ## Listening screens: drafts for a native reader (517)
 
@@ -2226,7 +2526,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:503 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:511 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (204)
+## B. English written straight into a screen, with no Punjabi or Hindi (174)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -2258,9 +2558,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/shabad.tsx:227 | label | Speed: ${SPEED_NAMES[p.speed]} |
 | app/sggs.tsx:44 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:38 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
-| src/pothi/PlayAlong.tsx:94 | label | Recording |
-| src/pothi/PlayAlong.tsx:96 | label | ${artistName(x.artist)} · ${x.title}${x.attached ? '' : |
-| src/pothi/PlayAlong.tsx:107 | label | ${artistName(x.artist)} · ${x.title} |
+| src/pothi/PlayAlong.tsx:96 | label | Recording |
+| src/pothi/PlayAlong.tsx:98 | label | ${artistName(x.artist)} · ${x.title}${x.attached ? '' : |
+| src/pothi/PlayAlong.tsx:109 | label | ${artistName(x.artist)} · ${x.title} |
 | src/Reader.tsx:93 | text | Promise |
 | src/Reader.tsx:662 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
@@ -2301,7 +2601,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:84 | text | What went well |
 | src/harmonium/tutor/screens.tsx:86 | text | What to work on |
 
-### Listen, Library and Sing (30)
+### Listen, Library and Sing (28)
 
 | Where | Kind | English |
 |---|---|---|
@@ -2325,8 +2625,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:290 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:109 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/library/ReaderAudio.tsx:221 | label | ${artistName(x.artist)} · ${x.title} |
-| src/listen/EmbedCard.tsx:71 | title | Try again |
-| src/listen/EmbedCard.tsx:87 | label | ${station.title}: official player |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
 | src/listen/NowPlaying.tsx:115 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
 | src/listen/NowPlaying.tsx:255 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
@@ -2336,7 +2634,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (97)
+### Other screens (92)
 
 | Where | Kind | English |
 |---|---|---|
@@ -2383,10 +2681,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:21 | detail | India and Pakistan: history, search and map |
 | app/history.tsx:22 | label | Sikh terms and meanings |
 | app/history.tsx:22 | detail | Searchable, in three languages |
-| app/kirat/[id].tsx:46 | title | Kirat |
-| app/kirat/[id].tsx:52 | action | Back to Kirat |
-| app/kirat/[id].tsx:133 | title | Cancel |
-| app/kirat/index.tsx:98 | title | Kirat |
 | app/names.tsx:30 | title | Baby names |
 | app/news.tsx:185 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/sakhi/[id].tsx:61 | title | Sakhi |
@@ -2417,8 +2711,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/gurdwaras/PlaceCard.tsx:177 | text | OpenStreetMap contributors |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
 | src/keyboard/LangSwitcher.tsx:17 | accessibilityLabel | Keypad language |
-| src/kirat/Picker.tsx:51 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:105 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:55 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:109 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/EmbedView.tsx:27 | accessibilityLabel | Show ${useAlt ? 'the first player' : e.alt.label} |
 | src/links/Viewer.tsx:108 | accessibilityLabel | ${source}: page |
 | src/links/Viewer.web.tsx:81 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
@@ -2430,7 +2724,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/page/LazyPage.tsx:15 | text | Promise |
 | src/pageaudio/Recordings.tsx:95 | title | ${words('playAll', lang)} (${items.length}) |
 | src/pageaudio/Recordings.tsx:102 | title | ${words('recordings', lang)} · ${audio.length} |
-| src/pageaudio/Recordings.tsx:110 | accessibilityLabel | ${playing(key) ? 'Pause' : 'Play'} ${t.title}${detail ? |
 | src/pageaudio/Recordings.tsx:127 | title | ${words('videos', lang)} · ${videos.length} |
 | src/pageaudio/Recordings.tsx:159 | title | ${words('more', lang)} · ${a.folders.length} |
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
@@ -2438,34 +2731,11 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/store.tsx:33 | text | Partial |
 | src/ui.tsx:197 | accessibilityLabel | Loading |
 
-### Voice Tutor (26)
+### Voice Tutor (3)
 
 | Where | Kind | English |
 |---|---|---|
 | app/affirmations/voice.tsx:45 | label | ${minusLabel}: ${label} |
 | app/affirmations/voice.tsx:47 | label | ${plusLabel}: ${label} |
 | app/affirmations/voice.tsx:206 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
-| app/voice.tsx:21 | body | The Voice Tutor is not switched on in this version of the app. |
-| app/voice.tsx:21 | title | Voice Tutor |
-| app/voice.tsx:27 | title | Voice Tutor |
-| app/voice.tsx:29 | text | The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi, and shows the same words on screen with the sentence being spoken lit up. |
-| app/voice.tsx:40 | text | The voice follows the app language until you choose one here. For Punjabi it is Hindi, the nearest voice. |
-| app/voice.tsx:43 | label | Normal |
-| app/voice.tsx:44 | label | Slow |
-| app/voice.tsx:49 | text | Turn on the Voice Tutor above to hear a test line. |
-| app/voice.tsx:51 | text | Free and on the phone: it uses the phone's own text-to-speech voice. Nothing is downloaded, recorded, stored or sent to a server. |
-| app/voice.tsx:52 | text | Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher. |
-| app/voice.tsx:53 | text | Gurmukhi letter names and Sa Re Ga Ma are said by the Hindi voice from their Hindi spelling, so they are close but not exact. Real Punjabi sounds come only from recordings by a Punjabi speaker (Hear it), when they are added. |
-| src/voice/components.tsx:40 | accessibilityLabel | Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English. |
-| src/voice/components.tsx:53 | label | Repeat |
-| src/voice/components.tsx:53 | accessibilityLabel | Read it again from the start |
-| src/voice/components.tsx:54 | label | Slow |
-| src/voice/components.tsx:56 | label | Auto-read |
-| src/voice/components.tsx:58 | label | Settings |
-| src/voice/components.tsx:58 | accessibilityLabel | Voice Tutor settings: language and more |
-| src/voice/components.tsx:59 | label | Off |
-| src/voice/components.tsx:59 | accessibilityLabel | Turn off the Voice Tutor |
-| src/voice/components.tsx:98 | title | Use Indian English |
-| src/voice/components.tsx:120 | label | Hear it: ${clip.gurmukhi} |
-| src/voice/components.tsx:120 | accessibilityLabel | Hear it, recorded by a Punjabi speaker: ${clip.say} |
 

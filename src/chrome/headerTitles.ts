@@ -25,8 +25,7 @@ export const HEADER_REUSED: Words = {
 export const HEADER_NEW: Words = {
   'Sangat Saathi': { pa: 'ਸੰਗਤ ਸਾਥੀ', hi: 'संगत साथी' }, // the app's name, as in 'Ask Sangat Saathi'
   'Sangat leaderboard': { pa: 'ਸੰਗਤ ਦੀ ਅੰਕ-ਸੂਚੀ', hi: 'संगत की अंक-सूची' },
-  'Post to Kirat': { pa: 'ਕਿਰਤ ਵਿੱਚ ਪਾਓ', hi: 'किरत में डालें' },
-  'My posts': { pa: 'ਮੇਰੀਆਂ ਪੋਸਟਾਂ', hi: 'मेरी पोस्ट' },
+  // Post to Kirat and My posts: now in src/chrome/pageStrings.ts (same words; Kirat's screens use them too), taken from strings.ts.
   // Photo Gallery: now in src/chrome/pageStrings.ts (same words; the screen uses them too), so taken from src/chrome/strings.ts.
   // Sangrand: now in src/chrome/strings.ts (same words), so taken from there.
   // 'Personalities and martyrs', 'About Sikhism', 'Record the letters' and 'Find your level' were drafted here first; the same

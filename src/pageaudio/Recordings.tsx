@@ -107,7 +107,7 @@ function List({ a, title }: { a: Answer; title: string }) {
               const detail = detailOf(t);
               return (
                 <Pressable key={t.audio} onPress={() => playAt(t)} accessibilityRole="button"
-                  accessibilityLabel={`${playing(key) ? 'Pause' : 'Play'} ${t.title}${detail ? `. ${detail}` : ''}`} accessibilityState={{ selected: now }} aria-selected={now}
+                  accessibilityLabel={detail ? ct(playing(key) ? 'Pause {title}. {detail}' : 'Play {title}. {detail}', { title: t.title, detail }) : ct(playing(key) ? 'Pause {title}' : 'Play {title}', { title: t.title })} accessibilityState={{ selected: now }} aria-selected={now}
                   style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                   <View style={{ flex: 1 }}>
                     <Text style={[typo('label', t.title), { color: th.ink, fontSize: 16 }]}>{t.title}</Text>
