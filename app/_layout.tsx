@@ -41,7 +41,7 @@ import { installCsp } from '@/links/csp';
 import { menuShown, normalOrientation, pageFrame } from '@/layout';
 import { SideNav } from '@/chrome/SideNav';
 import { useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
-import { chromeFace } from '@/chrome/strings';
+import { chromeFace } from '@/chrome/face';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
@@ -280,9 +280,9 @@ export default function Root() {
       <ContentProvider>
         {ready ? (
           <>
-            <HideSplash />
             <DisplayProvider>
               <OnboardingProvider>
+                <HideSplash />
                 <ReminderEngine />
                 <ListenProvider>
                   <LinksBridge />

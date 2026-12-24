@@ -5,7 +5,7 @@ import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { Button, SwitchRow, type, useTheme } from '@/ui';
 import { TimePicker } from '@/TimePicker';
 import { useApp } from '@/store';
-import { chromeText } from '@/chrome/strings';
+import { chromeText } from '@/words/words';
 import { formatTime, useReminders, type Reminders } from '@/notifications';
 import { askPermission, currentPermission } from '@/calendar/remindStore';
 import { reminderWords } from '@/calendar/remindStrings';

@@ -4,7 +4,7 @@
 // Rows the dashboard sets to open the official page (the starter Radio and Kirtan lists: SikhNet, SGPC, Amritvela Trust)
 // are never played here: they are links (linkItems) that open the source's own page or player, with credit.
 import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
-import { sameTr, type Tr } from './words.ts';
+import { sameTr, type Tr } from './say.ts';
 
 // 'library' tracks, 'vyakhya' katha and the 'sehaj' paath play like kirtan recordings (seekable, resumable); only radio
 // is live. 'hukamnama' (the day's shabad and its katha) and 'sangrand' have their own pages (src/listen/home.ts).

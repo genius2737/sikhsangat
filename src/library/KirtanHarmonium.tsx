@@ -19,7 +19,7 @@ import { SA_OPTIONS, midiOf } from '@/harmonium/logic';
 import { logAlong } from './alongLog';
 import { stepVolume } from './singing';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { LISTEN_IN_CONTEXT } from '@/listen/words';
+import { listenInContext } from '@/words/words';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -73,7 +73,7 @@ export default function KirtanHarmonium({ trackId }: { trackId: string }) {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
-  const harmonium = lang === 'en' ? 'Harmonium' : LISTEN_IN_CONTEXT.Harmonium[lang];
+  const harmonium = listenInContext(lang, 'Harmonium');
   const [on, setOn] = useState(false);
   const lesson = useShabads().lessons.find((l) => l.track === trackId) ?? null;
   return (

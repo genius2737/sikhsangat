@@ -3,7 +3,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, typo, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';

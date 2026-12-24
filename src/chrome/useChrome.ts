@@ -3,9 +3,8 @@
 import { useCallback, useMemo } from 'react';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
-import { chromeText } from './strings';
-import { headerTitle } from './headerTitles';
-import { saidIn, wordsIn, type Part } from './said';
+import { chromeText, headerTitle, saidIn, wordsIn } from '@/words/words';
+import type { Part } from './said';
 
 // The language the words are in now: English while the switch is off. For dates and for words from other tables.
 export function useChromeLang() {

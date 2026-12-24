@@ -6,7 +6,7 @@ import { MIN_TOUCH, typo, useTheme, radius } from '@/ui';
 import { forTrack, weekSummary } from './practiceLog';
 import { clearPractice, usePracticeLog } from './practiceLogStore';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
-import { trEntry, trWeek } from '@/listen/words';
+import { trEntry, trWeek } from '@/listen/say';
 
 export default function KirtanLog({ trackId }: { trackId: string }) {
   const t = useTheme();

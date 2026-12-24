@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { ARDAS, NITNEM } from '@/data/nitnem';
-import { routineText } from './routineStrings';
+import { routineText } from '@/words/words';
 import type { Step } from './routine';
 
 export type RoutineT = (en: string, values?: Record<string, string | number>) => string;

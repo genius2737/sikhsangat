@@ -25,7 +25,7 @@ import {
   BELLOWS_WORDS, COUNT_IN, judge, nextTarget, pressKey, results, type Results, type Session, type Verdict,
 } from './engine';
 import { useHarmSay } from '../useSay';
-import { noteWord, sayTutor } from './say';
+import { noteWord, sayTutor } from '@/words/words';
 import { allPassed, currentLevel, LEVELS, levelById, levelOpen, practiceRound, recordPractice, recordTry, startLevel, type Level } from './lessons';
 import { useTutorProgress } from './store';
 import { greet, levelReason, nextPlan, rememberRound, roundFeedback, teacherOn, weakFor, type Plan, type RoundFeedback } from './teacher';

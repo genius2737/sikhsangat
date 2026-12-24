@@ -2,7 +2,7 @@
 // recording that knows its length. The full player (NowPlaying) already has its own pair. Same step and words as there.
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { MIN_TOUCH, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';

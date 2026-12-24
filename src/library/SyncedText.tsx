@@ -4,7 +4,7 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { fonts, GURMUKHI_LINE, type, typo, useMotionOff, useTheme } from '@/ui';
-import { trKaraokeCredit } from '@/listen/words';
+import { trKaraokeCredit } from '@/listen/say';
 import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';

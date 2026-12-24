@@ -6,7 +6,7 @@ import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trCount } from '@/listen/words';
+import { trCount } from '@/listen/say';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { searchReady, useTracks } from '@/library/hooks';

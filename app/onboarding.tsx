@@ -11,6 +11,7 @@ import { ReminderStep } from '@/onboarding/ReminderStep';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { EasySwitch } from '@/easy/EasySwitch';
 import { useOnboarding } from '@/onboarding/store';
+import { LangNote } from '@/onboarding/LangNote';
 import { LANGS, LANG_NAMES, STEPS, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
 import { joinClosingMarks } from '@/reader/closing';
 import { markNoteSeen } from '@/sggsState';
@@ -37,6 +38,7 @@ function Language() {
           {saved.lang === l ? <Icon name="checkmark" size={22} color={th.icon} /> : null}
         </Pressable>
       ))}
+      <LangNote />
     </View>
   );
 }

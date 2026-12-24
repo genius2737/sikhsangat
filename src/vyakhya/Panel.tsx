@@ -7,7 +7,7 @@
 // Every item names its speaker and source. Nothing plays until a button is pressed.
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, Row, type, typo, useTheme, radius, raised, Pill } from '@/ui';
 import { Tabs } from '@/listen/page';

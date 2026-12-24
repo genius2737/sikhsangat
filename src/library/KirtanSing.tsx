@@ -15,7 +15,7 @@ import {
 } from 'expo-audio';
 import { MIN_TOUCH, typo, useTheme, radius } from '@/ui';
 import { useChrome, useSaid } from '@/chrome/useChrome';
-import { trTakeFeedback } from '@/listen/words';
+import { trTakeFeedback } from '@/listen/say';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
 import { clock, type KirtanTimings } from './kirtansync';
