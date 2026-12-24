@@ -61,6 +61,5 @@ export function overlayState(i: { os: 'android' | 'ios' | 'web'; hasNative: bool
   if (!i.granted) return 'needPermission';
   return 'ok';
 }
-// While kirtan or radio plays in the app, or a reader is the last thing opened, the same "over reading and audio" choice
-// the in-app layer follows decides: off by default, so nothing is drawn then.
-export const mayDrawOver = (prefs: Pick<Prefs, 'overReader'>, appAudioPlaying: boolean) => prefs.overReader || !appAudioPlaying;
+// While kirtan, radio or a recording plays in the app, nothing is drawn over other apps either. No choice changes that.
+export const mayDrawOver = (appAudioPlaying: boolean) => !appAudioPlaying;

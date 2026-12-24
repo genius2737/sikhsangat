@@ -26,3 +26,6 @@ export function mergeContent<T extends Bundle>(bundled: T, raw: unknown): T {
   out.version = typeof raw.version === 'number' && Number.isFinite(raw.version) ? raw.version : bundled.version;
   return out as T;
 }
+
+// Whether an answer (or its saved copy) lacks one of these lists: the app's own starter copy is then needed for it.
+export const needsStarter = (raw: unknown, lists: readonly string[]): boolean => !isObj(raw) || lists.some((k) => !Array.isArray(raw[k]));

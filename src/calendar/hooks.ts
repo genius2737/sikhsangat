@@ -4,6 +4,8 @@ import { AppState, Platform } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { cancel, ensurePermission, permissionHelp, scheduleOnce } from '@/notifications';
+import { reminderLang } from './remindStore';
+import { reminderWords } from './remindStrings';
 import { type CalEvent, nextReminder, reminderId, reminderText, toEvents } from './logic';
 
 // ---- Events ----
@@ -104,7 +106,7 @@ async function sync(events: CalEvent[], featureOn: boolean) {
   const now = new Date();
   const byId = new Map(events.map((e) => [e.id, e]));
   // Skip when nothing that affects a schedule changed (content refreshes every few minutes).
-  const sig = JSON.stringify([featureOn, now.toDateString(), ids.map((id) => { const e = byId.get(id); return e ? [id, e.date, e.title, e.category] : id; })]);
+  const sig = JSON.stringify([featureOn, reminderLang(), now.toDateString(), ids.map((id) => { const e = byId.get(id); return e ? [id, e.date, e.title, e.category] : id; })]);
   if (sig === lastSync) return;
   lastSync = sig;
   for (const id of ids) {
@@ -112,7 +114,7 @@ async function sync(events: CalEvent[], featureOn: boolean) {
     if (!e) { await cancel(reminderId(id)); continue; }
     if (!ids.includes(id)) continue; // switched off while this loop was running
     const next = featureOn ? nextReminder(e, now) : null;
-    if (next) await scheduleOnce({ id: reminderId(id), ...reminderText(e), date: next.at, url: '/calendar' });
+    if (next) await scheduleOnce({ id: reminderId(id), ...reminderText(e, reminderLang(), reminderWords(reminderLang())), date: next.at, url: '/calendar' });
     else await cancel(reminderId(id));
   }
   setIds(ids.filter((id) => byId.has(id))); // re-read: a switch may have changed during the loop
@@ -150,7 +152,7 @@ export function useEventReminders() {
     if (Platform.OS === 'web') return { on: false, message: permissionHelp() };
     const next = nextReminder(e, new Date());
     if (!next) return { on: false, message: 'It is too late for a reminder: there is no 8 AM the day before left for this date.' };
-    const ok = await scheduleOnce({ id, ...reminderText(e), date: next.at, url: '/calendar', ask: true });
+    const ok = await scheduleOnce({ id, ...reminderText(e, reminderLang(), reminderWords(reminderLang())), date: next.at, url: '/calendar', ask: true });
     if (!ok) {
       const p = await ensurePermission(false);
       return { on: false, message: p === 'granted' ? 'The reminder could not be set. Please try again.' : permissionHelp() };

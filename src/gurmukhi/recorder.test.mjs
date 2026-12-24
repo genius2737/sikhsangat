@@ -86,14 +86,14 @@ test('the order of voices: recording, Punjabi voice, Hindi voice, nothing', () =
 });
 test('every course word and letter with no tonal sound has a Hindi reading', () => {
   const items = JSON.parse(readFileSync(new URL('../../backend/gurmukhi-sound-items.json', import.meta.url), 'utf8'));
-  const missed = items.filter((i) => !/[ਘਝਢਧਭ]|੍ਹ/.test(i.text) && !toDevanagari(i.text));
+  const missed = items.filter((i) => i.kind !== 'gurbani' && !/[ਘਝਢਧਭ]|੍ਹ/.test(i.text) && !toDevanagari(i.text));
   assert.deepEqual(missed.map((i) => i.text), []);
 });
 test('the switch, the screen and the server agree', () => {
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
   assert.match(read('src/content.tsx'), /feat_gurmukhi_record: 'on'/);
   assert.match(read('backend/server.js').match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_gurmukhi_record'/);
-  const screen = read('app/learn/record.tsx');
+  const screen = read('src/learn/pages/record.tsx');
   assert.match(screen, /on\('gurmukhi_record'\)/);
   assert.match(screen, /consent/, 'nothing is sent before the recorder agrees');
   assert.doesNotMatch(read('src/gurmukhi/SoundParts.tsx'), /sendTake|recordApi/, "the tutor's own recordings are never sent");

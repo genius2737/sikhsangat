@@ -4,17 +4,21 @@ import React from 'react';
 import { View } from 'react-native';
 import { Redirect, router, Stack, usePathname } from 'expo-router';
 import { Button, column, Screen, P } from '@/ui';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { wayText } from '@/page/wayOnText';
 
 export default function NotFound() {
   const path = usePathname();
+  const ct = useChrome();
+  const lang = useChromeLang();
   if (/^\/.+\/index\/?$/.test(path)) return <Redirect href={path.replace(/\/index\/?$/, '') as never} />;
   return (
     <>
-      <Stack.Screen options={{ title: 'Page not found' }} />
+      <Stack.Screen options={{ title: ct('Page not found') }} />
       <Screen top>
         <View style={[column, { gap: 16 }]}>
-          <P>This page could not be found. It may have moved, or the address may have a typing mistake.</P>
-          <Button title="Go to Home" icon="home" onPress={() => router.replace('/')} />
+          <P>{ct('This page could not be found. It may have moved, or the address may have a typing mistake.')}</P>
+          <Button title={wayText('home', lang)} icon="home" onPress={() => router.replace('/')} />
         </View>
       </Screen>
     </>

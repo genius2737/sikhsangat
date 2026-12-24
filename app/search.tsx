@@ -12,6 +12,7 @@ import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH, column } from '@/ui';
 import { StateNote } from '@/page/parts';
+import { useUndo } from '@/page/Undo';
 import { useContent } from '@/content';
 import { BANIS, useLocalIndex, useOnlineSearch, useSearchHistory } from '@/search/hooks';
 import {
@@ -41,6 +42,7 @@ export default function SearchScreen() {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [focused, setFocused] = useState(false);
   const getIndex = useLocalIndex();
+  const undo = useUndo(tr(S.undo, lang)); // Clear all is one tap
   const query = text.trim();
   // feat_search_scopes: everywhere ('all') or one section; a section's search button arrives with its own chosen.
   const scopes = useScopesOn();
@@ -213,8 +215,9 @@ export default function SearchScreen() {
                 </ListGroup>
               </>
             ) : null}
+            {undo.bar}
             {h.history.recent.length || h.history.opened.length ? (
-              <View style={{ alignItems: 'flex-start', marginTop: 4 }}><Pill label={tr(S.clearAll, lang)} icon="trash-outline" onPress={h.clear} /></View>
+              <View style={{ alignItems: 'flex-start', marginTop: 4 }}><Pill label={tr(S.clearAll, lang)} icon="trash-outline" onPress={() => undo.offer(tr(S.cleared, lang), h.clear())} /></View>
             ) : <Text style={[typo('small', tr(S.noHistory, lang)), { color: th.sub, marginTop: 8 }]}>{tr(S.noHistory, lang)}</Text>}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 20, alignItems: 'flex-start' }}>
               <View style={{ marginTop: 2 }}><Icon name="lock-closed-outline" size={16} color={th.sub} /></View>

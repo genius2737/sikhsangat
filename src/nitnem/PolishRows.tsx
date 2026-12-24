@@ -22,7 +22,7 @@ export function NitnemHero({ title, count, total, onStart }: { title: string; co
 
 // `title` is left out when the Gurmukhi name is the only one wanted (Punjabi). `when` (Morning, Evening, Night, already
 // in the app language) is spoken after the name, as on the Nitnem tiles.
-export function NitnemRow({ n, gurmukhi, title, when, status, progress, onPress }: { n: number; gurmukhi?: string; title?: string; when?: string; status: string; progress: number; onPress: () => void }) {
+export function NitnemRow({ n, gurmukhi, title, when, status, done, progress, onPress }: { n: number; gurmukhi?: string; title?: string; when?: string; status: string; done?: boolean; progress: number; onPress: () => void }) {
   const t = useTheme();
   const ct = useChrome();
   return (
@@ -40,7 +40,9 @@ export function NitnemRow({ n, gurmukhi, title, when, status, progress, onPress 
         {title ? <Text style={[typo('body', title), { color: t.sub }]}>{title}</Text> : null}
         {progress > 0 ? <View style={{ marginTop: 4 }}><ProgressBar value={progress} /></View> : null}
       </View>
-      <Text style={[typo('label', status || ct('Read')), { color: t.ink }]}>{status || ct('Read')}</Text>
+      {/* "Open", never "Read": on a bani not read yet that looked like "already read" (M5). A tick marks a read one. */}
+      {done ? <Icon name="checkmark-circle" size={18} color={t.icon} /> : null}
+      <Text style={[typo('label', status || ct('Open')), { color: t.ink }]}>{status || ct('Open')}</Text>
       <Icon name="chevron-forward" size={18} color={t.sub} />
     </Pressable>
   );

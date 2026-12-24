@@ -17,6 +17,16 @@ export const LISTEN_IN_CONTEXT: Record<string, { pa: string; hi: string }> = {
 };
 
 export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
+  // Where Continue listening leads for a katha, dhadi, speech or SikhNet recording (src/listen/continueTarget.ts)
+  'its own page': { pa: 'ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ', hi: 'इसका अपना पेज' },
+  // A row that keeps failing, and a live station off the air (src/listen/unavailable.ts, EmbedCard.tsx)
+  'Not available now': { pa: 'ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ', hi: 'अभी उपलब्ध नहीं' },
+  'This station is not live right now. It is offered again in an hour.': { pa: 'ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਲਾਈਵ ਨਹੀਂ ਹੈ। ਇੱਕ ਘੰਟੇ ਬਾਅਦ ਇਹ ਫਿਰ ਦਿਖਾਇਆ ਜਾਵੇਗਾ।', hi: 'यह स्टेशन अभी लाइव नहीं है। एक घंटे बाद यह फिर दिखाया जाएगा।' },
+  // The player card's More (src/listen/NowPlaying.tsx)
+  'Less': { pa: 'ਘੱਟ', hi: 'कम' },
+  'More player controls': { pa: 'ਪਲੇਅਰ ਦੇ ਹੋਰ ਕੰਟਰੋਲ', hi: 'प्लेयर के और नियंत्रण' },
+  'Fewer player controls': { pa: 'ਪਲੇਅਰ ਦੇ ਘੱਟ ਕੰਟਰੋਲ', hi: 'प्लेयर के कम नियंत्रण' },
+  'Open the page it came from': { pa: 'ਉਹ ਪੰਨਾ ਖੋਲ੍ਹੋ ਜਿੱਥੋਂ ਇਹ ਚਲਾਇਆ', hi: 'वह पेज खोलें जहाँ से यह चलाया' },
   // The Listen tab (app/(tabs)/listen.tsx) and the words of the player rows (src/listen/logic.ts)
   "Couldn't play": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ', hi: 'चल नहीं सका' },
   'Connecting…': { pa: 'ਜੁੜ ਰਿਹਾ ਹੈ…', hi: 'जुड़ रहा है…' },
@@ -187,6 +197,9 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Queue ({total})': { pa: 'ਸੂਚੀ ({total})', hi: 'सूची ({total})' },
   'Play next track': { pa: 'ਅਗਲਾ ਟ੍ਰੈਕ ਚਲਾਓ', hi: 'अगला ट्रैक चलाएँ' },
   'When this ends': { pa: 'ਜਦੋਂ ਇਹ ਖ਼ਤਮ ਹੋਵੇ', hi: 'जब यह समाप्त हो' },
+  'Katha recordings': { pa: 'ਕਥਾ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'कथा की रिकॉर्डिंग' },
+  'Show all {n} parts': { pa: 'ਸਾਰੇ {n} ਭਾਗ ਦਿਖਾਓ', hi: 'सभी {n} भाग दिखाएँ' },
+  'Parts listed here: {n}. The source may have more.': { pa: 'ਇੱਥੇ ਦਿੱਤੇ ਭਾਗ: {n}। ਸਰੋਤ ਕੋਲ ਹੋਰ ਵੀ ਹੋ ਸਕਦੇ ਹਨ।', hi: 'यहाँ दिए गए भाग: {n}। स्रोत के पास और भी हो सकते हैं।' },
   'Play next': { pa: 'ਅਗਲਾ ਚਲਾਓ', hi: 'अगला चलाएँ' },
   'Repeat this': { pa: 'ਇਹੀ ਦੁਹਰਾਓ', hi: 'यही दोहराएँ' },
   'Repeat all': { pa: 'ਸਭ ਦੁਹਰਾਓ', hi: 'सब दोहराएँ' },

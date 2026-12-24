@@ -123,4 +123,21 @@ await test('allowing notifications on the next save schedules the reminders save
   const c = await S.saveDraft({ ...draft, title: 'One more' });
   assert.ok(n.scheduled.length > 0 && n.scheduled.every((x) => x.identifier.startsWith(`rem:${c.reminder.id}:`)));
 });
-console.log(`reminders store: ${passed}/10 tests passed`);
+// H12: the reminder is really scheduled on the phone, for a moment ahead, and stays yearly through syncWithEvents.
+await test('a calendar day with "Repeat every year": scheduled for each coming date, before and after the calendar is read', async () => {
+  const row = (y, m, d, id) => ({ id, title: 'A day', date: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, month: m, day: d, year: y, category: 'Gurpurab', gurmukhi: '', note: 'Date rule: 23 Poh of the Nanakshahi (2003) calendar.', checked: true, needsReview: false });
+  const events = [row(Y, 5, 10, 'd1'), row(Y + 1, 5, 11, 'd2')];
+  await S.syncWithEvents(events);
+  fake.reset();
+  const r = await S.saveDraft({ eventId: 'd1', title: 'A day', date: `${Y}-05-10`, yearly: true, hour: 8, minute: 0, leadDays: 1 });
+  assert.equal(r.ok, true); assert.equal(r.reminder.year, null);
+  const mine = () => n.scheduled.filter((x) => x.identifier.startsWith(`rem:${r.reminder.id}:`)).map((x) => x.trigger.date);
+  const want = [[Y, 4, 9], [Y + 1, 4, 10], [Y + 2, 4, 9]];
+  assert.deepEqual(mine().map((d) => [d.getFullYear(), d.getMonth(), d.getDate()]), want);
+  assert.ok(mine().every((d) => d.getTime() > Date.now()));
+  fake.reset();
+  await S.syncWithEvents(events);
+  assert.deepEqual(mine().map((d) => [d.getFullYear(), d.getMonth(), d.getDate()]), want, 'the yearly choice survives the calendar');
+  assert.equal(JSON.parse(store.get('sangat-saathi:reminders-fix:v1')).find((x) => x.id === r.reminder.id).year, null);
+});
+console.log(`reminders store: ${passed}/11 tests passed`);

@@ -5,6 +5,7 @@ import { Pressable, Text, View, type ColorValue } from 'react-native';
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { LANG_HINT, LANG_NAME, SWITCHER, SWITCH_LABEL, type Lang } from './logic';
+import { useChrome } from '@/chrome/useChrome';
 
 export const fontFor = (lang: Lang) => (lang === 'pa' ? fonts.gurmukhi : lang === 'hi' ? fonts.devanagari : fonts.medium);
 // The line height for a face from fontFor: Gurmukhi and Devanagari at least 1.9 times the size (docs/DESIGN-RULES.md),
@@ -12,9 +13,10 @@ export const fontFor = (lang: Lang) => (lang === 'pa' ? fonts.gurmukhi : lang ==
 export const lineFor = (font: string, size: number, latin: number) => (font === fonts.gurmukhi || font === fonts.devanagari ? GURMUKHI_LINE(size) : latin);
 
 export function LangSwitcher({ value, onChange }: { value: Lang; onChange: (l: Lang) => void }) {
+  const ct = useChrome();
   const t = useTheme();
   return (
-    <View testID="kb-switcher" accessibilityRole="radiogroup" accessibilityLabel="Keypad language" style={{ flexDirection: 'row', gap: 6 }}>
+    <View testID="kb-switcher" accessibilityRole="radiogroup" accessibilityLabel={ct('Keypad language')} style={{ flexDirection: 'row', gap: 6 }}>
       {SWITCHER.map((l) => {
         const on = l === value;
         return (

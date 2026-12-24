@@ -74,9 +74,11 @@ export function cleanAnswer(raw: unknown): Answer | null {
 // The player's list: the page's audio, in its order. Videos open their own player on this screen instead.
 export function playerItems(a: Answer, fallbackTitle = ''): ListenItem[] {
   const credit = `Source: ${siteLabel(a.site)}`;
+  // Open player and Continue listening come back to this page (src/listen/home.ts).
+  const home = `/view?url=${encodeURIComponent(a.url)}&title=${encodeURIComponent(a.title || fallbackTitle)}`;
   return a.tracks.filter((t) => t.kind === 'audio').map((t) => ({
     key: `page:${t.audio}`, id: t.audio, kind: 'kirtan', title: t.title, artist: t.artist, theme: t.album || a.title || fallbackTitle, note: '',
-    url: t.audio, license: '', page: t.page, credit,
+    url: t.audio, license: '', page: t.page, credit, home,
   }));
 }
 

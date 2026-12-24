@@ -5,8 +5,8 @@ import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmu
 import {
   AGE_GROUPS, EMPTY_STATE, GAMES, LAST_LEVEL, LEVELS, MASTERY_WINDOW, addDays, applyPlacement, buildOnTrack, checkBuild, checkMatch, checkPick,
   clusters, dueKeys, experience, feedback, gameRound, hintNote, notThisOne, isOpen, makeRound, mastery, meaningOf, nextBuildHint, normalize, parseState, pickHint,
-  placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
-  todaySummary, traceCheck, gamePool, addRound, parseRounds, ROUNDS_KEPT, scoreCount,
+  lessonsHere, placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
+  todaySummary, traceCheck, gamePool, addRound, pressPick, parseRounds, ROUNDS_KEPT, scoreCount, skipTracing, TRACING_LEVEL,
 } from './logic.ts';
 import { EASY_LETTERS } from '../data/gurmukhi.ts';
 import { makeRound as letterQuiz } from '../gurmukhi/quiz.ts';
@@ -288,6 +288,13 @@ test('bad saved data never crashes and falls back field by field', () => {
 });
 
 // ---------- placement ----------
+test('no round is made before its words are here: every Learn page behind GamesGate says Loading (H1)', () => {
+  assert.ok(lessonsHere(seed('learn_words'), seed('learn_sentences')));
+  for (const [w, s] of [[[], []], [seed('learn_words'), []], [[], seed('learn_sentences')], [undefined, undefined]]) assert.equal(lessonsHere(w, s), false);
+  assert.throws(() => placementQuestions({ ...data, words: [], sentences: [], passages: [] }, experience('adults'), seeded(11)), 'without the gate the page would stop');
+  const gate = readFileSync(new URL('./screens.tsx', import.meta.url), 'utf8');
+  assert.match(gate, /if \(lessonsHere\(content\.learn_words, content\.learn_sentences\)\) return <>\{children\}<\/>;/);
+});
 test('placement: two questions per level 1 to 6, starting at the first miss', () => {
   const q = placementQuestions(data, experience('adults'), seeded(11));
   assert.equal(q.length, 12);
@@ -360,6 +367,26 @@ test('finished rounds are kept, newest first, capped, and bad data is dropped', 
   assert.deepEqual(parseRounds(JSON.stringify(list)), list);
   assert.deepEqual(parseRounds('nope'), []);
   assert.deepEqual(parseRounds(JSON.stringify([{ name: 3 }, { name: 'x', right: -1, total: 1, day: T }, null])), []);
+});
+
+test('tracing never holds a learner back: skipping it opens Level 9 and nothing else (M29)', () => {
+  assert.equal(LEVELS[TRACING_LEVEL - 1].games[0], 'trace-it');
+  const at8 = { ...EMPTY_STATE, reached: 8 };
+  assert.equal(skipTracing(at8).reached, 9);
+  assert.deepEqual(skipTracing(at8).answers, {}, 'no answer is made up');
+  for (const reached of [1, 7, 9, 10]) assert.equal(skipTracing({ ...EMPTY_STATE, reached }).reached, reached);
+});
+test('no age group is promised pictures the games do not have (M29)', () => {
+  assert.ok(AGE_GROUPS.every((a) => !/picture/i.test(a.blurb)));
+});
+
+test('Match Pairs: pressing a chosen bubble again lets go of it, on both sides (L17)', () => {
+  assert.equal(pressPick(null, 'a'), 'a');
+  assert.equal(pressPick('a', 'b'), 'b');
+  assert.equal(pressPick('a', 'a'), null);
+  const src = readFileSync(new URL('./games.tsx', import.meta.url), 'utf8');
+  assert.match(src, /const l = pressPick\(pickL, p\.id\); setPickL\(l\); tryPair\(l, pickR\)/);
+  assert.match(src, /const r = pressPick\(pickR, p\.id\); setPickR\(r\); tryPair\(pickL, r\)/);
 });
 
 console.log(`${n} learn tests passed`);

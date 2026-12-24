@@ -80,6 +80,42 @@ export async function networkOrSaved<T>(
   throw r.e;
 }
 
+// The saved copy at once, and the network behind it (H4). For texts that do not change from day to day (a bani, a page of
+// a Granth): nobody waits on a weak signal for words that are already on the phone. `network` saves its own answer, so a
+// corrected text is there at the next open; a refresh that fails is no error, the saved copy stays. `refreshAfterMs`
+// leaves the phone free to draw the page first (a long bani is a few MB to read in); null: no refresh this time.
+export async function savedOrNetwork<T>(
+  network: () => Promise<T>,
+  saved: () => Promise<T | null | undefined>,
+  opts: { refreshAfterMs?: number | null } = {},
+): Promise<{ value: T; fromSaved: boolean }> {
+  const s = await saved().catch(() => null);
+  if (s == null) return { value: await network(), fromSaved: false };
+  const after = opts.refreshAfterMs === undefined ? REFRESH_AFTER_MS : opts.refreshAfterMs;
+  if (after !== null) setTimeout(() => { network().catch(() => {}); }, after);
+  return { value: s, fromSaved: true };
+}
+export const REFRESH_AFTER_MS = 4_000;
+
+// Each text is refreshed once while the app is open: reading Japji Sahib three times is one download, not three.
+export function oncePerRun() {
+  const done = new Set<string>();
+  return (key: string): number | null => { if (done.has(key)) return null; done.add(key); return REFRESH_AFTER_MS; };
+}
+
+// Saving the Nitnem banis before they are ever opened (H4): on Wi-Fi or a cable, never on mobile data. A browser that
+// does not say what it is on counts only when it reports a fast line and the person has not asked to save data.
+export type Net = { connected: boolean; type?: string; web?: { type?: string; effectiveType?: string; saveData?: boolean } | null };
+export function freeToSave(n: Net): boolean {
+  if (!n.connected) return false;
+  if (n.web !== undefined) {
+    const w = n.web;
+    if (!w || w.saveData) return false;
+    return w.type ? w.type === 'wifi' || w.type === 'ethernet' : w.effectiveType === '4g';
+  }
+  return n.type === 'WIFI' || n.type === 'ETHERNET';
+}
+
 // Why a list's ask failed: no connection or a time out ('offline'), or the server's own refusal or a bad answer ('error').
 export type Failure = 'offline' | 'error';
 export function failureOf(e: unknown): Failure {

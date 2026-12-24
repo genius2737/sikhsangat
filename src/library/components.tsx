@@ -7,12 +7,11 @@ import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
+import { useLines } from '@/display/lines';
 import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
 import { PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
-import NowPlaying from '@/listen/NowPlaying';
-import type { RagiPage } from '@/listen/useRagi';
 import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
 import { collectionOf } from '@/listen/queue';
@@ -24,6 +23,8 @@ import { router } from 'expo-router';
 import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { timingLabel } from './karaokeLabel';
 import { cleanName, splitPerformer } from '@/raginame/logic';
+import { useUnavailable } from '@/listen/useUnavailable';
+import { UNAVAILABLE_TEXT } from '@/listen/unavailable';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 import { openLink } from '@/links/open';
@@ -62,15 +63,18 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const ct = useChrome();
   const { item: current, phase, play, playList, toggle, stop } = useListen();
   const off = useOffline();
+  const unavailable = useUnavailable();
   const key = `library:${track.id}`;
   const isCurrent = current?.key === key;
   const active = isCurrent && phase !== 'paused' && phase !== 'error';
   const state = isCurrent ? (phase === 'error' ? ct('Not available') : ct(phaseLabel[phase])) : '';
   const file = off.fileFor(track.id);
+  // It keeps failing for listeners: said before the tap. A copy saved on this phone still plays.
+  const notNow = !isCurrent && !file && unavailable('library', track.id) ? ct(UNAVAILABLE_TEXT) : '';
   const busy = off.isBusy(track.id);
   const start = () => {
     if (isCurrent) return toggle();
-    // Kirtan albums shuffle on by default; Nitnem and Paths keep the passage order (src/listen/queue.ts).
+    // Every album plays on in its own order; shuffle is the listener’s choice (src/listen/queue.ts).
     if (queue && queue.length > 1) playList(queue.map((x) => toListenItem(x, off.fileFor(x.id))), index, { collection: collectionOf(track.heading) });
     else play(toListenItem(track, file));
   };
@@ -85,7 +89,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
     else if (phase === 'paused' || phase === 'error') toggle(); // toggle() restarts a failed track
     router.navigate(KARAOKE_SCREEN);
   };
-  const sub = [state, track.author ? ct('Bani: {author}', { author: track.author }) : '', file ? ct('Saved for offline') : off.hasFailed(track.id) ? ct("Couldn't save") : ''].filter(Boolean).join(' - ');
+  const sub = [state, notNow, track.author ? ct('Bani: {author}', { author: track.author }) : '', file ? ct('Saved for offline') : off.hasFailed(track.id) ? ct("Couldn't save") : ''].filter(Boolean).join(' - ');
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
   // feat_clean_names: one display name with the title kept, a bani in the artist field shown as its own line, never blank.
   const clean = on('clean_names');
@@ -93,27 +97,28 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const sung = clean ? splitPerformer(track.artist).sung : '';
   const { tt, flag } = useTitles();
   const shownTitle = tt('track', track.id, track.title);
+  const lines = useLines();
   const titleNote = flag('track', track.id, track.title);
-  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
+  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist, ct)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10 }}>
         <Pressable
           onPress={start}
           accessibilityRole="button"
-          accessibilityLabel={`${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? `, ${spoken}` : ''}`}
+          accessibilityLabel={`${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? `, ${spoken}` : ''}${notNow ? `, ${notNow}` : ''}`}
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
-          <Text numberOfLines={2} style={[typo('bodyStrong', shownTitle), { color: t.ink }]}>{shownTitle}</Text>
-          {titleNote ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{titleNote}</Text> : null}
+          <Text numberOfLines={lines(2)} style={[typo('bodyStrong', shownTitle), { color: t.ink }]}>{shownTitle}</Text>
+          {titleNote ? <Text numberOfLines={lines(1)} style={[type.small, { color: t.sub }]}>{titleNote}</Text> : null}
           {showArtist ? (
             // The singer's Gurmukhi name sits inside this line, so the whole line takes the Gurmukhi line height.
             track.artist
-              ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: track.artistGurmukhi || hasGurmukhi(who) ? GURMUKHI_LINE(14) : 20 }]}>{who}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
-              : <Text numberOfLines={1} style={[typo('small', clean ? cleanName('') : ct(UNKNOWN_ARTIST)), { color: t.sub }]}>{clean ? cleanName('') : ct(UNKNOWN_ARTIST)}</Text>
+              ? <Text numberOfLines={lines(1)} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: track.artistGurmukhi || hasGurmukhi(who) ? GURMUKHI_LINE(14) : 20 }]}>{who}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
+              : <Text numberOfLines={lines(1)} style={[typo('small', clean ? cleanName('') : ct(UNKNOWN_ARTIST)), { color: t.sub }]}>{clean ? cleanName('') : ct(UNKNOWN_ARTIST)}</Text>
           ) : null}
-          {sung ? <Text numberOfLines={1} style={[typo('small', sung), { color: t.sub }]}>{sung}</Text> : null}
-          {sub ? <Text numberOfLines={1} style={[typo('small', sub), { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
+          {sung ? <Text numberOfLines={lines(1)} style={[typo('small', sung), { color: t.sub }]}>{sung}</Text> : null}
+          {sub ? <Text numberOfLines={lines(1)} style={[typo('small', sub), { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
         </Pressable>
         <FavButton item={{ key: `track:${track.id}`, title: track.title, sub: track.artist || undefined }} />
         {off.supported ? (
@@ -201,15 +206,10 @@ export function PageFooter({ more, canLoadMore, loadMore, shown, total }: { more
   );
 }
 
-// Every Library screen: the player card while a library track is loaded, and a stop sign when the feature is off.
-export function LibraryHeader({ children, ragiPage }: { children?: React.ReactNode; ragiPage?: RagiPage }) {
-  const { item } = useListen();
-  return (
-    <View>
-      {item?.kind === 'library' ? <NowPlaying ragiPage={ragiPage} /> : null}
-      {children}
-    </View>
-  );
+// The top of every Library list. The player has its own page (app/player.tsx, critique M16): the small player at the
+// bottom opens it, so it no longer covers the Library.
+export function LibraryHeader({ children }: { children?: React.ReactNode }) {
+  return <View>{children}</View>;
 }
 // FlatList styling shared by the Library screens (page padding plus room for the mini player).
 export function useListStyle() {

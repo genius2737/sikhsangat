@@ -16,9 +16,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   // ---------- the home screen (app/harmonium/index.tsx) ----------
   'Learn Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ', hi: 'हारमोनियम सीखें' },
   'Who is learning?': { pa: 'ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ?', hi: 'कौन सीख रहा है?' },
-  'The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is saved on this phone only, shared with Learn Gurmukhi / Punjabi, and you can change it any time.': {
-    pa: 'ਸਬਕ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਹ ਕੁੰਜੀਆਂ ਅਤੇ ਲਿਖਤ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਨਾਲ ਸਾਂਝਾ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
-    hi: 'पाठ सबके लिए एक-जैसे हैं; यह कुंजियों और लिखावट का आकार, गति और संकेत बदलता है। यह केवल इसी फ़ोन में रखा जाता है, गुरमुखी / पंजाबी सीखें के साथ साझा है, और आप इसे कभी भी बदल सकते हैं।',
+  'The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is kept on this phone unless you save online, shared with Learn Gurmukhi / Punjabi, and you can change it any time.': {
+    pa: 'ਸਬਕ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਹ ਕੁੰਜੀਆਂ ਅਤੇ ਲਿਖਤ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦਾ ਹੈ। ਇਹ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ, ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਨਾਲ ਸਾਂਝਾ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
+    hi: 'पाठ सबके लिए एक-जैसे हैं; यह कुंजियों और लिखावट का आकार, गति और संकेत बदलता है। यह इसी फ़ोन में रहता है, जब तक आप ऑनलाइन न सहेजें, गुरमुखी / पंजाबी सीखें के साथ साझा है, और आप इसे कभी भी बदल सकते हैं।',
   },
   'From your first note toward kirtan': { pa: 'ਆਪਣੇ ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਕੀਰਤਨ ਵੱਲ', hi: 'अपने पहले सुर से कीर्तन की ओर' },
   'From your first note to simple tunes': { pa: 'ਆਪਣੇ ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਸੌਖੀਆਂ ਧੁਨਾਂ ਤੱਕ', hi: 'अपने पहले सुर से सरल धुनों तक' },
@@ -118,7 +118,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Less than a minute': { pa: 'ਇੱਕ ਮਿੰਟ ਤੋਂ ਘੱਟ', hi: 'एक मिनट से कम' },
   '{m} min': { pa: '{m} ਮਿੰਟ', hi: '{m} मिनट' },
   '{h} h {m} min': { pa: '{h} ਘੰਟੇ {m} ਮਿੰਟ', hi: '{h} घंटे {m} मिनट' },
-  'Kept on this phone only. The time counts while a harmonium screen is open.': { pa: 'ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। ਸਮਾਂ ਉਦੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਦੀ ਕੋਈ ਸਕਰੀਨ ਖੁੱਲ੍ਹੀ ਹੋਵੇ।', hi: 'केवल इसी फ़ोन में रखा जाता है। समय तब गिना जाता है जब हारमोनियम की कोई स्क्रीन खुली हो।' },
+  'Your time and best score are kept on this phone only. Your days of practice are too, unless you save online. The time counts while a harmonium screen is open.': { pa: 'ਤੁਹਾਡਾ ਸਮਾਂ ਅਤੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ। ਅਭਿਆਸ ਦੇ ਦਿਨ ਵੀ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ। ਸਮਾਂ ਉਦੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਦਾ ਕੋਈ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਵੇ।', hi: 'आपका समय और सबसे अच्छे अंक केवल इसी फ़ोन में रहते हैं। अभ्यास के दिन भी, जब तक आप ऑनलाइन न सहेजें। समय तब गिना जाता है जब हारमोनियम का कोई पन्ना खुला हो।' },
   'A tip for now': { pa: 'ਹੁਣ ਲਈ ਇੱਕ ਸੁਝਾਅ', hi: 'अभी के लिए एक सुझाव' },
   'More ways to practise': { pa: 'ਅਭਿਆਸ ਦੇ ਹੋਰ ਤਰੀਕੇ', hi: 'अभ्यास के और तरीके' },
   '30-day course': { pa: '30 ਦਿਨਾਂ ਦਾ ਕੋਰਸ', hi: '30 दिन का कोर्स' },

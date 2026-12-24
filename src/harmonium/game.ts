@@ -245,6 +245,9 @@ export function recordGame(s: GameState, pieceId: string, speed: Speed, sum: Sum
 // ---------- what can be played ----------
 // angs: the Ang (or Angs) of Sri Guru Granth Sahib Ji the shabad lines are on, as BaniDB gives them; empty for alankars.
 export type GameSource = { id: string; group: 'alankar' | 'shabad'; groupId: string; groupTitle: string; title: string; piece: Piece & { gur?: string[]; shabadId?: string }; keys: number[]; angs: number[] };
+// A shabad is played along, never scored: no points, no combo, no "missed", no best score and no result out of anything.
+// Gurbani is not a game to win (the same rule as src/learn/sacred.ts). The alankar patterns are scored as before.
+export const isScored = (g: Pick<GameSource, 'group'>): boolean => g.group !== 'shabad';
 // "Ang 600", or "Ang 600 to 601" for a shabad over two Angs; null when not known. The words are joined by the screen.
 export function angRange(angs: readonly number[]): { from: number; to: number } | null {
   const list = angs.filter((a) => Number.isInteger(a) && a >= 1 && a <= 1430);

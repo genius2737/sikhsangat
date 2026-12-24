@@ -104,8 +104,9 @@ Files in `DATA_DIR` (never committed): `accounts.json` (usernames, scrypt hashes
 code, each with its own random salt), `account-sessions.json` (SHA-256 of each sign-in token, with its expiry; tokens
 last 30 days, `ACCOUNT_SESSION_MS` changes it), and `progress/<id>.json` (the merged progress only).
 
-- Wrong passwords or codes: 5 for one username in 15 minutes lock it for 15 minutes (30 from one address, whatever
-  the name). 10 new accounts an hour from one address. An unknown username takes as long to refuse as a wrong password.
+- Wrong passwords or codes: 5 for one username from one address in 15 minutes make that address wait (30 from one address, whatever
+  the name), so a stranger's guesses do not lock the person out. Guesses for one name spread over many addresses stop at 50;
+  an address the person usually signs in from is not held back by that. 10 new accounts an hour from one address. An unknown username takes as long to refuse as a wrong password.
   The counters are kept in memory, so a server restart clears them.
 - The dashboard's **Accounts** page shows counts only. It never sees usernames, passwords, codes or progress.
 - Endpoints are listed at the top of `backend/accounts.js`.

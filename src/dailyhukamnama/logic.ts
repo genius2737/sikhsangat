@@ -1,10 +1,14 @@
-// Today's Hukamnama (feat_daily_hukamnama, off by default): pure helpers, no runtime imports, so
+// Today's Hukamnama (feat_daily_hukamnama, off by default): pure helpers, no React Native imports, so
 // `npm run test:daily-hukamnama` runs them under plain Node.
 //
 // The server (backend/dailyhukamnama.js) keeps one record per date: the text from BaniDB (Gurmukhi, transliteration,
 // English, Punjabi, Hindi), the Ang, and the Hukamnama Audio and Katha Audio links read from the SGPC page. The app
 // plays SGPC's own link (never a copy) with SGPC named, and shows the text alone when it fails. Lines light in time
 // when the day has line timings graded A or B (made on the owner's PC); otherwise Follow along at a reading pace.
+
+import { isHukamHeading } from '../names/logic.ts';
+import { networkOrSaved } from '../offline/load.ts';
+import { dateIn, type Parts } from '../chrome/dates.ts';
 
 export type Lang = 'pa' | 'en' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];
@@ -22,6 +26,9 @@ export const TEXT = {
   loadingAudio: { pa: 'ਆਡੀਓ ਆ ਰਿਹਾ ਹੈ…', en: 'Loading the audio…', hi: 'ऑडियो आ रहा है…' },
   audioFailed: { pa: 'ਆਡੀਓ ਨਹੀਂ ਚੱਲਿਆ। ਪਾਠ ਹੇਠਾਂ ਹੈ।', en: 'The audio could not play. The text is below.', hi: 'ऑडियो नहीं चला। पाठ नीचे है।' },
   noAudio: { pa: 'ਅੱਜ ਲਈ ਅਜੇ ਆਡੀਓ ਲਿੰਕ ਨਹੀਂ।', en: 'No audio link for this day yet.', hi: 'इस दिन का अभी ऑडियो लिंक नहीं।' },
+  // DRAFT, native check needed (24 Dec 2026): shown in place of Katha until its file is there (src/dailyhukamnama/audioReady.ts).
+  kathaLater: { pa: 'ਅੱਜ ਦੀ ਕਥਾ ਆਮ ਤੌਰ ’ਤੇ ਬਾਅਦ ਵਿੱਚ ਆਉਂਦੀ ਹੈ।', en: 'Today’s katha usually comes later.', hi: 'आज की कथा आम तौर पर बाद में आती है।' },
+  kathaMissing: { pa: 'ਇਸ ਦਿਨ ਦੀ ਕਥਾ ਨਹੀਂ ਮਿਲੀ।', en: 'The katha of this day was not found.', hi: 'इस दिन की कथा नहीं मिली।' },
   credit: { pa: 'ਆਡੀਓ: ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ (SGPC), ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ', en: 'Audio: SGPC, Sri Harmandir Sahib', hi: 'ऑडियो: एसजीपीसी, श्री हरिमंदर साहिब' },
   textCredit: { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਅਰਥ: BaniDB', en: 'Gurbani and translations: BaniDB', hi: 'गुरबाणी और अर्थ: BaniDB' },
   openSgpc: { pa: 'SGPC ਦਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', en: 'Open the SGPC page', hi: 'एसजीपीसी का पेज खोलें' },
@@ -38,6 +45,9 @@ export const TEXT = {
   wpm: { pa: 'ਸ਼ਬਦ ਪ੍ਰਤੀ ਮਿੰਟ', en: 'words a minute', hi: 'शब्द प्रति मिनट' },
   archive: { pa: 'ਪਿਛਲੇ ਹੁਕਮਨਾਮੇ', en: 'Earlier Hukamnamas', hi: 'पिछले हुकमनामे' },
   today: { pa: 'ਅੱਜ', en: 'Today', hi: 'आज' },
+  // DRAFT, native check needed (24 Dec 2026): the days the archive does not have.
+  gapDay: { pa: '{from}: ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ', en: '{from}: not saved', hi: '{from}: सहेजा नहीं गया' },
+  gapDays: { pa: '{from} ਤੋਂ {to}: ਸੰਭਾਲੇ ਨਹੀਂ ਗਏ', en: '{from} to {to}: not saved', hi: '{from} से {to}: सहेजे नहीं गए' },
   backToToday: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: "Back to today's", hi: 'आज का हुकमनामा' },
   offline: { pa: 'ਆਫ਼ਲਾਈਨ: ਆਖ਼ਰੀ ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ।', en: 'Offline: showing the last saved Hukamnama.', hi: 'ऑफ़लाइन: आख़िरी सहेजा हुकमनामा।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਸਵੇਰੇ 6 ਵਜੇ (ਭਾਰਤ) ਤੋਂ ਬਾਅਦ ਦੇਖੋ।', en: "Today's Hukamnama is not here yet. Look again after 6 am India time.", hi: 'आज का हुकमनामा अभी नहीं आया। सुबह 6 बजे (भारत) के बाद देखें।' },
@@ -92,13 +102,17 @@ export function isSgpcAudio(u: unknown): u is string {
   return host === 'sgpc.net' || host.endsWith('.sgpc.net');
 }
 
-// A heading line ("ਗੂਜਰੀ ਮਹਲਾ ੧ ॥", "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥") is shown smaller; it has no meaning line of its own.
-// Same rule as isHeading in scripts/kirtan-sync/kirtan-lines.cjs.
-const HEADING = /ਮਹਲਾ|ਮਃ|ਮਹਲੁ|ੴ|ਸਲੋਕੁ|ਸਲੋਕ|ਪਉੜੀ|ਛੰਤ|ਅਸਟਪਦੀਆ|ਦੁਪਦੇ|ਚਉਪਦੇ|ਘਰੁ|ਰਾਗੁ/;
-const VERSE_NO = /॥\s*[੦-੯]+\s*॥/;
-export function isHeading(gur: string): boolean {
-  const ws = gur.split(/\s+/).filter(Boolean);
-  return ws.length <= 7 && HEADING.test(gur) && !VERSE_NO.test(gur) && !gur.includes('ਰਹਾਉ');
+// A heading line ("ਗੂਜਰੀ ਮਹਲਾ ੧ ॥", "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥") is shown smaller; it has no meaning line of its own. BaniDB marks
+// one in two ways: a bani's lines carry `header` (0 is Gurbani), and a Hukamnama's heading is the line for which Prof.
+// Sahib Singh gives no Punjabi meaning (`meant` false) while the lines around it have theirs. A line with its own meaning
+// is Gurbani, whatever words it holds; one short Gurbani line with ਘਰੁ or ਸਲੋਕ in it used to be shown as a heading.
+// Where BaniDB leaves out a Gurbani line's meaning too, or the copy is older than these marks, the shape of the line
+// decides (isHukamHeading: a line that opens as a raag, mahalla or salok title does, checked against BaniDB's own marks).
+export { isHukamHeading as isHeading };
+export function headingFrom(l: { gurmukhi: string; header?: number | null; meant?: boolean | null }): boolean {
+  if (l.gurmukhi.startsWith('ੴ')) return true;
+  if (typeof l.header === 'number') return l.header !== 0;
+  return l.meant === true ? false : isHukamHeading(l.gurmukhi);
 }
 
 // The server's answer -> a day the screen can show, or null. Anything odd is dropped, so a damaged cache or a bad
@@ -110,7 +124,7 @@ export function cleanDay(raw: unknown): HukamDay | null {
     const gurmukhi = str(l?.gurmukhi, 1000), id = int(l?.id);
     if (!gurmukhi || id == null) return [];
     const translitHi = str(l?.translitHi);
-    return [{ id, ang: int(l?.ang), gurmukhi, heading: isHeading(gurmukhi), translit: str(l?.translit), translitHi: /[ऀ-ॿ]/.test(translitHi) ? translitHi : '',
+    return [{ id, ang: int(l?.ang), gurmukhi, heading: headingFrom({ gurmukhi, header: int(l?.header), meant: typeof l?.meant === 'boolean' ? l.meant : null }), translit: str(l?.translit), translitHi: /[ऀ-ॿ]/.test(translitHi) ? translitHi : '',
       english: str(l?.english), punjabi: str(l?.punjabi), hindi: str(l?.hindi) }];
   });
   if (!lines.length) return null;
@@ -136,6 +150,27 @@ export function cleanArchive(raw: unknown): ArchiveItem[] {
   }).sort((a: ArchiveItem, b: ArchiveItem) => (a.date < b.date ? 1 : -1));
 }
 
+// The page's title: today's Hukamnama by name, an earlier day by its date. Null means today's own title.
+export const titleDate = (shown: string | null | undefined, now = new Date()): string | null => (shown && isStale(shown, now) ? shown : null);
+
+// The archive with its holes said: the days between two saved ones that the server has no record of. A gap is told as
+// "not saved", so 5 December does not look like the day before 23 December. Newest first; nothing before the oldest day.
+export type ArchiveRow = { item: ArchiveItem } | { from: string; to: string; days: number };
+export function archiveRows(items: ArchiveItem[], today = indiaDate()): ArchiveRow[] {
+  const out: ArchiveRow[] = [];
+  const gap = (from: string, to: string) => {
+    const days = Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1;
+    if (days > 0) out.push({ from, to, days });
+  };
+  const next = (d: string) => new Date(Date.parse(d + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+  items.forEach((item, i) => {
+    // Above the newest saved day: up to yesterday, since today's may simply not be here yet.
+    gap(next(item.date), previousDate(i ? items[i - 1].date : today));
+    out.push({ item });
+  });
+  return out;
+}
+
 // What shows under each Gurmukhi line for the chosen language: a transliteration (English letters for English, Devanagari
 // for Hindi; Punjabi readers have the Gurmukhi) and the meaning. A language BaniDB has no meaning for falls back to English.
 export function aidsFor(l: HukamLine, lang: Lang): { translit: string; meaning: string; meaningLang: Lang } {
@@ -148,11 +183,16 @@ export function aidsFor(l: HukamLine, lang: Lang): { translit: string; meaning: 
   };
 }
 
-// "Wednesday, 25 November 2026" from 'YYYY-MM-DD', read as a calendar date (not shifted by the phone's time zone).
-export function dayLabel(date: string, locale?: string): string {
+// "Wednesday, 25 November 2026" from 'YYYY-MM-DD', in the locale's language (src/chrome/dates.ts); `parts` for less of it.
+export function dayLabel(date: string, locale?: string, parts: Parts = { weekday: true, year: true }): string {
   const [y, m, d] = date.split('-').map(Number);
-  try { return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+  try { return dateIn({ y, m, d }, locale, parts); }
   catch { return date; }
+}
+// The recording's name in the player and on Continue listening: "Hukamnama, 24 December, Ang 616" (critique M23).
+const RECORDING_NAME = { en: 'Hukamnama', pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' };
+export function recordingTitle(kind: 'hukamnama' | 'katha', day: { date: string; ang?: number | null }, lang: Lang, locale?: string): string {
+  return [kind === 'katha' ? TEXT.katha[lang] : '', RECORDING_NAME[lang], dayLabel(day.date, locale, {}), day.ang ? `${TEXT.ang[lang]} ${day.ang}` : ''].filter(Boolean).join(', ');
 }
 // The date in India now (the Hukamnama changes at Amritvela in Amritsar, not at the phone's midnight).
 export function indiaDate(now = new Date()): string {
@@ -189,6 +229,18 @@ export type Mode = 'timed' | 'rough' | 'follow';
 export const karaokeMode = (hasTimings: boolean, playingHukamnama: boolean, audioLength = 0): Mode =>
   playingHukamnama && hasTimings ? 'timed' : playingHukamnama && audioLength > 0 ? 'rough' : 'follow';
 
+// Where the page scrolls so the line being sung or followed sits in the middle of the screen, or null when it is there
+// already (its middle is in the middle third) or nothing has been measured. A line taller than the screen starts near the top.
+export const USER_SCROLL_PAUSE_MS = 5000; // a hand scroll is left alone this long, as in the shared reader (src/Reader.tsx)
+export function scrollForLine(line: { y: number; h: number } | undefined, view: { y: number; h: number; content: number }): number | null {
+  if (!line || !(view.h > 0)) return null;
+  const mid = line.y + line.h / 2 - view.y;
+  if (line.h < view.h && mid >= view.h / 3 && mid <= (view.h * 2) / 3) return null;
+  const want = line.h >= view.h * 0.8 ? line.y - view.h * 0.1 : line.y + line.h / 2 - view.h / 2;
+  const to = Math.round(Math.max(0, Math.min(want, view.content - view.h)));
+  return Math.abs(to - view.y) < 2 ? null : to;
+}
+
 // Saved choice (label and meaning language), checked: a bad value falls back to Punjabi.
 export function cleanPrefs(raw: unknown): { lang: Lang } {
   let r: any = raw;
@@ -198,16 +250,36 @@ export function cleanPrefs(raw: unknown): { lang: Lang } {
 
 // ---------- one Hukamnama for every screen (src/dailyhukamnama/current.ts) ----------
 // A day made from BaniDB's own /hukamnamas/today: the text only, no audio and no time of issue.
-export function dayFromVerses(m: { date: string | null; ang: number | null; verses: { id: string; gurmukhi: string; english: string; translit: string; ang?: number; punjabi?: string; hindi?: string; hindiTranslit?: string }[] }): HukamDay | null {
+export function dayFromVerses(m: { date: string | null; ang: number | null; verses: { id: string; header?: number; gurmukhi: string; english: string; translit: string; ang?: number; punjabi?: string; hindi?: string; hindiTranslit?: string }[] }): HukamDay | null {
   return cleanDay({
     date: m.date, ang: m.ang,
-    lines: m.verses.map((v) => ({ id: Number(v.id), ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
+    // The app's own mapper (src/api/banidb.ts) takes the Punjabi meaning from Prof. Sahib Singh alone, so it is the mark.
+    lines: m.verses.map((v) => ({ id: Number(v.id), header: v.header, meant: !!v.punjabi, ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
   });
 }
 // The newer of the server's record and BaniDB's. On the same day the server's wins: it has the audio and the time.
 export function pickCurrent<T extends { day: { date: string } }>(server: T | null, banidb: T | null): T | null {
   if (!server || !banidb) return server ?? banidb;
   return banidb.day.date > server.day.date ? banidb : server;
+}
+// The saved copy first, the network behind it. A saved copy that is still right (`good`: today's own Hukamnama, or the
+// very day asked for) is returned at once. An older one waits for the network a moment (SAVED_GRACE_MS, src/offline/load.ts),
+// so an earlier day does not flash up each morning, and is then shown with its own date. Either way the network's answer,
+// when it comes and says something else, goes to `onFresh`. With no saved copy the network's answer or error is returned.
+export async function savedFirst<T extends { day: unknown }>(
+  saved: () => Promise<T | null>, network: () => Promise<T>, opts: { good: (kept: T) => boolean; onFresh?: (fresh: T) => void; graceMs?: number },
+): Promise<T> {
+  const kept = await saved().catch(() => null);
+  const net = network();
+  if (!kept) return net;
+  const later = () => {
+    // After the caller has the saved copy in hand, never before it.
+    net.then((v) => { if (JSON.stringify(v.day) !== JSON.stringify(kept.day)) setTimeout(() => opts.onFresh?.(v), 0); }, () => {});
+    return kept;
+  };
+  if (opts.good(kept)) return later();
+  const r = await networkOrSaved(() => net, async () => kept, opts.graceMs == null ? {} : { graceMs: opts.graceMs });
+  return r.fromSaved ? later() : r.value;
 }
 // Older than today in India: shown with its date and said to be old, never as today's.
 export const isStale = (date: string, now = new Date()) => date < indiaDate(now);

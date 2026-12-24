@@ -16,7 +16,8 @@ not in git and not in the app package. The server plays them from one folder:
     SEHAJ_AUDIO_DIR=I:\Gurbani App Data\audio-library\sehaj-paath-mehnga-singh
 
 Without that variable it looks in `DATA_DIR/sehaj-audio`. `GET /api/sehaj/audio/<file name>` serves only the 143 names
-listed in the app's data, only reads them, and answers byte ranges so the player can seek (`backend/sehaj.js`). It is
+listed in the app's data (`GET /api/sehaj/tracks` says which of them are really in the folder; the app shows only those,
+so with an empty folder it says the recordings are not here yet), only reads them, and answers byte ranges so the player can seek (`backend/sehaj.js`). It is
 off (404) while `feat_sehaj` is off. The app plays it with its own player, so it needs `EXPO_PUBLIC_API_URL` (https for
 the website and phones); without a server an entry says "Playing needs the app server" and still opens its Angs.
 

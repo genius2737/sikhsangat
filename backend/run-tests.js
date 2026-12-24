@@ -6,6 +6,13 @@ const { spawnSync } = require('child_process');
 
 const COMMANDS = [
   "node adminprobe.test.js",
+  "node guard.test.js",
+  "node loadtest.test.js",
+  "node webstatic.test.js",
+  "node admindoor.test.js",
+  "node helpers.test.js",
+  "node admindash.test.js",
+  "node storepapers.test.js",
   "node backendsecurity.test.js",
   "node racewrites.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON structure.test.js",
@@ -31,6 +38,7 @@ const COMMANDS = [
   "node tvsync.test.js",
   "node tvgate.test.js",
   "node names.test.js",
+  "node shabadsearch.test.js",
   "node ragidisplay.test.js",
   "node adminedit.test.js",
   "node adminaudit.test.js",
@@ -129,14 +137,18 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/links/embed.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/links/webFrame.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/strings.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/said.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/headerTitles.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/audit/audit.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/api/banidb.test.mjs",
   "node ../scripts/dummy-audit.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/offline/load.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/offline/lazy.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/chips.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/reader/notfound.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/pages.test.mjs",
+  "node startersync.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/scopes.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/listFilter.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/onboarding/reminder.test.mjs",
@@ -147,14 +159,32 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/home/liveKirtan.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/review/panjTakht.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurus/cards.test.mjs",
-  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/locallibrary/logic.test.mjs"
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/locallibrary/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dailyquote/alone.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/privacy/policy.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/timeStep.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/notifications.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/alarm/schedule.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/affirmations/pages.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/affirmations/gurbani.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/display/lines.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/saved.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/storeSaved.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/favourites/savedShabads.test.mjs",
+  "node citygurdwaras.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../tv/tests/gurbani.test.mjs"
 ];
 
-for (const cmd of COMMANDS) {
-  const r = spawnSync(cmd, { shell: true, stdio: 'inherit', cwd: __dirname });
-  if (r.status !== 0) {
-    console.error('\nFAILED: ' + cmd);
-    process.exit(r.status || 1);
+// CI (scripts/ci/run-checks.mjs) reads this list too, and runs every line as a check of its own.
+module.exports = { COMMANDS };
+if (require.main === module) {
+  for (const cmd of COMMANDS) {
+    const r = spawnSync(cmd, { shell: true, stdio: 'inherit', cwd: __dirname });
+    if (r.status !== 0) {
+      console.error('\nFAILED: ' + cmd);
+      process.exit(r.status || 1);
+    }
   }
+  console.log('\nAll ' + COMMANDS.length + ' test commands passed.');
 }
-console.log('\nAll ' + COMMANDS.length + ' test commands passed.');

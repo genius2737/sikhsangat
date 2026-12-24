@@ -1,8 +1,9 @@
 // Tests for Easy mode (feat_easy_mode). Run: npm run test:easy (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EASY_MAX, EASY_TEXT, easyItems, easyText, greetingFor } from './logic.ts';
+import { EASY_CHOICE, EASY_MAX, EASY_TEXT, easyItems, easyText, greetingFor } from './logic.ts';
 import { chromeText } from '../chrome/strings.ts';
+import { cleanSettings, DEFAULT_SETTINGS } from '../settings.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 let n = 0;
@@ -49,11 +50,21 @@ test('every row has words in English, Punjabi and Hindi, and a heading', () => {
 test('no emoji in the words', () => {
   assert.ok(!/\p{Extended_Pictographic}/u.test(JSON.stringify(EASY_TEXT)));
 });
-test('the switch is off by default in the app, listed in the dashboard and in the check map; Home only swaps when it is on', () => {
+test('C1: Easy mode is the person\'s own choice, off until picked, whatever the server\'s switch says, with a way back', () => {
   assert.match(read('../content.tsx'), /feat_easy_mode: 'off'/);
   assert.match(read('../../backend/server.js'), /key: 'feat_easy_mode'/);
   assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_easy_mode'/);
-  assert.match(read('../../app/(tabs)/index.tsx'), /on\('easy_mode'\) \? <EasyHome \/> : <FullHome \/>/);
+  const home = read('../../app/(tabs)/index.tsx');
+  assert.match(home, /state\.settings\.easyMode \? <EasyHome \/> : <FullHome \/>/);
+  for (const f of ['../../app/(tabs)/index.tsx', '../display/DisplaySection.tsx', './EasyHome.tsx', './EasySwitch.tsx']) assert.doesNotMatch(read(f), /on\('easy_mode'\)/, f);
+  assert.equal(DEFAULT_SETTINGS.easyMode, false);
+  for (const v of [undefined, 'on', 1, null]) assert.equal(cleanSettings({ easyMode: v }).easyMode, false, String(v));
+  assert.equal(cleanSettings({ easyMode: true }).easyMode, true, 'the choice is kept');
+  assert.match(read('./EasySwitch.tsx'), /onChange=\{\(v\) => setSetting\('easyMode', v\)\}/);
+  assert.match(read('../../app/settings.tsx'), /<ListGroup><EasySwitch \/><\/ListGroup>/, 'in Settings');
+  assert.match(read('../../app/onboarding.tsx'), /<ListGroup><EasySwitch \/><\/ListGroup>/, 'and in the tour');
+  assert.match(read('./EasyHome.tsx'), /setSetting\('easyMode', false\)/, 'the full Home is one tap away on Easy Home itself');
+  for (const l of ['en', 'pa', 'hi']) assert.ok(EASY_CHOICE[l].title && EASY_CHOICE[l].detail && EASY_CHOICE[l].full, l);
 });
 test('the greeting follows the app language: Punjabi where strings.ts has it, English otherwise', () => {
   assert.deepEqual([5, 11, 12, 16, 17, 23].map(greetingFor), ['Good morning', 'Good morning', 'Good afternoon', 'Good afternoon', 'Good evening', 'Good evening']);

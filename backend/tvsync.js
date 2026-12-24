@@ -33,17 +33,8 @@ const CODE_WRITES = 60; // changes to one code per hour
 const IP_READS = 600; // list fetches from one address per hour (a TV refreshing now and then needs far fewer)
 const HOUR = 3600 * 1000;
 
-// Gurbani is never looped as affirmation text (same rule as the phone's Subliminal Affirmation, checked separately here).
-const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|ਸਤਿਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
-const ROMAN_MOOL_MANTAR = [
-  /\b(ik|ek|ikk)\s*o+a?n+g?\s*kaa?r\b/, /\bsat+i?\s*naa?mu?\b/, /\bkart[aā]a?\s*pur[ae]kh/, /\bnirbh[ao]u\b.*\bnirvai?r\b/,
-  /\bakaa?l\s*moo?ra?ti?\b/, /\baj(oo|u)n(i|ee)\s*s(ai|e)bh/, /\bgur\s*pa?ra?saa?di?\b/, /\baad\s*sach\s*jugaad\s*sach\b/,
-];
-function looksLikeGurbani(text) {
-  if (GURBANI_MARKS.test(text)) return true;
-  const roman = String(text).toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ');
-  return ROMAN_MOOL_MANTAR.some((r) => r.test(roman));
-}
+// Gurbani is never looped as affirmation text: one rule for the phone, the TV and this server (tv/app/js/gurbani.js).
+const { looksLikeGurbani } = require('../tv/app/js/gurbani.js');
 
 // Plain text only: tags and angle brackets, control characters and extra spaces are removed.
 function plain(v, max) {
@@ -134,7 +125,8 @@ function routes({ dataDir, send, body, clientIp, keepMs }) {
   purge();
   const timer = setInterval(purge, Math.min(HOUR, KEEP)); if (timer.unref) timer.unref();
 
-  const view = (l) => ({ id: l.id, name: l.name, lines: l.lines, updatedAt: l.updatedAt, expiresAt: l.updatedAt + KEEP });
+  // A copy kept from before today's rule may hold such a line, and an older TV app would show it.
+  const view = (l) => ({ id: l.id, name: l.name, lines: l.lines.filter((x) => !looksLikeGurbani(x)), updatedAt: l.updatedAt, expiresAt: l.updatedAt + KEEP });
   const keepDays = Math.round(KEEP / (24 * HOUR) * 1000) / 1000;
 
   async function publicRoute(req, res, parts) {

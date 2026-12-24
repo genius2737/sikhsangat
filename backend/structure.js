@@ -67,7 +67,7 @@ const LINKS = [
   ['x:dasam', n('Dasam Bani', 'ਦਸਮ ਬਾਣੀ', 'दसम बाणी'), src('D')],
   ['x:vaar-b', n('Bhai Gurdas Ji Vaaran', 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ', 'भाई गुरदास जी वारां'), src('B')],
   ['x:vaar-s', n('Bhai Gurdas Singh Ji Vaaran', 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', 'भाई गुरदास सिंह जी वारां'), src('S')],
-  ['x:nandlal', n('Bhai Nand Lal Ji Vaaran', 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਵਾਰਾਂ', 'भाई नंद लाल जी वारां'), src('N')],
+  ['x:nandlal', n('Bhai Nand Lal Ji', 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', 'भाई नंद लाल जी'), src('N')],
   ['x:rehit', n('Rehitnamas and other Panthic writings', 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', 'रहितनामे और अन्य पंथक लिखतें'), src('R')],
   ['x:kirtanpothi', n('Kirtan Pothi', 'ਕੀਰਤਨ ਪੋਥੀ', 'कीर्तन पोथी'), { pathname: '/pothi' }],
   ['x:mygutka', n('My Gutka', 'ਮੇਰਾ ਗੁਟਕਾ', 'मेरा गुटका'), { pathname: '/pothi/gutka' }],

@@ -160,9 +160,14 @@ export function upcoming(events: CalEvent[], now: Date, limit = 20): Occurrence[
 export const NEXT_COUNT = 10;
 export const nextEvents = (events: CalEvent[], now: Date) => upcoming(events, now, NEXT_COUNT);
 
-// The Home "Next up" card shows only dates the owner has checked, so an unverified starter date is never the first
-// thing people see (audit H3, M12). The Calendar screen still lists them, with "Date to be verified".
+// The next day among the dates the owner has checked. Home's "Next up" has its own rule now (src/home/today.ts homeNextUp).
 export const nextUp = (events: CalEvent[], now: Date): Occurrence | undefined => upcoming(events.filter((e) => e.checked), now, 1)[0];
+// The next day of all, confirmed or not, for the top of the Calendar (H11): the Chhote Sahibzade's shaheedi or a Prakash
+// Purab is not passed over for want of a check; it is shown with dateCaution's words until a granthi confirms the date.
+export const nextDay = (events: CalEvent[], now: Date): Occurrence | undefined => upcoming(events, now, 1)[0];
+// What is said beside a day that is not confirmed ('' for one that is). English, for ct() of the screen.
+export const dateCaution = (e: Pick<CalEvent, 'checked' | 'needsReview'>): '' | 'Day to be confirmed with your Gurdwara' | 'Date to be confirmed' =>
+  (e.needsReview ? 'Day to be confirmed with your Gurdwara' : e.checked ? '' : 'Date to be confirmed');
 // Owner-only wording that must not reach people, even if it is typed into a note in the dashboard.
 export const publicNote = (note: string) => note.replace(/^\s*starter date:?\s*verify before publishing\.?\s*/i, '');
 
@@ -174,6 +179,13 @@ export function eventsInMonth(events: CalEvent[], year: number, month: number): 
     byDay.set(e.day, [...(byDay.get(e.day) ?? []), e]);
   }
   return byDay;
+}
+
+// Whether the calendar has this year's dates (L9). The generated rows are for one year each, so a year with none of them
+// has not been added yet, even if a day that comes every year still shows in it. A calendar with only yearly days has no such gap.
+export function yearAdded(events: CalEvent[], year: number): boolean {
+  const dated = events.filter((e) => e.year !== null);
+  return !dated.length || dated.some((e) => e.year === year);
 }
 
 // 6 rows of 7 cells (Sunday first); null cells are outside the month.
@@ -207,17 +219,24 @@ export function nextReminder(e: CalEvent, now: Date): { at: Date; date: Date } |
   return null;
 }
 
-export function reminderText(e: CalEvent): { title: string; body: string } {
+// `w` is reminderWords(lang) (remindStrings.ts) in Punjabi and Hindi, with the event's name as the calendar shows it.
+export function reminderText(e: CalEvent, lang = 'en', w?: { tomorrow: string; bodyTomorrow: (t: string) => string }): { title: string; body: string } {
+  if (lang !== 'en' && w) return { title: `${w.tomorrow}: ${eventTitle(e, lang)}`, body: w.bodyTomorrow(eventTitle(e, lang)) };
   return { title: `Tomorrow: ${e.title}`, body: e.category === 'Gurpurab' ? `${e.title} is tomorrow.` : `${e.title} is tomorrow. Take a moment to remember.` };
 }
 
 // ---- Formatting ----
 
-export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'long' }) =>
-  d.toLocaleDateString(undefined, opts);
+// Dates follow the app language: Punjabi and Hindi month and day names, and the phone's own way of writing dates in English.
+const locale = (lang: string) => (lang === 'en' ? undefined : `${lang}-IN`);
+export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'long' }, lang = 'en') =>
+  d.toLocaleDateString(locale(lang), opts);
 
-export const monthTitle = (year: number, month: number) =>
-  new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+export const monthTitle = (year: number, month: number, lang = 'en') =>
+  new Date(year, month - 1, 1).toLocaleDateString(locale(lang), { month: 'long', year: 'numeric' });
+
+// The name an event is shown by: in Punjabi its own Gurmukhi title, where the list has one. Nothing is translated here.
+export const eventTitle = (e: Pick<CalEvent, 'title' | 'gurmukhi'>, lang = 'en') => (lang === 'pa' && e.gurmukhi ? e.gurmukhi : e.title);
 
 export const repeatLabel = (e: CalEvent, tr: Tr = plain) => (e.year === null ? tr('Every year') : tr('{year} only', { year: e.year }));
 

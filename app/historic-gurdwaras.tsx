@@ -54,6 +54,7 @@ export default function HistoricGurdwaras() {
   const old = useMemo(() => searchAny(three, q, (s) => historicIn(all, s, group, takhtOn)), [three, all, q, group, takhtOn]);
   const list = scoped.on ? scoped.shown : old;
   const countLine = list.length === 1 ? ct('1 gurdwara') : ct('{n} gurdwaras', { n: list.length });
+  const placeName = (c: string) => (c === 'All' || c === 'India' || c === 'Pakistan' || c === PANJ_TAKHT ? ct(c) : c);
   const mapsCredit = ct('Maps: © OpenStreetMap contributors.');
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
@@ -64,10 +65,10 @@ export default function HistoricGurdwaras() {
           <SearchField value={q} onChangeText={setQ} placeholder={ct('Search by name, place or Guru')} accessibilityLabel={ct('Search historical gurdwaras')} style={{ marginBottom: 12 }} />
         )}
         {needsDropdown(groups.length) ? (
-          <Dropdown style={{ marginBottom: 12 }} label={ct('Country')} value={group} choices={groups.map((c) => ({ value: c, label: c === 'All' || c === 'India' || c === 'Pakistan' ? ct(c) : c }))} onChange={setCountry} />
+          <Dropdown style={{ marginBottom: 12 }} label={ct('Country')} value={group} choices={groups.map((c) => ({ value: c, label: placeName(c) }))} onChange={setCountry} />
         ) : (
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-            {groups.map((c) => <Pill key={c} label={c === 'All' || c === 'India' || c === 'Pakistan' ? ct(c) : c} active={group === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? ct('All countries') : c === PANJ_TAKHT ? ct('The Panj Takht') : ct('Gurdwaras in {country}', { country: c === 'India' || c === 'Pakistan' ? ct(c) : c })} />)}
+            {groups.map((c) => <Pill key={c} label={placeName(c)} active={group === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? ct('All countries') : c === PANJ_TAKHT ? ct('The Panj Takht') : ct('Gurdwaras in {country}', { country: placeName(c) })} />)}
           </View>
         )}
         <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 8 }]}>{countLine}</Text>
@@ -82,12 +83,13 @@ export default function HistoricGurdwaras() {
 function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
+  const where = [`${g.place} · ${ct(g.country)}`, g.guru].filter(Boolean).join(' · ');
   return (
     <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
-      <EntryRow label={`${g.name}, ${g.place}, ${g.country}. ${open ? ct('Hide its history') : ct('Show its history')}`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
+      <EntryRow label={`${g.name}, ${g.place}, ${ct(g.country)}. ${open ? ct('Hide its history') : ct('Show its history')}`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
         <Text style={[type.heading, { color: t.ink }]}>{g.name}</Text>
         {g.gurmukhi ? <GText size={16}>{g.gurmukhi}</GText> : null}
-        <Text style={[type.small, { color: t.sub }]}>{[`${g.place} · ${g.country}`, g.guru].filter(Boolean).join(' · ')}</Text>
+        <Text style={[typo('small', where), { color: t.sub }]}>{where}</Text>
       </EntryRow>
       {open ? (
         <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>

@@ -5,6 +5,7 @@ import { P, fonts, type, useTheme } from '@/ui';
 import { Divider, EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { LangPills, ReviewGate, Sources, useLang } from '@/review/components';
 import { FLAG, aboutIn, paragraphs } from '@/review/logic';
 
@@ -12,6 +13,7 @@ import { FLAG, aboutIn, paragraphs } from '@/review/logic';
 // Hindi, in our own words, editable in the dashboard. Part of Sikh History.
 export default function AboutSikhism() {
   const t = useTheme();
+  const ct = useChrome();
   const { content } = useContent();
   const [lang, setLang] = useLang('about');
   const parts = useMemo(() => aboutIn(content.about_sikhism, lang), [content.about_sikhism, lang]);
@@ -21,7 +23,7 @@ export default function AboutSikhism() {
       <Stack.Screen options={{ title: lang === 'pa' ? 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ' : lang === 'hi' ? 'सिख धर्म के बारे में' : 'About Sikhism', headerStyle: { backgroundColor: t.reader } }} />
       <ReviewGate flag={FLAG.about} name="About Sikhism">
         <LangPills lang={lang} onChange={setLang} />
-        {parts.length ? null : <StateNote art={EmptySaved} body="Nothing has been published here yet. Please check back soon." />}
+        {parts.length ? null : <StateNote art={EmptySaved} body={ct('Nothing has been published here yet. Please check back soon.')} />}
         {parts.map((p, n) => (
           <View key={p.id} style={{ marginTop: n ? 0 : 20 }}>
             {n ? <Divider /> : null}

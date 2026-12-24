@@ -1,8 +1,10 @@
 ﻿// The Nitnem list (src/data/nitnem.ts): the seven banis, in order, with BaniDB's own ids. Tests only.
 // Run: npm run test:nitnem   (Node 22.18+ runs .ts imports). The Gurmukhi names are never edited here.
 import assert from 'node:assert/strict';
-import { NITNEM } from './nitnem.ts';
-import { nitnemNow } from '../nitnem/now.ts';
+import { readFileSync } from 'node:fs';
+import { ARDAS, NITNEM } from './nitnem.ts';
+import { ARDAS_KEY, ardasMark, nitnemGroups, nitnemNow, startBani } from '../nitnem/now.ts';
+import { baniKey } from '../gutkas/logic.ts';
 
 let n = 0;
 function test(name, fn) { try { fn(); n++; } catch (e) { console.error(`FAIL ${name}\n`, e); process.exitCode = 1; } }
@@ -35,5 +37,31 @@ test('Gurmukhi names are stored as given (no trimming, no ascii copies)', () => 
 test('Nitnem of the hour (feat_home_nitnem_now): every hour has one, and it has banis', () => {
   assert.deepEqual([3, 4, 15, 16, 19, 20, 0].map(nitnemNow), ['Night', 'Morning', 'Morning', 'Evening', 'Evening', 'Night', 'Night']);
   for (let h = 0; h < 24; h++) assert.ok(NITNEM.some((b) => b.when === nitnemNow(h)));
+});
+test('M6: Ardas closes every part of the day, and is marked for the part it was read in', () => {
+  const g = nitnemGroups(NITNEM, ARDAS);
+  for (const w of ['Morning', 'Evening', 'Night']) assert.equal(g[w].at(-1).id, ARDAS.id, w);
+  assert.deepEqual(g.Night.map((b) => b.token), ['sohila', 'ardas']);
+  assert.deepEqual(nitnemGroups(NITNEM, null).Evening.map((b) => b.token), ['rehras'], 'off: no Ardas');
+  assert.equal(ARDAS_KEY, baniKey(ARDAS.id), 'the key the reader saves it under');
+  assert.notEqual(ardasMark('Morning'), ardasMark('Night'));
+});
+test('M6: Start opens the bani of this hour', () => {
+  const g = nitnemGroups(NITNEM, ARDAS);
+  const none = () => false;
+  assert.equal(startBani(g, none, 20).token, 'sohila', 'at 8 pm, not Japji Sahib');
+  assert.equal(startBani(g, none, 5).token, 'japji');
+  assert.equal(startBani(g, none, 18).token, 'rehras');
+  const read = (...ids) => (b) => ids.includes(b.token);
+  assert.equal(startBani(g, read('japji', 'jaap'), 5).token, 'svaiye', 'the next one not read');
+  assert.equal(startBani(g, (b, w) => w === 'Morning', 9).token, 'rehras', 'the morning is done: the next in the day');
+  assert.equal(startBani(g, () => true, 9).token, 'japji', 'all read: this part again');
+  assert.equal(startBani(g, none, 20, 'Morning').token, 'japji', 'a part chosen by hand');
+});
+test('M5: a bani not read yet says Open, and a read one has a tick', () => {
+  const row = readFileSync(new URL('../nitnem/PolishRows.tsx', import.meta.url), 'utf8');
+  assert.match(row, /status \|\| ct\('Open'\)/);
+  assert.doesNotMatch(row, /ct\('Read'\)/);
+  assert.match(row, /done \? <Icon name="checkmark-circle"/);
 });
 if (!process.exitCode) console.log(`nitnem list: ${n} tests passed`);

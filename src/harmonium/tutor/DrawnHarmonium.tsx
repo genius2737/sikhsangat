@@ -13,9 +13,11 @@ import { Animated, GestureResponderEvent, LayoutChangeEvent, Platform, Pressable
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { fonts, INSTRUMENT as C, MIN_TOUCH, radius, useMotionOff } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
 import { bothNames } from '../guided';
-import { keyAt, keyboardLayout, keyLabel, keyName, markWord, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from '../logic';
+import { webKeyProps } from '../webKeys';
+import { KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, markWord, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from '../logic';
 import { bellowsFolds, canStep, follow, glowRings, grainPaths, harmoniumFrame, snapStart, step, type Frame, type Orientation } from './frame';
 
 export type DrawnHarmoniumProps = {
@@ -36,6 +38,7 @@ export type DrawnHarmoniumProps = {
 };
 
 export function DrawnHarmonium({ height, minWhite, fit, orientation, labels, shift, lit = [], focus = null, both, fingers, highContrast, textScale = 1, onDown, onUp }: DrawnHarmoniumProps) {
+  const ct = useChrome();
   const win = useWindowDimensions();
   const sr = useScreenReader();
   const [w, setW] = useState(0);
@@ -64,6 +67,10 @@ export function DrawnHarmonium({ height, minWhite, fit, orientation, labels, shi
   }, [focus, w, F.whiteW, F.keysW]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const touch = useMultiTouch(layout, xRef, onDown, onUp);
+  // Web, moving along the keys with the arrow keys: keep the key in view.
+  const bring = useRef((_k: number) => {});
+  bring.current = (k) => { const r = layout.keys[k]; if (r) move(follow(xRef.current, r.x, r.w, F.whiteW, F.keysW)); };
+  const reach = useCallback((k: number) => bring.current(k), []); // one function, so the keys are not drawn again
   const moveBy = (dir: -1 | 1) => move(step(xRef.current, dir, F.whiteW, F.keysW));
 
   return (
@@ -74,15 +81,15 @@ export function DrawnHarmonium({ height, minWhite, fit, orientation, labels, shi
           <View
             style={[{ position: 'absolute', left: F.keysX, top: F.bellowsH + F.boardH, width: F.keysW, height: F.keysH, overflow: 'hidden', backgroundColor: C.ebony }, NO_BROWSER_GESTURES]}
             {...(sr ? {} : touch.handlers)}
-            accessible={!sr}
-            accessibilityLabel={sr ? undefined : 'Harmonium keyboard, three octaves. Touch keys to play; several at once is fine. The next key glows.'}
+            {...(WEB ? { role: 'group' } : { accessible: !sr })}
+            accessibilityLabel={sr ? undefined : ct('Harmonium keyboard, three octaves. Touch keys to play; several at once is fine. The next key glows.')}
           >
             <View pointerEvents={sr ? 'box-none' : 'none'} style={{ width: layout.width, height: F.keysH, transform: [{ translateX: -x }] }}>
               <Keys layout={layout} down={touch.down} lit={lit} highContrast={!!highContrast} />
               {layout.keys.map((r) => (
                 <KeyFace
                   key={r.key} r={r} labels={labels} shift={shift} lit={lit.includes(r.key)} both={!!both && labels !== 'none'}
-                  finger={fingers?.[r.key] ?? null} textScale={textScale} sr={sr} onTap={touch.tap}
+                  finger={fingers?.[r.key] ?? null} textScale={textScale} sr={sr} onTap={touch.tap} onReach={reach}
                 />
               ))}
               {lit.map((k) => layout.keys[k] ? <Glow key={k} r={layout.keys[k]} /> : null)}
@@ -159,7 +166,8 @@ function useMultiTouch(layout: KeyboardLayout, xRef: React.MutableRefObject<numb
 }
 
 // Web: the browser must not scroll, zoom or select text while fingers are on the keys.
-const NO_BROWSER_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
+const WEB = Platform.OS === 'web';
+const NO_BROWSER_GESTURES = (WEB ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
 
 // The case, bellows, stops board, cheeks and front rail: one drawing behind the keys.
 const Body = memo(function Body({ F, open }: { F: Frame; open: number }) {
@@ -251,9 +259,10 @@ const Keys = memo(function Keys({ layout, down, lit, highContrast }: { layout: K
 
 // The name on a key (sargam or Western, marks for komal, tivra and octave), its finger number when lit, and the
 // screen reader's button. Laid over the drawing in the same place as the key.
-const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, textScale, sr, onTap }: {
-  r: KeyRect; labels: Labels; shift: number; lit: boolean; both: boolean; finger: number | null; textScale: number; sr: boolean; onTap: (k: number) => void;
+const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, textScale, sr, onTap, onReach }: {
+  r: KeyRect; labels: Labels; shift: number; lit: boolean; both: boolean; finger: number | null; textScale: number; sr: boolean; onTap: (k: number) => void; onReach: (k: number) => void;
 }) {
+  const ct = useChrome();
   const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
   const western = both ? bothNames(r.key, shift).western : '';
   const ink = lit ? C.glowInk : r.black ? C.inkOnEbony : C.inkOnIvory;
@@ -286,13 +295,14 @@ const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, tex
     return (
       <Pressable
         style={style} onPress={() => onTap(r.key)} accessibilityRole="button" accessibilityLabel={keyName(r.key, shift)} accessibilityState={{ selected: lit }} aria-selected={lit}
-        accessibilityHint={lit ? (finger != null ? `This is the next note. Finger ${finger}` : 'This is the next note') : undefined}
+        accessibilityHint={lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined}
       >
         {body}
       </Pressable>
     );
   }
-  return <View pointerEvents="none" style={style}>{body}</View>;
+  const web = WEB ? webKeyProps({ k: r.key, name: keyName(r.key, shift), hint: lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined, tabStop: r.key === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: onTap, reach: onReach }) : null;
+  return <View pointerEvents="none" style={style} {...web}>{body}</View>;
 });
 
 // The gold light around the next key: two soft outlines, breathing slowly unless motion is reduced.
@@ -319,12 +329,13 @@ function Glow({ r }: { r: KeyRect }) {
 
 // A button in a wooden cheek: moves the keys lower (left) or higher (right). 48 points, dimmed at the end of the row.
 function CheekButton({ side, F, disabled, onPress }: { side: 'left' | 'right'; F: Frame; disabled: boolean; onPress: () => void }) {
+  const ct = useChrome();
   const left = side === 'left' ? Math.max(0, Math.round((F.keysX - MIN_TOUCH) / 2)) : F.keysX + F.keysW + Math.max(0, Math.round((F.width - F.keysX - F.keysW - MIN_TOUCH) / 2));
   const top = F.bellowsH + F.boardH + Math.max(0, Math.round((F.keysH - MIN_TOUCH) / 2));
   return (
     <Pressable
       onPress={onPress} disabled={disabled} hitSlop={4}
-      accessibilityRole="button" accessibilityLabel={side === 'left' ? 'Show lower keys' : 'Show higher keys'} accessibilityState={{ disabled }}
+      accessibilityRole="button" accessibilityLabel={ct(side === 'left' ? 'Show lower keys' : 'Show higher keys')} accessibilityState={{ disabled }}
       style={({ pressed }) => ({
         position: 'absolute', left, top, width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center',
         borderWidth: 1, borderColor: C.railEdge, backgroundColor: pressed ? C.wood : C.woodDeep, opacity: disabled ? 0.4 : 1,

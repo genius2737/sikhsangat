@@ -17,7 +17,7 @@ export const HEADER_REUSED: Words = {
   // Exercises and tunes, Notation key and Harmonium: now in src/chrome/strings.ts (same words, through
   // src/harmonium/screenStrings.ts and src/listen/words.ts), so taken from there.
   'Gurbani alarm': { pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, // src/alarm/strings.ts
-  'Banis': { pa: 'ਬਾਣੀਆਂ', hi: 'बाणियाँ' }, // src/search/scopes.ts
+  // Banis: now in src/chrome/learnArea.ts (the Guru pages use it too), so taken from src/chrome/strings.ts.
   'Amrit Keertan': { pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' }, // src/search/logic.ts
 };
 
@@ -25,10 +25,8 @@ export const HEADER_REUSED: Words = {
 export const HEADER_NEW: Words = {
   'Sangat Saathi': { pa: 'ਸੰਗਤ ਸਾਥੀ', hi: 'संगत साथी' }, // the app's name, as in 'Ask Sangat Saathi'
   'Sangat leaderboard': { pa: 'ਸੰਗਤ ਦੀ ਅੰਕ-ਸੂਚੀ', hi: 'संगत की अंक-सूची' },
-  'My progress online': { pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ', hi: 'मेरी प्रगति ऑनलाइन' },
-  'Post to Kirat': { pa: 'ਕਿਰਤ ਵਿੱਚ ਪਾਓ', hi: 'किरत में डालें' },
-  'My posts': { pa: 'ਮੇਰੀਆਂ ਪੋਸਟਾਂ', hi: 'मेरी पोस्ट' },
-  'Photo Gallery': { pa: 'ਫ਼ੋਟੋ ਗੈਲਰੀ', hi: 'फ़ोटो गैलरी' },
+  // Post to Kirat and My posts: now in src/chrome/pageStrings.ts (same words; Kirat's screens use them too), taken from strings.ts.
+  // Photo Gallery: now in src/chrome/pageStrings.ts (same words; the screen uses them too), so taken from src/chrome/strings.ts.
   // Sangrand: now in src/chrome/strings.ts (same words), so taken from there.
   // 'Personalities and martyrs', 'About Sikhism', 'Record the letters' and 'Find your level' were drafted here first; the same
   // words are now in src/chrome/learnArea.ts (the screens use them too), so the top bar takes them from there.

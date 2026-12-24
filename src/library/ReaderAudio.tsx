@@ -4,10 +4,9 @@
 // Plays through the app's one shared player (streamed from SikhLive.com, or the copy saved for offline, which also keeps
 // its word timings, so the bar and the highlighting work without internet).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
-import { useApp } from '@/store';
+import { GURMUKHI_LINE, MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
@@ -15,6 +14,7 @@ import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
 import SeekBar from '@/listen/SeekBar';
 import SeekTen from '@/listen/SeekTen';
 import type { Verse } from '@/api/banidb';
+import { barText, waitingLong } from '@/reader/layout';
 import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
 import { artistLine, artistName, artistSpoken, readerBaniTracks, toListenItem, type LibraryTrack } from './logic';
@@ -100,73 +100,102 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
 
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 
-// The bar above Auto-scroll and Save. onPlay runs when the listener starts this track (the reader then follows it).
-export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: () => void }) {
+// The reader's Play button, wherever it stands: in the player under the text, or in the reader's bar on a short screen.
+// onPlay runs when the listener starts this track (the reader then follows it).
+export function useReaderPlay(audio: ReaderAudio, onPlay: () => void) {
+  const ct = useChrome();
+  const { phase, currentTime, toggle, play, retry } = useListen();
+  const off = useOffline();
+  const { track, mine } = audio;
+  // While this reader is open its own player stands in for the floating mini player, also while it is folded away.
+  useInlinePlayer(mine && track ? `library:${track.id}` : null);
+  const busy = mine && (phase === 'loading' || phase === 'buffering');
+  // A browser that blocks the sound, or a recording that never answers, left the button turning for ever: after
+  // SLOW_START_MS it says so, and a tap starts the recording again. Only before the first sound: a pause for the network
+  // in the middle of a recording keeps its place.
+  const starting = mine && (busy || phase === 'playing') && currentTime < 0.5;
+  const since = useRef(0);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    since.current = starting ? Date.now() : 0;
+    if (!starting) return;
+    const h = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(h);
+  }, [starting, track?.id]);
+  const slow = starting && waitingLong(since.current, Date.now());
+  const on = mine && !slow && (phase === 'playing' || busy);
+  const failed = mine && phase === 'error';
+  const name = track ? `${track.title}, ${artistSpoken(track.artist, ct)}` : '';
+  const press = () => {
+    if (!track) return;
+    if (!on) onPlay();
+    if (slow) retry(); else if (mine) toggle(); else play(toListenItem(track, off.fileFor(track.id)));
+  };
+  const trouble = failed ? ct("Couldn't play. Tap to try again.") : slow ? ct('Tap again to play') : '';
+  const status = trouble || (busy ? ct('Loading…') : mine && !on ? ct('Paused at {time}', { time: clock(currentTime) }) : mine ? clock(currentTime) : ct('Listen along'));
+  return {
+    press, on, failed: failed || slow, busy: busy && !slow, status,
+    icon: (failed || slow ? 'refresh' : on ? 'pause' : 'play') as 'refresh' | 'pause' | 'play',
+    label: ct(failed || slow ? 'Try playing {name} again' : on ? 'Pause {name}' : 'Play {name}', { name }),
+  };
+}
+
+// The player under the text. `open` is the whole player, scrolling inside `max` (the room src/reader/layout.ts leaves it);
+// folded it is one line with Play. `scale` is the text size in force: the one line follows it only as far as it fits.
+export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen }: { audio: ReaderAudio; ctl: ReturnType<typeof useReaderPlay>; open: boolean; max: number; scale: number; onOpen: (open: boolean) => void }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const ct = useChrome();
-  const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
-  const off = useOffline();
+  const { duration, currentTime, seekTo } = useListen();
   const { track, tracks, mine } = audio;
-  useInlinePlayer(mine && track ? `library:${track.id}` : null);
   // This bar stands in for the mini player here, so it carries the Volume button too (request A).
   const [showVolume, setShowVolume] = React.useState(false);
-  // feat_reader_small_player: the whole player takes much of a phone screen, so it folds to one bar; remembered.
-  const { on: feature } = useContent();
-  const { state, setSetting } = useApp();
-  const canFold = feature('reader_small_player');
-  const small = canFold && state.settings.smallPlayer;
   if (!track) return null;
-  const busy = mine && (phase === 'loading' || phase === 'buffering');
-  const on = mine && (phase === 'playing' || busy);
-  const failed = mine && phase === 'error';
+  const { busy, on, status } = ctl;
   const several = tracks.length > 1;
-  const name = `${track.title}, ${artistSpoken(track.artist)}`;
-  const press = () => {
-    if (!on) onPlay();
-    if (mine) toggle(); else play(toListenItem(track, off.fileFor(track.id)));
-  };
 
   const bar = { backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 };
   const playButton = (
     <Pressable
-      onPress={press}
+      onPress={ctl.press}
       accessibilityRole="button"
-      accessibilityLabel={ct(failed ? 'Try playing {name} again' : on ? 'Pause {name}' : 'Play {name}', { name })}
+      accessibilityLabel={ctl.label}
       style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
     >
-      {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
+      {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={ctl.icon} size={24} color={t.onAccent} />}
     </Pressable>
   );
-  const fold = canFold ? (
+  const fold = (
     <Pressable
-      onPress={() => { setShowVolume(false); setSetting('smallPlayer', !small); }}
+      onPress={() => { setShowVolume(false); onOpen(!open); }}
       accessibilityRole="button"
-      accessibilityLabel={ct(small ? 'Show the whole player' : 'Make the player smaller')}
-      accessibilityState={{ expanded: !small }} aria-expanded={!small}
+      accessibilityLabel={ct(open ? 'Make the player smaller' : 'Show the whole player')}
+      accessibilityState={{ expanded: open }} aria-expanded={open}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
     >
-      <Ionicons name={small ? 'chevron-up' : 'chevron-down'} size={22} color={t.onNavy} />
+      <Ionicons name={open ? 'chevron-down' : 'chevron-up'} size={22} color={t.onNavy} />
     </Pressable>
-  ) : null;
+  );
   // A Gurmukhi title, singer or credit takes the 1.9 line height (typo), so one-line rows never cut its vowel signs.
-  const headline = failed ? ct("Couldn't play. Tap to try again.") : busy ? ct('Loading…') : mine ? ct('Paused at {time}', { time: clock(currentTime) }) : `${ct('Listen along')}${several ? '' : ` · ${track.title}`}`;
+  const headline = mine ? status : `${status}${several ? '' : ` · ${track.title}`}`;
   const credits = `${artistLine(track)} · ${track.credit}`;
   const timedNote = ct(track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE);
-  const status = failed ? ct("Couldn't play. Tap to try again.") : busy ? ct('Loading…') : mine && !on ? ct('Paused at {time}', { time: clock(currentTime) }) : mine ? clock(currentTime) : ct('Listen along');
 
-  if (small) {
+  if (!open) {
+    const line = `${status} · ${track.title}`;
+    const size = barText(15, scale);
     return (
       <View accessibilityLabel={ct('Listen along')} style={[bar, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         {playButton}
-        <Text style={[typo('label', track.title), { flex: 1, color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion={mine && on ? 'none' : 'polite'}>{`${status} · ${track.title}`}</Text>
+        <Text allowFontScaling={false} style={[typo('label', line), { flex: 1, color: t.onNavy, fontSize: size, lineHeight: GURMUKHI_LINE(size) }]} numberOfLines={1} accessibilityLiveRegion={mine && on ? 'none' : 'polite'}>{line}</Text>
         {fold}
       </View>
     );
   }
 
   return (
-    <View accessibilityLabel={ct('Listen along')} style={bar}>
+    <View accessibilityLabel={ct('Listen along')} style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, maxHeight: max, overflow: 'hidden' }}>
+    <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={bar} nestedScrollEnabled keyboardShouldPersistTaps="handled">
       {several && needsDropdown(tracks.length) ? (
         <View style={{ marginBottom: 8 }}>
           <Dropdown
@@ -193,7 +222,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
                 tail={twins.length < 2 ? '' : ` · ${twins.indexOf(x) + 1}`}
                 active={sel}
                 onPress={() => audio.pick(x.id)}
-                accessibilityLabel={`${ct('Recording: {title}, {artist}', { title: x.title, artist: artistSpoken(x.artist) })}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
+                accessibilityLabel={`${ct('Recording: {title}, {artist}', { title: x.title, artist: artistSpoken(x.artist, ct) })}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
               />
             );
           })}
@@ -219,6 +248,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       {track.timed === false ? <Text style={[typo('small', timedNote), { color: t.onNavySub }]}>{timedNote}</Text> : null}
       {(DEBUG && !hideDev) && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
+    </ScrollView>
     </View>
   );
 }

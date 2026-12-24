@@ -31,7 +31,7 @@ export default function SeekBar({ currentTime, duration, onSeek }: { currentTime
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={ct('Position')}
-        accessibilityValue={{ text: `${clock(shown)} of ${clock(duration)}` }}
+        accessibilityValue={{ text: ct('{time} of {total}', { time: clock(shown), total: clock(duration) }) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => onSeek(currentTime + (e.nativeEvent.actionName === 'increment' ? STEP : -STEP))}
         // A 48 px (MIN_TOUCH) tall touch area around a thin track.

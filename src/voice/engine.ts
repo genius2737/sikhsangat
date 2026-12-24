@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Speech from 'expo-speech';
 import { useFocusEffect } from 'expo-router';
 import { useContent } from '@/content';
+import { sayAloud } from '@/learn/say';
 import {
   acted as actedQ, canSpeak, current, EMPTY_QUEUE, isSacred, load, mayPlay, pause as pauseQ, pickVoice, play as playQ, prompt as promptQ,
   type Item, type Lang, type PhoneVoice, type Queue, type Quiet, rateOf, repeat as repeatQ, spoken, voiceStatus,
@@ -60,7 +61,7 @@ export function useVoice(key: string, build: (lang: Lang) => Item[], quiet: { no
     if (isSacred(item.text)) { setQ(spoken); return; }
     const mine = ++token.current;
     claim(id);
-    Speech.speak(item.text, {
+    const said = sayAloud(item.text, {
       language: prefs.lang,
       voice: voice?.identifier,
       rate: rateOf(prefs.speed),
@@ -69,6 +70,7 @@ export function useVoice(key: string, build: (lang: Lang) => Item[], quiet: { no
       // Stopped by something else (another voice in the app): pause here, so Play goes on from this sentence.
       onStopped: () => { if (token.current === mine) setQ(pauseQ); },
     });
+    if (!said) { setQ(spoken); return; } // refused: a sacred name in any script (src/learn/sacred.ts)
     return () => { token.current++; if (ownerNow() === id) Speech.stop().catch(() => {}); };
   }, [item, q.at, prefs.lang, prefs.speed, voice?.identifier, id]);
 

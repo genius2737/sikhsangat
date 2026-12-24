@@ -1,6 +1,6 @@
 // Tests for cleaning saved settings and content. Run: npm run test:settings   (Node 22.18+ runs the .ts imports directly)
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont, cleanNumbers, cleanSettings, contentRow } from './settings.ts';
+import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont, cleanNumbers, cleanSettings, contentRow, settingsPage, SETTINGS_PAGES, shownPages } from './settings.ts';
 import { CHROME_TEXT as CHROME } from './chrome/strings.ts';
 import { mergeContent } from './contentMerge.ts';
 
@@ -177,26 +177,57 @@ test('cleanNumbers keeps only finite numbers and does not change its input', () 
   for (const bad of [null, undefined, 'x', 5, []]) assert.deepEqual(cleanNumbers(bad), {});
 });
 
-// --- Settings > Content: the server row ---
-test('content row: with no server it is plain words, not a button that does nothing', () => {
-  for (const online of [true, false]) for (const checking of [true, false]) {
-    const r = contentRow(false, online, checking);
-    assert.equal(r.canRefresh, false);
-    assert.equal(r.label, 'No server configured. Using built-in content.');
-  }
+// --- Settings > About the app: the row that checks for new content (critique M42 and L18) ---
+test('content row: with no server there is no row, as there is nothing to ask', () => {
+  for (const online of [true, false]) for (const checking of [true, false]) for (const updated of [true, false]) assert.equal(contentRow(false, online, checking, updated), null);
 });
-test('content row: with a server it can be tapped, and says what it found', () => {
-  assert.deepEqual(contentRow(true, true, false), { label: 'Connected. Tap to refresh.', canRefresh: true });
-  assert.deepEqual(contentRow(true, false, false), { label: 'Server unreachable. Using saved content. Tap to retry.', canRefresh: true });
+test('content row: connected and quiet, it says nothing about the connection', () => {
+  assert.deepEqual(contentRow(true, true, false, false), { label: 'Check for new content', detail: undefined, canRefresh: true });
+});
+test('content row: after a tap it says "Updated just now", and never when the server was not reached', () => {
+  assert.equal(contentRow(true, true, false, true).detail, 'Updated just now');
+  assert.equal(contentRow(true, false, false, true).detail, 'Server unreachable. Using saved content. Tap to retry.');
+  assert.equal(contentRow(true, false, false, false).canRefresh, true);
 });
 test('content row: while it is asking it says so, and a second tap does not ask again', () => {
-  for (const online of [true, false]) assert.deepEqual(contentRow(true, online, true), { label: 'Checking the server…', canRefresh: false });
+  for (const online of [true, false]) for (const updated of [true, false]) {
+    const r = contentRow(true, online, true, updated);
+    assert.equal(r.detail, 'Checking the server…');
+    assert.equal(r.canRefresh, false);
+  }
 });
 test('content row: every label it can show has a Punjabi and Hindi draft', () => {
-  for (const api of [true, false]) for (const online of [true, false]) for (const checking of [true, false]) {
-    const { label } = contentRow(api, online, checking);
-    assert.ok(CHROME[label]?.pa && CHROME[label]?.hi, label);
+  for (const online of [true, false]) for (const checking of [true, false]) for (const updated of [true, false]) {
+    const { label, detail } = contentRow(true, online, checking, updated);
+    for (const en of [label, detail].filter(Boolean)) assert.ok(CHROME[en]?.pa && CHROME[en]?.hi, en);
   }
+});
+
+// --- Settings: five short pages (critique M42) ---
+const both = { language: true };
+test('Settings is a list of five pages, each with a name, a line and drafts in Punjabi and Hindi', () => {
+  assert.deepEqual(SETTINGS_PAGES.map((p) => p.id), ['display', 'reading', 'language', 'reminders', 'about']);
+  assert.equal(new Set(SETTINGS_PAGES.map((p) => p.icon)).size, 5, 'no two rows share a picture');
+  for (const p of SETTINGS_PAGES) for (const en of [p.title, p.detail]) assert.ok(CHROME[en]?.pa && CHROME[en]?.hi, en);
+});
+test('/settings is the list, /settings?page=x is a page, and an unknown or empty page falls back to the list', () => {
+  for (const p of SETTINGS_PAGES) assert.equal(settingsPage(p.id, both), p.id);
+  assert.equal(settingsPage(['reminders', 'about'], both), 'reminders');
+  for (const raw of [undefined, '', 'nothing', null, 4]) assert.equal(settingsPage(raw, both), null);
+  assert.equal(settingsPage('language', { language: false }), null, 'nothing on it: the list, not a blank page');
+  assert.deepEqual(shownPages({ language: false }).map((p) => p.id), ['display', 'reading', 'reminders', 'about']);
+});
+test('every control Settings had is still on one of the pages', () => {
+  const s = sources.find(([p]) => p.replace(/\\/g, '/') === 'app/settings.tsx')[1];
+  const pages = s.slice(s.indexOf('export default function Settings'));
+  for (const c of ['<DisplaySection gurbani={<TextSize />}', "ct('Dark mode')", "ct('English translation')", "ct('Punjabi translation')", "ct('Hindi translation')", "ct('Roman transliteration')", "ct('Larivaar')",
+    "ct('Keep screen on while reading')", "ct('Reset reading progress')", '<MeaningSettings />', "ct('App language')", "ct('Repeat the welcome tour')", '<AlarmSettings />', "ct('Use the in-app keyboard on every text box')",
+    '<AffirmRow />', "'/affirmations/voice'", '<ReminderSettings />', "ct('Simran goal')", '"/account"', '"/privacy"', '"/credits"', '<ContentRow']) assert.ok(pages.includes(c), c);
+});
+test('every link into Settings goes to the list or to a page there is', () => {
+  let n = 0;
+  for (const [p, s] of sources) for (const m of s.matchAll(/['"`]\/settings(?:\?page=(\w+))?['"`]/g)) { n++; if (m[1]) assert.ok(settingsPage(m[1], both), `${p}: ${m[0]}`); }
+  assert.ok(n >= 4, `${n} links found`);
 });
 
 console.log(`${passed} settings and content tests passed`);

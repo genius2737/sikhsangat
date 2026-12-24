@@ -1,5 +1,5 @@
 ﻿# Runs at logon (started by the scheduled task). Starts, only if not already listening:
-#   1. backend helper   (node backend/server.js, port backendPort)
+#   1. backend helper   (node backend/keepalive.js, which starts server.js again if it ever stops; port backendPort)
 #   2. web helper       (preview-static.js, port webPort)
 #   3. two quick tunnels (cloudflared) to those ports
 #   4. share-watch      (share-watch.ps1) which writes the new address to SHARE-LINK
@@ -19,7 +19,8 @@ function Start-Hidden($exe, $argList, $out, $err, $wd) {
 }
 $node = (Get-Command node -ErrorAction Stop).Source
 if (-not (Test-Port $cfg.backendPort)) {
-    Start-Hidden $node 'server.js' "$($cfg.previewDir)\backend.log" "$($cfg.previewDir)\backend-error.log" "$($cfg.repoDir)\backend"
+    $env:PORT = [string]$cfg.backendPort  # server.js and keepalive.js listen on and look at this port (4000 when it is not set)
+    Start-Hidden $node 'keepalive.js' "$($cfg.previewDir)\backend.log" "$($cfg.previewDir)\backend-error.log" "$($cfg.repoDir)\backend"
     Log "backend started on $($cfg.backendPort)"
 }
 if (-not (Test-Port $cfg.webPort)) {

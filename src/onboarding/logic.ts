@@ -23,6 +23,17 @@ export function cleanSaved(raw: unknown): Saved {
   };
 }
 
+// The app language a phone's own languages ask for, first choice first ('pa-Guru-IN', 'pa_IN', 'hi', 'en-GB'): the first one
+// the app has, else English. Punjabi written in Shahmukhi (Pakistan, the Arabic script) is not answered with Gurmukhi.
+export function phoneLang(tags: readonly string[]): Lang {
+  for (const tag of tags) {
+    const [base, ...rest] = tag.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    if (base === 'pa' && rest.some((r) => r === 'arab' || r === 'pk')) continue;
+    if (LANGS.includes(base as Lang)) return base as Lang;
+  }
+  return 'en';
+}
+
 export const stepIndex = (step: Step) => STEPS.indexOf(step);
 export const nextStep = (step: Step): Step | null => STEPS[stepIndex(step) + 1] ?? null; // null: the last step, so finish
 export const prevStep = (step: Step): Step | null => STEPS[stepIndex(step) - 1] ?? null; // null: the first step, so leave
@@ -66,16 +77,21 @@ export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
 
 // ---- When each screen shows ----
-export type Gate = { flagOn: boolean; ready: boolean; saved: Saved };
+// `path`: the address now on screen. `asked`: the person asked for the tour again in Settings.
+export type Gate = { flagOn: boolean; ready: boolean; saved: Saved; path: string; asked?: boolean };
+const atHome = (path: string) => path === '/' || path === '';
 
-// The tour shows once, only while the switch is on, and only after the saved state has been read.
-export const showOnboarding = (g: Gate) => g.flagOn && g.ready && !g.saved.done;
+// The tour shows once, only while the switch is on, and only after the saved state has been read. It waits for Home (H2): a
+// new person who opens a shared bani, or any other page's own address, reads that page first, and the tour starts when
+// they come to Home, that day or a later one. Before, the tour took the page's place and the link was lost.
+export const showOnboarding = (g: Gate) => g.flagOn && g.ready && !g.saved.done && (!!g.asked || atHome(g.path));
 
 // The Welcome screen: straight after the tour, and again on a later start only when the owner chose "every start"
-// (config onboarding_welcome = 'signedout') and the person is signed out. Once per run, so Continue as guest never loops.
+// (config onboarding_welcome = 'signedout') and the person is signed out; then it waits for Home too, so it never takes
+// the place of a shared page. Once per run, so Continue as guest never loops.
 export function showWelcome(g: Gate & { signedIn: boolean; mode: string; shownThisRun: boolean; justFinished: boolean }) {
   if (!g.flagOn || !g.ready || !g.saved.done || g.shownThisRun) return false;
-  return g.justFinished || (g.mode === 'signedout' && !g.signedIn);
+  return g.justFinished || (g.mode === 'signedout' && !g.signedIn && atHome(g.path));
 }
 
 // An explainer shows before the phone's own prompt: the first time only, and only while the switch is on.

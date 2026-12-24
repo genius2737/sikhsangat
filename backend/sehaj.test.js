@@ -65,6 +65,11 @@ const get = (u, headers = {}, method = 'GET') => fetch(u, { headers, method });
   ok((await get(`${base}/api/sehaj/audio/%E0%A4%A`)).status === 404, 'a broken address: 404');
   ok(fs.readFileSync(path.join(audio, FIRST), 'utf8') === BYTES, 'the file is only read');
 
+  // C3: the app asks which recordings are here, and hides the rest.
+  fs.writeFileSync(path.join(audio, 'SGGS Ang-0028-0033.mp3'), '');
+  const have = async () => (await (await get(`${base}/api/sehaj/tracks`)).json()).have;
+  ok(JSON.stringify(await have()) === '[1,2]', 'the list of recordings that are here: not the missing ones, not an empty file, nothing unlisted');
+
   r = await get(`${base}/api/library/track/mehnga-001/words`);
   const w = await r.json();
   ok(r.status === 200 && w.tier === 'verified-word' && w.sequence[0].words[0].w === 'aa', 'published word timings are served');
@@ -76,6 +81,7 @@ const get = (u, headers = {}, method = 'GET') => fetch(u, { headers, method });
 
   // Speed fix: off by default (everything above played the originals although copies exist).
   ok((await setConfig({ feat_sehaj_speed_fix: 'on' })).ok, 'speed fix switched on');
+  ok(JSON.stringify(await have()) === '[1,2,3]', 'a corrected copy counts as here while the switch is on');
   r = await get(url(FIRST));
   ok(r.status === 200 && (await r.text()) === 'CORRECTED' && r.headers.get('cache-control') === 'no-cache', 'the corrected copy is preferred, and is not kept stale');
   r = await get(url(FIRST), { Range: 'bytes=0-3' });
@@ -94,6 +100,7 @@ const get = (u, headers = {}, method = 'GET') => fetch(u, { headers, method });
 
   const cfg = await setConfig({ feat_sehaj: 'off' });
   ok(cfg.ok, 'switch turned off in the dashboard');
+  ok((await have()).length === 0, 'switched off: no recordings are listed');
   ok((await get(url(FIRST))).status === 404 && (await get(`${base}/api/library/track/mehnga-001/words`)).status === 404, 'switched off: nothing is served');
 })().catch((e) => ok(false, e.stack)).finally(() => {
   server.kill();

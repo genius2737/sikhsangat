@@ -5,10 +5,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme, radius } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, typo, useTheme, radius } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import {
-  LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor,
+  LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor, looksLikeGurbani,
   moveItem, newId, originalText, readyId, removeItem, renameList, resetReady, restoreItem, setListLang, toggleItem,
   type Line, type Source, type State,
 } from '@/affirmations/logic';
@@ -19,13 +19,20 @@ import { WORDS } from '@/affirmations/words';
 import { CAN_RECORD, update, useAffirmations, useSeen } from '@/affirmations/storage';
 import { AffOff, Choice, Help, RecordSheet, RoundButton } from '@/affirmations/components';
 import { Icon } from '@/art/Icon';
-import { S, THEME_TEXT } from '@/affirmations/strings';
+import { S as EN, THEME_TEXT as THEME_EN } from '@/affirmations/strings';
+import { useAffText } from '@/affirmations/useText';
+import { useChrome, useChromeLang, useHeaderTitle, useSaid } from '@/chrome/useChrome';
 import { cleanTvCode, sendToTv } from '@/affirmations/tv';
 
 const input = (t: ReturnType<typeof useTheme>) => ({ flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 });
 
 export default function AffirmationList() {
   const t = useTheme();
+  const { S, THEME_TEXT } = useAffText();
+  const tr = useHeaderTitle();
+  const ct = useChrome();
+  const say = useSaid();
+  const english = useChromeLang() === 'en';
   const { on } = useContent();
   const st = useAffirmations();
   const params = useLocalSearchParams<{ theme?: string; id?: string; edit?: string }>();
@@ -48,12 +55,12 @@ export default function AffirmationList() {
   useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current); }, []);
   const [tv, setTv] = useState<{ code: string; busy: boolean; msg: string } | null>(null);
   if (!on('affirmations')) return <AffOff />;
-  if (!theme && !list) return <Screen><Text style={[type.body, { color: t.ink }]}>{S.listGone}</Text></Screen>;
+  if (!theme && !list) return <Screen><Text style={[typo('body', S.listGone), { color: t.ink }]}>{S.listGone}</Text></Screen>;
 
   const source: Source = theme ? { kind: 'theme', theme } : { kind: 'list', id: list!.id };
   // The list every change goes to: your own list, or your version of this ready list (made by the first change).
   const targetId = list ? list.id : theme && edit ? readyId(theme) : null;
-  const ensure = (s: State) => (theme && edit && !changedReady(s.lists, theme) ? ensureReady(s, theme, WORDS, THEME_TEXT[theme].label) : s);
+  const ensure = (s: State) => (theme && edit && !changedReady(s.lists, theme) ? ensureReady(s, theme, WORDS, THEME_EN[theme].label) : s);
   // Nothing is saved, and no version is made, when the change itself changes nothing.
   const change = (fn: (s: State, id: string) => State | null) => update((s) => (targetId ? fn(ensure(s), targetId) : null));
   const lines: Line[] = linesFor(source, WORDS, st.lists);
@@ -111,21 +118,21 @@ export default function AffirmationList() {
     setEditing(null);
     setProblem('');
   };
-  const play = () => { update((s) => ({ ...s, source })); router.push('/affirmations/play'); };
+  const play = () => { update((s) => ({ ...s, source })); router.push({ pathname: '/affirmations/play', params: { start: '1' } }); };
   // Send to TV: a copy of this list's words goes to the TV code typed here. Nothing about the phone list changes.
   const sendTv = async () => {
     if (!tv || !list || tv.busy) return;
     if (!cleanTvCode(tv.code)) { setTv({ ...tv, msg: S.tvBadCode }); return; }
     setTv({ ...tv, busy: true, msg: '' });
     const r = await sendToTv(API_URL, tv.code, list);
-    const msg = r.ok ? (r.replaced ? S.tvReplaced : S.tvSent) + (r.dropped ? S.tvDropped(r.dropped) : '')
+    const msg = r.ok ? (r.replaced ? EN.tvReplaced : EN.tvSent) + (r.dropped ? EN.tvDropped(r.dropped) : '')
       : r.why === 'code' ? S.tvBadCode : r.why === 'server' && r.message ? r.message : API_URL ? S.tvOffline : S.tvNoServer;
     setTv((v) => (v ? { ...v, busy: false, msg } : v));
   };
 
   return (
     <>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title: theme ? tr(THEME_EN[theme].label) : title }} />
       <Screen>
         {list && naming != null ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 12 }}>
@@ -147,7 +154,7 @@ export default function AffirmationList() {
             <Button title={L(EDIT.duplicate)} icon="copy-outline" tone="ghost" onPress={() => { update((s) => duplicateList(s, list.id, `${L(EDIT.copyOf)} ${title}`.slice(0, MAX_NAME), Date.now())); setNote(S.copied); }} />
           ) : null}
           {theme && !list ? (
-            <Button title={S.copyTheme} icon="copy-outline" tone="ghost" onPress={() => { update((s) => copyTheme(s, theme, WORDS, S.copyName(THEME_TEXT[theme].label), Date.now())); setNote(S.copied); }} />
+            <Button title={S.copyTheme} icon="copy-outline" tone="ghost" onPress={() => { update((s) => copyTheme(s, theme, WORDS, english ? EN.copyName(THEME_EN[theme].label) : ct('My words: {theme}', { theme: THEME_TEXT[theme].label }), Date.now())); setNote(S.copied); }} />
           ) : !theme ? (
             <Button title={S.rename} icon="create-outline" tone="ghost" onPress={() => setNaming(list!.name)} />
           ) : null}
@@ -163,14 +170,14 @@ export default function AffirmationList() {
                 autoCapitalize="characters" autoCorrect={false} maxLength={9} accessibilityLabel={S.tvCode} style={input(t)} />
               <Button title={S.tvSend} icon="send" onPress={sendTv} disabled={tv.busy} />
             </View>
-            {tv.msg ? <Text style={[type.small, { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tv.msg}</Text> : null}
+            {tv.msg ? <Text style={[typo('small', say(tv.msg)), { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{say(tv.msg)}</Text> : null}
           </View>
         ) : null}
         {note ? <Help>{note}</Help> : null}
         {list?.base ? <Help>{L(EDIT.changing)}</Help> : theme && edit ? <Help>{L(EDIT.editHere)}</Help> : null}
         {edit && list && !list.base ? (
           <>
-            <Text style={[type.label, { color: t.ink, marginTop: 8, marginBottom: 6 }]}>{L(EDIT.language)}</Text>
+            <Text style={[typo('label', L(EDIT.language)), { color: t.ink, marginTop: 8, marginBottom: 6 }]}>{L(EDIT.language)}</Text>
             <Choice label={L(EDIT.language)} value={list.lang ?? 'en'} options={LANGS.map((g) => [g, L(EDIT.langs[g])] as [typeof g, string])} onChange={(g) => update((s) => setListLang(s, list.id, g))} />
           </>
         ) : null}
@@ -178,8 +185,8 @@ export default function AffirmationList() {
         {!lines.length ? <Help>{S.needLines}</Help> : null}
         {!CAN_RECORD ? <Help>{S.recordWeb}</Help> : null}
 
-        {rows.length === 0 ? <Text style={[type.body, { color: t.sub, marginTop: 12 }]}>{S.empty}</Text> : null}
-        {rows.length > 0 && !lines.length ? <Text style={[type.body, { color: t.sub, marginTop: 12 }]}>{L(EDIT.noneOn)}</Text> : null}
+        {rows.length === 0 ? <Text style={[typo('body', S.empty), { color: t.sub, marginTop: 12 }]}>{S.empty}</Text> : null}
+        {rows.length > 0 && !lines.length ? <Text style={[typo('body', L(EDIT.noneOn)), { color: t.sub, marginTop: 12 }]}>{L(EDIT.noneOn)}</Text> : null}
         {rows.map((l, i) => (
           <View key={l.id} style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingVertical: 8 }}>
             {editing?.id === l.id ? (
@@ -190,14 +197,15 @@ export default function AffirmationList() {
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, paddingRight: 6 }}>
-                  <Text style={[type.body, { color: t.ink, opacity: l.off ? 0.5 : 1, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
-                  {list?.base && was(l.id) != null && was(l.id) !== l.text ? <Text style={[type.small, { color: t.sub }]}>{L(EDIT.changedTag)}</Text> : null}
-                  {edit && seen[l.id] ? <Text style={[type.small, { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
+                  <Text style={[typo('body', l.text), { color: t.ink, opacity: l.off ? 0.5 : 1, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
+                  {looksLikeGurbani(l.text) ? <Text style={[typo('small', S.noGurbani), { color: t.ink }]}>{S.noGurbani}</Text> : null}
+                  {list?.base && was(l.id) != null && was(l.id) !== l.text ? <Text style={[typo('small', L(EDIT.changedTag)), { color: t.sub }]}>{L(EDIT.changedTag)}</Text> : null}
+                  {edit && seen[l.id] ? <Text style={[typo('small', `${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`), { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
                   {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}
                   {st.recordings[l.id] ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <Icon name="mic" size={14} color={t.icon} />
-                      <Text style={[type.small, { color: t.sub }]}>{S.recorded}</Text>
+                      <Text style={[typo('small', S.recorded), { color: t.sub }]}>{S.recorded}</Text>
                     </View>
                   ) : null}
                 </View>
@@ -219,11 +227,11 @@ export default function AffirmationList() {
             )}
           </View>
         ))}
-        {problem ? <Text style={[type.small, { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{problem}</Text> : null}
+        {problem ? <Text style={[typo('small', problem), { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{problem}</Text> : null}
 
         {targetId && (list ? list.items.length : rows.length) < MAX_ITEMS ? (
           <>
-            <Text style={[type.label, { color: t.ink, marginTop: 18, marginBottom: 6 }]}>{edit ? L(EDIT.addMany) : S.addLine}</Text>
+            <Text style={[typo('label', edit ? L(EDIT.addMany) : S.addLine), { color: t.ink, marginTop: 18, marginBottom: 6 }]}>{edit ? L(EDIT.addMany) : S.addLine}</Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <TextBox value={text} onChangeText={setText} onSubmitEditing={add} placeholder={S.addLineHint} placeholderTextColor={t.sub} maxLength={edit ? 2000 : MAX_TEXT + 1} accessibilityLabel={S.addLine} style={input(t)} />
               <Button title={S.add} icon="add" onPress={add} />

@@ -12,4 +12,16 @@ function limitKey(addr) {
   if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return a; // not a clean address: leave it alone
   return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':') + '::/64';
 }
-module.exports = { limitKey };
+
+// The visitor's own address as our Worker or proxy names it: only believed when the request also carries PROXY_KEY, a
+// secret set on both sides (docs/examples/worker-proxy.mjs). Without it every visitor behind a Worker has one address,
+// Cloudflare's, and one person's wrong tries count for all. '' when there is no key, a wrong one or no clean address.
+const crypto = require('crypto');
+const net = require('net');
+function namedVisitor(headers, proxyKey) {
+  const given = headers['x-sangat-proxy-key'], ip = String(headers['x-sangat-visitor'] || '').trim();
+  if (typeof given !== 'string' || typeof proxyKey !== 'string' || proxyKey.length < 16 || !net.isIP(ip)) return '';
+  const h = (s) => crypto.createHash('sha256').update(s).digest();
+  return crypto.timingSafeEqual(h(given), h(proxyKey)) ? ip : '';
+}
+module.exports = { limitKey, namedVisitor };

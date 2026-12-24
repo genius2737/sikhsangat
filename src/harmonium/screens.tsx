@@ -18,6 +18,7 @@ import { Keyboard } from './Keyboard';
 import { BAR_H, GUTTER, landscapeLayout, OCTAVE_ROW_H, STRIP_H, uprightLayout } from './landscape';
 import { DrawnHarmonium } from './tutor/DrawnHarmonium';
 import { tutorLine } from './coach';
+import { useHarmSay } from './useSay';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { midiOf } from './logic';
@@ -156,9 +157,10 @@ export function PlayingScreen({ title: given, children, lit, onDown, onUp, follo
 function TutorLine({ want, got, textScale }: { want: number | null; got: number | null; textScale: number }) {
   const t = useTheme();
   const v = tutorLine(want, got);
+  const line = useHarmSay()(v.say);
   return (
     <View accessibilityLiveRegion="polite" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: v.ok ? t.sand : t.card, borderTopWidth: 1, borderColor: t.line }}>
-      <Text style={[type.label, { color: t.ink, fontSize: 15 * textScale }]}>{v.say}</Text>
+      <Text style={[typo('label', line, 15 * textScale), { color: t.ink }]}>{line}</Text>
     </View>
   );
 }

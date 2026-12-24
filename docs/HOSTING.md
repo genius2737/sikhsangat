@@ -20,6 +20,19 @@ Why this is a stopgap, not hosting:
   `ADMIN_PASSWORD` is required before the dashboard is used through one.
 - **Data lives on one PC** (`backend/data/`) with no off-site backup.
 
+## Who serves what at the preview address
+
+- `sangat-saathi.genius2737.workers.dev` is a Cloudflare Worker. It sends `/api`, `/admin` and `/tv` on to the backend and
+  everything else to the app's web build. **Its code is not in this repo.** An example with error handling:
+  `docs/examples/worker-proxy.mjs`. Please add the real one to the repo, so it can be read and tested.
+- The app's web build (`npx expo export --platform web`) was served by `preview-static.js`, a file that is only on the owner's
+  PC (`scripts/autostart/start-all.ps1` starts it). The backend itself does not serve the app.
+- **How long browsers keep the files (H1):** the script and the fonts have their content's number in their name, so they may be
+  kept for a year; `index.html` must be asked for every time. Three places say this now, and any one of them is enough:
+  - `node backend/webstatic.js <web build folder> 8090` in place of `preview-static.js` (it also sends the script pressed small);
+  - `public/_headers`, copied into every web build and read by Cloudflare when it serves the build folder itself;
+  - `cacheFor()` in the example Worker, for a Worker that passes the files on.
+
 ## Options for a fixed https address
 
 All of them need a domain name (about 10 to 15 USD a year), for example `sangatsaathi.org`, with `api.` for the server

@@ -4,7 +4,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchJson } from '@/api/banidb';
-import { networkOrSaved } from '@/offline/load';
+import { oncePerRun, savedOrNetwork } from '@/offline/load';
 import {
   LANGS, PACES, baniVerses, buildFolders, chapterText, chapters, isSourceId, keertanHeaders, keertanIndex, keertanShabadPath, lengthChoices, maryadas,
   pageOf, parseSearch, searchPath, shabadPage, touchKey,
@@ -94,12 +94,12 @@ export const toggleAid = (k: Aid) => update((s) => ({ ...s, aids: { ...s.aids, [
 export const setPace = (pace: Pace) => update((s) => ({ ...s, pace }));
 export const setLast = (where: string, label: string) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now() } } }));
 
-// Network first; on failure, or when the network has not answered within a few seconds, the copy on the phone, if any
-// (marked fromCache so the reader can say so). A slow answer still lands and is kept for the next open
-// (src/offline/load.ts networkOrSaved).
+// The copy on the phone at once, if any (marked fromCache so the reader can say so), refreshed behind it once while the
+// app is open; else the network (src/offline/load.ts savedOrNetwork).
+const refresh = oncePerRun();
 async function kept<T>(key: string, path: string, map: (j: any) => T, isEmpty: (v: T) => boolean): Promise<{ value: T; fromCache: boolean }> {
   await load();
-  const { value, fromSaved } = await networkOrSaved(async () => {
+  const { value, fromSaved } = await savedOrNetwork(async () => {
     const value = map(await ask(path));
     if (isEmpty(value)) throw Object.assign(new Error('BaniDB returned nothing'), { status: 404 });
     AsyncStorage.setItem(copyKey(key), JSON.stringify(value)).catch(() => {});
@@ -110,7 +110,7 @@ async function kept<T>(key: string, path: string, map: (j: any) => T, isEmpty: (
   }, async () => {
     const c = await AsyncStorage.getItem(copyKey(key));
     return c ? (JSON.parse(c) as T) : null;
-  });
+  }, { refreshAfterMs: refresh(key) });
   return { value, fromCache: fromSaved };
 }
 export const isSaved = (s: SourcesState, key: string) => s.saved.includes(key);
@@ -142,6 +142,11 @@ export async function getBani(id: number) {
     translit: typeof j?.baniInfo?.en === 'string' ? j.baniInfo.en : '',
   }), (v) => !v.items.length);
   return { ...r.value, fromCache: r.fromCache, choices: lengthChoices(r.value.items) };
+}
+// The banis of this reader already on the phone.
+export async function savedListedBanis(): Promise<Set<number>> {
+  await load();
+  return new Set(state.saved.map((k) => /^bani:(\d+)$/.exec(k)?.[1]).filter(Boolean).map(Number));
 }
 export const baniText = (items: any[], len: BaniLength) => baniVerses({ verses: items }, len);
 

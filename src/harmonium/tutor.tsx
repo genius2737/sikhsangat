@@ -12,6 +12,7 @@ import { useHarmonium } from './hooks';
 import { KEY_COLORS } from './Keyboard';
 import { blackKeyNames, drawnName, drawRange, isBlack, keyLabel, markWord, MIDDLE_SA, midiOf, parseSargam, schedule } from './logic';
 import { useChrome } from '@/chrome/useChrome';
+import { useSur } from './useSay';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -68,6 +69,7 @@ const blackKeysLine = (text: string, k: number) => { const s = typo('small', tex
 export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | null; x: Experience }) {
   const t = useTheme();
   const ct = useChrome();
+  const sur = useSur();
   const [w, setW] = useState(0);
   const { from, to } = useMemo(() => drawRange([...keys, ...(now ?? [])]), [keys, now]);
   const list = useMemo(() => Array.from({ length: to - from + 1 }, (_, i) => from + i), [from, to]);
@@ -110,7 +112,7 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={keys.length ? `Drawing of the keyboard. The keys for this step are lit: ${names}.` : 'Drawing of the keyboard.'}
+      accessibilityLabel={keys.length ? ct('Drawing of the keyboard. The keys for this step are lit: {names}.', { names: sur(names) }) : ct('Drawing of the keyboard.')}
       style={{ height: h, borderRadius: radius.chip, backgroundColor: KEY_COLORS.black, overflow: 'hidden', marginVertical: 10 }}
     >
       {w ? rects.filter((r) => !r.black).map((r) => (
@@ -126,8 +128,8 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
       )) : null}
     </View>
     {blacks.length ? (
-      <Text importantForAccessibility="no" accessibilityElementsHidden style={[blackKeysLine(ct('Black keys here: {names}', { names: blacks.join(', ') }), Math.min(x.textScale, 1.3)), { color: t.sub, marginTop: -4, marginBottom: 6 }]}>
-        {ct('Black keys here: {names}', { names: blacks.join(', ') })}
+      <Text importantForAccessibility="no" accessibilityElementsHidden style={[blackKeysLine(ct('Black keys here: {names}', { names: sur(blacks.join(', ')) }), Math.min(x.textScale, 1.3)), { color: t.sub, marginTop: -4, marginBottom: 6 }]}>
+        {ct('Black keys here: {names}', { names: sur(blacks.join(', ')) })}
       </Text>
     ) : null}
     </>
@@ -137,22 +139,23 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
 // ---------- the drawn harmonium: four parts that can glow and be tapped ----------
 // In the illustration style (DESIGN.md): fine lines and a soft gold wash, in the theme's art colours.
 export function HarmoniumDrawing({ glow, done, onTap, x }: { glow: PartId | null; done: PartId[]; onTap?: (p: PartId) => void; x: Experience }) {
+  const ct = useChrome();
   const t = useTheme();
   const part = (id: PartId, style: object, children: React.ReactNode) => {
     const g = glow === id, d = done.includes(id);
-    const label = PARTS.find((p) => p.id === id)?.label ?? id;
+    const label = ct(PARTS.find((p) => p.id === id)?.label ?? id);
     return (
       <Pressable
         onPress={onTap ? () => onTap(id) : undefined}
         disabled={!onTap}
         accessibilityRole={onTap ? 'button' : undefined}
-        accessibilityLabel={`${label}${g ? ', glowing: tap it' : d ? ', found' : ''}`}
+        accessibilityLabel={g ? ct('{label}, glowing: tap it', { label }) : d ? ct('{label}, found', { label }) : label}
         style={({ pressed }) => [{ borderRadius: radius.chip, borderWidth: g ? 4 : 1, borderColor: g ? t.ink : t.artLine, backgroundColor: g ? t.artFill2 : t.card, opacity: pressed ? 0.8 : 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }, style]}
       >
         {children}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
           {d ? <Icon name="checkmark" size={16} color={t.ink} /> : null}
-          <Text style={{ fontFamily: fonts.bold, color: t.ink, fontSize: big(x, 15) }}>{label}</Text>
+          <Text style={[typo('bodyStrong', label, big(x, 15)), { color: t.ink }]}>{label}</Text>
         </View>
       </Pressable>
     );
@@ -180,6 +183,8 @@ export function HarmoniumDrawing({ glow, done, onTap, x }: { glow: PartId | null
 
 // ---------- the bellows pad: each slide across is one stroke ----------
 export function PumpPad({ count, total, onStroke, x }: { count: number; total: number; onStroke: () => void; x: Experience }) {
+  const ct = useChrome();
+  const strokes = ct('{n} of {total} strokes', { n: Math.min(count, total), total });
   const t = useTheme();
   const start = useRef(0);
   const [pos, setPos] = useState(0);
@@ -200,7 +205,7 @@ export function PumpPad({ count, total, onStroke, x }: { count: number; total: n
         }}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={`Bellows pad. Stroke ${Math.min(count + 1, total)} of ${total}. Slide across to pump.`}
+        accessibilityLabel={ct('Bellows pad. Stroke {n} of {total}. Slide across to pump.', { n: Math.min(count + 1, total), total })}
         accessibilityActions={[{ name: 'increment' }, { name: 'activate' }]}
         onAccessibilityAction={() => onStroke()}
         style={{ height: 96, borderRadius: radius.card, borderWidth: 4, borderColor: count < total ? t.accent : t.line, backgroundColor: t.sand, overflow: 'hidden', justifyContent: 'center' }}
@@ -215,7 +220,7 @@ export function PumpPad({ count, total, onStroke, x }: { count: number; total: n
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, justifyContent: 'center' }}>
         {Array.from({ length: total }, (_, i) => <View key={i} style={{ width: 22, height: 22, borderRadius: radius.round, backgroundColor: i < count ? t.ink : t.track }} />)}
       </View>
-      <Text style={[type.bodyStrong, { color: t.ink, textAlign: 'center', marginTop: 6, fontSize: big(x, 17) }]}>{`${Math.min(count, total)} of ${total} strokes`}</Text>
+      <Text style={[typo('bodyStrong', strokes, big(x, 17)), { color: t.ink, textAlign: 'center', marginTop: 6 }]}>{strokes}</Text>
     </View>
   );
 }
@@ -245,28 +250,30 @@ export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: numb
 type Beat = 'clap' | 'wave' | 'tap';
 const BEAT_LABEL: Record<Beat, string> = { clap: 'Clap', wave: 'Wave', tap: 'Tap' };
 export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at: number; perCycle: number; onBeat: (b: Beat) => void; x: Experience }) {
+  const ct = useChrome();
   const t = useTheme();
   const per = Math.max(1, Math.round(perCycle) || beats.length);
   const cycle = Math.min(Math.floor(at / per), Math.max(0, Math.ceil(beats.length / per) - 1));
+  const round = ct('Round {n} of {total}', { n: cycle + 1, total: Math.max(1, Math.ceil(beats.length / per)) });
   const row = beats.slice(cycle * per, cycle * per + per);
   const btn = (b: Beat, icon: 'hand-left' | 'hand-right-outline' | 'ellipse-outline', words: string) => (
-    <Pressable key={b} onPress={() => onBeat(b)} accessibilityRole="button" accessibilityLabel={words}
+    <Pressable key={b} onPress={() => onBeat(b)} accessibilityRole="button" accessibilityLabel={ct(words)}
       style={({ pressed }) => ({ flex: 1, minHeight: 72, borderRadius: radius.card, borderWidth: x.highContrast ? 2 : 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8 })}>
       <Icon name={icon} size={28} color={t.ink} />
-      <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>{BEAT_LABEL[b]}</Text>
+      <Text style={[typo('bodyStrong', ct(BEAT_LABEL[b]), big(x, 16)), { color: t.ink }]}>{ct(BEAT_LABEL[b])}</Text>
     </Pressable>
   );
   return (
     <View style={{ gap: 12 }}>
-      <Text style={[type.small, { color: t.sub, fontSize: big(x, 14) }]}>{`Round ${cycle + 1} of ${Math.max(1, Math.ceil(beats.length / per))}`}</Text>
+      <Text style={[typo('small', round, big(x, 14)), { color: t.sub }]}>{round}</Text>
       <View accessibilityRole="list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {row.map((b, i) => {
           const n = cycle * per + i, done = n < at, glow = n === at;
           return (
-            <View key={i} accessible accessibilityLabel={`Beat ${i + 1}: ${BEAT_LABEL[b].toLowerCase()}${i === 0 ? ', the sam' : ''}${done ? ', done' : glow ? ', next' : ''}`}
+            <View key={i} accessible accessibilityLabel={[ct('Beat {n}: {name}', { n: i + 1, name: ct(BEAT_LABEL[b]) }), i === 0 ? ct('the sam') : '', done ? ct('done') : glow ? ct('next') : ''].filter(Boolean).join(', ')}
               style={{ width: 52, minHeight: 60, borderRadius: radius.card, borderWidth: glow ? 4 : 1, borderColor: glow ? t.accent : t.line, backgroundColor: done ? t.mint : t.card, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 17) }]}>{i + 1}</Text>
-              <Text style={[type.small, { color: t.ink, fontSize: big(x, 12) }]}>{BEAT_LABEL[b]}</Text>
+              <Text style={[typo('small', ct(BEAT_LABEL[b]), big(x, 12)), { color: t.ink }]}>{ct(BEAT_LABEL[b])}</Text>
             </View>
           );
         })}
@@ -293,12 +300,13 @@ export function Gurmukhi({ text, x }: { text: string; x: Experience }) {
   );
 }
 export function WordsBox({ title, terms, x, link }: { title: string; terms: Term[]; x: Experience; link?: boolean }) {
+  const ct = useChrome();
   const hideDev = useHideDevNotes();
   const t = useTheme();
   if (!terms.length && !link) return null;
   return (
     <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, marginTop: 12 }}>
-      <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[typo('bodyStrong', title, big(x, 16)), { color: t.ink }]}>{title}</Text>
       {terms.map((g) => (
         <View key={g.id} style={{ marginTop: 8 }}>
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 18) }]}>{g.term}{g.pa ? <Text style={{ fontFamily: fonts.gurmukhi }}>{`  ${g.pa}`}</Text> : null}</Text>
@@ -308,7 +316,7 @@ export function WordsBox({ title, terms, x, link }: { title: string; terms: Term
       {link ? (
         <Pressable onPress={() => router.push('/harmonium/glossary')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
           <Icon name="book" size={20} color={t.ink} />
-          <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>All the words, in plain English</Text>
+          <Text style={[typo('bodyStrong', ct('All the words, in plain English'), big(x, 16)), { color: t.ink }]}>{ct('All the words, in plain English')}</Text>
         </Pressable>
       ) : null}
       {(DEBUG && !hideDev) && terms.some((g) => g.pa) ? <Text style={[type.small, { color: t.sub, marginTop: 6, fontSize: big(x, 12) }]}>{`Punjabi words: ${PA_REVIEW}.`}</Text> : null}

@@ -1,6 +1,7 @@
 // Tests for src/gurdwaras/mine.ts (My Gurdwaras: follow and visited, kept on the phone only).
 // Run: npm run test:gurdwara-follow
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { MINE_MAX, asPlace, dayOf, find, follow, followedList, isDay, isFollowed, markVisited, toMine, unfollow, unmarkVisited, visitDay, visitedList, visitText } from './mine.ts';
 
 const a = { id: 'node/1', name: 'Gurdwara A', altName: 'A', address: '1 Park Road', lat: 51.5, lon: -0.37, km: 2.2, phone: '+44 1' };
@@ -95,5 +96,10 @@ test('days and their words', () => {
 test('asPlace gives the finder a place it can map and share offline', () => {
   const p = asPlace(follow([], a)[0]);
   assert.deepEqual(Object.keys(p).sort(), ['address', 'altName', 'id', 'km', 'lat', 'lon', 'name']);
+});
+test('My Gurdwaras has a button to the finder, empty or not, while the finder is on (critique M53)', () => {
+  const src = readFileSync(new URL('../../app/my-gurdwaras.tsx', import.meta.url), 'utf8');
+  assert.match(src, /const find = on\('gurdwaras'\) \? <Button title=\{ct\('Find a Gurdwara'\)\}[^\n]*router\.push\('\/gurdwaras'\)/);
+  assert.equal(src.match(/\{find\}/g).length, 2, 'with nothing kept yet, and under the list');
 });
 console.log(`${n} tests passed`);

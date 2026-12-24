@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { parseSargam } from './logic.ts';
-import { angRange, angText, checkNote, lineCount, linePieceId, shabadPiece, toShabads, wholePieceId } from './shabads.ts';
+import { CLIP_WAIT_MS, angRange, angText, checkNote, clipTick, lineCount, watchClip, linePieceId, shabadPiece, toShabads, wholePieceId } from './shabads.ts';
 
 const require = createRequire(import.meta.url);
 const N = require('../../backend/shabadnotes.js');
@@ -112,12 +112,43 @@ test('the Ang of each line comes from the server, and a bad Ang is dropped', () 
   assert.equal(angRange([]), null);
 });
 
+test('a line that cannot start, or stops part way, is given up and said so; one that sounds ends at its end (M60)', () => {
+  const line = { start: 40, end: 46 };
+  const run = (clocks, every = 500) => {
+    let w = watchClip(0); const acts = [];
+    clocks.forEach((c, i) => { const r = clipTick(w, c, line, (i + 1) * every); w = r.watch; acts.push(r.act); });
+    return acts;
+  };
+  // Heard: the old time from before the seek first, then the line, then over.
+  const sung = run([0, 40, ...Array.from({ length: 13 }, (_, i) => 40.5 + i * 0.5)]);
+  assert.deepEqual(sung.slice(0, 3), ['wait', 'wait', 'heard']);
+  assert.equal(sung.indexOf('over'), 13, 'over when the clock reaches the end of the line');
+  // Never starts: the clock stands at the line's start, or never leaves 0.
+  for (const at of [0, 40]) {
+    const dead = run(Array(CLIP_WAIT_MS / 500 + 2).fill(at));
+    assert.ok(!dead.includes('heard'));
+    assert.equal(dead.at(-1), 'failed');
+  }
+  // Runs somewhere else in the recording: not this line.
+  assert.equal(run(Array.from({ length: 40 }, (_, i) => i * 0.5)).at(-1), 'failed');
+  // The internet goes away part way through the line.
+  const cut = run([40, 40.5, 41, ...Array(CLIP_WAIT_MS / 500).fill(41)]);
+  assert.equal(cut[2], 'heard');
+  assert.equal(cut.at(-1), 'failed');
+  // An old time past the end (the line played before) does not end the new line.
+  assert.equal(run([90, 40, 40.5]).at(-1), 'heard');
+  const clip = readFileSync(new URL('clip.ts', import.meta.url), 'utf8');
+  assert.match(clip, /act === 'failed'[\s\S]*?setSt\(\{ playing: null, loading: null, failed: w\.key \}\)/);
+  assert.doesNotMatch(clip, /player\.play\(\);\s*setSt\(\{ playing/, 'Stop is not shown before the clock moves');
+  assert.match(readFileSync(new URL('../../src/harmonium/pages/shabad.tsx', import.meta.url), 'utf8'), /clip\.failed === key \? /);
+});
+
 test('the switch is on by default and every screen checks it', () => {
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
   assert.match(read('src/content.tsx'), /feat_harmonium_shabads: 'on'/);
   assert.match(read('backend/server.js').match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_harmonium_shabads'/);
   assert.match(read('src/harmonium/useShabads.ts'), /on\('harmonium_shabads'\)/);
-  assert.match(read('app/harmonium/shabads.tsx'), /on\('harmonium_shabads'\)/);
-  assert.match(read('app/harmonium/shabad.tsx'), /checkNote\(l\)/, 'the lesson page says whether a teacher has checked it');
+  assert.match(read('src/harmonium/pages/shabads.tsx'), /on\('harmonium_shabads'\)/);
+  assert.match(read('src/harmonium/pages/shabad.tsx'), /checkNote\(l\)/, 'the lesson page says whether a teacher has checked it');
 });
 console.log(`shabads: ${n} checks passed`);

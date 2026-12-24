@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmukhi.ts';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, MOOL_MANTAR_TEXT, WRITING_TIP } from '../data/course.ts';
 import {
-  CHECK_PASS, EMPTY_COURSE, GAMES, MOOL_RUNS, canRead, checkBuild, checkResult, checkSize, clusters, courseGame, courseGames, courseQuestion,
-  courseReview, courseWords, currentStep, experience, finishCheck, gameRound, knownUnits, normalize, parseCourse, readableWords, recordCourse,
-  seeded, setPage, stepCheck, stepOpen, stepPages, toSentences, toWords, unitsOf, weakKeys,
+  CHECK_PASS, EMPTY_COURSE, GAMES, canRead, checkResult, checkSize, clusters, courseGame, courseGames, courseQuestion,
+  courseReview, courseWords, currentStep, experience, finishCheck, finishReading, gameRound, isReadAlong, knownUnits, normalize, parseCourse, readableWords, recordCourse,
+  seeded, setPage, stepCheck, stepPages, toSentences, toWords, unitsOf, weakKeys,
 } from './logic.ts';
 
 const seed = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
@@ -84,7 +84,6 @@ test('the Mool Mantar words add up to the BaniDB text, and each has roman and a 
   assert.equal(MOOL_MANTAR.map((m) => m.gurmukhi).join(' ') + ' ॥', MOOL_MANTAR_TEXT);
   assert.equal(normalize(MOOL_MANTAR_TEXT), normalize('ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥'));
   assert.ok(MOOL_MANTAR.every((m) => m.roman && m.meaning));
-  assert.deepEqual(MOOL_RUNS.flat(), MOOL_MANTAR.map((_, i) => i), 'the runs cover every word once, in order');
 });
 
 // ---------- pages ----------
@@ -109,11 +108,12 @@ test('word lists on vowel and sign pages only show words that can be read by the
 });
 
 // ---------- checks ----------
-test('every step has a quick check of four to six questions, for every age', () => {
+test('every step but the two Gurbani ones has a quick check of four to six questions, for every age', () => {
   for (const age of ages) {
     const x = experience(age);
     for (const [i, s] of COURSE.entries()) {
       const qs = stepCheck(d, i, x, seeded(i + 1));
+      if (isReadAlong(s)) { assert.deepEqual(qs, [], `${s.id} is read along`); continue; }
       assert.ok(qs.length >= Math.min(4, checkSize(x)) && qs.length <= checkSize(x), `${age} ${s.id}: ${qs.length}`);
       assert.ok(qs.every((q) => q.level === i + 1));
     }
@@ -138,13 +138,14 @@ test('letter checks only offer letters already taught', () => {
   const qs = stepCheck(d, at('carriers'), x, seeded(3));
   for (const q of qs) for (const o of q.options) assert.ok(['ੳ', 'ਅ', 'ੲ'].includes(o.id), o.id);
 });
-test('Gurbani check starts by building Waheguru; Mool Mantar check has putting words in order', () => {
-  const g = stepCheck(d, at('gurbani'), experience('adults'), seeded(5));
-  assert.equal(g[0].kind, 'build');
-  assert.ok(checkBuild(g[0], clusters('ਵਾਹਿਗੁਰੂ')));
-  const m = stepCheck(d, at('moolmantar'), experience('adults'), seeded(5));
-  assert.ok(m.some((q) => q.kind === 'build' && q.key.startsWith('mool:run')));
-  assert.ok(m.some((q) => q.kind === 'pick' && q.key.startsWith('mool:')));
+test('the Gurbani steps are read along: no questions, and reading to the end is what finishes them', () => {
+  const g = at('gurbani'), m = at('moolmantar');
+  assert.deepEqual(COURSE.filter(isReadAlong).map((s) => s.id), ['gurbani', 'moolmantar']);
+  const missed = recordCourse(EMPTY_COURSE, { level: 1, key: 'letter:ਕ', correct: false }, T);
+  for (const i of [g, m]) assert.deepEqual(stepCheck(d, i, experience('adults'), seeded(5), missed, T), [], 'not even a review question from an earlier step');
+  assert.deepEqual(finishReading(EMPTY_COURSE, COURSE, m).passed, ['moolmantar']);
+  assert.deepEqual(finishReading(EMPTY_COURSE, COURSE, m).best, {}, 'no score is kept');
+  assert.equal(finishReading(EMPTY_COURSE, COURSE, 0), EMPTY_COURSE, 'a step with a check is not finished by reading');
 });
 test('passing needs three in four of the step\'s own questions; review questions do not count', () => {
   assert.equal(CHECK_PASS, 0.75);
@@ -156,20 +157,18 @@ test('passing needs three in four of the step\'s own questions; review questions
 });
 
 // ---------- unlocking and progress ----------
-test('steps unlock in order: only the first is open at the start, the next opens on a pass', () => {
+test('every step is open to everyone; a pass only moves Continue to the next step (M25)', () => {
+  for (const f of ['course.tsx', 'step.tsx', 'play.tsx']) assert.ok(!/stepOpen|Pass step \{n\} to open|Opens when you pass step/.test(readFileSync(new URL(`../../src/learn/pages/${f}`, import.meta.url), 'utf8')), `${f} locks no step`);
   let s = EMPTY_COURSE;
-  assert.ok(stepOpen(s, COURSE, 0));
-  assert.ok(!stepOpen(s, COURSE, 1));
   assert.equal(currentStep(s, COURSE), 0);
   const fail = [{ level: 1, correct: false }, { level: 1, correct: true }];
   s = finishCheck(s, COURSE, 0, fail);
-  assert.ok(!stepOpen(s, COURSE, 1), 'a missed check keeps the next step closed');
+  assert.equal(currentStep(s, COURSE), 0, 'a missed check does not move on');
   assert.equal(s.best.intro, 0.5);
   s = finishCheck(s, COURSE, 0, [1, 1, 1, 1].map(() => ({ level: 1, correct: true })));
-  assert.ok(stepOpen(s, COURSE, 1) && !stepOpen(s, COURSE, 2));
   assert.equal(currentStep(s, COURSE), 1);
   s = finishCheck(s, COURSE, 0, fail);
-  assert.deepEqual(s.passed, ['intro'], 'a later miss never closes a step');
+  assert.deepEqual(s.passed, ['intro'], 'a later miss never takes a pass away');
   assert.equal(s.best.intro, 1);
   const all = COURSE.reduce((acc, _, i) => finishCheck(acc, COURSE, i, [{ level: i + 1, correct: true }]), EMPTY_COURSE);
   assert.equal(currentStep(all, COURSE), COURSE.length - 1, 'all passed: stays on the last step');
@@ -209,12 +208,15 @@ test('a missed letter comes back in the next check and in review; a right answer
   assert.deepEqual(weakKeys(s, d, at('row-3'), '2026-10-26'), ['letter:ਕ', 'letter:ਗ'], 'due again the day after, weakest first');
   assert.equal(courseReview(d, at('row-3'), experience('adults'), seeded(1), s, '2026-10-26').length, 2);
 });
-test('saved Gurbani and Mool Mantar items can be rebuilt as questions', () => {
+test('saved items can be rebuilt as questions, but Gurbani items from older versions are dropped, never asked', () => {
   const x = experience('adults'), last = COURSE.length - 1;
-  for (const k of ['gword:g1', 'mool:0', 'mool:12', 'mool:run4', 'letter:ੜ', 'vowel:mukta', 'vowel:kanna', 'sign:tippi', 'word:w1']) {
-    assert.ok(courseQuestion(k, d, last, x, seeded(2)), k);
-  }
-  assert.equal(courseQuestion('mool:99', d, last, x, seeded(2)), null);
+  for (const k of ['letter:ੜ', 'vowel:mukta', 'vowel:kanna', 'sign:tippi', 'word:w1']) assert.ok(courseQuestion(k, d, last, x, seeded(2)), k);
+  const old = ['gword:g1', 'mool:0', 'mool:12', 'mool:run4'];
+  for (const k of old) assert.equal(courseQuestion(k, d, last, x, seeded(2)), null, k);
+  const it = { box: 0, due: T, seen: 1, right: 0 };
+  const s = parseCourse(JSON.stringify({ items: Object.fromEntries([...old, 'letter:ਕ'].map((k) => [k, it])) }), COURSE);
+  assert.deepEqual(Object.keys(s.items), ['letter:ਕ']);
+  assert.deepEqual(recordCourse(EMPTY_COURSE, { level: 0, key: 'mool:0', correct: false }, T), EMPTY_COURSE);
   assert.equal(courseQuestion('nope:1', d, last, x, seeded(2)), null);
 });
 

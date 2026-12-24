@@ -1,10 +1,11 @@
 // `const ct = useChrome()` then `ct('Read now')`. English unless feat_chrome_i18n is on and the app language is Punjabi
 // or Hindi (the one language chosen in the welcome tour or Settings).
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { chromeText } from './strings';
 import { headerTitle } from './headerTitles';
+import { saidIn, wordsIn, type Part } from './said';
 
 // The language the words are in now: English while the switch is off. For dates and for words from other tables.
 export function useChromeLang() {
@@ -20,6 +21,19 @@ export function useChrome() {
   const lang = useAppLang();
   const enabled = on('chrome_i18n');
   return useCallback((en: string, values?: Record<string, string | number>) => chromeText(lang, en, values, enabled), [lang, enabled]);
+}
+
+// `const say = useSaid()` then `say(feedback(age, true))`: a sentence made in code, in the app language (src/chrome/said.ts).
+// `useSaid('learn')` also knows the lesson sentences of Learn Gurmukhi.
+export function useSaid(part?: Part) {
+  const lang = useChromeLang();
+  return useCallback((text: string) => saidIn(lang, text, part), [lang, part]);
+}
+
+// `const T = useWords(TEXT)`: a screen's own table of words (sentence makers too) in the app language.
+export function useWords<T>(words: T): T {
+  const lang = useChromeLang();
+  return useMemo(() => wordsIn(lang, words), [lang, words]);
 }
 
 // `const tr = useHeaderTitle()` then `title: tr('Search')`: a screen name in the top bar (src/chrome/headerTitles.ts).

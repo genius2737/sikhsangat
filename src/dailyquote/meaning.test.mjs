@@ -122,7 +122,7 @@ test('each feature sits behind its own switch, off by default', () => {
   for (const f of ['feat_quote_meaning_toggle', 'feat_saved_quotes', 'feat_meaning_by_section']) assert(server.includes(`key: '${f}'`) && !new RegExp(`MVP_ON = \\[[^\\]]*'${f}'`).test(server), f + ' in the dashboard, not on by default');
   const screen = read('../../app/daily-quote.tsx');
   assert(/on\('quote_meaning_toggle'\)/.test(screen) && /disabled=\{!ok\}/.test(screen), 'the card disables a language the line has no meaning in');
-  assert(/on\('saved_quotes'\)/.test(screen) && /pickPangti\(day, lang, pref\)/.test(screen));
+  assert(/on\('saved_quotes'\)/.test(screen) && /pickPangti\(day, lang, pref, rule\)/.test(screen));
   assert(/on\('meaning_by_section'\)/.test(read('../../app/settings.tsx')) && /on\('meaning_by_section'\)/.test(read('../../app/bani/[id].tsx')));
   assert(/<SavedQuotes \/>/.test(read('../../app/favorites.tsx')) && /on\('saved_quotes'\)/.test(read('./SavedQuotes.tsx')));
 });

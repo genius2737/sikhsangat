@@ -2,7 +2,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onSynced } from '@/accounts/registry';
 import { CONFUSIONS } from '@/data/confusions';
-import { CoachData, CoachState, EMPTY_COACH, noteMiss, noteRight, parseCoach } from './coach';
+import { CoachData, CoachState, EMPTY_COACH, noteMiss, noteRight, parseCoach, restoreMissed } from './coach';
 import { clusters, courseWords, dayKey, unitsOf } from './logic';
 import { useLearnData } from './hooks';
 
@@ -32,6 +32,7 @@ export function useCoach() {
   const data: CoachData = useMemo(() => ({ letters: d.letters, vowels: d.vowels, signs: d.signs, words: courseWords(d), confusions: CONFUSIONS, clusters, unitsOf }), [d]);
   const miss = useCallback((unit: string | null) => set(noteMiss(state, unit, dayKey())), []);
   const right = useCallback((unit: string | null) => set(noteRight(state, unit)), []);
-  const clear = useCallback(() => set(EMPTY_COACH), []);
+  // Clears the list and gives the step that brings it back.
+  const clear = useCallback(() => { const old = state; set(EMPTY_COACH); return () => set(restoreMissed(state, old)); }, []);
   return { state: s, ready, data, miss, right, clear };
 }

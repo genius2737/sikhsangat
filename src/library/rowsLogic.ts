@@ -71,6 +71,9 @@ export function shownMeanings(choice: MeaningChoice, have: MeaningPrefs): Meanin
   if (MEANING_ORDER.some((k) => choice.prefs[k] && have[k]) || !have.en) return { ...choice.prefs };
   return { pa: false, hi: false, en: true };
 }
+// The meanings really on screen for this text: switched on, and given by BaniDB. The reader names each under every line
+// only when there are two or more (M8).
+export const shownMeaningKeys = (on: MeaningPrefs, have: MeaningPrefs) => MEANING_ORDER.filter((k) => on[k] && have[k]);
 // Meanings chosen before the one shared store: the three Settings switches (saved app state, `settings.english`,
 // `.punjabi`, `.hindi`) and the Granths and Banis reader's own switches (saved sources state, `aids.english`,
 // `.punjabi`, `.hindi`). Both started at English only, so a person who never changed either gets null (the new default,

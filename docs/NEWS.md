@@ -67,7 +67,13 @@ Papers without a feed are not scraped. If one starts a feed, add it to `SOURCES`
   politics (Vidhan Sabha, Lok Sabha, a bypoll, seat sharing) or, for the SGPC and committees, a named party fighting
   ("Akali Dal slams AAP government over SGPC polls"). Under the list's heading the
   app says how many it left out, with **Show all**; the switch is also in **Choose what you see**, kept on the phone.
+  Since 24 Dec 2026 (M36) it also leaves out headlines about crime, violence and separatism (`isHarsh`), except a
+  remembrance or a Sikh institution's own word on it, and judges **by source as well**: from a paper of whose current
+  headlines at least half (of 4 or more) are left out by these words, only its community news stays (`heavySources`,
+  worked out afresh from each list; no paper is named in the code).
   The Punjabi and Hindi words need a native reader's check.
+- **Before it is opened** (24 Dec 2026): Home and More fetch the list quietly when the one saved on the phone is missing
+  or over 3 hours old (`src/news/feed.ts`), so the first opening of News finds it there.
 - **Quick start** (review: "loads after about 10 seconds"): the list saved on the phone shows at once when the screen
   opens, with "Checking for new headlines…", and the new list replaces it when it comes. Offline, the saved list stays
   with its note as before.
@@ -89,7 +95,7 @@ On the dashboard's News and alerts page:
 
 ## Photo Gallery (part 3e)
 
-Under News in the app (`app/news-gallery.tsx`), and on the dashboard's News and alerts page.
+Under News in the app (`app/news-gallery.tsx`; its row on the News screen shows once there is a photo, M40), and on the dashboard's News and alerts page.
 
 - Only the dashboard sign-in (the owner or an admin) can add a photo. **Each needs a credit or permission note**; the
   server refuses a photo without one.

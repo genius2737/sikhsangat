@@ -280,4 +280,25 @@ function applyList(entries, list) {
   });
 }
 
-module.exports = { FORMAT, COLUMNS, FIRST_MIN, ANY_LINE_WORDS, MAX_TIES, buildIndex, titleLine, buildList, shabadIdsIn, toCsv, toFile, cleanFile, applyList };
+// A recording whose own line timings are served (graded A or B, backend/kirtanlines.js) names the lines of Sri Guru Granth
+// Sahib it sings, each with its Ang: the data itself links it to its Ang, so its raga is known (critique H15). Every sung
+// line must fall in one raga; two Shabads from two ragas, or a line outside the ragas, give none.
+function angOfLines(kirtan) {
+  const sung = (kirtan && Array.isArray(kirtan.sequence) ? kirtan.sequence : []).map((o) => o && o.ang);
+  if (!sung.length || sung.some((a) => !Number.isInteger(a))) return null;
+  const ragas = new Set(sung.map((a) => { const r = ragaAt(a); return r ? r.id : ''; }));
+  if (ragas.size !== 1 || ragas.has('')) return null;
+  const shabads = new Set((kirtan.lines || []).map((l) => l && l.shabad).filter((x) => Number.isInteger(x)));
+  return { raga: [...ragas][0], ang: Math.min(...sung), shabadId: shabads.size === 1 ? [...shabads][0] : null };
+}
+// linesOf(trackId): its served timings or null. Only entries with no raga yet are filled; an owner's choice, the Kirtan
+// Pothi and the title stay first. Marked via "ang", like the Pothi's.
+function applyTimings(entries, linesOf) {
+  return (entries || []).map((e) => {
+    if (e.from !== 'library' || e.raga || !e.trackId) return e;
+    const a = angOfLines(linesOf(e.trackId));
+    return a ? { ...e, raga: a.raga, via: 'ang', ang: e.ang || a.ang, shabadId: e.shabadId || a.shabadId } : e;
+  });
+}
+
+module.exports = { angOfLines, applyTimings, FORMAT, COLUMNS, FIRST_MIN, ANY_LINE_WORDS, MAX_TIES, buildIndex, titleLine, buildList, shabadIdsIn, toCsv, toFile, cleanFile, applyList };

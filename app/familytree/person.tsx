@@ -5,9 +5,10 @@ import { MIN_TOUCH, Screen, SectionTitle, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { dayKey } from '@/simran/logic';
 import { Avatar, BigButton, Block, FamilyGate, Field, Notice, NotFound, T, useRelationText } from '@/familytree/components';
-import { useFamily, useLook, useWords } from '@/familytree/hooks';
+import { currentTree, useFamily, useLook, useWords } from '@/familytree/hooks';
+import { useUndo } from '@/page/Undo';
 import {
-  addNote, childrenOf, cleanDate, displayName, indexTree, lifeYears, relationsFrom, removeNote, removePerson, siblingsOf, unlinkParent, unlinkSpouse, type Tree,
+  addNote, canAddParent, canAddSpouse, childrenOf, cleanDate, displayName, indexTree, lifeYears, relationsFrom, removeNote, relinkParent, relinkSpouse, removePerson, siblingsOf, unlinkParent, unlinkSpouse, type LinkError, type Note, type Tree,
 } from '@/familytree/logic';
 import { deletePhoto } from '@/familytree/files';
 import { REL_BUTTONS } from '@/familytree/strings';
@@ -33,6 +34,7 @@ function Person() {
   const [noteText, setNoteText] = useState('');
   const [noteErr, setNoteErr] = useState('');
   const [confirm, setConfirm] = useState(false);
+  const links = useUndo(S.undo), notes = useUndo(S.undo); // Undo stands under the list it belongs to
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
   if (!ready) return <Screen wide><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || !p || !idx || !rels) return <NotFound />;
@@ -45,6 +47,31 @@ function Person() {
   const save = (t: Tree) => saveTree(t);
   const kids = childrenOf(tree, p.id, idx);
   const sibs = siblingsOf(tree, p.id, idx);
+
+  // Unlink and Delete note happen at one tap, so each can be undone. Undo works on the tree as it is by then; when the
+  // link cannot come back (another father was added meanwhile), it says why.
+  const undoing = (f: (now: Tree) => Tree, why?: (now: Tree) => LinkError | null) => () => {
+    const now = currentTree(tree.id);
+    if (!now) return;
+    const no = why?.(now);
+    if (no) return setMsg({ text: S.linkError[no], bad: true });
+    setMsg({ text: '' });
+    save(f(now));
+  };
+  const unlinkFrom = (x: string) => {
+    const at = p.parents.indexOf(x);
+    save(unlinkParent(tree, p.id, x));
+    links.offer(S.unlinked(nameOf(x)), undoing((now) => relinkParent(now, p.id, x, at), (now) => canAddParent(now, p.id, x)));
+  };
+  const unlinkMarried = (x: string) => {
+    const atP = p.spouses.indexOf(x), atX = tree.people[x].spouses.indexOf(p.id);
+    save(unlinkSpouse(tree, p.id, x));
+    links.offer(S.unlinked(nameOf(x)), undoing((now) => relinkSpouse(now, p.id, x, atP, atX), (now) => canAddSpouse(now, p.id, x)));
+  };
+  const deleteNote = (n: Note) => {
+    save(removeNote(tree, p.id, n.id));
+    notes.offer(S.noteDeleted, undoing((now) => addNote(now, p.id, n.date, n.text, n.id)));
+  };
 
   const addNoteNow = () => {
     if (!noteText.trim()) return;
@@ -132,8 +159,9 @@ function Person() {
 
       <SectionTitle title={S.relatives} />
       <Block>
-        <People title={S.parents} ids={p.parents} unlink={(x) => save(unlinkParent(tree, p.id, x))} />
-        <People title={S.spouses} ids={p.spouses} unlink={(x) => save(unlinkSpouse(tree, p.id, x))} />
+        <People title={S.parents} ids={p.parents} unlink={unlinkFrom} />
+        <People title={S.spouses} ids={p.spouses} unlink={unlinkMarried} />
+        {links.bar}
         <People title={S.children} ids={kids} />
         <People title={S.siblings} ids={sibs.map((s) => s.id)} half={new Set(sibs.filter((s) => s.half).map((s) => s.id))} />
       </Block>
@@ -145,6 +173,7 @@ function Person() {
         <Field label={S.noteText} value={noteText} onChange={setNoteText} multiline />
         <BigButton wide label={S.addNote} icon="add" tone="primary" onPress={addNoteNow} disabled={!noteText.trim()} />
         <View style={{ marginTop: 14 }}>
+          {notes.bar}
           {p.notes.length === 0 ? <T muted>{S.noNotes}</T> : p.notes.map((n) => (
             <View key={n.id} style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: look.line }}>
               <View style={{ width: 10, alignItems: 'center', paddingTop: 6 }}>
@@ -154,7 +183,7 @@ function Person() {
                 <T bold size={14}>{n.date || S.undated}</T>
                 <T>{n.text}</T>
               </View>
-              <Pressable onPress={() => save(removeNote(tree, p.id, n.id))} accessibilityRole="button" accessibilityLabel={`${S.deleteNote}: ${n.text}`} hitSlop={6}
+              <Pressable onPress={() => deleteNote(n)} accessibilityRole="button" accessibilityLabel={`${S.deleteNote}: ${n.text}`} hitSlop={6}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                 <Icon name="trash-outline" size={20} color={look.sub} />
               </Pressable>

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useOnboarding } from '@/onboarding/store';
 import { Choice, Help, Label, Toggle } from '@/affirmations/components';
@@ -47,14 +47,14 @@ export default function BackgroundAffirmations() {
       <Screen>
         {!enabled ? <StateNote art={EmptySaved} body={L(TEXT.off)}><HomeButton /></StateNote> : (
           <>
-            <Text style={[type.body, { color: t.ink }]}>{L(TEXT.intro)}</Text>
+            <Text style={[typo('body', L(TEXT.intro)), { color: t.ink }]}>{L(TEXT.intro)}</Text>
             {/* In the Android app the one On/Off runs the words all day, over other apps too; elsewhere this switch is for this app only. */}
             {allDaySwitch ? <OnOffSwitch /> : <Toggle label={L(TEXT.on)} value={p.on} onChange={turnOn} />}
             <Help>{ct(STATUS_TEXT[statusOf(p, pool.length, '/affirmations/background')])}</Help>
             {asking && !p.on ? (
               <Card tone="sand">
-                <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{L(TEXT.noticeTitle)}</Text>
-                <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(TEXT.notice)}</Text>
+                <Text accessibilityRole="header" style={[typo('bodyStrong', L(TEXT.noticeTitle)), { color: t.ink }]}>{L(TEXT.noticeTitle)}</Text>
+                <Text style={[typo('body', L(TEXT.notice)), { color: t.ink, marginTop: 4 }]}>{L(TEXT.notice)}</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
                   <Button title={L(TEXT.accept)} onPress={() => { setEverywhere({ noticeAccepted: true, on: true, paused: false }); setAsking(false); }} />
                   <Button title={L(TEXT.cancel)} tone="ghost" onPress={() => setAsking(false)} />
@@ -64,10 +64,10 @@ export default function BackgroundAffirmations() {
             <Toggle label={L(TEXT.pause)} detail={L(TEXT.pauseHelp)} value={p.paused} onChange={(v) => setEverywhere({ paused: v })} />
             {p.on && !p.paused && pool.length ? (
               <Card tone="sand">
-                <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>
+                <Text accessibilityRole="header" style={[typo('bodyStrong', L(EDIT.active)), { color: t.ink }]}>
                   {`${L(EDIT.active)} - ${L(EDIT.showing)} ${pool.length} ${L(EDIT.messages)}, ${L(EDIT.every)} ${everySeconds(plan)} ${L(EDIT.seconds)}`}
                 </Text>
-                <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{`${perHour(plan)} ${L(EDIT.perHour)}`}</Text>
+                <Text style={[typo('body', `${perHour(plan)} ${L(EDIT.perHour)}`), { color: t.ink, marginTop: 4 }]}>{`${perHour(plan)} ${L(EDIT.perHour)}`}</Text>
                 {allDaySwitch ? null : <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(EDIT.stop)} icon="stop" onPress={() => setEverywhere({ on: false })} /></View>}
               </Card>
             ) : null}
@@ -106,14 +106,12 @@ export default function BackgroundAffirmations() {
               </>
             ) : null}
 
+            <SectionTitle title={L(TEXT.where)} />
+            <Help>{L(TEXT.whereHelp)}</Help>
             <SectionTitle title={L(TEXT.exclude)} />
             {SCREEN_GROUPS.map((g) => (
               <Toggle key={g} label={L(TEXT.groups[g])} value={p.excluded.includes(g)} onChange={() => toggleGroup(g)} />
             ))}
-
-            <SectionTitle title={L(TEXT.over)} />
-            <Toggle label={L(TEXT.over)} value={p.overReader} onChange={(v) => setEverywhere({ overReader: v })} />
-            <Help>{L(TEXT.overHelp)}</Help>
           </>
         )}
       </Screen>

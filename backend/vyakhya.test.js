@@ -34,6 +34,12 @@ const sources = [
   { id: 's2', name: 'Gone', kind: 'audio', url: 'https://y.org', permission: 'not asked', permissionNote: 'PRIVATE', hidden: 'yes' },
   { id: 's3', name: 'Page', kind: 'audio', url: 'https://z.org', permission: 'not asked', hidden: 'no' },
 ];
+// A numbered recording's own title gives its Angs (owner's review, 24 Dec 2026: 'Ang 0026' was saved as 26 to 39).
+ok(String(V.angsOfTitle('00034 Ang 0026 - Hau Satgur Sevi Apna')) === '26,26' && String(V.angsOfTitle('00035 Ang 0026 to Ang 0027 - Bahu Bhekh')) === '26,27', 'a numbered title gives its own Angs');
+ok(!V.angsOfTitle('Asa Di Vaar Katha (Ang 462 to 475)') && !V.angsOfTitle('0046 Sri Guru Granth Sahib Katha') && !V.angsOfTitle('00001 Ang 1500 - X') && !V.angsOfTitle('00001 Ang 0030 to Ang 0026 - X'), 'any other title gives none');
+ok(SEED.every((r) => { const a = V.angsOfTitle(r.title); return !a || (Number(r.angFrom) === a[0] && Number(r.angTo) === a[1]); }) && SEED.filter((r) => V.angsOfTitle(r.title)).length === 15, 'every numbered seed row is saved with the Angs its title names');
+{ const p = V.publicView([{ id: 'w', scope: 'ang', angFrom: '26', angTo: '39', title: '00034 Ang 0026 - X', speaker: 'S', language: 'pa', kind: 'audio', url: 'https://x.org/w.mp3', source: 'Src', status: 'needs review' }], []).items[0];
+  ok(p.angFrom === '26' && p.angTo === '26', 'a live row still saved with the folder range goes out with its own Ang'); }
 const pv = V.publicView(rows, sources);
 ok(pv.items.map((r) => r.id).join() === 'a,d', 'public view leaves out hidden rows and rows of a hidden source');
 ok(pv.items[0].sourceUrl === 'https://x.org' && pv.items[0].checked === 'yes' && pv.items[1].checked === 'no', 'each item carries its source address and whether a granthi checked it');

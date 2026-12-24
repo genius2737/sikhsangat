@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
-import { fonts, GURMUKHI_LINE, MIN_TOUCH, ProgressBar, radius, type } from '@/ui';
+import { fonts, GURMUKHI_LINE, MIN_TOUCH, ProgressBar, radius, type, typo } from '@/ui';
 import {
-  afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, isGurbaniKey, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
+  afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point, pressPick,
   Question, roundMessage, shuffle, traceCheck, Word, isMarked, scoreCount,
 } from './logic';
 import { Bubble, BubbleState, GameButton, HearIt, LText, PromptCard } from './components';
 import { saveRound, useLook } from './hooks';
 import { router } from 'expo-router';
 import { useContent } from '@/content';
+import { useSaid } from '@/chrome/useChrome';
 import { useScrollTop } from '@/scrollTop';
 import { coachBuild, coachMatch, CoachNote, coachPick, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
@@ -19,9 +20,11 @@ type Speech = { available: boolean; speak: (s: string) => void };
 export type Solved = { answers: Answer[]; correct: boolean; scored: boolean; explain?: string };
 type GameProps<K extends Question['kind']> = { q: Extract<Question, { kind: K }>; x: Experience; speech: Speech; onSolved: (s: Solved) => void; solved: boolean };
 
+// The sentences below are made in English (src/learn/logic.ts, coach.ts) and shown in the app language with say().
 function Note({ x, text }: { x: Experience; text: string }) {
+  const say = useSaid('learn');
   if (!text) return null;
-  return <View accessibilityLiveRegion="polite"><LText x={x} center muted style={{ marginTop: 10 }}>{text}</LText></View>;
+  return <View accessibilityLiveRegion="polite"><LText x={x} center muted style={{ marginTop: 10 }}>{say(text)}</LText></View>;
 }
 
 // ---------- Letter Pop: pop the bubble that matches ----------
@@ -31,6 +34,9 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
   const [right, setRight] = useState(false);
   const [note, setNote] = useState('');
   const coach = useCoach();
+  const say = useSaid('learn');
+  // An answer in the app's own words ("no sign", the answers of the first check); a word's English meaning is what is asked, so it stays.
+  const own = (o: { text: string }) => (o.text === 'no sign' || q.key.startsWith('intro:') ? say(o.text) : o.text);
   const [tip, setTip] = useState<CoachNote | null>(null);
   const [shown, setShown] = useState(false);
   const hint = () => { setFaded(pickHint(q, Math.random)); setNote(hintNote(x.age)); };
@@ -59,12 +65,12 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 * x.textScale, paddingVertical: 8 }}>
         {q.options.map((o, i) => {
           const state: BubbleState = right && o.id === q.answer ? 'right' : shown && o.id === q.answer ? 'hint' : tried.includes(o.id) ? 'tried' : faded.includes(o.id) || (right && o.id !== q.answer) ? 'faded' : 'idle';
-          return <Bubble key={o.id} text={o.text} gurmukhi={o.gurmukhi} x={x} state={state} onPress={() => tap(o.id)} onPressDone={right ? undefined : () => setNote(notThisOne(x.age))} delay={i} size={x.age === 'little' ? 'lg' : 'md'} />;
+          return <Bubble key={o.id} text={own(o)} gurmukhi={o.gurmukhi} x={x} state={state} onPress={() => tap(o.id)} onPressDone={right ? undefined : () => setNote(notThisOne(x.age))} delay={i} size={x.age === 'little' ? 'lg' : 'md'} />;
         })}
       </View>
       <Note x={x} text={note} />
       {right ? null : <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={showMe} />}
-      {!right && !faded.length && x.hints ? <View style={{ alignItems: 'center', marginTop: 10 }}><GameButton title="Hint" icon="bulb-outline" onPress={hint} x={x} /></View> : null}
+      {!right && !faded.length && x.hints ? <View style={{ alignItems: 'center', marginTop: 10 }}><GameButton title={say('Hint')} icon="bulb-outline" onPress={hint} x={x} /></View> : null}
     </View>
   );
 }
@@ -72,6 +78,7 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
 // ---------- Word Builder and Sentence Bubbles: tap the bubbles in order ----------
 export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>) {
   const [placed, setPlaced] = useState<string[]>([]); // tile ids in the answer row
+  const say = useSaid('learn');
   const [bounced, setBounced] = useState<string | null>(null);
   const [misses, setMisses] = useState(0);
   const [hinted, setHinted] = useState(false);
@@ -136,11 +143,11 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
     <View>
       <PromptCard prompt={q.prompt} x={x} speech={speech} />
       <View
-        accessibilityLabel={chosen.length ? `Your answer so far: ${chosen.join(q.joiner)}` : 'Your answer is empty'}
+        accessibilityLabel={say(chosen.length ? `Your answer so far: ${chosen.join(q.joiner)}` : 'Your answer is empty')}
         style={{ minHeight: 84 * x.textScale, borderRadius: radius.card, borderWidth: look.border, borderStyle: 'dashed', borderColor: look.line, padding: 10, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 8 }}
       >
-        {placed.map((id) => <Bubble key={id} text={textOf(id)} gurmukhi x={x} state={done ? 'right' : 'chosen'} onPress={() => remove(id)} size="sm" label={`${textOf(id)}, tap to take back`} />)}
-        {placed.length ? null : <LText x={x} muted>Tap the bubbles below in order</LText>}
+        {placed.map((id) => <Bubble key={id} text={textOf(id)} gurmukhi x={x} state={done ? 'right' : 'chosen'} onPress={() => remove(id)} size="sm" label={say(`${textOf(id)}, tap to take back`)} />)}
+        {placed.length ? null : <LText x={x} muted>{say('Tap the bubbles below in order')}</LText>}
         {sentence && q.end && placed.length ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * x.textScale }}>{q.end}</Text> : null}
       </View>
       {!sentence && chosen.length ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 40 * x.textScale, lineHeight: GURMUKHI_LINE(40 * x.textScale), textAlign: 'center' }}>{chosen.join('')}</Text> : null}
@@ -151,8 +158,8 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
       {done ? null : <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={showMe} />}
       {!done ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
-          {x.hints ? <GameButton title="Hint" icon="bulb-outline" onPress={() => giveHint()} x={x} /> : null}
-          <GameButton title="Start again" icon="refresh" onPress={() => { setPlaced([]); setBounced(null); }} x={x} disabled={!placed.length} />
+          {x.hints ? <GameButton title={say('Hint')} icon="bulb-outline" onPress={() => giveHint()} x={x} /> : null}
+          <GameButton title={say('Start again')} icon="refresh" onPress={() => { setPlaced([]); setBounced(null); }} x={x} disabled={!placed.length} />
         </View>
       ) : null}
     </View>
@@ -161,6 +168,7 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
 
 // ---------- Match Pairs: join each Gurmukhi bubble with its partner ----------
 export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>) {
+  const say = useSaid('learn');
   const rights = useMemo(() => shuffle(q.pairs, Math.random), [q]);
   const [pickL, setPickL] = useState<string | null>(null);
   const [pickR, setPickR] = useState<string | null>(null);
@@ -201,20 +209,20 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
     matched.includes(id) ? 'right' : picked === id ? 'chosen' : hint === id ? 'hint' : 'idle';
   return (
     <View>
-      <PromptCard prompt={q.prompt} x={x} speech={speech}><LText x={x} muted center>Tap one on the left, then its partner on the right.</LText></PromptCard>
+      <PromptCard prompt={q.prompt} x={x} speech={speech}><LText x={x} muted center>{say('Tap one on the left, then its partner on the right.')}</LText></PromptCard>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1, gap: 12, alignItems: 'center' }}>
-          {q.pairs.map((p, i) => <Bubble key={p.id} text={p.left} gurmukhi={p.leftG} x={x} size="sm" delay={i} state={state(p.id, pickL)} onPress={solved ? undefined : () => { setPickL(p.id); tryPair(p.id, pickR); }} />)}
+          {q.pairs.map((p, i) => <Bubble key={p.id} text={p.left} gurmukhi={p.leftG} x={x} size="sm" delay={i} state={state(p.id, pickL)} onPress={solved ? undefined : () => { const l = pressPick(pickL, p.id); setPickL(l); tryPair(l, pickR); }} />)}
         </View>
         <View style={{ flex: 1, gap: 12, alignItems: 'center' }}>
-          {rights.map((p, i) => <Bubble key={p.id} text={p.right} gurmukhi={p.rightG} x={x} size="sm" delay={i + 2} state={state(p.id, pickR)} onPress={solved ? undefined : () => { setPickR(p.id); tryPair(pickL, p.id); }} label={p.right} />)}
+          {rights.map((p, i) => <Bubble key={p.id} text={p.right} gurmukhi={p.rightG} x={x} size="sm" delay={i + 2} state={state(p.id, pickR)} onPress={solved ? undefined : () => { const r = pressPick(pickR, p.id); setPickR(r); tryPair(pickL, r); }} label={p.right} />)}
         </View>
       </View>
       <Note x={x} text={note} />
       {matched.length < q.pairs.length ? <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={() => { setShown(true); setHint(missLeft); }} /> : null}
       {matched.length < q.pairs.length && x.hints ? (
         <View style={{ alignItems: 'center', marginTop: 10 }}>
-          <GameButton title="Hint" icon="bulb-outline" onPress={() => setHint(q.pairs.find((p) => !matched.includes(p.id))?.id ?? null)} x={x} />
+          <GameButton title={say('Hint')} icon="bulb-outline" onPress={() => setHint(q.pairs.find((p) => !matched.includes(p.id))?.id ?? null)} x={x} />
         </View>
       ) : null}
     </View>
@@ -225,6 +233,7 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
 export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenReader }: GameProps<'trace'> & { onTouching: (on: boolean) => void; screenReader: boolean }) {
   const look = useLook(x);
   const { t } = look;
+  const say = useSaid('learn');
   const { width: screen } = useWindowDimensions();
   const word = Array.from(q.text).length > 2;
   const w = Math.min(screen - 40, word ? 380 : 320), h = Math.round(w * (word ? 0.55 : 0.85));
@@ -263,10 +272,10 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
   return (
     <View>
       <PromptCard prompt={q.prompt} x={x} speech={speech} />
-      {screenReader ? <LText x={x} muted center style={{ marginBottom: 8 }}>Tracing needs a finger on the screen. You can skip it below; skipping is not marked.</LText> : null}
+      {screenReader ? <LText x={x} muted center style={{ marginBottom: 8 }}>{say('Tracing needs a finger on the screen. You can skip it below; skipping is not marked.')}</LText> : null}
       <View
         {...pan.panHandlers}
-        accessibilityLabel={`Tracing area for ${q.text}`}
+        accessibilityLabel={say(`Tracing area for ${q.text}`)}
         style={{ width: w, height: h, alignSelf: 'center', borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card, overflow: 'hidden' }}
       >
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
@@ -277,13 +286,13 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
           {dots.map((p, i) => <View key={i} style={{ position: 'absolute', left: p.x - 6, top: p.y - 6, width: 12, height: 12, borderRadius: radius.round, backgroundColor: t.icon }} />)}
         </View>
       </View>
-      <LText x={x} muted center style={{ marginTop: 8 }}>{x.guide < 1 ? 'The grey shape is fainter now, because you are getting good at this. ' : ''}This checks that you went over the shape, not your handwriting.</LText>
+      <LText x={x} muted center style={{ marginTop: 8 }}>{x.guide < 1 ? say('The grey shape is fainter now, because you are getting good at this.') + ' ' : ''}{say('This checks that you went over the shape, not your handwriting.')}</LText>
       <Note x={x} text={note} />
       {!passed && !solved ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
-          <GameButton title="Clear" icon="refresh" onPress={clear} x={x} disabled={!dots.length} />
-          <GameButton title="Done" icon="checkmark" tone="primary" onPress={check} x={x} disabled={!dots.length} />
-          <GameButton title="Skip" onPress={() => onSolved({ answers: [], correct: false, scored: false })} x={x} />
+          <GameButton title={say('Clear')} icon="refresh" onPress={clear} x={x} disabled={!dots.length} />
+          <GameButton title={say('Done')} icon="checkmark" tone="primary" onPress={check} x={x} disabled={!dots.length} />
+          <GameButton title={say('Skip')} onPress={() => onSolved({ answers: [], correct: false, scored: false })} x={x} />
         </View>
       ) : null}
     </View>
@@ -293,19 +302,21 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
 // ---------- Speak: hear it, then say it out loud. The learner rates themself; pronunciation is never judged ----------
 export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>) {
   const look = useLook(x);
+  const say = useSaid('learn');
+  const heading = say(speech.available ? q.prompt.text : 'Read it, then say it out loud');
   const tutor = useContent().on('gurmukhi_sound'); // Gurmukhi sound (job 118): the tutor is on Alphabet and sounds
   return (
     <View style={{ paddingVertical: 12, alignItems: 'center', gap: 10 }}>
-      <Text accessibilityRole="header" style={[type.heading, { color: look.ink, fontSize: 18 * x.textScale }]}>{speech.available ? q.prompt.text : 'Read it, then say it out loud'}</Text>
+      <Text accessibilityRole="header" style={[typo('heading', heading, 18 * x.textScale), { color: look.ink, textAlign: 'center' }]}>{heading}</Text>
       <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 56 * x.textScale, lineHeight: GURMUKHI_LINE(56 * x.textScale), textAlign: 'center' }}>{q.text}</Text>
       <LText x={x} bold center>{q.roman}</LText>
       {q.prompt.english ? <LText x={x} muted center>{q.prompt.english}</LText> : null}
       {speech.available
         ? <HearIt text={q.text} speech={speech} x={x} />
-        : <LText x={x} muted center>Your phone has no Punjabi voice, so read the spelling above out loud.</LText>}
-      <LText x={x} muted center>The app does not listen, so this card is not marked.</LText>
-      {tutor ? <GameButton title="Pronunciation tutor" icon="volume-high" onPress={() => router.push('/learn/letters')} x={x} /> : null}
-      {!solved ? <GameButton title="Carry on" icon="arrow-forward" tone="accent" onPress={() => onSolved({ answers: [], correct: true, scored: false })} x={x} /> : null}
+        : <LText x={x} muted center>{say('Your phone has no Punjabi voice, so read the spelling above out loud.')}</LText>}
+      <LText x={x} muted center>{say('The app does not listen, so this card is not marked.')}</LText>
+      {tutor ? <GameButton title={say('Pronunciation tutor')} icon="volume-high" onPress={() => router.push('/learn/letters')} x={x} /> : null}
+      {!solved ? <GameButton title={say('Carry on')} icon="arrow-forward" tone="accent" onPress={() => onSolved({ answers: [], correct: true, scored: false })} x={x} /> : null}
     </View>
   );
 }
@@ -314,6 +325,8 @@ export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>
 export function ReadPassage({ passage, words, x, speech, onDone, done }: { passage: Passage; words: Word[]; x: Experience; speech: Speech; onDone?: () => void; done?: boolean }) {
   const look = useLook(x);
   const { t } = look;
+  const say = useSaid('learn');
+  const noMeaning = say('No meaning added for that word yet.');
   const [roman, setRoman] = useState(x.age === 'little' || x.age === 'seniors');
   const [english, setEnglish] = useState(false);
   const [tapped, setTapped] = useState<{ word: string; meaning: string; roman?: string } | null | 'none'>(null);
@@ -322,10 +335,10 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
     <View>
       <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: 14, marginBottom: 14 }}>
         <Text accessibilityRole="header" style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * x.textScale, lineHeight: GURMUKHI_LINE(28 * x.textScale) }}>{passage.title}</Text>
-        <LText x={x} muted>{passage.titleEnglish}. Tap any word to see what it means.</LText>
+        <LText x={x} muted>{passage.titleEnglish}. {say('Tap any word to see what it means.')}</LText>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-          <GameButton title={roman ? 'Hide roman' : 'Show roman'} onPress={() => setRoman(!roman)} x={x} />
-          <GameButton title={english ? 'Hide English' : 'Show English'} onPress={() => setEnglish(!english)} x={x} />
+          <GameButton title={say(roman ? 'Hide roman' : 'Show roman')} onPress={() => setRoman(!roman)} x={x} />
+          <GameButton title={say(english ? 'Hide English' : 'Show English')} onPress={() => setEnglish(!english)} x={x} />
         </View>
       </View>
       {passage.lines.map((l, i) => (
@@ -336,13 +349,13 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
                 key={j}
                 onPress={() => setTapped(meaningOf(tok, passage, words) ?? 'none')}
                 accessibilityRole="button"
-                accessibilityLabel={`${tok}, show meaning`}
+                accessibilityLabel={say(`${tok}, show meaning`)}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 3, borderRadius: radius.chip, backgroundColor: pressed ? t.sand : 'transparent' })}
               >
                 <Text style={{ fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), color: look.ink }}>{tok}</Text>
               </Pressable>
             ))}
-            <HearIt text={l.gurmukhi} speech={speech} x={{ ...x, textScale: 0.8 }} label="Hear line" />
+            <HearIt text={l.gurmukhi} speech={speech} x={{ ...x, textScale: 0.8 }} label={say('Hear line')} />
           </View>
           {roman && l.roman ? <LText x={x} muted>{l.roman}</LText> : null}
           {english && l.english ? <LText x={x} muted style={{ fontStyle: 'italic' }}>{l.english}</LText> : null}
@@ -351,21 +364,21 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
       {tapped ? (
         <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.navy, borderRadius: radius.card, padding: 14, marginBottom: 12 }}>
           {tapped === 'none'
-            ? <Text style={[type.body, { color: t.onNavy, fontSize: 15 * x.textScale }]}>No meaning added for that word yet.</Text>
+            ? <Text style={[typo('body', noMeaning, 15 * x.textScale), { color: t.onNavy }]}>{noMeaning}</Text>
             : <>
                 <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.onNavy, fontSize: 26 * x.textScale, lineHeight: GURMUKHI_LINE(26 * x.textScale) }}>{tapped.word}</Text>
                 <Text style={[type.bodyStrong, { color: t.accent, fontSize: 16 * x.textScale }]}>{tapped.meaning}{tapped.roman ? ` (${tapped.roman})` : ''}</Text>
               </>}
         </View>
       ) : null}
-      {onDone && !done ? <GameButton title="I have read it" icon="checkmark" tone="primary" onPress={onDone} x={x} /> : null}
+      {onDone && !done ? <GameButton title={say('I have read it')} icon="checkmark" tone="primary" onPress={onDone} x={x} /> : null}
     </View>
   );
 }
 
 // ---------- a round: one question at a time, calm retries, a kind summary ----------
 export type RoundResult = { level: number; correct: boolean };
-export function Round({ questions, x, speech, passages, words, onAnswer, onResult, notice, finishExtra, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching, finishView, exitLabel = 'End round', name }: {
+export function Round({ questions, x, speech, passages, words, onAnswer, onResult, notice, finishExtra, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching, finishView, exitLabel, name }: {
   questions: Question[]; x: Experience; speech: Speech; passages: Passage[]; words: Word[];
   onAnswer?: (a: Answer) => void; onFinish?: (results: RoundResult[]) => void; onRestart?: () => void; onExit: () => void;
   stopwatch: boolean; screenReader: boolean; onTouching: (on: boolean) => void;
@@ -378,6 +391,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
   name?: string; // what My progress calls this round once it is finished
 }) {
   const look = useLook(x);
+  const say = useSaid('learn');
   const [i, setI] = useState(0);
   const [solved, setSolved] = useState<Solved | null>(null);
   const [results, setResults] = useState<RoundResult[]>([]);
@@ -394,7 +408,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
   }, [stopwatch, finished]);
 
   if (!questions.length) {
-    return <View style={{ gap: 12 }}><LText x={x} center>There is nothing to practise here yet.</LText><GameButton title="Back" onPress={onExit} x={x} /></View>;
+    return <View style={{ gap: 12 }}><LText x={x} center>{say('There is nothing to practise here yet.')}</LText><GameButton title={say('Back')} onPress={onExit} x={x} /></View>;
   }
   const scored = results.length;
   const right = results.filter((r) => r.correct).length;
@@ -402,14 +416,14 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
   if (finished) {
     return (
       <View style={{ paddingVertical: 20, alignItems: 'center', gap: 10 }}>
-        <LText x={x} muted>Round complete</LText>
+        <LText x={x} muted>{say('Round complete')}</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 48 * x.textScale, lineHeight: 60 * x.textScale }}>{right} / {scored}</Text>
-        <LText x={x} center>{roundMessage(x.age, right, scored)}</LText>
-        {stopwatch ? <LText x={x} muted>Time: {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</LText> : null}
+        <LText x={x} center>{say(roundMessage(x.age, right, scored))}</LText>
+        {stopwatch ? <LText x={x} muted>{say(`Time: ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)}</LText> : null}
         {finishExtra}
         <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 8 }}>
-          {onRestart ? <GameButton title="Play again" tone="primary" onPress={onRestart} x={x} /> : null}
-          <GameButton title="Back" onPress={onExit} x={x} />
+          {onRestart ? <GameButton title={say('Play again')} tone="primary" onPress={onRestart} x={x} /> : null}
+          <GameButton title={say('Back')} onPress={onExit} x={x} />
         </View>
       </View>
     );
@@ -431,12 +445,11 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
   };
   const count = scoreCount(questions, i, solved && !solved.scored && isMarked(q) ? skipped - 1 : skipped);
   const passage = q.kind === 'read' ? passages.find((p) => `passage:${p.id}` === q.key) : undefined;
-  // Gurbani words and the Mool Mantar are shown in still bubbles: no floating, no bounce on a right answer.
-  const common = { x: isGurbaniKey(q.key) ? { ...x, motion: false } : x, speech, onSolved: solve, solved: !!solved };
+  const common = { x, speech, onSolved: solve, solved: !!solved };
   return (
     <View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <LText x={x} muted>{count.n == null ? 'Not marked' : `Question ${count.n} of ${count.of}`}</LText>
+        <LText x={x} muted>{say(count.n == null ? 'Not marked' : `Question ${count.n} of ${count.of}`)}</LText>
         {stopwatch ? <LText x={x} muted>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</LText> : null}
       </View>
       <View style={{ marginBottom: 14 }}><ProgressBar value={i / questions.length} /></View>
@@ -447,17 +460,17 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
           : q.kind === 'trace' ? <TraceGame q={q} {...common} onTouching={onTouching} screenReader={screenReader} />
           : q.kind === 'speak' ? <SpeakCard q={q} {...common} />
           : passage ? <ReadPassage passage={passage} words={words} x={x} speech={speech} done={!!solved} onDone={() => solve({ answers: [], correct: true, scored: false })} />
-          : <GameButton title="Next" onPress={() => solve({ answers: [], correct: true, scored: false })} x={x} />}
+          : <GameButton title={say('Next')} onPress={() => solve({ answers: [], correct: true, scored: false })} x={x} />}
       </View>
       {solved ? (
         <View style={{ marginTop: 16, gap: 10 }} accessibilityLiveRegion="polite">
-          {solved.scored ? <LText x={x} bold center>{solved.correct ? feedback(x.age, true, i) : afterRetry(x.age)}</LText> : null}
-          {solved.explain ? <LText x={x} muted center>{solved.explain}</LText> : null}
+          {solved.scored ? <LText x={x} bold center>{say(solved.correct ? feedback(x.age, true, i) : afterRetry(x.age))}</LText> : null}
+          {solved.explain ? <LText x={x} muted center>{say(solved.explain)}</LText> : null}
           {notice?.(i)}
-          <GameButton title={i + 1 < questions.length ? 'Next' : 'See how I did'} icon="arrow-forward" tone="primary" onPress={next} x={x} />
+          <GameButton title={say(i + 1 < questions.length ? 'Next' : 'See how I did')} icon="arrow-forward" tone="primary" onPress={next} x={x} />
         </View>
       ) : null}
-      <View style={{ marginTop: 18 }}><GameButton title={exitLabel} onPress={onExit} x={x} /></View>
+      <View style={{ marginTop: 18 }}><GameButton title={exitLabel ?? say('End round')} onPress={onExit} x={x} /></View>
     </View>
   );
 }

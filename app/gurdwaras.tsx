@@ -3,7 +3,8 @@ import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-nativ
 import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
-import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, findGurdwaras, geocodeCity, noLocationNote, savedLabel, waitText } from '@/gurdwaras/logic';
+import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, findGurdwaras, geocodeCity, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
+import { checkedNear, toChecked, withoutChecked } from '@/gurdwaras/checked';
 import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 import { useContent } from '@/content';
@@ -15,6 +16,8 @@ import { FeatureGate } from '@/page/WayOn';
 
 type Search = { origin: Origin; label: string };
 const NO_PLACES: Place[] = [];
+// Searching the results finds a Gurdwara by the name shown and by the name on the map.
+const placeText = (p: Place) => TEXT_OF.place({ ...p, name: `${shownName(p.name)} ${mapName(p.name)}` });
 
 // Behind feat_gurdwaras, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function GurdwarasGated() {
@@ -23,7 +26,7 @@ export default function GurdwarasGated() {
 
 function Gurdwaras() {
   const t = useTheme();
-  const { on } = useContent();
+  const { on, content } = useContent();
   const ct = useChrome();
   const [saved, save] = useSavedResults();
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS);
@@ -32,6 +35,8 @@ function Gurdwaras() {
   // The last search asked for (a place and radius, or a city), so a failed or cancelled one has its own Try again.
   const again = useRef<(() => void) | null>(null);
   const [places, setPlaces] = useState<Place[] | null>(null);
+  // The owner's own checked list (src/gurdwaras/checked.ts) for this search: shown even when the map does not answer.
+  const [checked, setChecked] = useState<Place[]>(NO_PLACES);
   const [shownFor, setShownFor] = useState<{ km: number; label: string } | null>(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -63,6 +68,7 @@ function Gurdwaras() {
     search.current = s;
     again.current = () => run(s, km);
     setBusy('Searching OpenStreetMap…'); setError('');
+    setChecked(checkedNear(toChecked(content.city_gurdwaras), s.origin, km, s.label === 'your location' ? '' : s.label));
     try {
       const list = await findGurdwaras(s.origin, km, { onStatus: setBusy, signal: ctl.signal, deadline });
       if (ctl.signal.aborted) return;
@@ -126,8 +132,8 @@ function Gurdwaras() {
 
   // Fresh results from this visit, otherwise the saved ones from last time.
   const showingSaved = places === null && !!saved;
-  const list = places ?? saved?.places ?? null;
-  const find = useScoped('gurdwaras-near', list ?? NO_PLACES, TEXT_OF.place);
+  const list = places ? withoutChecked(places, checked) : saved?.places ?? null;
+  const find = useScoped('gurdwaras-near', list ?? NO_PLACES, placeText);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
@@ -203,7 +209,14 @@ function Gurdwaras() {
         </Card>
       ) : null}
 
-      {list ? (
+      {checked.length ? (
+        <View style={{ marginTop: 8 }}>
+          <Text accessibilityRole="header" style={[typo('label', ct('Checked by us')), { color: t.sub }]}>{ct('Checked by us')}</Text>
+          {checked.map((p) => <PlaceCard key={p.id} p={p} />)}
+        </View>
+      ) : null}
+
+      {list && (list.length || !checked.length) ? (
         <View style={{ marginTop: 8 }}>
           {showingSaved && saved ? (
             <Card tone="mint">

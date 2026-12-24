@@ -60,11 +60,18 @@ export function screenFile(route) {
   return ['app' + route + '.tsx', 'app' + route + '/index.tsx', 'app/(tabs)' + route + '.tsx'].map((f) => path.join(ROOT, f)).find((f) => fs.existsSync(f)) || null;
 }
 
+const reviewFlag = (key) => new RegExp(`\\b${key}: '([a-z_]+)'`).exec(/export const FLAG = \{([^}]*)\}/.exec(fs.readFileSync(path.join(ROOT, 'src/review/logic.ts'), 'utf8'))?.[1] ?? '')?.[1] ?? null;
+
 /** The switches a screen checks: on('x'), <FeatureGate flag="x">, ReviewGate flag="x", or one of GATES. */
 export function screenFlags(file) {
-  const s = fs.readFileSync(file, 'utf8');
+  let s = fs.readFileSync(file, 'utf8');
+  // A route whose page is loaded when it is opened (src/page/LazyPage.tsx): the page itself is src/<part>/pages/<same name>.
+  const part = /import\('@\/([a-z]+)\/allPages'\)/.exec(s)?.[1];
+  if (part) s = fs.readFileSync(path.join(ROOT, 'src', part, 'pages', path.basename(file)), 'utf8');
   const out = new Set();
   for (const m of s.matchAll(/\bon\(\s*'([a-z_0-9]+)'\s*\)|\bflag=["']([a-z_0-9]+)["']|useSection\(\s*'([a-z_0-9]+)'/g)) out.add(m[1] || m[2] || m[3]);
+  // <ReviewGate flag={FLAG.terms}>: the switch named in src/review/logic.ts.
+  for (const m of s.matchAll(/<ReviewGate\s+flag=\{FLAG\.(\w+)\}/g)) { const f = reviewFlag(m[1]); if (f) out.add(f); }
   for (const m of s.matchAll(/<LinksFolder\s+list="([a-z_]+)"/g)) { const f = linksFlag(m[1]); if (f) out.add(f); }
   for (const [name, g] of Object.entries(GATES)) if (new RegExp(`\\b${name}\\b`).test(s)) out.add(g.flag);
   return out;

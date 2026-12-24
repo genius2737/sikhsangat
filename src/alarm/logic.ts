@@ -45,6 +45,16 @@ export const alarmId = (day: number) => `kirtan-alarm-${day}`;
 export const SNOOZE_ID = 'kirtan-alarm-snooze';
 export const ALARM_IDS = [1, 2, 3, 4, 5, 6, 7].map(alarmId);
 
+// Android 12 and later ring at the exact minute only while the person allows "Alarms & reminders" for the app; Android 14 and
+// later start with it off. `allowed` is what the phone answered (null: this build cannot ask).
+export type ExactState = 'ok' | 'late' | 'unknown';
+export const exactState = (allowed: boolean | null): ExactState => (allowed === null ? 'unknown' : allowed ? 'ok' : 'late');
+
+// What the alarm page shows. `key`: the kirtan named by the notification that opened it. Opened any other way it does not start
+// anything: it says which alarm is set, or that none is (L8).
+export type AlarmPage = 'loading' | 'ring' | 'set' | 'none';
+export const alarmPage = (a: Alarm | null, key: string | undefined): AlarmPage => (!a ? 'loading' : key ? 'ring' : a.enabled ? 'set' : 'none');
+
 export const snoozeDate = (now: number, minutes: number) => new Date(now + clampInt(minutes, 1, 60, DEFAULT_SNOOZE) * 60000);
 
 // `tr` turns an English word into the app language (src/alarm/strings.ts); plain English without it.

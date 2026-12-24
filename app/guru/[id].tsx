@@ -8,6 +8,9 @@ import { EntryRow } from '@/page/parts';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
 import { Guru as GuruRow, guruDays, gurdwarasOf, gurushipLabel, isoDay, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
+import { banisOf, type BaniRow } from '@/gurus/banis';
+import banisFile from '@/search/banis.json';
+import { BANI_NAMES, baniTitleOf } from '@/search/logic';
 import { TimelineStrip } from '@/gurus/Timeline';
 import { useSakhis } from '@/sakhis/hooks';
 import { GuruPortrait } from '@/gurus/GuruPortrait';
@@ -16,10 +19,14 @@ import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalE
 import { ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { toHistoric } from '@/review/logic';
 import { useSection } from '@/review/components';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { FeatureGate } from '@/page/WayOn';
 import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
+
+const BANI_ROWS = (banisFile as { banis: BaniRow[] }).banis;
+const BANIS_NOTE = 'Banis whose heading names this Guru, or that the text above names. Not every shabad of the Guru is listed here.';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
@@ -39,6 +46,7 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
 
 function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' }) {
   const t = useTheme();
+  const lines = useLines();
   const ct = useChrome();
   if (!guru) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
@@ -54,7 +62,7 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', nextWord), { color: t.sub }]}>{nextWord}</Text>
       </View>
-      <Text numberOfLines={2} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
     </Pressable>
   );
 }
@@ -66,20 +74,24 @@ export default function GuruGated() {
 
 function Guru() {
   const t = useTheme();
+  const lines = useLines();
   const { id } = useLocalSearchParams<{ id: string }>();
   const gurus = useGurus();
   const sakhis = useSakhis();
   const { content, on } = useContent();
   const ct = useChrome();
+  const lang = useChromeLang();
   const events = useEvents();
   const historic = useSection('historic_gurdwaras');
   const places = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
   // Drawn again each time the page comes back into view, so a Gurpurab that has passed meanwhile moves to its next date.
   const [, setSeen] = useState(0);
   useFocusEffect(useCallback(() => { setSeen((v) => v + 1); }, []));
-  const header = <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.reader } }} />;
   const index = gurus.findIndex((x) => x.id === id);
   const g = gurus[index];
+  // The Guru's name is the page's title, also in the browser's tab and to a screen reader (M43).
+  const header = <Stack.Screen options={{ title: g ? g.name : ct('The Ten Gurus'), headerStyle: { backgroundColor: t.reader } }} />;
+  const banis = useMemo(() => (g ? banisOf(index + 1, g.summary, BANI_ROWS, baniTitleOf, (n) => BANI_NAMES[n] ?? []) : []), [g, index]);
   if (!g) return (
     <Screen>
       {header}
@@ -135,13 +147,26 @@ function Guru() {
           ))}
         </View>
       ) : null}
+      {/* Banis (src/gurus/banis.ts): only those whose heading in BaniDB, or this page's own text, names the Guru. */}
+      {banis.length ? (
+        <View style={{ marginTop: 28 }}>
+          <Text accessibilityRole="header" style={[typo('title', ct('Banis')), { color: t.ink, marginBottom: 4 }]}>{ct('Banis')}</Text>
+          <Text style={[typo('small', ct(BANIS_NOTE)), { color: t.sub, marginBottom: 4 }]}>{ct(BANIS_NOTE)}</Text>
+          {banis.map((b) => (
+            <EntryRow key={b.id} label={ct('Read {title}', { title: b.title })} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}>
+              <Text style={[typo('heading', b.title), { color: t.ink }]}>{b.title}</Text>
+              <GText size={17} muted>{b.gurmukhi}</GText>
+            </EntryRow>
+          ))}
+        </View>
+      ) : null}
       {related.length ? (
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Related sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Related sakhis')}</Text>
           {related.map((s) => (
-            <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
+            <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
-              {s.summary ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
+              {s.summary ? <Text numberOfLines={lines(2)} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
             </EntryRow>
           ))}
         </View>
@@ -152,15 +177,15 @@ function Guru() {
           <Text style={[typo('small', ct('Dates from the Calendar. Tap one to open that day.')), { color: t.sub, marginBottom: 4 }]}>{ct('Dates from the Calendar. Tap one to open that day.')}</Text>
           {days.map((d) => {
             const e = d.event;
-            const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
-            const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now))}`;
-            const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be verified');
+            const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang);
+            const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now), ct)}`;
+            const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be confirmed');
             return (
               <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
                 onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>
                 <Text style={[type.heading, { color: t.ink }]}>{d.kind}</Text>
                 {e.gurmukhi ? <GText size={15} muted>{e.gurmukhi}</GText> : null}
-                <Text style={[type.small, { color: t.sub }]}>{dateLine}</Text>
+                <Text style={[typo('small', dateLine), { color: t.sub }]}>{dateLine}</Text>
                 {e.needsReview ? <ReviewNote compact /> : !e.checked ? <VerifyNote compact /> : null}
               </EntryRow>
             );

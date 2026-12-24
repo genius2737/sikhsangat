@@ -30,10 +30,14 @@ of it was guessed. The documents are in docs/release (start with RELEASE-CHECKLI
    symbol as decoration". Decide before screenshots are taken. (Checklist section 6.)
 6. **Ask Sangat Saathi's provider.** If Ask is switched on, decide whether Anthropic is declared as "shared" or as a
    service provider in the Data safety form, and link Anthropic's terms in the privacy policy.
-7. **Privacy policy details:** publisher name, contact email, postal address if needed, the published URL, and
-   whether the hosting company keeps access logs (the app's server keeps none).
-8. **In-app privacy policy link.** Once the policy has a URL, a developer adds a row in Settings and on the Credits page
-   that opens it. No such link exists today.
+7. **Privacy policy: read and approve the draft, and give its missing details.** They are one list, `OWNER_DETAILS` in
+   src/privacy/policy.ts: date of publishing, publisher name, contact email, postal address if needed, website address,
+   answer time in days, and whether the hosting company keeps access logs (the app's server keeps none). Until one is
+   given, the page leaves out the sentence that needs it, so today the page has no contact address.
+8. **In-app privacy policy link.** Done 24 December 2026: the page is `/privacy`, linked from Settings, Save my progress
+   online and Credits. The website's `/privacy` address is the one to give the stores, once the owner has approved it.
+9. **Kirat in the store forms.** Kirat is on by default and collects names, phone numbers, emails and photos. It was
+   missing from DATA-SAFETY.md Part A; the rows are there now, for the owner to confirm.
 
 ## Test run on this Windows worktree (23 Dec 2026)
 
@@ -55,8 +59,9 @@ A developer should confirm these pass on a Linux or LF checkout (CI) before rele
 - The new icon, if chosen: home screen, drawer, round-mask launcher, dark mode, themed icons (Android 13+).
 - The splash: the mark is centred, sharp, and the paper colour matches the first screen with no flash.
 - **Gurbani alarm on Android 14 or newer.** `SCHEDULE_EXACT_ALARM` is not granted to new installs there. Set the alarm
-  two minutes ahead, lock the phone and wait: does it ring on time? If not, the app needs to send the person to
-  Settings > Alarms and reminders. The code has no such step today (no use of the exact-alarm setting in `src/`).
+  two minutes ahead, lock the phone and wait: does it ring on time? Settings > Gurbani alarm now warns
+  "This alarm may ring late" when the phone does not allow exact alarms, with the steps to allow it (`src/alarm/exact.ts`,
+  `exactAlarmsAllowed` in modules/sangat-bgvoice, not compiled yet). Check that the warning shows, and goes after allowing it.
 - The foreground-service notification shows while radio or kirtan plays with the screen off, and Stop works. Record a
   short screen video of this: Play may ask for it in the foreground service declaration.
 - The Gurdwara finder shows the location notice before the system prompt, and works after "Only this time".

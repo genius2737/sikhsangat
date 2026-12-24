@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useFocusEffect } from 'expo-router';
 import { Card, fonts, GURMUKHI_LINE, ListGroup, P, Pill, radius, Screen, SectionTitle, type, typo, useA11yPass, useTheme } from '@/ui';
 import { decorative, gurmukhiLang, pressedState } from '@/a11y';
 import { Icon } from '@/art/Icon';
@@ -16,10 +16,12 @@ import { useRecentStations } from '@/radio/hooks';
 import { useApp } from '@/store';
 import { FavButton, useFavFolders } from '@/favourites/FavSheet';
 import { useListen } from '@/listen/PlayerProvider';
-import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
+import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { useRadioRows } from '@/listen/hooks';
+import { useUnavailable } from '@/listen/useUnavailable';
+import { UNAVAILABLE_TEXT, isHidden } from '@/listen/unavailable';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { phaseLabel } from '@/listen/logic';
@@ -55,7 +57,12 @@ export default function Radio() {
   // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
   const inPage = useStopForInPage(() => setEmbedFor(null));
-  const all = stationGroups(radioRows, AMRITVELA, on('amritvela'));
+  useStopForPlayer(() => setEmbedFor(null));
+  // Leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
+  useFocusEffect(useCallback(() => () => setEmbedFor(null), []));
+  const unavailable = useUnavailable();
+  const all = stationGroups(radioRows, AMRITVELA, on('amritvela'))
+    .map((g) => ({ ...g, rows: g.rows.filter((r) => r.id === embedFor?.id || !isHidden(unavailable('radio', r.id))) })).filter((g) => g.rows.length);
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
   if (!on('radio')) return <Screen><Stack.Screen options={{ title: ct(TEXT.title) }} /><StateNote art={EmptyListen} body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
@@ -72,7 +79,7 @@ export default function Radio() {
     const it = stationItem(row);
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
-    const state = isCurrent ? (phase === 'error' ? ct("Couldn't play · tap to retry") : ct(phaseLabel[phase])) : '';
+    const state = isCurrent ? (phase === 'error' ? ct("Couldn't play · tap to retry") : ct(phaseLabel[phase])) : unavailable('radio', row.id) ? ct(UNAVAILABLE_TEXT) : '';
     const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
     const savedIds = stationIds(st).filter((id) => favIds.includes(id));
     const faved = savedIds.length > 0;

@@ -9,14 +9,19 @@ import { Divider, EmptyOffline, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { shareWords } from '@/share';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, REASONS, TEXT, contactRows, kindLabel, parsePost, photoUrl, shareMessage, whenText, whoText, type Post, type ReasonId } from '@/kirat/logic';
+import { LIMITS, REASONS, TEXT as EN, contactRows, kindLabel, parsePost, photoUrl, shareMessage, whenText, whoText, type Post, type ReasonId } from '@/kirat/logic';
 import { HomeButton } from '@/page/WayOn';
+import { useChromeLang, useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
 
 // One Kirat post (feat_kirat). Contact details are shown as text and copied with a button: Sangat Saathi does not open
 // the phone, WhatsApp or email app. Share sends the post's words; Report tells the admin, who reads every report.
 export default function KiratPost() {
   const t = useTheme();
   const { on } = useContent();
+  const TEXT = useWords(EN);
+  const say = useSaid();
+  const tr = useHeaderTitle();
+  const w = { lang: useChromeLang(), say };
   const { id } = useLocalSearchParams<{ id: string }>();
   const [post, setPost] = useState<Post | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'gone' | 'failed' | 'limited'>('loading');
@@ -43,19 +48,19 @@ export default function KiratPost() {
   }, [id]);
   useEffect(() => { if (enabled) load(); }, [enabled, load]);
 
-  const title = <Stack.Screen options={{ title: 'Kirat' }} />;
+  const title = <Stack.Screen options={{ title: tr('Kirat') }} />;
   if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
   if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.loading} /></Screen>;
   if (state === 'limited') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.viewsLimited} action={TEXT.retry} onAction={load} /></Screen>;
   if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.failed} action={TEXT.retry} onAction={load} /></Screen>;
-  if (state === 'gone' || !post) return <Screen>{title}<StateNote art={EmptySearch} body={TEXT.gone} action="Back to Kirat" onAction={() => (router.canGoBack() ? router.back() : router.replace('/kirat' as never))} /></Screen>;
+  if (state === 'gone' || !post) return <Screen>{title}<StateNote art={EmptySearch} body={TEXT.gone} action={say('Back to Kirat')} onAction={() => (router.canGoBack() ? router.back() : router.replace('/kirat' as never))} /></Screen>;
 
   const copy = async (value: string, done: string) => {
-    try { await Clipboard.setStringAsync(value); setCopied(done); } catch { setCopied(TEXT.copyFailed); }
+    try { await Clipboard.setStringAsync(value); setCopied(done); } catch { setCopied(EN.copyFailed); }
   };
   const sendReport = async () => {
-    if (!reason) { setReportError(TEXT.reportChoose); return; }
+    if (!reason) { setReportError(EN.reportChoose); return; }
     setReportError(''); setReportState('sending');
     try {
       const ctl = new AbortController();
@@ -64,21 +69,23 @@ export default function KiratPost() {
       clearTimeout(timer);
       if (r.ok) { setReportState('sent'); return; }
       const j = await r.json().catch(() => ({}));
-      setReportError(r.status === 429 ? 'You have sent a lot of reports in a short time. Please try again a little later.' : r.status === 404 ? TEXT.gone : j.error || TEXT.reportFailed);
-    } catch { setReportError(TEXT.reportFailed); }
+      setReportError(r.status === 429 ? 'You have sent a lot of reports in a short time. Please try again a little later.' : r.status === 404 ? EN.gone : j.error || EN.reportFailed);
+    } catch { setReportError(EN.reportFailed); }
     setReportState('idle');
   };
 
   const rows = contactRows(post);
-  const when = whenText(post);
+  const when = whenText(post, undefined, w);
+  const kind = kindLabel(post, say);
+  const who = post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${whoText(post, w)}` : whoText(post, w);
   const isArdas = post.type === 'ardas-request';
   return (
     <Screen>
       {title}
-      <Text style={[type.overline, { color: t.icon }]}>{kindLabel(post).toUpperCase()}</Text>
+      <Text style={[typo('overline', kind), { color: t.icon }]}>{kind.toUpperCase()}</Text>
       <Text accessibilityRole="header" style={[typo('title', post.title), { color: t.ink, marginTop: 4 }]}>{post.title}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{isArdas ? `${TEXT.ardasShownAs}: ${whoText(post)}` : whoText(post)}</Text>
-      {when ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{when}</Text> : null}
+      <Text style={[typo('small', who), { color: t.sub, marginTop: 6 }]}>{who}</Text>
+      {when ? <Text style={[typo('small', when), { color: t.sub, marginTop: 2 }]}>{when}</Text> : null}
       <Text selectable style={[typo('reading', post.description), { color: t.ink, marginTop: 16 }]}>{post.description}</Text>
       {post.photos.map((pid, i) => (
         <Image key={pid} source={{ uri: photoUrl(API_URL, pid) }} resizeMode="contain" accessibilityLabel={`${TEXT.photoN(i + 1)}: ${post.title}`}
@@ -86,57 +93,57 @@ export default function KiratPost() {
       ))}
       {post.videoUrl ? (
         <Card style={{ marginTop: 16 }}>
-          <Text style={[type.overline, { color: t.sub }]}>{TEXT.videoTitle.toUpperCase()}</Text>
+          <Text style={[typo('overline', TEXT.videoTitle), { color: t.sub }]}>{TEXT.videoTitle.toUpperCase()}</Text>
           <Text selectable style={[type.small, { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{post.videoUrl}</Text>
           <Row>
-            <Button title={TEXT.videoWatch} icon="videocam" onPress={() => { if (!openLink(post.videoUrl, { title: post.title })) copy(post.videoUrl, TEXT.videoCopied); }} />
-            <Button title={TEXT.videoCopy} tone="ghost" icon="copy-outline" onPress={() => copy(post.videoUrl, TEXT.videoCopied)} />
+            <Button title={TEXT.videoWatch} icon="videocam" onPress={() => { if (!openLink(post.videoUrl, { title: post.title })) copy(post.videoUrl, EN.videoCopied); }} />
+            <Button title={TEXT.videoCopy} tone="ghost" icon="copy-outline" onPress={() => copy(post.videoUrl, EN.videoCopied)} />
           </Row>
         </Card>
       ) : null}
-      {post.tab === 'seva' ? <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{TEXT.sevaNote}</Text> : null}
+      {post.tab === 'seva' ? <Text style={[typo('small', TEXT.sevaNote), { color: t.sub, marginTop: 12 }]}>{TEXT.sevaNote}</Text> : null}
 
       {isArdas ? null : (
         <>
           <Divider />
-          <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{TEXT.contactTitle}</Text>
+          <Text accessibilityRole="header" style={[typo('heading', TEXT.contactTitle), { color: t.ink }]}>{TEXT.contactTitle}</Text>
           {post.contactName ? <Text style={[type.bodyStrong, { color: t.ink, marginTop: 8 }]}>{post.contactName}</Text> : null}
           {rows.map((r) => (
             <Card key={r.kind} style={{ marginTop: 12 }}>
-              <Text style={[type.overline, { color: t.sub }]}>{r.label.toUpperCase()}</Text>
+              <Text style={[typo('overline', say(r.label)), { color: t.sub }]}>{say(r.label).toUpperCase()}</Text>
               <Text selectable style={[type.bodyStrong, { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{r.value}</Text>
-              <Button title={r.button} tone="ghost" icon="copy-outline" onPress={() => copy(r.value, r.done)} />
+              <Button title={say(r.button)} tone="ghost" icon="copy-outline" onPress={() => copy(r.value, r.done)} />
             </Card>
           ))}
-          <Text accessibilityLiveRegion="polite" style={[type.small, { color: copied ? t.ink : t.sub, marginTop: 10 }]}>{copied || (post.type === 'satsang' ? `${TEXT.satsangNote} ${TEXT.contactNote}` : TEXT.contactNote)}</Text>
+          <Text accessibilityLiveRegion="polite" style={[typo('small', say(copied) || (post.type === 'satsang' ? `${TEXT.satsangNote} ${TEXT.contactNote}` : TEXT.contactNote)), { color: copied ? t.ink : t.sub, marginTop: 10 }]}>{say(copied) || (post.type === 'satsang' ? `${TEXT.satsangNote} ${TEXT.contactNote}` : TEXT.contactNote)}</Text>
         </>
       )}
 
       <View style={{ marginTop: 20 }}>
-        <Button title={TEXT.share} icon="share-outline" onPress={() => { shareWords({ title: post.title, message: shareMessage(post) }); }} />
+        <Button title={TEXT.share} icon="share-outline" onPress={() => { shareWords({ title: post.title, message: shareMessage(post, w) }); }} />
       </View>
 
       <Divider />
       {reportState === 'sent' ? (
-        <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{TEXT.reportSent}</Text>
+        <Text accessibilityLiveRegion="polite" style={[typo('body', TEXT.reportSent), { color: t.ink }]}>{TEXT.reportSent}</Text>
       ) : reporting ? (
         <View>
-          <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginBottom: 8 }]}>{TEXT.reportTitle}</Text>
-          <Row gap={8}>{REASONS.map((x) => <Pill key={x.id} label={x.label} active={reason === x.id} onPress={() => { setReason(x.id); setReportError(''); }} />)}</Row>
-          <Text style={[type.label, { color: t.ink, marginTop: 16, marginBottom: 6 }]}>{TEXT.reportNote}</Text>
+          <Text accessibilityRole="header" style={[typo('label', TEXT.reportTitle), { color: t.ink, marginBottom: 8 }]}>{TEXT.reportTitle}</Text>
+          <Row gap={8}>{REASONS.map((x) => <Pill key={x.id} label={say(x.label)} active={reason === x.id} onPress={() => { setReason(x.id); setReportError(''); }} />)}</Row>
+          <Text style={[typo('label', TEXT.reportNote), { color: t.ink, marginTop: 16, marginBottom: 6 }]}>{TEXT.reportNote}</Text>
           <TextBox value={note} onChangeText={setNote} accessibilityLabel={TEXT.reportNote} multiline maxLength={LIMITS.note} textAlignVertical="top"
             style={[type.body, { color: t.ink, minHeight: 80, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }]} />
           <Text style={[type.small, { color: t.sub, marginTop: 4, textAlign: 'right' }]}>{`${note.length} / ${LIMITS.note}`}</Text>
-          {reportError ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 6 }]}>{reportError}</Text> : null}
+          {reportError ? <Text accessibilityLiveRegion="polite" style={[typo('small', say(reportError)), { color: t.danger, marginTop: 6 }]}>{say(reportError)}</Text> : null}
           <Row style={{ marginTop: 12 }}>
             <Button title={reportState === 'sending' ? TEXT.sending : TEXT.reportSend} onPress={sendReport} disabled={reportState === 'sending'} />
-            <Button title="Cancel" tone="ghost" onPress={() => { setReporting(false); setReportError(''); }} />
+            <Button title={TEXT.cancel} tone="ghost" onPress={() => { setReporting(false); setReportError(''); }} />
           </Row>
         </View>
       ) : (
         <Button title={TEXT.report} tone="ghost" icon="flag-outline" onPress={() => setReporting(true)} style={{ minHeight: MIN_TOUCH }} />
       )}
-      <Text style={[type.small, { color: t.sub, marginTop: 20 }]}>{TEXT.safety}</Text>
+      <Text style={[typo('small', TEXT.safety), { color: t.sub, marginTop: 20 }]}>{TEXT.safety}</Text>
     </Screen>
   );
 }

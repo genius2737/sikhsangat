@@ -108,7 +108,8 @@ export const artistName = (name: string) => name || UNKNOWN_ARTIST;
 // The line under a track's title: "Bhai Harjinder Singh Ji · ਭਾਈ ਹਰਜਿੰਦਰ ਸਿੰਘ ਜੀ", or "Unknown artist".
 export const artistLine = (t: { artist: string; artistGurmukhi?: string }) => (t.artist ? [t.artist, t.artistGurmukhi].filter(Boolean).join(' · ') : UNKNOWN_ARTIST);
 // For screen readers: "by Bhai Harjinder Singh Ji", or "artist not known".
-export const artistSpoken = (artist: string) => (artist ? `by ${artist}` : 'artist not known');
+// `tr` is useChrome()'s: the words around the name in the app language.
+export const artistSpoken = (artist: string, tr?: (en: string, v?: Record<string, string>) => string) => (!tr ? (artist ? `by ${artist}` : 'artist not known') : artist ? tr('by {artist}', { artist }) : tr('artist not known'));
 export const authorLine = (author: string) => (author ? `Bani: ${author}` : '');
 
 // The player's item for a track. With a saved copy, the local file plays (works offline, uses no data).
@@ -141,12 +142,19 @@ export type SavedTrack = LibraryTrack & { file: string; savedAt: number; words: 
 const localUri = (v: unknown) => { const s = str(v); return /^file:\/\/\S+$/i.test(s) ? s : ''; };
 const baniNum = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 10000 ? v : null);
 
-export function parseSavedTracks(raw: string | null): SavedTrack[] {
+// The list of saved tracks keeps file names only (critique M50): an iPhone gives the app a new folder path on every
+// update, so a full path written before it points nowhere afterwards. `place` turns a name into today's full path. A
+// list written before this rule holds full paths: their last part is the name, and the file has moved with the app.
+const fileNameOf = (v: unknown) => { const n = str(v).split(/[?#]/)[0].split('/').pop() ?? ''; return /^[\w-]+(\.words)?\.(mp3|json)$/.test(n) ? n : ''; };
+export const packSavedTracks = (saved: SavedTrack[]) => JSON.stringify(saved.map((s) => ({ ...s, file: fileNameOf(s.file) || s.file, words: s.words ? fileNameOf(s.words) || s.words : '' })));
+export type Place = (name: string) => string;
+const placed = (v: unknown, place?: Place) => { const n = place ? fileNameOf(v) : ''; return n ? place!(n) : v; };
+export function parseSavedTracks(raw: string | null, place?: Place): SavedTrack[] {
   try {
     const v = raw ? JSON.parse(raw) : [];
     return list(v)
       .map((s): SavedTrack | null => {
-        const t = parseTrack(s), file = localUri(s.file), words = localUri(s.words);
+        const t = parseTrack(s), file = localUri(placed(s.file, place)), words = localUri(placed(s.words, place));
         // A saved copy offers Sing karaoke only with its own saved word timings: kirtan lines are not kept on the
         // phone, so offline they could not be shown (review finding 10, 2026-11-29).
         const karaoke: Karaoke = words ? 'words' : '';

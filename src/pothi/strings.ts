@@ -27,7 +27,8 @@ export const S = {
   wordsEnglish: 'Search the English meaning instead',
   angHelp: 'Guru Granth Sahib Ji has 1430 Angs (pages). Type a number to see the Shabads on that Ang.',
   angPlaceholder: 'Ang number, 1 to 1430',
-  angBad: 'Type a number from 1 to 1430.',
+  angBad: 'Type an Ang from 1 to 1430.',
+  go: 'Go',
   raagHelp: 'Most of Guru Granth Sahib Ji is arranged by raag, the musical mode a Shabad is sung in. Pick one to browse its Angs, or to search inside it.',
   raagAll: 'All raags',
   inRaag: (r: string) => `Only in ${r}`,
@@ -50,6 +51,8 @@ export const S = {
   recent: 'Recently read',
   noRecent: 'Shabads you open will show here.',
   clearRecent: 'Clear',
+  recentCleared: 'Recently read is cleared.',
+  undo: 'Undo',
   showAll: 'Show all',
 
   // Shabads with kirtan (attached in the dashboard)
@@ -116,7 +119,7 @@ export const S = {
   lists: 'Your lists',
   newList: 'New list',
   newListName: 'Name of the new list', needName: 'Type a name first.',
-  newListHint: 'For example: Sunday kirtan',
+  newListHint: 'Sunday kirtan', // short: with "For example:" before it the box cut it off (L3)
   create: 'Create',
   rename: 'Rename',
   delete: 'Delete list',

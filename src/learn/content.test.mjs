@@ -1,12 +1,13 @@
 // Content checks from the Punjabi and Gurbani review (docs/CONTENT-REVIEW.md). Run: npm run test:content (Node 22.18+)
 // Gurbani text is compared with the saved BaniDB responses in scripts/samples (node scripts/check-banidb.js re-checks live).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmukhi.ts';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, MOOL_MANTAR_TEXT, WRITING_TIP } from '../data/course.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { SWARA_PA } from '../harmonium/course.ts';
-import { GAMES, courseGame, courseWords, experience, isGurbaniKey, seeded, stepPages, toSentences, toWords } from './logic.ts';
+import { GAMES, courseGame, courseWords, experience, seeded, stepPages, toSentences, toWords } from './logic.ts';
+import { asksGurbani } from './sacred.ts';
 
 const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const seed = (f) => json(`../data/seed/${f}.json`);
@@ -55,14 +56,14 @@ test('Gurbani words keep the Gurbani spellings the notes rely on', () => {
 
 // ---------- respect ----------
 test('no Gurbani word or Mool Mantar word is used in any game after any step', () => {
-  // Everyday words spelled the same (ਨਾਮ name, ਸੰਗਤ, ਸੇਵਾ) may still be played.
+  // Also the everyday words the Gurbani step teaches (ਸੇਵਾ, ਸੰਗਤ): the wider walk is in ./sacred.test.mjs.
   const sacred = new Set([...GURBANI_WORDS.map((g) => g.gurmukhi), ...MOOL_MANTAR.map((m) => m.gurmukhi)].filter((t) => !courseWords(d).some((w) => w.gurmukhi === t)));
   for (const age of ['little', 'adults']) {
     const x = experience(age);
     for (let i = 0; i < COURSE.length; i++) {
       for (const g of GAMES) {
         for (const q of courseGame(g.id, i, d, x, seeded(i * 3 + 1))) {
-          assert.ok(!isGurbaniKey(q.key) && !(q.kind === 'match' && q.pairs.some((p) => isGurbaniKey(p.key))), `${COURSE[i].id} ${g.id}: ${q.key}`);
+          assert.ok(!asksGurbani(q), `${COURSE[i].id} ${g.id}: ${q.key}`);
           const texts = q.kind === 'pick' ? q.options.map((o) => o.text).concat(q.prompt.gurmukhi ?? [])
             : q.kind === 'build' ? [q.answer.join(q.joiner)] : q.kind === 'match' ? q.pairs.map((p) => p.left) : q.kind === 'trace' ? [q.text] : [];
           for (const t of texts) assert.ok(!sacred.has(t), `${COURSE[i].id} ${g.id}: ${t}`);
@@ -85,9 +86,10 @@ test('the 35 letters are in painti order, with their usual names', () => {
   assert.equal(LETTERS.map((l) => l.glyph).join(''), 'ੳਅੲਸਹਕਖਗਘਙਚਛਜਝਞਟਠਡਢਣਤਥਦਧਨਪਫਬਭਮਯਰਲਵੜ');
   assert.deepEqual(LETTERS.map((l) => l.name), [
     'oorha', 'airha', 'eerhi', 'sassa', 'haha', 'kakka', 'khakha', 'gagga', 'ghagga', 'nganga', 'chachcha', 'chhachha', 'jajja', 'jhajja', 'njanja',
-    'tainka', 'thattha', 'dadda', 'dhadda', 'naana', 'tatta', 'thattha', 'dadda', 'dhadda', 'nanna', 'pappa', 'phappha', 'babba', 'bhabba', 'mamma',
+    'tainka', 'ṭhaṭṭha', 'ḍaḍḍa', 'ḍhaḍḍa', 'naana', 'tatta', 'thattha', 'dadda', 'dhadda', 'nanna', 'pappa', 'phappha', 'babba', 'bhabba', 'mamma',
     'yayya', 'rara', 'lalla', 'vava', 'rarha',
   ]);
+  assert.equal(new Set(LETTERS.map((l) => l.name)).size, 35, 'no two letters share a name (M28)');
   const carried = { 'ੳ': 'ੳਉਊਓ', 'ਅ': 'ਅਆਐਔ', 'ੲ': 'ੲਇਈਏ' }; // a vowel carrier with its sign is one letter in Unicode
   for (const l of LETTERS) for (const e of l.examples) assert.ok(Array.from(carried[l.glyph] ?? l.glyph).some((g) => e.word.includes(g)), `${l.glyph}: ${e.word}`);
 });
@@ -128,6 +130,30 @@ test('the bindi and tippi pages say the same rule', () => {
 // ---------- harmonium ----------
 test('Sa Re Ga Ma names in Gurmukhi', () => {
   assert.deepEqual(SWARA_PA, { Sa: 'ਸਾ', Re: 'ਰੇ', Ga: 'ਗਾ', Ma: 'ਮਾ', Pa: 'ਪਾ', Dha: 'ਧਾ', Ni: 'ਨੀ' });
+});
+
+// ---------- where progress is kept ----------
+test('no screen whose progress can be saved online says it stays on the phone only (M51)', () => {
+  // The stores in backend/progress.js SECTIONS leave the phone when the learner signs in to Save my progress online.
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  for (const f of ['src/learn/pages/index.tsx', 'src/learn/pages/missed.tsx', 'src/learn/pages/progress.tsx', 'src/harmonium/pages/index.tsx', 'src/harmonium/pages/missed.tsx']) {
+    assert.ok(!/on this phone only|Nothing is sent anywhere/.test(read(f)), f);
+    assert.match(read(f), /on this phone unless you save online/, f);
+  }
+  assert.match(read('src/harmhome/HomePanel.tsx'), /days of practice are too, unless you save online/);
+});
+
+// ---------- no page without a way on ----------
+test('every Learn page that ends in words, or is not there, ends in a button (AUDIT-REPORT L5)', () => {
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const pages = ['src/harmonium/pages', 'src/learn/pages'].flatMap((d) => readdirSync(new URL(`../../${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
+  for (const f of [...pages, 'src/harmonium/components.tsx', 'src/harmonium/tutor/screens.tsx', 'src/learn/screens.tsx']) {
+    const s = read(f);
+    for (const [note] of s.matchAll(/<StateNote (?:(?!kind="loading")[^>]|=>)*?\/>/g)) assert.match(note, /action=|Nothing to play yet/, `${f}: ${note.slice(0, 120)}`);
+    assert.ok(!/router\.back\(\)/.test(s) || /canGoBack\(\)/.test(s), `${f}: a Back button that does nothing when the page was opened on its own`);
+  }
+  for (const f of ['glossary', 'key', 'drone', 'practice', 'days', 'shabads', 'shabad', 'game']) assert.match(read(`src/harmonium/pages/${f}.tsx`), /<HarmoniumButton \/>\s*<\/Screen>/, f);
+  for (const f of ['course', 'letters', 'progress', 'barakhadi', 'level']) assert.match(read(`src/learn/pages/${f}.tsx`), /<LearnButton \/>\s*<\/Screen>/, f);
 });
 
 console.log(`\n${n} content tests passed`);

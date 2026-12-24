@@ -11,6 +11,7 @@ export const SECTION_ICON: Record<string, IconName> = {
   bani: 'book-outline',
   hukamnama: 'sunny-outline',
   ang: 'book',
+  shabad: 'musical-notes-outline',
   sakhi: 'book-outline',
   name: 'heart-outline',
   src: 'albums-outline',

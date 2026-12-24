@@ -29,7 +29,7 @@ export const PHOTOS: ImageRecord[] = [
 ];
 
 // Guru pictures the owner has approved by eye, each with a clear licence. Empty: no safely licensed picture has been
-// approved yet, so every Guru shows the plain text card. Shown only when feat_guru_images is on. Never edit a face,
+// approved yet, so no Guru page shows one. Shown only when feat_guru_images is on. Never edit a face,
 // never put one behind text, a button, an advert or anything stepped on, never in the affirmation overlay.
 export type GuruImage = ImageRecord & { guruId: string; approvedBy: string; approvedOn: string };
 export const GURU_IMAGES: GuruImage[] = [];
@@ -49,6 +49,10 @@ export const KHANDA_CREDIT = 'Khanda, public domain (CC0), freesvg.org/sikh-embl
 // Gurbani text. BaniDB asks for a credit; the owner has not yet confirmed BaniDB's terms for their logo, so only the
 // credit line is shown and the logo waits.
 export const BANIDB_CREDIT = 'Gurbani text and translations courtesy of BaniDB (banidb.com), shown as given.';
+
+// Maps, and the names, addresses and places of the Gurdwara finder and My Gurdwaras. OpenStreetMap asks for this credit
+// wherever its data is shown (openstreetmap.org/copyright).
+export const OSM_CREDIT = 'Maps and Gurdwara details © OpenStreetMap contributors, under the Open Database Licence (openstreetmap.org/copyright).';
 
 // Fonts bundled in assets/fonts, each under the SIL Open Font Licence 1.1. Fraunces, DM Sans and Noto Sans Gurmukhi
 // are named in the design brief but are not in the app yet; they are added here when their files are.

@@ -1,14 +1,13 @@
 // One artist's albums. Tap an album for its tracks, or "All tracks" for every track by the artist.
 import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { trCount } from '@/listen/words';
 import { Icon } from '@/art/Icon';
 import { useAlbums } from '@/library/hooks';
 import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel } from '@/library/logic';
-import { ragiAddress, type RagiShown } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, LoadState, frame, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -33,9 +32,6 @@ export default function Artist() {
   const total = rows.reduce((n, a) => n + a.count, 0);
   const scoped = useScoped(`albums:${artist}`, rows, TEXT_OF.album);
   const openAll = () => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, all: '1', heading: String(heading) } });
-  // Another ragi chosen on the player card: this page shows their albums.
-  const navigation = useNavigation();
-  const ragiPage = { artist: String(artist), list: { album: null }, follow: (g: RagiShown) => { if (navigation.isFocused()) router.push(ragiAddress('artist', g)); } };
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -63,7 +59,7 @@ export default function Artist() {
           </View>
         )}
         ListHeaderComponent={
-          <LibraryHeader ragiPage={ragiPage}>
+          <LibraryHeader>
             <Text accessibilityRole="header" style={[typo('title', shownName), { color: t.ink }]}>{shownName}</Text>
             {nameNote ? <Text style={[type.small, { color: t.sub }]}>{nameNote}</Text> : null}
             {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.sub }}>{albums.data.gurmukhi}</Text> : null}

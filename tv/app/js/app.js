@@ -306,7 +306,7 @@
     $('editTitle').textContent = l.name;
     var html = '';
     each(l.lines, function (t, i) {
-      html += '<div class="lineRow">' + button('line:' + i, '<span class="lineNo">' + (i + 1) + '.</span>' + esc(t), false, 'text') +
+      html += '<div class="lineRow">' + button('line:' + i, '<span class="lineNo">' + (i + 1) + '.</span>' + esc(t) + (L.looksLikeGurbani(t) ? ' <span class="small">(' + L.NOT_SHOWN_TEXT + ')</span>' : ''), false, 'text') +
         button('up:' + i, 'Up', false, 'num') + button('down:' + i, 'Down', false, 'num') +
         button('del:' + i, confirmAct === 'del:' + i ? 'Press OK again' : 'Delete', false, 'num') + '</div>';
     });

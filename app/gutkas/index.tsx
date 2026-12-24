@@ -108,8 +108,8 @@ export default function Gutkas() {
           <SectionTitle title={L.otherTitle} />
           <ListGroup>
             {on('sggs') ? <ListItem icon="library" label={L.sggs} detail={L.sggsDetail} onPress={() => router.push('/sggs')} /> : null}
-            {on('pothi') ? <ListItem icon="book" label={L.kirtanPothi} detail={L.kirtanPothiDetail} onPress={() => router.push('/pothi')} /> : null}
-            {on('pothi') ? <ListItem icon="albums" label={L.myGutka} detail={L.myGutkaDetail} onPress={() => router.push('/pothi/gutka')} /> : null}
+            {on('pothi') ? <ListItem icon="headset" label={L.kirtanPothi} detail={L.kirtanPothiDetail} onPress={() => router.push('/pothi')} /> : null}
+            {on('pothi') ? <ListItem icon="bookmarks" label={L.myGutka} detail={L.myGutkaDetail} onPress={() => router.push('/pothi/gutka')} /> : null}
             {sources ? <ListItem icon="book" label={L.dasam} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'D' } })} /> : null}
             {sources ? <ListItem icon="reader" label={L.vaaran} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'B' } })} /> : null}
             {sources ? <ListItem icon="shield-checkmark" label={L.rehit} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'R' } })} /> : null}

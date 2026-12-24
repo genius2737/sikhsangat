@@ -276,7 +276,7 @@ await test('every copy of the Nitnem list has the same ids in the same order', (
   assert.deepEqual(sources.NITNEM_IDS, ids);
   assert.deepEqual(vyakhya.NITNEM.map((b) => b.id), ids);
   const admin = [...read('backend/adminpreview.js').matchAll(/\{ id: (\d+), title: '([^']+)', gurmukhi: '([^']+)', when: '([^']+)' \}/g)].map((m) => ({ id: +m[1], title: m[2], gurmukhi: m[3], when: m[4] }));
-  assert.deepEqual(admin, NITNEM.map(({ id, title, gurmukhi, when }) => ({ id, title, gurmukhi, when })));
+  assert.deepEqual(admin, [...NITNEM, ARDAS].map(({ id, title, gurmukhi, when }) => ({ id, title, gurmukhi, when })));
 });
 
 await test('the bani name tables match /banis: backend/search-banis.json, backend/banis-names.json, src/paath BANI_NAMES', () => {

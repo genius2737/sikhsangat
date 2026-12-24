@@ -5,8 +5,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Platform, Text, View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
-import { Button, type, useTheme, radius } from '@/ui';
+import { Button, type, typo, useTheme, radius } from '@/ui';
 import { LINK_TEXT, otherAppName, stayInViewer } from './logic';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { crossSite, isPlayerFrame, takenByApp } from './plan';
 import { openLink } from './open';
 import { useNoWayOut } from './noWayOut';
@@ -16,6 +17,8 @@ import { useNoWayOut } from './noWayOut';
 // asPage: the person chose to see this page itself (Show the page in the app, or a reading page such as Sikh History), so
 // links to other pages of the same site stay here; only audio and official players still go to our own player.
 export default function Viewer({ url, source, fallback, asPage = false }: { url: string; source: string; fallback?: React.ReactNode; title?: string; asPage?: boolean }) {
+  const ct = useChrome();
+  const say = useSaid();
   const t = useTheme();
   const web = useRef<WebView | null>(null);
   const [loading, setLoading] = useState(true);
@@ -74,18 +77,19 @@ export default function Viewer({ url, source, fallback, asPage = false }: { url:
     }
     return true;
   };
+  const otherLine = say(otherName ? LINK_TEXT.otherApp(otherName) : LINK_TEXT.notOpened);
   return (
     <View style={{ flex: 1 }}>
       {failed ? (
         <View style={{ padding: 16, gap: 12 }}>
           {fallback}
-          <Text style={[type.body, { color: t.ink }]}>{LINK_TEXT.failed}</Text>
-          <Button title={LINK_TEXT.retry} icon="refresh" tone="ghost" onPress={() => { setFailed(false); setLoading(true); web.current?.reload(); }} />
+          <Text style={[typo('body', ct(LINK_TEXT.failed)), { color: t.ink }]}>{ct(LINK_TEXT.failed)}</Text>
+          <Button title={ct(LINK_TEXT.retry)} icon="refresh" tone="ghost" onPress={() => { setFailed(false); setLoading(true); web.current?.reload(); }} />
         </View>
       ) : null}
       {other ? (
         <View style={{ padding: 12, margin: 12, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, gap: 8 }}>
-          <Text style={[type.body, { color: t.ink }]}>{otherName ? LINK_TEXT.otherApp(otherName) : LINK_TEXT.notOpened}</Text>
+          <Text style={[typo('body', otherLine), { color: t.ink }]}>{otherLine}</Text>
           <Button title="OK" tone="ghost" onPress={() => setOther(null)} />
         </View>
       ) : null}
@@ -105,7 +109,7 @@ export default function Viewer({ url, source, fallback, asPage = false }: { url:
         allowsBackForwardNavigationGestures
         javaScriptEnabled
         domStorageEnabled
-        accessibilityLabel={`${source}: page`}
+        accessibilityLabel={ct('{site}: page', { site: source })}
         style={{ flex: 1, opacity: failed ? 0 : 1 }}
       />
       {loading && !failed ? <ActivityIndicator style={{ position: 'absolute', top: 24, alignSelf: 'center' }} color={t.accent} /> : null}

@@ -68,7 +68,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Used only to add a photo to a person in your family tree. The photo stays on this phone.",
+          "photosPermission": "Used only when you choose: to add a photo to a post you send to Kirat, or to a person in your family tree. A family tree photo stays on this phone.",
           "cameraPermission": false
         }
       ],

@@ -14,7 +14,7 @@ export type Strings = {
   keertan: string; keertanDetail: string; moreBanis: string; moreBanisDetail: (n: number) => string;
   otherTitle: string; kirtanPothi: string; kirtanPothiDetail: string; myGutka: string; myGutkaDetail: string; favourites: string;
   sggs: string; sggsDetail: string; dasam: string; vaaran: string; rehit: string;
-  addNitnem: (n: string) => string; removeNitnem: (n: string) => string;
+  inNitnem: string; addNitnem: (n: string) => string; removeNitnem: (n: string) => string;
   fav: (n: string) => string; unfav: (n: string) => string; open: (n: string) => string;
   loading: string; error: string; retry: string; offlineCopy: string; addedByYou: string; kindBani: string; kindKeertan: string;
   credit: string;
@@ -24,7 +24,7 @@ export const S: Record<Lang, Strings> = {
   en: {
     title: 'Gutkas and Pothi Sahib',
     moreDetail: 'Nitnem, banis, Amrit Keertan, pothis',
-    howTo: 'Tap a name to read it. Tap the heart to save it, or the plus to add it to your Nitnem.',
+    howTo: 'Tap a name to read it. Tap the heart to save it, or the plus to add it to your Nitnem. A tick means it is already there.',
     notOn: 'Gutkas and Pothi Sahib is not switched on yet.',
     needsSources: 'More banis and Amrit Keertan need Granths and Banis to be switched on.',
     search: 'Search banis and Amrit Keertan',
@@ -48,7 +48,7 @@ export const S: Record<Lang, Strings> = {
     favourites: 'Saved',
     sggs: 'Sri Guru Granth Sahib Ji', sggsDetail: 'Read by Ang, 1 to 1430',
     dasam: 'Dasam Bani', vaaran: 'Bhai Gurdas Ji Vaaran', rehit: 'Rehitnamas',
-    addNitnem: (n) => `Add ${n} to Nitnem`, removeNitnem: (n) => `Remove ${n} from Nitnem`,
+    inNitnem: 'Already in your Nitnem', addNitnem: (n) => `Add ${n} to Nitnem`, removeNitnem: (n) => `Remove ${n} from Nitnem`,
     fav: (n) => `Save ${n}`, unfav: (n) => `Remove ${n} from Saved`, open: (n) => `Read ${n}`,
     loading: 'Loading the list…',
     error: 'Could not load the list. Check your internet connection.',
@@ -61,7 +61,7 @@ export const S: Record<Lang, Strings> = {
   pa: {
     title: 'ਗੁਟਕੇ ਅਤੇ ਪੋਥੀ ਸਾਹਿਬ',
     moreDetail: 'ਨਿਤਨੇਮ, ਬਾਣੀਆਂ, ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ, ਪੋਥੀਆਂ',
-    howTo: 'ਪੜ੍ਹਨ ਲਈ ਨਾਮ ਦਬਾਓ। ਸੰਭਾਲਣ ਲਈ ਦਿਲ ਦਬਾਓ, ਜਾਂ ਆਪਣੇ ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜਨ ਲਈ ਜੋੜ ਦਾ ਨਿਸ਼ਾਨ ਦਬਾਓ।',
+    howTo: 'ਪੜ੍ਹਨ ਲਈ ਨਾਮ ਦਬਾਓ। ਸੰਭਾਲਣ ਲਈ ਦਿਲ ਦਬਾਓ, ਜਾਂ ਆਪਣੇ ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜਨ ਲਈ ਜੋੜ ਦਾ ਨਿਸ਼ਾਨ ਦਬਾਓ। ਸਹੀ ਦਾ ਨਿਸ਼ਾਨ ਦੱਸਦਾ ਹੈ ਕਿ ਬਾਣੀ ਪਹਿਲਾਂ ਹੀ ਨਿਤਨੇਮ ਵਿੱਚ ਹੈ।',
     notOn: 'ਗੁਟਕੇ ਅਤੇ ਪੋਥੀ ਸਾਹਿਬ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।',
     needsSources: 'ਹੋਰ ਬਾਣੀਆਂ ਅਤੇ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਲਈ "ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ" ਚਾਲੂ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ।',
     search: 'ਬਾਣੀਆਂ ਅਤੇ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਖੋਜੋ',
@@ -85,7 +85,7 @@ export const S: Record<Lang, Strings> = {
     favourites: 'ਸੰਭਾਲੇ ਹੋਏ',
     sggs: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ', sggsDetail: 'ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ, 1 ਤੋਂ 1430',
     dasam: 'ਦਸਮ ਬਾਣੀ', vaaran: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ', rehit: 'ਰਹਿਤਨਾਮੇ',
-    addNitnem: (n) => `${n} ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੋ`, removeNitnem: (n) => `${n} ਨਿਤਨੇਮ ਵਿੱਚੋਂ ਹਟਾਓ`,
+    inNitnem: 'ਪਹਿਲਾਂ ਹੀ ਤੁਹਾਡੇ ਨਿਤਨੇਮ ਵਿੱਚ ਹੈ', addNitnem: (n) => `${n} ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੋ`, removeNitnem: (n) => `${n} ਨਿਤਨੇਮ ਵਿੱਚੋਂ ਹਟਾਓ`,
     fav: (n) => `${n} ਸੰਭਾਲੋ`, unfav: (n) => `${n} ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ`, open: (n) => `${n} ਪੜ੍ਹੋ`,
     loading: 'ਸੂਚੀ ਖੁੱਲ੍ਹ ਰਹੀ ਹੈ…',
     error: 'ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ।',
@@ -98,7 +98,7 @@ export const S: Record<Lang, Strings> = {
   hi: {
     title: 'गुटके और पोथी साहिब',
     moreDetail: 'नितनेम, बाणियां, अमृत कीर्तन, पोथियां',
-    howTo: 'पढ़ने के लिए नाम दबाएं। सहेजने के लिए दिल दबाएं, या अपने नितनेम में जोड़ने के लिए जोड़ का निशान दबाएं।',
+    howTo: 'पढ़ने के लिए नाम दबाएं। सहेजने के लिए दिल दबाएं, या अपने नितनेम में जोड़ने के लिए जोड़ का निशान दबाएं। सही का निशान बताता है कि बाणी पहले से नितनेम में है।',
     notOn: 'गुटके और पोथी साहिब अभी चालू नहीं है।',
     needsSources: 'और बाणियों और अमृत कीर्तन के लिए "ग्रंथ और बाणियां" चालू होना चाहिए।',
     search: 'बाणियां और अमृत कीर्तन खोजें',
@@ -122,7 +122,7 @@ export const S: Record<Lang, Strings> = {
     favourites: 'सहेजे गए',
     sggs: 'श्री गुरु ग्रंथ साहिब जी', sggsDetail: 'अंग के अनुसार पढ़ें, 1 से 1430',
     dasam: 'दसम बाणी', vaaran: 'भाई गुरदास जी की वारां', rehit: 'रहितनामे',
-    addNitnem: (n) => `${n} नितनेम में जोड़ें`, removeNitnem: (n) => `${n} नितनेम से हटाएं`,
+    inNitnem: 'पहले से आपके नितनेम में है', addNitnem: (n) => `${n} नितनेम में जोड़ें`, removeNitnem: (n) => `${n} नितनेम से हटाएं`,
     fav: (n) => `${n} सहेजें`, unfav: (n) => `${n} सहेजे गए से हटाएं`, open: (n) => `${n} पढ़ें`,
     loading: 'सूची खुल रही है…',
     error: 'सूची नहीं खुली। इंटरनेट जांचें।',

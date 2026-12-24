@@ -133,7 +133,10 @@ function tidy(raw) {
   for (let i = 0; i < 3 && TRAIL.test(s); i++) s = s.replace(TRAIL, '').trim();
   s = s.replace(/\s+(?:ji|jee)\b(?=\s*(?:\(|$))/gi, '').replace(/\s+[Jj](?:i|ee)\s+(?=[A-Z])/g, ' ');
   for (const [re, show] of TITLES) if (re.test(s)) { s = s.replace(re, show); break; }
-  s = s.replace(/^Bhai Sahib\s+(?=\S)/, 'Bhai ');
+  // "Bhai Sahib Bhai X" and "Bhai Sahib X Singh" lose the courtesy; in "Bhai Sahib Singh" Sahib is the name itself.
+  s = s.replace(/^Bhai Sahib\s+(?!(?:Singh|Kaur)\b)(?=\S)/i, 'Bhai ');
+  // "Bhai sadha singh": a name takes capitals, whatever the source typed.
+  if (/\b(?:singh|kaur)\b/.test(s)) s = s.replace(/(^|[\s(])(?!(?:and|of|di|da|de|te|ate)\b)([a-z])(?=[a-z])/g, (m, a, b) => a + b.toUpperCase());
   // "Tejinder Singh KhanneWale", "Niranjan Singh Jawaddi Kalan Valeh" -> "(Khanne Wale)", "(Jawaddi Kalan Wale)"
   s = s.replace(/(\S)(wale|vale|valeh)$/i, '$1 Wale');
   const m = /^(.*?\b(?:Singh|Kaur))\s+([^()]+?)\s+(?:wale|wala|vale|valeh|waley)$/i.exec(s);
@@ -141,6 +144,8 @@ function tidy(raw) {
   // "Jarnail Singh-Damdami Taksal": the part after the dash is where the person is from.
   const d = /^(.*?\b(?:Singh|Kaur))\s*[-–—]\s*([^()]+)$/i.exec(s);
   if (d && !PERSON.test(d[2])) s = `${d[1]} (${d[2].trim()})`;
+  // One spelling for the words that say where a person serves: Hazoori Ragi, Taksal, Bhindran Wale.
+  s = s.replace(/\bhaz(?:u|oo)ri\b/gi, 'Hazoori').replace(/\btaksaal\b/gi, 'Taksal').replace(/\bbhindranwal[ea]\b/gi, 'Bhindran Wale');
   s = s.replace(/\braagi\b/gi, 'Ragi').replace(/\((.+?)\s+(?:wala|vale|valeh|waley|wale)\)/i, '($1 Wale)').replace(/\s*&\s*/g, ' and ').replace(/,(?=\S)/g, ', ');
   // A title alone ("Giani Ji" -> "Giani") says less than the name as it came.
   // Not read as a person (an album or a shabad title standing in the name field): left exactly as it came.

@@ -113,7 +113,6 @@ export const S = {
 // Punjabi shown next to some headings. needs-review: not yet checked by a Punjabi speaker.
 export const PA_REVIEW = 'needs-review' as const;
 export const PA = {
-  title: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ',
   signIn: 'ਸਾਈਨ ਇਨ ਕਰੋ',
   saveNow: 'ਹੁਣੇ ਸੰਭਾਲੋ',
 };

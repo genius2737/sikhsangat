@@ -7,8 +7,9 @@ import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
 import { sameTr, type Tr } from './words.ts';
 
 // 'library' tracks, 'vyakhya' katha and the 'sehaj' paath play like kirtan recordings (seekable, resumable); only radio
-// is live.
-export type ListenKind = 'radio' | 'kirtan' | 'library' | 'vyakhya' | 'sehaj' | 'amritvela';
+// is live. 'hukamnama' (the day's shabad and its katha) and 'sangrand' have their own pages (src/listen/home.ts).
+export const KINDS = ['radio', 'kirtan', 'library', 'vyakhya', 'sehaj', 'amritvela', 'hukamnama', 'sangrand'] as const;
+export type ListenKind = (typeof KINDS)[number];
 export const isRecording = (kind: ListenKind) => kind !== 'radio';
 
 export type ListenItem = {
@@ -28,6 +29,8 @@ export type ListenItem = {
   // Radio and Kirtan rows set to open the official page that play their official stream here (feat_radio): the row,
   // so a failure to play can be counted for the dashboard (POST /api/listen/failed, backend/listenfail.js).
   report?: { list: 'radio' | 'kirtan'; id: string };
+  // The page inside this app it was started from ("/view?url=..."), when its kind has no page of its own (home.ts).
+  home?: string;
 };
 
 export const ALL = 'All';
@@ -103,12 +106,19 @@ export function mergeQualities(links: ListenLink[]): ListenLink[] {
     return { ...best[0], qualities: best };
   });
 }
-// Shown rows with an https link, each source once (same link or same name), in the dashboard's order.
+// The kinds of station in the order both screens list them.
+export const RADIO_ORDER = ['Official Gurbani radio', 'SikhNet channel', 'Live Gurdwara channel', 'Other', 'Amritvela'];
+// Shown rows with an https link, each source once (same link or same name), in the dashboard's order (radio: by kind).
 export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[] {
   if (!Array.isArray(rows)) return [];
   const urls = new Set<string>(), names = new Set<string>();
   const out: ListenLink[] = [];
-  rows.forEach((r: any, i) => {
+  // Radio: Sri Harmandir Sahib (SGPC) first, then the groups in the Radio screen's order, so both screens agree
+  // (critique M19; src/radio/logic.ts KIND_GROUP, stationGroups). Inside a kind the dashboard's own order stays.
+  const at = (r: any) => { const k = RADIO_ORDER.indexOf(str(r && r.kind)); return k < 0 ? RADIO_ORDER.length : k; };
+  const ordered = rows.map((r, i) => [r, i] as const);
+  if (kind === 'radio') ordered.sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]);
+  ordered.forEach(([r, i]: readonly [any, number]) => {
     if (!opensOfficialPage(r) || !isShownRow(r)) return;
     const title = str(kind === 'radio' ? r.name : r.title), url = str(r.url);
     if (!title || !/^https:\/\/\S+$/i.test(url)) return;
@@ -163,11 +173,25 @@ export function linkToItem(l: ListenLink): ListenItem | null {
     url: l.stream, license: '', page: l.url, credit: sourceLine(l.credit), report: { list: l.kind, id: l.id },
   };
 }
+// The row a failed recording belongs to, for the dashboard's count (backend/listenfail.js LISTS): the row itself for a
+// station, else read from the key each list gives its items. A person's private library, an outside page and anything
+// typed or pasted are never counted: they are nobody else's business and the owner has no row for them.
+export type ReportRow = { list: 'radio' | 'kirtan' | 'library' | 'sehaj' | 'hukamnama' | 'amritvela' | 'vyakhya' | 'links'; id: string };
+const REPORTED: Partial<Record<string, ReportRow['list']>> = Object.assign(Object.create(null), {
+  radio: 'radio', kirtan: 'kirtan', library: 'library', sehaj: 'sehaj', 'daily-hukamnama': 'hukamnama', amritvela: 'amritvela', vyakhya: 'vyakhya', links: 'links',
+});
+export function reportOf(item: Pick<ListenItem, 'key' | 'id' | 'report'> & { url?: string }): ReportRow | undefined {
+  if (item.report) return item.report;
+  const list = REPORTED[item.key.slice(0, item.key.indexOf(':'))];
+  if (list === 'library' && item.url !== undefined && !/^https?:/i.test(item.url)) return undefined; // a copy saved on this phone
+  return list && item.id ? { list, id: item.id } : undefined;
+}
 // The player's raw error, as one word for the failure count (same words as backend/listenfail.js REASONS).
 export function failReason(raw: string | null | undefined): string {
   const r = (raw || '').toLowerCase();
   if (r === 'timeout') return 'timeout';
   if (r === 'embed') return 'embed';
+  if (r === 'offair') return 'offair';
   if (/403|401|forbidden|unauthori|cors|blocked|notallowed/.test(r)) return 'refused';
   if (/404|not found|410/.test(r)) return 'notfound';
   if (/format|codec|unsupported|decod|source error|parser/.test(r)) return 'format';
@@ -251,7 +275,7 @@ export function parseSaved(raw: string | null): Saved {
   try {
     const v = raw ? JSON.parse(raw) : null;
     const l = v && v.last;
-    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan' || l.kind === 'library' || l.kind === 'vyakhya' || l.kind === 'sehaj' || l.kind === 'amritvela') && typeof l.title === 'string'
+    const last = l && typeof l.key === 'string' && KINDS.includes(l.kind) && typeof l.title === 'string'
       ? { key: l.key, kind: l.kind as ListenKind, title: l.title, subtitle: typeof l.subtitle === 'string' ? l.subtitle : '', at: Number(l.at) || 0 }
       : null;
     const tab = v && (v.tab === 'radio' || v.tab === 'kirtan') ? (v.tab as ListenKind) : null;

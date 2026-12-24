@@ -18,10 +18,25 @@ const finite = (v: unknown, d: number) => (typeof v === 'number' && Number.isFin
 const round2 = (n: number) => Math.round(n * 100) / 100;
 export const clampVoiceVolume = (v: unknown) => round2(Math.min(VOLUME.max, Math.max(VOLUME.min, finite(v, VOLUME.default))));
 export const clampMix = (v: unknown, d: number) => round2(Math.min(MIX_MAX, Math.max(0, finite(v, d))));
-// While other sound plays (kirtan or radio in the app) the voice goes quieter and never stops that sound.
-export const DUCK_FACTOR = 0.5;
-export const effectiveVolume = (p: Pick<BgVoicePrefs, 'source' | 'volume' | 'ownVolume'>, otherAudio: boolean) =>
-  round2(Math.min(VOLUME.max, clampVoiceVolume(p.volume) * (p.source === 'mine' ? clampMix(p.ownVolume, 1) : 1) * (otherAudio ? DUCK_FACTOR : 1)));
+export const effectiveVolume = (p: Pick<BgVoicePrefs, 'source' | 'volume' | 'ownVolume'>) =>
+  round2(Math.min(VOLUME.max, clampVoiceVolume(p.volume) * (p.source === 'mine' ? clampMix(p.ownVolume, 1) : 1)));
+
+// ---------- other sound ----------
+// The voice is never heard over kirtan, paath or any other sound (H16): it stops. For a phone call or a spoken direction it
+// stops for that moment ('moment') and goes on after it. When another player starts ('other') it stays stopped until the person
+// presses Play, because the quiet between two shabads is not the end of the kirtan. The person's own Pause ('user') is
+// never undone by the phone.
+export type PauseWhy = 'user' | 'other' | 'moment' | null;
+export type Pause = { paused: boolean; why: PauseWhy };
+export type VoiceEvent = 'play' | 'pause' | 'stop' | 'other-sound' | 'focus-lost' | 'focus-duck' | 'focus-back' | 'focus-held' | 'tick';
+export function nextPause(p: Pause, e: VoiceEvent): Pause {
+  if (e === 'play') return { paused: false, why: null };
+  if (e === 'pause') return { paused: true, why: 'user' };
+  if (e === 'other-sound') return p.paused && p.why !== 'moment' ? p : { paused: true, why: 'other' };
+  if (e === 'focus-lost' || e === 'focus-duck') return p.paused ? p : { paused: true, why: 'moment' };
+  if (e === 'focus-back') return p.why === 'moment' ? { paused: false, why: null } : p;
+  return p;
+}
 
 // ---------- schedule and battery (Run all day) ----------
 export type Schedule = { on: boolean; start: number; end: number }; // minutes after midnight; end may be earlier (overnight)

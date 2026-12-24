@@ -1,8 +1,9 @@
 // Voice Tutor state kept on this phone: the saved preferences, whether Listen to me has the microphone,
 // and which part of the screen is speaking (only one voice at a time). Nothing is sent anywhere.
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DEFAULT_PREFS, parsePrefs, type VoicePrefs } from './logic';
+import { useChromeLang } from '@/chrome/useChrome';
+import { DEFAULT_PREFS, parsePrefs, savePrefs, voiceLangFor, type Lang, type VoicePrefs } from './logic';
 
 export const VOICE_KEY = 'sangat-saathi:voice:v1';
 
@@ -22,11 +23,14 @@ let loading: Promise<void> | null = null;
 const load = () => (loading ??= AsyncStorage.getItem(VOICE_KEY).catch(() => null).then((raw) => { prefs.set(parsePrefs(raw)); }));
 const subscribePrefs = (l: () => void) => { load(); return prefs.subscribe(l); };
 export function usePrefs() {
-  const value = useSyncExternalStore(subscribePrefs, prefs.get);
+  const saved = useSyncExternalStore(subscribePrefs, prefs.get);
+  // Until a voice language is chosen in the tutor's settings, it is the language the app is in.
+  const app = useChromeLang();
+  const value = useMemo(() => ({ ...saved, lang: (saved.lang ?? voiceLangFor(app)) as Lang }), [saved, app]);
   const set = useCallback((patch: Partial<VoicePrefs>) => {
     const next = { ...prefs.get(), ...patch };
     prefs.set(next);
-    AsyncStorage.setItem(VOICE_KEY, JSON.stringify(next)).catch(() => {});
+    AsyncStorage.setItem(VOICE_KEY, savePrefs(next)).catch(() => {});
   }, []);
   return [value, set] as const;
 }

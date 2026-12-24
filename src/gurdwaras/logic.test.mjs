@@ -5,8 +5,9 @@ import {
   CACHE_MS, FinderError, GEOCODE_TIMEOUT_MS, GURDWARA_NAME_RE, LOCATE_TIMEOUT_MS, LOCATION_NOTICE, MIN_ATTEMPT_MS, OVERPASS, SEARCH_LIMIT_MS,
   SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, formatKm,
   geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
-  contactOf, hoursOf, langarOf, readableHours, LANGAR_SERVED,
+  contactOf, hoursOf, langarOf, readableHours, LANGAR_SERVED, mapName, shownName,
 } from './logic.ts';
+import { checkedNear, toChecked, withoutChecked } from './checked.ts';
 import { readFileSync } from 'node:fs';
 const amritsar = JSON.parse(readFileSync(new URL('./fixtures/amritsar.json', import.meta.url), 'utf8'));
 
@@ -323,8 +324,45 @@ await test('round 3: the card shows the address, timings, langar, Directions and
   assert.match(card, /const route = details && !isDeadHere\(directionsUrl\(p\)\)/, 'on the website, where the route page cannot be shown, there is no Directions button');
 });
 
+await test('H18: the word Gurdwara reads the same however the map spells it, and the map\'s own name stays reachable', () => {
+  for (const [map, shown] of [
+    ['Grudwara', 'Gurdwara'], ['gurudwara', 'Gurdwara'], ['Gurudwara', 'Gurdwara'], ['EME Gurudwara', 'EME Gurdwara'], ['Gurduara Singh Sabha', 'Gurdwara Singh Sabha'],
+    ['Gurudawara Nanaksar', 'Gurdwara Nanaksar'], ['Guru Dwara Sahib', 'Gurdwara Sahib'], ['GURUDWARA SAHIB', 'GURDWARA SAHIB'], ['Gurudwaras of the camp', 'Gurdwaras of the camp'],
+  ]) { assert.equal(shownName(map), shown, map); assert.equal(mapName(map), map); }
+  for (const same of ['Gurdwara Bangla Sahib', 'Sri Guru Singh Sabha', 'Guru Nanak Darbar', 'ਗੁਰੂਦੁਆਰਾ ਸਾਹਿਬ', 'गुरुद्वारा साहिब', 'Dwarka Singh Sabha']) { assert.equal(shownName(same), same); assert.equal(mapName(same), ''); }
+  const [p] = parseOverpass({ elements: [{ type: 'node', id: 9, lat: 1, lon: 1, tags: { name: 'Grudwara', religion: 'sikh' } }] }, { lat: 1, lon: 1 });
+  assert.equal(p.name, 'Grudwara', 'the name from the map is kept as it is');
+  assert.ok(shareText(p).startsWith('Gurdwara\n'));
+  for (const f of ['./PlaceCard.tsx', '../../app/my-gurdwaras.tsx']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.match(src, /shownName\(/, f); assert.match(src, /ct\('Name on the map: \{name\}'/, f);
+  }
+});
+await test('H18: the owner\'s checked list: starts empty, only whole rows, by distance or by the city typed', () => {
+  assert.deepEqual(toChecked(undefined), []);
+  assert.deepEqual(toChecked([]), []);
+  // Made-up places in the sea, so nothing here can be taken for a real Gurdwara.
+  const row = (id, over = {}) => ({ id, city: 'Test City', name: 'Test ' + id, gurmukhi: '', address: 'Test address', lat: '0.01', lon: '0', ...over });
+  const rows = toChecked([row('a'), row('far', { lat: '0.5' }), row('other', { lat: '0.5', city: 'Elsewhere' }), row('x', { lat: 'north' }), row('y', { address: '' }), row('z', { lon: '181' })]);
+  assert.deepEqual(rows.map((r) => r.id), ['a', 'far', 'other']);
+  const at = { lat: 0, lon: 0 };
+  assert.deepEqual(checkedNear(rows, at, 5).map((p) => p.id), ['own/a']);
+  assert.deepEqual(checkedNear(rows, at, 5, 'test  city').map((p) => p.id), ['own/a', 'own/far']);
+  const map = [{ id: 'node/1', name: 'Grudwara', altName: '', address: '', lat: 0.0101, lon: 0, km: 1 }, { id: 'node/3', name: 'Another', altName: '', address: '', lat: 0.0101, lon: 0, km: 1 }, { id: 'node/2', name: 'B', altName: '', address: '', lat: 0.03, lon: 0, km: 3 }];
+  assert.deepEqual(withoutChecked(map, checkedNear(rows, at, 5)).map((p) => p.id), ['node/3', 'node/2'], 'not shown twice, and a neighbour stays');
+  assert.deepEqual(withoutChecked(map, []), map);
+});
 await test('the location notice names every server the rounded location can go to (audit M11)', () => {
   for (const u of OVERPASS) assert.ok(LOCATION_NOTICE.includes(new URL(u).host), u);
   assert.match(LOCATION_NOTICE, /not saved/);
+});
+await test('the timings in the app language: only the words we write are turned, a line of the map stays (H22)', async () => {
+  const { hoursIn } = await import('./logic.ts');
+  const { chromeText } = await import('../chrome/strings.ts');
+  const pa = (en, v) => chromeText('pa', en, v);
+  assert.equal(hoursIn('Mo-Fr 09:00-17:00; Sa,Su off', pa), 'ਸੋਮ ਤੋਂ ਸ਼ੁੱਕਰ: 09:00 ਤੋਂ 17:00; ਸ਼ਨੀ, ਐਤ: ਬੰਦ');
+  assert.equal(hoursIn('Mo-Su 4:30-12:00, 16:00-21:30', pa), 'ਹਰ ਰੋਜ਼: 04:30 ਤੋਂ 12:00 ਅਤੇ 16:00 ਤੋਂ 21:30');
+  assert.equal(hoursIn('sunrise-sunset', pa), 'sunrise-sunset');
+  assert.equal(hoursIn('Mo-Fr 09:00-17:00', (en, v) => chromeText('en', en, v)), readableHours('Mo-Fr 09:00-17:00'));
 });
 console.log(`\n${n} passed`);

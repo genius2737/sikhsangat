@@ -17,6 +17,7 @@ import { openTarget } from '@/sources/components';
 import { baniKey, inDailyNitnem, isNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
 import { S, type Strings } from './strings';
+import { useChrome } from '@/chrome/useChrome';
 
 export const openBani = (id: number) =>
   isNitnem(id) ? router.push({ pathname: '/bani/[id]', params: { id: String(id) } }) : openTarget({ kind: 'bani', n: id, len: 's' });
@@ -37,12 +38,13 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
   const { isFav, toggleFav } = useApp();
   const extra = useExtraNitnem();
   const { on } = useContent();
+  const ct = useChrome();
   const daily = inDailyNitnem(id, on('nitnem_ardas'));
   const key = baniKey(id);
   const fav = isFav(key);
   const added = extra.includes(id);
   const title = own || baniTitle(id, translit); // own: the name the owner gave it (feat_granths_regroup)
-  const name = title || gurmukhi || `Bani ${id}`;
+  const name = title || gurmukhi || ct('Bani {n}', { n: id });
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
       <Pressable onPress={() => openBani(id)} accessibilityRole="button" accessibilityLabel={L.open(name)}
@@ -51,7 +53,10 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
         {title ? <Text style={[type.small, { color: t.sub }]}>{title}</Text> : null}
       </Pressable>
       <Round icon={fav ? 'heart' : 'heart-outline'} on={fav} label={fav ? L.unfav(name) : L.fav(name)} onPress={() => toggleFav(key)} />
-      {daily ? <View style={{ width: MIN_TOUCH }} /> : (
+      {daily ? (
+        // Already in the daily Nitnem: a tick where the plus would stand, as the line above the list says (L2).
+        <View accessible accessibilityLabel={L.inNitnem} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}><Icon name="checkmark" size={22} color={t.sub} /></View>
+      ) : (
         <Round icon={added ? 'remove-circle' : 'add-circle-outline'} on={added} label={added ? L.removeNitnem(name) : L.addNitnem(name)} onPress={() => toggleNitnemExtra(id)} />
       )}
     </View>

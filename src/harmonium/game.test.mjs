@@ -333,6 +333,14 @@ test('shabad sources: the whole shabad and each line with notes, none for a line
   for (const x of G.shabadSources(clean)) assert.ok(G.buildSong(x.piece.parsed, x.piece.bpm, 1, G.planBoard(x.keys, 800)), x.id);
 });
 
+test('a shabad is played along and never scored; an alankar is scored', () => {
+  assert.equal(G.isScored({ group: 'shabad' }), false);
+  assert.equal(G.isScored({ group: 'alankar' }), true);
+  const play = readFileSync(new URL('../../src/harmonium/pages/game-play.tsx', import.meta.url), 'utf8');
+  assert.match(play, /const out = scored \? best\.save\(/, 'no best score is saved for a shabad');
+  assert.match(play, /phase === 'play' && song && scored \?/, 'no running score');
+  assert.match(play, /scored \? <Result /, 'no result');
+});
 test('shabad sources carry the Ang of their lines; a bad or missing Ang is left out', () => {
   const lines = lessonRaw('sh-7').lines.filter((l) => l.line_id !== 2).map((l, i) => ({ ...l, ang: [600, 'x', 601][i] }));
   const lessons = toShabads({ lessons: [lessonRaw('sh-7', { lines })] });

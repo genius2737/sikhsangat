@@ -5,8 +5,9 @@
 //   3. the phone's or browser's Hindi (hi-IN) voice reading the same sounds in Devanagari, labelled as a Hindi computer
 //      voice close to Punjabi. Never for the tonal letters (ਘ ਝ ਢ ਧ ਭ, and ਹ under a letter), which Hindi says another way,
 //      nor for ੴ: those wait for a recording or a Punjabi voice,
-//   4. otherwise nothing: the screen says "Sound not added yet".
+//   4. otherwise nothing (and always nothing but a recording for Gurbani: src/learn/sacred.ts): the screen says "Sound not added yet".
 import { LETTERS, VOWELS, type Letter } from '../data/gurmukhi.ts';
+import { mayVoice } from '../learn/sacred.ts';
 
 export type Clip = { text: string; url: string; speaker?: string };
 export type Source =
@@ -36,6 +37,7 @@ export function buildLookup(raw: unknown): Map<string, Clip> {
 export function pickSource(text: string, lookup: Map<string, Clip>, base: string, voice: boolean, hindi = false): Source {
   const clip = lookup.get(nfc(text));
   if (clip) return { kind: 'recording', url: base + clip.url, speaker: clip.speaker || '' };
+  if (!mayVoice(text)) return { kind: 'none' }; // Gurbani and sacred names: a person's recording, or nothing
   if (voice) return { kind: 'voice' };
   const d = hindi ? toDevanagari(text) : null;
   return d ? { kind: 'hindi', text: d } : { kind: 'none' };

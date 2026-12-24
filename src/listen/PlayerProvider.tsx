@@ -8,7 +8,7 @@ import { makeResume, resumeAt, shouldWrite, type Resume } from './resume';
 import { loadResume, onResumeCleared, saveResume } from './resumeStore';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import {
-  EMPTY_SAVED, LOAD_TIMEOUT_MS, NO_TRIES, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, subtitle, triesAfterStart, triesOf,
+  EMPTY_SAVED, LOAD_TIMEOUT_MS, NO_TRIES, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, reportOf, subtitle, triesAfterStart, triesOf,
   type ListenItem, type ListenKind, type Phase, type Saved, type StationTries,
 } from './logic';
 import { reportFailure } from './report';
@@ -23,7 +23,8 @@ import {
 } from './queue';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
-export const MODES_KEY = 'sangat-saathi:listen-modes:v1';
+// v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
+export const MODES_KEY = 'sangat-saathi:listen-modes:v2';
 // Back and Forward inside a recording (the lock screen uses the same step).
 export const SEEK_SECONDS = SEEK_STEP;
 
@@ -282,12 +283,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     isBuffering: !!status?.isBuffering,
   });
 
-  // An official station stream that failed to play here is counted once per attempt, for the dashboard (report.ts).
+  // Anything of the app's own lists that failed to play here is counted once per attempt, for the dashboard (report.ts).
   const reported = useRef(0);
   useEffect(() => {
-    if (phase !== 'error' || !item?.report || reported.current === attempt) return;
+    if (phase !== 'error' || !item || reported.current === attempt) return;
     reported.current = attempt;
-    reportFailure(item.report, error);
+    reportFailure(reportOf(item), error);
   }, [phase, item, error, attempt]);
 
   // A station that fails is tried again by itself (STATION_RETRIES, STATION_RETRY_MS) before the message shows; a tap

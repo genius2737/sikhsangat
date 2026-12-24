@@ -1,6 +1,6 @@
 // Barakhadi (feat_barakhadi, off by default): every consonant with every vowel sign, in a chart and a practice round.
-// Pure: the letters and signs come from src/data/gurmukhi, the scoring from adapt.ts. No audio is recorded for these
-// syllables, so the sound is shown as English letters only (not verified by ear).
+// Pure: the letters and signs come from src/data/gurmukhi, the scoring from adapt.ts. The sounds in
+// English letters are not verified by ear; the screen plays them through src/gurmukhi/useSound.ts.
 import { BASE_SOUND, LETTERS, VOWELS } from '../data/gurmukhi.ts';
 import { roundKeys, masteredIn, type AdaptState } from './adapt.ts';
 import { shuffle, type Rand } from './logic.ts';

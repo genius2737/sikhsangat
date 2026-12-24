@@ -13,6 +13,7 @@ import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
 import SeekBar from '@/listen/SeekBar';
 import { useWords } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
+import { useChrome } from '@/chrome/useChrome';
 import { artistName, artistSpoken, toListenItem, type LibraryTrack } from '@/library/logic';
 import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
 import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
@@ -74,6 +75,7 @@ const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${M
 export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay: () => void }) {
   const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
   const off = useOffline();
+  const ct = useChrome();
   const { track, tracks, mine } = pa;
   useInlinePlayer(mine && track ? `library:${track.id}` : null);
   // This bar stands in for the mini player here, so it carries the Volume button too (request A).
@@ -108,7 +110,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
                 tail={x.attached ? '' : ` · ${S.suggested}`}
                 active={sel}
                 onPress={() => pa.pick(x.id)}
-                accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}, ${artistSpoken(x.artist)}`}
+                accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}, ${artistSpoken(x.artist, ct)}`}
               />
             );
           })}

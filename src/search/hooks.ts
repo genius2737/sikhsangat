@@ -17,13 +17,14 @@ import { stationGroups } from '@/radio/logic';
 import { useRadioRows } from '@/listen/hooks';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF as AMRITVELA_HREF } from '@/amritvela/logic';
 import { useOffline } from '@/library/offline';
+import { useNameRows } from '@/names/hooks';
 import { getJson, HttpError } from '@/library/api';
 import { parseTracks, tracksQuery } from '@/library/logic';
 import banisFile from './banis.json';
 import { useOnboarding } from '@/onboarding/store';
 import {
-  BANI_NAMES, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, baniTitleOf, buildIndex, clearHistory, describeRoute, destinationItems, retitleBanis,
-  eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
+  BANI_NAMES, DESTINATIONS, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, baniTitleOf, buildIndex, clearHistory, restoreHistory, describeRoute, destinationItems, retitleBanis,
+  eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, personItems, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
   sakhiItems, trackItems, vyakhyaItems, type BaniRow, type Hit, type History, type Index, type Lang, type Opened, type SourceFilter,
 } from './logic';
 import { TEXT_OF } from './scopes';
@@ -83,7 +84,8 @@ export function useSearchHistory() {
     addOpened: useCallback((o: Opened) => update((x) => addOpened(x, o)), []),
     removeRecent: useCallback((q: string) => update((x) => removeRecent(x, q)), []),
     removeOpened: useCallback((key: string) => update((x) => removeOpened(x, key)), []),
-    clear: useCallback(() => update(clearHistory), []),
+    // Clears both lists and gives the step that brings them back.
+    clear: useCallback(() => { const old = history; update(clearHistory); return () => update((x) => restoreHistory(x, old)); }, []),
   };
 }
 
@@ -108,14 +110,19 @@ export function useOpenTracker() {
 
 // ---------- the local index ----------
 
+// Every switch the index reads: those of the pages (DESTINATIONS) and of the content added below.
+const INDEX_FLAGS = [...new Set([...DESTINATIONS.flatMap((d) => [d.flag, d.alsoFlag]), 'sakhis', 'gurus', 'names', 'personalities', 'calendar', 'vyakhya', 'radio', 'amritvela', 'library', 'granths_regroup'])].filter((f): f is string => !!f);
+
 // Returns getIndex(): the index is built on the first call (the first search), and again only when a list changes.
 export function useLocalIndex() {
-  const { content, on } = useContent();
+  const { content: sent, on } = useContent();
+  // The baby names are loaded with the Search page, not with the app (H1); the index is built again when they arrive.
+  const names = useNameRows(on('names')).rows;
+  const content = useMemo(() => ({ ...sent, names }), [sent, names]);
   const events = useEvents();
   const vyakhya = useVyakhyaItems();
   const { saved } = useOffline();
-  const flags = ['nitnem', 'sggs', 'sakhis', 'gurus', 'names', 'calendar', 'vyakhya', 'radio', 'amritvela', 'library',
-    'hukamnama', 'simran', 'games', 'gurmukhi', 'harmonium', 'pothi', 'affirmations', 'gurdwaras', 'familytree', 'feedback', 'listen', 'voice', 'accounts']
+  const flags = INDEX_FLAGS
     .map((f) => (on(f) ? '1' : '0')).join('');
   // The same stations the Radio screen lists: only those that play inside the app (owner, 30 Nov 2026).
   const radioRows = useRadioRows();
@@ -129,9 +136,10 @@ export function useLocalIndex() {
       ...baniItems(BANIS),
       ...(on('sakhis') ? sakhiItems(content.sakhis) : []),
       ...(on('gurus') ? guruItems(content.gurus) : []),
+      ...(on('personalities') ? personItems(content.personalities) : []),
       ...(on('names') ? nameItems(content.names) : []),
       ...(on('calendar') ? eventItems(events) : []),
-      ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map(baniTopic), ...SECTIONS.map(sectionTopic)], vyakhya) : []),
+      ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map((b) => baniTopic(b)), ...SECTIONS.map((s) => sectionTopic(s))], vyakhya) : []),
       ...(on('radio') ? radioItems(stationGroups(radioRows, { group: AMRITVELA_GROUP, href: AMRITVELA_HREF }, on('amritvela'))) : []),
       ...(on('library') && API_URL ? trackItems(saved) : []),
     ];

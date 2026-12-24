@@ -102,8 +102,8 @@ export default function SyncedText() {
 
   return (
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 12 }}>
-      <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
-        Gurbani, lit as it is sung. Text: BaniDB. {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
+      <Text style={[typo('small', ct('Gurbani, lit as it is sung. Text: BaniDB.')), { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
+        {ct('Gurbani, lit as it is sung. Text: BaniDB.')} {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
       </Text>
       {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       {three ? <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} /> : null}

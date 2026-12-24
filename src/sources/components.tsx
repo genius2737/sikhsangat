@@ -11,6 +11,7 @@ import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
+import { useChrome } from '@/chrome/useChrome';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
@@ -85,8 +86,9 @@ export function useLoad<T>(run: () => Promise<T>, deps: unknown[]) {
 }
 export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
   const { L } = useStrings();
+  const ct = useChrome();
   if (err) return <Message text={L.problems[problemOf(err)]} onRetry={retry} retry={L.retry} />;
-  return <StateNote kind="loading" body="Loading…" />;
+  return <StateNote kind="loading" body={ct('Loading…')} />;
 }
 
 export const openTarget = (t: Target, focus?: string) => router.push({ pathname: '/granths/read', params: { ...targetParams(t), ...(focus ? { focus } : {}) } });
@@ -137,6 +139,7 @@ export function SourceSearch() {
   const t = useTheme();
   const it = useIconText();
   const { L, lang } = useStrings();
+  const ct = useChrome();
   const [text, setText] = useState(typeof given === 'string' ? given.slice(0, 100) : '');
   useEffect(() => { if (typeof given === 'string') setText(given.slice(0, 100)); }, [given]);
   const [src, setSrc] = useState<SearchSource>('all');
@@ -177,14 +180,14 @@ export function SourceSearch() {
           <Dropdown
             label={L.search}
             value={src}
-            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev) }))}
+            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev || !DEBUG) }))}
             onChange={setSrc}
           />
         </View>
       ) : (
         <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
           {SEARCH_SOURCES.map((s) => (
-            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev)} active={s === src} icon={s === src ? 'checkmark' : undefined}
+            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev || !DEBUG)} active={s === src} icon={s === src ? 'checkmark' : undefined}
               accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
           ))}
         </ScrollRow>
@@ -198,7 +201,7 @@ export function SourceSearch() {
           style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }, NO_OUTLINE]}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={ct('Clear')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}
@@ -216,7 +219,7 @@ export function SourceSearch() {
       </View>
       {status.kind === 'done' ? status.hits.map((h, i) => {
         const to = hitTarget(h);
-        const where = h.source === 'G' ? `Ang ${h.ang}` : typeof h.ang === 'number' && h.source && h.source !== 'N' && h.source !== 'R' ? L.pageN(h.ang) : '';
+        const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang === 'number' && h.source && h.source !== 'N' && h.source !== 'R' ? L.pageN(h.ang) : '';
         return (
           <Pressable
             key={h.id + ':' + i}

@@ -18,7 +18,7 @@ import { useBaniTracks } from '@/library/hooks';
 import { toListenItem as libraryItem } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import {
-  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, playKey, queueFor, resumeAt, seriesLabel, seriesOf, startIndex, written,
+  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, partsShown, playKey, queueFor, resumeAt, seriesLabel, seriesOf, startIndex, written,
   type Topic, type VyakhyaItem,
 } from './logic';
 import { useVyakhyaSaved } from './store';
@@ -32,6 +32,8 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { isDeadHere } from '@/links/useWebDead';
 import { DEBUG } from '@/debug';
+import { useChrome } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // The items the app may show (server rows, or the bundled seed when offline).
@@ -43,12 +45,13 @@ export function useVyakhyaItems() {
 export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string }) {
   const { on } = useContent();
   const { saved, setMode } = useVyakhyaSaved();
+  const ct = useChrome();
   if (!on('vyakhya')) return null;
   const withVyakhya = !inReader || saved.mode === 'vyakhya';
   return (
     <View style={{ marginBottom: inReader ? 22 : 0 }}>
       {inReader ? (
-        <Tabs fill items={[{ key: 'path', label: TEXT.modePath, icon: 'book-outline', a11y: TEXT.modePath }, { key: 'vyakhya', label: TEXT.modeVyakhya, icon: 'headset-outline', a11y: `${TEXT.modeVyakhya}. ${TEXT.modeHint}` }]} value={saved.mode} onChange={setMode} style={{ marginBottom: withVyakhya ? 12 : 0 }} />
+        <Tabs fill items={[{ key: 'path', label: ct(TEXT.modePath), icon: 'book-outline', a11y: ct(TEXT.modePath) }, { key: 'vyakhya', label: ct(TEXT.modeVyakhya), icon: 'headset-outline', a11y: `${ct(TEXT.modeVyakhya)}. ${ct(TEXT.modeHint)}` }]} value={saved.mode} onChange={setMode} style={{ marginBottom: withVyakhya ? 12 : 0 }} />
       ) : null}
       {withVyakhya ? <Body topic={topic} ang={ang} baniId={baniId} inReader={inReader} language={language} /> : null}
     </View>
@@ -58,12 +61,15 @@ export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic
 function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
+  const ct = useChrome();
+  const lines = useLines();
   const { on } = useContent();
   const all = useVyakhyaItems();
   const { saved, setSpeaker } = useVyakhyaSaved();
   const listen = useListen();
   const off = useOffline();
   const [failed, setFailed] = useState(false);
+  const [allOf, setAllOf] = useState(''); // the series whose every part is shown
   const rowPlayOf = useRowPlay(); // feat_inpage_play
   const inPage = useInPage();
   // The path's own recording, when the Library has one for this bani (the same one the reader's audio bar offers).
@@ -83,8 +89,13 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const start = s ? startIndex(saved, s) : 0;
   const first = s ? s.items[start] : null;
   const at = first ? resumeAt(saved, playKey(first)) : 0;
+  const partKey = s ? `${topic.key} ${s.key}` : '';
+  const shown = s ? partsShown(s.items.length, start, allOf === partKey) : 0;
   const mine = (it: VyakhyaItem) => listen.item?.key === playKey(it);
   const playingHere = !!s && s.items.some(mine);
+  const resume = (sec: number) => ct('Resume at {time}', { time: clock(sec) });
+  const listenWords = ct(pathTrack && inReader ? TEXT.listenPathFirst : TEXT.listen);
+  const bigWords = playingHere && listen.phase === 'playing' ? ct('Pause') : listenWords;
 
   const open = (url: string) => { setFailed(false); if (!openLink(url)) setFailed(true); };
   const play = (from: number, withPath: boolean) => {
@@ -96,8 +107,8 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   if (!list.length) {
     return (
       <View style={[raised(t), { padding: 16, gap: 10 }]} accessibilityLiveRegion="polite">
-        <Text style={[type.body, { color: t.ink }]}>{TEXT.noneHere}</Text>
-        {inReader ? <SmallLink label="See all vyakhya" onPress={() => router.push('/vyakhya')} /> : null}
+        <Text style={[typo('body', ct(TEXT.noneHere)), { color: t.ink }]}>{ct(TEXT.noneHere)}</Text>
+        {inReader ? <SmallLink label={ct('See all vyakhya')} onPress={() => router.push('/vyakhya')} /> : null}
       </View>
     );
   }
@@ -109,29 +120,29 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
           <Pressable
             onPress={() => (playingHere ? listen.toggle() : play(start, inReader === true && !!baniId))}
             accessibilityRole="button"
-            accessibilityLabel={playingHere ? (listen.phase === 'playing' ? 'Pause vyakhya' : 'Play vyakhya') : `${pathTrack && inReader ? TEXT.listenPathFirst : TEXT.listen}, ${s.speaker}${at ? `, ${TEXT.resumeAt} ${clock(at)}` : ''}`}
+            accessibilityLabel={playingHere ? ct(listen.phase === 'playing' ? 'Pause vyakhya' : 'Play vyakhya') : `${listenWords}, ${s.speaker}${at ? `, ${resume(at)}` : ''}`}
             style={({ pressed }) => ({ minHeight: 64, borderRadius: radius.card, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, opacity: pressed ? 0.85 : 1 })}
           >
             <Ionicons name={playingHere && listen.phase === 'playing' ? 'pause-circle' : 'play-circle'} size={36} color={t.onAccent} />
             <View style={{ flex: 1 }}>
-              <Text style={[type.heading, { color: t.onAccent }]}>{playingHere && listen.phase === 'playing' ? 'Pause' : pathTrack && inReader ? TEXT.listenPathFirst : TEXT.listen}</Text>
-              <Text style={[type.small, { color: t.onAccent }]} numberOfLines={1}>
-                {first ? `${first.title}${at ? ` · ${TEXT.resumeAt} ${clock(at)}` : ''}` : ''}
+              <Text style={[typo('heading', bigWords), { color: t.onAccent }]}>{bigWords}</Text>
+              <Text style={[typo('small', first ? first.title + resume(at) : ''), { color: t.onAccent }]} numberOfLines={lines(2)}>
+                {first ? `${first.title}${at ? ` · ${resume(at)}` : ''}` : ''}
               </Text>
             </View>
           </Pressable>
-          {inReader && baniId && !pathTrack ? <Text style={[type.small, { color: t.onNavySub }]}>{TEXT.pathNone}</Text> : null}
+          {inReader && baniId && !pathTrack ? <Text style={[typo('small', ct(TEXT.pathNone)), { color: t.onNavySub }]}>{ct(TEXT.pathNone)}</Text> : null}
 
           {series.length > 1 ? (
             <View>
-              <Text style={[type.overline, { color: t.onNavySub, marginBottom: 6 }]}>{TEXT.speaker.toUpperCase()}</Text>
+              <Text style={[typo('overline', ct(TEXT.speaker)), { color: t.onNavySub, marginBottom: 6 }]}>{ct(TEXT.speaker).toUpperCase()}</Text>
               {needsDropdown(series.length) ? (
-                <Dropdown label={TEXT.speaker} value={s.key} choices={series.map((x) => ({ value: x.key, label: seriesLabel(x, series), detail: x.source }))} onChange={(key) => setSpeaker(topic.key, key)} />
+                <Dropdown label={ct(TEXT.speaker)} value={s.key} choices={series.map((x) => ({ value: x.key, label: seriesLabel(x, series), detail: x.source }))} onChange={(key) => setSpeaker(topic.key, key)} />
               ) : (
                 <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
                   {series.map((x) => {
                     const sel = x.key === s.key;
-                    return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => setSpeaker(topic.key, x.key)} accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`} />;
+                    return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => setSpeaker(topic.key, x.key)} accessibilityLabel={ct('Speaker: {name}, from {source}', { name: x.speaker, source: x.source })} />;
                   })}
                 </ScrollRow>
               )}
@@ -139,8 +150,8 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
           ) : null}
 
           <View>
-            <Text style={[type.overline, { color: t.onNavySub, marginBottom: 4 }]}>{TEXT.next.toUpperCase()}</Text>
-            {s.items.map((it, i) => {
+            <Text style={[typo('overline', ct(TEXT.next)), { color: t.onNavySub, marginBottom: 4 }]}>{ct(TEXT.next).toUpperCase()}</Text>
+            {s.items.slice(0, shown).map((it, i) => {
               const now = mine(it);
               const left = resumeAt(saved, playKey(it));
               return (
@@ -148,24 +159,26 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                   key={it.id}
                   onPress={() => (now ? listen.toggle() : play(i, false))}
                   accessibilityRole="button"
-                  accessibilityLabel={`${now && listen.phase === 'playing' ? 'Pause' : 'Play'} ${it.title}, ${creditLine(it)}${left ? `, ${TEXT.resumeAt} ${clock(left)}` : ''}`}
+                  accessibilityLabel={`${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? `, ${resume(left)}` : ''}`}
                   style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, opacity: pressed ? 0.8 : 1 })}
                 >
                   <Ionicons name={now && listen.phase === 'playing' ? 'volume-high' : 'play-outline'} size={20} color={now ? t.accent : t.onNavy} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={2}>{it.title}</Text>
-                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{`${creditLine(it)}${left ? ` · ${TEXT.resumeAt} ${clock(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
+                    <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
+                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
                   </View>
                 </Pressable>
               );
             })}
+            {shown < s.items.length ? <View style={{ alignItems: 'flex-start', marginTop: 6 }}><Pill label={ct('Show all {n} parts', { n: s.items.length })} active={false} onPress={() => setAllOf(partKey)} /></View> : null}
+            <Text style={[typo('small', ct(TEXT.partsHere, { n: s.items.length })), { color: t.onNavySub, marginTop: 4 }]}>{ct(TEXT.partsHere, { n: s.items.length })}</Text>
           </View>
 
           <View>
-            <Text style={[type.overline, { color: t.onNavySub, marginBottom: 6 }]}>SLEEP TIMER</Text>
+            <Text style={[typo('overline', ct('Sleep timer')), { color: t.onNavySub, marginBottom: 6 }]}>{ct('Sleep timer').toUpperCase()}</Text>
             <Row gap={8}>
-              <NavyPill label="Off" active={listen.sleepEndsAt == null} onPress={() => listen.setSleep(null)} a11y="Sleep timer off" />
-              {SLEEP_MINUTES.map((m) => <NavyPill key={m} label={`${m} min`} active={listen.sleepMinutes === m} onPress={() => listen.setSleep(m)} a11y={`Stop playing after ${m} minutes`} />)}
+              <NavyPill label={ct('Off')} active={listen.sleepEndsAt == null} onPress={() => listen.setSleep(null)} a11y={ct('Sleep timer off')} />
+              {SLEEP_MINUTES.map((m) => <NavyPill key={m} label={ct('{n} min', { n: m })} active={listen.sleepMinutes === m} onPress={() => listen.setSleep(m)} a11y={ct('Stop playing after {n} minutes', { n: m })} />)}
             </Row>
           </View>
         </>
@@ -173,7 +186,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
 
       {pages.length ? (
         <View>
-          <Text style={[type.overline, { color: t.onNavySub, marginBottom: 4 }]}>{TEXT.opensSource.toUpperCase()}</Text>
+          <Text style={[typo('overline', ct(TEXT.opensSource)), { color: t.onNavySub, marginBottom: 4 }]}>{ct(TEXT.opensSource).toUpperCase()}</Text>
           {pages.map((it) => {
             const here = rowPlayOf?.(it.url, it.title);
             return (
@@ -181,13 +194,13 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
               key={it.id}
               onPress={() => open(it.url)}
               accessibilityRole={here?.play ? 'button' : 'link'}
-              accessibilityLabel={here ? `${here.name}. ${creditLine(it)}` : `${it.title}, ${creditLine(it)}. ${TEXT.opensSource}`}
+              accessibilityLabel={here ? `${here.name}. ${creditLine(it)}` : `${it.title}, ${creditLine(it)}. ${ct(TEXT.opensSource)}`}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, opacity: pressed ? 0.8 : 1 })}
             >
               {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name="open-outline" size={20} color={t.onNavy} />}
               <View style={{ flex: 1 }}>
-                <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={2}>{it.title}</Text>
-                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
+                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
               </View>
             </Pressable>
             );
@@ -196,10 +209,10 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
       ) : null}
 
       {texts.map((it) => (
-        <SmallLink key={it.id} onNavy label={`${TEXT.readWritten} · ${creditLine(it)}`} onPress={() => open(linkFor(it, ang))} />
+        <SmallLink key={it.id} onNavy label={`${ct(TEXT.readWritten)} · ${creditLine(it)}`} onPress={() => open(linkFor(it, ang))} />
       ))}
-      {failed ? <Text style={[type.small, { color: t.accent }]} accessibilityLiveRegion="polite">{TEXT.failedOpen}</Text> : null}
-      <Text style={[type.small, { color: t.onNavySub }]}>{TEXT.credit}</Text>
+      {failed ? <Text style={[typo('small', ct(TEXT.failedOpen)), { color: t.accent }]} accessibilityLiveRegion="polite">{ct(TEXT.failedOpen)}</Text> : null}
+      <Text style={[typo('small', ct(TEXT.credit)), { color: t.onNavySub }]}>{ct(TEXT.credit)}</Text>
     </View>
   );
 }
@@ -214,7 +227,7 @@ function NavyPill({ label, active, onPress, a11y }: { label: string; active: boo
       accessibilityLabel={a11y}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
     >
-      <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -225,7 +238,7 @@ export function SmallLink({ label, onPress, onNavy }: { label: string; onPress: 
   return (
     <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
       <Ionicons name="book-outline" size={16} color={onNavy ? t.onNavySub : t.icon} />
-      <Text style={[type.small, { color: onNavy ? t.onNavy : t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{label}</Text>
+      <Text style={[typo('small', label), { color: onNavy ? t.onNavy : t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{label}</Text>
     </Pressable>
   );
 }

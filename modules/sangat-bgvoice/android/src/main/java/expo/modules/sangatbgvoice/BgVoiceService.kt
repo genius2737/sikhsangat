@@ -29,7 +29,9 @@ import org.json.JSONObject
 // stop when the app is in the background, so the app counts its beats from these.
 // Wake lock: a PARTIAL one, held only while the voice is on and playing (the words alone need no CPU with the screen off:
 // they cannot be seen then, and slots that pass while the phone sleeps are skipped).
-// Audio focus: asked for only while the voice is on and nothing else is playing, so it never stops another app's sound.
+// Audio focus: asked for only while something is heard and nothing else is playing, so it never stops or lowers another app's sound.
+// When other sound is playing or starts, the voice stops (giveWay) and stays stopped until the person presses Play; for a call or a
+// spoken direction it stops until that is over. Words alone need no quiet: they carry on under other sound.
 // Start again after a restart (opt-in, BootReceiver): the last settings and lines are kept on this phone in private
 // SharedPreferences, never sent anywhere.
 // Foreground service types (Android 14+): "specialUse" for the words over other apps (the only type Android 15 allows to be
@@ -65,7 +67,10 @@ class BgVoiceService : Service() {
     // True while the app's JavaScript is alive (it speaks the voice itself). After the app is closed the service goes on by
     // itself: OverlayLayer then speaks the same lines with the phone's text-to-speech.
     @Volatile var jsAlive = false
-    // Whether the voice is on (from the app's settings): only then are the wake lock and audio focus held.
+    // False while only the words run and nothing is heard: then other sound does not matter. Set by the app; after a restart, or
+    // Turn on in the notification with the app closed, it follows the saved voice setting (restore).
+    @Volatile var sound = true
+    // Whether the voice is on (from the app's settings): only then, or while a background sound is heard, is the wake lock held.
     @Volatile var keepAwake = true
 
     fun prefs(c: Context): SharedPreferences = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -105,13 +110,14 @@ class BgVoiceService : Service() {
   private var playLabel = "Play"
   private var stopLabel = "Stop"
   private var playing = false
+  val isPlaying: Boolean get() = playing
   private var fromBoot = false
   private var interrupted = false // a short interruption (a call): keep the focus request so we hear when it ends
   private val handler = Handler(Looper.getMainLooper())
   private val tick = object : Runnable {
     override fun run() {
       if (!running) return
-      if (playing && keepAwake) wake?.acquire(WAKE_LOCK_MAX_MS)
+      if (playing && (keepAwake || sound)) wake?.acquire(WAKE_LOCK_MAX_MS)
       onAction?.invoke("tick")
       handler.postDelayed(this, TICK_MS)
     }
@@ -132,7 +138,7 @@ class BgVoiceService : Service() {
       ACTION_START -> { fromBoot = false; begin(); setPlaying(true) }
       ACTION_RESTORE -> restore(intent.getBooleanExtra("fromBoot", false))
       // Only a tap on the notification is reported back; the app's own calls are not, or they would overwrite its state.
-      ACTION_PLAY -> { interrupted = false; setPlaying(true); if (intent.getBooleanExtra("tap", false)) onAction?.invoke("play") }
+      ACTION_PLAY -> { interrupted = false; if (intent.getBooleanExtra("tap", false)) onAction?.invoke("play"); setPlaying(true) }
       ACTION_PAUSE -> { val tap = intent.getBooleanExtra("tap", false); if (tap) interrupted = false; setPlaying(false); if (tap) onAction?.invoke("pause") }
       ACTION_STOP -> { val tap = intent.getBooleanExtra("tap", false); if (tap) onAction?.invoke("stop"); end(tap) }
       ACTION_REPOST -> if (running) show(false) else stopSelf()
@@ -154,6 +160,7 @@ class BgVoiceService : Service() {
     val saved = p.getString("config", null)
     fromBoot = boot
     if (saved != null && overlayConfig == null) setOverlay(saved)
+    if (!jsAlive) sound = keepAwake // the app is not there to say so: heard only when the voice is on
     begin()
     if (saved == null) { end(false); return } // nothing to show: a started foreground service must still end cleanly
     if (!running) return // Android refused the foreground start
@@ -191,6 +198,10 @@ class BgVoiceService : Service() {
 
   private fun setPlaying(on: Boolean) {
     if (!running) return
+    if (on && sound) {
+      if (!takeFocus()) { giveWay(); return }
+      onAction?.invoke("focus-held")
+    }
     playing = on
     layer?.setPlaying(on) // Pause hides the words over other apps too
     applyWake()
@@ -201,7 +212,9 @@ class BgVoiceService : Service() {
   }
 
   fun applyWake() {
-    if (playing && keepAwake) { takeFocus(); holdWake() } else { if (!interrupted) dropFocus(); releaseWake() }
+    if (!playing) { if (!interrupted) dropFocus(); releaseWake(); return }
+    if (sound) { if (!takeFocus()) { giveWay(); return } } else dropFocus()
+    if (keepAwake || sound) holdWake() else releaseWake()
   }
 
   private fun pending(action: String, code: Int): PendingIntent =
@@ -271,22 +284,35 @@ class BgVoiceService : Service() {
     try { getSystemService(NotificationManager::class.java).notify(OFF_ID, b.build()) } catch (e: Exception) {}
   }
 
-  private fun takeFocus() {
-    if (Build.VERSION.SDK_INT < 26 || focus != null) return
+  // Other sound is playing: stop, and wait for the person's Play.
+  private fun giveWay() {
+    interrupted = false
+    setPlaying(false)
+    onAction?.invoke("other-sound")
+  }
+
+  // True when nothing else is playing and the voice may be heard.
+  private fun takeFocus(): Boolean {
+    if (focus != null) return true
     val am = getSystemService(AudioManager::class.java)
-    if (am.isMusicActive) return // something else is playing: stay underneath it
+    if (am.isMusicActive) return false // something else is playing: never over it
+    if (Build.VERSION.SDK_INT < 26) return true
     val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
       .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
       .setOnAudioFocusChangeListener { change ->
         when (change) {
-          AudioManager.AUDIOFOCUS_LOSS -> focus = null // another player started: carry on quietly under it
-          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { interrupted = true; onAction?.invoke("focus-lost") }
-          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> onAction?.invoke("focus-duck")
-          AudioManager.AUDIOFOCUS_GAIN -> { interrupted = false; onAction?.invoke("focus-back") }
+          AudioManager.AUDIOFOCUS_LOSS -> { focus = null; giveWay() } // another player started
+          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+            if (playing) { interrupted = true; setPlaying(false); onAction?.invoke("focus-lost") }
+          }
+          AudioManager.AUDIOFOCUS_GAIN -> {
+            if (interrupted) { interrupted = false; setPlaying(true); onAction?.invoke("focus-back") }
+          }
         }
       }.build()
+    if (am.requestAudioFocus(req) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false // for example during a call
     focus = req
-    am.requestAudioFocus(req)
+    return true
   }
 
   private fun dropFocus() {

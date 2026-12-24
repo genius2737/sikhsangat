@@ -1,39 +1,56 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { useChrome } from '@/chrome/useChrome';
+import { keyStep, stepHour, stepMinute, type Time } from '@/timeStep';
 
-// Hour and minute, each with up/down buttons. Minutes move in 5s.
+// Hour and minute, each with up/down buttons. Minutes move in 5s and take the hour with them (src/timeStep.ts).
 export function TimePicker({ label, hour, minute, onChange }: { label: string; hour: number; minute: number; onChange: (h: number, m: number) => void }) {
   const t = useTheme();
-  const hourBy = (d: number) => onChange((hour + d + 24) % 24, minute);
-  const minuteBy = (d: number) => onChange(hour, d > 0 ? (Math.floor(minute / 5) * 5 + 5) % 60 : minute % 5 ? Math.floor(minute / 5) * 5 : (minute + 55) % 60);
-  const twelve = `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'am' : 'pm'}`;
-  const column = (name: string, value: number, by: (d: number) => void) => (
-    <View
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={`${label} ${name}`}
-      accessibilityValue={{ text: String(value) }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => by(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
-      style={{ alignItems: 'center' }}
-    >
-      <Pressable onPress={() => by(1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, later`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="chevron-up" size={22} color={t.icon} />
+  const ct = useChrome();
+  const now: Time = { hour, minute };
+  const put = (n: Time) => onChange(n.hour, n.minute);
+  const twelve = ct(hour < 12 ? '{time} am' : '{time} pm', { time: `${hour % 12 || 12}:${String(minute).padStart(2, '0')}` });
+  const column = (dial: 'hour' | 'minute') => {
+    const value = now[dial];
+    const by = (d: 1 | -1) => put(dial === 'hour' ? stepHour(now, d) : stepMinute(now, d));
+    const name = ct(dial === 'hour' ? '{label} hour' : '{label} minute', { label });
+    // On the website the dial is a spin button of its own: Tab reaches it, the arrow keys move it, and a screen reader hears
+    // the whole time after each step (critique M56; a phone's screen reader uses the adjustable role below).
+    const web = Platform.OS === 'web' ? {
+      role: 'spinbutton', tabIndex: 0, 'aria-label': name, 'aria-valuemin': 0, 'aria-valuemax': dial === 'hour' ? 23 : 59, 'aria-valuenow': value, 'aria-valuetext': twelve,
+      onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => {
+        const next = keyStep(e.nativeEvent?.key ?? e.key, dial, now);
+        if (next) { e.preventDefault?.(); put(next); }
+      },
+    } : { accessibilityRole: 'adjustable', accessibilityValue: { text: twelve } };
+    const arrow = (d: 1 | -1) => (
+      <Pressable onPress={() => by(d)} accessibilityRole="button" accessibilityLabel={ct(d > 0 ? '{name}, later' : '{name}, earlier', { name })} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={d > 0 ? 'chevron-up' : 'chevron-down'} size={22} color={t.icon} />
       </Pressable>
-      <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>{String(value).padStart(2, '0')}</Text>
-      <Pressable onPress={() => by(-1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, earlier`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="chevron-down" size={22} color={t.icon} />
-      </Pressable>
-    </View>
-  );
+    );
+    return (
+      <View
+        accessible
+        accessibilityLabel={name}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => by(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+        style={{ alignItems: 'center' }}
+        {...(web as object)}
+      >
+        {arrow(1)}
+        <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>{String(value).padStart(2, '0')}</Text>
+        {arrow(-1)}
+      </View>
+    );
+  };
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
-      {column('hour', hour, hourBy)}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
+      {column('hour')}
       <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>:</Text>
-      {column('minute', minute, minuteBy)}
-      <Text style={[type.body, { color: t.sub, marginLeft: 8 }]}>{twelve}</Text>
+      {column('minute')}
+      <Text style={[typo('body', twelve), { color: t.sub, marginLeft: 8 }]}>{twelve}</Text>
     </View>
   );
 }

@@ -4,15 +4,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dayKey } from './simran/logic';
 import type { Settings } from './settings';
 import { addToFavourites as addFav, type FavSlice } from './favourites/logic';
-import { DEFAULT, migrate, type State } from './storeMigrate.ts';
+import { joinPothi, POTHI_KEY } from './favourites/savedShabads.ts';
+import { DEFAULT, type State } from './storeMigrate.ts';
+import { mainStore } from './storeSaved.ts';
+import { fromCopies, SAVED_KEY, SIMRAN_KEY } from './accounts/mirror.ts';
 
 export type { Settings } from './settings';
 
 const KEY = 'sangat-saathi:v1'; // the key stays the same across versions; `version` inside says what shape it is
+// Reading and saving, the last good copy, and a damaged copy that is never written over: ./storeSaved.ts.
+const saved = mainStore(AsyncStorage, KEY, { rescue: async () => { const [[, a], [, b]] = await AsyncStorage.multiGet([SAVED_KEY, SIMRAN_KEY]); return fromCopies(a, b); } });
 
 type Ctx = {
   state: State;
   ready: boolean;
+  whole: boolean; // false while the storage gave no answer, so that `state` may lack what is saved on this phone
   setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void;
   toggleFav: (key: string) => void;
   isFav: (key: string) => boolean;
@@ -37,21 +43,25 @@ export const todayKey = () => dayKey();
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>(DEFAULT);
   const [ready, setReady] = useState(false);
+  const [whole, setWhole] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        if (raw) setState(migrate(JSON.parse(raw)));
-      })
+    // Kirtan Pothi's own old list of saved shabads joins Saved here, once (src/favourites/savedShabads.ts).
+    Promise.all([saved.load(), AsyncStorage.getItem(POTHI_KEY).catch(() => undefined)])
+      .then(([s, pothi]) => { setState(joinPothi(s, pothi)); setWhole(saved.whole()); })
       .catch(() => {})
       .finally(() => setReady(true));
+  }, []);
+  // When the storage could only be read now, what was saved comes in here, with what was done meanwhile added to it.
+  const save = useCallback((s: State) => {
+    saved.save(s).then((late) => { if (late) { setState(late); setWhole(true); } }, () => {});
   }, []);
 
   const latest = useRef(state);
   latest.current = state;
   useEffect(() => {
     if (!ready) return;
-    const t = setTimeout(() => AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {}), 400);
+    const t = setTimeout(() => save(state), 400);
     return () => clearTimeout(t);
   }, [state, ready]);
 
@@ -59,7 +69,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     const sub = AppState.addEventListener('change', (s) => {
-      if (s !== 'active') AsyncStorage.setItem(KEY, JSON.stringify(latest.current)).catch(() => {});
+      if (s !== 'active') save(latest.current);
     });
     return () => sub.remove();
   }, [ready]);
@@ -123,14 +133,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // closed in the background before a delayed save would run.
     setState((s) => {
       const next = { ...s, ...fn(s) };
-      AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
+      save(next);
       return next;
     });
   }, []);
 
   const value = useMemo<Ctx>(
-    () => ({ state, ready, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead, applySynced }),
-    [state, ready, setSetting, toggleFav, addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead, applySynced],
+    () => ({ state, ready, whole, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead, applySynced }),
+    [state, ready, whole, setSetting, toggleFav, addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead, applySynced],
   );
 
   return (

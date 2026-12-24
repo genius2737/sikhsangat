@@ -70,11 +70,13 @@ test('without Gurbani in the results, a baby name search works as before (sound-
   assert.equal(r.groups[0].hits[0].item.title, 'Jagjeet');
   assert.ok(r.groups[0].hits.length > 1, 'similar names are still offered when no bani fits');
 });
-test('Gurbani lines come right after banis, before every other group, even when another group scores higher', () => {
+// Changed on purpose by H35 (24 Dec 2026): a page, a person or a day that the words name now comes before verses.
+test('Gurbani lines come after banis and after what the words name, and before the rest', () => {
   const line = { item: { id: 'line:1', kind: 'line', title: 'Anand bhaiaa meree maae', names: ['anand bhaiaa'], target: null, source: 'G' }, score: 0.5 };
   const go = { item: { id: 'go:x', kind: 'go', title: 'Anand page', names: ['anand page'], target: { pathname: '/x' } }, score: 0.9 };
   const bani = { item: { id: 'bani:10', kind: 'bani', title: 'Anand Sahib', names: ['anand sahib'], target: { pathname: '/bani/[id]', params: { id: '10' } } }, score: 0.95 };
-  assert.deepEqual(kinds(L.arrange([go, line, bani], 'zzzz')), ['bani', 'line', 'go']);
+  assert.deepEqual(kinds(L.arrange([go, line, bani], 'anand')), ['bani', 'go', 'line']);
+  assert.deepEqual(kinds(L.arrange([{ ...go, score: 0.6 }, line], 'zzzz')), ['line', 'go'], 'a page the words do not name stays below');
 });
 test('the same thing reached two ways is one row (same id); the best copy stays', () => {
   const t = (id, title, score, target = { pathname: '/library/album', params: { album: 'A' } }, kind = 'track') => ({ item: { id, kind, title, names: [title], target }, score });
@@ -392,6 +394,10 @@ test('recently opened, Continue where you left off, remove one and clear all', (
   assert.deepEqual(L.removeOpened(h, 'bani:13').opened.map((o) => o.key), ['go:sggs']);
   const c = L.clearHistory(L.addRecent(h, 'japji'));
   assert.equal(c.recent.length + c.opened.length, 0);
+  // Undo of Clear all: everything comes back, after what was opened since.
+  const back = L.restoreHistory(L.addRecent(L.addOpened(c, { ...b, at: 9 }), 'anand'), L.addRecent(h, 'japji'));
+  assert.deepEqual(back.recent, ['anand', 'japji']);
+  assert.deepEqual(back.opened.map((o) => [o.key, o.at]), [['go:sggs', 9], ['bani:13', 3]]);
 });
 test('screen addresses are described, and the Search screen itself is not kept', () => {
   assert.equal(L.describeRoute('/harmonium', {}, {}).key, 'go:harmonium');

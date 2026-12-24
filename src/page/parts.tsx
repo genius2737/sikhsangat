@@ -5,10 +5,12 @@ import { ActivityIndicator, Pressable, StyleProp, Text, TextInputProps, View, Vi
 import { Icon, type IconName } from '@/art/Icon';
 import type { ArtProps } from '@/art';
 import { TextBox } from '@/keyboard/Keyboard';
+import { useChrome } from '@/chrome/useChrome';
 import { ArchGrid, Button, ListGroup, MIN_TOUCH, radius, SectionTitle, Skeleton, type, typo, usePolish, useTheme } from '@/ui';
 
 export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> & { value: string; onChangeText: (v: string) => void; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH + 4, paddingLeft: 16, borderRadius: radius.field, backgroundColor: t.sunk, borderWidth: 1, borderColor: t.line }, style]}>
       <Icon name="search" size={18} color={t.icon} />
@@ -22,7 +24,7 @@ export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextIn
         style={[type.body, { flex: 1, minWidth: 0, color: t.ink, paddingVertical: 10, minHeight: MIN_TOUCH }]}
       />
       {value ? (
-        <Pressable onPress={() => onChangeText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={() => onChangeText('')} accessibilityRole="button" accessibilityLabel={ct('Clear search')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close-circle" size={20} color={t.sub} />
         </Pressable>
       ) : null}
@@ -38,10 +40,11 @@ export function StateNote({ art: Art, title, body, kind = 'empty', action, onAct
   children?: React.ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
+  const ct = useChrome();
   const polish = usePolish();
   return (
     <View accessibilityLiveRegion="polite" style={[{ alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8, gap: 12 }, style]}>
-      {kind === 'loading' && polish ? <Skeleton lines={5} style={{ alignSelf: 'stretch', maxWidth: 420 }} /> : kind === 'loading' ? <ActivityIndicator color={t.icon} accessibilityLabel={body ?? title ?? 'Loading'} /> : Art ? <View style={{ width: '100%', maxWidth: 180 }}><Art /></View> : null}
+      {kind === 'loading' && polish ? <Skeleton lines={5} label={body ?? title ?? ct('Loading')} style={{ alignSelf: 'stretch', maxWidth: 420 }} /> : kind === 'loading' ? <ActivityIndicator color={t.icon} accessibilityLabel={body ?? title ?? ct('Loading')} /> : Art ? <View style={{ width: '100%', maxWidth: 180 }}><Art /></View> : null}
       {title ? <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, textAlign: 'center' }]}>{title}</Text> : null}
       {body ? <Text style={[typo('body', body), { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{body}</Text> : null}
       {action && onAction ? <Button title={action} tone="ghost" onPress={onAction} /> : null}
