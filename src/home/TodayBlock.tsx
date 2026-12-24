@@ -31,8 +31,9 @@ export default function TodayBlock() {
     if (!seen || !on('hukamnama')) return;
     let live = true;
     setLine('loading');
-    loadCurrent(serverOn)
-      .then((c) => { const text = firstLine(c.day.lines); if (live) setLine(text ? { text, ang: c.day.ang, date: c.day.date } : 'none'); })
+    const show = (c: Awaited<ReturnType<typeof loadCurrent>>) => { const text = firstLine(c.day.lines); if (live) setLine(text ? { text, ang: c.day.ang, date: c.day.date } : 'none'); };
+    loadCurrent(serverOn, show)
+      .then(show)
       .catch(() => { if (live) setLine('none'); });
     return () => { live = false; };
   }, [seen, serverOn, on('hukamnama')]);

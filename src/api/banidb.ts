@@ -144,6 +144,12 @@ export async function getHukamnamaWithMeta(opts: { force?: boolean } = {}): Prom
   return { ...value, fromCache: fromSaved };
 }
 
+// The last Hukamnama kept on this device, without asking the network (src/dailyhukamnama/current.ts shows it at once).
+export async function savedHukamnama(): Promise<HukamnamaMeta | null> {
+  const saved = await read<Omit<HukamnamaMeta, 'fromCache'>>(HUKAM_KEY);
+  return saved?.verses?.length ? { ...saved, fromCache: true } : null;
+}
+
 export const getHukamnama = (): Promise<Verse[]> => getHukamnamaWithMeta().then((m) => m.verses);
 // The Hukamnama of one past day (YYYY-MM-DD), for an item saved before its lines were kept. Never cached here.
 export const getHukamnamaOn = async (date: string) => toHukamnama(await fetchJson(`${BASE}/hukamnamas/${date.split('-').map(Number).join('/')}`));

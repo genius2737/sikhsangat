@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, scrollForLine, timingsId,
+  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId,
 } from './logic.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
 import { lineStarts, roughLine } from '../library/roughFollow.ts';
@@ -130,6 +130,34 @@ test('a heading is BaniDB\'s own mark, not a word guess (H9)', () => {
     const verses = r.lines.map((l) => ({ id: String(l.id), gurmukhi: l.gurmukhi, english: l.english, translit: '', ...(l.meant ? { punjabi: l.punjabi } : {}) }));
     assert.deepEqual(dayFromVerses({ date: '2026-12-01', ang: 1, verses }).lines.map((l) => l.heading), want, f);
   }
+});
+
+test('the saved copy opens at once and the network refreshes it behind (L10)', async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const c = (date, audio = null) => ({ day: { date, audio }, fromCache: true });
+  const good = (x) => x.day.date >= '2026-12-24';
+  const run = async (kept, net, graceMs = 40) => {
+    const fresh = [], from = Date.now();
+    const got = await savedFirst(async () => kept, net, { good, graceMs, onFresh: (f) => fresh.push(f.day) }).catch((e) => e);
+    const ms = Date.now() - from; await wait(130);
+    return { got, ms, fresh };
+  };
+  const slow = (v, ms = 100) => async () => { await wait(ms); if (v instanceof Error) throw v; return v; };
+  let r = await run(c('2026-12-24'), slow(c('2026-12-24', 'x')));
+  assert.equal(r.got.day.audio, null); assert.ok(r.ms < 30, `today's saved copy does not wait (${r.ms} ms)`);
+  assert.deepEqual(r.fresh, [{ date: '2026-12-24', audio: 'x' }], 'then the audio the server has added');
+  r = await run(c('2026-12-24'), slow(c('2026-12-24')));
+  assert.deepEqual(r.fresh, [], 'the same answer changes nothing');
+  r = await run(c('2026-12-23'), slow(c('2026-12-24'), 5));
+  assert.equal(r.got.day.date, '2026-12-24', 'a quick network: yesterday never flashes up'); assert.deepEqual(r.fresh, []);
+  r = await run(c('2026-12-23'), slow(c('2026-12-24')));
+  assert.equal(r.got.day.date, '2026-12-23'); assert.ok(r.ms < 90, 'a slow one: the older copy after a moment'); assert.equal(r.fresh[0].date, '2026-12-24');
+  r = await run(c('2026-12-23'), slow(new Error('offline'), 5)); assert.equal(r.got.day.date, '2026-12-23'); assert.deepEqual(r.fresh, []);
+  r = await run(null, slow(new Error('offline'), 5)); assert.equal(r.got.message, 'offline', 'nothing saved: the error is told');
+  r = await run(null, slow(c('2026-12-24'), 5)); assert.equal(r.got.day.date, '2026-12-24');
+  const cur = read('./current.ts'), s = read('../../app/daily-hukamnama.tsx');
+  assert.match(cur, /savedFirst<Current>\(/); assert.match(cur, /good: \(c\) => c\.day\.date >= indiaDate\(\)/);
+  assert.match(s, /loadCurrent\(true, show\) : openDay\(want, show\)/);
 });
 
 test('the page follows the sung line to the middle of the screen (H6)', () => {

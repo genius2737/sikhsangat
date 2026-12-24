@@ -2,7 +2,7 @@
 // on the phone for offline. Text and links only; the audio itself is streamed from SGPC by the player, never saved.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '@/content';
-import { cleanArchive, cleanDay, type ArchiveItem, type HukamDay } from './logic';
+import { cleanArchive, cleanDay, savedFirst, type ArchiveItem, type HukamDay } from './logic';
 
 const DAY_KEY = (date: string) => `sangat-saathi:daily-hukamnama:day:${date}`;
 const LATEST_KEY = 'sangat-saathi:daily-hukamnama:latest';
@@ -43,6 +43,15 @@ export async function loadDay(which: 'today' | string): Promise<DayResult> {
     throw e;
   }
 }
+
+// The copy kept on the phone, without asking the server: the latest saved day, or that of a date.
+export async function savedDay(which: 'today' | string): Promise<DayResult | null> {
+  const day = cleanDay(await readCache(which === 'today' ? LATEST_KEY : DAY_KEY(which)));
+  return day && { day, fromCache: true };
+}
+// One earlier day: its saved copy at once, the server's record (audio or timings added since) behind it.
+export const openDay = (date: string, onFresh?: (r: DayResult) => void) =>
+  savedFirst<DayResult>(() => savedDay(date), () => loadDay(date), { good: () => true, onFresh });
 
 export async function loadArchive(): Promise<ArchiveItem[]> {
   try {

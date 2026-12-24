@@ -53,8 +53,9 @@ export default function DailyQuote() {
   const load = useCallback(() => {
     if (!enabled) return;
     setLoading(true); setProblem('');
-    loadCurrent(serverDay)
-      .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
+    const show = (r: { day: HukamDay; fromCache: boolean }) => { setDay(r.day); setFromCache(r.fromCache); };
+    loadCurrent(serverDay, show)
+      .then(show)
       .catch(() => { setDay(null); setProblem('failed'); })
       .finally(() => setLoading(false));
   }, [enabled, serverDay]);

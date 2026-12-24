@@ -22,7 +22,7 @@ import {
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
-import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
+import { NoServer, NotYet, loadArchive, openDay, type DayResult } from '@/dailyhukamnama/api';
 import { ASK_AGAIN_MS, fileReady, type Ready } from '@/dailyhukamnama/audioReady';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { calendarLine } from '@/review/sangrand';
@@ -101,13 +101,18 @@ export default function DailyHukamnama() {
   const [loading, setLoading] = useState(true);
   const [archive, setArchive] = useState<ArchiveItem[]>([]);
 
+  const ask = useRef(0); // an answer for a day that is no longer the one asked for is dropped
   const load = useCallback(() => {
     if (!enabled) return;
+    const mine = ++ask.current;
+    const live = () => mine === ask.current;
+    const show = (r: DayResult) => { if (live()) { setDay(r.day); setFromCache(r.fromCache); setProblem(''); } };
     setLoading(true); setProblem('');
-    (want === 'today' ? loadCurrent(true) : loadDay(want))
-      .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
-      .catch((e) => { setDay(null); setProblem(e instanceof NoServer ? 'noserver' : e instanceof NotYet ? 'notyet' : 'error'); })
-      .finally(() => setLoading(false));
+    // The copy on the phone opens at once; the server's answer, when it says something else, takes its place.
+    (want === 'today' ? loadCurrent(true, show) : openDay(want, show))
+      .then(show)
+      .catch((e) => { if (live()) { setDay(null); setProblem(e instanceof NoServer ? 'noserver' : e instanceof NotYet ? 'notyet' : 'error'); } })
+      .finally(() => { if (live()) setLoading(false); });
     loadArchive().then(setArchive).catch(() => {});
   }, [enabled, want]);
   useEffect(load, [load]);

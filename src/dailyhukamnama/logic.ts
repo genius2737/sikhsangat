@@ -7,6 +7,7 @@
 // when the day has line timings graded A or B (made on the owner's PC); otherwise Follow along at a reading pace.
 
 import { isHukamHeading } from '../names/logic.ts';
+import { networkOrSaved } from '../offline/load.ts';
 
 export type Lang = 'pa' | 'en' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];
@@ -222,6 +223,25 @@ export function dayFromVerses(m: { date: string | null; ang: number | null; vers
 export function pickCurrent<T extends { day: { date: string } }>(server: T | null, banidb: T | null): T | null {
   if (!server || !banidb) return server ?? banidb;
   return banidb.day.date > server.day.date ? banidb : server;
+}
+// The saved copy first, the network behind it. A saved copy that is still right (`good`: today's own Hukamnama, or the
+// very day asked for) is returned at once. An older one waits for the network a moment (SAVED_GRACE_MS, src/offline/load.ts),
+// so an earlier day does not flash up each morning, and is then shown with its own date. Either way the network's answer,
+// when it comes and says something else, goes to `onFresh`. With no saved copy the network's answer or error is returned.
+export async function savedFirst<T extends { day: unknown }>(
+  saved: () => Promise<T | null>, network: () => Promise<T>, opts: { good: (kept: T) => boolean; onFresh?: (fresh: T) => void; graceMs?: number },
+): Promise<T> {
+  const kept = await saved().catch(() => null);
+  const net = network();
+  if (!kept) return net;
+  const later = () => {
+    // After the caller has the saved copy in hand, never before it.
+    net.then((v) => { if (JSON.stringify(v.day) !== JSON.stringify(kept.day)) setTimeout(() => opts.onFresh?.(v), 0); }, () => {});
+    return kept;
+  };
+  if (opts.good(kept)) return later();
+  const r = await networkOrSaved(() => net, async () => kept, opts.graceMs == null ? {} : { graceMs: opts.graceMs });
+  return r.fromSaved ? later() : r.value;
 }
 // Older than today in India: shown with its date and said to be old, never as today's.
 export const isStale = (date: string, now = new Date()) => date < indiaDate(now);
