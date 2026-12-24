@@ -384,6 +384,10 @@ export const LEARN_AREA: Record<string, Words> = {
     'Question {n} of {total}. How does this sound?': { pa: '{total} ਵਿੱਚੋਂ ਸਵਾਲ {n}। ਇਹ ਕਿਵੇਂ ਬੋਲਿਆ ਜਾਂਦਾ ਹੈ?', hi: '{total} में से सवाल {n}। यह कैसे बोला जाता है?' },
     'Syllable {text}': { pa: 'ਅੱਖਰ-ਧੁਨੀ {text}', hi: 'अक्षर-ध्वनि {text}' },
     'Stop and go back': { pa: 'ਰੁਕੋ ਅਤੇ ਵਾਪਸ ਜਾਓ', hi: 'रुकें और वापस जाएँ' },
+    '{section}: each letter with every vowel sign. Tap a sound to see it large and hear it, or practise one row.': {
+      pa: '{section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਅਤੇ ਸੁਣਨ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ।',
+      hi: '{section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने और सुनने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें।',
+    },
     '{section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.': {
       pa: '{section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ। ਇਹਨਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ।',
       hi: '{section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है, इसलिए ये अंग्रेज़ी अक्षरों में दिखाई गई हैं।',
