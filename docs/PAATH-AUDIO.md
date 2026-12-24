@@ -46,8 +46,12 @@ the permissions, then presses Approve.
 | Sukhmani Sahib (31) | Bhai Gurpreet Singh (Amritvela Trust) | play.sikhnet.com/track/sukhmani-sahib-path-mata-ji-22oct2020-day3-chaliya-2020 |
 | Sukhmani Sahib (31) | Bhai Nazar Singh (3 parts) | play.sikhnet.com/album/sukhmani-sahib-1 |
 
-Not seeded, because no official page could be checked: Tav-Prasad Savaiye, Dukh Bhanjani, Chandi di Vaar and the other
-Dasam Bani and remaining banis. Add them in the dashboard once you have an official page (and the permission).
+Added 24 Dec 2026, all pending: 24 more official SikhNet Play track pages for 16 banis that had no audio (Shabad Hazare
+Patshahi 10, Savaiye Deenan, Phunhe, Chaubole, Shastar Naam Mala, Aarti Aarta, Ardas, Akal Ustat, Salok Mahalla 9,
+Ramkali Sadd, Ugardanti, Salok Sheikh Farid, Asa di Vaar and the three Ramkali Vaaran). The list, what was checked and
+everything still missing (Chandi di Vaar, Dukh Bhanjani, the Bhatt and Mukhvak Savaiye, Bachittar Natak, Bhai Gurdas Ji's
+Vaaran and the rest) is in [bani-audio-missing.md](bani-audio-missing.md). Add the others in the dashboard once you have
+an official page (and the permission).
 
 ## Dashboard
 
@@ -104,7 +108,10 @@ is lower-cased, its punctuation and a leading track number taken out. It matches
 spellings stands in it as whole words, anywhere: Japji / Jap Ji / Japuji / Japjee (2), Jaap / Jaap Sahib / Jap Sahib (4),
 Tav Prasad / Tva Prasaad / Twaprasad Savaiye (6; with "Deenan" the other set, 7), Chaupai / Choupaee / Chaupayee /
 Benti Chaupai (9), Anand Sahib / Anandu (10), Rehras / Rehraas / Rahiras / Sodar Rehras (21), Kirtan Sohila / Sohilaa /
-Keertan Shoila (23), Sukhmani (31), Akal Ustat (29; with Chaupai, 8), Asa di Vaar (90) and Ardas (24). A reciter, a year
+Keertan Shoila (23), Sukhmani (31), Akal Ustat (29; with Chaupai, 8), Asa di Vaar (90) and Ardas (24); since 24 Dec 2026
+also, by their full names only, Shabad Hazare Patshahi 10 / P-10 (5), Phunhe (17), Chaubole (18), Shastar Naam Mala (19),
+Aarti Aarta (22), Salok Mahalla 9 (30), Ramkali Sadd (46), Ugardanti (53), Salok Sheikh Farid (78) and Ramkali ki Vaar
+M3, M5 and Rai Balvand (99, 100, 101). A reciter, a year
 or "Part 2" around the name does not stop the match. A title in Gurmukhi (ਜਪੁਜੀ ਸਾਹਿਬ, ਜਾਪੁ ਸਾਹਿਬ, ਰਹਿਰਾਸ / ਰਹਰਾਸਿ,
 ਸੁਖਮਨੀ ਸਾਹਿਬ, ਅਨੰਦ ਸਾਹਿਬ, ਕੀਰਤਨ ਸੋਹਿਲਾ, ਚੌਪਈ, ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ, ਅਕਾਲ ਉਸਤਤਿ, ਆਸਾ ਦੀ ਵਾਰ, ਅਰਦਾਸ, with ਕਥਾ, ਵਿਆਖਿਆ, ਅਰਥ,
 ਸੰਥਿਆ, ਸਿਮਰਨ, ਭਾਗ, ਅਸ਼ਟਪਦੀ, ਪਉੜੀ and Gurmukhi digits) has those words read in Roman letters first, so the same rules and
