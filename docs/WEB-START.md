@@ -24,7 +24,7 @@ Every opening waits for one script. What a plain `import` reaches from `app/` is
 
 - The tables stay in the files they were written in (`src/chrome/pageStrings.ts`, `src/listen/words.ts` and others). `src/words/all.ts` names them, and is the only file that imports them; the app calls the same functions (`chromeText`, `saidIn`, `alarmText` and so on) from `src/words/words.ts`. A new line in a table needs nothing else. A new table of this kind needs a line in `all.ts` and a function in `words.ts`.
 - An English reader never asks for the file. For a Punjabi or Hindi reader it is asked for as soon as the app starts, and the splash stays until it is read in (`src/words/useShownLang.ts`, `src/onboarding/store.tsx`), so the first page is in their language.
-- It does not come (no internet, a slow line): at once after a failure, or after 4 seconds, the page opens in English. It is asked for again after 2, 5, 15, 30 and then every 60 seconds, and when the browser is online again; the page then turns by itself.
+- It does not come (no internet, a slow line): at once after a failure, or after 6 seconds, the page opens in English. It is asked for again after 2, 5, 15, 30 and then every 60 seconds, and when the browser is online again; the page then turns by itself.
 - Settings and the welcome tour: the page stays in the language it is in while the other is read in, and a line under the buttons says so. The choice is saved at once.
 - Both languages are one file. The two stand on the same line of every table, so one file for each would mean writing the tables twice. For a Punjabi or Hindi reader the start is still smaller than it was (table below).
 - On a phone the file is in the app: nothing is asked from the internet.

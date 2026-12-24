@@ -23,7 +23,7 @@ export const hasWords = (lang: Lang): boolean => lang === 'en' || !!file.now();
 
 // How long the first drawing waits for the words when they do not come: then the page opens in English and turns when they
 // arrive. They are asked for at the same time as the settings (src/onboarding/store.tsx), so this is not one wait after another.
-export const WORDS_WAIT_MS = 4_000;
+export const WORDS_WAIT_MS = 6_000;
 /** The pause before the words are asked for again after `tries` failures. */
 export const wordsRetryMs = (tries: number): number => [2_000, 5_000, 15_000, 30_000][tries] ?? 60_000;
 

@@ -81,7 +81,7 @@ await test('slow words: English after the wait, then the language; a page that i
   done(); await tick(5); assert.deepEqual(seen, ['without', 'show']);
   const gone = []; const w = W.reachWords('hi', { show: () => gone.push('show'), without: () => gone.push('without') }, () => Promise.reject(new Error('offline')), 10, () => 1);
   w.stop(); await tick(40); assert.deepEqual(gone, []);
-  assert.ok(W.WORDS_WAIT_MS <= 5000);
+  assert.ok(W.WORDS_WAIT_MS < 8000);
   assert.deepEqual([0, 1, 2, 3, 4, 99].map(W.wordsRetryMs), [2000, 5000, 15000, 30000, 60000, 60000]);
 });
 
