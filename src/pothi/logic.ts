@@ -396,6 +396,13 @@ export function pushRecent(s: PothiState, ref: ShabadRef): PothiState {
   return r ? { ...s, recent: [r, ...s.recent.filter((x) => x.id !== r.id)].slice(0, MAX_RECENT) } : s;
 }
 export const clearRecent = (s: PothiState): PothiState => ({ ...s, recent: [] });
+// Undo of Clear: the old entries come back, after any opened since.
+export const restoreRecent = (s: PothiState, old: ShabadRef[]): PothiState => ({ ...s, recent: uniqRefs([...s.recent, ...old], MAX_RECENT) });
+// Undo of Remove: the Shabad comes back at its old place in the list.
+export function putBack(s: PothiState, listId: string, ref: ShabadRef, at: number): PothiState {
+  if (inList(s, listId, ref.id)) return s;
+  return mapList(s, listId, (l) => { const items = [...l.items]; items.splice(at, 0, ref); return { ...l, items: items.slice(0, MAX_ITEMS) }; });
+}
 
 // Every Shabad in any list: their text is kept on the phone so they open without internet.
 export const keptIds = (s: PothiState) => new Set(s.lists.flatMap((l) => l.items.map((x) => x.id)));

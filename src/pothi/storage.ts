@@ -37,7 +37,8 @@ export function update(change: (s: PothiState) => PothiState | null) {
     listeners.forEach((l) => l());
     AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
     const now = keptIds(state);
-    before.forEach((id) => { if (!now.has(id)) dropText(id); });
+    // The text is first read into memory, so Undo has it again without internet; it stays when it was undone meanwhile.
+    before.forEach((id) => { if (!now.has(id)) readText(id).then((s) => { if (s && !memory.has(id)) memory.set(id, s); if (!keptIds(state).has(id)) dropText(id); }); });
     now.forEach((id) => { const s = memory.get(id); if (!before.has(id) && s) keepText(s); });
   });
 }

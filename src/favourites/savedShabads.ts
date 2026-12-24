@@ -5,7 +5,7 @@
 // Pure: no React, no storage. Tested in savedShabads.test.mjs.
 import { cleanState, FAV_ID, isShabadId, listById, type PothiState, type ShabadRef } from '../pothi/logic.ts';
 import { plainRoman } from '../paath/logic.ts';
-import { removeFromFavourites, type FavSlice, type Meta } from './logic.ts';
+import { foldersOf, removeFromFavourites, restoreItem, type FavSlice, type Meta } from './logic.ts';
 
 export const POTHI_KEY = 'sangat-saathi:pothi:v1';
 export const shabadKey = (id: number) => `shabad:${id}`;
@@ -56,6 +56,16 @@ export function toggleShabad(s: FavSlice, r: ShabadRef): FavSlice {
   const { key, title, sub } = savedItem(r);
   if (s.favorites.includes(key)) return removeFromFavourites(s, key);
   return { ...s, favorites: [...s.favorites, key], favMeta: { ...s.favMeta, [key]: sub ? { title, sub } : { title } } };
+}
+// Undo of a removal: the shabad comes back at its place, with its title and in its folders, as they were in `before`.
+export function restoreShabad(s: FavSlice, before: FavSlice, id: number): FavSlice {
+  const key = shabadKey(id), at = before.favorites.indexOf(key);
+  if (at < 0 || s.favorites.includes(key)) return s;
+  const back = restoreItem(s, { key, meta: before.favMeta[key], folderIds: foldersOf(before, key) });
+  if (!back.favorites.includes(key)) return s;
+  const favorites = back.favorites.filter((k) => k !== key);
+  favorites.splice(at, 0, key);
+  return { ...back, favorites };
 }
 // Moves a shabad one step up or down among the saved shabads. Everything else in Saved keeps its place.
 export function moveShabad(s: FavSlice, id: number, step: 1 | -1): FavSlice {

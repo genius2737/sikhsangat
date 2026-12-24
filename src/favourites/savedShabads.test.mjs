@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT, migrate } from '../storeMigrate.ts';
 import { cleanState, EMPTY, FAV_ID, inList, keptIds, listById, stepInList } from '../pothi/logic.ts';
-import { joinPothi, mirrorSaved, moveShabad, POTHI_KEY, savedRefs, shabadOfKey, toggleShabad, withSaved } from './savedShabads.ts';
+import { joinPothi, mirrorSaved, moveShabad, POTHI_KEY, restoreShabad, savedRefs, shabadOfKey, toggleShabad, withSaved } from './savedShabads.ts';
 import { foldersOf } from './logic.ts';
 
 let n = 0;
@@ -61,6 +61,16 @@ test('Save and Remove in Pothi change Saved itself', () => {
   s = toggleShabad(s, ref(3));
   assert.deepEqual(shabads(s), []);
   assert.equal(s.favMeta['shabad:3'], undefined);
+});
+test('a removed shabad comes back at its place, with its title and its folder', () => {
+  const before = migrate({ favorites: ['shabad:1', 'shabad:2', 'bani:2'], favSeeded: true, favFolders: [{ id: 'f-kirtan', name: 'Kirtan', keys: ['shabad:2'] }], favMeta: { 'shabad:2': { title: 'Two' } } });
+  const gone = toggleShabad(before, ref(2));
+  assert.deepEqual(foldersOf(gone, 'shabad:2'), []);
+  const back = restoreShabad({ ...gone, favorites: [...gone.favorites, 'ang:9'] }, before, 2);
+  assert.deepEqual(back.favorites, ['shabad:1', 'shabad:2', 'bani:2', 'ang:9']);
+  assert.deepEqual(foldersOf(back, 'shabad:2'), ['f-kirtan']);
+  assert.equal(back.favMeta['shabad:2'].title, 'Two');
+  assert.equal(restoreShabad(before, before, 2), before);
 });
 test('moving a shabad changes only the order of the shabads', () => {
   const s = { ...DEFAULT, favorites: ['shabad:1', 'bani:2', 'shabad:2', 'ang:4', 'shabad:3'] };

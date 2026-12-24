@@ -2,7 +2,7 @@
 // always agree (H13). Pothi keeps the same shabads in its first list for their first line and their text without internet.
 import { useCallback, useEffect, useMemo } from 'react';
 import { useApp } from '@/store';
-import { mirrorSaved, moveShabad, savedRefs, shabadKey, toggleShabad, withSaved } from '@/favourites/savedShabads';
+import { mirrorSaved, moveShabad, restoreShabad, savedRefs, shabadKey, toggleShabad, withSaved } from '@/favourites/savedShabads';
 import { FAV_ID, listById, refOf, type PothiState, type ShabadRef } from './logic';
 import { loadShabad, update, usePothi } from './storage';
 
@@ -39,10 +39,16 @@ export function usePothiLists(): PothiState {
 }
 
 export function useSavedShabads() {
-  const { isFav, updateFav } = useApp();
+  const { state, isFav, updateFav } = useApp();
   return {
     has: (id: number) => isFav(shabadKey(id)),
     toggle: useCallback((r: ShabadRef) => updateFav((s) => toggleShabad(s, r)), [updateFav]),
+    // Takes the shabad out and gives the step that puts it back.
+    remove: (r: ShabadRef) => {
+      const before = state;
+      updateFav((s) => (s.favorites.includes(shabadKey(r.id)) ? toggleShabad(s, r) : s));
+      return () => updateFav((s) => restoreShabad(s, before, r.id));
+    },
     move: useCallback((id: number, step: 1 | -1) => updateFav((s) => moveShabad(s, id, step)), [updateFav]),
   };
 }

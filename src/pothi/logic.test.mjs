@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  EMPTY, FAV_ID, FAV_NAME, KEYBOARD_ROWS, MAX_ITEMS, MAX_RECENT, RAAGS, SPEEDS, SPEED_NAMES,
+  EMPTY, clearRecent, putBack, restoreRecent, FAV_ID, FAV_NAME, KEYBOARD_ROWS, MAX_ITEMS, MAX_RECENT, RAAGS, SPEEDS, SPEED_NAMES,
   addToList, angOf, cleanLetters, cleanPrefs, cleanState, cleanWords, createList, credits, deleteList, firstLetters, inList, keptIds,
   letterOf, lineAt, listById, listsWith, matchLines, matchesLetters, move, moveItem, moveList, newListId, parseAngShabads, parseSavedShabad,
   parseSearch, parseShabad, parseTracks, pickTrack, pushRecent, refOf, removeFromList, renameList, searchSaved, shareText, stepInList,
   titleLine, wordsMode, wordsQuery, SOURCES, parseKirtanList, filterKirtan, letterQuery, addLetter, dropLetter,
 } from './logic.ts';
+import { S } from './strings.ts';
 import { matchVerses, readerFocus } from '../library/wordsync.ts';
 
 let n = 0;
@@ -228,6 +229,23 @@ test('recent: newest first, each once, capped', () => {
   assert.equal(s.recent.length, MAX_RECENT);
   assert.equal(s.recent[0].id, 10);
   assert.equal(s.recent.filter((x) => x.id === 10).length, 1);
+});
+
+test('undo: Clear and Remove can be taken back, and what was done since stays', () => {
+  let s = createList(EMPTY, 'K', 'k1');
+  for (const i of [1, 2, 3]) s = pushRecent(addToList(s, 'k1', ref(i)), ref(i));
+  const cleared = pushRecent(clearRecent(s), ref(9));
+  assert.deepEqual(restoreRecent(cleared, s.recent).recent.map((x) => x.id), [9, 3, 2, 1]);
+  const without = addToList(removeFromList(s, 'k1', 2), 'k1', ref(4));
+  assert.deepEqual(listById(putBack(without, 'k1', ref(2), 1), 'k1').items.map((x) => x.id), [1, 2, 3, 4]);
+  assert.equal(putBack(s, 'k1', ref(2), 0), s, 'never twice');
+});
+test('Ang: Go always answers, and the hint for a new list fits its box (L16, L3)', () => {
+  assert.equal(angOf(''), null);
+  assert.equal(S.angBad, 'Type an Ang from 1 to 1430.');
+  const screen = readFileSync(new URL('../../app/pothi/index.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /!angOf\(angText\) && \(angText \|\| askedAng\)/, 'an empty box is answered after Go');
+  assert.ok(S.newListHint.length <= 18, S.newListHint);
 });
 
 test('storage: saved data round-trips; damaged data never crashes and keeps Favourites', () => {

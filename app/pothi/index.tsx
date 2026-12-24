@@ -12,7 +12,7 @@ import { Button, GText, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, Sec
 import { Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
+import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, restoreRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
 import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update } from '@/pothi/storage';
 import { usePothiLists } from '@/pothi/saved';
@@ -21,6 +21,7 @@ import { PA, S } from '@/pothi/strings';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { joinClosingMarks } from '@/reader/closing';
+import { useUndo } from '@/page/Undo';
 
 type Mode = 'letters' | 'words' | 'ang' | 'raag';
 const open = (r: ShabadRef) => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id) } });
@@ -41,6 +42,10 @@ export default function Pothi() {
   const [ang, setAng] = useState<number | null>(null);
   const [raag, setRaag] = useState<number | null>(null);
   const [allRecent, setAllRecent] = useState(false);
+  const undo = useUndo(S.undo);
+  // Go always answers: with an empty box it says what to type (L16).
+  const [askedAng, setAskedAng] = useState(false);
+  const openAng = () => { setAskedAng(true); setAng(angOf(angText)); };
 
   // Three keypads (feat_keypads): Punjabi (the default), English and Hindi, with the last one remembered.
   const three = on('keypads');
@@ -144,7 +149,7 @@ export default function Pothi() {
               <TextBox
                 value={angText}
                 onChangeText={setAngText}
-                onSubmitEditing={() => setAng(angOf(angText))}
+                onSubmitEditing={openAng}
                 keyboardType="number-pad"
                 returnKeyType="go"
                 maxLength={4}
@@ -153,9 +158,9 @@ export default function Pothi() {
                 accessibilityLabel={S.angPlaceholder}
                 style={{ flex: 1, minWidth: 0, minHeight: 52, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: fonts.medium, fontSize: 18 }}
               />
-              <Button title="Go" onPress={() => setAng(angOf(angText))} />
+              <Button title={S.go} onPress={openAng} />
             </View>
-            {angText && !angOf(angText) ? <Message text={S.angBad} /> : null}
+            {!angOf(angText) && (angText || askedAng) ? <Message text={S.angBad} /> : null}
             {ang ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Button title={S.prevAng} tone="ghost" icon="chevron-back" onPress={() => goAng(Math.max(1, ang - 1))} />
@@ -195,7 +200,8 @@ export default function Pothi() {
 
         <KirtanShabads />
 
-        <SectionTitle title={`${S.recent} · ${PA.recent}`} action={st.recent.length ? S.clearRecent : undefined} onAction={() => update(clearRecent)} />
+        <SectionTitle title={`${S.recent} · ${PA.recent}`} action={st.recent.length ? S.clearRecent : undefined} onAction={() => { const old = st.recent; update(clearRecent); undo.offer(S.recentCleared, () => update((s) => restoreRecent(s, old))); }} />
+        {undo.bar}
         {st.recent.length ? recent.map((r) => <ShabadRow key={r.id} r={r} onPress={() => open(r)} />) : <Message text={S.noRecent} />}
         {!allRecent && st.recent.length > RECENT_SHOWN ? <Button title={S.showAll} tone="ghost" onPress={() => setAllRecent(true)} style={{ marginTop: 10 }} /> : null}
       </ScrollView>
