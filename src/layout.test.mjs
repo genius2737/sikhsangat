@@ -294,12 +294,23 @@ test('the words of every page that scrolls down stay in a column on a wide windo
       if (!/column|COLUMN|maxWidth/.test(tag)) (bare[f] ||= []).push(line);
     }
   }
+  assert.match(read('./library/components.tsx'), /function useListStyle\(\)[\s\S]{0,300}contentContainerStyle: \[column, /, 'the Library lists');
   assert.ok(seen >= 25, `found ${seen} pages: the test still sees the screens`);
   for (const [f, lines] of Object.entries(bare)) assert.equal(lines.length, OK[f] ?? 0, `${f}:${lines.join(', ')} scrolls words across the whole window: contentContainerStyle={[column, ...]}`);
 });
 
 test('no screen opts out of the reading column', () => {
   for (const f of screens()) for (const { tag, line } of tags(read(f), 'Screen')) assert.doesNotMatch(tag, /\swide\b/, `${f}:${line} <Screen wide> stretches its words and cards across a 1920 px window`);
+});
+
+test('a component that is a ListItem says so to ListGroup, so its row lines up with the rows around it', () => {
+  // Without the mark ListGroup adds its 14 px to the ListItem's own 14 ("Positive affirmations" in Settings, the station
+  // with sound qualities in Listen, and the answers in Search stood 14 px in).
+  const inGroups = new Set(screens().flatMap((f) => [...read(f).matchAll(/<ListGroup>([\s\S]*?)<\/ListGroup>/g)].flatMap((g) => [...g[1].matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]))));
+  for (const f of screens()) for (const m of read(f).matchAll(/function ([A-Z]\w*)\([^\n]*\{\n(?:(?!\n\}).)*?\n  return <ListItem\b/gs)) if (inGroups.has(m[1])) assert.ok(read(f).includes(`${m[1]}.padsItself = true`), `${f}: ${m[1]}`);
+  assert.match(read('../app/settings.tsx'), /AffirmRow\.padsItself = true/);
+  assert.match(read('./search/ResultRow.tsx'), /ResultRow\.padsItself = true/);
+  assert.match(read('../app/(tabs)/listen.tsx'), /<ListBlock key=\{station\.key\}>/);
 });
 
 console.log(`

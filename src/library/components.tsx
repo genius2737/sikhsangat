@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } 
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
@@ -215,7 +215,7 @@ export function LibraryHeader({ children }: { children?: React.ReactNode }) {
 export function useListStyle() {
   const t = useTheme();
   const space = useMiniPlayerSpace();
-  return { style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: { padding: 20, paddingBottom: 48 + space }, keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
+  return { style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: [column, { padding: 20, paddingBottom: 48 + space }], keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
 }
 export function useLibraryOn() {
   const { on } = useContent();
