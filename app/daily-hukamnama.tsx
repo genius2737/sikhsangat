@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -23,6 +23,7 @@ import {
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
 import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
+import { ASK_AGAIN_MS, fileReady, type Ready } from '@/dailyhukamnama/audioReady';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { calendarLine } from '@/review/sangrand';
 import { openLink } from '@/links/open';
@@ -140,6 +141,26 @@ export default function DailyHukamnama() {
       artist: 'SGPC, Sri Harmandir Sahib', theme: '', note: '',
     });
   };
+  // Katha is offered only once its file answers: SGPC's page names it hours before the katha is there. Today's is asked
+  // again every few minutes while the page is open.
+  const kathaUrl = day?.audio.katha ?? null;
+  const [katha, setKatha] = useState<{ url: string; ready: Ready } | null>(null);
+  const kathaDay = day?.date;
+  useEffect(() => {
+    if (!kathaUrl) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ask = async () => {
+      const ready = await fileReady(kathaUrl, Platform.OS === 'web' ? { newAudio: () => new window.Audio() } : { fetchFn: fetch });
+      if (!live) return;
+      setKatha({ url: kathaUrl, ready });
+      if (ready === 'no' && kathaDay === indiaDate()) timer = setTimeout(ask, ASK_AGAIN_MS);
+    };
+    ask();
+    return () => { live = false; clearTimeout(timer); };
+  }, [kathaUrl, kathaDay]);
+  const kathaReady = !!kathaUrl && (playing('katha') || (katha?.url === kathaUrl && katha.ready === 'yes'));
+  const kathaNo = !!kathaUrl && !kathaReady && katha?.url === kathaUrl;
   const failed = (playing('hukamnama') || playing('katha')) && listen.phase === 'error';
 
   // ---------- karaoke ----------
@@ -255,13 +276,14 @@ export default function DailyHukamnama() {
           {fromCache && (want !== 'today' || isStale(day.date)) ? note(tr('offline', lang)) : want === 'today' && isStale(day.date) ? note(tr('older', lang)) : null}
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
             {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={tr('hukamAudioLabel', lang, { label: playLabel('hukamnama') })} /> : null}
-            {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={tr('kathaAudioLabel', lang, { label: playLabel('katha') })} /> : null}
+            {kathaReady ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={tr('kathaAudioLabel', lang, { label: playLabel('katha') })} /> : null}
             {/* Saving again (Saved) unsaves it, or opens the folder sheet with Remove while Favourites folders are on. */}
             <Button title={barTr(isSaved ? 'barSaved' : 'barSave', lang)} tone="ghost" icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => saveItem({ key: saveKey, title: '' })}
               accessibilityLabel={tr('saveLabel', lang, { label: barTr(isSaved ? 'barSaved' : 'barSave', lang), date: dayLabel(day.date) })} />
           </View>
           {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? note(tr('loadingAudio', lang)) : null}
           {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
+          {kathaNo ? note(tr(isToday ? 'kathaLater' : 'kathaMissing', lang)) : null}
           {!day.audio.hukamnama ? note(tr('noAudio', lang)) : null}
           {/* On the website, SGPC's page cannot be shown inside the app, so the credit has no link there (owner, 20 Dec 2026). */}
           {isDeadHere(day.credit.page) ? (

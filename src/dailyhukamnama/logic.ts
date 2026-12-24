@@ -22,6 +22,9 @@ export const TEXT = {
   loadingAudio: { pa: 'ਆਡੀਓ ਆ ਰਿਹਾ ਹੈ…', en: 'Loading the audio…', hi: 'ऑडियो आ रहा है…' },
   audioFailed: { pa: 'ਆਡੀਓ ਨਹੀਂ ਚੱਲਿਆ। ਪਾਠ ਹੇਠਾਂ ਹੈ।', en: 'The audio could not play. The text is below.', hi: 'ऑडियो नहीं चला। पाठ नीचे है।' },
   noAudio: { pa: 'ਅੱਜ ਲਈ ਅਜੇ ਆਡੀਓ ਲਿੰਕ ਨਹੀਂ।', en: 'No audio link for this day yet.', hi: 'इस दिन का अभी ऑडियो लिंक नहीं।' },
+  // DRAFT, native check needed (24 Dec 2026): shown in place of Katha until its file is there (src/dailyhukamnama/audioReady.ts).
+  kathaLater: { pa: 'ਅੱਜ ਦੀ ਕਥਾ ਆਮ ਤੌਰ ’ਤੇ ਬਾਅਦ ਵਿੱਚ ਆਉਂਦੀ ਹੈ।', en: 'Today’s katha usually comes later.', hi: 'आज की कथा आम तौर पर बाद में आती है।' },
+  kathaMissing: { pa: 'ਇਸ ਦਿਨ ਦੀ ਕਥਾ ਨਹੀਂ ਮਿਲੀ।', en: 'The katha of this day was not found.', hi: 'इस दिन की कथा नहीं मिली।' },
   credit: { pa: 'ਆਡੀਓ: ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ (SGPC), ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ', en: 'Audio: SGPC, Sri Harmandir Sahib', hi: 'ऑडियो: एसजीपीसी, श्री हरिमंदर साहिब' },
   textCredit: { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਅਰਥ: BaniDB', en: 'Gurbani and translations: BaniDB', hi: 'गुरबाणी और अर्थ: BaniDB' },
   openSgpc: { pa: 'SGPC ਦਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', en: 'Open the SGPC page', hi: 'एसजीपीसी का पेज खोलें' },

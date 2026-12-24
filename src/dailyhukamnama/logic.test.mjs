@@ -129,6 +129,30 @@ test('the page follows the sung line to the middle of the screen (H6)', () => {
   assert.match(s, /< USER_SCROLL_PAUSE_MS\) return;/, 'a hand scroll is left alone for a moment');
 });
 
+test('Katha is offered only once its file is there (H7)', async () => {
+  const { fileReady, readyFrom } = await import('./audioReady.ts');
+  assert.equal(readyFrom(200, 'audio/mpeg'), 'yes'); assert.equal(readyFrom(200, null), 'yes');
+  assert.equal(readyFrom(404, 'audio/mpeg'), 'no'); assert.equal(readyFrom(200, 'text/html; charset=UTF-8'), 'no', 'a "not found" page with a 200');
+  assert.equal(readyFrom(405, null), 'yes', 'a server that takes no header requests has not said no');
+  const asked = [];
+  const head = (status, type) => async (url, init) => { asked.push([url, init.method]); return { status, headers: { get: () => type } }; };
+  assert.equal(await fileReady(KATHA, { fetchFn: head(404, 'text/html') }), 'no');
+  assert.equal(await fileReady(KATHA, { fetchFn: head(200, 'audio/mpeg') }), 'yes');
+  assert.deepEqual(asked, [[KATHA, 'HEAD'], [KATHA, 'HEAD']], 'only the headers are asked for, never the recording');
+  assert.equal(await fileReady(KATHA, { fetchFn: async () => { throw new TypeError('offline'); } }), 'no');
+  assert.equal(await fileReady(KATHA, { fetchFn: () => new Promise(() => {}) }, 10), 'no', 'no answer in time');
+  // The website: the browser's audio element says it, and the file is let go of afterwards.
+  const web = (event) => { const a = { preload: '', _s: '', gone: 0, set src(v) { this._s = v; queueMicrotask(() => a[event]?.()); }, get src() { return this._s; }, onloadedmetadata: null, onerror: null, removeAttribute() { this.gone++; }, load() { this.gone++; } }; return a; };
+  for (const [event, want] of [['onloadedmetadata', 'yes'], ['onerror', 'no']]) {
+    const a = web(event);
+    assert.equal(await fileReady(KATHA, { newAudio: () => a }), want);
+    assert.equal(a.preload, 'metadata'); assert.equal(a.src, KATHA); assert.equal(a.gone, 2);
+  }
+  const s = read('../../app/daily-hukamnama.tsx');
+  assert.match(s, /\{kathaReady \? <Button title=\{playLabel\('katha'\)\}/);
+  assert.match(s, /tr\(isToday \? 'kathaLater' : 'kathaMissing', lang\)/);
+});
+
 test('the archive: newest first, each date once, odd rows dropped', () => {
   const a = cleanArchive({ items: [{ date: '2026-11-24', ang: 600, audio: true, katha: false, karaoke: '' }, { date: '2026-11-25', ang: 504, audio: true, katha: true, karaoke: 'A' }, { date: '2026-11-25' }, { date: 'x' }, { date: '2026-11-23', karaoke: 'C' }] });
   assert.deepEqual(a.map((x) => x.date), ['2026-11-25', '2026-11-24', '2026-11-23']);
@@ -162,7 +186,7 @@ test('wiring: off by default in the app and on the server, a Feature check row, 
 
 let failed = 0;
 for (const [name, fn] of tests) {
-  try { fn(); console.log('ok  :', name); } catch (e) { failed++; console.error('FAIL:', name, '\n', e.message); }
+  try { await fn(); console.log('ok  :', name); } catch (e) { failed++; console.error('FAIL:', name, '\n', e.message); }
 }
 if (failed) { console.error(`\n${failed} of ${tests.length} daily hukamnama app tests failed`); process.exit(1); }
 console.log(`\nall ${tests.length} daily hukamnama app tests passed`);
