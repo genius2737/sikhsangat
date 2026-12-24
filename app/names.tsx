@@ -196,7 +196,7 @@ function Names() {
           keyboardShouldPersistTaps="handled" onScroll={nearEnd} scrollEventThrottle={200} refreshControl={refreshControl}>
           <Text accessibilityRole="header" style={[typo('display', titleWord), { color: t.ink }]}>{titleWord}</Text>
           <Text style={[typo('body', subtitle), { color: t.sub }]}>{subtitle}</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, marginBottom: 16 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16, marginBottom: 16 }}>
             <Pill label={allNamesWord} active={all} onPress={() => setView('all')} />
             <Pill label={shortlistWord} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />
           </View>

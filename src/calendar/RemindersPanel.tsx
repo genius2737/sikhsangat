@@ -182,7 +182,7 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
       <ReminderNote />
       {alerts.map((a) => (
         <Card key={a.key} tone="sand" style={{ marginBottom: 8 }}>
-          <Text accessibilityLiveRegion="polite" style={[type.label, { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
+          <Text accessibilityLiveRegion="polite" style={[typo('label', `${w.missed}${a.title}`), { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
           <Text style={[typo('small', a.body), { color: t.sub }]}>{a.body}</Text>
           <Pressable onPress={() => dismissAlert(a.key)} accessibilityRole="button" accessibilityLabel={`${w.dismiss}: ${a.title}`} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
             <Text style={[typo('label', w.dismiss), { color: t.primary }]}>{w.dismiss}</Text>

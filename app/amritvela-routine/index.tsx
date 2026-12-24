@@ -57,7 +57,7 @@ export default function AmritvelaRoutine() {
       <P muted style={{ textAlign: 'center', marginTop: 4 }}>{rt('Choose the banis of your morning Nitnem and their order, and a few minutes of simran if you wish. Start opens them one after another.')}</P>
 
       <Card style={{ marginTop: 16 }}>
-        <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>
+        <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', rt('{done} of {total} done today', { done: n, total })), { color: t.ink }]}>
           {complete ? rt("Today's Amritvela is complete") : rt('{done} of {total} done today', { done: n, total })}
         </Text>
         <View style={{ marginTop: 8 }}><ProgressBar value={total ? n / total : 0} /></View>

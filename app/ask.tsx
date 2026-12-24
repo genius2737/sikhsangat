@@ -128,7 +128,7 @@ export default function Ask() {
                     {s.english ? <Text style={[typo('small', s.english), { color: t.ink, marginTop: 4 }]}>{s.english}</Text> : null}
                   </>
                 ) : (
-                  <Text style={[type.heading, { color: t.ink, marginTop: 4 }]}>{s.title}{s.gurmukhi ? ` · ${joinClosingMarks(s.gurmukhi)}` : ''}</Text>
+                  <Text style={[typo('heading', `${s.title}${s.gurmukhi ?? ''}`), { color: t.ink, marginTop: 4 }]}>{s.title}{s.gurmukhi ? ` · ${joinClosingMarks(s.gurmukhi)}` : ''}</Text>
                 )}
                 <Text style={[typo('small', [s.ref, target ? A.opens + ' ›' : A.notLinked].filter(Boolean).join(' · ')), { color: t.sub, marginTop: 4 }]}>{[s.ref, target ? A.opens + ' ›' : A.notLinked].filter(Boolean).join(' · ')}</Text>
               </Pressable>

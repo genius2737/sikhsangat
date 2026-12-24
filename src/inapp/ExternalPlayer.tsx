@@ -51,7 +51,7 @@ export default function ExternalPlayer({ plan, title, url }: { plan: Plan; title
       ) : (
         <>
           <View accessibilityLiveRegion="polite" accessible>
-            <Text style={[type.small, { color: t.sub }]}>
+            <Text style={[typo('small', t3(TEXT.loading, lang)), { color: t.sub }]}>
               {mode === 'loading' ? t3(TEXT.loading, lang) : mode === 'playing' ? t3(TEXT.playing, lang) : mode === 'paused' ? t3(TEXT.paused, lang) : t3(TEXT.hint, lang)}
             </Text>
           </View>

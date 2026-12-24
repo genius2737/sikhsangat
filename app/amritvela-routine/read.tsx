@@ -59,7 +59,7 @@ export default function RoutineStep() {
   };
   const bar = (
     <View style={{ marginBottom: 12 }}>
-      <Text accessibilityRole="header" style={[type.small, { color: t.sub }]}>{rt('Amritvela routine')} · {rt('Step {n} of {total}', { n: i + 1, total })}</Text>
+      <Text accessibilityRole="header" style={[typo('small', rt('Amritvela routine')), { color: t.sub }]}>{rt('Amritvela routine')} · {rt('Step {n} of {total}', { n: i + 1, total })}</Text>
       <Text style={[typo('heading', name(step)), { color: t.ink }]}>{name(step)}</Text>
       <Text style={[typo('small', rt('{done} of {total} done today', { done: doneCount(r.done), total })), { color: t.sub, marginBottom: 6 }]}>{rt('{done} of {total} done today', { done: doneCount(r.done), total })}</Text>
       <ProgressBar value={doneCount(r.done) / total} />

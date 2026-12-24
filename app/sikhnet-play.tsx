@@ -110,7 +110,7 @@ export default function SikhnetPlay() {
             {picked || (by === 'category' && query.trim()) ? (
               list.length ? (
                 <>
-                  <Text accessibilityLiveRegion="polite" style={[type.label, { color: t.sub, marginBottom: 8 }]}>{`${L.tracks}: ${list.length.toLocaleString()}`}</Text>
+                  <Text accessibilityLiveRegion="polite" style={[typo('label', L.tracks), { color: t.sub, marginBottom: 8 }]}>{`${L.tracks}: ${list.length.toLocaleString()}`}</Text>
                   <ListGroup>{list.slice(0, shown).map(track)}</ListGroup>
                   {more(list.length)}
                 </>

@@ -108,7 +108,7 @@ export default function Onboarding() {
               <Text style={[typo('label', t('back')), { color: th.ink }]}>{t('back')}</Text>
             </View>
           )}
-          <Text accessibilityLiveRegion="polite" style={[type.small, { color: th.sub }]}>{t('step', { n: stepIndex(step) + 1, total: STEPS.length })}</Text>
+          <Text accessibilityLiveRegion="polite" style={[typo('small', t('step', { n: stepIndex(step) + 1, total: STEPS.length })), { color: th.sub }]}>{t('step', { n: stepIndex(step) + 1, total: STEPS.length })}</Text>
           <Pressable onPress={() => { if (step === 'respect') markNoteSeen(); finish(true); }} accessibilityRole="button" accessibilityLabel={t('skip')} style={[edge, { alignItems: 'flex-end' }]}>
             <Text style={[typo('label', t('skip')), { color: th.ink }]}>{t('skip')}</Text>
           </Pressable>

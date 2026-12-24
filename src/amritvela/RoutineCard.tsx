@@ -34,7 +34,7 @@ export function RoutineCard({ heading = true }: { heading?: boolean }) {
       {heading ? <SectionTitle title={rt('My Amritvela Nitnem')} mark="sunny" /> : null}
       <Card accessibilityLabel={`${rt('My Amritvela Nitnem')}: ${names}`}>
         <Text style={[typo('body', names), { color: t.ink }]}>{names}</Text>
-        <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginTop: 6 }]}>
+        <Text accessibilityLiveRegion="polite" style={[typo('small', rt('{done} of {total} done today', { done: n, total })), { color: t.sub, marginTop: 6 }]}>
           {complete ? rt("Today's Amritvela is complete") : rt('{done} of {total} done today', { done: n, total })}
         </Text>
         <View style={{ marginTop: 8 }}><ProgressBar value={total ? n / total : 0} /></View>

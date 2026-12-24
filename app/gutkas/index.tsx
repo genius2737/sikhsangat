@@ -68,7 +68,7 @@ export default function Gutkas() {
       {searching ? (
         <View accessibilityLiveRegion="polite">
           {banis.err && heads.err ? <Loading err={banis.err} retry={() => { banis.retry(); heads.retry(); }} /> : null}
-          {found.length ? <Text style={[type.small, { color: t.sub }]}>{L.results(found.length)}</Text> : !banis.err || !heads.err ? <Text style={[typo('body', banis.data || heads.data ? L.noResults : L.loading), { color: t.sub }]}>{banis.data || heads.data ? L.noResults : L.loading}</Text> : null}
+          {found.length ? <Text style={[typo('small', L.results(found.length)), { color: t.sub }]}>{L.results(found.length)}</Text> : !banis.err || !heads.err ? <Text style={[typo('body', banis.data || heads.data ? L.noResults : L.loading), { color: t.sub }]}>{banis.data || heads.data ? L.noResults : L.loading}</Text> : null}
           {found.map((r, i) => r.kind === 'bani'
             ? <BaniRow key={`b${r.id}`} id={r.id} gurmukhi={r.gurmukhi} translit={r.translit} title={regroup && tree.nodes[`bani:${r.id}`]?.renamed ? nameOf(tree.nodes[`bani:${r.id}`], lang) : undefined} L={L} last={i === found.length - 1} />
             : <ListItemKeertan key={`k${r.id}`} gurmukhi={r.gurmukhi} translit={r.translit} L={L} id={r.id} />)}
