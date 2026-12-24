@@ -9,7 +9,7 @@
 // (Viewer.tsx, react-native-webview).
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, type, typo, useTheme, radius } from '@/ui';
 import { LINK_TEXT } from './logic';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
