@@ -6,7 +6,7 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Button, radius, type, typo, useTheme } from '@/ui';
 import { tr, type Lang } from './logic';
 import { permissionHelp } from '@/notifications';
-import { chromeText } from '@/chrome/strings';
+import { chromeText } from '@/words/words';
 
 export function HukamLoading({ lang }: { lang: Lang }) {
   const t = useTheme();

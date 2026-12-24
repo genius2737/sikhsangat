@@ -8,13 +8,16 @@
 import type { Lang } from '@/onboarding/logic';
 import type { AccountWords } from '@/accounts/translated';
 import type { FavWords, NitnemWords } from '@/favourites/useFavWords';
-import type { Part } from '../chrome/said.ts';
+import type { Lesson, Part } from '../chrome/said.ts';
 import type * as All from './all.ts';
 import { lazy } from '../offline/lazy.ts';
 
 type Values = Record<string, string | number>;
 
-const file = lazy<typeof All>(() => import('./all.ts'));
+// The lessons' own words come with the Learn pages (src/learn/lesson.ts), which may be read in before this file or after it.
+let lesson: Lesson | undefined;
+const file = lazy<typeof All>(() => import('./all.ts').then((m) => { if (lesson) m.addLesson(lesson); return m; }));
+export const addLesson = (l: Lesson) => { lesson = l; file.now()?.addLesson(l); };
 
 /** Reads the words of `lang` in. Rejects when they cannot be had (the website, offline); the next call tries again. */
 export const loadWords = (lang: Lang): Promise<unknown> => (lang === 'en' ? Promise.resolve() : file.get());
@@ -56,6 +59,8 @@ const fill = (en: string, values?: Values) => (values ? en.replace(/\{(\w+)\}/g,
 export const chromeText = (lang: Lang, en: string, values?: Values, enabled = true): string => all(lang, enabled)?.chromeText(lang, en, values) ?? fill(en, values);
 export const headerTitle = (lang: Lang, en: string, chromeOn: boolean, headerOn: boolean): string => all(lang)?.headerTitle(lang, en, chromeOn, headerOn) ?? en;
 export const saidIn = (lang: Lang, text: string, part?: Part): string => all(lang)?.saidIn(lang, text, part) ?? text;
+export const meaningIn = (lang: Lang, en: string): string => all(lang)?.meaningIn(lang, en) ?? en;
+export const askedIn = (lang: Lang, name: string): string => all(lang)?.askedIn(lang, name) ?? name;
 export const surIn = (lang: Lang, names: string): string => all(lang)?.surIn(lang, names) ?? names;
 export const wordsIn = <T>(lang: Lang, words: T): T => all(lang)?.wordsIn(lang, words) ?? words;
 export const noteWord = (lang: Lang, name: string): string => all(lang)?.noteWord(lang, name) ?? name;

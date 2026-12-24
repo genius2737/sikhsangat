@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { API_URL, useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { EMPTY_MAP, MACHINE_LINE, cleanMap, flagged, shownTitle, showsMachine, titleMatches, type TitleKind, type TitleMap } from './logic';
-import { chromeText } from '@/chrome/strings';
+import { chromeText } from '@/words/words';
 
 type Loaded = TitleMap & { machine?: boolean };
 let cached: Loaded | null = null;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { yearAdded, addMonths, CATEGORIES, countdown, daysUntil, FILTERS, filterEvents, nextEvents, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
 import { nanakshahi, nanakshahiSpan } from './nanakshahi.ts';
+await (await import('../words/words.ts')).loadWords('pa'); // the Punjabi and Hindi words are a file of their own: a page reads them in before it draws
 
 const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
 let n = 0;

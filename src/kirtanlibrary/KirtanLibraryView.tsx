@@ -3,7 +3,7 @@ import { BackHandler, Pressable, Text, View } from 'react-native';
 import { Stack, router, useNavigation } from 'expo-router';
 import { StackBack } from '@/StackBack';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
-import { chromeText } from '@/chrome/strings';
+import { chromeText } from '@/words/words';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch, SangatKirtan } from '@/art';
 import { Credit, Opener, PlayMark, Tabs } from '@/listen/page';

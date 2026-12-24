@@ -1,7 +1,7 @@
 // Seva as a private diary (feat_seva_private_diary, off by default): no points, no totals, no leaderboard; only the
 // days a paath or mala was done, kept for the person alone. The words are English here; diaryIn(lang) gives
 // the Punjabi and Hindi drafts of src/chrome/pageStrings.ts, waiting for a native reader like the rest of the app.
-import { chromeText } from '../chrome/strings.ts';
+import { chromeText } from '../words/words.ts';
 import type { Lang } from '../onboarding/logic.ts';
 export const DIARY = {
   heart: 'This is your private diary. Only you see it. Devotion is not a contest.',

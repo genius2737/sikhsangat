@@ -146,7 +146,7 @@ const find = (p) => [p, ...EXT.map((e) => p + e), ...EXT.map((e) => join(p, 'ind
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.tsx?$/.test(e.name) ? [join(d, e.name)] : []));
 const importsOf = (code) => [...code.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]); // what is asked for with import()
 const noComments = (f) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-const at = (f, x) => (x.startsWith('@/') ? find(join(ROOT, 'src', x.slice(2))) : x.startsWith('.') ? find(resolve(dirname(f), x)) : null);
+const fileOf = (f, x) => (x.startsWith('@/') ? find(join(ROOT, 'src', x.slice(2))) : x.startsWith('.') ? find(resolve(dirname(f), x)) : null);
 // Every file reached by plain imports from the routes (routes/, the addresses of the app), or from the files given.
 function firstScript(start = walk(join(ROOT, 'routes'))) {
   const from = new Map(start.map((f) => [f, 'route']));
@@ -281,7 +281,7 @@ await test('what two parts share comes back to the start (__common), so it stays
   const asked = new Map();
   for (const f of [...walk(join(ROOT, 'app')), ...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'routes'))]) {
     if (f.endsWith(join('src', 'page', 'areas.ts'))) continue; // the phone's copy
-    for (const x of importsOf(noComments(f))) { const t = at(f, x); if (t) asked.set(relative(ROOT, t).replace(/\\/g, '/'), t); }
+    for (const x of importsOf(noComments(f))) { const t = fileOf(f, x); if (t) asked.set(relative(ROOT, t).replace(/\\/g, '/'), t); }
   }
   assert.ok(asked.size >= 30, String(asked.size));
   const users = new Map();

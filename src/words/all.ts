@@ -5,7 +5,7 @@
 // written; a new line goes into them as before. A new table of this kind gets a line here and a function in words.ts.
 export { chromeText } from '../chrome/strings.ts';
 export { headerTitle } from '../chrome/headerTitles.ts';
-export { saidIn, surIn, wordsIn } from '../chrome/said.ts';
+export { addLesson, askedIn, meaningIn, saidIn, surIn, wordsIn } from '../chrome/said.ts';
 export { noteWord, sayTutor } from '../harmonium/tutor/say.ts';
 export { guidedText } from '../harmonium/guidedStrings.ts';
 export { LISTEN_IN_CONTEXT } from '../listen/words.ts';

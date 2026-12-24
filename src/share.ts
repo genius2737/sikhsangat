@@ -3,7 +3,7 @@
 import { Platform, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { tell } from '@/ask';
-import { chromeText } from '@/chrome/strings';
+import { chromeText } from '@/words/words';
 import { reminderLang } from '@/calendar/remindStore';
 
 // The app language, as the notices outside the screens know it (src/calendar/ReminderEngine.tsx keeps it).

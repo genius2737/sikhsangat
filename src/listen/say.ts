@@ -1,6 +1,8 @@
 // Sentences of the listening screens that are made in code (a radio credit, a count, the feedback after singing), turned
 // with the app's own ct(): the English is taken apart here and its fixed part is looked up. The Punjabi and Hindi lines
-// themselves are in ./words.ts. No imports: tested in Node (src/listen/words.test.mjs).
+// themselves are in ./words.ts. Tested in Node (src/listen/words.test.mjs).
+import { localDate } from '../chrome/dates.ts';
+
 export type Tr = (en: string, values?: Record<string, string | number>) => string;
 /** English as written, with {name} holes filled: the default for logic called without the app's ct(). */
 export const sameTr: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
@@ -93,7 +95,7 @@ const trN = (tr: Tr, n: number, one: string, many: string) => tr(n === 1 ? one :
 export const trWeek = (tr: Tr, w: { sessions: number; days: number }) =>
   tr('Last 7 days, all recordings: {sessions} on {days}.', { sessions: trN(tr, w.sessions, '{n} session', '{n} sessions'), days: trN(tr, w.days, '{n} day', '{n} days') });
 export function trEntry(tr: Tr, e: { at: number; kind: 'tune' | 'turns'; lines: number; score: number | null }, locale?: string): string {
-  const when = new Date(e.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const when = localDate(new Date(e.at), locale, { day: 'numeric', month: 'short' });
   const lines = trN(tr, e.lines, '{n} line', '{n} lines');
   if (e.kind === 'turns') return tr('{when}, sang after the ragi: {lines}', { when, lines });
   return e.score == null ? tr('{when}, tune guide: too little heard to say over {lines}', { when, lines })

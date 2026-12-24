@@ -13,6 +13,7 @@ import { LETTER_NAME_HI, VOWEL_NAME_HI, SIGN_NAME_HI } from '../voice/scripts.ts
 import { coachPick } from './coach.ts';
 import { isGurbani } from './sacred.ts';
 import * as L from './logic.ts';
+await (await import('../words/words.ts')).loadWords('pa'); // the Punjabi and Hindi words are a file of their own: a page reads them in before it draws
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };

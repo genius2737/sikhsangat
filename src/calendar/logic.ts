@@ -1,7 +1,7 @@
 // Pure date logic for the Sikh occasions calendar. No React, so it can be tested with plain Node.
 // Dates are "MM-DD" (every year) or "YYYY-MM-DD" (that year only), always in the phone's local time.
 import { AA_GRAPHIC, showOn } from '../theme.ts';
-import { chromeText } from '../chrome/strings.ts';
+import { chromeText } from '../words/words.ts';
 import { localDate, writtenDate } from '../chrome/dates.ts';
 import { MONTHS, MONTHS_HINDI } from '../review/logic.ts';
 

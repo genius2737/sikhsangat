@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { useAppLang } from '@/onboarding/store';
+import { useShownLang } from '@/words/useShownLang';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
 import { cleanPage, filterKey, pageUrl, type KirtanEntry, type KirtanPage, type Lang } from './logic';
@@ -101,5 +102,5 @@ export function useKirtanLang(): [Lang, (l: Lang) => void] {
   const [picked, setLang] = useState<Lang | null>(null);
   useEffect(() => { AsyncStorage.getItem(LANG_KEY).then((v) => { if (v === 'pa' || v === 'en' || v === 'hi') setLang(v); }).catch(() => {}); }, []);
   const set = useCallback((l: Lang) => { setLang(l); AsyncStorage.setItem(LANG_KEY, l).catch(() => {}); }, []);
-  return [picked ?? app, set];
+  return [useShownLang(picked ?? app, true).lang ?? app, set]; // its own chip: the page turns once those words are read in
 }
