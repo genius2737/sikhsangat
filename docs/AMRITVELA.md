@@ -71,7 +71,7 @@ Plain links, each opened on 2026-11-29: YouTube AMRITVELA TRUST LIVE; YouTube **
 
 Under **Recordings** on the screen: links to recordings of Bhai Gurpreet Singh (Rinku Veer Ji), each with the date or event its title gives, its duration where the source gives one, the source site and address. Links only. Starter list `src/data/seed/amritvela_links.json` (`npm run seed:links`, safe to run again), dashboard list **Amritvela Trust: links**, same switch as the screen.
 
-- **Licence note on every row: "Permission pending from Amritvela Trust"** (owner's instruction of 2 Dec 2026). No Library track or Library licence note was added.
+- Licence note on every row: "Amritvela Trust". The owner said on 24 Dec 2026 that the permission is given and that no permission wording is wanted (it read "Permission pending from Amritvela Trust" from 2 Dec 2026).
 - **Open question for the owner:** the section above and the screen's credit line record the trust's permission as *reported* on 29 Nov 2026. This list says *pending*. Neither wording was changed to match the other.
 - Duplicates: a row is left out when its address is already listed (here or in another list), or its name and duration match a row already listed.
 - Players: YouTube, SoundCloud, Spotify and Apple Music addresses use the official embeds (`backend/mediaresolve.js`). SikhNet, JioSaavn, Deezer and Amazon pages say **Read the page here**.

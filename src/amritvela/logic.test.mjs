@@ -8,6 +8,7 @@ import {
   SOUNDCLOUD_PROFILE, SOUNDCLOUD_USER_ID, SOUNDCLOUD_WIDGET_URL, SOUNDCLOUD_API_URL, SOUND_TEXT, OUTSIDE_LINKS,
   soundcloudHtml, readSoundMessage, nextSoundMode, isSoundPlayerAddress, readWidgetMessage, widgetListen, isSoundCloudFrame, SC_ORIGIN,
 } from './logic.ts';
+import { TEXT as LINKS } from '../officiallinks/logic.ts';
 import { cleanLocal, filterLocal, listenItem as localItem, audioUrl as localUrl, LOCAL_TEXT } from './local.ts';
 
 let n = 0;
@@ -60,7 +61,8 @@ test('More from the trust: https only, each with an official player inside the a
   assert.ok(OUTSIDE_LINKS.some((l) => l.url.startsWith('https://music.apple.com/') && l.url.endsWith('/1731451338')));
   assert.ok(OUTSIDE_LINKS.every((l) => embedFor(l.url)), 'every row plays in its official player');
   assert.ok(!OUTSIDE_LINKS.some((l) => /discover\/sets/.test(l.url)), 'the automatic station has no player, so it is not listed');
-  assert.match(SOUND_TEXT.credit, /permission/);
+  // The owner has the trust's permission and wants no wording about it (24 Dec 2026).
+  for (const w of [...Object.values(SOUND_TEXT), ...Object.values(TEXT), LINKS.amritvelaIntro]) assert.doesNotMatch(w, /permission/i);
   const screen = read('../../app/amritvela.tsx');
   assert.match(screen, /OUTSIDE_LINKS\.map\(linkRow\)/);
   assert.match(screen, /minHeight: 44/);
@@ -331,7 +333,7 @@ test('local recordings: the Trust credit, the player item, search and the fallba
   const [a] = cleanLocal({ tracks: [{ file: 'a b.mp3', title: 'Sukhmani', artist: '', date: '2026', durationSec: 125 }] });
   const it = localItem('https://x.test', a);
   assert.equal(it.url, 'https://x.test/api/amritvela/audio/a%20b.mp3');
-  assert.equal(it.credit, 'Recording by Amritvela Trust, shared with their permission.');
+  assert.equal(it.credit, 'Recording by Amritvela Trust.');
   assert.equal(localItem('', a), null);
   assert.equal(localUrl('', 'a.mp3'), '');
   assert.equal(filterLocal([a], 'sukh').length, 1);

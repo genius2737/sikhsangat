@@ -1,6 +1,6 @@
 // Amritvela Trust (feat_amritvela): watch the trust's own YouTube channel, AMRITVELA TRUST LIVE
 // (https://youtube.com/@amritvelatrustlive), inside Sangat Saathi, through YouTube's official embedded
-// player only. The owner is obtaining Amritvela Trust's permission (see docs/AUDIT-FOLLOWUP.md).
+// player only. The owner has Amritvela Trust's permission and wants no wording about it on the screens (24 Dec 2026).
 // We copy no text, photos, logo, video or audio from Amritvela, YouTube or the Play Store, and use no
 // stream address: YouTube's own player plays the video. Nothing is scraped, downloaded, stored or
 // proxied. Nothing loads until the person taps Watch, and nothing plays until they press YouTube's own
@@ -238,8 +238,7 @@ export const SOUND_TEXT = {
   loading: 'Loading the SoundCloud player',
   failed: 'The SoundCloud player could not be shown here',
   failedDetail: 'Check the connection and try again.',
-  credit: 'Audio plays from SoundCloud, from the Amritvela Trust account. Shown with the trust’s permission.',
-  reported: '(Permission reported by the app owner, 29 Nov 2026.)', // shown with ?debug=1 only
+  credit: 'Audio plays from SoundCloud, from the Amritvela Trust account.',
 } as const;
 
 // The small page that holds SoundCloud's official widget and uses its Widget API only to hear READY or ERROR.

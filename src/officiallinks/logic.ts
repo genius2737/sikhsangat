@@ -60,7 +60,7 @@ export const TEXT = {
   kirtanHeading: 'Official collections',
   paathHeading: 'Official paath pages',
   amritvelaHeading: 'Recordings',
-  amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Permission for these recordings from Amritvela Trust is pending. Nothing is copied to this app.',
+  amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app.',
 } as const;
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
