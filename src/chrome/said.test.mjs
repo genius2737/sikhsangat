@@ -17,6 +17,15 @@ import { CONFUSIONS } from '../data/confusions.ts';
 import * as L from '../learn/logic.ts';
 import * as A from '../learn/adapt.ts';
 import * as C from '../learn/coach.ts';
+import * as KIRAT from '../kirat/logic.ts';
+import * as AFF from '../affirmations/strings.ts';
+import * as HT from '../harmonium/tutor/teacher.ts';
+import * as HC from '../harmonium/coach.ts';
+import * as HL from '../harmonium/logic.ts';
+import * as SH from '../harmonium/shabads.ts';
+import { LEVELS as TUTOR_LEVELS } from '../harmonium/tutor/lessons.ts';
+import { COURSE as HARM_COURSE } from '../harmonium/course.ts';
+import { sayTutor } from '../harmonium/tutor/say.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -115,6 +124,88 @@ test('the coach after a miss', () => {
   }
   const state = { v: 1, miss: Object.fromEntries(['L:ਸ', 'V:kanna', 'V:mukta', 'S:tippi'].map((k) => [k, { n: 1, last: '2026-12-24' }])) };
   for (const q of C.practiceRound(state, cd, x, rand(3))) turned(q.prompt.text, 'practice');
+});
+
+// ---------- Kirat, Positive affirmations, Learn Harmonium ----------
+const english = (s) => /[A-Za-z]{2}/.test(s.replace(/BaniDB|WhatsApp|YouTube|Vimeo|JPEG|PNG|WebP|MB|Refresh lists|https?:\S+|\S+@\S+/g, ''));
+const inBoth = (make, where) => { for (const lang of ['pa', 'hi']) { const out = make(lang); if (english(out)) left.add(`${lang} (${where}): ${out}`); } };
+// Every word of a screen's table, sentence makers too (called with numbers).
+function table(words, where, skip = []) {
+  for (const lang of ['pa', 'hi']) {
+    const walk = (v, k) => {
+      if (skip.includes(k)) return;
+      if (typeof v === 'string') { if (english(v)) left.add(`${lang} (${where} ${k}): ${v}`); }
+      else if (typeof v === 'function') walk(v(3, 5), k);
+      else if (v && typeof v === 'object') for (const [x, y] of Object.entries(v)) walk(y, x);
+    };
+    walk(wordsIn(lang, words), 'table');
+  }
+}
+
+test('Kirat: every word, list, message of the form and shared post', () => {
+  table(KIRAT.TEXT, 'Kirat', ['otherUse']); // Use "..." goes through ct() in Picker.tsx
+  for (const list of [KIRAT.TABS, KIRAT.TYPES, KIRAT.CATEGORIES, KIRAT.SEVA_CATEGORIES, KIRAT.REASONS]) for (const x of list) for (const s of [x.label, x.pick]) if (s) inBoth((l) => saidIn(l, s), 'Kirat list');
+  for (const type of ['', 'hiring', 'other', 'satsang', 'ardas-request', 'seva-offer']) for (const id of [1, 2, 4]) {
+    const long = 'ਕ'.repeat(id === 4 ? 2000 : id);
+    for (const over of [{}, { title: long }, { title: 'ਕੰਮ ਦੀ', description: long }, { title: 'ਕੰਮ ਦੀ', description: 'ਕੰਮ ਦੀ ਲੋੜ ਹੈ ਜੀ', firstName: long, venue: long, category: 'other', customCategory: long, customType: long },
+      { title: 'ਕੰਮ ਦੀ', description: 'ਕੰਮ ਦੀ ਲੋੜ ਹੈ ਜੀ', firstName: 'ਕੌਰ', venue: 'ਹਾਲ ਜੀ', startsOn: '2027-01-15', category: 'food', customType: 'ਗੱਡੀ', city: long, country: long },
+      { title: 'ਕੰਮ ਦੀ', description: 'ਕੰਮ ਦੀ ਲੋੜ ਹੈ ਜੀ', firstName: 'ਕੌਰ', venue: 'ਹਾਲ ਜੀ', startsOn: '2027-01-15', category: 'other', customType: 'ਗੱਡੀ', city: 'ਸ਼ਹਿਰ', country: 'ਦੇਸ਼', phone: long, whatsapp: id === 1 ? '' : '12', email: id === 2 ? '' : 'x' }]) {
+      const e = KIRAT.draftError({ ...KIRAT.emptyDraft(type), ...over }, Date.UTC(2027, 0, 1));
+      if (e) inBoth((l) => saidIn(l, e.msg), `Kirat form ${e.field}`);
+    }
+  }
+  for (const s of [KIRAT.ownNameProblem(''), KIRAT.ownNameProblem('a'), KIRAT.ownNameProblem('x'.repeat(99)), KIRAT.ownNameProblem('+1 604 555 0123'), KIRAT.photoFailText(429)]) inBoth((l) => saidIn(l, s), 'Kirat');
+  const w = (lang) => ({ lang, say: (s) => saidIn(lang, s) });
+  const post = { ...KIRAT.emptyDraft('satsang'), id: 'a', title: 'ਸਤਸੰਗ', description: 'ਜੀ', venue: 'ਹਾਲ', startsOn: '2027-01-15', startTime: '18:30', phone: '1', whatsapp: '2', email: '3', videoUrl: 'https://vimeo.com/123456', postedAt: 1, expiresAt: Date.now() + 9e8 };
+  for (const type of ['satsang', 'hiring', 'ardas-request']) inBoth((l) => KIRAT.shareMessage({ ...post, type, category: 'food', anonymous: true }, w(l)) + KIRAT.whenText({ ...post, type }, undefined, w(l)), 'Kirat post');
+  // What the author wrote is never turned, even where it is a word the app knows.
+  assert.equal(KIRAT.kindLabel({ type: 'service', customType: 'Seva' }, (s) => saidIn('pa', s)), 'Seva');
+  // In English nothing changes.
+  assert.equal(KIRAT.satsangWhen(post), '15 January 2027, 18:30');
+});
+
+test('Positive affirmations: every word of the screens', () => {
+  const { sleepLeft, copyName, ...S } = AFF.S; // copyName: in Punjabi and Hindi the name is ct('My words: {theme}')
+  table({ S, THEMES: AFF.THEME_TEXT, MODES: AFF.MODE_TEXT, VOICES: AFF.VOICE_TEXT, SCHEMES: AFF.SCHEME_TEXT }, 'affirmations');
+  inBoth((l) => saidIn(l, sleepLeft('4:30')), 'affirmations');
+  assert.ok(copyName);
+});
+
+test('Learn Harmonium: the coach, the hints, the scores and the teacher guide', () => {
+  // The same order as src/harmonium/useSay.ts.
+  const say = (l, s) => { const a = sayTutor(l, s); return a !== s ? a : saidIn(l, s, 'harm'); };
+  const chk = (s) => inBoth((l) => say(l, s), 'harmonium');
+  const best = (passed, accuracy, speed, tries) => ({ passed, accuracy, speed, tries });
+  const plan = (p, m) => { const q = HT.nextPlan(p, m); [q.title, q.what, q.why, ...q.how].forEach(chk); };
+  for (const mem of [HT.EMPTY_MEMORY, { v: 1, last: 'level', lastLevel: 'T3', rounds: 2 }, { v: 1, last: 'practice', lastLevel: 'T3', rounds: 2 }]) {
+    for (const h of [8, 14, 20]) for (let r = 1; r <= 15; r++) for (const notes of [{}, { 12: 1, 14: 2, 17: 4 }]) for (const b of [null, best(false, 60, 5, 1), best(false, 95, 5, 5), best(false, 95, 60, 1), best(true, 95, 60, 1)]) {
+      const done = {};
+      for (let i = 1; i < r; i++) done[`T${i}`] = best(true, 90, 30, 2);
+      if (b) done[`T${r}`] = b;
+      const p = { v: 1, reached: r, best: done, weak: { v: 1, notes, steps: {} } };
+      chk(HT.greet(p, mem, h));
+      plan(p, { ...mem, lastLevel: mem.last === 'level' ? `T${r}` : mem.lastLevel });
+      chk(HT.levelReason(TUTOR_LEVELS[r - 1], b ?? undefined));
+    }
+  }
+  const weaks = [[], [{ key: 12, name: 'Sa', wrong: 1, why: 'missed' }], [{ key: 12, name: 'Sa', wrong: 2, why: 'missed' }, { key: 14, name: 'Re', wrong: 0, why: 'slow' }, { key: 13, name: 'komal Re', wrong: 5, why: 'missed' }, { key: 16, name: 'Ga', wrong: 0, why: 'slow' }], [{ key: 16, name: 'Ga', wrong: 0, why: 'slow' }]];
+  for (const level of TUTOR_LEVELS) for (const practice of [true, false]) for (const accuracy of [40, 100]) for (const speed of [3, 99]) for (const onTime of [null, 0.2, 1]) for (const before of [undefined, best(false, 30, 2, 1), best(true, 99, 2, 1)]) for (const weak of weaks) for (const notes of [1, 8]) {
+    const f = HT.roundFeedback({ level, practice, r: { notes, slips: weak.length, accuracy, speed, onTime, weak }, verdict: practice ? null : { passed: accuracy > 90, words: [] }, before, weakBefore: 1 });
+    [f.headline, ...f.good, ...f.work].forEach(chk);
+  }
+  chk('Your teacher guide: this round is Sa, komal Re, the notes your saved marks show you miss most.');
+  for (let a = 0; a < 36; a++) for (let b = 0; b < 36; b++) { chk(HC.wrongKeyHint(a, b)); chk(HL.keyHint(a, b)); chk(HC.tutorLine(a, b).say); chk(HC.missLabel(a, (b % 4) + 1)); }
+  chk(HC.tutorLine(0, null).say); chk(HC.tutorLine(null, null).say);
+  for (let k = 0; k < 36; k++) for (let c = -700; c < 700; c += 35) chk(HC.judgePitch(HC.hzOfKey(k, 0) * 2 ** (c / 1200), k, 0).words);
+  for (const notes of [0, 1, 5]) for (const slips of [0, 1, 7]) { chk(HC.harmoniumScore(notes, slips).words); chk(HC.finishWords(slips)); }
+  for (const st of HARM_COURSE) {
+    for (const want of HL.targetsOf(st)) for (const got of st.tryIt.kind === 'parts' ? ['keys', 'bellows', 'drone', 'stops'] : [12, 'clap', 'wave', 'tap']) if (typeof want === typeof got) chk(HL.slipHint({ ...st, hints: [] }, want, got, 1));
+    HL.counts(st).forEach((c) => chk(HL.countLabel(c)));
+  }
+  Object.values(HL.STEADY_HINT).forEach(chk);
+  chk(HL.releasedEarly(HL.START_TUTOR, 3).hint);
+  for (const age of ['adults', 'seniors', 'little']) for (const m of [{ slips: 0, done: true, timed: 0, onTime: 0 }, { slips: 2, done: true, timed: 9, onTime: 1 }]) chk(HL.pieceMessage(age, { ...HL.START_MATCH, ...m }, []));
+  for (const l of [{ checked: true, checkedBy: 'ਜੀ', checkedOn: '2026-12-24' }, { checked: true, checkedBy: 'ਜੀ' }, { edited: true }, {}]) chk(SH.checkNote(l));
 });
 
 test('nothing of these stays in English', () => assert.deepEqual([...left].slice(0, 40), []));

@@ -6,6 +6,7 @@
 import type { Lang } from '@/onboarding/logic';
 import { CHROME_TEXT } from './strings.ts';
 import { PAGE_GROUPS, SAID_ALSO } from './pageStrings.ts';
+import { noteWord, OCTAVE_WORDS } from '../harmonium/tutor/say.ts';
 
 // Holes whose words are themselves the app's own words (a level's name, "first" or "next") are looked up too.
 const OWN_WORDS = new Set(['tier', 'title', 'game', 'when', 'where', 'label', 'about', 'sound', 'kind', 'part', 'what', 'lines', 'also']);
@@ -15,7 +16,20 @@ const NUMBERS = new Set(['n', 'm', 'total', 'right', 'open', 'done', 'percent', 
 // Holes that always hold Gurmukhi (a letter, a word or a line to read). They are never changed.
 const GURMUKHI = new Set(['letter', 'word', 'sentence', 'other']);
 
-export type Part = 'learn';
+// Holes that hold sargam notes, one ("komal Re") or several ("Sa (missed twice), Re and Ga"), or an octave ("middle").
+const SUR = '(?:(?:low|high|top) )?(?:komal |tivra )?(?:Sa|Re|Ga|Ma|Pa|Dha|Ni)';
+const SUR_MISSED = `${SUR}(?: \\(missed (?:once|twice|\\d+ times)\\))?`;
+const HARMONIUM: Record<string, string> = { sur: `(${SUR})`, surs: `(${SUR_MISSED}(?:, ${SUR_MISSED})*(?: and ${SUR_MISSED})?)`, oct: '(low|middle|high|top)', counts: '(\\d(?:, \\d)*)' };
+const MISSED = { pa: (n: string) => ` (${n} ਵਾਰ ਖੁੰਝਿਆ)`, hi: (n: string) => ` (${n} बार छूटा)` };
+/** Sargam note names in the letters of `lang`: "komal Re and high Sa". */
+export function surIn(lang: Lang, names: string): string {
+  if (lang === 'en') return names;
+  return names.replace(/\(missed (once|twice|(\d+) times)\)/g, (_, w, n) => MISSED[lang](w === 'once' ? '1' : w === 'twice' ? '2' : n).trim())
+    .replace(/(?:(low|high|top) )?((?:komal |tivra )?\b(?:Sa|Re|Ga|Ma|Pa|Dha|Ni)\b)/g, (_, o, n) => noteWord(lang, n) + (o ? ` (${OCTAVE_WORDS[o][lang]})` : ''))
+    .replace(/ and /g, lang === 'pa' ? ' ਅਤੇ ' : ' और ');
+}
+
+export type Part = 'learn' | 'harm';
 // Lines with no words of their own, only the order and the marks. What stands in them must have a line in the table.
 const SHAPES: Record<string, string> = { '{game}, {label}': '{game}, {label}', '{name}: {sound}': '{name}: {sound}', '{tier}: {about}.': '{tier}: {about}।' };
 type Line = { en: string; re: RegExp; holes: string[]; fixed: number; bare: boolean; only?: Part };
@@ -29,7 +43,7 @@ function compile(en: string, only?: Part): Line {
     if (!m) { re += esc(bit); fixed += bit.length; continue; }
     holes.push(m[1]);
     // A hole never runs over the end of a sentence, so two sentences are not taken for one. In quotes it may.
-    re += re.endsWith('"') ? '([^\\n]+?)' : NUMBERS.has(m[1]) ? '([\\d.,:/+-]*\\d)' : GURMUKHI.has(m[1]) ? '(?=[^A-Za-z]*[\\u0A00-\\u0A7F◌])([^A-Za-z\\n]+?)' : '((?:(?![.!?।]\\s+[^\\s(])[^\\n])+?)';
+    re += re.endsWith('"') ? '([^\\n]+?)' : NUMBERS.has(m[1]) ? '([\\d.,:/+-]*\\d)' : HARMONIUM[m[1]] ?? (GURMUKHI.has(m[1]) ? '(?=[^A-Za-z]*[\\u0A00-\\u0A7F◌])([^A-Za-z\\n]+?)' : '((?:(?![.!?।]\\s+[^\\s(])[^\\n])+?)');
   }
   return { en, re: new RegExp('^' + re + '$'), holes, fixed, bare: Object.hasOwn(SHAPES, en), only };
 }
@@ -54,6 +68,8 @@ function one(lang: 'pa' | 'hi', s: string, part?: Part, deep = 0): string | null
     const v: Record<string, string> = {};
     let missed = false;
     l.holes.forEach((h, i) => {
+      if (h === 'oct') { v[h] = OCTAVE_WORDS[m[i + 1]][lang]; return; }
+      if (h in HARMONIUM) { v[h] = surIn(lang, m[i + 1]); return; }
       const own = deep < 3 && OWN_WORDS.has(h) ? one(lang, m[i + 1], part, deep + 1) : null;
       if (own == null && OWN_WORDS.has(h)) missed = true;
       v[h] = own ?? m[i + 1];
