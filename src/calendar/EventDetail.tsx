@@ -24,7 +24,7 @@ export function VerifyNote({ compact }: { compact?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name="alert-circle-outline" size={14} color={t.icon} />
-      <Text style={[typo('small', ct(compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.')), { color: t.sub }]}>{ct(compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.')}</Text>
+      <Text style={[typo('small', ct(compact ? 'Date to be confirmed' : 'Starter date, not yet verified. Please check it with your Gurdwara.')), { color: t.sub }]}>{ct(compact ? 'Date to be confirmed' : 'Starter date, not yet verified. Please check it with your Gurdwara.')}</Text>
     </View>
   );
 }

@@ -158,7 +158,7 @@ function Guru() {
             const e = d.event;
             const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang);
             const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now), ct)}`;
-            const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be verified');
+            const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be confirmed');
             return (
               <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
                 onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>

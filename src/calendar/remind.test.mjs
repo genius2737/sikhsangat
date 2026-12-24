@@ -114,4 +114,55 @@ test('the device time zone key changes with the zone, not with the season', () =
   assert.notEqual(R.scheduleKey(new Date(2026, 0, 10), 'denied'), k);
   assert.notEqual(R.scheduleKey(new Date(2026, 0, 10), 'granted', 'Europe/London'), R.scheduleKey(new Date(2026, 0, 10), 'granted', 'Asia/Kolkata'));
 });
+// H12 (24 December 2026): the list offers coming days only, with their year; "Repeat every year" is kept.
+const { toEvents } = await import('./logic.ts');
+const { readFileSync } = await import('node:fs');
+const seedEvents = toEvents(JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8')));
+const dec24 = new Date(2026, 11, 24, 10);
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+test('the days offered are all ahead, soonest first, and each can be scheduled for a future moment', () => {
+  const c = R.reminderChoices(seedEvents, dec24);
+  assert.equal(c.length, R.MAX_CHOICES);
+  assert.equal(c[0].event.id, 'c26-chhote-sahibzade');
+  assert.ok(c.every((x, i) => x.date >= new Date(2026, 11, 24) && (!i || x.date >= c[i - 1].date)));
+  for (const x of c) {
+    const made = R.build(R.draftForEvent(x.event, dec24), dec24, 'c1');
+    assert.ok(made.reminder, x.event.id);
+    const [f] = R.nextFires(made.reminder, dec24, 1);
+    assert.ok(f.at > dec24 && ymd(f.date) === x.event.date, x.event.id);
+  }
+  assert.ok(R.reminderChoices(seedEvents, dec24, 'puranmashi').every((x) => x.date.getFullYear() === 2027), 'Puranmashi of 3 January 2026 is not offered');
+});
+const yearlyOf = (id) => {
+  const e = seedEvents.find((x) => x.id === id);
+  const { reminder } = R.build({ ...R.draftForEvent(e, dec24), yearly: true }, dec24, 'y1');
+  return R.refresh([reminder], seedEvents)[0];
+};
+test('"Repeat every year" on a calendar day stays yearly after the calendar is read again, and after a restart', () => {
+  const r = yearlyOf('c26-chhote-sahibzade');
+  assert.equal(r.year, null, 'the choice is not undone');
+  const again = R.refresh(R.cleanList(JSON.parse(JSON.stringify([r]))), seedEvents)[0];
+  assert.deepEqual(again, r);
+  assert.deepEqual(R.nextFires(again, dec24, 3).map((f) => ymd(f.date)), ['2026-12-26', '2027-12-26', '2028-12-26'], 'a Nanakshahi day goes on past the calendar');
+});
+test('a moon day rings only on the dates the calendar has: no date is made up', () => {
+  const r = yearlyOf('c27-masya-10'); // 7 January 2027, and again 27 December 2027
+  assert.deepEqual(R.nextFires(r, dec24, 5).map((f) => ymd(f.date)), ['2027-01-07', '2027-12-27']);
+  assert.equal(r.moves, true);
+  // Next year's rows arrive: the reminder has them without being touched.
+  const more = [...seedEvents, { ...seedEvents.find((x) => x.id === 'c27-masya-10'), id: 'c28-masya-10', date: '2028-12-16', year: 2028, month: 12, day: 16 }];
+  assert.deepEqual(R.nextFires(R.refresh([r], more)[0], dec24, 5).map((f) => ymd(f.date)).at(-1), '2028-12-16');
+});
+test('the old row gone from the calendar: a yearly reminder goes on with the day\'s other rows; a one-year one keeps its date', () => {
+  const r = yearlyOf('c26-chhote-sahibzade');
+  const only27 = seedEvents.filter((e) => e.year === 2027);
+  assert.equal(ymd(R.nextFires(R.refresh([r], only27)[0], new Date(2027, 5, 1), 1)[0].date), '2027-12-26');
+  const once = R.build(R.draftForEvent(seedEvents.find((x) => x.id === 'c27-g10-prakash')), dec24, 'o1').reminder;
+  assert.equal(R.refresh([once], seedEvents)[0].year, 2027);
+});
+test('editing a yearly calendar reminder: switched to once, it keeps the next year it falls in', () => {
+  const d = R.draftOf(yearlyOf('c27-g10-prakash'), dec24);
+  assert.deepEqual([d.date, d.yearly], ['2027-01-05', true]);
+  assert.equal(R.build({ ...d, yearly: false }, dec24, 'z').reminder.year, 2027);
+});
 console.log(`reminders logic: ${n} tests passed`);

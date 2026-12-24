@@ -1,7 +1,7 @@
 // Tests for src/calendar/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addMonths, CATEGORIES, countdown, daysUntil, FILTERS, filterEvents, nextEvents, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
+import { yearAdded, addMonths, CATEGORIES, countdown, daysUntil, FILTERS, filterEvents, nextEvents, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
 import { nanakshahi, nanakshahiSpan } from './nanakshahi.ts';
 
 const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
@@ -202,4 +202,16 @@ console.log(`${n} calendar tests passed`);
     assert.ok(calls.length > 0 && calls.every((c) => /lang|useChromeLang\(/.test(c)), `${f}: a date that stays English: ${calls.filter((c) => !/lang|Lang/.test(c))}`);
   }
   console.log('ok  : calendar dates and event names follow the app language');
+}
+{
+  // L9: a year the calendar has no dates for says so.
+  const seed = toEvents(JSON.parse((await import('node:fs')).readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8')));
+  assert.equal(yearAdded(seed, 2026), true);
+  assert.equal(yearAdded(seed, 2027), true);
+  assert.equal(yearAdded(seed, 2028), false);
+  assert.equal(yearAdded([...seed, ...toEvents([{ id: 'x', title: 'Every year', date: '04-14' }])], 2028), false, 'one yearly day is not a year of dates');
+  assert.equal(yearAdded(toEvents([{ id: 'x', title: 'Every year', date: '04-14' }]), 2028), true);
+  const screen = (await import('node:fs')).readFileSync(new URL('../../app/calendar.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /noYear \? <View accessibilityLiveRegion="polite"><P muted>\{ct\('Dates for this year are not added yet\.'\)\}/);
+  console.log('ok  : a year without dates says so');
 }

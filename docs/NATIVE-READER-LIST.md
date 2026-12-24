@@ -500,6 +500,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Yesterday | ਬੀਤਿਆ ਕੱਲ੍ਹ | बीता कल |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | in {n} days | {n} ਦਿਨਾਂ ਵਿੱਚ | {n} दिनों में |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | {n} days ago | {n} ਦਿਨ ਪਹਿਲਾਂ | {n} दिन पहले |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Date to be confirmed | ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ | तारीख़ की पुष्टि बाकी |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Dates for this year are not added yet. | ਇਸ ਸਾਲ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਅਜੇ ਨਹੀਂ ਪਾਈਆਂ ਗਈਆਂ। | इस साल की तारीख़ें अभी नहीं जोड़ी गई हैं। |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Date to be verified | ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ | तारीख़ की पुष्टि बाकी |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Starter date, not yet verified. Please check it with your Gurdwara. | ਮੁੱਢਲੀ ਤਾਰੀਖ਼, ਅਜੇ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ। ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪਤਾ ਕਰੋ। | शुरुआती तारीख़, अभी पुष्टि नहीं हुई। अपने गुरुद्वारे से पूछ लें। |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Now playing | ਹੁਣ ਚੱਲ ਰਿਹਾ | अभी चल रहा |
@@ -1645,7 +1647,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/guru/[id].tsx | Key teachings | ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ | मुख्य शिक्षाएँ |
 | app/guru/[id].tsx | Related sakhis | ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ | संबंधित साखियाँ |
 | app/guru/[id].tsx | , day to be confirmed with your Gurdwara | , ਦਿਨ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੱਕਾ ਕਰੋ | , दिन अपने गुरुद्वारे से पक्का करें |
-| app/guru/[id].tsx | , date to be verified | , ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ | , तारीख़ की पुष्टि बाकी |
+| app/guru/[id].tsx | , date to be confirmed | , ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ | , तारीख़ की पुष्टि बाकी |
 | app/guru/[id].tsx | Open this day in the Calendar | ਇਸ ਦਿਨ ਨੂੰ ਕੈਲੰਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ | इस दिन को कैलेंडर में खोलें |
 | app/guru/[id].tsx | Open its history | ਇਸ ਦਾ ਇਤਿਹਾਸ ਖੋਲ੍ਹੋ | इसका इतिहास खोलें |
 | app/sakhis.tsx | {n} stories from Sikh history, told simply. | ਸਿੱਖ ਇਤਿਹਾਸ ਦੀਆਂ {n} ਕਹਾਣੀਆਂ, ਸਰਲ ਢੰਗ ਨਾਲ ਸੁਣਾਈਆਂ ਗਈਆਂ। | सिख इतिहास की {n} कहानियाँ, सरल ढंग से सुनाई गईं। |
@@ -1799,7 +1801,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:503 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:511 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (243)
+## B. English written straight into a screen, with no Punjabi or Hindi (242)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -1941,7 +1943,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (104)
+### Other screens (103)
 
 | Where | Kind | English |
 |---|---|---|
@@ -2020,7 +2022,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:50 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
-| src/calendar/RemindersPanel.tsx:123 | accessibilityLabel | ${eventTitle(e, lang)}, ${ct(e.category)} |
 | src/content.tsx:176 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:36 | text | Choice |
@@ -2046,7 +2047,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:127 | title | ${words('videos', lang)} · ${videos.length} |
 | src/pageaudio/Recordings.tsx:159 | title | ${words('more', lang)} · ${a.folders.length} |
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
-| src/search/SectionResults.tsx:69 | text | Promise |
+| src/search/SectionResults.tsx:70 | text | Promise |
 | src/store.tsx:27 | text | Partial |
 | src/ui.tsx:197 | accessibilityLabel | Loading |
 

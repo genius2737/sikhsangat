@@ -612,7 +612,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Key teachings': { pa: 'ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ', hi: 'मुख्य शिक्षाएँ' },
     'Related sakhis': { pa: 'ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ', hi: 'संबंधित साखियाँ' },
     ', day to be confirmed with your Gurdwara': { pa: ', ਦਿਨ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੱਕਾ ਕਰੋ', hi: ', दिन अपने गुरुद्वारे से पक्का करें' },
-    ', date to be verified': { pa: ', ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ', hi: ', तारीख़ की पुष्टि बाकी' },
+    ', date to be confirmed': { pa: ', ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ', hi: ', तारीख़ की पुष्टि बाकी' },
     'Open this day in the Calendar': { pa: 'ਇਸ ਦਿਨ ਨੂੰ ਕੈਲੰਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ', hi: 'इस दिन को कैलेंडर में खोलें' },
     'Open its history': { pa: 'ਇਸ ਦਾ ਇਤਿਹਾਸ ਖੋਲ੍ਹੋ', hi: 'इसका इतिहास खोलें' },
   },

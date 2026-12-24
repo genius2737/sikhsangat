@@ -36,6 +36,8 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Yesterday': { pa: 'ਬੀਤਿਆ ਕੱਲ੍ਹ', hi: 'बीता कल' },
       'in {n} days': { pa: '{n} ਦਿਨਾਂ ਵਿੱਚ', hi: '{n} दिनों में' },
       '{n} days ago': { pa: '{n} ਦਿਨ ਪਹਿਲਾਂ', hi: '{n} दिन पहले' },
+      'Date to be confirmed': { pa: 'ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ', hi: 'तारीख़ की पुष्टि बाकी' },
+      'Dates for this year are not added yet.': { pa: 'ਇਸ ਸਾਲ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਅਜੇ ਨਹੀਂ ਪਾਈਆਂ ਗਈਆਂ।', hi: 'इस साल की तारीख़ें अभी नहीं जोड़ी गई हैं।' },
       'Date to be verified': { pa: 'ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ', hi: 'तारीख़ की पुष्टि बाकी' },
       'Starter date, not yet verified. Please check it with your Gurdwara.': { pa: 'ਮੁੱਢਲੀ ਤਾਰੀਖ਼, ਅਜੇ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ। ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪਤਾ ਕਰੋ।', hi: 'शुरुआती तारीख़, अभी पुष्टि नहीं हुई। अपने गुरुद्वारे से पूछ लें।' },
       'Now playing': { pa: 'ਹੁਣ ਚੱਲ ਰਿਹਾ', hi: 'अभी चल रहा' },
