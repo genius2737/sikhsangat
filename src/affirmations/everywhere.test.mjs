@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   CAPS, DEFAULT_PREFS, SCREEN_GROUPS, SPEEDS, cleanPrefs, cleanRows, clampFade, clampGap, clampOpacity, createLimiter,
-  groupOf, isReaderPath, mayRun, mayShowHere, opacityAt, pickLine, placeFor, planFor, WORD_COLOUR, statusOf, STATUS_TEXT,
+  groupOf, mayRun, mayShowHere, opacityAt, pickLine, placeFor, planFor, WORD_COLOUR, statusOf, STATUS_TEXT,
 } from './everywhere.ts';
 import { TEXT } from './everywhereText.ts';
 
@@ -57,7 +57,6 @@ test('the limiter never allows more than 2 in a second or two within 500 ms', ()
 });
 test('off by default: nothing runs until switched on and the notice is accepted', () => {
   assert.equal(DEFAULT_PREFS.on, false);
-  assert.equal(DEFAULT_PREFS.overReader, false);
   assert.equal(DEFAULT_PREFS.noticeAccepted, false);
   assert.equal(mayRun(true, DEFAULT_PREFS), false);
   assert.equal(mayRun(true, { ...DEFAULT_PREFS, on: true }), false, 'notice not accepted');
@@ -71,24 +70,20 @@ test('feature switch is off in the app defaults and not in the backend MVP list'
   assert.ok(!/MVP_ON = \[[^\]]*feat_affirm_everywhere/s.test(srv));
   assert.match(srv, /key: 'feat_affirm_everywhere'/);
 });
-test('never over Gurbani reading, audio, or a text box unless the sub-switch is on', () => {
+test('never over Gurbani, audio, or a text box, and no choice changes that (the page lists: ./pages.test.mjs)', () => {
   const p = { ...DEFAULT_PREFS, on: true, noticeAccepted: true };
-  for (const path of ['/sggs', '/hukamnama', '/nitnem', '/simran', '/sehaj-paath', '/granths/read', '/paath/bani', '/bani/1', '/pothi/shabad', '/library/karaoke', '/kirtan-karaoke']) {
-    assert.equal(isReaderPath(path), true, path);
+  for (const path of ['/', '/sggs', '/hukamnama', '/nitnem', '/simran', '/sehaj-paath', '/granths/read', '/paath/bani', '/bani/1', '/pothi/shabad', '/library/karaoke', '/kirtan-karaoke'])
     assert.equal(mayShowHere(p, { path, typing: false, playing: false }), false, path);
-  }
-  assert.equal(mayShowHere(p, { path: '/', typing: false, playing: false }), true);
-  assert.equal(mayShowHere(p, { path: '/', typing: true, playing: false }), false, 'text box');
-  assert.equal(mayShowHere(p, { path: '/', typing: false, playing: true }), false, 'audio playing');
-  const over = { ...p, overReader: true };
-  assert.equal(mayShowHere(over, { path: '/sggs', typing: false, playing: true }), true);
-  assert.equal(mayShowHere(over, { path: '/sggs', typing: true, playing: false }), false, 'a text box is never covered');
+  assert.equal(mayShowHere(p, { path: '/more', typing: false, playing: false }), true);
+  assert.equal(mayShowHere(p, { path: '/more', typing: true, playing: false }), false, 'text box');
+  assert.equal(mayShowHere(p, { path: '/more', typing: false, playing: true }), false, 'audio playing');
+  assert.ok(!/overReader|TEXT\.over\b/.test(fs.readFileSync('app/affirmations/background.tsx', 'utf8')), 'the switch "also over reading" is gone (M46)');
 });
 test('per-screen exclusion', () => {
-  const p = { ...DEFAULT_PREFS, excluded: ['learn'] };
-  assert.equal(groupOf('/learn/index'), 'learn');
-  assert.equal(mayShowHere(p, { path: '/learn/level', typing: false, playing: false }), false);
-  assert.equal(mayShowHere(p, { path: '/', typing: false, playing: false }), true);
+  const p = { ...DEFAULT_PREFS, excluded: ['more'] };
+  assert.equal(groupOf('/kirat/mine'), 'other');
+  assert.equal(mayShowHere(p, { path: '/more', typing: false, playing: false }), false);
+  assert.equal(mayShowHere(p, { path: '/calendar', typing: false, playing: false }), true);
   for (const g of SCREEN_GROUPS) assert.ok(TEXT.groups[g].en && TEXT.groups[g].pa && TEXT.groups[g].hi);
 });
 test('only the owner\'s lines: Gurbani, hidden, empty and repeated rows are dropped; long lines cut', () => {
@@ -113,9 +108,9 @@ test('pickLine avoids repeating when there is a choice and handles empty', () =>
 test('saved prefs are cleaned: junk cannot switch things on', () => {
   assert.deepEqual(cleanPrefs('not json'), DEFAULT_PREFS);
   assert.deepEqual(cleanPrefs(null), DEFAULT_PREFS);
-  const c = cleanPrefs({ on: 'yes', speed: 'warp', excluded: ['learn', 'x', 3], overReader: 1, noticeAccepted: 'true' });
-  assert.equal(c.on, false); assert.equal(c.speed, 'normal'); assert.deepEqual(c.excluded, ['learn']);
-  assert.equal(c.overReader, false); assert.equal(c.noticeAccepted, false);
+  const c = cleanPrefs({ on: 'yes', speed: 'warp', excluded: ['more', 'x', 3], noticeAccepted: 'true' });
+  assert.equal(c.on, false); assert.equal(c.speed, 'normal'); assert.deepEqual(c.excluded, ['more']);
+  assert.equal(c.noticeAccepted, false);
 });
 test('placement stays in the middle band; colours are never red', () => {
   for (const a of [0, 0.5, 1, 9, NaN]) for (const b of [0, 1, NaN]) { const p = placeFor(a, b); assert.ok(p.top >= 18 && p.top <= 75 && p.left >= 8 && p.left <= 40); }
@@ -144,7 +139,7 @@ console.log(`\n${n} tests passed`);
   assert.equal(statusOf(DEFAULT_PREFS, 3, '/settings'), 'off');
   assert.equal(statusOf({ ...on, paused: true }, 3, '/settings'), 'paused');
   assert.equal(statusOf(on, 0, '/settings'), 'noLines');
-  assert.equal(statusOf({ ...on, excluded: ['settings'] }, 3, '/settings'), 'hiddenHere');
+  assert.equal(statusOf({ ...on, excluded: ['affirmations'] }, 3, '/affirmations/background'), 'hiddenHere');
   assert.equal(statusOf(on, 3, '/settings'), 'on');
   assert.equal(Object.keys(STATUS_TEXT).length, 5);
   console.log('ok  : status of the layer');

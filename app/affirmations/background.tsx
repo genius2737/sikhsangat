@@ -102,14 +102,12 @@ export default function BackgroundAffirmations() {
               </>
             ) : null}
 
+            <SectionTitle title={L(TEXT.where)} />
+            <Help>{L(TEXT.whereHelp)}</Help>
             <SectionTitle title={L(TEXT.exclude)} />
             {SCREEN_GROUPS.map((g) => (
               <Toggle key={g} label={L(TEXT.groups[g])} value={p.excluded.includes(g)} onChange={() => toggleGroup(g)} />
             ))}
-
-            <SectionTitle title={L(TEXT.over)} />
-            <Toggle label={L(TEXT.over)} value={p.overReader} onChange={(v) => setEverywhere({ overReader: v })} />
-            <Help>{L(TEXT.overHelp)}</Help>
           </>
         )}
       </Screen>

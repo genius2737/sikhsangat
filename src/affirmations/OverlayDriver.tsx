@@ -53,7 +53,7 @@ export default function OverlayDriver() {
     return () => sub.remove();
   }, [live]);
 
-  const wantDraw = vp.overOtherApps && mayDrawOver(ev, audio);
+  const wantDraw = vp.overOtherApps && mayDrawOver(audio);
   useEffect(() => {
     if (!native || !live) { sent.current = null; return; }
     let canDraw = false;

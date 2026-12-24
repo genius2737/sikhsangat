@@ -1,4 +1,5 @@
-// The one global layer (feat_affirm_everywhere): mounted once in the root layout, above every screen and below modals.
+// The one global layer (feat_affirm_everywhere): mounted once in the root layout, above the screens and below modals. It shows
+// words only on the pages named in ./pages.ts.
 // pointerEvents none, so it never takes a tap. Hidden from screen readers. All safety limits live in ./everywhere.ts.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Keyboard, Platform, StyleSheet } from 'react-native';

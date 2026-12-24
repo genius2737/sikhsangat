@@ -69,9 +69,8 @@ test('what shows where: Android with the helper, the build, the notice and the p
   assert.equal(overlayState({ ...ok, wanted: false }), 'off');
   assert.equal(overlayState({ ...ok, noticeAccepted: false }), 'noNotice');
   assert.equal(overlayState({ ...ok, granted: false }), 'needPermission');
-  assert.equal(mayDrawOver({ overReader: false }, true), false, 'not while the app plays audio, unless the person allowed it');
-  assert.equal(mayDrawOver({ overReader: true }, true), true);
-  assert.equal(mayDrawOver({ overReader: false }, false), true);
+  assert.equal(mayDrawOver(true), false, 'never while the app plays audio');
+  assert.equal(mayDrawOver(false), true);
 });
 
 test('the safety limits in everywhere.ts are untouched, and the Kotlin helper holds the same ones', () => {

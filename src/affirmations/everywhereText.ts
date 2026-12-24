@@ -8,9 +8,9 @@ export type Lang = keyof L3;
 export const TEXT = {
   title: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' },
   intro: {
-    en: 'Short, kind words from your own list come and go faintly behind every screen. They never block a tap.',
-    pa: 'ਤੁਹਾਡੀ ਆਪਣੀ ਸੂਚੀ ਦੇ ਛੋਟੇ, ਸ਼ੁਭ ਸ਼ਬਦ ਹਰ ਸਕਰੀਨ ਦੇ ਪਿੱਛੇ ਹਲਕੇ ਜਿਹੇ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ। ਇਹ ਕਦੇ ਛੋਹ ਨੂੰ ਨਹੀਂ ਰੋਕਦੇ।',
-    hi: 'आपकी अपनी सूची के छोटे, अच्छे शब्द हर स्क्रीन के पीछे हल्के से आते और जाते हैं। ये कभी टैप को नहीं रोकते।',
+    en: 'Short, kind words from your own list come and go faintly behind some of the app\'s pages, never where there is Gurbani. They never block a tap.',
+    pa: 'ਤੁਹਾਡੀ ਆਪਣੀ ਸੂਚੀ ਦੇ ਛੋਟੇ, ਸ਼ੁਭ ਸ਼ਬਦ ਐਪ ਦੇ ਕੁਝ ਪੰਨਿਆਂ ਦੇ ਪਿੱਛੇ ਹਲਕੇ ਜਿਹੇ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ, ਗੁਰਬਾਣੀ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ ਕਦੇ ਨਹੀਂ। ਇਹ ਕਦੇ ਛੋਹ ਨੂੰ ਨਹੀਂ ਰੋਕਦੇ।',
+    hi: 'आपकी अपनी सूची के छोटे, अच्छे शब्द ऐप के कुछ पन्नों के पीछे हल्के से आते और जाते हैं, गुरबाणी वाले पन्ने पर कभी नहीं। ये कभी टैप को नहीं रोकते।',
   },
   on: { en: 'Show positive affirmations', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਦਿਖਾਓ', hi: 'पृष्ठभूमि के शब्द दिखाएँ' },
   pause: { en: 'Pause affirmations', pa: 'ਸ਼ਬਦ ਰੋਕੋ', hi: 'शब्द रोकें' },
@@ -27,17 +27,16 @@ export const TEXT = {
   noLines: { en: 'No lines yet, so nothing is shown.', pa: 'ਅਜੇ ਕੋਈ ਸਤਰ ਨਹੀਂ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਦਿਸੇਗਾ।', hi: 'अभी कोई पंक्ति नहीं, इसलिए कुछ नहीं दिखेगा।' },
   exclude: { en: 'Do not show on these screens', pa: 'ਇਹਨਾਂ ਸਕਰੀਨਾਂ ਉੱਤੇ ਨਾ ਦਿਖਾਓ', hi: 'इन स्क्रीनों पर न दिखाएँ' },
   groups: {
-    home: { en: 'Home', pa: 'ਮੁੱਖ ਪੰਨਾ', hi: 'होम' },
-    listen: { en: 'Listen and radio', pa: 'ਸੁਣੋ ਤੇ ਰੇਡੀਓ', hi: 'सुनें और रेडियो' },
-    library: { en: 'Library', pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' },
-    learn: { en: 'Learn', pa: 'ਸਿੱਖੋ', hi: 'सीखें' },
-    harmonium: { en: 'Harmonium', pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' },
     more: { en: 'More', pa: 'ਹੋਰ', hi: 'और' },
-    settings: { en: 'Settings', pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' },
+    affirmations: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' },
     other: { en: 'Other screens', pa: 'ਹੋਰ ਸਕਰੀਨਾਂ', hi: 'अन्य स्क्रीन' },
   } as Record<ScreenGroup, L3>,
-  over: { en: 'Also over reading and while audio plays', pa: 'ਪੜ੍ਹਨ ਵੇਲੇ ਤੇ ਆਡੀਓ ਚੱਲਣ ਵੇਲੇ ਵੀ', hi: 'पढ़ते समय और ऑडियो चलते समय भी' },
-  overHelp: { en: 'Off by default. Normally nothing is drawn over Gurbani text, kirtan, text boxes or while audio plays.', pa: 'ਮੂਲ ਰੂਪ ਵਿੱਚ ਬੰਦ। ਆਮ ਤੌਰ ਤੇ ਗੁਰਬਾਣੀ ਦੇ ਪਾਠ, ਕੀਰਤਨ, ਲਿਖਣ ਵਾਲੇ ਡੱਬਿਆਂ ਜਾਂ ਆਡੀਓ ਚੱਲਣ ਵੇਲੇ ਕੁਝ ਨਹੀਂ ਦਿਖਦਾ।', hi: 'डिफ़ॉल्ट रूप से बंद। सामान्यतः गुरबाणी के पाठ, कीर्तन, टेक्स्ट बॉक्स या ऑडियो चलते समय कुछ नहीं दिखता।' },
+  where: { en: 'Where the words show', pa: 'ਸ਼ਬਦ ਕਿੱਥੇ ਦਿਖਦੇ ਹਨ', hi: 'शब्द कहाँ दिखते हैं' },
+  whereHelp: {
+    en: 'Only on More, Calendar, News, Gurdwaras, Baby names, Family tree, Kirat, Seva, the account and feedback pages, and these affirmation pages. Never on a page that shows Gurbani, and never while audio plays.',
+    pa: 'ਸਿਰਫ਼ ਹੋਰ, ਕੈਲੰਡਰ, ਖ਼ਬਰਾਂ, ਗੁਰਦੁਆਰੇ, ਬੱਚਿਆਂ ਦੇ ਨਾਮ, ਪਰਿਵਾਰ ਰੁੱਖ, ਕਿਰਤ, ਸੇਵਾ, ਖਾਤੇ ਤੇ ਸੁਝਾਅ ਵਾਲੇ ਪੰਨਿਆਂ, ਅਤੇ ਸਕਾਰਾਤਮਕ ਕਥਨ ਦੇ ਇਹਨਾਂ ਪੰਨਿਆਂ ਉੱਤੇ। ਗੁਰਬਾਣੀ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ ਕਦੇ ਨਹੀਂ, ਅਤੇ ਆਡੀਓ ਚੱਲਣ ਵੇਲੇ ਕਦੇ ਨਹੀਂ।',
+    hi: 'केवल और, कैलेंडर, समाचार, गुरुद्वारे, बच्चों के नाम, परिवार वृक्ष, किरत, सेवा, खाते और सुझाव वाले पन्नों, और सकारात्मक कथन के इन पन्नों पर। गुरबाणी वाले पन्ने पर कभी नहीं, और ऑडियो चलते समय कभी नहीं।',
+  },
   noticeTitle: { en: 'Before you start: moving words', pa: 'ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ: ਹਿਲਦੇ ਸ਼ਬਦ', hi: 'शुरू करने से पहले: हिलते शब्द' },
   notice: {
     en: 'Faint words will fade in and out on your screen. They are slow and soft, never flashing, and never more than one line at a time. If you have photosensitive epilepsy or find moving images uncomfortable, please do not use this. You can pause or switch it off at any time. It is a gentle reminder, not a treatment, and nothing in the app claims it changes your mind.',
