@@ -1418,6 +1418,134 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Watch the video | ਵੀਡੀਓ ਵੇਖੋ | वीडियो देखें |
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Copy video link | ਵੀਡੀਓ ਲਿੰਕ ਕਾਪੀ ਕਰੋ | वीडियो लिंक कॉपी करें |
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | The video link is copied. | ਵੀਡੀਓ ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ। | वीडियो लिंक कॉपी हो गया। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Calm | ਸ਼ਾਂਤੀ | शांति |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Slow down and breathe | ਹੌਲੀ ਹੋਵੋ ਅਤੇ ਸਾਹ ਲਓ | धीमे हों और साँस लें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Confidence | ਆਤਮ-ਵਿਸ਼ਵਾਸ | आत्मविश्वास |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Trust yourself | ਆਪਣੇ ਆਪ ਤੇ ਭਰੋਸਾ ਰੱਖੋ | अपने आप पर भरोसा रखें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Gratitude | ਸ਼ੁਕਰਾਨਾ | कृतज्ञता |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Notice the good | ਚੰਗੇ ਵੱਲ ਧਿਆਨ ਦਿਓ | अच्छे पर ध्यान दें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Health | ਸਿਹਤ | सेहत |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Gentle daily care | ਰੋਜ਼ ਦੀ ਨਰਮ ਸੰਭਾਲ | रोज़ की कोमल देखभाल |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Focus | ਧਿਆਨ | ध्यान |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | One thing at a time | ਇੱਕ ਵੇਲੇ ਇੱਕ ਕੰਮ | एक समय में एक काम |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Sleep | ਨੀਂਦ | नींद |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Wind down for the night | ਰਾਤ ਲਈ ਮਨ ਨੂੰ ਆਰਾਮ ਦਿਓ | रात के लिए मन को आराम दें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Courage | ਹਿੰਮਤ | हिम्मत |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Keep your spirits high | ਹੌਸਲਾ ਬੁਲੰਦ ਰੱਖੋ | हौसला बुलंद रखें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | The voice at the volume you choose. | ਆਵਾਜ਼ ਤੁਹਾਡੀ ਚੁਣੀ ਉੱਚਾਈ ਤੇ। | आवाज़ आपकी चुनी ऊँचाई पर। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Whisper | ਫੁਸਫੁਸਾਹਟ | फुसफुसाहट |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | The voice sits quietly under the background sound. It never goes below a level you can hear if you listen for it. | ਆਵਾਜ਼ ਪਿਛੋਕੜ ਦੀ ਧੁਨ ਹੇਠਾਂ ਹੌਲੀ ਰਹਿੰਦੀ ਹੈ। ਇਹ ਕਦੇ ਇੰਨੀ ਹੌਲੀ ਨਹੀਂ ਹੁੰਦੀ ਕਿ ਧਿਆਨ ਦੇਣ ਤੇ ਵੀ ਸੁਣਾਈ ਨਾ ਦੇਵੇ। | आवाज़ पृष्ठभूमि की ध्वनि के नीचे धीमी रहती है। यह कभी इतनी धीमी नहीं होती कि ध्यान देने पर भी सुनाई न दे। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Silent (Experimental) | ਚੁੱਪ (ਪਰਖ ਅਧੀਨ) | मौन (परीक्षण के तौर पर) |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Each line flashes softly on screen while a very quiet voice reads the same line, over a low background: your background sound, or else a soft noise made by the app. | ਹਰ ਸਤਰ ਸਕਰੀਨ ਉੱਤੇ ਹੌਲੀ ਜਿਹੀ ਝਪਕਦੀ ਹੈ ਅਤੇ ਬਹੁਤ ਹੌਲੀ ਆਵਾਜ਼ ਉਹੀ ਸਤਰ ਪੜ੍ਹਦੀ ਹੈ, ਮੱਧਮ ਪਿਛੋਕੜ ਦੇ ਨਾਲ: ਤੁਹਾਡੀ ਚੁਣੀ ਧੁਨ, ਜਾਂ ਐਪ ਦੀ ਬਣਾਈ ਮੱਧਮ ਆਵਾਜ਼। | हर पंक्ति स्क्रीन पर हल्के से झपकती है और बहुत धीमी आवाज़ वही पंक्ति पढ़ती है, मद्धम पृष्ठभूमि के साथ: आपकी चुनी ध्वनि, या ऐप की बनाई मद्धम आवाज़। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | No voice | ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ | कोई आवाज़ नहीं |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Words on screen only. | ਸਿਰਫ਼ ਸਕਰੀਨ ਉੱਤੇ ਸ਼ਬਦ। | केवल स्क्रीन पर शब्द। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Phone's voice | ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ | फ़ोन की आवाज़ |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Your phone reads each line aloud. Free, and works without internet. | ਤੁਹਾਡਾ ਫ਼ੋਨ ਹਰ ਸਤਰ ਬੋਲ ਕੇ ਪੜ੍ਹਦਾ ਹੈ। ਮੁਫ਼ਤ, ਅਤੇ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ। | आपका फ़ोन हर पंक्ति बोलकर पढ़ता है। मुफ़्त, और बिना इंटरनेट चलता है। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | My own voice | ਮੇਰੀ ਆਪਣੀ ਆਵਾਜ਼ | मेरी अपनी आवाज़ |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Lines you have recorded play in your voice. Lines without a recording use the phone's voice. | ਜਿਹੜੀਆਂ ਸਤਰਾਂ ਤੁਸੀਂ ਰਿਕਾਰਡ ਕੀਤੀਆਂ ਹਨ ਉਹ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਬਾਕੀ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਵਿੱਚ। | जो पंक्तियाँ आपने रिकॉर्ड की हैं वे आपकी आवाज़ में चलती हैं। बाकी फ़ोन की आवाज़ में। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Cream | ਕਰੀਮ | क्रीम |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Marigold | ਗੇਂਦਾ | गेंदा |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Mint | ਪੁਦੀਨਾ | पुदीना |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Dusk | ਸ਼ਾਮ | साँझ |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Navy | ਗੂੜ੍ਹਾ ਨੀਲਾ | गहरा नीला |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Chardi Kala | ਚੜ੍ਹਦੀ ਕਲਾ | चढ़दी कला |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Positive affirmations are not switched on yet. | ਸਕਾਰਾਤਮਕ ਕਥਨ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹਨ। | सकारात्मक कथन अभी चालू नहीं हैं। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Pick a theme. Short, kind sentences show on screen one at a time. You can add a voice and a soft background sound if you like. | ਇੱਕ ਵਿਸ਼ਾ ਚੁਣੋ। ਛੋਟੇ, ਪਿਆਰੇ ਵਾਕ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਸਕਰੀਨ ਉੱਤੇ ਆਉਂਦੇ ਹਨ। ਚਾਹੋ ਤਾਂ ਆਵਾਜ਼ ਅਤੇ ਪਿਛੋਕੜ ਦੀ ਮੱਧਮ ਧੁਨ ਵੀ ਜੋੜ ਸਕਦੇ ਹੋ। | एक विषय चुनें। छोटे, स्नेह भरे वाक्य एक-एक करके स्क्रीन पर आते हैं। चाहें तो आवाज़ और पृष्ठभूमि की मद्धम ध्वनि भी जोड़ सकते हैं। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Positive affirmations are for encouragement. It is not a replacement for professional help: if you are struggling, please talk to a doctor or someone you trust. Do not use it while driving. | ਸਕਾਰਾਤਮਕ ਕਥਨ ਹੌਸਲਾ ਦੇਣ ਲਈ ਹਨ। ਇਹ ਮਾਹਰ ਦੀ ਮਦਦ ਦੀ ਥਾਂ ਨਹੀਂ ਲੈਂਦੇ: ਜੇ ਤੁਸੀਂ ਔਖੇ ਹੋ, ਤਾਂ ਕਿਰਪਾ ਕਰਕੇ ਡਾਕਟਰ ਜਾਂ ਕਿਸੇ ਭਰੋਸੇ ਵਾਲੇ ਨਾਲ ਗੱਲ ਕਰੋ। ਗੱਡੀ ਚਲਾਉਂਦੇ ਸਮੇਂ ਇਸ ਨੂੰ ਨਾ ਵਰਤੋ। | सकारात्मक कथन हौसला देने के लिए हैं। ये विशेषज्ञ की मदद की जगह नहीं लेते: यदि आप कठिनाई में हैं, तो कृपया डॉक्टर या किसी भरोसेमंद व्यक्ति से बात करें। गाड़ी चलाते समय इसका उपयोग न करें। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Tap “I understand” above to start. | ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਉੱਪਰ "ਠੀਕ ਹੈ, ਸਮਝ ਲਿਆ" ਦਬਾਓ। | शुरू करने के लिए ऊपर "ठीक है, समझ लिया" दबाएँ। |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Themes | ਵਿਸ਼ੇ | विषय |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | My lists | ਮੇਰੀਆਂ ਸੂਚੀਆਂ | मेरी सूचियाँ |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Your own words, kept on this phone | ਤੁਹਾਡੇ ਆਪਣੇ ਸ਼ਬਦ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਹੋਏ | आपके अपने शब्द, इस फ़ोन में रखे हुए |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | See the words | ਸ਼ਬਦ ਵੇਖੋ | शब्द देखें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | See and change | ਵੇਖੋ ਅਤੇ ਬਦਲੋ | देखें और बदलें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Change the words | ਸ਼ਬਦ ਬਦਲੋ | शब्द बदलें |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Sound and look | ਆਵਾਜ਼ ਅਤੇ ਦਿੱਖ | आवाज़ और रूप |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Daily reminder | ਰੋਜ਼ ਯਾਦ ਕਰਾਓ | रोज़ याद दिलाएँ |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Voice | ਆਵਾਜ਼ | आवाज़ |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Voice volume | ਆਵਾਜ਼ ਦੀ ਉੱਚਾਈ | आवाज़ की ऊँचाई |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Background sound | ਪਿਛੋਕੜ ਦੀ ਧੁਨ | पृष्ठभूमि की ध्वनि |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Background volume | ਪਿਛੋਕੜ ਦੀ ਧੁਨ ਦੀ ਉੱਚਾਈ | पृष्ठभूमि की ध्वनि की ऊँचाई |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | {voice}, background sound, colours, daily reminder | {voice}, ਪਿਛੋਕੜ ਦੀ ਧੁਨ, ਰੰਗ, ਰੋਜ਼ ਯਾਦ ਕਰਾਉਣਾ | {voice}, पृष्ठभूमि की ध्वनि, रंग, रोज़ याद दिलाना |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | Next line | ਅਗਲੀ ਸਤਰ | अगली पंक्ति |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | Previous line | ਪਿਛਲੀ ਸਤਰ | पिछली पंक्ति |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | What's playing | ਕੀ ਚੱਲ ਰਿਹਾ ਹੈ | क्या चल रहा है |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | Showing now | ਹੁਣ ਦਿਸ ਰਿਹਾ | अभी दिख रहा |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | now showing | ਹੁਣ ਦਿਸ ਰਹੀ ਹੈ | अभी दिख रही है |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | All the words in this list | ਇਸ ਸੂਚੀ ਦੇ ਸਾਰੇ ਸ਼ਬਦ | इस सूची के सभी शब्द |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | Finished. Press play to start again. | ਖ਼ਤਮ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰਨ ਲਈ "ਚਲਾਓ" ਦਬਾਓ। | समाप्त हो गया। फिर शुरू करने के लिए "चलाएँ" दबाएँ। |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | The sleep timer stopped playing. | ਨੀਂਦ ਟਾਈਮਰ ਨੇ ਚੱਲਣਾ ਰੋਕ ਦਿੱਤਾ। | नींद टाइमर ने चलना रोक दिया। |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | Line {n} of {total} | {total} ਵਿੱਚੋਂ ਸਤਰ {n} | {total} में से पंक्ति {n} |
+| app/affirmations/play.tsx (Positive affirmations: the player) (NEW DRAFT) | This list has no lines yet. Add some first. | ਇਸ ਸੂਚੀ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਸਤਰ ਨਹੀਂ। ਪਹਿਲਾਂ ਕੁਝ ਜੋੜੋ। | इस सूची में अभी कोई पंक्ति नहीं। पहले कुछ जोड़ें। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Punjabi versions are being checked by a Punjabi speaker. | ਪੰਜਾਬੀ ਰੂਪ ਇੱਕ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਵੱਲੋਂ ਜਾਂਚੇ ਜਾ ਰਹੇ ਹਨ। | पंजाबी रूप एक पंजाबी बोलने वाले द्वारा जाँचे जा रहे हैं। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Quick | ਤੇਜ਼ | तेज़ |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Bigger text | ਵੱਡੇ ਅੱਖਰ | बड़े अक्षर |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Show Punjabi too | ਪੰਜਾਬੀ ਵੀ ਦਿਖਾਓ | पंजाबी भी दिखाएँ |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Order | ਤਰਤੀਬ | क्रम |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | In order | ਤਰਤੀਬ ਨਾਲ | क्रम से |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Play again from the start (loop) | ਖ਼ਤਮ ਹੋਣ ਤੇ ਸ਼ੁਰੂ ਤੋਂ ਦੁਬਾਰਾ ਚਲਾਓ | समाप्त होने पर शुरू से फिर चलाएँ |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Choose a sound | ਧੁਨ ਚੁਣੋ | ध्वनि चुनें |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | A music track from the Library, streamed from its own link while you play. Out of respect, Kirtan, Paath, Katha and Dhadi are never used as a background. Nothing is downloaded or stored. | ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚੋਂ ਸੰਗੀਤ ਦਾ ਟਰੈਕ, ਜੋ ਚਲਾਉਣ ਵੇਲੇ ਆਪਣੇ ਲਿੰਕ ਤੋਂ ਚੱਲਦਾ ਹੈ। ਸਤਿਕਾਰ ਵਜੋਂ ਕੀਰਤਨ, ਪਾਠ, ਕਥਾ ਅਤੇ ਢਾਡੀ ਕਦੇ ਪਿਛੋਕੜ ਵਿੱਚ ਨਹੀਂ ਵਰਤੇ ਜਾਂਦੇ। ਕੁਝ ਵੀ ਡਾਊਨਲੋਡ ਜਾਂ ਜਮ੍ਹਾਂ ਨਹੀਂ ਹੁੰਦਾ। | लाइब्रेरी से संगीत का ट्रैक, जो चलाते समय अपने लिंक से चलता है। आदर के कारण कीर्तन, पाठ, कथा और ढाडी कभी पृष्ठभूमि में नहीं बजाए जाते। कुछ भी डाउनलोड या जमा नहीं होता। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Only music that is not Gurbani can be a background sound, and none matches yet. You can play positive affirmations without one. | ਸਿਰਫ਼ ਉਹ ਸੰਗੀਤ ਪਿਛੋਕੜ ਦੀ ਧੁਨ ਬਣ ਸਕਦਾ ਹੈ ਜੋ ਗੁਰਬਾਣੀ ਨਾ ਹੋਵੇ, ਅਤੇ ਹਾਲੇ ਕੋਈ ਨਹੀਂ ਮਿਲਿਆ। ਤੁਸੀਂ ਧੁਨ ਤੋਂ ਬਿਨਾਂ ਵੀ ਸਕਾਰਾਤਮਕ ਕਥਨ ਚਲਾ ਸਕਦੇ ਹੋ। | केवल वही संगीत पृष्ठभूमि की ध्वनि बन सकता है जो गुरबाणी न हो, और अभी कोई नहीं मिला। आप ध्वनि के बिना भी सकारात्मक कथन चला सकते हैं। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Background sounds come from the Library, which is not available in this version of the app. | ਪਿਛੋਕੜ ਦੀਆਂ ਧੁਨਾਂ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚੋਂ ਆਉਂਦੀਆਂ ਹਨ, ਜੋ ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। | पृष्ठभूमि की ध्वनियाँ लाइब्रेरी से आती हैं, जो ऐप के इस रूप में उपलब्ध नहीं है। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Search the Library | ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਖੋਜੋ | लाइब्रेरी में खोजें |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Type a title or artist | ਸਿਰਲੇਖ ਜਾਂ ਕਲਾਕਾਰ ਦਾ ਨਾਮ ਲਿਖੋ | शीर्षक या कलाकार का नाम लिखें |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Choose a background sound | ਪਿਛੋਕੜ ਦੀ ਧੁਨ ਚੁਣੋ | पृष्ठभूमि की ध्वनि चुनें |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Nothing found. Try other words. | ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਹੋਰ ਸ਼ਬਦ ਅਜ਼ਮਾਓ। | कुछ नहीं मिला। दूसरे शब्द आज़माएँ। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Could not reach the Library. Check your internet. | ਲਾਇਬ੍ਰੇਰੀ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕੇ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ। | लाइब्रेरी तक नहीं पहुँच सके। अपना इंटरनेट देखें। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Mode | ਢੰਗ | ढंग |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Show the Experimental Silent mode | ਪਰਖ ਅਧੀਨ "ਚੁੱਪ" ਢੰਗ ਦਿਖਾਓ | परीक्षण वाला "मौन" ढंग दिखाएँ |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Experimental: the voice is very quiet, so you may barely hear it, and its effects are not scientifically proven. | ਪਰਖ ਅਧੀਨ: ਆਵਾਜ਼ ਬਹੁਤ ਹੌਲੀ ਹੈ, ਇਸ ਲਈ ਮੁਸ਼ਕਲ ਨਾਲ ਸੁਣਾਈ ਦੇ ਸਕਦੀ ਹੈ, ਅਤੇ ਇਸ ਦਾ ਅਸਰ ਵਿਗਿਆਨਕ ਤੌਰ ਤੇ ਸਾਬਤ ਨਹੀਂ ਹੈ। | परीक्षण के तौर पर: आवाज़ बहुत धीमी है, इसलिए मुश्किल से सुनाई दे सकती है, और इसका असर वैज्ञानिक रूप से सिद्ध नहीं है। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Soft noise (made by the app) | ਮੱਧਮ ਆਵਾਜ਼ (ਐਪ ਦੀ ਬਣਾਈ) | मद्धम आवाज़ (ऐप की बनाई) |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | No background sound chosen: a soft noise made by the app plays under the quiet voice. | ਪਿਛੋਕੜ ਦੀ ਕੋਈ ਧੁਨ ਨਹੀਂ ਚੁਣੀ: ਹੌਲੀ ਆਵਾਜ਼ ਹੇਠਾਂ ਐਪ ਦੀ ਬਣਾਈ ਮੱਧਮ ਆਵਾਜ਼ ਚੱਲਦੀ ਹੈ। | पृष्ठभूमि की कोई ध्वनि नहीं चुनी: धीमी आवाज़ के नीचे ऐप की बनाई मद्धम आवाज़ चलती है। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Flashing words | ਝਪਕਦੇ ਸ਼ਬਦ | झपकते शब्द |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | In Silent mode the words flash on and off the screen (softly, never more than 3 times a second). If you or anyone watching has epilepsy or seizures, or is light-sensitive, do not use Silent mode. Stop at once if you feel unwell. | "ਚੁੱਪ" ਢੰਗ ਵਿੱਚ ਸ਼ਬਦ ਸਕਰੀਨ ਉੱਤੇ ਝਪਕਦੇ ਹਨ (ਹੌਲੀ, ਇੱਕ ਸਕਿੰਟ ਵਿੱਚ 3 ਵਾਰ ਤੋਂ ਵੱਧ ਕਦੇ ਨਹੀਂ)। ਜੇ ਤੁਹਾਨੂੰ ਜਾਂ ਵੇਖਣ ਵਾਲੇ ਕਿਸੇ ਨੂੰ ਮਿਰਗੀ ਜਾਂ ਦੌਰੇ ਪੈਂਦੇ ਹਨ, ਜਾਂ ਰੌਸ਼ਨੀ ਤੋਂ ਤਕਲੀਫ਼ ਹੁੰਦੀ ਹੈ, ਤਾਂ "ਚੁੱਪ" ਢੰਗ ਨਾ ਵਰਤੋ। ਜੇ ਤਬੀਅਤ ਠੀਕ ਨਾ ਲੱਗੇ ਤਾਂ ਤੁਰੰਤ ਬੰਦ ਕਰੋ। | "मौन" ढंग में शब्द स्क्रीन पर झपकते हैं (हल्के से, एक सेकंड में 3 बार से अधिक कभी नहीं)। यदि आपको या देखने वाले किसी को मिर्गी या दौरे पड़ते हैं, या रोशनी से तकलीफ़ होती है, तो "मौन" ढंग का उपयोग न करें। तबीयत ठीक न लगे तो तुरंत बंद करें। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Turn on | ਚਾਲੂ ਕਰੋ | चालू करें |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Volumes are capped at a safe level. | ਆਵਾਜ਼ ਸੁਰੱਖਿਅਤ ਹੱਦ ਤੋਂ ਉੱਪਰ ਨਹੀਂ ਜਾਂਦੀ। | आवाज़ सुरक्षित सीमा से ऊपर नहीं जाती। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Keep the screen on while playing | ਚੱਲਣ ਵੇਲੇ ਸਕਰੀਨ ਚਾਲੂ ਰੱਖੋ | चलते समय स्क्रीन चालू रखें |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Playing carries on with the screen off or the app in the background while a sound is playing. If you use only the phone's voice, some phones pause it in the background. | ਜਦੋਂ ਧੁਨ ਚੱਲ ਰਹੀ ਹੋਵੇ, ਸਕਰੀਨ ਬੰਦ ਹੋਣ ਜਾਂ ਐਪ ਪਿੱਛੇ ਹੋਣ ਤੇ ਵੀ ਚੱਲਣਾ ਜਾਰੀ ਰਹਿੰਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਸਿਰਫ਼ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਵਰਤਦੇ ਹੋ, ਤਾਂ ਕੁਝ ਫ਼ੋਨ ਉਸ ਨੂੰ ਪਿੱਛੇ ਰੋਕ ਦਿੰਦੇ ਹਨ। | जब ध्वनि चल रही हो, स्क्रीन बंद होने या ऐप पीछे होने पर भी चलना जारी रहता है। यदि आप केवल फ़ोन की आवाज़ इस्तेमाल करते हैं, तो कुछ फ़ोन उसे पीछे रोक देते हैं। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Remind me every day | ਮੈਨੂੰ ਰੋਜ਼ ਯਾਦ ਕਰਾਓ | मुझे रोज़ याद दिलाएँ |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Reminders are blocked for this app in your phone settings. | ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਐਪ ਲਈ ਯਾਦ ਕਰਾਉਣਾ ਬੰਦ ਕੀਤਾ ਹੋਇਆ ਹੈ। | आपके फ़ोन की सेटिंग्स में इस ऐप के लिए याद दिलाना बंद किया हुआ है। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Choose a background sound first. | ਪਹਿਲਾਂ ਪਿਛੋਕੜ ਦੀ ਧੁਨ ਚੁਣੋ। | पहले पृष्ठभूमि की ध्वनि चुनें। |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Choose a voice first. | ਪਹਿਲਾਂ ਆਵਾਜ਼ ਚੁਣੋ। | पहले आवाज़ चुनें। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | This list is not on this phone any more. | ਇਹ ਸੂਚੀ ਹੁਣ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਨਹੀਂ ਹੈ। | यह सूची अब इस फ़ोन में नहीं है। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | New list | ਨਵੀਂ ਸੂਚੀ | नई सूची |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | For example: Morning words | ਜਿਵੇਂ: ਸਵੇਰ ਦੇ ਸ਼ਬਦ | जैसे: सुबह के शब्द |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Create | ਬਣਾਓ | बनाएँ |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Add a line to this list to play it. | ਇਸ ਸੂਚੀ ਨੂੰ ਚਲਾਉਣ ਲਈ ਇੱਕ ਸਤਰ ਜੋੜੋ। | इस सूची को चलाने के लिए एक पंक्ति जोड़ें। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Rename | ਨਾਮ ਬਦਲੋ | नाम बदलें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Delete list | ਸੂਚੀ ਮਿਟਾਓ | सूची मिटाएँ |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Tap again to delete this list | ਇਹ ਸੂਚੀ ਮਿਟਾਉਣ ਲਈ ਦੁਬਾਰਾ ਦਬਾਓ | यह सूची मिटाने के लिए फिर दबाएँ |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Add a line | ਇੱਕ ਸਤਰ ਜੋੜੋ | एक पंक्ति जोड़ें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Write a short, kind sentence | ਇੱਕ ਛੋਟਾ, ਪਿਆਰਾ ਵਾਕ ਲਿਖੋ | एक छोटा, स्नेह भरा वाक्य लिखें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Add | ਜੋੜੋ | जोड़ें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Edit | ਬਦਲੋ | बदलें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Move up | ਉੱਪਰ ਕਰੋ | ऊपर करें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Move down | ਹੇਠਾਂ ਕਰੋ | नीचे करें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Copy into my lists | ਮੇਰੀਆਂ ਸੂਚੀਆਂ ਵਿੱਚ ਕਾਪੀ ਕਰੋ | मेरी सूचियों में कॉपी करें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Copied into My lists. | "ਮੇਰੀਆਂ ਸੂਚੀਆਂ" ਵਿੱਚ ਕਾਪੀ ਹੋ ਗਈ। | "मेरी सूचियाँ" में कॉपी हो गई। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | My words: {theme} | ਮੇਰੇ ਸ਼ਬਦ: {theme} | मेरे शब्द: {theme} |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Play this list | ਇਹ ਸੂਚੀ ਚਲਾਓ | यह सूची चलाएँ |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Keep each line short (140 letters or fewer). | ਹਰ ਸਤਰ ਛੋਟੀ ਰੱਖੋ (140 ਅੱਖਰ ਜਾਂ ਘੱਟ)। | हर पंक्ति छोटी रखें (140 अक्षर या कम)। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Gurbani is read with respect in the Reader and is not looped here. Please write your own words instead. | ਗੁਰਬਾਣੀ ਸਤਿਕਾਰ ਨਾਲ ਪਾਠ ਵਾਲੇ ਪੰਨੇ ਤੇ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਅਤੇ ਇੱਥੇ ਵਾਰ-ਵਾਰ ਨਹੀਂ ਚਲਾਈ ਜਾਂਦੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਸ਼ਬਦ ਲਿਖੋ। | गुरबाणी आदर के साथ पाठ वाले पन्ने पर पढ़ी जाती है और यहाँ बार-बार नहीं चलाई जाती। कृपया अपने शब्द लिखें। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Write something first. | ਪਹਿਲਾਂ ਕੁਝ ਲਿਖੋ। | पहले कुछ लिखें। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Send to TV | ਟੀਵੀ ਤੇ ਭੇਜੋ | टीवी पर भेजें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | TV code | ਟੀਵੀ ਕੋਡ | टीवी कोड |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | The 6 letters on the TV | ਟੀਵੀ ਉੱਤੇ ਦਿਸਦੇ 6 ਅੱਖਰ | टीवी पर दिख रहे 6 अक्षर |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Send | ਭੇਜੋ | भेजें |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Open the Sangat Saathi TV app and type the code it shows. This sends a copy of the words in this list (text only) to the TV. Changing the copy on the TV never changes this list, and the other way round. The copy is kept on our server for 30 days after you last send it; the TV can delete it any time in its Settings. | ਸੰਗਤ ਸਾਥੀ ਦੀ ਟੀਵੀ ਐਪ ਖੋਲ੍ਹੋ ਅਤੇ ਜੋ ਕੋਡ ਦਿਸੇ ਉਹ ਇੱਥੇ ਲਿਖੋ। ਇਸ ਨਾਲ ਇਸ ਸੂਚੀ ਦੇ ਸ਼ਬਦਾਂ ਦੀ ਕਾਪੀ (ਸਿਰਫ਼ ਲਿਖਤ) ਟੀਵੀ ਨੂੰ ਜਾਂਦੀ ਹੈ। ਟੀਵੀ ਵਾਲੀ ਕਾਪੀ ਬਦਲਣ ਨਾਲ ਇਹ ਸੂਚੀ ਕਦੇ ਨਹੀਂ ਬਦਲਦੀ, ਅਤੇ ਨਾ ਹੀ ਇਸ ਦੇ ਉਲਟ। ਕਾਪੀ ਆਖ਼ਰੀ ਵਾਰ ਭੇਜਣ ਤੋਂ 30 ਦਿਨ ਬਾਅਦ ਤੱਕ ਸਾਡੇ ਸਰਵਰ ਤੇ ਰਹਿੰਦੀ ਹੈ; ਟੀਵੀ ਆਪਣੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚੋਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਮਿਟਾ ਸਕਦਾ ਹੈ। | संगत साथी का टीवी ऐप खोलें और जो कोड दिखे वह यहाँ लिखें। इससे इस सूची के शब्दों की कॉपी (केवल लिखावट) टीवी को जाती है। टीवी वाली कॉपी बदलने से यह सूची कभी नहीं बदलती, और न ही इसका उल्टा। कॉपी आख़िरी बार भेजने के 30 दिन बाद तक हमारे सर्वर पर रहती है; टीवी अपनी सेटिंग्स से इसे कभी भी मिटा सकता है। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Type the 6 letters and numbers shown on the TV. | ਟੀਵੀ ਉੱਤੇ ਦਿਸਦੇ 6 ਅੱਖਰ ਅਤੇ ਅੰਕ ਲਿਖੋ। | टीवी पर दिख रहे 6 अक्षर और अंक लिखें। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Could not reach the server. Check your internet and try again. | ਸਰਵਰ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕੇ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | सर्वर तक नहीं पहुँच सके। अपना इंटरनेट देखें और फिर कोशिश करें। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Sent. On the TV, press Refresh lists (yellow button). | ਭੇਜ ਦਿੱਤੀ। ਟੀਵੀ ਉੱਤੇ "Refresh lists" (ਪੀਲਾ ਬਟਨ) ਦਬਾਓ। | भेज दी गई। टीवी पर "Refresh lists" (पीला बटन) दबाएँ। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Sent again: the copy on the TV is updated. On the TV, press Refresh lists. | ਦੁਬਾਰਾ ਭੇਜੀ: ਟੀਵੀ ਵਾਲੀ ਕਾਪੀ ਨਵੀਂ ਹੋ ਗਈ। ਟੀਵੀ ਉੱਤੇ "Refresh lists" ਦਬਾਓ। | फिर भेजी: टीवी वाली कॉपी नई हो गई। टीवी पर "Refresh lists" दबाएँ। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | {n} line was left out because Gurbani is not used here. | {n} ਸਤਰ ਛੱਡੀ ਗਈ ਕਿਉਂਕਿ ਗੁਰਬਾਣੀ ਇੱਥੇ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ। | {n} पंक्ति छोड़ी गई क्योंकि गुरबाणी यहाँ इस्तेमाल नहीं होती। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | {n} lines were left out because Gurbani is not used here. | {n} ਸਤਰਾਂ ਛੱਡੀਆਂ ਗਈਆਂ ਕਿਉਂਕਿ ਗੁਰਬਾਣੀ ਇੱਥੇ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ। | {n} पंक्तियाँ छोड़ी गईं क्योंकि गुरबाणी यहाँ इस्तेमाल नहीं होती। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Send to TV needs the app to be connected to its server. | ਟੀਵੀ ਤੇ ਭੇਜਣ ਲਈ ਐਪ ਦਾ ਆਪਣੇ ਸਰਵਰ ਨਾਲ ਜੁੜਿਆ ਹੋਣਾ ਜ਼ਰੂਰੀ ਹੈ। | टीवी पर भेजने के लिए ऐप का अपने सर्वर से जुड़ा होना ज़रूरी है। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Recording… tap to stop | ਰਿਕਾਰਡ ਹੋ ਰਿਹਾ ਹੈ… ਰੋਕਣ ਲਈ ਦਬਾਓ | रिकॉर्ड हो रहा है… रोकने के लिए दबाएँ |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Delete recording | ਰਿਕਾਰਡਿੰਗ ਮਿਟਾਓ | रिकॉर्डिंग मिटाएँ |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Recorded | ਰਿਕਾਰਡ ਹੋ ਗਈ | रिकॉर्ड हो गई |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | The app needs the microphone to record your voice. You can allow it in your phone settings. | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਐਪ ਨੂੰ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਹੀਦਾ ਹੈ। ਤੁਸੀਂ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇ ਸਕਦੇ ਹੋ। | आपकी आवाज़ रिकॉर्ड करने के लिए ऐप को माइक्रोफ़ोन चाहिए। आप फ़ोन की सेटिंग्स में अनुमति दे सकते हैं। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Recording your voice works in the phone app. | ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰਨਾ ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ ਚੱਲਦਾ ਹੈ। | अपनी आवाज़ रिकॉर्ड करना फ़ोन वाले ऐप में चलता है। |
+| app/affirmations/list.tsx, lists.tsx (Positive affirmations: your own lists) (NEW DRAFT) | Your recording stays in this app on this phone. It is never uploaded. | ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ, ਇਸੇ ਐਪ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ। ਇਹ ਕਦੇ ਕਿਤੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। | आपकी रिकॉर्डिंग इसी फ़ोन में, इसी ऐप में रहती है। यह कभी कहीं नहीं भेजी जाती। |
 
 ## Listening screens: drafts for a native reader (517)
 
@@ -2526,7 +2654,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:503 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:511 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (174)
+## B. English written straight into a screen, with no Punjabi or Hindi (172)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -2634,7 +2762,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (92)
+### Other screens (90)
 
 | Where | Kind | English |
 |---|---|---|
@@ -2643,18 +2771,16 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/simran.tsx:24 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
-| app/affirmations/index.tsx:66 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
-| app/affirmations/index.tsx:90 | detail | ${S.voice}, ${S.bgSound.toLowerCase()}, ${S.colours.toLowerCase()}, ${S.reminder.toLowerCase()} |
-| app/affirmations/list.tsx:210 | label | ${L(EDIT.lineOn)}: ${l.text} |
-| app/affirmations/list.tsx:212 | label | ${L(EDIT.restoreLine)}: ${l.text} |
-| app/affirmations/list.tsx:213 | label | ${S.moveUp}: ${l.text} |
-| app/affirmations/list.tsx:214 | label | ${S.moveDown}: ${l.text} |
-| app/affirmations/lists.tsx:52 | label | ${S.moveUp}: ${l.name} |
-| app/affirmations/lists.tsx:53 | label | ${S.moveDown}: ${l.name} |
-| app/affirmations/play.tsx:138 | accessibilityLabel | ${S.textSize} ${size} |
-| app/affirmations/play.tsx:180 | accessibilityLabel | ${i + 1}. ${l.text}${now ? ', now showing' : ''} |
-| app/affirmations/play.tsx:223 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
-| app/affirmations/settings.tsx:144 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/index.tsx:71 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
+| app/affirmations/list.tsx:217 | label | ${L(EDIT.lineOn)}: ${l.text} |
+| app/affirmations/list.tsx:219 | label | ${L(EDIT.restoreLine)}: ${l.text} |
+| app/affirmations/list.tsx:220 | label | ${S.moveUp}: ${l.text} |
+| app/affirmations/list.tsx:221 | label | ${S.moveDown}: ${l.text} |
+| app/affirmations/lists.tsx:56 | label | ${S.moveUp}: ${l.name} |
+| app/affirmations/lists.tsx:57 | label | ${S.moveDown}: ${l.name} |
+| app/affirmations/play.tsx:143 | accessibilityLabel | ${S.textSize} ${size} |
+| app/affirmations/play.tsx:231 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
+| app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:85 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:114 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/amritvela.tsx:133 | title | More from the trust |
@@ -2694,9 +2820,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:35 | label | ${x.term}: ${termMeaning(x, lang)} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:88 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:89 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:91 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:92 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:93 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:95 | label | ${S.volumeUp}: ${label} |
 | src/amritvela/SoundPlayer.tsx:49 | accessibilityLabel | ${TEXT.title}: SoundCloud player |
 | src/amritvela/SoundPlayer.web.tsx:50 | title | ${TEXT.title}: SoundCloud player |
 | src/art/Symbols.tsx:19 | label | Khanda |

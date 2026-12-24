@@ -2,10 +2,10 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, MIN_TOUCH, Screen, type, useTheme, radius } from '@/ui';
+import { Button, Card, MIN_TOUCH, Screen, type, typo, useTheme, radius } from '@/ui';
 import { useDark } from '@/store';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import {
   MODES, SCHEME_IDS, SLEEP_OPTIONS, SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, VOICES, colours, effectiveMode,
@@ -13,7 +13,8 @@ import {
 } from '@/affirmations/logic';
 import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { AffOff, BgPicker, Choice, Help, Label, Toggle, Volume, useBgAvailable } from '@/affirmations/components';
-import { MODE_TEXT, S, SCHEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
+import { S as EN } from '@/affirmations/strings';
+import { useAffText } from '@/affirmations/useText';
 import { pressedState } from '@/a11y';
 import { AffSection } from '@/affirmations/layout';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -22,6 +23,8 @@ const REMINDER_ID = 'affirmations-reminder';
 
 export default function AffirmationSettings() {
   const t = useTheme();
+  const { MODE_TEXT, S, SCHEME_TEXT, VOICE_TEXT } = useAffText();
+  const tr = useHeaderTitle();
   const appDark = useDark();
   const { on } = useContent();
   const ct = useChrome(); // the notification is in the app language
@@ -36,7 +39,7 @@ export default function AffirmationSettings() {
 
   const setReminder = async (r: Reminder) => {
     setPrefs({ reminder: r });
-    const res = await setFeatureDaily(REMINDER_ID, r, ct(S.title), ct(S.reminderBody), '/affirmations', true);
+    const res = await setFeatureDaily(REMINDER_ID, r, ct(EN.title), ct(EN.reminderBody), '/affirmations', true);
     setPerm(res);
     if (r.enabled && res !== 'granted') setPrefs({ reminder: { ...r, enabled: false } });
   };
@@ -48,7 +51,7 @@ export default function AffirmationSettings() {
 
   return (
     <>
-      <Stack.Screen options={{ title: S.soundAndLook }} />
+      <Stack.Screen options={{ title: tr(EN.soundAndLook) }} />
       <Screen>
         {/* ---------- sound ---------- */}
         <AffSection title={S.voice}>
@@ -61,7 +64,7 @@ export default function AffirmationSettings() {
         <AffSection title={S.bgSound}>
         {avail.any ? (
           <>
-            <Text style={[type.body, { color: t.ink }]}>{prefs.bg ? prefs.bg.title : S.bgNone}</Text>
+            <Text style={[typo('body', prefs.bg ? prefs.bg.title : S.bgNone), { color: t.ink }]}>{prefs.bg ? prefs.bg.title : S.bgNone}</Text>
             {prefs.bg?.credit ? <Help>{prefs.bg.credit}</Help> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
               <Button title={prefs.bg ? S.bgChange : S.bgChoose} icon="musical-notes" tone="ghost" onPress={() => setPicker(true)} />
@@ -78,7 +81,7 @@ export default function AffirmationSettings() {
         <Choice<Mode> label={S.mode} value={prefs.mode} options={MODES.filter((m) => m !== 'silent' || prefs.silentUnlocked).map((m) => [m, MODE_TEXT[m].label])} onChange={pickMode} />
         <Help>{MODE_TEXT[prefs.mode].detail}</Help>
         {mode === 'silent' && !prefs.bg ? <Help>{S.silentNoiseBed}</Help> : null}
-        {prefs.silentUnlocked || prefs.mode === 'silent' ? <Text style={[type.small, { color: t.ink, marginTop: 6 }]}>{S.silentLabel}</Text> : null}
+        {prefs.silentUnlocked || prefs.mode === 'silent' ? <Text style={[typo('small', S.silentLabel), { color: t.ink, marginTop: 6 }]}>{S.silentLabel}</Text> : null}
         <Help>{S.volumeCap}</Help>
 
         {/* Silent mode is off by default and chosen deliberately: a switch, then a plain confirmation. */}
@@ -86,11 +89,11 @@ export default function AffirmationSettings() {
           onChange={(v) => { if (v) setAskSilent(true); else { setAskSilent(false); setPrefs({ silentUnlocked: false, mode: prefs.mode === 'silent' ? 'normal' : prefs.mode }); } }} />
         {askSilent && !prefs.silentUnlocked ? (
           <Card tone="sand">
-            <Text style={[type.bodyStrong, { color: t.ink }]}>{MODE_TEXT.silent.label}</Text>
-            <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{MODE_TEXT.silent.detail}</Text>
-            <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{S.silentLabel}</Text>
-            <Text style={[type.bodyStrong, { color: t.ink, marginTop: 10 }]}>{S.flashWarningTitle}</Text>
-            <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{S.flashWarning}</Text>
+            <Text style={[typo('bodyStrong', MODE_TEXT.silent.label), { color: t.ink }]}>{MODE_TEXT.silent.label}</Text>
+            <Text style={[typo('body', MODE_TEXT.silent.detail), { color: t.ink, marginTop: 4 }]}>{MODE_TEXT.silent.detail}</Text>
+            <Text style={[typo('body', S.silentLabel), { color: t.ink, marginTop: 4 }]}>{S.silentLabel}</Text>
+            <Text style={[typo('bodyStrong', S.flashWarningTitle), { color: t.ink, marginTop: 10 }]}>{S.flashWarningTitle}</Text>
+            <Text style={[typo('body', S.flashWarning), { color: t.ink, marginTop: 4 }]}>{S.flashWarning}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
               <Button title={S.silentConfirm} onPress={() => { setPrefs({ silentUnlocked: true, flashNoteSeen: true }); setAskSilent(false); }} />
               <Button title={S.cancel} tone="ghost" onPress={() => setAskSilent(false)} />
@@ -120,7 +123,7 @@ export default function AffirmationSettings() {
             return (
               <Pressable key={id} onPress={() => setPrefs({ scheme: id })} accessibilityRole="button" accessibilityState={{ selected: sel }} {...pressedState(sel)} accessibilityLabel={`${S.colours}: ${SCHEME_TEXT[id]}`}
                 style={{ minWidth: 88, minHeight: MIN_TOUCH + 12, borderRadius: radius.control, borderWidth: sel ? 3 : 1, borderColor: sel ? t.primary : t.line, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
-                <Text style={[type.label, { color: c.fg }]}>{SCHEME_TEXT[id]}</Text>
+                <Text style={[typo('label', SCHEME_TEXT[id]), { color: c.fg }]}>{SCHEME_TEXT[id]}</Text>
               </Pressable>
             );
           })}
