@@ -5,8 +5,8 @@ import { createRequire } from 'node:module';
 import { experience } from '../learn/logic.ts';
 import { keyStep, webKeyProps } from './webKeys.ts';
 import {
-  BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
-  airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
+  BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MAX_RECORD_MS, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
+  airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, finishTake, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
   lessonProgress, markLesson, matchPassed, midiOf, nextBeat, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
   pumpAir, recordPiece, schedule, stepsOf, taalBeats, taalOf, timingWindow, toExercises, toLessons, toMelodies, westernName,
 } from './logic.ts';
@@ -324,6 +324,15 @@ test('every black key says komal or tivra, and its name for a screen reader says
   assert.equal(drawnName(MIDDLE_SA + 6), 'tivra Ma');
 });
 
+test('the end of a recording: held keys are let go, and one with nothing played is none at all (M31)', () => {
+  assert.equal(finishTake([], 5000), null);
+  assert.equal(finishTake([{ t: 10, k: 3, d: 0 }], 5000), null, 'a key let go that was pressed before it began');
+  assert.deepEqual(finishTake([{ t: 10, k: 3, d: 1 }, { t: 400, k: 3, d: 0 }, { t: 500, k: 5, d: 1 }], 900), { ms: 900, events: [{ t: 10, k: 3, d: 1 }, { t: 400, k: 3, d: 0 }, { t: 500, k: 5, d: 1 }, { t: 900, k: 5, d: 0 }] });
+  assert.equal(finishTake([{ t: 10, k: 3, d: 1 }], MAX_RECORD_MS + 9000).ms, MAX_RECORD_MS);
+  const page = readFileSync(new URL('../../app/harmonium/instrument.tsx', import.meta.url), 'utf8');
+  assert.match(page, /if \(!take\) \{ setNote\(ct\('Nothing was played/, 'an empty one is said out loud');
+  assert.match(page, /useEffect\(\(\) => \(\) => stopRef\.current\(\), \[\]\)/, 'leaving the page saves');
+});
 test('web: every key has its name and can be played by a screen reader or the computer keyboard (M32)', () => {
   const played = [], reached = [], focused = [];
   const el = (tagName) => ({ tagName, parentElement: { querySelector: (q) => ({ focus: () => focused.push(q) }) } });
