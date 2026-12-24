@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onSynced } from '@/accounts/registry';
-import { acceptOffer, AdaptData, AdaptState, declineOffer, EMPTY_ADAPT, parseAdapt, recordQuestion, startTrack } from './adapt';
+import { acceptOffer, afterRound, AdaptData, AdaptState, declineOffer, EMPTY_ADAPT, parseAdapt, recordQuestion, startTrack } from './adapt';
 import { partnersOf, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
 import { clusters } from './logic';
@@ -50,6 +50,7 @@ export function useAdapt() {
   const start = useCallback((trackId: string, intro: number) => set(startTrack(state, trackId, intro)), []);
   const accept = useCallback((trackId: string, pool: string[], intro: number) => { const r = acceptOffer(state, trackId, pool, intro); set(r.state); return r.added; }, []);
   const decline = useCallback((trackId: string, intro: number) => set(declineOffer(state, trackId, intro)), []);
+  const roundDone = useCallback((trackId: string, pool: string[], intro: number, right: number, total: number) => { const r = afterRound(state, trackId, pool, intro, right, total); set(r.state); return r.added; }, []);
   const clear = useCallback(() => set(EMPTY_ADAPT), []);
-  return { state: s, ready, data, missed, record, start, accept, decline, clear };
+  return { state: s, ready, data, missed, record, start, accept, decline, roundDone, clear };
 }

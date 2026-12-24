@@ -10,6 +10,7 @@ import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, STA
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
 import { useChrome } from '@/chrome/useChrome';
+import { LearnButton } from '@/learn/wayOn';
 
 // My progress in the games: how hard each game has become, and the score for every letter, sign and word in it.
 export default function ProgressScreen() {
@@ -50,7 +51,7 @@ function Progress() {
       <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText>
       <Text style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 25 * s, marginTop: 6, marginBottom: 12 }]}>
         Every game changes by itself as you play. Do well and it gets harder: quicker bubbles, more to choose from, look-alikes, then no help.
-        Find it hard and it gets easier again. New letters and words only come in when you say Yes.
+        Find it hard and it gets easier again. A good round brings one new letter or word in; when the game asks, Yes brings in more.
       </Text>
 
       <LHeading x={x}>Finished rounds</LHeading>
@@ -120,7 +121,7 @@ function Progress() {
       ) : null}
 
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 14, marginTop: 12, gap: 8 }}>
-        <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>These scores are kept on this phone only. Nothing is sent anywhere.</P>
+        <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>These scores are kept on this phone unless you save online.</P>
         {confirm ? (
           <View style={{ gap: 8, marginTop: 8 }}>
             <P style={{ fontSize: 15 * s }}>Start the games' scores again from the beginning and clear the finished rounds? Your levels and the course are not changed.</P>
@@ -129,6 +130,7 @@ function Progress() {
           </View>
         ) : <Button title="Start the scores again" tone="ghost" onPress={() => setConfirm(true)} />}
       </View>
+      <LearnButton />
     </Screen>
   );
 }

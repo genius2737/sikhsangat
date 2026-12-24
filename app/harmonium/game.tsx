@@ -15,7 +15,8 @@ import { HarmoniumGate } from '@/harmonium/components';
 import { useFeel, useHarmoniumData } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
 import { useGameBest } from '@/harmonium/gameStore';
-import { alankarSources, angRange, bestKey, DEFAULT_SPEED, percent, shabadSources, speedLabel, SPEEDS, type GameSource, type Speed } from '@/harmonium/game';
+import { alankarSources, angRange, bestKey, DEFAULT_SPEED, isScored, percent, shabadSources, speedLabel, SPEEDS, type GameSource, type Speed } from '@/harmonium/game';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function GameListScreen() {
   return <HarmoniumGate><GameList /></HarmoniumGate>;
@@ -43,12 +44,12 @@ function GameList() {
     return [...m.entries()];
   }, [shabadList]);
   const title = <Stack.Screen options={{ title: ct('Falling notes') }} />;
-  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')} /></Screen>;
+  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
 
   const open = (g: GameSource) => router.push(`/harmonium/game-play?id=${encodeURIComponent(g.id)}&speed=${speed}`);
   const row = (g: GameSource) => {
     const b = best.state.best[bestKey(g.id, speed)];
-    const detail = b ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: b.score, accuracy: percent(b.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) });
+    const detail = !isScored(g) ? ct('Play along with the notes. There is no score.') : b ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: b.score, accuracy: percent(b.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) });
     return (
       <Pressable key={g.id} onPress={() => open(g)} accessibilityRole="button" accessibilityLabel={`${g.title}. ${detail}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: look.border, borderBottomColor: look.line, opacity: pressed ? 0.8 : 1 })}>
@@ -108,6 +109,7 @@ function GameList() {
       ) : null}
 
       <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 18 }}>{ct('Your best scores are kept on this phone only.')}</P>
+      <HarmoniumButton />
     </Screen>
   );
 }

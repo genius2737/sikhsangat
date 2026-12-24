@@ -78,11 +78,13 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
     text: {
       'Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' },
       'Record (on this phone only)': { pa: 'ਰਿਕਾਰਡ ਕਰੋ (ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ)', hi: 'रिकॉर्ड करें (केवल इसी फ़ोन में)' },
-      'Records the keys you press and their timing, not the microphone. Recordings stay on this phone and are never uploaded. Delete them any time.': {
-        pa: 'ਇਹ ਤੁਹਾਡੀਆਂ ਦਬਾਈਆਂ ਕੁੰਜੀਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ। ਰਿਕਾਰਡਿੰਗਾਂ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਇਨ੍ਹਾਂ ਨੂੰ ਕਦੇ ਵੀ ਮਿਟਾ ਸਕਦੇ ਹੋ।',
-        hi: 'यह आपकी दबाई कुंजियाँ और उनका समय रिकॉर्ड करता है, माइक्रोफ़ोन नहीं। रिकॉर्डिंग इसी फ़ोन में रहती हैं और कभी अपलोड नहीं होतीं। इन्हें कभी भी मिटा सकते हैं।',
+      'Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time.': {
+        pa: 'ਇਹ ਤੁਹਾਡੀਆਂ ਦਬਾਈਆਂ ਕੁੰਜੀਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ। ਜੇ ਤੁਸੀਂ ਇਹ ਪੰਨਾ ਛੱਡੋ, ਤਾਂ ਜੋ ਵਜਾਇਆ ਹੈ ਉਹ ਸਾਂਭਿਆ ਜਾਂਦਾ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਇਨ੍ਹਾਂ ਨੂੰ ਕਦੇ ਵੀ ਮਿਟਾ ਸਕਦੇ ਹੋ।',
+        hi: 'यह आपकी दबाई कुंजियाँ और उनका समय रिकॉर्ड करता है, माइक्रोफ़ोन नहीं। अगर आप यह पन्ना छोड़ें, तो जो बजाया है वह सहेजा जाता है। रिकॉर्डिंग इसी फ़ोन में रहती हैं और कभी अपलोड नहीं होतीं। इन्हें कभी भी मिटा सकते हैं।',
       },
       'Recording {time} (up to {n} minutes)': { pa: 'ਰਿਕਾਰਡਿੰਗ {time} ({n} ਮਿੰਟ ਤੱਕ)', hi: 'रिकॉर्डिंग {time} ({n} मिनट तक)' },
+      'Nothing was played, so nothing was saved.': { pa: 'ਕੁਝ ਨਹੀਂ ਵਜਾਇਆ ਗਿਆ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਸਾਂਭਿਆ ਗਿਆ।', hi: 'कुछ नहीं बजाया गया, इसलिए कुछ नहीं सहेजा गया।' },
+      'Saved: {name}': { pa: 'ਸਾਂਭਿਆ ਗਿਆ: {name}', hi: 'सहेजा गया: {name}' },
       'Stop and save': { pa: 'ਰੋਕੋ ਅਤੇ ਸਾਂਭੋ', hi: 'रोकें और सहेजें' },
       'Full: {n} saved, delete one first': { pa: 'ਭਰ ਗਿਆ: {n} ਸਾਂਭੀਆਂ ਹਨ, ਪਹਿਲਾਂ ਇੱਕ ਮਿਟਾਓ', hi: 'भर गया: {n} सहेजी हैं, पहले एक मिटाएँ' },
       'Start recording': { pa: 'ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਕਰੋ', hi: 'रिकॉर्डिंग शुरू करें' },
@@ -187,9 +189,9 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
     where: 'app/harmonium/missed.tsx (Practice what I missed)',
     text: {
       'Practice what I missed': { pa: 'ਜੋ ਰਹਿ ਗਿਆ ਉਸ ਦਾ ਅਭਿਆਸ', hi: 'जो छूट गया उसका अभ्यास' },
-      'Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list.': {
-        pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪਈ, ਉਹ ਇੱਥੇ ਸਾਂਭੇ ਜਾਂਦੇ ਹਨ, ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ। ਹਰ ਇੱਕ ਨੂੰ ਸਹੀ ਵਜਾਓ ਤਾਂ ਉਹ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦਾ ਹੈ।',
-        hi: 'यहाँ से शुरू करें में जिन सुरों को संकेत की ज़रूरत पड़ी, वे यहाँ सहेजे जाते हैं, केवल इसी फ़ोन में। हर एक को सही बजाएँ तो वह सूची से हट जाता है।',
+      'Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.': {
+        pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪਈ, ਉਹ ਇੱਥੇ ਸਾਂਭੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ। ਹਰ ਇੱਕ ਨੂੰ ਸਹੀ ਵਜਾਓ ਤਾਂ ਉਹ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦਾ ਹੈ।',
+        hi: 'यहाँ से शुरू करें में जिन सुरों को संकेत की ज़रूरत पड़ी, वे यहाँ सहेजे जाते हैं, इसी फ़ोन में, जब तक आप ऑनलाइन न सहेजें। हर एक को सही बजाएँ तो वह सूची से हट जाता है।',
       },
       'Notes': { pa: 'ਸੁਰ', hi: 'सुर' },
       'Practise these notes': { pa: 'ਇਨ੍ਹਾਂ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ ਕਰੋ', hi: 'इन सुरों का अभ्यास करें' },

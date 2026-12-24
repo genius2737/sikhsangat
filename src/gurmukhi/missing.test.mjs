@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { buildLookup, pickSource, sourceLabel } from './sound.ts';
 
 const require = createRequire(import.meta.url);
+import { isGurbani } from '../learn/sacred.ts';
 const ITEMS = require('../../backend/gurmukhi-sound-items.json');
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const EMPTY = new Map();
@@ -24,10 +25,10 @@ test('no Gurmukhi recording ships inside the app: every sound comes from the das
   for (const i of ITEMS) assert.equal(pickSource(i.text, EMPTY, '', false, false).kind, 'none', `${i.key}: silent with no recording and no voice`);
 });
 
-test('with only a Hindi voice, the missing ones are exactly the tonal sounds Hindi says another way', () => {
+test('with only a Hindi voice, the missing ones are exactly the tonal sounds Hindi says another way, and Gurbani', () => {
   const TONAL = /[ਘਝਢਧਭ]|੍ਹ|ੴ/;
   assert.ok(silentWithHindi.length > 0);
-  for (const i of ITEMS) assert.equal(silentWithHindi.includes(i), TONAL.test(i.text.normalize('NFC')), i.key);
+  for (const i of ITEMS) assert.equal(silentWithHindi.includes(i), TONAL.test(i.text.normalize('NFC')) || isGurbani(i.text), i.key);
 });
 
 test('a recording, once approved, fills the gap for that item only', () => {

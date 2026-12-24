@@ -13,10 +13,10 @@ import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Tabs } from '@/listen/page';
 import { useContent } from '@/content';
-import { useClipRecorder, MAX_CLIP_MS } from '@/gurmukhi/clipRecorder';
+import { useClipRecorder } from '@/gurmukhi/clipRecorder';
 import { useSound, forgetClips } from '@/gurmukhi/useSound';
 import { forgetCode, loadRecorder, removeTake, RecordError, saveCode, savedCode, sendTake } from '@/gurmukhi/recordApi';
-import { afterRemove, afterSend, cleanCode, counts, KINDS, nextToRecord, ofKind, statusLabel, type RecorderInfo, type RecordItem, type RecordKind, type RecordStatus } from '@/gurmukhi/recorder';
+import { afterRemove, afterSend, cleanCode, counts, KINDS, nextToRecord, ofKind, statusLabel, takeMs, type RecorderInfo, type RecordItem, type RecordKind, type RecordStatus } from '@/gurmukhi/recorder';
 import { HomeButton } from '@/page/WayOn';
 
 const CONSENT_KEY = 'sangat-saathi:gurmukhi:recorder-consent:v1';
@@ -91,6 +91,7 @@ function Recording({ code, info, setInfo, onSignOut }: { code: string; info: Rec
   useEffect(() => { AsyncStorage.getItem(CONSENT_KEY).then((v) => setConsent(v === code)).catch(() => setConsent(false)); }, [code]);
   const agree = (v: boolean) => { setConsent(v); (v ? AsyncStorage.setItem(CONSENT_KEY, code) : AsyncStorage.removeItem(CONSENT_KEY)).catch(() => {}); };
   const c = counts(info.items);
+  const wide = kind === 'word' || kind === 'gurbani';
   const list = useMemo(() => ofKind(info.items, kind).filter((i) => filter === 'all' || i.status === 'none'), [info.items, kind, filter]);
   const item = open ? info.items.find((i) => i.key === open) ?? null : null;
   const update = (items: RecordItem[]) => setInfo({ ...info, items });
@@ -126,8 +127,8 @@ function Recording({ code, info, setInfo, onSignOut }: { code: string; info: Rec
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {list.map((i) => (
             <Pressable key={i.key} onPress={() => setOpen(i.key)} accessibilityRole="button" accessibilityLabel={`${i.name || i.text}. ${statusLabel(i)}`}
-              style={({ pressed }) => ({ minWidth: kind === 'word' ? 110 : 76, minHeight: 76, flexGrow: kind === 'word' ? 1 : 0, paddingHorizontal: 10, borderRadius: radius.chip, borderWidth: open === i.key ? 2 : 1, borderColor: open === i.key ? t.primary : t.line, backgroundColor: pressed ? t.sand : i.status === 'approved' ? t.mint : t.card, alignItems: 'center', justifyContent: 'center' })}>
-              <GText size={kind === 'word' ? 24 : 34}>{i.text}</GText>
+              style={({ pressed }) => ({ minWidth: wide ? 110 : 76, minHeight: 76, flexGrow: wide ? 1 : 0, paddingHorizontal: 10, borderRadius: radius.chip, borderWidth: open === i.key ? 2 : 1, borderColor: open === i.key ? t.primary : t.line, backgroundColor: pressed ? t.sand : i.status === 'approved' ? t.mint : t.card, alignItems: 'center', justifyContent: 'center' })}>
+              <GText size={wide ? 24 : 34}>{i.text}</GText>
               <Text style={[typo('small', i.name), { color: t.sub }]}>{i.status === 'approved' ? ct('In the course') : i.status === 'pending' ? ct('Waiting') : i.name || ' '}</Text>
             </Pressable>
           ))}
@@ -143,7 +144,8 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
 }) {
   const t = useTheme();
   const ct = useChrome();
-  const rec = useClipRecorder();
+  const most = takeMs(item);
+  const rec = useClipRecorder(most);
   const sound = useSound();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -153,10 +155,10 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
   useEffect(() => {
     if (rec.state !== 'recording') return;
     const t0 = Date.now();
-    setLeft(Math.ceil(MAX_CLIP_MS / 1000));
-    const id = setInterval(() => setLeft(Math.max(0, Math.ceil((MAX_CLIP_MS - (Date.now() - t0)) / 1000))), 250);
+    setLeft(Math.ceil(most / 1000));
+    const id = setInterval(() => setLeft(Math.max(0, Math.ceil((most - (Date.now() - t0)) / 1000))), 250);
     return () => clearInterval(id);
-  }, [rec.state]);
+  }, [rec.state, most]);
   const send = async () => {
     if (!consent) { setMsg(ct('Tick that you agree first (above), then use the recording.')); return; }
     setBusy(true); setMsg('');
@@ -181,11 +183,11 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
   const nameLine = [item.name, item.roman].filter(Boolean).join(' · ');
   // The "Hear it now" button below stays as written: src/gurmukhi/missing.test.mjs checks its exact source.
   const blockedLine = item.mine ? ct('Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.') : ct('This one already has a recording by someone else. Only the owner can replace it.');
-  const sayLine = ct('Say it once, clearly, as you would teach it. Recording stops by itself after 5 seconds.');
+  const sayLine = ct('Say it once, clearly, as you would teach it. Recording stops by itself after {n} seconds.', { n: most / 1000 });
   return (
     <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 10 }}>
       <View style={{ alignItems: 'center', gap: 4 }}>
-        <GText size={item.kind === 'word' ? 44 : 72}>{item.text}</GText>
+        <GText size={item.text.length > 20 ? 30 : item.kind === 'word' || item.kind === 'gurbani' ? 44 : 72} style={{ textAlign: 'center' }}>{item.text}</GText>
         <Text style={[typo('bodyStrong', nameLine), { color: t.ink, textAlign: 'center' }]}>{nameLine}</Text>
         {item.english ? <P muted style={{ textAlign: 'center' }}>{item.english}</P> : null}
         <P muted style={{ textAlign: 'center' }}>{statusLabel(item)}</P>

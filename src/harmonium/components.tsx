@@ -13,6 +13,7 @@ import { useHarmonium } from './hooks';
 import {
   airAfter, BPM_MAX, BPM_MIN, clampBpm, LABELS, NoteEvent, nextBeat, offsetText, pumpAir, SA_OPTIONS, SWARAS, taalBeats, taalOf, TAALS, TaalId,
 } from './logic';
+import { HomeButton } from '@/page/WayOn';
 
 // Shown instead of a Learn Harmonium screen while the feature is switched off (e.g. an old link).
 export function HarmoniumGate({ children }: { children: React.ReactNode }) {
@@ -21,7 +22,7 @@ export function HarmoniumGate({ children }: { children: React.ReactNode }) {
   if (on('harmonium')) return <>{children}</>;
   return (
     <Screen wide>
-      <StateNote art={LearnPhatti} body={ct('Learn Harmonium is not switched on yet.')} />
+      <StateNote art={LearnPhatti} body={ct('Learn Harmonium is not switched on yet.')}><HomeButton /></StateNote>
     </Screen>
   );
 }

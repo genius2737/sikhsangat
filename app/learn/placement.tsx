@@ -9,6 +9,7 @@ import { useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpe
 import { Round, RoundResult } from '@/learn/games';
 import { LEVELS, placementLevel, placementQuestions } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
+import { backOr } from '@/learn/wayOn';
 
 // A short check (two questions from each of levels 1 to 6). It opens levels but never closes one,
 // and its answers are not saved as practice.
@@ -45,11 +46,11 @@ function Placement() {
           <P style={{ ...typo('body', introLine, 15 * s, 22 * s), marginVertical: 8 }}>{introLine}</P>
           <View style={{ gap: 10 }}>
             <Button title={ct('Start the check')} onPress={() => setStep('quiz')} />
-            <Button title={ct('Not now')} tone="ghost" onPress={() => router.back()} />
+            <Button title={ct('Not now')} tone="ghost" onPress={() => backOr('/learn')} />
           </View>
         </View>
       ) : step === 'quiz' ? (
-        <Round name="Placement check" questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onExit={() => router.back()} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
+        <Round name="Placement check" questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onExit={() => backOr('/learn')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
       ) : (
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
           <P muted>{ct('Suggested start')}</P>

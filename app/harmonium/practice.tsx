@@ -9,6 +9,7 @@ import { Tabs } from '@/listen/page';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import type { Piece } from '@/harmonium/logic';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 // Every exercise and tune, open for practice at any time (only lessons open one after another).
 const GROUPS: { id: string; title: string; match: (p: Piece) => boolean }[] = [
@@ -57,6 +58,7 @@ function Practice() {
         })}
       </View>
       {!list.length ? <P muted>{ct('Nothing in this group yet.')}</P> : null}
+      <HarmoniumButton />
     </Screen>
   );
 }

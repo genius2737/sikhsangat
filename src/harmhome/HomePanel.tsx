@@ -88,7 +88,7 @@ function ProgressCard({ x }: { x: Experience }) {
         </Stat>
         {gameOn ? <Stat x={x} label={h('Best game score')} value={progress.best === null ? h('No game played yet') : String(progress.best)} /> : null}
       </View>
-      <Text style={[type.small, { color: t.sub, fontSize: 13 * s, lineHeight: 19 * s }]}>{h('Kept on this phone only. The time counts while a harmonium screen is open.')}</Text>
+      <Text style={[type.small, { color: t.sub, fontSize: 13 * s, lineHeight: 19 * s }]}>{h('Your time and best score are kept on this phone only. Your days of practice are too, unless you save online. The time counts while a harmonium screen is open.')}</Text>
     </View>
   );
 }

@@ -1,13 +1,14 @@
 // The playable keyboard: three octaves, every finger at once, slide between keys.
 // React Native lets only one view own a touch, so one view catches all fingers and keyAt() finds the key under each.
 // With a screen reader on, every key is its own button instead (double tap plays it), since that is how
-// VoiceOver and TalkBack users play.
+// VoiceOver and TalkBack users play. On the web every key is always named and can be played that way (webKeys.ts).
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
 import { fonts, light, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
 import { bothNames } from './guided';
+import { webKeyProps } from './webKeys';
 import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, markWord, MIDDLE_SA, type KeyRect } from './logic';
 
 // Ivory and navy keys with a soft gold light, the same in both themes: an instrument does not change colour at night.
@@ -99,10 +100,18 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
     setTimeout(() => { handlers.current.onUp(k); setDown([]); }, 700);
   }, []);
 
+  // Web, moving along the keys with the arrow keys: keep the key in view.
+  const bring = useRef((_k: number) => {});
+  bring.current = (k) => {
+    const r = layout.keys[k];
+    if (r && viewW && (r.x < x || r.x + r.w > x + viewW)) go(r.x + r.w / 2 - viewW / 2, false);
+  };
+  const reach = useCallback((k: number) => bring.current(k), []); // one function, so the keys are not drawn again
+
   const keys = (black: boolean) => layout.keys.filter((r) => r.black === black).map((r) => (
     <Key
       key={r.key} r={r} labels={labels} shift={shift} down={down.includes(r.key)} lit={lit.includes(r.key)} both={!!both && labels !== 'none'} finger={fingers?.[r.key] ?? null}
-      highContrast={!!highContrast} textScale={textScale} sr={sr} onTap={tap}
+      highContrast={!!highContrast} textScale={textScale} sr={sr} onTap={tap} onReach={reach}
     />
   ));
 
@@ -129,7 +138,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
             onResponderRelease: end,
             onResponderTerminate: cancel,
           })}
-          accessible={!sr}
+          {...(WEB ? { role: 'group' } : { accessible: !sr })}
           accessibilityLabel={sr ? undefined : ct('Harmonium keyboard, three octaves. Touch keys to play; several at once is fine.')}
         >
           {keys(false)}
@@ -160,10 +169,11 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
 }
 
 // Web: the browser must not scroll, zoom or select text while fingers are on the keys.
-const NO_BROWSER_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
+const WEB = Platform.OS === 'web';
+const NO_BROWSER_GESTURES = (WEB ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
 
-const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highContrast, textScale, sr, onTap }: {
-  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; both: boolean; finger: number | null; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void;
+const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highContrast, textScale, sr, onTap, onReach }: {
+  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; both: boolean; finger: number | null; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void; onReach: (k: number) => void;
 }) {
   const ct = useChrome();
   const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
@@ -211,7 +221,8 @@ const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highC
       </Pressable>
     );
   }
-  return <View pointerEvents="none" style={style}>{body}</View>;
+  const web = WEB ? webKeyProps({ k: r.key, name: keyName(r.key, shift), hint: lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined, tabStop: isMiddleSa, first: 0, last: KEY_COUNT - 1, play: onTap, reach: onReach }) : null;
+  return <View pointerEvents="none" style={style} {...web}>{body}</View>;
 });
 
 // The whole keyboard in miniature: drag (or use the screen reader's swipe up and down) to move along it.

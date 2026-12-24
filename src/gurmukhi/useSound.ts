@@ -1,11 +1,13 @@
 // Gurmukhi sound (feat_gurmukhi_sound): the hook the screens use to speak a letter, sign, cell or word.
 // Plays the owner's approved recording when there is one, else the phone's Punjabi voice (named "computer voice"), else
 // its Hindi voice for the sounds Hindi shares with Punjabi (named as a Hindi computer voice), else nothing.
+// Gurbani is only ever a recording by a person: no computer voice reads it (src/learn/sacred.ts).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Speech from 'expo-speech';
 import { useAudioPlayer } from 'expo-audio';
 import { API_URL, useContent } from '@/content';
 import { hasHindiVoice, hasPunjabiVoice } from '@/learn/hooks';
+import { sayAloud } from '@/learn/say';
 import { buildLookup, pickSource, RATE, type Clip, type Source, type Speed } from './sound';
 
 // One fetch of the approved recordings, shared by every screen, asked again after five minutes.
@@ -69,9 +71,9 @@ export function useSound(active = true) {
         player.setPlaybackRate(rate);
         player.play();
       } else if (s.kind === 'voice') {
-        Speech.speak(text, { language: 'pa-IN', rate });
+        sayAloud(text, { language: 'pa-IN', rate });
       } else if (s.kind === 'hindi') {
-        Speech.speak(s.text, { language: 'hi-IN', rate });
+        sayAloud(s.text, { language: 'hi-IN', rate }, text);
       }
     } catch {}
     return s;

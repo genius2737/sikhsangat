@@ -1,11 +1,13 @@
 // Voice Tutor rules: what is said for each step, the speaking queue (play, pause, repeat, wait for the learner),
 // when the voice must stay quiet, the voice choice, saved preferences and the names of human recordings.
-// Pure functions with type-only imports: the scripts come in as an argument (`V`, the ./scripts module), so
+// Pure functions; apart from the guard on sacred words, imports are type-only: the scripts come in as an argument (`V`, the ./scripts module), so
 // src/voice/logic.test.mjs can run this file in Node. Nothing here downloads, records or sends anything.
 import type * as Scripts from './scripts';
 import type { CourseStep } from '../harmonium/course';
 import type { Page, StepSpec } from '../data/course';
 import type { Letter, Sign, VowelSign } from '../data/gurmukhi';
+import { plainName } from '../data/gurmukhi.ts';
+import { mayVoice } from '../learn/sacred.ts';
 
 export type V = typeof Scripts;
 export type Lang = 'hi-IN' | 'en-IN';
@@ -17,32 +19,30 @@ export const LANGS: { id: Lang; label: string; native: string }[] = [
 const short = (lang: Lang): 'hi' | 'en' => (lang === 'hi-IN' ? 'hi' : 'en');
 
 // ---------- saved preferences (on this phone only) ----------
-export type VoicePrefs = { on: boolean; lang: Lang; speed: Speed; auto: boolean };
-export const DEFAULT_PREFS: VoicePrefs = { on: false, lang: 'hi-IN', speed: 'normal', auto: false };
+// lang null: not chosen here, so the voice follows the app language.
+export type VoicePrefs = { on: boolean; lang: Lang | null; speed: Speed; auto: boolean };
+export const DEFAULT_PREFS: VoicePrefs = { on: false, lang: null, speed: 'normal', auto: false };
+// The voice for an app language. There is no Punjabi voice in the tutor; Hindi is the nearest to it.
+export const voiceLangFor = (app: string): Lang => (app === 'hi' || app === 'pa' ? 'hi-IN' : 'en-IN');
 export function parsePrefs(raw: string | null | undefined): VoicePrefs {
   let s: Record<string, unknown> = {};
   try { const v = raw ? JSON.parse(raw) : null; if (v && typeof v === 'object' && !Array.isArray(v)) s = v; } catch { /* bad data: defaults */ }
   return {
     on: s.on === true,
-    lang: s.lang === 'en-IN' ? 'en-IN' : 'hi-IN',
+    // Older versions saved Hindi for everyone who touched any switch, so Hindi counts as chosen only with the mark.
+    lang: s.lang === 'en-IN' ? 'en-IN' : s.lang === 'hi-IN' && s.picked === true ? 'hi-IN' : null,
     speed: s.speed === 'slow' ? 'slow' : 'normal',
     auto: s.auto === true,
   };
 }
+export const savePrefs = (p: VoicePrefs): string => JSON.stringify({ ...p, picked: p.lang !== null });
 export const rateOf = (speed: Speed) => (speed === 'slow' ? 0.72 : 0.95);
 
 // ---------- text to sentences ----------
 const GURMUKHI = /[਀-੿]/;
-// Sacred words are never given to the phone voice, in any script or language.
-const SACRED = [
-  /[਀-੿]/, /ੴ/,
-  /wah?[ei]\s*-?guru|vahiguru/i, /वाह[ेि]\s*गुरु|वाहिगुरू|वाहेगुरू/,
-  /\bik\s*oa?n+kaa?r/i, /इक\s*ओं?अं?कार|ओंकार/,
-  /\bsat\s*-?naa?m/i, /सति?\s*नाम/,
-  /guru\s+granth/i, /ग्रंथ\s*साहिब/,
-  /mool\s+mantar/i, /मूल\s*मंत्र|मूल\s*मंतर/,
-];
-export const isSacred = (text: string) => SACRED.some((r) => r.test(text));
+// Sacred words are never given to the phone voice, in any script or language (src/learn/sacred.ts holds the list), and no
+// Gurmukhi at all is given to these Hindi and English voices.
+export const isSacred = (text: string) => GURMUKHI.test(text) || !mayVoice(text);
 
 // Gurmukhi and symbols are taken out of a line before a voice reads it (the Gurmukhi stays on screen).
 export function clean(text: string): string {
@@ -199,7 +199,8 @@ export function toDevanagari(glyph: string): string {
 }
 type LetterLike = Pick<Letter, 'glyph' | 'name' | 'sound' | 'examples' | 'note'>;
 function letterPage(l: LetterLike, lang: Lang, v: V): string[] {
-  if (lang === 'en-IN') return [v.BUILT_EN.letter(l.name, l.sound), ...(l.examples.length ? [v.BUILT_EN.example] : []), ...(l.note ? [l.note] : []), v.BUILT_EN.writing];
+  // A computer voice stumbles over the dots in ḍaḍḍa, so it is given the plain letters.
+  if (lang === 'en-IN') return [v.BUILT_EN.letter(plainName(l.name), l.sound), ...(l.examples.length ? [v.BUILT_EN.example] : []), ...(l.note ? [l.note] : []), v.BUILT_EN.writing];
   const B = v.BUILT_HI;
   const name = v.LETTER_NAME_HI[l.glyph] ?? toDevanagari(l.glyph);
   const sound = B.carrier[l.glyph] ?? (v.TONAL.includes(l.glyph) ? B.tonal : B.sound(toDevanagari(l.glyph)));
@@ -228,7 +229,8 @@ export function punjabiPage(step: StepSpec, index: number, page: Page, last: boo
     lines = lang === 'hi-IN' ? v.BUILT_HI.words : v.BUILT_EN.words;
   }
   const L = v.LINES[s];
-  return [...toItems(lines), ...toItems([last ? L.lastPage : L.nextPage], 'next')];
+  const end = step.kind === 'gurbani' || step.kind === 'moolmantar' ? L.lastRead : L.lastPage; // the Gurbani steps are read along, with no check
+  return [...toItems(lines), ...toItems([last ? end : L.nextPage], 'next')];
 }
 
 // A game's intro, said when it opens.

@@ -38,8 +38,8 @@ A course for someone who has never seen Gurmukhi, reached from the **Step by ste
 20. to 23. Bindi, tippi, addak, pairin letters.
 24. Joining letters into words (read in letter-and-sign pieces).
 25. Short everyday words.
-26. Gurbani words (ਵਾਹਿਗੁਰੂ first, then 14 more).
-27. The Mool Mantar word by word with a plain meaning of each word, then all together.
+26. Gurbani words (ਵਾਹਿਗੁਰੂ first, then 14 more). Read along: no check, no bubbles, no score.
+27. The Mool Mantar word by word with a plain meaning of each word, then all together. Read along too. No computer voice reads either step; a person's recording plays when there is one (`src/learn/sacred.ts`).
 
 - **Pages**: big text (never under 1.15x), every new term explained in a NEW WORDS box the first time, Back, Repeat (back to the first page of the step, and says it again when the phone has a Punjabi voice) and Next. The page reached is saved per step.
 - **Only what has been learned**: `unitsOf` lists the letters, vowel signs and signs a word needs; a word is shown in a check or game only when all of them were taught in an earlier or the current step (a letter bubble on its own only needs the letter). Words come from the admin word list plus the example words in `src/data/gurmukhi.ts`. Words with the dot at the foot (ਸ਼ ਜ਼ ...) are never used, because the course does not teach it.
@@ -53,8 +53,8 @@ Asked on first open, changeable under Settings, stored on the phone only (`sanga
 
 | | Bubbles | Round | Text | Other |
 |---|---|---|---|---|
-| Little learners (4-7) | 3 | 5 | 1.3x | pictures first, hint after the first miss, slower voice |
-| Kids (8-12) | 4 | 8 | 1.1x | pictures first |
+| Little learners (4-7) | 3 | 5 | 1.3x | big letters, hint after the first miss, slower voice |
+| Kids (8-12) | 4 | 8 | 1.1x | hints when wanted |
 | Teens (13-17) | 4 | 10 | 1x | |
 | Adults (18-59) | 4 | 10 | 1x | |
 | Seniors (60+) | 3 | 6 | 1.45x | high contrast, no motion, never a timer, hint after the first miss, slowest voice, calm wording, family / home / food / sangat themes first |
@@ -72,13 +72,13 @@ Easy mode removes one bubble and gives a hint after the first miss; in Word Buil
 
 ## Games
 
-Every game adapts its difficulty by itself, and in the Games list new items open only after the learner says Yes. See `docs/ADAPTIVE-GAMES.md`.
+Every game adapts its difficulty by itself, and in the Games list one new item opens after a solid round (four in five right), and two more whenever the learner says Yes. See `docs/ADAPTIVE-GAMES.md`.
 Letter Pop (pick the bubble), Word Builder (letter-cluster bubbles in order), Sentence Bubbles (word bubbles in order), Match Pairs, Trace It. Plus Speak and Reading steps inside levels. All work offline on the bundled or cached content; no ads.
 
 - **Scrambles are never already solved**: tiles are compared by text, so repeated words (ਹੌਲੀ ਹੌਲੀ ਬੋਲੋ) can go in either place, and a word that cannot be scrambled (one cluster) is never used.
 - **Trace It** is a coarse check: the strokes must be long enough and cover most of the shape's box. It never claims to recognise handwriting, and says so on screen. Skipping is not marked.
 - **Speak**: "Hear it" uses the phone's own text to speech (`expo-speech`) and appears only when the phone has a Punjabi (`pa`) voice. Then the learner says it and rates themself ("I said it" / "Maybe later"). Pronunciation is never judged, and Speak never counts toward mastery.
-- **Dictation** (level 9) speaks the word when a Punjabi voice exists; otherwise the picture and meaning are the clue.
+- **Dictation** (level 9) speaks the word when a Punjabi voice exists; otherwise the meaning is the clue.
 
 ## Content rules (dashboard)
 - Words: Gurmukhi (no English letters), roman, English, one emoji, theme. Sentences: the Gurmukhi with its end mark; an optional `split` (`ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ|ਜੀ`) when a bubble holds more than one word, which must add up to the sentence. Passages: one sentence per line, English (and roman, if given) with the same number of lines, glossary lines `ਸ਼ਬਦ = meaning`.
@@ -101,7 +101,7 @@ Please check each item and set it to `checked` in the dashboard (or send correct
 ## Course checklist for the Punjabi speaker
 Everything in `src/data/course.ts` is marked NEEDS REVIEW:
 1. **Mool Mantar**: the text matches BaniDB (`api.banidb.com/v2/angs/1`, verse 1, checked 2026-10-25; a test keeps the words adding up to it). Please check the Roman (Ik Oankaar, Sat, Naam, Kartaa, Purakh, Nirbhau, Nirvair, Akaal, Moorat, Ajooni, Saibhang, Gur, Parsaad), each short meaning (written for this app, not taken from a translation), and the notes that an end sihari or aunkar is not said.
-2. **Gurbani words** (15): spelling as in Gurbani (ਖਾਲਸਾ without the dot, ਸਤਿ), Roman and meaning. They are kept out of the games and shown in still bubbles in the check (see docs/CONTENT-REVIEW.md).
+2. **Gurbani words** (15): spelling as in Gurbani (ਖਾਲਸਾ without the dot, ਸਤਿ), Roman and meaning. They are kept out of every game and check, and are read along (see docs/CONTENT-REVIEW.md).
 3. **Vowel and sign names in Gurmukhi**: ਮੁਕਤਾ, ਕੰਨਾ, ਸਿਹਾਰੀ, ਬਿਹਾਰੀ, ਔਂਕੜ, ਦੁਲੈਂਕੜ, ਲਾਂਵ, ਦੁਲਾਂਵ, ਹੋੜਾ, ਕਨੌੜਾ, ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ, ਪੈਰੀਂ ਅੱਖਰ; and the step titles ਸ਼ਬਦ ਜੋੜਨਾ, ਗੁਰਬਾਣੀ ਦੇ ਸ਼ਬਦ, ਮੂਲ ਮੰਤਰ, ਲਗਾਂ ਜੋੜੋ (Sign Mixer).
 4. **Teaching statements**: which vowels take bindi and which take tippi, sihari written before but said after, the end "a" not said (ਘਰ ghar), the description of ੴ, the sounds of each row, and the general writing guide (body first, top line last).
 5. **Example words** used as extra course words: the letters' and signs' examples in `src/data/gurmukhi.ts` (e.g. ਜਲ, ਫਲ, ਯਤਨ, ਸ੍ਵਰ, ਖੋਲ੍ਹੋ).

@@ -8,6 +8,7 @@ import { HarmoniumGate, NotationView } from '@/harmonium/components';
 import { useFeel } from '@/harmonium/hooks';
 import { NOTATION_KEY, parseSargam, SWARAS } from '@/harmonium/logic';
 import { useChrome } from '@/chrome/useChrome';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function KeyScreen() {
   return <HarmoniumGate><NotationKey /></HarmoniumGate>;
@@ -58,6 +59,7 @@ function NotationKey() {
         <NotationView events={parseSargam(EXAMPLE).events} at={-1} x={x} />
         <P style={{ fontSize: 14 * s, marginTop: 10 }}>{ct('Sa, Re, Ga held for two beats, Ma for two beats, Pa, a rest, low Ni, Sa and high Sa.')}</P>
       </View>
+      <HarmoniumButton />
     </Screen>
   );
 }

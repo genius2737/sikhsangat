@@ -29,6 +29,7 @@ import { allPassed, currentLevel, LEVELS, levelById, levelOpen, practiceRound, r
 import { useTutorProgress } from './store';
 import { greet, levelReason, nextPlan, rememberRound, roundFeedback, teacherOn, weakFor, type Plan, type RoundFeedback } from './teacher';
 import { useTeacherMemory } from './teacherStore';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 const clock = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 export const TUTOR_ROUTE = '/harmonium/tutor';
@@ -52,7 +53,7 @@ function passLine(ct: Say, level: Level): string {
 
 function Off() {
   const ct = useChrome();
-  return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('The harmonium tutor is not switched on.')} /></Screen>;
+  return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('The harmonium tutor is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
 }
 
 // ---------- the teacher guide (feat_harm_teacher): fixed rules in ./teacher.ts, nothing online ----------

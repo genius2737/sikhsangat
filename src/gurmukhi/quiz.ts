@@ -1,4 +1,4 @@
-import { EASY_LETTERS, LETTERS, type Letter } from '../data/gurmukhi.ts';
+import { EASY_LETTERS, LETTERS, plainName, type Letter } from '../data/gurmukhi.ts';
 
 export const ROUND_LENGTH = 10;
 const CHOICES = 4;
@@ -17,13 +17,12 @@ function shuffle<T>(list: T[], rand: () => number): T[] {
   return a;
 }
 
-// Several letters share a plain name (ਡ/ਦ "dadda", ਠ/ਥ "thattha", ...), so
-// options never repeat a name; otherwise a question could have two right answers.
+// Some names differ only by a dot (ਡ ḍaḍḍa, ਦ dadda), so options never hold both of a pair.
 function optionsFor(answer: Letter, pool: Letter[], rand: () => number): Letter[] {
   const picked: Letter[] = [answer];
   for (const l of shuffle(pool, rand)) {
     if (picked.length === CHOICES) break;
-    if (!picked.some((p) => p.name === l.name)) picked.push(l);
+    if (!picked.some((p) => plainName(p.name) === plainName(l.name))) picked.push(l);
   }
   return shuffle(picked, rand);
 }

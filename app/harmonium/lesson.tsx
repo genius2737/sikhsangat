@@ -13,6 +13,7 @@ import { useCourse, useFeel, useHarmonium, useHarmoniumData, useInstrument } fro
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { chapterName } from '@/devnotes/logic';
 import { chapterProgress, lessonProgress, nextStep, Piece, piecesFor, stepsIn } from '@/harmonium/logic';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function LessonScreen() {
   return <HarmoniumGate><Lesson /></HarmoniumGate>;
@@ -29,12 +30,12 @@ function Lesson() {
   const look = useLook(x);
   const { course: COURSE, more } = useCourse();
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
-  if (!lesson) return <Screen wide><Stack.Screen options={{ title: ct('Lesson') }} /><StateNote art={LearnPhatti} body={ct('This lesson is not available.')} /></Screen>;
+  if (!lesson) return <Screen wide><Stack.Screen options={{ title: ct('Lesson') }} /><StateNote art={LearnPhatti} body={ct('This lesson is not available.')}><HarmoniumButton /></StateNote></Screen>;
   const cn = chapterName(lesson.code, hideDev);
   // Each chapter's practice opens with the chapter's first step in Start here.
   const ch = chapterProgress(COURSE, state.steps, lesson.code);
   if (!ch.open) {
-    return <Screen wide><Stack.Screen options={{ title: cn }} /><StateNote art={LearnPhatti} body={ct('This practice opens when you reach {chapter} in Start here. Earlier chapters always stay open.', { chapter: cn })} /></Screen>;
+    return <Screen wide><Stack.Screen options={{ title: cn }} /><StateNote art={LearnPhatti} body={ct('This practice opens when you reach {chapter} in Start here. Earlier chapters always stay open.', { chapter: cn })}><HarmoniumButton /></StateNote></Screen>;
   }
   const s = x.textScale;
   const pieces = piecesFor(data.pieces, lesson.code);
@@ -83,7 +84,7 @@ function Lesson() {
 
       <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 10 }}>
         <P style={{ fontSize: 15 * s }}>{left ? ct('The steps for {chapter} are in Start here. Practice pieces are extra: play them whenever you like.', { chapter: cn }) : ct('Practice pieces are extra: play them whenever you like, as often as you like.')}</P>
-        {resume ? <Button title={ct('Start here: step {n}, {title}', { n: COURSE.indexOf(resume) + 1, title: resume.title })} icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${resume.id}`)} /> : null}
+        {resume ? <Button title={ct('Start here: step {n}, {title}', { n: COURSE.indexOf(resume) + 1, title: resume.title })} icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${resume.id}`)} /> : <HarmoniumButton />}
       </View>
     </Screen>
   );

@@ -7,6 +7,9 @@
 // the harmonium, and "ਸੁਰ / सुर" for a note.
 export const GAME_TEXT: Record<string, { pa: string; hi: string }> = {
   // the list
+  'Play along with the notes. There is no score.': { pa: 'ਸੁਰਾਂ ਦੇ ਨਾਲ-ਨਾਲ ਵਜਾਓ। ਕੋਈ ਅੰਕ ਨਹੀਂ।', hi: 'सुरों के साथ-साथ बजाएँ। कोई अंक नहीं।' },
+  'Press the key under each note as the note touches the keys. This is Gurbani, so it is played along: there is no score.': { pa: 'ਜਦੋਂ ਸੁਰ ਚਾਬੀਆਂ ਨੂੰ ਛੂਹੇ, ਉਸ ਦੇ ਹੇਠਲੀ ਚਾਬੀ ਦਬਾਓ। ਇਹ ਗੁਰਬਾਣੀ ਹੈ, ਇਸ ਲਈ ਨਾਲ-ਨਾਲ ਵਜਾਈ ਜਾਂਦੀ ਹੈ: ਕੋਈ ਅੰਕ ਨਹੀਂ।', hi: 'जब सुर कुंजियों को छुए, उसके नीचे की कुंजी दबाएँ। यह गुरबाणी है, इसलिए साथ-साथ बजाई जाती है: कोई अंक नहीं।' },
+  'You have played it through. Play it again as often as you like.': { pa: 'ਤੁਸੀਂ ਇਹ ਪੂਰਾ ਵਜਾ ਲਿਆ ਹੈ। ਜਿੰਨੀ ਵਾਰ ਚਾਹੋ ਫਿਰ ਵਜਾਓ।', hi: 'आपने इसे पूरा बजा लिया है। जितनी बार चाहें फिर बजाएँ।' },
   'Tap each key as its note reaches the keys': { pa: 'ਹਰ ਸੁਰ ਦੇ ਚਾਬੀਆਂ ਤੱਕ ਪਹੁੰਚਦਿਆਂ ਹੀ ਉਸ ਦੀ ਚਾਬੀ ਦਬਾਓ', hi: 'हर सुर के कुंजियों तक पहुँचते ही उसकी कुंजी दबाएँ' },
   'Falling notes': { pa: 'ਡਿੱਗਦੇ ਸੁਰ', hi: 'गिरते सुर' },
   'The falling notes game is not switched on.': { pa: 'ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'गिरते सुरों का खेल अभी चालू नहीं है।' },

@@ -9,15 +9,17 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useCoursePath, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { GameButton, HearIt, LText } from '@/learn/components';
 import { Round, RoundResult } from '@/learn/games';
-import { checkResult, courseGames, GAMES, stepCheck, stepOpen, stepPages } from '@/learn/logic';
+import { checkResult, courseGames, GAMES, isReadAlong, stepCheck, stepPages } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
 import { MissedCard } from '@/learn/CoachCard';
 import { SpeakRow } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { LearnPageVoice } from '@/voice/components';
+import { backOr } from '@/learn/wayOn';
 
 // One step of the course (?n=0 is step 1): its pages with Back, Repeat and Next, then a quick check,
-// then Play a game with only what has been learned so far.
+// then Play a game with only what has been learned so far. The two Gurbani steps are read along instead: no check, no
+// score, no game after them, and only a person's recording can be heard (src/learn/sacred.ts).
 export default function StepScreen() {
   return <GamesGate><Step /></GamesGate>;
 }
@@ -29,7 +31,8 @@ function Step() {
   const steps = d.steps;
   const index = Math.min(steps.length - 1, Math.max(0, Math.floor(Number(raw)) || 0));
   const step = steps[index];
-  const { course, ready, answer, finish, page: savePage } = useCourse();
+  const readAlong = isReadAlong(step);
+  const { course, ready, answer, finish, read, page: savePage } = useCourse();
   const path = useCoursePath(); // feat_learn_gurmukhi_v2: a passed unit opens its game level at once
   // feat_learn_gurmukhi_v2 with Gurmukhi sound on: the owner's approved recordings come first, then the phone's voice,
   // each labelled, the same as in Alphabet and sounds.
@@ -45,7 +48,7 @@ function Step() {
   const extra = useMiniPlayerSpace();
   const pages = useMemo(() => stepPages(d, index), [d, index]);
   const [page, setPage] = useState<number | null>(null);
-  const [phase, setPhase] = useState<'pages' | 'check' | 'games'>('pages');
+  const [phase, setPhase] = useState<'pages' | 'check' | 'games' | 'read'>('pages');
   const [attempt, setAttempt] = useState(0);
   const [scroll, setScroll] = useState(true);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
@@ -61,18 +64,19 @@ function Step() {
   const title = ct('Step {n}: {title}', { n: index + 1, title: ct(step.title) });
   if (!ready || page == null) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }}><Stack.Screen options={{ title }} /></ScrollView>;
 
-  const open = stepOpen(course, steps, index);
   const passed = course.passed.includes(step.id);
   const go = (p: number) => { sound.stop(); const next = Math.max(0, Math.min(pages.length - 1, p)); setPage(next); savePage(step.id, next); };
   const pg = pages[page];
   const long = pg?.big ? Array.from(pg.big).length > 12 : false;
 
-  const openLine = ct('This step opens when you pass the quick check in step {n}.', { n: index });
   const gamesLine = ct('These games only use what you have learned up to step {n}.', { n: index + 1 });
   const stepLine = `${ct('Step {n} of {total}', { n: index + 1, total: steps.length })}${passed ? ` · ${ct('passed')}` : ''}`;
   const pageLine = ct('Page {n} of {total}', { n: page + 1, total: pages.length });
   const repeatLine = ct('Repeat goes back to the first page of this step.') + (pages[0].say && canHear(pages[0].say) ? ` ${ct('It says the page again.')}` : '');
   const newWords = ct('New words');
+  const noRecording = ct('No one has recorded this yet, and a computer voice never reads Gurbani here. Please learn its sound from a Giani or a teacher.');
+  const readDone = ct('You have read this step along. Well done.');
+  const readNote = ct('Gurbani is read along here, slowly and with respect. There is no check and no score.');
   const noVoice =ct('This phone has no Punjabi voice yet');
   const hindiVoice = ct('Until it has one, a Hindi computer voice reads the sounds Hindi shares with Punjabi: close, but not exact. The tonal letters (ਘ ਝ ਢ ਧ ਭ) are left for a recording.');
   const hindiNow = recorded && !!pg?.say && sound.source(pg.say).kind === 'hindi';
@@ -100,7 +104,7 @@ function Step() {
         <LText x={x} muted center>{ct('Quick check')}</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{r.right} / {r.total}</Text>
         <LText x={x} center bold>
-          {r.passed ? (last ? ct('Well done. You have finished the course.') : ct('Step {n} passed. Step {next} is open.', { n: index + 1, next: index + 2 })) : ct('Not yet. Read the step again, then try the check once more. There is no limit.')}
+          {r.passed ? (last ? ct('Well done. You have finished the course.') : ct('Step {n} passed. Next is step {next}.', { n: index + 1, next: index + 2 })) : ct('Not yet. Read the step again, then try the check once more. There is no limit.')}
         </LText>
         {r.passed ? null : <LText x={x} center muted>{ct('To pass, get {need} of {total} right at the first try.', { need: Math.ceil(r.total * 0.75), total: r.total })}</LText>}
         <MissedCard step={index} scale={s} />
@@ -119,9 +123,7 @@ function Step() {
   return (
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title, headerRight: () => <FavButton item={{ key: `lesson:${index}`, title }} /> }} />
-      {!open ? (
-        <View style={{ gap: 12 }}><P style={typo('body', openLine, 16 * s, 24 * s)}>{openLine}</P><GameButton title={ct('Go to step 1 of the course')} onPress={() => router.replace('/learn/course')} x={x} /></View>
-      ) : phase === 'check' ? (
+      {phase === 'check' ? (
         <ScrollTop.Provider value={toTop}>
         <Round
           key={attempt}
@@ -141,6 +143,16 @@ function Step() {
           onTouching={onTouching}
         />
         </ScrollTop.Provider>
+      ) : phase === 'read' ? (
+        <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12, gap: 12 }}>
+          <LText x={x} center bold>{readDone}</LText>
+          {index === steps.length - 1 ? <LText x={x} center>{ct('You have finished the course.')}</LText> : null}
+          <View style={{ gap: 10, marginTop: 6 }}>
+            {index < steps.length - 1 ? <GameButton title={ct('Next: step {n}', { n: index + 2 })} icon="arrow-forward" tone="primary" onPress={() => router.replace(`/learn/step?n=${index + 1}`)} x={x} /> : null}
+            <GameButton title={ct('Read it again')} icon="book-outline" onPress={() => { go(0); setPhase('pages'); toTop(); }} x={x} />
+            <GameButton title={ct('All steps')} onPress={() => router.replace('/learn/course')} x={x} />
+          </View>
+        </View>
       ) : phase === 'games' ? (
         <View style={{ gap: 12 }}>
           <Text accessibilityRole="header" style={[typo('title', playWord, 22 * s, 30 * s), { color: look.ink }]}>{playWord}</Text>
@@ -162,6 +174,9 @@ function Step() {
             ) : null}
             {pg.roman ? <Text style={[type.bodyStrong, { color: look.ink, textAlign: 'center', fontSize: 18 * s, lineHeight: 26 * s }]}>{pg.roman}</Text> : null}
             {pg.say ? <View style={{ alignItems: 'center' }}>{recorded ? <SpeakRow sound={sound} text={pg.say} name={pg.title} center rate={x.speechRate} scale={s} /> : <HearIt text={pg.say} speech={speech} x={x} />}</View> : null}
+            {pg.recording ? (recorded && sound.source(pg.recording).kind === 'recording'
+              ? <View style={{ alignItems: 'center' }}><SpeakRow sound={sound} text={pg.recording} name={pg.title} center rate={x.speechRate} scale={s} /></View>
+              : <LText x={x} muted center>{noRecording}</LText>) : null}
             {path.on && pg.say && speech.checked && !speech.available && !(recorded && (sound.state === 'loading' || sound.source(pg.say).kind === 'recording')) && page === pages.findIndex((p) => p.say) ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 4 }}>
                 <Text style={[typo('bodyStrong', noVoice, 15 * s, 22 * s), { color: look.ink }]}>{noVoice}</Text>
@@ -183,16 +198,18 @@ function Step() {
           </View>
           <LearnPageVoice step={step} index={page} page={pg} last={page === pages.length - 1} scale={s} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-            <View style={{ flex: 1 }}><GameButton title={ct('Back')} icon="arrow-back" onPress={() => (page === 0 ? router.back() : go(page - 1))} x={x} /></View>
+            <View style={{ flex: 1 }}><GameButton title={ct('Back')} icon="arrow-back" onPress={() => (page === 0 ? backOr('/learn/course') : go(page - 1))} x={x} /></View>
             <View style={{ flex: 1 }}><GameButton title={ct('Repeat')} icon="refresh" onPress={() => { go(0); if (pages[0].say) { if (canHear(pages[0].say) && recorded) sound.play(pages[0].say, 'normal', x.speechRate); else speech.speak(pages[0].say); } }} x={x} disabled={page === 0 && !(pages[0].say && canHear(pages[0].say))} /></View>
           </View>
           <View style={{ marginTop: 10 }}>
             {page < pages.length - 1
               ? <GameButton title={ct('Next page')} icon="arrow-forward" tone="primary" onPress={() => { go(page + 1); toTop(); }} x={x} />
+              : readAlong ? <GameButton title={ct('I have read along')} icon="checkmark-circle-outline" tone="primary" onPress={() => { sound.stop(); read(index); setPhase('read'); toTop(); }} x={x} />
               : <GameButton title={passed ? ct('Take the quick check again') : ct('Start the quick check')} icon="checkmark-circle-outline" tone="primary" onPress={() => { sound.stop(); setAttempt((a) => a + 1); setPhase('check'); }} x={x} />}
           </View>
           <LText x={x} muted style={{ marginTop: 8, fontSize: 14 * s }}>{repeatLine}</LText>
-          {passed && games.length ? <View style={{ marginTop: 10 }}><GameButton title={playWord} icon="game-controller-outline" tone="accent" onPress={() => setPhase('games')} x={x} /></View> : null}
+          {readAlong ? <LText x={x} muted style={{ marginTop: 6, fontSize: 14 * s }}>{readNote}</LText> : null}
+          {passed && !readAlong && games.length ? <View style={{ marginTop: 10 }}><GameButton title={playWord} icon="game-controller-outline" tone="accent" onPress={() => setPhase('games')} x={x} /></View> : null}
         </View>
       )}
     </ScrollView>

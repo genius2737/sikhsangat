@@ -91,15 +91,15 @@ Read: `src/gurmukhi/sound.ts`, `useSound.ts`, `SoundParts.tsx`, `Practice.tsx`, 
   listed, and the dashboard's missing-recordings CSV lists such an item as `file missing`.
 - **Smaller fix.** Record the letters called a Hindi voice just "computer voice". It now says "Hindi computer voice",
   as the other screens do.
-- **Missing recordings.** The app ships no Gurmukhi recordings. All 568 items (41 letters, 9 vowel signs,
-  288 Barakhadi boxes, 230 words) depend on recordings uploaded in the dashboard or on a phone voice. The live server's
+- **Missing recordings.** The app ships no Gurmukhi recordings. All 590 items (41 letters, 9 vowel signs,
+  288 Barakhadi boxes, 230 words, 22 Gurbani words and lines) depend on recordings uploaded in the dashboard or on a phone voice. The live server's
   data is not in this repository, so which items have an approved recording there cannot be read here. The dashboard's
   **missing.csv** export gives that list. On a phone with no Punjabi or Hindi voice, every item without a recording
-  shows "Sound not added yet". On a phone with only a Hindi voice, these 74 items still have no sound until a recording
-  is uploaded, because Hindi says them another way (tonal letters). The test checks this list against the code:
+  shows "Sound not added yet". On a phone with only a Hindi voice, these 101 items still have no sound until a recording
+  is uploaded: Hindi says 74 of them another way (tonal letters), and Gurbani is only ever a person's recording. The test checks this list against the code:
 
 <!-- missing-sounds:start -->
-Letters (5): `l09` ਘ (ghagga), `l14` ਝ (jhajja), `l19` ਢ (dhadda), `l24` ਧ (dhadda), `l29` ਭ (bhabba).
+Letters (5): `l09` ਘ (ghagga), `l14` ਝ (jhajja), `l19` ਢ (ḍhaḍḍa), `l24` ਧ (dhadda), `l29` ਭ (bhabba).
 
 Barakhadi boxes (45):
 
@@ -110,10 +110,12 @@ Barakhadi boxes (45):
 - ਭ: `c29-1` ਭਾ, `c29-2` ਭਿ, `c29-3` ਭੀ, `c29-4` ਭੁ, `c29-5` ਭੂ, `c29-6` ਭੇ, `c29-7` ਭੈ, `c29-8` ਭੋ, `c29-9` ਭੌ
 
 Words (24): `w_47e7d57d2c` ਘਰ, `w_9c7280e749` ਘੜੀ, `w_ede430c077` ਘਾਹ, `w_d65d4390f1` ਝੰਡਾ, `w_e057ba551d` ਝੀਲ, `w_e9050b3357` ਝੂਲਾ, `w_ae927de7d9` ਠੰਢ, `w_67dca95a4d` ਢੋਲ, `w_b8c245690c` ਢਿੱਡ, `w_6664e681c3` ਢੱਕਣ, `w_740a917631` ਦੁੱਧ, `w_9112e8a508` ਧੁੱਪ, `w_c3e9a9f398` ਧਰਤੀ, `w_443c2f7ce7` ਧਾਗਾ, `w_e13f438003` ਭਰਾ, `w_38e1c0b3cc` ਭੈਣ, `w_94bff45836` ਭਾਂਡਾ, `w_4577ee3b5c` ਘੋੜਾ, `w_51bafd7a3a` ਧੀ, `w_847ccfe780` ਮੱਝ, `w_6df8053244` ਕੱਲ੍ਹ, `w_d2c25e00a5` ਪੜ੍ਹਨਾ, `w_d69198cfe0` ਭੁੱਖ, `w_2023620119` ਅਧਿਆਪਕ.
+
+Gurbani and the words the Gurbani step teaches (27), which no computer voice may ever read (`src/learn/sacred.ts`): `w_ea1446940c` ਸੰਗਤ, `w_538217787b` ਨਾਮ, `w_3a120dd180` ਸੇਵਾ, `w_fd9aa5f6c1` ਕੀਰਤਨ, `w_82d4a489e2` ਅਰਦਾਸ, `g_33f12483dc` ਵਾਹਿਗੁਰੂ, `g_8f292e2e54` ਗੁਰੂ, `g_a2b1ad21c3` ਸਤਿਗੁਰੂ, `g_ababfe3d6e` ਸਿੱਖ, `g_0c781c5ddd` ਬਾਣੀ, `g_631f67c36d` ਗੁਰਬਾਣੀ, `g_61e2d9c2dd` ਹੁਕਮ, `g_f52d5eab8b` ਅਕਾਲ, `g_ccd007eef5` ਸਤਿ, `g_8d9c8e4e16` ਖਾਲਸਾ, `g_b135e3ccd6` ੴ, `g_07b1d518fa` ਨਾਮੁ, `g_534357c6a3` ਕਰਤਾ, `g_15eb9a5a76` ਪੁਰਖੁ, `g_679aeac639` ਨਿਰਭਉ, `g_c5c467e060` ਨਿਰਵੈਰੁ, `g_4ab493de05` ਮੂਰਤਿ, `g_23d6bc2157` ਅਜੂਨੀ, `g_88e6dd4730` ਸੈਭੰ, `g_1f55422bbe` ਗੁਰ, `g_527e67fa5a` ਪ੍ਰਸਾਦਿ, `g_767e84ae8e` ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥.
 <!-- missing-sounds:end -->
 
-These are the ones to record first. They are the only items no phone voice can stand in for, except on a phone with a
-Punjabi voice.
+These are the ones to record first. A phone voice can stand in for none of them, except for the tonal ones on a phone with
+a Punjabi voice.
 
 ## 6. Dark theme and contrast
 

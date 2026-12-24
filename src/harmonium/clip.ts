@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useListen } from '@/listen/PlayerProvider';
+import { clipTick, watchClip, type ClipWatch } from './shabads';
 
 export type ClipState = { playing: string | null; loading: string | null; failed: string | null };
 
@@ -14,9 +15,10 @@ export function useClip() {
   const pauseListen = useRef(listen.pause);
   pauseListen.current = listen.pause;
   const [st, setSt] = useState<ClipState>({ playing: null, loading: null, failed: null });
-  // seeked: the clock has been seen near the line's start, so an old time (from the line played before) is not taken as its end.
-  const want = useRef<{ key: string; url: string; start: number; end: number; seeking: boolean; seeked: boolean } | null>(null);
+  const want = useRef<{ key: string; url: string; start: number; end: number; seeking: boolean; watch: ClipWatch } | null>(null);
   const source = useRef('');
+  const loaded = useRef(false);
+  loaded.current = status.isLoaded;
 
   const stop = useCallback(() => {
     want.current = null;
@@ -26,7 +28,7 @@ export function useClip() {
 
   const play = useCallback((key: string, url: string, start: number, end: number) => {
     pauseListen.current();
-    want.current = { key, url, start, end, seeking: false, seeked: false };
+    want.current = { key, url, start, end, seeking: false, watch: watchClip(Date.now()) };
     setSt({ playing: null, loading: key, failed: null });
     try {
       if (source.current !== url) { source.current = url; player.replace({ uri: url }); } else { player.pause(); }
@@ -40,26 +42,37 @@ export function useClip() {
     w.seeking = true;
     Promise.resolve(player.seekTo(w.start)).then(() => {
       if (want.current !== w) return;
-      player.play();
-      setSt({ playing: w.key, loading: null, failed: null });
+      w.watch = watchClip(Date.now());
+      player.play(); // the button says Stop only once the clock moves: see the watch below
     }).catch(() => { if (want.current === w) { want.current = null; setSt({ playing: null, loading: null, failed: w.key }); } });
   }, [status.isLoaded, player, st.loading]);
 
-  // The line is over: stop there.
-  useEffect(() => {
+  // The clock decides (clipTick): the line is being heard, is over, or never started. One that cannot start, or stops
+  // part way, goes back to "Hear the ragi" and says so, instead of showing Stop for ever (M60).
+  const look = useCallback((clock: number) => {
     const w = want.current;
-    if (!w || st.playing !== w.key) return;
-    if (!w.seeked) { if (status.currentTime >= w.start - 0.5 && status.currentTime < w.end) w.seeked = true; return; }
-    if (status.currentTime >= w.end) stop();
-  }, [status.currentTime, st.playing, stop]);
-
-  // A recording that cannot be reached: say so after a while instead of waiting for ever.
+    if (!w) return;
+    const { watch, act } = clipTick(w.watch, w.seeking ? clock : w.watch.t, w, Date.now());
+    w.watch = watch;
+    if (act === 'over') stop();
+    else if (act === 'failed') {
+      want.current = null;
+      if (!loaded.current) source.current = ''; // never loaded: fetch it afresh on the next try
+      try { player.pause(); } catch { /* not loaded */ }
+      setSt({ playing: null, loading: null, failed: w.key });
+    } else if (act === 'heard') setSt((s) => (s.playing === w.key ? s : { playing: w.key, loading: null, failed: null }));
+  }, [player, stop]);
+  const clock = useRef(0);
+  clock.current = status.currentTime;
+  useEffect(() => { look(status.currentTime); }, [status.currentTime, look]);
+  const busy = !!(st.loading || st.playing);
   useEffect(() => {
-    if (!st.loading) return;
-    const key = st.loading;
-    const timer = setTimeout(() => { if (want.current?.key === key && !status.playing) { want.current = null; setSt({ playing: null, loading: null, failed: key }); } }, 20_000);
-    return () => clearTimeout(timer);
-  }, [st.loading, status.playing]);
+    if (!busy) return;
+    const id = setInterval(() => look(clock.current), 1000);
+    return () => clearInterval(id);
+  }, [busy, look]);
+  // The recording itself ended inside the line.
+  useEffect(() => { if (status.didJustFinish && want.current?.watch.heard) stop(); }, [status.didJustFinish, stop]);
 
   // Quiet when the app leaves the screen or the foreground.
   useEffect(() => {

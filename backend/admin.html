@@ -3535,7 +3535,7 @@ async function showOnboarding() {
 // Gurmukhi sounds (backend/gurmukhisound.js): the owner's own recordings of letters, vowel signs, barakhadi boxes and words.
 // Each needs a speaker and a licence note; a new one waits as "pending" until Approve. The app only gets approved ones.
 const gsView = { kind: '', status: '', q: '', shown: 60, open: '' };
-const gsKinds = [['letter', 'Letters'], ['vowel', 'Vowel signs'], ['cell', 'Barakhadi boxes'], ['word', 'Words']];
+const gsKinds = [['letter', 'Letters'], ['vowel', 'Vowel signs'], ['cell', 'Barakhadi boxes'], ['word', 'Words'], ['gurbani', 'Gurbani (a respected reader only)']];
 const gsStatus = { none: 'No recording', pending: 'Waiting for Approve', approved: 'Approved' };
 async function showGSound() {
   current = '_gsound'; mark('_gsound');

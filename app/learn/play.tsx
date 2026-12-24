@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { radius, typo } from '@/ui';
+import { Button, radius, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { ScrollTop } from '@/scrollTop';
 import { LearnPhatti } from '@/art';
@@ -10,7 +10,7 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { Round, Solved } from '@/learn/games';
 import {
-  courseGame, courseReview, Experience, GameId, gamePool, gameQuestion, GAMES, gameRound, itemLabel, LAST_LEVEL, LEVELS, makeRound, passageRound, Question, stepOpen,
+  courseGame, courseReview, Experience, GameId, gamePool, gameQuestion, GAMES, gameRound, itemLabel, LAST_LEVEL, LEVELS, makeRound, passageRound, Question,
 } from '@/learn/logic';
 import {
   adaptExperience, AdaptState, addedMessage, isQuick, levelDownMessage, levelUpMessage, lookAlike, masteredIn, masteredMessage, MOVE_ON, offerDue, roundKeys,
@@ -20,6 +20,7 @@ import { adaptNow, useAdapt } from '@/learn/adaptStore';
 import { GameButton, LText } from '@/learn/components';
 import { GamesGate } from '@/learn/screens';
 import { GameIntroVoice } from '@/voice/components';
+import { backOr, LearnButton } from '@/learn/wayOn';
 
 export default function PlayScreen() {
   return <GamesGate><Play /></GamesGate>;
@@ -43,7 +44,7 @@ function Play() {
   const courseX = useCourseExperience();
   const x = inCourse ? courseX : plainX;
   const data = useLearnData();
-  // Every game adapts its difficulty. Free play from the Games list also opens new items only after the learner says Yes.
+  // Every game adapts its difficulty. Free play from the Games list also opens new items: one after a solid round, more after a Yes.
   const gated = !!game && !inCourse;
   const pool = useMemo(() => (game && gated ? gamePool(game, state.reached, data, x) : null), [game, gated, state.reached, data, x]);
   const trackId = pool && game ? `${game}:${pool.name}` : inCourse ? `course:${game ?? 'review'}` : `level:${level}`;
@@ -117,6 +118,12 @@ function Play() {
   };
   // The coach's other messages (levelUpMessage and the like, src/learn/adapt.ts) are lesson text and stay as they are.
   const stay = (i: number) => { adapt.decline(trackId, open); say(i, [ct(STAY_MESSAGE)]); };
+  // The round is over: a solid one brings one new item in by itself, and says which.
+  const roundOver = (results: { correct: boolean }[]) => {
+    if (!pool) return;
+    const added = adapt.roundDone(trackId, pool.keys, open, results.filter((r) => r.correct).length, results.length);
+    if (added.length) say(questions.length - 1, [addedMessage(added.map(label))]);
+  };
   const offer = (i: number) => (due ? (
     <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, gap: 10 }}>
       <LText x={ax} bold center>{ct(MOVE_ON)}</LText>
@@ -135,7 +142,7 @@ function Play() {
   const gameName = game ? ct(GAMES.find((g) => g.id === game)!.title) : ct('Game');
   const title = inCourse ? (review ? ct('Review') : ct('Step {n}: {game}', { n: step + 1, game: gameName }))
     : game ? gameName : ct('Level {n}: {title}', { n: level, title: ct(LEVELS[level - 1].title) });
-  const locked = inCourse ? !stepOpen(course, cd.steps, step) : !game && level > state.reached;
+  const locked = !inCourse && !game && level > state.reached;
   const openNow = pool ? Math.min(pool.keys.length, track?.intro || open) : 0;
   const tierName = ct(TIERS[tier].name);
   const poolLabel = pool ? ct(pool.label) : '';
@@ -146,7 +153,10 @@ function Play() {
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
-        <StateNote art={LearnPhatti} body={inCourse ? ct('This step is not open yet. Pass the quick check in step {n} first.', { n: step }) : ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })} />
+        <StateNote art={LearnPhatti} body={ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })}>
+          <Button title={ct('Find your level')} icon="arrow-forward" onPress={() => router.push('/learn/placement')} />
+          <LearnButton />
+        </StateNote>
       ) : (
         <>
           <View
@@ -171,16 +181,17 @@ function Play() {
             words={data.words}
             onAnswer={answer}
             onResult={onResult}
+            onFinish={gated ? roundOver : undefined}
             notice={notice}
             finishExtra={(
               <View style={{ alignSelf: 'stretch', gap: 10 }}>
                 {offer(questions.length - 1)}
-                {note && note.round === round && note.i === questions.length - 1 && !due ? note.lines.map((l, k) => <LText key={k} x={ax} center>{l}</LText>) : null}
+                {note && note.round === round && note.i === questions.length - 1 ? note.lines.map((l, k) => <LText key={k} x={ax} center>{l}</LText>) : null}
                 <GameButton title={ct('See my progress')} icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} x={ax} />
               </View>
             )}
             onRestart={() => setRound((r) => r + 1)}
-            onExit={() => router.back()}
+            onExit={() => backOr('/learn')}
             stopwatch={state.timer && x.timerAllowed}
             screenReader={screenReader}
             onTouching={onTouching}

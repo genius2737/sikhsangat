@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as V from './scripts.ts';
 import {
   acted, canSpeak, clean, clipList, coachLines, current, DEFAULT_PREFS, EMPTY_QUEUE, gameIntro, harmoniumLearn, harmoniumPrompt, harmoniumRecap,
-  harmoniumSlip, harmoniumTry, isQuiet, isSacred, load, mayPlay, pageClips, parsePrefs, pause, pickVoice, play, prompt, punjabiPage, QUIET_NONE,
+  harmoniumSlip, harmoniumTry, isQuiet, isSacred, load, mayPlay, pageClips, parsePrefs, savePrefs, voiceLangFor, pause, pickVoice, play, prompt, punjabiPage, QUIET_NONE,
   rateOf, repeat, sargamClips, sentences, spoken, swaraWord, toDevanagari, toItems, voiceStatus,
 } from './logic.ts';
 import { courseFor, SWARA_PA } from '../harmonium/course.ts';
@@ -170,7 +170,8 @@ test('every page of every course step has a script in both voices that ends with
         const items = punjabiPage(s, k, p, last, lang, V, LETTERS);
         assert.ok(items.length >= 2, `${s.id} page ${k} ${lang}`);
         assert.equal(items.at(-1).kind, 'next');
-        assert.equal(texts(items.filter((i) => i.kind === 'next')).join(' '), last ? V.LINES[lang === 'hi-IN' ? 'hi' : 'en'].lastPage : V.LINES[lang === 'hi-IN' ? 'hi' : 'en'].nextPage);
+        const end = s.kind === 'gurbani' || s.kind === 'moolmantar' ? 'lastRead' : 'lastPage'; // the Gurbani steps have no check
+        assert.equal(texts(items.filter((i) => i.kind === 'next')).join(' '), last ? V.LINES[lang === 'hi-IN' ? 'hi' : 'en'][end] : V.LINES[lang === 'hi-IN' ? 'hi' : 'en'].nextPage);
         for (const it of items) assert.ok(!GURMUKHI.test(it.text) && !isSacred(it.text), `${s.id} page ${k}: ${it.text}`);
         if (lang === 'hi-IN') for (const it of items) assert.ok(!LATIN.test(it.text), `${s.id} page ${k}: ${it.text}`);
       }
@@ -311,13 +312,23 @@ test('the Hindi voice: hi-IN first, better quality first, any Hindi voice next; 
   assert.ok(!mayPlay('missing', 'hi-IN'), 'Hindi text is never read by a voice that cannot speak Hindi');
   assert.ok(mayPlay('unknown', 'hi-IN') && mayPlay('ok', 'hi-IN') && mayPlay('missing', 'en-IN'));
 });
-test('preferences: off, Hindi, normal speed and no Auto-read by default; bad saved data falls back', () => {
-  assert.deepEqual(DEFAULT_PREFS, { on: false, lang: 'hi-IN', speed: 'normal', auto: false });
+test('preferences: off, the app language, normal speed and no Auto-read by default; bad saved data falls back', () => {
+  assert.deepEqual(DEFAULT_PREFS, { on: false, lang: null, speed: 'normal', auto: false });
   assert.deepEqual(parsePrefs(null), DEFAULT_PREFS);
   assert.deepEqual(parsePrefs('not json'), DEFAULT_PREFS);
   assert.deepEqual(parsePrefs('[1]'), DEFAULT_PREFS);
   assert.deepEqual(parsePrefs(JSON.stringify({ on: 'yes', lang: 'fr', speed: 9, auto: 1 })), DEFAULT_PREFS);
   assert.deepEqual(parsePrefs(JSON.stringify({ on: true, lang: 'en-IN', speed: 'slow', auto: true })), { on: true, lang: 'en-IN', speed: 'slow', auto: true });
+  // M26: an English app gets the English voice, a Hindi one Hindi, and a Punjabi one the nearest there is (Hindi).
+  assert.deepEqual(['en', 'hi', 'pa', 'xx'].map(voiceLangFor), ['en-IN', 'hi-IN', 'hi-IN', 'en-IN']);
+  // Hindi was saved for everyone who touched any switch before, so only a marked Hindi counts as chosen.
+  assert.equal(parsePrefs(JSON.stringify({ on: true, lang: 'hi-IN', speed: 'normal', auto: false })).lang, null);
+  for (const lang of ['hi-IN', 'en-IN', null]) assert.equal(parsePrefs(savePrefs({ ...DEFAULT_PREFS, lang })).lang, lang, 'a choice is kept');
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  assert.match(read('./store.ts'), /saved\.lang \?\? voiceLangFor\(app\)/);
+  // L14: the Voice Tutor page's own bar has no Settings button, since that opens the page it is on.
+  assert.match(read('../../app/voice.tsx'), /<VoiceBar voice=\{sample\} onSettings \/>/);
+  assert.match(read('./components.tsx'), /\{onSettings \? null : <Pill label="Settings"/);
   assert.ok(rateOf('slow') < rateOf('normal') && rateOf('normal') <= 1);
 });
 

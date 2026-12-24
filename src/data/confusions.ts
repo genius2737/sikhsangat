@@ -25,8 +25,8 @@ export const CONFUSIONS: Confusion[] = [
   // ---------- letters that sound alike: where the tongue goes ----------
   c('L:ਟ', 'L:ਤ', 'sound', 'Both are a kind of t. For ਟ curl your tongue back to the roof of your mouth. For ਤ put your tongue on the back of your top teeth.'),
   c('L:ਠ', 'L:ਥ', 'sound', 'Both are a t with a puff of air. For ਠ curl your tongue back. For ਥ put your tongue on your teeth.'),
-  c('L:ਡ', 'L:ਦ', 'sound', 'Both are called dadda, so listen to the tongue. For ਡ curl your tongue back. For ਦ put your tongue on your teeth.'),
-  c('L:ਢ', 'L:ਧ', 'sound', 'Both are called dhadda and both have a falling tone. For ਢ curl your tongue back. For ਧ put your tongue on your teeth.'),
+  c('L:ਡ', 'L:ਦ', 'sound', 'The names are close: ḍaḍḍa and dadda, so listen to the tongue. For ਡ curl your tongue back. For ਦ put your tongue on your teeth.'),
+  c('L:ਢ', 'L:ਧ', 'sound', 'The names are close: ḍhaḍḍa and dhadda, and both have a falling tone. For ਢ curl your tongue back. For ਧ put your tongue on your teeth.'),
   c('L:ਣ', 'L:ਨ', 'sound', 'ਨ is the n in "net". For ਣ curl your tongue back. ਣ never starts a word, so a word that starts with n uses ਨ.'),
   c('L:ਰ', 'L:ੜ', 'sound', 'ਰ is a light tap of the tongue. For ੜ curl your tongue back and flick it forward. ੜ never starts a word.'),
   c('L:ਬ', 'L:ਵ', 'sound', 'For ਬ your lips close and open. For ਵ your lips stay apart: it is soft, between a v and a w.'),

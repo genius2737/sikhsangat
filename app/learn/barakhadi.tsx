@@ -10,15 +10,20 @@ import { useAdapt } from '@/learn/adaptStore';
 import { useLearn } from '@/learn/hooks';
 import { COLUMNS, CONSONANTS, barakhadiRound, barakhadiTrack, BarakhadiQuestion, isRight, parseKey, rowKeys, rowMastered, syllableKey } from '@/learn/barakhadi';
 import { LEARN_TITLE } from '@/learn/section';
+import { SpeakRow } from '@/gurmukhi/SoundParts';
+import { useSound } from '@/gurmukhi/useSound';
 import { HomeButton } from '@/page/WayOn';
+import { LearnButton } from '@/learn/wayOn';
 
-// Barakhadi (feat_barakhadi): each consonant with every vowel sign. Text only: no audio is recorded for these
-// syllables, so the sound is shown in English letters and the screen says so. Works offline: everything is on the phone.
+// Barakhadi (feat_barakhadi): each consonant with every vowel sign, in English letters and with the same sound as
+// Alphabet and sounds (src/gurmukhi/useSound.ts: a recording, else a named computer voice, else it says there is none).
+// Works offline: everything but the recordings is on the phone.
 export default function Barakhadi() {
   const t = useTheme();
   const ct = useChrome();
   const { on } = useContent();
   const { state, ready, record } = useAdapt();
+  const sound = useSound();
   const age = useLearn().state.age ?? 'adults';
   const shownAt = useRef(Date.now());
   const [picked, setPicked] = useState<string | null>(null); // a syllable key shown large
@@ -41,7 +46,7 @@ export default function Barakhadi() {
     if (ok) setScore((s) => s + 1);
     record(barakhadiTrack(row!), [{ key: q.key, correct: ok }], ok, isQuick(age, Date.now() - shownAt.current));
   };
-  const next = () => { shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1); };
+  const next = () => { sound.stop(); shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1); };
   const detail = useMemo(() => (picked ? parseKey(picked) : null), [picked]);
 
   if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: ct('Barakhadi') }} /><Card><P>{ct('The Barakhadi chart is not switched on yet.')}</P><HomeButton /></Card></Screen>;
@@ -77,6 +82,7 @@ export default function Barakhadi() {
                 </Pressable>
               );
             })}
+            {chosen && sound.enabled ? <View style={{ marginBottom: 12 }}><SpeakRow sound={sound} text={q.text} name={q.text} center /></View> : null}
             {chosen ? <Button title={at + 1 === round.length ? ct('See my score') : ct('Next question')} onPress={next} /> : null}
           </>
         ) : null}
@@ -88,13 +94,14 @@ export default function Barakhadi() {
   return (
     <Screen>
       <Stack.Screen options={{ title: ct('Barakhadi') }} />
-      <P muted style={{ marginBottom: 8 }}>{ct('{section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.', { section: ct(LEARN_TITLE) })}</P>
+      <P muted style={{ marginBottom: 8 }}>{ct(sound.enabled ? '{section}: each letter with every vowel sign. Tap a sound to see it large and hear it, or practise one row.' : '{section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.', { section: ct(LEARN_TITLE) })}</P>
       {detail ? (
         <Card>
           <View style={{ alignItems: 'center' }}>
             <GText size={120}>{detail.text}</GText>
             <Text style={[type.display, { color: t.ink }]}>{detail.roman}</Text>
             <P muted>{COLUMNS.find((c) => c.name === detail.vowel)!.name} ({detail.vowel === 'mukta' ? ct('no sign') : COLUMNS.find((c) => c.name === detail.vowel)!.sign})</P>
+            {sound.enabled ? <View style={{ marginVertical: 10 }}><SpeakRow sound={sound} text={detail.text} name={detail.roman} center /></View> : null}
           </View>
           <Button title={ct('Close')} tone="ghost" onPress={() => setPicked(null)} />
         </Card>
@@ -120,6 +127,7 @@ export default function Barakhadi() {
           <Button title={ct('Practise {name}', { name: l.name })} tone="ghost" onPress={() => start(l.glyph)} />
         </Card>
       ))}
+      <LearnButton />
     </Screen>
   );
 }

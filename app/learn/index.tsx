@@ -63,7 +63,7 @@ function Home() {
         <Opener art={LearnPhatti} width={260} />
         <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
         <LHeading x={x}>{ct('Who is learning?')}</LHeading>
-        <P muted style={{ marginBottom: 14 }}>{ct('The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time.')}</P>
+        <P muted style={{ marginBottom: 14 }}>{ct('The levels are the same for everyone; this changes text size, pace and hints. It is kept on this phone unless you save online, needs no account, and you can change it any time.')}</P>
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
         <LHeading x={x}>{ct('Or start with the letters')}</LHeading>
         <ArchGrid><LettersRow x={x} /></ArchGrid>
