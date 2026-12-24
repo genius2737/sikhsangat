@@ -1,5 +1,10 @@
 # Changelog
 
+## Next and Previous on the phone's lock screen and headsets
+
+For everything that plays from a list, on Android and iPhone, by a small native helper (`modules/sangat-track-buttons`)
+and no new package. Not tried on a phone yet: it needs new builds and the list in docs/LOCK-SCREEN.md.
+
 ## The server and the dashboard after the critique of 24 December (`fix/critique-I`)
 
 The server answers every request (a plain "back soon" when it cannot) and goes on after an error; `keepalive.js` starts it

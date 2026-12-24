@@ -1,0 +1,198 @@
+// Next and Previous on the phone's lock screen, notification and headsets (src/listen/trackButtons.ts, the native helper
+// modules/sangat-track-buttons, docs/LOCK-SCREEN.md). Run: npm run test:lock-screen
+// What these tests cannot say: whether the buttons show on a phone. That needs a build and the list in docs/LOCK-SCREEN.md.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import * as T from './trackButtons.ts';
+import * as Q from './queue.ts';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const read = (p) => readFileSync(join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
+const it = (k, kind = 'library') => ({ key: `${kind}:${k}`, id: k, kind, title: `T ${k}`, artist: `R ${k}`, theme: '', note: '', url: `https://x/${k}.mp3`, license: '' });
+
+// A stand-in for expo-audio's player and for the native helper; both write into one list, so the order is checked too.
+function stand(helper = true) {
+  const did = [];
+  let fail = false;
+  const player = {
+    setActiveForLockScreen: (on, meta, options) => did.push(['show', meta.title, options]),
+    clearLockScreenControls: () => did.push(['clear']),
+  };
+  const native = { before: () => did.push(['before']), set: (b) => { if (fail) throw new Error('no'); did.push(['set', b.next, b.previous]); } };
+  return { lock: T.lockScreen(player, helper ? native : null, (x) => ({ title: x.title, artist: x.artist, album: 'A' })), did, take: () => did.splice(0), breakIt: () => { fail = true; } };
+}
+const SECONDS = { showSeekForward: true, showSeekBackward: true };
+const TRACKS = { showSeekForward: false, showSeekBackward: false };
+const b = (next, previous) => ({ next, previous });
+
+// The rule of PlayerProvider: what the list has for this item now.
+const has = (mode, queue, current, history = [], failed = new Set()) => {
+  const p = { queue, current, history, failed, rand: () => 0 };
+  return T.buttonsFor({ kind: current.kind, hasNext: !!Q.nextOf(mode, p), hasPrev: !!Q.prevOf(mode, p) });
+};
+
+test('a button is there only while there is a track for it', () => {
+  const list = ['a', 'b', 'c'].map((k) => it(k));
+  assert.deepEqual(has('next', list, list[0]), b(true, false), 'first: no Previous');
+  assert.deepEqual(has('next', list, list[1]), b(true, true));
+  assert.deepEqual(has('next', list, list[2]), b(false, true), 'last: no Next');
+  assert.deepEqual(has('next', [], list[0]), b(false, false), 'one track on its own');
+  assert.deepEqual(has('next', [list[0]], list[0]), b(false, false), 'a list of one');
+});
+test('it follows Repeat, Repeat all, Stop, Shuffle and tracks that would not play', () => {
+  const list = ['a', 'b', 'c'].map((k) => it(k));
+  assert.deepEqual(has('all', list, list[2]), b(true, true), 'Repeat all goes round');
+  assert.deepEqual(has('repeat', list, list[1]), b(true, true), 'Repeat this: Next still moves, as in the player');
+  assert.deepEqual(has('stop', list, list[1]), b(true, true));
+  assert.deepEqual(has('shuffle', list, list[0], [list[0].key]), b(true, false), 'Shuffle: nothing played before it yet');
+  assert.deepEqual(has('shuffle', list, list[0], [list[2].key, list[0].key]), b(true, true));
+  assert.deepEqual(has('next', list, list[1], [], new Set([list[2].key])), b(false, true), 'the only next one is dead');
+});
+test('live radio has neither, whatever the list says', () => {
+  assert.deepEqual(T.buttonsFor({ kind: 'radio', hasNext: true, hasPrev: true }), b(false, false));
+  assert.deepEqual(T.lockOptions('radio', b(false, false), true), { isLiveStream: true });
+  assert.deepEqual(T.lockOptions('radio', b(false, false), false), { isLiveStream: true });
+});
+test('tracks take the place of the seconds; without the helper nothing changes', () => {
+  assert.deepEqual(T.lockOptions('library', b(true, false), true), TRACKS);
+  assert.deepEqual(T.lockOptions('library', b(false, false), true), SECONDS, 'on its own: the seconds, as before');
+  assert.deepEqual(T.lockOptions('library', b(true, true), false), SECONDS, 'Expo Go, an old build, the web');
+  const s = stand(false);
+  s.lock.show(it('a'), b(true, true)); s.lock.update(b(false, true)); s.lock.update(b(false, false)); s.lock.unavailable(); s.lock.clear();
+  assert.deepEqual(s.did, [['show', 'T a', SECONDS], ['clear']]);
+});
+test('every track: old handlers off, the title with it, then its buttons', () => {
+  const s = stand();
+  s.lock.show(it('a'), b(true, false));
+  assert.deepEqual(s.take(), [['before'], ['show', 'T a', TRACKS], ['set', true, false]]);
+  s.lock.show(it('b'), b(true, true));
+  assert.deepEqual(s.take(), [['before'], ['show', 'T b', TRACKS], ['set', true, true]]);
+  s.lock.show(it('live', 'radio'), b(false, false));
+  assert.deepEqual(s.take(), [['before'], ['show', 'T live', { isLiveStream: true }], ['set', false, false]], 'radio takes them away');
+});
+test('a change while it plays only switches the buttons, unless they change places with the seconds', () => {
+  const s = stand();
+  s.lock.show(it('a'), b(true, false)); s.take();
+  s.lock.update(b(true, false));
+  assert.deepEqual(s.take(), [], 'no change, no call');
+  s.lock.update(b(true, true));
+  assert.deepEqual(s.take(), [['set', true, true]], 'Shuffle turned on');
+  s.lock.update(b(false, false));
+  assert.deepEqual(s.take(), [['before'], ['show', 'T a', SECONDS], ['set', false, false]]);
+  s.lock.update(b(true, false));
+  assert.deepEqual(s.take(), [['before'], ['show', 'T a', TRACKS], ['set', true, false]]);
+});
+test('Stop, and another sound of the app, leave nothing behind; Play takes the lock screen back', () => {
+  const s = stand();
+  s.lock.update(b(true, true)); s.lock.lost();
+  assert.deepEqual(s.take(), [], 'nothing shown yet');
+  s.lock.show(it('a'), b(true, true)); s.take();
+  s.lock.back(it('a'), b(true, true));
+  assert.deepEqual(s.take(), [], 'still ours');
+  s.lock.lost();
+  assert.deepEqual(s.take(), [['set', false, false]]);
+  s.lock.update(b(true, false));
+  assert.deepEqual(s.take(), [], 'not while the affirmations sound has it');
+  s.lock.back(it('a'), b(true, true));
+  assert.deepEqual(s.take(), [['before'], ['show', 'T a', TRACKS], ['set', true, true]]);
+  s.lock.clear();
+  assert.deepEqual(s.take(), [['clear'], ['set', false, false]]);
+});
+test('a phone that cannot put them up shows the seconds, now and for the next tracks', () => {
+  const s = stand();
+  s.lock.show(it('a'), b(true, true)); s.take();
+  s.lock.unavailable();
+  assert.deepEqual(s.take(), [['show', 'T a', SECONDS]]);
+  s.lock.show(it('b'), b(true, true));
+  assert.deepEqual(s.take(), [['show', 'T b', SECONDS]]);
+  const t = stand(); t.breakIt();
+  t.lock.show(it('a'), b(true, true));
+  assert.deepEqual(t.take(), [['before'], ['show', 'T a', TRACKS], ['show', 'T a', SECONDS]], 'the call itself failed');
+});
+test('one press is one jump', () => {
+  let t = 1000;
+  const g = T.pressGate(() => t);
+  assert.equal(g.allow('next'), true);
+  t += 50; assert.equal(g.allow('next'), false, 'the same press by a second way');
+  t += T.SAME_PRESS_MS; assert.equal(g.allow('next'), true, 'a second press is a second jump');
+  t += 50; assert.equal(g.allow('previous'), true, 'the other way at once');
+  t += 1000; g.started(); t += 100;
+  assert.equal(g.allow('next'), false, 'the track had just moved on by itself, or by the button in the app');
+  t += T.SAME_PRESS_MS; assert.equal(g.allow('next'), true);
+});
+test('the player uses it: same functions as its own buttons, no timer, the web untouched', () => {
+  const src = read('src/listen/PlayerProvider.tsx');
+  assert.match(src, /lockScreen\(player, nativeButtons\(player\), metaOf\)/);
+  assert.match(src, /lock\.show\(it, lockButtons\(it\)\)/);
+  assert.match(src, /lock\.update\(buttonsFor\(\{ kind: item\.kind, hasNext, hasPrev \}\)\)/);
+  const press = src.slice(src.indexOf('Phone lock screen, notification and headsets'), src.indexOf('Web lock screen / notification controls'));
+  assert.match(press, /if \(Platform\.OS === 'web'\) return;/);
+  assert.match(press, /gate\.allow\(a\)\) \{ if \(a === 'next'\) ctl\.current\.next\(\); else ctl\.current\.prev\(\); \}/);
+  assert.doesNotMatch(press, /setTimeout|setInterval/);
+  assert.match(src, /ctl\.current = \{[^\n]*next, prev,/);
+  assert.match(read('src/listen/trackButtonsNative.ts'), /Platform\.OS === 'web' \? null : requireOptionalNativeModule/);
+  assert.match(read('src/affirmations/player.ts'), /lockScreenTaken\(\);[^\n]*\n\s*bg\.setActiveForLockScreen/);
+});
+
+const M = 'modules/sangat-track-buttons';
+const K = `${M}/android/src/main/java/expo/modules/sangattrackbuttons`;
+test('the native helper is one Expo module with both phones in it, and both sides use the same names', () => {
+  const cfg = JSON.parse(read(`${M}/expo-module.config.json`));
+  assert.deepEqual(cfg.platforms, ['apple', 'android']);
+  const kt = read(`${K}/TrackButtonsModule.kt`), swift = read(`${M}/ios/TrackButtonsModule.swift`), ts = read('src/listen/trackButtonsNative.ts');
+  assert.deepEqual(cfg.android.modules, [`${/^package (.*)$/m.exec(kt)[1]}.${/class (\w+) : Module/.exec(kt)[1]}`]);
+  assert.deepEqual(cfg.apple.modules, [/public class (\w+): Module/.exec(swift)[1]]);
+  for (const s of [kt, swift]) {
+    assert.match(s, /Name\("SangatTrackButtons"\)/);
+    assert.match(s, /Events\("onTrackButton"\)/);
+    assert.match(s, /Function\("setTrackButtons"\)/);
+  }
+  assert.match(swift, /Function\("beforeLockScreen"\)/);
+  for (const w of ['SangatTrackButtons', 'onTrackButton', 'setTrackButtons', 'beforeLockScreen']) assert.ok(ts.includes(w), w);
+});
+test('Android adds no permission, no service, no session and no notification channel of its own', () => {
+  const manifest = read(`${M}/android/src/main/AndroidManifest.xml`);
+  assert.doesNotMatch(manifest, /uses-permission|<service|<receiver|<activity/);
+  const all = readdirSync(join(ROOT, K)).map((f) => read(`${K}/${f}`)).join('\n');
+  assert.doesNotMatch(all, /MediaSession\.Builder|MediaSessionCompat|NotificationChannel|startForeground/);
+});
+// The helper stands on what expo-audio does inside. A new expo-audio must be looked at again before this test is changed:
+// docs/LOCK-SCREEN.md, "When expo-audio is updated", says what to look for.
+test('expo-audio and Media3 are the versions the helper was written against', () => {
+  const pkg = 'node_modules/expo-audio';
+  assert.equal(JSON.parse(read(`${pkg}/package.json`)).version, '57.0.5', 'expo-audio changed: see docs/LOCK-SCREEN.md, "When expo-audio is updated"');
+  const theirs = /androidxMedia3Version = "([^"]+)"/.exec(read(`${pkg}/android/build.gradle`))[1];
+  const ours = [...read(`${M}/android/build.gradle`).matchAll(/androidx\.media3:[\w-]+:([\d.]+)'/g)].map((m) => m[1]);
+  assert.equal(ours.length, 2);
+  for (const v of ours) assert.equal(v, theirs, 'the helper must be built with the Media3 version expo-audio brings');
+});
+test('what the helper relies on inside expo-audio is still there', () => {
+  const a = 'node_modules/expo-audio/android/src/main/java/expo/modules/audio';
+  const service = read(`${a}/service/AudioControlsService.kt`), callback = read(`${a}/service/AudioMediaSessionCallback.kt`);
+  assert.match(read(`${a}/AudioPlayer.kt`), /\n  val serviceConnection = AudioPlaybackServiceConnection/);
+  assert.match(read(`${a}/service/AudioPlaybackServiceConnection.kt`), /var playbackServiceBinder: AudioPlaybackServiceBinder\? = null\n    private set/);
+  assert.match(service, /addSession\(session\)/);
+  assert.match(service, /get\(\) = currentPlayer\?\.hashCode\(\)/, 'the id of its notification');
+  assert.match(callback, /\.remove\(Player\.COMMAND_SEEK_TO_NEXT\)/, 'why the commands have to be allowed again');
+  const ios = read('node_modules/expo-audio/ios/MediaController.swift');
+  assert.doesNotMatch(ios, /nextTrackCommand|previousTrackCommand/, 'expo-audio leaves these two to us');
+  // The six that beforeLockScreen() clears are exactly the ones expo-audio adds to.
+  const added = new Set([...ios.matchAll(/remoteCommandCenter\.(\w+)\.addTarget/g)].map((m) => m[1]));
+  const swift = read(`${M}/ios/TrackButtonsModule.swift`);
+  const cleared = new Set([...swift.slice(swift.indexOf('let used'), swift.indexOf('used.forEach')).matchAll(/center\.(\w+Command)/g)].map((m) => m[1]));
+  assert.deepEqual([...cleared].sort(), [...added].sort());
+});
+test('the background permissions it needs are the ones the app already has', () => {
+  const app = JSON.parse(read('app.json')).expo;
+  assert.ok(app.ios.infoPlist.UIBackgroundModes.includes('audio'));
+  assert.ok(app.plugins.some((p) => (Array.isArray(p) ? p[0] : p) === 'expo-audio'), 'its plugin adds the Android playback service');
+});
+test('the owner has a list to tick on a phone', () => {
+  assert.ok(existsSync(join(ROOT, 'docs/LOCK-SCREEN.md')));
+  assert.match(read('docs/PHONE-TEST.md'), /LOCK-SCREEN\.md/);
+});
+console.log(`${n} lock screen tests passed`);
