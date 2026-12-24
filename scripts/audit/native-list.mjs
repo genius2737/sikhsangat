@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './translations.mjs';
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT } from '../../src/listen/words.ts';
+import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
 
 // Entries the table scanner finds that are not words a person reads: type shapes, empty holders filled at run time,
 // option keys and review markers.
@@ -58,6 +59,16 @@ export function buildList() {
   out.push('|---|---|---|---|');
   for (const [en, v] of listen) out.push(`| ${md(en)} | ${md(v.pa)} | ${md(v.hi)} | draft, needs a native reader |`);
   for (const [en, v] of context) out.push(`| ${md(en)} (of a kirtan: its subject) | ${md(v.pa)} | ${md(v.hi)} | draft, needs a native reader |`);
+  out.push('');
+  // The Learn area's words (src/chrome/learnArea.ts): every one a new draft, listed screen by screen for the native reader.
+  const learnRows = Object.entries(LEARN_AREA).reduce((n, [, words]) => n + Object.keys(words).length, 0);
+  out.push(`### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (${learnRows})`);
+  out.push('');
+  out.push('Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person\'s name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.');
+  out.push('');
+  out.push('| Screen | English | Punjabi draft | Hindi draft |');
+  out.push('|---|---|---|---|');
+  for (const [file, words] of Object.entries(LEARN_AREA)) for (const [en, v] of Object.entries(words)) out.push(`| ${file} | ${md(en)} | ${md(v.pa)} | ${md(v.hi)} |`);
   out.push('');
   out.push(`## A. Tables with a Punjabi or Hindi line missing or still English (${problems.length})`);
   out.push('');

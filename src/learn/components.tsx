@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/art/Icon';
 import { learnSpace, type Experience, type Prompt } from './logic';
 import { useLook } from './hooks';
 import { decorative, pressedState } from '@/a11y';
+import { useChrome } from '@/chrome/useChrome';
 
 export type BubbleState = 'idle' | 'chosen' | 'right' | 'tried' | 'faded' | 'hint';
 
@@ -16,6 +17,7 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
 }) {
   const look = useLook(x);
   const { t } = look;
+  const ct = useChrome();
   const float = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(1)).current;
   useEffect(() => {
@@ -45,7 +47,7 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
   const done = state === 'tried' || state === 'faded';
   const disabled = !onPress || state === 'right' || done;
   const pressable = !disabled || (done && !!onPressDone);
-  const status = state === 'right' ? ', correct' : state === 'tried' ? ', tried already' : state === 'chosen' ? ', selected' : state === 'faded' ? ', hidden by a hint' : '';
+  const status = state === 'right' ? ', ' + ct('correct') : state === 'tried' ? ', ' + ct('tried already') : state === 'chosen' ? ', ' + ct('selected') : state === 'faded' ? ', ' + ct('hidden by a hint') : '';
   return (
     <Animated.View style={{ transform: [{ translateY: dy }, { scale: pop }], opacity: state === 'faded' ? 0.3 : 1 }}>
       <Pressable
@@ -78,8 +80,10 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
 }
 
 // Round "Hear it" button. Hidden when the phone has no Punjabi voice.
-export function HearIt({ text, speech, x, label = 'Hear it' }: { text?: string; speech: { available: boolean; speak: (s: string) => void }; x: Experience; label?: string }) {
+export function HearIt({ text, speech, x, label: given }: { text?: string; speech: { available: boolean; speak: (s: string) => void }; x: Experience; label?: string }) {
   const { t } = useLook(x);
+  const ct = useChrome();
+  const label = given ?? ct('Hear it');
   if (!speech.available || !text) return null;
   return (
     <Pressable
@@ -89,7 +93,7 @@ export function HearIt({ text, speech, x, label = 'Hear it' }: { text?: string; 
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.navy, opacity: pressed ? 0.85 : 1 })}
     >
       <Icon name="volume-high" size={20 * x.textScale} color={t.accent} />
-      <Text style={[type.bodyStrong, { color: t.onNavy, fontSize: 15 * x.textScale }]}>{label}</Text>
+      <Text style={[typo('bodyStrong', label, 15 * x.textScale), { color: t.onNavy }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -102,8 +106,8 @@ export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x:
   return (
     <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: x.roomy ? 16 + sp.rowPad : 16, alignItems: 'center', gap: x.roomy ? 10 : 6, marginBottom: x.roomy ? 14 + sp.gap : 14 }}>
       {prompt.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 52 * x.textScale, lineHeight: GURMUKHI_LINE(52 * x.textScale), textAlign: 'center' }}>{prompt.gurmukhi}</Text> : null}
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, textAlign: 'center', fontSize: 18 * x.textScale, lineHeight: 26 * x.textScale * sp.line }]}>{prompt.text}</Text>
-      {prompt.english ? <Text style={[type.body, { color: look.sub, textAlign: 'center', fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale * sp.line }]}>{prompt.english}</Text> : null}
+      <Text accessibilityRole="header" style={[typo('heading', prompt.text, 18 * x.textScale, 26 * x.textScale * sp.line), { color: t.ink, textAlign: 'center' }]}>{prompt.text}</Text>
+      {prompt.english ? <Text style={[typo('body', prompt.english, 15 * x.textScale, 22 * x.textScale * sp.line), { color: look.sub, textAlign: 'center' }]}>{prompt.english}</Text> : null}
       <HearIt text={prompt.say} speech={speech} x={x} />
       {children}
     </View>
@@ -114,7 +118,7 @@ export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x:
 export function LText({ x, children, muted, bold, center, style }: { x: Experience; children: React.ReactNode; muted?: boolean; bold?: boolean; center?: boolean; style?: object }) {
   const look = useLook(x);
   return (
-    <Text style={[bold ? type.bodyStrong : type.body, { color: muted ? look.sub : look.ink, fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale * learnSpace(x).line, textAlign: center ? 'center' : 'left' }, style]}>
+    <Text style={[typo(bold ? 'bodyStrong' : 'body', children, 15 * x.textScale, 22 * x.textScale * learnSpace(x).line), { color: muted ? look.sub : look.ink, textAlign: center ? 'center' : 'left' }, style]}>
       {children}
     </Text>
   );
@@ -134,7 +138,7 @@ export function GameButton({ title, icon, onPress, x, tone = 'ghost', disabled }
       style={({ pressed }) => ({ minHeight: Math.max(x.roomy ? 56 : 48, 48 * x.textScale * 0.9), paddingHorizontal: x.roomy ? 22 : 18, borderRadius: radius.control, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
     >
       {icon ? <Icon name={icon} size={18 * x.textScale} color={c.fg} /> : null}
-      <Text style={[type.bodyStrong, { color: c.fg, fontSize: 15 * x.textScale }]}>{title}</Text>
+      <Text style={[typo('bodyStrong', title, 15 * x.textScale), { color: c.fg }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -154,8 +158,8 @@ export function LearnRow({ x, icon, left, title, extra, detail, children, label,
     <>
       {left ?? (icon ? <View {...decorative(a11y)} style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={24} color={t.icon} /></View> : null)}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[type.bodyStrong, { color: disabled ? sub : t.ink, fontSize: 16 * s, lineHeight: 24 * s * sp.line }]}>{title}{extra}</Text>
-        {detail ? <Text style={[typo('small', detail), { color: sub, fontSize: 14 * s, lineHeight: 20 * s * sp.line }]}>{detail}</Text> : null}
+        <Text style={[typo('bodyStrong', title, 16 * s, 24 * s * sp.line), { color: disabled ? sub : t.ink }]}>{title}{extra}</Text>
+        {detail ? <Text style={[typo('small', detail, 14 * s, 20 * s * sp.line), { color: sub }]}>{detail}</Text> : null}
         {children}
       </View>
       {right ?? (onPress && !disabled ? <Icon name="chevron-forward" size={18} color={sub} /> : null)}
@@ -186,7 +190,7 @@ export function LHeading({ x, children, style }: { x?: Experience; children: Rea
   const t = useTheme();
   const s = x?.textScale ?? 1;
   const sp = learnSpace(x);
-  return <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 20 * s, lineHeight: 28 * s * sp.line, marginTop: sp.section, marginBottom: sp.headingGap }, style]}>{children}</Text>;
+  return <Text accessibilityRole="header" style={[typo('heading', children, 20 * s, 28 * s * sp.line), { color: t.ink, marginTop: sp.section, marginBottom: sp.headingGap }, style]}>{children}</Text>;
 }
 
 // One step of a course drawn as a path: its mark on a thread that runs to the step before and after.
@@ -213,7 +217,7 @@ export function PathStep({ x, n, title, done, open, current, first, last, label,
         <View style={{ width: 1, flex: 1, minHeight: 10, backgroundColor: last ? 'transparent' : look.line }} />
       </View>
       <View style={{ flex: 1, justifyContent: 'center', paddingVertical: sp.rowPad }}>
-        <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 16 * s, lineHeight: 24 * s * sp.line }]}>{title}</Text>
+        <Text style={[typo('bodyStrong', title, 16 * s, 24 * s * sp.line), { color: open ? t.ink : look.sub }]}>{title}</Text>
         {children}
       </View>
       {open ? <View style={{ alignSelf: 'center' }}><Icon name="chevron-forward" size={18} color={look.sub} /></View> : null}

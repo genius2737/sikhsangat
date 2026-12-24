@@ -6,6 +6,7 @@ import { Letter, LETTERS } from '@/data/gurmukhi';
 import { isCorrect, makeRound, Question, ROUND_LENGTH } from './quiz';
 import { SpeakRow, S } from './SoundParts';
 import { useScrollTop } from '@/scrollTop';
+import { useChrome } from '@/chrome/useChrome';
 import type { Sound } from './useSound';
 
 // sound: with it, every question is played aloud and the answer is picked from the letters (the sound quiz, feat_gurmukhi_sound).
@@ -19,6 +20,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
   const bySound = !!sound;
   const pool = sound ? soundPool(sound) : undefined;
   const t = useTheme();
+  const ct = useChrome();
   const [round, setRound] = useState<Question[]>(() => makeRound(Math.random, pool, bySound, beginner));
   const [pos, setPos] = useState(0);
   const [score, setScore] = useState(0);
@@ -35,18 +37,18 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
 
   if (done) {
     const message =
-      done.score === ROUND_LENGTH ? 'Every one right. Wonderful!' : done.score >= 7 ? 'Lovely work.' : done.score >= 4 ? 'Good progress. Keep going.' : 'A gentle start. Each round helps.';
+      ct(done.score === ROUND_LENGTH ? 'Every one right. Wonderful!' : done.score >= 7 ? 'Lovely work.' : done.score >= 4 ? 'Good progress. Keep going.' : 'A gentle start. Each round helps.');
     return (
       <View style={{ alignItems: 'center', paddingVertical: 28 }}>
-        <P muted>Round complete</P>
+        <P muted>{ct('Round complete')}</P>
         <Text style={{ color: t.ink, fontFamily: fonts.serifBold, fontSize: 56, lineHeight: 68, marginVertical: 6 }}>
           {done.score} / {ROUND_LENGTH}
         </Text>
         <P style={{ textAlign: 'center' }}>{message}</P>
-        <P muted style={{ marginTop: 6 }}>{done.newBest ? 'New best score!' : `Best score: ${Math.max(best, done.score)} / ${ROUND_LENGTH}`}</P>
+        <P muted style={{ marginTop: 6 }}>{done.newBest ? ct('New best score!') : ct('Best score: {best} / {total}', { best: Math.max(best, done.score), total: ROUND_LENGTH })}</P>
         <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 20 }}>
-          <Button title="Play again" onPress={restart} />
-          <Button title="Back to letters" tone="ghost" onPress={onExit} />
+          <Button title={ct('Play again')} onPress={restart} />
+          <Button title={ct('Back to letters')} tone="ghost" onPress={onExit} />
         </View>
       </View>
     );
@@ -76,16 +78,14 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
   return (
     <View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
-        <P muted>
-          Question {pos + 1} of {round.length}
-        </P>
-        <P muted>Score {score}</P>
+        <P muted>{ct('Question {n} of {total}', { n: pos + 1, total: round.length })}</P>
+        <P muted>{ct('Score {n}', { n: score })}</P>
       </View>
 
       <View style={{ alignItems: 'center', paddingVertical: 12 }}>
-        <P muted>{q.kind === 'sound' ? S.quizHear : q.kind === 'glyph' ? 'What is this letter called?' : 'Which letter is this?'}</P>
+        <P muted>{ct(q.kind === 'sound' ? S.quizHear : q.kind === 'glyph' ? 'What is this letter called?' : 'Which letter is this?')}</P>
         {q.kind === 'sound' && sound ? (
-          <View style={{ marginVertical: 14 }}><SpeakRow sound={sound} text={q.answer.glyph} name="this letter" center /></View>
+          <View style={{ marginVertical: 14 }}><SpeakRow sound={sound} text={q.answer.glyph} name={ct('this letter')} center /></View>
         ) : q.kind === 'glyph' ? (
           <GText size={96}>{q.answer.glyph}</GText>
         ) : (
@@ -108,7 +108,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
               onPress={() => pick(o)}
               disabled={answered}
               accessibilityRole="button"
-              accessibilityLabel={q.kind === 'glyph' ? o.name : `Letter ${o.name}`}
+              accessibilityLabel={q.kind === 'glyph' ? o.name : ct('Letter {name}', { name: o.name })}
               style={{
                 width: '48%',
                 minHeight: q.kind === 'glyph' ? 56 : 84,
@@ -138,14 +138,14 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
       {answered ? (
         <View style={{ marginTop: 14 }}>
           <P style={{ textAlign: 'center', marginBottom: 10 }}>
-            {isCorrect(q, choice!) ? 'Correct!' : `Not quite. ${q.answer.glyph} is ${q.answer.name} (${q.answer.roman}).`}
+            {isCorrect(q, choice!) ? ct('Correct!') : ct('Not quite. {glyph} is {name} ({roman}).', { glyph: q.answer.glyph, name: q.answer.name, roman: q.answer.roman })}
           </P>
-          <Button title={pos + 1 < round.length ? 'Next question' : 'See my score'} onPress={next} />
+          <Button title={pos + 1 < round.length ? ct('Next question') : ct('See my score')} onPress={next} />
         </View>
       ) : null}
 
       <View style={{ marginTop: 18 }}>
-        <Button title="End practice" tone="ghost" onPress={onExit} />
+        <Button title={ct('End practice')} tone="ghost" onPress={onExit} />
       </View>
     </View>
   );

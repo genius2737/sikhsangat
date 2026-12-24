@@ -629,6 +629,537 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 | Harmonium (of a kirtan: its subject) | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
 
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (524)
+
+Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
+
+| Screen | English | Punjabi draft | Hindi draft |
+|---|---|---|---|
+| app/learn/index.tsx | Who is learning? | ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ? | कौन सीख रहा है? |
+| app/learn/index.tsx | The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time. | ਪੱਧਰ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦੇ ਹਨ। ਇਹ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਬਿਨਾਂ ਖਾਤੇ ਦੇ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ। | स्तर सबके लिए एक जैसे हैं; इससे अक्षरों का आकार, गति और संकेत बदलते हैं। यह केवल इसी फ़ोन में रखा जाता है, बिना खाते के, और आप इसे कभी भी बदल सकते हैं। |
+| app/learn/index.tsx | Or start with the letters | ਜਾਂ ਅੱਖਰਾਂ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | या अक्षरों से शुरू करें |
+| app/learn/index.tsx | Step {n} of {total}: {title} | {total} ਵਿੱਚੋਂ ਕਦਮ {n}: {title} | {total} में से कदम {n}: {title} |
+| app/learn/index.tsx | Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part. | ਪਹਿਲੇ ਅੱਖਰ ਤੋਂ ਮੂਲ ਮੰਤਰ ਤੱਕ, ਇੱਕ-ਇੱਕ ਛੋਟਾ ਕਦਮ ਕਰਕੇ ਗੁਰਮੁਖੀ ਪੜ੍ਹਨੀ ਸਿੱਖੋ। ਹੇਠਾਂ ਅਭਿਆਸ ਦੇ ਪੱਧਰ ਹਰ ਹਿੱਸਾ ਪਾਸ ਕਰਨ ਨਾਲ ਖੁੱਲ੍ਹਦੇ ਜਾਂਦੇ ਹਨ। | पहले अक्षर से मूल मंत्र तक, एक-एक छोटा कदम करके गुरमुखी पढ़ना सीखें। नीचे अभ्यास के स्तर हर हिस्सा पास करने पर खुलते जाते हैं। |
+| app/learn/index.tsx | {passed} of {total} steps passed · {due} letters and words due for review | {total} ਵਿੱਚੋਂ {passed} ਕਦਮ ਪਾਸ · {due} ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ ਦੁਹਰਾਉਣ ਲਈ | {total} में से {passed} कदम पास · {due} अक्षर और शब्द दोहराने के लिए |
+| app/learn/index.tsx | Continue: step {n} | ਜਾਰੀ ਰੱਖੋ: ਕਦਮ {n} | जारी रखें: कदम {n} |
+| app/learn/index.tsx | Start step 1 | ਕਦਮ 1 ਸ਼ੁਰੂ ਕਰੋ | कदम 1 शुरू करें |
+| app/learn/index.tsx | See all the steps | ਸਾਰੇ ਕਦਮ ਵੇਖੋ | सारे कदम देखें |
+| app/learn/index.tsx | Practise: Level {n}, {title} | ਅਭਿਆਸ: ਪੱਧਰ {n}, {title} | अभ्यास: स्तर {n}, {title} |
+| app/learn/index.tsx | Level {n}: {title} | ਪੱਧਰ {n}: {title} | स्तर {n}: {title} |
+| app/learn/index.tsx | Whenever you are ready, a short round is waiting. | ਜਦੋਂ ਵੀ ਤੁਸੀਂ ਤਿਆਰ ਹੋਵੋ, ਇੱਕ ਛੋਟਾ ਗੇੜ ਉਡੀਕ ਰਿਹਾ ਹੈ। | जब भी आप तैयार हों, एक छोटा दौर इंतज़ार कर रहा है। |
+| app/learn/index.tsx | Ready to play? | ਖੇਡਣ ਲਈ ਤਿਆਰ ਹੋ? | खेलने के लिए तैयार हो? |
+| app/learn/index.tsx | A short round a day keeps it fresh. | ਰੋਜ਼ ਇੱਕ ਛੋਟਾ ਗੇੜ ਯਾਦ ਨੂੰ ਤਾਜ਼ਾ ਰੱਖਦਾ ਹੈ। | रोज़ एक छोटा दौर याद को ताज़ा रखता है। |
+| app/learn/index.tsx | You practised {n} today. Well done. | ਅੱਜ ਤੁਸੀਂ {n} ਦਾ ਅਭਿਆਸ ਕੀਤਾ। ਬਹੁਤ ਵਧੀਆ। | आज आपने {n} का अभ्यास किया। बहुत बढ़िया। |
+| app/learn/index.tsx | {right} of {answered} right today. Nice work. | ਅੱਜ {answered} ਵਿੱਚੋਂ {right} ਸਹੀ। ਵਧੀਆ ਕੰਮ। | आज {answered} में से {right} सही। अच्छा काम। |
+| app/learn/index.tsx | {answered} answered today · {due} due for review | ਅੱਜ {answered} ਦੇ ਜਵਾਬ ਦਿੱਤੇ · {due} ਦੁਹਰਾਉਣ ਲਈ | आज {answered} के जवाब दिए · {due} दोहराने के लिए |
+| app/learn/index.tsx | 1 day of practice in a row | ਲਗਾਤਾਰ 1 ਦਿਨ ਦਾ ਅਭਿਆਸ | लगातार 1 दिन का अभ्यास |
+| app/learn/index.tsx | {n} days of practice in a row | ਲਗਾਤਾਰ {n} ਦਿਨਾਂ ਦਾ ਅਭਿਆਸ | लगातार {n} दिनों का अभ्यास |
+| app/learn/index.tsx | Start your streak today | ਅੱਜ ਤੋਂ ਲਗਾਤਾਰ ਅਭਿਆਸ ਸ਼ੁਰੂ ਕਰੋ | आज से लगातार अभ्यास शुरू करें |
+| app/learn/index.tsx | . One missed day was forgiven. Two in a row end the streak. | । ਇੱਕ ਖੁੰਝਿਆ ਦਿਨ ਮਾਫ਼ ਕੀਤਾ ਗਿਆ। ਲਗਾਤਾਰ ਦੋ ਦਿਨ ਖੁੰਝਣ ਨਾਲ ਲੜੀ ਟੁੱਟ ਜਾਂਦੀ ਹੈ। | । एक छूटा दिन माफ़ किया गया। लगातार दो दिन छूटने पर सिलसिला टूट जाता है। |
+| app/learn/index.tsx | Continue: Level {n} | ਜਾਰੀ ਰੱਖੋ: ਪੱਧਰ {n} | जारी रखें: स्तर {n} |
+| app/learn/index.tsx | Already read some Gurmukhi? | ਕੀ ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਕੁਝ ਗੁਰਮੁਖੀ ਪੜ੍ਹ ਲੈਂਦੇ ਹੋ? | क्या आप पहले से कुछ गुरमुखी पढ़ लेते हैं? |
+| app/learn/index.tsx | A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are. | ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਉਹ ਅਭਿਆਸ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ ਜਿਨ੍ਹਾਂ ਲਈ ਤੁਸੀਂ ਤਿਆਰ ਹੋ। ਉੱਪਰਲੇ ਕਦਮ ਫਿਰ ਵੀ ਉੱਥੋਂ ਹੀ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ। | एक छोटी जाँच (लगभग 12 सवाल) वे अभ्यास स्तर खोलती है जिनके लिए आप तैयार हैं। ऊपर के कदम फिर भी वहीं से शुरू होते हैं जहाँ आप हैं। |
+| app/learn/index.tsx | Take the short check | ਛੋਟੀ ਜਾਂਚ ਕਰੋ | छोटी जाँच करें |
+| app/learn/index.tsx | New here? | ਇੱਥੇ ਨਵੇਂ ਹੋ? | यहाँ नए हैं? |
+| app/learn/index.tsx | Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open. | ਆਪਣਾ ਪੱਧਰ ਲੱਭਣ ਲਈ ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਕਰੋ, ਜਾਂ ਸਿੱਧਾ ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਪਹਿਲੇ ਪੱਧਰ ਹਮੇਸ਼ਾ ਖੁੱਲ੍ਹੇ ਰਹਿੰਦੇ ਹਨ। | अपना स्तर जानने के लिए एक छोटी जाँच (लगभग 12 सवाल) करें, या सीधे स्तर 1 से शुरू करें। पहले के स्तर हमेशा खुले रहते हैं। |
+| app/learn/index.tsx | Start at Level 1 | ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | स्तर 1 से शुरू करें |
+| app/learn/index.tsx | Practice levels | ਅਭਿਆਸ ਦੇ ਪੱਧਰ | अभ्यास के स्तर |
+| app/learn/index.tsx | Your levels | ਤੁਹਾਡੇ ਪੱਧਰ | आपके स्तर |
+| app/learn/index.tsx | Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before. | ਖੇਡਾਂ ਜੋ ਕਦਮਾਂ ਵਿੱਚ ਸਿਖਾਈ ਗੱਲ ਦਾ ਅਭਿਆਸ ਕਰਵਾਉਂਦੀਆਂ ਹਨ। ਪੱਧਰ 2 ਤੋਂ 5 ਕਦਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਪਾਸ ਕਰਨ ਨਾਲ ਖੁੱਲ੍ਹਦੇ ਹਨ; ਹਰ ਪੱਧਰ ਪਿਛਲੇ ਪੱਧਰ ਵਿੱਚ 80% ਹੋਣ ਨਾਲ ਵੀ ਖੁੱਲ੍ਹਦਾ ਹੈ। | खेल जो कदमों में सिखाई बात का अभ्यास कराते हैं। स्तर 2 से 5 कदमों का वह हिस्सा पास करने पर खुलते हैं; हर स्तर पिछले स्तर में 80% होने पर भी खुलता है। |
+| app/learn/index.tsx | Opens with the steps, or at 80% in level {n} | ਕਦਮਾਂ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਜਾਂ ਪੱਧਰ {n} ਵਿੱਚ 80% ਹੋਣ ਨਾਲ | कदमों से खुलता है, या स्तर {n} में 80% होने पर |
+| app/learn/index.tsx | Opens at 80% in level {n} | ਪੱਧਰ {n} ਵਿੱਚ 80% ਹੋਣ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ | स्तर {n} में 80% होने पर खुलता है |
+| app/learn/index.tsx | Level {n}, {title}. {percent} percent mastered | ਪੱਧਰ {n}, {title}। {percent} ਪ੍ਰਤੀਸ਼ਤ ਪੱਕਾ | स्तर {n}, {title}। {percent} प्रतिशत पक्का |
+| app/learn/index.tsx | Level {n}, {title}. Locked. Pass that part of the steps, or reach 80 percent in level {before}, to open it. | ਪੱਧਰ {n}, {title}। ਬੰਦ। ਇਸ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਕਦਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਪਾਸ ਕਰੋ, ਜਾਂ ਪੱਧਰ {before} ਵਿੱਚ 80 ਪ੍ਰਤੀਸ਼ਤ ਤੱਕ ਪਹੁੰਚੋ। | स्तर {n}, {title}। बंद। इसे खोलने के लिए कदमों का वह हिस्सा पास करें, या स्तर {before} में 80 प्रतिशत तक पहुँचें। |
+| app/learn/index.tsx | Level {n}, {title}. Locked. Reach 80 percent in level {before} to open it. | ਪੱਧਰ {n}, {title}। ਬੰਦ। ਇਸ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਪੱਧਰ {before} ਵਿੱਚ 80 ਪ੍ਰਤੀਸ਼ਤ ਤੱਕ ਪਹੁੰਚੋ। | स्तर {n}, {title}। बंद। इसे खोलने के लिए स्तर {before} में 80 प्रतिशत तक पहुँचें। |
+| app/learn/index.tsx | Games | ਖੇਡਾਂ | खेल |
+| app/learn/index.tsx | Every game changes by itself: harder when you do well, easier when it is tricky. | ਹਰ ਖੇਡ ਆਪਣੇ ਆਪ ਬਦਲਦੀ ਹੈ: ਜਦੋਂ ਤੁਸੀਂ ਚੰਗਾ ਕਰਦੇ ਹੋ ਤਾਂ ਔਖੀ, ਜਦੋਂ ਮੁਸ਼ਕਲ ਲੱਗੇ ਤਾਂ ਸੌਖੀ। | हर खेल अपने आप बदलता है: जब आप अच्छा करते हैं तो कठिन, जब मुश्किल लगे तो आसान। |
+| app/learn/index.tsx | Learner and game settings | ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ | सीखने वाला और खेल की सेटिंग्स |
+| app/learn/index.tsx | Learner and game settings. Learner: {age}. Open | ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਖੋਲ੍ਹੋ | सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। खोलें |
+| app/learn/index.tsx | Learner and game settings. Learner: {age}. Close | ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ | सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। बंद करें |
+| app/learn/index.tsx | {age} · Easy mode on | {age} · ਸੌਖਾ ਢੰਗ ਚਾਲੂ | {age} · आसान मोड चालू |
+| app/learn/index.tsx | {age} · Easy mode off | {age} · ਸੌਖਾ ਢੰਗ ਬੰਦ | {age} · आसान मोड बंद |
+| app/learn/index.tsx | Learner: {age}. Close | ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ | सीखने वाला: {age}। बंद करें |
+| app/learn/index.tsx | Learner: {age}. Change | ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬਦਲੋ | सीखने वाला: {age}। बदलें |
+| app/learn/index.tsx | Learner | ਸਿੱਖਣ ਵਾਲਾ | सीखने वाला |
+| app/learn/index.tsx | Close | ਬੰਦ ਕਰੋ | बंद करें |
+| app/learn/index.tsx | Change | ਬਦਲੋ | बदलें |
+| app/learn/index.tsx | Easy mode | ਸੌਖਾ ਢੰਗ | आसान मोड |
+| app/learn/index.tsx | Fewer bubbles, and a hint after the first try | ਘੱਟ ਬੁਲਬੁਲੇ, ਅਤੇ ਪਹਿਲੀ ਕੋਸ਼ਿਸ਼ ਤੋਂ ਬਾਅਦ ਇੱਕ ਸੰਕੇਤ | कम बुलबुले, और पहली कोशिश के बाद एक संकेत |
+| app/learn/index.tsx | Calm motion | ਸ਼ਾਂਤ ਹਿਲਜੁਲ | शांत हलचल |
+| app/learn/index.tsx | Bubbles stay still (also on when your phone asks for reduced motion) | ਬੁਲਬੁਲੇ ਟਿਕੇ ਰਹਿੰਦੇ ਹਨ (ਜਦੋਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗੇ ਤਾਂ ਵੀ ਚਾਲੂ) | बुलबुले स्थिर रहते हैं (जब आपका फ़ोन कम हलचल माँगे तब भी चालू) |
+| app/learn/index.tsx | Stopwatch | ਸਟਾਪਵਾਚ | स्टॉपवॉच |
+| app/learn/index.tsx | Shows how long a round takes. Nothing ever runs out. | ਦਿਖਾਉਂਦੀ ਹੈ ਕਿ ਇੱਕ ਗੇੜ ਵਿੱਚ ਕਿੰਨਾ ਸਮਾਂ ਲੱਗਦਾ ਹੈ। ਕਦੇ ਵੀ ਸਮਾਂ ਖ਼ਤਮ ਨਹੀਂ ਹੁੰਦਾ। | दिखाती है कि एक दौर में कितना समय लगता है। कभी भी समय ख़त्म नहीं होता। |
+| app/learn/index.tsx | Record the letters. For the person the owner chose; needs a recorder code. | ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ। ਉਸ ਵਿਅਕਤੀ ਲਈ ਜਿਸ ਨੂੰ ਮਾਲਕ ਨੇ ਚੁਣਿਆ; ਰਿਕਾਰਡਰ ਕੋਡ ਚਾਹੀਦਾ ਹੈ। | अक्षर रिकॉर्ड करें। उस व्यक्ति के लिए जिसे मालिक ने चुना; रिकॉर्डर कोड चाहिए। |
+| app/learn/index.tsx | Record the letters | ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ | अक्षर रिकॉर्ड करें |
+| app/learn/index.tsx | For the person the owner chose to record the sounds (needs a recorder code) | ਉਸ ਵਿਅਕਤੀ ਲਈ ਜਿਸ ਨੂੰ ਮਾਲਕ ਨੇ ਆਵਾਜ਼ਾਂ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਚੁਣਿਆ (ਰਿਕਾਰਡਰ ਕੋਡ ਚਾਹੀਦਾ ਹੈ) | उस व्यक्ति के लिए जिसे मालिक ने आवाज़ें रिकॉर्ड करने के लिए चुना (रिकॉर्डर कोड चाहिए) |
+| app/learn/index.tsx | Take the placement check | ਪੱਧਰ ਦੀ ਜਾਂਚ ਕਰੋ | स्तर की जाँच करें |
+| app/learn/index.tsx | Take the placement check (last result: Level {n}) | ਪੱਧਰ ਦੀ ਜਾਂਚ ਕਰੋ (ਪਿਛਲਾ ਨਤੀਜਾ: ਪੱਧਰ {n}) | स्तर की जाँच करें (पिछला नतीजा: स्तर {n}) |
+| app/learn/index.tsx | Clear the game progress on this phone? Levels go back to Level {n}, because the steps you passed keep their levels open. To clear the steps too, use Clear steps on the steps page. | ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਖੇਡਾਂ ਦੀ ਤਰੱਕੀ ਮਿਟਾਉਣੀ ਹੈ? ਪੱਧਰ ਵਾਪਸ ਪੱਧਰ {n} ਤੇ ਆ ਜਾਣਗੇ, ਕਿਉਂਕਿ ਪਾਸ ਕੀਤੇ ਕਦਮ ਆਪਣੇ ਪੱਧਰ ਖੁੱਲ੍ਹੇ ਰੱਖਦੇ ਹਨ। ਕਦਮ ਵੀ ਮਿਟਾਉਣ ਲਈ, ਕਦਮਾਂ ਵਾਲੇ ਪੰਨੇ ਤੇ ਕਦਮ ਮਿਟਾਓ ਵਰਤੋ। | क्या इस फ़ोन से खेलों की प्रगति मिटानी है? स्तर वापस स्तर {n} पर आ जाएँगे, क्योंकि पास किए कदम अपने स्तर खुले रखते हैं। कदम भी मिटाने के लिए, कदमों वाले पेज पर कदम मिटाएँ इस्तेमाल करें। |
+| app/learn/index.tsx | Clear all Learn Gurmukhi / Punjabi progress on this phone? Levels go back to Level 1. | ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖਣ ਦੀ ਸਾਰੀ ਤਰੱਕੀ ਮਿਟਾਉਣੀ ਹੈ? ਪੱਧਰ ਵਾਪਸ ਪੱਧਰ 1 ਤੇ ਆ ਜਾਣਗੇ। | क्या इस फ़ोन से गुरमुखी / पंजाबी सीखने की सारी प्रगति मिटानी है? स्तर वापस स्तर 1 पर आ जाएँगे। |
+| app/learn/index.tsx | Clear progress | ਤਰੱਕੀ ਮਿਟਾਓ | प्रगति मिटाएँ |
+| app/learn/index.tsx | Keep it | ਰਹਿਣ ਦਿਓ | रहने दें |
+| app/learn/index.tsx | Clear my progress | ਮੇਰੀ ਤਰੱਕੀ ਮਿਟਾਓ | मेरी प्रगति मिटाएँ |
+| app/learn/index.tsx | Learn Gurmukhi / Punjabi is not switched on yet. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | गुरमुखी / पंजाबी सीखें अभी चालू नहीं है। |
+| app/learn/index.tsx | Little learners | ਨੰਨ੍ਹੇ ਸਿਖਿਆਰਥੀ | नन्हे सीखने वाले |
+| app/learn/index.tsx | Ages 4 to 7 | ਉਮਰ 4 ਤੋਂ 7 | उम्र 4 से 7 |
+| app/learn/index.tsx | Pictures, short rounds, a few big bubbles | ਤਸਵੀਰਾਂ, ਛੋਟੇ ਗੇੜ, ਕੁਝ ਵੱਡੇ ਬੁਲਬੁਲੇ | तस्वीरें, छोटे दौर, कुछ बड़े बुलबुले |
+| app/learn/index.tsx | Kids | ਬੱਚੇ | बच्चे |
+| app/learn/index.tsx | Ages 8 to 12 | ਉਮਰ 8 ਤੋਂ 12 | उम्र 8 से 12 |
+| app/learn/index.tsx | Bubble games with hints | ਸੰਕੇਤਾਂ ਵਾਲੀਆਂ ਬੁਲਬੁਲਾ ਖੇਡਾਂ | संकेतों वाले बुलबुला खेल |
+| app/learn/index.tsx | Teens | ਨੌਜਵਾਨ | किशोर |
+| app/learn/index.tsx | Ages 13 to 17 | ਉਮਰ 13 ਤੋਂ 17 | उम्र 13 से 17 |
+| app/learn/index.tsx | Quicker rounds, more words and sentences | ਤੇਜ਼ ਗੇੜ, ਵੱਧ ਸ਼ਬਦ ਅਤੇ ਵਾਕ | तेज़ दौर, ज़्यादा शब्द और वाक्य |
+| app/learn/index.tsx | Adults | ਵੱਡੇ | वयस्क |
+| app/learn/index.tsx | Ages 18 to 59 | ਉਮਰ 18 ਤੋਂ 59 | उम्र 18 से 59 |
+| app/learn/index.tsx | Clear lessons at your own pace | ਆਪਣੀ ਰਫ਼ਤਾਰ ਨਾਲ ਸਾਫ਼ ਪਾਠ | अपनी गति से साफ़ पाठ |
+| app/learn/index.tsx | Seniors | ਬਜ਼ੁਰਗ | बुज़ुर्ग |
+| app/learn/index.tsx | Ages 60 and over | ਉਮਰ 60 ਅਤੇ ਵੱਧ | उम्र 60 और ऊपर |
+| app/learn/index.tsx | Largest text, high contrast, slow and calm, never a timer | ਸਭ ਤੋਂ ਵੱਡੇ ਅੱਖਰ, ਗੂੜ੍ਹਾ ਫ਼ਰਕ, ਹੌਲੀ ਅਤੇ ਸ਼ਾਂਤ, ਕਦੇ ਟਾਈਮਰ ਨਹੀਂ | सबसे बड़े अक्षर, गहरा अंतर, धीमा और शांत, कभी टाइमर नहीं |
+| app/learn/index.tsx | Sounds | ਧੁਨੀਆਂ | ध्वनियाँ |
+| app/learn/index.tsx | Letters | ਅੱਖਰ | अक्षर |
+| app/learn/index.tsx | Vowel signs | ਲਗਾਂ ਮਾਤਰਾਂ | मात्राएँ |
+| app/learn/index.tsx | Special signs | ਖ਼ਾਸ ਚਿੰਨ੍ਹ | विशेष चिह्न |
+| app/learn/index.tsx | Words | ਸ਼ਬਦ | शब्द |
+| app/learn/index.tsx | Sentences | ਵਾਕ | वाक्य |
+| app/learn/index.tsx | Writing | ਲਿਖਣਾ | लिखना |
+| app/learn/index.tsx | Spelling | ਸ਼ਬਦ-ਜੋੜ | वर्तनी |
+| app/learn/index.tsx | Mastery review | ਪੱਕੀ ਦੁਹਰਾਈ | पक्की दोहराई |
+| app/learn/index.tsx | Letter Pop | ਅੱਖਰ ਫੋੜੋ | अक्षर फोड़ो |
+| app/learn/index.tsx | Pop the bubble that matches. | ਮਿਲਦਾ ਬੁਲਬੁਲਾ ਫੋੜੋ। | मिलता हुआ बुलबुला फोड़ें। |
+| app/learn/index.tsx | Word Builder | ਸ਼ਬਦ ਬਣਾਓ | शब्द बनाओ |
+| app/learn/index.tsx | Tap letter bubbles in order to build a word. | ਸ਼ਬਦ ਬਣਾਉਣ ਲਈ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲੇ ਤਰਤੀਬ ਨਾਲ ਦਬਾਓ। | शब्द बनाने के लिए अक्षरों के बुलबुले क्रम से दबाएँ। |
+| app/learn/index.tsx | Sentence Bubbles | ਵਾਕ ਬਣਾਓ | वाक्य बनाओ |
+| app/learn/index.tsx | Tap word bubbles in order to make a sentence. | ਵਾਕ ਬਣਾਉਣ ਲਈ ਸ਼ਬਦਾਂ ਦੇ ਬੁਲਬੁਲੇ ਤਰਤੀਬ ਨਾਲ ਦਬਾਓ। | वाक्य बनाने के लिए शब्दों के बुलबुले क्रम से दबाएँ। |
+| app/learn/index.tsx | Match Pairs | ਜੋੜੇ ਮਿਲਾਓ | जोड़े मिलाओ |
+| app/learn/index.tsx | Join each Gurmukhi bubble with its partner. | ਹਰ ਗੁਰਮੁਖੀ ਬੁਲਬੁਲੇ ਨੂੰ ਉਸ ਦੇ ਜੋੜੀਦਾਰ ਨਾਲ ਮਿਲਾਓ। | हर गुरमुखी बुलबुले को उसके जोड़ीदार से मिलाएँ। |
+| app/learn/index.tsx | Trace It | ਉੱਤੇ ਲਿਖੋ | ऊपर लिखो |
+| app/learn/index.tsx | Trace letters and words with your finger. | ਉਂਗਲ ਨਾਲ ਅੱਖਰਾਂ ਅਤੇ ਸ਼ਬਦਾਂ ਉੱਤੇ ਲਿਖੋ। | उँगली से अक्षरों और शब्दों के ऊपर लिखें। |
+| app/learn/index.tsx | Sign Mixer | ਲਗਾਂ ਜੋੜੋ | मात्रा जोड़ो |
+| app/learn/index.tsx | Add the vowel sign that makes the sound. | ਉਹ ਲਗ ਜੋੜੋ ਜੋ ਇਹ ਧੁਨੀ ਬਣਾਉਂਦੀ ਹੈ। | वह मात्रा जोड़ें जो यह ध्वनि बनाती है। |
+| app/learn/letters.tsx | {n} of {total} learned | {total} ਵਿੱਚੋਂ {n} ਸਿੱਖੇ | {total} में से {n} सीखे |
+| app/learn/letters.tsx | Best practice score: {best} / {total} | ਅਭਿਆਸ ਦਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ: {best} / {total} | अभ्यास का सबसे अच्छा स्कोर: {best} / {total} |
+| app/learn/letters.tsx | No practice rounds yet. | ਅਜੇ ਕੋਈ ਅਭਿਆਸ ਗੇੜ ਨਹੀਂ। | अभी कोई अभ्यास दौर नहीं। |
+| app/learn/letters.tsx | Share picture | ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ | तस्वीर साझा करें |
+| app/learn/letters.tsx | Practice | ਅਭਿਆਸ | अभ्यास |
+| app/learn/letters.tsx | Sound quiz | ਆਵਾਜ਼ ਵਾਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ | आवाज़ वाली प्रश्नोत्तरी |
+| app/learn/letters.tsx | Back to letters | ਅੱਖਰਾਂ ਤੇ ਵਾਪਸ | अक्षरों पर वापस |
+| app/learn/letters.tsx | Tap a letter to see it large, hear how it sounds in English letters, and try some words. | ਕਿਸੇ ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਉਸ ਦੀ ਧੁਨੀ ਜਾਣਨ ਅਤੇ ਕੁਝ ਸ਼ਬਦ ਅਜ਼ਮਾਉਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ। | किसी अक्षर को बड़ा देखने, अंग्रेज़ी अक्षरों में उसकी ध्वनि जानने और कुछ शब्द आज़माने के लिए उसे दबाएँ। |
+| app/learn/letters.tsx | Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update. | ਕਿਸੇ ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਉਸ ਦੀ ਧੁਨੀ ਜਾਣਨ ਅਤੇ ਕੁਝ ਸ਼ਬਦ ਅਜ਼ਮਾਉਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ। ਆਵਾਜ਼ ਕਿਸੇ ਅਗਲੇ ਅੱਪਡੇਟ ਵਿੱਚ ਆ ਸਕਦੀ ਹੈ। | किसी अक्षर को बड़ा देखने, अंग्रेज़ी अक्षरों में उसकी ध्वनि जानने और कुछ शब्द आज़माने के लिए उसे दबाएँ। आवाज़ किसी अगले अपडेट में आ सकती है। |
+| app/learn/letters.tsx | Practice: {n} questions | ਅਭਿਆਸ: {n} ਸਵਾਲ | अभ्यास: {n} सवाल |
+| app/learn/letters.tsx | Barakhadi: every letter with every vowel sign | ਬਾਰਾਖੜੀ: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ | बारहखड़ी: हर अक्षर हर मात्रा के साथ |
+| app/learn/letters.tsx | Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka". | ਹਰ ਲਗ ਕ ਉੱਤੇ ਦਿਖਾਈ ਗਈ ਹੈ। ਬਿਨਾਂ ਲਗ (ਮੁਕਤਾ) ਤੋਂ ਕ ਨੂੰ "ka" ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। | हर मात्रा ਕ पर दिखाई गई है। बिना मात्रा (मुक्ता) के ਕ को "ka" पढ़ा जाता है। |
+| app/learn/letters.tsx | Letter {n} of {total} | {total} ਵਿੱਚੋਂ ਅੱਖਰ {n} | {total} में से अक्षर {n} |
+| app/learn/letters.tsx | Sound: {sound} | ਧੁਨੀ: {sound} | ध्वनि: {sound} |
+| app/learn/letters.tsx | Example words | ਮਿਸਾਲੀ ਸ਼ਬਦ | उदाहरण के शब्द |
+| app/learn/letters.tsx | Audio for each letter may come in a later update. | ਹਰ ਅੱਖਰ ਦੀ ਆਵਾਜ਼ ਕਿਸੇ ਅਗਲੇ ਅੱਪਡੇਟ ਵਿੱਚ ਆ ਸਕਦੀ ਹੈ। | हर अक्षर की आवाज़ किसी अगले अपडेट में आ सकती है। |
+| app/learn/letters.tsx | Learned (tap to undo) | ਸਿੱਖ ਲਿਆ (ਵਾਪਸ ਲੈਣ ਲਈ ਦਬਾਓ) | सीख लिया (वापस लेने के लिए दबाएँ) |
+| app/learn/letters.tsx | Mark as learned | ਸਿੱਖਿਆ ਹੋਇਆ ਨਿਸ਼ਾਨ ਲਾਓ | सीखा हुआ चिह्नित करें |
+| app/learn/letters.tsx | Previous letter | ਪਿਛਲਾ ਅੱਖਰ | पिछला अक्षर |
+| app/learn/letters.tsx | Next letter | ਅਗਲਾ ਅੱਖਰ | अगला अक्षर |
+| app/learn/letters.tsx | Every one right. Wonderful! | ਸਾਰੇ ਸਹੀ। ਕਮਾਲ! | सब सही। कमाल! |
+| app/learn/letters.tsx | Lovely work. | ਬਹੁਤ ਸੋਹਣਾ ਕੰਮ। | बहुत सुंदर काम। |
+| app/learn/letters.tsx | Good progress. Keep going. | ਚੰਗੀ ਤਰੱਕੀ। ਜਾਰੀ ਰੱਖੋ। | अच्छी प्रगति। जारी रखें। |
+| app/learn/letters.tsx | A gentle start. Each round helps. | ਇੱਕ ਨਰਮ ਸ਼ੁਰੂਆਤ। ਹਰ ਗੇੜ ਮਦਦ ਕਰਦਾ ਹੈ। | एक हल्की शुरुआत। हर दौर मदद करता है। |
+| app/learn/letters.tsx | Round complete | ਗੇੜ ਪੂਰਾ | दौर पूरा |
+| app/learn/letters.tsx | New best score! | ਨਵਾਂ ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ! | नया सबसे अच्छा स्कोर! |
+| app/learn/letters.tsx | Best score: {best} / {total} | ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ: {best} / {total} | सबसे अच्छा स्कोर: {best} / {total} |
+| app/learn/letters.tsx | Play again | ਫਿਰ ਖੇਡੋ | फिर खेलें |
+| app/learn/letters.tsx | Question {n} of {total} | {total} ਵਿੱਚੋਂ ਸਵਾਲ {n} | {total} में से सवाल {n} |
+| app/learn/letters.tsx | Score {n} | ਸਕੋਰ {n} | स्कोर {n} |
+| app/learn/letters.tsx | What is this letter called? | ਇਸ ਅੱਖਰ ਦਾ ਨਾਮ ਕੀ ਹੈ? | इस अक्षर का नाम क्या है? |
+| app/learn/letters.tsx | Which letter is this? | ਇਹ ਕਿਹੜਾ ਅੱਖਰ ਹੈ? | यह कौन-सा अक्षर है? |
+| app/learn/letters.tsx | this letter | ਇਹ ਅੱਖਰ | यह अक्षर |
+| app/learn/letters.tsx | Letter {name} | ਅੱਖਰ {name} | अक्षर {name} |
+| app/learn/letters.tsx | Correct! | ਸਹੀ! | सही! |
+| app/learn/letters.tsx | Not quite. {glyph} is {name} ({roman}). | ਪੂਰਾ ਠੀਕ ਨਹੀਂ। {glyph} {name} ({roman}) ਹੈ। | पूरी तरह सही नहीं। {glyph} {name} ({roman}) है। |
+| app/learn/letters.tsx | Next question | ਅਗਲਾ ਸਵਾਲ | अगला सवाल |
+| app/learn/letters.tsx | See my score | ਮੇਰਾ ਸਕੋਰ ਵੇਖੋ | मेरा स्कोर देखें |
+| app/learn/letters.tsx | End practice | ਅਭਿਆਸ ਖ਼ਤਮ ਕਰੋ | अभ्यास ख़त्म करें |
+| app/learn/letters.tsx | Hear it | ਸੁਣੋ | सुनें |
+| app/learn/letters.tsx | Hear it slowly | ਹੌਲੀ ਸੁਣੋ | धीरे सुनें |
+| app/learn/letters.tsx | Hear {name} | {name} ਸੁਣੋ | {name} सुनें |
+| app/learn/letters.tsx | Hear {name} slowly | {name} ਹੌਲੀ ਸੁਣੋ | {name} धीरे सुनें |
+| app/learn/letters.tsx | Sound not added yet | ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਗਈ | आवाज़ अभी नहीं जोड़ी गई |
+| app/learn/letters.tsx | Looking for recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭ ਰਹੇ ਹਾਂ | रिकॉर्डिंग ढूँढ रहे हैं |
+| app/learn/letters.tsx | Offline: recordings cannot be reached, so the phone's own voice is used when it has one. | ਔਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। | ऑफ़लाइन: रिकॉर्डिंग तक नहीं पहुँच सकते, इसलिए फ़ोन की अपनी आवाज़ हो तो वही इस्तेमाल होती है। |
+| app/learn/letters.tsx | Barakhadi: a letter with each vowel sign | ਬਾਰਾਖੜੀ: ਹਰ ਲਗ ਨਾਲ ਇੱਕ ਅੱਖਰ | बारहखड़ी: हर मात्रा के साथ एक अक्षर |
+| app/learn/letters.tsx | Pick a letter, then tap each box to hear it. | ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਸੁਣਨ ਲਈ ਹਰ ਖ਼ਾਨਾ ਦਬਾਓ। | एक अक्षर चुनें, फिर सुनने के लिए हर खाना दबाएँ। |
+| app/learn/letters.tsx | {letter} with {sign} | {sign} ਨਾਲ {letter} | {sign} के साथ {letter} |
+| app/learn/letters.tsx | Pronunciation tutor | ਉਚਾਰਨ ਅਭਿਆਸ | उच्चारण अभ्यास |
+| app/learn/letters.tsx | Step {n} of 3 | 3 ਵਿੱਚੋਂ ਕਦਮ {n} | 3 में से कदम {n} |
+| app/learn/letters.tsx | Mouth position | ਮੂੰਹ ਦੀ ਸਥਿਤੀ | मुँह की स्थिति |
+| app/learn/letters.tsx | A guide in words. | ਸ਼ਬਦਾਂ ਵਿੱਚ ਇੱਕ ਸੇਧ। | शब्दों में एक मार्गदर्शन। |
+| app/learn/letters.tsx | Hear the sound a few times, slowly first. | ਆਵਾਜ਼ ਕੁਝ ਵਾਰ ਸੁਣੋ, ਪਹਿਲਾਂ ਹੌਲੀ। | आवाज़ कुछ बार सुनें, पहले धीरे। |
+| app/learn/letters.tsx | Say it | ਬੋਲੋ | बोलें |
+| app/learn/letters.tsx | Now say it out loud. Take your time. | ਹੁਣ ਇਸ ਨੂੰ ਉੱਚੀ ਬੋਲੋ। ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। | अब इसे ज़ोर से बोलें। कोई जल्दी नहीं। |
+| app/learn/letters.tsx | Compare | ਤੁਲਨਾ ਕਰੋ | तुलना करें |
+| app/learn/letters.tsx | Hear the sound again and compare it with yours. | ਆਵਾਜ਼ ਫਿਰ ਸੁਣੋ ਅਤੇ ਆਪਣੀ ਆਵਾਜ਼ ਨਾਲ ਤੁਲਨਾ ਕਰੋ। | आवाज़ फिर सुनें और अपनी आवाज़ से तुलना करें। |
+| app/learn/letters.tsx | Next step | ਅਗਲਾ ਕਦਮ | अगला कदम |
+| app/learn/letters.tsx | Start again | ਫਿਰ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | फिर से शुरू करें |
+| app/learn/letters.tsx | You can record yourself to compare. The recording stays on this phone or in this browser, is used only here, and is deleted when you leave this letter. It is never sent anywhere. | ਤੁਲਨਾ ਲਈ ਤੁਸੀਂ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰ ਸਕਦੇ ਹੋ। ਰਿਕਾਰਡਿੰਗ ਇਸ ਫ਼ੋਨ ਜਾਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀ ਹੈ, ਸਿਰਫ਼ ਇੱਥੇ ਵਰਤੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਇਹ ਅੱਖਰ ਛੱਡਣ ਤੇ ਮਿਟ ਜਾਂਦੀ ਹੈ। ਇਹ ਕਦੇ ਕਿਤੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। | तुलना के लिए आप अपनी आवाज़ रिकॉर्ड कर सकते हैं। रिकॉर्डिंग इसी फ़ोन या इसी ब्राउज़र में रहती है, सिर्फ़ यहीं इस्तेमाल होती है, और यह अक्षर छोड़ने पर मिट जाती है। इसे कभी कहीं नहीं भेजा जाता। |
+| app/learn/letters.tsx | Record myself | ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ | अपनी आवाज़ रिकॉर्ड करें |
+| app/learn/letters.tsx | Stop recording | ਰਿਕਾਰਡਿੰਗ ਬੰਦ ਕਰੋ | रिकॉर्डिंग बंद करें |
+| app/learn/letters.tsx | Play my recording | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ | मेरी रिकॉर्डिंग चलाएँ |
+| app/learn/letters.tsx | Delete my recording | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਮਿਟਾਓ | मेरी रिकॉर्डिंग मिटाएँ |
+| app/learn/letters.tsx | Record again | ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ | फिर से रिकॉर्ड करें |
+| app/learn/letters.tsx | No voice was heard. Check that the microphone is on, then try again. | ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ। ਵੇਖੋ ਕਿ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਹੈ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | कोई आवाज़ नहीं सुनाई दी। देखें कि माइक्रोफ़ोन चालू है, फिर दोबारा कोशिश करें। |
+| app/learn/letters.tsx | Recorded. Go to the next step to compare it with the sound. | ਰਿਕਾਰਡ ਹੋ ਗਿਆ। ਆਵਾਜ਼ ਨਾਲ ਤੁਲਨਾ ਕਰਨ ਲਈ ਅਗਲੇ ਕਦਮ ਤੇ ਜਾਓ। | रिकॉर्ड हो गया। आवाज़ से तुलना करने के लिए अगले कदम पर जाएँ। |
+| app/learn/letters.tsx | The microphone was not allowed, so recording is off. You can still say it out loud. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ, ਇਸ ਲਈ ਰਿਕਾਰਡਿੰਗ ਬੰਦ ਹੈ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਉੱਚੀ ਬੋਲ ਸਕਦੇ ਹੋ। | माइक्रोफ़ोन की अनुमति नहीं मिली, इसलिए रिकॉर्डिंग बंद है। आप फिर भी ज़ोर से बोल सकते हैं। |
+| app/learn/letters.tsx | Recording yourself is not available here. You can still say it out loud. | ਇੱਥੇ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋ ਸਕਦੀ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਉੱਚੀ ਬੋਲ ਸਕਦੇ ਹੋ। | यहाँ अपनी आवाज़ रिकॉर्ड नहीं हो सकती। आप फिर भी ज़ोर से बोल सकते हैं। |
+| app/learn/letters.tsx | Listen, then pick the letter | ਸੁਣੋ, ਫਿਰ ਅੱਖਰ ਚੁਣੋ | सुनें, फिर अक्षर चुनें |
+| app/learn/letters.tsx | The sound quiz needs a recording, or a Punjabi or Hindi voice on this phone, and none is here yet. | ਆਵਾਜ਼ ਵਾਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ ਲਈ ਇੱਕ ਰਿਕਾਰਡਿੰਗ, ਜਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਆਵਾਜ਼ ਚਾਹੀਦੀ ਹੈ, ਅਤੇ ਅਜੇ ਕੋਈ ਨਹੀਂ ਹੈ। | आवाज़ वाली प्रश्नोत्तरी के लिए एक रिकॉर्डिंग, या इस फ़ोन में पंजाबी या हिंदी आवाज़ चाहिए, और अभी कोई नहीं है। |
+| app/learn/letters.tsx | Recording: {name} | ਰਿਕਾਰਡਿੰਗ: {name} | रिकॉर्डिंग: {name} |
+| app/learn/letters.tsx | Recording | ਰਿਕਾਰਡਿੰਗ | रिकॉर्डिंग |
+| app/learn/letters.tsx | Computer voice | ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ | कंप्यूटर की आवाज़ |
+| app/learn/letters.tsx | Hindi computer voice, close to the Punjabi sound | ਹਿੰਦੀ ਕੰਪਿਊਟਰ ਆਵਾਜ਼, ਪੰਜਾਬੀ ਧੁਨੀ ਦੇ ਨੇੜੇ | हिंदी कंप्यूटर आवाज़, पंजाबी ध्वनि के क़रीब |
+| app/learn/letters.tsx | correct | ਸਹੀ | सही |
+| app/learn/letters.tsx | tried already | ਪਹਿਲਾਂ ਅਜ਼ਮਾਇਆ | पहले आज़माया |
+| app/learn/letters.tsx | selected | ਚੁਣਿਆ ਹੋਇਆ | चुना हुआ |
+| app/learn/letters.tsx | hidden by a hint | ਸੰਕੇਤ ਨਾਲ ਲੁਕਾਇਆ | संकेत से छिपाया |
+| app/learn/course.tsx | You have finished every step | ਤੁਸੀਂ ਹਰ ਕਦਮ ਪੂਰਾ ਕਰ ਲਿਆ ਹੈ | आपने हर कदम पूरा कर लिया है |
+| app/learn/course.tsx | You can read the Mool Mantar. Go back to any step to read it again, or play the games. | ਤੁਸੀਂ ਮੂਲ ਮੰਤਰ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। ਇਸ ਨੂੰ ਫਿਰ ਪੜ੍ਹਨ ਲਈ ਕਿਸੇ ਵੀ ਕਦਮ ਤੇ ਵਾਪਸ ਜਾਓ, ਜਾਂ ਖੇਡਾਂ ਖੇਡੋ। | आप मूल मंत्र पढ़ सकते हैं। इसे फिर पढ़ने के लिए किसी भी कदम पर वापस जाएँ, या खेल खेलें। |
+| app/learn/course.tsx | Short steps, one after another. Each ends with a quick check and a game. Your progress is saved on this phone. | ਛੋਟੇ ਕਦਮ, ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ। ਹਰ ਕਦਮ ਇੱਕ ਛੋਟੀ ਜਾਂਚ ਅਤੇ ਇੱਕ ਖੇਡ ਨਾਲ ਮੁੱਕਦਾ ਹੈ। ਤੁਹਾਡੀ ਤਰੱਕੀ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ। | छोटे कदम, एक के बाद एक। हर कदम एक छोटी जाँच और एक खेल के साथ ख़त्म होता है। आपकी प्रगति इस फ़ोन में सहेजी जाती है। |
+| app/learn/course.tsx | {passed} of {total} steps passed | {total} ਵਿੱਚੋਂ {passed} ਕਦਮ ਪਾਸ | {total} में से {passed} कदम पास |
+| app/learn/course.tsx | Read the Mool Mantar again | ਮੂਲ ਮੰਤਰ ਫਿਰ ਪੜ੍ਹੋ | मूल मंत्र फिर पढ़ें |
+| app/learn/course.tsx | Continue with step {n} | ਕਦਮ {n} ਨਾਲ ਜਾਰੀ ਰੱਖੋ | कदम {n} के साथ जारी रखें |
+| app/learn/course.tsx | Time to review | ਦੁਹਰਾਉਣ ਦਾ ਸਮਾਂ | दोहराने का समय |
+| app/learn/course.tsx | One thing you found hard is ready to practise again. A short review helps them stay with you. | ਇੱਕ ਚੀਜ਼ ਜੋ ਤੁਹਾਨੂੰ ਔਖੀ ਲੱਗੀ, ਫਿਰ ਅਭਿਆਸ ਲਈ ਤਿਆਰ ਹੈ। ਇੱਕ ਛੋਟੀ ਦੁਹਰਾਈ ਨਾਲ ਇਹ ਯਾਦ ਰਹਿੰਦੀ ਹੈ। | एक चीज़ जो आपको कठिन लगी, फिर से अभ्यास के लिए तैयार है। एक छोटी दोहराई से वह याद रहती है। |
+| app/learn/course.tsx | {n} things you found hard are ready to practise again. A short review helps them stay with you. | {n} ਚੀਜ਼ਾਂ ਜੋ ਤੁਹਾਨੂੰ ਔਖੀਆਂ ਲੱਗੀਆਂ, ਫਿਰ ਅਭਿਆਸ ਲਈ ਤਿਆਰ ਹਨ। ਇੱਕ ਛੋਟੀ ਦੁਹਰਾਈ ਨਾਲ ਇਹ ਯਾਦ ਰਹਿੰਦੀਆਂ ਹਨ। | {n} चीज़ें जो आपको कठिन लगीं, फिर से अभ्यास के लिए तैयार हैं। एक छोटी दोहराई से वे याद रहती हैं। |
+| app/learn/course.tsx | Review now | ਹੁਣੇ ਦੁਹਰਾਓ | अभी दोहराएँ |
+| app/learn/course.tsx | Start here | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ | यहाँ से शुरू करें |
+| app/learn/course.tsx | The 35 letters | 35 ਅੱਖਰ | 35 अक्षर |
+| app/learn/course.tsx | Vowel signs (lagan matra) | ਲਗਾਂ ਮਾਤਰਾਂ | मात्राएँ (लगाँ मात्राँ) |
+| app/learn/course.tsx | More signs | ਹੋਰ ਚਿੰਨ੍ਹ | और चिह्न |
+| app/learn/course.tsx | Reading words | ਸ਼ਬਦ ਪੜ੍ਹਨਾ | शब्द पढ़ना |
+| app/learn/course.tsx | Step {n}, {title}. | ਕਦਮ {n}, {title}। | कदम {n}, {title}। |
+| app/learn/course.tsx | Passed. | ਪਾਸ। | पास। |
+| app/learn/course.tsx | Open. | ਖੁੱਲ੍ਹਾ। | खुला। |
+| app/learn/course.tsx | Locked. Pass step {n} to open it. | ਬੰਦ। ਇਸ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਕਦਮ {n} ਪਾਸ ਕਰੋ। | बंद। इसे खोलने के लिए कदम {n} पास करें। |
+| app/learn/course.tsx | Opens when you pass step {n}. | ਕਦਮ {n} ਪਾਸ ਕਰਨ ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ। | कदम {n} पास करने पर खुलता है। |
+| app/learn/course.tsx | Start over | ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ | फिर से शुरू करें |
+| app/learn/course.tsx | Clear the step-by-step progress on this phone? Only step 1 will be open again. Level and game progress stays. | ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਕਦਮ-ਦਰ-ਕਦਮ ਦੀ ਤਰੱਕੀ ਮਿਟਾਉਣੀ ਹੈ? ਸਿਰਫ਼ ਕਦਮ 1 ਫਿਰ ਖੁੱਲ੍ਹਾ ਰਹੇਗਾ। ਪੱਧਰਾਂ ਅਤੇ ਖੇਡਾਂ ਦੀ ਤਰੱਕੀ ਰਹੇਗੀ। | क्या इस फ़ोन से कदम-दर-कदम की प्रगति मिटानी है? केवल कदम 1 फिर खुला रहेगा। स्तरों और खेलों की प्रगति बनी रहेगी। |
+| app/learn/course.tsx | Clear steps | ਕਦਮ ਮਿਟਾਓ | कदम मिटाएँ |
+| app/learn/course.tsx | Keep them | ਰਹਿਣ ਦਿਓ | रहने दें |
+| app/learn/course.tsx | Clear my step-by-step progress | ਮੇਰੀ ਕਦਮ-ਦਰ-ਕਦਮ ਤਰੱਕੀ ਮਿਟਾਓ | मेरी कदम-दर-कदम प्रगति मिटाएँ |
+| app/learn/course.tsx | As in {word}, {meaning} | ਜਿਵੇਂ {word}, {meaning} | जैसे {word}, {meaning} |
+| app/learn/course.tsx | Hear the word | ਸ਼ਬਦ ਸੁਣੋ | शब्द सुनें |
+| app/learn/course.tsx | Look for this | ਇਹ ਲੱਭੋ | यह ढूँढें |
+| app/learn/course.tsx | You picked | ਤੁਸੀਂ ਚੁਣਿਆ | आपने चुना |
+| app/learn/course.tsx | Show me | ਮੈਨੂੰ ਵਿਖਾਓ | मुझे दिखाएँ |
+| app/learn/course.tsx | Practice what I missed | ਜੋ ਮੈਥੋਂ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ | जो मुझसे छूटा उसका अभ्यास |
+| app/learn/course.tsx | One letter or sign tripped you up. A few minutes on them now makes them stick. | ਇੱਕ ਅੱਖਰ ਜਾਂ ਚਿੰਨ੍ਹ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਸ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕਾ ਹੋ ਜਾਂਦਾ ਹੈ। | एक अक्षर या चिह्न ने आपको उलझाया। अभी इस पर कुछ मिनट लगाने से यह पक्का हो जाता है। |
+| app/learn/course.tsx | {n} letters and signs tripped you up. A few minutes on them now makes them stick. | {n} ਅੱਖਰਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਹਨਾਂ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕੇ ਹੋ ਜਾਂਦੇ ਹਨ। | {n} अक्षरों और चिह्नों ने आपको उलझाया। अभी इन पर कुछ मिनट लगाने से ये पक्के हो जाते हैं। |
+| app/learn/course.tsx | Practise them | ਇਹਨਾਂ ਦਾ ਅਭਿਆਸ ਕਰੋ | इनका अभ्यास करें |
+| app/learn/placement.tsx | Find your level | ਆਪਣਾ ਪੱਧਰ ਲੱਭੋ | अपना स्तर जानें |
+| app/learn/placement.tsx | A short check | ਇੱਕ ਛੋਟੀ ਜਾਂਚ | एक छोटी जाँच |
+| app/learn/placement.tsx | About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open. | ਲਗਭਗ 12 ਸਵਾਲ, ਧੁਨੀਆਂ ਤੋਂ ਵਾਕਾਂ ਤੱਕ। ਕੋਈ ਟਾਈਮਰ ਨਹੀਂ ਅਤੇ ਕੁਝ ਨਹੀਂ ਗੁਆਚਦਾ: ਇਹ ਸਿਰਫ਼ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ, ਅਤੇ ਹਰ ਪਹਿਲਾ ਪੱਧਰ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ। | लगभग 12 सवाल, ध्वनियों से वाक्यों तक। कोई टाइमर नहीं और कुछ नहीं खोता: यह केवल स्तर खोलती है, और हर पहले का स्तर खुला रहता है। |
+| app/learn/placement.tsx | Start the check | ਜਾਂਚ ਸ਼ੁਰੂ ਕਰੋ | जाँच शुरू करें |
+| app/learn/placement.tsx | Not now | ਹੁਣ ਨਹੀਂ | अभी नहीं |
+| app/learn/placement.tsx | Suggested start | ਸੁਝਾਈ ਸ਼ੁਰੂਆਤ | सुझाई गई शुरुआत |
+| app/learn/placement.tsx | Level {n} | ਪੱਧਰ {n} | स्तर {n} |
+| app/learn/placement.tsx | You already have up to Level {n} open; that stays as it is. | ਤੁਹਾਡੇ ਲਈ ਪੱਧਰ {n} ਤੱਕ ਪਹਿਲਾਂ ਹੀ ਖੁੱਲ੍ਹਾ ਹੈ; ਉਹ ਉਵੇਂ ਹੀ ਰਹੇਗਾ। | आपके लिए स्तर {n} तक पहले से खुला है; वह वैसा ही रहेगा। |
+| app/learn/placement.tsx | Start at Level {n} | ਪੱਧਰ {n} ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | स्तर {n} से शुरू करें |
+| app/learn/placement.tsx | Start at Level 1 instead | ਇਸ ਦੀ ਥਾਂ ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | इसके बजाय स्तर 1 से शुरू करें |
+| app/learn/placement.tsx | Hear and say the sound of each letter, and find the letter that makes it. | ਹਰ ਅੱਖਰ ਦੀ ਧੁਨੀ ਸੁਣੋ ਅਤੇ ਬੋਲੋ, ਅਤੇ ਉਹ ਅੱਖਰ ਲੱਭੋ ਜੋ ਇਹ ਧੁਨੀ ਬਣਾਉਂਦਾ ਹੈ। | हर अक्षर की ध्वनि सुनें और बोलें, और वह अक्षर ढूँढें जो यह ध्वनि बनाता है। |
+| app/learn/placement.tsx | Know all 35 letters by name and shape. | ਸਾਰੇ 35 ਅੱਖਰ ਨਾਮ ਅਤੇ ਸ਼ਕਲ ਤੋਂ ਪਛਾਣੋ। | सभी 35 अक्षर नाम और आकार से पहचानें। |
+| app/learn/placement.tsx | Add the vowel signs (laga matra) to letters: ਕ, ਕਾ, ਕਿ, ਕੀ... | ਅੱਖਰਾਂ ਨਾਲ ਲਗਾਂ ਮਾਤਰਾਂ ਲਾਓ: ਕ, ਕਾ, ਕਿ, ਕੀ... | अक्षरों के साथ मात्राएँ (लगाँ मात्राँ) लगाएँ: ਕ, ਕਾ, ਕਿ, ਕੀ... |
+| app/learn/placement.tsx | Bindi, tippi, adhak, joined letters and the dot at the foot. | ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ, ਪੈਰ ਵਿੱਚ ਅੱਖਰ ਅਤੇ ਪੈਰ ਬਿੰਦੀ। | बिंदी, टिप्पी, अधक, पैर में अक्षर और पैर बिंदी। |
+| app/learn/placement.tsx | Everyday words by theme. | ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਰੋਜ਼ਾਨਾ ਦੇ ਸ਼ਬਦ। | विषय के अनुसार रोज़मर्रा के शब्द। |
+| app/learn/placement.tsx | Put scrambled word bubbles in order to make a sentence. | ਵਾਕ ਬਣਾਉਣ ਲਈ ਰਲੇ-ਮਿਲੇ ਸ਼ਬਦਾਂ ਦੇ ਬੁਲਬੁਲੇ ਤਰਤੀਬ ਵਿੱਚ ਲਾਓ। | वाक्य बनाने के लिए उलझे शब्दों के बुलबुले क्रम में लगाएँ। |
+| app/learn/placement.tsx | Read short passages. Tap any word to see what it means. | ਛੋਟੇ ਪਾਠ ਪੜ੍ਹੋ। ਕਿਸੇ ਵੀ ਸ਼ਬਦ ਦਾ ਅਰਥ ਵੇਖਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ। | छोटे पाठ पढ़ें। किसी भी शब्द का अर्थ देखने के लिए उसे दबाएँ। |
+| app/learn/placement.tsx | Trace letters and short words with your finger. | ਉਂਗਲ ਨਾਲ ਅੱਖਰਾਂ ਅਤੇ ਛੋਟੇ ਸ਼ਬਦਾਂ ਉੱਤੇ ਲਿਖੋ। | उँगली से अक्षरों और छोटे शब्दों के ऊपर लिखें। |
+| app/learn/placement.tsx | Build words from letter bubbles. Listen and spell when your phone can speak Punjabi. | ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਤੋਂ ਸ਼ਬਦ ਬਣਾਓ। ਜਦੋਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਪੰਜਾਬੀ ਬੋਲ ਸਕੇ, ਸੁਣੋ ਅਤੇ ਸ਼ਬਦ-ਜੋੜ ਕਰੋ। | अक्षरों के बुलबुलों से शब्द बनाएँ। जब आपका फ़ोन पंजाबी बोल सके, सुनें और वर्तनी लिखें। |
+| app/learn/placement.tsx | Short reviews of what is due, spaced out so it stays with you. | ਜੋ ਦੁਹਰਾਉਣ ਵਾਲਾ ਹੈ ਉਸ ਦੀਆਂ ਛੋਟੀਆਂ ਦੁਹਰਾਈਆਂ, ਵਕਫ਼ੇ ਨਾਲ, ਤਾਂ ਜੋ ਯਾਦ ਰਹੇ। | जो दोहराना है उसकी छोटी दोहराइयाँ, अंतराल के साथ, ताकि याद रहे। |
+| app/learn/missed.tsx | One is still on your list. | ਇੱਕ ਅਜੇ ਵੀ ਤੁਹਾਡੀ ਸੂਚੀ ਵਿੱਚ ਹੈ। | एक अभी भी आपकी सूची में है। |
+| app/learn/missed.tsx | {n} are still on your list. | {n} ਅਜੇ ਵੀ ਤੁਹਾਡੀ ਸੂਚੀ ਵਿੱਚ ਹਨ। | {n} अभी भी आपकी सूची में हैं। |
+| app/learn/missed.tsx | Your list is clear. Well done! | ਤੁਹਾਡੀ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ। ਸ਼ਾਬਾਸ਼! | आपकी सूची खाली है। शाबाश! |
+| app/learn/missed.tsx | Practise again | ਫਿਰ ਅਭਿਆਸ ਕਰੋ | फिर से अभ्यास करें |
+| app/learn/missed.tsx | Stop for now | ਹੁਣ ਲਈ ਰੁਕੋ | अभी के लिए रुकें |
+| app/learn/missed.tsx | The list is kept on this phone only. Nothing is sent anywhere. | ਇਹ ਸੂਚੀ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਕੁਝ ਵੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। | यह सूची केवल इसी फ़ोन में रखी जाती है। कुछ भी कहीं नहीं भेजा जाता। |
+| app/learn/missed.tsx | Clear my list | ਮੇਰੀ ਸੂਚੀ ਮਿਟਾਓ | मेरी सूची मिटाएँ |
+| app/learn/barakhadi.tsx | Barakhadi | ਬਾਰਾਖੜੀ | बारहखड़ी |
+| app/learn/barakhadi.tsx | The Barakhadi chart is not switched on yet. | ਬਾਰਾਖੜੀ ਦਾ ਚਾਰਟ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | बारहखड़ी का चार्ट अभी चालू नहीं है। |
+| app/learn/barakhadi.tsx | Loading your progress… | ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ… | आपकी प्रगति लोड हो रही है… |
+| app/learn/barakhadi.tsx | Practise {name} | {name} ਦਾ ਅਭਿਆਸ ਕਰੋ | {name} का अभ्यास करें |
+| app/learn/barakhadi.tsx | Could not make a round for this row. Please go back and try again. | ਇਸ ਕਤਾਰ ਲਈ ਗੇੜ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਵਾਪਸ ਜਾਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | इस पंक्ति के लिए दौर नहीं बन सका। कृपया वापस जाएँ और दोबारा कोशिश करें। |
+| app/learn/barakhadi.tsx | {right} of {total} right | {total} ਵਿੱਚੋਂ {right} ਸਹੀ | {total} में से {right} सही |
+| app/learn/barakhadi.tsx | {n} of {total} sounds in this row are mastered. | ਇਸ ਕਤਾਰ ਦੀਆਂ {total} ਵਿੱਚੋਂ {n} ਧੁਨੀਆਂ ਪੱਕੀਆਂ ਹੋ ਗਈਆਂ ਹਨ। | इस पंक्ति की {total} में से {n} ध्वनियाँ पक्की हो गई हैं। |
+| app/learn/barakhadi.tsx | Practise this row again | ਇਸ ਕਤਾਰ ਦਾ ਫਿਰ ਅਭਿਆਸ ਕਰੋ | इस पंक्ति का फिर से अभ्यास करें |
+| app/learn/barakhadi.tsx | Back to the chart | ਚਾਰਟ ਤੇ ਵਾਪਸ | चार्ट पर वापस |
+| app/learn/barakhadi.tsx | Question {n} of {total}. How does this sound? | {total} ਵਿੱਚੋਂ ਸਵਾਲ {n}। ਇਹ ਕਿਵੇਂ ਬੋਲਿਆ ਜਾਂਦਾ ਹੈ? | {total} में से सवाल {n}। यह कैसे बोला जाता है? |
+| app/learn/barakhadi.tsx | Syllable {text} | ਅੱਖਰ-ਧੁਨੀ {text} | अक्षर-ध्वनि {text} |
+| app/learn/barakhadi.tsx | Stop and go back | ਰੁਕੋ ਅਤੇ ਵਾਪਸ ਜਾਓ | रुकें और वापस जाएँ |
+| app/learn/barakhadi.tsx | {section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters. | {section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ। ਇਹਨਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ। | {section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है, इसलिए ये अंग्रेज़ी अक्षरों में दिखाई गई हैं। |
+| app/learn/barakhadi.tsx | no sign | ਕੋਈ ਲਗ ਨਹੀਂ | कोई मात्रा नहीं |
+| app/learn/barakhadi.tsx | {n} of {total} mastered | {total} ਵਿੱਚੋਂ {n} ਪੱਕੇ | {total} में से {n} पक्के |
+| app/learn/level.tsx | Level {n} of {total} | {total} ਵਿੱਚੋਂ ਪੱਧਰ {n} | {total} में से स्तर {n} |
+| app/learn/level.tsx | Speak | ਬੋਲਣਾ | बोलना |
+| app/learn/level.tsx | Understand | ਸਮਝਣਾ | समझना |
+| app/learn/level.tsx | Write | ਲਿਖਣਾ | लिखना |
+| app/learn/level.tsx | {right} of your last {total} answers right. | ਤੁਹਾਡੇ ਪਿਛਲੇ {total} ਜਵਾਬਾਂ ਵਿੱਚੋਂ {right} ਸਹੀ। | आपके पिछले {total} जवाबों में से {right} सही। |
+| app/learn/level.tsx | Level {n} is open. | ਪੱਧਰ {n} ਖੁੱਲ੍ਹਾ ਹੈ। | स्तर {n} खुला है। |
+| app/learn/level.tsx | {percent}% opens Level {n}. | {percent}% ਨਾਲ ਪੱਧਰ {n} ਖੁੱਲ੍ਹਦਾ ਹੈ। | {percent}% होने पर स्तर {n} खुलता है। |
+| app/learn/level.tsx | Keep reviewing what is due. | ਜੋ ਦੁਹਰਾਉਣ ਵਾਲਾ ਹੈ ਉਸ ਨੂੰ ਦੁਹਰਾਉਂਦੇ ਰਹੋ। | जो दोहराना है उसे दोहराते रहें। |
+| app/learn/level.tsx | This level opens when you pass that part of the steps, or reach 80% in Level {before}, or after the placement check. | ਇਹ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਕਦਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਪਾਸ ਕਰੋ, ਜਾਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੱਕ ਪਹੁੰਚੋ, ਜਾਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ। | यह स्तर तब खुलता है जब आप कदमों का वह हिस्सा पास करें, या स्तर {before} में 80% तक पहुँचें, या जाँच के बाद। |
+| app/learn/level.tsx | This level opens when you reach 80% in Level {before}, or after the placement check. | ਇਹ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੱਕ ਪਹੁੰਚੋ, ਜਾਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ। | यह स्तर तब खुलता है जब आप स्तर {before} में 80% तक पहुँचें, या जाँच के बाद। |
+| app/learn/level.tsx | Read and answer | ਪੜ੍ਹੋ ਅਤੇ ਜਵਾਬ ਦਿਓ | पढ़ें और जवाब दें |
+| app/learn/level.tsx | Practise this level | ਇਸ ਪੱਧਰ ਦਾ ਅਭਿਆਸ ਕਰੋ | इस स्तर का अभ्यास करें |
+| app/learn/level.tsx | Hear | ਸੁਣੋ | सुनें |
+| app/learn/level.tsx | Tap a letter to see its name and sound. | ਕਿਸੇ ਅੱਖਰ ਦਾ ਨਾਮ ਅਤੇ ਧੁਨੀ ਵੇਖਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ। | किसी अक्षर का नाम और ध्वनि देखने के लिए उसे दबाएँ। |
+| app/learn/level.tsx | {name}, says {sound} | {name}, ਧੁਨੀ {sound} | {name}, ध्वनि {sound} |
+| app/learn/level.tsx | Sound: {base}. {sound} | ਧੁਨੀ: {base}। {sound} | ध्वनि: {base}। {sound} |
+| app/learn/level.tsx | As in {examples} | ਜਿਵੇਂ {examples} | जैसे {examples} |
+| app/learn/level.tsx | Vowel signs on ਕ | ਕ ਉੱਤੇ ਲਗਾਂ ਮਾਤਰਾਂ | ਕ पर मात्राएँ |
+| app/learn/level.tsx | With no sign (mukta), ਕ reads "ka". | ਬਿਨਾਂ ਲਗ (ਮੁਕਤਾ) ਦੇ, ਕ "ka" ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। | बिना मात्रा (मुक्ता) के, ਕ "ka" पढ़ा जाता है। |
+| app/learn/level.tsx | Letters with a dot at the foot | ਪੈਰ ਵਿੱਚ ਬਿੰਦੀ ਵਾਲੇ ਅੱਖਰ | पैर में बिंदी वाले अक्षर |
+| app/learn/level.tsx | Words by theme | ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸ਼ਬਦ | विषय के अनुसार शब्द |
+| app/learn/level.tsx | Sentences by theme | ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਵਾਕ | विषय के अनुसार वाक्य |
+| app/learn/level.tsx | Passages | ਪਾਠ | पाठ |
+| app/learn/level.tsx | {n} lines | {n} ਸਤਰਾਂ | {n} पंक्तियाँ |
+| app/learn/level.tsx | Read {title} | {title} ਪੜ੍ਹੋ | {title} पढ़ें |
+| app/learn/level.tsx | How tracing works | ਉੱਤੇ ਲਿਖਣਾ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ | ऊपर लिखना कैसे काम करता है |
+| app/learn/level.tsx | How spelling works | ਸ਼ਬਦ-ਜੋੜ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ | वर्तनी कैसे काम करती है |
+| app/learn/level.tsx | How review works | ਦੁਹਰਾਈ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ | दोहराई कैसे काम करती है |
+| app/learn/level.tsx | A grey letter or word appears. Go over it with your finger, then tap Done. The app only checks that you covered the shape; it does not read handwriting. | ਇੱਕ ਸਲੇਟੀ ਅੱਖਰ ਜਾਂ ਸ਼ਬਦ ਦਿਸਦਾ ਹੈ। ਉਸ ਉੱਤੇ ਉਂਗਲ ਫੇਰੋ, ਫਿਰ "ਹੋ ਗਿਆ" ਦਬਾਓ। ਐਪ ਸਿਰਫ਼ ਇਹ ਵੇਖਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਸ਼ਕਲ ਢੱਕੀ ਹੈ; ਉਹ ਹੱਥ-ਲਿਖਤ ਨਹੀਂ ਪੜ੍ਹਦੀ। | एक धूसर अक्षर या शब्द दिखता है। उस पर उँगली फेरें, फिर "हो गया" दबाएँ। ऐप केवल यह देखती है कि आपने आकार ढका है; वह हस्तलेख नहीं पढ़ती। |
+| app/learn/level.tsx | Listen to the word (or look at the picture), then tap the letter bubbles in order to build it. | ਸ਼ਬਦ ਸੁਣੋ (ਜਾਂ ਤਸਵੀਰ ਵੇਖੋ), ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਇਸ ਨੂੰ ਬਣਾਓ। | शब्द सुनें (या चित्र देखें), फिर अक्षरों के बुलबुलों को क्रम से दबाकर उसे बनाएँ। |
+| app/learn/level.tsx | Look at the picture and meaning, then tap the letter bubbles in order to build the word. Your phone has no Punjabi voice, so listening is not available. | ਤਸਵੀਰ ਅਤੇ ਅਰਥ ਵੇਖੋ, ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਸ਼ਬਦ ਬਣਾਓ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸੁਣਨਾ ਉਪਲਬਧ ਨਹੀਂ। | चित्र और अर्थ देखें, फिर अक्षरों के बुलबुलों को क्रम से दबाकर शब्द बनाएँ। आपके फ़ोन में पंजाबी आवाज़ नहीं है, इसलिए सुनना उपलब्ध नहीं है। |
+| app/learn/level.tsx | Things you have learned come back after 1, 3, 7, 14 and 30 days. A miss brings an item back the same day, so it gets another chance. | ਜੋ ਤੁਸੀਂ ਸਿੱਖਿਆ ਹੈ ਉਹ 1, 3, 7, 14 ਅਤੇ 30 ਦਿਨਾਂ ਬਾਅਦ ਮੁੜ ਆਉਂਦਾ ਹੈ। ਗ਼ਲਤੀ ਹੋਣ ਤੇ ਚੀਜ਼ ਉਸੇ ਦਿਨ ਮੁੜ ਆ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਜੋ ਇੱਕ ਹੋਰ ਮੌਕਾ ਮਿਲੇ। | जो आपने सीखा है वह 1, 3, 7, 14 और 30 दिन बाद फिर आता है। गलती होने पर चीज़ उसी दिन लौट आती है, ताकि एक और मौका मिले। |
+| app/learn/play.tsx | Game | ਖੇਡ | खेल |
+| app/learn/play.tsx | Review | ਦੁਹਰਾਈ | दोहराई |
+| app/learn/play.tsx | Step {n}: {game} | ਕਦਮ {n}: {game} | कदम {n}: {game} |
+| app/learn/play.tsx | Gentle | ਕੋਮਲ | कोमल |
+| app/learn/play.tsx | Steady | ਸਥਿਰ | स्थिर |
+| app/learn/play.tsx | Quicker | ਤੇਜ਼ | तेज़ |
+| app/learn/play.tsx | Tricky | ਔਖਾ | कठिन |
+| app/learn/play.tsx | Expert | ਮਾਹਰ | विशेषज्ञ |
+| app/learn/play.tsx | vowel signs | ਲਗਾਂ ਮਾਤਰਾਂ | मात्राएँ |
+| app/learn/play.tsx | words | ਸ਼ਬਦ | शब्द |
+| app/learn/play.tsx | letters | ਅੱਖਰ | अक्षर |
+| app/learn/play.tsx | letter sounds | ਅੱਖਰਾਂ ਦੀਆਂ ਧੁਨੀਆਂ | अक्षरों की ध्वनियाँ |
+| app/learn/play.tsx | sentences | ਵਾਕ | वाक्य |
+| app/learn/play.tsx | words to spell | ਸ਼ਬਦ-ਜੋੜ ਲਈ ਸ਼ਬਦ | वर्तनी के लिए शब्द |
+| app/learn/play.tsx | letters and words to trace | ਉੱਤੇ ਲਿਖਣ ਲਈ ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ | ऊपर लिखने के लिए अक्षर और शब्द |
+| app/learn/play.tsx | {open} of {total} {label} | {total} {label} ਵਿੱਚੋਂ {open} | {total} {label} में से {open} |
+| app/learn/play.tsx | {n} mastered | {n} ਪੱਕੇ | {n} पक्के |
+| app/learn/play.tsx | Difficulty: {name}, {n} of {total}. It changes by itself as you play. | ਔਖਿਆਈ: {name}, {total} ਵਿੱਚੋਂ {n}। ਇਹ ਖੇਡਦੇ ਸਮੇਂ ਆਪਣੇ-ਆਪ ਬਦਲਦੀ ਹੈ। | कठिनाई: {name}, {total} में से {n}। यह खेलते समय अपने-आप बदलती है। |
+| app/learn/play.tsx | {open} of {total} {label} open, {mastered} mastered. | {total} {label} ਵਿੱਚੋਂ {open} ਖੁੱਲ੍ਹੇ, {mastered} ਪੱਕੇ। | {total} {label} में से {open} खुले, {mastered} पक्के। |
+| app/learn/play.tsx | This step is not open yet. Pass the quick check in step {n} first. | ਇਹ ਕਦਮ ਅਜੇ ਖੁੱਲ੍ਹਾ ਨਹੀਂ। ਪਹਿਲਾਂ ਕਦਮ {n} ਦੀ ਛੋਟੀ ਜਾਂਚ ਪਾਸ ਕਰੋ। | यह कदम अभी खुला नहीं है। पहले कदम {n} की छोटी जाँच पास करें। |
+| app/learn/play.tsx | This level is not open yet. Reach 80% in Level {before} first, or take the placement check. | ਇਹ ਪੱਧਰ ਅਜੇ ਖੁੱਲ੍ਹਾ ਨਹੀਂ। ਪਹਿਲਾਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੱਕ ਪਹੁੰਚੋ, ਜਾਂ ਜਾਂਚ ਕਰੋ। | यह स्तर अभी खुला नहीं है। पहले स्तर {before} में 80% तक पहुँचें, या जाँच करें। |
+| app/learn/play.tsx | You are doing great, shall we move on to the next step? | ਤੁਸੀਂ ਬਹੁਤ ਵਧੀਆ ਕਰ ਰਹੇ ਹੋ, ਕੀ ਅਸੀਂ ਅਗਲੇ ਕਦਮ ਤੇ ਚੱਲੀਏ? | आप बहुत अच्छा कर रहे हैं, क्या हम अगले कदम पर चलें? |
+| app/learn/play.tsx | Of course. We will keep practising these, and ask again after a few more right answers. | ਬਿਲਕੁਲ। ਅਸੀਂ ਇਨ੍ਹਾਂ ਦਾ ਅਭਿਆਸ ਜਾਰੀ ਰੱਖਾਂਗੇ, ਅਤੇ ਕੁਝ ਹੋਰ ਸਹੀ ਜਵਾਬਾਂ ਤੋਂ ਬਾਅਦ ਦੁਬਾਰਾ ਪੁੱਛਾਂਗੇ। | बिलकुल। हम इनका अभ्यास जारी रखेंगे, और कुछ और सही जवाबों के बाद फिर पूछेंगे। |
+| app/learn/play.tsx | Last time you chose to keep practising here. That is fine too. | ਪਿਛਲੀ ਵਾਰ ਤੁਸੀਂ ਇੱਥੇ ਹੀ ਅਭਿਆਸ ਜਾਰੀ ਰੱਖਣਾ ਚੁਣਿਆ ਸੀ। ਇਹ ਵੀ ਠੀਕ ਹੈ। | पिछली बार आपने यहीं अभ्यास जारी रखना चुना था। यह भी ठीक है। |
+| app/learn/play.tsx | Yes | ਹਾਂ | हाँ |
+| app/learn/play.tsx | Keep practising here | ਇੱਥੇ ਹੀ ਅਭਿਆਸ ਜਾਰੀ ਰੱਖੋ | यहीं अभ्यास जारी रखें |
+| app/learn/play.tsx | See my progress | ਮੇਰੀ ਤਰੱਕੀ ਵੇਖੋ | मेरी प्रगति देखें |
+| app/learn/step.tsx | Step {n}: {title} | ਕਦਮ {n}: {title} | कदम {n}: {title} |
+| app/learn/step.tsx | Games start after the first letters, in the next step. | ਖੇਡਾਂ ਪਹਿਲੇ ਅੱਖਰਾਂ ਤੋਂ ਬਾਅਦ, ਅਗਲੇ ਕਦਮ ਵਿੱਚ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ। | खेल पहले अक्षरों के बाद, अगले कदम में शुरू होते हैं। |
+| app/learn/step.tsx | Quick check | ਛੋਟੀ ਜਾਂਚ | छोटी जाँच |
+| app/learn/step.tsx | Well done. You have finished the course. | ਸ਼ਾਬਾਸ਼। ਤੁਸੀਂ ਕੋਰਸ ਪੂਰਾ ਕਰ ਲਿਆ ਹੈ। | शाबाश। आपने कोर्स पूरा कर लिया है। |
+| app/learn/step.tsx | Step {n} passed. Step {next} is open. | ਕਦਮ {n} ਪਾਸ। ਕਦਮ {next} ਖੁੱਲ੍ਹਾ ਹੈ। | कदम {n} पास। कदम {next} खुला है। |
+| app/learn/step.tsx | Not yet. Read the step again, then try the check once more. There is no limit. | ਅਜੇ ਨਹੀਂ। ਕਦਮ ਨੂੰ ਫਿਰ ਪੜ੍ਹੋ, ਫਿਰ ਜਾਂਚ ਇੱਕ ਵਾਰ ਹੋਰ ਕਰੋ। ਕੋਈ ਹੱਦ ਨਹੀਂ ਹੈ। | अभी नहीं। कदम को फिर पढ़ें, फिर जाँच एक बार और करें। कोई सीमा नहीं है। |
+| app/learn/step.tsx | To pass, get {need} of {total} right at the first try. | ਪਾਸ ਹੋਣ ਲਈ, ਪਹਿਲੀ ਕੋਸ਼ਿਸ਼ ਵਿੱਚ {total} ਵਿੱਚੋਂ {need} ਸਹੀ ਕਰੋ। | पास होने के लिए, पहली कोशिश में {total} में से {need} सही करें। |
+| app/learn/step.tsx | Play a game | ਇੱਕ ਖੇਡ ਖੇਡੋ | एक खेल खेलें |
+| app/learn/step.tsx | Next: step {n} | ਅਗਲਾ: ਕਦਮ {n} | अगला: कदम {n} |
+| app/learn/step.tsx | Try the check again | ਜਾਂਚ ਫਿਰ ਕਰੋ | जाँच फिर करें |
+| app/learn/step.tsx | Repeat the lesson | ਪਾਠ ਦੁਹਰਾਓ | पाठ दोहराएँ |
+| app/learn/step.tsx | All steps | ਸਾਰੇ ਕਦਮ | सारे कदम |
+| app/learn/step.tsx | This step opens when you pass the quick check in step {n}. | ਇਹ ਕਦਮ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਕਦਮ {n} ਦੀ ਛੋਟੀ ਜਾਂਚ ਪਾਸ ਕਰੋ। | यह कदम तब खुलता है जब आप कदम {n} की छोटी जाँच पास करें। |
+| app/learn/step.tsx | Go to step 1 of the course | ਕੋਰਸ ਦੇ ਕਦਮ 1 ਤੇ ਜਾਓ | कोर्स के कदम 1 पर जाएँ |
+| app/learn/step.tsx | These games only use what you have learned up to step {n}. | ਇਹ ਖੇਡਾਂ ਸਿਰਫ਼ ਉਹੀ ਵਰਤਦੀਆਂ ਹਨ ਜੋ ਤੁਸੀਂ ਕਦਮ {n} ਤੱਕ ਸਿੱਖਿਆ ਹੈ। | ये खेल केवल वही उपयोग करते हैं जो आपने कदम {n} तक सीखा है। |
+| app/learn/step.tsx | Step {n} of {total} | {total} ਵਿੱਚੋਂ ਕਦਮ {n} | {total} में से कदम {n} |
+| app/learn/step.tsx | passed | ਪਾਸ | पास |
+| app/learn/step.tsx | Page {n} of {total} | {total} ਵਿੱਚੋਂ ਪੰਨਾ {n} | {total} में से पृष्ठ {n} |
+| app/learn/step.tsx | Step {n} quick check | ਕਦਮ {n} ਦੀ ਛੋਟੀ ਜਾਂਚ | कदम {n} की छोटी जाँच |
+| app/learn/step.tsx | Back to the lesson | ਪਾਠ ਤੇ ਵਾਪਸ | पाठ पर वापस |
+| app/learn/step.tsx | Repeat goes back to the first page of this step. | "ਦੁਹਰਾਓ" ਇਸ ਕਦਮ ਦੇ ਪਹਿਲੇ ਪੰਨੇ ਤੇ ਲੈ ਜਾਂਦਾ ਹੈ। | "दोहराएँ" इस कदम के पहले पृष्ठ पर ले जाता है। |
+| app/learn/step.tsx | It says the page again. | ਇਹ ਪੰਨਾ ਫਿਰ ਬੋਲਦਾ ਹੈ। | यह पृष्ठ फिर बोलता है। |
+| app/learn/step.tsx | This phone has no Punjabi voice yet | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅਜੇ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ | इस फ़ोन में अभी पंजाबी आवाज़ नहीं है |
+| app/learn/step.tsx | Until it has one, a Hindi computer voice reads the sounds Hindi shares with Punjabi: close, but not exact. The tonal letters (ਘ ਝ ਢ ਧ ਭ) are left for a recording. | ਜਦੋਂ ਤੱਕ ਇਹ ਨਹੀਂ ਮਿਲਦੀ, ਇੱਕ ਹਿੰਦੀ ਕੰਪਿਊਟਰ ਆਵਾਜ਼ ਉਹ ਧੁਨੀਆਂ ਪੜ੍ਹਦੀ ਹੈ ਜੋ ਹਿੰਦੀ ਪੰਜਾਬੀ ਨਾਲ ਸਾਂਝੀਆਂ ਕਰਦੀ ਹੈ: ਨੇੜੇ ਦੀਆਂ, ਪਰ ਬਿਲਕੁਲ ਨਹੀਂ। ਸੁਰ ਵਾਲੇ ਅੱਖਰ (ਘ ਝ ਢ ਧ ਭ) ਰਿਕਾਰਡਿੰਗ ਲਈ ਛੱਡੇ ਗਏ ਹਨ। | जब तक यह नहीं मिलती, एक हिंदी कंप्यूटर आवाज़ वे ध्वनियाँ पढ़ती है जो हिंदी पंजाबी के साथ साझा करती है: पास की, पर बिल्कुल नहीं। सुर वाले अक्षर (ਘ ਝ ਢ ਧ ਭ) रिकॉर्डिंग के लिए छोड़े गए हैं। |
+| app/learn/step.tsx | For the real Punjabi sound you can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. | ਅਸਲੀ ਪੰਜਾਬੀ ਧੁਨੀ ਲਈ ਤੁਸੀਂ ਇੱਕ ਜੋੜ ਸਕਦੇ ਹੋ: ਸੈਟਿੰਗਜ਼ ਖੋਲ੍ਹੋ, ਫਿਰ ਐਕਸੈਸਬਿਲਟੀ, ਫਿਰ ਟੈਕਸਟ-ਟੂ-ਸਪੀਚ ਆਉਟਪੁੱਟ, ਗੂਗਲ ਦਾ ਇੰਜਣ ਚੁਣੋ ਅਤੇ ਪੰਜਾਬੀ (ਭਾਰਤ) ਆਵਾਜ਼ ਇੰਸਟਾਲ ਕਰੋ। ਫਿਰ ਐਪ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। | असली पंजाबी ध्वनि के लिए आप एक जोड़ सकते हैं: सेटिंग्स खोलें, फिर एक्सेसिबिलिटी, फिर टेक्स्ट-टू-स्पीच आउटपुट, गूगल का इंजन चुनें और पंजाबी (भारत) आवाज़ इंस्टॉल करें। फिर ऐप बंद करके दोबारा खोलें। |
+| app/learn/step.tsx | For the real Punjabi sound, ask a Punjabi reader to say the letters with you. | ਅਸਲੀ ਪੰਜਾਬੀ ਧੁਨੀ ਲਈ, ਕਿਸੇ ਪੰਜਾਬੀ ਪੜ੍ਹਨ ਵਾਲੇ ਨੂੰ ਆਪਣੇ ਨਾਲ ਅੱਖਰ ਬੋਲਣ ਲਈ ਕਹੋ। | असली पंजाबी ध्वनि के लिए, किसी पंजाबी पढ़ने वाले से अपने साथ अक्षर बोलने को कहें। |
+| app/learn/step.tsx | So the sounds are written in English letters. You can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. It is a computer voice, so check Gurbani with a Giani or teacher. | ਇਸ ਲਈ ਧੁਨੀਆਂ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖੀਆਂ ਹਨ। ਤੁਸੀਂ ਇੱਕ ਜੋੜ ਸਕਦੇ ਹੋ: ਸੈਟਿੰਗਜ਼ ਖੋਲ੍ਹੋ, ਫਿਰ ਐਕਸੈਸਬਿਲਟੀ, ਫਿਰ ਟੈਕਸਟ-ਟੂ-ਸਪੀਚ ਆਉਟਪੁੱਟ, ਗੂਗਲ ਦਾ ਇੰਜਣ ਚੁਣੋ ਅਤੇ ਪੰਜਾਬੀ (ਭਾਰਤ) ਆਵਾਜ਼ ਇੰਸਟਾਲ ਕਰੋ। ਫਿਰ ਐਪ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। ਇਹ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਹੈ, ਇਸ ਲਈ ਗੁਰਬਾਣੀ ਕਿਸੇ ਗਿਆਨੀ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਪੱਕੀ ਕਰੋ। | इसलिए ध्वनियाँ अंग्रेज़ी अक्षरों में लिखी हैं। आप एक जोड़ सकते हैं: सेटिंग्स खोलें, फिर एक्सेसिबिलिटी, फिर टेक्स्ट-टू-स्पीच आउटपुट, गूगल का इंजन चुनें और पंजाबी (भारत) आवाज़ इंस्टॉल करें। फिर ऐप बंद करके दोबारा खोलें। यह कंप्यूटर की आवाज़ है, इसलिए गुरबाणी किसी ज्ञानी या शिक्षक से पक्की कर लें। |
+| app/learn/step.tsx | So the sounds are written in English letters. This device has no Punjabi text-to-speech voice, so ask a Punjabi reader to say the letters with you. | ਇਸ ਲਈ ਧੁਨੀਆਂ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖੀਆਂ ਹਨ। ਇਸ ਡਿਵਾਈਸ ਵਿੱਚ ਪੰਜਾਬੀ ਟੈਕਸਟ-ਟੂ-ਸਪੀਚ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਕਿਸੇ ਪੰਜਾਬੀ ਪੜ੍ਹਨ ਵਾਲੇ ਨੂੰ ਆਪਣੇ ਨਾਲ ਅੱਖਰ ਬੋਲਣ ਲਈ ਕਹੋ। | इसलिए ध्वनियाँ अंग्रेज़ी अक्षरों में लिखी हैं। इस डिवाइस में पंजाबी टेक्स्ट-टू-स्पीच आवाज़ नहीं है, इसलिए किसी पंजाबी पढ़ने वाले से अपने साथ अक्षर बोलने को कहें। |
+| app/learn/step.tsx | New words | ਨਵੇਂ ਸ਼ਬਦ | नए शब्द |
+| app/learn/step.tsx | Next page | ਅਗਲਾ ਪੰਨਾ | अगला पृष्ठ |
+| app/learn/step.tsx | Take the quick check again | ਛੋਟੀ ਜਾਂਚ ਫਿਰ ਕਰੋ | छोटी जाँच फिर करें |
+| app/learn/step.tsx | Start the quick check | ਛੋਟੀ ਜਾਂਚ ਸ਼ੁਰੂ ਕਰੋ | छोटी जाँच शुरू करें |
+| app/learn/record.tsx | Recording the letters in the app is not switched on. | ਐਪ ਵਿੱਚ ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप में अक्षरों की रिकॉर्डिंग चालू नहीं है। |
+| app/learn/record.tsx | Opening the recorder | ਰਿਕਾਰਡਰ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | रिकॉर्डर खुल रहा है |
+| app/learn/record.tsx | This is for the person the app's owner chose to record the Gurmukhi letters, vowel signs and words, so learners hear a real voice instead of a computer voice. | ਇਹ ਉਸ ਵਿਅਕਤੀ ਲਈ ਹੈ ਜਿਸ ਨੂੰ ਐਪ ਦੇ ਮਾਲਕ ਨੇ ਗੁਰਮੁਖੀ ਅੱਖਰ, ਲਗਾਂ ਮਾਤਰਾਂ ਅਤੇ ਸ਼ਬਦ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਚੁਣਿਆ ਹੈ, ਤਾਂ ਜੋ ਸਿੱਖਣ ਵਾਲੇ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਦੀ ਥਾਂ ਅਸਲੀ ਆਵਾਜ਼ ਸੁਣਨ। | यह उस व्यक्ति के लिए है जिसे ऐप के मालिक ने गुरमुखी अक्षर, मात्राएँ और शब्द रिकॉर्ड करने के लिए चुना है, ताकि सीखने वाले कंप्यूटर की आवाज़ की जगह असली आवाज़ सुनें। |
+| app/learn/record.tsx | Enter the recorder code the owner gave you. It looks like ABCD-EFGH-JKMN. It is kept on this phone or in this browser only, until you sign out here. | ਮਾਲਕ ਵੱਲੋਂ ਦਿੱਤਾ ਰਿਕਾਰਡਰ ਕੋਡ ਭਰੋ। ਇਹ ABCD-EFGH-JKMN ਵਰਗਾ ਦਿਸਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਜਾਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇੱਥੋਂ ਸਾਈਨ ਆਊਟ ਨਹੀਂ ਕਰਦੇ। | मालिक का दिया रिकॉर्डर कोड भरें। यह ABCD-EFGH-JKMN जैसा दिखता है। यह केवल इसी फ़ोन या इसी ब्राउज़र में रखा जाता है, जब तक आप यहाँ से साइन आउट नहीं करते। |
+| app/learn/record.tsx | Recorder code | ਰਿਕਾਰਡਰ ਕੋਡ | रिकॉर्डर कोड |
+| app/learn/record.tsx | A code has 12 letters and digits, like ABCD-EFGH-JKMN. | ਕੋਡ ਵਿੱਚ 12 ਅੱਖਰ ਅਤੇ ਅੰਕ ਹੁੰਦੇ ਹਨ, ਜਿਵੇਂ ABCD-EFGH-JKMN। | कोड में 12 अक्षर और अंक होते हैं, जैसे ABCD-EFGH-JKMN। |
+| app/learn/record.tsx | Start recording | ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਕਰੋ | रिकॉर्डिंग शुरू करें |
+| app/learn/record.tsx | Recording as {name} | {name} ਵਜੋਂ ਰਿਕਾਰਡਿੰਗ | {name} के रूप में रिकॉर्डिंग |
+| app/learn/record.tsx | Your recordings go straight into the course, where learners hear them before the phone's voice. | ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸਿੱਧੀਆਂ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ, ਜਿੱਥੇ ਸਿੱਖਣ ਵਾਲੇ ਉਨ੍ਹਾਂ ਨੂੰ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਸੁਣਦੇ ਹਨ। | आपकी रिकॉर्डिंग सीधे कोर्स में जाती हैं, जहाँ सीखने वाले उन्हें फ़ोन की आवाज़ से पहले सुनते हैं। |
+| app/learn/record.tsx | Your recordings go to the owner, who approves each one before learners hear it. | ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਮਾਲਕ ਕੋਲ ਜਾਂਦੀਆਂ ਹਨ, ਜੋ ਸਿੱਖਣ ਵਾਲਿਆਂ ਦੇ ਸੁਣਨ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਇੱਕ ਨੂੰ ਮਨਜ਼ੂਰ ਕਰਦਾ ਹੈ। | आपकी रिकॉर्डिंग मालिक के पास जाती हैं, जो सीखने वालों के सुनने से पहले हर एक को मंज़ूर करता है। |
+| app/learn/record.tsx | {approved} of {total} in the course · {pending} waiting for Approve · {none} not recorded yet | {total} ਵਿੱਚੋਂ {approved} ਕੋਰਸ ਵਿੱਚ · {pending} ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ · {none} ਅਜੇ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਏ | {total} में से {approved} कोर्स में · {pending} मंज़ूरी की प्रतीक्षा में · {none} अभी रिकॉर्ड नहीं हुए |
+| app/learn/record.tsx | Sign out of the recorder on this device | ਇਸ ਡਿਵਾਈਸ ਤੇ ਰਿਕਾਰਡਰ ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰੋ | इस डिवाइस पर रिकॉर्डर से साइन आउट करें |
+| app/learn/record.tsx | I agree my voice recordings are used in Sangat Saathi | ਮੈਂ ਸਹਿਮਤ ਹਾਂ ਕਿ ਮੇਰੀਆਂ ਆਵਾਜ਼ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸੰਗਤ ਸਾਥੀ ਵਿੱਚ ਵਰਤੀਆਂ ਜਾਣ | मैं सहमत हूँ कि मेरी आवाज़ की रिकॉर्डिंग संगत साथी में उपयोग की जाएँ |
+| app/learn/record.tsx | Learners of the app hear them. You can take your own recordings out here at any time. | ਐਪ ਦੇ ਸਿੱਖਣ ਵਾਲੇ ਉਨ੍ਹਾਂ ਨੂੰ ਸੁਣਦੇ ਹਨ। ਤੁਸੀਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਇੱਥੋਂ ਹਟਾ ਸਕਦੇ ਹੋ। | ऐप के सीखने वाले उन्हें सुनते हैं। आप अपनी रिकॉर्डिंग कभी भी यहाँ से हटा सकते हैं। |
+| app/learn/record.tsx | {kind} ({n} left) | {kind} ({n} ਬਾਕੀ) | {kind} ({n} बाकी) |
+| app/learn/record.tsx | Not recorded yet | ਅਜੇ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਏ | अभी रिकॉर्ड नहीं हुए |
+| app/learn/record.tsx | In the course | ਕੋਰਸ ਵਿੱਚ | कोर्स में |
+| app/learn/record.tsx | Waiting | ਉਡੀਕ ਵਿੱਚ | प्रतीक्षा में |
+| app/learn/record.tsx | Everything here has a recording. Choose All to hear or redo one. | ਇੱਥੇ ਹਰ ਚੀਜ਼ ਦੀ ਰਿਕਾਰਡਿੰਗ ਹੈ। ਸੁਣਨ ਜਾਂ ਦੁਬਾਰਾ ਕਰਨ ਲਈ "ਸਾਰੇ" ਚੁਣੋ। | यहाँ हर चीज़ की रिकॉर्डिंग है। सुनने या दोबारा करने के लिए "सभी" चुनें। |
+| app/learn/record.tsx | Nothing here. | ਇੱਥੇ ਕੁਝ ਨਹੀਂ। | यहाँ कुछ नहीं। |
+| app/learn/record.tsx | Tick that you agree first (above), then use the recording. | ਪਹਿਲਾਂ (ਉੱਪਰ) ਟਿੱਕ ਕਰੋ ਕਿ ਤੁਸੀਂ ਸਹਿਮਤ ਹੋ, ਫਿਰ ਰਿਕਾਰਡਿੰਗ ਵਰਤੋ। | पहले (ऊपर) टिक करें कि आप सहमत हैं, फिर रिकॉर्डिंग उपयोग करें। |
+| app/learn/record.tsx | Saved. Learners now hear your recording in the course. | ਸੰਭਾਲ ਲਈ ਗਈ। ਸਿੱਖਣ ਵਾਲੇ ਹੁਣ ਕੋਰਸ ਵਿੱਚ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣਦੇ ਹਨ। | सहेज ली गई। सीखने वाले अब कोर्स में आपकी रिकॉर्डिंग सुनते हैं। |
+| app/learn/record.tsx | Sent. It waits for the owner's Approve. | ਭੇਜ ਦਿੱਤੀ ਗਈ। ਇਹ ਮਾਲਕ ਦੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। | भेज दी गई। यह मालिक की मंज़ूरी की प्रतीक्षा करती है। |
+| app/learn/record.tsx | Taken out of the course. Learners hear the computer voice for it again, where there is one. | ਕੋਰਸ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀ ਗਈ। ਸਿੱਖਣ ਵਾਲੇ ਇਸ ਲਈ ਫਿਰ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਸੁਣਦੇ ਹਨ, ਜਿੱਥੇ ਇਹ ਹੈ। | कोर्स से हटा दी गई। सीखने वाले इसके लिए फिर कंप्यूटर की आवाज़ सुनते हैं, जहाँ वह है। |
+| app/learn/record.tsx | Taken out. It is no longer waiting for Approve. | ਹਟਾ ਦਿੱਤੀ ਗਈ। ਇਹ ਹੁਣ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਨਹੀਂ ਹੈ। | हटा दी गई। यह अब मंज़ूरी की प्रतीक्षा में नहीं है। |
+| app/learn/record.tsx | Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first. | ਇਸ ਦੀ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਮਨਜ਼ੂਰ ਹੋ ਕੇ ਕੋਰਸ ਵਿੱਚ ਹੈ। ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰਨ ਲਈ, ਪਹਿਲਾਂ ਮਾਲਕ ਨੂੰ ਇਸ ਨੂੰ ਉਡੀਕ ਵਿੱਚ ਵਾਪਸ ਭੇਜਣ ਲਈ ਕਹੋ। | इसकी आपकी रिकॉर्डिंग मंज़ूर होकर कोर्स में है। इसे दोबारा रिकॉर्ड करने के लिए, पहले मालिक से इसे प्रतीक्षा में वापस भेजने को कहें। |
+| app/learn/record.tsx | This one already has a recording by someone else. Only the owner can replace it. | ਇਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਪਹਿਲਾਂ ਹੀ ਕਿਸੇ ਹੋਰ ਨੇ ਕੀਤੀ ਹੈ। ਸਿਰਫ਼ ਮਾਲਕ ਇਸ ਨੂੰ ਬਦਲ ਸਕਦਾ ਹੈ। | इसकी रिकॉर्डिंग पहले ही किसी और ने की है। केवल मालिक इसे बदल सकता है। |
+| app/learn/record.tsx | This device cannot record here. On a computer, use a browser with a microphone and allow it when asked. | ਇਹ ਡਿਵਾਈਸ ਇੱਥੇ ਰਿਕਾਰਡ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਕੰਪਿਊਟਰ ਤੇ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਾਲਾ ਬ੍ਰਾਊਜ਼ਰ ਵਰਤੋ ਅਤੇ ਪੁੱਛਣ ਤੇ ਇਜਾਜ਼ਤ ਦਿਓ। | यह डिवाइस यहाँ रिकॉर्ड नहीं कर सकता। कंप्यूटर पर, माइक्रोफ़ोन वाला ब्राउज़र उपयोग करें और पूछने पर अनुमति दें। |
+| app/learn/record.tsx | The microphone was not allowed. Allow it in the phone's or browser's settings, then try again. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ ਗਈ। ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਜ਼ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | माइक्रोफ़ोन की अनुमति नहीं दी गई। फ़ोन या ब्राउज़र की सेटिंग्स में अनुमति दें, फिर दोबारा कोशिश करें। |
+| app/learn/record.tsx | No voice was heard. Check that the microphone is on, then record again. | ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਵੇਖੋ ਕਿ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਹੈ, ਫਿਰ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ। | कोई आवाज़ नहीं सुनी गई। देखें कि माइक्रोफ़ोन चालू है, फिर दोबारा रिकॉर्ड करें। |
+| app/learn/record.tsx | Stop (stops by itself in {n} s) | ਰੁਕੋ (ਆਪਣੇ-ਆਪ {n} ਸਕਿੰਟ ਵਿੱਚ ਰੁਕਦੀ ਹੈ) | रुकें (अपने-आप {n} सेकंड में रुकती है) |
+| app/learn/record.tsx | Redo: record again | ਦੁਬਾਰਾ: ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ | दोबारा: फिर रिकॉर्ड करें |
+| app/learn/record.tsx | Record | ਰਿਕਾਰਡ ਕਰੋ | रिकॉर्ड करें |
+| app/learn/record.tsx | Record a new one | ਨਵੀਂ ਰਿਕਾਰਡ ਕਰੋ | नई रिकॉर्ड करें |
+| app/learn/record.tsx | Say it once, clearly, as you would teach it. Recording stops by itself after 5 seconds. | ਇਸ ਨੂੰ ਇੱਕ ਵਾਰ, ਸਾਫ਼, ਉਵੇਂ ਬੋਲੋ ਜਿਵੇਂ ਤੁਸੀਂ ਸਿਖਾਓਗੇ। ਰਿਕਾਰਡਿੰਗ 5 ਸਕਿੰਟ ਬਾਅਦ ਆਪਣੇ-ਆਪ ਰੁਕ ਜਾਂਦੀ ਹੈ। | इसे एक बार, साफ़, वैसे बोलें जैसे आप सिखाएँगे। रिकॉर्डिंग 5 सेकंड बाद अपने-आप रुक जाती है। |
+| app/learn/record.tsx | Hear my recording | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣੋ | मेरी रिकॉर्डिंग सुनें |
+| app/learn/record.tsx | Sending | ਭੇਜ ਰਿਹਾ ਹੈ | भेज रहा है |
+| app/learn/record.tsx | Use this recording | ਇਹ ਰਿਕਾਰਡਿੰਗ ਵਰਤੋ | यह रिकॉर्डिंग उपयोग करें |
+| app/learn/record.tsx | Send for approval | ਮਨਜ਼ੂਰੀ ਲਈ ਭੇਜੋ | मंज़ूरी के लिए भेजें |
+| app/learn/record.tsx | Next not recorded | ਅਗਲੀ ਜੋ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਈ | अगली जो रिकॉर्ड नहीं हुई |
+| app/learn/record.tsx | Take my recording out | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਹਟਾਓ | मेरी रिकॉर्डिंग हटाएँ |
+| app/gurus.tsx | The Ten Gurus | ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ | दस गुरु साहिबान |
+| app/gurus.tsx | Ten lives, one light, passed from Guru to Guru. | ਦਸ ਜੀਵਨ, ਇੱਕ ਜੋਤ, ਗੁਰੂ ਤੋਂ ਗੁਰੂ ਤੱਕ ਸੌਂਪੀ ਗਈ। | दस जीवन, एक ज्योति, गुरु से गुरु को सौंपी गई। |
+| app/gurus.tsx | No Gurus to show yet. | ਅਜੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਗੁਰੂ ਨਹੀਂ। | अभी दिखाने के लिए कोई गुरु नहीं। |
+| app/guru/[id].tsx | Next Guru | ਅਗਲੇ ਗੁਰੂ | अगले गुरु |
+| app/guru/[id].tsx | Previous Guru | ਪਿਛਲੇ ਗੁਰੂ | पिछले गुरु |
+| app/guru/[id].tsx | Next Guru: {name} | ਅਗਲੇ ਗੁਰੂ: {name} | अगले गुरु: {name} |
+| app/guru/[id].tsx | Previous Guru: {name} | ਪਿਛਲੇ ਗੁਰੂ: {name} | पिछले गुरु: {name} |
+| app/guru/[id].tsx | This page isn't available. It may have been removed or renamed. | ਇਹ ਪੰਨਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੋਵੇ ਜਾਂ ਇਸ ਦਾ ਨਾਮ ਬਦਲ ਗਿਆ ਹੋਵੇ। | यह पेज उपलब्ध नहीं है। हो सकता है इसे हटा दिया गया हो या इसका नाम बदल गया हो। |
+| app/guru/[id].tsx | All Gurus | ਸਾਰੇ ਗੁਰੂ ਸਾਹਿਬਾਨ | सभी गुरु साहिबान |
+| app/guru/[id].tsx | The first Guru | ਪਹਿਲੇ ਗੁਰੂ | पहले गुरु |
+| app/guru/[id].tsx | The second Guru | ਦੂਜੇ ਗੁਰੂ | दूसरे गुरु |
+| app/guru/[id].tsx | The third Guru | ਤੀਜੇ ਗੁਰੂ | तीसरे गुरु |
+| app/guru/[id].tsx | The fourth Guru | ਚੌਥੇ ਗੁਰੂ | चौथे गुरु |
+| app/guru/[id].tsx | The fifth Guru | ਪੰਜਵੇਂ ਗੁਰੂ | पाँचवें गुरु |
+| app/guru/[id].tsx | The sixth Guru | ਛੇਵੇਂ ਗੁਰੂ | छठे गुरु |
+| app/guru/[id].tsx | The seventh Guru | ਸੱਤਵੇਂ ਗੁਰੂ | सातवें गुरु |
+| app/guru/[id].tsx | The eighth Guru | ਅੱਠਵੇਂ ਗੁਰੂ | आठवें गुरु |
+| app/guru/[id].tsx | The ninth Guru | ਨੌਵੇਂ ਗੁਰੂ | नौवें गुरु |
+| app/guru/[id].tsx | The tenth Guru | ਦਸਵੇਂ ਗੁਰੂ | दसवें गुरु |
+| app/guru/[id].tsx | Born | ਜਨਮ | जन्म |
+| app/guru/[id].tsx | Place of birth | ਜਨਮ ਸਥਾਨ | जन्म स्थान |
+| app/guru/[id].tsx | Guru (founder) | ਗੁਰੂ (ਬਾਨੀ) | गुरु (संस्थापक) |
+| app/guru/[id].tsx | Guruship | ਗੁਰਗੱਦੀ | गुरुगद्दी |
+| app/guru/[id].tsx | Life | ਜੀਵਨ | जीवन |
+| app/guru/[id].tsx | Key teachings | ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ | मुख्य शिक्षाएँ |
+| app/guru/[id].tsx | Related sakhis | ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ | संबंधित साखियाँ |
+| app/guru/[id].tsx | , day to be confirmed with your Gurdwara | , ਦਿਨ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੱਕਾ ਕਰੋ | , दिन अपने गुरुद्वारे से पक्का करें |
+| app/guru/[id].tsx | , date to be verified | , ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ | , तारीख़ की पुष्टि बाकी |
+| app/guru/[id].tsx | Open this day in the Calendar | ਇਸ ਦਿਨ ਨੂੰ ਕੈਲੰਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ | इस दिन को कैलेंडर में खोलें |
+| app/guru/[id].tsx | Open its history | ਇਸ ਦਾ ਇਤਿਹਾਸ ਖੋਲ੍ਹੋ | इसका इतिहास खोलें |
+| app/sakhis.tsx | {n} stories from Sikh history, told simply. | ਸਿੱਖ ਇਤਿਹਾਸ ਦੀਆਂ {n} ਕਹਾਣੀਆਂ, ਸਰਲ ਢੰਗ ਨਾਲ ਸੁਣਾਈਆਂ ਗਈਆਂ। | सिख इतिहास की {n} कहानियाँ, सरल ढंग से सुनाई गईं। |
+| app/sakhis.tsx | Search stories | ਕਹਾਣੀਆਂ ਖੋਜੋ | कहानियाँ खोजें |
+| app/sakhis.tsx | All stories | ਸਾਰੀਆਂ ਕਹਾਣੀਆਂ | सभी कहानियाँ |
+| app/sakhis.tsx | Stories about {name} | {name} ਬਾਰੇ ਕਹਾਣੀਆਂ | {name} के बारे में कहानियाँ |
+| app/sakhis.tsx | 1 story | 1 ਕਹਾਣੀ | 1 कहानी |
+| app/sakhis.tsx | {n} stories | {n} ਕਹਾਣੀਆਂ | {n} कहानियाँ |
+| app/sakhis.tsx | No stories match your search. | ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੋਈ ਕਹਾਣੀ ਨਹੀਂ ਮਿਲਦੀ। | आपकी खोज से कोई कहानी नहीं मिलती। |
+| app/sakhis.tsx | No stories yet. | ਅਜੇ ਕੋਈ ਕਹਾਣੀ ਨਹੀਂ। | अभी कोई कहानी नहीं। |
+| app/sakhis.tsx | Show all stories | ਸਾਰੀਆਂ ਕਹਾਣੀਆਂ ਵੇਖੋ | सभी कहानियाँ देखें |
+| app/sakhi/[id].tsx | Sakhi | ਸਾਖੀ | साखी |
+| app/sakhi/[id].tsx | Next | ਅਗਲੀ | अगली |
+| app/sakhi/[id].tsx | Previous | ਪਿਛਲੀ | पिछली |
+| app/sakhi/[id].tsx | Next story: {title} | ਅਗਲੀ ਕਹਾਣੀ: {title} | अगली कहानी: {title} |
+| app/sakhi/[id].tsx | Previous story: {title} | ਪਿਛਲੀ ਕਹਾਣੀ: {title} | पिछली कहानी: {title} |
+| app/sakhi/[id].tsx | This story isn't available. It may have been removed or renamed. | ਇਹ ਕਹਾਣੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੋਵੇ ਜਾਂ ਇਸ ਦਾ ਨਾਮ ਬਦਲ ਗਿਆ ਹੋਵੇ। | यह कहानी उपलब्ध नहीं है। हो सकता है इसे हटा दिया गया हो या इसका नाम बदल गया हो। |
+| app/sakhi/[id].tsx | Smaller text | ਛੋਟੇ ਅੱਖਰ | छोटे अक्षर |
+| app/sakhi/[id].tsx | Larger text | ਵੱਡੇ ਅੱਖਰ | बड़े अक्षर |
+| app/sakhi/[id].tsx | Remove from Saved | ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे हुए से हटाएँ |
+| app/sakhi/[id].tsx | Save story | ਕਹਾਣੀ ਸੰਭਾਲੋ | कहानी सहेजें |
+| app/sakhi/[id].tsx | Share story | ਕਹਾਣੀ ਸਾਂਝੀ ਕਰੋ | कहानी साझा करें |
+| app/sakhi/[id].tsx | What it teaches | ਇਹ ਕੀ ਸਿਖਾਉਂਦੀ ਹੈ | यह क्या सिखाती है |
+| app/names.tsx | {n} names with meanings, to choose with love. | ਪਿਆਰ ਨਾਲ ਚੁਣਨ ਲਈ ਅਰਥਾਂ ਸਮੇਤ {n} ਨਾਮ। | प्यार से चुनने के लिए अर्थ सहित {n} नाम। |
+| app/names.tsx | Names with meanings, to choose with love. | ਪਿਆਰ ਨਾਲ ਚੁਣਨ ਲਈ ਅਰਥਾਂ ਸਮੇਤ ਨਾਮ। | प्यार से चुनने के लिए अर्थ सहित नाम। |
+| app/names.tsx | Search names or meanings | ਨਾਮ ਜਾਂ ਅਰਥ ਖੋਜੋ | नाम या अर्थ खोजें |
+| app/names.tsx | All names | ਸਾਰੇ ਨਾਮ | सभी नाम |
+| app/names.tsx | My shortlist | ਮੇਰੀ ਪਸੰਦ ਦੀ ਸੂਚੀ | मेरी पसंद की सूची |
+| app/names.tsx | My shortlist · {n} | ਮੇਰੀ ਪਸੰਦ ਦੀ ਸੂਚੀ · {n} | मेरी पसंद की सूची · {n} |
+| app/names.tsx | Offline: showing the names saved in the app. | ਔਫ਼ਲਾਈਨ: ਐਪ ਵਿੱਚ ਸੰਭਾਲੇ ਨਾਮ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। | ऑफ़लाइन: ऐप में सहेजे गए नाम दिखाए जा रहे हैं। |
+| app/names.tsx | Loading names… | ਨਾਮ ਲੋਡ ਹੋ ਰਹੇ ਹਨ… | नाम लोड हो रहे हैं… |
+| app/names.tsx | At Naam Karan the Hukamnama gives the first letter of the name. | ਨਾਮ ਕਰਨ ਵੇਲੇ ਹੁਕਮਨਾਮਾ ਨਾਮ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਦੱਸਦਾ ਹੈ। | नाम करण के समय हुकमनामा नाम का पहला अक्षर बताता है। |
+| app/names.tsx | First letter (from the Hukamnama at Naam Karan) | ਪਹਿਲਾ ਅੱਖਰ (ਨਾਮ ਕਰਨ ਵੇਲੇ ਹੁਕਮਨਾਮੇ ਤੋਂ) | पहला अक्षर (नाम करण के समय हुकमनामे से) |
+| app/names.tsx | 1 name kept | 1 ਨਾਮ ਸੰਭਾਲਿਆ | 1 नाम सहेजा |
+| app/names.tsx | {n} names kept | {n} ਨਾਮ ਸੰਭਾਲੇ | {n} नाम सहेजे |
+| app/names.tsx | 1 name | 1 ਨਾਮ | 1 नाम |
+| app/names.tsx | {n} names | {n} ਨਾਮ | {n} नाम |
+| app/names.tsx | Showing {shown} of {total} names | {total} ਵਿੱਚੋਂ {shown} ਨਾਮ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ | {total} में से {shown} नाम दिखाए जा रहे हैं |
+| app/names.tsx | Remove filter {label} | ਫਿਲਟਰ {label} ਹਟਾਓ | फ़िल्टर {label} हटाएँ |
+| app/names.tsx | Remove search {q} | ਖੋਜ {q} ਹਟਾਓ | खोज {q} हटाएँ |
+| app/names.tsx | Remove first letter {letter} | ਪਹਿਲਾ ਅੱਖਰ {letter} ਹਟਾਓ | पहला अक्षर {letter} हटाएँ |
+| app/names.tsx | Boys | ਮੁੰਡੇ | लड़के |
+| app/names.tsx | Girls | ਕੁੜੀਆਂ | लड़कियाँ |
+| app/names.tsx | Unisex | ਦੋਹਾਂ ਲਈ | दोनों के लिए |
+| app/names.tsx | Boy | ਮੁੰਡਾ | लड़का |
+| app/names.tsx | Girl | ਕੁੜੀ | लड़की |
+| app/names.tsx | Unisex names only | ਸਿਰਫ਼ ਦੋਹਾਂ ਲਈ ਨਾਮ | केवल दोनों के लिए नाम |
+| app/names.tsx | {label} names, including unisex | {label} ਦੇ ਨਾਮ, ਦੋਹਾਂ ਲਈ ਨਾਮ ਸਮੇਤ | {label} के नाम, दोनों के लिए नाम सहित |
+| app/names.tsx | All first letters | ਸਾਰੇ ਪਹਿਲੇ ਅੱਖਰ | सभी पहले अक्षर |
+| app/names.tsx | Names starting with {letter}, {count} | {letter} ਤੋਂ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੇ ਨਾਮ, {count} | {letter} से शुरू होने वाले नाम, {count} |
+| app/names.tsx | loading | ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ | लोड हो रहा है |
+| app/names.tsx | none yet | ਅਜੇ ਕੋਈ ਨਹੀਂ | अभी कोई नहीं |
+| app/names.tsx | No names match your search. | ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੋਈ ਨਾਮ ਨਹੀਂ ਮਿਲਦਾ। | आपकी खोज से कोई नाम नहीं मिलता। |
+| app/names.tsx | No names yet. | ਅਜੇ ਕੋਈ ਨਾਮ ਨਹੀਂ। | अभी कोई नाम नहीं। |
+| app/names.tsx | Show all names | ਸਾਰੇ ਨਾਮ ਵੇਖੋ | सभी नाम देखें |
+| app/names.tsx | Show more names | ਹੋਰ ਨਾਮ ਵੇਖੋ | और नाम देखें |
+| app/names.tsx | Your shortlist is empty. Tap the heart next to any name to keep it here. | ਤੁਹਾਡੀ ਪਸੰਦ ਦੀ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ। ਕਿਸੇ ਨਾਮ ਕੋਲ ਦਿਲ ਦਬਾਓ ਤਾਂ ਉਹ ਇੱਥੇ ਰਹੇਗਾ। | आपकी पसंद की सूची खाली है। किसी नाम के पास दिल दबाएँ तो वह यहाँ रहेगा। |
+| app/names.tsx | Browse names | ਨਾਮ ਵੇਖੋ | नाम देखें |
+| app/names.tsx | Share shortlist | ਸੂਚੀ ਸਾਂਝੀ ਕਰੋ | सूची साझा करें |
+| app/names.tsx | Gender | ਲਿੰਗ | लिंग |
+| app/names.tsx | First letter | ਪਹਿਲਾ ਅੱਖਰ | पहला अक्षर |
+| app/names.tsx | Other names | ਹੋਰ ਨਾਮ | अन्य नाम |
+| app/names.tsx | Names starting with {letter} | {letter} ਤੋਂ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੇ ਨਾਮ | {letter} से शुरू होने वाले नाम |
+| app/names.tsx | Clear all | ਸਭ ਹਟਾਓ | सब हटाएँ |
+| app/names.tsx | Clear all filters | ਸਾਰੇ ਫਿਲਟਰ ਹਟਾਓ | सभी फ़िल्टर हटाएँ |
+| app/names.tsx | Shows the meaning and how to say it | ਅਰਥ ਅਤੇ ਬੋਲਣ ਦਾ ਢੰਗ ਦਿਖਾਉਂਦਾ ਹੈ | अर्थ और बोलने का तरीका दिखाता है |
+| app/names.tsx | Remove {name} from shortlist | {name} ਨੂੰ ਪਸੰਦ ਦੀ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾਓ | {name} को पसंद की सूची से हटाएँ |
+| app/names.tsx | Add {name} to shortlist | {name} ਨੂੰ ਪਸੰਦ ਦੀ ਸੂਚੀ ਵਿੱਚ ਜੋੜੋ | {name} को पसंद की सूची में जोड़ें |
+| app/names.tsx | First letter {letter}, for Naam Karan | ਪਹਿਲਾ ਅੱਖਰ {letter}, ਨਾਮ ਕਰਨ ਲਈ | पहला अक्षर {letter}, नाम करण के लिए |
+| app/names.tsx | First letter, for Naam Karan: | ਪਹਿਲਾ ਅੱਖਰ, ਨਾਮ ਕਰਨ ਲਈ: | पहला अक्षर, नाम करण के लिए: |
+| app/names.tsx | Meaning | ਅਰਥ | अर्थ |
+| app/names.tsx | No meaning added yet. | ਅਜੇ ਕੋਈ ਅਰਥ ਨਹੀਂ ਜੋੜਿਆ ਗਿਆ। | अभी कोई अर्थ नहीं जोड़ा गया। |
+| app/names.tsx | The spelling and meaning are still to be checked by a Punjabi speaker. | ਸ਼ਬਦ-ਜੋੜ ਅਤੇ ਅਰਥ ਅਜੇ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਤੋਂ ਜਾਂਚਣੇ ਬਾਕੀ ਹਨ। | वर्तनी और अर्थ की जाँच अभी किसी पंजाबी भाषी से होनी बाकी है। |
+| app/names.tsx | Where it comes from | ਇਹ ਕਿੱਥੋਂ ਆਇਆ | यह कहाँ से आया |
+| app/names.tsx | How to say it | ਇਹ ਕਿਵੇਂ ਬੋਲਣਾ ਹੈ | इसे कैसे बोलें |
+| app/names.tsx | A rough English guide. Capitals show the stressed part. | ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਮੋਟਾ ਜਿਹਾ ਸੰਕੇਤ। ਵੱਡੇ ਅੱਖਰ ਜ਼ੋਰ ਵਾਲਾ ਹਿੱਸਾ ਦਿਖਾਉਂਦੇ ਹਨ। | अंग्रेज़ी में मोटा-सा संकेत। बड़े अक्षर ज़ोर वाला हिस्सा दिखाते हैं। |
+| app/names.tsx | Remove from shortlist | ਪਸੰਦ ਦੀ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾਓ | पसंद की सूची से हटाएँ |
+| app/names.tsx | Add to shortlist | ਪਸੰਦ ਦੀ ਸੂਚੀ ਵਿੱਚ ਜੋੜੋ | पसंद की सूची में जोड़ें |
+| app/personalities.tsx | Personalities and martyrs | ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ | व्यक्तित्व और शहीद |
+| app/personalities.tsx | Short pages in our own words, with the sources the facts were checked in. | ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਛੋਟੇ ਪੰਨੇ, ਉਹਨਾਂ ਸਰੋਤਾਂ ਸਮੇਤ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਤੱਥ ਪਰਖੇ ਗਏ। | हमारे अपने शब्दों में छोटे पेज, उन स्रोतों सहित जिनमें तथ्य जाँचे गए। |
+| app/personalities.tsx | Search names | ਨਾਮ ਖੋਜੋ | नाम खोजें |
+| app/personalities.tsx | Search personalities and martyrs | ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ ਖੋਜੋ | व्यक्तित्व और शहीद खोजें |
+| app/personalities.tsx | Read the page | ਪੰਨਾ ਪੜ੍ਹੋ | पेज पढ़ें |
+| app/personalities.tsx | Hide the page | ਪੰਨਾ ਲੁਕਾਓ | पेज छिपाएँ |
+| app/personalities.tsx | Nothing matches. Try another word. | ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਅਜ਼ਮਾਓ। | कुछ नहीं मिला। कोई और शब्द आज़माएँ। |
+| app/personalities.tsx | Nothing has been published here yet. Please check back soon. | ਇੱਥੇ ਅਜੇ ਕੁਝ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਇਆ। ਕਿਰਪਾ ਕਰਕੇ ਜਲਦੀ ਫਿਰ ਵੇਖੋ। | यहाँ अभी कुछ प्रकाशित नहीं हुआ है। कृपया जल्दी फिर देखें। |
+| app/historic-gurdwaras.tsx | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖ ਇਤਿਹਾਸ ਨਾਲ ਜੁੜੇ ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਗੁਰਦੁਆਰੇ, ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ। | गुरु साहिबान और सिख इतिहास से जुड़े भारत और पाकिस्तान के गुरुद्वारे, हमारे अपने शब्दों में। |
+| app/historic-gurdwaras.tsx | Search by name, place or Guru | ਨਾਮ, ਥਾਂ ਜਾਂ ਗੁਰੂ ਨਾਲ ਖੋਜੋ | नाम, जगह या गुरु से खोजें |
+| app/historic-gurdwaras.tsx | Search historical gurdwaras | ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਖੋਜੋ | ऐतिहासिक गुरुद्वारे खोजें |
+| app/historic-gurdwaras.tsx | India | ਭਾਰਤ | भारत |
+| app/historic-gurdwaras.tsx | Pakistan | ਪਾਕਿਸਤਾਨ | पाकिस्तान |
+| app/historic-gurdwaras.tsx | All countries | ਸਾਰੇ ਦੇਸ਼ | सभी देश |
+| app/historic-gurdwaras.tsx | The Panj Takht | ਪੰਜ ਤਖ਼ਤ | पाँच तख़्त |
+| app/historic-gurdwaras.tsx | Gurdwaras in {country} | {country} ਦੇ ਗੁਰਦੁਆਰੇ | {country} के गुरुद्वारे |
+| app/historic-gurdwaras.tsx | 1 gurdwara | 1 ਗੁਰਦੁਆਰਾ | 1 गुरुद्वारा |
+| app/historic-gurdwaras.tsx | {n} gurdwaras | {n} ਗੁਰਦੁਆਰੇ | {n} गुरुद्वारे |
+| app/historic-gurdwaras.tsx | Maps: © OpenStreetMap contributors. | ਨਕਸ਼ੇ: © OpenStreetMap ਯੋਗਦਾਨੀ। | नक्शे: © OpenStreetMap योगदानकर्ता। |
+| app/historic-gurdwaras.tsx | Show its history | ਇਸ ਦਾ ਇਤਿਹਾਸ ਵੇਖੋ | इसका इतिहास देखें |
+| app/historic-gurdwaras.tsx | Hide its history | ਇਸ ਦਾ ਇਤਿਹਾਸ ਲੁਕਾਓ | इसका इतिहास छिपाएँ |
+| app/historic-gurdwaras.tsx | Map of {name}, shown in the app | {name} ਦਾ ਨਕਸ਼ਾ, ਐਪ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ | {name} का नक्शा, ऐप में दिखाया गया |
+| app/history.tsx | About Sikhism | ਸਿੱਖ ਧਰਮ ਬਾਰੇ | सिख धर्म के बारे में |
+| app/history.tsx | A short introduction in English, ਪੰਜਾਬੀ and हिंदी | ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਇੱਕ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ | अंग्रेज़ी, पंजाबी और हिंदी में एक छोटा परिचय |
+| app/history.tsx | Sikh personalities and martyrs | ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ | सिख व्यक्तित्व और शहीद |
+| app/history.tsx | Short pages in our own words, with sources | ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਛੋਟੇ ਪੰਨੇ, ਹਵਾਲਿਆਂ ਸਮੇਤ | हमारे अपने शब्दों में छोटे पेज, स्रोतों सहित |
+| app/history.tsx | India and Pakistan: history, search and map | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ: ਇਤਿਹਾਸ, ਖੋਜ ਅਤੇ ਨਕਸ਼ਾ | भारत और पाकिस्तान: इतिहास, खोज और नक्शा |
+| app/history.tsx | Sikh terms and meanings | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ | सिख शब्दावली और अर्थ |
+| app/history.tsx | Searchable, in three languages | ਖੋਜਣਯੋਗ, ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ | खोजने योग्य, तीन भाषाओं में |
+
 ## A. Tables with a Punjabi or Hindi line missing or still English (110)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
@@ -768,7 +1299,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (884)
+## B. English written straight into a screen, with no Punjabi or Hindi (644)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -869,109 +1400,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/vyakhya/Panel.tsx:162 | label | ${m} min |
 | src/vyakhya/Panel.tsx:193 | label | ${TEXT.readWritten} · ${creditLine(it)} |
 
-### Learn Gurmukhi / Punjabi (195)
+### Learn Gurmukhi / Punjabi (39)
 
 | Where | Kind | English |
 |---|---|---|
-| app/learn/barakhadi.tsx:45 | title | Barakhadi |
-| app/learn/barakhadi.tsx:45 | text | The Barakhadi chart is not switched on yet. |
-| app/learn/barakhadi.tsx:46 | title | Barakhadi |
-| app/learn/barakhadi.tsx:46 | text | Loading your progress… |
-| app/learn/barakhadi.tsx:53 | title | Practise ${letter.name} |
-| app/learn/barakhadi.tsx:55 | text | Could not make a round for this row. Please go back and try again. |
-| app/learn/barakhadi.tsx:60 | title | Practise this row again |
-| app/learn/barakhadi.tsx:62 | title | Back to the chart |
-| app/learn/barakhadi.tsx:67 | accessibilityLabel | Syllable ${q.text} |
-| app/learn/barakhadi.tsx:80 | title | Stop and go back |
-| app/learn/barakhadi.tsx:87 | title | Barakhadi |
-| app/learn/barakhadi.tsx:96 | title | Close |
-| app/learn/barakhadi.tsx:109 | accessibilityLabel | ${s.roman}, ${l.name} with ${c.name} |
-| app/learn/barakhadi.tsx:117 | title | Practise ${l.name} |
-| app/learn/course.tsx:54 | text | Time to review |
-| app/learn/course.tsx:56 | title | Review now |
-| app/learn/course.tsx:82 | label | Step ${i + 1}, ${st.title}. ${passed ? 'Passed.' : open ? 'Open.' : |
-| app/learn/course.tsx:92 | text | Start over |
-| app/learn/course.tsx:96 | text | Clear the step-by-step progress on this phone? Only step 1 will be open again. Level and game progress stays. |
-| app/learn/course.tsx:98 | title | Clear steps |
-| app/learn/course.tsx:99 | title | Keep them |
-| app/learn/course.tsx:104 | text | Clear my step-by-step progress |
-| app/learn/index.tsx:63 | text | Who is learning? |
-| app/learn/index.tsx:64 | text | The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time. |
-| app/learn/index.tsx:66 | text | Or start with the letters |
-| app/learn/index.tsx:92 | text | Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part. |
-| app/learn/index.tsx:97 | title | See all the steps |
-| app/learn/index.tsx:98 | title | Practise: Level ${state.reached}, ${LEVELS[state.reached - 1].title} |
-| app/learn/index.tsx:112 | title | Continue: Level ${state.reached} |
-| app/learn/index.tsx:127 | text | Already read some Gurmukhi? |
-| app/learn/index.tsx:128 | text | A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are. |
-| app/learn/index.tsx:130 | title | Take the short check |
-| app/learn/index.tsx:135 | text | New here? |
-| app/learn/index.tsx:136 | text | Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open. |
-| app/learn/index.tsx:138 | title | Take the short check |
-| app/learn/index.tsx:139 | title | Start at Level 1 |
-| app/learn/index.tsx:145 | text | Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before. |
-| app/learn/index.tsx:160 | label | Level ${l.n}, ${l.title}. ${open ? |
-| app/learn/index.tsx:169 | text | Games |
-| app/learn/index.tsx:170 | text | Every game changes by itself: harder when you do well, easier when it is tricky. |
-| app/learn/index.tsx:177 | text | Settings |
-| app/learn/index.tsx:184 | accessibilityLabel | Learner and game settings. Learner: ${ageLabel}. ${settingsOpen ? 'Close' : 'Open'} |
-| app/learn/index.tsx:189 | text | Learner and game settings |
-| app/learn/index.tsx:197 | accessibilityLabel | Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'} |
-| app/learn/index.tsx:199 | text | Learner |
-| app/learn/index.tsx:205 | label | Easy mode |
-| app/learn/index.tsx:205 | detail | Fewer bubbles, and a hint after the first try |
-| app/learn/index.tsx:206 | label | Calm motion |
-| app/learn/index.tsx:206 | detail | Bubbles stay still (also on when your phone asks for reduced motion) |
-| app/learn/index.tsx:207 | label | Stopwatch |
-| app/learn/index.tsx:207 | detail | Shows how long a round takes. Nothing ever runs out. |
-| app/learn/index.tsx:209 | accessibilityLabel | Record the letters. For the person the owner chose; needs a recorder code. |
-| app/learn/index.tsx:210 | text | Record the letters |
-| app/learn/index.tsx:211 | text | For the person the owner chose to record the sounds (needs a recorder code) |
-| app/learn/index.tsx:221 | title | Clear progress |
-| app/learn/index.tsx:222 | title | Keep it |
-| app/learn/index.tsx:227 | text | Clear my progress |
-| app/learn/letters.tsx:44 | title | Share picture |
-| app/learn/letters.tsx:44 | title | Alphabet and sounds |
-| app/learn/letters.tsx:46 | label | Letters |
-| app/learn/letters.tsx:46 | label | Practice |
-| app/learn/letters.tsx:46 | label | Sound quiz |
-| app/learn/letters.tsx:50 | title | Back to letters |
-| app/learn/letters.tsx:60 | title | Practice: ${ROUND_LENGTH} questions |
-| app/learn/letters.tsx:62 | title | Barakhadi: every letter with every vowel sign |
-| app/learn/letters.tsx:63 | text | Vowel signs |
-| app/learn/level.tsx:28 | title | Level ${n} |
-| app/learn/level.tsx:34 | title | Level ${n}: ${level.title} |
-| app/learn/level.tsx:71 | label | Hear |
-| app/learn/level.tsx:80 | text | The 35 letters |
-| app/learn/level.tsx:82 | title | Pronunciation tutor |
-| app/learn/level.tsx:100 | text | Special signs |
-| app/learn/level.tsx:102 | text | Letters with a dot at the foot |
-| app/learn/level.tsx:122 | label | Hear |
-| app/learn/level.tsx:131 | text | Passages |
-| app/learn/level.tsx:133 | detail | ${p.lines.length} lines |
-| app/learn/level.tsx:133 | label | Read ${p.titleEnglish} |
-| app/learn/missed.tsx:51 | text | Practice what I missed |
-| app/learn/missed.tsx:54 | title | Practise again |
-| app/learn/missed.tsx:55 | title | Back |
-| app/learn/missed.tsx:62 | title | Practice what I missed |
-| app/learn/missed.tsx:85 | title | Back |
-| app/learn/missed.tsx:88 | text | The list is kept on this phone only. Nothing is sent anywhere. |
-| app/learn/missed.tsx:89 | title | Clear my list |
-| app/learn/placement.tsx:33 | title | Find your level |
-| app/learn/placement.tsx:37 | text | A short check |
-| app/learn/placement.tsx:38 | text | About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open. |
-| app/learn/placement.tsx:40 | title | Start the check |
-| app/learn/placement.tsx:41 | title | Not now |
-| app/learn/placement.tsx:48 | text | Suggested start |
-| app/learn/placement.tsx:53 | title | Start at Level ${result} |
-| app/learn/placement.tsx:54 | title | Start at Level 1 instead |
-| app/learn/play.tsx:120 | text | Last time you chose to keep practising here. That is fine too. |
-| app/learn/play.tsx:122 | title | Yes |
-| app/learn/play.tsx:123 | title | Keep practising here |
-| app/learn/play.tsx:132 | title | Game |
-| app/learn/play.tsx:133 | title | Level ${level}: ${LEVELS[level - 1].title} |
-| app/learn/play.tsx:145 | accessibilityLabel | Difficulty: ${TIERS[tier].name}, ${tier + 1} of ${TOP + 1}. It changes by itself as you play.${pool ? |
-| app/learn/play.tsx:172 | title | See my progress |
 | app/learn/progress.tsx:56 | text | Finished rounds |
 | app/learn/progress.tsx:57 | text | No finished rounds yet. Finish any round and it is listed here. |
 | app/learn/progress.tsx:65 | text | Games |
@@ -982,65 +1414,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/learn/progress.tsx:127 | title | Yes, start again |
 | app/learn/progress.tsx:128 | title | Keep my scores |
 | app/learn/progress.tsx:130 | title | Start the scores again |
-| app/learn/record.tsx:25 | title | Record the letters |
-| app/learn/record.tsx:26 | body | Recording the letters in the app is not switched on. |
-| app/learn/record.tsx:49 | body | Opening the recorder |
-| app/learn/record.tsx:61 | text | This is for the person the app's owner chose to record the Gurmukhi letters, vowel signs and words, so learners hear a real voice instead of a computer voice. |
-| app/learn/record.tsx:62 | text | Enter the recorder code the owner gave you. It looks like ABCD-EFGH-JKMN. It is kept on this phone or in this browser only, until you sign out here. |
-| app/learn/record.tsx:63 | text | Recorder code |
-| app/learn/record.tsx:64 | accessibilityLabel | Recorder code |
-| app/learn/record.tsx:67 | text | A code has 12 letters and digits, like ABCD-EFGH-JKMN. |
-| app/learn/record.tsx:69 | title | Start recording |
-| app/learn/record.tsx:95 | text | Sign out of the recorder on this device |
-| app/learn/record.tsx:99 | label | I agree my voice recordings are used in Sangat Saathi |
-| app/learn/record.tsx:99 | detail | Learners of the app hear them. You can take your own recordings out here at any time. |
-| app/learn/record.tsx:108 | label | ${k.label} (${ofKind(info.items, k.id).filter((i) => i.status === 'none').length} left) |
-| app/learn/record.tsx:109 | label | Not recorded yet |
-| app/learn/record.tsx:109 | label | All |
-| app/learn/record.tsx:113 | accessibilityLabel | ${i.name \|\| i.text}. ${statusLabel(i)} |
-| app/learn/record.tsx:174 | title | Hear it now (${src.kind === 'recording' ? 'the course's recording' : src.kind === 'hindi' ? 'Hindi computer voice' : 'computer voice'}) |
-| app/learn/record.tsx:177 | text | This device cannot record here. On a computer, use a browser with a microphone and allow it when asked. |
-| app/learn/record.tsx:180 | text | The microphone was not allowed. Allow it in the phone's or browser's settings, then try again. |
-| app/learn/record.tsx:181 | text | No voice was heard. Check that the microphone is on, then record again. |
-| app/learn/record.tsx:183 | title | Stop (stops by itself in ${left} s) |
-| app/learn/record.tsx:187 | text | Say it once, clearly, as you would teach it. Recording stops by itself after 5 seconds. |
-| app/learn/record.tsx:198 | title | Next not recorded |
-| app/learn/record.tsx:199 | title | Take my recording out |
-| app/learn/record.tsx:200 | title | Close |
-| app/learn/step.tsx:58 | title | Step ${index + 1}: ${step.title} |
-| app/learn/step.tsx:72 | text | Games start after the first letters, in the next step. |
-| app/learn/step.tsx:81 | text | Quick check |
-| app/learn/step.tsx:88 | text | Play a game |
-| app/learn/step.tsx:91 | title | Next: step ${index + 2} |
-| app/learn/step.tsx:92 | title | Try the check again |
-| app/learn/step.tsx:93 | title | Repeat the lesson |
-| app/learn/step.tsx:94 | title | All steps |
-| app/learn/step.tsx:104 | title | Go to step 1 of the course |
-| app/learn/step.tsx:127 | text | Play a game |
-| app/learn/step.tsx:130 | title | Back to the lesson |
-| app/learn/step.tsx:148 | text | This phone has no Punjabi voice yet |
-| app/learn/step.tsx:160 | text | New words |
-| app/learn/step.tsx:171 | title | Back |
-| app/learn/step.tsx:172 | title | Repeat |
-| app/learn/step.tsx:176 | title | Next |
-| app/learn/step.tsx:180 | title | Play a game |
-| src/gurmukhi/LetterDetail.tsx:33 | accessibilityLabel | Close |
-| src/gurmukhi/LetterDetail.tsx:50 | text | Example words |
-| src/gurmukhi/LetterDetail.tsx:64 | text | Audio for each letter may come in a later update. |
-| src/gurmukhi/LetterDetail.tsx:69 | title | Previous |
-| src/gurmukhi/LetterDetail.tsx:72 | title | Next |
-| src/gurmukhi/Practice.tsx:41 | text | Round complete |
-| src/gurmukhi/Practice.tsx:48 | title | Play again |
-| src/gurmukhi/Practice.tsx:49 | title | Back to letters |
-| src/gurmukhi/Practice.tsx:148 | title | End practice |
-| src/gurmukhi/SoundParts.tsx:112 | accessibilityLabel | ${S.hearLabel( |
-| src/learn/CoachCard.tsx:29 | label | Hear the word |
-| src/learn/CoachCard.tsx:49 | label | Look for this |
-| src/learn/CoachCard.tsx:50 | label | You picked |
-| src/learn/CoachCard.tsx:53 | title | Show me |
-| src/learn/CoachCard.tsx:69 | text | Practice what I missed |
-| src/learn/CoachCard.tsx:71 | title | Practise them |
-| src/learn/components.tsx:81 | label | Hear it |
+| app/learn/record.tsx:128 | accessibilityLabel | ${i.name \|\| i.text}. ${statusLabel(i)} |
+| app/learn/record.tsx:194 | title | Hear it now (${src.kind === 'recording' ? 'the course's recording' : src.kind === 'hindi' ? 'Hindi computer voice' : 'computer voice'}) |
 | src/learn/games.tsx:67 | title | Hint |
 | src/learn/games.tsx:142 | label | ${textOf(id)}, tap to take back |
 | src/learn/games.tsx:143 | text | Tap the bubbles below in order |
@@ -1365,7 +1740,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/sehajpaath/components.tsx:63 | label | Sehaj Paath: ${tracks.length === 1 ? '1 recording' : |
 | src/sehajpaath/components.tsx:68 | accessibilityLabel | ${label}, ${TITLE}. ${open ? 'Hide' : 'Show'} |
 
-### Other screens (291)
+### Other screens (207)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1464,96 +1839,31 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwaras.tsx:221 | body | No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap. |
 | app/gurdwaras.tsx:222 | title | Search within 30 km |
 | app/gurdwaras.tsx:225 | text | Missing a Gurdwara? Anyone can add it on openstreetmap.org. |
-| app/guru/[id].tsx:48 | accessibilityLabel | ${next ? 'Next' : 'Previous'} Guru: ${guru.name} |
-| app/guru/[id].tsx:62 | title | The Gurus |
-| app/guru/[id].tsx:84 | text | This page isn't available. It may have been removed or renamed. |
-| app/guru/[id].tsx:85 | title | All Gurus |
-| app/guru/[id].tsx:113 | label | Born |
-| app/guru/[id].tsx:114 | label | Place of birth |
-| app/guru/[id].tsx:120 | text | Life |
-| app/guru/[id].tsx:127 | text | Key teachings |
-| app/guru/[id].tsx:138 | text | Related sakhis |
-| app/guru/[id].tsx:140 | label | ${s.title}, ${readingTime(s.body)} |
-| app/guru/[id].tsx:157 | label | ${e.title}, ${dateLine}${note}. Open this day in the Calendar |
-| app/guru/[id].tsx:172 | label | ${p.name}, ${p.place}, ${p.country}. Open its history |
-| app/guru/[id].tsx:188 | text | All Gurus |
-| app/gurus.tsx:21 | title | The Gurus |
-| app/gurus.tsx:37 | text | The Ten Gurus |
-| app/gurus.tsx:38 | text | Ten lives, one light, passed from Guru to Guru. |
-| app/gurus.tsx:65 | text | No Gurus to show yet. |
-| app/historic-gurdwaras.tsx:53 | title | Historical Gurdwaras |
-| app/historic-gurdwaras.tsx:54 | text | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words. |
-| app/historic-gurdwaras.tsx:57 | placeholder | Search by name, place or Guru |
-| app/historic-gurdwaras.tsx:57 | accessibilityLabel | Search historical gurdwaras |
-| app/historic-gurdwaras.tsx:65 | text | Maps: © OpenStreetMap contributors. |
-| app/historic-gurdwaras.tsx:75 | label | ${g.name}, ${g.place}, ${g.country}. ${open ? 'Hide' : 'Show'} its history |
-| app/historic-gurdwaras.tsx:84 | title | Map |
-| app/historic-gurdwaras.tsx:84 | accessibilityLabel | Map of ${g.name}, shown in the app |
-| app/history.tsx:18 | label | About Sikhism |
-| app/history.tsx:19 | label | Sikh personalities and martyrs |
-| app/history.tsx:19 | detail | Short pages in our own words, with sources |
-| app/history.tsx:20 | label | Historical Gurdwaras |
-| app/history.tsx:20 | detail | India and Pakistan: history, search and map |
-| app/history.tsx:21 | label | Sikh terms and meanings |
-| app/history.tsx:21 | detail | Searchable, in three languages |
+| app/guru/[id].tsx:64 | title | The Gurus |
+| app/guru/[id].tsx:142 | label | ${s.title}, ${readingTime(s.body)} |
+| app/gurus.tsx:22 | title | The Gurus |
+| app/history.tsx:19 | label | About Sikhism |
+| app/history.tsx:20 | label | Sikh personalities and martyrs |
+| app/history.tsx:20 | detail | Short pages in our own words, with sources |
+| app/history.tsx:21 | label | Historical Gurdwaras |
+| app/history.tsx:21 | detail | India and Pakistan: history, search and map |
+| app/history.tsx:22 | label | Sikh terms and meanings |
+| app/history.tsx:22 | detail | Searchable, in three languages |
 | app/kirat/[id].tsx:45 | title | Kirat |
 | app/kirat/[id].tsx:51 | action | Back to Kirat |
 | app/kirat/[id].tsx:118 | title | Cancel |
 | app/kirat/index.tsx:74 | title | Kirat |
 | app/names.tsx:28 | title | Baby names |
 | app/names.tsx:58 | title | Baby name shortlist |
-| app/names.tsx:110 | label | All |
-| app/names.tsx:120 | title | Show all names |
-| app/names.tsx:129 | body | Your shortlist is empty. Tap the heart next to any name to keep it here. |
-| app/names.tsx:130 | title | Browse names |
-| app/names.tsx:144 | text | Baby names |
-| app/names.tsx:147 | label | All names |
-| app/names.tsx:148 | label | My shortlist${mine.length ? |
-| app/names.tsx:154 | placeholder | Search names or meanings |
-| app/names.tsx:157 | placeholder | Search names or meanings |
-| app/names.tsx:162 | text | Gender |
-| app/names.tsx:165 | text | First letter |
-| app/names.tsx:166 | text | At Naam Karan the Hukamnama gives the first letter of the name. |
-| app/names.tsx:170 | text | Offline: showing the names saved in the app. |
-| app/names.tsx:171 | body | Loading names… |
-| app/names.tsx:189 | title | Share shortlist |
-| app/names.tsx:210 | text | Baby names |
-| app/names.tsx:213 | placeholder | Search names or meanings |
-| app/names.tsx:216 | placeholder | Search names or meanings |
-| app/names.tsx:224 | label | All names |
-| app/names.tsx:225 | label | My shortlist${mine.length ? |
-| app/names.tsx:231 | text | First letter (from the Hukamnama at Naam Karan) |
-| app/names.tsx:241 | text | Offline: showing the names saved in the app. |
-| app/names.tsx:242 | body | Loading names… |
-| app/names.tsx:258 | title | Share shortlist |
 | app/news-gallery.tsx:34 | body | Loading… |
 | app/news-item.tsx:38 | body | Loading… |
 | app/news-item.tsx:44 | title | Open the link (shown here) |
 | app/news.tsx:172 | placeholder | Search headlines |
 | app/news.tsx:173 | placeholder | Search headlines |
 | app/news.tsx:182 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
-| app/personalities.tsx:34 | title | Personalities and martyrs |
-| app/personalities.tsx:35 | text | Sikh personalities and martyrs |
-| app/personalities.tsx:36 | text | Short pages in our own words, with the sources the facts were checked in. |
-| app/personalities.tsx:38 | placeholder | Search names |
-| app/personalities.tsx:38 | accessibilityLabel | Search personalities and martyrs |
-| app/personalities.tsx:46 | label | ${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? 'Hide' : 'Read'} the page |
-| app/sakhi/[id].tsx:42 | accessibilityLabel | ${next ? 'Next' : 'Previous'} story: ${story.title} |
-| app/sakhi/[id].tsx:56 | title | Sakhi |
-| app/sakhi/[id].tsx:74 | text | This story isn't available. It may have been removed or renamed. |
-| app/sakhi/[id].tsx:75 | title | All stories |
-| app/sakhi/[id].tsx:90 | label | Smaller text |
-| app/sakhi/[id].tsx:91 | label | Larger text |
-| app/sakhi/[id].tsx:94 | label | Share story |
-| app/sakhi/[id].tsx:104 | text | What it teaches |
-| app/sakhi/[id].tsx:116 | text | All stories |
-| app/sakhis.tsx:24 | title | Sakhis |
-| app/sakhis.tsx:63 | text | Sakhis |
-| app/sakhis.tsx:65 | placeholder | Search stories |
-| app/sakhis.tsx:66 | placeholder | Search stories |
-| app/sakhis.tsx:80 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)} |
-| app/sakhis.tsx:84 | accessibilityLabel | Saved |
-| app/sakhis.tsx:91 | title | Show all stories |
+| app/sakhi/[id].tsx:59 | title | Sakhi |
+| app/sakhis.tsx:25 | title | Sakhis |
+| app/sakhis.tsx:84 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)} |
 | app/search.tsx:137 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
 | app/search.tsx:184 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:237 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
@@ -1620,26 +1930,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/links/EmbedView.tsx:27 | accessibilityLabel | Show ${useAlt ? 'the first player' : e.alt.label} |
 | src/links/Viewer.tsx:108 | accessibilityLabel | ${source}: page |
 | src/links/Viewer.web.tsx:37 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
-| src/names/Layout.tsx:55 | label | Clear all |
-| src/names/NameDetail.tsx:35 | accessibilityLabel | Close |
-| src/names/NameDetail.tsx:44 | label | First letter |
-| src/names/NameDetail.tsx:47 | text | Meaning |
-| src/names/NameDetail.tsx:50 | text | The spelling and meaning are still to be checked by a Punjabi speaker. |
-| src/names/NameDetail.tsx:58 | text | Where it comes from |
-| src/names/NameDetail.tsx:65 | text | How to say it |
-| src/names/NameDetail.tsx:67 | text | A rough English guide. Capitals show the stressed part. |
-| src/names/NameDetail.tsx:79 | title | Share |
-| src/names/NameDetail.tsx:91 | accessibilityLabel | Close |
-| src/names/NameDetail.tsx:102 | text | Meaning |
-| src/names/NameDetail.tsx:105 | text | The spelling and meaning are still to be checked by a Punjabi speaker. |
-| src/names/NameDetail.tsx:111 | text | Where it comes from |
-| src/names/NameDetail.tsx:116 | accessibilityLabel | First letter ${n.letter}, for Naam Karan |
-| src/names/NameDetail.tsx:117 | text | First letter, for Naam Karan: |
-| src/names/NameDetail.tsx:123 | text | How to say it |
-| src/names/NameDetail.tsx:125 | text | A rough English guide. Capitals show the stressed part. |
-| src/names/NameDetail.tsx:135 | title | Share |
-| src/names/NameRow.tsx:32 | accessibilityLabel | ${n.name}, ${genderLabel(n.gender)}${n.meaning ? ', ' + n.meaning : ''} |
-| src/names/NameRow.tsx:33 | accessibilityHint | Shows the meaning and how to say it |
+| src/names/NameRow.tsx:36 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
 | src/nitnem/PolishRows.tsx:32 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/onboarding/store.tsx:25 | text | Promise |
 | src/page/parts.tsx:25 | accessibilityLabel | Clear search |

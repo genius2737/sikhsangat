@@ -2,7 +2,8 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollTop } from '@/scrollTop';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, fonts, P } from '@/ui';
+import { Button, fonts, P, typo } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourseData, useCourseExperience, useExperience, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
@@ -43,23 +44,26 @@ function Missed() {
   const questions = useMemo(() => (ready ? practiceRound(state, data, x, Math.random, known) : []), [ready, round, data, x, known]);
   const left = ready ? missedUnits(state, known).length : 0;
   const s = x.textScale;
+  const ct = useChrome();
+  const keptLine = ct('The list is kept on this phone only. Nothing is sent anywhere.');
 
   const finish = (results: RoundResult[]) => {
     const right = results.filter((r) => r.correct).length;
     return (
       <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12, gap: 12 }}>
-        <LText x={x} muted center>Practice what I missed</LText>
+        <LText x={x} muted center>{ct('Practice what I missed')}</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{right} / {results.length}</Text>
-        <LText x={x} center bold>{left ? `${cheer(x.age, right)} ${left === 1 ? 'One is' : `${left} are`} still on your list.` : 'Your list is clear. Well done!'}</LText>
-        {left ? <Button title="Practise again" icon="refresh" onPress={() => setRound((r) => r + 1)} /> : null}
-        <Button title="Back" tone="ghost" onPress={() => router.back()} />
+        {/* The coach's cheer (src/learn/coach.ts) is lesson text and stays as it is. */}
+        <LText x={x} center bold>{left ? `${cheer(x.age, right)} ${left === 1 ? ct('One is still on your list.') : ct('{n} are still on your list.', { n: left })}` : ct('Your list is clear. Well done!')}</LText>
+        {left ? <Button title={ct('Practise again')} icon="refresh" onPress={() => setRound((r) => r + 1)} /> : null}
+        <Button title={ct('Back')} tone="ghost" onPress={() => router.back()} />
       </View>
     );
   };
 
   return (
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra, gap: 12 }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Practice what I missed' }} />
+      <Stack.Screen options={{ title: ct('Practice what I missed') }} />
       {!ready ? null : (
         <>
           {questions.length ? null : <LearnPhatti style={{ maxWidth: 200, alignSelf: 'center' }} />}
@@ -75,18 +79,18 @@ function Missed() {
               passages={[]}
               words={[]}
               onExit={() => router.back()}
-              exitLabel="Stop for now"
+              exitLabel={ct('Stop for now')}
               finishView={finish}
               stopwatch={false}
               screenReader={screenReader}
               onTouching={onTouching}
             />
             </ScrollTop.Provider>
-          ) : <Button title="Back" tone="ghost" onPress={() => router.back()} />}
+          ) : <Button title={ct('Back')} tone="ghost" onPress={() => router.back()} />}
           {Object.keys(state.miss).length ? (
             <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 12, marginTop: 12, gap: 10 }}>
-              <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>The list is kept on this phone only. Nothing is sent anywhere.</P>
-              <Button title="Clear my list" tone="ghost" onPress={clear} />
+              <P muted style={typo('body', keptLine, 14 * s, 20 * s)}>{keptLine}</P>
+              <Button title={ct('Clear my list')} tone="ghost" onPress={clear} />
             </View>
           ) : null}
         </>

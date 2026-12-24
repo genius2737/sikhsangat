@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { radius, type } from '@/ui';
+import { radius, typo } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { ScrollTop } from '@/scrollTop';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -25,6 +26,7 @@ export default function PlayScreen() {
 }
 
 function Play() {
+  const ct = useChrome();
   const { level: rawLevel, game: rawGame, passage, step: rawStep, review } = useLocalSearchParams<{ level?: string; game?: string; passage?: string; step?: string; review?: string }>();
   const game = GAMES.find((g) => g.id === rawGame)?.id as GameId | undefined;
   const level = Math.min(LAST_LEVEL, Math.max(1, Number(rawLevel) || 1));
@@ -113,14 +115,15 @@ function Play() {
     say(i, [addedMessage(added.map(label))]);
     remake(i, tierOf(adaptNow(), trackId));
   };
-  const stay = (i: number) => { adapt.decline(trackId, open); say(i, [STAY_MESSAGE]); };
+  // The coach's other messages (levelUpMessage and the like, src/learn/adapt.ts) are lesson text and stay as they are.
+  const stay = (i: number) => { adapt.decline(trackId, open); say(i, [ct(STAY_MESSAGE)]); };
   const offer = (i: number) => (due ? (
     <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, gap: 10 }}>
-      <LText x={ax} bold center>{MOVE_ON}</LText>
-      {track?.choice === 'stay' ? <LText x={ax} muted center>Last time you chose to keep practising here. That is fine too.</LText> : null}
+      <LText x={ax} bold center>{ct(MOVE_ON)}</LText>
+      {track?.choice === 'stay' ? <LText x={ax} muted center>{ct('Last time you chose to keep practising here. That is fine too.')}</LText> : null}
       <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-        <GameButton title="Yes" icon="arrow-forward" tone="accent" onPress={() => yes(i)} x={ax} />
-        <GameButton title="Keep practising here" onPress={() => stay(i)} x={ax} />
+        <GameButton title={ct('Yes')} icon="arrow-forward" tone="accent" onPress={() => yes(i)} x={ax} />
+        <GameButton title={ct('Keep practising here')} onPress={() => stay(i)} x={ax} />
       </View>
     </View>
   ) : null);
@@ -129,28 +132,32 @@ function Play() {
     return <>{lines.map((l, k) => <LText key={k} x={ax} bold center>{l}</LText>)}{offer(i)}</>;
   };
 
-  const title = inCourse ? (review ? 'Review' : `Step ${step + 1}: ${game ? GAMES.find((g) => g.id === game)!.title : 'Game'}`)
-    : game ? GAMES.find((g) => g.id === game)!.title : `Level ${level}: ${LEVELS[level - 1].title}`;
+  const gameName = game ? ct(GAMES.find((g) => g.id === game)!.title) : ct('Game');
+  const title = inCourse ? (review ? ct('Review') : ct('Step {n}: {game}', { n: step + 1, game: gameName }))
+    : game ? gameName : ct('Level {n}: {title}', { n: level, title: ct(LEVELS[level - 1].title) });
   const locked = inCourse ? !stepOpen(course, cd.steps, step) : !game && level > state.reached;
   const openNow = pool ? Math.min(pool.keys.length, track?.intro || open) : 0;
+  const tierName = ct(TIERS[tier].name);
+  const poolLabel = pool ? ct(pool.label) : '';
+  const tierLine = `${tierName}${pool ? ` · ${ct('{open} of {total} {label}', { open: openNow, total: pool.keys.length, label: poolLabel })} · ${ct('{n} mastered', { n: masteredIn(adapt.state, pool.keys) })}` : ''}`;
+  const tierLabel = ct('Difficulty: {name}, {n} of {total}. It changes by itself as you play.', { name: tierName, n: tier + 1, total: TOP + 1 })
+    + (pool ? ` ${ct('{open} of {total} {label} open, {mastered} mastered.', { open: openNow, total: pool.keys.length, label: poolLabel, mastered: masteredIn(adapt.state, pool.keys) })}` : '');
   return (
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
-        <StateNote art={LearnPhatti} body={inCourse ? `This step is not open yet. Pass the quick check in step ${step} first.` : `This level is not open yet. Reach 80% in Level ${level - 1} first, or take the placement check.`} />
+        <StateNote art={LearnPhatti} body={inCourse ? ct('This step is not open yet. Pass the quick check in step {n} first.', { n: step }) : ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })} />
       ) : (
         <>
           <View
             accessible
-            accessibilityLabel={`Difficulty: ${TIERS[tier].name}, ${tier + 1} of ${TOP + 1}. It changes by itself as you play.${pool ? ` ${openNow} of ${pool.keys.length} ${pool.label} open, ${masteredIn(adapt.state, pool.keys)} mastered.` : ''}`}
+            accessibilityLabel={tierLabel}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}
           >
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: k <= tier ? t.accent : t.track }} />)}
             </View>
-            <Text style={[type.small, { color: t.sub, fontSize: 13 * ax.textScale }]}>
-              {TIERS[tier].name}{pool ? ` · ${openNow} of ${pool.keys.length} ${pool.label} · ${masteredIn(adapt.state, pool.keys)} mastered` : ''}
-            </Text>
+            <Text style={[typo('small', tierLine, 13 * ax.textScale), { color: t.sub }]}>{tierLine}</Text>
           </View>
           {game ? <GameIntroVoice game={game} /> : null}
           <ScrollTop.Provider value={toTop}>
@@ -169,7 +176,7 @@ function Play() {
               <View style={{ alignSelf: 'stretch', gap: 10 }}>
                 {offer(questions.length - 1)}
                 {note && note.round === round && note.i === questions.length - 1 && !due ? note.lines.map((l, k) => <LText key={k} x={ax} center>{l}</LText>) : null}
-                <GameButton title="See my progress" icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} x={ax} />
+                <GameButton title={ct('See my progress')} icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} x={ax} />
               </View>
             )}
             onRestart={() => setRound((r) => r + 1)}

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { GText, H, P, Pill, type, useTheme } from '@/ui';
+import { GText, H, P, Pill, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
@@ -17,6 +18,7 @@ import { ScrollRow } from '@/ScrollRow';
 // our own short pages, each with its sources. The official Warriors and martyrs links stay in the History folder.
 export default function Personalities() {
   const t = useTheme();
+  const ct = useChrome();
   const { content, on } = useContent();
   const three = on('keypads');
   const all = useMemo(() => toPersonalities(content.personalities), [content.personalities]);
@@ -31,19 +33,19 @@ export default function Personalities() {
   }, [scopes, three, all, q, kind, kinds]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Personalities and martyrs' }} />
-      <H>Sikh personalities and martyrs</H>
-      <P muted style={{ marginBottom: 12 }}>Short pages in our own words, with the sources the facts were checked in.</P>
-      <ReviewGate flag={FLAG.personalities} name="Sikh personalities and martyrs">
-        <SearchField value={q} onChangeText={setQ} placeholder="Search names" accessibilityLabel="Search personalities and martyrs" style={{ marginBottom: 12 }} />
+      <Stack.Screen options={{ title: ct('Personalities and martyrs') }} />
+      <H>{ct('Sikh personalities and martyrs')}</H>
+      <P muted style={{ marginBottom: 12 }}>{ct('Short pages in our own words, with the sources the facts were checked in.')}</P>
+      <ReviewGate flag={FLAG.personalities} name={ct('Sikh personalities and martyrs')}>
+        <SearchField value={q} onChangeText={setQ} placeholder={ct('Search names')} accessibilityLabel={ct('Search personalities and martyrs')} style={{ marginBottom: 12 }} />
         <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
-          {kinds.map((k) => <Pill key={k} label={k} active={kind === k} onPress={() => setKind(k)} />)}
+          {kinds.map((k) => <Pill key={k} label={k === 'All' ? ct('All') : k} active={kind === k} onPress={() => setKind(k)} />)}
         </ScrollRow>
         {list.map((p) => {
           const isOpen = open === p.id;
           return (
             <View key={p.id}>
-              <EntryRow label={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? 'Hide' : 'Read'} the page`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
+              <EntryRow label={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? ct('Hide the page') : ct('Read the page')}`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
                 <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
                 {p.gurmukhi ? <GText size={16}>{p.gurmukhi}</GText> : null}
                 <Text style={[type.small, { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
@@ -58,7 +60,7 @@ export default function Personalities() {
             </View>
           );
         })}
-        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
+        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? ct('Nothing matches. Try another word.') : ct('Nothing has been published here yet. Please check back soon.')} />}
       </ReviewGate>
     </ScrollView>
   );

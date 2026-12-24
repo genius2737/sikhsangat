@@ -1,7 +1,8 @@
 import React from 'react';
 import { Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { type, useTheme } from '@/ui';
+import { type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { EntryRow } from '@/page/parts';
 import { useGurus } from '@/gurus/hooks';
@@ -28,6 +29,7 @@ const OWN_PAGES: { flag: string; href: string; icon: IconName; label: string; de
 // its official page with credit (Read the page here); no text is copied. See docs/SIKH-HISTORY.md.
 export default function History() {
   const th = useTheme();
+  const ct = useChrome();
   const gurus = useGurus();
   const { on } = useContent();
   const saved = useSavedPages(); // the intro on the website says so once Sikh History pages are saved
@@ -37,13 +39,13 @@ export default function History() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Icon name={icon} size={22} color={th.icon} />
         <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: th.ink, fontSize: 16 }]}>{label}</Text>
-          <Text style={[type.small, { color: th.sub }]}>{detail}</Text>
+          <Text style={[typo('label', label, 16), { color: th.ink }]}>{label}</Text>
+          <Text style={[typo('small', detail), { color: th.sub }]}>{detail}</Text>
         </View>
       </View>
     </EntryRow>
   );
-  const ownCards = own.length ? <View style={{ marginBottom: 16 }}>{own.map((p) => row(p.href, p.icon, p.label, p.detail, p.detail, () => router.push(p.href as never)))}</View> : null;
+  const ownCards = own.length ? <View style={{ marginBottom: 16 }}>{own.map((p) => row(p.href, p.icon, ct(p.label), ct(p.detail), ct(p.detail), () => router.push(p.href as never)))}</View> : null;
   const gurusCard = gurus.length ? row('gurus', 'people-outline', TEXT.historyGurus, `${TEXT.historyGurusDetail} · ${gurus.length}`, TEXT.historyGurusDetail, () => router.push('/gurus')) : null;
   return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={ownCards} sectionTop={{ 'The 10 Guru Sahib': gurusCard }} />;
 }

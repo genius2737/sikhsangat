@@ -30,7 +30,7 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <Icon name={icon} size={18} color={t.icon} style={{ marginTop: 2 }} />
       <View style={{ flex: 1 }}>
-        <Text style={[type.small, { color: t.sub }]}>{label}</Text>
+        <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
         <Text style={[type.body, { color: t.ink, marginTop: 2 }]}>{value}</Text>
       </View>
     </View>
@@ -39,18 +39,20 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
 
 function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' }) {
   const t = useTheme();
+  const ct = useChrome();
   if (!guru) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
+  const nextWord = next ? ct('Next Guru') : ct('Previous Guru');
   return (
     <Pressable
       style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
       accessibilityRole="button"
-      accessibilityLabel={`${next ? 'Next' : 'Previous'} Guru: ${guru.name}`}
+      accessibilityLabel={ct(next ? 'Next Guru: {name}' : 'Previous Guru: {name}', { name: guru.name })}
       onPress={() => router.replace({ pathname: '/guru/[id]', params: { id: guru.id } })}
     >
       <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
-        <Text style={[type.small, { color: t.sub }]}>{next ? 'Next Guru' : 'Previous Guru'}</Text>
+        <Text style={[typo('small', nextWord), { color: t.sub }]}>{nextWord}</Text>
       </View>
       <Text numberOfLines={2} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
     </Pressable>
@@ -81,8 +83,8 @@ function Guru() {
   if (!g) return (
     <Screen>
       {header}
-      <P>This page isn't available. It may have been removed or renamed.</P>
-      <Button title="All Gurus" tone="ghost" icon="chevron-forward" style={{ marginTop: 16 }} onPress={() => router.replace('/gurus')} />
+      <P>{ct("This page isn't available. It may have been removed or renamed.")}</P>
+      <Button title={ct('All Gurus')} tone="ghost" icon="chevron-forward" style={{ marginTop: 16 }} onPress={() => router.replace('/gurus')} />
     </Screen>
   );
   const { prev, next } = neighbours(gurus, g.id);
@@ -94,7 +96,7 @@ function Guru() {
   const days = on('calendar') ? guruDays<CalEvent>(g, events, now, nextOccurrence, (e) => (e.year === null ? null : dateInYear(e, e.year))) : [];
   const gurdwaras = historic.shown ? gurdwarasOf(g, places) : [];
   const cards = on(GURUS_LAYOUT_FLAG);
-  const order = ORDINALS[index] ? `The ${ORDINALS[index].toLowerCase()} Guru` : '';
+  const order = ORDINALS[index] ? ct(`The ${ORDINALS[index].toLowerCase()} Guru`) : '';
   return (
     <Screen bg={t.reader}>
       {header}
@@ -105,26 +107,26 @@ function Guru() {
         <TimelineCard gurus={gurus} active={g.id} />
       </>) : (<>
       <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>{g.name}</Text>
-      <Text style={[type.body, { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
+      <Text style={[typo('body', order), { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
       <GuruPortrait name={g.name} id={g.id} />
       <TimelineStrip gurus={gurus} active={g.id} />
       {g.essence ? <Text style={[type.heading, { fontFamily: fonts.serifItalic, color: t.sub, marginTop: 20 }]}>{g.essence}</Text> : null}
       <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>
-        <Fact icon="calendar-outline" label="Born" value={g.born} />
-        <Fact icon="location-outline" label="Place of birth" value={g.place} />
-        <Fact icon="time-outline" label={index === 0 ? 'Guru (founder)' : 'Guruship'} value={gurushipLabel(g)} />
+        <Fact icon="calendar-outline" label={ct('Born')} value={g.born} />
+        <Fact icon="location-outline" label={ct('Place of birth')} value={g.place} />
+        <Fact icon="time-outline" label={index === 0 ? ct('Guru (founder)') : ct('Guruship')} value={gurushipLabel(g)} />
       </View>
       </>)}
       {g.summary ? (
         <View style={{ marginTop: 28 }}>
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 10 }]}>Life</Text>
+          <Text accessibilityRole="header" style={[typo('title', ct('Life')), { color: t.ink, marginBottom: 10 }]}>{ct('Life')}</Text>
           {paragraphs(g.summary).map((p, i) => <P key={i} style={{ fontSize: 18, lineHeight: 30, marginBottom: 14 }}>{p}</P>)}
         </View>
       ) : null}
       {cards ? <TeachingsCard lines={teachings} /> : teachings.length ? (
         <View>
           <Divider />
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>Key teachings</Text>
+          <Text accessibilityRole="header" style={[typo('title', ct('Key teachings')), { color: t.ink, marginBottom: 4 }]}>{ct('Key teachings')}</Text>
           {teachings.map((line, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>
               <View style={{ width: 6, height: 6, borderRadius: radius.round, backgroundColor: t.gold, marginTop: 12 }} />
@@ -135,7 +137,7 @@ function Guru() {
       ) : null}
       {related.length ? (
         <View style={{ marginTop: 28 }}>
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>Related sakhis</Text>
+          <Text accessibilityRole="header" style={[typo('title', ct('Related sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Related sakhis')}</Text>
           {related.map((s) => (
             <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
@@ -152,9 +154,9 @@ function Guru() {
             const e = d.event;
             const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
             const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now))}`;
-            const note = e.needsReview ? ', day to be confirmed with your Gurdwara' : e.checked ? '' : ', date to be verified';
+            const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be verified');
             return (
-              <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. Open this day in the Calendar`}
+              <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
                 onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>
                 <Text style={[type.heading, { color: t.ink }]}>{d.kind}</Text>
                 {e.gurmukhi ? <GText size={15} muted>{e.gurmukhi}</GText> : null}
@@ -169,7 +171,7 @@ function Guru() {
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Historical Gurdwaras')), { color: t.ink, marginBottom: 4 }]}>{ct('Historical Gurdwaras')}</Text>
           {gurdwaras.map((p) => (
-            <EntryRow key={p.id} label={`${p.name}, ${p.place}, ${p.country}. Open its history`}
+            <EntryRow key={p.id} label={`${p.name}, ${p.place}, ${p.country}. ${ct('Open its history')}`}
               onPress={() => router.push({ pathname: '/historic-gurdwaras', params: { open: p.id } })}>
               <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
               {p.gurmukhi ? <GText size={16} muted>{p.gurmukhi}</GText> : null}
@@ -185,7 +187,7 @@ function Guru() {
         </View>
       ) : null}
       <Pressable onPress={() => router.dismissTo('/gurus')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.control }}>
-        <Text style={[type.label, { color: t.sub }]}>All Gurus</Text>
+        <Text style={[typo('label', ct('All Gurus')), { color: t.sub }]}>{ct('All Gurus')}</Text>
       </Pressable>
     </Screen>
   );

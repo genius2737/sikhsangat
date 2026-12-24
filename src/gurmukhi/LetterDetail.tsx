@@ -5,6 +5,7 @@ import { Icon } from '@/art/Icon';
 import { ArchCrown } from '@/art';
 import { LETTERS } from '@/data/gurmukhi';
 import { SpeakRow, Tutor } from './SoundParts';
+import { useChrome } from '@/chrome/useChrome';
 import type { Sound } from './useSound';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 
 export function LetterDetail({ index, learned, onToggleLearned, onChange, onClose, sound }: Props) {
   const t = useTheme();
+  const ct = useChrome();
   const letter = index === null ? null : LETTERS[index];
   const known = letter ? learned.includes(letter.glyph) : false;
   const step = (d: number) => index !== null && onChange((index + d + LETTERS.length) % LETTERS.length);
@@ -27,10 +29,8 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
       {letter ? (
         <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <P muted>
-              Letter {index! + 1} of {LETTERS.length}
-            </P>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
+            <P muted>{ct('Letter {n} of {total}', { n: index! + 1, total: LETTERS.length })}</P>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct('Close')} hitSlop={8} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="close" size={26} color={t.ink} />
             </Pressable>
           </View>
@@ -40,14 +40,14 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
             <GText size={130}>{letter.glyph}</GText>
             <Text style={[type.display, { color: t.ink }]}>{letter.name}</Text>
             <P muted>{letter.roman}</P>
-            <P style={{ marginTop: 8, textAlign: 'center' }}>Sound: {letter.sound}</P>
+            <P style={{ marginTop: 8, textAlign: 'center' }}>{ct('Sound: {sound}', { sound: letter.sound })}</P>
             {letter.note ? <P muted style={{ marginTop: 4, textAlign: 'center' }}>{letter.note}</P> : null}
             {sound?.enabled ? <View style={{ marginTop: 10 }}><SpeakRow sound={sound} text={letter.glyph} name={letter.name} center /></View> : null}
           </View>
 
           {letter.examples.length ? (
             <View style={{ borderTopWidth: 1, borderTopColor: t.line, marginBottom: 12 }}>
-              <P muted style={{ paddingTop: 10 }}>Example words</P>
+              <P muted style={{ paddingTop: 10 }}>{ct('Example words')}</P>
               {letter.examples.map((e) => (
                 <View key={e.word} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: t.line }}>
                   <GText size={28} style={{ minWidth: 96 }}>{e.word}</GText>
@@ -61,15 +61,15 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
             </View>
           ) : null}
 
-          {sound?.enabled ? <Tutor letter={letter} sound={sound} /> : <P muted style={{ textAlign: 'center', marginBottom: 12 }}>Audio for each letter may come in a later update.</P>}
+          {sound?.enabled ? <Tutor letter={letter} sound={sound} /> : <P muted style={{ textAlign: 'center', marginBottom: 12 }}>{ct('Audio for each letter may come in a later update.')}</P>}
 
-          <Button title={known ? 'Learned (tap to undo)' : 'Mark as learned'} icon={known ? 'checkmark-circle' : undefined} tone={known ? 'ghost' : 'primary'} onPress={() => onToggleLearned(letter.glyph)} />
+          <Button title={known ? ct('Learned (tap to undo)') : ct('Mark as learned')} icon={known ? 'checkmark-circle' : undefined} tone={known ? 'ghost' : 'primary'} onPress={() => onToggleLearned(letter.glyph)} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
             <View style={{ flex: 1 }}>
-              <Button title="Previous" tone="ghost" onPress={() => step(-1)} />
+              <Button title={ct('Previous letter')} tone="ghost" onPress={() => step(-1)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button title="Next" tone="ghost" onPress={() => step(1)} />
+              <Button title={ct('Next letter')} tone="ghost" onPress={() => step(1)} />
             </View>
           </View>
         </ScrollView>

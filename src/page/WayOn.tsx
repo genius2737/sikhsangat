@@ -19,7 +19,8 @@ export function HomeButton() {
 }
 
 // A whole screen behind its feat_ switch, so an address, a saved item or an old reminder cannot open a feature whose
-// tile is hidden. `title` names the screen in the top bar while it is off.
+// tile is hidden. `title` (English) names the screen in the top bar while it is off, in the app language by the same rule
+// as every other top bar name (useHeaderTitle: feat_chrome_i18n and feat_header_i18n).
 export function FeatureGate({ flag, title, children }: { flag: string; title: string; children: React.ReactNode }) {
   const { on } = useContent();
   const lang = useChromeLang();

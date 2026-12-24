@@ -4,12 +4,12 @@ import { shareWords } from '@/share';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
 import { Stack } from 'expo-router';
-import { Button, Card, GText, MIN_TOUCH, Pill, column, radius, type, useTheme, useReveal } from '@/ui';
+import { Button, Card, GText, MIN_TOUCH, Pill, column, radius, type, typo, useTheme, useReveal } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
-import { GENDER_FILTERS, NAME_AKHAR, activeFilters, countText, hukamLetter, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
+import { GENDER_FILTERS, NAME_AKHAR, activeFilters, hukamLetter, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
 import { CardRule, FilterChips, FilterLabel, LetterHead, NameCard } from '@/names/Layout';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useNameSearch, useNamesById } from '@/names/hooks';
@@ -69,6 +69,21 @@ function Names() {
   const playerSpace = useMiniPlayerSpace(); // room under the list for the mini player (new layout)
 
   const all = view === 'all';
+  // Words of the screen, made once so typo() can choose the face and line height for the script they come out in.
+  const titleWord = ct('Baby names');
+  const subtitle = allTotal.current ? ct('{n} names with meanings, to choose with love.', { n: allTotal.current }) : ct('Names with meanings, to choose with love.');
+  const searchHint = ct('Search names or meanings');
+  const allNamesWord = ct('All names');
+  const shortlistWord = mine.length ? ct('My shortlist · {n}', { n: mine.length }) : ct('My shortlist');
+  const offlineLine = ct('Offline: showing the names saved in the app.');
+  const loadingNames = ct('Loading names…');
+  const firstLetterHelp = ct('At Naam Karan the Hukamnama gives the first letter of the name.');
+  const firstLetterFrom = ct('First letter (from the Hukamnama at Naam Karan)');
+  const keptWord = mine.length === 1 ? ct('1 name kept') : ct('{n} names kept', { n: mine.length });
+  const countLine = (shown: number, total: number) => (total === 1 ? ct('1 name') : shown < total ? ct('Showing {shown} of {total} names', { shown, total }) : ct('{n} names', { n: total }));
+  const chips = activeFilters({ query, gender, letter }).map((f) => (f.key === 'gender'
+    ? { ...f, label: ct(f.label), a11y: ct('Remove filter {label}', { label: ct(f.label) }) }
+    : f.key === 'query' ? { ...f, a11y: ct('Remove search {q}', { q: query.trim() }) } : { ...f, a11y: ct('Remove first letter {letter}', { letter }) }));
   // Naam Karan (feat_names_hukam_letter): the first letter of the first line of today's Hukamnama (after the raag
   // heading) picks the first letter of the name. The line is shown as BaniDB gives it, with its Ang, so the family can
   // see where the letter came from. An older copy (offline) says its date, never "today".
@@ -102,32 +117,32 @@ function Names() {
   ) : null;
   const hukamButton = <Button title={ct("Use today's Hukamnama letter")} tone="ghost" icon="book-outline" onPress={pickHukamLetter} disabled={hukamBusy} />;
   const genderPills = GENDER_FILTERS.map((g) => (
-    <Pill key={g.value} label={g.label} active={gender === g.value} onPress={() => setGender(g.value)}
-      accessibilityLabel={g.value === 'all' ? 'All names' : g.value === 'U' ? 'Unisex names only' : `${g.label} names, including unisex`} />
+    <Pill key={g.value} label={ct(g.label)} active={gender === g.value} onPress={() => setGender(g.value)}
+      accessibilityLabel={g.value === 'all' ? ct('All names') : g.value === 'U' ? ct('Unisex names only') : ct('{label} names, including unisex', { label: ct(g.label) })} />
   ));
   const letterChips = (
     <>
-      <LetterChip label="All" active={!letter} onPress={() => setLetter('')} a11y="All first letters" />
+      <LetterChip label={ct('All')} active={!letter} onPress={() => setLetter('')} a11y={ct('All first letters')} />
       {letters.map((l) => (
         <LetterChip key={l} label={l} gurmukhi active={letter === l} quiet={!search.loading && !search.letters[l]} onPress={() => setLetter(letter === l ? '' : l)}
-          a11y={`Names starting with ${l}, ${search.letters[l] ? search.letters[l] : search.loading ? 'loading' : 'none yet'}`} tall={fresh} />
+          a11y={ct('Names starting with {letter}, {count}', { letter: l, count: search.letters[l] ? search.letters[l] : search.loading ? ct('loading') : ct('none yet') })} tall={fresh} />
       ))}
     </>
   );
   const showCount = (filtered || search.hasMore) && !(scopes && query.trim());
   const emptyNote = !search.loading && search.total === 0 ? (
-    <StateNote art={EmptySearch} body={letter && !query.trim() ? ct('No names starting with {letter} in the list yet.', { letter }) : filtered ? 'No names match your search.' : 'No names yet.'}>
-      {filtered ? <Button title="Show all names" tone="ghost" onPress={clearAll} /> : null}
+    <StateNote art={EmptySearch} body={letter && !query.trim() ? ct('No names starting with {letter} in the list yet.', { letter }) : filtered ? ct('No names match your search.') : ct('No names yet.')}>
+      {filtered ? <Button title={ct('Show all names')} tone="ghost" onPress={clearAll} /> : null}
     </StateNote>
   ) : null;
   const moreButton = search.hasMore ? (
     <View style={{ marginTop: 16 }}>
-      <Button title={search.loadingMore ? 'Loading…' : 'Show more names'} tone="ghost" disabled={search.loadingMore} onPress={() => { search.loadMore(); }} />
+      <Button title={search.loadingMore ? ct('Loading…') : ct('Show more names')} tone="ghost" disabled={search.loadingMore} onPress={() => { search.loadMore(); }} />
     </View>
   ) : null;
   const emptyShortlist = (
-    <StateNote art={EmptySaved} body="Your shortlist is empty. Tap the heart next to any name to keep it here.">
-      <Button title="Browse names" tone="ghost" onPress={() => setView('all')} />
+    <StateNote art={EmptySaved} body={ct('Your shortlist is empty. Tap the heart next to any name to keep it here.')}>
+      <Button title={ct('Browse names')} tone="ghost" onPress={() => setView('all')} />
     </StateNote>
   );
   const removeFilter = (key: 'query' | 'gender' | 'letter') => {
@@ -141,38 +156,38 @@ function Names() {
         <Stack.Screen options={{ title: '' }} />
         <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 48 + playerSpace }]}
           keyboardShouldPersistTaps="handled" onScroll={nearEnd} scrollEventThrottle={200} refreshControl={refreshControl}>
-          <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>Baby names</Text>
-          <Text style={[type.body, { color: t.sub }]}>{`${allTotal.current ? `${allTotal.current} names` : 'Names'} with meanings, to choose with love.`}</Text>
+          <Text accessibilityRole="header" style={[typo('display', titleWord), { color: t.ink }]}>{titleWord}</Text>
+          <Text style={[typo('body', subtitle), { color: t.sub }]}>{subtitle}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, marginBottom: 16 }}>
-            <Pill label="All names" active={all} onPress={() => setView('all')} />
-            <Pill label={`My shortlist${mine.length ? ` · ${mine.length}` : ''}`} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />
+            <Pill label={allNamesWord} active={all} onPress={() => setView('all')} />
+            <Pill label={shortlistWord} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />
           </View>
           {all ? (
             <>
               <Card style={{ marginBottom: 16 }}>
                 {scopes ? (
-                  <ScopedBox scope="names" placeholder="Search names or meanings" query={query} setQuery={setQuery} count={query.trim() && !search.loading && search.total ? search.total : null} searching={!!query.trim() && search.loading} />
+                  <ScopedBox scope="names" placeholder={searchHint} query={query} setQuery={setQuery} count={query.trim() && !search.loading && search.total ? search.total : null} searching={!!query.trim() && search.loading} />
                 ) : (
                   <>
-                    <SearchField value={query} onChangeText={setQuery} placeholder="Search names or meanings" accessibilityLabel="Search names or meanings" autoCapitalize="none" />
+                    <SearchField value={query} onChangeText={setQuery} placeholder={searchHint} accessibilityLabel={searchHint} autoCapitalize="none" />
                     <LangHint />
                   </>
                 )}
                 <CardRule />
-                <FilterLabel>Gender</FilterLabel>
+                <FilterLabel>{ct('Gender')}</FilterLabel>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{genderPills}</View>
                 <CardRule />
-                <FilterLabel>First letter</FilterLabel>
-                <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>At Naam Karan the Hukamnama gives the first letter of the name.</Text>
+                <FilterLabel>{ct('First letter')}</FilterLabel>
+                <Text style={[typo('small', firstLetterHelp), { color: t.sub, marginBottom: 8 }]}>{firstLetterHelp}</Text>
                 <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6 }}>{letterChips}</ScrollRow>
                 {hukamOn ? <View style={{ gap: 8, marginTop: 12 }}>{hukamButton}{hukamNote}</View> : null}
               </Card>
-              {search.offline ? <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>Offline: showing the names saved in the app.</Text> : null}
-              {search.loading && !search.names.length ? <StateNote kind="loading" body="Loading names…" /> : null}
+              {search.offline ? <Text style={[typo('small', offlineLine), { color: t.sub, marginBottom: 4 }]}>{offlineLine}</Text> : null}
+              {search.loading && !search.names.length ? <StateNote kind="loading" body={loadingNames} /> : null}
               {showCount ? (
-                <Text accessibilityLiveRegion="polite" style={[type.label, { color: t.ink, marginBottom: 8 }]}>{countText(search.names.length, search.total)}</Text>
+                <Text accessibilityLiveRegion="polite" style={[typo('label', countLine(search.names.length, search.total)), { color: t.ink, marginBottom: 8 }]}>{countLine(search.names.length, search.total)}</Text>
               ) : null}
-              <FilterChips filters={activeFilters({ query, gender, letter })} onRemove={removeFilter} onClear={() => { clearAll(); setHukam(null); }} />
+              <FilterChips filters={chips} onRemove={removeFilter} onClear={() => { clearAll(); setHukam(null); }} />
               {groups.map((g) => (
                 <View key={g.letter}>
                   <LetterHead letter={g.letter} />
@@ -184,9 +199,9 @@ function Names() {
             </>
           ) : mine.length ? (
             <View style={{ gap: 16 }}>
-              <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{mine.length === 1 ? '1 name kept' : `${mine.length} names kept`}</Text>
+              <Text accessibilityRole="header" style={[typo('heading', keptWord), { color: t.ink }]}>{keptWord}</Text>
               <NameCard>{mine.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameCard>
-              <Button title="Share shortlist" icon="share-outline" tone="ghost" onPress={shareList} />
+              <Button title={ct('Share shortlist')} icon="share-outline" tone="ghost" onPress={shareList} />
             </View>
           ) : emptyShortlist}
         </ScrollView>
@@ -207,13 +222,13 @@ function Names() {
         refreshControl={refreshControl}
       >
         <View style={{ paddingHorizontal: 20 }}>
-          <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>Baby names</Text>
-          <Text style={[type.body, { color: t.sub }]}>{`${allTotal.current ? `${allTotal.current} names` : 'Names'} with meanings, to choose with love.`}</Text>
+          <Text accessibilityRole="header" style={[typo('display', titleWord), { color: t.ink }]}>{titleWord}</Text>
+          <Text style={[typo('body', subtitle), { color: t.sub }]}>{subtitle}</Text>
           {all && scopes ? (
-            <View style={{ marginTop: 16 }}><ScopedBox scope="names" placeholder="Search names or meanings" query={query} setQuery={setQuery} count={query.trim() && !search.loading && search.total ? search.total : null} searching={!!query.trim() && search.loading} /></View>
+            <View style={{ marginTop: 16 }}><ScopedBox scope="names" placeholder={searchHint} query={query} setQuery={setQuery} count={query.trim() && !search.loading && search.total ? search.total : null} searching={!!query.trim() && search.loading} /></View>
           ) : all ? (
             <>
-              <SearchField value={query} onChangeText={setQuery} placeholder="Search names or meanings" accessibilityLabel="Search names or meanings" autoCapitalize="none" style={{ marginTop: 16 }} />
+              <SearchField value={query} onChangeText={setQuery} placeholder={searchHint} accessibilityLabel={searchHint} autoCapitalize="none" style={{ marginTop: 16 }} />
               <LangHint />
             </>
           ) : null}
@@ -221,14 +236,14 @@ function Names() {
 
         <View style={{ paddingTop: all ? 4 : 16, gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20 }}>
-            <Pill label="All names" active={all} onPress={() => setView('all')} />
-            <Pill label={`My shortlist${mine.length ? ` · ${mine.length}` : ''}`} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />
+            <Pill label={allNamesWord} active={all} onPress={() => setView('all')} />
+            <Pill label={shortlistWord} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />
           </View>
           {all ? (
             <>
               <ScrollRow contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>{genderPills}</ScrollRow>
               {/* Naam Karan: the first letter of the Hukamnama gives the first letter of the name. */}
-              <Text style={[type.small, { color: t.sub, paddingHorizontal: 20 }]}>First letter (from the Hukamnama at Naam Karan)</Text>
+              <Text style={[typo('small', firstLetterFrom), { color: t.sub, paddingHorizontal: 20 }]}>{firstLetterFrom}</Text>
               <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: 20 }}>{letterChips}</ScrollRow>
               {hukamOn ? <View style={{ paddingHorizontal: 20, gap: 6 }}>{hukamButton}{hukamNote}</View> : null}
             </>
@@ -238,10 +253,10 @@ function Names() {
         <View style={{ paddingHorizontal: 20, paddingTop: all ? 12 : 20, paddingBottom: 48 }}>
           {all ? (
             <>
-              {search.offline ? <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>Offline: showing the names saved in the app.</Text> : null}
-              {search.loading && !search.names.length ? <StateNote kind="loading" body="Loading names…" /> : null}
+              {search.offline ? <Text style={[typo('small', offlineLine), { color: t.sub, marginBottom: 4 }]}>{offlineLine}</Text> : null}
+              {search.loading && !search.names.length ? <StateNote kind="loading" body={loadingNames} /> : null}
               {showCount ? (
-                <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 4 }]}>{countText(search.names.length, search.total)}</Text>
+                <Text accessibilityLiveRegion="polite" style={[typo('small', countLine(search.names.length, search.total)), { color: t.sub, marginBottom: 4 }]}>{countLine(search.names.length, search.total)}</Text>
               ) : null}
               {groups.map((g) => (
                 <View key={g.letter} style={{ paddingTop: 12 }}>
@@ -255,7 +270,7 @@ function Names() {
           ) : mine.length ? (
             <View style={{ gap: 16 }}>
               <NameGroup>{mine.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameGroup>
-              <Button title="Share shortlist" icon="share-outline" tone="ghost" onPress={shareList} />
+              <Button title={ct('Share shortlist')} icon="share-outline" tone="ghost" onPress={shareList} />
             </View>
           ) : emptyShortlist}
         </View>

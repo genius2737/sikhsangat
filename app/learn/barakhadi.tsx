@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, GText, H, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
+import { Button, Card, GText, H, MIN_TOUCH, P, radius, Screen, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { ScrollRow } from '@/ScrollRow';
 import { isQuick } from '@/learn/adapt';
@@ -15,6 +16,7 @@ import { HomeButton } from '@/page/WayOn';
 // syllables, so the sound is shown in English letters and the screen says so. Works offline: everything is on the phone.
 export default function Barakhadi() {
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const { state, ready, record } = useAdapt();
   const age = useLearn().state.age ?? 'adults';
@@ -42,29 +44,30 @@ export default function Barakhadi() {
   const next = () => { shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1); };
   const detail = useMemo(() => (picked ? parseKey(picked) : null), [picked]);
 
-  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: 'Barakhadi' }} /><Card><P>The Barakhadi chart is not switched on yet.</P><HomeButton /></Card></Screen>;
-  if (!ready) return <Screen><Stack.Screen options={{ title: 'Barakhadi' }} /><P muted>Loading your progress…</P></Screen>;
+  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: ct('Barakhadi') }} /><Card><P>{ct('The Barakhadi chart is not switched on yet.')}</P><HomeButton /></Card></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Barakhadi') }} /><P muted>{ct('Loading your progress…')}</P></Screen>;
 
   if (row) {
     const letter = CONSONANTS.find((l) => l.glyph === row)!;
     const done = at >= round.length;
+    const scoreLine = ct('{right} of {total} right', { right: score, total: round.length });
     return (
       <Screen>
-        <Stack.Screen options={{ title: `Practise ${letter.name}` }} />
+        <Stack.Screen options={{ title: ct('Practise {name}', { name: letter.name }) }} />
         {round.length === 0 ? (
-          <Card><P>Could not make a round for this row. Please go back and try again.</P></Card>
+          <Card><P>{ct('Could not make a round for this row. Please go back and try again.')}</P></Card>
         ) : done ? (
           <Card>
-            <Text style={[type.heading, { color: t.ink }]}>{score} of {round.length} right</Text>
-            <P muted style={{ marginVertical: 8 }}>{rowMastered(state, row)} of {COLUMNS.length} sounds in this row are mastered.</P>
-            <Button title="Practise this row again" onPress={() => start(row)} />
+            <Text style={[typo('heading', scoreLine), { color: t.ink }]}>{scoreLine}</Text>
+            <P muted style={{ marginVertical: 8 }}>{ct('{n} of {total} sounds in this row are mastered.', { n: rowMastered(state, row), total: COLUMNS.length })}</P>
+            <Button title={ct('Practise this row again')} onPress={() => start(row)} />
             <View style={{ height: 8 }} />
-            <Button title="Back to the chart" tone="ghost" onPress={() => setRow(null)} />
+            <Button title={ct('Back to the chart')} tone="ghost" onPress={() => setRow(null)} />
           </Card>
         ) : q ? (
           <>
-            <P muted>Question {at + 1} of {round.length}. How does this sound?</P>
-            <View style={{ alignItems: 'center', marginVertical: 12 }} accessibilityLabel={`Syllable ${q.text}`}><GText size={110}>{q.text}</GText></View>
+            <P muted>{ct('Question {n} of {total}. How does this sound?', { n: at + 1, total: round.length })}</P>
+            <View style={{ alignItems: 'center', marginVertical: 12 }} accessibilityLabel={ct('Syllable {text}', { text: q.text })}><GText size={110}>{q.text}</GText></View>
             {q.options.map((o) => {
               const right = chosen && isRight(q, o), wrong = chosen === o && !right;
               return (
@@ -74,39 +77,39 @@ export default function Barakhadi() {
                 </Pressable>
               );
             })}
-            {chosen ? <Button title={at + 1 === round.length ? 'See my score' : 'Next'} onPress={next} /> : null}
+            {chosen ? <Button title={at + 1 === round.length ? ct('See my score') : ct('Next question')} onPress={next} /> : null}
           </>
         ) : null}
-        {!done ? <Button title="Stop and go back" tone="ghost" onPress={() => setRow(null)} /> : null}
+        {!done ? <Button title={ct('Stop and go back')} tone="ghost" onPress={() => setRow(null)} /> : null}
       </Screen>
     );
   }
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Barakhadi' }} />
-      <P muted style={{ marginBottom: 8 }}>{LEARN_TITLE}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.</P>
+      <Stack.Screen options={{ title: ct('Barakhadi') }} />
+      <P muted style={{ marginBottom: 8 }}>{ct('{section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.', { section: ct(LEARN_TITLE) })}</P>
       {detail ? (
         <Card>
           <View style={{ alignItems: 'center' }}>
             <GText size={120}>{detail.text}</GText>
             <Text style={[type.display, { color: t.ink }]}>{detail.roman}</Text>
-            <P muted>{COLUMNS.find((c) => c.name === detail.vowel)!.name} ({detail.vowel === 'mukta' ? 'no sign' : COLUMNS.find((c) => c.name === detail.vowel)!.sign})</P>
+            <P muted>{COLUMNS.find((c) => c.name === detail.vowel)!.name} ({detail.vowel === 'mukta' ? ct('no sign') : COLUMNS.find((c) => c.name === detail.vowel)!.sign})</P>
           </View>
-          <Button title="Close" tone="ghost" onPress={() => setPicked(null)} />
+          <Button title={ct('Close')} tone="ghost" onPress={() => setPicked(null)} />
         </Card>
       ) : null}
       {CONSONANTS.map((l) => (
         <Card key={l.glyph}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <H>{l.name} <GText size={28}>{l.glyph}</GText></H>
-            <P muted>{rowMastered(state, l.glyph)} of {COLUMNS.length} mastered</P>
+            <P muted>{ct('{n} of {total} mastered', { n: rowMastered(state, l.glyph), total: COLUMNS.length })}</P>
           </View>
           <ScrollRow bg={t.card} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
             {COLUMNS.map((c) => {
               const k = syllableKey(l.glyph, c.name), s = parseKey(k)!;
               return (
-                <Pressable key={k} onPress={() => setPicked(k)} accessibilityRole="button" accessibilityLabel={`${s.roman}, ${l.name} with ${c.name}`}
+                <Pressable key={k} onPress={() => setPicked(k)} accessibilityRole="button" accessibilityLabel={`${s.roman}, ${ct('{letter} with {sign}', { letter: l.name, sign: c.name })}`}
                   style={{ minWidth: MIN_TOUCH + 8, minHeight: MIN_TOUCH + 12, borderRadius: radius.card, borderWidth: picked === k ? 3 : 1, borderColor: picked === k ? t.ink : t.line, backgroundColor: t.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
                   <GText size={30}>{s.text}</GText>
                   <Text style={[type.small, { color: t.sub }]}>{s.roman}</Text>
@@ -114,7 +117,7 @@ export default function Barakhadi() {
               );
             })}
           </ScrollRow>
-          <Button title={`Practise ${l.name}`} tone="ghost" onPress={() => start(l.glyph)} />
+          <Button title={ct('Practise {name}', { name: l.name })} tone="ghost" onPress={() => start(l.glyph)} />
         </Card>
       ))}
     </Screen>
