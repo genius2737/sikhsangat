@@ -35,7 +35,7 @@ import { filterRows } from '@/search/logic';
 export function OfficialLinks({ list, heading, intro, sectionTop }: { list: ListId; heading?: string; intro?: string; sectionTop?: Record<string, React.ReactNode> }) {
   const th = useTheme();
   const ct = useChrome();
-  const { rows: all } = useOfficialLinks(list);
+  const { rows: all, state } = useOfficialLinks(list);
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
   // A row with a saved copy (src/savedpages, such as a sikh-history.com page) is listed: the app's own reader shows it.
@@ -75,6 +75,9 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
   // A list with no rows left but a section with its own top (History's Gurus timeline on the website) still shows it.
   const ownTop = active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null;
+  // The list is on its way (it is no longer in the app's first script): say so, never an empty page.
+  if (state === 'loading') return <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={ct(heading)} /> : null}{ownTop}<StateNote kind="loading" body={ct('Loading')} /></View>;
+  if (state === 'failed' && !ownTop) return <StateNote kind="offline" body={ct('No internet connection')} />;
   if (!rows.length && ownTop) return <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={ct(heading)} /> : null}{ownTop}{onPhone ? <P muted>{onPhone}</P> : null}</View>;
   if (!rows.length) return gatkaEmpty ? <StateNote body={ct(TEXT.reviewEmpty)} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={ct(heading)} /> : null}<P muted>{onPhone}</P></View> : null;
 

@@ -134,6 +134,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/api/banidb.test.mjs",
   "node ../scripts/dummy-audit.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/offline/load.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/offline/lazy.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/chips.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/reader/notfound.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/logic.test.mjs",
