@@ -20,7 +20,7 @@ import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { useRadioRows } from '@/listen/hooks';
-import { useUnavailable } from '@/listen/useUnavailable';
+import { useAnswering, useUnavailable } from '@/listen/useUnavailable';
 import { UNAVAILABLE_TEXT, isHidden } from '@/listen/unavailable';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
@@ -61,7 +61,8 @@ export default function Radio() {
   // Leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
   useFocusEffect(useCallback(() => () => setEmbedFor(null), []));
   const unavailable = useUnavailable();
-  const all = stationGroups(radioRows, AMRITVELA, on('amritvela'))
+  const answering = useAnswering(radioRows, embedFor?.id);
+  const all = stationGroups(answering, AMRITVELA, on('amritvela'))
     .map((g) => ({ ...g, rows: g.rows.filter((r) => r.id === embedFor?.id || !isHidden(unavailable('radio', r.id))) })).filter((g) => g.rows.length);
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)

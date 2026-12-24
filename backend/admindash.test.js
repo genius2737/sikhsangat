@@ -80,6 +80,7 @@ const storage = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m
 
     page.$('#pw').value = PW; await run('login()'); await see(/<h1>Overview/);
     assert.match(page.main, /Sehaj Paath: 143 of 143 recordings are missing on this server/); assert.match(page.main, /Playing in the app/); assert.match(page.main, /Review queue/); assert.equal(page.$('#whoami').textContent, 'Signed in as the owner'); assert.ok(boxes.local.get('ss_admin_device')); assert.ok(!JSON.stringify([...boxes.local, ...boxes.session]).includes(PW));
+    await settle(() => /Library \(SikhLive\)/.test(page.$('#libHealth').innerHTML)); assert.match(page.$('#libHealth').innerHTML, /No library has been imported on this server yet/); assert.ok(!/<b class="bad">/.test(page.$('#libHealth').innerHTML));
     ok('M58: the first page says that all 143 Sehaj Paath recordings are missing, and lists every list that plays');
 
     await run('openPage(showReviewQueue)'); await see(/<h1>Review queue/); assert.match(page.main, /Approve picked/); assert.ok(!/lang="pa"><div class="bar/.test(page.main));
@@ -117,6 +118,10 @@ const storage = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m
     await run('openPage(showChanges)'); await see(/<h1>Changes/); assert.match(page.main, /Helpers: &quot;Bibi Kaur&quot; added/); assert.match(page.main, /Settings: .*Theirs → Mine/); assert.match(page.main, /Undid: /); assert.ok(page.all('[data-undo]').length >= 2);
     await run('logout()'); page.$('#who').value = 'bibi kaur'; page.$('#pw').value = 'long enough words'; await run('login()'); await see(/<h1>Overview/); await settle(() => page.$('#whoami').textContent === 'Signed in as Bibi Kaur'); assert.equal(page.$('#navHelpers').hidden, true); assert.equal(page.$('#navImport').hidden, true);
     ok('H38: the owner makes a helper, Changes names who did what, and the helper signs in without the owner\'s pages');
+
+    // The hourly station check on the Radio page (backend/radiocheck.test.js has the rest).
+    await run("openPage(() => showList('radio'))"); assert.match(page.$('#stationCheck').innerHTML, /No check has run yet.*Check now/s); assert.match(page.$('#tbl').innerHTML, /data-station="sikhnet-simran">Station check: Not checked yet/); assert.match(page.$('#tbl').innerHTML, /data-station="other-sikh-radio">Station check: Not checked: it is not shown in the app/);
+    ok('the Radio page says what the hourly check knows of each station, with Check now');
 
     // The other pages still draw.
     for (const f of ['showPreviews', 'showPoints', 'showKirat', 'showFeedback', 'showFeatureCheck', 'showTitles', 'showCannotPlay', 'showLibrary', 'showPothi', 'showKirtanLib', 'showNews', 'showHukam', 'showAsk', 'showOnboarding', 'showGSound', 'showHShabads', 'showStructure', 'showAccounts', 'showTvCodes']) { page.main = ''; await run(`openPage(${f})`); assert.ok(page.main && !/This page did not load/.test(page.main), f + ': ' + page.main.replace(/<[^>]*>/g, ' ').slice(0, 300)); }

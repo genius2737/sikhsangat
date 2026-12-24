@@ -70,6 +70,8 @@ const feedback = require('./feedback');
 const kirat = require('./kirat');
 const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
+const radioCheck = require('./radiocheck');
+const libraryHealth = require('./libraryhealth');
 const paathaudio = require('./paathaudio');
 const gurmukhiSound = require('./gurmukhisound');
 const baniaudio = require('./baniaudio');
@@ -1265,7 +1267,7 @@ function sendFont(req, res, name) {
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
-const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminwords.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
+const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'adminwords.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
 // Put together once and again only when one of its files changes; cut at each <script>, where the nonce goes.
 let adminPage = { state: '', pieces: [] };
 function adminPieces() {
@@ -1286,6 +1288,8 @@ function buildAdmin() {
     .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
     .replace('/* adminstructure.js */', () => ['adminstructure.js', 'admintreemore.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n'))
     .replace('/* adminpeople.js */', () => fs.readFileSync(path.join(__dirname, 'adminpeople.js'), 'utf8'))
+    // The hourly station check, and broken and missing Library recordings (backend/radiocheck.js, backend/libraryhealth.js).
+    .replace('/* adminhealth.js */', () => fs.readFileSync(path.join(__dirname, 'adminhealth.js'), 'utf8'))
     .replace('/* adminwords.js */', () => fs.readFileSync(path.join(__dirname, 'adminwords.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
@@ -1619,7 +1623,22 @@ function playedRow(list, id) {
   if (list === 'links') for (const n of officialLinks.NAMES) { const r = load(n).find((x) => String(x.id) === id); if (r) return r; }
   return null;
 }
-const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, sendCached, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
+// The hourly station check (backend/radiocheck.js): a station that gives a clear no three times in a row is left out of the
+// app until it answers. The owner's list is never written. RADIO_CHECK=off stops the timer (Check now still works).
+const radioCheckApi = radioCheck.create({ dataDir: DATA_DIR, rows: () => load('radio'), isShown: listen.isShown, isOn: () => { const c = loadConfig(); return c.feat_radio === 'on' || c.feat_listen === 'on'; }, send, body });
+if (process.env.RADIO_CHECK !== 'off') radioCheckApi.start();
+const listenFailApi = listenfail.routes({ hiddenStations: radioCheckApi.hiddenIds, dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, sendCached, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
+// Broken and missing Library recordings (backend/libraryhealth.js): one link is checked every 20 seconds, headers only.
+// LIBRARY_CHECK=off stops the timer (Check again still works).
+let healthTracks = { key: '', list: null };
+const libraryHealthApi = libraryHealth.create({
+  dataDir: DATA_DIR, send, body, reports: () => listenFailApi.counts().library,
+  isOn: () => { const c = loadConfig(); return c.feat_library !== 'off' || c.feat_kirtan_library === 'on'; },
+  tracks: () => { const index = library(); if (healthTracks.key !== lib.key) healthTracks = { key: lib.key, list: index ? index.everyTrack().map((t) => ({ id: t.id, url: t.url, title: t.title, artist: t.artist, shown: t.shown })) : null }; return healthTracks.list; },
+  copies: () => { const c = loadConfig(), l = localIndex(); return { state: c.feat_kirtan_local !== 'on' || c.feat_kirtan_library !== 'on' ? 'off' : l.at ? 'on' : 'none', key: l.at, items: l.index.items.map((x) => ({ id: x.id, title: x.title, artist: x.ragi, file: x.file, disk: kirtanLocal.fileOf(l.index.root, x.file) })) }; },
+  own: () => { const i = loadConfig().feat_local_library === 'on' ? privateLibrary() : null; return { state: !i ? 'off' : i.items.length ? 'on' : 'none', key: privateLibCache.at, items: i ? i.items.map((x) => ({ id: x.id, title: x.title, artist: x.ragi, disk: kirtanLocal.fileOf(i.root, x.file) })) : [] }; },
+});
+if (process.env.LIBRARY_CHECK !== 'off') libraryHealthApi.start();
 const PLAY_LISTS = { radio: 'Radio stations', kirtan: 'Kirtan library', library: 'Library (SikhLive)', sehaj: 'Sehaj Paath', hukamnama: 'Daily Hukamnama and Katha', amritvela: 'Amritvela (local files)', vyakhya: 'Vyakhya', links: 'Katha, videos and other links' };
 // The dashboard's first page (M58): what fails to play in every list, recordings that are not on the server at all, and
 // what waits for somebody.
@@ -1834,6 +1853,8 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
       if (parts[2] === 'harmonium-shabads') return await shabadNotesApi.adminRoute(req, res, parts);
+      if (parts[2] === 'radio-check') return await radioCheckApi.adminRoute(req, res, parts);
+      if (parts[2] === 'library-health') return await libraryHealthApi.adminRoute(req, res, parts, url, by);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
@@ -2123,7 +2144,7 @@ async function adminRoute(req, res, parts, url, by) {
       }
       const i = rows.findIndex((r) => r.id === parts[3]);
       if (i < 0) return send(res, 404, { error: 'not found' });
-      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); rows[i] = row; save(c, rows); return send(res, 200, rows[i]); }
+      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); const was = rows[i]; rows[i] = row; save(c, rows); if (c === 'radio') radioCheckApi.ownerSaved(was, row); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
   return send(res, 404, { error: 'not found' });
 }

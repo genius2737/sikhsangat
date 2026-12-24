@@ -55,7 +55,7 @@ const probe = createServer();
 const port = await listen(probe);
 await new Promise((ok) => probe.close(ok));
 if (port === 4000) throw new Error('refusing port 4000');
-const server = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: data, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', ADMIN_PASSWORD: PASSWORD }, stdio: 'ignore' });
+const server = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: data, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', RADIO_CHECK: 'off', LIBRARY_CHECK: 'off', ADMIN_PASSWORD: PASSWORD }, stdio: 'ignore' });
 const base = `http://127.0.0.1:${port}`;
 for (let i = 0; i < 80; i++) { try { if ((await fetch(base + '/api/content')).ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
 const j = async (method, path, body, token) => (await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined })).json();

@@ -41,6 +41,25 @@ Each failure is reported once per attempt to `POST /api/listen/failed { list, id
 
 In **Radio stations** (and Kirtan library), each row shows *In the app (Radio on): plays in the app player bar · failed in the app 3 times, last 2026-11-26* with **Clear**, from `GET /api/admin/listen-failures` and `DELETE /api/admin/listen-failures/:list/:id`. Use **Check link** to see the current HTTP result.
 
+## The hourly check
+
+Once an hour the server asks every station the app shows for its first moment of sound (2 KB), three at a time, then closes the connection (`backend/radiocheck.js`, asked for by the owner on 24 Dec 2026). It uses the redirect and private-address rules of Check link (`backend/linkcheck.js`). Nothing is recorded, kept or passed on.
+
+| Answer | Means | Counts |
+| --- | --- | --- |
+| Sound, a playlist, or Shoutcast's old greeting | Answering | sets the count to zero and brings the station back |
+| HTTP 404, 410, 500, 502, 504 or 52x; nobody listening at the address; a web name that does not exist; an expired or wrong certificate; a web page or text instead of sound; an answer that closes with no sound | Dead | one failure |
+| HTTP 401, 403, 429, 451, 503; a time limit (15 s); a dropped connection; a certificate chain this server cannot follow | No clear answer: it may still play for listeners | nothing |
+
+- **A station is left out of the app after 3 failures in a row, over more than an hour**, and comes back at the first good answer. Phones ask again every ten minutes at most, when a page opens. Only the silent sound quality of a station goes; its other qualities stay.
+- **When no station answers, or more than half of the listed ones fail at once, nothing is counted**: the server's own internet is probably down. The other side of this: 10 of the starter stations share one SikhNet server, so if only that one fails they all stay in the list, and the dashboard says why.
+- **YouTube channels are not checked.** Only YouTube's own player can say whether a channel is live, so that is still learned from listeners (two reports hide it for an hour, as before). A row with a single YouTube video is asked of YouTube's public oEmbed address: 404 means the video is gone.
+- **The owner's list is never written**: not its status, approval or review. A hidden station is not asked. One the owner shows by hand (Show), or keeps with **Show anyway**, is checked but never hidden, until **Let the check hide it** is pressed.
+- The dashboard's Radio stations page says for each station Answering, Failed N times, Hidden or No clear answer, and when it was checked. **Check now** runs a round at once.
+- The state is in `DATA_DIR/radio-check.json`. A damaged file starts again from nothing, an edited address starts from zero, and if no check has run for six hours nothing stays hidden. The first round is five minutes after a start. `RADIO_CHECK=off` stops the timer.
+
+Tests: `npm run test:radio-check` (a server on the same machine stands in for the stations; no outside address is asked).
+
 ## Kirtan tab and other lists
 
 The **Kirtan** tab of Listen follows the same rule: a Kirtan library row with an official https `stream` plays in the bar, and one with an `embed` shows the player. The starter Kirtan rows are archive, playlist and artist pages with no single stream, so they keep opening their site, labelled Opens official site. **Paath audio** has its own switch (`feat_paath_audio`), approval and reader, and this change leaves it as it was.

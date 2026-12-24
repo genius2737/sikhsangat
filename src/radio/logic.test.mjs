@@ -72,7 +72,7 @@ test('no stream address typed in, no download, storage, proxy or frame in the Ra
 test('the screen has big accessible rows and a credit, and opens no website', () => {
   const src = read('../../app/radio.tsx');
   assert.match(src, /on\('radio'\)/);
-  assert.match(src, /stationGroups\(radioRows, AMRITVELA, on\('amritvela'\)\)/);
+  assert.match(src, /stationGroups\(answering, AMRITVELA, on\('amritvela'\)\)/);
   assert.match(src, /const radioRows = useRadioRows\(\);/, 'the stations come from /api/radio (bundled starter list until it answers)');
   assert.match(src, /accessibilityLabel=\{row\.accessibilityLabel\}/);
   assert.match(src, /minHeight: 56/);

@@ -63,6 +63,7 @@ async function showOverview() {
     <div class="card section"><h2>Playing in the app</h2>
       <p class="hint">A failure is counted when somebody pressed Play and nothing came: at most once in ten minutes for one person and recording. A person with no connection at all is not counted.</p>
       <div class="tablewrap"><table class="stack"><thead><tr><th scope="col">List</th><th scope="col">Files</th><th scope="col">Failed to play</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${o.plays.map(row).join('')}</tbody></table></div></div>
+    <div class="card section" id="libHealth"><h2>Library recordings: broken and missing</h2><p class="hint">Counting…</p></div>
     <div class="card section"><h2>Waiting</h2>${wait.map(([name, c, what], i) => `<div class="switch-row"><div><b>${esc(name)}</b><span class="hint">${n(c)} ${esc(what)}</span></div><button type="button" class="sm${c ? ' primary' : ''}" data-wait="${i}">Open</button></div>`).join('')}</div>
     <div class="card section"><h2>Last changes</h2>${o.changes.length ? changeTable(o.changes) : '<p class="hint">No change has been written down yet.</p>'}<p><button type="button" class="sm" id="allChanges">All changes</button></p></div>`;
   $$('[data-wait]').forEach((b) => { b.onclick = () => go(wait[Number(b.dataset.wait)][3]); });
@@ -70,7 +71,7 @@ async function showOverview() {
     if (!(await ask('Clear this count?', `<p>The failures of <b>${esc(b.dataset.name)}</b> start again from zero. Do this after you have mended the links or files.</p>`, 'Clear'))) return;
     try { await api('DELETE', '/admin/listen-failures/' + encodeURIComponent(b.dataset.clearlist)); toast('Cleared'); showOverview(); } catch (e) { toastErr(e); }
   }; });
-  $('#allChanges').onclick = () => go(showChanges); wireChanges();
+  $('#allChanges').onclick = () => go(showChanges); wireChanges(); paintLibHealth();
 }
 
 // ---------- Changes: who changed what, and when ----------

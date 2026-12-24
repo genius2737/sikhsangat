@@ -22,6 +22,16 @@ The Kirtan library is the recorded kirtan collection, browsable by **raga** (the
 | Ragis | 75 |
 - Code: `backend/kirtanlibrary.js` (ragas, linking, live-feed rule, filters), `backend/listenseed.js` (the list's fields and seed), `src/kirtanlibrary/` (the app).
 
+## Broken and missing recordings
+
+The dashboard's Overview and its Library (SikhLive) page count them (`backend/libraryhealth.js`), with **See the list** behind each number.
+
+- **Broken**: listed, but it does not play. Found by the link check (HTTP 404 or 410, or a web page instead of the recording), or by listeners (3 failures or more, their own bad connection not counted, and no later check found it working). Any other trouble is shown as "no clear answer" and never counted as broken.
+- **Missing**: listed as a file of ours, but the file is not in its folder: our own kirtan copies, and the private library (told to the owner only). Library links stream from SikhLive.com, so none of them can be missing.
+- The server asks one link every 20 seconds, headers only (about 4,300 a day, so the whole Library takes about a day), reported ones first. After that a working link is asked again after a month and a broken one after a day. If SikhLive.com gives no answer three times in a row, the check rests for an hour. **Check again** asks one link at once.
+- What is not known yet says "not checked yet", never 0, and the page says how many links have been checked.
+- Nothing is hidden or changed by it. The state is in `DATA_DIR/library-check.json`. `LIBRARY_CHECK=off` stops the timer. Tests: `npm run test:library-health`.
+
 ## Live feeds belong in Radio stations only
 
 SGPC live kirtan, Golden Temple live, and any other live stream are **Radio stations**, never Kirtan library rows. The Kirtan library is for recordings and archives.
