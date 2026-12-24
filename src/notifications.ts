@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import { alertLink } from '@/news/logic';
 import { openLink } from '@/links/open';
 import { explainFirst } from '@/onboarding/explain';
-import { chromeText } from '@/chrome/strings';
+import { chromeText, loadWords } from '@/words/words';
 import type { Lang } from '@/onboarding/logic';
 
 Notifications.setNotificationHandler({
@@ -82,7 +82,9 @@ export async function saveReminders(r: Reminders) {
 // The words follow the app language (useChromeLang), kept here so a reminder set at app start is right too.
 async function remindersLang(): Promise<Lang> {
   const l = await AsyncStorage.getItem(LANG_KEY).catch(() => null);
-  return l === 'pa' || l === 'hi' ? l : 'en';
+  const lang = l === 'pa' || l === 'hi' ? l : 'en';
+  await loadWords(lang).catch(() => {}); // chromeText below answers in English without them (only on the website, offline)
+  return lang;
 }
 
 // Called when the app language is known or changes (src/calendar/ReminderEngine.tsx): the reminders are written again in it.

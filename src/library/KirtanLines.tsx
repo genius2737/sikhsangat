@@ -8,7 +8,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { GURMUKHI_LINE, GURMUKHI_LINE_RATIO, MIN_TOUCH, SwitchRow, fonts, type, typo, useTheme, radius } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trKaraokeCredit } from '@/listen/words';
+import { trKaraokeCredit } from '@/listen/say';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';

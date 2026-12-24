@@ -2,9 +2,8 @@
 // language. The tutor's own table of sentences (./tutor/say.ts) is asked first, then src/chrome/pageStrings.ts.
 // A sentence neither knows stays in English, whole.
 import { useCallback } from 'react';
-import { saidIn, surIn } from '@/chrome/said';
 import { useChromeLang } from '@/chrome/useChrome';
-import { sayTutor } from './tutor/say';
+import { saidIn, sayTutor, surIn } from '@/words/words';
 
 export function useHarmSay() {
   const lang = useChromeLang();

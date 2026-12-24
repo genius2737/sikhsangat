@@ -33,7 +33,8 @@ import { useApp } from '@/store';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { dropSaved, hukamKey, justUnsaved, keepSaved, snapshotOfDay } from '@/favourites/savedHukam';
 import { useChrome } from '@/chrome/useChrome';
-import { chromeText } from '@/chrome/strings';
+import { chromeText } from '@/words/words';
+import { useShownLang } from '@/words/useShownLang';
 import { pageLocale } from '@/chrome/dates';
 import { setHukamReminder } from '@/notifications';
 import { isDeadHere } from '@/links/useWebDead';
@@ -54,7 +55,8 @@ function usePrefs() {
   // Only a tapped chip is saved; without one the screen follows the app language.
   const [picked, setLangState] = useState<Lang | null>(null);
   useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setLangState(cleanPrefs(s).lang); }).catch(() => {}); }, []);
-  const lang = picked ?? app;
+  // A chip whose words are not read in yet (src/words/words.ts): the page turns when they are here.
+  const lang = useShownLang(picked ?? app, true).lang ?? app;
   const setLang = useCallback((l: Lang) => { setLangState(l); AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ lang: l })).catch(() => {}); }, []);
   return { lang, setLang };
 }

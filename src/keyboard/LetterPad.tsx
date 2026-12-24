@@ -2,7 +2,7 @@
 // or English letters. Letters are big enough to tap (44 px or more).
 import React, { useEffect, useRef } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { edge, fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { LETTER_ROWS, type Lang } from './logic';
 import { useChrome } from '@/chrome/useChrome';

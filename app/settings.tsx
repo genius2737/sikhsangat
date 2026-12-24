@@ -12,6 +12,7 @@ import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { useApp } from '@/store';
 import { useAppLang, useOnboarding } from '@/onboarding/store';
+import { LangNote } from '@/onboarding/LangNote';
 import { reminderWords } from '@/calendar/remindStrings';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
@@ -467,6 +468,7 @@ function LanguagePage() {
         <>
         <SectionTitle title={ct('App language')} />
         <Row style={{ marginBottom: 8 }}>{LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={tour.saved.lang === l} icon={tour.saved.lang === l ? 'checkmark' : undefined} onPress={() => tour.setLang(l)} />)}</Row>
+        <LangNote />
         <ListGroup>
           <ListItem icon="repeat" label={ct('Repeat the welcome tour')} detail={ct('Language, text size, reminders and a short tour of the app.')} onPress={tour.restart} />
         </ListGroup>

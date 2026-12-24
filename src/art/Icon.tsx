@@ -3,7 +3,7 @@
 import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import type { Ionicons } from '@expo/vector-icons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
 import { glyphFor, IconName as Drawn } from './glyphs';
 
 // Our own names, and the Ionicons names screens already pass (glyphs.test.mjs checks each one used has a drawing).

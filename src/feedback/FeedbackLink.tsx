@@ -2,7 +2,7 @@
 // It opens app/feedback.tsx with the screen's name; nothing is sent until the person presses Send there.
 import React from 'react';
 import { Pressable, Text, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { MIN_TOUCH, type, useTheme } from '@/ui';

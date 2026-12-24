@@ -9,7 +9,7 @@ import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { chromeFace } from '@/chrome/strings';
+import { chromeFace } from '@/chrome/face';
 import { barInset, tabBarHeight } from '@/layout';
 
 export default function TabsLayout() {

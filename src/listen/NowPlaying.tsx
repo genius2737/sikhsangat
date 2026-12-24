@@ -15,7 +15,7 @@ import { Dropdown, type Choice } from '@/dropdown/Dropdown';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
-import { trRagiLine } from './words';
+import { trRagiLine } from './say';
 import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';

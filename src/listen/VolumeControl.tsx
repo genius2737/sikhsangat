@@ -5,10 +5,10 @@
 // Drawn on navy everywhere. Plain responder events for the slider, like SeekBar, so no extra library.
 import React, { useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { MIN_TOUCH, typo, useTheme, radius } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { sameTr, type Tr } from './words';
+import { sameTr, type Tr } from './say';
 import { useListen } from './PlayerProvider';
 import { embedVolume } from '@/amritvela/logic';
 import { VOLUME_STEP, VOLUME_TEXT, embedSupportOf, percent, stepLevel, volumeLabel, type EmbedWho, type PanelSupport } from './volume';

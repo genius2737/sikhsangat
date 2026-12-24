@@ -112,4 +112,41 @@ await test('H1: Learn Gurmukhi and Learn Harmonium load when opened; every route
   assert.match(page, /action=\{ct\('Try again'\)\} onAction=\{again\}/, 'a page that cannot be loaded says so and can be tried again');
 });
 
+// ---------- the Punjabi and Hindi words ----------
+const readBy = (f, re) => (f.endsWith('.json') ? [] : [...readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').matchAll(re)])
+  .map((m) => m[1] || m[2]).map((x) => (x.startsWith('@/') ? find(join(ROOT, 'src', x.slice(2))) : x.startsWith('.') ? find(resolve(dirname(f), x)) : null)).filter(Boolean);
+const PLAIN_IMPORT = /(?:^|\n|;)\s*(?:import|export)\s+(?!type\b)(?:[^'"`;]*?\sfrom\s*)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\)/g;
+const LATER_IMPORT = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
+const behind = (start) => { const s = new Set([start]); for (const f of s) for (const r of readBy(f, PLAIN_IMPORT)) s.add(r); return s; };
+const shortName = (f) => relative(ROOT, f).replace(/\\/g, '/');
+await test('the Punjabi and Hindi words are one file, read in for a Punjabi or Hindi reader only (src/words)', () => {
+  assert.match(read('src/words/words.ts'), /import\('\.\/all\.ts'\)/);
+  assert.ok(!first.has('src/words/all.ts'), String(first.get('src/words/all.ts')));
+  const own = [...read('src/words/all.ts').matchAll(/from '\.\.\/([^']+)'/g)].map((m) => 'src/' + m[1]);
+  assert.ok(own.length >= 8);
+  const words = [...behind(join(ROOT, 'src/words/all.ts'))].map(shortName);
+  // The tables behind them, down to the one each worker of a screen writes in.
+  for (const f of ['chrome/pageStrings', 'chrome/shellStrings', 'chrome/learnArea', 'chrome/readingStrings', 'listen/words', 'harmonium/screenStrings', 'harmonium/gameStrings', 'harmonium/tutor/strings']) assert.ok(words.includes(`src/${f}.ts`), f);
+  // src/chrome/dates.ts stays: the names of the days and months, 2 KB, for the date on Home.
+  const back = words.filter((f) => first.has(f) && f !== 'src/chrome/dates.ts' && (own.includes(f) || (read(f).match(/[\u0900-\u0a7f]/g) ?? []).length > 200));
+  assert.deepEqual(back.map((f) => `${f}, by ${first.get(f)}`), [], 'imported plainly: use src/words/words.ts instead');
+  // A file that two later files share goes into the website's shared file, which every opening loads.
+  const later = new Set([...first.keys()].flatMap((f) => readBy(join(ROOT, f), LATER_IMPORT)));
+  for (const f of later) for (const g of behind(f)) for (const h of readBy(g, LATER_IMPORT)) later.add(h);
+  const others = [...later].filter((f) => shortName(f) !== 'src/words/all.ts');
+  assert.ok(others.length > 10, 'the walk found the files read later');
+  for (const f of others) { const s = [...behind(f)].map(shortName).filter((x) => words.includes(x) && !first.has(x)); assert.deepEqual(s, [], `${shortName(f)} shares it with the words`); }
+});
+
+await test('a table of Punjabi and Hindi with the English sentence as its key is not in the first script', () => {
+  // The names of the relations are read by that file's own code and go with the family tree.
+  const tables = [...first.keys()].filter((f) => /\.tsx?$/.test(f) && f !== 'src/familytree/logic.ts').map((f) => [f, (read(f).match(/^\s*(?:'[^\n]*'|"[^\n]*"): \{ pa: ['"]/gm) ?? []).length]).filter(([, k]) => k >= 20);
+  assert.deepEqual(tables, [], 'give it a line in src/words/all.ts and a function in src/words/words.ts');
+});
+
+await test('the icons: one set of drawings, not all of them with their lists of names (400 KB)', () => {
+  const all = [...first.keys()].filter((f) => /\.tsx?$/.test(f) && /from '@expo\/vector-icons'/.test(read(f)));
+  assert.deepEqual(all, [], "import Ionicons from '@expo/vector-icons/Ionicons'");
+});
+
 console.log(`\n${n} tests passed`);

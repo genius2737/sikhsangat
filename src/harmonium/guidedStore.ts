@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { DEFAULT_GUIDED, parseGuided, type GuidedPrefs } from './guided';
-import { guidedText } from './guidedStrings';
+import { guidedText } from '@/words/words';
 import { makeStore } from './hooks';
 
 export const GUIDED_KEY = 'sangat-saathi:harmonium:guided:v1';

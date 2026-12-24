@@ -11,7 +11,7 @@ import {
   BackHandler, Keyboard as DeviceKeyboard, Platform, Pressable, StyleSheet, Text, TextInput, View,
   type NativeSyntheticEvent, type StyleProp, type TextInputProps, type TextInputSelectionChangeEventData, type TextStyle, type ViewStyle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, MIN_TOUCH, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';

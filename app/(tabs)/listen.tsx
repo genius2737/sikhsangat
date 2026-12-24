@@ -10,7 +10,7 @@ import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { LISTEN_IN_CONTEXT } from '@/listen/words';
+import { listenInContext } from '@/words/words';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import { useUnavailable } from '@/listen/useUnavailable';
@@ -207,7 +207,7 @@ function Listen() {
         <>
           {scopes ? <ScopedBox scope="kirtan" query={find.query} setQuery={find.setQuery} count={query ? shown.length : null} />
             : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search by title')} label={ct('Search kirtan by title')} />}
-          {facetRow(lang === 'en' ? 'Theme' : LISTEN_IN_CONTEXT.Theme[lang], themes, theme, setTheme)}
+          {facetRow(listenInContext(lang, 'Theme'), themes, theme, setTheme)}
           {facetRow(ct('Artist'), artists, artist, setArtist)}
           <Text style={[typo('label', ct('Artist')), { color: t.sub, marginVertical: 8 }]}>{filtered ? ct('{n} of {total}', { n: shown.length, total: kirtan.length }) : ct(kirtan.length === 1 ? '{n} recording' : '{n} recordings', { n: kirtan.length })}</Text>
           {shown.length ? (

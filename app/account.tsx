@@ -15,7 +15,7 @@ import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
 import { PA } from '@/accounts/strings';
 import { useAccountWords } from '@/accounts/useAccountWords';
-import { whenIn, type AccountWords } from '@/accounts/translated';
+import { whenIn, type AccountWords } from '@/accounts/useAccountWords';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import type { Summary } from '../backend/progress.js';
 

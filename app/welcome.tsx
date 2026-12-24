@@ -13,7 +13,7 @@ import type { Provider, SocialCredential } from '@/accounts/logic';
 import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
 import { AccountError, socialSignIn } from '@/accounts/sync';
-import { accountWords } from '@/accounts/translated';
+import { accountWords } from '@/accounts/useAccountWords';
 
 export default function Welcome() {
   const th = useTheme();

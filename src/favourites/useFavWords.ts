@@ -6,15 +6,13 @@
 import { useChromeLang } from '@/chrome/useChrome';
 import { S } from './strings';
 import { N } from './nitnemStrings';
-import { FAV_HI, FAV_PA, NITNEM_HI, NITNEM_PA } from './translations';
+import { favWords, nitnemWords } from '@/words/words';
 
 export type FavWords = typeof S;
 export type NitnemWords = typeof N;
 export function useFavWords(): FavWords {
-  const lang = useChromeLang();
-  return lang === 'pa' ? FAV_PA : lang === 'hi' ? FAV_HI : S;
+  return favWords(useChromeLang()) ?? S;
 }
 export function useNitnemWords(): NitnemWords {
-  const lang = useChromeLang();
-  return lang === 'pa' ? NITNEM_PA : lang === 'hi' ? NITNEM_HI : N;
+  return nitnemWords(useChromeLang()) ?? N;
 }
