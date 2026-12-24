@@ -149,6 +149,8 @@ function clientIp(req) {
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
 { const m = require('./linksmove').moveStoredLinks(DATA_DIR, SEED_DIR); if (m.changed) console.log('Official links moved to their folders:', JSON.stringify({ moved: m.moved, placed: m.placed })); }
+// New starter rows of the Review queue's lists reach a server that already has data, waiting for review (backend/startersync.js).
+{ const r = require('./startersync').syncStarters(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('New starter rows, waiting in the Review queue:', JSON.stringify(r)); }
 
 // Learn Gurmukhi / Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
