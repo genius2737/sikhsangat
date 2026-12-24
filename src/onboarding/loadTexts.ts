@@ -2,6 +2,7 @@
 // them, so on the website they are a file of their own, read in then. On a phone they are in the app and there at once.
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
+import { onItsWay } from '@/offline/lazy';
 import { tourTexts } from '@/page/areas';
 import type { AllTexts } from './logic';
 
@@ -13,7 +14,7 @@ const keep = (m: Texts): Texts => { texts = m; listeners.forEach((l) => l()); re
 export function readTexts(): Texts | Promise<Texts> {
   if (texts) return texts;
   const m = tourTexts((x): Texts => x);
-  return m instanceof Promise ? m.then(keep) : keep(m);
+  return onItsWay(m) ? m.then(keep) : keep(m);
 }
 if (Platform.OS !== 'web') readTexts();
 
@@ -23,5 +24,5 @@ export const useTexts = (): Texts | undefined => useSyncExternalStore((l) => { l
 /** A page of the tour with its words: it is not shown before they are there. */
 export function withTexts<T>(load: () => T | Promise<T>): T | Promise<T> {
   const words = readTexts(), page = load();
-  return words instanceof Promise ? Promise.all([page, words]).then(([p]) => p) : page;
+  return onItsWay(words) ? Promise.all([page, words]).then(([p]) => p) : page;
 }

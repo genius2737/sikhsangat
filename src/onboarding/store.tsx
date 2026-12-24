@@ -9,6 +9,7 @@ import { useAccount } from '@/accounts/sync';
 import { Button, column, P, radius, shadow, type, useTheme } from '@/ui';
 import { ArchCrown } from '@/art';
 import { cleanEdits, cleanSaved, DEFAULT_SAVED, fill, mergeTexts, needsExplainer, phoneLang, showOnboarding, showWelcome, withPermission, type Lang, type Permission, type Saved } from './logic';
+import { onItsWay } from '@/offline/lazy';
 import { readTexts, useTexts } from './loadTexts';
 import { setExplainHost } from './explain';
 import { phoneLanguages } from './phoneLang';
@@ -86,7 +87,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     const ask = () => new Promise<boolean>((resolve) => { resolver.current?.(false); resolver.current = resolve; setAsking(p); });
     const words = readTexts();
     // Without its words (no internet on the website) there is no note to show: the browser's own prompt follows, as before a tour.
-    return words instanceof Promise ? words.then(ask, () => true) : ask();
+    return onItsWay(words) ? words.then(ask, () => true) : ask();
   }, [flagOn]);
   useEffect(() => { setExplainHost(flagOn ? explain : null); return () => setExplainHost(null); }, [flagOn, explain]);
   const answer = (ok: boolean) => {

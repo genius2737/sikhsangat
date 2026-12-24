@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { Card, Screen } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { lazy } from '@/offline/lazy';
+import { lazy, onItsWay } from '@/offline/lazy';
 import { StateNote } from './parts';
 
 const SAY_LOADING_MS = 250; // a page that is there at once never flashes "Loading"
@@ -19,7 +19,7 @@ type Load<P> = () => React.ComponentType<P> | Promise<React.ComponentType<P>>;
 // in the first drawing, as before.
 function lazyView<P extends object>(load: Load<P>, piece = false) {
   const page = lazy<React.ComponentType<P>>(async () => load());
-  const atOnce = () => { if (Platform.OS === 'web') return undefined; const p = load(); return p instanceof Promise ? undefined : p; };
+  const atOnce = () => { if (Platform.OS === 'web') return undefined; const p = load(); return onItsWay(p) ? undefined : p; };
   return function useLazyView() {
     const [Page, setPage] = useState<React.ComponentType<P> | undefined>(() => page.now() ?? atOnce());
     const [slow, setSlow] = useState(false);

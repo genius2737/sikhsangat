@@ -19,6 +19,10 @@ export function lazy<T>(load: () => Promise<unknown>): Lazy<T> {
   };
 }
 
+// Whether a part is still on its way (the website) or was handed over at once (a phone, src/page/areas.ts). By `then`, not by
+// Promise: a phone's engine can have two kinds of Promise.
+export const onItsWay = <T,>(v: T | Promise<T>): v is Promise<T> => typeof (v as { then?: unknown } | null)?.then === 'function';
+
 // The wait for the first answer about what is switched on, when this phone has no saved copy of it (L12): 2 seconds on
 // Home, which then draws from the starter content and takes the answer in when it comes. A page opened by its own address
 // keeps the full 8 seconds: the starter settings have many pages off, and it would say so and then change its mind.

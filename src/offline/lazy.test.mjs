@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { firstWaitMs, HOME_WAIT_MS, lazy } from './lazy.ts';
+import { firstWaitMs, HOME_WAIT_MS, lazy, onItsWay } from './lazy.ts';
 import { mergeContent, needsStarter } from '../contentMerge.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -177,8 +177,9 @@ await test('what two parts share comes back to the start (__common), so it stays
 });
 
 await test('while a part is on its way: at once on a phone, a calm wait and Try again on the website', () => {
+  assert.equal(onItsWay({ then() {} }), true); assert.equal(onItsWay(() => null), false); assert.equal(onItsWay({ default: 1 }), false);
   const page = read('src/page/LazyPage.tsx');
-  assert.match(page, /if \(Platform\.OS === 'web'\) return undefined; const p = load\(\); return p instanceof Promise \? undefined : p;/, 'a phone draws the page in the first drawing');
+  assert.match(page, /if \(Platform\.OS === 'web'\) return undefined; const p = load\(\); return onItsWay\(p\) \? undefined : p;/, 'a phone draws the page in the first drawing');
   assert.match(page, /This part could not be loaded\. Check your internet and try again\./);
   assert.doesNotMatch(read('src/page/areas.ts').replace(/^\/\/.*$/gm, '').replace(/typeof import\(/g, ''), /\bimport\(/, 'nothing on a phone waits for a file');
   // The words over other apps, the voice, reminders and the alarm are mounted at the start, on every page.
