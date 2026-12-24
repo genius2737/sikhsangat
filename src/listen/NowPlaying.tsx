@@ -107,7 +107,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   );
 
   // Amritvela Trust is an organisation's name: kept as written. Sehaj Paath is a screen name, so it follows the top bar.
-  const kindLabel = item.kind === 'amritvela' ? 'Amritvela Trust' : item.kind === 'sehaj' ? tr('Sehaj Paath') : ct(item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : kirtan ? 'Kirtan' : 'Live radio');
+  const kindLabel = item.kind === 'amritvela' ? 'Amritvela Trust' : item.kind === 'sehaj' ? tr('Sehaj Paath') : item.kind === 'sangrand' ? ct('Sangrand') : item.kind === 'hukamnama' ? ct('Hukamnama') : ct(item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : kirtan ? 'Kirtan' : 'Live radio');
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -190,7 +190,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {phase === 'error' || stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play next track')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj' || item.kind === 'amritvela') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {station ? (
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>

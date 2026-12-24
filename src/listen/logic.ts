@@ -7,8 +7,9 @@ import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
 import { sameTr, type Tr } from './words.ts';
 
 // 'library' tracks, 'vyakhya' katha and the 'sehaj' paath play like kirtan recordings (seekable, resumable); only radio
-// is live.
-export type ListenKind = 'radio' | 'kirtan' | 'library' | 'vyakhya' | 'sehaj' | 'amritvela';
+// is live. 'hukamnama' (the day's shabad and its katha) and 'sangrand' have their own pages (src/listen/home.ts).
+export const KINDS = ['radio', 'kirtan', 'library', 'vyakhya', 'sehaj', 'amritvela', 'hukamnama', 'sangrand'] as const;
+export type ListenKind = (typeof KINDS)[number];
 export const isRecording = (kind: ListenKind) => kind !== 'radio';
 
 export type ListenItem = {
@@ -28,6 +29,8 @@ export type ListenItem = {
   // Radio and Kirtan rows set to open the official page that play their official stream here (feat_radio): the row,
   // so a failure to play can be counted for the dashboard (POST /api/listen/failed, backend/listenfail.js).
   report?: { list: 'radio' | 'kirtan'; id: string };
+  // The page inside this app it was started from ("/view?url=..."), when its kind has no page of its own (home.ts).
+  home?: string;
 };
 
 export const ALL = 'All';
@@ -251,7 +254,7 @@ export function parseSaved(raw: string | null): Saved {
   try {
     const v = raw ? JSON.parse(raw) : null;
     const l = v && v.last;
-    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan' || l.kind === 'library' || l.kind === 'vyakhya' || l.kind === 'sehaj' || l.kind === 'amritvela') && typeof l.title === 'string'
+    const last = l && typeof l.key === 'string' && KINDS.includes(l.kind) && typeof l.title === 'string'
       ? { key: l.key, kind: l.kind as ListenKind, title: l.title, subtitle: typeof l.subtitle === 'string' ? l.subtitle : '', at: Number(l.at) || 0 }
       : null;
     const tab = v && (v.tab === 'radio' || v.tab === 'kirtan') ? (v.tab as ListenKind) : null;

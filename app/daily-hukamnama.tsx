@@ -144,7 +144,7 @@ export default function DailyHukamnama() {
     if (!url) return;
     if (playing(kind)) return listen.toggle();
     listen.play({
-      key: keyOf(kind), id: `${kind}:${day.date}`, kind: 'vyakhya', url, license: day.credit.audio, credit: day.credit.audio, page: day.credit.page,
+      key: keyOf(kind), id: `${kind}:${day.date}`, kind: 'hukamnama', home: `/daily-hukamnama?date=${day.date}`, url, license: day.credit.audio, credit: day.credit.audio, page: day.credit.page,
       title: `${kind === 'katha' ? tr('katha', 'en') + ', ' : ''}Hukamnama ${day.date}${day.ang ? ', Ang ' + day.ang : ''}`,
       artist: 'SGPC, Sri Harmandir Sahib', theme: '', note: '',
     });
