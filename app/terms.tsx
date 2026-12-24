@@ -24,7 +24,7 @@ export default function Terms() {
   const count = list.length === 1 ? ct('1 term') : ct('{n} terms', { n: list.length });
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Sikh terms' }} />
+      <Stack.Screen options={{ title: ct('Sikh terms and meanings') }} />
       <H>{ct('Sikh terms and meanings')}</H>
       <P muted style={{ marginBottom: 12 }}>{ct('Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.')}</P>
       <ReviewGate flag={FLAG.terms} name="Sikh terms">

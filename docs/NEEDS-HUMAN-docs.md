@@ -5,8 +5,8 @@ changed no code. These points need the owner, or a person with the right tools, 
 
 ## Decisions for the owner
 
-1. **Khanda drawing on Home and the Guru pages.** `src/home/PolishHero.tsx` (Home hero, `feat_design_polish`, on) and
-   `src/gurus/GuruPortrait.tsx` draw the public-domain Khanda from `src/art/Symbols.tsx`. The project rules (CLAUDE.md,
+1. **Khanda drawing on Home** (taken off the Guru pages on 24 Dec 2026, M43). `src/home/PolishHero.tsx` (Home hero,
+   `feat_design_polish`, on) draws the public-domain Khanda from `src/art/Symbols.tsx`. The project rules (CLAUDE.md,
    docs/DESIGN-RULES.md) say "never a sacred symbol as decoration". Does it stay, or should a designer replace it?
 2. **Navy ink colour.** `src/theme.ts` uses `#12303F`. DESIGN.md says `#172A3D`. Which one is right? Then one of the
    two files should be changed to match.

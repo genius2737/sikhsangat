@@ -29,7 +29,7 @@ export const PHOTOS: ImageRecord[] = [
 ];
 
 // Guru pictures the owner has approved by eye, each with a clear licence. Empty: no safely licensed picture has been
-// approved yet, so every Guru shows the plain text card. Shown only when feat_guru_images is on. Never edit a face,
+// approved yet, so no Guru page shows one. Shown only when feat_guru_images is on. Never edit a face,
 // never put one behind text, a button, an advert or anything stepped on, never in the affirmation overlay.
 export type GuruImage = ImageRecord & { guruId: string; approvedBy: string; approvedOn: string };
 export const GURU_IMAGES: GuruImage[] = [];

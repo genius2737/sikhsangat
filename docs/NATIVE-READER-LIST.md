@@ -1222,7 +1222,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 | Harmonium (of a kirtan: its subject) | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (512)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (514)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
@@ -1647,6 +1647,8 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/guru/[id].tsx | Key teachings | ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ | मुख्य शिक्षाएँ |
 | app/guru/[id].tsx | Related sakhis | ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ | संबंधित साखियाँ |
 | app/guru/[id].tsx | , day to be confirmed with your Gurdwara | , ਦਿਨ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੱਕਾ ਕਰੋ | , दिन अपने गुरुद्वारे से पक्का करें |
+| app/guru/[id].tsx | Banis whose heading names this Guru, or that the text above names. Not every shabad of the Guru is listed here. | ਉਹ ਬਾਣੀਆਂ ਜਿਨ੍ਹਾਂ ਦੇ ਸਿਰਲੇਖ ਵਿੱਚ, ਜਾਂ ਉੱਪਰਲੀ ਲਿਖਤ ਵਿੱਚ, ਇਹਨਾਂ ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਨਾਮ ਹੈ। ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਇੱਥੇ ਨਹੀਂ ਹਨ। | वे बाणियाँ जिनके शीर्षक में, या ऊपर के लेख में, इन गुरु साहिब का नाम है। गुरु साहिब के सभी शबद यहाँ नहीं हैं। |
+| app/guru/[id].tsx | Banis | ਬਾਣੀਆਂ | बाणियाँ |
 | app/guru/[id].tsx | , date to be confirmed | , ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ | , तारीख़ की पुष्टि बाकी |
 | app/guru/[id].tsx | Open this day in the Calendar | ਇਸ ਦਿਨ ਨੂੰ ਕੈਲੰਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ | इस दिन को कैलेंडर में खोलें |
 | app/guru/[id].tsx | Open its history | ਇਸ ਦਾ ਇਤਿਹਾਸ ਖੋਲ੍ਹੋ | इसका इतिहास खोलें |
@@ -1801,7 +1803,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:503 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:511 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (242)
+## B. English written straight into a screen, with no Punjabi or Hindi (240)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -1943,7 +1945,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (103)
+### Other screens (101)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1979,8 +1981,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/favorites.tsx:52 | label | Other |
 | app/gurdwaras.tsx:21 | title | Gurdwaras |
 | app/gurdwaras.tsx:95 | label | your location |
-| app/guru/[id].tsx:66 | title | The Gurus |
-| app/guru/[id].tsx:146 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/guru/[id].tsx:72 | title | The Gurus |
+| app/guru/[id].tsx:167 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:22 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
 | app/history.tsx:20 | label | Sikh personalities and martyrs |
@@ -1997,9 +1999,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/news-gallery.tsx:34 | body | Loading… |
 | app/news-item.tsx:38 | body | Loading… |
 | app/news-item.tsx:44 | title | Open the link (shown here) |
-| app/news.tsx:174 | placeholder | Search headlines |
-| app/news.tsx:175 | placeholder | Search headlines |
-| app/news.tsx:184 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
+| app/news.tsx:172 | placeholder | Search headlines |
+| app/news.tsx:173 | placeholder | Search headlines |
+| app/news.tsx:182 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/sakhi/[id].tsx:61 | title | Sakhi |
 | app/sakhis.tsx:28 | title | Sakhis |
 | app/sakhis.tsx:92 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body, ct)} |
@@ -2009,7 +2011,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:259 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
 | app/settings.tsx:298 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
-| app/terms.tsx:27 | title | Sikh terms |
 | app/terms.tsx:35 | label | ${x.term}: ${termMeaning(x, lang)} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
 | src/affirmations/components.tsx:88 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
@@ -2029,7 +2030,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/favourites/FavFolders.tsx:153 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:171 | text | OpenStreetMap contributors |
-| src/gurus/GuruPortrait.tsx:21 | text | No picture is shown for this Guru |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
 | src/keyboard/LangSwitcher.tsx:17 | accessibilityLabel | Keypad language |
 | src/kirat/Picker.tsx:51 | accessibilityLabel | ${label}: ${value \|\| empty} |
