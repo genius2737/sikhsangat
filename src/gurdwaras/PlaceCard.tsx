@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { LANGAR_SERVED, Place, directionsUrl, formatKm, readableHours } from './logic';
+import { LANGAR_SERVED, Place, directionsUrl, formatKm, mapName, readableHours, shownName } from './logic';
 import { openMap, sharePlace } from './hooks';
 import { openLink } from '@/links/open';
 import { useContent } from '@/content';
@@ -93,7 +93,7 @@ function Contact({ p }: { p: Place }) {
         </>
       ) : null}
       {p.website ? (
-        <Pressable onPress={() => openLink(p.website!, { title: p.name, source: 'Gurdwara website' })} accessibilityRole="link" accessibilityLabel={`${ct('Website')}: ${p.name}`} style={row}>
+        <Pressable onPress={() => openLink(p.website!, { title: shownName(p.name), source: 'Gurdwara website' })} accessibilityRole="link" accessibilityLabel={`${ct('Website')}: ${shownName(p.name)}`} style={row}>
           <Icon name="globe-outline" size={18} color={t.icon} />
           <Text numberOfLines={1} style={[type.body, { color: t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{p.website.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
         </Pressable>
@@ -106,6 +106,9 @@ function Contact({ p }: { p: Place }) {
 export function PlaceCard({ p }: { p: Place }) {
   const t = useTheme();
   const ct = useChrome();
+  const name = shownName(p.name);
+  const onMap = mapName(p.name);
+  const alt = shownName(p.altName);
   const { on } = useContent();
   const details = on('gurdwara_details');
   const [open, setOpen] = useState(false);
@@ -123,8 +126,9 @@ export function PlaceCard({ p }: { p: Place }) {
     <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
-          {p.altName ? <Text style={[typo('small', p.altName), { color: t.sub }]}>{p.altName}</Text> : null}
+          <Text style={[typo('heading', name), { color: t.ink }]}>{name}</Text>
+          {alt && alt !== name ? <Text style={[typo('small', alt), { color: t.sub }]}>{alt}</Text> : null}
+          {onMap ? <Text style={[typo('small', ct('Name on the map: {name}', { name: onMap })), { color: t.sub }]}>{ct('Name on the map: {name}', { name: onMap })}</Text> : null}
         </View>
         <Text style={[type.bodyStrong, { color: t.ink }]} accessibilityLabel={ct('{distance} away', { distance: formatKm(p.km) })}>{formatKm(p.km)}</Text>
       </View>
@@ -142,12 +146,12 @@ export function PlaceCard({ p }: { p: Place }) {
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <Action icon="map-outline" label={ct('Map')} a11y={`${p.name} on the map, inside the app`} onPress={() => openMap(p)} />
-        {route ? <Action icon="navigate-outline" label={ct('Directions')} a11y={`Directions to ${p.name}, inside the app`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${p.name}`, source: 'OpenStreetMap' })} /> : null}
-        <Action icon="share-outline" label={ct('Share')} a11y={`Share ${p.name}`} onPress={() => sharePlace(p)} />
-        {keep ? <Action icon={followed ? 'bookmark-filled' : 'bookmark'} label={followed ? ct('Unfollow') : ct('Follow')} a11y={followed ? `Unfollow ${p.name}` : `Follow ${p.name}, kept on this phone`} onPress={() => (followed ? mine.unfollow(p.id) : mine.follow(p))} /> : null}
-        {keep ? <Action icon={visited ? 'close' : 'checkmark-circle'} label={visited ? ct('Unmark visited') : ct('Mark visited')} a11y={visited ? `Unmark ${p.name} as visited` : `Mark ${p.name} as visited today, kept on this phone`} onPress={() => (visited ? mine.unmarkVisited(p.id) : mine.markVisited(p))} /> : null}
-        {contact ? <Action icon={open ? 'chevron-up' : 'call-outline'} label={open ? ct('Hide contact') : ct('Contact')} a11y={`${open ? 'Hide' : 'Show'} phone and website of ${p.name}`} onPress={() => setOpen(!open)} /> : null}
+        <Action icon="map-outline" label={ct('Map')} a11y={`${name} on the map, inside the app`} onPress={() => openMap(p)} />
+        {route ? <Action icon="navigate-outline" label={ct('Directions')} a11y={`Directions to ${name}, inside the app`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${name}`, source: 'OpenStreetMap' })} /> : null}
+        <Action icon="share-outline" label={ct('Share')} a11y={`Share ${name}`} onPress={() => sharePlace(p)} />
+        {keep ? <Action icon={followed ? 'bookmark-filled' : 'bookmark'} label={followed ? ct('Unfollow') : ct('Follow')} a11y={followed ? `Unfollow ${name}` : `Follow ${name}, kept on this phone`} onPress={() => (followed ? mine.unfollow(p.id) : mine.follow(p))} /> : null}
+        {keep ? <Action icon={visited ? 'close' : 'checkmark-circle'} label={visited ? ct('Unmark visited') : ct('Mark visited')} a11y={visited ? `Unmark ${name} as visited` : `Mark ${name} as visited today, kept on this phone`} onPress={() => (visited ? mine.unmarkVisited(p.id) : mine.markVisited(p))} /> : null}
+        {contact ? <Action icon={open ? 'chevron-up' : 'call-outline'} label={open ? ct('Hide contact') : ct('Contact')} a11y={`${open ? 'Hide' : 'Show'} phone and website of ${name}`} onPress={() => setOpen(!open)} /> : null}
       </View>
       {contact && open ? <Contact p={{ ...p, website }} /> : null}
     </View>

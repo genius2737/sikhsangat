@@ -155,7 +155,8 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/display/lines.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/saved.test.mjs",
-  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/favourites/savedShabads.test.mjs"
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/favourites/savedShabads.test.mjs",
+  "node citygurdwaras.test.js"
 ];
 
 for (const cmd of COMMANDS) {

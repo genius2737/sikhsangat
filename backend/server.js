@@ -396,6 +396,16 @@ const SCHEMA = {
     { key: 'ang', label: 'Ang (optional)', type: 'text' },
     { key: 'note', label: 'Note (optional; stays in this dashboard)', type: 'text' } ],
     check: (row) => (row.alone === 'yes' && !row.by ? { field: 'by', msg: 'A line can be marked yes only with the name of the granthi who approved it.' } : null) },
+  // The owner's own checked Gurdwaras by city (src/gurdwaras/checked.ts, docs/CITY-GURDWARAS.md). It starts empty.
+  city_gurdwaras: { label: 'Gurdwaras by city', notice: 'Your own checked list for the Gurdwaras page, for example the well-known ones of your city. It shows above the map results, whatever the map says. Add a Gurdwara only when you or someone you trust has checked its name, address and place on the map, and write who.', columns: ['city', 'name', 'by'], fields: [
+    { key: 'city', label: 'City or town, as people type it', type: 'text', required: true },
+    { key: 'name', label: 'Name of the Gurdwara', type: 'text', required: true },
+    { key: 'gurmukhi', label: 'Name in Gurmukhi (optional)', type: 'text' },
+    { key: 'address', label: 'Address', type: 'text', required: true },
+    { key: 'lat', label: 'Latitude (decimal degrees, from the map)', type: 'text', required: true, check: (v) => (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v) <= 90 ? '' : 'a number from -90 to 90') },
+    { key: 'lon', label: 'Longitude (decimal degrees, from the map)', type: 'text', required: true, check: (v) => (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v) <= 180 ? '' : 'a number from -180 to 180') },
+    { key: 'by', label: 'Who checked it, and when (stays in this dashboard)', type: 'text', required: true },
+    { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -412,7 +422,7 @@ const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio', ...off
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
-  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote',
+  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote', city_gurdwaras: 'feat_gurdwaras',
   ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, officialLinks.LISTS[n].flag])) };
 
 // ---------- storage ----------
@@ -1108,6 +1118,7 @@ function publicRows(c) {
   if (c === 'affirm_lines') return load(c).filter((a) => a.active !== 'no');
   // The app needs only the line and the answer: who approved it and the notes stay here, and a yes without a name is not sent.
   if (c === 'pangti_lines') return load(c).filter((r) => r.alone === 'no' || (r.alone === 'yes' && r.by)).map(({ id, line, alone }) => ({ id, line, alone }));
+  if (c === 'city_gurdwaras') return load(c).filter((r) => r.active !== 'no' && r.by).map(({ id, city, name, gurmukhi, address, lat, lon }) => ({ id, city, name, gurmukhi, address, lat, lon }));
   if (c === 'vyakhya') return vyakhyaView().items;
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));

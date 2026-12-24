@@ -294,6 +294,7 @@ const call = async (method, p, body, token = tok) => {
         // A field the real row leaves out stays blank (the server checks optional fields only when filled in).
         const row = Object.fromEntries(def.fields.map((f, i) => [f.key, seedRow ? (seedRow[f.key] ?? '') : sample(f, i)]));
         if (c === 'pangti_lines' && !seedRow) row.line = 'ਕ'; // starts empty, and a line must be Gurmukhi
+        if (c === 'city_gurdwaras' && !seedRow) Object.assign(row, { lat: '0', lon: '0' }); // starts empty, and a place needs numbers
         const uf = def.unique && def.fields.find((f) => f.key === def.unique);
         let id, restore = null;
         if (uf && seedRow) {
