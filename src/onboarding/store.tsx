@@ -36,6 +36,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const [saved, setSaved] = useState<Saved>(DEFAULT_SAVED);
   const [ready, setReady] = useState(false);
   const [edits, setEdits] = useState<ReturnType<typeof cleanEdits>>({});
+  const [asked, setAsked] = useState(false); // Settings, Repeat the welcome tour
   const [welcome, setWelcome] = useState<{ pending: boolean; shown: boolean }>({ pending: false, shown: false });
   const [asking, setAsking] = useState<Permission | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
@@ -69,8 +70,8 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   }, [all, saved.lang]);
 
   const setLang = useCallback((lang: Lang) => save({ ...savedRef.current, lang }), [save]);
-  const finish = useCallback((toWelcome: boolean) => { setWelcome({ pending: toWelcome, shown: false }); save({ ...savedRef.current, done: true }); }, [save]);
-  const restart = useCallback(() => { setWelcome({ pending: false, shown: true }); save({ ...savedRef.current, done: false }); }, [save]);
+  const finish = useCallback((toWelcome: boolean) => { setAsked(false); setWelcome({ pending: toWelcome, shown: false }); save({ ...savedRef.current, done: true }); }, [save]);
+  const restart = useCallback(() => { setAsked(true); setWelcome({ pending: false, shown: true }); save({ ...savedRef.current, done: false }); }, [save]);
   const welcomeDone = useCallback(() => setWelcome({ pending: false, shown: true }), []);
 
   const explain = useCallback((p: Permission) => {
@@ -88,15 +89,16 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const value = useMemo<Ctx>(() => ({ ready, flagOn, saved, t, setLang, finish, restart, welcomeDone, explain }), [ready, flagOn, saved, t, setLang, finish, restart, welcomeDone, explain]);
   return (
     <C.Provider value={value}>
-      <Gate welcome={welcome} />
+      <Gate welcome={welcome} asked={asked} />
       {children}
       <Explainer asking={asking} onAnswer={answer} />
     </C.Provider>
   );
 }
 
-// Sends the person to the tour, then Welcome. Does nothing while the switch is off.
-function Gate({ welcome }: { welcome: { pending: boolean; shown: boolean } }) {
+// Sends the person to the tour, then Welcome, from Home only (H2: a shared page is never replaced; the rules are in
+// logic.ts). Does nothing while the switch is off.
+function Gate({ welcome, asked }: { welcome: { pending: boolean; shown: boolean }; asked: boolean }) {
   const { ready, flagOn, saved } = useOnboarding();
   const { content } = useContent();
   const { signedIn, ready: accountReady } = useAccount();
@@ -105,10 +107,11 @@ function Gate({ welcome }: { welcome: { pending: boolean; shown: boolean } }) {
   const mode = content.config.onboarding_welcome === 'signedout' ? 'signedout' : 'once';
   useEffect(() => {
     if (!ready || !flagOn) return;
-    if (showOnboarding({ flagOn, ready, saved })) { if (path !== '/onboarding') router.replace('/onboarding'); return; }
+    if (path === '/onboarding' && !saved.done) return; // on the tour already
+    if (showOnboarding({ flagOn, ready, saved, path, asked })) { router.replace('/onboarding'); return; }
     if (!accountReady) return;
-    if (path !== '/welcome' && showWelcome({ flagOn, ready, saved, signedIn, mode, shownThisRun: welcome.shown, justFinished: welcome.pending })) router.replace('/welcome');
-  }, [ready, flagOn, saved, signedIn, accountReady, mode, welcome, path, router]);
+    if (path !== '/welcome' && showWelcome({ flagOn, ready, saved, path, signedIn, mode, shownThisRun: welcome.shown, justFinished: welcome.pending })) router.replace('/welcome');
+  }, [ready, flagOn, saved, signedIn, accountReady, mode, welcome, asked, path, router]);
   return null;
 }
 
