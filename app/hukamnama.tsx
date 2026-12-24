@@ -84,7 +84,7 @@ function Hukamnama() {
       <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center' }]}>{[dayLabel(onDate), ang ? `${tr('ang', lang)} ${ang}` : null, day?.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
       <Text style={[typo('small', calendarLine(new Date(onDate + 'T12:00:00'), ct, words)), centred]}>{calendarLine(new Date(onDate + 'T12:00:00'), ct, words)}</Text>
       <Text style={[typo('small', tr('place', lang)), centred]}>{tr('place', lang)}</Text>
-      {savedDate ? <Text style={[type.small, centred]}>{kept?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama'}</Text> : null}
+      {savedDate ? <Text style={[typo('small', ct('Saved Hukamnama')), centred]}>{ct(kept?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama')}</Text> : null}
       {day && isStale(day.date) ? <Text style={[typo('small', tr(now?.fromCache ? 'offline' : 'older', lang)), centred]} accessibilityLiveRegion="polite">{tr(now?.fromCache ? 'offline' : 'older', lang)}</Text> : null}
     </View>
   ) : null;
