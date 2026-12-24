@@ -53,7 +53,7 @@ export default function AmritvelaRoutine() {
   return (
     <Screen style={column}>
       {title}
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{rt('My Amritvela Nitnem')}</Text>
+      <Text accessibilityRole="header" style={[typo('title', rt('My Amritvela Nitnem')), { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{rt('My Amritvela Nitnem')}</Text>
       <P muted style={{ textAlign: 'center', marginTop: 4 }}>{rt('Choose the banis of your morning Nitnem and their order, and a few minutes of simran if you wish. Start opens them one after another.')}</P>
 
       <Card style={{ marginTop: 16 }}>
@@ -86,7 +86,7 @@ export default function AmritvelaRoutine() {
               <Text style={[type.label, { color: t.sub, width: 24, textAlign: 'center' }]}>{i + 1}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[typo(here ? 'bodyStrong' : 'body', label), { color: t.ink }]}>{label}</Text>
-                {status || here ? <Text style={[type.small, { color: t.sub }]}>{status || rt(r.stopped === i ? 'Where you stopped' : 'Next to read')}</Text> : null}
+                {status || here ? <Text style={[typo('small', status || rt(r.stopped === i ? 'Where you stopped' : 'Next to read')), { color: t.sub }]}>{status || rt(r.stopped === i ? 'Where you stopped' : 'Next to read')}</Text> : null}
               </View>
               <Icon name={r.done[i] ? 'checkmark-circle' : 'chevron-forward'} size={20} color={r.done[i] ? t.icon : t.sub} />
             </Pressable>
@@ -114,7 +114,7 @@ export default function AmritvelaRoutine() {
                     <Icon name={inIt ? 'checkbox' : 'square-outline'} size={24} color={inIt ? t.icon : t.sub} />
                     <View style={{ flex: 1 }}>
                       <Text style={[typo('body', label), { color: t.ink }]}>{inIt ? `${pos + 1}. ` : ''}{label}</Text>
-                      <Text style={[type.small, { color: t.sub }]}>{rt(inIt ? 'In the routine' : 'Not in the routine')}</Text>
+                      <Text style={[typo('small', rt(inIt ? 'In the routine' : 'Not in the routine')), { color: t.sub }]}>{rt(inIt ? 'In the routine' : 'Not in the routine')}</Text>
                     </View>
                   </Pressable>
                   {inIt ? (

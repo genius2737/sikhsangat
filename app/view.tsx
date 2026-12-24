@@ -86,7 +86,7 @@ export default function View_() {
       {header}
       <View testID="link-viewer-source" style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: t.line, backgroundColor: t.card, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="globe-outline" size={16} color={t.sub} />
-        <Text numberOfLines={2} style={[type.small, { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
+        <Text numberOfLines={2} style={[typo('small', sourceLine(url, one(p.source))), { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
         <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}

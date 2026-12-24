@@ -96,7 +96,7 @@ export default function SyncedText() {
 
   // A Sehaj Paath recording whose word timing did not pass the automatic checks: say so, light nothing.
   if (!tm) return (DEBUG && !hideDev) && none && item?.kind === 'sehaj' ? (
-    <Text style={[type.small, { color: t.onNavySub, marginTop: 16 }]}>{NOT_VERIFIED}</Text>
+    <Text style={[typo('small', NOT_VERIFIED), { color: t.onNavySub, marginTop: 16 }]}>{NOT_VERIFIED}</Text>
   ) : null;
   const cur = currentWord(tm, now);
 
@@ -105,7 +105,7 @@ export default function SyncedText() {
       <Text style={[typo('small', ct('Gurbani, lit as it is sung. Text: BaniDB.')), { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
         {ct('Gurbani, lit as it is sung. Text: BaniDB.')} {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
       </Text>
-      {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
+      {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[typo('small', NOT_VERIFIED_NOTE), { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       {three ? <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} /> : null}
       {three && angAids.used.size ? (() => { const credit = trKaraokeCredit(ct, rowsCredit(angAids.used, rp, mp)); return <Text style={[typo('small', credit), { color: t.onNavySub, marginBottom: 6 }]}>{credit}</Text>; })() : null}
       <ScrollView

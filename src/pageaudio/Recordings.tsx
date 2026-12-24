@@ -111,7 +111,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                   style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                   <View style={{ flex: 1 }}>
                     <Text style={[typo('label', t.title), { color: th.ink, fontSize: 16 }]}>{t.title}</Text>
-                    <Text style={[type.small, { color: th.sub }]}>{[detail, words('playsHere', lang)].filter(Boolean).join(' · ')}</Text>
+                    <Text style={[typo('small', [detail, words('playsHere', lang)].filter(Boolean).join(' · ')), { color: th.sub }]}>{[detail, words('playsHere', lang)].filter(Boolean).join(' · ')}</Text>
                   </View>
                   <PlayMark playing={playing(key)} current={now} />
                 </Pressable>
@@ -138,7 +138,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                     style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                     <View style={{ flex: 1 }}>
                       <Text style={[typo('label', t.title), { color: th.ink, fontSize: 16 }]}>{t.title}</Text>
-                      <Text style={[type.small, { color: th.sub }]}>{badVideo[t.audio] ? words('failed', lang) : words('videoHere', lang)}</Text>
+                      <Text style={[typo('small', badVideo[t.audio] ? words('failed', lang) : words('videoHere', lang)), { color: th.sub }]}>{badVideo[t.audio] ? words('failed', lang) : words('videoHere', lang)}</Text>
                     </View>
                     <PlayMark icon={open ? 'close' : 'play'} current={open} />
                   </Pressable>
@@ -164,7 +164,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                 style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                 <View style={{ flex: 1 }}>
                   <Text style={[typo('label', f.title), { color: th.ink, fontSize: 16 }]}>{f.title}</Text>
-                  <Text style={[type.small, { color: th.sub }]}>{words('opens', lang)}</Text>
+                  <Text style={[typo('small', words('opens', lang)), { color: th.sub }]}>{words('opens', lang)}</Text>
                 </View>
                 <Icon name="chevron-forward" size={20} color={th.icon} />
               </Pressable>

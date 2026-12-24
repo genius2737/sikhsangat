@@ -117,7 +117,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
 
   return (
     <View style={{ gap: space.md }}>
-      {!online ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{S.offlineNote}</Text> : null}
+      {!online ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.offlineNote), { color: t.sub }]}>{S.offlineNote}</Text> : null}
       {needsDropdown(state.favFolders.length + 2) ? (
         <View style={{ gap: space.sm }}>
           <Dropdown
@@ -161,7 +161,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         : <View>{list.map(row)}</View>}
       {undo || note ? (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: t.sand, borderRadius: radius.card, paddingLeft: space.lg, minHeight: MIN_TOUCH }}>
-          <Text style={[type.small, { color: t.ink, flex: 1 }]}>{undo ? undo.text : note}</Text>
+          <Text style={[typo('small', undo ? undo.text : note), { color: t.ink, flex: 1 }]}>{undo ? undo.text : note}</Text>
           {undo ? <Button title={S.undo} tone="ghost" onPress={() => { undo.run(); setUndo(null); }} /> : null}
         </View>
       ) : null}
@@ -195,7 +195,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
       <KeyboardArea>
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
           <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.md }}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title}</Text>
+            <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>
             {children}
           </View>
         </View>
@@ -212,11 +212,11 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
   const go = () => { const e = ask.submit(v); if (e) setErr(e); else onClose(); };
   return (
     <Sheet title={ask.title} onClose={onClose}>
-      {ask.help ? <Text style={[type.small, { color: t.sub }]}>{ask.help}</Text> : null}
+      {ask.help ? <Text style={[typo('small', ask.help), { color: t.sub }]}>{ask.help}</Text> : null}
       <TextBox value={v} onChangeText={(x: string) => { setV(x); setErr(''); }} onSubmitEditing={ask.multiline ? undefined : go} multiline={ask.multiline} maxLength={ask.multiline ? 600000 : 40}
         placeholder={S.newFolderHint} placeholderTextColor={t.sub} accessibilityLabel={ask.title}
         style={{ minHeight: ask.multiline ? 140 : MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16, textAlignVertical: ask.multiline ? 'top' : 'center' }} />
-      {err ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger }]}>{err}</Text> : null}
+      {err ? <Text accessibilityLiveRegion="polite" style={[typo('small', err), { color: t.danger }]}>{err}</Text> : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button title={S.cancel} tone="ghost" onPress={onClose} style={{ flex: 1 }} />
         <Button title={ask.action} onPress={go} style={{ flex: 1 }} />
@@ -235,7 +235,7 @@ function MoveSheet({ slice, itemKey, onClose, onMove }: { slice: FavSlice; itemK
     <Pressable key={to ?? 'none'} onPress={() => onMove(to)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} aria-selected={on}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
       <Icon name={to ? 'folder' : 'heart-outline'} size={22} color={t.icon} />
-      <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{label}</Text>
+      <Text style={[typo('bodyStrong', label), { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{label}</Text>
       {on ? <Icon name="checkbox" size={22} color={t.icon} /> : null}
     </Pressable>
   );

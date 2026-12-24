@@ -94,9 +94,9 @@ export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () 
   const N = V.NO_HINDI_VOICE;
   return (
     <View style={{ marginTop: 10, padding: 10, borderRadius: radius.chip, backgroundColor: t.card, gap: 4 }}>
-      <Text style={[type.bodyStrong, { color: t.ink }]}>{N.hi}</Text>
+      <Text style={[typo('bodyStrong', N.hi), { color: t.ink }]}>{N.hi}</Text>
       <Text style={[typo('body', ct(N.en)), { color: t.ink }]}>{ct(N.en)}</Text>
-      <Text style={[type.small, { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>
+      <Text style={[typo('small', Platform.OS === 'ios' ? N.ios : N.android), { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>
       <Text style={[typo('small', ct(N.other)), { color: t.sub }]}>{ct(N.other)}</Text>
       {onEnglish ? <View style={{ marginTop: 6 }}><Button title={ct('Use Indian English')} tone="ghost" icon="language" onPress={onEnglish} /></View> : null}
     </View>

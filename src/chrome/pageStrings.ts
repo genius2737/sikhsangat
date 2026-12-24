@@ -1451,6 +1451,14 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'SGPC (official)': { pa: 'SGPC (ਅਧਿਕਾਰਤ)', hi: 'SGPC (आधिकारिक)' },
     },
   },
+  {
+    where: 'src/points/diary.ts (Seva as a private diary, feat_seva_private_diary)',
+    text: {
+      'This is your private diary. Only you see it. Devotion is not a contest.': { pa: 'ਇਹ ਤੁਹਾਡੀ ਨਿੱਜੀ ਡਾਇਰੀ ਹੈ। ਇਸਨੂੰ ਸਿਰਫ਼ ਤੁਸੀਂ ਵੇਖਦੇ ਹੋ। ਸ਼ਰਧਾ ਕੋਈ ਮੁਕਾਬਲਾ ਨਹੀਂ।', hi: 'यह आपकी निजी डायरी है। इसे केवल आप देखते हैं। श्रद्धा कोई मुक़ाबला नहीं है।' },
+      'Today: {n} paaths, {m} malas': { pa: 'ਅੱਜ: {n} ਪਾਠ, {m} ਮਾਲਾ', hi: 'आज: {n} पाठ, {m} माला' },
+      'Your days': { pa: 'ਤੁਹਾਡੇ ਦਿਨ', hi: 'आपके दिन' },
+    },
+  },
   // (end of job 8)
   {
     where: 'src/links/logic.ts (a link opened inside the app: loading, not shown, offline)',

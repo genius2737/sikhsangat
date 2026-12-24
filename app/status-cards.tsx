@@ -5,7 +5,7 @@ import { router, Stack } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useEvents } from '@/calendar/hooks';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -119,7 +119,7 @@ export default function StatusCards() {
       {state === 'loading' ? <ActivityIndicator style={{ marginTop: 32 }} color={t.icon} accessibilityLabel={tr('loading', lang)} /> : null}
       {state === 'failed' ? (
         <Card style={{ marginTop: 16 }}>
-          <Text style={[type.body, { color: t.ink }]}>{tr('failed', lang)}</Text>
+          <Text style={[typo('body', tr('failed', lang)), { color: t.ink }]}>{tr('failed', lang)}</Text>
           <View style={{ flexDirection: 'row', marginTop: 12 }}><Button title={tr('retry', lang)} icon="refresh" onPress={load} /></View>
         </Card>
       ) : null}
@@ -130,16 +130,16 @@ export default function StatusCards() {
           <View style={{ marginTop: 16, alignItems: 'center' }} accessible accessibilityLabel={`${content.gurmukhi}. ${content.ang ? `${content.angWord} ${content.ang}.` : ''} ${content.source}`}>
             <SvgXml xml={svg} width={shown} height={Math.round((shown * CARD_H) / CARD_W)} />
           </View>
-          {loaded?.older ? <Text style={[type.small, { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('dayNote', lang)}</Text> : null}
+          {loaded?.older ? <Text style={[typo('small', tr('dayNote', lang)), { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('dayNote', lang)}</Text> : null}
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
             {canShareHere() ? <Button title={tr('share', lang)} icon="share-outline" onPress={() => run('share')} disabled={busy} /> : null}
             <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveFolder', lang)} icon="download" tone="ghost" onPress={() => run('save')} disabled={busy} />
             <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => setVariant(variant + 1)} disabled={busy} />
           </View>
           {readWhole ? <View style={{ flexDirection: 'row', marginTop: 10 }}>{readWhole}</View> : null}
-          {note ? <Text style={[type.small, { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
-          <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{content.credit}</Text>
-          <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>
+          {note ? <Text style={[typo('small', note), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
+          <Text style={[typo('small', content.credit), { color: t.ink, marginTop: 10 }]}>{content.credit}</Text>
+          <Text style={[typo('small', tr('care', lang)), { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>
         </>
       ) : null}
 
@@ -173,7 +173,7 @@ export default function StatusCards() {
           <Button title={tr('photoPick', lang)} icon="image" tone="ghost" onPress={choosePhoto} />
           {photo ? <Button title={tr('photoRemove', lang)} tone="ghost" onPress={() => setPhoto(null)} /> : null}
         </View>
-        <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{tr('photoNote', lang)}</Text>
+        <Text style={[typo('small', tr('photoNote', lang)), { color: t.ink, marginTop: 10 }]}>{tr('photoNote', lang)}</Text>
       </Card>
     </Screen>
   );

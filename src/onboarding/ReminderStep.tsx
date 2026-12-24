@@ -2,7 +2,7 @@
 // question, then a plain result. It saves the same daily reminders that Settings > Reminders shows.
 import React, { useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
-import { Button, SwitchRow, type, useTheme } from '@/ui';
+import { Button, SwitchRow, type, typo, useTheme } from '@/ui';
 import { TimePicker } from '@/TimePicker';
 import { useApp } from '@/store';
 import { chromeText } from '@/chrome/strings';
@@ -70,19 +70,19 @@ export function ReminderStep() {
             const label = key === 'amrit' ? chromeText(saved.lang, 'Amrit Vela reminder') : t('tour_nitnem_title');
             return (
               <View key={key}>
-                <Text style={[type.label, { color: th.ink }]}>{label}</Text>
+                <Text style={[typo('label', label), { color: th.ink }]}>{label}</Text>
                 <TimePicker label={label} hour={r[key].hour} minute={r[key].minute} onChange={setTime(key)} />
               </View>
             );
           })}
-          <Text style={[type.small, { color: th.sub }]}>{w.why}</Text>
-          {isWeb ? <Text style={[type.small, { color: th.sub }]}>{w.webNote}</Text> : null}
+          <Text style={[typo('small', w.why), { color: th.sub }]}>{w.why}</Text>
+          {isWeb ? <Text style={[typo('small', w.webNote), { color: th.sub }]}>{w.webNote}</Text> : null}
           {stage === 'ask' ? <Button title={t('perm_continue')} onPress={allow} /> : null}
         </>
       ) : null}
       {/* Always in the page, so a screen reader hears the result when it appears. */}
       <View accessibilityLiveRegion="polite" aria-live="polite">
-        {stage !== 'ask' && message ? <Text style={[type.body, { color: th.ink, fontWeight: '600' }]}>{message}</Text> : null}
+        {stage !== 'ask' && message ? <Text style={[typo('body', message), { color: th.ink, fontWeight: '600' }]}>{message}</Text> : null}
       </View>
     </View>
   );

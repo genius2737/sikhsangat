@@ -227,15 +227,15 @@ function FullHome() {
       {c.maintenance ? (
         <View style={[styles.note, { backgroundColor: t.sand }]}>
           <Icon name="construct-outline" size={22} color={t.icon} />
-          <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{c.maintenance}</Text>
+          <Text style={[typo('bodyStrong', c.maintenance), { color: t.ink, flex: 1 }]}>{c.maintenance}</Text>
         </View>
       ) : null}
       {notes.map((a) => (
         <View key={a.id} style={[styles.note, { backgroundColor: t.mint }]}>
           <Icon name="megaphone-outline" size={22} color={t.icon} />
           <View style={{ flex: 1 }}>
-            <Text style={[type.bodyStrong, { color: t.ink }]}>{a.title}</Text>
-            {a.body ? <Text style={[type.body, { color: t.sub }]}>{a.body}</Text> : null}
+            <Text style={[typo('bodyStrong', a.title), { color: t.ink }]}>{a.title}</Text>
+            {a.body ? <Text style={[typo('body', a.body), { color: t.sub }]}>{a.body}</Text> : null}
           </View>
         </View>
       ))}
@@ -262,7 +262,7 @@ function FullHome() {
     <Screen top style={column}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{c.appName}</Text>
+          <Text accessibilityRole="header" style={[typo('heading', c.appName), { color: t.ink }]}>{c.appName}</Text>
           <Text style={[typo('small', ct(c.tagline)), { color: t.sub }]}>{ct(c.tagline)}</Text>
         </View>
         {/* Search (feat_search): renders nothing while it is off. */}

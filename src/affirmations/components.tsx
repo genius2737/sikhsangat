@@ -146,7 +146,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
             <Pressable onPress={() => choose(item)} accessibilityRole="button" accessibilityLabel={item.title}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
               <Text style={[typo('body', item.title), { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
-              {item.credit ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{item.credit}</Text> : null}
+              {item.credit ? <Text style={[typo('small', item.credit), { color: t.sub }]} numberOfLines={1}>{item.credit}</Text> : null}
             </Pressable>
           )}
         />

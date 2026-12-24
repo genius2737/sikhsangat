@@ -112,7 +112,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
           >
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
-              {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
+              {h.english ? <Text numberOfLines={2} style={[typo('small', h.english), { color: t.sub }]}>{h.english}</Text> : null}
             </View>
             <Text style={[typo('label', ct('Ang {n}', { n: h.ang ?? '–' })), { color: t.sub }]}>{ct('Ang {n}', { n: h.ang ?? '–' })}</Text>
           </Pressable>

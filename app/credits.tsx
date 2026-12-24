@@ -19,7 +19,7 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
   const licence = `${ct('Licence: {name}.', { name: ct(row.licence) })}${row.checked ? ' ' + ct('Checked {date}.', { date: row.checked }) : ''}`;
   return (
     <View style={[raised(t), { padding: 16, marginBottom: 12 }]}>
-      <Text style={[type.heading, { color: t.ink }]}>{row.title}</Text>
+      <Text style={[typo('heading', row.title), { color: t.ink }]}>{row.title}</Text>
       <Text style={[typo('body', by), { color: t.sub }]}>{by}</Text>
       <Text style={[typo('body', licence), { color: t.sub }]}>{licence}</Text>
       {row.note ? <Text style={[typo('small', ct(row.note)), { color: t.sub, marginTop: 4 }]}>{ct(row.note)}</Text> : null}

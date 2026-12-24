@@ -71,7 +71,7 @@ export default function SikhnetPlay() {
         style={({ pressed }) => ({ minHeight: 64, paddingHorizontal: 6, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? t.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', readableTitle(r[0])), { color: t.ink }]}>{readableTitle(r[0])}</Text>
-          {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
+          {detail ? <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text> : null}
           <Text style={[typo('label', here ? here.words : L.open), { color: t.ink, textDecorationLine: 'underline' }]}>{here ? here.words : L.open}</Text>
         </View>
         <Icon name="chevron-forward" size={18} color={t.sub} />

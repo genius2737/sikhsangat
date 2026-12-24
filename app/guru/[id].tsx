@@ -123,7 +123,7 @@ function Guru() {
       <Text style={[typo('body', order), { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
       <GuruPortrait name={g.name} id={g.id} />
       <TimelineStrip gurus={gurus} active={g.id} />
-      {g.essence ? <Text style={[type.heading, { fontFamily: fonts.serifItalic, color: t.sub, marginTop: 20 }]}>{g.essence}</Text> : null}
+      {g.essence ? <Text style={[typo('heading', g.essence), { fontFamily: fonts.serifItalic, color: t.sub, marginTop: 20 }]}>{g.essence}</Text> : null}
       <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>
         <Fact icon="calendar-outline" label={ct('Born')} value={bornText(g.born, ct, lang)} />
         <Fact icon="location-outline" label={ct('Place of birth')} value={g.place} />
@@ -143,7 +143,7 @@ function Guru() {
           {teachings.map((line, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>
               <View style={{ width: 6, height: 6, borderRadius: radius.round, backgroundColor: t.gold, marginTop: 12 }} />
-              <Text style={[type.reading, { color: t.ink, flex: 1 }]}>{line}</Text>
+              <Text style={[typo('reading', line), { color: t.ink, flex: 1 }]}>{line}</Text>
             </View>
           ))}
         </View>
@@ -166,8 +166,8 @@ function Guru() {
           <Text accessibilityRole="header" style={[typo('title', ct('Related sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Related sakhis')}</Text>
           {related.map((s) => (
             <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
-              <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
-              {s.summary ? <Text numberOfLines={lines(2)} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
+              <Text style={[typo('heading', s.title), { color: t.ink }]}>{s.title}</Text>
+              {s.summary ? <Text numberOfLines={lines(2)} style={[typo('small', s.summary), { color: t.sub }]}>{s.summary}</Text> : null}
             </EntryRow>
           ))}
         </View>
@@ -184,7 +184,7 @@ function Guru() {
             return (
               <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
                 onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>
-                <Text style={[type.heading, { color: t.ink }]}>{d.kind}</Text>
+                <Text style={[typo('heading', d.kind), { color: t.ink }]}>{d.kind}</Text>
                 {e.gurmukhi ? <GText size={15} muted>{e.gurmukhi}</GText> : null}
                 <Text style={[typo('small', dateLine), { color: t.sub }]}>{dateLine}</Text>
                 {e.needsReview ? <ReviewNote compact /> : !e.checked ? <VerifyNote compact /> : null}
@@ -199,9 +199,9 @@ function Guru() {
           {gurdwaras.map((p) => (
             <EntryRow key={p.id} label={`${p.name}, ${p.place}, ${p.country}. ${ct('Open its history')}`}
               onPress={() => router.push({ pathname: '/historic-gurdwaras', params: { open: p.id } })}>
-              <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
+              <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
               {p.gurmukhi ? <GText size={16} muted>{p.gurmukhi}</GText> : null}
-              <Text style={[type.small, { color: t.sub }]}>{`${p.place} · ${p.country}`}</Text>
+              <Text style={[typo('small', `${p.place} · ${p.country}`), { color: t.sub }]}>{`${p.place} · ${p.country}`}</Text>
             </EntryRow>
           ))}
         </View>

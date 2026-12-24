@@ -135,7 +135,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {showVolume ? <VolumePanel /> : null}
       <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
       <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
-      {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
+      {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[typo('small', flag('track', item.id, item.title)), { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
       <Text style={[typo('small', subtitle(item)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
         // The singer's Gurmukhi name sits inside this one line, so the line takes the Gurmukhi line height.
@@ -182,12 +182,12 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
         </Text>
       ) : null}
       {ragi.message ? ragiNote(trRagiLine(ct, ragi.message), true) : null}
-      {note ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{note}</Text> : null}
+      {note ? <Text accessibilityLiveRegion="polite" style={[typo('small', note), { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{note}</Text> : null}
       {phase === 'error' || stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play next track')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
-      {station ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[typo('small', item.credit), { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {station ? <Text style={[typo('small', item.credit), { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {words ? texts : null}
 
       {/* Everything else sits under More, so the card shows eight controls: Volume, Close, Back, Previous, Play, Next,

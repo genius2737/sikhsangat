@@ -298,7 +298,7 @@ function Names() {
               ) : null}
               {groups.map((g) => (
                 <View key={g.rank ?? g.letter} style={{ paddingTop: 12 }}>
-                  {g.rank === undefined ? <Text accessibilityRole="header" style={[type.title, { color: t.icon, marginBottom: 4 }]}>{g.letter}</Text> : <RankHead text={rankWord(g.rank)} />}
+                  {g.rank === undefined ? <Text accessibilityRole="header" style={[typo('title', g.letter), { color: t.icon, marginBottom: 4 }]}>{g.letter}</Text> : <RankHead text={rankWord(g.rank)} />}
                   <NameGroup>{g.names.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameGroup>
                 </View>
               ))}
@@ -335,7 +335,7 @@ function LetterChip({ label, gurmukhi, active, quiet, onPress, a11y, tall }: { l
     <Pressable onLayout={onLayout} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }} {...pressedState(active)}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
         backgroundColor: active ? t.primary : 'transparent', borderColor: active ? t.primary : t.line, borderStyle: quiet && !active ? 'dashed' : 'solid' }, pressed && { opacity: 0.7 }]}>
-      {gurmukhi ? <GText size={20} style={{ color: fg }}>{label}</GText> : <Text style={[type.bodyStrong, { color: fg }]}>{label}</Text>}
+      {gurmukhi ? <GText size={20} style={{ color: fg }}>{label}</GText> : <Text style={[typo('bodyStrong', label), { color: fg }]}>{label}</Text>}
     </Pressable>
   );
 }

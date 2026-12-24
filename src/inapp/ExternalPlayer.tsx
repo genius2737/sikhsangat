@@ -4,7 +4,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { Icon } from '@/art/Icon';
 import { useLang, LangPills } from '@/review/components';
@@ -38,13 +38,13 @@ export default function ExternalPlayer({ plan, title, url }: { plan: Plan; title
   return (
     <ScrollView testID="inapp-player" contentContainerStyle={{ padding: 16, gap: 12, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
       <LangPills lang={lang} onChange={setLang} />
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{shown}</Text>
-      {isAmritvelaLink(url) || /amritvelatrust/i.test(url) ? <Text style={[type.small, { color: t.sub }]}>{t3(TEXT.trust, lang)}</Text> : null}
-      <Text style={[type.small, { color: t.sub }]}>{t3(TEXT.credit, lang)}</Text>
+      <Text accessibilityRole="header" style={[typo('title', shown), { color: t.ink }]}>{shown}</Text>
+      {isAmritvelaLink(url) || /amritvelatrust/i.test(url) ? <Text style={[typo('small', t3(TEXT.trust, lang)), { color: t.sub }]}>{t3(TEXT.trust, lang)}</Text> : null}
+      <Text style={[typo('small', t3(TEXT.credit, lang)), { color: t.sub }]}>{t3(TEXT.credit, lang)}</Text>
       {cannot ? (
         <View testID="inapp-cannot" accessibilityLiveRegion="polite" style={{ gap: 10 }}>
-          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{t3(TEXT.cannot, lang)}</Text>
-          <Text style={[type.small, { color: t.sub }]}>{t3(TEXT.cannotWhy, lang)}</Text>
+          <Text accessibilityRole="header" style={[typo('bodyStrong', t3(TEXT.cannot, lang)), { color: t.ink }]}>{t3(TEXT.cannot, lang)}</Text>
+          <Text style={[typo('small', t3(TEXT.cannotWhy, lang)), { color: t.sub }]}>{t3(TEXT.cannotWhy, lang)}</Text>
           {plan.kind !== 'cannot' ? <Button title={t3(TEXT.retry, lang)} icon="refresh" tone="ghost" onPress={() => { setMode('loading'); setTries((n) => n + 1); }} /> : null}
           {on('search') && q ? <Button title={t3(TEXT.search, lang)} icon="search" tone="ghost" onPress={() => router.push({ pathname: '/search', params: { q } } as never)} style={{ minHeight: 48 }} /> : null}
         </View>

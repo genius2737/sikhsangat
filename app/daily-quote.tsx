@@ -137,7 +137,7 @@ export default function DailyQuote() {
           {/* The meaning only, from the day's own data: a language the line has no meaning in cannot be chosen. */}
           {pills ? (
             <>
-              <Text style={[type.small, { color: t.ink, marginTop: 16 }]}>{tr('language', lang)}</Text>
+              <Text style={[typo('small', tr('language', lang)), { color: t.ink, marginTop: 16 }]}>{tr('language', lang)}</Text>
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
                 {MEANING_LANGS.map((l) => {
                   const ok = have.includes(l);
@@ -159,7 +159,7 @@ export default function DailyQuote() {
             {/* Saved quotes: kept on this phone, listed on the Saved screen; pressed again it is taken out. */}
             {savedOn ? <Button title={tr(isSaved ? 'savedQuote' : 'saveQuote', lang)} icon={isSaved ? 'heart' : 'heart-outline'} tone="ghost" onPress={() => saved.toggle(toSaved(pangti))} /> : null}
           </View>
-          <Text style={[type.small, { color: t.ink, marginTop: 12 }]}>{tr('source', lang)}</Text>
+          <Text style={[typo('small', tr('source', lang)), { color: t.ink, marginTop: 12 }]}>{tr('source', lang)}</Text>
         </>
       ) : null}
 
@@ -174,7 +174,7 @@ export default function DailyQuote() {
           <Button title="−15" tone="ghost" onPress={() => shift(-15)} accessibilityLabel={tr('earlier', lang)} />
           <Button title="+15" tone="ghost" onPress={() => shift(15)} accessibilityLabel={tr('later', lang)} />
         </View>
-        {perm !== 'granted' ? <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{tr('blocked', lang)}</Text> : null}
+        {perm !== 'granted' ? <Text style={[typo('small', tr('blocked', lang)), { color: t.ink, marginTop: 10 }]}>{tr('blocked', lang)}</Text> : null}
       </Card>
       )}
     </Screen>

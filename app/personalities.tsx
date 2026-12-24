@@ -55,10 +55,10 @@ export default function Personalities() {
           return (
             <View key={p.id}>
               <EntryRow label={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? ct('Hide the page') : ct('Read the page')}`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
-                <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
+                <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
                 {p.gurmukhi ? <GText size={16}>{p.gurmukhi}</GText> : null}
-                <Text style={[type.small, { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
-                <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{p.summary}</Text>
+                <Text style={[typo('small', [p.kind, p.years].filter(Boolean).join(' · ')), { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('body', p.summary), { color: t.ink, marginTop: 4 }]}>{p.summary}</Text>
               </EntryRow>
               {isOpen ? (
                 <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>

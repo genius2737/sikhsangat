@@ -28,7 +28,7 @@ export function LetterHead({ letter }: { letter: string }) {
     <View accessible accessibilityRole="header" accessibilityLabel={letter === '#' ? ct('Other names') : ct('Names starting with {letter}', { letter })}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xl, marginBottom: space.sm }}>
       <View style={{ width: 40, height: 40, borderRadius: radius.round, backgroundColor: t.sand, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={[type.heading, { color: t.ink }]}>{letter}</Text>
+        <Text style={[typo('heading', letter), { color: t.ink }]}>{letter}</Text>
       </View>
       <View style={{ flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
     </View>

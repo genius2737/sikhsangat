@@ -32,7 +32,7 @@ export default function Rehat() {
       {ch ? (
         !text.data ? <Loading err={text.err} retry={text.retry} /> : (
           <>
-            {text.data.fromCache ? <Text style={[type.small, { color: t.sub, marginBottom: 10 }]}>{L.offlineCopy}</Text> : null}
+            {text.data.fromCache ? <Text style={[typo('small', L.offlineCopy), { color: t.sub, marginBottom: 10 }]}>{L.offlineCopy}</Text> : null}
             {text.data.value.map((para, i) => (
               <Text key={i} style={[typo('reading', para), { color: t.ink, marginBottom: 16 }]}>{para}</Text>
             ))}
@@ -45,7 +45,7 @@ export default function Rehat() {
           ))}
         </ListGroup>
       )}
-      <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
+      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

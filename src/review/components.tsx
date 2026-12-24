@@ -30,8 +30,8 @@ export function ReviewNote() {
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         <Icon name="hourglass-outline" size={20} color={t.icon} />
         <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: t.ink }]}>{REVIEW_TEXT.title}</Text>
-          <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{REVIEW_TEXT.body}</Text>
+          <Text style={[typo('label', REVIEW_TEXT.title), { color: t.ink }]}>{REVIEW_TEXT.title}</Text>
+          <Text style={[typo('small', REVIEW_TEXT.body), { color: t.sub, marginTop: 2 }]}>{REVIEW_TEXT.body}</Text>
         </View>
       </View>
     </Card>
@@ -74,7 +74,7 @@ export function Sources({ list }: { list: string[] }) {
   return (
     <View style={{ marginTop: 12 }}>
       <Text style={[typo('overline', ct('Sources')), { color: t.sub }]}>{ct('Sources').toUpperCase()}</Text>
-      {list.map((s, i) => <Text key={i} selectable style={[type.small, { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
+      {list.map((s, i) => <Text key={i} selectable style={[typo('small', s), { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
     </View>
   );
 }

@@ -84,7 +84,7 @@ export default function MyLibrary() {
     <Screen>
       {head}
       <P style={{ marginBottom: 12 }}>{TEXT.intro}</P>
-      {note ? <Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{note}</Text> : null}
+      {note ? <Text accessibilityLiveRegion="polite" selectable style={[typo('body', note), { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{note}</Text> : null}
       {!token ? (
         <View>
           <Text style={[typo('label', TEXT.password), { color: th.ink, marginBottom: 6 }]}>{TEXT.password}</Text>
@@ -106,7 +106,7 @@ export default function MyLibrary() {
               <Pressable onPress={() => setOpen(open === g.name ? '' : g.name)} accessibilityRole="button" accessibilityState={{ expanded: open === g.name }} aria-expanded={open === g.name}
                 accessibilityLabel={`${g.name}. ${g.count} ${g.count === 1 ? TEXT.recording : TEXT.recordings}`}
                 style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
-                <Text style={[type.bodyStrong, { color: th.ink, flex: 1 }]}>{g.name}</Text>
+                <Text style={[typo('bodyStrong', g.name), { color: th.ink, flex: 1 }]}>{g.name}</Text>
                 <Text style={[type.small, { color: th.sub }]}>{g.count.toLocaleString()}</Text>
                 <Icon name={open === g.name ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
               </Pressable>
@@ -116,7 +116,7 @@ export default function MyLibrary() {
                   <Pressable key={it.id} onPress={() => play(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 18, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
                     <Icon name={playing ? 'pause' : 'play'} size={18} color={th.ink} />
-                    <Text style={[type.body, { color: th.ink, flex: 1 }]}>{it.title}</Text>
+                    <Text style={[typo('body', it.title), { color: th.ink, flex: 1 }]}>{it.title}</Text>
                   </Pressable>
                 );
               }) : null}

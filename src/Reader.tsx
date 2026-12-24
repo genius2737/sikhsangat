@@ -657,7 +657,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       {vp.available && voiceOpen ? <VoiceBar vp={vp} /> : null}
       {along && hl >= 0 ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
-          <Text style={[type.small, { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{along.note}</Text>
+          <Text style={[typo('small', along.note), { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{along.note}</Text>
           <ScrollRow contentContainerStyle={{ gap: 8 }}>
             {along.paces.map((p) => <Pill key={p} label={`${along.paceLabel}: ${along.paceName(p)}`} active={p === along.pace} icon={p === along.pace ? 'checkmark' : undefined} onPress={() => along.setPace(p)} />)}
             <Pill label={along.next} icon="arrow-down" disabled={!verses || hl >= verses.length - 1} onPress={() => { userAt.current = 0; setHl((i) => Math.min(i + 1, (verses?.length ?? 1) - 1)); }} />

@@ -11,13 +11,15 @@ import { storyTime } from './logic';
 export function StoryCard({ title, snippet, text, paper, published, note }: { title: string; snippet?: string; text?: string; paper: string; published: string; note?: string }) {
   const t = useTheme();
   const it = useIconText();
+  const locale = dateLocale(useChromeLang());
+  const line = [paper, storyTime(published, locale)].filter(Boolean).join(' · ');
   return (
     <View testID="news-story-card" style={{ gap: 10 }}>
       <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>
-      <Text style={[type.small, { color: it, borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 12 }]}>{[paper, storyTime(published, dateLocale(useChromeLang()))].filter(Boolean).join(' · ')}</Text>
+      <Text style={[typo('small', line), { color: it, borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 12 }]}>{line}</Text>
       {text ? text.split(/\n+/).filter(Boolean).map((x, i) => <Text key={i} selectable style={[typo('reading', x), { color: t.ink }]}>{x}</Text>)
         : snippet ? <Text selectable style={[typo('reading', snippet), { color: t.ink }]}>{snippet}</Text> : null}
-      {note ? <Text style={[type.small, { color: t.sub }]}>{note}</Text> : null}
+      {note ? <Text style={[typo('small', note), { color: t.sub }]}>{note}</Text> : null}
     </View>
   );
 }

@@ -43,7 +43,7 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
       {m.address ? (
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 6 }}>
           <Icon name="location-outline" size={18} color={t.icon} />
-          <Text selectable style={[type.body, { color: t.sub, flex: 1 }]}>{m.address}</Text>
+          <Text selectable style={[typo('body', m.address), { color: t.sub, flex: 1 }]}>{m.address}</Text>
         </View>
       ) : null}
       {visit ? <Text style={[typo('body', visit), { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}

@@ -61,7 +61,7 @@ export default function Artist() {
         ListHeaderComponent={
           <LibraryHeader>
             <Text accessibilityRole="header" style={[typo('title', shownName), { color: t.ink }]}>{shownName}</Text>
-            {nameNote ? <Text style={[type.small, { color: t.sub }]}>{nameNote}</Text> : null}
+            {nameNote ? <Text style={[typo('small', nameNote), { color: t.sub }]}>{nameNote}</Text> : null}
             {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.sub }}>{albums.data.gurmukhi}</Text> : null}
             {albums.load === 'ready' ? (
               <>

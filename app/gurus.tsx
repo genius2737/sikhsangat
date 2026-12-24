@@ -55,8 +55,8 @@ function Gurus() {
               <Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{i + 1}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[typo('heading', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
-                {g.years ? <Text style={[type.small, { color: t.sub }]}>{g.years}</Text> : null}
-                {g.essence ? <Text style={[type.body, { color: t.ink, marginTop: 6 }]}>{g.essence}</Text> : null}
+                {g.years ? <Text style={[typo('small', g.years), { color: t.sub }]}>{g.years}</Text> : null}
+                {g.essence ? <Text style={[typo('body', g.essence), { color: t.ink, marginTop: 6 }]}>{g.essence}</Text> : null}
                 <LifeBar guru={g} />
               </View>
             </View>

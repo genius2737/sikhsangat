@@ -40,7 +40,7 @@ export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
         style={({ pressed }) => [{ flex: 1, minHeight: 64, paddingVertical: 10, paddingLeft: 4, borderRadius: radius.chip, justifyContent: 'center' }, pressed && { backgroundColor: t.sand }]}
       >
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-          <Text style={[type.heading, { color: t.ink }]}>{n.name}</Text>
+          <Text style={[typo('heading', n.name), { color: t.ink }]}>{n.name}</Text>
           {n.gurmukhi ? <GText size={15} muted>{n.gurmukhi}</GText> : null}
         </View>
         <Text numberOfLines={lines(1)} style={[typo('small', detail), { color: t.sub }]}>

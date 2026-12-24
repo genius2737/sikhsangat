@@ -87,7 +87,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
   return (
     <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
       <EntryRow label={`${g.name}, ${g.place}, ${ct(g.country)}. ${open ? ct('Hide its history') : ct('Show its history')}`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
-        <Text style={[type.heading, { color: t.ink }]}>{g.name}</Text>
+        <Text style={[typo('heading', g.name), { color: t.ink }]}>{g.name}</Text>
         {g.gurmukhi ? <GText size={16}>{g.gurmukhi}</GText> : null}
         <Text style={[typo('small', where), { color: t.sub }]}>{where}</Text>
       </EntryRow>

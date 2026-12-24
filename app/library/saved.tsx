@@ -77,7 +77,7 @@ export default function Saved() {
       keyExtractor={(s) => s.id}
       renderItem={({ item: s, index }) => (removed.has(s.id) ? (
         <View style={{ paddingVertical: 12, gap: 6 }}>
-          <Text style={[type.bodyStrong, { color: t.ink }]}>{s.title}</Text>
+          <Text style={[typo('bodyStrong', s.title), { color: t.ink }]}>{s.title}</Text>
           <Text style={[typo('small', ct('This recording was removed.')), { color: t.sub }]}>{ct('This recording was removed.')}</Text>
           <Button title={ct('Delete from this phone')} tone="ghost" onPress={() => deleteOffline(s.id)} />
         </View>

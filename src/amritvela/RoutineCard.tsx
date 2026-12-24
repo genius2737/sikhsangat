@@ -38,7 +38,7 @@ export function RoutineCard({ heading = true }: { heading?: boolean }) {
           {complete ? rt("Today's Amritvela is complete") : rt('{done} of {total} done today', { done: n, total })}
         </Text>
         <View style={{ marginTop: 8 }}><ProgressBar value={total ? n / total : 0} /></View>
-        {!r.ready ? <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{rt('Loading…')}</Text> : complete ? (
+        {!r.ready ? <Text style={[typo('small', rt('Loading…')), { color: t.sub, marginTop: 12 }]}>{rt('Loading…')}</Text> : complete ? (
           <Button title={rt('Open the routine')} tone="ghost" icon="list" style={{ marginTop: 12 }} onPress={() => router.push(ROUTINE_HREF)} />
         ) : (
           <>

@@ -9,7 +9,7 @@ import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, useIconText, useTheme, MIN_TOUCH } from '@/ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
@@ -66,7 +66,7 @@ export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang })
   if (!name) return null; // Hide developer notes: no bare '?' badge
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
-      <Text style={[type.overline, { color: t.ink }]}>{src && (DEBUG && !hideDev) ? `${src} · ${name}` : name}</Text>
+      <Text style={[typo('overline', src && (DEBUG && !hideDev) ? `${src} · ${name}` : name), { color: t.ink }]}>{src && (DEBUG && !hideDev) ? `${src} · ${name}` : name}</Text>
     </View>
   );
 }
@@ -208,14 +208,14 @@ export function SourceSearch() {
       </View>
       <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
-        {status.kind === 'idle' ? <Text style={[type.small, { color: t.sub }]}>{L.searchHelp}</Text> : null}
-        {status.kind === 'short' ? <Text style={[type.small, { color: t.sub }]}>{L.searchShort}</Text> : null}
+        {status.kind === 'idle' ? <Text style={[typo('small', L.searchHelp), { color: t.sub }]}>{L.searchHelp}</Text> : null}
+        {status.kind === 'short' ? <Text style={[typo('small', L.searchShort), { color: t.sub }]}>{L.searchShort}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} accessibilityLabel={L.searching} /> : null}
         {status.kind === 'error' ? <Message text={L.problems[problemOf(status.e)]} onRetry={() => setAttempt((n) => n + 1)} retry={L.retry} /> : null}
         {status.kind === 'done' && !status.hits.length ? (
           <StateNote art={EmptySearch} body={src === 'A' ? L.keertanSearch : L.noHits} />
         ) : null}
-        {status.kind === 'done' && status.hits.length ? <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{L.results(status.total)}</Text> : null}
+        {status.kind === 'done' && status.hits.length ? <Text style={[typo('small', L.results(status.total)), { color: t.sub, marginBottom: 6 }]}>{L.results(status.total)}</Text> : null}
       </View>
       {status.kind === 'done' ? status.hits.map((h, i) => {
         const to = hitTarget(h);
@@ -230,17 +230,17 @@ export function SourceSearch() {
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>
-            {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
+            {h.english ? <Text numberOfLines={2} style={[typo('small', h.english), { color: t.sub }]}>{h.english}</Text> : null}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <SourceBadge src={h.source} lang={lang} />
-              {where ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{where}</Text> : null}
+              {where ? <Text style={[typo('small', where), { color: t.sub, marginTop: 4 }]}>{where}</Text> : null}
             </View>
           </Pressable>
         );
       }) : null}
       {status.kind === 'done' && status.page < status.pages ? (
         <View style={{ marginTop: 8 }}>
-          {status.more === 'error' ? <Text style={[type.small, { color: it, marginBottom: 6 }]}>{L.problems.offline}</Text> : null}
+          {status.more === 'error' ? <Text style={[typo('small', L.problems.offline), { color: it, marginBottom: 6 }]}>{L.problems.offline}</Text> : null}
           {status.more === 'loading' ? <ActivityIndicator color={t.icon} /> : <Button title={L.more} tone="ghost" onPress={more} />}
         </View>
       ) : null}
@@ -268,7 +268,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
           style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>
-      {bad ? <Text style={[type.small, { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}
+      {bad ? <Text style={[typo('small', L.badPage(first, last)), { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}
     </View>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { column, type, useTheme } from '@/ui';
+import { column, type, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useAppLang } from '@/onboarding/store';
@@ -63,8 +63,8 @@ export default function Folder() {
       {shown.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === shown.length - 1} />)}
       {waiting ? <Loading err={banis.err || heads.err} retry={() => { banis.retry(); heads.retry(); }} />
         : !node || node.hidden ? <StateNote art={EmptySaved} body={src.badLink}><HomeButton /></StateNote>
-          : !shown.length && !(banisBox && q) ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub }]}>{src.filterNone}</Text> : null}
-      <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{src.credit}</Text>
+          : !shown.length && !(banisBox && q) ? <Text accessibilityLiveRegion="polite" style={[typo('body', src.filterNone), { color: t.sub }]}>{src.filterNone}</Text> : null}
+      <Text style={[typo('small', src.credit), { color: t.sub, marginTop: 24 }]}>{src.credit}</Text>
     </ScrollView>
   );
 }

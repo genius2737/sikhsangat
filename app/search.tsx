@@ -78,7 +78,7 @@ export default function SearchScreen() {
   const sourceBanis = useMemo(() => (source !== 'all' && !query ? baniItems(BANIS).filter((b) => b.source === source) : []), [source, query]);
 
   if (!on('search')) {
-    return (<><Stack.Screen options={{ title: tr(S.title, lang) }} /><Screen><Text style={[type.body, { color: th.ink }]}>{tr(S.off, lang)}</Text></Screen></>);
+    return (<><Stack.Screen options={{ title: tr(S.title, lang) }} /><Screen><Text style={[typo('body', tr(S.off, lang)), { color: th.ink }]}>{tr(S.off, lang)}</Text></Screen></>);
   }
 
   const go = (it: Item) => {

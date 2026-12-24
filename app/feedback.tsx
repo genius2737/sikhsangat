@@ -4,7 +4,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Constants from 'expo-constants';
-import { Button, MIN_TOUCH, P, Pill, radius, Row, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, Pill, radius, Row, Screen, type, typo, useTheme } from '@/ui';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
@@ -39,7 +39,7 @@ export default function Feedback() {
     return (
       <Screen>
         {title}
-        <Text accessibilityLiveRegion="polite" style={[type.heading, { color: t.ink, textAlign: 'center', marginTop: 24 }]}>{TEXT.thanks}</Text>
+        <Text accessibilityLiveRegion="polite" style={[typo('heading', TEXT.thanks), { color: t.ink, textAlign: 'center', marginTop: 24 }]}>{TEXT.thanks}</Text>
         <Divider />
         <Row style={{ justifyContent: 'center' }}>
           <Button title={TEXT.again} tone="ghost" onPress={() => { setDraft({ category: '', text: '', contact: '' }); setState('idle'); }} />
@@ -72,20 +72,20 @@ export default function Feedback() {
   };
 
   const input = (bad: boolean) => [type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: bad ? t.danger : t.line, borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }];
-  const fieldError = (k: string) => (error?.field === k ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 6 }]}>{error.msg}</Text> : null);
+  const fieldError = (k: string) => (error?.field === k ? <Text accessibilityLiveRegion="polite" style={[typo('small', error.msg), { color: t.danger, marginTop: 6 }]}>{error.msg}</Text> : null);
 
   return (
     <Screen>
       {title}
       <P>{TEXT.intro}</P>
 
-      <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.category}</Text>
+      <Text accessibilityRole="header" style={[typo('label', TEXT.category), { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.category}</Text>
       <Row gap={8}>
         {CATEGORIES.map((c) => <Pill key={c.id} label={TEXT.categories[c.id] ?? c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
       </Row>
       {fieldError('category')}
 
-      <Text style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 6 }]}>{TEXT.text}</Text>
+      <Text style={[typo('label', TEXT.text), { color: t.ink, marginTop: 20, marginBottom: 6 }]}>{TEXT.text}</Text>
       <TextBox
         value={draft.text}
         onChangeText={set('text')}
@@ -102,7 +102,7 @@ export default function Feedback() {
       <Text style={[type.small, { color: t.sub, marginTop: 4, textAlign: 'right' }]}>{`${draft.text.length} / ${MAX_TEXT}`}</Text>
       {fieldError('text')}
 
-      <Text style={[type.label, { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{TEXT.contact}</Text>
+      <Text style={[typo('label', TEXT.contact), { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{TEXT.contact}</Text>
       <TextBox
         value={draft.contact}
         onChangeText={set('contact')}
@@ -112,10 +112,10 @@ export default function Feedback() {
         autoCorrect={false}
         style={input(error?.field === 'contact')}
       />
-      <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.contactHint}</Text>
+      <Text style={[typo('small', TEXT.contactHint), { color: t.sub, marginTop: 4 }]}>{TEXT.contactHint}</Text>
       {fieldError('contact')}
 
-      <Text style={[type.small, { color: t.sub, marginTop: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}>{TEXT.privacy(TEXT.screens[screen], version, language)}</Text>
+      <Text style={[typo('small', TEXT.privacy(TEXT.screens[screen], version, language)), { color: t.sub, marginTop: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}>{TEXT.privacy(TEXT.screens[screen], version, language)}</Text>
 
       {fieldError('form')}
       <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

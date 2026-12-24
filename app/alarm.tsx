@@ -4,7 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, Card, H, P, Screen, useTheme, type } from '@/ui';
+import { Button, Card, H, P, Screen, useTheme, type, typo } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
@@ -85,7 +85,7 @@ export default function AlarmScreen() {
       <Screen>
         <H>{at('Gurbani alarm')}</H>
         <Card>
-          <Text style={[type.title, { color: t.ink }]} accessibilityRole="header">{at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')}</Text>
+          <Text style={[typo('title', at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')), { color: t.ink }]} accessibilityRole="header">{at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')}</Text>
           <P muted>{shows === 'none' ? at('Choose the time, the days and a kirtan in Settings.') : alarmSummary(alarm, at)}</P>
         </Card>
         <View style={{ gap: 10, marginTop: 12 }}>
@@ -106,11 +106,11 @@ export default function AlarmScreen() {
     <Screen>
       <H>{at('Gurbani alarm')}</H>
       <Card>
-        <Text style={[type.title, { color: t.ink }]} accessibilityRole="header">{item?.title ?? alarm?.track?.title ?? at('Kirtan')}</Text>
+        <Text style={[typo('title', item?.title ?? alarm?.track?.title ?? at('Kirtan')), { color: t.ink }]} accessibilityRole="header">{item?.title ?? alarm?.track?.title ?? at('Kirtan')}</Text>
         {!item ? <P muted>{!online ? at("You are offline, so the kirtan cannot start. Use your phone's own alarm as a back-up.") : waited ? at('This kirtan is no longer in the list. Choose another in Settings.') : at('Looking for your kirtan…')}</P> : null}
         {item && listen.phase === 'error' ? <P muted>{at('It would not play. Check your internet, then tap Play.')}</P> : null}
         {item && listen.phase === 'loading' ? <P muted>{at('Starting…')}</P> : null}
-        {msg ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{msg}</Text> : null}
+        {msg ? <Text accessibilityLiveRegion="polite" style={[typo('body', msg), { color: t.ink }]}>{msg}</Text> : null}
       </Card>
       <View style={{ gap: 10, marginTop: 12 }}>
         {plan?.routine === 'button' ? <Button title={at('Open my Amritvela routine')} tone="accent" icon="sunny" onPress={() => { cancelSnooze(); router.replace(ROUTINE_HREF); }} /> : null}

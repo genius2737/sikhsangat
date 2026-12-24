@@ -3,7 +3,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { GText, ListGroup, ListItem, Pill, SectionTitle, type, useTheme, column } from '@/ui';
+import { GText, ListGroup, ListItem, Pill, SectionTitle, type, typo, useTheme, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -41,13 +41,13 @@ export default function Source() {
       <Stack.Screen options={{ title: name }} />
       <LangPicker />
       <GText size={26} bold>{SOURCES[src].pa}</GText>
-      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)}</Text>
+      <Text style={[typo('small', sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)}</Text>
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}
       {src === 'R' ? <Maryadas /> : null}
-      <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{L.creditNote}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
+      <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 24 }]}>{L.creditNote}</Text>
+      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }
@@ -109,7 +109,7 @@ function Shabads({ src }: { src: 'N' | 'R' }) {
           </View>
         </View>
       ))}
-      <Text style={[type.small, { color: t.sub, marginTop: 10 }]}>{src === 'R' ? L.rehitDetail : ''}</Text>
+      <Text style={[typo('small', src === 'R' ? L.rehitDetail : ''), { color: t.sub, marginTop: 10 }]}>{src === 'R' ? L.rehitDetail : ''}</Text>
     </>
   );
 }

@@ -4,7 +4,7 @@ import { Platform, View, useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, usePolish, useTheme, radius, MIN_TOUCH } from '@/ui';
+import { fonts, GURMUKHI_LINE, usePolish, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
@@ -53,7 +53,7 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.ink,
-        headerTitleStyle: { fontFamily: chromeFace(lang, fonts.serif, fonts.devanagariSerif), fontSize: 18 * bigger },
+        headerTitleStyle: { fontFamily: chromeFace(lang, fonts.serif, fonts.devanagariSerif), fontSize: 18 * bigger, ...(lang === 'en' ? null : { lineHeight: GURMUKHI_LINE(18 * bigger) }) }, // the serif's own line is only as high as its letters and cut the signs above them
         headerTitleContainerStyle: { marginLeft: inset ? inset + 20 : undefined },
         sceneStyle: { backgroundColor: t.bg },
         // Search (feat_search): renders nothing while it is off.
