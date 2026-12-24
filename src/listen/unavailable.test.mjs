@@ -17,7 +17,7 @@ test('an off-air station is left out for an hour, then offered again; a failing 
   assert.equal(stateOf(NONE_UNAVAILABLE, { 'radio:s': now - OFF_AIR_MS }, 'radio', 's', now), null);
   assert.ok(isHidden('offair') && !isHidden('failing') && !isHidden(null));
 });
-test('a Library recording that fails is counted; a copy on the phone and a person's own recording are not', () => {
+test('a Library recording that fails is counted; a copy on the phone and an own recording are not', () => {
   assert.deepEqual(reportOf({ key: 'library:t', kind: 'library', id: 't', url: 'https://x.org/a.mp3' }), { list: 'library', id: 't' });
   assert.equal(reportOf({ key: 'library:t', kind: 'library', id: 't', url: 'file:///a.mp3' }), undefined);
   assert.equal(reportOf({ key: 'my-recording:t', kind: 'library', id: 't', url: 'https://x.org/a.mp3' }), undefined);
