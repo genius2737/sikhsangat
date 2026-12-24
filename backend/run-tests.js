@@ -130,6 +130,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/tutor/lessons.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/tutor/screen.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/course.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/lessonText.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/amritvela/routine.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/more/sections.test.mjs",

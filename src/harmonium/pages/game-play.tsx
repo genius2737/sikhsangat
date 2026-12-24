@@ -6,6 +6,7 @@ import { AppState, Pressable, ScrollView, Text, useWindowDimensions, View } from
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, GText, MIN_TOUCH, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
+import { Para, Words } from '@/harmonium/Words';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -25,6 +26,8 @@ import {
   advance, alankarSources, angRange, bestKey, buildSong, finished, isScored, judged, leaningWords, MISSED_WORD, percent, planBoard, resolved, resultWords, shabadSources, speedLabel, speedOf,
   SPEEDS, START_RUN, summarize, suggestSpeed, tap, tapWords, TAIL_MS, LOOKAHEAD_MS, type GameSource, type Run, type Song, type Speed, type Summary,
 } from '@/harmonium/game';
+import { useHarmSay, useSur } from '@/harmonium/useSay';
+import { useLesson } from '@/harmonium/useLesson';
 import { HarmoniumButton } from '@/learn/wayOn';
 
 const clock = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
@@ -62,6 +65,10 @@ type Done = { sum: Summary; newBest: boolean; previousScore: number | null };
 function Game({ source, first }: { source: GameSource; first: Speed }) {
   const t = useTheme();
   const ct = useChrome();
+  const say = useHarmSay();
+  const sur = useSur();
+  const L = useLesson();
+  const title = say(L.title(source.piece)), about = say(L.about(source.piece)); // a shabad line's are made in code
   useInstrument();
   const side = useSideways(true);
   const { state } = useHarmonium();
@@ -170,8 +177,8 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
   const nextName = useMemo(() => {
     if (phase !== 'play' || !song) return '';
     const n = song.notes.find((q) => run.results[q.i] === null);
-    return n ? drawnName(n.key) : '';
-  }, [phase, song, run]);
+    return n ? sur(drawnName(n.key)) : '';
+  }, [phase, song, run, sur]);
 
   const bar = (
     <View style={{ height: top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -179,7 +186,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
         style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.line, backgroundColor: t.card, opacity: pressed ? 0.8 : 1 })}>
         <Icon name="arrow-back" size={20} color={t.ink} />
       </Pressable>
-      <Text accessibilityRole="header" numberOfLines={1} style={[type.heading, { flex: 1, color: t.ink, fontSize: 17 * s }]}>{source.title}</Text>
+      <Words accessibilityRole="header" numberOfLines={1} v="heading" size={17 * s} style={{ flex: 1, color: t.ink }}>{title}</Words>
       {phase === 'play' && song && scored ? (
         <Text accessibilityLabel={ct('Score {score}, combo {combo}', { score: run.score, combo: run.combo })} style={[typo('label', ct('Score {score}', { score: run.score }), 15 * s), { color: t.ink }]}>{ct('Score {score}', { score: run.score })}{run.combo > 1 ? `  ·  ${ct('Combo {combo}', { combo: run.combo })}` : ''}</Text>
       ) : null}
@@ -219,16 +226,16 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
       {phase === 'ready' ? (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 12, paddingTop: 4 }, pad]}>
           {source.group === 'shabad' ? <GText size={19 * s}>{source.groupTitle}</GText> : null}
-          <Text style={[type.heading, { color: t.ink, fontSize: 19 * s }]}>{source.title}</Text>
+          <Words v="heading" size={19 * s} style={{ color: t.ink }}>{title}</Words>
           {source.piece.gur ? source.piece.gur.map((g, i) => <GText key={i} size={19 * s}>{g}</GText>) : null}
           {(() => {
             const a = angRange(source.angs);
             const words = a ? (a.from === a.to ? ct('On Ang {n}', { n: a.from }) : ct('On Ang {from} to {to}', a)) : '';
             return a ? <Text style={[typo('small', words, 14 * s), { color: t.sub }]}>{words}</Text> : null;
           })()}
-          {source.piece.about ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{source.piece.about}</P> : null}
-          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct(scored ? 'Tap the key under each note at the moment the note touches the keys. A wrong key or a tap with no note is not a hit.' : 'Press the key under each note as the note touches the keys. This is Gurbani, so it is played along: there is no score.')}</P>
-          {plan.folded ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('This piece spans more keys than fit on the screen, so each note is shown in the nearest octave on screen. Tap the same swara there.')}</P> : null}
+          {about ? <Para muted size={14 * s} line={20 * s}>{about}</Para> : null}
+          <Para size={15 * s} line={22 * s}>{ct(scored ? 'Tap the key under each note at the moment the note touches the keys. A wrong key or a tap with no note is not a hit.' : 'Press the key under each note as the note touches the keys. This is Gurbani, so it is played along: there is no score.')}</Para>
+          {plan.folded ? <Para muted size={14 * s} line={20 * s}>{ct('This piece spans more keys than fit on the screen, so each note is shown in the nearest octave on screen. Tap the same swara there.')}</Para> : null}
           <Text style={[typo('bodyStrong', ct('Speed'), 16 * s), { color: t.ink }]}>{ct('Speed')}</Text>
           {pills}
           {scored ? (() => {
@@ -283,8 +290,8 @@ function Result({ done, speed, ct, s }: { done: Done; speed: Speed; ct: ReturnTy
       <Text accessibilityRole="header" style={[typo('heading', ct('Result at {speed}', { speed: speedLabel(speed) }), 20 * s), { color: t.ink }]}>{ct('Result at {speed}', { speed: speedLabel(speed) })}</Text>
       <Text style={[typo('title', ct('{score} points', { score: sum.score }), 30 * s, 38 * s), { color: t.ink }]}>{ct('{score} points', { score: sum.score })}</Text>
       <Text style={[typo('bodyStrong', bestWords, 16 * s), { color: t.ink }]}>{bestWords}</Text>
-      <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{ct(resultWords(sum))}</P>
-      {leaningWords(sum.leaning) ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct(leaningWords(sum.leaning))}</P> : null}
+      <Para size={16 * s} line={24 * s}>{ct(resultWords(sum))}</Para>
+      {leaningWords(sum.leaning) ? <Para size={15 * s} line={22 * s}>{ct(leaningWords(sum.leaning))}</Para> : null}
       <View style={{ marginTop: 6 }}>
         {line(ct('Accuracy'), `${percent(sum.accuracy)}%`)}
         {line(ct('Notes hit'), ct('{hit} of {total}', { hit: sum.hits, total: sum.total }))}

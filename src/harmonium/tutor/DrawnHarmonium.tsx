@@ -17,7 +17,8 @@ import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
 import { bothNames } from '../guided';
 import { webKeyProps } from '../webKeys';
-import { KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, markWord, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from '../logic';
+import { useKeyName } from '../useSay';
+import { KEY_COUNT, keyAt, keyboardLayout, keyLabel, markWord, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from '../logic';
 import { bellowsFolds, canStep, follow, glowRings, grainPaths, harmoniumFrame, snapStart, step, type Frame, type Orientation } from './frame';
 
 export type DrawnHarmoniumProps = {
@@ -263,6 +264,7 @@ const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, tex
   r: KeyRect; labels: Labels; shift: number; lit: boolean; both: boolean; finger: number | null; textScale: number; sr: boolean; onTap: (k: number) => void; onReach: (k: number) => void;
 }) {
   const ct = useChrome();
+  const keyName = useKeyName();
   const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
   const western = both ? bothNames(r.key, shift).western : '';
   const ink = lit ? C.glowInk : r.black ? C.inkOnEbony : C.inkOnIvory;

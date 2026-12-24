@@ -12,6 +12,7 @@ import type { DraftGroup } from './shellStrings.ts';
 /** Lines with holes that another table already writes and that a sentence made in code also uses. */
 export const SAID_ALSO: string[] = [
   'Level {n}: {title}',
+  'Line {n}',
   'Page {n} of {total}',
   'Question {n} of {total}',
   'Recording: {name}',
@@ -1195,7 +1196,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Beat {n}: {name}': { pa: 'ਮਾਤਰਾ {n}: {name}', hi: 'मात्रा {n}: {name}' },
       'the sam': { pa: 'ਸਮ', hi: 'सम' },
       'done': { pa: 'ਹੋ ਗਿਆ', hi: 'हो गया' },
-      'All the words, in plain English': { pa: 'ਸਾਰੇ ਸ਼ਬਦ, ਸੌਖੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ', hi: 'सभी शब्द, सरल अंग्रेज़ी में' },
+      'All the words, in plain English': { pa: 'ਸਾਰੇ ਸ਼ਬਦਾਂ ਦੇ ਅਰਥ, ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ', hi: 'सभी शब्दों के अर्थ, सरल भाषा में' },
       'next': { pa: 'ਅਗਲੀ', hi: 'अगली' },
     },
   },

@@ -5,6 +5,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { P, radius, SwitchRow, type, useTheme } from '@/ui';
+import { Words } from '@/harmonium/Words';
 import { Diya } from '@/art';
 import { useLook } from '@/learn/hooks';
 import { TimePicker } from '@/TimePicker';
@@ -13,6 +14,7 @@ import { dayKey, streak, type Experience } from '@/learn/logic';
 import { LearnRow, LHeading } from '@/learn/components';
 import { useHarmonium } from '@/harmonium/hooks';
 import { useMisses } from '@/harmonium/coachUi';
+import { useSur } from '@/harmonium/useSay';
 import { missedList, noteName } from '@/harmonium/coach';
 import { duration, type Duration, flagOn, octavePhrase, practiceDays, tutorTip, visibleEntries, type TipContext, weekSeconds, totalSeconds } from './logic';
 import { useHomeProgress } from './store';
@@ -35,8 +37,8 @@ function Tip({ en, x }: { en: string; x: Experience }) {
   const s = Math.min(x.textScale, 1.3);
   return (
     <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 16, gap: 6 }}>
-      <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s }]}>{h('A tip for now')}</Text>
-      <Text style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>{en}</Text>
+      <Words accessibilityRole="header" v="bodyStrong" size={16 * s} style={{ color: t.ink }}>{h('A tip for now')}</Words>
+      <Words v="body" size={16 * s} line={24 * s} style={{ color: t.ink }}>{en}</Words>
     </View>
   );
 }
@@ -56,12 +58,12 @@ function Stat({ label, value, extra, x, children }: { label: string; value: stri
   const s = Math.min(x.textScale, 1.3);
   return (
     <View accessible accessibilityLabel={`${label}: ${value}${extra ? `. ${extra}` : ''}`} style={{ flexBasis: '46%', flexGrow: 1, minWidth: 140, gap: 2 }}>
-      <Text importantForAccessibility="no" style={[type.small, { color: t.sub, fontSize: 14 * s }]}>{label}</Text>
+      <Words importantForAccessibility="no" v="small" size={14 * s} style={{ color: t.sub }}>{label}</Words>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {children}
-        <Text importantForAccessibility="no" style={[type.title, { color: t.ink, fontSize: 22 * s, lineHeight: 30 * s }]}>{value}</Text>
+        <Words importantForAccessibility="no" v="title" size={22 * s} line={30 * s} style={{ color: t.ink }}>{value}</Words>
       </View>
-      {extra ? <Text importantForAccessibility="no" style={[type.small, { color: t.sub, fontSize: 13 * s }]}>{extra}</Text> : null}
+      {extra ? <Words importantForAccessibility="no" v="small" size={13 * s} style={{ color: t.sub }}>{extra}</Words> : null}
     </View>
   );
 }
@@ -79,7 +81,7 @@ function ProgressCard({ x }: { x: Experience }) {
   const s = Math.min(x.textScale, 1.3);
   return (
     <View style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginTop: 16, gap: 12 }}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * s, lineHeight: 27 * s }]}>{h('Your practice')}</Text>
+      <Words accessibilityRole="header" v="heading" size={19 * s} line={27 * s} style={{ color: t.ink }}>{h('Your practice')}</Words>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
         <Stat x={x} label={h('Days of practice')} value={String(all.length)} />
         <Stat x={x} label={h('Time practised')} value={dur(h, duration(totalSeconds(progress)))} extra={h('This week: {time}', { time: dur(h, duration(weekSeconds(progress, today))) })} />
@@ -88,7 +90,7 @@ function ProgressCard({ x }: { x: Experience }) {
         </Stat>
         {gameOn ? <Stat x={x} label={h('Best game score')} value={progress.best === null ? h('No game played yet') : String(progress.best)} /> : null}
       </View>
-      <Text style={[type.small, { color: t.sub, fontSize: 13 * s, lineHeight: 19 * s }]}>{h('Your time and best score are kept on this phone only. Your days of practice are too, unless you save online. The time counts while a harmonium screen is open.')}</Text>
+      <Words v="small" size={13 * s} line={19 * s} style={{ color: t.sub }}>{h('Your time and best score are kept on this phone only. Your days of practice are too, unless you save online. The time counts while a harmonium screen is open.')}</Words>
     </View>
   );
 }
@@ -115,11 +117,12 @@ export function HarmHomePanel({ x, chapter }: { x: Experience; chapter: string |
   const { state } = useHarmonium();
   const { progress } = useHomeProgress();
   const { log } = useMisses();
+  const sur = useSur();
   const top = missedList(log, 1).notes[0];
   const today = dayKey();
   const tip = tutorTip({
     where: 'home', chapter,
-    topMissed: top ? { name: noteName(top.key), octave: octavePhrase(top.key), count: top.count } : null,
+    topMissed: top ? { name: sur(noteName(top.key)), octave: octavePhrase(top.key), count: top.count } : null,
     practisedToday: practiceDays(state.days, progress).includes(today),
   });
   const entries = visibleEntries(content.config);

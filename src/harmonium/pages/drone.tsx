@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { P, Pill, Screen, type, typo, useTheme } from '@/ui';
+import { Para } from '@/harmonium/Words';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
@@ -10,6 +11,7 @@ import { LHeading } from '@/learn/components';
 import { HarmoniumGate, SaPicker } from '@/harmonium/components';
 import { ListenToMe } from '@/harmonium/coachUi';
 import { useFeel, useHarmonium, useInstrument } from '@/harmonium/hooks';
+import { useSur } from '@/harmonium/useSay';
 import { MIDDLE_SA, SA_OPTIONS, SWARAS } from '@/harmonium/logic';
 import { DronePanel, TrainerPanel } from '@/harmonium/droneUi';
 import { SCALE } from '@/harmonium/drone';
@@ -36,6 +38,7 @@ function Gate() {
 
 function Drone() {
   const ct = useChrome();
+  const sur = useSur();
   const t = useTheme();
   const { x } = useFeel();
   const { state } = useHarmonium();
@@ -48,20 +51,20 @@ function Drone() {
   return (
     <Screen wide>
       <Stack.Screen options={{ title: ct('Drone and practice') }} />
-      <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Start the drone, choose the Sa that suits your voice, then sing or play the patterns under it.')}</P>
+      <Para muted size={15 * s} line={22 * s}>{ct('Start the drone, choose the Sa that suits your voice, then sing or play the patterns under it.')}</Para>
 
       <SaPicker x={x} />
       <DronePanel x={x} onSounding={setDroneOn} />
 
       <LHeading x={x}>{ct('Sargam patterns')}</LHeading>
-      <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Alankars are the patterns every singer and player practises, going up and down the scale. Sing along as the harmonium plays each one.')}</P>
+      <Para muted size={15 * s} line={22 * s}>{ct('Alankars are the patterns every singer and player practises, going up and down the scale. Sing along as the harmonium plays each one.')}</Para>
       <TrainerPanel x={x} onSounding={setTrainOn} />
 
       <LHeading x={x}>{ct('Check my note')}</LHeading>
-      <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Choose a note, sing it, and the phone tells you if it matches. Stop the drone and the pattern first: the phone would hear them instead of you.')}</P>
+      <Para muted size={15 * s} line={22 * s}>{ct('Choose a note, sing it, and the phone tells you if it matches. Stop the drone and the pattern first: the phone would hear them instead of you.')}</Para>
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
         {SCALE.slice(0, 7).map((semis) => (
-          <Pill key={semis} label={SWARAS[semis].name} active={target === semis} onPress={() => setTarget(semis)} accessibilityLabel={ct('Check the note {name}', { name: SWARAS[semis].name })} />
+          <Pill key={semis} label={SWARAS[semis].name} active={target === semis} onPress={() => setTarget(semis)} accessibilityLabel={ct('Check the note {name}', { name: sur(SWARAS[semis].name) })} />
         ))}
       </View>
       {(() => { const saLine = ct('Sa is {sa} on this phone. The same note in another octave also counts.', { sa: saName(state.settings.shift) }); return (

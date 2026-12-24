@@ -77,6 +77,7 @@
     "test:harmonium": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/logic.test.mjs",
     "test:harm-course": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmcourse/logic.test.mjs",
     "test:harm-home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmhome/logic.test.mjs",
+    "test:harmonium-lessons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/lessonText.test.mjs",
     "test:harmonium-start": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/course.test.mjs",
     "test:gurmukhi-record": "node backend/gurmukhisound.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurmukhi/recorder.test.mjs",
     "test:harmonium-shabads": "node backend/shabadnotes.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/shabads.test.mjs",

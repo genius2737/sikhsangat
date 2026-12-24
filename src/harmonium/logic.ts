@@ -278,10 +278,13 @@ export const clamp01 = (n: unknown, fallback: number) => (typeof n === 'number' 
 export const LESSON_CODES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'];
 export const TOOLS = ['drone', 'metronome', 'taal', 'record', 'chords', 'notation'] as const;
 export type Tool = (typeof TOOLS)[number];
-export type Lesson = { id: string; code: string; n: number; title: string; goal: string; body: string[]; tools: Tool[] };
+// The owner's own Punjabi and Hindi for a row, from the dashboard (titlePa, titleHi ...). Rows without them, as from an older
+// server, have none and show the app's draft or the English (./lessonText.ts).
+export type OwnWords = { pa?: { title?: string; goal?: string; about?: string; body?: string[] }; hi?: { title?: string; goal?: string; about?: string; body?: string[] } };
+export type Lesson = { id: string; code: string; n: number; title: string; goal: string; body: string[]; tools: Tool[]; own?: OwnWords };
 export type Piece = {
   id: string; kind: 'exercise' | 'melody'; type: string; title: string; about: string; lesson: string; required: boolean;
-  notation: string; parsed: Parsed; bpm: number; taal: TaalId | null; licence: string;
+  notation: string; parsed: Parsed; bpm: number; taal: TaalId | null; licence: string; own?: OwnWords;
 };
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 function rowsWithIds(rows: unknown): Record<string, unknown>[] {
@@ -294,11 +297,21 @@ function rowsWithIds(rows: unknown): Record<string, unknown>[] {
     seen.add(id); return true;
   });
 }
+const paragraphs = (v: unknown) => str(v).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+function ownWords(r: Record<string, unknown>): { own?: OwnWords } {
+  const of = (l: 'Pa' | 'Hi') => {
+    const w = Object.fromEntries(['title', 'goal', 'about'].map((k) => [k, str(r[k + l])]).filter(([, v]) => v));
+    const body = paragraphs(r['body' + l]);
+    return Object.keys(w).length || body.length ? { ...w, ...(body.length ? { body } : {}) } : undefined;
+  };
+  const pa = of('Pa'), hi = of('Hi');
+  return pa || hi ? { own: { ...(pa ? { pa } : {}), ...(hi ? { hi } : {}) } } : {};
+}
 export function toLessons(rows: unknown): Lesson[] {
   const seen = new Set<string>();
   return rowsWithIds(rows).map((r) => ({
     id: str(r.id), code: str(r.code).toUpperCase(), n: LESSON_CODES.indexOf(str(r.code).toUpperCase()) + 1, title: str(r.title), goal: str(r.goal),
-    body: str(r.body).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+    body: paragraphs(r.body), ...ownWords(r),
     tools: str(r.tools).split(/[,\s]+/).filter((t): t is Tool => (TOOLS as readonly string[]).includes(t)),
   })).filter((l) => {
     if (l.n < 1 || !l.title || seen.has(l.code)) return false;
@@ -311,7 +324,7 @@ function toPieces(rows: unknown, kind: Piece['kind']): Piece[] {
     return {
       id: str(r.id), kind, type: str(r.type) || (kind === 'melody' ? 'melody' : 'exercise'), title: str(r.title), about: str(r.about),
       lesson: str(r.lesson).toUpperCase(), required: str(r.required) !== 'extra practice', notation, parsed: parseSargam(notation),
-      bpm: clampBpm(Number(r.tempo) || undefined), taal: taalOf(str(r.taal))?.id ?? null, licence: str(r.licence),
+      bpm: clampBpm(Number(r.tempo) || undefined), taal: taalOf(str(r.taal))?.id ?? null, licence: str(r.licence), ...ownWords(r),
     };
   }).filter((p) => p.title && p.parsed.errors.length === 0);
 }

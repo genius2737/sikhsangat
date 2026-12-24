@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARM_SCREEN_GROUPS } from '../../src/harmonium/screenStrings.ts';
+import { HARM_LESSON_GROUPS } from '../../src/harmonium/lessonStrings.ts';
 import { SHELL_GROUPS } from '../../src/chrome/shellStrings.ts';
 import { PAGE_GROUPS } from '../../src/chrome/pageStrings.ts';
 import { LESSON_GROUPS, LESSON_LETTERS, LESSON_MEANINGS, LESSON_SIGNS } from '../../src/learn/lessonText.ts';
@@ -53,7 +54,7 @@ const AREA = [
 const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'])[1];
 
 // New Punjabi and Hindi drafts written as screen tables (each is read through src/chrome/strings.ts): one row each.
-const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...SHELL_GROUPS, ...PAGE_GROUPS, ...LESSON_GROUPS,
+const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...HARM_LESSON_GROUPS, ...SHELL_GROUPS, ...PAGE_GROUPS, ...LESSON_GROUPS,
   { where: 'src/learn/lessonText.ts: the names of the letters', text: LESSON_LETTERS },
   { where: 'src/learn/lessonText.ts: the names of the vowel signs and signs', text: LESSON_SIGNS },
   { where: 'src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself)', text: LESSON_MEANINGS }];

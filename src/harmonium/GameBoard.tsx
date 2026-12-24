@@ -10,8 +10,9 @@ import { useScreenReader } from '@/learn/hooks';
 import { useChrome } from '@/chrome/useChrome';
 import { KEY_COLORS } from './Keyboard';
 import { webKeyProps } from './webKeys';
+import { useKeyName } from './useSay';
 import { LOOKAHEAD_MS, type BoardPlan, type Run, type Song } from './game';
-import { keyAt, keyboardLayout, keyLabel, keyName, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from './logic';
+import { keyAt, keyboardLayout, keyLabel, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from './logic';
 
 export const NOTE_H = 44;
 
@@ -145,6 +146,7 @@ const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContras
   r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void; first: number; last: number;
 }) {
   const ct = useChrome();
+  const keyName = useKeyName();
   const l = keyLabel(r.key, labels, shift);
   const bg = lit ? KEY_COLORS.lit : r.black ? (down ? KEY_COLORS.blackDown : KEY_COLORS.black) : down ? KEY_COLORS.whiteDown : KEY_COLORS.white;
   const ink = lit ? KEY_COLORS.litInk : r.black ? KEY_COLORS.inkOnBlack : KEY_COLORS.inkOnWhite;

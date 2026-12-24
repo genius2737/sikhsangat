@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
 import { Button, MIN_TOUCH, P, Pill, radius, type, typo, useTheme } from '@/ui';
+import { Para } from '@/harmonium/Words';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { useLook } from '@/learn/hooks';
@@ -120,7 +121,7 @@ function Instrument() {
 
       <Text accessibilityRole="header" style={[typo('heading', ct('Record (on this phone only)')), { color: t.ink, marginTop: 24, marginBottom: 6 }]}>{ct('Record (on this phone only)')}</Text>
       <View>
-        <P style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time.')}</P>
+        <Para size={14 * s} line={20 * s}>{ct('Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time.')}</Para>
         {recording ? (
           <View style={{ gap: 8, marginTop: 8 }}>
             <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', recLine, 16 * s), { color: t.ink }]}>{recLine}</Text>

@@ -9,6 +9,7 @@ import { Tabs } from '@/listen/page';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import type { Piece } from '@/harmonium/logic';
+import { useLesson } from '@/harmonium/useLesson';
 import { HarmoniumButton } from '@/learn/wayOn';
 
 // Every exercise and tune, open for practice at any time (only lessons open one after another).
@@ -27,6 +28,7 @@ export default function PracticeScreen() {
 
 function Practice() {
   const ct = useChrome();
+  const L = useLesson();
   const data = useHarmoniumData();
   const { state } = useHarmonium();
   const { x } = useFeel();
@@ -49,10 +51,10 @@ function Practice() {
       <LHeading x={x}>{ct(g.title)}</LHeading>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
         {list.map((p) => {
-          const done = state.pieces[p.id]?.passed;
+          const done = state.pieces[p.id]?.passed, title = L.title(p), about = L.about(p);
           return (
-            <LearnRow key={p.id} x={x} icon={done ? 'checkmark-circle' : p.kind === 'melody' ? 'musical-note' : 'barbell-outline'} title={p.title}
-              detail={`${p.lesson}${p.about ? ` · ${p.about}` : ''}`} label={ct('{title}, lesson {lesson}. {state}', { title: p.title, lesson: p.lesson, state: done ? ct('Played through.') : '' })}
+            <LearnRow key={p.id} x={x} icon={done ? 'checkmark-circle' : p.kind === 'melody' ? 'musical-note' : 'barbell-outline'} title={title}
+              detail={`${L.chapterName(p.lesson)}${about ? ` · ${about}` : ''}`} label={ct('{title}, lesson {lesson}. {state}', { title, lesson: p.lesson.replace(/^H/, ''), state: done ? ct('Played through.') : '' })}
               onPress={() => router.push(`/harmonium/play?id=${encodeURIComponent(p.id)}`)} />
           );
         })}
