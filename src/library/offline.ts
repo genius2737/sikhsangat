@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Network from 'expo-network';
-import { baniTag, canDownload, nextWaiting, parseSavedTracks, parseWaiting, parseWifiOnly, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
+import { baniTag, canDownload, nextWaiting, packSavedTracks, parseSavedTracks, parseWaiting, parseWifiOnly, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
 import { parseSavedWords, parseWords, type WordTimings } from './wordsync';
 import { getJson, wordsPath } from './api';
 
@@ -23,12 +23,14 @@ let state: State = { saved: [], busy: {}, failed: {}, wifiOnly: false };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => { state = { ...state, ...next }; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-const persist = () => AsyncStorage.setItem(KEY, JSON.stringify(state.saved)).catch(() => {});
+// File names only, never full paths: an iPhone changes the app's folder on every update (packSavedTracks).
+const persist = () => AsyncStorage.setItem(KEY, packSavedTracks(state.saved)).catch(() => {});
 // The downloads waiting for Wi-Fi, so they still start on Wi-Fi after the app was closed (download manager).
 const waitingNow = () => Object.values(state.failed).filter((f) => f.why === 'wifi').map((f) => f.track);
 const persistWaiting = () => AsyncStorage.setItem(WAIT_KEY, JSON.stringify(waitingNow())).catch(() => {});
 
 const folder = () => new Directory(Paths.document, 'library-audio');
+const place = (name: string) => new File(folder(), name).uri;
 const exists = (uri: string) => { try { return !!uri && new File(uri).exists; } catch { return false; } };
 const remove = (uri: string) => { try { const f = new File(uri); if (f.exists) f.delete(); } catch {} };
 
@@ -51,7 +53,7 @@ function ensureLoaded() {
   }).catch(() => {});
   try { Network.addNetworkStateListener((n) => { if (n.type === Network.NetworkStateType.WIFI || n.type === Network.NetworkStateType.ETHERNET) startWaiting(); }); } catch {}
   ready = AsyncStorage.getItem(KEY).then((raw) => {
-    const saved = parseSavedTracks(raw).filter((s) => exists(s.file)).map((s) => (s.words && !exists(s.words) ? { ...s, words: '', bani: null } : s));
+    const saved = parseSavedTracks(raw, place).filter((s) => exists(s.file)).map((s) => (s.words && !exists(s.words) ? { ...s, words: '', bani: null } : s));
     set({ saved });
     persist();
   }).catch(() => {});

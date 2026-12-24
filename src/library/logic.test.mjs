@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   DEFAULT_CREDIT, KARAOKE_SCREEN, PAGE_SIZE, albumLabel, karaokeDetail, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
-  baniTag, canDownload, nextWaiting, parseWaiting, WAIT_MAX, formatBytes, parseWifiOnly, totalBytes, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, albumSubtitle, loadingFor, toListenItem, tracksQuery, withSaved, withoutSaved,
+  baniTag, canDownload, nextWaiting, parseWaiting, WAIT_MAX, formatBytes, parseWifiOnly, totalBytes, packSavedTracks, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, albumSubtitle, loadingFor, toListenItem, tracksQuery, withSaved, withoutSaved,
 } from './logic.ts';
 import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
 
@@ -107,6 +107,22 @@ test('dead links say the track is not available; connection problems say so', ()
   assert.doesNotMatch(friendlyError('HTTP 404', 'kirtan'), /This track/);
 });
 
+test('saved copies survive an app update: names are kept, and the path is made for today (critique M50)', () => {
+  const now = (name) => `file:///var/new-folder/Documents/library-audio/${name}`;
+  const track1 = { ...parseTrack(track('aaaaaaaaaaaa')), file: 'file:///var/old-folder/Documents/library-audio/aaaaaaaaaaaa.mp3', words: 'file:///var/old-folder/Documents/library-audio/aaaaaaaaaaaa.words.json', bani: 2, savedAt: 1, size: 9 };
+  // A list written before the rule holds the old full paths.
+  const [old] = parseSavedTracks(JSON.stringify([track1]), now);
+  assert.equal(old.file, now('aaaaaaaaaaaa.mp3'));
+  assert.equal(old.words, now('aaaaaaaaaaaa.words.json'));
+  // What is written from now on has no path in it, and reads back the same.
+  const packed = packSavedTracks([old]);
+  assert.doesNotMatch(packed, /file:|Documents/);
+  assert.deepEqual(parseSavedTracks(packed, now), [old]);
+  assert.equal(parseSavedTracks(JSON.stringify([{ ...track1, file: '../../x' }]), now).length, 0, 'only a saved file name is ever placed');
+  const src = readFileSync(new URL('./offline.ts', import.meta.url), 'utf8');
+  assert.match(src, /setItem\(KEY, packSavedTracks\(state\.saved\)\)/);
+  assert.match(src, /parseSavedTracks\(raw, place\)/);
+});
 test('saved-for-offline list: parse, add (newest first, once), remove, safe file names', () => {
   const a = { ...parseTrack(track('aaaaaaaaaaaa')), file: 'file:///doc/library-audio/aaaaaaaaaaaa.mp3', savedAt: 1 };
   const raw = JSON.stringify([a, { ...a, id: 'bbbbbbbbbbbb', file: 'https://not-local/x.mp3' }, { junk: 1 }]);
