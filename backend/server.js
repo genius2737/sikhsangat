@@ -960,7 +960,7 @@ function dataState() {
 function sendBuilt(req, res, build, { key = req.url, cache = 'public, max-age=60' } = {}) {
   const a = builtAnswers.get(key, dataState(), build);
   const head = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Cache-Control': cache, ETag: a.etag, Vary: 'Accept-Encoding' };
-  if (req.headers['if-none-match'] === a.etag) { res.writeHead(304, head); return res.end(); }
+  if (guard.sameTag(req.headers['if-none-match'], a.etag)) { res.writeHead(304, head); return res.end(); }
   if (a.gz && /gzip/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, { ...head, 'Content-Encoding': 'gzip', 'Content-Length': a.gz.length }); return res.end(a.gz); }
   res.writeHead(200, { ...head, 'Content-Length': a.body.length }); res.end(a.body);
 }
@@ -981,7 +981,7 @@ function sendCached(req, res, obj) {
   const json = JSON.stringify(obj);
   const etag = '"' + crypto.createHash('sha1').update(json).digest('base64url').slice(0, 20) + '"';
   const head = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60', ETag: etag, Vary: 'Accept-Encoding' };
-  if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+  if (guard.sameTag(req.headers['if-none-match'], etag)) { res.writeHead(304, head); return res.end(); }
   if (json.length > 1024 && /gzip/.test(req.headers['accept-encoding'] || '')) {
     res.writeHead(200, { ...head, 'Content-Encoding': 'gzip' }); return res.end(zlib.gzipSync(json));
   }

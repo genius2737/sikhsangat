@@ -81,6 +81,7 @@ test('server: a damaged list file leaves the rest of the content whole, and an e
     assert.equal(r.status, 200); assert.deepEqual(c.gurus, []); assert.ok(c.sakhis.length > 0); assert.match(logs, /gurus could not be read/);
     assert.equal(r.headers.get('cache-control'), 'no-cache');
     assert.equal((await fetch(base + '/api/content', { headers: { 'If-None-Match': r.headers.get('etag') } })).status, 304);
+    assert.equal((await fetch(base + '/api/content', { headers: { 'If-None-Match': 'W/' + r.headers.get('etag') } })).status, 304, 'as a tunnel sends it back'); assert.equal((await fetch(base + '/api/content', { headers: { 'If-None-Match': 'W/"other"' } })).status, 200);
     const token = (await (await fetch(base + '/api/admin/login', { method: 'POST', body: '{"password":"guard-test-password"}' })).json()).token;
     const H = { Authorization: 'Bearer ' + token };
     assert.equal((await fetch(base + '/api/admin/announcements', { method: 'POST', headers: H, body: JSON.stringify({ title: 'Test', message: 'Test', body: 'Test', active: 'yes' }) })).status, 201);

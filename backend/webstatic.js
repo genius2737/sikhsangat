@@ -58,7 +58,7 @@ function create(dir) {
     const ext = path.extname(file).toLowerCase();
     const etag = `"${crypto.createHash('sha1').update(`${st.size}:${st.mtimeMs}`).digest('base64url').slice(0, 16)}"`;
     const head = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cacheFor(at), ETag: etag, 'X-Content-Type-Options': 'nosniff', ...(PRESS.has(ext) ? { Vary: 'Accept-Encoding' } : {}) };
-    if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+    if (guard.sameTag(req.headers['if-none-match'], etag)) { res.writeHead(304, head); return res.end(); }
     const takes = String(req.headers['accept-encoding'] || ''), how = !PRESS.has(ext) || st.size < 1024 ? '' : /\bbr\b/.test(takes) ? 'br' : /\bgzip\b/.test(takes) ? 'gzip' : '';
     if (how) {
       const b = await press(file, st, how);

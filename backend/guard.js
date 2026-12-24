@@ -99,9 +99,12 @@ function answers({ maxAgeMs = 5000, maxEntries = 200, maxBytes = 40e6, now = Dat
     size: () => kept.size,
   };
 }
+// Has the browser the newest already? Cloudflare marks the number as weak (W/"...") when it presses an answer itself, and the
+// browser sends it back that way; compared letter for letter, no visitor behind a tunnel ever got the short "not changed".
+const sameTag = (sent, etag) => String(sent || '').split(',').some((x) => x.trim().replace(/^W\//, '') === etag);
 function pack(obj) {
   const body = Buffer.from(JSON.stringify(obj));
   return { body, etag: '"' + crypto.createHash('sha1').update(body).digest('base64url').slice(0, 20) + '"', gz: body.length > 1024 ? zlib.gzipSync(body) : null };
 }
 
-module.exports = { listener, stayUp, answers, pack, backSoon, wantsPage, PAGE, WORDS, GET_MS, WORK_MS, MAX_WAITING };
+module.exports = { listener, stayUp, answers, pack, sameTag, backSoon, wantsPage, PAGE, WORDS, GET_MS, WORK_MS, MAX_WAITING };
