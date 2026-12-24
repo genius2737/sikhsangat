@@ -46,7 +46,7 @@ const LISTS: Record<Kind, { starts: string[]; whole: string[]; english: RegExp }
       'चमार', 'नीच', 'ब्राह्मण', 'ब्राहमण', 'ब्राह्मन', 'क्षत्रिय', 'क्षत्री', 'खत्री', 'शूद्र', 'चडाल', 'चाडाल', 'चाण्डाल', 'चण्डाल', 'जुलाह', 'अछूत', 'मोची', 'कसाई'],
     whole: ['ਜਾਤਿ', 'ਜਾਤੀ', 'ਜਾਤ', 'ਜਾਤੀਆ', 'ਵਰਨ', 'ਵਰਨੁ', 'ਵਰਨਾ', 'ਬਰਨ', 'ਬਰਨੁ', 'ਬਰਨਾ', 'ਸੂਦ', 'ਸੂਦੁ', 'ਸੂਦਾ', 'ਵੈਸ', 'ਵੈਸੁ', 'ਡੂਮ', 'ਡੋਮ', 'ਢੋਰ', 'ਢੋਵਤਾ',
       'जाति', 'जाती', 'जात', 'जातिया', 'जातियो', 'वर्ण', 'वर्णो', 'वैश्य', 'निम्न'],
-    english: /\b(caste|castes|outcastes?|untouchables?|lowly|low|lower|lowest|low-?born|high-?born|birth and social|social (class|status|standing)|leather\w*|chama+rs?|shoe-?makers?|cobblers?|tanners?|weavers?|calico|butchers?|br[ah]+mi?a?ns?|k'?sh?h?aa?trii?yaa?s?|soodraa?s?|shudraa?s?|sudraa?s?|vaishyaa?s?|vaisyaa?s?|chand[a']*laa?s?|pariahs?)\b/i,
+    english: /\b(caste|castes|outcaste?s?|untouchables?|lowly|low|lower|lowest|low-?born|high-?born|birth and social|social (class|status|standing)|leather\w*|chama+rs?|shoe-?makers?|cobblers?|tanners?|weavers?|calico|butchers?|br[ah]+mi?a?ns?|kh?'?s?h?aa?tt?ri(ya+)?s?|soodraa?s?|shudraa?s?|sudraa?s?|vaishyaa?s?|vaisyaa?s?|cha+nda+la?s?|pariahs?)\b/i,
   },
   community: {
     starts: ['ਹਿਦੂ', 'ਤੁਰਕ', 'ਮੁਸਲਮਾਨ', 'ਮਲੇਛ', 'ਪਡਿਤ', 'ਪਾਡੇ', 'ਕਾਜੀ', 'हिदू', 'हिन्दू', 'तुर्क', 'मुसलमान', 'म्लेच्छ', 'मलेच्छ', 'पडित', 'पण्डित', 'काजी'],

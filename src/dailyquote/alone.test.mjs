@@ -21,6 +21,8 @@ const F = 'ਕਖਗਘ';
 for (const w of ['ਚਮਾਰਾ', 'ਚੰਮਾਰੰ', 'ਚਮਾਰੁ', 'ਨੀਚੁ', 'ਜਾਤਿ', 'ਬ੍ਰਾਹਮਣੁ', 'ਸੂਦ੍ਰ', 'ਚੰਡਾਲੁ']) assert.equal(heldBack(G(`${F} ${w} ${F} ॥`)), 'birth', w);
 assert.equal(heldBack(G(F, { english: 'So speaks the leather-worker.' })), 'birth');
 assert.equal(heldBack(G(F, { english: 'My social status is low, and my ancestry is humble.' })), 'birth');
+for (const w of ['Brahmin', 'Brahmins', 'Braahman', "Kh'shaatriya", 'Kshatriyas', 'Khatri', 'Soodra', 'Shudras', 'Vaishya', 'outcaste', 'outcast', 'chandaal', 'Chandala', 'shoemaker', 'low-caste', 'Chamaar'])
+  assert.equal(heldBack(G(F, { english: `He is called a ${w} here.` })), 'birth', w);
 assert.equal(heldBack(G(F, { english: 'A plain meaning.', punjabi: 'ਮੈਂ ਨੀਵੀਂ ਜਾਤਿ ਦਾ ਹਾਂ' })), 'birth', 'the Punjabi meaning alone is enough');
 assert.equal(heldBack(G(F, { english: 'A plain meaning.', hindi: 'मेरी जाति नीच है' })), 'birth', 'the Hindi meaning alone is enough');
 assert.equal(heldBack(G(`${F} ਤੁਰਕ ${F}`)), 'community');
