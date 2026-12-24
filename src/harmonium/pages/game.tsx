@@ -49,7 +49,7 @@ function GameList() {
     return [...m.entries()];
   }, [shabadList]);
   const title = <Stack.Screen options={{ title: ct('Falling notes') }} />;
-  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!on('harm_game')) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
 
   const open = (g: GameSource) => router.push(`/harmonium/game-play?id=${encodeURIComponent(g.id)}&speed=${speed}`);
   const row = (g: GameSource) => {
@@ -70,7 +70,7 @@ function GameList() {
 
   const empty = !alankars.length && !shabadList.length;
   return (
-    <Screen wide>
+    <Screen>
       {title}
       <Text accessibilityRole="header" style={[typo('title', ct('Falling notes'), 25 * s, 34 * s), { color: t.ink }]}>{ct('Falling notes')}</Text>
       <Para size={16 * s} line={24 * s} style={{ marginTop: 6 }}>{ct('Notes fall toward the keys. Tap the right key at the moment each note touches them. It works without the internet.')}</Para>

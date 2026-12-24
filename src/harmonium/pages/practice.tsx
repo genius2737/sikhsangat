@@ -44,7 +44,7 @@ function Practice() {
   const g = groups.find((gg) => gg.id === group) ?? groups[0];
   const list = data.pieces.filter(g.match);
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: more ? ct('Exercises and practice melodies') : ct('Exercises and tunes') }} />
       <P muted style={{ fontSize: 14 * s }}>{more ? ct('Everything here is open, whichever step you are on. The exercises and practice melodies were written for this app to train the fingers and the ear. They are not shabads.') : ct('Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app.')}</P>
       <Tabs items={groups.map((gg) => ({ key: gg.id, label: `${ct(gg.title)} (${data.pieces.filter(gg.match).length})` }))} value={group} onChange={setGroup} style={{ marginTop: 10 }} />

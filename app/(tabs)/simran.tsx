@@ -134,7 +134,7 @@ function Simran() {
         <Divider style={{ marginTop: 24, marginBottom: 0 }} />
         <SectionTitle title={ct('Last 7 days')} />
         <WeekBars days={week} today={today} />
-        {points ? <SevaLink /> : (
+        {points ? <View style={{ marginTop: 12 }}><SevaLink /></View> : (
           <Text style={[typo('small', streakLine), { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{streakLine}</Text>
         )}
 

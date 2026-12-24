@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius, typo } from '@/ui';
+import { Card, GText, MIN_TOUCH, P, SwitchKnob, column, type, useTheme, radius, typo } from '@/ui';
 import { useContent } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useEventReminders } from './hooks';
@@ -59,7 +59,9 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
     <Modal visible={!!event} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {e ? (
         <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-          <View style={{ backgroundColor: t.navy, paddingHorizontal: 20, paddingTop: top, paddingBottom: 28, borderBottomLeftRadius: radius.sheet, borderBottomRightRadius: radius.sheet }}>
+          <View style={{ backgroundColor: t.navy, paddingTop: top, paddingBottom: 28, borderBottomLeftRadius: radius.sheet, borderBottomRightRadius: radius.sheet }}>
+            {/* The navy band is as wide as the page; its words stand over the reading column below. */}
+            <View style={[column, { paddingHorizontal: 20 }]}>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct('Close')} hitSlop={4}
               style={{ alignSelf: 'flex-end', width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={26} color={t.onNavy} />
@@ -73,8 +75,9 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
             <Text style={[typo('body', dateLine), { color: t.onNavySub, marginTop: 6 }]}>{dateLine}</Text>
             <Text style={[typo('small', ct(repeatLabel(e))), { color: t.onNavySub, marginTop: 2 }]}>{repeatLabel(e, ct)}</Text>
             <Text style={[typo('small', calLine), { color: t.onNavySub, marginTop: 2 }]}>{calLine}</Text>
+            </View>
           </View>
-          <View style={{ padding: 20, gap: 4 }}>
+          <View style={[column, { padding: 20, gap: 4 }]}>
             {e.needsReview ? <Card tone="sand"><ReviewNote /></Card> : !e.checked ? <Card tone="sand"><VerifyNote /></Card> : null}
             <Card>
               <Text style={[typo('overline', ct('About')), { color: t.sub }]}>{ct('About').toUpperCase()}</Text>

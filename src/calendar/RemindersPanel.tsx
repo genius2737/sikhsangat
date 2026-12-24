@@ -5,7 +5,7 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmAction } from '@/ask';
 import { TextBox, KeyboardArea } from '@/keyboard/Keyboard';
-import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, radius, type, typo, useTheme } from '@/ui';
+import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, column, radius, type, typo, useTheme } from '@/ui';
 import { TimePicker } from '@/TimePicker';
 import { Icon } from '@/art/Icon';
 import { pressedState } from '@/a11y';
@@ -98,7 +98,7 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
   return (
     <Modal visible={!!start} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <KeyboardArea>
-        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 32, gap: 12 }}>
+        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 32, gap: 12 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text accessibilityRole="header" style={[typo('title', editId ? w.edit : w.add), { color: t.ink, flex: 1 }]}>{editId ? w.edit : w.add}</Text>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={w.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

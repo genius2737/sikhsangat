@@ -62,7 +62,7 @@ export default function Letters() {
           <LetterGrid learned={progress.learned} onOpen={setOpen} />
           <Button title={ct('Practice: {n} questions', { n: ROUND_LENGTH })} onPress={() => setMode('practice')} />
 
-          {on('barakhadi') ? <Button title={ct('Barakhadi: every letter with every vowel sign')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} /> : null}
+          {on('barakhadi') ? <Button title={ct('Barakhadi: every letter with every vowel sign')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} style={{ marginTop: 10 }} /> : null}
           <LHeading>{ct('Vowel signs')}</LHeading>
           <P muted style={{ marginBottom: 10 }}>{ct('Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka".')}</P>
           <View style={{ borderTopWidth: 1, borderTopColor: t.line }}>

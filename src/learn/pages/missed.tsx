@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollTop } from '@/scrollTop';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, fonts, P, typo } from '@/ui';
+import { Button, column, fonts, P, typo } from '@/ui';
 import { useChrome, useSaid } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
@@ -66,7 +66,7 @@ function Missed() {
   };
 
   return (
-    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra, gap: 12 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Practice what I missed') }} />
       {!ready ? null : (
         <>

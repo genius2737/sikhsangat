@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, P, radius, Screen, type, typo, useTheme } from '@/ui';
+import { Button, P, radius, Screen, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
@@ -29,12 +29,12 @@ function Lesson() {
   const look = useLook(x);
   const { course: COURSE, more } = useCourse();
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
-  if (!lesson) return <Screen wide><Stack.Screen options={{ title: ct('Lesson') }} /><StateNote art={LearnPhatti} body={ct('This lesson is not available.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!lesson) return <Screen><Stack.Screen options={{ title: ct('Lesson') }} /><StateNote art={LearnPhatti} body={ct('This lesson is not available.')}><HarmoniumButton /></StateNote></Screen>;
   const cn = L.chapterName(lesson.code), title = L.title(lesson), goal = L.goal(lesson);
   // Each chapter's practice opens with the chapter's first step in Start here.
   const ch = chapterProgress(COURSE, state.steps, lesson.code);
   if (!ch.open) {
-    return <Screen wide><Stack.Screen options={{ title: cn }} /><StateNote art={LearnPhatti} body={ct('This practice opens when you reach {chapter} in Start here. Earlier chapters always stay open.', { chapter: cn })}><HarmoniumButton /></StateNote></Screen>;
+    return <Screen><Stack.Screen options={{ title: cn }} /><StateNote art={LearnPhatti} body={ct('This practice opens when you reach {chapter} in Start here. Earlier chapters always stay open.', { chapter: cn })}><HarmoniumButton /></StateNote></Screen>;
   }
   const s = x.textScale;
   const pieces = piecesFor(data.pieces, lesson.code);
@@ -45,7 +45,7 @@ function Lesson() {
   const resume = left ?? nextStep(COURSE, state.steps);
   const practiceLine = ct('{chapter} practice · {done} of {total} steps done', { chapter: cn, done: ch.done, total: ch.total });
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: `${cn}: ${title}` }} />
       <Text accessibilityRole="header" style={[typo('display', title, 28 * Math.min(s, 1.3), 36 * Math.min(s, 1.3)), { color: t.ink }]}>{title}</Text>
       <Text style={[typo('small', practiceLine, 14 * s), { color: look.sub }]}>{practiceLine}</Text>

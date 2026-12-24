@@ -49,13 +49,13 @@ function DayPage() {
   }, [day, shabads.lessons, data.pieces]);
 
   const title = <Stack.Screen options={{ title: day ? ct('Day {n}', { n: day.n }) : ct('30-day course') }} />;
-  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
-  if (!day) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('This day is not available.')}><HarmoniumButton /></StateNote></Screen>;
-  if (!ready) return <Screen wide>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
+  if (!on) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!day) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('This day is not available.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!ready) return <Screen>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
   const status = dayStatus(progress, day.n);
   if (status === 'locked') {
     return (
-      <Screen wide>
+      <Screen>
         {title}
         <StateNote art={LearnPhatti} body={`${ct('This day is not open yet. It opens when the day before is finished.')} ${ct('Opens when day {n} is finished', { n: day.n - 1 })}.`}><HarmoniumButton /></StateNote>
         <View style={{ marginTop: 16 }}><Button title={ct('Back to all days')} tone="ghost" onPress={() => router.replace('/harmonium/days')} /></View>
@@ -74,7 +74,7 @@ function DayPage() {
   const finishNow = () => { finish(day.n, can); router.replace('/harmonium/days'); };
 
   return (
-    <Screen wide>
+    <Screen>
       {title}
       <Body x={x} muted size={14}>{[phase ? pick(phase.title, lang, enabled) : '', day.checkpoint ? ct('Checkpoint') : '', status === 'done' ? ct('Done on {date}', { date: progress.done[day.n] }) : ct('Today')].filter(Boolean).join(' · ')}</Body>
       <Head x={x}>{pick(day.title, lang, enabled)}</Head>

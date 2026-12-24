@@ -89,7 +89,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
   return (
     <Modal visible={!!name} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {n ? (
-        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { paddingBottom: insets.bottom + 32 }]}>
           <View style={{ paddingHorizontal: 20, paddingTop: top }}>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct('Close')} hitSlop={4}
               style={{ alignSelf: 'flex-end', width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

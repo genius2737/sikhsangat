@@ -28,7 +28,7 @@ function Gate() {
   const ct = useChrome();
   if (!on('harm_drone')) {
     return (
-      <Screen wide>
+      <Screen>
         <StateNote art={LearnPhatti} body={ct('Drone and practice is not switched on yet.')}><HarmoniumButton /></StateNote>
       </Screen>
     );
@@ -49,7 +49,7 @@ function Drone() {
   const [target, setTarget] = useState(0);
   const s = Math.min(x.textScale, 1.35);
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: ct('Drone and practice') }} />
       <Para muted size={15 * s} line={22 * s}>{ct('Start the drone, choose the Sa that suits your voice, then sing or play the patterns under it.')}</Para>
 

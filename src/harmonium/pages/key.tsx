@@ -26,7 +26,7 @@ function NotationKey() {
   const look = useLook(x);
   const s = x.textScale;
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: ct('Notation key') }} />
       <Para size={15 * s} line={22 * s}>{ct('This is the simple way sargam is written in Sangat Saathi. On the keys and in the lessons, komal notes are underlined, tivra Ma has a small line above, and a dot above or below a note means the high or low octave.')}</Para>
       <LHeading x={x}>{ct('Signs')}</LHeading>

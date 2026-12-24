@@ -27,7 +27,7 @@ function Edit() {
   const rel = RELS.includes(params.rel as Rel) ? (params.rel as Rel) : null;
   const editing = params.id ? tree?.people[params.id] : undefined;
   const of = params.of ? tree?.people[params.of] : undefined;
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: '' }} /></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || (!editing && !(of && rel))) return <NotFound />;
   return <EditForm key={[tree.id, editing?.id, of?.id, rel].join('|')} tree={tree} editing={editing} of={of} rel={rel} />;
 }
@@ -93,7 +93,7 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
   const shown = q.trim() ? searchAny(three, q, (s) => searchPeople(tree, s, 200)).filter((x) => candidates.includes(x)) : candidates.slice(0, 60);
 
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title }} />
       <T bold size={20} style={{ marginBottom: 12 }}>{title}</T>
       <Notice text={err.top ?? ''} bad />

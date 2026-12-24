@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, GText, P, typo, useTheme } from '@/ui';
+import { Button, GText, P, typo, useTheme, column, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { ArchCrown } from '@/art';
 import { LETTERS } from '@/data/gurmukhi';
@@ -29,7 +29,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
   return (
     <Modal visible={letter !== null} animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
       {letter ? (
-        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 16, paddingBottom: 48 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <P muted>{ct('Letter {n} of {total}', { n: index! + 1, total: LETTERS.length })}</P>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct('Close')} hitSlop={8} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>

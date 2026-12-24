@@ -32,11 +32,11 @@ function Shabads() {
   const look = useLook(x);
   const s = x.textScale;
   const title = <Stack.Screen options={{ title: ct('Shabads') }} />;
-  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('Shabads in Learn Harmonium are not switched on.')}><HarmoniumButton /></StateNote></Screen>;
-  if (state === 'loading' && !lessons.length) return <Screen wide>{title}<StateNote kind="loading" body={ct('Looking for shabads with notes')} /></Screen>;
+  if (!on) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('Shabads in Learn Harmonium are not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (state === 'loading' && !lessons.length) return <Screen>{title}<StateNote kind="loading" body={ct('Looking for shabads with notes')} /></Screen>;
   if (!lessons.length) {
     return (
-      <Screen wide>
+      <Screen>
         {title}
         <StateNote art={LearnPhatti} kind={state === 'offline' ? 'offline' : 'empty'}
           body={state === 'offline' ? ct('The shabads cannot be reached right now. Connect to the internet, then tap Try again.') : ct('No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves.')}
@@ -45,7 +45,7 @@ function Shabads() {
     );
   }
   return (
-    <Screen wide>
+    <Screen>
       {title}
       <Para size={15 * s} line={22 * s}>{ct('Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys.')}</Para>
       <Para muted size={14 * s} line={20 * s} style={{ marginTop: 6 }}>{ct('The app worked these notes out from the ragi\'s singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it.')}</Para>

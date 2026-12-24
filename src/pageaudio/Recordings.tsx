@@ -5,7 +5,7 @@
 import React, { useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, ListGroup, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, ListGroup, SectionTitle, column, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Credit, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
@@ -25,7 +25,7 @@ const fold = (s: string) => s.normalize('NFC').toLocaleLowerCase();
 export default function Recordings({ url, title }: { url: string; title: string }) {
   const { view, retry } = usePageAudio(url);
   const lang = useAppLang();
-  if (view.state === 'loading') return <ScrollView contentContainerStyle={{ padding: 16 }}><StateNote kind="loading" body={words('loading', lang)} /></ScrollView>;
+  if (view.state === 'loading') return <ScrollView contentContainerStyle={[column, { padding: 16 }]}><StateNote kind="loading" body={words('loading', lang)} /></ScrollView>;
   if (view.state === 'failed') return <NotPlayable url={url} title={title} body={words(view.why, lang)} onRetry={view.why === 'noServer' || view.why === 'gone' ? undefined : retry} />;
   const a = view.answer;
   // A Flash-only page gets no Try again: asking again cannot make it play.
@@ -41,7 +41,7 @@ function NotPlayable({ url, title, body, onRetry }: { url: string; title: string
   const { on } = useContent();
   const q = title.trim().slice(0, 80);
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
+    <ScrollView contentContainerStyle={[column, { padding: 16, gap: 10 }]}>
       <StateNote kind="error" body={body} />
       {onRetry ? <Button title={words('retry', lang)} icon="refresh" onPress={onRetry} /> : null}
       {Platform.OS !== 'web' ? (

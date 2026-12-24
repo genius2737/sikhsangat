@@ -254,6 +254,7 @@ function Names() {
       {/* Pull to refresh fetches the latest admin content (only when a backend is configured). */}
       <ScrollView
         style={{ flex: 1, backgroundColor: t.bg }}
+        contentContainerStyle={column}
         keyboardShouldPersistTaps="handled"
         onScroll={nearEnd}
         scrollEventThrottle={200}

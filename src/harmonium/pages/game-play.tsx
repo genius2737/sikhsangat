@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, GText, MIN_TOUCH, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, P, Pill, radius, Screen, type, typo, useTheme, column } from '@/ui';
 import { Para, Words } from '@/harmonium/Words';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
@@ -47,10 +47,10 @@ function Entry() {
     return alankarSources(data.exercises).find((g) => g.id === want) ?? shabadSources(shabads.lessons).find((g) => g.id === want) ?? null;
   }, [id, data.exercises, shabads.lessons]);
   const title = <Stack.Screen options={{ title: ct('Falling notes'), headerShown: true }} />;
-  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!on('harm_game')) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
   if (!source) {
     return (
-      <Screen wide>
+      <Screen>
         {title}
         {String(id || '').startsWith('shabad:') && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')} action={ct('Back to the list')} onAction={() => router.replace('/harmonium/game')} />}
       </Screen>
@@ -224,7 +224,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
       {bar}
 
       {phase === 'ready' ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 12, paddingTop: 4 }, pad]}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={[column, { gap: 12, paddingTop: 4 }, pad]}>
           {source.group === 'shabad' ? <GText size={19 * s}>{source.groupTitle}</GText> : null}
           <Words v="heading" size={19 * s} style={{ color: t.ink }}>{title}</Words>
           {source.piece.gur ? source.piece.gur.map((g, i) => <GText key={i} size={19 * s}>{g}</GText>) : null}
@@ -261,7 +261,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
       ) : null}
 
       {phase === 'done' && done ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 12, paddingTop: 4 }, pad]}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={[column, { gap: 12, paddingTop: 4 }, pad]}>
           {scored ? <Result done={done} speed={speed} ct={ct} s={s} /> : <P style={typo('bodyStrong', ct('You have played it through. Play it again as often as you like.'), 17 * s)}>{ct('You have played it through. Play it again as often as you like.')}</P>}
           {pills}
           <View style={{ gap: 10 }}>

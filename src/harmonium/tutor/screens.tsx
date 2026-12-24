@@ -54,7 +54,7 @@ function passLine(ct: Say, level: Level): string {
 
 function Off() {
   const ct = useChrome();
-  return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('The harmonium tutor is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('The harmonium tutor is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
 }
 
 // ---------- the teacher guide (feat_harm_teacher): fixed rules in ./teacher.ts, nothing online ----------
@@ -109,7 +109,7 @@ function TutorList() {
   const [confirm, setConfirm] = useState(false);
   const s = Math.min(x.textScale, 1.3);
   if (!on('harm_tutor')) return <Off />;
-  if (!ready || !teacher.ready) return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /></Screen>;
+  if (!ready || !teacher.ready) return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /></Screen>;
   const guide = teacherOn(on);
   const plan = guide ? nextPlan(progress, teacher.memory) : null;
 
@@ -119,7 +119,7 @@ function TutorList() {
   const practice = practiceRound(progress, cur);
   const finished = allPassed(progress);
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: ct('Harmonium tutor') }} />
       <Tx accessibilityRole="header" v="title" size={25 * s} color={t.ink}>{ct('Harmonium tutor')}</Tx>
       <P style={{ fontSize: 16 * s, lineHeight: 24 * s, marginTop: 6 }}>
@@ -205,11 +205,11 @@ function Entry({ levelId, practice }: { levelId: string; practice: boolean }) {
   const level = levelById(levelId);
   if (!on('harm_tutor')) return <Off />;
   if (!level) {
-    return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('This level is not available.')} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
+    return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('This level is not available.')} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
   }
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: ct(level.title) }} /></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: ct(level.title) }} /></Screen>;
   if (!levelOpen(progress, level.n)) {
-    return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('Level {n} is locked. Pass level {m} first.', { n: level.n, m: level.n - 1 })} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
+    return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('Level {n} is locked. Pass level {m} first.', { n: level.n, m: level.n - 1 })} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
   }
   return <Play key={`${level.id}${practice ? 'p' : ''}`} level={level} practice={practice} />;
 }

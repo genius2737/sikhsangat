@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, typo, useTheme, type IconName, radius } from '@/ui';
+import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, column, fonts, type, typo, useTheme, type IconName, radius } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
@@ -83,15 +83,16 @@ export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_
 }
 
 // A volume with Quieter / Louder buttons, in 10% steps, never above the safe cap.
+// Disabled: the quiet colour, not a fade over the whole row (the buttons fade by themselves; twice faded they were 1.2:1).
 // When `disabled`, `reason` says why in one line (shown and read out), so a greyed control is never silent.
 export function Volume({ label, value, onChange, disabled, reason }: { label: string; value: number; onChange: (v: number) => void; disabled?: boolean; reason?: string }) {
   const t = useTheme();
   const { S } = useAffText();
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }} accessibilityLabel={`${label} ${percent(value)}${disabled && reason ? `. ${reason}` : ''}`}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} accessibilityLabel={`${label} ${percent(value)}${disabled && reason ? `. ${reason}` : ''}`}>
         <RoundButton icon="remove-circle-outline" label={`${S.volumeDown}: ${label}`} disabled={disabled || value <= 0} onPress={() => onChange(stepVolume(value, -1))} />
-        <Text style={[type.bodyStrong, { color: t.ink, minWidth: 56, textAlign: 'center' }]} accessibilityLiveRegion="polite">{percent(value)}</Text>
+        <Text style={[type.bodyStrong, { color: disabled ? t.sub : t.ink, minWidth: 56, textAlign: 'center' }]} accessibilityLiveRegion="polite">{percent(value)}</Text>
         <RoundButton icon="add-circle-outline" label={`${S.volumeUp}: ${label}`} disabled={disabled || value >= 0.8} onPress={() => onChange(stepVolume(value, 1))} />
       </View>
       {disabled && reason ? <Text style={[typo('small', reason), { color: t.sub, marginTop: 4 }]}>{reason}</Text> : null}
@@ -123,7 +124,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       {/* A Modal draws above the app, so it holds its own in-app keyboard (feat_keyboard). */}
       <KeyboardArea style={{ backgroundColor: t.bg }}>
-      <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
+      <View style={[column, { flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text accessibilityRole="header" style={[typo('title', S.bgPickerTitle), { color: t.ink, flex: 1 }]}>{S.bgPickerTitle}</Text>
           <RoundButton icon="close" label={S.close} onPress={onClose} />

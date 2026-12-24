@@ -21,12 +21,12 @@ export function FamilyGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   const S = useWords();
   if (on('familytree')) return <>{children}</>;
-  return <Screen wide><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></Screen>;
+  return <Screen><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></Screen>;
 }
 
 export function NotFound() {
   const S = useWords();
-  return <Screen wide><P>{S.notFound}</P></Screen>;
+  return <Screen><P>{S.notFound}</P></Screen>;
 }
 
 // A part of a page: set off by a hairline, not boxed.

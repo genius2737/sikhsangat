@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, radius, typo } from '@/ui';
+import { Button, column, radius, typo } from '@/ui';
 import { useChrome, useSaid } from '@/chrome/useChrome';
 import { ScrollTop } from '@/scrollTop';
 import { LearnPhatti } from '@/art';
@@ -150,7 +150,7 @@ function Play() {
   const tierLabel = ct('Difficulty: {name}, {n} of {total}. It changes by itself as you play.', { name: tierName, n: tier + 1, total: TOP + 1 })
     + (pool ? ` ${ct('{open} of {total} {label} open, {mastered} mastered.', { open: openNow, total: pool.keys.length, label: poolLabel, mastered: masteredIn(adapt.state, pool.keys) })}` : '');
   return (
-    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
         <StateNote art={LearnPhatti} body={ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })}>

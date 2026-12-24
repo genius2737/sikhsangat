@@ -26,8 +26,8 @@ export default function RecordScreen() {
   const ct = useChrome();
   // Only the screen's own words are drafted. Messages from the server, the kind names and the status words (src/gurmukhi/recorder.ts) are not.
   const title = <Stack.Screen options={{ title: ct('Record the letters') }} />;
-  if (!on('gurmukhi_record') || !on('gurmukhi_sound')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('Recording the letters in the app is not switched on.')}><HomeButton /></StateNote></Screen>;
-  return <Screen wide>{title}<Recorder /></Screen>;
+  if (!on('gurmukhi_record') || !on('gurmukhi_sound')) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('Recording the letters in the app is not switched on.')}><HomeButton /></StateNote></Screen>;
+  return <Screen>{title}<Recorder /></Screen>;
 }
 
 function Recorder() {
