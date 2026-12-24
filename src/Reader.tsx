@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isFastFail } from '@/api/retry';
 import { isNotFound, loadMessage } from '@/offline/logic';
-import { Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Icon, type IconName } from './art/Icon';
 import { EmptyOffline } from './art/objects';
@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
-import { ROW_LABEL, readerMeaningOrder, scriptsViewOn, shownMeanings, toggleMeaningRow } from './library/rowsLogic';
+import { ROW_LABEL, readerMeaningOrder, scriptsViewOn, shownMeaningKeys, shownMeanings, toggleMeaningRow } from './library/rowsLogic';
 import { setMeaningPrefs, useMeaningChoice } from './library/kirtanPrefs';
 import type { MeaningChoice, MeaningPrefs } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
@@ -18,14 +18,15 @@ import { confirmAction, tell } from './ask';
 import { useDisplay } from './display/context';
 import { FixedText } from './display/Text';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
+import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
 import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { usePaathPoints } from './points/store';
-import { atEnd, autoScrollStep, offsetFor, openAt, positionAt, type VerseBox } from './reader/position';
-import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
+import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
+import { asksAgain, autoScrollStep, lastLineSeen, offsetFor, onScreen, openAt, packSeen, positionAt, readThrough, seenBefore, type Position, type VerseBox } from './reader/position';
+import { ReaderAudioBar, useReaderAudio, useReaderPlay } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
@@ -40,6 +41,8 @@ import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane'
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { useListen } from '@/listen/PlayerProvider';
+import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/listen/placement';
+import { useScreenReader } from '@/learn/hooks';
 import { SectionsPane } from './reader/SectionsPane';
 import { FindPanel } from './reader/FindPanel';
 import { SECTION_TEXT } from './reader/sectionStrings';
@@ -55,6 +58,8 @@ type Target = { verse: number; ratio: number } | { y: number };
 
 // While audio plays the sung verse is kept in view; a hand scroll pauses that for this long.
 const USER_SCROLL_PAUSE_MS = 5000;
+// Reading this many verses from the top answers "Start again or continue?" by itself: start again.
+const ASK_VERSES = 12;
 
 // Optional extras, used only by the Granths and Banis screens (src/sources); without them the reader is as it always was.
 //   aids: the reading-aid switches to show instead of English / Roman (only the ones BaniDB returned for this text).
@@ -136,8 +141,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // screen's own area has room for both (src/layout.ts paneBeside), a sheet that slides over it otherwise. Closed again
   // by Back, Escape, a swipe or the close button.
   const paneOn = on('path_side_pane') && !noSections;
-  const { width: winW } = useWindowDimensions();
-  const { content: area, page: frame } = useDisplay();
+  const { width: winW, height: winH, fontScale } = useWindowDimensions();
+  const { content: area, page: frame, appText } = useDisplay();
   const wide = paneBeside(area ?? (Platform.OS === 'web' ? Math.min(winW, frame) : winW));
   const [pane, setPane] = useState(false);
   const [secNow, setSecNow] = useState(0);
@@ -166,10 +171,15 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restored = useRef(false);
   const finished = useRef(false);
+  // The verses that have been on screen (H3), and the place left on an earlier day while the reader asks about it (M7).
+  const seen = useRef(new Set<number>());
+  const [earlier, setEarlier] = useState<Position | null>(null);
+  const earlierRef = useRef<Position | null>(null);
+  const ask = (p: Position | null) => { earlierRef.current = p; setEarlier(p); };
   const saved = isFav(saveKey ?? id);
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
-  const model = useMemo(() => (paneOn && verses ? buildSections(verses) : { kind: 'lines' as const, list: [] }), [paneOn, verses]);
+  const model = useMemo(() => (paneOn && verses ? buildSections(verses, baniId) : { kind: 'lines' as const, list: [] }), [paneOn, verses, baniId]);
   const hasPane = paneOn && paneWorthIt(model); // a short text (one shabad, one Ang) has nothing to go to
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
@@ -177,6 +187,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const has = useMemo(() => ({ hindi: !!verses?.some((v) => v.hindi), hindiTranslit: !!verses?.some((v) => v.hindiTranslit) }), [verses]);
   const haveMeaning = useMemo(() => ({ pa: !!verses?.some((v) => v.punjabi), hi: has.hindi, en: !!verses?.some((v) => v.english) }), [verses, has.hindi]);
   const mp = shownMeanings(meaningChoice, haveMeaning);
+  // The meanings on screen now: named under every line only when there are two or more, else once above the text.
+  const shownNow = shownMeaningKeys(aids ? { pa: !!aids.shown.punjabi, hi: !!aids.shown.hindi, en: aids.shown.english } : mp, haveMeaning);
+  const nameMeanings = shownNow.length > 1;
+  const oneMeaning = shownNow.length === 1 ? ROW_LABEL[shownNow[0]].text : null;
   // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
@@ -213,10 +227,25 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     resume.current = setTimeout(() => setFollow((n) => n + 1), USER_SCROLL_PAUSE_MS + 50);
   };
 
+  // The bar and the player step aside while the person scrolls on (tuckAfterScroll), and come back on a scroll up, a tap
+  // on the text, or the Tab key (web). Never with a screen reader on, whose user cannot see where they went.
+  const reads = useScreenReader();
+  const tuck = useRef<Tuck>({ hidden: false, from: 0 });
+  const [tucked, setTucked] = useState(false);
+  const untuck = () => { tuck.current = { hidden: false, from: y.current }; setTucked(false); };
+  const controlsH = useRef(0);
+  const touchY = useRef(0);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !tucked) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Tab') untuck(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [tucked]);
+
   // Find in this text (feat_reader_find): the panel, and the line it went to (lit until the panel opens again).
   const [finding, setFinding] = useState(false);
   const [found, setFound] = useState(-1);
-  useEffect(() => { setFinding(false); setFound(-1); }, [id]);
+  useEffect(() => { setFinding(false); setFound(-1); untuck(); }, [id]);
   // Back (Android) and Escape (web) close the Find panel first, as they close the reading options: before, Back left the
   // reader (or the Guru Granth Sahib Ang) with the panel still open.
   useEffect(() => {
@@ -248,6 +277,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     setVerses(null); setErr(''); setMissing(false);
     boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     setHl(-1); setFollowing(false);
+    seen.current = new Set(); ask(null);
     load().then((v) => { if (alive) { loadedFor.current = id; setVerses(v); } }).catch((e) => { if (!alive) return; setMissing(isNotFound(e)); setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)); });
     // Another text in the same reader (the next Ang, the routine's next bani): the place in this one is kept first, as
     // leaving the screen keeps it. Auto-scroll has no scroll-end event, so without this its place was lost.
@@ -275,8 +305,35 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     if (!verses?.length || !rs.ready || restored.current || loadedFor.current !== id) return;
     restored.current = true;
     markRead(id);
-    aimAt(openAt(rs.state.pos[id], state.progress[id], verses.length));
+    const was = rs.state.pos[id];
+    if (asksAgain(id, was)) { ask(was); aimAt({ y: 0 }); return; } // the top, with the question above the text
+    seen.current = seenBefore(was, verses.length);
+    aimAt(openAt(was, state.progress[id], verses.length));
   }, [verses, rs.ready]);
+
+  // "Start again or continue?" answered. Reading on from the top without answering is starting again (see persist).
+  const goOn = (on: boolean) => {
+    const was = earlierRef.current;
+    ask(null);
+    if (!was || !verses) return;
+    seen.current = on ? seenBefore(was, verses.length) : new Set();
+    userAt.current = 0;
+    aimAt(on ? openAt(was, undefined, verses.length) : { y: 0 });
+  };
+
+  // What is on screen now is noted about twice a second, not on every scroll: a verse that only flies past is not read.
+  // The moment the bani has been read through it is marked, without waiting for the person to leave.
+  const isRead = () => !!versesRef.current?.length && readThrough(lastLineSeen(boxes.current, versesRef.current.length, y.current, view.current.h), seen.current.size, versesRef.current.length);
+  useEffect(() => {
+    if (!verses?.length) return;
+    const h = setInterval(() => {
+      if (!restored.current || target.current) return;
+      const r = onScreen(boxes.current, y.current, view.current.h);
+      if (r) for (let i = r[0]; i <= r[1]; i++) seen.current.add(i);
+      if (!finished.current && isRead()) persistRef.current();
+    }, 600);
+    return () => clearInterval(h);
+  }, [verses]);
 
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
@@ -284,7 +341,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   }, [s.fontSize, s.translit, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp.pa, mp.hi, mp.en]);
 
   // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
-  const countPaath = usePaathPoints(baniId, () => restored.current && !!verses?.length && !target.current && atEnd(y.current, view.current.h, view.current.content));
+  const countPaath = usePaathPoints(baniId, () => restored.current && !target.current && isRead());
 
   // `key` is this text's id, or the text just being left when the reader moves on to another (see the load effect):
   // then the verses, layout and offset in the refs are still the old text's, as its rows have not been replaced yet.
@@ -294,12 +351,14 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     const vs = versesRef.current;
     if (!restored.current || !vs?.length || target.current) return;
     if (key === id) countPaath();
-    if (atEnd(y.current, view.current.h, view.current.content)) {
-      if (!finished.current) markFinished(key);
+    // Not answered yet: yesterday's place stays kept, until enough of the bani has been read again from the top.
+    if (earlierRef.current) { if (seen.current.size <= ASK_VERSES) return; ask(null); }
+    if (finished.current) return; // read through in this visit: looking back over it does not make it unread
+    if (isRead()) {
+      markFinished(key);
       finished.current = true;
     } else {
-      finished.current = false;
-      savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length });
+      savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length, seen: packSeen(seen.current) });
     }
     markRead(key);
   };
@@ -457,12 +516,53 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
 
   const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 
+  // How the screen is shared (src/reader/layout.ts): Gurbani keeps at least 60% of the height, at every text size.
+  const [room, setRoom] = useState({ w: 0, h: 0 }); // the reader's own area, once measured
+  const [playerOpen, setPlayerOpen] = useState(on('reader_small_player') && !s.smallPlayer); // the player starts as one line
+  const openPlayer = (open: boolean) => { setPlayerOpen(open); if (on('reader_small_player')) setSetting('smallPlayer', !open); };
+  const ctl = useReaderPlay(audio, () => { userAt.current = 0; setAuto(false); setFollowing(false); });
+  const mini = useMiniPlayerPlacement();
+  // Another recording's floating mini player stands under the reader's bar, not over it.
+  const floating = mini.visible ? insets.bottom + MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : 0;
+  const inset = floating ? 0 : insets.bottom;
+  const scale = appText * (fontScale || 1);
+
   const followLabel = fa.running ? tr('pause', fa.lang) : fa.started ? tr('resume', fa.lang) : tr('follow', fa.lang);
+
+  // The bar's buttons in order. Drawn below; the layout needs their words first, to keep them on one row.
+  const buttons: BarItem[] = [
+    { icon: auto ? 'pause' : 'play', label: auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang)), active: auto, onPress: () => { if (!auto) setFollowing(false); setAuto(!auto); } },
+    ...(fa.enabled && fa.mode !== 'wordsync' ? [{ icon: fa.running ? 'pause' : 'footsteps-outline', label: followLabel, active: fa.running, onPress: () => { setFollowAsked(true); fa.toggle(); } } as BarItem] : []),
+    ...(along ? [{ icon: following ? 'pause' : 'footsteps-outline', label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } } as BarItem] : []),
+    ...(vp.available ? [{ icon: 'mic', label: VOICE_TEXT[lang].button, active: voiceOpen || vp.listening, expanded: voiceOpen, onPress: () => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); } } as BarItem] : []),
+    ...(hasPane ? [{ icon: 'list', label: SECTION_TEXT[lang].button, name: SECTION_TEXT[lang].title, active: pane, expanded: pane, onPress: () => setPane(!pane) } as BarItem] : []),
+    ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: 'Find in this text', active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
+    { icon: 'text', label: text?.options ?? tr('barText', fa.lang), name: text?.optionsLabel ?? tr('barOptions', lang), active: options, expanded: options, onPress: () => { setFinding(false); setOptions(!options); } },
+    { icon: saved ? 'heart' : 'heart-outline', label: saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang)), active: saved, onPress: () => save({ key: saveKey ?? id, title: '' }) },
+  ];
+  const wordNote = fa.enabled && fa.mode === 'wordsync';
+  const strip = (followAsked && fa.enabled && !wordNote) || (vp.available && voiceOpen) || (!!along && hl >= 0);
+  const panelOpen = options || (finding && !!verses);
+  const lay = readerLayout({
+    window: winH, area: room.h || Math.max(0, winH - 64), width: Math.min(room.w || winW, COLUMN.maxWidth), inset,
+    labels: buttons.map((b) => b.label), scale, player: !!audio.track, playLabel: ct('Listen'), strip,
+    floating,
+    open: panelOpen ? 'panel' : playerOpen ? 'player' : 'none',
+  });
+  // The panels: Text and Find. On a short screen a panel takes the bar's place, so it has its own Close.
+  const closePanel = lay.bar.show ? null : (
+    <Pressable onPress={() => { setOptions(false); setFinding(false); }} accessibilityRole="button" accessibilityLabel={ct('Close')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="close" size={22} color={t.ink} />
+    </Pressable>
+  );
+  controlsH.current = lay.bar.height + lay.playerMax + lay.stripMax;
+  const away = tucked && !reads && !panelOpen && !auto; // auto-scroll keeps its Stop in sight
+  const panelBox = { flexDirection: 'row' as const, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg };
 
   return (
     <View style={{ flex: 1, flexDirection: sideColumn ? 'row' : 'column', backgroundColor: t.reader }}>
       {sideColumn ? <View style={{ width: 300 }}>{sectionsPane}</View> : null}
-      <View style={{ flex: 1, minWidth: 0 }}>
+      <View style={{ flex: 1, minWidth: 0, paddingBottom: floating }} onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setRoom((r) => (r.w === width && r.h === height ? r : { w: width, h: height })); }}>
       {err ? (
         <StateNote kind="error" art={missing ? undefined : EmptyOffline} body={err} action={missing ? L.back : L.retry} onAction={missing ? goBack : () => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
@@ -473,13 +573,31 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
         scrollEventThrottle={100}
         onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
         onContentSizeChange={(_, h) => { view.current.content = h; apply(); }}
-        onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
+        onTouchStart={() => { touchY.current = y.current; }}
+        onTouchEnd={() => { if (tucked && Math.abs(y.current - touchY.current) < 4) untuck(); }}
+        onScroll={(e) => {
+          y.current = e.nativeEvent.contentOffset.y;
+          const hand = Date.now() > ownUntil.current;
+          if (hand) byHand();
+          tuck.current = tuckAfterScroll(tuck.current, { y: y.current, viewport: e.nativeEvent.layoutMeasurement.height, content: e.nativeEvent.contentSize.height, controls: controlsH.current, byHand: hand && !reads });
+          if (tuck.current.hidden !== tucked) setTucked(tuck.current.hidden);
+          if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
         onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); byHand(); }}
         onScrollEndDrag={() => persist()}
         onMomentumScrollEnd={() => persist()}
         contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56 }]}
       >
+        {earlier ? (
+          <View accessibilityLiveRegion="polite" style={{ marginBottom: 24, padding: 16, gap: 12, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
+            <Text style={[typo('body', ct('You read part of this on another day.')), { color: t.ink }]}>{ct('You read part of this on another day.')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Pill label={ct('Start again')} icon="refresh" onPress={() => goOn(false)} />
+              <Pill label={ct('Continue where you stopped')} icon="arrow-forward" onPress={() => goOn(true)} />
+            </View>
+          </View>
+        ) : null}
         {verses && header ? header : null}
+        {oneMeaning ? <Text style={[typo('small', tr(oneMeaning, lang)), { color: t.sub, marginBottom: 12 }]}>{tr(oneMeaning, lang)}</Text> : null}
         {verses?.length && sections?.length && polish && !hasPane ? (
           <PolishSectionsPane
             title={L.sections}
@@ -517,6 +635,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             larivaar={s.larivaar}
             gurmukhi={gurmukhiOn}
             meaningsFirst={on('meanings_punjabi')}
+            nameMeanings={nameMeanings}
             lang={lang}
             lit={(!!along && i === hl) || i === found}
             onLayoutAt={onVerseLayout}
@@ -532,8 +651,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           <Text style={[typo('label', ct('Verse copied')), { color: t.onNavy }]}>{ct('Verse copied')}</Text>
         </View>
       ) : null}
-      {followAsked || fa.mode === 'wordsync' ? <FollowBar fa={fa} /> : null}
-      <ReaderAudioBar audio={audio} onPlay={() => { userAt.current = 0; setAuto(false); setFollowing(false); }} />
+      {!away && wordNote && lay.spare >= 40 ? <FollowBar fa={fa} /> : null}
+      {!away && strip && lay.stripMax > 0 ? (
+      <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: lay.stripMax }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+      {followAsked && !wordNote ? <FollowBar fa={fa} /> : null}
       {vp.available && voiceOpen ? <VoiceBar vp={vp} /> : null}
       {along && hl >= 0 ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
@@ -544,8 +665,12 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           </ScrollRow>
         </View>
       ) : null}
+      </ScrollView>
+      ) : null}
+      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={audio} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} /> : null}
       {options ? (
-        <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[COLUMN, { padding: 16, gap: 12 }]}>
+        <View style={panelBox}>
+        <ScrollView style={{ flex: 1, maxHeight: lay.panelMax }} contentContainerStyle={[COLUMN, { paddingHorizontal: 16, paddingVertical: 12, gap: 12 }]}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Pill label="A−" accessibilityLabel={ct('Smaller text, now {n}', { n: s.fontSize })} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
             <Pill label="A+" accessibilityLabel={ct('Larger text, now {n}', { n: s.fontSize })} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
@@ -570,24 +695,18 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           </View>
           {panel}
         </ScrollView>
-      ) : null}
-      {finding && verses ? <FindPanel id={id} verses={verses} onPick={goToLine} /> : null}
-      <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(insets.bottom, 6) }}>
-        <View style={[COLUMN, { flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
-          <BarButton icon={auto ? 'pause' : 'play'} label={auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang))} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
-          {fa.enabled && fa.mode !== 'wordsync' ? <BarButton icon={fa.running ? 'pause' : 'footsteps-outline'} label={followLabel} active={fa.running} onPress={() => { setFollowAsked(true); fa.toggle(); }} /> : null}
-          {along ? (
-            <BarButton icon={following ? 'pause' : 'footsteps-outline'} label={following ? along.stop : along.start} active={hl >= 0}
-              onPress={() => (following ? setFollowing(false) : startFollow())}
-              onLongPress={() => { setFollowing(false); setHl(-1); }} />
-          ) : null}
-          {vp.available ? <BarButton icon="mic" label={VOICE_TEXT[lang].button} active={voiceOpen || vp.listening} expanded={voiceOpen} onPress={() => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); }} /> : null}
-          {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
-          {on('reader_find') && verses?.length ? <BarButton icon="search" label={ct('Find')} name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
-          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
-          <BarButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: saveKey ?? id, title: '' })} />
+        {closePanel}
         </View>
-      </View>
+      ) : null}
+      {finding && verses ? <View style={panelBox}><View style={{ flex: 1 }}><FindPanel id={id} verses={verses} max={lay.panelMax} onPick={goToLine} /></View>{closePanel}</View> : null}
+      {lay.bar.show && !away ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(inset, 6), paddingTop: 6 }}>
+          <BarRow bar={lay.bar}>
+            {lay.player === 'button' ? <BarButton bar={lay.bar} icon={ctl.icon} label={ct('Listen')} name={ctl.label} busy={ctl.busy} active={ctl.on} onPress={ctl.press} onLongPress={() => openPlayer(true)} /> : null}
+            {buttons.map((b, k) => <BarButton key={k} bar={lay.bar} {...b} />)}
+          </BarRow>
+        </View>
+      ) : null}
       </View>
       {on('keep_awake') && s.keepAwake ? <AwakeWhileFocused /> : null}
       {hasPane && pane && !wide ? <PaneSheet still={still} closeLabel={SECTION_TEXT[lang].close} onClose={() => setPane(false)}>{sectionsPane}</PaneSheet> : null}
@@ -614,8 +733,8 @@ function PaneSheet({ children, still, closeLabel, onClose }: { children: React.R
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, lang }: {
-  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; lang: Lang;
+const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
+  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -635,7 +754,8 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
     ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8 }}>{words}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
-  // Each meaning under a quiet label naming its language. The first one chosen reads at full strength, the others softer.
+  // With two or three meanings on, each stands under a quiet label naming its language; one alone needs none under every
+  // line (M8), its language is said once above the text. The first one chosen reads at full strength, the others softer.
   const meanings = [
     { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && tidyMeaning(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
     { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
@@ -644,7 +764,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
     <View key={m.key} style={{ marginTop: 14 }}>
-      <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text>
+      {nameMeanings ? <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text> : null}
       <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line) }}>{m.words}</Text>
     </View>
   ));
@@ -676,21 +796,31 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   );
 });
 
-function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }: { icon: IconName; label: string; name?: string; active: boolean; expanded?: boolean; onPress: () => void; onLongPress?: () => void }) {
+type BarItem = { icon: IconName; label: string; name?: string; active: boolean; expanded?: boolean; onPress: () => void; onLongPress?: () => void };
+
+// The bar is one row, never two: with more buttons than fit at 48 px it moves sideways.
+function BarRow({ bar, children }: { bar: ReaderLayout['bar']; children: React.ReactNode }) {
+  return bar.scroll
+    ? <ScrollRow contentContainerStyle={{ gap: 4, paddingHorizontal: 8 }}>{children}</ScrollRow>
+    : <View style={[COLUMN, { flexDirection: 'row', gap: 4, paddingHorizontal: 8 }]}>{children}</View>;
+}
+
+// Its words follow the text size only as far as src/reader/layout.ts allows (bar.size); with no room for words the icon
+// stands alone and keeps its spoken name.
+function BarButton({ bar, icon, label, name, active, expanded, busy, onPress, onLongPress }: BarItem & { bar: ReaderLayout['bar']; icon: IconName | 'refresh' | 'pause' | 'play'; busy?: boolean }) {
   const t = useTheme();
   const a11y = useA11yPass();
-  const { appText } = useDisplay();
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={name ?? (a11y ? label : undefined)}
-      accessibilityState={{ selected: active, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, ...(appText > 1 ? { flexBasis: 80 * appText } : null), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+      accessibilityLabel={name ?? (a11y || !bar.lines ? label : undefined)}
+      accessibilityState={{ selected: active, expanded, busy }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
+      style={({ pressed }) => ({ ...(bar.scroll ? { width: 56 } : { flex: 1 }), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 3, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
-      <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
-      <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={2}>{label}</Text>
+      <View {...decorative(a11y)}>{busy ? <ActivityIndicator size="small" color={t.icon} /> : <Icon name={icon} size={bar.lines ? 20 : 26} color={active ? t.ink : t.icon} />}</View>
+      {bar.lines ? <Text allowFontScaling={false} style={[typo('small', label), { color: t.ink, textAlign: 'center', fontSize: bar.size, lineHeight: /[\u0900-\u097F\u0A00-\u0A7F]/.test(label) ? GURMUKHI_LINE(bar.size) : Math.ceil(bar.size * 1.43) }]} numberOfLines={bar.lines}>{label}</Text> : null}
     </Pressable>
   );
 }

@@ -6,8 +6,7 @@ import { router } from 'expo-router';
 import { column, fonts, Screen, type, typo, useTheme } from '@/ui';
 import type { IconName } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
-import { NITNEM } from '@/data/nitnem';
-import { useApp } from '@/store';
+import { useContinueBani } from '@/nitnem/useContinue';
 import { useAppLang } from '@/onboarding/store';
 import { HomeRow } from '@/home/HomeRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -20,12 +19,13 @@ export default function EasyHome() {
   const lang = useAppLang();
   const ct = useChrome();
   const { content, on } = useContent();
-  const { state } = useApp();
   const today = new Date();
 
-  // The Nitnem bani read most recently (Home's own rule): one tap goes back to it.
-  const last = NITNEM.map((b) => ({ b, at: state.lastRead['bani:' + b.id] ?? 0 })).filter((x) => x.at > 0).sort((x, y) => y.at - x.at)[0];
-  const items = easyItems({ on, hasApi: !!API_URL, lastBaniId: last?.b.id ?? null });
+  // The bani left unfinished today (Home's own rule, src/nitnem/useContinue.ts): one tap goes back to it.
+  const cont = useContinueBani(today);
+  const last = cont?.going ? cont : null;
+  const lastName = last ? (lang === 'pa' && last.gurmukhi ? last.gurmukhi : last.name) : '';
+  const items = easyItems({ on, hasApi: !!API_URL, lastBaniId: last?.id ?? null });
   const hello = easyText('hello', lang);
   // Translated where src/chrome/strings.ts has it; a Gurmukhi or Hindi greeting takes that script's font (typo).
   const greetingEn = greetingFor(today.getHours());
@@ -40,13 +40,13 @@ export default function EasyHome() {
       <Text style={[typo('body', hello.detail), { color: t.sub, marginBottom: 20 }]}>{hello.detail}</Text>
       {items.map((it) => {
         const w = easyText(it.id === 'continue' ? 'continue' : it.id, lang);
-        const detail = it.id === 'continue' && last ? last.b.title : w.detail;
+        const detail = it.id === 'continue' && last ? lastName : w.detail;
         return (
           <HomeRow
             key={it.id}
             icon={it.icon as IconName}
             onPress={() => (it.id === 'continue' && last
-              ? router.push({ pathname: '/bani/[id]', params: { id: String(last.b.id), title: last.b.title } })
+              ? last.open()
               : router.push(it.href as never))}
             accessibilityLabel={detail ? `${w.title}. ${detail}` : w.title}
           >

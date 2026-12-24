@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
 import { getBani, type Verse } from '@/api/banidb';
@@ -13,6 +14,8 @@ import { readerTitle, tr } from '@/paath/logic';
 import { useVyakhyaSaved } from '@/vyakhya/store';
 import { useContent } from '@/content';
 import { useApp } from '@/store';
+import { useChrome } from '@/chrome/useChrome';
+import { typo, useTheme } from '@/ui';
 import { nitnemOverride } from '@/dailyquote/meaning';
 import type { MeaningPrefs } from '@/library/rowsLogic';
 
@@ -25,6 +28,8 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
   const bani = NITNEM.find((b) => b.id === Number(id));
   const { on } = useContent();
   const lang = useAppLang();
+  const t = useTheme();
+  const ct = useChrome();
   const { saved } = useVyakhyaSaved();
   // Paath audio (feat_paath_audio, on by default since 21 Dec 2026): Listen on the official player, when there is one. Both stay folded,
   // so the bani starts at the top of the page; someone who reads with vyakhya finds it open.
@@ -39,7 +44,9 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
       {vyakhya ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : null}
     </Fold>
   ) : null;
-  const header = folded || noAudio || top ? <>{top}{noAudio}{folded}</> : undefined;
+  // Which version this is, as the source marks it: getBani asks BaniDB for its SGPC version (M6).
+  const version = load ? null : <Text style={[typo('small', ct('SGPC length')), { color: t.sub, textAlign: 'center', marginBottom: 12 }]}>{ct('SGPC length')}</Text>;
+  const header = <>{top}{version}{noAudio}{folded}</>;
   // Meaning language by section (feat_meaning_by_section, off by default): a Nitnem bani (one of the Nitnem list, or the
   // routine's Ardas) uses Nitnem's own meanings from Settings when the person made that choice; otherwise the shared one.
   const { state, setSetting } = useApp();

@@ -64,13 +64,13 @@ for (const lang of ['en', 'pa', 'hi']) {
     assert.equal(v.replace(/\s/g, ''), SRC_STRINGS[lang][k].replace(/(BaniDB (?:source|ਸਰੋਤ|स्रोत)) [A-Z](?=[:,])/g, '$1').replace(/\s/g, ''), `${lang}.${k}: only the letter is removed`);
   }
   for (const k of ['dasamDetail', 'bhaiGurdasDetail', 'bhaiGurdasSinghDetail', 'rehitDetail']) {
-    assert.notEqual(plain[k], SRC_STRINGS[lang][k], `${lang}.${k} had a code`);
+    assert.doesNotMatch(SRC_STRINGS[lang][k], /(source|ਸਰੋਤ|स्रोत) [A-Z]\b/, `${lang}.${k}: no code for anyone, whatever the switch (M12)`);
   }
 }
 
 // ---------- Source scan: every developer note behind DEBUG also checks the switch ----------
 const SCREENS = [
-  'app/amritvela.tsx', 'app/familytree/person.tsx', 'app/familytree/tree.tsx', 'app/granths/banis.tsx', 'app/granths/read.tsx',
+  'app/amritvela.tsx', 'app/familytree/person.tsx', 'app/familytree/tree.tsx', 'app/granths/banis.tsx', 'app/granths/read.tsx', 'app/granths/source.tsx',
   'app/harmonium/glossary.tsx', 'app/sehaj-paath.tsx', 'src/PreviewStamp.tsx', 'src/harmonium/coachUi.tsx', 'src/harmonium/tutor.tsx',
   'src/library/KirtanLines.tsx', 'src/library/OpenKaraoke.tsx', 'src/library/ReaderAudio.tsx', 'src/library/SyncedText.tsx',
   'src/library/components.tsx', 'src/names/NameDetail.tsx', 'src/review/components.tsx', 'src/sehajpaath/components.tsx',
@@ -100,7 +100,7 @@ for (const f of [...walk('app'), ...walk('src')]) {
 assert.match(read('src/review/components.tsx'), /if \(hideDev\) return null;/);
 assert.doesNotMatch(read('src/review/components.tsx'), /hideDev[^\n]*useSection|useSection[^\n]*hideDev/, 'the switch never changes which sections show');
 // Bare codes that everyone saw now go through the rules.
-assert.match(read('app/granths/source.tsx'), /sourceLine\(src, SOURCES\[src\]\.en, hideDev\)/);
+assert.match(read('app/granths/source.tsx'), /sourceLine\(src, SOURCES\[src\]\.en, hideDev \|\| !DEBUG\)/, 'the source letter only with ?debug=1');
 assert.match(read('src/sources/components.tsx'), /sourceChipLabel\(s,/);
 assert.match(read('src/sources/components.tsx'), /unknownSource\(hideDev\)/);
 assert.match(read('app/kirtan-karaoke.tsx'), /karaokeGrade\(String\(e\.karaoke\), hideDev\)/);

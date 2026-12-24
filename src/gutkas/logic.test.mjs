@@ -107,4 +107,11 @@ test('one name for each: banis go "to Nitnem", recordings go to "my Nitnem recor
   assert.match(files[1], /add: 'Add to my Nitnem recordings'/);
 });
 
+test('L2: a daily bani has a tick where the others have the plus, and the page says what it means', () => {
+  const row = readFileSync(new URL('./components.tsx', import.meta.url), 'utf8');
+  assert.match(row, /daily \? \([\s\S]{0,260}accessibilityLabel=\{L\.inNitnem\}[\s\S]{0,160}name="checkmark"/);
+  assert.match(S.en.howTo, /plus .* A tick means it is already there/);
+  for (const l of ['en', 'pa', 'hi']) assert.ok(S[l].inNitnem.length > 5, l);
+});
+
 console.log(`${n} tests passed`);

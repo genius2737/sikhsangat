@@ -72,6 +72,14 @@ test('Nitnem folder: the seven banis in their daily order, same as the Nitnem sc
   assert.deepEqual(NITNEM_IDS, NITNEM.map((b) => b.id));
   assert.equal(f[0].needsReview, false);
 });
+test('M12: plain names on the Granths tiles: no source letters, and Bhai Nand Lal Ji is not called Vaaran', () => {
+  for (const lang of ['en', 'pa', 'hi']) {
+    for (const k of ['dasamDetail', 'bhaiGurdasDetail', 'bhaiGurdasSinghDetail', 'rehitDetail', 'nandLal']) assert.doesNotMatch(S[lang][k], /BaniDB/, `${lang} ${k}`);
+    assert.doesNotMatch(S[lang].nandLal, /Vaaran|ਵਾਰਾਂ|वारां/);
+  }
+  assert.doesNotMatch(SOURCES.N.en + SOURCES.N.pa, /Vaaran|ਵਾਰਾਂ/);
+});
+
 test('folders in order: Nitnem, Sukhmani, Dasam, Vaaran, Baarah Maha, then the rest by BaniDB position', () => {
   const ids = buildFolders(BANIS).map((x) => x.id);
   assert.deepEqual(ids.slice(0, 5), ['nitnem', 'sukhmani', 'dasam', 'vaaran', 'baarahmaha']);

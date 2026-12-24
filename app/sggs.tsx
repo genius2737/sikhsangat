@@ -5,13 +5,14 @@ import { ArchCrown } from '@/art/ornament';
 import { Fold } from '@/reader/Fold';
 import { AngSlider } from '@/sggs/AngSlider';
 import { useVyakhyaSaved } from '@/vyakhya/store';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
+import { StackBack } from '@/StackBack';
 import { Reader } from '@/Reader';
 import type { SearchHit } from '@/api/banidb';
 import { useApp } from '@/store';
 import { savePosition } from '@/readerState';
 import { isAngSaved, loadAng, markNoteSeen, prefetchAng, setLastAng, useSggsState } from '@/sggsState';
-import { LAST_ANG, angParam, lineParam } from '@/sggs/ang';
+import { LAST_ANG, angBack, angMove, angParam, lineParam, menuUnder } from '@/sggs/ang';
 import { StateNote } from '@/page/parts';
 import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
@@ -23,7 +24,9 @@ import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
-import { SehajForAng } from '@/sehajpaath/components';
+import { SehajForAng, TRACKS } from '@/sehajpaath/components';
+import { useSehajHave } from '@/sehajpaath/have';
+import { onServer, tracksForAng } from '@/sehajpaath/logic';
 import { TITLE as SEHAJ_TITLE } from '@/sehajpaath/logic';
 import { FeatureGate } from '@/page/WayOn';
 
@@ -55,11 +58,25 @@ function Sggs() {
   const linkedAng = angParam(params.ang);
   // A Search result names its line too: the Ang opens at that line, as a result found on this screen does.
   const linkedLine = linkedAng ? lineParam(params.line) : null;
-  const [ang, setAng] = useState<number | null>(linkedAng);
+  // The address says which Ang is open (M10), so it can be shared, reloaded and gone back from.
+  const ang = linkedAng;
+  const navigation = useNavigation();
+  const under = () => { const s = navigation.getState?.(); return s ? (s.routes as { name: string; params?: unknown }[])[s.index - 1] : undefined; };
+  const showMenu = () => router.setParams({ ang: undefined, line: undefined });
+  const setAng = (n: number | null) => {
+    if (n == null) { if (menuUnder(under())) router.back(); else showMenu(); return; }
+    if (angMove(ang) === 'push') router.push({ pathname: '/sggs', params: { ang: String(n) } });
+    else router.setParams({ ang: String(n), line: undefined });
+  };
+  const goBack = () => { if (ang != null && angBack(under()) === 'menu') showMenu(); else router.back(); };
+  const backRef = useRef(goBack);
+  backRef.current = goBack;
+  // The recordings of Sehaj Paath that are on the server, and whether one reads this Ang.
+  const { have } = useSehajHave(on('sehaj'));
+  const recordings = onServer(TRACKS, have);
+  const sehaj = on('sehaj') && ang != null && tracksForAng(recordings, ang).length > 0;
   const [placing, setPlacing] = useState(!!linkedLine);
   const opening = useRef(false);
-
-  useEffect(() => { if (linkedAng) setAng(linkedAng); }, [linkedAng]);
 
   // The line's position is saved first, and the Reader resumes there. A line not on that Ang changes nothing.
   const placeAt = async (a: number, id: string) => {
@@ -77,15 +94,15 @@ function Sggs() {
     return () => { live = false; };
   }, [linkedAng, linkedLine]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Android back goes from an Ang to the index, unless the screen was opened straight on an Ang. Set up once per
+  // Android's Back does what the arrow does: to the Ang menu, or to the screen the Ang was opened from. Set up once per
   // reading, not again for each Ang: Android asks the newest handler first, so one added again on Next or the slider
   // came before the Reader's own (reading options, Sections pane) and Back left for the index with them still open.
   const reading = ang != null;
   useEffect(() => {
-    if (!reading || linkedAng) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setAng(null); return true; });
+    if (!reading) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (!navigation.isFocused()) return false; backRef.current(); return true; });
     return () => sub.remove();
-  }, [reading, linkedAng]);
+  }, [reading]);
 
   // A search result opens its Ang at that line: the line's position is saved first, and the Reader resumes there.
   // A hit with no Ang (some search results have none) does nothing.
@@ -103,7 +120,7 @@ function Sggs() {
   if (ang != null && placing && ang === linkedAng) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <Stack.Screen options={{ title: ct('Ang {n}', { n: ang }) }} />
+        <Stack.Screen options={{ title: ct('Ang {n}', { n: ang }), headerLeft: () => <StackBack onPress={() => backRef.current()} /> }} />
         {note}
         <StateNote kind="loading" body={ct('Loading…')} />
       </View>
@@ -114,7 +131,7 @@ function Sggs() {
     const where = ct(isAngSaved(ss, ang) ? 'Ang {n} of {total} · saved for offline' : 'Ang {n} of {total}', { n: ang, total: LAST_ANG });
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <Stack.Screen options={{ title: ct('Ang {n}', { n: ang }) }} />
+        <Stack.Screen options={{ title: ct('Ang {n}', { n: ang }), headerLeft: () => <StackBack onPress={() => backRef.current()} /> }} />
         {note}
         <AngNavigator
           ang={ang}
@@ -127,12 +144,12 @@ function Sggs() {
           header={
             <>
               <Text style={[typo('small', where), { color: t.sub, textAlign: 'center', marginBottom: 16 }]}>{where}</Text>
-              {on('vyakhya') || on('sehaj') ? (
-                <Fold key={ang} label={ct(on('sehaj') && on('vyakhya') ? 'Listen and vyakhya' : on('sehaj') ? 'Listen' : 'Vyakhya')} startOpen={on('vyakhya') && vy.mode === 'vyakhya'}>
+              {on('vyakhya') || sehaj ? (
+                <Fold key={ang} label={ct(sehaj && on('vyakhya') ? 'Listen and vyakhya' : sehaj ? 'Listen' : 'Vyakhya')} startOpen={on('vyakhya') && vy.mode === 'vyakhya'}>
                   {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
                   <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
                   {/* Sehaj Paath (feat_sehaj): the recording of this Ang, or both on a shared boundary Ang. */}
-                  {on('sehaj') ? <SehajForAng ang={ang} onGo={setAng} flat /> : null}
+                  {sehaj ? <SehajForAng ang={ang} onGo={setAng} flat /> : null}
                 </Fold>
               ) : null}
             </>
@@ -176,7 +193,7 @@ function Sggs() {
         <Icon name="arrow-forward" size={24} color={t.ink} />
       </Pressable>
 
-      {on('sehaj') ? (
+      {on('sehaj') && recordings.length ? (
         <View style={{ marginTop: 16 }}>
           <ListGroup>
             <ListItem icon="headset" label={SEHAJ_TITLE} onPress={() => router.push('/sehaj-paath')} />

@@ -65,4 +65,11 @@ const audio = (dir, correctedDir, names = NAMES, types = {}) => (req, res, encod
   });
 };
 
-module.exports = { audio, correctedWords, rangeOf };
+// Which of the listed recordings this server really has (C3): their numbers, so the app shows only those. An empty file is
+// not a recording. With the corrected-speed switch on, a corrected copy counts too, as it is the one played.
+function available(dir, correctedDir, useCorrected) {
+  const there = (f) => { try { const st = fs.statSync(f); return st.isFile() && st.size > 0; } catch { return false; } };
+  return TRACKS.filter((t) => there(path.join(dir, t.file)) || (useCorrected && there(path.join(correctedDir, t.file)))).map((t) => t.no);
+}
+
+module.exports = { audio, available, correctedWords, rangeOf };

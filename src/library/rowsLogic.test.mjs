@@ -222,4 +222,13 @@ test('wiring: feat_meanings_punjabi is off by default, listed, remembered on the
   for (const f of ['src/library/KirtanLines.tsx', 'src/library/SyncedText.tsx', 'src/Reader.tsx']) assert.match(read(f), /on\('meanings_punjabi'\)/, f);
 });
 
+test('M8: the reader names a meaning under every line only when two or more are on screen', () => {
+  assert.deepEqual(R.shownMeaningKeys({ pa: false, hi: false, en: true }, ALL), ['en']);
+  assert.deepEqual(R.shownMeaningKeys(ALL, { pa: false, hi: false, en: true }), ['en'], 'on, but BaniDB has none for this text');
+  assert.deepEqual(R.shownMeaningKeys(ALL, ALL), ['pa', 'hi', 'en']);
+  const r = readFileSync(join(ROOT, 'src/Reader.tsx'), 'utf8');
+  assert.match(r, /const nameMeanings = shownNow\.length > 1;/);
+  assert.match(r, /\{nameMeanings \? <Text style=\{\[typo\('small', tr\(m\.key, lang\)\)/);
+});
+
 console.log(`\n${n} karaoke scripts tests passed`);

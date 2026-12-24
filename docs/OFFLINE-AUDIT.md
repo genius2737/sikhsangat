@@ -40,6 +40,9 @@ Nothing here has been tried on a real phone with the network switched off or slo
   sat on "Loading" even though the text was on the phone. Now `networkOrSaved` shows the saved copy after
   `SAVED_GRACE_MS` (3 s). The download carries on and saves the fresh copy for the next open. With nothing saved, the
   reader waits for the network as before.
+  - Since 24 December 2026 (H4) a saved bani opens at once and is refreshed behind it, once while the app is open
+    (`savedOrNetwork`); the 3 s rule is only for the Hukamnama. The Nitnem banis are saved ahead on Wi-Fi
+    (`src/offline/SaveNitnem.tsx`).
   - The Hukamnama's older copy is labelled with its own date (`isStale` in `src/dailyhukamnama/logic.ts`), never as
     today's.
   - Pull to refresh (`force`) still waits for the network.
@@ -51,7 +54,7 @@ Nothing here has been tried on a real phone with the network switched off or slo
 ### Granths, Gutkas, Amrit Keertan, Rehat Maryada (`src/sources/api.ts`)
 
 - **Fixed: same slow-network wait.** `kept()` asked the network first and showed the saved copy only after it failed.
-  It now uses `networkOrSaved`, so the saved copy appears after 3 s.
+  It now shows the saved copy at once (`savedOrNetwork`, H4).
 - The reader still says when it is showing a saved copy (`fromCache`).
 
 ### Other loaders, read and left as they are

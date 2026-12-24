@@ -38,6 +38,17 @@ export function lineParam(v: unknown): string | null {
   return typeof s === 'string' && /^\d{1,9}$/.test(s.trim()) ? s.trim() : null;
 }
 
+// Every Ang has its own address, /sggs?ang=700 (M10). Going to an Ang from the menu opens a new screen over it, so Back
+// (the arrow, the phone's Back, the browser's) returns to the menu. From one Ang to the next only the address changes, so
+// Back never walks through every Ang read. An Ang opened straight from its address has only Home under it: Back shows
+// the menu first, in the same screen. From any other screen (Saved, Search, Sehaj Paath) Back returns to that screen.
+export const angMove = (from: number | null): 'push' | 'replace' => (from == null ? 'push' : 'replace');
+type RouteLike = { name?: string; params?: unknown } | undefined;
+export function angBack(under: RouteLike): 'back' | 'menu' {
+  return !under || under.name === '(tabs)' ? 'menu' : 'back';
+}
+export const menuUnder = (under: RouteLike) => under?.name === 'sggs' && angParam((under.params as { ang?: unknown } | undefined)?.ang) == null;
+
 // First-letter queries: letters only, no spaces, punctuation or vowel signs. Gurmukhi letters or GurbaniAkhar keys (snkp)
 // both work. The same cleaning as the shabad search box (src/search/firstletter.ts), so "ਸਿਨਕਪ" finds what "ਸਨਕਪ" finds
 // in both; before, this box sent the sihari on to BaniDB and found nothing.

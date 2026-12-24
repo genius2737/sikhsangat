@@ -177,14 +177,14 @@ export function SourceSearch() {
           <Dropdown
             label={L.search}
             value={src}
-            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev) }))}
+            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev || !DEBUG) }))}
             onChange={setSrc}
           />
         </View>
       ) : (
         <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
           {SEARCH_SOURCES.map((s) => (
-            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev)} active={s === src} icon={s === src ? 'checkmark' : undefined}
+            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev || !DEBUG)} active={s === src} icon={s === src ? 'checkmark' : undefined}
               accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
           ))}
         </ScrollRow>
