@@ -28,6 +28,7 @@ const { readTags } = require(path.join(BACKEND, 'scripts', 'kirtan-sort.js'));
 const { nameKey } = require(path.join(BACKEND, 'raginames.js'));
 const { foldLatin } = require(path.join(BACKEND, 'namefold.js'));
 const LL = require(path.join(BACKEND, 'locallibrary.js'));
+const BA = require(path.join(BACKEND, 'baniaudio.js'));
 
 export const UNKNOWN = LL.UNKNOWN;
 export const MIN_BYTES = 300 * 1024;
@@ -167,6 +168,54 @@ export function libraryNames(names, canon = (x) => x) {
   return { full, canon };
 }
 
+// ---------- Nitnem and paath: the bani and the reciter ----------
+// The owner's own readings of the banis (Japji Sahib, Rehras Sahib, Sukhmani Sahib ...), listed apart from the kirtan: by bani,
+// then by reciter. The bani is the one backend/baniaudio.js reads from the file name or the title tag (the same rules the
+// Paath audio screen uses; a name of two banis or talk about a bani matches none); the reciter comes from the tags, the file
+// name and the folders as for kirtan, or a "... Jatha" in them. Katha, vichar, vyakhya, steek, lectures, ringtones, courses,
+// simran and the Giani Thakur Singh katha sets are never listed here.
+export const UNKNOWN_RECITER = LL.UNKNOWN_RECITER;
+const NOT_PAATH_FOLDER = /\b(katha|kathaa|vichar|vichaar|vyakhya|vyakhay|vyakhia|viyakhia|vakhia|steek|teeka|simran|simrans|ringtone|ringtones|rintones|subliminal|ajapa|course|video|videos|lecture|speech|maskin|trailer|trailor|introduction|affirmation|affirmations|invocation|sarab ro|sarb rog|aukhad nam|thakur singh|gts)\b/;
+const NOT_PAATH_NAME = /\b(thakur singh|gts|maskin|maskeen|vyakhay|vayakhya|vayakhia|mahatam|mahaatam|mahattam|mahatma)\d*\b/;
+// A folder cut into "81 PART", "24 PART" ... is a bani explained pauri by pauri (katha), not one reading of it.
+const SERIES_FOLDER = /\b\d{1,3} parts?\b|\b(vayakhya|vayakhia|mahatam|mahaatam|mahattam|mahatma)\b/;
+const JATHA = /((?:[a-z.']+\s+){1,3}jath(?:a|aa|ha))\b/i;
+// Words that make a "... Jatha" text a title and not a jatha ("Bani" itself is a fine word in a jatha's name).
+const JATHA_BAD = /\b(waheguru|gurbani|shabad|kirtan|simran|unknown|various|track|album|audio|sahib|ji)\b/;
+// "Bhai Jarnail Singh Ji" inside a longer folder name ("atoz Nitnem Bhai Jarnail Singh Ji 16KBPS 37 bani") or in brackets.
+const HONOUR_NAME = /\b((?:bhai|bibi|giani|gyani|sant|baba|prof|dr)\.?\s+(?:[a-z]+\s+){1,3}(?:singh|kaur))(?:\s+(?:ji|jee))?\b/i;
+// A name written all in capitals ("BHAI GURIQBAL SINGH JI") is shown in ordinary capitals.
+const tidy = (n) => (n === n.toUpperCase() && /[A-Z]/.test(n) ? n.replace(/^NN\s+/, '').toLowerCase().replace(/(^|[\s(])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : n);
+
+// The bani of one file by its name, title tag and (for a bare "Part 2" or "03") the album, or null.
+export function baniOfFile(file) {
+  const tags = file.tags || {};
+  if (file.folders.some((d) => NOT_PAATH_FOLDER.test(flat(d)) || SERIES_FOLDER.test(flat(d)))) return null;
+  const stem = file.name.replace(/\.[a-z0-9]{2,4}$/i, '');
+  if (NOT_PAATH_NAME.test(flat(stem)) || NOT_PAATH_NAME.test(flat(tags.title || ''))) return null;
+  const album = s(tags.album);
+  for (const text of [stem, s(tags.title)]) { if (!text) continue; const id = BA.baniOfTitle(text, album); if (id) return id; }
+  return null;
+}
+
+// One file's reciter: the same evidence as the ragi of a kirtan, else a jatha named in it. '' when none is found.
+function reciterOfFile(file, lib) {
+  const r = ragiOfFile(file, lib);
+  if (r.ragi) return { name: tidy(r.ragi), how: r.how, from: r.from };
+  if (/^Two different names/.test(r.note)) return { name: '', how: r.note, from: '' };
+  const tags = file.tags || {};
+  const texts = [tags.artist, tags.albumArtist, ...filePieces(file.name), ...file.folders.slice(0, 3)].map(cleanName).filter(Boolean);
+  for (const t of texts) { const m = JATHA.exec(t); if (m && !JATHA_BAD.test(flat(m[1]))) return { name: tidy(s(m[1])), how: 'jatha in the tags, name or folder', from: 'name' }; }
+  // A name inside a longer folder or file name, or in brackets: only when one name is there (two different ones are left unsure).
+  const raw = [...file.folders.slice(0, 3), file.name.replace(/\.[a-z0-9]{2,4}$/i, '')];
+  for (const t of raw) {
+    const found = [...new Set([...t.replace(/_/g, ' ').matchAll(new RegExp(HONOUR_NAME.source, 'gi'))].map((m) => nameKey(m[1])).filter(Boolean))];
+    if (found.length === 1) { const m = HONOUR_NAME.exec(t.replace(/_/g, ' ')); if (m && !NOT_A_NAME.test(flat(m[1]))) return { name: tidy(s(m[1])), how: 'name inside a folder or file name', from: 'name' }; }
+    if (found.length > 1) break;
+  }
+  return { name: '', how: r.note, from: '' };
+}
+
 // ---------- the folder ----------
 function walk(root, out, skipped) {
   const stack = [path.resolve(root)];
@@ -206,7 +255,7 @@ export function titleOf(file, ragi) {
 export function classify(files, lib) {
   const skipped = {}, skipExamples = {};
   const skip = (why, f) => { skipped[why] = (skipped[why] || 0) + 1; (skipExamples[why] = skipExamples[why] || []).length < 3 && skipExamples[why].push(f.rel); };
-  const seen = new Map(); const rows = [];
+  const seen = new Map(); const rows = []; const paathRows = [];
   for (const f of files) {
     if (f.bytes < MIN_BYTES) { skip('under 300 KB', f); continue; }
     // The same recording twice: the same bytes, or the same size under the same name (a copy in another folder, with its
@@ -217,7 +266,12 @@ export function classify(files, lib) {
     seen.set(named, f.rel);
     const r = ragiOfFile(f, lib);
     const j = judge({ folders: f.folders, name: f.name, tags: f.tags, knownRagi: r.from === 'library' });
-    if (!j.keep) { skip(j.why, f); continue; }
+    if (!j.keep) {
+      skip(j.why, f);
+      const baniId = baniOfFile(f);
+      if (baniId) paathRows.push({ f, baniId, rec: reciterOfFile(f, lib) });
+      continue;
+    }
     rows.push({ f, r });
   }
   // A file whose only evidence is its folder takes the longer spelling its neighbours' tags give ("Darshan Singh Khalsa" in the
@@ -243,7 +297,21 @@ export function classify(files, lib) {
     return { id: LL.itemId(f.rel), file: f.rel, ragi, title: titleOf(f, ragi === UNKNOWN ? '' : ragi), bytes: f.bytes, how: r.ragi ? r.how : r.note, inLibrary: !!r.ragi && r.from === 'library' };
   });
   items.sort((a, b) => a.ragi.localeCompare(b.ragi) || a.title.localeCompare(b.title) || a.file.localeCompare(b.file));
-  return { items, skipped, skipExamples };
+  // The Nitnem and paath list: one spelling per reciter (the commonest seen, the library's own for its ragis).
+  const spell = new Map();
+  for (const { rec } of paathRows) if (rec.name) { const k = nameKey(rec.name); const m = spell.get(k) || new Map(); m.set(rec.name, (m.get(rec.name) || 0) + 1); spell.set(k, m); }
+  const reciter = (name) => {
+    if (!name) return UNKNOWN_RECITER;
+    const own = lib.full.get(nameKey(name));
+    if (own && libOk(own)) return own;
+    return [...spell.get(nameKey(name))].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+  };
+  const paath = paathRows.map(({ f, baniId, rec }) => {
+    const who = reciter(rec.name);
+    return { id: LL.itemId(f.rel), file: f.rel, baniId, reciter: who, title: titleOf(f, who === UNKNOWN_RECITER ? '' : who), bytes: f.bytes, how: rec.name ? rec.how : rec.how || 'No reciter name in the tags, the file name or the folders' };
+  });
+  paath.sort((a, b) => a.baniId - b.baniId || (a.reciter === UNKNOWN_RECITER) - (b.reciter === UNKNOWN_RECITER) || a.reciter.localeCompare(b.reciter) || a.title.localeCompare(b.title) || a.file.localeCompare(b.file));
+  return { items, paath, skipped, skipExamples };
 }
 
 // Counts per ragi: [{ name, count, inLibrary, known }], the library's own first, "Ragi not identified" last.
@@ -251,6 +319,17 @@ export function countByRagi(items) {
   const m = new Map();
   for (const it of items) { const x = m.get(it.ragi) || { name: it.ragi, count: 0, inLibrary: false }; x.count++; x.inLibrary = x.inLibrary || it.inLibrary; m.set(it.ragi, x); }
   return [...m.values()].sort((a, b) => (a.name === UNKNOWN) - (b.name === UNKNOWN) || b.count - a.count || a.name.localeCompare(b.name));
+}
+// Counts per bani and reciter: [{ baniId, name, count, reciters: [{ name, count }] }], the Nitnem banis first in their daily order.
+export function countByBani(paath) {
+  const order = [2, 4, 6, 9, 10, 21, 23, 24];
+  const by = new Map();
+  for (const it of paath) { const m = by.get(it.baniId) || new Map(); m.set(it.reciter, (m.get(it.reciter) || 0) + 1); by.set(it.baniId, m); }
+  const rank = (id) => { const i = order.indexOf(id); return i < 0 ? 100 + id : i; };
+  return [...by.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([baniId, m]) => {
+    const reciters = [...m.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => (a.name === UNKNOWN_RECITER) - (b.name === UNKNOWN_RECITER) || b.count - a.count || a.name.localeCompare(b.name));
+    return { baniId, name: LL.BANI_NAMES[baniId] || String(baniId), count: reciters.reduce((n, r) => n + r.count, 0), reciters };
+  });
 }
 // Names that are not in the library but share all the words of one that is (or of each other): "may be the same person".
 export function maybeSame(rows, lib) {
@@ -305,17 +384,19 @@ export function scan(root, dataDir, { log = () => {}, names = null, canon = (x) 
   files.forEach((f) => { f.tags = { title: '', artist: '', albumArtist: '', album: '' }; f.sha1 = ''; bySize.set(f.bytes, (bySize.get(f.bytes) || 0) + 1); });
   let done = 0;
   for (const f of files) {
-    if (f.bytes >= MIN_BYTES && !judge({ folders: f.folders, name: f.name, knownRagi: true }).keep) { f.out = true; continue; }
+    if (f.bytes >= MIN_BYTES && !judge({ folders: f.folders, name: f.name, knownRagi: true }).keep && !baniOfFile(f)) { f.out = true; continue; }
     f.tags = readTags(f.path);
     if (bySize.get(f.bytes) > 1) { try { f.sha1 = sha1(f.path); } catch { /* not hashed: not treated as a copy */ } }
     if (++done % 200 === 0) log(`  ${done} read`);
   }
   const res = classify(files, lib);
   const rows = countByRagi(res.items);
-  const file = { format: LL.FORMAT, root: path.resolve(root), made: new Date().toISOString(), items: res.items.map(({ id, file: rel, ragi, title, bytes, how }) => ({ id, file: rel, ragi, title, bytes, how })) };
+  const file = { format: LL.FORMAT, root: path.resolve(root), made: new Date().toISOString(), items: res.items.map(({ id, file: rel, ragi, title, bytes, how }) => ({ id, file: rel, ragi, title, bytes, how })),
+    paath: res.paath.map(({ id, file: rel, baniId, reciter, title, bytes, how }) => ({ id, file: rel, baniId, reciter, title, bytes, how })) };
   const checked = LL.cleanFile(file);
+  if (checked.paath.length !== file.paath.length) throw new Error(`${file.paath.length - checked.paath.length} listed Nitnem and paath files would be refused by the server (path, name or bani); nothing was written.`);
   if (checked.items.length !== file.items.length) throw new Error(`${file.items.length - checked.items.length} listed files would be refused by the server (path or name); nothing was written.`);
-  return { file, rows, maybe: maybeSame(rows, lib), skipped: res.skipped, skipExamples: res.skipExamples, total: res.items.length, found: files.length };
+  return { file, rows, banis: countByBani(res.paath), paath: res.paath, maybe: maybeSame(rows, lib), skipped: res.skipped, skipExamples: res.skipExamples, total: res.items.length, found: files.length };
 }
 
 function main(argv) {
@@ -331,6 +412,8 @@ function main(argv) {
   const out = path.join(dataDir, LL.FILE);
   fs.writeFileSync(out + '.tmp', JSON.stringify(r.file, null, 1));
   fs.renameSync(out + '.tmp', out);
+  console.log(`${r.paath.length} Nitnem and paath recordings under ${r.banis.length} banis.`);
+  for (const b of r.banis) console.log(`  ${b.count}  ${b.name}: ${b.reciters.map((x) => `${x.name} ${x.count}`).join('; ')}`);
   console.log(`${r.total} recordings under ${r.rows.filter((x) => x.name !== UNKNOWN).length} ragis written to ${out}`);
   for (const x of r.rows.slice(0, 12)) console.log(`  ${x.count}  ${x.name}`);
   if (docFile) {

@@ -4,14 +4,14 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, Pill, radius, Screen, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { HomeButton } from '@/page/WayOn';
-import { cleanView, TEXT, toPlayerItem, tokenOf, type LocalRagi, type LocalView } from '@/locallibrary/logic';
+import { cleanPaath, cleanView, TEXT, toPlayerItem, tokenOf, type LocalPaath, type LocalRagi, type LocalReciter, type LocalView } from '@/locallibrary/logic';
 
 type State = 'out' | 'busy' | 'ready' | 'offline' | 'off' | 'error';
 const TIMEOUT_MS = 15000;
@@ -39,6 +39,10 @@ export default function MyLibrary() {
   const [state, setState] = useState<State>('out');
   const [note, setNote] = useState('');
   const [open, setOpen] = useState('');
+  const [paath, setPaath] = useState<LocalPaath | null>(null);
+  const [tab, setTab] = useState<'kirtan' | 'paath'>('kirtan');
+  const [openBani, setOpenBani] = useState(0);
+  const [openReciter, setOpenReciter] = useState('');
 
   const load = useCallback(async (tok: string) => {
     setState('busy'); setNote('');
@@ -48,7 +52,10 @@ export default function MyLibrary() {
       if (r.status === 404) { setState('off'); return; }
       const v = r.status === 200 ? cleanView(r.json) : null;
       if (!v) { setState('error'); setNote(TEXT.offline); return; }
-      setView(v); setState('ready');
+      setView(v);
+      // His Nitnem and paath, by bani: a missing or failing list leaves this tab empty and does not stop the kirtan list.
+      try { const p = await ask('/api/admin/local-library/paath', { token: tok }); setPaath(p.status === 200 ? cleanPaath(p.json) : null); } catch { setPaath(null); }
+      setState('ready');
     } catch { setState('offline'); setNote(TEXT.offline); }
   }, []);
 
@@ -63,10 +70,18 @@ export default function MyLibrary() {
       await load(tok);
     } catch { setState('offline'); setNote(TEXT.offline); }
   };
-  const signOut = () => { setToken(''); setView(null); setPassword(''); setOpen(''); setNote(''); setState('out'); };
+  const signOut = () => { setToken(''); setView(null); setPaath(null); setPassword(''); setOpen(''); setOpenBani(0); setOpenReciter(''); setTab('kirtan'); setNote(''); setState('out'); };
 
   // A tap plays the recording and queues the rest of that ragi's list after it.
   const play = (g: LocalRagi, i: number) => {
+    const items = g.items.map((x) => toPlayerItem(x, API_URL || '', token)).filter((x) => x.url);
+    const at = items.findIndex((x) => x.id === g.items[i].id);
+    if (at < 0) return;
+    if (current && current.key === items[at].key) toggle(); else playList(items, at, { collection: 'kirtan' });
+  };
+
+  // The same for one reciter of a bani: a tap plays the recording and queues the reciter's others after it.
+  const playPaath = (g: LocalReciter, i: number) => {
     const items = g.items.map((x) => toPlayerItem(x, API_URL || '', token)).filter((x) => x.url);
     const at = items.findIndex((x) => x.id === g.items[i].id);
     if (at < 0) return;
@@ -95,10 +110,54 @@ export default function MyLibrary() {
       {token && (state === 'offline' || state === 'error') ? <Button title={TEXT.retry} tone="ghost" onPress={() => load(token)} /> : null}
       {token && state === 'ready' && view ? (
         <View>
-          {view.total === 0 ? <P muted>{TEXT.none}</P> : (
+          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+            <Pill label={TEXT.tabKirtan} active={tab === 'kirtan'} icon={tab === 'kirtan' ? 'checkmark' : undefined} onPress={() => setTab('kirtan')} />
+            <Pill label={TEXT.tabPaath} active={tab === 'paath'} icon={tab === 'paath' ? 'checkmark' : undefined} onPress={() => setTab('paath')} />
+          </View>
+          {tab === 'paath' ? (
+            <View>
+              <P muted style={{ marginBottom: 8 }}>{paath && paath.total ? `${paath.total.toLocaleString()} ${paath.total === 1 ? TEXT.recording : TEXT.recordings}. ${TEXT.paathIntro}` : TEXT.paathNone}</P>
+              {(paath ? paath.banis : []).map((b) => (
+                <View key={b.baniId}>
+                  <Pressable onPress={() => { setOpenBani(openBani === b.baniId ? 0 : b.baniId); setOpenReciter(''); }} accessibilityRole="button" accessibilityState={{ expanded: openBani === b.baniId }} aria-expanded={openBani === b.baniId}
+                    accessibilityLabel={`${b.name}. ${b.count} ${b.count === 1 ? TEXT.recording : TEXT.recordings}`}
+                    style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
+                    <Text style={[type.bodyStrong, { color: th.ink, flex: 1 }]}>{b.name}</Text>
+                    <Text style={[type.small, { color: th.sub }]}>{b.count.toLocaleString()}</Text>
+                    <Icon name={openBani === b.baniId ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
+                  </Pressable>
+                  {openBani === b.baniId ? b.reciters.map((g) => {
+                    const key = `${b.baniId}:${g.name}`;
+                    return (
+                      <View key={key}>
+                        <Pressable onPress={() => setOpenReciter(openReciter === key ? '' : key)} accessibilityRole="button" accessibilityState={{ expanded: openReciter === key }} aria-expanded={openReciter === key}
+                          accessibilityLabel={`${g.name}. ${g.count} ${g.count === 1 ? TEXT.recording : TEXT.recordings}`}
+                          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 18, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
+                          <Text style={[type.body, { color: th.ink, flex: 1 }]}>{g.name}</Text>
+                          <Text style={[type.small, { color: th.sub }]}>{g.count.toLocaleString()}</Text>
+                          <Icon name={openReciter === key ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
+                        </Pressable>
+                        {openReciter === key ? g.items.map((it, i) => {
+                          const playing = !!current && current.key === `private:${it.id}`;
+                          return (
+                            <Pressable key={it.id} onPress={() => playPaath(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? 'Pause' : TEXT.play}: ${it.title}`}
+                              style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 34, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
+                              <Icon name={playing ? 'pause' : 'play'} size={18} color={th.ink} />
+                              <Text style={[type.body, { color: th.ink, flex: 1 }]}>{it.title}</Text>
+                            </Pressable>
+                          );
+                        }) : null}
+                      </View>
+                    );
+                  }) : null}
+                </View>
+              ))}
+            </View>
+          ) : null}
+          {tab === 'kirtan' ? (view.total === 0 ? <P muted>{TEXT.none}</P> : (
             <P muted style={{ marginBottom: 8 }}>{`${view.total.toLocaleString()} ${view.total === 1 ? TEXT.recording : TEXT.recordings}`}</P>
-          )}
-          {view.ragis.map((g) => (
+          )) : null}
+          {tab === 'kirtan' ? view.ragis.map((g) => (
             <View key={g.name}>
               <Pressable onPress={() => setOpen(open === g.name ? '' : g.name)} accessibilityRole="button" accessibilityState={{ expanded: open === g.name }} aria-expanded={open === g.name}
                 accessibilityLabel={`${g.name}. ${g.count} ${g.count === 1 ? TEXT.recording : TEXT.recordings}`}
@@ -118,7 +177,7 @@ export default function MyLibrary() {
                 );
               }) : null}
             </View>
-          ))}
+          )) : null}
           <Button title={TEXT.signOut} tone="ghost" onPress={signOut} style={{ marginTop: 16 }} />
         </View>
       ) : null}

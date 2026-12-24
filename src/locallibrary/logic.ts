@@ -7,7 +7,17 @@ export type LocalItem = { id: string; title: string; ragi: string; bytes: number
 export type LocalRagi = { name: string; count: number; items: LocalItem[] };
 export type LocalView = { total: number; unknown: string; ragis: LocalRagi[] };
 
+// The owner's own Nitnem and paath recordings, by bani and then by reciter (GET /api/admin/local-library/paath).
+export type LocalReciter = { name: string; count: number; items: LocalItem[] };
+export type LocalBani = { baniId: number; name: string; count: number; reciters: LocalReciter[] };
+export type LocalPaath = { total: number; unknown: string; banis: LocalBani[] };
+
 export const TEXT = {
+  paathTitle: 'Nitnem and paath',
+  paathIntro: 'Your own readings of the banis from your PC, by bani and then by reciter. Only you can open them.',
+  paathNone: 'No Nitnem or paath recordings are listed yet. On your PC run scripts/scan-gurmat.mjs, then open this page again.',
+  tabKirtan: 'Kirtan by ragi',
+  tabPaath: 'Nitnem and paath by bani',
   title: 'My private library',
   section: 'Owner',
   rowTitle: 'My private library',
@@ -50,6 +60,31 @@ export function cleanView(j: unknown): LocalView | null {
     if (items.length) ragis.push({ name, count: items.length, items });
   }
   return { total: ragis.reduce((n, g) => n + g.count, 0), unknown: s(o.unknown, 160) || 'Ragi not identified', ragis };
+}
+
+// The Nitnem and paath list from the server, checked the same way (only a listed file's route is kept). null when it is not a list.
+export function cleanPaath(j: unknown): LocalPaath | null {
+  const o = j as { banis?: unknown; unknown?: unknown } | null;
+  if (!o || typeof o !== 'object' || !Array.isArray(o.banis)) return null;
+  const banis: LocalBani[] = [];
+  for (const b of o.banis.slice(0, 500) as any[]) {
+    const baniId = Number(b && b.baniId), name = s(b && b.name, 160);
+    if (!Number.isInteger(baniId) || baniId < 1 || !name || !Array.isArray(b.reciters)) continue;
+    const reciters: LocalReciter[] = [];
+    for (const g of b.reciters.slice(0, 2000)) {
+      const who = s(g && g.name, 160);
+      if (!who || !Array.isArray(g.items)) continue;
+      const items: LocalItem[] = [];
+      for (const x of g.items.slice(0, 20000)) {
+        const id = s(x && x.id, 16), title = s(x && x.title, 300), audio = s(x && x.audio, 100);
+        if (!/^[0-9a-f]{16}$/.test(id) || !title || !AUDIO.test(audio) || !audio.endsWith(id)) continue;
+        items.push({ id, title, ragi: who, bytes: Number(x.bytes) > 0 ? Math.round(Number(x.bytes)) : 0, audio });
+      }
+      if (items.length) reciters.push({ name: who, count: items.length, items });
+    }
+    if (reciters.length) banis.push({ baniId, name, count: reciters.reduce((n, r) => n + r.count, 0), reciters });
+  }
+  return { total: banis.reduce((n, b) => n + b.count, 0), unknown: s(o.unknown, 160) || 'Reciter not identified', banis };
 }
 
 // The address the player opens: the server, the file's route and the owner's token (a player cannot send headers).

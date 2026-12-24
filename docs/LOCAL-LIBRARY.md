@@ -33,6 +33,15 @@ The ragi comes from the audio tags, the file name and the folders:
 - When the tags, name and folders name two different people, or no name is found, the file goes under
   **Ragi not identified**.
 
+## Nitnem and paath, by bani and reciter
+
+The same command also lists the owner's own readings of the banis (Japji Sahib, Rehras Sahib, Sukhmani Sahib ...) that the
+kirtan list leaves out, in a `paath` list of `local-library.json`: by BaniDB bani id (the title rules of
+`backend/baniaudio.js`), then by reciter (tags, file name, folders, or a "... Jatha"; unsure ones go under "Reciter not
+identified"). Katha, vyakhya, steek, mahatam, lectures, simran, ringtones and folders cut into "N PART" are not listed.
+`GET /api/admin/local-library/paath` answers the owner only; the audio is the same route as below. The app shows it as the
+second choice on Settings > Owner > My private library. What was found in `L:\Gurmat` is in [nitnem-ragis.md](nitnem-ragis.md).
+
 ## What the server does
 
 All under the admin token (`Authorization: Bearer ...`, the dashboard sign-in):

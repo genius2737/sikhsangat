@@ -9,7 +9,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { judge, looksLikeName, cleanName, ragiOfFile, libraryNames, classify, scan, UNKNOWN, renderDoc, countByRagi } from './scan-gurmat.mjs';
+import { judge, looksLikeName, cleanName, ragiOfFile, libraryNames, classify, scan, UNKNOWN, renderDoc, countByRagi, baniOfFile, countByBani, UNKNOWN_RECITER } from './scan-gurmat.mjs';
 
 const require = createRequire(import.meta.url);
 const LL = require('../backend/locallibrary.js');
@@ -196,6 +196,54 @@ test('scan(): a folder with no library still lists, every name exact', () => {
     fs.writeFileSync(f, Buffer.alloc(400 * 1024, 7));
     const r = scan(dir, dir, { names: [] });
     assert.equal(r.total, 1); assert.equal(r.file.items[0].ragi, 'Bhai Test Singh');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Nitnem and paath: the bani from the name, katha and series left out, the reciter from tags, folders or a jatha', () => {
+  const bani = (rel, tags) => baniOfFile(file(rel, tags));
+  assert.equal(bani('Paths/Bhai Test Singh - Japji Sahib.mp3'), 2);
+  assert.equal(bani('Nitnem/Rehraas Sahib.mp3'), 21);
+  assert.equal(bani('Nitnem/Kirtan Sohila.mp3'), 23);
+  assert.equal(bani('Nitnem/01.mp3', { title: 'Anand Sahib', album: '', artist: '', albumArtist: '' }), 10, 'the title tag counts');
+  assert.equal(bani('Nitnem/Japji Sahib and Jaap Sahib.mp3'), null, 'two banis in one name match none');
+  for (const rel of ['Katha/Japji Sahib.mp3', 'Nitnem/Japji Sahib Katha.mp3', 'Nitnem/Japji Sahib Vyakhay.mp3', 'Sisganj/02-JapJiSahib 81 PART/01-Jap Ji Sahib.mp3',
+    'Nitnem/Jap Ji Sahib Da Mahatam.mp3', 'Simrans/Japji Sahib.mp3', 'Sisganj/Giani Thakur Singh Anand Sahib Katha.mp3', 'Shabads/Bhai Test Singh/Gur Ki Mahima.mp3']) assert.equal(bani(rel), null, rel);
+  const files = [
+    file('Paths/Bhai Test Singh/Japji Sahib.mp3', { artist: 'Bhai Test Singh', title: '', album: '', albumArtist: '' }),
+    file('Paths/Anahad Bani Jatha/Japji Sahib by Akal Academy - Anahad Bani Jatha Gurdwara.mp3'),
+    file('Nitnem Bhai Qzx Singh Ji 16KBPS/Rehras Sahib.mp3'),
+    file('Paths/[BHAI QZX SINGH JI]/Anand Sahib.mp3'),
+    file('Paths/Nobody/Chaupai Sahib.mp3'),
+    file('Paths/Two/Bhai A Singh and Bhai B Singh/Sukhmani Sahib.mp3'),
+    file('Shabads/Bhai Test Singh/Kirtan Sohila Hazoori.mp3'),
+  ];
+  const r = classify(files, lib);
+  const by = Object.fromEntries(r.paath.map((p) => [p.file.split('/').pop(), p]));
+  assert.equal(by['Japji Sahib.mp3'].reciter, 'Bhai Test Singh'); assert.equal(by['Japji Sahib.mp3'].baniId, 2);
+  assert.equal(by['Japji Sahib by Akal Academy - Anahad Bani Jatha Gurdwara.mp3'].reciter, 'Anahad Bani Jatha');
+  assert.equal(by['Rehras Sahib.mp3'].reciter, 'Bhai Qzx Singh', 'a name inside a longer folder name');
+  assert.equal(by['Anand Sahib.mp3'].reciter, 'Bhai Qzx Singh', 'a name in capitals and brackets is shown in ordinary capitals');
+  assert.equal(by['Chaupai Sahib.mp3'].reciter, UNKNOWN_RECITER, 'no name: not identified, never guessed');
+  const b = countByBani(r.paath);
+  assert.deepEqual(b.map((x) => x.baniId), [2, 9, 10, 21, 23, 31], 'the Nitnem banis in their daily order, then the others');
+  assert.ok(r.paath.every((p) => !p.file.includes('..') && p.id === LL.itemId(p.file)));
+  const keptRagi = new Set(r.items.map((i) => i.file));
+  assert.ok(r.paath.every((p) => !keptRagi.has(p.file)), 'a file is in the kirtan list or the Nitnem list, never both');
+});
+
+test('the command: the Nitnem and paath list is written beside the kirtan list, the server accepts every row, nothing is copied', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-scan3-'));
+  try {
+    const music = path.join(dir, 'music'), data = path.join(dir, 'data');
+    fs.mkdirSync(path.join(music, 'Paths', 'Bhai Test Singh'), { recursive: true }); fs.mkdirSync(data);
+    const a = path.join(music, 'Paths', 'Bhai Test Singh', 'Japji Sahib.mp3'); fs.writeFileSync(a, Buffer.alloc(400 * 1024, 3));
+    fs.writeFileSync(path.join(music, 'Paths', 'Bhai Test Singh', 'Japji Sahib Katha.mp3'), Buffer.alloc(400 * 1024, 4));
+    const before = fs.readFileSync(a);
+    const r = scan(music, data, { names: [] });
+    assert.equal(r.file.paath.length, 1); assert.equal(r.file.paath[0].baniId, 2); assert.equal(r.file.paath[0].reciter, 'Bhai Test Singh');
+    const idx = LL.cleanFile(r.file); assert.equal(idx.paath.length, 1, 'the server accepts the row');
+    assert.deepEqual(fs.readFileSync(a), before, 'the audio is unchanged');
+    assert.deepEqual(fs.readdirSync(data), [], 'scan() itself writes nothing');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

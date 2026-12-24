@@ -1,7 +1,7 @@
 // Tests for the owner's private library in the app (src/locallibrary/logic.ts): the list is checked, and an audio address is built
 // only for a listed file's route, with the owner's token. Made-up names. Run: node src/locallibrary/logic.test.mjs
 import assert from 'node:assert/strict';
-import { cleanView, audioAddress, toPlayerItem, tokenOf, TEXT } from './logic.ts';
+import { cleanView, cleanPaath, audioAddress, toPlayerItem, tokenOf, TEXT } from './logic.ts';
 
 const ID = 'a1b2c3d4e5f60718';
 const good = { total: 2, unknown: 'Ragi not identified', ragis: [{ name: 'Bhai Test Singh', count: 2, items: [
@@ -34,6 +34,23 @@ assert.equal(it.key, `private:${ID}`); assert.equal(it.artist, 'Bhai Test Singh'
 assert.ok(it.url.startsWith('https://example.org/api/admin/local-library/audio/')); assert.equal(it.page, '');
 assert.equal(toPlayerItem(v.ragis[0].items[0], '', 'tok').url, '', 'no server: nothing to play');
 console.log('ok  : what the player is given');
+
+// His Nitnem and paath, by bani then reciter: the same checks as the kirtan list.
+const gp = { total: 2, unknown: 'Reciter not identified', banis: [{ baniId: 2, name: 'Japji Sahib', count: 2, reciters: [{ name: 'Bhai Test Singh', count: 2, items: [
+  { id: ID, title: 'One', bytes: 10, audio: `/api/admin/local-library/audio/${ID}` },
+  { id: 'ffffffffffffffff', title: 'Two', bytes: 0, audio: '/api/admin/local-library/audio/ffffffffffffffff' },
+] }] }] };
+const pv = cleanPaath(gp);
+assert.equal(pv.total, 2); assert.equal(pv.banis[0].name, 'Japji Sahib'); assert.equal(pv.banis[0].reciters[0].items[1].title, 'Two'); assert.equal(pv.banis[0].reciters[0].items[0].ragi, 'Bhai Test Singh');
+const badp = cleanPaath({ banis: [{ baniId: 2, name: 'Japji Sahib', reciters: [{ name: 'X Singh', items: [
+  { id: ID, title: 'a', audio: 'https://evil.example/x.mp3' }, { id: ID, title: 'b', audio: '/api/admin/local-library/audio/0000000000000000' }, { id: 'nothex', title: 'c', audio: '/api/admin/local-library/audio/nothex' }, null] }, { name: '', items: [] }] },
+  { baniId: 0, name: 'Zero', reciters: [] }, { baniId: 2, name: '', reciters: [] }, { baniId: 2, name: 'Japji Sahib', reciters: 'no' }] });
+assert.equal(badp.total, 0); assert.deepEqual(badp.banis, []);
+for (const x of [null, undefined, {}, [], 'x', { banis: 'no' }]) assert.equal(cleanPaath(x), null);
+console.log('ok  : the Nitnem and paath list from the server, and a bad one dropped');
+const pit = toPlayerItem(pv.banis[0].reciters[0].items[0], 'https://example.org', 'tok');
+assert.equal(pit.artist, 'Bhai Test Singh'); assert.ok(pit.url.endsWith(`/${ID}?t=tok`));
+console.log('ok  : a Nitnem recording is given to the player like any private one');
 
 const T = `${Date.now() + 1e7}.${'a'.repeat(64)}`;
 assert.equal(tokenOf({ token: T }), T);

@@ -53,6 +53,12 @@ everything still missing (Chandi di Vaar, Dukh Bhanjani, the Bhatt and Mukhvak S
 Vaaran and the rest) is in [bani-audio-missing.md](bani-audio-missing.md). Add the others in the dashboard once you have
 an official page (and the permission).
 
+Added 24 Dec 2026 (second pass), all pending: 43 official SikhNet Play track pages of whole Nitnem readings by named
+reciters (Bhai Harbans Singh Jagadhari, Bhai Jarnail Singh, Bhai Davinder Singh Sodhi, Bhai Ram Singh Dhupia, Bhai Gurbaj
+Singh, Bhai Dalbir Singh, Bhai Harjinder Singh Srinagar, Chardikala Jatha, and four Ardas readings). Each page was opened
+and its own track record matched. Tav-Prasad Savaiye has none: `src/paath/audio.test.mjs` requires bani 6 to stay empty.
+See [nitnem-ragis.md](nitnem-ragis.md), which also covers the owner's own Nitnem recordings.
+
 ## Dashboard
 
 Paath audio list: Add, Edit, Delete, reorder, a Permission filter, and on every row:

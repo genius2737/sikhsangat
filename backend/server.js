@@ -1803,6 +1803,8 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'local-library') {
         if (loadConfig().feat_local_library !== 'on') return send(res, 404, { error: 'The private local library is turned off' }, { 'Cache-Control': 'no-store' });
         if (parts.length === 3 && req.method === 'GET') return send(res, 200, localLibrary.view(privateLibrary()), { 'Cache-Control': 'no-store' });
+        //   GET /api/admin/local-library/paath             -> { total, unknown, banis: [{ baniId, name, count, reciters: [{ name, count, items }] }] } (his Nitnem and paath, by bani and reciter)
+        if (parts[3] === 'paath' && parts.length === 4 && req.method === 'GET') return send(res, 200, localLibrary.paathView(privateLibrary()), { 'Cache-Control': 'no-store' });
         if (parts[3] === 'audio' && parts.length === 5 && (req.method === 'GET' || req.method === 'HEAD')) return localLibrary.serve(req, res, privateLibrary(), parts[4]);
         return send(res, 404, { error: 'not found' }, { 'Cache-Control': 'no-store' });
       }

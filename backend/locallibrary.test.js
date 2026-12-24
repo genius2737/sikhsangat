@@ -36,6 +36,31 @@ test('the list: by ragi, the unsure ones last, and no folder or file path in it'
   assert.ok(!text.includes('secret-folder-name') && !text.includes('Deep') && !text.includes('.mp3'), 'no disk path is sent');
   assert.deepEqual(LL.view(LL.cleanFile(null)), { total: 0, unknown: LL.UNKNOWN, ragis: [] });
 });
+test('Nitnem and paath: by bani in the daily order, then reciter, the unsure ones last, no disk path, bad rows dropped', () => {
+  const root = path.resolve(os.tmpdir(), 'secret-paath-folder');
+  const row = (n, baniId, reciter, title) => ({ id: id(n), file: `Deep/Path/${n}.mp3`, baniId, reciter, title, bytes: 10 });
+  const idx = LL.cleanFile({ format: LL.FORMAT, root, items: [{ id: id(50), file: 'k/one.mp3', ragi: 'Bhai K Singh', title: 'Kirtan' }], paath: [
+    row(1, 31, 'Bhai Z Singh', 'Sukhmani'), row(2, 21, LL.UNKNOWN_RECITER, 'Rehras b'), row(3, 21, 'Bhai B Singh', 'Rehras a'), row(4, 2, 'Bhai B Singh', 'Japji b'), row(5, 2, 'Bhai B Singh', 'Japji a'),
+    row(6, 2, 'Bhai A Singh', 'Japji c'), row(7, 24, 'Bhai A Singh', 'Ardas'),
+    row(8, 5000, 'Bhai A Singh', 'a bani that does not exist'), row(9, 2, 'Bhai A Singh', ' '), { ...row(10, 2, 'Bhai A Singh', 'x'), file: '../out.mp3' }, { ...row(11, 2, 'Bhai A Singh', 'x'), id: id(50) },
+    { ...row(12, 2, 'Bhai A Singh', 'x'), file: 'a/x.exe' }, null, 'x', { ...row(13, 2, '', 'No name given') },
+  ] });
+  assert.equal(idx.paath.length, 8, 'only well-formed rows with a known bani');
+  assert.equal(idx.items.length, 1, 'the kirtan list is not touched');
+  const v = LL.paathView(idx);
+  assert.deepEqual(v.banis.map((b) => [b.baniId, b.name, b.count]), [[2, 'Japji Sahib', 4], [21, 'Rehras Sahib', 2], [24, 'Ardas', 1], [31, 'Sukhmani Sahib', 1]]);
+  assert.deepEqual(v.banis[0].reciters.map((g) => [g.name, g.count]), [['Bhai A Singh', 1], ['Bhai B Singh', 2], [LL.UNKNOWN_RECITER, 1]]);
+  assert.deepEqual(v.banis[0].reciters[1].items.map((x) => x.title), ['Japji a', 'Japji b']);
+  assert.deepEqual(v.banis[1].reciters.map((g) => g.name), ['Bhai B Singh', LL.UNKNOWN_RECITER]);
+  assert.equal(v.total, 8); assert.equal(v.unknown, LL.UNKNOWN_RECITER);
+  assert.equal(v.banis[0].reciters[0].items[0].audio, `/api/admin/local-library/audio/${id(6)}`);
+  const text = JSON.stringify(v);
+  assert.ok(!text.includes('secret-paath-folder') && !text.includes('Deep') && !text.includes('.mp3'), 'no disk path is sent');
+  assert.deepEqual(LL.paathView(LL.cleanFile(null)), { total: 0, unknown: LL.UNKNOWN_RECITER, banis: [] });
+  assert.deepEqual(LL.paathView(LL.cleanFile({ format: LL.FORMAT, root, items: [] })), { total: 0, unknown: LL.UNKNOWN_RECITER, banis: [] }, 'an older list with no Nitnem part');
+  assert.equal(LL.resolve(idx, id(50)), '', 'a kirtan id is not also a paath row');
+  for (const b of [2, 4, 6, 9, 10, 21, 23, 24]) assert.ok(LL.BANI_NAMES[b], 'every Nitnem bani has its name: ' + b);
+});
 test('the file: only inside the folder, even through a link out of it', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-ll-'));
   try {
@@ -66,6 +91,9 @@ async function serverTests() {
     { id: id(2), file: 'Bhai Qzx Private Singh/missing.mp3', ragi: 'Bhai Qzx Private Singh', title: 'Missing', bytes: 5 },
     { id: id(3), file: '../secret.mp3', ragi: 'Bhai Qzx Private Singh', title: 'Outside', bytes: 5 },
     { id: id(4), file: 'Bhai Qzx Private Singh/one.mp3', ragi: LL.UNKNOWN, title: 'Unsure', bytes: 5 },
+  ], paath: [
+    { id: id(20), file: 'Bhai Qzx Private Singh/one.mp3', baniId: 2, reciter: 'Bhai Qzx Private Singh', title: 'Qzx Japji', bytes: audio.length },
+    { id: id(21), file: '../secret.mp3', baniId: 2, reciter: 'Bhai Qzx Private Singh', title: 'Qzx Outside', bytes: 5 },
   ] }));
   const port = pickPort(6600, 90), base = `http://localhost:${port}`;
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-ll' }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -112,6 +140,20 @@ async function serverTests() {
     assert.equal((await get(A(3), { token: t })).status, 404, 'a path out of the folder was never listed');
     assert.equal((await get(A(9), { token: t })).status, 404, 'an id that is not listed');
     for (const bad of ['..%2F..%2Fsecret.mp3', '%2e%2e%2fsecret.mp3', '....', 'zzzzzzzzzzzzzzzz']) assert.ok([400, 404].includes((await get('/api/admin/local-library/audio/' + bad, { token: t })).status), bad);
+    // 4b. His Nitnem and paath: the owner only, by bani and reciter, no path, and the audio only for what is listed inside the folder.
+    assert.equal((await get('/api/admin/local-library/paath')).status, 401, 'the Nitnem list needs the owner');
+    r = await get('/api/admin/local-library/paath', { token: t });
+    assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
+    const pl = await r.json();
+    assert.deepEqual(pl.banis.map((b) => [b.baniId, b.name, b.count]), [[2, 'Japji Sahib', 1]], 'the row that points out of the folder is not listed: ' + JSON.stringify(pl));
+    assert.ok(!JSON.stringify(pl).includes('music-private-root') && !JSON.stringify(pl).includes('one.mp3'), 'no disk path in the Nitnem list');
+    assert.equal((await get('/api/admin/local-library/paath?t=' + t)).status, 401, 'the Nitnem list does not take the token in the address');
+    assert.equal((await get('/api/admin/local-library/paath/extra', { token: t })).status, 404);
+    r = await get(`/api/admin/local-library/audio/${id(20)}?t=${encodeURIComponent(t)}`);
+    assert.equal(r.status, 200); assert.deepEqual(Buffer.from(await r.arrayBuffer()), audio);
+    assert.equal((await get(`/api/admin/local-library/audio/${id(21)}`, { token: t })).status, 404, 'a Nitnem row that points out of the folder');
+    const pub2 = JSON.stringify([(await json('GET', '/api/content')).j, (await json('GET', '/api/bani_audio')).j]);
+    assert.ok(!/Qzx|local-library|music-private-root/.test(pub2), 'nothing of the Nitnem list is in a public answer');
     // 5. A token for another purpose does not matter: signing out everywhere ends it.
     assert.equal((await json('POST', '/api/admin/logout-all', {}, t)).s, 200);
     assert.equal((await get(A(1) + '?t=' + encodeURIComponent(t))).status, 401, 'after sign out everywhere');
@@ -121,6 +163,7 @@ async function serverTests() {
     assert.equal(cfg.feat_local_library, 'on');
     r = await json('PUT', '/api/admin/config', { ...cfg, feat_local_library: 'off' }, t2); assert.equal(r.s, 200, JSON.stringify(r.j));
     assert.equal((await get('/api/admin/local-library', { token: t2 })).status, 404, 'off: nothing is listed');
+    assert.equal((await get('/api/admin/local-library/paath', { token: t2 })).status, 404, 'off: no Nitnem list either');
     assert.equal((await get(A(1), { token: t2 })).status, 404, 'off: nothing is served');
   } catch (e) { console.error(logs.slice(-2000)); throw e; } finally { srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
 }
