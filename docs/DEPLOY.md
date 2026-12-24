@@ -258,6 +258,9 @@ Every page of the preview showed Cloudflare's error 1101 while about 17 pages we
 
 **Only possible, not proven**
 - That dropped or late answers from the backend, or a stopped backend, made the Worker throw. It would, if the Worker reads the answer as JSON or uses `fetch` with no `catch`.
+- That the preview was being rebuilt: `preview-refresher.ps1` stops and starts the backend, the web server and the tunnels every
+  8 hours (docs/PREVIEW-AUTO.md), and for that time the Worker has nothing behind it. `preview-refresh.log` on the PC says
+  whether that was at 10:32.
 - That a new version of the Worker was put up at that minute, or that it had an error of its own that has nothing to do with load.
 - Only the Worker's own log for that minute can settle it: Cloudflare dashboard > Workers > the Worker > Logs.
 
