@@ -24,6 +24,7 @@ import { beatMs } from '../logic';
 import {
   BELLOWS_WORDS, COUNT_IN, judge, nextTarget, pressKey, results, type Results, type Session, type Verdict,
 } from './engine';
+import { useHarmSay } from '../useSay';
 import { noteWord, sayTutor } from './say';
 import { allPassed, currentLevel, LEVELS, levelById, levelOpen, practiceRound, recordPractice, recordTry, startLevel, type Level } from './lessons';
 import { useTutorProgress } from './store';
@@ -59,32 +60,34 @@ function Off() {
 // ---------- the teacher guide (feat_harm_teacher): fixed rules in ./teacher.ts, nothing online ----------
 function TeacherCard({ hello, plan, s, onGo }: { hello: string | null; plan: Plan; s: number; onGo: () => void }) {
   const t = useTheme();
-  const body = { color: t.ink, fontSize: 16 * s, lineHeight: 24 * s };
+  const ct = useChrome();
+  const say = useHarmSay();
   return (
     <View style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginTop: 16, gap: 8 }}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * s, lineHeight: 27 * s }]}>Your teacher guide</Text>
-      {hello ? <Text style={[type.body, body]}>{hello}</Text> : null}
-      <Text style={[type.bodyStrong, body]}>Next: {plan.what}</Text>
-      <Text style={[type.body, body]}>Why: {plan.why}</Text>
+      <Tx accessibilityRole="header" v="heading" size={19 * s} color={t.ink}>{ct('Your teacher guide')}</Tx>
+      {hello ? <Tx v="body" size={16 * s} color={t.ink}>{say(hello)}</Tx> : null}
+      <Tx v="bodyStrong" size={16 * s} color={t.ink}>{ct('Next: {text}', { text: say(plan.what) })}</Tx>
+      <Tx v="body" size={16 * s} color={t.ink}>{ct('Why: {text}', { text: say(plan.why) })}</Tx>
       <View accessibilityRole="list" style={{ gap: 4 }}>
-        <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>How to practise</Text>
-        {plan.how.map((h, i) => <Text key={i} style={[type.body, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>{i + 1}. {h}</Text>)}
+        <Tx v="bodyStrong" size={15 * s} color={t.ink}>{ct('How to practise')}</Tx>
+        {plan.how.map((h, i) => <Tx key={i} v="body" size={15 * s} color={t.ink}>{`${i + 1}. ${say(h)}`}</Tx>)}
       </View>
-      <Button title={plan.title} tone="accent" icon={plan.practice ? 'barbell' : 'arrow-forward'} onPress={onGo} />
+      <Button title={say(plan.title)} tone="accent" icon={plan.practice ? 'barbell' : 'arrow-forward'} onPress={onGo} />
     </View>
   );
 }
 
 function FeedbackCard({ fb, s }: { fb: RoundFeedback; s: number }) {
   const t = useTheme();
-  const line = [type.body, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s }];
+  const ct = useChrome();
+  const say = useHarmSay();
   return (
     <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 14, gap: 6 }}>
-      <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, fontSize: 17 * s, lineHeight: 25 * s }]}>Your teacher guide: {fb.headline}</Text>
-      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>What went well</Text>
-      {fb.good.map((g, i) => <Text key={`g${i}`} style={line}>{g}</Text>)}
-      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>What to work on</Text>
-      {fb.work.map((w, i) => <Text key={`w${i}`} style={line}>{w}</Text>)}
+      <Tx accessibilityRole="header" v="bodyStrong" size={17 * s} color={t.ink}>{ct('Your teacher guide: {text}', { text: say(fb.headline) })}</Tx>
+      <Tx v="bodyStrong" size={15 * s} color={t.ink}>{ct('What went well')}</Tx>
+      {fb.good.map((g, i) => <Tx key={`g${i}`} v="body" size={15 * s} color={t.ink}>{say(g)}</Tx>)}
+      <Tx v="bodyStrong" size={15 * s} color={t.ink}>{ct('What to work on')}</Tx>
+      {fb.work.map((w, i) => <Tx key={`w${i}`} v="body" size={15 * s} color={t.ink}>{say(w)}</Tx>)}
     </View>
   );
 }
@@ -227,6 +230,7 @@ function Stat({ label, value, s }: { label: string; value: string; s: number }) 
 function Play({ level, practice }: { level: Level; practice: boolean }) {
   const t = useTheme();
   const ct = useChrome();
+  const say = useHarmSay();
   const lang = useChromeLang();
   const pct = (v: number | null) => (v == null ? ct('none yet') : `${v}%`);
   const rate = (v: number | null) => (v == null ? ct('none yet') : String(v));
@@ -337,8 +341,8 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
   // When the guide's button already goes to the next level, the plain Next button would only repeat it.
   const planIsNext = !!plan && !!nextLevel && !plan.practice && plan.level.id === nextLevel.id;
   const brief = !guide ? null
-    : practice ? (() => { const w = weakFor(progress, level); return w.length ? `Your teacher guide: this round is ${w.map((n) => n.name).join(', ')}, the notes your saved marks show you miss most.` : null; })()
-    : `Your teacher guide: ${levelReason(level, progress.best[level.id])}`;
+    : practice ? (() => { const w = weakFor(progress, level); return w.length ? say(`Your teacher guide: this round is ${w.map((n) => n.name).join(', ')}, the notes your saved marks show you miss most.`) : null; })()
+    : ct('Your teacher guide: {text}', { text: say(levelReason(level, progress.best[level.id])) });
 
   const panel = (
     <View style={{ gap: 12 }}>
@@ -413,8 +417,8 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
           {guide ? <FeedbackCard fb={out.fb} s={s} /> : null}
           {plan ? (
             <View style={{ gap: 6 }}>
-              <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Next step: {plan.what} {plan.why}</P>
-              <Button title={plan.title} tone="accent" icon={plan.practice ? 'barbell' : 'arrow-forward'} onPress={() => goPlan(plan)} />
+              <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Next step: {text}', { text: `${say(plan.what)} ${say(plan.why)}` })}</P>
+              <Button title={say(plan.title)} tone="accent" icon={plan.practice ? 'barbell' : 'arrow-forward'} onPress={() => goPlan(plan)} />
             </View>
           ) : null}
           {!out.practice && out.verdict?.passed && nextLevel && !planIsNext ? <Button title={ct('Next: level {n}, {title}', { n: nextLevel.n, title: ct(nextLevel.title) })} tone={plan ? 'ghost' : 'accent'} icon="arrow-forward" onPress={() => router.replace(playRoute(nextLevel.id) as never)} /> : null}

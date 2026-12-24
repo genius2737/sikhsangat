@@ -16,12 +16,14 @@ import { useRegroup } from '@/structure/tree';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { useChrome } from '@/chrome/useChrome';
 
 export default function Banis() {
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
   const { L } = useStrings();
+  const ct = useChrome();
   const regroup = useRegroup();
   const { folder, q } = useLocalSearchParams<{ folder?: string; q?: string }>();
   const { data, err, retry } = useLoad(() => getBaniList(), []);
@@ -32,7 +34,7 @@ export default function Banis() {
   const bani = (b: (typeof rows)[number]) => (
     <ListItem
       key={b.id}
-      label={b.gurmukhi || `Bani ${b.id}`}
+      label={b.gurmukhi || ct('Bani {n}', { n: b.id })}
       detail={[baniTitle(b.id, b.translit), (DEBUG && !hideDev) && b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
       onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
     />

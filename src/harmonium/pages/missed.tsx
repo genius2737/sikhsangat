@@ -5,6 +5,7 @@ import { Button, MIN_TOUCH, P, radius, type, typo, hasGurmukhi, useTheme } from 
 import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
+import { useHarmSay } from '@/harmonium/useSay';
 import { drillTargets, finishWords, harmoniumScore, missedList, missLabel, noteName } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, useMisses, usePulse } from '@/harmonium/coachUi';
 import { HarmoniumGate } from '@/harmonium/components';
@@ -25,6 +26,7 @@ const same = (a: number, b: number, anyOctave: boolean) => (anyOctave ? (((a - b
 
 function Missed() {
   const ct = useChrome();
+  const say = useHarmSay();
   const t = useTheme();
   const { x, f } = useFeel();
   const { state } = useHarmonium();
@@ -59,6 +61,7 @@ function Missed() {
 
   const lit = demo.now?.length ? demo.now : want != null && !dim ? [want] : [];
   // Line height follows the script of the words shown: at least 1.9 for Gurmukhi, 1.7 for Devanagari, 1.4 for English.
+  const scoreLine = say(harmoniumScore(round?.length ?? 0, coach.slips).words);
   const size = (n: number, text?: string) => ({ fontSize: big(x, n), lineHeight: big(x, Math.round(n * (hasGurmukhi(text) ? 1.9 : text && /[\u0900-\u097F]/.test(text) ? 1.7 : 1.4))) });
   return (
     <PlayingScreen title={ct('Practice what I missed')} lit={lit} onDown={onDown} onUp={sound.up}>
@@ -71,7 +74,7 @@ function Missed() {
             {list.notes.length ? (
               <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
                 <Text accessibilityRole="header" style={[typo('heading', ct('Notes'), big(x, 19)), { color: t.ink }]}>{ct('Notes')}</Text>
-                {list.notes.map((n) => <Text key={n.key} style={[type.bodyStrong, { color: t.ink, marginTop: 6 }, size(17)]}>{missLabel(n.key, n.count)}</Text>)}
+                {list.notes.map((n) => <Text key={n.key} style={[typo('bodyStrong', say(missLabel(n.key, n.count)), big(x, 17)), { color: t.ink, marginTop: 6 }]}>{say(missLabel(n.key, n.count))}</Text>)}
                 <View style={{ marginTop: 12 }}><Button title={ct('Practise these notes')} icon="barbell" tone="accent" onPress={start} /></View>
               </View>
             ) : null}
@@ -116,9 +119,9 @@ function Missed() {
         )
       ) : done ? (
         <View style={{ backgroundColor: t.mint, borderRadius: radius.card, padding: 16, marginTop: 12 }}>
-          <Text style={[type.heading, { color: t.ink }, size(21)]}>{finishWords(coach.slips)}</Text>
+          <Text style={[typo('heading', say(finishWords(coach.slips)), big(x, 21)), { color: t.ink }]}>{say(finishWords(coach.slips))}</Text>
           <Shabaash x={x} />
-          <P style={{ ...size(16), marginTop: 6 }}>{harmoniumScore(round?.length ?? 0, coach.slips).words}</P>
+          <P style={{ ...size(16, scoreLine), marginTop: 6 }}>{scoreLine}</P>
           <View style={{ gap: 10, marginTop: 12 }}>
             {list.notes.length ? <Button title={ct('Practise again')} icon="refresh" onPress={start} /> : null}
             <Button title={ct('Back to the list')} icon="list" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} />

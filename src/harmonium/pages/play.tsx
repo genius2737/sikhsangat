@@ -11,6 +11,7 @@ import { Bellows, DroneControls, HarmoniumGate, NotationView, TaalGuide } from '
 import { useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, swaraName, taalOf } from '@/harmonium/logic';
 import { alankarFingers, demoPlan, fingerFor, heardBpm } from '@/harmonium/guided';
+import { useHarmSay } from '@/harmonium/useSay';
 import { useGuided, useGuidedText } from '@/harmonium/guidedStore';
 import { FingerNote, FingerToggle, GuidedKeyOptions, SpeedControl } from '@/harmonium/GuidedUi';
 import { useShabads } from '@/harmonium/useShabads';
@@ -59,6 +60,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
   const steps = useMemo(() => stepsOf(piece.parsed.events), [piece]);
   const slowBpm = clampBpm(Math.round(piece.bpm * 0.75));
   const guided = useGuided(), tr = useGuidedText();
+  const say = useHarmSay();
   const gOn = guided.on, speed = guided.prefs.speed;
   const [mode, setMode] = useState<Mode>('wait');
   const after = useRef<'wait' | 'slow'>('wait'); // feat_harm_guided: what the learner does after the demo
@@ -187,11 +189,11 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
     : ct('The light shows the next key and waits for you.');
 
   return (
-    <PlayingScreen title={piece.title} lit={lit} onDown={onDown} onUp={sound.up} fingers={fingerMap}>
-      <Text style={[type.title, { color: t.ink, fontSize: 22 * Math.min(s, 1.3), lineHeight: 28 * Math.min(s, 1.3) }]}>{piece.title}</Text>
+    <PlayingScreen title={say(piece.title)} lit={lit} onDown={onDown} onUp={sound.up} fingers={fingerMap}>
+      <Text style={[typo('title', say(piece.title), 22 * Math.min(s, 1.3), 28 * Math.min(s, 1.3)), { color: t.ink }]}>{say(piece.title)}</Text>
       {piece.gur ? piece.gur.map((g, i) => <GText key={i} size={19 * Math.min(s, 1.3)}>{g}</GText>) : null}
       {piece.ang ? <Text style={[type.small, { color: look.sub, fontSize: 13 * s, marginTop: 2 }]}>{piece.ang.lo === piece.ang.hi ? tr('Ang {n}', { n: piece.ang.lo }) : tr('Angs {a} to {b}', { a: piece.ang.lo, b: piece.ang.hi })}</Text> : null}
-      {piece.about ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{piece.about}</P> : null}
+      {piece.about ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{say(piece.about)}</P> : null}
       <Text style={[typo('small', factsLine, 13 * s), { color: look.sub, marginBottom: 8 }]}>
         {factsLine}
       </Text>
@@ -215,7 +217,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
 
       {match.done ? (
         <View style={{ backgroundColor: passed ? t.mint : t.sand, borderRadius: radius.card, padding: 16, marginTop: 14 }}>
-          <Text style={[typo('heading', pieceMessage(x.age, match, steps), 18 * Math.min(s, 1.3)), { color: t.ink }]}>{pieceMessage(x.age, match, steps)}</Text>
+          <Text style={[typo('heading', say(pieceMessage(x.age, match, steps)), 18 * Math.min(s, 1.3)), { color: t.ink }]}>{say(pieceMessage(x.age, match, steps))}</Text>
           {match.timed ? <P style={{ fontSize: 15 * s }}>{ct('{a} of {b} notes near the beat.', { a: match.onTime, b: match.timed })}</P> : null}
           <View style={{ gap: 10, marginTop: 8 }}>
             <Button title={ct('Play again')} icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />

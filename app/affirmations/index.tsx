@@ -2,14 +2,16 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, IconChip, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, raised, space, type, useTheme, type IconName } from '@/ui';
+import { Button, IconChip, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, raised, space, type, typo, useTheme, type IconName } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { THEMES, countByTheme, type Source, type ThemeId } from '@/affirmations/logic';
 import { WORDS } from '@/affirmations/words';
 import { update, useAffirmations } from '@/affirmations/storage';
 import { AffOff, FirstNote } from '@/affirmations/components';
-import { S, THEME_TEXT } from '@/affirmations/strings';
+import { S as EN } from '@/affirmations/strings';
+import { useAffText } from '@/affirmations/useText';
+import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { useAffLayout } from '@/affirmations/layout';
 
 const ICONS: Record<ThemeId, IconName> = {
@@ -22,6 +24,9 @@ const startPlaying = (source: Source) => { update((s) => ({ ...s, source })); ro
 
 export default function Affirmations() {
   const t = useTheme();
+  const { S, THEME_TEXT } = useAffText();
+  const tr = useHeaderTitle();
+  const ct = useChrome();
   const { on } = useContent();
   const st = useAffirmations();
   const layout = useAffLayout();
@@ -33,9 +38,9 @@ export default function Affirmations() {
   ));
   return (
     <>
-      <Stack.Screen options={{ title: S.title }} />
+      <Stack.Screen options={{ title: tr(EN.title) }} />
       <Screen>
-        <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{S.subtitle}</Text>
+        <Text accessibilityRole="header" style={[typo('title', S.subtitle), { color: t.ink }]}>{S.subtitle}</Text>
         <P muted style={{ marginTop: 4, marginBottom: 12 }}>{S.intro}</P>
         {!ready ? <FirstNote /> : null}
 
@@ -56,8 +61,8 @@ export default function Affirmations() {
               >
                 {layout ? <IconChip icon={ICONS[th]} size={44} /> : <Icon name={ICONS[th]} size={24} color={t.icon} />}
                 <View style={{ flex: 1 }}>
-                  <Text style={[type.heading, { color: t.ink }]}>{THEME_TEXT[th].label}</Text>
-                  <Text style={[type.small, { color: t.sub }]}>{THEME_TEXT[th].detail}</Text>
+                  <Text style={[typo('heading', THEME_TEXT[th].label), { color: t.ink }]}>{THEME_TEXT[th].label}</Text>
+                  <Text style={[typo('small', THEME_TEXT[th].detail), { color: t.sub }]}>{THEME_TEXT[th].detail}</Text>
                 </View>
               </Pressable>
               <Pressable
@@ -67,8 +72,8 @@ export default function Affirmations() {
                 style={({ pressed }) => ({ minWidth: 96, minHeight: MIN_TOUCH, paddingLeft: 12, alignItems: 'flex-end', justifyContent: 'center', opacity: pressed ? 0.6 : 1,
                   ...(layout ? { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.line, marginVertical: space.md } : null) })}
               >
-                <Text style={[type.label, { color: t.ink }]}>{on('affirm_edit') ? S.openEdit : S.open}</Text>
-                <Text style={[type.small, { color: t.sub }]}>{S.lines(on("affirm_edit") && st.lists.find((l) => l.base === th) ? st.lists.find((l) => l.base === th)!.items.filter((i) => !i.off).length : COUNTS[th])}</Text>
+                <Text style={[typo('label', on('affirm_edit') ? S.openEdit : S.open), { color: t.ink }]}>{on('affirm_edit') ? S.openEdit : S.open}</Text>
+                <Text style={[typo('small', S.lines(on("affirm_edit") && st.lists.find((l) => l.base === th) ? st.lists.find((l) => l.base === th)!.items.filter((i) => !i.off).length : COUNTS[th])), { color: t.sub }]}>{S.lines(on("affirm_edit") && st.lists.find((l) => l.base === th) ? st.lists.find((l) => l.base === th)!.items.filter((i) => !i.off).length : COUNTS[th])}</Text>
               </Pressable>
             </View>
           ))}
@@ -87,7 +92,7 @@ export default function Affirmations() {
 
         <SectionTitle title={S.soundAndLook} />
         <ListGroup>
-          <ListItem icon="options" label={S.soundAndLook} detail={`${S.voice}, ${S.bgSound.toLowerCase()}, ${S.colours.toLowerCase()}, ${S.reminder.toLowerCase()}`} href="/affirmations/settings" />
+          <ListItem icon="options" label={S.soundAndLook} detail={ct('{voice}, background sound, colours, daily reminder', { voice: S.voice })} href="/affirmations/settings" />
         </ListGroup>
       </Screen>
     </>

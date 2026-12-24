@@ -4,7 +4,7 @@
 // limit and help line is the same as with the switch off; only where things sit changes.
 import React from 'react';
 import { Text, View } from 'react-native';
-import { SectionTitle, edge, radius, raised, space, type, useTheme } from '@/ui';
+import { SectionTitle, edge, radius, raised, space, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import type { colours } from './logic';
 
@@ -32,7 +32,7 @@ export function AffSection({ title, action, onAction, children }: { title: strin
 export function PlayerGroup({ label, ink, children }: { label: string; ink: Ink; children: React.ReactNode }) {
   return (
     <View style={{ marginTop: space.lg }}>
-      <Text accessibilityRole="header" style={[type.small, { color: ink.sub, textAlign: 'center', marginBottom: space.sm }]}>{label}</Text>
+      <Text accessibilityRole="header" style={[typo('small', label), { color: ink.sub, textAlign: 'center', marginBottom: space.sm }]}>{label}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: space.sm }}>{children}</View>
     </View>
   );

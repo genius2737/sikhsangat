@@ -296,9 +296,9 @@ test('the author\'s hourly limit is named as such, not as a lost connection or a
   assert.equal(L.ownerFailText(503, L.TEXT.deleteFailed), L.TEXT.deleteFailed);
   assert.ok(!/connection/.test(L.TEXT.mineLimited) && /later/.test(L.TEXT.mineLimited));
   const mine = read('app/kirat/mine.tsx'), post = read('app/kirat/post.tsx');
-  assert.ok(/ownerFailText\(r\.status, TEXT\.mineFailed\)/.test(mine) && /body=\{failText\}/.test(mine), 'My posts says when the limit is reached');
-  assert.ok(/ownerFailText\(r\.status, TEXT\.deleteFailed\)/.test(mine) && !/TEXT\.limited/.test(mine), 'a limited Delete is not called "a lot of posts sent"');
-  assert.ok(/ownerFailText\(r\.status, TEXT\.editFailed\)/.test(post) && /body=\{editFailText\}/.test(post) && /editId \? TEXT\.mineLimited : TEXT\.limited/.test(post), 'the form changing a post says when the limit is reached');
+  assert.ok(/ownerFailText\(r\.status, EN\.mineFailed\)/.test(mine) && /body=\{say\(failText\)\}/.test(mine), 'My posts says when the limit is reached');
+  assert.ok(/ownerFailText\(r\.status, EN\.deleteFailed\)/.test(mine) && !/(TEXT|EN)\.limited/.test(mine), 'a limited Delete is not called "a lot of posts sent"');
+  assert.ok(/ownerFailText\(r\.status, EN\.editFailed\)/.test(post) && /body=\{say\(editFailText\)\}/.test(post) && /editId \? EN\.mineLimited : EN\.limited/.test(post), 'the form changing a post says when the limit is reached');
 });
 
 test('an empty tab says there are no posts yet, whatever filter is chosen (critique M52)', () => {

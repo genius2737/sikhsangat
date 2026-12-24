@@ -6,7 +6,7 @@ import { learnSpace, type Experience, type Prompt } from './logic';
 import { useLook } from './hooks';
 import { mayVoice } from './sacred';
 import { decorative, pressedState } from '@/a11y';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 
 export type BubbleState = 'idle' | 'chosen' | 'right' | 'tried' | 'faded' | 'hint';
 
@@ -103,12 +103,14 @@ export function HearIt({ text, speech, x, label: given }: { text?: string; speec
 export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x: Experience; speech: { available: boolean; speak: (s: string) => void }; children?: React.ReactNode }) {
   const look = useLook(x);
   const { t } = look;
+  const say = useSaid('learn');
   const sp = learnSpace(x);
+  const text = say(prompt.text), english = prompt.english ? say(prompt.english) : '';
   return (
     <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: x.roomy ? 16 + sp.rowPad : 16, alignItems: 'center', gap: x.roomy ? 10 : 6, marginBottom: x.roomy ? 14 + sp.gap : 14 }}>
       {prompt.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 52 * x.textScale, lineHeight: GURMUKHI_LINE(52 * x.textScale), textAlign: 'center' }}>{prompt.gurmukhi}</Text> : null}
-      <Text accessibilityRole="header" style={[typo('heading', prompt.text, 18 * x.textScale, 26 * x.textScale * sp.line), { color: t.ink, textAlign: 'center' }]}>{prompt.text}</Text>
-      {prompt.english ? <Text style={[typo('body', prompt.english, 15 * x.textScale, 22 * x.textScale * sp.line), { color: look.sub, textAlign: 'center' }]}>{prompt.english}</Text> : null}
+      <Text accessibilityRole="header" style={[typo('heading', text, 18 * x.textScale, 26 * x.textScale * sp.line), { color: t.ink, textAlign: 'center' }]}>{text}</Text>
+      {english ? <Text style={[typo('body', english, 15 * x.textScale, 22 * x.textScale * sp.line), { color: look.sub, textAlign: 'center' }]}>{english}</Text> : null}
       <HearIt text={prompt.say} speech={speech} x={x} />
       {children}
     </View>

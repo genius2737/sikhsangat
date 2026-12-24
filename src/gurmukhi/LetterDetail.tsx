@@ -5,7 +5,7 @@ import { Icon } from '@/art/Icon';
 import { ArchCrown } from '@/art';
 import { LETTERS } from '@/data/gurmukhi';
 import { SpeakRow, Tutor } from './SoundParts';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import type { Sound } from './useSound';
 
 type Props = {
@@ -20,6 +20,7 @@ type Props = {
 export function LetterDetail({ index, learned, onToggleLearned, onChange, onClose, sound }: Props) {
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid('learn');
   const letter = index === null ? null : LETTERS[index];
   const known = letter ? learned.includes(letter.glyph) : false;
   const step = (d: number) => index !== null && onChange((index + d + LETTERS.length) % LETTERS.length);
@@ -40,8 +41,8 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
             <GText size={130}>{letter.glyph}</GText>
             <Text style={[type.display, { color: t.ink }]}>{letter.name}</Text>
             <P muted>{letter.roman}</P>
-            <P style={{ marginTop: 8, textAlign: 'center' }}>{ct('Sound: {sound}', { sound: letter.sound })}</P>
-            {letter.note ? <P muted style={{ marginTop: 4, textAlign: 'center' }}>{letter.note}</P> : null}
+            <P style={{ marginTop: 8, textAlign: 'center' }}>{ct('Sound: {sound}', { sound: say(letter.sound) })}</P>
+            {letter.note ? <P muted style={{ marginTop: 4, textAlign: 'center' }}>{say(letter.note)}</P> : null}
             {sound?.enabled ? <View style={{ marginTop: 10 }}><SpeakRow sound={sound} text={letter.glyph} name={letter.name} center /></View> : null}
           </View>
 

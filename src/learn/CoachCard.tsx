@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, fonts, GURMUKHI_LINE, P, radius, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { CoachNote, missedUnits, Unit } from './coach';
 import { useCoach } from './coachStore';
 import { COURSE } from '@/data/course';
@@ -17,13 +17,15 @@ type Speech = { available: boolean; speak: (s: string) => void };
 function BigUnit({ u, x, speech, label, small }: { u: Unit; x: Experience; speech: Speech; label: string; small?: boolean }) {
   const look = useLook(x);
   const ct = useChrome();
+  const say = useSaid('learn');
   const s = x.textScale * (small ? 0.7 : 1);
+  const sound = say(u.sound);
   return (
-    <View style={{ flex: 1, alignItems: 'center', gap: 2 }} accessible accessibilityLabel={`${label}: ${u.text}, ${u.name}. ${u.sound}${u.example ? '. ' + ct('As in {word}, {meaning}', { word: u.example.roman, meaning: u.example.meaning }) : ''}`}>
+    <View style={{ flex: 1, alignItems: 'center', gap: 2 }} accessible accessibilityLabel={`${label}: ${u.text}, ${u.name}. ${sound}${u.example ? '. ' + ct('As in {word}, {meaning}', { word: u.example.roman, meaning: u.example.meaning }) : ''}`}>
       <Text style={[typo('small', label), { color: look.sub }]}>{label}</Text>
       <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 64 * s, lineHeight: GURMUKHI_LINE(64 * s) }}>{u.text}</Text>
       {u.name ? <LText x={{ ...x, textScale: s }} bold center>{u.name}</LText> : null}
-      {u.sound ? <LText x={{ ...x, textScale: s }} muted center>{u.sound}</LText> : null}
+      {sound ? <LText x={{ ...x, textScale: s }} muted center>{sound}</LText> : null}
       {u.example ? (
         <>
           <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * s, lineHeight: GURMUKHI_LINE(28 * s), marginTop: 4 }}>{u.example.word}</Text>
@@ -41,20 +43,21 @@ export function CoachCard({ note, x, speech, shown, onShowMe }: { note: CoachNot
   const look = useLook(x);
   const { t } = look;
   const ct = useChrome();
+  const say = useSaid('learn');
   if (!note) return null;
   return (
     <View accessibilityLiveRegion="polite" style={{ marginTop: 12, backgroundColor: t.sand, borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, padding: 14, gap: 8 }}>
-      <LText x={x} bold>{note.why}</LText>
+      <LText x={x} bold>{say(note.why)}</LText>
       {note.tip ? <LText x={x}>{note.tip}</LText> : null}
-      <LText x={x}>{note.fix}</LText>
+      <LText x={x}>{say(note.fix)}</LText>
       {note.big ? (
         <View style={{ flexDirection: 'row', gap: 10, backgroundColor: t.card, borderRadius: radius.chip, padding: 10, marginTop: 4 }}>
           <BigUnit u={note.big} x={x} speech={speech} label={ct('Look for this')} />
           {note.picked ? <BigUnit u={note.picked} x={x} speech={speech} label={ct('You picked')} small /> : null}
         </View>
       ) : null}
-      {shown ? <LText x={x} bold>{note.show}</LText> : note.showMe && x.hints ? <GameButton title={ct('Show me')} icon="eye-outline" tone="accent" onPress={onShowMe} x={x} /> : null}
-      <LText x={x} muted>{note.cheer}</LText>
+      {shown ? <LText x={x} bold>{say(note.show)}</LText> : note.showMe && x.hints ? <GameButton title={ct('Show me')} icon="eye-outline" tone="accent" onPress={onShowMe} x={x} /> : null}
+      <LText x={x} muted>{say(note.cheer)}</LText>
       <CoachVoice note={note} />
     </View>
   );

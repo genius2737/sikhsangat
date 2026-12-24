@@ -269,10 +269,11 @@ export function activeFilters(o: { query: string; gender: GenderFilter; letter: 
 
 const line = (n: BabyName) => n.name + (n.gurmukhi ? ` (${n.gurmukhi})` : '') + (n.meaning ? `: ${n.meaning}` : '');
 
-export function shareText(n: BabyName): string {
-  return [line(n), n.pronunciation ? `Say it: ${n.pronunciation}` : '', 'Shared from Sangat Saathi'].filter(Boolean).join('\n');
+// `say` puts the app's own words in the app language (useSaid); a name and its meaning stay as they are.
+export function shareText(n: BabyName, say: (s: string) => string = (s) => s): string {
+  return [line(n), n.pronunciation ? say(`Say it: ${n.pronunciation}`) : '', say('Shared from Sangat Saathi')].filter(Boolean).join('\n');
 }
 
-export function shareShortlistText(list: BabyName[]): string {
-  return ['Our baby name shortlist', ...list.map((n) => `• ${line(n)}`), '', 'Shared from Sangat Saathi'].join('\n');
+export function shareShortlistText(list: BabyName[], say: (s: string) => string = (s) => s): string {
+  return [say('Our baby name shortlist'), ...list.map((n) => `• ${line(n)}`), '', say('Shared from Sangat Saathi')].join('\n');
 }

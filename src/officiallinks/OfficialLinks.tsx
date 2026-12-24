@@ -122,7 +122,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {heading ? <SectionTitle title={ct(heading)} /> : null}
       {intro ? <P muted>{ct(intro)}</P> : null}
       {sections.length > 1 && !q.trim() ? (
-        <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(x, counts[x] || 0), a11y: `${x} section, ${counts[x] || 0}` }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
+        <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(x, counts[x] || 0), a11y: ct('{name} section, {n}', { name: ct(x), n: counts[x] || 0 }) }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
       {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found && !recordings.searching ? found.length + recordings.total : null} searching={recordings.searching} /></View>

@@ -8,6 +8,7 @@ import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome, NotationView, SaPicker } from '@/harmonium/components';
 import { GLOSSARY, type CourseStep, type PartId } from '@/harmonium/course';
 import { finishWords, harmoniumScore } from '@/harmonium/coach';
+import { useHarmSay } from '@/harmonium/useSay';
 import { CoachLine, ListenToMe, Shabaash, useCoach, usePulse } from '@/harmonium/coachUi';
 import { useCourse, useFeel, useHarmonium, useInstrument } from '@/harmonium/hooks';
 import {
@@ -57,6 +58,7 @@ type Phase = 'learn' | 'try' | 'recap';
 
 function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const ct = useChrome();
+  const say = useHarmSay();
   const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const t = useTheme();
   const { state, stepDone } = useHarmonium();
@@ -182,8 +184,11 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const want = phase === 'try' ? targets[tutor.i] : undefined;
   const lit = demo.now?.length ? demo.now : typeof want === 'number' && !dim ? [want] : [];
   const keysStep = step.tryIt.kind === 'keys';
-  const doneLine = keysStep ? finishWords(tutor.slips) : tutor.slips === 0 ? ct('Well done!') : ct('Well done, you got there.');
+  const doneLine = keysStep ? say(finishWords(tutor.slips)) : tutor.slips === 0 ? ct('Well done!') : ct('Well done, you got there.');
   const stepLine = ct('Step {n} of {total} · {chapter}', { n, total: COURSE.length, chapter: `${chapterName(step.chapter, hideDev)} ${chapter?.title ?? ''}` });
+  const scoreLine = say(harmoniumScore(targets.length, tutor.slips).words);
+  const hintLine = tutor.hint ? say(tutor.hint) : '';
+  const holdLine = holdHint ? say(holdHint) : '';
   const triedLine = ct('{a} of {b} played. The glowing key on the keyboard below is next.', { a: tutor.i, b: targets.length });
   const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : backOr('/harmonium'));
 
@@ -235,15 +240,15 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 19), lineHeight: big(x, 27), marginTop: 4 }]}>{step.doing}</Text>
           {keysStep ? <View style={{ marginTop: 10 }}><NotationView events={parseSargam(step.tryIt.kind === 'keys' ? step.tryIt.notation : '').events} at={tutor.i} x={x} /></View> : null}
           {cs.length && step.tryIt.kind === 'keys' && step.tryIt.count && cs[tutor.i] ? (
-            <Text style={[type.title, { color: t.ink, fontSize: big(x, 26), marginTop: 10 }]}>{countLabel(cs[tutor.i])}</Text>
+            <Text style={[typo('title', say(countLabel(cs[tutor.i])), big(x, 26)), { color: t.ink, marginTop: 10 }]}>{say(countLabel(cs[tutor.i]))}</Text>
           ) : null}
           {step.tryIt.kind === 'checks' ? <View style={{ marginTop: 10 }}><CheckList checks={step.tryIt.checks} at={tutor.i} onTap={(i) => hit(`check-${i}`)} x={x} /></View> : null}
           {step.tryIt.kind === 'pump' ? <View style={{ marginTop: 10 }}><PumpPad count={tutor.i} total={targets.length} onStroke={() => hit('stroke')} x={x} /></View> : null}
           {step.tryIt.kind === 'taal' ? <View style={{ marginTop: 10 }}><TaalPad beats={targets as ('clap' | 'wave' | 'tap')[]} at={tutor.i} perCycle={targets.length / Math.max(1, step.tryIt.cycles)} onBeat={onBeat} x={x} /></View> : null}
           {keysStep ? <Text style={[typo('small', triedLine, big(x, 15)), { color: t.sub, marginTop: 8 }]}>{triedLine}</Text> : null}
-          {keysStep && holdHint ? <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8 }]}>{holdHint}</Text> : null}
+          {keysStep && holdHint ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', holdLine, big(x, 17), big(x, 24)), { color: t.ink, marginTop: 8 }]}>{holdLine}</Text> : null}
           {keysStep ? <CoachLine say={coach.say} showMe={!!coach.help?.showMe || showing} onShowMe={showMe} showing={showing} x={x} />
-            : <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8, minHeight: big(x, 24) }]}>{tutor.hint ?? ''}</Text>}
+            : <Text accessibilityLiveRegion="polite" style={[typo('body', hintLine, big(x, 17), big(x, 24)), { color: t.ink, marginTop: 8, minHeight: big(x, 24) }]}>{hintLine}</Text>}
         </View>
       ) : null}
       {phase === 'try' && keysStep && typeof want === 'number' ? (
@@ -254,7 +259,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
         <View style={{ backgroundColor: t.mint, borderRadius: radius.card, padding: 16, marginTop: 14 }}>
           <Text style={[typo('heading', doneLine, big(x, 22)), { color: t.ink }]}>{doneLine}</Text>
           {keysStep ? <Shabaash x={x} /> : null}
-          {keysStep ? <Text style={[type.body, { color: t.ink, fontSize: big(x, 16), lineHeight: big(x, 23), marginTop: 6 }]}>{harmoniumScore(targets.length, tutor.slips).words}</Text> : null}
+          {keysStep ? <Text style={[typo('body', scoreLine, big(x, 16), big(x, 23)), { color: t.ink, marginTop: 6 }]}>{scoreLine}</Text> : null}
           <Text style={[type.body, { color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 26), marginTop: 6 }]}>{step.recap}</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
             {next ? <Button title={ct('Next: step {n}, {title}', { n: n + 1, title: next.title })} icon="arrow-forward" onPress={() => go(next)} /> : <Button title={ct('All steps done: back to Start here')} icon="checkmark" onPress={() => backOr('/harmonium')} />}

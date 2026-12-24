@@ -196,7 +196,7 @@ test('the screen shows the player for a station it plays, and the embed card', (
 test('a station player that did not load offers Try again, which loads it afresh', () => {
   const src = read('../listen/EmbedCard.tsx');
   assert.match(PLAY_TEXT.embedFailed, /try again/i);
-  assert.match(src, /<Button title="Try again"[^>]*onPress=\{\(\) => \{ setFailed\(false\); setTries\(\(n\) => n \+ 1\); \}\}/);
+  assert.match(src, /<Button title=\{ct\('Try again'\)\}[^>]*onPress=\{\(\) => \{ setFailed\(false\); setTries\(\(n\) => n \+ 1\); \}\}/);
   assert.match(src, /<OfficialEmbed key=\{tries\}/, 'a new try is a new frame');
 });
 test('rows set to the in-app player, or with no kind, are not Radio screen rows', () => {

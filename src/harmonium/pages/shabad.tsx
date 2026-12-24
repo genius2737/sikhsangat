@@ -15,6 +15,7 @@ import { HarmoniumGate, NotationView } from '@/harmonium/components';
 import { useFeel, useHarmonium } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
 import { useClip } from '@/harmonium/clip';
+import { useHarmSay } from '@/harmonium/useSay';
 import { checkNote, linePieceId, shabadPiece, wholePieceId, type ShabadLesson } from '@/harmonium/shabads';
 import { parseSargam, SA_OPTIONS } from '@/harmonium/logic';
 import { HarmoniumButton } from '@/learn/wayOn';
@@ -41,6 +42,7 @@ function Shabad() {
 
 function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
   const ct = useChrome();
+  const say = useHarmSay();
   const t = useTheme();
   const { state, settings } = useHarmonium();
   const { x } = useFeel();
@@ -61,7 +63,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
 
       <View style={{ backgroundColor: l.checked ? t.mint : t.sand, borderRadius: radius.card, padding: 14, marginTop: 12, flexDirection: 'row', gap: 10 }}>
         <Icon name={l.checked ? 'checkmark-circle' : 'information-circle'} size={22} color={t.ink} />
-        <P style={{ flex: 1, fontSize: 15 * s, lineHeight: 22 * s }}>{checkNote(l)}</P>
+        <P style={{ flex: 1, fontSize: 15 * s, lineHeight: 22 * s }}>{say(checkNote(l))}</P>
       </View>
 
       <LHeading x={x}>Sa</LHeading>

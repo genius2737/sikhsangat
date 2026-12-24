@@ -96,7 +96,7 @@ export function scanEnglishInScreens() {
       const raw = lines[line - 1] || '';
       if (/^\s*\/\//.test(raw)) return;
       // Already routed through a translator on this line.
-      if (/\b(?:ct|at|rt|t|tr|chromeText)\(\s*['"`]/.test(raw) && raw.includes(s.slice(0, 12))) return;
+      if (/\b(?:ct|at|rt|t|tr|say|said|chromeText)\(\s*['"`]/.test(raw) && raw.includes(s.slice(0, 12))) return;
       const k = line + '|' + s;
       if (seen.has(k)) return; seen.add(k);
       out.push({ file: r, line, kind, text: s });

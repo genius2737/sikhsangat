@@ -328,7 +328,7 @@ test('preferences: off, the app language, normal speed and no Auto-read by defau
   assert.match(read('./store.ts'), /saved\.lang \?\? voiceLangFor\(app\)/);
   // L14: the Voice Tutor page's own bar has no Settings button, since that opens the page it is on.
   assert.match(read('../../app/voice.tsx'), /<VoiceBar voice=\{sample\} onSettings \/>/);
-  assert.match(read('./components.tsx'), /\{onSettings \? null : <Pill label="Settings"/);
+  assert.match(read('./components.tsx'), /\{onSettings \? null : <Pill label=\{ct\('Settings'\)\}/);
   assert.ok(rateOf('slow') < rateOf('normal') && rateOf('normal') <= 1);
 });
 

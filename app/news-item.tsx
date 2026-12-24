@@ -7,14 +7,16 @@ import { Button, Screen, useTheme } from '@/ui';
 import { EmptyOffline, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { TEXT as T, parseNews, type Item } from '@/news/logic';
+import { TEXT, parseNews, type Item } from '@/news/logic';
 import { StoryCard } from '@/news/StoryCard';
 import { FavButton } from '@/favourites/FavSheet';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
+import { useChrome, useHeaderTitle, useWords } from '@/chrome/useChrome';
 
 export default function NewsItem() {
+  const T = useWords(TEXT), ct = useChrome(), tr = useHeaderTitle();
   const { on } = useContent();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [item, setItem] = useState<Item | null | 'loading' | 'failed'>('loading');
@@ -34,14 +36,14 @@ export default function NewsItem() {
   }, [id, on, attempt]);
   return (
     <Screen>
-      <Stack.Screen options={{ title: T.title, headerRight: () => (item && typeof item === 'object' ? <FavButton item={{ key: `news:${item.id}`, title: item.title }} /> : null) }} />
-      {item === 'loading' ? <StateNote kind="loading" body="Loading…" />
+      <Stack.Screen options={{ title: tr(TEXT.title), headerRight: () => (item && typeof item === 'object' ? <FavButton item={{ key: `news:${item.id}`, title: item.title }} /> : null) }} />
+      {item === 'loading' ? <StateNote kind="loading" body={ct('Loading…')} />
         : item === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={T.failed} action={T.retry} onAction={() => setAttempt((n) => n + 1)} />
         : !item ? <StateNote art={EmptySearch} body={T.ownGone}><HomeButton /></StateNote>
         : (
           <View style={{ gap: 12 }}>
             <StoryCard title={item.title} text={item.text} paper={item.sourceName} published={item.published} />
-            {item.link && !isDeadHere(item.link) ? <Button title="Open the link (shown here)" icon="link-outline" tone="ghost" onPress={() => openLink(item.link, { title: item.title })} /> : null}
+            {item.link && !isDeadHere(item.link) ? <Button title={ct('Open the link (shown here)')} icon="link-outline" tone="ghost" onPress={() => openLink(item.link, { title: item.title })} /> : null}
           </View>
         )}
     </Screen>

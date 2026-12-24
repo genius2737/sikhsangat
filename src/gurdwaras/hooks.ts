@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { shareWords } from '@/share';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, osmUrl, shareText, shownName, toSaved } from './logic';
+import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, type Tr, osmUrl, shareText, shownName, toSaved } from './logic';
 import { openLink } from '@/links/open';
 
 // The last results, for offline viewing. Holds Gurdwara names, distances and coordinates only, never the search origin.
@@ -62,4 +62,4 @@ export function openMap(p: Place) {
   openLink(osmUrl(p), { title: shownName(p.name), source: 'OpenStreetMap' });
 }
 
-export const sharePlace = (p: Place) => { shareWords({ title: shownName(p.name), message: shareText(p) }); };
+export const sharePlace = (p: Place, tr?: Tr) => { shareWords({ title: shownName(p.name), message: shareText(p, tr) }); };

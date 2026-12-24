@@ -356,4 +356,13 @@ await test('the location notice names every server the rounded location can go t
   for (const u of OVERPASS) assert.ok(LOCATION_NOTICE.includes(new URL(u).host), u);
   assert.match(LOCATION_NOTICE, /not saved/);
 });
+await test('the timings in the app language: only the words we write are turned, a line of the map stays (H22)', async () => {
+  const { hoursIn } = await import('./logic.ts');
+  const { chromeText } = await import('../chrome/strings.ts');
+  const pa = (en, v) => chromeText('pa', en, v);
+  assert.equal(hoursIn('Mo-Fr 09:00-17:00; Sa,Su off', pa), 'ਸੋਮ ਤੋਂ ਸ਼ੁੱਕਰ: 09:00 ਤੋਂ 17:00; ਸ਼ਨੀ, ਐਤ: ਬੰਦ');
+  assert.equal(hoursIn('Mo-Su 4:30-12:00, 16:00-21:30', pa), 'ਹਰ ਰੋਜ਼: 04:30 ਤੋਂ 12:00 ਅਤੇ 16:00 ਤੋਂ 21:30');
+  assert.equal(hoursIn('sunrise-sunset', pa), 'sunrise-sunset');
+  assert.equal(hoursIn('Mo-Fr 09:00-17:00', (en, v) => chromeText('en', en, v)), readableHours('Mo-Fr 09:00-17:00'));
+});
 console.log(`\n${n} passed`);

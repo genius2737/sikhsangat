@@ -3,7 +3,7 @@ import { ScrollTop } from '@/scrollTop';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, P, typo } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourseData, useCourseExperience, useExperience, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
@@ -47,6 +47,8 @@ function Missed() {
   const left = ready ? missedUnits(state, known).length : 0;
   const s = x.textScale;
   const ct = useChrome();
+  const say = useSaid('learn');
+  const introLine = say(practiceIntro(questions.length));
   const undo = useUndo(ct('Undo')); // the list is cleared at one tap
   const keptLine = ct('The list is kept on this phone unless you save online.');
 
@@ -56,8 +58,7 @@ function Missed() {
       <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12, gap: 12 }}>
         <LText x={x} muted center>{ct('Practice what I missed')}</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{right} / {results.length}</Text>
-        {/* The coach's cheer (src/learn/coach.ts) is lesson text and stays as it is. */}
-        <LText x={x} center bold>{left ? `${cheer(x.age, right)} ${left === 1 ? ct('One is still on your list.') : ct('{n} are still on your list.', { n: left })}` : ct('Your list is clear. Well done!')}</LText>
+        <LText x={x} center bold>{left ? `${say(cheer(x.age, right))} ${left === 1 ? ct('One is still on your list.') : ct('{n} are still on your list.', { n: left })}` : ct('Your list is clear. Well done!')}</LText>
         {left ? <Button title={ct('Practise again')} icon="refresh" onPress={() => setRound((r) => r + 1)} /> : null}
         <Button title={ct('Back')} tone="ghost" onPress={() => backOr('/learn')} />
       </View>
@@ -70,12 +71,12 @@ function Missed() {
       {!ready ? null : (
         <>
           {questions.length ? null : <LearnPhatti style={{ maxWidth: 200, alignSelf: 'center' }} />}
-          <P style={{ fontSize: 16 * s, lineHeight: 24 * s, textAlign: questions.length ? 'left' : 'center' }}>{practiceIntro(questions.length)}</P>
+          <P style={{ ...typo('body', introLine, 16 * s, 24 * s), textAlign: questions.length ? 'left' : 'center' }}>{introLine}</P>
           {questions.length ? (
             <ScrollTop.Provider value={toTop}>
             <Round
               key={round}
-              name="Practice what I missed"
+              name={ct('Practice what I missed')}
               questions={questions}
               x={x}
               speech={speech}

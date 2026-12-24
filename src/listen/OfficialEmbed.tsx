@@ -12,9 +12,11 @@ import { embedMayLoad, isAllowedEmbed, isMapEmbed } from '@/links/embed';
 import { radius } from '@/theme';
 import { useTheme } from '@/ui';
 import { useNoWayOut } from '@/links/noWayOut';
+import { useChrome } from '@/chrome/useChrome';
 export const EMBED_HEIGHT = 170;
 
 export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number /* web only (OfficialEmbed.web.tsx) */ }) {
+  const ct = useChrome();
   const noWayOut = useNoWayOut();
   const th = useTheme(); // the frame behind the player while it loads: the card colour, so dark mode has no white flash
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
@@ -41,7 +43,7 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
         domStorageEnabled
         cacheEnabled={false}
         incognito
-        accessibilityLabel={label || `${title}: official player`}
+        accessibilityLabel={label || ct('{title}: official player', { title })}
         style={{ flex: 1 }}
       />
     </View>

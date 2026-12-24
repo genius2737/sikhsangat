@@ -49,7 +49,7 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
       {visit ? <Text style={[typo('body', visit), { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}
       <Row style={{ flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         <Btn icon="map-outline" label={ct('Map')} a11y={ct('{name} on the map, inside the app', { name })} onPress={() => openMap(p)} />
-        <Btn icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name })} onPress={() => sharePlace(p)} />
+        <Btn icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name })} onPress={() => sharePlace(p, ct)} />
         {kind === 'followed'
           ? <Btn icon="bookmark-filled" label={ct('Unfollow')} a11y={ct('Unfollow {name}', { name })} onPress={() => mine.unfollow(m.id)} />
           : <Btn icon="close" label={ct('Unmark visited')} a11y={ct('Unmark {name} as visited', { name })} onPress={() => mine.unmarkVisited(m.id)} />}

@@ -9,9 +9,11 @@ import { isSoundCloudFrame, isSoundPlayerAddress, playerBaseUrl, readSoundMessag
 
 import { radius } from '@/theme';
 import { useNoWayOut } from '@/links/noWayOut';
+import { useChrome } from '@/chrome/useChrome';
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier;
 
 export default function SoundPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: SoundReport) => void }) {
+  const ct = useChrome();
   const noWayOut = useNoWayOut();
   const source = useMemo(() => ({ html: soundcloudHtml(), baseUrl: playerBaseUrl(APP_ID) }), []);
   const base = source.baseUrl;
@@ -46,7 +48,7 @@ export default function SoundPlayer({ onReport, volume = 100 }: { volume?: numbe
         domStorageEnabled
         cacheEnabled={false}
         incognito
-        accessibilityLabel={`${TEXT.title}: SoundCloud player`}
+        accessibilityLabel={ct('{title}: SoundCloud player', { title: ct(TEXT.title) })}
         style={{ flex: 1 }}
       />
     </View>

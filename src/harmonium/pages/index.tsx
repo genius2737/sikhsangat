@@ -32,7 +32,7 @@ export default function HarmoniumHome() {
 function Home() {
   const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const t = useTheme();
-  const h = useHarmText(); // the words in the app language while feat_harm_home and feat_chrome_i18n are on; English otherwise
+  const h = useHarmText(); // the words in the app language while feat_chrome_i18n is on; English otherwise
   const learn = useLearn();
   const { state, ready, reset } = useHarmonium();
   const { course: COURSE, chapters: CHAPTERS, more } = useCourse();

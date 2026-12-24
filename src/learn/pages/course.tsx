@@ -37,8 +37,8 @@ function Course() {
   const done = steps.filter((st) => course.passed.includes(st.id)).length;
   const allDone = done === steps.length;
   // Words made once, so typo() can give each the face and line height of the script it comes out in.
-  // A step's own title and summary come from the course (src/data/course.ts) and are not changed here.
-  const headline = allDone ? ct('You have finished every step') : ct('Step {n} of {total}: {title}', { n: now + 1, total: steps.length, title: steps[now].title });
+  // A step's title and summary are the course's (src/data/course.ts); the pages inside a step stay as they are written.
+  const headline = allDone ? ct('You have finished every step') : ct('Step {n} of {total}: {title}', { n: now + 1, total: steps.length, title: ct(steps[now].title) });
   const intro = allDone ? ct('You can read the Mool Mantar. Go back to any step to read it again, or play the games.') : ct('Short steps. Follow them in order, or open any step you like, the Mool Mantar too. Most end with a quick check and a game. Your progress is saved on this phone.');
   const passedLine = ct('{passed} of {total} steps passed', { passed: done, total: steps.length });
   const reviewWord = ct('Time to review');
@@ -72,23 +72,24 @@ function Course() {
           const heading = i === 0 || PART[steps[i - 1].kind] !== PART[st.kind] ? PART[st.kind] : null;
           const last = i === steps.length - 1 || PART[steps[i + 1].kind] !== PART[st.kind];
           const current = i === now && !allDone;
+          const title = ct(st.title), summary = ct(st.summary);
           return (
             <View key={st.id}>
               {heading ? <LHeading x={x}>{ct(heading)}</LHeading> : null}
               <PathStep
                 x={x}
                 n={i + 1}
-                title={`${i + 1}. ${st.title}`}
+                title={`${i + 1}. ${title}`}
                 done={passed}
                 open
                 current={current}
                 first={!!heading}
                 last={last}
                 onPress={() => router.push(`/learn/step?n=${i}`)}
-                label={`${ct('Step {n}, {title}.', { n: i + 1, title: st.title })} ${passed ? ct('Passed.') : ct('Open.')} ${st.summary}`}
+                label={`${ct('Step {n}, {title}.', { n: i + 1, title })} ${passed ? ct('Passed.') : ct('Open.')} ${summary}`}
               >
                 {st.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 18 * s, lineHeight: GURMUKHI_LINE(18 * s) }}>{st.gurmukhi}</Text> : null}
-                <Text style={[typo('small', st.summary, 14 * s, 20 * s), { color: look.sub }]}>{st.summary}</Text>
+                <Text style={[typo('small', summary, 14 * s, 20 * s), { color: look.sub }]}>{summary}</Text>
               </PathStep>
             </View>
           );

@@ -4,15 +4,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { TextBox } from '@/keyboard/Keyboard';
-import { ListGroup, MIN_TOUCH, radius, SectionTitle, type, useTheme } from '@/ui';
+import { ListGroup, MIN_TOUCH, radius, SectionTitle, type, typo, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { plainFileTitle } from '@/devnotes/logic';
-import { cleanLocal, clock, filterLocal, listenItem, LOCAL_TEXT as L, type LocalTrack } from './local';
+import { useWords } from '@/chrome/useChrome';
+import { cleanLocal, clock, filterLocal, listenItem, LOCAL_TEXT, type LocalTrack } from './local';
 
 export function LocalRecordings() {
   const t = useTheme();
+  const L = useWords(LOCAL_TEXT);
   const { on, online } = useContent();
   const { item, phase, playList, toggle } = useListen();
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -36,7 +38,7 @@ export function LocalRecordings() {
   if (!enabled) return null;
   if (state === 'ready' && !tracks.length) return null; // nothing approved: the screen is exactly as before
   const failed = item?.kind === 'amritvela' && phase === 'error';
-  const note = (s: string, live = false) => <Text accessibilityLiveRegion={live ? 'polite' : undefined} style={[type.small, { color: t.sub, marginTop: 6 }]}>{s}</Text>;
+  const note = (s: string, live = false) => <Text accessibilityLiveRegion={live ? 'polite' : undefined} style={[typo('small', s), { color: t.sub, marginTop: 6 }]}>{s}</Text>;
   return (
     <View>
       <SectionTitle title={L.heading} />
@@ -69,7 +71,7 @@ export function LocalRecordings() {
           </ListGroup>
           {q && !shown.length ? note(L.none, true) : null}
           {failed ? note(L.failed, true) : null}
-          <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{L.credit}</Text>
+          <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 8 }]}>{L.credit}</Text>
           <Text style={[type.small, { color: t.sub }]}>{L.creditPa}</Text>
           <Text style={[type.small, { color: t.sub }]}>{L.creditHi}</Text>
         </>
