@@ -8,7 +8,10 @@ import events from './data/seed/events.json';
 import radio from './data/seed/radio.json';
 import kirtan from './data/seed/kirtan.json';
 import { mergeContent, needsStarter } from './contentMerge';
-import { firstWaitMs, lazy } from './offline/lazy';
+import { firstWaitMs, isHome, lazy } from './offline/lazy';
+import { phoneLang } from './onboarding/logic';
+import { phoneLanguages } from './onboarding/phoneLang';
+import type { Word } from './page/waitRules';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
 export const API_URL = apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
@@ -166,16 +169,20 @@ const withStarter = (): Promise<Content> => starter.get().then((s) => ({ ...BUND
 const read = async (raw: unknown): Promise<Content> => mergeContent(needsStarter(raw, SENT) ? await withStarter() : BUNDLED, raw);
 const CACHE_KEY = 'sangat-saathi:content:v1';
 
-type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean };
-const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online: false, on: () => true });
+// `word`: whether what is switched on is known yet; `lists`: whether the starter lists are read in (src/page/waitRules.ts).
+type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean; word: Word; lists: Word };
+const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online: false, on: () => true, word: 'in', lists: 'in' });
 
 export function ContentProvider({ children }: { children: React.ReactNode }) {
   const [content, setContent] = useState<Content>(BUNDLED);
   const [online, setOnline] = useState(false);
-  // Until the switches are known (the saved copy, or the first answer) nothing is drawn: the bundled defaults have most
-  // features off, so a first visit by a link said 'not switched on' and then changed its mind. The first ask has one
-  // 8 s limit for the answer and its body together (fetchJsonWithin); Home waits 2 s of it at most (L12, firstWaitMs).
+  // Nothing is drawn until the saved copy is read or, without one, the first answer or 1 to 2 seconds of waiting for it
+  // (firstWaitMs). The bundled defaults have many features off, so a page that needs a switch still waits for the answer
+  // inside the app (`word`, src/page/FirstWait.tsx): it never says 'not switched on' and then changes its mind. The ask has
+  // one 8 s limit for the answer and its body together (fetchJsonWithin).
   const [known, setKnown] = useState(false);
+  const [word, setWord] = useState<Word>(API_URL ? 'asking' : 'in');
+  const [lists, setLists] = useState<Word>('asking');
   const answered = useRef(false); // the server has answered since the app was opened
   const failed = useRef(0);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -195,12 +202,15 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       if (!asks.isLatest(me)) return;
       answered.current = true;
       setContent(next);
+      setWord('in');
+      setLists('in');
       setOnline(true);
       failed.current = 0;
       clearTimeout(retry.current);
       AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
     } catch {
       if (!asks.isLatest(me)) return;
+      setWord((w) => (w === 'in' ? w : 'none'));
       setOnline(false);
       clearTimeout(retry.current);
       const wait = retryDelay(failed.current);
@@ -213,18 +223,19 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       const saved = await AsyncStorage.getItem(CACHE_KEY).then((s) => (s ? read(JSON.parse(s)) : null)).catch(() => null);
       if (!live) return;
-      if (saved) { setContent(saved); setKnown(true); }
+      if (saved) { setContent(saved); setWord('in'); setLists('in'); setKnown(true); }
       const ask = refresh();
       if (saved) return;
       // A first opening: the server's answer, or after the wait the starter content, which the answer then replaces.
       const path = typeof window !== 'undefined' ? window.location?.pathname : null;
       let timer: ReturnType<typeof setTimeout> | undefined;
-      if (API_URL) await Promise.race([ask, new Promise((r) => { timer = setTimeout(r, firstWaitMs(path, CONTENT_TIMEOUT_MS)); })]);
+      if (API_URL) await Promise.race([ask, new Promise((r) => { timer = setTimeout(r, firstWaitMs(path, CONTENT_TIMEOUT_MS, phoneLang(phoneLanguages()) !== 'en')); })]);
       clearTimeout(timer);
       if (!answered.current) {
-        // On a phone the starter lists are there at once; the website draws after half a second even if they are still coming.
-        const own = withStarter().then((c) => { if (live && !answered.current) setContent(c); });
-        await Promise.race([own, new Promise((r) => { timer = setTimeout(r, 500); })]);
+        // On a phone the starter lists are there at once; Home on the website draws after half a second even if they are
+        // still coming. A page that needs them waits for them itself (src/page/FirstWait.tsx), so no other page is kept.
+        const own = withStarter().then((c) => { if (live && !answered.current) { setContent(c); setLists((l) => (l === 'in' || starter.now() ? 'in' : 'none')); } });
+        if (isHome(path)) await Promise.race([own, new Promise((r) => { timer = setTimeout(r, 500); })]);
         clearTimeout(timer);
       }
       if (live) setKnown(true);
@@ -238,7 +249,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const on = useCallback((f: string) => ALWAYS_ON.includes(`feat_${f}`) || (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
-  const value = useMemo(() => ({ content, refresh, online, on }), [content, refresh, online, on]);
+  const value = useMemo(() => ({ content, refresh, online, on, word, lists }), [content, refresh, online, on, word, lists]);
   return <C.Provider value={value}>{known ? children : null}</C.Provider>;
 }
 export const useContent = () => useContext(C);

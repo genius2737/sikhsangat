@@ -1,0 +1,37 @@
+// Around every screen of the root stack (app/_layout.tsx screenLayout): a page opened by its own address, on a first opening
+// with a slow server, no longer keeps the splash up. It draws at once when it can, and otherwise waits here, inside the app,
+// with its name and Back in the top bar (the rules: ./waitRules.ts). With a saved copy of the settings nothing waits.
+import React, { useEffect, useState } from 'react';
+import { Stack } from 'expo-router';
+import { Screen } from '@/ui';
+import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
+import { SAY_LOADING_MS } from './LazyPage';
+import { StateNote } from './parts';
+import { HomeButton } from './WayOn';
+import { firstView, ruleOf } from './waitRules';
+
+export function FirstWait({ route, children }: { route: string; children: React.ReactNode }) {
+  const { on, word, lists } = useContent();
+  const rule = ruleOf(route);
+  const view = firstView(rule, { word, lists, on });
+  if (view === 'draw') return <>{children}</>;
+  return <Waiting title={rule?.title} failed={view === 'failed'} />;
+}
+
+function Waiting({ title, failed }: { title?: string; failed: boolean }) {
+  const ct = useChrome();
+  const { refresh } = useContent();
+  const [slow, setSlow] = useState(false);
+  const [trying, setTrying] = useState(false);
+  useEffect(() => { const h = setTimeout(() => setSlow(true), SAY_LOADING_MS); return () => clearTimeout(h); }, []);
+  const again = () => { setTrying(true); refresh().finally(() => setTrying(false)); };
+  return (
+    <Screen>
+      {title ? <Stack.Screen options={{ title: ct(title) }} /> : null}
+      {failed && !trying ? (
+        <StateNote kind="offline" body={ct('This page could not be loaded. Check your internet and try again.')} action={ct('Try again')} onAction={again}><HomeButton /></StateNote>
+      ) : slow ? <StateNote kind="loading" body={ct('Loading')} /> : null}
+    </Screen>
+  );
+}

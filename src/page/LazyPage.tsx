@@ -10,7 +10,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { lazy } from '@/offline/lazy';
 import { StateNote } from './parts';
 
-const SAY_LOADING_MS = 250; // a page that is there at once never flashes "Loading"
+export const SAY_LOADING_MS = 250; // a page that is there at once never flashes "Loading"
 
 export function lazyPage(load: () => Promise<React.ComponentType>): React.ComponentType {
   const page = lazy<React.ComponentType>(load);
