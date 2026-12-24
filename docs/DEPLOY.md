@@ -78,9 +78,13 @@ Rules for `ADMIN_PASSWORD`:
 - The container refuses to start if it is empty or `change-me`. `docker compose` also stops with an error if it is missing.
 - Outside Docker (`node server.js`), an unset password means `change-me`, and the dashboard then accepts sign-ins only from the server itself (localhost).
 - With the default password, sign-in is also refused **through a tunnel or proxy** (owner v5, part 2.8). A Cloudflare quick tunnel, ngrok or a local proxy connects from 127.0.0.1, so the server also checks that the request names `localhost`, `127.0.0.1` or `[::1]` as its host and carries no forwarding header (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`, `CF-Connecting-IP`, `CF-Ray`, `CDN-Loop`, `Via` and similar). To use the dashboard through a tunnel or any public address, set `ADMIN_PASSWORD` first.
-- Wrong passwords are limited to 10 per address and 100 for everyone together in 15 minutes; then sign-in answers "Too many attempts" until the window passes.
+- Wrong passwords slow down the device that types them, never you (`backend/signinlimit.js`). A browser that has signed in before keeps a signed note, and its 10 tries in 15 minutes are its own. Any other device is counted by its address. There is no lock for everyone together any more: after 100 wrong tries from strangers, each unknown device's try is answered 3 seconds later.
 - The server never prints, logs or sends the password. Set it in the environment only (PowerShell: `$env:ADMIN_PASSWORD = "<a long random value>"` before `node server.js`), never in a file in the repo or in `backend/data/`.
 - Anyone who can run `docker inspect` on the server can read it, so keep the `docker` group to people you trust.
+
+**Which web pages may use the dashboard** (`backend/adminorigin.js`): with nothing set, only the dashboard's own page, at whatever address it is on today (a tunnel, the Worker, a domain, localhost). A new tunnel address needs no change. If the app's website is on another address than the server and you use My private library there, name that address: `ADMIN_ORIGINS=https://app.example.org` (more than one: commas between).
+
+**Behind our own Worker** every visitor has Cloudflare's address, so limits per address count everybody as one. Set the same long random `PROXY_KEY` on the backend and in the Worker (`docs/examples/worker-proxy.mjs`), and the backend knows each visitor's own address. Behind a tunnel with no Worker, `TRUST_PROXY=1` does it.
 
 `.env` is in `.gitignore` and `.dockerignore`, so it is not committed and not copied into the image.
 
@@ -236,7 +240,7 @@ Before the first store build, `app.json` needs a real `android.package` / `ios.b
 
 ## 11. Known limits
 
-- **Login rate limit behind Caddy**: the backend limits wrong passwords per IP (10 per 15 minutes), using the connection's address. Behind Caddy every request comes from Caddy's address, so 10 wrong attempts by anyone lock out everyone, including you, for up to 15 minutes. Wait it out, or `docker compose restart backend` (the counter is in memory). A fix is described in `docs/handoff-deploy.md`.
+- **Login rate limit behind Caddy**: with `TRUST_PROXY=1` (section 4) each visitor is counted by their own address. Without it every request comes from Caddy's address, and 10 wrong tries by a stranger make every *new* device wait up to 15 minutes. A browser that has signed in before is not touched.
 - **One server, no database**: fine for the content API (it is small and read-mostly), but the volume backup is your only copy. Keep the backups.
 - **Docker was not available on the computer this guide was written on**, so the image and the Caddy setup have not been run end to end yet. The start-up password check and health check commands were tested with Node directly. Run steps 5 and 7 once on a test server before launch.
 

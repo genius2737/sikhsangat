@@ -824,8 +824,10 @@ function logout() {
 async function login() {
   $('#loginErr').textContent = ''; $('#loginBtn').disabled = true;
   try {
-    const { token: t } = await api('POST', '/admin/login', { password: $('#pw').value });
+    // device: a signed note that this browser has signed in before, so a stranger's wrong tries never keep it out.
+    const { token: t, device } = await api('POST', '/admin/login', { password: $('#pw').value, device: store.get('ss_admin_device') || undefined });
     token = t; try { sessionStorage.setItem('tok', t); } catch {}
+    if (device) store.set('ss_admin_device', device);
     $('#pw').value = '';
     await boot();
   } catch (e) { $('#loginErr').textContent = e.message; }

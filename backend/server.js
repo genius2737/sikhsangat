@@ -120,7 +120,9 @@ const pageAudio = require('./pageaudio').create();
 // Saved pages of four sites that refuse framing, for the app's own reader (backend/savedpages.js; saved by
 // backend/scripts/save-pages.js into DATA_DIR/saved_pages).
 const savedPages = require('./savedpages').create({ dataDir: DATA_DIR });
-const { limitKey } = require('./clientip');
+const { limitKey, namedVisitor } = require('./clientip');
+const adminOrigin = require('./adminorigin');
+const signinLimit = require('./signinlimit');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 // With the default password the dashboard only accepts sign-ins from this computer, so a server started
 // without ADMIN_PASSWORD can't be taken over from the internet.
@@ -134,7 +136,7 @@ const isLoopback = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:
 // prove the person is at this computer. With the default password (owner v5, part 2.8), sign-in is also refused when the
 // request names another host or carries any forwarding header a tunnel, CDN or proxy adds. Then only a browser on this
 // computer, at localhost, can sign in.
-const FORWARD_HEADERS = ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'cf-ray', 'cf-visitor', 'cdn-loop', 'true-client-ip', 'x-original-host', 'via'];
+const FORWARD_HEADERS = ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'cf-ray', 'cf-visitor', 'cdn-loop', 'true-client-ip', 'x-original-host', 'via', 'x-sangat-visitor'];
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 const viaTunnel = (req) => !LOCAL_HOST.test(String(req.headers.host || '')) || FORWARD_HEADERS.some((h) => req.headers[h] != null);
 // Behind a reverse proxy (Caddy), the client address is the last X-Forwarded-For entry, which the proxy adds.
@@ -142,7 +144,12 @@ const viaTunnel = (req) => !LOCAL_HOST.test(String(req.headers.host || '')) || F
 // server (this machine or a private container network such as Docker's). A client that reaches port 4000 directly
 // from outside cannot pick its own address and so cannot get round the per-address limits (audit M2).
 const FROM_PROXY = /^(127\.|::1$|::ffff:127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|::ffff:10\.|::ffff:172\.(1[6-9]|2\d|3[01])\.|f[cd][0-9a-f]{2}:)/i;
+// PROXY_KEY: our own Worker in front names the visitor (backend/clientip.js namedVisitor).
+const PROXY_KEY = process.env.PROXY_KEY || '';
+if (PROXY_KEY && PROXY_KEY.length < 16) console.warn('WARNING: PROXY_KEY is too short to be used; give it at least 16 random characters.');
 function clientIp(req) {
+  const named = PROXY_KEY && namedVisitor(req.headers, PROXY_KEY);
+  if (named) return limitKey(named);
   const peer = req.socket.remoteAddress || '';
   const fwd = process.env.TRUST_PROXY === '1' && FROM_PROXY.test(peer) ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
   return limitKey(fwd || peer); // an IPv6 address counts as its /64, so a limit cannot be walked round (backend/clientip.js)
@@ -1079,25 +1086,18 @@ if (SECRET.length < 32) {
   rotateSecret();
 }
 const sign = (s) => crypto.createHmac('sha256', SECRET).update(s).digest('hex');
-const safeEq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const safeEq = signinLimit.sameSecret; // the time it takes tells nothing, not even the length
 function makeToken() { const exp = Date.now() + 12 * 3600 * 1000; return `${exp}.${sign(String(exp))}`; }
 function validToken(t) {
   if (!t) return false; const [exp, sig] = t.split('.');
   return !!sig && Number(exp) > Date.now() && safeEq(sig, sign(exp));
 }
-const attempts = new Map();
-// Sign-in limits: 10 wrong passwords per address in 15 minutes, and 100 for everyone together (owner v5, part 2.8), so
-// guessing from many addresses at once is slowed down too.
-const PER_ADDRESS_FAILS = 10, ALL_FAILS = 100;
-let allFails = [];
-function throttled(ip) {
-  const now = Date.now(); const fresh = (t) => now - t < 15 * 60 * 1000;
-  // Forget addresses with no recent failures, so the map can't grow without end.
-  if (attempts.size > 10000) for (const [k, v] of attempts) if (!v.some(fresh)) attempts.delete(k);
-  const a = (attempts.get(ip) || []).filter(fresh);
-  allFails = allFails.filter(fresh);
-  attempts.set(ip, a); return a.length >= PER_ADDRESS_FAILS || allFails.length >= ALL_FAILS;
-}
+// Sign-in limits per device (backend/signinlimit.js): a stranger's wrong tries never keep the owner out.
+const signins = signinLimit.create({ secret: () => SECRET });
+// A person at this very computer and a visitor through a tunnel on it both come from 127.0.0.1: counted apart.
+const signinAddress = (req) => { const ip = clientIp(req); return isLoopback(ip) && viaTunnel(req) ? 'tunnel' : ip; };
+// Web pages on other addresses may not use the dashboard's own addresses (backend/adminorigin.js).
+const ADMIN_ORIGINS = adminOrigin.parseOrigins(process.env.ADMIN_ORIGINS, (m) => console.warn('WARNING: ' + m));
 
 // ---------- helpers ----------
 const send = (res, code, obj, extra = {}) => {
@@ -1643,6 +1643,11 @@ if (process.env.HUKAMNAMA_SCHEDULER !== 'off') hukamApi.start();
 
 const server = http.createServer(guard.listener(async (req, res) => {
   try {
+    if (/^\/+api\/+admin(\/|$|\?)/i.test(String(req.url))) {
+      const page = adminOrigin.judge(req.headers, ADMIN_ORIGINS);
+      adminOrigin.guardAnswer(res, page.cors);
+      if (!page.ok) return send(res, 403, { error: adminOrigin.REFUSED }, { 'Cache-Control': 'no-store' });
+    }
     if (req.method === 'OPTIONS') return send(res, 204, {});
     // "." and ".." in an address (also written %2e) would be folded away by the URL parser, so /api/admin/%2e%2e/x
     // would reach another route than the one a proxy or a log shows. No real address has them: answered like any
@@ -1806,13 +1811,15 @@ const server = http.createServer(guard.listener(async (req, res) => {
       if (parts[2] === 'login' && req.method === 'POST') {
         const ip = clientIp(req);
         if (DEFAULT_PASSWORD && (!isLoopback(ip) || !isLoopback(req.socket.remoteAddress || '') || viaTunnel(req))) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address).' });
-        if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try later.' });
+        const TOO_MANY = { error: 'Too many attempts. Try later.' };
+        const { password, device } = await body(req, 10_000);
+        const key = signins.keyOf(signinAddress(req), device);
+        if (!(await signins.slow(key))) return send(res, 429, TOO_MANY);
+        // Looked at after the wait and in one go with the comparison, so many tries sent at once cannot slip through.
+        if (signins.blocked(key)) return send(res, 429, TOO_MANY);
         // Only text is a password: String(['pw']) is 'pw', so a list holding the password must not match it.
-        const { password } = await body(req);
-        // The address's entry may have been pruned by another sign-in while this body was arriving: count the wrong
-        // try all the same (attempts.get(ip) alone would throw, answer 500 and count nothing).
-        if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { const now = Date.now(); allFails.push(now); attempts.set(ip, [...(attempts.get(ip) || []), now]); return send(res, 401, { error: 'Wrong password' }); }
-        return send(res, 200, { token: makeToken() });
+        if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { signins.miss(key); return send(res, 401, { error: 'Wrong password' }); }
+        return send(res, 200, { token: makeToken(), device: signins.remember(device) });
       }
       // A player cannot send headers, so the private library's audio alone also takes the owner's token as ?t=. Same token,
       // same check, same expiry; it is never logged (the request log keeps only the path).

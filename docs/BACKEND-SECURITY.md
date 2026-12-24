@@ -45,7 +45,8 @@ nonce-only script policy.
 
 ## Checked and fine as it is
 
-- **Admin sign-in limits**: at most 10 wrong passwords per address and 100 for everyone together in 15 minutes (`throttled()`). The address map is pruned. `X-Forwarded-For` is believed only with `TRUST_PROXY=1` and only from a private or local peer.
+- **Admin sign-in limits** (`backend/signinlimit.js`): 10 wrong passwords per device in 15 minutes. A browser that has signed in before carries a signed note and has its own count; any other device is counted by its address. No count for everyone together can lock the owner out; under attack unknown devices wait 3 seconds per try. `X-Forwarded-For` is believed only from a proxy next to the server with `TRUST_PROXY=1`, and `X-Sangat-Visitor` only with the shared `PROXY_KEY`.
+- **Web pages that may use /api/admin** (`backend/adminorigin.js`): the dashboard's own page only (Sec-Fetch-Site, or Origin equal to Host), plus `ADMIN_ORIGINS`. Every other website gets a 403 and no `Access-Control-Allow-Origin`.
 - **Default password**: with no `ADMIN_PASSWORD` (or `change-me`), sign-in works only from this computer at `localhost`. It is refused with any forwarding header or another Host, so a tunnel cannot use it. The Docker image refuses to start without a real password.
 - **Tokens**: `<expiry>.<HMAC-SHA256>`, 12 hours, compared with `timingSafeEqual`. "Sign out everywhere" makes a new key. Made-up, short and wrong-signature tokens are refused (tested).
 - **CORS `*`**: admin calls use a `Bearer` token the dashboard sends itself, not a cookie, so another site cannot act as the signed-in owner. The one cookie (the TV page's notice acknowledgement) grants nothing.
