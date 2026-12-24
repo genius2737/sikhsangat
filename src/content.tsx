@@ -36,6 +36,7 @@ export type Content = {
   vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
   affirm_lines: any[]; // Positive affirmations: the owner's own lines from the dashboard, cleaned in src/affirmations/everywhere.ts
   pangti_lines: any[]; // Which lines may stand alone on a card, from the dashboard, cleaned in src/dailyquote/alone.ts
+  city_gurdwaras: any[]; // The owner's own checked Gurdwaras by city, from the dashboard, cleaned in src/gurdwaras/checked.ts
   bani_audio: any[]; // Paath audio: approved links to official players, cleaned in src/paath/logic.ts
   // Sections waiting for review (owner request v4, part 2; backend/review.js), cleaned in src/review/logic.ts. They come
   // only from the server, which sends them once their switch shows them: the app carries none of them itself.
@@ -163,7 +164,7 @@ const DEFAULT_CONFIG: Config = {
 const BUNDLED: Content = {
   // Sakhis: the approved English stories only; new stories and the Punjabi and Hindi text wait for review.
   version: 0, config: DEFAULT_CONFIG, gurus, sakhis: approvedSakhis(sakhis), names, events, radio, kirtan, announcements,
-  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [], affirm_lines: [], pangti_lines: [],
+  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [], affirm_lines: [], pangti_lines: [], city_gurdwaras: [],
   learn_words: learnWords, learn_sentences: learnSentences, learn_passages: learnPassages,
   harmonium_lessons: harmoniumLessons, harmonium_exercises: harmoniumExercises, harmonium_melodies: harmoniumMelodies,
   // The bundled copy of the sources keeps only what the server would send (name, kind, address, hidden).

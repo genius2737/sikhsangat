@@ -11,8 +11,9 @@ Find a Shabad, read it, and listen to its kirtan while reading. Behind `feat_pot
   - **Raag**: the 31 raags with their Ang ranges; browse a raag's Angs or search inside it.
 - **Read** (`app/pothi/shabad.tsx`): Gurmukhi in larivaar or padched, roman, English and Punjabi translation, text size, night mode (this screen only), screen kept on while reading (switchable), copy and share as plain text, previous and next Shabad. The translator is credited under the text and in copied or shared text. The Shabad number is under **About this Shabad** (the admin needs it to attach tracks).
 - **Play along**: a kirtan bar with Library tracks. Tracks attached in the dashboard come first, in the dashboard's order; after them come tracks whose titles match the Shabad's first line or Rahao line, marked "Suggested". The first one is offered; the person can pick another. While a track with word timings plays, the line being sung is highlighted and kept in view. Without timings: **Auto-scroll** with five speeds, and tapping a line moves the highlight there.
-- **My Gutka**: Favourites plus the person's own lists: make, rename, delete, reorder lists and the Shabads in them, and open the next Shabad in the list.
-- **Recently read** on the main screen (last 30), and a Favourites shortcut.
+- **Saved shabads** is the app's own Saved list (`src/favourites/savedShabads.ts`): the heart, Pothi, My Gutka and Saved always show the same shabads. Until 24 Dec 2026 Pothi kept a list of its own; the app puts what was in it into Saved once, at its next start.
+- **My Gutka**: Saved shabads plus the person's own lists: make, rename, delete, reorder lists and the Shabads in them, and open the next Shabad in the list.
+- **Recently read** on the main screen (last 30), and a Saved shabads shortcut.
 - **Shabads with kirtan** on the main screen: the Shabads that have tracks attached in the dashboard, in Ang order, 10 at a time. Pills filter them by source (for example Sri Guru Granth Sahib, Amrit Keertan, Dasam Bani), with only the sources that have Shabads. The section is hidden while nothing is attached.
 
 ## Sources and respect

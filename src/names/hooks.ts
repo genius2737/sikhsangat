@@ -50,7 +50,7 @@ export function useNameSearch(query: string, gender: GenderFilter, letter: strin
 
   // feat_search_scopes: the phone matches across scripts, like the server.
   const localPage = useMemo(() => (scopes && q
-    ? queryNames(filterRows(local, q, TEXT_OF.name), { gender, letter, offset: 0, limit: count })
+    ? queryNames(filterRows(local, q, TEXT_OF.name), { rankBy: q, gender, letter, offset: 0, limit: count })
     : queryNames(local, { q, gender, letter, offset: 0, limit: count })), [scopes, local, q, gender, letter, count]);
   // A server answer for an older search is still shown while the new one loads (it is replaced in a moment).
   const page = remote ? remote.page : localPage;

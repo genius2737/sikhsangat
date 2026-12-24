@@ -7,7 +7,8 @@ import { Button, GText, MIN_TOUCH, fonts, radius, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FAV_ID, createList, moveList, newListId } from '@/pothi/logic';
-import { update, usePothi } from '@/pothi/storage';
+import { update } from '@/pothi/storage';
+import { usePothiLists } from '@/pothi/saved';
 import { COLUMN, IconButton, PothiOff } from '@/pothi/components';
 import { PA, S } from '@/pothi/strings';
 
@@ -15,7 +16,7 @@ export default function Gutka() {
   const t = useTheme();
   const { on } = useContent();
   const extra = useMiniPlayerSpace();
-  const st = usePothi();
+  const st = usePothiLists();
   const [name, setName] = useState('');
   if (!on('pothi')) return <PothiOff />;
   const make = () => {

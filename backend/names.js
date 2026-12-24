@@ -2,7 +2,7 @@
 // No dependencies. The app has a copy of akharOf, romanKey and queryNames in src/names/logic.ts (kept in step by
 // src/names/logic.test.mjs, which loads both).
 
-const { filterRows } = require('./searchkey.js');
+const { filterRows, fold: foldScripts } = require('./searchkey.js');
 
 // The 35 letters of the Gurmukhi alphabet in their usual order. A name's "akhar" is one of these.
 const AKHAR = ['ੳ', 'ਅ', 'ੲ', 'ਸ', 'ਹ', 'ਕ', 'ਖ', 'ਗ', 'ਘ', 'ਙ', 'ਚ', 'ਛ', 'ਜ', 'ਝ', 'ਞ', 'ਟ', 'ਠ', 'ਡ', 'ਢ', 'ਣ', 'ਤ', 'ਥ', 'ਦ', 'ਧ', 'ਨ', 'ਪ', 'ਫ', 'ਬ', 'ਭ', 'ਮ', 'ਯ', 'ਰ', 'ਲ', 'ਵ', 'ੜ'];
@@ -41,6 +41,17 @@ const PAGE = 50;
 const genderMatch = (row, g) => !g || g === 'all' || (g === 'U' ? row.gender === 'U' : row.gender === g || row.gender === 'U');
 const fold = (s) => String(s || '').toLowerCase().normalize('NFC');
 
+// Where a search found the name (critique M33): 0 the name begins with what was typed, 1 the name holds it, 2 only its
+// meaning or origin does. Any script and any roman spelling, as in the search itself.
+function nameRank(row, q) {
+  const typed = String(q || '').normalize('NFC').trim(), want = foldScripts(typed), key = romanKey(want);
+  if (!want) return 0;
+  const name = foldScripts(row.name), rk = romanKey(row.name), g = String(row.gurmukhi || '').normalize('NFC');
+  if (name.startsWith(want) || g.startsWith(typed) || (key.length >= 3 && rk.startsWith(key))) return 0;
+  return g.includes(typed) || want.split(' ').every((w) => name.includes(w) || (romanKey(w).length >= 3 && rk.includes(romanKey(w)))) ? 1 : 2;
+}
+const byRank = (rows, q) => (String(q || '').trim() ? [0, 1, 2].flatMap((n) => rows.filter((r) => nameRank(r, q) === n)) : rows);
+
 // GET /api/names. Every word of q must appear in the name, meaning, Gurmukhi or origin; the roman spelling also matches
 // by its key, so "harjit" finds Harjeet. letters counts names per first letter for the current search and gender, so
 // the app can grey out letters with none. ids (comma separated, at most 100) returns just those names, for the shortlist.
@@ -66,7 +77,7 @@ function queryNames(rows, opts = {}) {
     : sorted.filter((r) => genderMatch(r, opts.gender) && hit(r));
   const letters = {};
   for (const r of inSearch) { const l = r.letter || akharOf(r.gurmukhi); if (l) letters[l] = (letters[l] || 0) + 1; }
-  const shown = opts.letter ? inSearch.filter((r) => (r.letter || akharOf(r.gurmukhi)) === opts.letter) : inSearch;
+  const shown = byRank(opts.letter ? inSearch.filter((r) => (r.letter || akharOf(r.gurmukhi)) === opts.letter) : inSearch, opts.q);
   const offset = Math.max(0, Number(opts.offset) || 0);
   const limit = Math.min(MAX_PAGE, Math.max(1, Number(opts.limit) || PAGE));
   return { total: shown.length, offset, limit, names: shown.slice(offset, offset + limit).map(withLetter), letters };
@@ -148,4 +159,4 @@ function problems(rows, { strict = false } = {}) {
   return out;
 }
 
-module.exports = { AKHAR, MAX_PAGE, PAGE, akharOf, romanKey, gurmukhiKey, queryNames, parseQuery, checkLetter, checkGurmukhi, fill, mergeSeed, problems };
+module.exports = { AKHAR, MAX_PAGE, PAGE, akharOf, romanKey, gurmukhiKey, nameRank, queryNames, parseQuery, checkLetter, checkGurmukhi, fill, mergeSeed, problems };

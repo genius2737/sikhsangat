@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Directory, File, Paths } from 'expo-file-system';
-import { backupFileName, exportTree, parseImport, printHtml, Tree, type ImportResult } from './logic';
+import { backupFileName, exportTree, localDate, parseImport, printHtml, Tree, type ImportResult } from './logic';
 import { S as EN, printWords, type Words } from './strings';
 
 const WEB = Platform.OS === 'web';
@@ -21,9 +21,11 @@ function download(name: string, text: string, type: string) {
 }
 
 // Throws with a message from S (the words in the app language, English when not given) when it can't be done.
-export async function saveBackup(t: Tree, S: Words = EN) {
-  const name = backupFileName(t);
-  const text = JSON.stringify(exportTree(t), null, 1);
+export const saveBackup = (t: Tree, S: Words = EN) => saveFile(backupFileName(t), JSON.stringify(exportTree(t), null, 1), S);
+// A damaged copy, exactly as it was found, so nobody has to trust the app with the only one.
+export const saveDamaged = (text: string, at: number, S: Words = EN) => saveFile(`family-tree-damaged-${localDate(new Date(at))}.json`, text, S);
+
+async function saveFile(name: string, text: string, S: Words) {
   if (WEB) return download(name, text, 'application/json');
   try {
     const f = new File(Paths.cache, name);

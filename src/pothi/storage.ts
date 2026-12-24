@@ -6,9 +6,10 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import { EMPTY, cleanState, keptIds, parseSavedShabad, savedFileName, type PothiShabad, type PothiState } from './logic';
+import { POTHI_KEY } from '@/favourites/savedShabads';
 import { fetchShabad } from './api';
 
-const KEY = 'sangat-saathi:pothi:v1';
+const KEY = POTHI_KEY;
 const WEB = Platform.OS === 'web';
 const WEB_TEXT = 'sangat-saathi:pothi:text:';
 
@@ -36,7 +37,8 @@ export function update(change: (s: PothiState) => PothiState | null) {
     listeners.forEach((l) => l());
     AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
     const now = keptIds(state);
-    before.forEach((id) => { if (!now.has(id)) dropText(id); });
+    // The text is first read into memory, so Undo has it again without internet; it stays when it was undone meanwhile.
+    before.forEach((id) => { if (!now.has(id)) readText(id).then((s) => { if (s && !memory.has(id)) memory.set(id, s); if (!keptIds(state).has(id)) dropText(id); }); });
     now.forEach((id) => { const s = memory.get(id); if (!before.has(id) && s) keepText(s); });
   });
 }

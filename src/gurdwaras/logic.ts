@@ -193,15 +193,28 @@ export function isSikhPlace(tags: Record<string, unknown>): boolean {
   return [tags.name, tags['name:en'], tags['name:pa']].every((n) => isSikhName(str(n)));
 }
 
+// The map is written by many hands: the same word stands there as Grudwara, gurudwara, Gurduara and more. On our screens
+// the common ways of writing it all read "Gurdwara" (H18). Only that word is changed, only in Latin letters, and only
+// where a name is shown: `name` keeps what the map says, and the card shows it too when the two differ.
+const GURDWARA_SPELLINGS = /\b(?:gurdwara|grudwara|gurudwara|gurduara|gurdawara|gurudawara|gurduwara|guruduwara|gurdvara|gurudvara|gurdwaara|gurudwaara|gurdhwara|gurudhwara|gurdwra|gurudwra|gurdawra|gurwara|guruwara|guru[ -]dwara)(h|s)?\b/gi;
+export function shownName(name: string): string {
+  return name.replace(GURDWARA_SPELLINGS, (word, end?: string) => {
+    const right = 'Gurdwara' + (/s/i.test(end ?? '') ? 's' : '');
+    return word === word.toUpperCase() ? right.toUpperCase() : right;
+  });
+}
+// What the map calls it, when that is not what the screen shows; '' otherwise.
+export const mapName = (name: string) => (shownName(name) === name ? '' : name);
+
 const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 // The part of a name that tells one Gurdwara from another: "Gurudwara Ramsar Sahib Ji" -> "ramsar".
 const FILLER = new Set(['gurdwara', 'gurudwara', 'gurduara', 'gurudawara', 'sri', 'shri', 'sahib', 'ji', 'ਗੁਰਦੁਆਰਾ', 'ਗੁਰੂਦੁਆਰਾ', 'ਗੁਰਦਵਾਰਾ', 'ਸ੍ਰੀ', 'ਸਾਹਿਬ', 'ਜੀ']);
-const core = (name: string) => norm(name.toLowerCase().split(/[\s,.()-]+/).filter((w) => !FILLER.has(w)).join(''));
+export const core = (name: string) => norm(shownName(name).toLowerCase().split(/[\s,.()-]+/).filter((w) => !FILLER.has(w)).join(''));
 const gurmukhiOnly = (s: string) => /[\u0A00-\u0A7F]/.test(s) && !/[a-z]/i.test(s);
 const latinOnly = (s: string) => /[a-z]/i.test(s) && !/[\u0A00-\u0A7F]/.test(s);
 
 // The same Gurdwara drawn twice (a point and a building, or once in English and once in Punjabi).
-function twins(a: Place, b: Place): boolean {
+export function twins(a: Place, b: Place): boolean {
   const km = distanceKm(a, b);
   if (a.id === b.id) return true;
   if (core(a.name) && core(a.name) === core(b.name)) return km < 0.3;
@@ -381,7 +394,7 @@ export const osmUrl = (p: Pick<Place, 'lat' | 'lon'>) => `https://www.openstreet
 
 // Shares the Gurdwara only, never where the person is.
 export function shareText(p: Place): string {
-  return [p.name, p.address, osmUrl(p), 'Shared from Sangat Saathi · Map data © OpenStreetMap contributors'].filter(Boolean).join('\n');
+  return [shownName(p.name), p.address, osmUrl(p), 'Shared from Sangat Saathi · Map data © OpenStreetMap contributors'].filter(Boolean).join('\n');
 }
 
 export function savedLabel(s: Pick<Saved, 'savedAt' | 'label' | 'radiusKm'>, now: Date = new Date(), tr: Tr = plainTr): string {

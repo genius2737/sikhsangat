@@ -9,6 +9,7 @@ import { HomeButton } from '@/page/WayOn';
 import { useContent } from '@/content';
 import { useChrome, useChromeLang, dateLocale } from '@/chrome/useChrome';
 import { Mine, asPlace, followedList, visitText, visitedList } from '@/gurdwaras/mine';
+import { mapName, shownName } from '@/gurdwaras/logic';
 import { useMyGurdwaras } from '@/gurdwaras/mineHooks';
 import { openMap, sharePlace } from '@/gurdwaras/hooks';
 import { OsmCredit } from '@/gurdwaras/PlaceCard';
@@ -32,11 +33,13 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
   const lang = useChromeLang();
   const mine = useMyGurdwaras();
   const p = asPlace(m);
+  const name = shownName(m.name), onMap = mapName(m.name), alt = shownName(m.altName);
   const visit = m.visitedOn ? ct('Visited on {date}', { date: visitText(m.visitedOn, dateLocale(lang)) }) : '';
   return (
     <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
-      <Text style={[typo('heading', m.name), { color: t.ink }]}>{m.name}</Text>
-      {m.altName ? <Text style={[typo('small', m.altName), { color: t.sub }]}>{m.altName}</Text> : null}
+      <Text style={[typo('heading', name), { color: t.ink }]}>{name}</Text>
+      {alt && alt !== name ? <Text style={[typo('small', alt), { color: t.sub }]}>{alt}</Text> : null}
+      {onMap ? <Text style={[typo('small', ct('Name on the map: {name}', { name: onMap })), { color: t.sub }]}>{ct('Name on the map: {name}', { name: onMap })}</Text> : null}
       {m.address ? (
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 6 }}>
           <Icon name="location-outline" size={18} color={t.icon} />
@@ -45,11 +48,11 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
       ) : null}
       {visit ? <Text style={[typo('body', visit), { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}
       <Row style={{ flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <Btn icon="map-outline" label={ct('Map')} a11y={ct('{name} on the map, inside the app', { name: m.name })} onPress={() => openMap(p)} />
-        <Btn icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name: m.name })} onPress={() => sharePlace(p)} />
+        <Btn icon="map-outline" label={ct('Map')} a11y={ct('{name} on the map, inside the app', { name })} onPress={() => openMap(p)} />
+        <Btn icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name })} onPress={() => sharePlace(p)} />
         {kind === 'followed'
-          ? <Btn icon="bookmark-filled" label={ct('Unfollow')} a11y={ct('Unfollow {name}', { name: m.name })} onPress={() => mine.unfollow(m.id)} />
-          : <Btn icon="close" label={ct('Unmark visited')} a11y={ct('Unmark {name} as visited', { name: m.name })} onPress={() => mine.unmarkVisited(m.id)} />}
+          ? <Btn icon="bookmark-filled" label={ct('Unfollow')} a11y={ct('Unfollow {name}', { name })} onPress={() => mine.unfollow(m.id)} />
+          : <Btn icon="close" label={ct('Unmark visited')} a11y={ct('Unmark {name} as visited', { name })} onPress={() => mine.unmarkVisited(m.id)} />}
       </Row>
     </View>
   );

@@ -1,11 +1,14 @@
 // Tests for src/familytree/logic.ts. Run: npm run test:familytree (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree, dateProblem,
-  createTree, displayName, exportTree, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, parseState, printHtml,
-  relationPath, relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
+  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem,
+  createTree, displayName, exportTree, formOf, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
+  relationPath, relationsFrom, relinkParent, relinkSpouse, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkParent, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
 import { HI, PA, S } from './strings.ts';
+import { readSaved } from './saved.ts';
+
+const parseState = (raw) => readSaved(raw).state;
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -47,16 +50,18 @@ function family() {
 }
 
 // ---------- people and relations ----------
-test('the English name is the only required name; the Gurmukhi name is optional', () => {
+test('one name is enough, in English or in Gurmukhi (M35)', () => {
   assert.equal(nameMissing({ name: 'Gurdev Singh' }), false);
   assert.equal(nameMissing({ name: 'Gurdev Singh', gurmukhi: '' }), false, 'no Gurmukhi name is fine');
-  assert.equal(nameMissing({ name: '   ', gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ' }), true, 'a Gurmukhi name alone is not enough');
+  assert.equal(nameMissing({ name: '   ', gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ' }), false, 'a Gurmukhi name alone is enough');
+  assert.equal(nameMissing({ name: ' ', gurmukhi: ' ' }), true);
+  assert.equal(nameMissing({ nickname: 'Pinku' }), true, 'a nickname is not a name');
   assert.equal(nameMissing({}), true);
   assert.equal(nameMissing({ name: 42 }), true, 'not text');
   const t = createTree('x', { name: 'Gurdev Singh' }, 1, { tree: 't', person: 'p' });
   assert.equal(t.people.p.gurmukhi, '', 'saved without a Gurmukhi name');
   const old = createTree('x', { gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ' }, 1, { tree: 't', person: 'p' });
-  assert.equal(displayName(old.people.p), 'ਗੁਰਦੇਵ ਸਿੰਘ', 'older entries with only a Gurmukhi name still show it');
+  assert.equal(displayName(old.people.p), 'ਗੁਰਦੇਵ ਸਿੰਘ', 'someone with only a Gurmukhi name shows it');
 });
 test('a tree starts with one person; generations of sons and daughters can be added under anyone', () => {
   let t = createTree(' My  family ', { name: ' Gurdev Singh ', gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ', gender: 'm', born: '1931' });
@@ -152,6 +157,22 @@ test('removing a person removes every link to them; the last person stays', () =
   const un = unlinkSpouse(t, ids.me, ids.wife);
   assert.ok(!un.people[ids.me].spouses.includes(ids.wife) && !un.people[ids.wife].spouses.includes(ids.me));
 });
+test('Unlink can be undone: the link comes back at its place, and nothing done since is lost (M35)', () => {
+  const { t, ids } = family();
+  const at = t.people[ids.me].parents.indexOf(ids.papa);
+  let u = unlinkParent(t, ids.me, ids.papa);
+  assert.deepEqual(u.people[ids.me].parents, [ids.mummy]);
+  u = updatePerson(u, ids.papa, { place: 'Kartarpur' });
+  const back = relinkParent(u, ids.me, ids.papa, at);
+  assert.deepEqual(back.people[ids.me].parents, t.people[ids.me].parents, 'the same order');
+  assert.equal(back.people[ids.papa].place, 'Kartarpur');
+  // Another father was added meanwhile: Undo does not make a second one.
+  const [other] = add(unlinkParent(t, ids.me, ids.papa), ids.me, 'father', { name: 'X' });
+  assert.equal(relinkParent(other, ids.me, ids.papa, at), other);
+  const s = relinkSpouse(unlinkSpouse(t, ids.dada, ids.dadi), ids.dada, ids.dadi, 0, 0);
+  assert.deepEqual([s.people[ids.dada].spouses, s.people[ids.dadi].spouses], [t.people[ids.dada].spouses, t.people[ids.dadi].spouses]);
+  assert.equal(relinkSpouse(t, ids.dada, ids.dadi, 0, 0), t, 'already linked');
+});
 test('person details and the notes timeline', () => {
   let { t, ids } = family();
   t = updatePerson(t, ids.me, { phone: '+91 98765-43210 ext<script>', place: '  Kartarpur ', born: '1985-02-30', died: 'soon', nickname: 'Pinku' });
@@ -182,6 +203,18 @@ test('person details and the notes timeline', () => {
   assert.equal(dateProblem('not a date', '1950', now), null, 'bad dates are reported separately');
   assert.equal(lifeYears({ ...me, born: '1932-05-01', died: '2010' }), '1932 – 2010');
   assert.equal(lifeYears({ ...me, born: '', died: '' }), '');
+});
+test('saving the edit form changes only the boxes that were changed (H19)', () => {
+  let { t, ids } = family();
+  t = updatePerson(t, ids.me, { gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ', place: 'Kartarpur', phone: '12345', photo: 'file:///a.jpg' });
+  const before = t.people[ids.me];
+  // A form that opened before the person was there is all blanks. Untouched blanks change nothing.
+  assert.deepEqual(changedFields(formOf({}), formOf({})), {});
+  assert.deepEqual(updatePerson(t, ids.me, changedFields(formOf({}), { ...formOf({}), nickname: 'Pinku' })).people[ids.me], { ...before, nickname: 'Pinku' });
+  // A box the person emptied is emptied; the rest stays.
+  const filled = formOf(before);
+  assert.deepEqual(changedFields(filled, { ...filled, phone: '' }), { phone: '' });
+  assert.deepEqual(updatePerson(t, ids.me, changedFields(filled, { ...filled, phone: '' })).people[ids.me], { ...before, phone: '' });
 });
 test('children come in birth order', () => {
   const { t, ids } = family();
