@@ -1,9 +1,10 @@
 // Tests for src/reader/position.ts. Run: node scripts/test-reader.mjs (Node 22.6+ strips the TypeScript types).
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { BAR_TEXT, SLOW_START_MS, readerLayout, tuckAfterScroll, waitingLong } from '../src/reader/layout.ts';
 import { unfinishedToday } from '../src/reader/continue.ts';
 import { cleanSettings } from '../src/settings.ts';
-import { asksAgain, lastLineSeen, onScreen, packSeen, readThrough, seenBefore, unpackSeen, atEnd, autoScrollStep, openAt, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
+import { startsAgain, asksAgain, lastLineSeen, onScreen, packSeen, readThrough, seenBefore, unpackSeen, atEnd, autoScrollStep, openAt, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -204,6 +205,25 @@ test('M7: a half-read bani asks on a new day; an Ang, a finished or a barely ope
   assert.equal(asksAgain('bani:2', half(day(23), { done: true }), day(24)), false);
   assert.equal(asksAgain('bani:2', { ...half(day(23)), verse: 0 }, day(24)), false);
   assert.equal(asksAgain('bani:2', undefined, day(24)), false);
+});
+
+test('M7: opening a bani and looking at it does not answer the question; reading on does, and so does reaching the end of a short one', () => {
+  assert.equal(startsAgain(20, 0, 1200, false), false, 'a tall screen shows more than twelve verses as it opens: the old place stays');
+  assert.equal(startsAgain(20, 900, 1200, false), false);
+  assert.equal(startsAgain(20, 1300, 1200, false), true, 'read on past the first screen');
+  assert.equal(startsAgain(5, 1300, 600, false), false);
+  assert.equal(startsAgain(8, 400, 600, true), true, 'a bani of eight verses read to its end counts as read');
+  const s = readFileSync(new URL('../src/Reader.tsx', import.meta.url), 'utf8');
+  assert.match(s, /startsAgain\(seen\.current\.size, y\.current, view\.current\.h, isRead\(\)\)\) return; earlierRef\.current = null;/, 'the question stays above the text: no jump');
+});
+test('a line opened from Search counts only what was then on screen as read', () => {
+  assert.equal(seenBefore({ verse: 300, ratio: 0, y: 0, at: 1, of: 400, seen: '' }, 400).size, 0);
+  for (const f of ['../app/sggs.tsx', '../app/granths/read.tsx']) assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /savePosition\([^\n]*seen: '' \}\)/, f);
+});
+test('no pattern in the app looks behind: Safari before 16.4 cannot read one, and then the whole website stays blank', () => {
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + '/', dir)) : /\.(ts|tsx)$/.test(e.name) ? [new URL(e.name, dir)] : []));
+  const bad = ['../src/', '../app/'].flatMap((d) => walk(new URL(d, import.meta.url))).filter((f) => /\(\?<[=!]/.test(readFileSync(f, 'utf8')));
+  assert.deepEqual(bad.map((f) => f.pathname.split('/').slice(-2).join('/')), []);
 });
 
 console.log(`${n} tests passed`);

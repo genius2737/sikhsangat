@@ -185,14 +185,15 @@ test('Katha is offered only once its file is there (H7)', async () => {
   const { fileReady, readyFrom } = await import('./audioReady.ts');
   assert.equal(readyFrom(200, 'audio/mpeg'), 'yes'); assert.equal(readyFrom(200, null), 'yes');
   assert.equal(readyFrom(404, 'audio/mpeg'), 'no'); assert.equal(readyFrom(200, 'text/html; charset=UTF-8'), 'no', 'a "not found" page with a 200');
-  assert.equal(readyFrom(405, null), 'yes', 'a server that takes no header requests has not said no');
+  for (const s of [405, 403, 503]) assert.equal(readyFrom(s, null), 'unknown', 'a server that refuses the question has not said no');
   const asked = [];
   const head = (status, type) => async (url, init) => { asked.push([url, init.method]); return { status, headers: { get: () => type } }; };
   assert.equal(await fileReady(KATHA, { fetchFn: head(404, 'text/html') }), 'no');
   assert.equal(await fileReady(KATHA, { fetchFn: head(200, 'audio/mpeg') }), 'yes');
   assert.deepEqual(asked, [[KATHA, 'HEAD'], [KATHA, 'HEAD']], 'only the headers are asked for, never the recording');
-  assert.equal(await fileReady(KATHA, { fetchFn: async () => { throw new TypeError('offline'); } }), 'no');
-  assert.equal(await fileReady(KATHA, { fetchFn: () => new Promise(() => {}) }, 10), 'no', 'no answer in time');
+  assert.equal(await fileReady(KATHA, { fetchFn: async () => { throw new TypeError('offline'); } }), 'unknown', 'no connection says nothing about the file');
+  assert.equal(await fileReady(KATHA, { fetchFn: () => new Promise(() => {}) }, 10), 'unknown', 'no answer in time');
+  assert.equal(await fileReady(KATHA, { newAudio: () => ({ preload: '', src: '', removeAttribute() {}, load() {} }) }, 10), 'unknown', 'an iPhone browser loads no sound before a tap');
   // The website: the browser's audio element says it, and the file is let go of afterwards.
   const web = (event) => { const a = { preload: '', _s: '', gone: 0, set src(v) { this._s = v; queueMicrotask(() => a[event]?.()); }, get src() { return this._s; }, onloadedmetadata: null, onerror: null, removeAttribute() { this.gone++; }, load() { this.gone++; } }; return a; };
   for (const [event, want] of [['onloadedmetadata', 'yes'], ['onerror', 'no']]) {
@@ -201,6 +202,7 @@ test('Katha is offered only once its file is there (H7)', async () => {
     assert.equal(a.preload, 'metadata'); assert.equal(a.src, KATHA); assert.equal(a.gone, 2);
   }
   const s = read('../../app/daily-hukamnama.tsx');
+  assert.match(s, /katha\.ready !== 'no'/, 'hidden only when the file is known to be missing');
   assert.match(s, /\{kathaReady \? <Button title=\{playLabel\('katha'\)\}/);
   assert.match(s, /tr\(isToday \? 'kathaLater' : 'kathaMissing', lang\)/);
 });

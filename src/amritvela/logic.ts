@@ -200,7 +200,10 @@ export function playerHtml(live = ''): string {
     if (mode !== 'live') return;
     var d = {};
     try { d = (player && player.getVideoData && player.getVideoData()) || {}; } catch (e) {}
-    if (d.video_id && d.isLive === true) send('live'); else notLive();
+    if (d.video_id && d.isLive === true) send('live');
+    // One station: off air only when YouTube says "not live" (or reports an error, above). No word about it is not a no: the
+    // station would leave everybody's list while it plays.
+    else if (C.recent || d.isLive === false) notLive();
   }
   window.onYouTubeIframeAPIReady = bind;
   show(C.live);

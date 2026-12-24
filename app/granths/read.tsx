@@ -94,7 +94,7 @@ export default function Read() {
     }
     // A search result opens at its own line: the place is saved first, and the Reader resumes there.
     const at = params.focus ? out.findIndex((v) => v.id === params.focus) : -1;
-    if (at >= 0) savePosition(key, { verse: at, ratio: 0, y: 0, of: out.length });
+    if (at >= 0) savePosition(key, { verse: at, ratio: 0, y: 0, of: out.length, seen: '' });
     setVerses(out);
     setInfo(next);
     return out;

@@ -101,7 +101,8 @@ test('the player page loads the live embed first, then the uploads embed as the 
   assert.match(HTML, /onError: function \(\) \{ if \(mine === attempt\) notLive\(\); \}/);
 });
 test('the player page only reports live when YouTube says the video is live', () => {
-  assert.match(HTML, /d\.video_id && d\.isLive === true\) send\('live'\); else notLive\(\)/);
+  assert.match(HTML, /d\.video_id && d\.isLive === true\) send\('live'\);/);
+  assert.match(HTML, /else if \(C\.recent \|\| d\.isLive === false\) notLive\(\);/);
 });
 test('the player page never starts playback and holds no other address', () => {
   // The one unmute allowed: taking back a mute the app's own Mute made (byApp), never one the person pressed.
@@ -179,6 +180,9 @@ test('a live station with nothing behind it reports off air, or live, and never 
   const page = playerHtml('https://www.youtube-nocookie.com/embed/live_stream?channel=UCxxxxxxxxxxxxxxxxxxxxxx&enablejsapi=1');
   const off = runPlayerPage(page); off.players[0].video = { video_id: 'v', isLive: false }; off.players[0].events.onReady();
   assert.deepEqual(off.sent, ['offair']);
+  const quiet = runPlayerPage(page); quiet.players[0].video = { video_id: 'v' }; quiet.players[0].events.onReady();
+  assert.deepEqual(quiet.sent, [], 'YouTube does not say whether it is live: the station stays');
+  quiet.players[0].events.onError(); assert.deepEqual(quiet.sent, ['offair'], 'until it reports that the video is unavailable');
   const gone = runPlayerPage(page); gone.players[0].events.onError();
   assert.deepEqual(gone.sent, ['offair'], 'This video is unavailable');
   const on = runPlayerPage(page); on.players[0].video = { video_id: 'v', isLive: true }; on.players[0].events.onReady(); on.players[0].events.onError();
