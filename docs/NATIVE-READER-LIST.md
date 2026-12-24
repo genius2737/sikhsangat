@@ -1239,7 +1239,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 | Harmonium (of a kirtan: its subject) | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (514)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (516)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
@@ -1484,6 +1484,8 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/missed.tsx | Stop for now | ਹੁਣ ਲਈ ਰੁਕੋ | अभी के लिए रुकें |
 | app/learn/missed.tsx | The list is kept on this phone unless you save online. | ਇਹ ਸੂਚੀ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ। | यह सूची इसी फ़ोन में रहती है, जब तक आप ऑनलाइन न सहेजें। |
 | app/learn/missed.tsx | Clear my list | ਮੇਰੀ ਸੂਚੀ ਮਿਟਾਓ | मेरी सूची मिटाएँ |
+| app/learn/missed.tsx | Your list was cleared. | ਤੁਹਾਡੀ ਸੂਚੀ ਮਿਟਾਈ ਗਈ। | आपकी सूची मिटा दी गई। |
+| app/learn/missed.tsx | Undo | ਵਾਪਸ ਲਿਆਓ | वापस लाएँ |
 | app/learn/barakhadi.tsx | Barakhadi | ਬਾਰਾਖੜੀ | बारहखड़ी |
 | app/learn/barakhadi.tsx | The Barakhadi chart is not switched on yet. | ਬਾਰਾਖੜੀ ਦਾ ਚਾਰਟ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | बारहखड़ी का चार्ट अभी चालू नहीं है। |
 | app/learn/barakhadi.tsx | Loading your progress… | ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ… | आपकी प्रगति लोड हो रही है… |
@@ -2028,10 +2030,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sakhi/[id].tsx:61 | title | Sakhi |
 | app/sakhis.tsx:28 | title | Sakhis |
 | app/sakhis.tsx:92 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body, ct)} |
-| app/search.tsx:137 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
-| app/search.tsx:184 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
-| app/search.tsx:237 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
-| app/search.tsx:259 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
+| app/search.tsx:139 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
+| app/search.tsx:186 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
+| app/search.tsx:240 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
+| app/search.tsx:262 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
 | app/settings.tsx:330 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:35 | label | ${x.term}: ${termMeaning(x, lang)} |
@@ -2071,7 +2073,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:159 | title | ${words('more', lang)} · ${a.folders.length} |
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/search/SectionResults.tsx:74 | text | Promise |
-| src/store.tsx:28 | text | Partial |
+| src/store.tsx:33 | text | Partial |
 | src/ui.tsx:197 | accessibilityLabel | Loading |
 
 ### Voice Tutor (26)
