@@ -16,7 +16,7 @@ import { useRecentStations } from '@/radio/hooks';
 import { useApp } from '@/store';
 import { FavButton, useFavFolders } from '@/favourites/FavSheet';
 import { useListen } from '@/listen/PlayerProvider';
-import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
+import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { useRadioRows } from '@/listen/hooks';
@@ -55,6 +55,7 @@ export default function Radio() {
   // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
   const inPage = useStopForInPage(() => setEmbedFor(null));
+  useStopForPlayer(() => setEmbedFor(null));
   const all = stationGroups(radioRows, AMRITVELA, on('amritvela'));
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)

@@ -2,6 +2,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
 import { useAppLang } from '@/onboarding/store';
 import { noPlayerNote, playLabel, playsHereText, rowPlay } from './logic';
 import { inPageNow, onInPage } from './store';
@@ -13,6 +14,13 @@ export function useStopForInPage(stop: () => void) {
   const now = useInPage();
   useEffect(() => { if (now) stop(); }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
   return now;
+}
+
+// The same when the app's own player starts (the small player, a recording's row): a screen's own player stops.
+export function useStopForPlayer(stop: () => void) {
+  const { phase } = useListen();
+  const plays = phase === 'playing' || phase === 'loading' || phase === 'buffering';
+  useEffect(() => { if (plays) stop(); }, [plays]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 // What a list row says and offers for its link (null while the switch is off; it is always on since 19 Dec 2026).

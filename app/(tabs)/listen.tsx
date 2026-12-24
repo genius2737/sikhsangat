@@ -20,7 +20,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openInApp } from '@/links/open';
-import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
+import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { ScrollRow } from '@/ScrollRow';
@@ -66,6 +66,7 @@ function Listen() {
   // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
   const inPage = useStopForInPage(() => setEmbedFor(null));
+  useStopForPlayer(() => setEmbedFor(null));
   const [pickedQuality, setPickedQuality] = useState<Record<string, string>>({}); // station key -> chosen sound quality
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);

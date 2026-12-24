@@ -168,6 +168,13 @@ test('readMessage accepts only our player page messages', () => {
   assert.equal(readMessage(null), null);
   assert.equal(readMessage(42), null);
 });
+test('one player at a time: YouTube, SoundCloud and the app each close the others (critique M24)', () => {
+  const page = read('../../app/amritvela.tsx');
+  assert.match(page, /const watch = \(\) => \{ closeInPage\(\); pause\(\); setSound\('idle'\); setMode\('loading'\); \}/);
+  assert.match(page, /const hear = \(\) => \{ closeInPage\(\); pause\(\); setMode\('idle'\); setSound\('loading'\); \}/);
+  assert.equal((page.match(/setSound\('loading'\)/g) || []).length, 1, 'SoundCloud opens in one place only');
+  assert.match(page, /useStopForPlayer\(\(\) => \{ setMode\('idle'\); setSound\('idle'\); \}\)/);
+});
 test('nextMode: loading becomes live, recent or failed; recent stays recent; idle and failed stay put', () => {
   assert.equal(nextMode('loading', 'live'), 'live');
   assert.equal(nextMode('loading', 'recent'), 'recent');
