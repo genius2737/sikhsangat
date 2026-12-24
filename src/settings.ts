@@ -22,6 +22,7 @@ export type Settings = DisplayPrefs & { // DisplayPrefs: Settings > Display (fea
   simranNote: string; // optional line under the Simran circle
   simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
   keepAwake: boolean; // screen stays on while reading (feat_keep_awake)
+  easyMode: boolean; // Easy mode: a short Home with a few big buttons (src/easy); each person's own choice, off until picked
   smallPlayer: boolean; // the reader's player is folded to one small bar (feat_reader_small_player)
   keyboard: 'device' | 'app'; // in-app keyboard (feat_keyboard): the phone's own keyboard, or the in-app one on every box
   // Meaning language by section (feat_meaning_by_section; the Pangti one also by feat_quote_meaning_toggle),
@@ -54,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   simranBreath: false,
   keyboard: 'device',
   keepAwake: true,
+  easyMode: false,
   smallPlayer: true,
   quoteMeaning: 'same',
   nitnemMeanings: null,
@@ -95,6 +97,7 @@ export function cleanSettings(raw: unknown): Settings {
     simranBreath: s.simranBreath === true,
     keyboard: s.keyboard === 'app' ? 'app' : 'device',
     keepAwake: s.keepAwake !== false,
+    easyMode: s.easyMode === true,
     smallPlayer: s.smallPlayer !== false,
     quoteMeaning: isQuoteMeaning(s.quoteMeaning) ? s.quoteMeaning : d.quoteMeaning,
     nitnemMeanings: cleanOwnMeanings(s.nitnemMeanings),

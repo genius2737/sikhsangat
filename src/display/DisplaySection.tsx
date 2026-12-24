@@ -66,8 +66,8 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
           {d.layout === 'phone' ? null : <Choice label={ct('Reading width')} options={Object.keys(READING_WIDTHS) as ReadingWidth[]} value={d.readingWidth} name={(v) => ct(WIDTH_NAMES[v])} onPick={(v) => setSetting('readingWidth', v)} />}
         </>
       ) : null}
-      {/* Easy Home (the owner's switch) has its own short page, so there is nothing to arrange then. */}
-      {on('easy_mode') ? null : (
+      {/* Easy Home (Easy mode, chosen above) has its own short page, so there is nothing to arrange then. */}
+      {state.settings.easyMode ? null : (
         <>
           <Text accessibilityRole="header" style={[typo('label', ct('Home page sections')), { color: t.ink, marginBottom: 4 }]}>{ct('Home page sections')}</Text>
           <P muted style={{ fontSize: 14, marginBottom: 8 }}>{ct('Choose what Home shows, and in what order.')}</P>
