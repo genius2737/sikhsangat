@@ -103,6 +103,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/test-design-rules.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/test-gurmukhi-line-height.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/learn/rows.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/learn/lesson.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/reader/closing.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/sing/studio.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/kirtanlibrary/sing.test.mjs",
