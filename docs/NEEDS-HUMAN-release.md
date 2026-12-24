@@ -59,8 +59,9 @@ A developer should confirm these pass on a Linux or LF checkout (CI) before rele
 - The new icon, if chosen: home screen, drawer, round-mask launcher, dark mode, themed icons (Android 13+).
 - The splash: the mark is centred, sharp, and the paper colour matches the first screen with no flash.
 - **Gurbani alarm on Android 14 or newer.** `SCHEDULE_EXACT_ALARM` is not granted to new installs there. Set the alarm
-  two minutes ahead, lock the phone and wait: does it ring on time? If not, the app needs to send the person to
-  Settings > Alarms and reminders. The code has no such step today (no use of the exact-alarm setting in `src/`).
+  two minutes ahead, lock the phone and wait: does it ring on time? Settings > Gurbani alarm now warns
+  "This alarm may ring late" when the phone does not allow exact alarms, with the steps to allow it (`src/alarm/exact.ts`,
+  `exactAlarmsAllowed` in modules/sangat-bgvoice, not compiled yet). Check that the warning shows, and goes after allowing it.
 - The foreground-service notification shows while radio or kirtan plays with the screen off, and Stop works. Record a
   short screen video of this: Play may ask for it in the foreground service declaration.
 - The Gurdwara finder shows the location notice before the system prompt, and works after "Only this time".

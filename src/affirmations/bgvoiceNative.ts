@@ -4,7 +4,8 @@
 import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 
-export type ServiceAction = 'play' | 'pause' | 'stop' | 'focus-lost' | 'focus-duck' | 'focus-back' | 'tick';
+// 'other-sound': another player started, or was already playing. 'focus-held': nothing else plays, so the voice may sound.
+export type ServiceAction = import('./bgvoice').VoiceEvent;
 type NativeBgVoice = {
   overlayInBuild(): boolean;
   soundState(): 'incall' | 'other' | 'free';
@@ -12,9 +13,12 @@ type NativeBgVoice = {
   notificationsAllowed(): boolean;
   batteryOptimisationIgnored(): boolean;
   isRunning(): boolean;
+  isPlaying(): boolean; // false while paused
+  setSound(on: boolean): boolean; // true when the voice or a background sound is on, false for words only
   openOverlaySettings(): boolean;
   openNotificationSettings(): boolean;
   openBatterySettings(): boolean;
+  exactAlarmsAllowed(): boolean; // for the Gurbani alarm (src/alarm/exact.ts)
   batteryInfo(): { level: number; charging: boolean };
   start(title: string, text: string, pause: string, play: string, stop: string): boolean;
   setPlaying(on: boolean, text: string): boolean;

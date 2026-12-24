@@ -179,7 +179,7 @@ class OverlayLayer(private val context: Context) {
   }
 
   // The phone's own voice, at the chosen low volume, only after the app has been closed (see BgVoiceService.jsAlive). Never
-  // over a phone call, and quieter while other sound plays.
+  // over a phone call or any other sound (the service also stops it when another player starts).
   private fun speak(c: Cfg, text: String) {
     val am = context.getSystemService(AudioManager::class.java)
     if (am.mode != AudioManager.MODE_NORMAL) return
@@ -189,12 +189,12 @@ class OverlayLayer(private val context: Context) {
     }
     val t = tts ?: return
     if (!ttsReady) return
+    if (am.isMusicActive && !t.isSpeaking) return
     try {
       t.setSpeechRate(c.voiceRate)
       if (c.voiceId.isNotEmpty()) t.voices?.firstOrNull { it.name == c.voiceId }?.let { t.voice = it }
-      val vol = (if (am.isMusicActive) c.voiceVolume * 0.5f else c.voiceVolume).coerceAtMost(MAX_VOICE_VOLUME)
       val params = Bundle()
-      params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol)
+      params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, c.voiceVolume.coerceAtMost(MAX_VOICE_VOLUME))
       t.speak(text, TextToSpeech.QUEUE_FLUSH, params, "affirmation")
     } catch (e: Exception) {}
   }

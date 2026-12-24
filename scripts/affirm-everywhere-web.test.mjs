@@ -75,12 +75,12 @@ async function check(name, { width = 390, flag = 'on', prefs = null }, fn) {
 
 for (const width of [390, 1280]) {
   await check(`${width}px: off by default, nothing is drawn even with the feature switch on`, { width }, async ({ page, watch }) => {
-    await page.goto(origin + '/');
+    await page.goto(origin + '/more');
     const w = await watch(7000);
     assert.equal(w.seen.length, 0);
   });
   await check(`${width}px: switch on and notice accepted: faint line, soft, never takes a tap, hidden from screen readers`, { width, prefs: ON }, async ({ page, watch }) => {
-    await page.goto(origin + '/');
+    await page.goto(origin + '/more');
     const w = await watch(14000);
     assert.ok(w.seen.length >= 1, 'a line showed');
     assert.ok(w.max > 0 && w.max <= 0.22, 'opacity ' + w.max);
@@ -95,7 +95,7 @@ for (const width of [390, 1280]) {
     assert.equal(w.seen.length, 0);
   });
   await check(`${width}px: feature switch off hides it even when the person had it on`, { width, flag: 'off', prefs: ON }, async ({ page, watch }) => {
-    await page.goto(origin + '/');
+    await page.goto(origin + '/more');
     assert.equal((await watch(7000)).seen.length, 0);
   });
 }

@@ -73,6 +73,11 @@ export const V = {
   everyN: { en: 'Show a line every', pa: 'ਹਰ ਇੰਨੇ ਸਮੇਂ ਬਾਅਦ ਸਤਰ ਦਿਖਾਓ', hi: 'हर इतने समय में पंक्ति दिखाएँ' },
   secondsUnit: { en: 'seconds', pa: 'ਸਕਿੰਟ', hi: 'सेकंड' },
   shorter: { en: 'Shorter', pa: 'ਘੱਟ', hi: 'कम' },
+  // for the text size and how faint the words are (read out by screen readers)
+  smaller: { en: 'Smaller', pa: 'ਛੋਟਾ', hi: 'छोटा' },
+  bigger: { en: 'Bigger', pa: 'ਵੱਡਾ', hi: 'बड़ा' },
+  fainter: { en: 'Fainter', pa: 'ਹੋਰ ਹਲਕਾ', hi: 'और हल्का' },
+  clearer: { en: 'Clearer', pa: 'ਹੋਰ ਸਾਫ਼', hi: 'और साफ़' },
   longer: { en: 'Longer', pa: 'ਵੱਧ', hi: 'ज़्यादा' },
   shownFor: { en: 'Each line stays about', pa: 'ਹਰ ਸਤਰ ਲਗਭਗ ਇੰਨੀ ਦੇਰ ਰਹਿੰਦੀ ਹੈ', hi: 'हर पंक्ति लगभग इतनी देर रहती है' },
   shownForFloor: {
@@ -125,10 +130,21 @@ export const V = {
   quieter: { en: 'Quieter', pa: 'ਹੌਲੀ', hi: 'धीमा' },
   louder: { en: 'Louder', pa: 'ਉੱਚੀ', hi: 'ऊँचा' },
   duckNote: {
-    en: 'When other sound plays (kirtan or radio in the app, or another app), the voice goes quieter and never stops it.',
-    pa: 'ਜਦੋਂ ਹੋਰ ਆਵਾਜ਼ ਚੱਲਦੀ ਹੈ (ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਜਾਂ ਰੇਡੀਓ, ਜਾਂ ਹੋਰ ਐਪ), ਇਹ ਆਵਾਜ਼ ਹੋਰ ਹੌਲੀ ਹੋ ਜਾਂਦੀ ਹੈ ਅਤੇ ਉਸਨੂੰ ਕਦੇ ਨਹੀਂ ਰੋਕਦੀ।',
-    hi: 'जब दूसरी आवाज़ चलती है (ऐप में कीर्तन या रेडियो, या दूसरा ऐप), यह आवाज़ और धीमी हो जाती है और उसे कभी नहीं रोकती।',
+    en: 'When other sound plays (kirtan or radio in the app, or on Android another app), the voice stops. It stays stopped until you press Play. It also keeps quiet on pages with their own players, and in the lessons.',
+    pa: 'ਜਦੋਂ ਹੋਰ ਆਵਾਜ਼ ਚੱਲਦੀ ਹੈ (ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਜਾਂ ਰੇਡੀਓ, ਜਾਂ ਐਂਡਰਾਇਡ ਤੇ ਕੋਈ ਹੋਰ ਐਪ), ਇਹ ਆਵਾਜ਼ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ। ਇਹ ਉਦੋਂ ਤੱਕ ਬੰਦ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਚਲਾਓ ਨਹੀਂ ਦਬਾਉਂਦੇ। ਆਪਣੇ ਪਲੇਅਰ ਵਾਲੇ ਅਤੇ ਸਿੱਖਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਵੀ ਇਹ ਚੁੱਪ ਰਹਿੰਦੀ ਹੈ।',
+    hi: 'जब दूसरी आवाज़ चलती है (ऐप में कीर्तन या रेडियो, या एंड्रॉइड पर कोई दूसरा ऐप), यह आवाज़ रुक जाती है। यह तब तक रुकी रहती है जब तक आप चलाएँ न दबाएँ। अपने प्लेयर वाले और सीखने वाले पन्नों पर भी यह चुप रहती है।',
   },
+  otherAppsNote: {
+    en: 'An iPhone or a browser does not tell us when another app is playing. If you play kirtan in another app, press Stop here first.',
+    pa: 'ਆਈਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਸਾਨੂੰ ਨਹੀਂ ਦੱਸਦਾ ਕਿ ਕੋਈ ਹੋਰ ਐਪ ਚੱਲ ਰਹੀ ਹੈ। ਜੇ ਤੁਸੀਂ ਕਿਸੇ ਹੋਰ ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਸੁਣਨਾ ਹੈ, ਤਾਂ ਪਹਿਲਾਂ ਇੱਥੇ ਬੰਦ ਕਰੋ ਦਬਾਓ।',
+    hi: 'आईफ़ोन या ब्राउज़र हमें नहीं बताता कि कोई दूसरा ऐप चल रहा है। अगर आप किसी दूसरे ऐप में कीर्तन सुनना चाहते हैं, तो पहले यहाँ रोकें दबाएँ।',
+  },
+  pausedOther: {
+    en: 'Stopped, because other sound is playing. Press Play when it has finished.',
+    pa: 'ਰੁਕੀ ਹੋਈ ਹੈ, ਕਿਉਂਕਿ ਹੋਰ ਆਵਾਜ਼ ਚੱਲ ਰਹੀ ਹੈ। ਉਸਦੇ ਖ਼ਤਮ ਹੋਣ ਤੇ ਚਲਾਓ ਦਬਾਓ।',
+    hi: 'रुकी हुई है, क्योंकि दूसरी आवाज़ चल रही है। उसके ख़त्म होने पर चलाएँ दबाएँ।',
+  },
+  pausedPlain: { en: 'Paused.', pa: 'ਰੁਕੀ ਹੋਈ ਹੈ।', hi: 'रुकी हुई है।' },
   // Help
   help: {
     en: [

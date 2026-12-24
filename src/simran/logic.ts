@@ -108,6 +108,14 @@ export function cleanTimer(raw: unknown, today: string): SimranTimer {
   return { date: today, seconds, goalMin: TIMER_GOALS.includes(r.goalMin as number) ? (r.goalMin as number) : TIMER_GOALS[0] };
 }
 
+// The time shown: what was counted before, and the stretch running since `started` (null: not running).
+export const timerSeconds = (t: SimranTimer, started: number | null, now: number) => t.seconds + (started === null ? 0 : Math.max(0, Math.floor((now - started) / 1000)));
+
+// Another goal while the timer runs. `shown` keeps the seconds from before the running stretch, because that stretch is still
+// added on top (M13: it was counted twice). `saved` is what the phone keeps: all of it, in case the app is closed now.
+export const timerWithGoal = (t: SimranTimer, goalMin: number, total: number): { shown: SimranTimer; saved: SimranTimer } =>
+  ({ shown: { ...t, goalMin }, saved: { ...t, goalMin, seconds: total } });
+
 // 130 -> "2:10"
 export const timerClock = (seconds: number): string => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`;
 

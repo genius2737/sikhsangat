@@ -61,6 +61,10 @@ abuse (sign-in, Kirat, feedback, Ask, failure counts) hold the address in memory
 3. Approved recordings are heard by other users, chosen by the owner. They are not passed to another company, so this
    is not "sharing" in Play's sense; it is the purpose the recorder agreed to (`consent: true`).
 
+4. Reminders and the alarm are scheduled by the phone app itself, so nothing about them is sent. Only the website sends a
+   reminder's time, title and the browser's push subscription to our server (`feat_reminders_fix`, backend/remindpush.js,
+   src/calendar/remindStore.ts syncWebPush). The store forms are about the phone app; the privacy policy covers the website.
+
 ### Part A answers, question by question
 
 | Play Console question | Answer |

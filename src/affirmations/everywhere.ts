@@ -1,5 +1,5 @@
-// Positive affirmations on every screen (feat_affirm_everywhere, off by default): pure rules, no React and no native
-// modules, so they run under plain Node tests. The words come and go faintly behind whatever screen is open.
+// Positive affirmations behind the app's pages (feat_affirm_everywhere, off by default): pure rules, no React and no native
+// modules, so they run under plain Node tests. The words come and go faintly behind the pages named in ./pages.ts.
 //
 // SAFETY LIMITS: the same as the TV overlay. They are constants here, not settings: every value that reaches the screen
 // goes through a clamp below, and nothing the person or the dashboard sets can get past them.
@@ -8,6 +8,7 @@
 // Only the owner's own list (dashboard: Positive affirmations) is shown. Never BaniDB or Gurbani text.
 // The app makes no claim that this does anything to the mind: it is called "positive affirmations".
 import { looksLikeGurbani } from './logic.ts';
+import { pageAllowed } from './pages.ts';
 
 export const CAPS = { maxPerSecond: 2, minGapMs: 500, maxOpacity: 0.22, minFadeMs: 180 } as const;
 
@@ -126,33 +127,19 @@ export function parseChoice(v: unknown): ListChoice {
 }
 
 // ---------- where it may show ----------
-// Screens that show Gurbani text or play kirtan: nothing is drawn over them unless the owner turns on `overReader`.
-const READER = [
-  /^\/(sggs|hukamnama|daily-hukamnama|nitnem|simran|sehaj-paath|gurmukhi|kirtan-karaoke|pothi|paath|bani|sakhi|vyakhya)(\/|$)/,
-  /^\/granths\/(read|keertan|rehat|source|banis|folder)(\/|$)/,
-  /^\/library\/(karaoke|album)(\/|$)/,
-];
-export const isReaderPath = (path: string) => READER.some((re) => re.test(path || ''));
+// Only on the pages named in ./pages.ts, never on one that shows Gurbani, and never while audio plays. No choice opens them.
 
-// What a person can switch off screen by screen: the first part of the address.
-export const SCREEN_GROUPS = ['home', 'listen', 'library', 'learn', 'harmonium', 'more', 'settings', 'other'] as const;
+// What a person can switch off: the open pages, by kind.
+export const SCREEN_GROUPS = ['more', 'affirmations', 'other'] as const;
 export type ScreenGroup = (typeof SCREEN_GROUPS)[number];
 export function groupOf(path: string): ScreenGroup {
   const seg = (path || '/').split('?')[0].split('/').filter(Boolean)[0] || '';
-  if (seg === '' || seg === 'index') return 'home';
-  if (seg === 'listen' || seg === 'radio') return 'listen';
-  if (seg === 'library' || seg === 'kirtan-library') return 'library';
-  if (seg === 'learn' || seg === 'voice') return 'learn';
-  if (seg === 'harmonium') return 'harmonium';
-  if (seg === 'more') return 'more';
-  if (seg === 'settings' || seg === 'affirmations') return 'settings';
-  return 'other';
+  return seg === 'more' ? 'more' : seg === 'affirmations' ? 'affirmations' : 'other';
 }
 
 export type ShowCtx = { path: string; typing: boolean; playing: boolean };
 export type Prefs = {
   on: boolean; paused: boolean; speed: Speed; category: string; excluded: ScreenGroup[];
-  overReader: boolean; // a separate sub-switch, off by default: allow on reading screens and while audio plays
   noticeAccepted: boolean; // the photosensitivity notice was read and accepted
   list: string; // '' = the dashboard list; 'theme:calm' or 'list:<id>' = the person's lists (feat_affirm_edit)
   // Look and timing. Every one is clamped again where it is used, so none can pass the caps.
@@ -172,7 +159,7 @@ export const INTERVAL_RANGE = { min: 5, max: 600, default: 10 } as const; // sec
 export const clampSize = (v: unknown) => Math.round(Math.min(SIZE_RANGE.max, Math.max(SIZE_RANGE.min, finite(v, SIZE_RANGE.default))));
 export const clampInterval = (v: unknown) => Math.round(Math.min(INTERVAL_RANGE.max, Math.max(INTERVAL_RANGE.min, finite(v, INTERVAL_RANGE.default))));
 export const DEFAULT_PREFS: Prefs = {
-  on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false,
+  on: false, paused: false, speed: 'normal', category: 'all', excluded: [], noticeAccepted: false,
   list: '', unticked: [], intervalSec: null, place: 'any', size: SIZE_RANGE.default, opacity: PEAK, colour: 'auto',
 };
 
@@ -182,8 +169,7 @@ export const mayRun = (feature: boolean, p: Prefs, reducedMotionHidesAll = false
 export function mayShowHere(p: Prefs, c: ShowCtx): boolean {
   if (c.typing) return false; // never over a text box
   if (p.excluded.includes(groupOf(c.path))) return false;
-  if (!p.overReader && (isReaderPath(c.path) || c.playing)) return false;
-  return true;
+  return !c.playing && pageAllowed(c.path);
 }
 
 // What the layer is doing on the screen at `path`, so a row or a screen can say why nothing shows.
@@ -192,7 +178,7 @@ export function statusOf(p: Prefs, lineCount: number, path: string): Status {
   if (!p.on || !p.noticeAccepted) return 'off';
   if (p.paused) return 'paused';
   if (!lineCount) return 'noLines';
-  return p.excluded.includes(groupOf(path)) ? 'hiddenHere' : 'on';
+  return pageAllowed(path) && p.excluded.includes(groupOf(path)) ? 'hiddenHere' : 'on';
 }
 // English keys for the screen's translator (src/chrome/strings.ts).
 export const STATUS_TEXT: Record<Status, string> = {
@@ -211,8 +197,8 @@ export function cleanPrefs(raw: unknown): Prefs {
     on: v.on === true, paused: v.paused === true,
     speed: (SPEEDS as readonly string[]).includes(v.speed) ? v.speed : 'normal',
     category: typeof v.category === 'string' && v.category ? v.category.slice(0, 30) : 'all',
-    excluded: Array.isArray(v.excluded) ? v.excluded.filter((g: unknown): g is ScreenGroup => (SCREEN_GROUPS as readonly string[]).includes(g as string)) : [],
-    overReader: v.overReader === true,
+    // 'settings' was the name for the affirmations pages before.
+    excluded: Array.isArray(v.excluded) ? v.excluded.map((g: unknown) => (g === 'settings' ? 'affirmations' : g)).filter((g: unknown): g is ScreenGroup => (SCREEN_GROUPS as readonly string[]).includes(g as string)) : [],
     noticeAccepted: v.noticeAccepted === true,
     list: typeof v.list === 'string' && parseChoice(v.list).kind !== 'owner' ? v.list : '',
     unticked: Array.isArray(v.unticked) ? v.unticked.filter((x: unknown): x is string => typeof x === 'string' && x.length <= 80).slice(0, MAX_LINES) : [],

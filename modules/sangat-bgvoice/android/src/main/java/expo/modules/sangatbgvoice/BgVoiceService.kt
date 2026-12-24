@@ -23,7 +23,9 @@ import android.os.PowerManager
 // app alive with the screen off and shows a media-style notification with Pause/Play and Stop, and holds a PARTIAL wake
 // lock only while the voice is playing. It also sends a "tick" twice a second: React Native's own timers stop when the app
 // is in the background, so the app counts its beats from these.
-// Audio focus: asked for only when nothing else is playing, so the voice never stops or lowers another app's sound.
+// Audio focus: asked for only when nothing else is playing, so the voice never stops or lowers another app's sound. When
+// other sound is playing or starts, the voice stops (giveWay) and stays stopped until the person presses Play; for a call or a
+// spoken direction it stops until that is over.
 // NOT verified on a real phone yet: see notes/120-background-voice-track.md.
 class BgVoiceService : Service() {
   companion object {
@@ -47,6 +49,8 @@ class BgVoiceService : Service() {
     // True while the app's JavaScript is alive (it speaks the voice itself). After the app is closed the service goes on by
     // itself: OverlayLayer then speaks the same lines with the phone's text-to-speech.
     @Volatile var jsAlive = false
+    // False while only the words run and nothing is heard: then other sound does not matter.
+    @Volatile var sound = true
 
     fun setOverlay(json: String?) {
       overlayConfig = json
@@ -69,6 +73,7 @@ class BgVoiceService : Service() {
   private var playLabel = "Play"
   private var stopLabel = "Stop"
   private var playing = false
+  val isPlaying: Boolean get() = playing
   private var interrupted = false // a short interruption (a call): keep the focus request so we hear when it ends
   private val handler = Handler(Looper.getMainLooper())
   private val tick = object : Runnable {
@@ -94,7 +99,7 @@ class BgVoiceService : Service() {
     when (action) {
       ACTION_START -> { begin(); setPlaying(true) }
       // Only a tap on the notification is reported back; the app's own calls are not, or they would overwrite its state.
-      ACTION_PLAY -> { interrupted = false; setPlaying(true); if (intent.getBooleanExtra("tap", false)) onAction?.invoke("play") }
+      ACTION_PLAY -> { interrupted = false; if (intent.getBooleanExtra("tap", false)) onAction?.invoke("play"); setPlaying(true) }
       ACTION_PAUSE -> { val tap = intent.getBooleanExtra("tap", false); if (tap) interrupted = false; setPlaying(false); if (tap) onAction?.invoke("pause") }
       ACTION_STOP -> { if (intent.getBooleanExtra("tap", false)) onAction?.invoke("stop"); end() }
     }
@@ -118,9 +123,13 @@ class BgVoiceService : Service() {
 
   private fun setPlaying(on: Boolean) {
     if (!running) return
+    if (on && sound) {
+      if (!takeFocus()) { giveWay(); return }
+      onAction?.invoke("focus-held")
+    }
     playing = on
     layer?.setPlaying(on) // Pause hides the words over other apps too
-    if (on) { takeFocus(); holdWake() } else { if (!interrupted) dropFocus(); releaseWake() }
+    if (on) { if (!sound) dropFocus(); holdWake() } else { if (!interrupted) dropFocus(); releaseWake() }
     session?.setPlaybackState(PlaybackState.Builder()
       .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP)
       .setState(if (on) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, 0, 1f).build())
@@ -147,22 +156,35 @@ class BgVoiceService : Service() {
     }
   }
 
-  private fun takeFocus() {
-    if (Build.VERSION.SDK_INT < 26 || focus != null) return
+  // Other sound is playing: stop, and wait for the person's Play.
+  private fun giveWay() {
+    interrupted = false
+    setPlaying(false)
+    onAction?.invoke("other-sound")
+  }
+
+  // True when nothing else is playing and the voice may be heard.
+  private fun takeFocus(): Boolean {
+    if (focus != null) return true
     val am = getSystemService(AudioManager::class.java)
-    if (am.isMusicActive) return // something else is playing: stay underneath it
+    if (am.isMusicActive) return false // something else is playing: never over it
+    if (Build.VERSION.SDK_INT < 26) return true
     val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
       .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
       .setOnAudioFocusChangeListener { change ->
         when (change) {
-          AudioManager.AUDIOFOCUS_LOSS -> focus = null // another player started: carry on quietly under it
-          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { interrupted = true; onAction?.invoke("focus-lost") }
-          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> onAction?.invoke("focus-duck")
-          AudioManager.AUDIOFOCUS_GAIN -> { interrupted = false; onAction?.invoke("focus-back") }
+          AudioManager.AUDIOFOCUS_LOSS -> { focus = null; giveWay() } // another player started
+          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+            if (playing) { interrupted = true; setPlaying(false); onAction?.invoke("focus-lost") }
+          }
+          AudioManager.AUDIOFOCUS_GAIN -> {
+            if (interrupted) { interrupted = false; setPlaying(true); onAction?.invoke("focus-back") }
+          }
         }
       }.build()
+    if (am.requestAudioFocus(req) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false // for example during a call
     focus = req
-    am.requestAudioFocus(req)
+    return true
   }
 
   private fun dropFocus() {
