@@ -46,14 +46,22 @@ Good to know:
 
 1. With the backend running, open a browser on the same PC.
 2. Go to **http://localhost:4000/admin**
-3. Sign in with the password you chose. A sign-in lasts 12 hours. After 10 wrong passwords the sign-in is locked
-   for a while.
+3. Leave the name empty and sign in with the password you chose. A sign-in lasts 12 hours. After 10 wrong passwords the
+   device that typed them waits up to 15 minutes. A browser you have signed in with before is never kept out by others.
 
 What you can do there:
+- **Overview** (the first page): which lists fail to play in the app and how often, recordings that are missing on the
+  server (Sehaj Paath among them), and what waits for you.
+- **Helpers** (under App; only you see it): make a name and password for each person who helps you. They sign in with
+  both. Nobody can read a password back, so set a new one if it is forgotten. Your own password stays as it is.
+- **Changes**: who changed what, and when, with **Undo** for the lists and settings. Right after a change, Undo also shows
+  at the foot of the page for one minute.
+- **Text size** and **Language** (foot of the menu). Punjabi is ready for the Review queue page only, as a draft.
 - **Content lists** (left menu): add, edit or delete sakhis, Gurus, radio stations, kirtan, calendar days, baby
   names, announcements, Learn and Harmonium content, official links and more.
 - **App settings**: the feature switches (see section 5), the app name, the accent colour and a maintenance banner.
-  Press **Save settings** after a change.
+  Press **Save settings** after a change. Only what you changed is saved, and you are told when somebody else changed the
+  same setting meanwhile.
 - **Feature check**: one row per switch, with a live test of what a phone would get (OK, Empty, Off or Error).
 - **App screens (Preview)** and the **Preview** button on each row: see an item the way the app shows it.
 

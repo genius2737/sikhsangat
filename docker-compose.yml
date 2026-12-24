@@ -15,6 +15,10 @@ services:
       # login limits read the client address from X-Forwarded-For, which Caddy sets. Without Caddy it must stay 0,
       # or anyone reaching port 4000 could pick their own address and get round the limits.
       TRUST_PROXY: ${TRUST_PROXY:-0}
+      # Both optional, see docs/DEPLOY.md section 4: other web addresses that may use the dashboard's addresses, and the
+      # secret shared with our own Worker so each visitor is counted by their own address.
+      ADMIN_ORIGINS: ${ADMIN_ORIGINS:-}
+      PROXY_KEY: ${PROXY_KEY:-}
       # Ask Sangat Saathi (docs/ASK-AI.md): the Anthropic API key, kept in .env on the server only. Empty = the feature
       # stays hidden in the app. ASK_AI_MODEL is optional (default claude-opus-5-5).
       ASK_AI_KEY: ${ASK_AI_KEY:-}

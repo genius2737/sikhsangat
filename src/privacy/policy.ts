@@ -99,9 +99,9 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   });
 
   // Checked in: src/listen/report.ts, backend/listenfail.js.
-  add(online('radio'), {
+  add(online('radio') || online('kirtan_library') || online('library') || online('sehaj'), {
     id: 'playback', title: 'When something does not play',
-    paras: ['If a radio station or a kirtan recording fails to play, the app tells our server which one it was and a word for why, for example “timeout”. Nothing about you or your device is in the report. Only a count is kept, so that broken links can be mended.'],
+    paras: ['If a radio station or a recording from one of the app’s lists fails to play, the app tells our server which one it was and a word for why, for example “timeout”. Nothing about you or your device is in the report. Only a count is kept, so that broken links can be mended.'],
   });
 
   // Checked in: src/gurmukhi/recordApi.ts (consent: true), app/learn/record.tsx, backend/gurmukhisound.js.

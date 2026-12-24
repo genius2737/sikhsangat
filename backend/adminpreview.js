@@ -57,6 +57,9 @@
     { id: 21, title: 'Rehras Sahib', gurmukhi: 'ਰਹਰਾਸਿ ਸਾਹਿਬ', when: 'Evening' },
     { id: 23, title: 'Kirtan Sohila', gurmukhi: 'ਸੋਹਿਲਾ ਸਾਹਿਬ', when: 'Night' },
   ];
+  // Ardas closes the list while feat_nitnem_ardas is on (a copy of ARDAS there). adminpreview.test.js holds both to the app's.
+  const ARDAS = { id: 24, title: 'Ardas', gurmukhi: 'ਅਰਦਾਸ', when: 'Night' };
+  const nitnemList = (config) => (!config || config.feat_nitnem_ardas === 'on' ? [...NITNEM, ARDAS] : NITNEM);
   const BANIDB = 'https://api.banidb.com/v2';
   const PROBE_QUERY = encodeURIComponent('[out:json][timeout:10];node(1);out ids;');
   // BaniDB lines -> { id, gurmukhi, english, translit } as toVerse in src/api/banidb.ts does.
@@ -493,7 +496,7 @@
     { flag: 'feat_barakhadi', open: 'learn/barakhadi', note: 'No API: a Barakhadi chart and practice round in Learn Gurmukhi. Text only; no audio is recorded for these syllables (not verified by ear).', works: ['Chart of every consonant with every vowel sign', 'Tap a syllable to see it large with its sound in English letters', 'Practice round on one row, scored by the mastery system', 'Off: the Learn screens are as they were'] },
     { flag: 'feat_hukamnama', open: 'hukamnama', api: { url: `${BANIDB}/hukamnamas/today`, external: 'BaniDB', count: (j) => hukamVerses(j).length },
       works: ["Today's Hukamnama loads from BaniDB, with translation", 'Pull to refresh; the last copy is kept for offline'] },
-    { flag: 'feat_nitnem', open: '(tabs)', api: { url: `${BANIDB}/banis/2`, external: 'BaniDB', count: (j) => baniVerses(j).length }, extra: { label: 'Banis listed', n: NITNEM.length },
+    { flag: 'feat_nitnem', open: '(tabs)', api: { url: `${BANIDB}/banis/2`, external: 'BaniDB', count: (j) => baniVerses(j).length }, extra: { label: 'Banis listed', n: nitnemList().length },
       works: ['The seven banis open from BaniDB', 'Your place in each bani is remembered', 'Saved banis show in Saved'] },
     { flag: 'feat_sggs', open: 'sggs', api: { url: `${BANIDB}/angs/1/G`, external: 'BaniDB', count: (j) => (Array.isArray(j && j.page) ? j.page.length : 0) },
       works: ['Any Ang from 1 to 1430 opens', 'First-letter search', 'Bookmarks and recent Angs offline'] },
@@ -872,7 +875,7 @@
 
   return {
     esc, previewHtml, paragraphs, teachingsList, readingTime, gurushipLabel, nextDate, CATEGORY_COLOR, genderLabel, publicNote,
-    NITNEM, BANIDB, toVerse, baniVerses, hukamVerses,
+    NITNEM, ARDAS, nitnemList, BANIDB, toVerse, baniVerses, hukamVerses,
     parseSargam, harmoniumPlan, notationTokens, beatMs, clampBpm, renderNote, SOUND, HARMONIUM_MAX_VOLUME, BASE_MIDI, MIDDLE_SA,
     LOCATION_NOTICE, OVERPASS, OVERPASS_MIRROR, overpassQuery, overpassPlaces, distanceKm,
     PHONE, TV, NOISE_PEAK, noiseBed, durationFor, visibleFor, flashOpacity, phoneMix, tvFlashPlan, tvOpacityAt, tvMix, tvLines, GURBANI_MARKS,

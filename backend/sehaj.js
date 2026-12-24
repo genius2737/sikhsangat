@@ -72,4 +72,4 @@ function available(dir, correctedDir, useCorrected) {
   return TRACKS.filter((t) => there(path.join(dir, t.file)) || (useCorrected && there(path.join(correctedDir, t.file)))).map((t) => t.no);
 }
 
-module.exports = { audio, available, correctedWords, rangeOf };
+module.exports = { TRACKS, audio, available, correctedWords, rangeOf };

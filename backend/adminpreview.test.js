@@ -18,8 +18,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 (async () => {
   // ---------- copies of app values ----------
-  const { NITNEM } = await app('src/data/nitnem.ts');
+  const { NITNEM, ARDAS } = await app('src/data/nitnem.ts');
   ok(same(V.NITNEM, NITNEM.map((b) => ({ id: b.id, title: b.title, gurmukhi: b.gurmukhi, when: b.when }))), 'Nitnem banis match src/data/nitnem.ts');
+  ok(same(V.nitnemList({ feat_nitnem_ardas: 'on' }), [...NITNEM, ARDAS].map((b) => ({ id: b.id, title: b.title, gurmukhi: b.gurmukhi, when: b.when }))) && V.nitnemList({ feat_nitnem_ardas: 'off' }).length === NITNEM.length, 'L19: the preview lists 8 banis with Ardas last, as the app does, and 7 with Ardas switched off');
 
   const H = await app('src/harmonium/logic.ts');
   const inputs = ['S R G M P D N S\'', 'S:2 - R:0.5 _ G+P | M# ||', "N, S r g M# d n S''", 'S - - -', '- S', 'X', 'S:0', 'm', "S',", '_', 'S+S+G', ''];
