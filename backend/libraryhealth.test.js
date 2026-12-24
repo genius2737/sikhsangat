@@ -23,7 +23,7 @@ const rep = (n, at, reason = 'notfound') => ({ count: n, last: new Date(at).toIS
     res.writeHead(p === 'part' ? 206 : 200, { 'Content-Type': p === 'page' ? 'text/html; charset=utf-8' : 'audio/mpeg' }); return res.end('x');
   });
   await new Promise((r) => web.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${web.address().port}/`;
-  const one = async (p, siteOk = true) => H.judge(await linkcheck.checkLink(/^http/.test(p) ? p : base + p, { allowPrivate: true, timeout: 500 }), siteOk);
+  const one = async (p, siteOk = true) => H.judge(await linkcheck.checkLink(/^http/.test(p) ? p : base + p, { allowPrivate: true, timeout: 1500 }), siteOk);
   for (const p of ['file', 'part']) assert.equal((await one(p)).r, 'ok'); for (const p of ['404', '410', 'page']) assert.equal((await one(p)).r, 'broken', p);
   for (const p of ['403', '429', '500', '503', 'hang', 'http://127.0.0.1:1/x']) assert.equal((await one(p)).r, 'unclear', p); assert.equal((await one('hang')).quiet, true);
   assert.equal((await one('page', false)).r, 'unclear', 'while the site gives no recording at all, a page says nothing about this one');

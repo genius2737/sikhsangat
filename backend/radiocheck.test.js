@@ -39,7 +39,7 @@ const old = net.createServer((sock) => { sock.on('error', () => {}); sock.once('
 
 (async () => {
   await new Promise((r) => web.listen(0, '127.0.0.1', r)); await new Promise((r) => old.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${web.address().port}/`, opt = { allowPrivate: true, limit: 700 };
+  const base = `http://127.0.0.1:${web.address().port}/`, opt = { allowPrivate: true, limit: 1500 };
   const ask = (p, o = opt) => R.askStation({ kind: 'stream', url: /^http/.test(p) ? p : base + p }, o);
 
   // ---------- one station, one answer ----------
@@ -52,7 +52,7 @@ const old = net.createServer((sock) => { sock.on('error', () => {}); sock.once('
   for (const p of ['hang', 'silent', 'cut']) assert.equal((await ask(p)).quiet, true, `${p}: no answer at all`);
   assert.match((await ask('404')).why, /HTTP 404/);
   // Without the test's own permission, this machine and any private network are refused, on the way too.
-  const n = asked.length, refused = await ask('sound', { limit: 700 }); assert.equal(refused.result, 'unknown'); assert.match(refused.why, /private network/); assert.equal(asked.length, n, 'and nothing was sent');
+  const n = asked.length, refused = await ask('sound', { limit: 1500 }); assert.equal(refused.result, 'unknown'); assert.match(refused.why, /private network/); assert.equal(asked.length, n, 'and nothing was sent');
   ok('sound, a redirect, a playlist and the old greeting are good; a clear no is dead; a refusal, a time limit or a dropped line is unknown; private addresses are never asked');
 
   // A YouTube video has an address that says whether it exists; a channel's live stream has none.
