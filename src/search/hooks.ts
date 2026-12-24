@@ -17,6 +17,7 @@ import { stationGroups } from '@/radio/logic';
 import { useRadioRows } from '@/listen/hooks';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF as AMRITVELA_HREF } from '@/amritvela/logic';
 import { useOffline } from '@/library/offline';
+import { useNameRows } from '@/names/hooks';
 import { getJson, HttpError } from '@/library/api';
 import { parseTracks, tracksQuery } from '@/library/logic';
 import banisFile from './banis.json';
@@ -113,7 +114,10 @@ const INDEX_FLAGS = [...new Set([...DESTINATIONS.flatMap((d) => [d.flag, d.alsoF
 
 // Returns getIndex(): the index is built on the first call (the first search), and again only when a list changes.
 export function useLocalIndex() {
-  const { content, on } = useContent();
+  const { content: sent, on } = useContent();
+  // The baby names are loaded with the Search page, not with the app (H1); the index is built again when they arrive.
+  const names = useNameRows(on('names')).rows;
+  const content = useMemo(() => ({ ...sent, names }), [sent, names]);
   const events = useEvents();
   const vyakhya = useVyakhyaItems();
   const { saved } = useOffline();

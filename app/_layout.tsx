@@ -273,22 +273,26 @@ export default function Root() {
     return () => clearTimeout(h);
   }, []);
   const ready = loaded || !!error || waited;
-  // Keep the splash up until fonts are ready (if they fail, system fonts are used).
-  if (!ready) return null;
+  // The splash stays up until the fonts are ready (if they fail, system fonts are used) and the content is known. Both are
+  // asked for at once: a slow line no longer waits for one and then the other (L12).
   return (
     <AppProvider>
       <ContentProvider>
-        <HideSplash />
-        <DisplayProvider>
-        <OnboardingProvider>
-          <ReminderEngine />
-          <ListenProvider>
-            <LinksBridge />
-            <Shell />
-            <PreviewStamp />
-          </ListenProvider>
-        </OnboardingProvider>
-        </DisplayProvider>
+        {ready ? (
+          <>
+            <HideSplash />
+            <DisplayProvider>
+              <OnboardingProvider>
+                <ReminderEngine />
+                <ListenProvider>
+                  <LinksBridge />
+                  <Shell />
+                  <PreviewStamp />
+                </ListenProvider>
+              </OnboardingProvider>
+            </DisplayProvider>
+          </>
+        ) : null}
       </ContentProvider>
     </AppProvider>
   );

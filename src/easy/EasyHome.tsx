@@ -1,16 +1,17 @@
-// Easy Home (feat_easy_mode, off by default): a few big rows for the things most people open the app for. Used by Home
+// Easy Home (Easy mode, off until the person picks it): a few big rows for the things most people open the app for. Used by Home
 // in place of the full page. Every row opens an existing screen; the full page of sections stays under "Everything else".
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { column, fonts, Screen, type, typo, useTheme } from '@/ui';
+import { Button, column, fonts, Screen, type, typo, useTheme } from '@/ui';
 import type { IconName } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
+import { useApp } from '@/store';
 import { useContinueBani } from '@/nitnem/useContinue';
 import { useAppLang } from '@/onboarding/store';
 import { HomeRow } from '@/home/HomeRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { easyItems, easyText, greetingFor } from './logic';
+import { EASY_CHOICE, easyItems, easyText, greetingFor } from './logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { calendarLine } from '@/review/sangrand';
 
@@ -21,6 +22,7 @@ export default function EasyHome() {
   const dates = calendarLine(new Date(), ct, useChromeLang());
   const { content, on } = useContent();
   const today = new Date();
+  const { setSetting } = useApp();
 
   // The bani left unfinished today (Home's own rule, src/nitnem/useContinue.ts): one tap goes back to it.
   const cont = useContinueBani(today);
@@ -56,7 +58,8 @@ export default function EasyHome() {
           </HomeRow>
         );
       })}
-      <View style={{ height: 8 }} />
+      {/* The way back, on the page itself: nobody is left in a Home they did not want. */}
+      <Button title={EASY_CHOICE[lang].full} tone="ghost" icon="grid" onPress={() => setSetting('easyMode', false)} style={{ marginTop: 8, marginBottom: 8 }} />
       <FeedbackLink screen="home" />
     </Screen>
   );

@@ -61,6 +61,7 @@
     "test:layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/layout.test.mjs",
     "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs",
     "test:display": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/display/logic.test.mjs",
+    "test:lazy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/lazy.test.mjs",
     "test:easy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/easy/logic.test.mjs",
     "test:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/logic.test.mjs",
     "test:learn-sacred": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/sacred.test.mjs",

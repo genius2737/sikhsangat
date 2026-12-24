@@ -162,7 +162,7 @@ test('with the switch off the instrument is as before: the same files and the sa
 });
 
 test('honest: the app and the docs say the sound is synthesised, not recorded', () => {
-  assert.match(read('app/harmonium/index.tsx'), /The sounds are made by the app \(synthesised\), not recorded from a real harmonium\./);
+  assert.match(read('src/harmonium/pages/index.tsx'), /The sounds are made by the app \(synthesised\), not recorded from a real harmonium\./);
   assert.match(read('docs/HARMONIUM.md'), /feat_harm_reed_sound/);
   assert.match(read('scripts/make-harmonium-sounds.js'), /Both sets are synthesised: nothing is recorded and nothing is downloaded\./);
 });

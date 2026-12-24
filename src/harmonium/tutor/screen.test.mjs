@@ -33,8 +33,8 @@ test('the switch is wired: server list, app default, admin text, docs, preview',
 });
 
 test('both routes exist, are in the layout, and the screens check the switch', () => {
-  assert.ok(existsSync(new URL(root + 'app/harmonium/tutor.tsx', import.meta.url)));
-  assert.ok(existsSync(new URL(root + 'app/harmonium/tutor-play.tsx', import.meta.url)));
+  assert.ok(existsSync(new URL(root + 'src/harmonium/pages/tutor.tsx', import.meta.url)));
+  assert.ok(existsSync(new URL(root + 'src/harmonium/pages/tutor-play.tsx', import.meta.url)));
   const layout = read(root + 'app/_layout.tsx');
   assert.match(layout, /name="harmonium\/tutor"/);
   assert.match(layout, /name="harmonium\/tutor-play"/);
@@ -43,12 +43,12 @@ test('both routes exist, are in the layout, and the screens check the switch', (
 });
 
 test('Learn Harmonium links to the tutor, only while the switch is on, and the list opens every level it shows', () => {
-  const home = read(root + 'app/harmonium/index.tsx');
+  const home = read(root + 'src/harmonium/pages/index.tsx');
   assert.match(home, /content\.on\('harm_tutor'\)[^\n]*router\.push\('\/harmonium\/tutor'\)/);
   const screens = read('./screens.tsx');
   assert.match(screens, /tutor-play\?level=\$\{id\}/);
   assert.match(screens, /levelOpen\(progress, l\.n\)/);
-  assert.match(read(root + 'app/harmonium/tutor-play.tsx'), /practice === '1'/);
+  assert.match(read(root + 'src/harmonium/pages/tutor-play.tsx'), /practice === '1'/);
 });
 
 test('a new learner has only level 1 open', () => {

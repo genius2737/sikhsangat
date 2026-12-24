@@ -336,7 +336,7 @@ test('shabad sources: the whole shabad and each line with notes, none for a line
 test('a shabad is played along and never scored; an alankar is scored', () => {
   assert.equal(G.isScored({ group: 'shabad' }), false);
   assert.equal(G.isScored({ group: 'alankar' }), true);
-  const play = readFileSync(new URL('../../app/harmonium/game-play.tsx', import.meta.url), 'utf8');
+  const play = readFileSync(new URL('../../src/harmonium/pages/game-play.tsx', import.meta.url), 'utf8');
   assert.match(play, /const out = scored \? best\.save\(/, 'no best score is saved for a shabad');
   assert.match(play, /phase === 'play' && song && scored \?/, 'no running score');
   assert.match(play, /scored \? <Result /, 'no result');

@@ -1,13 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { API_URL, useContent } from '@/content';
+import { lazy } from '@/offline/lazy';
 import { filterRows } from '@/search/logic';
 import { SCOPES_FLAG, TEXT_OF } from '@/search/scopes';
 import { type BabyName, type GenderFilter, type NamesPage, PAGE, appendPage, fetchNames, queryNames, toNames } from './logic';
 
-// The bundled names (or the names of an older server that still sends them in /api/content), cleaned and sorted once.
-export function useNames() {
-  const { content } = useContent();
-  return useMemo(() => toNames(content.names), [content.names]);
+// The app's own names, loaded the first time a page needs them (H1): 250 KB that no other page uses.
+const bundledNames = lazy<unknown[]>(() => import('@/data/seed/names.json'));
+
+// The bundled names' rows, or those of an older server that still sends them in /api/content. `ready` is false while they
+// are being loaded, so a page can say so; if they cannot be had, the list stays empty until a page asks again.
+export function useNameRows(want = true): { rows: any[]; ready: boolean } {
+  const sent = useContent().content.names;
+  const [own, setOwn] = useState<unknown[] | undefined>(() => bundledNames.now());
+  const need = want && !sent.length && !own;
+  useEffect(() => {
+    if (!need) return;
+    let live = true;
+    bundledNames.get().then((v) => { if (live) setOwn(v); }, () => { if (live) setOwn([]); });
+    return () => { live = false; };
+  }, [need]);
+  return { rows: sent.length ? sent : own ?? NONE, ready: !need };
+}
+const NONE: any[] = [];
+
+// The same names, cleaned and sorted once.
+function useNames(want = true) {
+  const { rows, ready } = useNameRows(want);
+  return { local: useMemo(() => toNames(rows), [rows]), ready };
 }
 
 // Names seen from the server in this session, so the shortlist and the detail sheet can find them by id.
@@ -18,7 +38,7 @@ const remember = (list: BabyName[]) => { for (const n of list) known.set(n.id, n
 // GET /api/names, which has the dashboard's edits; offline, or when the server does not answer, the same search
 // runs on the bundled names. loadMore adds the next page.
 export function useNameSearch(query: string, gender: GenderFilter, letter: string) {
-  const local = useNames();
+  const { local, ready } = useNames();
   const q = query.trim();
   const scopes = useContent().on(SCOPES_FLAG);
   const key = `${q}\u0000${gender}\u0000${letter}`;
@@ -69,7 +89,7 @@ export function useNameSearch(query: string, gender: GenderFilter, letter: strin
 
   return {
     names: page.names, total: page.total, letters: page.letters,
-    hasMore: page.names.length < page.total, loading: loading && !remote, loadingMore: more,
+    hasMore: page.names.length < page.total, loading: !remote && (loading || !ready), loadingMore: more,
     offline: !!API_URL && failed,
     loadMore,
   };
@@ -78,7 +98,7 @@ export function useNameSearch(query: string, gender: GenderFilter, letter: strin
 // Names by id for the shortlist and favourites: bundled names, names seen this session, and (with a server) the
 // shortlisted ids asked for directly, so a name added in the dashboard shows up too.
 export function useNamesById(ids: string[]) {
-  const local = useNames();
+  const { local } = useNames(ids.length > 0);
   const [fetched, setFetched] = useState<BabyName[]>([]);
   const key = ids.join(',');
   useEffect(() => {

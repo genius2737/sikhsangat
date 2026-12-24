@@ -73,7 +73,7 @@ ok(() => {
   const ui = read('src/ui.tsx');
   assert.ok(/export function ArchTile/.test(ui) && /export function ArchGrid/.test(ui), 'one shared arch tile and grid');
   assert.ok(!/boxShadow|shadowColor|LinearGradient/.test(ui), 'no shadow or gradient in the shared components');
-  for (const f of ['app/(tabs)/more.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/nitnem.tsx', 'app/paath/index.tsx', 'app/granths/index.tsx', 'app/learn/index.tsx']) assert.ok(/<ArchTile/.test(read(f)), `${f} offers its entries as arch tiles`);
+  for (const f of ['app/(tabs)/more.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/nitnem.tsx', 'app/paath/index.tsx', 'app/granths/index.tsx', 'src/learn/pages/index.tsx']) assert.ok(/<ArchTile/.test(read(f)), `${f} offers its entries as arch tiles`);
 }, 'entry tiles are the shared ArchTile on More, Home, Nitnem, Paath, Granths and Learn');
 
 ok(() => {

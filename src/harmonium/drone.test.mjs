@@ -175,14 +175,14 @@ test('the switch: described, defaulted and shown in the places every switch is',
   assert.match(read('docs/FEATURE-SWITCHES.md'), /`feat_harm_drone`/);
 });
 test('the screen is behind the switch and Learn Harmonium, and its home row only shows with the switch on', () => {
-  const screen = read('app/harmonium/drone.tsx');
+  const screen = read('src/harmonium/pages/drone.tsx');
   assert.match(screen, /HarmoniumGate/);
   assert.match(screen, /on\('harm_drone'\)/);
-  assert.match(read('app/harmonium/index.tsx'), /on\('harm_drone'\)/);
+  assert.match(read('src/harmonium/pages/index.tsx'), /on\('harm_drone'\)/);
   assert.match(read('app/_layout.tsx'), /harmonium\/drone/);
 });
 test('the screen uses only what is installed: no new package, no TextInput, no emoji', () => {
-  const files = ['app/harmonium/drone.tsx', 'src/harmonium/droneAudio.ts', 'src/harmonium/droneUi.tsx'];
+  const files = ['src/harmonium/pages/drone.tsx', 'src/harmonium/droneAudio.ts', 'src/harmonium/droneUi.tsx'];
   for (const f of files) {
     const src = read(f);
     assert.ok(!/\bTextInput\b/.test(src), f + ' uses TextInput');

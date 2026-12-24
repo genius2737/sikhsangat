@@ -27,32 +27,55 @@ test('saved state: bad data falls back to not done, English, no permissions seen
 
 test('shown once: the tour shows while not done, never before the saved state is read, never while the switch is off', () => {
   const saved = L.DEFAULT_SAVED;
-  assert.equal(L.showOnboarding({ flagOn: true, ready: true, saved }), true);
-  assert.equal(L.showOnboarding({ flagOn: false, ready: true, saved }), false); // off: nothing changes
-  assert.equal(L.showOnboarding({ flagOn: true, ready: false, saved }), false);
-  assert.equal(L.showOnboarding({ flagOn: true, ready: true, saved: { ...saved, done: true } }), false);
+  assert.equal(L.showOnboarding({ flagOn: true, ready: true, saved, path: '/' }), true);
+  assert.equal(L.showOnboarding({ flagOn: false, ready: true, saved, path: '/' }), false); // off: nothing changes
+  assert.equal(L.showOnboarding({ flagOn: true, ready: false, saved, path: '/' }), false);
+  assert.equal(L.showOnboarding({ flagOn: true, ready: true, saved: { ...saved, done: true }, path: '/' }), false);
 });
 
 test('skip ends the tour like finishing: the saved state is done and Welcome follows', () => {
   const done = { ...L.DEFAULT_SAVED, done: true };
-  const g = { flagOn: true, ready: true, saved: done, signedIn: false, mode: 'once', shownThisRun: false };
+  const g = { flagOn: true, ready: true, path: '/onboarding', saved: done, signedIn: false, mode: 'once', shownThisRun: false };
   assert.equal(L.showWelcome({ ...g, justFinished: true }), true);
 });
 
 test('repeat from Settings: not done again shows the tour; the Welcome screen is not forced a second time', () => {
   const again = { ...L.DEFAULT_SAVED, lang: 'pa', done: false };
-  assert.equal(L.showOnboarding({ flagOn: true, ready: true, saved: again }), true);
-  const g = { flagOn: true, ready: true, saved: { ...again, done: true }, signedIn: false, mode: 'once', shownThisRun: true, justFinished: false };
+  assert.equal(L.showOnboarding({ flagOn: true, ready: true, saved: again, path: '/settings', asked: true }), true);
+  const g = { flagOn: true, ready: true, path: '/onboarding', saved: { ...again, done: true }, signedIn: false, mode: 'once', shownThisRun: true, justFinished: false };
   assert.equal(L.showWelcome(g), false);
 });
 
 test('guest path: after Continue as guest (shownThisRun) Welcome never shows again this run, even on "signedout"', () => {
-  const g = { flagOn: true, ready: true, saved: { ...L.DEFAULT_SAVED, done: true }, signedIn: false, mode: 'signedout', justFinished: false };
+  const g = { flagOn: true, ready: true, path: '/', saved: { ...L.DEFAULT_SAVED, done: true }, signedIn: false, mode: 'signedout', justFinished: false };
   assert.equal(L.showWelcome({ ...g, shownThisRun: false }), true); // a later start, signed out, owner chose every start
   assert.equal(L.showWelcome({ ...g, shownThisRun: true }), false);
   assert.equal(L.showWelcome({ ...g, shownThisRun: false, signedIn: true }), false);
   assert.equal(L.showWelcome({ ...g, shownThisRun: false, mode: 'once' }), false);
   assert.equal(L.showWelcome({ ...g, shownThisRun: false, flagOn: false }), false);
+});
+
+test('M49: the tour starts in the phone\'s own language', () => {
+  const cases = { pa: [['pa'], ['pa-IN', 'en-IN'], ['pa_IN'], ['pa-Guru-IN'], ['pa_IN_#Guru'], ['gu-IN', 'pa-IN']], hi: [['hi-IN', 'en'], ['hi_IN'], ['mr', 'hi']], en: [[], ['en-GB', 'pa'], ['fr'], ['pa-Arab-PK'], ['pa_PK_#Arab'], ['pap'], ['']] };
+  for (const [lang, lists] of Object.entries(cases)) for (const l of lists) assert.equal(L.phoneLang(l), lang, JSON.stringify(l));
+  const store = read('./store.tsx');
+  assert.match(store, /kept \?\? \(ready && flagOn \? \{ \.\.\.DEFAULT_SAVED, lang: phoneLang\(phoneLanguages\(\)\) \} : DEFAULT_SAVED\)/, 'only while there is a tour, and never over a saved choice');
+  assert.match(read('./phoneLang.ts'), /Settings\.get\('AppleLanguages'\)/);
+  assert.match(read('./phoneLang.web.ts'), /navigator\.languages/);
+});
+
+test('H2: a new person who opens a shared page keeps it; the tour and Welcome wait for Home', () => {
+  const g = { flagOn: true, ready: true, saved: L.DEFAULT_SAVED };
+  for (const path of ['/bani/2', '/nitnem', '/hukamnama', '/sggs', '/daily-quote', '/settings']) assert.equal(L.showOnboarding({ ...g, path }), false, path);
+  assert.equal(L.showOnboarding({ ...g, path: '/' }), true, 'Home, reached from the shared page or on a later day');
+  assert.equal(L.showOnboarding({ ...g, path: '/settings', asked: true }), true, 'asked for in Settings: at once');
+  const w = { flagOn: true, ready: true, saved: { ...L.DEFAULT_SAVED, done: true }, signedIn: false, mode: 'signedout', shownThisRun: false, justFinished: false };
+  assert.equal(L.showWelcome({ ...w, path: '/bani/2' }), false, 'Welcome on every start does not take a shared page either');
+  assert.equal(L.showWelcome({ ...w, path: '/' }), true);
+  assert.equal(L.showWelcome({ ...w, path: '/onboarding', justFinished: true }), true);
+  const store = read('./store.tsx');
+  assert.match(store, /showOnboarding\(\{ flagOn, ready, saved, path, asked \}\)/);
+  assert.match(store, /showWelcome\(\{ flagOn, ready, saved, path,/);
 });
 
 test('Apple button on iPhone only', () => {

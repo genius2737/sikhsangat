@@ -1,7 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
-import { TutorPlayScreen } from '@/harmonium/tutor/screens';
+// The page is src/harmonium/pages/tutor-play.tsx, loaded when it is opened (H1, src/page/LazyPage.tsx).
+import { lazyPage } from '@/page/LazyPage';
 
-export default function TutorPlayRoute() {
-  const { level, practice } = useLocalSearchParams<{ level?: string; practice?: string }>();
-  return <TutorPlayScreen levelId={String(level || '')} practice={practice === '1'} />;
-}
+export default lazyPage(() => import('@/harmonium/allPages').then((m) => m.tutorPlay));

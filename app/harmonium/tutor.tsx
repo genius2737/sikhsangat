@@ -1,5 +1,4 @@
-import { TutorListScreen } from '@/harmonium/tutor/screens';
+// The page is src/harmonium/pages/tutor.tsx, loaded when it is opened (H1, src/page/LazyPage.tsx).
+import { lazyPage } from '@/page/LazyPage';
 
-export default function TutorRoute() {
-  return <TutorListScreen />;
-}
+export default lazyPage(() => import('@/harmonium/allPages').then((m) => m.tutor));

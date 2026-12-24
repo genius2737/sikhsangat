@@ -158,7 +158,7 @@ test('passing needs three in four of the step\'s own questions; review questions
 
 // ---------- unlocking and progress ----------
 test('every step is open to everyone; a pass only moves Continue to the next step (M25)', () => {
-  for (const f of ['course.tsx', 'step.tsx', 'play.tsx']) assert.ok(!/stepOpen|Pass step \{n\} to open|Opens when you pass step/.test(readFileSync(new URL(`../../app/learn/${f}`, import.meta.url), 'utf8')), `${f} locks no step`);
+  for (const f of ['course.tsx', 'step.tsx', 'play.tsx']) assert.ok(!/stepOpen|Pass step \{n\} to open|Opens when you pass step/.test(readFileSync(new URL(`../../src/learn/pages/${f}`, import.meta.url), 'utf8')), `${f} locks no step`);
   let s = EMPTY_COURSE;
   assert.equal(currentStep(s, COURSE), 0);
   const fail = [{ level: 1, correct: false }, { level: 1, correct: true }];

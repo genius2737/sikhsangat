@@ -47,10 +47,13 @@ function readAgo(at: number, ct: CT, locale?: string) {
 }
 
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
-// Easy mode (feat_easy_mode, off by default) swaps the full page for a short one with big rows.
+// Easy mode, each person's own choice (Settings and the tour), swaps the full page for a short one with big rows. The server's
+// switch feat_easy_mode is not read here any more: on, it gave everyone Easy Home with no way back (C1).
 export default function Home() {
-  const { on } = useContent();
-  return on('easy_mode') ? <EasyHome /> : <FullHome />;
+  const { state, ready } = useApp();
+  // The saved settings are read first, a moment after the start: the full Home never shows for a moment to someone who chose Easy mode.
+  if (!ready) return null;
+  return state.settings.easyMode ? <EasyHome /> : <FullHome />;
 }
 
 function FullHome() {

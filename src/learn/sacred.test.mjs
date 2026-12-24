@@ -122,7 +122,7 @@ test('every Gurbani word and the whole Mool Mantar has a place in the list a rea
 });
 test('there is one door to the computer voice: no Learn, letters or Voice Tutor file calls it but say.ts, which asks the guard', () => {
   const root = new URL('../../', import.meta.url);
-  for (const dir of ['src/learn/', 'src/gurmukhi/', 'src/voice/', 'src/harmonium/', 'src/harmcourse/', 'src/harmhome/', 'app/learn/', 'app/harmonium/']) {
+  for (const dir of ['src/learn/', 'src/gurmukhi/', 'src/voice/', 'src/harmonium/', 'src/harmcourse/', 'src/harmhome/', 'src/learn/pages/', 'src/harmonium/pages/']) {
     for (const f of readdirSync(new URL(dir, root), { recursive: true }).map(String).filter((y) => /\.tsx?$/.test(y))) {
       const calls = /Speech\.speak\(|speechSynthesis/.test(readFileSync(new URL(dir + f, root), 'utf8'));
       assert.equal(calls, dir + f === 'src/learn/say.ts', dir + f);
@@ -130,7 +130,7 @@ test('there is one door to the computer voice: no Learn, letters or Voice Tutor 
   }
   assert.ok(!/Speech\.speak\(/.test(readFileSync(new URL('app/voice.tsx', root), 'utf8')));
   assert.match(readFileSync(new URL('src/learn/say.ts', root), 'utf8'), /if \([^\n]*!mayVoice\(text\)[^\n]*\) return false;\n\s*Speech\.speak\(/);
-  const step = readFileSync(new URL('app/learn/step.tsx', root), 'utf8');
+  const step = readFileSync(new URL('src/learn/pages/step.tsx', root), 'utf8');
   assert.match(step, /readAlong \? <GameButton title=\{ct\('I have read along'\)\}/, 'the last page offers read along, not the check');
 });
 

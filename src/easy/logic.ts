@@ -1,4 +1,6 @@
-// Easy mode (feat_easy_mode, off by default): a short Home for first-time and elder users. Pure logic, no React, so it can
+// Easy mode: a short Home for first-time and elder users. Each person's own choice (C1, 24 Dec 2026: Settings, Text size and
+// appearance, and the welcome tour; `easyMode` in src/settings.ts), off until they pick it. The server's switch
+// feat_easy_mode no longer changes anybody's Home: on, it replaced everyone's, with no way back. Pure logic, no React, so it can
 // be tested on its own. Every row opens a screen that already exists; nothing here is new content.
 import type { Lang } from '../onboarding/logic';
 
@@ -91,6 +93,13 @@ export const EASY_TEXT: Record<EasyId | 'hello', Record<Lang, Words>> = {
     pa: { title: 'ਹੋਰ ਸਭ ਕੁਝ', detail: 'ਐਪ ਦੇ ਸਾਰੇ ਭਾਗ' },
     hi: { title: 'बाकी सब कुछ', detail: 'ऐप के सभी भाग' },
   },
+};
+
+// The choice itself: the switch in Settings and in the tour, and the way back at the foot of Easy Home. DRAFTS too.
+export const EASY_CHOICE: Record<Lang, Words & { full: string }> = {
+  en: { title: 'Easy mode', detail: 'A short Home with a few big buttons. You can change it any time in Settings.', full: 'Show the full Home' },
+  pa: { title: 'ਸੌਖਾ ਮੋਡ', detail: 'ਕੁਝ ਵੱਡੇ ਬਟਨਾਂ ਵਾਲਾ ਛੋਟਾ ਮੁੱਖ ਪੰਨਾ। ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।', full: 'ਪੂਰਾ ਮੁੱਖ ਪੰਨਾ ਵਿਖਾਓ' },
+  hi: { title: 'आसान मोड', detail: 'कुछ बड़े बटनों वाला छोटा होम पेज। इसे सेटिंग्स में कभी भी बदल सकते हैं।', full: 'पूरा होम पेज दिखाएँ' },
 };
 
 export const easyText = (id: EasyId | 'hello', lang: Lang): Words => EASY_TEXT[id][lang] ?? EASY_TEXT[id].en;

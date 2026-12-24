@@ -4,24 +4,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 import { apiBase } from './apiBase';
 import { CONTENT_REFRESH_MS, CONTENT_TIMEOUT_MS, dueForRefresh, fetchJsonWithin, newestOnly, retryDelay } from './offline/load';
-import gurus from './data/seed/gurus.json';
-import sakhis from './data/seed/sakhis.json';
-import names from './data/seed/names.json';
 import events from './data/seed/events.json';
 import radio from './data/seed/radio.json';
 import kirtan from './data/seed/kirtan.json';
-import announcements from './data/seed/announcements.json';
-import learnWords from './data/seed/learn_words.json';
-import learnSentences from './data/seed/learn_sentences.json';
-import learnPassages from './data/seed/learn_passages.json';
-import harmoniumLessons from './data/seed/harmonium_lessons.json';
-import harmoniumExercises from './data/seed/harmonium_exercises.json';
-import harmoniumMelodies from './data/seed/harmonium_melodies.json';
-import vyakhya from './data/seed/vyakhya.json';
-import sources from './data/seed/sources.json';
-import baniAudio from './data/seed/bani_audio.json';
-import { mergeContent } from './contentMerge';
-import { approvedSakhis } from './review/bundle';
+import { mergeContent, needsStarter } from './contentMerge';
+import { firstWaitMs, lazy } from './offline/lazy';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
 export const API_URL = apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
@@ -55,7 +42,7 @@ const DEFAULT_CONFIG: Config = {
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
   feat_listen: 'on', feat_calendar: 'off', feat_gurmukhi: 'on', feat_library: 'on', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'on', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_kirat: 'on', feat_sources: 'on', feat_search: 'off', feat_paath_audio: 'on', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', feat_gutkas_pothi: 'on', feat_sikhnet_links: 'on', feat_amritvela_local: 'off', feat_fav_folders: 'off', feat_nitnem_folder: 'off', feat_clean_names: 'on', feat_gurmukhi_sound: 'on', feat_bani_audio_fix: 'on', feat_granths_regroup: 'on', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
-  feat_easy_mode: 'off', // Easy Home: a short Home with a few big rows (Hukamnama, Nitnem, kirtan, favourites, Gurdwaras, search, text size)
+  feat_easy_mode: 'off', // changes nothing since 24 Dec 2026: Easy mode is each person's own choice, in Settings and the tour (src/easy)
   feat_display_settings: 'off', // Settings > Display: app and translation text size, line spacing, Home sections, layout, reading width, theme, motion (src/display)
   feat_home_nitnem_now: 'off', // Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)
   feat_home_today: 'on', // Today block on Home: date, Nanakshahi month, the next checked Calendar day, first line of today's Hukamnama, the morning banis; on since 21 Dec 2026
@@ -161,17 +148,22 @@ const DEFAULT_CONFIG: Config = {
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
   feat_status_cards: 'off', // Status cards: one Gurbani line with its Ang as a picture (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)
 };
+// The lists /api/content sends. They start empty here: the starter copies are a file of their own (src/data/starter.ts), loaded
+// only when there is neither an answer nor a saved copy (H1). The baby names, which it does not send, are the same
+// (src/names/hooks.ts). The calendar's days, the stations and the kirtan rows stay: Home and the player use them at once.
+const SENT = ['gurus', 'sakhis', 'announcements', 'learn_words', 'learn_sentences', 'learn_passages',
+  'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'bani_audio'] as const;
 const BUNDLED: Content = {
-  // Sakhis: the approved English stories only; new stories and the Punjabi and Hindi text wait for review.
-  version: 0, config: DEFAULT_CONFIG, gurus, sakhis: approvedSakhis(sakhis), names, events, radio, kirtan, announcements,
+  version: 0, config: DEFAULT_CONFIG, events, radio, kirtan, names: [],
   historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [], affirm_lines: [], pangti_lines: [], city_gurdwaras: [],
-  learn_words: learnWords, learn_sentences: learnSentences, learn_passages: learnPassages,
-  harmonium_lessons: harmoniumLessons, harmonium_exercises: harmoniumExercises, harmonium_melodies: harmoniumMelodies,
-  // The bundled copy of the sources keeps only what the server would send (name, kind, address, hidden).
-  vyakhya, sources: sources.map(({ id, name, kind, url, hidden }) => ({ id, name, kind, url, hidden })),
-  // Only approved rows would ever show, and every seed row is pending, so the bundle carries none (no permission notes).
-  bani_audio: baniAudio.filter((r) => r.permission === 'approved').map(({ permissionNote: _n, ...r }) => r),
+  gurus: [], sakhis: [], announcements: [], learn_words: [], learn_sentences: [], learn_passages: [],
+  harmonium_lessons: [], harmonium_exercises: [], harmonium_melodies: [], vyakhya: [], sources: [], bani_audio: [],
 };
+const starter = lazy<Partial<Content>>(() => import('./data/starter'));
+// What the app itself carries, with the starter lists read in. If they cannot be had (the website, offline): without them.
+const withStarter = (): Promise<Content> => starter.get().then((s) => ({ ...BUNDLED, ...s }), () => BUNDLED);
+// An answer or a saved copy, over the starter lists only where it lacks one (an older server).
+const read = async (raw: unknown): Promise<Content> => mergeContent(needsStarter(raw, SENT) ? await withStarter() : BUNDLED, raw);
 const CACHE_KEY = 'sangat-saathi:content:v1';
 
 type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean };
@@ -182,8 +174,9 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   const [online, setOnline] = useState(false);
   // Until the switches are known (the saved copy, or the first answer) nothing is drawn: the bundled defaults have most
   // features off, so a first visit by a link said 'not switched on' and then changed its mind. The first ask has one
-  // 8 s limit for the answer and its body together (fetchJsonWithin), so the splash never waits longer than that.
-  const [known, setKnown] = useState(!API_URL);
+  // 8 s limit for the answer and its body together (fetchJsonWithin); Home waits 2 s of it at most (L12, firstWaitMs).
+  const [known, setKnown] = useState(false);
+  const answered = useRef(false); // the server has answered since the app was opened
   const failed = useRef(0);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const asks = useRef(newestOnly()).current;
@@ -198,7 +191,10 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
     try {
       const data = await fetchJsonWithin(`${API_URL}/api/content`, { timeoutMs: CONTENT_TIMEOUT_MS });
       if (!asks.isLatest(me)) return; // a newer ask was made meanwhile: its answer (or the next one) wins
-      setContent(mergeContent(BUNDLED, data));
+      const next = await read(data);
+      if (!asks.isLatest(me)) return;
+      answered.current = true;
+      setContent(next);
       setOnline(true);
       failed.current = 0;
       clearTimeout(retry.current);
@@ -213,16 +209,32 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   }, [asks]);
 
   useEffect(() => {
-    AsyncStorage.getItem(CACHE_KEY)
-      .then((s) => { if (s) { setContent(mergeContent(BUNDLED, JSON.parse(s))); setKnown(true); } })
-      .catch(() => {})
-      .finally(() => refresh().finally(() => setKnown(true)));
+    let live = true;
+    (async () => {
+      const saved = await AsyncStorage.getItem(CACHE_KEY).then((s) => (s ? read(JSON.parse(s)) : null)).catch(() => null);
+      if (!live) return;
+      if (saved) { setContent(saved); setKnown(true); }
+      const ask = refresh();
+      if (saved) return;
+      // A first opening: the server's answer, or after the wait the starter content, which the answer then replaces.
+      const path = typeof window !== 'undefined' ? window.location?.pathname : null;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      if (API_URL) await Promise.race([ask, new Promise((r) => { timer = setTimeout(r, firstWaitMs(path, CONTENT_TIMEOUT_MS)); })]);
+      clearTimeout(timer);
+      if (!answered.current) {
+        // On a phone the starter lists are there at once; the website draws after half a second even if they are still coming.
+        const own = withStarter().then((c) => { if (live && !answered.current) setContent(c); });
+        await Promise.race([own, new Promise((r) => { timer = setTimeout(r, 500); })]);
+        clearTimeout(timer);
+      }
+      if (live) setKnown(true);
+    })();
     const id = setInterval(refresh, CONTENT_REFRESH_MS);
     // Phones pause timers in the background: back in the front after five minutes or more, ask at once.
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active' && dueForRefresh(lastAsk.current, Date.now())) { failed.current = 0; refresh(); }
     });
-    return () => { clearInterval(id); clearTimeout(retry.current); sub.remove(); };
+    return () => { live = false; clearInterval(id); clearTimeout(retry.current); sub.remove(); };
   }, [refresh]);
 
   const on = useCallback((f: string) => ALWAYS_ON.includes(`feat_${f}`) || (content.config['feat_' + f] ?? 'on') !== 'off', [content]);

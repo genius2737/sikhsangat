@@ -28,7 +28,7 @@ A strict review found developer notes in the app. This switch hides them for rel
 | "Not yet checked by a granthi" on every vyakhya item (`TEXT.notChecked`) | src/vyakhya/logic.ts | src/vyakhya/Panel.tsx |
 | Sehaj Paath raw source folder "GurmatVeechar.com folder Gurbani_Ucharan/Bhai_Mehnga_Singh" (`SOURCE_FOLDER`) | src/sehajpaath/logic.ts | app/sehaj-paath.tsx, `SehajForAng` in src/sehajpaath/components.tsx |
 | Sehaj Paath track timing, e.g. "timing: not aligned yet" (`track.timing`) | src/data/seed/sehaj_mehnga.json | `TrackRow` in src/sehajpaath/components.tsx |
-| Native speaker: "Punjabi words: needs review by a Punjabi speaker." | src/harmonium/course.ts (`PA_REVIEW`) | app/harmonium/glossary.tsx |
+| Native speaker: "Punjabi words: needs review by a Punjabi speaker." | src/harmonium/course.ts (`PA_REVIEW`) | src/harmonium/pages/glossary.tsx |
 | Native speaker: "Punjabi: needs review", "Punjabi words: needs review." | src/harmonium/course.ts, src/harmonium/coach.ts (`CHEER_PA.review`) | `Gurmukhi`, `WordsBox` in src/harmonium/tutor.tsx; `Shabaash` in src/harmonium/coachUi.tsx |
 | Native speaker: "Punjabi relation names are being checked by a Punjabi speaker. Some may change." (`S.reviewNote`) | src/familytree/strings.ts | app/familytree/tree.tsx, app/familytree/person.tsx |
 | Native speaker: "The spelling and meaning are still to be checked by a Punjabi speaker." | src/names/NameDetail.tsx | src/names/NameDetail.tsx |
@@ -44,7 +44,7 @@ A strict review found developer notes in the app. This switch hides them for rel
 | Source badge "?" when the source is not known | No badge | `unknownSource` | `SourceBadge` in src/sources/components.tsx |
 | "BaniDB source D · Dasam Granth" under a source title | "Dasam Granth" | `sourceLine` | app/granths/source.tsx |
 | "Line timing, grade A" (bare grade letter) on Kirtan karaoke rows | Not shown | `karaokeGrade` | app/kirtan-karaoke.tsx |
-| Learn Harmonium chapter codes "H11" in titles, step lines, buttons and notes | "Chapter 11" | `chapterName` | app/harmonium/index.tsx, app/harmonium/lesson.tsx, app/harmonium/play.tsx, app/harmonium/step.tsx |
+| Learn Harmonium chapter codes "H11" in titles, step lines, buttons and notes | "Chapter 11" | `chapterName` | src/harmonium/pages/index.tsx, src/harmonium/pages/lesson.tsx, src/harmonium/pages/play.tsx, src/harmonium/pages/step.tsx |
 | Granths tiles: "BaniDB source D: pages 1 to 1428, and its banis", "BaniDB source B: ...", "BaniDB source S: ...", "BaniDB source R, and ..." (`dasamDetail`, `bhaiGurdasDetail`, `bhaiGurdasSinghDetail`, `rehitDetail`, kept in src/sources/strings.ts), and the same in Punjabi (ਸਰੋਤ D) and Hindi (स्रोत D) | "BaniDB source: pages 1 to 1428, and its banis": only the Latin letter is taken out, no word is written or changed | `dropSourceCode`, `dropSourceCodes`, applied in `useStrings` | src/sources/components.tsx, so app/granths/index.tsx and app/granths/source.tsx |
 | Affirmations settings, under Show Punjabi: "Punjabi versions are being checked by a Punjabi speaker." (`S.punjabiNote`, src/affirmations/strings.ts) | Not shown | `hideDev ? undefined : ...` | app/affirmations/settings.tsx |
 | Amritvela local recording with no title, shown as its file name "Asa_di_Vaar-01.mp3" (any folder path too) | "Asa di Vaar 01" | `plainFileTitle` | src/amritvela/LocalRecordings.tsx |

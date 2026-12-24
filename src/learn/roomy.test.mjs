@@ -56,7 +56,7 @@ test('the app reads the switch once, in useExperience, and the shared pieces and
     const body = parts.slice(parts.indexOf(`export function ${fn}`)).split('\nexport function ')[0];
     assert.match(body, /learnSpace\(x\)/, fn);
   }
-  const home = read('app/learn/index.tsx');
+  const home = read('src/learn/pages/index.tsx');
   assert.match(home, /const sp = learnSpace\(x\)/);
   assert.match(home, /sp\.foldSettings \?/);
   assert.match(home, /!sp\.foldSettings \|\| settingsOpen/, 'the settings stay reachable: the row opens them');

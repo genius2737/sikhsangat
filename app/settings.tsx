@@ -7,6 +7,7 @@ import { Button, Card, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, 
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
 import { DisplaySection } from '@/display/DisplaySection';
+import { EasySwitch } from '@/easy/EasySwitch';
 import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { useApp } from '@/store';
@@ -412,9 +413,11 @@ function DisplayPage() {
   const { state, setSetting } = useApp();
   const { on } = useContent();
   // Display (feat_display_settings) holds the text sizes and the theme; off, the Gurbani text size and dark mode show alone.
-  if (on('display_settings')) return <DisplaySection gurbani={<TextSize />} />;
+  const easy = <ListGroup><EasySwitch /></ListGroup>;
+  if (on('display_settings')) return <>{easy}<DisplaySection gurbani={<TextSize />} /></>;
   return (
     <>
+      {easy}
       <TextSize />
       <SectionTitle title={ct('Appearance')} />
       <ListGroup>

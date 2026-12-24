@@ -41,10 +41,10 @@ From the 14 Dec review: "The Amritvela screen is one trust's channel. There is n
 
 From the same review: "Home: no date, no Gurpurab, no Sangrand, no Amritvela on the first screen; no preview of today's
 Hukamnama line." Home now shows, under the picture: today's date with the Nanakshahi date beside it (`calendarLine`,
-`src/review/sangrand.ts`, worked out by the app); **Next up**, the next checked day of the Calendar (Gurpurab, Sangrand,
-Puranmashi and the rest; only rows the published SGPC jantri confirms, `nextUp` in `src/calendar/logic.ts`), shown even
+`src/review/sangrand.ts`, worked out by the app); **Next up**, the next day of the Calendar (Gurpurab, Sangrand,
+Puranmashi and the rest; a main day not yet confirmed says so, `homeNextUp` in `src/home/today.ts`), shown even
 while `feat_calendar` is off, as plain information with no Calendar link then; and the first Gurbani line of today's
-Hukamnama with its Ang (`loadCurrent`, BaniDB text). In the morning, the routine card follows.
+Hukamnama with its Ang (`loadCurrent`, BaniDB text), or "Read today's Hukamnama" when that line may not stand alone. In the morning, the routine card follows.
 
 # Amritvela Trust (`feat_amritvela`)
 

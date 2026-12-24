@@ -82,8 +82,8 @@ test('a PathStep shows its number when open, a tick when done and a lock when cl
   assert.match(step({ open: true }), /aria-label="Step 3"/);
 });
 test('Learn and Learn Harmonium use these two and define no copy of their own', () => {
-  const files = ['app/learn/index.tsx', 'app/learn/course.tsx', 'app/harmonium/index.tsx', 'app/harmonium/lesson.tsx', 'app/harmonium/practice.tsx'];
+  const files = ['src/learn/pages/index.tsx', 'src/learn/pages/course.tsx', 'src/harmonium/pages/index.tsx', 'src/harmonium/pages/lesson.tsx', 'src/harmonium/pages/practice.tsx'];
   for (const f of files) assert.doesNotMatch(readFileSync(join(ROOT, f), 'utf8'), /function (LearnRow|PathStep)\b/, f);
-  assert.match(readFileSync(join(ROOT, 'app/harmonium/index.tsx'), 'utf8'), /import \{[^}]*PathStep[^}]*\} from '@\/learn\/components'/);
+  assert.match(readFileSync(join(ROOT, 'src/harmonium/pages/index.tsx'), 'utf8'), /import \{[^}]*PathStep[^}]*\} from '@\/learn\/components'/);
 });
 console.log(`${n} row tests passed`);

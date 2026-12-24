@@ -329,7 +329,7 @@ test('the end of a recording: held keys are let go, and one with nothing played 
   assert.equal(finishTake([{ t: 10, k: 3, d: 0 }], 5000), null, 'a key let go that was pressed before it began');
   assert.deepEqual(finishTake([{ t: 10, k: 3, d: 1 }, { t: 400, k: 3, d: 0 }, { t: 500, k: 5, d: 1 }], 900), { ms: 900, events: [{ t: 10, k: 3, d: 1 }, { t: 400, k: 3, d: 0 }, { t: 500, k: 5, d: 1 }, { t: 900, k: 5, d: 0 }] });
   assert.equal(finishTake([{ t: 10, k: 3, d: 1 }], MAX_RECORD_MS + 9000).ms, MAX_RECORD_MS);
-  const page = readFileSync(new URL('../../app/harmonium/instrument.tsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../../src/harmonium/pages/instrument.tsx', import.meta.url), 'utf8');
   assert.match(page, /if \(!take\) \{ setNote\(ct\('Nothing was played/, 'an empty one is said out loud');
   assert.match(page, /useEffect\(\(\) => \(\) => stopRef\.current\(\), \[\]\)/, 'leaving the page saves');
 });

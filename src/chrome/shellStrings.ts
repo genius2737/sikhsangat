@@ -33,6 +33,8 @@ export const SHELL_GROUPS: DraftGroup[] = [
     where: 'Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked)',
     text: {
       'Next up, {when}': { pa: 'ਅੱਗੇ, {when}', hi: 'आगे, {when}' },
+      // After "Next up," on Home for a main day no granthi has confirmed (24 Dec 2026).
+      'date to be confirmed': { pa: 'ਤਾਰੀਖ਼ ਪੱਕੀ ਹੋਣੀ ਬਾਕੀ', hi: 'तारीख़ पक्की होनी बाकी' },
       'Yesterday': { pa: 'ਬੀਤਿਆ ਕੱਲ੍ਹ', hi: 'बीता कल' },
       'in {n} days': { pa: '{n} ਦਿਨਾਂ ਵਿੱਚ', hi: '{n} दिनों में' },
       '{n} days ago': { pa: '{n} ਦਿਨ ਪਹਿਲਾਂ', hi: '{n} दिन पहले' },
@@ -50,6 +52,10 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Nanakshahi {date} (Bikrami: {bikrami})': { pa: 'ਨਾਨਕਸ਼ਾਹੀ {date} (ਬਿਕ੍ਰਮੀ: {bikrami})', hi: 'नानकशाही {date} (बिक्रमी: {bikrami})' },
       'Loading': { pa: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ', hi: 'खुल रहा है' },
       'Open to read it': { pa: 'ਪੜ੍ਹਨ ਲਈ ਖੋਲ੍ਹੋ', hi: 'पढ़ने के लिए खोलें' },
+      // A page loaded when it is opened (src/page/LazyPage.tsx), 24 Dec 2026.
+      'This page could not be loaded. Check your internet and try again.': { pa: 'ਇਹ ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'यह पेज नहीं खुल सका। इंटरनेट देखें और फिर कोशिश करें।' },
+      // Home, 24 Dec 2026: the row when the first line of the day is not shown alone (src/home/today.ts lineForHome).
+      "Read today's Hukamnama": { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', hi: 'आज का हुकमनामा पढ़ें' },
       'Morning': { pa: 'ਸਵੇਰ', hi: 'सुबह' },
       'Evening': { pa: 'ਸ਼ਾਮ', hi: 'शाम' },
       'Night': { pa: 'ਰਾਤ', hi: 'रात' },
