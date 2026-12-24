@@ -55,4 +55,15 @@ test('the example Worker: passes answers through, and shows back soon for a back
     r = await worker.fetch(new Request('https://app.example/', HTML), {}); assert.equal(r.status, 503); assert.match(await r.text(), /back soon/);
   } finally { console.error = quiet; api.close(); files.close(); }
 });
+test('the example Worker: its time limit is for the first answer, never for a long recording or a slow upload', async () => {
+  const worker = (await import(pathToFileURL(path.join(__dirname, '..', 'docs', 'examples', 'worker-proxy.mjs')).href)).default;
+  const api = await listen((q, r) => { if (q.url === '/api/hang') return; if (q.method === 'POST') { let b = ''; q.on('data', (c) => b += c); return q.on('end', () => r.end(b)); } r.writeHead(200, { 'Content-Type': 'audio/mpeg' }); let n = 0; const t = setInterval(() => { r.write('x'); if (++n === 6) { clearInterval(t); r.end(); } }, 100); });
+  const env = { API_ORIGIN: api.u, LIMIT_MS: 250 }, quiet = console.error; console.error = () => {};
+  try {
+    let r = await worker.fetch(new Request('https://app.example/api/sehaj/audio/1.mp3'), env); assert.equal(r.status, 200); assert.equal((await r.text()).length, 6, 'the whole recording, though it took longer than the limit');
+    assert.equal((await worker.fetch(new Request('https://app.example/api/hang'), env)).status, 503);
+    const slow = new ReadableStream({ async start(c) { for (const x of ['a', 'b', 'c', 'd']) { c.enqueue(new TextEncoder().encode(x)); await new Promise((t) => setTimeout(t, 120)); } c.close(); } });
+    r = await worker.fetch(new Request('https://app.example/api/feedback', { method: 'POST', body: slow, duplex: 'half' }), env); assert.equal(await r.text(), 'abcd');
+  } finally { console.error = quiet; api.close(); }
+});
 (async () => { let bad = 0; for (const [n, f] of tests) { try { await f(); console.log('ok  :', n); } catch (e) { bad++; console.error('FAIL:', n, '\n', e); } } fs.rmSync(dir, { recursive: true, force: true }); if (!bad) console.log(`\nwebstatic: all ${tests.length} tests passed`); process.exit(bad ? 1 : 0); })();

@@ -820,6 +820,11 @@ async function api(method, path, body) {
   if (r.headers.get('X-Undo') === '1' && !path.startsWith('/admin/changes')) offerUndo(r.headers.get('X-Change')); // Undo for one minute (adminpeople.js)
   return j;
 }
+// Saves the settings that differ from what this page showed, with what they were (the server's rule for a page, H41).
+async function putSettings(shown, next) {
+  const keys = Object.keys(next).filter((k) => next[k] !== shown[k]);
+  if (keys.length) await api('PUT', '/admin/config', { changes: Object.fromEntries(keys.map((k) => [k, next[k]])), was: Object.fromEntries(keys.map((k) => [k, shown[k]])) });
+}
 let toastTimer;
 function toast(html, bad) {
   const t = $('#toast'); t.innerHTML = html; t.classList.toggle('bad', !!bad); t.classList.add('show');
@@ -3363,8 +3368,7 @@ async function showAsk() {
   $('#askSave').onclick = async () => {
     const per = $('#askPer').value.trim(), cap = $('#askCap').value.trim();
     try {
-      const fresh = await api('GET', '/admin/config');
-      await api('PUT', '/admin/config', { ...fresh, feat_ask_ai: $('#askOn').checked ? 'on' : 'off', ask_ai_per_person: per, ask_ai_daily_cap: cap });
+      await putSettings(cfg, { feat_ask_ai: $('#askOn').checked ? 'on' : 'off', ask_ai_per_person: per, ask_ai_daily_cap: cap });
       await afterSave('Ask Sangat Saathi settings'); showAsk();
     } catch (e) { $('#askErr').textContent = e.message; }
   };
@@ -3505,7 +3509,7 @@ async function showNews() {
         <label class="hint" for="nwPhC-${esc(p.id)}">Credit</label><input id="nwPhC-${esc(p.id)}" data-ph-credit="${esc(p.id)}" value="${esc(p.credit)}" maxlength="400"> <button type="button" class="sm" data-ph-edit="${esc(p.id)}">Save credit</button> <button type="button" class="sm danger" data-ph-del="${esc(p.id)}">Delete</button></figure>`).join('')}</div>` : '<p class="hint">The gallery is empty.</p>'}</div>`;
   $$('#main .card table').forEach((t, i) => tableSearch(t, `news-${i}`, 'Search this table'));
   const setFlag = async (k, on) => {
-    try { const fresh = await api('GET', '/admin/config'); await api('PUT', '/admin/config', { ...fresh, [k]: on ? 'on' : 'off' }); await afterSave('News settings'); } catch (e) { toastErr(e); }
+    try { const fresh = await api('GET', '/admin/config'); await putSettings(fresh, { [k]: on ? 'on' : 'off' }); await afterSave('News settings'); } catch (e) { toastErr(e); }
     showNews();
   };
   $('#nwOn').onchange = (e) => setFlag('feat_news', e.target.checked);

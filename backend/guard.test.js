@@ -81,10 +81,17 @@ test('server: a damaged list file leaves the rest of the content whole, and an e
     assert.equal(r.status, 200); assert.deepEqual(c.gurus, []); assert.ok(c.sakhis.length > 0); assert.match(logs, /gurus could not be read/);
     assert.equal(r.headers.get('cache-control'), 'no-cache');
     assert.equal((await fetch(base + '/api/content', { headers: { 'If-None-Match': r.headers.get('etag') } })).status, 304);
+    assert.equal((await fetch(base + '/api/content', { headers: { 'If-None-Match': 'W/' + r.headers.get('etag') } })).status, 304, 'as a tunnel sends it back'); assert.equal((await fetch(base + '/api/content', { headers: { 'If-None-Match': 'W/"other"' } })).status, 200);
     const token = (await (await fetch(base + '/api/admin/login', { method: 'POST', body: '{"password":"guard-test-password"}' })).json()).token;
     const H = { Authorization: 'Bearer ' + token };
     assert.equal((await fetch(base + '/api/admin/announcements', { method: 'POST', headers: H, body: JSON.stringify({ title: 'Test', message: 'Test', body: 'Test', active: 'yes' }) })).status, 201);
     c = await (await fetch(base + '/api/content')).json(); assert.equal(c.announcements.length, 1, 'an edit shows in the very next answer');
+    // Its last good copy is served while a file is damaged, but not once the section is switched off.
+    const admin = async (method, p, b) => { const x = await fetch(base + '/api/admin/' + p, { method, headers: H, body: JSON.stringify(b) }); assert.equal(x.status, 200, p); };
+    const terms = async () => (await (await fetch(base + '/api/content')).json()).sikh_terms.length;
+    await admin('POST', 'review-queue', { collection: 'sikh_terms', ids: 'all', action: 'approve' }); await admin('POST', 'review-queue', { flag: 'feat_sikh_terms', value: 'on' });
+    const all = await terms(); assert.ok(all > 5); fs.writeFileSync(path.join(dir, 'sikh_terms.json'), '[{"id":'); assert.equal(await terms(), all);
+    await admin('PUT', 'config', { changes: { feat_sikh_terms: 'off' }, was: { feat_sikh_terms: 'on' } }); assert.equal(await terms(), 0, 'switched off is switched off');
     r = await fetch(base + '/admin', { headers: { Accept: 'text/html' } }); const t = await r.text(); const nonce = /script-src 'nonce-([^']+)'/.exec(r.headers.get('content-security-policy'))[1];
     assert.ok(t.includes(`<script nonce="${nonce}">`) && !t.includes('<script>')); assert.notEqual(nonce, /<script nonce="([^"]+)"/.exec(await (await fetch(base + '/admin')).text())[1], 'a new nonce each time');
   } finally { srv.kill(); await sleep(200); fs.rmSync(dir, { recursive: true, force: true }); }

@@ -11,6 +11,7 @@
 //                Worker's own static assets, bound as ASSETS.
 //   PROXY_KEY    optional secret, the same long random text as PROXY_KEY on the backend: the backend then knows each
 //                visitor's own address, so one person's wrong passwords never slow down another (docs/DEPLOY.md).
+//   LIMIT_MS     optional: how long the backend may take to begin its answer, in milliseconds.
 // Tested in code only: node backend/webstatic.test.js
 
 const LIMIT_MS = 50_000; // just over the backend's own 45 s limit, well under Cloudflare's 100 s
@@ -45,11 +46,17 @@ async function sendOn(request, origin, env, withVisitor) {
   if (withVisitor && env.PROXY_KEY) { headers.set('x-sangat-visitor', request.headers.get('cf-connecting-ip') || ''); headers.set('x-sangat-proxy-key', env.PROXY_KEY); }
   // The answer is passed through as it comes. It is never read here (no .json(), no .text()): an error page where JSON
   // was expected is the usual way a Worker throws.
-  return fetch(new URL(url.pathname + url.search, origin), {
-    method: request.method, headers, redirect: 'manual', signal: AbortSignal.timeout(LIMIT_MS),
-    body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
-    duplex: 'half', // Node (the test) asks for it with a body; Cloudflare does not need it
-  });
+  // The time limit is for the answer to begin. It is taken off then: a recording that plays for an hour is one answer. A
+  // request with a body has none, because a slow upload is no fault of the backend (which has limits of its own).
+  const plain = request.method === 'GET' || request.method === 'HEAD';
+  const stop = new AbortController(), timer = plain ? setTimeout(() => stop.abort(), Number(env.LIMIT_MS) || LIMIT_MS) : 0;
+  try {
+    return await fetch(new URL(url.pathname + url.search, origin), {
+      method: request.method, headers, redirect: 'manual', signal: stop.signal,
+      body: plain ? undefined : request.body,
+      duplex: 'half', // Node (the test) asks for it with a body; Cloudflare does not need it
+    });
+  } finally { clearTimeout(timer); }
 }
 
 async function route(request, env) {

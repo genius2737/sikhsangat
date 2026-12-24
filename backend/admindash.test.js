@@ -49,6 +49,11 @@ const page = {
     return out;
   },
 };
+// As a browser asks from the dashboard's own page: with Origin and Sec-Fetch-Site, which fetch does not let a program write.
+const browserFetch = (u, o = {}) => new Promise((done, no) => {
+  const q = require('http').request(u, { method: o.method || 'GET', headers: { ...o.headers, Origin: new URL(u).origin, 'Sec-Fetch-Site': 'same-origin' } }, (r) => { const parts = []; r.on('data', (c) => parts.push(c)); r.on('end', () => done(new Response([204, 304].includes(r.statusCode) ? null : Buffer.concat(parts), { status: r.statusCode, headers: Object.entries(r.headers).map(([k, v]) => [k, String(v)]) }))); });
+  q.on('error', no); q.end(o.body);
+});
 const boxes = { local: new Map(), session: new Map() };
 const storage = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
 
@@ -64,7 +69,7 @@ const storage = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m
     const sent = [], outside = []; const document = { querySelector: (s) => page.$(s), querySelectorAll: (s) => page.all(s), addEventListener() {}, createElement: (t) => el(t), documentElement: el('html'), head: el('head'), body: el('body'), activeElement: el('x'), hidden: false };
     const env = { document, console, URL, URLSearchParams, Blob, FormData: class { *[Symbol.iterator]() {} }, MutationObserver: class { observe() {} }, IntersectionObserver: class { observe() {} }, navigator: { onLine: true, userAgent: 'test' }, location: { protocol: 'http:', origin: base, href: base + '/admin', hostname: 'localhost' }, localStorage: storage(boxes.local), sessionStorage: storage(boxes.session),
       setTimeout: (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; }, clearTimeout, setInterval: (f, ms) => { const t = setInterval(f, ms); timers.push(t); return t; }, clearInterval, requestAnimationFrame: (f) => setTimeout(f, 0), matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, removeEventListener() {}, crypto, atob, btoa, TextEncoder, AbortController, AbortSignal, performance, Intl,
-      fetch: async (u, o = {}) => { if (o.method && o.method !== 'GET') sent.push({ m: o.method, p: String(u), b: o.body ? JSON.parse(o.body) : undefined }); if (!String(u).startsWith('/')) { outside.push(String(u)); throw new Error('no other website is asked in a test'); } return fetch(base + u, o); } };
+      fetch: async (u, o = {}) => { if (o.method && o.method !== 'GET') sent.push({ m: o.method, p: String(u), b: o.body ? JSON.parse(o.body) : undefined }); if (!String(u).startsWith('/')) { outside.push(String(u)); throw new Error('no other website is asked in a test'); } return browserFetch(base + u, o); } };
     env.window = env; env.globalThis = env; env.self = env;
     const ctx = vm.createContext(env); vm.runInContext(script + '\n;globalThis.__run = (code) => eval(code);', ctx, { filename: 'admin.html' });
     const run = (code) => env.__run(code);
@@ -100,6 +105,12 @@ const storage = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m
     await see(/<h1>App settings/); await other('tagline', 'Theirs'); F().elements.tagline.value = 'Mine'; F().oninput(); page.say = false; await page.$('#saveCfg').onclick(); assert.match(page.asked.at(-1).body, /now <b>Theirs<\/b> \(Owner/); assert.equal((await cfg()).tagline, 'Theirs'); assert.equal(page.$('#cfgNewer').hidden, false); assert.match(page.$('#cfgNewerText').textContent, /changed after you opened this page/);
     page.say = true; await page.$('#saveCfg').onclick(); assert.equal((await cfg()).tagline, 'Mine');
     ok('H41: a page open since morning sends only its own change, warns of newer ones, and never writes over them unasked');
+
+    // The two other pages that save a setting: Ask Sangat Saathi, and the switches of News.
+    await run('openPage(showAsk)'); await see(/Switch and daily limits/); await other('maintenance', 'Afternoon'); sent.length = 0; page.$('#askOn').checked = false; page.$('#askPer').value = '7'; page.$('#askCap').value = '200'; await page.$('#askSave').onclick();
+    assert.equal(page.$('#askErr').textContent, ''); assert.deepEqual(sent.filter((x) => x.p.endsWith('/config')).map((x) => x.b), [{ changes: { ask_ai_per_person: '7' }, was: { ask_ai_per_person: '10' } }]); assert.equal((await cfg()).ask_ai_per_person, '7'); assert.equal((await cfg()).maintenance, 'Afternoon');
+    await run('openPage(showNews)'); await see(/<h1>News/); await page.$('#nwOn').onchange({ target: { checked: true } }); assert.equal((await cfg()).feat_news, 'on'); await see(/<h1>News/); await page.$('#nwOn').onchange({ target: { checked: false } }); assert.equal((await cfg()).feat_news, 'off');
+    ok('Ask Sangat Saathi and News save their settings, and only their own');
 
     // H38 pages.
     await run('settingsDirty = false; openPage(showHelpers)'); await see(/<h1>Helpers/); page.$('#hpName').value = 'Bibi Kaur'; page.$('#hpPw').value = 'long enough words'; await page.$('#hpForm').onsubmit({ preventDefault() {} }); await see(/<b>Bibi Kaur<\/b>/); assert.ok(!page.main.includes('long enough words'));

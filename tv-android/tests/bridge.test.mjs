@@ -31,7 +31,7 @@ const overlayJava = readFileSync(join(HERE, 'app/src/main/java/org/sangatsaathi/
 
 // 1. Key names: what Java sends must be what the page knows.
 const ctx = { window: {} }; ctx.self = ctx.window; vm.createContext(ctx);
-vm.runInContext(readFileSync(join(ROOT, 'tv/app/js/logic.js'), 'utf8'), ctx);
+for (const f of ['gurbani.js', 'logic.js']) vm.runInContext(readFileSync(join(ROOT, 'tv/app/js', f), 'utf8'), ctx);
 const L = ctx.window.TVLogic || ctx.TVLogic;
 assert.ok(L && L.keyAction, 'TVLogic loads');
 const body = java.slice(java.indexOf('static String keyName'), java.indexOf('private static boolean isArrow'));

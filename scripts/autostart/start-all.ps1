@@ -19,6 +19,7 @@ function Start-Hidden($exe, $argList, $out, $err, $wd) {
 }
 $node = (Get-Command node -ErrorAction Stop).Source
 if (-not (Test-Port $cfg.backendPort)) {
+    $env:PORT = [string]$cfg.backendPort  # server.js and keepalive.js listen on and look at this port (4000 when it is not set)
     Start-Hidden $node 'keepalive.js' "$($cfg.previewDir)\backend.log" "$($cfg.previewDir)\backend-error.log" "$($cfg.repoDir)\backend"
     Log "backend started on $($cfg.backendPort)"
 }

@@ -23,7 +23,7 @@ fs.mkdirSync(out, { recursive: true });
 fs.cpSync(src, out, { recursive: true });
 const hash = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10);
 // Every script and the stylesheet index.html loads (config.js is written just below).
-const HASHED = ['style.css', 'js/config.js', 'data/lists.js', 'data/keys.js', 'js/logic.js', 'js/app.js'];
+const HASHED = ['style.css', 'js/config.js', 'data/lists.js', 'data/keys.js', 'js/gurbani.js', 'js/logic.js', 'js/app.js'];
 const indexFile = path.join(out, 'index.html');
 let index = fs.readFileSync(indexFile, 'utf8');
 const build = hash(Buffer.concat([Buffer.from(index), ...HASHED.filter((f) => f !== 'js/config.js').map((f) => fs.readFileSync(path.join(out, f))), Buffer.from(`${api}|${version}`)]));

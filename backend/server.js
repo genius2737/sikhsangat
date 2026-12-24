@@ -960,17 +960,20 @@ function dataState() {
 function sendBuilt(req, res, build, { key = req.url, cache = 'public, max-age=60' } = {}) {
   const a = builtAnswers.get(key, dataState(), build);
   const head = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Cache-Control': cache, ETag: a.etag, Vary: 'Accept-Encoding' };
-  if (req.headers['if-none-match'] === a.etag) { res.writeHead(304, head); return res.end(); }
+  if (guard.sameTag(req.headers['if-none-match'], a.etag)) { res.writeHead(304, head); return res.end(); }
   if (a.gz && /gzip/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, { ...head, 'Content-Encoding': 'gzip', 'Content-Length': a.gz.length }); return res.end(a.gz); }
   res.writeHead(200, { ...head, 'Content-Length': a.body.length }); res.end(a.body);
 }
 // One part of the content answer. A list whose file is damaged keeps its last good rows (or is empty after a restart)
 // and is named in the log; before, one damaged file gave every visitor an error in place of the whole app's content.
+// Good only for the settings and hidden rows it was made with: a section switched off since is never served from it.
 const lastGood = new Map(), saidDamaged = new Map();
 function part(name, read, empty) {
-  try { const v = read(); lastGood.set(name, v); saidDamaged.delete(name); return v; } catch (e) {
+  const shownBy = [path.join(DATA_DIR, 'config.json'), hiddenFile].map(mtimeOf).join();
+  try { const v = read(); lastGood.set(name, { v, shownBy }); saidDamaged.delete(name); return v; } catch (e) {
     if (saidDamaged.get(name) !== e.message) { saidDamaged.set(name, e.message); console.error(`${name} could not be read; its last good copy is served:`, e.message); }
-    return lastGood.has(name) ? lastGood.get(name) : empty;
+    const kept = lastGood.get(name);
+    return kept && kept.shownBy === shownBy ? kept.v : empty;
   }
 }
 // Library answers are cached by the phone for a minute, revalidated with an ETag and gzipped when the phone accepts it.
@@ -978,7 +981,7 @@ function sendCached(req, res, obj) {
   const json = JSON.stringify(obj);
   const etag = '"' + crypto.createHash('sha1').update(json).digest('base64url').slice(0, 20) + '"';
   const head = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60', ETag: etag, Vary: 'Accept-Encoding' };
-  if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+  if (guard.sameTag(req.headers['if-none-match'], etag)) { res.writeHead(304, head); return res.end(); }
   if (json.length > 1024 && /gzip/.test(req.headers['accept-encoding'] || '')) {
     res.writeHead(200, { ...head, 'Content-Encoding': 'gzip' }); return res.end(zlib.gzipSync(json));
   }
@@ -1148,7 +1151,7 @@ function body(req, limit = 1_000_000) {
       if (n > limit + DRAIN_EXTRA) return req.destroy();
       if (n > limit) { chunks.length = 0; if (!tooBig) { tooBig = true; reject(Object.assign(new Error('Request too large'), { status: 413 })); } } else if (!tooBig) chunks.push(c);
     });
-    req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); req.given = v; resolve(v); }); // audit L8: null or a bare value is refused plainly
+    req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); if (req.stillIn && !req.stillIn()) return reject(Object.assign(new Error('Your sign-in ended. Nothing was saved.'), { status: 401 })); req.given = v; resolve(v); }); // audit L8: null or a bare value is refused plainly
   });
 }
 // Validation errors carry the field key so the dashboard can show them next to the field.
@@ -1765,6 +1768,12 @@ function changesRoute(req, res, parts, url, by) {
       if (!v) return send(res, 409, { error: 'It was changed again since, so nothing was undone. Please change it by hand.' });
       if (earlier) earlier.v = v; else next.push({ doc, d, v });
     }
+    // A row that comes back must still fit the list as it is now: somebody may have used its code again since.
+    for (const { doc, d, v } of next) {
+      const c = doc.startsWith('list:') ? doc.slice(5) : '', k = c && SCHEMA[c].unique;
+      const twice = (rows) => rows.length - new Set(rows.map((r) => r[k])).size;
+      if (k && twice(v) > twice(d.read())) return send(res, 409, { error: `Another item of this list uses the same "${SCHEMA[c].fields.find((f) => f.key === k).label}" now, so nothing was undone. Please change it by hand.` });
+    }
     return changes.run({ by }, () => {
       res.logAs = `Undid: ${x.what}`; res.undoes = x.id; writeDownWhenDone(req, res, parts, by);
       for (const { d, v } of next) d.save(v);
@@ -2090,8 +2099,9 @@ async function adminRoute(req, res, parts, url, by) {
             return send(res, 200, saveConfig({ ...now, ...b.changes }));
           }
           // The whole list at once is for scripts. From a web page it can only be a dashboard opened before this version,
-          // and what it shows may be hours old.
-          if (req.headers['sec-fetch-site']) return send(res, 409, { error: 'This page is older than the server, so nothing was saved. Load the page again, then make the change.' });
+          // and what it shows may be hours old. (On a plain http address, like the computer's on the home Wi-Fi, a browser
+          // sends Origin and no Sec-Fetch-Site.)
+          if (req.headers['sec-fetch-site'] || req.headers.origin) return send(res, 409, { error: 'This page is older than the server, so nothing was saved. Load the page again, then make the change.' });
           return send(res, 200, saveConfig(b));
         }
         return send(res, 200, loadConfig(), { 'Cache-Control': 'no-store' });
@@ -2120,10 +2130,10 @@ async function adminRoute(req, res, parts, url, by) {
 
 const server = http.createServer(guard.listener(async (req, res) => {
   try {
-    if (/^\/+api\/+admin(\/|$|\?)/i.test(String(req.url))) {
+    if (adminOrigin.isAdmin(req.url)) {
       const page = adminOrigin.judge(req.headers, ADMIN_ORIGINS);
       adminOrigin.guardAnswer(res, page.cors);
-      if (!page.ok) return send(res, 403, { error: adminOrigin.REFUSED }, { 'Cache-Control': 'no-store' });
+      if (!page.ok && !adminOrigin.isPlayer(req)) return send(res, 403, { error: adminOrigin.REFUSED }, { 'Cache-Control': 'no-store' });
     }
     if (req.method === 'OPTIONS') return send(res, 204, {});
     // "." and ".." in an address (also written %2e) would be folded away by the URL parser, so /api/admin/%2e%2e/x
@@ -2312,6 +2322,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const tok = (req.headers.authorization || '').replace('Bearer ', '') || audioToken;
       const by = whoIs(tok);
       if (!by) return send(res, 401, { error: 'Unauthorized' }, { 'Cache-Control': 'no-store' });
+      req.stillIn = () => !!whoIs(tok); // asked again when a slow body has arrived: a helper removed meanwhile changes nothing
       if (!by.owner && helpersMod.OWNER_ONLY.has(parts[2])) return send(res, 403, { error: 'Only the owner can do this.' }, { 'Cache-Control': 'no-store' });
       if (!changelog.isChange(req.method, parts)) return await adminRoute(req, res, parts, url, by);
       return await changes.run({ by }, () => { writeDownWhenDone(req, res, parts, by); return adminRoute(req, res, parts, url, by); });
