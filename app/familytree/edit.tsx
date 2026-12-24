@@ -7,7 +7,7 @@ import { Screen, SectionTitle } from '@/ui';
 import { Avatar, BigButton, Block, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
 import { useFamily, useLook, useWords } from '@/familytree/hooks';
 import {
-  addRelative, cleanDate, dateProblem, displayName, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
+  addRelative, changedFields, cleanDate, dateProblem, displayName, formOf, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel, type Tree,
 } from '@/familytree/logic';
 import { deletePhoto, pickPhoto } from '@/familytree/files';
 
@@ -17,36 +17,43 @@ export default function EditScreen() {
   return <FamilyGate><Edit /></FamilyGate>;
 }
 
-// Edit someone (?tree=&id=) or add a relative of someone (?tree=&of=&rel=son).
+// Edit someone (?tree=&id=) or add a relative of someone (?tree=&of=&rel=son). The form is only made once the saved
+// trees have been read, because its boxes are filled in once, when it is made: on a reload of the web page they were
+// filled in before the person was there, so they stood empty (H19).
 function Edit() {
   const params = useLocalSearchParams<{ tree: string; id?: string; of?: string; rel?: string }>();
-  const { state, ready, saveTree } = useFamily();
-  const look = useLook();
-  const S = useWords();
+  const { state, ready } = useFamily();
   const tree = state.trees.find((t) => t.id === params.tree);
   const rel = RELS.includes(params.rel as Rel) ? (params.rel as Rel) : null;
   const editing = params.id ? tree?.people[params.id] : undefined;
   const of = params.of ? tree?.people[params.of] : undefined;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: '' }} /></Screen>;
+  if (!tree || (!editing && !(of && rel))) return <NotFound />;
+  return <EditForm key={[tree.id, editing?.id, of?.id, rel].join('|')} tree={tree} editing={editing} of={of} rel={rel} />;
+}
+
+function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of?: Person; rel: Rel | null }) {
+  const { saveTree } = useFamily();
+  const look = useLook();
+  const S = useWords();
   const [newPersonId] = useState(() => newId());
-  const start: Partial<Person> = editing ?? { gender: rel ? REL_GENDER[rel] : '' };
-  const [f, setF] = useState({
-    name: start.name ?? '', gurmukhi: start.gurmukhi ?? '', nickname: start.nickname ?? '', gender: (start.gender ?? '') as Gender,
-    born: start.born ?? '', died: start.died ?? '', place: start.place ?? '', phone: start.phone ?? '', photo: start.photo ?? '',
-  });
+  const [filled] = useState(() => formOf(editing ?? { gender: rel ? REL_GENDER[rel] : '' }));
+  const [f, setF] = useState(filled);
   // A new child's other parent: the only husband or wife by default.
   const [other, setOther] = useState<string>(() => (of && (rel === 'son' || rel === 'daughter' || rel === 'child') && of.spouses.length === 1 ? of.spouses[0] : ''));
   const [err, setErr] = useState<{ name?: string; born?: string; died?: string; top?: string }>({});
   const [picking, setPicking] = useState(false);
   const [q, setQ] = useState('');
   const three = useContent().on('keypads');
-  const candidates = useMemo(() => (tree && of && rel && picking ? linkCandidates(tree, of.id, rel) : []), [tree, of, rel, picking]);
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: '' }} /></Screen>;
-  if (!tree || (!editing && !(of && rel))) return <NotFound />;
+  const candidates = useMemo(() => (of && rel && picking ? linkCandidates(tree, of.id, rel) : []), [tree, of, rel, picking]);
 
   const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErr({}); };
   const title = editing ? S.editTitle : S.addTitle(S.relWord[rel as Rel], displayName(of) || S.unknownName);
   const isChild = rel === 'son' || rel === 'daughter' || rel === 'child';
   const personId = editing?.id ?? newPersonId;
+
+  // After a reload of the web page there is no page to go back to.
+  const done = (id: string) => (router.canGoBack() ? router.back() : router.replace({ pathname: '/familytree/person', params: { tree: tree.id, id } }));
 
   const submit = () => {
     const e: typeof err = {};
@@ -59,20 +66,20 @@ function Edit() {
     if (Object.keys(e).length) return setErr(e);
     if (editing) {
       if (editing.photo && editing.photo !== f.photo) deletePhoto(editing.photo);
-      saveTree(updatePerson(tree, editing.id, f));
-      return router.back();
+      saveTree(updatePerson(tree, editing.id, changedFields(filled, f)));
+      return done(editing.id);
     }
     const r = addRelative(tree, (of as Person).id, rel as Rel, f, isChild ? other || null : null, personId);
     if (!r.ok) return setErr({ top: S.linkError[r.error] });
     saveTree(r.tree);
-    router.back();
+    done((of as Person).id);
   };
   const choose = (target: string) => {
     const r = link(tree, (of as Person).id, rel as Rel, target, isChild ? other || null : null);
     if (!r.ok) return setErr({ top: S.linkError[r.error] });
     if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo);
     saveTree(r.tree);
-    router.back();
+    done((of as Person).id);
   };
   const photo = async () => {
     try {
@@ -82,7 +89,7 @@ function Edit() {
       setErr({ top: (e as Error).message || S.fileError });
     }
   };
-  const cancel = () => { if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo); router.back(); };
+  const cancel = () => { if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo); done((editing ?? (of as Person)).id); };
   const shown = q.trim() ? searchAny(three, q, (s) => searchPeople(tree, s, 200)).filter((x) => candidates.includes(x)) : candidates.slice(0, 60);
 
   return (

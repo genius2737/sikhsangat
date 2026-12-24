@@ -1,8 +1,8 @@
 // Tests for src/familytree/logic.ts. Run: npm run test:familytree (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree, dateProblem,
-  createTree, displayName, exportTree, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
+  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem,
+  createTree, displayName, exportTree, formOf, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
   relationPath, relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
 import { HI, PA, S } from './strings.ts';
@@ -185,6 +185,18 @@ test('person details and the notes timeline', () => {
   assert.equal(dateProblem('not a date', '1950', now), null, 'bad dates are reported separately');
   assert.equal(lifeYears({ ...me, born: '1932-05-01', died: '2010' }), '1932 – 2010');
   assert.equal(lifeYears({ ...me, born: '', died: '' }), '');
+});
+test('saving the edit form changes only the boxes that were changed (H19)', () => {
+  let { t, ids } = family();
+  t = updatePerson(t, ids.me, { gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ', place: 'Kartarpur', phone: '12345', photo: 'file:///a.jpg' });
+  const before = t.people[ids.me];
+  // A form that opened before the person was there is all blanks. Untouched blanks change nothing.
+  assert.deepEqual(changedFields(formOf({}), formOf({})), {});
+  assert.deepEqual(updatePerson(t, ids.me, changedFields(formOf({}), { ...formOf({}), nickname: 'Pinku' })).people[ids.me], { ...before, nickname: 'Pinku' });
+  // A box the person emptied is emptied; the rest stays.
+  const filled = formOf(before);
+  assert.deepEqual(changedFields(filled, { ...filled, phone: '' }), { phone: '' });
+  assert.deepEqual(updatePerson(t, ids.me, changedFields(filled, { ...filled, phone: '' })).people[ids.me], { ...before, phone: '' });
 });
 test('children come in birth order', () => {
   const { t, ids } = family();

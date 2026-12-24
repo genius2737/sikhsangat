@@ -265,6 +265,17 @@ export function updatePerson(t: Tree, id: string, input: PersonInput): Tree {
   return touch(t, { ...t.people, [id]: { ...p, ...cleanInput({ ...p, ...input }) } });
 }
 
+// The boxes of the edit form for this person.
+export type Form = Required<PersonInput>;
+export const formOf = (p: Partial<Person>): Form => ({
+  name: p.name ?? '', gurmukhi: p.gurmukhi ?? '', nickname: p.nickname ?? '', gender: p.gender ?? '', born: p.born ?? '', died: p.died ?? '',
+  place: p.place ?? '', phone: p.phone ?? '', photo: p.photo ?? '',
+});
+// Only what the person changed in the form since it was filled in, so a box they never touched is never saved (H19).
+export function changedFields(filled: Form, now: Form): PersonInput {
+  return Object.fromEntries((Object.keys(filled) as (keyof Form)[]).filter((k) => now[k] !== filled[k]).map((k) => [k, now[k]]));
+}
+
 // Takes someone out of the tree and every link to them. Their children stay, with their other parent if known.
 export function removePerson(t: Tree, id: string): Result {
   if (!t.people[id]) return { ok: false, error: 'missing' };
