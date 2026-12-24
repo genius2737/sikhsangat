@@ -6,10 +6,14 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import { onSynced } from '@/accounts/registry';
-import { EMPTY, cleanState, recordingName, setRecording, stamp, type Prefs, type State } from './logic';
+import { EMPTY, VOICE_FOLDER, cleanState, packState, recordingName, setRecording, stamp, type Prefs, type State } from './logic';
 
 const KEY = 'sangat-saathi:affirmations:v1';
 export const CAN_RECORD = Platform.OS !== 'web';
+
+// A saved recording is a file name; the screens and the player get today's full path (packState in logic.ts).
+const place = (name: string) => { try { return new File(folder(), name).uri; } catch { return ''; } };
+const read = (raw: string | null) => cleanState(raw, place);
 
 let state: State = EMPTY;
 let loaded = false;
@@ -20,9 +24,9 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 function ensureLoaded() {
   if (loaded) return;
   loaded = true;
-  ready = AsyncStorage.getItem(KEY).then((raw) => { state = cleanState(raw); listeners.forEach((l) => l()); }).catch(() => {});
+  ready = AsyncStorage.getItem(KEY).then((raw) => { state = read(raw); listeners.forEach((l) => l()); }).catch(() => {});
   // After "Save my progress online" brings lists from the account, read them in so open screens show them at once.
-  onSynced(KEY, (raw) => { state = cleanState(raw); listeners.forEach((l) => l()); });
+  onSynced(KEY, (raw) => { state = read(raw); listeners.forEach((l) => l()); });
 }
 
 // Every change goes through here and is saved at once. Recording files no line uses any more are deleted.
@@ -34,7 +38,7 @@ export function update(change: (s: State) => State | null) {
     const before = state.recordings;
     state = stamp(state, next, Date.now());
     listeners.forEach((l) => l());
-    AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
+    AsyncStorage.setItem(KEY, packState(state)).catch(() => {});
     for (const [id, uri] of Object.entries(before)) if (state.recordings[id] !== uri) dropFile(uri);
   });
 }
@@ -72,7 +76,7 @@ export function useAffirmations(): State {
 export const whenReady = () => { ensureLoaded(); return ready; };
 
 // ---------- recordings ----------
-const folder = () => new Directory(Paths.document, 'affirmations-voice');
+const folder = () => new Directory(Paths.document, VOICE_FOLDER);
 
 function dropFile(uri: string) {
   try { const f = new File(uri); if (f.exists) f.delete(); } catch {}

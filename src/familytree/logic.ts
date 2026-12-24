@@ -717,6 +717,11 @@ export function cleanTree(raw: unknown): { tree: Tree; dropped: number } | null 
 
 // The saved trees are read in ./saved.ts, which also notices when some of them did not come back.
 
+// A photo's file name, from the full path that is saved: an iPhone gives the app a new folder on every update, so the path is
+// only good for its last part (./files.ts photoUri). '' for a picture kept in the text (the web) and any other place.
+export const PHOTO_FOLDER = 'familytree-photos';
+export const photoName = (uri: string): string => new RegExp(`^file:.*/${PHOTO_FOLDER}/([\\w-]+\\.\\w+)$`).exec(uri)?.[1] ?? '';
+
 // A backup file. Photos are not included (they are files on this phone), so a restored tree has no photos.
 export function exportTree(t: Tree, now = new Date()) {
   const people: Record<string, Omit<Person, 'photo'>> = {};

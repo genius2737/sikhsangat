@@ -63,6 +63,8 @@ export const S = {
   remove: { en: 'Remove', pa: 'ਹਟਾਓ', hi: 'हटाएँ' },
   removeFrom: { en: 'Remove from history:', pa: 'ਇਤਿਹਾਸ ਵਿੱਚੋਂ ਹਟਾਓ:', hi: 'इतिहास से हटाएँ:' },
   clearAll: { en: 'Clear all', pa: 'ਸਭ ਮਿਟਾਓ', hi: 'सब मिटाएँ' },
+  cleared: { en: 'Your searches and opened screens were cleared.', pa: 'ਤੁਹਾਡੀਆਂ ਖੋਜਾਂ ਅਤੇ ਖੋਲ੍ਹੀਆਂ ਸਕਰੀਨਾਂ ਮਿਟਾਈਆਂ ਗਈਆਂ।', hi: 'आपकी खोजें और खोली गई स्क्रीनें मिटा दी गईं।' }, // DRAFT
+  undo: { en: 'Undo', pa: 'ਵਾਪਸ ਲਿਆਓ', hi: 'वापस लाएँ' },
   noHistory: {
     en: 'Your searches and the screens you open will show here.',
     pa: 'ਤੁਹਾਡੀਆਂ ਖੋਜਾਂ ਅਤੇ ਖੋਲ੍ਹੀਆਂ ਸਕਰੀਨਾਂ ਇੱਥੇ ਦਿਸਣਗੀਆਂ।',
@@ -638,6 +640,12 @@ export function retitleBanis(h: History, nameOf: (id: number) => string | null, 
 }
 export const removeOpened = (h: History, key: string): History => ({ ...h, opened: h.opened.filter((x) => x.key !== key) });
 export const clearHistory = (h: History): History => ({ ...h, recent: [], opened: [] });
+// Undo of Clear all: the old rows come back, after any added since.
+export const restoreHistory = (h: History, old: History): History => ({
+  ...h,
+  recent: [...h.recent, ...old.recent.filter((r) => !h.recent.some((x) => fold(x) === fold(r)))].slice(0, MAX_RECENT),
+  opened: [...h.opened, ...old.opened.filter((o) => !h.opened.some((x) => x.key === o.key))].slice(0, MAX_OPENED),
+});
 
 // The row on top of an empty Search screen: the last thing opened that has a place to come back to.
 export const continueOf = (h: History): Opened | null => h.opened.find((o) => o.kind !== 'go' || o.pathname !== '/') ?? null;

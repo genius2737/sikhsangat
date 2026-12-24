@@ -1,7 +1,7 @@
 // Tests for src/familytree/logic.ts. Run: npm run test:familytree (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem,
+  photoName,  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem,
   createTree, displayName, exportTree, formOf, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
   relationPath, relationsFrom, relinkParent, relinkSpouse, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkParent, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
@@ -516,6 +516,10 @@ test('Punjabi and Hindi word sets have every line English has', () => {
   assert.equal(PA.generation(2), 'ਪੀੜ੍ਹੀ 2');
   assert.equal(HI.people(3), '3 व्यक्ति');
   assert.equal(HI.addTitle('बेटा', 'Gurpreet'), 'Gurpreet का बेटा जोड़ें');
+});
+test('a photo is found by its file name: an iPhone changes the folder on every update', () => {
+  assert.equal(photoName('file:///var/mobile/Containers/Data/Application/OLD-ID/Documents/familytree-photos/p1-1766000000000.jpg'), 'p1-1766000000000.jpg');
+  for (const other of ['', 'data:image/jpeg;base64,AA/familytree-photos/x.jpg', 'file:///cache/x.jpg', 'file:///familytree-photos/../x.jpg']) assert.equal(photoName(other), '', other);
 });
 
 console.log(`\n${n} family tree tests passed`);

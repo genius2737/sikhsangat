@@ -158,5 +158,16 @@ export function readSavedCopy(v: any): SavedCopy | null {
   const c = clean({ saved: v }).saved as SavedCopy | undefined;
   return c ?? null;
 }
+// The parts of the app's data that these copies hold, for when the app's own copy was found damaged and there is no good one
+// (src/storeSaved.ts): without them an empty Saved would go to the account as if everything had been removed.
+export function fromCopies(savedRaw: string | null | undefined, simranRaw: string | null | undefined): Partial<SyncSlice> {
+  const sv = readSavedCopy(parseCopy(savedRaw)), sim = readSimranCopy(parseCopy(simranRaw));
+  const others: Record<string, number> = {};
+  if (sim) for (const [id, days] of Object.entries(simranCounts(sim.devices) as Record<string, Record<string, number>>)) if (id !== sim.device) for (const [d, n] of Object.entries(days)) others[d] = (others[d] ?? 0) + n;
+  return {
+    ...(sv ? cleanFav({ favorites: sv.favorites, favFolders: sv.folders, favMeta: sv.meta, favSeeded: true }) : {}),
+    ...(sim ? { simran: simranTotals({ devices: sim.devices }) as Record<string, number>, simranOthers: others } : {}),
+  };
+}
 export { simranTotals };
 export type { DeviceCounts };

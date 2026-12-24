@@ -369,6 +369,8 @@ export const LEARN_AREA: Record<string, Words> = {
     'Stop for now': { pa: 'ਹੁਣ ਲਈ ਰੁਕੋ', hi: 'अभी के लिए रुकें' },
     'The list is kept on this phone unless you save online.': { pa: 'ਇਹ ਸੂਚੀ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ।', hi: 'यह सूची इसी फ़ोन में रहती है, जब तक आप ऑनलाइन न सहेजें।' },
     'Clear my list': { pa: 'ਮੇਰੀ ਸੂਚੀ ਮਿਟਾਓ', hi: 'मेरी सूची मिटाएँ' },
+    'Your list was cleared.': { pa: 'ਤੁਹਾਡੀ ਸੂਚੀ ਮਿਟਾਈ ਗਈ।', hi: 'आपकी सूची मिटा दी गई।' },
+    'Undo': { pa: 'ਵਾਪਸ ਲਿਆਓ', hi: 'वापस लाएँ' },
   },
   // Barakhadi (app/learn/barakhadi.tsx). A letter's name, a vowel sign's name and the roman sound are data and are not changed.
   'app/learn/barakhadi.tsx': {

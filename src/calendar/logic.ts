@@ -160,8 +160,7 @@ export function upcoming(events: CalEvent[], now: Date, limit = 20): Occurrence[
 export const NEXT_COUNT = 10;
 export const nextEvents = (events: CalEvent[], now: Date) => upcoming(events, now, NEXT_COUNT);
 
-// The Home "Next up" card shows only dates the owner has checked, so an unverified starter date is never the first
-// thing people see (audit H3, M12). The Calendar screen shows every day, with dateCaution's words.
+// The next day among the dates the owner has checked. Home's "Next up" has its own rule now (src/home/today.ts homeNextUp).
 export const nextUp = (events: CalEvent[], now: Date): Occurrence | undefined => upcoming(events.filter((e) => e.checked), now, 1)[0];
 // The next day of all, confirmed or not, for the top of the Calendar (H11): the Chhote Sahibzade's shaheedi or a Prakash
 // Purab is not passed over for want of a check; it is shown with dateCaution's words until a granthi confirms the date.

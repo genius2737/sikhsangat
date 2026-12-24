@@ -394,6 +394,10 @@ test('recently opened, Continue where you left off, remove one and clear all', (
   assert.deepEqual(L.removeOpened(h, 'bani:13').opened.map((o) => o.key), ['go:sggs']);
   const c = L.clearHistory(L.addRecent(h, 'japji'));
   assert.equal(c.recent.length + c.opened.length, 0);
+  // Undo of Clear all: everything comes back, after what was opened since.
+  const back = L.restoreHistory(L.addRecent(L.addOpened(c, { ...b, at: 9 }), 'anand'), L.addRecent(h, 'japji'));
+  assert.deepEqual(back.recent, ['anand', 'japji']);
+  assert.deepEqual(back.opened.map((o) => [o.key, o.at]), [['go:sggs', 9], ['bani:13', 3]]);
 });
 test('screen addresses are described, and the Search screen itself is not kept', () => {
   assert.equal(L.describeRoute('/harmonium', {}, {}).key, 'go:harmonium');

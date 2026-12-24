@@ -6,7 +6,7 @@ import { COURSE } from '../data/course.ts';
 import { CONFUSIONS } from '../data/confusions.ts';
 import { checkPick, clusters, experience, knownUnits, seeded, toWords, unitsOf } from './logic.ts';
 import {
-  BIG_AFTER, EMPTY_COACH, MAX_MISSES, SHOW_AFTER, cheer, coachBuild, coachMatch, coachPick, describe, missedUnits, noteMiss, noteRight,
+  BIG_AFTER, EMPTY_COACH, MAX_MISSES, SHOW_AFTER, cheer, coachBuild, coachMatch, coachPick, describe, missedUnits, noteMiss, noteRight, restoreMissed,
   pairKey, parseCoach, partnersOf, practiceIntro, practiceQuestion, practiceRound, tipFor, unitOfKey, wordSlip,
 } from './coach.ts';
 
@@ -188,6 +188,9 @@ test('misses are counted per letter (up to a cap); a first-try right answer prac
   s = noteRight(s, 'L:ਟ');
   assert.equal(s.miss['L:ਟ'].n, MAX_MISSES - 1);
   assert.equal(noteRight(s, 'L:ਕ'), s, 'a letter not on the list: unchanged');
+  const old = noteMiss(noteMiss(EMPTY_COACH, 'L:ਟ', '2026-12-23'), 'L:ਠ', '2026-12-23');
+  const since = noteMiss(EMPTY_COACH, 'L:ਡ', '2026-12-24');
+  assert.deepEqual(Object.keys(restoreMissed(since, old).miss).sort(), ['L:ਟ', 'L:ਠ', 'L:ਡ'].sort(), 'Undo of Clear my list');
 });
 test('the most missed come back first, then the most recent; the course only gets what it has taught', () => {
   let s = EMPTY_COACH;

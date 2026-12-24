@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Directory, File, Paths } from 'expo-file-system';
-import { backupFileName, exportTree, localDate, parseImport, printHtml, Tree, type ImportResult } from './logic';
+import { backupFileName, exportTree, localDate, parseImport, PHOTO_FOLDER, photoName, printHtml, Tree, type ImportResult } from './logic';
 import { S as EN, printWords, type Words } from './strings';
 
 const WEB = Platform.OS === 'web';
@@ -83,7 +83,12 @@ export async function printTree(t: Tree, phones: boolean, S: Words = EN, lang = 
 }
 
 // ---------- photos: picked from the gallery, kept in the app's own folder ----------
-const photoFolder = () => new Directory(Paths.document, 'familytree-photos');
+const photoFolder = () => new Directory(Paths.document, PHOTO_FOLDER);
+// Where a saved photo is today: on an iPhone the app's folder changes with every update, and the photo has moved with it.
+export function photoUri(saved: string): string {
+  const name = WEB ? '' : photoName(saved);
+  try { return name ? new File(photoFolder(), name).uri : saved; } catch { return saved; }
+}
 // The new photo's uri, or null when cancelled. No camera and no upload.
 export async function pickPhoto(personId: string, S: Words = EN): Promise<string | null> {
   const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: WEB ? 0.4 : 0.7, base64: WEB });
@@ -103,5 +108,5 @@ export async function pickPhoto(personId: string, S: Words = EN): Promise<string
 }
 export function deletePhoto(uri: string) {
   if (WEB || !uri.startsWith('file:')) return;
-  try { const f = new File(uri); if (f.exists) f.delete(); } catch {}
+  try { const f = new File(photoUri(uri)); if (f.exists) f.delete(); } catch {}
 }
