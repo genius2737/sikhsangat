@@ -92,6 +92,10 @@ On the dashboard's News and alerts page:
   (`app/news-item.tsx`). Edit and Delete are next to each item; at most 200 items.
 - **Hide** next to any headline (a paper's or your own) takes it out of the app at once; **Show** puts it back. The
   hidden list is kept in `news-settings.json`. Every add, edit, delete, hide and show is in the audit log.
+- **Undo** (Changes, or History on this page) takes back your own items, hidden headlines, sources, the Sikh filter, Pause all
+  and the gallery (a deleted photo for 24 hours; "for good" keeps no copy). Approve and Reject of an alert can be taken back
+  until it is sent; one put back after its sending time waits as Held and is never sent by the Undo. An alert that went to
+  phones cannot be taken back, and Changes says so.
 
 ## Photo Gallery (part 3e)
 

@@ -9,12 +9,13 @@
 //   GET    /api/admin/feedback?category=&status=   -> { items (newest first), counts, categories, statuses }
 //   GET    /api/admin/feedback/export.csv?category=&status=   -> text/csv
 //   PUT    /api/admin/feedback/:id  { status: 'new' | 'seen' | 'done' }
-//   DELETE /api/admin/feedback/:id
+//   DELETE /api/admin/feedback/:id            Undo (Changes) can put it back for 24 hours; ?forever=1 keeps no copy
 // File in DATA_DIR (never committed): feedback.json [{ id, createdAt, category, text, contact, screen, appVersion, language, status }]
 // Nothing else is stored: no address, device identifier, location or account. Request bodies are never logged.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { NO_LOG, rowSteps } = require('./changelog');
 
 const CATEGORIES = [
   { id: 'gurbani', label: 'Gurbani or text mistake' },
@@ -101,7 +102,8 @@ function limiter(max, windowMs) {
   };
 }
 
-function routes({ dataDir, send, body, clientIp, config }) {
+// changes: the dashboard's change log (backend/changelog.js), for Undo and History.
+function routes({ dataDir, send, body, clientIp, config, changes = NO_LOG }) {
   const f = path.join(dataDir, 'feedback.json');
   const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
   let items = read();
@@ -109,6 +111,26 @@ function routes({ dataDir, send, body, clientIp, config }) {
   const save = () => { rev++; fs.writeFileSync(f + '.tmp', JSON.stringify(items, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
   const hourly = limiter(IP_PER_HOUR, HOUR), daily = limiter(IP_PER_DAY, 24 * HOUR);
   const isOn = () => config().feat_feedback === 'on';
+  // Full: drop the oldest Done item, else the oldest item. It is gone for good, with any copy kept for Undo.
+  const makeRoom = () => { if (items.length > MAX_ITEMS) { const done = items.findIndex((x) => x.status === 'done'); for (const x of items.splice(done >= 0 ? done : 0, 1)) changes.forget('feedback:' + x.id); } };
+
+  // ---------- Undo (backend/server.js undoDoc) ----------
+  // 'feedback:status' holds only ids and New / Seen / Done, so it may stand in the log. 'feedback' is a deleted message:
+  // its words go to the short-lived copy only (backend/undostore.js), never into the log.
+  const statuses = () => Object.fromEntries(items.map((x) => [x.id, x.status]));
+  function setStatus(i, status) {
+    const x = items[i], label = STATUSES.find((s) => s.id === status).label;
+    changes.noteSteps('feedback:status', x.status === status ? [] : [{ p: [x.id], b: x.status, a: status }]);
+    changes.say(`Feedback ${x.id}: marked ${label}`, x.id);
+    items[i] = { ...x, status }; save();
+  }
+  function setItems(next, id) {
+    changes.noteSteps('feedback', rowSteps(['items'], items, next, (x) => x.id === id), { keep: { subject: 'feedback:' + id } });
+    items = next; save();
+  }
+  const undoDoc = (doc) => (doc === 'feedback:status'
+    ? { read: statuses, save: (v, steps) => { for (const s of steps) setStatus(items.findIndex((x) => x.id === s.p[0]), v[s.p[0]]); } }
+    : { read: () => ({ items }), check: (v) => (v.items.length > MAX_ITEMS ? 'The inbox is full, so nothing was undone. Delete an old message first.' : ''), save: (v, steps) => setItems(v.items, steps[0].id) });
 
   async function publicRoute(req, res, parts) {
     if (parts[2]) return send(res, 404, { error: 'not found' });
@@ -119,11 +141,7 @@ function routes({ dataDir, send, body, clientIp, config }) {
     if (!hourly.take(ip) || !daily.take(ip)) return send(res, 429, { error: 'You have sent a lot of feedback in a short time. Please try again a little later.' });
     const row = { id: crypto.randomBytes(6).toString('hex'), createdAt: Date.now(), ...cleanFeedback(await body(req, MAX_BODY)), status: 'new' };
     items.push(row);
-    if (items.length > MAX_ITEMS) {
-      // Full: drop the oldest Done item, else the oldest item.
-      const done = items.findIndex((x) => x.status === 'done');
-      items.splice(done >= 0 ? done : 0, 1);
-    }
+    makeRoom();
     save();
     return send(res, 201, { ok: true, message: THANKS });
   }
@@ -133,7 +151,7 @@ function routes({ dataDir, send, body, clientIp, config }) {
   function addInternal(input) {
     const row = { id: crypto.randomBytes(6).toString('hex'), createdAt: Date.now(), ...cleanFeedback({ ...input, text: String(input.text || '').slice(0, MAX_TEXT) }), status: 'new' };
     items.push(row);
-    if (items.length > MAX_ITEMS) { const done = items.findIndex((x) => x.status === 'done'); items.splice(done >= 0 ? done : 0, 1); }
+    makeRoom();
     save();
     return row;
   }
@@ -157,15 +175,21 @@ function routes({ dataDir, send, body, clientIp, config }) {
       // Found again by id: a message deleted or added while the body was arriving moves the others along the list.
       i = find();
       if (i < 0) return send(res, 404, gone);
-      items[i] = { ...items[i], status }; save();
+      setStatus(i, status);
       return send(res, 200, items[i]);
     }
-    if (req.method === 'DELETE') { items.splice(i, 1); save(); return send(res, 200, { ok: true }); }
+    if (req.method === 'DELETE') {
+      const id = items[i].id, forever = url.searchParams.get('forever') === '1';
+      changes.say(`Feedback ${id}: deleted${forever ? ' for good' : ''}`, id);
+      setItems(items.filter((x) => x.id !== id), id);
+      if (forever) { changes.final('Deleted for good: nothing was kept to put back.'); changes.forget('feedback:' + id); }
+      return send(res, 200, { ok: true });
+    }
     return send(res, 404, { error: 'not found' });
   }
 
   // rows: every message and its revision, for the admin search (backend/adminsearch.js) on this server only.
-  return { publicRoute, adminRoute, addInternal, counts: () => countItems(items), rows: () => ({ rev, items }) };
+  return { publicRoute, adminRoute, undoDoc, addInternal, counts: () => countItems(items), rows: () => ({ rev, items }) };
 }
 
 module.exports = { CATEGORIES, STATUSES, MAX_TEXT, MAX_CONTACT, MAX_BODY, IP_PER_HOUR, IP_PER_DAY, THANKS, CSV_COLUMNS, plain, cleanFeedback, filterItems, countItems, csvCell, toCsv, routes };

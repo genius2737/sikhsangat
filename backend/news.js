@@ -45,6 +45,7 @@ const crypto = require('crypto');
 const push = require('./newspush');
 const sikh = require('./sikhnews');
 const { personCounter } = require('./ask');
+const { NO_LOG, diff, rowSteps } = require('./changelog');
 
 // ---------- sources (each checked live on 2026-11-25: official site and RSS feed; see docs/NEWS.md) ----------
 const SOURCES = [
@@ -304,9 +305,11 @@ function readJson(file, dflt) { try { return JSON.parse(fs.readFileSync(file, 'u
 function writeJson(file, v) { try { fs.writeFileSync(file + '.tmp', JSON.stringify(v)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error(`News: ${path.basename(file)} not saved:`, e.code || 'error'); } }
 
 // ---------- the routes ----------
-// deps: { dataDir, send, body, clientIp, config(), env, fetchImpl, now, autoStart, sources }
+// deps: { dataDir, send, body, clientIp, config(), env, fetchImpl, now, autoStart, sources, changes }
+//   changes: the dashboard's change log (backend/changelog.js), for Undo and History.
 function routes(deps) {
   const env = deps.env || process.env;
+  const changes = deps.changes || NO_LOG;
   const fetchImpl = deps.fetchImpl || fetch;
   const now = deps.now || Date.now;
   const key = String(env.ASK_AI_KEY || '').trim(); // never returned, logged or put in an error
@@ -523,25 +526,38 @@ function routes(deps) {
     if (changed) saveLog();
   }
 
+  // What Undo needs of an alert: where it stands, never its words. An alert that went out cannot be taken back.
+  const ALERT_KEYS = ['status', 'sendAt', 'lastWhy'];
+  const alertMap = (list) => Object.fromEntries(list.map((a) => [a.id, Object.fromEntries(ALERT_KEYS.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]))]));
+  const WENT_OUT = 'This alert has gone to phones and browsers, so it cannot be taken back.';
+  const MAY_SEND = 'If its sending time is still to come, the alert goes to phones then, as it would have. If not, it waits as Held until you press Approve or Send now.';
+  const wentOutId = (id) => alerts.some((a) => a.id === id && ['sending', 'sent'].includes(a.status));
+  const wentOut = (x) => (x.item && wentOutId(x.item) ? WENT_OUT : ''); // asked by the Changes page for each line
   async function ownerAction(id, action) {
     const a = alerts.find((x) => x.id === id);
     if (!a) throw Object.assign(new Error('No alert with that id'), { status: 404 });
+    const before = alertMap([a]);
     if (['sent', 'sending', 'expired'].includes(a.status)) throw Object.assign(new Error(`This alert is ${a.status}`), { status: 409 });
     if (action === 'reject') {
       if (a.status === 'rejected') throw Object.assign(new Error('Already rejected'), { status: 409 });
+      if (['pending', 'approved'].includes(a.status)) changes.warn(MAY_SEND);
       a.status = 'rejected'; note('rejected', 'owner', 'Rejected in the dashboard', a);
     } else if (action === 'approve') {
       if (a.status === 'approved') throw Object.assign(new Error('Already approved'), { status: 409 });
       const was = a.status;
       a.status = 'approved'; a.sendAt = nextAllowed(Math.max(now(), a.sendAt || 0)); a.lastWhy = '';
       note('approved', 'owner', `Approved in the dashboard (was ${was}); sends ${new Date(a.sendAt).toISOString()}`, a);
+      if (was === 'pending') changes.warn(MAY_SEND);
     } else if (action === 'send') {
       if (a.status === 'rejected') throw Object.assign(new Error('This alert was rejected. Approve it first if it should go out.'), { status: 409 });
       const why = blockedReason(a, { owner: true });
       if (why) { note('send-refused', 'owner', why, a); saveLog(); throw Object.assign(new Error(`Not sent: ${why}`), { status: 409 }); }
       await sendAlert(a, 'owner');
+      changes.final(WENT_OUT);
     } else throw Object.assign(new Error('not found'), { status: 404 });
     saveLog();
+    changes.say(`News alert "${a.title.slice(0, 80)}": ${{ approve: 'approved', reject: 'rejected', send: 'sent to phones and browsers' }[action]}`, a.id);
+    if (action !== 'send') changes.note('news', { alerts: before }, { alerts: alertMap([a]) });
     return a;
   }
 
@@ -574,22 +590,84 @@ function routes(deps) {
     if (!o.credit) throw bad('Write who took the photo, or whose permission you have, before adding it', 'credit');
     return o;
   }
-  async function ownRoute(req, res, parts, head) {
+  // ---------- Undo (backend/server.js undoDoc) ----------
+  // One document, 'news', with the parts the dashboard changes. All of it is public or the owner's own words, so its steps
+  // may stand in the change log; only a photo's file goes to the short-lived copy (backend/undostore.js).
+  const view = () => { const s = settings(); return { sources: s.sources, paused: s.paused, hidden: s.hidden.map((id) => ({ id })), custom: s.custom, allow: s.allow, deny: s.deny, own, gallery, alerts: alertMap(alerts), items, feeds: feedState }; };
+  const settingsPart = (s) => ({ sources: { ...s.sources }, paused: s.paused, hidden: s.hidden.map((id) => ({ id })), custom: s.custom.slice(), allow: s.allow, deny: s.deny });
+  const photoCopy = (p) => { try { return { ...p, data: fs.readFileSync(photoFile(p)).toString('base64') }; } catch { return null; } };
+  const photoKeep = (p) => ({ keep: { subject: 'news-photo:' + p.id }, extra: { photos: [photoCopy(p)].filter(Boolean) } });
+  const undoDoc = () => ({
+    read: view,
+    refuse: (steps) => (steps.some((s) => s.p[0] === 'alerts' && wentOutId(s.p[1])) ? WENT_OUT : ''),
+    check: (v, steps) => {
+      const did = (part) => steps.some((s) => s.p[0] === part && 'b' in s);
+      if (did('own') && v.own.length > MAX_OWN) return `There are ${MAX_OWN} of your own items already, so nothing was undone. Delete an old one first.`;
+      if (did('gallery') && v.gallery.length > MAX_PHOTOS) return `There are ${MAX_PHOTOS} photos already, so nothing was undone. Delete one first.`;
+      if (did('custom') && (v.custom.length > MAX_CUSTOM || new Set(v.custom.map((x) => x.feed)).size < v.custom.length)) return 'That source is in the list again already, or the list is full, so nothing was undone.';
+      return '';
+    },
+    save: (v, steps, extra) => {
+      const parts = new Set(steps.map((s) => s.p[0])), before = view(), beforeSettings = settingsPart(settings()), t = now();
+      if (parts.has('alerts')) {
+        // An Undo never sends an alert at once: when its sending time is over, or nearly, it waits as "held" for Approve or
+        // Send now. With time left it is as it was, and Reject still stops it.
+        for (const id of new Set(steps.filter((s) => s.p[0] === 'alerts').map((s) => s.p[1]))) {
+          const a = alerts.find((x) => x.id === id), was = alertMap([a]), to = v.alerts[id];
+          for (const k of ALERT_KEYS) if (to[k] === undefined) delete a[k]; else a[k] = to[k];
+          if (['pending', 'approved'].includes(a.status) && a.sendAt <= t + 2 * 60_000) { a.status = 'held'; note('held', 'owner', 'Put back by Undo after its sending time: Approve it or press Send now if it should go out', a); } else note('undone', 'owner', `Undo in Changes: ${a.status} again`, a);
+          if (['pending', 'approved'].includes(was[id].status)) changes.warn(MAY_SEND);
+          changes.note('news', { alerts: was }, { alerts: alertMap([a]) });
+        }
+      }
+      if (['sources', 'paused', 'hidden', 'custom', 'allow', 'deny'].some((k) => parts.has(k))) {
+        writeJson(f('news-settings.json'), { sources: v.sources, paused: v.paused, hidden: v.hidden.map((x) => x.id), custom: v.custom, allow: v.allow, deny: v.deny });
+        if (parts.has('custom')) rebuildSources();
+        changes.note('news', beforeSettings, settingsPart(settings())); note('undone', 'owner', 'Undo in Changes: News settings');
+      }
+      if (parts.has('items') || parts.has('feeds')) {
+        const was = { items: before.items, feeds: { ...feedState } };
+        items = v.items.filter((i) => byId.has(i.source));
+        for (const k of Object.keys(feedState)) if (!v.feeds[k]) delete feedState[k];
+        for (const [k, x] of Object.entries(v.feeds)) if (!feedState[k]) feedState[k] = x;
+        saveItems(); changes.note('news', was, { items, feeds: { ...feedState } });
+      } else if (parts.has('custom')) { // a source that was added goes again, with its headlines
+        const was = { items: before.items, feeds: { ...feedState } };
+        for (const k of Object.keys(feedState)) if (!byId.has(k)) delete feedState[k];
+        saveItems(); changes.note('news', was, { items, feeds: { ...feedState } });
+      }
+      if (parts.has('own')) { own = v.own; writeJson(f('news-own.json'), own); changes.note('news', { own: before.own }, { own }); note('undone', 'owner', 'Undo in Changes: your own news'); }
+      if (parts.has('gallery')) {
+        const gone = gallery.filter((p) => !v.gallery.some((x) => x.id === p.id)), copies = gone.map(photoCopy).filter(Boolean);
+        for (const { data, ...p } of (extra && extra.photos) || []) if (v.gallery.some((x) => x.id === p.id) && !fs.existsSync(photoFile(p))) { fs.mkdirSync(photoDir, { recursive: true }); fs.writeFileSync(photoFile(p), Buffer.from(data, 'base64')); }
+        for (const p of gone) try { fs.unlinkSync(photoFile(p)); } catch { /* already gone */ }
+        gallery = v.gallery; writeJson(f('news-gallery.json'), gallery); note('undone', 'owner', 'Undo in Changes: Photo Gallery');
+        changes.note('news', { gallery: before.gallery }, { gallery }, gone.length ? { keep: { subject: 'news-photo:' + gone[0].id }, extra: { photos: copies } } : {});
+      }
+      saveLog();
+    },
+  });
+
+  const ownChanged = (before, did, x) => { changes.note('news', { own: before }, { own }); changes.say(`Your own news: "${x.title.slice(0, 80)}" ${did}`, x.id); };
+  const photosChanged = (before, did, p, opts) => { changes.note('news', { gallery: before }, { gallery }, opts); changes.say(`Photo Gallery: ${p.caption ? `"${p.caption.slice(0, 80)}"` : 'a photo'} ${did}`, p.id); };
+  async function ownRoute(req, res, parts, head, url) {
     const done = (extra) => deps.send(res, 200, { ...extra, ...adminView() }, head);
     if (parts[3] === 'hide' && parts[4] && !parts[5] && req.method === 'PUT') {
       const v = await deps.body(req, 4000), id = String(parts[4]);
       if (typeof v.hidden !== 'boolean') throw bad('hidden must be true or false', 'hidden');
       const it = items.find((i) => i.id === id) || own.find((i) => i.id === id);
       if (!it) throw Object.assign(new Error('No such headline'), { status: 404 });
-      const s = settings(); s.hidden = s.hidden.filter((x) => x !== id); if (v.hidden) s.hidden.push(id);
+      const s = settings(), before = settingsPart(s); if (s.hidden.includes(id) !== v.hidden) { s.hidden = s.hidden.filter((x) => x !== id); if (v.hidden) s.hidden.push(id); }
       writeJson(f('news-settings.json'), s); note(v.hidden ? 'hidden' : 'shown', 'owner', it.title); saveLog();
+      changes.note('news', before, settingsPart(settings())); changes.say(`News: "${it.title.slice(0, 80)}" ${v.hidden ? 'hidden from the app' : 'shown in the app again'}`, id);
       return done({ ok: true });
     }
     if (parts[3] === 'own') {
       if (!parts[4] && req.method === 'POST') {
         if (own.length >= MAX_OWN) throw bad(`At most ${MAX_OWN} of your own items; delete an old one first`);
         const it = { ...cleanOwn(await deps.body(req, 20000)), id: 'own-' + crypto.randomBytes(6).toString('hex'), published: now() };
-        own.unshift(it); writeJson(f('news-own.json'), own); note('own-added', 'owner', it.title); saveLog();
+        const before = own.slice();
+        own.unshift(it); writeJson(f('news-own.json'), own); note('own-added', 'owner', it.title); saveLog(); ownChanged(before, 'added', it);
         return done({ item: publicOwn(it) });
       }
       const i = parts[4] && !parts[5] ? own.findIndex((x) => x.id === parts[4]) : -1;
@@ -598,9 +676,10 @@ function routes(deps) {
         // Found again once the body is here: deleting or adding an item meanwhile moves the others along the list.
         const v = await deps.body(req, 20000); const j = own.findIndex((x) => x.id === parts[4]);
         if (j < 0) throw Object.assign(new Error('No such item'), { status: 404 });
-        own[j] = cleanOwn(v, own[j]); writeJson(f('news-own.json'), own); note('own-edited', 'owner', own[j].title); saveLog(); return done({ item: publicOwn(own[j]) });
+        const before = own.slice();
+        own[j] = cleanOwn(v, own[j]); writeJson(f('news-own.json'), own); note('own-edited', 'owner', own[j].title); saveLog(); ownChanged(before, 'changed', own[j]); return done({ item: publicOwn(own[j]) });
       }
-      if (req.method === 'DELETE') { const [x] = own.splice(i, 1); writeJson(f('news-own.json'), own); note('own-deleted', 'owner', x.title); saveLog(); return done({ ok: true }); }
+      if (req.method === 'DELETE') { const before = own.slice(), [x] = own.splice(i, 1); writeJson(f('news-own.json'), own); note('own-deleted', 'owner', x.title); saveLog(); ownChanged(before, 'deleted', x); return done({ ok: true }); }
     }
     if (parts[3] === 'gallery') {
       if (!parts[4] && req.method === 'POST') {
@@ -614,7 +693,8 @@ function routes(deps) {
         if (photoType(buf) !== m[1]) throw bad('The file is not the photo type it says it is', 'image');
         const p = { id: crypto.randomBytes(8).toString('hex'), type: m[1], ...text, added: now() };
         fs.mkdirSync(photoDir, { recursive: true }); fs.writeFileSync(photoFile(p), buf);
-        gallery.unshift(p); writeJson(f('news-gallery.json'), gallery); note('photo-added', 'owner', `${p.caption || 'Photo'} (credit: ${p.credit})`); saveLog();
+        const before = gallery.slice();
+        gallery.unshift(p); writeJson(f('news-gallery.json'), gallery); note('photo-added', 'owner', `${p.caption || 'Photo'} (credit: ${p.credit})`); saveLog(); photosChanged(before, 'added', p);
         return done({ photo: publicPhoto(p) });
       }
       const i = parts[4] && !parts[5] ? gallery.findIndex((x) => x.id === parts[4]) : -1;
@@ -622,9 +702,12 @@ function routes(deps) {
       if (req.method === 'PUT') {
         const v = await deps.body(req, 4000); const j = gallery.findIndex((x) => x.id === parts[4]); // found again, as above
         if (j < 0) throw Object.assign(new Error('No such photo'), { status: 404 });
-        gallery[j] = cleanPhotoText(v, gallery[j]); writeJson(f('news-gallery.json'), gallery); saveLog(); return done({ photo: publicPhoto(gallery[j]) });
+        const before = gallery.slice();
+        gallery[j] = cleanPhotoText(v, gallery[j]); writeJson(f('news-gallery.json'), gallery); saveLog(); photosChanged(before, 'caption or credit changed', gallery[j]); return done({ photo: publicPhoto(gallery[j]) });
       }
-      if (req.method === 'DELETE') { const [p] = gallery.splice(i, 1); try { fs.unlinkSync(photoFile(p)); } catch {} writeJson(f('news-gallery.json'), gallery); note('photo-deleted', 'owner', p.caption || 'Photo'); saveLog(); return done({ ok: true }); }
+      if (req.method === 'DELETE') { const before = gallery.slice(), forever = url.searchParams.get('forever') === '1', opts = forever ? {} : photoKeep(gallery[i]), [p] = gallery.splice(i, 1); try { fs.unlinkSync(photoFile(p)); } catch {} writeJson(f('news-gallery.json'), gallery); note('photo-deleted', 'owner', p.caption || 'Photo'); saveLog();
+        photosChanged(before, forever ? 'deleted for good' : 'deleted', p, opts); if (forever) { changes.final('Deleted for good: nothing was kept to put back.'); changes.forget('news-photo:' + p.id); }
+        return done({ ok: true }); }
     }
     return deps.send(res, 404, { error: 'not found' }, head);
   }
@@ -711,36 +794,40 @@ function routes(deps) {
       gallery: gallery.map(publicPhoto), galleryLimits: { maxBytes: MAX_PHOTO_BYTES, max: MAX_PHOTOS, types: Object.keys(PHOTO_TYPES) },
     };
   }
-  async function adminRoute(req, res, parts) {
+  async function adminRoute(req, res, parts, url) {
     const head = { 'Cache-Control': 'no-store' };
     try {
       if (!parts[3] && req.method === 'GET') return deps.send(res, 200, adminView(), head);
       if (parts[3] === 'settings' && !parts[4] && req.method === 'PUT') {
-        const v = await deps.body(req, 4000), s = settings();
+        const v = await deps.body(req, 4000), s = settings(), before = settingsPart(s), said = [];
         if (v.sources != null) {
           if (typeof v.sources !== 'object') return deps.send(res, 400, { error: 'sources must be an object', field: 'sources' }, head);
           for (const [id, on] of Object.entries(v.sources)) {
             if (!byId.has(id) || typeof on !== 'boolean') return deps.send(res, 400, { error: `Unknown source or value: ${id}`, field: 'sources' }, head);
             if (on) delete s.sources[id]; else s.sources[id] = false;
+            said.push(`${sourceName(id)} switched ${on ? 'on' : 'off'}`);
             note(on ? 'source-on' : 'source-off', 'owner', sourceName(id));
           }
         }
         if (v.paused != null) {
           if (typeof v.paused !== 'boolean') return deps.send(res, 400, { error: 'paused must be true or false', field: 'paused' }, head);
           if (v.paused !== s.paused) note(v.paused ? 'paused' : 'resumed', 'owner', v.paused ? 'Pause all: no alert is sent' : 'Pause all off');
+          said.push(v.paused ? 'all alerts paused' : 'alerts go on again');
           s.paused = v.paused;
         }
         writeJson(f('news-settings.json'), s); saveLog();
+        changes.note('news', before, settingsPart(settings())); changes.say(`News: ${said.slice(0, 5).join(', ') || 'settings saved'}`);
         return deps.send(res, 200, adminView(), head);
       }
       if (parts[3] === 'sikh' && !parts[4] && req.method === 'PUT') {
-        const v = await deps.body(req, 20000), s = settings();
+        const v = await deps.body(req, 20000), s = settings(), before = settingsPart(s);
         for (const k of ['allow', 'deny']) if (v[k] !== undefined) {
           const t = sikh.cleanTerms(v[k]);
           if (!t) return deps.send(res, 400, { error: `${k === 'allow' ? 'Allow' : 'Deny'} list: up to ${sikh.MAX_TERMS} words, each 2 to 40 characters`, field: k }, head);
           s[k] = t; note(`sikh-${k}`, 'owner', `${t.length} words`);
         }
         writeJson(f('news-settings.json'), s); saveLog();
+        changes.note('news', before, settingsPart(settings())); changes.say(`News: Sikh filter saved (${s.allow.length} allow words, ${s.deny.length} deny words)`);
         return deps.send(res, 200, adminView(), head);
       }
       if (parts[3] === 'sources' && !parts[5]) {
@@ -762,21 +849,25 @@ function routes(deps) {
           if (v.robotsChecked !== true) return deps.send(res, 400, { error: 'Confirm that you checked the site\'s robots.txt and terms allow reading this feed', field: 'robotsChecked' }, head);
           if (sources.some((x) => x.feed === feed || x.site === site)) return deps.send(res, 400, { error: 'That source is already in the list', field: 'feed' }, head);
           const src = { id: 'c-' + crypto.randomBytes(4).toString('hex'), name, lang, site, feed, terms };
-          s.custom.push(src); writeJson(f('news-settings.json'), s); rebuildSources(); note('source-added', 'owner', `${name} (${new URL(feed).hostname})`); saveItems(); saveLog();
+          const before = settingsPart(s);
+          s.custom.push(src); writeJson(f('news-settings.json'), s); rebuildSources(); changes.note('news', before, settingsPart(settings())); changes.say(`News: source "${name}" added`, src.id); note('source-added', 'owner', `${name} (${new URL(feed).hostname})`); saveItems(); saveLog();
           return deps.send(res, 201, adminView(), head);
         }
         if (parts[4] && req.method === 'DELETE') {
           const i = s.custom.findIndex((x) => x && x.id === parts[4]);
           if (i < 0) return deps.send(res, 404, { error: 'Only a source you added can be removed. Switch a built-in source off instead.' }, head);
+          const before = settingsPart(s), beforeItems = { items, feeds: { ...feedState } };
           const [gone] = s.custom.splice(i, 1); delete s.sources[gone.id]; writeJson(f('news-settings.json'), s); rebuildSources(); delete feedState[gone.id];
           note('source-removed', 'owner', String(gone.name)); saveItems(); saveLog();
+          changes.noteSteps('news', [...diff(before, settingsPart(settings())), ...rowSteps(['items'], beforeItems.items, items), ...diff(beforeItems.feeds, feedState, ['feeds'])]); changes.say(`News: source "${String(gone.name)}" removed`, gone.id);
           return deps.send(res, 200, adminView(), head);
         }
       }
-      if (parts[3] === 'own' || parts[3] === 'hide' || parts[3] === 'gallery') return await ownRoute(req, res, parts, head);
+      if (parts[3] === 'own' || parts[3] === 'hide' || parts[3] === 'gallery') return await ownRoute(req, res, parts, head, url || new URL(req.url || '/', 'http://x'));
       if (parts[3] === 'fetch' && !parts[4] && req.method === 'POST') {
         if (!newsOn()) return deps.send(res, 409, { error: 'News is switched off. Switch it on in App settings first.' }, head);
         const report = await poll({ force: true });
+        changes.final('Reading the feeds only brings new headlines, so there is nothing to put back.'); changes.say('News: the feeds were read');
         return deps.send(res, 200, { report, ...adminView() }, head);
       }
       if (parts[3] === 'alerts' && parts[4] && ['approve', 'reject', 'send'].includes(parts[5]) && !parts[6] && req.method === 'POST') {
@@ -799,7 +890,7 @@ function routes(deps) {
   if (deps.autoStart !== false) start();
   const stop = () => timers.forEach((x) => clearTimeout(x));
 
-  return { publicRoute, adminRoute, poll, deliverDue, findAlerts, ownerAction, adminView, stop, _alerts: () => alerts, _items: () => items };
+  return { publicRoute, adminRoute, undoDoc, wentOut, poll, deliverDue, findAlerts, ownerAction, adminView, stop, _alerts: () => alerts, _items: () => items };
 }
 
 module.exports = {

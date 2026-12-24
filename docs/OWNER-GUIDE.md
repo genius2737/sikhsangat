@@ -54,8 +54,13 @@ What you can do there:
   server (Sehaj Paath among them), and what waits for you.
 - **Helpers** (under App; only you see it): make a name and password for each person who helps you. They sign in with
   both. Nobody can read a password back, so set a new one if it is forgotten. Your own password stays as it is.
-- **Changes**: who changed what, and when, with **Undo** for the lists and settings. Right after a change, Undo also shows
-  at the foot of the page for one minute.
+- **Changes**: who changed what, and when, with **Undo** for the lists, the settings, Seva points, Kirat, news, feedback,
+  the welcome texts and imports. Right after a change, Undo also shows at the foot of the page for one minute. **History**
+  on the pages of points, Kirat, news, feedback and welcome texts opens Changes for that page, or for one post, message or
+  news item. If somebody changed the same thing again since, Undo changes nothing and says so. What a person wrote (a
+  deleted message, a Kirat post, a photo, a nickname) can be put back for 24 hours, then the copy is deleted; tick "for good" when
+  somebody asked you to delete it, and no copy is kept. What people change or delete themselves cannot be undone here. An
+  alert that went to phones cannot be taken back. Of large imports the last 10 can be undone.
 - **Text size** and **Language** (foot of the menu). Punjabi is ready for the Review queue page only, as a draft.
 - **Content lists** (left menu): add, edit or delete sakhis, Gurus, radio stations, kirtan, calendar days, baby
   names, announcements, Learn and Harmonium content, official links and more.

@@ -37,6 +37,7 @@ const page = {
   },
   // Elements of the drawn page with a data- attribute, as the page's own code looks for them.
   all(sel) {
+    if (sel === '.fb-item') return this.cards();
     const m = /^(?:#main )?\[data-([\w-]+)(?:="([^"]*)")?\](:checked)?$/.exec(sel); if (!m) return [];
     const key = m[1].replace(/-(\w)/g, (x, c) => c.toUpperCase()), out = [];
     for (const [tag] of this.main.matchAll(new RegExp(`<[a-z]+[^>]*\\sdata-${m[1]}(?:="[^"]*")?[^>]*>`, 'g'))) {
@@ -47,6 +48,15 @@ const page = {
       if (!m[3] || this.picked?.has(e.value)) out.push(e);
     }
     return out;
+  },
+  // The cards of the Feedback and Kirat pages, each with the buttons written inside it.
+  cards() {
+    return this.main.split(/(?=<div class="fb-item)/).slice(1).map((html) => {
+      const id = attr(html, 'data-id'), key = 'card:' + id; if (this.els.has(key)) return this.els.get(key);
+      const card = el(key), kids = new Map(); this.els.set(key, card); card.dataset.id = id;
+      const find = (s) => { const m = /^\[data-([\w-]+)(?:="([^"]*)")?\]$/.exec(s); return !m ? [] : [...html.matchAll(new RegExp(`<button[^>]*\\sdata-${m[1]}(?=[=\\s>])[^>]*>`, 'g'))].map(([t]) => t).filter((t) => m[2] === undefined || attr(t, 'data-' + m[1]) === m[2]).map((t) => { if (!kids.has(t)) { const b = el(key + t); b.dataset[m[1]] = attr(t, 'data-' + m[1]) ?? ''; kids.set(t, b); } return kids.get(t); }); };
+      card.querySelectorAll = find; card.querySelector = (s) => find(s)[0] || null; return card;
+    });
   },
 };
 // As a browser asks from the dashboard's own page: with Origin and Sec-Fetch-Site, which fetch does not let a program write.
@@ -115,6 +125,28 @@ const storage = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m
     // H38 pages.
     await run('settingsDirty = false; openPage(showHelpers)'); await see(/<h1>Helpers/); page.$('#hpName').value = 'Bibi Kaur'; page.$('#hpPw').value = 'long enough words'; await page.$('#hpForm').onsubmit({ preventDefault() {} }); await see(/<b>Bibi Kaur<\/b>/); assert.ok(!page.main.includes('long enough words'));
     await run('openPage(showChanges)'); await see(/<h1>Changes/); assert.match(page.main, /Helpers: &quot;Bibi Kaur&quot; added/); assert.match(page.main, /Settings: .*Theirs → Mine/); assert.match(page.main, /Undid: /); assert.ok(page.all('[data-undo]').length >= 2);
+
+    // Undo and History for points, Kirat, news, feedback, welcome texts and imports: every button really pressed.
+    await run('settingsDirty = false'); for (const k of ['feat_feedback', 'feat_kirat']) await other(k, 'on');
+    const pub = (p, b) => fetch(base + '/api/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }), adm = async (p) => (await fetch(base + '/api/admin/' + p, { headers: H })).json();
+    const bar = async () => { await settle(() => page.$('#undoBar').hidden === false); await page.$('#undoBtn').onclick(); assert.equal(page.$('#undoBar').hidden, true); }, press = async (area, item = '') => { const b = page.all('[data-history]').find((x) => x.dataset.history === area && x.dataset.item === item); assert.ok(b, 'a History button: ' + area + ' ' + item); await b.onclick(); await see(/<h1>Changes/); };
+    for (const text of ['Private message one', 'Private message two']) assert.equal((await pub('feedback', { category: 'idea', text })).status, 201);
+    const inbox = async () => (await adm('feedback')).items, before = await inbox(), [first, second] = before.map((x) => x.id), card = (id) => page.all('.fb-item').find((x) => x.dataset.id === id);
+    await run('openPage(showFeedback)'); await see(/<h1>Feedback/); page.$('#askForever').checked = false; await card(first).querySelector('[data-del]').onclick(); assert.match(page.asked.at(-1).body, /for 24 hours/); assert.match(page.asked.at(-1).body, /id="askForever"/); assert.equal((await inbox()).length, 1); await bar(); assert.deepEqual(await inbox(), before); await see(/Private message two/);
+    await card(second).querySelector('[data-status="done"]').onclick(); await settle(() => page.$('#undoBar').hidden === false); await press('feedback', second); assert.match(page.main, /Shown: <b>Feedback<\/b>, only one item/); assert.match(page.main, /marked Done/); assert.ok(!/deleted/.test(page.main.split('<tbody>')[1].split('</tbody>')[0]), 'the other message\'s changes are not listed'); assert.ok(!/Private message/.test(page.main));
+    await page.all('[data-undo]')[0].onclick(); assert.deepEqual(await inbox(), before); await see(/Undid: Feedback/);
+    await run('openPage(showFeedback)'); page.$('#askForever').checked = true; await card(first).querySelector('[data-del]').onclick(); page.$('#askForever').checked = false; await press('feedback'); assert.match(page.main, /deleted for good/); assert.match(page.main, /Deleted for good: nothing was kept to put back/); assert.equal((await inbox()).length, 1);
+    const made = await (await pub('kirat/posts', { type: 'service', title: 'Private shop', description: 'Private words of a post', category: 'food', city: 'Amritsar', country: 'India', phone: '+91 98765 43210', consent: true })).json(), posts = async () => (await adm('kirat?status=all')).items, was = await posts();
+    await run('openPage(showKirat)'); await see(/Private shop/); await card(made.id).querySelector('[data-act="approve"]').onclick(); assert.equal((await posts())[0].status, 'approved'); await bar(); assert.deepEqual(await posts(), was);
+    await see(/Private shop/); await card(made.id).querySelector('[data-act="delete"]').onclick(); assert.equal((await posts()).length, 0); await run("openHistory('kirat')"); await see(/<h1>Changes/); assert.match(page.main, /<div class="hint">until \w/); assert.ok(!/Private|98765/.test(page.main)); await page.all('[data-undo]')[0].onclick(); assert.deepEqual(await posts(), was); await run('openPage(showKirat)'); await see(/Private shop/); await press('kirat', made.id); await run('openPage(showKirat)'); await press('kirat');
+    const score = async () => (await adm('points/config')).config, old = await score(); await run('openPage(showPoints)'); await see(/<h1>Seva points/); await run(`api('PUT', '/admin/points/config', { ...${JSON.stringify(old)}, x: 7 })`); assert.equal((await score()).x, 7); await bar(); assert.deepEqual(await score(), old); await see(/<h1>Seva points/); await press('points'); assert.match(page.main, /points for a paath: 1 → 7/);
+    await run('openPage(showNews)'); await see(/<h1>News/); page.$('#nwOwnId').value = ''; page.$('#nwOwnTitle').value = 'Langar on Sunday'; page.$('#nwOwnText').value = 'At noon'; page.$('#nwOwnLink').value = ''; page.$('#nwOwnTopic').value = 'panth'; await page.$('#nwOwnForm').onsubmit({ preventDefault() {} }); await see(/Langar on Sunday/); await bar(); assert.deepEqual((await adm('news')).own, []); await see(/None yet/); await press('news'); assert.match(page.main, /Your own news: &quot;Langar on Sunday&quot; added/);
+    await run('openPage(showOnboarding)'); await see(/<h1>Welcome texts/); await run(`api('PUT', '/admin/onboarding', { lang: 'en', texts: { ${JSON.stringify(require('./onboarding').KEYS[0])}: 'New words' } })`); await bar(); assert.deepEqual((await adm('onboarding')).edits.en, {}); await see(/<h1>Welcome texts/); await press('onboarding'); assert.match(page.main, /Welcome texts, English/);
+    const exported = await adm('export'), many = { ...exported, collections: { sakhis: Array.from({ length: 50 }, (_, i) => ({ ...exported.collections.sakhis[0], id: 'i' + i, body: 'word '.repeat(3000) })) }, config: undefined, libraryCredits: undefined };
+    env.__file = { name: 'x.json', text: async () => JSON.stringify(many) }; await run('current = "sakhis"; importFile(globalThis.__file)'); assert.match(page.asked.at(-1).body, /take an import back under Changes/); assert.equal((await adm('sakhis')).length, 50); await run('showChanges()'); await page.$('#chArea').onchange({ target: { value: 'import' } }); await see(/Shown: <b>Imports and pasted lists/); await page.all('[data-undo]')[0].onclick(); assert.deepEqual(await adm('sakhis'), exported.collections.sakhis);
+    ok('Undo and History: pressed on Feedback, Kirat, Seva points, News, Welcome texts and after a large import; the data is as it was, and no private words are on the Changes page');
+    page.$('#navChanges').onclick(); await see(/Every part/);
+
     await run('logout()'); page.$('#who').value = 'bibi kaur'; page.$('#pw').value = 'long enough words'; await run('login()'); await see(/<h1>Overview/); await settle(() => page.$('#whoami').textContent === 'Signed in as Bibi Kaur'); assert.equal(page.$('#navHelpers').hidden, true); assert.equal(page.$('#navImport').hidden, true);
     ok('H38: the owner makes a helper, Changes names who did what, and the helper signs in without the owner\'s pages');
 

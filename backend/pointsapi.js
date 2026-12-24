@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const P = require('./points');
 const httpError = require('./httperror');
+const { NO_LOG, diff } = require('./changelog');
 // Bani names for the dashboard's weights table.
 const banis = (() => { try { return require('./search-banis.json').banis.map(({ id, gurmukhi, en, hi }) => ({ id, gurmukhi, en, hi })); } catch { return []; } })();
 
@@ -60,7 +61,12 @@ function cleanProfile(b, takenBy, selfId) {
 
 const csvCell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 
-function routes({ dataDir, send, body, config, who, clientIp }) {
+// The formula's numbers in the change log, in plain words.
+const NUMBER_NAMES = { x: 'points for a paath', y: 'points for a day of streak', z: 'points for a mala', defaultWeight: 'default weight', minSecondsPerWeight: 'seconds for each weight', minMalaSeconds: 'shortest mala', amritvela: 'Amritvela', on: 'on', startMinute: 'from (minutes after midnight)', endMinute: 'to (minutes after midnight)', mode: 'kind of bonus', multiplier: 'multiply by', flat: 'fixed bonus', caps: 'daily limit', paathPerBani: 'of one bani', malasPerDay: 'of malas', streak: 'streak', bonusCapDays: 'most days counted', graceDay: 'grace day', weights: 'weight of', minSeconds: 'shortest time of' };
+const numberName = (p) => p.map((k) => NUMBER_NAMES[k] || (banis.find((b) => String(b.id) === k) || { en: `bani ${k}` }).en).join(' ');
+
+// changes: the dashboard's change log (backend/changelog.js), for Undo and History.
+function routes({ dataDir, send, body, config, who, clientIp, changes = NO_LOG }) {
   const dir = path.join(dataDir, 'points');
   const usersDir = path.join(dir, 'users');
   const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
@@ -117,6 +123,30 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
     return { ...s, overview: P.overview(calc(id)), profile: u.profile.optIn ? { optIn: true, nickname: u.profile.nickname, country: u.profile.country || '' } : { optIn: false }, hiddenByAdmin: !!u.hidden,
       rank: u.profile.optIn && !u.hidden ? { week: rankOf(id, 'week'), month: rankOf(id, 'month'), season: rankOf(id, 'season'), all: rankOf(id, 'all') } : null };
   };
+
+  // ---------- Undo (backend/server.js undoDoc) ----------
+  // 'points:config' the formula, 'points:season' the season; 'points:people' one person's place on the board. A person's
+  // steps hold their account id and nickname, so they are kept apart for a short time and never stand in the log, and go
+  // with the account, or when the person changes their own profile (the board only).
+  function saveConfig(next) { const before = cfg; cfg = next; writeJson(path.join(dir, 'config.json'), cfg); version++; boardCache = new Map(); changes.note('points:config', before, cfg); return before; }
+  function saveSeason(next) { const before = state; state = next; saveState(); boardCache = new Map(); changes.note('points:season', before, state); }
+  const personOf = (u) => ({ hidden: !!u.hidden, profile: u.profile });
+  function savePerson(id, next, subject) {
+    const u = users.get(id), before = personOf(u);
+    Object.assign(u, { hidden: !!next.hidden, profile: next.profile }); saveUser(id);
+    const after = personOf(u), steps = ['hidden', 'profile'].filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map((k) => ({ p: [id, k], b: before[k], a: after[k] }));
+    changes.noteSteps('points:people', steps, { keep: { subject } });
+    if (before.profile.optIn && !u.profile.optIn) changes.warn('The person is on the leaderboard again, with their nickname.');
+  }
+  const undoDoc = (doc) => ({
+    'points:config': { read: () => cfg, save: (v) => saveConfig(P.cleanConfig(v)) },
+    'points:season': { read: () => state, save: saveSeason },
+    'points:people': {
+      read: () => Object.fromEntries([...users].map(([id, u]) => [id, personOf(u)])),
+      check: (v, steps) => { const id = steps[0].p[0], p = v[id] && v[id].profile, owner = p && p.optIn && takenBy(p.nickname.toLowerCase()); return owner && owner !== id ? 'Somebody else uses that nickname now, so nothing was undone.' : ''; },
+      save: (v, steps) => { const id = steps[0].p[0]; savePerson(id, v[id], steps.some((s) => s.p[1] === 'profile') ? 'points-board:' + id : 'points:' + id); },
+    },
+  }[doc] || null);
 
   const calls = limiter(CALLS_PER_MINUTE, 60000);
   const ipCalls = limiter(120, 60000);
@@ -176,6 +206,7 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
         if (who(req).user.id !== user.id) throw err('token', 'Sign in first.', 401);
         const u = userOf(user.id);
         u.profile = cleanProfile(input, takenBy, user.id);
+        changes.forget('points-board:' + user.id); // their own choice now: a helper's Undo never puts them back on the board
         saveUser(user.id);
         return reply(200, meView(user.id));
       }
@@ -201,8 +232,9 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       if (!PERIODS.includes(period)) throw err('period', 'Period must be week, month, season or all.');
       if (req.method === 'GET' && what === 'config') return send(res, 200, { on: on(), config: cfg, defaults: P.DEFAULT_CONFIG, season: { no: state.seasonNo, start: state.seasonStart }, banis }, { 'Cache-Control': 'no-store' });
       if (req.method === 'PUT' && what === 'config') {
-        cfg = P.cleanConfig(await body(req, 200_000));
-        writeJson(path.join(dir, 'config.json'), cfg); version++; boardCache = new Map();
+        const before = saveConfig(P.cleanConfig(await body(req, 200_000)));
+        const said = diff(before, cfg).map((s) => `${numberName(s.p)}: ${s.b ?? 'empty'} → ${s.a ?? 'empty'}`);
+        changes.say(`Seva points formula: ${said.length ? said.slice(0, 5).join('; ') + (said.length > 5 ? ` and ${said.length - 5} more` : '') : 'saved, nothing was different'}`);
         return send(res, 200, { on: on(), config: cfg });
       }
       if (req.method === 'GET' && what === 'top') {
@@ -220,19 +252,21 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       if (req.method === 'POST' && what === 'hide') {
         const b = await body(req, 1000);
         if (typeof b.id !== 'string' || !users.has(b.id)) throw err('id', 'That person is not there.', 404);
-        users.get(b.id).hidden = b.hidden !== false; saveUser(b.id);
+        savePerson(b.id, { ...personOf(users.get(b.id)), hidden: b.hidden !== false }, 'points:' + b.id);
         return send(res, 200, { ok: true, hidden: users.get(b.id).hidden });
       }
       if (req.method === 'DELETE' && what === 'board' && parts[4]) {
         const u = users.get(parts[4]);
         if (!u) throw err('id', 'That person is not there.', 404);
-        u.profile = { optIn: false }; u.hidden = false; saveUser(parts[4]); // off the board; their own points stay theirs
+        savePerson(parts[4], { profile: { optIn: false }, hidden: false }, 'points-board:' + parts[4]); // off the board; their own points stay theirs
+        changes.say('Seva points: a person taken off the leaderboard');
         return send(res, 200, { ok: true });
       }
       if (req.method === 'POST' && what === 'season' && parts[4] === 'reset') {
         // Archives nothing and deletes nothing: the season board starts again from now; all-time points stay.
         const old = state.seasonNo;
-        state = { seasonStart: Date.now(), seasonNo: old + 1 }; saveState(); boardCache = new Map();
+        saveSeason({ seasonStart: Date.now(), seasonNo: old + 1 });
+        changes.say(`Seva points: season ${state.seasonNo} started`);
         return send(res, 200, { ok: true, season: state.seasonNo, start: state.seasonStart, previous: old });
       }
       if (req.method === 'GET' && what === 'export.csv') {
@@ -251,10 +285,10 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
 
   // Download my data and Delete account (backend/accounts.js calls these).
   const exportFor = (id) => { const u = users.get(id); return u ? { profile: u.profile, hiddenByAdmin: !!u.hidden, events: u.events.map(({ at, ...e }) => e), points: sums(id) } : null; };
-  const deleteFor = (id) => { if (!ID_FILE.test(id)) return; users.delete(id); cache.delete(id); boardCache = new Map(); fs.rmSync(path.join(usersDir, id + '.json'), { force: true }); };
+  const deleteFor = (id) => { if (!ID_FILE.test(id)) return; for (const s of ['points:', 'points-board:']) changes.forget(s + id); users.delete(id); cache.delete(id); boardCache = new Map(); fs.rmSync(path.join(usersDir, id + '.json'), { force: true }); };
   const counts = () => ({ on: on(), people: users.size, onBoard: [...users.values()].filter((u) => u.profile.optIn && !u.hidden).length, season: state.seasonNo });
 
-  return { publicRoute, adminRoute, exportFor, deleteFor, counts, addEvents, board, topFor, meView, getConfig: () => cfg };
+  return { publicRoute, adminRoute, undoDoc, exportFor, deleteFor, counts, addEvents, board, topFor, meView, getConfig: () => cfg };
 }
 
 module.exports = { routes, cleanProfile, PERIODS, NICK_RE };
