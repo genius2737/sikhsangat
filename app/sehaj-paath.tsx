@@ -16,7 +16,6 @@ import { LIST_SEARCH_FLAG, angTrackMatches } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { filterRows } from '@/search/logic';
 import { DEBUG } from '@/debug';
-import { useChrome } from '@/chrome/useChrome';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj), from the Guru Granth Sahib section: one entry per recording,
