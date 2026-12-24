@@ -925,14 +925,14 @@ harmonium teacher**. They show while `feat_chrome_i18n` is `on` and the app lang
 | 43 | Quick notes | ਤੇਜ਼ ਸੁਰ | तेज़ सुर |
 | 44 | Two half-beat notes fit in one beat. | ਅੱਧੀ-ਅੱਧੀ ਮਾਤਰਾ ਦੇ ਦੋ ਸੁਰ ਇੱਕ ਮਾਤਰਾ ਵਿੱਚ ਆ ਜਾਂਦੇ ਹਨ। | आधी-आधी मात्रा के दो सुर एक मात्रा में आ जाते हैं। |
 | 45 | Reading practice | ਪੜ੍ਹਨ ਦਾ ਅਭਿਆਸ | पढ़ने का अभ्यास |
-| 46 | Low notes, holds and long notes together. | ਨੀਵੇਂ ਸੁਰ, ਟਿਕਾਏ ਸੁਰ ਅਤੇ ਲੰਮੇ ਸੁਰ, ਸਭ ਇਕੱਠੇ। | नीचे के सुर, रोके हुए सुर और लंबे सुर, सब एक साथ। |
+| 46 | Low notes, holds and long notes together. | ਨੀਵੇਂ ਸੁਰ, ਟਿਕਾਏ ਸੁਰ ਅਤੇ ਲੰਮੇ ਸੁਰ, ਸਭ ਇਕੱਠੇ। | निचले सुर, रोके हुए सुर और लंबे सुर, सब एक साथ। |
 | 47 | Komal Re | ਕੋਮਲ ਰੇ | कोमल रे |
 | 48 | Hear the difference between soft Re and natural Re. | ਕੋਮਲ ਰੇ ਅਤੇ ਸ਼ੁੱਧ ਰੇ ਦਾ ਫ਼ਰਕ ਸੁਣੋ। | कोमल रे और शुद्ध रे का फ़र्क सुनें। |
 | 49 | Komal Ga | ਕੋਮਲ ਗਾ | कोमल ग |
 | 50 | Soft Ga, then natural Ga. | ਪਹਿਲਾਂ ਕੋਮਲ ਗਾ, ਫਿਰ ਸ਼ੁੱਧ ਗਾ। | पहले कोमल ग, फिर शुद्ध ग। |
 | 51 | Sharp Ma sits between Ma and Pa. | ਤੀਵਰ ਮਾ, ਮਾ ਅਤੇ ਪਾ ਦੇ ਵਿਚਕਾਰ ਹੈ। | तीव्र म, म और प के बीच है। |
 | 52 | A scale with komal Ga and Ni | ਕੋਮਲ ਗਾ ਅਤੇ ਨੀ ਵਾਲੀ ਸੁਰ-ਪੌੜੀ | कोमल ग और नि वाली सुर-सीढ़ी |
-| 53 | A warm, gentle colour. | ਇੱਕ ਨਿੱਘਾ, ਨਰਮ ਰੰਗ। | एक स्निग्ध, कोमल रंग। |
+| 53 | A warm, gentle colour. | ਇੱਕ ਨਿੱਘਾ, ਨਰਮ ਰੰਗ। | एक नरम, अपनेपन भरा रंग। |
 | 54 | A scale with komal Re and Dha | ਕੋਮਲ ਰੇ ਅਤੇ ਧਾ ਵਾਲੀ ਸੁਰ-ਪੌੜੀ | कोमल रे और ध वाली सुर-सीढ़ी |
 | 55 | A serious, early-morning colour. | ਇੱਕ ਗੰਭੀਰ, ਸਵੇਰੇ-ਸਵੇਰੇ ਦਾ ਰੰਗ। | एक गंभीर, सुबह-सवेरे का रंग। |
 | 56 | A scale with tivra Ma | ਤੀਵਰ ਮਾ ਵਾਲੀ ਸੁਰ-ਪੌੜੀ | तीव्र म वाली सुर-सीढ़ी |

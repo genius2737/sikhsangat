@@ -12,6 +12,7 @@ import type { DraftGroup } from './shellStrings.ts';
 /** Lines with holes that another table already writes and that a sentence made in code also uses. */
 export const SAID_ALSO: string[] = [
   'Level {n}: {title}',
+  'Line {n}',
   'Page {n} of {total}',
   'Question {n} of {total}',
   'Recording: {name}',

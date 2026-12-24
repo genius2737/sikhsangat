@@ -3,6 +3,7 @@
 // owner's own words come first, and a server that sends English only still works. Run: npm run test:harmonium-lessons
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { saidIn } from '../chrome/said.ts';
 import { CHAPTERS, CHAPTERS_MORE, COURSE, COURSE_MORE, GLOSSARY, SWARA_PA } from './course.ts';
 import { HARM_LESSON_GROUPS, LESSON_TEXT, LESSONS_NEED_REVIEW } from './lessonStrings.ts';
 import { hintLine, lessonLine, rowAbout, rowBody, rowGoal, rowTitle } from './lessonText.ts';
@@ -121,6 +122,9 @@ test('the pages show lesson words only through the lesson table', () => {
   const raw = [/>\{(?:step|lesson|p|c|st|g|source|piece)\.(?:title|goal|about|recap|reminder|doing|plain|term)\}</, /title: (?:next|prev|resume|st|lesson|p|COURSE\[\w+\])\.title\b/, /title=\{(?:p|st|piece|lesson|c)\.title\}/];
   for (const f of ['step', 'lesson', 'practice', 'play', 'glossary', 'index', 'missed', 'day', 'game', 'game-play']) for (const re of raw) assert.doesNotMatch(page(f), re, `${f}.tsx`);
   assert.doesNotMatch(read('./tutor.tsx'), raw[0]);
+});
+test('the title of a shabad piece, made in code, is said in both languages', () => {
+  for (const lang of ['pa', 'hi']) for (const t of ['The whole shabad', 'Line 1', 'Line 12 (rahao)']) assert.doesNotMatch(saidIn(lang, t, 'harm'), /[A-Za-z]/, `${lang}: ${t}`);
 });
 test('the drafts are marked as drafts, and are all in the list for the native reader', () => {
   assert.equal(LESSONS_NEED_REVIEW, true);
