@@ -127,7 +127,8 @@ await test('the Punjabi and Hindi words are one file, read in for a Punjabi or H
   const words = [...behind(join(ROOT, 'src/words/all.ts'))].map(shortName);
   // The tables behind them, down to the one each worker of a screen writes in.
   for (const f of ['chrome/pageStrings', 'chrome/shellStrings', 'chrome/learnArea', 'chrome/readingStrings', 'listen/words', 'harmonium/screenStrings', 'harmonium/gameStrings', 'harmonium/tutor/strings']) assert.ok(words.includes(`src/${f}.ts`), f);
-  const back = words.filter((f) => first.has(f) && (own.includes(f) || (read(f).match(/[\u0900-\u0a7f]/g) ?? []).length > 200));
+  // src/chrome/dates.ts stays: the names of the days and months, 2 KB, for the date on Home.
+  const back = words.filter((f) => first.has(f) && f !== 'src/chrome/dates.ts' && (own.includes(f) || (read(f).match(/[\u0900-\u0a7f]/g) ?? []).length > 200));
   assert.deepEqual(back.map((f) => `${f}, by ${first.get(f)}`), [], 'imported plainly: use src/words/words.ts instead');
   // A file that two later files share goes into the website's shared file, which every opening loads.
   const later = new Set([...first.keys()].flatMap((f) => readBy(join(ROOT, f), LATER_IMPORT)));
