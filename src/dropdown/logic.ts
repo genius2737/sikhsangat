@@ -2,6 +2,9 @@
 export type Choice<V extends string | number = string> = { value: V; label: string; detail?: string; keywords?: string };
 
 export const ROW_HEIGHT = 44; // one row of the open list
+// The row's height at `k` times the usual text size: from 1.3 it has room for two lines, so a long name is not cut (M61).
+// Every row is the same height, so the list can still open at the chosen one.
+export const rowHeight = (k: number) => (k < 1.3 ? ROW_HEIGHT : Math.ceil(50 * k) + 8);
 export const SEARCH_ABOVE = 8; // more choices than this get a search box
 export const DROPDOWN_ABOVE = 6; // a screen showing more choices than this uses the drop-down
 

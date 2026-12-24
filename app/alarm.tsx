@@ -71,7 +71,7 @@ export default function AlarmScreen() {
         <H>{at('Gurbani alarm')}</H>
         <P muted>{at('The Amritvela routine is not switched on in this app now. Choose a kirtan for the alarm in Settings.')}</P>
         <View style={{ gap: 10, marginTop: 12 }}>
-          <Button title={at('Open Settings')} icon="settings-outline" onPress={() => router.replace('/settings')} />
+          <Button title={at('Open Settings')} icon="settings-outline" onPress={() => router.replace('/settings?page=reminders')} />
           <Button title={at('Stop')} tone="ghost" icon="stop" onPress={() => router.replace('/')} />
         </View>
       </Screen>

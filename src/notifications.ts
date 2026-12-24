@@ -8,6 +8,8 @@ import { Platform } from 'react-native';
 import { alertLink } from '@/news/logic';
 import { openLink } from '@/links/open';
 import { explainFirst } from '@/onboarding/explain';
+import { chromeText } from '@/chrome/strings';
+import type { Lang } from '@/onboarding/logic';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
@@ -15,6 +17,8 @@ Notifications.setNotificationHandler({
 
 export const CHANNEL_ID = 'reminders';
 const KEY = 'sangat-saathi:reminders:v1';
+const LANG_KEY = 'sangat-saathi:reminders-lang:v1'; // the language they are written in: read at app start, before the app has its own
+const OFF_KEY = 'sangat-saathi:reminders-off:v1'; // reminders that were on and had to be switched off
 const HUKAM_ID = 'hukam-reminder'; // same id as the first version, so old schedules are replaced
 const AMRIT_ID = 'amrit-vela-reminder';
 const NITNEM_ID = 'nitnem-reminder'; // feat_reminders_fix
@@ -73,16 +77,47 @@ export async function saveReminders(r: Reminders) {
   await AsyncStorage.setItem(KEY, JSON.stringify(cleanReminders(r))).catch(() => {});
 }
 
+// ---- Language ----
+
+// The words follow the app language (useChromeLang), kept here so a reminder set at app start is right too.
+async function remindersLang(): Promise<Lang> {
+  const l = await AsyncStorage.getItem(LANG_KEY).catch(() => null);
+  return l === 'pa' || l === 'hi' ? l : 'en';
+}
+
+// Called when the app language is known or changes (src/calendar/ReminderEngine.tsx): the reminders are written again in it.
+export async function setDailyLang(lang: Lang) {
+  if (lang === (await remindersLang())) return;
+  await AsyncStorage.setItem(LANG_KEY, lang).catch(() => {});
+  await applyReminders(await loadReminders(), false).catch(() => {});
+}
+
+// ---- Reminders that switched themselves off ----
+
+export type DailyKey = keyof Reminders;
+const DAILY = ['hukam', 'amrit', 'nitnem'] as const;
+
+// The daily reminders the app had to switch off, because the phone or browser no longer allows its notifications.
+export async function loadTurnedOff(): Promise<DailyKey[]> {
+  try {
+    const v = JSON.parse((await AsyncStorage.getItem(OFF_KEY)) ?? '[]');
+    return DAILY.filter((k) => Array.isArray(v) && v.includes(k));
+  } catch { return []; }
+}
+const saveTurnedOff = (keys: DailyKey[]) => AsyncStorage.setItem(OFF_KEY, JSON.stringify(keys)).catch(() => {});
+export const forgetTurnedOff = () => saveTurnedOff([]);
+
 // ---- Permission ----
 
 export type Permission = 'granted' | 'denied' | 'blocked';
 
 async function ensureChannel() {
   if (Platform.OS !== 'android') return;
+  const lang = await remindersLang();
   // Android 13+ only shows the permission prompt once a channel exists.
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Reminders',
-    description: 'Calendar reminders, and the daily Hukamnama, Amrit Vela and Nitnem reminders',
+    name: chromeText(lang, 'Reminders'),
+    description: chromeText(lang, 'Calendar reminders, and the daily Hukamnama, Amrit Vela and Nitnem reminders'),
     importance: Notifications.AndroidImportance.DEFAULT,
   });
 }
@@ -92,21 +127,19 @@ const isGranted = (p: Notifications.NotificationPermissionsStatus) =>
 
 // ask=false only checks (used at app start, never shows a prompt).
 // 'blocked' means the system will not ask again; the person has to use system settings.
-export async function ensurePermission(ask = true, explain = true): Promise<Permission> {
-  try {
-    await ensureChannel();
-    let p = await Notifications.getPermissionsAsync();
-    if (isGranted(p)) return 'granted';
-    if (!ask || !p.canAskAgain) return p.canAskAgain ? 'denied' : 'blocked';
-    // The short explainer first (feat_onboarding), unless the screen has just said why itself.
-    if (explain && !(await explainFirst('notifications'))) return 'denied';
-    p = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
-    if (isGranted(p)) return 'granted';
-    return p.canAskAgain ? 'denied' : 'blocked';
-  } catch {
-    return 'denied';
-  }
+// Throws when the phone gives no answer, which is not the same as a no.
+async function askForPermission(ask: boolean, explain = true): Promise<Permission> {
+  await ensureChannel();
+  let p = await Notifications.getPermissionsAsync();
+  if (isGranted(p)) return 'granted';
+  if (!ask || !p.canAskAgain) return p.canAskAgain ? 'denied' : 'blocked';
+  // The short explainer first (feat_onboarding), unless the screen has just said why itself.
+  if (explain && !(await explainFirst('notifications'))) return 'denied';
+  p = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
+  if (isGranted(p)) return 'granted';
+  return p.canAskAgain ? 'denied' : 'blocked';
 }
+export const ensurePermission = (ask = true, explain = true): Promise<Permission> => askForPermission(ask, explain).catch(() => 'denied' as Permission);
 
 // On the web there is no phone setting to point to, and a web page cannot send a reminder while it is closed.
 export const permissionHelp = () =>
@@ -181,21 +214,22 @@ export function setFeatureDaily(id: string, r: DailyReminder, title: string, bod
 
 export const WEB_TICK_MS = 30 * 1000;
 const WEB_LATE_MS = 10 * 60 * 1000; // a tab that slept longer than this stays quiet rather than remind late
-const DAILY = ['hukam', 'amrit', 'nitnem'] as const;
 
-function dailyContent(key: keyof Reminders, r: Reminders): { id: string; title: string; body: string; url: Route } {
-  if (key === 'hukam') return { id: HUKAM_ID, title: 'Daily Hukamnama', body: "Today's Hukamnama is ready to read.", url: '/hukamnama' };
-  if (key === 'amrit') return { id: AMRIT_ID, title: 'Amrit Vela', body: r.amrit.message || DEFAULT_AMRIT_MESSAGE, url: '/nitnem' };
-  return { id: NITNEM_ID, title: 'Nitnem', body: 'Time for your daily Nitnem.', url: '/nitnem' };
+// What a daily reminder says, in the app language. The person's own Amrit Vela message stays as they wrote it.
+function dailyContent(key: DailyKey, r: Reminders, lang: Lang): { id: string; title: string; body: string; url: Route } {
+  const w = (en: string) => chromeText(lang, en);
+  if (key === 'hukam') return { id: HUKAM_ID, title: w('Daily Hukamnama'), body: w("Today's Hukamnama is ready to read."), url: '/hukamnama' };
+  if (key === 'amrit') return { id: AMRIT_ID, title: w('Amrit Vela'), body: r.amrit.message || w(DEFAULT_AMRIT_MESSAGE), url: '/nitnem' };
+  return { id: NITNEM_ID, title: w('Nitnem'), body: w('Time for your daily Nitnem.'), url: '/nitnem' };
 }
 
 // The reminders whose time falls after `from` and up to `to`.
-export function dueDaily(r: Reminders, from: Date, to: Date) {
+export function dueDaily(r: Reminders, from: Date, to: Date, lang: Lang = 'en') {
   const since = Math.max(from.getTime(), to.getTime() - WEB_LATE_MS);
   return DAILY.filter((key) => r[key].enabled && [0, -1].some((back) => {
     const at = new Date(to.getFullYear(), to.getMonth(), to.getDate() + back, r[key].hour, r[key].minute).getTime();
     return at > since && at <= to.getTime();
-  })).map((key) => dailyContent(key, r));
+  })).map((key) => dailyContent(key, r, lang));
 }
 
 export async function showWeb(title: string, body: string, tag: string) {
@@ -214,33 +248,49 @@ function startDailyWebClock() {
   webClock = setInterval(async () => {
     const from = last;
     last = new Date();
-    for (const n of dueDaily(await loadReminders(), from, last)) await showWeb(n.title, n.body, n.id);
+    for (const n of dueDaily(await loadReminders(), from, last, await remindersLang())) await showWeb(n.title, n.body, n.id);
   }, WEB_TICK_MS);
 }
 
-// Cancels and re-creates both daily reminders from `r`.
-// If permission is missing, both are switched off and saved that way.
+// Cancels and re-creates the daily reminders from `r`.
+// Without permission they are switched off and saved that way, and the ones that were on before are kept in a list, so Settings
+// can say which stopped and why. When the phone gives no answer about permission nothing is switched off.
 export function applyReminders(r: Reminders, ask = false): Promise<{ reminders: Reminders; permission: Permission }> {
   return serial(async () => {
     const clean = cleanReminders(r);
     const web = Platform.OS === 'web'; // nothing to schedule there: the page's clock reads what is saved
-    if (!web) await cancelDaily();
-    if (!clean.hukam.enabled && !clean.amrit.enabled && !clean.nitnem.enabled) {
-      await saveReminders(clean);
-      return { reminders: clean, permission: 'granted' as Permission };
+    const wanted = DAILY.filter((k) => clean[k].enabled);
+    let permission: Permission = 'granted';
+    if (wanted.length) {
+      try { permission = await askForPermission(ask); }
+      catch {
+        permission = 'denied';
+        if (!ask) {
+          await saveReminders(clean);
+          return { reminders: clean, permission };
+        }
+      }
     }
-    const permission = await ensurePermission(ask);
+    if (!web) await cancelDaily();
     if (permission !== 'granted') {
+      const before = await loadReminders();
+      const lost = wanted.filter((k) => before[k].enabled);
+      if (lost.length) {
+        const known = await loadTurnedOff();
+        await saveTurnedOff(DAILY.filter((k) => known.includes(k) || lost.includes(k)));
+      }
       const off = { hukam: { ...clean.hukam, enabled: false }, amrit: { ...clean.amrit, enabled: false }, nitnem: { ...clean.nitnem, enabled: false } };
       await saveReminders(off);
       return { reminders: off, permission };
     }
-    for (const key of web ? [] : DAILY) {
-      if (!clean[key].enabled) continue;
-      const c = dailyContent(key, clean);
+    const lang = await remindersLang();
+    for (const key of web ? [] : wanted) {
+      const c = dailyContent(key, clean, lang);
       await scheduleDaily(c.id, clean[key], c.title, c.body, c.url);
     }
     await saveReminders(clean);
+    const known = await loadTurnedOff();
+    if (known.some((k) => wanted.includes(k))) await saveTurnedOff(known.filter((k) => !wanted.includes(k))); // on again
     return { reminders: clean, permission };
   });
 }
@@ -256,15 +306,16 @@ export async function syncRemindersOnStart() {
 export async function sendTestNotification(): Promise<Permission> {
   const permission = await ensurePermission(true);
   if (permission !== 'granted') return permission;
+  const body = chromeText(await remindersLang(), 'This is a test. Your reminders will look like this.');
   if (Platform.OS === 'web') {
-    setTimeout(() => showWeb('Sangat Saathi', 'This is a test. Your reminders will look like this.', TEST_ID), 5000);
+    setTimeout(() => showWeb('Sangat Saathi', body, TEST_ID), 5000);
     return 'granted';
   }
   await serial(async () => {
     await cancel(TEST_ID);
     await Notifications.scheduleNotificationAsync({
       identifier: TEST_ID,
-      content: { title: 'Sangat Saathi', body: 'This is a test. Your reminders will look like this.', data: { kind: KIND, url: '/hukamnama' } },
+      content: { title: 'Sangat Saathi', body, data: { kind: KIND, url: '/hukamnama' } },
       // A few seconds' delay so it can be seen with the app closed or the phone locked.
       trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_ID },
     });
@@ -283,6 +334,7 @@ export async function setHukamReminder(enabled: boolean, hour: number, minute: n
 
 export function useReminders(fallback?: Partial<Reminders>) {
   const [reminders, setReminders] = useState<Reminders | null>(null);
+  const [turnedOff, setTurnedOff] = useState<DailyKey[]>([]); // switched off by the phone's or browser's settings, not by the person
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<Reminders | null>(null);
   const fallbackRef = useRef(fallback);
@@ -290,6 +342,7 @@ export function useReminders(fallback?: Partial<Reminders>) {
   useEffect(() => {
     let alive = true;
     loadReminders(fallbackRef.current).then((r) => alive && setReminders(r));
+    loadTurnedOff().then((k) => alive && setTurnedOff(k));
     return () => {
       alive = false;
       if (timer.current) clearTimeout(timer.current);
@@ -309,18 +362,21 @@ export function useReminders(fallback?: Partial<Reminders>) {
         await saveReminders(next);
         timer.current = setTimeout(() => {
           pending.current = null;
-          applyReminders(next, false).then((res) => setReminders(res.reminders)).catch(() => {});
+          applyReminders(next, false).then(async (res) => { setReminders(res.reminders); setTurnedOff(await loadTurnedOff()); }).catch(() => {});
         }, 600);
         return 'granted';
       }
       const res = await applyReminders(next, opts.ask ?? false);
       setReminders(res.reminders);
+      setTurnedOff(await loadTurnedOff());
       return res.permission;
     },
     [],
   );
 
-  return { reminders, update };
+  const leaveOff = useCallback(() => { setTurnedOff([]); forgetTurnedOff(); }, []);
+
+  return { reminders, update, turnedOff, leaveOff };
 }
 
 // ---- Taps ----

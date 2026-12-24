@@ -99,7 +99,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   meanings?: { choice: MeaningChoice; set: (p: MeaningPrefs) => void };
 }) {
   const ct = useChrome();
-  const L = { ...TEXT, larivaar: ct(TEXT.larivaar), ...text };
+  const L = { ...(Object.fromEntries(Object.entries(TEXT).map(([k, en]) => [k, ct(en)])) as ReaderText), ...text };
   const t = useTheme();
   const polish = usePolish();
   const still = useMotionOff();
@@ -617,7 +617,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             </ScrollRow>
           </View>
         ) : null}
-        {verses?.length === 0 ? <Text style={[type.body, { color: t.sub }]}>{L.noText}</Text> : null}
+        {verses?.length === 0 ? <Text style={[typo('body', L.noText), { color: t.sub }]}>{L.noText}</Text> : null}
         {verses?.map((v, i) => (
           <VerseRow
             key={v.id}

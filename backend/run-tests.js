@@ -148,7 +148,11 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/review/panjTakht.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurus/cards.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/locallibrary/logic.test.mjs",
-  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dailyquote/alone.test.mjs"
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dailyquote/alone.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/privacy/policy.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/timeStep.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/notifications.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/display/lines.test.mjs"
 ];
 
 for (const cmd of COMMANDS) {

@@ -69,6 +69,7 @@ export async function scheduleNative(r: Reminder, now = new Date(), lang: Parame
 
 let lastLang: Parameters<typeof reminderWords>[0] = 'en';
 export const setReminderLang = (l: typeof lastLang) => { lastLang = l; };
+export const reminderLang = () => lastLang;
 
 // What the phone's schedule was last made for (time zone and permission, remind.ts scheduleKey).
 let scheduledFor = '';

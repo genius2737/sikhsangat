@@ -16,7 +16,8 @@ import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalE
 import { ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { toHistoric } from '@/review/logic';
 import { useSection } from '@/review/components';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { FeatureGate } from '@/page/WayOn';
 import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
@@ -39,6 +40,7 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
 
 function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' }) {
   const t = useTheme();
+  const lines = useLines();
   const ct = useChrome();
   if (!guru) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
@@ -54,7 +56,7 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', nextWord), { color: t.sub }]}>{nextWord}</Text>
       </View>
-      <Text numberOfLines={2} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
     </Pressable>
   );
 }
@@ -66,11 +68,13 @@ export default function GuruGated() {
 
 function Guru() {
   const t = useTheme();
+  const lines = useLines();
   const { id } = useLocalSearchParams<{ id: string }>();
   const gurus = useGurus();
   const sakhis = useSakhis();
   const { content, on } = useContent();
   const ct = useChrome();
+  const lang = useChromeLang();
   const events = useEvents();
   const historic = useSection('historic_gurdwaras');
   const places = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
@@ -139,9 +143,9 @@ function Guru() {
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Related sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Related sakhis')}</Text>
           {related.map((s) => (
-            <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
+            <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
-              {s.summary ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
+              {s.summary ? <Text numberOfLines={lines(2)} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
             </EntryRow>
           ))}
         </View>
@@ -152,15 +156,15 @@ function Guru() {
           <Text style={[typo('small', ct('Dates from the Calendar. Tap one to open that day.')), { color: t.sub, marginBottom: 4 }]}>{ct('Dates from the Calendar. Tap one to open that day.')}</Text>
           {days.map((d) => {
             const e = d.event;
-            const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
-            const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now))}`;
+            const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang);
+            const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now), ct)}`;
             const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be verified');
             return (
               <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
                 onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>
                 <Text style={[type.heading, { color: t.ink }]}>{d.kind}</Text>
                 {e.gurmukhi ? <GText size={15} muted>{e.gurmukhi}</GText> : null}
-                <Text style={[type.small, { color: t.sub }]}>{dateLine}</Text>
+                <Text style={[typo('small', dateLine), { color: t.sub }]}>{dateLine}</Text>
                 {e.needsReview ? <ReviewNote compact /> : !e.checked ? <VerifyNote compact /> : null}
               </EntryRow>
             );

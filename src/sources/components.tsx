@@ -11,6 +11,7 @@ import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
+import { useChrome } from '@/chrome/useChrome';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
@@ -85,8 +86,9 @@ export function useLoad<T>(run: () => Promise<T>, deps: unknown[]) {
 }
 export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
   const { L } = useStrings();
+  const ct = useChrome();
   if (err) return <Message text={L.problems[problemOf(err)]} onRetry={retry} retry={L.retry} />;
-  return <StateNote kind="loading" body="Loading…" />;
+  return <StateNote kind="loading" body={ct('Loading…')} />;
 }
 
 export const openTarget = (t: Target, focus?: string) => router.push({ pathname: '/granths/read', params: { ...targetParams(t), ...(focus ? { focus } : {}) } });

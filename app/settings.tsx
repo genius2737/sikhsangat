@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
+import { Button, Card, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
 import { DisplaySection } from '@/display/DisplaySection';
@@ -24,13 +24,13 @@ import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
 import { GOALS } from '@/simran/logic';
-import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont, contentRow } from '@/settings';
+import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, SETTINGS_PAGES, UPDATED_FOR_MS, clampFont, contentRow, settingsPage, shownPages } from '@/settings';
 import { applyAlarm, loadAlarm, testAlarm } from '@/alarm/schedule';
 import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, pickedTrack, type Alarm } from '@/alarm/logic';
 import { useAlarmChoices } from '@/alarm/choices';
 import type { ListenItem } from '@/listen/logic';
 import { useAlarmText } from '@/alarm/useAlarmText';
-import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
+import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, loadTurnedOff, permissionHelp, sendTestNotification, useReminders, type DailyKey, type Permission } from '@/notifications';
 import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
 import { MeaningSettings } from '@/dailyquote/MeaningSettings';
 
@@ -43,7 +43,7 @@ function AffirmRow() {
   const lang = useChromeLang();
   const p = useEverywhere();
   const { pool } = useBackgroundLines(p);
-  return <ListItem icon="heart-outline" label={t3(AFFIRM.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
+  return <ListItem icon="leaf" label={t3(AFFIRM.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
 }
 
 function ReminderSettings() {
@@ -53,7 +53,7 @@ function ReminderSettings() {
   const s = state.settings;
   const remindersFix = useContent().on('reminders_fix'); // feat_reminders_fix
   const words = reminderWords(useAppLang());
-  const { reminders: r, update } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
+  const { reminders: r, update, turnedOff, leaveOff } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
   const [draft, setDraft] = useState<string | null>(null);
   // Keep the store's copy of the Hukamnama reminder in step.
   useEffect(() => {
@@ -83,8 +83,27 @@ function ReminderSettings() {
     update({ ...r, amrit: { ...r.amrit, message: draft } }, { debounce: true });
     setDraft(null);
   };
+  // The phone or browser stopped allowing notifications, so the app had to switch reminders off (critique M48): say which and why.
+  const names = { hukam: ct('Hukamnama reminder'), amrit: ct('Amrit Vela reminder'), nitnem: ct('Nitnem reminder') };
+  const onAgain = async () => {
+    const back = (k: DailyKey) => r[k].enabled || turnedOff.includes(k);
+    explain(await update({ hukam: { ...r.hukam, enabled: back('hukam') }, amrit: { ...r.amrit, enabled: back('amrit') }, nitnem: { ...r.nitnem, enabled: back('nitnem') } }, { ask: true }));
+  };
+  const stopped = ct('Turned off: {names}', { names: turnedOff.map((k) => names[k]).join(', ') });
+  const why = ct('Notifications are not allowed for Sangat Saathi, so these reminders could not reach you and were switched off.');
   return (
     <>
+      {turnedOff.length ? (
+        <Card tone="sand">
+          <Text accessibilityRole="header" style={[typo('bodyStrong', stopped), { color: t.ink }]}>{stopped}</Text>
+          <Text style={[typo('body', why), { color: t.ink, marginTop: 4 }]}>{why}</Text>
+          <Text style={[typo('small', why), { color: t.sub, marginTop: 4 }]}>{Platform.OS === 'web' ? words.blocked : ct(permissionHelp())}</Text>
+          <Row style={{ marginTop: 12, flexWrap: 'wrap' }}>
+            <Button title={ct('Turn on again')} icon="notifications" onPress={onAgain} />
+            <Button title={ct('Leave off')} tone="ghost" onPress={leaveOff} />
+          </Row>
+        </Card>
+      ) : null}
       <SectionTitle title={ct('Daily Hukamnama reminder')} />
       {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webNote}</P> : null}
       <ListGroup>
@@ -105,7 +124,7 @@ function ReminderSettings() {
             onChangeText={setDraft}
             onEndEditing={saveMessage}
             onBlur={saveMessage}
-            placeholder={DEFAULT_AMRIT_MESSAGE}
+            placeholder={ct(DEFAULT_AMRIT_MESSAGE)}
             placeholderTextColor={t.sub}
             maxLength={MESSAGE_MAX}
             multiline
@@ -275,81 +294,66 @@ function confirmResetReading(clearProgress: () => void, ct: ReturnType<typeof us
     () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), clearResume()]).then(() => tell(ct('Reading progress reset')), () => tell(ct('Reading progress was not fully reset'), ct('Please try again.'))); }, { destructive: true });
 }
 
-// The server row (src/settings.ts contentRow): plain words with no server; "Checking the server…" while it asks, then
-// what it found.
+// The row that asks the server for new content (src/settings.ts contentRow): it says "Checking the server…", then what happened.
 function ContentRow({ refresh, online }: { refresh: () => Promise<void>; online: boolean }) {
   const ct = useChrome();
   const [checking, setChecking] = useState(false);
-  const row = contentRow(!!API_URL, online, checking);
-  const ask = () => { setChecking(true); refresh().finally(() => setChecking(false)); };
-  return <ListItem icon="refresh" onPress={row.canRefresh ? ask : undefined} label={ct(row.label)} />;
+  const [updated, setUpdated] = useState(false);
+  useEffect(() => {
+    if (!updated) return;
+    const id = setTimeout(() => setUpdated(false), UPDATED_FOR_MS);
+    return () => clearTimeout(id);
+  }, [updated]);
+  const row = contentRow(!!API_URL, online, checking, updated);
+  if (!row) return null;
+  const ask = () => { setUpdated(false); setChecking(true); refresh().finally(() => { setChecking(false); setUpdated(true); }); };
+  const detail = row.detail ? ct(row.detail) : undefined;
+  return (
+    <ListGroup>
+      <View accessibilityLiveRegion="polite">
+        <ListItem icon="refresh" onPress={row.canRefresh ? ask : undefined} label={ct(row.label)} detail={detail} a11y={detail ? `${ct(row.label)}. ${detail}` : undefined} />
+      </View>
+    </ListGroup>
+  );
 }
 
+// Settings opens as a short list of pages; each page is this same screen with ?page=<id> (SETTINGS_PAGES in src/settings.ts), so
+// a link to /settings still works and Back goes to the list.
 export default function Settings() {
   const ct = useChrome();
-  const lang = useChromeLang();
-  const { state, setSetting, clearProgress } = useApp();
-  const { refresh, online, on } = useContent();
-  const s = state.settings;
+  const { on } = useContent();
   const tour = useOnboarding();
-  const display = on('display_settings');
-  const meanings = useMeaningChoice().prefs;
+  const has = { language: tour.flagOn || on('keyboard') };
+  const page = settingsPage((useLocalSearchParams() as { page?: string | string[] }).page, has);
+  if (!page) return <SettingsList has={has} />;
+  const title = ct(SETTINGS_PAGES.find((p) => p.id === page)!.title);
   return (
     <Screen>
-      {/* Display (feat_display_settings) holds the text sizes and the theme; off, they sit where they always did. */}
-      {display ? <DisplaySection gurbani={<TextSize />} /> : null}
-      <SectionTitle title={ct('Reading')} />
-      {display ? null : <TextSize />}
+      <Stack.Screen options={{ title }} />
+      {page === 'display' ? <DisplayPage /> : page === 'reading' ? <ReadingPage /> : page === 'language' ? <LanguagePage />
+        : page === 'reminders' ? <>{on('kirtan_alarm') ? <AlarmSettings /> : null}<ReminderSettings /></> : <AboutPage />}
+    </Screen>
+  );
+}
+
+function SettingsList({ has }: { has: { language: boolean } }) {
+  const ct = useChrome();
+  // A reminder that the app had to switch off is said here too, where it is seen first.
+  const [stopped, setStopped] = useState(false);
+  useFocusEffect(useCallback(() => { let alive = true; loadTurnedOff().then((k) => { if (alive) setStopped(k.length > 0); }); return () => { alive = false; }; }, []));
+  const lang = useChromeLang();
+  const { on } = useContent();
+  return (
+    <Screen>
       <ListGroup>
-        {/* The meanings under Gurbani in every reader: the same three switches as a reader's Text panel (one store,
-            src/library/kirtanPrefs.ts), so a change in either place shows in both. */}
-        <Toggle label={ct('English translation')} value={meanings.en} onChange={(v) => setMeaningPrefs({ ...meanings, en: v })} />
-        <Toggle label={ct('Punjabi translation')} value={meanings.pa} onChange={(v) => setMeaningPrefs({ ...meanings, pa: v })} />
-        <Toggle label={ct('Hindi translation')} value={meanings.hi} onChange={(v) => setMeaningPrefs({ ...meanings, hi: v })} />
-        <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
-        <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
-        {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
-        <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress, ct)} />
+        {shownPages(has).map((p) => <ListItem key={p.id} icon={p.icon} label={ct(p.title)} detail={p.id === 'reminders' && stopped ? ct('A reminder was turned off. Tap to see why.') : ct(p.detail)} onPress={() => router.push({ pathname: '/settings', params: { page: p.id } })} />)}
       </ListGroup>
-      {/* Meaning language by section (feat_meaning_by_section, off): the Pangti of the day and Nitnem apart from the rest. */}
-      {on('meaning_by_section') ? <MeaningSettings /> : null}
-      {tour.flagOn ? (
-        <>
-        <SectionTitle title={ct('App language')} />
-        <Row style={{ marginBottom: 8 }}>{LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={tour.saved.lang === l} icon={tour.saved.lang === l ? 'checkmark' : undefined} onPress={() => tour.setLang(l)} />)}</Row>
-        <ListGroup>
-          <ListItem icon="refresh" label={ct('Repeat the welcome tour')} detail={ct('Language, text size, reminders and a short tour of the app.')} onPress={tour.restart} />
-        </ListGroup>
-        </>
-      ) : null}
-      {on('kirtan_alarm') ? <AlarmSettings /> : null}
-      {display ? null : (
-        <>
-          <SectionTitle title={ct('Appearance')} />
-          <ListGroup>
-            <Toggle label={ct('Dark mode')} value={s.dark} onChange={(v) => setSetting('dark', v)} />
-          </ListGroup>
-        </>
-      )}
-      {on('keyboard') ? (
-        <>
-          <SectionTitle title={ct('Typing')} />
-          <ListGroup>
-            <SwitchRow label={ct('Use the in-app keyboard on every text box')} value={s.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')}
-              detail={ct("English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.")} />
-          </ListGroup>
-        </>
-      ) : null}
       {on('affirm_everywhere') ? (
         <ListGroup>
           <AffirmRow />
-          {on('bg_voice') ? <ListItem icon="heart-outline" label={t3(VOICE.title, lang)} detail={ct('A calm voice reads your lines quietly. Start, voice, volume and Run all day.')} onPress={() => router.push('/affirmations/voice')} /> : null}
+          {on('bg_voice') ? <ListItem icon="volume-low" label={t3(VOICE.title, lang)} detail={ct('A calm voice reads your lines quietly. Start, voice, volume and Run all day.')} onPress={() => router.push('/affirmations/voice')} /> : null}
         </ListGroup>
       ) : null}
-      <ReminderSettings />
-      <SectionTitle title={ct('Simran goal')} />
-      <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
-      {!GOALS.includes(s.simranGoal) ? <P muted>{ct('Custom goal: {n} (change it on the Simran tab)', { n: s.simranGoal })}</P> : null}
       {on('accounts') && API_URL ? (
         <>
           <SectionTitle title={ct('Your progress')} />
@@ -366,19 +370,96 @@ export default function Settings() {
           </ListGroup>
         </>
       ) : null}
-      {on('credits_page') ? (
+      <P muted style={{ fontSize: 13, marginTop: 16 }}>{ct('Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.')}</P>
+    </Screen>
+  );
+}
+
+function DisplayPage() {
+  const ct = useChrome();
+  const { state, setSetting } = useApp();
+  const { on } = useContent();
+  // Display (feat_display_settings) holds the text sizes and the theme; off, the Gurbani text size and dark mode show alone.
+  if (on('display_settings')) return <DisplaySection gurbani={<TextSize />} />;
+  return (
+    <>
+      <TextSize />
+      <SectionTitle title={ct('Appearance')} />
+      <ListGroup>
+        <Toggle label={ct('Dark mode')} value={state.settings.dark} onChange={(v) => setSetting('dark', v)} />
+      </ListGroup>
+    </>
+  );
+}
+
+function ReadingPage() {
+  const ct = useChrome();
+  const { state, setSetting, clearProgress } = useApp();
+  const { on } = useContent();
+  const s = state.settings;
+  const meanings = useMeaningChoice().prefs;
+  return (
+    <>
+      <SectionTitle title={ct('Reading')} />
+      <ListGroup>
+        {/* The meanings under Gurbani in every reader: the same three switches as a reader's Text panel (one store,
+            src/library/kirtanPrefs.ts), so a change in either place shows in both. */}
+        <Toggle label={ct('English translation')} value={meanings.en} onChange={(v) => setMeaningPrefs({ ...meanings, en: v })} />
+        <Toggle label={ct('Punjabi translation')} value={meanings.pa} onChange={(v) => setMeaningPrefs({ ...meanings, pa: v })} />
+        <Toggle label={ct('Hindi translation')} value={meanings.hi} onChange={(v) => setMeaningPrefs({ ...meanings, hi: v })} />
+        <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
+        <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
+        {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
+        <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress, ct)} />
+      </ListGroup>
+      {/* Meaning language by section (feat_meaning_by_section, off): the Pangti of the day and Nitnem apart from the rest. */}
+      {on('meaning_by_section') ? <MeaningSettings /> : null}
+      <SectionTitle title={ct('Simran goal')} />
+      <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
+      {!GOALS.includes(s.simranGoal) ? <P muted>{ct('Custom goal: {n} (change it on the Simran tab)', { n: s.simranGoal })}</P> : null}
+    </>
+  );
+}
+
+function LanguagePage() {
+  const ct = useChrome();
+  const { state, setSetting } = useApp();
+  const { on } = useContent();
+  const tour = useOnboarding();
+  return (
+    <>
+      {tour.flagOn ? (
         <>
-          <SectionTitle title={ct('About')} />
+        <SectionTitle title={ct('App language')} />
+        <Row style={{ marginBottom: 8 }}>{LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={tour.saved.lang === l} icon={tour.saved.lang === l ? 'checkmark' : undefined} onPress={() => tour.setLang(l)} />)}</Row>
+        <ListGroup>
+          <ListItem icon="repeat" label={ct('Repeat the welcome tour')} detail={ct('Language, text size, reminders and a short tour of the app.')} onPress={tour.restart} />
+        </ListGroup>
+        </>
+      ) : null}
+      {on('keyboard') ? (
+        <>
+          <SectionTitle title={ct('Typing')} />
           <ListGroup>
-            <ListItem icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts, text and audio sources')} href="/credits" />
+            <SwitchRow label={ct('Use the in-app keyboard on every text box')} value={state.settings.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')}
+              detail={ct("English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.")} />
           </ListGroup>
         </>
       ) : null}
-      <SectionTitle title={ct('Content')} />
+    </>
+  );
+}
+
+function AboutPage() {
+  const ct = useChrome();
+  const { refresh, online, on } = useContent();
+  return (
+    <>
       <ListGroup>
-        <ContentRow refresh={refresh} online={online} />
+        <ListItem icon="lock-closed" label={ct('Privacy policy')} detail={ct('What stays on your device, and what is sent')} href="/privacy" />
+        {on('credits_page') ? <ListItem icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts, text and audio sources')} href="/credits" /> : null}
       </ListGroup>
-      <P muted style={{ fontSize: 13, marginTop: 16 }}>{ct('Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.')}</P>
-    </Screen>
+      <ContentRow refresh={refresh} online={online} />
+    </>
   );
 }

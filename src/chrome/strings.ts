@@ -11,10 +11,14 @@ import { READING_TEXT } from './readingStrings.ts';
 import { LISTEN_TEXT } from '../listen/words.ts';
 import { LEARN_AREA_TEXT } from './learnArea.ts';
 import { HARM_SCREEN_TEXT } from '../harmonium/screenStrings.ts';
+import { SHELL_TEXT } from './shellStrings.ts';
 
 export const NEEDS_REVIEW = true;
 
 const D: Record<string, { pa: string; hi: string }> = {
+  // Settings, Privacy, notifications and the shared pieces (src/chrome/shellStrings.ts): new drafts, listed in
+  // docs/NATIVE-READER-LIST.md. First of all, so a word another table already writes keeps its words.
+  ...SHELL_TEXT,
   // Learn Harmonium screens other than the tutor (src/harmonium/screenStrings.ts): new drafts, listed in
   // docs/NATIVE-READER-LIST.md. Very first, so a word another table (or this one) already writes keeps its words.
   ...HARM_SCREEN_TEXT,
@@ -241,10 +245,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Your progress': { pa: 'ਤੁਹਾਡੀ ਪ੍ਰਗਤੀ', hi: 'आपकी प्रगति' },
   'Optional. Carry your harmonium and Punjabi lessons to a new phone.': { pa: 'ਵਿਕਲਪਿਕ। ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਪੰਜਾਬੀ ਸਬਕ ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਲੈ ਜਾਓ।', hi: 'वैकल्पिक। हारमोनियम और पंजाबी पाठ नए फ़ोन में ले जाएँ।' },
   'Content': { pa: 'ਸਮੱਗਰੀ', hi: 'सामग्री' },
-  'Connected. Tap to refresh.': { pa: 'ਜੁੜਿਆ ਹੋਇਆ ਹੈ। ਤਾਜ਼ਾ ਕਰਨ ਲਈ ਛੂਹੋ।', hi: 'जुड़ा हुआ है। ताज़ा करने के लिए छुएँ।' },
   'Server unreachable. Using saved content. Tap to retry.': { pa: 'ਸਰਵਰ ਨਹੀਂ ਮਿਲਿਆ। ਸੰਭਾਲੀ ਸਮੱਗਰੀ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੂਹੋ।', hi: 'सर्वर नहीं मिला। सहेजी सामग्री उपयोग हो रही है। फिर कोशिश के लिए छुएँ।' },
   'Checking the server…': { pa: 'ਸਰਵਰ ਨਾਲ ਜੁੜਿਆ ਜਾ ਰਿਹਾ ਹੈ…', hi: 'सर्वर से जुड़ा जा रहा है…' },
-  'No server configured. Using built-in content.': { pa: 'ਕੋਈ ਸਰਵਰ ਨਹੀਂ ਜੋੜਿਆ। ਐਪ ਦੀ ਆਪਣੀ ਸਮੱਗਰੀ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ।', hi: 'कोई सर्वर नहीं जुड़ा। ऐप की अपनी सामग्री उपयोग हो रही है।' },
   'Gurbani text size': { pa: 'ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ', hi: 'गुरबाणी के अक्षरों का आकार' },
   'Daily Hukamnama reminder': { pa: 'ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮੇ ਦੀ ਯਾਦ', hi: 'रोज़ाना हुकमनामे की याद' },
   'Amrit Vela reminder': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦੀ ਯਾਦ', hi: 'अमृत वेला की याद' },
@@ -567,37 +569,10 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Unmark {name} as visited': { pa: '{name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ', hi: '{name} से जा चुका हटाएँ' },
 };
 
-// Job 217: words shown on Home, Nitnem, Settings and Hukamnama that have no checked Punjabi or Hindi yet. They show in
-// English until a native reader has read the drafts in docs/NATIVE-CHECK-217.csv; then move the line into the table above.
-export const PENDING_NATIVE: readonly string[] = [
-  // Home
-  'Next up, {when}', 'Yesterday', 'in {n} days', '{n} days ago', 'Date to be verified', 'Starter date, not yet verified. Please check it with your Gurdwara.',
-  'Now playing', 'Continue listening', 'From {time}', 'From {time} of {length}', '{n} min read', 'Learn Gurmukhi', 'Learn Punjabi',
-  'Loading', 'Open to read it', // the Today block (src/home/TodayBlock.tsx)
-  // Nitnem
-  'Morning', 'Evening', 'Night', 'Morning Banis', 'Read today: {count} of {total}', 'Continue', 'Read', 'My Nitnem recordings',
-  // Simran timer (src/simran/Timer.tsx)
-  'Start meditating', 'Continue meditating', 'Pause',
-  // Settings
-  'Punjabi translation', 'Hindi translation', 'Remind me at {time}', 'Daily Nitnem reminder', 'Nitnem reminder',
-  'Use the in-app keyboard on every text box',
-  "English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.",
-  'Off. Nothing is shown until you switch it on here.', 'Paused, so nothing is shown.', 'On, but the list has no lines, so nothing is shown.',
-  'On, but switched off for this screen.', 'On. Faint words show behind screens, not over Gurbani.',
-  'A calm voice reads your lines quietly. Start, voice, volume and Run all day.',
-  'Custom goal: {n} (change it on the Simran tab)', 'Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.',
-  // Round 3: Gurdwara cards (src/gurdwaras/PlaceCard.tsx) and Baby names (app/names.tsx). Drafts in NATIVE-CHECK-217.csv.
-  'Timings', 'Langar served', 'Timings from OpenStreetMap. Please check with the Gurdwara.', 'Phone', 'Website', 'Details come from OpenStreetMap.', 'Address', 'Map', 'Directions', 'Share', 'Contact', 'Hide contact', "Use today's Hukamnama letter", "Looking up today's Hukamnama…", "No letter found in today's Hukamnama.", "Today's Hukamnama begins with the letter {letter}:", 'The Hukamnama of {date} begins with the letter {letter}:', 'Ang {n}', "Today's Hukamnama could not be loaded. Check the internet and try again.", 'No names starting with {letter} in the list yet.', 'Copy number', 'Number copied', 'Could not copy. Select the number to copy it.',
-  // Hukamnama and the reader
-  'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}",
-  '{month} (Nanakshahi)', '{month} (Bikrami)', '{month} (lunar month)', // src/review/sangrand.ts monthLabel
-  'Loading…', 'Verse copied', 'Gurmukhi', 'English', 'Roman', 'Hindi meaning', 'Devanagari', 'Hindi script', 'Speed: {value}', 'Find',
-  // Round 3: a Guru's page (app/guru/[id].tsx) and the drawn keyboard of Learn Harmonium (src/harmonium/tutor.tsx).
-  'Gurpurabs', 'Dates from the Calendar. Tap one to open that day.', 'Last in the calendar: {date}', 'Historical Gurdwaras', 'Black keys here: {names}',
-  // gapsA: the Live kirtan rows and the Dasam Granth tile on Home (src/home/liveKirtan.ts). No draft written yet: a
-  // native reader supplies the Punjabi and Hindi (docs/NEEDS-HUMAN-gapsA.md); the rows' other words are in the table.
-  'Live kirtan', 'Dasam Granth',
-];
+// Words that stay English until a native reader supplies their Punjabi and Hindi: no draft was ever written for them
+// (docs/NEEDS-HUMAN-gapsA.md; both rows are switched off). The other words of job 217 that waited here are now shown as drafts, as on every other
+// screen (src/chrome/shellStrings.ts, critique H22).
+export const PENDING_NATIVE: readonly string[] = ['Live kirtan', 'Dasam Granth'];
 
 export const CHROME_KEYS = Object.keys(D);
 export const CHROME_TEXT = D;

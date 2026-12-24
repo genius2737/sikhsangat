@@ -3,11 +3,13 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { GText, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { joinClosingMarks } from '@/reader/closing';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
 
 export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
   const th = useTheme();
+  const lines = useLines();
   const title = titleOf(it, lang);
   const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
   // Gurmukhi under the title, unless the title already is the Gurmukhi.
@@ -17,10 +19,10 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
   const body = (
     <>
       <View style={{ flex: 1 }}>
-        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{joinClosingMarks(title)}</Text>
+        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={lines(2)}>{joinClosingMarks(title)}</Text>
         {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
-        {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={2}>{detail}</Text> : null}
+        {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={lines(2)}>{detail}</Text> : null}
         {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{`↵ ${tr(S.jump, lang)}`}</Text> : null}
       </View>
       {it.target ? <Icon name="chevron-forward" size={18} color={th.sub} /> : null}

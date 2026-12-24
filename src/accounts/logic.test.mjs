@@ -178,4 +178,15 @@ test('Google and Apple: the return addresses are the ones in the app and the set
   assert.ok(guide.includes('https://sangat-saathi.genius2737.workers.dev/account') && guide.includes(appRedirect('ios', '')));
 });
 
+test('one name for the account page everywhere, and its introduction once (critique L11)', () => {
+  const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  const page = src('app/account.tsx');
+  assert.equal(S.title, 'Save my progress online');
+  assert.match(src('app/_layout.tsx'), /name="account" options=\{\{ title: tr\('Save my progress online'\) \}\}/);
+  for (const f of ['app/settings.tsx', 'app/(tabs)/more.tsx', 'src/search/logic.ts']) assert.ok(src(f).includes(S.title), f);
+  assert.equal(page.split('S.intro}').length - 1, 1);
+  assert.equal(page.split('S.title').length - 1, 1, 'the name is in the top bar, not a second time on the page');
+  assert.ok(page.indexOf('S.intro}') > page.indexOf("if (mode === 'start')") && page.indexOf('S.intro}') < page.indexOf('const title = mode'), 'said on the first screen only');
+});
+
 console.log(`${n} account tests passed`);

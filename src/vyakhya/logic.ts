@@ -157,22 +157,26 @@ export function linkFor(it: VyakhyaItem, ang?: number | null) {
 
 // A topic is what the Vyakhya screen lists: a Nitnem bani or an Ang range. Its key goes in the screen's address.
 export type Topic = { key: string; title: string; detail: string; baniId: number | null; from: number | null; to: number | null };
-export const baniTopic = (b: { id: number; title: string }): Topic => {
+// `tr` turns the page's own words into the app language (ct of src/chrome/useChrome.ts); titles of banis and raags are kept.
+export type Tr = (en: string, values?: Record<string, string | number>) => string;
+const plain: Tr = (en, v = {}) => en.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+const angs = (from: number, to: number, tr: Tr) => tr('Ang {from} to {to}', { from, to });
+export const baniTopic = (b: { id: number; title: string }, tr: Tr = plain): Topic => {
   const a = NITNEM_ANGS[b.id];
-  return { key: `bani:${b.id}`, title: b.title, detail: a ? `Ang ${a[0]} to ${a[1]}` : 'Sri Dasam Granth Sahib', baniId: b.id, from: null, to: null };
+  return { key: `bani:${b.id}`, title: b.title, detail: a ? angs(a[0], a[1], tr) : tr('Sri Dasam Granth Sahib'), baniId: b.id, from: null, to: null };
 };
-export const sectionTopic = (s: Section): Topic => ({ key: `ang:${s.from}-${s.to}`, title: s.title, detail: `Ang ${s.from} to ${s.to}`, baniId: null, from: s.from, to: s.to });
-export const angTopic = (ang: number): Topic => ({ key: `ang:${ang}-${ang}`, title: `Ang ${ang}`, detail: sectionOf(ang)?.title ?? '', baniId: null, from: ang, to: ang });
-export function parseTopic(key: string, banis: { id: number; title: string }[]): Topic | null {
+export const sectionTopic = (s: Section, tr: Tr = plain): Topic => ({ key: `ang:${s.from}-${s.to}`, title: s.title, detail: angs(s.from, s.to, tr), baniId: null, from: s.from, to: s.to });
+export const angTopic = (ang: number, tr: Tr = plain): Topic => ({ key: `ang:${ang}-${ang}`, title: tr('Ang {n}', { n: ang }), detail: sectionOf(ang)?.title ?? '', baniId: null, from: ang, to: ang });
+export function parseTopic(key: string, banis: { id: number; title: string }[], tr: Tr = plain): Topic | null {
   const b = /^bani:(\d{1,4})$/.exec(key);
-  if (b) { const x = banis.find((n) => n.id === Number(b[1])); return x ? baniTopic(x) : null; }
+  if (b) { const x = banis.find((n) => n.id === Number(b[1])); return x ? baniTopic(x, tr) : null; }
   const a = /^ang:(\d{1,4})-(\d{1,4})$/.exec(key);
   if (!a) return null;
   const from = Number(a[1]), to = Number(a[2]);
   if (from < 1 || to > LAST_ANG || from > to) return null;
-  if (from === to) return angTopic(from);
+  if (from === to) return angTopic(from, tr);
   const s = SECTIONS.find((x) => x.from === from && x.to === to);
-  return s ? sectionTopic(s) : { key, title: `Ang ${from} to ${to}`, detail: '', baniId: null, from, to };
+  return s ? sectionTopic(s, tr) : { key, title: angs(from, to, tr), detail: '', baniId: null, from, to };
 }
 export const itemsFor = (items: VyakhyaItem[], t: Topic) =>
   t.baniId != null ? forBani(items, t.baniId) : t.from === t.to ? forAng(items, t.from!) : forRange(items, t.from!, t.to!);
@@ -214,8 +218,8 @@ export function topicCounts(items: VyakhyaItem[], t: Topic, f: { language?: stri
   const list = filterItems(itemsFor(items, t), f);
   return { audio: list.filter((i) => i.kind === 'audio').length, text: list.filter((i) => i.kind === 'text').length };
 }
-export const countLabel = (c: { audio: number; text: number }) =>
-  !c.audio && !c.text ? 'None listed yet' : [c.audio ? `${c.audio} katha` : '', c.text ? 'written' : ''].filter(Boolean).join(' · ');
+export const countLabel = (c: { audio: number; text: number }, tr: Tr = plain) =>
+  !c.audio && !c.text ? tr('None listed yet') : [c.audio ? tr('{n} katha', { n: c.audio }) : '', c.text ? tr('written') : ''].filter(Boolean).join(' · ');
 
 // ---------- series and the player ----------
 // One speaker's recordings from one source, in the source's own numbering (01, 02, ... sorted as numbers).

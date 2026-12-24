@@ -4,10 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius, typo } from '@/ui';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useEventReminders } from './hooks';
 import { RemindMeButton } from './RemindersPanel';
-import { calendarOf, type CalEvent, countdown, dotColor, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
+import { calendarOf, type CalEvent, countdown, dotColor, daysUntil, eventTitle, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
 // `on` is what the dot sits on, so its colour is picked to show there: the page, a card (with its pressed gold wash)
 // or the navy header of the detail sheet.
@@ -48,6 +48,7 @@ export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessag
   const { isOn, toggle } = useEventReminders();
   const { on: featureOn } = useContent();
   const ct = useChrome();
+  const lang = useChromeLang();
   // Every hook before the early return: the switch can change while this row is on screen (the server's config arrives).
   const [busy, setBusy] = useState(false);
   if (featureOn('reminders_fix')) return null; // feat_reminders_fix: reminders are made with the Remind me button and listed under My reminders
@@ -61,7 +62,7 @@ export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessag
   // A 56 x 56 target around the drawn switch (audit M10).
   return (
     <Pressable onPress={() => change(!on)} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: on, disabled: busy }} aria-checked={on}
-      accessibilityLabel={ct('Remind me the day before {title}, at {hour} AM', { title: event.title, hour: REMINDER_HOUR })} hitSlop={4}
+      accessibilityLabel={ct('Remind me the day before {title}, at {hour} AM', { title: eventTitle(event, lang), hour: REMINDER_HOUR })} hitSlop={4}
       style={({ pressed }) => ({ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, opacity: pressed ? 0.8 : 1 })}>
       <SwitchKnob value={on} disabled={busy} />
     </Pressable>
@@ -79,10 +80,12 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
   const [message, setMessage] = useState('');
   useEffect(() => { if (event) { setShown(event); setMessage(''); } }, [event]);
   const e = event ?? shown;
+  const lang = useChromeLang();
+  const title = e ? eventTitle(e, lang) : '';
   const now = new Date();
   const when = e ? nextOccurrence(e, now) : null;
   const top = Platform.OS === 'ios' ? 8 : insets.top + 8;
-  const dateLine = when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${countdown(daysUntil(when, now), ct)}` : ct('This date has passed');
+  const dateLine = when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, lang)} · ${countdown(daysUntil(when, now), ct)}` : ct('This date has passed');
   const calLine = e ? calendarOf(e.note, ct) : '';
   const noteText = (e && publicNote(e.note)) || ct('No note added yet.');
   return (
@@ -98,8 +101,8 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
               <CategoryDot event={e} size={10} on="navy" />
               <Text style={[typo('overline', ct(e.category)), { color: t.accent }]}>{ct(e.category).toUpperCase()}</Text>
             </View>
-            <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 6 }]}>{e.title}</Text>
-            {e.gurmukhi ? <GText size={20} style={{ color: t.onNavySub, marginTop: 4 }}>{e.gurmukhi}</GText> : null}
+            <Text accessibilityRole="header" style={[typo('display', title), { color: t.onNavy, marginTop: 6 }]}>{title}</Text>
+            {e.gurmukhi && title !== e.gurmukhi ? <GText size={20} style={{ color: t.onNavySub, marginTop: 4 }}>{e.gurmukhi}</GText> : null}
             <Text style={[typo('body', dateLine), { color: t.onNavySub, marginTop: 6 }]}>{dateLine}</Text>
             <Text style={[typo('small', ct(repeatLabel(e))), { color: t.onNavySub, marginTop: 2 }]}>{repeatLabel(e, ct)}</Text>
             <Text style={[typo('small', calLine), { color: t.onNavySub, marginTop: 2 }]}>{calLine}</Text>

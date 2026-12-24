@@ -145,7 +145,7 @@ export default function AmritvelaRoutine() {
           <SectionTitle title={rt('Wake up to it')} />
           <P muted>{wakes && alarm ? rt('The Gurbani alarm opens this routine at {time}.', { time: formatTime(alarm.hour, alarm.minute) })
             : rt('In Settings, under Gurbani alarm, switch on "Open my Amritvela routine". Tapping the alarm then brings you here.')}</P>
-          <Button title={rt('Open Settings')} tone="ghost" icon="alarm-outline" style={{ marginTop: 8 }} onPress={() => router.push('/settings')} />
+          <Button title={rt('Open Settings')} tone="ghost" icon="alarm-outline" style={{ marginTop: 8 }} onPress={() => router.push('/settings?page=reminders')} />
         </View>
       ) : null}
       <P muted style={{ fontSize: 13, marginTop: 16 }}>{rt('A bani counts as read when you reach its end, the same as on the Nitnem tab. Your routine is kept on this phone only.')}</P>

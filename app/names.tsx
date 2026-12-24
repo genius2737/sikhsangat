@@ -57,7 +57,7 @@ function Names() {
   if (!filtered && !search.loading) allTotal.current = search.total;
 
   const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
-  const shareList = () => { shareWords({ title: 'Baby name shortlist', message: shareShortlistText(mine) }); };
+  const shareList = () => { shareWords({ title: ct('Baby name shortlist'), message: shareShortlistText(mine) }); };
   const clearAll = () => { setQuery(''); setGender('all'); setLetter(''); };
   // Load the next page when the end of the list comes near.
   const nearEnd = (e: { nativeEvent: { layoutMeasurement: { height: number }; contentOffset: { y: number }; contentSize: { height: number } } }) => {
@@ -306,7 +306,7 @@ function LetterChip({ label, gurmukhi, active, quiet, onPress, a11y, tall }: { l
   const fg = active ? t.onPrimary : quiet ? t.sub : t.ink;
   return (
     <Pressable onLayout={onLayout} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }} {...pressedState(active)}
-      style={({ pressed }) => [{ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
+      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
         backgroundColor: active ? t.primary : 'transparent', borderColor: active ? t.primary : t.line, borderStyle: quiet && !active ? 'dashed' : 'solid' }, pressed && { opacity: 0.7 }]}>
       {gurmukhi ? <GText size={20} style={{ color: fg }}>{label}</GText> : <Text style={[type.bodyStrong, { color: fg }]}>{label}</Text>}
     </Pressable>

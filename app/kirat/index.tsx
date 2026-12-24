@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Button, Card, GText, P, Row, Screen, radius, type, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
-import { NAME_GURMUKHI, NO_SAVED, SUBTITLE, TABS, TEXT, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId } from '@/kirat/logic';
+import { NAME_GURMUKHI, NO_SAVED, SUBTITLE, TABS, TEXT, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
 import { loadOwnNames } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
 import { HomeButton } from '@/page/WayOn';
@@ -17,6 +18,7 @@ const EMPTY: Listing = { items: [], total: 0, cities: [], next: 0 };
 
 function PostCard({ post }: { post: Post }) {
   const t = useTheme();
+  const lines = useLines();
   const who = whoText(post);
   const meta = [kindLabel(post), who].filter(Boolean).join(' · ');
   const when = whenText(post);
@@ -25,7 +27,7 @@ function PostCard({ post }: { post: Post }) {
       <Text style={[type.overline, { color: t.icon }]}>{kindLabel(post).toUpperCase()}</Text>
       <Text style={[typo('bodyStrong', post.title), { color: t.ink, marginTop: 4 }]}>{post.title}</Text>
       <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${who}` : who}</Text>
-      <Text numberOfLines={2} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
       {post.photos.length ? (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           {post.photos.slice(0, 3).map((id, i) => <Image key={id} source={{ uri: photoUrl(API_URL, id) }} accessibilityLabel={TEXT.photoN(i + 1)} style={{ width: 64, height: 64, borderRadius: radius.chip, backgroundColor: t.sunk }} />)}
@@ -48,6 +50,8 @@ export default function Kirat() {
   const [q, setQ] = useState('');
   const [list, setList] = useState<Listing>(EMPTY);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  // How many posts each tab held when it was last asked with no filter (a tab always opens that way): emptyKind.
+  const [totals, setTotals] = useState<Partial<Record<TabId, number>>>({});
   const [more, setMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
   const seq = useRef(0);
@@ -81,6 +85,7 @@ export default function Kirat() {
       if (mine !== seq.current) return;
       setList((old) => (offset === 0 ? next : { ...next, items: [...old.items, ...next.items.filter((p) => !old.items.some((o) => o.id === p.id))] }));
       setState('ready');
+      if (offset === 0 && !(kind || category || city || q)) setTotals((old) => ({ ...old, [tab]: next.total }));
     } catch {
       // A first page that fails clears the old list, so posts from other filters are never shown under the error;
       // a later page that fails says so next to Show more and keeps what is already shown.
@@ -142,8 +147,8 @@ export default function Kirat() {
       {state === 'loading' && !list.items.length ? <StateNote kind="loading" body={TEXT.loading} /> : null}
       {state === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={TEXT.failed} action={TEXT.retry} onAction={() => load(0)} /> : null}
       {state === 'ready' && !list.items.length ? (
-        filtered
-          ? <StateNote art={EmptySearch} title={TEXT.emptyTitle} body={TEXT.emptyFiltered} action={TEXT.clear} onAction={clear} />
+        emptyKind(filtered, totals[tab]) === 'filtered'
+          ? <StateNote art={EmptySearch} title={TEXT.noMatchTitle} body={TEXT.emptyFiltered} action={TEXT.clear} onAction={clear} />
           : <StateNote art={EmptySaved} title={TEXT.emptyTitle} body={TEXT.emptyFor(tab)} action={TEXT.post} onAction={post} />
       ) : null}
       {list.items.length ? (

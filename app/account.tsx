@@ -2,6 +2,7 @@
 // to a new phone. Without it the app works fully and progress stays on this phone.
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
 import { tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import * as Clipboard from 'expo-clipboard';
@@ -15,7 +16,7 @@ import { SocialButton } from '@/accounts/SocialButtons';
 import { PA } from '@/accounts/strings';
 import { useAccountWords } from '@/accounts/useAccountWords';
 import { whenIn, type AccountWords } from '@/accounts/translated';
-import { useChromeLang } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import type { Summary } from '../backend/progress.js';
 
 type Mode = 'start' | 'signup' | 'signin' | 'recover';
@@ -62,6 +63,12 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
   );
 }
 
+// The whole privacy policy (app/privacy.tsx). It opens on top of this screen, so what was typed here is still there on Back.
+function PolicyLink() {
+  const ct = useChrome();
+  return <ListGroup><ListItem icon="lock-closed" label={ct('Privacy policy')} detail={ct('What stays on your device, and what is sent')} href="/privacy" /></ListGroup>;
+}
+
 function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) => void }) {
   const t = useTheme();
   const { on } = useContent();
@@ -69,6 +76,7 @@ function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) =
   // Saved items and Simran (feat_sync_saved_simran): said beside what is kept, only while it is on.
   const lines = on('sync_saved_simran') ? [S.privacy[0], S.privacySavedSimran, ...S.privacy.slice(1)] : S.privacy;
   return (
+    <>
     <Card tone="sand">
       <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.privacyTitle}</Text>
       {lines.map((line) => <P key={line} style={{ fontSize: 15, marginBottom: 6 }}>{`•  ${line}`}</P>)}
@@ -80,6 +88,8 @@ function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) =
         <Text style={[type.body, { color: t.ink, flex: 1 }]}>{S.agree}</Text>
       </Pressable>
     </Card>
+    <PolicyLink />
+    </>
   );
 }
 
@@ -196,6 +206,7 @@ function SignedIn() {
         <ListItem icon="arrow-forward" label={S.signOut} detail={S.signOutHelp} onPress={() => run('out', signOut)} />
         {deleting ? null : <ListItem icon="trash-outline" label={S.deleteTitle} detail={S.deleteHelp} onPress={() => { setDeleting(true); setLinking(null); setPw(''); setErr(''); }} />}
       </ListGroup>
+      <PolicyLink />
       {deleting ? (
         <Card>
           <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.deleteTitle}</Text>
@@ -266,10 +277,16 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
   if (mode === 'start') {
     return (
       <>
-        {session ? <Card><P>{S.expired}</P></Card> : null}
+        {session ? <Card><P>{S.expired}</P></Card> : (
+          <>
+            <P style={{ marginBottom: 12 }}>{S.intro}</P>
+            {on('sync_saved_simran') ? <P style={{ marginBottom: 12 }}>{S.introSavedSimran}</P> : null}
+          </>
+        )}
         {live ? <Button title={S.newAccount} icon="person-add-outline" onPress={() => go('signup')} style={{ marginTop: 8 }} /> : <Card><P>{S.notOn}</P></Card>}
         <Button title={S.haveAccount} tone="ghost" icon="log-in-outline" onPress={() => go('signin')} style={{ marginTop: 10 }} />
         {socialButtons}
+        <PolicyLink />
       </>
     );
   }
@@ -298,15 +315,11 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
 export default function Account() {
   const { ready, signedIn: inNow } = useAccount();
   const [code, setCode] = useState('');
-  const { on } = useContent();
   const S = useAccountWords();
-  const lang = useChromeLang();
   return (
     <Screen>
-      <H>{S.title}</H>
-      {lang === 'en' ? <P muted style={{ marginBottom: 4 }}>{PA.title}</P> : null}
-      <P style={{ marginBottom: 12 }}>{S.intro}</P>
-      {on('sync_saved_simran') ? <P style={{ marginBottom: 12 }}>{S.introSavedSimran}</P> : null}
+      {/* One name, in the top bar (critique L11). What this is for is said once, on the first screen (Forms). */}
+      <Stack.Screen options={{ title: S.title }} />
       {!API_URL ? <Card><P>{S.noServer}</P></Card>
         : !ready ? <ActivityIndicator />
           : code ? <CodeCard code={code} onDone={() => setCode('')} />

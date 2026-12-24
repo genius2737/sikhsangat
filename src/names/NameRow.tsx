@@ -6,6 +6,7 @@ import { useApp } from '@/store';
 import { type BabyName, favKey, genderLabel } from './logic';
 import { pressedState } from '@/a11y';
 import { useChrome } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 
 // A group of name rows between hairlines (one A to Z section, or the shortlist).
 export function NameGroup({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export function NameGroup({ children }: { children: React.ReactNode }) {
 // One name: tap the row for details, tap the heart to add it to or remove it from the shortlist.
 export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
   const t = useTheme();
+  const lines = useLines();
   const { isFav, toggleFav } = useApp();
   const ct = useChrome();
   const saved = isFav(favKey(n.id));
@@ -41,7 +43,7 @@ export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
           <Text style={[type.heading, { color: t.ink }]}>{n.name}</Text>
           {n.gurmukhi ? <GText size={15} muted>{n.gurmukhi}</GText> : null}
         </View>
-        <Text numberOfLines={1} style={[typo('small', detail), { color: t.sub }]}>
+        <Text numberOfLines={lines(1)} style={[typo('small', detail), { color: t.sub }]}>
           {detail}
         </Text>
       </Pressable>

@@ -131,7 +131,7 @@ export function useLocalIndex() {
       ...(on('gurus') ? guruItems(content.gurus) : []),
       ...(on('names') ? nameItems(content.names) : []),
       ...(on('calendar') ? eventItems(events) : []),
-      ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map(baniTopic), ...SECTIONS.map(sectionTopic)], vyakhya) : []),
+      ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map((b) => baniTopic(b)), ...SECTIONS.map((s) => sectionTopic(s))], vyakhya) : []),
       ...(on('radio') ? radioItems(stationGroups(radioRows, { group: AMRITVELA_GROUP, href: AMRITVELA_HREF }, on('amritvela'))) : []),
       ...(on('library') && API_URL ? trackItems(saved) : []),
     ];

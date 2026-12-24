@@ -10,7 +10,8 @@ import { Icon } from '@/art/Icon';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useAppLang } from '@/onboarding/store';
 import { MIN_TOUCH, radius, shadow, typo, useTheme } from '@/ui';
-import { Choice, filterChoices, moveLit, needsSearch, placeList, ROW_HEIGHT, shownLabel } from './logic';
+import { useLines, useTextScale } from '@/display/lines';
+import { Choice, filterChoices, moveLit, needsSearch, placeList, rowHeight, shownLabel } from './logic';
 
 export type { Choice };
 
@@ -38,6 +39,10 @@ type Props<V extends string | number> = {
 
 export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, filter, testID }: Props<V>) {
   const t = useTheme();
+  const lines = useLines();
+  const k = useTextScale();
+  const ROW_HEIGHT = rowHeight(k);
+  const rowLines = k < 1.3 ? 1 : 2;
   const lang = useAppLang();
   const win = useWindowDimensions();
   const box = useRef<View>(null);
@@ -118,8 +123,8 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
         })}
       >
         <View style={{ flex: 1, minWidth: 0 }}>
-          {value != null && placeholder === undefined ? <Text numberOfLines={1} style={[typo('small', label), { color: t.sub }]}>{label}</Text> : null}
-          <Text numberOfLines={1} style={[typo('bodyStrong', closed), { color: value != null ? t.ink : t.sub }]}>{closed}</Text>
+          {value != null && placeholder === undefined ? <Text numberOfLines={lines(1)} style={[typo('small', label), { color: t.sub }]}>{label}</Text> : null}
+          <Text numberOfLines={lines(1)} style={[typo('bodyStrong', closed), { color: value != null ? t.ink : t.sub }]}>{closed}</Text>
         </View>
         <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color={t.icon} />
       </Pressable>
@@ -187,8 +192,8 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
                           backgroundColor: on ? t.sand : lighter || pressed ? t.mint : 'transparent',
                         })}
                       >
-                        <Text numberOfLines={1} style={[typo(on ? 'bodyStrong' : 'body', item.label), { flex: 1, color: t.ink }]}>{item.label}</Text>
-                        {item.detail ? <Text numberOfLines={1} style={[typo('small', item.detail), { color: t.sub, maxWidth: '40%' }]}>{item.detail}</Text> : null}
+                        <Text numberOfLines={rowLines} style={[typo(on ? 'bodyStrong' : 'body', item.label), { flex: 1, color: t.ink }]}>{item.label}</Text>
+                        {item.detail ? <Text numberOfLines={rowLines} style={[typo('small', item.detail), { color: t.sub, maxWidth: '40%' }]}>{item.detail}</Text> : null}
                         {on ? <Icon name="checkmark" size={20} color={t.primary} /> : <View style={{ width: 20 }} />}
                       </Pressable>
                     );

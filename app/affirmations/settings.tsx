@@ -5,6 +5,7 @@ import { Stack } from 'expo-router';
 import { Button, Card, MIN_TOUCH, Screen, type, useTheme, radius } from '@/ui';
 import { useDark } from '@/store';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import {
   MODES, SCHEME_IDS, SLEEP_OPTIONS, SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, VOICES, colours, effectiveMode,
@@ -23,6 +24,7 @@ export default function AffirmationSettings() {
   const t = useTheme();
   const appDark = useDark();
   const { on } = useContent();
+  const ct = useChrome(); // the notification is in the app language
   const hideDev = useHideDevNotes(); // no native speaker review note on release
   const { prefs } = useAffirmations();
   const avail = useBgAvailable();
@@ -34,7 +36,7 @@ export default function AffirmationSettings() {
 
   const setReminder = async (r: Reminder) => {
     setPrefs({ reminder: r });
-    const res = await setFeatureDaily(REMINDER_ID, r, S.title, S.reminderBody, '/affirmations', true);
+    const res = await setFeatureDaily(REMINDER_ID, r, ct(S.title), ct(S.reminderBody), '/affirmations', true);
     setPerm(res);
     if (r.enabled && res !== 'granted') setPrefs({ reminder: { ...r, enabled: false } });
   };

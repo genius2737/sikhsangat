@@ -188,3 +188,18 @@ console.log(`${n} calendar tests passed`);
   a.equal(leap.indexOf(1), 2); a.equal(leap.filter(Boolean).length, 29);
   console.log('ok  : month grids of four, five and six weeks, and a leap February');
 }
+{ // Critique H22: in Punjabi and Hindi the calendar's dates are too, and in Punjabi an event is named by its own Gurmukhi title.
+  const { eventTitle, formatDate, monthTitle } = await import('./logic.ts');
+  const d = new Date(2026, 0, 5);
+  assert.match(monthTitle(2026, 1, 'pa'), /[\u0A00-\u0A7F]/); assert.match(monthTitle(2026, 1, 'hi'), /[\u0900-\u097F]/);
+  assert.match(formatDate(d, undefined, 'pa'), /[\u0A00-\u0A7F]/); assert.match(formatDate(d, undefined, 'hi'), /[\u0900-\u097F]/);
+  assert.equal(formatDate(d), d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long' }), 'English is written as before');
+  const e = { title: 'Hola Mohalla', gurmukhi: 'ਹੋਲਾ ਮਹੱਲਾ' };
+  assert.equal(eventTitle(e, 'pa'), e.gurmukhi); assert.equal(eventTitle(e, 'hi'), e.title); assert.equal(eventTitle(e), e.title);
+  assert.equal(eventTitle({ title: 'My day', gurmukhi: '' }, 'pa'), 'My day', 'no Gurmukhi title: nothing is made up');
+  for (const f of ['app/calendar.tsx', 'src/calendar/Layout.tsx', 'src/calendar/EventDetail.tsx', 'src/calendar/RemindersPanel.tsx']) {
+    const calls = [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(/\b(formatDate|monthTitle)\((?:[^()]|\([^()]*\))*\)/g)].map((m) => m[0]);
+    assert.ok(calls.length > 0 && calls.every((c) => /lang|useChromeLang\(/.test(c)), `${f}: a date that stays English: ${calls.filter((c) => !/lang|Lang/.test(c))}`);
+  }
+  console.log('ok  : calendar dates and event names follow the app language');
+}

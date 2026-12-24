@@ -514,6 +514,10 @@ export function contactRows(p: Pick<Post, 'phone' | 'whatsapp' | 'email'>): { ki
   return rows;
 }
 
+// What an empty list says (critique M52): that no post matches is only true of a tab that has posts. `total` is how many the tab
+// held with no filter; unknown (undefined) while that answer has not come.
+export const emptyKind = (filtered: boolean, total: number | undefined): 'none' | 'filtered' => (filtered && total !== 0 ? 'filtered' : 'none');
+
 // The words shared from a post (the contact is what its author agreed to show everyone).
 export function shareMessage(p: Post): string {
   const head = p.type === 'ardas-request' ? `${typeLabel(p.type)} · ${whoText(p)}` : p.type === 'satsang' ? `${typeLabel(p.type)} · ${satsangWhen(p)} · ${whoText(p)}` : `${kindLabel(p)} · ${categoryText(p)} · ${placeText(p)}`;
@@ -540,7 +544,8 @@ export const TEXT = {
   failed: 'The posts could not be loaded. Please check your connection and try again.',
   retry: 'Try again',
   more: 'Show more',
-  emptyTitle: 'Nothing here yet',
+  emptyTitle: 'No posts yet',
+  noMatchTitle: 'No post matches',
   emptyFor: (tab: string) => tab === 'jobs' ? 'No jobs are listed yet. Be the first to post one: you can say you are hiring, or that you are looking for work.'
     : tab === 'business' ? 'No businesses or services are listed yet. Be the first to list yours.'
     : tab === 'seva' ? 'No seva is listed yet. You can offer your time, or ask for a helping hand. Seva here is always free.'
@@ -597,7 +602,7 @@ export const TEXT = {
   editedBody: 'Your changes have been received. The post is hidden until it has been read and approved again.',
   viewsLimited: 'You have opened a lot of posts in a short time. Please try again a little later.',
   moreFailed: 'More posts could not be loaded. Please check your connection and try again.',
-  emptyFiltered: 'No post matches. Try other words, or clear the city and category.',
+  emptyFiltered: 'Try other words, or clear the city and category.',
   clear: 'Clear filters',
   count: (n: number, shown: number) => (n === shown ? (n === 1 ? '1 post' : `${n} posts`) : `Showing ${shown} of ${n} posts`),
   // The post form

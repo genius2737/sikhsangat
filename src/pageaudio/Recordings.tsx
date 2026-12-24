@@ -13,6 +13,7 @@ import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
+import { useChrome } from '@/chrome/useChrome';
 import { openLink } from '@/links/open';
 import { usePageAudio } from './hooks';
 import { detailOf, playerItems, siteLabel, words, type Answer, type Track } from './logic';
@@ -59,6 +60,7 @@ function List({ a, title }: { a: Answer; title: string }) {
   const items = useMemo(() => playerItems(a, title), [a, title]);
   const audio = useMemo(() => a.tracks.filter((t) => t.kind === 'audio'), [a]);
   const videos = useMemo(() => a.tracks.filter((t) => t.kind !== 'audio'), [a]);
+  const ct = useChrome();
   const [q, setQ] = useState('');
   const [all, setAll] = useState<Record<string, boolean>>({});
   const [video, setVideo] = useState<string | null>(null);
@@ -79,7 +81,7 @@ function List({ a, title }: { a: Answer; title: string }) {
     playList(items, i, { collection: 'other' });
   };
   const more = (key: string, n: number) => (n > FIRST && !q.trim() ? (
-    <Button title={all[key] ? 'Show less' : `Show all (${n})`} tone="ghost" onPress={() => setAll({ ...all, [key]: !all[key] })} style={{ marginTop: 6 }} />
+    <Button title={all[key] ? ct('Show less') : `${ct('Show all')} (${n})`} tone="ghost" onPress={() => setAll({ ...all, [key]: !all[key] })} style={{ marginTop: 6 }} />
   ) : null);
   const cut = <T,>(key: string, list: T[]) => (all[key] || q.trim() ? list : list.slice(0, FIRST));
 
@@ -93,7 +95,7 @@ function List({ a, title }: { a: Answer; title: string }) {
           <Button title={`${words('playAll', lang)} (${items.length})`} icon="play" onPress={() => { setVideo(null); playList(items, 0, { collection: 'other' }); }} />
         </View>
       ) : null}
-      {audio.length + a.folders.length > 20 ? <View style={{ marginTop: 14 }}><SearchBox value={q} onChange={setQ} placeholder="Search this page" /></View> : null}
+      {audio.length + a.folders.length > 20 ? <View style={{ marginTop: 14 }}><SearchBox value={q} onChange={setQ} placeholder={ct('Search this page')} /></View> : null}
 
       {shownAudio.length ? (
         <View style={{ marginTop: 16 }}>
@@ -172,7 +174,7 @@ function List({ a, title }: { a: Answer; title: string }) {
         </View>
       ) : null}
 
-      {q.trim() && !shownAudio.length && !shownFolders.length ? <StateNote body="Nothing matches." /> : null}
+      {q.trim() && !shownAudio.length && !shownFolders.length ? <StateNote body={ct('Nothing matches.')} /> : null}
       <Credit>{words('credit', lang, { s: site })}</Credit>
     </ScrollView>
   );

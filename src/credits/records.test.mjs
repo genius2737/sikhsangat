@@ -11,4 +11,14 @@ assert.equal(fontsShown().length, FONTS.length, 'every font row is complete');
 assert.ok(FONTS.every((f) => /Open Font Licence/.test(f.licence)));
 assert.equal(photosShown().length, PHOTOS.length, 'every picture has title, author, licence, link and date');
 assert.ok(KHANDA_CREDIT.includes('freesvg.org/sikh-emblem') && KHANDA_CREDIT.includes('Fred the Oyster') && KHANDA_CREDIT.includes('2014'));
+
+// Earlier point of the critique: the credits of the map and of BaniDB wherever their data shows. One line per screen.
+const { readFileSync } = await import('node:fs');
+const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+for (const [f, credit] of [
+  ['app/credits.tsx', /BANIDB_CREDIT[\s\S]*ct\(OSM_CREDIT\)/], ['app/settings.tsx', /Gurbani text from BaniDB\. Gurdwara data © OpenStreetMap contributors/],
+  ['app/gurdwaras.tsx', /<OsmCredit \/>/], ['app/my-gurdwaras.tsx', /<OsmCredit \/>/], ['app/historic-gurdwaras.tsx', /Maps: © OpenStreetMap contributors/],
+  ['src/Reader.tsx', /Text courtesy of BaniDB/], ['app/sggs.tsx', /courtesy of BaniDB/], ['app/names.tsx', /BaniDB/], ['app/daily-hukamnama.tsx', /BaniDB/], ['app/daily-quote.tsx', /BaniDB/], ['app/status-cards.tsx', /BaniDB/],
+  ['app/sangrand.tsx', /Text from BaniDB/], ['app/pothi/shabad.tsx', /BaniDB/], ['src/library/SyncedText.tsx', /Text: BaniDB/], ['src/library/KirtanLines.tsx', /Text: BaniDB/],
+]) assert.match(read(f), credit, `${f} shows no credit`);
 console.log('ok  : credits rows');

@@ -165,3 +165,22 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   // Everything else opens its screen, where it is unsaved with the heart, as before.
   assert.equal(offersRemove({ open: () => {} }), false);
 });
+
+{ // Critique H22: the Save panel and Saved in Punjabi and Hindi, one for one with the English.
+  const { S } = await import('./strings.ts');
+  const { N } = await import('./nitnemStrings.ts');
+  const T = await import('./translations.ts');
+  const say = (v) => (typeof v === 'function' ? v(...Array(v.length).fill(3)) : v);
+  const same = (en, other, script, at) => {
+    assert.deepEqual(Object.keys(other), Object.keys(en), at);
+    for (const k of Object.keys(en)) {
+      if (en[k] && typeof en[k] === 'object') same(en[k], other[k], script, `${at}.${k}`);
+      else { assert.equal(typeof other[k], typeof en[k], `${at}.${k}`); assert.match(String(say(other[k])), script, `${at}.${k} is still English`); if (typeof en[k] === 'function') assert.equal((say(other[k]).match(/3/g) ?? []).length, en[k].length, `${at}.${k} lost a value`); }
+    }
+  };
+  const PA = /[\u0A00-\u0A7F]/, HI = /[\u0900-\u097F]/;
+  same(S, T.FAV_PA, PA, 'FAV_PA'); same(S, T.FAV_HI, HI, 'FAV_HI'); same(N, T.NITNEM_PA, PA, 'NITNEM_PA'); same(N, T.NITNEM_HI, HI, 'NITNEM_HI');
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['FavSheet.tsx', 'FavFolders.tsx', 'NitnemFolder.tsx']) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /from '\.\/(strings|nitnemStrings)'/, `${f} takes its words by language`);
+  console.log('ok  : the Save panel and Saved follow the app language');
+}

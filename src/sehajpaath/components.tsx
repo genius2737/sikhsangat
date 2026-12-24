@@ -70,7 +70,7 @@ export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: numb
   const tracks = tracksForAng(onServer(TRACKS, have), ang);
   if (!tracks.length) return null;
   const title = ct(TITLE_WORDS, { name: RECITER });
-  const label = ct('Sehaj Paath recording of this Ang');
+  const label = tracks.length === 1 ? ct('Sehaj Paath: 1 recording of this Ang') : ct('Sehaj Paath: {n} recordings of this Ang', { n: tracks.length });
   return (
     <View style={{ marginBottom: 18, gap: 8 }}>
       {flat ? null : (

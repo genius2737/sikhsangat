@@ -92,5 +92,12 @@ export function gurmukhiLine(style: { fontSize?: number; lineHeight?: number }, 
   return has(children) ? Math.ceil(fontSize * ratio) : null;
 }
 
+// A line limit at `k` times the usual text size: from LARGE_TEXT there is none, so the lines wrap in place of being cut.
+export const LARGE_TEXT = 1.3;
+export const linesShown = (n: number, k: number): number | undefined => (k >= LARGE_TEXT ? undefined : n);
+
+// Letters across the letter table: five, as the paintee is written, and fewer once their names no longer fit under them.
+export const letterColumns = (k: number) => (k < LARGE_TEXT ? 5 : k < 1.75 ? 4 : 3);
+
 // How many entry tiles fit across: larger words take fewer columns.
 export const tileColumns = (available: number, k: number) => (available >= 520 * k ? 3 : k === 1 || available >= 300 * k ? 2 : 1);
