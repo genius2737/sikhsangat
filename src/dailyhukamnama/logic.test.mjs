@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayLabel, followLines, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, timingsId,
+  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayLabel, followLines, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, scrollForLine, timingsId,
 } from './logic.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
 import { lineStarts, roughLine } from '../library/roughFollow.ts';
@@ -107,6 +107,26 @@ test('no timings: while the Hukamnama Audio plays, the line moves with the audio
   assert.match(screen, /if \(mode !== 'follow'\) stopFollow\(\);/, 'the reading-pace clock stops once the audio leads');
   assert.match(screen, /tr\('rough', lang\)/); assert.match(screen, /tr\('roughHint', lang\)/);
   assert.equal(TEXT.followHint.en, 'Reading pace, not linked to the audio', 'Follow along says honestly that it is not tied to the audio');
+});
+
+test('the page follows the sung line to the middle of the screen (H6)', () => {
+  const view = { y: 0, h: 600, content: 3000 };
+  const at = (line, v = view) => scrollForLine(line, v);
+  assert.equal(at({ y: 1200, h: 100 }), 1200 + 50 - 300, 'a line off the screen comes to the middle');
+  assert.equal(at({ y: 250, h: 100 }), null, 'a line already in the middle third does not move the page');
+  assert.equal(at({ y: 20, h: 100 }), null, 'the first line cannot go above the top of the page');
+  assert.equal(at({ y: 2900, h: 100 }), 2400, 'nor the last past its end');
+  assert.equal(at({ y: 1000, h: 900 }), 940, 'a line taller than the screen starts near the top');
+  assert.equal(at(undefined), null); assert.equal(at({ y: 1200, h: 100 }, { y: 0, h: 0, content: 0 }), null, 'nothing measured yet');
+  // Played from start to end, the line being sung is on the screen at every step and in the middle away from the ends.
+  let y = 0; const lines = Array.from({ length: 20 }, (_, i) => ({ y: 500 + i * 120, h: 110 }));
+  for (const l of lines) {
+    const to = scrollForLine(l, { y, h: 600, content: 3000 }); if (to != null) y = to;
+    assert.ok(l.y >= y && l.y + l.h <= y + 600, `line at ${l.y} is on the screen (page at ${y})`);
+  }
+  const s = read('../../app/daily-hukamnama.tsx');
+  assert.match(s, /const to = scrollForLine\(/); assert.match(s, /lineBoxes\.current\.set\(l\.id/); assert.match(s, /onScrollBeginDrag=\{byHand\}/);
+  assert.match(s, /< USER_SCROLL_PAUSE_MS\) return;/, 'a hand scroll is left alone for a moment');
 });
 
 test('the archive: newest first, each date once, odd rows dropped', () => {

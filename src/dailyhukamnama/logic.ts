@@ -181,6 +181,18 @@ export type Mode = 'timed' | 'rough' | 'follow';
 export const karaokeMode = (hasTimings: boolean, playingHukamnama: boolean, audioLength = 0): Mode =>
   playingHukamnama && hasTimings ? 'timed' : playingHukamnama && audioLength > 0 ? 'rough' : 'follow';
 
+// Where the page scrolls so the line being sung or followed sits in the middle of the screen, or null when it is there
+// already (its middle is in the middle third) or nothing has been measured. A line taller than the screen starts near the top.
+export const USER_SCROLL_PAUSE_MS = 5000; // a hand scroll is left alone this long, as in the shared reader (src/Reader.tsx)
+export function scrollForLine(line: { y: number; h: number } | undefined, view: { y: number; h: number; content: number }): number | null {
+  if (!line || !(view.h > 0)) return null;
+  const mid = line.y + line.h / 2 - view.y;
+  if (line.h < view.h && mid >= view.h / 3 && mid <= (view.h * 2) / 3) return null;
+  const want = line.h >= view.h * 0.8 ? line.y - view.h * 0.1 : line.y + line.h / 2 - view.h / 2;
+  const to = Math.round(Math.max(0, Math.min(want, view.content - view.h)));
+  return Math.abs(to - view.y) < 2 ? null : to;
+}
+
 // Saved choice (label and meaning language), checked: a bad value falls back to Punjabi.
 export function cleanPrefs(raw: unknown): { lang: Lang } {
   let r: any = raw;

@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useMotionOff, useTheme } from '@/ui';
+import { scrollAnimated } from '@/a11y';
+import { ScrollTop } from '@/scrollTop';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline } from '@/art/objects';
@@ -15,7 +18,7 @@ import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { lineStarts, roughLine } from '@/library/roughFollow';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, timingsId, tr,
+  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, scrollForLine, timingsId, tr, USER_SCROLL_PAUSE_MS,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -37,6 +40,7 @@ import { isDeadHere } from '@/links/useWebDead';
 // named; the text from BaniDB in Gurmukhi with Punjabi, English or Hindi; and the archive of earlier days.
 // Karaoke: lines light in time when the day has grade A or B line timings and its audio plays here. While the audio
 // plays without timings, the line moves with it, estimated from how far it has played (src/library/roughFollow.ts).
+// The sung or followed line is kept in the middle of the screen (scrollForLine), and a hand scroll pauses that for a moment.
 // Otherwise Follow along lights one line at a time at a reading pace. If the audio fails, the text stays.
 const PREFS_KEY = 'sangat-saathi:daily-hukamnama:v1';
 const TICK_MS = 200;
@@ -158,6 +162,37 @@ export default function DailyHukamnama() {
     active = roughLine(starts, listen.currentTime, listen.duration); // an estimate: a wash, never the gold "being read" edge
   } else if (follow.active >= 0) { active = follow.active; lit = true; }
 
+  // ---------- the page follows the line, as the bani reader does (src/Reader.tsx) ----------
+  const still = useMotionOff();
+  const space = useMiniPlayerSpace();
+  const scroller = useRef<ScrollView>(null);
+  const view = useRef({ y: 0, h: 0, content: 0 });
+  const listY = useRef(0);
+  const lineBoxes = useRef(new Map<number, { y: number; h: number }>()); // by BaniDB line id, inside the list
+  const ownUntil = useRef(0); // the page's own scroll is not taken for a hand scroll
+  const userAt = useRef(0);
+  const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [caughtUp, setCaughtUp] = useState(0);
+  const byHand = () => {
+    userAt.current = Date.now();
+    if (resume.current) clearTimeout(resume.current);
+    resume.current = setTimeout(() => setCaughtUp((n) => n + 1), USER_SCROLL_PAUSE_MS + 50);
+  };
+  useEffect(() => () => { if (resume.current) clearTimeout(resume.current); }, []);
+  const scrollOwn = useCallback((y: number, animated: boolean) => {
+    ownUntil.current = Date.now() + (animated ? 800 : 250);
+    scroller.current?.scrollTo({ y, animated: scrollAnimated(still, animated) });
+  }, [still]);
+  const toTop = useCallback(() => scrollOwn(0, false), [scrollOwn]);
+  const activeId = active >= 0 ? day?.lines[active]?.id : undefined;
+  useEffect(() => {
+    if (activeId == null || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const b = lineBoxes.current.get(activeId);
+    // The mini player covers the foot of the page, so the middle is that of what can be seen.
+    const to = scrollForLine(b && { y: listY.current + b.y, h: b.h }, { ...view.current, h: view.current.h - space });
+    if (to != null) scrollOwn(to, true);
+  }, [activeId, caughtUp, scrollOwn, space]);
+
   // Settings > Display: the Gurbani size, translation size and line spacing. While it is off the page is as it was.
   const display = useDisplay();
   const verse = display.enabled ? appState.settings.fontSize : 23;
@@ -180,7 +215,17 @@ export default function DailyHukamnama() {
   const note = (text: string, color = t.sub) => <Text style={[typo('small', text), { color, textAlign: 'center', marginTop: 8 }]}>{text}</Text>;
 
   return (
-    <Screen style={column}>
+    <ScrollView
+      ref={scroller}
+      scrollEventThrottle={100}
+      onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
+      onContentSizeChange={(_, h) => { view.current.content = h; }}
+      onScroll={(e) => { view.current.y = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); }}
+      onScrollBeginDrag={byHand}
+      style={{ flex: 1, backgroundColor: t.bg }}
+      contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + space }]}
+    >
+      <ScrollTop.Provider value={toTop}>
       <Stack.Screen options={{ title }} />
       {loading && !day ? (polish ? <HukamLoading lang={lang} /> : <StateNote kind="loading" body={ct('Loading…')} />) : null}
 
@@ -263,14 +308,14 @@ export default function DailyHukamnama() {
           {/* The reading: lines on the page; the one being sung or followed gets a wash, and a gold edge while it is lit. */}
           {/* FixedText: these lines follow the Gurbani and translation sizes (Settings > Display), not the App text size. */}
           <FixedText>
-          <View style={{ marginTop: 20, gap: 4 }}>
+          <View style={{ marginTop: 20, gap: 4 }} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>
             {day.lines.map((l, i) => {
               const a = aidsFor(l, lang);
               const on = i === active;
               const centre = l.heading ? ({ textAlign: 'center' } as const) : null;
               const small = typo('small', a.translit), body = [typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace];
               return (
-                <View key={l.id} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
+                <View key={l.id} onLayout={(e) => { const { y, height } = e.nativeEvent.layout; lineBoxes.current.set(l.id, { y, h: height }); }} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
                   accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
                   <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>
                   {a.translit ? <Text style={[small, sized(small), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
@@ -297,6 +342,7 @@ export default function DailyHukamnama() {
           </View>
         </View>
       ) : null}
-    </Screen>
+      </ScrollTop.Provider>
+    </ScrollView>
   );
 }
