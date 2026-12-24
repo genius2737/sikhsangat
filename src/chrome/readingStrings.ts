@@ -138,4 +138,8 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   'You read part of this on another day.': { pa: 'ਤੁਸੀਂ ਇਸ ਦਾ ਕੁਝ ਹਿੱਸਾ ਕਿਸੇ ਹੋਰ ਦਿਨ ਪੜ੍ਹਿਆ ਸੀ।', hi: 'आपने इसका कुछ हिस्सा किसी और दिन पढ़ा था।' },
   'Start again': { pa: 'ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ', hi: 'फिर से शुरू करें' },
   'Continue where you stopped': { pa: 'ਜਿੱਥੇ ਰੁਕੇ ਸੀ ਉੱਥੋਂ ਜਾਰੀ ਰੱਖੋ', hi: 'जहाँ रुके थे वहाँ से जारी रखें' },
+  // Nitnem (24 Dec 2026)
+  'Open': { pa: 'ਖੋਲ੍ਹੋ', hi: 'खोलें' },
+  'SGPC length': { pa: 'SGPC ਵਾਲਾ ਰੂਪ', hi: 'SGPC वाला रूप' },
+  'These banis are the SGPC length, as marked by BaniDB.': { pa: 'ਇਹ ਬਾਣੀਆਂ SGPC ਵਾਲੇ ਰੂਪ ਵਿੱਚ ਹਨ, ਜਿਵੇਂ BaniDB ਨੇ ਦਰਸਾਇਆ ਹੈ।', hi: 'ये बाणियाँ SGPC वाले रूप में हैं, जैसा BaniDB ने बताया है।' },
 };

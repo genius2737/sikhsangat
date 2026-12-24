@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ARDAS_KEY, ardasMark, nitnemNow } from './nitnem/now';
 import { cleanSaved, localDay, pruneDays, type Position } from './reader/position';
 
 // Reader state kept apart from the main store (src/store.tsx): where each bani was left, which were read
@@ -75,11 +76,12 @@ export function markFinished(key: string) {
   const day = localDay();
   update((s) => {
     const today = s.read[day] ?? [];
+    const marks = [key, ...(key === ARDAS_KEY ? [ardasMark(nitnemNow(new Date().getHours()))] : [])].filter((k) => !today.includes(k));
     const prev = s.pos[key];
     return {
       ...s,
       pos: { ...s.pos, [key]: { verse: 0, ratio: 0, y: 0, of: prev?.of, at: Date.now(), done: true } },
-      read: today.includes(key) ? s.read : pruneDays({ ...s.read, [day]: [...today, key] }),
+      read: marks.length ? pruneDays({ ...s.read, [day]: [...today, ...marks] }) : s.read,
     };
   });
 }
