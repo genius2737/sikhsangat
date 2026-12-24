@@ -721,6 +721,8 @@ export const LEARN_AREA: Record<string, Words> = {
     // 'Show its history': taken from src/chrome/strings.ts (daily screens drafts, 24 Dec 2026). This table's own draft, for the native reader to weigh: pa 'ਇਸ ਦਾ ਇਤਿਹਾਸ ਵੇਖੋ', hi 'इसका इतिहास देखें'.
     // 'Hide its history': taken from src/chrome/strings.ts (daily screens drafts, 24 Dec 2026). This table's own draft, for the native reader to weigh: pa 'ਇਸ ਦਾ ਇਤਿਹਾਸ ਲੁਕਾਓ', hi 'इसका इतिहास छिपाएँ'.
     // 'Map of {name}, shown in the app': the same words are in src/chrome/strings.ts (daily screens drafts, 24 Dec 2026), so taken from there.
+    // The country drop-down box (feature/dropdowns merge, 24 Dec 2026): new draft, not yet read by a native speaker.
+    'Country': { pa: 'ਦੇਸ਼', hi: 'देश' },
   },
   // Sikh History folder (app/history.tsx): the four cards of our own pages
   'app/history.tsx': {

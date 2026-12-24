@@ -11,6 +11,8 @@ import { NITNEM } from '@/data/nitnem';
 import { ALL, LANGUAGE_LABEL, SECTIONS, TEXT, baniTopic, countLabel, filterItems, languages, linkFor, sectionTopic, speakers, topicCounts, type Topic } from '@/vyakhya/logic';
 import { useVyakhyaItems } from '@/vyakhya/Panel';
 import { ScrollRow } from '@/ScrollRow';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 // Vyakhya: every Nitnem bani and every Ang range of Guru Granth Sahib, with how much katha is listed for each,
 // filtered by language and speaker. A row with nothing says so plainly. Tapping a row opens its katha.
@@ -71,10 +73,14 @@ export default function Vyakhya() {
       {names.length > 1 ? (
         <>
           <SectionTitle title={TEXT.speaker} />
-          <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
-            <Pill label={ALL} active={f.speaker === ALL} onPress={() => setSpeaker(ALL)} accessibilityLabel="All speakers" />
-            {names.map((n) => <Pill key={n} label={n} active={f.speaker === n} onPress={() => setSpeaker(n)} accessibilityLabel={`Speaker: ${n}`} />)}
-          </ScrollRow>
+          {needsDropdown(names.length + 1) ? (
+            <Dropdown label={TEXT.speaker} value={f.speaker} choices={[{ value: ALL, label: ALL }, ...names.map((n) => ({ value: n, label: n }))]} onChange={setSpeaker} />
+          ) : (
+            <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
+              <Pill label={ALL} active={f.speaker === ALL} onPress={() => setSpeaker(ALL)} accessibilityLabel="All speakers" />
+              {names.map((n) => <Pill key={n} label={n} active={f.speaker === n} onPress={() => setSpeaker(n)} accessibilityLabel={`Speaker: ${n}`} />)}
+            </ScrollRow>
+          )}
         </>
       ) : null}
 

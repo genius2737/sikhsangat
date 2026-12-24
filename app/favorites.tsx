@@ -29,6 +29,8 @@ import { useRegroup } from '@/structure/tree';
 import { useContent } from '@/content';
 import { SavedQuotes } from '@/dailyquote/SavedQuotes';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; legacy?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
@@ -191,7 +193,11 @@ export default function Favorites() {
             </View>
           </Card>
         )}
-        {choices.length ? (
+        {choices.length && needsDropdown(choices.length) ? (
+          <View style={{ marginVertical: 2 }}>
+            <Dropdown label={ct('Show')} value={chosen} choices={choices.map((c) => ({ value: c.id, label: c.label, detail: String(c.count) }))} onChange={setPick} />
+          </View>
+        ) : choices.length ? (
           <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }} accessibilityLabel={ct('Show')}>
             {choices.map((c) => (
               <Pill key={c.id} label={`${c.label} ${c.count}`} active={chosen === c.id} onPress={() => setPick(c.id)} accessibilityLabel={`${c.label}, ${c.count}`} />

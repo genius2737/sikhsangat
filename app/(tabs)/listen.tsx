@@ -29,6 +29,8 @@ import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { isDeadHere } from '@/links/useWebDead';
 import { FeatureGate } from '@/page/WayOn';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'musical-notes-outline' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },
@@ -116,11 +118,15 @@ function Listen() {
     values.length > 1 ? (
       <View style={{ marginBottom: 10 }}>
         <Text style={[typo('label', label), { color: t.sub, marginBottom: 6 }]}>{label}</Text>
-        <ScrollRow compact keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
-          {[ALL, ...values].map((v) => (
-            <Pill key={v} label={v === ALL ? ct(ALL) : v} active={value === v} onPress={() => set(v)} accessibilityLabel={`${label}: ${v === ALL ? ct(ALL) : v}`} />
-          ))}
-        </ScrollRow>
+        {needsDropdown(values.length + 1) ? (
+          <Dropdown label={label} value={value} choices={[ALL, ...values].map((v) => ({ value: v, label: v === ALL ? ct(ALL) : v }))} onChange={set} />
+        ) : (
+          <ScrollRow compact keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
+            {[ALL, ...values].map((v) => (
+              <Pill key={v} label={v === ALL ? ct(ALL) : v} active={value === v} onPress={() => set(v)} accessibilityLabel={`${label}: ${v === ALL ? ct(ALL) : v}`} />
+            ))}
+          </ScrollRow>
+        )}
       </View>
     ) : null;
 

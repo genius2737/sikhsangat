@@ -5,6 +5,8 @@ import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
 import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
@@ -163,7 +165,15 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
             <Pill label="+" accessibilityLabel={`${tr('faster', L)}, ${fa.wpm} ${tr('wpm', L)}`} disabled={fa.wpm >= MAX_WPM} onPress={() => fa.setWpm(fa.wpm + WPM_STEP)} />
           </>
         ) : null}
-        {fa.timedItems.length ? (
+        {fa.timedItems.length && needsDropdown(fa.timedItems.length + 1) ? (
+          <Dropdown
+            style={{ width: 260 }}
+            label={tr('timed', L)}
+            value={fa.source}
+            choices={[{ value: '', label: tr('byPace', L) }, ...fa.timedItems.map((x) => ({ value: x.id, label: `${tr('timed', L)}: ${x.artist || x.title}` }))]}
+            onChange={(id) => fa.setSource(id)}
+          />
+        ) : fa.timedItems.length ? (
           <>
             <Pill label={tr('byPace', L)} active={!timed} onPress={() => fa.setSource('')} />
             {fa.timedItems.map((x) => <Pill key={x.id} label={`${tr('timed', L)}: ${x.artist || x.title}`} active={fa.source === x.id} onPress={() => fa.setSource(x.id)} />)}

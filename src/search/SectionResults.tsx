@@ -29,6 +29,8 @@ import {
   baniItems, eventItems, filterRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
   S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter, belowJump, dedupe, gurbaniFound, withoutStrayNames } from './logic';
 import { ResultRow } from './ResultRow';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
 import { SCOPES, SS, TEXT_OF, resultCount, sectionsFor, seeAll, type Scope, type ScopeId } from './scopes';
 
 // One plain line when nothing is left; with a chip chosen it offers to clear it.
@@ -46,6 +48,13 @@ const useShownScopes = () => {
 
 export function ScopeChips({ scope, lang, onPick }: { scope: ScopeId | 'all'; lang: Lang; onPick: (s: ScopeId | 'all') => void }) {
   const shown = useShownScopes();
+  if (needsDropdown(shown.length + 1)) {
+    return (
+      <View style={{ paddingTop: 12 }}>
+        <Dropdown label={SS.chips[lang]} value={scope} choices={[{ value: 'all' as ScopeId | 'all', label: SS.all[lang] }, ...shown.map((s) => ({ value: s.id as ScopeId | 'all', label: s.label[lang] }))]} onChange={onPick} />
+      </View>
+    );
+  }
   return (
     <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={SS.chips[lang]}>
       <Pill label={SS.all[lang]} active={scope === 'all'} onPress={() => onPick('all')} />

@@ -9,8 +9,7 @@ import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
 import { useRagi, type RagiNav, type RagiPage } from './useRagi';
 import { filterRagis } from './ragi';
-import { TextBox } from '@/keyboard/Keyboard';
-import { LangHint } from '@/keyboard/LangSwitcher';
+import { Dropdown, type Choice } from '@/dropdown/Dropdown';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
@@ -38,7 +37,6 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
-  const [picking, setPicking] = React.useState(false);
   const [showVolume, setShowVolume] = React.useState(false);
   const ragi = useRagi(ragiPage);
   // Turning Shuffle or Repeat off goes back to what was chosen before it (Play next, Shuffle or Stop).
@@ -125,15 +123,9 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
       {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
       {ragi.supported ? (
-        // The ragi's name opens the searchable list of every ragi in this collection.
-        <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}
-          accessibilityLabel={`${subtitle(item)}. ${picking ? `Hide the ${ragi.word.one} list` : `Choose another ${ragi.word.one} from the list of ${ragi.list.length}`}`}
-          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
-          <Text style={[typo('small', subtitle(item)), { color: t.onNavy, textDecorationLine: 'underline', flexShrink: 1 }]} numberOfLines={1}>{subtitle(item)}</Text>
-          <Icon name={picking ? 'chevron-up' : 'chevron-down'} size={16} color={t.onNavySub} />
-        </Pressable>
+        // The ragi's name is a box that opens the searchable list of every ragi in this collection.
+        <RagiPicker nav={ragi} subtitleText={subtitle(item)} />
       ) : <Text style={[typo('small', subtitle(item)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>}
-      {ragi.supported && picking ? <RagiPicker nav={ragi} onDone={() => setPicking(false)} /> : null}
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
         // The singer's Gurmukhi name sits inside this one line, so the line takes the Gurmukhi line height.
         <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center', lineHeight: (item.artist && item.artistGurmukhi) || hasGurmukhi(item.author) ? GURMUKHI_LINE(type.small.fontSize) : type.small.lineHeight }]} numberOfLines={1}>
@@ -249,37 +241,28 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   );
 }
 
-// The ragi list: every ragi in this collection, searchable. Choosing one starts their recordings.
-function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
-  const t = useTheme();
+// The ragi box: every ragi in this collection, searchable in three scripts. Choosing one starts their recordings.
+function RagiPicker({ nav, subtitleText }: { nav: RagiNav; subtitleText: string }) {
   const ct = useChrome();
-  const word = ct(nav.word.one);
-  const [q, setQ] = React.useState('');
   const three = useContent().on('keypads');
-  const rows = searchAny(three, q, (s) => filterRagis(nav.list, s));
-  const none = ct('No {word} matches “{q}”.', { word, q });
+  const byId = React.useMemo(() => new Map(nav.list.map((r) => [r.id, r])), [nav.list]);
+  const choices = React.useMemo(() => nav.list.map((r) => ({ value: r.id, label: r.name, detail: String(r.count) })), [nav.list]);
+  const find = React.useCallback((all: Choice<string>[], q: string) => {
+    const ids = new Set(searchAny(three, q, (s) => filterRagis(nav.list, s)).map((r) => r.id));
+    return all.filter((c) => ids.has(c.value));
+  }, [nav.list, three]);
   return (
-    <View style={{ marginTop: 8, padding: 10, borderRadius: radius.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
-      <TextBox value={q} onChangeText={setQ} placeholder={ct('Search {n} {word}', { n: nav.list.length, word })} placeholderTextColor={t.onNavySub}
-        accessibilityLabel={ct('Search the {word} list', { word })} autoCorrect={false}
-        style={{ minHeight: MIN_TOUCH, color: t.onNavy, fontFamily: fonts.body, fontSize: 16, borderBottomWidth: 1, borderBottomColor: t.onNavySub, paddingHorizontal: 4 }} />
-      <LangHint color={t.onNavySub} />
-      {!rows.length ? <Text style={[typo('small', none), { color: t.onNavySub, marginTop: 8 }]}>{none}</Text> : null}
-      <View style={{ maxHeight: 320, marginTop: 4 }}>
-        <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
-          {rows.map((r) => {
-            const cur = nav.current?.id === r.id;
-            return (
-              <Pressable key={r.id} onPress={() => { if (!nav.shown(r)) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
-                accessibilityLabel={`${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: r.name })}, ${ct(r.count === 1 ? '{n} recording' : '{n} recordings', { n: r.count })}`}
-                style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]} {...pressedState(cur)}>
-                <Text style={[typo('body', r.name), { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>
-                <Text style={[type.small, { color: t.onNavySub }]}>{r.count}</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
+    <View style={{ marginVertical: 6 }}>
+      <Dropdown
+        label={ct(nav.word.cap)}
+        placeholder={subtitleText}
+        value={nav.current && byId.has(nav.current.id) ? nav.current.id : null}
+        choices={choices}
+        filter={find}
+        disabled={nav.busy}
+        searchable
+        onChange={(id) => { const r = byId.get(id); if (r && !nav.shown(r)) nav.choose(r); }}
+      />
     </View>
   );
 }

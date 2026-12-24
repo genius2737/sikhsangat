@@ -117,3 +117,5 @@ Fixed on 2 December 2026:
 - Gurmukhi line height is 1.9 in Nitnem and in the Affirmations list.
 
 Fixed on 9 December 2026 (job 71): no emoji left in Learn words or the dashboard's word form; the admin shadow row above.
+
+Long lists of choices (24 Dec 2026): more than 6 choices (ragis, reciters, cities, raags, sources, categories) are one compact `Dropdown` from `src/dropdown/Dropdown.tsx`, never a long column or a row of chips. It opens a list under the box, has a search box above 8 choices, marks the current choice, has 44 px rows and closes on a tap outside, Escape or Back. Use `needsDropdown(count)` to choose it; a shorter list stays as chips. Test: `npm run test:dropdown`.
