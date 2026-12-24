@@ -1,19 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { tell } from '@/ask';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, useTheme } from '@/ui';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useEvents } from '@/calendar/hooks';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
+import { fullShabad } from '@/dailyquote/alone';
+import { usePangtiRule } from '@/dailyquote/useRule';
 import { loadCard, type Loaded } from '@/statuscards/source';
 import { canShareHere, saveCard, shareCard } from '@/statuscards/output';
 import {
-  CARD_H, CARD_W, DEFAULT_PREFS, LAYOUTS, MAX_NAME, NAME_KEY, THEMES, cardFile, cardSvg, cleanName, cleanPhoto, cleanPrefs, labelFor,
+  CARD_H, CARD_W, DEFAULT_PREFS, LAYOUTS, MAX_NAME, NAME_KEY, SOURCES, THEMES, cardFile, cardSvg, cleanName, cleanPhoto, cleanPrefs, labelFor,
   occasions, photoUri, tr, whenWords, type Prefs,
 } from '@/statuscards/logic';
 
@@ -35,6 +37,7 @@ export default function StatusCards() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const ask = useRef(0);
+  const rule = usePangtiRule();
   const lang: Lang = prefs.lang;
 
   useEffect(() => { AsyncStorage.getItem(NAME_KEY).then((s) => setPrefsState(cleanPrefs(s))).catch(() => {}); }, []);
@@ -49,16 +52,21 @@ export default function StatusCards() {
     if (!enabled) return;
     const mine = ++ask.current;
     setState('loading'); setNote('');
-    loadCard(current, lang, variant, serverDay)
+    loadCard(current, lang, variant, serverDay, rule)
       .then((r) => { if (mine === ask.current) { setLoaded(r); setState('ready'); } })
       .catch(() => { if (mine === ask.current) { setLoaded(null); setState('failed'); } });
-  }, [enabled, current, lang, variant, serverDay]);
+  }, [enabled, current, lang, variant, serverDay, rule]);
   useEffect(load, [load]);
 
   if (!enabled) return <Screen><Stack.Screen options={{ title: tr('title', lang) }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
 
   // The card as the person sees it and as it will be shared: the same picture.
   const content = loaded ? { ...loaded.content, meaning: prefs.meaning ? loaded.content.meaning : '', label: labelFor(current, lang) } : null;
+  // Always a way to the whole shabad or bani the line is from (src/dailyquote/alone.ts), also when no line was offered.
+  const src = SOURCES[current.kind];
+  const bani = src.type === 'bani' ? { id: src.id, name: src.name } : null;
+  const whole = fullShabad({ bani, ang: loaded?.content.ang ?? null }, on, !!API_URL);
+  const readWhole = whole ? <Button title={tr(bani ? 'fullBani' : 'fullShabad', lang)} icon="book" tone="ghost" onPress={() => router.push(whole as never)} /> : null;
   const svg = content ? cardSvg(content, prefs.theme, prefs.layout, { name: prefs.name, photo }) : '';
   const shown = Math.min(width - 40, 420);
 
@@ -111,7 +119,7 @@ export default function StatusCards() {
           <View style={{ flexDirection: 'row', marginTop: 12 }}><Button title={tr('retry', lang)} icon="refresh" onPress={load} /></View>
         </Card>
       ) : null}
-      {state === 'ready' && !loaded ? <Card style={{ marginTop: 16 }}><P>{tr('empty', lang)}</P></Card> : null}
+      {state === 'ready' && !loaded ? <Card style={{ marginTop: 16 }}><P>{tr('empty', lang)}</P>{readWhole ? <View style={{ flexDirection: 'row', marginTop: 12 }}>{readWhole}</View> : null}</Card> : null}
 
       {content ? (
         <>
@@ -124,6 +132,7 @@ export default function StatusCards() {
             <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveFolder', lang)} icon="download" tone="ghost" onPress={() => run('save')} disabled={busy} />
             <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => setVariant(variant + 1)} disabled={busy} />
           </View>
+          {readWhole ? <View style={{ flexDirection: 'row', marginTop: 10 }}>{readWhole}</View> : null}
           {note ? <Text style={[type.small, { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
           <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{content.credit}</Text>
           <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>

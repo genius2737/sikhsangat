@@ -293,6 +293,7 @@ const call = async (method, p, body, token = tok) => {
         const seedRow = list.j.find((r) => r && typeof r === 'object');
         // A field the real row leaves out stays blank (the server checks optional fields only when filled in).
         const row = Object.fromEntries(def.fields.map((f, i) => [f.key, seedRow ? (seedRow[f.key] ?? '') : sample(f, i)]));
+        if (c === 'pangti_lines' && !seedRow) row.line = 'ਕ'; // starts empty, and a line must be Gurmukhi
         const uf = def.unique && def.fields.find((f) => f.key === def.unique);
         let id, restore = null;
         if (uf && seedRow) {

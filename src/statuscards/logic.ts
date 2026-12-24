@@ -8,6 +8,7 @@
 import { wrap, esc, APP_NAME, CARD_W, CARD_H } from '../sharecard/logic.ts';
 import { joinClosingMarks } from '../reader/closing.ts';
 import { isHeading, aidsFor, type Lang, type HukamLine } from '../dailyhukamnama/logic.ts';
+import { NO_RULE, aloneLines, type Rule } from '../dailyquote/alone.ts';
 import { type CalEvent, type Category, upcoming } from '../calendar/logic.ts';
 
 export const FLAG = 'status_cards';
@@ -89,16 +90,17 @@ export function fitsCard(gurmukhi: string): boolean {
 const meaningOf = (l: BaniLine, lang: Lang) => (lang === 'pa' ? l.punjabi : lang === 'hi' ? l.hindi : l.english) || l.english || '';
 
 // The line for a card, the same for the same seed; `variant` asks for another. null when the bani has no usable line.
-export function pickLine(lines: BaniLine[], seed: string, lang: Lang, variant = 0): Picked | null {
-  const ok = lines.filter((l) => (l.header ?? 0) === 0 && hasSggsAng(l) && !isHeading(l.gurmukhi) && fitsCard(l.gurmukhi));
+// Both pickers offer only lines that may stand alone: the granthi's list, else the block (src/dailyquote/alone.ts).
+export function pickLine(lines: BaniLine[], seed: string, lang: Lang, variant = 0, rule: Rule = NO_RULE): Picked | null {
+  const ok = aloneLines(lines.filter((l) => (l.header ?? 0) === 0 && hasSggsAng(l) && !isHeading(l.gurmukhi) && fitsCard(l.gurmukhi)), rule);
   if (!ok.length) return null;
   const l = ok[(seedOf(seed) + Math.max(0, Math.floor(variant))) % ok.length];
   return { gurmukhi: l.gurmukhi, meaning: meaningOf(l, lang), ang: l.ang ?? null };
 }
 
 // The same for the lines of today's Hukamnama (the shape src/dailyhukamnama uses).
-export function pickHukamLine(lines: HukamLine[], day: string, ang: number | null, lang: Lang, variant = 0): Picked | null {
-  const ok = lines.filter((l) => !l.heading && !isHeading(l.gurmukhi) && fitsCard(l.gurmukhi));
+export function pickHukamLine(lines: HukamLine[], day: string, ang: number | null, lang: Lang, variant = 0, rule: Rule = NO_RULE): Picked | null {
+  const ok = aloneLines(lines.filter((l) => !l.heading && !isHeading(l.gurmukhi) && fitsCard(l.gurmukhi)), rule);
   if (!ok.length) return null;
   const l = ok[(seedOf('today:' + day) + Math.max(0, Math.floor(variant))) % ok.length];
   return { gurmukhi: l.gurmukhi, meaning: aidsFor(l, lang).meaning, ang: l.ang ?? ang };
@@ -285,6 +287,9 @@ export const TEXT = {
   failed: { pa: 'ਪੰਗਤੀ ਨਹੀਂ ਆ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ।', en: 'The line could not be loaded. Please check the internet.', hi: 'पंक्ति नहीं आ सकी। इंटरनेट देखें।' },
   retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर कोशिश करें' },
   empty: { pa: 'ਇਸ ਕਾਰਡ ਲਈ ਕੋਈ ਪੰਗਤੀ ਨਹੀਂ ਮਿਲੀ।', en: 'No line could be chosen for this card.', hi: 'इस कार्ड के लिए कोई पंक्ति नहीं मिली।' },
+  // DRAFT for a native reader (Punjabi, Hindi), 24 Dec 2026: the link under every card.
+  fullShabad: { pa: 'ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ', en: 'Read the full shabad', hi: 'पूरा शबद पढ़ें' },
+  fullBani: { pa: 'ਪੂਰੀ ਬਾਣੀ ਪੜ੍ਹੋ', en: 'Read the full bani', hi: 'पूरी बाणी पढ़ें' },
   dayNote: { pa: 'ਪਿਛਲੇ ਦਿਨ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚੋਂ ਹੈ।', en: 'From an earlier day’s Hukamnama.', hi: 'पिछले दिन के हुकमनामे से।' },
   hukamSource: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: 'Today’s Hukamnama', hi: 'आज का हुकमनामा' },
   today: { pa: 'ਅੱਜ', en: 'today', hi: 'आज' },

@@ -3,6 +3,7 @@
 // data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
 import { aidsFor, isLang, isHeading, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
 import type { CardVerse } from '../sharecard/logic.ts';
+import { NO_RULE, aloneLines, type Rule } from './alone.ts';
 import { meaningsOf, quoteMeaning, type Meanings, type QuoteMeaning } from './meaning.ts';
 
 export const PREFS_KEY = 'sangat-saathi:daily-quote:v1'; // the Pangti screen's language and reminder (cleanPrefs)
@@ -40,11 +41,12 @@ export function candidates(day: HukamDay): HukamLine[] {
 // `meanings` keeps the line's three meanings as the data has them, for the meaning pills and Saved quotes.
 export type Pangti = { gurmukhi: string; meaning: string; meaningLang: Lang; ang: number | null; date: string; lineId: number; meanings: Meanings };
 
-// null when the day has no usable line (the screen then says so). `pref` is the meaning choice (src/dailyquote/meaning.ts);
+// null when the day has no line that may stand alone (src/dailyquote/alone.ts: the granthi's list, else the block); the
+// screen then says so and links to the full shabad. `pref` is the meaning choice (src/dailyquote/meaning.ts);
 // 'same', the default, is the screen language's meaning with English where it is missing, as before.
-export function pickPangti(day: HukamDay | null, lang: Lang, pref: QuoteMeaning = 'same'): Pangti | null {
+export function pickPangti(day: HukamDay | null, lang: Lang, pref: QuoteMeaning = 'same', rule: Rule = NO_RULE): Pangti | null {
   if (!day) return null;
-  const c = candidates(day);
+  const c = aloneLines(candidates(day), rule);
   if (!c.length) return null;
   const l = c[dateSeed(day.date) % c.length];
   const meanings = meaningsOf(l);
@@ -73,6 +75,9 @@ export const TEXT = {
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਵੇਖੋ।', en: 'Today’s Hukamnama is not here yet. Please check again later.', hi: 'आज का हुकमनामा अभी नहीं आया। थोड़ी देर बाद देखें।' },
   failed: { pa: 'ਪੰਗਤੀ ਨਹੀਂ ਆ ਸਕੀ।', en: 'Could not load the Pangti.', hi: 'पंगति नहीं आ सकी।' },
   empty: { pa: 'ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚ ਕੋਈ ਪੰਗਤੀ ਨਹੀਂ ਮਿਲੀ।', en: 'No Pangti could be chosen from today’s Hukamnama.', hi: 'आज के हुकमनामे में कोई पंगति नहीं मिली।' },
+  // DRAFT for a native reader (Punjabi, Hindi), 24 Dec 2026: the link under every card, and the words when no line of the day is offered alone.
+  fullShabad: { pa: 'ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ', en: 'Read the full shabad', hi: 'पूरा शबद पढ़ें' },
+  held: { pa: 'ਇਸ ਹੁਕਮਨਾਮੇ ਦੀ ਕੋਈ ਪੰਗਤੀ ਇਕੱਲੀ ਨਹੀਂ ਦਿਖਾਈ ਜਾ ਰਹੀ। ਕਿਰਪਾ ਕਰਕੇ ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ।', en: 'No line of this Hukamnama is offered alone. Please read the full shabad.', hi: 'इस हुकमनामे की कोई पंगति अकेली नहीं दिखाई जा रही। कृपया पूरा शबद पढ़ें।' },
   imageFailed: { pa: 'ਤਸਵੀਰ ਨਹੀਂ ਬਣ ਸਕੀ।', en: 'Could not make the picture.', hi: 'तस्वीर नहीं बन सकी।' },
   reminder: { pa: 'ਰੋਜ਼ ਯਾਦ ਦਿਵਾਓ', en: 'Daily reminder', hi: 'रोज़ याद दिलाएँ' },
   earlier: { pa: '15 ਮਿੰਟ ਪਹਿਲਾਂ', en: '15 minutes earlier', hi: '15 मिनट पहले' },
