@@ -161,6 +161,13 @@ async function main() {
   const go = (p) => page.goto(origin + p, { waitUntil: 'networkidle', timeout: 45000 });
   const btn = (name) => page.getByRole('button', { name }).first();
   const text = (t) => page.getByText(t).first();
+  // A filter is a row of chips when it has few choices and a drop-down (src/dropdown) when it has many: press the chip, or
+  // open the drop-down by its label and press the choice. Either way the same choice is made.
+  const choose = async (chip, dropLabel, option) => {
+    if (await page.getByRole('button', { name: chip, exact: true }).count()) { await page.getByRole('button', { name: chip, exact: true }).first().click(); return; }
+    await page.getByRole('button', { name: new RegExp('^' + dropLabel + ':') }).first().click();
+    await page.getByRole('option', { name: option, exact: true }).first().click();
+  };
   const body = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
   // Nothing reaches past the right edge of the screen. The page itself never scrolls sideways in RN web (each screen
   // clips), so this looks at every visible element: one that ends past 360 px counts unless it sits in a row made to
@@ -362,7 +369,7 @@ async function main() {
     await check('Sakhis: a Guru filter narrows the list; a story opens with its text; search finds a story by a word', async () => {
       await go('/sakhis');
       const all = await page.getByRole('button', { name: /min read$/ }).count();
-      await btn('Stories about Guru Nanak Dev Ji').click();
+      await choose('Stories about Guru Nanak Dev Ji', 'Stories about', 'Guru Nanak Dev Ji');
       await page.waitForTimeout(300);
       const some = await page.getByRole('button', { name: /min read$/ }).count();
       assert(some > 0 && some < all, `filter: ${some} of ${all}`);
@@ -396,13 +403,13 @@ async function main() {
       if (!(await text('December 2026').isVisible().catch(() => false))) await btn(/Previous month/).click();
       await text('December 2026').waitFor({ timeout: 5000 });
       assert(await page.getByRole('button', { name: /^Monday, December 21, .*Vade Sahibzade/ }).count(), 'no Vade Sahibzade on 21 December');
-      await btn('Gurpurab events').click();
+      await choose('Gurpurab events', 'Show events of type', 'Gurpurab');
       await page.waitForTimeout(300);
       const t = await body();
       const cats = await page.getByRole('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || '').map((l) => /, (Gurpurab|Shaheedi|Historical|Bhagat|Sangrand|Puranmashi|Masya|Panchami), \w{3}, /.exec(l)).filter(Boolean).map((m) => m[1]));
       assert(cats.length > 0 && cats.every((c) => c === 'Gurpurab'), `after the Gurpurab filter the list has: ${[...new Set(cats)].join(', ') || 'nothing'}`);
       assert(/Gurpurab/.test(t), 'the list does not say Gurpurab');
-      await btn('All events').click();
+      await choose('All events', 'Show events of type', 'All');
       // No day twice under two names (the first release's placeholder rows; backend/calendar.js).
       const labels = await page.getByRole('button', { name: /Chhote Sahibzade|Guru Gobind Singh Ji|Vaisakhi/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
       // List rows only ("... \u00b7 in N days"); the month grid's day cell names the same event once more.
@@ -705,6 +712,11 @@ async function main() {
       try {
         await go('/bani/2');
         await dismissRespect();
+        // At phone size the listen-along bar starts folded to one line (src/library/ReaderAudio.tsx); the chips are in the
+        // opened player.
+        const unfold = page.getByRole('button', { name: 'Show the whole player' });
+        await unfold.or(chips.first()).first().waitFor({ timeout: 20000 });
+        if (await unfold.count()) await unfold.first().click();
         await chips.first().waitFor({ timeout: 20000 });
         await page.waitForTimeout(500);
         if (process.env.SHOT_DIR) for (const [w, h] of [[390, 844], [1280, 800]]) {
@@ -873,13 +885,24 @@ async function main() {
           await page.waitForTimeout(2500);
           assert(await pressed(gurdas) && !(await pressed(nand)), 'one source at a time');
           assert((await page.locator('body').innerText()) !== fromNand, 'the lines change with the source');
-          await page.getByRole('button', { name: 'Banis', exact: true }).first().click();
-          assert(await pressed('Banis') && await pressed(gurdas), 'Banis keeps the source');
-          await chip('Banis').click();
-          assert(!(await pressed('Banis')), 'a second press on a type chip clears it');
-          await chip('Sakhis').click();
+          // The type chips are a drop-down when there are many (8862e9de, src/search/SectionResults.tsx ScopeChips): then
+          // choosing a type opens "Where to search" and pressing it again is choosing "All".
+          const typeBox = page.getByRole('button', { name: /^Where to search:/ }).first();
+          const typeDrop = async () => (await typeBox.count()) > 0;
+          const typeOn = async (name) => (await typeDrop()) ? ((await typeBox.getAttribute('aria-label')) || '').endsWith(': ' + name) : pressed(name);
+          const typePick = async (name) => {
+            if (!(await typeDrop())) return chip(name).click();
+            await typeBox.click();
+            await page.getByRole('option', { name: new RegExp('^' + name + '(,|$)') }).first().click();
+          };
+          const typeClear = async (name) => ((await typeDrop()) ? typePick('All') : chip(name).click());
+          await typePick('Banis');
+          assert(await typeOn('Banis') && await pressed(gurdas), 'Banis keeps the source');
+          await typeClear('Banis');
+          assert(!(await typeOn('Banis')), 'a second press on a type chip clears it');
+          await typePick('Sakhis');
           assert((await chip(gurdas).count()) === 0, 'a type with no Gurbani hides "Gurbani from"');
-          await chip('Sakhis').click();
+          await typeClear('Sakhis');
           assert(!(await pressed(gurdas)), 'and lets go of the source');
           await chip(gurdas).click();
           await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });

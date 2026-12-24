@@ -232,7 +232,14 @@ async function main() {
         const frames = page.locator('iframe');
         for (let i = 0; i < await frames.count(); i++) {
           const src = String(await frames.nth(i).getAttribute('src'));
-          assert(/^https:\/\/(www\.youtube-nocookie\.com\/embed\/|w\.soundcloud\.com\/player|open\.spotify\.com\/embed\/|embed\.music\.apple\.com\/)/.test(src) || src.startsWith(origin) || src === 'about:blank', `a frame outside the allowlist: ${src}`);
+          // Radio plays in our own small player page, set into a sandboxed frame as srcdoc (src/amritvela/Player.web.tsx):
+          // it has no src, so its content is checked instead: every address in it must be on the allowlist.
+          const doc = await frames.nth(i).getAttribute('srcdoc');
+          if (src === 'null' && doc) {
+            const urls = doc.match(/https?:\/\/[^'"`\s)<>]+/g) || [];
+            const bad = urls.filter((u) => !/^https:\/\/(www\.youtube-nocookie\.com|www\.youtube\.com\/iframe_api|w\.soundcloud\.com|api\.soundcloud\.com)/.test(u));
+            assert(!bad.length, `our player page reaches outside the allowlist: ${bad[0]}`);
+          } else assert(/^https:\/\/(www\.youtube-nocookie\.com\/embed\/|w\.soundcloud\.com\/player|open\.spotify\.com\/embed\/|embed\.music\.apple\.com\/)/.test(src) || src.startsWith(origin) || src === 'about:blank', `a frame outside the allowlist: ${src}`);
           assert((await frames.nth(i).getAttribute('sandbox')) !== null, `frame without a sandbox: ${src}`);
         }
         assert(offYoutube.length === 0, `youtube.com was asked for: ${offYoutube[0]}`);
