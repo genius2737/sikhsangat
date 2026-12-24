@@ -2,6 +2,7 @@
 // to a new phone. Without it the app works fully and progress stays on this phone.
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
 import { tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import * as Clipboard from 'expo-clipboard';
@@ -276,7 +277,12 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
   if (mode === 'start') {
     return (
       <>
-        {session ? <Card><P>{S.expired}</P></Card> : null}
+        {session ? <Card><P>{S.expired}</P></Card> : (
+          <>
+            <P style={{ marginBottom: 12 }}>{S.intro}</P>
+            {on('sync_saved_simran') ? <P style={{ marginBottom: 12 }}>{S.introSavedSimran}</P> : null}
+          </>
+        )}
         {live ? <Button title={S.newAccount} icon="person-add-outline" onPress={() => go('signup')} style={{ marginTop: 8 }} /> : <Card><P>{S.notOn}</P></Card>}
         <Button title={S.haveAccount} tone="ghost" icon="log-in-outline" onPress={() => go('signin')} style={{ marginTop: 10 }} />
         {socialButtons}
@@ -309,15 +315,11 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
 export default function Account() {
   const { ready, signedIn: inNow } = useAccount();
   const [code, setCode] = useState('');
-  const { on } = useContent();
   const S = useAccountWords();
-  const lang = useChromeLang();
   return (
     <Screen>
-      <H>{S.title}</H>
-      {lang === 'en' ? <P muted style={{ marginBottom: 4 }}>{PA.title}</P> : null}
-      <P style={{ marginBottom: 12 }}>{S.intro}</P>
-      {on('sync_saved_simran') ? <P style={{ marginBottom: 12 }}>{S.introSavedSimran}</P> : null}
+      {/* One name, in the top bar (critique L11). What this is for is said once, on the first screen (Forms). */}
+      <Stack.Screen options={{ title: S.title }} />
       {!API_URL ? <Card><P>{S.noServer}</P></Card>
         : !ready ? <ActivityIndicator />
           : code ? <CodeCard code={code} onDone={() => setCode('')} />

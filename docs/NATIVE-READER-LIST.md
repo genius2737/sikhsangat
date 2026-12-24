@@ -1945,8 +1945,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/nitnem.tsx:31 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:91 | accessibilityLabel | ${name}, ${ct(b.when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:24 | title | Simran |
-| app/account.tsx:104 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
-| app/account.tsx:133 | text | Promise |
+| app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
+| app/account.tsx:134 | text | Promise |
 | app/affirmations/index.tsx:65 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
 | app/affirmations/index.tsx:89 | detail | ${S.voice}, ${S.bgSound.toLowerCase()}, ${S.colours.toLowerCase()}, ${S.reminder.toLowerCase()} |
 | app/affirmations/list.tsx:209 | label | ${L(EDIT.lineOn)}: ${l.text} |

@@ -25,7 +25,6 @@ export const HEADER_REUSED: Words = {
 export const HEADER_NEW: Words = {
   'Sangat Saathi': { pa: 'ਸੰਗਤ ਸਾਥੀ', hi: 'संगत साथी' }, // the app's name, as in 'Ask Sangat Saathi'
   'Sangat leaderboard': { pa: 'ਸੰਗਤ ਦੀ ਅੰਕ-ਸੂਚੀ', hi: 'संगत की अंक-सूची' },
-  'My progress online': { pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ', hi: 'मेरी प्रगति ऑनलाइन' },
   'Post to Kirat': { pa: 'ਕਿਰਤ ਵਿੱਚ ਪਾਓ', hi: 'किरत में डालें' },
   'My posts': { pa: 'ਮੇਰੀਆਂ ਪੋਸਟਾਂ', hi: 'मेरी पोस्ट' },
   'Photo Gallery': { pa: 'ਫ਼ੋਟੋ ਗੈਲਰੀ', hi: 'फ़ोटो गैलरी' },
