@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LICENCE, TEXT, TIMING, TITLE, TITLE_WORDS, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
+import { LICENCE, TEXT, TIMING, TITLE, TITLE_WORDS, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, haveFromError, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
 import { CHROME_TEXT } from '../chrome/strings.ts';
 import { parseSaved, isRecording } from '../listen/logic.ts';
 
@@ -87,6 +87,9 @@ test('C3: only the recordings the server says it has are shown; an unknown answe
   assert.deepEqual(parseHave({ have: [2, 1, 2, 'x', 0, 1.5] }), [2, 1]);
   assert.deepEqual(parseHave({ have: [] }), []);
   for (const bad of [null, undefined, 'x', {}, { have: 'all' }, { error: 'Not found' }]) assert.equal(parseHave(bad), null);
+  assert.deepEqual(haveFromError({ status: 404 }), [], 'an older server does not have this answer: none here yet, not "check your connection"');
+  for (const e of [{ status: 500 }, new TypeError('offline'), null]) assert.equal(haveFromError(e), null);
+  assert.match(read('./have.ts'), /haveFromError\(e\)/);
   assert.deepEqual(onServer(tracks, [3, 1]).map((t) => t.no), [1, 3]);
   assert.deepEqual(onServer(tracks, []), []);
   assert.deepEqual(onServer(tracks, null), [], 'not known yet: nothing that may not play');

@@ -50,6 +50,10 @@ export function parseHave(raw: unknown): number[] | null {
   return Array.isArray(have) ? [...new Set(have.filter((n): n is number => Number.isInteger(n) && n > 0))] : null;
 }
 
+// An older server has no such answer (404). Asking again cannot help and the connection is not at fault, so it counts as
+// "none here yet", which offers the reading, and not as a failed ask. Null: a real failure.
+export const haveFromError = (e: unknown): number[] | null => ((e as { status?: unknown } | null)?.status === 404 ? [] : null);
+
 // Only the recordings the server has are ever shown: a row that cannot play is not a row (C3). Unknown is not "there".
 export const onServer = (tracks: Track[], have: readonly number[] | null) => (have ? tracks.filter((t) => have.includes(t.no)) : []);
 
