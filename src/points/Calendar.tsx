@@ -4,12 +4,18 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
+import { localDate } from '@/chrome/dates';
+import { dateLocale, useChromeLang } from '@/chrome/useChrome';
+import { useTextScale } from '@/display/lines';
+import { LARGE_TEXT } from '@/display/logic';
 import type { Words } from './strings';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function Calendar({ days, today, words: w }: { days: string[]; today: string; words: Words }) {
   const t = useTheme();
+  const lang = useChromeLang();
+  const big = useTextScale() >= LARGE_TEXT; // seven short names no longer fit across: their first letter
   const [back, setBack] = useState(0); // months before this one
   const done = new Set(days);
   const first = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 - back, 1));
@@ -34,7 +40,10 @@ export function Calendar({ days, today, words: w }: { days: string[]; today: str
         {arrow(w.nextMonth, 'chevron-forward', back === 0, () => setBack(back - 1))}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {w.weekdays.map((d) => <Text key={d} style={[typo('small', d), cell, { textAlign: 'center', color: t.sub }]}>{d}</Text>)}
+        {w.weekdays.map((d, i) => {
+          const head = big ? localDate(new Date(2026, 1, 2 + i), dateLocale(lang), { weekday: 'narrow' }) : d;
+          return <Text key={d} accessibilityLabel={d} style={[typo('small', head), cell, { textAlign: 'center', color: t.sub }]}>{head}</Text>;
+        })}
         {cells.map((n, i) => {
           if (n === null) return <View key={`x${i}`} style={cell} />;
           const key = `${y}-${pad(m + 1)}-${pad(n)}`, lit = done.has(key);

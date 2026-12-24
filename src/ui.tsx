@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   tileWords: { minHeight: 112, justifyContent: 'center', paddingTop: 20 },
   // Words beside an icon in a button or a chip: they wrap inside it at large text and never run past its edge (critique M61).
   words: { flexShrink: 1, textAlign: 'center' },
-  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  btn: { minHeight: 48, maxWidth: '100%', paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, maxWidth: '100%', paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   pillTarget: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center' },
   chip: { minHeight: 36, paddingHorizontal: 11, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },

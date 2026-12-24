@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
-import { Card, GURMUKHI_LINE, MIN_TOUCH, P, Screen, hasGurmukhi, type, typo, useTheme } from '@/ui';
+import { Card, MIN_TOUCH, P, Screen, type, typo, useTheme } from '@/ui';
 import { LINK_TEXT, linkKind, siteName, sourceLine } from '@/links/logic';
 import { useChrome, useSaid } from '@/chrome/useChrome';
 import Viewer from '@/links/Viewer';

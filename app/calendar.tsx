@@ -2,8 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Card, GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, showOn, type, typo, useTheme, radius } from '@/ui';
-import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import { DateTile, NextHero } from '@/calendar/Layout';
+import { useTextScale } from '@/display/lines';
+import { LARGE_TEXT } from '@/display/logic';
+import { localDate } from '@/chrome/dates';
 import { Icon } from '@/art/Icon';
 import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents, useNow } from '@/calendar/hooks';
@@ -96,6 +99,7 @@ function CalendarScreen() {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
+  const k = useTextScale(), big = k >= LARGE_TEXT, seat = Math.max(34, Math.round(25 * k)); // the round seat of a day grows with its number
   const all = useEvents();
   const { on } = useContent();
   const nsOn = on('calendar_nanakshahi'); // feat_calendar_nanakshahi
@@ -171,14 +175,15 @@ function CalendarScreen() {
   const grid = (<>
         <View style={{ flexDirection: 'row' }}>
           {WEEKDAYS.map((d, i) => {
-            const head = lang === 'en' ? d : ct(WEEKDAY_SHORT[i]);
+            // At large text seven short names do not fit beside each other (61 px in a 47 px column): the first letter, as in English.
+            const head = lang === 'en' ? d : big ? localDate(new Date(2026, 1, 1 + i), dateLocale(lang), { weekday: 'narrow' }) : ct(WEEKDAY_SHORT[i]);
             return <Text key={i} accessibilityLabel={ct(WEEKDAY_NAMES[i])} numberOfLines={1} style={[typo('label', head), { flex: 1, textAlign: 'center', color: t.sub, paddingVertical: 6 }]}>{head}</Text>;
           })}
         </View>
         {weeks.map((week, w) => (
           <View key={w} style={{ flexDirection: 'row' }}>
             {week.map((day, i) => {
-              if (!day) return <View key={i} style={{ flex: 1, height: 48 }} />;
+              if (!day) return <View key={i} style={{ flex: 1, minHeight: 48 }} />;
               const evs = byDay.get(day) ?? [];
               const today = isThisMonth && day === now.getDate();
               const sel = selected === day;
@@ -186,8 +191,8 @@ function CalendarScreen() {
               const label = [formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' }, lang), today ? ct('Today') : '', ...(evs.length ? evs.map((e) => eventTitle(e, lang)) : [ct('No events')])].filter(Boolean).join(', ');
               return (
                 <Pressable key={i} onPress={() => setSelected(sel ? null : day)} disabled={!evs.length} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: sel, disabled: !evs.length }} {...pressedState(sel)}
-                  style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-                  <View style={{ width: 34, height: 34, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.primary : 'transparent', borderWidth: today && !sel ? 2 : 0, borderColor: todayRing }}>
+                  style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: '100%', maxWidth: seat, height: seat, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.primary : 'transparent', borderWidth: today && !sel ? 2 : 0, borderColor: todayRing }}>
                     <Text style={[evs.length ? type.bodyStrong : type.body, { color: sel ? t.onPrimary : t.ink }]}>{day}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', gap: 2, height: 6, marginTop: 1 }}>
