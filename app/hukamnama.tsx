@@ -50,6 +50,7 @@ function Hukamnama() {
   // The same resolver as Today's Hukamnama, so both screens show the same shabad, date and time; a saved one comes from its own copy.
   // The copy on the phone opens at once (loadCurrent); when another day's then comes from the network, the page opens again on it.
   const [again, setAgain] = useState(0);
+  const fresh = useRef<Current | null>(null); // that answer itself, so the page opened again shows it without asking a second time
   const load = useCallback(async (): Promise<Verse[]> => {
     let verses: Verse[];
     if (savedDate) {
@@ -57,7 +58,9 @@ function Hukamnama() {
       setKept(s);
       verses = s.verses;
     } else {
-      const c = await loadCurrent(serverOn, (f) => { if (f.day.date !== c.day.date) setAgain((n) => n + 1); else setNow(f); });
+      const came = fresh.current;
+      fresh.current = null;
+      const c: Current = came ?? await loadCurrent(serverOn, (f) => { if (f.day.date !== c.day.date) { fresh.current = f; setAgain((n) => n + 1); } setNow(f); });
       setNow(c);
       verses = c.verses ?? c.day.lines.map((l) => ({ id: String(l.id), gurmukhi: l.gurmukhi, english: l.english, translit: l.translit, punjabi: l.punjabi, hindi: l.hindi, hindiTranslit: l.translitHi, ang: l.ang ?? undefined }));
     }
