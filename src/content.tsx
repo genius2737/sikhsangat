@@ -80,6 +80,7 @@ const DEFAULT_CONFIG: Config = {
   feat_sing_turns: 'on', // Sing after the ragi in kirtan karaoke: the ragi sings a line, the app pauses, you sing it back
   feat_sing_slow: 'on', // Practice speed in kirtan karaoke: 75% or 90% with the pitch kept (takes are recorded at normal speed)
   feat_sing_backing: 'on', // Music only in Sing Kirtan: the backing track without the ragi's voice (needs the PC's singbacking files)
+  feat_local_library: 'on', // The owner's private local library (Settings > Owner): his own recordings by ragi, played after he signs in with the dashboard password
   feat_sing_log: 'on', // Practice log in kirtan karaoke: your tune-guide and turns sessions, kept on this phone only
   feat_resume_listening: 'on', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',

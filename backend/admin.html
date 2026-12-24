@@ -548,6 +548,7 @@
     <button class="item" id="navPothi"><span class="dot none" id="pothiDot"></span><span class="lbl">Kirtan Pothi tracks</span></button>
     <button class="item" id="navKirtanLib"><span class="dot none" id="klDot"></span><span class="lbl">Kirtan library</span><span class="count" id="klNavCount">·</span></button>
     <button class="item" id="navAvLocal"><span class="lbl">Amritvela (local files)</span></button>
+    <button class="item" id="navLocalLib"><span class="lbl">My private library</span><span class="count" id="llNavCount">·</span></button>
     <button class="item" id="navAmritvela"><span class="dot none" id="avDot"></span><span class="lbl">Amritvela (YouTube)</span></button>
     <button class="item" id="navPreviews"><span class="lbl">App screens (Preview)</span></button>
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
@@ -1056,7 +1057,7 @@ const MENU_GROUPS = [
   ['App structure', ['navTree', 'navParity']],
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound', 'navHShabads']],
-  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'navBaniGaps', 'tv_lists', 'navTvCodes']],
+  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'navLocalLib', 'radio', 'bani_audio', 'navBaniGaps', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navKirat', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
@@ -1108,7 +1109,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   pageSeq++;
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_kirat' && a.id === 'navKirat') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound') || (k === '_hshabads' && a.id === 'navHShabads') || (k === '_banigaps' && a.id === 'navBaniGaps');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_locallib' && a.id === 'navLocalLib') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_kirat' && a.id === 'navKirat') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound') || (k === '_hshabads' && a.id === 'navHShabads') || (k === '_banigaps' && a.id === 'navBaniGaps');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -1498,6 +1499,32 @@ async function showAvLocal() {
     $$('#main [data-avun]').forEach((b) => b.onclick = () => send(+b.dataset.avun, { action: 'unapprove' }, 'Approval removed'));
   };
   render();
+}
+
+// My private library (feat_local_library, backend/locallibrary.js): the owner's own recordings from his PC, by ragi. Private: the
+// list and the audio are answered only with this signed-in session's token, so a recording plays here and nowhere public.
+async function showLocalLib() {
+  current = '_locallib'; mark('_locallib');
+  let data;
+  try { data = await api('GET', '/admin/local-library'); } catch (e) { $('#main').innerHTML = '<div class="card section"><p role="alert">' + esc(e.message) + '</p></div>'; return; }
+  $('#llNavCount').textContent = Number(data.total).toLocaleString();
+  const mb = (n) => (n ? (n / 1048576).toFixed(1) + ' MB' : '');
+  $('#main').innerHTML = `<div class="bar"><div><h1>My private library</h1><div class="sub">Your own kirtan and shabad recordings, by ragi. Only you can see and play them: they are read from your PC's folder when you press Play, and are never public.</div></div></div>
+    <div class="card section"><p class="hint" id="llNow" role="status" aria-live="polite">${data.total ? `${data.total.toLocaleString()} recordings under ${data.ragis.length.toLocaleString()} names. Press Play on a recording.` : 'No recordings are listed yet. On your PC run: node scripts/scan-gurmat.mjs "&lt;music folder&gt;" "&lt;data folder&gt;"'}</p>
+      <audio id="llAudio" controls preload="none" style="width:100%" aria-label="Player for your private library"></audio></div>
+    ${data.ragis.map((g, gi) => `<details class="card section" data-llg="${gi}"><summary><b>${esc(g.name)}</b> <span class="hint">${g.count.toLocaleString()} recording${g.count === 1 ? '' : 's'}</span></summary>
+      <div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Recording</th><th scope="col">Size</th></tr></thead><tbody>
+      ${g.items.map((it) => `<tr><td style="width:1%"><button type="button" class="sm" data-llid="${esc(it.id)}" aria-label="Play ${esc(it.title)}">Play</button></td><td>${esc(it.title)}</td><td class="hint">${mb(it.bytes)}</td></tr>`).join('')}
+      </tbody></table></div></details>`).join('')}`;
+  const audio = $('#llAudio');
+  $$('#main [data-llid]').forEach((b) => b.onclick = () => {
+    const it = data.ragis.flatMap((g) => g.items).find((x) => x.id === b.dataset.llid);
+    if (!it) return;
+    // The player cannot send the Authorization header, so the audio address carries this session's token (checked by the server).
+    audio.src = it.audio + '?t=' + encodeURIComponent(token || '');
+    $('#llNow').textContent = 'Playing: ' + it.title + ' (' + it.ragi + ')';
+    audio.play().catch(() => { $('#llNow').textContent = 'Could not play ' + it.title + '. The file may have moved on your PC, or your session ended: sign in again.'; });
+  });
 }
 
 async function showAmritvela() {
@@ -4303,6 +4330,7 @@ $('#navPothi').onclick = () => go(showPothi);
 $('#navKirtanLib').onclick = () => go(showKirtanLib);
 $('#navAmritvela').onclick = () => go(showAmritvela);
 $('#navAvLocal').onclick = () => go(showAvLocal);
+$('#navLocalLib').onclick = () => go(showLocalLib);
 $('#navPreviews').onclick = () => go(showPreviews);
 $('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);

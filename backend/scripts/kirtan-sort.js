@@ -269,4 +269,4 @@ function main() {
 if (require.main === module) {
   try { main(); } catch (e) { console.error(e.message); process.exit(1); }
 }
-module.exports = { readTags, walk, targetFor, safeFolder, itemId, SKIP };
+module.exports = { readTags, walk, targetFor, safeFolder, itemId, SKIP, libraryEntries };
