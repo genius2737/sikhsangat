@@ -59,6 +59,14 @@ Singh, Bhai Dalbir Singh, Bhai Harjinder Singh Srinagar, Chardikala Jatha, and f
 and its own track record matched. Tav-Prasad Savaiye has none: `src/paath/audio.test.mjs` requires bani 6 to stay empty.
 See [nitnem-ragis.md](nitnem-ragis.md), which also covers the owner's own Nitnem recordings.
 
+## By ragi or reciter (24 Dec 2026)
+
+A bani a ragi sings is often filed with his kirtan (Bhai Ravinder Singh's Japji Sahib, Chaupai Sahib, Anand Sahib, Rehras Sahib and
+Kirtan Sohila). `kirtanBani` in `backend/baniaudio.js` brings such a recording to the bani's page when its title is the bani
+and nothing else. It stays in Kirtan too. Left out on purpose, to be heard first: his "Jaap" (album Main Chaare Kunda Bhaalia).
+
+Paath audio has a "By ragi or reciter" drop-down (a name with and without its title, "Bhai", is one person); a bani's folder has one once more than 6 people read it.
+
 ## Dashboard
 
 Paath audio list: Add, Edit, Delete, reorder, a Permission filter, and on every row:
