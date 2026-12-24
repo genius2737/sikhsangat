@@ -1,5 +1,7 @@
 // Tests for src/reader/position.ts. Run: node scripts/test-reader.mjs (Node 22.6+ strips the TypeScript types).
 import assert from 'node:assert/strict';
+import { BAR_TEXT, SLOW_START_MS, readerLayout, tuckAfterScroll, waitingLong } from '../src/reader/layout.ts';
+import { cleanSettings } from '../src/settings.ts';
 import { atEnd, autoScrollStep, openAt, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
 
 let n = 0;
@@ -84,6 +86,77 @@ test('autoScrollStep stops when the whole text fits on the screen', () => {
 test('autoScrollStep keeps going while the text is still loading', () => {
   assert.deepEqual(autoScrollStep(0, 1.2, 800, 76, false), { to: 0, stop: false });
   assert.deepEqual(autoScrollStep(0, 1.2, 0, 0, true), { to: 0, stop: false }, 'not measured yet');
+});
+
+// ---------- the reader's screen (src/reader/layout.ts) ----------
+const EN = ['Auto-scroll', 'Follow along', 'Sections', 'Find', 'Text', 'Save'];
+const PA = ['ਸਕ੍ਰੋਲ', 'ਨਾਲ ਪੜ੍ਹੋ', 'ਭਾਗ', 'ਲਿਖਤ', 'ਸੰਭਾਲੋ'];
+const LONG = ['Auto-scroll', 'Follow along', 'Read aloud', 'Sections', 'Find', 'Text', 'Saved', 'Start'];
+const roomFor = (over) => ({ window: 568, area: 488, width: 390, inset: 0, labels: EN, scale: 2, player: true, playLabel: 'Listen', strip: false, open: 'none', ...over });
+// What stands under Gurbani, added up.
+const under = (l) => l.bar.height + l.playerMax + l.stripMax + l.panelMax;
+
+test('C2: at 200% text on a 390 by 568 screen Gurbani keeps at least 60% of the height, with the player and the bar', () => {
+  for (const area of [488, 504, 512]) for (const labels of [EN, PA, LONG]) for (const strip of [false, true]) for (const open of ['none', 'panel', 'player']) {
+    const l = readerLayout(roomFor({ area, labels, strip, open }));
+    assert.ok(area - under(l) >= 0.6 * 568, `${area} ${labels.length} ${strip} ${open}: ${area - under(l)} left`);
+  }
+  const l = readerLayout(roomFor({}));
+  assert.equal(l.player, 'line', 'the player is one line');
+  assert.ok(l.bar.lines > 0 && l.bar.size <= BAR_TEXT * 1.3, 'the bar keeps its words, no larger than 1.3 times');
+});
+
+test('C2: every size of screen and text, and another recording in the mini player', () => {
+  for (const [window, area] of [[568, 488], [640, 560], [667, 603], [844, 750], [932, 830], [390, 326], [900, 836]])
+    for (const width of [320, 360, 390, 430, 768]) for (const scale of [1, 1.25, 1.5, 2, 3, 4]) for (const labels of [EN, PA, LONG]) for (const player of [true, false]) for (const strip of [false, true]) for (const open of ['none', 'panel', 'player']) {
+      const l = readerLayout({ window, area, width, inset: 0, labels, scale, player, playLabel: 'Listen', strip, open });
+      assert.ok(area - under(l) >= 0.6 * window, `${JSON.stringify({ window, width, scale, strip, open })}`);
+      if (player && open === 'none') assert.notEqual(l.player, 'none', 'a recording can always be played and paused');
+      if (open !== 'none' && !(open === 'player' && !player)) assert.ok(l.panelMax + l.playerMax >= 48, 'a panel has room for one row');
+    }
+  const floating = readerLayout(roomFor({ player: false, floating: 72 }));
+  assert.ok(488 - 72 - under(floating) >= 0.6 * 568);
+});
+
+test('the bar is one row: more buttons than fit at 48 px move sideways', () => {
+  assert.equal(readerLayout(roomFor({ width: 390 })).bar.scroll, false);
+  assert.equal(readerLayout(roomFor({ width: 320, labels: LONG })).bar.scroll, true);
+});
+
+test('with the phone keyboard up the share is of what is left', () => {
+  const l = readerLayout(roomFor({ area: 250, open: 'panel' }));
+  assert.equal(l.text, 150);
+  assert.equal(l.panelMax, 100);
+});
+
+test('H5: the bars step aside on a scroll down by hand and come back on a scroll up, at the start and at the end', () => {
+  const at = (y, more = {}) => ({ y, viewport: 360, content: 5000, controls: 130, byHand: true, ...more });
+  let k = { hidden: false, from: 0 };
+  k = tuckAfterScroll(k, at(100)); assert.equal(k.hidden, true);
+  k = tuckAfterScroll(k, at(90)); assert.equal(k.hidden, true, 'a small slip back changes nothing');
+  k = tuckAfterScroll(k, at(400)); k = tuckAfterScroll(k, at(360)); assert.equal(k.hidden, false, 'scrolled up');
+  k = tuckAfterScroll(k, at(380)); assert.equal(k.hidden, false, 'a few px down changes nothing');
+  k = tuckAfterScroll(k, at(420)); assert.equal(k.hidden, true);
+  assert.equal(tuckAfterScroll(k, at(4600)).hidden, false, 'the end');
+  assert.equal(tuckAfterScroll(k, at(10)).hidden, false, 'the start');
+  assert.equal(tuckAfterScroll({ hidden: false, from: 0 }, at(900, { byHand: false })).hidden, false, 'following a recording is not a hand');
+});
+test('H5: at the end the bars do not flicker: showing them leaves the reader still at the end', () => {
+  const down = tuckAfterScroll({ hidden: true, from: 4000 }, { y: 4440, viewport: 490, content: 5000, controls: 130, byHand: true });
+  assert.equal(down.hidden, false);
+  assert.equal(tuckAfterScroll(down, { y: 4480, viewport: 360, content: 5000, controls: 130, byHand: true }).hidden, false);
+});
+test('H5: the player starts as one line, whatever the feature switch says', () => {
+  assert.equal(cleanSettings({}).smallPlayer, true);
+  assert.equal(cleanSettings({ smallPlayer: false }).smallPlayer, false, 'a listener who keeps the whole player open keeps it');
+  assert.equal(readerLayout(roomFor({ window: 844, area: 750, scale: 1 })).player, 'line');
+});
+
+test('L1: a recording that has not started after 5 seconds asks for another tap', () => {
+  assert.equal(SLOW_START_MS, 5000);
+  assert.equal(waitingLong(1000, 5999), false);
+  assert.equal(waitingLong(1000, 6000), true);
+  assert.equal(waitingLong(0, 99999), false, 'nothing is starting');
 });
 
 console.log(`${n} tests passed`);

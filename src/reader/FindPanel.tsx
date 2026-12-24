@@ -9,14 +9,14 @@ import { FIND_MAX, findLines } from './find';
 
 // Find in this text (feat_reader_find, off by default): a panel above the reader's bar. The words stay while the
 // app is open, per text; a tap on a line closes the panel and the reader goes to that line.
-export function FindPanel({ id, verses, onPick }: { id: string; verses: Verse[]; onPick: (index: number) => void }) {
+export function FindPanel({ id, verses, max, onPick }: { id: string; verses: Verse[]; max: number; onPick: (index: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
   const { query, setQuery, q } = useScopeQuery('find:' + id);
   const found = useMemo(() => findLines(verses, q), [verses, q]);
   const count = !found.length ? ct('Not found in this text.') : found.length > FIND_MAX ? ct('Showing the first {max} of {n} lines', { max: FIND_MAX, n: found.length }) : found.length === 1 ? ct('1 line') : ct('{n} lines', { n: found.length });
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 16 }]}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 0, maxHeight: max }} contentContainerStyle={[column, { paddingHorizontal: 16, paddingVertical: 8 }]}>
       <SearchBox value={query} onChange={setQuery} placeholder={ct('Find in this text')} clearLabel={ct('Clear find')} />
       {q ? (
         <Text accessibilityLiveRegion="polite" style={[typo('small', count), { color: t.sub, marginBottom: 8 }]}>

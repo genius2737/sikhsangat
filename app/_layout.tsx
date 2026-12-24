@@ -13,6 +13,7 @@ import { useAlarmText } from '@/alarm/useAlarmText';
 import { AppProvider, useApp, useDark } from '@/store';
 import { DisplayProvider } from '@/display/DisplayProvider';
 import { useDisplay } from '@/display/context';
+import { CapText } from '@/display/Text';
 import { ContentProvider, useContent } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
@@ -222,7 +223,8 @@ function Shell() {
       </Stack>
       {/* One official player on the page (feat_inpage_play): nothing until a row's Play is pressed. */}
       <InPageSheet />
-      <MiniPlayer />
+      {/* Over a bani, an Ang or the Hukamnama its words stop growing at 1.3, so Gurbani keeps the height (src/reader/layout.ts). */}
+      <CapText max={/^\/(bani|sggs|hukamnama|sangrand|granths\/read|amritvela-routine\/read)(\/|$)/.test(path) ? 1.3 : 99}><MiniPlayer /></CapText>
       {/* Positive affirmations (feat_affirm_everywhere): faint words behind every screen; nothing while off. Never takes a tap. */}
       <Everywhere />
       {/* Background voice (feat_bg_voice): draws nothing; speaks only after the person presses Start. */}

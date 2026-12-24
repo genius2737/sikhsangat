@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isFastFail } from '@/api/retry';
 import { isNotFound, loadMessage } from '@/offline/logic';
-import { Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Icon, type IconName } from './art/Icon';
 import { EmptyOffline } from './art/objects';
@@ -18,14 +18,15 @@ import { confirmAction, tell } from './ask';
 import { useDisplay } from './display/context';
 import { FixedText } from './display/Text';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
+import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
 import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { usePaathPoints } from './points/store';
+import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
 import { atEnd, autoScrollStep, offsetFor, openAt, positionAt, type VerseBox } from './reader/position';
-import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
+import { ReaderAudioBar, useReaderAudio, useReaderPlay } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
@@ -40,6 +41,8 @@ import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane'
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { useListen } from '@/listen/PlayerProvider';
+import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/listen/placement';
+import { useScreenReader } from '@/learn/hooks';
 import { SectionsPane } from './reader/SectionsPane';
 import { FindPanel } from './reader/FindPanel';
 import { SECTION_TEXT } from './reader/sectionStrings';
@@ -136,8 +139,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // screen's own area has room for both (src/layout.ts paneBeside), a sheet that slides over it otherwise. Closed again
   // by Back, Escape, a swipe or the close button.
   const paneOn = on('path_side_pane') && !noSections;
-  const { width: winW } = useWindowDimensions();
-  const { content: area, page: frame } = useDisplay();
+  const { width: winW, height: winH, fontScale } = useWindowDimensions();
+  const { content: area, page: frame, appText } = useDisplay();
   const wide = paneBeside(area ?? (Platform.OS === 'web' ? Math.min(winW, frame) : winW));
   const [pane, setPane] = useState(false);
   const [secNow, setSecNow] = useState(0);
@@ -213,10 +216,25 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     resume.current = setTimeout(() => setFollow((n) => n + 1), USER_SCROLL_PAUSE_MS + 50);
   };
 
+  // The bar and the player step aside while the person scrolls on (tuckAfterScroll), and come back on a scroll up, a tap
+  // on the text, or the Tab key (web). Never with a screen reader on, whose user cannot see where they went.
+  const reads = useScreenReader();
+  const tuck = useRef<Tuck>({ hidden: false, from: 0 });
+  const [tucked, setTucked] = useState(false);
+  const untuck = () => { tuck.current = { hidden: false, from: y.current }; setTucked(false); };
+  const controlsH = useRef(0);
+  const touchY = useRef(0);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !tucked) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Tab') untuck(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [tucked]);
+
   // Find in this text (feat_reader_find): the panel, and the line it went to (lit until the panel opens again).
   const [finding, setFinding] = useState(false);
   const [found, setFound] = useState(-1);
-  useEffect(() => { setFinding(false); setFound(-1); }, [id]);
+  useEffect(() => { setFinding(false); setFound(-1); untuck(); }, [id]);
   // Back (Android) and Escape (web) close the Find panel first, as they close the reading options: before, Back left the
   // reader (or the Guru Granth Sahib Ang) with the panel still open.
   useEffect(() => {
@@ -457,12 +475,53 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
 
   const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 
+  // How the screen is shared (src/reader/layout.ts): Gurbani keeps at least 60% of the height, at every text size.
+  const [room, setRoom] = useState({ w: 0, h: 0 }); // the reader's own area, once measured
+  const [playerOpen, setPlayerOpen] = useState(on('reader_small_player') && !s.smallPlayer); // the player starts as one line
+  const openPlayer = (open: boolean) => { setPlayerOpen(open); if (on('reader_small_player')) setSetting('smallPlayer', !open); };
+  const ctl = useReaderPlay(audio, () => { userAt.current = 0; setAuto(false); setFollowing(false); });
+  const mini = useMiniPlayerPlacement();
+  // Another recording's floating mini player stands under the reader's bar, not over it.
+  const floating = mini.visible ? insets.bottom + MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : 0;
+  const inset = floating ? 0 : insets.bottom;
+  const scale = appText * (fontScale || 1);
+
   const followLabel = fa.running ? tr('pause', fa.lang) : fa.started ? tr('resume', fa.lang) : tr('follow', fa.lang);
+
+  // The bar's buttons in order. Drawn below; the layout needs their words first, to keep them on one row.
+  const buttons: BarItem[] = [
+    { icon: auto ? 'pause' : 'play', label: auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang)), active: auto, onPress: () => { if (!auto) setFollowing(false); setAuto(!auto); } },
+    ...(fa.enabled && fa.mode !== 'wordsync' ? [{ icon: fa.running ? 'pause' : 'footsteps-outline', label: followLabel, active: fa.running, onPress: () => { setFollowAsked(true); fa.toggle(); } } as BarItem] : []),
+    ...(along ? [{ icon: following ? 'pause' : 'footsteps-outline', label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } } as BarItem] : []),
+    ...(vp.available ? [{ icon: 'mic', label: VOICE_TEXT[lang].button, active: voiceOpen || vp.listening, expanded: voiceOpen, onPress: () => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); } } as BarItem] : []),
+    ...(hasPane ? [{ icon: 'list', label: SECTION_TEXT[lang].button, name: SECTION_TEXT[lang].title, active: pane, expanded: pane, onPress: () => setPane(!pane) } as BarItem] : []),
+    ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: 'Find in this text', active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
+    { icon: 'text', label: text?.options ?? tr('barText', fa.lang), name: text?.optionsLabel ?? tr('barOptions', lang), active: options, expanded: options, onPress: () => { setFinding(false); setOptions(!options); } },
+    { icon: saved ? 'heart' : 'heart-outline', label: saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang)), active: saved, onPress: () => save({ key: saveKey ?? id, title: '' }) },
+  ];
+  const wordNote = fa.enabled && fa.mode === 'wordsync';
+  const strip = (followAsked && fa.enabled && !wordNote) || (vp.available && voiceOpen) || (!!along && hl >= 0);
+  const panelOpen = options || (finding && !!verses);
+  const lay = readerLayout({
+    window: winH, area: room.h || Math.max(0, winH - 64), width: Math.min(room.w || winW, COLUMN.maxWidth), inset,
+    labels: buttons.map((b) => b.label), scale, player: !!audio.track, playLabel: ct('Listen'), strip,
+    floating,
+    open: panelOpen ? 'panel' : playerOpen ? 'player' : 'none',
+  });
+  // The panels: Text and Find. On a short screen a panel takes the bar's place, so it has its own Close.
+  const closePanel = lay.bar.show ? null : (
+    <Pressable onPress={() => { setOptions(false); setFinding(false); }} accessibilityRole="button" accessibilityLabel={ct('Close')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="close" size={22} color={t.ink} />
+    </Pressable>
+  );
+  controlsH.current = lay.bar.height + lay.playerMax + lay.stripMax;
+  const away = tucked && !reads && !panelOpen && !auto; // auto-scroll keeps its Stop in sight
+  const panelBox = { flexDirection: 'row' as const, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg };
 
   return (
     <View style={{ flex: 1, flexDirection: sideColumn ? 'row' : 'column', backgroundColor: t.reader }}>
       {sideColumn ? <View style={{ width: 300 }}>{sectionsPane}</View> : null}
-      <View style={{ flex: 1, minWidth: 0 }}>
+      <View style={{ flex: 1, minWidth: 0, paddingBottom: floating }} onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setRoom((r) => (r.w === width && r.h === height ? r : { w: width, h: height })); }}>
       {err ? (
         <StateNote kind="error" art={missing ? undefined : EmptyOffline} body={err} action={missing ? L.back : L.retry} onAction={missing ? goBack : () => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
@@ -473,7 +532,15 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
         scrollEventThrottle={100}
         onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
         onContentSizeChange={(_, h) => { view.current.content = h; apply(); }}
-        onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
+        onTouchStart={() => { touchY.current = y.current; }}
+        onTouchEnd={() => { if (tucked && Math.abs(y.current - touchY.current) < 4) untuck(); }}
+        onScroll={(e) => {
+          y.current = e.nativeEvent.contentOffset.y;
+          const hand = Date.now() > ownUntil.current;
+          if (hand) byHand();
+          tuck.current = tuckAfterScroll(tuck.current, { y: y.current, viewport: e.nativeEvent.layoutMeasurement.height, content: e.nativeEvent.contentSize.height, controls: controlsH.current, byHand: hand && !reads });
+          if (tuck.current.hidden !== tucked) setTucked(tuck.current.hidden);
+          if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
         onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); byHand(); }}
         onScrollEndDrag={() => persist()}
         onMomentumScrollEnd={() => persist()}
@@ -532,8 +599,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           <Text style={[typo('label', ct('Verse copied')), { color: t.onNavy }]}>{ct('Verse copied')}</Text>
         </View>
       ) : null}
-      {followAsked || fa.mode === 'wordsync' ? <FollowBar fa={fa} /> : null}
-      <ReaderAudioBar audio={audio} onPlay={() => { userAt.current = 0; setAuto(false); setFollowing(false); }} />
+      {!away && wordNote && lay.spare >= 40 ? <FollowBar fa={fa} /> : null}
+      {!away && strip && lay.stripMax > 0 ? (
+      <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: lay.stripMax }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+      {followAsked && !wordNote ? <FollowBar fa={fa} /> : null}
       {vp.available && voiceOpen ? <VoiceBar vp={vp} /> : null}
       {along && hl >= 0 ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
@@ -544,8 +613,12 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           </ScrollRow>
         </View>
       ) : null}
+      </ScrollView>
+      ) : null}
+      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={audio} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} /> : null}
       {options ? (
-        <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[COLUMN, { padding: 16, gap: 12 }]}>
+        <View style={panelBox}>
+        <ScrollView style={{ flex: 1, maxHeight: lay.panelMax }} contentContainerStyle={[COLUMN, { paddingHorizontal: 16, paddingVertical: 12, gap: 12 }]}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Pill label="A−" accessibilityLabel={ct('Smaller text, now {n}', { n: s.fontSize })} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
             <Pill label="A+" accessibilityLabel={ct('Larger text, now {n}', { n: s.fontSize })} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
@@ -570,24 +643,18 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           </View>
           {panel}
         </ScrollView>
-      ) : null}
-      {finding && verses ? <FindPanel id={id} verses={verses} onPick={goToLine} /> : null}
-      <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(insets.bottom, 6) }}>
-        <View style={[COLUMN, { flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
-          <BarButton icon={auto ? 'pause' : 'play'} label={auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang))} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
-          {fa.enabled && fa.mode !== 'wordsync' ? <BarButton icon={fa.running ? 'pause' : 'footsteps-outline'} label={followLabel} active={fa.running} onPress={() => { setFollowAsked(true); fa.toggle(); }} /> : null}
-          {along ? (
-            <BarButton icon={following ? 'pause' : 'footsteps-outline'} label={following ? along.stop : along.start} active={hl >= 0}
-              onPress={() => (following ? setFollowing(false) : startFollow())}
-              onLongPress={() => { setFollowing(false); setHl(-1); }} />
-          ) : null}
-          {vp.available ? <BarButton icon="mic" label={VOICE_TEXT[lang].button} active={voiceOpen || vp.listening} expanded={voiceOpen} onPress={() => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); }} /> : null}
-          {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
-          {on('reader_find') && verses?.length ? <BarButton icon="search" label={ct('Find')} name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
-          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
-          <BarButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: saveKey ?? id, title: '' })} />
+        {closePanel}
         </View>
-      </View>
+      ) : null}
+      {finding && verses ? <View style={panelBox}><View style={{ flex: 1 }}><FindPanel id={id} verses={verses} max={lay.panelMax} onPick={goToLine} /></View>{closePanel}</View> : null}
+      {lay.bar.show && !away ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(inset, 6), paddingTop: 6 }}>
+          <BarRow bar={lay.bar}>
+            {lay.player === 'button' ? <BarButton bar={lay.bar} icon={ctl.icon} label={ct('Listen')} name={ctl.label} busy={ctl.busy} active={ctl.on} onPress={ctl.press} onLongPress={() => openPlayer(true)} /> : null}
+            {buttons.map((b, k) => <BarButton key={k} bar={lay.bar} {...b} />)}
+          </BarRow>
+        </View>
+      ) : null}
       </View>
       {on('keep_awake') && s.keepAwake ? <AwakeWhileFocused /> : null}
       {hasPane && pane && !wide ? <PaneSheet still={still} closeLabel={SECTION_TEXT[lang].close} onClose={() => setPane(false)}>{sectionsPane}</PaneSheet> : null}
@@ -676,21 +743,31 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   );
 });
 
-function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }: { icon: IconName; label: string; name?: string; active: boolean; expanded?: boolean; onPress: () => void; onLongPress?: () => void }) {
+type BarItem = { icon: IconName; label: string; name?: string; active: boolean; expanded?: boolean; onPress: () => void; onLongPress?: () => void };
+
+// The bar is one row, never two: with more buttons than fit at 48 px it moves sideways.
+function BarRow({ bar, children }: { bar: ReaderLayout['bar']; children: React.ReactNode }) {
+  return bar.scroll
+    ? <ScrollRow contentContainerStyle={{ gap: 4, paddingHorizontal: 8 }}>{children}</ScrollRow>
+    : <View style={[COLUMN, { flexDirection: 'row', gap: 4, paddingHorizontal: 8 }]}>{children}</View>;
+}
+
+// Its words follow the text size only as far as src/reader/layout.ts allows (bar.size); with no room for words the icon
+// stands alone and keeps its spoken name.
+function BarButton({ bar, icon, label, name, active, expanded, busy, onPress, onLongPress }: BarItem & { bar: ReaderLayout['bar']; icon: IconName | 'refresh' | 'pause' | 'play'; busy?: boolean }) {
   const t = useTheme();
   const a11y = useA11yPass();
-  const { appText } = useDisplay();
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={name ?? (a11y ? label : undefined)}
-      accessibilityState={{ selected: active, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, ...(appText > 1 ? { flexBasis: 80 * appText } : null), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+      accessibilityLabel={name ?? (a11y || !bar.lines ? label : undefined)}
+      accessibilityState={{ selected: active, expanded, busy }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
+      style={({ pressed }) => ({ ...(bar.scroll ? { width: 56 } : { flex: 1 }), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 3, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
-      <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
-      <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={2}>{label}</Text>
+      <View {...decorative(a11y)}>{busy ? <ActivityIndicator size="small" color={t.icon} /> : <Icon name={icon} size={bar.lines ? 20 : 26} color={active ? t.ink : t.icon} />}</View>
+      {bar.lines ? <Text allowFontScaling={false} style={[typo('small', label), { color: t.ink, textAlign: 'center', fontSize: bar.size, lineHeight: /[\u0900-\u097F\u0A00-\u0A7F]/.test(label) ? GURMUKHI_LINE(bar.size) : Math.ceil(bar.size * 1.43) }]} numberOfLines={bar.lines}>{label}</Text> : null}
     </Pressable>
   );
 }

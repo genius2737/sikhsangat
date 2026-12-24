@@ -116,4 +116,6 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   'Close sections': { pa: 'ਭਾਗਾਂ ਦੀ ਸੂਚੀ ਬੰਦ ਕਰੋ', hi: 'भागों की सूची बंद करें' },
   'Type at least {n} letters.': { pa: 'ਘੱਟੋ-ਘੱਟ {n} ਅੱਖਰ ਲਿਖੋ।', hi: 'कम से कम {n} अक्षर लिखें।' },
   'No lines start with those letters. Check the order of the letters.': { pa: 'ਇਨ੍ਹਾਂ ਅੱਖਰਾਂ ਨਾਲ ਕੋਈ ਪੰਗਤੀ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੀ। ਅੱਖਰਾਂ ਦਾ ਕ੍ਰਮ ਦੇਖੋ।', hi: 'इन अक्षरों से कोई पंक्ति शुरू नहीं होती। अक्षरों का क्रम देखें।' },
+  // The reader's player and bar (24 Dec 2026)
+  'Tap again to play': { pa: 'ਚਲਾਉਣ ਲਈ ਫਿਰ ਛੋਹੋ', hi: 'चलाने के लिए फिर छुएँ' },
 };
