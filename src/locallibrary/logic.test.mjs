@@ -1,0 +1,45 @@
+// Tests for the owner's private library in the app (src/locallibrary/logic.ts): the list is checked, and an audio address is built
+// only for a listed file's route, with the owner's token. Made-up names. Run: node src/locallibrary/logic.test.mjs
+import assert from 'node:assert/strict';
+import { cleanView, audioAddress, toPlayerItem, tokenOf, TEXT } from './logic.ts';
+
+const ID = 'a1b2c3d4e5f60718';
+const good = { total: 2, unknown: 'Ragi not identified', ragis: [{ name: 'Bhai Test Singh', count: 2, items: [
+  { id: ID, title: 'One', ragi: 'Bhai Test Singh', bytes: 10, audio: `/api/admin/local-library/audio/${ID}` },
+  { id: 'ffffffffffffffff', title: 'Two', ragi: 'Bhai Test Singh', bytes: 0, audio: '/api/admin/local-library/audio/ffffffffffffffff' },
+] }] };
+
+const v = cleanView(good);
+assert.equal(v.total, 2); assert.equal(v.ragis[0].items[1].title, 'Two');
+console.log('ok  : a list from the server');
+
+// Anything with another address, a bad id or no title is dropped; a ragi left with nothing is dropped.
+const bad = cleanView({ ragis: [{ name: 'X Singh', items: [
+  { id: ID, title: 'a', audio: 'https://evil.example/x.mp3' }, { id: ID, title: 'b', audio: '/api/admin/local-library/audio/0000000000000000' },
+  { id: 'nothex', title: 'c', audio: '/api/admin/local-library/audio/nothex' }, { id: ID, title: '', audio: `/api/admin/local-library/audio/${ID}` },
+  { id: ID, title: 'd', audio: `/api/admin/local-library/audio/${ID}/../../x` }, null,
+] }, { name: '', items: [good.ragis[0].items[0]] }, { name: 'Y Singh', items: 'no' }] });
+assert.equal(bad.total, 0); assert.deepEqual(bad.ragis, []);
+for (const x of [null, undefined, {}, [], 'x', { ragis: 'no' }]) assert.equal(cleanView(x), null);
+console.log('ok  : a bad list is dropped');
+
+assert.equal(audioAddress('https://example.org', `/api/admin/local-library/audio/${ID}`, 'tok.en'), `https://example.org/api/admin/local-library/audio/${ID}?t=tok.en`);
+assert.equal(audioAddress('https://example.org/', `/api/admin/local-library/audio/${ID}`, 'a b'), `https://example.org/api/admin/local-library/audio/${ID}?t=a%20b`);
+for (const [b, a, t] of [['', `/api/admin/local-library/audio/${ID}`, 'tok'], ['https://example.org', `/api/admin/local-library/audio/${ID}`, ''], ['https://example.org', '/api/admin/library', 'tok'],
+  ['https://example.org', `/api/admin/local-library/audio/${ID}?x=1`, 'tok'], ['javascript:alert(1)', `/api/admin/local-library/audio/${ID}`, 'tok'], ['https://example.org/path', `/api/admin/local-library/audio/${ID}`, 'tok']]) assert.equal(audioAddress(b, a, t), '', `${b} ${a} ${t}`);
+console.log('ok  : the audio address, only for a listed file with a token');
+
+const it = toPlayerItem(v.ragis[0].items[0], 'https://example.org', 'tok');
+assert.equal(it.key, `private:${ID}`); assert.equal(it.artist, 'Bhai Test Singh'); assert.equal(it.kind, 'kirtan');
+assert.ok(it.url.startsWith('https://example.org/api/admin/local-library/audio/')); assert.equal(it.page, '');
+assert.equal(toPlayerItem(v.ragis[0].items[0], '', 'tok').url, '', 'no server: nothing to play');
+console.log('ok  : what the player is given');
+
+const T = `${Date.now() + 1e7}.${'a'.repeat(64)}`;
+assert.equal(tokenOf({ token: T }), T);
+for (const x of [null, {}, { token: 5 }, { token: 'abc' }, { token: `1.${'a'.repeat(64)}` }]) assert.equal(tokenOf(x), '');
+console.log('ok  : the sign-in answer');
+
+for (const k of Object.keys(TEXT)) assert.ok(String(TEXT[k]).trim(), k);
+assert.ok(!/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(JSON.stringify(TEXT)), 'no emoji');
+console.log('ok  : the words');

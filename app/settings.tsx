@@ -15,6 +15,7 @@ import { reminderWords } from '@/calendar/remindStrings';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { TEXT as OWNER_TEXT } from '@/locallibrary/logic';
 import { useEverywhere, useBackgroundLines } from '@/affirmations/everywhereStore';
 import { statusOf, STATUS_TEXT } from '@/affirmations/everywhere';
 import { TEXT as AFFIRM, t3 } from '@/affirmations/everywhereText';
@@ -354,6 +355,14 @@ export default function Settings() {
           <SectionTitle title={ct('Your progress')} />
           <ListGroup>
             <ListItem icon="cloud-upload" label={ct('Save my progress online')} detail={ct('Optional. Carry your harmonium and Punjabi lessons to a new phone.')} href="/account" />
+          </ListGroup>
+        </>
+      ) : null}
+      {on('local_library') && API_URL ? (
+        <>
+          <SectionTitle title={OWNER_TEXT.section} />
+          <ListGroup>
+            <ListItem icon="musical-notes" label={OWNER_TEXT.rowTitle} detail={OWNER_TEXT.rowDetail} href="/my-library" />
           </ListGroup>
         </>
       ) : null}
