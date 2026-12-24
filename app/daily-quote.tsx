@@ -9,6 +9,7 @@ import { loadCurrent } from '@/dailyhukamnama/current';
 import { CARD_H, CARD_W, WALL_H, WALL_W, cardFileName, verseCardSvg, wallpaperSvg } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
 import { tell } from '@/ask';
+import { pageLocale } from '@/chrome/dates';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import { DEFAULT_PREFS, PREFS_KEY, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
 import { MEANING_LANGS, availableLangs, effectiveQuotePref, quoteMeaning } from '@/dailyquote/meaning';
@@ -121,8 +122,8 @@ export default function DailyQuote() {
           <Card tone="navy" style={{ padding: 20, marginTop: 16 }}>
             <Text style={[typo('title', pangti.gurmukhi), { color: t.onNavy }]} accessibilityLanguage="pa">{pangti.gurmukhi}</Text>
             {pangti.meaning ? <Text style={[typo('body', pangti.meaning), { color: t.onNavySub, marginTop: 12 }]}>{pangti.meaning}</Text> : null}
-            <Text style={[type.small, { color: t.onNavySub, marginTop: 10 }]}>
-              {[pangti.ang ? `${tr('ang', lang)} ${pangti.ang}` : null, isStale(pangti.date) ? dayLabel(pangti.date) : null].filter(Boolean).join(' · ')}
+            <Text style={[typo('small', tr('ang', lang)), { color: t.onNavySub, marginTop: 10 }]}>
+              {[pangti.ang ? `${tr('ang', lang)} ${pangti.ang}` : null, isStale(pangti.date) ? dayLabel(pangti.date, pageLocale(lang)) : null].filter(Boolean).join(' · ')}
             </Text>
             {/* An earlier day is never passed off as today's: it says so, and why when the phone is offline. */}
             {isStale(pangti.date) ? <Text style={[typo('small', tr(fromCache ? 'offline' : 'older', lang)), { color: t.onNavySub, marginTop: 6 }]} accessibilityLiveRegion="polite">{tr(fromCache ? 'offline' : 'older', lang)}</Text> : null}

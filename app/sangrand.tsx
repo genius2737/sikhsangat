@@ -5,6 +5,7 @@ import { Reader } from '@/Reader';
 import { getBani } from '@/api/banidb';
 import { Button, column, GText, Screen, type, typo, useTheme } from '@/ui';
 import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
+import { dateIn } from '@/chrome/dates';
 import { ArchCrown } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -26,7 +27,6 @@ const SANGRAND_TEXT = {
   pause: 'Pause',
   failed: 'The audio is not playing right now. The reading is below.',
 };
-const longDate = (y: number, m: number, d: number, locale?: string) => new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function Sangrand() {
   const t = useTheme();
@@ -45,7 +45,7 @@ export default function Sangrand() {
   // calendar, as on the Hukamnama card that opens this screen ("Poh (Nanakshahi)"), since the Bikrami month starts later.
   const centre = { textAlign: 'center' } as const;
   const name = monthLabel(now.month, 'nanakshahi', ct, words);
-  const headline = now.isToday ? ct('Today is the Sangrand of {name}', { name }) : ct('{name} began on {date}', { name, date: longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d, dateLocale(words)) });
+  const headline = now.isToday ? ct('Today is the Sangrand of {name}', { name }) : ct('{name} began on {date}', { name, date: dateIn(now.sangrand, dateLocale(words), { year: true }) });
   const dates = sangrandDates(now, ct, dateLocale(words));
   const source = ct('Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.');
   const header = (

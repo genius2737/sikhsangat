@@ -10,7 +10,7 @@ import * as A from './astro.ts';
 import { EVENTS, generate } from '../../scripts/calendar/rules.mjs';
 import { LUNAR_DAYS, MONTHLY as JANTRI, SGPC_DAYS, WHOLE_YEARS } from '../../scripts/calendar/jantri.mjs';
 import { parseDate, toEvents } from './logic.ts';
-import { CALENDAR_LABEL, MONTH_LABEL, calendarLine, inOrder, monthLabel, sangrandDates, sangrandNow } from '../review/sangrand.ts';
+import { CALENDAR_LABEL, MONTHS_HINDI, MONTH_LABEL, calendarLine, inOrder, monthLabel, sangrandDates, sangrandNow } from '../review/sangrand.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -174,11 +174,16 @@ test('a date names both calendars called Nanakshahi, on every screen (H8)', () =
   assert.equal(at('2027-03-15'), 'Nanakshahi (2003): 2 Chet 559 · SGPC jantri (Bikrami): 1 Chet 559');
   assert.equal(at('2027-01-14'), 'Nanakshahi (2003): 2 Magh 558 · SGPC jantri (Bikrami): 1 Magh 558');
   assert.match(sangrandDates(sangrandNow(new Date('2026-12-24T12:00:00')), undefined, 'en-GB'), /^Nanakshahi \(2003\): 14 December · SGPC jantri \(Bikrami\): 16 December$/);
+  // A Punjabi or Hindi page has no English month in the line (M4).
+  const words = { pa: 'ਜੰਤਰੀ', hi: 'जंत्री' };
+  for (const l of ['pa', 'hi']) assert.doesNotMatch(calendarLine(new Date('2026-12-24T12:00:00'), (en, v) => (en.includes('SGPC') ? words[l] : '') + v.date, l), /[A-Za-z]/, l);
+  assert.equal(monthLabel(9, 'nanakshahi', undefined, 'hi'), 'पोह (Nanakshahi)'); assert.equal(MONTHS_HINDI.length, 12);
+  assert.doesNotMatch(sangrandDates(sangrandNow(new Date('2026-12-24T12:00:00')), (_, v) => v.date, 'pa-IN'), /[A-Za-z]/);
   assert.equal(inOrder('a', 'b', 'sgpc'), 'b · a', 'the order is one word, for the owner and a granthi');
   const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
   for (const k of Object.values(CALENDAR_LABEL)) assert.ok(src('src/chrome/strings.ts').includes(`'${k}': { pa:`), k);
   for (const f of ['app/(tabs)/index.tsx', 'src/easy/EasyHome.tsx', 'app/hukamnama.tsx', 'app/daily-hukamnama.tsx', 'app/calendar.tsx']) {
-    assert.match(src(f), /calendarLine\([^\n]*ct/, `${f} says the date in the screen's own words`);
+    assert.match(src(f), /calendarLine\([^\n]*(ct|pageWords)/, `${f} says the date in the screen's own words`);
     assert.doesNotMatch(src(f), /['"`>]Nanakshahi \$?\{/, f);
   }
 });

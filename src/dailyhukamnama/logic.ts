@@ -8,6 +8,7 @@
 
 import { isHukamHeading } from '../names/logic.ts';
 import { networkOrSaved } from '../offline/load.ts';
+import { dateIn, type Parts } from '../chrome/dates.ts';
 
 export type Lang = 'pa' | 'en' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];
@@ -156,10 +157,10 @@ export function aidsFor(l: HukamLine, lang: Lang): { translit: string; meaning: 
   };
 }
 
-// "Wednesday, 25 November 2026" from 'YYYY-MM-DD', read as a calendar date (not shifted by the phone's time zone).
-export function dayLabel(date: string, locale?: string): string {
+// "Wednesday, 25 November 2026" from 'YYYY-MM-DD', in the locale's language (src/chrome/dates.ts); `parts` for less of it.
+export function dayLabel(date: string, locale?: string, parts: Parts = { weekday: true, year: true }): string {
   const [y, m, d] = date.split('-').map(Number);
-  try { return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+  try { return dateIn({ y, m, d }, locale, parts); }
   catch { return date; }
 }
 // The date in India now (the Hukamnama changes at Amritvela in Amritsar, not at the phone's midnight).

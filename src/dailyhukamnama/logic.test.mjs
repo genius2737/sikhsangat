@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import {
   LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId,
 } from './logic.ts';
+import { pageLocale } from '../chrome/dates.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
 import { lineStarts, roughLine } from '../library/roughFollow.ts';
 
@@ -215,6 +216,18 @@ test('dates: the India date, and labels that do not shift with the phone time zo
   assert.equal(indiaDate(new Date('2026-11-24T18:29:00Z')), '2026-11-24');
   assert.equal(indiaDate(new Date('2026-11-24T18:30:00Z')), '2026-11-25');
   assert.match(dayLabel('2026-11-25', 'en-GB'), /25 November 2026/);
+  // M4: a Punjabi or Hindi page writes its dates in its own language, on any phone or browser.
+  assert.equal(dayLabel('2026-12-24', 'pa-IN'), 'ਵੀਰਵਾਰ, 24 ਦਸੰਬਰ 2026'); assert.equal(dayLabel('2026-12-24', 'hi-IN'), 'गुरुवार, 24 दिसंबर 2026');
+  assert.equal(dayLabel('2026-12-05', 'pa-IN', { year: true }), '5 ਦਸੰਬਰ 2026');
+  for (let i = 0; i < 366; i++) {
+    const d = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    for (const l of ['pa-IN', 'hi-IN']) assert.doesNotMatch(dayLabel(d, l), /[A-Za-z]|undefined/, `${d} ${l}`);
+  }
+  assert.equal(pageLocale('pa', 'en-US'), 'pa-IN'); assert.equal(pageLocale('en', 'en-US'), undefined); assert.equal(pageLocale('en', 'pa-IN'), 'en-IN', 'an English page on a Punjabi phone');
+  for (const f of ['daily-hukamnama', 'hukamnama', 'daily-quote']) {
+    const page = read(`../../app/${f}.tsx`);
+    assert.doesNotMatch(page, /dayLabel\([^,()]+\)/, `${f}: every date is given the page's locale`); assert.match(page, /pageLocale\(lang\)/);
+  }
 });
 
 test('labels exist in all three languages, and the saved language is checked', () => {

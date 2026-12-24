@@ -32,7 +32,9 @@ import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { dropSaved, hukamKey, justUnsaved, keepSaved, snapshotOfDay } from '@/favourites/savedHukam';
-import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useChrome } from '@/chrome/useChrome';
+import { chromeText } from '@/chrome/strings';
+import { pageLocale } from '@/chrome/dates';
 import { setHukamReminder } from '@/notifications';
 import { isDeadHere } from '@/links/useWebDead';
 
@@ -86,7 +88,6 @@ function useFollow(day: HukamDay | null) {
 export default function DailyHukamnama() {
   const t = useTheme();
   const ct = useChrome();
-  const words = useChromeLang();
   const { on } = useContent();
   const enabled = on('daily_hukamnama');
   const polish = usePolish();
@@ -228,6 +229,9 @@ export default function DailyHukamnama() {
     return { fontSize: (s.fontSize ?? 16) * k, ...spaced((s.lineHeight ?? 25) * k) };
   };
 
+  // Dates in the page's own language (its chips), not the app's or the phone's.
+  const locale = pageLocale(lang);
+  const pageWords = (en: string, v?: Record<string, string | number>) => chromeText(lang, en, v);
   const title = tr('title', lang);
   if (!enabled) return <Screen style={column}><Stack.Screen options={{ title }} /><P style={{ textAlign: 'center' }}>{tr('off', lang)}</P></Screen>;
 
@@ -272,8 +276,8 @@ export default function DailyHukamnama() {
         <>
           {/* The head of the page: the arch, the date, where it was taken, then the two recordings. */}
           <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date)}</Text>
-          {note(calendarLine(new Date(day.date + 'T12:00:00'), ct, words))}
+          <Text accessibilityRole="header" style={[typo('title', dayLabel(day.date, locale)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date, locale)}</Text>
+          {note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang))}
           {note(tr('place', lang))}
           <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>
             {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}
@@ -284,7 +288,7 @@ export default function DailyHukamnama() {
             {kathaReady ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={tr('kathaAudioLabel', lang, { label: playLabel('katha') })} /> : null}
             {/* Saving again (Saved) unsaves it, or opens the folder sheet with Remove while Favourites folders are on. */}
             <Button title={barTr(isSaved ? 'barSaved' : 'barSave', lang)} tone="ghost" icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => saveItem({ key: saveKey, title: '' })}
-              accessibilityLabel={tr('saveLabel', lang, { label: barTr(isSaved ? 'barSaved' : 'barSave', lang), date: dayLabel(day.date) })} />
+              accessibilityLabel={tr('saveLabel', lang, { label: barTr(isSaved ? 'barSaved' : 'barSave', lang), date: dayLabel(day.date, locale) })} />
           </View>
           {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? note(tr('loadingAudio', lang)) : null}
           {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
@@ -363,8 +367,8 @@ export default function DailyHukamnama() {
           {!isToday || want !== 'today' ? <View style={{ alignSelf: 'flex-start' }}><Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => router.setParams({ date: '' })} /></View> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
             {archive.map((x) => (
-              <Pill key={x.date} label={`${x.date}${x.ang ? ' · ' + x.ang : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
-                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date)}${x.ang ? `, ${tr('angLabel', lang, { n: x.ang })}` : ''}`} />
+              <Pill key={x.date} label={`${dayLabel(x.date, locale, { year: true })}${x.ang ? ` · ${tr('angLabel', lang, { n: x.ang })}` : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
+                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date, locale)}${x.ang ? `, ${tr('angLabel', lang, { n: x.ang })}` : ''}`} />
             ))}
           </View>
         </View>

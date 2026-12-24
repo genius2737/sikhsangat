@@ -5,6 +5,7 @@
 // grid does).
 import { addDays, buildDays, ymdKey, type Ymd } from '../calendar/astro.ts';
 import { nanakshahi } from '../calendar/nanakshahi.ts';
+import { dateIn } from '../chrome/dates.ts';
 import { MONTHS, MONTHS_GURMUKHI } from './logic.ts';
 
 // `ct` is the screen's translator (src/chrome), plain English without one.
@@ -30,10 +31,13 @@ export const MONTH_LABEL: Record<MonthCalendar, string> = { nanakshahi: '{month}
 // docs/NATIVE-CHECK-217.csv has them for the app's Punjabi words too).
 const MONTH_LABEL_GURMUKHI: Record<MonthCalendar, string> = { nanakshahi: '{month} (ਨਾਨਕਸ਼ਾਹੀ)', bikrami: '{month} (ਬਿਕ੍ਰਮੀ)', lunar: '{month} (ਚੰਦਰ ਮਹੀਨਾ)' };
 
-// month: 0 (Chet) to 11 (Phagun). adhik: the extra lunar month ("Adhik Jeth"). In Punjabi the month is the Gurmukhi name.
+// month: 0 (Chet) to 11 (Phagun). adhik: the extra lunar month ("Adhik Jeth"). In Punjabi the month is the Gurmukhi name, in Hindi the Devanagari one.
+// DRAFTS, native check needed (24 Dec 2026): the twelve months in Devanagari, for a page in Hindi.
+export const MONTHS_HINDI = ['चेत', 'वैसाख', 'जेठ', 'हाड़', 'सावन', 'भादों', 'अस्सू', 'कत्तक', 'मग्घर', 'पोह', 'माघ', 'फग्गण'] as const;
+const monthIn = (month: number, lang: string) => (lang === 'pa' ? MONTHS_GURMUKHI : lang === 'hi' ? MONTHS_HINDI : MONTHS)[month];
+const ADHIK: Record<string, string> = { pa: 'ਅਧਿਕ ', hi: 'अधिक ' };
 export function monthLabel(month: number, cal: MonthCalendar, ct: Words = english, lang = 'en', adhik = false): string {
-  const pa = lang === 'pa';
-  const name = `${adhik ? (pa ? 'ਅਧਿਕ ' : 'Adhik ') : ''}${pa ? MONTHS_GURMUKHI[month] : MONTHS[month]}`;
+  const name = `${adhik ? ADHIK[lang] ?? 'Adhik ' : ''}${monthIn(month, lang)}`;
   return ct(MONTH_LABEL[cal], { month: name });
 }
 // The Gurmukhi form, whatever the app language (for a row's Gurmukhi title).
@@ -68,14 +72,14 @@ export const FIRST: keyof typeof CALENDAR_LABEL = 'nanakshahi2003';
 export const inOrder = (a2003: string, sgpc: string, first: keyof typeof CALENDAR_LABEL = FIRST) => (first === 'sgpc' ? [sgpc, a2003] : [a2003, sgpc]).join(' · ');
 
 // "Nanakshahi (2003): 11 Poh 558 · SGPC jantri (Bikrami): 9 Poh 558": the line every screen puts beside a date. In Punjabi
-// the month names are the Gurmukhi ones already in the app; `ct` is the screen's translator (src/chrome), English without one.
+// the month names are the Gurmukhi ones already in the app, in Hindi the Devanagari ones; `ct` is the screen's translator (src/chrome), English without one.
 export function calendarLine(date: Date = new Date(), ct: Words = english, lang = 'en'): string {
-  const s = sangrandNow(date), pa = lang === 'pa';
-  const day = (d: number, month: number, year: number) => ({ date: `${d} ${pa ? MONTHS_GURMUKHI[month] : MONTHS[month]} ${year}` });
+  const s = sangrandNow(date);
+  const day = (d: number, month: number, year: number) => ({ date: `${d} ${monthIn(month, lang)} ${year}` });
   return inOrder(ct(CALENDAR_LABEL.nanakshahi2003, day(s.day, s.month, s.year)), ct(CALENDAR_LABEL.sgpc, day(s.bikrami.day, s.bikrami.month, s.bikrami.year)));
 }
 
-const dayMonth = (d: Ymd, locale?: string) => new Date(d.y, d.m - 1, d.d).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+const dayMonth = (d: Ymd, locale?: string) => dateIn(d, locale);
 // Under a Sangrand title: which calendar the day is from, and the other one.
 export const sangrandDates = (s: SangrandNow, ct: Words = english, locale?: string) =>
   inOrder(ct(CALENDAR_LABEL.nanakshahi2003, { date: dayMonth(s.sangrand, locale) }), ct(CALENDAR_LABEL.sgpc, { date: dayMonth(s.bikrami.sangrand, locale) }));
