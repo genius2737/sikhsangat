@@ -143,7 +143,7 @@ export default function NewsScreen() {
           ))}
           <Text accessibilityRole="header" style={[typo('bodyStrong', T.sources), { color: t.ink, marginTop: 12 }]}>{T.sources}</Text>
           {news.sources.map((x) => (
-            <SwitchRow key={x.id} label={x.name} detail={ct(x.lang)} value={!prefs.hiddenSources.includes(x.id)}
+            <SwitchRow key={x.id} label={ct(x.name)} detail={ct(x.lang)} value={!prefs.hiddenSources.includes(x.id)}
               onChange={() => save({ ...prefs, hiddenSources: toggle(prefs.hiddenSources, x.id) })} />
           ))}
           {on('news_alerts') ? (

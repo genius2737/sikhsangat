@@ -85,7 +85,7 @@ function Sakhi() {
   const text = sakhiIn({ ...s, ...s.extra }, langs.includes(lang) ? lang : 'en');
   const { prev, next } = neighbours(sakhis, s.id);
   const saved = isFav(favKey(s.id));
-  const share = () => { shareWords({ title: s.title, message: shareText(s) }); };
+  const share = () => { shareWords({ title: text.title, message: shareText({ ...s, ...text }, ct) }); };
   return (
     <Screen bg={t.reader}>
       {header}

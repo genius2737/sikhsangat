@@ -1441,6 +1441,16 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Singles': { pa: 'ਇਕੱਲੇ ਟਰੈਕ', hi: 'अकेले ट्रैक' },
     },
   },
+  {
+    where: 'src/share.ts, app/news.tsx (a browser that cannot share; the name of a source of news)',
+    text: {
+      'Copied': { pa: 'ਕਾਪੀ ਹੋ ਗਿਆ', hi: 'कॉपी हो गया' },
+      'This browser cannot share, so the words are copied. Paste them where you like.': { pa: 'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਸਾਂਝਾ ਨਹੀਂ ਕਰ ਸਕਦਾ, ਇਸ ਲਈ ਲਿਖਤ ਕਾਪੀ ਕਰ ਲਈ ਗਈ ਹੈ। ਜਿੱਥੇ ਚਾਹੋ, ਪੇਸਟ ਕਰੋ।', hi: 'यह ब्राउज़र साझा नहीं कर सकता, इसलिए पाठ कॉपी कर लिया गया है। जहाँ चाहें, पेस्ट करें।' },
+      'Could not copy': { pa: 'ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ', hi: 'कॉपी नहीं हो सका' },
+      'This browser cannot share or copy these words.': { pa: 'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਇਹ ਲਿਖਤ ਸਾਂਝੀ ਜਾਂ ਕਾਪੀ ਨਹੀਂ ਕਰ ਸਕਦਾ।', hi: 'यह ब्राउज़र इस पाठ को साझा या कॉपी नहीं कर सकता।' },
+      'SGPC (official)': { pa: 'SGPC (ਅਧਿਕਾਰਤ)', hi: 'SGPC (आधिकारिक)' },
+    },
+  },
   // (end of job 8)
   {
     where: 'src/links/logic.ts (a link opened inside the app: loading, not shown, offline)',
