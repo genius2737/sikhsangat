@@ -126,7 +126,7 @@ function Shell() {
       <SaveNitnem />
       <Stack
         // A page whose switch is not known yet waits inside the app, not behind the splash (src/page/waitRules.ts).
-        screenLayout={({ route, children }) => <FirstWait route={route.name}>{children}</FirstWait>}
+        screenLayout={({ route, children }) => <FirstWait route={route.name} id={(route.params as { id?: string } | undefined)?.id}>{children}</FirstWait>}
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
           title: tr('Sangat Saathi'),

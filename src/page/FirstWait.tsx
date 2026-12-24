@@ -11,15 +11,16 @@ import { StateNote } from './parts';
 import { HomeButton } from './WayOn';
 import { firstView, ruleOf } from './waitRules';
 
-export function FirstWait({ route, children }: { route: string; children: React.ReactNode }) {
-  const { on, word, lists } = useContent();
+export function FirstWait({ route, id, children }: { route: string; id?: unknown; children: React.ReactNode }) {
+  const { on, word, lists, content } = useContent();
   const rule = ruleOf(route);
-  const view = firstView(rule, { word, lists, on });
+  const view = firstView(rule, { word, lists, on, row: !!rule?.row && content[rule.row].some((r) => r?.id === id) });
   if (view === 'draw') return <>{children}</>;
   return <Waiting title={rule?.title} failed={view === 'failed'} />;
 }
 
-function Waiting({ title, failed }: { title?: string; failed: boolean }) {
+// memo: naming the page in the top bar draws the stack again, and this with it, which would name it again without end.
+const Waiting = React.memo(function Waiting({ title, failed }: { title?: string; failed: boolean }) {
   const ct = useChrome();
   const { refresh } = useContent();
   const [slow, setSlow] = useState(false);
@@ -34,4 +35,4 @@ function Waiting({ title, failed }: { title?: string; failed: boolean }) {
       ) : slow ? <StateNote kind="loading" body={ct('Loading')} /> : null}
     </Screen>
   );
-}
+});

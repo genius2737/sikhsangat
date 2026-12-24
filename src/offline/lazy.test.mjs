@@ -44,7 +44,7 @@ await test('L12: a first opening waits 2 seconds on Home, 1 on a page opened by 
 // ---------- a page before the server has said what is switched on (src/page/waitRules.ts) ----------
 const starterConfig = new Map([...read('src/content.tsx').split('const DEFAULT_CONFIG')[1].split('\n};')[0].replace(/^\s*\/\/.*$/gm, '').matchAll(/\bfeat_([a-z0-9_]+): '(on|off)'/g)].map((m) => [m[1], m[2]]));
 const starterOn = (f) => (starterConfig.get(f) ?? 'on') !== 'off';
-const at = (route, word, lists = word, on = starterOn) => firstView(ruleOf(route), { word, lists, on });
+const at = (route, word, lists = word, on = starterOn, row = true) => firstView(ruleOf(route), { word, lists, on, row });
 
 await test('before the answer: a page the starter settings have on draws at once, one they have off waits, and neither ever says "not switched on" first', () => {
   assert.ok(starterConfig.size > 100 && !starterOn('calendar') && starterOn('nitnem'));
@@ -58,11 +58,15 @@ await test('no answer: a page that needs one says it could not be loaded, with T
   const page = read('src/page/FirstWait.tsx');
   assert.match(page, /action=\{ct\('Try again'\)\} onAction=\{again\}><HomeButton \/>/);
   assert.match(page, /refresh\(\)\.finally/, 'Try again asks the server');
+  assert.match(page, /const Waiting = React\.memo\(/, 'without memo, naming the page in the top bar goes round without end (React error 185, seen in the web build)');
 });
 await test('the stories and the Gurus wait for their list, never "No stories yet" while it is on its way', () => {
   for (const r of ['sakhis', 'sakhi/[id]', 'gurus', 'guru/[id]']) {
     assert.equal(at(r, 'asking', 'asking'), 'wait', r); assert.equal(at(r, 'asking', 'in'), 'draw', r); assert.equal(at(r, 'none', 'none'), 'failed', r);
   }
+  // A story the owner added at the server is not in the starter list: it is not called "not available" before the answer.
+  for (const r of ['sakhi/[id]', 'guru/[id]']) assert.deepEqual(['asking', 'none', 'in'].map((w) => at(r, w, 'in', starterOn, false)), ['wait', 'failed', 'draw'], r);
+  assert.match(read('src/page/FirstWait.tsx'), /row: !!rule\?\.row && content\[rule\.row\]\.some\(\(r\) => r\?\.id === id\)/);
 });
 const routeFiles = readdirSync(join(ROOT, 'app'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.tsx') && !/^\(tabs\)|_layout/.test(f)).map((f) => f.slice(0, -4));
 await test('a page once drawn is never taken away again: not when the ask fails, not when it is answered', () => {
@@ -95,12 +99,12 @@ await test('every page behind a switch the starter settings have off has a rule 
     for (const f of off) assert.ok(rule?.needs?.includes(f), `app/${r}.tsx waits for feat_${f}: add it to src/page/waitRules.ts`);
     for (const f of rule?.needs ?? []) assert.ok(starterConfig.has(f), `${r}: feat_${f} is no switch`);
     if (/\buse(Sakhis|Gurus)\(\)/.test(code) && flags.size && r !== 'history') assert.ok(rule?.lists, `${r} draws a starter list`);
-    if (rule && !/^(onboarding|welcome)$/.test(r) && rule.needs) assert.ok(rule.title || new RegExp(`name="${r.replace(/[[\]]/g, '\\$&')}" options=\\{\\{ title: (tr\\('|LEARN_TITLE)`).test(read('app/_layout.tsx')), `${r} has a name in the top bar while it waits`);
+    if (rule && !/^(onboarding|welcome)$/.test(r)) assert.ok(rule.title || new RegExp(`name="${r.replace(/[[\]]/g, '\\$&')}" options=\\{\\{ title: (tr\\('|LEARN_TITLE)`).test(read('app/_layout.tsx')), `${r} has a name in the top bar while it waits`);
   }
   assert.ok(gated > 50, String(gated));
 });
 await test('the rules are wired: around every screen, the word told apart from a failed ask, and the tabs need no rule', () => {
-  assert.match(read('app/_layout.tsx'), /screenLayout=\{\(\{ route, children \}\) => <FirstWait route=\{route\.name\}>\{children\}<\/FirstWait>\}/);
+  assert.match(read('app/_layout.tsx'), /screenLayout=\{\(\{ route, children \}\) => <FirstWait route=\{route\.name\} id=\{\(route\.params as \{ id\?: string \} \| undefined\)\?\.id\}>\{children\}<\/FirstWait>\}/);
   const src = read('src/content.tsx');
   assert.match(src, /useState<Word>\(API_URL \? 'asking' : 'in'\)/, 'without a server the starter settings are the only ones');
   assert.match(src, /setContent\(next\);\s*setWord\('in'\);\s*setLists\('in'\);/); assert.match(src, /setWord\(\(w\) => \(w === 'in' \? w : 'none'\)\);/);

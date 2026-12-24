@@ -10,6 +10,7 @@ export type Word = 'asking' | 'none' | 'in'; // the first ask is on its way; it 
 export type Rule = {
   needs?: string[]; // the switches (without feat_) that must all be on; the page waits while the starter settings have one off
   lists?: true; // draws rows of the starter lists (src/data/starter.ts), which on the website come a moment later
+  row?: 'sakhis' | 'gurus'; // shows one row of that list: one the owner added is not in the starter copy, so it is not "not available" yet
   without?: true; // has something true to show with the switch off, so it draws when no answer came
   title?: string; // its name in the top bar while it waits, for a page the root layout gives no name
 };
@@ -33,7 +34,7 @@ const PAGE: Record<string, Rule> = {
   'daily-hukamnama': { needs: ['daily_hukamnama'], title: "Today's Hukamnama" },
   dhadi: { needs: ['dhadi'], title: 'Dhadi Vaar and SikhSong' },
   feedback: { needs: ['feedback'] },
-  'guru/[id]': { lists: true },
+  'guru/[id]': { lists: true, row: 'gurus', title: 'The Gurus' },
   gurus: { lists: true },
   'historic-gurdwaras': { needs: ['historic_gurdwaras'] },
   // With only the letters on, Learn is a page with one tile; with the lessons on it is another page.
@@ -45,8 +46,8 @@ const PAGE: Record<string, Rule> = {
   'paath/bani': { needs: ['bani_folders'] },
   'paath/mynitnem': { needs: ['my_nitnem'] },
   personalities: { needs: ['personalities'] },
-  'sakhi/[id]': { lists: true },
-  sakhis: { lists: true },
+  'sakhi/[id]': { lists: true, row: 'sakhis', title: 'Sakhis' },
+  sakhis: { lists: true, title: 'Sakhis' },
   sangrand: { needs: ['sangrand'] },
   search: { needs: ['search'] },
   speeches: { needs: ['speeches'], title: 'Speeches' },
@@ -59,10 +60,11 @@ const PAGE: Record<string, Rule> = {
 export const ruleOf = (route: string): Rule | undefined => PAGE[route] ?? FAMILY.find(([start]) => route.startsWith(start))?.[1];
 
 export type View = 'draw' | 'wait' | 'failed';
-/** `lists`: the starter lists or the server's are in. It only ever goes towards 'draw', so a page once drawn is never taken away. */
-export function firstView(rule: Rule | undefined, now: { word: Word; lists: Word; on: (feature: string) => boolean }): View {
+/** `lists`: the starter lists or the server's are in. `row`: the row asked for is in them. It only ever goes towards 'draw', so a page once drawn is never taken away. */
+export function firstView(rule: Rule | undefined, now: { word: Word; lists: Word; row?: boolean; on: (feature: string) => boolean }): View {
   if (!rule || now.word === 'in') return 'draw';
   if (rule.needs?.some((f) => !now.on(f)) && !(rule.without && now.word === 'none')) return now.word === 'asking' ? 'wait' : 'failed';
   if (rule.lists && now.lists !== 'in') return now.lists === 'asking' ? 'wait' : 'failed';
+  if (rule.row && !now.row) return now.word === 'asking' ? 'wait' : 'failed';
   return 'draw';
 }
