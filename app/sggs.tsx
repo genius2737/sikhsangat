@@ -83,7 +83,7 @@ function Sggs() {
     try {
       const verses = await loadAng(a);
       const i = verses.findIndex((v) => v.id === id);
-      if (i >= 0) savePosition('ang:' + a, { verse: i, ratio: 0, y: 0, of: verses.length });
+      if (i >= 0) savePosition('ang:' + a, { verse: i, ratio: 0, y: 0, of: verses.length, seen: '' });
     } catch {} // the Reader shows the error and a Retry button
   };
   useEffect(() => {
