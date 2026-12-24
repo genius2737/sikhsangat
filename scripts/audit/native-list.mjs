@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARM_SCREEN_GROUPS } from '../../src/harmonium/screenStrings.ts';
+import { HARM_LESSON_GROUPS } from '../../src/harmonium/lessonStrings.ts';
 import { SHELL_GROUPS } from '../../src/chrome/shellStrings.ts';
 import { PAGE_GROUPS } from '../../src/chrome/pageStrings.ts';
 import * as FAV from '../../src/favourites/translations.ts';
@@ -52,7 +53,7 @@ const AREA = [
 const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'])[1];
 
 // New Punjabi and Hindi drafts written as screen tables (each is read through src/chrome/strings.ts): one row each.
-const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...SHELL_GROUPS, ...PAGE_GROUPS];
+const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...HARM_LESSON_GROUPS, ...SHELL_GROUPS, ...PAGE_GROUPS];
 
 // Tables with one object of words for each language ({ key: words }): a line made by a function is shown with sample values.
 const said = (v) => (typeof v === 'function' ? v(...Array.from({ length: v.length }, (_, i) => 3 + i)) : v);
