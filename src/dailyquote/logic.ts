@@ -1,7 +1,7 @@
 // Daily Gurbani quote and wallpaper (feat_daily_quote, on by default since 20 Dec 2026): one Pangti of the day, taken from the day's
 // Hukamnama (src/dailyhukamnama). The Gurmukhi is used exactly as BaniDB gives it. The meaning comes from the same
 // data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
-import { aidsFor, isLang, isHeading, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
+import { aidsFor, isLang, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
 import type { CardVerse } from '../sharecard/logic.ts';
 import { NO_RULE, aloneLines, type Rule } from './alone.ts';
 import { meaningsOf, quoteMeaning, type Meanings, type QuoteMeaning } from './meaning.ts';
@@ -35,7 +35,7 @@ const dateSeed = (date: string) => [...date].reduce((h, ch) => (h * 31 + ch.char
 
 // The lines that can be the Pangti: not a heading, not empty, short enough for the card.
 export function candidates(day: HukamDay): HukamLine[] {
-  return day.lines.filter((l) => l.gurmukhi.trim() && !l.heading && !isHeading(l.gurmukhi) && l.gurmukhi.length <= MAX_GURMUKHI);
+  return day.lines.filter((l) => l.gurmukhi.trim() && !l.heading && l.gurmukhi.length <= MAX_GURMUKHI);
 }
 
 // `meanings` keeps the line's three meanings as the data has them, for the meaning pills and Saved quotes.

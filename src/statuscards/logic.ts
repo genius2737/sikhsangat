@@ -7,7 +7,7 @@
 // photo or name ever sits behind or over the Gurbani: the photo has its own space above it, the name its own line below.
 import { wrap, esc, APP_NAME, CARD_W, CARD_H } from '../sharecard/logic.ts';
 import { joinClosingMarks } from '../reader/closing.ts';
-import { isHeading, aidsFor, type Lang, type HukamLine } from '../dailyhukamnama/logic.ts';
+import { headingFrom, aidsFor, type Lang, type HukamLine } from '../dailyhukamnama/logic.ts';
 import { NO_RULE, aloneLines, type Rule } from '../dailyquote/alone.ts';
 import { type CalEvent, type Category, upcoming } from '../calendar/logic.ts';
 
@@ -92,7 +92,7 @@ const meaningOf = (l: BaniLine, lang: Lang) => (lang === 'pa' ? l.punjabi : lang
 // The line for a card, the same for the same seed; `variant` asks for another. null when the bani has no usable line.
 // Both pickers offer only lines that may stand alone: the granthi's list, else the block (src/dailyquote/alone.ts).
 export function pickLine(lines: BaniLine[], seed: string, lang: Lang, variant = 0, rule: Rule = NO_RULE): Picked | null {
-  const ok = aloneLines(lines.filter((l) => (l.header ?? 0) === 0 && hasSggsAng(l) && !isHeading(l.gurmukhi) && fitsCard(l.gurmukhi)), rule);
+  const ok = aloneLines(lines.filter((l) => !headingFrom({ ...l, meant: l.punjabi ? true : null }) && hasSggsAng(l) && fitsCard(l.gurmukhi)), rule);
   if (!ok.length) return null;
   const l = ok[(seedOf(seed) + Math.max(0, Math.floor(variant))) % ok.length];
   return { gurmukhi: l.gurmukhi, meaning: meaningOf(l, lang), ang: l.ang ?? null };
@@ -100,7 +100,7 @@ export function pickLine(lines: BaniLine[], seed: string, lang: Lang, variant = 
 
 // The same for the lines of today's Hukamnama (the shape src/dailyhukamnama uses).
 export function pickHukamLine(lines: HukamLine[], day: string, ang: number | null, lang: Lang, variant = 0, rule: Rule = NO_RULE): Picked | null {
-  const ok = aloneLines(lines.filter((l) => !l.heading && !isHeading(l.gurmukhi) && fitsCard(l.gurmukhi)), rule);
+  const ok = aloneLines(lines.filter((l) => !l.heading && fitsCard(l.gurmukhi)), rule);
   if (!ok.length) return null;
   const l = ok[(seedOf('today:' + day) + Math.max(0, Math.floor(variant))) % ok.length];
   return { gurmukhi: l.gurmukhi, meaning: aidsFor(l, lang).meaning, ang: l.ang ?? ang };

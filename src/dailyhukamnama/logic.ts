@@ -1,10 +1,12 @@
-// Today's Hukamnama (feat_daily_hukamnama, off by default): pure helpers, no runtime imports, so
+// Today's Hukamnama (feat_daily_hukamnama, off by default): pure helpers, no React Native imports, so
 // `npm run test:daily-hukamnama` runs them under plain Node.
 //
 // The server (backend/dailyhukamnama.js) keeps one record per date: the text from BaniDB (Gurmukhi, transliteration,
 // English, Punjabi, Hindi), the Ang, and the Hukamnama Audio and Katha Audio links read from the SGPC page. The app
 // plays SGPC's own link (never a copy) with SGPC named, and shows the text alone when it fails. Lines light in time
 // when the day has line timings graded A or B (made on the owner's PC); otherwise Follow along at a reading pace.
+
+import { isHukamHeading } from '../names/logic.ts';
 
 export type Lang = 'pa' | 'en' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];
@@ -93,13 +95,17 @@ export function isSgpcAudio(u: unknown): u is string {
   return host === 'sgpc.net' || host.endsWith('.sgpc.net');
 }
 
-// A heading line ("ਗੂਜਰੀ ਮਹਲਾ ੧ ॥", "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥") is shown smaller; it has no meaning line of its own.
-// Same rule as isHeading in scripts/kirtan-sync/kirtan-lines.cjs.
-const HEADING = /ਮਹਲਾ|ਮਃ|ਮਹਲੁ|ੴ|ਸਲੋਕੁ|ਸਲੋਕ|ਪਉੜੀ|ਛੰਤ|ਅਸਟਪਦੀਆ|ਦੁਪਦੇ|ਚਉਪਦੇ|ਘਰੁ|ਰਾਗੁ/;
-const VERSE_NO = /॥\s*[੦-੯]+\s*॥/;
-export function isHeading(gur: string): boolean {
-  const ws = gur.split(/\s+/).filter(Boolean);
-  return ws.length <= 7 && HEADING.test(gur) && !VERSE_NO.test(gur) && !gur.includes('ਰਹਾਉ');
+// A heading line ("ਗੂਜਰੀ ਮਹਲਾ ੧ ॥", "ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥") is shown smaller; it has no meaning line of its own. BaniDB marks
+// one in two ways: a bani's lines carry `header` (0 is Gurbani), and a Hukamnama's heading is the line for which Prof.
+// Sahib Singh gives no Punjabi meaning (`meant` false) while the lines around it have theirs. A line with its own meaning
+// is Gurbani, whatever words it holds; one short Gurbani line with ਘਰੁ or ਸਲੋਕ in it used to be shown as a heading.
+// Where BaniDB leaves out a Gurbani line's meaning too, or the copy is older than these marks, the shape of the line
+// decides (isHukamHeading: a line that opens as a raag, mahalla or salok title does, checked against BaniDB's own marks).
+export { isHukamHeading as isHeading };
+export function headingFrom(l: { gurmukhi: string; header?: number | null; meant?: boolean | null }): boolean {
+  if (l.gurmukhi.startsWith('ੴ')) return true;
+  if (typeof l.header === 'number') return l.header !== 0;
+  return l.meant === true ? false : isHukamHeading(l.gurmukhi);
 }
 
 // The server's answer -> a day the screen can show, or null. Anything odd is dropped, so a damaged cache or a bad
@@ -111,7 +117,7 @@ export function cleanDay(raw: unknown): HukamDay | null {
     const gurmukhi = str(l?.gurmukhi, 1000), id = int(l?.id);
     if (!gurmukhi || id == null) return [];
     const translitHi = str(l?.translitHi);
-    return [{ id, ang: int(l?.ang), gurmukhi, heading: isHeading(gurmukhi), translit: str(l?.translit), translitHi: /[ऀ-ॿ]/.test(translitHi) ? translitHi : '',
+    return [{ id, ang: int(l?.ang), gurmukhi, heading: headingFrom({ gurmukhi, header: int(l?.header), meant: typeof l?.meant === 'boolean' ? l.meant : null }), translit: str(l?.translit), translitHi: /[ऀ-ॿ]/.test(translitHi) ? translitHi : '',
       english: str(l?.english), punjabi: str(l?.punjabi), hindi: str(l?.hindi) }];
   });
   if (!lines.length) return null;
@@ -205,10 +211,11 @@ export function cleanPrefs(raw: unknown): { lang: Lang } {
 
 // ---------- one Hukamnama for every screen (src/dailyhukamnama/current.ts) ----------
 // A day made from BaniDB's own /hukamnamas/today: the text only, no audio and no time of issue.
-export function dayFromVerses(m: { date: string | null; ang: number | null; verses: { id: string; gurmukhi: string; english: string; translit: string; ang?: number; punjabi?: string; hindi?: string; hindiTranslit?: string }[] }): HukamDay | null {
+export function dayFromVerses(m: { date: string | null; ang: number | null; verses: { id: string; header?: number; gurmukhi: string; english: string; translit: string; ang?: number; punjabi?: string; hindi?: string; hindiTranslit?: string }[] }): HukamDay | null {
   return cleanDay({
     date: m.date, ang: m.ang,
-    lines: m.verses.map((v) => ({ id: Number(v.id), ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
+    // The app's own mapper (src/api/banidb.ts) takes the Punjabi meaning from Prof. Sahib Singh alone, so it is the mark.
+    lines: m.verses.map((v) => ({ id: Number(v.id), header: v.header, meant: !!v.punjabi, ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
   });
 }
 // The newer of the server's record and BaniDB's. On the same day the server's wins: it has the audio and the time.

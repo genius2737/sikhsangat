@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayLabel, followLines, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, scrollForLine, timingsId,
+  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, scrollForLine, timingsId,
 } from './logic.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
 import { lineStarts, roughLine } from '../library/roughFollow.ts';
@@ -109,6 +109,29 @@ test('no timings: while the Hukamnama Audio plays, the line moves with the audio
   assert.equal(TEXT.followHint.en, 'Reading pace, not linked to the audio', 'Follow along says honestly that it is not tied to the audio');
 });
 
+test('a heading is BaniDB\'s own mark, not a word guess (H9)', () => {
+  // Every line of the banis saved in the repo with BaniDB's own line types (0 = Gurbani), as a Hukamnama line with and
+  // without its meaning: no Gurbani line becomes a heading, and the short ones with ਘਰੁ or ਸਲੋਕ are among them.
+  const fx = JSON.parse(read('../reader/sections.fixture.json'));
+  const gurbani = Object.entries(fx).filter(([id]) => id !== '4').flatMap(([, x]) => x.rows).filter((r) => r[0] === 0 && !/ਧੁਨੀ ॥$/.test(r[3])).map((r) => r[3]);
+  const words = gurbani.filter((g) => /ਘਰੁ|ਸਲੋਕ/.test(g) && g.split(' ').length <= 8);
+  assert.ok(words.length >= 2, 'the lines the old rule got wrong are in the sample');
+  for (const g of gurbani) { assert.equal(headingFrom({ gurmukhi: g, meant: true }), false, g); assert.equal(headingFrom({ gurmukhi: g }), false, g); }
+  // BaniDB's mark wins over the words, both ways.
+  assert.equal(headingFrom({ gurmukhi: words[0], header: 2 }), true); assert.equal(headingFrom({ gurmukhi: words[0], header: 0 }), false);
+  // The two saved Hukamnamas: the headings are the lines Prof. Sahib Singh gives no meaning for, from server and BaniDB alike.
+  for (const f of ['../../scripts/samples/banidb-hukamnama-2026-11-25.json', '../../scripts/banidb/fixtures/hukamnama-today.json']) {
+    const r = H.fromBaniDB(JSON.parse(read(f)));
+    const want = r.lines.map((l) => !l.meant);
+    assert.ok(want.includes(true) && want.includes(false), f);
+    assert.deepEqual(cleanDay({ date: '2026-12-01', ang: 1, lines: r.lines }).lines.map((l) => l.heading), want, f);
+    const older = r.lines.map(({ meant: _m, ...l }) => l); // a record the server saved before it kept the mark
+    assert.deepEqual(cleanDay({ date: '2026-12-01', ang: 1, lines: older }).lines.map((l) => l.heading), want, f);
+    const verses = r.lines.map((l) => ({ id: String(l.id), gurmukhi: l.gurmukhi, english: l.english, translit: '', ...(l.meant ? { punjabi: l.punjabi } : {}) }));
+    assert.deepEqual(dayFromVerses({ date: '2026-12-01', ang: 1, verses }).lines.map((l) => l.heading), want, f);
+  }
+});
+
 test('the page follows the sung line to the middle of the screen (H6)', () => {
   const view = { y: 0, h: 600, content: 3000 };
   const at = (line, v = view) => scrollForLine(line, v);
@@ -197,7 +220,7 @@ for (const k of ['bringing', 'yesterday', 'remind', 'remindOn']) for (const l of
 console.log('ok  : previous date and the not-yet wording');
 
 // ---------- job 214: one Hukamnama for both screens ----------
-const { dayFromVerses, pickCurrent, isStale } = await import('./logic.ts');
+const { pickCurrent, isStale } = await import('./logic.ts');
 const rec = (date, extra = {}) => ({ day: { date, ang: 692, time: null, lines: [], ...extra }, fromCache: false });
 assert.equal(pickCurrent(rec('2026-12-05', { time: '05:30' }), rec('2026-12-14')).day.date, '2026-12-14', 'an old server copy never beats a newer one');
 assert.equal(pickCurrent(rec('2026-12-14', { time: '05:30' }), rec('2026-12-14')).day.time, '05:30', 'same day: the server record, with its time');
