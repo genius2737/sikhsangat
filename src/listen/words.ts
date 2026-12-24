@@ -5,6 +5,8 @@
 // and no person's name is written here (ragis, kathavachaks, station and site names stay as they are).
 // EVERY Punjabi and Hindi entry below is a NEW DRAFT and has NOT been read by a native speaker. They are listed in
 // docs/NATIVE-READER-LIST.md, section "Listening screens: drafts for a native reader" (scripts/audit/native-list.mjs).
+import { localDate } from '../chrome/dates.ts';
+
 export type Tr = (en: string, values?: Record<string, string | number>) => string;
 /** English as written, with {name} holes filled: the default for logic called without the app's ct(). */
 export const sameTr: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);

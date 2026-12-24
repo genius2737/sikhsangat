@@ -232,6 +232,7 @@ const OUTER = ['flex', 'flexGrow', 'flexShrink', 'flexBasis', 'width', 'minWidth
 let lastId = 0;
 export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ inAppKeyboard = true, ...props }, fwd) {
   const host = useContext(HostCtx);
+  const ct = useChrome();
   const { on } = useContent();
   const { state: app } = useApp();
   const t = useTheme();

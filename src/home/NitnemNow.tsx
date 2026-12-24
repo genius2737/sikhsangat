@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { GText, SectionTitle, type, useTheme } from '@/ui';
+import { GText, SectionTitle, typo, useTheme } from '@/ui';
 import { HomeRow } from '@/home/HomeRow';
 import { NITNEM } from '@/data/nitnem';
 import { nitnemNow } from '@/nitnem/now';

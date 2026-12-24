@@ -91,6 +91,8 @@ test('days and their words', () => {
   assert.ok(!isDay('21/12/2026'));
   assert.equal(dayOf(new Date(2026, 11, 5, 23, 59)), '2026-12-05');
   assert.equal(visitText('2026-12-21', 'en-GB'), '21 Dec 2026');
+  assert.equal(visitText('2026-12-21', 'pa-IN'), '21 ਦਸੰਬਰ 2026');
+  assert.equal(visitText('2026-12-21', 'hi-IN'), '21 दिसंबर 2026');
   assert.equal(visitText('bad'), '');
 });
 test('asPlace gives the finder a place it can map and share offline', () => {

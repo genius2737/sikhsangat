@@ -63,7 +63,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   const list = isNitnem
     ? searchItems(nitnemKeys.map((k) => byKey.get(k)).filter((i): i is Shown => !!i), q) as Shown[]
     : sortItems(searchItems(inFolder, q), sort).map((i) => byKey.get(i.key)!);
-  const folderName = (id: string) => state.favFolders.find((f) => f.id === id)?.name ?? '';
+  const nameOf = (id: string) => { const f = state.favFolders.find((x) => x.id === id); return f ? folderName(f, ct) : ''; };
   const cur: Folder | undefined = state.favFolders.find((f) => f.id === current);
 
   const pill = (label: string, id: string | 'all' | 'none', n: number) => (
@@ -173,7 +173,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
       {moving ? <MoveSheet slice={slice} itemKey={moving} onClose={() => setMoving(null)} onMove={(to) => {
         const from = current === 'all' || current === 'none' ? foldersOf(slice, moving)[0] ?? null : current;
         updateFav((s) => moveItem(s, moving, from, to)); setMoving(null);
-        say(to ? S.moved(folderName(to)) : S.moved(S.notInFolder));
+        say(to ? S.moved(nameOf(to)) : S.moved(S.notInFolder));
       }} /> : null}
     </View>
   );
