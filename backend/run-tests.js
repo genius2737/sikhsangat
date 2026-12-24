@@ -8,6 +8,7 @@ const COMMANDS = [
   "node adminprobe.test.js",
   "node guard.test.js",
   "node loadtest.test.js",
+  "node webstatic.test.js",
   "node backendsecurity.test.js",
   "node racewrites.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON structure.test.js",
