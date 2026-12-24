@@ -16,7 +16,7 @@
 // Run it again to refresh the starter rows; the dashboard's own data (backend/data/) is not touched.
 const fs = require('fs');
 const path = require('path');
-const { NITNEM, SECTIONS, VYAKHYA_FIELDS, SOURCE_FIELDS, checkVyakhya } = require('../vyakhya');
+const { NITNEM, SECTIONS, VYAKHYA_FIELDS, SOURCE_FIELDS, checkVyakhya, angsOfTitle } = require('../vyakhya');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SEED_DIR = path.join(ROOT, 'src', 'data', 'seed');
@@ -193,7 +193,8 @@ async function fromGurmatVeechar() {
       const m = /Ang_(\d{4})_to_(\d{4})/.exec(f);
       if (!m) continue;
       const files = gvFiles(await get(gvFolder(f)));
-      files.slice(0, 2).forEach((u) => add({ scope: 'ang', angFrom: Number(m[1]), angTo: Number(m[2]), title: gvTitle(u), speaker: gvSpeaker(f), kind: 'audio', url: u, source: 'Gurmat Veechar' }));
+      // Each recording's own title gives its Angs; the folder's range is only for a title that names none.
+      files.slice(0, 2).forEach((u) => add({ scope: 'ang', angFrom: (angsOfTitle(gvTitle(u)) || [Number(m[1])])[0], angTo: (angsOfTitle(gvTitle(u)) || [0, Number(m[2])])[1], title: gvTitle(u), speaker: gvSpeaker(f), kind: 'audio', url: u, source: 'Gurmat Veechar' }));
     }
   } catch (e) { console.log(`Gurmat Veechar Ang series: ${e.message}`); }
   const SINGLE = '/Katha/01_Puratan_Katha/Sant_Gurbachan_Singh_(Bhindran_wale)/Katha_Sri_Guru_Granth_Sahib';

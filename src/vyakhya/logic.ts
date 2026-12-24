@@ -95,6 +95,7 @@ export const TEXT = {
   speaker: 'Speaker',
   language: 'Language',
   next: 'Play next',
+  partsHere: 'Parts listed here: {n}. The source may have more.',
   resumeAt: 'Resume at',
   notChecked: 'Not yet checked by a granthi', // a developer note: shown with ?debug=1 only (src/debug.ts)
   credit: 'Vyakhya is shared by its sources, named on each item. We only link to them and are not affiliated with them.',
@@ -114,6 +115,15 @@ const https = (u: string) => /^https:\/\/\S+$/i.test(u);
 export const isDirectAudio = (url: string) => /^https:\/\/[^\s]+\.(mp3|m4a|aac|ogg|opus|wav)(\?[^\s]*)?$/i.test(url);
 export const playsInApp = (it: VyakhyaItem) => it.kind === 'audio' && isDirectAudio(it.url);
 
+// The Angs a recording's own title names, in the archive's numbered form ('00035 Ang 0026 to Ang 0027 - ...'); null for
+// any other title. The title wins over the Angs a row was saved with. Keep in step with angsOfTitle in backend/vyakhya.js.
+export function angsOfTitle(title: string): [number, number] | null {
+  const m = /^\d{4,6}\s+Ang\s+0*(\d{1,4})(?:\s+to\s+(?:Ang\s+)?0*(\d{1,4}))?\s+-/i.exec(title.trim());
+  if (!m) return null;
+  const from = Number(m[1]), to = Number(m[2] || m[1]);
+  return from >= 1 && to <= LAST_ANG && from <= to ? [from, to] : null;
+}
+
 // Rows from the server (or the bundled seed): bad rows are dropped, hidden ones and rows of hidden sources too
 // (the server already leaves them out; the bundled seed still has every row).
 export function cleanItems(rows: unknown, sources: unknown): VyakhyaItem[] {
@@ -130,7 +140,8 @@ export function cleanItems(rows: unknown, sources: unknown): VyakhyaItem[] {
     const kind = r.kind === 'audio' || r.kind === 'text' ? r.kind : null;
     const url = str(r.url), title = str(r.title), speaker = speakerName(str(r.speaker)), source = str(r.source);
     if (!scope || !kind || !title || !speaker || !source || !https(url.replace(/\{ang4?\}/g, '1'))) return;
-    const baniId = num(r.baniId), angFrom = num(r.angFrom), angTo = num(r.angTo);
+    const own = scope === 'ang' && kind === 'audio' ? angsOfTitle(title) : null;
+    const baniId = num(r.baniId), angFrom = own ? own[0] : num(r.angFrom), angTo = own ? own[1] : num(r.angTo);
     if (scope === 'bani' && !baniId) return;
     if (scope === 'ang' && (!angFrom || !angTo || angFrom > angTo || angTo > LAST_ANG)) return;
     const language = (LANGUAGES as string[]).includes(str(r.language)) ? (str(r.language) as Lang) : 'pa';
@@ -237,6 +248,9 @@ export function seriesOf(items: VyakhyaItem[]): Series[] {
   for (const s of out.values()) s.items.sort((a, b) => (a.angFrom ?? 0) - (b.angFrom ?? 0) || a.title.localeCompare(b.title, 'en', { numeric: true }));
   return [...out.values()];
 }
+// A long series shows its first parts, always with the one to play next, and a button for the rest.
+export const PARTS_SHOWN = 5;
+export const partsShown = (count: number, start: number, all: boolean) => (all || count <= PARTS_SHOWN + 1 ? count : Math.min(count, Math.max(PARTS_SHOWN, start + 2)));
 // The speaker picker: a person with recordings from two sources is two choices, so each says its source.
 export const seriesLabel = (s: Series, all: Series[]) =>
   all.some((o) => o !== s && speakerKey(o.speaker) === speakerKey(s.speaker)) ? `${s.speaker} · ${s.source}` : s.speaker;

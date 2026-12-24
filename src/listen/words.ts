@@ -197,6 +197,8 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Queue ({total})': { pa: 'ਸੂਚੀ ({total})', hi: 'सूची ({total})' },
   'Play next track': { pa: 'ਅਗਲਾ ਟ੍ਰੈਕ ਚਲਾਓ', hi: 'अगला ट्रैक चलाएँ' },
   'When this ends': { pa: 'ਜਦੋਂ ਇਹ ਖ਼ਤਮ ਹੋਵੇ', hi: 'जब यह समाप्त हो' },
+  'Show all {n} parts': { pa: 'ਸਾਰੇ {n} ਭਾਗ ਦਿਖਾਓ', hi: 'सभी {n} भाग दिखाएँ' },
+  'Parts listed here: {n}. The source may have more.': { pa: 'ਇੱਥੇ ਦਿੱਤੇ ਭਾਗ: {n}। ਸਰੋਤ ਕੋਲ ਹੋਰ ਵੀ ਹੋ ਸਕਦੇ ਹਨ।', hi: 'यहाँ दिए गए भाग: {n}। स्रोत के पास और भी हो सकते हैं।' },
   'Play next': { pa: 'ਅਗਲਾ ਚਲਾਓ', hi: 'अगला चलाएँ' },
   'Repeat this': { pa: 'ਇਹੀ ਦੁਹਰਾਓ', hi: 'यही दोहराएँ' },
   'Repeat all': { pa: 'ਸਭ ਦੁਹਰਾਓ', hi: 'सब दोहराएँ' },

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  ALL, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
+  ALL, angsOfTitle, partsShown, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
   isDirectAudio, itemsFor, languages, linkFor, pageAudio, parseSaved, parseTopic, playKey, playsInApp, queueFor, resumeAt, sectionOf,
   pickSeries, sectionTopic, seriesLabel, seriesOf, speakerKey, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
 } from './logic.ts';
@@ -33,6 +33,23 @@ test('the Nitnem Angs match backend/vyakhya.js, and the banis match src/data/nit
 test('direct audio is recognised the same way as on the server', () => {
   for (const u of ['https://a.org/x.mp3', 'https://a.org/x.MP3?x=1', 'https://play.sikhnet.com/album/japji-sahib-0', 'http://a.org/x.mp3', 'https://a.org/x.mp3 y'])
     assert.equal(isDirectAudio(u), backend.isDirectAudio(u), u);
+});
+test('a numbered title gives a recording its own Angs, the same way as on the server', () => {
+  for (const x of ['00034 Ang 0026 - A', '00035 Ang 0026 to Ang 0027 - B', '00127 Ang 0071 to 0073 - C', 'Ang 86 · Salok', '0046 Sri Guru Granth Sahib Katha', '00001 Ang 1500 - X', ''])
+    assert.deepEqual(angsOfTitle(x), backend.angsOfTitle(x), x);
+  const [it] = cleanItems([row({ scope: 'ang', baniId: '', angFrom: '26', angTo: '39', title: '00034 Ang 0026 - A' })], SRC);
+  assert.deepEqual([it.angFrom, it.angTo], [26, 26]);
+  assert.equal(forAng(cleanItems(seed, seedSources), 39).some((i) => i.title.startsWith('00034')), false);
+});
+test('a long series shows its first parts, always the one to play next, and says how many are listed', () => {
+  assert.equal(partsShown(3, 0, false), 3);
+  assert.equal(partsShown(6, 0, false), 6);
+  assert.equal(partsShown(27, 0, false), 5);
+  assert.equal(partsShown(27, 9, false), 11);
+  assert.equal(partsShown(27, 0, true), 27);
+  const panel = read('./Panel.tsx');
+  assert.match(panel, /Show all \{n\} parts/);
+  assert.match(panel, /TEXT\.partsHere/);
 });
 test('every Ang belongs to a section', () => {
   for (let a = 1; a <= LAST_ANG; a++) assert.ok(sectionOf(a), `Ang ${a}`);
