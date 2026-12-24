@@ -4,6 +4,8 @@
 // row with an official https stream address plays in the app's player bar. Nothing is downloaded, stored or copied.
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
 import { resolveMedia } from '../links/embed.ts';
+// The one style for a person's name, as in the Kirtan library, the Library and Vyakhya.
+import { shownName } from '../../backend/ragidisplay.js';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
 
 export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links';
@@ -78,6 +80,11 @@ export const PAGE_NAMES: Record<ListId, { en: string; pa: string; hi: string }> 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
 
+// The artists and orators in one spelling style ("Hazuri Ragi" and "Hazoori Raagi" are both "Hazoori Ragi"). Only in the
+// lists of people, and only a name with Singh or Kaur in it (or a Hazoori jatha): any other title stays exactly as its source gives it.
+const PEOPLE = ['Browse by artist', 'Browse by orator'];
+export const personTitle = (section: string, title: string) => (PEOPLE.includes(section) && /\b(singh|kaur|hazuri)\b/i.test(title) ? shownName(title) || title : title);
+
 // The answer cleaned: rows without a name or an https link left out; a stream only when it is https.
 export function cleanRows(raw: unknown): LinkRow[] {
   const items = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as { items?: unknown }).items : raw;
@@ -92,7 +99,7 @@ export function cleanRows(raw: unknown): LinkRow[] {
     seen.add(id);
     const stream = str(r.stream);
     const year = str(r.year), event = str(r.event), duration = str(r.duration);
-    out.push({ id, title, section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
+    out.push({ id, title: personTitle(str(r.section), title), section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
   }
   return out;
 }

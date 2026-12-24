@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { PAGE_NAMES, LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, videosIntroFor } from './logic.ts';
+import { personTitle, PAGE_NAMES, LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, videosIntroFor } from './logic.ts';
 import { PLAY_TEXT } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -19,6 +19,19 @@ test('the lists, switches and sections match the server (backend/officiallinks.j
     assert.equal(`feat_${LISTS[n].flag}`, B.LISTS[n].flag, n);
     assert.deepEqual(LISTS[n].sections, B.LISTS[n].sections, n);
   }
+});
+
+test('artists and orators are spelled in one style; every other title stays as its source gives it', () => {
+  const t = (x) => personTitle('Browse by artist', x);
+  assert.equal(t('Bhai Gurdev Singh (Hazuri Ragi)'), 'Bhai Gurdev Singh (Hazoori Ragi)');
+  assert.equal(t('Bhai Bhupinder Singh (Hazoori Raagi)'), 'Bhai Bhupinder Singh (Hazoori Ragi)');
+  assert.equal(t('Bhai Daljit Singh (Damdami Taksaal)'), 'Bhai Daljit Singh (Damdami Taksal)');
+  assert.equal(t('Bhai sadha singh'), 'Bhai Sadha Singh');
+  assert.equal(t('Bhai Sahib Singh'), 'Bhai Sahib Singh', 'Sahib is the name here, not a courtesy');
+  assert.equal(t('Baba Farid Ji'), 'Baba Farid Ji');
+  assert.equal(personTitle('Dhadi Vaar', 'Baba Deep Singh Ji'), 'Baba Deep Singh Ji');
+  const shown = ['kirtan_links', 'katha_links'].flatMap((n) => cleanRows(seed(n))).map((r) => r.title).join('\n');
+  assert.doesNotMatch(shown, /Hazuri|Raagi|Taksaal|\bsingh\b/);
 });
 
 test('every list names its own page in its search box, never "Search in Search names"', () => {

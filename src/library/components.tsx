@@ -74,7 +74,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const busy = off.isBusy(track.id);
   const start = () => {
     if (isCurrent) return toggle();
-    // Kirtan albums shuffle on by default; Nitnem and Paths keep the passage order (src/listen/queue.ts).
+    // Every album plays on in its own order; shuffle is the listener’s choice (src/listen/queue.ts).
     if (queue && queue.length > 1) playList(queue.map((x) => toListenItem(x, off.fileFor(x.id))), index, { collection: collectionOf(track.heading) });
     else play(toListenItem(track, file));
   };
