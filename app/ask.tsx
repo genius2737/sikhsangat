@@ -11,6 +11,7 @@ import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, 
 import { joinClosingMarks } from '@/reader/closing';
 import { plainRoman } from '@/paath/logic';
 import { HomeButton } from '@/page/WayOn';
+import { useChromeLang } from '@/chrome/useChrome';
 
 // Ask Sangat Saathi (feat_ask_ai, off by default; the server also hides it while it has no key). A question goes to
 // POST /api/ask, which finds the sources and writes the answer (backend/ask.js). Each [n] in the answer opens its
@@ -30,7 +31,9 @@ async function post(path: string, body: unknown): Promise<{ status: number; json
 export default function Ask() {
   const t = useTheme();
   const { on } = useContent();
-  const [lang, setLang] = useState<Lang>('en');
+  const app = useChromeLang();
+  const [picked, setLang] = useState<Lang | null>(null); // a tapped language, else the app's
+  const lang = picked ?? app;
   const [question, setQuestion] = useState('');
   const [asked, setAsked] = useState('');
   const [state, setState] = useState<'idle' | 'asking'>('idle');

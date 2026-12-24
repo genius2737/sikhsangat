@@ -13,7 +13,7 @@ export const OFFLINE_TEXT: Record<Lang, { banner: string; back: string }> = {
 export const isNotFound = (e: unknown): boolean => (e as { status?: number } | null)?.status === 404;
 
 // The reader's message for a failed load when its screen gives none: tells not found, slow and offline apart
-// (English only, like the reader).
+// (English here; the reader shows it in the app language, drafts in src/chrome/pageStrings.ts).
 export function loadMessage(e: unknown, offline: boolean): string {
   if (isNotFound(e)) return 'This text was not found. Go back and choose it from the list.';
   if ((e as { code?: string } | null)?.code === 'slow') return 'This is taking too long. Check your connection, then tap Retry.';

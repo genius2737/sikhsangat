@@ -77,5 +77,6 @@ export const asPlace = (m: Mine) => ({ id: m.id, name: m.name, altName: m.altNam
 export function visitText(day: string, locale?: string): string {
   if (!isDay(day)) return '';
   const [y, mo, d] = day.split('-').map(Number);
+  if (/^(pa|hi)/.test(locale ?? '')) return dateIn({ y, m: mo, d }, locale, { year: true });
   return new Date(Date.UTC(y, mo - 1, d)).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }

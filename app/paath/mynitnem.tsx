@@ -11,6 +11,7 @@ import { LangPicker, ListenRow } from '@/paath/components';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
+import { baniIn } from '@/nitnem/baniIn';
 
 // My Nitnem recordings (feat_my_nitnem, with feat_paath_audio): the recordings the person added, by bani and reciter.
 export default function MyNitnemScreen() {
@@ -33,7 +34,7 @@ export default function MyNitnemScreen() {
         const name = NITNEM.find((x) => x.id === b.baniId)?.title ?? baniName(b.baniId);
         return (
           <View key={b.baniId}>
-            <SectionTitle title={name} />
+            <SectionTitle title={baniIn(lang, b.baniId, name)} />
             <View style={{ alignSelf: 'flex-start', marginBottom: 4 }}>
               <Pill label={tr('read', lang)} icon="book-outline" onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.baniId), title: name } })} />
             </View>

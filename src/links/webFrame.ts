@@ -55,11 +55,17 @@ export function notFramedReason(url: string): string {
 }
 
 // The plain line a row shows on the website, in place of a link, when the page cannot be shown inside the app there.
-export function notHereLine(url: string): string {
+// `tr`: the screen's translator. The sites' own reasons are written in English only, so in Punjabi and Hindi the plain
+// general line is said for them too (it is as true of them).
+type Tr = (en: string, values?: Record<string, string | number>) => string;
+const plain: Tr = (en, v) => en.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m));
+export function notHereLine(url: string, tr: Tr = plain): string {
   let h = '';
   try { h = bare(new URL(url).hostname); } catch { /* not an address */ }
-  const why = notFramedReason(url) || (h ? `${h} is not one of the sites checked to allow being shown inside another website.` : '');
-  return `${why} The source page opens inside the Sangat Saathi phone app.`.trim();
+  const line = '{site} is not one of the sites checked to allow being shown inside another website.';
+  const general = h ? tr(line, { site: h }) : '';
+  const why = (general === plain(line, { site: h }) && notFramedReason(url)) || general;
+  return `${why} ${tr('The source page opens inside the Sangat Saathi phone app.')}`.trim();
 }
 
 // The frame-src sources the website's Content-Security-Policy adds for these pages (bare and www. forms).

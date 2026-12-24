@@ -15,18 +15,18 @@ import { useChrome } from '@/chrome/useChrome';
 function LinkRow({ row, label }: { row: SourceRow; label: string }) {
   const t = useTheme();
   const ct = useChrome();
-  const by = ct('By {name}', { name: row.by });
-  const licence = `${ct('Licence: {name}.', { name: row.licence })}${row.checked ? ' ' + ct('Checked {date}.', { date: row.checked }) : ''}`;
+  const by = ct('By {name}', { name: ct(row.by) });
+  const licence = `${ct('Licence: {name}.', { name: ct(row.licence) })}${row.checked ? ' ' + ct('Checked {date}.', { date: row.checked }) : ''}`;
   return (
     <View style={[raised(t), { padding: 16, marginBottom: 12 }]}>
       <Text style={[type.heading, { color: t.ink }]}>{row.title}</Text>
       <Text style={[typo('body', by), { color: t.sub }]}>{by}</Text>
       <Text style={[typo('body', licence), { color: t.sub }]}>{licence}</Text>
-      {row.note ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{row.note}</Text> : null}
+      {row.note ? <Text style={[typo('small', ct(row.note)), { color: t.sub, marginTop: 4 }]}>{ct(row.note)}</Text> : null}
       {/* On the website, a source page it cannot show gets no link; the credit itself stays (owner, 20 Dec 2026). */}
       {/* 24 Dec 2026: the row then says so plainly, in place of the link. */}
       {isDeadHere(row.link) ? (
-        <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{notHereLine(row.link)}</Text>
+        <Text style={[typo('small', notHereLine(row.link, ct)), { color: t.sub, marginTop: 4 }]}>{notHereLine(row.link, ct)}</Text>
       ) : (
       <Pressable
         accessibilityRole="link"
@@ -58,7 +58,7 @@ export default function Credits() {
       {photos.length ? <SectionTitle title={ct('Pictures')} /> : null}
       {photos.map((r) => <LinkRow key={r.id} row={r} label={ct('Source and licence')} />)}
       <SectionTitle title={ct('Drawings')} />
-      <P muted>{KHANDA_CREDIT}</P>
+      <P muted>{ct(KHANDA_CREDIT)}</P>
       <P muted>{ct('The Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi.')}</P>
       {fonts.length ? <SectionTitle title={ct('Fonts')} /> : null}
       {fonts.map((r) => <LinkRow key={r.id} row={r} label={ct('Font page')} />)}

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { shareWords } from '@/share';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
-import { Button, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, typo, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, IconName, MIN_TOUCH, P, Screen, fonts, hasGurmukhi, latinText, radius, readingTime, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { useApp } from '@/store';
@@ -89,8 +89,8 @@ function Sakhi() {
   return (
     <Screen bg={t.reader}>
       {header}
-      <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>{text.title}</Text>
-      <Text style={[typo('small', readingTime(text.body, ct)), { color: t.sub, marginTop: 4 }]}>{[s.guru, readingTime(text.body, ct)].filter(Boolean).join(' · ')}</Text>
+      <Text accessibilityRole="header" style={[typo('display', text.title), { color: t.ink }]}>{text.title}</Text>
+      <Text style={[typo('small', readingTime(text.body, ct)), { color: t.sub, marginTop: 4 }]}>{[s.guru && ct(s.guru), readingTime(text.body, ct)].filter(Boolean).join(' · ')}</Text>
       {langs.length > 1 ? <View style={{ marginTop: 12 }}><LangPills lang={langs.includes(lang) ? lang : 'en'} onChange={setLang} langs={langs} /></View> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 }}>
         <HeaderAction icon="remove" label={ct('Smaller text')} disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
@@ -101,14 +101,14 @@ function Sakhi() {
       </View>
       <Divider />
       {more.review && s.extra ? <ReviewNote /> : null}
-      {text.summary ? <Text style={[type.title, { fontFamily: fonts.serifItalic, color: t.sub, fontSize: 19, marginBottom: 16 }]}>{text.summary}</Text> : null}
+      {text.summary ? <Text style={[typo('title', text.summary, 19, 34), { color: t.sub, marginBottom: 16 }, latinText(text.summary) && { fontFamily: fonts.serifItalic }]}>{text.summary}</Text> : null}
       {paragraphs(text.body).map((p, i) => (
-        <P key={i} style={{ fontSize: size, lineHeight: Math.round(size * 1.65), marginBottom: Math.round(size * 0.9) }}>{p}</P>
+        <P key={i} style={{ fontSize: size, lineHeight: hasGurmukhi(p) ? GURMUKHI_LINE(size) : Math.round(size * (latinText(p) ? 1.65 : 1.9)), marginBottom: Math.round(size * 0.9) }}>{p}</P>
       ))}
       {text.lesson ? (
         <View style={{ marginTop: 8, backgroundColor: t.sand, borderRadius: radius.card, padding: 18 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('What it teaches')), { color: t.ink }]}>{ct('What it teaches')}</Text>
-          <Text style={[type.heading, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 6, fontSize: Math.max(17, size), lineHeight: Math.round(Math.max(17, size) * 1.5) }]}>{text.lesson}</Text>
+          <Text style={[typo('heading', text.lesson, Math.max(17, size), Math.round(Math.max(17, size) * 1.5)), { color: t.ink, marginTop: 6 }, latinText(text.lesson) && { fontFamily: fonts.serifItalic }]}>{text.lesson}</Text>
         </View>
       ) : null}
       {more.shown ? <Sources list={sourcesList(s.extra?.sources)} /> : null}

@@ -57,7 +57,7 @@ export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessag
     setBusy(true);
     const r = await toggle(event, want).catch(() => ({ on: false, message: ct('The reminder could not be set. Please try again.') }));
     setBusy(false);
-    onMessage(r.message ?? '');
+    onMessage(r.message ? ct(r.message) : '');
   };
   // A 56 x 56 target around the drawn switch (audit M10).
   return (
@@ -86,7 +86,7 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
   const when = e ? nextOccurrence(e, now) : null;
   const top = Platform.OS === 'ios' ? 8 : insets.top + 8;
   const dateLine = when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, lang)} · ${countdown(daysUntil(when, now), ct)}` : ct('This date has passed');
-  const calLine = e ? calendarOf(e.note, ct) : '';
+  const calLine = e ? calendarOf(e.note, ct, lang) : '';
   const noteText = (e && publicNote(e.note)) || ct('No note added yet.');
   return (
     <Modal visible={!!event} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>

@@ -22,9 +22,10 @@ export default function MyLists() {
   const { on } = useContent();
   const st = useAffirmations();
   const [name, setName] = useState('');
-  const [newLang, setNewLang] = useState<ListLang>('en');
+  const [picked, setNewLang] = useState<ListLang | null>(null);
   const edit = on('affirm_edit');
   const lang = useOnboarding().saved.lang;
+  const newLang = picked ?? lang; // a new list starts in the app language
   const mine = st.lists.filter((l) => !l.base); // a changed ready list belongs to its ready list, not here
   if (!on('affirmations')) return <AffOff />;
   const make = () => {

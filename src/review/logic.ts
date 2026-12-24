@@ -131,6 +131,8 @@ export function aboutIn(rows: unknown, lang: Lang): AboutPart[] {
 export const BARAH_MAHA_BANI = 27;
 export const MONTHS = ['Chet', 'Vaisakh', 'Jeth', 'Harh', 'Sawan', 'Bhadon', 'Assu', 'Katak', 'Maghar', 'Poh', 'Magh', 'Phagun'] as const;
 export const MONTHS_GURMUKHI = ['ਚੇਤ', 'ਵੈਸਾਖ', 'ਜੇਠ', 'ਹਾੜ', 'ਸਾਵਣ', 'ਭਾਦੋਂ', 'ਅੱਸੂ', 'ਕੱਤਕ', 'ਮੱਘਰ', 'ਪੋਹ', 'ਮਾਘ', 'ਫੱਗਣ'] as const;
+// DRAFTS, native check needed (24 Dec 2026): the twelve months in Devanagari, for a page in Hindi.
+export const MONTHS_HINDI = ['चेत', 'वैसाख', 'जेठ', 'हाड़', 'सावन', 'भादों', 'अस्सू', 'कत्तक', 'मग्घर', 'पोह', 'माघ', 'फग्गण'] as const;
 const GURMUKHI_DIGITS = '੦੧੨੩੪੫੬੭੮੯';
 const pauriEnd = (text: string): number | null => {
   const m = /॥\s*([੦-੯]+)\s*॥/.exec(text);

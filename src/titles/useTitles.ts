@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { API_URL, useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { EMPTY_MAP, MACHINE_LINE, cleanMap, flagged, shownTitle, showsMachine, titleMatches, type TitleKind, type TitleMap } from './logic';
+import { chromeText } from '@/chrome/strings';
 
 type Loaded = TitleMap & { machine?: boolean };
 let cached: Loaded | null = null;
@@ -30,7 +31,7 @@ export function useTitles() {
   useEffect(() => { if (enabled) load().then(setMap); }, [enabled]);
   const machineOk = !!map.machine;
   const tt = useCallback((kind: TitleKind, id: string, english: string) => shownTitle(map, kind, id, english, lang, enabled, machineOk).text, [map, lang, enabled, machineOk]);
-  const flag = useCallback((kind: TitleKind, id: string, english: string) => flagged(shownTitle(map, kind, id, english, lang, enabled, machineOk)).note ? MACHINE_LINE : '', [map, lang, enabled, machineOk]);
+  const flag = useCallback((kind: TitleKind, id: string, english: string) => flagged(shownTitle(map, kind, id, english, lang, enabled, machineOk)).note ? chromeText(lang, MACHINE_LINE) : '', [map, lang, enabled, machineOk]);
   const match = useCallback((kind: TitleKind, id: string, english: string, query: string) => titleMatches(map, kind, id, english, query, enabled), [map, enabled]);
   return { tt, flag, match, enabled };
 }

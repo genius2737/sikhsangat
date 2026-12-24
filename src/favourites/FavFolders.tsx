@@ -11,7 +11,7 @@ import { shareWords } from '@/share';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import {
-  createFolder, deleteFolder, exportFavourites, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
+  createFolder, deleteFolder, exportFavourites, folderName, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
   renameFolder, restoreFolder, restoreItem, searchItems, sortItems, SORTS, type FavItem, type FavSlice, type Folder, type Sort,
 } from './logic';
 import { useFavWords, useNitnemWords, type FavWords } from './useFavWords';
@@ -19,6 +19,7 @@ import { NitnemPlayAll, useNitnemOn } from './NitnemFolder';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { moveInNitnem, nitnemFolderId } from './nitnem';
+import { useChrome } from '@/chrome/useChrome';
 
 export type Shown = FavItem & { icon: IconName; note?: string; gone?: boolean; open?: () => void };
 const nameError = (S: FavWords, e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
@@ -29,6 +30,7 @@ type Ask = { title: string; help?: string; value: string; multiline?: boolean; a
 export default function FavFolders({ items }: { items: Shown[] }) {
   const t = useTheme();
   const S = useFavWords();
+  const ct = useChrome();
   const N = useNitnemWords();
   const lines = useLines();
   const { state, updateFav } = useApp();
@@ -75,7 +77,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   const delFolder = (f: Folder) => {
     const index = state.favFolders.findIndex((x) => x.id === f.id);
     updateFav((s) => deleteFolder(s, f.id)); setFolder('all');
-    say(S.deleted(f.name), () => updateFav((s) => restoreFolder(s, f, index)));
+    say(S.deleted(folderName(f, ct)), () => updateFav((s) => restoreFolder(s, f, index)));
   };
   const askNew = () => setAsk({ title: S.newFolder, value: '', action: S.create, submit: (v) => {
     const r = createFolder(slice, v); if (r.error) return nameError(S, r.error);
@@ -123,7 +125,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
             value={current}
             choices={[
               { value: 'all', label: S.all, detail: String(items.length) },
-              ...state.favFolders.map((f) => ({ value: f.id, label: f.name, detail: String(f.keys.length) })),
+              ...state.favFolders.map((f) => ({ value: f.id, label: folderName(f, ct), detail: String(f.keys.length) })),
               { value: 'none', label: S.notInFolder, detail: String(itemsIn(slice, base, null).length) },
             ]}
             onChange={setFolder}
@@ -133,7 +135,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
       ) : (
         <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
           {pill(S.all, 'all', items.length)}
-          {state.favFolders.map((f) => pill(f.name, f.id, f.keys.length))}
+          {state.favFolders.map((f) => pill(folderName(f, ct), f.id, f.keys.length))}
           {pill(S.notInFolder, 'none', itemsIn(slice, base, null).length)}
           <Pill label={S.newFolder} icon="add" onPress={askNew} />
         </ScrollRow>
@@ -226,6 +228,7 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
 function MoveSheet({ slice, itemKey, onClose, onMove }: { slice: FavSlice; itemKey: string; onClose: () => void; onMove: (to: string | null) => void }) {
   const t = useTheme();
   const S = useFavWords();
+  const ct = useChrome();
   const lines = useLines();
   const here = foldersOf(slice, itemKey);
   const opt = (label: string, to: string | null, on: boolean) => (
@@ -239,7 +242,7 @@ function MoveSheet({ slice, itemKey, onClose, onMove }: { slice: FavSlice; itemK
   return (
     <Sheet title={S.moveTitle} onClose={onClose}>
       <ScrollView>
-        {slice.favFolders.map((f) => opt(f.name, f.id, here.includes(f.id)))}
+        {slice.favFolders.map((f) => opt(folderName(f, ct), f.id, here.includes(f.id)))}
         {opt(S.notInFolder, null, here.length === 0)}
       </ScrollView>
       <Button title={S.cancel} tone="ghost" onPress={onClose} />

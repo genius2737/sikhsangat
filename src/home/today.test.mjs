@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { firstLine, amritvelaOrder, gurpurabOnly, homeNextUp, hukamDue, HUKAM_AGAIN_MS, lineForHome, nextHukamLook } from './today.ts';
 import { toEvents, upcoming } from '../calendar/logic.ts';
+import { localDate } from '../chrome/dates.ts';
 
 test('first line skips headings and empty lines', () => {
   assert.equal(firstLine([{ gurmukhi: 'x', heading: true }, { gurmukhi: ' ', heading: false }, { gurmukhi: ' ab ', heading: false }]), 'ab');
@@ -25,8 +26,8 @@ test('Home Next Gurpurab: the next Gurpurab the jantri confirms, from the shippe
 test('Home Next up formats its day in Punjabi and Hindi from the Date itself (it built an invalid date before)', () => {
   const src = readFileSync(new URL('./NextUp.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /new Date\(date \+/);
-  assert.match(src, /date\.toLocaleDateString\(dateLocale\(lang\)/);
-  for (const loc of ['pa-IN', 'hi-IN']) assert.notEqual(new Date(2026, 11, 23).toLocaleDateString(loc, { day: 'numeric', month: 'long' }), 'Invalid Date');
+  assert.match(src, /localDate\(date, dateLocale\(lang\)/);
+  for (const loc of ['pa-IN', 'hi-IN']) assert.equal(localDate(new Date(2026, 11, 23), loc, { day: 'numeric', month: 'long' }), loc === 'pa-IN' ? '23 ਦਸੰਬਰ' : '23 दिसंबर');
 });
 test('Home names an earlier Hukamnama day by its date, never as today\'s', async () => {
   const { readFileSync } = await import('node:fs');

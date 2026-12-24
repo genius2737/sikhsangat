@@ -44,7 +44,7 @@ function EventRow({ event, date, days, onOpen, onMessage, tile }: { event: CalEv
   const title = eventTitle(event, lang);
   const when = formatDate(date, undefined, lang) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
   const shortWhen = formatDate(date, { weekday: 'long' }, lang) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
-  const cal = calendarOf(event.note, ct);
+  const cal = calendarOf(event.note, ct, lang);
   const caution = dateCaution(event) ? ct(dateCaution(event)) : '';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
@@ -134,6 +134,7 @@ function CalendarScreen() {
   const selLine = selected ? calendarLine(new Date(view.year, view.month - 1, selected), ct, lang) : '';
   const selMonths = selected ? monthsLine(new Date(view.year, view.month - 1, selected), ct, lang) : '';
   const span = nsOn ? nanakshahiSpan(view.year, view.month) : null;
+  const spanText = span ? (lang === 'pa' ? span.pa : lang === 'hi' ? span.hi : span.latin) : '';
   const monthList = useMemo(() => [...byDay].sort(([a], [b]) => a - b).flatMap(([day, evs]) => evs.map((event) => ({ event, date: new Date(view.year, view.month - 1, day) }))), [byDay, view]);
   const noYear = all.length > 0 && !yearAdded(all, view.year); // L9: said in words, not an empty grid
   const weeks = Array.from({ length: cells.slice(35).some(Boolean) ? 6 : 5 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
@@ -150,8 +151,8 @@ function CalendarScreen() {
       </View>
       {span ? (
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
-          <Text style={[typo('small', ct('Nanakshahi: {date}', { date: span.latin })), { color: t.sub }]}>{ct('Nanakshahi: {date}', { date: span.latin })}</Text>
-          <GText size={16} muted>{span.gurmukhi}</GText>
+          <Text style={[typo('small', ct('Nanakshahi: {date}', { date: spanText })), { color: t.sub }]}>{ct('Nanakshahi: {date}', { date: spanText })}</Text>
+          {lang === 'pa' ? null : <GText size={16} muted>{span.gurmukhi}</GText>}
         </View>
       ) : null}
       {isThisMonth ? (

@@ -3,9 +3,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
-import { Button, radius, type, useTheme } from '@/ui';
+import { Button, radius, type, typo, useTheme } from '@/ui';
 import { tr, type Lang } from './logic';
 import { permissionHelp } from '@/notifications';
+import { chromeText } from '@/chrome/strings';
 
 export function HukamLoading({ lang }: { lang: Lang }) {
   const t = useTheme();
@@ -46,7 +47,7 @@ export function HukamNotYet({ lang, time, onYesterday, onRemind, reminded }: { l
       <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{tr('notYet', lang)}</Text>
       <Button title={tr('yesterday', lang)} tone="accent" onPress={onYesterday} />
       {reminded ? <Text style={[type.label, { color: t.ink }]} accessibilityLiveRegion="polite">{tr('remindOn', lang, { time })}</Text> : <Button title={tr('remind', lang, { time })} tone="ghost" onPress={onRemind} />}
-      {reminded === false ? <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]} accessibilityLiveRegion="polite">{permissionHelp()}</Text> : null}
+      {reminded === false ? <Text style={[typo('body', chromeText(lang, permissionHelp())), { color: t.sub, textAlign: 'center', maxWidth: 360 }]} accessibilityLiveRegion="polite">{chromeText(lang, permissionHelp())}</Text> : null}
     </View>
   );
 }

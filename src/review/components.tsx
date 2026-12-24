@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Icon } from '@/art/Icon';
 import { Card, Pill, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -46,13 +46,14 @@ export function ReviewGate({ flag, name, children }: { flag: string; name: strin
   return <>{review ? <ReviewNote /> : null}{children}</>;
 }
 
-// English / ਪੰਜਾਬੀ / हिंदी, remembered per section.
+// English / ਪੰਜਾਬੀ / हिंदी, remembered per section. Until a chip is tapped the page is in the app language (docs/DESIGN-RULES.md, Language).
 export function useLang(key: string): [Lang, (l: Lang) => void] {
   const k = 'sangat-saathi:lang:' + key;
-  const [lang, setLang] = useState<Lang>('en');
+  const app = useChromeLang();
+  const [picked, setLang] = useState<Lang | null>(null);
   useEffect(() => { AsyncStorage.getItem(k).then((v) => { if (isLang(v)) setLang(v); }).catch(() => {}); }, [k]);
   const set = useCallback((l: Lang) => { setLang(l); AsyncStorage.setItem(k, l).catch(() => {}); }, [k]);
-  return [lang, set];
+  return [picked ?? app, set];
 }
 export function LangPills({ lang, onChange, langs }: { lang: Lang; onChange: (l: Lang) => void; langs?: Lang[] }) {
   const ct = useChrome();

@@ -12,6 +12,7 @@ import { LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordin
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
+import { baniIn } from '@/nitnem/baniIn';
 
 // One bani's folder (feat_bani_folders, with feat_paath_audio): every reciter version of the bani, grouped by reciter.
 export default function BaniFolderScreen() {
@@ -25,6 +26,7 @@ export default function BaniFolderScreen() {
   const { lang, setLang } = usePaathPrefs();
   const rec = useLibraryRecordings();
   const name = NITNEM.find((b) => b.id === baniId)?.title ?? baniName(baniId);
+  const shown = baniIn(lang, baniId, name);
   // "Bani folder" is a top bar name (src/chrome/headerTitles.ts), as the root layout shows it.
   if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: ht('Bani folder') }} /><StateNote art={EmptySaved} body={ct('Bani folders are not switched on.')}><HomeButton /></StateNote></Screen>;
   // An address without a bani (a cut-off link) said "Bani NaN".
@@ -33,7 +35,7 @@ export default function BaniFolderScreen() {
   const folder = folderFor(items, baniId, tracks.length ? { [baniId]: tracks.length } : undefined);
   return (
     <Screen style={column}>
-      <Stack.Screen options={{ title: name }} />
+      <Stack.Screen options={{ title: shown }} />
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Button title={tr('read', lang)} icon="book-outline" tone="accent" style={{ minWidth: 200 }} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(baniId), title: name } })} />
         <LangPicker lang={lang} setLang={setLang} />

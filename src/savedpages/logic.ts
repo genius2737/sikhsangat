@@ -4,6 +4,7 @@
 // The server keeps the saved copies (backend/savedpages.js; saved by backend/scripts/save-pages.js). Plain TypeScript
 // with no React Native imports, so logic.test.mjs runs it under Node.
 
+import { writtenDate } from '../chrome/dates.ts';
 export type Lang = 'en' | 'pa' | 'hi';
 export type Run = { text: string; b?: boolean; i?: boolean; href?: string };
 export type Block =
@@ -147,7 +148,7 @@ const W = {
 export type WordKey = keyof typeof W;
 export const word = (k: WordKey, lang: string) => (W[k] as L3)[(lang === 'pa' || lang === 'hi' ? lang : 'en') as Lang];
 export function creditLine(p: { siteName: string; site: string; savedAt: string }, lang: string): string {
-  const date = savedDate(p.savedAt);
+  const date = writtenDate(savedDate(p.savedAt), lang);
   return word(date ? 'credit' : 'creditNoDate', lang).replace(/\{site\}/g, p.siteName).replace('{host}', p.site).replace('{date}', date);
 }
 

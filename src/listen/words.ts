@@ -648,7 +648,7 @@ const trN = (tr: Tr, n: number, one: string, many: string) => tr(n === 1 ? one :
 export const trWeek = (tr: Tr, w: { sessions: number; days: number }) =>
   tr('Last 7 days, all recordings: {sessions} on {days}.', { sessions: trN(tr, w.sessions, '{n} session', '{n} sessions'), days: trN(tr, w.days, '{n} day', '{n} days') });
 export function trEntry(tr: Tr, e: { at: number; kind: 'tune' | 'turns'; lines: number; score: number | null }, locale?: string): string {
-  const when = new Date(e.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const when = localDate(new Date(e.at), locale, { day: 'numeric', month: 'short' });
   const lines = trN(tr, e.lines, '{n} line', '{n} lines');
   if (e.kind === 'turns') return tr('{when}, sang after the ragi: {lines}', { when, lines });
   return e.score == null ? tr('{when}, tune guide: too little heard to say over {lines}', { when, lines })

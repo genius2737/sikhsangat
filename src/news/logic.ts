@@ -2,6 +2,8 @@
 // directly. The server (backend/news.js) reads the papers' feeds; this file checks what comes back, keeps the phone's
 // own choices (topics, sources, alerts) and filters the list. Every item opens the paper's own page.
 
+import { localDate } from '../chrome/dates.ts';
+
 export type Topic = { id: string; label: string };
 export type Source = { id: string; name: string; lang: string; site: string; official: boolean };
 // own: the owner's own item from the dashboard (its full text in `text`; the link is optional).
@@ -222,11 +224,11 @@ export function timeAgo(iso: string, now: number): string {
 export const hasGurmukhi = (v: string) => /[਀-੿]/.test(v);
 
 // The date and time on a story card: "1 December 2026, 14:05" in the phone's own language and time zone.
-export function storyTime(iso: string): string {
+export function storyTime(iso: string, locale?: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const d = new Date(t);
-  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  return `${localDate(d, locale, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 }
 
 // The gallery list from the server: only photos with a credit and our own server's image address.

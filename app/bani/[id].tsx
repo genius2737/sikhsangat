@@ -14,10 +14,11 @@ import { readerTitle, tr } from '@/paath/logic';
 import { useVyakhyaSaved } from '@/vyakhya/store';
 import { useContent } from '@/content';
 import { useApp } from '@/store';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { typo, useTheme } from '@/ui';
 import { nitnemOverride } from '@/dailyquote/meaning';
 import type { MeaningPrefs } from '@/library/rowsLogic';
+import { baniIn } from '@/nitnem/baniIn';
 
 // One Nitnem bani in the reader, with its Listen and Vyakhya panels. Used by the bani screen (below) and by
 // the Amritvela routine (app/amritvela-routine/read.tsx), which adds its own step bar above (`top`) and its Next button
@@ -60,5 +61,9 @@ export default function BaniScreen() {
   const { id, title } = useLocalSearchParams<{ id: string | string[]; title?: string | string[] }>();
   // A link with no title (Gutkas) names the bani; a parameter given twice arrives as an array, and the first counts.
   const one = Array.isArray(id) ? id[0] ?? '' : id;
-  return (<><Stack.Screen options={{ title: readerTitle(title, one) }} /><BaniView id={one} /></>);
+  // Named in the app language only where the top bar is (feat_header_i18n), like every other screen name there.
+  const { on } = useContent();
+  const app = useChromeLang();
+  const lang = on('header_i18n') ? app : 'en';
+  return (<><Stack.Screen options={{ title: baniIn(lang, one, readerTitle(title, one)) }} /><BaniView id={one} /></>);
 }

@@ -18,6 +18,7 @@ import {
   CARD_H, CARD_W, DEFAULT_PREFS, LAYOUTS, MAX_NAME, NAME_KEY, SOURCES, THEMES, cardFile, cardSvg, cleanName, cleanPhoto, cleanPrefs, labelFor,
   occasions, photoUri, tr, whenWords, type Prefs,
 } from '@/statuscards/logic';
+import { useChromeLang } from '@/chrome/useChrome';
 
 // Status share cards (feat_status_cards): one Gurbani line from BaniDB, with its Ang, as a plain picture for a status or a
 // message. Cards for today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh and Dukh Bhanjan. The person
@@ -28,7 +29,10 @@ export default function StatusCards() {
   const enabled = on('status_cards');
   const events = useEvents();
   const { width } = useWindowDimensions();
-  const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
+  // The app language until a language chip is tapped here (docs/DESIGN-RULES.md, Language).
+  const app = useChromeLang();
+  const [kept, setPrefsState] = useState<Prefs | null>(null);
+  const prefs = useMemo<Prefs>(() => kept ?? { ...DEFAULT_PREFS, lang: app }, [kept, app]);
   const [pick, setPick] = useState('today');
   const [variant, setVariant] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>(null);
@@ -40,7 +44,7 @@ export default function StatusCards() {
   const rule = usePangtiRule();
   const lang: Lang = prefs.lang;
 
-  useEffect(() => { AsyncStorage.getItem(NAME_KEY).then((s) => setPrefsState(cleanPrefs(s))).catch(() => {}); }, []);
+  useEffect(() => { AsyncStorage.getItem(NAME_KEY).then((s) => { if (s) setPrefsState(cleanPrefs(s)); }).catch(() => {}); }, []);
   const setPrefs = useCallback((p: Prefs) => { setPrefsState(p); AsyncStorage.setItem(NAME_KEY, JSON.stringify(p)).catch(() => {}); }, []);
 
   const day = new Date().toDateString();

@@ -7,7 +7,7 @@ import { Divider } from '@/art';
 import { EntryRow } from '@/page/parts';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
-import { Guru as GuruRow, guruDays, gurdwarasOf, gurushipLabel, isoDay, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
+import { bornText, Guru as GuruRow, guruDays, gurdwarasOf, gurushipLabel, isoDay, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
 import { banisOf, type BaniRow } from '@/gurus/banis';
 import banisFile from '@/search/banis.json';
 import { BANI_NAMES, baniTitleOf } from '@/search/logic';
@@ -24,6 +24,7 @@ import { useLines } from '@/display/lines';
 import { FeatureGate } from '@/page/WayOn';
 import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
+import { baniIn } from '@/nitnem/baniIn';
 
 const BANI_ROWS = (banisFile as { banis: BaniRow[] }).banis;
 const BANIS_NOTE = 'Banis whose heading names this Guru, or that the text above names. Not every shabad of the Guru is listed here.';
@@ -38,7 +39,7 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
       <Icon name={icon} size={18} color={t.icon} style={{ marginTop: 2 }} />
       <View style={{ flex: 1 }}>
         <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
-        <Text style={[type.body, { color: t.ink, marginTop: 2 }]}>{value}</Text>
+        <Text style={[typo('body', value), { color: t.ink, marginTop: 2 }]}>{value}</Text>
       </View>
     </View>
   );
@@ -55,14 +56,14 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
     <Pressable
       style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
       accessibilityRole="button"
-      accessibilityLabel={ct(next ? 'Next Guru: {name}' : 'Previous Guru: {name}', { name: guru.name })}
+      accessibilityLabel={ct(next ? 'Next Guru: {name}' : 'Previous Guru: {name}', { name: ct(guru.name) })}
       onPress={() => router.replace({ pathname: '/guru/[id]', params: { id: guru.id } })}
     >
       <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', nextWord), { color: t.sub }]}>{nextWord}</Text>
       </View>
-      <Text numberOfLines={lines(2)} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('label', ct(guru.name)), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{ct(guru.name)}</Text>
     </Pressable>
   );
 }
@@ -90,7 +91,7 @@ function Guru() {
   const index = gurus.findIndex((x) => x.id === id);
   const g = gurus[index];
   // The Guru's name is the page's title, also in the browser's tab and to a screen reader (M43).
-  const header = <Stack.Screen options={{ title: g ? g.name : ct('The Ten Gurus'), headerStyle: { backgroundColor: t.reader } }} />;
+  const header = <Stack.Screen options={{ title: g ? (on('header_i18n') ? ct(g.name) : g.name) : ct('The Ten Gurus'), headerStyle: { backgroundColor: t.reader } }} />;
   const banis = useMemo(() => (g ? banisOf(index + 1, g.summary, BANI_ROWS, baniTitleOf, (n) => BANI_NAMES[n] ?? []) : []), [g, index]);
   if (!g) return (
     <Screen>
@@ -118,15 +119,15 @@ function Guru() {
         <GuruPortrait name={g.name} id={g.id} />
         <TimelineCard gurus={gurus} active={g.id} />
       </>) : (<>
-      <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>{g.name}</Text>
+      <Text accessibilityRole="header" style={[typo('display', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
       <Text style={[typo('body', order), { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
       <GuruPortrait name={g.name} id={g.id} />
       <TimelineStrip gurus={gurus} active={g.id} />
       {g.essence ? <Text style={[type.heading, { fontFamily: fonts.serifItalic, color: t.sub, marginTop: 20 }]}>{g.essence}</Text> : null}
       <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>
-        <Fact icon="calendar-outline" label={ct('Born')} value={g.born} />
+        <Fact icon="calendar-outline" label={ct('Born')} value={bornText(g.born, ct, lang)} />
         <Fact icon="location-outline" label={ct('Place of birth')} value={g.place} />
-        <Fact icon="time-outline" label={index === 0 ? ct('Guru (founder)') : ct('Guruship')} value={gurushipLabel(g)} />
+        <Fact icon="time-outline" label={index === 0 ? ct('Guru (founder)') : ct('Guruship')} value={gurushipLabel(g, ct)} />
       </View>
       </>)}
       {g.summary ? (
@@ -153,9 +154,9 @@ function Guru() {
           <Text accessibilityRole="header" style={[typo('title', ct('Banis')), { color: t.ink, marginBottom: 4 }]}>{ct('Banis')}</Text>
           <Text style={[typo('small', ct(BANIS_NOTE)), { color: t.sub, marginBottom: 4 }]}>{ct(BANIS_NOTE)}</Text>
           {banis.map((b) => (
-            <EntryRow key={b.id} label={ct('Read {title}', { title: b.title })} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}>
-              <Text style={[typo('heading', b.title), { color: t.ink }]}>{b.title}</Text>
-              <GText size={17} muted>{b.gurmukhi}</GText>
+            <EntryRow key={b.id} label={ct('Read {title}', { title: baniIn(lang, b.id, b.title) })} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}>
+              {lang === 'pa' ? null : <Text style={[typo('heading', baniIn(lang, b.id, b.title)), { color: t.ink }]}>{baniIn(lang, b.id, b.title)}</Text>}
+              <GText size={17} muted={lang !== 'pa'}>{b.gurmukhi}</GText>
             </EntryRow>
           ))}
         </View>

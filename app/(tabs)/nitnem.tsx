@@ -17,6 +17,7 @@ import { AddedNitnem, openBani as openListedBani } from '@/gutkas/components';
 import { baniKey, isNitnem } from '@/gutkas/logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { FeatureGate } from '@/page/WayOn';
+import { baniIn } from '@/nitnem/baniIn';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -35,7 +36,8 @@ export default function NitnemGated() {
 function Nitnem() {
   const t = useTheme();
   const ct = useChrome();
-  const pa = useChromeLang() === 'pa';
+  const lang = useChromeLang();
+  const pa = lang === 'pa';
   const a11y = useA11yPass();
   const polish = usePolish();
   const [filter, setFilter] = useState<Filter>('All');
@@ -78,7 +80,7 @@ function Nitnem() {
             const key = keyOf(b);
             const pos = rs.pos[key];
             const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
-            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : b.title} when={ct(when)} progress={isRead(b, when) ? 0 : pct} done={isRead(b, when)}
+            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : baniIn(lang, b.id, b.title)} when={ct(when)} progress={isRead(b, when) ? 0 : pct} done={isRead(b, when)}
               status={isRead(b, when) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b)} />;
           }) : <ArchGrid>
             {groups[when].map((b) => {
@@ -88,18 +90,18 @@ function Nitnem() {
               // Progress only for a reading in progress: a finished one starts again from the top.
               const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
               const status = done ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : '';
-              const name = pa && b.gurmukhi ? b.gurmukhi : b.title;
+              const name = baniIn(lang, b.id, b.title);
               return (
                 <ArchTile
                   key={b.id}
                   gurmukhi={b.gurmukhi || undefined}
-                  label={pa && b.gurmukhi ? '' : b.title}
+                  label={pa && b.gurmukhi ? '' : name}
                   accessibilityLabel={`${name}, ${ct(when)}${status ? ', ' + status : ''}`}
                   onPress={() => openBani(b)}
                   footer={done ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} {...decorative(a11y)}>
                       <Icon name="checkmark-circle" size={18} color={t.icon} />
-                      <Text style={[type.small, { color: t.sub }]}>{status}</Text>
+                      <Text style={[typo('small', status), { color: t.sub }]}>{status}</Text>
                     </View>
                   ) : pct > 0 ? <View style={{ alignSelf: 'stretch' }}><ProgressBar value={pct} /></View> : undefined}
                 />

@@ -40,9 +40,12 @@ export function previewOf(text: string, secure: boolean, max = 60): string {
 }
 
 // Under a box that takes any of the three languages (feat_keypads).
-export const LANG_HINT = ['Type in ', 'ਪੰਜਾਬੀ', ', English or ', 'हिन्दी'] as const;
+export const LANG_HINT = 'Type in {pa}, English or {hi}';
 
-// Words on the panel, in English (the keys themselves carry the other languages).
+// The three languages by one plain English word, for src/chrome/pageStrings.ts.
+export const LANG_WORD = { en: 'English', hi: 'Hindi', pa: 'Punjabi' } as const;
+
+// Words on the panel. English here; the screen shows them in the app language (src/chrome/pageStrings.ts).
 export const KB_TEXT = {
   hide: 'Hide keyboard',
   shift: 'Shift',
@@ -52,10 +55,8 @@ export const KB_TEXT = {
   newline: 'New line',
   symbols: 'Numbers and symbols',
   letters: 'Letters',
-  lang: (next: string) => `Language, now changes to ${next}`,
   phoneticOn: 'Phonetic typing is on: type in English letters',
   phoneticOff: 'Phonetic typing is off',
   globe: 'In-app keyboard: English, Hindi and Punjabi',
   globeClose: 'Close the in-app keyboard',
-  typingIn: 'Typing in',
 };

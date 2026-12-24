@@ -7,7 +7,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, Card, column, ListGroup, MIN_TOUCH, P, Pill, ProgressBar, Row, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
-import { useAppLang } from '@/onboarding/store';
+import { useChromeLang } from '@/chrome/useChrome';
 import {
   DEFAULT_ROUTINE, SIMRAN_MINUTES, doneCount, isDefault, moveBani, restartProgress, routineChoices, toggleBani, type Routine,
 } from '@/amritvela/routine';
@@ -18,13 +18,14 @@ import { loadAlarm } from '@/alarm/schedule';
 import type { Alarm } from '@/alarm/logic';
 import { formatTime } from '@/notifications';
 import { HomeButton } from '@/page/WayOn';
+import { baniIn } from '@/nitnem/baniIn';
 
 export default function AmritvelaRoutine() {
   const t = useTheme();
   const rt = useRoutineText();
   const name = useStepName();
   const { on } = useContent();
-  const pa = useAppLang() === 'pa' && on('chrome_i18n');
+  const lang = useChromeLang();
   const r = useRoutine();
   const open = openStep;
   // `edit=1` (Change the routine on a card): the editor opens at once.
@@ -47,7 +48,7 @@ export default function AmritvelaRoutine() {
   // Banis already in the routine come first, in its order; the rest follow as they are in the Nitnem list.
   const ordered = [...r.routine.banis.map((id) => choices.find((b) => b.id === id)).filter((b): b is (typeof choices)[number] => !!b),
     ...choices.filter((b) => !r.routine.banis.includes(b.id))];
-  const baniName = (b: (typeof choices)[number]) => (pa && b.gurmukhi ? b.gurmukhi : b.title);
+  const baniName = (b: (typeof choices)[number]) => baniIn(lang, b.id, b.title);
 
   return (
     <Screen style={column}>

@@ -15,6 +15,7 @@ import { isAngSaved, loadAng, markNoteSeen, prefetchAng, setLastAng, useSggsStat
 import { LAST_ANG, angBack, angMove, angParam, lineParam, menuUnder } from '@/sggs/ang';
 import { StateNote } from '@/page/parts';
 import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
+import { localDate } from '@/chrome/dates';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
@@ -35,7 +36,7 @@ const lastRead = (ms: number, ct: ReturnType<typeof useChrome>, lang: string) =>
   const d = new Date(ms);
   return d.toDateString() === new Date().toDateString()
     ? ct('Last read today')
-    : ct('Last read {date}', { date: d.toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'short' }) });
+    : ct('Last read {date}', { date: localDate(d, dateLocale(lang), { day: 'numeric', month: 'short' }) });
 };
 
 // Guru Granth Sahib by Ang. Opens on an index (continue, jump, search, bookmarks) unless a link names an Ang: /sggs?ang=700.

@@ -397,9 +397,9 @@ function SettingsList({ has }: { has: { language: boolean } }) {
       ) : null}
       {on('local_library') && API_URL ? (
         <>
-          <SectionTitle title={OWNER_TEXT.section} />
+          <SectionTitle title={ct(OWNER_TEXT.section)} />
           <ListGroup>
-            <ListItem icon="musical-notes" label={OWNER_TEXT.rowTitle} detail={OWNER_TEXT.rowDetail} href="/my-library" />
+            <ListItem icon="musical-notes" label={ct(OWNER_TEXT.rowTitle)} detail={ct(OWNER_TEXT.rowDetail)} href="/my-library" />
           </ListGroup>
         </>
       ) : null}
