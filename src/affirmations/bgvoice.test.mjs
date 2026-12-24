@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CAPS, clampInterval, cleanPrefs, DEFAULT_PREFS, planFor, linesFor, clampOpacity, INTERVAL_RANGE } from './everywhere.ts';
 import {
-  DEFAULT_BGVOICE, VOLUME, allDayMayRun, batteryStops, capsFor, cleanBgVoice, clampVoiceVolume, effectiveVolume, inSchedule, lineForSlot, mayStart,
+  DEFAULT_BGVOICE, VOLUME, allDayMayRun, batteryStops, capsFor, cleanBgVoice, clampVoiceVolume, effectiveVolume, inSchedule, lineForSlot, mayStart, nextPause,
   perHour, shownForMs, slotOf,
 } from './bgvoice.ts';
 import { createRequire } from 'node:module';
@@ -32,12 +32,43 @@ test('the interval never goes below the floor and a line stays at least 500 ms',
   assert.equal(perHour(10), 360);
   assert.equal(perHour(0), Math.floor(3600 / INTERVAL_RANGE.min));
 });
-test('the voice is audible but low: never silent, never loud, quieter while other audio plays', () => {
+test('the voice is audible but low: never silent, never loud', () => {
   for (const v of [0, -1, NaN, undefined, 5]) { const c = clampVoiceVolume(v); assert.ok(c >= VOLUME.min && c <= VOLUME.max); }
   assert.ok(VOLUME.default >= 0.2 && VOLUME.default <= 0.4);
-  const a = effectiveVolume(DEFAULT_BGVOICE, false);
-  const b = effectiveVolume(DEFAULT_BGVOICE, true);
-  assert.ok(b < a && b > 0);
+  assert.equal(effectiveVolume(DEFAULT_BGVOICE), VOLUME.default);
+});
+test('H16: other sound stops the voice, and only a press of Play starts it again', () => {
+  const going = { paused: false, why: null };
+  const stopped = nextPause(going, 'other-sound');
+  assert.deepEqual(stopped, { paused: true, why: 'other' });
+  assert.deepEqual(nextPause(stopped, 'focus-back'), stopped, 'it does not start by itself in the gap between two shabads');
+  assert.deepEqual(nextPause(stopped, 'play'), going);
+  // A phone call or a spoken direction: stopped for that moment, then on again.
+  for (const e of ['focus-lost', 'focus-duck']) {
+    const held = nextPause(going, e);
+    assert.deepEqual(held, { paused: true, why: 'moment' }, e);
+    assert.deepEqual(nextPause(held, 'focus-back'), going);
+    assert.deepEqual(nextPause(held, 'other-sound'), stopped, 'kirtan started during the call: it stays stopped');
+  }
+  // The person's own Pause is never undone by the phone.
+  const mine = nextPause(going, 'pause');
+  assert.deepEqual(mine, { paused: true, why: 'user' });
+  for (const e of ['focus-back', 'other-sound', 'focus-lost', 'tick', 'focus-held']) assert.deepEqual(nextPause(mine, e), mine, e);
+});
+test('H16: nothing speaks quieter under other sound any more, in the app or in the Android helper', () => {
+  const kt = (f) => fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/' + f, 'utf8');
+  const tsx = fs.readFileSync('src/affirmations/BackgroundVoice.tsx', 'utf8');
+  assert.ok(!/DUCK_FACTOR|ducked/.test(tsx + fs.readFileSync('src/affirmations/bgvoice.ts', 'utf8')));
+  assert.ok(!/voiceVolume \* 0\.5f/.test(kt('OverlayLayer.kt')));
+  assert.match(kt('OverlayLayer.kt'), /isMusicActive && !t\.isSpeaking\) return/, 'after the app is closed the phone voice stays quiet too');
+  const svc = kt('BgVoiceService.kt');
+  const listener = svc.slice(svc.indexOf('setOnAudioFocusChangeListener'), svc.indexOf('focus = req'));
+  assert.match(listener, /AUDIOFOCUS_LOSS -> \{ focus = null; giveWay\(\) \}/);
+  assert.match(listener, /AUDIOFOCUS_LOSS_TRANSIENT, AudioManager\.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK/);
+  assert.ok(!/carry on quietly/.test(svc));
+  assert.match(tsx, /'other-sound'/);
+  assert.match(V.duckNote.en, /stops/);
+  assert.match(V.pausedOther.en, /Play/);
 });
 test('the voice and the faint line pick the same line for the same moment, never twice in a row', () => {
   const pool = ['a', 'b', 'c', 'd'].map((id) => ({ id, text: id }));

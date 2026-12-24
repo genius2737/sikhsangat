@@ -38,7 +38,7 @@ export default function OverlayDriver() {
       if (native.isRunning() && !getSession().running) {
         const raw = native.overlaySession();
         const o = raw ? JSON.parse(raw) : null;
-        if (o && Number.isFinite(o.startedAt) && Number.isFinite(o.seed)) adoptSession(o.startedAt, o.seed);
+        if (o && Number.isFinite(o.startedAt) && Number.isFinite(o.seed)) adoptSession(o.startedAt, o.seed, !native.isPlaying());
         else native.stop(); // a notification with nothing behind it: remove it
       }
     } catch {}
@@ -63,7 +63,7 @@ export default function OverlayDriver() {
       try { allowed = native.canDrawOverlays(); inBuild = native.overlayInBuild(); } catch {}
       canDraw = overlayState({ os: 'android', hasNative: true, inBuild, wanted: true, noticeAccepted: ev.noticeAccepted, granted: allowed }) === 'ok';
     }
-    const voice = { on: vp.voiceOn && vp.source === 'device', volume: effectiveVolume(vp, false), rate: RATE[vp.speed], voiceId: vp.voiceId };
+    const voice = { on: vp.voiceOn && vp.source === 'device', volume: effectiveVolume(vp), rate: RATE[vp.speed], voiceId: vp.voiceId };
     const send = () => {
       const cfg = buildOverlay({ pool, seed: session.seed, startedAt: session.startedAt, now: Date.now(), prefs: ev, dark, still, draw: canDraw, voice });
       if (!cfg) { sent.current = null; try { native!.overlayClear(); } catch {} return; }

@@ -72,6 +72,9 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
     if (listen.phase === 'playing' || listen.phase === 'buffering' || listen.phase === 'loading') listen.pause();
   }, [lines.length, pos.done, slept, listen]);
 
+  // Kirtan or radio started while the affirmations play: they stop, and never play over it (H16).
+  useEffect(() => { if (listen.phase === 'playing' && playingRef.current) pause(); }, [listen.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggle = useCallback(() => (playingRef.current ? pause() : play()), [pause, play]);
   // Next and Previous start a new line, so they never come faster than 3 a second (no quick flashing in Silent mode).
   const lastSkip = useRef(0);

@@ -3,7 +3,9 @@
 // same line the faint layer shows for the same moment (see lineForSlot), at a low audible volume, and keeps going with
 // the screen off: Android through the foreground service (modules/sangat-bgvoice), iPhone through the audio background
 // mode, and the web only while the page is open (Media Session on an installed web app). Stop silences everything.
-import React, { useEffect, useRef } from 'react';
+// It is never heard over other sound (H16): when kirtan, radio or anything else plays, in this app or (Android) another, it
+// stops and stays stopped until the person presses Play. An iPhone and a browser do not tell an app what other apps play.
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import * as Speech from 'expo-speech';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
@@ -14,7 +16,7 @@ import { planFor } from './everywhere';
 import { useBackgroundLines, useEverywhere, setEverywhere } from './everywhereStore';
 import { useAffirmations } from './storage';
 import { RATE, allDayMayRun, effectiveVolume, lineForSlot } from './bgvoice';
-import { getSession, pauseSession, stopSession, useSession, waitSession, useBgVoice } from './bgvoiceStore';
+import { getSession, stopSession, useSession, voiceEvent, waitSession, useBgVoice } from './bgvoiceStore';
 import { native, readBattery, type ServiceAction } from './bgvoiceNative';
 import { V, t3 } from './bgvoiceText';
 
@@ -38,7 +40,8 @@ export default function BackgroundVoice() {
   const vp = useBgVoice();
   const session = useSession();
   const { prefs: aff, recordings } = useAffirmations();
-  const otherAudio = useListen().phase === 'playing';
+  const phase = useListen().phase;
+  const otherAudio = phase === 'playing' || phase === 'buffering' || phase === 'loading';
   const feature = on('bg_voice') && on('affirm_everywhere');
   const live = feature && session.running;
   const featureNow = useRef(feature);
@@ -47,15 +50,22 @@ export default function BackgroundVoice() {
   const plan = planFor(ev.speed, ev.intervalSec);
 
   // The latest values, read by timers without restarting them.
-  const now = useRef({ vp, session, otherAudio, pool, recordings, lang, ducked: false, hold: false });
-  now.current = { ...now.current, vp, session, otherAudio, pool, recordings, lang };
+  const now = useRef({ vp, session, pool, recordings, quiet: false });
+  // Nothing sounds before the Android helper has said that nothing else is playing (its "focus-held").
+  const [clear, setClear] = useState(!native);
+  const quiet = session.paused || session.waiting || otherAudio || !clear;
+  now.current = { vp, session, pool, recordings, quiet };
+  const speaking = useRef(0); // the line the computer voice is in the middle of, or 0
+  const lineNo = useRef(0);
 
   const voice = useAudioPlayer(null);
   const bg = useAudioPlayer(null);
   const bgUrl = aff.bg?.url ?? '';
+  const heard = vp.voiceOn || !!bgUrl; // words alone are not sound: they need no quiet
 
   // Stop everything the voice started.
   const silence = () => {
+    speaking.current = 0;
     Speech.stop().catch(() => {});
     try { voice.pause(); } catch {}
     try { bg.pause(); } catch {}
@@ -66,26 +76,26 @@ export default function BackgroundVoice() {
     if (!live) return;
     setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {});
     const text = t3(V.notifTitle, lang);
-    if (native) { try { native.start(text, '', t3(V.pause, lang), t3(V.play, lang), t3(V.stop, lang)); } catch {} }
+    if (native) { try { native.setSound(heard); native.start(text, '', t3(V.pause, lang), t3(V.play, lang), t3(V.stop, lang)); } catch {} }
     const off = native?.addListener('onAction', (e: { action: ServiceAction }) => {
       if (e.action === 'stop') stopSession('user');
-      else if (e.action === 'pause' || e.action === 'focus-lost') { pauseSession(true); silence(); }
-      else if (e.action === 'play' || e.action === 'focus-back') { now.current.ducked = false; pauseSession(false); }
-      else if (e.action === 'focus-duck') now.current.ducked = true;
+      else if (e.action === 'focus-held') setClear(true);
+      else if (e.action !== 'tick') { voiceEvent(e.action); if (getSession().paused) silence(); }
     });
     let cleanupWeb = () => {};
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
       const ms = (navigator as any).mediaSession;
       try {
         if (typeof MediaMetadata !== 'undefined') ms.metadata = new MediaMetadata({ title: text, artist: 'Sangat Saathi' });
-        ms.setActionHandler('play', () => pauseSession(false));
-        ms.setActionHandler('pause', () => { pauseSession(true); silence(); });
+        ms.setActionHandler('play', () => voiceEvent('play'));
+        ms.setActionHandler('pause', () => { voiceEvent('pause'); silence(); });
         ms.setActionHandler('stop', () => stopSession('user'));
         cleanupWeb = () => { try { ['play', 'pause', 'stop'].forEach((a) => ms.setActionHandler(a, null)); ms.metadata = null; } catch {} };
       } catch {}
     }
     return () => {
       off?.remove(); cleanupWeb(); silence();
+      if (native) setClear(false); // the next Start asks the helper again before anything sounds
       // Closing the app unmounts this while the session is still running: the service must carry on then (the words over other
       // apps and the voice go on, with the notification and its Stop button). Only a session that ended, or a feature switched
       // off, stops it.
@@ -94,7 +104,11 @@ export default function BackgroundVoice() {
   }, [live]);
 
   // Keep the notification's button in step with Pause/Play (the service holds the wake lock only while playing).
-  useEffect(() => { if (live) { try { native?.setPlaying(!session.paused && !session.waiting, ''); } catch {} } }, [live, session.paused, session.waiting]);
+  useEffect(() => { if (live) { try { native?.setSound(heard); native?.setPlaying(!session.paused && !session.waiting, ''); } catch {} } }, [live, session.paused, session.waiting, heard]);
+  // After any pause the helper is asked again whether something else plays. Whatever was sounding stops at once.
+  useEffect(() => { if (session.paused || session.waiting) { silence(); if (native) setClear(false); } }, [session.paused, session.waiting]);
+  // Kirtan, radio or a recording started in this app, or was already playing when Start or Play was pressed.
+  useEffect(() => { if (live && heard && otherAudio && !session.paused) { voiceEvent('other-sound'); silence(); } }, [live, heard, otherAudio, session.paused]);
   // "Minimise when started" (Android only; the control is hidden elsewhere).
   useEffect(() => { if (live && vp.minimiseOnStart && native) { try { native.minimise(); } catch {} } }, [session.startedAt]);
 
@@ -121,13 +135,21 @@ export default function BackgroundVoice() {
   // The background sound (the track chosen in the affirmation player), under the voice, at its own volume.
   useEffect(() => {
     try {
-      if (!live || session.paused || session.waiting || !bgUrl) { bg.pause(); return; }
-      bg.replace({ uri: bgUrl, name: aff.bg?.title ?? 'Background' });
-      bg.loop = true;
-      bg.volume = vp.bgSoundVolume;
-      bg.play();
-    } catch {}
-  }, [live, session.paused, session.waiting, bgUrl]);
+      if (!live || quiet || !bgUrl) { bg.pause(); return; }
+    } catch { return; }
+    // The mixing mode first: in the players' own mode this sound would ask the phone for silence and so stop our own voice.
+    let still = true;
+    setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
+      if (!still) return;
+      try {
+        bg.replace({ uri: bgUrl, name: aff.bg?.title ?? 'Background' });
+        bg.loop = true;
+        bg.volume = now.current.vp.bgSoundVolume;
+        bg.play();
+      } catch {}
+    });
+    return () => { still = false; };
+  }, [live, quiet, bgUrl]);
   useEffect(() => { try { bg.volume = vp.bgSoundVolume; } catch {} }, [bg, vp.bgSoundVolume]);
 
   // The voice: one line per time slot since Start, the same line the faint layer shows for that slot.
@@ -140,20 +162,28 @@ export default function BackgroundVoice() {
       const slot = slotNow();
       if (slot <= last) return;
       last = slot;
-      if (c.session.paused || c.session.waiting) return;
+      if (c.quiet) return;
       const line = lineForSlot(c.pool, c.session.seed, slot);
       if (!line) return;
       let sound = 'free';
       try { sound = native?.soundState() ?? 'free'; } catch {}
       if (sound === 'incall') return; // never talk over a phone call
-      // Our own background sound also counts as "playing" for the phone, so it is not treated as another app.
-      const vol = effectiveVolume(c.vp, c.otherAudio || c.ducked || (sound === 'other' && !bg.playing));
+      // Sound from an app that does not announce itself to the phone: this line is left out. Our own sounds count as
+      // "playing" for the phone too, so they are not taken for another app.
+      if (sound === 'other' && !bg.playing && !voice.playing && !speaking.current) return;
+      const vol = effectiveVolume(c.vp);
       Speech.stop().catch(() => {});
       const mine = c.vp.source === 'mine' ? c.recordings[line.id] : '';
       if (mine) {
-        try { setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}); voice.replace({ uri: mine }); voice.volume = vol; voice.play(); } catch {}
+        setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
+          if (now.current.quiet || !getSession().running) return; // other sound started, or Stop was pressed, in between
+          try { voice.replace({ uri: mine }); voice.volume = vol; voice.play(); } catch {}
+        });
       } else {
-        Speech.speak(line.text, { volume: vol, rate: RATE[c.vp.speed], voice: c.vp.voiceId || undefined });
+        const id = ++lineNo.current;
+        const over = () => { if (speaking.current === id) speaking.current = 0; };
+        speaking.current = id;
+        Speech.speak(line.text, { volume: vol, rate: RATE[c.vp.speed], voice: c.vp.voiceId || undefined, onDone: over, onStopped: over, onError: over });
       }
     };
     const off = onBeat(speak);

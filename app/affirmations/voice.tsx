@@ -20,7 +20,7 @@ import { listChoices } from '@/affirmations/listChoices';
 import {
   BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, mayStart, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
-import { setBgVoice, startSession, stopSession, useBgVoice, useSession } from '@/affirmations/bgvoiceStore';
+import { setBgVoice, startSession, stopSession, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
 import { native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
@@ -101,7 +101,7 @@ export default function BackgroundVoiceSettings() {
     Speech.stop().catch(() => {});
     setTesting(true);
     Speech.speak(L(V.sampleLine), {
-      volume: effectiveVolume(vp, false), rate: RATE[vp.speed], voice: vp.voiceId || undefined,
+      volume: effectiveVolume(vp), rate: RATE[vp.speed], voice: vp.voiceId || undefined,
       onDone: () => setTesting(false), onStopped: () => setTesting(false), onError: () => setTesting(false),
     });
   };
@@ -110,6 +110,17 @@ export default function BackgroundVoiceSettings() {
   const shownText = `${(shownMs / 1000).toFixed(1)} s`;
   const voiceList = (voices ?? []).filter((v) => v.language.toLowerCase().startsWith(lang) || !voices?.some((x) => x.language.toLowerCase().startsWith(lang))).slice(0, 30);
   const shownLines = listed.filter((l) => !search.trim() || l.text.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 100);
+
+  // Stop, and when it is paused why, with Play. Shown in the card that says it is running.
+  const runButtons = (
+    <>
+      {session.paused ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(session.why === 'other' ? V.pausedOther : V.pausedPlain)}</Text> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
+        {session.paused ? <Button title={L(V.play)} onPress={() => voiceEvent('play')} /> : null}
+        <Button title={L(V.stop)} tone="ghost" onPress={() => stopSession('user')} />
+      </View>
+    </>
+  );
 
   // ----- the sections -----
   const sectionBody = (id: SectionId) => {
@@ -122,7 +133,7 @@ export default function BackgroundVoiceSettings() {
               <Card tone="mint" accessibilityLabel={statusText(pool.length, gapSec, vp.voiceOn, lang)}>
                 <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text>
                 {session.waiting ? <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(V.waitingSchedule)}</Text> : null}
-                <View style={{ marginTop: 12 }}><Button title={L(V.stop)} tone="ghost" onPress={() => stopSession('user')} /></View>
+                {runButtons}
               </Card>
             ) : (
               <>
@@ -254,6 +265,7 @@ export default function BackgroundVoiceSettings() {
                 onMinus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume - 0.1, 0.3) })} onPlus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume + 0.1, 0.3) })} />
             ) : <Help>{L(V.mixBgNone)}</Help>}
             <Help>{L(V.duckNote)}</Help>
+            {os !== 'android' ? <Help>{L(V.otherAppsNote)}</Help> : null}
           </>
         );
       }
@@ -329,7 +341,7 @@ export default function BackgroundVoiceSettings() {
           </View>
         ) : open === null ? (
           <View style={{ gap: 8 }}>
-            {session.running ? <Card tone="mint"><Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text><View style={{ marginTop: 10 }}><Button title={L(V.stop)} tone="ghost" onPress={() => stopSession('user')} /></View></Card> : null}
+            {session.running ? <Card tone="mint"><Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text>{runButtons}</Card> : null}
             <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{L(V.menu)}</Text>
             {ids.map((id) => (
               <Pressable key={id} accessibilityRole="button" accessibilityLabel={title(id)} onPress={() => setOpen(id)}
