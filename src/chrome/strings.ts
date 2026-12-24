@@ -521,6 +521,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Location services are switched off on this phone. Turn them on, or type a city instead.': { pa: 'ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਲੋਕੇਸ਼ਨ ਸੇਵਾਵਾਂ ਬੰਦ ਹਨ। ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ।', hi: 'इस फ़ोन पर लोकेशन सेवाएँ बंद हैं। उन्हें चालू करें, या शहर लिखें।' },
   "We couldn't get your location just now. Try again outside or near a window, or type a city instead.": { pa: 'ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡੀ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਬਾਹਰ ਜਾਂ ਖਿੜਕੀ ਕੋਲ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ।', hi: 'हम अभी आपकी लोकेशन नहीं पा सके। बाहर या खिड़की के पास फिर से कोशिश करें, या शहर लिखें।' },
   'Type the name of a city or town first, for example Southall or Amritsar.': { pa: 'ਪਹਿਲਾਂ ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖੋ, ਜਿਵੇਂ Southall ਜਾਂ ਅੰਮ੍ਰਿਤਸਰ।', hi: 'पहले शहर या कस्बे का नाम लिखें, जैसे Southall या अमृतसर।' },
+  // The two calendars beside a date (src/review/sangrand.ts CALENDAR_LABEL): new drafts (24 Dec 2026), not read by a native speaker.
+  'Nanakshahi (2003): {date}': { pa: 'ਨਾਨਕਸ਼ਾਹੀ (2003): {date}', hi: 'नानकशाही (2003): {date}' },
+  'SGPC jantri (Bikrami): {date}': { pa: 'SGPC ਜੰਤਰੀ (ਬਿਕ੍ਰਮੀ): {date}', hi: 'SGPC जंत्री (बिक्रमी): {date}' },
   // Sangrand (app/sangrand.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} began on {date}': { pa: '{name} {date} ਨੂੰ ਸ਼ੁਰੂ ਹੋਇਆ', hi: '{name} {date} को शुरू हुआ' },
   "The month's reading, as read in the gurdwara on Sangrand.": { pa: 'ਮਹੀਨੇ ਦਾ ਪਾਠ, ਜਿਵੇਂ ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'महीने का पाठ, जैसे संगरांद के दिन गुरुद्वारे में पढ़ा जाता है।' },
@@ -570,7 +573,7 @@ export const PENDING_NATIVE: readonly string[] = [
   // Home
   'Next up, {when}', 'Yesterday', 'in {n} days', '{n} days ago', 'Date to be verified', 'Starter date, not yet verified. Please check it with your Gurdwara.',
   'Now playing', 'Continue listening', 'From {time}', 'From {time} of {length}', '{n} min read', 'Learn Gurmukhi', 'Learn Punjabi',
-  'Nanakshahi {date} (Bikrami: {bikrami})', 'Loading', 'Open to read it', // the Today block (src/home/TodayBlock.tsx)
+  'Loading', 'Open to read it', // the Today block (src/home/TodayBlock.tsx)
   // Nitnem
   'Morning', 'Evening', 'Night', 'Morning Banis', 'Read today: {count} of {total}', 'Continue', 'Read', 'My Nitnem recordings',
   // Simran timer (src/simran/Timer.tsx)
@@ -586,7 +589,7 @@ export const PENDING_NATIVE: readonly string[] = [
   // Round 3: Gurdwara cards (src/gurdwaras/PlaceCard.tsx) and Baby names (app/names.tsx). Drafts in NATIVE-CHECK-217.csv.
   'Timings', 'Langar served', 'Timings from OpenStreetMap. Please check with the Gurdwara.', 'Phone', 'Website', 'Details come from OpenStreetMap.', 'Address', 'Map', 'Directions', 'Share', 'Contact', 'Hide contact', "Use today's Hukamnama letter", "Looking up today's Hukamnama…", "No letter found in today's Hukamnama.", "Today's Hukamnama begins with the letter {letter}:", 'The Hukamnama of {date} begins with the letter {letter}:', 'Ang {n}', "Today's Hukamnama could not be loaded. Check the internet and try again.", 'No names starting with {letter} in the list yet.', 'Copy number', 'Number copied', 'Could not copy. Select the number to copy it.',
   // Hukamnama and the reader
-  'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}", 'Nanakshahi: {a}. Bikrami: {b}.',
+  'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}",
   '{month} (Nanakshahi)', '{month} (Bikrami)', '{month} (lunar month)', // src/review/sangrand.ts monthLabel
   'Loading…', 'Verse copied', 'Gurmukhi', 'English', 'Roman', 'Hindi meaning', 'Devanagari', 'Hindi script', 'Speed: {value}', 'Find',
   // Round 3: a Guru's page (app/guru/[id].tsx) and the drawn keyboard of Learn Harmonium (src/harmonium/tutor.tsx).

@@ -12,13 +12,14 @@ import { useAppLang } from '@/onboarding/store';
 import { HomeRow } from '@/home/HomeRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { easyItems, easyText, greetingFor } from './logic';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { calendarLine } from '@/review/sangrand';
 
 export default function EasyHome() {
   const t = useTheme();
   const lang = useAppLang();
   const ct = useChrome();
+  const dates = calendarLine(new Date(), ct, useChromeLang());
   const { content, on } = useContent();
   const { state } = useApp();
   const today = new Date();
@@ -35,7 +36,7 @@ export default function EasyHome() {
     <Screen top style={column}>
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{content.config.appName}</Text>
       <Text style={[type.display, { fontFamily: fonts.serifItalic }, greeting === greetingEn ? null : typo('display', greeting), { color: t.ink, marginTop: 16 }]}>{greeting}</Text>
-      {on('calendar') ? <Text style={[type.small, { color: t.sub }]}>{calendarLine(today)}</Text> : null}
+      {on('calendar') ? <Text style={[typo('small', dates), { color: t.sub }]}>{dates}</Text> : null}
       <Text style={[typo('title', hello.title), { color: t.ink, marginTop: 8 }]}>{hello.title}</Text>
       <Text style={[typo('body', hello.detail), { color: t.sub, marginBottom: 20 }]}>{hello.detail}</Text>
       {items.map((it) => {

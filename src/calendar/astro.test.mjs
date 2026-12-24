@@ -10,7 +10,7 @@ import * as A from './astro.ts';
 import { EVENTS, generate } from '../../scripts/calendar/rules.mjs';
 import { LUNAR_DAYS, MONTHLY as JANTRI, SGPC_DAYS, WHOLE_YEARS } from '../../scripts/calendar/jantri.mjs';
 import { parseDate, toEvents } from './logic.ts';
-import { MONTH_LABEL, monthLabel, sangrandNow } from '../review/sangrand.ts';
+import { CALENDAR_LABEL, MONTH_LABEL, calendarLine, inOrder, monthLabel, sangrandDates, sangrandNow } from '../review/sangrand.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -165,6 +165,22 @@ test('every Sangrand row is named with the month the app shows for that day (one
   assert.match(src('scripts/calendar/rules.mjs'), /Sangrand of \$\{monthLabel\(m, 'nanakshahi'\)\}/);
   assert.match(src('scripts/calendar/rules.mjs'), /monthLabel\(month, 'lunar'/);
   assert.deepEqual(Object.keys(MONTH_LABEL), ['nanakshahi', 'bikrami', 'lunar']);
+});
+test('a date names both calendars called Nanakshahi, on every screen (H8)', () => {
+  const at = (d) => calendarLine(new Date(d + 'T12:00:00'));
+  assert.equal(at('2026-12-24'), 'Nanakshahi (2003): 11 Poh 558 · SGPC jantri (Bikrami): 9 Poh 558', "9 Poh 558 is the date on Sri Darbar Sahib's own post of that day");
+  // The SGPC year turns on the Bikrami Sangrand of Chet: 15 March in 2027, a day after the 2003 calendar's.
+  assert.equal(at('2027-03-14'), 'Nanakshahi (2003): 1 Chet 559 · SGPC jantri (Bikrami): 30 Phagun 558');
+  assert.equal(at('2027-03-15'), 'Nanakshahi (2003): 2 Chet 559 · SGPC jantri (Bikrami): 1 Chet 559');
+  assert.equal(at('2027-01-14'), 'Nanakshahi (2003): 2 Magh 558 · SGPC jantri (Bikrami): 1 Magh 558');
+  assert.match(sangrandDates(sangrandNow(new Date('2026-12-24T12:00:00')), undefined, 'en-GB'), /^Nanakshahi \(2003\): 14 December · SGPC jantri \(Bikrami\): 16 December$/);
+  assert.equal(inOrder('a', 'b', 'sgpc'), 'b · a', 'the order is one word, for the owner and a granthi');
+  const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  for (const k of Object.values(CALENDAR_LABEL)) assert.ok(src('src/chrome/strings.ts').includes(`'${k}': { pa:`), k);
+  for (const f of ['app/(tabs)/index.tsx', 'src/easy/EasyHome.tsx', 'app/hukamnama.tsx', 'app/daily-hukamnama.tsx', 'app/calendar.tsx']) {
+    assert.match(src(f), /calendarLine\([^\n]*ct/, `${f} says the date in the screen's own words`);
+    assert.doesNotMatch(src(f), /['"`>]Nanakshahi \$?\{/, f);
+  }
 });
 test('the seed file is exactly what the generator makes (run npm run calendar:generate -- 2026 2027 after changing a rule)', () => {
   const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
