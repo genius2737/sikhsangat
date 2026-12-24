@@ -89,12 +89,12 @@ test('a change while it plays only switches the buttons, unless they change plac
 test('Stop, and another sound of the app, leave nothing behind; Play takes the lock screen back', () => {
   const s = stand();
   s.lock.update(b(true, true)); s.lock.lost();
-  assert.deepEqual(s.take(), [], 'nothing shown yet');
+  assert.deepEqual(s.take(), [['before']], 'nothing shown yet: only the old handlers go');
   s.lock.show(it('a'), b(true, true)); s.take();
   s.lock.back(it('a'), b(true, true));
   assert.deepEqual(s.take(), [], 'still ours');
   s.lock.lost();
-  assert.deepEqual(s.take(), [['set', false, false]]);
+  assert.deepEqual(s.take(), [['before'], ['set', false, false]]);
   s.lock.update(b(true, false));
   assert.deepEqual(s.take(), [], 'not while the affirmations sound has it');
   s.lock.back(it('a'), b(true, true));

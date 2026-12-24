@@ -91,8 +91,10 @@ export function lockScreen(player: LockPlayer, native: NativeButtons | null, des
       try { player.clearLockScreenControls(); } catch {}
       put(NO_BUTTONS);
     },
-    // Another player of the app took the lock screen (the affirmations sound): nothing of this one is offered there.
+    // Another player of the app is about to take the lock screen (the affirmations sound): nothing of this one is offered
+    // there, and its call starts clean like every other (before).
     lost() {
+      try { helper?.before(); } catch { helper = null; }
       if (!shown) return;
       shown = null;
       put(NO_BUTTONS);
