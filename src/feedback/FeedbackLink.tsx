@@ -6,11 +6,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { MIN_TOUCH, type, useTheme } from '@/ui';
-import { useFeedbackText } from './useFeedbackText';
+import { useChromeLang } from '@/chrome/useChrome';
+import { LINK } from './linkText';
 
 export function FeedbackLink({ screen, onNavy, style }: { screen: string; onNavy?: boolean; style?: ViewStyle }) {
   const t = useTheme();
-  const TEXT = useFeedbackText();
+  const link = LINK[useChromeLang()];
   const { on } = useContent();
   if (!on('feedback') || !API_URL) return null;
   const color = onNavy ? t.onNavySub : t.sub;
@@ -18,12 +19,12 @@ export function FeedbackLink({ screen, onNavy, style }: { screen: string; onNavy
     <Pressable
       onPress={() => router.push({ pathname: '/feedback', params: { from: screen } })}
       accessibilityRole="link"
-      accessibilityLabel={TEXT.link}
+      accessibilityLabel={link}
       hitSlop={6}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, alignSelf: 'center', paddingHorizontal: 12, marginTop: 16, ...style, opacity: pressed ? 0.6 : 1 })}
     >
       <Ionicons name="chatbox-ellipses-outline" size={16} color={color} />
-      <Text style={[type.small, { color, textDecorationLine: 'underline' }]}>{TEXT.link}</Text>
+      <Text style={[type.small, { color, textDecorationLine: 'underline' }]}>{link}</Text>
     </Pressable>
   );
 }

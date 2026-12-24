@@ -22,7 +22,6 @@ import { buildRows, rowsCredit, rowsWanted } from './rowsLogic';
 import { useKirtanAids } from './hooks';
 import KirtanPractice from './KirtanPractice';
 import KirtanSing from './KirtanSing';
-import KirtanHarmonium from './KirtanHarmonium';
 import KirtanTune from './KirtanTune';
 import KirtanTurns from './KirtanTurns';
 import KirtanSpeed from './KirtanSpeed';
@@ -34,6 +33,11 @@ import {
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { lazyPiece } from '@/page/LazyPage';
+import { harmonium } from '@/page/areas';
+
+// The keys to play along are Learn Harmonium's own, so on the website they come with that part's file.
+const KirtanHarmonium = lazyPiece(() => harmonium((m) => m.KirtanHarmonium), true);
 
 // Line heights by script (docs/DESIGN-RULES.md): Gurmukhi and Devanagari at least 1.9, so the vowel signs above and
 // below the letters (aunkar, dulainkar, sihari, bihari, tippi) are never cut; Latin rows at least 1.6.

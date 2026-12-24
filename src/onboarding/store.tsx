@@ -9,7 +9,7 @@ import { useAccount } from '@/accounts/sync';
 import { Button, column, P, radius, shadow, type, useTheme } from '@/ui';
 import { ArchCrown } from '@/art';
 import { cleanEdits, cleanSaved, DEFAULT_SAVED, fill, mergeTexts, needsExplainer, phoneLang, showOnboarding, showWelcome, withPermission, type Lang, type Permission, type Saved } from './logic';
-import { BUILT_IN, TEXT_KEYS } from './texts';
+import { readTexts, useTexts } from './loadTexts';
 import { setExplainHost } from './explain';
 import { phoneLanguages } from './phoneLang';
 
@@ -39,7 +39,9 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const [ready, setReady] = useState(false);
   // M49: a new person starts in the phone's own language, on the tour's first step and on a shared page before it.
   const saved = useMemo<Saved>(() => kept ?? (ready && flagOn ? { ...DEFAULT_SAVED, lang: phoneLang(phoneLanguages()) } : DEFAULT_SAVED), [kept, ready, flagOn]);
-  const [edits, setEdits] = useState<ReturnType<typeof cleanEdits>>({});
+  const texts = useTexts(); // the words themselves: read in for the tour, Welcome and the note before a phone prompt (loadTexts.ts)
+  const [raw, setRaw] = useState<unknown>(null); // the dashboard's edits as they came
+  const edits = useMemo(() => cleanEdits(raw, texts?.TEXT_KEYS ?? []), [raw, texts]);
   const [asked, setAsked] = useState(false); // Settings, Repeat the welcome tour
   const [welcome, setWelcome] = useState<{ pending: boolean; shown: boolean }>({ pending: false, shown: false });
   const [asking, setAsking] = useState<Permission | null>(null);
@@ -55,23 +57,24 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   // The dashboard's edited words: cached, refreshed once per start while the switch is on, the built-in words when offline.
   useEffect(() => {
     if (!flagOn) return;
-    AsyncStorage.getItem(TEXTS_KEY).then((raw) => { if (raw) setEdits(cleanEdits(JSON.parse(raw), TEXT_KEYS)); }).catch(() => {});
+    AsyncStorage.getItem(TEXTS_KEY).then((kept) => { if (kept) setRaw((now: unknown) => now ?? JSON.parse(kept)); }).catch(() => {});
     if (!API_URL) return;
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 8000);
     fetch(`${API_URL}/api/onboarding`, { signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => { const e = cleanEdits(j?.edits, TEXT_KEYS); setEdits(e); AsyncStorage.setItem(TEXTS_KEY, JSON.stringify(e)).catch(() => {}); })
+      .then((j) => { const e: unknown = j?.edits ?? {}; setRaw(e); AsyncStorage.setItem(TEXTS_KEY, JSON.stringify(e)).catch(() => {}); })
       .catch(() => {})
       .finally(() => clearTimeout(timer));
     return () => { clearTimeout(timer); ctl.abort(); };
   }, [flagOn]);
 
-  const all = useMemo(() => mergeTexts(BUILT_IN, edits), [edits]);
+  const all = useMemo(() => (texts ? mergeTexts(texts.BUILT_IN, edits) : null), [texts, edits]);
   const t = useCallback<Ctx['t']>((key, values) => {
-    const s = all[saved.lang][key] ?? BUILT_IN.en[key] ?? key;
+    if (!all || !texts) return ''; // no page that uses them is shown before they are there
+    const s = all[saved.lang][key] ?? texts.BUILT_IN.en[key] ?? key;
     return values ? fill(s, values) : s;
-  }, [all, saved.lang]);
+  }, [all, texts, saved.lang]);
 
   const setLang = useCallback((lang: Lang) => save({ ...savedRef.current, lang }), [save]);
   const finish = useCallback((toWelcome: boolean) => { setAsked(false); setWelcome({ pending: toWelcome, shown: false }); save({ ...savedRef.current, done: true }); }, [save]);
@@ -80,7 +83,10 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
 
   const explain = useCallback((p: Permission) => {
     if (!needsExplainer(flagOn, savedRef.current, p)) return Promise.resolve(true);
-    return new Promise<boolean>((resolve) => { resolver.current?.(false); resolver.current = resolve; setAsking(p); });
+    const ask = () => new Promise<boolean>((resolve) => { resolver.current?.(false); resolver.current = resolve; setAsking(p); });
+    const words = readTexts();
+    // Without its words (no internet on the website) there is no note to show: the browser's own prompt follows, as before a tour.
+    return words instanceof Promise ? words.then(ask, () => true) : ask();
   }, [flagOn]);
   useEffect(() => { setExplainHost(flagOn ? explain : null); return () => setExplainHost(null); }, [flagOn, explain]);
   const answer = (ok: boolean) => {

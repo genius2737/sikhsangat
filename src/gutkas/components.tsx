@@ -2,7 +2,6 @@
 // the name opens the reader, the heart keeps it in Favourites, the plus adds it to the person's Nitnem.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
 import { Icon } from '@/art/Icon';
 import { pressedState } from '@/a11y';
 import { GURMUKHI_LINE, MIN_TOUCH, SectionTitle, fonts, radius, type, useTheme } from '@/ui';
@@ -13,14 +12,13 @@ import { Loading, useLoad } from '@/sources/components';
 import { useApp } from '@/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { baniTitle } from '@/paath/logic';
-import { openTarget } from '@/sources/components';
-import { baniKey, inDailyNitnem, isNitnem } from './logic';
+import { openBani } from './added';
+import { baniKey, inDailyNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
 import { S, type Strings } from './strings';
 import { useChrome } from '@/chrome/useChrome';
 
-export const openBani = (id: number) =>
-  isNitnem(id) ? router.push({ pathname: '/bani/[id]', params: { id: String(id) } }) : openTarget({ kind: 'bani', n: id, len: 's' });
+export { openBani };
 
 function Round({ icon, label, onPress, on }: { icon: React.ComponentProps<typeof Icon>['name']; label: string; onPress: () => void; on?: boolean }) {
   const t = useTheme();

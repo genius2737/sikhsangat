@@ -21,8 +21,7 @@ import { useAffirmations } from './storage';
 import { RATE, allDayMayRun, effectiveVolume, lineForSlot } from './bgvoice';
 import { getSession, stopSession, useSession, voiceEvent, waitSession, useBgVoice } from './bgvoiceStore';
 import { native, readBattery, type ServiceAction } from './bgvoiceNative';
-import { V, t3 } from './bgvoiceText';
-import { notificationWords } from './allDayText';
+import { VOICE_NOTICE, notificationWords, t3 } from './notice';
 
 // Sound settings for the voice: it mixes with other apps (never stops them), plays with the screen off, and still plays
 // with the phone's silent switch on (a deliberate choice: the person pressed Start to hear it).
@@ -83,7 +82,7 @@ export default function BackgroundVoice() {
   useEffect(() => {
     if (!live) return;
     setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {});
-    const text = t3(V.notifTitle, lang);
+    const text = t3(VOICE_NOTICE, lang);
     // The notification: "Positive affirmations are on", with Pause / Resume and Turn off (allDayText.ts).
     const w = notificationWords(lang, false);
     if (native) { try { native.setSound(heard); native.start(w.title, w.text, w.pause, w.play, w.stop); } catch {} }

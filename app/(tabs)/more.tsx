@@ -4,9 +4,9 @@ import { API_URL, useContent } from '@/content';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { TileGroup } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
-import { useRegroup } from '@/structure/tree';
-import { SING_TITLE } from '@/kirtanlibrary/sing';
-import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/logic';
+import { useRegroup } from '@/structure/regroup';
+import { SING_TITLE } from '@/kirtanlibrary/singTitle';
+import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/name';
 import { useNewsReady } from '@/news/feed';
 import { shownSections, type MoreRoute } from '@/more/sections';
 

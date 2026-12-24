@@ -5,8 +5,7 @@
 // Name: Kirat, in Gurmukhi the four letters U+0A15 U+0A3F U+0A30 U+0A24. Subtitle: "Jobs, Businesses, Services".
 
 export const NAME = 'Kirat';
-export const NAME_GURMUKHI = 'ਕਿਰਤ';
-export const SUBTITLE = 'Jobs, Businesses, Services';
+export { NAME_GURMUKHI, SUBTITLE } from './name.ts';
 
 export const TABS = [
   { id: 'jobs', label: 'Jobs' },

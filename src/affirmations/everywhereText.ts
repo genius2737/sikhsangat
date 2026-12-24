@@ -1,12 +1,13 @@
 // Words for positive affirmations, in English, Punjabi and Hindi. No medical or "subliminal" claims anywhere (a test checks).
 // The Punjabi and Hindi lines are our own first version: NEEDS CHECK by a native speaker (see docs/AFFIRMATIONS.md).
 import type { ScreenGroup, Speed } from './everywhere';
+import { EVERYWHERE, type L3 } from './notice.ts';
 
-export type L3 = { en: string; pa: string; hi: string };
-export type Lang = keyof L3;
+export { t3, type L3, type Lang } from './notice.ts';
+
 
 export const TEXT = {
-  title: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' },
+  title: EVERYWHERE.title,
   intro: {
     en: 'Short, kind words from your own list come and go faintly behind some of the app\'s pages, never where there is Gurbani. They never block a tap.',
     pa: 'ਤੁਹਾਡੀ ਆਪਣੀ ਸੂਚੀ ਦੇ ਛੋਟੇ, ਸ਼ੁਭ ਸ਼ਬਦ ਐਪ ਦੇ ਕੁਝ ਪੰਨਿਆਂ ਦੇ ਪਿੱਛੇ ਹਲਕੇ ਜਿਹੇ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ, ਗੁਰਬਾਣੀ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ ਕਦੇ ਨਹੀਂ। ਇਹ ਕਦੇ ਛੋਹ ਨੂੰ ਨਹੀਂ ਰੋਕਦੇ।',
@@ -49,4 +50,3 @@ export const TEXT = {
   reducedMotion: { en: 'Your device asks for less motion, so a single steady faint line is shown and it changes slowly.', pa: 'ਤੁਹਾਡਾ ਯੰਤਰ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗਦਾ ਹੈ, ਇਸ ਲਈ ਇੱਕ ਟਿਕੀ ਹੋਈ ਹਲਕੀ ਸਤਰ ਦਿਖਦੀ ਹੈ ਜੋ ਹੌਲੀ ਬਦਲਦੀ ਹੈ।', hi: 'आपका उपकरण कम गति माँगता है, इसलिए एक स्थिर हल्की पंक्ति दिखती है जो धीरे बदलती है।' },
 } as const;
 
-export const t3 = (x: L3, lang: string): string => (lang === 'pa' ? x.pa : lang === 'hi' ? x.hi : x.en);

@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { type, useTheme, typo } from '@/ui';
 import { useContent } from '@/content';
-import { CategoryDot, ReviewNote } from '@/calendar/EventDetail';
+import { CategoryDot, ReviewNote } from '@/calendar/notes';
 import { useEventReminderSync, useEvents, useNow } from '@/calendar/hooks';
 import { calendarOf, countdown, formatDate } from '@/calendar/logic';
 import { HomeRow } from './HomeRow';

@@ -16,7 +16,7 @@ import { useSakhis } from '@/sakhis/hooks';
 import { GuruPortrait } from '@/gurus/GuruPortrait';
 import { useEvents } from '@/calendar/hooks';
 import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalEvent } from '@/calendar/logic';
-import { ReviewNote, VerifyNote } from '@/calendar/EventDetail';
+import { ReviewNote, VerifyNote } from '@/calendar/notes';
 import { toHistoric } from '@/review/logic';
 import { useSection } from '@/review/components';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';

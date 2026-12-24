@@ -4,8 +4,9 @@
 // Owner, 20 Dec 2026: start with a sample of 2 or 3 kirtans made fully ready (tune guide included), then the rest. So
 // while the tune guide is on, Sing Kirtan lists only the recordings whose tune is ready: the sample, until more are made.
 import type { Lang } from './logic';
+import { SING_TITLE } from './singTitle.ts';
 
-export const SING_TITLE = 'Sing Kirtan';
+export { SING_TITLE };
 
 type Words = {
   title: string; pick: string; what: string; lines: string; score: string; turns: string; slow: string; record: string;
