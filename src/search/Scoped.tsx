@@ -47,7 +47,7 @@ export function useScoped<T>(key: string, rows: T[], textOf: (row: T) => string)
 
 type BoxProps = {
   scope?: ScopeId; // a section of the Search screen; or `name` for a list that is not one (no chips then)
-  name?: L;
+  name?: L; // with `scope` too: the page's own name, for a page that is in no section of its own (News)
   query: string;
   setQuery: (v: string) => void;
   count: number | null; // null: not known yet, or this box has no count

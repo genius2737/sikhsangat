@@ -107,8 +107,52 @@ test('calmList: the calm view leaves out political headlines, never the owner\'s
   const list = [it('a', 'Nagar kirtan marks Gurpurab'), it('b', 'Akali Dal slams AAP over polls'), it('c', 'Weather warning'), it('d', 'Election note from the team', true)];
   assert.deepEqual(L.calmList(list, true), { items: [list[0], list[2], list[3]], hidden: 1 });
   assert.deepEqual(L.calmList(list, false), { items: list, hidden: 0 });
-  assert.equal(L.TEXT.calmHidden(1), '1 political headline is left out by the calm view.');
-  assert.equal(L.TEXT.calmHidden(3), '3 political headlines are left out by the calm view.');
+  assert.equal(L.TEXT.calmHidden(1), '1 headline about politics or crime is left out by the calm view.');
+  assert.equal(L.TEXT.calmHidden(3), '3 headlines about politics or crime are left out by the calm view.');
+});
+
+test('M36: crime, violence and separatism are left out; remembrance, relief and a Sikh institution\'s own word stay', () => {
+  const harsh = ['Khalistan Link in arms case', 'Punjab Under Siege', 'Two killed in shooting near Amritsar', 'Gangster arrested in Ludhiana', 'Terror module busted, grenades seized',
+    'Heroin seized at border, three arrested', 'NIA raids 12 places in Punjab', 'SFJ calls for referendum in Canada', 'Man arrested after attack on Gurdwara', 'Khalistan slogans raised near Akal Takht',
+    'ਗੈਂਗਸਟਰ ਨੇ ਗੋਲੀਆਂ ਚਲਾਈਆਂ', 'ਖ਼ਾਲਿਸਤਾਨ ਪੱਖੀ ਨਾਅਰੇ', 'ਪੁਲਿਸ ਨੇ ਤਿੰਨ ਗ੍ਰਿਫ਼ਤਾਰ ਕੀਤੇ', 'आतंकी हमला, दो की हत्या', 'खालिस्तान समर्थक गिरफ्तार'];
+  const stays = ['Akal Takht condemns attacks on Sikhs abroad', 'Samagam remembers those killed in 1984', 'Police help sangat at Nagar Kirtan', 'Anti-drug seva camp at Gurdwara', 'SGPC appeals for calm after violence',
+    'Sikh student wins science award', 'Weather warning for Punjab', 'Fireworks and lights for Bandi Chhor Divas', 'ਗੁਰਪੁਰਬ ਮੌਕੇ ਨਗਰ ਕੀਰਤਨ ਸਜਾਇਆ', 'गुरपर्व पर नगर कीर्तन निकाला गया'];
+  for (const t of harsh) assert.equal(L.calmKind(t), 'harsh', t);
+  for (const t of stays) assert.notEqual(L.calmKind(t), 'harsh', t);
+});
+test('M36: a paper that is mostly politics and crime just now keeps only its community news in the calm view', () => {
+  let n = 0;
+  const it = (source, title, own) => ({ id: 'x' + n++, title, snippet: '', link: 'https://x.example/', source, sourceName: source, published: '', topic: 'sikh-news', ...(own ? { own: true, text: 'x' } : {}) });
+  const heavy = [it('a', 'BJP slams Congress'), it('a', 'Two killed in shooting'), it('a', 'A strange turn of events'), it('a', 'Langar seva for flood families')];
+  const light = [it('b', 'A strange turn of events too'), it('b', 'Kirtan darbar in Surrey'), it('b', 'Sikh student wins award'), it('b', 'Election day')];
+  const all = [...heavy, ...light, it('own', 'Our note', true)];
+  assert.deepEqual([...L.heavySources(all)], ['a']);
+  const r = L.calmList(all, true);
+  assert.deepEqual(r.items.map((x) => x.title), ['Langar seva for flood families', 'A strange turn of events too', 'Kirtan darbar in Surrey', 'Sikh student wins award', 'Our note']);
+  assert.equal(r.hidden, 4);
+  // One topic is judged by the whole list, and a paper with few headlines is not judged at all.
+  assert.deepEqual(L.calmList([heavy[2]], true, all).items, []);
+  assert.deepEqual(L.calmList(heavy.slice(1, 3), true).items.length, 1);
+  assert.equal(L.calmList(all, false).hidden, 0);
+});
+test('M40 and M22: the Photo Gallery row shows only with photos, and the search box names News', () => {
+  const screen = read('../../app/news.tsx');
+  assert.match(screen, /news && news\.gallery > 0 \? \(/);
+  assert.equal((screen.match(/news-gallery'/g) || []).length, 1);
+  assert.match(screen, /<ScopedBox scope="other" name=\{NAME\}/);
+  assert.match(screen, /NAME = \{ en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' \}/);
+});
+
+test('News is fetched before it is opened, once: from the tiles that lead to it, and only when the saved list is old', () => {
+  const now = 1800000000000;
+  assert.equal(L.warmNeeded(null, now), true, 'nothing saved: the first opening would wait');
+  assert.equal(L.warmNeeded({ savedAt: now - 60000 }, now), false);
+  assert.equal(L.warmNeeded({ savedAt: now - L.WARM_MS - 1 }, now), true);
+  assert.equal(L.warmNeeded({ savedAt: now + 5000 }, now), true, 'a clock set back does not stop it for good');
+  assert.match(read('../../app/(tabs)/more.tsx'), /useNewsReady\(\)/);
+  assert.match(read('../../app/(tabs)/index.tsx'), /useNewsReady\(\)/);
+  assert.match(read('../../app/news.tsx'), /loadNews\(force\)/, 'the screen uses the same request');
+  assert.match(read('./feed.ts'), /asking \?\?= /, 'one request at a time');
 });
 
 test('savedFirst: the saved list shows at once, unless the fresh one is already here; a damaged cache shows nothing', () => {
@@ -126,7 +170,7 @@ test('the screen: saved list first while the new one loads, and the calm view wi
   assert.match(screen, /AsyncStorage\.getItem\(CACHE_KEY\)\.then\(\(text\) => \{ const old = savedFirst\(text, fresh\.current\); if \(old\) setNews\(\(n\) => n \?\? old\.news\); \}\)/, 'the saved list shows before the fresh one');
   assert.match(screen, /fresh\.current = true;\s*setNews\(v\)/, 'a fresh list marks itself so the saved one cannot replace it');
   assert.match(screen, /T\.refreshing/, 'says the saved list is showing while new ones load');
-  assert.match(screen, /calmList\(news \? visibleItems\(news\.items, prefs, topic\) : \[\], prefs\.calm\)/);
+  assert.match(screen, /calmList\(news \? visibleItems\(news\.items, prefs, topic\) : \[\], prefs\.calm, news\?\.items\)/);
   assert.match(screen, /<SwitchRow label=\{T\.calmLabel\}[^\n]*value=\{prefs\.calm\}/, 'the calm view is a switch in Choose what you see');
   assert.match(screen, /onPress=\{\(\) => save\(\{ \.\.\.prefs, calm: false \}\)\}/, 'Show all turns it off');
   assert.match(screen, /onPress=\{\(\) => save\(\{ \.\.\.prefs, calm: true \}\)\}/, 'and there is a way back');
