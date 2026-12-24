@@ -199,6 +199,9 @@ const PIECE_REQUIRED = { key: 'required', label: 'Needed to finish the lesson?',
   hint: 'Lesson pieces must all be played through to finish the lesson. Extra practice is optional. Within a lesson, pieces show in the order of this list.' };
 const PIECE_TEMPO = { key: 'tempo', label: 'Tempo (beats per minute, 30 to 200)', type: 'text', required: true, check: harmonium.checkTempo };
 const PIECE_LICENCE = { key: 'licence', label: 'Licence: who wrote it and on what terms', type: 'text', required: true, hint: HARMONIUM_LICENCE_HINT };
+// The owner's own Punjabi and Hindi for a harmonium row, all optional: titlePa, titleHi ... An empty box shows the app's draft.
+const OWN_WORDS_HINT = 'Optional. Leave it empty to show the app\'s own draft where there is one, or else the English. If you change the English above, change this too.';
+const ownWords = (keys) => [['Pa', 'Punjabi (Gurmukhi)'], ['Hi', 'Hindi']].flatMap(([l, name]) => keys.map(([key, label, type]) => ({ key: key + l, label: `${label} in ${name}`, type, hint: OWN_WORDS_HINT })));
 // Field definitions drive both validation and the admin form.
 const SCHEMA = {
   sakhis: { label: 'Sakhis', fields: [
@@ -346,12 +349,14 @@ const SCHEMA = {
     { key: 'glossary', label: 'Word meanings shown on tap (one per line: ਸ਼ਬਦ = meaning)', type: 'textarea', check: checkGlossary },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   // Learn Harmonium (feat_harmonium).
+  // The Pa and Hi boxes are optional: the owner's own words, shown before the app's draft (src/harmonium/lessonText.ts).
   harmonium_lessons: { label: 'Harmonium: lessons', unique: 'code', fields: [
     { key: 'code', label: 'Lesson (H1 to H10; each once)', type: 'select', options: LESSON_CODES, required: true },
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'goal', label: 'Goal (one line)', type: 'text', required: true },
     { key: 'body', label: 'Teaching text (blank line = new paragraph)', type: 'textarea', required: true },
     { key: 'tools', label: 'Tools shown in the lesson (comma separated, optional)', type: 'text', check: harmonium.checkTools, hint: `Any of: ${harmonium.TOOLS.join(', ')}.` },
+    ...ownWords([['title', 'Title', 'text'], ['goal', 'Goal', 'text'], ['body', 'Teaching text (blank line = new paragraph)', 'textarea']]),
     PIECE_LICENCE ] },
   harmonium_exercises: { label: 'Harmonium: exercises', notice: RIGHTS_NOTICE, fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
@@ -361,6 +366,7 @@ const SCHEMA = {
     PIECE_TEMPO,
     { key: 'taal', label: 'Taal for the clap guide (free = none)', type: 'select', options: ['free', 'dadra', 'rupak', 'keherva', 'teentaal'], check: harmonium.checkTaal },
     { key: 'about', label: 'Short tip shown with it', type: 'text' },
+    ...ownWords([['title', 'Title', 'text'], ['about', 'Short tip', 'text']]),
     PIECE_LICENCE ] },
   harmonium_melodies: { label: 'Harmonium: melodies', notice: RIGHTS_NOTICE, fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
@@ -370,6 +376,7 @@ const SCHEMA = {
     { key: 'taal', label: 'Taal (free = none)', type: 'select', options: ['free', 'dadra', 'rupak', 'keherva', 'teentaal'], check: harmonium.checkTaal },
     PIECE_TEMPO,
     { key: 'rights', label: 'Whose tune is this?', type: 'select', options: ['original: written for this app', 'my own composition', 'licensed to me (see licence)'], required: true, hint: RIGHTS_NOTICE },
+    ...ownWords([['title', 'Title', 'text'], ['about', 'Short description', 'text']]),
     PIECE_LICENCE ] },
   // Vyakhya (feat_vyakhya): katha links by bani or Ang range, and the sources they come from. Links only, with credit.
   vyakhya: { label: 'Vyakhya: katha links', notice: vyakhya.VYAKHYA_NOTICE, check: vyakhya.checkVyakhya,
