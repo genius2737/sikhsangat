@@ -152,7 +152,7 @@ await test('a page that is not opened every day, and what only it uses, is not i
   const pages = [...first].filter(([f]) => f.startsWith('app/') && !/^app\/(learn|harmonium)\//.test(f)).map(([f]) => f.slice(4).replace(/\.tsx$/, '')).sort();
   assert.deepEqual(pages, [...EVERYDAY].sort(), 'something imports a page plainly, which puts it back into the first script');
   const back = [...first].filter(([f]) => /^src\/page\/areas\//.test(f) || /^src\/(familytree|seva|ask|names\/Name|status|statuscards|dailyquote\/MeaningSettings)\//.test(f)
-    || ['src/library/KirtanLines.tsx', 'src/library/KirtanHarmonium.tsx', 'src/library/KirtanSing.tsx', 'src/kirtanlibrary/KirtanLibraryView.tsx', 'src/kirtanlibrary/logic.ts', 'src/officiallinks/OfficialLinks.tsx',
+    || ['src/library/KirtanLines.tsx', 'src/library/KirtanHarmonium.tsx', 'src/library/HarmoniumKeys.tsx', 'src/library/KirtanSing.tsx', 'src/kirtanlibrary/KirtanLibraryView.tsx', 'src/kirtanlibrary/logic.ts', 'src/officiallinks/OfficialLinks.tsx',
       'src/harmonium/hooks.ts', 'src/harmonium/course.ts', 'src/harmonium/logic.ts', 'src/harmonium/screens.tsx', 'src/learn/hooks.ts', 'src/learn/logic.ts', 'src/data/course.ts', 'src/data/gurmukhi.ts',
       'src/voice/scripts.ts', 'src/voice/components.tsx', 'src/affirmations/bgvoiceText.ts', 'src/affirmations/allDayText.ts', 'src/affirmations/everywhereText.ts', 'src/calendar/RemindersPanel.tsx', 'src/calendar/EventDetail.tsx',
       'src/onboarding/texts.ts', 'src/feedback/strings.ts', 'src/kirat/logic.ts', 'src/kirtanlibrary/sing.ts', 'src/sources/components.tsx', 'src/sources/strings.ts', 'src/gutkas/components.tsx', 'src/gutkas/strings.ts', 'src/structure/tree.ts', 'src/accounts/translated.ts'].includes(f));

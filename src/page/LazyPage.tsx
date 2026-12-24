@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
-import { Screen } from '@/ui';
+import { Card, Screen } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { lazy } from '@/offline/lazy';
 import { StateNote } from './parts';
@@ -66,7 +66,8 @@ export function lazyPiece<P extends object>(load: Load<P>, quiet = false): React
     const ct = useChrome();
     const { Page, slow, failed, again } = useLazyView();
     if (Page) return <Page {...props} />;
-    return failed ? <StateNote kind="offline" body={ct('This part could not be loaded. Check your internet and try again.')} action={ct('Try again')} onAction={again} />
-      : slow && !quiet ? <StateNote kind="loading" body={ct('Loading')} /> : null;
+    // On a card of its own: the piece may stand on the navy player card, where the page's text colours cannot be read.
+    return failed ? <Card style={{ marginTop: 12 }}><StateNote kind="offline" body={ct('This part could not be loaded. Check your internet and try again.')} action={ct('Try again')} onAction={again} /></Card>
+      : slow && !quiet ? <Card style={{ marginTop: 12 }}><StateNote kind="loading" body={ct('Loading')} /></Card> : null;
   };
 }

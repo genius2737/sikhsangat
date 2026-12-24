@@ -2,4 +2,4 @@
 import { lazyPage } from '@/page/LazyPage';
 import { affirmations } from '@/page/areas';
 
-export default lazyPage(() => affirmations((m) => m.affirmationsList), 'Positive affirmations');
+export default lazyPage(() => affirmations((m) => m.affirmationsList));
