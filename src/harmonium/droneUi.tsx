@@ -207,9 +207,10 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
       <View accessible accessibilityLabel={ct('The notes: {list}', { list: sur(groups.map(groupText).join(', ')) })} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
         {groups.map((g, i) => {
           const lit = at >= range[i][0] && at < range[i][1];
+          const names = sur(g.semis.map((s) => `${noteWord(s).name}${noteWord(s).high ? '˙' : ''}`).join(' '));
           return (
             <View key={i} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: radius.chip, backgroundColor: lit ? t.accent : t.card, borderWidth: x.highContrast ? 2 : 1, borderColor: lit ? t.ink : t.line }}>
-              <Text style={[type.bodyStrong, { color: lit ? t.onAccent : t.ink, fontSize: big(x, 15) }]}>{g.semis.map((s, j) => `${noteWord(s).name}${noteWord(s).high ? '˙' : ''}${j < g.semis.length - 1 ? ' ' : ''}`).join('')}</Text>
+              <Text style={[typo('bodyStrong', names, big(x, 15)), { color: lit ? t.onAccent : t.ink }]}>{names}</Text>
             </View>
           );
         })}
