@@ -70,9 +70,11 @@ function addFailure(counts, { list, id, reason }, now = Date.now()) {
 //             so the link is checked again each hour by whoever opens it);
 //   'failing' three or more failures in the last 24 hours, the last within 6 hours. "network" is not counted: that is
 //             usually the listener's own connection. With no new failure for 6 hours the row is plain again.
+// Only the lists whose rows say it in the app (src/listen/unavailable.ts).
+const SAID = ['radio', 'kirtan', 'library'];
 function unavailable(counts, now = Date.now()) {
   const out = {};
-  for (const list of LISTS) {
+  for (const list of SAID) {
     out[list] = {};
     for (const [id, c] of Object.entries((counts && counts[list]) || {})) {
       const times = (Array.isArray(c && c.recent) ? c.recent : []).filter((x) => Array.isArray(x) && Number.isFinite(x[0]) && now - x[0] < DAY);

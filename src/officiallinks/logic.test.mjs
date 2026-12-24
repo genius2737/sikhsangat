@@ -40,7 +40,7 @@ test('every list names its own page in its search box, never "Search in Search n
     assert.equal(PAGE_NAMES[list].en, title);
   for (const [list, n] of Object.entries(PAGE_NAMES)) for (const l of ['en', 'pa', 'hi']) assert.ok(n[l], `${list} ${l}`);
   assert.match(read('./OfficialLinks.tsx'), /name=\{PAGE_NAMES\[list\]\}/);
-  assert.match(read('../../app/news.tsx'), /<ScopedBox scope="other" name=\{\{ en: 'News'/);
+  assert.match(read('../../app/news.tsx'), /const NAME = \{ en: 'News'[\s\S]*<ScopedBox scope="other" name=\{NAME\}/);
 });
 
 test('a page row says Read the page here (the same words as the Listen tab and Radio; owner v5); a SikhNet Play or SikhLive.com row says Plays here (19 Dec 2026)', () => {

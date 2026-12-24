@@ -17,10 +17,10 @@ test('an off-air station is left out for an hour, then offered again; a failing 
   assert.equal(stateOf(NONE_UNAVAILABLE, { 'radio:s': now - OFF_AIR_MS }, 'radio', 's', now), null);
   assert.ok(isHidden('offair') && !isHidden('failing') && !isHidden(null));
 });
-test('a Library recording that fails is counted; a copy on the phone and other kinds are not', () => {
-  assert.deepEqual(reportOf({ kind: 'library', id: 't', url: 'https://x.org/a.mp3' }), { list: 'library', id: 't' });
-  assert.equal(reportOf({ kind: 'library', id: 't', url: 'file:///a.mp3' }), undefined);
-  assert.equal(reportOf({ kind: 'vyakhya', id: 't', url: 'https://x.org/a.mp3' }), undefined);
+test('a Library recording that fails is counted; a copy on the phone and a person's own recording are not', () => {
+  assert.deepEqual(reportOf({ key: 'library:t', kind: 'library', id: 't', url: 'https://x.org/a.mp3' }), { list: 'library', id: 't' });
+  assert.equal(reportOf({ key: 'library:t', kind: 'library', id: 't', url: 'file:///a.mp3' }), undefined);
+  assert.equal(reportOf({ key: 'my-recording:t', kind: 'library', id: 't', url: 'https://x.org/a.mp3' }), undefined);
 });
 test('the lists say it, and the station player closes on a tab change', () => {
   for (const f of ['../../app/radio.tsx', '../../app/(tabs)/listen.tsx', '../library/components.tsx', '../kirtanlibrary/KirtanLibraryView.tsx']) assert.match(read(f), /unavailable\('library'|unavailable\('radio'|unavailable\(l\.kind/, f);
