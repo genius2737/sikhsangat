@@ -13,6 +13,26 @@ Every opening waits for one script. What a plain `import` reaches from `app/` is
 - `npm run test:lazy` fails when a plain import puts one of these back.
 - `asyncRoutes` of expo-router (a file for every route) is not switched on. As far as we know it does not read `unstable_settings`, and `app/_layout.tsx` needs it: a page opened by a shared link has Home under it, for Back. Try it only with a build at hand and `scripts/links/deep-link-back.test.mjs` in mind.
 
+## The first wait: what a page shows before the server has answered (24 December 2026)
+
+Which parts of the app are switched on comes from the server. A phone that has been here before has a saved copy and draws at once. On a first opening there is none, only the starter settings the app carries (`DEFAULT_CONFIG` in `src/content.tsx`), and those have many pages off. A page other than Home therefore stayed behind the splash for up to 8 seconds, so as not to say "not switched on" and then change its mind.
+
+Now the splash goes after 1 second at most without an answer (2 on Home and on the pages made of rows that come and go with the switches, and on a phone set to Punjabi or Hindi, whose words can change with the answer). Fonts may keep it up to 2 seconds, as before. Then:
+
+| The page | What it shows | Examples |
+|---|---|---|
+| has no switch, or the starter settings have it on | itself, at once; parts that need the answer fill in when it comes | Nitnem, a bani, Kirtan library, Kirat, Privacy |
+| the starter settings have it off | its name and Back in the top bar and "Loading", until the answer. Never "not switched on" first | Calendar, News, Learn Harmonium, Kirtan Pothi, Search |
+| draws a starter list (Sakhis, the Gurus), or one row of it | "Loading" until the list is read in; a story the list lacks waits for the answer | `/sakhis`, `/sakhi/s11` |
+
+- No answer (refused, or none in 8 seconds): a page that needs one says that it could not be loaded, with Try again and Go to Home. It opens by itself when a later try is answered. It does not say "not switched on", because the app does not know that. Learn shows its letters, which the starter settings have on.
+- A page once drawn is not taken away and drawn again, so what was typed or opened on it stays.
+- One case is left as it was on Home: a page the starter settings have ON and the owner has switched OFF shows its content for a moment on a first opening, when the answer takes longer than the wait. It then says "not switched on".
+- The rules are in `src/page/waitRules.ts` (one line for each page), the drawing in `src/page/FirstWait.tsx`, the seconds in `src/offline/lazy.ts`. **A new page behind a switch that is off by default needs a line in `waitRules.ts`**; `npm run test:lazy` fails until it has one.
+- The phone app follows the same rules. It cannot know the address that early, so it always waits 2 seconds, and then a page opened from a link waits inside the app too. Not tried on a phone.
+
+TABLES
+
 ## To measure after a build (not done: the packages are not installed where this was written)
 
 1. `npx expo export -p web`: the size of each file in `dist/_expo/static/js/web`, plain and gzipped. There should be a main file, one for Learn, one for Harmonium and one for each list. If a shared `__common` file appears, see what is in it: it is loaded at the start.

@@ -232,10 +232,10 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       if (API_URL) await Promise.race([ask, new Promise((r) => { timer = setTimeout(r, firstWaitMs(path, CONTENT_TIMEOUT_MS, phoneLang(phoneLanguages()) !== 'en')); })]);
       clearTimeout(timer);
       if (!answered.current) {
-        // On a phone the starter lists are there at once; Home on the website draws after half a second even if they are
-        // still coming. A page that needs them waits for them itself (src/page/FirstWait.tsx), so no other page is kept.
+        // On a phone the starter lists are there at once; Home on the website (and every page of a build with no
+        // server) draws after half a second even if they are still coming. A page that needs them waits for them itself (src/page/FirstWait.tsx), so no other page is kept.
         const own = withStarter().then((c) => { if (live && !answered.current) { setContent(c); setLists((l) => (l === 'in' || starter.now() ? 'in' : 'none')); } });
-        if (isHome(path)) await Promise.race([own, new Promise((r) => { timer = setTimeout(r, 500); })]);
+        if (isHome(path) || !API_URL) await Promise.race([own, new Promise((r) => { timer = setTimeout(r, 500); })]);
         clearTimeout(timer);
       }
       if (live) setKnown(true);

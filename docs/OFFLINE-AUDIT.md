@@ -14,7 +14,7 @@ Nothing here has been tried on a real phone with the network switched off or slo
 
 | What | How it works now |
 | --- | --- |
-| First draw | Nothing is drawn (the splash stays up) until the saved copy is read or the first answer arrives. The bundled defaults have most features off, so drawing early would flash "not switched on". |
+| First draw | With a saved copy: at once. Without one the splash waits for the first answer, but at most 1 second (2 on Home and the pages whose rows change with the switches), then the app draws with the starter settings. A page those settings have off waits inside the app for the answer, so it never flashes "not switched on" (docs/WEB-START.md, "The first wait"). |
 | 5-minute reload | `setInterval(refresh, CONTENT_REFRESH_MS)`, where `CONTENT_REFRESH_MS` is 5 min (`src/offline/load.ts`). Checked. |
 | Retry after a failure | After 3 s, then 10 s, then 30 s (`retryDelay`). After that the 5-minute reload takes over. Checked. |
 | Cache fallback | Every good answer is saved under `sangat-saathi:content:v1`. A failed ask keeps whatever is on screen (the saved copy, or the bundled content). `mergeContent` (`src/contentMerge.ts`) only takes known keys of the right type, so a damaged cache or a strange answer cannot crash a screen. Checked. |
