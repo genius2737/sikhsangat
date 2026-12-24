@@ -28,10 +28,26 @@ Every opening waits for one script. What a plain `import` reaches from `app/` is
 - `import Ionicons from '@expo/vector-icons/Ionicons'`, never `{ Ionicons } from '@expo/vector-icons'`: that form brings the maps of 18 other icon sets (about 420 KB) into the first script.
 - `asyncRoutes` of expo-router (a file for every route) is not switched on. As far as we know it does not read `unstable_settings`, and `app/_layout.tsx` needs it: a page opened by a shared link has Home under it, for Back. Try it only with a build at hand and `scripts/links/deep-link-back.test.mjs` in mind.
 
-## To measure after a build (not done: the packages are not installed where this was written)
+## Measured on 24 December 2026
 
-1. `npx expo export -p web`: the size of each file in `dist/_expo/static/js/web`, plain and gzipped. There should be a main file, one for Learn, one for Harmonium and one for each list. If a shared `__common` file appears, see what is in it: it is loaded at the start.
-2. Open `/`, `/learn`, `/harmonium`, `/names` and `/katha` with an empty cache on a slow connection: the time to the first drawing, and that each page opens.
-3. With the offline switch (`feat_web_offline`) on: a part never opened online is not there offline. It says so and offers Try again.
+The real web build of b913ee5e (before) and of the build with the parts (after, still with the word tables in it), run in jsdom on one computer: no real browser, no phone. "First script" is every script the page names: the runtime, `__common` and the main file.
 
-Largest left in the first script: the Punjabi and Hindi words of every screen, about a quarter of it. They are read in for an English reader too (`src/chrome/strings.ts`, `src/listen/words.ts` and others).
+| | Before | After |
+|---|---|---|
+| First script, plain | 6,568,428 bytes | 4,532,481 bytes (31% less) |
+| First script, gzipped | 1,606,386 bytes | 1,059,677 bytes (34% less) |
+| Scripts before the first drawing at `/` and `/nitnem`, gzipped | 1,606,386 | 1,059,677 |
+| at `/learn` | 1,657,436 | 1,110,720 |
+| at `/familytree` | 1,606,386 | 1,096,510 |
+| at `/calendar` | 1,606,386 | 1,068,052 |
+| Node reads the first script (compile, middle of 5) | 197 ms | 133 ms |
+| Node runs it (middle of 5) | 546 ms | 535 ms |
+| Both | 729 ms | 680 ms |
+
+The largest gains: 18 icon sets nobody uses (about 420 KB), Learn Harmonium's rules behind the player (134 KB), the Voice Tutor's scripts (113 KB), Family tree (149 KB), Positive affirmations (117 KB, and 76 KB of its words), Kirat (80 KB), the account pages (120 KB).
+
+In `__common`, loaded at the start because two parts share it (227 KB plain, 71 KB gzipped): mostly the lesson rules of Learn (`src/learn/logic.ts`, `src/data/course.ts`, `src/data/gurmukhi.ts`), `src/kirtanlibrary/logic.ts` and the Voice Tutor's bar.
+
+Not measured: the time on a real phone and a slow line. With the offline switch (`feat_web_offline`) on, a part never opened online is not there offline: it says so and offers Try again. Before, one opening kept every screen but Learn and Harmonium.
+
+Largest left in the first script in that build: the Punjabi and Hindi words of every screen, about a third of it. They are read in for an English reader too (`src/chrome/strings.ts`, `src/listen/words.ts` and others).
