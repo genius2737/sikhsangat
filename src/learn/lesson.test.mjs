@@ -10,6 +10,7 @@ import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '..
 import { CONFUSIONS } from '../data/confusions.ts';
 import { mouthHint } from '../gurmukhi/sound.ts';
 import { LETTER_NAME_HI, VOWEL_NAME_HI, SIGN_NAME_HI } from '../voice/scripts.ts';
+import { coachPick } from './coach.ts';
 import { isGurbani } from './sacred.ts';
 import * as L from './logic.ts';
 
@@ -175,6 +176,11 @@ test('questions, answers and clues come out in the chosen language', () => {
         for (const s of [q.prompt.text, q.explain].filter(Boolean)) {
           const out = q.passageId ? meaningIn(lang, s) : say(lang, s); // a short passage is asked by its title
           if (englishIn(out).length) left.push(`${lang}: ${s} > ${out}`);
+        }
+        // What the coach says to each wrong answer.
+        for (const o of q.kind === 'pick' ? q.options : []) if (o.id !== q.answer) {
+          const c = coachPick(q, o.id, 2, { ...data, confusions: CONFUSIONS, clusters: L.clusters, unitsOf: L.unitsOf }, age);
+          for (const s of [c.why, c.fix, c.tip, c.cheer].filter(Boolean)) if (englishIn(say(lang, s)).length) left.push(`${lang}: ${s} > ${say(lang, s)}`);
         }
       }
     }

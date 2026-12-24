@@ -47,7 +47,8 @@ export const askedIn = (lang: Lang, name: string): string => (lang === 'en' ? na
 // Holes that hold one of those words.
 const LESSON_HOLES: Record<string, (lang: 'pa' | 'hi', s: string) => string | null> = {
   meaning: (lang, s) => pickOf(lesson.meanings, lang, s), name: nameOf, what: nameOf, asked: askedIn,
-  given: (lang, s) => pickOf(lesson.meanings, lang, s) ?? askedIn(lang, s), sound: (lang, s) => pickOf(lesson.meanings, lang, s),
+  given: (lang, s) => pickOf(lesson.meanings, lang, s) ?? (/^[A-Z].* /.test(s) ? exact(lang, s) : null) ?? askedIn(lang, s), // an answer: a meaning, one of the first check's, or a name
+  sound: (lang, s) => pickOf(lesson.meanings, lang, s),
 };
 // Lines with no words of their own, only the order and the marks. What stands in them must have a line in the table.
 const SHAPES: Record<string, string> = { '{game}, {label}': '{game}, {label}', '{name}: {sound}': '{name}: {sound}', '{tier}: {about}.': '{tier}: {about}।', '{letter} ({name})': '{letter} ({name})', '{roman}: {meaning}': '{roman}: {meaning}' };
