@@ -199,4 +199,30 @@ test('the historical Gurdwaras page opens the place a Guru page asked for, even 
   assert.match(guru, /pathname: '\/calendar', params: \{ date: isoDay\(d\.date\) \}/);
   assert.match(guru, /useFocusEffect\(useCallback\(\(\) => \{ setSeen/, 'dates are worked out again when the page comes back into view');
 });
+// 24 December 2026: "Banis are still missing" and M43.
+{
+  const B = await import('./banis.ts');
+  const S = await import('../search/logic.ts');
+  const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const rows = json('../search/banis.json').banis, seedGurus = json('../data/seed/gurus.json');
+  const of = (i, over = {}) => B.banisOf(i + 1, over.summary ?? seedGurus[i].summary, rows, S.baniTitleOf, (id) => S.BANI_NAMES[id] ?? []).map((b) => b.id);
+  assert.deepEqual(of(0), [2, 48, 106]);
+  assert.deepEqual(of(2), [10, 44, 51, 91, 99, 102]);
+  assert.deepEqual(of(3), [11, 86, 88, 93, 94, 95, 98, 105, 107]);
+  assert.deepEqual(of(4), [17, 27, 31, 45, 49, 79, 80, 89, 92, 100, 103]);
+  assert.deepEqual(of(8), [30]);
+  assert.deepEqual(of(9), [5], 'Shabad Hazare Patshahi 10: its own heading');
+  for (const i of [1, 5, 6, 7]) assert.deepEqual(of(i), [], 'no bani is made up for a Guru the data names none for');
+  const all = seedGurus.flatMap((_, i) => of(i));
+  assert.equal(new Set(all).size, all.length, 'no bani stands on two pages');
+  for (const id of [81, 82, 83, 84, 85]) assert.ok(!all.includes(id), 'the Savaiye in praise of a Guru are not listed as his');
+  assert.deepEqual(of(2, { summary: '' }), [44, 51, 91, 99, 102], 'the owner\'s text decides what it names');
+  assert.deepEqual(of(2, { summary: 'He loved to hear Sukhmani Sahib.' }), [44, 51, 91, 99, 102], 'a bani only mentioned is not listed');
+  assert.equal(json('../../scripts/samples/banis-2.json').baniInfo.writer.english, 'Guru Nanak Dev Ji', 'Japji Sahib: the writer BaniDB gives');
+  const page = readFileSync(new URL('../../app/guru/[id].tsx', import.meta.url), 'utf8');
+  assert.match(page, /title: g \? g\.name : /, 'the Guru\'s name is the title of the page');
+  assert.match(readFileSync(new URL('../../app/gurus.tsx', import.meta.url), 'utf8'), /title: ct\('The Ten Gurus'\)/);
+  assert.doesNotMatch(readFileSync(new URL('./GuruPortrait.tsx', import.meta.url), 'utf8'), /<Khanda|<Text|<Image/, 'no symbol and no sentence in place of a picture');
+  console.log('ok  : banis of each Guru, the page titles, no Khanda');
+}
 console.log(`${n} tests passed`);

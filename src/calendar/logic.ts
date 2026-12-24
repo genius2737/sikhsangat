@@ -161,8 +161,14 @@ export const NEXT_COUNT = 10;
 export const nextEvents = (events: CalEvent[], now: Date) => upcoming(events, now, NEXT_COUNT);
 
 // The Home "Next up" card shows only dates the owner has checked, so an unverified starter date is never the first
-// thing people see (audit H3, M12). The Calendar screen still lists them, with "Date to be verified".
+// thing people see (audit H3, M12). The Calendar screen shows every day, with dateCaution's words.
 export const nextUp = (events: CalEvent[], now: Date): Occurrence | undefined => upcoming(events.filter((e) => e.checked), now, 1)[0];
+// The next day of all, confirmed or not, for the top of the Calendar (H11): the Chhote Sahibzade's shaheedi or a Prakash
+// Purab is not passed over for want of a check; it is shown with dateCaution's words until a granthi confirms the date.
+export const nextDay = (events: CalEvent[], now: Date): Occurrence | undefined => upcoming(events, now, 1)[0];
+// What is said beside a day that is not confirmed ('' for one that is). English, for ct() of the screen.
+export const dateCaution = (e: Pick<CalEvent, 'checked' | 'needsReview'>): '' | 'Day to be confirmed with your Gurdwara' | 'Date to be confirmed' =>
+  (e.needsReview ? 'Day to be confirmed with your Gurdwara' : e.checked ? '' : 'Date to be confirmed');
 // Owner-only wording that must not reach people, even if it is typed into a note in the dashboard.
 export const publicNote = (note: string) => note.replace(/^\s*starter date:?\s*verify before publishing\.?\s*/i, '');
 
@@ -174,6 +180,13 @@ export function eventsInMonth(events: CalEvent[], year: number, month: number): 
     byDay.set(e.day, [...(byDay.get(e.day) ?? []), e]);
   }
   return byDay;
+}
+
+// Whether the calendar has this year's dates (L9). The generated rows are for one year each, so a year with none of them
+// has not been added yet, even if a day that comes every year still shows in it. A calendar with only yearly days has no such gap.
+export function yearAdded(events: CalEvent[], year: number): boolean {
+  const dated = events.filter((e) => e.year !== null);
+  return !dated.length || dated.some((e) => e.year === year);
 }
 
 // 6 rows of 7 cells (Sunday first); null cells are outside the month.

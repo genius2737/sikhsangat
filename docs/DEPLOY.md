@@ -99,7 +99,7 @@ curl https://api.example.com/api/version        # {"version":...}
 
 Open `https://api.example.com/admin` and sign in. The dashboard is also served at `/`.
 
-On first start the backend copies the starter content from `src/data/seed/` into the volume. From then on the volume is the source of truth; changing the seed files does not change a running server.
+On first start the backend copies the starter content from `src/data/seed/` into the volume. From then on the volume is the source of truth; changing the seed files does not change what a running server shows. One thing arrives by itself after an update: new starter rows of the five reviewed lists (sakhis, historical Gurdwaras, personalities, Sikh terms, About Sikhism) are added at the next start, waiting in the dashboard's Review queue; nobody sees them until you approve them there (`backend/startersync.js`).
 
 Without `--profile https` only the backend starts (handy on your own computer: `docker compose up --build`, then http://localhost:4000/admin).
 

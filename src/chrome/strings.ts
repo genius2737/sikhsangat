@@ -73,7 +73,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Simran today': { pa: 'ਅੱਜ ਦਾ ਸਿਮਰਨ', hi: 'आज का सिमरन' },
   '{done} of {goal}': { pa: '{goal} ਵਿੱਚੋਂ {done}', hi: '{goal} में से {done}' },
   'News': { pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' },
-  'Sikh and Punjabi headlines, and the Photo Gallery': { pa: 'ਸਿੱਖ ਅਤੇ ਪੰਜਾਬੀ ਮੁੱਖ ਖ਼ਬਰਾਂ, ਅਤੇ ਫ਼ੋਟੋ ਗੈਲਰੀ', hi: 'सिख और पंजाबी मुख्य समाचार, और फ़ोटो गैलरी' },
+  'Sikh and Punjabi headlines': { pa: 'ਸਿੱਖ ਅਤੇ ਪੰਜਾਬੀ ਮੁੱਖ ਖ਼ਬਰਾਂ', hi: 'सिख और पंजाबी मुख्य समाचार' },
   'Explore': { pa: 'ਪੜਚੋਲ ਕਰੋ', hi: 'खोजें' },
   'Sakhis': { pa: 'ਸਾਖੀਆਂ', hi: 'साखियाँ' },
   'The Gurus': { pa: 'ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'गुरु साहिबान' },

@@ -5,6 +5,7 @@ import { Icon } from '@/art/Icon';
 import { GText, typo, useTheme } from '@/ui';
 import { useLines } from '@/display/lines';
 import { joinClosingMarks } from '@/reader/closing';
+import { formatDate } from '@/calendar/logic';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
 
 export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
@@ -14,7 +15,10 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
   const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
   // Gurmukhi under the title, unless the title already is the Gurmukhi.
   const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';
-  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : it.detail ?? '';
+  const day = it.kind === 'event' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.detail ?? '') : null; // a calendar day reads as a date
+  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang)
+    : day ? [formatDate(new Date(+day[1], +day[2] - 1, +day[3]), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang), it.unsure ? tr(S.unsure, lang) : ''].filter(Boolean).join(' · ')
+      : it.detail ?? '';
   const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
   const body = (
     <>

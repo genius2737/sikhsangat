@@ -7,12 +7,14 @@ import { useChrome } from '@/chrome/useChrome';
 import { useRegroup } from '@/structure/tree';
 import { SING_TITLE } from '@/kirtanlibrary/sing';
 import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/logic';
+import { useNewsReady } from '@/news/feed';
 import { shownSections, type MoreRoute } from '@/more/sections';
 
 export default function More() {
   const { on } = useContent();
   const ct = useChrome();
   const regroup = useRegroup();
+  useNewsReady(); // the News list is on the phone before News is opened
   // Every tile, by the place it opens (typed by MoreRoute, so none can be missing from or added past src/more/sections.ts).
   // Each keeps its own switch; Saved and Settings are always there.
   const tiles: Record<MoreRoute, React.ReactNode> = {

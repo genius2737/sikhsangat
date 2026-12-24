@@ -25,7 +25,7 @@ Each new section has its own switch in the dashboard (App settings), and each st
 - Every row can be edited in the dashboard (Historical Gurdwaras, Personalities, Sikh terms, About Sikhism, and the
   sakhis' Punjabi and Hindi fields). Each starter row is marked `needs review` and lists its sources.
 
-Starter rows reach a server's data only through `node backend/scripts/seed-review.js` (also `npm run seed:review`).
+Since 24 Dec 2026 new starter rows also arrive by themselves at each server start, waiting for review (`backend/startersync.js`). Before that they reached a server's data only through `node backend/scripts/seed-review.js` (also `npm run seed:review`).
 It adds missing rows and fills only empty Punjabi, Hindi and sources fields. It never changes text the owner wrote, and
 it never brings back a row the owner deleted. The preview script `preview-from-I-v2.ps1` runs it on the preview's own
 copy of the data. **The live data was not changed.**

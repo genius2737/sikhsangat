@@ -612,7 +612,9 @@ export const LEARN_AREA: Record<string, Words> = {
     'Key teachings': { pa: 'ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ', hi: 'मुख्य शिक्षाएँ' },
     'Related sakhis': { pa: 'ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ', hi: 'संबंधित साखियाँ' },
     ', day to be confirmed with your Gurdwara': { pa: ', ਦਿਨ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੱਕਾ ਕਰੋ', hi: ', दिन अपने गुरुद्वारे से पक्का करें' },
-    ', date to be verified': { pa: ', ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ', hi: ', तारीख़ की पुष्टि बाकी' },
+    'Banis whose heading names this Guru, or that the text above names. Not every shabad of the Guru is listed here.': { pa: 'ਉਹ ਬਾਣੀਆਂ ਜਿਨ੍ਹਾਂ ਦੇ ਸਿਰਲੇਖ ਵਿੱਚ, ਜਾਂ ਉੱਪਰਲੀ ਲਿਖਤ ਵਿੱਚ, ਇਹਨਾਂ ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਨਾਮ ਹੈ। ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਇੱਥੇ ਨਹੀਂ ਹਨ।', hi: 'वे बाणियाँ जिनके शीर्षक में, या ऊपर के लेख में, इन गुरु साहिब का नाम है। गुरु साहिब के सभी शबद यहाँ नहीं हैं।' },
+    'Banis': { pa: 'ਬਾਣੀਆਂ', hi: 'बाणियाँ' }, // src/search/scopes.ts
+    ', date to be confirmed': { pa: ', ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ', hi: ', तारीख़ की पुष्टि बाकी' },
     'Open this day in the Calendar': { pa: 'ਇਸ ਦਿਨ ਨੂੰ ਕੈਲੰਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ', hi: 'इस दिन को कैलेंडर में खोलें' },
     'Open its history': { pa: 'ਇਸ ਦਾ ਇਤਿਹਾਸ ਖੋਲ੍ਹੋ', hi: 'इसका इतिहास खोलें' },
   },

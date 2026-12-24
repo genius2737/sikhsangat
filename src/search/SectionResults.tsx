@@ -32,6 +32,7 @@ import { BANIS, baniText } from './hooks';
 import {
   baniItems, eventItems, filterRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
   S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter, belowJump, dedupe, gurbaniFound, withoutStrayNames } from './logic';
+import { leadSections } from './sectionOrder';
 import { ResultRow } from './ResultRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
@@ -133,6 +134,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const lists = useMemo(() => {
     const row = <T,>(rows: T[], text: (r: T) => string, item: (r: T) => Item | undefined) =>
       rows.flatMap((r) => { const it = item(r); return it ? [{ it, text: text(r) }] : []; });
+    const days = new Map(eventItems(events).map((it) => [it.id, it])); // the coming days, each once
     const link = (id: string, title: string, detail: string, pathname: string): Item =>
       ({ id, kind: 'go', title, detail, target: { pathname, params: { q: title } }, names: [title] });
     return {
@@ -143,7 +145,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
         ...row(COURSE, TEXT_OF.step, (s) => link('step:' + s.id, s.title, s.summary, '/learn')),
         ...row(words, TEXT_OF.word, (w) => ({ ...link('word:' + w.id, w.gurmukhi, [w.roman, w.english].filter(Boolean).join(' · '), '/learn'), names: [w.gurmukhi, w.roman, w.english] })),
       ],
-      calendar: row(events, TEXT_OF.event, (e) => eventItems([e])[0]),
+      calendar: row(events, TEXT_OF.event, (e) => days.get('event:' + e.id)),
       gurdwaras: row(toHistoric(content.historic_gurdwaras), TEXT_OF.gurdwara, (g) => ({ ...link('gurdwara:' + g.id, g.name, `${g.place} · ${g.country}`, '/historic-gurdwaras'), gurmukhi: g.gurmukhi })),
       radio: row(stationGroups(radioRows, { group: RADIO_GROUP, href: SCREEN_HREF }, on('amritvela')).flatMap((g) => g.rows), TEXT_OF.radio,
         (r) => radioItems([{ title: r.detail, rows: [r] }])[0]),
@@ -158,7 +160,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);
   const sections = useMemo(() => {
     const ranked = (items: Item[]) => rankFound(query, items);
-    return sectionsFor(shownScopes, scope, source).map((s): Section => {
+    const found = sectionsFor(shownScopes, scope, source).map((s): Section => {
       if (s.id === 'granths') return { scope: s, total: lines.length, hits: lines, open: true };
       if (s.id === 'kirtan' || s.id === 'library') {
         const r = s.id === 'kirtan' ? kirtan : library;
@@ -167,7 +169,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       }
       if (s.id === 'names') return { scope: s, total: names.total, hits: ranked(nameItems(names.names.slice(0, MAX_SHOWN))), loading: names.loading };
       if (s.id === 'other') {
-        const hits = local.filter((x) => (x.item.kind === 'go' || x.item.kind === 'vyakhya') && x.item.id !== jump?.item.id);
+        const hits = local.filter((x) => (x.item.kind === 'go' || x.item.kind === 'person' || x.item.kind === 'vyakhya') && x.item.id !== jump?.item.id);
         return { scope: s, total: hits.length, hits };
       }
       const found = filterRows(lists[s.id], query, (x) => x.text);
@@ -184,6 +186,8 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       const total = trimmed ? hits.length : s.total - (s.hits.length - hits.length);
       return { ...s, hits, total, trimmed };
     }).filter((s) => s.total || s.loading || s.failed);
+    // Everywhere: pages, people and days that the words name come before verses (H35), as in the plain list (groupRank).
+    return scope === 'all' ? leadSections(found, query) : found;
   }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seeAllOf = (s: Section) => {

@@ -15,7 +15,8 @@ import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, shownTopic, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
+import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, shownTopic, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
+import { loadNews } from '@/news/feed';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
 import { SearchBox } from '@/library/components';
@@ -25,16 +26,11 @@ import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { HomeButton } from '@/page/WayOn';
 
+// The search box names this page (M22), and still offers to search everywhere.
+const NAME = { en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' };
+
 // A Hindi headline at 18 px keeps typo()'s Devanagari room (1.7) for its vowel signs, as a Gurmukhi one keeps GURMUKHI_LINE.
 const HINDI_LINE_18 = Math.round(18 * 1.7);
-
-async function load(): Promise<News | null> {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
-  try {
-    const r = await fetch(`${API_URL}/api/news`, { signal: ctl.signal });
-    return r.ok ? parseNews(await r.json()) : null;
-  } catch { return null; } finally { clearTimeout(timer); }
-}
 
 export default function NewsScreen() {
   const t = useTheme();
@@ -55,13 +51,12 @@ export default function NewsScreen() {
   const find = useScopeQuery('news');
   const enabled = on('news') && !!API_URL;
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (force = false) => {
     setState('loading');
-    const v = await load();
+    const v = await loadNews(force); // the list a tile already asked for is used (src/news/feed.ts)
     if (v) {
       fresh.current = true;
       setNews(v); setState('ready'); setSavedAt(null);
-      AsyncStorage.setItem(CACHE_KEY, cacheText(v, Date.now())).catch(() => {});
       return;
     }
     // No answer: the last list that loaded is shown, with a note, so the screen is never blank offline.
@@ -108,7 +103,7 @@ export default function NewsScreen() {
   const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
   // A topic picked before the server's topics changed (Sikh news switched on or off) falls back to All.
   const topic = shownTopic(chosen, topics);
-  const calm = calmList(news ? visibleItems(news.items, prefs, topic) : [], prefs.calm);
+  const calm = calmList(news ? visibleItems(news.items, prefs, topic) : [], prefs.calm, news?.items);
   const visible = calm.items;
   const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
   const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
@@ -118,9 +113,12 @@ export default function NewsScreen() {
       {title}
       <P muted>{T.intro}</P>
 
-      <View style={{ marginTop: 12 }}>
-        <ListGroup><ListItem icon="images-outline" label={T.gallery} detail={T.galleryDetail(news?.gallery ?? 0)} onPress={() => router.push('/news-gallery')} /></ListGroup>
-      </View>
+      {/* M40: the Photo Gallery row shows once the owner has added a photo in the dashboard. */}
+      {news && news.gallery > 0 ? (
+        <View style={{ marginTop: 12 }}>
+          <ListGroup><ListItem icon="images-outline" label={T.gallery} detail={T.galleryDetail(news.gallery)} onPress={() => router.push('/news-gallery')} /></ListGroup>
+        </View>
+      ) : null}
 
       {news ? (
         <Tabs role="button" items={[{ key: '', label: T.all }, ...topics.map((x) => ({ key: x.id, label: x.label }))]} value={topic ?? ''} onChange={(k) => setTopic(!k || topic === k ? null : k)} />
@@ -162,7 +160,7 @@ export default function NewsScreen() {
         <StateNote kind="loading" body={T.loading} />
       ) : null}
       {state === 'failed' ? (
-        <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={refresh} />
+        <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={() => refresh(true)} />
       ) : null}
       {linkError ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontFamily: fonts.bold }]}>{T.linkFailed}</Text> : null}
       {state === 'loading' && news && !savedAt ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{T.refreshing}</Text> : null}
@@ -170,8 +168,8 @@ export default function NewsScreen() {
 
       {news ? (
         <>
-          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
-          {scopes ? <ScopedBox scope="other" name={{ en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' }} query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
+          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={() => refresh(true)} />
+          {scopes ? <ScopedBox scope="other" name={NAME} query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
             : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search headlines" /> : null}
           {calm.hidden ? <CalmNote text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
           {!prefs.calm ? <CalmNote action={T.calmBack} onPress={() => save({ ...prefs, calm: true })} /> : null}

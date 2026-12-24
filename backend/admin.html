@@ -179,6 +179,7 @@
   .gs-hit .act { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
   .fb-item.moved { animation:flash 1s ease-out; }
   .notice { display:flex; gap:10px; align-items:flex-start; padding:10px 14px; border-radius:var(--r-card); background:var(--marigold-soft); margin-bottom:12px; font-size:14.5px; }
+  .notice[hidden] { display:none; }
   .notice > .i { margin-top:.2em; color:var(--marigold-ink); }
   .notice a { font-weight:600; cursor:pointer; text-decoration:underline; }
   .card { background:var(--card); border:1px solid var(--line); border-bottom:var(--edge-w) solid var(--edge); border-radius:var(--r-card); }
@@ -604,7 +605,7 @@
     <div class="status" id="status" aria-live="polite"></div>
     <div class="hint" id="whoami" style="padding:4px 12px"></div>
   </nav>
-  <div class="content"><div class="notice offline" id="offline" role="status" hidden><span class="i i-alert-circle" aria-hidden="true"></span><div>You are offline. Nothing can be saved until the connection is back.</div></div>
+  <div class="content"><div class="notice offline" id="offline" role="status" hidden><span class="i i-alert-circle" aria-hidden="true"></span><div>You are offline. Nothing can be saved until the connection is back.</div></div><div class="notice" id="calEnds" role="status" hidden><span class="i i-alert-circle" aria-hidden="true"></span><div id="calEndsText"></div></div>
   <main id="main"></main></div>
 </div>
 
@@ -789,7 +790,7 @@ const FEATURE_INFO = {
   feat_names_layout: 'Baby names new layout: needs Baby names on. Search, gender, first letter and the Hukamnama letter button in one card; the count and a chip for each filter in force above the list (tap a chip to remove it); each first letter in its own card; a clearer name sheet with the meaning in its own card. Same names and shortlist. Off keeps the earlier look.',
   feat_credits_page: 'Credits page: a Credits screen reached from More and Settings listing every picture, font, text source and audio source with its licence. Off hides the screen and both links.',
   feat_gurus_layout: 'Gurus layout: the timeline in a card with a key, the Gurus in one card with their numbers in round seats, and each Guru\'s page opening with a card of facts at a glance. Uses only the Guru rows you keep here; no pictures. Off keeps the earlier layout.',
-  feat_guru_images: 'Guru pictures: shows a Guru picture only when it is on the approved list with a licence record (Credits page). Off, or no approved picture, shows a plain text card. Needs your OK for each picture.',
+  feat_guru_images: 'Guru pictures: shows a Guru picture only when it is on the approved list with a licence record (Credits page). Off, or no approved picture: nothing extra shows, and the page starts with the Guru\'s name. Needs your OK for each picture.',
   feat_reduced_motion: 'Reduced motion: when the phone or browser asks for reduced motion, screen transitions, animated scrolling (reader auto-scroll, follow-along) and CSS pulsing are turned off. Gurbani text is never changed. Does nothing while off or when the device has not asked for it.',
   feat_web_offline: 'Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy.',
   feat_keypads: 'Three keypads: a Punjabi, English and Hindi switcher on the Pothi letter keypad and on every in-app keyboard (app and this dashboard). Punjabi comes first, the last choice is remembered on the device, and Hindi typing finds Gurbani. The full typing keyboards also need In-app keyboard on.',
@@ -1196,9 +1197,23 @@ async function refreshStats() {
   $('#accCount').textContent = stats.accounts ?? 0;
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
   $('#accDot').title = `${flagLabel('feat_accounts')} is ${accOn ? 'on' : 'off'} in the app`;
+  showCalendarEnd();
   syncSearchBox();
   syncAudioCleanNav(); syncBaniGapsNav(); syncStructureNav();
   renderStatus();
+}
+// The Calendar's dates are for one year each: half a year before they run out, every page says so (backend/calendar.js datesEnd).
+function showCalendarEnd() {
+  const e = stats.calendarEnds, box = $('#calEnds');
+  const show = !!(e && e.warn && schema.collections.events && stats.config.feat_calendar !== 'off');
+  box.hidden = !show;
+  if (!show) return;
+  const [y, m, d] = e.last.split('-').map(Number);
+  const day = new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  $('#calEndsText').innerHTML = `<b>The Calendar's dates ${e.ended ? 'ended' : 'end'} on ${esc(day)}.</b> Add the next year's days ${e.ended ? 'now' : 'before then'}: without them the app shows no days and calendar reminders stop. <a id="goCalendar" role="button" tabindex="0">Open the Calendar list</a>`;
+  const link = $('#goCalendar');
+  link.onclick = () => go(() => showList('events'));
+  link.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); link.onclick(); } };
 }
 function ago(ts) {
   const s = Math.round((Date.now() - ts) / 1000);

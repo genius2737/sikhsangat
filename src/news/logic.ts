@@ -70,12 +70,17 @@ export function savedFirst(text: string | null, freshAlready: boolean): { news: 
   return freshAlready ? null : readCache(text);
 }
 
+// Whether a screen that leads to News should fetch the list before News is opened: nothing saved yet, or a saved list older
+// than WARM_MS. A fresh one is left alone, so walking about the app asks for nothing.
+export const WARM_MS = 3 * 3600 * 1000;
+export const warmNeeded = (saved: { savedAt: number } | null, now: number): boolean => !saved || now - saved.savedAt > WARM_MS || saved.savedAt > now;
+
 // ---------- The calm view (14 Dec review: "Sikh news mixes political headlines") ----------
 // A plain word test on the headline only, no model: a headline about Sikh community life (Gurdwara, Gurpurab, seva,
 // kirtan, langar, culture, heritage) is 'community'; one about parties, elections or political rhetoric is 'political'
 // even if it names a Gurdwara; one that only names a political office (minister, MLA) is 'political' unless it is also
 // about community life ("Minister joins langar seva on Gurpurab" stays). Everything else is 'general'. The calm view
-// leaves out 'political' only; the person can show all. Words can miss: the screen says so.
+// leaves out 'political' and 'harsh' (crime, violence, separatism); the person can show all. Words can miss: the screen says so.
 // Sikh institutions (review of round 3): news of the SGPC, the Akal Takht and the other Takhts, a Jathedar, the DSGMC or
 // a Gurdwara committee is Sikh community news even when it names a party or an election in passing ("SGPC elections:
 // enrolment of Sikh voters opens", "Akal Takht summons Akali Dal chief", "SGPC president election"). It is
@@ -84,7 +89,7 @@ export function savedFirst(text: string | null, freshAlready: boolean): { news: 
 // AAP government over SGPC polls", "SAD names candidates for SGPC polls"). A Takht's or Jathedar's statement stays
 // whoever it names.
 // NATIVE CHECK NEEDED: the Punjabi and Hindi words below were written without a native reader.
-export type CalmKind = 'community' | 'political' | 'general';
+export type CalmKind = 'community' | 'political' | 'harsh' | 'general';
 const alt = (words: string[]) => words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
 const PARTY_EN = /\b(elections?|polls?|by-?polls?|bypolls?|voters?|votes?|voting|manifesto|candidates?|political|politics|bjp|congress|akali dal|shiromani akali|lok sabha|rajya sabha|vidhan sabha|slams?|hits out|lashes out|attacks? (the )?(govt|government|centre))\b/i;
 const PARTY_CAPS = /\b(SAD|AAP|INC|NDA)\b/; // capitals only: "sad news" is not the party
@@ -123,9 +128,38 @@ const PARTY_NAME_CAPS = /\b(SAD|AAP|INC|NDA)\b/;
 const PARTY_NAME_IN = new RegExp(alt(['ਪਾਰਟੀ', 'ਭਾਜਪਾ', 'ਕਾਂਗਰਸ', 'ਅਕਾਲੀ ਦਲ', 'पार्टी', 'भाजपा', 'कांग्रेस', 'अकाली दल']));
 const FIGHT_EN = /\b(slams?|hits? out|lash(es)? out|attacks? (the )?(govt|government|centre|party|opposition|rivals?)|trade charges|war of words|spar|alliance|candidates?)\b/i;
 const FIGHT_IN = new RegExp(alt(['ਨਿਸ਼ਾਨਾ', 'ਘੇਰਿਆ', 'ਗੱਠਜੋੜ', 'ਉਮੀਦਵਾਰ', 'ਦੂਸ਼ਣਬਾਜ਼ੀ', 'निशाना', 'घेरा', 'गठबंधन', 'उम्मीदवार', 'आरोप-प्रत्यारोप']));
+// Violence, crime and separatism (M36, 24 December 2026: "Khalistan Link" and "Punjab Under Siege" stood in the calm
+// view). 'harsh' headlines are left out of the calm view as party politics is; the paper itself is not judged.
+//   SEPARATISM  left out always, also beside a Sikh institution
+//   CRIME       left out, except a Sikh institution's own word on it ("Akal Takht condemns attacks on Sikhs abroad") and a
+//               remembrance ("Samagam remembers those killed in 1984")
+//   TROUBLE     softer words (police, drugs, protest): left out only when the headline is not about community life
+// NATIVE CHECK NEEDED for the Punjabi and Hindi words, as above.
+const SEPARATISM_EN = /\b(khalistan\w*|separatis\w*|secession\w*|sikhs for justice|pannu?n|referendum|insurgen\w*)\b/i;
+const SEPARATISM_CAPS = /\bSFJ\b/;
+const SEPARATISM_IN = new RegExp(alt(['ਖ਼ਾਲਿਸਤਾਨ', 'ਖਾਲਿਸਤਾਨ', 'ਵੱਖਵਾਦ', 'ਰੈਫਰੈਂਡਮ', 'ਰੈਫਰੰਡਮ', 'खालिस्तान', 'ख़ालिस्तान', 'अलगाववाद', 'जनमत संग्रह', 'रेफरेंडम']));
+const CRIME_EN = /\b(kill(s|ed|er|ers|ing|ings)?|murder\w*|shot dead|shoot(s|ing|ings|out)?|gun(men|man|fire|shots?|s)|opens? fire|gang(s|ster|sters|war)?|terror\w*|militan(t|ts|cy)|extremis[mt]s?|bomb(s|ed|ing|ings)?|blasts?|grenades?|explosi(on|ons|ve|ves)|stabb(ed|ing)|assault(s|ed)?|attack(s|ed|er|ers)?|riots?|violen(t|ce)|assassinat\w*|encounter|kidnap\w*|abduct\w*|extortion|rap(e|ed|ist)|lynch\w*|under siege|siege|death threats?|hate crimes?|beheaded|dead body|suicide)\b/i;
+const CRIME_IN = new RegExp(alt([
+  'ਕਤਲ', 'ਗੋਲੀ', 'ਗੋਲੀਆਂ', 'ਗੈਂਗਸਟਰ', 'ਅੱਤਵਾਦ', 'ਅਤਿਵਾਦ', 'ਖਾੜਕੂ', 'ਬੰਬ', 'ਧਮਾਕਾ', 'ਗ੍ਰਨੇਡ', 'ਹਮਲਾ', 'ਹਿੰਸਾ', 'ਦੰਗੇ', 'ਅਗਵਾ', 'ਫਿਰੌਤੀ', 'ਬਲਾਤਕਾਰ', 'ਐਨਕਾਊਂਟਰ', 'ਖ਼ੁਦਕੁਸ਼ੀ', 'ਖੁਦਕੁਸ਼ੀ',
+  'हत्या', 'गोली', 'गोलीबारी', 'गैंगस्टर', 'आतंक', 'उग्रवाद', 'चरमपंथ', 'बम', 'धमाका', 'विस्फोट', 'ग्रेनेड', 'हमला', 'हिंसा', 'दंगा', 'दंगे', 'अपहरण', 'फिरौती', 'बलात्कार', 'दुष्कर्म', 'एनकाउंटर', 'आत्महत्या',
+]).split('|').map((w) => `(?<![\\p{L}\\p{M}])${w}`).join('|'), 'u'); // the start of a word: ਬੰਬ, not a part of a longer one
+const TROUBLE_EN = /\b(police|arrest(s|ed)?|custody|jail(s|ed)?|prison(er|ers)?|accused|raid(s|ed)?|smuggl\w*|heroin|drugs?|weapons?|pistols?|protest(s|ers)?|clash(es|ed)?|threat(s|ens|ened)?|radical(s|ised|ized)?|conspiracy|probe|crime|criminals?|court|chargesheet)\b/i;
+const TROUBLE_CAPS = /\b(FIR|NIA|ISI|UAPA|NSA|CBI)\b/;
+const TROUBLE_IN = new RegExp(alt(['ਪੁਲਿਸ', 'ਪੁਲੀਸ', 'ਗ੍ਰਿਫ਼ਤਾਰ', 'ਗ੍ਰਿਫਤਾਰ', 'ਜੇਲ੍ਹ', 'ਹੈਰੋਇਨ', 'ਨਸ਼ਾ ਤਸਕਰ', 'ਤਸਕਰ', 'ਹਥਿਆਰ', 'ਧਮਕੀ', 'ਮੁਕੱਦਮਾ', 'पुलिस', 'गिरफ्तार', 'गिरफ़्तार', 'जेल', 'हेरोइन', 'तस्कर', 'हथियार', 'धमकी', 'मुकदमा']));
+const REMEMBER_EN = /\b(remember\w*|remembrance|commemorat\w*|tributes?|memorials?|anniversary|martyr\w*|shaheed\w*|1984|condemn\w*|appeals?|urges?|helpline|relief)\b/i;
+const REMEMBER_IN = new RegExp(alt(['ਸ਼ਰਧਾਂਜਲੀ', 'ਬਰਸੀ', 'ਯਾਦ', 'ਸ਼ਹੀਦ', 'ਨਿੰਦਾ', 'ਨਿਖੇਧੀ', 'ਅਪੀਲ', 'श्रद्धांजलि', 'बरसी', 'याद', 'शहीद', 'निंदा', 'अपील']));
 const any = (t: string, ...rs: RegExp[]) => rs.some((r) => r.test(t));
+// Whether a headline is about violence, crime or separatism (see the words above).
+export function isHarsh(title: string): boolean {
+  const t = String(title || '').normalize('NFC');
+  if (any(t, SEPARATISM_EN, SEPARATISM_CAPS, SEPARATISM_IN)) return true;
+  const sikhBody = any(t, TAKHT_EN, TAKHT_IN, BODY_EN, BODY_IN), community = any(t, COMMUNITY_EN, COMMUNITY_IN);
+  if (any(t, CRIME_EN, CRIME_IN)) return !((sikhBody || community) && any(t, REMEMBER_EN, REMEMBER_IN));
+  return any(t, TROUBLE_EN, TROUBLE_CAPS, TROUBLE_IN) && !sikhBody && !community;
+}
 export function calmKind(title: string): CalmKind {
   const t = String(title || '').normalize('NFC');
+  if (isHarsh(t)) return 'harsh';
   // A Sikh institution: community news unless the headline is about state politics or a party fighting.
   const takht = any(t, TAKHT_EN, TAKHT_IN), body = any(t, BODY_EN, BODY_IN);
   if (takht || body) {
@@ -138,10 +172,27 @@ export function calmKind(title: string): CalmKind {
   if (OFFICE_EN.test(t) || OFFICE_CAPS.test(t) || OFFICE_IN.test(t)) return 'political';
   return 'general';
 }
-// The calm view of a list: party-political headlines left out (the owner's own items always stay), and how many.
-export function calmList(items: Item[], calm: boolean): { items: Item[]; hidden: number } {
+const leftOut = (k: CalmKind) => k === 'political' || k === 'harsh';
+// By source as well (M36): a paper most of whose headlines just now are politics or crime. Its other headlines are often
+// the same stories in words the lists miss, so the calm view keeps only its community news. Worked out from the headlines
+// themselves each time, so no paper is marked for good; the owner's own items never count.
+export const HEAVY_MIN = 4;
+export function heavySources(items: Item[]): Set<string> {
+  const by = new Map<string, { all: number; out: number }>();
+  for (const i of items) {
+    if (i.own) continue;
+    const c = by.get(i.source) ?? { all: 0, out: 0 };
+    c.all++; if (leftOut(calmKind(i.title))) c.out++;
+    by.set(i.source, c);
+  }
+  return new Set([...by].filter(([, c]) => c.all >= HEAVY_MIN && c.out * 2 >= c.all).map(([id]) => id));
+}
+// The calm view of a list: headlines about party politics, crime, violence and separatism left out (the owner's own items
+// always stay), and how many. `all`: the whole list the sources are judged by, when `items` is one topic of it.
+export function calmList(items: Item[], calm: boolean, all: Item[] = items): { items: Item[]; hidden: number } {
   if (!calm) return { items, hidden: 0 };
-  const kept = items.filter((i) => i.own || calmKind(i.title) !== 'political');
+  const heavy = heavySources(all);
+  const kept = items.filter((i) => { if (i.own) return true; const k = calmKind(i.title); return !leftOut(k) && !(k === 'general' && heavy.has(i.source)); });
   return { items: kept, hidden: items.length - kept.length };
 }
 
@@ -229,9 +280,9 @@ export const TEXT = {
   refresh: 'Refresh',
   linkFailed: 'This link cannot be shown in the app.',
   refreshing: 'Checking for new headlines…',
-  calmLabel: 'Calm view: leave out party politics',
-  calmDetail: 'Keeps Gurdwara, Gurpurab, seva, kirtan, SGPC, Akal Takht and community news; leaves out headlines about parties, elections and ministers. It goes by words in the headline, so it can miss some.',
-  calmHidden: (n: number) => `${n === 1 ? '1 political headline is' : `${n} political headlines are`} left out by the calm view.`,
+  calmLabel: 'Calm view: leave out politics, crime and violence',
+  calmDetail: 'Keeps Gurdwara, Gurpurab, seva, kirtan, SGPC, Akal Takht and community news; leaves out headlines about parties, elections, crime, violence and separatism, and keeps only community news from a paper that is mostly about these. It goes by words in the headline, so it can miss some.',
+  calmHidden: (n: number) => `${n === 1 ? '1 headline about politics or crime is' : `${n} headlines about politics or crime are`} left out by the calm view.`,
   showAll: 'Show all',
   calmBack: 'Use the calm view again',
 };

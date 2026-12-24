@@ -91,4 +91,20 @@ test('seed script: dry run, real run, idempotent, keeps owner edits', () => {
     assert.ok(!last.some((x) => x.id === gone.id));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+// M38: the dashboard warns half a year before the dates run out.
+test('the end of the dates: warned six months before, still there after, and not hidden by one far-off row', () => {
+  const at = (y, m, d) => C.datesEnd(seed, new Date(y, m - 1, d));
+  assert.deepEqual(at(2026, 12, 24), { last: '2027-12-27', warn: false, ended: false });
+  assert.equal(at(2027, 6, 26).warn, false);
+  assert.deepEqual(at(2027, 6, 27), { last: '2027-12-27', warn: true, ended: false });
+  assert.deepEqual(at(2028, 1, 2), { last: '2027-12-27', warn: true, ended: true });
+  const far = [...seed, { id: 'x', date: '2029-04-14', title: 'One day' }];
+  assert.equal(C.datesEnd(far, new Date(2027, 6, 1)).last, '2027-12-27');
+  assert.equal(C.datesEnd([{ id: 'y', date: '04-14', title: 'Every year' }], new Date()), null);
+  assert.equal(C.datesEnd([], new Date()), null);
+  const admin = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
+  assert.match(admin, /id="calEnds" role="status" hidden/);
+  assert.match(admin, /const e = stats\.calendarEnds/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8'), /calendarEnds: calendarDates\.datesEnd\(load\('events'\)\)/);
+});
 console.log(`${n} calendar seed tests passed`);

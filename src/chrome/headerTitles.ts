@@ -17,7 +17,7 @@ export const HEADER_REUSED: Words = {
   // Exercises and tunes, Notation key and Harmonium: now in src/chrome/strings.ts (same words, through
   // src/harmonium/screenStrings.ts and src/listen/words.ts), so taken from there.
   'Gurbani alarm': { pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, // src/alarm/strings.ts
-  'Banis': { pa: 'ਬਾਣੀਆਂ', hi: 'बाणियाँ' }, // src/search/scopes.ts
+  // Banis: now in src/chrome/learnArea.ts (the Guru pages use it too), so taken from src/chrome/strings.ts.
   'Amrit Keertan': { pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' }, // src/search/logic.ts
 };
 

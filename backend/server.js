@@ -73,6 +73,7 @@ const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
 const gurmukhiSound = require('./gurmukhisound');
 const baniaudio = require('./baniaudio');
+const calendarDates = require('./calendar');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
@@ -160,6 +161,8 @@ function clientIp(req) {
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
 { const m = require('./linksmove').moveStoredLinks(DATA_DIR, SEED_DIR); if (m.changed) console.log('Official links moved to their folders:', JSON.stringify({ moved: m.moved, placed: m.placed })); }
+// New starter rows of the Review queue's lists reach a server that already has data, waiting for review (backend/startersync.js).
+{ const r = require('./startersync').syncStarters(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('New starter rows, waiting in the Review queue:', JSON.stringify(r)); }
 
 // Learn Gurmukhi / Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
@@ -1796,7 +1799,7 @@ async function adminRoute(req, res, parts, url, by) {
       }
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
-      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, kiratPending: kiratApi.counts().pending, kiratReported: kiratApi.counts().reported, config: loadConfig() });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, kiratPending: kiratApi.counts().pending, kiratReported: kiratApi.counts().reported, calendarEnds: calendarDates.datesEnd(load('events')), config: loadConfig() });
       // Feature check (job 71): the dashboard tests a public address through the server (backend/adminprobe.js).
       if (parts[2] === 'probe' && req.method === 'POST') {
         const { url: target = '' } = await body(req);

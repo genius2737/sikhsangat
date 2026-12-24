@@ -121,10 +121,13 @@ export async function saveDraft(d: Draft, editId?: string, now = new Date()): Pr
   await load();
   const made = build(d, now, editId ?? newId());
   if ('error' in made) return { ok: false, error: made.error };
+  // "Repeat every year" on a calendar day takes every date the calendar has for it (H12); none left to ring is refused, not saved silently.
+  const [filled] = refresh([made.reminder], calendarDays);
+  if (!nextFires(filled, now, 1).length) return { ok: false, error: 'past' };
   if (!editId && list.length >= 50) return { ok: false, error: 'full' };
   const permission = await askPermission();
   const prev = list.find((x) => x.id === editId);
-  const reminder = prev ? { ...made.reminder, on: prev.on } : made.reminder;
+  const reminder = prev ? { ...filled, on: prev.on } : filled;
   list = editId && prev ? list.map((x) => (x.id === editId ? reminder : x)) : [...list, reminder];
   emit();
   await persist();
@@ -157,8 +160,12 @@ export function dismissAlert(key: string) { alerts = alerts.filter((a) => a.key 
 
 // ---- Keeping up with the calendar ----
 
+// The calendar as last seen, so a reminder saved now gets its dates at once.
+let calendarDays: CalEvent[] = [];
+
 // Takes the dashboard's current dates and names; reschedules when anything changed.
 export async function syncWithEvents(events: CalEvent[]) {
+  calendarDays = events;
   await load();
   const next = refresh(list, events);
   if (JSON.stringify(next) !== JSON.stringify(list)) { list = next; emit(); await persist(); }

@@ -75,4 +75,25 @@ function mergeSeed(stored, seed, applied = {}) {
   return { rows, added, updated, removed, kept, applied: done };
 }
 
-module.exports = { FIELDS, LEGACY, fingerprint, mergeSeed };
+// When the calendar's dates run out (M38), so the dashboard can say so half a year before. The rows are for one year each;
+// the end is the last day before the first whole month with none, so one row added by hand for a later year does not hide the gap.
+// Returns { last: 'YYYY-MM-DD', warn, ended }, or null when the list has no dated rows (only days that come every year).
+const WARN_MONTHS = 6;
+function datesEnd(rows, now = new Date()) {
+  const days = (Array.isArray(rows) ? rows : []).filter((r) => r && r.status !== 'hidden').map((r) => String(r.date || '')).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  if (!days.length) return null;
+  const months = new Set(days.map((d) => d.slice(0, 7)));
+  const key = (y, m) => `${y + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}`; // m counts from 0
+  const y = now.getFullYear(), m = now.getMonth();
+  let n = 0;
+  while (months.has(key(y, m + n))) n++;
+  const today = `${key(y, m)}-${String(now.getDate()).padStart(2, '0')}`;
+  const before = days.filter((d) => d.slice(0, 7) < key(y, m + n));
+  const last = before.length ? before[before.length - 1] : days[days.length - 1];
+  const [ly, lm, ld] = last.split('-').map(Number);
+  const from = new Date(ly, lm - 1 - WARN_MONTHS, 1);
+  from.setDate(Math.min(ld, new Date(from.getFullYear(), from.getMonth() + 1, 0).getDate())); // 31 August less 6 months: the last of February
+  return { last, warn: now >= from, ended: last < today };
+}
+
+module.exports = { FIELDS, LEGACY, fingerprint, mergeSeed, datesEnd, WARN_MONTHS };

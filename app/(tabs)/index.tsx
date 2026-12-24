@@ -24,6 +24,7 @@ import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
 import { SevaLink } from '@/points/SevaLink';
+import { useNewsReady } from '@/news/feed';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import EasyHome from '@/easy/EasyHome';
 import { useDisplay } from '@/display/context';
@@ -56,6 +57,7 @@ function FullHome() {
   const t = useTheme();
   const polish = usePolish();
   const ct = useChrome();
+  useNewsReady(); // the News list is on the phone before News is opened
   const lang = useChromeLang();
   const locale = dateLocale(lang);
   const { width } = useWindowDimensions();
@@ -185,9 +187,9 @@ function FullHome() {
     ),
     // News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike.
     news: (
-      <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel={`${ct('News')}: ${ct('Sikh and Punjabi headlines, and the Photo Gallery')}`}>
+      <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel={`${ct('News')}: ${ct('Sikh and Punjabi headlines')}`}>
         <Text style={[typo('heading', ct('News')), { color: t.ink }]}>{ct('News')}</Text>
-        <Text style={[typo('small', ct('Sikh and Punjabi headlines, and the Photo Gallery')), { color: t.sub }]}>{ct('Sikh and Punjabi headlines, and the Photo Gallery')}</Text>
+        <Text style={[typo('small', ct('Sikh and Punjabi headlines')), { color: t.sub }]}>{ct('Sikh and Punjabi headlines')}</Text>
       </HomeRow>
     ),
     story: <StoryOfTheDay />,

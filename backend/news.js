@@ -216,6 +216,27 @@ function parseFeed(xml, source, fetchedAt) {
   return out.sort((a, b) => b.published - a.published);
 }
 
+// The daily Hukamnama post of Sri Darbar Sahib is titled with its date alone ("24-Dec-2026"), which says nothing in a list
+// of headlines (M37). It is shown as "Hukamnama, 24 December"; the stored headline stays the source's own. Only for the
+// SGPC's own feed, or an item whose snippet, link or source names the Hukamnama; any other date-only title is left as it is.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const HUKAMNAMA = /huka?mnama|mukh ?wak|mukh ?vaak|darbar sahib|harmandir|ਹੁਕਮਨਾਮ|ਮੁੱਖਵਾਕ|ਦਰਬਾਰ ਸਾਹਿਬ|हुकमनामा|दरबार साहिब/i;
+function dateOnly(title) {
+  const t = String(title || '').trim();
+  const m = /^(\d{1,2})(?:st|nd|rd|th)?[-\s./]+([a-z]{3,9}|\d{1,2})[-\s./,]+(\d{4})$/i.exec(t);
+  if (!m) return null;
+  const month = /^\d+$/.test(m[2]) ? Number(m[2]) : MONTHS.findIndex((x) => x.toLowerCase() === m[2].toLowerCase() || x.slice(0, 3).toLowerCase() === m[2].toLowerCase()) + 1;
+  const day = Number(m[1]);
+  if (month < 1 || month > 12 || day < 1 || day > new Date(Number(m[3]), month, 0).getDate()) return null;
+  return { day, month };
+}
+function shownTitle(item, source) {
+  const d = dateOnly(item.title);
+  if (!d || !((source && source.official) || HUKAMNAMA.test(`${item.snippet || ''} ${decodeURIComponentSafe(item.link)} ${(source && source.name) || ''}`))) return item.title;
+  return `Hukamnama, ${d.day} ${MONTHS[d.month - 1]}`;
+}
+const decodeURIComponentSafe = (s) => { try { return decodeURIComponent(String(s || '')); } catch { return String(s || ''); } };
+
 // ---------- IST, quiet hours ----------
 const istDay = (ms) => new Date(ms + IST_MS).toISOString().slice(0, 10);
 const istHour = (ms) => new Date(ms + IST_MS).getUTCHours();
@@ -525,7 +546,7 @@ function routes(deps) {
   }
 
   // ---------- views ----------
-  const publicItem = (i) => ({ id: i.id, title: i.title, snippet: i.snippet, link: i.link, source: i.source, sourceName: sourceName(i.source), published: new Date(i.published).toISOString(), topic: i.topic });
+  const publicItem = (i) => ({ id: i.id, title: shownTitle(i, byId.get(i.source)), snippet: i.snippet, link: i.link, source: i.source, sourceName: sourceName(i.source), published: new Date(i.published).toISOString(), topic: i.topic });
   const publicSources = (st = settings()) => sources.filter((s) => st.sources[s.id] !== false).map((s) => ({ id: s.id, name: s.name, lang: s.lang, site: s.site, official: !!s.official }));
   const adminAlert = (a) => ({ ...a, sourceName: sourceName(a.source), categoryLabel: CATEGORY_LABEL[a.category] || a.category, papers: papers(a).map(sourceName), official: isOfficial(a),
     items: a.items.map((i) => ({ ...i, sourceName: sourceName(i.source) })), createdAt: new Date(a.createdAt).toISOString(), sendAt: a.sendAt ? new Date(a.sendAt).toISOString() : '', sentAt: a.sentAt ? new Date(a.sentAt).toISOString() : '' });
@@ -783,5 +804,5 @@ function routes(deps) {
 
 module.exports = {
   SOURCES, NOT_INCLUDED, TOPICS, BLOCKED, CATEGORIES, POLL_MS, MIN_GAP_MS, MAX_PER_DAY, CANCEL_MS, DEFAULT_MODEL, ALERT_PROMPT, RESULT_SCHEMA, USER_AGENT, SNIPPET,
-  decodeEntities, plain, parseFeed, topicOf, canonicalLink, istDay, isQuiet, nextAllowed, classify, routes,
+  decodeEntities, plain, parseFeed, shownTitle, topicOf, canonicalLink, istDay, isQuiet, nextAllowed, classify, routes,
 };
