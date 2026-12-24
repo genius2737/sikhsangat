@@ -8,6 +8,7 @@
 //   PUT /api/admin/onboarding { lang, texts: { key: text } }  (an empty text puts the built-in words back)
 const fs = require('fs');
 const path = require('path');
+const { NO_LOG } = require('./changelog');
 
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'onboarding-texts.json'), 'utf8'));
 const LANGS = ['pa', 'hi', 'en'];
@@ -34,12 +35,18 @@ function cleanEdits(raw) {
   return out;
 }
 
-function routes({ dataDir, send, body, config }) {
+const LANG_NAMES = { pa: 'Punjabi', hi: 'Hindi', en: 'English' };
+// changes: the dashboard's change log (backend/changelog.js), for Undo and History.
+function routes({ dataDir, send, body, config, changes = NO_LOG }) {
   const file = path.join(dataDir, 'onboarding.json');
   const read = () => { try { return cleanEdits(JSON.parse(fs.readFileSync(file, 'utf8'))); } catch { return cleanEdits(null); } };
   let edits = read();
   const save = () => { fs.writeFileSync(file + '.tmp', JSON.stringify(edits, null, 1), { mode: 0o600 }); fs.renameSync(file + '.tmp', file); };
   const isOn = () => config().feat_onboarding === 'on';
+
+  const changedNames = (a, b) => { const n = DATA.keys.filter((k) => (a[k.key] || '') !== (b[k.key] || '')).map((k) => `"${k.label}"`); return n.slice(0, 3).join(', ') + (n.length > 3 ? ` and ${n.length - 3} more` : '') + (n.length ? ' changed' : ''); };
+  // Undo (backend/server.js undoDoc): cleanEdits puts the words back in their fixed order, so the file is as it was.
+  const undoDoc = () => ({ read: () => edits, save: (v) => { const before = edits; edits = cleanEdits(v); save(); changes.note('onboarding', before, edits); } });
 
   function publicRoute(req, res, parts) {
     if (parts[2] || req.method !== 'GET') return send(res, 404, { error: 'not found' });
@@ -62,12 +69,15 @@ function routes({ dataDir, send, body, config }) {
       // Same as the built-in words: kept out of the file, so a later improvement to the built-in words still shows.
       if (plain(b.texts[k]) && plain(b.texts[k]) !== DATA.texts[b.lang][k]) next[k] = plain(b.texts[k]);
     }
+    const before = edits;
     edits = { ...edits, [b.lang]: next };
     save();
+    changes.note('onboarding', before, edits);
+    changes.say(`Welcome texts, ${LANG_NAMES[b.lang]}: ${changedNames(before[b.lang], next) || 'saved, nothing was different'}`, b.lang);
     return send(res, 200, { ok: true, edits });
   }
 
-  return { publicRoute, adminRoute, edits: () => edits };
+  return { publicRoute, adminRoute, undoDoc, edits: () => edits };
 }
 
 module.exports = { routes, cleanEdits, plain, LANGS, KEYS, MAX_TEXT };

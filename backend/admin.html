@@ -889,9 +889,10 @@ async function showPoints() {
   let d; try { d = await api('GET', '/admin/points/config'); } catch (e) { return pageError(e, showPoints); }
   ptView.data = d;
   $('#main').innerHTML = `<div class="bar"><div><h1>Seva points</h1><div class="sub">The formula behind every point, and the sangat leaderboard. Season ${Number(d.season.no)}.</div></div>
-      <div class="tools pills" role="group" aria-label="Seva points page">${[['formula', 'Formula'], ['board', 'Leaderboard']].map(([k, l]) => `<button type="button" data-pttab="${k}" aria-pressed="${ptView.tab === k}" class="${ptView.tab === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="tools pills" role="group" aria-label="Seva points page">${[['formula', 'Formula'], ['board', 'Leaderboard']].map(([k, l]) => `<button type="button" data-pttab="${k}" aria-pressed="${ptView.tab === k}" class="${ptView.tab === k ? 'primary' : ''}">${l}</button>`).join('')}${historyBtn('points', 'Seva points')}</div></div>
     ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Seva and streak is hidden in the app because <b>${esc(flagLabel('feat_points'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     <div id="ptBody"></div>`;
+  wireHistory();
   $$('[data-pttab]').forEach((b) => b.onclick = () => go(() => { ptView.tab = b.dataset.pttab; return showPoints(); }));
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   if (ptView.tab === 'formula') ptFormula(d.config); else await ptBoard();
@@ -962,7 +963,7 @@ function ptFormula(cfg) {
     e.preventDefault();
     try {
       const next = ptRead();
-      if (!(await ask('Save the points formula?', '<p>Everybody\'s points are worked out with these numbers from now on, in the app too. To go back, type the old numbers in again.</p>', 'Save formula'))) return;
+      if (!(await ask('Save the points formula?', '<p>Everybody\'s points are worked out with these numbers from now on, in the app too. You can take it back with Undo, and later under History.</p>', 'Save formula'))) return;
       const r = await api('PUT', '/admin/points/config', next);
       d.config = r.config; settingsDirty = false; ptFormula(r.config); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Formula saved. The app uses it from now.');
     } catch (x) { $('#ptErr').textContent = x.message; }
@@ -1003,7 +1004,7 @@ async function ptBoard() {
     } catch (e) { toastErr(e); }
   };
   $('#ptSeason').onclick = async () => {
-    if (!(await ask('Start a new season?', '<p>The season board starts again from zero for everyone. Nothing is deleted: all-time points, weeks and months stay. This cannot be undone.</p>', 'Start new season', true))) return;
+    if (!(await ask('Start a new season?', '<p>The season board starts again from zero for everyone. Nothing is deleted: all-time points, weeks and months stay. You can take it back with Undo, and later under History.</p>', 'Start new season', true))) return;
     try { const r = await api('POST', '/admin/points/season/reset'); toast(`Season ${Number(r.season)} has started`); showPoints(); } catch (e) { toastErr(e); }
   };
   await ptRows();
@@ -1036,7 +1037,7 @@ async function ptRows() {
   });
   $$('[data-ptremove]', box).forEach((b) => b.onclick = async () => {
     const tr = b.closest('tr');
-    if (!(await ask('Remove from the board?', `<p><b>${esc(tr.dataset.name)}</b> leaves the leaderboard and would have to choose a nickname again to return. Their points are not deleted.</p>`, 'Remove', true))) return;
+    if (!(await ask('Remove from the board?', `<p><b>${esc(tr.dataset.name)}</b> leaves the leaderboard and would have to choose a nickname again to return, unless you take it back with Undo within 24 hours. Their points are not deleted.</p>`, 'Remove', true))) return;
     try { await api('DELETE', '/admin/points/board/' + encodeURIComponent(tr.dataset.id)); toast('Removed from the board'); ptRows(); } catch (e) { toastErr(e); }
   });
 }
@@ -3453,7 +3454,7 @@ async function showNews() {
       <td style="white-space:nowrap">${can.approve ? `<button type="button" class="sm" data-act="approve" data-id="${esc(a.id)}">Approve</button> ` : ''}${can.reject ? `<button type="button" class="sm danger" data-act="reject" data-id="${esc(a.id)}">Reject</button> ` : ''}${can.send ? `<button type="button" class="sm primary" data-act="send" data-id="${esc(a.id)}">Send now</button>` : ''}</td></tr>`;
   };
   $('#main').innerHTML = `<div class="bar"><div><h1>News and alerts</h1><div class="sub"><b>${esc(live)}</b> · model ${esc(v.model)} · ${v.limits.sentToday} of ${v.limits.perDay} alerts sent today · quiet ${esc(v.limits.quiet)}${v.limits.quietNow ? ' (now)' : ''} · feeds read every ${v.limits.pollMinutes} minutes</div></div>
-      <div><button type="button" id="nwRefresh">Refresh</button> <button type="button" class="primary" id="nwFetch" ${v.on ? '' : 'disabled'}>Read the feeds now</button></div></div>
+      <div>${historyBtn('news', 'News and alerts')} <button type="button" id="nwRefresh">Refresh</button> <button type="button" class="primary" id="nwFetch" ${v.on ? '' : 'disabled'}>Read the feeds now</button></div></div>
     ${missing.length ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Alerts need keys in the server's environment (never in the app or in a file in the repo): ${missing.join('; ')}. Without them nothing is sent. Headlines work without any key.</div></div>` : ''}
     <div class="card section"><h2>Switches</h2>
       <div class="switch-row"><div><b id="nwOnL">${esc(flagLabel('feat_news'))}</b><span class="hint">Off by default.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwOn" aria-labelledby="nwOnL" ${cfg.feat_news === 'on' ? 'checked' : ''}><span></span></label></div>
@@ -3496,7 +3497,7 @@ async function showNews() {
         <div><button type="submit" class="primary" id="nwOwnSave">Add to News</button> <button type="button" id="nwOwnCancel" hidden>Cancel</button></div>
       </form>
       ${v.own.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Added</th><th scope="col">Headline</th><th scope="col">Actions</th></tr></thead><tbody>${v.own.map((o) => `<tr><td>${esc(when(o.published))}</td><td><b>${esc(o.title)}</b>${o.hidden ? ' <span class="hint">(hidden)</span>' : ''}<br><span class="hint">${esc(o.snippet)}</span></td>
-        <td style="white-space:nowrap"><button type="button" class="sm" data-own-edit="${esc(o.id)}">Edit</button> <button type="button" class="sm" data-hide="${esc(o.id)}" data-hidden="${o.hidden ? 1 : 0}">${o.hidden ? 'Show' : 'Hide'}</button> <button type="button" class="sm danger" data-own-del="${esc(o.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">None yet.</p>'}</div>
+        <td style="white-space:nowrap"><button type="button" class="sm" data-own-edit="${esc(o.id)}">Edit</button> <button type="button" class="sm" data-hide="${esc(o.id)}" data-hidden="${o.hidden ? 1 : 0}">${o.hidden ? 'Show' : 'Hide'}</button> <button type="button" class="sm danger" data-own-del="${esc(o.id)}">Delete</button> ${historyBtn('news', o.title, o.id)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">None yet.</p>'}</div>
     <div class="card section"><h2>Latest headlines</h2><p class="hint">Hide takes a headline out of the app at once; Show puts it back.</p>${v.headlines.length ? `<ul>${v.headlines.map((h) => `<li>${h.hidden ? '<s>' : ''}${link(h.link, h.title)}${h.hidden ? '</s> <b>hidden</b>' : ''} <span class="hint">${esc(h.sourceName)} · ${esc(when(h.published))} · ${esc(h.topic)}</span> <button type="button" class="sm" data-hide="${esc(h.id)}" data-hidden="${h.hidden ? 1 : 0}" aria-label="${h.hidden ? 'Show' : 'Hide'}: ${esc(h.title)}">${h.hidden ? 'Show' : 'Hide'}</button></li>`).join('')}</ul>` : '<p class="hint">No headlines yet. Switch News on, then Read the feeds now.</p>'}</div>
     <div class="card section"><h2>Photo Gallery</h2><p class="hint">Shown in the app under News. Only you (the dashboard sign-in) can add photos. Add only photos you took, or that you have written permission to use, and say so in the credit: a photo cannot be added without it. JPEG, PNG or WebP, up to ${Math.round(v.galleryLimits.maxBytes / 1e6)} MB. Never use photos from the papers' stories.${v.on ? '' : ' The photos show here and in the app once News is switched on.'}</p>
       <form id="nwPhForm" class="grid" style="gap:8px">
@@ -3529,7 +3530,7 @@ async function showNews() {
   $$('#main [data-src-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Remove this source?', '<p>Its headlines are taken out of the app.</p>', 'Remove', true))) return; try { await api('DELETE', `/admin/news/sources/${encodeURIComponent(b.dataset.srcDel)}`); toast('Removed'); } catch (err) { toastErr(err); } showNews(); }; });
   $('#nwPause').onchange = async (e) => { try { await api('PUT', '/admin/news/settings', { paused: e.target.checked }); toast(e.target.checked ? 'All alerts paused' : 'Alerts resumed'); } catch (err) { toastErr(err); } showNews(); };
   $$('#main [data-src]').forEach((el) => { el.onchange = async () => { try { await api('PUT', '/admin/news/settings', { sources: { [el.dataset.src]: el.checked } }); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
-  $('#nwRefresh').onclick = showNews;
+  $('#nwRefresh').onclick = showNews; wireHistory();
   // Your own news, hiding headlines and the Photo Gallery (owner request v4, part 3d and 3e).
   $$('#main [data-hide]').forEach((b) => { b.onclick = async () => { try { await api('PUT', `/admin/news/hide/${encodeURIComponent(b.dataset.hide)}`, { hidden: b.dataset.hidden !== '1' }); toast(b.dataset.hidden === '1' ? 'Shown in the app' : 'Hidden from the app'); } catch (e) { toastErr(e); } showNews(); }; });
   const ownReset = () => { $('#nwOwnId').value = ''; $('#nwOwnForm').reset(); $('#nwOwnSave').textContent = 'Add to News'; $('#nwOwnCancel').hidden = true; };
@@ -3551,7 +3552,7 @@ async function showNews() {
     try { await api('POST', '/admin/news/gallery', { image, caption: $('#nwPhCaption').value, credit }); toast('Photo added'); showNews(); } catch (err) { toastErr(err); }
   };
   $$('#main [data-ph-edit]').forEach((b) => { b.onclick = async () => { const id = b.dataset.phEdit, credit = $(`#main [data-ph-credit="${id}"]`).value; try { await api('PUT', `/admin/news/gallery/${encodeURIComponent(id)}`, { credit }); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
-  $$('#main [data-ph-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Delete this photo?', '<p>It is taken out of the app and deleted from the server.</p>', 'Delete', true))) return; try { await api('DELETE', `/admin/news/gallery/${encodeURIComponent(b.dataset.phDel)}`); toast('Deleted'); } catch (e) { toastErr(e); } showNews(); }; });
+  $$('#main [data-ph-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Delete this photo?', `<p>It is taken out of the app at once.</p>${foreverBox('for example when you may not use it any more')}`, 'Delete', true))) return; try { await api('DELETE', `/admin/news/gallery/${encodeURIComponent(b.dataset.phDel)}${foreverQuery()}`); toast('Deleted'); } catch (e) { toastErr(e); } showNews(); }; });
   $('#nwFetch').onclick = async () => { $('#nwFetch').disabled = true; try { await api('POST', '/admin/news/fetch'); toast('Feeds read'); } catch (e) { toastErr(e); } showNews(); };
   $$('#main [data-act]').forEach((b) => {
     b.onclick = async () => {
@@ -3575,9 +3576,10 @@ async function showOnboarding() {
       </div>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>Welcome texts</h1><div class="sub">The words of the welcome tour, the Welcome screen and the permission explainers. Leave a box empty to keep the built-in words (shown in grey).</div></div>
       <div class="acts"><select id="obLang" aria-label="Language">${obLangs.map(([id, n]) => `<option value="${id}" ${id === obLang ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      <button type="button" class="primary" id="obSave">Save ${obLangs.find(([id]) => id === obLang)[1]}</button></div></div>
+      ${historyBtn('onboarding', 'Welcome texts')}<button type="button" class="primary" id="obSave">Save ${obLangs.find(([id]) => id === obLang)[1]}</button></div></div>
     ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The welcome tour is hidden in the app because <b>${esc(flagLabel('feat_onboarding'))}</b> is off. You can still edit the words. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     ${groups.map((g) => `<div class="card section"><h2>${esc(g)}</h2>${d.keys.filter((k) => k.group === g).map(row).join('')}</div>`).join('')}`;
+  wireHistory();
   $('#obLang').onchange = (e) => { obLang = e.target.value; showOnboarding(); };
   const gs = $('#goSettings'); if (gs) gs.onclick = () => go(showSettings);
   $('#obSave').onclick = async () => {
@@ -3788,13 +3790,14 @@ async function showFeedback() {
       <div class="fb-text">${esc(x.text)}</div>
       <div class="fb-meta" style="margin-bottom:10px">${x.contact ? `From: <b style="color:var(--ink)">${esc(x.contact)}</b>` : 'No name or contact given'}</div>
       <div class="fb-acts">${d.statuses.map((s) => `<button type="button" data-status="${esc(s.id)}" aria-pressed="${x.status === s.id}" class="${x.status === s.id ? 'primary' : ''}">${esc(s.label)}</button>`).join('')}
+        ${historyBtn('feedback', 'this message', x.id)}
         <button type="button" class="danger" data-del style="margin-left:auto">Delete</button></div></div>`;
   const c = d.counts;
   $('#main').innerHTML = `<div class="bar"><div><h1>Feedback</h1><div class="sub"><b>${Number(c.new).toLocaleString()} new</b> · ${Number(c.seen).toLocaleString()} seen · ${Number(c.done).toLocaleString()} done · from the app's Send feedback screen, newest first</div></div>
-      <div class="tools">${sel('fbCat', 'Category', d.categories, fbView.category, 'All categories')}${sel('fbStatus', 'Status', d.statuses, fbView.status, 'Any status')}<button type="button" id="fbCsv">Export CSV</button></div></div>
+      <div class="tools">${sel('fbCat', 'Category', d.categories, fbView.category, 'All categories')}${sel('fbStatus', 'Status', d.statuses, fbView.status, 'Any status')}<button type="button" id="fbCsv">Export CSV</button>${historyBtn('feedback', 'Feedback')}</div></div>
     ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Send feedback is hidden in the app because <b>${esc(flagLabel('feat_feedback'))}</b> is off, so no new feedback can arrive. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     <div class="card">${d.items.length ? d.items.map(item).join('') : emptyState(c.total ? 'EmptySearch' : 'EmptySaved', c.total ? 'Nothing matches these filters' : 'No feedback yet', `<p>${c.total ? 'Try another category or status.' : 'Messages sent from the app show here, newest first.'}</p>`)}</div>
-    <div class="card section" style="margin-top:20px"><h2>Privacy</h2><p class="hint">Each message holds only what the person typed (category, message, an optional name or contact) and the screen, app version and phone language the app adds. No device identifiers, location, account details or internet addresses are stored. Delete a message if someone asks. Feedback is not part of Export all content: use Export CSV.</p></div>`;
+    <div class="card section" style="margin-top:20px"><h2>Privacy</h2><p class="hint">Each message holds only what the person typed (category, message, an optional name or contact) and the screen, app version and phone language the app adds. No device identifiers, location, account details or internet addresses are stored. Delete a message if someone asks, and tick "for good": otherwise a copy is kept for 24 hours for Undo. Feedback is not part of Export all content: use Export CSV.</p></div>`;
   if (parityOn() && d.items.length) {
     const box = document.createElement('div'); box.className = 'search'; box.style.marginBottom = '12px';
     box.innerHTML = '<input id="fbQ" type="search" placeholder="Search messages" aria-label="Search feedback messages">';
@@ -3807,6 +3810,7 @@ async function showFeedback() {
       card.hidden = !shown; none.hidden = shown > 0;
     };
   }
+  wireHistory();
   $('#fbCat').onchange = (e) => { fbView.category = e.target.value; showFeedback(); };
   $('#fbStatus').onchange = (e) => { fbView.status = e.target.value; showFeedback(); };
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
@@ -3827,8 +3831,8 @@ async function showFeedback() {
       try { await api('PUT', '/admin/feedback/' + encodeURIComponent(id), { status: b.dataset.status }); await refreshStats(); showFeedback(); } catch (e) { toastErr(e); }
     }; });
     $('[data-del]', el).onclick = async () => {
-      if (!(await ask('Delete this feedback?', '<p>The message will be deleted from the server. This cannot be undone.</p>', 'Delete', true))) return;
-      try { await api('DELETE', '/admin/feedback/' + encodeURIComponent(id)); await refreshStats(); showFeedback(); toast('Feedback deleted'); } catch (e) { toastErr(e); }
+      if (!(await ask('Delete this feedback?', `<p>The message will be deleted from the inbox.</p>${foreverBox('for example when the person asked for it')}`, 'Delete', true))) return;
+      try { await api('DELETE', '/admin/feedback/' + encodeURIComponent(id) + foreverQuery()); await refreshStats(); showFeedback(); toast('Feedback deleted'); } catch (e) { toastErr(e); }
     };
   });
 }
@@ -3862,11 +3866,12 @@ async function showKirat() {
         ${x.status === 'rejected' ? '' : '<button type="button" data-act="reject">Reject</button>'}
         <button type="button" data-act="edit">Edit</button>
         ${x.reports.length ? '<button type="button" data-act="clear">Dismiss reports</button>' : ''}
+        ${historyBtn('kirat', x.title, x.id)}
         <button type="button" class="danger" data-act="delete" style="margin-left:auto">Delete</button></div></div>`;
   const sel = (id, name, opts, value) => `<select id="${id}" aria-label="${esc(name)}" style="width:auto">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>Kirat</h1><div class="sub"><b>${Number(c.pending).toLocaleString()} waiting</b> · ${Number(c.approved).toLocaleString()} public · ${Number(c.expired).toLocaleString()} ended · ${Number(c.rejected).toLocaleString()} rejected · ${Number(c.reported).toLocaleString()} reported · jobs, businesses, services and requests from the app</div></div>
       <div class="tools">${sel('kiStatus', 'Show', KI_STATUSES.map(([v, l]) => [v, l + (v === 'pending' ? ` (${c.pending})` : v === 'reported' ? ` (${c.reported})` : '')]), kiView.status)}${sel('kiType', 'Kind of post', [['', 'Every kind'], ...d.types.map((t) => [t.id, t.pick])], kiView.type)}
-        <input id="kiQ" type="search" placeholder="Search posts" aria-label="Search posts" value="${esc(kiView.q)}" style="width:200px"></div></div>
+        <input id="kiQ" type="search" placeholder="Search posts" aria-label="Search posts" value="${esc(kiView.q)}" style="width:200px">${historyBtn('kirat', 'Kirat')}</div></div>
     ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Kirat is hidden in the app because <b>${esc(flagLabel('feat_kirat'))}</b> is off, so no new posts can arrive and none show. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     <div class="card">${d.items.length ? d.items.map(item).join('') : emptyState(c.total ? 'EmptySearch' : 'EmptySaved', c.total ? 'Nothing here' : 'No posts yet', `<p>${c.total ? 'Try another view above.' : 'Posts sent from Kirat in the app wait here until you approve them. Nothing is shown to the public before that.'}</p>`)}</div>
     <div class="card section" style="margin-top:20px"><h2>Saved names (typed under Other)</h2>
@@ -3874,7 +3879,7 @@ async function showKirat() {
       ${saved.length ? saved.map((s) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,#ddd)"><b style="color:var(--ink)">${esc(s.label)}</b><span class="hint" style="margin:0">${s.kind === 'type' ? 'kind of post' : s.scope === 'seva' ? 'seva category' : 'category'} · used by ${Number(s.uses)} post${s.uses === 1 ? '' : 's'}</span><button type="button" class="danger" data-saved-rm="${esc(s.id)}" style="margin-left:auto" aria-label="Remove ${esc(s.label)}">Remove</button></div>`).join('') : '<p class="hint">Nothing is saved yet.</p>'}</div>
     <div class="card section" style="margin-top:20px"><h2>Rules</h2><p class="hint">Nothing is public until you press Approve. A job post (hiring or looking for work), a seva post and an ardas request are public for ${Number(d.limits.jobDays)} days from their approval, then they end by themselves; Renew starts the ${Number(d.limits.jobDays)} days again. A satsang is public until its date has passed (it cannot be approved once the date is over; edit the date first). Businesses, services and requests stay until you or their author delete them. An author can change or delete their own post from My posts in the app (with a key kept on their phone); a changed post comes back here to wait for approval again. An ardas request shows a first name only, or none, and has no contact details; read each one before you approve it. Kirat has no donations, payments, bookings or family directory. A rejected post, and an ending post ${Number(d.keepDays)} days after it ended, are deleted for good so contact details do not linger. A post shows only what its author typed, with their agreement that the contact is shown to everyone: no internet address or device is kept. Reports hold a reason and a short note only. Kirat posts are not part of Export all content.</p></div>`;
   const reload = async () => { await refreshStats(); showKirat(); };
-  kiLoadPhotos($('#main'));
+  kiLoadPhotos($('#main')); wireHistory();
   $$('[data-saved-rm]').forEach((b) => { b.onclick = async () => {
     const row = saved.find((s) => s.id === b.dataset.savedRm); if (!row) return;
     try {
@@ -3900,8 +3905,8 @@ async function showKirat() {
     });
     act('clear', async () => { await api('POST', path + '/clear-reports'); toast('Reports dismissed'); await reload(); });
     act('delete', async () => {
-      if (!(await ask('Delete this post?', '<p>The post and its reports will be deleted from the server. This cannot be undone.</p>', 'Delete', true))) return;
-      await api('DELETE', path); toast('Post deleted'); await reload();
+      if (!(await ask('Delete this post?', `<p>The post, its photos and its reports will be deleted.</p>${foreverBox('for example when its author asked for it')}`, 'Delete', true))) return;
+      await api('DELETE', path + foreverQuery()); toast('Post deleted'); await reload();
     });
     act('edit', async () => kiEdit(d, x, reload));
   });
@@ -3935,7 +3940,7 @@ function kiEdit(d, x, done) {
       <div data-kg="category"><label for="ki-category">Category</label><select id="ki-category" name="category"></select><div class="ferr" id="ki-category-err" role="alert"></div></div>
       <div data-kg="customcat"><label for="ki-customCategory">Category the author typed under Other (empty for plain Other)</label><input id="ki-customCategory" name="customCategory" type="text" maxlength="${Number(d.limits.custom)}" value="${esc(x.customCategory || '')}"><div class="ferr" id="ki-customCategory-err" role="alert"></div></div>
       <div data-kg="media"><label for="ki-videoUrl">Video link (YouTube or Vimeo; empty for none)</label><input id="ki-videoUrl" name="videoUrl" type="text" value="${esc(x.videoUrl || '')}"><div class="ferr" id="ki-videoUrl-err" role="alert"></div>
-        ${(x.photos || []).length ? `<label style="margin-top:12px">Photos (untick to remove one; this cannot be undone)</label><div style="display:flex;flex-wrap:wrap;gap:12px">${x.photos.map((id, i) => `<label style="display:flex;flex-direction:column;gap:4px;font-weight:normal"><img data-kphoto="${esc(id)}" alt="Photo ${i + 1}" width="90" height="90" style="object-fit:cover;border-radius:6px;border:1px solid var(--line,#ccc);background:#eee"><span><input type="checkbox" class="ki-keep" value="${esc(id)}" checked> Keep photo ${i + 1}</span></label>`).join('')}</div><div class="ferr" id="ki-photos-err" role="alert"></div>` : ''}</div>
+        ${(x.photos || []).length ? `<label style="margin-top:12px">Photos (untick to remove one; Undo can put it back for 24 hours)</label><div style="display:flex;flex-wrap:wrap;gap:12px">${x.photos.map((id, i) => `<label style="display:flex;flex-direction:column;gap:4px;font-weight:normal"><img data-kphoto="${esc(id)}" alt="Photo ${i + 1}" width="90" height="90" style="object-fit:cover;border-radius:6px;border:1px solid var(--line,#ccc);background:#eee"><span><input type="checkbox" class="ki-keep" value="${esc(id)}" checked> Keep photo ${i + 1}</span></label>`).join('')}</div><div class="ferr" id="ki-photos-err" role="alert"></div>` : ''}</div>
       <div data-kg="anonymous"><label><input type="checkbox" id="ki-anonymous" name="anonymous" ${x.anonymous ? 'checked' : ''}> Post without a name (anonymous)</label><div class="ferr" id="ki-anonymous-err" role="alert"></div></div>
       ${fields.map(([k, l, t, g]) => `<div data-kg="${g}"><label for="ki-${k}">${esc(l)}</label>${t === 'textarea' ? `<textarea id="ki-${k}" name="${k}" rows="6">${esc(x[k])}</textarea>` : `<input id="ki-${k}" name="${k}" type="text" value="${esc(x[k])}">`}<div class="ferr" id="ki-${k}-err" role="alert"></div></div>`).join('')}
       <p class="hint">Changing a post's kind changes which fields it has and when it ends (45 days for a job, seva or ardas post, its date for a satsang). Fields the new kind does not have are removed. Whether it is public is changed only by Approve and Reject.</p>
@@ -4112,7 +4117,7 @@ async function importFile(file) {
     return `<li><b>${esc(label)}</b>: ${Array.isArray(rows) ? rows.length : '?'} items (now ${esc(now)})</li>`;
   }).join('');
   const ok = await ask('Import content?', `<p>From <b>${esc(file.name)}</b>${data.exportedAt ? `, exported ${esc(new Date(data.exportedAt).toLocaleString())}` : ''}. These sections will be <b>replaced</b>:</p><ul>${list}</ul>
-    <p>${data.config ? 'App settings will be replaced too.' : 'App settings stay as they are.'} ${data.libraryCredits ? `Library artist and author edits will be replaced too (${Object.keys(data.libraryCredits.tracks || {}).length} tracks).` : 'Library artist and author edits stay as they are.'} Sections not in the file are left alone. Nothing changes if any item fails validation.</p>`, 'Replace content', true);
+    <p>${data.config ? 'App settings will be replaced too.' : 'App settings stay as they are.'} ${data.libraryCredits ? `Library artist and author edits will be replaced too (${Object.keys(data.libraryCredits.tracks || {}).length} tracks).` : 'Library artist and author edits stay as they are.'} Sections not in the file are left alone. Nothing changes if any item fails validation. You can take an import back under Changes (Imports and pasted lists).</p>`, 'Replace content', true);
   if (!ok) return;
   if (settingsDirty) settingsDirty = false;
   try {

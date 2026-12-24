@@ -58,6 +58,11 @@ and again before it is sent out. Over-long text is refused, not cut. Unknown fie
   (`src/kirat/mine.ts`); the server stores only its SHA-256. With it the author sees where each post stands (waiting, public,
   ended, not approved), changes it (it is checked like a new post and **waits for approval again**) or deletes it for good
   with its reports. A wrong key answers exactly like a post that is not there. Edits and deletes: 30 an hour per address.
+- **Undo in the dashboard.** What an admin does to a post (approve, reject, edit, dismiss reports, delete, remove a saved
+  name) can be taken back under Changes for 24 hours, photos and reports too. The copy for that is kept apart from the change
+  log (docs/BACKEND-SECURITY.md) and never longer than the post itself would have been. When the author changes or deletes the
+  post, the copy goes at once, also when the dashboard had deleted the post first, so nobody can bring it back. Delete with
+  "for good" ticked keeps no copy (`DELETE ...?forever=1`).
 - **Ended posts are deleted while the server runs**, checked every hour, not only when it starts.
 - Request bodies are never logged.
 

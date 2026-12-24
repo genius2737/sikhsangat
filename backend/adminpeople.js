@@ -74,26 +74,36 @@ async function showOverview() {
 }
 
 // ---------- Changes: who changed what, and when ----------
-const chView = { q: '', who: '', offset: 0 };
+const chView = { q: '', who: '', area: '', item: '', offset: 0 };
+// The History button of a page (points, Kirat, news, feedback, welcome texts): the Changes page with only that part, or only
+// one item of it. wireHistory() after the page is drawn.
+const historyBtn = (area, label, item = '') => `<button type="button"${item ? ' class="sm"' : ''} data-history="${esc(area)}" data-item="${esc(item)}" aria-label="History: ${esc(label)}">History</button>`;
+const openHistory = (area, item = '') => { Object.assign(chView, { q: '', who: '', area, item, offset: 0 }); return go(showChanges); };
+function wireHistory() { $$('[data-history]').forEach((b) => { b.onclick = () => openHistory(b.dataset.history, b.dataset.item); }); }
+// "Delete it for good" in the Delete question of a person's own words: no copy is kept for Undo.
+const foreverBox = (when) => `<p>You can take it back with Undo: here for one minute, or under Changes for 24 hours. A copy is kept on the server for those 24 hours, then it is gone for good.</p><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="askForever" style="width:auto;margin-top:4px"> <span>Delete it for good now, with no copy and no Undo (${esc(when)})</span></label>`;
+const foreverQuery = () => ($('#askForever') && $('#askForever').checked ? '?forever=1' : '');
 const changeTable = (items) => `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col"><span class="sr">Undo</span></th></tr></thead><tbody>${items.map((x) => `<tr><td data-label="When">${esc(new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td><td data-label="Who">${esc(x.by)}</td><td data-label="What">${esc(x.what)}</td>
-  <td class="act">${x.undone ? '<span class="hint">undone</span>' : x.canUndo && (me.owner || x.by === me.name) ? `<button type="button" class="sm" data-undo="${esc(x.id)}" aria-label="Undo: ${esc(x.what)}">Undo</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  <td class="act">${x.undone ? '<span class="hint">undone</span>' : x.canUndo && (me.owner || x.by === me.name) ? `<button type="button" class="sm" data-undo="${esc(x.id)}" aria-label="Undo: ${esc(x.what)}" data-warn="${esc(x.warn || '')}">Undo</button>${x.until ? `<div class="hint">until ${esc(new Date(x.until).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}` : x.why ? `<span class="hint">${esc(x.why)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 function wireChanges() {
   $$('[data-undo]').forEach((b) => { b.onclick = async () => {
     const what = b.getAttribute('aria-label').slice(6);
-    if (await ask('Undo this change?', `<p>${esc(what)}</p><p class="hint">What was there before comes back, in the app too. If somebody changed the same thing again since, nothing happens and you are told.</p>`, 'Undo')) await undoChange(b.dataset.undo);
+    if (await ask('Undo this change?', `<p>${esc(what)}</p>${b.dataset.warn ? `<p><b>${esc(b.dataset.warn)}</b></p>` : ''}<p class="hint">What was there before comes back, in the app too. If somebody changed the same thing again since, nothing happens and you are told.</p>`, 'Undo')) await undoChange(b.dataset.undo);
   }; });
 }
 async function showChanges() {
   current = '_changes'; mark('_changes');
-  const d = await api('GET', '/admin/changes?' + new URLSearchParams({ q: chView.q, who: chView.who, offset: chView.offset, limit: 50 }));
-  $('#main').innerHTML = `<div class="bar"><div><h1>Changes</h1><div class="sub">Who changed what in this dashboard, newest first. Kept: the last 1,500 or more.</div></div>
-      <div class="tools"><input id="chQ" type="search" placeholder="Search changes" aria-label="Search changes" value="${esc(chView.q)}" style="width:200px"><select id="chWho" aria-label="Who" style="width:auto"><option value="">Everybody</option>${d.people.map((p) => `<option value="${esc(p.id)}" ${p.id === chView.who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
-    <div class="card">${d.items.length ? changeTable(d.items) : emptyState('EmptySearch', d.total || chView.q || chView.who ? 'Nothing matches' : 'No changes yet', '<p>Each change made here is written down with a name and a time.</p>')}</div>
+  const d = await api('GET', '/admin/changes?' + new URLSearchParams({ q: chView.q, who: chView.who, area: chView.area, item: chView.item, offset: chView.offset, limit: 50 }));
+  const part = d.areas.find((a) => a.id === chView.area);
+  $('#main').innerHTML = `<div class="bar"><div><h1>Changes</h1><div class="sub">Who changed what in this dashboard, newest first. Kept: the last 1,500 or more.${part ? ` Shown: <b>${esc(part.label)}</b>${chView.item ? `, only one item (${esc(chView.item)})` : ''}.` : ''}</div></div>
+      <div class="tools"><input id="chQ" type="search" placeholder="Search changes" aria-label="Search changes" value="${esc(chView.q)}" style="width:200px"><select id="chArea" aria-label="Part of the dashboard" style="width:auto"><option value="">Every part</option>${d.areas.map((a) => `<option value="${esc(a.id)}" ${a.id === chView.area ? 'selected' : ''}>${esc(a.label)}</option>`).join('')}</select><select id="chWho" aria-label="Who" style="width:auto"><option value="">Everybody</option>${d.people.map((p) => `<option value="${esc(p.id)}" ${p.id === chView.who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
+    <div class="card">${d.items.length ? changeTable(d.items) : emptyState('EmptySearch', d.total || chView.q || chView.who || chView.area ? 'Nothing matches' : 'No changes yet', '<p>Each change made here is written down with a name and a time.</p>')}</div>
     <p><button type="button" id="chNew" ${d.offset ? '' : 'disabled'}>Newer</button> <button type="button" id="chOld" ${d.offset + d.items.length < d.total ? '' : 'disabled'}>Older</button> <span class="hint">${d.total ? `${d.offset + 1} to ${d.offset + d.items.length} of ${d.total}` : ''}</span></p>
-    <p class="hint">Undo works for the lists, the settings, hiding, titles, artists and library switches. Points, Kirat posts, news, feedback, recordings and imports are written down too, but have no Undo here. The Structure editor and Ragi names have their own History.</p>`;
+    <p class="hint">Undo works for the lists, the settings, hiding, titles, artists, library switches, points, Kirat, news, feedback, welcome texts and imports. A person's own words (a deleted message, a Kirat post, a nickname) are kept for Undo for 24 hours only, and never once the person deletes or changes them. Of large imports the last 10 can be undone. An alert that went to phones cannot be taken back. Recordings are written down but have no Undo here. The Structure editor and Ragi names have their own History.</p>`;
   const again = (f) => { f(); openPage(showChanges); };
   $('#chQ').onkeydown = (e) => { if (e.key === 'Enter') again(() => { chView.q = e.target.value.trim(); chView.offset = 0; }); };
   $('#chQ').onsearch = (e) => { if (!e.target.value && chView.q) again(() => { chView.q = ''; chView.offset = 0; }); };
+  $('#chArea').onchange = (e) => again(() => { chView.area = e.target.value; chView.item = ''; chView.offset = 0; });
   $('#chWho').onchange = (e) => again(() => { chView.who = e.target.value; chView.offset = 0; });
   $('#chNew').onclick = () => again(() => { chView.offset = Math.max(0, chView.offset - 50); }); $('#chOld').onclick = () => again(() => { chView.offset += 50; });
   wireChanges();
@@ -128,5 +138,5 @@ async function showHelpers() {
   }; });
 }
 $('#navOverview').onclick = () => go(showOverview);
-$('#navChanges').onclick = () => go(showChanges);
+$('#navChanges').onclick = () => { Object.assign(chView, { area: '', item: '', offset: 0 }); return go(showChanges); };
 $('#navHelpers').onclick = () => go(showHelpers);

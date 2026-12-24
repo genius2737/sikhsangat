@@ -465,7 +465,7 @@ const isLinkList = (c) => typeof c === 'string' && Object.prototype.hasOwnProper
 function save(c, rows) {
   let before = null; try { before = load(c); } catch { /* the file was damaged: nothing to go back to */ }
   writeAtomic(file(c), JSON.stringify(rows, null, 2));
-  if (before) changes.note(`list:${c}`, before, rows);
+  if (before) changes.note(`list:${c}`, before, rows); else changes.final(`${SCHEMA[c].label} could not be read before this change, so there is no Undo.`);
   bumpVersion();
 }
 function bumpVersion() { writeVersion(DATA_DIR); }
@@ -1574,7 +1574,7 @@ function karaokeGrades() {
 // Save my progress online (backend/accounts.js): optional accounts that carry learning progress to a new phone.
 const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
 // Points, streak and leaderboard (backend/pointsapi.js, feat_points): worked out here from events, never from a number the app sends.
-const pointsApi = pointsApiMod.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, who: accountsApi.who, clientIp });
+const pointsApi = pointsApiMod.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, who: accountsApi.who, clientIp, changes });
 accountsApi.hooks.exportData = pointsApi.exportFor;
 accountsApi.hooks.onDelete = pointsApi.deleteFor;
 
@@ -1584,13 +1584,13 @@ const tvPage = tvGate.create({ dir: process.env.TV_WEB_DIR || path.join(__dirnam
 const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: process.env.TV_KEEP_MS });
 
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
-const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
 
 // Kirat (backend/kirat.js): posts for work and livelihood, kept in DATA_DIR/kirat.json. Hidden until approved in the dashboard.
-const kiratApi = kirat.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+const kiratApi = kirat.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
 
 // Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
-const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
+const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, changes });
 
 // Gurmukhi sound (backend/gurmukhisound.js, feat_gurmukhi_sound): the owner's own recordings of letters and words, approved ones only.
 const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
@@ -1637,7 +1637,7 @@ function overview() {
   return {
     plays: listenfail.summary(listenFailApi.counts(), (l, id) => safe(() => { const r = playedRow(l, id); return r && (r.title || r.name); }, '')).map((x) => ({ ...x, label: PLAY_LISTS[x.list], on: listenfail.isOn(x.list, config), ...(missing[x.list] || { of: 0, gone: 0 }) })),
     waiting: { review: safe(() => review.queue((c) => load(c), config, load('videos_links')).waiting, 0), kirat: kiratApi.counts().pending, reported: kiratApi.counts().reported, feedback: feedbackApi.counts().new },
-    changes: changes.page({ limit: 5 }).items,
+    changes: changes.page({ limit: 5, stop: newsApi.wentOut }).items,
   };
 }
 
@@ -1661,7 +1661,7 @@ const askApi = ask.routes({
 
 // News (backend/news.js, feat_news and feat_news_alerts): reads the papers' feeds every 30 minutes while feat_news is on,
 // and sends a rare alert (with its own guardrails) while feat_news_alerts is on.
-const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
 // Calendar reminders by Web Push (feat_reminders_fix): checked every 30 seconds while the switch is on.
 const remindPush = require('./remindpush').create(DATA_DIR);
 if (!process.env.REMIND_PUSH_NO_TICK) remindPush.start(() => loadConfig().feat_reminders_fix === 'on');
@@ -1741,8 +1741,10 @@ function writeDownWhenDone(req, res, parts, by) {
       try {
         const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue');
         if (!nothing) {
-          const x = changes.add({ by, what: res.logAs || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes });
-          res.setHeader('X-Change', x.id); if (x.undo) res.setHeader('X-Undo', '1');
+          const said = changes.said(), area = res.logArea || changelog.areaFor(parts), ownArea = ['points', 'kirat', 'news', 'feedback', 'onboarding', 'import', 'paste'].includes(area);
+          const x = changes.add({ by, what: res.logAs || said.what || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes,
+            area, item: res.logItem || said.item || changelog.itemFor(parts), final: said.final || (ownArea && !steps.length ? changelog.NOTHING : ''), warn: said.warn });
+          res.setHeader('X-Change', x.id); if (changes.canUndo(x)) res.setHeader('X-Undo', '1');
         }
       } catch (e) { console.error('The change log could not be written:', e.message); }
     }
@@ -1750,16 +1752,21 @@ function writeDownWhenDone(req, res, parts, by) {
   };
 }
 // Every document Undo can put back: how it is read now, and how it is saved (with every check and version it needs).
+// Points, Kirat, news, feedback and the welcome texts look after their own (undoDoc in each file). Besides read and save
+// such a document may have refuse(steps): why not, asked first; trim(steps): the steps that still matter; and
+// check(v, steps): why the result does not fit any more.
 function undoDoc(doc) {
+  const own = { points: pointsApi, kirat: kiratApi, news: newsApi, feedback: feedbackApi, onboarding: onboardingApi }[doc.split(':')[0]];
+  if (own) return own.undoDoc(doc);
   if (doc.startsWith('list:') && isCollection(doc.slice(5))) { const c = doc.slice(5); return { read: () => load(c), save: (v) => save(c, v) }; }
   return { config: { read: loadConfig, save: saveConfig }, hidden: { read: hiddenRows, save: saveHiddenRows }, titles: { read: titleMap, save: saveTitleMap }, credits: { read: libraryCredits, save: saveLibraryCredits }, owned: { read: ownedAudio, save: saveOwnedAudio },
     library: { read: librarySettings, save: (v) => { changes.note('library', librarySettings(), v); writeAtomic(libSettingsFile, JSON.stringify(v, null, 2)); } } }[doc] || null;
 }
-// GET /api/admin/changes?q=&who=&offset=&limit=     POST /api/admin/changes/undo { id }
+// GET /api/admin/changes?q=&who=&area=&item=&offset=&limit=     POST /api/admin/changes/undo { id }
 function changesRoute(req, res, parts, url, by) {
   if (req.method === 'GET' && !parts[3]) {
     const n = (k, d, max) => { const v = Number(url.searchParams.get(k)); return Number.isInteger(v) && v >= 0 ? Math.min(v, max) : d; };
-    const p = changes.page({ q: (url.searchParams.get('q') || '').slice(0, 100), who: (url.searchParams.get('who') || '').slice(0, 40), offset: n('offset', 0, 1e6), limit: n('limit', 50, 200) || 50 });
+    const p = changes.page({ q: (url.searchParams.get('q') || '').slice(0, 100), who: (url.searchParams.get('who') || '').slice(0, 40), area: (url.searchParams.get('area') || '').slice(0, 40), item: (url.searchParams.get('item') || '').slice(0, 60), stop: newsApi.wentOut, offset: n('offset', 0, 1e6), limit: n('limit', 50, 200) || 50 });
     return send(res, 200, p, { 'Cache-Control': 'no-store' });
   }
   if (req.method !== 'POST' || parts[3] !== 'undo' || parts[4]) return send(res, 404, { error: 'not found' });
@@ -1768,12 +1775,15 @@ function changesRoute(req, res, parts, url, by) {
     if (!x) return send(res, 404, { error: 'That change is not in the list any more.' });
     if (!by.owner && x.by.id !== by.id) return send(res, 403, { error: 'You can undo your own changes. The owner can undo any.' });
     if (x.undone) return send(res, 409, { error: 'That was undone already.' });
-    if (!x.undo) return send(res, 409, { error: 'This kind of change cannot be undone here.' });
+    if (!by.owner && helpersMod.OWNER_ONLY.has(x.area)) return send(res, 403, { error: 'Only the owner can do this.' });
+    if (!x.undo) return send(res, 409, { error: x.why });
     const next = [];
-    for (const { doc, steps } of [...x.undo].reverse()) {
-      const d = undoDoc(doc), earlier = next.find((y) => y.doc === doc), v = d && changelog.revert(earlier ? earlier.v : d.read(), steps);
+    for (const { doc, steps: all, extra } of [...x.undo].reverse()) {
+      const d = undoDoc(doc), steps = d && d.trim ? d.trim(all) : all, why = d && d.refuse && d.refuse(steps); if (why) return send(res, 409, { error: why });
+      const earlier = next.find((y) => y.doc === doc), v = d && changelog.revert(earlier ? earlier.v : d.read(), steps);
       if (!v) return send(res, 409, { error: 'It was changed again since, so nothing was undone. Please change it by hand.' });
-      if (earlier) earlier.v = v; else next.push({ doc, d, v });
+      const not = d.check && d.check(v, steps); if (not) return send(res, 409, { error: not });
+      if (earlier) Object.assign(earlier, { v, steps: [...earlier.steps, ...steps], extra: earlier.extra || extra }); else next.push({ doc, d, v, steps, extra });
     }
     // A row that comes back must still fit the list as it is now: somebody may have used its code again since.
     for (const { doc, d, v } of next) {
@@ -1782,8 +1792,8 @@ function changesRoute(req, res, parts, url, by) {
       if (k && twice(v) > twice(d.read())) return send(res, 409, { error: `Another item of this list uses the same "${SCHEMA[c].fields.find((f) => f.key === k).label}" now, so nothing was undone. Please change it by hand.` });
     }
     return changes.run({ by }, () => {
-      res.logAs = `Undid: ${x.what}`; res.undoes = x.id; writeDownWhenDone(req, res, parts, by);
-      for (const { d, v } of next) d.save(v);
+      res.logAs = `Undid: ${x.what}`; res.undoes = x.id; res.logArea = x.area; res.logItem = x.item; writeDownWhenDone(req, res, parts, by);
+      for (const { d, v, steps, extra } of next) d.save(v, steps, extra);
       return send(res, 200, { ok: true, what: x.what });
     });
   });

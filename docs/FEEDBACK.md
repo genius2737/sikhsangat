@@ -41,11 +41,11 @@ Never sent or stored: device identifiers, location, account details, the interne
 `/admin` (same sign-in) → **Feedback**. The menu shows the number of **New** messages and a dot for the switch.
 
 - Newest first. Each message shows its status, category, time, screen, app version, language, the text and the name or contact.
-- Status buttons: **New**, **Seen**, **Done**. **Delete** removes a message (for example when someone asks).
+- Status buttons: **New**, **Seen**, **Done**. **Delete** removes a message. A copy is kept for 24 hours so that Undo (Changes, or History on this page) can put it back, then it is deleted; tick "for good" when someone asked for the deletion, and no copy is kept.
 - Filters by category and by status; counts of new, seen and done at the top.
 - **Export CSV**: the messages shown (same filters), UTF-8 for Excel and Gurmukhi. Cells that a spreadsheet would run as a formula start with an apostrophe.
 - Feedback is not part of **Export all content** (that file is content to import elsewhere).
-- Admin API: `GET /api/admin/feedback?category=&status=`, `GET /api/admin/feedback/export.csv?category=&status=`, `PUT /api/admin/feedback/:id { status }`, `DELETE /api/admin/feedback/:id`.
+- Admin API: `GET /api/admin/feedback?category=&status=`, `GET /api/admin/feedback/export.csv?category=&status=`, `PUT /api/admin/feedback/:id { status }`, `DELETE /api/admin/feedback/:id` (`?forever=1`: no copy for Undo).
 
 ## Tests
 
