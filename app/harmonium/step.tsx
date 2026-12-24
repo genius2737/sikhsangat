@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { Button, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome, NotationView, SaPicker } from '@/harmonium/components';
@@ -27,22 +28,23 @@ export default function StepScreen() {
 }
 
 function Step() {
+  const ct = useChrome();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, ready } = useHarmonium();
   const { x } = useFeel();
   const { course: COURSE } = useCourse();
   const i = COURSE.findIndex((s) => s.id === id);
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: 'Start here' }} /></Screen>;
-  if (i < 0) return <Screen wide><Stack.Screen options={{ title: 'Start here' }} /><StateNote art={LearnPhatti} body="This step is not available." /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: ct('Start here') }} /></Screen>;
+  if (i < 0) return <Screen wide><Stack.Screen options={{ title: ct('Start here') }} /><StateNote art={LearnPhatti} body={ct('This step is not available.')} /></Screen>;
   if (!stepOpen(COURSE, state.steps, i)) {
     const next = nextStep(COURSE, state.steps);
     return (
       <Screen wide>
-        <Stack.Screen options={{ title: `Step ${i + 1}` }} />
+        <Stack.Screen options={{ title: ct('Step {n}', { n: i + 1 }) }} />
         <View style={{ gap: 14 }}>
           <LearnPhatti style={{ maxWidth: 160, alignSelf: 'center' }} />
-          <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26), textAlign: 'center' }}>{`Step ${i + 1} opens when the steps before it are done. They go in order, one at a time.`}</P>
-          <Button title={`Go to step ${COURSE.indexOf(next) + 1}: ${next.title}`} icon="arrow-forward" onPress={() => router.replace(`/harmonium/step?id=${next.id}`)} />
+          <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26), textAlign: 'center' }}>{ct('Step {n} opens when the steps before it are done. They go in order, one at a time.', { n: i + 1 })}</P>
+          <Button title={ct('Go to step {n}: {title}', { n: COURSE.indexOf(next) + 1, title: next.title })} icon="arrow-forward" onPress={() => router.replace(`/harmonium/step?id=${next.id}`)} />
         </View>
       </Screen>
     );
@@ -53,6 +55,7 @@ function Step() {
 type Phase = 'learn' | 'try' | 'recap';
 
 function StepBody({ step, n }: { step: CourseStep; n: number }) {
+  const ct = useChrome();
   const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
   const t = useTheme();
   const { state, stepDone } = useHarmonium();
@@ -178,22 +181,25 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const want = phase === 'try' ? targets[tutor.i] : undefined;
   const lit = demo.now?.length ? demo.now : typeof want === 'number' && !dim ? [want] : [];
   const keysStep = step.tryIt.kind === 'keys';
+  const doneLine = keysStep ? finishWords(tutor.slips) : tutor.slips === 0 ? ct('Well done!') : ct('Well done, you got there.');
+  const stepLine = ct('Step {n} of {total} · {chapter}', { n, total: COURSE.length, chapter: `${chapterName(step.chapter, hideDev)} ${chapter?.title ?? ''}` });
+  const triedLine = ct('{a} of {b} played. The glowing key on the keyboard below is next.', { a: tutor.i, b: targets.length });
   const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : router.back());
 
   const body = (
     <>
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, fontSize: big(x, 30), lineHeight: big(x, 38) }]}>{step.title}</Text>
-      <Text style={[type.small, { color: t.sub, fontSize: big(x, 14) }]}>{`Step ${n} of ${COURSE.length} · ${chapterName(step.chapter, hideDev)} ${chapter?.title ?? ''}`}</Text>
+      <Text style={[typo('small', stepLine, big(x, 14)), { color: t.sub }]}>{stepLine}</Text>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-        <Pill label="Back" icon="arrow-back" onPress={() => go(prev)} accessibilityLabel={prev ? `Back to step ${n - 1}: ${prev.title}` : 'Back to Start here'} />
-        <Pill label="Repeat" icon="refresh" onPress={restart} accessibilityLabel="Repeat this step from the start" />
-        <Pill label="Quick reminder" icon="bulb" active={reminder} onPress={() => setReminder(!reminder)} accessibilityLabel={reminder ? 'Hide the quick reminder' : 'Show a quick reminder'} />
+        <Pill label={ct('Back')} icon="arrow-back" onPress={() => go(prev)} accessibilityLabel={prev ? ct('Back to step {n}: {title}', { n: n - 1, title: prev.title }) : ct('Back to Start here')} />
+        <Pill label={ct('Repeat')} icon="refresh" onPress={restart} accessibilityLabel={ct('Repeat this step from the start')} />
+        <Pill label={ct('Quick reminder')} icon="bulb" active={reminder} onPress={() => setReminder(!reminder)} accessibilityLabel={reminder ? ct('Hide the quick reminder') : ct('Show a quick reminder')} />
       </View>
       {reminder ? (
         <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, marginTop: 12 }}>
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 19), lineHeight: big(x, 27) }]}>{step.reminder}</Text>
-          <WordsBox title="Words in this step" terms={GLOSSARY.filter((g) => step.words.includes(g.id))} x={x} link />
+          <WordsBox title={ct('Words in this step')} terms={GLOSSARY.filter((g) => step.words.includes(g.id))} x={x} link />
         </View>
       ) : null}
       <VoiceBar voice={hv.voice} clips={hv.clips} scale={Math.min(x.textScale, 1.45)} />
@@ -202,7 +208,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
         <>
           {step.explain.map((para, i) => <P key={i} style={{ fontSize: big(x, 18), lineHeight: big(x, 27), marginTop: 12 }}>{para}</P>)}
           {step.pa ? <Gurmukhi text={step.pa} x={x} /> : null}
-          <WordsBox title="New words" terms={words} x={x} />
+          <WordsBox title={ct('New words')} terms={words} x={x} />
           <TutorTip x={x} where="step" chapter={step.chapter} />
         </>
       ) : null}
@@ -218,13 +224,13 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
       {shown.length || lit.length ? <KeyDrawing keys={phase === 'try' && typeof want === 'number' ? [want] : shown} now={demo.now} x={x} /> : null}
 
       <View style={{ gap: 10, marginTop: 6 }}>
-        <Button title={demo.playing ? 'Stop' : 'Listen'} icon={demo.playing ? 'stop' : 'volume-high'} tone="ghost" onPress={() => (demo.playing ? demo.stop() : demo.play(step.listen, step.bpm))} />
-        {phase === 'learn' ? <Button title="Now you try" icon="hand-left" tone="accent" onPress={startTry} /> : null}
+        <Button title={demo.playing ? ct('Stop') : ct('Listen')} icon={demo.playing ? 'stop' : 'volume-high'} tone="ghost" onPress={() => (demo.playing ? demo.stop() : demo.play(step.listen, step.bpm))} />
+        {phase === 'learn' ? <Button title={ct('Now you try')} icon="hand-left" tone="accent" onPress={startTry} /> : null}
       </View>
 
       {phase === 'try' ? (
         <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
-          <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: big(x, 20), lineHeight: big(x, 28) }]}>Now you try</Text>
+          <Text accessibilityRole="header" style={[typo('heading', ct('Now you try'), big(x, 20)), { color: t.ink }]}>{ct('Now you try')}</Text>
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 19), lineHeight: big(x, 27), marginTop: 4 }]}>{step.doing}</Text>
           {keysStep ? <View style={{ marginTop: 10 }}><NotationView events={parseSargam(step.tryIt.kind === 'keys' ? step.tryIt.notation : '').events} at={tutor.i} x={x} /></View> : null}
           {cs.length && step.tryIt.kind === 'keys' && step.tryIt.count && cs[tutor.i] ? (
@@ -233,7 +239,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
           {step.tryIt.kind === 'checks' ? <View style={{ marginTop: 10 }}><CheckList checks={step.tryIt.checks} at={tutor.i} onTap={(i) => hit(`check-${i}`)} x={x} /></View> : null}
           {step.tryIt.kind === 'pump' ? <View style={{ marginTop: 10 }}><PumpPad count={tutor.i} total={targets.length} onStroke={() => hit('stroke')} x={x} /></View> : null}
           {step.tryIt.kind === 'taal' ? <View style={{ marginTop: 10 }}><TaalPad beats={targets as ('clap' | 'wave' | 'tap')[]} at={tutor.i} perCycle={targets.length / Math.max(1, step.tryIt.cycles)} onBeat={onBeat} x={x} /></View> : null}
-          {keysStep ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 15), marginTop: 8 }]}>{`${tutor.i} of ${targets.length} played. The glowing key on the keyboard below is next.`}</Text> : null}
+          {keysStep ? <Text style={[typo('small', triedLine, big(x, 15)), { color: t.sub, marginTop: 8 }]}>{triedLine}</Text> : null}
           {keysStep && holdHint ? <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8 }]}>{holdHint}</Text> : null}
           {keysStep ? <CoachLine say={coach.say} showMe={!!coach.help?.showMe || showing} onShowMe={showMe} showing={showing} x={x} />
             : <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8, minHeight: big(x, 24) }]}>{tutor.hint ?? ''}</Text>}
@@ -245,14 +251,14 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
 
       {phase === 'recap' ? (
         <View style={{ backgroundColor: t.mint, borderRadius: radius.card, padding: 16, marginTop: 14 }}>
-          <Text style={[type.heading, { color: t.ink, fontSize: big(x, 22), lineHeight: big(x, 29) }]}>{keysStep ? finishWords(tutor.slips) : tutor.slips === 0 ? 'Well done!' : 'Well done, you got there.'}</Text>
+          <Text style={[typo('heading', doneLine, big(x, 22)), { color: t.ink }]}>{doneLine}</Text>
           {keysStep ? <Shabaash x={x} /> : null}
           {keysStep ? <Text style={[type.body, { color: t.ink, fontSize: big(x, 16), lineHeight: big(x, 23), marginTop: 6 }]}>{harmoniumScore(targets.length, tutor.slips).words}</Text> : null}
           <Text style={[type.body, { color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 26), marginTop: 6 }]}>{step.recap}</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
-            {next ? <Button title={`Next: step ${n + 1}, ${next.title}`} icon="arrow-forward" onPress={() => go(next)} /> : <Button title="All steps done: back to Start here" icon="checkmark" onPress={() => router.back()} />}
-            <Button title="Repeat this step" icon="refresh" tone="ghost" onPress={restart} />
-            {keysStep && tutor.slips > 0 ? <Button title="Practice what I missed" icon="barbell" tone="ghost" onPress={() => router.push('/harmonium/missed')} /> : null}
+            {next ? <Button title={ct('Next: step {n}, {title}', { n: n + 1, title: next.title })} icon="arrow-forward" onPress={() => go(next)} /> : <Button title={ct('All steps done: back to Start here')} icon="checkmark" onPress={() => router.back()} />}
+            <Button title={ct('Repeat this step')} icon="refresh" tone="ghost" onPress={restart} />
+            {keysStep && tutor.slips > 0 ? <Button title={ct('Practice what I missed')} icon="barbell" tone="ghost" onPress={() => router.push('/harmonium/missed')} /> : null}
           </View>
         </View>
       ) : null}
@@ -262,8 +268,8 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
       {step.tools?.includes('metronome') ? <Metronome x={x} showTaal={false} /> : null}
     </>
   );
-  if (keysStep) return <PlayingScreen title={`Step ${n}`} follow lit={lit} onDown={onDown} onUp={onUp}>{body}</PlayingScreen>;
-  return <PlainStep title={`Step ${n}`}>{body}</PlainStep>;
+  if (keysStep) return <PlayingScreen title={ct('Step {n}', { n })} follow lit={lit} onDown={onDown} onUp={onUp}>{body}</PlayingScreen>;
+  return <PlainStep title={ct('Step {n}', { n })}>{body}</PlainStep>;
 }
 
 // Steps with no keyboard still make sound (Listen), so they open the instrument too.

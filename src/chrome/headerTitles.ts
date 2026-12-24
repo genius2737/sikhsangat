@@ -14,10 +14,9 @@ type Words = Record<string, { pa: string; hi: string }>;
 export const HEADER_REUSED: Words = {
   // Search: now in src/chrome/strings.ts (same words), so taken from there. Background affirmations: the screen is now
   // called Positive affirmations, taken from src/chrome/strings.ts.
+  // Exercises and tunes, Notation key and Harmonium: now in src/chrome/strings.ts (same words, through
+  // src/harmonium/screenStrings.ts and src/listen/words.ts), so taken from there.
   'Gurbani alarm': { pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, // src/alarm/strings.ts
-  'Exercises and tunes': { pa: 'ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ', hi: 'अभ्यास और धुनें' }, // src/harmhome/strings.ts
-  'Notation key': { pa: 'ਸੰਕੇਤਾਂ ਦੀ ਕੁੰਜੀ', hi: 'संकेतों की कुंजी' }, // src/harmhome/strings.ts
-  'Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' }, // src/search/logic.ts
   'Banis': { pa: 'ਬਾਣੀਆਂ', hi: 'बाणियाँ' }, // src/search/scopes.ts
   'Amrit Keertan': { pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' }, // src/search/logic.ts
 };
@@ -37,7 +36,8 @@ export const HEADER_NEW: Words = {
   'Page': { pa: 'ਪੰਨਾ', hi: 'पन्ना' },
   'Sehaj Paath': { pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' },
   'Bani folder': { pa: 'ਬਾਣੀ ਫੋਲਡਰ', hi: 'बाणी फ़ोल्डर' },
-  'Words in plain English': { pa: 'ਸਾਦੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਸ਼ਬਦ', hi: 'सादी अंग्रेज़ी में शब्द' }, // the glossary itself is in English
+  // Words in plain English: the same words are now in src/harmonium/screenStrings.ts (the glossary screen uses them
+  // too), so the top bar takes them from src/chrome/strings.ts.
   // Shabad, Artists and Saved for offline: now in src/listen/words.ts (same words), so taken from src/chrome/strings.ts.
 };
 

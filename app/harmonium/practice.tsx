@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { P, Screen } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { useLook } from '@/learn/hooks';
 import { LearnRow, LHeading } from '@/learn/components';
 import { Tabs } from '@/listen/page';
@@ -24,6 +25,7 @@ export default function PracticeScreen() {
 }
 
 function Practice() {
+  const ct = useChrome();
   const data = useHarmoniumData();
   const { state } = useHarmonium();
   const { x } = useFeel();
@@ -40,21 +42,21 @@ function Practice() {
   const list = data.pieces.filter(g.match);
   return (
     <Screen wide>
-      <Stack.Screen options={{ title: more ? 'Exercises and practice melodies' : 'Exercises and tunes' }} />
-      <P muted style={{ fontSize: 14 * s }}>{more ? 'Everything here is open, whichever step you are on. The exercises and practice melodies were written for this app to train the fingers and the ear. They are not shabads.' : 'Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app.'}</P>
-      <Tabs items={groups.map((gg) => ({ key: gg.id, label: `${gg.title} (${data.pieces.filter(gg.match).length})` }))} value={group} onChange={setGroup} style={{ marginTop: 10 }} />
-      <LHeading x={x}>{g.title}</LHeading>
+      <Stack.Screen options={{ title: more ? ct('Exercises and practice melodies') : ct('Exercises and tunes') }} />
+      <P muted style={{ fontSize: 14 * s }}>{more ? ct('Everything here is open, whichever step you are on. The exercises and practice melodies were written for this app to train the fingers and the ear. They are not shabads.') : ct('Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app.')}</P>
+      <Tabs items={groups.map((gg) => ({ key: gg.id, label: `${ct(gg.title)} (${data.pieces.filter(gg.match).length})` }))} value={group} onChange={setGroup} style={{ marginTop: 10 }} />
+      <LHeading x={x}>{ct(g.title)}</LHeading>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
         {list.map((p) => {
           const done = state.pieces[p.id]?.passed;
           return (
             <LearnRow key={p.id} x={x} icon={done ? 'checkmark-circle' : p.kind === 'melody' ? 'musical-note' : 'barbell-outline'} title={p.title}
-              detail={`${p.lesson}${p.about ? ` · ${p.about}` : ''}`} label={`${p.title}, lesson ${p.lesson}. ${done ? 'Played through.' : ''}`}
+              detail={`${p.lesson}${p.about ? ` · ${p.about}` : ''}`} label={ct('{title}, lesson {lesson}. {state}', { title: p.title, lesson: p.lesson, state: done ? ct('Played through.') : '' })}
               onPress={() => router.push(`/harmonium/play?id=${encodeURIComponent(p.id)}`)} />
           );
         })}
       </View>
-      {!list.length ? <P muted>Nothing in this group yet.</P> : null}
+      {!list.length ? <P muted>{ct('Nothing in this group yet.')}</P> : null}
     </Screen>
   );
 }

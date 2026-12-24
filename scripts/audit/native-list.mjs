@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HARM_SCREEN_GROUPS } from '../../src/harmonium/screenStrings.ts';
 import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './translations.mjs';
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT } from '../../src/listen/words.ts';
 import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
@@ -45,7 +46,10 @@ const AREA = [
 ];
 const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'])[1];
 
-const md = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+// New Punjabi and Hindi drafts written as screen tables (each is read through src/chrome/strings.ts): one row each.
+const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS];
+
+const md =(s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 
 export function buildList() {
   const problems = tableProblems(scanTables()).filter((e) => !notWords(e));
@@ -67,6 +71,8 @@ export function buildList() {
   out.push('| src/page/wayOnText.ts (button on every switched-off or bad-link card) | Go to Home | ਮੁੱਖ ਪੰਨੇ ਤੇ ਜਾਓ | होम पेज पर जाएँ |');
   out.push('| src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |');
   out.push('| src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Positive affirmations | ਸਕਾਰਾਤਮਕ ਕਥਨ | सकारात्मक कथन |');
+  out.push('| src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |');
+  for (const g of DRAFT_GROUPS) for (const [en, v] of Object.entries(g.text)) out.push(`| ${md(g.where)} (NEW DRAFT) | ${md(en)} | ${md(v.pa)} | ${md(v.hi)} |`);
   out.push('');
   // The listening screens' table (src/listen/words.ts): every line is a new draft, written for a native reader to check.
   const listen = Object.entries(LISTEN_TEXT);

@@ -7,6 +7,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { GestureResponderEvent, Platform, Pressable, Text, View, ViewStyle } from 'react-native';
 import { fonts, radius, type, useTheme } from '@/ui';
 import { useScreenReader } from '@/learn/hooks';
+import { useChrome } from '@/chrome/useChrome';
 import { KEY_COLORS } from './Keyboard';
 import { LOOKAHEAD_MS, type BoardPlan, type Run, type Song } from './game';
 import { keyAt, keyboardLayout, keyLabel, keyName, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from './logic';
@@ -26,13 +27,14 @@ const rectOf = (layout: KeyboardLayout, key: number): KeyRect | undefined => lay
 export function FallingBoard({ song, run, now, height, labels, shift, highContrast, textScale }: {
   song: Song; run: Run; now: number; height: number; labels: Labels; shift: number; highContrast?: boolean; textScale: number;
 }) {
+  const ct = useChrome();
   const t = useTheme();
   const layout = useMemo(() => planLayout(song.plan, 10), [song.plan]);
   const shown = labels === 'none' ? 'sargam' : labels;
   const size = Math.round(15 * Math.min(textScale, 1.3));
   return (
     <View
-      accessible accessibilityLabel="Falling notes. Tap each key as its note reaches the keys."
+      accessible accessibilityLabel={ct('Falling notes. Tap each key as its note reaches the keys.')}
       style={{ width: layout.width, height, overflow: 'hidden', backgroundColor: t.card, borderTopLeftRadius: radius.chip, borderTopRightRadius: radius.chip, borderWidth: highContrast ? 2 : 1, borderBottomWidth: 0, borderColor: t.line }}
     >
       {layout.keys.filter((r) => !r.black).map((r) => <View key={r.key} pointerEvents="none" style={{ position: 'absolute', left: r.x, top: 0, bottom: 0, width: 1, backgroundColor: t.line }} />)}
@@ -70,6 +72,7 @@ export function GameKeys({ plan, keyH, labels, shift, lit, highContrast, textSca
   plan: BoardPlan; keyH: number; labels: Labels; shift: number; lit: number[]; highContrast?: boolean; textScale: number;
   onDown: (key: number) => void; onUp: (key: number) => void;
 }) {
+  const ct = useChrome();
   const sr = useScreenReader();
   const layout = useMemo(() => planLayout(plan, keyH), [plan, keyH]);
   const [down, setDown] = useState<number[]>([]);
@@ -128,7 +131,7 @@ export function GameKeys({ plan, keyH, labels, shift, lit, highContrast, textSca
         onResponderTerminate: cancel,
       })}
       accessible={!sr}
-      accessibilityLabel={sr ? undefined : 'Harmonium keys for the falling notes game. Touch a key as its note reaches the keys.'}
+      accessibilityLabel={sr ? undefined : ct('Harmonium keys for the falling notes game. Touch a key as its note reaches the keys.')}
     >
       {keys(false)}
       {keys(true)}
@@ -139,6 +142,7 @@ export function GameKeys({ plan, keyH, labels, shift, lit, highContrast, textSca
 const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContrast, textScale, sr, onTap }: {
   r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void;
 }) {
+  const ct = useChrome();
   const l = keyLabel(r.key, labels, shift);
   const bg = lit ? KEY_COLORS.lit : r.black ? (down ? KEY_COLORS.blackDown : KEY_COLORS.black) : down ? KEY_COLORS.whiteDown : KEY_COLORS.white;
   const ink = lit ? KEY_COLORS.litInk : r.black ? KEY_COLORS.inkOnBlack : KEY_COLORS.inkOnWhite;
@@ -161,7 +165,7 @@ const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContras
   };
   if (sr) {
     return (
-      <Pressable style={style} onPress={() => onTap(r.key)} accessibilityRole="button" accessibilityLabel={keyName(r.key, shift)} accessibilityState={{ selected: lit }} aria-selected={lit} accessibilityHint={lit ? 'This is the next note' : undefined}>
+      <Pressable style={style} onPress={() => onTap(r.key)} accessibilityRole="button" accessibilityLabel={keyName(r.key, shift)} accessibilityState={{ selected: lit }} aria-selected={lit} accessibilityHint={lit ? ct('This is the next note') : undefined}>
         {body}
       </Pressable>
     );

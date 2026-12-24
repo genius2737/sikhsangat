@@ -4,7 +4,8 @@
 // VoiceOver and TalkBack users play.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
-import { fonts, light, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { fonts, light, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
 import { bothNames } from './guided';
 import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, markWord, MIDDLE_SA, type KeyRect } from './logic';
@@ -34,6 +35,7 @@ type Props = {
 };
 
 export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, both, fingers, highContrast, textScale = 1, compact, strip = true, onDown, onUp }: Props) {
+  const ct = useChrome();
   const t = useTheme();
   const sr = useScreenReader();
   const layout = useMemo(() => keyboardLayout(whiteW, keyH), [whiteW, keyH]);
@@ -128,7 +130,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
             onResponderTerminate: cancel,
           })}
           accessible={!sr}
-          accessibilityLabel={sr ? undefined : 'Harmonium keyboard, three octaves. Touch keys to play; several at once is fine.'}
+          accessibilityLabel={sr ? undefined : ct('Harmonium keyboard, three octaves. Touch keys to play; several at once is fine.')}
         >
           {keys(false)}
           {keys(true)}
@@ -145,10 +147,10 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
               onPress={() => go(at - (viewW > layout.width / 3 ? 0 : whiteW / 2))}
               accessibilityRole="button"
               accessibilityState={{ selected: here }}
-              accessibilityLabel={`Show the ${label.toLowerCase()} octave`}
+              accessibilityLabel={ct('Show the {name} octave', { name: ct(label).toLowerCase() })}
               style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: highContrast ? 2 : 1, borderColor: here ? t.ink : t.line, backgroundColor: here ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
             >
-              <Text style={[type.label, { color: t.ink, fontSize: 14 * Math.min(textScale, 1.3) }]}>{label}</Text>
+              <Text style={[typo('label', ct(label), 14 * Math.min(textScale, 1.3)), { color: t.ink }]}>{ct(label)}</Text>
             </Pressable>
           );
         })}
@@ -163,6 +165,7 @@ const NO_BROWSER_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', user
 const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highContrast, textScale, sr, onTap }: {
   r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; both: boolean; finger: number | null; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void;
 }) {
+  const ct = useChrome();
   const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
   const western = both ? bothNames(r.key, shift).western : '';
   const bg = lit ? KEY_COLORS.lit : r.black ? (down ? KEY_COLORS.blackDown : KEY_COLORS.black) : down ? KEY_COLORS.whiteDown : KEY_COLORS.white;
@@ -203,7 +206,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highC
   };
   if (sr) {
     return (
-      <Pressable style={style} onPress={() => onTap(r.key)} accessibilityRole="button" accessibilityLabel={keyName(r.key, shift)} accessibilityState={{ selected: lit }} accessibilityHint={lit ? (finger != null ? `This is the next note. Finger ${finger}` : 'This is the next note') : undefined}>
+      <Pressable style={style} onPress={() => onTap(r.key)} accessibilityRole="button" accessibilityLabel={keyName(r.key, shift)} accessibilityState={{ selected: lit }} accessibilityHint={lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined}>
         {body}
       </Pressable>
     );
@@ -213,6 +216,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highC
 
 // The whole keyboard in miniature: drag (or use the screen reader's swipe up and down) to move along it.
 function Strip({ width, total, x, onGo, whiteW, lit }: { width: number; total: number; x: number; onGo: (x: number, animated?: boolean) => void; whiteW: number; lit: number[] }) {
+  const ct = useChrome();
   const t = useTheme();
   const scale = width && total ? width / total : 0;
   const start = useRef({ page: 0, x: 0 });
@@ -236,7 +240,7 @@ function Strip({ width, total, x, onGo, whiteW, lit }: { width: number; total: n
       onResponderMove={(e) => onGo(start.current.x + (e.nativeEvent.pageX - start.current.page) / scale, false)}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Move along the keyboard"
+      accessibilityLabel={ct('Move along the keyboard')}
       accessibilityValue={{ min: 0, max: 100, now: Math.round((x / Math.max(1, total - width)) * 100) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onGo(x + (e.nativeEvent.actionName === 'increment' ? step : -step))}

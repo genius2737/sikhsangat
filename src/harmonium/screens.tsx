@@ -19,6 +19,7 @@ import { BAR_H, GUTTER, landscapeLayout, OCTAVE_ROW_H, STRIP_H, uprightLayout } 
 import { DrawnHarmonium } from './tutor/DrawnHarmonium';
 import { tutorLine } from './coach';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { midiOf } from './logic';
 import { keyWidth } from './guided';
 import { useGuided } from './guidedStore';
@@ -45,12 +46,16 @@ export function useKeySound() {
   return { down, up, setLevel, level };
 }
 
-export function PlayingScreen({ title, children, lit, onDown, onUp, follow, fingers }: {
+export function PlayingScreen({ title: given, children, lit, onDown, onUp, follow, fingers }: {
   title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
   fingers?: Record<number, number>; // feat_harm_guided: finger numbers on lit keys (alankar drills)
   follow?: boolean; // a lesson step: there is text to read, so follow the phone instead of turning it
 }) {
   useInstrument();
+  const ct = useChrome();
+  // A lesson step passes "Step 3" in English; every other screen passes a title it has already put in the app language.
+  const stepNo = /^Step (\d+)$/.exec(given);
+  const title = stepNo ? ct('Step {n}', { n: stepNo[1] }) : given;
   const side = useSideways(!follow);
   useFollowPhone(!!follow);
   const t = useTheme();
@@ -110,17 +115,17 @@ export function PlayingScreen({ title, children, lit, onDown, onUp, follow, fing
       style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: label ? 12 : 0, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: f.highContrast ? 2 : 1, borderColor: expanded ? t.ink : t.line, backgroundColor: expanded ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
     >
       <Icon name={icon} size={20} color={t.ink} />
-      {label ? <Text style={[type.label, { color: t.ink, fontSize: 14 * s }]}>{label}</Text> : null}
+      {label ? <Text style={[typo('label', label, 14 * s), { color: t.ink }]}>{label}</Text> : null}
     </Pressable>
   );
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title, headerShown: false }} />
       <View style={{ height: BAR_H + insets.top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        {barBtn('arrow-back', '', 'Back', goBack)}
+        {barBtn('arrow-back', '', ct('Back'), goBack)}
         <Text accessibilityRole="header" numberOfLines={1} style={[typo('heading', title), { flex: 1, color: t.ink, fontSize: 17 * s, lineHeight: hasGurmukhi(title) ? GURMUKHI_LINE(17 * s) : type.heading.lineHeight }]}>{title}</Text>
-        {tutorAvailable ? barBtn('school-outline', 'Tutor', tutor ? 'Turn tutor off' : 'Turn tutor on', () => { setTutor((v) => !v); setLastKey(null); }, tutor) : null}
-        {barBtn('options-outline', 'Settings', panel ? 'Hide settings and lesson' : 'Show settings and lesson', () => setPanel((p) => !p), panel)}
+        {tutorAvailable ? barBtn('school-outline', ct('Tutor'), tutor ? ct('Turn tutor off') : ct('Turn tutor on'), () => { setTutor((v) => !v); setLastKey(null); }, tutor) : null}
+        {barBtn('options-outline', ct('Settings'), panel ? ct('Hide settings and lesson') : ct('Show settings and lesson'), () => setPanel((p) => !p), panel)}
       </View>
       {panel ? (
         <ScrollView style={{ height: L.panelH, flexGrow: 0 }} contentContainerStyle={{ paddingVertical: 4, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
@@ -167,19 +172,20 @@ function goBack() {
 // Web only, while the phone is upright: asks the person to turn it. Covers the keys on purpose (they are cramped
 // upright) but always offers a way on: full screen where the browser can lock, play upright, or go back.
 function TurnOverlay({ onTurn, onUpright, textScale }: { onTurn?: () => void; onUpright: () => void; textScale: number }) {
+  const ct = useChrome();
   const t = useTheme();
   return (
     <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
       <OnboardListen style={{ maxWidth: 220 }} />
       <Icon name="phone-landscape-outline" size={40} color={t.icon} />
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontSize: 24 * textScale, textAlign: 'center' }]}>Turn your phone sideways</Text>
-      <Text style={[type.body, { color: t.sub, fontSize: 16 * textScale, lineHeight: 23 * textScale, textAlign: 'center', maxWidth: 420 }]}>
-        The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone.
+      <Text accessibilityRole="header" style={[typo('title', ct('Turn your phone sideways'), 24 * textScale), { color: t.ink, textAlign: 'center' }]}>{ct('Turn your phone sideways')}</Text>
+      <Text style={[typo('body', ct('The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone.'), 16 * textScale, 23 * textScale), { color: t.sub, textAlign: 'center', maxWidth: 420 }]}>
+        {ct('The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone.')}
       </Text>
       <View style={{ gap: 10, alignSelf: 'stretch', maxWidth: 420, width: '100%', marginTop: 6 }}>
-        {onTurn ? <Button title="Full screen, sideways" icon="expand-outline" onPress={onTurn} /> : null}
-        <Button title="Play upright anyway" tone="ghost" onPress={onUpright} />
-        <Button title="Back" tone="ghost" icon="arrow-back" onPress={goBack} />
+        {onTurn ? <Button title={ct('Full screen, sideways')} icon="expand-outline" onPress={onTurn} /> : null}
+        <Button title={ct('Play upright anyway')} tone="ghost" onPress={onUpright} />
+        <Button title={ct('Back')} tone="ghost" icon="arrow-back" onPress={goBack} />
       </View>
     </View>
   );
