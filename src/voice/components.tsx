@@ -17,7 +17,7 @@ import { LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
 import { GAMES } from '@/learn/logic';
 import type { CoachNote } from '@/learn/coach';
 import { StateNote } from '@/page/parts';
-import * as N from './notes';
+import { NO_ENGLISH_VOICE, NO_HINDI_VOICE } from './notes';
 import { useScripts } from './useScripts';
 import {
   clipList, coachLines, gameIntro, harmoniumLearn, harmoniumPrompt, harmoniumRecap, harmoniumSlip, harmoniumTry, LANGS, pageClips, punjabiPage,
@@ -104,14 +104,14 @@ function Transcript({ items, at, lit, scale }: { items: Item[]; at: number; lit:
 export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () => void }) {
   const t = useTheme();
   const ct = useChrome();
-  if (lang !== 'hi-IN') return <Text style={[typo('small', ct(N.NO_ENGLISH_VOICE)), { color: t.ink, marginTop: 8 }]}>{ct(N.NO_ENGLISH_VOICE)}</Text>;
-  const W = N.NO_HINDI_VOICE;
+  if (lang !== 'hi-IN') return <Text style={[typo('small', ct(NO_ENGLISH_VOICE)), { color: t.ink, marginTop: 8 }]}>{ct(NO_ENGLISH_VOICE)}</Text>;
+  const N = NO_HINDI_VOICE;
   return (
     <View style={{ marginTop: 10, padding: 10, borderRadius: radius.chip, backgroundColor: t.card, gap: 4 }}>
-      <Text style={[type.bodyStrong, { color: t.ink }]}>{W.hi}</Text>
-      <Text style={[typo('body', ct(W.en)), { color: t.ink }]}>{ct(W.en)}</Text>
-      <Text style={[type.small, { color: t.sub }]}>{Platform.OS === 'ios' ? W.ios : W.android}</Text>
-      <Text style={[typo('small', ct(W.other)), { color: t.sub }]}>{ct(W.other)}</Text>
+      <Text style={[type.bodyStrong, { color: t.ink }]}>{N.hi}</Text>
+      <Text style={[typo('body', ct(N.en)), { color: t.ink }]}>{ct(N.en)}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>
+      <Text style={[typo('small', ct(N.other)), { color: t.sub }]}>{ct(N.other)}</Text>
       {onEnglish ? <View style={{ marginTop: 6 }}><Button title={ct('Use Indian English')} tone="ghost" icon="language" onPress={onEnglish} /></View> : null}
     </View>
   );

@@ -1,11 +1,11 @@
 // Start here: the step-by-step harmonium tutor for a complete beginner. Ten chapters (H1 to H10) of short numbered steps
 // that open one after another. Each step: a short explanation with a drawing, Listen, Now you try, then a one-line recap.
-// Data only, so src/harmonium/course.test.mjs can load it in Node; the rules that use it are in
+// Data only (no imports), so src/harmonium/course.test.mjs can load it in Node; the rules that use it are in
 // src/harmonium/logic.ts, and src/harmonium/hooks.ts joins the two. All text here was written for this app.
 
 // Punjabi words here have not been checked by a Punjabi speaker yet. The app shows this beside every Gurmukhi word.
 export const PA_REVIEW = 'needs review';
-export { SWARA_PA } from './basics.ts';
+export { SWARA_PA } from './basics.ts'; // data too, and without imports
 
 // ---------- plain-words glossary ----------
 // `match` finds the word in step text. The first step that uses a word must list it in `words`, so the word is

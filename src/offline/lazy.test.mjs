@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { firstWaitMs, HOME_WAIT_MS, lazy, onItsWay } from './lazy.ts';
+import { firstWaitMs, HOME_WAIT_MS, lazy } from './lazy.ts';
 import { mergeContent, needsStarter } from '../contentMerge.ts';
+import { onItsWay } from './lazy.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
