@@ -5,6 +5,7 @@ import { Button, ListGroup, ListItem, Screen, SectionTitle, type, useTheme } fro
 import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
+import { useAwakeWhileFocused } from '@/safeKeepAwake';
 import { useContent } from '@/content';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { karaokeGrade } from '@/devnotes/logic';
@@ -35,7 +36,8 @@ export default function KirtanKaraoke() {
   const { on } = useContent();
   const hideDev = useHideDevNotes(); // no bare grade letter on release
   const t = useTheme();
-  const { item } = useListen();
+  const { item, phase } = useListen();
+  useAwakeWhileFocused('kirtan-karaoke', !!item && phase === 'playing');
   const [lang] = useKirtanLang();
   const L = words(lang);
   const S = singWords(lang);

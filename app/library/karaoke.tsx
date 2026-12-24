@@ -12,6 +12,7 @@ import NowPlaying from '@/listen/NowPlaying';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { LibraryOff, Notice, useLibraryOn, useListStyle } from '@/library/components';
+import { useAwakeWhileFocused } from '@/safeKeepAwake';
 import { nothingPlaying } from '@/library/karaokeLabel';
 
 export default function LibraryKaraoke() {
@@ -24,8 +25,9 @@ export default function LibraryKaraoke() {
   // With nothing playing: the Library, or the Kirtan library when the Library is off (never its "not available").
   const way = nothingPlaying(libraryOn);
   const list = useListStyle();
-  const { item } = useListen();
+  const { item, phase } = useListen();
   const playing = item?.kind === 'library';
+  useAwakeWhileFocused('karaoke', playing && phase === 'playing');
   return (
     <ScrollView style={list.style} contentContainerStyle={list.contentContainerStyle} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Karaoke') }} />

@@ -155,4 +155,12 @@ test('the phone microphone is stopped again when the screen goes while it is sti
   assert.match(src, /await stream\.start\(\);[\s\S]{0,300}if \(on\) live\.current\.onStart\?\.\(\); else \{ try \{ stream\.stop\(\); \} catch \{\} \}/);
 });
 
+test('the phone does not go to sleep while someone sings along', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.match(read('../../app/sing/[id].tsx'), /export default function Sing\(\) \{\n  useAwakeWhileFocused\('sing'\);/);
+  assert.match(read('../../app/kirtan-karaoke.tsx'), /useAwakeWhileFocused\('kirtan-karaoke', !!item && phase === 'playing'\)/);
+  assert.match(read('../../app/library/karaoke.tsx'), /useAwakeWhileFocused\('karaoke', playing && phase === 'playing'\)/);
+  assert.match(read('../safeKeepAwake.ts'), /if \(!on\) return;/);
+});
+
 console.log(`${n} sing studio tests passed`);
