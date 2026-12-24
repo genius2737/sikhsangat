@@ -10,6 +10,9 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
 eq(P.readable('https://play.sikhnet.com/album/japji-sahib-0'), { site: 'play.sikhnet.com', url: 'https://play.sikhnet.com/album/japji-sahib-0' }, 'a SikhNet album');
 eq(P.readable('https://play.sikhnet.com/artist/acapella-jatha/'), { site: 'play.sikhnet.com', url: 'https://play.sikhnet.com/artist/acapella-jatha' }, 'a trailing slash is dropped');
 ok(P.readable('https://play.sikhnet.com/artist/a/tracks'), 'an artist tracks page');
+ok(P.readable('https://play.sikhnet.com/artist/a/albums'), 'an artist albums page (SikhNet links to it from an artist)');
+eq(P.readable('https://play.sikhnet.com/artist/a/albums/').url, 'https://play.sikhnet.com/artist/a/albums', 'the albums page keeps its own address');
+ok(!P.readable('https://play.sikhnet.com/artist/a/other'), 'an unknown sub page: no');
 ok(P.readable('https://play.sikhnet.com/track/x'), 'a track page');
 ok(!P.readable('http://play.sikhnet.com/track/x'), 'SikhNet over plain http: no');
 ok(!P.readable('https://play.sikhnet.com/browse/artist-directory') && !P.readable('https://play.sikhnet.com/radio/mixed') && !P.readable('https://play.sikhnet.com/'), 'browse, radio and the home page: no');
@@ -158,6 +161,11 @@ eq(www.folders, [{ title: 'B', url: 'https://sikhlive.com/b.htm' }], 'reached by
   const c0 = calls.length;
   await Promise.all([same.read('https://play.sikhnet.com/album/japji-sahib-0'), same.read('https://play.sikhnet.com/album/japji-sahib-0')]);
   eq(calls.length - c0, 1, 'two asks at once read the page once');
+  // A site that refuses (403) is not asked again and is not worked around.
+  let refused = 0;
+  const no = P.create({ now, get: async () => { refused++; return { status: 403, body: 'no' }; } });
+  eq((await no.read('https://sikhlive.com/refused.htm', { client: 'r' })).status, 502, 'a refusal is a failure');
+  eq(refused, 1, 'a refusal is not asked again, and not worked around');
   const busy = P.create({ now, get: async () => ({ status: 200, body: sl }) });
   for (let i = 0; i < P.MAX_NEW_PER_CLIENT; i++) await busy.read(`https://sikhlive.com/p${i}.htm`, { client: 'a' });
   eq((await busy.read('https://sikhlive.com/one-more.htm', { client: 'a' })).status, 503, 'one visitor: too many new pages in 10 minutes');

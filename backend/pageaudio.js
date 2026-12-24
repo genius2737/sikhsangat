@@ -57,7 +57,7 @@ function clientKey(ip) {
 const AUDIO = /\.(mp3|m4a|aac|ogg|oga|opus|wav)$/i;
 const VIDEO = /\.(mp4|m4v|webm)$/i;
 const PAGE = /(\/|\.html?)$/i;
-const SIKHNET_PAGE = /^\/(track|album|playlist|collection|artist)\/[^\s?#\\/]+(\/tracks)?\/?$/;
+const SIKHNET_PAGE = /^\/(track|album|playlist|collection|artist)\/[^\s?#\\/]+(\/tracks|\/albums)?\/?$/;
 const SIKHNET_AUDIO = /^https:\/\/(www\.)?sikhnet\.com\/gurbani\/audio\/play\/\d+$/i;
 // A track row's audio address: SikhNet's play address, or an audio file on SikhNet's own storage (sikhnet.com, sikhnet.io).
 function sikhnetAudio(raw) {
@@ -107,7 +107,7 @@ function sikhnetData(html) {
 function readSikhnet(html, pageUrl) {
   const props = sikhnetData(html);
   if (!props) return { title: '', tracks: [], folders: [], unreadable: true };
-  const ownSlug = new URL(pageUrl).pathname.slice(1).replace(/\/$/, '').replace(/\/tracks$/, '');
+  const ownSlug = new URL(pageUrl).pathname.slice(1).replace(/\/$/, '').replace(/\/(tracks|albums)$/, '');
   const tracks = [], folders = [];
   const seenAudio = new Set(), seenFolder = new Set([ownSlug]);
   const walk = (o, depth) => {
@@ -296,6 +296,8 @@ function create({ now = () => Date.now(), get = null } = {}) {
         } catch (e) {
           // A page the site no longer has is told apart, so the app does not offer Try again for it (not 502, which
           // some proxies replace with a page of their own).
+          // The real reason goes to the server log (never to the visitor), so a failure can be traced.
+          if (!(e && e.code === 'GONE')) console.warn(`[page-audio] could not read ${start.url}: ${e && (e.code || e.message)}${e && e.code && e.message ? ` (${e.message})` : ''}`);
           if (e && e.code === 'GONE') return { ok: false, answer: { status: 404, body: { error: 'The site no longer has this page', reason: 'gone' } } };
           return { ok: false, answer: { status: 502, body: { error: 'The page could not be read just now', reason: e && e.code === 'ENOTALLOWED' ? 'address not allowed' : 'could not be read' } } };
         } finally { free(); }
