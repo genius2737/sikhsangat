@@ -18,7 +18,7 @@ import { EmptyOffline } from '@/art/objects';
 import { scrollAnimated, iconTextColor } from '@/a11y';
 import { useContent } from '@/content';
 import { useFavFolders, useSaveItem } from '@/favourites/FavSheet';
-import { S as SAVE } from '@/favourites/strings';
+import { useFavWords } from '@/favourites/useFavWords';
 import { useApp } from '@/store';
 import {
   FAV_ID, SIZE_STEP, SPEEDS, SPEED_NAMES, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
@@ -148,6 +148,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const favFolders = useFavFolders();
   const { isFav } = useApp();
   const save = useSaveItem();
+  const SAVE = useFavWords();
   const foldersSaved = favFolders && !!shabad && isFav(`shabad:${shabad.id}`);
   const list = listId ? listById(st, listId) : null;
   const next = list && shabad ? stepInList(st, list.id, shabad.id, 1) : null;

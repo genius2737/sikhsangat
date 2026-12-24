@@ -13,21 +13,22 @@ import {
   createFolder, deleteFolder, exportFavourites, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
   renameFolder, restoreFolder, restoreItem, searchItems, sortItems, SORTS, type FavItem, type FavSlice, type Folder, type Sort,
 } from './logic';
-import { HI, PA, S } from './strings';
+import { useFavWords, useNitnemWords, type FavWords } from './useFavWords';
 import { NitnemPlayAll, useNitnemOn } from './NitnemFolder';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { moveInNitnem, nitnemFolderId } from './nitnem';
-import { N } from './nitnemStrings';
 
 export type Shown = FavItem & { icon: IconName; note?: string; gone?: boolean; open?: () => void };
-const nameError = (e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
+const nameError = (S: FavWords, e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
 type Undo = { text: string; run: () => void };
 type Ask = { title: string; help?: string; value: string; multiline?: boolean; action: string; submit: (v: string) => string } | null;
 
 // Favourites with folders (feat_fav_folders): folders, search, sort, move, rename, delete and remove with Undo, export and import.
 export default function FavFolders({ items }: { items: Shown[] }) {
   const t = useTheme();
+  const S = useFavWords();
+  const N = useNitnemWords();
   const { state, updateFav } = useApp();
   const { online } = useContent();
   const slice: FavSlice = state;
@@ -74,12 +75,12 @@ export default function FavFolders({ items }: { items: Shown[] }) {
     updateFav((s) => deleteFolder(s, f.id)); setFolder('all');
     say(S.deleted(f.name), () => updateFav((s) => restoreFolder(s, f, index)));
   };
-  const askNew = () => setAsk({ title: S.newFolder, help: `${PA.newFolder} / ${HI.newFolder}`, value: '', action: S.create, submit: (v) => {
-    const r = createFolder(slice, v); if (r.error) return nameError(r.error);
+  const askNew = () => setAsk({ title: S.newFolder, value: '', action: S.create, submit: (v) => {
+    const r = createFolder(slice, v); if (r.error) return nameError(S, r.error);
     updateFav((s) => createFolder(s, v).slice); return '';
   } });
   const askRename = (f: Folder) => setAsk({ title: S.renameTitle, value: f.name, action: S.save2, submit: (v) => {
-    const r = renameFolder(slice, f.id, v); if (r.error) return nameError(r.error);
+    const r = renameFolder(slice, f.id, v); if (r.error) return nameError(S, r.error);
     updateFav((s) => renameFolder(s, f.id, v).slice); return '';
   } });
   const askImport = () => setAsk({ title: S.importTitle, help: S.importHelp, value: '', multiline: true, action: S.import, submit: (v) => {
@@ -201,6 +202,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
 
 function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }) {
   const t = useTheme();
+  const S = useFavWords();
   const [v, setV] = useState(ask.value);
   const [err, setErr] = useState('');
   const go = () => { const e = ask.submit(v); if (e) setErr(e); else onClose(); };
@@ -221,6 +223,7 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
 
 function MoveSheet({ slice, itemKey, onClose, onMove }: { slice: FavSlice; itemKey: string; onClose: () => void; onMove: (to: string | null) => void }) {
   const t = useTheme();
+  const S = useFavWords();
   const here = foldersOf(slice, itemKey);
   const opt = (label: string, to: string | null, on: boolean) => (
     <Pressable key={to ?? 'none'} onPress={() => onMove(to)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} aria-selected={on}

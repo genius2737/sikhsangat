@@ -5,6 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARM_SCREEN_GROUPS } from '../../src/harmonium/screenStrings.ts';
 import { SHELL_GROUPS } from '../../src/chrome/shellStrings.ts';
+import * as FAV from '../../src/favourites/translations.ts';
+import { S as FAV_EN } from '../../src/favourites/strings.ts';
+import { N as NITNEM_EN } from '../../src/favourites/nitnemStrings.ts';
 import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './translations.mjs';
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT } from '../../src/listen/words.ts';
 import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
@@ -50,6 +53,16 @@ const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'
 // New Punjabi and Hindi drafts written as screen tables (each is read through src/chrome/strings.ts): one row each.
 const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...SHELL_GROUPS];
 
+// Tables with one object of words for each language ({ key: words }): a line made by a function is shown with sample values.
+const said = (v) => (typeof v === 'function' ? v(...Array.from({ length: v.length }, (_, i) => 3 + i)) : v);
+function wordTable(where, en, pa, hi) {
+  return Object.keys(en).flatMap((k) => (en[k] && typeof en[k] === 'object' ? wordTable(where, en[k], pa[k], hi[k]) : [{ where, en: said(en[k]), pa: said(pa[k]), hi: said(hi[k]) }]));
+}
+const WORD_TABLES = [
+  ...wordTable('src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number)', FAV_EN, FAV.FAV_PA, FAV.FAV_HI),
+  ...wordTable('src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number)', NITNEM_EN, FAV.NITNEM_PA, FAV.NITNEM_HI),
+];
+
 const md =(s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 
 export function buildList() {
@@ -73,6 +86,7 @@ export function buildList() {
   out.push('| src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |');
   out.push('| src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Positive affirmations | ਸਕਾਰਾਤਮਕ ਕਥਨ | सकारात्मक कथन |');
   out.push('| src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |');
+  for (const r of WORD_TABLES) out.push(`| ${md(r.where)} (NEW DRAFT) | ${md(r.en)} | ${md(r.pa)} | ${md(r.hi)} |`);
   for (const g of DRAFT_GROUPS) for (const [en, v] of Object.entries(g.text)) out.push(`| ${md(g.where)} (NEW DRAFT) | ${md(en)} | ${md(v.pa)} | ${md(v.hi)} |`);
   out.push('');
   // The listening screens' table (src/listen/words.ts): every line is a new draft, written for a native reader to check.

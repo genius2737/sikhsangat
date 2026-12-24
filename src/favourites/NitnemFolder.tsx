@@ -10,7 +10,7 @@ import { getJson } from '@/library/api';
 import { parseTrack, toListenItem, type LibraryTrack } from '@/library/logic';
 import { readNitnemLeft } from './nitnemStore';
 import { addToNitnem, inNitnem, nitnemEntries, planPlay, removeFromNitnem, startAt, trackKey, type NitnemEntry } from './nitnem';
-import { N } from './nitnemStrings';
+import { useNitnemWords } from './useFavWords';
 
 // Nitnem folder with ragis: on only when its own switch and Favourites with folders are both on.
 export const useNitnemOn = () => { const { on } = useContent(); return on('nitnem_folder') && on('fav_folders'); };
@@ -18,6 +18,7 @@ export const useNitnemOn = () => { const { on } = useContent(); return on('nitne
 // "Add to Nitnem folder" for the recitation (a bani by one ragi) that is showing or playing. `track` is the Library track.
 export function NitnemAddButton({ track, navy }: { track: { id: string; title: string; artist?: string } | null; navy?: boolean }) {
   const enabled = useNitnemOn();
+  const N = useNitnemWords();
   const { state, updateFav } = useApp();
   const [said, setSaid] = useState('');
   if (!enabled || !track) return null;
@@ -51,6 +52,7 @@ async function resolve(entries: NitnemEntry[]): Promise<Map<string, LibraryTrack
 // "Play the whole Nitnem folder": the folder's order, in the one shared player, each recitation resuming where it was left.
 export function NitnemPlayAll() {
   const t = useTheme();
+  const N = useNitnemWords();
   const { state } = useApp();
   const { playList } = useListen();
   const off = useOffline();

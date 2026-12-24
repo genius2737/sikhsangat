@@ -15,6 +15,89 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Positive affirmations | ਸਕਾਰਾਤਮਕ ਕਥਨ | सकारात्मक कथन |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved | ਸੰਭਾਲੇ ਹੋਏ | सहेजे गए |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Save | ਸੰਭਾਲੋ | सहेजें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved | ਸੰਭਾਲਿਆ ਹੋਇਆ | सहेजा हुआ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved | ਸੰਭਾਲਿਆ ਗਿਆ | सहेजा गया |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Choose folders if you like. Each choice is kept at once, on this phone. | ਚਾਹੋ ਤਾਂ ਫੋਲਡਰ ਚੁਣੋ। ਹਰ ਚੋਣ ਉਸੇ ਵੇਲੇ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। | चाहें तो फ़ोल्डर चुनें। हर चुनाव तुरंत इसी फ़ोन में रखा जाता है। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Done | ਹੋ ਗਿਆ | हो गया |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | New folder | ਨਵਾਂ ਫੋਲਡਰ | नया फ़ोल्डर |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Folder name | ਫੋਲਡਰ ਦਾ ਨਾਮ | फ़ोल्डर का नाम |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Create | ਬਣਾਓ | बनाएँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Not in a folder | ਫੋਲਡਰ ਤੋਂ ਬਿਨਾਂ | फ़ोल्डर के बिना |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | All | ਸਾਰੇ | सभी |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | 3 items | 3 ਚੀਜ਼ਾਂ | 3 चीज़ें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Folders | ਫੋਲਡਰ | फ़ोल्डर |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Rename | ਨਾਮ ਬਦਲੋ | नाम बदलें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Rename folder | ਫੋਲਡਰ ਦਾ ਨਾਮ ਬਦਲੋ | फ़ोल्डर का नाम बदलें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Save | ਸੰਭਾਲੋ | सहेजें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Cancel | ਰੱਦ ਕਰੋ | रद्द करें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Delete folder | ਫੋਲਡਰ ਮਿਟਾਓ | फ़ोल्डर मिटाएँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Items in it stay saved. | ਇਸ ਦੀਆਂ ਚੀਜ਼ਾਂ ਸੰਭਾਲੀਆਂ ਰਹਿੰਦੀਆਂ ਹਨ। | इसकी चीज़ें सहेजी रहती हैं। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Folder "3" deleted. | ਫੋਲਡਰ "3" ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ। | फ़ोल्डर "3" मिटा दिया गया। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Removed from Saved. | ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਇਆ ਗਿਆ। | सहेजे गए में से हटाया गया। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Undo | ਵਾਪਸ ਲਿਆਓ | वापस लाएँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Remove from Saved | ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे गए में से हटाएँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Move to a folder | ਕਿਸੇ ਫੋਲਡਰ ਵਿੱਚ ਰੱਖੋ | किसी फ़ोल्डर में रखें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Move to | ਇੱਥੇ ਰੱਖੋ | यहाँ रखें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Moved to "3". | "3" ਵਿੱਚ ਰੱਖਿਆ ਗਿਆ। | "3" में रखा गया। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Search in this folder | ਇਸ ਫੋਲਡਰ ਵਿੱਚ ਖੋਜੋ | इस फ़ोल्डर में खोजें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Sort | ਤਰਤੀਬ | क्रम |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Newest | ਸਭ ਤੋਂ ਨਵੇਂ | सबसे नए |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Oldest | ਸਭ ਤੋਂ ਪੁਰਾਣੇ | सबसे पुराने |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Name | ਨਾਮ | नाम |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Kind | ਕਿਸਮ | प्रकार |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing saved yet. Tap the heart on a bani, story, shabad, news item, lesson or station to keep it here. | ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ। ਕਿਸੇ ਬਾਣੀ, ਸਾਖੀ, ਸ਼ਬਦ, ਖ਼ਬਰ, ਪਾਠ ਜਾਂ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਉੱਤੇ ਦਿਲ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਰੱਖਿਆ ਜਾਵੇਗਾ। | अभी कुछ नहीं सहेजा। किसी बाणी, साखी, शबद, समाचार, पाठ या रेडियो स्टेशन पर दिल दबाएँ, वह यहाँ रखा जाएगा। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | This folder is empty. Open an item and tap the heart to add it here, or move one in. | ਇਹ ਫੋਲਡਰ ਖ਼ਾਲੀ ਹੈ। ਕੋਈ ਚੀਜ਼ ਖੋਲ੍ਹ ਕੇ ਦਿਲ ਦਬਾਓ, ਜਾਂ ਕੋਈ ਚੀਜ਼ ਇੱਥੇ ਰੱਖੋ। | यह फ़ोल्डर खाली है। कोई चीज़ खोलकर दिल दबाएँ, या कोई चीज़ यहाँ रखें। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing matches your search. | ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੁਝ ਨਹੀਂ ਮਿਲਦਾ। | आपकी खोज से कुछ नहीं मिलता। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Offline: your saved items are kept on this phone, and items open when they are on the phone. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ: ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਨ, ਅਤੇ ਜੋ ਫ਼ੋਨ ਵਿੱਚ ਹੈ ਉਹ ਖੁੱਲ੍ਹਦਾ ਹੈ। | इंटरनेट नहीं: आपकी सहेजी चीज़ें इस फ़ोन में हैं, और जो फ़ोन में है वह खुलता है। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Export | ਬਾਹਰ ਭੇਜੋ | बाहर भेजें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Import | ਅੰਦਰ ਲਿਆਓ | अंदर लाएँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Export Saved | ਸੰਭਾਲੇ ਹੋਏ ਬਾਹਰ ਭੇਜੋ | सहेजे गए बाहर भेजें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | A plain text file of your folders and items. Keep it or share it. | ਤੁਹਾਡੇ ਫੋਲਡਰਾਂ ਅਤੇ ਚੀਜ਼ਾਂ ਦੀ ਸਾਦੀ ਲਿਖਤ ਫ਼ਾਈਲ। ਰੱਖੋ ਜਾਂ ਸਾਂਝੀ ਕਰੋ। | आपके फ़ोल्डरों और चीज़ों की सादी टेक्स्ट फ़ाइल। रखें या साझा करें। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Import Saved | ਸੰਭਾਲੇ ਹੋਏ ਅੰਦਰ ਲਿਆਓ | सहेजे गए अंदर लाएँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Paste an exported file here. Items are added; nothing you have is removed. | ਬਾਹਰ ਭੇਜੀ ਫ਼ਾਈਲ ਦੀ ਲਿਖਤ ਇੱਥੇ ਪਾਓ। ਚੀਜ਼ਾਂ ਜੁੜਦੀਆਂ ਹਨ; ਤੁਹਾਡਾ ਕੁਝ ਨਹੀਂ ਹਟਦਾ। | बाहर भेजी फ़ाइल का टेक्स्ट यहाँ डालें। चीज़ें जुड़ती हैं; आपका कुछ नहीं हटता। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Exported text | ਬਾਹਰ ਭੇਜੀ ਲਿਖਤ | बाहर भेजा टेक्स्ट |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Added 3 items and 4 folders. | 3 ਚੀਜ਼ਾਂ ਅਤੇ 4 ਫੋਲਡਰ ਜੋੜੇ ਗਏ। | 3 चीज़ें और 4 फ़ोल्डर जोड़े गए। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That does not look like an export of Saved. | ਇਹ ਸੰਭਾਲੇ ਹੋਏ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ ਲੱਗਦੀ। | यह सहेजे गए की फ़ाइल नहीं लगती। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That text is too long. | ਇਹ ਲਿਖਤ ਬਹੁਤ ਲੰਮੀ ਹੈ। | यह टेक्स्ट बहुत लंबा है। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Type a name. | ਇੱਕ ਨਾਮ ਲਿਖੋ। | एक नाम लिखें। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That name is too long. | ਇਹ ਨਾਮ ਬਹੁਤ ਲੰਮਾ ਹੈ। | यह नाम बहुत लंबा है। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | A folder with that name is already here. | ਇਸ ਨਾਮ ਦਾ ਫੋਲਡਰ ਪਹਿਲਾਂ ਹੀ ਹੈ। | इस नाम का फ़ोल्डर पहले से है। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | You have the most folders allowed. | ਤੁਹਾਡੇ ਕੋਲ ਵੱਧ ਤੋਂ ਵੱਧ ਫੋਲਡਰ ਹੋ ਗਏ ਹਨ। | आपके पास अधिकतम फ़ोल्डर हो गए हैं। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nitnem | ਨਿਤਨੇਮ | नितनेम |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Hukamnama | ਹੁਕਮਨਾਮਾ | हुकमनामा |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Guru Granth Sahib | ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ | गुरु ग्रंथ साहिब |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Stories | ਸਾਖੀਆਂ | साखियाँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Baby names | ਬੱਚਿਆਂ ਦੇ ਨਾਮ | बच्चों के नाम |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Granths and Banis | ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ | ग्रंथ और बाणियाँ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Shabads | ਸ਼ਬਦ | शबद |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Tracks | ਟਰੈਕ | ट्रैक |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | News | ਖ਼ਬਰਾਂ | समाचार |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Lessons | ਪਾਠ | पाठ |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Radio | ਰੇਡੀਓ | रेडियो |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Videos | ਵੀਡੀਓ | वीडियो |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Pothi | ਪੋਥੀ | पोथी |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Gutkas | ਗੁਟਕੇ | गुटके |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Other | ਹੋਰ | अन्य |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Add to my Nitnem recordings | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ | मेरी नितनेम रिकॉर्डिंग में जोड़ें |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | In my Nitnem recordings | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ | मेरी नितनेम रिकॉर्डिंग में |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Add to my Nitnem recordings: 3, 4 | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ: 3, 4 | मेरी नितनेम रिकॉर्डिंग में जोड़ें: 3, 4 |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | In my Nitnem recordings, tap to remove: 3, 4 | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਹੈ, ਹਟਾਉਣ ਲਈ ਦਬਾਓ: 3, 4 | मेरी नितनेम रिकॉर्डिंग में है, हटाने के लिए दबाएँ: 3, 4 |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Added to my Nitnem recordings. | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜਿਆ ਗਿਆ। | मेरी नितनेम रिकॉर्डिंग में जोड़ा गया। |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Taken out of my Nitnem recordings. It stays in Saved. | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚੋਂ ਹਟਾਇਆ ਗਿਆ। ਇਹ ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ। | मेरी नितनेम रिकॉर्डिंग में से हटाया गया। यह सहेजे गए में रहता है। |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Ragi: 3 | ਰਾਗੀ: 3 | रागी: 3 |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Ragi not named | ਰਾਗੀ ਦਾ ਨਾਮ ਨਹੀਂ ਦਿੱਤਾ | रागी का नाम नहीं दिया |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Play all my Nitnem recordings | ਮੇਰੀਆਂ ਸਾਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਚਲਾਓ | मेरी सारी नितनेम रिकॉर्डिंग चलाएँ |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Starting my Nitnem recordings... | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਸ਼ੁਰੂ ਹੋ ਰਹੀਆਂ ਹਨ... | मेरी नितनेम रिकॉर्डिंग शुरू हो रही हैं... |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | No recitations yet. Open a bani, choose a ragi, and tap Add to my Nitnem recordings. | ਅਜੇ ਕੋਈ ਪਾਠ ਨਹੀਂ। ਕੋਈ ਬਾਣੀ ਖੋਲ੍ਹੋ, ਰਾਗੀ ਚੁਣੋ, ਅਤੇ ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ ਦਬਾਓ। | अभी कोई पाठ नहीं। कोई बाणी खोलें, रागी चुनें, और मेरी नितनेम रिकॉर्डिंग में जोड़ें दबाएँ। |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Move up: 3 | ਉੱਪਰ ਕਰੋ: 3 | ऊपर करें: 3 |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Move down: 3 | ਹੇਠਾਂ ਕਰੋ: 3 | नीचे करें: 3 |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | 3 of 4 | 4 ਵਿੱਚੋਂ 3 | 4 में से 3 |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | 3 recitations are not available now and were skipped. | 3 ਪਾਠ ਇਸ ਵੇਲੇ ਨਹੀਂ ਮਿਲੇ ਅਤੇ ਛੱਡ ਦਿੱਤੇ ਗਏ। | 3 पाठ इस समय नहीं मिले और छोड़ दिए गए। |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | None of these recitations can be played now. They need the internet. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਪਾਠ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਸਕਦਾ। ਇਨ੍ਹਾਂ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। | इनमें से कोई पाठ इस समय नहीं चल सकता। इनके लिए इंटरनेट चाहिए। |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | The first 3 recitations play. Take some out to hear the rest. | ਪਹਿਲੇ 3 ਪਾਠ ਚੱਲਦੇ ਹਨ। ਬਾਕੀ ਸੁਣਨ ਲਈ ਕੁਝ ਹਟਾਓ। | पहले 3 पाठ चलते हैं। बाकी सुनने के लिए कुछ हटाएँ। |
+| src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number) (NEW DRAFT) | Resumes where you left off | ਜਿੱਥੇ ਛੱਡਿਆ ਸੀ ਉੱਥੋਂ ਚੱਲਦਾ ਹੈ | जहाँ छोड़ा था वहीं से चलता है |
 | app/harmonium/glossary.tsx (Words) (NEW DRAFT) | Words in plain English | ਸਾਦੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਸ਼ਬਦ | सादी अंग्रेज़ी में शब्द |
 | app/harmonium/glossary.tsx (Words) (NEW DRAFT) | Every music word used in Start here, in the order you meet it. | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਵਰਤਿਆ ਹਰ ਸੰਗੀਤ ਦਾ ਸ਼ਬਦ, ਉਸੇ ਤਰਤੀਬ ਵਿੱਚ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਉਸ ਨੂੰ ਮਿਲਦੇ ਹੋ। | यहाँ से शुरू करें में आया हर संगीत का शब्द, उसी क्रम में जिसमें आप उससे मिलते हैं। |
 | app/harmonium/glossary.tsx (Words) (NEW DRAFT) | The seven notes | ਸੱਤ ਸੁਰ | सात सुर |
@@ -411,6 +494,93 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {label} minute | {label}: ਮਿੰਟ | {label}: मिनट |
 | src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {name}, later | {name}, ਅੱਗੇ | {name}, आगे |
 | src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {name}, earlier | {name}, ਪਿੱਛੇ | {name}, पीछे |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Next up, {when} | ਅੱਗੇ, {when} | आगे, {when} |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Yesterday | ਬੀਤਿਆ ਕੱਲ੍ਹ | बीता कल |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | in {n} days | {n} ਦਿਨਾਂ ਵਿੱਚ | {n} दिनों में |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | {n} days ago | {n} ਦਿਨ ਪਹਿਲਾਂ | {n} दिन पहले |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Date to be verified | ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ | तारीख़ की पुष्टि बाकी |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Starter date, not yet verified. Please check it with your Gurdwara. | ਮੁੱਢਲੀ ਤਾਰੀਖ਼, ਅਜੇ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ। ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪਤਾ ਕਰੋ। | शुरुआती तारीख़, अभी पुष्टि नहीं हुई। अपने गुरुद्वारे से पूछ लें। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Now playing | ਹੁਣ ਚੱਲ ਰਿਹਾ | अभी चल रहा |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Continue listening | ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ | सुनना जारी रखें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | From {time} | {time} ਤੋਂ | {time} से |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | From {time} of {length} | {length} ਵਿੱਚੋਂ {time} ਤੋਂ | {length} में से {time} से |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | {n} min read | ਪੜ੍ਹਨ ਲਈ {n} ਮਿੰਟ | पढ़ने में {n} मिनट |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Learn Gurmukhi | ਗੁਰਮੁਖੀ ਸਿੱਖੋ | गुरमुखी सीखें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Learn Punjabi | ਪੰਜਾਬੀ ਸਿੱਖੋ | पंजाबी सीखें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Nanakshahi {date} (Bikrami: {bikrami}) | ਨਾਨਕਸ਼ਾਹੀ {date} (ਬਿਕ੍ਰਮੀ: {bikrami}) | नानकशाही {date} (बिक्रमी: {bikrami}) |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Loading | ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | खुल रहा है |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Open to read it | ਪੜ੍ਹਨ ਲਈ ਖੋਲ੍ਹੋ | पढ़ने के लिए खोलें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Morning | ਸਵੇਰ | सुबह |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Evening | ਸ਼ਾਮ | शाम |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Night | ਰਾਤ | रात |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Morning Banis | ਸਵੇਰ ਦੀਆਂ ਬਾਣੀਆਂ | सुबह की बाणियाँ |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Read today: {count} of {total} | ਅੱਜ ਪੜ੍ਹੀਆਂ: {total} ਵਿੱਚੋਂ {count} | आज पढ़ीं: {total} में से {count} |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Continue | ਜਾਰੀ ਰੱਖੋ | जारी रखें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Read | ਪੜ੍ਹੋ | पढ़ें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | My Nitnem recordings | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ | मेरी नितनेम रिकॉर्डिंग |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Start meditating | ਸਿਮਰਨ ਸ਼ੁਰੂ ਕਰੋ | सिमरन शुरू करें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Continue meditating | ਸਿਮਰਨ ਜਾਰੀ ਰੱਖੋ | सिमरन जारी रखें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Pause | ਰੋਕੋ | रोकें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Punjabi translation | ਪੰਜਾਬੀ ਅਰਥ | पंजाबी अर्थ |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Hindi translation | ਹਿੰਦੀ ਅਰਥ | हिंदी अर्थ |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Remind me at {time} | ਮੈਨੂੰ {time} ਵਜੇ ਯਾਦ ਕਰਾਓ | मुझे {time} बजे याद दिलाएँ |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Daily Nitnem reminder | ਰੋਜ਼ਾਨਾ ਨਿਤਨੇਮ ਦੀ ਯਾਦ | रोज़ाना नितनेम की याद |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Nitnem reminder | ਨਿਤਨੇਮ ਦੀ ਯਾਦ | नितनेम की याद |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Use the in-app keyboard on every text box | ਹਰ ਲਿਖਣ ਵਾਲੇ ਡੱਬੇ ਵਿੱਚ ਐਪ ਦਾ ਕੀਬੋਰਡ ਵਰਤੋ | हर टेक्स्ट बॉक्स में ऐप का कीबोर्ड इस्तेमाल करें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard. | ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ ਕੁੰਜੀਆਂ, ਫ਼ੋਨੈਟਿਕ ਟਾਈਪਿੰਗ ਸਮੇਤ (ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਗੁਰਮੁਖੀ ਜਾਂ ਦੇਵਨਾਗਰੀ ਬਣ ਜਾਂਦੇ ਹਨ)। ਬੰਦ ਹੋਣ ਤੇ ਫ਼ੋਨ ਦਾ ਆਪਣਾ ਕੀਬੋਰਡ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਕਿਸੇ ਵੀ ਡੱਬੇ ਵਿੱਚ ਗਲੋਬ ਦਬਾ ਕੇ ਐਪ ਦਾ ਕੀਬੋਰਡ ਖੁੱਲ੍ਹਦਾ ਹੈ। | अंग्रेज़ी, हिंदी और पंजाबी कुंजियाँ, फ़ोनेटिक टाइपिंग के साथ (अंग्रेज़ी अक्षर गुरमुखी या देवनागरी बन जाते हैं)। बंद होने पर फ़ोन का अपना कीबोर्ड चलता है, और किसी भी बॉक्स में ग्लोब दबाने पर ऐप का कीबोर्ड खुलता है। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Off. Nothing is shown until you switch it on here. | ਬੰਦ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇੱਥੇ ਚਾਲੂ ਨਹੀਂ ਕਰਦੇ, ਕੁਝ ਨਹੀਂ ਦਿਸੇਗਾ। | बंद। जब तक आप यहाँ चालू न करें, कुछ नहीं दिखेगा। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Paused, so nothing is shown. | ਰੋਕਿਆ ਹੋਇਆ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਦਿਸਦਾ। | रोका हुआ है, इसलिए कुछ नहीं दिखता। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | On, but the list has no lines, so nothing is shown. | ਚਾਲੂ ਹੈ, ਪਰ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਦਿਸਦਾ। | चालू है, पर सूची खाली है, इसलिए कुछ नहीं दिखता। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | On, but switched off for this screen. | ਚਾਲੂ ਹੈ, ਪਰ ਇਸ ਸਕਰੀਨ ਲਈ ਬੰਦ ਕੀਤਾ ਹੋਇਆ ਹੈ। | चालू है, पर इस स्क्रीन के लिए बंद किया हुआ है। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | On. Faint words show behind screens, not over Gurbani. | ਚਾਲੂ। ਸਕਰੀਨਾਂ ਦੇ ਪਿੱਛੇ ਹਲਕੇ ਸ਼ਬਦ ਦਿਸਦੇ ਹਨ, ਗੁਰਬਾਣੀ ਉੱਤੇ ਨਹੀਂ। | चालू। स्क्रीन के पीछे हल्के शब्द दिखते हैं, गुरबाणी के ऊपर नहीं। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | A calm voice reads your lines quietly. Start, voice, volume and Run all day. | ਇੱਕ ਸ਼ਾਂਤ ਆਵਾਜ਼ ਤੁਹਾਡੀਆਂ ਸਤਰਾਂ ਹੌਲੀ ਪੜ੍ਹਦੀ ਹੈ। ਸ਼ੁਰੂ, ਆਵਾਜ਼, ਅਤੇ ਸਾਰਾ ਦਿਨ ਚਲਾਓ। | एक शांत आवाज़ आपकी पंक्तियाँ धीरे पढ़ती है। शुरू, आवाज़, और पूरा दिन चलाएँ। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Custom goal: {n} (change it on the Simran tab) | ਆਪਣਾ ਟੀਚਾ: {n} (ਸਿਮਰਨ ਟੈਬ ਤੇ ਬਦਲੋ) | अपना लक्ष्य: {n} (सिमरन टैब पर बदलें) |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors. | ਗੁਰਬਾਣੀ ਪਾਠ BaniDB ਤੋਂ। ਗੁਰਦੁਆਰਿਆਂ ਦੀ ਜਾਣਕਾਰੀ © OpenStreetMap ਯੋਗਦਾਨੀ। | गुरबाणी पाठ BaniDB से। गुरुद्वारों की जानकारी © OpenStreetMap योगदानकर्ता। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Timings | ਸਮਾਂ | समय |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Langar served | ਲੰਗਰ ਵਰਤਾਇਆ ਜਾਂਦਾ ਹੈ | लंगर बरताया जाता है |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Timings from OpenStreetMap. Please check with the Gurdwara. | ਸਮਾਂ OpenStreetMap ਤੋਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ ਤੋਂ ਪੁੱਛ ਲਓ। | समय OpenStreetMap से है। कृपया गुरुद्वारा साहिब से पूछ लें। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Phone | ਫ਼ੋਨ | फ़ोन |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Website | ਵੈੱਬਸਾਈਟ | वेबसाइट |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Details come from OpenStreetMap. | ਜਾਣਕਾਰੀ OpenStreetMap ਤੋਂ ਹੈ। | जानकारी OpenStreetMap से है। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Address | ਪਤਾ | पता |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Map | ਨਕਸ਼ਾ | नक्शा |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Directions | ਰਸਤਾ | रास्ता |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Share | ਸਾਂਝਾ ਕਰੋ | शेयर करें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Contact | ਸੰਪਰਕ | संपर्क |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Hide contact | ਸੰਪਰਕ ਲੁਕਾਓ | संपर्क छिपाएँ |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Use today's Hukamnama letter | ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਦਾ ਅੱਖਰ ਲਓ | आज के हुकमनामे का अक्षर लें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Looking up today's Hukamnama… | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਲੱਭ ਰਹੇ ਹਾਂ… | आज का हुकमनामा ढूँढ रहे हैं… |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | No letter found in today's Hukamnama. | ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚ ਕੋਈ ਅੱਖਰ ਨਹੀਂ ਮਿਲਿਆ। | आज के हुकमनामे में कोई अक्षर नहीं मिला। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Today's Hukamnama begins with the letter {letter}: | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅੱਖਰ {letter} ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ: | आज का हुकमनामा अक्षर {letter} से शुरू होता है: |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | The Hukamnama of {date} begins with the letter {letter}: | {date} ਦਾ ਹੁਕਮਨਾਮਾ ਅੱਖਰ {letter} ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ: | {date} का हुकमनामा अक्षर {letter} से शुरू होता है: |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Ang {n} | ਅੰਗ {n} | अंग {n} |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Today's Hukamnama could not be loaded. Check the internet and try again. | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आज का हुकमनामा नहीं खुल सका। इंटरनेट देखें और फिर से कोशिश करें। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | No names starting with {letter} in the list yet. | ਸੂਚੀ ਵਿੱਚ ਅਜੇ {letter} ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲਾ ਕੋਈ ਨਾਮ ਨਹੀਂ। | सूची में अभी {letter} से शुरू होने वाला कोई नाम नहीं। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Copy number | ਨੰਬਰ ਕਾਪੀ ਕਰੋ | नंबर कॉपी करें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Number copied | ਨੰਬਰ ਕਾਪੀ ਹੋ ਗਿਆ | नंबर कॉपी हो गया |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Could not copy. Select the number to copy it. | ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਨੰਬਰ ਚੁਣ ਕੇ ਕਾਪੀ ਕਰੋ। | कॉपी नहीं हो सका। नंबर चुनकर कॉपी करें। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Today is the Sangrand of {name} | ਅੱਜ {name} ਦੀ ਸੰਗਰਾਂਦ ਹੈ | आज {name} की संगरांद है |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Sangrand of {name} | {name} ਦੀ ਸੰਗਰਾਂਦ | {name} की संगरांद |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | The month's pauri of Barah Maha Majh. {dates} | ਬਾਰਹ ਮਾਹਾ ਮਾਂਝ ਦੀ ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। {dates} | बारह माहा माझ की इस महीने की पउड़ी। {dates} |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Nanakshahi: {a}. Bikrami: {b}. | ਨਾਨਕਸ਼ਾਹੀ: {a}। ਬਿਕ੍ਰਮੀ: {b}। | नानकशाही: {a}। बिक्रमी: {b}। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | {month} (Nanakshahi) | {month} (ਨਾਨਕਸ਼ਾਹੀ) | {month} (नानकशाही) |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | {month} (Bikrami) | {month} (ਬਿਕ੍ਰਮੀ) | {month} (बिक्रमी) |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | {month} (lunar month) | {month} (ਚੰਦਰ ਮਹੀਨਾ) | {month} (चंद्र मास) |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Loading… | ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ… | खुल रहा है… |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Verse copied | ਪੰਗਤੀ ਕਾਪੀ ਹੋ ਗਈ | पंक्ति कॉपी हो गई |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Gurmukhi | ਗੁਰਮੁਖੀ | गुरमुखी |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Hindi meaning | ਹਿੰਦੀ ਅਰਥ | हिंदी अर्थ |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Devanagari | ਦੇਵਨਾਗਰੀ | देवनागरी |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Hindi script | ਹਿੰਦੀ ਲਿਪੀ | हिंदी लिपि |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Speed: {value} | ਰਫ਼ਤਾਰ: {value} | गति: {value} |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Find | ਲੱਭੋ | खोजें |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Gurpurabs | ਗੁਰਪੁਰਬ | गुरपुरब |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Dates from the Calendar. Tap one to open that day. | ਤਾਰੀਖਾਂ ਕੈਲੰਡਰ ਤੋਂ ਹਨ। ਉਹ ਦਿਨ ਖੋਲ੍ਹਣ ਲਈ ਕਿਸੇ ਇੱਕ ਨੂੰ ਛੂਹੋ। | तारीखें कैलेंडर से हैं। वह दिन खोलने के लिए किसी एक को छुएँ। |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Last in the calendar: {date} | ਕੈਲੰਡਰ ਵਿੱਚ ਆਖ਼ਰੀ: {date} | कैलेंडर में आख़िरी: {date} |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Historical Gurdwaras | ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ | ऐतिहासिक गुरुद्वारे |
+| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Black keys here: {names} | ਇੱਥੇ ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ: {names} | यहाँ काली कुंजियाँ: {names} |
 
 ## Listening screens: drafts for a native reader (507)
 
@@ -1441,168 +1611,12 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/history.tsx | Sikh terms and meanings | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ | सिख शब्दावली और अर्थ |
 | app/history.tsx | Searchable, in three languages | ਖੋਜਣਯੋਗ, ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ | खोजने योग्य, तीन भाषाओं में |
 
-## Drafts for the daily screens (156): written 24 Dec 2026, NOT read by a native speaker
+## Drafts for the daily screens (0): written 24 Dec 2026, NOT read by a native speaker
 
 Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are in the table of src/chrome/strings.ts (shown when `feat_chrome_i18n` is on and the app language is Punjabi or Hindi) and (below) for the reader to correct; a CSV copy, docs/NATIVE-CHECK-DAILY.csv, is only on the machine that made it, because *.csv is git-ignored; the Hukamnama button labels are in `TEXT` of src/dailyhukamnama/logic.ts. Event titles, Gurdwara names, people's names and all Gurbani stay as they are. The Latin names Guru Arjan Dev Ji and Barah Maha Majh are kept on purpose.
 
 | Screen | English | Punjabi draft | Hindi draft |
 |---|---|---|---|
-| Calendar (app/calendar.tsx, src/calendar) | Gurpurab | ਗੁਰਪੁਰਬ | गुरपुरब |
-| Calendar (app/calendar.tsx, src/calendar) | Historical | ਇਤਿਹਾਸਕ | ऐतिहासिक |
-| Calendar (app/calendar.tsx, src/calendar) | Shaheedi | ਸ਼ਹੀਦੀ | शहीदी |
-| Calendar (app/calendar.tsx, src/calendar) | Bhagat | ਭਗਤ | भगत |
-| Calendar (app/calendar.tsx, src/calendar) | Sangrand | ਸੰਗਰਾਂਦ | संगरांद |
-| Calendar (app/calendar.tsx, src/calendar) | Puranmashi | ਪੂਰਨਮਾਸ਼ੀ | पूरनमाशी |
-| Calendar (app/calendar.tsx, src/calendar) | Masya | ਮੱਸਿਆ | मस्सिया |
-| Calendar (app/calendar.tsx, src/calendar) | Panchami | ਪੰਚਮੀ | पंचमी |
-| Calendar (app/calendar.tsx, src/calendar) | Other | ਹੋਰ | अन्य |
-| Calendar (app/calendar.tsx, src/calendar) | Show events of type | ਕਿਸਮ ਅਨੁਸਾਰ ਦਿਹਾੜੇ ਦਿਖਾਓ | प्रकार के अनुसार दिवस दिखाएँ |
-| Calendar (app/calendar.tsx, src/calendar) | {label} events | {label} ਦਿਹਾੜੇ | {label} दिवस |
-| Calendar (app/calendar.tsx, src/calendar) | Previous month | ਪਿਛਲਾ ਮਹੀਨਾ | पिछला महीना |
-| Calendar (app/calendar.tsx, src/calendar) | Next month | ਅਗਲਾ ਮਹੀਨਾ | अगला महीना |
-| Calendar (app/calendar.tsx, src/calendar) | Nanakshahi: {date} | ਨਾਨਕਸ਼ਾਹੀ: {date} | नानकशाही: {date} |
-| Calendar (app/calendar.tsx, src/calendar) | Today: {date} | ਅੱਜ: {date} | आज: {date} |
-| Calendar (app/calendar.tsx, src/calendar) | Sun | ਐਤ | रवि |
-| Calendar (app/calendar.tsx, src/calendar) | Mon | ਸੋਮ | सोम |
-| Calendar (app/calendar.tsx, src/calendar) | Tue | ਮੰਗਲ | मंगल |
-| Calendar (app/calendar.tsx, src/calendar) | Wed | ਬੁੱਧ | बुध |
-| Calendar (app/calendar.tsx, src/calendar) | Thu | ਵੀਰ | गुरु |
-| Calendar (app/calendar.tsx, src/calendar) | Fri | ਸ਼ੁੱਕਰ | शुक्र |
-| Calendar (app/calendar.tsx, src/calendar) | Sat | ਸ਼ਨੀ | शनि |
-| Calendar (app/calendar.tsx, src/calendar) | Sunday | ਐਤਵਾਰ | रविवार |
-| Calendar (app/calendar.tsx, src/calendar) | Monday | ਸੋਮਵਾਰ | सोमवार |
-| Calendar (app/calendar.tsx, src/calendar) | Tuesday | ਮੰਗਲਵਾਰ | मंगलवार |
-| Calendar (app/calendar.tsx, src/calendar) | Wednesday | ਬੁੱਧਵਾਰ | बुधवार |
-| Calendar (app/calendar.tsx, src/calendar) | Thursday | ਵੀਰਵਾਰ | गुरुवार |
-| Calendar (app/calendar.tsx, src/calendar) | Friday | ਸ਼ੁੱਕਰਵਾਰ | शुक्रवार |
-| Calendar (app/calendar.tsx, src/calendar) | Saturday | ਸ਼ਨਿੱਚਰਵਾਰ | शनिवार |
-| Calendar (app/calendar.tsx, src/calendar) | No events | ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ | कोई दिवस नहीं |
-| Calendar (app/calendar.tsx, src/calendar) | Clear | ਹਟਾਓ | हटाएँ |
-| Calendar (app/calendar.tsx, src/calendar) | Events in {month} | {month} ਦੇ ਦਿਹਾੜੇ | {month} के दिवस |
-| Calendar (app/calendar.tsx, src/calendar) | No events this month. | ਇਸ ਮਹੀਨੇ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | इस महीने कोई दिवस नहीं। |
-| Calendar (app/calendar.tsx, src/calendar) | No events of this type this month. | ਇਸ ਮਹੀਨੇ ਇਸ ਕਿਸਮ ਦਾ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | इस महीने इस प्रकार का कोई दिवस नहीं। |
-| Calendar (app/calendar.tsx, src/calendar) | Next {n} | ਅਗਲੇ {n} | अगले {n} |
-| Calendar (app/calendar.tsx, src/calendar) | No upcoming events. | ਅੱਗੇ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | आगे कोई दिवस नहीं। |
-| Calendar (app/calendar.tsx, src/calendar) | No upcoming events of this type. | ਅੱਗੇ ਇਸ ਕਿਸਮ ਦਾ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ। | आगे इस प्रकार का कोई दिवस नहीं। |
-| Calendar (app/calendar.tsx, src/calendar) | Dates are the day in India. Main calendar: Nanakshahi (2003), with the Bikrami date given beside it. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. | ਤਾਰੀਖ਼ਾਂ ਭਾਰਤ ਦੇ ਦਿਨ ਅਨੁਸਾਰ ਹਨ। ਮੁੱਖ ਕੈਲੰਡਰ: ਨਾਨਕਸ਼ਾਹੀ (2003), ਨਾਲ ਬਿਕ੍ਰਮੀ ਤਾਰੀਖ਼ ਵੀ ਦਿੱਤੀ ਗਈ ਹੈ। ਗੁਰਪੁਰਬ 2003 ਦੇ ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ ਅਨੁਸਾਰ ਹਨ; ਪੂਰਨਮਾਸ਼ੀ, ਮੱਸਿਆ, ਪੰਚਮੀ ਅਤੇ ਹੋਰ ਚੰਦਰ ਦਿਨ ਐਪ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਗਿਣਦੀ ਹੈ। ਜਿੱਥੇ ਕੈਲੰਡਰ ਵੱਖਰੇ ਹਨ, ਉੱਥੇ ਦਿਹਾੜਾ ਇਹ ਦੱਸਦਾ ਹੈ ਅਤੇ ਦੂਜੀ ਤਾਰੀਖ਼ ਦਿੰਦਾ ਹੈ: ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਨੇੜਲੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛ ਲਓ। | तारीख़ें भारत के दिन के अनुसार हैं। मुख्य कैलेंडर: नानकशाही (2003), साथ में बिक्रमी तारीख़ भी दी गई है। गुरपुरब 2003 के नानकशाही कैलेंडर के अनुसार हैं; पूरनमाशी, मस्सिया, पंचमी और अन्य चंद्र दिन ऐप सूरज और चाँद से गिनता है। जहाँ कैलेंडर अलग हैं, वहाँ दिवस यह बताता है और दूसरी तारीख़ देता है: कृपया अपने स्थानीय गुरुद्वारे से पूछ लें। |
-| Calendar (app/calendar.tsx, src/calendar) | The switch reminds you at 8 AM the day before. | ਸਵਿੱਚ ਤੁਹਾਨੂੰ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਸਵੇਰੇ 8 ਵਜੇ ਯਾਦ ਕਰਾਉਂਦਾ ਹੈ। | स्विच आपको एक दिन पहले सुबह 8 बजे याद दिलाता है। |
-| Calendar (app/calendar.tsx, src/calendar) | Calendar not stated | ਕੈਲੰਡਰ ਨਹੀਂ ਦੱਸਿਆ ਗਿਆ | कैलेंडर नहीं बताया गया |
-| Calendar (app/calendar.tsx, src/calendar) | Nanakshahi (2003) | ਨਾਨਕਸ਼ਾਹੀ (2003) | नानकशाही (2003) |
-| Calendar (app/calendar.tsx, src/calendar) | Bikrami solar calendar | ਬਿਕ੍ਰਮੀ ਸੂਰਜੀ ਕੈਲੰਡਰ | बिक्रमी सौर कैलेंडर |
-| Calendar (app/calendar.tsx, src/calendar) | Bikrami lunar calendar | ਬਿਕ੍ਰਮੀ ਚੰਦਰ ਕੈਲੰਡਰ | बिक्रमी चंद्र कैलेंडर |
-| Calendar (app/calendar.tsx, src/calendar) | Historical date (common calendar) | ਇਤਿਹਾਸਕ ਤਾਰੀਖ਼ (ਆਮ ਕੈਲੰਡਰ) | ऐतिहासिक तारीख़ (सामान्य कैलेंडर) |
-| Calendar (app/calendar.tsx, src/calendar) | {main}. Bikrami (SGPC): {date} | {main}। ਬਿਕ੍ਰਮੀ (SGPC): {date} | {main}। बिक्रमी (SGPC): {date} |
-| Calendar (app/calendar.tsx, src/calendar) | Every year | ਹਰ ਸਾਲ | हर साल |
-| Calendar (app/calendar.tsx, src/calendar) | {year} only | ਸਿਰਫ਼ {year} | केवल {year} |
-| Calendar (app/calendar.tsx, src/calendar) | Day to be confirmed with your Gurdwara | ਦਿਨ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੱਕਾ ਕਰੋ | दिन अपने गुरुद्वारे से पक्का करें |
-| Calendar (app/calendar.tsx, src/calendar) | Calendars may give a different day for this; the note below says why. Please ask your Gurdwara or a granthi which day your sangat keeps. | ਵੱਖ-ਵੱਖ ਕੈਲੰਡਰ ਇਸ ਲਈ ਵੱਖਰਾ ਦਿਨ ਦੇ ਸਕਦੇ ਹਨ; ਹੇਠਲਾ ਨੋਟ ਕਾਰਨ ਦੱਸਦਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਜਾਂ ਗ੍ਰੰਥੀ ਤੋਂ ਪੁੱਛੋ ਕਿ ਤੁਹਾਡੀ ਸੰਗਤ ਕਿਹੜਾ ਦਿਨ ਮਨਾਉਂਦੀ ਹੈ। | अलग-अलग कैलेंडर इसके लिए अलग दिन दे सकते हैं; नीचे का नोट कारण बताता है। कृपया अपने गुरुद्वारे या ग्रंथी से पूछें कि आपकी संगत कौन-सा दिन मनाती है। |
-| Calendar (app/calendar.tsx, src/calendar) | The reminder could not be set. Please try again. | ਯਾਦ-ਦਹਾਨੀ ਲਗਾਈ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | अनुस्मारक नहीं लग सका। कृपया फिर से कोशिश करें। |
-| Calendar (app/calendar.tsx, src/calendar) | It is too late for a reminder: there is no 8 AM the day before left for this date. | ਯਾਦ-ਦਹਾਨੀ ਲਈ ਦੇਰ ਹੋ ਗਈ ਹੈ: ਇਸ ਤਾਰੀਖ਼ ਤੋਂ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਦੇ ਸਵੇਰ 8 ਵਜੇ ਲੰਘ ਚੁੱਕੇ ਹਨ। | अनुस्मारक के लिए देर हो गई है: इस तारीख़ से एक दिन पहले के सुबह 8 बजे बीत चुके हैं। |
-| Calendar (app/calendar.tsx, src/calendar) | Remind me the day before {title}, at {hour} AM | {title} ਤੋਂ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ, ਸਵੇਰੇ {hour} ਵਜੇ ਯਾਦ ਕਰਾਓ | {title} से एक दिन पहले, सुबह {hour} बजे याद दिलाएँ |
-| Calendar (app/calendar.tsx, src/calendar) | Close | ਬੰਦ ਕਰੋ | बंद करें |
-| Calendar (app/calendar.tsx, src/calendar) | This date has passed | ਇਹ ਤਾਰੀਖ਼ ਲੰਘ ਗਈ ਹੈ | यह तारीख़ बीत चुकी है |
-| Calendar (app/calendar.tsx, src/calendar) | No note added yet. | ਅਜੇ ਕੋਈ ਨੋਟ ਨਹੀਂ ਜੋੜਿਆ ਗਿਆ। | अभी कोई नोट नहीं जोड़ा गया। |
-| Calendar (app/calendar.tsx, src/calendar) | Remind me | ਯਾਦ ਕਰਾਓ | याद दिलाएँ |
-| Calendar (app/calendar.tsx, src/calendar) | The day before, at {hour} AM | ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ, ਸਵੇਰੇ {hour} ਵਜੇ | एक दिन पहले, सुबह {hour} बजे |
-| Calendar (app/calendar.tsx, src/calendar) | Next event: {title} | ਅਗਲਾ ਦਿਹਾੜਾ: {title} | अगला दिवस: {title} |
-| Calendar (app/calendar.tsx, src/calendar) | Open details | ਵੇਰਵਾ ਖੋਲ੍ਹੋ | विवरण खोलें |
-| Calendar (app/calendar.tsx, src/calendar) | Details | ਵੇਰਵਾ | विवरण |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Gurdwaras near you | ਤੁਹਾਡੇ ਨੇੜੇ ਗੁਰਦੁਆਰੇ | आपके पास गुरुद्वारे |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Find a Gurdwara nearby, see it on the map or share it with family. | ਨੇੜੇ ਦਾ ਗੁਰਦੁਆਰਾ ਲੱਭੋ, ਨਕਸ਼ੇ ਉੱਤੇ ਵੇਖੋ ਜਾਂ ਪਰਿਵਾਰ ਨਾਲ ਸਾਂਝਾ ਕਰੋ। | पास का गुरुद्वारा खोजिए, नक्शे पर देखिए या परिवार के साथ साझा कीजिए। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | India and Pakistan: their history, search and map | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ: ਇਤਿਹਾਸ, ਖੋਜ ਅਤੇ ਨਕਸ਼ਾ | भारत और पाकिस्तान: इतिहास, खोज और नक्शा |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search within | ਇੰਨੀ ਦੂਰੀ ਤੱਕ ਲੱਭੋ | इतनी दूरी तक खोजें |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | {km} km | {km} ਕਿ.ਮੀ. | {km} कि.मी. |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search within {km} kilometres | {km} ਕਿਲੋਮੀਟਰ ਤੱਕ ਲੱਭੋ | {km} किलोमीटर तक खोजें |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Use your location? | ਆਪਣੀ ਥਾਂ ਵਰਤਣੀ ਹੈ? | अपनी लोकेशन इस्तेमाल करें? |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved. | ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਤੁਹਾਡੀ ਥਾਂ ਸਾਂਝੀ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਮੰਗੇਗਾ। ਇਹ ਸਿਰਫ਼ ਇਸ ਖੋਜ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ: ਇੱਕ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ (ਲਗਭਗ 100 ਮੀਟਰ) overpass-api.de ਉੱਤੇ OpenStreetMap ਦੀ ਨਕਸ਼ਾ ਸੇਵਾ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਜੇ ਉਹ ਜਵਾਬ ਨਾ ਦੇਵੇ ਤਾਂ ਉਹੀ ਖੋਜ ਉਸ ਦੇ ਭਾਈਚਾਰਕ ਮਿਰਰ overpass.private.coffee ਨੂੰ ਜਾਂਦੀ ਹੈ, ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। ਤੁਹਾਡੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ। | आपके पास के गुरुद्वारे खोजने के लिए आपका फ़ोन आपकी लोकेशन साझा करने की अनुमति माँगेगा। यह केवल इसी खोज के लिए इस्तेमाल होती है: एक गोल किया हुआ इलाक़ा (लगभग 100 मीटर) overpass-api.de पर OpenStreetMap की नक्शा सेवा को भेजा जाता है। अगर वह जवाब न दे तो वही खोज उसके सामुदायिक मिरर overpass.private.coffee को जाती है, जिसे OpenStreetMap नहीं चलाता। आपकी लोकेशन सहेजी नहीं जाती। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Type a city instead | ਇਸ ਦੀ ਥਾਂ ਸ਼ਹਿਰ ਲਿਖੋ | इसके बजाय शहर लिखें |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Find nearby | ਨੇੜੇ ਲੱਭੋ | पास में खोजें |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search by city | ਸ਼ਹਿਰ ਰਾਹੀਂ ਲੱਭੋ | शहर से खोजें |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | City or town, e.g. Southall | ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ, ਜਿਵੇਂ Southall | शहर या कस्बा, जैसे Southall |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | City or town | ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ | शहर या कस्बा |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search | ਖੋਜ | खोज |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it. | ਬਾਅਦ ਵਿੱਚ ਥਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਫ਼ੋਨ ਦੀ Settings ਖੋਲ੍ਹੋ, Sangat Saathi ਲੱਭੋ, Location (ਜਾਂ Permissions) ਦਬਾਓ ਅਤੇ ਇਜਾਜ਼ਤ ਦਿਓ। | बाद में लोकेशन की अनुमति देने के लिए: फ़ोन की Settings खोलें, Sangat Saathi ढूँढें, Location (या Permissions) दबाएँ और अनुमति दें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Cancel search | ਖੋਜ ਰੱਦ ਕਰੋ | खोज रद्द करें |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Your saved results are shown below. | ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਨਤੀਜੇ ਹੇਠਾਂ ਦਿਖਾਏ ਗਏ ਹਨ। | आपके सहेजे हुए नतीजे नीचे दिखाए गए हैं। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Distances are from where you searched then. Search again for up-to-date results. | ਦੂਰੀਆਂ ਉਸ ਥਾਂ ਤੋਂ ਹਨ ਜਿੱਥੋਂ ਤੁਸੀਂ ਉਦੋਂ ਲੱਭਿਆ ਸੀ। ਤਾਜ਼ਾ ਨਤੀਜਿਆਂ ਲਈ ਦੁਬਾਰਾ ਲੱਭੋ। | दूरियाँ उस जगह से हैं जहाँ से आपने तब खोजा था। ताज़ा नतीजों के लिए फिर से खोजें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search within 30 km | 30 ਕਿ.ਮੀ. ਤੱਕ ਲੱਭੋ | 30 कि.मी. तक खोजें |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Missing a Gurdwara? Anyone can add it on openstreetmap.org. | ਕੋਈ ਗੁਰਦੁਆਰਾ ਗੁੰਮ ਹੈ? ਕੋਈ ਵੀ ਇਸ ਨੂੰ openstreetmap.org ਉੱਤੇ ਜੋੜ ਸਕਦਾ ਹੈ। | कोई गुरुद्वारा छूटा है? कोई भी उसे openstreetmap.org पर जोड़ सकता है। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | a minute | ਇੱਕ ਮਿੰਟ | एक मिनट |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | {n} seconds | {n} ਸਕਿੰਟ | {n} सेकंड |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | 1 second | 1 ਸਕਿੰਟ | 1 सेकंड |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | This can take up to {upTo}. {sofar} so far. | ਇਸ ਵਿੱਚ {upTo} ਤੱਕ ਲੱਗ ਸਕਦਾ ਹੈ। ਹੁਣ ਤੱਕ {sofar}। | इसमें {upTo} तक लग सकता है। अब तक {sofar}। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | today | ਅੱਜ | आज |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | yesterday | ਕੱਲ੍ਹ | कल |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Jan | ਜਨਵਰੀ | जनवरी |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Feb | ਫ਼ਰਵਰੀ | फ़रवरी |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Mar | ਮਾਰਚ | मार्च |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Apr | ਅਪ੍ਰੈਲ | अप्रैल |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | May | ਮਈ | मई |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Jun | ਜੂਨ | जून |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Jul | ਜੁਲਾਈ | जुलाई |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Aug | ਅਗਸਤ | अगस्त |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Sep | ਸਤੰਬਰ | सितंबर |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Oct | ਅਕਤੂਬਰ | अक्तूबर |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Nov | ਨਵੰਬਰ | नवंबर |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Dec | ਦਸੰਬਰ | दिसंबर |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Saved {day} at {time} · within {km} km of {label} | {day} {time} ਵਜੇ ਸੰਭਾਲਿਆ · {label} ਤੋਂ {km} ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | {day} {time} बजे सहेजा · {label} से {km} कि.मी. के भीतर |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | your location | ਤੁਹਾਡੀ ਥਾਂ | आपकी लोकेशन |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | within {km} km of {label} | {label} ਤੋਂ {km} ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | {label} से {km} कि.मी. के भीतर |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | 1 Gurdwara | 1 ਗੁਰਦੁਆਰਾ | 1 गुरुद्वारा |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | {n} Gurdwaras | {n} ਗੁਰਦੁਆਰੇ | {n} गुरुद्वारे |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | No Gurdwaras found in your last search on OpenStreetMap. | ਤੁਹਾਡੀ ਪਿਛਲੀ ਖੋਜ ਵਿੱਚ OpenStreetMap ਉੱਤੇ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | आपकी पिछली खोज में OpenStreetMap पर कोई गुरुद्वारा नहीं मिला। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | No Gurdwaras found within {km} km of {label} on OpenStreetMap. | OpenStreetMap ਉੱਤੇ {label} ਤੋਂ {km} ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | OpenStreetMap पर {label} से {km} कि.मी. के भीतर कोई गुरुद्वारा नहीं मिला। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Searching OpenStreetMap… | OpenStreetMap ਵਿੱਚ ਲੱਭ ਰਹੇ ਹਾਂ… | OpenStreetMap में खोज रहे हैं… |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Finding your location… | ਤੁਹਾਡੀ ਥਾਂ ਲੱਭ ਰਹੇ ਹਾਂ… | आपकी लोकेशन ढूँढ रहे हैं… |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Looking up the place… | ਥਾਂ ਲੱਭ ਰਹੇ ਹਾਂ… | जगह ढूँढ रहे हैं… |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Trying again… | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਹੋ ਰਹੀ ਹੈ… | फिर से कोशिश हो रही है… |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Trying another map server… | ਦੂਜਾ ਨਕਸ਼ਾ ਸਰਵਰ ਅਜ਼ਮਾ ਰਹੇ ਹਾਂ… | दूसरा नक्शा सर्वर आज़मा रहे हैं… |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | You seem to be offline. Check your connection and try again. | ਲੱਗਦਾ ਹੈ ਤੁਸੀਂ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਾਹਰ ਹੋ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | लगता है आप इंटरनेट से बाहर हैं। कनेक्शन जाँचें और फिर से कोशिश करें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | The map servers are busy right now. Please try again in a minute. | ਨਕਸ਼ਾ ਸਰਵਰ ਹੁਣ ਰੁੱਝੇ ਹੋਏ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | नक्शा सर्वर अभी व्यस्त हैं। कृपया एक मिनट बाद फिर से कोशिश करें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | The map servers took too long to answer. Please try again, or pick a smaller distance. | ਨਕਸ਼ਾ ਸਰਵਰਾਂ ਨੇ ਜਵਾਬ ਦੇਣ ਵਿੱਚ ਬਹੁਤ ਦੇਰ ਲਾਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਘੱਟ ਦੂਰੀ ਚੁਣੋ। | नक्शा सर्वरों ने जवाब देने में बहुत देर लगाई। कृपया फिर से कोशिश करें, या कम दूरी चुनें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | We couldn't find that place. Try a city or town name, for example “Southall” or “Amritsar”. | ਅਸੀਂ ਉਹ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖ ਕੇ ਵੇਖੋ, ਜਿਵੇਂ “Southall” ਜਾਂ “ਅੰਮ੍ਰਿਤਸਰ”। | हम वह जगह नहीं ढूँढ सके। शहर या कस्बे का नाम लिखकर देखें, जैसे “Southall” या “अमृतसर”। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Search cancelled. | ਖੋਜ ਰੱਦ ਕੀਤੀ ਗਈ। | खोज रद्द की गई। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Something went wrong while searching. Please try again. | ਖੋਜ ਦੌਰਾਨ ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | खोज के दौरान कुछ गलत हो गया। कृपया फिर से कोशिश करें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Location is turned off for Sangat Saathi. You can type a city instead, or allow location in Settings. | Sangat Saathi ਲਈ ਥਾਂ ਬੰਦ ਹੈ। ਤੁਸੀਂ ਸ਼ਹਿਰ ਲਿਖ ਸਕਦੇ ਹੋ, ਜਾਂ Settings ਵਿੱਚ ਥਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇ ਸਕਦੇ ਹੋ। | Sangat Saathi के लिए लोकेशन बंद है। आप शहर लिख सकते हैं, या Settings में लोकेशन की अनुमति दे सकते हैं। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | No problem. Type a city or town and we will search there. | ਕੋਈ ਗੱਲ ਨਹੀਂ। ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ ਲਿਖੋ ਅਤੇ ਅਸੀਂ ਉੱਥੇ ਲੱਭਾਂਗੇ। | कोई बात नहीं। शहर या कस्बा लिखें और हम वहीं खोजेंगे। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Location services are switched off on this phone. Turn them on, or type a city instead. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਲੋਕੇਸ਼ਨ ਸੇਵਾਵਾਂ ਬੰਦ ਹਨ। ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ। | इस फ़ोन पर लोकेशन सेवाएँ बंद हैं। उन्हें चालू करें, या शहर लिखें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | We couldn't get your location just now. Try again outside or near a window, or type a city instead. | ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡੀ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਬਾਹਰ ਜਾਂ ਖਿੜਕੀ ਕੋਲ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ। | हम अभी आपकी लोकेशन नहीं पा सके। बाहर या खिड़की के पास फिर से कोशिश करें, या शहर लिखें। |
-| Gurdwaras (app/gurdwaras.tsx, src/gurdwaras/logic.ts) | Type the name of a city or town first, for example Southall or Amritsar. | ਪਹਿਲਾਂ ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖੋ, ਜਿਵੇਂ Southall ਜਾਂ ਅੰਮ੍ਰਿਤਸਰ। | पहले शहर या कस्बे का नाम लिखें, जैसे Southall या अमृतसर। |
-| Sangrand (app/sangrand.tsx) | {name} began on {date} | {name} {date} ਨੂੰ ਸ਼ੁਰੂ ਹੋਇਆ | {name} {date} को शुरू हुआ |
-| Sangrand (app/sangrand.tsx) | The month's reading, as read in the gurdwara on Sangrand. | ਮਹੀਨੇ ਦਾ ਪਾਠ, ਜਿਵੇਂ ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। | महीने का पाठ, जैसे संगरांद के दिन गुरुद्वारे में पढ़ा जाता है। |
-| Sangrand (app/sangrand.tsx) | Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB. | Barah Maha Majh, Guru Arjan Dev Ji (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ। | Barah Maha Majh, Guru Arjan Dev Ji (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से। |
-| Sangrand (app/sangrand.tsx) | Listen to the reading | ਪਾਠ ਸੁਣੋ | पाठ सुनें |
-| Sangrand (app/sangrand.tsx) | The audio is not playing right now. The reading is below. | ਆਵਾਜ਼ ਹੁਣ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਪਾਠ ਹੇਠਾਂ ਹੈ। | आवाज़ अभी नहीं चल रही। पाठ नीचे है। |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words. | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਗੁਰਦੁਆਰੇ ਜੋ ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖ ਇਤਿਹਾਸ ਨਾਲ ਜੁੜੇ ਹਨ, ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ। | भारत और पाकिस्तान के गुरुद्वारे जो गुरु साहिबान और सिख इतिहास से जुड़े हैं, हमारे अपने शब्दों में। |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Search by name, place or Guru | ਨਾਂ, ਥਾਂ ਜਾਂ ਗੁਰੂ ਰਾਹੀਂ ਲੱਭੋ | नाम, जगह या गुरु से खोजें |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Search historical gurdwaras | ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਲੱਭੋ | ऐतिहासिक गुरुद्वारे खोजें |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | India | ਭਾਰਤ | भारत |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Pakistan | ਪਾਕਿਸਤਾਨ | पाकिस्तान |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | All countries | ਸਾਰੇ ਦੇਸ਼ | सभी देश |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | The Panj Takht | ਪੰਜ ਤਖ਼ਤ | पाँच तख़्त |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Gurdwaras in {country} | {country} ਦੇ ਗੁਰਦੁਆਰੇ | {country} के गुरुद्वारे |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | 1 gurdwara | 1 ਗੁਰਦੁਆਰਾ | 1 गुरुद्वारा |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | {n} gurdwaras | {n} ਗੁਰਦੁਆਰੇ | {n} गुरुद्वारे |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Nothing matches. Try another word. | ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਵਰਤੋ। | कुछ नहीं मिला। कोई और शब्द आज़माएँ। |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Nothing has been published here yet. Please check back soon. | ਇੱਥੇ ਅਜੇ ਕੁਝ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਇਆ। ਕਿਰਪਾ ਕਰਕੇ ਜਲਦੀ ਫਿਰ ਆਓ। | यहाँ अभी कुछ प्रकाशित नहीं हुआ है। कृपया जल्दी फिर आइए। |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Maps: © OpenStreetMap contributors. | ਨਕਸ਼ੇ: © OpenStreetMap contributors। | नक्शे: © OpenStreetMap contributors। |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Hide its history | ਇਤਿਹਾਸ ਲੁਕਾਓ | इतिहास छिपाएँ |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Show its history | ਇਤਿਹਾਸ ਵੇਖੋ | इतिहास देखें |
-| Historical Gurdwaras (app/historic-gurdwaras.tsx) | Map of {name}, shown in the app | {name} ਦਾ ਨਕਸ਼ਾ, ਐਪ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ | {name} का नक्शा, ऐप में दिखाया गया |
-| Gurdwara cards (src/gurdwaras/PlaceCard.tsx) | {distance} away | {distance} ਦੂਰ | {distance} दूर |
-| Gurdwara cards (src/gurdwaras/PlaceCard.tsx) | Map data © | ਨਕਸ਼ੇ ਦਾ ਡੇਟਾ © | नक्शे का डेटा © |
-| Simran and Home labels for screen readers (src/simran, src/home) | {day} {count} of {goal} | {day}: {goal} ਵਿੱਚੋਂ {count} | {day}: {goal} में से {count} |
-| Simran and Home labels for screen readers (src/simran, src/home) | goal reached | ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ | लक्ष्य पूरा हुआ |
-| Simran and Home labels for screen readers (src/simran, src/home) | Last 7 days: {summary} | ਪਿਛਲੇ 7 ਦਿਨ: {summary} | पिछले 7 दिन: {summary} |
-| Simran and Home labels for screen readers (src/simran, src/home) | {time} of {n} minutes today | ਅੱਜ {n} ਮਿੰਟ ਵਿੱਚੋਂ {time} | आज {n} मिनट में से {time} |
-| Simran and Home labels for screen readers (src/simran, src/home) | Sri Harmandir Sahib, Amritsar | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਅੰਮ੍ਰਿਤਸਰ | श्री हरिमंदर साहिब, अमृतसर |
-| Simran timer (src/simran/Timer.tsx) | Timed Simran | ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ | समयबद्ध सिमरन |
-| Simran timer (src/simran/Timer.tsx) | {n} min | {n} ਮਿੰਟ | {n} मिनट |
-| Simran timer (src/simran/Timer.tsx) | Goal reached | ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ | लक्ष्य पूरा हुआ |
-| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | {name} on the map, inside the app | {name} ਨਕਸ਼ੇ ਉੱਤੇ, ਐਪ ਦੇ ਅੰਦਰ | {name} नक्शे पर, ऐप के अंदर |
-| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Share {name} | {name} ਸਾਂਝਾ ਕਰੋ | {name} साझा करें |
-| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Unfollow {name} | {name} ਨੂੰ ਫਾਲੋ ਕਰਨਾ ਹਟਾਓ | {name} को फ़ॉलो करना हटाएँ |
-| My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Unmark {name} as visited | {name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ | {name} से जा चुका हटाएँ |
 
 ## A. Tables with a Punjabi or Hindi line missing or still English (34)
 
@@ -1686,7 +1700,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:187 | title | ${S.byAng} ${chosenRaag.from} |
 | app/pothi/index.tsx:228 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:233 | label | ${S.allSources} (${state.list.shabads.length}) |
-| app/pothi/shabad.tsx:227 | label | Speed: ${SPEED_NAMES[p.speed]} |
+| app/pothi/shabad.tsx:228 | label | Speed: ${SPEED_NAMES[p.speed]} |
 | app/sggs.tsx:41 | title | Guru Granth Sahib |
 | app/vyakhya/index.tsx:45 | detail | ${topic.detail} · ${none && filtered ? 'None for these filters' : countLabel(c)} |
 | app/vyakhya/index.tsx:68 | accessibilityLabel | All languages |
@@ -1851,7 +1865,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/amritvela.tsx:112 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/amritvela.tsx:131 | title | More from the trust |
 | app/ask.tsx:118 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
-| app/calendar.tsx:90 | title | Calendar |
+| app/calendar.tsx:92 | title | Calendar |
 | app/credits.tsx:26 | accessibilityLabel | ${label} for ${row.title} |
 | app/credits.tsx:43 | title | Credits |
 | app/credits.tsx:43 | text | Credits are not switched on. |
@@ -1876,7 +1890,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwaras.tsx:21 | title | Gurdwaras |
 | app/gurdwaras.tsx:95 | label | your location |
 | app/guru/[id].tsx:64 | title | The Gurus |
-| app/guru/[id].tsx:142 | label | ${s.title}, ${readingTime(s.body)} |
+| app/guru/[id].tsx:143 | label | ${s.title}, ${readingTime(s.body)} |
 | app/gurus.tsx:22 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
 | app/history.tsx:20 | label | Sikh personalities and martyrs |
@@ -1922,14 +1936,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/amritvela/SoundPlayer.web.tsx:50 | title | ${TEXT.title}: SoundCloud player |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
-| src/calendar/RemindersPanel.tsx:48 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
+| src/calendar/RemindersPanel.tsx:50 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
+| src/calendar/RemindersPanel.tsx:123 | accessibilityLabel | ${eventTitle(e, lang)}, ${ct(e.category)} |
 | src/content.tsx:174 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:35 | text | Choice |
-| src/favourites/FavFolders.tsx:94 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:150 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
-| src/favourites/FavSheet.tsx:105 | accessibilityLabel | ${S.newFolder} / ${PA.newFolder} / ${HI.newFolder} |
-| src/favourites/NitnemFolder.tsx:71 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
+| src/favourites/FavFolders.tsx:95 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:151 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:171 | text | OpenStreetMap contributors |
 | src/gurus/GuruCards.tsx:30 | text | Timeline |
 | src/gurus/GuruCards.tsx:34 | label | Lifetime |
