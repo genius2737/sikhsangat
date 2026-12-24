@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { type, type Palette, radius, Pill } from '@/ui';
+import { typo, type Palette, radius, Pill } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
@@ -18,7 +18,8 @@ import { artistName, artistSpoken, toListenItem, type LibraryTrack } from '@/lib
 import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
 import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
 import { fetchTracks } from './api';
-import { PA, S } from './strings';
+import { PA } from './strings';
+import { usePothiWords } from './usePothiWords';
 import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
@@ -76,6 +77,10 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
   const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
   const off = useOffline();
   const ct = useChrome();
+  const { S, lang } = usePothiWords();
+  const singer = (name: string) => (name ? artistName(name) : ct(artistName('')));
+  // "Source: SikhLive.com": the site's name stays as it is, the word before it is in the app language.
+  const creditIn = (c: string) => (c.startsWith('Source: ') ? ct('Source: {credit}', { credit: c.slice(8) }) : c);
   const { track, tracks, mine } = pa;
   useInlinePlayer(mine && track ? `library:${track.id}` : null);
   // This bar stands in for the mini player here, so it carries the Volume button too (request A).
@@ -93,9 +98,9 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
       {tracks.length > 1 && needsDropdown(tracks.length) ? (
         <View style={{ marginBottom: 8 }}>
           <Dropdown
-            label="Recording"
+            label={S.recording}
             value={track.id}
-            choices={tracks.map((x) => ({ value: x.id, label: `${artistName(x.artist)} · ${x.title}${x.attached ? '' : ` · ${S.suggested}`}` }))}
+            choices={tracks.map((x) => ({ value: x.id, label: `${singer(x.artist)} · ${x.title}${x.attached ? '' : ` · ${S.suggested}`}` }))}
             onChange={(id) => pa.pick(id)}
           />
         </View>
@@ -106,7 +111,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
             return (
               <Pill
                 key={x.id}
-                label={`${artistName(x.artist)} · ${x.title}`}
+                label={`${singer(x.artist)} · ${x.title}`}
                 tail={x.attached ? '' : ` · ${S.suggested}`}
                 active={sel}
                 onPress={() => pa.pick(x.id)}
@@ -120,7 +125,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
         <Pressable
           onPress={press}
           accessibilityRole="button"
-          accessibilityLabel={failed ? `Try playing ${track.title} again` : on ? `Pause ${track.title}` : `Play ${track.title}`}
+          accessibilityLabel={failed ? S.playAgain(track.title) : on ? S.pause(track.title) : S.play(track.title)}
           style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
         >
           {busy ? <ActivityIndicator color={t.onAccent} /> : <Icon name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
@@ -129,16 +134,16 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
           {mine && duration > 0 ? (
             <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
           ) : (
-            <Text style={[type.label, { color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion="polite">
-              {failed ? S.playFail : busy ? 'Loading…' : mine ? `${S.paused} ${clock(currentTime)}` : `${S.listen} (${PA.listen}) · ${track.title}`}
+            <Text style={[typo('label', S.listen), { color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion="polite">
+              {failed ? S.playFail : busy ? S.opening : mine ? `${S.paused} ${clock(currentTime)}` : `${S.listen}${lang === 'en' ? ` (${PA.listen})` : ''} · ${track.title}`}
             </Text>
           )}
         </View>
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
-      <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
-        {track.attached ? '' : `${S.suggestedHelp} `}{artistName(track.artist)} · {track.credit}{pa.synced ? ` · ${S.follows}` : ''}
+      <Text style={[typo('small', S.listen), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
+        {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)} · {creditIn(track.credit)}{pa.synced ? ` · ${S.follows}` : ''}
       </Text>
     </View>
   );

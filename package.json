@@ -108,7 +108,7 @@
     "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/roughFollow.test.mjs",
     "test:structure": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/structure.test.js",
     "test:gutkas": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gutkas/logic.test.mjs",
-    "test:pothi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pothi/logic.test.mjs && node backend/pothi.test.js && node backend/pothiseed.test.js",
+    "test:pothi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pothi/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pothi/translations.test.mjs && node backend/pothi.test.js && node backend/pothiseed.test.js",
     "seed:pothi": "node backend/scripts/seed-pothi.js",
     "raag:list": "node backend/scripts/raag-list.js",
     "kirtan:sort": "node backend/scripts/kirtan-sort.js",

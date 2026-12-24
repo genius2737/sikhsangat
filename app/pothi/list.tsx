@@ -4,14 +4,14 @@ import React, { useState } from 'react';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, fonts, radius, type, useTheme } from '@/ui';
+import { Button, radius, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FAV_ID, deleteList, listById, moveItem, putBack, removeFromList, renameList, type ShabadRef } from '@/pothi/logic';
 import { update } from '@/pothi/storage';
 import { usePothiLists, useSavedShabads } from '@/pothi/saved';
 import { COLUMN, IconButton, Message, PothiOff, ShabadRow } from '@/pothi/components';
-import { S } from '@/pothi/strings';
+import { listName, usePothiWords } from '@/pothi/usePothiWords';
 import { useUndo } from '@/page/Undo';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -20,6 +20,7 @@ const NO_ITEMS: ShabadRef[] = [];
 
 export default function ListScreen() {
   const t = useTheme();
+  const { S } = usePothiWords();
   const { on } = useContent();
   const extra = useMiniPlayerSpace();
   const { id = '' } = useLocalSearchParams<{ id: string }>();
@@ -37,7 +38,7 @@ export default function ListScreen() {
   const rename = () => { update((s) => renameList(s, list.id, name)); setEditing(false); };
   // Remove happens at one tap, so it can be undone.
   const takeOut = (r: ShabadRef, at: number) => {
-    const text = S.removed(isFav ? S.favourites : list.name);
+    const text = S.removed(listName(list, S));
     if (isFav) return undo.offer(text, saved.remove(r));
     update((s) => removeFromList(s, list.id, r.id));
     undo.offer(text, () => update((s) => putBack(s, list.id, r, at)));
@@ -46,13 +47,13 @@ export default function ListScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: isFav ? S.favourites : list.name }} />
+      <Stack.Screen options={{ title: listName(list, S) }} />
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
-        <Text style={[type.small, { color: t.sub }]}>{S.shabads(list.items.length)} · {S.savedOffline}</Text>
+        <Text style={[typo('small', S.savedOffline), { color: t.sub }]}>{S.shabads(list.items.length)} · {S.savedOffline}</Text>
         {editing ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 12 }}>
             <TextBox value={name} onChangeText={setName} onSubmitEditing={rename} autoFocus maxLength={40} accessibilityLabel={S.rename}
-              style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+              style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: typo('body', name).fontFamily, fontSize: 16 }} />
             <Button title={S.done} onPress={rename} />
           </View>
         ) : null}
@@ -83,7 +84,7 @@ export default function ListScreen() {
       <Modal visible={asking} transparent animationType="fade" onRequestClose={() => setAsking(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>
           <View accessibilityViewIsModal style={{ backgroundColor: t.card, borderRadius: radius.sheet, padding: 24, gap: 14, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
-            <Text style={[type.body, { color: t.ink }]}>{S.deleteAsk(list.name)}</Text>
+            <Text style={[typo('body', S.yesDelete), { color: t.ink }]}>{S.deleteAsk(list.name)}</Text>
             <Button title={S.yesDelete} onPress={remove} />
             <Button title={S.cancel} tone="ghost" onPress={() => setAsking(false)} />
           </View>

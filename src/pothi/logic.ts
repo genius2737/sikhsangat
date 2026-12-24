@@ -218,20 +218,31 @@ export function cleanPrefs(v: unknown): Prefs {
   };
 }
 
+// The words of the credit and of shared text, in English: ./strings.ts takes them from here, ./translations.ts has them in
+// Punjabi and Hindi. Each part of the credit ends with `stop`.
+export const CREDIT_WORDS = {
+  creditGurbani: 'Gurbani and transliteration from BaniDB (banidb.com)',
+  creditEnglish: (by: string) => `English translation: ${by}`,
+  creditPunjabi: (by: string) => `Punjabi translation: ${by}`,
+  stop: '.',
+  sggs: 'Sri Guru Granth Sahib Ji',
+  ang: (n: number) => `Ang ${n}`,
+};
 // Who to thank, from the translations actually shown.
-export function credits(s: PothiShabad, p: Pick<Prefs, 'english' | 'punjabi'>) {
+export function credits(s: PothiShabad, p: Pick<Prefs, 'english' | 'punjabi'>, w: typeof CREDIT_WORDS = CREDIT_WORDS) {
   const uniq = (k: 'englishBy' | 'punjabiBy') => [...new Set(s.lines.map((l) => l[k]).filter(Boolean))].join(', ');
-  const parts = ['Gurbani and transliteration from BaniDB (banidb.com)'];
-  if (p.english && uniq('englishBy')) parts.push(`English translation: ${uniq('englishBy')}`);
-  if (p.punjabi && uniq('punjabiBy')) parts.push(`Punjabi translation: ${uniq('punjabiBy')}`);
-  return parts.join('. ') + '.';
+  const parts: string[] = [w.creditGurbani];
+  if (p.english && uniq('englishBy')) parts.push(w.creditEnglish(uniq('englishBy')));
+  if (p.punjabi && uniq('punjabiBy')) parts.push(w.creditPunjabi(uniq('punjabiBy')));
+  return parts.join(`${w.stop} `) + w.stop;
 }
 
 // Copy and share as plain text: the Gurmukhi as shown, the chosen lines under it, then where it is and the credit.
-export function shareText(s: PothiShabad, p: Pick<Prefs, 'larivaar' | 'roman' | 'english' | 'punjabi'>) {
+// `w` and `raag` are the words and the raag's name in the app language; the Shabad's own lines are never changed.
+export function shareText(s: PothiShabad, p: Pick<Prefs, 'larivaar' | 'roman' | 'english' | 'punjabi'>, w: typeof CREDIT_WORDS = CREDIT_WORDS, raag = s.raag) {
   const body = s.lines.map((l) => [p.larivaar ? l.larivaar : l.gurmukhi, p.roman ? l.roman : '', p.punjabi ? l.punjabi : '', p.english ? l.english : ''].filter(Boolean).join('\n')).join('\n\n');
-  const where = [s.ang ? `Ang ${s.ang}` : '', s.raag, s.writer].filter(Boolean).join(' · ');
-  return `${body}\n\n${where ? `Sri Guru Granth Sahib Ji, ${where}\n` : ''}${credits(s, p)}`;
+  const where = [s.ang ? w.ang(s.ang) : '', raag, s.writer].filter(Boolean).join(' · ');
+  return `${body}\n\n${where ? `${w.sggs}, ${where}\n` : ''}${credits(s, p, w)}`;
 }
 
 // Roman lines sent to the server to suggest tracks by title: the first real line and the Rahao line(s).

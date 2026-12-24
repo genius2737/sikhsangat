@@ -13,6 +13,10 @@ import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './transla
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT } from '../../src/listen/words.ts';
 import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
 import { CHROME_TEXT } from '../../src/chrome/strings.ts';
+import { S as POTHI_EN } from '../../src/pothi/strings.ts';
+import { POTHI_HI, POTHI_PA } from '../../src/pothi/translations.ts';
+import { DRAFT_NOTE, POLICY_TEXT } from '../../src/privacy/translations.ts';
+import { LANG_HINT_IN } from '../../src/keyboard/logic.ts';
 
 // The drafts of the daily screens (Round 4 block of src/chrome/strings.ts, each under a comment "<screen>: new drafts (24 Dec 2026)").
 function dailyDrafts() {
@@ -62,6 +66,8 @@ function wordTable(where, en, pa, hi) {
 const WORD_TABLES = [
   ...wordTable('src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number)', FAV_EN, FAV.FAV_PA, FAV.FAV_HI),
   ...wordTable('src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number)', NITNEM_EN, FAV.NITNEM_PA, FAV.NITNEM_HI),
+  ...wordTable('src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number)', POTHI_EN, POTHI_PA, POTHI_HI),
+  { where: 'src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads)', en: LANG_HINT_IN.en.join(''), pa: LANG_HINT_IN.pa.join(''), hi: LANG_HINT_IN.hi.join('') },
 ];
 
 const md =(s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
@@ -111,6 +117,18 @@ export function buildList() {
   out.push('| Screen | English | Punjabi draft | Hindi draft |');
   out.push('|---|---|---|---|');
   for (const [file, words] of Object.entries(LEARN_AREA)) for (const [en, v] of Object.entries(words)) out.push(`| ${file} | ${md(en)} | ${md(v.pa)} | ${md(v.hi)} |`);
+  out.push('');
+  // The Privacy policy page (src/privacy/translations.ts): a promise, so the reader checks the meaning as well as the language.
+  const policy = Object.entries(POLICY_TEXT);
+  out.push(`## Privacy policy page: drafts for a native reader (${policy.length + 3})`);
+  out.push('');
+  out.push('Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native speaker. The English itself still waits for the owner. This page is a promise to the people who use the app, so please check that each line says exactly what the English says, no more and no less ("only", "may", "never", numbers, days, who gets what), and then the language. {holes} are the owner\'s details. Until these are checked the page says at the top that it is a draft and that the English counts. When a line is checked, correct it in that file and run this script again.');
+  out.push('');
+  out.push('| English | Punjabi draft | Hindi draft |');
+  out.push('|---|---|---|');
+  const NOTE = { note: '(above a translation) This translation is still a draft and waits to be checked. Until then the English text is the one that counts.', readEnglish: '(button) Read this page in English', readBack: '(button) Read this page in Punjabi / in Hindi' };
+  for (const [k, en] of Object.entries(NOTE)) out.push(`| ${en} | ${md(DRAFT_NOTE.pa[k])} | ${md(DRAFT_NOTE.hi[k])} |`);
+  for (const [en, v] of policy) out.push(`| ${md(en)} | ${md(v.pa)} | ${md(v.hi)} |`);
   out.push('');
   const daily = dailyDrafts();
   out.push(`## Drafts for the daily screens (${daily.length}): written 24 Dec 2026, NOT read by a native speaker`);

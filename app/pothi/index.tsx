@@ -8,7 +8,7 @@ import { LetterPad } from '@/keyboard/LetterPad';
 import { useKeypadPrefs } from '@/keyboard/prefs';
 import { toGurmukhi } from '@/keyboard/logic';
 import { router, Stack } from 'expo-router';
-import { Button, GText, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, radius, type, useTheme } from '@/ui';
+import { Button, GText, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, radius, typo, useTheme } from '@/ui';
 import { Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
@@ -17,7 +17,9 @@ import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update } from '@/pothi/storage';
 import { usePothiLists } from '@/pothi/saved';
 import { COLUMN, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
-import { PA, S } from '@/pothi/strings';
+import { PA } from '@/pothi/strings';
+import { raagIn, sourceIn } from '@/pothi/translations';
+import { beside, usePothiWords } from '@/pothi/usePothiWords';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { joinClosingMarks } from '@/reader/closing';
@@ -30,6 +32,7 @@ const KIRTAN_SHOWN = 10; // more appear with each "Show more"
 
 export default function Pothi() {
   const t = useTheme();
+  const { S, lang } = usePothiWords();
   const { on } = useContent();
   const extra = useMiniPlayerSpace();
   const st = usePothiLists();
@@ -71,24 +74,24 @@ export default function Pothi() {
     <>
       <Stack.Screen options={{ title: S.title }} />
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
-        <GText size={28} bold style={{ textAlign: 'center' }}>{PA.title}</GText>
-        <Text style={[type.body, { color: t.sub, maxWidth: 480 }]}>{S.intro}</Text>
+        {lang === 'hi' ? <Text style={[typo('title', S.title), { color: t.ink, textAlign: 'center' }]}>{S.title}</Text> : <GText size={28} bold style={{ textAlign: 'center' }}>{PA.title}</GText>}
+        <Text style={[typo('body', S.intro), { color: t.sub, maxWidth: 480 }]}>{S.intro}</Text>
         <Divider style={{ marginVertical: 16 }} />
         <ListGroup>
-          <ListItem icon="heart" label={S.favourites} detail={`${PA.favourites} · ${S.shabads(fav?.items.length ?? 0)}`} onPress={() => router.push({ pathname: '/pothi/list', params: { id: FAV_ID } })} />
-          <ListItem icon="albums" label={S.myGutka} detail={`${PA.myGutka} · ${S.myGutkaDetail}`} onPress={() => router.push('/pothi/gutka')} />
+          <ListItem icon="heart" label={S.favourites} detail={lang === 'en' ? `${PA.favourites} · ${S.shabads(fav?.items.length ?? 0)}` : S.shabads(fav?.items.length ?? 0)} onPress={() => router.push({ pathname: '/pothi/list', params: { id: FAV_ID } })} />
+          <ListItem icon="albums" label={S.myGutka} detail={lang === 'en' ? `${PA.myGutka} · ${S.myGutkaDetail}` : S.myGutkaDetail} onPress={() => router.push('/pothi/gutka')} />
         </ListGroup>
 
         <SectionTitle title={S.findTitle} />
         <Tabs<Mode> value={mode} onChange={setMode} options={[['letters', S.tabLetters], ['words', S.byWords], ['ang', S.byAng], ['raag', S.byRaag]]} />
         {chosenRaag && (mode === 'letters' || mode === 'words') ? (
-          <View style={{ flexDirection: 'row', marginTop: 10 }}><Pill label={`${S.inRaag(chosenRaag.english)}  ×`} active accessibilityLabel={`${S.inRaag(chosenRaag.english)}. Tap to search all raags.`} onPress={() => setRaag(null)} /></View>
+          <View style={{ flexDirection: 'row', marginTop: 10 }}><Pill label={`${S.inRaag(raagIn(lang, chosenRaag))}  ×`} active accessibilityLabel={S.inRaagTap(raagIn(lang, chosenRaag))} onPress={() => setRaag(null)} /></View>
         ) : null}
 
         {mode === 'letters' ? (
           <View style={{ marginTop: 12, gap: 10 }}>
             {three ? <LangSwitcher value={pad} onChange={(lang) => setKb({ ...kb, lang })} /> : null}
-            <Text style={[type.small, { color: t.sub }]}>{pad === 'en' ? S.lettersHelpEn : pad === 'hi' ? S.lettersHelpHi : S.lettersHelp}</Text>
+            <Text style={[typo('small', S.lettersBox), { color: t.sub }]}>{pad === 'en' ? S.lettersHelpEn : pad === 'hi' ? S.lettersHelpHi : S.lettersHelp}</Text>
             {three ? (
               // A real box, so the phone's or computer's own keyboard types the letters too.
               <TextBox
@@ -106,11 +109,11 @@ export default function Pothi() {
                 style={{ minHeight: 60, borderBottomWidth: 2, borderBottomColor: t.gold, textAlign: 'center', fontFamily: pad === 'pa' ? fonts.gurmukhi : fontFor(pad), fontSize: 26, letterSpacing: 6, color: t.ink }}
               />
             ) : (
-              <View accessibilityLiveRegion="polite" accessibilityLabel={lq.count ? `Letters: ${[...lq.q].join(' ')}` : 'No letters yet'} style={{ minHeight: 60, borderBottomWidth: 2, borderBottomColor: t.gold, justifyContent: 'center', alignItems: 'center' }}>
+              <View accessibilityLiveRegion="polite" accessibilityLabel={lq.count ? S.lettersTyped([...lq.q].join(' ')) : S.noLetters} style={{ minHeight: 60, borderBottomWidth: 2, borderBottomColor: t.gold, justifyContent: 'center', alignItems: 'center' }}>
                 <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 26, lineHeight: GURMUKHI_LINE(26), letterSpacing: 6, color: lq.count ? t.ink : t.sub }}>{lq.count ? [...lq.q].join(' ') : '…'}</Text>
               </View>
             )}
-            {roman ? <Text style={[type.small, { color: t.sub }]}>{S.lettersRoman}</Text> : (
+            {roman ? <Text style={[typo('small', S.lettersRoman), { color: t.sub }]}>{S.lettersRoman}</Text> : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 <Pill label={S.lettersStart} active={!anywhere} onPress={() => setAnywhere(false)} />
                 <Pill label={S.lettersAnywhere} active={anywhere} onPress={() => setAnywhere(true)} />
@@ -124,7 +127,7 @@ export default function Pothi() {
 
         {mode === 'words' ? (
           <View style={{ marginTop: 12, gap: 10 }}>
-            <Text style={[type.small, { color: t.sub }]}>{S.wordsHelp}</Text>
+            <Text style={[typo('small', S.wordsHelp), { color: t.sub }]}>{S.wordsHelp}</Text>
             <TextBox
               value={words}
               onChangeText={setWords}
@@ -144,7 +147,7 @@ export default function Pothi() {
 
         {mode === 'ang' ? (
           <View style={{ marginTop: 12, gap: 10 }}>
-            <Text style={[type.small, { color: t.sub }]}>{S.angHelp}</Text>
+            <Text style={[typo('small', S.angHelp), { color: t.sub }]}>{S.angHelp}</Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <TextBox
                 value={angText}
@@ -156,7 +159,7 @@ export default function Pothi() {
                 placeholder={S.angPlaceholder}
                 placeholderTextColor={t.sub}
                 accessibilityLabel={S.angPlaceholder}
-                style={{ flex: 1, minWidth: 0, minHeight: 52, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: fonts.medium, fontSize: 18 }}
+                style={{ flex: 1, minWidth: 0, minHeight: 52, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: angText || lang === 'en' ? fonts.medium : typo('body', S.angPlaceholder).fontFamily, fontSize: 18 }}
               />
               <Button title={S.go} onPress={openAng} />
             </View>
@@ -164,7 +167,7 @@ export default function Pothi() {
             {ang ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Button title={S.prevAng} tone="ghost" icon="chevron-back" onPress={() => goAng(Math.max(1, ang - 1))} />
-                <Text style={[type.heading, { color: t.ink }]}>{S.ang(ang)}</Text>
+                <Text style={[typo('heading', S.byAng), { color: t.ink }]}>{S.ang(ang)}</Text>
                 <Button title={S.nextAng} tone="ghost" icon="chevron-forward" onPress={() => goAng(Math.min(1430, ang + 1))} />
               </View>
             ) : null}
@@ -176,21 +179,21 @@ export default function Pothi() {
 
         {mode === 'raag' ? (
           <View style={{ marginTop: 12 }}>
-            <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{S.raagHelp}</Text>
+            <Text style={[typo('small', S.raagHelp), { color: t.sub, marginBottom: 8 }]}>{S.raagHelp}</Text>
             <Dropdown
               label={S.byRaag}
               placeholder={S.byRaag}
               value={raag ?? 0}
-              choices={[{ value: 0, label: 'All raags' }, ...RAAGS.map((r) => ({ value: r.id, label: r.english, detail: S.raagAngs(r.from, r.to), keywords: r.gurmukhi }))]}
+              choices={[{ value: 0, label: S.raagAll }, ...RAAGS.map((r) => ({ value: r.id, label: raagIn(lang, r), detail: S.raagAngs(r.from, r.to), keywords: `${r.gurmukhi} ${r.english}` }))]}
               onChange={(id) => setRaag(id || null)}
             />
             {chosenRaag ? (
               <View style={{ marginTop: 12, padding: 12, borderRadius: radius.chip, backgroundColor: t.sand }}>
-                <Text style={[type.bodyStrong, { color: t.ink }]}>{chosenRaag.english}</Text>
+                {lang === 'pa' ? null : <Text style={[typo('bodyStrong', raagIn(lang, chosenRaag)), { color: t.ink }]}>{raagIn(lang, chosenRaag)}</Text>}
                 <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: GURMUKHI_LINE(16), color: t.ink }}>{joinClosingMarks(chosenRaag.gurmukhi)}</Text>
-                <Text style={[type.small, { color: t.ink }]}>{S.raagAngs(chosenRaag.from, chosenRaag.to)}</Text>
+                <Text style={[typo('small', S.byAng), { color: t.ink }]}>{S.raagAngs(chosenRaag.from, chosenRaag.to)}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 10 }}>
-                  <Button title={`${S.byAng} ${chosenRaag.from}`} icon="book" onPress={() => { goAng(chosenRaag.from); setMode('ang'); }} />
+                  <Button title={S.ang(chosenRaag.from)} icon="book" onPress={() => { goAng(chosenRaag.from); setMode('ang'); }} />
                   <Button title={S.byLetters} tone="ghost" icon="search" onPress={() => setMode('letters')} />
                 </View>
               </View>
@@ -200,7 +203,7 @@ export default function Pothi() {
 
         <KirtanShabads />
 
-        <SectionTitle title={`${S.recent} · ${PA.recent}`} action={st.recent.length ? S.clearRecent : undefined} onAction={() => { const old = st.recent; update(clearRecent); undo.offer(S.recentCleared, () => update((s) => restoreRecent(s, old))); }} />
+        <SectionTitle title={beside(lang, S.recent, PA.recent)} action={st.recent.length ? S.clearRecent : undefined} onAction={() => { const old = st.recent; update(clearRecent); undo.offer(S.recentCleared, () => update((s) => restoreRecent(s, old))); }} />
         {undo.bar}
         {st.recent.length ? recent.map((r) => <ShabadRow key={r.id} r={r} onPress={() => open(r)} />) : <Message text={S.noRecent} />}
         {!allRecent && st.recent.length > RECENT_SHOWN ? <Button title={S.showAll} tone="ghost" onPress={() => setAllRecent(true)} style={{ marginTop: 10 }} /> : null}
@@ -213,6 +216,7 @@ export default function Pothi() {
 // The filter shows only the sources that have Shabads; Dasam Bani is always its own choice.
 function KirtanShabads() {
   const t = useTheme();
+  const { S, lang } = usePothiWords();
   const { state, retry } = useKirtanList();
   const [source, setSource] = useState<string | null>(null);
   const [shown, setShown] = useState(KIRTAN_SHOWN);
@@ -222,7 +226,7 @@ function KirtanShabads() {
   return (
     <View>
       <SectionTitle title={S.withKirtan} />
-      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{S.withKirtanHelp}</Text>
+      <Text style={[typo('small', S.withKirtanHelp), { color: t.sub, marginBottom: 8 }]}>{S.withKirtanHelp}</Text>
       {state.kind === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 8 }} /> : null}
       {state.kind === 'error' ? <Message art="offline" text={S.kirtanListError} retry={retry} /> : null}
       {state.kind === 'done' ? (
@@ -232,17 +236,17 @@ function KirtanShabads() {
               style={{ marginBottom: 6 }}
               label={S.withKirtan}
               value={source ?? ''}
-              choices={[{ value: '', label: `${S.allSources} (${state.list.shabads.length})` }, ...state.list.sources.map((x) => ({ value: x.code, label: `${x.label} (${x.count})` }))]}
+              choices={[{ value: '', label: `${S.allSources} (${state.list.shabads.length})` }, ...state.list.sources.map((x) => ({ value: x.code, label: `${sourceIn(lang, x.code, x.label)} (${x.count})` }))]}
               onChange={(code) => pick(code || null)}
             />
           ) : state.list.sources.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }} accessibilityRole="radiogroup">
               <Pill label={`${S.allSources} (${state.list.shabads.length})`} active={!source} onPress={() => pick(null)} />
-              {state.list.sources.map((x) => <Pill key={x.code} label={`${x.label} (${x.count})`} active={source === x.code} onPress={() => pick(x.code)} />)}
+              {state.list.sources.map((x) => <Pill key={x.code} label={`${sourceIn(lang, x.code, x.label)} (${x.count})`} active={source === x.code} onPress={() => pick(x.code)} />)}
             </View>
           ) : null}
           {list.slice(0, shown).map((r) => (
-            <ShabadRow key={r.id} r={r} onPress={() => open(r)} right={<Text style={[type.small, { color: t.sub, paddingLeft: 8 }]}>{[r.sourceLabel, S.tracksCount(r.tracks)].filter(Boolean).join('\n')}</Text>} />
+            <ShabadRow key={r.id} r={r} onPress={() => open(r)} right={<Text style={[typo('small', S.byAng), { color: t.sub, paddingLeft: 8 }]}>{[sourceIn(lang, r.source, r.sourceLabel), S.tracksCount(r.tracks)].filter(Boolean).join('\n')}</Text>} />
           ))}
           {!list.length ? <Message text={S.noKirtanList} /> : null}
           {list.length > shown ? <Button title={S.showMoreKirtan} tone="ghost" onPress={() => setShown((n) => n + KIRTAN_SHOWN * 2)} style={{ marginTop: 10 }} /> : null}
@@ -254,13 +258,14 @@ function KirtanShabads() {
 
 function Results({ found, more, retry }: { found: Found; more: () => void; retry: () => void }) {
   const t = useTheme();
+  const { S } = usePothiWords();
   if (found.kind === 'idle') return null;
-  if (found.kind === 'loading') return <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 12 }}><ActivityIndicator color={t.icon} /><Text style={[type.body, { color: t.sub }]}>{S.searching}</Text></View>;
+  if (found.kind === 'loading') return <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 12 }}><ActivityIndicator color={t.icon} /><Text style={[typo('body', S.searching), { color: t.sub }]}>{S.searching}</Text></View>;
   if (found.kind === 'error') return <Message art={found.offline ? 'offline' : 'search'} text={found.offline ? S.needsNet : S.noHits} retry={retry} />;
   if (!found.hits.length) return <Message art="search" text={S.noHits} />;
   return (
     <View>
-      <Text style={[type.small, { color: t.sub }]} accessibilityLiveRegion="polite">{found.fromPhone ? S.offlineHits : S.results(found.total)}</Text>
+      <Text style={[typo('small', S.offlineHits), { color: t.sub }]} accessibilityLiveRegion="polite">{found.fromPhone ? S.offlineHits : S.results(found.total)}</Text>
       {found.hits.map((h, i) => <ShabadRow key={`${h.id}:${i}`} r={h} line={h.line} onPress={() => open(h)} />)}
       {found.page < found.pages && !found.fromPhone ? (
         found.more === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 12 }} /> : <Button title={found.more === 'error' ? S.retry : S.more} tone="ghost" onPress={more} style={{ marginTop: 10 }} />

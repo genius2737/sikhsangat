@@ -2,13 +2,14 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { plainRoman } from '@/paath/logic';
-import { GURMUKHI_LINE, MIN_TOUCH, Button, accentPalette, dark, fonts, radius, type, useTheme, type IconName, type Palette, column } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, Button, accentPalette, dark, fonts, radius, typo, useTheme, type IconName, type Palette, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
 import type { ShabadRef } from './logic';
-import { S } from './strings';
+import { raagTextIn } from './translations';
+import { usePothiWords } from './usePothiWords';
 import { joinClosingMarks } from '@/reader/closing';
 import { HomeButton } from '@/page/WayOn';
 
@@ -23,13 +24,15 @@ export function useReadingTheme(night: boolean): Palette {
 }
 
 export function PothiOff() {
+  const { S } = usePothiWords();
   return <View style={[COLUMN, { padding: 20 }]}><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></View>;
 }
 
 // One Shabad in a list: its first line in Gurmukhi, the roman under it, and where it is.
 export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: () => void; line?: string; right?: React.ReactNode }) {
   const t = useTheme();
-  const where = [r.ang ? S.ang(r.ang) : '', r.raag].filter(Boolean).join(' · ');
+  const { S, lang } = usePothiWords();
+  const where = [r.ang ? S.ang(r.ang) : '', raagTextIn(lang, r.raag)].filter(Boolean).join(' · ');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>
       <Pressable
@@ -40,8 +43,8 @@ export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: 
       >
         {/* A shabad saved elsewhere has only its title until its first line has been fetched. */}
         {line || r.first ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(line || r.first)}</Text> : null}
-        {r.roman && !line ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{plainRoman(r.roman)}</Text> : null}
-        {where ? <Text style={[type.small, { color: t.sub }]}>{where}</Text> : null}
+        {r.roman && !line ? <Text style={[typo('small'), { color: t.sub }]} numberOfLines={1}>{plainRoman(r.roman)}</Text> : null}
+        {where ? <Text style={[typo('small', where), { color: t.sub }]}>{where}</Text> : null}
       </Pressable>
       {right}
     </View>
@@ -63,7 +66,7 @@ export function Tabs<K extends string>({ value, options, onChange }: { value: K;
             accessibilityState={{ selected: sel }} aria-selected={sel}
             style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: MIN_TOUCH, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.6 : 1 })}
           >
-            <Text style={[sel ? type.bodyStrong : type.body, { color: sel ? t.ink : t.sub }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{label}</Text>
+            <Text style={[typo(sel ? 'bodyStrong' : 'body', label), { color: sel ? t.ink : t.sub }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{label}</Text>
           </Pressable>
         );
       })}
@@ -95,10 +98,11 @@ const ART = { empty: EmptySaved, search: EmptySearch, offline: EmptyOffline };
 export function Message({ text, retry, art }: { text: string; retry?: () => void; art?: keyof typeof ART }) {
   const t = useTheme();
   const Art = art ? ART[art] : null;
+  const { S } = usePothiWords();
   return (
     <View style={{ paddingVertical: 16, gap: 12, alignItems: Art ? 'center' : 'flex-start' }}>
       {Art ? <Art style={{ width: '100%', maxWidth: 180 }} /> : null}
-      <Text style={[type.body, { color: t.sub, textAlign: Art ? 'center' : 'left' }]} accessibilityLiveRegion="polite">{text}</Text>
+      <Text style={[typo('body', text), { color: t.sub, textAlign: Art ? 'center' : 'left' }]} accessibilityLiveRegion="polite">{text}</Text>
       {retry ? <Button title={S.retry} tone="ghost" onPress={retry} /> : null}
     </View>
   );

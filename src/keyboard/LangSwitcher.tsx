@@ -2,10 +2,10 @@
 // letter keypad, and the small line under a box that takes all three.
 import React from 'react';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
-import { fonts, GURMUKHI_LINE, MIN_TOUCH, type, useTheme } from '@/ui';
+import { fonts, GURMUKHI_LINE, MIN_TOUCH, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { LANG_HINT, LANG_NAME, SWITCHER, SWITCH_LABEL, type Lang } from './logic';
-import { useChrome } from '@/chrome/useChrome';
+import { LANG_HINT_IN, LANG_NAME, SWITCHER, SWITCH_LABEL, type Lang } from './logic';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 
 export const fontFor = (lang: Lang) => (lang === 'pa' ? fonts.gurmukhi : lang === 'hi' ? fonts.devanagari : fonts.medium);
 // The line height for a face from fontFor: Gurmukhi and Devanagari at least 1.9 times the size (docs/DESIGN-RULES.md),
@@ -41,11 +41,12 @@ export function LangSwitcher({ value, onChange }: { value: Lang; onChange: (l: L
 export function LangHint({ color }: { color?: ColorValue }) {
   const t = useTheme();
   const { on } = useContent();
+  const lang = useChromeLang();
   if (!on('keypads')) return null;
-  const [a, pa, b, hi] = LANG_HINT;
+  const [a, pa, b, hi, end] = LANG_HINT_IN[lang];
   return (
-    <Text testID="kb-hint" style={[type.small, { color: color ?? t.sub, marginTop: 4, lineHeight: 24 }]}>
-      {a}<Text style={{ fontFamily: fonts.gurmukhi }}>{pa}</Text>{b}<Text style={{ fontFamily: fonts.devanagari }}>{hi}</Text>
+    <Text testID="kb-hint" style={[typo('small', b), { color: color ?? t.sub, marginTop: 4 }, lang === 'en' ? { lineHeight: 24 } : null]}>
+      {a}<Text style={{ fontFamily: fonts.gurmukhi }}>{pa}</Text>{b}<Text style={{ fontFamily: fonts.devanagari }}>{hi}</Text>{end}
     </Text>
   );
 }

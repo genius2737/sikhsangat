@@ -2,11 +2,18 @@
 //
 // DRAFT FOR THE OWNER'S APPROVAL. This is the draft of docs/release/PRIVACY-POLICY.md, with every statement checked
 // again in the code on 24 December 2026; the file each one was checked in is named in a "Checked in" comment beside it. It is plain
-// words, not legal advice, and nobody has approved it yet. English only: it is translated after the owner approves the
-// English. When a feature starts to handle information in another way, change this file and the .md together.
+// words, not legal advice, and nobody has approved it yet. When a feature starts to handle information in another way,
+// change this file and the .md together.
+//
+// The Punjabi and Hindi are in ./translations.ts, keyed by the English sentence as it stands here: DRAFTS of 24 December
+// 2026 that no native speaker has read. The page says so and offers the English, which is the text that counts. Change a
+// sentence here and its Punjabi and Hindi must be written again (policy.test.mjs fails until they are).
 //
 // WHAT THE OWNER STILL HAS TO FILL IN is all in OWNER_DETAILS, here and nowhere else. A detail that is still empty is
 // never shown and never guessed: the sentence that needs it is left out, and a visitor never sees a bracket or a blank.
+import type { Lang } from '../onboarding/logic.ts';
+import { policyLine } from './translations.ts';
+
 export type OwnerDetails = {
   publishedOn: string; // the day the owner publishes the policy, in words: '2 January 2027' (the "Last updated" line)
   owner: string; // who publishes the app: the owner's or the organisation's name, as in Play Console and App Store Connect
@@ -23,21 +30,27 @@ export type PolicySection = { id: string; title: string; paras: string[]; points
 // `on(flag)` is useContent().on. `server` says whether this build has our server (API_URL): without it nothing below
 // that needs it is ever sent. A section about a feature that is switched off is left out, so the page never describes
 // something the person cannot find.
-export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerDetails = OWNER_DETAILS): PolicySection[] {
+export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerDetails = OWNER_DETAILS, lang: Lang = 'en'): PolicySection[] {
   const has = (v: string) => typeof v === 'string' && v.trim().length > 0;
+  const t = (en: string, values?: Record<string, string>) => policyLine(lang, en, values); // the sentence in the page's language
   const online = (flag: string) => server && on(flag); // features that need our server
   const accounts = online('accounts');
   const kirat = online('kirat');
   const pick = (...lines: (string | false)[]) => lines.filter((l): l is string => !!l);
   const out: PolicySection[] = [];
-  const add = (show: boolean, s: PolicySection) => { if (show) out.push({ ...s, points: s.points?.length ? s.points : undefined, after: s.after?.length ? s.after : undefined }); };
+  const said = (lines?: string[]) => (lines?.length ? lines.map((x) => t(x)) : undefined);
+  // Every line goes through t() here; one put together from several sentences went through it sentence by sentence.
+  const add = (show: boolean, s: PolicySection) => { if (show) out.push({ ...s, title: t(s.title), paras: said(s.paras) ?? [], points: said(s.points), after: said(s.after) }); };
 
   // Checked in: app.json (nothing tracks), package.json (no advertising, analytics or crash package), app/kirat/post.tsx.
   add(true, {
     id: 'short', title: 'In short', paras: [],
     points: pick(
       accounts ? 'You do not need an account. An account is only for saving your progress online.' : 'You do not need an account.',
-      kirat ? 'We ask for contact details only if you choose to post on Kirat, because people use them to reach you.' : 'The app does not ask for your name, email address or phone number.',
+      [
+        kirat ? 'We ask for contact details only if you choose to post on Kirat, because people use them to reach you.' : 'The app does not ask for your name, email address or phone number.',
+        online('feedback') && 'Send feedback has a box for your name or contact, which you can leave empty.', // app/feedback.tsx
+      ].filter((x): x is string => !!x).map((x) => t(x)).join(' '),
       'What you save in the app stays on your device, unless you choose one of the features described below that send it.',
       'The app has no advertising, no analytics and no crash reporting, and it does not follow you across other apps or websites. We do not sell personal information.',
     ),
@@ -73,7 +86,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     paras: ['To show and play content, the app asks these services for it. Like any request on the internet, each one receives your device’s IP address so that it can answer.'],
     points: pick(
       'BaniDB, for Gurbani text and translations. When you search Gurbani, the words you type are sent to BaniDB.',
-      server && `Our own server, for lists, settings and other content. When you search a list that is kept there, the words you type are sent to it. It does not keep a record of requests. To stop misuse it counts how often an IP address asks, in memory only.${has(d.serverLogs) ? ` ${d.serverLogs.trim()}` : ''}`,
+      server && ['Our own server, for lists, settings and other content. When you search a list that is kept there, the words you type are sent to it. It does not keep a record of requests. To stop misuse it counts how often an IP address asks, in memory only.', d.serverLogs.trim()].filter(Boolean).map((x) => t(x)).join(' '),
       'The place that holds what you play. Audio and video come from the broadcaster, SikhLive.com, SGPC, SikhNet or our own server, or from the official YouTube, SoundCloud, Spotify or Apple Music players shown inside the app. Some pages also open inside the app. These services may use cookies under their own privacy policies.',
       on('gurdwaras') && 'OpenStreetMap, for maps and directions shown inside the app.',
     ),
@@ -101,13 +114,13 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   // Checked in: src/listen/report.ts, backend/listenfail.js.
   add(online('radio') || online('kirtan_library') || online('library') || online('sehaj'), {
     id: 'playback', title: 'When something does not play',
-    paras: ['If a radio station or a recording from one of the app’s lists fails to play, the app tells our server which one it was and a word for why, for example “timeout”. Nothing about you or your device is in the report. Only a count is kept, so that broken links can be mended.'],
+    paras: ['If a radio station or a recording from one of the app’s lists fails to play, the app tells our server which one it was and a word for why, for example “timeout”. Nothing about you or your device is in the report. Only a count, the times and those words are kept, so that broken links can be mended.'],
   });
 
   // Checked in: src/gurmukhi/recordApi.ts (consent: true), app/learn/record.tsx, backend/gurmukhisound.js.
   add(online('gurmukhi_record'), {
     id: 'recorder', title: 'Recording letters with a recorder code',
-    paras: ['A few people are given a code to help record the sounds of Gurmukhi. If you enter such a code, agree, and send a recording, it goes to our server and is played to learners in the app with the name given with your code. You can take your own recording out in the app at any time. Without a code, nothing you record is sent.'],
+    paras: ['A few people are given a code to help record the sounds of Gurmukhi. If you enter such a code, agree, and send a recording, it goes to our server and is played to learners in the app with the name given with your code. You can take your own recording out in the app until it is approved; after that, only if your code lets you publish. The sound file itself may stay on our server. Without a code, nothing you record is sent.'],
   });
 
   // Checked in: src/accounts/sync.ts, backend/accounts.js (scrypt hashes, 30-day sessions as hashes), backend/progress.js
@@ -115,7 +128,12 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   add(accounts, {
     id: 'account', title: 'Saving your progress online',
     paras: [
-      `If you make an account, our server keeps the username you choose, your password and recovery code (only in a scrambled form that cannot be read back), and your progress in Learn.${on('affirm_edit') ? ' It also keeps your own affirmation lists.' : ''}${on('sync_saved_simran') ? ' It also keeps your Saved items and your Simran count for each day.' : ''} We send no emails, even if your username is an email address.`,
+      [
+        'If you make an account, our server keeps the username you choose, your password and recovery code (only in a scrambled form that cannot be read back), and your progress in Learn.',
+        on('affirm_edit') && 'It also keeps your own affirmation lists.',
+        on('sync_saved_simran') && 'It also keeps your Saved items and your Simran count for each day.',
+        'We send no emails, even if your username is an email address.',
+      ].filter((x): x is string => !!x).map((x) => t(x)).join(' '),
       ...(on('social_login') ? ['If you sign in with Google or Apple, we keep only an account number made for this app, never your name, email or photo.'] : []),
       'You can download everything kept for you, or delete the account and all of it, on the same screen.',
     ],
@@ -125,7 +143,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   // people who opted in; leaving hides the entry at once), backend/accounts.js (deleting the account deletes them).
   add(online('points'), {
     id: 'points', title: 'Seva and streak',
-    paras: ['Your diary of paath and simran stays on your device while you are signed out. Signed in, it is kept with your account. Other people see it only if you join the board: then they see the nickname you pick, your country if you add one, and your points. You can leave the board at any time, and your entry is hidden at once.'],
+    paras: ['Your diary of paath and simran stays on your device while you are signed out. Signed in, it is kept with your account. Other people see it only if you join the board: then they see the nickname you pick, your country if you add one, your points and your streak. You can leave the board at any time, and your entry is hidden at once.'],
   });
 
   // Checked in: app/feedback.tsx, backend/feedback.js (the stored fields; the address is never stored).
@@ -170,7 +188,9 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
       on('gurdwaras') && 'Location: only to find Gurdwaras near you, when you ask.',
       'Notifications and alarms: for the reminders you set.',
       'Microphone: only when you choose something that listens or records, such as Sing Kirtan or Learn. What it hears stays on your device, unless you send a recording with a recorder code.',
-      (on('familytree') || kirat) && `Photos: only the ones you choose${kirat ? ', for a Kirat post' : ''}${kirat && on('familytree') ? ' or your family tree' : on('familytree') ? ', for your family tree' : ''}.`,
+      kirat && on('familytree') ? 'Photos: only the ones you choose, for a Kirat post or your family tree.'
+        : kirat ? 'Photos: only the ones you choose, for a Kirat post.'
+          : on('familytree') && 'Photos: only the ones you choose, for your family tree.',
       on('affirm_everywhere') && 'Showing over other apps (Android): only if you switch on affirmations over other apps.',
     ),
   });
@@ -181,13 +201,18 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   // Checked in: plugins/withRadioNetwork.js (cleartextTrafficPermitted="false"); every address in src/ is https.
   add(true, { id: 'security', title: 'Security', paras: ['The app connects only over secure (https) addresses. What stays on your device is kept in the app’s own storage.'] });
 
-  const write = has(d.email) ? `write to ${d.email.trim()}` : online('feedback') ? 'use Send feedback in the app' : '';
+  const write = has(d.email) ? t('To ask about your information, or to have something you sent us deleted, write to {email}.', { email: d.email.trim() })
+    : online('feedback') ? t('To ask about your information, or to have something you sent us deleted, use Send feedback in the app.') : '';
   add(true, {
     id: 'choices', title: 'Your choices',
     paras: [
       'Clear the app’s storage, or uninstall it, to remove everything kept on your device.',
-      ...(accounts || kirat ? [`You can delete ${[accounts && 'an account on its own screen', kirat && 'a Kirat post in My posts'].filter(Boolean).join(', and ')}.`] : []),
-      ...(write ? [`To ask about your information, or to have something you sent us deleted, ${write}.${has(d.answerDays) ? ` We answer within ${d.answerDays.trim()} days.` : ''}`] : []),
+      ...pick(
+        accounts && kirat ? 'You can delete an account on its own screen, and a Kirat post in My posts.'
+          : accounts ? 'You can delete an account on its own screen.'
+            : kirat && 'You can delete a Kirat post in My posts.',
+      ),
+      ...(write ? [[write, has(d.answerDays) && t('We answer within {days} days.', { days: d.answerDays.trim() })].filter(Boolean).join(' ')] : []),
     ],
   });
   add(true, { id: 'changes', title: 'Changes to this policy', paras: ['If the app starts to handle information in another way, this page changes with it.'] });
@@ -197,11 +222,15 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
 }
 
 // The lines above the first heading.
-export function policyIntro(d: OwnerDetails = OWNER_DETAILS): string[] {
-  const has = (v: string) => typeof v === 'string' && v.trim().length > 0;
+export function policyIntro(d: OwnerDetails = OWNER_DETAILS, lang: Lang = 'en'): string[] {
+  const t = (en: string, values?: Record<string, string>) => policyLine(lang, en, values);
+  const v = (x: string) => (typeof x === 'string' ? x.trim() : '');
+  const about = v(d.website)
+    ? t('This page says what happens to your information when you use Sangat Saathi on a phone or tablet, or on our website, {website}.', { website: v(d.website) })
+    : t('This page says what happens to your information when you use Sangat Saathi on a phone or tablet, or on our website.');
   return [
-    ...(has(d.publishedOn) ? [`Last updated ${d.publishedOn.trim()}.`] : []),
-    `${has(d.owner) ? `Sangat Saathi is made by ${d.owner.trim()}. ` : ''}This page says what happens to your information when you use Sangat Saathi on a phone or tablet, or on ${has(d.website) ? `our website, ${d.website.trim()}` : 'our website'}.`,
+    ...(v(d.publishedOn) ? [t('Last updated {date}.', { date: v(d.publishedOn) })] : []),
+    [v(d.owner) && t('Sangat Saathi is made by {owner}.', { owner: v(d.owner) }), about].filter(Boolean).join(' '),
   ];
 }
 
