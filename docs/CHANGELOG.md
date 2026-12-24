@@ -1,5 +1,11 @@
 # Changelog
 
+## The dashboard in Punjabi on every page, and every kind of button pressed (25 Dec)
+
+The language button now puts the menu, headings, buttons, labels and common messages of every page in Punjabi (drafts,
+`backend/adminwordspage.js`); what the owner typed is never changed. `npm run test:admin-press` presses one of each kind of
+button on every page in a real browser: 915 kinds, no error, in English and in Punjabi (docs/DASHBOARD-BUTTONS.md).
+
 ## Next and Previous on the phone's lock screen and headsets
 
 For everything that plays from a list, on Android and iPhone, by a small native helper (`modules/sangat-track-buttons`)

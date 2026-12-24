@@ -1274,7 +1274,7 @@ function sendFont(req, res, name) {
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
-const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'adminwords.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
+const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'adminwords.js', 'adminwordspage.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
 // Put together once and again only when one of its files changes; cut at each <script>, where the nonce goes.
 let adminPage = { state: '', pieces: [] };
 function adminPieces() {
@@ -1298,6 +1298,7 @@ function buildAdmin() {
     // The hourly station check, and broken and missing Library recordings (backend/radiocheck.js, backend/libraryhealth.js).
     .replace('/* adminhealth.js */', () => fs.readFileSync(path.join(__dirname, 'adminhealth.js'), 'utf8'))
     .replace('/* adminwords.js */', () => fs.readFileSync(path.join(__dirname, 'adminwords.js'), 'utf8'))
+    .replace('/* adminwordspage.js */', () => fs.readFileSync(path.join(__dirname, 'adminwordspage.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))

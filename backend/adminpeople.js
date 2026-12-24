@@ -15,11 +15,13 @@ const pickLang = () => (store.get('ss_admin_lang') === 'pa' ? 'pa' : 'en');
 const aw = (text, vars) => AdminWords.say(pickLang(), current, text, vars);
 const inPunjabi = () => pickLang() === 'pa' && AdminWords.READY.includes(current);
 const draftNote = () => (inPunjabi() ? `<div class="notice" role="note"><span class="i i-information-circle" aria-hidden="true"></span><div>${esc(aw('Draft translation: no Punjabi reader has checked these words yet.'))}<br><span lang="en">Draft translation: no Punjabi reader has checked these words yet.</span></div></div>` : '');
+// Every page's own words in Punjabi (backend/adminwordspage.js). english(e): what a line said before, for the menu's search.
+const pageWords = { look: () => {}, english: () => '', begin() { if (document.body && document.createTreeWalker) Object.assign(this, AdminPageWords.start(document, () => pickLang() === 'pa')); } };
 function paintLang() { $('#langLbl').innerHTML = pickLang() === 'pa' ? 'Language: <span lang="pa">ਪੰਜਾਬੀ</span>' : 'Language: English'; }
 $('#navLang').onclick = () => {
-  store.set('ss_admin_lang', pickLang() === 'pa' ? 'en' : 'pa'); paintLang();
+  store.set('ss_admin_lang', pickLang() === 'pa' ? 'en' : 'pa'); paintLang(); pageWords.look();
   if (AdminWords.READY.includes(current)) return go(lastPage);
-  toast(pickLang() === 'pa' ? 'Punjabi is chosen. So far the Review queue page is in Punjabi; the others stay in English.' : 'English is chosen.');
+  toast(pickLang() === 'pa' ? 'Punjabi is chosen: a draft that no Punjabi reader has checked yet. Longer explanations stay in English.' : 'English is chosen.');
 };
 const SIZES = [100, 115, 130, 150];
 function applySize(v) {

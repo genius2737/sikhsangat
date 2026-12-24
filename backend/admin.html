@@ -655,6 +655,7 @@
 /* adminkeyboard.js */
 /* audiocleanpage.js */
 /* adminwords.js */
+/* adminwordspage.js */
 const $ = (s, el = document) => el.querySelector(s);
 // The app's icons and pictures (backend/adminart.js, made from src/art).
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: AdminArt.css }));
@@ -1178,7 +1179,7 @@ function groupMenu() {
     menu.querySelectorAll('details.grp').forEach((d) => {
       if (q && !opened.has(d)) opened.set(d, d.open); // remember how it was, to put it back when the box is cleared
       let hit = 0;
-      d.querySelectorAll('.item').forEach((a) => { const m = !q || a.textContent.toLowerCase().includes(q); a.classList.toggle('mhide', !m); if (m) hit++; });
+      d.querySelectorAll('.item').forEach((a) => { const m = !q || (a.textContent + ' ' + pageWords.english(a)).toLowerCase().includes(q); a.classList.toggle('mhide', !m); if (m) hit++; });
       d.hidden = !!q && !hit; if (q) d.open = hit > 0; else if (opened.has(d)) { d.open = opened.get(d); opened.delete(d); }
       any = any || hit > 0;
     });
@@ -4584,6 +4585,7 @@ new MutationObserver(() => {
     for (const body of t.tBodies) for (const tr of body.rows) [...tr.cells].forEach((td, i) => { if (td.colSpan === 1 && names[i]) td.dataset.label = names[i]; });
   }
 }).observe($('#main'), { childList: true, subtree: true });
+pageWords.begin(); // the menu, buttons, labels and headings of every page, while Punjabi is chosen
 </script>
 </body>
 </html>
