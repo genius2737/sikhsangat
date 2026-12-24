@@ -51,7 +51,10 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
         {title ? <Text style={[type.small, { color: t.sub }]}>{title}</Text> : null}
       </Pressable>
       <Round icon={fav ? 'heart' : 'heart-outline'} on={fav} label={fav ? L.unfav(name) : L.fav(name)} onPress={() => toggleFav(key)} />
-      {daily ? <View style={{ width: MIN_TOUCH }} /> : (
+      {daily ? (
+        // Already in the daily Nitnem: a tick where the plus would stand, as the line above the list says (L2).
+        <View accessible accessibilityLabel={L.inNitnem} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}><Icon name="checkmark" size={22} color={t.sub} /></View>
+      ) : (
         <Round icon={added ? 'remove-circle' : 'add-circle-outline'} on={added} label={added ? L.removeNitnem(name) : L.addNitnem(name)} onPress={() => toggleNitnemExtra(id)} />
       )}
     </View>
