@@ -15,7 +15,7 @@ import { HarmoniumGate } from '@/harmonium/components';
 import { useFeel, useHarmoniumData } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
 import { useGameBest } from '@/harmonium/gameStore';
-import { alankarSources, angRange, bestKey, DEFAULT_SPEED, percent, shabadSources, speedLabel, SPEEDS, type GameSource, type Speed } from '@/harmonium/game';
+import { alankarSources, angRange, bestKey, DEFAULT_SPEED, isScored, percent, shabadSources, speedLabel, SPEEDS, type GameSource, type Speed } from '@/harmonium/game';
 
 export default function GameListScreen() {
   return <HarmoniumGate><GameList /></HarmoniumGate>;
@@ -48,7 +48,7 @@ function GameList() {
   const open = (g: GameSource) => router.push(`/harmonium/game-play?id=${encodeURIComponent(g.id)}&speed=${speed}`);
   const row = (g: GameSource) => {
     const b = best.state.best[bestKey(g.id, speed)];
-    const detail = b ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: b.score, accuracy: percent(b.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) });
+    const detail = !isScored(g) ? ct('Play along with the notes. There is no score.') : b ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: b.score, accuracy: percent(b.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) });
     return (
       <Pressable key={g.id} onPress={() => open(g)} accessibilityRole="button" accessibilityLabel={`${g.title}. ${detail}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: look.border, borderBottomColor: look.line, opacity: pressed ? 0.8 : 1 })}>

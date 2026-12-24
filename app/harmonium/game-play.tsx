@@ -22,7 +22,7 @@ import { useGameBest } from '@/harmonium/gameStore';
 import { FallingBoard, GameKeys } from '@/harmonium/GameBoard';
 import { drawnName } from '@/harmonium/logic';
 import {
-  advance, alankarSources, angRange, bestKey, buildSong, finished, judged, leaningWords, MISSED_WORD, percent, planBoard, resolved, resultWords, shabadSources, speedLabel, speedOf,
+  advance, alankarSources, angRange, bestKey, buildSong, finished, isScored, judged, leaningWords, MISSED_WORD, percent, planBoard, resolved, resultWords, shabadSources, speedLabel, speedOf,
   SPEEDS, START_RUN, summarize, suggestSpeed, tap, tapWords, TAIL_MS, LOOKAHEAD_MS, type GameSource, type Run, type Song, type Speed, type Summary,
 } from '@/harmonium/game';
 
@@ -67,6 +67,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
   const { x, f } = useFeel();
   const sound = useKeySound();
   const best = useGameBest();
+  const scored = isScored(source); // a shabad is played along: nothing is counted, judged aloud or saved
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const s = Math.min(x.textScale, 1.3);
@@ -110,10 +111,10 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
     ended.current = true;
     cancelAnimationFrame(frame.current);
     const sum = summarize(sg, runRef.current);
-    const out = best.save(source.id, sg.speed, sum);
-    setDone({ sum, newBest: out.newBest, previousScore: out.previous ? out.previous.score : null });
+    const out = scored ? best.save(source.id, sg.speed, sum) : null;
+    setDone({ sum, newBest: !!out?.newBest, previousScore: out?.previous ? out.previous.score : null });
     setPhase('done');
-  }, [best, source.id]);
+  }, [best, source.id, scored]);
 
   const loop = useCallback(() => {
     const sg = songRef.current;
@@ -123,13 +124,13 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
     const nextRun = advance(sg, runRef.current, tm);
     if (nextRun !== runRef.current) {
       runRef.current = nextRun; setRun(nextRun);
-      if (resolved(nextRun) > before && nextRun.combo === 0) setSaid(MISSED_WORD);
+      if (scored && resolved(nextRun) > before && nextRun.combo === 0) setSaid(MISSED_WORD);
     }
     setNow(tm);
     if (finished(runRef.current) && tm >= sg.notes[sg.notes.length - 1].at + TAIL_MS) { finish(); return; }
     if (tm > sg.endMs + 1500) { finish(); return; }
     frame.current = requestAnimationFrame(loop);
-  }, [finish]);
+  }, [finish, scored]);
 
   const start = useCallback((sp: Speed) => {
     cancelAnimationFrame(frame.current);
@@ -156,8 +157,8 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
     if (!judged(sg, tm)) return;
     const out = tap(sg, runRef.current, k, tm);
     runRef.current = out.run; setRun(out.run);
-    setSaid(tapWords(out.event));
-  }, [sound]);
+    if (scored) setSaid(tapWords(out.event));
+  }, [sound, scored]);
 
   // The key to be ready for: the next note that has not been judged, once it is close.
   const lit = useMemo(() => {
@@ -178,7 +179,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
         <Icon name="arrow-back" size={20} color={t.ink} />
       </Pressable>
       <Text accessibilityRole="header" numberOfLines={1} style={[type.heading, { flex: 1, color: t.ink, fontSize: 17 * s }]}>{source.title}</Text>
-      {phase === 'play' && song ? (
+      {phase === 'play' && song && scored ? (
         <Text accessibilityLabel={ct('Score {score}, combo {combo}', { score: run.score, combo: run.combo })} style={[typo('label', ct('Score {score}', { score: run.score }), 15 * s), { color: t.ink }]}>{ct('Score {score}', { score: run.score })}{run.combo > 1 ? `  ·  ${ct('Combo {combo}', { combo: run.combo })}` : ''}</Text>
       ) : null}
       {phase === 'play' ? <Pill label={ct('Stop')} active={false} accessibilityLabel={ct('Stop and choose again')} onPress={toReady} /> : null}
@@ -225,14 +226,14 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
             return a ? <Text style={[typo('small', words, 14 * s), { color: t.sub }]}>{words}</Text> : null;
           })()}
           {source.piece.about ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{source.piece.about}</P> : null}
-          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Tap the key under each note at the moment the note touches the keys. A wrong key or a tap with no note is not a hit.')}</P>
+          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct(scored ? 'Tap the key under each note at the moment the note touches the keys. A wrong key or a tap with no note is not a hit.' : 'Press the key under each note as the note touches the keys. This is Gurbani, so it is played along: there is no score.')}</P>
           {plan.folded ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('This piece spans more keys than fit on the screen, so each note is shown in the nearest octave on screen. Tap the same swara there.')}</P> : null}
           <Text style={[typo('bodyStrong', ct('Speed'), 16 * s), { color: t.ink }]}>{ct('Speed')}</Text>
           {pills}
-          {(() => {
+          {scored ? (() => {
             const words = bestNow ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: bestNow.score, accuracy: percent(bestNow.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) });
             return <Text style={[typo('small', words, 14 * s), { color: t.sub }]}>{words}</Text>;
-          })()}
+          })() : null}
           <Button title={ct('Start')} icon="play" tone="accent" disabled={!best.ready} onPress={() => start(speed)} />
         </ScrollView>
       ) : null}
@@ -253,11 +254,11 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
 
       {phase === 'done' && done ? (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 12, paddingTop: 4 }, pad]}>
-          <Result done={done} speed={speed} ct={ct} s={s} />
+          {scored ? <Result done={done} speed={speed} ct={ct} s={s} /> : <P style={typo('bodyStrong', ct('You have played it through. Play it again as often as you like.'), 17 * s)}>{ct('You have played it through. Play it again as often as you like.')}</P>}
           {pills}
           <View style={{ gap: 10 }}>
             <Button title={ct('Play again at {speed}', { speed: speedLabel(speed) })} icon="refresh" tone="accent" onPress={() => start(speed)} />
-            {(() => { const next = suggestSpeed(done.sum, speed); return next ? <Button title={ct('Try {speed}', { speed: speedLabel(next) })} tone="ghost" onPress={() => start(next)} /> : null; })()}
+            {(() => { const next = scored ? suggestSpeed(done.sum, speed) : null; return next ? <Button title={ct('Try {speed}', { speed: speedLabel(next) })} tone="ghost" onPress={() => start(next)} /> : null; })()}
             <Button title={ct('Back to the list')} tone="ghost" onPress={back} />
           </View>
         </ScrollView>
