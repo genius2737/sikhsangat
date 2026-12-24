@@ -966,11 +966,14 @@ function sendBuilt(req, res, build, { key = req.url, cache = 'public, max-age=60
 }
 // One part of the content answer. A list whose file is damaged keeps its last good rows (or is empty after a restart)
 // and is named in the log; before, one damaged file gave every visitor an error in place of the whole app's content.
+// Good only for the settings and hidden rows it was made with: a section switched off since is never served from it.
 const lastGood = new Map(), saidDamaged = new Map();
 function part(name, read, empty) {
-  try { const v = read(); lastGood.set(name, v); saidDamaged.delete(name); return v; } catch (e) {
+  const shownBy = [path.join(DATA_DIR, 'config.json'), hiddenFile].map(mtimeOf).join();
+  try { const v = read(); lastGood.set(name, { v, shownBy }); saidDamaged.delete(name); return v; } catch (e) {
     if (saidDamaged.get(name) !== e.message) { saidDamaged.set(name, e.message); console.error(`${name} could not be read; its last good copy is served:`, e.message); }
-    return lastGood.has(name) ? lastGood.get(name) : empty;
+    const kept = lastGood.get(name);
+    return kept && kept.shownBy === shownBy ? kept.v : empty;
   }
 }
 // Library answers are cached by the phone for a minute, revalidated with an ETag and gzipped when the phone accepts it.
