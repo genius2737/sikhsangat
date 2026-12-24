@@ -27,6 +27,8 @@ import {
 import { noteWord, sayTutor } from './say';
 import { allPassed, currentLevel, LEVELS, levelById, levelOpen, practiceRound, recordPractice, recordTry, startLevel, type Level } from './lessons';
 import { useTutorProgress } from './store';
+import { greet, levelReason, nextPlan, rememberRound, roundFeedback, teacherOn, weakFor, type Plan, type RoundFeedback } from './teacher';
+import { useTeacherMemory } from './teacherStore';
 
 const clock = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 export const TUTOR_ROUTE = '/harmonium/tutor';
@@ -53,6 +55,39 @@ function Off() {
   return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('The harmonium tutor is not switched on.')} /></Screen>;
 }
 
+// ---------- the teacher guide (feat_harm_teacher): fixed rules in ./teacher.ts, nothing online ----------
+function TeacherCard({ hello, plan, s, onGo }: { hello: string | null; plan: Plan; s: number; onGo: () => void }) {
+  const t = useTheme();
+  const body = { color: t.ink, fontSize: 16 * s, lineHeight: 24 * s };
+  return (
+    <View style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginTop: 16, gap: 8 }}>
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * s, lineHeight: 27 * s }]}>Your teacher guide</Text>
+      {hello ? <Text style={[type.body, body]}>{hello}</Text> : null}
+      <Text style={[type.bodyStrong, body]}>Next: {plan.what}</Text>
+      <Text style={[type.body, body]}>Why: {plan.why}</Text>
+      <View accessibilityRole="list" style={{ gap: 4 }}>
+        <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>How to practise</Text>
+        {plan.how.map((h, i) => <Text key={i} style={[type.body, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>{i + 1}. {h}</Text>)}
+      </View>
+      <Button title={plan.title} tone="accent" icon={plan.practice ? 'barbell' : 'arrow-forward'} onPress={onGo} />
+    </View>
+  );
+}
+
+function FeedbackCard({ fb, s }: { fb: RoundFeedback; s: number }) {
+  const t = useTheme();
+  const line = [type.body, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s }];
+  return (
+    <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 14, gap: 6 }}>
+      <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, fontSize: 17 * s, lineHeight: 25 * s }]}>Your teacher guide: {fb.headline}</Text>
+      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>What went well</Text>
+      {fb.good.map((g, i) => <Text key={`g${i}`} style={line}>{g}</Text>)}
+      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>What to work on</Text>
+      {fb.work.map((w, i) => <Text key={`w${i}`} style={line}>{w}</Text>)}
+    </View>
+  );
+}
+
 // ---------- the list of levels ----------
 export function TutorListScreen() {
   return <HarmoniumGate><TutorList /></HarmoniumGate>;
@@ -66,10 +101,13 @@ function TutorList() {
   const { x } = useFeel();
   const look = useLook(x);
   const { progress, ready, update, clear } = useTutorProgress();
+  const teacher = useTeacherMemory();
   const [confirm, setConfirm] = useState(false);
   const s = Math.min(x.textScale, 1.3);
   if (!on('harm_tutor')) return <Off />;
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /></Screen>;
+  if (!ready || !teacher.ready) return <Screen wide><Stack.Screen options={{ title: ct('Harmonium tutor') }} /></Screen>;
+  const guide = teacherOn(on);
+  const plan = guide ? nextPlan(progress, teacher.memory) : null;
 
   const passed = LEVELS.filter((l) => progress.best[l.id]?.passed).length;
   const cur = currentLevel(progress);
@@ -83,6 +121,7 @@ function TutorList() {
       <P style={{ fontSize: 16 * s, lineHeight: 24 * s, marginTop: 6 }}>
         {ct('Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet.')}
       </P>
+      {plan ? <TeacherCard hello={greet(progress, teacher.memory, new Date().getHours())} plan={plan} s={s} onGo={() => router.push(playRoute(plan.level.id, plan.practice) as never)} /> : null}
 
       <View style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginTop: 16, gap: 10 }}>
         <Tx accessibilityRole="header" v="heading" size={19 * s} color={t.ink}>{ct('Your progress')}</Tx>
@@ -92,7 +131,7 @@ function TutorList() {
         </View>
         <Button
           title={finished ? ct('All levels passed: play level {n} again', { n: cur.n }) : curBest ? ct('Continue: level {n}, {title}', { n: cur.n, title: ct(cur.title) }) : ct('Start: level {n}, {title}', { n: cur.n, title: ct(cur.title) })}
-          tone="accent" icon="arrow-forward" onPress={() => router.push(playRoute(cur.id) as never)}
+          tone={plan ? 'ghost' : 'accent'} icon="arrow-forward" onPress={() => router.push(playRoute(cur.id) as never)}
         />
         {practice ? <Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.push(playRoute(cur.id, true) as never)} /> : null}
         {practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('Notes you missed come back here, each between steady neighbours, until you play them right.')}</P> : null}
@@ -133,12 +172,12 @@ function TutorList() {
           <View style={{ gap: 8 }}>
             <P style={{ fontSize: 15 * s }}>{ct("Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that.")}</P>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button title={ct('Clear tutor progress')} onPress={() => { clear(); setConfirm(false); }} style={{ flex: 1 }} />
+              <Button title={ct('Clear tutor progress')} onPress={() => { clear(); teacher.clear(); setConfirm(false); }} style={{ flex: 1 }} />
               <Button title={ct('Keep it')} tone="ghost" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
             </View>
           </View>
         ) : (
-          <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH + 12, justifyContent: 'center' }}>
+          <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" accessibilityLabel={ct('Clear my tutor progress')} style={{ minHeight: MIN_TOUCH + 12, justifyContent: 'center' }}>
             <Tx v="body" size={15 * s} color={look.sub}>{ct('Clear my tutor progress')}</Tx>
           </Pressable>
         )}
@@ -172,7 +211,7 @@ function Entry({ levelId, practice }: { levelId: string; practice: boolean }) {
 }
 
 type Phase = 'ready' | 'play' | 'done';
-type Outcome = { r: Results; verdict: Verdict | null; practice: boolean; newlyOpened: boolean };
+type Outcome = { r: Results; verdict: Verdict | null; practice: boolean; newlyOpened: boolean; fb: RoundFeedback };
 
 function Stat({ label, value, s }: { label: string; value: string; s: number }) {
   const t = useTheme();
@@ -194,6 +233,9 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
   const { state } = useHarmonium();
   const sound = useKeySound();
   const { progress, update } = useTutorProgress();
+  const { on } = useContent();
+  const teacher = useTeacherMemory();
+  const guide = teacherOn(on);
   const s = Math.min(x.textScale, 1.3);
   const shift = state.settings.shift;
 
@@ -206,6 +248,7 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef(progress);
   progressRef.current = progress;
+  const teacherUpdate = teacher.update;
 
   const stopClicks = useCallback(() => { if (timer.current) { clearInterval(timer.current); timer.current = null; } }, []);
   const toReady = useCallback(() => {
@@ -223,17 +266,20 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
     stopClicks();
     phaseRef.current = 'done';
     const r = results(fin);
+    const best = progressRef.current.best[level.id];
+    const weakBefore = weakFor(progressRef.current, level).length;
+    teacherUpdate((m) => rememberRound(m, level, practice));
     if (practice) {
       update((p) => recordPractice(p, fin));
-      setOut({ r, verdict: null, practice: true, newlyOpened: false });
+      setOut({ r, verdict: null, practice: true, newlyOpened: false, fb: roundFeedback({ level, practice: true, r, verdict: null, before: best, weakBefore }) });
     } else {
       const verdict = judge(level.pass, r);
       const before = progressRef.current.reached;
       update((p) => recordTry(p, level, fin, verdict.passed));
-      setOut({ r, verdict, practice: false, newlyOpened: verdict.passed && level.n < LEVELS.length && level.n + 1 > before });
+      setOut({ r, verdict, practice: false, newlyOpened: verdict.passed && level.n < LEVELS.length && level.n + 1 > before, fb: roundFeedback({ level, practice: false, r, verdict, before: best, weakBefore }) });
     }
     setPhase('done');
-  }, [level, practice, stopClicks, update]);
+  }, [level, practice, stopClicks, update, teacherUpdate]);
 
   const start = useCallback(() => {
     stopClicks();
@@ -281,6 +327,17 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
   const nextLevel = LEVELS[level.n] ?? null;
   // A practice round needs weak notes; once every one is played right there is nothing to start, so no Start button.
   const canPractise = !!practiceRound(progress, level);
+  // The guide's next step, from the progress as saved after the round just played.
+  const plan = guide && phase === 'done' ? nextPlan(progress, teacher.memory) : null;
+  const goPlan = (pl: Plan) => {
+    if (pl.level.id === level.id && pl.practice === practice) start(); // the same screen: start the round here
+    else router.replace(playRoute(pl.level.id, pl.practice) as never);
+  };
+  // When the guide's button already goes to the next level, the plain Next button would only repeat it.
+  const planIsNext = !!plan && !!nextLevel && !plan.practice && plan.level.id === nextLevel.id;
+  const brief = !guide ? null
+    : practice ? (() => { const w = weakFor(progress, level); return w.length ? `Your teacher guide: this round is ${w.map((n) => n.name).join(', ')}, the notes your saved marks show you miss most.` : null; })()
+    : `Your teacher guide: ${levelReason(level, progress.best[level.id])}`;
 
   const panel = (
     <View style={{ gap: 12 }}>
@@ -289,6 +346,7 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
       {phase === 'ready' ? (
         <>
           <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{practice ? ct('The notes you missed, each between steady neighbours. Press the key that glows.') : ct(level.goal)}</P>
+          {brief ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{brief}</P> : null}
           {practice ? null : <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct(level.tip)}</P>}
           <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{sayTutor(lang, BELLOWS_WORDS)} {level.bpm && !practice ? ct('Four clicks first, then begin: one note on each click, at {bpm} beats a minute.', { bpm: level.bpm }) : ct('The tutor waits for every key. There is no hurry.')}</P>
           {!practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{passLine(ct, level)}</P> : null}
@@ -351,11 +409,18 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
               ))}
             </View>
           ) : null}
-          {!out.practice && out.verdict?.passed && nextLevel ? <Button title={ct('Next: level {n}, {title}', { n: nextLevel.n, title: ct(nextLevel.title) })} tone="accent" icon="arrow-forward" onPress={() => router.replace(playRoute(nextLevel.id) as never)} /> : null}
+          {guide ? <FeedbackCard fb={out.fb} s={s} /> : null}
+          {plan ? (
+            <View style={{ gap: 6 }}>
+              <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Next step: {plan.what} {plan.why}</P>
+              <Button title={plan.title} tone="accent" icon={plan.practice ? 'barbell' : 'arrow-forward'} onPress={() => goPlan(plan)} />
+            </View>
+          ) : null}
+          {!out.practice && out.verdict?.passed && nextLevel && !planIsNext ? <Button title={ct('Next: level {n}, {title}', { n: nextLevel.n, title: ct(nextLevel.title) })} tone={plan ? 'ghost' : 'accent'} icon="arrow-forward" onPress={() => router.replace(playRoute(nextLevel.id) as never)} /> : null}
           {out.practice && !canPractise
             ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Your weak list is clear for the levels up to this one.')}</P>
-            : <Button title={out.practice ? ct('Practise again') : out.verdict?.passed ? ct('Play this level again') : ct('Try again')} tone={out.verdict?.passed && nextLevel ? 'ghost' : 'accent'} icon="refresh" onPress={start} />}
-          {!out.practice && canPractise ?<Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.replace(playRoute(level.id, true) as never)} /> : null}
+            : <Button title={out.practice ? ct('Practise again') : out.verdict?.passed ? ct('Play this level again') : ct('Try again')} tone={plan || (out.verdict?.passed && nextLevel) ? 'ghost' : 'accent'} icon="refresh" onPress={start} />}
+          {!out.practice && canPractise ? <Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.replace(playRoute(level.id, true) as never)} /> : null}
           <Button title={ct('Back to the levels')} tone="ghost" icon="list" onPress={() => router.replace(TUTOR_ROUTE as never)} />
         </>
       ) : null}

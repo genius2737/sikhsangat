@@ -18,7 +18,7 @@ Checked against `MVP_ON` in `backend/server.js` on 23 Dec 2026. The comments nex
 
 Each still does nothing while its parent section is off or its data is missing (for example `feat_harmonium_shabads` while `feat_harmonium` is off, or `feat_bg_voice` while `feat_affirm_everywhere` is off).
 
-## Switch list (127 on/off switches, plus the 7 review switches)
+## Switch list (128 on/off switches, plus the 7 review switches)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -177,6 +177,7 @@ These were in `CONFIG_FIELDS` but missing from the table above. The purpose is t
 | `feat_harmonium_tutor_landscape` | off | `src/harmonium/coach.ts`, `src/harmonium/screens.tsx` | Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was) |
 | `feat_harm_tutor_core` | off | `src/harmonium/tutor/engine.ts`, `src/harmonium/tutor/lessons.ts` | Harmonium typing-tutor engine and lesson plan: next key with hand and finger, right or wrong, timing, accuracy, notes a minute, weak notes practised again, 15 levels from the first note to two practice melodies written for this app. Logic and tests (`npm run test:harmonium-tutor-core`). The tutor screen uses it under its own switch, `feat_harm_tutor`, so this switch changes nothing; needs `feat_harmonium` |
 | `feat_harm_tutor` | on (23 Dec 2026) | `src/harmonium/tutor/screens.tsx`, `src/harmonium/tutor/store.ts`, `app/harmonium/tutor.tsx`, `app/harmonium/tutor-play.tsx` | Harmonium tutor screen: the 15 levels, guided practice with the next key glowing (hand and finger), live accuracy and notes a minute, results with weak notes, a weak-notes practice round, progress on the phone only (`npm run test:harmonium-tutor`). Linked from Learn Harmonium > Practice. Uses the engine and lessons of `feat_harm_tutor_core` (that switch is not needed for it); shown on the drawn harmonium while `feat_harm_drawn` is on. Needs `feat_harmonium` |
+| `feat_harm_teacher` | on (24 Dec 2026) | `src/harmonium/tutor/teacher.ts`, `src/harmonium/tutor/teacherStore.ts`, `src/harmonium/tutor/screens.tsx` | Harmonium teacher guide in the tutor: a greeting, the next lesson picked from the levels passed and the weak notes saved on the phone (what to practise, why and how, with one button to start it), weak notes practised first after a try that did not pass, a warm-up on the level before after several tries, and feedback after each round (what went well, what to work on, the next step). Fixed rules on the phone, no online service and no key (`npm run test:harmonium-teacher`). Needs `feat_harmonium` and `feat_harm_tutor` |
 | `feat_simran_timer` | off | `src/simran/logic.ts`, `src/simran/Timer.tsx` | Timed Simran (choose minutes, start and pause, see the time against today's goal) |
 | `feat_reader_find` | off | `src/reader/find.ts`, `src/reader/FindPanel.tsx` | Find in this text (search the open bani, Ang or Hukamnama and jump to the line) |
 | `feat_reader_small_player` | off | `src/library/ReaderAudio.tsx`, `src/settings.ts` | Small player in the reader (the listener can fold the player under the text to one small bar; the choice is remembered) |
