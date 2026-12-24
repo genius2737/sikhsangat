@@ -7,7 +7,7 @@ import { useCourse, useCourseData, useCourseExperience, useLook, useToday } from
 import { currentStep, weakKeys } from '@/learn/logic';
 import type { StepKind } from '@/data/course';
 import { GamesGate } from '@/learn/screens';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { MissedCard } from '@/learn/CoachCard';
 import { LearnButton } from '@/learn/wayOn';
 
@@ -23,6 +23,7 @@ const PART: Record<StepKind, string> = {
 function Course() {
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid('learn');
   const x = useCourseExperience();
   const look = useLook(x);
   const { course, ready, reset } = useCourse();
@@ -37,8 +38,8 @@ function Course() {
   const done = steps.filter((st) => course.passed.includes(st.id)).length;
   const allDone = done === steps.length;
   // Words made once, so typo() can give each the face and line height of the script it comes out in.
-  // A step's title and summary are the course's (src/data/course.ts); the pages inside a step stay as they are written.
-  const headline = allDone ? ct('You have finished every step') : ct('Step {n} of {total}: {title}', { n: now + 1, total: steps.length, title: ct(steps[now].title) });
+  // A step's title and summary are the course's (src/data/course.ts), turned like the lines of its pages.
+  const headline = allDone ? ct('You have finished every step') : ct('Step {n} of {total}: {title}', { n: now + 1, total: steps.length, title: say(steps[now].title) });
   const intro = allDone ? ct('You can read the Mool Mantar. Go back to any step to read it again, or play the games.') : ct('Short steps. Follow them in order, or open any step you like, the Mool Mantar too. Most end with a quick check and a game. Your progress is saved on this phone.');
   const passedLine = ct('{passed} of {total} steps passed', { passed: done, total: steps.length });
   const reviewWord = ct('Time to review');
@@ -72,7 +73,7 @@ function Course() {
           const heading = i === 0 || PART[steps[i - 1].kind] !== PART[st.kind] ? PART[st.kind] : null;
           const last = i === steps.length - 1 || PART[steps[i + 1].kind] !== PART[st.kind];
           const current = i === now && !allDone;
-          const title = ct(st.title), summary = ct(st.summary);
+          const title = say(st.title), summary = say(st.summary);
           return (
             <View key={st.id}>
               {heading ? <LHeading x={x}>{ct(heading)}</LHeading> : null}

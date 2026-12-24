@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Button, Card, GText, H, MIN_TOUCH, P, radius, Screen, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { ScrollRow } from '@/ScrollRow';
 import { isQuick } from '@/learn/adapt';
@@ -21,6 +21,7 @@ import { LearnButton } from '@/learn/wayOn';
 export default function Barakhadi() {
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid('learn');
   const { on } = useContent();
   const { state, ready, record } = useAdapt();
   const sound = useSound();
@@ -58,7 +59,7 @@ export default function Barakhadi() {
     const scoreLine = ct('{right} of {total} right', { right: score, total: round.length });
     return (
       <Screen>
-        <Stack.Screen options={{ title: ct('Practise {name}', { name: letter.name }) }} />
+        <Stack.Screen options={{ title: ct('Practise {name}', { name: say(letter.name) }) }} />
         {round.length === 0 ? (
           <Card><P>{ct('Could not make a round for this row. Please go back and try again.')}</P></Card>
         ) : done ? (
@@ -100,7 +101,7 @@ export default function Barakhadi() {
           <View style={{ alignItems: 'center' }}>
             <GText size={120}>{detail.text}</GText>
             <Text style={[type.display, { color: t.ink }]}>{detail.roman}</Text>
-            <P muted>{COLUMNS.find((c) => c.name === detail.vowel)!.name} ({detail.vowel === 'mukta' ? ct('no sign') : COLUMNS.find((c) => c.name === detail.vowel)!.sign})</P>
+            <P muted>{`${say(detail.vowel)} (${detail.vowel === 'mukta' ? ct('no sign') : COLUMNS.find((c) => c.name === detail.vowel)!.sign})`}</P>
             {sound.enabled ? <View style={{ marginVertical: 10 }}><SpeakRow sound={sound} text={detail.text} name={detail.roman} center /></View> : null}
           </View>
           <Button title={ct('Close')} tone="ghost" onPress={() => setPicked(null)} />
@@ -109,14 +110,14 @@ export default function Barakhadi() {
       {CONSONANTS.map((l) => (
         <Card key={l.glyph}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <H>{l.name} <GText size={28}>{l.glyph}</GText></H>
+            <H style={typo('title', say(l.name))}>{say(l.name)} <GText size={28}>{l.glyph}</GText></H>
             <P muted>{ct('{n} of {total} mastered', { n: rowMastered(state, l.glyph), total: COLUMNS.length })}</P>
           </View>
           <ScrollRow bg={t.card} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
             {COLUMNS.map((c) => {
               const k = syllableKey(l.glyph, c.name), s = parseKey(k)!;
               return (
-                <Pressable key={k} onPress={() => setPicked(k)} accessibilityRole="button" accessibilityLabel={`${s.roman}, ${ct('{letter} with {sign}', { letter: l.name, sign: c.name })}`}
+                <Pressable key={k} onPress={() => setPicked(k)} accessibilityRole="button" accessibilityLabel={`${s.roman}, ${ct('{letter} with {sign}', { letter: say(l.name), sign: say(c.name) })}`}
                   style={{ minWidth: MIN_TOUCH + 8, minHeight: MIN_TOUCH + 12, borderRadius: radius.card, borderWidth: picked === k ? 3 : 1, borderColor: picked === k ? t.ink : t.line, backgroundColor: t.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
                   <GText size={30}>{s.text}</GText>
                   <Text style={[type.small, { color: t.sub }]}>{s.roman}</Text>
@@ -124,7 +125,7 @@ export default function Barakhadi() {
               );
             })}
           </ScrollRow>
-          <Button title={ct('Practise {name}', { name: l.name })} tone="ghost" onPress={() => start(l.glyph)} />
+          <Button title={ct('Practise {name}', { name: say(l.name) })} tone="ghost" onPress={() => start(l.glyph)} />
         </Card>
       ))}
       <LearnButton />

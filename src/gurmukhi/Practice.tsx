@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, fonts, GText, P, radius, type, useTheme } from '@/ui';
+import { Button, fonts, GText, P, radius, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Letter, LETTERS } from '@/data/gurmukhi';
 import { isCorrect, makeRound, Question, ROUND_LENGTH } from './quiz';
 import { SpeakRow, S } from './SoundParts';
 import { useScrollTop } from '@/scrollTop';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 import type { Sound } from './useSound';
 
 // sound: with it, every question is played aloud and the answer is picked from the letters (the sound quiz, feat_gurmukhi_sound).
@@ -22,6 +22,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
   const t = useTheme();
   const ct = useChrome();
   const say = useSaid('learn');
+  const { answer: nameAsked } = useLesson(); // a letter's name as a question or an answer
   const [round, setRound] = useState<Question[]>(() => makeRound(Math.random, pool, bySound, beginner));
   const [pos, setPos] = useState(0);
   const [score, setScore] = useState(0);
@@ -91,10 +92,9 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
           <GText size={96}>{q.answer.glyph}</GText>
         ) : (
           <View style={{ alignItems: 'center', marginVertical: 18 }}>
-            <Text style={[type.display, { color: t.ink, fontSize: 32, lineHeight: 40 }]}>{q.answer.name}</Text>
-            <P muted>
-              {q.answer.roman} · {say(q.answer.sound)}
-            </P>
+            <Text style={[typo('display', nameAsked(q.answer.name), 32, 40), { color: t.ink }]}>{nameAsked(q.answer.name)}</Text>
+            {/* A sound told in Punjabi names the letter itself, and that is the answer here. */}
+            <P muted>{say(q.answer.sound).includes(q.answer.glyph) ? q.answer.roman : `${q.answer.roman} · ${say(q.answer.sound)}`}</P>
           </View>
         )}
       </View>
@@ -109,7 +109,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
               onPress={() => pick(o)}
               disabled={answered}
               accessibilityRole="button"
-              accessibilityLabel={q.kind === 'glyph' ? o.name : ct('Letter {name}', { name: o.name })}
+              accessibilityLabel={q.kind === 'glyph' ? nameAsked(o.name) : ct('Letter {name}', { name: nameAsked(o.name) })}
               style={{
                 width: '48%',
                 minHeight: q.kind === 'glyph' ? 56 : 84,
@@ -127,7 +127,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
                 <Icon name={right ? 'checkmark-circle' : 'close-circle'} size={18} color={t.ink} style={{ position: 'absolute', top: 6, right: 6 }} />
               ) : null}
               {q.kind === 'glyph' ? (
-                <Text style={[type.bodyStrong, { color: t.ink, fontSize: 18 }]}>{o.name}</Text>
+                <Text style={[typo('bodyStrong', nameAsked(o.name), 18), { color: t.ink }]}>{nameAsked(o.name)}</Text>
               ) : (
                 <GText size={40}>{o.glyph}</GText>
               )}
@@ -139,7 +139,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
       {answered ? (
         <View style={{ marginTop: 14 }}>
           <P style={{ textAlign: 'center', marginBottom: 10 }}>
-            {isCorrect(q, choice!) ? ct('Correct!') : ct('Not quite. {glyph} is {name} ({roman}).', { glyph: q.answer.glyph, name: q.answer.name, roman: q.answer.roman })}
+            {isCorrect(q, choice!) ? ct('Correct!') : ct('Not quite. {glyph} is {name} ({roman}).', { glyph: q.answer.glyph, name: say(q.answer.name), roman: q.answer.roman })}
           </P>
           <Button title={pos + 1 < round.length ? ct('Next question') : ct('See my score')} onPress={next} />
         </View>

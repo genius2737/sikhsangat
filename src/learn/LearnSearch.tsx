@@ -3,6 +3,7 @@ import React from 'react';
 import { router } from 'expo-router';
 import { ListGroup, ListItem, SectionTitle } from '@/ui';
 import { useAppLang } from '@/onboarding/store';
+import { useLesson, useSaid } from '@/chrome/useChrome';
 import { useCourseData } from '@/learn/hooks';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { SS, TEXT_OF } from '@/search/scopes';
@@ -15,10 +16,12 @@ const textOf = (r: Row) => r.text;
 export function LearnSearch() {
   const lang = useAppLang();
   const { steps, words } = useCourseData();
+  const say = useSaid('learn');
+  const { meaning } = useLesson();
   const rows: Row[] = React.useMemo(() => [
-    ...steps.map((s, i) => ({ id: 'step:' + s.id, step: i, text: TEXT_OF.step(s), label: `${i + 1}. ${s.title}`, detail: s.summary })),
-    ...words.map((w) => ({ id: 'word:' + w.id, step: -1, text: TEXT_OF.word(w), label: w.gurmukhi, detail: [w.roman, w.english].filter(Boolean).join(' · ') })),
-  ], [steps, words]);
+    ...steps.map((s, i) => ({ id: 'step:' + s.id, step: i, text: `${TEXT_OF.step(s)} ${say(s.title)}`, label: `${i + 1}. ${say(s.title)}`, detail: say(s.summary) })),
+    ...words.map((w) => ({ id: 'word:' + w.id, step: -1, text: `${TEXT_OF.word(w)} ${meaning(w.english)}`, label: w.gurmukhi, detail: [w.roman, meaning(w.english)].filter(Boolean).join(' · ') })),
+  ], [steps, words, say, meaning]);
   const find = useScoped('learn', rows, textOf);
   if (!find.on) return null;
   const found = find.active ? find.shown : [];

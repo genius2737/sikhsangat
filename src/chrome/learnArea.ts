@@ -158,9 +158,9 @@ export const LEARN_AREA: Record<string, Words> = {
     'Add the vowel sign that makes the sound.': { pa: 'ਉਹ ਲਗ ਜੋੜੋ ਜੋ ਇਹ ਧੁਨੀ ਬਣਾਉਂਦੀ ਹੈ।', hi: 'वह मात्रा जोड़ें जो यह ध्वनि बनाती है।' },
   },
   // Alphabet and sounds (app/learn/letters.tsx) with its letter sheet, letter practice and sound parts (src/gurmukhi/LetterDetail.tsx,
-  // Practice.tsx, SoundParts.tsx), and the shared Learn pieces (src/learn/components.tsx). A letter's name, roman spelling, sound
-  // and example words come from src/data/gurmukhi.ts and are not changed; the mouth-position hints of sound.ts stay English
-  // until a Punjabi speaker has checked them.
+  // Practice.tsx, SoundParts.tsx), and the shared Learn pieces (src/learn/components.tsx). A letter's roman spelling and
+  // example words come from src/data/gurmukhi.ts and are not changed; the letters' names, what the words mean and the
+  // mouth-position hints of sound.ts are in src/learn/lessonText.ts.
   'app/learn/letters.tsx': {
     '{n} of {total} learned': { pa: '{total} ਵਿੱਚੋਂ {n} ਸਿੱਖੇ', hi: '{total} में से {n} सीखे' },
     'Best practice score: {best} / {total}': { pa: 'ਅਭਿਆਸ ਦਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ: {best} / {total}', hi: 'अभ्यास का सबसे अच्छा स्कोर: {best} / {total}' },
@@ -275,7 +275,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'hidden by a hint': { pa: 'ਸੰਕੇਤ ਨਾਲ ਲੁਕਾਇਆ', hi: 'संकेत से छिपाया' },
   },
   // Step by step (app/learn/course.tsx) and the coach's cards (src/learn/CoachCard.tsx). A step's title and summary, and the
-  // coach's notes, are lesson text from src/data/course.ts and src/learn/coach.ts and are not changed here.
+  // coach's tips, are lesson text: src/chrome/pageStrings.ts and src/learn/lessonText.ts.
   'app/learn/course.tsx': {
     'You have finished every step': { pa: 'ਤੁਸੀਂ ਹਰ ਕਦਮ ਪੂਰਾ ਕਰ ਲਿਆ ਹੈ', hi: 'आपने हर कदम पूरा कर लिया है' },
     'You can read the Mool Mantar. Go back to any step to read it again, or play the games.': {
