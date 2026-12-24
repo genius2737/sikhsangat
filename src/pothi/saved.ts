@@ -16,12 +16,16 @@ async function fill(refs: ShabadRef[]) {
   try {
     for (const r of refs) {
       if (r.first || asked.has(r.id)) continue;
-      const { shabad } = await loadShabad(r.id);
+      let full: ShabadRef;
+      try { full = refOf((await loadShabad(r.id)).shabad); } catch (e) {
+        if ((e as { status?: number } | null)?.status !== 404) return; // no internet: the next visit tries again
+        asked.add(r.id); // BaniDB has no such shabad: the title that was kept goes on showing
+        continue;
+      }
       asked.add(r.id);
-      const full = refOf(shabad);
       update((s) => mirrorSaved(s, (listById(s, FAV_ID)?.items ?? []).map((x) => (x.id === full.id ? full : x))));
     }
-  } catch {} finally { filling = false; }
+  } finally { filling = false; }
 }
 
 // The Pothi's state with the saved shabads of the whole app as its first list.
