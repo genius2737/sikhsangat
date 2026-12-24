@@ -101,7 +101,7 @@ in My posts, on the device that sent it. A report about a post keeps only the re
 
 > *Checked in: src/kirat/logic.ts, src/kirat/photos.ts, backend/kirat.js (JOB_DAYS, KEEP_AFTER_DAYS, prune).*
 
-**Playback problem reports (on at launch).** When a radio station or kirtan recording fails to play, the app tells our
+**Playback problem reports (on at launch).** When a radio station or a recording from one of the app's lists fails to play, the app tells our
 server which list and which item failed and one word for why (for example "timeout"). Nothing about you or your device is
 included. Our server keeps only a count per item, so the owner can fix broken links.
 

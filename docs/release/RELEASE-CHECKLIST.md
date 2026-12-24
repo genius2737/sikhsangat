@@ -55,10 +55,9 @@ The current `assets/icon.png` (marigold ring, navy centre) was drawn by `scripts
 - [ ] Fill in the brackets in `PRIVACY-POLICY.md`, delete the owner notes and the sections for features that stay off.
 - [ ] Publish it at a public https address (owner's site or GitHub Pages). Enter it in Play Console (App content >
   Privacy policy) and App Store Connect.
-- [ ] **The app has no link to the privacy policy yet** (no screen in `app/` links to one). Play's User Data policy asks
-  for it inside the app as well when the app handles location or audio. Once the URL exists, add a row to Settings and
-  the Credits page that opens it. This is a small code change for a developer; it was not made here because the URL
-  does not exist yet and a link to nowhere would be a dummy button.
+- [ ] The policy is inside the app since 24 December 2026 (`/privacy`, linked from Settings, Save my progress online and
+  Credits), as a draft for the owner's approval. Fill in `OWNER_DETAILS` in src/privacy/policy.ts.
+  Play's User Data policy asks for the policy inside the app as well as at the public address.
 
 ## 4. Data safety and app content (Play Console > Policy > App content)
 
@@ -66,8 +65,9 @@ The current `assets/icon.png` (marigold ring, navy centre) was drawn by `scripts
 - [ ] Ads: **No**.
 - [ ] App access: all features work without a login. (If accounts are on: still optional; say so.)
 - [ ] Content rating (IARC): no violence, sexual content, bad language, drugs, gambling or purchases. User-generated
-  content shared with others: **No** with Part A. (Yes if Points with the leaderboard are switched on: nicknames are shown
-  to others.) Location shared with a third party: **Yes** (Gurdwara finder). Expected result: Everyone / PEGI 3.
+  content shared with others: **Yes**, because Kirat is on: people post words, photos and contact details that others see.
+  (Only with Kirat, and Points with the leaderboard, switched off is it No.) Play then also asks for: rules people agree
+  to before posting, a way to report a post (there is one) and a check by the owner (every post waits for approval). Location shared with a third party: **Yes** (Gurdwara finder). Expected result: Everyone / PEGI 3.
 - [ ] Target audience: **13 and over** unless the owner wants to follow the Families policy.
 - [ ] News app: No. Government app: No. Financial features: No. Health: No.
 - [ ] Religious content is allowed; keep the listing respectful and factual (no claims of blessings or results).
@@ -117,7 +117,7 @@ explorer) and answer each declaration Play asks for.
   EAS environment (docs/DEPLOY.md).
 - [ ] `npm run typecheck` and `cd backend && npm test` pass on the release commit.
 - [ ] `eas build -p android --profile production` (AAB). Check in Play Console that its target API level meets Play's
-  current requirement (Expo SDK 54 sets it; Play shows a warning if it is too low).
+  current requirement (Expo SDK 57 sets it; Play shows a warning if it is too low).
 - [ ] Install from Play's internal testing track on at least two real phones (one Android 14 or newer). Walk the
   phone checks in docs/NEEDS-HUMAN-release.md.
 - [ ] Settings shows the app is connected to the live server.

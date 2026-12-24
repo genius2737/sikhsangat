@@ -11,6 +11,8 @@ const COMMANDS = [
   "node webstatic.test.js",
   "node admindoor.test.js",
   "node helpers.test.js",
+  "node admindash.test.js",
+  "node storepapers.test.js",
   "node backendsecurity.test.js",
   "node racewrites.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON structure.test.js",

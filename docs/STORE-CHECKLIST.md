@@ -1,8 +1,8 @@
 # Store checklist (Google Play and Apple App Store)
 
-> **Out of date (23 Dec 2026):** the Data safety answers below say no data is collected except by the Gurdwara finder
-> and that there are no accounts. Since then the finder, Radio and recorder codes are on by default. Use
-> docs/release/RELEASE-CHECKLIST.md, docs/release/DATA-SAFETY.md and docs/release/PRIVACY-POLICY.md instead.
+> The answers for Google's Data safety form and Apple's App Privacy are in one place only: docs/release/DATA-SAFETY.md,
+> checked against the code on 24 December 2026. The older answers that stood here (no data collected, no accounts, exact
+> coordinates) were wrong and were taken out. See also docs/release/RELEASE-CHECKLIST.md and docs/release/PRIVACY-POLICY.md.
 
 Store rules change. Check each item against the Play Console and App Store Connect screens when you fill them in. The data answers below match the code as of this branch (MVP: Hukamnama, Nitnem, Simran, Sakhis; other features behind `feat_*` switches that the admin can turn on remotely).
 
@@ -58,36 +58,14 @@ Take screenshots in both light and dark mode if you like, but all from the real 
 
 ## Content rating
 
-- **Google Play**: fill in the IARC questionnaire (Policy → App content → Content rating). For this app the honest answers are: no violence, no sexual content, no bad language, no drugs, no gambling, no user-to-user chat or user-generated content shared with others, no purchases. Location: the app can share the user's location with a third party for search (Gurdwara finder), answer that question **Yes** if `feat_gurdwaras` may be on. Expected result: Everyone / PEGI 3 / USK 0.
-- **Apple**: age rating questionnaire in App Store Connect. Same answers ("None" for every content type, no unrestricted web access, no user-generated content). Expected result: 4+.
+- **Google Play**: fill in the IARC questionnaire (Policy → App content → Content rating). For this app the honest answers are: no violence, no sexual content, no bad language, no drugs, no gambling, no chat inside the app, no purchases. **User-generated content shared with others: Yes** while Kirat is on (posts with photos and contact details, each checked before it shows). Location: the app can share the user's location with a third party for search (Gurdwara finder), answer that question **Yes** if `feat_gurdwaras` may be on. Expected result: Everyone / PEGI 3 / USK 0.
+- **Apple**: age rating questionnaire in App Store Connect. Same answers ("None" for every content type, no unrestricted web access), but **user-generated content: Yes** while Kirat is on; Apple then asks for a way to report posts (there is one), a check of what is posted (every post waits for approval) and contact details of the app's maker. See what rating the form gives.
 - Religious content is not itself a rating factor in either store.
 - **Target audience (Play)**: if you include ages under 13, Google's Families policy applies (stricter rules on data and on any SDKs). The app has no ads and no analytics, so it can meet them, but the simplest choice is 13 and over unless children are a goal.
 
 ## Google Play: Data safety answers
 
-How the app behaves (checked in the code):
-- No accounts, no sign-in, no analytics, crash reporting or ad SDKs.
-- Favourites, reading progress, Simran counts, reminders, Gurmukhi progress, listening history and settings are stored **only on the phone** (AsyncStorage). They are never sent anywhere.
-- The app downloads Gurbani from `api.banidb.com` and content from your backend (`/api/content`). These requests carry no user data; the servers see the phone's IP address as with any web request. Your backend does not log requests.
-- Reminders are **local** notifications scheduled on the phone. No push token is created or sent.
-- **Gurdwara finder** (`feat_gurdwaras`, off in the MVP): after the user taps "Find nearby" and grants permission, the current coordinates are sent once to the Overpass API (OpenStreetMap) to search within 15 km. Nothing is stored; the results are not saved.
-- **Radio & Kirtan** (`feat_listen`, off in the MVP): streams audio from the URLs the admin adds. The stream host sees the IP address.
-- **Save my progress online** (`feat_accounts`, off by default): an optional account (username or email, password) that stores Learn Harmonium and Learn Gurmukhi / Punjabi progress on your backend. If it is on in a release, change the answers below: Personal info > Name / User IDs (and Email address if people may use one) and App activity > Other user-generated content (learning progress) are **collected, not shared, optional, for App functionality and Account management**; deletion: **Yes, in the app (Delete my account)**; Account creation: **username and password**. Apple: User ID and Other User Content, **linked to the user's identity**, not used for tracking; Apple also requires in-app account deletion, which the app has. See `docs/ACCOUNTS.md`.
-
-Answers:
-
-| Question | Answer |
-|---|---|
-| Does your app collect or share any of the required user data types? | **Yes**, only because of the Gurdwara finder. (If you remove the location permission and the finder from this release, the answer becomes **No**.) |
-| Location → Approximate location | Collected: Yes. Shared: Yes (Overpass / OpenStreetMap, to run the search). |
-| Location → Precise location | Collected: Yes. Shared: Yes. (The app asks for fine location and sends exact coordinates. Switching to coarse only and rounding the coordinates would let you answer No here.) |
-| Is this data processed ephemerally? | Yes |
-| Is collection required or optional? | Optional (users choose to use the finder and can refuse permission) |
-| Why is it collected / shared? | App functionality |
-| All other data types (personal info, financial, health, messages, photos, audio, files, calendar, contacts, app activity, web browsing, app info and performance, device or other IDs) | Not collected |
-| Is all data encrypted in transit? | Yes (all requests are HTTPS; the production API URL must be HTTPS) |
-| Do you provide a way for users to request that their data is deleted? | No account data exists. Say that data stays on the device and is removed by uninstalling the app or clearing its storage. |
-| Account creation | The app doesn't allow users to create an account |
+Use **docs/release/DATA-SAFETY.md**: Part A for what is on today, Part B for each switch you may turn on.
 
 Other Play Console items:
 - [ ] **Ads**: No ads.
@@ -99,13 +77,7 @@ Other Play Console items:
 
 ## Apple: App Privacy ("nutrition label")
 
-| Question | Answer |
-|---|---|
-| Do you or your third-party partners collect data from this app? | **Yes** if the Gurdwara finder may be on; otherwise **No** ("Data Not Collected") |
-| Data types | Location → Precise Location and Coarse Location |
-| Use | App Functionality |
-| Linked to the user's identity? | No |
-| Used for tracking? | No |
+Use **docs/release/DATA-SAFETY.md**, "Apple App Privacy".
 
 Other App Store Connect items:
 - [ ] **Encryption** (export compliance): the app only uses HTTPS through the system. Answer that it uses only exempt encryption. Adding `"ITSAppUsesNonExemptEncryption": false` to `ios.infoPlist` in `app.json` skips this question on every upload (see `docs/handoff-deploy.md`).
