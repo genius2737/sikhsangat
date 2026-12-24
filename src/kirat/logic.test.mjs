@@ -301,4 +301,16 @@ test('the author\'s hourly limit is named as such, not as a lost connection or a
   assert.ok(/ownerFailText\(r\.status, TEXT\.editFailed\)/.test(post) && /body=\{editFailText\}/.test(post) && /editId \? TEXT\.mineLimited : TEXT\.limited/.test(post), 'the form changing a post says when the limit is reached');
 });
 
+test('an empty tab says there are no posts yet, whatever filter is chosen (critique M52)', () => {
+  assert.equal(L.emptyKind(true, 0), 'none', 'a filter over a tab with no posts at all');
+  assert.equal(L.emptyKind(false, 0), 'none');
+  assert.equal(L.emptyKind(true, 3), 'filtered');
+  assert.equal(L.emptyKind(true, undefined), 'filtered', 'not known yet: nothing is claimed about the whole tab');
+  assert.equal(L.TEXT.emptyTitle, 'No posts yet');
+  assert.ok(!/yet/i.test(L.TEXT.noMatchTitle + L.TEXT.emptyFiltered));
+  const list = read('app/kirat/index.tsx');
+  assert.match(list, /if \(offset === 0 && !\(kind \|\| category \|\| city \|\| q\)\) setTotals/, 'only an answer with no filter counts the tab');
+  assert.match(list, /emptyKind\(filtered, totals\[tab\]\) === 'filtered'/);
+});
+
 console.log(`\nkirat (app): ${n} groups passed`);
