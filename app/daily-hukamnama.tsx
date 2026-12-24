@@ -18,7 +18,7 @@ import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { lineStarts, roughLine } from '@/library/roughFollow';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, scrollForLine, timingsId, tr, USER_SCROLL_PAUSE_MS,
+  LANGS, LANG_NAMES, aidsFor, archiveRows, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, scrollForLine, timingsId, titleDate, tr, USER_SCROLL_PAUSE_MS,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -100,7 +100,7 @@ export default function DailyHukamnama() {
   const [fromCache, setFromCache] = useState(false);
   const [problem, setProblem] = useState<'' | 'noserver' | 'notyet' | 'error'>('');
   const [loading, setLoading] = useState(true);
-  const [archive, setArchive] = useState<ArchiveItem[]>([]);
+  const [archive, setArchive] = useState<{ items: ArchiveItem[]; asOf: string }>({ items: [], asOf: '' });
 
   const ask = useRef(0); // an answer for a day that is no longer the one asked for is dropped
   const load = useCallback(() => {
@@ -109,6 +109,8 @@ export default function DailyHukamnama() {
     const live = () => mine === ask.current;
     const show = (r: DayResult) => { if (live()) { setDay(r.day); setFromCache(r.fromCache); setProblem(''); } };
     setLoading(true); setProblem('');
+    // The day on screen goes when another is asked for, so no shabad ever stands under another day's date.
+    setDay((d) => (d && (want === 'today' ? !isStale(d.date) : d.date === want) ? d : null));
     // The copy on the phone opens at once; the server's answer, when it says something else, takes its place.
     (want === 'today' ? loadCurrent(true, show) : openDay(want, show))
       .then(show)
@@ -166,7 +168,7 @@ export default function DailyHukamnama() {
     return () => { live = false; clearTimeout(timer); };
   }, [kathaUrl, kathaDay]);
   const kathaReady = !!kathaUrl && (playing('katha') || (katha?.url === kathaUrl && katha.ready === 'yes'));
-  const kathaNo = !!kathaUrl && !kathaReady && katha?.url === kathaUrl;
+  const kathaNo = kathaUrl ? !kathaReady && katha?.url === kathaUrl : !!day?.audio.hukamnama && kathaDay === indiaDate();
   const failed = (playing('hukamnama') || playing('katha')) && listen.phase === 'error';
 
   // ---------- karaoke ----------
@@ -211,6 +213,8 @@ export default function DailyHukamnama() {
     scroller.current?.scrollTo({ y, animated: scrollAnimated(still, animated) });
   }, [still]);
   const toTop = useCallback(() => scrollOwn(0, false), [scrollOwn]);
+  // Another day opened (the archive is at the foot of the page): start at its top, as a page newly opened.
+  useEffect(() => { userAt.current = 0; toTop(); }, [want]);
   const activeId = active >= 0 ? day?.lines[active]?.id : undefined;
   useEffect(() => {
     if (activeId == null || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
@@ -232,10 +236,13 @@ export default function DailyHukamnama() {
   // Dates in the page's own language (its chips), not the app's or the phone's.
   const locale = pageLocale(lang);
   const pageWords = (en: string, v?: Record<string, string | number>) => chromeText(lang, en, v);
-  const title = tr('title', lang);
+  // An earlier day is titled by its own date, also while it is still loading.
+  const earlier = titleDate(day?.date ?? (want === 'today' ? null : want));
+  const title = earlier ? dayLabel(earlier, locale, { year: true }) : tr('title', lang);
   if (!enabled) return <Screen style={column}><Stack.Screen options={{ title }} /><P style={{ textAlign: 'center' }}>{tr('off', lang)}</P></Screen>;
 
   const isToday = !day || day.date === indiaDate();
+  const missing = problem === 'notyet' && !day && want !== 'today';
   const problemText = problem === 'noserver' ? 'needsServer' : problem === 'notyet' ? 'notYet' : 'loadFailed';
   const playLabel = (kind: 'hukamnama' | 'katha') => {
     const base = kind === 'hukamnama' ? tr('play', lang) : tr('katha', lang);
@@ -259,7 +266,7 @@ export default function DailyHukamnama() {
       <Stack.Screen options={{ title }} />
       {loading && !day ? (polish ? <HukamLoading lang={lang} /> : <StateNote kind="loading" body={ct('Loading…')} />) : null}
 
-      {problem === 'notyet' && !day && polish ? (
+      {problem === 'notyet' && !day && polish && !missing ? (
         <HukamNotYet
           lang={lang}
           reminded={reminded}
@@ -268,7 +275,10 @@ export default function DailyHukamnama() {
         />
       ) : null}
 
-      {problem && !day && !(polish && problem === 'notyet') ? (
+      {/* An earlier day the server has no record of: said as such, with the way back to today's. */}
+      {missing ? <StateNote kind="error" body={tr('gapDay', lang, { from: dayLabel(want, locale, { year: true }) })} action={tr('backToToday', lang)} onAction={() => router.setParams({ date: '' })} /> : null}
+
+      {problem && !day && !missing && !(polish && problem === 'notyet') ? (
         <StateNote kind="error" art={EmptyOffline} body={tr(problemText, lang)} action={problem === 'noserver' ? tr('openBanidb', lang) : tr('retry', lang)} onAction={problem === 'noserver' ? () => router.push('/hukamnama') : load} />
       ) : null}
 
@@ -360,16 +370,22 @@ export default function DailyHukamnama() {
         </>
       ) : null}
 
-      {archive.length ? (
+      {archive.items.length ? (
         <View>
           <Divider />
           <SectionTitle title={tr('archive', lang)} />
           {!isToday || want !== 'today' ? <View style={{ alignSelf: 'flex-start' }}><Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => router.setParams({ date: '' })} /></View> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-            {archive.map((x) => (
-              <Pill key={x.date} label={`${dayLabel(x.date, locale, { year: true })}${x.ang ? ` · ${tr('angLabel', lang, { n: x.ang })}` : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
-                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date, locale)}${x.ang ? `, ${tr('angLabel', lang, { n: x.ang })}` : ''}`} />
-            ))}
+            {/* A day the server has no record of is said to be missing, never jumped over (archiveRows). */}
+            {archiveRows(archive.items, archive.asOf).map((row) => {
+              if (!('item' in row)) {
+                const said = tr(row.days > 1 ? 'gapDays' : 'gapDay', lang, { from: dayLabel(row.from, locale, { year: true }), to: dayLabel(row.to, locale, { year: true }) });
+                return <Text key={row.from} style={[typo('small', said), { color: t.sub, width: '100%', paddingVertical: 4 }]}>{said}</Text>;
+              }
+              const x = row.item;
+              return <Pill key={x.date} label={`${dayLabel(x.date, locale, { year: true })}${x.ang ? ` · ${tr('angLabel', lang, { n: x.ang })}` : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
+                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date, locale)}${x.ang ? `, ${tr('angLabel', lang, { n: x.ang })}` : ''}`} />;
+            })}
           </View>
         </View>
       ) : null}

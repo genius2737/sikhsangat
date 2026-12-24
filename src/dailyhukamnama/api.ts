@@ -2,7 +2,7 @@
 // on the phone for offline. Text and links only; the audio itself is streamed from SGPC by the player, never saved.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '@/content';
-import { cleanArchive, cleanDay, savedFirst, type ArchiveItem, type HukamDay } from './logic';
+import { cleanArchive, cleanDay, indiaDate, isDate, savedFirst, type ArchiveItem, type HukamDay } from './logic';
 
 const DAY_KEY = (date: string) => `sangat-saathi:daily-hukamnama:day:${date}`;
 const LATEST_KEY = 'sangat-saathi:daily-hukamnama:latest';
@@ -53,12 +53,16 @@ export async function savedDay(which: 'today' | string): Promise<DayResult | nul
 export const openDay = (date: string, onFresh?: (r: DayResult) => void) =>
   savedFirst<DayResult>(() => savedDay(date), () => loadDay(date), { good: () => true, onFresh });
 
-export async function loadArchive(): Promise<ArchiveItem[]> {
+// `asOf`: the day (India) this list was true on. Offline it is the day the copy was kept, so no later day is called missing.
+export async function loadArchive(): Promise<{ items: ArchiveItem[]; asOf: string }> {
   try {
     const items = cleanArchive(await getJson('/api/hukamnama/archive?limit=60'));
-    writeCache(ARCHIVE_KEY, { items });
-    return items;
+    const asOf = indiaDate();
+    writeCache(ARCHIVE_KEY, { items, asOf });
+    return { items, asOf };
   } catch {
-    return cleanArchive(await readCache(ARCHIVE_KEY));
+    const kept = await readCache(ARCHIVE_KEY);
+    const items = cleanArchive(kept);
+    return { items, asOf: isDate(kept?.asOf) ? kept.asOf : items[0]?.date ?? indiaDate() };
   }
 }

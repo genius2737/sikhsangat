@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId,
+  LANGS, TEXT, aidsFor, archiveRows, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId, titleDate,
 } from './logic.ts';
 import { pageLocale } from '../chrome/dates.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
@@ -210,6 +210,28 @@ test('the archive: newest first, each date once, odd rows dropped', () => {
   assert.deepEqual(a.map((x) => x.date), ['2026-11-25', '2026-11-24', '2026-11-23']);
   assert.equal(a[0].karaoke, 'A'); assert.equal(a[2].karaoke, '');
   assert.deepEqual(cleanArchive(null), []);
+});
+
+test('the archive says which days it does not have (M2)', () => {
+  const items = cleanArchive({ items: ['2026-12-23', '2026-12-05', '2026-12-04', '2026-12-02'].map((date) => ({ date })) });
+  const seen = archiveRows(items, '2026-12-24').map((r) => ('item' in r ? r.item.date : `${r.from}..${r.to} (${r.days})`));
+  assert.deepEqual(seen, ['2026-12-23', '2026-12-06..2026-12-22 (17)', '2026-12-05', '2026-12-04', '2026-12-03..2026-12-03 (1)', '2026-12-02']);
+  assert.equal('item' in archiveRows(items, '2026-12-26')[0], false, 'the days after the newest saved one, up to yesterday');
+  assert.equal(archiveRows(items, '2026-12-23')[0].item.date, '2026-12-23', 'an offline list is judged on the day it was kept');
+  assert.deepEqual(archiveRows([], '2026-12-24'), []);
+  assert.equal(archiveRows(cleanArchive({ items: [{ date: '2027-01-01' }, { date: '2026-12-31' }] }), '2027-01-01').length, 2, 'no gap over the new year');
+  const s = read('../../app/daily-hukamnama.tsx');
+  assert.match(s, /archiveRows\(archive\.items, archive\.asOf\)/); assert.match(s, /row\.days > 1 \? 'gapDays' : 'gapDay'/);
+  assert.match(s, /\{missing \? <StateNote/, 'a link to a day that is not saved says so, not that today\'s is late');
+});
+
+test('an earlier day opens at its top, under its own date (M3)', () => {
+  const now = new Date('2026-12-24T04:00:00Z');
+  assert.equal(titleDate('2026-12-05', now), '2026-12-05'); assert.equal(titleDate('2026-12-24', now), null); assert.equal(titleDate(null, now), null);
+  const s = read('../../app/daily-hukamnama.tsx');
+  assert.match(s, /const title = earlier \? dayLabel\(earlier, locale, \{ year: true \}\) : tr\('title', lang\);/);
+  assert.match(s, /useEffect\(\(\) => \{ userAt\.current = 0; toTop\(\); \}, \[want\]\);/);
+  assert.match(s, /setDay\(\(d\) => \(d && \(want === 'today' \? !isStale\(d\.date\) : d\.date === want\) \? d : null\)\);/, 'the day before never stands under the new date');
 });
 
 test('dates: the India date, and labels that do not shift with the phone time zone', () => {

@@ -45,6 +45,9 @@ export const TEXT = {
   wpm: { pa: 'ਸ਼ਬਦ ਪ੍ਰਤੀ ਮਿੰਟ', en: 'words a minute', hi: 'शब्द प्रति मिनट' },
   archive: { pa: 'ਪਿਛਲੇ ਹੁਕਮਨਾਮੇ', en: 'Earlier Hukamnamas', hi: 'पिछले हुकमनामे' },
   today: { pa: 'ਅੱਜ', en: 'Today', hi: 'आज' },
+  // DRAFT, native check needed (24 Dec 2026): the days the archive does not have.
+  gapDay: { pa: '{from}: ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ', en: '{from}: not saved', hi: '{from}: सहेजा नहीं गया' },
+  gapDays: { pa: '{from} ਤੋਂ {to}: ਸੰਭਾਲੇ ਨਹੀਂ ਗਏ', en: '{from} to {to}: not saved', hi: '{from} से {to}: सहेजे नहीं गए' },
   backToToday: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: "Back to today's", hi: 'आज का हुकमनामा' },
   offline: { pa: 'ਆਫ਼ਲਾਈਨ: ਆਖ਼ਰੀ ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ।', en: 'Offline: showing the last saved Hukamnama.', hi: 'ऑफ़लाइन: आख़िरी सहेजा हुकमनामा।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਸਵੇਰੇ 6 ਵਜੇ (ਭਾਰਤ) ਤੋਂ ਬਾਅਦ ਦੇਖੋ।', en: "Today's Hukamnama is not here yet. Look again after 6 am India time.", hi: 'आज का हुकमनामा अभी नहीं आया। सुबह 6 बजे (भारत) के बाद देखें।' },
@@ -143,6 +146,27 @@ export function cleanArchive(raw: unknown): ArchiveItem[] {
     const ang = int(x.ang);
     return [{ date: x.date, ang: ang && ang >= 1 && ang <= 1430 ? ang : null, audio: x.audio === true, katha: x.katha === true, karaoke: x.karaoke === 'A' || x.karaoke === 'B' ? x.karaoke : '' }];
   }).sort((a: ArchiveItem, b: ArchiveItem) => (a.date < b.date ? 1 : -1));
+}
+
+// The page's title: today's Hukamnama by name, an earlier day by its date. Null means today's own title.
+export const titleDate = (shown: string | null | undefined, now = new Date()): string | null => (shown && isStale(shown, now) ? shown : null);
+
+// The archive with its holes said: the days between two saved ones that the server has no record of. A gap is told as
+// "not saved", so 5 December does not look like the day before 23 December. Newest first; nothing before the oldest day.
+export type ArchiveRow = { item: ArchiveItem } | { from: string; to: string; days: number };
+export function archiveRows(items: ArchiveItem[], today = indiaDate()): ArchiveRow[] {
+  const out: ArchiveRow[] = [];
+  const gap = (from: string, to: string) => {
+    const days = Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1;
+    if (days > 0) out.push({ from, to, days });
+  };
+  const next = (d: string) => new Date(Date.parse(d + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+  items.forEach((item, i) => {
+    // Above the newest saved day: up to yesterday, since today's may simply not be here yet.
+    gap(next(item.date), previousDate(i ? items[i - 1].date : today));
+    out.push({ item });
+  });
+  return out;
 }
 
 // What shows under each Gurmukhi line for the chosen language: a transliteration (English letters for English, Devanagari
