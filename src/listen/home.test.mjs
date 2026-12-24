@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { cleanHome, kindOfKey, playerHome } from './home.ts';
+import { cleanHome, pageAddress, kindOfKey, playerHome } from './home.ts';
 import { KINDS } from './logic.ts';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -27,6 +27,11 @@ test('every kind has a page; a station opens Radio while Listen is off', () => {
 test('a page to go back to is only ever inside this app', () => {
   assert.equal(cleanHome('/view?url=https%3A%2F%2Fsikhlive.com%2Fa'), '/view?url=https%3A%2F%2Fsikhlive.com%2Fa');
   for (const bad of ['https://x.org', '//x.org/a', '/\\x.org', 'view', '', null, 5, '/a b', '/' + 'x'.repeat(3001)]) assert.equal(cleanHome(bad), '', String(bad).slice(0, 20));
+});
+test('the address of a screen: its path and what it was opened with', () => {
+  assert.equal(pageAddress('/view', { url: 'https://sikhlive.com/a b', title: '' }), '/view?url=https%3A%2F%2Fsikhlive.com%2Fa%20b');
+  assert.equal(pageAddress('/sing/abc', { id: 'abc' }), '/sing/abc');
+  assert.equal(pageAddress('/dhadi', {}), '/dhadi');
 });
 test('the Hukamnama and Sangrand pages play with their own kind', () => {
   assert.match(read('../../app/daily-hukamnama.tsx'), /kind: 'hukamnama'/);

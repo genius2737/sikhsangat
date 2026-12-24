@@ -17,6 +17,8 @@ export const LISTEN_IN_CONTEXT: Record<string, { pa: string; hi: string }> = {
 };
 
 export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
+  // Where Continue listening leads for a katha, dhadi, speech or SikhNet recording (src/listen/continueTarget.ts)
+  'its own page': { pa: 'ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ', hi: 'इसका अपना पेज' },
   // The Listen tab (app/(tabs)/listen.tsx) and the words of the player rows (src/listen/logic.ts)
   "Couldn't play": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ', hi: 'चल नहीं सका' },
   'Connecting…': { pa: 'ਜੁੜ ਰਿਹਾ ਹੈ…', hi: 'जुड़ रहा है…' },

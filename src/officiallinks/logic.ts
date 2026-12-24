@@ -153,11 +153,16 @@ export const videosIntroFor = (os: string) => (os === 'web' ? TEXT.videosIntroWe
 export const buttonText = (r: LinkRow, asPage = false) => (tapAction(r) === 'open' && (asPage || !opensAsRecordings(r.url)) ? TEXT.opens : TEXT.plays);
 export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 
+// The screen that shows each list, for Open player and Continue listening (src/listen/home.ts).
+export const HOME: Record<ListId, string> = {
+  kirtan_links: '/kirtan-library', katha_links: '/katha', videos_links: '/videos', speeches_links: '/speeches',
+  dhadi_links: '/dhadi', paath_links: '/paath', history_links: '/history', amritvela_links: '/amritvela',
+};
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).
-export function toPlayerItem(r: LinkRow) {
+export function toPlayerItem(r: LinkRow, list?: ListId) {
   return {
     key: `links:${r.id}`, id: r.id, kind: 'kirtan' as const, title: r.title, artist: r.group, theme: r.section, note: '',
-    url: String(r.stream || ''), license: '', page: r.url, credit: r.credit ? `Source: ${r.credit}` : '',
+    url: String(r.stream || ''), license: '', page: r.url, credit: r.credit ? `Source: ${r.credit}` : '', ...(list ? { home: HOME[list] } : {}),
   };
 }
 

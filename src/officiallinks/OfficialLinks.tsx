@@ -82,7 +82,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const tap = async (r: LinkRow) => {
     setFailed('');
     if (tapAction(r) === 'play') {
-      const it = toPlayerItem(r);
+      const it = toPlayerItem(r, list);
       if (current && current.key === it.key) toggle(); else play(it);
       return;
     }
