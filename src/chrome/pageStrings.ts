@@ -1315,7 +1315,6 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
   {
     where: 'src/keyboard/logic.ts (the in-app keyboard: names of the keys for screen readers, the line above the keys, the hint under a box)',
     text: {
-      'Type in {pa}, English or {hi}': { pa: '{pa}, ਅੰਗਰੇਜ਼ੀ ਜਾਂ {hi} ਵਿੱਚ ਲਿਖੋ', hi: '{pa}, अंग्रेज़ी या {hi} में लिखें' },
       'Typing in {language}': { pa: '{language} ਵਿੱਚ ਲਿਖ ਰਹੇ ਹੋ', hi: '{language} में लिख रहे हैं' },
       'Typing in {language} (Phonetic)': { pa: '{language} (ਫ਼ੋਨੈਟਿਕ) ਵਿੱਚ ਲਿਖ ਰਹੇ ਹੋ', hi: '{language} (फ़ोनेटिक) में लिख रहे हैं' },
       'Hide keyboard': { pa: 'ਕੀ-ਬੋਰਡ ਲੁਕਾਓ', hi: 'कीबोर्ड छिपाएँ' },

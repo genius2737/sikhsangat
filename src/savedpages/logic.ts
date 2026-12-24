@@ -133,7 +133,7 @@ const W = {
   credit: { en: 'From {site} ({host}), saved on {date}. The text belongs to {site}.', pa: '{site} ({host}) ਤੋਂ, {date} ਨੂੰ ਰੱਖਿਆ ਗਿਆ। ਲਿਖਤ {site} ਦੀ ਹੈ।', hi: '{site} ({host}) से, {date} को रखा गया। लेख {site} का है।' },
   creditNoDate: { en: 'From {site} ({host}). The text belongs to {site}.', pa: '{site} ({host}) ਤੋਂ। ਲਿਖਤ {site} ਦੀ ਹੈ।', hi: '{site} ({host}) से। लेख {site} का है।' },
   original: { en: 'Original page:', pa: 'ਅਸਲ ਪੰਨਾ:', hi: 'मूल पेज:' },
-  loading: { en: 'Opening the saved page…', pa: 'ਰੱਖਿਆ ਪੰਨਾ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…', hi: 'रखा हुआ पेज खुल रहा है…' },
+  loading: { en: 'Opening the saved page…', pa: 'ਰੱਖਿਆ ਪੰਨਾ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…', hi: 'पेज खुल रहा है…' },
   notSaved: { en: 'This page has not been saved in the app yet.', pa: 'ਇਹ ਪੰਨਾ ਅਜੇ ਐਪ ਵਿੱਚ ਨਹੀਂ ਰੱਖਿਆ ਗਿਆ।', hi: 'यह पेज अभी ऐप में नहीं रखा गया है।' },
   offline: { en: 'You are offline, and this page has not been opened on this device before. Connect to the internet, then try again.', pa: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ, ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਪਹਿਲਾਂ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'आप ऑफ़लाइन हैं, और यह पेज इस डिवाइस पर पहले नहीं खुला। इंटरनेट से जुड़ें, फिर दोबारा कोशिश करें।' },
   failed: { en: 'The saved page did not load. Check the connection and try again.', pa: 'ਰੱਖਿਆ ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਕਨੈਕਸ਼ਨ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'रखा हुआ पेज नहीं खुला। कनेक्शन देखें और दोबारा कोशिश करें।' },

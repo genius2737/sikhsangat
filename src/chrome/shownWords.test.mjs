@@ -9,7 +9,7 @@ import { localDate, writtenDate } from './dates.ts';
 import { eventTitle, calendarOf } from '../calendar/logic.ts';
 import { nanakshahiSpan } from '../calendar/nanakshahi.ts';
 import { cleanRows, groupsOf, sectionsOf, eventIn, detailOf } from '../officiallinks/logic.ts';
-import { KB_TEXT, LANG_HINT, LANG_WORD } from '../keyboard/logic.ts';
+import { KB_TEXT, LANG_HINT_IN, LANG_WORD } from '../keyboard/logic.ts';
 import { loadMessage } from '../offline/logic.ts';
 import { bornText, gurushipLabel, toGurus } from '../gurus/logic.ts';
 import { listLine } from '../gurus/cards.ts';
@@ -58,7 +58,7 @@ for (const lang of ['pa', 'hi']) {
   assert.equal(eventIn('Oct 2020', ct('en'), 'en'), 'Oct 2020');
   // The in-app keyboard, the reader's messages, Credits, the Gurus, the two folders, the owner's page.
   for (const w of [...Object.values(KB_TEXT), ...Object.values(LANG_WORD)]) own(lang, chromeText(lang, w), 'a key');
-  own(lang, chromeText(lang, LANG_HINT, { pa: '', hi: '' }), 'the hint under a box');
+  own(lang, LANG_HINT_IN[lang].filter((_, i) => i !== 1 && i !== 3).join(''), 'the hint under a box');
   for (const m of [loadMessage({ status: 404 }, false), loadMessage({ code: 'slow' }, false), loadMessage(null, true), loadMessage(null, false)]) own(lang, chromeText(lang, m), 'a reader message');
   for (const r of [...CREDITS.fontsShown(), ...CREDITS.photosShown(), ...CREDITS.audioShown()]) if (r.note) own(lang, chromeText(lang, r.note), 'a credit note');
   own(lang, chromeText(lang, CREDITS.KHANDA_CREDIT), 'the Khanda credit');
