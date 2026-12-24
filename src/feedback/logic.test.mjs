@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { CATEGORIES, MAX_CONTACT, MAX_TEXT, SCREENS, TEXT, appVersion, buildPayload, draftError, languageCode, plainText, screenName } from './logic.ts';
+import { draftErrorText, feedbackWords } from './strings.ts';
 
 const require = createRequire(import.meta.url);
 const B = require('../../backend/feedback.js');
@@ -89,6 +90,25 @@ test('feat_feedback is off by default in the app and the backend', () => {
   const server = read('../../backend/server.js');
   assert.match(server, /key: 'feat_feedback'/);
   assert.doesNotMatch(server.match(/const MVP_ON = \[[^\]]*\]/)[0], /feat_feedback/);
+});
+test('Punjabi and Hindi: every English line has one, every category and screen is named, and what is sent does not change', () => {
+  const en = feedbackWords('en'), pa = feedbackWords('pa'), hi = feedbackWords('hi');
+  for (const w of [pa, hi]) {
+    assert.deepEqual(Object.keys(w).sort(), Object.keys(en).sort());
+    assert.deepEqual(Object.keys(w.categories).sort(), CATEGORIES.map((c) => c.id).sort());
+    assert.deepEqual(Object.keys(w.screens).sort(), Object.keys(SCREENS).sort());
+    for (const [k, v] of Object.entries(w)) if (typeof v === 'string') assert.ok(v.trim(), k);
+    const note = w.privacy('X', '1.0.0', 'en');
+    for (const part of ['X', '1.0.0', 'en']) assert.ok(note.includes(part));
+  }
+  assert.match(pa.title, /[਀-੿]/); assert.match(hi.title, /[ऀ-ॿ]/);
+  assert.equal(en.title, TEXT.title);
+  const d = { category: '', text: 'x', contact: '' };
+  assert.equal(draftErrorText(draftError(d), d, hi, { text: MAX_TEXT, contact: MAX_CONTACT }), hi.errChoose);
+  const long = { category: 'bug', text: 'x'.repeat(1001), contact: '' };
+  assert.equal(draftErrorText(draftError(long), long, pa, { text: MAX_TEXT, contact: MAX_CONTACT }), pa.errAtMost(1000));
+  const p = buildPayload({ category: 'bug', text: 'abc', contact: '' }, { screen: 'listen', version: '1.0.0', locale: 'hi-IN' });
+  assert.deepEqual(p, { category: 'bug', text: 'abc', contact: '', screen: 'listen', appVersion: '1.0.0', language: 'hi' });
 });
 
 for (const [name, fn] of tests) {

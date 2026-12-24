@@ -12,12 +12,16 @@ import { checkCode, checkPassword, checkUsername, PROVIDER_NAMES, summaryNumbers
 import { accountInfo, AccountError, addPhoneProgress, deleteAccount, downloadMyData, linkSocial, recover, saveNow, signIn, signOut, signUp, socialSignIn, unlinkSocial, useAccount } from '@/accounts/sync';
 import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
-import { PA, S } from '@/accounts/strings';
+import { PA } from '@/accounts/strings';
+import { useAccountWords } from '@/accounts/useAccountWords';
+import { whenIn, type AccountWords } from '@/accounts/translated';
+import { useChromeLang } from '@/chrome/useChrome';
 import type { Summary } from '../backend/progress.js';
 
 type Mode = 'start' | 'signup' | 'signin' | 'recover';
-const msg = (m: Message | '') => (m ? (S[m] as string) : '');
-const errText = (e: unknown) => (e instanceof AccountError ? e.message : S.failed);
+const msg = (S: AccountWords, m: Message | '') => (m ? (S[m] as string) : '');
+// A line the app made is shown in the app language (its `key` names it in strings.ts); a line from the server stays as sent.
+const errText = (S: AccountWords, e: unknown) => (e instanceof AccountError ? ((e.key && typeof S[e.key as keyof AccountWords] === 'string' ? (S[e.key as keyof AccountWords] as string) : e.message)) : S.failed);
 const PROVIDERS = Object.keys(PROVIDER_NAMES) as Provider[];
 
 function Field({ label, help, value, onChange, error, secret, autoComplete, latin }: {
@@ -26,6 +30,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
   latin?: boolean; // a code in English letters: the in-app keyboard opens on English
 }) {
   const t = useTheme();
+  const S = useAccountWords();
   const [shown, setShown] = useState(false);
   return (
     <View style={{ marginBottom: 14 }}>
@@ -47,7 +52,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
         {secret ? (
           <Pressable onPress={() => setShown(!shown)} accessibilityRole="button" accessibilityLabel={shown ? S.hide : S.show}
             style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
-            <Text style={[type.label, { color: t.ink }]}>{shown ? 'Hide' : 'Show'}</Text>
+            <Text style={[type.label, { color: t.ink }]}>{shown ? S.hideShort : S.showShort}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -60,6 +65,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
 function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) => void }) {
   const t = useTheme();
   const { on } = useContent();
+  const S = useAccountWords();
   // Saved items and Simran (feat_sync_saved_simran): said beside what is kept, only while it is on.
   const lines = on('sync_saved_simran') ? [S.privacy[0], S.privacySavedSimran, ...S.privacy.slice(1)] : S.privacy;
   return (
@@ -80,6 +86,7 @@ function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) =
 // Shown once, right after signing up or using a recovery code.
 function CodeCard({ code, onDone }: { code: string; onDone: () => void }) {
   const t = useTheme();
+  const S = useAccountWords();
   const [copied, setCopied] = useState(false);
   return (
     <>
@@ -100,6 +107,8 @@ function SignedIn() {
   const t = useTheme();
   const { session } = useAccount();
   const { on } = useContent();
+  const S = useAccountWords();
+  const lang = useChromeLang();
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -114,14 +123,14 @@ function SignedIn() {
   const refreshInfo = useCallback(() => { accountInfo().then((i) => { if (i) { setSummary(i.summary); setMethods(i.methods ?? ['password']); } }).catch(() => {}); }, []);
   const run = async (what: string, fn: () => Promise<unknown>, done?: string) => {
     setBusy(what); setNote(''); setErr('');
-    try { await fn(); if (done) setNote(done); } catch (e) { setErr(errText(e)); } finally { setBusy(''); }
+    try { await fn(); if (done) setNote(done); } catch (e) { setErr(errText(S, e)); } finally { setBusy(''); }
   };
   // Opening this screen saves straight away.
   useEffect(() => { if (live) run('save', saveNow).then(refreshInfo); else refreshInfo(); }, [live, refreshInfo]);
   if (!session) return null;
   const n = summaryNumbers(summary);
   const hasPassword = methods.includes('password');
-  const socialErr = (e: unknown) => setErr(e instanceof AccountError ? e.message : S.socialFailed);
+  const socialErr = (e: unknown) => setErr(e instanceof AccountError ? errText(S, e) : S.socialFailed);
   const remove = (proof: Parameters<typeof deleteAccount>[0]) => run('delete', async () => { await deleteAccount(proof); tell(S.deleteTitle, S.deleted); });
   // Ending Apple's permission needs a fresh Apple sign-in; closing it still deletes the account.
   const removeWithPassword = async () => {
@@ -150,7 +159,7 @@ function SignedIn() {
             <Button title={busy === 'add' ? S.saving : S.guestAdd} disabled={!!busy || !live} onPress={() => run('add', addPhoneProgress, S.saved).then(refreshInfo)} />
           </Card>
         ) : null}
-        <P muted style={{ marginTop: 4 }}>{session.syncedAt ? S.savedAt(when(session.syncedAt)) : S.neverSaved}</P>
+        <P muted style={{ marginTop: 4 }}>{session.syncedAt ? S.savedAt(whenIn(session.syncedAt, lang)) : S.neverSaved}</P>
         {session.tooBig?.length ? <P style={{ marginTop: 6 }}>{S.tooBig(session.tooBig.map((x) => (x === 'saved' ? S.tooBigSaved : S.tooBigSimran)).join(' and '))}</P> : null}
         {summary ? <P muted style={{ fontSize: 14 }}>{S.whatSaved(n.harmonium, n.punjabi)}</P> : null}
         {paused ? null : live ? <Button title={busy === 'save' ? S.saving : S.saveNow} icon="cloud-upload-outline" disabled={!!busy} style={{ marginTop: 12 }}
@@ -182,7 +191,7 @@ function SignedIn() {
         </Card>
       ) : null}
       <ListGroup>
-        {on('points') ? <ListItem icon="diya" label="Seva and streak" detail="Your diya, points and the sangat board" href="/seva" /> : null}
+        {on('points') ? <ListItem icon="diya" label={S.sevaLabel} detail={S.sevaDetail} href="/seva" /> : null}
         <ListItem icon="download" label={S.download} detail={S.downloadHelp} onPress={() => run('download', downloadMyData)} />
         <ListItem icon="arrow-forward" label={S.signOut} detail={S.signOutHelp} onPress={() => run('out', signOut)} />
         {deleting ? null : <ListItem icon="trash-outline" label={S.deleteTitle} detail={S.deleteHelp} onPress={() => { setDeleting(true); setLinking(null); setPw(''); setErr(''); }} />}
@@ -216,6 +225,8 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
   const t = useTheme();
   const { session } = useAccount();
   const { on } = useContent();
+  const S = useAccountWords();
+  const lang = useChromeLang();
   const [mode, setMode] = useState<Mode>(session ? 'signin' : 'start');
   const [name, setName] = useState(session?.username ?? '');
   const [pw, setPw] = useState('');
@@ -231,7 +242,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
     <View style={{ marginTop: 10, gap: 10 }}>
       {PROVIDERS.map((p) => (social.start[p] ? (
         <SocialButton key={p} provider={p} title={S.continueWith(PROVIDER_NAMES[p])} start={social.start[p]!} disabled={busy}
-          onCredential={socialSignIn} onError={(e) => setErrs({ social: e instanceof AccountError ? e.message : S.socialFailed })} onDone={social.refresh} />
+          onCredential={socialSignIn} onError={(e) => setErrs({ social: e instanceof AccountError ? errText(S, e) : S.socialFailed })} onDone={social.refresh} />
       ) : null))}
       {errs.social ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger }]}>{errs.social}</Text> : null}
       <P muted style={{ fontSize: 13 }}>{S.socialNote}</P>
@@ -239,10 +250,10 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
   ) : null;
   const submit = async () => {
     const e: Record<string, string> = {};
-    e.name = msg(checkUsername(name));
+    e.name = msg(S, checkUsername(name));
     if (mode === 'signin') e.pw = pw ? '' : S.pwShort;
-    else e.pw = msg(checkPassword(pw, mode === 'signup' ? pw2 : undefined));
-    if (mode === 'recover') e.code = msg(checkCode(code));
+    else e.pw = msg(S, checkPassword(pw, mode === 'signup' ? pw2 : undefined));
+    if (mode === 'recover') e.code = msg(S, checkCode(code));
     if (mode === 'signup' && !agreed) e.form = S.mustAgree;
     if (Object.values(e).some(Boolean)) return setErrs(e);
     setErrs({}); setBusy(true);
@@ -250,7 +261,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
       if (mode === 'signup') onCode(await signUp(name, pw));
       else if (mode === 'recover') onCode(await recover(name, code, pw));
       else await signIn(name, pw);
-    } catch (x) { setErrs({ form: errText(x) }); } finally { setBusy(false); }
+    } catch (x) { setErrs({ form: errText(S, x) }); } finally { setBusy(false); }
   };
   if (mode === 'start') {
     return (
@@ -265,7 +276,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
   const title = mode === 'signup' ? S.newAccount : mode === 'recover' ? S.forgot : S.signIn;
   return (
     <>
-      <H>{title}{mode === 'signin' ? `  ${PA.signIn}` : ''}</H>
+      <H>{title}{mode === 'signin' && lang === 'en' ? `  ${PA.signIn}` : ''}</H>
       {mode === 'signup' ? <Privacy agreed={agreed} onAgree={setAgreed} /> : null}
       {session && mode === 'signin' ? <P style={{ marginBottom: 10 }}>{S.expired}</P> : null}
       <View>
@@ -288,10 +299,12 @@ export default function Account() {
   const { ready, signedIn: inNow } = useAccount();
   const [code, setCode] = useState('');
   const { on } = useContent();
+  const S = useAccountWords();
+  const lang = useChromeLang();
   return (
     <Screen>
       <H>{S.title}</H>
-      <P muted style={{ marginBottom: 4 }}>{PA.title}</P>
+      {lang === 'en' ? <P muted style={{ marginBottom: 4 }}>{PA.title}</P> : null}
       <P style={{ marginBottom: 12 }}>{S.intro}</P>
       {on('sync_saved_simran') ? <P style={{ marginBottom: 12 }}>{S.introSavedSimran}</P> : null}
       {!API_URL ? <Card><P>{S.noServer}</P></Card>

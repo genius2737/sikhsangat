@@ -5,7 +5,7 @@ import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { Button, SwitchRow, type, useTheme } from '@/ui';
 import { TimePicker } from '@/TimePicker';
 import { useApp } from '@/store';
-import { useChrome } from '@/chrome/useChrome';
+import { chromeText } from '@/chrome/strings';
 import { formatTime, useReminders, type Reminders } from '@/notifications';
 import { askPermission, currentPermission } from '@/calendar/remindStore';
 import { reminderWords } from '@/calendar/remindStrings';
@@ -16,7 +16,6 @@ const isWeb = Platform.OS === 'web';
 
 export function ReminderStep() {
   const th = useTheme();
-  const ct = useChrome();
   const { t, saved } = useOnboarding();
   const s = useApp().state.settings;
   // The same seed as Settings, so an older Hukamnama reminder is not lost when the tour is repeated.
@@ -67,7 +66,8 @@ export function ReminderStep() {
       {open ? (
         <>
           {(['amrit', 'nitnem'] as const).map((key) => {
-            const label = key === 'amrit' ? ct('Amrit Vela reminder') : t('tour_nitnem_title');
+            // The tour speaks the language chosen on its first step, whatever feat_chrome_i18n says.
+            const label = key === 'amrit' ? chromeText(saved.lang, 'Amrit Vela reminder') : t('tour_nitnem_title');
             return (
               <View key={key}>
                 <Text style={[type.label, { color: th.ink }]}>{label}</Text>

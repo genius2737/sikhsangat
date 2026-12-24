@@ -7,7 +7,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Directory, File, Paths } from 'expo-file-system';
 import { backupFileName, exportTree, parseImport, printHtml, Tree, type ImportResult } from './logic';
-import { S } from './strings';
+import { S as EN, printWords, type Words } from './strings';
 
 const WEB = Platform.OS === 'web';
 const WEB_PHOTO_MAX = 400_000; // characters of data: URI; saved trees on the web live in browser storage (about 5 MB)
@@ -20,8 +20,8 @@ function download(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-// Throws with a message from S when it can't be done.
-export async function saveBackup(t: Tree) {
+// Throws with a message from S (the words in the app language, English when not given) when it can't be done.
+export async function saveBackup(t: Tree, S: Words = EN) {
   const name = backupFileName(t);
   const text = JSON.stringify(exportTree(t), null, 1);
   if (WEB) return download(name, text, 'application/json');
@@ -38,7 +38,7 @@ export async function saveBackup(t: Tree) {
 }
 
 // null when the person cancels.
-export async function openBackup(): Promise<ImportResult | null> {
+export async function openBackup(S: Words = EN): Promise<ImportResult | null> {
   let res: DocumentPicker.DocumentPickerResult;
   try {
     res = await DocumentPicker.getDocumentAsync({ type: WEB ? ['application/json', '.json'] : ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true });
@@ -56,8 +56,8 @@ export async function openBackup(): Promise<ImportResult | null> {
   return parseImport(text);
 }
 
-export async function printTree(t: Tree, phones: boolean) {
-  const html = printHtml(t, { phones, unknown: S.unknownName });
+export async function printTree(t: Tree, phones: boolean, S: Words = EN, lang = 'en') {
+  const html = printHtml(t, { phones, unknown: S.unknownName, words: printWords(S), lang });
   if (WEB) {
     // A hidden frame inside this page holds only the tree, so only the tree is printed (not the app around it), and
     // no new tab or window is opened (owner, 30 Nov 2026).
@@ -83,7 +83,7 @@ export async function printTree(t: Tree, phones: boolean) {
 // ---------- photos: picked from the gallery, kept in the app's own folder ----------
 const photoFolder = () => new Directory(Paths.document, 'familytree-photos');
 // The new photo's uri, or null when cancelled. No camera and no upload.
-export async function pickPhoto(personId: string): Promise<string | null> {
+export async function pickPhoto(personId: string, S: Words = EN): Promise<string | null> {
   const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: WEB ? 0.4 : 0.7, base64: WEB });
   if (r.canceled || !r.assets?.[0]) return null;
   const a = r.assets[0];

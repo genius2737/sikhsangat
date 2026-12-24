@@ -4,13 +4,13 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { MIN_TOUCH, Screen, SectionTitle, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { dayKey } from '@/simran/logic';
-import { Avatar, BigButton, Block, FamilyGate, Field, Notice, NotFound, relationText, T } from '@/familytree/components';
-import { useFamily, useLook } from '@/familytree/hooks';
+import { Avatar, BigButton, Block, FamilyGate, Field, Notice, NotFound, T, useRelationText } from '@/familytree/components';
+import { useFamily, useLook, useWords } from '@/familytree/hooks';
 import {
   addNote, childrenOf, cleanDate, displayName, indexTree, lifeYears, relationsFrom, removeNote, removePerson, siblingsOf, unlinkParent, unlinkSpouse, type Tree,
 } from '@/familytree/logic';
 import { deletePhoto } from '@/familytree/files';
-import { LINK_ERROR, REL_BUTTONS, S } from '@/familytree/strings';
+import { REL_BUTTONS } from '@/familytree/strings';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -23,6 +23,8 @@ function Person() {
   const { tree: treeId, id } = useLocalSearchParams<{ tree: string; id: string }>();
   const { state, ready, saveTree } = useFamily();
   const look = useLook();
+  const S = useWords();
+  const relText = useRelationText();
   const tree = state.trees.find((t) => t.id === treeId);
   const p = tree?.people[id];
   const idx = useMemo(() => (tree ? indexTree(tree) : null), [tree]);
@@ -39,7 +41,7 @@ function Person() {
   const nameOf = (x: string) => displayName(tree.people[x]) || S.unknownName;
   const go = (x: string) => router.push({ pathname: '/familytree/person', params: { tree: tree.id, id: x } });
   const meName = nameOf(tree.meId);
-  const rel = relationText(rels.get(p.id));
+  const rel = relText(rels.get(p.id));
   const save = (t: Tree) => saveTree(t);
   const kids = childrenOf(tree, p.id, idx);
   const sibs = siblingsOf(tree, p.id, idx);
@@ -52,7 +54,7 @@ function Person() {
   };
   const remove = () => {
     const r = removePerson(tree, p.id);
-    if (!r.ok) { setConfirm(false); return setMsg({ text: LINK_ERROR[r.error], bad: true }); }
+    if (!r.ok) { setConfirm(false); return setMsg({ text: S.linkError[r.error], bad: true }); }
     if (p.photo) deletePhoto(p.photo);
     save(r.tree);
     router.back();
@@ -63,14 +65,14 @@ function Person() {
     <View style={{ marginBottom: 10 }}>
       <T bold>{title}</T>
       {ids.length === 0 ? <T muted size={14}>{S.none}</T> : ids.map((x) => {
-        const r = relationText(rels.get(x));
+        const r = relText(rels.get(x));
         return (
           <View key={x} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Pressable onPress={() => go(x)} accessibilityRole="button" style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: pressed ? 0.8 : 1 })}>
               <Avatar p={tree.people[x]} size={look.fs(36)} />
               <View style={{ flex: 1 }}>
                 <T>{nameOf(x)}{half?.has(x) ? ` (${S.half})` : ''}</T>
-                <T muted size={13}>{[r.pa && `${r.pa} · ${r.roman}`, r.english, lifeYears(tree.people[x])].filter(Boolean).join(' · ')}</T>
+                <T muted size={13}>{[r.pa && `${r.pa} · ${r.roman}`, r.english, lifeYears(tree.people[x], S)].filter(Boolean).join(' · ')}</T>
               </View>
               <Icon name="chevron-forward" size={18} color={look.sub} />
             </Pressable>
@@ -95,7 +97,7 @@ function Person() {
         <T bold size={22} style={{ marginTop: 8, textAlign: 'center' }}>{name}</T>
         {p.gurmukhi && p.name ? <T size={20} style={{ textAlign: 'center' }}>{p.gurmukhi}</T> : null}
         {p.nickname ? <T muted>{S.nickname}: {p.nickname}</T> : null}
-        {lifeYears(p) ? <T muted>{lifeYears(p)}</T> : null}
+        {lifeYears(p, S) ? <T muted>{lifeYears(p, S)}</T> : null}
         {p.place ? <T muted>{p.place}</T> : null}
         <View style={{ marginTop: 10, alignItems: 'center' }}>
           {p.id === tree.meId ? <T muted size={14}>{S.you}</T> : (
@@ -124,7 +126,7 @@ function Person() {
       <SectionTitle title={S.add} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
         {REL_BUTTONS.map((b) => (
-          <BigButton key={b.rel} label={b.label} icon={b.icon as never} onPress={() => router.push({ pathname: '/familytree/edit', params: { tree: tree.id, of: p.id, rel: b.rel } })} />
+          <BigButton key={b.rel} label={S.relButton[b.rel]} icon={b.icon as never} onPress={() => router.push({ pathname: '/familytree/edit', params: { tree: tree.id, of: p.id, rel: b.rel } })} />
         ))}
       </View>
 

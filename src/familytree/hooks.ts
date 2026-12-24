@@ -2,7 +2,9 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/ui';
+import { useChromeLang } from '@/chrome/useChrome';
 import { EMPTY_STATE, FamilyState, parseState, Prefs, Tree } from './logic';
+import { wordsFor, type Words } from './strings';
 
 // ---------- saved trees: on this device only, no account, never uploaded ----------
 export const FAMILY_KEY = 'sangat-saathi:familytree:v1';
@@ -61,3 +63,9 @@ export function useLook() {
   };
 }
 export type Look = ReturnType<typeof useLook>;
+
+// The words of the Family tree screens in the app language: English while feat_chrome_i18n is off, as on every other
+// screen. `const S = useWords();` inside a screen.
+export function useWords(): Words {
+  return wordsFor(useChromeLang());
+}

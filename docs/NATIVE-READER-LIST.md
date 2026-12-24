@@ -1209,6 +1209,21 @@ Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are i
 | My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Unfollow {name} | {name} ਨੂੰ ਫਾਲੋ ਕਰਨਾ ਹਟਾਓ | {name} को फ़ॉलो करना हटाएँ |
 | My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers | Unmark {name} as visited | {name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ | {name} से जा चुका हटाएँ |
 
+## Family tree, accounts, settings, onboarding and feedback: drafts to check
+
+Written 24 Dec 2026 by hand (not by the audit script). Every line below is a DRAFT: no native reader has checked it. None of it is Gurbani. People's names and tree names that a person types are never translated. The screens show these only when `feat_chrome_i18n` is on and the app language is Punjabi or Hindi, as on every other screen.
+
+| Where | What | Check |
+|---|---|---|
+| src/familytree/strings.ts `PA` and `HI` | Every Family tree screen word (about 140 lines each: tree list, tree view, person, add and edit, backup and print, link errors, "Add son" buttons) | Plain, polite words for elders. "Sangat Saathi" is written in Gurmukhi and Devanagari in the print footer: check that spelling. |
+| src/familytree/logic.ts `TERMS[...].hi` | Hindi relation names (about 75): पिता जी, ताऊ जी, चाचा जी, बुआ जी, मौसा जी, भाभी, जेठानी, समधी and the rest | The Punjabi names there were already waiting for a check; the Hindi ones are new. Two to look at first: D.S / D.D (daughter's son and daughter) are नाती / नातिन; W.B.W (wife's brother's wife) is सलहज. |
+| src/familytree/logic.ts `PATH_WORDS`, `OF`, `HALF` | The path for a relation with no single name, for example "ਪਿਤਾ ਦੇ ਭਰਾ ਦਾ ਪੁੱਤਰ" and "पिता के भाई का बेटा" | The ਦਾ/ਦੀ/ਦੇ and का/की/के agreement with the next word, and ਮਤਰੇਆ/ਮਤਰੇਈ, सौतेला/सौतेली for half relations. |
+| src/familytree/logic.ts `printHtml` (words passed from `printWords` in strings.ts) | The printed page: Born, Died, Generation n, Children of, Not linked yet, n people, made-with line | Reads well on paper. |
+| src/accounts/translated.ts `ACCOUNT_PA` and `ACCOUNT_HI` | Save my progress online (app/account.tsx): the privacy notice (4 lines), sign up, sign in, recovery code, delete account, link Google or Apple, every check and problem message, "5 minutes ago" | The privacy notice must say the same as the English one: what is kept, what is never kept, no emails. Words such as ਯੂਜ਼ਰਨੇਮ, ਪਾਸਵਰਡ, ਸਾਈਨ ਇਨ, रिकवरी कोड are the usual phone words: say if a plainer one is better. Messages that come from the server stay in English. |
+| Onboarding (app/onboarding.tsx, app/welcome.tsx, src/onboarding) | No new text. The tour's own 43 lines are already written in Punjabi and Hindi in backend/onboarding-texts.json (and are for a native check there). Changed: the Google and Apple note on the welcome screen now uses the accounts drafts above in the tour's language, and the Amrit Vela reminder label in the tour follows the tour's language (before, English unless the main-screen switch was on). | Nothing extra to read here. |
+| src/chrome/strings.ts (end of the table, "Settings: the messages that pop up") | Settings (app/settings.tsx): the Notifications-are-off and Test-sent pop-ups, the three steps for turning reminders on (web, iPhone, Android), the spoken size labels for the Gurbani text sample, A- and A+, and the Reset reading progress question with its two results | The phone steps name the phone's own Settings, Apps and Notifications: use the words Punjabi and Hindi phones show. The rest of Settings was already in the table or is waiting in `PENDING_NATIVE` with drafts in docs/NATIVE-CHECK-217.csv (not changed here). |
+| src/feedback/strings.ts `PA` and `HI` | Send feedback screen and the small link on each main screen: intro, the five category names (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), the privacy note, thanks, errors, and the 12 screen names used in the privacy note | The privacy note must still say exactly what is sent and what is not. What is sent (category id, screen id, version, language) is the same in every language. |
+
 ## A. Tables with a Punjabi or Hindi line missing or still English (109)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.

@@ -6,10 +6,9 @@ import { Icon } from '@/art/Icon';
 import { OnboardSangat } from '@/art';
 import { StateNote } from '@/page/parts';
 import { BigButton, Block, Choice, DisplayPrefs, FamilyGate, Field, GurmukhiName, Notice, T } from '@/familytree/components';
-import { useFamily, useLook } from '@/familytree/hooks';
+import { useFamily, useLook, useWords } from '@/familytree/hooks';
 import { createTree, displayName, Gender, nameMissing, Tree } from '@/familytree/logic';
 import { deletePhoto, openBackup } from '@/familytree/files';
-import { S } from '@/familytree/strings';
 
 export default function FamilyTrees() {
   return <FamilyGate><Trees /></FamilyGate>;
@@ -18,6 +17,7 @@ export default function FamilyTrees() {
 function Trees() {
   const { state, ready, addTree, deleteTree, saveTree } = useFamily();
   const look = useLook();
+  const S = useWords();
   const [creating, setCreating] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
   if (!ready) return <Screen wide><Stack.Screen options={{ title: S.title }} /></Screen>;
@@ -25,7 +25,7 @@ function Trees() {
   const doImport = async () => {
     setMsg({ text: '' });
     try {
-      const r = await openBackup();
+      const r = await openBackup(S);
       if (!r) return;
       if (!r.ok) return setMsg({ text: S.importError[r.error], bad: true });
       addTree(r.tree);
@@ -69,6 +69,7 @@ function Trees() {
 }
 
 function TreeRow({ tree, onDelete, onRename }: { tree: Tree; onDelete: () => void; onRename: (name: string) => void }) {
+  const S = useWords();
   const [mode, setMode] = useState<'' | 'delete' | 'rename'>('');
   const [name, setName] = useState(tree.name);
   const n = Object.keys(tree.people).length;
@@ -104,6 +105,7 @@ function TreeRow({ tree, onDelete, onRename }: { tree: Tree; onDelete: () => voi
 }
 
 function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel: () => void }) {
+  const S = useWords();
   const [treeName, setTreeName] = useState('');
   const [name, setName] = useState('');
   const [gurmukhi, setGurmukhi] = useState('');

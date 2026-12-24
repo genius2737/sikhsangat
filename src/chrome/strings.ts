@@ -364,6 +364,22 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Check my note': { pa: 'ਮੇਰੇ ਸੁਰ ਦੀ ਜਾਂਚ', hi: 'मेरे स्वर की जाँच' },
   'Choose a note, sing it, and the phone tells you if it matches. Stop the drone and the pattern first: the phone would hear them instead of you.': { pa: 'ਇੱਕ ਸੁਰ ਚੁਣੋ, ਉਸ ਨੂੰ ਗਾਓ, ਅਤੇ ਫ਼ੋਨ ਦੱਸੇਗਾ ਕਿ ਮਿਲਦਾ ਹੈ ਜਾਂ ਨਹੀਂ। ਪਹਿਲਾਂ ਡਰੋਨ ਅਤੇ ਪੈਟਰਨ ਬੰਦ ਕਰੋ: ਫ਼ੋਨ ਤੁਹਾਡੀ ਥਾਂ ਉਹੀ ਸੁਣੇਗਾ।', hi: 'एक स्वर चुनिए, उसे गाइए, और फ़ोन बताएगा कि मिलता है या नहीं। पहले ड्रोन और पैटर्न बंद कीजिए: फ़ोन आपकी जगह वही सुनेगा।' },
   'Check the note {name}': { pa: 'ਸੁਰ {name} ਦੀ ਜਾਂਚ ਕਰੋ', hi: 'स्वर {name} की जाँच करें' },
+  // Settings: the messages that pop up, the text-size labels read aloud, and the reset question (app/settings.tsx). NEW DRAFTS,
+  // not yet read by a native speaker: docs/NATIVE-READER-LIST.md ("Family tree, accounts, settings, onboarding and feedback").
+  'Notifications are off': { pa: 'ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ', hi: 'सूचनाएँ बंद हैं' },
+  'Test sent': { pa: 'ਪਰਖ ਭੇਜੀ ਗਈ', hi: 'जाँच भेजी गई' },
+  'It should arrive in about 5 seconds. You can lock your phone to see it.': { pa: 'ਇਹ ਲਗਭਗ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਆ ਜਾਣੀ ਚਾਹੀਦੀ ਹੈ। ਇਸ ਨੂੰ ਦੇਖਣ ਲਈ ਤੁਸੀਂ ਫ਼ੋਨ ਲਾਕ ਕਰ ਸਕਦੇ ਹੋ।', hi: 'यह लगभग 5 सेकंड में आ जानी चाहिए। इसे देखने के लिए आप फ़ोन लॉक कर सकते हैं।' },
+  'Reminders need the Sangat Saathi app on your phone. A web page cannot send reminders while it is closed.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ ਸੰਗਤ ਸਾਥੀ ਐਪ ਚਾਹੀਦੀ ਹੈ। ਵੈੱਬ ਪੰਨਾ ਬੰਦ ਹੋਵੇ ਤਾਂ ਉਹ ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ ਭੇਜ ਸਕਦਾ।', hi: 'अनुस्मारकों के लिए आपके फ़ोन पर संगत साथी ऐप चाहिए। वेब पेज बंद हो तो वह अनुस्मारक नहीं भेज सकता।' },
+  'To get reminders, open Settings, tap Notifications, choose Sangat Saathi and turn on Allow Notifications.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲੈਣ ਲਈ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ, ਸੂਚਨਾਵਾਂ ਦਬਾਓ, ਸੰਗਤ ਸਾਥੀ ਚੁਣੋ ਅਤੇ ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਚਾਲੂ ਕਰੋ।', hi: 'अनुस्मारक पाने के लिए सेटिंग्स खोलें, सूचनाएँ दबाएँ, संगत साथी चुनें और सूचनाओं की अनुमति चालू करें।' },
+  'To get reminders, open Settings, tap Apps, choose Sangat Saathi, tap Notifications and turn them on.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲੈਣ ਲਈ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ, ਐਪਾਂ ਦਬਾਓ, ਸੰਗਤ ਸਾਥੀ ਚੁਣੋ, ਸੂਚਨਾਵਾਂ ਦਬਾਓ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ।', hi: 'अनुस्मारक पाने के लिए सेटिंग्स खोलें, ऐप्स दबाएँ, संगत साथी चुनें, सूचनाएँ दबाएँ और उन्हें चालू करें।' },
+  'Sample text at size {size}': { pa: 'ਆਕਾਰ {size} ਤੇ ਨਮੂਨੇ ਦੀ ਲਿਖਤ', hi: 'आकार {size} पर नमूने का पाठ' },
+  'Smaller text, now {size}': { pa: 'ਛੋਟੇ ਅੱਖਰ, ਹੁਣ {size}', hi: 'छोटे अक्षर, अभी {size}' },
+  'Larger text, now {size}': { pa: 'ਵੱਡੇ ਅੱਖਰ, ਹੁਣ {size}', hi: 'बड़े अक्षर, अभी {size}' },
+  'Reset reading progress?': { pa: 'ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਮਿਟਾਉਣੀ ਹੈ?', hi: 'पढ़ने की प्रगति मिटानी है?' },
+  'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.': { pa: 'ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਸ਼ੁਰੂ ਤੋਂ ਖੁੱਲ੍ਹੇਗਾ, ਅਤੇ "ਅੱਜ ਪੜ੍ਹੀ" ਦੇ ਨਿਸ਼ਾਨ ਮਿਟ ਜਾਣਗੇ। "ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ" ਦੀ ਥਾਂ ਭੁੱਲ ਜਾਵੇਗੀ। ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਅਤੇ ਸਿਮਰਨ ਦੀ ਗਿਣਤੀ ਨਹੀਂ ਬਦਲਦੀਆਂ।', hi: 'हर बाणी और अंग शुरू से खुलेगा, और "आज पढ़ी" के निशान मिट जाएँगे। "सुनना जारी रखें" की जगह भुला दी जाएगी। सहेजी हुई चीज़ें और सिमरन की गिनती नहीं बदलतीं।' },
+  'Reading progress reset': { pa: 'ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਮਿਟਾ ਦਿੱਤੀ ਗਈ', hi: 'पढ़ने की प्रगति मिटा दी गई' },
+  'Reading progress was not fully reset': { pa: 'ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਪੂਰੀ ਤਰ੍ਹਾਂ ਨਹੀਂ ਮਿਟੀ', hi: 'पढ़ने की प्रगति पूरी तरह नहीं मिटी' },
+  'Please try again.': { pa: 'ਕਿਰਪਾ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'कृपया फिर कोशिश करें।' },
   'Sa is {sa} on this phone. The same note in another octave also counts.': { pa: 'ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸਾ {sa} ਹੈ। ਦੂਜੇ ਸਪਤਕ ਵਿੱਚ ਉਹੀ ਸੁਰ ਵੀ ਠੀਕ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'इस फ़ोन पर सा {sa} है। दूसरे सप्तक में वही स्वर भी ठीक माना जाता है।' },
 
   // Round 4 (feature/words-daily, 24 Dec 2026): Calendar, Gurdwaras, Simran, Home, Hukamnama and Status cards.
@@ -421,9 +437,11 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Calendars may give a different day for this; the note below says why. Please ask your Gurdwara or a granthi which day your sangat keeps.': { pa: 'ਵੱਖ-ਵੱਖ ਕੈਲੰਡਰ ਇਸ ਲਈ ਵੱਖਰਾ ਦਿਨ ਦੇ ਸਕਦੇ ਹਨ; ਹੇਠਲਾ ਨੋਟ ਕਾਰਨ ਦੱਸਦਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਜਾਂ ਗ੍ਰੰਥੀ ਤੋਂ ਪੁੱਛੋ ਕਿ ਤੁਹਾਡੀ ਸੰਗਤ ਕਿਹੜਾ ਦਿਨ ਮਨਾਉਂਦੀ ਹੈ।', hi: 'अलग-अलग कैलेंडर इसके लिए अलग दिन दे सकते हैं; नीचे का नोट कारण बताता है। कृपया अपने गुरुद्वारे या ग्रंथी से पूछें कि आपकी संगत कौन-सा दिन मनाती है।' },
   'The reminder could not be set. Please try again.': { pa: 'ਯਾਦ-ਦਹਾਨੀ ਲਗਾਈ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'अनुस्मारक नहीं लग सका। कृपया फिर से कोशिश करें।' },
   'It is too late for a reminder: there is no 8 AM the day before left for this date.': { pa: 'ਯਾਦ-ਦਹਾਨੀ ਲਈ ਦੇਰ ਹੋ ਗਈ ਹੈ: ਇਸ ਤਾਰੀਖ਼ ਤੋਂ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਦੇ ਸਵੇਰ 8 ਵਜੇ ਲੰਘ ਚੁੱਕੇ ਹਨ।', hi: 'अनुस्मारक के लिए देर हो गई है: इस तारीख़ से एक दिन पहले के सुबह 8 बजे बीत चुके हैं।' },
-  'Reminders need the Sangat Saathi app on your phone. A web page cannot send reminders while it is closed.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ Sangat Saathi ਐਪ ਚਾਹੀਦੀ ਹੈ। ਵੈੱਬ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਯਾਦ-ਦਹਾਨੀਆਂ ਨਹੀਂ ਭੇਜ ਸਕਦਾ।', hi: 'अनुस्मारकों के लिए आपके फ़ोन पर Sangat Saathi ऐप चाहिए। वेब पेज बंद होने पर अनुस्मारक नहीं भेज सकता।' },
-  'To get reminders, open Settings, tap Notifications, choose Sangat Saathi and turn on Allow Notifications.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Settings ਖੋਲ੍ਹੋ, Notifications ਦਬਾਓ, Sangat Saathi ਚੁਣੋ ਅਤੇ Allow Notifications ਚਾਲੂ ਕਰੋ।', hi: 'अनुस्मारकों के लिए Settings खोलें, Notifications दबाएँ, Sangat Saathi चुनें और Allow Notifications चालू करें।' },
-  'To get reminders, open Settings, tap Apps, choose Sangat Saathi, tap Notifications and turn them on.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Settings ਖੋਲ੍ਹੋ, Apps ਦਬਾਓ, Sangat Saathi ਚੁਣੋ, Notifications ਦਬਾਓ ਅਤੇ ਚਾਲੂ ਕਰੋ।', hi: 'अनुस्मारकों के लिए Settings खोलें, Apps दबाएँ, Sangat Saathi चुनें, Notifications दबाएँ और चालू करें।' },
+  // These three keys are also in the Settings block above (feature/words-family), which is the one in use.
+  // The other drafts, kept for the native reader to compare:
+  // 'Reminders need the Sangat Saathi app on your phone. A web page cannot send reminders while it is closed.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ Sangat Saathi ਐਪ ਚਾਹੀਦੀ ਹੈ। ਵੈੱਬ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਯਾਦ-ਦਹਾਨੀਆਂ ਨਹੀਂ ਭੇਜ ਸਕਦਾ।', hi: 'अनुस्मारकों के लिए आपके फ़ोन पर Sangat Saathi ऐप चाहिए। वेब पेज बंद होने पर अनुस्मारक नहीं भेज सकता।' },
+  // 'To get reminders, open Settings, tap Notifications, choose Sangat Saathi and turn on Allow Notifications.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Settings ਖੋਲ੍ਹੋ, Notifications ਦਬਾਓ, Sangat Saathi ਚੁਣੋ ਅਤੇ Allow Notifications ਚਾਲੂ ਕਰੋ।', hi: 'अनुस्मारकों के लिए Settings खोलें, Notifications दबाएँ, Sangat Saathi चुनें और Allow Notifications चालू करें।' },
+  // 'To get reminders, open Settings, tap Apps, choose Sangat Saathi, tap Notifications and turn them on.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Settings ਖੋਲ੍ਹੋ, Apps ਦਬਾਓ, Sangat Saathi ਚੁਣੋ, Notifications ਦਬਾਓ ਅਤੇ ਚਾਲੂ ਕਰੋ।', hi: 'अनुस्मारकों के लिए Settings खोलें, Apps दबाएँ, Sangat Saathi चुनें, Notifications दबाएँ और चालू करें।' },
   'Remind me the day before {title}, at {hour} AM': { pa: '{title} ਤੋਂ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ, ਸਵੇਰੇ {hour} ਵਜੇ ਯਾਦ ਕਰਾਓ', hi: '{title} से एक दिन पहले, सुबह {hour} बजे याद दिलाएँ' },
   'Close': { pa: 'ਬੰਦ ਕਰੋ', hi: 'बंद करें' },
   'This date has passed': { pa: 'ਇਹ ਤਾਰੀਖ਼ ਲੰਘ ਗਈ ਹੈ', hi: 'यह तारीख़ बीत चुकी है' },

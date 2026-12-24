@@ -9,18 +9,22 @@ import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { displayName, lifeYears, type Person, type Relation } from './logic';
-import { useFamily, useLook, type Look } from './hooks';
-import { S } from './strings';
+import { useFamily, useLook, useWords, type Look } from './hooks';
+import { useChromeLang } from '@/chrome/useChrome';
+import { relationPath } from './logic';
+import type { Words } from './strings';
 import { HomeButton } from '@/page/WayOn';
 
 // Shown instead of a Family tree screen while the feature is switched off (e.g. an old link).
 export function FamilyGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
+  const S = useWords();
   if (on('familytree')) return <>{children}</>;
   return <Screen wide><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></Screen>;
 }
 
 export function NotFound() {
+  const S = useWords();
   return <Screen wide><P>{S.notFound}</P></Screen>;
 }
 
@@ -107,6 +111,7 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
 // The optional Gurmukhi name: a button until it is wanted (or already filled in), then a field.
 export function GurmukhiName({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(!!value);
+  const S = useWords();
   if (!open && !value) return <View style={{ marginBottom: 14 }}><BigButton wide label={S.addGurmukhi} icon="add-circle-outline" onPress={() => setOpen(true)} /></View>;
   return <Field label={S.nameGurmukhi} value={value} onChange={onChange} hint={S.gurmukhiHint} gurmukhi autoFocus={!value} />;
 }
@@ -165,6 +170,7 @@ export function SwitchRow({ label, detail, value, onChange }: { label: string; d
 
 export function DisplayPrefs() {
   const { state, setPrefs } = useFamily();
+  const S = useWords();
   return (
     <Block>
       <T bold size={17}>{S.displayTitle}</T>
@@ -199,11 +205,26 @@ export function Avatar({ p, size }: { p: Person; size: number }) {
   );
 }
 
-// The words for a relation: Gurmukhi and Roman when there is a Punjabi name, and the English path.
-export function relationText(r: Relation | undefined) {
-  if (!r) return { pa: '', roman: '', english: '' };
-  if (r.path === '') return { pa: '', roman: '', english: S.you };
-  return { pa: r.term?.pa ?? '', roman: r.term?.roman ?? '', english: r.english };
+// The words for a relation. `pa` is the relation name in the script of the app language (Gurmukhi, or Devanagari when
+// the app language is Hindi; `script` says which), `roman` the Roman spelling of the Punjabi name (English and Punjabi
+// only), and `english` the family path ("Father's brother") in the app language.
+export type RelationText = { pa: string; roman: string; english: string; script: 'pa' | 'hi' };
+export function relationText(r: Relation | undefined, S: Words, lang: 'en' | 'pa' | 'hi' = 'en'): RelationText {
+  const script = lang === 'hi' ? 'hi' : 'pa';
+  if (!r) return { pa: '', roman: '', english: '', script };
+  if (r.path === '') return { pa: '', roman: '', english: S.you, script };
+  return {
+    pa: (lang === 'hi' ? r.term?.hi : r.term?.pa) ?? '',
+    roman: lang === 'hi' ? '' : r.term?.roman ?? '',
+    english: relationPath(r, lang),
+    script,
+  };
+}
+// The same, for the screens: follows the app language.
+export function useRelationText() {
+  const S = useWords();
+  const lang = useChromeLang();
+  return (r: Relation | undefined) => relationText(r, S, lang);
 }
 
 // One person in the tree view. Width and text follow the zoom.
@@ -213,9 +234,11 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
 }) {
   const { t } = look;
   const z = zoom * look.scale;
+  const S = useWords();
+  const relText = useRelationText();
   const name = displayName(p) || S.unknownName;
-  const r = relationText(rel);
-  const years = lifeYears(p);
+  const r = relText(rel);
+  const years = lifeYears(p, S);
   const me = rel?.path === '';
   return (
     <View style={{ width: cardWidth(zoom, look.scale), alignItems: 'stretch' }}>
@@ -233,7 +256,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
         <Text numberOfLines={2} style={[typo('bodyStrong', name), { color: t.ink, fontSize: 14 * z, lineHeight: (/[਀-੿]/.test(name) ? 22 : 18) * z, textAlign: 'center', marginTop: 4 * z }]}>{name}</Text>
         {p.gurmukhi && p.name ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 13 * z, lineHeight: 21 * z }}>{p.gurmukhi}</Text> : null}
         {years ? <Text numberOfLines={1} style={[type.small, { color: look.sub, fontSize: 12 * z, lineHeight: 16 * z }]}>{years}</Text> : null}
-        {r.pa ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 13 * z, lineHeight: 21 * z, marginTop: 2 * z }}>{r.pa}</Text> : null}
+        {r.pa ? <Text numberOfLines={1} style={{ fontFamily: r.script === 'hi' ? fonts.devanagari : fonts.gurmukhiBold, color: t.ink, fontSize: 13 * z, lineHeight: 21 * z, marginTop: 2 * z }}>{r.pa}</Text> : null}
         {r.roman || r.english ? <Text numberOfLines={2} style={[type.small, { color: look.sub, fontSize: 13 * z, lineHeight: 17 * z, textAlign: 'center' }]}>{r.roman || r.english}</Text> : null}
       </Pressable>
       {hasChildren ? (

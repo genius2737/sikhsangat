@@ -44,8 +44,11 @@ export function useAccount() {
 }
 
 // ---------- talking to the server ----------
-export class AccountError extends Error {}
-const say = (status: number, body: any) => { const m = problem(status, body); return new AccountError(m in S ? (S as any)[m] : m); };
+export class AccountError extends Error {
+  key?: string; // the name of the English line in strings.ts, so the screen can show the same line in the app language
+  constructor(message: string, key?: string) { super(message); this.key = key; }
+}
+const say = (status: number, body: any) => { const m = problem(status, body); return new AccountError(m in S ? (S as any)[m] : m, m in S ? m : undefined); };
 export async function call(method: string, path: string, body?: unknown, token?: string, base = '/api/account'): Promise<any> {
   let status = 0, json: any = null;
   try {
@@ -148,11 +151,11 @@ export async function addPhoneProgress() {
   await saveNow();
 }
 export async function linkSocial({ appleCode, ...credential }: SocialCredential, password: string) {
-  if (!signedIn(session)) throw new AccountError(S.expired);
+  if (!signedIn(session)) throw new AccountError(S.expired, 'expired');
   await call('POST', '/social/link', { ...credential, password }, session.token);
 }
 export async function unlinkSocial(provider: Provider) {
-  if (!signedIn(session)) throw new AccountError(S.expired);
+  if (!signedIn(session)) throw new AccountError(S.expired, 'expired');
   await call('POST', '/social/unlink', { provider }, session.token);
 }
 
@@ -176,7 +179,7 @@ let running: Promise<void> | null = null;
 export function saveNow(): Promise<void> {
   // Checked before `running` is set: an early exit inside it would clear it too soon and leave it stuck.
   if (session?.paused) return Promise.resolve(); // nothing leaves or changes until the person adds this phone's progress
-  if (!signedIn(session)) return Promise.reject(new AccountError(S.expired));
+  if (!signedIn(session)) return Promise.reject(new AccountError(S.expired, 'expired'));
   running ??= (async () => {
     try {
       const token = session!.token;
@@ -226,7 +229,7 @@ export function saveNow(): Promise<void> {
 
 // Download my data: the server's file, shared from the phone (downloaded in a browser).
 export async function downloadMyData() {
-  if (!signedIn(session)) throw new AccountError(S.expired);
+  if (!signedIn(session)) throw new AccountError(S.expired, 'expired');
   const data = await call('GET', '/export', undefined, session.token);
   const name = 'sangat-saathi-my-data.json', text = JSON.stringify(data, null, 1);
   if (Platform.OS === 'web') {
@@ -242,7 +245,7 @@ export async function downloadMyData() {
     f.create(); f.write(text);
     if (!(await Sharing.isAvailableAsync())) throw new Error();
     await Sharing.shareAsync(f.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: S.download });
-  } catch { throw new AccountError(S.shareError); }
+  } catch { throw new AccountError(S.shareError, 'shareError'); }
 }
 
 // While signed in, progress is also saved when the app goes to the background. Mounted once, in app/_layout.tsx.

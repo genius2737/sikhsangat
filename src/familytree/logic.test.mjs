@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {
   EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree, dateProblem,
   createTree, displayName, exportTree, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, parseState, printHtml,
-  relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
+  relationPath, relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
+import { HI, PA, S } from './strings.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -459,6 +460,29 @@ test('limits: a full tree refuses more people', () => {
   assert.equal(Object.keys(r.tree.people).length, MAX_PEOPLE);
   assert.equal(addRelative(r.tree, 'p0', 'son', { name: 'One more' }).error, 'full');
   assert.equal(indexTree(r.tree).children.size, 0);
+});
+test('Hindi: every relation name has a Hindi word, and the family path reads in Punjabi and Hindi', () => {
+  for (const [k, v] of Object.entries(TERMS)) assert.ok(v.hi && /[ऀ-ॿ]/.test(v.hi), 'no Hindi word for ' + k);
+  const r = { path: 'F.B>.S', english: "Father's brother's son", half: false, term: null };
+  assert.equal(relationPath(r, 'en'), "Father's brother's son");
+  assert.match(relationPath(r, 'hi'), /^पिता के भाई का बेटा$/);
+  assert.match(relationPath(r, 'pa'), /^ਪਿਤਾ ਦੇ ਭਰਾ ਦਾ ਪੁੱਤਰ$/);
+  assert.equal(relationPath({ path: '', english: '', half: false, term: null }, 'hi'), '');
+});
+test('Punjabi and Hindi word sets have every line English has', () => {
+  const same = (a, b, where) => {
+    assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort(), where);
+    for (const k of Object.keys(a)) {
+      assert.equal(typeof a[k], typeof b[k], where + '.' + k);
+      if (typeof a[k] === 'string') assert.ok(b[k].trim(), where + '.' + k + ' is empty');
+      else if (typeof a[k] === 'object') same(a[k], b[k], where + '.' + k);
+      else assert.equal(a[k].length, b[k].length, where + '.' + k);
+    }
+  };
+  same(S, PA, 'PA'); same(S, HI, 'HI');
+  assert.equal(PA.generation(2), 'ਪੀੜ੍ਹੀ 2');
+  assert.equal(HI.people(3), '3 व्यक्ति');
+  assert.equal(HI.addTitle('बेटा', 'Gurpreet'), 'Gurpreet का बेटा जोड़ें');
 });
 
 console.log(`\n${n} family tree tests passed`);

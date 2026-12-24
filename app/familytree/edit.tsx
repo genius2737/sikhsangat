@@ -5,12 +5,11 @@ import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
 import { Screen, SectionTitle } from '@/ui';
 import { Avatar, BigButton, Block, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
-import { useFamily, useLook } from '@/familytree/hooks';
+import { useFamily, useLook, useWords } from '@/familytree/hooks';
 import {
   addRelative, cleanDate, dateProblem, displayName, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
 } from '@/familytree/logic';
 import { deletePhoto, pickPhoto } from '@/familytree/files';
-import { LINK_ERROR, REL_WORD, S } from '@/familytree/strings';
 
 const RELS: Rel[] = ['son', 'daughter', 'child', 'father', 'mother', 'parent', 'spouse', 'brother', 'sister', 'sibling'];
 
@@ -23,6 +22,7 @@ function Edit() {
   const params = useLocalSearchParams<{ tree: string; id?: string; of?: string; rel?: string }>();
   const { state, ready, saveTree } = useFamily();
   const look = useLook();
+  const S = useWords();
   const tree = state.trees.find((t) => t.id === params.tree);
   const rel = RELS.includes(params.rel as Rel) ? (params.rel as Rel) : null;
   const editing = params.id ? tree?.people[params.id] : undefined;
@@ -44,7 +44,7 @@ function Edit() {
   if (!tree || (!editing && !(of && rel))) return <NotFound />;
 
   const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErr({}); };
-  const title = editing ? S.editTitle : S.addTitle(REL_WORD[rel as Rel], displayName(of) || S.unknownName);
+  const title = editing ? S.editTitle : S.addTitle(S.relWord[rel as Rel], displayName(of) || S.unknownName);
   const isChild = rel === 'son' || rel === 'daughter' || rel === 'child';
   const personId = editing?.id ?? newPersonId;
 
@@ -63,20 +63,20 @@ function Edit() {
       return router.back();
     }
     const r = addRelative(tree, (of as Person).id, rel as Rel, f, isChild ? other || null : null, personId);
-    if (!r.ok) return setErr({ top: LINK_ERROR[r.error] });
+    if (!r.ok) return setErr({ top: S.linkError[r.error] });
     saveTree(r.tree);
     router.back();
   };
   const choose = (target: string) => {
     const r = link(tree, (of as Person).id, rel as Rel, target, isChild ? other || null : null);
-    if (!r.ok) return setErr({ top: LINK_ERROR[r.error] });
+    if (!r.ok) return setErr({ top: S.linkError[r.error] });
     if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo);
     saveTree(r.tree);
     router.back();
   };
   const photo = async () => {
     try {
-      const uri = await pickPhoto(personId);
+      const uri = await pickPhoto(personId, S);
       if (uri) { if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo); set('photo')(uri); }
     } catch (e) {
       setErr({ top: (e as Error).message || S.fileError });
@@ -134,7 +134,7 @@ function Edit() {
                     <Avatar p={p} size={look.fs(36)} />
                     <View style={{ flex: 1 }}>
                       <T>{displayName(p) || S.unknownName}</T>
-                      {lifeYears(p) || p.place ? <T muted size={13}>{[lifeYears(p), p.place].filter(Boolean).join(' · ')}</T> : null}
+                      {lifeYears(p, S) || p.place ? <T muted size={13}>{[lifeYears(p, S), p.place].filter(Boolean).join(' · ')}</T> : null}
                     </View>
                   </Pressable>
                 );
