@@ -12,6 +12,7 @@ import { useCourse, useFeel, useHarmonium } from '@/harmonium/hooks';
 import { MIDDLE_SA, offsetText, stepOpen } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { big, useDemo } from '@/harmonium/tutor';
+import { backOr } from '@/learn/wayOn';
 
 // Practice what I missed: the notes and steps that needed help in Start here, saved on this phone. A short round
 // lights each missed note in turn (the most missed first); playing it right takes it a step off the list.
@@ -110,7 +111,7 @@ function Missed() {
             <LearnPhatti style={{ maxWidth: 160, marginBottom: 12 }} />
             <Text accessibilityRole="header" style={[typo('heading', ct('Nothing to practise right now.'), big(x, 19)), { color: t.ink, textAlign: 'center' }]}>{ct('Nothing to practise right now.')}</Text>
             <P style={{ ...size(16, ct('When a note needs a hint in Start here, it is saved here so you can come back to it.')), marginTop: 4, textAlign: 'center' }}>{ct('When a note needs a hint in Start here, it is saved here so you can come back to it.')}</P>
-            <View style={{ marginTop: 10 }}><Button title={ct('Back')} icon="arrow-back" tone="ghost" onPress={() => router.back()} /></View>
+            <View style={{ marginTop: 10 }}><Button title={ct('Back')} icon="arrow-back" tone="ghost" onPress={() => backOr('/harmonium')} /></View>
           </View>
         )
       ) : done ? (

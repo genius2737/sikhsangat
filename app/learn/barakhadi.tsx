@@ -13,6 +13,7 @@ import { LEARN_TITLE } from '@/learn/section';
 import { SpeakRow } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { HomeButton } from '@/page/WayOn';
+import { LearnButton } from '@/learn/wayOn';
 
 // Barakhadi (feat_barakhadi): each consonant with every vowel sign, in English letters and with the same sound as
 // Alphabet and sounds (src/gurmukhi/useSound.ts: a recording, else a named computer voice, else it says there is none).
@@ -126,6 +127,7 @@ export default function Barakhadi() {
           <Button title={ct('Practise {name}', { name: l.name })} tone="ghost" onPress={() => start(l.glyph)} />
         </Card>
       ))}
+      <LearnButton />
     </Screen>
   );
 }

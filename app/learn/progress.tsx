@@ -10,6 +10,7 @@ import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, STA
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
 import { useChrome } from '@/chrome/useChrome';
+import { LearnButton } from '@/learn/wayOn';
 
 // My progress in the games: how hard each game has become, and the score for every letter, sign and word in it.
 export default function ProgressScreen() {
@@ -129,6 +130,7 @@ function Progress() {
           </View>
         ) : <Button title="Start the scores again" tone="ghost" onPress={() => setConfirm(true)} />}
       </View>
+      <LearnButton />
     </Screen>
   );
 }

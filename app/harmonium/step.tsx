@@ -20,6 +20,7 @@ import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
 import { TutorTip } from '@/harmhome/HomePanel';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { chapterName } from '@/devnotes/logic';
+import { backOr, HarmoniumButton } from '@/learn/wayOn';
 
 // One numbered step of Start here: learn (explanation, drawing, Listen), Now you try (the next key glows, gentle
 // hints, never a fail screen), then a one-line recap. Back, Repeat and Quick reminder are on every step.
@@ -35,7 +36,7 @@ function Step() {
   const { course: COURSE } = useCourse();
   const i = COURSE.findIndex((s) => s.id === id);
   if (!ready) return <Screen wide><Stack.Screen options={{ title: ct('Start here') }} /></Screen>;
-  if (i < 0) return <Screen wide><Stack.Screen options={{ title: ct('Start here') }} /><StateNote art={LearnPhatti} body={ct('This step is not available.')} /></Screen>;
+  if (i < 0) return <Screen wide><Stack.Screen options={{ title: ct('Start here') }} /><StateNote art={LearnPhatti} body={ct('This step is not available.')}><HarmoniumButton /></StateNote></Screen>;
   if (!stepOpen(COURSE, state.steps, i)) {
     const next = nextStep(COURSE, state.steps);
     return (
@@ -184,7 +185,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const doneLine = keysStep ? finishWords(tutor.slips) : tutor.slips === 0 ? ct('Well done!') : ct('Well done, you got there.');
   const stepLine = ct('Step {n} of {total} · {chapter}', { n, total: COURSE.length, chapter: `${chapterName(step.chapter, hideDev)} ${chapter?.title ?? ''}` });
   const triedLine = ct('{a} of {b} played. The glowing key on the keyboard below is next.', { a: tutor.i, b: targets.length });
-  const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : router.back());
+  const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : backOr('/harmonium'));
 
   const body = (
     <>
@@ -256,7 +257,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
           {keysStep ? <Text style={[type.body, { color: t.ink, fontSize: big(x, 16), lineHeight: big(x, 23), marginTop: 6 }]}>{harmoniumScore(targets.length, tutor.slips).words}</Text> : null}
           <Text style={[type.body, { color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 26), marginTop: 6 }]}>{step.recap}</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
-            {next ? <Button title={ct('Next: step {n}, {title}', { n: n + 1, title: next.title })} icon="arrow-forward" onPress={() => go(next)} /> : <Button title={ct('All steps done: back to Start here')} icon="checkmark" onPress={() => router.back()} />}
+            {next ? <Button title={ct('Next: step {n}, {title}', { n: n + 1, title: next.title })} icon="arrow-forward" onPress={() => go(next)} /> : <Button title={ct('All steps done: back to Start here')} icon="checkmark" onPress={() => backOr('/harmonium')} />}
             <Button title={ct('Repeat this step')} icon="refresh" tone="ghost" onPress={restart} />
             {keysStep && tutor.slips > 0 ? <Button title={ct('Practice what I missed')} icon="barbell" tone="ghost" onPress={() => router.push('/harmonium/missed')} /> : null}
           </View>

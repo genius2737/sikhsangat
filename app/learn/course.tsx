@@ -9,6 +9,7 @@ import type { StepKind } from '@/data/course';
 import { GamesGate } from '@/learn/screens';
 import { useChrome } from '@/chrome/useChrome';
 import { MissedCard } from '@/learn/CoachCard';
+import { LearnButton } from '@/learn/wayOn';
 
 // The step-by-step course: numbered steps from "What is Gurmukhi?" to the Mool Mantar. Any step can be opened.
 export default function CourseScreen() {
@@ -110,6 +111,7 @@ function Course() {
           </Pressable>
         )}
       </View>
+      <LearnButton />
     </Screen>
   );
 }

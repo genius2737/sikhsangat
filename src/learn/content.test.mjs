@@ -1,7 +1,7 @@
 // Content checks from the Punjabi and Gurbani review (docs/CONTENT-REVIEW.md). Run: npm run test:content (Node 22.18+)
 // Gurbani text is compared with the saved BaniDB responses in scripts/samples (node scripts/check-banidb.js re-checks live).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmukhi.ts';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, MOOL_MANTAR_TEXT, WRITING_TIP } from '../data/course.ts';
 import { NITNEM } from '../data/nitnem.ts';
@@ -141,6 +141,19 @@ test('no screen whose progress can be saved online says it stays on the phone on
     assert.match(read(f), /on this phone unless you save online/, f);
   }
   assert.match(read('src/harmhome/HomePanel.tsx'), /days of practice are too, unless you save online/);
+});
+
+// ---------- no page without a way on ----------
+test('every Learn page that ends in words, or is not there, ends in a button (AUDIT-REPORT L5)', () => {
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const pages = ['app/harmonium', 'app/learn'].flatMap((d) => readdirSync(new URL(`../../${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
+  for (const f of [...pages, 'src/harmonium/components.tsx', 'src/harmonium/tutor/screens.tsx', 'src/learn/screens.tsx']) {
+    const s = read(f);
+    for (const [note] of s.matchAll(/<StateNote (?:(?!kind="loading")[^>]|=>)*?\/>/g)) assert.match(note, /action=|Nothing to play yet/, `${f}: ${note.slice(0, 120)}`);
+    assert.ok(!/router\.back\(\)/.test(s) || /canGoBack\(\)/.test(s), `${f}: a Back button that does nothing when the page was opened on its own`);
+  }
+  for (const f of ['glossary', 'key', 'drone', 'practice', 'days', 'shabads', 'shabad', 'game']) assert.match(read(`app/harmonium/${f}.tsx`), /<HarmoniumButton \/>\s*<\/Screen>/, f);
+  for (const f of ['course', 'letters', 'progress', 'barakhadi', 'level']) assert.match(read(`app/learn/${f}.tsx`), /<LearnButton \/>\s*<\/Screen>/, f);
 });
 
 console.log(`\n${n} content tests passed`);

@@ -14,6 +14,7 @@ import { COURSE_DAYS, courseFinished, dayStatus, daysDone, pick, todayDay } from
 import { useHarmCourse } from '@/harmcourse/store';
 import { useCourseText } from '@/harmcourse/useCourseText';
 import { Body, Head } from '@/harmcourse/parts';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function DaysScreen() {
   return <HarmoniumGate><Days /></HarmoniumGate>;
@@ -27,7 +28,7 @@ function Days() {
   const { progress, ready, reset } = useHarmCourse();
   const [asking, setAsking] = useState(false);
   const title = <Stack.Screen options={{ title: ct('30-day course') }} />;
-  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')} /></Screen>;
+  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
   if (!ready) return <Screen wide>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
 
   const done = daysDone(progress), today = todayDay(progress), finished = courseFinished(progress);
@@ -78,6 +79,7 @@ function Days() {
           ) : <Button title={ct('Start the course again')} tone="ghost" onPress={() => setAsking(true)} />}
         </View>
       ) : null}
+      <HarmoniumButton />
     </Screen>
   );
 }

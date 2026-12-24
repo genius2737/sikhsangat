@@ -18,6 +18,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { saveRound } from '@/learn/hooks';
 import { progressCardSvg, cardFileName } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
+import { LearnButton } from '@/learn/wayOn';
 
 export default function Letters() {
   const t = useTheme();
@@ -84,6 +85,7 @@ export default function Letters() {
         onClose={() => setOpen(null)}
         sound={sound.enabled ? sound : undefined}
       />
+      <LearnButton />
     </Screen>
   );
 }

@@ -17,6 +17,7 @@ import { AVAILABLE_ROUTES, canFinish, dayOf, dayStatus, FALLBACK_ROUTE, needsPie
 import { useHarmCourse } from '@/harmcourse/store';
 import { useCourseText } from '@/harmcourse/useCourseText';
 import { Body, Head } from '@/harmcourse/parts';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function DayScreen() {
   return <HarmoniumGate><DayPage /></HarmoniumGate>;
@@ -44,15 +45,15 @@ function DayPage() {
   }, [day, shabads.lessons, data.pieces]);
 
   const title = <Stack.Screen options={{ title: day ? ct('Day {n}', { n: day.n }) : ct('30-day course') }} />;
-  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')} /></Screen>;
-  if (!day) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('This day is not available.')} /></Screen>;
+  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!day) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('This day is not available.')}><HarmoniumButton /></StateNote></Screen>;
   if (!ready) return <Screen wide>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
   const status = dayStatus(progress, day.n);
   if (status === 'locked') {
     return (
       <Screen wide>
         {title}
-        <StateNote art={LearnPhatti} body={`${ct('This day is not open yet. It opens when the day before is finished.')} ${ct('Opens when day {n} is finished', { n: day.n - 1 })}.`} />
+        <StateNote art={LearnPhatti} body={`${ct('This day is not open yet. It opens when the day before is finished.')} ${ct('Opens when day {n} is finished', { n: day.n - 1 })}.`}><HarmoniumButton /></StateNote>
         <View style={{ marginTop: 16 }}><Button title={ct('Back to all days')} tone="ghost" onPress={() => router.replace('/harmonium/days')} /></View>
       </Screen>
     );

@@ -16,6 +16,7 @@ import { useFeel, useHarmoniumData } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
 import { useGameBest } from '@/harmonium/gameStore';
 import { alankarSources, angRange, bestKey, DEFAULT_SPEED, isScored, percent, shabadSources, speedLabel, SPEEDS, type GameSource, type Speed } from '@/harmonium/game';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function GameListScreen() {
   return <HarmoniumGate><GameList /></HarmoniumGate>;
@@ -43,7 +44,7 @@ function GameList() {
     return [...m.entries()];
   }, [shabadList]);
   const title = <Stack.Screen options={{ title: ct('Falling notes') }} />;
-  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')} /></Screen>;
+  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
 
   const open = (g: GameSource) => router.push(`/harmonium/game-play?id=${encodeURIComponent(g.id)}&speed=${speed}`);
   const row = (g: GameSource) => {
@@ -108,6 +109,7 @@ function GameList() {
       ) : null}
 
       <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 18 }}>{ct('Your best scores are kept on this phone only.')}</P>
+      <HarmoniumButton />
     </Screen>
   );
 }

@@ -13,6 +13,7 @@ import { cheer, missedUnits, practiceIntro, practiceRound } from '@/learn/coach'
 import { useCoach } from '@/learn/coachStore';
 import { knownUnits } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
+import { backOr } from '@/learn/wayOn';
 
 // Practice what I missed: the letters and signs the coach saw trip the learner up, each next to its look-alikes.
 // ?step=n (from the course) keeps it to what steps 1..n+1 have taught.
@@ -56,7 +57,7 @@ function Missed() {
         {/* The coach's cheer (src/learn/coach.ts) is lesson text and stays as it is. */}
         <LText x={x} center bold>{left ? `${cheer(x.age, right)} ${left === 1 ? ct('One is still on your list.') : ct('{n} are still on your list.', { n: left })}` : ct('Your list is clear. Well done!')}</LText>
         {left ? <Button title={ct('Practise again')} icon="refresh" onPress={() => setRound((r) => r + 1)} /> : null}
-        <Button title={ct('Back')} tone="ghost" onPress={() => router.back()} />
+        <Button title={ct('Back')} tone="ghost" onPress={() => backOr('/learn')} />
       </View>
     );
   };
@@ -78,7 +79,7 @@ function Missed() {
               speech={speech}
               passages={[]}
               words={[]}
-              onExit={() => router.back()}
+              onExit={() => backOr('/learn')}
               exitLabel={ct('Stop for now')}
               finishView={finish}
               stopwatch={false}
@@ -86,7 +87,7 @@ function Missed() {
               onTouching={onTouching}
             />
             </ScrollTop.Provider>
-          ) : <Button title={ct('Back')} tone="ghost" onPress={() => router.back()} />}
+          ) : <Button title={ct('Back')} tone="ghost" onPress={() => backOr('/learn')} />}
           {Object.keys(state.miss).length ? (
             <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 12, marginTop: 12, gap: 10 }}>
               <P muted style={typo('body', keptLine, 14 * s, 20 * s)}>{keptLine}</P>

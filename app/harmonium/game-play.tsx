@@ -25,6 +25,7 @@ import {
   advance, alankarSources, angRange, bestKey, buildSong, finished, isScored, judged, leaningWords, MISSED_WORD, percent, planBoard, resolved, resultWords, shabadSources, speedLabel, speedOf,
   SPEEDS, START_RUN, summarize, suggestSpeed, tap, tapWords, TAIL_MS, LOOKAHEAD_MS, type GameSource, type Run, type Song, type Speed, type Summary,
 } from '@/harmonium/game';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 const clock = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 
@@ -43,7 +44,7 @@ function Entry() {
     return alankarSources(data.exercises).find((g) => g.id === want) ?? shabadSources(shabads.lessons).find((g) => g.id === want) ?? null;
   }, [id, data.exercises, shabads.lessons]);
   const title = <Stack.Screen options={{ title: ct('Falling notes'), headerShown: true }} />;
-  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')} /></Screen>;
+  if (!on('harm_game')) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The falling notes game is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
   if (!source) {
     return (
       <Screen wide>

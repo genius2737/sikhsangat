@@ -14,6 +14,7 @@ import { HarmoniumGate } from '@/harmonium/components';
 import { useFeel, useHarmonium } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
 import { lineCount, linePieceId } from '@/harmonium/shabads';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function ShabadsScreen() {
   return <HarmoniumGate><Shabads /></HarmoniumGate>;
@@ -29,7 +30,7 @@ function Shabads() {
   const look = useLook(x);
   const s = x.textScale;
   const title = <Stack.Screen options={{ title: ct('Shabads') }} />;
-  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('Shabads in Learn Harmonium are not switched on.')} /></Screen>;
+  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('Shabads in Learn Harmonium are not switched on.')}><HarmoniumButton /></StateNote></Screen>;
   if (state === 'loading' && !lessons.length) return <Screen wide>{title}<StateNote kind="loading" body={ct('Looking for shabads with notes')} /></Screen>;
   if (!lessons.length) {
     return (
@@ -37,7 +38,7 @@ function Shabads() {
         {title}
         <StateNote art={LearnPhatti} kind={state === 'offline' ? 'offline' : 'empty'}
           body={state === 'offline' ? ct('The shabads cannot be reached right now. Connect to the internet, then tap Try again.') : ct('No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves.')}
-          action={state === 'offline' ? ct('Try again') : undefined} onAction={state === 'offline' ? retry : undefined} />
+          action={state === 'offline' ? ct('Try again') : undefined} onAction={state === 'offline' ? retry : undefined}><HarmoniumButton /></StateNote>
       </Screen>
     );
   }
@@ -65,6 +66,7 @@ function Shabads() {
           );
         })}
       </View>
+      <HarmoniumButton />
     </Screen>
   );
 }

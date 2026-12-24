@@ -10,6 +10,7 @@ import { HearIt } from '@/learn/components';
 import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, TRACING_LEVEL, UNLOCK_AT, unitLevel } from '@/learn/logic';
 import { useContent } from '@/content';
 import { GamesGate } from '@/learn/screens';
+import { LearnButton } from '@/learn/wayOn';
 
 export default function LevelScreen() {
   return <GamesGate><LevelPage /></GamesGate>;
@@ -55,10 +56,14 @@ function LevelPage() {
             {n === TRACING_LEVEL && state.reached === TRACING_LEVEL ? <View style={{ marginTop: 10 }}><Button title={ct('Skip tracing and open Level {n}', { n: n + 1 })} icon="arrow-forward" tone="ghost" onPress={() => { skipTrace(); router.replace(`/learn/level?n=${n + 1}`); }} /></View> : null}
           </View>
         ) : (
-          <P muted style={{ ...typo('body', lockedLine, 15 * s), marginTop: 12 }}>{lockedLine}</P>
+          <View style={{ gap: 14 }}>
+            <P muted style={{ ...typo('body', lockedLine, 15 * s), marginTop: 12 }}>{lockedLine}</P>
+            <Button title={ct('Find your level')} icon="arrow-forward" onPress={() => router.push('/learn/placement')} />
+          </View>
         )}
       </View>
       {open ? <LearnPart n={n} speech={speech} /> : null}
+      <LearnButton />
     </Screen>
   );
 }

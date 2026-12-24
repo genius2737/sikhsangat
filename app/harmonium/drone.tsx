@@ -13,6 +13,7 @@ import { useFeel, useHarmonium, useInstrument } from '@/harmonium/hooks';
 import { MIDDLE_SA, SA_OPTIONS, SWARAS } from '@/harmonium/logic';
 import { DronePanel, TrainerPanel } from '@/harmonium/droneUi';
 import { SCALE } from '@/harmonium/drone';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 // Drone and practice reference (feat_harm_drone): a tanpura-style drone under any practice, a choice of Sa, and the
 // sargam pattern trainer (alankars up and down at an adjustable tempo), with a microphone check of the note you sing.
@@ -26,7 +27,7 @@ function Gate() {
   if (!on('harm_drone')) {
     return (
       <Screen wide>
-        <StateNote art={LearnPhatti} body={ct('Drone and practice is not switched on yet.')} />
+        <StateNote art={LearnPhatti} body={ct('Drone and practice is not switched on yet.')}><HarmoniumButton /></StateNote>
       </Screen>
     );
   }
@@ -67,6 +68,7 @@ function Drone() {
         <Text style={[typo('small', saLine, 13 * s), { color: x.highContrast ? t.ink : t.sub, marginTop: 6 }]}>{saLine}</Text>
       ); })()}
       <ListenToMe target={MIDDLE_SA + target} shift={state.settings.shift} paused={droneOn || trainOn} x={x} />
+      <HarmoniumButton />
     </Screen>
   );
 }

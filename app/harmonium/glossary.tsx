@@ -11,6 +11,7 @@ import { big } from '@/harmonium/tutor';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { useChrome } from '@/chrome/useChrome';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 // Every word Start here uses, in plain English, in the order a learner meets them.
 export default function GlossaryScreen() {
@@ -54,6 +55,7 @@ function Glossary() {
         </View>
       </View>
       {(DEBUG && !hideDev) ? <P muted style={{ fontSize: big(x, 14) }}>{`Punjabi words: ${PA_REVIEW} by a Punjabi speaker.`}</P> : null}
+      <HarmoniumButton />
     </Screen>
   );
 }

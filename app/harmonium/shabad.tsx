@@ -17,6 +17,7 @@ import { useShabads } from '@/harmonium/useShabads';
 import { useClip } from '@/harmonium/clip';
 import { checkNote, linePieceId, shabadPiece, wholePieceId, type ShabadLesson } from '@/harmonium/shabads';
 import { parseSargam, SA_OPTIONS } from '@/harmonium/logic';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function ShabadScreen() {
   return <HarmoniumGate><Shabad /></HarmoniumGate>;
@@ -118,6 +119,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
       <Pressable onPress={() => router.push('/harmonium/key')} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center', marginTop: 8 }}>
         <Text style={[typo('label', ct('How the notes are written'), 14 * s), { color: t.ink }]}>{ct('How the notes are written')}</Text>
       </Pressable>
+      <HarmoniumButton />
     </Screen>
   );
 }

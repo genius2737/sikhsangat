@@ -19,6 +19,7 @@ import { chapterName } from '@/devnotes/logic';
 import { shabadPiece } from '@/harmonium/shabads';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { TutorTip } from '@/harmhome/HomePanel';
+import { backOr, HarmoniumButton } from '@/learn/wayOn';
 
 type Mode = 'wait' | 'slow' | 'listen';
 
@@ -39,7 +40,7 @@ function Play() {
     return (
       <Screen wide>
         <Stack.Screen options={{ title: ct('Practice') }} />
-        {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')} />}
+        {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')}><HarmoniumButton /></StateNote>}
       </Screen>
     );
   }
@@ -218,8 +219,8 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
           {match.timed ? <P style={{ fontSize: 15 * s }}>{ct('{a} of {b} notes near the beat.', { a: match.onTime, b: match.timed })}</P> : null}
           <View style={{ gap: 10, marginTop: 8 }}>
             <Button title={ct('Play again')} icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />
-            {lesson ? <Button title={ct('Back to {name}', { name: chapterName(lesson.code, hideDev) })} tone="ghost" onPress={() => router.back()} /> : null}
-            {piece.shabadId ? <Button title={ct('Back to the shabad')} tone="ghost" onPress={() => router.back()} /> : null}
+            {lesson ? <Button title={ct('Back to {name}', { name: chapterName(lesson.code, hideDev) })} tone="ghost" onPress={() => backOr('/harmonium')} /> : null}
+            {piece.shabadId ? <Button title={ct('Back to the shabad')} tone="ghost" onPress={() => backOr('/harmonium/shabads')} /> : null}
           </View>
         </View>
       ) : (

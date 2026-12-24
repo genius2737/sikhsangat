@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { radius, typo } from '@/ui';
+import { Button, radius, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { ScrollTop } from '@/scrollTop';
 import { LearnPhatti } from '@/art';
@@ -20,6 +20,7 @@ import { adaptNow, useAdapt } from '@/learn/adaptStore';
 import { GameButton, LText } from '@/learn/components';
 import { GamesGate } from '@/learn/screens';
 import { GameIntroVoice } from '@/voice/components';
+import { backOr, LearnButton } from '@/learn/wayOn';
 
 export default function PlayScreen() {
   return <GamesGate><Play /></GamesGate>;
@@ -152,7 +153,10 @@ function Play() {
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
-        <StateNote art={LearnPhatti} body={ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })} />
+        <StateNote art={LearnPhatti} body={ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })}>
+          <Button title={ct('Find your level')} icon="arrow-forward" onPress={() => router.push('/learn/placement')} />
+          <LearnButton />
+        </StateNote>
       ) : (
         <>
           <View
@@ -187,7 +191,7 @@ function Play() {
               </View>
             )}
             onRestart={() => setRound((r) => r + 1)}
-            onExit={() => router.back()}
+            onExit={() => backOr('/learn')}
             stopwatch={state.timer && x.timerAllowed}
             screenReader={screenReader}
             onTouching={onTouching}
