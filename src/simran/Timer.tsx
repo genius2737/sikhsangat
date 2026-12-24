@@ -64,7 +64,7 @@ export function Timer({ today }: { today: string }) {
       <Row style={{ marginBottom: 12 }}>
         {TIMER_GOALS.map((m) => <Pill key={m} label={ct('{n} min', { n: m })} active={data.goalMin === m} onPress={() => keep({ ...data, goalMin: m, seconds })} />)}
       </Row>
-      <Text accessibilityLabel={`${timerClock(seconds)} of ${data.goalMin} minutes today`} style={[type.title, { color: t.ink, textAlign: 'center', marginBottom: 8 }]}>
+      <Text accessibilityLabel={ct('{time} of {n} minutes today', { time: timerClock(seconds), n: data.goalMin })} style={[type.title, { color: t.ink, textAlign: 'center', marginBottom: 8 }]}>
         {`${timerClock(seconds)} / ${data.goalMin}:00`}
       </Text>
       <ProgressBar value={seconds / goal} />

@@ -25,7 +25,7 @@ export default function StoryOfTheDay() {
       {/* An opening to read, set like a page of a book rather than a card. */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Story of the day: ${s.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(s.body)}`}
+        accessibilityLabel={`${ct('Story of the day')}: ${s.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(s.body)}`}
         onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}
         style={({ pressed }) => ({ paddingVertical: 4, opacity: pressed ? 0.7 : 1 })}
       >

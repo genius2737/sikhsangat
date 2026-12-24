@@ -32,13 +32,17 @@ export default function NextUp({ always = false }: { always?: boolean }) {
   const title = lang === 'pa' && e.gurmukhi ? e.gurmukhi : e.title;
   // `date` is the day itself (a Date at local midnight), so it is formatted as it is in every language.
   const day = lang === 'en' ? formatDate(date) : date.toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long' });
+  const category = ct(e.category);
+  // Read aloud after the date; English (also a word still waiting for its draft) stays lower case after the comma, as before.
+  const caution = e.needsReview ? ct('Day to be confirmed with your Gurdwara') : e.checked ? '' : ct('Date to be verified');
+  const spokenCaution = caution ? ', ' + (/^[\x20-\x7E]+$/.test(caution) ? caution.charAt(0).toLowerCase() + caution.slice(1) : caution) : '';
   return (
-    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${e.category}, ${day}${e.needsReview ? ', day to be confirmed with your Gurdwara' : e.checked ? '' : ', date to be verified'}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
+    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${category}, ${day}${spokenCaution}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
       <Text style={[typo('small', ct('Next up, {when}', { when })), { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
       <Text style={[type.heading, { color: t.ink }]}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <CategoryDot event={e} />
-        <Text style={[type.small, { color: t.sub, flex: 1 }]}>{e.category} · {day} · {calendarOf(e.note)}</Text>
+        <Text style={[type.small, { color: t.sub, flex: 1 }]}>{category} · {day} · {calendarOf(e.note)}</Text>
       </View>
       {e.needsReview ? <View style={{ marginTop: 4 }}><ReviewNote compact /></View> : !e.checked ? <View style={{ marginTop: 4 }}><VerifyNote compact /></View> : null}
     </HomeRow>

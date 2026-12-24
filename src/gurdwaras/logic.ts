@@ -38,10 +38,14 @@ type Fetch = (url: string, init?: RequestInit) => Promise<{ ok: boolean; status:
 const defaultFetch: Fetch = (url, init) => globalThis.fetch(url, init);
 
 // The line under the spinner. It states the limit that findGurdwaras keeps (SEARCH_LIMIT_MS from the tap).
-export function waitText(secs: number): string {
+// `tr` (optional): the screen's ct(), so the words follow the app language; English without it.
+type Tr = (en: string, values?: Record<string, string | number>) => string;
+const plainTr: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
+export function waitText(secs: number, tr: Tr = plainTr): string {
   const limit = Math.round(SEARCH_LIMIT_MS / 1000);
-  const upTo = limit === 60 ? 'a minute' : `${limit} seconds`;
-  return `This can take up to ${upTo}. ${secs === 1 ? '1 second' : `${secs} seconds`} so far.`;
+  const upTo = limit === 60 ? tr('a minute') : tr('{n} seconds', { n: limit });
+  const sofar = secs === 1 ? tr('1 second') : tr('{n} seconds', { n: secs });
+  return tr('This can take up to {upTo}. {sofar} so far.', { upTo, sofar });
 }
 
 // Why a search failed, so the screen can show a friendly sentence.
@@ -380,14 +384,14 @@ export function shareText(p: Place): string {
   return [p.name, p.address, osmUrl(p), 'Shared from Sangat Saathi · Map data © OpenStreetMap contributors'].filter(Boolean).join('\n');
 }
 
-export function savedLabel(s: Pick<Saved, 'savedAt' | 'label' | 'radiusKm'>, now: Date = new Date()): string {
+export function savedLabel(s: Pick<Saved, 'savedAt' | 'label' | 'radiusKm'>, now: Date = new Date(), tr: Tr = plainTr): string {
   const d = new Date(s.savedAt);
   const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const sameDay = d.toDateString() === now.toDateString();
   const y = new Date(now); y.setDate(now.getDate() - 1);
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const day = sameDay ? 'today' : d.toDateString() === y.toDateString() ? 'yesterday' : `${d.getDate()} ${months[d.getMonth()]}${d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''}`;
-  return `Saved ${day} at ${time} · within ${s.radiusKm} km of ${s.label}`;
+  const day = sameDay ? tr('today') : d.toDateString() === y.toDateString() ? tr('yesterday') : `${d.getDate()} ${tr(months[d.getMonth()])}${d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''}`;
+  return tr('Saved {day} at {time} · within {km} km of {label}', { day, time, km: s.radiusKm, label: s.label === 'your location' ? tr('your location') : s.label });
 }
 
 // Saved results from storage; anything malformed is dropped. Only Gurdwara data is kept, never the search origin.

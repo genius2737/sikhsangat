@@ -133,10 +133,15 @@ export function nextOccurrence(e: CalEvent, from: Date): Date | null {
 // Whole days from today to `d` (0 today, 1 tomorrow). Rounded so daylight-saving days still count as one.
 export const daysUntil = (d: Date, now: Date) => Math.round((startOfDay(d).getTime() - startOfDay(now).getTime()) / DAY_MS);
 
-export function countdown(days: number): string {
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  return `in ${days} days`;
+// Words handed in by a screen that shows them in the app language (ct from useChrome); English when none is given.
+export type Tr = (en: string, values?: Record<string, string | number>) => string;
+const plain: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
+
+export function countdown(days: number, trIn: Tr = plain): string {
+  const tr = typeof trIn === 'function' ? trIn : plain; // [..].map(countdown) hands in the index as the second argument
+  if (days <= 0) return tr('Today');
+  if (days === 1) return tr('Tomorrow');
+  return tr('in {n} days', { n: days });
 }
 
 export type Occurrence = { event: CalEvent; date: Date; days: number };
@@ -214,11 +219,11 @@ export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday
 export const monthTitle = (year: number, month: number) =>
   new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
-export const repeatLabel = (e: CalEvent) => (e.year === null ? 'Every year' : `${e.year} only`);
+export const repeatLabel = (e: CalEvent, tr: Tr = plain) => (e.year === null ? tr('Every year') : tr('{year} only', { year: e.year }));
 
 // Which calendar set an event's day, read from the "Date rule" the generator wrote in its note, with the other calendar's
 // day where the note gives one. A row without a rule (the owner's own) says so rather than guessing.
-export function calendarOf(note: string): string {
+export function calendarOf(note: string, tr: Tr = plain): string {
   const rule = /Date rule: ([^\n]*)/.exec(note)?.[1] ?? '';
   const main = /Nanakshahi/.test(rule) ? 'Nanakshahi (2003)'
     : /Bikrami solar/.test(rule) ? 'Bikrami solar calendar'
@@ -226,5 +231,5 @@ export function calendarOf(note: string): string {
         : /tithi|sun and moon/.test(rule) ? 'Bikrami lunar calendar'
           : 'Calendar not stated';
   const other = /Other date: (?:\w{3}, )?(\d{1,2} \w{3} \d{4}) in the SGPC jantri/.exec(note)?.[1];
-  return other ? `${main}. Bikrami (SGPC): ${other}` : main;
+  return other ? tr('{main}. Bikrami (SGPC): {date}', { main: tr(main), date: other }) : tr(main);
 }

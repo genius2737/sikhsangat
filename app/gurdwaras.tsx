@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
-import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, useTheme } from '@/ui';
+import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, findGurdwaras, geocodeCity, noLocationNote, savedLabel, waitText } from '@/gurdwaras/logic';
@@ -32,7 +32,7 @@ function Gurdwaras() {
   // The last search asked for (a place and radius, or a city), so a failed or cancelled one has its own Try again.
   const again = useRef<(() => void) | null>(null);
   const [places, setPlaces] = useState<Place[] | null>(null);
-  const [shownFor, setShownFor] = useState('');
+  const [shownFor, setShownFor] = useState<{ km: number; label: string } | null>(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [explain, setExplain] = useState(false);
@@ -66,7 +66,7 @@ function Gurdwaras() {
     try {
       const list = await findGurdwaras(s.origin, km, { onStatus: setBusy, signal: ctl.signal, deadline });
       if (ctl.signal.aborted) return;
-      setPlaces(list); setShownFor(`within ${km} km of ${s.label}`);
+      setPlaces(list); setShownFor({ km, label: s.label });
       // An empty answer never replaces useful saved results.
       if (list.length) save({ places: list, radiusKm: km, label: s.label, savedAt: Date.now() });
     } catch (e) {
@@ -131,12 +131,12 @@ function Gurdwaras() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-      <H>Gurdwaras near you</H>
-      <P muted style={{ marginBottom: 16 }}>Find a Gurdwara nearby, see it on the map or share it with family.</P>
+      <H>{ct('Gurdwaras near you')}</H>
+      <P muted style={{ marginBottom: 16 }}>{ct('Find a Gurdwara nearby, see it on the map or share it with family.')}</P>
       {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js). */}
       {on(FLAG.historic) ? (
         <ListGroup>
-          <ListItem icon="business-outline" label="Historical Gurdwaras" detail="India and Pakistan: their history, search and map" href={'/historic-gurdwaras' as never} />
+          <ListItem icon="business-outline" label={ct('Historical Gurdwaras')} detail={ct('India and Pakistan: their history, search and map')} href={'/historic-gurdwaras' as never} />
         </ListGroup>
       ) : null}
 
@@ -146,37 +146,37 @@ function Gurdwaras() {
         </ListGroup>
       ) : null}
 
-      <Text style={[type.label, { color: t.ink, marginBottom: 8 }]}>Search within</Text>
+      <Text style={[typo('label', ct('Search within')), { color: t.ink, marginBottom: 8 }]}>{ct('Search within')}</Text>
       <Row style={{ marginBottom: 16 }}>
         {RADII.map((km) => (
-          <Pill key={km} label={`${km} km`} active={radiusKm === km} onPress={() => pickRadius(km)} accessibilityLabel={`Search within ${km} kilometres`} />
+          <Pill key={km} label={ct('{km} km', { km })} active={radiusKm === km} onPress={() => pickRadius(km)} accessibilityLabel={ct('Search within {km} kilometres', { km })} />
         ))}
       </Row>
 
       {explain ? (
         <Card tone="sand">
-          <Text style={[type.heading, { color: t.ink }]}>Use your location?</Text>
-          <P style={{ marginTop: 6 }}>{LOCATION_NOTICE}</P>
+          <Text style={[typo('heading', ct('Use your location?')), { color: t.ink }]}>{ct('Use your location?')}</Text>
+          <P style={{ marginTop: 6 }}>{ct(LOCATION_NOTICE)}</P>
           <View style={{ gap: 8, marginTop: 12 }}>
-            <Button title="Continue" tone="accent" icon="location" onPress={askAndLocate} />
-            <Button title="Type a city instead" tone="ghost" onPress={() => openCity()} />
+            <Button title={ct('Continue')} tone="accent" icon="location" onPress={askAndLocate} />
+            <Button title={ct('Type a city instead')} tone="ghost" onPress={() => openCity()} />
           </View>
         </Card>
       ) : (
         <View style={{ gap: 8, marginBottom: 12 }}>
-          <Button title="Find nearby" icon="location" onPress={findNearby} disabled={!!busy} />
-          {!cityOpen ? <Button title="Search by city" tone="ghost" icon="search" onPress={() => openCity()} /> : null}
+          <Button title={ct('Find nearby')} icon="location" onPress={findNearby} disabled={!!busy} />
+          {!cityOpen ? <Button title={ct('Search by city')} tone="ghost" icon="search" onPress={() => openCity()} /> : null}
         </View>
       )}
 
       {cityOpen ? (
         <View style={{ marginBottom: 12 }}>
-          {cityNote ? <P style={{ marginBottom: 10 }}>{cityNote}</P> : null}
-          <SearchField value={city} onChangeText={setCity} onSubmitEditing={searchCity} placeholder="City or town, e.g. Southall" accessibilityLabel="City or town" autoFocus={!!cityNote} />
+          {cityNote ? <P style={{ marginBottom: 10 }}>{ct(cityNote)}</P> : null}
+          <SearchField value={city} onChangeText={setCity} onSubmitEditing={searchCity} placeholder={ct('City or town, e.g. Southall')} accessibilityLabel={ct('City or town')} autoFocus={!!cityNote} />
           <View style={{ gap: 8, marginTop: 10 }}>
-            <Button title="Search" onPress={searchCity} disabled={!!busy} />
+            <Button title={ct('Search')} onPress={searchCity} disabled={!!busy} />
             {/* Written steps, not a button: the app never opens another app, Settings included (30 Nov 2026). */}
-            {blocked ? <Text style={[type.small, { color: t.sub }]}>To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.</Text> : null}
+            {blocked ? <Text style={[typo('small', ct('To allow location later: open your phone\'s Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.')), { color: t.sub }]}>{ct('To allow location later: open your phone\'s Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.')}</Text> : null}
           </View>
         </View>
       ) : null}
@@ -186,20 +186,20 @@ function Gurdwaras() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <ActivityIndicator color={t.icon} />
             <View style={{ flex: 1 }}>
-              <View accessibilityLiveRegion="polite"><P muted>{busy}</P></View>
-              <Text style={[type.small, { color: t.sub }]}>{waitText(secs)}</Text>
+              <View accessibilityLiveRegion="polite"><P muted>{ct(busy)}</P></View>
+              <Text style={[typo('small', waitText(secs, ct)), { color: t.sub }]}>{waitText(secs, ct)}</Text>
             </View>
           </View>
-          {secs >= 5 ? <Button title="Cancel search" tone="ghost" icon="close" onPress={cancel} /> : null}
+          {secs >= 5 ? <Button title={ct('Cancel search')} tone="ghost" icon="close" onPress={cancel} /> : null}
         </View>
       ) : null}
 
       {error ? (
-        <Card tone="sand" accessibilityLabel={error}>
-          <P>{error}</P>
-          {saved && places === null ? <P muted style={{ marginTop: 6 }}>Your saved results are shown below.</P> : null}
+        <Card tone="sand" accessibilityLabel={ct(error)}>
+          <P>{ct(error)}</P>
+          {saved && places === null ? <P muted style={{ marginTop: 6 }}>{ct('Your saved results are shown below.')}</P> : null}
           {/* The same search again (the place or city and radius last asked for), right where the message is. */}
-          {again.current && !busy ? <Button title="Try again" tone="ghost" icon="refresh" onPress={() => { again.current?.(); }} style={{ marginTop: 10 }} /> : null}
+          {again.current && !busy ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={() => { again.current?.(); }} style={{ marginTop: 10 }} /> : null}
         </Card>
       ) : null}
 
@@ -207,22 +207,22 @@ function Gurdwaras() {
         <View style={{ marginTop: 8 }}>
           {showingSaved && saved ? (
             <Card tone="mint">
-              <Text style={[type.label, { color: t.ink }]}>{savedLabel(saved)}</Text>
-              <P muted style={{ marginTop: 2 }}>Distances are from where you searched then. Search again for up-to-date results.</P>
+              <Text style={[typo('label', savedLabel(saved, undefined, ct)), { color: t.ink }]}>{savedLabel(saved, undefined, ct)}</Text>
+              <P muted style={{ marginTop: 2 }}>{ct('Distances are from where you searched then. Search again for up-to-date results.')}</P>
             </Card>
           ) : (
-            <Text style={[type.label, { color: t.sub, marginBottom: 10 }]}>
-              {list.length === 1 ? '1 Gurdwara' : `${list.length} Gurdwaras`} {shownFor}
+            <Text style={[typo('label', ct('Gurdwaras')), { color: t.sub, marginBottom: 10 }]}>
+              {list.length === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: list.length })} {shownFor ? ct('within {km} km of {label}', { km: shownFor.km, label: shownFor.label === 'your location' ? ct('your location') : shownFor.label }) : ''}
             </Text>
           )}
           {find.on && list.length ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
           {find.shown.map((p) => <PlaceCard key={p.id} p={p} />)}
           {!list.length ? (
-            <StateNote art={EmptySearch} body={`No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap.`}>
-              {radiusKm < 30 && !showingSaved ? <Button title="Search within 30 km" tone="ghost" onPress={() => pickRadius(30)} /> : null}
+            <StateNote art={EmptySearch} body={showingSaved ? ct('No Gurdwaras found in your last search on OpenStreetMap.') : ct('No Gurdwaras found within {km} km of {label} on OpenStreetMap.', { km: shownFor?.km ?? radiusKm, label: shownFor?.label === 'your location' ? ct('your location') : shownFor?.label ?? '' })}>
+              {radiusKm < 30 && !showingSaved ? <Button title={ct('Search within 30 km')} tone="ghost" onPress={() => pickRadius(30)} /> : null}
             </StateNote>
           ) : null}
-          <P muted style={{ marginTop: 4, fontSize: 13 }}>Missing a Gurdwara? Anyone can add it on openstreetmap.org.</P>
+          <P muted style={{ marginTop: 4, fontSize: 13 }}>{ct('Missing a Gurdwara? Anyone can add it on openstreetmap.org.')}</P>
         </View>
       ) : null}
 

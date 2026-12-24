@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, Pill, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
@@ -22,6 +22,7 @@ import { TEXT_OF } from '@/search/scopes';
 export default function HistoricGurdwaras() {
   const t = useTheme();
   const ct = useChrome();
+  const title = useHeaderTitle();
   const { content, on } = useContent();
   const three = on('keypads');
   const takhtOn = on('panj_takht');
@@ -54,7 +55,7 @@ export default function HistoricGurdwaras() {
   const mapsCredit = ct('Maps: © OpenStreetMap contributors.');
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: ct('Historical Gurdwaras') }} />
+      <Stack.Screen options={{ title: title('Historical Gurdwaras') }} />
       <P muted style={{ marginBottom: 12 }}>{ct('Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.')}</P>
       <ReviewGate flag={FLAG.historic} name={ct('Historical Gurdwaras')}>
         {scoped.on ? <ScopedBox scope="gurdwaras" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? list.length : null} /> : (

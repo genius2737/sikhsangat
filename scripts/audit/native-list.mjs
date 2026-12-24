@@ -6,6 +6,26 @@ import { fileURLToPath } from 'node:url';
 import { ROOT, scanTables, tableProblems, scanEnglishInScreens } from './translations.mjs';
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT } from '../../src/listen/words.ts';
 import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
+import { CHROME_TEXT } from '../../src/chrome/strings.ts';
+
+// The drafts of the daily screens (Round 4 block of src/chrome/strings.ts, each under a comment "<screen>: new drafts (24 Dec 2026)").
+function dailyDrafts() {
+  const src = fs.readFileSync(path.join(ROOT, 'src', 'chrome', 'strings.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const begin = src.indexOf('// Round 4 (feature/words-daily'), end = src.indexOf('};\n\n// Job 217');
+  if (begin < 0 || end < begin) return [];
+  let screen = 'Calendar (app/calendar.tsx, src/calendar)';
+  const rows = [];
+  for (const line of src.slice(begin, end).split('\n')) {
+    const c = /^  \/\/ (.+?): new drafts \(24 Dec 2026\)/.exec(line);
+    if (c) { screen = c[1]; continue; }
+    const m = /^  ('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"):\s*\{ pa:/.exec(line);
+    if (!m) continue;
+    const key = m[1].slice(1, -1).replace(/\\'/g, "'").replace(/\\"/g, '"');
+    const v = CHROME_TEXT[key];
+    if (v) rows.push({ screen, en: key, pa: v.pa, hi: v.hi });
+  }
+  return rows;
+}
 
 // Entries the table scanner finds that are not words a person reads: type shapes, empty holders filled at run time,
 // option keys and review markers.
@@ -69,6 +89,15 @@ export function buildList() {
   out.push('| Screen | English | Punjabi draft | Hindi draft |');
   out.push('|---|---|---|---|');
   for (const [file, words] of Object.entries(LEARN_AREA)) for (const [en, v] of Object.entries(words)) out.push(`| ${file} | ${md(en)} | ${md(v.pa)} | ${md(v.hi)} |`);
+  out.push('');
+  const daily = dailyDrafts();
+  out.push(`## Drafts for the daily screens (${daily.length}): written 24 Dec 2026, NOT read by a native speaker`);
+  out.push('');
+  out.push('Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are in the table of src/chrome/strings.ts (shown when `feat_chrome_i18n` is on and the app language is Punjabi or Hindi) and (below) for the reader to correct; a CSV copy, docs/NATIVE-CHECK-DAILY.csv, is only on the machine that made it, because *.csv is git-ignored; the Hukamnama button labels are in `TEXT` of src/dailyhukamnama/logic.ts. Event titles, Gurdwara names, people\'s names and all Gurbani stay as they are. The Latin names Guru Arjan Dev Ji and Barah Maha Majh are kept on purpose.');
+  out.push('');
+  out.push('| Screen | English | Punjabi draft | Hindi draft |');
+  out.push('|---|---|---|---|');
+  for (const r of daily) out.push(`| ${md(r.screen)} | ${md(r.en)} | ${md(r.pa)} | ${md(r.hi)} |`);
   out.push('');
   out.push(`## A. Tables with a Punjabi or Hindi line missing or still English (${problems.length})`);
   out.push('');

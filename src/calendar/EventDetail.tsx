@@ -33,10 +33,12 @@ export function VerifyNote({ compact }: { compact?: boolean }) {
 // the note says why and names the other date when there is one.
 export function ReviewNote({ compact }: { compact?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
+  const text = ct(compact ? 'Day to be confirmed with your Gurdwara' : 'Calendars may give a different day for this; the note below says why. Please ask your Gurdwara or a granthi which day your sangat keeps.');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name="git-compare-outline" size={14} color={t.icon} />
-      <Text style={[type.small, { color: t.sub, flexShrink: 1 }]}>{compact ? 'Day to be confirmed with your Gurdwara' : 'Calendars may give a different day for this; the note below says why. Please ask your Gurdwara or a granthi which day your sangat keeps.'}</Text>
+      <Text style={[typo('small', text), { color: t.sub, flexShrink: 1 }]}>{text}</Text>
     </View>
   );
 }
@@ -45,20 +47,21 @@ export function ReviewNote({ compact }: { compact?: boolean }) {
 export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessage: (m: string) => void }) {
   const { isOn, toggle } = useEventReminders();
   const { on: featureOn } = useContent();
+  const ct = useChrome();
   // Every hook before the early return: the switch can change while this row is on screen (the server's config arrives).
   const [busy, setBusy] = useState(false);
   if (featureOn('reminders_fix')) return null; // feat_reminders_fix: reminders are made with the Remind me button and listed under My reminders
   const on = isOn(event.id);
   const change = async (want: boolean) => {
     setBusy(true);
-    const r = await toggle(event, want).catch(() => ({ on: false, message: 'The reminder could not be set. Please try again.' }));
+    const r = await toggle(event, want).catch(() => ({ on: false, message: ct('The reminder could not be set. Please try again.') }));
     setBusy(false);
     onMessage(r.message ?? '');
   };
   // A 56 x 56 target around the drawn switch (audit M10).
   return (
     <Pressable onPress={() => change(!on)} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: on, disabled: busy }} aria-checked={on}
-      accessibilityLabel={`Remind me the day before ${event.title}, at ${REMINDER_HOUR} AM`} hitSlop={4}
+      accessibilityLabel={ct('Remind me the day before {title}, at {hour} AM', { title: event.title, hour: REMINDER_HOUR })} hitSlop={4}
       style={({ pressed }) => ({ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, opacity: pressed ? 0.8 : 1 })}>
       <SwitchKnob value={on} disabled={busy} />
     </Pressable>
@@ -68,6 +71,7 @@ export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessag
 // Sheet with one event's date, countdown and note. `event` null closes it.
 export function EventDetail({ event, onClose }: { event: CalEvent | null; onClose: () => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const { on: featureOn } = useContent();
   const insets = useSafeAreaInsets();
   // Keep the last event on screen while the sheet slides away.
@@ -78,32 +82,33 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
   const now = new Date();
   const when = e ? nextOccurrence(e, now) : null;
   const top = Platform.OS === 'ios' ? 8 : insets.top + 8;
+  const dateLine = when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${countdown(daysUntil(when, now), ct)}` : ct('This date has passed');
+  const calLine = e ? calendarOf(e.note, ct) : '';
+  const noteText = (e && publicNote(e.note)) || ct('No note added yet.');
   return (
     <Modal visible={!!event} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {e ? (
         <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
           <View style={{ backgroundColor: t.navy, paddingHorizontal: 20, paddingTop: top, paddingBottom: 28, borderBottomLeftRadius: radius.sheet, borderBottomRightRadius: radius.sheet }}>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={4}
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct('Close')} hitSlop={4}
               style={{ alignSelf: 'flex-end', width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={26} color={t.onNavy} />
             </Pressable>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <CategoryDot event={e} size={10} on="navy" />
-              <Text style={[type.overline, { color: t.accent }]}>{e.category.toUpperCase()}</Text>
+              <Text style={[typo('overline', ct(e.category)), { color: t.accent }]}>{ct(e.category).toUpperCase()}</Text>
             </View>
             <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 6 }]}>{e.title}</Text>
             {e.gurmukhi ? <GText size={20} style={{ color: t.onNavySub, marginTop: 4 }}>{e.gurmukhi}</GText> : null}
-            <Text style={[type.body, { color: t.onNavySub, marginTop: 6 }]}>
-              {when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${countdown(daysUntil(when, now))}` : 'This date has passed'}
-            </Text>
-            <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{repeatLabel(e)}</Text>
-            <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{calendarOf(e.note)}</Text>
+            <Text style={[typo('body', dateLine), { color: t.onNavySub, marginTop: 6 }]}>{dateLine}</Text>
+            <Text style={[typo('small', ct(repeatLabel(e))), { color: t.onNavySub, marginTop: 2 }]}>{repeatLabel(e, ct)}</Text>
+            <Text style={[typo('small', calLine), { color: t.onNavySub, marginTop: 2 }]}>{calLine}</Text>
           </View>
           <View style={{ padding: 20, gap: 4 }}>
             {e.needsReview ? <Card tone="sand"><ReviewNote /></Card> : !e.checked ? <Card tone="sand"><VerifyNote /></Card> : null}
             <Card>
-              <Text style={[type.overline, { color: t.sub }]}>ABOUT</Text>
-              <P style={{ marginTop: 6, fontSize: 17, lineHeight: 26 }}>{publicNote(e.note) || 'No note added yet.'}</P>
+              <Text style={[typo('overline', ct('About')), { color: t.sub }]}>{ct('About').toUpperCase()}</Text>
+              <P style={[{ marginTop: 6 }, typo('body', noteText, 17, 26)]}>{noteText}</P>
             </Card>
             {when && featureOn('reminders_fix') ? (
               <Card><RemindMeButton event={e} /></Card>
@@ -112,12 +117,12 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <Ionicons name="notifications-outline" size={22} color={t.icon} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>Remind me</Text>
-                    <Text style={[type.small, { color: t.sub }]}>The day before, at {REMINDER_HOUR} AM</Text>
+                    <Text style={[typo('label', ct('Remind me'), 16), { color: t.ink }]}>{ct('Remind me')}</Text>
+                    <Text style={[typo('small', ct('Remind me')), { color: t.sub }]}>{ct('The day before, at {hour} AM', { hour: REMINDER_HOUR })}</Text>
                   </View>
                   <ReminderSwitch event={e} onMessage={setMessage} />
                 </View>
-                {message ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginTop: 8 }]}>{message}</Text> : null}
+                {message ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct(message)), { color: t.sub, marginTop: 8 }]}>{ct(message)}</Text> : null}
               </Card>
             ) : null}
           </View>

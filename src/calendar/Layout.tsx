@@ -5,30 +5,36 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { Card, GText, radius, space, type, useTheme } from '@/ui';
+import { Card, GText, radius, space, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { countdown, formatDate, type Occurrence } from '@/calendar/logic';
 
 // The next confirmed event, as the one navy block on the screen. The whole card is the button that opens its details.
 export function NextHero({ occ, onOpen }: { occ: Occurrence; onOpen: () => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const { event, date, days } = occ;
   const when = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
-  const left = countdown(days);
+  const left = countdown(days, ct);
+  const category = ct(event.category);
+  const caution = ct('Day to be confirmed with your Gurdwara');
+  const overline = `${ct('Next').toUpperCase()} · ${category.toUpperCase()}`;
+  const details = ct('Details');
   return (
     <Card tone="navy" onPress={onOpen}
-      accessibilityLabel={`Next event: ${event.title}, ${event.category}, ${when}, ${left}${event.needsReview ? ', day to be confirmed with your Gurdwara' : ''}. Open details`}
+      accessibilityLabel={`${ct('Next event: {title}', { title: event.title })}, ${category}, ${when}, ${left}${event.needsReview ? ', ' + caution : ''}. ${ct('Open details')}`}
       style={{ gap: space.xs }}>
-      <Text style={[type.overline, { color: t.onNavySub }]}>{`NEXT · ${event.category.toUpperCase()}`}</Text>
+      <Text style={[typo('overline', overline), { color: t.onNavySub }]}>{overline}</Text>
       <Text style={[type.title, { color: t.onNavy }]}>{event.title}</Text>
       {event.gurmukhi ? <GText size={18}>{event.gurmukhi}</GText> : null}
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md, marginTop: space.sm }}>
         <View style={{ flex: 1 }}>
-          <Text style={[type.heading, { color: t.accent }]}>{left}</Text>
-          <Text style={[type.small, { color: t.onNavySub }]}>{when}</Text>
-          {event.needsReview ? <Text style={[type.small, { color: t.onNavySub }]}>Day to be confirmed with your Gurdwara</Text> : null}
+          <Text style={[typo('heading', left), { color: t.accent }]}>{left}</Text>
+          <Text style={[typo('small', when), { color: t.onNavySub }]}>{when}</Text>
+          {event.needsReview ? <Text style={[typo('small', caution), { color: t.onNavySub }]}>{caution}</Text> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 48 }}>
-          <Text style={[type.label, { color: t.accent }]}>Details</Text>
+          <Text style={[typo('label', details), { color: t.accent }]}>{details}</Text>
           <Icon name="chevron-forward" size={18} color={t.accent} />
         </View>
       </View>

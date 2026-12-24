@@ -126,7 +126,7 @@ export function PlaceCard({ p }: { p: Place }) {
           <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
           {p.altName ? <Text style={[typo('small', p.altName), { color: t.sub }]}>{p.altName}</Text> : null}
         </View>
-        <Text style={[type.bodyStrong, { color: t.ink }]} accessibilityLabel={`${formatKm(p.km)} away`}>{formatKm(p.km)}</Text>
+        <Text style={[type.bodyStrong, { color: t.ink }]} accessibilityLabel={ct('{distance} away', { distance: formatKm(p.km) })}>{formatKm(p.km)}</Text>
       </View>
       {p.address ? (
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 6 }} accessible accessibilityLabel={`${ct('Address')}: ${p.address}`}>
@@ -157,16 +157,18 @@ export function PlaceCard({ p }: { p: Place }) {
 const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
 export function OsmCredit() {
   const t = useTheme();
+  const ct = useChrome();
+  const credit = ct('Map data ©');
   // On the website OpenStreetMap's copyright page cannot be shown inside the app: the credit stays, without the link.
-  if (isDeadHere(OSM_COPYRIGHT)) return <Text style={[type.small, { color: t.sub, textAlign: 'center', paddingVertical: 12 }]}>Map data © OpenStreetMap contributors</Text>;
+  if (isDeadHere(OSM_COPYRIGHT)) return <Text style={[typo('small', credit), { color: t.sub, textAlign: 'center', paddingVertical: 12 }]}>{credit} OpenStreetMap contributors</Text>;
   return (
     <Pressable
       onPress={() => openLink(OSM_COPYRIGHT, { source: 'OpenStreetMap' })}
       accessibilityRole="link"
       style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
     >
-      <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>
-        Map data © <Text style={{ textDecorationLine: 'underline' }}>OpenStreetMap contributors</Text>
+      <Text style={[typo('small', credit), { color: t.sub, textAlign: 'center' }]}>
+        {credit} <Text style={{ textDecorationLine: 'underline' }}>OpenStreetMap contributors</Text>
       </Text>
     </Pressable>
   );

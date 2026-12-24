@@ -142,7 +142,7 @@ await test('the official links search uses the row budget', () => {
   assert.match(read('../officiallinks/OfficialLinks.tsx'), /plan\(groups, open, !!q\.trim\(\)\)/);
 });
 await test('the Gurdwara finder offers Try again for a failed search', () => {
-  assert.match(read('../../app/gurdwaras.tsx'), /title="Try again"[^\n]*again\.current/);
+  assert.match(read('../../app/gurdwaras.tsx'), /title=\{ct\('Try again'\)\}[^\n]*again\.current/);
 });
 await test('the Kirtan library offers Try again and shows its saved first page while it loads', () => {
   const hook = read('../kirtanlibrary/hooks.ts');
