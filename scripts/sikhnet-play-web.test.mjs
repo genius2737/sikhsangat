@@ -12,6 +12,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const { isMenuLeftover } = await import('../src/sikhnetplay/logic.ts');
 const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
 const WEB = join(WORK, 'web-sikhnet');
 const API = 'http://api.test';
@@ -92,7 +93,8 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         await page.waitForURL(/sikhnet-play/);
         await page.getByText('From SikhNet Play. Audio belongs to its owners and streams from SikhNet in the app’s own player.').waitFor({ timeout: 20000 });
         await page.screenshot({ path: join(WEB, `home-${label}.png`), fullPage: false });
-        const cat = data.categories.findIndex((_, i) => data.tracks.some((t) => t[4].includes(i)));
+        // The first category the screen shows: SikhNet's own menu rows are left out (critique M20).
+        const cat = data.categories.findIndex((name, i) => !isMenuLeftover(name) && data.tracks.some((t) => t[4].includes(i)));
         assert(cat >= 0, 'no category has a track');
         await page.getByRole('button', { name: new RegExp(`^${data.categories[cat].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `) }).click();
         await page.waitForURL(/cat=/);
@@ -100,7 +102,7 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         const row = page.getByRole('button', { name: /Plays in the app’s player$/ });
         await row.first().waitFor();
         assert((await row.count()) <= 50, 'more than 50 rows at once');
-        await page.getByRole('textbox', { name: 'Search track titles' }).fill(first[0]);
+        await page.getByRole('textbox', { name: 'Search tracks or artists' }).fill(first[0]);
         await row.first().waitFor();
         await page.screenshot({ path: join(WEB, `tracks-${label}.png`) });
         await row.first().click();

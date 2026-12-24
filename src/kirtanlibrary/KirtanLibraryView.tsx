@@ -78,7 +78,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
 
   // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
   // player plays on to another Shabad when one ends (the next in this list; src/listen/queue.ts).
-  const rowPlayOf = useRowPlay(); // feat_inpage_play
+  const rowPlayOf = useRowPlay(lang); // feat_inpage_play
   const inPage = useInPage();
   const unavailable = useUnavailable();
   const startIn = (e: KirtanEntry, collection: 'kirtan' | 'karaoke' = 'kirtan') => {

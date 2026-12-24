@@ -25,9 +25,11 @@ export function useStopForPlayer(stop: () => void) {
 
 // What a list row says and offers for its link (null while the switch is off; it is always on since 19 Dec 2026).
 // play: the row gets the Play button (name: its accessibility label; words: the line under the title).
-export function useRowPlay() {
+// `shown`: the language picked on a page that has its own language chips; the app's language otherwise.
+export function useRowPlay(shown?: ReturnType<typeof useAppLang>) {
   const { on } = useContent();
-  const lang = useAppLang();
+  const app = useAppLang();
+  const lang = shown ?? app;
   if (!on('inpage_play')) return null;
   return (url: string, title: string) => {
     if (rowPlay(url)) return { play: true, name: playLabel(title, lang), words: playsHereText(lang) };

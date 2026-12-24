@@ -165,6 +165,9 @@ async function reminderStep(width, scheme, answer) {
   await ctx.close();
 }
 
+// The tour and the welcome page are read in when they are opened (docs/WEB-START.md), so the first thing on them is waited for.
+const soon = (l) => l.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
+
 const browser = await chromium.launch();
 try {
   for (const width of [390, 1280]) {
@@ -176,7 +179,7 @@ try {
     await page.goto(origin + '/', { waitUntil: 'load' });
     await page.waitForURL(/\/onboarding/, { timeout: 20000 });
     check(path(page) === '/onboarding', 'first launch goes to the tour');
-    check(await page.getByText('Step 1 of 9').isVisible(), 'step counter shows');
+    check(await soon(page.getByText('Step 1 of 9')), 'step counter shows');
     check(await btn(page, 'Skip').isVisible() && await btn(page, 'Back').count() === 0, 'Skip is there, and no Back button on the first step (screen readers find none)');
     check(await noSideScroll(page), 'language step does not scroll sideways');
     await shot(page, `${width}-1-language`);
@@ -223,7 +226,7 @@ try {
     await page.waitForURL(/\/welcome/, { timeout: 10000 });
     check(path(page) === '/welcome', 'Finish goes to Welcome');
 
-    check(await btn(page, 'Carry on as a guest').isVisible(), "the dashboard's edited words show (Continue as guest)");
+    check(await soon(btn(page, 'Carry on as a guest')), "the dashboard's edited words show (Continue as guest)");
     check((await page.getByRole('heading').first().innerText()) === 'Waheguru Ji Ka Khalsa,\nWaheguru Ji Ki Fateh', 'the full greeting shows in two lines');
     check(await btn(page, 'Sign in with Google').count() === 0, 'no Google button while Google sign-in is not set up on the server');
     check(await page.getByText('Coming soon').count() === 0, 'no "Coming soon" note');
@@ -244,7 +247,7 @@ try {
     await page.goto(origin + '/settings?page=language', { waitUntil: 'load' }); await settle(page, 1200);
     await page.getByText('Repeat the welcome tour').first().click();
     await page.waitForURL(/\/onboarding/, { timeout: 10000 });
-    check(await page.getByText('Step 1 of 9').isVisible(), 'Repeat the welcome tour opens the tour again');
+    check(await soon(page.getByText('Step 1 of 9')), 'Repeat the welcome tour opens the tour again');
     await btn(page, 'Skip').click(); await settle(page, 1000);
     check(path(page) !== '/onboarding', 'Skip leaves the tour');
     check(errors.length === 0, `no console errors (${errors.slice(0, 2).join(' | ')})`);

@@ -34,7 +34,7 @@ export default function SikhnetPlay() {
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
   const enabled = on('sikhnet_links');
-  const rowPlayOf = useRowPlay(); // feat_inpage_play: each row says it plays in the app's player (src/pageaudio)
+  const rowPlayOf = useRowPlay(lang); // feat_inpage_play: each row says it plays in the app's player (src/pageaudio)
 
   // The list is large, so it is read only when this screen is opened.
   const load = useCallback(() => {

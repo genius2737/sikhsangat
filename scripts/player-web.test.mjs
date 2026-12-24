@@ -80,6 +80,7 @@ function silentWav(seconds = 1.5) {
 }
 const WAV = silentWav();
 const LONG_WAV = silentWav(6);
+const HARM_WAV = silentWav(60); // long enough that the track cannot end while the keys are played along
 let longT0 = false;
 
 const TITLES = ['Track One', 'Track Two', 'Track Three', 'Track Four', 'Track Five'];
@@ -139,7 +140,7 @@ async function main() {
         if (dead.has(id)) return r.fulfill({ status: 404, body: 'gone' });
         if (hang.has(id)) return; // left open: no answer, no error
         // The part-practice check needs Track One longer than one loop of its part (real sung lines are seconds long).
-        const body = longT0 && id === 't0' ? LONG_WAV : WAV;
+        const body = harmOn && id === 't0' ? HARM_WAV : longT0 && id === 't0' ? LONG_WAV : WAV;
         return r.fulfill({ status: 200, contentType: 'audio/wav', body, headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
       }
       if (u.startsWith(BANIDB)) {

@@ -71,6 +71,8 @@ for (const width of [390, 1280]) {
     assert.ok(!(await text()).includes(BANNER), 'no banner while online');
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
+    await see('ਸਤਿ ਨਾਮੁ');
+    await page.waitForLoadState('networkidle'); // this visit's fonts and parts of the app have come in before the network goes
     await context.setOffline(true);
     await page.reload();
     await see(BANNER);
