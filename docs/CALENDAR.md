@@ -34,6 +34,12 @@ was copied, and every description is written in our own simple words, with a Gur
   and show in English until then. `src/calendar/astro.test.mjs` checks that every Sangrand row's title names the month
   `sangrandNow` gives for its day, and that the card, the Calendar and the generator use the helper.
 
+- **A date names both calendars.** Two calendars are called Nanakshahi: the one of 2003 and the SGPC's own jantri. On 24
+  December 2026 the first says 11 Poh 558 and the second 9 Poh 558, the date Sri Darbar Sahib's own post of that day
+  carries. So the line beside a date (`calendarLine`: Home, Easy Home, both Hukamnama pages, the Calendar) reads
+  "Nanakshahi (2003): 11 Poh 558 · SGPC jantri (Bikrami): 9 Poh 558". **Which comes first is open**: the owner decides
+  with a granthi; it is one word, `FIRST` in `src/review/sangrand.ts`.
+
 ## Which calendar: one named rule, the other date in the note
 
 Sikh calendars disagree. The original **Nanakshahi calendar (2003)** fixes most Gurpurabs to solar dates; the

@@ -77,7 +77,7 @@
     "test:harmonium-kirtan": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/kirtan.test.mjs",
     "test:harmonium-guided": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/guided.test.mjs",
     "test:harmonium-coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/coach.test.mjs",
-    "test:daily-quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/logic.test.mjs",
+    "test:daily-quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/alone.test.mjs",
     "test:quote-meaning": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/meaning.test.mjs",
     "test:home-today": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/home/today.test.mjs",
     "test:home-live-kirtan": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/home/liveKirtan.test.mjs",

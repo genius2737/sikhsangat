@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useMotionOff, useTheme } from '@/ui';
+import { scrollAnimated } from '@/a11y';
+import { ScrollTop } from '@/scrollTop';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline } from '@/art/objects';
@@ -15,11 +18,12 @@ import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { lineStarts, roughLine } from '@/library/roughFollow';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, timingsId, tr,
+  LANGS, LANG_NAMES, aidsFor, archiveRows, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, scrollForLine, timingsId, titleDate, tr, USER_SCROLL_PAUSE_MS,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
-import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
+import { NoServer, NotYet, loadArchive, openDay, type DayResult } from '@/dailyhukamnama/api';
+import { ASK_AGAIN_MS, fileReady, type Ready } from '@/dailyhukamnama/audioReady';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { calendarLine } from '@/review/sangrand';
 import { openLink } from '@/links/open';
@@ -28,7 +32,9 @@ import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { dropSaved, hukamKey, justUnsaved, keepSaved, snapshotOfDay } from '@/favourites/savedHukam';
-import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useChrome } from '@/chrome/useChrome';
+import { chromeText } from '@/chrome/strings';
+import { pageLocale } from '@/chrome/dates';
 import { setHukamReminder } from '@/notifications';
 import { isDeadHere } from '@/links/useWebDead';
 
@@ -37,6 +43,7 @@ import { isDeadHere } from '@/links/useWebDead';
 // named; the text from BaniDB in Gurmukhi with Punjabi, English or Hindi; and the archive of earlier days.
 // Karaoke: lines light in time when the day has grade A or B line timings and its audio plays here. While the audio
 // plays without timings, the line moves with it, estimated from how far it has played (src/library/roughFollow.ts).
+// The sung or followed line is kept in the middle of the screen (scrollForLine), and a hand scroll pauses that for a moment.
 // Otherwise Follow along lights one line at a time at a reading pace. If the audio fails, the text stays.
 const PREFS_KEY = 'sangat-saathi:daily-hukamnama:v1';
 const TICK_MS = 200;
@@ -81,7 +88,6 @@ function useFollow(day: HukamDay | null) {
 export default function DailyHukamnama() {
   const t = useTheme();
   const ct = useChrome();
-  const words = useChromeLang();
   const { on } = useContent();
   const enabled = on('daily_hukamnama');
   const polish = usePolish();
@@ -94,15 +100,22 @@ export default function DailyHukamnama() {
   const [fromCache, setFromCache] = useState(false);
   const [problem, setProblem] = useState<'' | 'noserver' | 'notyet' | 'error'>('');
   const [loading, setLoading] = useState(true);
-  const [archive, setArchive] = useState<ArchiveItem[]>([]);
+  const [archive, setArchive] = useState<{ items: ArchiveItem[]; asOf: string }>({ items: [], asOf: '' });
 
+  const ask = useRef(0); // an answer for a day that is no longer the one asked for is dropped
   const load = useCallback(() => {
     if (!enabled) return;
+    const mine = ++ask.current;
+    const live = () => mine === ask.current;
+    const show = (r: DayResult) => { if (live()) { setDay(r.day); setFromCache(r.fromCache); setProblem(''); } };
     setLoading(true); setProblem('');
-    (want === 'today' ? loadCurrent(true) : loadDay(want))
-      .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
-      .catch((e) => { setDay(null); setProblem(e instanceof NoServer ? 'noserver' : e instanceof NotYet ? 'notyet' : 'error'); })
-      .finally(() => setLoading(false));
+    // The day on screen goes when another is asked for, so no shabad ever stands under another day's date.
+    setDay((d) => (d && (want === 'today' ? !isStale(d.date) : d.date === want) ? d : null));
+    // The copy on the phone opens at once; the server's answer, when it says something else, takes its place.
+    (want === 'today' ? loadCurrent(true, show) : openDay(want, show))
+      .then(show)
+      .catch((e) => { if (live()) { setDay(null); setProblem(e instanceof NoServer ? 'noserver' : e instanceof NotYet ? 'notyet' : 'error'); } })
+      .finally(() => { if (live()) setLoading(false); });
     loadArchive().then(setArchive).catch(() => {});
   }, [enabled, want]);
   useEffect(load, [load]);
@@ -136,6 +149,26 @@ export default function DailyHukamnama() {
       artist: 'SGPC, Sri Harmandir Sahib', theme: '', note: '',
     });
   };
+  // Katha is offered only once its file answers: SGPC's page names it hours before the katha is there. Today's is asked
+  // again every few minutes while the page is open.
+  const kathaUrl = day?.audio.katha ?? null;
+  const [katha, setKatha] = useState<{ url: string; ready: Ready } | null>(null);
+  const kathaDay = day?.date;
+  useEffect(() => {
+    if (!kathaUrl) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ask = async () => {
+      const ready = await fileReady(kathaUrl, Platform.OS === 'web' ? { newAudio: () => new window.Audio() } : { fetchFn: fetch });
+      if (!live) return;
+      setKatha({ url: kathaUrl, ready });
+      if (ready === 'no' && kathaDay === indiaDate()) timer = setTimeout(ask, ASK_AGAIN_MS);
+    };
+    ask();
+    return () => { live = false; clearTimeout(timer); };
+  }, [kathaUrl, kathaDay]);
+  const kathaReady = !!kathaUrl && (playing('katha') || (katha?.url === kathaUrl && katha.ready === 'yes'));
+  const kathaNo = kathaUrl ? !kathaReady && katha?.url === kathaUrl : !!day?.audio.hukamnama && kathaDay === indiaDate();
   const failed = (playing('hukamnama') || playing('katha')) && listen.phase === 'error';
 
   // ---------- karaoke ----------
@@ -158,6 +191,39 @@ export default function DailyHukamnama() {
     active = roughLine(starts, listen.currentTime, listen.duration); // an estimate: a wash, never the gold "being read" edge
   } else if (follow.active >= 0) { active = follow.active; lit = true; }
 
+  // ---------- the page follows the line, as the bani reader does (src/Reader.tsx) ----------
+  const still = useMotionOff();
+  const space = useMiniPlayerSpace();
+  const scroller = useRef<ScrollView>(null);
+  const view = useRef({ y: 0, h: 0, content: 0 });
+  const listY = useRef(0);
+  const lineBoxes = useRef(new Map<number, { y: number; h: number }>()); // by BaniDB line id, inside the list
+  const ownUntil = useRef(0); // the page's own scroll is not taken for a hand scroll
+  const userAt = useRef(0);
+  const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [caughtUp, setCaughtUp] = useState(0);
+  const byHand = () => {
+    userAt.current = Date.now();
+    if (resume.current) clearTimeout(resume.current);
+    resume.current = setTimeout(() => setCaughtUp((n) => n + 1), USER_SCROLL_PAUSE_MS + 50);
+  };
+  useEffect(() => () => { if (resume.current) clearTimeout(resume.current); }, []);
+  const scrollOwn = useCallback((y: number, animated: boolean) => {
+    ownUntil.current = Date.now() + (animated ? 800 : 250);
+    scroller.current?.scrollTo({ y, animated: scrollAnimated(still, animated) });
+  }, [still]);
+  const toTop = useCallback(() => scrollOwn(0, false), [scrollOwn]);
+  // Another day opened (the archive is at the foot of the page): start at its top, as a page newly opened.
+  useEffect(() => { userAt.current = 0; toTop(); }, [want]);
+  const activeId = active >= 0 ? day?.lines[active]?.id : undefined;
+  useEffect(() => {
+    if (activeId == null || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const b = lineBoxes.current.get(activeId);
+    // The mini player covers the foot of the page, so the middle is that of what can be seen.
+    const to = scrollForLine(b && { y: listY.current + b.y, h: b.h }, { ...view.current, h: view.current.h - space });
+    if (to != null) scrollOwn(to, true);
+  }, [activeId, caughtUp, scrollOwn, space]);
+
   // Settings > Display: the Gurbani size, translation size and line spacing. While it is off the page is as it was.
   const display = useDisplay();
   const verse = display.enabled ? appState.settings.fontSize : 23;
@@ -167,10 +233,16 @@ export default function DailyHukamnama() {
     return { fontSize: (s.fontSize ?? 16) * k, ...spaced((s.lineHeight ?? 25) * k) };
   };
 
-  const title = tr('title', lang);
+  // Dates in the page's own language (its chips), not the app's or the phone's.
+  const locale = pageLocale(lang);
+  const pageWords = (en: string, v?: Record<string, string | number>) => chromeText(lang, en, v);
+  // An earlier day is titled by its own date, also while it is still loading.
+  const earlier = titleDate(day?.date ?? (want === 'today' ? null : want));
+  const title = earlier ? dayLabel(earlier, locale, { year: true }) : tr('title', lang);
   if (!enabled) return <Screen style={column}><Stack.Screen options={{ title }} /><P style={{ textAlign: 'center' }}>{tr('off', lang)}</P></Screen>;
 
   const isToday = !day || day.date === indiaDate();
+  const missing = problem === 'notyet' && !day && want !== 'today';
   const problemText = problem === 'noserver' ? 'needsServer' : problem === 'notyet' ? 'notYet' : 'loadFailed';
   const playLabel = (kind: 'hukamnama' | 'katha') => {
     const base = kind === 'hukamnama' ? tr('play', lang) : tr('katha', lang);
@@ -180,11 +252,21 @@ export default function DailyHukamnama() {
   const note = (text: string, color = t.sub) => <Text style={[typo('small', text), { color, textAlign: 'center', marginTop: 8 }]}>{text}</Text>;
 
   return (
-    <Screen style={column}>
+    <ScrollView
+      ref={scroller}
+      scrollEventThrottle={100}
+      onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
+      onContentSizeChange={(_, h) => { view.current.content = h; }}
+      onScroll={(e) => { view.current.y = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); }}
+      onScrollBeginDrag={byHand}
+      style={{ flex: 1, backgroundColor: t.bg }}
+      contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + space }]}
+    >
+      <ScrollTop.Provider value={toTop}>
       <Stack.Screen options={{ title }} />
       {loading && !day ? (polish ? <HukamLoading lang={lang} /> : <StateNote kind="loading" body={ct('Loading…')} />) : null}
 
-      {problem === 'notyet' && !day && polish ? (
+      {problem === 'notyet' && !day && polish && !missing ? (
         <HukamNotYet
           lang={lang}
           reminded={reminded}
@@ -193,7 +275,10 @@ export default function DailyHukamnama() {
         />
       ) : null}
 
-      {problem && !day && !(polish && problem === 'notyet') ? (
+      {/* An earlier day the server has no record of: said as such, with the way back to today's. */}
+      {missing ? <StateNote kind="error" body={tr('gapDay', lang, { from: dayLabel(want, locale, { year: true }) })} action={tr('backToToday', lang)} onAction={() => router.setParams({ date: '' })} /> : null}
+
+      {problem && !day && !missing && !(polish && problem === 'notyet') ? (
         <StateNote kind="error" art={EmptyOffline} body={tr(problemText, lang)} action={problem === 'noserver' ? tr('openBanidb', lang) : tr('retry', lang)} onAction={problem === 'noserver' ? () => router.push('/hukamnama') : load} />
       ) : null}
 
@@ -201,8 +286,8 @@ export default function DailyHukamnama() {
         <>
           {/* The head of the page: the arch, the date, where it was taken, then the two recordings. */}
           <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date)}</Text>
-          {note(calendarLine(new Date(day.date + 'T12:00:00'), ct, words))}
+          <Text accessibilityRole="header" style={[typo('title', dayLabel(day.date, locale)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date, locale)}</Text>
+          {note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang))}
           {note(tr('place', lang))}
           <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>
             {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}
@@ -210,13 +295,14 @@ export default function DailyHukamnama() {
           {fromCache && (want !== 'today' || isStale(day.date)) ? note(tr('offline', lang)) : want === 'today' && isStale(day.date) ? note(tr('older', lang)) : null}
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
             {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={tr('hukamAudioLabel', lang, { label: playLabel('hukamnama') })} /> : null}
-            {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={tr('kathaAudioLabel', lang, { label: playLabel('katha') })} /> : null}
+            {kathaReady ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={tr('kathaAudioLabel', lang, { label: playLabel('katha') })} /> : null}
             {/* Saving again (Saved) unsaves it, or opens the folder sheet with Remove while Favourites folders are on. */}
             <Button title={barTr(isSaved ? 'barSaved' : 'barSave', lang)} tone="ghost" icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => saveItem({ key: saveKey, title: '' })}
-              accessibilityLabel={tr('saveLabel', lang, { label: barTr(isSaved ? 'barSaved' : 'barSave', lang), date: dayLabel(day.date) })} />
+              accessibilityLabel={tr('saveLabel', lang, { label: barTr(isSaved ? 'barSaved' : 'barSave', lang), date: dayLabel(day.date, locale) })} />
           </View>
           {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? note(tr('loadingAudio', lang)) : null}
           {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
+          {kathaNo ? note(tr(isToday ? 'kathaLater' : 'kathaMissing', lang)) : null}
           {!day.audio.hukamnama ? note(tr('noAudio', lang)) : null}
           {/* On the website, SGPC's page cannot be shown inside the app, so the credit has no link there (owner, 20 Dec 2026). */}
           {isDeadHere(day.credit.page) ? (
@@ -263,14 +349,14 @@ export default function DailyHukamnama() {
           {/* The reading: lines on the page; the one being sung or followed gets a wash, and a gold edge while it is lit. */}
           {/* FixedText: these lines follow the Gurbani and translation sizes (Settings > Display), not the App text size. */}
           <FixedText>
-          <View style={{ marginTop: 20, gap: 4 }}>
+          <View style={{ marginTop: 20, gap: 4 }} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>
             {day.lines.map((l, i) => {
               const a = aidsFor(l, lang);
               const on = i === active;
               const centre = l.heading ? ({ textAlign: 'center' } as const) : null;
               const small = typo('small', a.translit), body = [typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace];
               return (
-                <View key={l.id} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
+                <View key={l.id} onLayout={(e) => { const { y, height } = e.nativeEvent.layout; lineBoxes.current.set(l.id, { y, h: height }); }} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
                   accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
                   <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>
                   {a.translit ? <Text style={[small, sized(small), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
@@ -284,19 +370,26 @@ export default function DailyHukamnama() {
         </>
       ) : null}
 
-      {archive.length ? (
+      {archive.items.length ? (
         <View>
           <Divider />
           <SectionTitle title={tr('archive', lang)} />
           {!isToday || want !== 'today' ? <View style={{ alignSelf: 'flex-start' }}><Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => router.setParams({ date: '' })} /></View> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-            {archive.map((x) => (
-              <Pill key={x.date} label={`${x.date}${x.ang ? ' · ' + x.ang : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
-                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date)}${x.ang ? `, ${tr('angLabel', lang, { n: x.ang })}` : ''}`} />
-            ))}
+            {/* A day the server has no record of is said to be missing, never jumped over (archiveRows). */}
+            {archiveRows(archive.items, archive.asOf).map((row) => {
+              if (!('item' in row)) {
+                const said = tr(row.days > 1 ? 'gapDays' : 'gapDay', lang, { from: dayLabel(row.from, locale, { year: true }), to: dayLabel(row.to, locale, { year: true }) });
+                return <Text key={row.from} style={[typo('small', said), { color: t.sub, width: '100%', paddingVertical: 4 }]}>{said}</Text>;
+              }
+              const x = row.item;
+              return <Pill key={x.date} label={`${dayLabel(x.date, locale, { year: true })}${x.ang ? ` · ${tr('angLabel', lang, { n: x.ang })}` : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
+                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date, locale)}${x.ang ? `, ${tr('angLabel', lang, { n: x.ang })}` : ''}`} />;
+            })}
           </View>
         </View>
       ) : null}
-    </Screen>
+      </ScrollTop.Provider>
+    </ScrollView>
   );
 }

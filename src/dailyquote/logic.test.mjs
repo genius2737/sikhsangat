@@ -27,7 +27,7 @@ for (const k of Object.keys(TEXT)) for (const l of ['pa', 'en', 'hi']) assert(tr
 // resolves the day itself (that is how it could quote a different day from them).
 import { readFileSync } from 'node:fs';
 const screen = readFileSync(new URL('../../app/daily-quote.tsx', import.meta.url), 'utf8');
-assert(/loadCurrent\(serverDay\)/.test(screen) && /serverDay = on\('daily_hukamnama'\)/.test(screen), 'the Pangti uses loadCurrent with the Today\'s Hukamnama switch');
+assert(/loadCurrent\(serverDay, show\)/.test(screen) && /serverDay = on\('daily_hukamnama'\)/.test(screen), 'the Pangti uses loadCurrent with the Today\'s Hukamnama switch');
 assert(!/getHukamnamaWithMeta|loadDay\(/.test(screen), 'the Pangti screen asks neither BaniDB nor our server on its own');
 assert(/isStale\(pangti\.date\)/.test(screen) && /'older'/.test(screen), 'an earlier day is labelled with its date, never shown as today\'s');
 // The same day gives the same Pangti whether it came from our server's record or from BaniDB's own today.
@@ -39,4 +39,7 @@ assert.deepEqual(pickPangti(fromBani, 'en'), pickPangti(fromServer, 'en'), 'one 
 assert.equal(fromBani.lines[0].heading, true, 'the heading line is never the Pangti');
 assert.equal(dayFromVerses({ date: null, ang: null, verses: vs }), null, 'an undated BaniDB answer is never taken for today');
 assert(TEXT.older.en.includes('not today'));
+// The website has no reminder switch: only the words that it works in the phone app (M45).
+const rem = screen.slice(screen.indexOf("tr('reminder', lang)} />"));
+assert(/Platform\.OS === 'web' \? <Card><P>\{tr\('reminderPhone', lang\)\}<\/P><\/Card> : \(/.test(rem) && rem.indexOf("'reminderPhone'") < rem.indexOf('setReminder('), 'the switch is drawn on phones only');
 console.log('daily quote ok');

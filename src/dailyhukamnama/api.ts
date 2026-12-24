@@ -2,7 +2,7 @@
 // on the phone for offline. Text and links only; the audio itself is streamed from SGPC by the player, never saved.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '@/content';
-import { cleanArchive, cleanDay, type ArchiveItem, type HukamDay } from './logic';
+import { cleanArchive, cleanDay, indiaDate, isDate, savedFirst, type ArchiveItem, type HukamDay } from './logic';
 
 const DAY_KEY = (date: string) => `sangat-saathi:daily-hukamnama:day:${date}`;
 const LATEST_KEY = 'sangat-saathi:daily-hukamnama:latest';
@@ -44,12 +44,25 @@ export async function loadDay(which: 'today' | string): Promise<DayResult> {
   }
 }
 
-export async function loadArchive(): Promise<ArchiveItem[]> {
+// The copy kept on the phone, without asking the server: the latest saved day, or that of a date.
+export async function savedDay(which: 'today' | string): Promise<DayResult | null> {
+  const day = cleanDay(await readCache(which === 'today' ? LATEST_KEY : DAY_KEY(which)));
+  return day && { day, fromCache: true };
+}
+// One earlier day: its saved copy at once, the server's record (audio or timings added since) behind it.
+export const openDay = (date: string, onFresh?: (r: DayResult) => void) =>
+  savedFirst<DayResult>(() => savedDay(date), () => loadDay(date), { good: () => true, onFresh });
+
+// `asOf`: the day (India) this list was true on. Offline it is the day the copy was kept, so no later day is called missing.
+export async function loadArchive(): Promise<{ items: ArchiveItem[]; asOf: string }> {
   try {
     const items = cleanArchive(await getJson('/api/hukamnama/archive?limit=60'));
-    writeCache(ARCHIVE_KEY, { items });
-    return items;
+    const asOf = indiaDate();
+    writeCache(ARCHIVE_KEY, { items, asOf });
+    return { items, asOf };
   } catch {
-    return cleanArchive(await readCache(ARCHIVE_KEY));
+    const kept = await readCache(ARCHIVE_KEY);
+    const items = cleanArchive(kept);
+    return { items, asOf: isDate(kept?.asOf) ? kept.asOf : items[0]?.date ?? indiaDate() };
   }
 }

@@ -148,7 +148,7 @@ await test('Hukamnama letter: no Gurbani line of Japji, Anand Sahib, Rehras, Soh
   assert.deepEqual(wrong, [], 'a Gurbani line skipped as a heading would give the wrong letter');
   for (const l of ['ਉਤਮ ਸਲੋਕ ਸਾਧ ਕੇ ਬਚਨ ॥', 'ਸਹਜ ਗੁਫਾ ਘਰੁ ਜਾਣੈ ਸਾਚਾ ॥']) {
     const line = Object.values(sectionsFx).flatMap((b) => b.rows).find((r) => r[3] === l)[3];
-    assert.equal(isHeading(line), true, 'the screen heading rule takes it for a heading');
+    assert.equal(isHeading(line), false, 'the Hukamnama page shows it as Gurbani too (H9)');
     assert.equal(hukamLetter([{ gurmukhi: line, heading: true }]).letter, akharOf(line), `Naam Karan reads it: ${line}`);
   }
   for (const [id, b] of Object.entries(sectionsFx)) {
@@ -159,7 +159,7 @@ await test('Hukamnama letter: no Gurbani line of Japji, Anand Sahib, Rehras, Soh
 await test('Hukamnama letter: a Hukamnama that opens with a Salok (Asa di Var) gives the first letter of the Salok', () => {
   const lines = [fxRow('90', 'ਵਾਰ ਸਲੋਕਾ ਨਾਲਿ ਸਲੋਕ ਭੀ ਮਹਲੇ ਪਹਿਲੇ ਕੇ ਲਿਖੇ ਟੁੰਡੇ ਅਸ ਰਾਜੈ ਕੀ ਧੁਨੀ ॥'), fxRow('90', 'ਸਲੋਕੁ ਮਃ ੧ ॥'),
     fxRow('90', 'ਬਲਿਹਾਰੀ ਗੁਰ ਆਪਣੇ ਦਿਉਹਾੜੀ ਸਦ ਵਾਰ ॥')].map((g) => ({ gurmukhi: g, heading: isHeading(g) }));
-  assert.equal(lines[0].heading, false, 'the long Var heading is not marked by the screen rule');
+  assert.equal(lines[0].heading, true, 'the long Var heading is marked');
   const hit = hukamLetter(lines);
   assert.equal(hit.letter, 'ਬ');
   assert.equal(hit.line, lines[2].gurmukhi);

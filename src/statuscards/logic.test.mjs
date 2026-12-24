@@ -54,13 +54,13 @@ const CHECKED = new Set([2, 4, 6, 9, 10, 21, 23, 24]);
 for (const k of KINDS) { const s = SOURCES[k]; assert(s.type === 'hukamnama' || (CHECKED.has(s.id) && s.name), k); }
 
 // ---- one line ----
-const line = (g, o2 = {}) => ({ gurmukhi: g, ang: 10, line: 3, header: 0, english: 'en ' + g.length, punjabi: 'pa', hindi: 'hi', ...o2 });
+const line = (g, o2 = {}) => ({ gurmukhi: g, ang: 10, line: 3, header: 0, english: 'EN ' + g.length, punjabi: 'pa', hindi: 'hi', ...o2 });
 const bani = [line(w(3)), line(w(4)), line(w(5), { header: 1 }), line(w(4), { ang: 1500 }), line(w(4), { line: 99 }), line(w(4), { ang: undefined }), line(w(60)), line('')];
 const p = pickLine(bani, 'sukh:2026-12-22', 'en');
 assert(p && [w(3), w(4)].includes(p.gurmukhi) && p.ang === 10 && p.gurmukhi === pickLine(bani, 'sukh:2026-12-22', 'en').gurmukhi, 'same day, same line');
 const seen = new Set(); for (let i = 0; i < 4; i++) seen.add(pickLine(bani, 's', 'en', i).gurmukhi); assert(seen.size > 1, 'Another line gives another line');
 assert.equal(pickLine(bani, 's', 'pa').meaning, 'pa'); assert.equal(pickLine(bani, 's', 'hi').meaning, 'hi');
-assert.equal(pickLine([line(w(4), { punjabi: '' })], 's', 'pa').meaning, 'en ' + w(4).length, 'falls back to English');
+assert.equal(pickLine([line(w(4), { punjabi: '' })], 's', 'pa').meaning, 'EN ' + w(4).length, 'falls back to English');
 assert.equal(pickLine([], 's', 'en'), null); assert.equal(pickLine([line(w(60))], 's', 'en'), null, 'a line too long for the card is never cut to fit, it is skipped');
 assert(hasSggsAng({ ang: 1430, line: 30 }) && !hasSggsAng({ ang: 1431, line: 1 }) && !hasSggsAng({ ang: 5 }) && !hasSggsAng({ ang: 0, line: 1 }));
 assert(fitsCard(w(3)) && !fitsCard('') && !fitsCard('ਕ'.repeat(MAX_GURMUKHI + 1)));

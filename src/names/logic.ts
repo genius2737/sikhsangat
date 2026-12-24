@@ -61,9 +61,8 @@ const VERSE_END = /॥\s*[੦-੯]+\s*॥/;
 // A line that names the raag, the Guru or the Bhagat instead of being Gurbani to read, as it opens a Hukamnama: the
 // Mool Mantar opening (ੴ), "ਸੋਰਠਿ ਮਹਲਾ ੫ ॥", "ਸਲੋਕੁ ਮਃ ੩ ॥", "ਪਉੜੀ ॥", a raag alone ("ਬਿਲਾਵਲੁ ॥"), a Bhagat's heading
 // ("ਸੋਰਠਿ ਰਵਿਦਾਸ ਜੀਉ ॥", "ਧਨਾਸਰੀ ਬਾਣੀ ਭਗਤਾਂ ਕੀ ਤ੍ਰਿਲੋਚਨ") and a long section heading ("ਰਾਗੁ ਸੋਰਠਿ ਬਾਣੀ ਭਗਤ ਕਬੀਰ ਜੀ ਕੀ ਘਰੁ ੧").
-// Stricter than isHeading (src/dailyhukamnama/logic.ts), which only makes a line smaller on screen and also takes
-// Gurbani lines that hold ਘਰੁ or ਸਲੋਕ ("ਉਤਮ ਸਲੋਕ ਸਾਧ ਕੇ ਬਚਨ ॥"): here a wrong "heading" would skip the line whose
-// letter is wanted. A Gurbani line that starts with a Bhagat's name ("ਕਬੀਰ ...", a Salok) is never a heading.
+// The Hukamnama page uses the same rule where BaniDB has no mark of its own (headingFrom in src/dailyhukamnama/logic.ts).
+// A Gurbani line that starts with a Bhagat's name ("ਕਬੀਰ ...", a Salok) is never a heading.
 export function isHukamHeading(line: string): boolean {
   const s = String(line || '').normalize('NFC').trim();
   if (s.startsWith('ੴ')) return true;
@@ -77,8 +76,8 @@ export function isHukamHeading(line: string): boolean {
 // Naam Karan: the first letter of the first line of the Hukamnama that is Gurbani, after the raag and mahalla headings,
 // a Bhagat's heading and the Mool Mantar opening (isHukamHeading). When the Hukamnama opens with a Salok, the
 // ਸਲੋਕੁ heading is skipped and the Salok's first line gives the letter. A vowel counts as its carrier (ਆ is ਅ).
-// Returns that letter and the line it came from (BaniDB text, unchanged), or null. The lines' own `heading` mark (from
-// isHeading) is not trusted here, for the reason above.
+// Returns that letter and the line it came from (BaniDB text, unchanged), or null. The lines' own `heading` mark is
+// not needed here.
 export function hukamLetter(lines: readonly { gurmukhi: string; heading: boolean }[]): { letter: string; line: string } | null {
   for (const l of lines) {
     const line = String(l?.gurmukhi || '').normalize('NFC').trim();

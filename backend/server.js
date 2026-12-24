@@ -386,6 +386,15 @@ const SCHEMA = {
         : /[॥ੴ]/.test(String(v || '')) ? 'Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words.' : null) },
     { key: 'category', label: 'List (for example calm, courage, gratitude)', type: 'text' },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
+  // Pangti of the day and status cards (feat_daily_quote, feat_status_cards): which lines may stand alone on a card. It
+  // starts empty; the app's own block (src/dailyquote/alone.ts) holds until a granthi has filled it. docs/PANGTI-LINES.md.
+  pangti_lines: { label: 'Pangti lines', notice: 'Which Gurbani lines may be shown alone on a card or wallpaper. Paste each line exactly as BaniDB writes it. "yes" counts only with the name of the granthi who approved it, and on a day that has approved lines only those are offered. "no" holds a line back for good. With nothing here, the app leaves out lines that name a caste, a community or use harsh words, and every card links to the full shabad.', fields: [
+    { key: 'line', label: 'Line in Gurmukhi (pasted from BaniDB)', type: 'text', required: true, check: (v) => (/[਀-੿]/.test(String(v)) ? null : 'Paste the line in Gurmukhi.') },
+    { key: 'alone', label: 'May it stand alone?', type: 'select', options: ['no', 'yes'], required: true },
+    { key: 'by', label: 'Granthi who approved it (needed for yes; stays in this dashboard)', type: 'text' },
+    { key: 'ang', label: 'Ang (optional)', type: 'text' },
+    { key: 'note', label: 'Note (optional; stays in this dashboard)', type: 'text' } ],
+    check: (row) => (row.alone === 'yes' && !row.by ? { field: 'by', msg: 'A line can be marked yes only with the name of the granthi who approved it.' } : null) },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -402,7 +411,7 @@ const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio', ...off
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
-  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio',
+  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote',
   ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, officialLinks.LISTS[n].flag])) };
 
 // ---------- storage ----------
@@ -1092,6 +1101,8 @@ const vyakhyaView = () => vyakhya.publicView(load('vyakhya'), load('sources'));
 function publicRows(c) {
   if (c === 'announcements') return load(c).filter((a) => a.active !== 'no'); // drafts stay private (audit L8)
   if (c === 'affirm_lines') return load(c).filter((a) => a.active !== 'no');
+  // The app needs only the line and the answer: who approved it and the notes stay here, and a yes without a name is not sent.
+  if (c === 'pangti_lines') return load(c).filter((r) => r.alone === 'no' || (r.alone === 'yes' && r.by)).map(({ id, line, alone }) => ({ id, line, alone }));
   if (c === 'vyakhya') return vyakhyaView().items;
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
