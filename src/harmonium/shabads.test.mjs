@@ -140,7 +140,7 @@ test('a line that cannot start, or stops part way, is given up and said so; one 
   const clip = readFileSync(new URL('clip.ts', import.meta.url), 'utf8');
   assert.match(clip, /act === 'failed'[\s\S]*?setSt\(\{ playing: null, loading: null, failed: w\.key \}\)/);
   assert.doesNotMatch(clip, /player\.play\(\);\s*setSt\(\{ playing/, 'Stop is not shown before the clock moves');
-  assert.match(readFileSync(new URL('../../app/harmonium/shabad.tsx', import.meta.url), 'utf8'), /clip\.failed === key \? /);
+  assert.match(readFileSync(new URL('../../src/harmonium/pages/shabad.tsx', import.meta.url), 'utf8'), /clip\.failed === key \? /);
 });
 
 test('the switch is on by default and every screen checks it', () => {
@@ -148,7 +148,7 @@ test('the switch is on by default and every screen checks it', () => {
   assert.match(read('src/content.tsx'), /feat_harmonium_shabads: 'on'/);
   assert.match(read('backend/server.js').match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_harmonium_shabads'/);
   assert.match(read('src/harmonium/useShabads.ts'), /on\('harmonium_shabads'\)/);
-  assert.match(read('app/harmonium/shabads.tsx'), /on\('harmonium_shabads'\)/);
-  assert.match(read('app/harmonium/shabad.tsx'), /checkNote\(l\)/, 'the lesson page says whether a teacher has checked it');
+  assert.match(read('src/harmonium/pages/shabads.tsx'), /on\('harmonium_shabads'\)/);
+  assert.match(read('src/harmonium/pages/shabad.tsx'), /checkNote\(l\)/, 'the lesson page says whether a teacher has checked it');
 });
 console.log(`shabads: ${n} checks passed`);

@@ -51,9 +51,9 @@ const kids = (t, f) => S.childrenOf(t, f).map((x) => x.id);
     }
     assert.equal(S.nameOf(base.nodes[M.ID.vaar('B', 0)], 'pa'), STR.pa.opening);
   });
-  await test("the Learn games and tiles are the app's own (src/learn/logic.ts, app/learn/index.tsx)", () => {
+  await test("the Learn games and tiles are the app's own (src/learn/logic.ts, src/learn/pages/index.tsx)", () => {
     assert.deepEqual(M.GAMES, learn.GAMES.map((g) => [g.id, g.title]));
-    const screen = read('app/learn/index.tsx');
+    const screen = read('src/learn/pages/index.tsx');
     for (const k of ['letters', 'course', 'progress']) assert.ok(screen.includes(`ct('${M.LEARN_TILES[k]}')`), M.LEARN_TILES[k]);
     assert.equal(M.LEVEL_COUNT, learn.LEVELS.length, 'the levels entry counts the levels');
     assert.equal(M.moreNodes(inputs)['r:le-levels'].detail, `Levels 1 to ${learn.LEVELS.length}`);
@@ -173,7 +173,7 @@ const kids = (t, f) => S.childrenOf(t, f).map((x) => x.id);
     assert.match(read('src/content.tsx'), /feat_admin_tree_more: 'off'/);
     assert.match(read('docs/FEATURE-SWITCHES.md'), /`feat_admin_tree_more` \| off/);
     assert.ok(fs.existsSync(path.join(ROOT, 'docs/ADMIN-TREE.md')));
-    for (const f of ['app/granths/source.tsx', 'app/sakhis.tsx', 'app/gurus.tsx', 'app/learn/index.tsx']) assert.ok(read(f).includes("from '@/structure/more'"), `${f} follows the tree`);
+    for (const f of ['app/granths/source.tsx', 'app/sakhis.tsx', 'app/gurus.tsx', 'src/learn/pages/index.tsx']) assert.ok(read(f).includes("from '@/structure/more'"), `${f} follows the tree`);
   });
 
   // ---------- the server ----------

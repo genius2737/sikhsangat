@@ -179,7 +179,7 @@ test('fingerFor: the number for the lit step, or none', () => {
 // ---------- words in Punjabi and Hindi, and how the screens use them ----------
 const { GUIDED_KEYS, GUIDED_TEXT, guidedText, NEEDS_REVIEW } = await import('./guidedStrings.ts');
 const src = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const ui = src('./GuidedUi.tsx'), play = src('../../app/harmonium/play.tsx');
+const ui = src('./GuidedUi.tsx'), play = src('../../src/harmonium/pages/play.tsx');
 const used = (s) => [...s.matchAll(/\btr\(\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'"));
 
 test('words: every Punjabi and Hindi draft is written, keeps its {placeholders} and is marked for a native reader', () => {
@@ -236,7 +236,7 @@ test('the switch: registered everywhere, and every guided control checks it', ()
 });
 
 test('free play and the play screen both offer the key options; finger numbers only on alankar drills', () => {
-  assert.match(src('../../app/harmonium/instrument.tsx'), /<GuidedKeyOptions \/>/);
+  assert.match(src('../../src/harmonium/pages/instrument.tsx'), /<GuidedKeyOptions \/>/);
   assert.match(play, /<GuidedKeyOptions \/>/);
   assert.match(play, /alankarFingers\(piece\.type, piece\.parsed\)/);
   assert.match(play, /piece\.type === 'alankar' \? <FingerToggle \/>/);

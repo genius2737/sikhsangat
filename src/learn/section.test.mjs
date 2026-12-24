@@ -68,7 +68,7 @@ await test('one entry on Home, one on More, one in search', () => {
 
 await test('old addresses still open: /gurmukhi redirects to the letters, /learn is the section', () => {
   assert.match(src('app/gurmukhi.tsx'), /<Redirect href="\/learn\/letters" \/>/);
-  for (const f of ['app/learn/index.tsx', 'app/learn/letters.tsx']) assert.ok(existsSync(new URL('../../' + f, import.meta.url)), f);
+  for (const f of ['src/learn/pages/index.tsx', 'src/learn/pages/letters.tsx']) assert.ok(existsSync(new URL('../../' + f, import.meta.url)), f);
 });
 
 await test('Recently opened: both old entries become the one section', () => {

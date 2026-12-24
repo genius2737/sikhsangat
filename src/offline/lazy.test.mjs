@@ -92,4 +92,24 @@ await test('H1: the starter lists, the baby names and the starter links are not 
   assert.match(read('src/names/hooks.ts'), /loading: !remote && \(loading \|\| !ready\)/);
 });
 
+await test('H1: Learn Gurmukhi and Learn Harmonium load when opened; every route still opens its own page', () => {
+  for (const area of ['learn', 'harmonium']) {
+    const routes = readdirSync(join(ROOT, 'app', area)).sort(), pages = readdirSync(join(ROOT, 'src', area, 'pages')).sort();
+    assert.deepEqual(routes, pages, `${area}: one page for each address`);
+    const all = new Map([...read(`src/${area}/allPages.ts`).matchAll(/export \{ default as (\w+) \} from '\.\/pages\/([\w-]+)';/g)].map((m) => [m[1], m[2]]));
+    assert.equal(all.size, pages.length);
+    for (const f of routes) {
+      const m = read(`app/${area}/${f}`).match(/export default lazyPage\(\(\) => import\('@\/(\w+)\/allPages'\)\.then\(\(m\) => m\.(\w+)\)\);/);
+      assert.ok(m, `app/${area}/${f}`);
+      assert.equal(m[1], area); assert.equal(all.get(m[2]) + '.tsx', f, `app/${area}/${f} opens its own page`);
+      assert.match(read(`src/${area}/pages/${f}`), /^export default function \w+/m, f);
+    }
+  }
+  const back = [...first].filter(([f]) => /^src\/(learn|harmonium)\/(pages\/|allPages)/.test(f));
+  assert.deepEqual(back, [], 'something imports a page plainly, which puts it back into the first script');
+  const page = read('src/page/LazyPage.tsx');
+  assert.match(page, /if \(Page\) return <Page \/>;/);
+  assert.match(page, /action=\{ct\('Try again'\)\} onAction=\{again\}/, 'a page that cannot be loaded says so and can be tried again');
+});
+
 console.log(`\n${n} tests passed`);

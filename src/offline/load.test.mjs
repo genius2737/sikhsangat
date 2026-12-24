@@ -193,8 +193,8 @@ await test('Learn Harmonium shabads offer Try again when they cannot be reached'
   const hook = read('../harmonium/useShabads.ts');
   assert.match(hook, /\[on, attempt\]/);
   assert.match(hook, /if \(shared\?\.ask === ask\) shared = null/);
-  assert.match(read('../../app/harmonium/shabads.tsx'), /onAction=\{state === 'offline' \? retry : undefined\}/);
-  const home = read('../../app/harmonium/index.tsx');
+  assert.match(read('../../src/harmonium/pages/shabads.tsx'), /onAction=\{state === 'offline' \? retry : undefined\}/);
+  const home = read('../../src/harmonium/pages/index.tsx');
   assert.match(home, /shabads\.state === 'offline' \? <Button title=(?:"Try again"|\{chromeT\('Try again'\)\})[^>]*onPress=\{shabads\.retry\}/);
   assert.doesNotMatch(home, /try again when you are online/i);
 });

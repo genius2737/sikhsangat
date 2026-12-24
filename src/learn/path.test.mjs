@@ -46,7 +46,7 @@ test('levels only ever open: the sync raises reached and never lowers it', () =>
   assert.equal(syncReached(1, 99), LEVELS.length, 'never past the last level');
   // After Clear my progress (reached back to 1), the steps still passed open their levels again: the home says so.
   assert.equal(syncReached(1, courseOpensLevel(COURSE, upTo((s) => s.kind === 'vowel'))), 3);
-  assert.match(read('app/learn/index.tsx'), /because the steps you passed keep their levels open/);
+  assert.match(read('src/learn/pages/index.tsx'), /because the steps you passed keep their levels open/);
   const hooks = read('src/learn/hooks.ts');
   assert.match(hooks, /on\('learn_gurmukhi_v2'\)/);
   assert.match(hooks, /syncReached\(learn\.state\.reached, opens\)/);
@@ -63,12 +63,12 @@ test('the switch: on by default in the app and the server since 19 Dec 2026 (own
   assert.match(read('backend/server.js'), /key: 'feat_learn_gurmukhi_v2'/);
   assert.match(read('backend/admin.html'), /feat_learn_gurmukhi_v2: '/);
   assert.match(read('backend/adminpreview.js'), /flag: 'feat_learn_gurmukhi_v2'/);
-  const home = read('app/learn/index.tsx');
+  const home = read('src/learn/pages/index.tsx');
   assert.match(home, /const lead = path\.lead/);
   assert.match(home, /!\(path\.on && path\.started\)/, 'a learner who has passed steps is not called new');
   // The old home's button, now through ct() (feat_chrome_i18n): 'Continue: Level {n}' with n = state.reached.
   assert.match(home, /Continue: Level \{n\}', \{ n: state\.reached \}/, 'the old home is still there with the switch off');
-  const step = read('app/learn/step.tsx');
+  const step = read('src/learn/pages/step.tsx');
   assert.match(step, /speech\.checked && !speech\.available/, 'the no-voice note waits until the phone has answered');
   assert.match(step, /recorded \? <SpeakRow sound=\{sound\}/, "the course plays the owner's approved recordings first, labelled, when Gurmukhi sound is on");
   assert.match(step, /const recorded = path\.on && sound\.enabled/, 'only with both switches on');

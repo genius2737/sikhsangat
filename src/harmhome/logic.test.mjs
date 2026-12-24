@@ -105,7 +105,7 @@ test('the reminder uses the existing reminder code and a tap opens Learn Harmoni
   const r = read('src/harmhome/reminder.ts'), nf = read('src/notifications.ts');
   assert.match(r, /setFeatureDaily\(/);
   assert.match(nf, /const ROUTES = \[[^\]]*'\/harmonium'/);
-  assert.ok(existsSync(join(root, 'app/harmonium/index.tsx')));
+  assert.ok(existsSync(join(root, 'src/harmonium/pages/index.tsx')));
 });
 
 // ---------- tutor tips ----------
@@ -139,8 +139,8 @@ test('every chapter H1 to H13 and every pattern type in the exercise list has a 
   for (const ty of types) if (ty !== 'chord') assert.ok(tutorTip({ where: 'piece', pieceType: ty })?.id === `type-${ty}`, ty);
 });
 test('the step screen and the play screen show the tip for the chapter and pattern being learned', () => {
-  assert.match(read('app/harmonium/step.tsx'), /<TutorTip x=\{x\} where="step" chapter=\{step\.chapter\} \/>/);
-  assert.match(read('app/harmonium/play.tsx'), /<TutorTip x=\{x\} where="piece" pieceType=\{piece\.type\} chapter=\{piece\.lesson\} slips=\{match\.slips\} \/>/);
+  assert.match(read('src/harmonium/pages/step.tsx'), /<TutorTip x=\{x\} where="step" chapter=\{step\.chapter\} \/>/);
+  assert.match(read('src/harmonium/pages/play.tsx'), /<TutorTip x=\{x\} where="piece" pieceType=\{piece\.type\} chapter=\{piece\.lesson\} slips=\{match\.slips\} \/>/);
   assert.match(read('src/harmhome/HomePanel.tsx'), /if \(!flagOn\(content\.config, 'harm_home'\)\) return null;/, 'nothing while feat_harm_home is off');
 });
 test('octave phrases follow the key layout (low, middle, high, top Sa)', () => {
@@ -162,7 +162,7 @@ test('every tip, entry and phrase has a Punjabi and a Hindi draft with the same 
   }
 });
 test('every English string the home puts through its text function has a draft', () => {
-  const src = read('app/harmonium/index.tsx') + read('src/harmhome/HomePanel.tsx');
+  const src = read('src/harmonium/pages/index.tsx') + read('src/harmhome/HomePanel.tsx');
   const missing = [];
   for (const m of src.matchAll(/\bh\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) {
     const key = m[2].replace(/\\'/g, "'").replace(/\\"/g, '"');
@@ -198,7 +198,7 @@ test('feat_harm_home is declared off in the app, in the server list, the dashboa
 test('Learn Harmonium works offline: the only network call in the area is the shabad list, which is kept on the phone', () => {
   const files = [];
   const walk = (d) => { for (const f of readdirSync(join(root, d))) { const p = `${d}/${f}`; if (statSync(join(root, p)).isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(f)) files.push(p); } };
-  for (const d of ['app/harmonium', 'src/harmonium', 'src/harmhome']) walk(d);
+  for (const d of ['src/harmonium/pages', 'src/harmonium', 'src/harmhome']) walk(d);
   const net = files.filter((f) => /\bfetch\(|XMLHttpRequest|WebSocket\(|apiBase|API_URL/.test(read(f)));
   assert.deepEqual(net, ['src/harmonium/useShabads.ts']);
   const u = read('src/harmonium/useShabads.ts');
@@ -210,7 +210,7 @@ test('Learn Harmonium works offline: the only network call in the area is the sh
   assert.ok(seed, 'lessons, exercises and tunes come with the app');
 });
 test('the home never uses React Native TextInput and no new package was added for it', () => {
-  for (const f of ['src/harmhome/HomePanel.tsx', 'src/harmhome/reminder.ts', 'src/harmhome/store.ts', 'app/harmonium/index.tsx']) assert.doesNotMatch(read(f), /\bTextInput\b/, f);
+  for (const f of ['src/harmhome/HomePanel.tsx', 'src/harmhome/reminder.ts', 'src/harmhome/store.ts', 'src/harmonium/pages/index.tsx']) assert.doesNotMatch(read(f), /\bTextInput\b/, f);
   const imports = new Set();
   for (const f of ['src/harmhome/HomePanel.tsx', 'src/harmhome/reminder.ts', 'src/harmhome/store.ts', 'src/harmhome/useHarmText.ts']) {
     for (const m of read(f).matchAll(/from '([^'.@][^']*)'/g)) imports.add(m[1]);

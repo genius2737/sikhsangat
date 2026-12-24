@@ -71,7 +71,7 @@ for (const lang of ['en', 'pa', 'hi']) {
 // ---------- Source scan: every developer note behind DEBUG also checks the switch ----------
 const SCREENS = [
   'app/amritvela.tsx', 'app/familytree/person.tsx', 'app/familytree/tree.tsx', 'app/granths/banis.tsx', 'app/granths/read.tsx', 'app/granths/source.tsx',
-  'app/harmonium/glossary.tsx', 'app/sehaj-paath.tsx', 'src/PreviewStamp.tsx', 'src/harmonium/coachUi.tsx', 'src/harmonium/tutor.tsx',
+  'src/harmonium/pages/glossary.tsx', 'app/sehaj-paath.tsx', 'src/PreviewStamp.tsx', 'src/harmonium/coachUi.tsx', 'src/harmonium/tutor.tsx',
   'src/library/KirtanLines.tsx', 'src/library/OpenKaraoke.tsx', 'src/library/ReaderAudio.tsx', 'src/library/SyncedText.tsx',
   'src/library/components.tsx', 'src/names/NameDetail.tsx', 'src/review/components.tsx', 'src/sehajpaath/components.tsx',
   'src/sources/components.tsx', 'src/vyakhya/Panel.tsx',
@@ -105,7 +105,7 @@ assert.match(read('src/sources/components.tsx'), /sourceChipLabel\(s,/);
 assert.match(read('src/sources/components.tsx'), /unknownSource\(hideDev\)/);
 assert.match(read('app/kirtan-karaoke.tsx'), /karaokeGrade\(String\(e\.karaoke\), hideDev\)/);
 assert.doesNotMatch(read('app/kirtan-karaoke.tsx'), /`Line timing, grade/);
-for (const f of ['app/harmonium/index.tsx', 'app/harmonium/lesson.tsx', 'app/harmonium/play.tsx', 'app/harmonium/step.tsx']) {
+for (const f of ['src/harmonium/pages/index.tsx', 'src/harmonium/pages/lesson.tsx', 'src/harmonium/pages/play.tsx', 'src/harmonium/pages/step.tsx']) {
   assert.match(read(f), /chapterName\(/, `${f} shows chapter codes without the switch`);
 }
 assert.match(read('src/amritvela/LocalRecordings.tsx'), /plainFileTitle\(x\.title, hideDev\)/);

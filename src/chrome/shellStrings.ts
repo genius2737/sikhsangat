@@ -50,6 +50,8 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Nanakshahi {date} (Bikrami: {bikrami})': { pa: 'ਨਾਨਕਸ਼ਾਹੀ {date} (ਬਿਕ੍ਰਮੀ: {bikrami})', hi: 'नानकशाही {date} (बिक्रमी: {bikrami})' },
       'Loading': { pa: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ', hi: 'खुल रहा है' },
       'Open to read it': { pa: 'ਪੜ੍ਹਨ ਲਈ ਖੋਲ੍ਹੋ', hi: 'पढ़ने के लिए खोलें' },
+      // A page loaded when it is opened (src/page/LazyPage.tsx), 24 Dec 2026.
+      'This page could not be loaded. Check your internet and try again.': { pa: 'ਇਹ ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'यह पेज नहीं खुल सका। इंटरनेट देखें और फिर कोशिश करें।' },
       // Home, 24 Dec 2026: the row when the first line of the day is not shown alone (src/home/today.ts lineForHome).
       "Read today's Hukamnama": { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', hi: 'आज का हुकमनामा पढ़ें' },
       'Morning': { pa: 'ਸਵੇਰ', hi: 'सुबह' },

@@ -44,13 +44,13 @@ test('it sits behind feat_barakhadi, on by default (20 Dec 2026), and plays the 
   assert.match(src('src/content.tsx'), /feat_barakhadi: 'on'/);
   assert.match(src('backend/server.js'), /key: 'feat_barakhadi'/);
   assert.match(src('backend/adminpreview.js'), /flag: 'feat_barakhadi'/);
-  const screen = src('app/learn/barakhadi.tsx');
+  const screen = src('src/learn/pages/barakhadi.tsx');
   assert.ok(!/expo-av|expo-audio|Speech/.test(screen), 'no sound path of its own');
   assert.match(screen, /useSound\(\)/);
   assert.match(screen, /<SpeakRow sound=\{sound\} text=\{detail\.text\}/, 'the chart');
   assert.match(screen, /chosen && sound\.enabled \? [^\n]*<SpeakRow sound=\{sound\} text=\{q\.text\}/, 'after an answer, never before it');
   const items = JSON.parse(src('backend/gurmukhi-sound-items.json')).map((i) => i.text.normalize('NFC'));
   for (const c of CONSONANTS) for (const k of rowKeys(c.glyph)) assert.ok(items.includes(parseKey(k).text.normalize('NFC')), `${k} has a place for a recording`);
-  assert.match(src('app/learn/barakhadi.tsx'), /on\('barakhadi'\)/);
+  assert.match(src('src/learn/pages/barakhadi.tsx'), /on\('barakhadi'\)/);
 });
 console.log(n + ' passed');

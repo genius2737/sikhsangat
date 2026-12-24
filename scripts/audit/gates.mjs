@@ -62,7 +62,10 @@ export function screenFile(route) {
 
 /** The switches a screen checks: on('x'), <FeatureGate flag="x">, ReviewGate flag="x", or one of GATES. */
 export function screenFlags(file) {
-  const s = fs.readFileSync(file, 'utf8');
+  let s = fs.readFileSync(file, 'utf8');
+  // A route whose page is loaded when it is opened (src/page/LazyPage.tsx): the page itself is src/<part>/pages/<same name>.
+  const part = /import\('@\/([a-z]+)\/allPages'\)/.exec(s)?.[1];
+  if (part) s = fs.readFileSync(path.join(ROOT, 'src', part, 'pages', path.basename(file)), 'utf8');
   const out = new Set();
   for (const m of s.matchAll(/\bon\(\s*'([a-z_0-9]+)'\s*\)|\bflag=["']([a-z_0-9]+)["']|useSection\(\s*'([a-z_0-9]+)'/g)) out.add(m[1] || m[2] || m[3]);
   for (const m of s.matchAll(/<LinksFolder\s+list="([a-z_]+)"/g)) { const f = linksFlag(m[1]); if (f) out.add(f); }

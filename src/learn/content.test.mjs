@@ -136,7 +136,7 @@ test('Sa Re Ga Ma names in Gurmukhi', () => {
 test('no screen whose progress can be saved online says it stays on the phone only (M51)', () => {
   // The stores in backend/progress.js SECTIONS leave the phone when the learner signs in to Save my progress online.
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  for (const f of ['app/learn/index.tsx', 'app/learn/missed.tsx', 'app/learn/progress.tsx', 'app/harmonium/index.tsx', 'app/harmonium/missed.tsx']) {
+  for (const f of ['src/learn/pages/index.tsx', 'src/learn/pages/missed.tsx', 'src/learn/pages/progress.tsx', 'src/harmonium/pages/index.tsx', 'src/harmonium/pages/missed.tsx']) {
     assert.ok(!/on this phone only|Nothing is sent anywhere/.test(read(f)), f);
     assert.match(read(f), /on this phone unless you save online/, f);
   }
@@ -146,14 +146,14 @@ test('no screen whose progress can be saved online says it stays on the phone on
 // ---------- no page without a way on ----------
 test('every Learn page that ends in words, or is not there, ends in a button (AUDIT-REPORT L5)', () => {
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-  const pages = ['app/harmonium', 'app/learn'].flatMap((d) => readdirSync(new URL(`../../${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
+  const pages = ['src/harmonium/pages', 'src/learn/pages'].flatMap((d) => readdirSync(new URL(`../../${d}/`, import.meta.url)).map((f) => `${d}/${f}`));
   for (const f of [...pages, 'src/harmonium/components.tsx', 'src/harmonium/tutor/screens.tsx', 'src/learn/screens.tsx']) {
     const s = read(f);
     for (const [note] of s.matchAll(/<StateNote (?:(?!kind="loading")[^>]|=>)*?\/>/g)) assert.match(note, /action=|Nothing to play yet/, `${f}: ${note.slice(0, 120)}`);
     assert.ok(!/router\.back\(\)/.test(s) || /canGoBack\(\)/.test(s), `${f}: a Back button that does nothing when the page was opened on its own`);
   }
-  for (const f of ['glossary', 'key', 'drone', 'practice', 'days', 'shabads', 'shabad', 'game']) assert.match(read(`app/harmonium/${f}.tsx`), /<HarmoniumButton \/>\s*<\/Screen>/, f);
-  for (const f of ['course', 'letters', 'progress', 'barakhadi', 'level']) assert.match(read(`app/learn/${f}.tsx`), /<LearnButton \/>\s*<\/Screen>/, f);
+  for (const f of ['glossary', 'key', 'drone', 'practice', 'days', 'shabads', 'shabad', 'game']) assert.match(read(`src/harmonium/pages/${f}.tsx`), /<HarmoniumButton \/>\s*<\/Screen>/, f);
+  for (const f of ['course', 'letters', 'progress', 'barakhadi', 'level']) assert.match(read(`src/learn/pages/${f}.tsx`), /<LearnButton \/>\s*<\/Screen>/, f);
 });
 
 console.log(`\n${n} content tests passed`);

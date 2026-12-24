@@ -205,7 +205,7 @@ test('every screen word has a Punjabi (Gurmukhi) and a Hindi (Devanagari) draft,
 });
 test('every ct() word in the course screens and the Learn Harmonium home is in the dictionary', () => {
   const used = new Set();
-  for (const f of ['../../app/harmonium/days.tsx', '../../app/harmonium/day.tsx', '../../app/harmonium/index.tsx']) {
+  for (const f of ['../../src/harmonium/pages/days.tsx', '../../src/harmonium/pages/day.tsx', '../../src/harmonium/pages/index.tsx']) {
     const keys = ctKeys(readFileSync(new URL(f, import.meta.url), 'utf8'));
     assert.ok(keys.length > 0, `${f} uses ct()`);
     for (const k of keys) { used.add(k); assert.ok(COURSE_TEXT[k], `${f}: "${k}" has Punjabi and Hindi`); }
@@ -228,7 +228,7 @@ test('feat_harm_course is on in the app and the server, listed in the dashboard 
   assert.ok(server.includes("key: 'feat_harm_course'"), 'a dashboard field');
   assert.match(content, /feat_harm_course: 'on'/);
   assert.match(docs, /\| `feat_harm_course` \| on \|/);
-  for (const f of ['../../app/harmonium/days.tsx', '../../app/harmonium/day.tsx', '../../app/harmonium/index.tsx']) assert.ok(read(f).includes("on('harm_course')"), `${f} reads the switch`);
+  for (const f of ['../../src/harmonium/pages/days.tsx', '../../src/harmonium/pages/day.tsx', '../../src/harmonium/pages/index.tsx']) assert.ok(read(f).includes("on('harm_course')"), `${f} reads the switch`);
 });
 
 console.log(`\n${n} tests passed`);

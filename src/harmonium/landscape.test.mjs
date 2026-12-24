@@ -219,10 +219,10 @@ test('lock: a lesson step follows the phone, never forces sideways, and a playin
 });
 
 test('lesson steps use the follow-the-phone screen; other playing screens keep turning sideways', () => {
-  const step = readFileSync(new URL('../../app/harmonium/step.tsx', import.meta.url), 'utf8');
+  const step = readFileSync(new URL('../../src/harmonium/pages/step.tsx', import.meta.url), 'utf8');
   assert.match(step, /<PlayingScreen title=\{(?:`Step \$\{n\}`|ct\('Step \{n\}', \{ n \}\))\} follow /);
   for (const f of ['instrument', 'play', 'missed']) {
-    const src = readFileSync(new URL(`../../app/harmonium/${f}.tsx`, import.meta.url), 'utf8');
+    const src = readFileSync(new URL(`../../src/harmonium/pages/${f}.tsx`, import.meta.url), 'utf8');
     assert.ok(/<PlayingScreen /.test(src) && !/ follow[ >]/.test(src), f);
   }
   const web = readFileSync(new URL('./orientation.web.ts', import.meta.url), 'utf8');

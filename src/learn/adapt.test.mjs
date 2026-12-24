@@ -310,7 +310,7 @@ test('a solid round opens one more item, so a learner never stays on the first f
   const all = { ...s, tracks: { [id]: { ...s.tracks[id], intro: 20 } } };
   assert.deepEqual(afterRound(all, id, pool, 4, 10, 10).added, [], 'everything is open already');
   assert.match(addedMessage(['ਕ']), /It will come up/);
-  assert.match(readFileSync(new URL('../../app/learn/play.tsx', import.meta.url), 'utf8'), /onFinish=\{gated \? roundOver/, 'the game screen uses it');
+  assert.match(readFileSync(new URL('../../src/learn/pages/play.tsx', import.meta.url), 'utf8'), /onFinish=\{gated \? roundOver/, 'the game screen uses it');
 });
 
 // ---------- every game ----------
