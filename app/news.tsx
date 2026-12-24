@@ -171,7 +171,7 @@ export default function NewsScreen() {
       {news ? (
         <>
           <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
-          {scopes ? <ScopedBox scope="other" query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
+          {scopes ? <ScopedBox scope="other" name={{ en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' }} query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
             : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search headlines" /> : null}
           {calm.hidden ? <CalmNote text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
           {!prefs.calm ? <CalmNote action={T.calmBack} onPress={() => save({ ...prefs, calm: true })} /> : null}

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, videosIntroFor } from './logic.ts';
+import { PAGE_NAMES, LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, videosIntroFor } from './logic.ts';
 import { PLAY_TEXT } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -19,6 +19,15 @@ test('the lists, switches and sections match the server (backend/officiallinks.j
     assert.equal(`feat_${LISTS[n].flag}`, B.LISTS[n].flag, n);
     assert.deepEqual(LISTS[n].sections, B.LISTS[n].sections, n);
   }
+});
+
+test('every list names its own page in its search box, never "Search in Search names"', () => {
+  assert.deepEqual(Object.keys(PAGE_NAMES), Object.keys(LISTS));
+  for (const [list, title] of [['katha_links', TEXT.kathaTitle], ['videos_links', TEXT.videosTitle], ['speeches_links', TEXT.speechesTitle], ['dhadi_links', TEXT.dhadiTitle], ['history_links', TEXT.historyTitle]])
+    assert.equal(PAGE_NAMES[list].en, title);
+  for (const [list, n] of Object.entries(PAGE_NAMES)) for (const l of ['en', 'pa', 'hi']) assert.ok(n[l], `${list} ${l}`);
+  assert.match(read('./OfficialLinks.tsx'), /name=\{PAGE_NAMES\[list\]\}/);
+  assert.match(read('../../app/news.tsx'), /<ScopedBox scope="other" name=\{\{ en: 'News'/);
 });
 
 test('a page row says Read the page here (the same words as the Listen tab and Radio; owner v5); a SikhNet Play or SikhLive.com row says Plays here (19 Dec 2026)', () => {

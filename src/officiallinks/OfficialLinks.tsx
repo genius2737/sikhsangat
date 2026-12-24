@@ -12,7 +12,7 @@ import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { trLinks } from '@/listen/words';
-import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
 import { opensAsRecordings } from '@/pageaudio/logic';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
@@ -121,7 +121,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
       {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
-        : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={{ en: TEXT.search, pa: ct(TEXT.search), hi: ct(TEXT.search) }} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
+        : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={PAGE_NAMES[list]} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
         : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={ct(TEXT.search)} /></View> : null}
       {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[typo('body', failed), { color: th.ink }]}>{failed}</Text></View> : null}
       {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={ct(TEXT.none)} /> : null}

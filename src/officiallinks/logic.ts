@@ -63,6 +63,18 @@ export const TEXT = {
   amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app.',
 } as const;
 
+// The page each list is on, named in its search box ("Search in Videos"). The words of its title in the top bar.
+export const PAGE_NAMES: Record<ListId, { en: string; pa: string; hi: string }> = {
+  kirtan_links: { en: 'Kirtan', pa: 'ਕੀਰਤਨ', hi: 'कीर्तन' },
+  katha_links: { en: 'Katha', pa: 'ਕਥਾ', hi: 'कथा' },
+  videos_links: { en: 'Videos', pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
+  speeches_links: { en: 'Speeches', pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' },
+  dhadi_links: { en: 'Dhadi Vaar and SikhSong', pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाढ़ी वार और सिख गीत' },
+  paath_links: { en: 'Paath audio', pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' },
+  history_links: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' },
+  amritvela_links: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' },
+};
+
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
 
