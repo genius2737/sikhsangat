@@ -132,4 +132,15 @@ test('Sa Re Ga Ma names in Gurmukhi', () => {
   assert.deepEqual(SWARA_PA, { Sa: 'ਸਾ', Re: 'ਰੇ', Ga: 'ਗਾ', Ma: 'ਮਾ', Pa: 'ਪਾ', Dha: 'ਧਾ', Ni: 'ਨੀ' });
 });
 
+// ---------- where progress is kept ----------
+test('no screen whose progress can be saved online says it stays on the phone only (M51)', () => {
+  // The stores in backend/progress.js SECTIONS leave the phone when the learner signs in to Save my progress online.
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  for (const f of ['app/learn/index.tsx', 'app/learn/missed.tsx', 'app/learn/progress.tsx', 'app/harmonium/index.tsx', 'app/harmonium/missed.tsx']) {
+    assert.ok(!/on this phone only|Nothing is sent anywhere/.test(read(f)), f);
+    assert.match(read(f), /on this phone unless you save online/, f);
+  }
+  assert.match(read('src/harmhome/HomePanel.tsx'), /days of practice are too, unless you save online/);
+});
+
 console.log(`\n${n} content tests passed`);

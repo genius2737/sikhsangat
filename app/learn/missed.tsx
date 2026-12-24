@@ -45,7 +45,7 @@ function Missed() {
   const left = ready ? missedUnits(state, known).length : 0;
   const s = x.textScale;
   const ct = useChrome();
-  const keptLine = ct('The list is kept on this phone only. Nothing is sent anywhere.');
+  const keptLine = ct('The list is kept on this phone unless you save online.');
 
   const finish = (results: RoundResult[]) => {
     const right = results.filter((r) => r.correct).length;

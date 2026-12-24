@@ -187,9 +187,9 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
     where: 'app/harmonium/missed.tsx (Practice what I missed)',
     text: {
       'Practice what I missed': { pa: 'ਜੋ ਰਹਿ ਗਿਆ ਉਸ ਦਾ ਅਭਿਆਸ', hi: 'जो छूट गया उसका अभ्यास' },
-      'Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list.': {
-        pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪਈ, ਉਹ ਇੱਥੇ ਸਾਂਭੇ ਜਾਂਦੇ ਹਨ, ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ। ਹਰ ਇੱਕ ਨੂੰ ਸਹੀ ਵਜਾਓ ਤਾਂ ਉਹ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦਾ ਹੈ।',
-        hi: 'यहाँ से शुरू करें में जिन सुरों को संकेत की ज़रूरत पड़ी, वे यहाँ सहेजे जाते हैं, केवल इसी फ़ोन में। हर एक को सही बजाएँ तो वह सूची से हट जाता है।',
+      'Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.': {
+        pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪਈ, ਉਹ ਇੱਥੇ ਸਾਂਭੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ। ਹਰ ਇੱਕ ਨੂੰ ਸਹੀ ਵਜਾਓ ਤਾਂ ਉਹ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦਾ ਹੈ।',
+        hi: 'यहाँ से शुरू करें में जिन सुरों को संकेत की ज़रूरत पड़ी, वे यहाँ सहेजे जाते हैं, इसी फ़ोन में, जब तक आप ऑनलाइन न सहेजें। हर एक को सही बजाएँ तो वह सूची से हट जाता है।',
       },
       'Notes': { pa: 'ਸੁਰ', hi: 'सुर' },
       'Practise these notes': { pa: 'ਇਨ੍ਹਾਂ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ ਕਰੋ', hi: 'इन सुरों का अभ्यास करें' },

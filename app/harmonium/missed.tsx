@@ -62,7 +62,7 @@ function Missed() {
   return (
     <PlayingScreen title={ct('Practice what I missed')} lit={lit} onDown={onDown} onUp={sound.up}>
       <Text accessibilityRole="header" style={[typo('display', ct('Practice what I missed'), big(x, 28)), { color: t.ink }]}>{ct('Practice what I missed')}</Text>
-      <P style={{ ...size(16, ct('Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list.')), marginTop: 6 }}>{ct('Notes that needed a hint in Start here are saved here, on this phone only. Play each one right and it comes off the list.')}</P>
+      <P style={{ ...size(16, ct('Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.')), marginTop: 6 }}>{ct('Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.')}</P>
 
       {!ready ? null : !round ? (
         list.notes.length || list.steps.length ? (

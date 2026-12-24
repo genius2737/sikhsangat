@@ -65,7 +65,7 @@ function Home() {
         <Stack.Screen options={{ title }} />
         <Opener art={OnboardListen} width={280} />
         <LHeading x={x} style={{ marginTop: 0 }}>{h('Who is learning?')}</LHeading>
-        <P muted style={{ marginBottom: 14 }}>{h('The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is saved on this phone only, shared with Learn Gurmukhi / Punjabi, and you can change it any time.')}</P>
+        <P muted style={{ marginBottom: 14 }}>{h('The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is kept on this phone unless you save online, shared with Learn Gurmukhi / Punjabi, and you can change it any time.')}</P>
         <AgePicker value={null} onPick={(age) => learn.update({ age })} x={x} />
       </Screen>
     );

@@ -11,9 +11,9 @@ export const LEARN_AREA: Record<string, Words> = {
   // Learn Gurmukhi / Punjabi home (app/learn/index.tsx) and its shared pieces (src/learn/screens.tsx, components.tsx)
   'app/learn/index.tsx': {
     'Who is learning?': { pa: 'ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ?', hi: 'कौन सीख रहा है?' },
-    'The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time.': {
-      pa: 'ਪੱਧਰ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦੇ ਹਨ। ਇਹ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਬਿਨਾਂ ਖਾਤੇ ਦੇ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
-      hi: 'स्तर सबके लिए एक जैसे हैं; इससे अक्षरों का आकार, गति और संकेत बदलते हैं। यह केवल इसी फ़ोन में रखा जाता है, बिना खाते के, और आप इसे कभी भी बदल सकते हैं।',
+    'The levels are the same for everyone; this changes text size, pace and hints. It is kept on this phone unless you save online, needs no account, and you can change it any time.': {
+      pa: 'ਪੱਧਰ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦੇ ਹਨ। ਇਹ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ, ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
+      hi: 'स्तर सबके लिए एक जैसे हैं; इससे अक्षरों का आकार, गति और संकेत बदलते हैं। यह इसी फ़ोन में रहता है, जब तक आप ऑनलाइन न सहेजें, खाते की ज़रूरत नहीं, और आप इसे कभी भी बदल सकते हैं।',
     },
     'Or start with the letters': { pa: 'ਜਾਂ ਅੱਖਰਾਂ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'या अक्षरों से शुरू करें' },
     'Step {n} of {total}: {title}': { pa: '{total} ਵਿੱਚੋਂ ਕਦਮ {n}: {title}', hi: '{total} में से कदम {n}: {title}' },
@@ -367,7 +367,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Your list is clear. Well done!': { pa: 'ਤੁਹਾਡੀ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ। ਸ਼ਾਬਾਸ਼!', hi: 'आपकी सूची खाली है। शाबाश!' },
     'Practise again': { pa: 'ਫਿਰ ਅਭਿਆਸ ਕਰੋ', hi: 'फिर से अभ्यास करें' },
     'Stop for now': { pa: 'ਹੁਣ ਲਈ ਰੁਕੋ', hi: 'अभी के लिए रुकें' },
-    'The list is kept on this phone only. Nothing is sent anywhere.': { pa: 'ਇਹ ਸੂਚੀ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਕੁਝ ਵੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।', hi: 'यह सूची केवल इसी फ़ोन में रखी जाती है। कुछ भी कहीं नहीं भेजा जाता।' },
+    'The list is kept on this phone unless you save online.': { pa: 'ਇਹ ਸੂਚੀ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ।', hi: 'यह सूची इसी फ़ोन में रहती है, जब तक आप ऑनलाइन न सहेजें।' },
     'Clear my list': { pa: 'ਮੇਰੀ ਸੂਚੀ ਮਿਟਾਓ', hi: 'मेरी सूची मिटाएँ' },
   },
   // Barakhadi (app/learn/barakhadi.tsx). A letter's name, a vowel sign's name and the roman sound are data and are not changed.

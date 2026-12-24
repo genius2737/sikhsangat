@@ -120,7 +120,7 @@ function Progress() {
       ) : null}
 
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 14, marginTop: 12, gap: 8 }}>
-        <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>These scores are kept on this phone only. Nothing is sent anywhere.</P>
+        <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>These scores are kept on this phone unless you save online.</P>
         {confirm ? (
           <View style={{ gap: 8, marginTop: 8 }}>
             <P style={{ fontSize: 15 * s }}>Start the games' scores again from the beginning and clear the finished rounds? Your levels and the course are not changed.</P>
