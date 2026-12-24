@@ -12,7 +12,6 @@ export const SHELL_GROUPS: DraftGroup[] = [
     text: {
       'Privacy policy': { pa: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ', hi: 'गोपनीयता नीति' },
       'What stays on your device, and what is sent': { pa: 'ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਕੀ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਕੀ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ', hi: 'आपके डिवाइस में क्या रहता है, और क्या भेजा जाता है' },
-      'This page is in English for now.': { pa: 'ਇਹ ਪੰਨਾ ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ।', hi: 'यह पन्ना अभी अंग्रेज़ी में है।' },
     },
   },
   {

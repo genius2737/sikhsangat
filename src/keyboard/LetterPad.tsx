@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { edge, fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { edge, fonts, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { LETTER_ROWS, type Lang } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 
@@ -43,7 +43,7 @@ export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear, empty }
         <View key={`${lang}-${i}`} style={{ flexDirection: 'row', gap: lang === 'en' ? 3 : 6 }}>{row.map((k) => key(k, () => onKey(k), k))}</View>
       ))}
       <View style={{ flexDirection: 'row', gap: 6 }}>
-        {key(<Text style={[type.label, { color: t.ink }]}>{labels.clear}</Text>, onClear, labels.clear, true, empty)}
+        {key(<Text style={[typo('label', labels.clear), { color: t.ink }]}>{labels.clear}</Text>, onClear, labels.clear, true, empty)}
         {key(<Ionicons name="backspace-outline" size={22} color={t.icon} />, onBack, labels.backspace, true, empty)}
       </View>
     </View>

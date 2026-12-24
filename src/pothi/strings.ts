@@ -1,5 +1,7 @@
 // Every word the Kirtan Pothi screens show, in plain English for beginners. The few Punjabi labels shown beside the
-// English are in PA and marked needs-review until a Punjabi speaker has read them.
+// English are in PA and marked needs-review until a Punjabi speaker has read them. The whole table in Punjabi and Hindi
+// is ./translations.ts, one line for each line here; the screens take the set for the app language from ./usePothiWords.ts.
+import { CREDIT_WORDS, SPEED_NAMES } from './logic.ts';
 
 export const S = {
   title: 'Kirtan Pothi',
@@ -17,6 +19,8 @@ export const S = {
   lettersHelpEn: 'Tap the first English letter of each word of a line you remember. For "sach naam karataa" tap s n k.',
   lettersHelpHi: 'Tap the first letter of each word of a line you remember, in Hindi letters. For "ਸਚੁ ਨਾਮੁ ਕਰਤਾ" tap स न क.',
   lettersBox: 'First letters',
+  lettersTyped: (letters: string) => `Letters: ${letters}`,
+  noLetters: 'No letters yet',
   lettersRoman: 'English letters find lines with these words anywhere in them.',
   lettersStart: 'From the start of a line',
   lettersAnywhere: 'Anywhere in a line',
@@ -32,6 +36,7 @@ export const S = {
   raagHelp: 'Most of Guru Granth Sahib Ji is arranged by raag, the musical mode a Shabad is sung in. Pick one to browse its Angs, or to search inside it.',
   raagAll: 'All raags',
   inRaag: (r: string) => `Only in ${r}`,
+  inRaagTap: (r: string) => `Only in ${r}. Tap to search all raags.`,
   raagAngs: (from: number, to: number) => `Angs ${from} to ${to}`,
   prevAng: 'Previous Ang',
   nextAng: 'Next Ang',
@@ -48,6 +53,7 @@ export const S = {
   favourites: 'Saved shabads', // one word for saving everywhere: Save, Saved, with the heart
   myGutka: 'My Gutka',
   myGutkaDetail: 'Your own lists of Shabads, kept on this phone',
+  myGutkaIntro: 'Your own lists of Shabads, kept on this phone. Shabads in your lists open without internet.',
   recent: 'Recently read',
   noRecent: 'Shabads you open will show here.',
   clearRecent: 'Clear',
@@ -94,7 +100,7 @@ export const S = {
   addToList: 'Add to a list',
   about: 'About this Shabad',
   shabadNo: (id: number) => `Shabad number ${id} (BaniDB)`,
-  ang: (n: number) => `Ang ${n}`,
+  ...CREDIT_WORDS, // Ang, and the credit under a Shabad and in copied or shared text
   respect: 'Gurbani is the Guru\'s word. Translations help us understand it; the Gurmukhi is the Guru\'s own.',
   nextInList: (name: string) => `Next in ${name}`,
   prevInList: (name: string) => `Previous in ${name}`,
@@ -113,6 +119,13 @@ export const S = {
   autoScroll: 'Auto-scroll',
   stopScroll: 'Stop scroll',
   speed: (s: string) => `Speed: ${s}`,
+  speedTap: (s: string) => `Speed: ${s}. Tap to change.`,
+  speeds: SPEED_NAMES,
+  recording: 'Recording',
+  opening: 'Loading…',
+  play: (title: string) => `Play ${title}`,
+  pause: (title: string) => `Pause ${title}`,
+  playAgain: (title: string) => `Try playing ${title} again`,
   tapLine: 'Tap a line to move the highlight to it.',
 
   // lists

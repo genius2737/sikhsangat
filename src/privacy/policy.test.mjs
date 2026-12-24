@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { missingOwnerDetails, OWNER_DETAILS, policy, policyIntro } from './policy.ts';
+import { DRAFT_NOTE, POLICY_TEXT, policyLine } from './translations.ts';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -62,5 +63,80 @@ test('linked from Settings, Save my progress online and Credits, with a name in 
   assert.match(read('app/_layout.tsx'), /name="privacy" options=\{\{ title: tr\('Privacy policy'\) \}\}/);
   assert.match(read('src/privacy/policy.ts'), /DRAFT FOR THE OWNER'S APPROVAL/, 'the source says it is a draft');
   assert.match(read('app/privacy.tsx'), /DRAFT that the owner has not approved yet/);
+});
+// ---------- Punjabi and Hindi (src/privacy/translations.ts) ----------
+const LANGS = { pa: /[\u0A00-\u0A7F]/, hi: /[\u0900-\u097F]/ };
+// Every page a person can meet: all features, none, each one alone and each one missing, with and without our server and
+// the owner's details.
+const FLAGS = [...new Set([...read('src/privacy/policy.ts').matchAll(/\bon(?:line)?\('(\w+)'\)/g)].map((m) => m[1]))];
+const PAGES = [all, none, ...FLAGS.flatMap((f) => [(x) => x === f, (x) => x !== f])]
+  .flatMap((on) => [true, false].flatMap((server) => [OWNER_DETAILS, FULL].map((d) => ({ on, server, d }))));
+// FULL's hosting sentence is this test's own, so it has no Punjabi or Hindi: it stays as the owner typed it.
+const OWN = Object.values(FULL);
+// What must be the same in every language: numbers, web and mail addresses, and names in Latin letters.
+const NAMES = ['BaniDB', 'SikhLive.com', 'SGPC', 'SikhNet', 'YouTube', 'SoundCloud', 'Spotify', 'Apple Music', 'Google', 'Apple', 'iCloud', 'OpenStreetMap', 'Anthropic', 'Claude', 'Android', 'https', 'timeout', 'IP', 'AI'];
+const fixed = (s) => ({
+  numbers: (s.match(/\d+/g) ?? []).sort(), links: (s.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:de|coffee|org|com)\b/gi) ?? []).sort(),
+  names: NAMES.map((n) => [n, s.split(new RegExp(`(?<![A-Za-z])${n.replace('.', '\\.')}(?![A-Za-z])`)).length - 1]).filter(([, c]) => c),
+});
+test('every sentence of the policy has its Punjabi and Hindi, and none is left over', () => {
+  assert.ok(FLAGS.length > 15, FLAGS.join());
+  const used = new Set();
+  for (const { on, server, d } of PAGES) for (const lang of ['pa', 'hi']) {
+    const en = policy(on, server, d), tr = policy(on, server, d, lang);
+    for (const line of words(tr, policyIntro(d, lang)).split('\n')) {
+      let left = line; for (const v of OWN) left = left.replaceAll(v, '');
+      for (const name of NAMES.concat(['overpass-api.de', 'overpass.private.coffee', 'nominatim.openstreetmap.org']).sort((a, b) => b.length - a.length)) left = left.replaceAll(name, '');
+      assert.doesNotMatch(left, /[A-Za-z]/, `${lang}: English letters left: ${line}`);
+      if (left.trim()) assert.match(left, LANGS[lang], line);
+      assert.doesNotMatch(line, /[{}[\]]|undefined|(?<!\u2022) {2}|\u0964\.|\.\u0964/, line);
+    }
+    assert.equal(en.length, tr.length);
+  }
+  const src = read('src/privacy/policy.ts').replace(/^\s*\/\/.*$/gm, '');
+  for (const [en, v] of Object.entries(POLICY_TEXT)) {
+    assert.ok(src.includes(en), `no such sentence in policy.ts any more: ${en}`);
+    assert.match(v.pa, LANGS.pa, en); assert.doesNotMatch(v.pa, /[\u0900-\u0963\u0966-\u097F]/, `Hindi letters in the Punjabi: ${en}`);
+    assert.match(v.hi, LANGS.hi, en); assert.doesNotMatch(v.hi, LANGS.pa, `Gurmukhi letters in the Hindi: ${en}`);
+    used.add(v.pa).add(v.hi);
+  }
+  assert.ok(used.size > 150, String(used.size));
+});
+test('each section has the same parts in all three languages, with the same numbers, names, addresses and places for the owner', () => {
+  for (const { on, server, d } of PAGES) for (const lang of ['pa', 'hi']) {
+    const en = policy(on, server, d), tr = policy(on, server, d, lang);
+    assert.deepEqual(tr.map((s) => s.id), en.map((s) => s.id));
+    en.forEach((s, i) => {
+      for (const part of ['paras', 'points', 'after']) {
+        assert.equal(tr[i][part]?.length, s[part]?.length, `${lang} ${s.id} ${part}`);
+        s[part]?.forEach((line, k) => assert.deepEqual(fixed(tr[i][part][k]), fixed(line), `${lang} ${s.id}: ${line}`));
+      }
+    });
+    const [a, b] = [policyIntro(d), policyIntro(d, lang)];
+    assert.equal(a.length, b.length); a.forEach((line, k) => assert.deepEqual(fixed(b[k]), fixed(line)));
+  }
+  const holes = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+  const stops = (s) => (s.match(/[.\u0964](?=\s|$)/g) ?? []).length;
+  for (const [en, v] of Object.entries(POLICY_TEXT)) for (const lang of ['pa', 'hi']) {
+    assert.equal(holes(v[lang]), holes(en), en);
+    assert.equal(stops(v[lang]), stops(en), `${lang}: not the same number of sentences: ${en}`);
+  }
+  assert.equal(holes(Object.keys(POLICY_TEXT).join()), '{date},{days},{email},{owner},{website}');
+});
+test('the strength of a promise is kept: only, never and may', () => {
+  const SAID = { pa: { only: /\u0A38\u0A3F\u0A30\u0A2B|\u0A39\u0A40 /, never: /\u0A15\u0A26\u0A47 \u0A28\u0A39\u0A40\u0A02/, may: /\u0A38\u0A15\u0A26/ }, hi: { only: /\u0915\u0947\u0935\u0932/, never: /\u0915\u092D\u0940 \u0928\u0939\u0940\u0902/, may: /\u0938\u0915\u0924/ } };
+  for (const [en, v] of Object.entries(POLICY_TEXT)) for (const lang of ['pa', 'hi']) for (const w of ['only', 'never', 'may'])
+    if (new RegExp(`\\b${w}\\b`, 'i').test(en)) assert.match(v[lang].normalize('NFD'), new RegExp(SAID[lang][w].source.normalize('NFD')), `${lang} has no "${w}": ${en}`);
+});
+test('a translation says it is a draft, that the English counts, and shows the English on the same page', () => {
+  const page = read('app/privacy.tsx');
+  for (const lang of ['pa', 'hi']) for (const k of ['note', 'readEnglish', 'readBack']) assert.match(DRAFT_NOTE[lang][k], LANGS[lang]);
+  assert.match(page, /const draft = lang === 'en' \? null : DRAFT_NOTE\[lang\]/);
+  assert.match(page, /<P>\{draft\.note\}<\/P>/);
+  assert.match(page, /onPress=\{\(\) => setEnglish\(!english\)\}/);
+  assert.match(page, /policy\(on, !!API_URL, OWNER_DETAILS, shown\)/);
+  assert.equal(policyLine('en', 'In short'), 'In short');
+  assert.match(read('src/privacy/translations.ts'), /EVERY LINE IS A NEW DRAFT/);
+  assert.match(read('scripts/audit/native-list.mjs'), /POLICY_TEXT/, 'the native reader is given these lines');
 });
 console.log(`${n} privacy policy tests passed`);

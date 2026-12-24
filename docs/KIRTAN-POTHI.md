@@ -16,6 +16,10 @@ Find a Shabad, read it, and listen to its kirtan while reading. Behind `feat_pot
 - **Recently read** on the main screen (last 30), and a Saved shabads shortcut.
 - **Shabads with kirtan** on the main screen: the Shabads that have tracks attached in the dashboard, in Ang order, 10 at a time. Pills filter them by source (for example Sri Guru Granth Sahib, Amrit Keertan, Dasam Bani), with only the sources that have Shabads. The section is hidden while nothing is attached.
 
+## Languages
+
+Every word of these screens is in English (`src/pothi/strings.ts`), Punjabi and Hindi (`src/pothi/translations.ts`), one line for each. The screens take the set of the app language from `usePothiWords()`: English unless `feat_chrome_i18n` is on and the app language is Punjabi or Hindi. The Punjabi and Hindi are DRAFTS of 24 Dec 2026 that no native speaker has read; they are listed in docs/NATIVE-READER-LIST.md. Raag names come from the Kirtan library's list of the 31 raags and source names from Search. A Shabad's own lines, its roman and its translations are always as BaniDB gives them; the writer's name, the translators' names, a recording's title and a list's own name are not translated. The rules are checked by `src/pothi/translations.test.mjs`.
+
 ## Sources and respect
 
 - Gurbani, transliteration and translations come from BaniDB, the same source as the Reader (`src/pothi/api.ts`). English uses the Reader's order (BaniDB, then Dr. Sant Singh Khalsa, then Bhai Manmohan Singh); Punjabi is Prof. Sahib Singh, then Faridkot Teeka. Response shapes were checked against the live API on 2026-10-26 (notes at the top of `src/pothi/logic.ts`).
