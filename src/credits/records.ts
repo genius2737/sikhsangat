@@ -50,6 +50,10 @@ export const KHANDA_CREDIT = 'Khanda, public domain (CC0), freesvg.org/sikh-embl
 // credit line is shown and the logo waits.
 export const BANIDB_CREDIT = 'Gurbani text and translations courtesy of BaniDB (banidb.com), shown as given.';
 
+// Maps, and the names, addresses and places of the Gurdwara finder and My Gurdwaras. OpenStreetMap asks for this credit
+// wherever its data is shown (openstreetmap.org/copyright).
+export const OSM_CREDIT = 'Maps and Gurdwara details © OpenStreetMap contributors, under the Open Database Licence (openstreetmap.org/copyright).';
+
 // Fonts bundled in assets/fonts, each under the SIL Open Font Licence 1.1. Fraunces, DM Sans and Noto Sans Gurmukhi
 // are named in the design brief but are not in the app yet; they are added here when their files are.
 export const FONTS: SourceRow[] = [

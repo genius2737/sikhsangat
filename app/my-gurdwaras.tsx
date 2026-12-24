@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { H, P, Row, radius, MIN_TOUCH, type, typo, useTheme } from '@/ui';
+import { router } from 'expo-router';
+import { Button, H, P, Row, radius, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { Icon } from '@/art/Icon';
 import { StateNote } from '@/page/parts';
@@ -10,6 +11,7 @@ import { useChrome, useChromeLang, dateLocale } from '@/chrome/useChrome';
 import { Mine, asPlace, followedList, visitText, visitedList } from '@/gurdwaras/mine';
 import { useMyGurdwaras } from '@/gurdwaras/mineHooks';
 import { openMap, sharePlace } from '@/gurdwaras/hooks';
+import { OsmCredit } from '@/gurdwaras/PlaceCard';
 
 // My Gurdwaras (feat_gurdwara_follow): the places followed and the places visited, with the visit date. Kept on this
 // phone only, so it opens and works with no connection (the map link is the one thing that needs it).
@@ -19,7 +21,7 @@ function Btn({ icon, label, a11y, onPress }: { icon: React.ComponentProps<typeof
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', gap: 6 }, pressed && { opacity: 0.7 }]}>
       <Icon name={icon} size={18} color={t.icon} />
-      <Text style={[type.label, { color: t.ink }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -41,7 +43,7 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
           <Text selectable style={[type.body, { color: t.sub, flex: 1 }]}>{m.address}</Text>
         </View>
       ) : null}
-      {visit ? <Text style={[type.body, { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}
+      {visit ? <Text style={[typo('body', visit), { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}
       <Row style={{ flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         <Btn icon="map-outline" label={ct('Map')} a11y={ct('{name} on the map, inside the app', { name: m.name })} onPress={() => openMap(p)} />
         <Btn icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name: m.name })} onPress={() => sharePlace(p)} />
@@ -59,7 +61,9 @@ export default function MyGurdwaras() {
   const { on } = useContent();
   const { list, ready } = useMyGurdwaras();
   const followed = followedList(list), visited = visitedList(list);
-  const head = (text: string, n: number) => <Text accessibilityRole="header" style={[type.label, { color: t.sub, marginTop: 16, marginBottom: 2 }]}>{`${text} (${n})`}</Text>;
+  // The way to add one (critique M53): the Gurdwara finder, while it is switched on.
+  const find = on('gurdwaras') ? <Button title={ct('Find a Gurdwara')} icon="location" onPress={() => router.push('/gurdwaras')} /> : null;
+  const head = (text: string, n: number) => <Text accessibilityRole="header" style={[typo('label', text), { color: t.sub, marginTop: 16, marginBottom: 2 }]}>{`${text} (${n})`}</Text>;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
       <H>{ct('My Gurdwaras')}</H>
@@ -67,13 +71,15 @@ export default function MyGurdwaras() {
       {!on('gurdwara_follow') ? (
         <StateNote art={EmptySearch} body={ct('My Gurdwaras is not switched on.')}><HomeButton /></StateNote>
       ) : !ready ? null : !list.length ? (
-        <StateNote art={EmptySearch} body={ct('Nothing here yet. In Gurdwaras near you, tap Follow or Mark visited on a Gurdwara.')} />
+        <StateNote art={EmptySearch} body={ct('Nothing here yet. In Gurdwaras near you, tap Follow or Mark visited on a Gurdwara.')}>{find}</StateNote>
       ) : (
         <>
           {head(ct('Following'), followed.length)}
           {followed.length ? followed.map((m) => <Item key={m.id} m={m} kind="followed" />) : <P muted>{ct('You are not following any Gurdwara yet.')}</P>}
           {head(ct('Visited'), visited.length)}
           {visited.length ? visited.map((m) => <Item key={m.id} m={m} kind="visited" />) : <P muted>{ct('You have not marked any Gurdwara as visited yet.')}</P>}
+          <View style={{ marginTop: 20 }}>{find}</View>
+          <OsmCredit />
         </>
       )}
     </ScrollView>

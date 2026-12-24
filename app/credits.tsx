@@ -1,9 +1,9 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { column, ListGroup, ListItem, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { column, ListGroup, ListItem, MIN_TOUCH, P, raised, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { audioShown, BANIDB_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
+import { audioShown, BANIDB_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
@@ -13,21 +13,24 @@ import { useChrome } from '@/chrome/useChrome';
 // their licences. Each list comes from src/credits/records.ts; a list with no rows is hidden, never shown as a dummy.
 function LinkRow({ row, label }: { row: SourceRow; label: string }) {
   const t = useTheme();
+  const ct = useChrome();
+  const by = ct('By {name}', { name: row.by });
+  const licence = `${ct('Licence: {name}.', { name: row.licence })}${row.checked ? ' ' + ct('Checked {date}.', { date: row.checked }) : ''}`;
   return (
     <View style={[raised(t), { padding: 16, marginBottom: 12 }]}>
       <Text style={[type.heading, { color: t.ink }]}>{row.title}</Text>
-      <Text style={[type.body, { color: t.sub }]}>By {row.by}</Text>
-      <Text style={[type.body, { color: t.sub }]}>{`Licence: ${row.licence}.${row.checked ? ' Checked ' + row.checked + '.' : ''}`}</Text>
+      <Text style={[typo('body', by), { color: t.sub }]}>{by}</Text>
+      <Text style={[typo('body', licence), { color: t.sub }]}>{licence}</Text>
       {row.note ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{row.note}</Text> : null}
       {/* On the website, a source page it cannot show gets no link; the credit itself stays (owner, 20 Dec 2026). */}
       {isDeadHere(row.link) ? null : (
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`${label} for ${row.title}`}
+        accessibilityLabel={`${label}: ${row.title}`}
         onPress={() => openLink(row.link)}
         style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
       >
-        <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>{label}</Text>
+        <Text style={[typo('label', label), { color: t.ink, textDecorationLine: 'underline' }]}>{label}</Text>
       </Pressable>
       )}
     </View>
@@ -40,21 +43,23 @@ export default function Credits() {
   const photos = photosShown().map((r) => ({ id: r.id, title: r.title, by: r.author, licence: r.licence, link: r.source, checked: r.checked, note: r.note }));
   const fonts = fontsShown();
   const audio = audioShown();
-  if (!on('credits_page')) return <Screen style={column}><Stack.Screen options={{ title: 'Credits' }} /><P muted>Credits are not switched on.</P><HomeButton /></Screen>;
+  if (!on('credits_page')) return <Screen style={column}><Stack.Screen options={{ title: ct('Credits') }} /><P muted>{ct('Credits are not switched on.')}</P><HomeButton /></Screen>;
   return (
     <Screen style={column}>
-      <Stack.Screen options={{ title: 'Credits' }} />
-      <SectionTitle title="Gurbani" />
-      <P muted>{BANIDB_CREDIT}</P>
-      {photos.length ? <SectionTitle title="Pictures" /> : null}
-      {photos.map((r) => <LinkRow key={r.id} row={r} label="Source and licence" />)}
-      <SectionTitle title="Drawings" />
+      <Stack.Screen options={{ title: ct('Credits') }} />
+      <SectionTitle title={ct('Gurbani')} />
+      <P muted>{ct(BANIDB_CREDIT)}</P>
+      <SectionTitle title={ct('Maps')} />
+      <P muted>{ct(OSM_CREDIT)}</P>
+      {photos.length ? <SectionTitle title={ct('Pictures')} /> : null}
+      {photos.map((r) => <LinkRow key={r.id} row={r} label={ct('Source and licence')} />)}
+      <SectionTitle title={ct('Drawings')} />
       <P muted>{KHANDA_CREDIT}</P>
-      <P muted>The Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi.</P>
-      {fonts.length ? <SectionTitle title="Fonts" /> : null}
-      {fonts.map((r) => <LinkRow key={r.id} row={r} label="Font page" />)}
-      {audio.length ? <SectionTitle title="Audio" /> : null}
-      {audio.map((r) => <LinkRow key={r.id} row={r} label="Source page" />)}
+      <P muted>{ct('The Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi.')}</P>
+      {fonts.length ? <SectionTitle title={ct('Fonts')} /> : null}
+      {fonts.map((r) => <LinkRow key={r.id} row={r} label={ct('Font page')} />)}
+      {audio.length ? <SectionTitle title={ct('Audio')} /> : null}
+      {audio.map((r) => <LinkRow key={r.id} row={r} label={ct('Source page')} />)}
       <SectionTitle title={ct('Privacy policy')} />
       <ListGroup><ListItem icon="lock-closed" label={ct('Privacy policy')} detail={ct('What stays on your device, and what is sent')} href="/privacy" /></ListGroup>
     </Screen>

@@ -240,6 +240,21 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'This page could not be found. It may have moved, or the address may have a typing mistake.': { pa: 'ਇਹ ਪੰਨਾ ਨਹੀਂ ਮਿਲਿਆ। ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਕਿਤੇ ਹੋਰ ਚਲਾ ਗਿਆ ਹੋਵੇ, ਜਾਂ ਪਤਾ ਲਿਖਣ ਵਿੱਚ ਗ਼ਲਤੀ ਹੋਵੇ।', hi: 'यह पन्ना नहीं मिला। हो सकता है यह कहीं और चला गया हो, या पता लिखने में ग़लती हो।' },
     },
   },
+  {
+    where: 'src/Reader.tsx (every bani, Hukamnama and shabad: labels beside the text, never the text), app/hukamnama.tsx, src/pageaudio/Recordings.tsx',
+    text: {
+      'Go to a section': { pa: 'ਕਿਸੇ ਹਿੱਸੇ ਤੇ ਜਾਓ', hi: 'किसी हिस्से पर जाएँ' },
+      'Go back': { pa: 'ਪਿੱਛੇ ਜਾਓ', hi: 'पीछे जाएँ' },
+      'No text returned.': { pa: 'ਕੋਈ ਪਾਠ ਨਹੀਂ ਮਿਲਿਆ।', hi: 'कोई पाठ नहीं मिला।' },
+      'Saved Hukamnama': { pa: 'ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ', hi: 'सहेजा हुआ हुकमनामा' },
+      'Saved Hukamnama: BaniDB’s text for the date you saved.': { pa: 'ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ: ਤੁਹਾਡੀ ਸੰਭਾਲੀ ਤਾਰੀਖ਼ ਲਈ BaniDB ਦਾ ਪਾਠ।', hi: 'सहेजा हुआ हुकमनामा: आपकी सहेजी तारीख़ के लिए BaniDB का पाठ।' },
+      'Search this page': { pa: 'ਇਸ ਪੰਨੇ ਵਿੱਚ ਖੋਜੋ', hi: 'इस पन्ने में खोजें' },
+    },
+  },
+  {
+    where: 'app/my-gurdwaras.tsx (My Gurdwaras)',
+    text: { 'Find a Gurdwara': { pa: 'ਗੁਰਦੁਆਰਾ ਲੱਭੋ', hi: 'गुरुद्वारा खोजें' } },
+  },
 ];
 
 export const SHELL_TEXT: DraftGroup['text'] = Object.assign({}, ...SHELL_GROUPS.map((g) => g.text));
