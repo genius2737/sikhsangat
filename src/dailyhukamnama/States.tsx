@@ -3,9 +3,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
-import { Button, radius, type, useTheme } from '@/ui';
+import { Button, radius, type, typo, useTheme } from '@/ui';
 import { tr, type Lang } from './logic';
 import { permissionHelp } from '@/notifications';
+import { chromeText } from '@/words/words';
 
 export function HukamLoading({ lang }: { lang: Lang }) {
   const t = useTheme();
@@ -15,7 +16,7 @@ export function HukamLoading({ lang }: { lang: Lang }) {
       <View style={{ height: 120, borderRadius: radius.card, backgroundColor: t.track }} />
       <View style={{ backgroundColor: t.card, borderRadius: radius.card, padding: 16, gap: 10 }}>{bar('60%', 18)}{bar('40%')}</View>
       {bar('100%')}{bar('92%')}{bar('70%')}{bar('96%')}
-      <Text style={[type.body, { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{tr('bringing', lang)}</Text>
+      <Text style={[typo('body', tr('bringing', lang)), { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{tr('bringing', lang)}</Text>
     </View>
   );
 }
@@ -42,11 +43,11 @@ export function HukamNotYet({ lang, time, onYesterday, onRemind, reminded }: { l
   return (
     <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 14, paddingVertical: 24 }}>
       <Sunrise />
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center' }]}>{tr('title', lang)}</Text>
-      <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{tr('notYet', lang)}</Text>
+      <Text accessibilityRole="header" style={[typo('title', tr('title', lang)), { color: t.ink, textAlign: 'center' }]}>{tr('title', lang)}</Text>
+      <Text style={[typo('body', tr('notYet', lang)), { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{tr('notYet', lang)}</Text>
       <Button title={tr('yesterday', lang)} tone="accent" onPress={onYesterday} />
-      {reminded ? <Text style={[type.label, { color: t.ink }]} accessibilityLiveRegion="polite">{tr('remindOn', lang, { time })}</Text> : <Button title={tr('remind', lang, { time })} tone="ghost" onPress={onRemind} />}
-      {reminded === false ? <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]} accessibilityLiveRegion="polite">{permissionHelp()}</Text> : null}
+      {reminded ? <Text style={[typo('label', tr('remindOn', lang, { time })), { color: t.ink }]} accessibilityLiveRegion="polite">{tr('remindOn', lang, { time })}</Text> : <Button title={tr('remind', lang, { time })} tone="ghost" onPress={onRemind} />}
+      {reminded === false ? <Text style={[typo('body', chromeText(lang, permissionHelp())), { color: t.sub, textAlign: 'center', maxWidth: 360 }]} accessibilityLiveRegion="polite">{chromeText(lang, permissionHelp())}</Text> : null}
     </View>
   );
 }

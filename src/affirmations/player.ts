@@ -10,6 +10,7 @@ import { AppState } from 'react-native';
 import * as Speech from 'expo-speech';
 import { useAudioPlayer } from 'expo-audio';
 import { useListen } from '@/listen/PlayerProvider';
+import { lockScreenTaken } from '@/listen/trackButtonsNative';
 import { flashAllowed, locate, mix, sleepDue, voiceFor, voiceIn, type Line, type Prefs } from './logic';
 import { noiseBedUri } from './noise';
 
@@ -150,6 +151,7 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
       if (loadedUrl.current !== bgUrl) {
         bg.replace({ uri: bgUrl, name: bgTitle });
         loadedUrl.current = bgUrl;
+        lockScreenTaken(); // kirtan's Next and Previous leave the lock screen
         bg.setActiveForLockScreen(true, { title: 'Positive affirmations', artist: bgTitle, albumTitle: 'Sangat Saathi' });
       }
       bg.loop = true;

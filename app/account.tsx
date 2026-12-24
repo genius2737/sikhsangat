@@ -15,7 +15,7 @@ import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
 import { PA } from '@/accounts/strings';
 import { useAccountWords } from '@/accounts/useAccountWords';
-import { whenIn, type AccountWords } from '@/accounts/translated';
+import { whenIn, type AccountWords } from '@/accounts/useAccountWords';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import type { Summary } from '../backend/progress.js';
 
@@ -286,7 +286,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
         {live ? <Button title={S.newAccount} icon="person-add-outline" onPress={() => go('signup')} style={{ marginTop: 8 }} /> : <Card><P>{S.notOn}</P></Card>}
         <Button title={S.haveAccount} tone="ghost" icon="log-in-outline" onPress={() => go('signin')} style={{ marginTop: 10 }} />
         {socialButtons}
-        <PolicyLink />
+        <View style={{ marginTop: 16 }}><PolicyLink /></View>
       </>
     );
   }

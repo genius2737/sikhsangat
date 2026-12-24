@@ -1,6 +1,9 @@
 // Pure date logic for the Sikh occasions calendar. No React, so it can be tested with plain Node.
 // Dates are "MM-DD" (every year) or "YYYY-MM-DD" (that year only), always in the phone's local time.
 import { AA_GRAPHIC, showOn } from '../theme.ts';
+import { chromeText } from '../words/words.ts';
+import { localDate, writtenDate } from '../chrome/dates.ts';
+import { MONTHS, MONTHS_HINDI } from '../review/logic.ts';
 
 // Same list and order as EVENT_CATEGORIES in backend/server.js.
 export const CATEGORIES = ['Gurpurab', 'Historical', 'Shaheedi', 'Bhagat', 'Sangrand', 'Puranmashi', 'Masya', 'Panchami', 'Other'] as const;
@@ -230,25 +233,34 @@ export function reminderText(e: CalEvent, lang = 'en', w?: { tomorrow: string; b
 // Dates follow the app language: Punjabi and Hindi month and day names, and the phone's own way of writing dates in English.
 const locale = (lang: string) => (lang === 'en' ? undefined : `${lang}-IN`);
 export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'long' }, lang = 'en') =>
-  d.toLocaleDateString(locale(lang), opts);
+  localDate(d, locale(lang), opts as Parameters<typeof localDate>[2]);
 
 export const monthTitle = (year: number, month: number, lang = 'en') =>
-  new Date(year, month - 1, 1).toLocaleDateString(locale(lang), { month: 'long', year: 'numeric' });
+  localDate(new Date(year, month - 1, 1), locale(lang), { month: 'long', year: 'numeric' });
 
-// The name an event is shown by: in Punjabi its own Gurmukhi title, where the list has one. Nothing is translated here.
-export const eventTitle = (e: Pick<CalEvent, 'title' | 'gurmukhi'>, lang = 'en') => (lang === 'pa' && e.gurmukhi ? e.gurmukhi : e.title);
+// The name an event is shown by: in Punjabi its own Gurmukhi title, where the list has one. In Hindi the list has none: the
+// drafts of src/chrome/pageStrings.ts ("src/data/seed/events.json"), with the month's Hindi name in its place. A title of
+// the owner's own that has no draft stays as it was written.
+const OF_MONTH = new RegExp(`^(Puranmashi|Masya|Panchami|Sangrand) of (Adhik )?(${MONTHS.join('|')}) \\((lunar month|Nanakshahi)\\)$`);
+export const eventTitle = (e: Pick<CalEvent, 'title' | 'gurmukhi'>, lang = 'en'): string => {
+  if (lang === 'pa' && e.gurmukhi) return e.gurmukhi;
+  if (lang !== 'hi') return e.title;
+  const m = OF_MONTH.exec(e.title);
+  if (!m) return chromeText('hi', e.title);
+  return chromeText('hi', `${m[1]} of {month} (${m[4]})`, { month: (m[2] ? 'अधिक ' : '') + MONTHS_HINDI[(MONTHS as readonly string[]).indexOf(m[3])] });
+};
 
 export const repeatLabel = (e: CalEvent, tr: Tr = plain) => (e.year === null ? tr('Every year') : tr('{year} only', { year: e.year }));
 
 // Which calendar set an event's day, read from the "Date rule" the generator wrote in its note, with the other calendar's
 // day where the note gives one. A row without a rule (the owner's own) says so rather than guessing.
-export function calendarOf(note: string, tr: Tr = plain): string {
+export function calendarOf(note: string, tr: Tr = plain, lang = 'en'): string {
   const rule = /Date rule: ([^\n]*)/.exec(note)?.[1] ?? '';
   const main = /Nanakshahi/.test(rule) ? 'Nanakshahi (2003)'
     : /Bikrami solar/.test(rule) ? 'Bikrami solar calendar'
       : /historical date/i.test(rule) ? 'Historical date (common calendar)'
         : /tithi|sun and moon/.test(rule) ? 'Bikrami lunar calendar'
           : 'Calendar not stated';
-  const other = /Other date: (?:\w{3}, )?(\d{1,2} \w{3} \d{4}) in the SGPC jantri/.exec(note)?.[1];
-  return other ? tr('{main}. Bikrami (SGPC): {date}', { main: tr(main), date: other }) : tr(main);
+  const other = /Other date: (?:\w{3}, )?(\d{1,2} \w{3,4} \d{4}) in the SGPC jantri/.exec(note)?.[1];
+  return other ? tr('{main}. Bikrami (SGPC): {date}', { main: tr(main), date: writtenDate(other, lang) }) : tr(main);
 }

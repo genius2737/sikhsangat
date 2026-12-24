@@ -70,6 +70,8 @@ const feedback = require('./feedback');
 const kirat = require('./kirat');
 const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
+const radioCheck = require('./radiocheck');
+const libraryHealth = require('./libraryhealth');
 const paathaudio = require('./paathaudio');
 const gurmukhiSound = require('./gurmukhisound');
 const baniaudio = require('./baniaudio');
@@ -199,6 +201,9 @@ const PIECE_REQUIRED = { key: 'required', label: 'Needed to finish the lesson?',
   hint: 'Lesson pieces must all be played through to finish the lesson. Extra practice is optional. Within a lesson, pieces show in the order of this list.' };
 const PIECE_TEMPO = { key: 'tempo', label: 'Tempo (beats per minute, 30 to 200)', type: 'text', required: true, check: harmonium.checkTempo };
 const PIECE_LICENCE = { key: 'licence', label: 'Licence: who wrote it and on what terms', type: 'text', required: true, hint: HARMONIUM_LICENCE_HINT };
+// The owner's own Punjabi and Hindi for a harmonium row, all optional: titlePa, titleHi ... An empty box shows the app's draft.
+const OWN_WORDS_HINT = 'Optional. Leave it empty to show the app\'s own draft where there is one, or else the English. If you change the English above, change this too.';
+const ownWords = (keys) => [['Pa', 'Punjabi (Gurmukhi)'], ['Hi', 'Hindi']].flatMap(([l, name]) => keys.map(([key, label, type]) => ({ key: key + l, label: `${label} in ${name}`, type, hint: OWN_WORDS_HINT })));
 // Field definitions drive both validation and the admin form.
 const SCHEMA = {
   sakhis: { label: 'Sakhis', fields: [
@@ -346,12 +351,14 @@ const SCHEMA = {
     { key: 'glossary', label: 'Word meanings shown on tap (one per line: ਸ਼ਬਦ = meaning)', type: 'textarea', check: checkGlossary },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   // Learn Harmonium (feat_harmonium).
+  // The Pa and Hi boxes are optional: the owner's own words, shown before the app's draft (src/harmonium/lessonText.ts).
   harmonium_lessons: { label: 'Harmonium: lessons', unique: 'code', fields: [
     { key: 'code', label: 'Lesson (H1 to H10; each once)', type: 'select', options: LESSON_CODES, required: true },
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'goal', label: 'Goal (one line)', type: 'text', required: true },
     { key: 'body', label: 'Teaching text (blank line = new paragraph)', type: 'textarea', required: true },
     { key: 'tools', label: 'Tools shown in the lesson (comma separated, optional)', type: 'text', check: harmonium.checkTools, hint: `Any of: ${harmonium.TOOLS.join(', ')}.` },
+    ...ownWords([['title', 'Title', 'text'], ['goal', 'Goal', 'text'], ['body', 'Teaching text (blank line = new paragraph)', 'textarea']]),
     PIECE_LICENCE ] },
   harmonium_exercises: { label: 'Harmonium: exercises', notice: RIGHTS_NOTICE, fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
@@ -361,6 +368,7 @@ const SCHEMA = {
     PIECE_TEMPO,
     { key: 'taal', label: 'Taal for the clap guide (free = none)', type: 'select', options: ['free', 'dadra', 'rupak', 'keherva', 'teentaal'], check: harmonium.checkTaal },
     { key: 'about', label: 'Short tip shown with it', type: 'text' },
+    ...ownWords([['title', 'Title', 'text'], ['about', 'Short tip', 'text']]),
     PIECE_LICENCE ] },
   harmonium_melodies: { label: 'Harmonium: melodies', notice: RIGHTS_NOTICE, fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
@@ -370,6 +378,7 @@ const SCHEMA = {
     { key: 'taal', label: 'Taal (free = none)', type: 'select', options: ['free', 'dadra', 'rupak', 'keherva', 'teentaal'], check: harmonium.checkTaal },
     PIECE_TEMPO,
     { key: 'rights', label: 'Whose tune is this?', type: 'select', options: ['original: written for this app', 'my own composition', 'licensed to me (see licence)'], required: true, hint: RIGHTS_NOTICE },
+    ...ownWords([['title', 'Title', 'text'], ['about', 'Short description', 'text']]),
     PIECE_LICENCE ] },
   // Vyakhya (feat_vyakhya): katha links by bani or Ang range, and the sources they come from. Links only, with credit.
   vyakhya: { label: 'Vyakhya: katha links', notice: vyakhya.VYAKHYA_NOTICE, check: vyakhya.checkVyakhya,
@@ -458,7 +467,7 @@ const isLinkList = (c) => typeof c === 'string' && Object.prototype.hasOwnProper
 function save(c, rows) {
   let before = null; try { before = load(c); } catch { /* the file was damaged: nothing to go back to */ }
   writeAtomic(file(c), JSON.stringify(rows, null, 2));
-  if (before) changes.note(`list:${c}`, before, rows);
+  if (before) changes.note(`list:${c}`, before, rows); else changes.final(`${SCHEMA[c].label} could not be read before this change, so there is no Undo.`);
   bumpVersion();
 }
 function bumpVersion() { writeVersion(DATA_DIR); }
@@ -1265,7 +1274,7 @@ function sendFont(req, res, name) {
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
-const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminwords.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
+const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'adminwords.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
 // Put together once and again only when one of its files changes; cut at each <script>, where the nonce goes.
 let adminPage = { state: '', pieces: [] };
 function adminPieces() {
@@ -1286,6 +1295,8 @@ function buildAdmin() {
     .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
     .replace('/* adminstructure.js */', () => ['adminstructure.js', 'admintreemore.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n'))
     .replace('/* adminpeople.js */', () => fs.readFileSync(path.join(__dirname, 'adminpeople.js'), 'utf8'))
+    // The hourly station check, and broken and missing Library recordings (backend/radiocheck.js, backend/libraryhealth.js).
+    .replace('/* adminhealth.js */', () => fs.readFileSync(path.join(__dirname, 'adminhealth.js'), 'utf8'))
     .replace('/* adminwords.js */', () => fs.readFileSync(path.join(__dirname, 'adminwords.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
@@ -1567,7 +1578,7 @@ function karaokeGrades() {
 // Save my progress online (backend/accounts.js): optional accounts that carry learning progress to a new phone.
 const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
 // Points, streak and leaderboard (backend/pointsapi.js, feat_points): worked out here from events, never from a number the app sends.
-const pointsApi = pointsApiMod.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, who: accountsApi.who, clientIp });
+const pointsApi = pointsApiMod.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, who: accountsApi.who, clientIp, changes });
 accountsApi.hooks.exportData = pointsApi.exportFor;
 accountsApi.hooks.onDelete = pointsApi.deleteFor;
 
@@ -1577,13 +1588,13 @@ const tvPage = tvGate.create({ dir: process.env.TV_WEB_DIR || path.join(__dirnam
 const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: process.env.TV_KEEP_MS });
 
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
-const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
 
 // Kirat (backend/kirat.js): posts for work and livelihood, kept in DATA_DIR/kirat.json. Hidden until approved in the dashboard.
-const kiratApi = kirat.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+const kiratApi = kirat.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
 
 // Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
-const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
+const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, changes });
 
 // Gurmukhi sound (backend/gurmukhisound.js, feat_gurmukhi_sound): the owner's own recordings of letters and words, approved ones only.
 const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
@@ -1619,7 +1630,22 @@ function playedRow(list, id) {
   if (list === 'links') for (const n of officialLinks.NAMES) { const r = load(n).find((x) => String(x.id) === id); if (r) return r; }
   return null;
 }
-const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, sendCached, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
+// The hourly station check (backend/radiocheck.js): a station that gives a clear no three times in a row is left out of the
+// app until it answers. The owner's list is never written. RADIO_CHECK=off stops the timer (Check now still works).
+const radioCheckApi = radioCheck.create({ dataDir: DATA_DIR, rows: () => load('radio'), isShown: listen.isShown, isOn: () => { const c = loadConfig(); return c.feat_radio === 'on' || c.feat_listen === 'on'; }, send, body });
+if (process.env.RADIO_CHECK !== 'off') radioCheckApi.start();
+const listenFailApi = listenfail.routes({ hiddenStations: radioCheckApi.hiddenIds, dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, sendCached, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
+// Broken and missing Library recordings (backend/libraryhealth.js): one link is checked every 20 seconds, headers only.
+// LIBRARY_CHECK=off stops the timer (Check again still works).
+let healthTracks = { key: '', list: null };
+const libraryHealthApi = libraryHealth.create({
+  dataDir: DATA_DIR, send, body, reports: () => listenFailApi.counts().library,
+  isOn: () => { const c = loadConfig(); return c.feat_library !== 'off' || c.feat_kirtan_library === 'on'; },
+  tracks: () => { const index = library(); if (healthTracks.key !== lib.key) healthTracks = { key: lib.key, list: index ? index.everyTrack().map((t) => ({ id: t.id, url: t.url, title: t.title, artist: t.artist, shown: t.shown })) : null }; return healthTracks.list; },
+  copies: () => { const c = loadConfig(), l = localIndex(); return { state: c.feat_kirtan_local !== 'on' || c.feat_kirtan_library !== 'on' ? 'off' : l.at ? 'on' : 'none', key: l.at, items: l.index.items.map((x) => ({ id: x.id, title: x.title, artist: x.ragi, file: x.file, disk: kirtanLocal.fileOf(l.index.root, x.file) })) }; },
+  own: () => { const i = loadConfig().feat_local_library === 'on' ? privateLibrary() : null; return { state: !i ? 'off' : i.items.length ? 'on' : 'none', key: privateLibCache.at, items: i ? i.items.map((x) => ({ id: x.id, title: x.title, artist: x.ragi, disk: kirtanLocal.fileOf(i.root, x.file) })) : [] }; },
+});
+if (process.env.LIBRARY_CHECK !== 'off') libraryHealthApi.start();
 const PLAY_LISTS = { radio: 'Radio stations', kirtan: 'Kirtan library', library: 'Library (SikhLive)', sehaj: 'Sehaj Paath', hukamnama: 'Daily Hukamnama and Katha', amritvela: 'Amritvela (local files)', vyakhya: 'Vyakhya', links: 'Katha, videos and other links' };
 // The dashboard's first page (M58): what fails to play in every list, recordings that are not on the server at all, and
 // what waits for somebody.
@@ -1630,7 +1656,7 @@ function overview() {
   return {
     plays: listenfail.summary(listenFailApi.counts(), (l, id) => safe(() => { const r = playedRow(l, id); return r && (r.title || r.name); }, '')).map((x) => ({ ...x, label: PLAY_LISTS[x.list], on: listenfail.isOn(x.list, config), ...(missing[x.list] || { of: 0, gone: 0 }) })),
     waiting: { review: safe(() => review.queue((c) => load(c), config, load('videos_links')).waiting, 0), kirat: kiratApi.counts().pending, reported: kiratApi.counts().reported, feedback: feedbackApi.counts().new },
-    changes: changes.page({ limit: 5 }).items,
+    changes: changes.page({ limit: 5, stop: newsApi.wentOut }).items,
   };
 }
 
@@ -1654,7 +1680,7 @@ const askApi = ask.routes({
 
 // News (backend/news.js, feat_news and feat_news_alerts): reads the papers' feeds every 30 minutes while feat_news is on,
 // and sends a rare alert (with its own guardrails) while feat_news_alerts is on.
-const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
 // Calendar reminders by Web Push (feat_reminders_fix): checked every 30 seconds while the switch is on.
 const remindPush = require('./remindpush').create(DATA_DIR);
 if (!process.env.REMIND_PUSH_NO_TICK) remindPush.start(() => loadConfig().feat_reminders_fix === 'on');
@@ -1734,8 +1760,10 @@ function writeDownWhenDone(req, res, parts, by) {
       try {
         const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue');
         if (!nothing) {
-          const x = changes.add({ by, what: res.logAs || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes });
-          res.setHeader('X-Change', x.id); if (x.undo) res.setHeader('X-Undo', '1');
+          const said = changes.said(), area = res.logArea || changelog.areaFor(parts), ownArea = ['points', 'kirat', 'news', 'feedback', 'onboarding', 'import', 'paste'].includes(area);
+          const x = changes.add({ by, what: res.logAs || said.what || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes,
+            area, item: res.logItem || said.item || changelog.itemFor(parts), final: said.final || (ownArea && !steps.length ? changelog.NOTHING : ''), warn: said.warn });
+          res.setHeader('X-Change', x.id); if (changes.canUndo(x)) res.setHeader('X-Undo', '1');
         }
       } catch (e) { console.error('The change log could not be written:', e.message); }
     }
@@ -1743,16 +1771,21 @@ function writeDownWhenDone(req, res, parts, by) {
   };
 }
 // Every document Undo can put back: how it is read now, and how it is saved (with every check and version it needs).
+// Points, Kirat, news, feedback and the welcome texts look after their own (undoDoc in each file). Besides read and save
+// such a document may have refuse(steps): why not, asked first; trim(steps): the steps that still matter; and
+// check(v, steps): why the result does not fit any more.
 function undoDoc(doc) {
+  const own = { points: pointsApi, kirat: kiratApi, news: newsApi, feedback: feedbackApi, onboarding: onboardingApi }[doc.split(':')[0]];
+  if (own) return own.undoDoc(doc);
   if (doc.startsWith('list:') && isCollection(doc.slice(5))) { const c = doc.slice(5); return { read: () => load(c), save: (v) => save(c, v) }; }
   return { config: { read: loadConfig, save: saveConfig }, hidden: { read: hiddenRows, save: saveHiddenRows }, titles: { read: titleMap, save: saveTitleMap }, credits: { read: libraryCredits, save: saveLibraryCredits }, owned: { read: ownedAudio, save: saveOwnedAudio },
     library: { read: librarySettings, save: (v) => { changes.note('library', librarySettings(), v); writeAtomic(libSettingsFile, JSON.stringify(v, null, 2)); } } }[doc] || null;
 }
-// GET /api/admin/changes?q=&who=&offset=&limit=     POST /api/admin/changes/undo { id }
+// GET /api/admin/changes?q=&who=&area=&item=&offset=&limit=     POST /api/admin/changes/undo { id }
 function changesRoute(req, res, parts, url, by) {
   if (req.method === 'GET' && !parts[3]) {
     const n = (k, d, max) => { const v = Number(url.searchParams.get(k)); return Number.isInteger(v) && v >= 0 ? Math.min(v, max) : d; };
-    const p = changes.page({ q: (url.searchParams.get('q') || '').slice(0, 100), who: (url.searchParams.get('who') || '').slice(0, 40), offset: n('offset', 0, 1e6), limit: n('limit', 50, 200) || 50 });
+    const p = changes.page({ q: (url.searchParams.get('q') || '').slice(0, 100), who: (url.searchParams.get('who') || '').slice(0, 40), area: (url.searchParams.get('area') || '').slice(0, 40), item: (url.searchParams.get('item') || '').slice(0, 60), stop: newsApi.wentOut, offset: n('offset', 0, 1e6), limit: n('limit', 50, 200) || 50 });
     return send(res, 200, p, { 'Cache-Control': 'no-store' });
   }
   if (req.method !== 'POST' || parts[3] !== 'undo' || parts[4]) return send(res, 404, { error: 'not found' });
@@ -1761,12 +1794,15 @@ function changesRoute(req, res, parts, url, by) {
     if (!x) return send(res, 404, { error: 'That change is not in the list any more.' });
     if (!by.owner && x.by.id !== by.id) return send(res, 403, { error: 'You can undo your own changes. The owner can undo any.' });
     if (x.undone) return send(res, 409, { error: 'That was undone already.' });
-    if (!x.undo) return send(res, 409, { error: 'This kind of change cannot be undone here.' });
+    if (!by.owner && helpersMod.OWNER_ONLY.has(x.area)) return send(res, 403, { error: 'Only the owner can do this.' });
+    if (!x.undo) return send(res, 409, { error: x.why });
     const next = [];
-    for (const { doc, steps } of [...x.undo].reverse()) {
-      const d = undoDoc(doc), earlier = next.find((y) => y.doc === doc), v = d && changelog.revert(earlier ? earlier.v : d.read(), steps);
+    for (const { doc, steps: all, extra } of [...x.undo].reverse()) {
+      const d = undoDoc(doc), steps = d && d.trim ? d.trim(all) : all, why = d && d.refuse && d.refuse(steps); if (why) return send(res, 409, { error: why });
+      const earlier = next.find((y) => y.doc === doc), v = d && changelog.revert(earlier ? earlier.v : d.read(), steps);
       if (!v) return send(res, 409, { error: 'It was changed again since, so nothing was undone. Please change it by hand.' });
-      if (earlier) earlier.v = v; else next.push({ doc, d, v });
+      const not = d.check && d.check(v, steps); if (not) return send(res, 409, { error: not });
+      if (earlier) Object.assign(earlier, { v, steps: [...earlier.steps, ...steps], extra: earlier.extra || extra }); else next.push({ doc, d, v, steps, extra });
     }
     // A row that comes back must still fit the list as it is now: somebody may have used its code again since.
     for (const { doc, d, v } of next) {
@@ -1775,8 +1811,8 @@ function changesRoute(req, res, parts, url, by) {
       if (k && twice(v) > twice(d.read())) return send(res, 409, { error: `Another item of this list uses the same "${SCHEMA[c].fields.find((f) => f.key === k).label}" now, so nothing was undone. Please change it by hand.` });
     }
     return changes.run({ by }, () => {
-      res.logAs = `Undid: ${x.what}`; res.undoes = x.id; writeDownWhenDone(req, res, parts, by);
-      for (const { d, v } of next) d.save(v);
+      res.logAs = `Undid: ${x.what}`; res.undoes = x.id; res.logArea = x.area; res.logItem = x.item; writeDownWhenDone(req, res, parts, by);
+      for (const { d, v, steps, extra } of next) d.save(v, steps, extra);
       return send(res, 200, { ok: true, what: x.what });
     });
   });
@@ -1836,6 +1872,8 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
       if (parts[2] === 'harmonium-shabads') return await shabadNotesApi.adminRoute(req, res, parts);
+      if (parts[2] === 'radio-check') return await radioCheckApi.adminRoute(req, res, parts);
+      if (parts[2] === 'library-health') return await libraryHealthApi.adminRoute(req, res, parts, url, by);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
@@ -2125,7 +2163,9 @@ async function adminRoute(req, res, parts, url, by) {
       }
       const i = rows.findIndex((r) => r.id === parts[3]);
       if (i < 0) return send(res, 404, { error: 'not found' });
-      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); rows[i] = row; save(c, rows); return send(res, 200, rows[i]); }
+      // The dashboard sends the row as it was opened (_was): a row somebody else saved since is not written over without a word.
+      if (req.method === 'PUT' && input && input._was && typeof input._was === 'object' && SCHEMA[c].fields.some((f) => String(rows[i][f.key] ?? '') !== String(input._was[f.key] ?? ''))) return send(res, 409, { error: 'Somebody else changed this item after this page was opened. Nothing was saved. Open the list again to see it as it is now.', now: rows[i] });
+      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); const was = rows[i]; rows[i] = row; save(c, rows); if (c === 'radio') radioCheckApi.ownerSaved(was, row); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
   return send(res, 404, { error: 'not found' });
 }

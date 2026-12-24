@@ -9,7 +9,7 @@ import { Credit, Opener, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
-import { trCredit, trDetail, trSpoken } from '@/listen/words';
+import { trCredit, trDetail, trSpoken } from '@/listen/say';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
@@ -20,7 +20,7 @@ import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { useRadioRows } from '@/listen/hooks';
-import { useUnavailable } from '@/listen/useUnavailable';
+import { useAnswering, useUnavailable } from '@/listen/useUnavailable';
 import { UNAVAILABLE_TEXT, isHidden } from '@/listen/unavailable';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
@@ -61,7 +61,8 @@ export default function Radio() {
   // Leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
   useFocusEffect(useCallback(() => () => setEmbedFor(null), []));
   const unavailable = useUnavailable();
-  const all = stationGroups(radioRows, AMRITVELA, on('amritvela'))
+  const answering = useAnswering(radioRows, embedFor?.id);
+  const all = stationGroups(answering, AMRITVELA, on('amritvela'))
     .map((g) => ({ ...g, rows: g.rows.filter((r) => r.id === embedFor?.id || !isHidden(unavailable('radio', r.id))) })).filter((g) => g.rows.length);
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
@@ -108,7 +109,7 @@ export default function Radio() {
       style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={2} style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
+        <Text style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
         {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[typo('small', detailText), { color: t.sub }]}>{detailText}</Text>
       </View>

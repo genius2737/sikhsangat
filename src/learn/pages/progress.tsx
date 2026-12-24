@@ -98,7 +98,7 @@ function Progress() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                 {keys.map((k) => {
                   const rec = state.items[k];
-                  const label = itemLabel(k, d);
+                  const label = say(itemLabel(k, d));
                   const sc = itemScore(rec);
                   return (
                     <View key={k} accessible accessibilityLabel={say(`${label}: ${rec?.m ? 'mastered' : `${Math.round(sc * 100)} percent`}`)}

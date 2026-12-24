@@ -1,11 +1,11 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, GText, P, type, useTheme } from '@/ui';
+import { Button, GText, P, typo, useTheme, column, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { ArchCrown } from '@/art';
 import { LETTERS } from '@/data/gurmukhi';
 import { SpeakRow, Tutor } from './SoundParts';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 import type { Sound } from './useSound';
 
 type Props = {
@@ -21,6 +21,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
   const t = useTheme();
   const ct = useChrome();
   const say = useSaid('learn');
+  const { meaning } = useLesson();
   const letter = index === null ? null : LETTERS[index];
   const known = letter ? learned.includes(letter.glyph) : false;
   const step = (d: number) => index !== null && onChange((index + d + LETTERS.length) % LETTERS.length);
@@ -28,7 +29,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
   return (
     <Modal visible={letter !== null} animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
       {letter ? (
-        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 16, paddingBottom: 48 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <P muted>{ct('Letter {n} of {total}', { n: index! + 1, total: LETTERS.length })}</P>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct('Close')} hitSlop={8} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
@@ -39,11 +40,11 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
           <View style={{ alignItems: 'center', marginVertical: 12 }}>
             <ArchCrown style={{ maxWidth: 220 }} />
             <GText size={130}>{letter.glyph}</GText>
-            <Text style={[type.display, { color: t.ink }]}>{letter.name}</Text>
+            <Text style={[typo('display', say(letter.name)), { color: t.ink }]}>{say(letter.name)}</Text>
             <P muted>{letter.roman}</P>
             <P style={{ marginTop: 8, textAlign: 'center' }}>{ct('Sound: {sound}', { sound: say(letter.sound) })}</P>
             {letter.note ? <P muted style={{ marginTop: 4, textAlign: 'center' }}>{say(letter.note)}</P> : null}
-            {sound?.enabled ? <View style={{ marginTop: 10 }}><SpeakRow sound={sound} text={letter.glyph} name={letter.name} center /></View> : null}
+            {sound?.enabled ? <View style={{ marginTop: 10 }}><SpeakRow sound={sound} text={letter.glyph} name={say(letter.name)} center /></View> : null}
           </View>
 
           {letter.examples.length ? (
@@ -54,7 +55,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
                   <GText size={28} style={{ minWidth: 96 }}>{e.word}</GText>
                   <View style={{ flex: 1 }}>
                     <P>{e.roman}</P>
-                    <P muted>{e.meaning}</P>
+                    <P muted>{meaning(e.meaning)}</P>
                     {sound?.enabled ? <SpeakRow sound={sound} text={e.word} name={e.roman} /> : null}
                   </View>
                 </View>

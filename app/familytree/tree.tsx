@@ -3,7 +3,7 @@ import { FlatList, PanResponder, Pressable, ScrollView, Text, View, useWindowDim
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
-import { IconName, MIN_TOUCH, radius, type } from '@/ui';
+import { IconName, MIN_TOUCH, radius, typo, column, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, SwitchRow, T, useRelationText } from '@/familytree/components';
 import { currentTree, useFamily, useLook, useWords, type Look } from '@/familytree/hooks';
@@ -103,7 +103,8 @@ function TreeView() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: tree.name }} />
-      <View style={{ paddingHorizontal: SIDE, paddingTop: 10, borderBottomWidth: look.border, borderBottomColor: look.line }}>
+      <View style={{ paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 8, borderBottomWidth: look.border, borderBottomColor: look.line }}>
+        <View style={[column, { alignSelf: 'flex-start' }]}>{/* over the tree, which starts at the left edge */}
         <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
         {!q.trim() ? (
           <>
@@ -129,10 +130,11 @@ function TreeView() {
             <Notice text={msg.text} bad={msg.bad} />
           </>
         ) : null}
+        </View>
       </View>
 
       {q.trim() ? (
-        <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[column, { padding: SIDE, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
           {results.length === 0 ? <T muted>{S.noMatch}</T> : results.map((pid) => {
             const p = tree.people[pid];
             const r = relText(rels.get(pid));
@@ -181,7 +183,7 @@ function Tool({ icon, label, onPress, look, disabled }: { icon: IconName; label:
         flexDirection: 'row', alignItems: 'center', gap: 6, opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
       })}>
       <Icon name={icon} size={look.fs(18)} color={t.icon} />
-      <Text style={[type.label, { color: t.ink, fontSize: look.fs(14) }]}>{label}</Text>
+      <Text style={[typo('label', label, look.fs(14)), { color: t.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -205,12 +207,12 @@ const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hidden
   const spacer = (k: number, key: string) => (k > 0 ? <View key={key} style={{ width: k * cw + (k - 1) * GAP }} /> : null);
   return (
     <View style={{ paddingHorizontal: SIDE, paddingTop: 10 }}>
-      {row.apart ? <Text style={[type.heading, { color: t.ink, fontSize: look.fs(16), marginTop: 10 }]}>{S.notLinked}</Text> : null}
-      <Text accessibilityRole="header" style={[type.overline, { color: look.sub, fontSize: look.fs(11), marginBottom: 6 }]}>{S.generation(row.gen + 1).toUpperCase()}</Text>
+      {row.apart ? <Text style={[typo('heading', S.notLinked, look.fs(16)), { color: t.ink, marginTop: 10 }]}>{S.notLinked}</Text> : null}
+      <Text accessibilityRole="header" style={[typo('overline', S.generation(row.gen + 1), look.fs(11)), { color: look.sub, marginBottom: 6 }]}>{S.generation(row.gen + 1).toUpperCase()}</Text>
       <View style={{ flexDirection: 'row', gap: GROUP_GAP, alignItems: 'flex-start', minHeight: skipped ? Math.round(150 * zoom * look.scale) + MIN_TOUCH : undefined }}>
         {row.groups.map((g, gi) => (
           <View key={g.key} style={{ borderWidth: 1, borderStyle: g.parents.length ? 'dashed' : 'solid', borderColor: g.parents.length ? look.line : 'transparent', borderRadius: radius.chip, padding: GROUP_PAD }}>
-            {g.parents.length ? <Text numberOfLines={1} style={[type.small, { color: look.sub, fontSize: look.fs(12) * zoom, marginBottom: 4, maxWidth: g.members.length * cardWidth(zoom, look.scale) }]}>{S.childrenOf(names(g.parents))}</Text> : null}
+            {g.parents.length ? <Text numberOfLines={1} style={[typo('small', S.childrenOf(names(g.parents)), look.fs(12) * zoom), { color: look.sub, marginBottom: 4, maxWidth: g.members.length * cardWidth(zoom, look.scale) }]}>{S.childrenOf(names(g.parents))}</Text> : null}
             <View style={{ flexDirection: 'row', gap: GAP }}>
               {spacer(slices[gi][0], 'before')}
               {g.members.slice(slices[gi][0], slices[gi][1]).map((m) => (

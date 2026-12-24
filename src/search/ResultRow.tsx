@@ -8,6 +8,7 @@ import { joinClosingMarks } from '@/reader/closing';
 import { formatDate } from '@/calendar/logic';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
 
+ResultRow.padsItself = true; // its own 16 px, and the gold wash of the first answer runs to the card's edges (src/ui.tsx ListGroup)
 export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
   const th = useTheme();
   const lines = useLines();
@@ -23,7 +24,7 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
   const body = (
     <>
       <View style={{ flex: 1 }}>
-        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={lines(2)}>{joinClosingMarks(title)}</Text>
+        <Text style={[typo('label', title, 16), { color: th.ink }]} numberOfLines={lines(2)}>{joinClosingMarks(title)}</Text>
         {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
         {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={lines(2)}>{detail}</Text> : null}

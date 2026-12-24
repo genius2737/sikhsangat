@@ -9,6 +9,8 @@ import { useContent } from '@/content';
 import { LearnRow, LHeading } from '@/learn/components';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
+import { useHarmSay } from '@/harmonium/useSay';
+import { useLesson } from '@/harmonium/useLesson';
 import { stepOpen } from '@/harmonium/logic';
 import { shabadPiece } from '@/harmonium/shabads';
 import { useShabads } from '@/harmonium/useShabads';
@@ -30,6 +32,8 @@ function DayPage() {
   const on = useContent().on('harm_course');
   const { x } = useFeel();
   const { ct, lang, enabled } = useCourseText();
+  const say = useHarmSay();
+  const L = useLesson();
   const { progress, ready, finish } = useHarmCourse();
   const { state } = useHarmonium();
   const data = useHarmoniumData();
@@ -45,13 +49,13 @@ function DayPage() {
   }, [day, shabads.lessons, data.pieces]);
 
   const title = <Stack.Screen options={{ title: day ? ct('Day {n}', { n: day.n }) : ct('30-day course') }} />;
-  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
-  if (!day) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('This day is not available.')}><HarmoniumButton /></StateNote></Screen>;
-  if (!ready) return <Screen wide>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
+  if (!on) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!day) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('This day is not available.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!ready) return <Screen>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
   const status = dayStatus(progress, day.n);
   if (status === 'locked') {
     return (
-      <Screen wide>
+      <Screen>
         {title}
         <StateNote art={LearnPhatti} body={`${ct('This day is not open yet. It opens when the day before is finished.')} ${ct('Opens when day {n} is finished', { n: day.n - 1 })}.`}><HarmoniumButton /></StateNote>
         <View style={{ marginTop: 16 }}><Button title={ct('Back to all days')} tone="ghost" onPress={() => router.replace('/harmonium/days')} /></View>
@@ -70,7 +74,7 @@ function DayPage() {
   const finishNow = () => { finish(day.n, can); router.replace('/harmonium/days'); };
 
   return (
-    <Screen wide>
+    <Screen>
       {title}
       <Body x={x} muted size={14}>{[phase ? pick(phase.title, lang, enabled) : '', day.checkpoint ? ct('Checkpoint') : '', status === 'done' ? ct('Done on {date}', { date: progress.done[day.n] }) : ct('Today')].filter(Boolean).join(' · ')}</Body>
       <Head x={x}>{pick(day.title, lang, enabled)}</Head>
@@ -101,7 +105,8 @@ function DayPage() {
             const ok = !!state.pieces[r.id]?.passed;
             const sp = r.from === 'shabad' ? shabadPiece(shabads.lessons, r.id) : null;
             const lesson = r.shabadId ? shabads.lessons.find((l) => l.id === r.shabadId) : undefined;
-            const name = sp ? sp.title : data.pieces.find((p) => p.id === r.id)?.title ?? r.id;
+            const piece = data.pieces.find((p) => p.id === r.id);
+            const name = sp ? say(sp.title) : piece ? L.title(piece) : r.id;
             const status2 = ok ? ct('Played through') : ct('Not played through yet');
             return (
               <View key={r.id}>

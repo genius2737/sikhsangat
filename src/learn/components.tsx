@@ -6,7 +6,7 @@ import { learnSpace, type Experience, type Prompt } from './logic';
 import { useLook } from './hooks';
 import { mayVoice } from './sacred';
 import { decorative, pressedState } from '@/a11y';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 
 export type BubbleState = 'idle' | 'chosen' | 'right' | 'tried' | 'faded' | 'hint';
 
@@ -50,7 +50,7 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
   const pressable = !disabled || (done && !!onPressDone);
   const status = state === 'right' ? ', ' + ct('correct') : state === 'tried' ? ', ' + ct('tried already') : state === 'chosen' ? ', ' + ct('selected') : state === 'faded' ? ', ' + ct('hidden by a hint') : '';
   return (
-    <Animated.View style={{ transform: [{ translateY: dy }, { scale: pop }], opacity: state === 'faded' ? 0.3 : 1 }}>
+    <Animated.View style={{ transform: [{ translateY: dy }, { scale: pop }], opacity: state === 'faded' ? 0.3 : 1, maxWidth: '100%' }}>
       <Pressable
         onPress={done ? onPressDone : onPress}
         disabled={!pressable}
@@ -71,7 +71,7 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
           opacity: pressed ? 0.85 : 1,
         })}
       >
-        <Text style={{ color: fg, fontSize, lineHeight: gurmukhi ? GURMUKHI_LINE(fontSize) : Math.round(fontSize * 1.3), fontFamily: gurmukhi ? fonts.gurmukhiBold : fonts.bold, textAlign: 'center' }}>{text}</Text>
+        <Text style={[gurmukhi ? { fontSize, lineHeight: GURMUKHI_LINE(fontSize), fontFamily: fonts.gurmukhiBold } : typo('bodyStrong', text, fontSize, Math.round(fontSize * 1.3)), { color: fg, textAlign: 'center' }]}>{text}</Text>
         {state === 'right' || state === 'tried' ? (
           <Icon name={state === 'right' ? 'checkmark-circle' : 'refresh-circle'} size={18 * x.textScale} color={state === 'right' ? t.ink : t.icon} style={{ position: 'absolute', top: -4, right: -4 }} />
         ) : null}
@@ -105,7 +105,8 @@ export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x:
   const { t } = look;
   const say = useSaid('learn');
   const sp = learnSpace(x);
-  const text = say(prompt.text), english = prompt.english ? say(prompt.english) : '';
+  const { clue } = useLesson();
+  const text = say(prompt.text), english = prompt.english ? clue(prompt.english) : '';
   return (
     <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: x.roomy ? 16 + sp.rowPad : 16, alignItems: 'center', gap: x.roomy ? 10 : 6, marginBottom: x.roomy ? 14 + sp.gap : 14 }}>
       {prompt.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 52 * x.textScale, lineHeight: GURMUKHI_LINE(52 * x.textScale), textAlign: 'center' }}>{prompt.gurmukhi}</Text> : null}

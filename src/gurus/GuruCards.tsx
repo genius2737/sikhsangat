@@ -5,7 +5,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Card, MIN_TOUCH, fonts, latinText, radius, raised, space, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import type { Guru } from './logic';
 import { LifeBar, TimelineStrip } from './Timeline';
@@ -58,19 +58,20 @@ function Key({ color, faint, label }: { color: string; faint?: boolean; label: s
 // `number(g)` is the Guru's own place (1 to 10), kept when the owner hides or reorders rows.
 export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Guru) => number }) {
   const t = useTheme();
+  const ct = useChrome();
   if (!gurus.length) return null;
   return (
     <View style={[raised(t), { overflow: 'hidden' }]}>
       {gurus.map((g, k) => {
         const n = number(g);
-        const line = listLine(g);
+        const line = listLine(g, ct);
         return (
-          <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={rowLabel(g, n)}
+          <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={rowLabel({ ...g, name: ct(g.name) }, n, ct)}
             onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}
             style={({ pressed }) => [styles.row, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line }, pressed && { backgroundColor: t.sand }]}>
             <GuruNumber n={n} />
             <View style={{ flex: 1 }}>
-              <Text style={[typo('heading', g.name), { color: t.ink }]}>{g.name}</Text>
+              <Text style={[typo('heading', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
               {line ? <Text style={[typo('small', line), { color: t.sub }]}>{line}</Text> : null}
               {g.essence ? <Text style={[typo('body', g.essence), { color: t.ink, marginTop: space.xs }]}>{g.essence}</Text> : null}
               <LifeBar guru={g} />
@@ -87,29 +88,31 @@ export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Gur
 // at a glance in cells that wrap two or three across (one across with large text).
 export function GuruHero({ guru, index }: { guru: Guru; index: number }) {
   const t = useTheme();
-  const { overline, years } = heroLines(guru, index);
-  const facts = glanceFacts(guru, index);
+  const ct = useChrome();
+  const { overline: english, years } = heroLines(guru, index);
+  const overline = english ? ct(english) : '';
+  const facts = glanceFacts(guru, index, ct, useChromeLang());
   return (
     <Card style={{ marginBottom: space.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         {index >= 0 ? <GuruNumber n={index + 1} size={48} strong /> : null}
         <View style={{ flex: 1 }}>
-          {overline ? <Text style={[type.overline, { color: t.sub }]}>{overline}</Text> : null}
+          {overline ? <Text style={[typo('overline', overline), { color: t.sub }]}>{overline}</Text> : null}
           {years ? <Text style={[typo('body', years), { color: t.sub }]}>{years}</Text> : null}
         </View>
       </View>
-      <Text accessibilityRole="header" style={[typo('display', guru.name), { color: t.ink, marginTop: space.md }]}>{guru.name}</Text>
+      <Text accessibilityRole="header" style={[typo('display', ct(guru.name)), { color: t.ink, marginTop: space.md }]}>{ct(guru.name)}</Text>
       {guru.essence ? (
         <Text style={[typo('heading', guru.essence), latinText(guru.essence) ? { fontFamily: fonts.serifItalic } : null, { color: t.sub, marginTop: space.sm }]}>{guru.essence}</Text>
       ) : null}
       {facts.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.lg }}>
           {facts.map((f) => (
-            <View key={f.key} accessible accessibilityLabel={`${f.label}: ${f.value}`}
+            <View key={f.key} accessible accessibilityLabel={`${ct(f.label)}: ${f.value}`}
               style={{ flexGrow: 1, flexBasis: 140, padding: space.md, borderRadius: radius.field, backgroundColor: t.sunk }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                 <Icon name={f.icon} size={16} color={t.icon} />
-                <Text style={[type.small, { color: t.sub }]}>{f.label}</Text>
+                <Text style={[typo('small', ct(f.label)), { color: t.sub }]}>{ct(f.label)}</Text>
               </View>
               <Text style={[typo('bodyStrong', f.value), { color: t.ink, marginTop: space.xs }]}>{f.value}</Text>
             </View>
@@ -155,18 +158,19 @@ function Neighbour({ guru, dir, number }: { guru: Guru | null; dir: 'prev' | 'ne
   const t = useTheme();
   if (!guru) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
-  const word = next ? 'Next Guru' : 'Previous Guru';
+  const ct = useChrome();
+  const word = ct(next ? 'Next Guru' : 'Previous Guru');
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${word}: ${guru.name}`}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${word}: ${ct(guru.name)}`}
       onPress={() => router.replace({ pathname: '/guru/[id]', params: { id: guru.id } })}
       style={({ pressed }) => [raised(t, pressed ? t.sand : t.card), { flex: 1, minHeight: MIN_TOUCH, padding: space.md, alignItems: next ? 'flex-end' : 'flex-start' }]}>
       <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: space.xs }}>
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
-        <Text style={[type.small, { color: t.sub }]}>{word}</Text>
+        <Text style={[typo('small', word), { color: t.sub }]}>{word}</Text>
       </View>
       <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm }}>
         <GuruNumber n={number(guru)} size={32} />
-        <Text style={[typo('label', guru.name), { color: t.ink, flexShrink: 1, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+        <Text style={[typo('label', ct(guru.name)), { color: t.ink, flexShrink: 1, textAlign: next ? 'right' : 'left' }]}>{ct(guru.name)}</Text>
       </View>
     </Pressable>
   );

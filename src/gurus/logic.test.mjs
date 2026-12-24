@@ -220,7 +220,7 @@ test('the historical Gurdwaras page opens the place a Guru page asked for, even 
   assert.deepEqual(of(2, { summary: 'He loved to hear Sukhmani Sahib.' }), [44, 51, 91, 99, 102], 'a bani only mentioned is not listed');
   assert.equal(json('../../scripts/samples/banis-2.json').baniInfo.writer.english, 'Guru Nanak Dev Ji', 'Japji Sahib: the writer BaniDB gives');
   const page = readFileSync(new URL('../../app/guru/[id].tsx', import.meta.url), 'utf8');
-  assert.match(page, /title: g \? g\.name : /, 'the Guru\'s name is the title of the page');
+  assert.match(page, /title: g \? \(on\('header_i18n'\) \? ct\(g\.name\) : g\.name\) : /, 'the Guru\'s name is the title of the page');
   assert.match(readFileSync(new URL('../../app/gurus.tsx', import.meta.url), 'utf8'), /title: ct\('The Ten Gurus'\)/);
   assert.doesNotMatch(readFileSync(new URL('./GuruPortrait.tsx', import.meta.url), 'utf8'), /<Khanda|<Text|<Image/, 'no symbol and no sentence in place of a picture');
   console.log('ok  : banis of each Guru, the page titles, no Khanda');

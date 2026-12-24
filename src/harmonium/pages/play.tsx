@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
+import { Para, Words } from '@/harmonium/Words';
 import { useChrome } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -11,12 +12,11 @@ import { Bellows, DroneControls, HarmoniumGate, NotationView, TaalGuide } from '
 import { useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, swaraName, taalOf } from '@/harmonium/logic';
 import { alankarFingers, demoPlan, fingerFor, heardBpm } from '@/harmonium/guided';
-import { useHarmSay } from '@/harmonium/useSay';
+import { useHarmSay, useSur } from '@/harmonium/useSay';
 import { useGuided, useGuidedText } from '@/harmonium/guidedStore';
 import { FingerNote, FingerToggle, GuidedKeyOptions, SpeedControl } from '@/harmonium/GuidedUi';
 import { useShabads } from '@/harmonium/useShabads';
-import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
-import { chapterName } from '@/devnotes/logic';
+import { useLesson } from '@/harmonium/useLesson';
 import { shabadPiece } from '@/harmonium/shabads';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { TutorTip } from '@/harmhome/HomePanel';
@@ -39,7 +39,7 @@ function Play() {
   const piece: PlayablePiece | null | undefined = useMemo(() => (isShabad ? shabadPiece(shabads.lessons, String(id)) : data.pieces.find((p) => p.id === id)), [isShabad, shabads.lessons, data.pieces, id]);
   if (!piece) {
     return (
-      <Screen wide>
+      <Screen>
         <Stack.Screen options={{ title: ct('Practice') }} />
         {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')}><HarmoniumButton /></StateNote>}
       </Screen>
@@ -50,7 +50,8 @@ function Play() {
 
 function PlayPiece({ piece }: { piece: PlayablePiece }) {
   const ct = useChrome();
-  const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
+  const L = useLesson(); // the piece's own words in the app language; chapter codes (H11) read as words on release
+  const sur = useSur();
   const t = useTheme();
   const data = useHarmoniumData();
   const { state, played } = useHarmonium();
@@ -179,7 +180,9 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
   };
   const lesson = data.lessons.find((l) => l.code === piece.lesson);
   const playedLine = mode === 'listen' ? '' : ct('{a} of {b} notes played', { a: match.i, b: steps.length });
-  const factsLine = [piece.lesson, tl ? ct('{name} ({n} beats)', { name: tl.name, n: tl.beats }) : null, ct('{n} beats/min', { n: piece.bpm }), ps?.passed ? ct('played through') : null].filter(Boolean).join(' · ');
+  const factsLine = [piece.lesson && L.chapterName(piece.lesson), tl ? ct('{name} ({n} beats)', { name: ct(tl.name), n: tl.beats }) : null, ct('{n} beats/min', { n: piece.bpm }), ps?.passed ? ct('played through') : null].filter(Boolean).join(' · ');
+  // A shabad line's title is made in code ("Line 2 (rahao)"); an exercise or melody has a lesson line of its own.
+  const title = say(L.title(piece)), about = say(L.about(piece));
   const hintLine = gOn
     ? (mode === 'listen' ? tr('Watch and listen first. Then it is your turn.')
       : mode === 'slow' ? (countIn ? tr('Get ready: {n}', { n: countIn }) : tr('Play along with the beat at {bpm} beats a minute. Half a beat early or late is fine.', { bpm: heardBpm(piece.bpm, speed) }))
@@ -189,11 +192,11 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
     : ct('The light shows the next key and waits for you.');
 
   return (
-    <PlayingScreen title={say(piece.title)} lit={lit} onDown={onDown} onUp={sound.up} fingers={fingerMap}>
-      <Text style={[typo('title', say(piece.title), 22 * Math.min(s, 1.3), 28 * Math.min(s, 1.3)), { color: t.ink }]}>{say(piece.title)}</Text>
+    <PlayingScreen title={title} lit={lit} onDown={onDown} onUp={sound.up} fingers={fingerMap}>
+      <Text style={[typo('title', title, 22 * Math.min(s, 1.3), 28 * Math.min(s, 1.3)), { color: t.ink }]}>{title}</Text>
       {piece.gur ? piece.gur.map((g, i) => <GText key={i} size={19 * Math.min(s, 1.3)}>{g}</GText>) : null}
-      {piece.ang ? <Text style={[type.small, { color: look.sub, fontSize: 13 * s, marginTop: 2 }]}>{piece.ang.lo === piece.ang.hi ? tr('Ang {n}', { n: piece.ang.lo }) : tr('Angs {a} to {b}', { a: piece.ang.lo, b: piece.ang.hi })}</Text> : null}
-      {piece.about ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{say(piece.about)}</P> : null}
+      {piece.ang ? <Words v="small" size={13 * s} style={{ color: look.sub, marginTop: 2 }}>{piece.ang.lo === piece.ang.hi ? tr('Ang {n}', { n: piece.ang.lo }) : tr('Angs {a} to {b}', { a: piece.ang.lo, b: piece.ang.hi })}</Words> : null}
+      {about ? <Para size={15 * s} line={22 * s}>{about}</Para> : null}
       <Text style={[typo('small', factsLine, 13 * s), { color: look.sub, marginBottom: 8 }]}>
         {factsLine}
       </Text>
@@ -209,7 +212,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
       </View>
       {gOn ? <SpeedControl speed={speed} bpm={piece.bpm} onChange={chooseSpeed} /> : null}
       <Text accessibilityLiveRegion="polite" style={[typo('small', hintLine, 13 * s, 18 * s), { color: look.sub, marginBottom: 10 }]}>{hintLine}</Text>
-      {finger != null && lit.length === 1 && mode !== 'slow' ? <FingerNote name={swaraName(lit[0])} finger={finger} /> : null}
+      {finger != null && lit.length === 1 && mode !== 'slow' ? <FingerNote name={sur(swaraName(lit[0]))} finger={finger} /> : null}
 
       <TutorTip x={x} where="piece" pieceType={piece.type} chapter={piece.lesson} slips={match.slips} />
       <NotationView events={piece.parsed.events} at={at} x={x} />
@@ -221,7 +224,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
           {match.timed ? <P style={{ fontSize: 15 * s }}>{ct('{a} of {b} notes near the beat.', { a: match.onTime, b: match.timed })}</P> : null}
           <View style={{ gap: 10, marginTop: 8 }}>
             <Button title={ct('Play again')} icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />
-            {lesson ? <Button title={ct('Back to {name}', { name: chapterName(lesson.code, hideDev) })} tone="ghost" onPress={() => backOr('/harmonium')} /> : null}
+            {lesson ? <Button title={ct('Back to {name}', { name: L.chapterName(lesson.code) })} tone="ghost" onPress={() => backOr('/harmonium')} /> : null}
             {piece.shabadId ? <Button title={ct('Back to the shabad')} tone="ghost" onPress={() => backOr('/harmonium/shabads')} /> : null}
           </View>
         </View>

@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
-import { alarmText } from './strings';
+import { alarmText } from '@/words/words';
 
 export type AlarmT = (en: string, values?: Record<string, string | number>) => string;
 

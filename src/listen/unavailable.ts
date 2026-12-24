@@ -31,3 +31,10 @@ export function stateOf(map: UnavailableMap, offAir: Record<string, number>, lis
 }
 // A station that is off the air is left out of the list; anything else that keeps failing stays, and says so.
 export const isHidden = (s: Unavailable | null) => s === 'offair';
+// The stations without the ones left out now, before a station's sound qualities are put together: a silent 128 kbps
+// stream must not take the 24 kbps one with it. The hourly check of the server (backend/radiocheck.js) says "offair" too.
+// keep: the station open on the screen stays. The same list comes back when nothing is left out.
+export function withoutHidden<T>(rows: T[], state: (id: string) => Unavailable | null, keep = ''): T[] {
+  const out = rows.filter((r) => { const id = String((r as { id?: unknown } | null)?.id ?? ''); return !id || id === keep || !isHidden(state(id)); });
+  return out.length === rows.length ? rows : out;
+}

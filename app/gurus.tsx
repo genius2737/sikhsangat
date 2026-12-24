@@ -50,13 +50,13 @@ function Gurus() {
       <View style={{ marginTop: 16 }}>
         {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
         {scoped.shown.map((g) => { const i = every.indexOf(g); return (
-          <EntryRow key={g.id} label={`${i + 1}. ${g.name}, ${g.years}. ${g.essence}`} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}>
+          <EntryRow key={g.id} label={`${i + 1}. ${ct(g.name)}, ${g.years}. ${g.essence}`} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
               <Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{i + 1}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={[type.heading, { color: t.ink }]}>{g.name}</Text>
-                {g.years ? <Text style={[type.small, { color: t.sub }]}>{g.years}</Text> : null}
-                {g.essence ? <Text style={[type.body, { color: t.ink, marginTop: 6 }]}>{g.essence}</Text> : null}
+                <Text style={[typo('heading', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
+                {g.years ? <Text style={[typo('small', g.years), { color: t.sub }]}>{g.years}</Text> : null}
+                {g.essence ? <Text style={[typo('body', g.essence), { color: t.ink, marginTop: 6 }]}>{g.essence}</Text> : null}
                 <LifeBar guru={g} />
               </View>
             </View>

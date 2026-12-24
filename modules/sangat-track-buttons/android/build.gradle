@@ -1,0 +1,28 @@
+// Local Expo module (autolinked from ./modules): Next and Previous for the lock screen, the notification and headsets.
+// Needs a development or release build, not Expo Go. See docs/LOCK-SCREEN.md.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.sangatsaathi.trackbuttons'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.sangattrackbuttons'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // expo-audio is already in the app; this module only uses its public classes. Expo gives the right form of it (the ready
+  // made library or the source project), whichever this build uses.
+  implementation expoModule.getExpoDependency('expo-audio')
+  // The same Media3 version as expo-audio brings itself (node_modules/expo-audio/android/build.gradle). Nothing new comes
+  // into the app; it is named here because expo-audio does not pass it on for compiling. src/listen/trackButtons.test.mjs
+  // fails when the two versions differ.
+  implementation 'androidx.media3:media3-session:1.9.0'
+  implementation 'androidx.media3:media3-exoplayer:1.9.0'
+}

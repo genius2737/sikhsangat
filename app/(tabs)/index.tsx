@@ -8,7 +8,7 @@ import { calendarLine } from '@/review/sangrand';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
-import { SING_TITLE } from '@/kirtanlibrary/sing';
+import { SING_TITLE } from '@/kirtanlibrary/singTitle';
 import { useApp, todayKey } from '@/store';
 import { useContinueBani } from '@/nitnem/useContinue';
 import { useSggsState } from '@/sggsState';
@@ -26,10 +26,12 @@ import { SearchButton } from '@/search/SearchButton';
 import { SevaLink } from '@/points/SevaLink';
 import { useNewsReady } from '@/news/feed';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
+import { localDate } from '@/chrome/dates';
 import EasyHome from '@/easy/EasyHome';
 import { useDisplay } from '@/display/context';
 import { listedSections, ROW_SECTIONS } from '@/display/home';
 import type { HomeSection } from '@/display/logic';
+import { baniIn } from '@/nitnem/baniIn';
 
 type CT = (en: string, values?: Record<string, string | number>) => string;
 const greeting = (h: number, ct: CT) => ct(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
@@ -43,7 +45,7 @@ function readAgo(at: number, ct: CT, locale?: string) {
   if (days === 0) return ct('Read {n} h ago', { n: Math.round(min / 60) });
   if (days === 1) return ct('Read yesterday');
   if (days < 7) return ct('Read {n} days ago', { n: days });
-  return ct('Read {date}', { date: new Date(at).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) });
+  return ct('Read {date}', { date: localDate(new Date(at), locale, { day: 'numeric', month: 'short' }) });
 }
 
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
@@ -87,7 +89,7 @@ function FullHome() {
   // Continue reading: the bani left unfinished today, or the next daily bani of this hour (src/nitnem/useContinue.ts).
   const cont = useContinueBani(today);
   // In Punjabi the bani is named as BaniDB writes it.
-  const baniName = cont ? (lang === 'pa' && cont.gurmukhi ? cont.gurmukhi : cont.name) : '';
+  const baniName = cont ? baniIn(lang, cont.id, cont.name) : '';
   const readLabel = ct(cont?.going ? 'Continue reading' : 'Start reading');
   const openHukamnama = () => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama');
   const showSimran = on('simran');
@@ -118,7 +120,7 @@ function FullHome() {
       <>
         <PolishHero
           greeting={greeting(today.getHours(), ct)}
-          date={today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (showCalendarLine ? '\n' + calendarLine(today, ct, lang) : '')}
+          date={localDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (showCalendarLine ? '\n' + calendarLine(today, ct, lang) : '')}
           hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
           resume={showContinue && cont && showReading ? { label: readLabel, title: baniName, onPress: cont.open, progress: pct } : undefined}
         />
@@ -133,8 +135,8 @@ function FullHome() {
       <>
         <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
         <Text style={[typo('display', greeting(today.getHours(), ct)), styles.centred, { color: t.ink, marginTop: 8 }, latinText(greeting(today.getHours(), ct)) && { fontFamily: fonts.serifItalic }]}>{greeting(today.getHours(), ct)}</Text>
-        <Text style={[typo('body', today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })), styles.centred, { color: t.sub }]}>
-          {today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
+        <Text style={[typo('body', localDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' })), styles.centred, { color: t.sub }]}>
+          {localDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
         {showCalendarLine ? <Text style={[typo('small', calendarLine(today, ct, lang)), styles.centred, { color: t.sub }]}>{calendarLine(today, ct, lang)}</Text> : null}
       </>
@@ -225,15 +227,15 @@ function FullHome() {
       {c.maintenance ? (
         <View style={[styles.note, { backgroundColor: t.sand }]}>
           <Icon name="construct-outline" size={22} color={t.icon} />
-          <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{c.maintenance}</Text>
+          <Text style={[typo('bodyStrong', c.maintenance), { color: t.ink, flex: 1 }]}>{c.maintenance}</Text>
         </View>
       ) : null}
       {notes.map((a) => (
         <View key={a.id} style={[styles.note, { backgroundColor: t.mint }]}>
           <Icon name="megaphone-outline" size={22} color={t.icon} />
           <View style={{ flex: 1 }}>
-            <Text style={[type.bodyStrong, { color: t.ink }]}>{a.title}</Text>
-            {a.body ? <Text style={[type.body, { color: t.sub }]}>{a.body}</Text> : null}
+            <Text style={[typo('bodyStrong', a.title), { color: t.ink }]}>{a.title}</Text>
+            {a.body ? <Text style={[typo('body', a.body), { color: t.sub }]}>{a.body}</Text> : null}
           </View>
         </View>
       ))}
@@ -260,8 +262,8 @@ function FullHome() {
     <Screen top style={column}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{c.appName}</Text>
-          <Text style={[type.small, { color: t.sub }]}>{c.tagline}</Text>
+          <Text accessibilityRole="header" style={[typo('heading', c.appName), { color: t.ink }]}>{c.appName}</Text>
+          <Text style={[typo('small', ct(c.tagline)), { color: t.sub }]}>{ct(c.tagline)}</Text>
         </View>
         {/* Search (feat_search): renders nothing while it is off. */}
         <SearchButton />

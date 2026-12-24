@@ -9,7 +9,8 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, hasGurmukhi, radius, type, typo, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, column, hasGurmukhi, radius, type, typo, useTheme } from '@/ui';
+import { WIDE_MIN_WIDTH } from '@/layout';
 import { Icon, type IconName } from '@/art/Icon';
 import { OnboardListen } from '@/art';
 import * as audio from './audio';
@@ -129,7 +130,7 @@ export function PlayingScreen({ title: given, children, lit, onDown, onUp, follo
         {barBtn('options-outline', ct('Settings'), panel ? ct('Hide settings and lesson') : ct('Show settings and lesson'), () => setPanel((p) => !p), panel)}
       </View>
       {panel ? (
-        <ScrollView style={{ height: L.panelH, flexGrow: 0 }} contentContainerStyle={{ paddingVertical: 4, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
+        <ScrollView style={{ height: L.panelH, flexGrow: 0 }} contentContainerStyle={[width >= WIDE_MIN_WIDTH ? column : undefined, { paddingVertical: 4, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }]}>
           {children}
         </ScrollView>
       ) : null}

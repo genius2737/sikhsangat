@@ -2,10 +2,9 @@
 // the name opens the reader, the heart keeps it in Favourites, the plus adds it to the person's Nitnem.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
 import { Icon } from '@/art/Icon';
 import { pressedState } from '@/a11y';
-import { GURMUKHI_LINE, MIN_TOUCH, SectionTitle, fonts, radius, type, useTheme } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, SectionTitle, fonts, radius, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { getBaniList } from '@/sources/api';
@@ -13,14 +12,13 @@ import { Loading, useLoad } from '@/sources/components';
 import { useApp } from '@/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { baniTitle } from '@/paath/logic';
-import { openTarget } from '@/sources/components';
-import { baniKey, inDailyNitnem, isNitnem } from './logic';
+import { openBani } from './added';
+import { baniKey, inDailyNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
 import { S, type Strings } from './strings';
 import { useChrome } from '@/chrome/useChrome';
 
-export const openBani = (id: number) =>
-  isNitnem(id) ? router.push({ pathname: '/bani/[id]', params: { id: String(id) } }) : openTarget({ kind: 'bani', n: id, len: 's' });
+export { openBani };
 
 function Round({ icon, label, onPress, on }: { icon: React.ComponentProps<typeof Icon>['name']; label: string; onPress: () => void; on?: boolean }) {
   const t = useTheme();
@@ -50,7 +48,7 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
       <Pressable onPress={() => openBani(id)} accessibilityRole="button" accessibilityLabel={L.open(name)}
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH + 8, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 4, opacity: pressed ? 0.7 : 1 })}>
         {gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(gurmukhi)}</Text> : null}
-        {title ? <Text style={[type.small, { color: t.sub }]}>{title}</Text> : null}
+        {title ? <Text style={[typo('small', title), { color: t.sub }]}>{title}</Text> : null}
       </Pressable>
       <Round icon={fav ? 'heart' : 'heart-outline'} on={fav} label={fav ? L.unfav(name) : L.fav(name)} onPress={() => toggleFav(key)} />
       {daily ? (

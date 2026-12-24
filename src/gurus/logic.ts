@@ -1,5 +1,7 @@
 // Pure helpers for the Gurus screens. No React Native imports, so Node can test them.
 
+import { writtenDate } from '../chrome/dates.ts';
+
 export type Guru = {
   id: string; name: string; years: string; gurgaddi: string; born: string; place: string;
   essence: string; summary: string; teachings: string;
@@ -45,11 +47,20 @@ export function guruship(g: Guru): { start: number; end: number } | null {
   return { start, end: died };
 }
 
-export function gurushipLabel(g: Guru): string {
+// A screen's translator (src/chrome); plain English without one.
+export type Tr = (en: string, values?: Record<string, string | number>) => string;
+export const plain: Tr = (en, v) => en.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m));
+
+// "April 1469 (approx.)" in the page's language: the day, the month's name and the word "approx.", nothing else.
+export function bornText(born: string, tr: Tr = plain, lang = 'en'): string {
+  return lang === 'en' ? born : born.replace(/(?:\d{1,2} )?[A-Z][a-z]{2,8} \d{4}/g, (d) => writtenDate(d, lang)).replace('(approx.)', tr('(approx.)')).replace('(approx. date)', tr('(approx. date)'));
+}
+
+export function gurushipLabel(g: Guru, tr: Tr = plain): string {
   const p = guruship(g);
   if (!p) return g.gurgaddi;
   const span = p.end - p.start;
-  const length = span < 1 ? 'under a year' : span === 1 ? 'about 1 year' : `about ${span} years`;
+  const length = span < 1 ? tr('under a year') : span === 1 ? tr('about 1 year') : tr('about {n} years', { n: span });
   return `${p.start} – ${p.end} (${length})`;
 }
 

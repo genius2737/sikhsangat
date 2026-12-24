@@ -1,6 +1,7 @@
 // One shared audio player for the whole app (Listen screen, mini player, Home card).
 // Background playback: audio mode below + the expo-audio config plugin (UIBackgroundModes audio, Android media service).
-// Lock-screen / notification controls: AudioPlayer.setActiveForLockScreen.
+// Lock-screen / notification controls: AudioPlayer.setActiveForLockScreen, and Next / Previous there and on headsets by
+// ./trackButtons (docs/LOCK-SCREEN.md).
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,7 +13,9 @@ import {
   type ListenItem, type ListenKind, type Phase, type Saved, type StationTries,
 } from './logic';
 import { reportFailure } from './report';
-import { attach as attachSession, sessionOf, setPositionState } from './mediaSession';
+import { attach as attachSession, metaOf, sessionOf, setPositionState } from './mediaSession';
+import { buttonsFor, lockScreen, pressGate } from './trackButtons';
+import { nativeButtons, onLockScreenTaken, onTrackButton } from './trackButtonsNative';
 import type { BoostState } from './boost';
 import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
@@ -159,6 +162,15 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const skipsRef = useRef(0); // tracks skipped in a row because they would not play
   const autoRef = useRef(false); // the current track was reached by playing on, not by a tap
   const [note, setNote] = useState<string | null>(null);
+  // The phone's lock screen, notification and headset buttons (./trackButtons).
+  const lock = useMemo(() => lockScreen(player, nativeButtons(player), metaOf), [player]);
+  const [gate] = useState(() => pressGate());
+  // Which of Next and Previous the list has for this item right now (the same rule as hasNext and hasPrev below).
+  const lockButtons = (it: ListenItem) => {
+    const mode = effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
+    const p = { queue: queueRef.current, current: it, history: historyRef.current, failed: failedRef.current, rand: () => 0 };
+    return buttonsFor({ kind: it.kind, hasNext: !!nextOf(mode, p), hasPrev: !!prevOf(mode, p) });
+  };
   // Just after a seek from the app the player reports "not playing" while it loads the new position (on the web the
   // media element drops its ready state). For up to SEEK_GRACE_MS that counts as buffering, ended early by the first
   // "playing" status. A "not playing" held back that way is checked again when the window ends, so a real pause (lock
@@ -389,6 +401,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (!auto) { skipsRef.current = 0; setNote(null); }
     historyRef.current = pushHistory(historyRef.current, it.key);
     itemRef.current = it;
+    gate.started();
     wasPlaying.current = false;
     setItem(it);
     setError(null);
@@ -402,11 +415,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       try { player.pause(); } catch {}
       player.replace({ uri: it.url, name: it.title });
       try { player.volume = gainRef.current; player.muted = mutedRef.current; } catch {}
-      player.setActiveForLockScreen(
-        true,
-        { title: it.title, artist: it.kind === 'radio' ? it.note || 'Live radio' : it.artist || 'Kirtan', albumTitle: (it.kind === 'library' || it.kind === 'vyakhya') && it.theme ? it.theme : 'Sangat Saathi' },
-        it.kind === 'radio' ? { isLiveStream: true } : { showSeekForward: true, showSeekBackward: true },
-      );
+      lock.show(it, lockButtons(it));
       playSafely(player);
       setWant(true);
     } catch (e) {
@@ -420,7 +429,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       askedNotify.current = true;
       requestNotificationPermissionsAsync().catch(() => {});
     }
-  }, [player]);
+  }, [player, lock, gate]); // lockButtons reads refs only
 
   const play = useCallback((it: ListenItem) => {
     const cur = itemRef.current;
@@ -434,12 +443,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     const sameSource = !!cur && (cur.url === it.url || (!!chosen && chosen.original === it.url && cur.url === chosen.url));
     if (cur && cur.key === it.key && sameSource && isRecording(it.kind) && !error && status?.isLoaded) {
       setSleptAt(null);
+      lock.back(cur, lockButtons(cur));
       playSafely(player);
       setWant(true);
       return;
     }
     start(it);
-  }, [player, start, error, status?.isLoaded]);
+  }, [player, lock, start, error, status?.isLoaded]);
 
   useEffect(() => onResumeCleared(() => { resumeRef.current = null; pendingFrom.current = 0; setResume(null); }), []);
   const playResume = useCallback((it: ListenItem) => {
@@ -496,7 +506,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     playToken.current++;
     setSwapAt(null);
     player.pause();
-    try { player.clearLockScreenControls(); } catch {}
+    lock.clear();
     itemRef.current = null;
     sleepRef.current = null;
     queueRef.current = [];
@@ -511,7 +521,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setSleepEndsAt(null);
     setSleepMinutes(null);
     setSleptAt(null);
-  }, [player]);
+  }, [player, lock]);
 
   const retry = useCallback(() => { stationTries.current = { key: '', n: 0 }; if (itemRef.current) start(itemRef.current); }, [start]);
 
@@ -740,7 +750,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // On iPhone / iPad web a volume below 1 is ignored, so only Mute is applied there (the panel says so).
   const gain = effectiveGain({ level: volumeSupport === 'full' ? vol.level : 1, muted: vol.muted, mix: volume, track: trackGain });
   // Held silent while the even-volume numbers are awaited (at most ASK_HOLD_MS), only where a level can be set.
-  const holding = vol.even && volumeSupport === 'full' && loudness.state === 'asking';
+  // Not while an Android phone has the app in the background (Next on the lock screen, or a track that ends there): the
+  // timer that ends the hold stops with the screen off, so a slow answer would leave the track silent.
+  const holding = vol.even && volumeSupport === 'full' && loudness.state === 'asking' && !(Platform.OS === 'android' && AppState.currentState !== 'active');
   const mutedNow = vol.muted || !volReady || holding;
   gainRef.current = gain;
   mutedRef.current = mutedNow;
@@ -778,6 +790,21 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     }
     wasHolding.current = null;
   }, [holding, item, player, armGrace]);
+  // Phone lock screen, notification and headsets: Next and Previous follow the list, Shuffle and Repeat all while a track
+  // plays, and a press does exactly what the player's own buttons do. No timer here: with the screen off an Android phone
+  // stops the app's timers, but events like this one still arrive while the sound plays.
+  useEffect(() => {
+    if (item) lock.update(buttonsFor({ kind: item.kind, hasNext, hasPrev }));
+  }, [lock, item, hasNext, hasPrev]);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const offPress = onTrackButton((a) => {
+      if (a === 'unavailable') lock.unavailable();
+      else if (itemRef.current && gate.allow(a)) { if (a === 'next') ctl.current.next(); else ctl.current.prev(); }
+    });
+    const offTaken = onLockScreenTaken(lock.lost);
+    return () => { offPress(); offTaken(); };
+  }, [lock, gate]);
   // Web lock screen / notification controls (feat_lockscreen_controls): the browser Media Session. Title, ragi and state
   // update with the track; the position is refreshed on the 500 ms status, not on every render.
   const lockOn = useContent().on('lockscreen_controls');

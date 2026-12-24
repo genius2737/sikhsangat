@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, radius, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, radius, typo, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline } from '@/art/objects';
@@ -19,7 +19,7 @@ import { useContent } from '@/content';
 import { useFavFolders, useSaveItem } from '@/favourites/FavSheet';
 import { useFavWords } from '@/favourites/useFavWords';
 import {
-  FAV_ID, SIZE_STEP, SPEEDS, SPEED_NAMES, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
+  FAV_ID, SIZE_STEP, SPEEDS, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
   refOf, removeFromList, shareText, stepInList, type PothiLine, type PothiShabad, type Prefs,
 } from '@/pothi/logic';
 import { loadShabad, update } from '@/pothi/storage';
@@ -27,7 +27,8 @@ import { usePothiLists, useSavedShabads } from '@/pothi/saved';
 import { savedItem } from '@/favourites/savedShabads';
 import { KirtanBar, usePlayAlong } from '@/pothi/PlayAlong';
 import { COLUMN, PothiOff, useReadingTheme } from '@/pothi/components';
-import { S } from '@/pothi/strings';
+import { raagTextIn } from '@/pothi/translations';
+import { listName, usePothiWords } from '@/pothi/usePothiWords';
 import { pressedState } from '@/a11y';
 import { joinClosingMarks } from '@/reader/closing';
 
@@ -46,6 +47,7 @@ export default function ShabadScreen() {
 }
 
 function Reading({ id, listId }: { id: number; listId: string }) {
+  const { S, lang } = usePothiWords();
   const insets = useSafeAreaInsets();
   const st = usePothiLists();
   const p = st.prefs;
@@ -143,6 +145,9 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const onTap = useCallback((i: number) => tapRef.current(i), []);
 
   const ref0 = shabad ? refOf(shabad) : null;
+  // The raag in the app language; one BaniDB names outside the 31 raags keeps its own Gurmukhi in Punjabi.
+  const raag = shabad ? (raagTextIn(lang, shabad.raag) !== shabad.raag ? raagTextIn(lang, shabad.raag) : (lang === 'pa' && shabad.raagGurmukhi) || shabad.raag) : '';
+  const shared = (s: PothiShabad) => shareText(s, p, S, raag);
   // The heart is the app's own Saved list; with feat_fav_folders it opens the folder picker.
   const favFolders = useFavFolders();
   const save = useSaveItem();
@@ -154,8 +159,8 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const prev = list && shabad ? stepInList(st, list.id, shabad.id, -1) : null;
   const openIn = (to: number, inListId = listId) => router.replace({ pathname: '/pothi/shabad', params: inListId ? { id: String(to), list: inListId } : { id: String(to) } });
 
-  const copy = async () => { if (!shabad) return; try { await Clipboard.setStringAsync(shareText(shabad, p)); say(S.copied); } catch {} };
-  const share = () => { if (shabad) shareWords({ message: shareText(shabad, p) }); };
+  const copy = async () => { if (!shabad) return; try { await Clipboard.setStringAsync(shared(shabad)); say(S.copied); } catch {} };
+  const share = () => { if (shabad) shareWords({ message: shared(shabad) }); };
 
   return (
     <View style={{ flex: 1, backgroundColor: t.reader }}>
@@ -176,28 +181,28 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           onScrollBeginDrag={() => { userAt.current = Date.now(); setPanel(null); }}
           contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 56 }]}
         >
-          <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>{[shabad.ang ? S.ang(shabad.ang) : '', shabad.raag, shabad.writer].filter(Boolean).join(' · ')}{fromPhone ? ` · ${S.fromPhone}` : ''}</Text>
+          <Text style={[typo('small', S.about), { color: t.sub, textAlign: 'center' }]}>{[shabad.ang ? S.ang(shabad.ang) : '', joinClosingMarks(raag), shabad.writer].filter(Boolean).join(' · ')}{fromPhone ? ` · ${S.fromPhone}` : ''}</Text>
           <Pressable onPress={() => setAbout(!about)} accessibilityRole="button" accessibilityState={{ expanded: about }} aria-expanded={about} style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Text style={[type.label, { color: iconText }]}>{S.about}</Text>
+            <Text style={[typo('label', S.about), { color: iconText }]}>{S.about}</Text>
             <Icon name={about ? 'chevron-up' : 'chevron-down'} size={16} color={t.icon} />
           </Pressable>
           {about ? (
             <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 12, marginBottom: 16, gap: 6 }}>
-              <Text style={[type.body, { color: t.ink }]} selectable>{S.shabadNo(shabad.id)}</Text>
-              <Text style={[type.small, { color: t.sub }]}>{S.larivaarHelp}</Text>
-              <Text style={[type.small, { color: t.sub }]}>{S.respect}</Text>
-              <Text style={[type.small, { color: t.sub }]}>{credits(shabad, p)}</Text>
+              <Text style={[typo('body', S.about), { color: t.ink }]} selectable>{S.shabadNo(shabad.id)}</Text>
+              <Text style={[typo('small', S.larivaarHelp), { color: t.sub }]}>{S.larivaarHelp}</Text>
+              <Text style={[typo('small', S.respect), { color: t.sub }]}>{S.respect}</Text>
+              <Text style={[typo('small', S.creditGurbani), { color: t.sub }]}>{credits(shabad, p, S)}</Text>
             </View>
           ) : null}
-          {!following && pa.track ? <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{S.tapLine}</Text> : null}
+          {!following && pa.track ? <Text style={[typo('small', S.tapLine), { color: t.sub, marginBottom: 8 }]}>{S.tapLine}</Text> : null}
           <View onLayout={(e) => { textTop.current = e.nativeEvent.layout.y; }}>
             {shabad.lines.map((l, i) => (
               <LineRow key={l.id} l={l} i={i} lit={i === lit} t={t} size={p.size} larivaar={p.larivaar} roman={p.roman} english={p.english} punjabi={p.punjabi} onLayoutAt={onLineLayout} onTap={onTap} />
             ))}
           </View>
-          <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{credits(shabad, p)}</Text>
+          <Text style={[typo('small', S.creditGurbani), { color: t.sub, marginTop: 12 }]}>{credits(shabad, p, S)}</Text>
           {!list && (shabad.previous || shabad.next) ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
               {shabad.previous ? <Button title={S.prevShabad} tone="ghost" icon="chevron-back" onPress={() => openIn(shabad.previous!)} /> : <View />}
               {shabad.next ? <Button title={S.nextShabad} tone="ghost" icon="chevron-forward" onPress={() => openIn(shabad.next!)} /> : null}
             </View>
@@ -207,7 +212,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 
       {toast ? (
         <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 90, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
-          <Text style={[type.label, { color: t.onNavy }]}>{toast}</Text>
+          <Text style={[typo('label', toast), { color: t.onNavy }]}>{toast}</Text>
         </View>
       ) : null}
 
@@ -224,7 +229,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
               <Chip t={t} label={S.punjabi} active={p.punjabi} onPress={() => setPref('punjabi', !p.punjabi)} />
               <Chip t={t} label={S.night} icon="moon" active={p.night} onPress={() => setPref('night', !p.night)} />
               <Chip t={t} label={S.awake} icon="sunny" active={p.awake} onPress={() => setPref('awake', !p.awake)} />
-              <Chip t={t} label={`Speed: ${SPEED_NAMES[p.speed]}`} icon="speedometer" a11y={`${S.speed(SPEED_NAMES[p.speed])}. Tap to change.`} onPress={() => setPref('speed', (p.speed + 1) % SPEEDS.length)} />
+              <Chip t={t} label={S.speed(S.speeds[p.speed])} icon="speedometer" a11y={S.speedTap(S.speeds[p.speed])} onPress={() => setPref('speed', (p.speed + 1) % SPEEDS.length)} />
             </>
           ) : (
             <>
@@ -240,8 +245,8 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           <View style={[COLUMN, { paddingHorizontal: 8, gap: 4 }]}>
             {list ? (
               <View style={{ flexDirection: 'row', gap: 4 }}>
-                <BarButton t={t} icon="chevron-back" label={S.prevInList(list.name)} disabled={!prev} onPress={() => prev && openIn(prev.id)} />
-                <BarButton t={t} icon="chevron-forward" label={next ? S.nextInList(list.name) : S.endOfList} disabled={!next} onPress={() => next && openIn(next.id)} />
+                <BarButton t={t} icon="chevron-back" label={S.prevInList(listName(list, S))} disabled={!prev} onPress={() => prev && openIn(prev.id)} />
+                <BarButton t={t} icon="chevron-forward" label={next ? S.nextInList(listName(list, S)) : S.endOfList} disabled={!next} onPress={() => next && openIn(next.id)} />
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -264,6 +269,7 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, eng
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onTap: (i: number) => void;
 }) {
   const sub = Math.max(14, size * 0.6);
+  const { S } = usePothiWords();
   return (
     <Pressable
       onPress={() => onTap(i)}
@@ -290,7 +296,7 @@ function Chip({ t, label, a11y, active, icon, onPress }: { t: Palette; label: st
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.primary : t.card, borderWidth: 1, borderColor: active ? t.primary : t.line, opacity: pressed ? 0.85 : 1 })}
     >
       {icon ? <Icon name={icon} size={16} color={active ? t.onPrimary : t.icon} /> : null}
-      <Text style={[type.label, { color: active ? t.onPrimary : t.ink }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: active ? t.onPrimary : t.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -306,13 +312,14 @@ function BarButton({ t, icon, label, a11y, active, expanded, disabled, onPress }
       style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.sand : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
     >
       <Icon name={icon} size={20} color={active ? t.ink : t.icon} />
-      <Text style={[type.small, { color: t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
+      <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
 
 // Add to (or take out of) any list, or make a new one on the spot.
 function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; onClose: () => void; shabad: PothiShabad; t: Palette; say: (m: string) => void }) {
+  const { S } = usePothiWords();
   const st = usePothiLists();
   const saved = useSavedShabads();
   const [name, setName] = useState('');
@@ -336,23 +343,23 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
       <KeyboardArea>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
         <View accessibilityViewIsModal style={[COLUMN, { backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, maxHeight: '80%' }]}>
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 6 }]}>{S.pickList}</Text>
-          <Text style={[type.small, { color: t.sub, marginBottom: 10 }]}>{S.savedOffline}</Text>
+          <Text accessibilityRole="header" style={[typo('title', S.pickList), { color: t.ink, marginBottom: 6 }]}>{S.pickList}</Text>
+          <Text style={[typo('small', S.savedOffline), { color: t.sub, marginBottom: 10 }]}>{S.savedOffline}</Text>
           <ScrollView keyboardShouldPersistTaps="handled">
             {st.lists.map((l) => {
               const has = inList(st, l.id, r.id);
               return (
-                <Pressable key={l.id} onPress={() => toggle(l.id, l.name)} accessibilityRole="checkbox" accessibilityState={{ checked: has }} aria-checked={has}
+                <Pressable key={l.id} onPress={() => toggle(l.id, listName(l, S))} accessibilityRole="checkbox" accessibilityState={{ checked: has }} aria-checked={has}
                   style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
                   <Icon name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
-                  <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{l.name}</Text>
-                  <Text style={[type.small, { color: t.sub }]}>{S.shabads(l.items.length)}</Text>
+                  <Text style={[typo('bodyStrong', listName(l, S)), { color: t.ink, flex: 1 }]}>{listName(l, S)}</Text>
+                  <Text style={[typo('small', S.savedOffline), { color: t.sub }]}>{S.shabads(l.items.length)}</Text>
                 </Pressable>
               );
             })}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 14 }}>
               <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
-                style={{ flex: 1, minHeight: 48, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+                style={{ flex: 1, minHeight: 48, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: typo('body', name || S.newListHint).fontFamily, fontSize: 16 }} />
               <Button title={S.newList} icon="add" onPress={make} />
             </View>
           </ScrollView>

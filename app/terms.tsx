@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { H, P, type, typo, useTheme } from '@/ui';
+import { H, P, column, type, typo, useTheme } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { useContent } from '@/content';
@@ -23,7 +23,7 @@ export default function Terms() {
   const list = useMemo(() => filterTerms(all, q), [all, q]);
   const count = list.length === 1 ? ct('1 term') : ct('{n} terms', { n: list.length });
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Sikh terms and meanings') }} />
       <H>{ct('Sikh terms and meanings')}</H>
       <P muted style={{ marginBottom: 12 }}>{ct('Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.')}</P>
@@ -34,7 +34,7 @@ export default function Terms() {
         {list.map((x) => (
           <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, lang)}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
-              <Text style={[type.heading, { color: t.ink }]}>{x.term}</Text>
+              <Text style={[typo('heading', x.term), { color: t.ink }]}>{x.term}</Text>
               <Text style={[typo('body', x.gurmukhi), { color: t.ink }]}>{x.gurmukhi}</Text>
               {x.hindi ? <Text style={[typo('body', x.hindi), { color: t.sub }]}>{x.hindi}</Text> : null}
             </View>

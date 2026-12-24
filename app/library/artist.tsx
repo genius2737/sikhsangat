@@ -4,7 +4,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trCount } from '@/listen/words';
+import { trCount } from '@/listen/say';
 import { Icon } from '@/art/Icon';
 import { useAlbums } from '@/library/hooks';
 import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel } from '@/library/logic';
@@ -26,7 +26,7 @@ export default function Artist() {
   const known = String(artist) !== UNKNOWN_ARTIST_ID;
   const shownName = known ? tt('ragi', String(artist), title) : title;
   const nameNote = known ? flag('ragi', String(artist), title) : '';
-  const albumName = (n: string) => (n ? tt('album', n, albumLabel(n)) : albumLabel(n));
+  const albumName = (n: string) => (n ? tt('album', n, albumLabel(n)) : ct(albumLabel(n)));
   const albumNote = (n: string) => (n ? flag('album', n, albumLabel(n)) : '');
   const rows = albums.data.albums;
   const total = rows.reduce((n, a) => n + a.count, 0);
@@ -51,7 +51,7 @@ export default function Artist() {
               <Icon name="albums-outline" size={22} color={t.icon} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={2} style={[typo('bodyStrong', albumName(a.name)), { color: t.ink }]}>{albumName(a.name)}</Text>
-                {albumNote(a.name) ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{albumNote(a.name)}</Text> : null}
+                {albumNote(a.name) ? <Text numberOfLines={1} style={[typo('small', albumNote(a.name)), { color: t.sub }]}>{albumNote(a.name)}</Text> : null}
                 <Text style={[typo('small', trCount(ct, a.count, 'track')), { color: t.sub }]}>{trCount(ct, a.count, 'track')}</Text>
               </View>
               <Icon name="chevron-forward" size={18} color={t.sub} />
@@ -61,7 +61,7 @@ export default function Artist() {
         ListHeaderComponent={
           <LibraryHeader>
             <Text accessibilityRole="header" style={[typo('title', shownName), { color: t.ink }]}>{shownName}</Text>
-            {nameNote ? <Text style={[type.small, { color: t.sub }]}>{nameNote}</Text> : null}
+            {nameNote ? <Text style={[typo('small', nameNote), { color: t.sub }]}>{nameNote}</Text> : null}
             {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.sub }}>{albums.data.gurmukhi}</Text> : null}
             {albums.load === 'ready' ? (
               <>

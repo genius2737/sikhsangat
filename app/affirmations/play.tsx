@@ -6,7 +6,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, radius, space } from '@/ui';
+import { StackBack } from '@/StackBack';
+import { GURMUKHI_LINE, MIN_TOUCH, column, fonts, type, typo, radius, space } from '@/ui';
 import { PlayerGroup, PlayerPanel, useAffLayout } from '@/affirmations/layout';
 import { useDark } from '@/store';
 import { useDisplay } from '@/display/context';
@@ -103,10 +104,10 @@ export default function Play() {
 
   return (
     <>
-      <Stack.Screen options={{ title: source.kind === 'theme' ? tr(THEME_EN[source.theme].label) : lists.find((l) => l.id === source.id)?.name ?? tr(EN.myLists), headerStyle: { backgroundColor: ink.bg }, headerTintColor: ink.fg, contentStyle: { backgroundColor: ink.bg } }} />
+      <Stack.Screen options={{ title: source.kind === 'theme' ? tr(THEME_EN[source.theme].label) : lists.find((l) => l.id === source.id)?.name ?? tr(EN.myLists), headerStyle: { backgroundColor: ink.bg }, headerTintColor: ink.fg, headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack color={ink.fg} /> : null), contentStyle: { backgroundColor: ink.bg } }} />
       <StatusBar style={dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
       {p.playing && prefs.keepAwake ? <Awake /> : null}
-      <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: insets.bottom + 40 }]}>
         {!prefs.noteSeen ? <><FirstNote /><Text style={[typo('small', S.startAfterNote), { color: ink.fg, textAlign: 'center', marginTop: 8 }]}>{S.startAfterNote}</Text></> : null}
         {needFlashNote ? <FlashNote /> : null}
         {p.volumes.mode === 'silent' ? <Text style={[typo('small', `${MODE_TEXT.silent.label}. ${S.silentLabel}`), { color: ink.sub, textAlign: 'center', marginBottom: 8 }]}>{`${MODE_TEXT.silent.label}. ${S.silentLabel}`}</Text> : null}
@@ -126,7 +127,7 @@ export default function Play() {
           {under}
         </Text>
 
-        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginTop: 16 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 16 }}>
           <Ctl icon="play-skip-back" label={S.previous} onPress={p.previous} ink={ink} disabled={!lines.length} />
           <Ctl icon={p.playing ? 'pause' : 'play'} label={p.playing ? S.pause : S.play} onPress={p.toggle} ink={ink} big disabled={!lines.length || !prefs.noteSeen || needFlashNote} />
           <Ctl icon="play-skip-forward" label={S.next} onPress={p.next} ink={ink} disabled={!lines.length} />
@@ -220,7 +221,7 @@ function NowPlaying({ visible, onClose, p, name, lines, ink, onEdit }: { visible
   const mode = p.volumes.mode;
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={[column, { padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
           <Text accessibilityRole="header" style={[typo('title', S.nowPlaying), { color: ink.fg, flex: 1 }]}>{S.nowPlaying}</Text>
           <Ctl icon="close" label={S.close} onPress={onClose} ink={ink} />

@@ -21,7 +21,7 @@ export const PHASES: { id: PhaseId; title: L3; from: number; to: number }[] = [
   { id: 'names', title: t('Sargam and note names', 'ਸਰਗਮ ਅਤੇ ਸੁਰਾਂ ਦੇ ਨਾਂ', 'सरगम और सुरों के नाम'), from: 1, to: 7 },
   { id: 'hands', title: t('Hand position and rhythm', 'ਹੱਥਾਂ ਦੀ ਥਾਂ ਅਤੇ ਤਾਲ', 'हाथों की स्थिति और ताल'), from: 8, to: 14 },
   { id: 'colours', title: t('Komal and tivra, bellows, loud and soft', 'ਕੋਮਲ ਤੇ ਤੀਵਰ, ਧੌਂਕਣੀ, ਉੱਚੀ ਤੇ ਹੌਲੀ ਆਵਾਜ਼', 'कोमल और तीव्र, धौंकनी, तेज़ और धीमी आवाज़'), from: 15, to: 21 },
-  { id: 'songs', title: t('Alankars, then shabads', 'ਅਲੰਕਾਰ, ਫਿਰ ਸ਼ਬਦ', 'अलंकार, फिर शब्द'), from: 22, to: 30 },
+  { id: 'songs', title: t('Alankars, then shabads', 'ਅਲੰਕਾਰ, ਫਿਰ ਸ਼ਬਦ', 'अलंकार, फिर शबद'), from: 22, to: 30 },
 ];
 
 const p = (id: string): PieceRef => ({ kind: 'piece', id });

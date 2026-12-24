@@ -1,5 +1,16 @@
 # Changelog
 
+## Next and Previous on the phone's lock screen and headsets
+
+For everything that plays from a list, on Android and iPhone, by a small native helper (`modules/sangat-track-buttons`)
+and no new package. Not tried on a phone yet: it needs new builds and the list in docs/LOCK-SCREEN.md.
+## Undo and History for points, Kirat, news, feedback, welcome texts and imports (`duet/todo`)
+
+Every change the dashboard makes in these six parts is in Changes in plain words, with an Undo that puts back exactly what
+was there or says why it cannot. History buttons on their pages open Changes for that part or one item. What a person wrote
+is kept for Undo for 24 hours at most, apart from the log (`backend/undostore.js`, docs/BACKEND-SECURITY.md). Undo of a change
+that deleted several rows at once now puts them back in their right places.
+
 ## The server and the dashboard after the critique of 24 December (`fix/critique-I`)
 
 The server answers every request (a plain "back soon" when it cannot) and goes on after an error; `keepalive.js` starts it

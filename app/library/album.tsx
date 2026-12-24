@@ -6,7 +6,7 @@ import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trCount } from '@/listen/words';
+import { trCount } from '@/listen/say';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { searchReady, useTracks } from '@/library/hooks';
@@ -36,7 +36,7 @@ export default function Album() {
   const by = tracks.tracks[0]?.artist || String(name);
   // Titles in the chosen language (feat_titles_i18n): the album's and the ragi's name as the owner typed it.
   const { tt, flag } = useTitles();
-  const albumName = every ? 'All tracks' : String(album) ? tt('album', String(album), albumLabel(String(album))) : albumLabel('');
+  const albumName = every ? ct('All tracks') : String(album) ? tt('album', String(album), albumLabel(String(album))) : ct(albumLabel(''));
   const albumNote = !every && String(album) ? flag('album', String(album), albumLabel(String(album))) : '';
   const byLine = [String((by && artist ? tt('ragi', String(artist), by) : by) || '').trim(), tracks.load === 'ready' && !q ? trCount(ct, tracks.total, 'track') : ''].filter(Boolean).join(' - ');
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
@@ -53,7 +53,7 @@ export default function Album() {
         ListHeaderComponent={
           <LibraryHeader>
             <Text accessibilityRole="header" style={[typo('title', albumName), { color: t.ink }]}>{albumName}</Text>
-            {albumNote ? <Text style={[type.small, { color: t.sub }]}>{albumNote}</Text> : null}
+            {albumNote ? <Text style={[typo('small', albumNote), { color: t.sub }]}>{albumNote}</Text> : null}
             <Text style={[typo('label', byLine), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{byLine}</Text>
             {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={q && tracks.load === 'ready' ? tracks.total : null} searching={!!q && tracks.load === 'loading'} /> : null}
             {tracks.load === 'ready' && !tracks.total && !q ? <StateNote art={EmptyListen} body={ct('Nothing here right now.')} /> : null}

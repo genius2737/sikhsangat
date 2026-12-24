@@ -197,7 +197,7 @@ export default function AffirmationList() {
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, paddingRight: 6 }}>
-                  <Text style={[typo('body', l.text), { color: t.ink, opacity: l.off ? 0.5 : 1, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
+                  <Text style={[typo('body', l.text), { color: l.off ? t.sub : t.ink, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
                   {looksLikeGurbani(l.text) ? <Text style={[typo('small', S.noGurbani), { color: t.ink }]}>{S.noGurbani}</Text> : null}
                   {list?.base && was(l.id) != null && was(l.id) !== l.text ? <Text style={[typo('small', L(EDIT.changedTag)), { color: t.sub }]}>{L(EDIT.changedTag)}</Text> : null}
                   {edit && seen[l.id] ? <Text style={[typo('small', `${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`), { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
@@ -210,7 +210,7 @@ export default function AffirmationList() {
                   ) : null}
                 </View>
                 {/* The buttons move under the line when the two do not fit side by side (phones). */}
-                <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, justifyContent: 'flex-end', marginLeft: 'auto' }}>
                 {CAN_RECORD ? <RoundButton icon="mic-outline" label={`${S.record}: ${l.text}`} onPress={() => setRecordLine({ id: l.id, text: l.text })} /> : null}
                 {targetId ? (
                   <>

@@ -6,7 +6,7 @@ phone (model, Android or iOS version) and the result next to each.
 ## Background play and the lock screen
 
 1. Play a Library kirtan, lock the phone, wait 5 minutes. Expected: it keeps playing; the lock screen shows the title,
-   the ragi and Play/Pause with Back 10 s / Forward 10 s.
+   the ragi and Play/Pause with Back 10 s / Forward 10 s (in a list: Previous and Next instead, docs/LOCK-SCREEN.md).
 2. Play a radio station marked "Plays here", lock the phone. Expected: it keeps playing; the lock screen shows it as
    live (no seek bar).
 3. Android 13 or later, first play after install: the app asks for notifications (media controls live in a
@@ -27,8 +27,8 @@ phone (model, Android or iOS version) and the result next to each.
 ## Headphones and Bluetooth
 
 9. Wired headphones out while playing. Expected: playback pauses (the phone's usual rule) and the app shows Paused.
-10. Bluetooth headphones: Play/Pause and next-track buttons on the headphones. Expected: Play/Pause works; note what
-    the next-track button does.
+10. Bluetooth headphones: Play/Pause and next-track buttons on the headphones. Expected: Play/Pause works, and
+    next-track moves one track in a list (docs/LOCK-SCREEN.md has the whole list to tick).
 11. Sing along (Library kirtan with lines, Sing and record) and the Sing screen (More > Sing Kirtan) with Bluetooth
     headphones: does the music keep playing through the headphones once the microphone opens? On iPhone, does it move
     to the earpiece or get quieter? (Recording switches the phone's audio mode.) Is Voice earlier / later needed, and

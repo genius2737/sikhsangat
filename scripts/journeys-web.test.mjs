@@ -65,7 +65,7 @@ async function startBackend(dataDir) {
   const port = await freePort();
   if (port === 4000) throw new Error('refusing port 4000');
   const password = 'journeys-' + Math.random().toString(36).slice(2);
-  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', ADMIN_PASSWORD: password }, stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', RADIO_CHECK: 'off', LIBRARY_CHECK: 'off', ADMIN_PASSWORD: password }, stdio: ['ignore', 'ignore', 'pipe'] });
   let err = '';
   child.stderr.on('data', (d) => { err += d; });
   const url = `http://127.0.0.1:${port}`;

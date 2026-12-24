@@ -16,6 +16,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { HomeButton } from '@/page/WayOn';
+import { baniIn } from '@/nitnem/baniIn';
 
 // The Library's own name for its folder of paths.
 const LIBRARY_PATHS = 'Nitnem and Paths';
@@ -65,7 +66,8 @@ export default function PaathAudio() {
               <ArchTile
                 key={f.baniId}
                 gurmukhi={NITNEM.find((x) => x.id === f.baniId)?.gurmukhi}
-                label={nameOf(f.baniId)}
+                label={lang === 'pa' && NITNEM.some((x) => x.id === f.baniId) ? '' : baniIn(lang, f.baniId, nameOf(f.baniId))}
+                accessibilityLabel={`${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)}`}
                 detail={versionsText(f.count, lang)}
                 onPress={() => router.push({ pathname: '/paath/bani', params: { id: String(f.baniId) } })}
               />
@@ -79,7 +81,7 @@ export default function PaathAudio() {
           {g.banis.map((b) => (
             <View key={b.baniId} style={{ marginBottom: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-                <Text style={[typo('bodyStrong', nameOf(b.baniId)), { color: t.ink, flex: 1 }]}>{nameOf(b.baniId)}</Text>
+                <Text style={[typo('bodyStrong', baniIn(lang, b.baniId, nameOf(b.baniId))), { color: t.ink, flex: 1 }]}>{baniIn(lang, b.baniId, nameOf(b.baniId))}</Text>
                 <Pill label={tr('read', lang)} icon="book-outline" onPress={() => read(b.baniId)} />
               </View>
               {b.items.length ? <ListGroup>{b.items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}</ListGroup> : null}

@@ -186,7 +186,9 @@ export default function KiratPost() {
       {fieldError('customType')}
 
       {label(TEXT.titleLabel)}
-      <TextBox value={draft.title} onChangeText={set('title')} accessibilityLabel={TEXT.titleLabel} accessibilityHint={TEXT.titleHintFor(shape)} placeholder={TEXT.titleHintFor(shape)} placeholderTextColor={t.sub} maxLength={LIMITS.title} style={input(bad('title'))} />
+      {/* Above the box, not in it: the examples are longer than one line on a phone and were cut. */}
+      <Text style={[typo('small', TEXT.titleHintFor(shape)), { color: t.sub, marginBottom: 6 }]}>{TEXT.titleHintFor(shape)}</Text>
+      <TextBox value={draft.title} onChangeText={set('title')} accessibilityLabel={TEXT.titleLabel} accessibilityHint={TEXT.titleHintFor(shape)} maxLength={LIMITS.title} style={input(bad('title'))} />
       {count(draft.title, LIMITS.title)}
       {fieldError('title')}
 

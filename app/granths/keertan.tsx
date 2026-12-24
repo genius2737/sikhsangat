@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { GText, ListGroup, ListItem, type, useTheme, column } from '@/ui';
+import { GText, ListGroup, ListItem, type, typo, useTheme, column } from '@/ui';
 import { plainRoman } from '@/paath/logic';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -47,10 +47,10 @@ export default function Keertan() {
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: L.keertan }} />
       <GText size={26} bold>{title || 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ'}</GText>
-      <Text style={[type.small, { color: t.sub, marginBottom: 14 }]}>{L.keertanNote}</Text>
+      <Text style={[typo('small', L.keertanNote), { color: t.sub, marginBottom: 14 }]}>{L.keertanNote}</Text>
       {scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder={L.filterList} count={q && (header ? index.data : heads.data) ? (header ? shabads.length : headings.length) : null} />
         : search ? <SearchBox value={typed} onChange={setQ} placeholder={L.filterList} /> : null}
-      {none && !scopes ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub }]}>{L.filterNone}</Text> : null}
+      {none && !scopes ? <Text accessibilityLiveRegion="polite" style={[typo('body', L.filterNone), { color: t.sub }]}>{L.filterNone}</Text> : null}
       {header ? (
         !index.data ? <Loading err={index.err} retry={index.retry} /> : (
           <ListGroup>
@@ -66,7 +66,7 @@ export default function Keertan() {
           ))}
         </ListGroup>
       )}
-      <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
+      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

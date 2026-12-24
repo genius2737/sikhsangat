@@ -3,7 +3,7 @@ import { AppState, Platform, Pressable, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Button, Card, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
+import { Button, Card, fonts, GURMUKHI_LINE, ListBlock, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
 import { DisplaySection } from '@/display/DisplaySection';
@@ -12,6 +12,7 @@ import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { useApp } from '@/store';
 import { useAppLang, useOnboarding } from '@/onboarding/store';
+import { LangNote } from '@/onboarding/LangNote';
 import { reminderWords } from '@/calendar/remindStrings';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
@@ -19,8 +20,7 @@ import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { TEXT as OWNER_TEXT } from '@/locallibrary/logic';
 import { useEverywhere, useBackgroundLines } from '@/affirmations/everywhereStore';
 import { statusOf, STATUS_TEXT } from '@/affirmations/everywhere';
-import { TEXT as AFFIRM, t3 } from '@/affirmations/everywhereText';
-import { V as VOICE } from '@/affirmations/bgvoiceText';
+import { EVERYWHERE, VOICE_TITLE, t3 } from '@/affirmations/notice';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
@@ -40,12 +40,13 @@ import { MeaningSettings } from '@/dailyquote/MeaningSettings';
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
 
 // The row to the background affirmations, saying what they are doing now, or why nothing shows.
+AffirmRow.padsItself = true; // it is a ListItem (src/ui.tsx ListGroup)
 function AffirmRow() {
   const ct = useChrome();
   const lang = useChromeLang();
   const p = useEverywhere();
   const { pool } = useBackgroundLines(p);
-  return <ListItem icon="leaf" label={t3(AFFIRM.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
+  return <ListItem icon="leaf" label={t3(EVERYWHERE.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
 }
 
 function ReminderSettings() {
@@ -167,8 +168,8 @@ function AlarmPicker({ onPick }: { onPick: (i: ListenItem) => void }) {
       {items.map((i) => (
         <Pressable key={i.key} accessibilityRole="button" accessibilityLabel={at('Use {title}', { title: i.title })} style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 4 }}
           onPress={() => onPick(i)}>
-          <Text style={[type.body, { color: t.ink }]}>{i.title}</Text>
-          {i.artist || i.kind === 'radio' ? <Text style={[type.small, { color: t.sub }]}>{i.kind === 'radio' ? i.note : i.artist}</Text> : null}
+          <Text style={[typo('body', i.title), { color: t.ink }]}>{i.title}</Text>
+          {i.artist || i.kind === 'radio' ? <Text style={[typo('small', i.kind === 'radio' ? i.note : i.artist), { color: t.sub }]}>{i.kind === 'radio' ? i.note : i.artist}</Text> : null}
         </Pressable>
       ))}
     </View>
@@ -237,8 +238,8 @@ function AlarmSettings() {
       <SectionTitle title={at('Gurbani alarm')} />
       {stopped && !a.enabled ? (
         <Card tone="sand">
-          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{at('The Gurbani alarm was turned off')}</Text>
-          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{at('Notifications are not allowed for Sangat Saathi, so the alarm could not ring and was switched off. Your time, days and kirtan are kept.')}</Text>
+          <Text accessibilityRole="header" style={[typo('bodyStrong', at('The Gurbani alarm was turned off')), { color: t.ink }]}>{at('The Gurbani alarm was turned off')}</Text>
+          <Text style={[typo('body', at('The Gurbani alarm was turned off')), { color: t.ink, marginTop: 4 }]}>{at('Notifications are not allowed for Sangat Saathi, so the alarm could not ring and was switched off. Your time, days and kirtan are kept.')}</Text>
           <Text style={[typo('small', ct(permissionHelp())), { color: t.sub, marginTop: 4 }]}>{ct(permissionHelp())}</Text>
           <Row style={{ marginTop: 12, flexWrap: 'wrap' }}>
             <Button title={ct('Turn on again')} icon="notifications" onPress={() => turnOn(true)} />
@@ -248,17 +249,17 @@ function AlarmSettings() {
       ) : null}
       {a.enabled && exact === 'late' ? (
         <Card tone="sand">
-          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{at('This alarm may ring late')}</Text>
-          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{at("Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.")}</Text>
+          <Text accessibilityRole="header" style={[typo('bodyStrong', at('This alarm may ring late')), { color: t.ink }]}>{at('This alarm may ring late')}</Text>
+          <Text style={[typo('body', at('This alarm may ring late')), { color: t.ink, marginTop: 4 }]}>{at("Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.")}</Text>
         </Card>
       ) : null}
       <ListGroup>
         <Toggle label={a.enabled ? at('Alarm at {time}', { time }) : at('Alarm at {time} (off)', { time })} value={a.enabled} onChange={turnOn} />
         <View style={{ paddingVertical: 8 }}>
         <TimePicker label={at('Gurbani alarm')} hour={a.hour} minute={a.minute} onChange={(hour, minute) => apply({ ...a, hour, minute })} />
-        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Days')}</Text>
+        <Text style={[typo('label', at('Days')), { color: t.ink, marginTop: 8 }]}>{at('Days')}</Text>
         <Row style={{ flexWrap: 'wrap', marginTop: 6 }}>{DAYS.map((d) => <Pill key={d.n} label={at(d.short)} accessibilityLabel={at(d.long)} active={a.days.includes(d.n)} onPress={() => toggleDay(d.n)} />)}</Row>
-        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Kirtan')}</Text>
+        <Text style={[typo('label', at('Kirtan')), { color: t.ink, marginTop: 8 }]}>{at('Kirtan')}</Text>
         <Button title={a.track ? a.track.title : at('Choose a kirtan')} tone="ghost" icon="musical-notes-outline" onPress={() => setPicking(!picking)} style={{ marginTop: 6 }} />
         {picking ? <AlarmPicker onPick={(i) => { setPicking(false); setNote(''); apply({ ...a, track: pickedTrack(i) }); }} /> : null}
         {a.track && routineOn && a.routine ? <Button title={at('Wake with no kirtan')} tone="ghost" icon="close-outline" onPress={() => apply({ ...a, track: null })} style={{ marginTop: 6 }} /> : null}
@@ -269,9 +270,9 @@ function AlarmSettings() {
             <Button title={at('Change my Amritvela routine')} tone="ghost" icon="list" onPress={() => router.push('/amritvela-routine')} style={{ marginTop: 6 }} />
           </View>
         ) : null}
-        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Snooze')}</Text>
+        <Text style={[typo('label', at('Snooze')), { color: t.ink, marginTop: 8 }]}>{at('Snooze')}</Text>
         <Row style={{ marginTop: 6 }}>{SNOOZE_MINUTES.map((m) => <Pill key={m} label={at('{n} min', { n: m })} active={a.snooze === m} onPress={() => apply({ ...a, snooze: m })} />)}</Row>
-        {note ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}
+        {note ? <Text accessibilityLiveRegion="polite" style={[typo('body', note), { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}
         <P muted style={{ fontSize: 13, marginTop: 8 }}>{alarmSummary(a, at)}</P>
         <Button title={at('Test the alarm')} tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8 }} />
         {a.enabled ? <Button title={at('Turn alarm off')} tone="ghost" icon="close-circle-outline" onPress={() => turnOn(false)} style={{ marginTop: 8 }} /> : null}
@@ -342,9 +343,9 @@ function ContentRow({ refresh, online }: { refresh: () => Promise<void>; online:
   const detail = row.detail ? ct(row.detail) : undefined;
   return (
     <ListGroup>
-      <View accessibilityLiveRegion="polite">
+      <ListBlock accessibilityLiveRegion="polite">
         <ListItem icon="refresh" onPress={row.canRefresh ? ask : undefined} label={ct(row.label)} detail={detail} a11y={detail ? `${ct(row.label)}. ${detail}` : undefined} />
-      </View>
+      </ListBlock>
     </ListGroup>
   );
 }
@@ -384,7 +385,7 @@ function SettingsList({ has }: { has: { language: boolean } }) {
       {on('affirm_everywhere') ? (
         <ListGroup>
           <AffirmRow />
-          {on('bg_voice') ? <ListItem icon="volume-low" label={t3(VOICE.title, lang)} detail={ct('A calm voice reads your lines quietly. Start, voice, volume and Run all day.')} onPress={() => router.push('/affirmations/voice')} /> : null}
+          {on('bg_voice') ? <ListItem icon="volume-low" label={t3(VOICE_TITLE, lang)} detail={ct('A calm voice reads your lines quietly. Start, voice, volume and Run all day.')} onPress={() => router.push('/affirmations/voice')} /> : null}
         </ListGroup>
       ) : null}
       {on('accounts') && API_URL ? (
@@ -397,9 +398,9 @@ function SettingsList({ has }: { has: { language: boolean } }) {
       ) : null}
       {on('local_library') && API_URL ? (
         <>
-          <SectionTitle title={OWNER_TEXT.section} />
+          <SectionTitle title={ct(OWNER_TEXT.section)} />
           <ListGroup>
-            <ListItem icon="musical-notes" label={OWNER_TEXT.rowTitle} detail={OWNER_TEXT.rowDetail} href="/my-library" />
+            <ListItem icon="musical-notes" label={ct(OWNER_TEXT.rowTitle)} detail={ct(OWNER_TEXT.rowDetail)} href="/my-library" />
           </ListGroup>
         </>
       ) : null}
@@ -467,6 +468,7 @@ function LanguagePage() {
         <>
         <SectionTitle title={ct('App language')} />
         <Row style={{ marginBottom: 8 }}>{LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={tour.saved.lang === l} icon={tour.saved.lang === l ? 'checkmark' : undefined} onPress={() => tour.setLang(l)} />)}</Row>
+        <LangNote />
         <ListGroup>
           <ListItem icon="repeat" label={ct('Repeat the welcome tour')} detail={ct('Language, text size, reminders and a short tour of the app.')} onPress={tour.restart} />
         </ListGroup>

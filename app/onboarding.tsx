@@ -11,6 +11,7 @@ import { ReminderStep } from '@/onboarding/ReminderStep';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { EasySwitch } from '@/easy/EasySwitch';
 import { useOnboarding } from '@/onboarding/store';
+import { LangNote } from '@/onboarding/LangNote';
 import { LANGS, LANG_NAMES, STEPS, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
 import { joinClosingMarks } from '@/reader/closing';
 import { markNoteSeen } from '@/sggsState';
@@ -37,6 +38,7 @@ function Language() {
           {saved.lang === l ? <Icon name="checkmark" size={22} color={th.icon} /> : null}
         </Pressable>
       ))}
+      <LangNote />
     </View>
   );
 }
@@ -101,16 +103,16 @@ export default function Onboarding() {
           {/* No earlier step: a spacer of the same size keeps the row in place, and screen readers never find a button that does nothing. */}
           {before ? (
             <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t('back')} style={edge}>
-              <Text style={[type.label, { color: th.ink }]}>{t('back')}</Text>
+              <Text style={[typo('label', t('back')), { color: th.ink }]}>{t('back')}</Text>
             </Pressable>
           ) : (
             <View style={[edge, { opacity: 0 }]} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden pointerEvents="none">
-              <Text style={[type.label, { color: th.ink }]}>{t('back')}</Text>
+              <Text style={[typo('label', t('back')), { color: th.ink }]}>{t('back')}</Text>
             </View>
           )}
-          <Text accessibilityLiveRegion="polite" style={[type.small, { color: th.sub }]}>{t('step', { n: stepIndex(step) + 1, total: STEPS.length })}</Text>
+          <Text accessibilityLiveRegion="polite" style={[typo('small', t('step', { n: stepIndex(step) + 1, total: STEPS.length })), { color: th.sub }]}>{t('step', { n: stepIndex(step) + 1, total: STEPS.length })}</Text>
           <Pressable onPress={() => { if (step === 'respect') markNoteSeen(); finish(true); }} accessibilityRole="button" accessibilityLabel={t('skip')} style={[edge, { alignItems: 'flex-end' }]}>
-            <Text style={[type.label, { color: th.ink }]}>{t('skip')}</Text>
+            <Text style={[typo('label', t('skip')), { color: th.ink }]}>{t('skip')}</Text>
           </Pressable>
         </View>
         <Picture style={{ alignSelf: 'center', maxWidth: 320 }} />

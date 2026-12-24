@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -18,6 +18,7 @@ import { useSavedQuotes } from '@/dailyquote/savedStore';
 import { fullShabad } from '@/dailyquote/alone';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { useApp } from '@/store';
+import { useChromeLang } from '@/chrome/useChrome';
 
 // Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a card or a phone wallpaper, saved or shared
 // as a picture, with an optional daily reminder. Gurbani text is BaniDB's, unchanged. The day comes from loadCurrent
@@ -39,7 +40,10 @@ export default function DailyQuote() {
   const pref = effectiveQuotePref(state.settings.quoteMeaning, pills, on('meaning_by_section'));
   const saved = useSavedQuotes();
   const rule = usePangtiRule();
-  const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
+  // The app language until a language chip is tapped here or a reminder is set (docs/DESIGN-RULES.md, Language).
+  const app = useChromeLang();
+  const [kept, setPrefsState] = useState<Prefs | null>(null);
+  const prefs = useMemo<Prefs>(() => kept ?? { ...DEFAULT_PREFS, lang: app }, [kept, app]);
   const [kind, setKind] = useState<'card' | 'wallpaper'>('card');
   const [day, setDay] = useState<HukamDay | null>(null);
   const [fromCache, setFromCache] = useState(false);
@@ -48,7 +52,7 @@ export default function DailyQuote() {
   const [perm, setPerm] = useState<Permission>('granted');
   const lang = prefs.lang;
 
-  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => setPrefsState(cleanPrefs(s))).catch(() => {}); }, []);
+  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setPrefsState(cleanPrefs(s)); }).catch(() => {}); }, []);
   const setPrefs = useCallback((p: Prefs) => { setPrefsState(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).catch(() => {}); }, []);
 
   const load = useCallback(() => {
@@ -133,7 +137,7 @@ export default function DailyQuote() {
           {/* The meaning only, from the day's own data: a language the line has no meaning in cannot be chosen. */}
           {pills ? (
             <>
-              <Text style={[type.small, { color: t.ink, marginTop: 16 }]}>{tr('language', lang)}</Text>
+              <Text style={[typo('small', tr('language', lang)), { color: t.ink, marginTop: 16 }]}>{tr('language', lang)}</Text>
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
                 {MEANING_LANGS.map((l) => {
                   const ok = have.includes(l);
@@ -155,7 +159,7 @@ export default function DailyQuote() {
             {/* Saved quotes: kept on this phone, listed on the Saved screen; pressed again it is taken out. */}
             {savedOn ? <Button title={tr(isSaved ? 'savedQuote' : 'saveQuote', lang)} icon={isSaved ? 'heart' : 'heart-outline'} tone="ghost" onPress={() => saved.toggle(toSaved(pangti))} /> : null}
           </View>
-          <Text style={[type.small, { color: t.ink, marginTop: 12 }]}>{tr('source', lang)}</Text>
+          <Text style={[typo('small', tr('source', lang)), { color: t.ink, marginTop: 12 }]}>{tr('source', lang)}</Text>
         </>
       ) : null}
 
@@ -170,7 +174,7 @@ export default function DailyQuote() {
           <Button title="−15" tone="ghost" onPress={() => shift(-15)} accessibilityLabel={tr('earlier', lang)} />
           <Button title="+15" tone="ghost" onPress={() => shift(15)} accessibilityLabel={tr('later', lang)} />
         </View>
-        {perm !== 'granted' ? <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{tr('blocked', lang)}</Text> : null}
+        {perm !== 'granted' ? <Text style={[typo('small', tr('blocked', lang)), { color: t.ink, marginTop: 10 }]}>{tr('blocked', lang)}</Text> : null}
       </Card>
       )}
     </Screen>

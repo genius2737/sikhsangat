@@ -4,14 +4,15 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, MIN_TOUCH, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { HomeButton } from '@/page/WayOn';
-import { cleanPaath, cleanView, TEXT, toPlayerItem, tokenOf, type LocalPaath, type LocalRagi, type LocalReciter, type LocalView } from '@/locallibrary/logic';
+import { cleanPaath, cleanView, TEXT as ENGLISH, toPlayerItem, tokenOf, type LocalPaath, type LocalRagi, type LocalReciter, type LocalView } from '@/locallibrary/logic';
+import { useChrome, useWords } from '@/chrome/useChrome';
 
 type State = 'out' | 'busy' | 'ready' | 'offline' | 'off' | 'error';
 const TIMEOUT_MS = 15000;
@@ -30,6 +31,8 @@ async function ask(path: string, init: { method?: string; token?: string; body?:
 }
 
 export default function MyLibrary() {
+  const ct = useChrome();
+  const TEXT = useWords(ENGLISH); // in the app language (src/chrome/pageStrings.ts)
   const th = useTheme();
   const { on } = useContent();
   const { playList, item: current, toggle } = useListen();
@@ -96,10 +99,10 @@ export default function MyLibrary() {
     <Screen>
       {head}
       <P style={{ marginBottom: 12 }}>{TEXT.intro}</P>
-      {note ? <Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{note}</Text> : null}
+      {note ? <Text accessibilityLiveRegion="polite" selectable style={[typo('body', note), { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{note}</Text> : null}
       {!token ? (
         <View>
-          <Text style={[type.label, { color: th.ink, marginBottom: 6 }]}>{TEXT.password}</Text>
+          <Text style={[typo('label', TEXT.password), { color: th.ink, marginBottom: 6 }]}>{TEXT.password}</Text>
           <TextBox value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={200}
             accessibilityLabel={TEXT.password} returnKeyType="go" onSubmitEditing={signIn}
             style={[type.body, { color: th.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: th.line, borderRadius: radius.chip, backgroundColor: th.card, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 }]} />
@@ -162,17 +165,17 @@ export default function MyLibrary() {
               <Pressable onPress={() => setOpen(open === g.name ? '' : g.name)} accessibilityRole="button" accessibilityState={{ expanded: open === g.name }} aria-expanded={open === g.name}
                 accessibilityLabel={`${g.name}. ${g.count} ${g.count === 1 ? TEXT.recording : TEXT.recordings}`}
                 style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
-                <Text style={[type.bodyStrong, { color: th.ink, flex: 1 }]}>{g.name}</Text>
+                <Text style={[typo('bodyStrong', g.name), { color: th.ink, flex: 1 }]}>{g.name}</Text>
                 <Text style={[type.small, { color: th.sub }]}>{g.count.toLocaleString()}</Text>
                 <Icon name={open === g.name ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
               </Pressable>
               {open === g.name ? g.items.map((it, i) => {
                 const playing = !!current && current.key === `private:${it.id}`;
                 return (
-                  <Pressable key={it.id} onPress={() => play(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? 'Pause' : TEXT.play}: ${it.title}`}
+                  <Pressable key={it.id} onPress={() => play(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 18, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
                     <Icon name={playing ? 'pause' : 'play'} size={18} color={th.ink} />
-                    <Text style={[type.body, { color: th.ink, flex: 1 }]}>{it.title}</Text>
+                    <Text style={[typo('body', it.title), { color: th.ink, flex: 1 }]}>{it.title}</Text>
                   </Pressable>
                 );
               }) : null}

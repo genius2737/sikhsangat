@@ -57,7 +57,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginTop: last ? 0 : 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.field, borderWidth: 1, borderColor: invalid ? t.danger : t.line, backgroundColor: t.card, opacity: pressed ? 0.75 : 1 })}
       >
         <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
-        <Text numberOfLines={lines(1)} style={[typo('bodyStrong', value || empty), { color: value ? t.ink : t.sub, flex: 1, textAlign: 'right' }]}>{value || empty}</Text>
+        <Text numberOfLines={lines(2)} style={[typo('bodyStrong', value || empty), { color: value ? t.ink : t.sub, flex: 1, textAlign: 'right' }]}>{value || empty}</Text>
         <Icon name="chevron-down" size={18} color={t.icon} />
       </Pressable>
 

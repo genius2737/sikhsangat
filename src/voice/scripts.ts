@@ -456,11 +456,11 @@ export const BUILT_HI = {
     'ੲ': 'यह मात्राओं के साथ इ, ई और ए की आवाज़ उठाती है।',
   } as Record<string, string>,
   rare: 'आजकल के शब्दों में यह बहुत कम आता है।',
-  example: 'नीचे एक रोज़ का पंजाबी शब्द है, और अंग्रेज़ी में उसका मतलब। मात्राएँ सीखने के बाद आप ऐसे शब्द पढ़ पाएँगे।',
+  example: 'नीचे एक रोज़ का पंजाबी शब्द है, और उसका मतलब। मात्राएँ सीखने के बाद आप ऐसे शब्द पढ़ पाएँगे।',
   writing: 'लिखने के लिए: पहले अक्षर का शरीर बाईं ओर से बनाइए, फिर ऊपर की लाइन। गेम में इसे कुछ बार ट्रेस कीजिए।',
   syllables: (vowel: string) => `अब ${vowel}, उन अक्षरों पर जो आप जानते हैं। हर एक पढ़िए: पहले अक्षर की आवाज़, फिर मात्रा की।`,
   plain: 'अब बिना मात्रा वाले अक्षर, जो आप जानते हैं। हर एक पढ़िए: अक्षर की आवाज़, छोटे अ के साथ।',
-  words: ['ये वे शब्द हैं, जो आप अब पढ़ सकते हैं।', 'हर शब्द टुकड़ों में पढ़िए, फिर अंग्रेज़ी में लिखा उसका मतलब देखिए।', 'सही पंजाबी आवाज़ किसी पंजाबी बोलने वाले से सुनिए।'],
+  words: ['ये वे शब्द हैं, जो आप अब पढ़ सकते हैं।', 'हर शब्द टुकड़ों में पढ़िए, फिर उसका मतलब देखिए।', 'सही पंजाबी आवाज़ किसी पंजाबी बोलने वाले से सुनिए।'],
 };
 export const BUILT_EN = {
   letter: (name: string, sound: string) => `This letter is ${name}. Its sound: ${sound}.`,
@@ -498,14 +498,5 @@ export const COACH_HI = {
   showMe: 'चाहें तो "शो मी" दबाइए।',
 };
 
-// ---------- notes on screen ----------
-// Shown when the phone has no Hindi voice: in Hindi and English, with where to install one.
-export const NO_HINDI_VOICE = {
-  hi: 'इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए।',
-  en: 'This phone has no Hindi voice yet. Add one in the phone\'s settings, then open the app again.',
-  android: 'Android: Settings > System > Languages > Text-to-speech > Preferred engine (Speech Services by Google) > Install voice data > Hindi (India).',
-  ios: 'iPhone: Settings > Accessibility > Spoken Content > Voices > Hindi.',
-  other: 'Or choose Indian English as the voice language.',
-};
-export const NO_ENGLISH_VOICE = 'This phone has no Indian English voice; another English voice is used. To add one: Settings > Text-to-speech (Android) or Settings > Accessibility > Spoken Content > Voices (iPhone).';
-export const SAMPLE = { hi: 'नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा।', en: 'Hello! I am your Voice Tutor. I will read each step to you, slowly.' };
+// The notes on screen and the test line: ./notes.ts, which the app shows before these scripts are read in.
+export { NO_ENGLISH_VOICE, NO_HINDI_VOICE, SAMPLE } from './notes.ts';

@@ -3,8 +3,8 @@ import { ScrollTop } from '@/scrollTop';
 import { Platform, ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FavButton } from '@/favourites/FavSheet';
-import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type, typo } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { fonts, GURMUKHI_LINE, latinText, ProgressBar, radius, typo, column } from '@/ui';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useCoursePath, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { GameButton, HearIt, LText } from '@/learn/components';
@@ -26,6 +26,7 @@ export default function StepScreen() {
 
 function Step() {
   const ct = useChrome();
+  const say = useSaid('learn'); // the lesson's own lines (src/learn/lessonText.ts); what holds Gurbani, or is not there, stays as written
   const { n: raw } = useLocalSearchParams<{ n?: string }>();
   const d = useCourseData();
   const steps = d.steps;
@@ -60,8 +61,7 @@ function Step() {
   const questions = useMemo(() => (phase === 'check' ? stepCheck(d, index, x, Math.random, course, today) : []), [phase, attempt, d, index, x]);
   const games = useMemo(() => courseGames(index, d, x), [index, d, x]);
   const s = x.textScale;
-  // The page's own text (its title, big letters, body lines and new words) is lesson content and stays as it is.
-  const title = ct('Step {n}: {title}', { n: index + 1, title: ct(step.title) });
+  const title = ct('Step {n}: {title}', { n: index + 1, title: say(step.title) });
   if (!ready || page == null) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }}><Stack.Screen options={{ title }} /></ScrollView>;
 
   const passed = course.passed.includes(step.id);
@@ -73,6 +73,7 @@ function Step() {
   const stepLine = `${ct('Step {n} of {total}', { n: index + 1, total: steps.length })}${passed ? ` · ${ct('passed')}` : ''}`;
   const pageLine = ct('Page {n} of {total}', { n: page + 1, total: pages.length });
   const repeatLine = ct('Repeat goes back to the first page of this step.') + (pages[0].say && canHear(pages[0].say) ? ` ${ct('It says the page again.')}` : '');
+  const pgTitle = pg ? say(pg.title) : '', pgRoman = pg?.roman ? say(pg.roman) : '';
   const newWords = ct('New words');
   const noRecording = ct('No one has recorded this yet, and a computer voice never reads Gurbani here. Please learn its sound from a Giani or a teacher.');
   const readDone = ct('You have read this step along. Well done.');
@@ -121,7 +122,7 @@ function Step() {
   };
 
   return (
-    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title, headerRight: () => <FavButton item={{ key: `lesson:${index}`, title }} /> }} />
       {phase === 'check' ? (
         <ScrollTop.Provider value={toTop}>
@@ -168,14 +169,14 @@ function Step() {
           </View>
           <View style={{ marginBottom: 14 }}><ProgressBar value={(page + 1) / pages.length} /></View>
           <View style={{ gap: 10, paddingBottom: 14, borderBottomWidth: look.border, borderBottomColor: look.line }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, color: look.ink, fontSize: 24 * s, lineHeight: 32 * s }}>{pg.title}</Text>
+            <Text accessibilityRole="header" style={[latinText(pgTitle) ? { fontFamily: fonts.serifBold, fontSize: 24 * s, lineHeight: 32 * s } : typo('title', pgTitle, 24 * s), { color: look.ink }]}>{pgTitle}</Text>
             {pg.big ? (
               <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, textAlign: 'center', fontSize: (long ? 30 : 72) * s, lineHeight: GURMUKHI_LINE((long ? 30 : 72) * s) }}>{pg.big}</Text>
             ) : null}
-            {pg.roman ? <Text style={[type.bodyStrong, { color: look.ink, textAlign: 'center', fontSize: 18 * s, lineHeight: 26 * s }]}>{pg.roman}</Text> : null}
-            {pg.say ? <View style={{ alignItems: 'center' }}>{recorded ? <SpeakRow sound={sound} text={pg.say} name={pg.title} center rate={x.speechRate} scale={s} /> : <HearIt text={pg.say} speech={speech} x={x} />}</View> : null}
+            {pgRoman && pgRoman !== pg.big ? <Text style={[typo('bodyStrong', pgRoman, 18 * s, 26 * s), { color: look.ink, textAlign: 'center' }]}>{pgRoman}</Text> : null}
+            {pg.say ? <View style={{ alignItems: 'center' }}>{recorded ? <SpeakRow sound={sound} text={pg.say} name={pgTitle} center rate={x.speechRate} scale={s} /> : <HearIt text={pg.say} speech={speech} x={x} />}</View> : null}
             {pg.recording ? (recorded && sound.source(pg.recording).kind === 'recording'
-              ? <View style={{ alignItems: 'center' }}><SpeakRow sound={sound} text={pg.recording} name={pg.title} center rate={x.speechRate} scale={s} /></View>
+              ? <View style={{ alignItems: 'center' }}><SpeakRow sound={sound} text={pg.recording} name={pgTitle} center rate={x.speechRate} scale={s} /></View>
               : <LText x={x} muted center>{noRecording}</LText>) : null}
             {path.on && pg.say && speech.checked && !speech.available && !(recorded && (sound.state === 'loading' || sound.source(pg.say).kind === 'recording')) && page === pages.findIndex((p) => p.say) ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 4 }}>
@@ -184,13 +185,13 @@ function Step() {
                 <Text style={[typo('body', voiceHelp, 15 * s, 22 * s), { color: look.ink }]}>{voiceHelp}</Text>
               </View>
             ) : null}
-            {pg.body.map((line, i) => <Text key={i} style={{ fontFamily: /[਀-੿]/.test(line) ? fonts.gurmukhi : fonts.body, color: look.ink, fontSize: 18 * s, lineHeight: /[\u0A00-\u0A7F]/.test(line) ? GURMUKHI_LINE(18 * s) : 28 * s }}>{line}</Text>)}
+            {pg.body.map(say).map((line, i) => <Text key={i} style={[typo('body', line, 18 * s, 28 * s), { color: look.ink }]}>{line}</Text>)}
             {pg.terms?.length ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 6 }}>
                 <Text accessibilityRole="header" style={[typo('bodyStrong', newWords, 16 * s), { color: look.ink }]}>{newWords}</Text>
                 {pg.terms.map((term) => (
-                  <Text key={term.term} style={[type.body, { color: look.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>
-                    <Text style={{ fontFamily: fonts.bold }}>{term.term}</Text>: {term.meaning}
+                  <Text key={term.term} style={[typo('body', say(term.meaning), 16 * s, 24 * s), { color: look.ink }]}>
+                    <Text style={{ fontFamily: typo('bodyStrong', say(term.term)).fontFamily }}>{say(term.term)}</Text>: {say(term.meaning)}
                   </Text>
                 ))}
               </View>

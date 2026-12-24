@@ -59,8 +59,8 @@ export function LocalRecordings() {
                   accessibilityRole="button" accessibilityLabel={`${playing ? L.pause : L.play}: ${x.title}. ${detail}`}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 16, paddingVertical: 8, opacity: pressed ? 0.7 : 1 })}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[type.label, { color: t.ink }]}>{x.title}</Text>
-                    <Text style={[type.small, { color: t.sub }]}>{detail}</Text>
+                    <Text style={[typo('label', x.title), { color: t.ink }]}>{x.title}</Text>
+                    <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text>
                   </View>
                   <View style={{ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: playing ? t.sand : 'transparent' }}>
                     <Icon name={playing ? 'pause-circle-outline' : 'play-circle-outline'} size={32} color={t.icon} />
@@ -72,8 +72,8 @@ export function LocalRecordings() {
           {q && !shown.length ? note(L.none, true) : null}
           {failed ? note(L.failed, true) : null}
           <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 8 }]}>{L.credit}</Text>
-          <Text style={[type.small, { color: t.sub }]}>{L.creditPa}</Text>
-          <Text style={[type.small, { color: t.sub }]}>{L.creditHi}</Text>
+          <Text style={[typo('small', L.creditPa), { color: t.sub }]}>{L.creditPa}</Text>
+          <Text style={[typo('small', L.creditHi), { color: t.sub }]}>{L.creditHi}</Text>
         </>
       ) : null}
     </View>

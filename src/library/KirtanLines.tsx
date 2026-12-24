@@ -8,7 +8,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { GURMUKHI_LINE, GURMUKHI_LINE_RATIO, MIN_TOUCH, SwitchRow, fonts, type, typo, useTheme, radius } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trKaraokeCredit } from '@/listen/words';
+import { trKaraokeCredit } from '@/listen/say';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
@@ -94,7 +94,7 @@ export default function KirtanLines() {
       accessibilityState={{ disabled }}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, borderRadius: radius.round, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}
     >
-      <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.onNavy }]}>{label}</Text>
     </Pressable>
   );
 

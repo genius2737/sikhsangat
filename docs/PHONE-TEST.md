@@ -72,6 +72,17 @@ Before you start: Wi-Fi on, volume at about half, and do not use headphones for 
       Trying again…", then the full message with Try again. Turn Wi-Fi on and press Try again: it plays.
 - [ ] Lock the phone while a station plays: the sound continues, and the lock screen shows pause and play.
 
+### Next and Previous on the lock screen and headsets
+Needs a new build (Android, and one for iPhone). The full list to tick is in [LOCK-SCREEN.md](LOCK-SCREEN.md); the short one:
+- [ ] Play the first of a kirtan list and lock the phone: Play / Pause and Next. Press Next: the title changes, and
+      Previous is there too. On the last track there is no Next.
+- [ ] Next and Previous on a Bluetooth headset and in the car move one track, not two.
+- [ ] Two presses on a one-button wired headset: Next. (Three presses for Previous only on iPhone.)
+- [ ] The screen off for 10 minutes, then Next on the headset: the next one plays with sound.
+- [ ] A phone call in between: afterwards Play and Next on the lock screen work.
+- [ ] The same with a paath from the Nitnem folder.
+- [ ] One recording on its own: Back 10 s and Forward 10 s. Radio: only Play / Pause.
+
 ### Amritvela
 - [ ] The Amritvela screen opens. The live player shows (or says the channel is not live). More from the trust lists
       channels and albums; each plays inside.
@@ -101,7 +112,7 @@ These are the items no automated test covers. The phone test above is the check 
 
 - The SGPC certificate fix on Android (needs the built APK).
 - Taps inside the YouTube and SoundCloud players on a phone (logo, share, "Watch on YouTube").
-- Background play and the lock screen controls.
+- Background play and the lock screen controls, with Next and Previous there and on headsets (LOCK-SCREEN.md).
 - Automatic retry on a real mobile network that drops.
 - Even volume by ear, and karaoke timing by ear.
 - The TV page on a real TV browser (docs/TV.md).

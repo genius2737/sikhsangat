@@ -14,7 +14,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { MIN_TOUCH, typo, useTheme, radius } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trTuneFeedback } from '@/listen/words';
+import { trTuneFeedback } from '@/listen/say';
 import { useListen } from '@/listen/PlayerProvider';
 import { askMic, MicStream } from '@/harmonium/mic';
 import { midiOfHz, type Pitch } from '@/harmonium/coach';

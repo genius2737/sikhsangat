@@ -1,0 +1,112 @@
+// The phone's lock screen, notification and headset buttons for the shared player (docs/LOCK-SCREEN.md). Pure: the player
+// and the native helper are handed in, so it runs under plain Node tests (src/listen/trackButtons.test.mjs).
+//
+// What the lock screen shows, for kirtan, paath, katha and everything else that plays through the app's list alike:
+//   a recording in a list    Previous, Play / Pause, Next. Each only while there is one: no Previous on the first, no Next
+//                            on the last; Shuffle and Repeat all count as in the player (src/listen/queue.ts).
+//   a recording on its own   Back 10 s, Play / Pause, Forward 10 s, as before.
+//   live radio               Play / Pause.
+// The position bar stays for every recording. Without the native helper (Expo Go, an older build, or a phone where it could
+// not be put up) every recording shows Back 10 s and Forward 10 s, as before.
+import type { ListenItem } from './logic';
+import type { MediaMeta } from './mediaSession';
+
+export type TrackButtons = { next: boolean; previous: boolean };
+export type TrackAction = 'next' | 'previous';
+export type LockOptions = { isLiveStream: true } | { showSeekForward: boolean; showSeekBackward: boolean };
+
+export const NO_BUTTONS: TrackButtons = { next: false, previous: false };
+
+export function buttonsFor(o: { kind: ListenItem['kind']; hasNext: boolean; hasPrev: boolean }): TrackButtons {
+  return o.kind === 'radio' ? NO_BUTTONS : { next: o.hasNext, previous: o.hasPrev };
+}
+
+// The phone has room for one pair beside Play / Pause (iOS shows only the seconds when both pairs are on), so the seconds
+// give way while there is a next or a previous.
+export function lockOptions(kind: ListenItem['kind'], b: TrackButtons, tracks: boolean): LockOptions {
+  if (kind === 'radio') return { isLiveStream: true };
+  const seconds = !(tracks && (b.next || b.previous));
+  return { showSeekForward: seconds, showSeekBackward: seconds };
+}
+
+// One press can arrive twice (a headset that sends its key by two ways), and a press can meet a track that has just
+// started by itself or from a button in the app. Inside SAME_PRESS_MS of either it is not a second jump.
+export const SAME_PRESS_MS = 300;
+export function pressGate(now: () => number = Date.now) {
+  let last: { action: TrackAction; at: number } | null = null;
+  let started = -Infinity;
+  return {
+    started() { started = now(); },
+    allow(action: TrackAction): boolean {
+      const t = now();
+      if (t - started < SAME_PRESS_MS) return false;
+      if (last && last.action === action && t - last.at < SAME_PRESS_MS) return false;
+      last = { action, at: t };
+      return true;
+    },
+  };
+}
+
+export type LockPlayer = {
+  setActiveForLockScreen: (active: boolean, meta?: { title: string; artist: string; albumTitle: string }, options?: LockOptions) => void;
+  clearLockScreenControls: () => void;
+};
+// modules/sangat-track-buttons, put into one shape for both phones by trackButtonsNative.ts.
+export type NativeButtons = { before: () => void; set: (b: TrackButtons) => void };
+
+const same = (a: TrackButtons, b: TrackButtons) => a.next === b.next && a.previous === b.previous;
+
+// describe: the title, ragi and album of an item (metaOf in ./mediaSession, the same words as the website's lock screen).
+export function lockScreen(player: LockPlayer, native: NativeButtons | null, describe: (it: ListenItem) => MediaMeta) {
+  let helper = native;
+  let shown: { item: ListenItem; buttons: TrackButtons } | null = null;
+
+  const put = (b: TrackButtons) => { try { helper?.set(b); } catch { helper = null; } };
+  function show(item: ListenItem, b: TrackButtons) {
+    const m = describe(item);
+    try { helper?.before(); } catch { helper = null; }
+    player.setActiveForLockScreen(true, { title: m.title, artist: m.artist, albumTitle: m.album }, lockOptions(item.kind, b, !!helper));
+    shown = { item, buttons: b };
+    // Always, also with no buttons: Android has a new session after every call above, and iOS keeps the last ones.
+    const had = !!helper;
+    put(b);
+    // The helper failed at this very moment: show the seconds instead.
+    if (had && !helper && (b.next || b.previous)) show(item, b);
+  }
+  return {
+    // A track starts: its title and buttons.
+    show,
+    // The list, Shuffle or Repeat changed while it plays.
+    update(b: TrackButtons) {
+      if (!shown || same(shown.buttons, b)) return;
+      const before = lockOptions(shown.item.kind, shown.buttons, !!helper);
+      const after = lockOptions(shown.item.kind, b, !!helper);
+      // Seconds and track buttons change places: the player has to be shown again.
+      if (JSON.stringify(before) !== JSON.stringify(after)) { show(shown.item, b); return; }
+      shown.buttons = b;
+      put(b);
+    },
+    clear() {
+      shown = null;
+      try { player.clearLockScreenControls(); } catch {}
+      put(NO_BUTTONS);
+    },
+    // Another player of the app is about to take the lock screen (the affirmations sound): nothing of this one is offered
+    // there, and its call starts clean like every other (before).
+    lost() {
+      try { helper?.before(); } catch { helper = null; }
+      if (!shown) return;
+      shown = null;
+      put(NO_BUTTONS);
+    },
+    // Play after a pause: take the lock screen back if it was lost.
+    back(item: ListenItem, b: TrackButtons) { if (!shown) show(item, b); },
+    // The phone could not put the buttons up: Back 10 s and Forward 10 s from now on.
+    unavailable() {
+      if (!helper) return;
+      helper = null;
+      if (shown) show(shown.item, shown.buttons);
+    },
+  };
+}
+export type LockScreen = ReturnType<typeof lockScreen>;

@@ -5,7 +5,7 @@ import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trCount } from '@/listen/words';
+import { trCount } from '@/listen/say';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useArtists } from '@/library/hooks';
@@ -30,7 +30,7 @@ export default function Artists() {
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
-      <Stack.Screen options={{ title: String(heading) || 'Artists' }} />
+      <Stack.Screen options={{ title: String(heading) || ct('Artists') }} />
       <FlatList
         {...list}
         keyboardShouldPersistTaps="handled"

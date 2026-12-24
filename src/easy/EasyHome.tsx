@@ -36,7 +36,7 @@ export default function EasyHome() {
 
   return (
     <Screen top style={column}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{content.config.appName}</Text>
+      <Text accessibilityRole="header" style={[typo('heading', content.config.appName), { color: t.ink }]}>{content.config.appName}</Text>
       <Text style={[type.display, { fontFamily: fonts.serifItalic }, greeting === greetingEn ? null : typo('display', greeting), { color: t.ink, marginTop: 16 }]}>{greeting}</Text>
       {on('calendar') ? <Text style={[typo('small', dates), { color: t.sub }]}>{dates}</Text> : null}
       <Text style={[typo('title', hello.title), { color: t.ink, marginTop: 8 }]}>{hello.title}</Text>

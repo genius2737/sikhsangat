@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { yearAdded, addMonths, CATEGORIES, countdown, daysUntil, FILTERS, filterEvents, nextEvents, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
 import { nanakshahi, nanakshahiSpan } from './nanakshahi.ts';
+await (await import('../words/words.ts')).loadWords('pa'); // the Punjabi and Hindi words are a file of their own: a page reads them in before it draws
 
 const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
 let n = 0;
@@ -195,8 +196,9 @@ console.log(`${n} calendar tests passed`);
   assert.match(formatDate(d, undefined, 'pa'), /[\u0A00-\u0A7F]/); assert.match(formatDate(d, undefined, 'hi'), /[\u0900-\u097F]/);
   assert.equal(formatDate(d), d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long' }), 'English is written as before');
   const e = { title: 'Hola Mohalla', gurmukhi: 'ਹੋਲਾ ਮਹੱਲਾ' };
-  assert.equal(eventTitle(e, 'pa'), e.gurmukhi); assert.equal(eventTitle(e, 'hi'), e.title); assert.equal(eventTitle(e), e.title);
+  assert.equal(eventTitle(e, 'pa'), e.gurmukhi); assert.equal(eventTitle(e, 'hi'), 'होला मोहल्ला'); assert.equal(eventTitle(e), e.title);
   assert.equal(eventTitle({ title: 'My day', gurmukhi: '' }, 'pa'), 'My day', 'no Gurmukhi title: nothing is made up');
+  assert.equal(eventTitle({ title: 'My day', gurmukhi: '' }, 'hi'), 'My day', 'no Hindi draft: nothing is made up');
   for (const f of ['app/calendar.tsx', 'src/calendar/Layout.tsx', 'src/calendar/EventDetail.tsx', 'src/calendar/RemindersPanel.tsx']) {
     const calls = [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(/\b(formatDate|monthTitle)\((?:[^()]|\([^()]*\))*\)/g)].map((m) => m[0]);
     assert.ok(calls.length > 0 && calls.every((c) => /lang|useChromeLang\(/.test(c)), `${f}: a date that stays English: ${calls.filter((c) => !/lang|Lang/.test(c))}`);

@@ -6,6 +6,7 @@ import React from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pill, type, useTheme } from '@/ui';
+import { Words } from './Words';
 import { useFeel } from './hooks';
 import { fitAll, heardBpm, SPEEDS, speedLabel } from './guided';
 import { GUTTER } from './landscape';
@@ -13,11 +14,11 @@ import { useGuided, useGuidedText } from './guidedStore';
 
 function Heading({ children, scale }: { children: React.ReactNode; scale: number }) {
   const t = useTheme();
-  return <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, marginTop: 14, marginBottom: 6, fontSize: 16 * scale }]}>{children}</Text>;
+  return <Words accessibilityRole="header" v="bodyStrong" size={16 * scale} style={{ color: t.ink, marginTop: 14, marginBottom: 6 }}>{children}</Words>;
 }
 function Note({ children, scale }: { children: React.ReactNode; scale: number }) {
   const t = useTheme();
-  return <Text style={[type.small, { color: t.sub, fontSize: 13 * scale, lineHeight: 19 * scale, marginTop: 6 }]}>{children}</Text>;
+  return <Words v="small" size={13 * scale} line={19 * scale} style={{ color: t.sub, marginTop: 6 }}>{children}</Words>;
 }
 
 // The width the key row can use, as screens.tsx lays it out: upright has 8 points each side, sideways a gutter and the notch.
@@ -60,7 +61,7 @@ export function SpeedControl({ speed, bpm, onChange }: { speed: number; bpm: num
   if (!g.on) return null;
   return (
     <View style={{ marginBottom: 10 }}>
-      <Text accessibilityRole="header" style={[type.label, { color: t.ink, fontSize: 14 * s }]}>{tr('Speed')}</Text>
+      <Words accessibilityRole="header" v="label" size={14 * s} style={{ color: t.ink }}>{tr('Speed')}</Words>
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
         {SPEEDS.map((v) => <Pill key={v} label={speedLabel(v)} active={speed === v} onPress={() => onChange(v)} accessibilityLabel={tr('Speed {v}', { v: speedLabel(v) })} />)}
       </View>
@@ -77,7 +78,7 @@ export function FingerNote({ name, finger }: { name: string; finger: number | nu
   const s = Math.min(x.textScale, 1.35);
   return (
     <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
-      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s }]}>{tr('Next: {name}, finger {n}', { name, n: finger })}</Text>
+      <Words v="bodyStrong" size={16 * s} style={{ color: t.ink }}>{tr('Next: {name}, finger {n}', { name, n: finger })}</Words>
       <Note scale={s}>{tr('Right hand, thumb 1 to little finger 5. A suggestion only: a harmonium teacher may fit your hand differently.')}</Note>
     </View>
   );

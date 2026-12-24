@@ -348,8 +348,8 @@ export default function Sing() {
       <Screen>
         <Stack.Screen options={{ title: ct('Sing') }} />
         <Card tone="navy" style={cardStyle}>
-          <Text style={[type.title, { color: t.onNavy }]}>{title}</Text>
-          <Text style={[type.body, { color: t.onNavySub }]}>{entry.ragi}</Text>
+          <Text style={[typo('title', title), { color: t.onNavy }]}>{title}</Text>
+          <Text style={[typo('body', entry.ragi), { color: t.onNavySub }]}>{entry.ragi}</Text>
           <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={ct(tune ? (backing ? "{n} lines to sing, with the ragi's tune, music only ready." : "{n} lines to sing, with the ragi's tune.") : (backing ? '{n} lines to sing, music only ready.' : '{n} lines to sing.'), { n: tm.sequence.length })} />
           <View style={{ marginTop: 14 }}><Button title={ct('Start singing')} tone="accent" icon="mic" onPress={() => begin(sessionStart(tm))} /></View>
           <Tx v="small" style={{ color: t.onNavySub, marginTop: 10 }} text={ct('Use headphones, so the microphone hears only you and not the music.')} />
@@ -442,7 +442,7 @@ export default function Sing() {
         <Stack.Screen options={{ title: ct('Your singing') }} />
         <Card tone="navy" style={cardStyle}>
           <Tx v="title" style={{ color: t.onNavy }} text={score != null ? ct('Score {score}  ·  Grade {grade}', { score, grade: grade(score) ?? '' }) : ct('Well done')} />
-          <Text style={[type.body, { color: t.onNavySub }]}>{title}</Text>
+          <Text style={[typo('body', title), { color: t.onNavySub }]}>{title}</Text>
           <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={score != null ? ct("On the ragi's tune {score}% of the time your voice was heard, over {n} lines.", { score, n: scores.filter((s) => s.share != null).length })
             : mic === 'denied' ? ct('The microphone was not allowed, so no score: allow it in the phone or browser settings to be scored.')
               : mic === 'unavailable' ? ct('The microphone could not be used here, so no score.')
@@ -510,7 +510,7 @@ export default function Sing() {
       <Stack.Screen options={{ title: ct('Sing') }} />
       <Card tone="navy" style={[cardStyle, { paddingBottom: 18 }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={[type.label, { color: t.onNavySub, flex: 1 }]} numberOfLines={1}>{title}</Text>
+          <Text style={[typo('label', title), { color: t.onNavySub, flex: 1 }]} numberOfLines={1}>{title}</Text>
           <Text style={[typo('label', ct('Score {score}', { score: 0 })), { color: t.accent }]} accessibilityLabel={score != null ? ct('Score {score}', { score }) : ct('No score yet')}>{score != null ? ct('Score {score}', { score }) : ' '}</Text>
         </View>
         {/* The pitch lane: the ragi's notes scroll in from the right; the line marks now; your note is the dot. */}

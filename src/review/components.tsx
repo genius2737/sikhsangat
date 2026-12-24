@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Icon } from '@/art/Icon';
 import { Card, Pill, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -30,8 +30,8 @@ export function ReviewNote() {
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         <Icon name="hourglass-outline" size={20} color={t.icon} />
         <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: t.ink }]}>{REVIEW_TEXT.title}</Text>
-          <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{REVIEW_TEXT.body}</Text>
+          <Text style={[typo('label', REVIEW_TEXT.title), { color: t.ink }]}>{REVIEW_TEXT.title}</Text>
+          <Text style={[typo('small', REVIEW_TEXT.body), { color: t.sub, marginTop: 2 }]}>{REVIEW_TEXT.body}</Text>
         </View>
       </View>
     </Card>
@@ -46,13 +46,14 @@ export function ReviewGate({ flag, name, children }: { flag: string; name: strin
   return <>{review ? <ReviewNote /> : null}{children}</>;
 }
 
-// English / ਪੰਜਾਬੀ / हिंदी, remembered per section.
+// English / ਪੰਜਾਬੀ / हिंदी, remembered per section. Until a chip is tapped the page is in the app language (docs/DESIGN-RULES.md, Language).
 export function useLang(key: string): [Lang, (l: Lang) => void] {
   const k = 'sangat-saathi:lang:' + key;
-  const [lang, setLang] = useState<Lang>('en');
+  const app = useChromeLang();
+  const [picked, setLang] = useState<Lang | null>(null);
   useEffect(() => { AsyncStorage.getItem(k).then((v) => { if (isLang(v)) setLang(v); }).catch(() => {}); }, [k]);
   const set = useCallback((l: Lang) => { setLang(l); AsyncStorage.setItem(k, l).catch(() => {}); }, [k]);
-  return [lang, set];
+  return [picked ?? app, set];
 }
 export function LangPills({ lang, onChange, langs }: { lang: Lang; onChange: (l: Lang) => void; langs?: Lang[] }) {
   const ct = useChrome();
@@ -73,7 +74,7 @@ export function Sources({ list }: { list: string[] }) {
   return (
     <View style={{ marginTop: 12 }}>
       <Text style={[typo('overline', ct('Sources')), { color: t.sub }]}>{ct('Sources').toUpperCase()}</Text>
-      {list.map((s, i) => <Text key={i} selectable style={[type.small, { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
+      {list.map((s, i) => <Text key={i} selectable style={[typo('small', s), { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
     </View>
   );
 }

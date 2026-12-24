@@ -15,6 +15,7 @@ import { useVyakhyaItems } from '@/vyakhya/Panel';
 import { SECTIONS, baniTopic, sectionTopic } from '@/vyakhya/logic';
 import { stationGroups } from '@/radio/logic';
 import { useRadioRows } from '@/listen/hooks';
+import { useAnswering } from '@/listen/useUnavailable';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF as AMRITVELA_HREF } from '@/amritvela/logic';
 import { useOffline } from '@/library/offline';
 import { useNameRows } from '@/names/hooks';
@@ -125,7 +126,7 @@ export function useLocalIndex() {
   const flags = INDEX_FLAGS
     .map((f) => (on(f) ? '1' : '0')).join('');
   // The same stations the Radio screen lists: only those that play inside the app (owner, 30 Nov 2026).
-  const radioRows = useRadioRows();
+  const radioRows = useAnswering(useRadioRows());
   const parts = useMemo(() => ({ content, events, vyakhya, saved, flags, radioRows }), [content, events, vyakhya, saved, flags, radioRows]);
   const built = useRef<{ parts: typeof parts; index: Index } | null>(null);
   return useCallback((): Index => {

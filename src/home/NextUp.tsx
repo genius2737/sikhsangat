@@ -3,11 +3,12 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { type, useTheme, typo } from '@/ui';
+import { useTheme, typo } from '@/ui';
 import { useContent } from '@/content';
-import { CategoryDot, ReviewNote } from '@/calendar/EventDetail';
+import { CategoryDot, ReviewNote } from '@/calendar/notes';
 import { useEventReminderSync, useEvents, useNow } from '@/calendar/hooks';
-import { calendarOf, countdown, formatDate } from '@/calendar/logic';
+import { calendarOf, countdown, eventTitle, formatDate } from '@/calendar/logic';
+import { localDate } from '@/chrome/dates';
 import { HomeRow } from './HomeRow';
 import { homeNextUp } from './today';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -30,19 +31,19 @@ export default function NextUp({ always = false }: { always?: boolean }) {
   if ((!calendar && !always) || !next) return null;
   const { event: e, date, days, confirmed } = next;
   const when = !confirmed ? ct('date to be confirmed') : lang === 'en' ? countdown(days) : days === 0 ? ct('Today') : days === 1 ? ct('Tomorrow') : ct(days < 0 ? '{n} days ago' : 'in {n} days', { n: Math.abs(days) });
-  // In Punjabi the event is named by its own Gurmukhi title, where it has one.
-  const title = lang === 'pa' && e.gurmukhi ? e.gurmukhi : e.title;
+  // In Punjabi the event is named by its own Gurmukhi title, in Hindi by the draft of src/chrome/pageStrings.ts, where there is one.
+  const title = eventTitle(e, lang);
   // `date` is the day itself (a Date at local midnight), so it is formatted as it is in every language.
-  const day = lang === 'en' ? formatDate(date) : date.toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long' });
+  const day = lang === 'en' ? formatDate(date) : localDate(date, dateLocale(lang), { day: 'numeric', month: 'long' });
   const category = ct(e.category);
-  const which = `${category} · ${day} · ${calendarOf(e.note, ct)}`;
+  const which = `${category} · ${day} · ${calendarOf(e.note, ct, lang)}`;
   // Read aloud after the date; English (also a word still waiting for its draft) stays lower case after the comma, as before.
   const caution = e.needsReview ? ct('Day to be confirmed with your Gurdwara') : '';
   const spokenCaution = caution ? ', ' + (/^[\x20-\x7E]+$/.test(caution) ? caution.charAt(0).toLowerCase() + caution.slice(1) : caution) : '';
   return (
     <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${category}, ${day}${spokenCaution}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
       <Text style={[typo('small', ct('Next up, {when}', { when })), { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
-      <Text style={[type.heading, { color: t.ink }]}>{title}</Text>
+      <Text style={[typo('heading', title), { color: t.ink }]}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <CategoryDot event={e} />
         <Text style={[typo('small', which), { color: t.sub, flex: 1 }]}>{which}</Text>

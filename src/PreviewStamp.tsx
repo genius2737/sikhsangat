@@ -3,7 +3,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { useContent } from '@/content';
-import { type, useTheme } from '@/ui';
+import { type, typo, useTheme } from '@/ui';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -13,5 +13,5 @@ export function PreviewStamp() {
   const t = useTheme();
   const line = content.config.preview_build;
   if (!DEBUG || hideDev || !line || content.config.feat_preview_stamp !== 'on') return null;
-  return <Text style={[type.small, { color: t.sub, backgroundColor: t.bg, textAlign: 'center', paddingVertical: 2 }]}>{line}</Text>;
+  return <Text style={[typo('small', line), { color: t.sub, backgroundColor: t.bg, textAlign: 'center', paddingVertical: 2 }]}>{line}</Text>;
 }

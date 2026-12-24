@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router, useFocusEffect } from 'expo-router';
-import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { ListBlock, ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
 import { Credit, PlayMark, Tabs } from '@/listen/page';
@@ -10,7 +10,7 @@ import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { LISTEN_IN_CONTEXT } from '@/listen/words';
+import { listenInContext } from '@/words/words';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import { useUnavailable } from '@/listen/useUnavailable';
@@ -19,7 +19,8 @@ import ContinueListening from '@/listen/ContinueListening';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
+import { lazyPiece } from '@/page/LazyPage';
+import { listening } from '@/page/areas';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openInApp } from '@/links/open';
 import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
@@ -33,6 +34,9 @@ import { isDeadHere } from '@/links/useWebDead';
 import { FeatureGate } from '@/page/WayOn';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+
+// The Kirtan library's view, the same one as More > Kirtan library: on the website it loads with the rest of its part.
+const KirtanLibraryView = lazyPiece(() => listening((m) => m.KirtanLibraryView));
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'musical-notes-outline' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },
@@ -50,7 +54,8 @@ function Listen() {
   const lang = useChromeLang();
   // The two halves' names in the app language (feat_chrome_i18n); English while the switch is off.
   const segmentName: Partial<Record<ListenKind, string>> = { radio: ct('Radio'), kirtan: ct('Kirtan') };
-  const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
+  const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
+  const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems(true, embedFor?.id);
   const { on } = useContent();
   const { item: current, phase, saved, play, playList, toggle, pause, setTab } = useListen();
   // Radio (feat_radio) on: official https streams play here, official embed players show in a frame (linkPlay).
@@ -60,7 +65,6 @@ function Listen() {
   // the Kirtan library list rows, so the old list and links below are not shown twice.
   const libraryHere = on('kirtan_library') && !!API_URL;
   const [playerRagi, setPlayerRagi] = useState<{ name: string } | null>(null); // a ragi chosen on the player card
-  const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   // First visit: whichever segment has content. After that, the last one chosen.
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
   // Rows set to open the official page: the source's own page in the browser (the Amritvela row: the in-app screen).
@@ -173,9 +177,9 @@ function Listen() {
     );
     if (!station.qualities) return row;
     return (
-      <View key={station.key}>
+      <ListBlock key={station.key}>
         {row}
-        <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+        <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingBottom: 8 }}>
           {station.qualities.map((q) => <Pill key={q.key} label={q.quality || ct('Standard')} active={q.key === l.key} accessibilityLabel={ct('{title}, sound quality {quality}', { title: station.title, quality: q.quality || ct('Standard') })}
             onPress={() => {
               setPickedQuality((p) => ({ ...p, [station.key]: q.key }));
@@ -184,7 +188,7 @@ function Listen() {
               if (stationPlaying && next && next.key !== current?.key) play(next);
             }} />)}
         </ScrollRow>
-      </View>
+      </ListBlock>
     );
   };
 
@@ -207,7 +211,7 @@ function Listen() {
         <>
           {scopes ? <ScopedBox scope="kirtan" query={find.query} setQuery={find.setQuery} count={query ? shown.length : null} />
             : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search by title')} label={ct('Search kirtan by title')} />}
-          {facetRow(lang === 'en' ? 'Theme' : LISTEN_IN_CONTEXT.Theme[lang], themes, theme, setTheme)}
+          {facetRow(listenInContext(lang, 'Theme'), themes, theme, setTheme)}
           {facetRow(ct('Artist'), artists, artist, setArtist)}
           <Text style={[typo('label', ct('Artist')), { color: t.sub, marginVertical: 8 }]}>{filtered ? ct('{n} of {total}', { n: shown.length, total: kirtan.length }) : ct(kirtan.length === 1 ? '{n} recording' : '{n} recordings', { n: kirtan.length })}</Text>
           {shown.length ? (

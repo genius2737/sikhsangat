@@ -10,9 +10,9 @@ import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
-import { trLinks } from '@/listen/words';
-import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
+import { trLinks } from '@/listen/say';
+import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
 import { opensAsRecordings } from '@/pageaudio/logic';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
@@ -36,6 +36,8 @@ import { KathaFound, useKathaFound } from './KathaFound';
 export function OfficialLinks({ list, heading, intro, sectionTop }: { list: ListId; heading?: string; intro?: string; sectionTop?: Record<string, React.ReactNode> }) {
   const th = useTheme();
   const ct = useChrome();
+  const say = useSaid(); // the names of the groups, which are our own words (src/chrome/pageStrings.ts)
+  const chromeLang = useChromeLang();
   const { rows: all, state } = useOfficialLinks(list);
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
@@ -98,7 +100,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const linkRow = (r: LinkRow) => {
     const plays = tapAction(r) === 'play';
     const playing = plays && !!current && current.key === toPlayerItem(r).key;
-    const detail = detailOf({ ...r, group: '' }); // the group is already the heading above the row
+    const detail = detailOf({ ...r, group: '', event: eventIn(r.event, ct, chromeLang) }); // the group is already the heading above the row
     const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, r.title) : null;
     const words = here ? here.words : ct(buttonText(r, reading));
     return (
@@ -106,7 +108,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
-          <Text style={[typo('label', r.title), { color: th.ink, fontSize: 16 }]}>{r.title}</Text>
+          <Text style={[typo('label', r.title, 16), { color: th.ink }]}>{r.title}</Text>
           {/* What a tap does, in words, after the details (the same words as the Listen tab and Radio). */}
           <Text style={[typo('small', words), { color: th.sub }]}>{[detail, words].filter(Boolean).join(' · ')}</Text>
         </View>
@@ -122,7 +124,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {heading ? <SectionTitle title={ct(heading)} /> : null}
       {intro ? <P muted>{ct(intro)}</P> : null}
       {sections.length > 1 && !q.trim() ? (
-        <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(x, counts[x] || 0), a11y: ct('{name} section, {n}', { name: ct(x), n: counts[x] || 0 }) }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
+        <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(ct(x), counts[x] || 0), a11y: ct('{name} section, {n}', { name: ct(x), n: counts[x] || 0 }) }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
       {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found && !recordings.searching ? found.length + recordings.total : null} searching={recordings.searching} /></View>
@@ -134,9 +136,10 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {groups.map((g, k) => {
         const opened = !!open[g.name];
         const { shown, more } = drawn[k];
+        const groupName = say(g.name);
         return (
           <View key={g.name} style={{ marginTop: 20 }}>
-            <Text accessibilityRole="header" style={[typo('heading', g.name), { color: th.ink, fontSize: 18, marginBottom: 6 }]}>{`${g.name} · ${g.rows.length}`}</Text>
+            <Text accessibilityRole="header" style={[typo('heading', groupName, 18, 28), { color: th.ink, marginBottom: 6 }]}>{`${groupName} · ${g.rows.length}`}</Text>
             {shown.length ? <ListGroup>{shown.map(linkRow)}</ListGroup> : null}
             {more || (opened && g.rows.length > FIRST_ROWS) ? (
               <Button title={opened ? ct(TEXT.showLess) : `${ct(TEXT.showAll)} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !opened })} style={{ marginTop: 6 }} />

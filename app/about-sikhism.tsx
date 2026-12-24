@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { P, fonts, type, useTheme } from '@/ui';
+import { P, fonts, typo, useTheme, column } from '@/ui';
 import { Divider, EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
@@ -19,7 +19,7 @@ export default function AboutSikhism() {
   const parts = useMemo(() => aboutIn(content.about_sikhism, lang), [content.about_sikhism, lang]);
   const body = lang === 'pa' ? fonts.gurmukhi : fonts.body;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: lang === 'pa' ? 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ' : lang === 'hi' ? 'सिख धर्म के बारे में' : 'About Sikhism', headerStyle: { backgroundColor: t.reader } }} />
       <ReviewGate flag={FLAG.about} name="About Sikhism">
         <LangPills lang={lang} onChange={setLang} />
@@ -27,7 +27,7 @@ export default function AboutSikhism() {
         {parts.map((p, n) => (
           <View key={p.id} style={{ marginTop: n ? 0 : 20 }}>
             {n ? <Divider /> : null}
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontFamily: lang === 'pa' ? fonts.gurmukhi : type.title.fontFamily, lineHeight: lang === 'pa' ? 48 : type.title.lineHeight }]}>{p.heading}</Text>
+            <Text accessibilityRole="header" style={[typo('title', p.heading), { color: t.ink }]}>{p.heading}</Text>
             {paragraphs(p.text).map((x, i) => <P key={i} style={{ marginTop: 10, fontFamily: body, fontSize: 18, lineHeight: lang === 'pa' ? 35 : 30 }}>{x}</P>)}
             <Sources list={p.sources} />
           </View>

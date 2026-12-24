@@ -5,7 +5,7 @@ import { FlatList, Text } from 'react-native';
 import { router } from 'expo-router';
 import { ListGroup, ListItem, type IconName, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trCount } from '@/listen/words';
+import { trCount } from '@/listen/say';
 import { EmptyListen, EmptySearch, SangatKirtan } from '@/art';
 import { Credit, Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';

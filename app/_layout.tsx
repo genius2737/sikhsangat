@@ -15,7 +15,7 @@ import { DisplayProvider } from '@/display/DisplayProvider';
 import { useDisplay } from '@/display/context';
 import { CapText } from '@/display/Text';
 import { ContentProvider, useContent } from '@/content';
-import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
+import { appFonts, fonts, GURMUKHI_LINE, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
@@ -33,6 +33,7 @@ import { useOpenTracker } from '@/search/hooks';
 import { loadSavedPages } from '@/savedpages/store';
 import { SearchButton } from '@/search/SearchButton';
 import { LEARN_TITLE } from '@/learn/section';
+import { FirstWait } from '@/page/FirstWait';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
@@ -41,7 +42,7 @@ import { installCsp } from '@/links/csp';
 import { menuShown, normalOrientation, pageFrame } from '@/layout';
 import { SideNav } from '@/chrome/SideNav';
 import { useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
-import { chromeFace } from '@/chrome/strings';
+import { chromeFace } from '@/chrome/face';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
@@ -124,6 +125,8 @@ function Shell() {
       {/* The Nitnem banis are saved on the phone on Wi-Fi, before they are opened; draws nothing. */}
       <SaveNitnem />
       <Stack
+        // A page whose switch is not known yet waits inside the app, not behind the splash (src/page/waitRules.ts).
+        screenLayout={({ route, children }) => <FirstWait route={route.name} id={(route.params as { id?: string } | undefined)?.id}>{children}</FirstWait>}
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
           title: tr('Sangat Saathi'),
@@ -131,7 +134,7 @@ function Shell() {
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
           animation: stackAnimation(still),
-          headerTitleStyle: { fontFamily: chromeFace(chromeLang, fonts.serif, fonts.devanagariSerif), fontSize: 19 * Math.min(display.appText, 1.3) },
+          headerTitleStyle: { fontFamily: chromeFace(chromeLang, fonts.serif, fonts.devanagariSerif), fontSize: 19 * Math.min(display.appText, 1.3), ...(chromeLang === 'en' ? null : { lineHeight: GURMUKHI_LINE(19 * Math.min(display.appText, 1.3)) }) }, // the serif's own line is only as high as its letters and cut the signs above them
           headerBackButtonDisplayMode: 'minimal',
           // A83-001: our own back arrow, 48 x 48 px (the library's is 30 x 30). Only when there is a screen to go back to.
           headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack /> : null),
@@ -244,7 +247,8 @@ function Shell() {
     </KeyboardArea>
   );
 }
-// Drawn inside ContentProvider, so the splash stays until there is something true to show.
+// Drawn inside ContentProvider, so the splash stays until there is something true to show: 1 to 2 seconds at most without an
+// answer from the server (src/offline/lazy.ts firstWaitMs).
 function HideSplash() {
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -280,9 +284,9 @@ export default function Root() {
       <ContentProvider>
         {ready ? (
           <>
-            <HideSplash />
             <DisplayProvider>
               <OnboardingProvider>
+                <HideSplash />
                 <ReminderEngine />
                 <ListenProvider>
                   <LinksBridge />

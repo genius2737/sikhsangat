@@ -18,3 +18,5 @@ export { default as shabads } from './pages/shabads';
 export { default as step } from './pages/step';
 export { default as tutorPlay } from './pages/tutor-play';
 export { default as tutor } from './pages/tutor';
+// The keys to play along on the karaoke card (src/library/KirtanHarmonium.tsx), which are made of the same parts.
+export { default as HarmoniumKeys } from '@/library/HarmoniumKeys';

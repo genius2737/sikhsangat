@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { ScrollRow } from '@/ScrollRow';
-import { Button, MIN_TOUCH, Pill, fonts, radius, space, type, typo, useTheme, type IconName } from '@/ui';
+import { Button, MIN_TOUCH, Pill, fonts, radius, space, typo, useTheme, type IconName } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { EmptySaved, EmptySearch } from '@/art';
@@ -11,7 +11,7 @@ import { shareWords } from '@/share';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import {
-  createFolder, deleteFolder, exportFavourites, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
+  createFolder, deleteFolder, exportFavourites, folderName, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
   renameFolder, restoreFolder, restoreItem, searchItems, sortItems, SORTS, type FavItem, type FavSlice, type Folder, type Sort,
 } from './logic';
 import { useFavWords, useNitnemWords, type FavWords } from './useFavWords';
@@ -19,6 +19,7 @@ import { NitnemPlayAll, useNitnemOn } from './NitnemFolder';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { moveInNitnem, nitnemFolderId } from './nitnem';
+import { useChrome } from '@/chrome/useChrome';
 
 export type Shown = FavItem & { icon: IconName; note?: string; gone?: boolean; open?: () => void };
 const nameError = (S: FavWords, e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
@@ -29,6 +30,7 @@ type Ask = { title: string; help?: string; value: string; multiline?: boolean; a
 export default function FavFolders({ items }: { items: Shown[] }) {
   const t = useTheme();
   const S = useFavWords();
+  const ct = useChrome();
   const N = useNitnemWords();
   const lines = useLines();
   const { state, updateFav } = useApp();
@@ -61,7 +63,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   const list = isNitnem
     ? searchItems(nitnemKeys.map((k) => byKey.get(k)).filter((i): i is Shown => !!i), q) as Shown[]
     : sortItems(searchItems(inFolder, q), sort).map((i) => byKey.get(i.key)!);
-  const folderName = (id: string) => state.favFolders.find((f) => f.id === id)?.name ?? '';
+  const nameOf = (id: string) => { const f = state.favFolders.find((x) => x.id === id); return f ? folderName(f, ct) : ''; };
   const cur: Folder | undefined = state.favFolders.find((f) => f.id === current);
 
   const pill = (label: string, id: string | 'all' | 'none', n: number) => (
@@ -75,7 +77,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   const delFolder = (f: Folder) => {
     const index = state.favFolders.findIndex((x) => x.id === f.id);
     updateFav((s) => deleteFolder(s, f.id)); setFolder('all');
-    say(S.deleted(f.name), () => updateFav((s) => restoreFolder(s, f, index)));
+    say(S.deleted(folderName(f, ct)), () => updateFav((s) => restoreFolder(s, f, index)));
   };
   const askNew = () => setAsk({ title: S.newFolder, value: '', action: S.create, submit: (v) => {
     const r = createFolder(slice, v); if (r.error) return nameError(S, r.error);
@@ -99,7 +101,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         <Icon name={i.icon} size={22} color={t.icon} />
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', i.title), { color: t.ink }]} numberOfLines={lines(2)}>{i.title}</Text>
-          <Text style={[type.small, { color: t.sub }]} numberOfLines={lines(1)}>{isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
+          <Text style={[typo('small', S.kinds.other), { color: t.sub }]} numberOfLines={lines(1)}>{isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
         </View>
       </Pressable>
       {isNitnem && !q.trim() ? (
@@ -115,7 +117,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
 
   return (
     <View style={{ gap: space.md }}>
-      {!online ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{S.offlineNote}</Text> : null}
+      {!online ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.offlineNote), { color: t.sub }]}>{S.offlineNote}</Text> : null}
       {needsDropdown(state.favFolders.length + 2) ? (
         <View style={{ gap: space.sm }}>
           <Dropdown
@@ -123,7 +125,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
             value={current}
             choices={[
               { value: 'all', label: S.all, detail: String(items.length) },
-              ...state.favFolders.map((f) => ({ value: f.id, label: f.name, detail: String(f.keys.length) })),
+              ...state.favFolders.map((f) => ({ value: f.id, label: folderName(f, ct), detail: String(f.keys.length) })),
               { value: 'none', label: S.notInFolder, detail: String(itemsIn(slice, base, null).length) },
             ]}
             onChange={setFolder}
@@ -133,7 +135,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
       ) : (
         <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
           {pill(S.all, 'all', items.length)}
-          {state.favFolders.map((f) => pill(f.name, f.id, f.keys.length))}
+          {state.favFolders.map((f) => pill(folderName(f, ct), f.id, f.keys.length))}
           {pill(S.notInFolder, 'none', itemsIn(slice, base, null).length)}
           <Pill label={S.newFolder} icon="add" onPress={askNew} />
         </ScrollRow>
@@ -159,7 +161,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         : <View>{list.map(row)}</View>}
       {undo || note ? (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: t.sand, borderRadius: radius.card, paddingLeft: space.lg, minHeight: MIN_TOUCH }}>
-          <Text style={[type.small, { color: t.ink, flex: 1 }]}>{undo ? undo.text : note}</Text>
+          <Text style={[typo('small', undo ? undo.text : note), { color: t.ink, flex: 1 }]}>{undo ? undo.text : note}</Text>
           {undo ? <Button title={S.undo} tone="ghost" onPress={() => { undo.run(); setUndo(null); }} /> : null}
         </View>
       ) : null}
@@ -171,7 +173,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
       {moving ? <MoveSheet slice={slice} itemKey={moving} onClose={() => setMoving(null)} onMove={(to) => {
         const from = current === 'all' || current === 'none' ? foldersOf(slice, moving)[0] ?? null : current;
         updateFav((s) => moveItem(s, moving, from, to)); setMoving(null);
-        say(to ? S.moved(folderName(to)) : S.moved(S.notInFolder));
+        say(to ? S.moved(nameOf(to)) : S.moved(S.notInFolder));
       }} /> : null}
     </View>
   );
@@ -193,7 +195,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
       <KeyboardArea>
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
           <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.md }}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title}</Text>
+            <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>
             {children}
           </View>
         </View>
@@ -210,11 +212,11 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
   const go = () => { const e = ask.submit(v); if (e) setErr(e); else onClose(); };
   return (
     <Sheet title={ask.title} onClose={onClose}>
-      {ask.help ? <Text style={[type.small, { color: t.sub }]}>{ask.help}</Text> : null}
+      {ask.help ? <Text style={[typo('small', ask.help), { color: t.sub }]}>{ask.help}</Text> : null}
       <TextBox value={v} onChangeText={(x: string) => { setV(x); setErr(''); }} onSubmitEditing={ask.multiline ? undefined : go} multiline={ask.multiline} maxLength={ask.multiline ? 600000 : 40}
         placeholder={S.newFolderHint} placeholderTextColor={t.sub} accessibilityLabel={ask.title}
         style={{ minHeight: ask.multiline ? 140 : MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16, textAlignVertical: ask.multiline ? 'top' : 'center' }} />
-      {err ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger }]}>{err}</Text> : null}
+      {err ? <Text accessibilityLiveRegion="polite" style={[typo('small', err), { color: t.danger }]}>{err}</Text> : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button title={S.cancel} tone="ghost" onPress={onClose} style={{ flex: 1 }} />
         <Button title={ask.action} onPress={go} style={{ flex: 1 }} />
@@ -226,20 +228,21 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
 function MoveSheet({ slice, itemKey, onClose, onMove }: { slice: FavSlice; itemKey: string; onClose: () => void; onMove: (to: string | null) => void }) {
   const t = useTheme();
   const S = useFavWords();
+  const ct = useChrome();
   const lines = useLines();
   const here = foldersOf(slice, itemKey);
   const opt = (label: string, to: string | null, on: boolean) => (
     <Pressable key={to ?? 'none'} onPress={() => onMove(to)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} aria-selected={on}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
       <Icon name={to ? 'folder' : 'heart-outline'} size={22} color={t.icon} />
-      <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{label}</Text>
+      <Text style={[typo('bodyStrong', label), { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{label}</Text>
       {on ? <Icon name="checkbox" size={22} color={t.icon} /> : null}
     </Pressable>
   );
   return (
     <Sheet title={S.moveTitle} onClose={onClose}>
       <ScrollView>
-        {slice.favFolders.map((f) => opt(f.name, f.id, here.includes(f.id)))}
+        {slice.favFolders.map((f) => opt(folderName(f, ct), f.id, here.includes(f.id)))}
         {opt(S.notInFolder, null, here.length === 0)}
       </ScrollView>
       <Button title={S.cancel} tone="ghost" onPress={onClose} />

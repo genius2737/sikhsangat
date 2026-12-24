@@ -22,8 +22,10 @@ export function SavedQuotes() {
   const { on } = useContent();
   const { state } = useApp();
   const { list, remove } = useSavedQuotes();
-  const [screenLang, setScreenLang] = useState(cleanPrefs(null).lang);
-  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => setScreenLang(cleanPrefs(s).lang)).catch(() => {}); }, []);
+  const app = useChromeLang();
+  const [picked, setScreenLang] = useState<typeof app | null>(null); // the Pangti screen's own language, else the app's
+  const screenLang = picked ?? app;
+  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setScreenLang(cleanPrefs(s).lang); }).catch(() => {}); }, []);
   if (!on('saved_quotes') || !list.length) return null;
   const pref = effectiveQuotePref(state.settings.quoteMeaning, on('quote_meaning_toggle'), on('meaning_by_section'));
   return (

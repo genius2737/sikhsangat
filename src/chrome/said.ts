@@ -30,8 +30,28 @@ export function surIn(lang: Lang, names: string): string {
 }
 
 export type Part = 'learn' | 'harm';
+// The lessons of Learn Gurmukhi: their pages, the names of the letters and signs, and what the words mean
+// (src/learn/lessonText.ts). They come with the Learn pages (src/learn/lesson.ts), so the first script does not carry them.
+type Words = Record<string, { pa: string; hi: string }>;
+export type Lesson = { text: Words; letters: Words; signs: Words; meanings: Words };
+let lesson: Lesson = { text: {}, letters: {}, signs: {}, meanings: {} };
+export function addLesson(l: Lesson) { lesson = l; made = null; seen.clear(); }
+const pickOf = (t: Words, lang: 'pa' | 'hi', s: string) => (Object.hasOwn(t, s) ? t[s][lang] : null);
+// 'kakka', and 'Kakka' as the title of its page.
+const nameOf = (lang: 'pa' | 'hi', s: string) => pickOf(lesson.letters, lang, s.toLowerCase()) ?? pickOf(lesson.signs, lang, s.toLowerCase());
+/** What a word, sentence or line means, in `lang`: the English itself when no words are written for it (the owner's own row). */
+export const meaningIn = (lang: Lang, en: string): string => (lang === 'en' ? en : pickOf(lesson.meanings, lang, en) ?? en);
+/** A letter's name where the name is the question or the answer. In Punjabi it would show the letter itself (ਸੱਸਾ begins
+ *  with ਸ), so there it stays in the spelling the lesson taught beside it; in Hindi it is written in Devanagari. */
+export const askedIn = (lang: Lang, name: string): string => (lang === 'en' ? name : (lang === 'pa' ? pickOf(lesson.signs, lang, name) : nameOf(lang, name)) ?? name);
+// Holes that hold one of those words.
+const LESSON_HOLES: Record<string, (lang: 'pa' | 'hi', s: string) => string | null> = {
+  meaning: (lang, s) => pickOf(lesson.meanings, lang, s), name: nameOf, what: nameOf, asked: askedIn,
+  given: (lang, s) => pickOf(lesson.meanings, lang, s) ?? (/^[A-Z].* /.test(s) ? exact(lang, s) : null) ?? askedIn(lang, s), // an answer: a meaning, one of the first check's, or a name
+  sound: (lang, s) => pickOf(lesson.meanings, lang, s),
+};
 // Lines with no words of their own, only the order and the marks. What stands in them must have a line in the table.
-const SHAPES: Record<string, string> = { '{game}, {label}': '{game}, {label}', '{name}: {sound}': '{name}: {sound}', '{tier}: {about}.': '{tier}: {about}।' };
+const SHAPES: Record<string, string> = { '{game}, {label}': '{game}, {label}', '{name}: {sound}': '{name}: {sound}', '{tier}: {about}.': '{tier}: {about}।', '{letter} ({name})': '{letter} ({name})', '{roman}: {meaning}': '{roman}: {meaning}' };
 type Line = { en: string; re: RegExp; holes: string[]; fixed: number; bare: boolean; only?: Part };
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -53,13 +73,13 @@ const ownEnough = (en: string) => en.replace(/\{\w+\}/g, '').replace(/[^A-Za-z]/
 
 let made: Line[] | null = null;
 // The lines with holes, the one with the most fixed words first.
-const lines = () => (made ??= [...PAGE_GROUPS.flatMap((g) => Object.keys(g.text).map((en) => ({ en, only: g.only }))), ...SAID_ALSO.map((en) => ({ en, only: undefined })), ...Object.keys(SHAPES).map((en) => ({ en, only: 'learn' as const }))]
+const lines = () => (made ??= [...PAGE_GROUPS.flatMap((g) => Object.keys(g.text).map((en) => ({ en, only: g.only }))), ...SAID_ALSO.map((en) => ({ en, only: undefined })), ...Object.keys(SHAPES).map((en) => ({ en, only: 'learn' as const })), ...Object.keys(lesson.text).map((en) => ({ en, only: 'learn' as const }))]
   .filter((x) => /\{\w+\}/.test(x.en) && (x.only || ownEnough(x.en))).map((x) => compile(x.en, x.only)).sort((a, b) => b.fixed - a.fixed));
 
 const exact = (lang: 'pa' | 'hi', s: string) => (Object.hasOwn(CHROME_TEXT, s) ? CHROME_TEXT[s][lang] : null);
 
 function one(lang: 'pa' | 'hi', s: string, part?: Part, deep = 0): string | null {
-  const whole = exact(lang, s);
+  const whole = (part === 'learn' ? pickOf(lesson.text, lang, s) : null) ?? exact(lang, s) ?? (part === 'learn' ? nameOf(lang, s) : null);
   if (whole != null) return whole;
   for (const l of lines()) {
     if (l.only && l.only !== part) continue;
@@ -70,12 +90,13 @@ function one(lang: 'pa' | 'hi', s: string, part?: Part, deep = 0): string | null
     l.holes.forEach((h, i) => {
       if (h === 'oct') { v[h] = OCTAVE_WORDS[m[i + 1]][lang]; return; }
       if (h in HARMONIUM) { v[h] = surIn(lang, m[i + 1]); return; }
-      const own = deep < 3 && OWN_WORDS.has(h) ? one(lang, m[i + 1], part, deep + 1) : null;
-      if (own == null && OWN_WORDS.has(h)) missed = true;
+      const known = part === 'learn' ? LESSON_HOLES[h]?.(lang, m[i + 1]) ?? null : null;
+      const own = known ?? (deep < 3 && OWN_WORDS.has(h) ? one(lang, m[i + 1], part, deep + 1) : null);
+      if (own == null && (OWN_WORDS.has(h) || (l.bare && LESSON_HOLES[h]))) missed = true;
       v[h] = own ?? m[i + 1];
     });
     if (l.bare && missed) continue;
-    return (l.bare ? SHAPES[l.en] : CHROME_TEXT[l.en][lang]).replace(/\{(\w+)\}/g, (x, k) => v[k] ?? x);
+    return (l.bare ? SHAPES[l.en] : (lesson.text[l.en] ?? CHROME_TEXT[l.en])[lang]).replace(/\{(\w+)\}/g, (x, k) => v[k] ?? x);
   }
   return null;
 }

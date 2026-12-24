@@ -80,7 +80,8 @@ This example is a test (`backend/points.test.js`).
   Equal points share a rank.
 - Included in **Download my data** (events, profile, totals) and removed by **Delete account**.
 - The dashboard sees nicknames and ids only, can hide or remove a person from the board, reset a season (the season board starts again;
-  nothing is deleted, all-time points stay) and export CSV.
+  nothing is deleted, all-time points stay) and export CSV. The formula, the season, Hide and Remove can be taken back under
+  Changes (Hide and Remove for 24 hours). A person who changes their own profile, or deletes the account, is never put back.
 
 ## Guests
 

@@ -2,6 +2,8 @@
 // no account, nothing is sent to a server. Pure helpers with no React Native imports, so Node can test them.
 // Each saved place keeps its own name, address and coordinates, so the list, the map and Share work offline.
 
+import { dateIn } from '../chrome/dates.ts';
+
 export type Mine = {
   id: string; name: string; altName: string; address: string; lat: number; lon: number;
   followed: boolean; followedAt: number; // when it was followed (ms), 0 when not followed
@@ -77,5 +79,6 @@ export const asPlace = (m: Mine) => ({ id: m.id, name: m.name, altName: m.altNam
 export function visitText(day: string, locale?: string): string {
   if (!isDay(day)) return '';
   const [y, mo, d] = day.split('-').map(Number);
+  if (/^(pa|hi)/.test(locale ?? '')) return dateIn({ y, m: mo, d }, locale, { year: true });
   return new Date(Date.UTC(y, mo - 1, d)).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }

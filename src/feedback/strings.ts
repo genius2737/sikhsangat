@@ -4,6 +4,7 @@
 // docs/NATIVE-READER-LIST.md ("Family tree, accounts, settings, onboarding and feedback: drafts to check").
 // No Gurbani here. What is sent to the server (category id, screen id, version, language) never changes with the language.
 import { CATEGORIES, SCREENS, TEXT, type Draft } from './logic.ts';
+import { LINK } from './linkText.ts';
 
 type Lang = 'en' | 'pa' | 'hi';
 
@@ -43,7 +44,7 @@ const PA: FeedbackWords = {
   limited: 'ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਸੁਝਾਅ ਭੇਜ ਦਿੱਤੇ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
   privacy: (screen, version, language) =>
     `ਜੋ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ: ਉੱਪਰ ਤੁਹਾਡੀ ਚੋਣ, ਤੁਹਾਡਾ ਸੁਨੇਹਾ, ਅਤੇ ਜੇ ਤੁਸੀਂ ਲਿਖੋ ਤਾਂ ਨਾਮ ਜਾਂ ਸੰਪਰਕ। ਐਪ ਸਿਰਫ਼ ਇਹ ਜੋੜਦੀ ਹੈ: ਜਿਸ ਪੰਨੇ ਤੋਂ ਤੁਸੀਂ ਆਏ (${screen}), ਐਪ ਦਾ ਵਰਜਨ (${version}) ਅਤੇ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਭਾਸ਼ਾ (${language})। ਕੋਈ ਡਿਵਾਈਸ ਪਛਾਣ, ਥਾਂ ਜਾਂ ਖਾਤੇ ਦੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ, ਅਤੇ ਤੁਹਾਡਾ ਇੰਟਰਨੈੱਟ ਪਤਾ ਇਸ ਦੇ ਨਾਲ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾਂਦਾ।`,
-  link: 'ਸੁਝਾਅ ਭੇਜੋ',
+  link: LINK.pa,
   done: 'ਹੋ ਗਿਆ',
   errChoose: 'ਚੁਣੋ ਕਿ ਤੁਹਾਡਾ ਸੁਝਾਅ ਕਿਸ ਬਾਰੇ ਹੈ।',
   errEmpty: 'ਪਹਿਲਾਂ ਕੁਝ ਸ਼ਬਦ ਲਿਖੋ।',
@@ -73,7 +74,7 @@ const HI: FeedbackWords = {
   limited: 'आपने थोड़े समय में बहुत सुझाव भेज दिए हैं। कृपया थोड़ी देर बाद फिर कोशिश करें।',
   privacy: (screen, version, language) =>
     `जो भेजा जाता है: ऊपर आपकी चुनी हुई बात, आपका संदेश, और अगर आप लिखें तो नाम या संपर्क। ऐप केवल यह जोड़ती है: जिस पन्ने से आप आए (${screen}), ऐप का वर्शन (${version}) और आपके फ़ोन की भाषा (${language})। कोई डिवाइस पहचान, स्थान या खाते की जानकारी नहीं भेजी जाती, और आपका इंटरनेट पता इसके साथ सहेजा नहीं जाता।`,
-  link: 'सुझाव भेजें',
+  link: LINK.hi,
   done: 'हो गया',
   errChoose: 'चुनें कि आपका सुझाव किस बारे में है।',
   errEmpty: 'पहले कुछ शब्द लिखें।',

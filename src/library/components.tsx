@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } 
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
@@ -110,7 +110,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
           <Text numberOfLines={lines(2)} style={[typo('bodyStrong', shownTitle), { color: t.ink }]}>{shownTitle}</Text>
-          {titleNote ? <Text numberOfLines={lines(1)} style={[type.small, { color: t.sub }]}>{titleNote}</Text> : null}
+          {titleNote ? <Text numberOfLines={lines(1)} style={[typo('small', titleNote), { color: t.sub }]}>{titleNote}</Text> : null}
           {showArtist ? (
             // The singer's Gurmukhi name sits inside this line, so the whole line takes the Gurmukhi line height.
             track.artist
@@ -129,7 +129,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
         <IconButton icon={active ? 'pause' : 'play'} label={ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
-        <Text style={[type.small, { color: t.sub }]}>{track.credit}</Text>
+        <Text style={[typo('small', track.credit), { color: t.sub }]}>{track.credit}</Text>
         {track.karaoke ? (
           <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing karaoke: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
@@ -137,7 +137,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
             <Text style={[typo('small', ct('Sing karaoke')), { color: t.ink, textDecorationLine: 'underline' }]}>{ct('Sing karaoke')}</Text>
           </Pressable>
         ) : null}
-        {(DEBUG && !hideDev) && track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
+        {(DEBUG && !hideDev) && track.karaoke && on('karaoke_library') ? <Text style={[typo('small', timingLabel(track.karaoke, false)), { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
         {pageShown(track.page) ? (
           <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={ct('Open original page for {title} on SikhLive.com', { title: shownTitle })}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
@@ -215,7 +215,7 @@ export function LibraryHeader({ children }: { children?: React.ReactNode }) {
 export function useListStyle() {
   const t = useTheme();
   const space = useMiniPlayerSpace();
-  return { style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: { padding: 20, paddingBottom: 48 + space }, keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
+  return { style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: [column, { padding: 20, paddingBottom: 48 + space }], keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
 }
 export function useLibraryOn() {
   const { on } = useContent();

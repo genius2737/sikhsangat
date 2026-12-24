@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Button, GText, P, Pill, type, typo, useTheme } from '@/ui';
+import { Button, GText, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -57,7 +57,7 @@ export default function HistoricGurdwaras() {
   const placeName = (c: string) => (c === 'All' || c === 'India' || c === 'Pakistan' || c === PANJ_TAKHT ? ct(c) : c);
   const mapsCredit = ct('Maps: © OpenStreetMap contributors.');
   return (
-    <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: title('Historical Gurdwaras') }} />
       <P muted style={{ marginBottom: 12 }}>{ct('Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.')}</P>
       <ReviewGate flag={FLAG.historic} name={ct('Historical Gurdwaras')}>
@@ -87,7 +87,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
   return (
     <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
       <EntryRow label={`${g.name}, ${g.place}, ${ct(g.country)}. ${open ? ct('Hide its history') : ct('Show its history')}`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
-        <Text style={[type.heading, { color: t.ink }]}>{g.name}</Text>
+        <Text style={[typo('heading', g.name), { color: t.ink }]}>{g.name}</Text>
         {g.gurmukhi ? <GText size={16}>{g.gurmukhi}</GText> : null}
         <Text style={[typo('small', where), { color: t.sub }]}>{where}</Text>
       </EntryRow>

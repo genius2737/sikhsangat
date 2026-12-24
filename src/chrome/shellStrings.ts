@@ -12,7 +12,6 @@ export const SHELL_GROUPS: DraftGroup[] = [
     text: {
       'Privacy policy': { pa: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ', hi: 'गोपनीयता नीति' },
       'What stays on your device, and what is sent': { pa: 'ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਕੀ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਕੀ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ', hi: 'आपके डिवाइस में क्या रहता है, और क्या भेजा जाता है' },
-      'This page is in English for now.': { pa: 'ਇਹ ਪੰਨਾ ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ।', hi: 'यह पन्ना अभी अंग्रेज़ी में है।' },
     },
   },
   {
@@ -54,6 +53,7 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Open to read it': { pa: 'ਪੜ੍ਹਨ ਲਈ ਖੋਲ੍ਹੋ', hi: 'पढ़ने के लिए खोलें' },
       // A page loaded when it is opened (src/page/LazyPage.tsx), 24 Dec 2026.
       'This page could not be loaded. Check your internet and try again.': { pa: 'ਇਹ ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'यह पेज नहीं खुल सका। इंटरनेट देखें और फिर कोशिश करें।' },
+      'This part could not be loaded. Check your internet and try again.': { pa: 'ਇਹ ਹਿੱਸਾ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'यह हिस्सा नहीं खुल सका। इंटरनेट देखें और फिर कोशिश करें।' },
       // Home, 24 Dec 2026: the row when the first line of the day is not shown alone (src/home/today.ts lineForHome).
       "Read today's Hukamnama": { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', hi: 'आज का हुकमनामा पढ़ें' },
       'Morning': { pa: 'ਸਵੇਰ', hi: 'सुबह' },

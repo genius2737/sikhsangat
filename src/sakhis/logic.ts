@@ -65,12 +65,12 @@ export function paragraphs(body: string): string[] {
   return body.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
 }
 
-export function shareText(s: Sakhi): string {
+export function shareText(s: Sakhi, tr: (en: string) => string = (en) => en): string {
   return [
-    s.title + (s.guru ? ` (${s.guru})` : ''),
+    s.title + (s.guru ? ` (${tr(s.guru)})` : ''),
     paragraphs(s.body).join('\n\n'),
-    s.lesson ? `What it teaches: ${s.lesson}` : '',
-    'Shared from Sangat Saathi',
+    s.lesson ? `${tr('What it teaches')}: ${s.lesson}` : '',
+    tr('Shared from Sangat Saathi'),
   ].filter(Boolean).join('\n\n');
 }
 

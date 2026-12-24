@@ -156,7 +156,7 @@ test('words: English, Punjabi and Hindi for every string, and no claim about the
 });
 
 test('the same Positive affirmations name is used, and the photosensitivity notice is exactly as before', () => {
-  const t = read('src/affirmations/everywhereText.ts');
+  const t = read('src/affirmations/everywhereText.ts') + read('src/affirmations/notice.ts'); // the name is in notice.ts, which Settings reads too
   assert.match(t, /title: \{ en: 'Positive affirmations'/);
   assert.match(t, /Faint words will fade in and out on your screen\. They are slow and soft, never flashing, and never more than one line at a time\. If you have photosensitive epilepsy or find moving images uncomfortable, please do not use this\. You can pause or switch it off at any time\./);
 });

@@ -61,7 +61,7 @@ export default function Amritvela() {
     <Pressable key={l.id} onPress={() => openLink(l.url, { title: l.label })} accessibilityRole="button" accessibilityLabel={here ? [here.name, ct(l.detail)].join('. ') : `${l.label}. ${ct(l.detail)}. ${ct("Plays here, in the provider's own player.")}`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
       <View style={{ flex: 1 }}>
-        <Text style={[type.label, { color: t.ink }]}>{l.label}</Text>
+        <Text style={[typo('label', l.label), { color: t.ink }]}>{l.label}</Text>
         <Text style={[typo('small', ct(l.detail)), { color: t.sub }]}>{here && !here.play ? `${ct(l.detail)} · ${here.words}` : ct(l.detail)}</Text>
       </View>
       {here?.play ? <InPageMark current={inPage?.url === l.url} /> : <Icon name="chevron-forward" size={18} color={t.sub} />}

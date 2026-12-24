@@ -1,7 +1,9 @@
 // Words for the one On/Off of Positive affirmations, all day over other apps (Android), in English, Punjabi and Hindi, and
 // what the Android notification says. Plain and honest: no claim about the mind or health anywhere (a test checks).
 // The Punjabi and Hindi lines are our own first version: NEEDS CHECK by a native speaker (see docs/AFFIRMATIONS.md).
-import { t3, type L3 } from './everywhereText.ts';
+import { NOTICE, t3, type L3 } from './notice.ts';
+
+export { notificationWords, type NotificationWords } from './notice.ts';
 export { t3 };
 
 export const A = {
@@ -50,31 +52,6 @@ export const A = {
     pa: 'ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਸਤਰਾਂ, ਆਪਣੀਆਂ ਸਮੇਤ, ਉਹੀ ਦਿਖਦੀਆਂ ਹਨ। ਇੱਕ ਕਾਪੀ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੀ ਹੈ, ਤਾਂ ਜੋ ਐਪ ਬੰਦ ਹੋਣ ਜਾਂ ਫ਼ੋਨ ਮੁੜ ਚਾਲੂ ਹੋਣ ਮਗਰੋਂ ਵੀ ਚੱਲਦੀਆਂ ਰਹਿਣ।',
     hi: 'आपकी चुनी पंक्तियाँ, आपकी अपनी भी, वही दिखती हैं। एक कॉपी केवल इसी फ़ोन पर रहती है, ताकि ऐप बंद होने या फ़ोन फिर से चालू होने के बाद भी चलती रहें।',
   },
-  // The Android notification.
-  notifOn: { en: 'Positive affirmations are on', pa: 'ਸਕਾਰਾਤਮਕ ਪੁਸ਼ਟੀਆਂ ਚਾਲੂ ਹਨ', hi: 'सकारात्मक पुष्टियाँ चालू हैं' },
-  notifText: {
-    en: 'Faint words show until you turn them off.',
-    pa: 'ਹਲਕੇ ਸ਼ਬਦ ਤਦ ਤੱਕ ਦਿਖਦੇ ਹਨ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਬੰਦ ਨਾ ਕਰੋ।',
-    hi: 'हल्के शब्द तब तक दिखते हैं जब तक आप बंद न करें।',
-  },
-  pause: { en: 'Pause', pa: 'ਰੋਕੋ', hi: 'रोकें' },
-  resume: { en: 'Resume', pa: 'ਫਿਰ ਚਲਾਓ', hi: 'फिर चलाएँ' },
-  turnOff: { en: 'Turn off', pa: 'ਬੰਦ ਕਰੋ', hi: 'बंद करें' },
-  offTitle: { en: 'Positive affirmations are off', pa: 'ਸਕਾਰਾਤਮਕ ਪੁਸ਼ਟੀਆਂ ਬੰਦ ਹਨ', hi: 'सकारात्मक पुष्टियाँ बंद हैं' },
-  offText: {
-    en: 'Nothing is showing. Tap Turn on to start them again.',
-    pa: 'ਕੁਝ ਨਹੀਂ ਦਿਖ ਰਿਹਾ। ਫਿਰ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਚਾਲੂ ਕਰੋ ਦਬਾਓ।',
-    hi: 'कुछ नहीं दिख रहा। फिर शुरू करने के लिए चालू करें दबाएँ।',
-  },
-  turnOn: { en: 'Turn on', pa: 'ਚਾਲੂ ਕਰੋ', hi: 'चालू करें' },
+  // The Android notification: ./notice.ts, which the app reads at the start.
+  ...NOTICE,
 } satisfies Record<string, L3>;
-
-// What the Android helper is told for its notifications and the restart choice (BgVoiceService.setup and start).
-export type NotificationWords = { title: string; text: string; pause: string; play: string; stop: string; offTitle: string; offText: string; turnOn: string; restart: boolean };
-export function notificationWords(lang: string, restart: boolean): NotificationWords {
-  const L = (x: L3) => t3(x, lang);
-  return {
-    title: L(A.notifOn), text: L(A.notifText), pause: L(A.pause), play: L(A.resume), stop: L(A.turnOff),
-    offTitle: L(A.offTitle), offText: L(A.offText), turnOn: L(A.turnOn), restart: restart === true,
-  };
-}

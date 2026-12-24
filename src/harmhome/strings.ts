@@ -2,8 +2,8 @@
 // stays in the code, so the screen reads as before in English, and while feat_chrome_i18n or feat_harm_home is off.
 // EVERY Punjabi and Hindi entry below is a NEW DRAFT that has NOT been read by a native speaker. All of them, with where
 // each one shows and the words most in doubt, are in docs/HARMONIUM-NATIVE-READER-LIST.md for that check. Labels and
-// plain teaching only: no Gurbani is written here. Course steps, lessons, the glossary and the playing screens are
-// still English only (src/harmonium/course.ts and the dashboard lists): see docs/HARMONIUM-NATIVE-READER-LIST.md.
+// plain teaching only: no Gurbani is written here. The words of the course steps, lessons and glossary are in
+// src/harmonium/lessonStrings.ts, those of the playing screens in src/harmonium/screenStrings.ts.
 import type { Lang } from '@/onboarding/logic';
 
 export const NEEDS_REVIEW = true;
@@ -76,7 +76,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Notation key': { pa: 'ਸੰਕੇਤਾਂ ਦੀ ਕੁੰਜੀ', hi: 'संकेतों की कुंजी' },
   'How sargam is written here': { pa: 'ਇੱਥੇ ਸਰਗਮ ਕਿਵੇਂ ਲਿਖੀ ਜਾਂਦੀ ਹੈ', hi: 'यहाँ सरगम कैसे लिखी जाती है' },
   'Words': { pa: 'ਸ਼ਬਦਾਵਲੀ', hi: 'शब्दावली' },
-  'Every music word in plain English': { pa: 'ਹਰ ਸੰਗੀਤ ਸ਼ਬਦ, ਸਾਦੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ', hi: 'हर संगीत शब्द, सादी अंग्रेज़ी में' },
+  'Every music word in plain English': { pa: 'ਸੰਗੀਤ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਅਰਥ, ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ', hi: 'संगीत के हर शब्द का अर्थ, सरल भाषा में' },
   'Practice what I missed': { pa: 'ਜੋ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ', hi: 'जो छूटा उसका अभ्यास' },
   '{n} note to practise': { pa: '{n} ਸੁਰ ਦਾ ਅਭਿਆਸ ਕਰਨਾ ਹੈ', hi: '{n} सुर का अभ्यास करना है' },
   '{n} notes to practise': { pa: '{n} ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ ਕਰਨਾ ਹੈ', hi: '{n} सुरों का अभ्यास करना है' },

@@ -109,4 +109,4 @@ function describe(r) {
   return `HTTP ${r.status}${type}${r.error ? ` (${r.error})` : ''}`;
 }
 
-module.exports = { MAX_URLS, isPrivateIp, refuse: refuseAny, checkLink, parseBody, describe };
+module.exports = { MAX_URLS, isPrivateIp, refuse: refuseAny, safeLookup, checkLink, parseBody, describe };

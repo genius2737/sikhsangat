@@ -37,14 +37,14 @@ function offerUndo(id) {
   clearTimeout(undoTimer);
   const bar = $('#undoBar'); bar.hidden = false;
   $('#undoText').textContent = 'Changed. You can take it back:'; const b = $('#undoBtn'); b.textContent = aw('Undo'); b.disabled = false;
-  b.onclick = async () => { b.disabled = true; try { await undoChange(id); } finally { hideUndo(); } };
+  b.onclick = async () => { b.disabled = true; try { await undoChange(id); } finally { b.disabled = false; } };
   undoTimer = setTimeout(hideUndo, 60_000);
 }
 async function undoChange(id) {
-  try { await api('POST', '/admin/changes/undo', { id }); } catch (e) { return toastErr(e); }
+  try { await api('POST', '/admin/changes/undo', { id }); } catch (e) { if (e.status) hideUndo(); return toastErr(e); } // the server not reached: Undo stays, to press again
   hideUndo(); // the undoing is a change too; it can be undone from Changes
   toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Undone');
-  await refreshStats(); if (!settingsDirty) openPage(lastPage);
+  await refreshStats(); if (!unsaved()) openPage(lastPage);
 }
 
 // ---------- the first page ----------
@@ -63,6 +63,7 @@ async function showOverview() {
     <div class="card section"><h2>Playing in the app</h2>
       <p class="hint">A failure is counted when somebody pressed Play and nothing came: at most once in ten minutes for one person and recording. A person with no connection at all is not counted.</p>
       <div class="tablewrap"><table class="stack"><thead><tr><th scope="col">List</th><th scope="col">Files</th><th scope="col">Failed to play</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${o.plays.map(row).join('')}</tbody></table></div></div>
+    <div class="card section" id="libHealth"><h2>Library recordings: broken and missing</h2><p class="hint">Counting…</p></div>
     <div class="card section"><h2>Waiting</h2>${wait.map(([name, c, what], i) => `<div class="switch-row"><div><b>${esc(name)}</b><span class="hint">${n(c)} ${esc(what)}</span></div><button type="button" class="sm${c ? ' primary' : ''}" data-wait="${i}">Open</button></div>`).join('')}</div>
     <div class="card section"><h2>Last changes</h2>${o.changes.length ? changeTable(o.changes) : '<p class="hint">No change has been written down yet.</p>'}<p><button type="button" class="sm" id="allChanges">All changes</button></p></div>`;
   $$('[data-wait]').forEach((b) => { b.onclick = () => go(wait[Number(b.dataset.wait)][3]); });
@@ -70,30 +71,40 @@ async function showOverview() {
     if (!(await ask('Clear this count?', `<p>The failures of <b>${esc(b.dataset.name)}</b> start again from zero. Do this after you have mended the links or files.</p>`, 'Clear'))) return;
     try { await api('DELETE', '/admin/listen-failures/' + encodeURIComponent(b.dataset.clearlist)); toast('Cleared'); showOverview(); } catch (e) { toastErr(e); }
   }; });
-  $('#allChanges').onclick = () => go(showChanges); wireChanges();
+  $('#allChanges').onclick = () => go(showChanges); wireChanges(); paintLibHealth();
 }
 
 // ---------- Changes: who changed what, and when ----------
-const chView = { q: '', who: '', offset: 0 };
+const chView = { q: '', who: '', area: '', item: '', offset: 0 };
+// The History button of a page (points, Kirat, news, feedback, welcome texts): the Changes page with only that part, or only
+// one item of it. wireHistory() after the page is drawn.
+const historyBtn = (area, label, item = '') => `<button type="button"${item ? ' class="sm"' : ''} data-history="${esc(area)}" data-item="${esc(item)}" aria-label="History: ${esc(label)}">History</button>`;
+const openHistory = (area, item = '') => { Object.assign(chView, { q: '', who: '', area, item, offset: 0 }); return go(showChanges); };
+function wireHistory() { $$('[data-history]').forEach((b) => { b.onclick = () => openHistory(b.dataset.history, b.dataset.item); }); }
+// "Delete it for good" in the Delete question of a person's own words: no copy is kept for Undo.
+const foreverBox = (when) => `<p>You can take it back with Undo: here for one minute, or under Changes for 24 hours. A copy is kept on the server for those 24 hours, then it is gone for good.</p><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="askForever" style="width:auto;margin-top:4px"> <span>Delete it for good now, with no copy and no Undo (${esc(when)})</span></label>`;
+const foreverQuery = () => ($('#askForever') && $('#askForever').checked ? '?forever=1' : '');
 const changeTable = (items) => `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col"><span class="sr">Undo</span></th></tr></thead><tbody>${items.map((x) => `<tr><td data-label="When">${esc(new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td><td data-label="Who">${esc(x.by)}</td><td data-label="What">${esc(x.what)}</td>
-  <td class="act">${x.undone ? '<span class="hint">undone</span>' : x.canUndo && (me.owner || x.by === me.name) ? `<button type="button" class="sm" data-undo="${esc(x.id)}" aria-label="Undo: ${esc(x.what)}">Undo</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  <td class="act">${x.undone ? '<span class="hint">undone</span>' : x.canUndo && (me.owner || x.by === me.name) ? `<button type="button" class="sm" data-undo="${esc(x.id)}" aria-label="Undo: ${esc(x.what)}" data-warn="${esc(x.warn || '')}">Undo</button>${x.until ? `<div class="hint">until ${esc(new Date(x.until).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}` : x.why ? `<span class="hint">${esc(x.why)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 function wireChanges() {
   $$('[data-undo]').forEach((b) => { b.onclick = async () => {
     const what = b.getAttribute('aria-label').slice(6);
-    if (await ask('Undo this change?', `<p>${esc(what)}</p><p class="hint">What was there before comes back, in the app too. If somebody changed the same thing again since, nothing happens and you are told.</p>`, 'Undo')) await undoChange(b.dataset.undo);
+    if (await ask('Undo this change?', `<p>${esc(what)}</p>${b.dataset.warn ? `<p><b>${esc(b.dataset.warn)}</b></p>` : ''}<p class="hint">What was there before comes back, in the app too. If somebody changed the same thing again since, nothing happens and you are told.</p>`, 'Undo')) await undoChange(b.dataset.undo);
   }; });
 }
 async function showChanges() {
   current = '_changes'; mark('_changes');
-  const d = await api('GET', '/admin/changes?' + new URLSearchParams({ q: chView.q, who: chView.who, offset: chView.offset, limit: 50 }));
-  $('#main').innerHTML = `<div class="bar"><div><h1>Changes</h1><div class="sub">Who changed what in this dashboard, newest first. Kept: the last 1,500 or more.</div></div>
-      <div class="tools"><input id="chQ" type="search" placeholder="Search changes" aria-label="Search changes" value="${esc(chView.q)}" style="width:200px"><select id="chWho" aria-label="Who" style="width:auto"><option value="">Everybody</option>${d.people.map((p) => `<option value="${esc(p.id)}" ${p.id === chView.who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
-    <div class="card">${d.items.length ? changeTable(d.items) : emptyState('EmptySearch', d.total || chView.q || chView.who ? 'Nothing matches' : 'No changes yet', '<p>Each change made here is written down with a name and a time.</p>')}</div>
+  const d = await api('GET', '/admin/changes?' + new URLSearchParams({ q: chView.q, who: chView.who, area: chView.area, item: chView.item, offset: chView.offset, limit: 50 }));
+  const part = d.areas.find((a) => a.id === chView.area);
+  $('#main').innerHTML = `<div class="bar"><div><h1>Changes</h1><div class="sub">Who changed what in this dashboard, newest first. Kept: the last 1,500 or more.${part ? ` Shown: <b>${esc(part.label)}</b>${chView.item ? `, only one item (${esc(chView.item)})` : ''}.` : ''}</div></div>
+      <div class="tools"><input id="chQ" type="search" placeholder="Search changes" aria-label="Search changes" value="${esc(chView.q)}" style="width:200px"><select id="chArea" aria-label="Part of the dashboard" style="width:auto"><option value="">Every part</option>${d.areas.map((a) => `<option value="${esc(a.id)}" ${a.id === chView.area ? 'selected' : ''}>${esc(a.label)}</option>`).join('')}</select><select id="chWho" aria-label="Who" style="width:auto"><option value="">Everybody</option>${d.people.map((p) => `<option value="${esc(p.id)}" ${p.id === chView.who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
+    <div class="card">${d.items.length ? changeTable(d.items) : emptyState('EmptySearch', d.total || chView.q || chView.who || chView.area ? 'Nothing matches' : 'No changes yet', '<p>Each change made here is written down with a name and a time.</p>')}</div>
     <p><button type="button" id="chNew" ${d.offset ? '' : 'disabled'}>Newer</button> <button type="button" id="chOld" ${d.offset + d.items.length < d.total ? '' : 'disabled'}>Older</button> <span class="hint">${d.total ? `${d.offset + 1} to ${d.offset + d.items.length} of ${d.total}` : ''}</span></p>
-    <p class="hint">Undo works for the lists, the settings, hiding, titles, artists and library switches. Points, Kirat posts, news, feedback, recordings and imports are written down too, but have no Undo here. The Structure editor and Ragi names have their own History.</p>`;
+    <p class="hint">Undo works for the lists, the settings, hiding, titles, artists, library switches, points, Kirat, news, feedback, welcome texts and imports. A person's own words (a deleted message, a Kirat post, a nickname) are kept for Undo for 24 hours only, and never once the person deletes or changes them. Of large imports the last 10 can be undone. An alert that went to phones cannot be taken back. Recordings are written down but have no Undo here. The Structure editor and Ragi names have their own History.</p>`;
   const again = (f) => { f(); openPage(showChanges); };
   $('#chQ').onkeydown = (e) => { if (e.key === 'Enter') again(() => { chView.q = e.target.value.trim(); chView.offset = 0; }); };
   $('#chQ').onsearch = (e) => { if (!e.target.value && chView.q) again(() => { chView.q = ''; chView.offset = 0; }); };
+  $('#chArea').onchange = (e) => again(() => { chView.area = e.target.value; chView.item = ''; chView.offset = 0; });
   $('#chWho').onchange = (e) => again(() => { chView.who = e.target.value; chView.offset = 0; });
   $('#chNew').onclick = () => again(() => { chView.offset = Math.max(0, chView.offset - 50); }); $('#chOld').onclick = () => again(() => { chView.offset += 50; });
   wireChanges();
@@ -101,19 +112,21 @@ async function showChanges() {
 
 // ---------- Helpers: a name and a password for each (the owner only) ----------
 async function showHelpers() {
+  const keep = redraw('_helpers'); if (!keep) return;
   current = '_helpers'; mark('_helpers');
   const d = await api('GET', '/admin/helpers'), min = Number(d.min) || 10;
   $('#main').innerHTML = `<div class="bar"><div><h1>Helpers</h1><div class="sub">Give each person who helps here a name and password of their own. Every change they make is written down with their name.</div></div></div>
-    <div class="card section"><h2>Add a helper</h2><form id="hpForm" novalidate autocomplete="off"><div class="grid2"><div><label for="hpName">Name</label><input id="hpName" name="name" maxlength="40" autocomplete="off" required><div class="ferr" id="hpName-err" role="alert"></div></div>
+    <div class="card section"><h2>Add a helper</h2><form id="hpForm" data-typed novalidate autocomplete="off"><div class="grid2"><div><label for="hpName">Name</label><input id="hpName" name="name" maxlength="40" autocomplete="off" required><div class="ferr" id="hpName-err" role="alert"></div></div>
       <div><label for="hpPw">Password (at least ${min} characters)</label><input id="hpPw" name="password" type="password" maxlength="200" autocomplete="new-password" required><div class="ferr" id="hpPw-err" role="alert"></div></div></div>
       <p class="hint">Tell them the password yourself. It is kept only as a code that cannot be read back, so nobody, you included, can see it again. If it is forgotten, set a new one.</p><button class="primary" id="hpAdd">Add helper</button></form></div>
     <div class="card section"><h2>Your helpers</h2>${d.helpers.length ? `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">Name</th><th scope="col">Last sign-in</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${d.helpers.map((h) => `<tr data-id="${esc(h.id)}" data-name="${esc(h.name)}"><td data-label="Name"><b>${esc(h.name)}</b></td><td data-label="Last sign-in">${h.lastSeen ? esc(ago(h.lastSeen)) : 'not yet'}</td><td data-label="State">${h.on ? 'Can sign in' : 'Switched off'}</td>
       <td class="act"><div class="wrap"><button type="button" class="sm" data-hp="pw">New password</button><button type="button" class="sm" data-hp="${h.on ? 'off' : 'on'}">${h.on ? 'Switch off' : 'Switch on'}</button><button type="button" class="sm danger" data-hp="rm">Remove</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nobody yet. You sign in with your own password and no name, as before.</p>'}
       <p class="hint">A helper can do everything here except: this page, Import content, Sign out everywhere, and your private library. A new password, Switch off and Remove end their sign-in at once.</p></div>`;
   const err = (e, form) => { for (const [f, id] of [['name', '#hpName'], ['password', '#hpPw']]) { const el = form && $(id); if (el) { $(id + '-err').textContent = e.field === f ? e.message : ''; if (e.field === f) { el.setAttribute('aria-invalid', 'true'); el.focus(); } else el.removeAttribute('aria-invalid'); } } if (!form || !['name', 'password'].includes(e.field)) toastErr(e); };
+  keep();
   $('#hpForm').onsubmit = async (ev) => {
     ev.preventDefault(); $('#hpAdd').disabled = true;
-    try { await api('POST', '/admin/helpers', { name: $('#hpName').value, password: $('#hpPw').value }); toast('Helper added'); openPage(showHelpers); } catch (e) { err(e, true); } finally { const b = $('#hpAdd'); if (b) b.disabled = false; }
+    try { await api('POST', '/admin/helpers', { name: $('#hpName').value, password: $('#hpPw').value }); sentBoxes($('#hpForm')); toast('Helper added'); showHelpers(); } catch (e) { err(e, true); } finally { const b = $('#hpAdd'); if (b) b.disabled = false; }
   };
   $$('[data-hp]').forEach((b) => { b.onclick = async () => {
     const tr = b.closest('tr'), path = '/admin/helpers/' + encodeURIComponent(tr.dataset.id), name = esc(tr.dataset.name), what = b.dataset.hp;
@@ -123,10 +136,10 @@ async function showHelpers() {
         await api('PUT', path, { password: $('#hpNew').value }); $('#hpNew').value = ''; toast('New password set');
       } else if (what === 'rm') { if (!(await ask('Remove this helper?', `<p><b>${name}</b> can no longer sign in. Their changes stay in the list with their name.</p>`, 'Remove', true))) return; await api('DELETE', path); toast('Removed'); }
       else { if (what === 'off' && !(await ask('Switch this helper off?', `<p><b>${name}</b> is signed out and cannot sign in until you switch them on again.</p>`, 'Switch off'))) return; await api('PUT', path, { on: what === 'on' }); toast(what === 'on' ? 'Switched on' : 'Switched off'); }
-      openPage(showHelpers);
+      await showHelpers();
     } catch (e) { toastErr(e); }
   }; });
 }
 $('#navOverview').onclick = () => go(showOverview);
-$('#navChanges').onclick = () => go(showChanges);
+$('#navChanges').onclick = () => { Object.assign(chView, { area: '', item: '', offset: 0 }); return go(showChanges); };
 $('#navHelpers').onclick = () => go(showHelpers);

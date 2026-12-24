@@ -154,18 +154,7 @@ export function useReducedMotion() {
   }, []);
   return chosen || reduced;
 }
-// On the web the answer is not reliable (it reports true without a screen reader), so it is only asked on phones.
-export function useScreenReader() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    let live = true;
-    AccessibilityInfo.isScreenReaderEnabled().then((v) => { if (live) setOn(v); }).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
-    return () => { live = false; sub.remove(); };
-  }, []);
-  return on;
-}
+export { useScreenReader } from './screenReader';
 export function useExperience(): Experience {
   const { state: s } = useLearn();
   const phone = useReducedMotion();

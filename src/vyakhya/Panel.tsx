@@ -7,7 +7,7 @@
 // Every item names its speaker and source. Nothing plays until a button is pressed.
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, Row, type, typo, useTheme, radius, raised, Pill } from '@/ui';
 import { Tabs } from '@/listen/page';
@@ -165,7 +165,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                   <Ionicons name={now && listen.phase === 'playing' ? 'volume-high' : 'play-outline'} size={20} color={now ? t.accent : t.onNavy} />
                   <View style={{ flex: 1 }}>
                     <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
-                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
+                    <Text style={[typo('small', left ? resume(left) : creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(3)}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
                   </View>
                 </Pressable>
               );
@@ -200,7 +200,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
               {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name="open-outline" size={20} color={t.onNavy} />}
               <View style={{ flex: 1 }}>
                 <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
-                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('small', here && !here.play ? here.words : creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(3)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
               </View>
             </Pressable>
             );

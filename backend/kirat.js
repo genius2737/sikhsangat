@@ -44,7 +44,8 @@
 //   POST   /api/admin/kirat/:id/approve       -> goes public; a job post is then live for 45 days
 //   POST   /api/admin/kirat/:id/reject        { reason? } -> hidden for good
 //   POST   /api/admin/kirat/:id/clear-reports -> the reports are dismissed
-//   DELETE /api/admin/kirat/:id               -> post and its reports are gone
+//   DELETE /api/admin/kirat/:id               -> post and its reports are gone; Undo (Changes) can put them back for 24 hours,
+//                                                ?forever=1 keeps no copy
 // File in DATA_DIR (never committed): kirat.json { posts: [...], reports: [...] }.
 // A rejected post, and a job post 30 days after it expired, are deleted for good, so contact details do not linger.
 // Request bodies are never logged.
@@ -53,6 +54,8 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { plain } = require('./feedback');
+const { NO_LOG, rowSteps } = require('./changelog');
+const { KEEP_MS } = require('./undostore');
 
 const TABS = [
   { id: 'jobs', label: 'Jobs' },
@@ -407,6 +410,7 @@ function cleanPost(input, { requireConsent = true, now = Date.now() } = {}) {
   if (satsang) return { type: v.type, title, description, ...satsang, city, country, contactName, phone, whatsapp, email, ...extra };
   return { type: v.type, title, description, category, city, country, contactName, phone, whatsapp, email, ...extra };
 }
+const FIELD_NAMES = { type: 'kind of post', customCategory: 'own category', customType: 'own kind', videoUrl: 'video link', contactName: 'contact name', phone: 'phone number', whatsapp: 'WhatsApp number', email: 'email address', startsOn: 'date', startTime: 'time', firstName: 'first name', anonymous: 'without a name' };
 const EDITABLE = ['type', 'title', 'description', 'category', 'customCategory', 'customType', 'photos', 'videoUrl', 'city', 'country', 'contactName', 'phone', 'whatsapp', 'email', 'venue', 'startsOn', 'startTime', 'firstName', 'anonymous'];
 
 // ---------- states ----------
@@ -506,7 +510,8 @@ function limiter(max, windowMs) {
 }
 
 // clock is Date.now; tests pass their own to move time on without waiting.
-function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
+// changes: the dashboard's change log (backend/changelog.js), for Undo and History.
+function routes({ dataDir, send, body, clientIp, config, clock = Date.now, changes = NO_LOG }) {
   const f = path.join(dataDir, 'kirat.json');
   const read = () => {
     try {
@@ -541,15 +546,23 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
   const sweepStrays = () => {
     try { const known = new Set(state.photos.map((x) => `${x.id}.${x.ext}`)); for (const n of fs.readdirSync(photoDir)) if (!known.has(n)) fs.unlinkSync(path.join(photoDir, n)); } catch { /* no folder yet */ }
   };
+  // A post whose time to be kept is over is gone for good, with any copy of it kept for Undo.
+  const pruned = (now) => {
+    const was = state.posts;
+    if (!prune(state, now)) return false;
+    const left = new Set(state.posts.map((p) => p.id));
+    for (const p of was) if (!left.has(p.id)) changes.forget('kirat:' + p.id);
+    return true;
+  };
   const save = () => {
-    prune(state, clock()); sweepPhotos(clock()); rev++;
+    pruned(clock()); sweepPhotos(clock()); rev++;
     fs.writeFileSync(f + '.tmp', JSON.stringify(state, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f);
   };
   sweepStrays();
-  if (prune(state, clock()) | sweepPhotos(clock())) save();
+  if (pruned(clock()) | sweepPhotos(clock())) save();
   // While the server runs, ended and rejected posts are deleted within the hour they are due, even if nothing else is saved.
   let prunedAt = clock();
-  const pruneNow = () => { const now = clock(); if (now - prunedAt < PRUNE_EVERY) return; prunedAt = now; if (prune(state, now) | sweepPhotos(now)) save(); };
+  const pruneNow = () => { const now = clock(); if (now - prunedAt < PRUNE_EVERY) return; prunedAt = now; if (pruned(now) | sweepPhotos(now)) save(); };
   const attempts = limiter(ATTEMPTS_PER_HOUR, HOUR), submitHour = limiter(SUBMIT_PER_HOUR, HOUR), submitDay = limiter(SUBMIT_PER_DAY, DAY);
   const reportHour = limiter(REPORT_PER_HOUR, HOUR), reportDay = limiter(REPORT_PER_DAY, DAY), reportOnce = limiter(1, DAY);
   const views = limiter(VIEWS_PER_HOUR, HOUR), ownerActs = limiter(OWNER_PER_HOUR, HOUR);
@@ -585,6 +598,61 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
     return { on: true, tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS },
       saved: { categories: s.filter((x) => x.kind === 'category').map(({ id, scope, label }) => ({ id, scope, label })), types: s.filter((x) => x.kind === 'type').map(({ id, label }) => ({ id, label })) } };
   };
+
+  // ---------- Undo for the dashboard's changes (backend/server.js undoDoc) ----------
+  // Every step holds a post as it was, so none stands in the change log: it goes to a copy of its own (backend/undostore.js,
+  // 24 hours at most, and never longer than the post itself would have been kept). The author's own change or deletion
+  // takes that copy away at once (forgetPost), so no helper can put back what its author took down.
+  const forgetPost = (id) => changes.forget('kirat:' + id);
+  // When a post is deleted by itself (prune), or Infinity.
+  const dueAt = (p) => (p.status === 'rejected' ? p.updatedAt + KEEP_AFTER_DAYS * DAY : p.status === 'approved' && p.expiresAt > 0 ? p.expiresAt + KEEP_AFTER_DAYS * DAY : Infinity);
+  // Makes one change (which ends with save()) and remembers what was there: the post, its reports, the saved names and,
+  // when withPhotos is set, the bytes of the photos that the change took away.
+  function recorded(id, withPhotos, change) {
+    const posts = state.posts.map((p) => (p.id === id ? JSON.parse(JSON.stringify(p)) : p)), reports = state.reports.slice(), saved = state.saved.slice();
+    const photos = !withPhotos || !id ? [] : state.photos.map((x, at) => ({ x, at })).filter(({ x }) => x.postId === id).map(({ x, at }) => { let data = ''; try { data = fs.readFileSync(photoFile(x)).toString('base64'); } catch { /* the file was missing before this change too */ } return { ...x, data, at }; });
+    change();
+    const steps = [...rowSteps(['posts'], posts, state.posts, (p) => p.id === id), ...rowSteps(['reports'], reports, state.reports, (r) => r.postId === id), ...rowSteps(['saved'], saved, state.saved)];
+    const lost = photos.filter((x) => !state.photos.some((y) => y.id === x.id));
+    const was = posts.find((p) => p.id === id), is = state.posts.find((p) => p.id === id);
+    const until = Math.min(Date.now() + KEEP_MS, was ? dueAt(was) : Infinity);
+    changes.noteSteps('kirat', steps, { keep: { until, ...(id ? { subject: 'kirat:' + id } : {}) }, ...(lost.length ? { extra: { photos: lost } } : {}) });
+    if (was && isVisible(was, clock()) && !(is && isVisible(is, clock()))) changes.warn('The post is public in the app again, as it was.');
+  }
+  const stepOf = (steps, list) => steps.find((s) => s.p[0] === list);
+  const undoDoc = () => ({
+    read: () => ({ posts: state.posts, reports: state.reports, saved: state.saved }),
+    // A saved name that Approve added stays when another post uses it by now, and does not matter when it was removed since.
+    trim: (steps) => {
+      const s = stepOf(steps, 'posts');
+      return steps.filter((x) => x.p[0] !== 'saved' || 'b' in x || !s || (state.saved.some((y) => y.id === x.id)
+        && !state.posts.some((p) => p.id !== s.id && p.status === 'approved' && fold(x.a.kind === 'type' ? p.customType : p.customCategory) === fold(x.a.label))));
+    },
+    check: (v, steps) => {
+      const s = stepOf(steps, 'posts'), now = clock();
+      if (s && 'b' in s) {
+        const p = v.posts.find((x) => x.id === s.id);
+        if (dueAt(p) <= now) return 'This post ended or was rejected so long ago that it is deleted for good, so nothing was undone.';
+        if (blocksRepost(p, now) && !(s.a && blocksRepost(s.a, now)) && v.posts.some((x) => x.id !== p.id && blocksRepost(x, now) && same(x, p))) return 'Its author has sent this post again since, so nothing was undone.';
+        if (v.posts.length > MAX_POSTS) return 'Kirat is full just now, so nothing was undone.';
+      }
+      if (steps.some((x) => x.p[0] === 'reports' && x.b && !v.posts.some((p) => p.id === x.b.postId))) return 'That post is not there any more, so nothing was undone.';
+      if (steps.some((x) => x.p[0] === 'saved' && 'b' in x && v.saved.some((y) => y.id !== x.id && y.kind === x.b.kind && (y.scope || '') === (x.b.scope || '') && fold(y.label) === fold(x.b.label)))) return 'That name is saved again already, so nothing was undone.';
+      return '';
+    },
+    save: (v, steps, extra) => {
+      const s = stepOf(steps, 'posts') || stepOf(steps, 'reports'), id = !s ? '' : s.p[0] === 'posts' ? s.id : (s.b || s.a).postId;
+      recorded(id, true, () => {
+        for (const { data, at, ...x } of (extra && extra.photos) || []) {
+          if (state.photos.some((y) => y.id === x.id)) continue;
+          if (data) { fs.mkdirSync(photoDir, { recursive: true }); fs.writeFileSync(photoFile(x), Buffer.from(data, 'base64'), { mode: 0o600 }); }
+          state.photos.splice(Math.min(at, state.photos.length), 0, x);
+        }
+        Object.assign(state, { posts: v.posts, reports: v.reports, saved: v.saved });
+        save();
+      });
+    },
+  });
 
   // The photos a post lists must be ones that were uploaded and are free (or already this post's). Checked before anything is stored.
   const checkPhotos = (ids, postId) => {
@@ -705,13 +773,19 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       for (const k of EDITABLE) if (!(k in clean)) delete post[k];
       Object.assign(post, clean, { consent: true, status: 'pending', approvedAt: 0, expiresAt: 0, rejectReason: '', updatedAt: now });
       bindPhotos(clean.photos, post.id);
+      forgetPost(post.id);
       save();
       return reply(res, 200, { ok: true, message: EDITED });
     }
     if (parts[4] === 'delete' && !parts[5] && req.method === 'POST') {
       if (!ownerActs.take(clientIp(req))) return reply(res, 429, { error: 'Please try again a little later.' });
       const v = await body(req, 2000);
-      if (!isOwner(again(), v.key)) return reply(res, 404, gone);
+      if (!isOwner(again(), v.key)) {
+        // Deleted in the dashboard already, with a copy kept for Undo: its author's word takes that copy away too.
+        if (!post && changes.copies('kirat:' + parts[3]).some((undo) => undo.some((u) => u.steps.some((s) => s.id === parts[3] && isOwner(s.b || s.a, v.key))))) forgetPost(parts[3]);
+        return reply(res, 404, gone);
+      }
+      forgetPost(post.id);
       state.posts = state.posts.filter((x) => x.id !== post.id);
       save();
       return reply(res, 200, { ok: true, message: DELETED });
@@ -778,10 +852,9 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
     if (parts[3] === 'saved') {
       if (req.method === 'GET' && !parts[4]) return reply(res, 200, { items: savedShown().map((x) => ({ ...x, uses: state.posts.filter((p) => (x.kind === 'category' ? fold(p.customCategory) === fold(x.label) && shapeOf(p.type) === x.scope : fold(p.customType) === fold(x.label))).length })) });
       if (req.method === 'DELETE' && parts[4] && !parts[5]) {
-        const before = state.saved.length;
-        state.saved = state.saved.filter((x) => x.id !== parts[4]);
-        if (state.saved.length === before) return reply(res, 404, { error: 'That saved name is not there (it may have been removed).' });
-        save();
+        if (!state.saved.some((x) => x.id === parts[4])) return reply(res, 404, { error: 'That saved name is not there (it may have been removed).' });
+        recorded('', false, () => { state.saved = state.saved.filter((x) => x.id !== parts[4]); save(); });
+        changes.say('Kirat: a saved name removed');
         return reply(res, 200, { ok: true });
       }
       return reply(res, 404, { error: 'not found' });
@@ -796,46 +869,50 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now }) {
       const input = await body(req, MAX_BODY);
       // Found again: the author may have deleted it while this body was arriving.
       if (!(p = find())) return reply(res, 404, missing);
+      // The dashboard sends when the post it opened was last changed (_seen), so nobody's newer words are written over unasked.
+      if (input._seen && input._seen !== p.updatedAt) return reply(res, 409, { error: 'Somebody else changed this post after you opened it. Nothing was saved.', now: { title: p.title, updatedAt: p.updatedAt } });
       const merged = Object.fromEntries(EDITABLE.map((k) => [k, k in input ? input[k] : p[k]]));
       const clean = cleanPost(merged, { requireConsent: false });
       checkPhotos(clean.photos, p.id);
-      for (const k of EDITABLE) if (!(k in clean)) delete p[k]; // a field the kind does not have (a phone on an ardas request) is not kept
-      Object.assign(p, clean, { updatedAt: now });
-      bindPhotos(clean.photos, p.id);
-      if (p.status === 'approved') p.expiresAt = expiryFor(p.type, p.approvedAt || now, p) || 0; // changing a post's kind or a satsang's date changes its end
-      save();
+      const changed = EDITABLE.filter((k) => JSON.stringify(clean[k] ?? '') !== JSON.stringify(p[k] ?? ''));
+      recorded(p.id, true, () => {
+        for (const k of EDITABLE) if (!(k in clean)) delete p[k]; // a field the kind does not have (a phone on an ardas request) is not kept
+        Object.assign(p, clean, { updatedAt: now });
+        bindPhotos(clean.photos, p.id);
+        if (p.status === 'approved') p.expiresAt = expiryFor(p.type, p.approvedAt || now, p) || 0; // changing a post's kind or a satsang's date changes its end
+        save();
+      });
+      changes.say(`Kirat ${p.id}: ${changed.length ? `changed (${changed.map((k) => FIELD_NAMES[k] || k).join(', ')})` : 'saved, no words were different'}`, p.id); // the names of the fields, never what they hold
       return reply(res, 200, adminItem(p, now));
     }
     if (req.method === 'POST' && action === 'approve') {
       const expiresAt = expiryFor(p.type, now, p);
       if (expiresAt > 0 && expiresAt <= now) throw fieldError('startsOn', 'This satsang date has already passed, so it cannot be made public. Edit the date first.');
-      Object.assign(p, { status: 'approved', approvedAt: now, expiresAt, rejectReason: '', updatedAt: now });
-      learn(p, now);
-      save();
+      recorded(p.id, false, () => { Object.assign(p, { status: 'approved', approvedAt: now, expiresAt, rejectReason: '', updatedAt: now }); learn(p, now); save(); });
       return reply(res, 200, adminItem(p, now));
     }
     if (req.method === 'POST' && action === 'reject') {
       const v = await body(req, 2000);
       if (v.reason != null && (typeof v.reason !== 'string' || v.reason.length > LIMITS.reason)) throw fieldError('reason', `The reason can be at most ${LIMITS.reason} characters.`);
       if (!(p = find())) return reply(res, 404, missing);
-      Object.assign(p, { status: 'rejected', approvedAt: 0, expiresAt: 0, rejectReason: plain(v.reason, LIMITS.reason), updatedAt: now });
-      save();
+      recorded(p.id, false, () => { Object.assign(p, { status: 'rejected', approvedAt: 0, expiresAt: 0, rejectReason: plain(v.reason, LIMITS.reason), updatedAt: now }); save(); });
       return reply(res, 200, adminItem(p, now));
     }
     if (req.method === 'POST' && action === 'clear-reports') {
-      state.reports = state.reports.filter((r) => r.postId !== p.id);
-      save();
+      recorded(p.id, false, () => { state.reports = state.reports.filter((r) => r.postId !== p.id); save(); });
       return reply(res, 200, adminItem(p, now));
     }
     if (req.method === 'DELETE' && !action) {
-      state.posts = state.posts.filter((x) => x.id !== p.id);
-      save();
+      const forever = url.searchParams.get('forever') === '1';
+      changes.say(`Kirat ${p.id}: deleted${forever ? ' for good' : ''}`, p.id);
+      recorded(p.id, !forever, () => { state.posts = state.posts.filter((x) => x.id !== p.id); save(); });
+      if (forever) { changes.final('Deleted for good: nothing was kept to put back.'); forgetPost(p.id); }
       return reply(res, 200, { ok: true });
     }
     return reply(res, 404, { error: 'not found' });
   }
 
-  return { publicRoute, adminRoute, counts, rows: () => ({ rev, posts: state.posts, reports: state.reports, photos: state.photos, saved: state.saved }) };
+  return { publicRoute, adminRoute, undoDoc, counts, rows: () => ({ rev, posts: state.posts, reports: state.reports, photos: state.photos, saved: state.saved }) };
 }
 
 module.exports = {

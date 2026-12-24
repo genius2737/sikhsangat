@@ -28,13 +28,13 @@ function Days() {
   const { progress, ready, reset } = useHarmCourse();
   const [asking, setAsking] = useState(false);
   const title = <Stack.Screen options={{ title: ct('30-day course') }} />;
-  if (!on) return <Screen wide>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
-  if (!ready) return <Screen wide>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
+  if (!on) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!ready) return <Screen>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
 
   const done = daysDone(progress), today = todayDay(progress), finished = courseFinished(progress);
   const open = (n: number) => router.push(`/harmonium/day?n=${n}`);
   return (
-    <Screen wide>
+    <Screen>
       {title}
       <Head x={x}>{ct('30-day harmonium course')}</Head>
       <Body x={x} style={{ marginTop: 8 }}>{ct('A few minutes a day, one short lesson at a time. Each day opens when the day before is finished. Your progress is saved on this phone and works without the internet.')}</Body>

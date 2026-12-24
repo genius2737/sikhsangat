@@ -26,6 +26,13 @@ for contact details and sends photos, and had no section; words typed in a searc
 phone's own backup may hold a copy of what is on the device; the microphone is also used by Learn Harmonium and Positive
 affirmations; an account also keeps the person's own affirmation lists.
 
+Writing the page in Punjabi and Hindi on 24 December 2026 (src/privacy/translations.ts: drafts, not read by a native
+speaker; the English is the text that counts) found four English statements that did not match the code, now corrected
+here and on the page: Send feedback has an optional box for a name or contact (app/feedback.tsx); a playback report also
+keeps its time and reason word (backend/listenfail.js, KEEP); a recorder can take a recording out only until it is
+approved unless the code may publish, and the sound file stays in the server's folder (backend/gurmukhisound.js); the
+board also shows the streak (backend/pointsapi.js).
+
 ---
 
 # Privacy Policy for Sangat Saathi
@@ -38,7 +45,7 @@ information when you use the app on a phone or tablet, or on our website at [htt
 ## In short
 
 - You do not need an account. We ask for contact details only if you choose to post on Kirat, because people use them to
-  reach you.
+  reach you. Send feedback has a box for your name or contact, which you can leave empty.
 - What you save in the app (favourites, reading and listening progress, Simran counts, reminders, settings, downloads,
   your recordings) stays on your device.
 - The app has no advertising, no analytics and no crash-reporting tools, and it does not track you across other apps or
@@ -103,15 +110,16 @@ in My posts, on the device that sent it. A report about a post keeps only the re
 
 **Playback problem reports (on at launch).** When a radio station or a recording from one of the app's lists fails to play, the app tells our
 server which list and which item failed and one word for why (for example "timeout"). Nothing about you or your device is
-included. Our server keeps only a count per item, so the owner can fix broken links.
+included. Our server keeps only a count per item, with the times and reason words, so the owner can fix broken links.
 
 > *Checked in: src/listen/report.ts, backend/listenfail.js.*
 
 **Recording letters with a recorder code (on at launch, only for invited people).** The owner may give a recorder code to
 a person who helps record the sounds of Gurmukhi letters and words. If you enter such a code and choose to send a
 recording, the recording is sent to our server with your agreement. Once approved, it is played to everyone in Learn
-Gurmukhi, with the name the owner gave your code. You can delete your own recording in the app at any time. Without a
-code, nothing you record leaves your device.
+Gurmukhi, with the name the owner gave your code. You can take your own recording out in the app until it is approved; after
+that, only if your code lets you publish. The sound file itself may stay on our server. Without a code, nothing you
+record leaves your device.
 
 > *Checked in: src/gurmukhi/recordApi.ts (`consent: true`), backend/gurmukhisound.js.*
 
@@ -148,7 +156,7 @@ email or photo.
 
 **Points and the Seva page (only if switched on).** Needs an account. A record of what you do in the app that earns
 points (for example a paath or a mala finished) is kept with your account on our server. Only if you choose to join the
-leaderboard, the nickname you pick (and a country, if you add one) is shown to other people with your points. You can
+leaderboard, the nickname you pick (and a country, if you add one), with your points and streak, is shown to other people with your points. You can
 leave the leaderboard at any time and your entry is hidden at once.
 
 > *Checked in: src/points/store.ts, backend/pointsapi.js (`PUT /profile { optIn, nickname, country? }`; leaderboard

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { GText, H, P, Pill, type, typo, useTheme } from '@/ui';
+import { GText, H, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -37,7 +37,7 @@ export default function Personalities() {
     return scopes && q.trim() ? filterRows(filterPersonalities(all, '', k), q, TEXT_OF.person) : searchAny(three, q, (s) => filterPersonalities(all, s, k));
   }, [scopes, three, all, q, kind, kinds]);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Personalities and martyrs') }} />
       <H>{ct('Sikh personalities and martyrs')}</H>
       <P muted style={{ marginBottom: 12 }}>{ct('Short pages in our own words, with the sources the facts were checked in.')}</P>
@@ -55,10 +55,10 @@ export default function Personalities() {
           return (
             <View key={p.id}>
               <EntryRow label={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? ct('Hide the page') : ct('Read the page')}`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
-                <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
+                <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
                 {p.gurmukhi ? <GText size={16}>{p.gurmukhi}</GText> : null}
-                <Text style={[type.small, { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
-                <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{p.summary}</Text>
+                <Text style={[typo('small', [p.kind, p.years].filter(Boolean).join(' · ')), { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('body', p.summary), { color: t.ink, marginTop: 4 }]}>{p.summary}</Text>
               </EntryRow>
               {isOpen ? (
                 <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>

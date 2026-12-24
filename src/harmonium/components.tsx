@@ -10,6 +10,7 @@ import type { Experience } from '@/learn/logic';
 import { SwitchRow } from '@/learn/screens';
 import * as audio from './audio';
 import { useHarmonium } from './hooks';
+import { usePitch, useSur } from './useSay';
 import {
   airAfter, BPM_MAX, BPM_MIN, clampBpm, LABELS, NoteEvent, nextBeat, offsetText, pumpAir, SA_OPTIONS, SWARAS, taalBeats, taalOf, TAALS, TaalId,
 } from './logic';
@@ -21,7 +22,7 @@ export function HarmoniumGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('harmonium')) return <>{children}</>;
   return (
-    <Screen wide>
+    <Screen>
       <StateNote art={LearnPhatti} body={ct('Learn Harmonium is not switched on yet.')}><HomeButton /></StateNote>
     </Screen>
   );
@@ -51,6 +52,7 @@ export function LabelPicker({ x }: { x: Experience }) {
 // The scale changer: which pitch Sa sounds at. The keys stay where they are; only the sound moves.
 export function SaPicker({ x }: { x: Experience }) {
   const ct = useChrome();
+  const pitch = usePitch();
   const { state, settings } = useHarmonium();
   const t = useTheme();
   const cur = state.settings.shift;
@@ -69,7 +71,7 @@ export function SaPicker({ x }: { x: Experience }) {
       <Label x={x}>{ct('Sa (scale)')}</Label>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {btn('remove', ct('Lower Sa by one step'), () => pick(i - 1), i <= 0)}
-        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Sa sounds at')} accessibilityValue={{ text: SA_OPTIONS[i]?.spoken ?? 'C' }}
+        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Sa sounds at')} accessibilityValue={{ text: pitch(SA_OPTIONS[i]?.spoken ?? 'C') }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => pick(i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))}
           style={{ flex: 1, alignItems: 'center' }}>
           <Text style={[typo('title', saLine, scaled(x, 22)), { color: t.ink }]}>{saLine}</Text>
@@ -143,6 +145,7 @@ export function Bellows({ x, allowPump, onLevel }: { x: Experience; allowPump: b
 // Sa and Pa drone, with its own volume.
 export function DroneControls({ x }: { x: Experience }) {
   const ct = useChrome();
+  const sur = useSur();
   const { state, settings } = useHarmonium();
   const t = useTheme();
   const s = state.settings;
@@ -151,8 +154,8 @@ export function DroneControls({ x }: { x: Experience }) {
     <View>
       <Label x={x}>{ct('Drone')}</Label>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pill label="Sa" icon={s.droneSa ? 'radio-button-on' : 'radio-button-off'} active={s.droneSa} onPress={() => settings({ droneSa: !s.droneSa })} accessibilityLabel={s.droneSa ? ct('Sa drone on') : ct('Sa drone off')} />
-        <Pill label="Pa" icon={s.dronePa ? 'radio-button-on' : 'radio-button-off'} active={s.dronePa} onPress={() => settings({ dronePa: !s.dronePa })} accessibilityLabel={s.dronePa ? ct('Pa drone on') : ct('Pa drone off')} />
+        <Pill label={sur('Sa')} icon={s.droneSa ? 'radio-button-on' : 'radio-button-off'} active={s.droneSa} onPress={() => settings({ droneSa: !s.droneSa })} accessibilityLabel={s.droneSa ? ct('Sa drone on') : ct('Sa drone off')} />
+        <Pill label={sur('Pa')} icon={s.dronePa ? 'radio-button-on' : 'radio-button-off'} active={s.dronePa} onPress={() => settings({ dronePa: !s.dronePa })} accessibilityLabel={s.dronePa ? ct('Pa drone on') : ct('Pa drone off')} />
         <View style={{ flex: 1 }} />
         <Pill label="" icon="volume-low" onPress={() => settings({ droneVolume: Math.max(0.1, Math.round((s.droneVolume - 0.1) * 10) / 10) })} accessibilityLabel={ct('Drone softer')} />
         <Pill label="" icon="volume-high" onPress={() => settings({ droneVolume: Math.min(1, Math.round((s.droneVolume + 0.1) * 10) / 10) })} accessibilityLabel={ct('Drone louder')} />
@@ -194,7 +197,7 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
   return (
     <View>
       <Label x={x}>{ct('Metronome')}</Label>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <Pill label="" icon="remove" onPress={() => setBpm(bpm - 5)} accessibilityLabel={ct('Slower')} />
         <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Tempo')} accessibilityValue={{ text: ct('{n} beats per minute', { n: bpm }) }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => setBpm(bpm + (e.nativeEvent.actionName === 'increment' ? 5 : -5))}
@@ -210,7 +213,7 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
       {showTaal ? (
         <>
           <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-            {TAALS.map((tt) => <Pill key={tt.id} label={`${tt.name} ${tt.beats}`} active={taal === tt.id} onPress={() => settings({ taal: tt.id })} accessibilityLabel={ct('{name}, {n} beats', { name: tt.name, n: tt.beats })} />)}
+            {TAALS.map((tt) => <Pill key={tt.id} label={`${ct(tt.name)} ${tt.beats}`} active={taal === tt.id} onPress={() => settings({ taal: tt.id })} accessibilityLabel={ct('{name}, {n} beats', { name: ct(tt.name), n: tt.beats })} />)}
           </View>
           {tl ? <TaalGuide id={tl.id} beat={beat} x={x} /> : null}
         </>
@@ -227,7 +230,7 @@ export function TaalGuide({ id, beat, x }: { id: TaalId; beat: number; x: Experi
   if (!tl) return null;
   const beats = taalBeats(tl);
   const size = Math.max(MIN_TOUCH, scaled(x, 44));
-  const guideLine = ct('{name}: {groups} beats. Clap on the hand, wave on the open hand, tap a finger on the rest. Beat 1 is sam.', { name: tl.name, groups: tl.groups.join(' + ') });
+  const guideLine = ct('{name}: {groups} beats. Clap on the hand, wave on the open hand, tap a finger on the rest. Beat 1 is sam.', { name: ct(tl.name), groups: tl.groups.join(' + ') });
   return (
     <View style={{ marginTop: 10 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -255,10 +258,11 @@ export function TaalGuide({ id, beat, x }: { id: TaalId; beat: number; x: Experi
 // The notation of a piece, one chip per note; played notes fade, the next one is lit.
 export function NotationView({ events, at, x }: { events: NoteEvent[]; at: number; x: Experience }) {
   const ct = useChrome();
+  const sur = useSur();
   const t = useTheme();
   let step = -1;
   return (
-    <View accessible accessibilityLabel={ct('Notation: {list}', { list: events.map(eventSpoken).join(', ') })} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+    <View accessible accessibilityLabel={ct('Notation: {list}', { list: events.map((e) => eventSpoken(e, ct, sur)).join(', ') })} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {events.map((e, i) => {
         if (e.kind !== 'rest') step++;
         const done = e.kind !== 'rest' && step < at, next = e.kind !== 'rest' && step === at;
@@ -296,9 +300,11 @@ function NoteText({ e, color, size }: { e: NoteEvent; color: string; size: numbe
   );
 }
 const OCT_WORD = (o: number) => (o >= 12 ? 'high ' : o < 0 ? 'low ' : '');
-export function eventSpoken(e: NoteEvent): string {
-  if (e.kind === 'rest') return `rest${e.beats !== 1 ? ` ${e.beats} beats` : ''}`;
+type Ct = (en: string, values?: Record<string, string | number>) => string;
+export function eventSpoken(e: NoteEvent, ct: Ct, sur: (names: string) => string): string {
+  const beats = e.beats !== 1 ? ` ${ct('{n} beats', { n: e.beats })}` : '';
+  if (e.kind === 'rest') return ct('rest') + beats;
   const names = e.offsets.map((o) => { const s = SWARAS[((o % 12) + 12) % 12]; return `${OCT_WORD(o)}${s.komal ? 'komal ' : s.tivra ? 'tivra ' : ''}${s.name}`; });
-  return `${e.kind === 'chord' ? 'chord ' : ''}${names.join(' and ')}${e.beats !== 1 ? ` ${e.beats} beats` : ''}`;
+  return `${e.kind === 'chord' ? `${ct('chord')} ` : ''}${sur(names.join(' and '))}${beats}`;
 }
 export const notationText = (events: NoteEvent[]) => events.map((e) => (e.kind === 'rest' ? '_' : e.offsets.map(offsetText).join('+')) + (e.beats !== 1 ? ':' + e.beats : '')).join(' ');

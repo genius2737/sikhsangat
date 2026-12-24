@@ -3,6 +3,7 @@ import { BackHandler, Pressable, Text, View } from 'react-native';
 import { Stack, router, useNavigation } from 'expo-router';
 import { StackBack } from '@/StackBack';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { chromeText } from '@/words/words';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch, SangatKirtan } from '@/art';
 import { Credit, Opener, PlayMark, Tabs } from '@/listen/page';
@@ -156,7 +157,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <StateNote kind={state} art={EmptyOffline} body={state === 'offline' && saved ? L.offline : L.error} action={L.retry} onAction={retry} />
       ) : null}
       {state === 'off' ? <StateNote body={L.off}><HomeButton /></StateNote> : null}
-      {failed ? <Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{failed}</Text> : null}
+      {failed ? <Text accessibilityLiveRegion="polite" selectable style={[typo('body', failed), { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{failed}</Text> : null}
     </>
   );
 
@@ -165,7 +166,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
       <View style={{ flex: 1 }}>
         <Text style={[typo(gurmukhi ? 'body' : 'bodyStrong', title), { color: th.ink }]}>{title}</Text>
-        {detail ? <Text style={[type.small, { color: th.sub }]}>{detail}</Text> : null}
+        {detail ? <Text style={[typo('small', detail), { color: th.sub }]}>{detail}</Text> : null}
       </View>
       <Text style={[type.small, { color: th.sub }]}>{count.toLocaleString()}</Text>
       <Icon name="chevron-forward" size={18} color={th.sub} />
@@ -180,12 +181,12 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const playing = plays && !!current && current.key === toPlayerItem(e).key;
     const here = rowPlayOf && !plays ? rowPlayOf(e.url, e.title) : null;
     const label = here ? here.words : buttonLabel(e, lang);
-    const open = here ? here.name : `${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? (e.trackId && unavailable('library', e.trackId) ? `. ${L.notNow}` : '') : `. ${L.opensNote}`}`;
+    const open = here ? here.name : `${plays ? (playing ? chromeText(lang, 'Pause') : L.play) : L.opensPlayer}: ${e.title}${plays ? (e.trackId && unavailable('library', e.trackId) ? `. ${L.notNow}` : '') : `. ${L.opensNote}`}`;
     const quiet = (icon: 'open-outline' | 'mic-outline', text: string, a11y: string, onPress: () => void) => (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
         <Icon name={icon} size={18} color={th.icon} />
-        <Text style={[typo('label', text), { color: th.ink, textDecorationLine: 'underline' }]}>{text}</Text>
+        <Text style={[typo('label', text), { color: th.ink, flexShrink: 1, textDecorationLine: 'underline' }]}>{text}</Text>
       </Pressable>
     );
     return (
@@ -193,7 +194,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', e.title), { color: th.ink }]}>{e.title}</Text>
           {e.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: th.ink }}>{e.gurmukhi}</Text> : null}
-          <Text style={[type.small, { color: th.sub }]}>{[plays && e.trackId && unavailable('library', e.trackId) ? L.notNow : '', entryDetail(e, lang, clean)].filter(Boolean).join(' · ')}</Text>
+          <Text style={[typo('small', entryDetail(e, lang, clean) || L.notNow), { color: th.sub }]}>{[plays && e.trackId && unavailable('library', e.trackId) ? L.notNow : '', entryDetail(e, lang, clean)].filter(Boolean).join(' · ')}</Text>
           {!plays || hasKaraoke(e) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
               {plays || here?.play ? null : quiet('open-outline', label, open, () => tap(e))}
@@ -283,8 +284,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
             {inside ? <Pill label={L.back} icon="arrow-back" onPress={back} /> : null}
             <Text accessibilityRole="header" style={[typo('heading', pickedTitle), { color: th.ink, flex: 1 }]}>{pickedTitle}</Text>
           </View>
-          {pickedRaga ? <Text style={[type.small, { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}
-          {fresh && page ? <Text style={[type.label, { color: th.sub, marginVertical: 8 }]}>{recordingCount(page.total, lang)}</Text> : null}
+          {pickedRaga ? <Text style={[typo('small', angRange(pickedRaga, lang)), { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}
+          {fresh && page ? <Text style={[typo('label', recordingCount(page.total, lang)), { color: th.sub, marginVertical: 8 }]}>{recordingCount(page.total, lang)}</Text> : null}
           {fresh && page && page.total > 2 ? (
             <View accessibilityRole="radiogroup" accessibilityLabel={L.order} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
               {ORDERS.filter((o) => o !== 'ragi' || !ragi).map((o) => <Pill key={o || 'listed'} label={orderLabel(o, lang)} active={sort === o} onPress={() => setSort(o)} accessibilityLabel={`${L.order}: ${orderLabel(o, lang)}`} />)}

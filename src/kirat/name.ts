@@ -1,0 +1,3 @@
+// Kirat's name for More, which needs no more of it (the rest, ./logic.ts, loads with Kirat's own screens).
+export const NAME_GURMUKHI = 'ਕਿਰਤ';
+export const SUBTITLE = 'Jobs, Businesses, Services';
