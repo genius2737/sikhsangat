@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { experience } from '../learn/logic.ts';
+import { keyStep, webKeyProps } from './webKeys.ts';
 import {
   BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
   airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
@@ -321,6 +322,41 @@ test('every black key says komal or tivra, and its name for a screen reader says
   assert.equal(drawnName(MIDDLE_SA + 18), 'high tivra Ma');
   assert.equal(drawnName(MIDDLE_SA - 11), 'low komal Re');
   assert.equal(drawnName(MIDDLE_SA + 6), 'tivra Ma');
+});
+
+test('web: every key has its name and can be played by a screen reader or the computer keyboard (M32)', () => {
+  const played = [], reached = [], focused = [];
+  const el = (tagName) => ({ tagName, parentElement: { querySelector: (q) => ({ focus: () => focused.push(q) }) } });
+  const names = new Set();
+  for (let k = 0; k < KEY_COUNT; k++) {
+    const p = webKeyProps({ k, name: keyName(k, 0), hint: k === 14 ? 'This is the next note' : undefined, tabStop: k === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: (y) => played.push(y), reach: (y) => reached.push(y) });
+    assert.equal(p.role, 'button');
+    names.add(p['aria-label']);
+    assert.equal(p.tabIndex, k === MIDDLE_SA ? 0 : -1, 'one Tab stop for the whole keyboard');
+    p.onClick();
+    if (k === 14) assert.match(p['aria-label'], /Re, .*This is the next note$/);
+    if (k !== 5) continue;
+    let stopped = 0;
+    const press = (key, tag = 'DIV', repeat = false) => p.onKeyDown({ key, repeat, currentTarget: el(tag), preventDefault: () => stopped++ });
+    played.length = 0;
+    press('Enter'); press(' ');
+    assert.deepEqual(played, [5, 5]);
+    press('Enter', 'BUTTON'); press(' ', 'DIV', true); press('Tab');
+    assert.deepEqual(played, [5, 5], 'a button element clicks by itself, a held key does not repeat, Tab is left alone');
+    press('ArrowRight'); press('ArrowLeft'); press('Home'); press('End');
+    assert.deepEqual(reached, [6, 4, 0, KEY_COUNT - 1]);
+    assert.deepEqual(focused, ['[data-harmkey="6"]', '[data-harmkey="4"]', '[data-harmkey="0"]', `[data-harmkey="${KEY_COUNT - 1}"]`]);
+    assert.equal(stopped, 7);
+  }
+  assert.equal(names.size, KEY_COUNT, 'no two keys share a name');
+  assert.equal(keyStep('ArrowLeft', 0, 0, 36), 0);
+  assert.equal(keyStep('ArrowRight', 36, 0, 36), 36);
+  for (const f of ['Keyboard.tsx', 'GameBoard.tsx', 'tutor/DrawnHarmonium.tsx']) {
+    const src = readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+    assert.match(src, /const web = WEB \? webKeyProps\(\{ k: r\.key, name: keyName\(r\.key, shift\)/, f);
+    assert.match(src, /style=\{style\} \{\.\.\.web\}>/, f);
+    assert.match(src, /WEB \? \{ role: 'group' \} : \{ accessible: !sr \}/, `${f}: the keyboard is a group on the web, not one closed element`);
+  }
 });
 
 console.log(`${n} harmonium tests passed`);

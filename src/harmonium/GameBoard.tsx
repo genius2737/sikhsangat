@@ -9,6 +9,7 @@ import { fonts, radius, type, useTheme } from '@/ui';
 import { useScreenReader } from '@/learn/hooks';
 import { useChrome } from '@/chrome/useChrome';
 import { KEY_COLORS } from './Keyboard';
+import { webKeyProps } from './webKeys';
 import { LOOKAHEAD_MS, type BoardPlan, type Run, type Song } from './game';
 import { keyAt, keyboardLayout, keyLabel, keyName, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from './logic';
 
@@ -66,7 +67,8 @@ export function FallingBoard({ song, run, now, height, labels, shift, highContra
 }
 
 // ---------- the keys ----------
-const NO_BROWSER_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
+const WEB = Platform.OS === 'web';
+const NO_BROWSER_GESTURES = (WEB ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
 
 export function GameKeys({ plan, keyH, labels, shift, lit, highContrast, textScale, onDown, onUp }: {
   plan: BoardPlan; keyH: number; labels: Labels; shift: number; lit: number[]; highContrast?: boolean; textScale: number;
@@ -114,7 +116,7 @@ export function GameKeys({ plan, keyH, labels, shift, lit, highContrast, textSca
   }, []);
 
   const keys = (black: boolean) => layout.keys.filter((r) => r.black === black).map((r) => (
-    <GameKey key={r.key} r={r} labels={labels} shift={shift} down={down.includes(r.key)} lit={lit.includes(r.key)} highContrast={!!highContrast} textScale={textScale} sr={sr} onTap={tap} />
+    <GameKey key={r.key} r={r} labels={labels} shift={shift} down={down.includes(r.key)} lit={lit.includes(r.key)} highContrast={!!highContrast} textScale={textScale} sr={sr} onTap={tap} first={plan.from} last={plan.to} />
   ));
   return (
     <View
@@ -130,7 +132,7 @@ export function GameKeys({ plan, keyH, labels, shift, lit, highContrast, textSca
         onResponderRelease: end,
         onResponderTerminate: cancel,
       })}
-      accessible={!sr}
+      {...(WEB ? { role: 'group' } : { accessible: !sr })}
       accessibilityLabel={sr ? undefined : ct('Harmonium keys for the falling notes game. Touch a key as its note reaches the keys.')}
     >
       {keys(false)}
@@ -139,8 +141,8 @@ export function GameKeys({ plan, keyH, labels, shift, lit, highContrast, textSca
   );
 }
 
-const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContrast, textScale, sr, onTap }: {
-  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void;
+const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContrast, textScale, sr, onTap, first, last }: {
+  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void; first: number; last: number;
 }) {
   const ct = useChrome();
   const l = keyLabel(r.key, labels, shift);
@@ -170,6 +172,7 @@ const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContras
       </Pressable>
     );
   }
-  return <View pointerEvents="none" style={style}>{body}</View>;
+  const web = WEB ? webKeyProps({ k: r.key, name: keyName(r.key, shift), hint: lit ? ct('This is the next note') : undefined, tabStop: r.key === first, first, last, play: onTap }) : null;
+  return <View pointerEvents="none" style={style} {...web}>{body}</View>;
 });
 
