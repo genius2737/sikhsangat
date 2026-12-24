@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import {
   AKHAR, PAGE, akharOf, appendPage, favKey, fetchNames, filterNames, idFromFavKey, initial, namesUrl, parsePage, queryNames,
   romanKey, sections, shareShortlistText, shareText, shortlist, shortlistIds, toNames, NAME_AKHAR, hukamLetter, isHukamHeading,
-  countText, activeFilters,
+  countText, activeFilters, nameRank, rankGroups, rowLetters,
 } from './logic.ts';
 import { isHeading } from '../dailyhukamnama/logic.ts';
 
@@ -60,6 +60,39 @@ await test('search matches name, meaning, Gurmukhi, origin and other roman spell
   assert.ok(filterNames(list, 'harjit').some((x) => x.name === 'Harjeet'));
   assert.ok(filterNames(list, 'mata').some((x) => x.name === 'Gujri'));
   assert.equal(filterNames(list, 'zzzz').length, 0);
+});
+await test('M33: names that begin with the letters come first, then names that hold them, then meanings', () => {
+  const page = queryNames(list, { q: 'gur', limit: 2000 }), names = page.names.map((x) => x.name);
+  assert.equal(page.total, filterNames(list, 'gur').length, 'nothing is left out');
+  assert.ok(/^gur/i.test(names[0]), names[0]);
+  const begins = names.filter((x) => /^gur/i.test(x)).length;
+  assert.ok(begins > 5 && names.slice(0, begins).every((x) => /^gur/i.test(x)), 'all of them, before any other');
+  const ranks = page.names.map((x) => nameRank(x, 'gur'));
+  assert.deepEqual(ranks, [...ranks].sort(), 'never back to an earlier part');
+  assert.ok(ranks.includes(2) && names.indexOf('Amar') >= ranks.indexOf(2), 'a name found by its meaning is not first');
+  const g = rankGroups(page.names, 'gur');
+  assert.equal(g.flatMap((x) => x.names).length, page.total);
+  assert.deepEqual(g[0].names.map((x) => x.name), [...g[0].names.map((x) => x.name)].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })), 'A to Z inside a part');
+  const pages = [0, 50].flatMap((offset) => queryNames(list, { q: 'gur', offset }).names.map((x) => x.id));
+  assert.deepEqual(pages, page.names.slice(0, 100).map((x) => x.id), 'the first page already holds them');
+  const someone = { name: 'Harjeet', gurmukhi: 'ਹਰਜੀਤ' };
+  for (const [q, want] of [['har', 0], ['ਹਰ', 0], ['हर', 0], ['harjit', 0], ['jeet', 1], ['ਜੀਤ', 1], ['victory', 2], ['', 0]]) assert.equal(nameRank(someone, q), want, q);
+  for (const x of list) for (const q of ['gur', 'ਗੁਰ', 'jit', 'har love']) assert.equal(nameRank(x, q), backend.nameRank(x, q), `${x.name} ${q}`);
+});
+await test('M34: a letter with no names offers the letters of its own row that have some, and nothing else', () => {
+  const { letters } = queryNames(list, {});
+  for (const l of ['ਘ', 'ਛ', 'ਝ', 'ਠ', 'ਡ', 'ਢ', 'ਥ']) {
+    assert.ok(!letters[l], `${l} has no names yet`);
+    const near = rowLetters(l, letters);
+    const row = AKHAR.slice(Math.floor(AKHAR.indexOf(l) / 5) * 5).slice(0, 5);
+    assert.ok(near.length && near.every((x) => row.includes(x) && letters[x] && x !== l), `${l}: ${near}`);
+  }
+  assert.deepEqual(rowLetters('ਘ', { 'ਕ': 1, 'ਗ': 2, 'ਚ': 3 }), ['ਕ', 'ਗ']);
+  assert.deepEqual(rowLetters('ਘ', {}), []);
+  assert.deepEqual(rowLetters('x', letters), []);
+  const screen = readFileSync(new URL('../../app/names.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /only a suggestion/i);
+  assert.match(screen, /ask your granthi/i);
 });
 await test('paging and the first-letter filter', () => {
   const p1 = queryNames(list, {});

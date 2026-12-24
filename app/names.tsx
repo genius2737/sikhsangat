@@ -11,7 +11,7 @@ import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
-import { GENDER_FILTERS, NAME_AKHAR, activeFilters, hukamLetter, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
+import { GENDER_FILTERS, NAME_AKHAR, activeFilters, hukamLetter, type GenderFilter, type BabyName, type Rank, rankGroups, rowLetters, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
 import { CardRule, FilterChips, FilterLabel, LetterHead, NameCard } from '@/names/Layout';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useNameSearch, useNamesById } from '@/names/hooks';
@@ -46,7 +46,11 @@ function Names() {
   const [openId, setOpenId] = useState<string | null>(null);
   // One page of names at a time (50), from the server or the bundled list; more load as you scroll.
   const search = useNameSearch(on('keypads') && !scopes ? toGurmukhi(query) : query, gender, letter);
-  const groups = useMemo(() => sections(search.names), [search.names]);
+  // A search shows where the letters were found, best first (M33); without one the names stand A to Z.
+  const asked = query.trim();
+  const groups = useMemo(() => (asked
+    ? rankGroups(search.names, asked).map((g) => ({ letter: '', rank: g.rank, names: g.names }))
+    : sections(search.names).map((g) => ({ ...g, rank: undefined }))), [search.names, asked]);
   const favIds = shortlistIds(state.favorites);
   const byId = useNamesById(favIds);
   const mine = useMemo(() => shortlist(byId, state.favorites), [byId, state.favorites]);
@@ -146,9 +150,21 @@ function Names() {
   const letterRow = (pad: number) => needsDropdown(letters.length + 1)
     ? <View style={{ paddingHorizontal: pad }}>{letterPick}</View>
     : <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: pad }}>{letterChips}</ScrollRow>;
+  const rankWord = (rank: Rank) => (rank === 0 ? ct('Names that begin with “{q}”', { q: asked }) : rank === 1 ? ct('Names with “{q}” in them', { q: asked }) : ct('Found in the meaning or origin'));
+  // A letter with no names yet (M34): the letters written in the same row of the alphabet that have some.
+  const near = letter && !asked && !search.loading && search.total === 0 ? rowLetters(letter, search.letters) : [];
+  const nearWord = ct('These letters are in the same row of the alphabet and have names. This is only a suggestion: please ask your granthi which letter to use.');
   const showCount = (filtered || search.hasMore) && !(scopes && query.trim());
   const emptyNote = !search.loading && search.total === 0 ? (
     <StateNote art={EmptySearch} body={letter && !query.trim() ? ct('No names starting with {letter} in the list yet.', { letter }) : filtered ? ct('No names match your search.') : ct('No names yet.')}>
+      {near.length ? (
+        <>
+          <Text style={[typo('small', nearWord), { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{nearWord}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+            {near.map((l) => <LetterChip key={l} label={l} gurmukhi active={false} onPress={() => setLetter(l)} a11y={ct('Names starting with {letter}, {count}', { letter: l, count: search.letters[l] })} />)}
+          </View>
+        </>
+      ) : null}
       {filtered ? <Button title={ct('Show all names')} tone="ghost" onPress={clearAll} /> : null}
     </StateNote>
   ) : null;
@@ -206,8 +222,8 @@ function Names() {
               ) : null}
               <FilterChips filters={chips} onRemove={removeFilter} onClear={() => { clearAll(); setHukam(null); }} />
               {groups.map((g) => (
-                <View key={g.letter}>
-                  <LetterHead letter={g.letter} />
+                <View key={g.rank ?? g.letter}>
+                  {g.rank === undefined ? <LetterHead letter={g.letter} /> : <RankHead text={rankWord(g.rank)} />}
                   <NameCard>{g.names.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameCard>
                 </View>
               ))}
@@ -276,8 +292,8 @@ function Names() {
                 <Text accessibilityLiveRegion="polite" style={[typo('small', countLine(search.names.length, search.total)), { color: t.sub, marginBottom: 4 }]}>{countLine(search.names.length, search.total)}</Text>
               ) : null}
               {groups.map((g) => (
-                <View key={g.letter} style={{ paddingTop: 12 }}>
-                  <Text accessibilityRole="header" style={[type.title, { color: t.icon, marginBottom: 4 }]}>{g.letter}</Text>
+                <View key={g.rank ?? g.letter} style={{ paddingTop: 12 }}>
+                  {g.rank === undefined ? <Text accessibilityRole="header" style={[type.title, { color: t.icon, marginBottom: 4 }]}>{g.letter}</Text> : <RankHead text={rankWord(g.rank)} />}
                   <NameGroup>{g.names.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameGroup>
                 </View>
               ))}
@@ -295,6 +311,12 @@ function Names() {
       <NameDetail name={open} onClose={() => setOpenId(null)} />
     </>
   );
+}
+
+// The heading of one part of a search: names that begin with it, names that hold it, or meanings.
+function RankHead({ text }: { text: string }) {
+  const t = useTheme();
+  return <Text accessibilityRole="header" style={[typo('heading', text), { color: t.ink, marginTop: 16, marginBottom: 8 }]}>{text}</Text>;
 }
 
 // One chip of the first-letter filter: a Gurmukhi letter (or "All"), at least 48 points to tap. `quiet`: no names
