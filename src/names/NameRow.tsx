@@ -43,7 +43,7 @@ export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
           <Text style={[typo('heading', n.name), { color: t.ink }]}>{n.name}</Text>
           {n.gurmukhi ? <GText size={15} muted>{n.gurmukhi}</GText> : null}
         </View>
-        <Text numberOfLines={lines(1)} style={[typo('small', detail), { color: t.sub }]}>
+        <Text numberOfLines={lines(2)} style={[typo('small', detail), { color: t.sub }]}>
           {detail}
         </Text>
       </Pressable>

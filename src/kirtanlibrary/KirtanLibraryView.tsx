@@ -3,6 +3,7 @@ import { BackHandler, Pressable, Text, View } from 'react-native';
 import { Stack, router, useNavigation } from 'expo-router';
 import { StackBack } from '@/StackBack';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { chromeText } from '@/chrome/strings';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch, SangatKirtan } from '@/art';
 import { Credit, Opener, PlayMark, Tabs } from '@/listen/page';
@@ -180,12 +181,12 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const playing = plays && !!current && current.key === toPlayerItem(e).key;
     const here = rowPlayOf && !plays ? rowPlayOf(e.url, e.title) : null;
     const label = here ? here.words : buttonLabel(e, lang);
-    const open = here ? here.name : `${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? (e.trackId && unavailable('library', e.trackId) ? `. ${L.notNow}` : '') : `. ${L.opensNote}`}`;
+    const open = here ? here.name : `${plays ? (playing ? chromeText(lang, 'Pause') : L.play) : L.opensPlayer}: ${e.title}${plays ? (e.trackId && unavailable('library', e.trackId) ? `. ${L.notNow}` : '') : `. ${L.opensNote}`}`;
     const quiet = (icon: 'open-outline' | 'mic-outline', text: string, a11y: string, onPress: () => void) => (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
         <Icon name={icon} size={18} color={th.icon} />
-        <Text style={[typo('label', text), { color: th.ink, textDecorationLine: 'underline' }]}>{text}</Text>
+        <Text style={[typo('label', text), { color: th.ink, flexShrink: 1, textDecorationLine: 'underline' }]}>{text}</Text>
       </Pressable>
     );
     return (
