@@ -18,6 +18,10 @@ import { useNameSearch } from '@/names/hooks';
 import { useRadioRows } from '@/listen/hooks';
 import { useOfficialLinks } from '@/officiallinks/hooks';
 import { useKeepOnWeb } from '@/officiallinks/webPages';
+import { NITNEM } from '@/data/nitnem';
+import { useVyakhyaItems } from '@/vyakhya/Panel';
+import { creditLine } from '@/vyakhya/logic';
+import { kathaRecordings, kathaText } from '@/vyakhya/found';
 import { toHistoric } from '@/review/logic';
 import { stationGroups } from '@/radio/logic';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
@@ -103,6 +107,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const kathaAll = useOfficialLinks('katha_links').rows;
   const keepOnWeb = useKeepOnWeb(); // feat_web_hide_pages: the same rows as the Katha list itself
   const katha = useMemo(() => kathaAll.filter(keepOnWeb), [kathaAll, keepOnWeb]);
+  const vyakhya = useVyakhyaItems(); // the katha recordings, searched on the Katha page too (src/officiallinks/KathaFound.tsx)
   const names = useNameSearch(query, 'all', '');
   const [attempt, setAttempt] = useState(0);
 
@@ -142,9 +147,12 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       gurdwaras: row(toHistoric(content.historic_gurdwaras), TEXT_OF.gurdwara, (g) => ({ ...link('gurdwara:' + g.id, g.name, `${g.place} · ${g.country}`, '/historic-gurdwaras'), gurmukhi: g.gurmukhi })),
       radio: row(stationGroups(radioRows, { group: RADIO_GROUP, href: SCREEN_HREF }, on('amritvela')).flatMap((g) => g.rows), TEXT_OF.radio,
         (r) => radioItems([{ title: r.detail, rows: [r] }])[0]),
-      katha: row(katha, TEXT_OF.link, (r) => link('katha:' + r.id, r.title, r.group, '/katha')),
+      katha: [
+        ...row(katha, TEXT_OF.link, (r) => link('katha:' + r.id, r.title, r.group, '/katha')),
+        ...(on('vyakhya') ? row(kathaRecordings(vyakhya), (it) => kathaText(it, (id) => NITNEM.find((n) => n.id === id)?.title ?? ''), (it) => link('katha:' + it.id, it.title, creditLine(it), '/katha')) : []),
+      ],
     };
-  }, [content, sakhis, gurus, events, words, radioRows, katha, source]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [content, sakhis, gurus, events, words, radioRows, katha, vyakhya, source]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gurbani was what was looked for: the text names a bani, or a bani or a Gurbani line fits it well.
   const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);

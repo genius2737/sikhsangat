@@ -65,7 +65,7 @@ const audioUrl = (n) => `${base}/api/amritvela/audio/${encodeURIComponent(n)}`;
     ok((await fetch(`${base}/api/admin/amritvela-local`)).status === 401 && (await fetch(`${base}/api/admin/amritvela-local`, { method: 'POST', body: '{}' })).status === 401, 'the admin routes need sign-in');
     ok((await setConfig({ feat_amritvela_local: 'on' })).ok, 'switch on');
     const list = await (await fetch(`${base}/api/amritvela/local`)).json();
-    ok(list.tracks.length === 1 && list.tracks[0].file === 'good.mp3' && /permission/.test(list.credit), 'switch on: only the approved row is listed, with the Trust credit line');
+    ok(list.tracks.length === 1 && list.tracks[0].file === 'good.mp3' && /^Recording by Amritvela Trust\.$/.test(list.credit), 'switch on: only the approved row is listed, with the Trust credit line');
     let r = await fetch(audioUrl('good.mp3'), { headers: { Range: 'bytes=2-5' } });
     ok(r.status === 206 && (await r.text()) === '2345', 'an approved file plays, with seeking');
     for (const bad of ['pending.mp3', 'noproof.mp3', 'nonote.mp3', 'blank.mp3', 'missing.mp3', 'x.exe', '../secret.mp3', '..%2Fsecret.mp3']) {

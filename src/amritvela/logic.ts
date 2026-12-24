@@ -1,6 +1,6 @@
 // Amritvela Trust (feat_amritvela): watch the trust's own YouTube channel, AMRITVELA TRUST LIVE
 // (https://youtube.com/@amritvelatrustlive), inside Sangat Saathi, through YouTube's official embedded
-// player only. The owner is obtaining Amritvela Trust's permission (see docs/AUDIT-FOLLOWUP.md).
+// player only. The owner has Amritvela Trust's permission and wants no wording about it on the screens (24 Dec 2026).
 // We copy no text, photos, logo, video or audio from Amritvela, YouTube or the Play Store, and use no
 // stream address: YouTube's own player plays the video. Nothing is scraped, downloaded, stored or
 // proxied. Nothing loads until the person taps Watch, and nothing plays until they press YouTube's own
@@ -73,9 +73,11 @@ export function modeText(mode: PlayerMode): { heading: string; detail: string } 
 // Messages the player page sends back to the screen.
 export const MESSAGE_SOURCE = 'amritvela-player';
 export type PlayerReport = 'live' | 'recent' | 'failed';
+// 'offair': only from a page made for one live stream with nothing to fall back on (a Radio station, playerHtml(live)).
+export type LiveReport = PlayerReport | 'offair';
 
 // Reads a message from the player page. Anything else (other frames, other shapes) gives null.
-export function readMessage(data: unknown): PlayerReport | null {
+export function readMessage(data: unknown): LiveReport | null {
   let m: unknown = data;
   if (typeof data === 'string') {
     try { m = JSON.parse(data); } catch { return null; }
@@ -83,7 +85,7 @@ export function readMessage(data: unknown): PlayerReport | null {
   if (!m || typeof m !== 'object') return null;
   const { source, mode } = m as { source?: unknown; mode?: unknown };
   if (source !== MESSAGE_SOURCE) return null;
-  return mode === 'live' || mode === 'recent' || mode === 'failed' ? mode : null;
+  return mode === 'live' || mode === 'recent' || mode === 'failed' || mode === 'offair' ? mode : null;
 }
 
 // The next mode after a report. Reports only count while the player is open (not idle). Once on
@@ -117,8 +119,10 @@ export function isPlayerAddress(url: string, baseUrl: string): boolean {
 // 4. If that fails too it reports "failed", and the screen offers Open on YouTube.
 // It never calls playVideo, so nothing starts until the person presses YouTube's play button.
 export const LIVE_WAIT_MS = 12000;
-export function playerHtml(): string {
-  const cfg = JSON.stringify({ live: LIVE_EMBED_URL, recent: UPLOADS_EMBED_URL, api: IFRAME_API_URL, source: MESSAGE_SOURCE, wait: LIVE_WAIT_MS });
+// live: another official YouTube live embed (an allowed address, checked by the caller) with no recent videos behind it.
+// When YouTube says it is not live, or that the video is unavailable, that page reports "offair".
+export function playerHtml(live = ''): string {
+  const cfg = JSON.stringify({ live: live || LIVE_EMBED_URL, recent: live ? '' : UPLOADS_EMBED_URL, api: IFRAME_API_URL, source: MESSAGE_SOURCE, wait: LIVE_WAIT_MS });
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style>
@@ -143,7 +147,7 @@ export function playerHtml(): string {
     var mine = attempt;
     player = new window.YT.Player(frame, { host: 'https://www.youtube-nocookie.com', events: {
       onReady: function () { if (mine === attempt) ready(); },
-      onError: function () { if (mine === attempt) fail(); } } });
+      onError: function () { if (mine === attempt) notLive(); } } });
   }
   // Each attempt has a frame of its own, and an earlier player's late events are ignored: YouTube's live embed says
   // "ready" and then also reports an error, which used to be counted against the recent videos.
@@ -160,8 +164,15 @@ export function playerHtml(): string {
     arm();
     bind();
   }
+  // YouTube answered, and there is no live video. With recent videos to show, they come next.
+  function notLive() {
+    if (C.recent) { fail(); return; }
+    clearTimeout(timer);
+    if (mode === 'live' && sent !== 'live') { mode = 'offair'; send('offair'); }
+  }
   function fail() {
     clearTimeout(timer);
+    if (mode === 'live' && !C.recent) { if (sent !== 'live') { mode = 'failed'; send('failed'); } return; }
     if (mode === 'live') { mode = 'recent'; show(C.recent); }
     else if (mode === 'recent') { mode = 'failed'; send('failed'); }
   }
@@ -189,7 +200,7 @@ export function playerHtml(): string {
     if (mode !== 'live') return;
     var d = {};
     try { d = (player && player.getVideoData && player.getVideoData()) || {}; } catch (e) {}
-    if (d.video_id && d.isLive === true) send('live'); else fail();
+    if (d.video_id && d.isLive === true) send('live'); else notLive();
   }
   window.onYouTubeIframeAPIReady = bind;
   show(C.live);
@@ -238,8 +249,7 @@ export const SOUND_TEXT = {
   loading: 'Loading the SoundCloud player',
   failed: 'The SoundCloud player could not be shown here',
   failedDetail: 'Check the connection and try again.',
-  credit: 'Audio plays from SoundCloud, from the Amritvela Trust account. Shown with the trust’s permission.',
-  reported: '(Permission reported by the app owner, 29 Nov 2026.)', // shown with ?debug=1 only
+  credit: 'Audio plays from SoundCloud, from the Amritvela Trust account.',
 } as const;
 
 // The small page that holds SoundCloud's official widget and uses its Widget API only to hear READY or ERROR.

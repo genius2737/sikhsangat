@@ -147,6 +147,22 @@ test('text only: nothing downloaded, no audio touched', () => {
 });
 
 // ---------- the server: the switch ----------
+test('a recording takes its raga from the Angs its own line timings give, never by guess (critique H15)', () => {
+  const k = (angs, shabads = angs.map(() => 7)) => ({ lines: angs.map((a, i) => ({ id: i + 1, ang: a, shabad: shabads[i] })), sequence: angs.map((a, i) => ({ line_id: i + 1, ang: a })) });
+  assert.deepEqual(KR.angOfLines(k([360, 360, 361])), { raga: 'asa', ang: 360, shabadId: 7 });
+  assert.equal(KR.angOfLines(k([360, 700])), null, 'two ragas');
+  assert.equal(KR.angOfLines(k([5])), null, 'outside the ragas');
+  assert.equal(KR.angOfLines(k([360, null])), null, 'a line with no Ang');
+  assert.equal(KR.angOfLines(null), null);
+  assert.equal(KR.angOfLines(k([360, 370], [7, 8])).shabadId, null, 'two Shabads of one raga: the raga only');
+  const e = { from: 'library', trackId: 't', raga: '', via: '', ang: null, shabadId: null };
+  const lines = (id) => (id === 't' ? k([360]) : null);
+  assert.deepEqual(KR.applyTimings([e], lines)[0], { ...e, raga: 'asa', via: 'ang', ang: 360, shabadId: 7 });
+  const owner = { ...e, raga: 'sri', via: 'title' };
+  assert.equal(KR.applyTimings([owner, { ...e, trackId: 'x' }, { ...e, from: 'list' }], lines)[0], owner, 'what is known already stays');
+  assert.equal(KR.applyTimings([{ ...e, trackId: 'x' }], lines)[0].raga, '');
+});
+
 async function serverTests() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-raaglist-'));
   const lib = [T('a00000000001', 'Unknown one'), T('a00000000002', 'Unknown two (Raag Asa)')].map((t) => ({ ...t, page: '', credit: 'Source: SikhLive.com', license: 'Permission given to owner', approved: true }));

@@ -70,7 +70,7 @@ for (const lang of ['en', 'pa', 'hi']) {
 
 // ---------- Source scan: every developer note behind DEBUG also checks the switch ----------
 const SCREENS = [
-  'app/amritvela.tsx', 'app/familytree/person.tsx', 'app/familytree/tree.tsx', 'app/granths/banis.tsx', 'app/granths/read.tsx', 'app/granths/source.tsx',
+  'app/familytree/person.tsx', 'app/familytree/tree.tsx', 'app/granths/banis.tsx', 'app/granths/read.tsx', 'app/granths/source.tsx',
   'app/harmonium/glossary.tsx', 'app/sehaj-paath.tsx', 'src/PreviewStamp.tsx', 'src/harmonium/coachUi.tsx', 'src/harmonium/tutor.tsx',
   'src/library/KirtanLines.tsx', 'src/library/OpenKaraoke.tsx', 'src/library/ReaderAudio.tsx', 'src/library/SyncedText.tsx',
   'src/library/components.tsx', 'src/names/NameDetail.tsx', 'src/review/components.tsx', 'src/sehajpaath/components.tsx',

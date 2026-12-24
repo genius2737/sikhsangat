@@ -3,13 +3,13 @@
 // Nothing is fetched, stored or proxied here. The phone version is src/amritvela/Player.tsx.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
-import { playerHtml, readMessage, TEXT, type PlayerReport } from './logic';
+import { playerHtml, readMessage, TEXT, type LiveReport } from './logic';
 import { FRAME_REFERRER, FRAME_SANDBOX } from '@/links/embed';
 
 import { radius } from '@/theme';
-export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: PlayerReport) => void }) {
+export default function AmritvelaPlayer({ onReport, volume = 100, live, label }: { volume?: number; onReport: (r: LiveReport) => void; live?: string; label?: string }) {
   const ref = useRef<HTMLIFrameElement | null>(null);
-  const html = useMemo(playerHtml, []);
+  const html = useMemo(() => playerHtml(live), [live]);
   const report = useRef(onReport);
   report.current = onReport;
   // The app's Volume (0-100), passed to YouTube's own setVolume by our page.
@@ -35,7 +35,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: n
         ref,
         srcDoc: html,
         onLoad: sendVol,
-        title: `${TEXT.title}: YouTube video player`,
+        title: label || `${TEXT.title}: YouTube video player`,
         allow: 'encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
         referrerPolicy: FRAME_REFERRER,

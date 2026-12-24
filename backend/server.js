@@ -1065,7 +1065,7 @@ function libraryRoute(req, res, parts, url) {
     const offset = num('offset', 0), limit = num('limit', MAX_PAGE);
     if (!Number.isInteger(offset) || offset < 0) return send(res, 400, { error: 'offset must be 0 or more', field: 'offset' });
     if (!Number.isInteger(limit) || limit < 1) return send(res, 400, { error: `limit must be 1 to ${MAX_PAGE}`, field: 'limit' });
-    const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE), scoped: loadConfig().feat_search_scopes === 'on' };
+    const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE), scoped: true }; // by sound across the three scripts (critique H14)
     return sendBuilt(req, res, () => {
       const page = index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] };
       return { version, ...page, tracks: page.tracks.map(withKaraoke) };
@@ -1303,7 +1303,23 @@ const pothiApi = pothi.routes({
 // Angs. Text and links only: every entry carries the source's own link; no audio is downloaded, stored or proxied.
 // Built again only when the list, the Library or the Pothi changes.
 const kirtanCache = new Map();
-function kirtanEntries({ withLibrary, allRows = false }) {
+// The entries, and the raga of a recording from its own line timings (backend/kirtanraags.js applyTimings), worked out
+// again when the entries or a timing file change.
+const timedEntries = new WeakMap();
+function kirtanEntries(opts) {
+  const entries = kirtanBase(opts);
+  if (!opts.withLibrary) return entries;
+  const hidden = librarySettings().words;
+  const ids = wordsFiles().filter((id) => hidden[id] !== false);
+  const sig = ids.map((id) => `${id}:${mtimeOf(path.join(wordsDir, id + '.json'))}`).join('|');
+  const hit = timedEntries.get(entries);
+  if (hit && hit.sig === sig) return hit.out;
+  const has = new Set(ids);
+  const out = ids.length ? kirtanRaags.applyTimings(entries, (id) => (has.has(id) ? trackLines(id) : null)) : entries;
+  timedEntries.set(entries, { sig, out });
+  return out;
+}
+function kirtanBase({ withLibrary, allRows = false }) {
   const index = library();
   let pothiAt = 0; try { pothiAt = fs.statSync(path.join(DATA_DIR, 'pothi.json')).mtimeMs; } catch {}
   // The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json.
@@ -1586,7 +1602,7 @@ function playedRow(list, id) {
   if (list === 'links') for (const n of officialLinks.NAMES) { const r = load(n).find((x) => String(x.id) === id); if (r) return r; }
   return null;
 }
-const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
+const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, sendCached, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
 const PLAY_LISTS = { radio: 'Radio stations', kirtan: 'Kirtan library', library: 'Library (SikhLive)', sehaj: 'Sehaj Paath', hukamnama: 'Daily Hukamnama and Katha', amritvela: 'Amritvela (local files)', vyakhya: 'Vyakhya', links: 'Katha, videos and other links' };
 // The dashboard's first page (M58): what fails to play in every list, recordings that are not on the server at all, and
 // what waits for somebody.
@@ -2219,7 +2235,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
       if (config.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The Kirtan library is turned off' });
       const q = kirtanLib.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      q.opts.scoped = config.feat_search_scopes === 'on';
+      q.opts.scoped = true; // by sound across Gurmukhi, roman and Hindi, whatever the search boxes look like (critique H14)
       // Our own copies' paths become full https addresses when asked over https, for apps built before them.
       const own = kirtanLocal.httpsBase(req);
       return sendBuilt(req, res, () => ({ version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), own) }), { key: `${own} ${req.url}` });

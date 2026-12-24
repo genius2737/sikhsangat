@@ -24,9 +24,22 @@ test('the body: list radio or kirtan, a plain id, a reason word', () => {
 test('counts add up per row, with the last date and the reasons; the input is not changed', () => {
   const a = F.addFailure({}, { list: 'radio', id: 's', reason: 'timeout' }, Date.UTC(2026, 10, 26));
   const b = F.addFailure(a, { list: 'radio', id: 's', reason: 'network' }, Date.UTC(2026, 10, 27));
-  assert.deepEqual(a.radio.s, { count: 1, last: '2026-11-26T00:00:00.000Z', reasons: { timeout: 1 } });
-  assert.deepEqual(b.radio.s, { count: 2, last: '2026-11-27T00:00:00.000Z', reasons: { timeout: 1, network: 1 } });
+  assert.deepEqual(a.radio.s, { count: 1, last: '2026-11-26T00:00:00.000Z', reasons: { timeout: 1 }, recent: [[Date.UTC(2026, 10, 26), 'timeout']] });
+  assert.deepEqual(b.radio.s, { count: 2, last: '2026-11-27T00:00:00.000Z', reasons: { timeout: 1, network: 1 }, recent: [[Date.UTC(2026, 10, 26), 'timeout'], [Date.UTC(2026, 10, 27), 'network']] });
   assert.deepEqual(b.kirtan, {});
+});
+test('a row that keeps failing is not available now; a listener\'s own bad connection never marks it', () => {
+  const H = 3600 * 1000, now = Date.UTC(2026, 11, 24, 12);
+  const add = (list, id, times) => times.reduce((c, [ago, reason]) => F.addFailure(c, { list, id, reason }, now - ago * H), {});
+  assert.deepEqual(F.unavailable({}, now), { radio: {}, kirtan: {}, library: {} });
+  assert.equal(F.unavailable(add('library', 't', [[3, 'notfound'], [2, 'format']]), now).library.t, undefined, 'two failures are not enough');
+  assert.equal(F.unavailable(add('library', 't', [[3, 'notfound'], [2, 'format'], [1, 'timeout']]), now).library.t, 'failing');
+  assert.equal(F.unavailable(add('library', 't', [[3, 'network'], [2, 'network'], [1, 'network'], [0.5, 'network']]), now).library.t, undefined);
+  assert.equal(F.unavailable(add('library', 't', [[20, 'notfound'], [19, 'format'], [7, 'timeout']]), now).library.t, undefined, 'nothing for six hours: plain again');
+  assert.equal(F.unavailable(add('radio', 's', [[0.5, 'offair'], [0.2, 'offair']]), now).radio.s, 'offair');
+  assert.equal(F.unavailable(add('radio', 's', [[2, 'offair'], [0.2, 'offair']]), now).radio.s, undefined, 'one an hour: offered again');
+  const many = add('radio', 's', Array.from({ length: 30 }, (_, i) => [i / 10, 'timeout']));
+  assert.equal(many.radio.s.recent.length, 10, 'the kept times stay few');
 });
 test('only a shown row with an https stream or embed player plays in the app, so only those are counted', () => {
   const p = (r) => F.playsInApp(r, L.isShown, L.isHttps);
@@ -65,6 +78,9 @@ async function serverTests() {
     assert.ok(radio.every((r) => !('streamFrom' in r) && !('embedFrom' in r)), 'never where it was published (no shown starter station needs an embed player since 1 Dec 2026)');
     assert.ok(!radio.some((r) => r.id === 'other-sikh-radio'), 'a station in needs review is not sent');
     const fail = (b) => j('POST', '/api/listen/failed', b);
+    // The public list of what is not available now: nothing yet, and never a count or a date.
+    assert.deepEqual(await j('GET', '/api/listen/unavailable'), { s: 200, j: { radio: {}, kirtan: {}, library: {} } });
+    assert.equal((await fail({ list: 'library', id: 'no-such-track', reason: 'notfound' })).s, 404, 'only a recording the Library has');
     // Radio off: nothing is counted (Radio is on by default since 20 Dec, so it is switched off here first).
     const config = (await j('GET', '/api/admin/config', null, t)).j;
     assert.equal(config.feat_radio, 'on', 'Radio is on by default');

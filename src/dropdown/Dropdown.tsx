@@ -23,6 +23,7 @@ const WORDS = {
   current: { en: 'current choice', pa: 'ਮੌਜੂਦਾ ਚੋਣ', hi: 'वर्तमान चुनाव' },
 };
 const SEARCH_BOX = 56;
+const BAR = 48;
 
 type Props<V extends string | number> = {
   label: string; // what is being chosen ("Ragi"): a small caption in the box and the screen reader's name for it
@@ -35,9 +36,10 @@ type Props<V extends string | number> = {
   searchable?: boolean; // default: more than 8 choices
   filter?: (choices: Choice<V>[], query: string) => Choice<V>[]; // a screen's own search (for example across scripts)
   testID?: string;
+  bar?: React.ReactNode; // a row kept in reach at the top of the open list (the player's Play / Pause over its ragi list)
 };
 
-export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, filter, testID }: Props<V>) {
+export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, filter, testID, bar }: Props<V>) {
   const t = useTheme();
   const lines = useLines();
   const k = useTextScale();
@@ -98,7 +100,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
     onKeyDown: (e: any) => { if (e.nativeEvent?.key && press(e.nativeEvent.key)) { e.preventDefault?.(); e.stopPropagation?.(); } },
   } : {};
 
-  const place = rect ? placeList(rect, win.height, Math.max(1, shown.length) * ROW_HEIGHT, withSearch ? SEARCH_BOX : 0) : null;
+  const place = rect ? placeList(rect, win.height, Math.max(1, shown.length) * ROW_HEIGHT, (withSearch ? SEARCH_BOX : 0) + (bar ? BAR : 0)) : null;
   const width = rect ? Math.min(win.width - 24, Math.max(rect.width, 240)) : 0;
   const left = rect ? Math.max(12, Math.min(rect.x, win.width - 12 - width)) : 0;
   const boxProps: any = isWeb
@@ -146,6 +148,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
                 borderRadius: radius.field, borderWidth: 1, borderColor: t.line, overflow: 'hidden',
               }, shadow as any]}
             >
+              {bar ? <View style={{ height: BAR, flexDirection: 'row' }}>{bar}</View> : null}
               {withSearch ? (
                 <View style={{ height: SEARCH_BOX, padding: 6, borderBottomWidth: 1, borderBottomColor: t.line }}>
                   <TextBox

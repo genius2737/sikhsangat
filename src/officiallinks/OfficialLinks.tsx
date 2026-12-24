@@ -12,7 +12,7 @@ import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { trLinks } from '@/listen/words';
-import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
 import { opensAsRecordings } from '@/pageaudio/logic';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
@@ -27,6 +27,7 @@ import { embedFor } from '@/links/embed';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
+import { KathaFound, useKathaFound } from './KathaFound';
 
 // One list of official links (SikhNet Play, SikhLive.com), grouped by sub-section, with section tabs when the list has
 // more than one, a search box for longer lists, and the credit line. Used inside the Kirtan library, Katha, Videos and
@@ -69,6 +70,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // One section left with its own top (History's Gurus timeline on the website) is still shown as that section.
   const active = sections.includes(section) ? section : sections.length > 1 || (sections.length === 1 && !!sectionTop?.[sections[0]]) ? sections[0] : '';
   const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
+  const recordings = useKathaFound(list === 'katha_links' && scopes ? q : ''); // the katha recordings themselves
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
   const drawn = useMemo(() => plan(groups, open, !!q.trim()), [groups, open, q]);
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
@@ -82,7 +84,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const tap = async (r: LinkRow) => {
     setFailed('');
     if (tapAction(r) === 'play') {
-      const it = toPlayerItem(r);
+      const it = toPlayerItem(r, list);
       if (current && current.key === it.key) toggle(); else play(it);
       return;
     }
@@ -120,8 +122,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(x, counts[x] || 0), a11y: `${x} section, ${counts[x] || 0}` }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
-      {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
-        : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={{ en: TEXT.search, pa: ct(TEXT.search), hi: ct(TEXT.search) }} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
+      {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found && !recordings.searching ? found.length + recordings.total : null} searching={recordings.searching} /></View>
+        : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={PAGE_NAMES[list]} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
         : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={ct(TEXT.search)} /></View> : null}
       {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[typo('body', failed), { color: th.ink }]}>{failed}</Text></View> : null}
       {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={ct(TEXT.none)} /> : null}
@@ -139,6 +141,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
           </View>
         );
       })}
+      {recordings.q ? <KathaFound found={recordings} /> : null}
       {onPhone ? <P muted>{onPhone}</P> : null}
       <Credit>{trLinks(creditLine(rows), ct)}</Credit>
     </View>

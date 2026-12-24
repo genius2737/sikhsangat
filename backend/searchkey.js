@@ -81,6 +81,8 @@ function phonetic(word) {
   let w = word;
   w = w.replace(/ch/g, 'C').replace(/sh/g, 's').replace(/ph/g, 'f').replace(/([bdgjkt])h/g, '$1').replace(/rh/g, 'r');
   w = w.replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/C/g, 'c');
+  // The glide in "pyare", "piyare" and ਪਿਆਰੇ is the same sound: one spelling, "piare" (critique H14).
+  w = w.replace(/iy(?=[aeiou])/g, 'i').replace(/([^aeiouy])y(?=[aeiou])/g, '$1i');
   w = w.replace(/w/g, 'v').replace(/z/g, 'j').replace(/q/g, 'k').replace(/x/g, 'ks');
   w = w.replace(/aa/g, 'a').replace(/ee|ii|ey$/g, 'i').replace(/oo|uu/g, 'u').replace(/ai/g, 'e').replace(/au|ou/g, 'o');
   w = w.replace(/([^aeiou])y$/, '$1i');
@@ -176,12 +178,18 @@ function cachedKey(text) {
   }
   return k;
 }
+const PHRASE = 5;
 function sure(q, f, otherScript) {
   // Words run together ("sodar" for "so dar"): only in a short name, never across the sentences of a story.
   if (q.key.length >= 4 && f.key.length < 200 && f.key.replace(/ /g, '').includes(q.key.replace(/ /g, ''))) return true;
+  // The whole phrase by its sound, whichever script: the vowels people leave out or write differently do not matter once
+  // enough consonants agree (ਜਿਉ ਜਾਨਹੁ ਤਿਉ ਰਾਖੁ, "jio jaano teo raakh").
+  if (q.skel.length >= PHRASE && q.tokens.length > 1 && f.key.length < 200 && f.skel.includes(q.skel)) return true;
   return q.tokens.every((w, i) => {
     const last = i === q.tokens.length - 1, qs = q.skels[i], number = /^\d+$/.test(w);
-    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && t.includes(w)) || (qs.length >= 2 && (otherScript || (f.other[j] && w.length >= 3)) && qs === f.skels[j]))));
+    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && t.includes(w)) || (qs.length >= 2 && (otherScript || (f.other[j] && w.length >= 3)) && qs === f.skels[j])
+      // Two roman spellings of one word: the same consonants and at most a letter or two apart ("mitar", "mitter").
+      || (qs.length >= 3 && qs === f.skels[j] && distance(w, t, allowed(w.length)) <= allowed(w.length)))));
   });
 }
 const MIN_ROW_SCORE = 0.42;
@@ -200,4 +208,19 @@ function filterRows(rows, query, textOf) {
   return found.length || digits || q.key.replace(/ /g, '').length < 4 ? found : rows.filter((r, i) => matchScore(q, cachedKey(texts[i])) >= MIN_ROW_SCORE);
 }
 
-module.exports = { devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, filterRows };
+// How well a text (a recording's title, a Shabad's first line) is what was typed, 0 to 1, for putting the best first: a
+// text that begins with the phrase by its sound comes before one that only holds its words somewhere.
+function soundScore(query, text) {
+  const q = typeof query === 'string' ? keyOf(query) : query;
+  if (!q.key || !text) return 0;
+  const f = cachedKey(String(text));
+  let best = matchScore(q, f);
+  if (q.skel.length >= 3 && q.tokens.length > 1 && f.skel.includes(q.skel)) {
+    const full = q.skel.length / f.skel.length;
+    // Its place among the words: at the start, else after a number or a few words.
+    best = Math.max(best, (f.skel.startsWith(q.skel) ? 0.9 : 0.86) + 0.05 * full);
+  }
+  return best;
+}
+
+module.exports = { soundScore, devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, filterRows };

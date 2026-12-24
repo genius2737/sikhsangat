@@ -5,6 +5,7 @@ import { Button, ListGroup, ListItem, Screen, SectionTitle, type, useTheme } fro
 import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
+import { useAwakeWhileFocused } from '@/safeKeepAwake';
 import { useContent } from '@/content';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { karaokeGrade } from '@/devnotes/logic';
@@ -35,7 +36,8 @@ export default function KirtanKaraoke() {
   const { on } = useContent();
   const hideDev = useHideDevNotes(); // no bare grade letter on release
   const t = useTheme();
-  const { item } = useListen();
+  const { item, phase } = useListen();
+  useAwakeWhileFocused('kirtan-karaoke', !!item && phase === 'playing');
   const [lang] = useKirtanLang();
   const L = words(lang);
   const S = singWords(lang);
@@ -59,7 +61,7 @@ export default function KirtanKaraoke() {
   return (
     <Screen>
       <Stack.Screen options={{ title: S.title }} />
-      {item ? <NowPlaying /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
+      {item ? <NowPlaying words /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
       <SectionTitle title={S.what} />
       <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
         {can.map((w) => <Text key={w} style={[type.small, { color: t.sub }]}>{`•  ${w}`}</Text>)}

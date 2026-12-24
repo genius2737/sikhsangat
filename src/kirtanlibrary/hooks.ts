@@ -14,7 +14,7 @@ const LANG_KEY = 'sangat-saathi:kirtan-library:lang:v1';
 const TIMEOUT_MS = 12000;
 const NONE: KirtanEntry[] = [];
 
-export type Filters = { raga: string; ragi: string; source?: string; q: string; karaoke?: boolean; tune?: boolean; all?: boolean };
+export type Filters = { raga: string; ragi: string; source?: string; q: string; karaoke?: boolean; tune?: boolean; all?: boolean; sort?: string };
 export type LoadState = 'loading' | 'ready' | 'offline' | 'error' | 'off';
 
 async function getPage(url: string): Promise<KirtanPage> {
@@ -50,7 +50,7 @@ export function useKirtanLibrary(f: Filters) {
   const [answered, setAnswered] = useState(''); // the filterKey of the rows held
   const key = filterKey(f);
   const fresh = answered === key;
-  const plain = !f.raga && !f.ragi && !f.source && !f.q.trim() && !f.karaoke && !f.tune;
+  const plain = !f.raga && !f.ragi && !f.source && !f.q.trim() && !f.karaoke && !f.tune && !f.sort;
 
   useEffect(() => {
     const me = ++seq.current;
@@ -78,7 +78,7 @@ export function useKirtanLibrary(f: Filters) {
       }
     }, f.q ? 300 : 0); // wait for typing to pause
     return () => clearTimeout(timer);
-  }, [f.raga, f.ragi, f.source, f.q, f.karaoke, f.tune, content.version, plain, attempt]);
+  }, [f.raga, f.ragi, f.source, f.q, f.karaoke, f.tune, f.sort, content.version, plain, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 

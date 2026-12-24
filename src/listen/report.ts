@@ -1,5 +1,6 @@
-// Tells the server that a row of one of the app's lists did not play here, so the dashboard can show a failure count (backend/listenfail.js). Only the list, the row id and one reason
-// word are sent: no address, device, account or audio. Fire and forget: a failed report is simply dropped.
+// Tells the server that a row of one of the app's lists did not play here, so the dashboard can show a failure count and
+// the app can say "Not available now" before the tap when it keeps failing (backend/listenfail.js). Only the list, the
+// row id and one reason word are sent: no address, device, account or audio. Fire and forget: a failed report is dropped.
 import { API_URL } from '@/content';
 import { failReason, type ReportRow } from './logic';
 

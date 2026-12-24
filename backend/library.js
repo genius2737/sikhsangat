@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const artists = require('./artists');
 const adminplay = require('./adminplay');
-const { filterRows } = require('./searchkey.js');
+const { filterRows, keyOf, soundScore } = require('./searchkey.js');
 const { isRemovedTrack } = require('./removed');
 
 const FORMAT = 'sangat-saathi-library';
@@ -386,12 +386,15 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
     tracks({ heading = '', artist = '', album = null, q = '', offset = 0, limit = MAX_PAGE, scoped = false } = {}) {
       const phrase = squash(q).toLowerCase(); const words = phrase ? phrase.split(' ') : [];
       let hits = shown.filter((t) => (!heading || t.heading === heading) && (!artist || matchArtist(artist)(t)) && (album == null || t.album === album) && (scoped || words.every((w) => t.hay.includes(w))));
-      // feat_search_scopes: across scripts, so a Gurmukhi or Hindi query finds a roman title and the other way round.
+      // scoped: across scripts, so a Gurmukhi or Hindi query finds a roman title and the other way round.
       if (scoped && words.length) hits = filterRows(hits, q, (t) => `${t.hay} ${t.artistGurmukhi || ''}`);
       if (words.length) {
         const starts = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
         const score = (title) => (title.includes(phrase) ? words.length + 1 : 0) + starts.filter((re) => re.test(title)).length;
-        hits = hits.map((t, i) => ({ t, s: score(t.title.toLowerCase()), i })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t);
+        // Then by the title's sound, so "ਮਿਤ੍ਰ ਪਿਆਰੇ" and "mitar pyare" put "Mitter Pyare Nu" first too (critique H14).
+        const key = keyOf(q);
+        const sound = (title) => { const v = scoped ? soundScore(key, title) : 0; return v >= 0.6 ? v : 0; };
+        hits = hits.map((t, i) => ({ t, s: score(t.title.toLowerCase()) + sound(t.title), i })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t);
       }
       const lim = Math.max(1, Math.min(MAX_PAGE, limit | 0 || MAX_PAGE)); const off = Math.max(0, offset | 0);
       return { total: hits.length, offset: off, limit: lim, tracks: hits.slice(off, off + lim).map(pub) };

@@ -125,6 +125,18 @@ const PUBLIC_SOURCE = (s) => ({ id: s.id, name: s.name, kind: s.kind, url: s.url
 const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 // Rows the app shows: not hidden, and not from a hidden source. Each carries its source's official address for the credit.
 // Sources go out with their name, kind and address only.
+// The Angs a recording's own title names, in the archive's numbered form: '00034 Ang 0026 - ...' is Ang 26,
+// '00035 Ang 0026 to Ang 0027 - ...' is Ang 26 to 27. Null for any other title. A row was once saved with the Angs of
+// the folder it came from (26 to 39), so its title wins wherever a row is shown or made.
+// Keep in step with angsOfTitle in src/vyakhya/logic.ts.
+function angsOfTitle(title) {
+  const m = /^\d{4,6}\s+Ang\s+0*(\d{1,4})(?:\s+to\s+(?:Ang\s+)?0*(\d{1,4}))?\s+-/i.exec(String(title || '').trim());
+  if (!m) return null;
+  const from = Number(m[1]), to = Number(m[2] || m[1]);
+  return isAng(from) && isAng(to) && from <= to ? [from, to] : null;
+}
+const angsOfRow = (r) => (r.scope === 'ang' && r.kind === 'audio' && angsOfTitle(r.title)) || [r.angFrom || '', r.angTo || ''];
+
 function publicView(rows, sources) {
   const src = (Array.isArray(sources) ? sources : []).filter((s) => s && s.hidden !== 'yes');
   const hiddenNames = (Array.isArray(sources) ? sources : []).filter((s) => s && s.hidden === 'yes').map((s) => s.name);
@@ -132,7 +144,7 @@ function publicView(rows, sources) {
     .filter((r) => r && r.status !== 'hidden' && !hiddenNames.some((n) => sameName(n, r.source)))
     .map((r) => {
       const s = src.find((x) => sameName(x.name, r.source));
-      return { id: r.id, scope: r.scope, baniId: r.baniId || '', angFrom: r.angFrom || '', angTo: r.angTo || '', title: r.title, speaker: r.speaker,
+      return { id: r.id, scope: r.scope, baniId: r.baniId || '', angFrom: String(angsOfRow(r)[0]), angTo: String(angsOfRow(r)[1]), title: r.title, speaker: r.speaker,
         language: r.language, kind: r.kind, url: r.url, source: r.source, sourceUrl: s ? s.url : '', checked: r.status === 'checked' ? 'yes' : 'no' };
     });
   return { items, sources: src.map(PUBLIC_SOURCE) };
@@ -172,5 +184,5 @@ function coverage(rows, sources) {
 module.exports = {
   NITNEM, SECTIONS, LAST_ANG, SCOPES, LANGUAGES, KINDS, STATUSES, SOURCE_KINDS, PERMISSIONS,
   VYAKHYA_FIELDS, SOURCE_FIELDS, VYAKHYA_NOTICE, SOURCES_NOTICE,
-  checkVyakhya, checkUrl, hasAngTemplate, isDirectAudio, publicView, coverage,
+  checkVyakhya, checkUrl, hasAngTemplate, isDirectAudio, angsOfTitle, publicView, coverage,
 };

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { ALL, facet, failReason, filterKirtan, formatRemaining, friendlyError, linkItems, linkPlay, linkSubtitle, linkToItem, parseSaved, phaseOf, PLAY_TEXT, resolveLast, sourceLine, subtitle, toItems, reportOf } from './logic.ts';
+import { stationGroups } from '../radio/logic.ts';
 
 const { LISTS } = createRequire(import.meta.url)('../../backend/listenfail.js');
 let n = 0;
@@ -48,6 +49,14 @@ test('rows set to open the official page are links, never audio; hidden and need
   assert.equal(linkItems('kirtan', dup).length, kirtanSeed.length, 'a repeated row shows once and a hidden one not at all');
   assert.deepEqual(toItems('kirtan', [{ id: 'x', title: 'Hidden', url: 'https://example.org/x.mp3', status: 'hidden' }]), []);
   assert.deepEqual(linkItems('kirtan', [{ id: 'y', title: 'Stream', url: 'https://example.org/y.mp3' }]), [], 'a licensed stream stays a player item');
+});
+
+test('Sri Harmandir Sahib is first on Listen as on the Radio screen, and the rest are in the same order (critique M19)', () => {
+  const radio = JSON.parse(readFileSync(new URL('../data/seed/radio.json', import.meta.url), 'utf8'));
+  const here = linkItems('radio', radio).filter((l) => linkPlay(l, true) !== 'page').map((l) => l.id);
+  const there = stationGroups(radio, { group: { title: 'Amritvela', rows: [] }, href: '/amritvela' }, false).flatMap((g) => g.rows).map((r) => r.id);
+  assert.match(here[0], /^sgpc-live-kirtan/);
+  assert.deepEqual(here, there);
 });
 
 test('Radio on: official https streams play here, embed players show in a frame, the rest open their site', () => {

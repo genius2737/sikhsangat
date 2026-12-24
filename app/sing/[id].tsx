@@ -24,6 +24,7 @@ import { Button, Card, fonts, GURMUKHI_LINE, MIN_TOUCH, Screen, SectionTitle, ty
 import { useChrome } from '@/chrome/useChrome';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
+import { useAwakeWhileFocused } from '@/safeKeepAwake';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { usePlaybackTime } from '@/library/SyncedText';
@@ -64,6 +65,7 @@ function Tx({ v, text, style, polite }: { v: 'small' | 'label' | 'body' | 'headi
 }
 
 export default function Sing() {
+  useAwakeWhileFocused('sing');
   const { id } = useLocalSearchParams<{ id: string }>();
   const trackId = /^[0-9a-f]{12}$/.test(String(id || '')) ? String(id) : '';
   const t = useTheme();

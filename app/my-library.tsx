@@ -96,12 +96,12 @@ export default function MyLibrary() {
       {token && state === 'ready' && view ? (
         <View>
           {view.total === 0 ? <P muted>{TEXT.none}</P> : (
-            <P muted style={{ marginBottom: 8 }}>{`${view.total.toLocaleString()} ${TEXT.recordings}`}</P>
+            <P muted style={{ marginBottom: 8 }}>{`${view.total.toLocaleString()} ${view.total === 1 ? TEXT.recording : TEXT.recordings}`}</P>
           )}
           {view.ragis.map((g) => (
             <View key={g.name}>
               <Pressable onPress={() => setOpen(open === g.name ? '' : g.name)} accessibilityRole="button" accessibilityState={{ expanded: open === g.name }} aria-expanded={open === g.name}
-                accessibilityLabel={`${g.name}. ${g.count} ${TEXT.recordings}`}
+                accessibilityLabel={`${g.name}. ${g.count} ${g.count === 1 ? TEXT.recording : TEXT.recordings}`}
                 style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                 <Text style={[type.bodyStrong, { color: th.ink, flex: 1 }]}>{g.name}</Text>
                 <Text style={[type.small, { color: th.sub }]}>{g.count.toLocaleString()}</Text>

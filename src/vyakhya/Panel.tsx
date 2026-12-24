@@ -18,7 +18,7 @@ import { useBaniTracks } from '@/library/hooks';
 import { toListenItem as libraryItem } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import {
-  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, playKey, queueFor, resumeAt, seriesLabel, seriesOf, startIndex, written,
+  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, partsShown, playKey, queueFor, resumeAt, seriesLabel, seriesOf, startIndex, written,
   type Topic, type VyakhyaItem,
 } from './logic';
 import { useVyakhyaSaved } from './store';
@@ -69,6 +69,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const listen = useListen();
   const off = useOffline();
   const [failed, setFailed] = useState(false);
+  const [allOf, setAllOf] = useState(''); // the series whose every part is shown
   const rowPlayOf = useRowPlay(); // feat_inpage_play
   const inPage = useInPage();
   // The path's own recording, when the Library has one for this bani (the same one the reader's audio bar offers).
@@ -88,6 +89,8 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const start = s ? startIndex(saved, s) : 0;
   const first = s ? s.items[start] : null;
   const at = first ? resumeAt(saved, playKey(first)) : 0;
+  const partKey = s ? `${topic.key} ${s.key}` : '';
+  const shown = s ? partsShown(s.items.length, start, allOf === partKey) : 0;
   const mine = (it: VyakhyaItem) => listen.item?.key === playKey(it);
   const playingHere = !!s && s.items.some(mine);
   const resume = (sec: number) => ct('Resume at {time}', { time: clock(sec) });
@@ -148,7 +151,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
 
           <View>
             <Text style={[typo('overline', ct(TEXT.next)), { color: t.onNavySub, marginBottom: 4 }]}>{ct(TEXT.next).toUpperCase()}</Text>
-            {s.items.map((it, i) => {
+            {s.items.slice(0, shown).map((it, i) => {
               const now = mine(it);
               const left = resumeAt(saved, playKey(it));
               return (
@@ -167,6 +170,8 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                 </Pressable>
               );
             })}
+            {shown < s.items.length ? <View style={{ alignItems: 'flex-start', marginTop: 6 }}><Pill label={ct('Show all {n} parts', { n: s.items.length })} active={false} onPress={() => setAllOf(partKey)} /></View> : null}
+            <Text style={[typo('small', ct(TEXT.partsHere, { n: s.items.length })), { color: t.onNavySub, marginTop: 4 }]}>{ct(TEXT.partsHere, { n: s.items.length })}</Text>
           </View>
 
           <View>

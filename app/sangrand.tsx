@@ -90,7 +90,7 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
       <Button
         title={playing ? ct('Pause') : ct('Listen to the reading')}
         icon={playing ? 'pause' : 'play'}
-        onPress={() => (mine ? listen.toggle() : listen.play({ key, id: `sangrand-${monthKey}`, kind: 'vyakhya', url, title, artist: '', theme: '', note: '', license: '', credit: title }))}
+        onPress={() => (mine ? listen.toggle() : listen.play({ key, id: `sangrand-${monthKey}`, kind: 'sangrand', url, title, artist: '', theme: '', note: '', license: '', credit: title }))}
       />
       {mine && listen.phase === 'error' ? <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 6 }]}>{ct(SANGRAND_TEXT.failed)}</Text> : null}
     </View>

@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import { MIN_TOUCH, typo, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
+import { openPlayer } from './home';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
@@ -40,8 +41,7 @@ export default function MiniPlayer() {
   // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
   const siteLink = station && !isDeadHere(item.page);
   const line = phase === 'error' ? ct("Couldn't play · tap to retry") : station && phase === 'playing' ? item.credit || ct(phaseLabel[phase]) : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
-  // Stations play from the Listen tab or the Radio screen; the bar opens whichever the app shows.
-  const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : item.kind === 'sehaj' ? '/sehaj-paath' : item.kind === 'amritvela' ? '/amritvela' : station && !featureOn('listen') ? '/radio' : '/listen';
+  const home = openPlayer(item, { listen: featureOn('listen'), library: featureOn('library') }); // each kind goes back to its own page (src/listen/home.ts)
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
       {/* The volume panel opens above the bar, on the same navy, and stays until Volume is tapped again. */}

@@ -1,7 +1,8 @@
 // Tests for the Kirtan library screen's logic (src/kirtanlibrary/logic.ts). Run: npm run test:kirtan-library
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+import { createRequire } from 'node:module';
+import { ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -54,11 +55,10 @@ test('a tap plays a Library track or a licensed stream from its own link, and op
   const it = toPlayerItem(p.items[0]);
   assert.deepEqual([it.key, it.kind, it.url, it.page, it.credit], ['library:t1', 'library', 'https://sikhlive.com/t1.mp3', 'https://sikhlive.com/t1.htm', 'Source: SikhLive.com'], 'the same key as the Library, so it is one track in the player');
 });
-test('"By raga": the 31 ragas in order with their Ang ranges, then "not known yet"', () => {
+test('"By raga": the ragas that have recordings, in order with their Ang ranges, then "not known yet" (critique H15)', () => {
   const g = ragaGroups(cleanPage(raw), 'en');
-  assert.equal(g.length, 32);
-  assert.deepEqual(g.slice(0, 2).map((x) => [x.id, x.detail]), [['sri', 'Angs 14–93'], ['majh', 'Angs 94–150']]);
-  assert.deepEqual([g[31].id, g[31].count], [UNKNOWN, 3]);
+  assert.deepEqual(g.map((x) => [x.id, x.detail, x.count]), [['gauri', 'Angs 151–346', 1], ['asa', 'Angs 347–488', 2], [UNKNOWN, '', 3]]);
+  assert.equal(ragaGroups(cleanPage({ ...raw, ragas: RAGAS.map((r) => ({ id: r.id, count: 1 })) }), 'en').length, 32);
   assert.deepEqual(ragaGroups(null, 'en'), []);
 });
 test('the screen: on by default, no live feeds, nothing downloaded or looped, 44px touch targets', () => {
@@ -86,7 +86,7 @@ test('karaoke: the badge only on Library tracks graded A or B; it plays the trac
   assert.ok(it.kind === 'library' && it.id === 'k1', 'plays as a Library track, so KirtanLines loads its lines');
   assert.equal(KARAOKE_ROUTE, '/kirtan-karaoke', 'the karaoke screen: the player card with the lines, without the Library screen');
   const karaokeScreen = readFileSync(new URL('../../app/kirtan-karaoke.tsx', import.meta.url), 'utf8');
-  assert.match(karaokeScreen, /<NowPlaying \/>/); assert.match(karaokeScreen, /on\('kirtan_library'\)/);
+  assert.match(karaokeScreen, /<NowPlaying words \/>/); assert.match(karaokeScreen, /on\('kirtan_library'\)/);
   const lines = readFileSync(new URL('../library/KirtanLines.tsx', import.meta.url), 'utf8');
   assert.match(lines, /on\('library'\) \|\| on\('kirtan_library'\)/, 'the lines load while only the Kirtan library is on');
   assert.equal(cleanPage({ items: [] }).karaoke, 0);
@@ -95,8 +95,8 @@ test('karaoke: the badge only on Library tracks graded A or B; it plays the trac
   // More > Kirtan library and Listen > Kirtan share one view (KirtanLibraryView.tsx): check the screen and the view.
   const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   assert.match(screen, /hasKaraoke\(e\)/); assert.match(screen, /router\.navigate\(KARAOKE_ROUTE\)/); assert.match(screen, /karaokeOnly/);
-  const layout = readFileSync(new URL('../library/components.tsx', import.meta.url), 'utf8');
-  assert.match(layout, /item\?\.kind === 'library' \? <NowPlaying ragiPage=\{ragiPage\} \/>/, 'the Library screens show the player card with the kirtan lines');
+  const own = readFileSync(new URL('../../app/player.tsx', import.meta.url), 'utf8');
+  assert.match(own, /<NowPlaying page \/>/, 'the player has its own page, with the kirtan lines under More');
 });
 
 test('Play only where an official direct audio address exists; otherwise the button says Opens official player', () => {
@@ -143,6 +143,36 @@ test('our own kirtan copies play from our own server; any other path is left out
   assert.deepEqual(cleanPage({ items: [sneaky] }, 'http://192.168.1.5:4000').items, [], 'only our copy path itself');
   const again = cleanPage(JSON.parse(JSON.stringify(p)), 'http://192.168.1.5:4000');
   assert.equal(again.items[0].audio, p.items[0].audio, 'the saved first page still plays');
+});
+
+test('one recording is said in the singular, in the three languages', () => {
+  assert.equal(recordingCount(1, 'en'), '1 recording');
+  assert.equal(recordingCount(2, 'en'), '2 recordings');
+  assert.equal(recordingCount(0, 'en'), '0 recordings');
+  assert.equal(recordingCount(1, 'pa'), `1 ${LABELS.pa.recording}`);
+  assert.notEqual(LABELS.pa.recording, LABELS.pa.recordings);
+});
+
+test('a list can be put A to Z or by ragi: the server knows each order, and rows are kept per order', () => {
+  const K = createRequire(import.meta.url)('../../backend/kirtanlibrary.js');
+  assert.equal(pageUrl('http://x', { raga: 'asa' }).includes('sort='), false);
+  for (const o of ORDERS.filter(Boolean)) {
+    const url = new URL(pageUrl('http://x', { raga: 'asa', sort: o }));
+    assert.equal(url.searchParams.get('sort'), o);
+    assert.equal(K.parseQuery(url.searchParams).opts.sort, o);
+    assert.notEqual(filterKey({ raga: 'asa', sort: o }), filterKey({ raga: 'asa' }));
+    for (const l of ['en', 'pa', 'hi']) assert.ok(orderLabel(o, l));
+  }
+});
+
+test('Back goes up one level everywhere, Karaoke only with no match says so, and one source is no choice', () => {
+  const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
+  assert.match(view, /headerLeft: .*inside \? <StackBack onPress=\{\(\) => backRef\.current\(\)\}/, 'the arrow in the top bar');
+  assert.match(view, /hardwareBackPress', \(\) => \{ if \(!navigation\.isFocused\(\)\) return false; backRef\.current\(\); return true;/, 'Android Back');
+  assert.match(view, /icon="arrow-back" onPress=\{back\}/, 'the button on the page');
+  assert.match(view, /none=\{karaoke \? noKaraoke : undefined\}/);
+  assert.match(view, /action=\{L\.showAllKirtan\} onAction=\{\(\) => setKaraoke\(false\)\}/);
+  assert.match(view, /page\.sources\.length > 1/);
 });
 
 console.log(`\n${n} kirtan library screen tests passed`);

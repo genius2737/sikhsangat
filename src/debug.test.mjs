@@ -19,9 +19,10 @@ const GATED = [
   'src/names/NameDetail.tsx', 'app/familytree/person.tsx', 'app/familytree/tree.tsx',
   'app/harmonium/glossary.tsx', 'src/harmonium/coachUi.tsx', 'src/harmonium/tutor.tsx',
   'src/sources/components.tsx', 'app/granths/read.tsx', // app/search.tsx has no developer note now: its chips show source names only
-  'app/amritvela.tsx', 'app/sehaj-paath.tsx', 'src/sehajpaath/components.tsx',
+  'app/sehaj-paath.tsx', 'src/sehajpaath/components.tsx',
 ];
 for (const f of GATED) assert.match(read(f), /\bDEBUG\b[^\n]*(\?|&&|\|\|)|if \(!DEBUG/, `${f} shows its note without the debug check`);
+assert.doesNotMatch(read('app/amritvela.tsx'), /permission|pending|DEBUG/i, 'the Amritvela page has no developer note: its permission line is gone (owner, 24 Dec 2026)');
 assert.doesNotMatch(read('app/credits.tsx'), /waiting for BaniDB/i, 'the BaniDB note belongs in the admin Feature check');
 assert.match(read('backend/admin.html'), /waiting for BaniDB/i);
 // The owner still sees what waits for review on the dashboard.
@@ -63,7 +64,7 @@ for (const f of SOURCES.filter((x) => x.endsWith('.ts'))) {
   });
 }
 // The names this scan must find in 1 today (if one goes missing, the derivation above broke).
-for (const name of ['NOT_VERIFIED_LABEL', 'NOT_VERIFIED_NOTE', 'TIER_NOTE\\.unverified', 'SOUND_TEXT\\.reported', 'TEXT\\.notChecked']) {
+for (const name of ['NOT_VERIFIED_LABEL', 'NOT_VERIFIED_NOTE', 'TIER_NOTE\\.unverified', 'TEXT\\.notChecked']) {
   assert.ok(DERIVED.some((re) => re.source.includes(name)), `the scan no longer finds the note ${name}`);
 }
 

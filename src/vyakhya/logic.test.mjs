@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  ALL, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
+  ALL, angsOfTitle, partsShown, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
   isDirectAudio, itemsFor, languages, linkFor, pageAudio, parseSaved, parseTopic, playKey, playsInApp, queueFor, resumeAt, sectionOf,
   pickSeries, sectionTopic, seriesLabel, seriesOf, speakerKey, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
+import { kathaRecordings, kathaText } from './found.ts';
+import { filterRows } from '../search/logic.ts';
 import { isRecording, parseSaved as parseListen } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -33,6 +35,39 @@ test('the Nitnem Angs match backend/vyakhya.js, and the banis match src/data/nit
 test('direct audio is recognised the same way as on the server', () => {
   for (const u of ['https://a.org/x.mp3', 'https://a.org/x.MP3?x=1', 'https://play.sikhnet.com/album/japji-sahib-0', 'http://a.org/x.mp3', 'https://a.org/x.mp3 y'])
     assert.equal(isDirectAudio(u), backend.isDirectAudio(u), u);
+});
+test('a numbered title gives a recording its own Angs, the same way as on the server', () => {
+  for (const x of ['00034 Ang 0026 - A', '00035 Ang 0026 to Ang 0027 - B', '00127 Ang 0071 to 0073 - C', 'Ang 86 · Salok', '0046 Sri Guru Granth Sahib Katha', '00001 Ang 1500 - X', ''])
+    assert.deepEqual(angsOfTitle(x), backend.angsOfTitle(x), x);
+  const [it] = cleanItems([row({ scope: 'ang', baniId: '', angFrom: '26', angTo: '39', title: '00034 Ang 0026 - A' })], SRC);
+  assert.deepEqual([it.angFrom, it.angTo], [26, 26]);
+  assert.equal(forAng(cleanItems(seed, seedSources), 39).some((i) => i.title.startsWith('00034')), false);
+});
+test('a long series shows its first parts, always the one to play next, and says how many are listed', () => {
+  assert.equal(partsShown(3, 0, false), 3);
+  assert.equal(partsShown(6, 0, false), 6);
+  assert.equal(partsShown(27, 0, false), 5);
+  assert.equal(partsShown(27, 9, false), 11);
+  assert.equal(partsShown(27, 0, true), 27);
+  const panel = read('./Panel.tsx');
+  assert.match(panel, /Show all \{n\} parts/);
+  assert.match(panel, /TEXT\.partsHere/);
+});
+test('the Katha page finds the recordings themselves: "nanak", a speaker, a bani, in three scripts', () => {
+  const all = kathaRecordings(cleanItems(seed, seedSources));
+  assert.equal(new Set(all.map((i) => i.url)).size, all.length);
+  const name = (id) => { const b = NITNEM.find((n) => n.id === id); return b ? `${b.title} ${b.gurmukhi}` : ''; };
+  const find = (q) => filterRows(all, q, (i) => kathaText(i, name));
+  for (const q of ['nanak', 'ਨਾਨਕ', 'नानक']) {
+    const got = find(q);
+    assert.ok(got.length >= 5, `${q}: ${got.length}`);
+    assert.ok(got.some((i) => i.title.includes('Moti Ta Mandar')), `${q}: the source keeps it in its Sri Guru Nanak Dev Ji folder`);
+  }
+  assert.ok(find('maskeen').length >= 5 && find('maskeen').every((i) => /maskeen/i.test(kathaText(i, name))));
+  assert.ok(find('japji').some((i) => i.baniId === 2));
+  const links = read('../officiallinks/OfficialLinks.tsx');
+  assert.match(links, /useKathaFound\(list === 'katha_links' && scopes \? q : ''\)/);
+  assert.match(links, /found\.length \+ recordings\.total/);
 });
 test('every Ang belongs to a section', () => {
   for (let a = 1; a <= LAST_ANG; a++) assert.ok(sectionOf(a), `Ang ${a}`);

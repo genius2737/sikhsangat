@@ -49,7 +49,7 @@ export default function SehajPaath() {
   return (
     <Screen style={COLUMN}>
       <Stack.Screen options={{ title: header('Sehaj Paath') }} />
-      {item?.kind === 'sehaj' ? <NowPlaying /> : null}
+      {item?.kind === 'sehaj' ? <NowPlaying words /> : null}
       <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>
       {READY.length ? <Text style={[typo('body', intro), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{intro}</Text> : null}
       {!READY.length ? (

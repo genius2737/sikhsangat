@@ -31,11 +31,11 @@ export function useMiniPlayerPlacement() {
   const insets = useSafeAreaInsets();
   const side = !!useDisplay().side; // the side menu (feat_desktop_menu) hides the tab bar
   const inTabs = segments[0] === '(tabs)';
-  // Hidden where the full player is shown: the Listen tab, and the Library screens while a library track is loaded.
+  // Hidden where the player card is shown: its own page, the Listen tab, and the karaoke screens.
   // Also on the harmonium's playing screens, where the keyboard sits along the bottom edge (they pause Listen anyway).
   const harmoniumKeys = segments[0] === 'harmonium' && (segments[1] === 'play' || segments[1] === 'instrument');
-  // The Vyakhya screens show the full player for a katha recording, like the Library screens.
-  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library') && !(segments[0] === 'vyakhya' && item.kind === 'vyakhya') && !(segments[0] === 'sehaj-paath' && item.kind === 'sehaj') && !(segments[0] === 'amritvela' && item.kind === 'amritvela') && item.key !== inline && !harmoniumKeys
+  // The Vyakhya screens show the full player for a katha recording, so the small player stays away there.
+  const visible = !!item && !(inTabs && segments[1] === 'listen') && segments[0] !== 'player' && segments[0] !== 'kirtan-karaoke' && !(segments[0] === 'library' && segments[1] === 'karaoke' && item.kind === 'library') && !(segments[0] === 'vyakhya' && item.kind === 'vyakhya') && !(segments[0] === 'sehaj-paath' && item.kind === 'sehaj') && !(segments[0] === 'amritvela' && item.kind === 'amritvela') && item.key !== inline && !harmoniumKeys
     // The Radio screen shows the full player for a station it started.
     && !(segments[0] === 'radio' && !!item.report);
   return { visible, bottom: miniPlayerBottom({ inTabs, side, bottomInset: insets.bottom, gap: MINI_PLAYER_GAP }) };
