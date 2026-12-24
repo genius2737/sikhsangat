@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { firstLine, amritvelaOrder, gurpurabOnly, hukamDue, HUKAM_AGAIN_MS, lineForHome, nextHukamLook } from './today.ts';
+import { firstLine, amritvelaOrder, gurpurabOnly, homeNextUp, hukamDue, HUKAM_AGAIN_MS, lineForHome, nextHukamLook } from './today.ts';
 import { toEvents, upcoming } from '../calendar/logic.ts';
 
 test('first line skips headings and empty lines', () => {
@@ -62,4 +62,19 @@ test('the first line is shown alone on Home only when it may stand alone', () =>
   const s = readFileSync(new URL('./TodayBlock.tsx', import.meta.url), 'utf8');
   assert.match(s, /lineForHome\(day\.lines, rule\)/);
   assert.match(s, /ct\("Read today's Hukamnama"\)/);
+});
+test('H11: Next up shows the main days that wait for a granthi, never as confirmed', () => {
+  const seed = toEvents(JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8')));
+  const on = (y, m, d) => { const n = homeNextUp(seed, new Date(y, m - 1, d, 9)); return [n.event.id, n.confirmed]; };
+  assert.deepEqual(on(2026, 12, 24), ['c26-chhote-sahibzade', false]);
+  assert.deepEqual(on(2026, 12, 27), ['c27-g10-prakash', false]);
+  assert.deepEqual(on(2027, 1, 6), ['c27-masya-10', true], 'a checked day still shows, as confirmed');
+  assert.deepEqual(on(2027, 1, 13), ['c27-maghi', false], 'the main day leads when a Sangrand falls on the same day');
+  const row = (id, date, category, checked, review = '') => ({ id, title: id, date, category, checked, review });
+  const one = (...r) => homeNextUp(toEvents(r), new Date(2026, 11, 24));
+  assert.equal(one(row('masya', '2026-12-25', 'Masya', 'no'), row('x', '2026-12-30', 'Masya', 'yes')).event.id, 'x', 'a small day that is not checked is still passed over');
+  assert.equal(one(row('g', '2026-12-25', 'Gurpurab', 'yes', 'needs review')).confirmed, false, 'marked for review is never confirmed');
+  assert.equal(one(), undefined);
+  const s = readFileSync(new URL('./NextUp.tsx', import.meta.url), 'utf8');
+  assert.match(s, /const when = !confirmed \? ct\('date to be confirmed'\) :/, 'no countdown to a day that may move');
 });

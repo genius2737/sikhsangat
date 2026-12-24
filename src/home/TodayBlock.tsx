@@ -13,8 +13,8 @@ import { HomeRow } from './HomeRow';
 import NextUp from './NextUp';
 import { amritvelaOrder, hukamDue, lineForHome, nextHukamLook } from './today';
 
-// Home (feat_home_today, on since 21 Dec 2026): the next checked day of the Calendar (Gurpurab, Sangrand, Puranmashi and
-// the rest; src/home/NextUp.tsx), the first line of today's Hukamnama, and the morning banis. The date and the Nanakshahi
+// Home (feat_home_today, on since 21 Dec 2026): the next day of the Calendar (Gurpurab, Sangrand, Puranmashi and the
+// rest; src/home/NextUp.tsx), the first line of today's Hukamnama, and the morning banis. The date and the Nanakshahi
 // month are in the picture above (src/review/sangrand.ts). With the Amritvela routine on (feat_amritvela_routine), its card
 // takes the place of the plain list of morning banis here (Home shows it in the morning hours, src/amritvela/RoutineCard.tsx).
 export default function TodayBlock() {

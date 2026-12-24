@@ -33,6 +33,8 @@ export const SHELL_GROUPS: DraftGroup[] = [
     where: 'Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked)',
     text: {
       'Next up, {when}': { pa: 'ਅੱਗੇ, {when}', hi: 'आगे, {when}' },
+      // After "Next up," on Home for a main day no granthi has confirmed (24 Dec 2026).
+      'date to be confirmed': { pa: 'ਤਾਰੀਖ਼ ਪੱਕੀ ਹੋਣੀ ਬਾਕੀ', hi: 'तारीख़ पक्की होनी बाकी' },
       'Yesterday': { pa: 'ਬੀਤਿਆ ਕੱਲ੍ਹ', hi: 'बीता कल' },
       'in {n} days': { pa: '{n} ਦਿਨਾਂ ਵਿੱਚ', hi: '{n} दिनों में' },
       '{n} days ago': { pa: '{n} ਦਿਨ ਪਹਿਲਾਂ', hi: '{n} दिन पहले' },
