@@ -17,6 +17,11 @@ import { CONFUSIONS } from '../data/confusions.ts';
 import * as L from '../learn/logic.ts';
 import * as A from '../learn/adapt.ts';
 import * as C from '../learn/coach.ts';
+import * as AMRIT from '../amritvela/logic.ts';
+import { LOCAL_TEXT } from '../amritvela/local.ts';
+import { LINK_TEXT } from '../links/logic.ts';
+import * as VOICE from '../voice/scripts.ts';
+import * as SCORE from '../library/practiceScore.ts';
 import * as KIRAT from '../kirat/logic.ts';
 import * as AFF from '../affirmations/strings.ts';
 import * as HT from '../harmonium/tutor/teacher.ts';
@@ -127,7 +132,7 @@ test('the coach after a miss', () => {
 });
 
 // ---------- Kirat, Positive affirmations, Learn Harmonium ----------
-const english = (s) => /[A-Za-z]{2}/.test(s.replace(/BaniDB|WhatsApp|YouTube|Vimeo|JPEG|PNG|WebP|MB|Refresh lists|https?:\S+|\S+@\S+/g, ''));
+const english = (s) => /[A-Za-z]{2}/.test(s.replace(/BaniDB|AMRITVELA TRUST LIVE|SoundCloud|WhatsApp|YouTube|Vimeo|JPEG|PNG|WebP|MB|Refresh lists|https?:\S+|\S+@\S+/g, ''));
 const inBoth = (make, where) => { for (const lang of ['pa', 'hi']) { const out = make(lang); if (english(out)) left.add(`${lang} (${where}): ${out}`); } };
 // Every word of a screen's table, sentence makers too (called with numbers).
 function table(words, where, skip = []) {
@@ -206,6 +211,39 @@ test('Learn Harmonium: the coach, the hints, the scores and the teacher guide', 
   chk(HL.releasedEarly(HL.START_TUTOR, 3).hint);
   for (const age of ['adults', 'seniors', 'little']) for (const m of [{ slips: 0, done: true, timed: 0, onTime: 0 }, { slips: 2, done: true, timed: 9, onTime: 1 }]) chk(HL.pieceMessage(age, { ...HL.START_MATCH, ...m }, []));
   for (const l of [{ checked: true, checkedBy: 'ਜੀ', checkedOn: '2026-12-24' }, { checked: true, checkedBy: 'ਜੀ' }, { edited: true }, {}]) chk(SH.checkNote(l));
+});
+
+test('loading, offline and not-shown messages: Amritvela Trust, a link opened in the app, the Voice Tutor, a sung take', () => {
+  // subtitle, artist: a person's name, as it is written. headingPa and the rest: already in their own script.
+  table(AMRIT.TEXT, 'Amritvela', ['subtitle']);
+  table(AMRIT.SOUND_TEXT, 'Amritvela SoundCloud');
+  table(LOCAL_TEXT, 'Amritvela recordings', ['artist']);
+  for (const m of ['loading', 'live', 'recent', 'failed']) { const t = AMRIT.modeText(m); inBoth((l) => saidIn(l, t.heading) + saidIn(l, t.detail), 'Amritvela'); }
+  for (const x of AMRIT.OUTSIDE_LINKS) inBoth((l) => saidIn(l, x.detail).replace(/Apple Music/g, ''), 'Amritvela link');
+  const { searchApp, ...links } = LINK_TEXT; // searchApp has its own three languages
+  table(links, 'link');
+  assert.equal(Object.keys(searchApp).length, 3);
+  inBoth((l) => saidIn(l, LINK_TEXT.blocked('BBC')).replace('BBC', ''), 'link');
+  inBoth((l) => saidIn(l, VOICE.NO_HINDI_VOICE.en) + saidIn(l, VOICE.NO_HINDI_VOICE.other), 'voice');
+  const words = (...matched) => ({ lines: matched.map((ok, i) => ({ occurrence: i, matched: ok ? 2 : 1, total: 2, missed: ok ? [] : ['ਜੀ'] })), score: 50 });
+  for (const w of [words(), words(true), words(true, true), words(true, false)]) for (const f of SCORE.wordFeedback(w)) inBoth((l) => saidIn(l, f), 'sung take');
+});
+
+// Every English line a screen of H22 asks for by name has a Punjabi and Hindi line: ct('...'), say('...').
+const SCREENS = ['app/voice.tsx', 'src/voice/components.tsx', 'app/amritvela.tsx', 'app/view.tsx', 'src/links/EmbedView.tsx', 'src/links/Viewer.tsx', 'src/links/Viewer.web.tsx', 'app/kirat/index.tsx', 'app/kirat/[id].tsx', 'app/kirat/mine.tsx',
+  'app/kirat/post.tsx', 'src/kirat/Picker.tsx', 'app/affirmations/index.tsx', 'app/affirmations/list.tsx', 'app/affirmations/play.tsx', 'src/harmonium/tutor.tsx', 'src/harmonium/tutor/screens.tsx', 'src/harmonium/tutor/DrawnHarmonium.tsx',
+  'src/harmonium/coachUi.tsx', 'src/library/KirtanSing.tsx', 'src/listen/NowPlaying.tsx', 'src/listen/ContinueListening.tsx', 'src/listen/SeekBar.tsx', 'src/gurus/Timeline.tsx', 'app/kirtan-karaoke.tsx', 'app/news.tsx', 'app/news-item.tsx', 'app/news-gallery.tsx', 'app/names.tsx',
+  'src/learn/games.tsx', 'src/learn/components.tsx', 'src/learn/screens.tsx', 'src/learn/pages/progress.tsx', 'src/learn/pages/course.tsx', 'src/learn/pages/letters.tsx', 'src/learn/pages/placement.tsx', 'src/gurdwaras/PlaceCard.tsx'];
+test('no screen asks for a line that is not written', () => {
+  const missing = [];
+  for (const f of SCREENS) {
+    const src = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+    for (const m of src.matchAll(/\b(?:ct|say)\((?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/g)) {
+      const en = (m[1] ?? m[2]).replace(/\\(['"])/g, '$1');
+      if (!Object.hasOwn(CHROME_TEXT, en)) missing.push(`${f}: ${en}`);
+    }
+  }
+  assert.deepEqual(missing, []);
 });
 
 test('nothing of these stays in English', () => assert.deepEqual([...left].slice(0, 40), []));

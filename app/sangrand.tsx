@@ -77,7 +77,7 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
   const listen = useListen();
   const [failed, setFailed] = useState(false);
   const url = String(content.config.sangrand_audio_url || '');
-  const title = String(content.config.sangrand_audio_title || '') || 'Sangrand reading';
+  const title = String(content.config.sangrand_audio_title || '') || ct('Sangrand reading');
   if (!url) return null;
   if (failed) return <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 10 }]}>{ct(SANGRAND_TEXT.failed)}</Text>;
   if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><OfficialEmbed url={url} title={title} onFailed={() => setFailed(true)} /></View>;

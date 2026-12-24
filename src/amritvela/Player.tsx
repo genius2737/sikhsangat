@@ -9,9 +9,11 @@ import { isPlayerAddress, playerBaseUrl, playerHtml, readMessage, TEXT, type Liv
 
 import { radius } from '@/theme';
 import { useNoWayOut } from '@/links/noWayOut';
+import { useChrome } from '@/chrome/useChrome';
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier;
 
 export default function AmritvelaPlayer({ onReport, volume = 100, live, label }: { volume?: number; onReport: (r: LiveReport) => void; live?: string; label?: string }) {
+  const ct = useChrome();
   const noWayOut = useNoWayOut();
   const source = useMemo(() => ({ html: playerHtml(live), baseUrl: playerBaseUrl(APP_ID) }), [live]);
   const base = source.baseUrl;
@@ -49,7 +51,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100, live, label }:
         domStorageEnabled
         cacheEnabled={false}
         incognito
-        accessibilityLabel={label || `${TEXT.title}: YouTube video player`}
+        accessibilityLabel={label || ct('{title}: YouTube video player', { title: ct(TEXT.title) })}
         style={{ flex: 1, backgroundColor: '#000' }}
       />
     </View>

@@ -8,7 +8,9 @@ import { readWidgetMessage, SC_ORIGIN, SC_WAIT_MS, SOUNDCLOUD_WIDGET_URL, TEXT, 
 import { FRAME_REFERRER, FRAME_SANDBOX } from '@/links/embed';
 
 import { radius } from '@/theme';
+import { useChrome } from '@/chrome/useChrome';
 export default function SoundPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: SoundReport) => void }) {
+  const ct = useChrome();
   const ref = useRef<HTMLIFrameElement | null>(null);
   const report = useRef(onReport);
   report.current = onReport;
@@ -47,7 +49,7 @@ export default function SoundPlayer({ onReport, volume = 100 }: { volume?: numbe
         src: SOUNDCLOUD_WIDGET_URL,
         onLoad,
         onError: () => send('failed'),
-        title: `${TEXT.title}: SoundCloud player`,
+        title: ct('{title}: SoundCloud player', { title: ct(TEXT.title) }),
         allow: 'encrypted-media',
         // No allow-popups, no allow-top-navigation (owner v5, part 1.3; FRAME_SANDBOX in backend/mediaresolve.js).
         sandbox: FRAME_SANDBOX,

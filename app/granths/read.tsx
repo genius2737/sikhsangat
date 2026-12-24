@@ -23,6 +23,7 @@ import { baniTitle } from '@/paath/logic';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+import { useChrome } from '@/chrome/useChrome';
 
 type Info = { title: string; head?: string; sub: string;source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
@@ -34,6 +35,7 @@ export default function Read() {
   const t = useTheme();
   const { on } = useContent();
   const { L, lang } = useStrings();
+  const ct = useChrome();
   const regroup = useRegroup();
   const params = useLocalSearchParams<{ kind?: string; src?: string; n?: string; len?: string; focus?: string }>();
   const target = parseTarget(params);
@@ -58,7 +60,7 @@ export default function Read() {
     if (target.kind === 'page') {
       const u = await getPage(target.src, target.n);
       const pages = PAGES[target.src]!;
-      const unitLabel = (n: number) => (pages.unit === 'vaar' ? (n === 0 ? L.opening : L.vaarN(n)) : target.src === 'G' ? `Ang ${n}` : L.pageN(n));
+      const unitLabel = (n: number) => (pages.unit === 'vaar' ? (n === 0 ? L.opening : L.vaarN(n)) : target.src === 'G' ? ct('Ang {n}', { n }) : L.pageN(n));
       out = u.verses;
       next = {
         ...EMPTY, title: srcName(target.src), sub: unitLabel(target.n), source: target.src, fromCache: u.fromCache,
@@ -84,7 +86,7 @@ export default function Read() {
       out = baniText(b.items, len);
       // The header carries our clean name, the line under the Gurmukhi heading only the source: the name once each.
       const clean = baniTitle(target.n, b.translit);
-      next = { ...EMPTY, title: b.name || `Bani ${target.n}`, head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
+      next = { ...EMPTY, title: b.name || ct('Bani {n}', { n: target.n }), head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
       setLast('banis', b.name || String(target.n));
     } else {
       const u = await getKeertanShabad(target.n);

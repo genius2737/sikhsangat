@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 import { type, useTheme, radius } from '@/ui';
 import { Guru, TIMELINE, guruship, lifeYears, toFraction, labelBox, labelLayout } from './logic';
+import { useChrome } from '@/chrome/useChrome';
 
 // Thin strip under the page title: one band per guruship, 1469 to 1708. `active` highlights one Guru.
 export function TimelineStrip({ gurus, active }: { gurus: Guru[]; active?: string }) {
   const t = useTheme();
+  const ct = useChrome();
   const { fontScale } = useWindowDimensions();
   const { box, rowH } = labelBox(fontScale);
   const [width, setWidth] = useState(0);
@@ -14,8 +16,8 @@ export function TimelineStrip({ gurus, active }: { gurus: Guru[]; active?: strin
   const spots = labelLayout(centres, width, box);
   const rowCount = 1 + Math.max(0, ...spots.map((s) => s.row));
   const label = active
-    ? `Timeline ${TIMELINE.start} to ${TIMELINE.end}, showing when ${gurus.find((g) => g.id === active)?.name ?? 'this Guru'} was Guru`
-    : `Timeline of the ten Gurus from ${TIMELINE.start} to ${TIMELINE.end}`;
+    ? ct('Timeline {from} to {to}, showing when {name} was Guru', { from: TIMELINE.start, to: TIMELINE.end, name: gurus.find((g) => g.id === active)?.name ?? 'this Guru' })
+    : ct('Timeline of the ten Gurus from {from} to {to}', { from: TIMELINE.start, to: TIMELINE.end });
   return (
     <View accessible accessibilityLabel={label} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <View style={{ height: width > 0 ? rowCount * rowH : rowH }}>

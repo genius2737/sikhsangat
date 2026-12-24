@@ -63,7 +63,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
         <Pressable
           onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item))}
           accessibilityRole="button"
-          accessibilityLabel={playingNow ? `Pause ${item.title}` : from > 0 ? `Resume ${item.title} from ${clock(from)}` : `Play ${item.title}`}
+          accessibilityLabel={playingNow ? ct('Pause {title}', { title: item.title }) : from > 0 ? ct('Resume {title} from {time}', { title: item.title, time: clock(from) }) : ct('Play {title}', { title: item.title })}
           style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }, pressed && { opacity: 0.85 }]}
         >
           <Icon name={playingNow ? 'pause' : 'play'} size={22} color={t.onPrimary} />

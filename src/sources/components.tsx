@@ -139,6 +139,7 @@ export function SourceSearch() {
   const t = useTheme();
   const it = useIconText();
   const { L, lang } = useStrings();
+  const ct = useChrome();
   const [text, setText] = useState(typeof given === 'string' ? given.slice(0, 100) : '');
   useEffect(() => { if (typeof given === 'string') setText(given.slice(0, 100)); }, [given]);
   const [src, setSrc] = useState<SearchSource>('all');
@@ -218,7 +219,7 @@ export function SourceSearch() {
       </View>
       {status.kind === 'done' ? status.hits.map((h, i) => {
         const to = hitTarget(h);
-        const where = h.source === 'G' ? `Ang ${h.ang}` : typeof h.ang === 'number' && h.source && h.source !== 'N' && h.source !== 'R' ? L.pageN(h.ang) : '';
+        const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang === 'number' && h.source && h.source !== 'N' && h.source !== 'R' ? L.pageN(h.ang) : '';
         return (
           <Pressable
             key={h.id + ':' + i}

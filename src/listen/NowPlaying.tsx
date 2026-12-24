@@ -92,6 +92,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
   // The ragi / reader / artist word of the Next and Previous buttons, in the app language.
   const ragiWord = ct(ragi.word.one);
+  const nextNote = ct('Next {cap} starts that {word}’s recordings as the list; this choice then applies to them.', { cap: ct(ragi.word.cap), word: ragiWord });
   const ragiNote = (text: string, live = false, top = 6) => <Text accessibilityLiveRegion={live ? 'polite' : undefined} style={[typo('small', text), { color: t.onNavySub, marginTop: top, textAlign: 'center' }]}>{text}</Text>;
   // Shabad for kirtan, track for everything else (the same Next / Previous, named for what it skips).
   const skip = collection === 'kirtan' || collection === 'karaoke' ? { one: 'Shabad' } : { one: 'track' };
@@ -141,7 +142,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
         <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center', lineHeight: (item.artist && item.artistGurmukhi) || hasGurmukhi(item.author) ? GURMUKHI_LINE(type.small.fontSize) : type.small.lineHeight }]} numberOfLines={1}>
           {item.artist && item.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi }}>{item.artistGurmukhi}</Text> : null}
           {item.artist && item.artistGurmukhi && item.author ? ' · ' : ''}
-          {item.author ? `Bani: ${item.author}` : ''}
+          {item.author ? ct('Bani: {author}', { author: item.author }) : ''}
         </Text>
       ) : null}
 
@@ -230,7 +231,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
                 })}
               </View>
               <Text style={[typo('small', ct(END_TEXT.stop.note)), { color: t.onNavySub, marginTop: 8 }]}>{ct(queued || endMode === 'repeat' ? END_TEXT[endMode].note : END_TEXT.stop.note)}</Text>
-              {ragi.supported ? <Text style={[type.small, { color: t.onNavySub, marginTop: 4 }]}>Next {ragi.word.cap} starts that {ragi.word.one}’s recordings as the list; this choice then applies to them.</Text> : null}
+              {ragi.supported ? <Text style={[typo('small', nextNote), { color: t.onNavySub, marginTop: 4 }]}>{nextNote}</Text> : null}
             </View>
           ) : null}
 

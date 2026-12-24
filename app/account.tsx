@@ -6,7 +6,7 @@ import { Stack } from 'expo-router';
 import { tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import * as Clipboard from 'expo-clipboard';
-import { Button, Card, fonts, H, ListGroup, ListItem, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
+import { Button, Card, fonts, H, ListGroup, ListItem, MIN_TOUCH, P, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
 import { checkCode, checkPassword, checkUsername, PROVIDER_NAMES, summaryNumbers, when, type Message, type Provider, type SocialCredential } from '@/accounts/logic';
@@ -35,7 +35,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
   const [shown, setShown] = useState(false);
   return (
     <View style={{ marginBottom: 14 }}>
-      <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.ink, marginBottom: 6 }]}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TextBox
           value={value}
@@ -53,12 +53,12 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
         {secret ? (
           <Pressable onPress={() => setShown(!shown)} accessibilityRole="button" accessibilityLabel={shown ? S.hide : S.show}
             style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
-            <Text style={[type.label, { color: t.ink }]}>{shown ? S.hideShort : S.showShort}</Text>
+            <Text style={[typo('label', shown ? S.hideShort : S.showShort), { color: t.ink }]}>{shown ? S.hideShort : S.showShort}</Text>
           </Pressable>
         ) : null}
       </View>
       {help ? <P muted style={{ fontSize: 13, marginTop: 4 }}>{help}</P> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, fontSize: 14, marginTop: 4 }]}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={[typo('body', error, 14), { color: t.danger, marginTop: 4 }]}>{error}</Text> : null}
     </View>
   );
 }
@@ -78,14 +78,14 @@ function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) =
   return (
     <>
     <Card tone="sand">
-      <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.privacyTitle}</Text>
+      <Text style={[typo('label', S.privacyTitle), { color: t.ink, marginBottom: 6 }]}>{S.privacyTitle}</Text>
       {lines.map((line) => <P key={line} style={{ fontSize: 15, marginBottom: 6 }}>{`•  ${line}`}</P>)}
       <Pressable onPress={() => onAgree(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-checked={agreed} accessibilityLabel={S.agree}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}>
         <View style={{ width: 24, height: 24, borderRadius: radius.mark, borderWidth: 2, borderColor: t.ink, backgroundColor: agreed ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {agreed ? <Icon name="checkmark" size={18} color={t.onAccent} /> : null}
         </View>
-        <Text style={[type.body, { color: t.ink, flex: 1 }]}>{S.agree}</Text>
+        <Text style={[typo('body', S.agree), { color: t.ink, flex: 1 }]}>{S.agree}</Text>
       </Pressable>
     </Card>
     <PolicyLink />
@@ -161,10 +161,10 @@ function SignedIn() {
   return (
     <>
       <View style={{ marginBottom: 20 }}>
-        <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{session.via ? S.signedInWith(PROVIDER_NAMES[session.via]) : S.signedInAs(session.username)}</Text>
+        <Text accessibilityRole="header" style={[typo('heading', session.via ? S.signedInWith(PROVIDER_NAMES[session.via]) : S.signedInAs(session.username)), { color: t.ink }]}>{session.via ? S.signedInWith(PROVIDER_NAMES[session.via]) : S.signedInAs(session.username)}</Text>
         {paused ? (
           <Card tone="sand">
-            <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{on('sync_saved_simran') ? S.guestTitleMore : S.guestTitle}</Text>
+            <Text style={[typo('label', on('sync_saved_simran') ? S.guestTitleMore : S.guestTitle), { color: t.ink, marginBottom: 6 }]}>{on('sync_saved_simran') ? S.guestTitleMore : S.guestTitle}</Text>
             <P style={{ marginBottom: 10 }}>{on('sync_saved_simran') ? S.guestBodyMore : S.guestBody}</P>
             <Button title={busy === 'add' ? S.saving : S.guestAdd} disabled={!!busy || !live} onPress={() => run('add', addPhoneProgress, S.saved).then(refreshInfo)} />
           </Card>
@@ -174,13 +174,13 @@ function SignedIn() {
         {summary ? <P muted style={{ fontSize: 14 }}>{S.whatSaved(n.harmonium, n.punjabi)}</P> : null}
         {paused ? null : live ? <Button title={busy === 'save' ? S.saving : S.saveNow} icon="cloud-upload-outline" disabled={!!busy} style={{ marginTop: 12 }}
           onPress={() => run('save', saveNow, S.saved).then(refreshInfo)} accessibilityLabel={S.saveNow} /> : <P style={{ marginTop: 8 }}>{S.off}</P>}
-        {note ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}
-        {err && !deleting && !linking ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, marginTop: 8 }]}>{err}</Text> : null}
+        {note ? <Text accessibilityLiveRegion="polite" style={[typo('body', note), { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}
+        {err && !deleting && !linking ? <Text accessibilityLiveRegion="polite" style={[typo('body', err), { color: t.danger, marginTop: 8 }]}>{err}</Text> : null}
         <P muted style={{ fontSize: 13, marginTop: 10 }}>{S.autoNote}</P>
       </View>
       {addable.length || linked.length ? (
         <>
-          <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginBottom: 4 }]}>{S.methodsTitle}</Text>
+          <Text accessibilityRole="header" style={[typo('label', S.methodsTitle), { color: t.ink, marginBottom: 4 }]}>{S.methodsTitle}</Text>
           <P muted style={{ fontSize: 14, marginBottom: 8 }}>{[hasPassword ? S.methodPassword : '', ...linked.map((p) => PROVIDER_NAMES[p])].filter(Boolean).join(', ')}</P>
           {addable.length || methods.length > 1 ? <ListGroup>
             {addable.map((p) => <ListItem key={p} icon="person-add-outline" label={S.link(PROVIDER_NAMES[p])} onPress={() => { setLinking(p); setDeleting(false); setPw(''); setErr(''); }} />)}
@@ -192,10 +192,10 @@ function SignedIn() {
       ) : null}
       {linking && social.start[linking] ? (
         <Card>
-          <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.link(PROVIDER_NAMES[linking])}</Text>
+          <Text style={[typo('label', S.link(PROVIDER_NAMES[linking])), { color: t.ink, marginBottom: 6 }]}>{S.link(PROVIDER_NAMES[linking])}</Text>
           <P style={{ marginBottom: 10 }}>{S.socialNote}</P>
           {hasPassword ? <><P style={{ marginBottom: 10 }}>{S.linkAsk}</P><Field label={S.password} value={pw} onChange={setPw} secret autoComplete="password" /></> : null}
-          {err ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, marginBottom: 8 }]}>{err}</Text> : null}
+          {err ? <Text accessibilityLiveRegion="polite" style={[typo('body', err), { color: t.danger, marginBottom: 8 }]}>{err}</Text> : null}
           {linkButton(linking)}
           <Button title={S.cancel} tone="ghost" style={{ marginTop: 8 }} onPress={() => { setLinking(null); setPw(''); setErr(''); }} />
         </Card>
@@ -209,7 +209,7 @@ function SignedIn() {
       <PolicyLink />
       {deleting ? (
         <Card>
-          <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.deleteTitle}</Text>
+          <Text style={[typo('label', S.deleteTitle), { color: t.ink, marginBottom: 6 }]}>{S.deleteTitle}</Text>
           {hasPassword ? (
             <>
               <P style={{ marginBottom: 10 }}>{S.deleteAsk}</P>
@@ -219,7 +219,7 @@ function SignedIn() {
           ) : proofBy ? (
             <>
               <P style={{ marginBottom: 10 }}>{S.deleteAskSocial(PROVIDER_NAMES[proofBy])}</P>
-              {err ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, marginBottom: 8 }]}>{err}</Text> : null}
+              {err ? <Text accessibilityLiveRegion="polite" style={[typo('body', err), { color: t.danger, marginBottom: 8 }]}>{err}</Text> : null}
               <SocialButton provider={proofBy} title={S.continueWith(PROVIDER_NAMES[proofBy])} start={social.start[proofBy]!} disabled={!!busy}
                 onCredential={remove} onError={socialErr} onDone={social.refresh} />
             </>
@@ -255,7 +255,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
         <SocialButton key={p} provider={p} title={S.continueWith(PROVIDER_NAMES[p])} start={social.start[p]!} disabled={busy}
           onCredential={socialSignIn} onError={(e) => setErrs({ social: e instanceof AccountError ? errText(S, e) : S.socialFailed })} onDone={social.refresh} />
       ) : null))}
-      {errs.social ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger }]}>{errs.social}</Text> : null}
+      {errs.social ? <Text accessibilityLiveRegion="polite" style={[typo('body', errs.social), { color: t.danger }]}>{errs.social}</Text> : null}
       <P muted style={{ fontSize: 13 }}>{S.socialNote}</P>
     </View>
   ) : null;
@@ -302,7 +302,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
         <Field label={mode === 'recover' ? S.newPassword : S.password} help={mode === 'signin' ? undefined : S.passwordHelp} value={pw} onChange={setPw} error={errs.pw} secret
           autoComplete={mode === 'signin' ? 'password' : 'new-password'} />
         {mode === 'signup' ? <Field label={S.passwordAgain} value={pw2} onChange={setPw2} secret autoComplete="new-password" /> : null}
-        {errs.form ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, marginBottom: 10 }]}>{errs.form}</Text> : null}
+        {errs.form ? <Text accessibilityLiveRegion="polite" style={[typo('body', errs.form), { color: t.danger, marginBottom: 10 }]}>{errs.form}</Text> : null}
         <Button title={busy ? S.working : mode === 'signup' ? S.signUp : mode === 'recover' ? S.reset : S.signIn} disabled={busy} onPress={submit} />
       </View>
       {mode === 'signin' ? <Button title={S.forgot} tone="ghost" onPress={() => go('recover')} style={{ marginTop: 4 }} /> : null}

@@ -357,7 +357,7 @@ export default function DailyHukamnama() {
               const small = typo('small', a.translit), body = [typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace];
               return (
                 <View key={l.id} onLayout={(e) => { const { y, height } = e.nativeEvent.layout; lineBoxes.current.set(l.id, { y, h: height }); }} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
-                  accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
+                  accessibilityLabel={on ? ct('Now: {line}', { line: l.gurmukhi }) : undefined}>
                   <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>
                   {a.translit ? <Text style={[small, sized(small), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
                   {a.meaning ? <Text style={[body, sized(StyleSheet.flatten(body)), { color: t.sub, marginTop: 4 }]}>{a.meaningLang === 'en' ? a.meaning : tidyMeaning(a.meaning)}</Text> : null}

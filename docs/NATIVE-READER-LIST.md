@@ -1713,6 +1713,86 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | done | ਹੋ ਗਿਆ | हो गया |
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | All the words, in plain English | ਸਾਰੇ ਸ਼ਬਦ, ਸੌਖੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ | सभी शब्द, सरल अंग्रेज़ी में |
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | next | ਅਗਲੀ | अगली |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The trust streams every day on its YouTube channel, with Sukhmani Sahib path and live kirtan. Watch it here, with nothing to install. | ਟਰੱਸਟ ਹਰ ਰੋਜ਼ ਆਪਣੇ YouTube ਚੈਨਲ ਤੇ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੇ ਪਾਠ ਅਤੇ ਲਾਈਵ ਕੀਰਤਨ ਦਾ ਪ੍ਰਸਾਰਣ ਕਰਦਾ ਹੈ। ਇੱਥੇ ਹੀ ਵੇਖੋ, ਕੁਝ ਇੰਸਟਾਲ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ। | ट्रस्ट हर रोज़ अपने YouTube चैनल पर सुखमनी साहिब के पाठ और लाइव कीर्तन का प्रसारण करता है। यहीं देखें, कुछ इंस्टॉल करने की ज़रूरत नहीं। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watch | ਵੇਖੋ | देखें |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loads the YouTube player for the AMRITVELA TRUST LIVE channel. Nothing plays until you press play. | AMRITVELA TRUST LIVE ਚੈਨਲ ਦਾ YouTube ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | AMRITVELA TRUST LIVE चैनल का YouTube प्लेयर खोलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The player loads when you tap Watch. Nothing plays until you press play. | "ਵੇਖੋ" ਦਬਾਉਣ ਤੇ ਪਲੇਅਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | "देखें" दबाने पर प्लेयर खुलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loading the YouTube player | YouTube ਪਲੇਅਰ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | YouTube प्लेयर खुल रहा है |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Checking whether the channel is live now. | ਵੇਖ ਰਹੇ ਹਾਂ ਕਿ ਚੈਨਲ ਹੁਣ ਲਾਈਵ ਹੈ ਜਾਂ ਨਹੀਂ। | देख रहे हैं कि चैनल अभी लाइव है या नहीं। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watching live | ਲਾਈਵ ਵੇਖ ਰਹੇ ਹੋ | लाइव देख रहे हैं |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | This is the channel’s live stream right now. | ਇਹ ਚੈਨਲ ਦਾ ਇਸ ਵੇਲੇ ਦਾ ਲਾਈਵ ਪ੍ਰਸਾਰਣ ਹੈ। | यह चैनल का इस समय का लाइव प्रसारण है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watching a recent video | ਹਾਲ ਦੀ ਵੀਡੀਓ ਵੇਖ ਰਹੇ ਹੋ | हाल का वीडियो देख रहे हैं |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The channel is not live right now, so these are its latest videos. | ਚੈਨਲ ਇਸ ਵੇਲੇ ਲਾਈਵ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਉਸ ਦੀਆਂ ਸਭ ਤੋਂ ਨਵੀਆਂ ਵੀਡੀਓ ਹਨ। | चैनल इस समय लाइव नहीं है, इसलिए ये उसके सबसे नए वीडियो हैं। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The video could not be shown here | ਵੀਡੀਓ ਇੱਥੇ ਨਹੀਂ ਦਿਖਾਈ ਜਾ ਸਕੀ | वीडियो यहाँ नहीं दिखाया जा सका |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Check the connection and try again, or try "Latest videos" under More from the trust. | ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ "ਟਰੱਸਟ ਵੱਲੋਂ ਹੋਰ" ਹੇਠਾਂ "ਨਵੀਆਂ ਵੀਡੀਓ" ਵੇਖੋ। | कनेक्शन देखें और फिर कोशिश करें, या "ट्रस्ट की ओर से और" के नीचे "नए वीडियो" देखें। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Amritvela is provided by Amritvela Trust. Videos play from YouTube. We are not affiliated with them. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਵੱਲੋਂ ਹੈ। ਵੀਡੀਓ YouTube ਤੋਂ ਚੱਲਦੀਆਂ ਹਨ। ਸਾਡਾ ਉਨ੍ਹਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ। | अमृत वेला, अमृत वेला ट्रस्ट की ओर से है। वीडियो YouTube से चलते हैं। हमारा उनसे कोई संबंध नहीं है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Amritvela Trust is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस रूप में अमृत वेला ट्रस्ट चालू नहीं है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Listen: kirtan on SoundCloud | ਸੁਣੋ: SoundCloud ਉੱਤੇ ਕੀਰਤਨ | सुनें: SoundCloud पर कीर्तन |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Recordings from the trust’s own SoundCloud account, in SoundCloud’s player. The player loads when you tap Listen. Nothing plays until you press play. | ਟਰੱਸਟ ਦੇ ਆਪਣੇ SoundCloud ਖਾਤੇ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, SoundCloud ਦੇ ਪਲੇਅਰ ਵਿੱਚ। "ਸੁਣੋ" ਦਬਾਉਣ ਤੇ ਪਲੇਅਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | ट्रस्ट के अपने SoundCloud खाते की रिकॉर्डिंग, SoundCloud के प्लेयर में। "सुनें" दबाने पर प्लेयर खुलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loads SoundCloud’s player for the Amritvela Trust account. Nothing plays until you press play. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦੇ ਖਾਤੇ ਦਾ SoundCloud ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | अमृत वेला ट्रस्ट के खाते का SoundCloud प्लेयर खोलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loading the SoundCloud player | SoundCloud ਪਲੇਅਰ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | SoundCloud प्लेयर खुल रहा है |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The SoundCloud player could not be shown here | SoundCloud ਪਲੇਅਰ ਇੱਥੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ | SoundCloud प्लेयर यहाँ नहीं खुल सका |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Check the connection and try again. | ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | कनेक्शन देखें और फिर कोशिश करें। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Audio plays from SoundCloud, from the Amritvela Trust account. | ਆਵਾਜ਼ SoundCloud ਤੋਂ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦੇ ਖਾਤੇ ਤੋਂ ਚੱਲਦੀ ਹੈ। | आवाज़ SoundCloud से, अमृत वेला ट्रस्ट के खाते से चलती है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | More from the trust | ਟਰੱਸਟ ਵੱਲੋਂ ਹੋਰ | ट्रस्ट की ओर से और |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Latest videos, or Live now | ਨਵੀਆਂ ਵੀਡੀਓ, ਜਾਂ ਹੁਣ ਲਾਈਵ | नए वीडियो, या अभी लाइव |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The trust’s round-the-clock channel | ਟਰੱਸਟ ਦਾ ਦਿਨ-ਰਾਤ ਚੱਲਣ ਵਾਲਾ ਚੈਨਲ | ट्रस्ट का दिन-रात चलने वाला चैनल |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The trust’s own account | ਟਰੱਸਟ ਦਾ ਆਪਣਾ ਖਾਤਾ | ट्रस्ट का अपना खाता |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Albums, in Apple Music’s player (previews unless signed in to Apple Music) | ਐਲਬਮ, Apple Music ਦੇ ਪਲੇਅਰ ਵਿੱਚ (Apple Music ਵਿੱਚ ਸਾਈਨ-ਇਨ ਬਿਨਾਂ ਸਿਰਫ਼ ਝਲਕ) | एल्बम, Apple Music के प्लेयर में (Apple Music में साइन-इन के बिना केवल झलक) |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Plays here, in the provider's own player. | ਇੱਥੇ ਹੀ, ਸਰੋਤ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ। | यहीं, स्रोत के अपने प्लेयर में चलता है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | {title}: YouTube video player | {title}: YouTube ਵੀਡੀਓ ਪਲੇਅਰ | {title}: YouTube वीडियो प्लेयर |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | {title}: SoundCloud player | {title}: SoundCloud ਪਲੇਅਰ | {title}: SoundCloud प्लेयर |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Recordings from the Trust | ਟਰੱਸਟ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | ट्रस्ट की रिकॉर्डिंग |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Recording by Amritvela Trust. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦੀ ਰਿਕਾਰਡਿੰਗ। | अमृत वेला ट्रस्ट की रिकॉर्डिंग। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loading the recordings… | ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ… | रिकॉर्डिंग लोड हो रही हैं… |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | No recordings are available here yet. | ਇੱਥੇ ਹਾਲੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। | यहाँ अभी कोई रिकॉर्डिंग उपलब्ध नहीं है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The recordings could not be loaded. The trust's online players below still work. | ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਔਨਲਾਈਨ ਪਲੇਅਰ ਅਜੇ ਵੀ ਚੱਲਦੇ ਹਨ। | रिकॉर्डिंग लोड नहीं हो सकीं। नीचे ट्रस्ट के ऑनलाइन प्लेयर अब भी चलते हैं। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | You are offline. The trust's online players below work when you are back online. | ਤੁਸੀਂ ਔਫ਼ਲਾਈਨ ਹੋ। ਇੰਟਰਨੈੱਟ ਵਾਪਸ ਆਉਣ ਤੇ ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਔਨਲਾਈਨ ਪਲੇਅਰ ਚੱਲਣਗੇ। | आप ऑफ़लाइन हैं। इंटरनेट वापस आने पर नीचे ट्रस्ट के ऑनलाइन प्लेयर चलेंगे। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Search recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਖੋਜੋ | रिकॉर्डिंग खोजें |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | No recording matches. | ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ। | कोई रिकॉर्डिंग मेल नहीं खाती। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | This recording could not be played here. Use the trust's online player below. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕੀ। ਹੇਠਾਂ ਟਰੱਸਟ ਦਾ ਔਨਲਾਈਨ ਪਲੇਅਰ ਵਰਤੋ। | यह रिकॉर्डिंग यहाँ नहीं चल सकी। नीचे ट्रस्ट का ऑनलाइन प्लेयर इस्तेमाल करें। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | This page tried to open something that is not a web page. It was not opened. | ਇਸ ਪੰਨੇ ਨੇ ਕੁਝ ਅਜਿਹਾ ਖੋਲ੍ਹਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ ਜੋ ਵੈੱਬ ਪੰਨਾ ਨਹੀਂ ਹੈ। ਇਹ ਖੋਲ੍ਹਿਆ ਨਹੀਂ ਗਿਆ। | इस पन्ने ने कुछ ऐसा खोलने की कोशिश की जो वेब पन्ना नहीं है। उसे खोला नहीं गया। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | This link would open {app}. Sangat Saathi does not open other apps, so it was not opened. | ਇਹ ਲਿੰਕ {app} ਖੋਲ੍ਹਦਾ। ਸੰਗਤ ਸਾਥੀ ਹੋਰ ਐਪ ਨਹੀਂ ਖੋਲ੍ਹਦਾ, ਇਸ ਲਈ ਇਹ ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਗਿਆ। | यह लिंक {app} खोलता। संगत साथी दूसरे ऐप नहीं खोलता, इसलिए इसे नहीं खोला गया। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | Checking whether {site} can be shown here… | ਵੇਖ ਰਹੇ ਹਾਂ ਕਿ {site} ਇੱਥੇ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ ਹੈ ਜਾਂ ਨਹੀਂ… | देख रहे हैं कि {site} यहाँ दिखाया जा सकता है या नहीं… |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | This page cannot be shown inside the app here | ਇਹ ਪੰਨਾ ਇੱਥੇ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ | यह पन्ना यहाँ ऐप के अंदर नहीं दिखाया जा सकता |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site} does not allow its pages to be shown inside other apps on the web. We respect that, so the page is not copied or shown here. | {site} ਵੈੱਬ ਉੱਤੇ ਆਪਣੇ ਪੰਨੇ ਹੋਰ ਐਪਾਂ ਦੇ ਅੰਦਰ ਦਿਖਾਉਣ ਦੀ ਆਗਿਆ ਨਹੀਂ ਦਿੰਦਾ। ਅਸੀਂ ਇਸ ਦਾ ਸਤਿਕਾਰ ਕਰਦੇ ਹਾਂ, ਇਸ ਲਈ ਪੰਨਾ ਇੱਥੇ ਨਾ ਕਾਪੀ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਨਾ ਦਿਖਾਇਆ ਗਿਆ ਹੈ। | {site} वेब पर अपने पन्ने दूसरे ऐप के अंदर दिखाने की अनुमति नहीं देता। हम इसका सम्मान करते हैं, इसलिए पन्ना यहाँ न कॉपी किया गया है और न दिखाया गया है। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site} could not be checked just now, so the page is not shown inside the app. | {site} ਦੀ ਇਸ ਵੇਲੇ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ, ਇਸ ਲਈ ਪੰਨਾ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ। | {site} की अभी जाँच नहीं हो सकी, इसलिए पन्ना ऐप के अंदर नहीं दिखाया गया। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | On the Sangat Saathi phone app this page opens inside the app. | ਸੰਗਤ ਸਾਥੀ ਦੀ ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ ਇਹ ਪੰਨਾ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। | संगत साथी के फ़ोन वाले ऐप में यह पन्ना ऐप के अंदर खुलता है। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | On the website, Sangat Saathi shows official players and the pages of sites that allow it, never another site’s page without that, so {site}’s page is not shown or copied here. | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਸੰਗਤ ਸਾਥੀ ਸਿਰਫ਼ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਅਤੇ ਉਨ੍ਹਾਂ ਸਾਈਟਾਂ ਦੇ ਪੰਨੇ ਦਿਖਾਉਂਦਾ ਹੈ ਜੋ ਇਸ ਦੀ ਆਗਿਆ ਦਿੰਦੀਆਂ ਹਨ, ਇਸ ਲਈ {site} ਦਾ ਪੰਨਾ ਇੱਥੇ ਨਾ ਦਿਖਾਇਆ ਗਿਆ ਹੈ ਅਤੇ ਨਾ ਕਾਪੀ ਕੀਤਾ ਗਿਆ ਹੈ। | वेबसाइट पर संगत साथी केवल आधिकारिक प्लेयर और उन साइटों के पन्ने दिखाता है जो इसकी अनुमति देती हैं, इसलिए {site} का पन्ना यहाँ न दिखाया गया है और न कॉपी किया गया है। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site}’s page cannot be shown inside the app here, so this is the headline as the paper gave it. Sangat Saathi does not copy the story. | {site} ਦਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ, ਇਸ ਲਈ ਇਹ ਅਖ਼ਬਾਰ ਦੀ ਦਿੱਤੀ ਸੁਰਖੀ ਹੈ। ਸੰਗਤ ਸਾਥੀ ਖ਼ਬਰ ਕਾਪੀ ਨਹੀਂ ਕਰਦਾ। | {site} का पन्ना यहाँ ऐप के अंदर नहीं दिखाया जा सकता, इसलिए यह अख़बार की दी हुई सुर्खी है। संगत साथी ख़बर कॉपी नहीं करता। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | This link would open another app. Sangat Saathi does not open other apps. | ਇਹ ਲਿੰਕ ਕੋਈ ਹੋਰ ਐਪ ਖੋਲ੍ਹਦਾ। ਸੰਗਤ ਸਾਥੀ ਹੋਰ ਐਪ ਨਹੀਂ ਖੋਲ੍ਹਦਾ। | यह लिंक कोई दूसरा ऐप खोलता। संगत साथी दूसरे ऐप नहीं खोलता। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | The page did not load. Check the connection and try again. | ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | पन्ना नहीं खुला। कनेक्शन देखें और फिर कोशिश करें। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site}'s own player, inside Sangat Saathi. Nothing plays until you press play. | {site} ਦਾ ਆਪਣਾ ਪਲੇਅਰ, ਸੰਗਤ ਸਾਥੀ ਦੇ ਅੰਦਰ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | {site} का अपना प्लेयर, संगत साथी के अंदर। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site}'s own map, inside Sangat Saathi. | {site} ਦਾ ਆਪਣਾ ਨਕਸ਼ਾ, ਸੰਗਤ ਸਾਥੀ ਦੇ ਅੰਦਰ। | {site} का अपना नक़्शा, संगत साथी के अंदर। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site}'s map did not load here. Check the connection and try again. | {site} ਦਾ ਨਕਸ਼ਾ ਇੱਥੇ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | {site} का नक़्शा यहाँ नहीं खुला। कनेक्शन देखें और फिर कोशिश करें। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site}'s player did not load here. Check the connection and try again. | {site} ਦਾ ਪਲੇਅਰ ਇੱਥੇ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | {site} का प्लेयर यहाँ नहीं खुला। कनेक्शन देखें और फिर कोशिश करें। |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | Live now | ਹੁਣ ਲਾਈਵ | अभी लाइव |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | Latest videos | ਨਵੀਆਂ ਵੀਡੀਓ | नए वीडियो |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | Show {what} | {what} ਦਿਖਾਓ | {what} दिखाएँ |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | the first player | ਪਹਿਲਾ ਪਲੇਅਰ | पहला प्लेयर |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site} map: {title} | {site} ਨਕਸ਼ਾ: {title} | {site} नक़्शा: {title} |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site} player: {title} | {site} ਪਲੇਅਰ: {title} | {site} प्लेयर: {title} |
+| src/links/logic.ts (a link opened inside the app: loading, not shown, offline) (NEW DRAFT) | {site}: page | {site}: ਪੰਨਾ | {site}: पन्ना |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Resume {title} from {time} | {title} {time} ਤੋਂ ਅੱਗੇ ਚਲਾਓ | {title} {time} से आगे चलाएँ |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | {time} of {total} | {total} ਵਿੱਚੋਂ {time} | {total} में से {time} |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Next {cap} starts that {word}’s recordings as the list; this choice then applies to them. | "ਅਗਲਾ {cap}" ਉਸ {word} ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ; ਫਿਰ ਇਹ ਚੋਣ ਉਨ੍ਹਾਂ ਤੇ ਲਾਗੂ ਹੁੰਦੀ ਹੈ। | "अगला {cap}" उस {word} की रिकॉर्डिंग की सूची शुरू करता है; फिर यह चुनाव उन पर लागू होता है। |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Sing {title}, {ragi} | {title}, {ragi} ਗਾਓ | {title}, {ragi} गाएँ |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Music only ready | ਸਿਰਫ਼ ਸੰਗੀਤ ਤਿਆਰ | केवल संगीत तैयार |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Now: {line} | ਹੁਣ: {line} | अभी: {line} |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Bani {n} | ਬਾਣੀ {n} | बाणी {n} |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Sangrand reading | ਸੰਗਰਾਂਦ ਦਾ ਪਾਠ | संगरांद का पाठ |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | {name} section, {n} | {name} ਭਾਗ, {n} | {name} भाग, {n} |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Keypad language | ਕੀ-ਪੈਡ ਦੀ ਭਾਸ਼ਾ | कीपैड की भाषा |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Gurmukhi letters | ਗੁਰਮੁਖੀ ਅੱਖਰ | गुरमुखी अक्षर |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Hindi letters | ਹਿੰਦੀ ਅੱਖਰ | हिंदी अक्षर |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ | अंग्रेज़ी अक्षर |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Timeline {from} to {to}, showing when {name} was Guru | {from} ਤੋਂ {to} ਤੱਕ ਦੀ ਸਮਾਂ-ਰੇਖਾ, {name} ਦਾ ਗੁਰਿਆਈ ਸਮਾਂ | {from} से {to} तक की समय-रेखा, {name} का गुरिआई समय |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Timeline of the ten Gurus from {from} to {to} | {from} ਤੋਂ {to} ਤੱਕ ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀ ਸਮਾਂ-ਰੇਖਾ | {from} से {to} तक दस गुरु साहिबान की समय-रेखा |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Auto-scroll | ਆਪੇ ਸਕਰੋਲ | अपने आप स्क्रोल |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Stop scroll | ਸਕਰੋਲ ਰੋਕੋ | स्क्रोल रोकें |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Text | ਲਿਖਤ | पाठ |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Reading options | ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ | पढ़ने के विकल्प |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Playing now | ਹੁਣ ਚੱਲ ਰਿਹਾ | अभी चल रहा |
 
 ## Listening screens: drafts for a native reader (517)
 
@@ -2821,7 +2901,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:503 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:511 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (164)
+## B. English written straight into a screen, with no Punjabi or Hindi (158)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -2839,7 +2919,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | Where | Kind | English |
 |---|---|---|
 | app/bani/[id].tsx:26 | text | Promise |
-| app/granths/banis.tsx:62 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
+| app/granths/banis.tsx:64 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
 | app/hukamnama.tsx:26 | title | Hukamnama |
 | app/pothi/gutka.tsx:47 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:48 | label | ${S.moveDown}: ${l.name} |
@@ -2862,7 +2942,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:76 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/sources/components.tsx:75 | text | Promise |
-| src/sources/components.tsx:203 | accessibilityLabel | Clear |
+| src/sources/components.tsx:204 | accessibilityLabel | Clear |
 | src/vyakhya/Panel.tsx:162 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
 | src/vyakhya/Panel.tsx:212 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
@@ -2913,15 +2993,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/components.tsx:109 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/library/ReaderAudio.tsx:221 | label | ${artistName(x.artist)} · ${x.title} |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:115 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:255 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:312 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/NowPlaying.tsx:116 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:256 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:313 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (90)
+### Other screens (84)
 
 | Where | Kind | English |
 |---|---|---|
@@ -2940,9 +3020,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/play.tsx:143 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:231 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
 | app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
-| app/amritvela.tsx:85 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
-| app/amritvela.tsx:114 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
-| app/amritvela.tsx:133 | title | More from the trust |
+| app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
+| app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:118 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:92 | title | Calendar |
 | app/favorites.tsx:45 | label | Nitnem |
@@ -2982,8 +3061,6 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/affirmations/components.tsx:92 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
 | src/affirmations/components.tsx:93 | label | ${S.volumeDown}: ${label} |
 | src/affirmations/components.tsx:95 | label | ${S.volumeUp}: ${label} |
-| src/amritvela/SoundPlayer.tsx:49 | accessibilityLabel | ${TEXT.title}: SoundCloud player |
-| src/amritvela/SoundPlayer.web.tsx:50 | title | ${TEXT.title}: SoundCloud player |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:50 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
@@ -2995,12 +3072,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:177 | text | OpenStreetMap contributors |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
-| src/keyboard/LangSwitcher.tsx:17 | accessibilityLabel | Keypad language |
 | src/kirat/Picker.tsx:55 | accessibilityLabel | ${label}: ${value \|\| empty} |
 | src/kirat/Picker.tsx:109 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
-| src/links/EmbedView.tsx:27 | accessibilityLabel | Show ${useAlt ? 'the first player' : e.alt.label} |
-| src/links/Viewer.tsx:108 | accessibilityLabel | ${source}: page |
-| src/links/Viewer.web.tsx:81 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
+| src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/names/NameRow.tsx:38 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
 | src/nitnem/PolishRows.tsx:32 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |

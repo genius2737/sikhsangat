@@ -134,7 +134,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                     if (t.kind === 'embed') { openLink(t.audio, { title: t.title, source: site }); return; }
                     if (open) { setVideo(null); return; }
                     pause(); setVideo(t.audio);
-                  }} accessibilityRole="button" accessibilityLabel={open ? `${words('close', lang)}: ${t.title}` : `Play ${t.title}`}
+                  }} accessibilityRole="button" accessibilityLabel={open ? `${words('close', lang)}: ${t.title}` : ct('Play {title}', { title: t.title })}
                     style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                     <View style={{ flex: 1 }}>
                       <Text style={[typo('label', t.title), { color: th.ink, fontSize: 16 }]}>{t.title}</Text>

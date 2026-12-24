@@ -10,10 +10,12 @@ import { youtubeListenMessage, youtubeVolumeMessage } from '@/radio/logic';
 
 import { radius } from '@/theme';
 import { useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 export const EMBED_HEIGHT = 170;
 const LOAD_MS = 20000;
 
 export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label, youtubeVolume }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number }) {
+  const ct = useChrome();
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
   const th = useTheme(); // the frame behind the player while it loads: the card colour, so dark mode has no white flash
   const loaded = useRef(false);
@@ -38,7 +40,7 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
     <View style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: th.card }}>
       {React.createElement('iframe', {
         src: url,
-        title: label || `${title}: official player`,
+        title: label || ct('{title}: official player', { title }),
         ref: frame,
         onLoad: () => { loaded.current = true; sendVolume(); setTimeout(sendVolume, 1500); },
         referrerPolicy: FRAME_REFERRER,
