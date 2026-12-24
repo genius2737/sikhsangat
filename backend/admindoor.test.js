@@ -58,6 +58,14 @@ test('server: another website gets no answer it can read, the owner gets in whil
     r = await ask('OPTIONS', '/api/admin/config', { headers: evil }); assert.equal(r.s, 403); assert.equal(r.h['access-control-allow-origin'], undefined);
     r = await ask('OPTIONS', '/api/admin/config', { headers: listed }); assert.equal(r.s, 204); assert.equal(r.h['access-control-allow-origin'], 'https://app.example.org');
     r = await ask('GET', '/api/admin/config', { headers: { ...A, ...listed } }); assert.equal(r.s, 200); assert.equal(r.h['access-control-allow-origin'], 'https://app.example.org');
+    // The same address written another way: the server reads each of these as /api/admin/login.
+    for (const p of ['//x/api/admin/login', '/api\\admin/login', '//x//api/admin/login']) { r = await ask('POST', p, { headers: evil, body: { password: 'door-test-password' } }); assert.equal(r.s, 403, p); assert.ok(!r.j.token, p); assert.equal(r.h['access-control-allow-origin'], undefined, p); }
+    // My private library in an app website named above: its <audio> player sends no Origin, only the sign-in in the address.
+    const song = '/api/admin/local-library/audio/0123456789abcdef', player = { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Dest': 'audio' };
+    r = await ask('GET', `${song}?t=${token}`, { headers: player }); assert.equal(r.s, 404, 'past the door (the library is switched off here)'); assert.equal((await ask('GET', `${song}?t=wrong`, { headers: player })).s, 401); assert.equal((await ask('GET', song, { headers: player })).s, 403); assert.equal((await ask('GET', `${song}?t=${token}`, { headers: evil })).s, 403); assert.equal((await ask('GET', `/api/admin/local-library?t=${token}`, { headers: player })).s, 403);
+    // A dashboard page from before this version, on plain http (no Sec-Fetch-Site there), does not write every setting back.
+    r = await ask('GET', '/api/admin/config', { headers: A }); const lan = { ...A, Host: '192.168.1.9:4000', Origin: 'http://192.168.1.9:4000' };
+    assert.equal((await ask('PUT', '/api/admin/config', { headers: lan, body: r.j })).s, 409); assert.equal((await ask('PUT', '/api/admin/config', { headers: A, body: r.j })).s, 200, 'a script still can');
     r = await ask('GET', '/api/content', { headers: evil }); assert.equal(r.s, 200); assert.equal(r.h['access-control-allow-origin'], '*', 'what the app shows stays open to all');
     // A stranger at the same address as the owner locks only the stranger's own door.
     for (let i = 0; i < 10; i++) assert.equal((await login('wrong' + i, own)).s, 401);

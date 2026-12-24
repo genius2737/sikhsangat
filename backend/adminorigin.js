@@ -19,6 +19,17 @@ function parseOrigins(text, warn = () => {}) {
   return out;
 }
 
+// Is this address one of the dashboard's? Read the way the server reads it: "//x/api/admin/login" and "/api\\admin" are too.
+function isAdmin(address) {
+  try { const p = new URL(String(address), 'http://x').pathname.split('/').filter(Boolean); return p[0] === 'api' && p[1] === 'admin'; } catch { return false; }
+}
+// A recording of My private library, asked for by an <audio> player with the sign-in in the address. Such a player names no
+// Origin, so an app website named in ADMIN_ORIGINS could list the recordings and never play one. Another website has no
+// sign-in to put there, and cannot read the answer.
+function isPlayer(req) {
+  return (req.method === 'GET' || req.method === 'HEAD') && !req.headers.origin && /^\/api\/admin\/local-library\/audio\/[0-9a-f]{16}\?t=[^&]+$/.test(String(req.url));
+}
+
 // { ok, cors }: cors is the origin to name in Access-Control-Allow-Origin, '' for none.
 function judge(headers, listed = new Set()) {
   const origin = String(headers.origin || ''), site = String(headers['sec-fetch-site'] || '').toLowerCase();
@@ -47,4 +58,4 @@ function guardAnswer(res, cors) {
 }
 const REFUSED = 'This page may not use the dashboard: it is on another address than this server. Open the dashboard at this server\'s own address, or name the page\'s address in ADMIN_ORIGINS (docs/DEPLOY.md, section 4).';
 
-module.exports = { parseOrigins, judge, guardAnswer, REFUSED };
+module.exports = { parseOrigins, isAdmin, isPlayer, judge, guardAnswer, REFUSED };

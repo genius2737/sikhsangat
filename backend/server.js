@@ -2090,8 +2090,9 @@ async function adminRoute(req, res, parts, url, by) {
             return send(res, 200, saveConfig({ ...now, ...b.changes }));
           }
           // The whole list at once is for scripts. From a web page it can only be a dashboard opened before this version,
-          // and what it shows may be hours old.
-          if (req.headers['sec-fetch-site']) return send(res, 409, { error: 'This page is older than the server, so nothing was saved. Load the page again, then make the change.' });
+          // and what it shows may be hours old. (On a plain http address, like the computer's on the home Wi-Fi, a browser
+          // sends Origin and no Sec-Fetch-Site.)
+          if (req.headers['sec-fetch-site'] || req.headers.origin) return send(res, 409, { error: 'This page is older than the server, so nothing was saved. Load the page again, then make the change.' });
           return send(res, 200, saveConfig(b));
         }
         return send(res, 200, loadConfig(), { 'Cache-Control': 'no-store' });
@@ -2120,10 +2121,10 @@ async function adminRoute(req, res, parts, url, by) {
 
 const server = http.createServer(guard.listener(async (req, res) => {
   try {
-    if (/^\/+api\/+admin(\/|$|\?)/i.test(String(req.url))) {
+    if (adminOrigin.isAdmin(req.url)) {
       const page = adminOrigin.judge(req.headers, ADMIN_ORIGINS);
       adminOrigin.guardAnswer(res, page.cors);
-      if (!page.ok) return send(res, 403, { error: adminOrigin.REFUSED }, { 'Cache-Control': 'no-store' });
+      if (!page.ok && !adminOrigin.isPlayer(req)) return send(res, 403, { error: adminOrigin.REFUSED }, { 'Cache-Control': 'no-store' });
     }
     if (req.method === 'OPTIONS') return send(res, 204, {});
     // "." and ".." in an address (also written %2e) would be folded away by the URL parser, so /api/admin/%2e%2e/x
