@@ -3093,7 +3093,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:45 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:47 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:206 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
+| app/affirmations/voice.tsx:46 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:48 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:185 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 
