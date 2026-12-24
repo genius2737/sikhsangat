@@ -75,7 +75,7 @@ test('failing politely: a file that will not play says so and the same button tr
   const bar = read('../library/ReaderAudio.tsx');
   assert.match(bar, /const failed = mine && phase === 'error'/);
   assert.match(bar, /"Couldn't play\. Tap to try again\."/);
-  assert.match(bar, /accessibilityLabel=\{failed \? `Try playing \$\{name\} again`/);
+  assert.match(bar, /accessibilityLabel=\{ct\(failed \? 'Try playing \{name\} again' : on \? 'Pause \{name\}' : 'Play \{name\}', \{ name \}\)\}/);
   assert.match(bar, /name=\{failed \? 'refresh'/);
   const player = read('../listen/PlayerProvider.tsx');
   assert.match(player, /if \(phase === 'error'\) return start\(it\);/, 'a tap after an error starts the file again');

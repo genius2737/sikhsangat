@@ -93,7 +93,7 @@ await test('(a) word and line timing for a known track without any is a 200 "non
 await test('(c) a failed station shows the plain message and a Try again button', () => {
   const np = read('src/listen/NowPlaying.tsx');
   assert.match(np, /station \? \(retrying \? PLAY_TEXT\.retrying : PLAY_TEXT\.failed\)/);
-  assert.match(np, /phase === 'error' \|\| stalled \? <Button title="Try again"/);
+  assert.match(np, /phase === 'error' \|\| stalled \? <Button title=\{ct\('Try again'\)\} [^\n]*onPress=\{retry\}/);
 });
 
 console.log(`audit83: ${n} checks`);
