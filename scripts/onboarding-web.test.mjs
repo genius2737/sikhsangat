@@ -148,7 +148,7 @@ async function reminderStep(width, scheme, answer) {
     await sw.click(); await settle(page, 700);
     check(await page.evaluate(() => window.__asked) === 1 && (await live()).includes('Reminder set for 04:00, 07:00'), `${tag}: on again is set without asking twice`);
     await btn(page, 'Skip').click(); await page.waitForURL(/\/welcome/, { timeout: 10000 });
-    await page.goto(origin + '/settings', { waitUntil: 'load' }); await settle(page, 1500);
+    await page.goto(origin + '/settings?page=reminders', { waitUntil: 'load' }); await settle(page, 1500);
     const amrit = page.getByRole('switch', { name: 'Remind me at 04:00' }), nitnem = page.getByRole('switch', { name: 'Remind me at 07:00' });
     check(await amrit.getAttribute('aria-checked') === 'true' && await nitnem.getAttribute('aria-checked') === 'true', `${tag}: Settings shows both reminders on`);
     await amrit.scrollIntoViewIfNeeded(); await shot(page, `${width}-${scheme}-settings`);
@@ -241,7 +241,7 @@ try {
     check(path(page) === '/', `after a reload the tour is not shown again (at ${path(page)})`);
 
     // Repeat from Settings.
-    await page.goto(origin + '/settings', { waitUntil: 'load' }); await settle(page, 1200);
+    await page.goto(origin + '/settings?page=language', { waitUntil: 'load' }); await settle(page, 1200);
     await page.getByText('Repeat the welcome tour').first().click();
     await page.waitForURL(/\/onboarding/, { timeout: 10000 });
     check(await page.getByText('Step 1 of 9').isVisible(), 'Repeat the welcome tour opens the tour again');
@@ -269,7 +269,7 @@ try {
     const { ctx, page, errors } = await open(browser, { on: false, width: 390 });
     await page.goto(origin + '/', { waitUntil: 'load' }); await settle(page, 2500);
     check(path(page) === '/', 'off: Home opens straight away, no tour');
-    await page.goto(origin + '/settings', { waitUntil: 'load' }); await settle(page, 1200);
+    await page.goto(origin + '/settings?page=language', { waitUntil: 'load' }); await settle(page, 1200);
     check(await page.getByText('Repeat the welcome tour').count() === 0, 'off: no Repeat the welcome tour row');
     await page.goto(origin + '/onboarding', { waitUntil: 'load' }); await settle(page, 2000);
     check(path(page) === '/', 'off: the tour address sends back to Home');

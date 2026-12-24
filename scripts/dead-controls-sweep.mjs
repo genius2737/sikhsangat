@@ -29,7 +29,7 @@ const PASSWORD = 'sweep-' + Math.random().toString(36).slice(2);
 const json = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 const first = (f) => { const v = json(`src/data/seed/${f}.json`); return (Array.isArray(v) ? v : v[f])[0]?.id; };
 const ROUTES = [
-  '/', '/listen', '/more', '/nitnem', '/simran', '/search', '/search?q=amritvela', '/settings', '/onboarding', ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `/onboarding#step${n}`), '/welcome',
+  '/', '/listen', '/more', '/nitnem', '/simran', '/search', '/search?q=amritvela', '/settings', ...['display', 'reading', 'language', 'reminders', 'about'].map((p) => `/settings?page=${p}`), '/onboarding', ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `/onboarding#step${n}`), '/welcome',
   '/about-sikhism', '/account', '/affirmations', '/affirmations/background', '/affirmations/list', '/affirmations/lists',
   '/affirmations/play', '/affirmations/settings', '/amritvela', '/ask', '/bani/2', '/calendar', '/credits', '/daily-hukamnama',
   '/dhadi', '/familytree', '/familytree/edit', '/familytree/person', '/familytree/tree', '/favorites', '/feedback',

@@ -570,7 +570,7 @@ async function main() {
     });
 
     await check('Settings: dark mode is kept after a reload', async () => {
-      await go('/settings');
+      await go('/settings?page=display');
       // The screen's own background (the largest element's colour), before and after.
       const bg = () => page.evaluate(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e).backgroundColor; return c && c !== 'rgba(0, 0, 0, 0)'; }); const big = all.sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]; return big ? getComputedStyle(big).backgroundColor : ''; });
       const bg0 = await bg();
@@ -596,7 +596,7 @@ async function main() {
       await go('/sggs?ang=9');
       await dismissRespect();
       await text(/ANG 9 OF 1430/i).waitFor({ timeout: 20000 });
-      await go('/settings');
+      await go('/settings?page=reading');
       const seen = [];
       const onDialog = (d) => { seen.push(`${d.type()}: ${d.message().split('\n')[0]}`); d.accept(); };
       page.on('dialog', onDialog);
@@ -657,14 +657,14 @@ async function main() {
       await go('/bani/2?title=Japji%20Sahib');
       for (const name of ['Auto-scroll', 'Reading options', 'Save']) assert(await page.getByRole('button', { name: new RegExp(name) }).count(), `reader bar has no ${name}`);
       assert(!/ਸਕ੍ਰੋਲ|ਲਿਖਤ|ਪਾਠ ਸੁਣੋ/.test(await body()), 'Punjabi interface words in an English reader');
-      await go('/settings');
+      await go('/settings?page=language');
       await page.getByRole('button', { name: 'ਪੰਜਾਬੀ', exact: true }).first().click();
       await go('/');
       await text('ਸੇਵਾ').waitFor({ timeout: 10000 });
       await go('/bani/2?title=Japji%20Sahib');
       await text('ਸਕ੍ਰੋਲ').waitFor({ timeout: 20000 });
       assert(!/Auto-scroll|Vyakhya/.test(await body()), 'English interface words in a Punjabi reader');
-      await go('/settings');
+      await go('/settings?page=language');
       await page.getByRole('button', { name: 'English', exact: true }).first().click();
     });
 

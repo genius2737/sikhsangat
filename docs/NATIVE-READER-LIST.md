@@ -677,6 +677,18 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/Reader.tsx (every bani, Hukamnama and shabad: labels beside the text, never the text), app/hukamnama.tsx, src/pageaudio/Recordings.tsx (NEW DRAFT) | Saved Hukamnama: BaniDB’s text for the date you saved. | ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ: ਤੁਹਾਡੀ ਸੰਭਾਲੀ ਤਾਰੀਖ਼ ਲਈ BaniDB ਦਾ ਪਾਠ। | सहेजा हुआ हुकमनामा: आपकी सहेजी तारीख़ के लिए BaniDB का पाठ। |
 | src/Reader.tsx (every bani, Hukamnama and shabad: labels beside the text, never the text), app/hukamnama.tsx, src/pageaudio/Recordings.tsx (NEW DRAFT) | Search this page | ਇਸ ਪੰਨੇ ਵਿੱਚ ਖੋਜੋ | इस पन्ने में खोजें |
 | app/my-gurdwaras.tsx (My Gurdwaras) (NEW DRAFT) | Find a Gurdwara | ਗੁਰਦੁਆਰਾ ਲੱਭੋ | गुरुद्वारा खोजें |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Text size and appearance | ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ | अक्षरों का आकार और रूप-रंग |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Bigger words, bigger Gurbani, dark mode | ਵੱਡੇ ਅੱਖਰ, ਵੱਡੀ ਗੁਰਬਾਣੀ, ਗੂੜ੍ਹਾ ਮੋਡ | बड़े अक्षर, बड़ी गुरबाणी, गहरा मोड |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Reading and Simran | ਪੜ੍ਹਨਾ ਅਤੇ ਸਿਮਰਨ | पढ़ना और सिमरन |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Meanings under the Gurbani, Larivaar, Simran goal | ਗੁਰਬਾਣੀ ਹੇਠ ਅਰਥ, ਲੜੀਵਾਰ, ਸਿਮਰਨ ਦਾ ਟੀਚਾ | गुरबाणी के नीचे अर्थ, लड़ीवार, सिमरन का लक्ष्य |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Language and typing | ਭਾਸ਼ਾ ਅਤੇ ਟਾਈਪ ਕਰਨਾ | भाषा और टाइप करना |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | The words of the app, and its keyboard | ਐਪ ਦੇ ਸ਼ਬਦ, ਅਤੇ ਇਸ ਦਾ ਕੀਬੋਰਡ | ऐप के शब्द, और उसका कीबोर्ड |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Reminders and alarm | ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ | रिमाइंडर और अलार्म |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Hukamnama, Amrit Vela, Nitnem | ਹੁਕਮਨਾਮਾ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਨਿਤਨੇਮ | हुकमनामा, अमृत वेला, नितनेम |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | About the app | ਐਪ ਬਾਰੇ | ऐप के बारे में |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Privacy, credits, new content | ਪਰਦੇਦਾਰੀ, ਧੰਨਵਾਦ ਸੂਚੀ, ਨਵੀਂ ਸਮੱਗਰੀ | गोपनीयता, आभार, नई सामग्री |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Check for new content | ਨਵੀਂ ਸਮੱਗਰੀ ਦੇਖੋ | नई सामग्री देखें |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Updated just now | ਹੁਣੇ ਤਾਜ਼ਾ ਕੀਤਾ | अभी ताज़ा किया |
 
 ## Listening screens: drafts for a native reader (507)
 
@@ -1809,8 +1821,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/sggs/ShabadSearch.tsx:76 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/sources/components.tsx:75 | text | Promise |
 | src/sources/components.tsx:203 | accessibilityLabel | Clear |
-| src/vyakhya/Panel.tsx:157 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
-| src/vyakhya/Panel.tsx:205 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
+| src/vyakhya/Panel.tsx:159 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
+| src/vyakhya/Panel.tsx:207 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
 ### Learn Gurmukhi / Punjabi (39)
 
@@ -1900,7 +1912,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:227 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/library/components.tsx:106 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/library/ReaderAudio.tsx:192 | label | ${artistName(x.artist)} · ${x.title} |
 | src/listen/EmbedCard.tsx:55 | title | Try again |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
@@ -1909,7 +1921,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:47 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
+| src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 | src/sehajpaath/components.tsx:72 | accessibilityLabel | ${label}, ${TITLE}. ${ct(open ? 'Hide' : 'Show')} |
 
 ### Other screens (103)
@@ -1948,8 +1960,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/favorites.tsx:52 | label | Other |
 | app/gurdwaras.tsx:21 | title | Gurdwaras |
 | app/gurdwaras.tsx:95 | label | your location |
-| app/guru/[id].tsx:64 | title | The Gurus |
-| app/guru/[id].tsx:143 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/guru/[id].tsx:66 | title | The Gurus |
+| app/guru/[id].tsx:146 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:22 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
 | app/history.tsx:20 | label | Sikh personalities and martyrs |
@@ -1961,22 +1973,22 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/kirat/[id].tsx:46 | title | Kirat |
 | app/kirat/[id].tsx:52 | action | Back to Kirat |
 | app/kirat/[id].tsx:133 | title | Cancel |
-| app/kirat/index.tsx:93 | title | Kirat |
+| app/kirat/index.tsx:98 | title | Kirat |
 | app/names.tsx:30 | title | Baby names |
 | app/news-gallery.tsx:34 | body | Loading… |
 | app/news-item.tsx:38 | body | Loading… |
 | app/news-item.tsx:44 | title | Open the link (shown here) |
-| app/news.tsx:172 | placeholder | Search headlines |
-| app/news.tsx:173 | placeholder | Search headlines |
-| app/news.tsx:182 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
-| app/sakhi/[id].tsx:59 | title | Sakhi |
-| app/sakhis.tsx:27 | title | Sakhis |
-| app/sakhis.tsx:90 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body, ct)} |
+| app/news.tsx:174 | placeholder | Search headlines |
+| app/news.tsx:175 | placeholder | Search headlines |
+| app/news.tsx:184 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
+| app/sakhi/[id].tsx:61 | title | Sakhi |
+| app/sakhis.tsx:28 | title | Sakhis |
+| app/sakhis.tsx:92 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body, ct)} |
 | app/search.tsx:137 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
 | app/search.tsx:184 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:237 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:259 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:279 | text | Promise |
+| app/settings.tsx:278 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:27 | title | Sikh terms |
 | app/terms.tsx:35 | label | ${x.term}: ${termMeaning(x, lang)} |
@@ -1994,20 +2006,20 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/calendar/RemindersPanel.tsx:123 | accessibilityLabel | ${eventTitle(e, lang)}, ${ct(e.category)} |
 | src/content.tsx:174 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
-| src/dropdown/Dropdown.tsx:35 | text | Choice |
-| src/favourites/FavFolders.tsx:95 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:151 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/dropdown/Dropdown.tsx:36 | text | Choice |
+| src/favourites/FavFolders.tsx:97 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:153 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:171 | text | OpenStreetMap contributors |
 | src/gurus/GuruPortrait.tsx:21 | text | No picture is shown for this Guru |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
 | src/keyboard/LangSwitcher.tsx:17 | accessibilityLabel | Keypad language |
-| src/kirat/Picker.tsx:49 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:103 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:51 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:105 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/EmbedView.tsx:27 | accessibilityLabel | Show ${useAlt ? 'the first player' : e.alt.label} |
 | src/links/Viewer.tsx:108 | accessibilityLabel | ${source}: page |
 | src/links/Viewer.web.tsx:37 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
-| src/names/NameRow.tsx:36 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
+| src/names/NameRow.tsx:38 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
 | src/nitnem/PolishRows.tsx:32 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/onboarding/store.tsx:25 | text | Promise |
 | src/pageaudio/Recordings.tsx:95 | title | ${words('playAll', lang)} (${items.length}) |

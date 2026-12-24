@@ -255,6 +255,23 @@ export const SHELL_GROUPS: DraftGroup[] = [
     where: 'app/my-gurdwaras.tsx (My Gurdwaras)',
     text: { 'Find a Gurdwara': { pa: 'ਗੁਰਦੁਆਰਾ ਲੱਭੋ', hi: 'गुरुद्वारा खोजें' } },
   },
+  {
+    where: 'app/settings.tsx (Settings: the five pages, and the row that checks for new content)',
+    text: {
+      'Text size and appearance': { pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ', hi: 'अक्षरों का आकार और रूप-रंग' },
+      'Bigger words, bigger Gurbani, dark mode': { pa: 'ਵੱਡੇ ਅੱਖਰ, ਵੱਡੀ ਗੁਰਬਾਣੀ, ਗੂੜ੍ਹਾ ਮੋਡ', hi: 'बड़े अक्षर, बड़ी गुरबाणी, गहरा मोड' },
+      'Reading and Simran': { pa: 'ਪੜ੍ਹਨਾ ਅਤੇ ਸਿਮਰਨ', hi: 'पढ़ना और सिमरन' },
+      'Meanings under the Gurbani, Larivaar, Simran goal': { pa: 'ਗੁਰਬਾਣੀ ਹੇਠ ਅਰਥ, ਲੜੀਵਾਰ, ਸਿਮਰਨ ਦਾ ਟੀਚਾ', hi: 'गुरबाणी के नीचे अर्थ, लड़ीवार, सिमरन का लक्ष्य' },
+      'Language and typing': { pa: 'ਭਾਸ਼ਾ ਅਤੇ ਟਾਈਪ ਕਰਨਾ', hi: 'भाषा और टाइप करना' },
+      'The words of the app, and its keyboard': { pa: 'ਐਪ ਦੇ ਸ਼ਬਦ, ਅਤੇ ਇਸ ਦਾ ਕੀਬੋਰਡ', hi: 'ऐप के शब्द, और उसका कीबोर्ड' },
+      'Reminders and alarm': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ', hi: 'रिमाइंडर और अलार्म' },
+      'Hukamnama, Amrit Vela, Nitnem': { pa: 'ਹੁਕਮਨਾਮਾ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਨਿਤਨੇਮ', hi: 'हुकमनामा, अमृत वेला, नितनेम' },
+      'About the app': { pa: 'ਐਪ ਬਾਰੇ', hi: 'ऐप के बारे में' },
+      'Privacy, credits, new content': { pa: 'ਪਰਦੇਦਾਰੀ, ਧੰਨਵਾਦ ਸੂਚੀ, ਨਵੀਂ ਸਮੱਗਰੀ', hi: 'गोपनीयता, आभार, नई सामग्री' },
+      'Check for new content': { pa: 'ਨਵੀਂ ਸਮੱਗਰੀ ਦੇਖੋ', hi: 'नई सामग्री देखें' },
+      'Updated just now': { pa: 'ਹੁਣੇ ਤਾਜ਼ਾ ਕੀਤਾ', hi: 'अभी ताज़ा किया' },
+    },
+  },
 ];
 
 export const SHELL_TEXT: DraftGroup['text'] = Object.assign({}, ...SHELL_GROUPS.map((g) => g.text));
