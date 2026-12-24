@@ -54,11 +54,10 @@ test('a tap plays a Library track or a licensed stream from its own link, and op
   const it = toPlayerItem(p.items[0]);
   assert.deepEqual([it.key, it.kind, it.url, it.page, it.credit], ['library:t1', 'library', 'https://sikhlive.com/t1.mp3', 'https://sikhlive.com/t1.htm', 'Source: SikhLive.com'], 'the same key as the Library, so it is one track in the player');
 });
-test('"By raga": the 31 ragas in order with their Ang ranges, then "not known yet"', () => {
+test('"By raga": the ragas that have recordings, in order with their Ang ranges, then "not known yet" (critique H15)', () => {
   const g = ragaGroups(cleanPage(raw), 'en');
-  assert.equal(g.length, 32);
-  assert.deepEqual(g.slice(0, 2).map((x) => [x.id, x.detail]), [['sri', 'Angs 14–93'], ['majh', 'Angs 94–150']]);
-  assert.deepEqual([g[31].id, g[31].count], [UNKNOWN, 3]);
+  assert.deepEqual(g.map((x) => [x.id, x.detail, x.count]), [['gauri', 'Angs 151–346', 1], ['asa', 'Angs 347–488', 2], [UNKNOWN, '', 3]]);
+  assert.equal(ragaGroups(cleanPage({ ...raw, ragas: RAGAS.map((r) => ({ id: r.id, count: 1 })) }), 'en').length, 32);
   assert.deepEqual(ragaGroups(null, 'en'), []);
 });
 test('the screen: on by default, no live feeds, nothing downloaded or looped, 44px touch targets', () => {

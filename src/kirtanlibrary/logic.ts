@@ -307,10 +307,11 @@ export function toPlayerItem(e: KirtanEntry) {
   };
 }
 
-// Groups for the "By raga" list: every raga in SGGS order with its count, then "not known yet" when there are any.
+// Groups for the "By raga" list: every raga that has recordings, in SGGS order with its count, then "not known yet" when
+// there are any. A raga with none is left out until it has one (critique H15).
 export function ragaGroups(page: KirtanPage | null, lang: Lang) {
   if (!page) return [];
-  const out = page.ragas.map((r) => ({ id: r.id, title: ragaName(r.id, lang), detail: angRange(r, lang), count: r.count, n: r.n }));
+  const out = page.ragas.filter((r) => r.count > 0).map((r) => ({ id: r.id, title: ragaName(r.id, lang), detail: angRange(r, lang), count: r.count, n: r.n }));
   if (page.unknownRaga) out.push({ id: UNKNOWN, title: t(lang).unknownRaga, detail: '', count: page.unknownRaga, n: 99 });
   return out;
 }

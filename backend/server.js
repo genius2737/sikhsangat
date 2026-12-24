@@ -1222,7 +1222,23 @@ const pothiApi = pothi.routes({
 // Angs. Text and links only: every entry carries the source's own link; no audio is downloaded, stored or proxied.
 // Built again only when the list, the Library or the Pothi changes.
 const kirtanCache = new Map();
-function kirtanEntries({ withLibrary, allRows = false }) {
+// The entries, and the raga of a recording from its own line timings (backend/kirtanraags.js applyTimings), worked out
+// again when the entries or a timing file change.
+const timedEntries = new WeakMap();
+function kirtanEntries(opts) {
+  const entries = kirtanBase(opts);
+  if (!opts.withLibrary) return entries;
+  const hidden = librarySettings().words;
+  const ids = wordsFiles().filter((id) => hidden[id] !== false);
+  const sig = ids.map((id) => `${id}:${mtimeOf(path.join(wordsDir, id + '.json'))}`).join('|');
+  const hit = timedEntries.get(entries);
+  if (hit && hit.sig === sig) return hit.out;
+  const has = new Set(ids);
+  const out = ids.length ? kirtanRaags.applyTimings(entries, (id) => (has.has(id) ? trackLines(id) : null)) : entries;
+  timedEntries.set(entries, { sig, out });
+  return out;
+}
+function kirtanBase({ withLibrary, allRows = false }) {
   const index = library();
   let pothiAt = 0; try { pothiAt = fs.statSync(path.join(DATA_DIR, 'pothi.json')).mtimeMs; } catch {}
   // The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json.
