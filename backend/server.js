@@ -71,6 +71,7 @@ const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
 const gurmukhiSound = require('./gurmukhisound');
 const baniaudio = require('./baniaudio');
+const calendarDates = require('./calendar');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
@@ -1773,7 +1774,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
-      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, kiratPending: kiratApi.counts().pending, kiratReported: kiratApi.counts().reported, config: loadConfig() });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, kiratPending: kiratApi.counts().pending, kiratReported: kiratApi.counts().reported, calendarEnds: calendarDates.datesEnd(load('events')), config: loadConfig() });
       // Feature check (job 71): the dashboard tests a public address through the server (backend/adminprobe.js).
       if (parts[2] === 'probe' && req.method === 'POST') {
         const { url: target = '' } = await body(req);
