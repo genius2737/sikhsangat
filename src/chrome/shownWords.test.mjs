@@ -17,6 +17,7 @@ import * as CREDITS from '../credits/records.ts';
 import { notHereLine } from '../links/webFrame.ts';
 import { folderName, SEED_FOLDERS } from '../favourites/logic.ts';
 import { TEXT as OWNER } from '../locallibrary/logic.ts';
+await (await import('../words/words.ts')).loadWords('pa'); // the Punjabi and Hindi words are a file of their own: a page reads them in before it draws
 
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const seed = (n) => JSON.parse(read(`src/data/seed/${n}.json`));

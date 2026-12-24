@@ -1448,6 +1448,11 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
     text: {
       'My private library': { pa: 'ਮੇਰੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ', hi: 'मेरी निजी लाइब्रेरी' },
       'Owner': { pa: 'ਮਾਲਕ', hi: 'मालिक' },
+      'Nitnem and paath': { pa: 'ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ', hi: 'नितनेम और पाठ' },
+      'Kirtan by ragi': { pa: 'ਰਾਗੀ ਅਨੁਸਾਰ ਕੀਰਤਨ', hi: 'रागी अनुसार कीर्तन' },
+      'Nitnem and paath by bani': { pa: 'ਬਾਣੀ ਅਨੁਸਾਰ ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ', hi: 'बाणी अनुसार नितनेम और पाठ' },
+      'Your own readings of the banis from your PC, by bani and then by reciter. Only you can open them.': { pa: 'ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਤੋਂ ਬਾਣੀਆਂ ਦੇ ਤੁਹਾਡੇ ਆਪਣੇ ਪਾਠ, ਪਹਿਲਾਂ ਬਾਣੀ ਅਤੇ ਫਿਰ ਪਾਠੀ ਅਨੁਸਾਰ। ਇਨ੍ਹਾਂ ਨੂੰ ਸਿਰਫ਼ ਤੁਸੀਂ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।', hi: 'आपके कंप्यूटर से बाणियों के आपके अपने पाठ, पहले बाणी और फिर पाठी अनुसार। इन्हें केवल आप खोल सकते हैं।' },
+      'No Nitnem or paath recordings are listed yet. On your PC run scripts/scan-gurmat.mjs, then open this page again.': { pa: 'ਅਜੇ ਨਿਤਨੇਮ ਜਾਂ ਪਾਠ ਦੀ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ। ਆਪਣੇ ਕੰਪਿਊਟਰ ਉੱਤੇ scripts/scan-gurmat.mjs ਚਲਾਓ, ਫਿਰ ਇਹ ਪੰਨਾ ਮੁੜ ਖੋਲ੍ਹੋ।', hi: 'अभी नितनेम या पाठ की कोई रिकॉर्डिंग सूची में नहीं है। अपने कंप्यूटर पर scripts/scan-gurmat.mjs चलाएँ, फिर यह पन्ना दोबारा खोलें।' },
       'Owner only: your own recordings by ragi': { pa: 'ਸਿਰਫ਼ ਮਾਲਕ ਲਈ: ਰਾਗੀ ਅਨੁਸਾਰ ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'केवल मालिक के लिए: रागी अनुसार आपकी अपनी रिकॉर्डिंग' },
       'Your own kirtan and shabad recordings from your PC, by ragi. Only you can open them: sign in with the same password as the dashboard. They are played from your server and are never public.': { pa: 'ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਦੀਆਂ ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਅਨੁਸਾਰ। ਇਨ੍ਹਾਂ ਨੂੰ ਸਿਰਫ਼ ਤੁਸੀਂ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ: ਡੈਸ਼ਬੋਰਡ ਵਾਲੇ ਪਾਸਵਰਡ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ। ਇਹ ਤੁਹਾਡੇ ਸਰਵਰ ਤੋਂ ਚੱਲਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਜਨਤਕ ਨਹੀਂ ਹੁੰਦੀਆਂ।', hi: 'आपके कंप्यूटर की आपकी अपनी कीर्तन और शबद रिकॉर्डिंग, रागी अनुसार। इन्हें केवल आप खोल सकते हैं: डैशबोर्ड वाले पासवर्ड से साइन इन करें। ये आपके सर्वर से चलती हैं और कभी सार्वजनिक नहीं होतीं।' },
       'Dashboard password': { pa: 'ਡੈਸ਼ਬੋਰਡ ਦਾ ਪਾਸਵਰਡ', hi: 'डैशबोर्ड का पासवर्ड' },

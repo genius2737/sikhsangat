@@ -125,7 +125,7 @@ export default function MyLibrary() {
                   <Pressable onPress={() => { setOpenBani(openBani === b.baniId ? 0 : b.baniId); setOpenReciter(''); }} accessibilityRole="button" accessibilityState={{ expanded: openBani === b.baniId }} aria-expanded={openBani === b.baniId}
                     accessibilityLabel={`${b.name}. ${b.count} ${b.count === 1 ? TEXT.recording : TEXT.recordings}`}
                     style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
-                    <Text style={[type.bodyStrong, { color: th.ink, flex: 1 }]}>{b.name}</Text>
+                    <Text style={[typo('bodyStrong', b.name), { color: th.ink, flex: 1 }]}>{b.name}</Text>
                     <Text style={[type.small, { color: th.sub }]}>{b.count.toLocaleString()}</Text>
                     <Icon name={openBani === b.baniId ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
                   </Pressable>
@@ -136,17 +136,17 @@ export default function MyLibrary() {
                         <Pressable onPress={() => setOpenReciter(openReciter === key ? '' : key)} accessibilityRole="button" accessibilityState={{ expanded: openReciter === key }} aria-expanded={openReciter === key}
                           accessibilityLabel={`${g.name}. ${g.count} ${g.count === 1 ? TEXT.recording : TEXT.recordings}`}
                           style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 18, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
-                          <Text style={[type.body, { color: th.ink, flex: 1 }]}>{g.name}</Text>
+                          <Text style={[typo('body', g.name), { color: th.ink, flex: 1 }]}>{g.name}</Text>
                           <Text style={[type.small, { color: th.sub }]}>{g.count.toLocaleString()}</Text>
                           <Icon name={openReciter === key ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
                         </Pressable>
                         {openReciter === key ? g.items.map((it, i) => {
                           const playing = !!current && current.key === `private:${it.id}`;
                           return (
-                            <Pressable key={it.id} onPress={() => playPaath(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? 'Pause' : TEXT.play}: ${it.title}`}
+                            <Pressable key={it.id} onPress={() => playPaath(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
                               style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 34, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
                               <Icon name={playing ? 'pause' : 'play'} size={18} color={th.ink} />
-                              <Text style={[type.body, { color: th.ink, flex: 1 }]}>{it.title}</Text>
+                              <Text style={[typo('body', it.title), { color: th.ink, flex: 1 }]}>{it.title}</Text>
                             </Pressable>
                           );
                         }) : null}
