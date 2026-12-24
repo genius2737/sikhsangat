@@ -10,13 +10,14 @@ import { MIN_TOUCH, useTheme } from '@/ui';
 // Punjabi and Hindi: native reader check pending (job 109).
 const BACK = { en: 'Back', pa: 'ਪਿੱਛੇ', hi: 'वापस' };
 
-export function StackBack({ onPress }: { onPress?: () => void }) {
+// `color`: for a header in colours of its own (the affirmations player: dark or navy while the app is light).
+export function StackBack({ onPress, color }: { onPress?: () => void; color?: string }) {
   const t = useTheme();
   const lang = useAppLang();
   return (
     <Pressable onPress={onPress ?? (() => router.back())} accessibilityRole="button" accessibilityLabel={BACK[lang] ?? BACK.en}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: MIN_TOUCH / 2, marginLeft: 4, backgroundColor: pressed ? t.sand : 'transparent' })}>
-      <Icon name="chevron-back" size={24} color={t.ink} />
+      <Icon name="chevron-back" size={24} color={color ?? t.ink} />
     </Pressable>
   );
 }

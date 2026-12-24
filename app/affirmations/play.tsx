@@ -6,6 +6,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StackBack } from '@/StackBack';
 import { GURMUKHI_LINE, MIN_TOUCH, column, fonts, type, typo, radius, space } from '@/ui';
 import { PlayerGroup, PlayerPanel, useAffLayout } from '@/affirmations/layout';
 import { useDark } from '@/store';
@@ -103,7 +104,7 @@ export default function Play() {
 
   return (
     <>
-      <Stack.Screen options={{ title: source.kind === 'theme' ? tr(THEME_EN[source.theme].label) : lists.find((l) => l.id === source.id)?.name ?? tr(EN.myLists), headerStyle: { backgroundColor: ink.bg }, headerTintColor: ink.fg, contentStyle: { backgroundColor: ink.bg } }} />
+      <Stack.Screen options={{ title: source.kind === 'theme' ? tr(THEME_EN[source.theme].label) : lists.find((l) => l.id === source.id)?.name ?? tr(EN.myLists), headerStyle: { backgroundColor: ink.bg }, headerTintColor: ink.fg, headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack color={ink.fg} /> : null), contentStyle: { backgroundColor: ink.bg } }} />
       <StatusBar style={dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
       {p.playing && prefs.keepAwake ? <Awake /> : null}
       <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: insets.bottom + 40 }]}>
