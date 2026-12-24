@@ -568,37 +568,10 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Unmark {name} as visited': { pa: '{name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ', hi: '{name} से जा चुका हटाएँ' },
 };
 
-// Job 217: words shown on Home, Nitnem, Settings and Hukamnama that have no checked Punjabi or Hindi yet. They show in
-// English until a native reader has read the drafts in docs/NATIVE-CHECK-217.csv; then move the line into the table above.
-export const PENDING_NATIVE: readonly string[] = [
-  // Home
-  'Next up, {when}', 'Yesterday', 'in {n} days', '{n} days ago', 'Date to be verified', 'Starter date, not yet verified. Please check it with your Gurdwara.',
-  'Now playing', 'Continue listening', 'From {time}', 'From {time} of {length}', '{n} min read', 'Learn Gurmukhi', 'Learn Punjabi',
-  'Nanakshahi {date} (Bikrami: {bikrami})', 'Loading', 'Open to read it', // the Today block (src/home/TodayBlock.tsx)
-  // Nitnem
-  'Morning', 'Evening', 'Night', 'Morning Banis', 'Read today: {count} of {total}', 'Continue', 'Read', 'My Nitnem recordings',
-  // Simran timer (src/simran/Timer.tsx)
-  'Start meditating', 'Continue meditating', 'Pause',
-  // Settings
-  'Punjabi translation', 'Hindi translation', 'Remind me at {time}', 'Daily Nitnem reminder', 'Nitnem reminder',
-  'Use the in-app keyboard on every text box',
-  "English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.",
-  'Off. Nothing is shown until you switch it on here.', 'Paused, so nothing is shown.', 'On, but the list has no lines, so nothing is shown.',
-  'On, but switched off for this screen.', 'On. Faint words show behind screens, not over Gurbani.',
-  'A calm voice reads your lines quietly. Start, voice, volume and Run all day.',
-  'Custom goal: {n} (change it on the Simran tab)', 'Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.',
-  // Round 3: Gurdwara cards (src/gurdwaras/PlaceCard.tsx) and Baby names (app/names.tsx). Drafts in NATIVE-CHECK-217.csv.
-  'Timings', 'Langar served', 'Timings from OpenStreetMap. Please check with the Gurdwara.', 'Phone', 'Website', 'Details come from OpenStreetMap.', 'Address', 'Map', 'Directions', 'Share', 'Contact', 'Hide contact', "Use today's Hukamnama letter", "Looking up today's Hukamnama…", "No letter found in today's Hukamnama.", "Today's Hukamnama begins with the letter {letter}:", 'The Hukamnama of {date} begins with the letter {letter}:', 'Ang {n}', "Today's Hukamnama could not be loaded. Check the internet and try again.", 'No names starting with {letter} in the list yet.', 'Copy number', 'Number copied', 'Could not copy. Select the number to copy it.',
-  // Hukamnama and the reader
-  'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}", 'Nanakshahi: {a}. Bikrami: {b}.',
-  '{month} (Nanakshahi)', '{month} (Bikrami)', '{month} (lunar month)', // src/review/sangrand.ts monthLabel
-  'Loading…', 'Verse copied', 'Gurmukhi', 'English', 'Roman', 'Hindi meaning', 'Devanagari', 'Hindi script', 'Speed: {value}', 'Find',
-  // Round 3: a Guru's page (app/guru/[id].tsx) and the drawn keyboard of Learn Harmonium (src/harmonium/tutor.tsx).
-  'Gurpurabs', 'Dates from the Calendar. Tap one to open that day.', 'Last in the calendar: {date}', 'Historical Gurdwaras', 'Black keys here: {names}',
-  // gapsA: the Live kirtan rows and the Dasam Granth tile on Home (src/home/liveKirtan.ts). No draft written yet: a
-  // native reader supplies the Punjabi and Hindi (docs/NEEDS-HUMAN-gapsA.md); the rows' other words are in the table.
-  'Live kirtan', 'Dasam Granth',
-];
+// Words that stay English until a native reader supplies their Punjabi and Hindi: no draft was ever written for them
+// (docs/NEEDS-HUMAN-gapsA.md; both rows are switched off). The other words of job 217 that waited here are now shown as drafts, as on every other
+// screen (src/chrome/shellStrings.ts, critique H22).
+export const PENDING_NATIVE: readonly string[] = ['Live kirtan', 'Dasam Granth'];
 
 export const CHROME_KEYS = Object.keys(D);
 export const CHROME_TEXT = D;

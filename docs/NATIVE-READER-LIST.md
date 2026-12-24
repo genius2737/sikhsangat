@@ -402,6 +402,15 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Start the singing again from the beginning | ਗਾਉਣਾ ਸ਼ੁਰੂ ਤੋਂ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ | गाना शुरू से फिर शुरू करें |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Finish | ਮੁਕਾਓ | समाप्त करें |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Finish and see your score | ਮੁਕਾਓ ਅਤੇ ਆਪਣੇ ਅੰਕ ਵੇਖੋ | समाप्त करें और अपने अंक देखें |
+| app/settings.tsx, app/credits.tsx, app/account.tsx, app/privacy.tsx (Privacy policy) (NEW DRAFT) | Privacy policy | ਪਰਦੇਦਾਰੀ ਨੀਤੀ | गोपनीयता नीति |
+| app/settings.tsx, app/credits.tsx, app/account.tsx, app/privacy.tsx (Privacy policy) (NEW DRAFT) | What stays on your device, and what is sent | ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਕੀ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਕੀ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ | आपके डिवाइस में क्या रहता है, और क्या भेजा जाता है |
+| app/settings.tsx, app/credits.tsx, app/account.tsx, app/privacy.tsx (Privacy policy) (NEW DRAFT) | This page is in English for now. | ਇਹ ਪੰਨਾ ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ। | यह पन्ना अभी अंग्रेज़ी में है। |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {time} am | {time} ਪੂ.ਦੁ. | {time} पूर्वाह्न |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {time} pm | {time} ਬਾ.ਦੁ. | {time} अपराह्न |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {label} hour | {label}: ਘੰਟਾ | {label}: घंटा |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {label} minute | {label}: ਮਿੰਟ | {label}: मिनट |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {name}, later | {name}, ਅੱਗੇ | {name}, आगे |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {name}, earlier | {name}, ਪਿੱਛੇ | {name}, पीछे |
 
 ## Listening screens: drafts for a native reader (507)
 
@@ -917,7 +926,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 | Harmonium (of a kirtan: its subject) | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (507)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (508)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
@@ -1423,6 +1432,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/personalities.tsx | Search personalities and martyrs | ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ ਖੋਜੋ | व्यक्तित्व और शहीद खोजें |
 | app/personalities.tsx | Read the page | ਪੰਨਾ ਪੜ੍ਹੋ | पेज पढ़ें |
 | app/personalities.tsx | Hide the page | ਪੰਨਾ ਲੁਕਾਓ | पेज छिपाएँ |
+| app/historic-gurdwaras.tsx | Country | ਦੇਸ਼ | देश |
 | app/history.tsx | About Sikhism | ਸਿੱਖ ਧਰਮ ਬਾਰੇ | सिख धर्म के बारे में |
 | app/history.tsx | A short introduction in English, ਪੰਜਾਬੀ and हिंदी | ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਇੱਕ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ | अंग्रेज़ी, पंजाबी और हिंदी में एक छोटा परिचय |
 | app/history.tsx | Sikh personalities and martyrs | ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ | सिख व्यक्तित्व और शहीद |
@@ -1647,7 +1657,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:501 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:509 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (293)
+## B. English written straight into a screen, with no Punjabi or Hindi (295)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -1659,7 +1669,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/person.tsx:157 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
 | app/familytree/tree.tsx:98 | text | Promise |
 
-### Gurbani reading (39)
+### Gurbani reading (42)
 
 | Where | Kind | English |
 |---|---|---|
@@ -1669,39 +1679,42 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/hukamnama.tsx:25 | title | Hukamnama |
 | app/pothi/gutka.tsx:46 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:47 | label | ${S.moveDown}: ${l.name} |
-| app/pothi/index.tsx:71 | detail | ${PA.myGutka} · ${S.myGutkaDetail} |
-| app/pothi/index.tsx:77 | label | ${S.inRaag(chosenRaag.english)} × |
-| app/pothi/index.tsx:77 | accessibilityLabel | ${S.inRaag(chosenRaag.english)}. Tap to search all raags. |
-| app/pothi/index.tsx:176 | accessibilityLabel | ${r.english}, ${S.raagAngs(r.from, r.to)} |
-| app/pothi/index.tsx:186 | title | ${S.byAng} ${r.from} |
-| app/pothi/index.tsx:226 | label | ${S.allSources} (${state.list.shabads.length}) |
+| app/pothi/index.tsx:73 | detail | ${PA.myGutka} · ${S.myGutkaDetail} |
+| app/pothi/index.tsx:79 | label | ${S.inRaag(chosenRaag.english)} × |
+| app/pothi/index.tsx:79 | accessibilityLabel | ${S.inRaag(chosenRaag.english)}. Tap to search all raags. |
+| app/pothi/index.tsx:178 | label | All raags |
+| app/pothi/index.tsx:187 | title | ${S.byAng} ${chosenRaag.from} |
+| app/pothi/index.tsx:228 | label | ${S.allSources} (${state.list.shabads.length}) |
+| app/pothi/index.tsx:233 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/shabad.tsx:227 | label | Speed: ${SPEED_NAMES[p.speed]} |
 | app/sggs.tsx:41 | title | Guru Granth Sahib |
-| app/vyakhya/index.tsx:43 | detail | ${topic.detail} · ${none && filtered ? 'None for these filters' : countLabel(c)} |
-| app/vyakhya/index.tsx:66 | accessibilityLabel | All languages |
-| app/vyakhya/index.tsx:67 | accessibilityLabel | Language: ${LANGUAGE_LABEL[l]} |
-| app/vyakhya/index.tsx:75 | accessibilityLabel | All speakers |
-| app/vyakhya/index.tsx:76 | accessibilityLabel | Speaker: ${n} |
+| app/vyakhya/index.tsx:45 | detail | ${topic.detail} · ${none && filtered ? 'None for these filters' : countLabel(c)} |
+| app/vyakhya/index.tsx:68 | accessibilityLabel | All languages |
+| app/vyakhya/index.tsx:69 | accessibilityLabel | Language: ${LANGUAGE_LABEL[l]} |
+| app/vyakhya/index.tsx:80 | accessibilityLabel | All speakers |
+| app/vyakhya/index.tsx:81 | accessibilityLabel | Speaker: ${n} |
 | app/vyakhya/topic.tsx:28 | text | Choose a bani or an Ang range from the Vyakhya list. |
 | app/vyakhya/topic.tsx:29 | title | See all vyakhya |
 | app/vyakhya/topic.tsx:45 | accessibilityLabel | All languages |
 | app/vyakhya/topic.tsx:46 | accessibilityLabel | Language: ${LANGUAGE_LABEL[l]} |
 | src/pothi/components.tsx:38 | accessibilityLabel | ${line \|\| r.first}. ${where} |
-| src/pothi/PlayAlong.tsx:96 | label | ${artistName(x.artist)} · ${x.title} |
+| src/pothi/PlayAlong.tsx:94 | label | Recording |
+| src/pothi/PlayAlong.tsx:96 | label | ${artistName(x.artist)} · ${x.title}${x.attached ? '' : |
+| src/pothi/PlayAlong.tsx:107 | label | ${artistName(x.artist)} · ${x.title} |
 | src/Reader.tsx:90 | text | Promise |
 | src/Reader.tsx:542 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:79 | accessibilityLabel | ${L.section(si?.n ?? 1)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:76 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
-| src/sources/components.tsx:72 | text | Promise |
-| src/sources/components.tsx:87 | body | Loading… |
-| src/sources/components.tsx:188 | accessibilityLabel | Clear |
-| src/vyakhya/Panel.tsx:98 | label | See all vyakhya |
-| src/vyakhya/Panel.tsx:129 | accessibilityLabel | Speaker: ${x.speaker}, from ${x.source} |
-| src/vyakhya/Panel.tsx:145 | accessibilityLabel | ${now && listen.phase === 'playing' ? 'Pause' : 'Play'} ${it.title}, ${creditLine(it)}${left ? |
-| src/vyakhya/Panel.tsx:161 | label | Off |
-| src/vyakhya/Panel.tsx:162 | label | ${m} min |
-| src/vyakhya/Panel.tsx:193 | label | ${TEXT.readWritten} · ${creditLine(it)} |
+| src/sources/components.tsx:74 | text | Promise |
+| src/sources/components.tsx:89 | body | Loading… |
+| src/sources/components.tsx:201 | accessibilityLabel | Clear |
+| src/vyakhya/Panel.tsx:100 | label | See all vyakhya |
+| src/vyakhya/Panel.tsx:134 | accessibilityLabel | Speaker: ${x.speaker}, from ${x.source} |
+| src/vyakhya/Panel.tsx:151 | accessibilityLabel | ${now && listen.phase === 'playing' ? 'Pause' : 'Play'} ${it.title}, ${creditLine(it)}${left ? |
+| src/vyakhya/Panel.tsx:167 | label | Off |
+| src/vyakhya/Panel.tsx:168 | label | ${m} min |
+| src/vyakhya/Panel.tsx:199 | label | ${TEXT.readWritten} · ${creditLine(it)} |
 
 ### Learn Gurmukhi / Punjabi (39)
 
@@ -1770,16 +1783,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/tutor/screens.tsx:83 | text | What went well |
 | src/harmonium/tutor/screens.tsx:85 | text | What to work on |
 
-### Listen, Library and Sing (35)
+### Listen, Library and Sing (34)
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/listen.tsx:34 | label | Radio |
-| app/(tabs)/listen.tsx:35 | label | Kirtan |
-| app/(tabs)/listen.tsx:40 | title | Listen |
-| app/(tabs)/listen.tsx:121 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
+| app/(tabs)/listen.tsx:36 | label | Radio |
+| app/(tabs)/listen.tsx:37 | label | Kirtan |
+| app/(tabs)/listen.tsx:42 | title | Listen |
+| app/(tabs)/listen.tsx:126 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
 | app/library/artist.tsx:52 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'track')} |
-| app/library/artists.tsx:50 | accessibilityLabel | ${tt('ragi', a.id, artistName(a.name))}, ${detailOf(a)} |
 | app/paath/bani.tsx:50 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
 | app/sehaj-paath.tsx:32 | title | Sehaj Paath |
 | app/sehaj-paath.tsx:41 | title | Sehaj Paath |
@@ -1795,17 +1807,17 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:129 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:130 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:214 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:227 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
 | src/library/components.tsx:104 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/library/ReaderAudio.tsx:178 | label | ${artistName(x.artist)} · ${x.title} |
+| src/library/ReaderAudio.tsx:192 | label | ${artistName(x.artist)} · ${x.title} |
 | src/listen/EmbedCard.tsx:55 | title | Try again |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:207 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:274 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: r.name })}, ${ct(r.count === 1 ? '{n} recording' : '{n} recordings', { n: r.count })} |
-| src/listen/NowPlaying.tsx:304 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/NowPlaying.tsx:199 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:287 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:45 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
+| src/paath/components.tsx:47 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 | src/sehajpaath/components.tsx:34 | accessibilityLabel | ${track.original_name}. ${detail}. Read Ang ${track.angFrom} |
 | src/sehajpaath/components.tsx:63 | label | Sehaj Paath: ${tracks.length === 1 ? '1 recording' : |
 | src/sehajpaath/components.tsx:68 | accessibilityLabel | ${label}, ${TITLE}. ${open ? 'Hide' : 'Show'} |
@@ -1821,8 +1833,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/+not-found.tsx:16 | text | This page could not be found. It may have moved, or the address may have a typing mistake. |
 | app/+not-found.tsx:17 | title | Go to Home |
 | app/about-sikhism.tsx:24 | body | Nothing has been published here yet. Please check back soon. |
-| app/account.tsx:95 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
-| app/account.tsx:124 | text | Promise |
+| app/account.tsx:104 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
+| app/account.tsx:133 | text | Promise |
 | app/affirmations/index.tsx:65 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
 | app/affirmations/index.tsx:89 | detail | ${S.voice}, ${S.bgSound.toLowerCase()}, ${S.colours.toLowerCase()}, ${S.reminder.toLowerCase()} |
 | app/affirmations/list.tsx:209 | label | ${L(EDIT.lineOn)}: ${l.text} |
@@ -1839,28 +1851,28 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/amritvela.tsx:112 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/amritvela.tsx:131 | title | More from the trust |
 | app/ask.tsx:118 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
-| app/calendar.tsx:81 | title | Calendar |
-| app/credits.tsx:25 | accessibilityLabel | ${label} for ${row.title} |
-| app/credits.tsx:41 | title | Credits |
-| app/credits.tsx:41 | text | Credits are not switched on. |
-| app/credits.tsx:44 | title | Credits |
-| app/credits.tsx:45 | title | Gurbani |
-| app/credits.tsx:47 | title | Pictures |
-| app/credits.tsx:48 | label | Source and licence |
-| app/credits.tsx:49 | title | Drawings |
-| app/credits.tsx:51 | text | The Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi. |
-| app/credits.tsx:52 | title | Fonts |
-| app/credits.tsx:53 | label | Font page |
-| app/credits.tsx:54 | title | Audio |
-| app/credits.tsx:55 | label | Source page |
-| app/favorites.tsx:43 | label | Nitnem |
-| app/favorites.tsx:44 | label | Hukamnama |
-| app/favorites.tsx:45 | label | Guru Granth Sahib |
-| app/favorites.tsx:46 | label | Stories |
-| app/favorites.tsx:47 | label | Baby names |
-| app/favorites.tsx:48 | label | Granths and Banis |
-| app/favorites.tsx:49 | label | Radio stations |
-| app/favorites.tsx:50 | label | Other |
+| app/calendar.tsx:90 | title | Calendar |
+| app/credits.tsx:26 | accessibilityLabel | ${label} for ${row.title} |
+| app/credits.tsx:43 | title | Credits |
+| app/credits.tsx:43 | text | Credits are not switched on. |
+| app/credits.tsx:46 | title | Credits |
+| app/credits.tsx:47 | title | Gurbani |
+| app/credits.tsx:49 | title | Pictures |
+| app/credits.tsx:50 | label | Source and licence |
+| app/credits.tsx:51 | title | Drawings |
+| app/credits.tsx:53 | text | The Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi. |
+| app/credits.tsx:54 | title | Fonts |
+| app/credits.tsx:55 | label | Font page |
+| app/credits.tsx:56 | title | Audio |
+| app/credits.tsx:57 | label | Source page |
+| app/favorites.tsx:45 | label | Nitnem |
+| app/favorites.tsx:46 | label | Hukamnama |
+| app/favorites.tsx:47 | label | Guru Granth Sahib |
+| app/favorites.tsx:48 | label | Stories |
+| app/favorites.tsx:49 | label | Baby names |
+| app/favorites.tsx:50 | label | Granths and Banis |
+| app/favorites.tsx:51 | label | Radio stations |
+| app/favorites.tsx:52 | label | Other |
 | app/gurdwaras.tsx:21 | title | Gurdwaras |
 | app/gurdwaras.tsx:95 | label | your location |
 | app/guru/[id].tsx:64 | title | The Gurus |
@@ -1877,8 +1889,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/kirat/[id].tsx:52 | action | Back to Kirat |
 | app/kirat/[id].tsx:133 | title | Cancel |
 | app/kirat/index.tsx:93 | title | Kirat |
-| app/names.tsx:28 | title | Baby names |
-| app/names.tsx:58 | title | Baby name shortlist |
+| app/names.tsx:30 | title | Baby names |
+| app/names.tsx:60 | title | Baby name shortlist |
 | app/news-gallery.tsx:34 | body | Loading… |
 | app/news-item.tsx:38 | body | Loading… |
 | app/news-item.tsx:44 | title | Open the link (shown here) |
@@ -1886,8 +1898,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/news.tsx:173 | placeholder | Search headlines |
 | app/news.tsx:182 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/sakhi/[id].tsx:59 | title | Sakhi |
-| app/sakhis.tsx:25 | title | Sakhis |
-| app/sakhis.tsx:84 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)} |
+| app/sakhis.tsx:27 | title | Sakhis |
+| app/sakhis.tsx:78 | label | Stories about |
+| app/sakhis.tsx:90 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)} |
 | app/search.tsx:137 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
 | app/search.tsx:184 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:237 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
@@ -1912,8 +1925,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/calendar/RemindersPanel.tsx:48 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
 | src/content.tsx:174 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
-| src/favourites/FavFolders.tsx:92 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:132 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/dropdown/Dropdown.tsx:35 | text | Choice |
+| src/favourites/FavFolders.tsx:94 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:150 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/FavSheet.tsx:105 | accessibilityLabel | ${S.newFolder} / ${PA.newFolder} / ${HI.newFolder} |
 | src/favourites/NitnemFolder.tsx:71 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:171 | text | OpenStreetMap contributors |
@@ -1943,10 +1957,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:175 | body | Nothing matches. |
 | src/review/components.tsx:43 | body | ${name} is not switched on in this version of the app. |
 | src/review/components.tsx:60 | accessibilityLabel | Read in ${l.a11y} |
-| src/search/SectionResults.tsx:60 | text | Promise |
+| src/search/SectionResults.tsx:69 | text | Promise |
 | src/store.tsx:27 | text | Partial |
-| src/TimePicker.tsx:22 | accessibilityLabel | ${label} ${name}, later |
-| src/TimePicker.tsx:26 | accessibilityLabel | ${label} ${name}, earlier |
 | src/ui.tsx:197 | accessibilityLabel | Loading |
 
 ### Voice Tutor (25)
