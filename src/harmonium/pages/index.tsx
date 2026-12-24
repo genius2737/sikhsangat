@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Para, Words } from '@/harmonium/Words';
 import { OnboardListen } from '@/art';
 import { Icon } from '@/art/Icon';
@@ -187,7 +187,7 @@ function Home() {
           </View>
         ) : (
           <Pressable onPress={() => setConfirmReset(true)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH + 12, justifyContent: 'center', marginTop: 8 }}>
-            <Words v="body" size={15 * s} style={{ color: look.sub }}>{h('Clear my progress')}</Words>
+            <Text style={[typo('body', h('Clear my progress'), 15 * s), { color: look.sub }]}>{h('Clear my progress')}</Text>
           </Pressable>
         )}
       </View>
