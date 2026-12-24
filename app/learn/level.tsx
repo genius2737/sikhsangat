@@ -7,7 +7,7 @@ import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
 import { useExperience, useCoursePath, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
 import { HearIt } from '@/learn/components';
-import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, UNLOCK_AT, unitLevel } from '@/learn/logic';
+import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, TRACING_LEVEL, UNLOCK_AT, unitLevel } from '@/learn/logic';
 import { useContent } from '@/content';
 import { GamesGate } from '@/learn/screens';
 
@@ -21,7 +21,7 @@ function LevelPage() {
   const { n: raw } = useLocalSearchParams<{ n?: string }>();
   const n = Math.min(LAST_LEVEL, Math.max(1, Number(raw) || 1));
   const level = LEVELS[n - 1];
-  const { state, ready } = useLearn();
+  const { state, ready, skipTrace } = useLearn();
   const path = useCoursePath(); // feat_learn_gurmukhi_v2: levels the course has opened are open here too
   const x = useExperience();
   const look = useLook(x);
@@ -37,6 +37,7 @@ function LevelPage() {
   const answersLine = `${ct('{right} of your last {total} answers right.', { right, total: MASTERY_WINDOW })} ${n < LAST_LEVEL ? (n < state.reached ? ct('Level {n} is open.', { n: n + 1 }) : ct('{percent}% opens Level {n}.', { percent: Math.round(UNLOCK_AT * 100), n: n + 1 })) : ct('Keep reviewing what is due.')}`;
   const lockedLine = path.on && unitLevel(n)
     ? ct('This level opens when you pass that part of the steps, or reach 80% in Level {before}, or after the placement check.', { before: n - 1 })
+    : n === TRACING_LEVEL + 1 ? ct('This level opens when you reach 80% in Level {before}, or when you skip tracing there.', { before: n - 1 })
     : ct('This level opens when you reach 80% in Level {before}, or after the placement check.', { before: n - 1 });
   return (
     <Screen>
@@ -51,6 +52,7 @@ function LevelPage() {
             <ProgressBar value={m} />
             <Text style={[typo('small', answersLine, 14 * s, 20 * s), { color: look.sub, marginTop: 6 }]}>{answersLine}</Text>
             <View style={{ marginTop: 14 }}><Button title={n === 7 ? ct('Read and answer') : ct('Practise this level')} icon="play" onPress={() => router.push(`/learn/play?level=${n}`)} /></View>
+            {n === TRACING_LEVEL && state.reached === TRACING_LEVEL ? <View style={{ marginTop: 10 }}><Button title={ct('Skip tracing and open Level {n}', { n: n + 1 })} icon="arrow-forward" tone="ghost" onPress={() => { skipTrace(); router.replace(`/learn/level?n=${n + 1}`); }} /></View> : null}
           </View>
         ) : (
           <P muted style={{ ...typo('body', lockedLine, 15 * s), marginTop: 12 }}>{lockedLine}</P>
@@ -147,7 +149,7 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
     );
   }
   const howLine = n === 8 ? ct('A grey letter or word appears. Go over it with your finger, then tap Done. The app only checks that you covered the shape; it does not read handwriting.')
-    : n === 9 ? (speech.available ? ct('Listen to the word (or look at the picture), then tap the letter bubbles in order to build it.') : ct('Look at the picture and meaning, then tap the letter bubbles in order to build the word. Your phone has no Punjabi voice, so listening is not available.'))
+    : n === 9 ? (speech.available ? ct('Listen to the word (or read its meaning), then tap the letter bubbles in order to build it.') : ct('Read the meaning, then tap the letter bubbles in order to build the word. Your phone has no Punjabi voice, so listening is not available.'))
     : ct('Things you have learned come back after 1, 3, 7, 14 and 30 days. A miss brings an item back the same day, so it gets another chance.');
   return (
     <View>

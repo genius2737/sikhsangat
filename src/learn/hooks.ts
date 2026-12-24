@@ -12,7 +12,7 @@ import { sayAloud } from './say';
 import {
   Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, finishReading, LearnData, LearnState,
   parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
-  addRound, FinishedRound, parseRounds, courseFinished, courseOpensLevel, currentStep, dueKeys, LAST_UNIT_LEVEL, syncReached,
+  addRound, FinishedRound, parseRounds, courseFinished, courseOpensLevel, currentStep, dueKeys, LAST_UNIT_LEVEL, skipTracing, syncReached,
 } from './logic';
 
 // ---------- saved progress: on this device (copied online only when signed in to Save my progress online) ----------
@@ -40,8 +40,9 @@ export function useLearn() {
   const update = useCallback((patch: Partial<LearnState>) => set({ ...state, ...patch }), []);
   const answer = useCallback((a: Answer) => set(record(state, a, dayKey())), []);
   const place = useCallback((level: number) => set(applyPlacement(state, level)), []);
+  const skipTrace = useCallback(() => set(skipTracing(state)), []);
   const reset = useCallback(() => set({ ...EMPTY_STATE, age: state.age }), []);
-  return { state: s, ready, update, answer, place, reset };
+  return { state: s, ready, update, answer, place, skipTrace, reset };
 }
 
 // ---------- the step-by-step course: its own saved progress, also on this device only ----------

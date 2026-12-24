@@ -53,8 +53,8 @@ Asked on first open, changeable under Settings, stored on the phone only (`sanga
 
 | | Bubbles | Round | Text | Other |
 |---|---|---|---|---|
-| Little learners (4-7) | 3 | 5 | 1.3x | pictures first, hint after the first miss, slower voice |
-| Kids (8-12) | 4 | 8 | 1.1x | pictures first |
+| Little learners (4-7) | 3 | 5 | 1.3x | big letters, hint after the first miss, slower voice |
+| Kids (8-12) | 4 | 8 | 1.1x | hints when wanted |
 | Teens (13-17) | 4 | 10 | 1x | |
 | Adults (18-59) | 4 | 10 | 1x | |
 | Seniors (60+) | 3 | 6 | 1.45x | high contrast, no motion, never a timer, hint after the first miss, slowest voice, calm wording, family / home / food / sangat themes first |
@@ -78,7 +78,7 @@ Letter Pop (pick the bubble), Word Builder (letter-cluster bubbles in order), Se
 - **Scrambles are never already solved**: tiles are compared by text, so repeated words (ਹੌਲੀ ਹੌਲੀ ਬੋਲੋ) can go in either place, and a word that cannot be scrambled (one cluster) is never used.
 - **Trace It** is a coarse check: the strokes must be long enough and cover most of the shape's box. It never claims to recognise handwriting, and says so on screen. Skipping is not marked.
 - **Speak**: "Hear it" uses the phone's own text to speech (`expo-speech`) and appears only when the phone has a Punjabi (`pa`) voice. Then the learner says it and rates themself ("I said it" / "Maybe later"). Pronunciation is never judged, and Speak never counts toward mastery.
-- **Dictation** (level 9) speaks the word when a Punjabi voice exists; otherwise the picture and meaning are the clue.
+- **Dictation** (level 9) speaks the word when a Punjabi voice exists; otherwise the meaning is the clue.
 
 ## Content rules (dashboard)
 - Words: Gurmukhi (no English letters), roman, English, one emoji, theme. Sentences: the Gurmukhi with its end mark; an optional `split` (`ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ|ਜੀ`) when a bubble holds more than one word, which must add up to the sentence. Passages: one sentence per line, English (and roman, if given) with the same number of lines, glossary lines `ਸ਼ਬਦ = meaning`.

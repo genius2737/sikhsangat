@@ -120,7 +120,7 @@ export const LEARN_AREA: Record<string, Words> = {
     // who is learning (src/learn/logic.ts AGE_GROUPS)
     'Little learners': { pa: 'ਨੰਨ੍ਹੇ ਸਿਖਿਆਰਥੀ', hi: 'नन्हे सीखने वाले' },
     'Ages 4 to 7': { pa: 'ਉਮਰ 4 ਤੋਂ 7', hi: 'उम्र 4 से 7' },
-    'Pictures, short rounds, a few big bubbles': { pa: 'ਤਸਵੀਰਾਂ, ਛੋਟੇ ਗੇੜ, ਕੁਝ ਵੱਡੇ ਬੁਲਬੁਲੇ', hi: 'तस्वीरें, छोटे दौर, कुछ बड़े बुलबुले' },
+    'Big letters, short rounds, a few large bubbles': { pa: 'ਵੱਡੇ ਅੱਖਰ, ਛੋਟੇ ਗੇੜ, ਕੁਝ ਵੱਡੇ ਬੁਲਬੁਲੇ', hi: 'बड़े अक्षर, छोटे दौर, कुछ बड़े बुलबुले' },
     'Kids': { pa: 'ਬੱਚੇ', hi: 'बच्चे' },
     'Ages 8 to 12': { pa: 'ਉਮਰ 8 ਤੋਂ 12', hi: 'उम्र 8 से 12' },
     'Bubble games with hints': { pa: 'ਸੰਕੇਤਾਂ ਵਾਲੀਆਂ ਬੁਲਬੁਲਾ ਖੇਡਾਂ', hi: 'संकेतों वाले बुलबुला खेल' },
@@ -406,6 +406,8 @@ export const LEARN_AREA: Record<string, Words> = {
       pa: 'ਇਹ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਕਦਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਪਾਸ ਕਰੋ, ਜਾਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੱਕ ਪਹੁੰਚੋ, ਜਾਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ।',
       hi: 'यह स्तर तब खुलता है जब आप कदमों का वह हिस्सा पास करें, या स्तर {before} में 80% तक पहुँचें, या जाँच के बाद।',
     },
+    'This level opens when you reach 80% in Level {before}, or when you skip tracing there.': { pa: 'ਇਹ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੇ ਪਹੁੰਚੋ, ਜਾਂ ਉੱਥੇ ਉੱਤੇ-ਲਿਖਣਾ ਛੱਡ ਦਿਓ।', hi: 'यह स्तर तब खुलता है जब आप स्तर {before} में 80% तक पहुँचें, या वहाँ ऊपर-लिखना छोड़ दें।' },
+    'Skip tracing and open Level {n}': { pa: 'ਉੱਤੇ-ਲਿਖਣਾ ਛੱਡੋ ਅਤੇ ਪੱਧਰ {n} ਖੋਲ੍ਹੋ', hi: 'ऊपर-लिखना छोड़ें और स्तर {n} खोलें' },
     'This level opens when you reach 80% in Level {before}, or after the placement check.': {
       pa: 'ਇਹ ਪੱਧਰ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਪੱਧਰ {before} ਵਿੱਚ 80% ਤੱਕ ਪਹੁੰਚੋ, ਜਾਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ।',
       hi: 'यह स्तर तब खुलता है जब आप स्तर {before} में 80% तक पहुँचें, या जाँच के बाद।',
@@ -432,13 +434,13 @@ export const LEARN_AREA: Record<string, Words> = {
       pa: 'ਇੱਕ ਸਲੇਟੀ ਅੱਖਰ ਜਾਂ ਸ਼ਬਦ ਦਿਸਦਾ ਹੈ। ਉਸ ਉੱਤੇ ਉਂਗਲ ਫੇਰੋ, ਫਿਰ "ਹੋ ਗਿਆ" ਦਬਾਓ। ਐਪ ਸਿਰਫ਼ ਇਹ ਵੇਖਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਸ਼ਕਲ ਢੱਕੀ ਹੈ; ਉਹ ਹੱਥ-ਲਿਖਤ ਨਹੀਂ ਪੜ੍ਹਦੀ।',
       hi: 'एक धूसर अक्षर या शब्द दिखता है। उस पर उँगली फेरें, फिर "हो गया" दबाएँ। ऐप केवल यह देखती है कि आपने आकार ढका है; वह हस्तलेख नहीं पढ़ती।',
     },
-    'Listen to the word (or look at the picture), then tap the letter bubbles in order to build it.': {
-      pa: 'ਸ਼ਬਦ ਸੁਣੋ (ਜਾਂ ਤਸਵੀਰ ਵੇਖੋ), ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਇਸ ਨੂੰ ਬਣਾਓ।',
-      hi: 'शब्द सुनें (या चित्र देखें), फिर अक्षरों के बुलबुलों को क्रम से दबाकर उसे बनाएँ।',
+    'Listen to the word (or read its meaning), then tap the letter bubbles in order to build it.': {
+      pa: 'ਸ਼ਬਦ ਸੁਣੋ (ਜਾਂ ਉਸ ਦਾ ਅਰਥ ਪੜ੍ਹੋ), ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਇਸ ਨੂੰ ਬਣਾਓ।',
+      hi: 'शब्द सुनें (या उसका अर्थ पढ़ें), फिर अक्षरों के बुलबुलों को क्रम से दबाकर उसे बनाएँ।',
     },
-    'Look at the picture and meaning, then tap the letter bubbles in order to build the word. Your phone has no Punjabi voice, so listening is not available.': {
-      pa: 'ਤਸਵੀਰ ਅਤੇ ਅਰਥ ਵੇਖੋ, ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਸ਼ਬਦ ਬਣਾਓ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸੁਣਨਾ ਉਪਲਬਧ ਨਹੀਂ।',
-      hi: 'चित्र और अर्थ देखें, फिर अक्षरों के बुलबुलों को क्रम से दबाकर शब्द बनाएँ। आपके फ़ोन में पंजाबी आवाज़ नहीं है, इसलिए सुनना उपलब्ध नहीं है।',
+    'Read the meaning, then tap the letter bubbles in order to build the word. Your phone has no Punjabi voice, so listening is not available.': {
+      pa: 'ਅਰਥ ਪੜ੍ਹੋ, ਫਿਰ ਅੱਖਰਾਂ ਦੇ ਬੁਲਬੁਲਿਆਂ ਨੂੰ ਕ੍ਰਮ ਵਿੱਚ ਦਬਾ ਕੇ ਸ਼ਬਦ ਬਣਾਓ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸੁਣਨਾ ਉਪਲਬਧ ਨਹੀਂ।',
+      hi: 'अर्थ पढ़ें, फिर अक्षरों के बुलबुलों को क्रम से दबाकर शब्द बनाएँ। आपके फ़ोन में पंजाबी आवाज़ नहीं है, इसलिए सुनना उपलब्ध नहीं है।',
     },
     'Things you have learned come back after 1, 3, 7, 14 and 30 days. A miss brings an item back the same day, so it gets another chance.': {
       pa: 'ਜੋ ਤੁਸੀਂ ਸਿੱਖਿਆ ਹੈ ਉਹ 1, 3, 7, 14 ਅਤੇ 30 ਦਿਨਾਂ ਬਾਅਦ ਮੁੜ ਆਉਂਦਾ ਹੈ। ਗ਼ਲਤੀ ਹੋਣ ਤੇ ਚੀਜ਼ ਉਸੇ ਦਿਨ ਮੁੜ ਆ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਜੋ ਇੱਕ ਹੋਰ ਮੌਕਾ ਮਿਲੇ।',

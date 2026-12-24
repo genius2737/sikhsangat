@@ -9,7 +9,7 @@ import { isGurbani, notGurbani, orNull } from './sacred.ts';
 export type AgeGroup = 'little' | 'kids' | 'teens' | 'adults' | 'seniors';
 export type Mode = 'easy' | 'normal';
 export const AGE_GROUPS: { id: AgeGroup; label: string; range: string; blurb: string }[] = [
-  { id: 'little', label: 'Little learners', range: 'Ages 4 to 7', blurb: 'Pictures, short rounds, a few big bubbles' },
+  { id: 'little', label: 'Little learners', range: 'Ages 4 to 7', blurb: 'Big letters, short rounds, a few large bubbles' },
   { id: 'kids', label: 'Kids', range: 'Ages 8 to 12', blurb: 'Bubble games with hints' },
   { id: 'teens', label: 'Teens', range: 'Ages 13 to 17', blurb: 'Quicker rounds, more words and sentences' },
   { id: 'adults', label: 'Adults', range: 'Ages 18 to 59', blurb: 'Clear lessons at your own pace' },
@@ -805,6 +805,10 @@ export function record(s: LearnState, a: Answer, today: string): LearnState {
   if (lv === next.reached && lv < LAST_LEVEL && mastery(next, lv) >= UNLOCK_AT) next.reached = lv + 1;
   return next;
 }
+
+// Tracing needs a finger and a steady hand, so nobody is held back by it: Level 8 can be left out, which opens Level 9.
+export const TRACING_LEVEL = 8;
+export const skipTracing = (s: LearnState): LearnState => (s.reached === TRACING_LEVEL ? { ...s, reached: TRACING_LEVEL + 1 } : s);
 
 export type TodaySummary = { answered: number; right: number; due: number; streak: number; graceUsed: boolean; nextLevel: number; message: string };
 export function todaySummary(s: LearnState, today: string): TodaySummary {

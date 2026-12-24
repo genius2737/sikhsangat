@@ -6,7 +6,7 @@ import {
   AGE_GROUPS, EMPTY_STATE, GAMES, LAST_LEVEL, LEVELS, MASTERY_WINDOW, addDays, applyPlacement, buildOnTrack, checkBuild, checkMatch, checkPick,
   clusters, dueKeys, experience, feedback, gameRound, hintNote, notThisOne, isOpen, makeRound, mastery, meaningOf, nextBuildHint, normalize, parseState, pickHint,
   placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
-  todaySummary, traceCheck, gamePool, addRound, parseRounds, ROUNDS_KEPT, scoreCount,
+  todaySummary, traceCheck, gamePool, addRound, parseRounds, ROUNDS_KEPT, scoreCount, skipTracing, TRACING_LEVEL,
 } from './logic.ts';
 import { EASY_LETTERS } from '../data/gurmukhi.ts';
 import { makeRound as letterQuiz } from '../gurmukhi/quiz.ts';
@@ -360,6 +360,17 @@ test('finished rounds are kept, newest first, capped, and bad data is dropped', 
   assert.deepEqual(parseRounds(JSON.stringify(list)), list);
   assert.deepEqual(parseRounds('nope'), []);
   assert.deepEqual(parseRounds(JSON.stringify([{ name: 3 }, { name: 'x', right: -1, total: 1, day: T }, null])), []);
+});
+
+test('tracing never holds a learner back: skipping it opens Level 9 and nothing else (M29)', () => {
+  assert.equal(LEVELS[TRACING_LEVEL - 1].games[0], 'trace-it');
+  const at8 = { ...EMPTY_STATE, reached: 8 };
+  assert.equal(skipTracing(at8).reached, 9);
+  assert.deepEqual(skipTracing(at8).answers, {}, 'no answer is made up');
+  for (const reached of [1, 7, 9, 10]) assert.equal(skipTracing({ ...EMPTY_STATE, reached }).reached, reached);
+});
+test('no age group is promised pictures the games do not have (M29)', () => {
+  assert.ok(AGE_GROUPS.every((a) => !/picture/i.test(a.blurb)));
 });
 
 console.log(`${n} learn tests passed`);
