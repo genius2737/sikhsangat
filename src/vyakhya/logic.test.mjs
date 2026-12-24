@@ -8,6 +8,8 @@ import {
   pickSeries, sectionTopic, seriesLabel, seriesOf, speakerKey, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
+import { kathaRecordings, kathaText } from './found.ts';
+import { filterRows } from '../search/logic.ts';
 import { isRecording, parseSaved as parseListen } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -50,6 +52,22 @@ test('a long series shows its first parts, always the one to play next, and says
   const panel = read('./Panel.tsx');
   assert.match(panel, /Show all \{n\} parts/);
   assert.match(panel, /TEXT\.partsHere/);
+});
+test('the Katha page finds the recordings themselves: "nanak", a speaker, a bani, in three scripts', () => {
+  const all = kathaRecordings(cleanItems(seed, seedSources));
+  assert.equal(new Set(all.map((i) => i.url)).size, all.length);
+  const name = (id) => { const b = NITNEM.find((n) => n.id === id); return b ? `${b.title} ${b.gurmukhi}` : ''; };
+  const find = (q) => filterRows(all, q, (i) => kathaText(i, name));
+  for (const q of ['nanak', 'ਨਾਨਕ', 'नानक']) {
+    const got = find(q);
+    assert.ok(got.length >= 5, `${q}: ${got.length}`);
+    assert.ok(got.some((i) => i.title.includes('Moti Ta Mandar')), `${q}: the source keeps it in its Sri Guru Nanak Dev Ji folder`);
+  }
+  assert.ok(find('maskeen').length >= 5 && find('maskeen').every((i) => /maskeen/i.test(kathaText(i, name))));
+  assert.ok(find('japji').some((i) => i.baniId === 2));
+  const links = read('../officiallinks/OfficialLinks.tsx');
+  assert.match(links, /useKathaFound\(list === 'katha_links' && scopes \? q : ''\)/);
+  assert.match(links, /found\.length \+ recordings\.total/);
 });
 test('every Ang belongs to a section', () => {
   for (let a = 1; a <= LAST_ANG; a++) assert.ok(sectionOf(a), `Ang ${a}`);
