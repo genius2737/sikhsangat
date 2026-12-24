@@ -470,17 +470,20 @@ function runOtherTests() {
       r = await j('GET', '/api/library/banis'); ok(r.s === 200 && !r.j.banis.some((x) => x.tracks.some((y) => y.id === c1)), 'Bani audio fix off: timed tracks only, no title matches');
       await j('PUT', '/api/admin/config', { ...cfgB, feat_bani_audio_fix: 'on' }, t);
       ok(L.baniIdOf('Test [BaniDB shabad 2]') === null && L.baniIdOf('ਜਾਪੁ ਸਾਹਿਬ (jaap saahib)') === 4 && L.baniIdOf('') === null, 'baniIdOf: tag, name list, shabads are no bani');
+      // A timings file changed in place is seen within a second (server.js TIMINGS_LOOK_MS, H36): the bani lists wait for it.
+      const looked = () => new Promise((res) => setTimeout(res, 1050));
       // Dasam Granth banis: page numbers as ang, BaniDB's running counter as line, some lines without either
       const dasam = (tag) => wd(a1, { bani_or_shabad: tag, sequence: [{ ang: 1, line: 74212, words: [{ w: 'aa', start: 1, end: 1.4, conf: -0.3, sung: true }] }, { ang: null, line: null, words: [{ w: 'bb', start: 2, end: 2.5, conf: -0.4, sung: true }] }] });
       await put(a1, dasam('ਜਾਪੁ ਸਾਹਿਬ (jaap saahib) [BaniDB bani 4]'));
       r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 200 && r.j.sequence[0].line === 74212 && r.j.sequence[1].ang === null, 'Dasam timings served with their own numbers and a line without any');
+      await looked();
       r = await j('GET', '/api/library/bani/4/tracks'); ok(r.j.length === 1 && r.j[0].id === a1, 'Jaap Sahib tracks listed (bani 4)');
       for (const [tag, id] of [['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ) (tavai prasaadh sava\'ye)', 6], ['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)', 7], ['ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ', 9], ['ਚੌਪਈ ਸਾਹਿਬ (chaupai)', 9], ['ਰਹਰਾਸਿ ਸਾਹਿਬ (raharaas saahib)', 21], ['Benti Chaupai [BaniDB bani 9]', 9]]) {
-        await put(a1, dasam(tag));
+        await put(a1, dasam(tag)); await looked();
         r = await j('GET', `/api/library/bani/${id}/tracks`); ok(r.j.length === 1 && r.j[0].id === a1, `bani ${id} tracks listed for "${tag}"`);
       }
       ok(L.baniIdOf('ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ') === null && L.baniIdOf('ਜਾਪੁ ਸਾਹਿਬਾਨ') === null, 'baniIdOf: a name that is not exactly one bani is none (no guessing between the two Savaiye sets)');
-      await put(s1, dasam('Test [BaniDB bani 9]'));
+      await put(s1, dasam('Test [BaniDB bani 9]')); await looked();
       r = await j('GET', '/api/library/bani/9/tracks'); ok(r.j.length === 1 && r.j[0].id === a1, 'Dasam bani: a switched-off track is still left out');
       fs.unlinkSync(path.join(wdir, a1 + '.json'));
       r = await j('GET', '/api/library/bani/9/tracks'); ok(r.j.length === 0, 'Dasam bani: no words file, no track');
@@ -560,6 +563,8 @@ function runOtherTests() {
   for (let i = 0; i < 10; i++) await j('POST', '/api/admin/login', { password: 'wrong' + i });
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); ok(r.s === 429, 'login rate limited after 10 failures');
   ok(!logs.includes('testpw') && !logs.includes('hunter2') && !logs.includes('wrong1'), 'passwords never logged');
+  // A forwarded header without TRUST_PROXY never names a new visitor: all such tries share one count (H28), whatever they say.
+  for (let i = 0; i < 10; i++) await login(base, 'wrong' + i, `203.0.113.${i + 10}`);
   r = await login(base, 'testpw', '203.0.113.9'); ok(r.s === 429, 'X-Forwarded-For ignored without TRUST_PROXY');
 
   // behind a proxy (TRUST_PROXY=1) the throttle uses the last X-Forwarded-For entry
