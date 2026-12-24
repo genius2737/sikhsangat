@@ -1,6 +1,6 @@
 // Gurmukhi letters (painti, the 35-letter order) and vowel signs.
-// Names use simple English spelling; `roman` adds diacritics so letters that
-// share a plain name (e.g. ਡ / ਦ "dadda") can still be told apart.
+// Names use simple English spelling. Three pairs would share one name (ਠ/ਥ, ਡ/ਦ, ਢ/ਧ), so the one said with the tongue
+// curled back carries a dot under its letters (ḍaḍḍa / dadda), the same dot as in BASE_SOUND. `roman` has every mark.
 // Example words are everyday Punjabi words picked for this app.
 
 export type Example = { word: string; roman: string; meaning: string };
@@ -60,11 +60,11 @@ export const LETTERS: Letter[] = [
   // Row 4: tongue curled back (retroflex)
   { glyph: 'ਟ', name: 'tainka', roman: 'ṭaiṅkā', sound: 't with the tongue curled back',
     examples: [ex('ਟੋਪੀ', 'topi', 'cap'), ex('ਟਮਾਟਰ', 'tamaatar', 'tomato'), ex('ਟਾਹਣੀ', 'taahni', 'branch')] },
-  { glyph: 'ਠ', name: 'thattha', roman: 'ṭhaṭhṭhā', sound: 'curled-back t with a puff of air',
+  { glyph: 'ਠ', name: 'ṭhaṭṭha', roman: 'ṭhaṭhṭhā', sound: 'curled-back t with a puff of air', note: 'The dots in the name mean the tongue is curled back. The letter with the same name and no dots is said with the tongue on the teeth.',
     examples: [ex('ਠੰਢ', 'thandh', 'cold weather'), ex('ਠੀਕ', 'theek', 'fine, right'), ex('ਠੋਡੀ', 'thodi', 'chin')] },
-  { glyph: 'ਡ', name: 'dadda', roman: 'ḍaḍḍā', sound: 'd with the tongue curled back',
+  { glyph: 'ਡ', name: 'ḍaḍḍa', roman: 'ḍaḍḍā', sound: 'd with the tongue curled back', note: 'The dots in the name mean the tongue is curled back. The letter with the same name and no dots is said with the tongue on the teeth.',
     examples: [ex('ਡੱਬਾ', 'dabbaa', 'box'), ex('ਡੰਡਾ', 'dandaa', 'stick'), ex('ਡਾਕ', 'daak', 'post, mail')] },
-  { glyph: 'ਢ', name: 'dhadda', roman: 'ḍhaḍḍā', sound: 'curled-back d with a falling tone (tonal)',
+  { glyph: 'ਢ', name: 'ḍhaḍḍa', roman: 'ḍhaḍḍā', sound: 'curled-back d with a falling tone (tonal)', note: 'The dots in the name mean the tongue is curled back. The letter with the same name and no dots is said with the tongue on the teeth.',
     examples: [ex('ਢੋਲ', 'dhol', 'drum'), ex('ਢਿੱਡ', 'dhidd', 'belly'), ex('ਢੱਕਣ', 'dhakkan', 'lid')] },
   { glyph: 'ਣ', name: 'naana', roman: 'ṇāṇā', sound: 'n with the tongue curled back', note: 'Never starts a word, so the examples have it in the middle.',
     examples: [ex('ਪਾਣੀ', 'paani', 'water'), ex('ਖਾਣਾ', 'khaanaa', 'food'), ex('ਰਾਣੀ', 'raani', 'queen')] },
@@ -102,6 +102,9 @@ export const LETTERS: Letter[] = [
   { glyph: 'ੜ', name: 'rarha', roman: 'ṛāṛā', sound: 'rh, a flapped r with the tongue curled back', note: 'Never starts a word, so the examples have it in the middle or end.',
     examples: [ex('ਘੋੜਾ', 'ghorhaa', 'horse'), ex('ਪਹਾੜ', 'pahaarh', 'mountain'), ex('ਕੱਪੜਾ', 'kapprhaa', 'cloth')] },
 ];
+
+// The name with its dots taken off: ḍaḍḍa and dadda are one to the ear of a beginner, so no question ever offers both.
+export const plainName = (name: string) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Vowel signs (laga matra), shown on ਕ. Mukta (no sign) gives the short "a" in ਕ = "ka".
 export const VOWELS: VowelSign[] = [

@@ -148,7 +148,7 @@
   "key": "l17",
   "kind": "letter",
   "text": "ਠ",
-  "name": "thattha",
+  "name": "ṭhaṭṭha",
   "roman": "ṭhaṭhṭhā",
   "english": "curled-back t with a puff of air"
  },
@@ -157,7 +157,7 @@
   "key": "l18",
   "kind": "letter",
   "text": "ਡ",
-  "name": "dadda",
+  "name": "ḍaḍḍa",
   "roman": "ḍaḍḍā",
   "english": "d with the tongue curled back"
  },
@@ -166,7 +166,7 @@
   "key": "l19",
   "kind": "letter",
   "text": "ਢ",
-  "name": "dhadda",
+  "name": "ḍhaḍḍa",
   "roman": "ḍhaḍḍā",
   "english": "curled-back d with a falling tone (tonal)"
  },
@@ -1507,7 +1507,7 @@
   "key": "c17-1",
   "kind": "cell",
   "text": "ਠਾ",
-  "name": "thattha + kanna",
+  "name": "ṭhaṭṭha + kanna",
   "roman": "",
   "english": ""
  },
@@ -1516,7 +1516,7 @@
   "key": "c17-2",
   "kind": "cell",
   "text": "ਠਿ",
-  "name": "thattha + sihari",
+  "name": "ṭhaṭṭha + sihari",
   "roman": "",
   "english": ""
  },
@@ -1525,7 +1525,7 @@
   "key": "c17-3",
   "kind": "cell",
   "text": "ਠੀ",
-  "name": "thattha + bihari",
+  "name": "ṭhaṭṭha + bihari",
   "roman": "",
   "english": ""
  },
@@ -1534,7 +1534,7 @@
   "key": "c17-4",
   "kind": "cell",
   "text": "ਠੁ",
-  "name": "thattha + aunkar",
+  "name": "ṭhaṭṭha + aunkar",
   "roman": "",
   "english": ""
  },
@@ -1543,7 +1543,7 @@
   "key": "c17-5",
   "kind": "cell",
   "text": "ਠੂ",
-  "name": "thattha + dulainkar",
+  "name": "ṭhaṭṭha + dulainkar",
   "roman": "",
   "english": ""
  },
@@ -1552,7 +1552,7 @@
   "key": "c17-6",
   "kind": "cell",
   "text": "ਠੇ",
-  "name": "thattha + lavan",
+  "name": "ṭhaṭṭha + lavan",
   "roman": "",
   "english": ""
  },
@@ -1561,7 +1561,7 @@
   "key": "c17-7",
   "kind": "cell",
   "text": "ਠੈ",
-  "name": "thattha + dulavan",
+  "name": "ṭhaṭṭha + dulavan",
   "roman": "",
   "english": ""
  },
@@ -1570,7 +1570,7 @@
   "key": "c17-8",
   "kind": "cell",
   "text": "ਠੋ",
-  "name": "thattha + hora",
+  "name": "ṭhaṭṭha + hora",
   "roman": "",
   "english": ""
  },
@@ -1579,7 +1579,7 @@
   "key": "c17-9",
   "kind": "cell",
   "text": "ਠੌ",
-  "name": "thattha + kanaura",
+  "name": "ṭhaṭṭha + kanaura",
   "roman": "",
   "english": ""
  },
@@ -1588,7 +1588,7 @@
   "key": "c18-1",
   "kind": "cell",
   "text": "ਡਾ",
-  "name": "dadda + kanna",
+  "name": "ḍaḍḍa + kanna",
   "roman": "",
   "english": ""
  },
@@ -1597,7 +1597,7 @@
   "key": "c18-2",
   "kind": "cell",
   "text": "ਡਿ",
-  "name": "dadda + sihari",
+  "name": "ḍaḍḍa + sihari",
   "roman": "",
   "english": ""
  },
@@ -1606,7 +1606,7 @@
   "key": "c18-3",
   "kind": "cell",
   "text": "ਡੀ",
-  "name": "dadda + bihari",
+  "name": "ḍaḍḍa + bihari",
   "roman": "",
   "english": ""
  },
@@ -1615,7 +1615,7 @@
   "key": "c18-4",
   "kind": "cell",
   "text": "ਡੁ",
-  "name": "dadda + aunkar",
+  "name": "ḍaḍḍa + aunkar",
   "roman": "",
   "english": ""
  },
@@ -1624,7 +1624,7 @@
   "key": "c18-5",
   "kind": "cell",
   "text": "ਡੂ",
-  "name": "dadda + dulainkar",
+  "name": "ḍaḍḍa + dulainkar",
   "roman": "",
   "english": ""
  },
@@ -1633,7 +1633,7 @@
   "key": "c18-6",
   "kind": "cell",
   "text": "ਡੇ",
-  "name": "dadda + lavan",
+  "name": "ḍaḍḍa + lavan",
   "roman": "",
   "english": ""
  },
@@ -1642,7 +1642,7 @@
   "key": "c18-7",
   "kind": "cell",
   "text": "ਡੈ",
-  "name": "dadda + dulavan",
+  "name": "ḍaḍḍa + dulavan",
   "roman": "",
   "english": ""
  },
@@ -1651,7 +1651,7 @@
   "key": "c18-8",
   "kind": "cell",
   "text": "ਡੋ",
-  "name": "dadda + hora",
+  "name": "ḍaḍḍa + hora",
   "roman": "",
   "english": ""
  },
@@ -1660,7 +1660,7 @@
   "key": "c18-9",
   "kind": "cell",
   "text": "ਡੌ",
-  "name": "dadda + kanaura",
+  "name": "ḍaḍḍa + kanaura",
   "roman": "",
   "english": ""
  },
@@ -1669,7 +1669,7 @@
   "key": "c19-1",
   "kind": "cell",
   "text": "ਢਾ",
-  "name": "dhadda + kanna",
+  "name": "ḍhaḍḍa + kanna",
   "roman": "",
   "english": ""
  },
@@ -1678,7 +1678,7 @@
   "key": "c19-2",
   "kind": "cell",
   "text": "ਢਿ",
-  "name": "dhadda + sihari",
+  "name": "ḍhaḍḍa + sihari",
   "roman": "",
   "english": ""
  },
@@ -1687,7 +1687,7 @@
   "key": "c19-3",
   "kind": "cell",
   "text": "ਢੀ",
-  "name": "dhadda + bihari",
+  "name": "ḍhaḍḍa + bihari",
   "roman": "",
   "english": ""
  },
@@ -1696,7 +1696,7 @@
   "key": "c19-4",
   "kind": "cell",
   "text": "ਢੁ",
-  "name": "dhadda + aunkar",
+  "name": "ḍhaḍḍa + aunkar",
   "roman": "",
   "english": ""
  },
@@ -1705,7 +1705,7 @@
   "key": "c19-5",
   "kind": "cell",
   "text": "ਢੂ",
-  "name": "dhadda + dulainkar",
+  "name": "ḍhaḍḍa + dulainkar",
   "roman": "",
   "english": ""
  },
@@ -1714,7 +1714,7 @@
   "key": "c19-6",
   "kind": "cell",
   "text": "ਢੇ",
-  "name": "dhadda + lavan",
+  "name": "ḍhaḍḍa + lavan",
   "roman": "",
   "english": ""
  },
@@ -1723,7 +1723,7 @@
   "key": "c19-7",
   "kind": "cell",
   "text": "ਢੈ",
-  "name": "dhadda + dulavan",
+  "name": "ḍhaḍḍa + dulavan",
   "roman": "",
   "english": ""
  },
@@ -1732,7 +1732,7 @@
   "key": "c19-8",
   "kind": "cell",
   "text": "ਢੋ",
-  "name": "dhadda + hora",
+  "name": "ḍhaḍḍa + hora",
   "roman": "",
   "english": ""
  },
@@ -1741,7 +1741,7 @@
   "key": "c19-9",
   "kind": "cell",
   "text": "ਢੌ",
-  "name": "dhadda + kanaura",
+  "name": "ḍhaḍḍa + kanaura",
   "roman": "",
   "english": ""
  },

@@ -99,7 +99,7 @@ Read: `src/gurmukhi/sound.ts`, `useSound.ts`, `SoundParts.tsx`, `Practice.tsx`, 
   is uploaded: Hindi says 74 of them another way (tonal letters), and Gurbani is only ever a person's recording. The test checks this list against the code:
 
 <!-- missing-sounds:start -->
-Letters (5): `l09` ਘ (ghagga), `l14` ਝ (jhajja), `l19` ਢ (dhadda), `l24` ਧ (dhadda), `l29` ਭ (bhabba).
+Letters (5): `l09` ਘ (ghagga), `l14` ਝ (jhajja), `l19` ਢ (ḍhaḍḍa), `l24` ਧ (dhadda), `l29` ਭ (bhabba).
 
 Barakhadi boxes (45):
 

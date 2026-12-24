@@ -93,7 +93,7 @@ test('after 2 misses the letter is shown large with its example word; after 3 Sh
   assert.match(three.show, /tainka/, 'Show me explains the answer');
 });
 test('a letter name question (options are names) still knows which letters were mixed up', () => {
-  const q = { ...pick('letter:ਡ', 'ਡ', []), options: [opt('ਡ', 'dadda', false), opt('ਨ', 'nanna', false)] };
+  const q = { ...pick('letter:ਡ', 'ਡ', []), options: [opt('ਡ', 'ḍaḍḍa', false), opt('ਨ', 'nanna', false)] };
   const c = coachPick(q, 'ਨ', 1, d);
   assert.match(c.why, /nanna/);
   assert.equal(c.focus, 'L:ਡ');

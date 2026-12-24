@@ -1,7 +1,7 @@
 // Learn Gurmukhi / Punjabi: levels, rounds, answer checking, spaced repetition, streak, placement and saved data.
 // Pure functions only (no React, no storage), so src/learn/logic.test.mjs can run them in Node.
 // Letter data comes in as arguments (see LearnData), which keeps this file free of value imports.
-import { easyFirst, EASY_LETTERS, type Letter, type Sign, type VowelSign } from '../data/gurmukhi.ts';
+import { easyFirst, EASY_LETTERS, plainName, type Letter, type Sign, type VowelSign } from '../data/gurmukhi.ts';
 import type { GurbaniWord, MoolWord, Page, StepSpec } from '../data/course';
 import { isGurbani, notGurbani, orNull } from './sacred.ts';
 
@@ -340,8 +340,8 @@ function letterSound(d: LearnData, l: Letter, x: Experience, rand: Rand): Questi
   };
 }
 function letterName(d: LearnData, l: Letter, x: Experience, rand: Rand, flip: boolean): Question {
-  // Several letters share a plain name (ਡ/ਦ "dadda"), so options never repeat a name.
-  const others = pickN(d.letters.filter((o) => o.glyph !== l.glyph), x.bubbles - 1, rand, (o, chosen) => [l, ...chosen].some((c) => c.name === o.name));
+  // Some names differ only by a dot (ਡ ḍaḍḍa, ਦ dadda), so options never hold both.
+  const others = pickN(d.letters.filter((o) => o.glyph !== l.glyph), x.bubbles - 1, rand, (o, chosen) => [l, ...chosen].some((c) => plainName(c.name) === plainName(o.name)));
   const opts = shuffle([l, ...others], rand);
   return flip
     ? { kind: 'pick', level: 2, key: 'letter:' + l.glyph, prompt: { text: 'What is this letter called?', gurmukhi: l.glyph, say: l.glyph }, options: opts.map((o) => opt(o.glyph, o.name, false)), answer: l.glyph, explain: `${l.glyph} is ${l.name} (${l.roman}).` }
@@ -438,7 +438,7 @@ export function spellQuestion(w: Word, rand: Rand, level = 9): Question | null {
   };
 }
 function matchLetters(d: LearnData, x: Experience, rand: Rand, level = 2): Question {
-  const ls = pickN(d.letters, x.pairs, rand, (o, c) => c.some((y) => y.name === o.name));
+  const ls = pickN(d.letters, x.pairs, rand, (o, c) => c.some((y) => plainName(y.name) === plainName(o.name)));
   return { kind: 'match', level, key: 'match', prompt: { text: 'Match each letter to its name' }, pairs: ls.map((l) => ({ id: l.glyph, key: 'letter:' + l.glyph, left: l.glyph, right: l.name, leftG: true, rightG: false })) };
 }
 function matchVowels(d: LearnData, x: Experience, rand: Rand): Question {
@@ -624,8 +624,8 @@ function buildQuestion(game: GameId, keys: string[], reached: number, d: LearnDa
         const pair: Pair | null = l ? { id: l.glyph, key: k, left: l.glyph, right: l.name, leftG: true, rightG: false }
           : v ? { id: v.name, key: k, left: 'ਕ' + v.sign, right: v.name, leftG: true, rightG: false }
           : w ? { id: w.id, key: k, left: w.gurmukhi, right: w.english, leftG: true, rightG: false } : null;
-        // Two letters can share a name (ਡ and ਦ are both dadda), and two words a meaning, so those never meet here.
-        if (pair && !pairs.some((p) => p.id === pair.id || p.right === pair.right)) pairs.push(pair);
+        // Two letter names can differ only by a dot (ḍaḍḍa and dadda), and two words can share a meaning, so those never meet here.
+        if (pair && !pairs.some((p) => p.id === pair.id || plainName(p.right) === plainName(pair.right))) pairs.push(pair);
       }
       if (pairs.length < 2) return null;
       const text = kind === 'letter' ? 'Match each letter to its name' : kind === 'vowel' ? 'Match each vowel sign to its name' : 'Match each word to its meaning';
@@ -966,7 +966,7 @@ function mixQuestion(d: LearnData, l: Letter, v: VowelSign, pool: VowelSign[], x
 function cLetter(d: CourseData, l: Letter, pool: Letter[], x: Experience, rand: Rand, flip: boolean, level: number): Question | null {
   const sound = d.base[l.glyph] ?? l.roman;
   const others = pickN(pool.filter((o) => o.glyph !== l.glyph), x.bubbles - 1, rand,
-    (o, chosen) => [l, ...chosen].some((c) => c.name === o.name || plain(d.base[c.glyph] ?? '') === plain(d.base[o.glyph] ?? '')));
+    (o, chosen) => [l, ...chosen].some((c) => plainName(c.name) === plainName(o.name) || plain(d.base[c.glyph] ?? '') === plain(d.base[o.glyph] ?? '')));
   if (!others.length) return null;
   const opts = shuffle([l, ...others], rand);
   return flip
@@ -1155,7 +1155,7 @@ function buildCourseGame(game: GameId, index: number, d: CourseData, x: Experien
           const ws = pickN(words, x.pairs, rand, (o, c) => c.some((y) => y.english === o.english));
           return { kind: 'match', level: lv, key: 'match', prompt: { text: 'Match each word to its meaning' }, pairs: ws.map((w) => ({ id: w.id, key: keyOf(w), left: w.gurmukhi, right: w.english, leftG: true, rightG: false })) };
         }
-        const ls = pickN(letters, x.pairs, rand, (o, c) => c.some((y) => y.name === o.name));
+        const ls = pickN(letters, x.pairs, rand, (o, c) => c.some((y) => plainName(y.name) === plainName(o.name)));
         if (ls.length < 2) return null;
         return { kind: 'match', level: lv, key: 'match', prompt: { text: 'Match each letter to its name' }, pairs: ls.map((l) => ({ id: l.glyph, key: 'letter:' + l.glyph, left: l.glyph, right: l.name, leftG: true, rightG: false })) };
       };

@@ -86,9 +86,10 @@ test('the 35 letters are in painti order, with their usual names', () => {
   assert.equal(LETTERS.map((l) => l.glyph).join(''), 'ੳਅੲਸਹਕਖਗਘਙਚਛਜਝਞਟਠਡਢਣਤਥਦਧਨਪਫਬਭਮਯਰਲਵੜ');
   assert.deepEqual(LETTERS.map((l) => l.name), [
     'oorha', 'airha', 'eerhi', 'sassa', 'haha', 'kakka', 'khakha', 'gagga', 'ghagga', 'nganga', 'chachcha', 'chhachha', 'jajja', 'jhajja', 'njanja',
-    'tainka', 'thattha', 'dadda', 'dhadda', 'naana', 'tatta', 'thattha', 'dadda', 'dhadda', 'nanna', 'pappa', 'phappha', 'babba', 'bhabba', 'mamma',
+    'tainka', 'ṭhaṭṭha', 'ḍaḍḍa', 'ḍhaḍḍa', 'naana', 'tatta', 'thattha', 'dadda', 'dhadda', 'nanna', 'pappa', 'phappha', 'babba', 'bhabba', 'mamma',
     'yayya', 'rara', 'lalla', 'vava', 'rarha',
   ]);
+  assert.equal(new Set(LETTERS.map((l) => l.name)).size, 35, 'no two letters share a name (M28)');
   const carried = { 'ੳ': 'ੳਉਊਓ', 'ਅ': 'ਅਆਐਔ', 'ੲ': 'ੲਇਈਏ' }; // a vowel carrier with its sign is one letter in Unicode
   for (const l of LETTERS) for (const e of l.examples) assert.ok(Array.from(carried[l.glyph] ?? l.glyph).some((g) => e.word.includes(g)), `${l.glyph}: ${e.word}`);
 });

@@ -38,8 +38,8 @@ The code and tests for these six features are in `docs/UNCHECKED-AUDIT.md`. Test
    each word of the Mool Mantar and the whole of it), by a respected reader: no computer voice may read them. The full list by key
    is in `docs/UNCHECKED-AUDIT.md` (section 5). On the live server, the dashboard's missing.csv export says which items
    still have no approved recording.
-9. **Item names.** In `backend/gurmukhi-sound-items.json`, ਢ (`l19`) and ਧ (`l24`) are both named "dhadda". A teacher
-   should say what each one is to be called, so the two can be told apart on screen and in the recording list. Nothing
-   was changed here.
+9. **Item names.** In `backend/gurmukhi-sound-items.json`, ਠ ਡ ਢ are now named ṭhaṭṭha, ḍaḍḍa and
+   ḍhaḍḍa (dots: tongue curled back), so they differ from ਥ thattha, ਦ dadda and ਧ dhadda. A teacher should say whether
+   these spellings are right.
 10. The Hindi computer voice stands in for Punjabi on the other sounds ("close, but not exact"). A teacher should listen
     on a phone and say whether any of them is misleading enough to be held back until it has a recording.

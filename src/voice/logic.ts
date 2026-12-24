@@ -6,6 +6,7 @@ import type * as Scripts from './scripts';
 import type { CourseStep } from '../harmonium/course';
 import type { Page, StepSpec } from '../data/course';
 import type { Letter, Sign, VowelSign } from '../data/gurmukhi';
+import { plainName } from '../data/gurmukhi.ts';
 import { mayVoice } from '../learn/sacred.ts';
 
 export type V = typeof Scripts;
@@ -193,7 +194,8 @@ export function toDevanagari(glyph: string): string {
 }
 type LetterLike = Pick<Letter, 'glyph' | 'name' | 'sound' | 'examples' | 'note'>;
 function letterPage(l: LetterLike, lang: Lang, v: V): string[] {
-  if (lang === 'en-IN') return [v.BUILT_EN.letter(l.name, l.sound), ...(l.examples.length ? [v.BUILT_EN.example] : []), ...(l.note ? [l.note] : []), v.BUILT_EN.writing];
+  // A computer voice stumbles over the dots in ḍaḍḍa, so it is given the plain letters.
+  if (lang === 'en-IN') return [v.BUILT_EN.letter(plainName(l.name), l.sound), ...(l.examples.length ? [v.BUILT_EN.example] : []), ...(l.note ? [l.note] : []), v.BUILT_EN.writing];
   const B = v.BUILT_HI;
   const name = v.LETTER_NAME_HI[l.glyph] ?? toDevanagari(l.glyph);
   const sound = B.carrier[l.glyph] ?? (v.TONAL.includes(l.glyph) ? B.tonal : B.sound(toDevanagari(l.glyph)));

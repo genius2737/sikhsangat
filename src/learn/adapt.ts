@@ -296,7 +296,7 @@ function pickLookAlike(q: Extract<Question, { kind: 'pick' }>, count: number, d:
     const names = right.text !== right.id; // "What is this letter called?" shows names
     const bySound = q.level === 1; // "Which letter says ...?": no two options may share a sound either
     const sound = (l: Letter) => plain(d.base[l.glyph] ?? l.roman);
-    const clash = (a: Letter, b: Letter) => a.name === b.name || (bySound && sound(a) === sound(b));
+    const clash = (a: Letter, b: Letter) => plain(a.name) === plain(b.name) || (bySound && sound(a) === sound(b));
     const fresh: Option[] = [];
     for (const p of shuffle(d.partners('L:' + q.answer), rand)) {
       const l = byGlyph(p.slice(2));
