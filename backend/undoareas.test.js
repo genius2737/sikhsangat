@@ -9,6 +9,8 @@ const { pickPort } = require('./testport.js'); const C = require('./changelog');
 const tests = []; const test = (n, f) => tests.push([n, f]);
 const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), n));
 const HOUR = 3600e3, DAY = 24 * HOUR;
+// Files only the server's own account may read. Windows has no such numbers (every file reads as 666 there): it keeps to the folder's own rights.
+const ownerOnly = (p, mode) => { const m = fs.statSync(p).mode & 0o777; if (process.platform !== 'win32') assert.equal(m, mode, p); };
 
 // ---------- the log and the copies beside it ----------
 test('many rows deleted, added, changed and moved at once (an import) come back in their places', () => {
@@ -25,7 +27,7 @@ test('a small change stays in the log; a large one and a person\'s own words go 
   const small = make(st('one')), large = make(st('L'.repeat(C.MAX_UNDO_BYTES))), own = make(st('+91 98765 43210', { keep: { until: t + HOUR, subject: 'kirat:p1' }, extra: { photos: ['AAAA'] } }));
   assert.ok(small.undo && !small.held); assert.ok(large.held && !large.undo && !large.held.until); assert.ok(own.held.until === t + HOUR && !own.undo);
   const raw = fs.readFileSync(path.join(dir, 'admin-log.jsonl'), 'utf8'); assert.ok(!/98765|LLLL|kirat:p1|AAAA|keep/.test(raw)); assert.ok(!JSON.stringify(log.page()).includes('98765'));
-  const f = (x) => path.join(dir, 'admin-undo', x.id + '.json.gz'); assert.equal(fs.statSync(f(own)).mode & 0o777, 0o600); assert.equal(fs.statSync(path.dirname(f(own))).mode & 0o777, 0o700);
+  const f = (x) => path.join(dir, 'admin-undo', x.id + '.json.gz'); ownerOnly(f(own), 0o600); ownerOnly(path.dirname(f(own)), 0o700);
   assert.deepEqual(log.get(own.id).undo, [{ doc: 'config', steps: [{ p: ['k'], b: '+91 98765 43210', a: '' }], extra: { photos: ['AAAA'] } }]); assert.equal(log.get(large.id).undo[0].steps[0].b.length, C.MAX_UNDO_BYTES);
   // Read again by a new start; a copy that nobody's change names is deleted, and so is one whose time is over.
   fs.writeFileSync(path.join(dir, 'admin-undo', 'ffffffffffff.json.gz'), 'x'); fs.writeFileSync(path.join(dir, 'admin-undo', 'half.tmp'), 'x');
@@ -213,7 +215,7 @@ async function server() {
     const mine = await change('POST', 'kirat/' + q2.id + '/reject', {}), other = await undo(mine, helper); assert.equal(other.s, 403); assert.match(other.j.error, /own changes/); assert.equal((await call('', 'GET', 'admin/changes?area=kirat')).s, 401); assert.equal((await call('', 'POST', 'admin/changes/undo', { id: mine })).s, 401); await undone(mine);
     const shown = JSON.stringify((await A('GET', 'changes?limit=200')).j) + JSON.stringify((await A('GET', 'changes?limit=200&offset=200')).j) + JSON.stringify((await A('GET', 'overview')).j.changes), raw = file('admin-log.jsonl');
     for (const [name, text] of [['the log', raw], ['the Changes page', shown], ['the server\'s own log', logs]]) for (const word of ['Private', 'rivate title', '98765', '11111 22222', 'Secret Nick', 'secret nick', uid, uid2, 'person-one', p1.ownerKey, 'Amritsar', OWN, PW, owner, helper]) assert.ok(!text.includes(word), `${name} must not hold "${word}"`);
-    for (const x of fs.readdirSync(path.join(dir, 'admin-undo'))) assert.equal(fs.statSync(path.join(dir, 'admin-undo', x)).mode & 0o777, 0o600, x); assert.ok(!/admin-undo/.test(JSON.stringify((await A('GET', 'export')).j)));
+    for (const x of fs.readdirSync(path.join(dir, 'admin-undo'))) ownerOnly(path.join(dir, 'admin-undo', x), 0o600); assert.ok(!/admin-undo/.test(JSON.stringify((await A('GET', 'export')).j)));
     step('a helper undoes only their own changes; no person\'s words, number, nickname or account id is in the log or on the page');
   } catch (e) { e.message += '\n' + logs.slice(-1500); throw e; } finally { srv.kill(); feed.close(); await new Promise((r) => setTimeout(r, 200)); fs.rmSync(dir, { recursive: true, force: true }); }
 }
