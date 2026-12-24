@@ -65,7 +65,8 @@ export default function PaathAudio() {
               <ArchTile
                 key={f.baniId}
                 gurmukhi={NITNEM.find((x) => x.id === f.baniId)?.gurmukhi}
-                label={baniIn(lang, f.baniId, nameOf(f.baniId))}
+                label={lang === 'pa' && NITNEM.some((x) => x.id === f.baniId) ? '' : baniIn(lang, f.baniId, nameOf(f.baniId))}
+                accessibilityLabel={`${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)}`}
                 detail={versionsText(f.count, lang)}
                 onPress={() => router.push({ pathname: '/paath/bani', params: { id: String(f.baniId) } })}
               />

@@ -66,6 +66,7 @@ export const latinText = (s: unknown) => !hasGurmukhi(s) && !(typeof s === 'stri
 // size (optional) sets the font size, for text scaled by the reader's text size; the line height follows it: at least 1.9
 // for Gurmukhi, 1.7 for Devanagari, and latinLine (or the variant's own ratio) for English.
 export function typo(variant: TypeVariant, text?: unknown, size?: number, latinLine?: number): TextStyle {
+  if (Array.isArray(text)) text = text.filter((x) => typeof x === 'string').join(''); // a line given in pieces ({words}{'.'})
   const base = type[variant];
   const heading = variant === 'display' || variant === 'title' || variant === 'heading';
   const fontSize = size ?? base.fontSize;
@@ -73,7 +74,7 @@ export function typo(variant: TypeVariant, text?: unknown, size?: number, latinL
     const family = variant === 'bodyStrong' ? fonts.gurmukhiBold : fonts.gurmukhi;
     return { ...base, fontFamily: family, fontSize, lineHeight: GURMUKHI_LINE(fontSize) };
   }
-  if (typeof text === 'string' ? DEVANAGARI.test(text) : Array.isArray(text) && text.some((x) => typeof x === 'string' && DEVANAGARI.test(x))) {
+  if (typeof text === 'string' && DEVANAGARI.test(text)) {
     return { ...base, fontFamily: heading ? fonts.devanagariSerif : fonts.devanagari, fontSize, lineHeight: Math.round(fontSize * 1.7) };
   }
   if (size == null) return base;
