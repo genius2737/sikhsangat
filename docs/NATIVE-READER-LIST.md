@@ -4453,7 +4453,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/history.tsx | Sikh terms and meanings | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ | सिख शब्दावली और अर्थ |
 | app/history.tsx | Searchable, in three languages | ਖੋਜਣਯੋਗ, ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ | खोजने योग्य, तीन भाषाओं में |
 
-## Privacy policy page: drafts for a native reader (87)
+## Privacy policy page: drafts for a native reader (88)
 
 Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native speaker. The English itself still waits for the owner. This page is a promise to the people who use the app, so please check that each line says exactly what the English says, no more and no less ("only", "may", "never", numbers, days, who gets what), and then the language. {holes} are the owner's details. Until these are checked the page says at the top that it is a draft and that the English counts. When a line is checked, correct it in that file and run this script again.
 
@@ -4540,6 +4540,7 @@ Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native spea
 | You can delete an account on its own screen, and a Kirat post in My posts. | ਤੁਸੀਂ ਖਾਤਾ ਉਸ ਦੀ ਆਪਣੀ ਸਕਰੀਨ ਉੱਤੇ, ਅਤੇ ਕਿਰਤ ਦੀ ਪੋਸਟ "ਮੇਰੀਆਂ ਪੋਸਟਾਂ" ਵਿੱਚ ਮਿਟਾ ਸਕਦੇ ਹੋ। | आप खाता उसकी अपनी स्क्रीन पर, और किरत की पोस्ट "मेरी पोस्ट" में मिटा सकते हैं। |
 | You can delete an account on its own screen. | ਤੁਸੀਂ ਖਾਤਾ ਉਸ ਦੀ ਆਪਣੀ ਸਕਰੀਨ ਉੱਤੇ ਮਿਟਾ ਸਕਦੇ ਹੋ। | आप खाता उसकी अपनी स्क्रीन पर मिटा सकते हैं। |
 | You can delete a Kirat post in My posts. | ਤੁਸੀਂ ਕਿਰਤ ਦੀ ਪੋਸਟ "ਮੇਰੀਆਂ ਪੋਸਟਾਂ" ਵਿੱਚ ਮਿਟਾ ਸਕਦੇ ਹੋ। | आप किरत की पोस्ट "मेरी पोस्ट" में मिटा सकते हैं। |
+| When we delete something you sent us, a copy can stay on our server for up to 24 hours, so that a mistake can be put right. Then it is gone. When you delete it yourself, no copy is kept. | ਜਦੋਂ ਅਸੀਂ ਤੁਹਾਡੀ ਭੇਜੀ ਕੋਈ ਚੀਜ਼ ਮਿਟਾਉਂਦੇ ਹਾਂ, ਤਾਂ ਉਸ ਦੀ ਕਾਪੀ ਵੱਧ ਤੋਂ ਵੱਧ 24 ਘੰਟੇ ਸਾਡੇ ਸਰਵਰ ਉੱਤੇ ਰਹਿ ਸਕਦੀ ਹੈ, ਤਾਂ ਜੋ ਕੋਈ ਗਲਤੀ ਠੀਕ ਕੀਤੀ ਜਾ ਸਕੇ। ਫਿਰ ਉਹ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਆਪ ਮਿਟਾਉਂਦੇ ਹੋ, ਤਾਂ ਕੋਈ ਕਾਪੀ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ। | जब हम आपकी भेजी कोई चीज़ मिटाते हैं, तो उसकी कॉपी ज़्यादा से ज़्यादा 24 घंटे हमारे सर्वर पर रह सकती है, ताकि कोई गलती ठीक की जा सके। फिर वह ख़त्म हो जाती है। जब आप ख़ुद मिटाते हैं, तो कोई कॉपी नहीं रखी जाती। |
 | To ask about your information, or to have something you sent us deleted, write to {email}. | ਆਪਣੀ ਜਾਣਕਾਰੀ ਬਾਰੇ ਪੁੱਛਣ ਲਈ, ਜਾਂ ਸਾਨੂੰ ਭੇਜੀ ਕੋਈ ਚੀਜ਼ ਮਿਟਵਾਉਣ ਲਈ, {email} ਤੇ ਲਿਖੋ। | अपनी जानकारी के बारे में पूछने के लिए, या हमें भेजी कोई चीज़ मिटवाने के लिए, {email} पर लिखें। |
 | To ask about your information, or to have something you sent us deleted, use Send feedback in the app. | ਆਪਣੀ ਜਾਣਕਾਰੀ ਬਾਰੇ ਪੁੱਛਣ ਲਈ, ਜਾਂ ਸਾਨੂੰ ਭੇਜੀ ਕੋਈ ਚੀਜ਼ ਮਿਟਵਾਉਣ ਲਈ, ਐਪ ਵਿੱਚ "ਸੁਝਾਅ ਭੇਜੋ" ਵਰਤੋ। | अपनी जानकारी के बारे में पूछने के लिए, या हमें भेजी कोई चीज़ मिटवाने के लिए, ऐप में "सुझाव भेजें" इस्तेमाल करें। |
 | We answer within {days} days. | ਅਸੀਂ {days} ਦਿਨਾਂ ਦੇ ਅੰਦਰ ਜਵਾਬ ਦਿੰਦੇ ਹਾਂ। | हम {days} दिनों के अंदर जवाब देते हैं। |

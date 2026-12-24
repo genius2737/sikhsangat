@@ -281,6 +281,10 @@ export const POLICY_TEXT: Words = {
   },
   'You can delete an account on its own screen.': { pa: 'ਤੁਸੀਂ ਖਾਤਾ ਉਸ ਦੀ ਆਪਣੀ ਸਕਰੀਨ ਉੱਤੇ ਮਿਟਾ ਸਕਦੇ ਹੋ।', hi: 'आप खाता उसकी अपनी स्क्रीन पर मिटा सकते हैं।' },
   'You can delete a Kirat post in My posts.': { pa: 'ਤੁਸੀਂ ਕਿਰਤ ਦੀ ਪੋਸਟ "ਮੇਰੀਆਂ ਪੋਸਟਾਂ" ਵਿੱਚ ਮਿਟਾ ਸਕਦੇ ਹੋ।', hi: 'आप किरत की पोस्ट "मेरी पोस्ट" में मिटा सकते हैं।' },
+  'When we delete something you sent us, a copy can stay on our server for up to 24 hours, so that a mistake can be put right. Then it is gone. When you delete it yourself, no copy is kept.': {
+    pa: 'ਜਦੋਂ ਅਸੀਂ ਤੁਹਾਡੀ ਭੇਜੀ ਕੋਈ ਚੀਜ਼ ਮਿਟਾਉਂਦੇ ਹਾਂ, ਤਾਂ ਉਸ ਦੀ ਕਾਪੀ ਵੱਧ ਤੋਂ ਵੱਧ 24 ਘੰਟੇ ਸਾਡੇ ਸਰਵਰ ਉੱਤੇ ਰਹਿ ਸਕਦੀ ਹੈ, ਤਾਂ ਜੋ ਕੋਈ ਗਲਤੀ ਠੀਕ ਕੀਤੀ ਜਾ ਸਕੇ। ਫਿਰ ਉਹ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਆਪ ਮਿਟਾਉਂਦੇ ਹੋ, ਤਾਂ ਕੋਈ ਕਾਪੀ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ।',
+    hi: 'जब हम आपकी भेजी कोई चीज़ मिटाते हैं, तो उसकी कॉपी ज़्यादा से ज़्यादा 24 घंटे हमारे सर्वर पर रह सकती है, ताकि कोई गलती ठीक की जा सके। फिर वह ख़त्म हो जाती है। जब आप ख़ुद मिटाते हैं, तो कोई कॉपी नहीं रखी जाती।',
+  },
   'To ask about your information, or to have something you sent us deleted, write to {email}.': {
     pa: 'ਆਪਣੀ ਜਾਣਕਾਰੀ ਬਾਰੇ ਪੁੱਛਣ ਲਈ, ਜਾਂ ਸਾਨੂੰ ਭੇਜੀ ਕੋਈ ਚੀਜ਼ ਮਿਟਵਾਉਣ ਲਈ, {email} ਤੇ ਲਿਖੋ।',
     hi: 'अपनी जानकारी के बारे में पूछने के लिए, या हमें भेजी कोई चीज़ मिटवाने के लिए, {email} पर लिखें।',

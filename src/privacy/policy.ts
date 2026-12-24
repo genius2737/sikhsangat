@@ -212,6 +212,8 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
           : accounts ? 'You can delete an account on its own screen.'
             : kirat && 'You can delete a Kirat post in My posts.',
       ),
+      // Checked in: backend/changelog.js (Undo keeps a person's own words for 24 hours), backend/adminpeople.js (the owner's choice of no copy).
+      ...pick((kirat || accounts || online('feedback')) && 'When we delete something you sent us, a copy can stay on our server for up to 24 hours, so that a mistake can be put right. Then it is gone. When you delete it yourself, no copy is kept.'),
       ...(write ? [[write, has(d.answerDays) && t('We answer within {days} days.', { days: d.answerDays.trim() })].filter(Boolean).join(' ')] : []),
     ],
   });
