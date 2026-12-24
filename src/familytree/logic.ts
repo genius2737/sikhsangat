@@ -690,23 +690,7 @@ export function cleanTree(raw: unknown): { tree: Tree; dropped: number } | null 
   };
 }
 
-export function parseState(raw: string | null): FamilyState {
-  if (!raw) return EMPTY_STATE;
-  try {
-    const o = JSON.parse(raw);
-    if (!o || typeof o !== 'object') return EMPTY_STATE;
-    const trees = Array.isArray(o.trees) ? o.trees.map((x: unknown) => cleanTree(x)?.tree).filter((x: Tree | undefined): x is Tree => !!x) : [];
-    const seen = new Set<string>();
-    const p = o.prefs && typeof o.prefs === 'object' ? o.prefs : {};
-    return {
-      version: 1,
-      trees: trees.filter((t: Tree) => (seen.has(t.id) ? false : (seen.add(t.id), true))),
-      prefs: { largeText: p.largeText === true, highContrast: p.highContrast === true, phonesInPrint: p.phonesInPrint === true },
-    };
-  } catch {
-    return EMPTY_STATE;
-  }
-}
+// The saved trees are read in ./saved.ts, which also notices when some of them did not come back.
 
 // A backup file. Photos are not included (they are files on this phone), so a restored tree has no photos.
 export function exportTree(t: Tree, now = new Date()) {

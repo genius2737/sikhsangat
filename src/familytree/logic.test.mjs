@@ -2,10 +2,13 @@
 import assert from 'node:assert/strict';
 import {
   EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree, dateProblem,
-  createTree, displayName, exportTree, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, parseState, printHtml,
+  createTree, displayName, exportTree, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
   relationPath, relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
 import { HI, PA, S } from './strings.ts';
+import { readSaved } from './saved.ts';
+
+const parseState = (raw) => readSaved(raw).state;
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };

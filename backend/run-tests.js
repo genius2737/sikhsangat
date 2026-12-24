@@ -152,7 +152,9 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/privacy/policy.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/timeStep.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/notifications.test.mjs",
-  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/display/lines.test.mjs"
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/display/lines.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/saved.test.mjs"
 ];
 
 for (const cmd of COMMANDS) {
