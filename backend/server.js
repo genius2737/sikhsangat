@@ -123,6 +123,8 @@ const savedPages = require('./savedpages').create({ dataDir: DATA_DIR });
 const { limitKey, namedVisitor } = require('./clientip');
 const adminOrigin = require('./adminorigin');
 const signinLimit = require('./signinlimit');
+const helpersMod = require('./helpers');
+const changelog = require('./changelog');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 // With the default password the dashboard only accepts sign-ins from this computer, so a server started
 // without ADMIN_PASSWORD can't be taken over from the internet.
@@ -427,6 +429,8 @@ const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_hi
 
 // ---------- storage ----------
 const file = (c) => path.join(DATA_DIR, c + '.json');
+// Changes made in the dashboard: who, when, what, and Undo (backend/changelog.js).
+const changes = changelog.create(DATA_DIR);
 function load(c) {
   if (!fs.existsSync(file(c))) {
     const seed = path.join(SEED_DIR, c + '.json');
@@ -439,7 +443,9 @@ function load(c) {
 const isCollection = (c) => typeof c === 'string' && Object.prototype.hasOwnProperty.call(SCHEMA, c);
 const isLinkList = (c) => typeof c === 'string' && Object.prototype.hasOwnProperty.call(officialLinks.LISTS, c);
 function save(c, rows) {
+  let before = null; try { before = load(c); } catch { /* the file was damaged: nothing to go back to */ }
   writeAtomic(file(c), JSON.stringify(rows, null, 2));
+  if (before) changes.note(`list:${c}`, before, rows);
   bumpVersion();
 }
 function bumpVersion() { writeVersion(DATA_DIR); }
@@ -736,7 +742,8 @@ function cleanConfig(input) {
   return out;
 }
 function saveConfig(input) {
-  const out = cleanConfig(input);
+  const out = cleanConfig(input), before = loadConfig();
+  changes.note('config', Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key, before[f.key]])), out);
   writeAtomic(path.join(DATA_DIR, 'config.json'), JSON.stringify(out, null, 2));
   writeVersion(DATA_DIR);
   return out;
@@ -758,13 +765,13 @@ function librarySettings() {
 function libraryCredits() {
   try { return artists.cleanCredits(JSON.parse(fs.readFileSync(libCreditsFile, 'utf8'))); } catch { return artists.cleanCredits({}); }
 }
-function saveLibraryCredits(data) { writeAtomic(libCreditsFile, JSON.stringify(data, null, 2)); }
+function saveLibraryCredits(data) { changes.note('credits', libraryCredits(), data); writeAtomic(libCreditsFile, JSON.stringify(data, null, 2)); }
 // Title mapping (backend/titles.js): the owner's English, Punjabi and Hindi titles, apart from library.json so a re-import keeps them.
 const titleMapFile = path.join(DATA_DIR, 'title-map.json');
 function titleMap() {
   try { return titles.cleanMap(JSON.parse(fs.readFileSync(titleMapFile, 'utf8'))); } catch { return titles.cleanMap({}); }
 }
-function saveTitleMap(data) { writeAtomic(titleMapFile, JSON.stringify(data, null, 2)); }
+function saveTitleMap(data) { changes.note('titles', titleMap(), data); writeAtomic(titleMapFile, JSON.stringify(data, null, 2)); }
 // Tracks removed from the Kirtan library in the dashboard: every public answer is built without them.
 const removedStore = kirtanRemoved.create(DATA_DIR);
 // Ragi names the owner moved or merged (backend/raginames.js): only the shown name changes, never the stored files.
@@ -801,8 +808,9 @@ function library() {
   lib = { key, data, listed: names.size ? { ...listed, tracks: listed.tracks.map((t) => (names.has(t.id) ? { ...t, artist: names.get(t.id) } : t)) } : listed, error, index };
   return lib.index;
 }
-function saveLibrarySetting(...changes) {
-  const out = changes.reduce(applySetting, librarySettings());
+function saveLibrarySetting(...edits) {
+  const before = librarySettings(), out = edits.reduce(applySetting, before);
+  changes.note('library', before, out);
   writeAtomic(libSettingsFile, JSON.stringify(out, null, 2));
   return out;
 }
@@ -901,7 +909,7 @@ function baniTracksFixed(index, baniId) {
 // Recordings the owner attached in the dashboard (own or with permission): DATA_DIR/bani-owned-audio.json.
 const ownedFile = path.join(DATA_DIR, 'bani-owned-audio.json');
 function ownedAudio() { try { return baniaudio.cleanOwnedList(JSON.parse(fs.readFileSync(ownedFile, 'utf8'))); } catch { return []; } }
-function saveOwnedAudio(rows) { writeAtomic(ownedFile, JSON.stringify(rows, null, 2)); }
+function saveOwnedAudio(rows) { changes.note('owned', ownedAudio(), rows); writeAtomic(ownedFile, JSON.stringify(rows, null, 2)); }
 // What each bani has, for the dashboard's Bani audio gaps table.
 function baniGaps() {
   const index = library();
@@ -1087,10 +1095,18 @@ if (SECRET.length < 32) {
 }
 const sign = (s) => crypto.createHmac('sha256', SECRET).update(s).digest('hex');
 const safeEq = signinLimit.sameSecret; // the time it takes tells nothing, not even the length
-function makeToken() { const exp = Date.now() + 12 * 3600 * 1000; return `${exp}.${sign(String(exp))}`; }
-function validToken(t) {
-  if (!t) return false; const [exp, sig] = t.split('.');
-  return !!sig && Number(exp) > Date.now() && safeEq(sig, sign(exp));
+// The owner's token is "<ends>.<signature>"; a helper's is "<ends>.<helper id>.<signature>", signed over the helper's
+// own number too (backend/helpers.js ver), so a new password or switching a helper off ends their sign-ins at once.
+const helpers = helpersMod.create(DATA_DIR, { isOwnerPassword: (pw) => safeEq(pw, ADMIN_PASSWORD) });
+const TOKEN_MS = 12 * 3600 * 1000;
+function makeToken(h) { const exp = Date.now() + TOKEN_MS; return h ? `${exp}.${h.id}.${sign(`${exp}.${h.id}.${h.ver}`)}` : `${exp}.${sign(String(exp))}`; }
+// Who a token belongs to: helpers.OWNER, a helper, or null.
+function whoIs(t) {
+  const x = String(t || '').split('.'), exp = Number(x[0]);
+  if (!(exp > Date.now()) || !/^\d+$/.test(x[0])) return null;
+  if (x.length === 2) return safeEq(x[1], sign(x[0])) ? helpersMod.OWNER : null;
+  const h = x.length === 3 ? helpers.get(x[1]) : null;
+  return h && safeEq(x[2], sign(`${x[0]}.${h.id}.${h.ver}`)) ? h : null;
 }
 // Sign-in limits per device (backend/signinlimit.js): a stranger's wrong tries never keep the owner out.
 const signins = signinLimit.create({ secret: () => SECRET });
@@ -1119,7 +1135,7 @@ function body(req, limit = 1_000_000) {
       if (n > limit + DRAIN_EXTRA) return req.destroy();
       if (n > limit) { chunks.length = 0; if (!tooBig) { tooBig = true; reject(Object.assign(new Error('Request too large'), { status: 413 })); } } else if (!tooBig) chunks.push(c);
     });
-    req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); resolve(v); }); // audit L8: null or a bare value is refused plainly
+    req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); req.given = v; resolve(v); }); // audit L8: null or a bare value is refused plainly
   });
 }
 // Validation errors carry the field key so the dashboard can show them next to the field.
@@ -1147,6 +1163,7 @@ function clean(c, input) {
 const hiddenFile = path.join(DATA_DIR, 'hidden.json');
 function hiddenRows() { try { return rowHide.clean(JSON.parse(fs.readFileSync(hiddenFile, 'utf8'))); } catch { return {}; } }
 function saveHiddenRows(h) {
+  changes.note('hidden', hiddenRows(), h);
   writeAtomic(hiddenFile, JSON.stringify(h, null, 2));
   writeVersion(DATA_DIR);
 }
@@ -1641,191 +1658,78 @@ const adminSearch = adminsearch.createSearch({
 const hukamApi = dailyHukamnama.create({ dataDir: DATA_DIR, config: loadConfig, send, body, log: (m) => console.log(m) });
 if (process.env.HUKAMNAMA_SCHEDULER !== 'off') hukamApi.start();
 
-const server = http.createServer(guard.listener(async (req, res) => {
-  try {
-    if (/^\/+api\/+admin(\/|$|\?)/i.test(String(req.url))) {
-      const page = adminOrigin.judge(req.headers, ADMIN_ORIGINS);
-      adminOrigin.guardAnswer(res, page.cors);
-      if (!page.ok) return send(res, 403, { error: adminOrigin.REFUSED }, { 'Cache-Control': 'no-store' });
+// ---------- the change log and Undo (backend/changelog.js) ----------
+const LOG_LABELS = {
+  rows: (c) => (isCollection(c) ? SCHEMA[c].label : c || 'Dashboard'),
+  setting: (k) => { const f = CONFIG_FIELDS.find((x) => x.key === k); return f ? f.label.replace(/^Feature:\s*/, '').replace(/\s*\(.*$/, '') : k; },
+  field: (c, k) => { const f = isCollection(c) && SCHEMA[c].fields.find((x) => x.key === k); return f ? f.label.replace(/\s*\(.*$/, '') : k; },
+};
+// Writes one line when the change went through, before the answer leaves, and names it in X-Change (X-Undo: 1 when it
+// can be undone), so the dashboard can offer Undo at once.
+function writeDownWhenDone(req, res, parts, by) {
+  const write = res.writeHead; let done = false;
+  res.writeHead = function writeHead(code, ...rest) {
+    if (!done && code < 400) {
+      done = true;
+      try {
+        const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue');
+        if (!nothing) {
+          const x = changes.add({ by, what: res.logAs || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes });
+          res.setHeader('X-Change', x.id); if (x.undo) res.setHeader('X-Undo', '1');
+        }
+      } catch (e) { console.error('The change log could not be written:', e.message); }
     }
-    if (req.method === 'OPTIONS') return send(res, 204, {});
-    // "." and ".." in an address (also written %2e) would be folded away by the URL parser, so /api/admin/%2e%2e/x
-    // would reach another route than the one a proxy or a log shows. No real address has them: answered like any
-    // address that does not exist (404, as backend/tvgate.test.js expects for /tv/../server.js).
-    if (/(^|\/)(\.|%2e){1,2}(\/|$)/i.test(String(req.url).split('?')[0])) return send(res, 404, { error: 'not found' });
-    // "//x" reads as another host and does not parse: the caller's mistake, so a 400, not a fault of the server.
-    let url; try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, { error: 'Bad address' }); }
-    const parts = url.pathname.split('/').filter(Boolean);
+    return write.call(this, code, ...rest);
+  };
+}
+// Every document Undo can put back: how it is read now, and how it is saved (with every check and version it needs).
+function undoDoc(doc) {
+  if (doc.startsWith('list:') && isCollection(doc.slice(5))) { const c = doc.slice(5); return { read: () => load(c), save: (v) => save(c, v) }; }
+  return { config: { read: loadConfig, save: saveConfig }, hidden: { read: hiddenRows, save: saveHiddenRows }, titles: { read: titleMap, save: saveTitleMap }, credits: { read: libraryCredits, save: saveLibraryCredits }, owned: { read: ownedAudio, save: saveOwnedAudio },
+    library: { read: librarySettings, save: (v) => { changes.note('library', librarySettings(), v); writeAtomic(libSettingsFile, JSON.stringify(v, null, 2)); } } }[doc] || null;
+}
+// GET /api/admin/changes?q=&who=&offset=&limit=     POST /api/admin/changes/undo { id }
+function changesRoute(req, res, parts, url, by) {
+  if (req.method === 'GET' && !parts[3]) {
+    const n = (k, d, max) => { const v = Number(url.searchParams.get(k)); return Number.isInteger(v) && v >= 0 ? Math.min(v, max) : d; };
+    const p = changes.page({ q: (url.searchParams.get('q') || '').slice(0, 100), who: (url.searchParams.get('who') || '').slice(0, 40), offset: n('offset', 0, 1e6), limit: n('limit', 50, 200) || 50 });
+    return send(res, 200, p, { 'Cache-Control': 'no-store' });
+  }
+  if (req.method !== 'POST' || parts[3] !== 'undo' || parts[4]) return send(res, 404, { error: 'not found' });
+  return body(req, 1000).then((b) => {
+    const x = changes.get(String(b.id || ''));
+    if (!x) return send(res, 404, { error: 'That change is not in the list any more.' });
+    if (!by.owner && x.by.id !== by.id) return send(res, 403, { error: 'You can undo your own changes. The owner can undo any.' });
+    if (x.undone) return send(res, 409, { error: 'That was undone already.' });
+    if (!x.undo) return send(res, 409, { error: 'This kind of change cannot be undone here.' });
+    const next = [];
+    for (const { doc, steps } of [...x.undo].reverse()) {
+      const d = undoDoc(doc), earlier = next.find((y) => y.doc === doc), v = d && changelog.revert(earlier ? earlier.v : d.read(), steps);
+      if (!v) return send(res, 409, { error: 'It was changed again since, so nothing was undone. Please change it by hand.' });
+      if (earlier) earlier.v = v; else next.push({ doc, d, v });
+    }
+    return changes.run({ by }, () => {
+      res.logAs = `Undid: ${x.what}`; res.undoes = x.id; writeDownWhenDone(req, res, parts, by);
+      for (const { d, v } of next) d.save(v);
+      return send(res, 200, { ok: true, what: x.what });
+    });
+  });
+}
+// GET /api/admin/helpers   POST { name, password }   PUT /:id { name?, password?, on? }   DELETE /:id   (owner only)
+async function helpersRoute(req, res, parts) {
+  const done = (h, what, code = 200) => { if (!h) return send(res, 404, { error: 'That helper is not there any more.' }); res.logAs = `Helpers: "${h.name}" ${what}`; return send(res, code, { helpers: helpers.list() }, { 'Cache-Control': 'no-store' }); };
+  if (req.method === 'GET' && !parts[3]) return send(res, 200, { helpers: helpers.list(), min: helpersMod.PW_MIN }, { 'Cache-Control': 'no-store' });
+  if (req.method === 'POST' && !parts[3]) return done(await helpers.add(await body(req, 5000)), 'added', 201);
+  if (req.method === 'PUT' && parts[3] && !parts[4]) { const b = await body(req, 5000); return done(await helpers.change(parts[3], b), [b.password ? 'got a new password' : '', b.on === false ? 'switched off' : b.on === true ? 'switched on' : '', b.name !== undefined ? 'renamed' : ''].filter(Boolean).join(', ') || 'saved'); }
+  if (req.method === 'DELETE' && parts[3] && !parts[4]) return done(helpers.remove(parts[3]), 'removed');
+  return send(res, 404, { error: 'not found' });
+}
 
-    if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(req, res);
-    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(req, res, parts[2]);
-    // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
-    if (parts[0] === 'tv' && tvPage.handle(req, res)) return;
-    if (parts[0] !== 'api') return send(res, 404, { error: 'not found' });
-
-    // public
-    if (req.method === 'GET' && parts[1] === 'version') return send(res, 200, { version: version() });
-    if (req.method === 'GET' && parts[1] === 'content') {
-      // no-cache: a browser asks every time and gets a short "not changed" (304) while it has the newest.
-      return sendBuilt(req, res, () => {
-      // Ask Sangat Saathi stays hidden in the app while the server has no ASK_AI_KEY, even with its switch on.
-      const config = loadConfig();
-      const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
-      if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
-      if (config.feat_granths_regroup === 'on') { const t = part('structure', () => tree.data(), null); if (t) out.structure = t; }
-      for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = part(c, () => publicRows(c), []);
-      return out;
-      }, { key: 'content', cache: 'no-cache' });
-    }
-    // Amritvela Trust local recordings (feat_amritvela_local): approved rows only, never the whole folder.
-    if (parts[1] === 'amritvela' && (parts[2] === 'local' || parts[2] === 'audio')) {
-      const c = loadConfig(), live = c.feat_amritvela_local === 'on' && c.feat_amritvela === 'on';
-      if (parts[2] === 'local' && req.method === 'GET' && parts.length === 3) return send(res, 200, { tracks: live ? avLocal.publicTracks(avLocalDir) : [], credit: avLocal.CREDIT }, { 'Cache-Control': 'no-store' });
-      if (parts[2] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') && parts.length === 4) return live ? avLocalAudio(req, res, parts[3], false) : send(res, 404, { error: 'Local Amritvela recordings are turned off' });
-      return send(res, 404, { error: 'Not found' });
-    }
-    // Our own kirtan copies (feat_kirtan_local): only the files listed in kirtan-local.json, inside its folder.
-    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'kirtan-local' && parts.length === 3) {
-      const local = localIndex();
-      return local.at ? kirtanLocal.serve(req, res, local.index, parts[2]) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
-    }
-    // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
-    // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
-    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
-      const c = loadConfig();
-      return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
-    }
-    // Which of its recordings are on this server; the app hides the rest.
-    if (req.method === 'GET' && parts[1] === 'sehaj' && parts[2] === 'tracks' && parts.length === 3) {
-      const c = loadConfig();
-      return send(res, 200, { have: c.feat_sehaj === 'on' ? sehaj.available(sehajDir, sehajCorrectedDir, c.feat_sehaj_speed_fix === 'on') : [] }, { 'Cache-Control': 'no-store' });
-    }
-    // Titles in the chosen language (feat_titles_i18n): only the owner's Punjabi and Hindi titles; nothing else is sent.
-    // Only the preview server lets the app show machine suggestions (flagged), for a native reader to check on a phone.
-    if (req.method === 'GET' && parts[1] === 'titles' && !parts[2]) {
-      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap(), { machine: review.reviewServer() })) : send(res, 404, { error: 'Titles in your language are turned off' });
-    }
-    if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
-      const c = loadConfig();
-      let w = c.feat_sehaj === 'on' ? trackWords(parts[3]) : null;
-      if (c.feat_sehaj_speed_fix === 'on') w = sehaj.correctedWords(sehajCorrectedDir, parts[3], w);
-      return w ? sendCached(req, res, w) : c.feat_sehaj === 'on' ? send(res, 200, { id: parts[3], none: true }) : send(res, 404, { error: 'Sehaj Paath is turned off' });
-    }
-    if (req.method === 'HEAD' && parts[1] === 'library' && parts[2] === 'track' && parts[4] === 'backing' && parts.length === 5) return await libraryRoute(req, res, parts, url);
-    if (req.method === 'GET' && parts[1] === 'library') return await libraryRoute(req, res, parts, url);
-    // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
-    if (req.method === 'GET' && parts[1] === 'loudness' && parts.length <= 3) {
-      const lc = loadConfig();
-      if (lc.feat_library === 'off' && lc.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The library is turned off' });
-      const v = parts[2] ? loudness.one(parts[2]) : loudness.summary();
-      return v ? sendCached(req, res, v) : send(res, 404, { error: parts[2] ? 'This recording has not been measured' : 'No loudness numbers yet' });
-    }
-    // Outside pages in the app (request D): may this page be framed on the web? Headers only (backend/framecheck.js).
-    if (req.method === 'GET' && parts[1] === 'framecheck' && parts.length === 2) {
-      const r = await frameCheck.check(url.searchParams.get('url'));
-      // A passing failure ('unknown') is not kept by browsers, so the page is checked again next time.
-      return send(res, r.status, r.body, r.status === 200 && r.body.framing !== 'unknown' ? { 'Cache-Control': 'public, max-age=3600' } : { 'Cache-Control': 'no-store' });
-    }
-    // A SikhNet Play or SikhLive.com page as a list of recordings for the app's own player (backend/pageaudio.js).
-    if (req.method === 'GET' && parts[1] === 'page-audio' && parts.length === 2) {
-      const r = await pageAudio.read(url.searchParams.get('url'), { client: clientIp(req), fresh: url.searchParams.get('fresh') === '1' });
-      // A list with nothing in it is not kept by browsers, so Try again asks the server again.
-      return send(res, r.status, r.body, r.status === 200 && (r.body.tracks.length || r.body.folders.length) ? { 'Cache-Control': 'public, max-age=1800' } : { 'Cache-Control': 'no-store' });
-    }
-    // Saved copies of pages from SikhNet, Gurmat Veechar, Sri Guru Granth Darpan and sikh-history.com (backend/savedpages.js).
-    // Off: answers 404, and the app then treats every page as not saved (its links work as before).
-    if (parts[1] === 'saved-pages') {
-      if (loadConfig().feat_saved_pages !== 'on') return send(res, 404, { error: 'Saved pages are turned off', reason: 'off' }, { 'Cache-Control': 'no-store' });
-      return await savedPages.route(req, res, parts, url, { send, sendCached });
-    }
-    if (req.method === 'GET' && parts[1] === 'pothi') return await pothiApi.publicRoute(req, res, parts, url);
-    if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
-    if (parts[1] === 'points') return await pointsApi.publicRoute(req, res, parts, url);
-    if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
-    if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
-    if (parts[1] === 'kirat') return await kiratApi.publicRoute(req, res, parts, url);
-    if (parts[1] === 'onboarding') return await onboardingApi.publicRoute(req, res, parts);
-    if (parts[1] === 'gurmukhi-sound') return await gurmukhiSoundApi.publicRoute(req, res, parts);
-    if (parts[1] === 'harmonium' && parts[2] === 'shabads') return await shabadNotesApi.publicRoute(req, res, parts);
-    if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
-    if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
-    if (parts[1] === 'hukamnama') return await hukamApi.publicRoute(req, res, parts, url);
-    if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
-    // Calendar reminders sent to a browser while its page is closed (feat_reminders_fix, backend/remindpush.js):
-    // GET the key, POST the subscription with the coming reminder times, DELETE to stop.
-    if (parts[1] === 'reminders' && parts[2] === 'push' && !parts[3]) {
-      const head = { 'Cache-Control': 'no-store' };
-      if (loadConfig().feat_reminders_fix !== 'on') return send(res, 404, { error: 'Reminders are turned off' }, head);
-      if (req.method === 'GET') return send(res, 200, { on: true, vapidKey: remindPush.publicKey() }, head);
-      if (req.method !== 'POST' && req.method !== 'DELETE') return send(res, 405, { error: 'GET, POST or DELETE' }, head);
-      if (!remindRate(clientIp(req))) return send(res, 429, { error: 'Too many changes just now. Please try again in a while.' }, head);
-      const v = await body(req, 60000);
-      if (req.method === 'DELETE') return send(res, 200, { ok: true, deleted: remindPush.forget(v.endpoint) > 0 }, head);
-      return send(res, 200, { ok: true, ...remindPush.sync(v, String(req.headers.origin || '')) }, head);
-    }
-    if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
-    // GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit=  (feat_kirtan_library). The
-    // Library's kirtan tracks are part of it whether or not the Library screen (feat_library) is on: each streams from
-    // its own sikhlive.com link, straight to the phone.
-    if (req.method === 'GET' && parts[1] === 'kirtan-library' && !parts[2]) {
-      const config = loadConfig();
-      if (config.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The Kirtan library is turned off' });
-      const q = kirtanLib.parseQuery(url.searchParams);
-      if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      q.opts.scoped = config.feat_search_scopes === 'on';
-      // Our own copies' paths become full https addresses when asked over https, for apps built before them.
-      const own = kirtanLocal.httpsBase(req);
-      return sendBuilt(req, res, () => ({ version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), own) }), { key: `${own} ${req.url}` });
-    }
-    // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
-    // address answers the same way, so a switched-off list is never served.
-    if (req.method === 'GET' && ((parts[1] === 'links' && isLinkList(parts[2]) && !parts[3]) || (isLinkList(parts[1]) && !parts[2]))) {
-      const list = parts[1] === 'links' ? parts[2] : parts[1];
-      const cfg = loadConfig();
-      if (!officialLinks.appView(list, [], cfg)) return send(res, 404, { error: 'This list is turned off' });
-      return sendBuilt(req, res, () => ({ version: version(), ...officialLinks.appView(list, load(list), cfg) }));
-    }
-    if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendBuilt(req, res, () => publicRows('events'));
-    // Radio stations (shown rows only, gzip and ETag): the app asks again on every content version change (src/listen/hooks.ts).
-    if (req.method === 'GET' && parts[1] === 'radio' && !parts[2]) return sendBuilt(req, res, () => publicRows('radio')); // gzip and ETag: the app asks again on every version change
-    if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
-      const q = babyNames.parseQuery(url.searchParams);
-      if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      return sendBuilt(req, res, () => ({ version: version(), ...babyNames.queryNames(shownRows('names'), { ...q.opts, scoped: loadConfig().feat_search_scopes === 'on' }) }));
-    }
-    // GET /api/kirtan-removed -> { ids }: the removed Library recordings, so a phone's saved copy says so.
-    if (req.method === 'GET' && parts[1] === 'kirtan-removed' && !parts[2]) {
-      return sendBuilt(req, res, () => {
-      // names: Library tracks whose ragi was moved or merged, so favourites saved under the old name show the new one.
-      const index = library();
-      const names = Object.fromEntries(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
-      // lists: the Kirtan library's own list rows the owner removed, so the Continue card never plays one again.
-      const blocked = [...removedStore.blocked()];
-      return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names };
-      });
-    }
-    if (req.method === 'GET' && isCollection(parts[1])) return sendBuilt(req, res, () => publicRows(parts[1]), { cache: 'no-cache' });
-
-    // admin
-    if (parts[1] === 'admin') {
-      if (parts[2] === 'login' && req.method === 'POST') {
-        const ip = clientIp(req);
-        if (DEFAULT_PASSWORD && (!isLoopback(ip) || !isLoopback(req.socket.remoteAddress || '') || viaTunnel(req))) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address).' });
-        const TOO_MANY = { error: 'Too many attempts. Try later.' };
-        const { password, device } = await body(req, 10_000);
-        const key = signins.keyOf(signinAddress(req), device);
-        if (!(await signins.slow(key))) return send(res, 429, TOO_MANY);
-        // Looked at after the wait and in one go with the comparison, so many tries sent at once cannot slip through.
-        if (signins.blocked(key)) return send(res, 429, TOO_MANY);
-        // Only text is a password: String(['pw']) is 'pw', so a list holding the password must not match it.
-        if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { signins.miss(key); return send(res, 401, { error: 'Wrong password' }); }
-        return send(res, 200, { token: makeToken(), device: signins.remember(device) });
-      }
-      // A player cannot send headers, so the private library's audio alone also takes the owner's token as ?t=. Same token,
-      // same check, same expiry; it is never logged (the request log keeps only the path).
-      const audioToken = parts[2] === 'local-library' && parts[3] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') ? url.searchParams.get('t') || '' : '';
-      const tok = (req.headers.authorization || '').replace('Bearer ', '') || audioToken;
-      if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' }, { 'Cache-Control': 'no-store' });
+// Everything under /api/admin once the person is signed in. by: { id, name, owner }.
+async function adminRoute(req, res, parts, url, by) {
+      if (parts[2] === 'me' && req.method === 'GET') return send(res, 200, { id: by.id, name: by.name, owner: by.owner }, { 'Cache-Control': 'no-store' });
+      if (parts[2] === 'changes') return await changesRoute(req, res, parts, url, by);
+      if (parts[2] === 'helpers') return await helpersRoute(req, res, parts);
       // The owner's private local library (feat_local_library, docs/LOCAL-LIBRARY.md): the list by ragi, and one file's audio.
       //   GET /api/admin/local-library                  -> { total, unknown, ragis: [{ name, count, items: [{ id, title, ragi, bytes, audio }] }] }
       //   GET|HEAD /api/admin/local-library/audio/<id>  -> the file, with byte ranges. Only the owner; there is no public address.
@@ -2114,8 +2018,25 @@ const server = http.createServer(guard.listener(async (req, res) => {
         return send(res, 200, out);
       }
       if (parts[2] === 'config') {
-        if (req.method === 'PUT') return send(res, 200, saveConfig(await body(req)));
-        return send(res, 200, loadConfig());
+        // PUT { changes: { key: value }, was: { key: what the page showed } }: only what was changed is saved. A setting
+        // that somebody else has changed since the page was opened is not written over: 409 with what it is now (H41).
+        if (req.method === 'PUT') {
+          const b = await body(req);
+          if (b.changes && typeof b.changes === 'object' && !Array.isArray(b.changes)) {
+            const now = loadConfig(), was = b.was && typeof b.was === 'object' ? b.was : {}, text = (v) => String(v ?? '').trim();
+            const keys = Object.keys(b.changes), known = new Set(CONFIG_FIELDS.map((f) => f.key));
+            if (!keys.length || !keys.every((k) => known.has(k))) return send(res, 400, { error: 'Unknown setting' });
+            if (!keys.every((k) => Object.hasOwn(was, k))) return send(res, 400, { error: 'Say what each setting was before' });
+            const conflicts = keys.filter((k) => text(was[k]) !== text(now[k]) && text(b.changes[k]) !== text(now[k])).map((k) => ({ key: k, label: LOG_LABELS.setting(k), now: now[k], mine: text(b.changes[k]), ...changes.last('config', k) }));
+            if (conflicts.length) return send(res, 409, { error: 'Someone changed these settings after you opened this page. Nothing was saved.', conflicts, config: now });
+            return send(res, 200, saveConfig({ ...now, ...b.changes }));
+          }
+          // The whole list at once is for scripts. From a web page it can only be a dashboard opened before this version,
+          // and what it shows may be hours old.
+          if (req.headers['sec-fetch-site']) return send(res, 409, { error: 'This page is older than the server, so nothing was saved. Load the page again, then make the change.' });
+          return send(res, 200, saveConfig(b));
+        }
+        return send(res, 200, loadConfig(), { 'Cache-Control': 'no-store' });
       }
       if (parts[2] === 'vyakhya' && parts[3] === 'coverage' && req.method === 'GET') return send(res, 200, vyakhya.coverage(load('vyakhya'), load('sources')));
       if (parts[2] === 'export' && req.method === 'GET') return send(res, 200, exportAll(), { 'Content-Disposition': 'attachment; filename="sangat-saathi-content.json"' });
@@ -2136,6 +2057,206 @@ const server = http.createServer(guard.listener(async (req, res) => {
       if (i < 0) return send(res, 404, { error: 'not found' });
       if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); rows[i] = row; save(c, rows); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
+  return send(res, 404, { error: 'not found' });
+}
+
+const server = http.createServer(guard.listener(async (req, res) => {
+  try {
+    if (/^\/+api\/+admin(\/|$|\?)/i.test(String(req.url))) {
+      const page = adminOrigin.judge(req.headers, ADMIN_ORIGINS);
+      adminOrigin.guardAnswer(res, page.cors);
+      if (!page.ok) return send(res, 403, { error: adminOrigin.REFUSED }, { 'Cache-Control': 'no-store' });
+    }
+    if (req.method === 'OPTIONS') return send(res, 204, {});
+    // "." and ".." in an address (also written %2e) would be folded away by the URL parser, so /api/admin/%2e%2e/x
+    // would reach another route than the one a proxy or a log shows. No real address has them: answered like any
+    // address that does not exist (404, as backend/tvgate.test.js expects for /tv/../server.js).
+    if (/(^|\/)(\.|%2e){1,2}(\/|$)/i.test(String(req.url).split('?')[0])) return send(res, 404, { error: 'not found' });
+    // "//x" reads as another host and does not parse: the caller's mistake, so a 400, not a fault of the server.
+    let url; try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, { error: 'Bad address' }); }
+    const parts = url.pathname.split('/').filter(Boolean);
+
+    if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(req, res);
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(req, res, parts[2]);
+    // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
+    if (parts[0] === 'tv' && tvPage.handle(req, res)) return;
+    if (parts[0] !== 'api') return send(res, 404, { error: 'not found' });
+
+    // public
+    if (req.method === 'GET' && parts[1] === 'version') return send(res, 200, { version: version() });
+    if (req.method === 'GET' && parts[1] === 'content') {
+      // no-cache: a browser asks every time and gets a short "not changed" (304) while it has the newest.
+      return sendBuilt(req, res, () => {
+      // Ask Sangat Saathi stays hidden in the app while the server has no ASK_AI_KEY, even with its switch on.
+      const config = loadConfig();
+      const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
+      if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
+      if (config.feat_granths_regroup === 'on') { const t = part('structure', () => tree.data(), null); if (t) out.structure = t; }
+      for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = part(c, () => publicRows(c), []);
+      return out;
+      }, { key: 'content', cache: 'no-cache' });
+    }
+    // Amritvela Trust local recordings (feat_amritvela_local): approved rows only, never the whole folder.
+    if (parts[1] === 'amritvela' && (parts[2] === 'local' || parts[2] === 'audio')) {
+      const c = loadConfig(), live = c.feat_amritvela_local === 'on' && c.feat_amritvela === 'on';
+      if (parts[2] === 'local' && req.method === 'GET' && parts.length === 3) return send(res, 200, { tracks: live ? avLocal.publicTracks(avLocalDir) : [], credit: avLocal.CREDIT }, { 'Cache-Control': 'no-store' });
+      if (parts[2] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') && parts.length === 4) return live ? avLocalAudio(req, res, parts[3], false) : send(res, 404, { error: 'Local Amritvela recordings are turned off' });
+      return send(res, 404, { error: 'Not found' });
+    }
+    // Our own kirtan copies (feat_kirtan_local): only the files listed in kirtan-local.json, inside its folder.
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'kirtan-local' && parts.length === 3) {
+      const local = localIndex();
+      return local.at ? kirtanLocal.serve(req, res, local.index, parts[2]) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
+    }
+    // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
+    // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
+      const c = loadConfig();
+      return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    // Which of its recordings are on this server; the app hides the rest.
+    if (req.method === 'GET' && parts[1] === 'sehaj' && parts[2] === 'tracks' && parts.length === 3) {
+      const c = loadConfig();
+      return send(res, 200, { have: c.feat_sehaj === 'on' ? sehaj.available(sehajDir, sehajCorrectedDir, c.feat_sehaj_speed_fix === 'on') : [] }, { 'Cache-Control': 'no-store' });
+    }
+    // Titles in the chosen language (feat_titles_i18n): only the owner's Punjabi and Hindi titles; nothing else is sent.
+    // Only the preview server lets the app show machine suggestions (flagged), for a native reader to check on a phone.
+    if (req.method === 'GET' && parts[1] === 'titles' && !parts[2]) {
+      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap(), { machine: review.reviewServer() })) : send(res, 404, { error: 'Titles in your language are turned off' });
+    }
+    if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
+      const c = loadConfig();
+      let w = c.feat_sehaj === 'on' ? trackWords(parts[3]) : null;
+      if (c.feat_sehaj_speed_fix === 'on') w = sehaj.correctedWords(sehajCorrectedDir, parts[3], w);
+      return w ? sendCached(req, res, w) : c.feat_sehaj === 'on' ? send(res, 200, { id: parts[3], none: true }) : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    if (req.method === 'HEAD' && parts[1] === 'library' && parts[2] === 'track' && parts[4] === 'backing' && parts.length === 5) return await libraryRoute(req, res, parts, url);
+    if (req.method === 'GET' && parts[1] === 'library') return await libraryRoute(req, res, parts, url);
+    // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
+    if (req.method === 'GET' && parts[1] === 'loudness' && parts.length <= 3) {
+      const lc = loadConfig();
+      if (lc.feat_library === 'off' && lc.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The library is turned off' });
+      const v = parts[2] ? loudness.one(parts[2]) : loudness.summary();
+      return v ? sendCached(req, res, v) : send(res, 404, { error: parts[2] ? 'This recording has not been measured' : 'No loudness numbers yet' });
+    }
+    // Outside pages in the app (request D): may this page be framed on the web? Headers only (backend/framecheck.js).
+    if (req.method === 'GET' && parts[1] === 'framecheck' && parts.length === 2) {
+      const r = await frameCheck.check(url.searchParams.get('url'));
+      // A passing failure ('unknown') is not kept by browsers, so the page is checked again next time.
+      return send(res, r.status, r.body, r.status === 200 && r.body.framing !== 'unknown' ? { 'Cache-Control': 'public, max-age=3600' } : { 'Cache-Control': 'no-store' });
+    }
+    // A SikhNet Play or SikhLive.com page as a list of recordings for the app's own player (backend/pageaudio.js).
+    if (req.method === 'GET' && parts[1] === 'page-audio' && parts.length === 2) {
+      const r = await pageAudio.read(url.searchParams.get('url'), { client: clientIp(req), fresh: url.searchParams.get('fresh') === '1' });
+      // A list with nothing in it is not kept by browsers, so Try again asks the server again.
+      return send(res, r.status, r.body, r.status === 200 && (r.body.tracks.length || r.body.folders.length) ? { 'Cache-Control': 'public, max-age=1800' } : { 'Cache-Control': 'no-store' });
+    }
+    // Saved copies of pages from SikhNet, Gurmat Veechar, Sri Guru Granth Darpan and sikh-history.com (backend/savedpages.js).
+    // Off: answers 404, and the app then treats every page as not saved (its links work as before).
+    if (parts[1] === 'saved-pages') {
+      if (loadConfig().feat_saved_pages !== 'on') return send(res, 404, { error: 'Saved pages are turned off', reason: 'off' }, { 'Cache-Control': 'no-store' });
+      return await savedPages.route(req, res, parts, url, { send, sendCached });
+    }
+    if (req.method === 'GET' && parts[1] === 'pothi') return await pothiApi.publicRoute(req, res, parts, url);
+    if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
+    if (parts[1] === 'points') return await pointsApi.publicRoute(req, res, parts, url);
+    if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
+    if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
+    if (parts[1] === 'kirat') return await kiratApi.publicRoute(req, res, parts, url);
+    if (parts[1] === 'onboarding') return await onboardingApi.publicRoute(req, res, parts);
+    if (parts[1] === 'gurmukhi-sound') return await gurmukhiSoundApi.publicRoute(req, res, parts);
+    if (parts[1] === 'harmonium' && parts[2] === 'shabads') return await shabadNotesApi.publicRoute(req, res, parts);
+    if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
+    if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
+    if (parts[1] === 'hukamnama') return await hukamApi.publicRoute(req, res, parts, url);
+    if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
+    // Calendar reminders sent to a browser while its page is closed (feat_reminders_fix, backend/remindpush.js):
+    // GET the key, POST the subscription with the coming reminder times, DELETE to stop.
+    if (parts[1] === 'reminders' && parts[2] === 'push' && !parts[3]) {
+      const head = { 'Cache-Control': 'no-store' };
+      if (loadConfig().feat_reminders_fix !== 'on') return send(res, 404, { error: 'Reminders are turned off' }, head);
+      if (req.method === 'GET') return send(res, 200, { on: true, vapidKey: remindPush.publicKey() }, head);
+      if (req.method !== 'POST' && req.method !== 'DELETE') return send(res, 405, { error: 'GET, POST or DELETE' }, head);
+      if (!remindRate(clientIp(req))) return send(res, 429, { error: 'Too many changes just now. Please try again in a while.' }, head);
+      const v = await body(req, 60000);
+      if (req.method === 'DELETE') return send(res, 200, { ok: true, deleted: remindPush.forget(v.endpoint) > 0 }, head);
+      return send(res, 200, { ok: true, ...remindPush.sync(v, String(req.headers.origin || '')) }, head);
+    }
+    if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
+    // GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit=  (feat_kirtan_library). The
+    // Library's kirtan tracks are part of it whether or not the Library screen (feat_library) is on: each streams from
+    // its own sikhlive.com link, straight to the phone.
+    if (req.method === 'GET' && parts[1] === 'kirtan-library' && !parts[2]) {
+      const config = loadConfig();
+      if (config.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The Kirtan library is turned off' });
+      const q = kirtanLib.parseQuery(url.searchParams);
+      if (q.error) return send(res, 400, { error: q.error, field: q.field });
+      q.opts.scoped = config.feat_search_scopes === 'on';
+      // Our own copies' paths become full https addresses when asked over https, for apps built before them.
+      const own = kirtanLocal.httpsBase(req);
+      return sendBuilt(req, res, () => ({ version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), own) }), { key: `${own} ${req.url}` });
+    }
+    // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
+    // address answers the same way, so a switched-off list is never served.
+    if (req.method === 'GET' && ((parts[1] === 'links' && isLinkList(parts[2]) && !parts[3]) || (isLinkList(parts[1]) && !parts[2]))) {
+      const list = parts[1] === 'links' ? parts[2] : parts[1];
+      const cfg = loadConfig();
+      if (!officialLinks.appView(list, [], cfg)) return send(res, 404, { error: 'This list is turned off' });
+      return sendBuilt(req, res, () => ({ version: version(), ...officialLinks.appView(list, load(list), cfg) }));
+    }
+    if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendBuilt(req, res, () => publicRows('events'));
+    // Radio stations (shown rows only, gzip and ETag): the app asks again on every content version change (src/listen/hooks.ts).
+    if (req.method === 'GET' && parts[1] === 'radio' && !parts[2]) return sendBuilt(req, res, () => publicRows('radio')); // gzip and ETag: the app asks again on every version change
+    if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
+      const q = babyNames.parseQuery(url.searchParams);
+      if (q.error) return send(res, 400, { error: q.error, field: q.field });
+      return sendBuilt(req, res, () => ({ version: version(), ...babyNames.queryNames(shownRows('names'), { ...q.opts, scoped: loadConfig().feat_search_scopes === 'on' }) }));
+    }
+    // GET /api/kirtan-removed -> { ids }: the removed Library recordings, so a phone's saved copy says so.
+    if (req.method === 'GET' && parts[1] === 'kirtan-removed' && !parts[2]) {
+      return sendBuilt(req, res, () => {
+      // names: Library tracks whose ragi was moved or merged, so favourites saved under the old name show the new one.
+      const index = library();
+      const names = Object.fromEntries(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
+      // lists: the Kirtan library's own list rows the owner removed, so the Continue card never plays one again.
+      const blocked = [...removedStore.blocked()];
+      return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names };
+      });
+    }
+    if (req.method === 'GET' && isCollection(parts[1])) return sendBuilt(req, res, () => publicRows(parts[1]), { cache: 'no-cache' });
+
+    // admin
+    if (parts[1] === 'admin') {
+      if (parts[2] === 'login' && req.method === 'POST') {
+        const ip = clientIp(req);
+        if (DEFAULT_PASSWORD && (!isLoopback(ip) || !isLoopback(req.socket.remoteAddress || '') || viaTunnel(req))) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address).' });
+        const TOO_MANY = { error: 'Too many attempts. Try later.' };
+        const { name, password, device } = await body(req, 10_000);
+        const key = signins.keyOf(signinAddress(req), device);
+        if (!(await signins.slow(key))) return send(res, 429, TOO_MANY);
+        // Looked at after the wait and in one go with the comparison, so many tries sent at once cannot slip through.
+        if (signins.blocked(key)) return send(res, 429, TOO_MANY);
+        // Only text is a password: String(['pw']) is 'pw', so a list holding the password must not match it.
+        // With a name it is a helper (their own password, backend/helpers.js); with none it is the owner.
+        if (typeof name === 'string' && name.trim()) {
+          signins.miss(key); // counted before the slow comparison, taken back when the password is right
+          const h = await helpers.signIn(name, password);
+          if (!h) return send(res, 401, { error: 'Wrong name or password' });
+          signins.right(key);
+          return send(res, 200, { token: makeToken(h), device: signins.remember(device), name: h.name, owner: false });
+        }
+        if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { signins.miss(key); return send(res, 401, { error: 'Wrong password' }); }
+        return send(res, 200, { token: makeToken(), device: signins.remember(device), name: helpersMod.OWNER.name, owner: true });
+      }
+      // A player cannot send headers, so the private library's audio alone also takes the owner's token as ?t=. Same token,
+      // same check, same expiry; it is never logged (the request log keeps only the path).
+      const audioToken = parts[2] === 'local-library' && parts[3] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') ? url.searchParams.get('t') || '' : '';
+      const tok = (req.headers.authorization || '').replace('Bearer ', '') || audioToken;
+      const by = whoIs(tok);
+      if (!by) return send(res, 401, { error: 'Unauthorized' }, { 'Cache-Control': 'no-store' });
+      if (!by.owner && helpersMod.OWNER_ONLY.has(parts[2])) return send(res, 403, { error: 'Only the owner can do this.' }, { 'Cache-Control': 'no-store' });
+      if (!changelog.isChange(req.method, parts)) return await adminRoute(req, res, parts, url, by);
+      return await changes.run({ by }, () => { writeDownWhenDone(req, res, parts, by); return adminRoute(req, res, parts, url, by); });
     }
     send(res, 404, { error: 'not found' });
   } catch (e) {

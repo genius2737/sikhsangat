@@ -37,6 +37,8 @@ function create({ secret, now = Date.now, tries = TRIES, windowMs = WINDOW_MS, b
       return true;
     },
     miss(key) { wrong.set(key, [...(wrong.get(key) || []), now()].slice(-tries * 2)); if (!key.startsWith('device:')) strangers = [...strangers, now()].slice(-busyAfter * 2); },
+    // A right password whose try was counted before a slow comparison: that one count is taken back.
+    right(key) { const l = wrong.get(key); if (l && l.length) wrong.set(key, l.slice(0, -1)); if (!key.startsWith('device:')) strangers = strangers.slice(0, -1); },
     // After a right password: the note this device keeps, the same one when it already has a good one.
     remember(note) { if (known(note)) return note; const id = crypto.randomBytes(12).toString('hex'); return `${id}.${sig(id)}`; },
   };
