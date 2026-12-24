@@ -73,6 +73,11 @@ export const V = {
   everyN: { en: 'Show a line every', pa: 'ਹਰ ਇੰਨੇ ਸਮੇਂ ਬਾਅਦ ਸਤਰ ਦਿਖਾਓ', hi: 'हर इतने समय में पंक्ति दिखाएँ' },
   secondsUnit: { en: 'seconds', pa: 'ਸਕਿੰਟ', hi: 'सेकंड' },
   shorter: { en: 'Shorter', pa: 'ਘੱਟ', hi: 'कम' },
+  // for the text size and how faint the words are (read out by screen readers)
+  smaller: { en: 'Smaller', pa: 'ਛੋਟਾ', hi: 'छोटा' },
+  bigger: { en: 'Bigger', pa: 'ਵੱਡਾ', hi: 'बड़ा' },
+  fainter: { en: 'Fainter', pa: 'ਹੋਰ ਹਲਕਾ', hi: 'और हल्का' },
+  clearer: { en: 'Clearer', pa: 'ਹੋਰ ਸਾਫ਼', hi: 'और साफ़' },
   longer: { en: 'Longer', pa: 'ਵੱਧ', hi: 'ज़्यादा' },
   shownFor: { en: 'Each line stays about', pa: 'ਹਰ ਸਤਰ ਲਗਭਗ ਇੰਨੀ ਦੇਰ ਰਹਿੰਦੀ ਹੈ', hi: 'हर पंक्ति लगभग इतनी देर रहती है' },
   shownForFloor: {

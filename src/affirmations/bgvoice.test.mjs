@@ -142,6 +142,14 @@ test('all text has English, Punjabi and Hindi, and makes no claim about the mind
   for (const s of helpLines('en')) assert.ok(!bad.test(s.replace(/no hidden or ultrasonic sound/i, '')), s);
   for (const s of all.filter((x) => /[A-Za-z]{4}/.test(x))) assert.ok(!/subconscious|reprogram|hypno|rewire|cure/i.test(s), s);
 });
+test('L15: the buttons for size and faintness say so to a screen reader', () => {
+  const page = fs.readFileSync('app/affirmations/voice.tsx', 'utf8');
+  const stepper = (label) => page.slice(page.indexOf(`<Stepper label={L(V.${label})}`)).split('/>')[0];
+  assert.match(stepper('size'), /minusLabel=\{L\(V\.smaller\)\} plusLabel=\{L\(V\.bigger\)\}/);
+  assert.match(stepper('transparency'), /minusLabel=\{L\(V\.fainter\)\} plusLabel=\{L\(V\.clearer\)\}/);
+  assert.match(stepper('mixVoice'), /V\.quieter/, 'a volume is still quieter and louder');
+  assert.equal(V.fainter.en, 'Fainter'); assert.equal(V.smaller.en, 'Smaller');
+});
 test('no hidden sound, no millisecond flashes, no test-encoding in the code', () => {
   const src = ['BackgroundVoice.tsx', 'bgvoice.ts', 'bgvoiceStore.ts'].map((f) => fs.readFileSync('src/affirmations/' + f, 'utf8')).join('\n') + fs.readFileSync('app/affirmations/voice.tsx', 'utf8');
   assert.ok(!/ultrasonic[^\n]*(frequency|hz)|19000|20000|encod/i.test(src.replace(/NO hidden, ultrasonic[^\n]*/i, '')), 'no hidden-audio code');

@@ -207,12 +207,12 @@ export default function BackgroundVoiceSettings() {
               <Text style={{ color: colourFor(ev.colour, dark), opacity: Math.max(op, 0.6), fontSize: sz, lineHeight: sz * 1.9 }}>{L(V.sampleLine)}</Text>
             </View>
             <Label>{L(V.size)}</Label>
-            <Stepper label={L(V.size)} text={`${sz}`} minusLabel={L(V.shorter)} plusLabel={L(V.longer)} atMin={sz <= SIZE_RANGE.min} atMax={sz >= SIZE_RANGE.max}
+            <Stepper label={L(V.size)} text={`${sz}`} minusLabel={L(V.smaller)} plusLabel={L(V.bigger)} atMin={sz <= SIZE_RANGE.min} atMax={sz >= SIZE_RANGE.max}
               onMinus={() => setEverywhere({ size: sz - 2 })} onPlus={() => setEverywhere({ size: sz + 2 })} />
             <Label>{L(V.colour)}</Label>
             <Choice label={L(V.colour)} value={ev.colour} options={COLOURS.map((c) => [c, L(V.colours[c])])} onChange={(c) => setEverywhere({ colour: c })} />
             <Label>{L(V.transparency)}</Label>
-            <Stepper label={L(V.transparency)} text={`${Math.round(op * 100)}%`} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={op <= 0.04} atMax={op >= CAPS.maxOpacity}
+            <Stepper label={L(V.transparency)} text={`${Math.round(op * 100)}%`} minusLabel={L(V.fainter)} plusLabel={L(V.clearer)} atMin={op <= 0.04} atMax={op >= CAPS.maxOpacity}
               onMinus={() => setEverywhere({ opacity: Math.max(0.04, op - 0.02) })} onPlus={() => setEverywhere({ opacity: Math.min(CAPS.maxOpacity, op + 0.02) })} />
             <Help>{L(V.transparencyHelp)}</Help>
           </>
