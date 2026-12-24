@@ -4,7 +4,8 @@
 import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 
-export type ServiceAction = 'play' | 'pause' | 'stop' | 'focus-lost' | 'focus-duck' | 'focus-back' | 'tick';
+// 'on': turned on by the service itself (Turn on in the notification); 'battery': it stopped at the battery stop.
+export type ServiceAction = 'play' | 'pause' | 'stop' | 'focus-lost' | 'focus-duck' | 'focus-back' | 'tick' | 'on' | 'battery';
 type NativeBgVoice = {
   overlayInBuild(): boolean;
   soundState(): 'incall' | 'other' | 'free';
@@ -25,6 +26,10 @@ type NativeBgVoice = {
   overlayClear(): boolean;
   overlaySession(): string | null;
   setAppForeground(on: boolean): boolean;
+  // Notification words and the "start again after the phone restarts" choice (allDayText.ts notificationWords), as JSON.
+  allDaySetup(json: string): boolean;
+  // Whether this build has the restart helper (plugins/withAllDay.js).
+  restartInBuild(): boolean;
   addListener(event: 'onAction', listener: (e: { action: ServiceAction }) => void): { remove(): void };
 };
 export const native = Platform.OS === 'android' ? requireOptionalNativeModule<NativeBgVoice>('SangatBgVoice') : null;

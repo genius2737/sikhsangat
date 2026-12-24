@@ -5,8 +5,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -18,22 +20,38 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import org.json.JSONObject
 
-// The background voice's foreground service (Android). It does not speak: the app's JavaScript does. The service keeps the
-// app alive with the screen off and shows a media-style notification with Pause/Play and Stop, and holds a PARTIAL wake
-// lock only while the voice is playing. It also sends a "tick" twice a second: React Native's own timers stop when the app
-// is in the background, so the app counts its beats from these.
-// Audio focus: asked for only when nothing else is playing, so the voice never stops or lowers another app's sound.
-// NOT verified on a real phone yet: see notes/120-background-voice-track.md.
+// The foreground service behind Positive affirmations over other apps and the background voice (Android). It does not
+// speak while the app is open: the app's JavaScript does. The service keeps the words going over other apps with the
+// screen on, after the app is closed or swiped away, until the person turns it Off (in the app or in the notification).
+// It shows a notification with Pause / Resume and Turn off, and sends a "tick" twice a second: React Native's own timers
+// stop when the app is in the background, so the app counts its beats from these.
+// Wake lock: a PARTIAL one, held only while the voice is on and playing (the words alone need no CPU with the screen off:
+// they cannot be seen then, and slots that pass while the phone sleeps are skipped).
+// Audio focus: asked for only while the voice is on and nothing else is playing, so it never stops another app's sound.
+// Start again after a restart (opt-in, BootReceiver): the last settings and lines are kept on this phone in private
+// SharedPreferences, never sent anywhere.
+// Foreground service types (Android 14+): "specialUse" for the words over other apps (the only type Android 15 allows to be
+// started after the phone boots), plus "mediaPlayback" while the voice is on, when the build declares both
+// (plugins/withAllDay.js). A build without that plugin keeps "mediaPlayback" only, as before.
+// NOT verified on a real phone yet: see docs/subliminal-compare.md.
 class BgVoiceService : Service() {
   companion object {
     const val CHANNEL = "bgvoice"
     const val ID = 7120
+    const val OFF_ID = 7121
     const val ACTION_START = "expo.modules.sangatbgvoice.START"
     const val ACTION_PLAY = "expo.modules.sangatbgvoice.PLAY"
     const val ACTION_PAUSE = "expo.modules.sangatbgvoice.PAUSE"
     const val ACTION_STOP = "expo.modules.sangatbgvoice.STOP"
-    // The wake lock never outlives this; each tick while playing renews it.
+    // Turn on again from the saved settings: after the phone restarts or the app is updated (BootReceiver, only if the
+    // person chose it), or "Turn on" in the Off notification.
+    const val ACTION_RESTORE = "expo.modules.sangatbgvoice.RESTORE"
+    // Android 14+ lets a person swipe a running service's notification away; it is put back so Turn off stays in reach.
+    const val ACTION_REPOST = "expo.modules.sangatbgvoice.REPOST"
+    const val PREFS = "sangat_affirm_allday"
+    // The wake lock never outlives this; each tick while the voice plays renews it.
     const val WAKE_LOCK_MAX_MS = 10L * 60L * 1000L
     const val TICK_MS = 500L
 
@@ -47,11 +65,29 @@ class BgVoiceService : Service() {
     // True while the app's JavaScript is alive (it speaks the voice itself). After the app is closed the service goes on by
     // itself: OverlayLayer then speaks the same lines with the phone's text-to-speech.
     @Volatile var jsAlive = false
+    // Whether the voice is on (from the app's settings): only then are the wake lock and audio focus held.
+    @Volatile var keepAwake = true
+
+    fun prefs(c: Context): SharedPreferences = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun setOverlay(json: String?) {
       overlayConfig = json
-      val layer = instance?.layer
+      keepAwake = json == null || try { JSONObject(json).optBoolean("keepAwake", true) } catch (e: Exception) { true }
+      val svc = instance
+      val layer = svc?.layer
       if (json != null) layer?.configure(json) else layer?.configure("{}")
+      if (svc != null) { svc.remember(); svc.applyWake() }
+    }
+
+    // The words for the notifications and the "start again after a restart" choice, from the app (one JSON text).
+    fun setup(c: Context, json: String) {
+      try {
+        val o = JSONObject(json)
+        val e = prefs(c).edit()
+        for (k in listOf("title", "text", "pause", "play", "stop", "offTitle", "offText", "turnOn")) o.optString(k, "").takeIf { it.isNotEmpty() }?.let { e.putString("label_$k", it.take(120)) }
+        e.putBoolean("restart", o.optBoolean("restart", false))
+        e.apply()
+      } catch (e: Exception) {}
     }
 
     fun intent(context: Context, action: String, title: String = "", text: String = "", pause: String = "Pause", play: String = "Play", stop: String = "Stop"): Intent =
@@ -69,12 +105,13 @@ class BgVoiceService : Service() {
   private var playLabel = "Play"
   private var stopLabel = "Stop"
   private var playing = false
+  private var fromBoot = false
   private var interrupted = false // a short interruption (a call): keep the focus request so we hear when it ends
   private val handler = Handler(Looper.getMainLooper())
   private val tick = object : Runnable {
     override fun run() {
       if (!running) return
-      if (playing) wake?.acquire(WAKE_LOCK_MAX_MS)
+      if (playing && keepAwake) wake?.acquire(WAKE_LOCK_MAX_MS)
       onAction?.invoke("tick")
       handler.postDelayed(this, TICK_MS)
     }
@@ -92,26 +129,62 @@ class BgVoiceService : Service() {
     given("stop")?.let { stopLabel = it }
     if (action == ACTION_START) text = intent.getStringExtra("text") ?: text else given("text")?.let { text = it }
     when (action) {
-      ACTION_START -> { begin(); setPlaying(true) }
+      ACTION_START -> { fromBoot = false; begin(); setPlaying(true) }
+      ACTION_RESTORE -> restore(intent.getBooleanExtra("fromBoot", false))
       // Only a tap on the notification is reported back; the app's own calls are not, or they would overwrite its state.
       ACTION_PLAY -> { interrupted = false; setPlaying(true); if (intent.getBooleanExtra("tap", false)) onAction?.invoke("play") }
       ACTION_PAUSE -> { val tap = intent.getBooleanExtra("tap", false); if (tap) interrupted = false; setPlaying(false); if (tap) onAction?.invoke("pause") }
-      ACTION_STOP -> { if (intent.getBooleanExtra("tap", false)) onAction?.invoke("stop"); end() }
+      ACTION_STOP -> { val tap = intent.getBooleanExtra("tap", false); if (tap) onAction?.invoke("stop"); end(tap) }
+      ACTION_REPOST -> if (running) show(false) else stopSelf()
     }
-    return START_NOT_STICKY // never restarted by the system: only a tap on Start begins it
+    // Never restarted by the system on its own: only the person's On (in the app or the notification), or their own
+    // "start again after a restart" choice (BootReceiver), begins it.
+    return START_NOT_STICKY
+  }
+
+  // Turn on from what was kept: the same lines, timing and start time as before, so a reopened app picks it up.
+  private fun restore(boot: Boolean) {
+    val p = prefs(this)
+    fun label(k: String, d: String) = p.getString("label_$k", null) ?: d
+    title = label("title", title.ifEmpty { "Positive affirmations are on" })
+    text = label("text", text)
+    pauseLabel = label("pause", pauseLabel)
+    playLabel = label("play", playLabel)
+    stopLabel = label("stop", stopLabel)
+    val saved = p.getString("config", null)
+    fromBoot = boot
+    if (saved != null && overlayConfig == null) setOverlay(saved)
+    begin()
+    if (saved == null) { end(false); return } // nothing to show: a started foreground service must still end cleanly
+    if (!running) return // Android refused the foreground start
+    setPlaying(true)
+    onAction?.invoke("on")
+  }
+
+  // Kept on this phone only, so "start again after a restart" and "Turn on" in the notification have something to show.
+  fun remember() {
+    val e = prefs(this).edit().putBoolean("on", running)
+    overlayConfig?.let { e.putString("config", it) }
+    if (title.isNotEmpty()) e.putString("label_title", title)
+    e.apply()
   }
 
   private fun begin() {
     val nm = getSystemService(NotificationManager::class.java)
-    if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, title.ifEmpty { "Background voice" }, NotificationManager.IMPORTANCE_LOW))
+    if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, title.ifEmpty { "Positive affirmations" }, NotificationManager.IMPORTANCE_LOW))
+    nm.cancel(OFF_ID)
     // Start pressed again while it already runs (for example after the app was reopened): replace, never double up.
     session?.release()
     layer?.release()
     session = MediaSession(this, "SangatBgVoice").apply { isActive = true }
     running = true
     instance = this
-    layer = OverlayLayer(this).also { l -> overlayConfig?.let { l.configure(it) } }
-    show(true)
+    layer = OverlayLayer(this).also { l ->
+      l.onBatteryStop = { onAction?.invoke("battery"); end(false) }
+      overlayConfig?.let { l.configure(it) }
+    }
+    if (!show(true)) return
+    remember()
     handler.removeCallbacks(tick)
     handler.postDelayed(tick, TICK_MS)
   }
@@ -120,31 +193,82 @@ class BgVoiceService : Service() {
     if (!running) return
     playing = on
     layer?.setPlaying(on) // Pause hides the words over other apps too
-    if (on) { takeFocus(); holdWake() } else { if (!interrupted) dropFocus(); releaseWake() }
+    applyWake()
     session?.setPlaybackState(PlaybackState.Builder()
       .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP)
       .setState(if (on) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, 0, 1f).build())
     show(false)
   }
 
+  fun applyWake() {
+    if (playing && keepAwake) { takeFocus(); holdWake() } else { if (!interrupted) dropFocus(); releaseWake() }
+  }
+
   private fun pending(action: String, code: Int): PendingIntent =
     PendingIntent.getService(this, code, intent(this, action).putExtra("tap", true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-  private fun show(first: Boolean) {
-    val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
+  // A tap on the notification itself opens the app.
+  private fun openApp(): PendingIntent? {
+    val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return null
+    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    return PendingIntent.getActivity(this, 4, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+  }
+
+  private fun builder(): Notification.Builder =
+    if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
+
+  // Which kinds of foreground service to run as (see the note at the top).
+  private fun fgsType(): Int {
+    val media = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+    if (Build.VERSION.SDK_INT < 34) return media
+    val declared = try {
+      @Suppress("DEPRECATION") packageManager.getServiceInfo(ComponentName(this, BgVoiceService::class.java), 0).foregroundServiceType
+    } catch (e: Exception) { media }
+    val special = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+    if ((declared and special) == 0) return media
+    // Android 15 does not allow a media service to be started by the phone booting, so after a restart it is special use only.
+    return if (keepAwake && !fromBoot && (declared and media) != 0) special or media else special
+  }
+
+  // Returns false if Android refused to run it in the foreground (then it ends itself at once).
+  private fun show(first: Boolean): Boolean {
     val toggle = if (playing) Notification.Action.Builder(null, pauseLabel, pending(ACTION_PAUSE, 1)).build()
                  else Notification.Action.Builder(null, playLabel, pending(ACTION_PLAY, 2)).build()
     val stop = Notification.Action.Builder(null, stopLabel, pending(ACTION_STOP, 3)).build()
-    val n = builder.setContentTitle(title).setContentText(text).setSmallIcon(applicationInfo.icon)
+    val b = builder().setContentTitle(title).setContentText(text).setSmallIcon(applicationInfo.icon)
       .setOngoing(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PUBLIC)
       .addAction(toggle).addAction(stop)
+      .setDeleteIntent(PendingIntent.getService(this, 5, intent(this, ACTION_REPOST), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
       .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
-      .build()
+    openApp()?.let { b.setContentIntent(it) }
+    if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+    val n = b.build()
     if (first) {
-      if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(ID, n)
+      try {
+        if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, fgsType()) else startForeground(ID, n)
+      } catch (e: Exception) {
+        // Android would not let it start (for example a background start it does not allow): end quietly, nothing runs.
+        end(false)
+        return false
+      }
     } else {
       getSystemService(NotificationManager::class.java).notify(ID, n)
     }
+    return true
+  }
+
+  // After Turn off in the notification: a plain notification the person can swipe away, with Turn on, so the On/Off is
+  // in the notification both ways. Turned off inside the app, nothing is left behind.
+  private fun showOff() {
+    val p = prefs(this)
+    if (p.getString("config", null) == null || Build.VERSION.SDK_INT < 26) return
+    val on = PendingIntent.getForegroundService(this, 6, Intent(this, BgVoiceService::class.java).setAction(ACTION_RESTORE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    val b = builder().setContentTitle(p.getString("label_offTitle", null) ?: "Positive affirmations are off")
+      .setContentText(p.getString("label_offText", null) ?: "")
+      .setSmallIcon(applicationInfo.icon).setAutoCancel(true).setOnlyAlertOnce(true)
+      .addAction(Notification.Action.Builder(null, p.getString("label_turnOn", null) ?: "Turn on", on).build())
+    openApp()?.let { b.setContentIntent(it) }
+    try { getSystemService(NotificationManager::class.java).notify(OFF_ID, b.build()) } catch (e: Exception) {}
   }
 
   private fun takeFocus() {
@@ -178,7 +302,8 @@ class BgVoiceService : Service() {
 
   private fun releaseWake() { wake?.takeIf { it.isHeld }?.release(); wake = null }
 
-  private fun end() {
+  // Off. `fromNotification`: Turn off was tapped in the notification, so the Off notification with Turn on is shown.
+  private fun end(fromNotification: Boolean = false) {
     playing = false
     interrupted = false
     handler.removeCallbacks(tick)
@@ -188,7 +313,10 @@ class BgVoiceService : Service() {
     instance = null
     overlayConfig = null
     running = false
+    // Off is remembered: a restart never turns it back on after the person turned it off. The lines stay kept for Turn on.
+    prefs(this).edit().putBoolean("on", false).apply()
     stopForeground(STOP_FOREGROUND_REMOVE)
+    if (fromNotification) showOff()
     stopSelf()
   }
 
@@ -196,6 +324,7 @@ class BgVoiceService : Service() {
     handler.removeCallbacks(tick)
     layer?.release(); layer = null
     if (instance === this) instance = null
+    // Destroyed by the system rather than turned off: "on" stays saved, so the person's restart choice can bring it back.
     if (running) { running = false; dropFocus(); releaseWake(); session?.release(); session = null }
     super.onDestroy()
   }

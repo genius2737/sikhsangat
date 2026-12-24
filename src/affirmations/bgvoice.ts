@@ -51,10 +51,13 @@ export type BgVoicePrefs = {
   minimiseOnStart: boolean; // only shown where the phone app can do it
   overOtherApps: boolean; // Android only: also show the words briefly over other apps (needs Display over other apps)
   allDay: AllDay;
+  // Android only, off by default: if the words were On when the phone turned off, turn them On again after it restarts
+  // (BootReceiver in modules/sangat-bgvoice). Off stays Off.
+  restartAfterBoot: boolean;
 };
 export const DEFAULT_BGVOICE: BgVoicePrefs = {
   voiceOn: false, source: 'device', voiceId: '', speed: 'normal', volume: VOLUME.default, ownVolume: 1, bgSoundVolume: 0.3,
-  minimiseOnStart: false, overOtherApps: false, allDay: DEFAULT_ALL_DAY,
+  minimiseOnStart: false, overOtherApps: false, allDay: DEFAULT_ALL_DAY, restartAfterBoot: false,
 };
 export function cleanBgVoice(raw: unknown): BgVoicePrefs {
   let v: any = raw;
@@ -74,6 +77,7 @@ export function cleanBgVoice(raw: unknown): BgVoicePrefs {
       on: a.on === true, warningSeen: a.warningSeen === true, stopBelow: cleanBatteryStop(a.stopBelow ?? 20),
       schedule: { on: s.on === true, start: cleanMinutes(s.start, DEFAULT_SCHEDULE.start), end: cleanMinutes(s.end, DEFAULT_SCHEDULE.end) },
     },
+    restartAfterBoot: v.restartAfterBoot === true,
   };
 }
 
