@@ -10,6 +10,7 @@ import { radius } from '@/theme';
 import { useChrome } from '@/chrome/useChrome';
 export default function AmritvelaPlayer({ onReport, volume = 100, live, label }: { volume?: number; onReport: (r: LiveReport) => void; live?: string; label?: string }) {
   const ct = useChrome();
+  const named = label || ct('{title}: YouTube video player', { title: ct(TEXT.title) });
   const ref = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(() => playerHtml(live), [live]);
   const report = useRef(onReport);
@@ -37,7 +38,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100, live, label }:
         ref,
         srcDoc: html,
         onLoad: sendVol,
-        title: label || ct('{title}: YouTube video player', { title: ct(TEXT.title) }),
+        title: named,
         allow: 'encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
         referrerPolicy: FRAME_REFERRER,

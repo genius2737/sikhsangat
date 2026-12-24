@@ -323,7 +323,7 @@ test('every button is big and named for screen readers', () => {
   assert.match(src, /minHeight: 44/, 'the More from the trust rows are 44 px targets');
   assert.match(src, /accessibilityLabel=\{`\$\{TEXT\.watch\}/);
   assert.match(read('./Player.tsx'), /accessibilityLabel=/);
-  assert.match(read('./Player.web.tsx'), /title: label \|\| ct\('\{title\}: YouTube video player', \{ title: ct\(TEXT\.title\) \}\)/);
+  assert.match(read('./Player.web.tsx'), /const named = label \|\| ct\('\{title\}: YouTube video player', \{ title: ct\(TEXT\.title\) \}\);[\s\S]*title: named,/);
 });
 
 // ---------- the switch ----------
