@@ -84,6 +84,27 @@ const OLD = { 2: ['japji sahib', 'jap ji sahib', 'sri jap ji sahib', 'japjee sah
   21: ['rehraas sahib', 'rehras sahib', 'rahiras sahib', 'sampuran rehiraas sahib'], 23: ['sohila sahib', 'kirtan sohelia', 'kirtan sohila', 'kirtan sohela', 'keertan shoila'], 31: ['sukhmani sahib'] };
 for (const [id, names] of Object.entries(OLD)) for (const n of names) assert.strictEqual(b.baniOfTitle(n), Number(id), n);
 for (const id of [2, 4, 6, 7, 8, 9, 10, 21, 23, 24, 29, 31, 90]) assert.ok(b.TITLE_BANIS.includes(id), `title matches defined for bani ${id}`);
+// Added 24 Dec 2026 (the Paath audio rows of docs/bani-audio-missing.md): full names only, the guards above still hold.
+const MORE_YES = [
+  // A name ending in a number ("P-10", "Mahalla 5", "Mahala 9") reads as a part (PART), so the reader does not follow it
+  // by length: the cautious side, as before.
+  ['Shabad Hazare P-10', 5, false], ['Shabad Hazare Patshahi 10', 5, false], ['13. Shabad Hazare Patsahi 10 - Dussehra Mahattam Paath 2019', 5, true],
+  ['Siri Guru Granth Sahib - 190 Funhey Mahalla 5 Ang1361', 17, true], ['Phunhe Mahalla 5', 17, false],
+  ['Siri Guru Granth Sahib - 191 Choubolay Mahalla 5 Ang1363', 18, true], ['Chaubole Mahalla 5', 18, false],
+  ['Shastar Naam Mala', 19, true], ['Aarti Aarta', 22, true], ['Aarti Aarta Kirtan', 22, false],
+  ['Salok Mahala 9', 30, false], ['Salok Mohalla 9', 30, false], ['Shlok Mehla 9', 30, false], ['Nove Mahalle De Salok', 30, true],
+  ['Siri Guru Granth Sahib - 202 Salok Mahalla 9 Ang1426', 30, true],
+  ['Siri Guru Granth Sahib - 126 Raag Ramkalee Ang923 Sadd', 46, true], ['Ramkali Sadd', 46, true], ['Ugardanti', 53, true], ['Ugradanti', 53, true],
+  ['Siri Guru Granth Sahib - 193 Salok Sheikh Farid Ke Ang1377', 78, true], ['Salok Baba Farid Ji', 78, true],
+  ['Siri Guru Granth Sahib - 130 Raag Ramkalee Ang947 Ramkalee Ki Vaar M3', 99, true], ['Ramkali Ki Vaar Mahalla 5', 100, false],
+  ['Ramkalee Ki Vaar Rai Balvand', 101, true],
+];
+for (const [title, id, follow] of MORE_YES) assert.deepStrictEqual(b.matchTitle(title), { baniId: id, follow }, title);
+for (const title of ['Shabad Hazare', 'Sadd', 'Sad Song', 'Aarti', 'Ramkali Ki Vaar', 'Shastar', 'Farida Bure Da Bhala Kar', 'Salok Bhagat Kabir Jio Ke',
+  'Salok Vaaran Te Vadeek', 'Salok Mahalla 9 Katha', 'Salok Sheikh Farid Viakhya', 'Gauri Ki Vaar Mahalla 5']) {
+  assert.strictEqual(b.baniOfTitle(title), null, `still no bani: "${title}"`);
+}
+for (const id of [5, 17, 18, 19, 22, 30, 46, 53, 78, 99, 100, 101]) assert.ok(b.TITLE_BANIS.includes(id), `title matches defined for bani ${id}`);
 
 const T = (id, title, heading = b.HEADING) => ({ id, title, heading, artist: 'A', url: 'https://x.test/' + id, credit: 'C' });
 const shown = [T('p', 'Jaap Sahib Part 2'), T('a', 'Jaap Sahib'), T('b', 'Jaap Sahib Viakhya'), T('c', 'Jaap Sahib', 'Sikh Songs'), T('d', 'Jaap Sahib - Bhai Jarnail Singh'), T('e', 'Japji Sahib')];

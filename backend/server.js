@@ -77,6 +77,7 @@ const kirtanLib = require('./kirtanlibrary');
 const ragiDisplay = require('./ragidisplay');
 const kirtanRaags = require('./kirtanraags');
 const kirtanLocal = require('./kirtanlocal');
+const localLibrary = require('./locallibrary');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
 const singPitch = require('./singpitch');
@@ -513,6 +514,7 @@ const CONFIG_FIELDS = [
   { key: 'onboarding_welcome', label: 'Welcome screen: show it only after the tour (once), or on every start while signed out (signedout)', type: 'select', options: ['once', 'signedout'], default: 'once' },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirtan_local', label: 'Feature: our own kirtan copies (the downloads sorted by ragi with npm run kirtan:sort, listed in kirtan-local.json; they play from this server, and the outside link of the same Shabad by the same ragi leaves the Kirtan library)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_local_library', label: 'Feature: the owner\'s private local library (his own kirtan and shabad recordings from his PC, by ragi, listed in local-library.json made by scripts/scan-gurmat.mjs; shown and played only to the signed-in owner, in the dashboard and in the app; never public)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirtan_raag_list', label: 'Feature: Kirtan library raag list (more recorded kirtan sorted by raga, from the checked list in kirtan-raags.json made by npm run raag:list; tracks the library already places keep their raga)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
@@ -657,6 +659,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_harm_tutor',
   // On since 2026-12-24 (feature/last-teacher, finished): the teacher guide in the Harmonium tutor. Fixed rules, offline. Needs the tutor.
   'feat_harm_teacher',
+  // On since 2026-12-24 (feature/local-kirtan, finished): the owner's private local library. Answers only the signed-in owner; with no
+  // local-library.json it lists nothing.
+  'feat_local_library',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of
@@ -1258,6 +1263,21 @@ function localIndex() {
   return localCache;
 }
 
+// The owner's private local library (backend/locallibrary.js, feat_local_library): DATA_DIR/local-library.json, made on his PC by
+// scripts/scan-gurmat.mjs. Read again only when the file changes; a damaged file gives no recordings and is logged.
+const PRIVATE_LIB_FILE = path.join(DATA_DIR, localLibrary.FILE);
+let privateLibCache = { at: -1, index: localLibrary.cleanFile(null) };
+function privateLibrary() {
+  let at = 0; try { at = fs.statSync(PRIVATE_LIB_FILE).mtimeMs; } catch {}
+  if (!at) return localLibrary.cleanFile(null);
+  if (at !== privateLibCache.at) {
+    let index = localLibrary.cleanFile(null);
+    try { index = localLibrary.cleanFile(JSON.parse(fs.readFileSync(PRIVATE_LIB_FILE, 'utf8'))); } catch (e) { console.error('local-library.json not loaded:', e.message); }
+    privateLibCache = { at, index };
+  }
+  return privateLibCache.index;
+}
+
 // The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json,
 // made by npm run raag:list. raagListAt: the file's time while the switch is on, else 0. raagList: its rows (read again
 // only when the file changes; a damaged file gives none and is logged once).
@@ -1726,8 +1746,20 @@ const server = http.createServer(async (req, res) => {
         if (typeof password !== 'string' || !safeEq(password, ADMIN_PASSWORD)) { const now = Date.now(); allFails.push(now); attempts.set(ip, [...(attempts.get(ip) || []), now]); return send(res, 401, { error: 'Wrong password' }); }
         return send(res, 200, { token: makeToken() });
       }
-      const tok = (req.headers.authorization || '').replace('Bearer ', '');
-      if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
+      // A player cannot send headers, so the private library's audio alone also takes the owner's token as ?t=. Same token,
+      // same check, same expiry; it is never logged (the request log keeps only the path).
+      const audioToken = parts[2] === 'local-library' && parts[3] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') ? url.searchParams.get('t') || '' : '';
+      const tok = (req.headers.authorization || '').replace('Bearer ', '') || audioToken;
+      if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' }, { 'Cache-Control': 'no-store' });
+      // The owner's private local library (feat_local_library, docs/LOCAL-LIBRARY.md): the list by ragi, and one file's audio.
+      //   GET /api/admin/local-library                  -> { total, unknown, ragis: [{ name, count, items: [{ id, title, ragi, bytes, audio }] }] }
+      //   GET|HEAD /api/admin/local-library/audio/<id>  -> the file, with byte ranges. Only the owner; there is no public address.
+      if (parts[2] === 'local-library') {
+        if (loadConfig().feat_local_library !== 'on') return send(res, 404, { error: 'The private local library is turned off' }, { 'Cache-Control': 'no-store' });
+        if (parts.length === 3 && req.method === 'GET') return send(res, 200, localLibrary.view(privateLibrary()), { 'Cache-Control': 'no-store' });
+        if (parts[3] === 'audio' && parts.length === 5 && (req.method === 'GET' || req.method === 'HEAD')) return localLibrary.serve(req, res, privateLibrary(), parts[4]);
+        return send(res, 404, { error: 'not found' }, { 'Cache-Control': 'no-store' });
+      }
       // Amritvela local recordings: the owner approves ONE file at a time, typing the licence note and where the proof is kept.
       //   GET  /api/admin/amritvela-local
       //   POST /api/admin/amritvela-local { file, action: approve | unapprove, licenceNote, proof }

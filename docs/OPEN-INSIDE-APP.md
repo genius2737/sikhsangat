@@ -5,6 +5,16 @@
 website, another browser tab or another app. The section "30 Nov 2026 changes" below lists what changed; the older
 text after it is kept as the record of request D, with its "leaves the app" parts replaced.
 
+## 24 Dec 2026 changes (owner: every link opens inside the app; on the web, embed where the site allows it)
+
+- The website now frames another site's page when that site's own headers allow it: the sites in
+  `src/links/webFrame.ts` (checked 24 Dec 2026), and only after the server's header check (`/api/framecheck`) answers
+  "allowed" for that page. The website CSP's `frame-src` adds exactly those sites. The frame uses the shared sandbox.
+  This replaces the 2 Dec rule that the website never frames another site's page. That rule still holds for every
+  site not on the list.
+- A site that refuses gets a card saying so plainly, with no button that leaves the app. On Credits, the row says it.
+- Every remaining case, with its reason: docs/links-still-not-opening.md and docs/links-not-inapp.csv.
+
 ## 19 Dec 2026 changes (owner: every link plays inside our app, never their site or app)
 
 The owner reports he has the permissions for this content.
