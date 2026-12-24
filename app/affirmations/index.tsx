@@ -17,7 +17,8 @@ const ICONS: Record<ThemeId, IconName> = {
 };
 const COUNTS = countByTheme(WORDS);
 
-const startPlaying =(source: Source) => { update((s) => ({ ...s, source })); router.push('/affirmations/play'); };
+// "Start: Calm" really starts (L10): the player plays as it opens.
+const startPlaying = (source: Source) => { update((s) => ({ ...s, source })); router.push({ pathname: '/affirmations/play', params: { start: '1' } }); };
 
 export default function Affirmations() {
   const t = useTheme();

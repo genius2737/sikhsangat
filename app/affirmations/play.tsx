@@ -2,7 +2,7 @@
 // and a What's playing view with everything that is playing and how loud.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ import { useDark } from '@/store';
 import { useDisplay } from '@/display/context';
 import { useContent } from '@/content';
 import {
-  SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, remaining, voiceIn,
+  SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, playsAtOnce, remaining, voiceIn,
   type Line, type Speed,
 } from '@/affirmations/logic';
 import { WORDS } from '@/affirmations/words';
@@ -78,6 +78,11 @@ export default function Play() {
   // Silent mode's flashing words wait for the photosensitivity warning to be accepted (once).
   const needFlashNote = silent && !prefs.flashNoteSeen;
   useEffect(() => { if (needFlashNote && p.playing) p.stop(); }, [needFlashNote, p.playing]);
+  // Opened by a Start button: play once, as soon as the lines are here. The mark is taken off the address, so a reload or a way
+  // back to this page does not start it again.
+  const { start } = useLocalSearchParams() as { start?: string };
+  const startNow = on('affirmations') && playsAtOnce(start, { lines: lines.length, noteSeen: prefs.noteSeen, needFlashNote });
+  useEffect(() => { if (startNow) { router.setParams({ start: undefined }); p.play(); } }, [startNow]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { Animated.timing(opacity, { toValue: target, duration: 250, useNativeDriver: true }).start(); }, [target]);
 
   if (!on('affirmations')) return <AffOff />;

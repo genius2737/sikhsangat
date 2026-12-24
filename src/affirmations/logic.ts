@@ -174,6 +174,11 @@ export function flashOpacity(mode: Mode, into: number, duration: number, still: 
 export const MIN_FLASH_GAP_MS = 334;
 export const flashAllowed = (lastStart: number, now: number) => now - lastStart >= MIN_FLASH_GAP_MS;
 
+// Opened by a Start button (?start=1): play at once, but only when there is a line and both notes have been read. Otherwise the
+// page waits with its note and Play button, as before.
+export const playsAtOnce = (start: unknown, o: { lines: number; noteSeen: boolean; needFlashNote: boolean }) =>
+  start === '1' && o.lines > 0 && o.noteSeen && !o.needFlashNote;
+
 export type Position = { index: number; round: number; into: number; done: boolean };
 // Where the player is after `elapsed` ms, with each line taking durations[i]. Without loop it stops after one pass.
 export function positionAt(durations: number[], elapsed: number, loop: boolean): Position {

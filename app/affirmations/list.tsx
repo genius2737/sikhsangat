@@ -111,7 +111,7 @@ export default function AffirmationList() {
     setEditing(null);
     setProblem('');
   };
-  const play = () => { update((s) => ({ ...s, source })); router.push('/affirmations/play'); };
+  const play = () => { update((s) => ({ ...s, source })); router.push({ pathname: '/affirmations/play', params: { start: '1' } }); };
   // Send to TV: a copy of this list's words goes to the TV code typed here. Nothing about the phone list changes.
   const sendTv = async () => {
     if (!tv || !list || tv.busy) return;
