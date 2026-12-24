@@ -20,8 +20,7 @@ import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { TEXT as OWNER_TEXT } from '@/locallibrary/logic';
 import { useEverywhere, useBackgroundLines } from '@/affirmations/everywhereStore';
 import { statusOf, STATUS_TEXT } from '@/affirmations/everywhere';
-import { TEXT as AFFIRM, t3 } from '@/affirmations/everywhereText';
-import { V as VOICE } from '@/affirmations/bgvoiceText';
+import { EVERYWHERE, VOICE_TITLE, t3 } from '@/affirmations/notice';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
@@ -46,7 +45,7 @@ function AffirmRow() {
   const lang = useChromeLang();
   const p = useEverywhere();
   const { pool } = useBackgroundLines(p);
-  return <ListItem icon="leaf" label={t3(AFFIRM.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
+  return <ListItem icon="leaf" label={t3(EVERYWHERE.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
 }
 
 function ReminderSettings() {
@@ -385,7 +384,7 @@ function SettingsList({ has }: { has: { language: boolean } }) {
       {on('affirm_everywhere') ? (
         <ListGroup>
           <AffirmRow />
-          {on('bg_voice') ? <ListItem icon="volume-low" label={t3(VOICE.title, lang)} detail={ct('A calm voice reads your lines quietly. Start, voice, volume and Run all day.')} onPress={() => router.push('/affirmations/voice')} /> : null}
+          {on('bg_voice') ? <ListItem icon="volume-low" label={t3(VOICE_TITLE, lang)} detail={ct('A calm voice reads your lines quietly. Start, voice, volume and Run all day.')} onPress={() => router.push('/affirmations/voice')} /> : null}
         </ListGroup>
       ) : null}
       {on('accounts') && API_URL ? (

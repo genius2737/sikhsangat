@@ -5,7 +5,7 @@ import { Card, P, Pill, Screen, SwitchRow, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
-import * as V from '@/voice/scripts';
+import * as V from '@/voice/notes';
 import { LANGS, toItems } from '@/voice/logic';
 import { useVoice } from '@/voice/engine';
 import { NoVoiceNote, VoiceBar } from '@/voice/components';

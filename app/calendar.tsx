@@ -5,7 +5,8 @@ import { Card, GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, showO
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { DateTile, NextHero } from '@/calendar/Layout';
 import { Icon } from '@/art/Icon';
-import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
+import { EventDetail, ReminderSwitch } from '@/calendar/EventDetail';
+import { CategoryDot, ReviewNote, VerifyNote } from '@/calendar/notes';
 import { useEventReminderSync, useEvents, useNow } from '@/calendar/hooks';
 import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';

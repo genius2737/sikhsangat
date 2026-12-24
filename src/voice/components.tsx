@@ -5,28 +5,41 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
 import { Button, Card, Pill, type, typo, useTheme, radius } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import type { CourseStep } from '@/harmonium/course';
-import { SWARA_PA } from '@/harmonium/course';
-import { MIDDLE_SA } from '@/harmonium/logic';
+import { MIDDLE_SA, SWARA_PA } from '@/harmonium/basics';
 import type { Page, StepSpec } from '@/data/course';
 import { LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
 import { GAMES } from '@/learn/logic';
 import type { CoachNote } from '@/learn/coach';
-import * as V from './scripts';
+import { StateNote } from '@/page/parts';
+import { NO_ENGLISH_VOICE, NO_HINDI_VOICE } from './notes';
+import { useScripts } from './useScripts';
 import {
   clipList, coachLines, gameIntro, harmoniumLearn, harmoniumPrompt, harmoniumRecap, harmoniumSlip, harmoniumTry, LANGS, pageClips, punjabiPage,
-  sargamClips, type Clip, type Item,
+  sargamClips, type Clip, type Item, type Lang, type V as Scripts,
 } from './logic';
-import { useVoice, type Voice } from './engine';
+import { useVoice, type Voice as Engine } from './engine';
 import { hasRecording, RECORDINGS } from './recordings';
-import { claim } from './store';
+import { claim, usePrefs } from './store';
 
 export const CLIPS: Clip[] = clipList({ letters: LETTERS, vowels: VOWELS, signs: SIGNS, nukta: NUKTA_LETTERS, swara: SWARA_PA });
 const NO_ITEMS: Item[] = [];
+
+// The tutor on one screen: what it says is made from the scripts, which are read in once it is switched on. Until they are
+// there it has nothing to say; `lost`: they could not be loaded, and this asks for them again.
+type Voice = Engine & { lost?: (() => void) | null };
+function useTutor(key: string, build: (lang: Lang, V: Scripts) => Item[], quiet?: { note?: boolean; listen?: boolean }): { voice: Voice; V: Scripts | undefined } {
+  const feature = useContent().on('voice');
+  const [prefs] = usePrefs();
+  const { V, failed, again } = useScripts(feature && prefs.on);
+  const voice = useVoice(V ? key : `${key}:waiting`, (lang) => (V ? build(lang, V) : NO_ITEMS), quiet);
+  return { voice: { ...voice, lost: failed ? again : null }, V };
+}
 
 // ---------- the bar ----------
 // onSettings: the bar is on the Voice Tutor page itself, so its Settings button (which opens that page) is left out.
@@ -61,6 +74,7 @@ export function VoiceBar({ voice, clips = [], scale = 1, onSettings }: { voice: 
         <Pill label={ct('Off')} icon="volume-mute" onPress={() => setPrefs({ on: false })} accessibilityLabel={ct('Turn off the Voice Tutor')} />
       </View>
       {status === 'missing' ? <NoVoiceNote lang={prefs.lang} onEnglish={() => setPrefs({ lang: 'en-IN' })} /> : null}
+      {voice.lost ? <StateNote kind="offline" body={ct('This part could not be loaded. Check your internet and try again.')} action={ct('Try again')} onAction={voice.lost} /> : null}
       {waiting ? <Text style={[typo('small', ct('Voice Tutor')), { color: t.sub, marginTop: 8 }]}>{ct(waiting === 'mic' ? 'The voice waits while Listen to me is listening.' : 'The voice waits while the harmonium plays.')}</Text> : null}
       <Transcript items={q.items} at={q.at} lit={playing} scale={scale} />
       {heard.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{heard.map((c) => <HearClip key={c.file} clip={c} />)}</View> : null}
@@ -90,8 +104,8 @@ function Transcript({ items, at, lit, scale }: { items: Item[]; at: number; lit:
 export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () => void }) {
   const t = useTheme();
   const ct = useChrome();
-  if (lang !== 'hi-IN') return <Text style={[typo('small', ct(V.NO_ENGLISH_VOICE)), { color: t.ink, marginTop: 8 }]}>{ct(V.NO_ENGLISH_VOICE)}</Text>;
-  const N = V.NO_HINDI_VOICE;
+  if (lang !== 'hi-IN') return <Text style={[typo('small', ct(NO_ENGLISH_VOICE)), { color: t.ink, marginTop: 8 }]}>{ct(NO_ENGLISH_VOICE)}</Text>;
+  const N = NO_HINDI_VOICE;
   return (
     <View style={{ marginTop: 10, padding: 10, borderRadius: radius.chip, backgroundColor: t.card, gap: 4 }}>
       <Text style={[type.bodyStrong, { color: t.ink }]}>{N.hi}</Text>
@@ -127,20 +141,20 @@ export function HearClip({ clip }: { clip: Clip }) {
 // ---------- one piece per screen ----------
 // Learn Gurmukhi / Punjabi: one page of a course step.
 export function LearnPageVoice({ step, index, page, last, scale }: { step: StepSpec; index: number; page: Page; last: boolean; scale?: number }) {
-  const voice = useVoice(`learn:${step.id}:${index}`, (lang) => punjabiPage(step, index, page, last, lang, V, LETTERS));
+  const { voice } = useTutor(`learn:${step.id}:${index}`, (lang, V) => punjabiPage(step, index, page, last, lang, V, LETTERS));
   const clips = useMemo(() => pageClips(step, index, page, CLIPS), [step, index, page]);
   return <VoiceBar voice={voice} clips={clips} scale={scale} />;
 }
 // Learn Gurmukhi / Punjabi: a game's intro, when it opens.
 export function GameIntroVoice({ game }: { game: string }) {
   const g = GAMES.find((y) => y.id === game);
-  const voice = useVoice(`game:${game}`, (lang) => (g ? gameIntro(g.id, g.title, g.about, lang, V) : NO_ITEMS));
+  const { voice } = useTutor(`game:${game}`, (lang, V) => (g ? gameIntro(g.id, g.title, g.about, lang, V) : NO_ITEMS));
   return <View style={{ marginBottom: 12 }}><VoiceBar voice={voice} /></View>;
 }
 // Learn Gurmukhi / Punjabi: the coach's hint after a miss. Only a short line, shown when the tutor is on.
 export function CoachVoice({ note }: { note: CoachNote }) {
   const key = `${note.focus}:${note.why}:${note.showMe}:${!!note.big}`;
-  const voice = useVoice(`coach:${key}`, (lang) => coachLines(note, lang, V));
+  const { voice } = useTutor(`coach:${key}`, (lang, V) => coachLines(note, lang, V));
   return voice.active ? <VoiceBar voice={voice} /> : null;
 }
 
@@ -148,20 +162,20 @@ export function CoachVoice({ note }: { note: CoachNote }) {
 // and whether the app is playing; it tells the step screen when a key goes down or up (the voice waits for notes).
 export function useHarmoniumVoice(step: CourseStep, last: boolean, phase: 'learn' | 'try' | 'recap', at: number, targets: (number | string)[], slips: number, listening: boolean) {
   const [held, setHeld] = useState(0);
-  const build = (lang: 'hi-IN' | 'en-IN') => {
+  const build = (lang: Lang, V: Scripts) => {
     if (phase === 'learn') return harmoniumLearn(step, lang, V);
     if (phase === 'recap') return harmoniumRecap(step, last, lang, V);
     const first = harmoniumPrompt(step, targets[0], 0, targets.length, MIDDLE_SA, lang, V, partLabel(targets[0]));
     return [...harmoniumTry(step, lang, V), ...(first ? [first] : [])];
   };
-  const voice = useVoice(`harmonium:${step.id}:${phase}`, build, { note: held > 0, listen: listening });
+  const { voice, V } = useTutor(`harmonium:${step.id}:${phase}`, build, { note: held > 0, listen: listening });
   const lang = voice.prefs.lang;
   // As the learner goes: the next thing to do, and after a slip, kind words and the key again.
   const seen = useRef({ at, slips });
   useEffect(() => {
     const before = seen.current;
     seen.current = { at, slips };
-    if (phase !== 'try') return;
+    if (phase !== 'try' || !V) return;
     if (at !== before.at && at > 0) voice.prompt(harmoniumPrompt(step, targets[at], at, targets.length, MIDDLE_SA, lang, V, partLabel(targets[at])));
     else if (slips > before.slips && typeof targets[at] === 'number') voice.prompt(harmoniumSlip(targets[at] as number, MIDDLE_SA, lang, V));
   }, [at, slips]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -14,7 +14,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useOnboarding } from '@/onboarding/store';
 import { setEverywhere, useBackgroundLines, useEverywhere } from './everywhereStore';
 import { adoptSession, getSession, stopSession, useBgVoice, useSession } from './bgvoiceStore';
-import { notificationWords } from './allDayText';
+import { notificationWords } from './notice';
 import { RATE, effectiveVolume } from './bgvoice';
 import { native } from './bgvoiceNative';
 import { buildOverlay, mayDrawOver, needsRefresh, overlayState, type OverlayConfig } from './overlay';

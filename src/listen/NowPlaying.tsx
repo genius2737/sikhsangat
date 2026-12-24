@@ -24,7 +24,8 @@ import { playerHome } from './home';
 import SeekBar from './SeekBar';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
-import KirtanLines from '@/library/KirtanLines';
+import { lazyPiece } from '@/page/LazyPage';
+import { sing } from '@/page/areas';
 import OpenKaraoke from '@/library/OpenKaraoke';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
@@ -32,6 +33,8 @@ import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
 import { isDeadHere } from '@/links/useWebDead';
 
+// The kirtan lines bring the practice tools and the harmonium with them, so on the website they load with the first recording.
+const KirtanLines = lazyPiece(() => sing((m) => m.KirtanLines), true);
 
 export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiPage; words?: boolean; page?: boolean } = {}) {
   const t = useTheme();

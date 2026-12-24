@@ -25,7 +25,7 @@ import { kindOf, offersRemove, removeFromFavourites, routeFor } from '@/favourit
 import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups, stationIds } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
-import { useRegroup } from '@/structure/tree';
+import { useRegroup } from '@/structure/regroup';
 import { useContent } from '@/content';
 import { SavedQuotes } from '@/dailyquote/SavedQuotes';
 import { useSavedQuotes } from '@/dailyquote/savedStore';

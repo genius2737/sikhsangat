@@ -33,7 +33,12 @@
       ]
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "root": "routes"
+        }
+      ],
       [
         "expo-audio",
         {

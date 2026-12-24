@@ -8,7 +8,7 @@ import { calendarLine } from '@/review/sangrand';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
-import { SING_TITLE } from '@/kirtanlibrary/sing';
+import { SING_TITLE } from '@/kirtanlibrary/singTitle';
 import { useApp, todayKey } from '@/store';
 import { useContinueBani } from '@/nitnem/useContinue';
 import { useSggsState } from '@/sggsState';

@@ -1,0 +1,6 @@
+// Kirat: one part that loads when one of these screens is first opened (src/page/LazyPage.tsx, docs/WEB-START.md).
+// Import it only with import(): a plain import puts it all back into the website's first script.
+export { default as kirat } from '../../../app/kirat/index';
+export { default as kiratOne } from '../../../app/kirat/[id]';
+export { default as kiratMine } from '../../../app/kirat/mine';
+export { default as kiratPost } from '../../../app/kirat/post';

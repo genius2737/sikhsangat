@@ -7,8 +7,7 @@ import { getBaniList, getKeertanHeaders } from '@/sources/api';
 import { useLoad } from '@/sources/components';
 import { CHANDI_DI_VAAR } from '@/sources/logic';
 
-// The regroup needs both screens it fills: Granths and Banis (feat_sources) and Gutkas and Pothi Sahib.
-export const useRegroup = () => { const { on } = useContent(); return on('granths_regroup') && on('sources') && on('gutkas_pothi'); };
+export { useRegroup } from './regroup';
 
 export function useTree(active = true) {
   const { content } = useContent();

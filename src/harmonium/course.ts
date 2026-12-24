@@ -5,7 +5,7 @@
 
 // Punjabi words here have not been checked by a Punjabi speaker yet. The app shows this beside every Gurmukhi word.
 export const PA_REVIEW = 'needs review';
-export const SWARA_PA: Record<string, string> = { Sa: 'ਸਾ', Re: 'ਰੇ', Ga: 'ਗਾ', Ma: 'ਮਾ', Pa: 'ਪਾ', Dha: 'ਧਾ', Ni: 'ਨੀ' };
+export { SWARA_PA } from './basics.ts'; // data too, and without imports
 
 // ---------- plain-words glossary ----------
 // `match` finds the word in step text. The first step that uses a word must list it in `words`, so the word is

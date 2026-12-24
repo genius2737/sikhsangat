@@ -5,6 +5,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { firstWaitMs, HOME_WAIT_MS, lazy } from './lazy.ts';
 import { mergeContent, needsStarter } from '../contentMerge.ts';
+import { onItsWay } from './lazy.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -65,8 +66,12 @@ const EXT = ['.web.tsx', '.web.ts', '.tsx', '.ts', '.js', '.json'];
 const isFile = (p) => existsSync(p) && statSync(p).isFile();
 const find = (p) => [p, ...EXT.map((e) => p + e), ...EXT.map((e) => join(p, 'index' + e))].find(isFile) ?? null;
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.tsx?$/.test(e.name) ? [join(d, e.name)] : []));
-function firstScript() {
-  const from = new Map(walk(join(ROOT, 'app')).map((f) => [f, 'route']));
+const importsOf = (code) => [...code.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]); // what is asked for with import()
+const noComments = (f) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const at = (f, x) => (x.startsWith('@/') ? find(join(ROOT, 'src', x.slice(2))) : x.startsWith('.') ? find(resolve(dirname(f), x)) : null);
+// Every file reached by plain imports from the routes (routes/, the addresses of the app), or from the files given.
+function firstScript(start = walk(join(ROOT, 'routes'))) {
+  const from = new Map(start.map((f) => [f, 'route']));
   const q = [...from.keys()];
   while (q.length) {
     const f = q.shift();
@@ -82,9 +87,10 @@ function firstScript() {
 }
 const first = firstScript();
 await test('H1: the starter lists, the baby names and the starter links are not in the first script', () => {
-  assert.ok(first.size > 600, 'the walk found the app');
+  assert.ok(firstScript([...walk(join(ROOT, 'routes')), ...walk(join(ROOT, 'app'))]).size > 600, 'the walk found the app');
+  assert.ok(first.size > 250, 'the walk found the first script');
   const heavy = [...first].filter(([f]) => f.startsWith('src/data/seed/')).map(([f]) => f).sort();
-  assert.deepEqual(heavy, ['src/data/seed/events.json', 'src/data/seed/kirtan.json', 'src/data/seed/radio.json', 'src/data/seed/sehaj_mehnga.json']);
+  assert.deepEqual(heavy, ['src/data/seed/events.json', 'src/data/seed/kirtan.json', 'src/data/seed/radio.json']);
   assert.ok(!first.has('src/data/starter.ts'), String(first.get('src/data/starter.ts')));
   for (const l of ['kirtan', 'katha', 'videos', 'speeches', 'dhadi', 'paath', 'history', 'amritvela']) assert.match(read('src/officiallinks/hooks.ts'), new RegExp(`${l}_links: lazy\\(\\(\\) => import\\('@/data/seed/${l}_links\\.json'\\)\\)`));
   assert.match(read('src/names/hooks.ts'), /import\('@\/data\/seed\/names\.json'\)/);
@@ -147,6 +153,75 @@ await test('a table of Punjabi and Hindi with the English sentence as its key is
 await test('the icons: one set of drawings, not all of them with their lists of names (400 KB)', () => {
   const all = [...first.keys()].filter((f) => /\.tsx?$/.test(f) && /from '@expo\/vector-icons'/.test(read(f)));
   assert.deepEqual(all, [], "import Ionicons from '@expo/vector-icons/Ionicons'");
+});
+
+// ---------- the screens that are not opened every day (the owner's job 4, 24 December 2026) ----------
+// Home, the tabs, the bani reader and today's Hukamnama, and the root frame: these are in the first script. Every other page
+// of app/ loads when it is opened. To take one out, or put one in, change routes/ and this list together.
+const EVERYDAY = ['(tabs)/_layout', '(tabs)/index', '(tabs)/listen', '(tabs)/more', '(tabs)/nitnem', '(tabs)/simran', '+not-found', '_layout', 'bani/[id]', 'daily-hukamnama', 'gurmukhi', 'hukamnama', 'oauthredirect', 'player'];
+const pagesOf = (dir) => walk(join(ROOT, dir)).map((f) => relative(join(ROOT, dir), f).replace(/\\/g, '/').replace(/\.tsx$/, '')).sort();
+const partsIn = (file, how) => new Map([...read(file).matchAll(new RegExp(`export const (\\w+) = part\\(\\(\\) => ${how}\\('([^']+)'\\)`, 'g'))].map((m) => [m[1], m[2]]));
+await test('every page of app/ has its address in routes/, and opens itself', () => {
+  assert.match(read('app.json'), /"expo-router",\s*\{\s*"root": "routes"\s*\}/);
+  assert.deepEqual(pagesOf('routes'), pagesOf('app'), 'one thin file in routes/ for each page of app/');
+  const web = partsIn('src/page/areas.web.ts', 'import'), phone = partsIn('src/page/areas.ts', 'require');
+  assert.deepEqual([...phone], [...web], 'the phone apps and the website have the same parts');
+  const everyday = [], seen = new Map();
+  for (const r of pagesOf('routes')) {
+    const code = read(`routes/${r}.tsx`), up = '../'.repeat(r.split('/').length);
+    if (code.startsWith('export {')) {
+      assert.equal(code, `export { default${r === '_layout' ? ', unstable_settings' : ''} } from '${up}app/${r}';\n`, r);
+      if (!/^(learn|harmonium)\//.test(r)) everyday.push(r); // those are lazy pages already
+      continue;
+    }
+    const m = code.match(/export default lazyPage\(\(\) => (?:withTexts\(\(\) => )?(\w+)\(\(m\) => m\.(\w+)\)\)?(?:, '[^']+')?\);\n$/);
+    assert.ok(m, `routes/${r}.tsx`);
+    const [, area, name] = m;
+    assert.equal(web.get(area), `./areas/${area}`, r);
+    const files = [...read(`src/page/areas/${area}.ts`).matchAll(/export \{ default as (\w+) \} from '\.\.\/\.\.\/\.\.\/app\/([^']+)';/g)].filter((x) => x[1] === name);
+    assert.deepEqual(files.map((x) => x[2]), [r], `routes/${r}.tsx opens app/${r}.tsx`);
+    seen.set(r, area);
+  }
+  assert.deepEqual(everyday.sort(), [...EVERYDAY].sort());
+  assert.ok(seen.size > 70);
+});
+
+await test('a page that is not opened every day, and what only it uses, is not in the first script', () => {
+  const pages = [...first].filter(([f]) => f.startsWith('app/') && !/^app\/(learn|harmonium)\//.test(f)).map(([f]) => f.slice(4).replace(/\.tsx$/, '')).sort();
+  assert.deepEqual(pages, [...EVERYDAY].sort(), 'something imports a page plainly, which puts it back into the first script');
+  const back = [...first].filter(([f]) => /^src\/page\/areas\//.test(f) || /^src\/(familytree|seva|ask|names\/Name|status|statuscards|dailyquote\/MeaningSettings)\//.test(f)
+    || ['src/library/KirtanLines.tsx', 'src/library/KirtanHarmonium.tsx', 'src/library/HarmoniumKeys.tsx', 'src/library/KirtanSing.tsx', 'src/kirtanlibrary/KirtanLibraryView.tsx', 'src/kirtanlibrary/logic.ts', 'src/officiallinks/OfficialLinks.tsx',
+      'src/harmonium/hooks.ts', 'src/harmonium/course.ts', 'src/harmonium/logic.ts', 'src/harmonium/screens.tsx', 'src/learn/hooks.ts', 'src/learn/logic.ts', 'src/data/course.ts', 'src/data/gurmukhi.ts',
+      'src/voice/scripts.ts', 'src/voice/components.tsx', 'src/affirmations/bgvoiceText.ts', 'src/affirmations/allDayText.ts', 'src/affirmations/everywhereText.ts', 'src/calendar/RemindersPanel.tsx', 'src/calendar/EventDetail.tsx',
+      'src/onboarding/texts.ts', 'src/feedback/strings.ts', 'src/kirat/logic.ts', 'src/kirtanlibrary/sing.ts', 'src/sources/components.tsx', 'src/sources/strings.ts', 'src/gutkas/components.tsx', 'src/gutkas/strings.ts', 'src/structure/tree.ts', 'src/accounts/translated.ts'].includes(f));
+  assert.deepEqual(back, [], 'read in at the start again: see which file imports it, and docs/WEB-START.md');
+  const barrel = [...walk(join(ROOT, 'app')), ...walk(join(ROOT, 'src'))].filter((f) => /^import (?!type\b).*from '@expo\/vector-icons'/m.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
+  assert.deepEqual(barrel, [], "import Ionicons from '@expo/vector-icons/Ionicons': the other form brings the maps of 18 more icon sets");
+});
+
+await test('what two parts share comes back to the start (__common), so it stays small', () => {
+  const asked = new Map();
+  for (const f of [...walk(join(ROOT, 'app')), ...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'routes'))]) {
+    if (f.endsWith(join('src', 'page', 'areas.ts'))) continue; // the phone's copy
+    for (const x of importsOf(noComments(f))) { const t = at(f, x); if (t) asked.set(relative(ROOT, t).replace(/\\/g, '/'), t); }
+  }
+  assert.ok(asked.size >= 30, String(asked.size));
+  const users = new Map();
+  for (const [name, f] of asked) for (const [g] of firstScript([f])) if (!first.has(g)) users.set(g, [...(users.get(g) ?? []), name]);
+  const large = [...users].filter(([f, by]) => by.length > 1 && /\.(tsx?|js|json)$/.test(f) && statSync(join(ROOT, f)).size > 14_000).map(([f]) => f).sort();
+  // Learn Gurmukhi, Learn Harmonium and the Voice Tutor share the lessons' rules; three parts play the Kirtan library, two draw
+  // the lists of links and the keys that hear a note. A new name here is read in by everybody at the start.
+  assert.deepEqual(large, ['backend/structuremore.js', 'src/data/course.ts', 'src/data/gurmukhi.ts', 'src/harmonium/coach.ts', 'src/kirtanlibrary/logic.ts', 'src/learn/logic.ts', 'src/officiallinks/logic.ts', 'src/voice/logic.ts']);
+});
+
+await test('while a part is on its way: at once on a phone, a calm wait and Try again on the website', () => {
+  assert.equal(onItsWay({ then() {} }), true); assert.equal(onItsWay(() => null), false); assert.equal(onItsWay({ default: 1 }), false);
+  const page = read('src/page/LazyPage.tsx');
+  assert.match(page, /if \(Platform\.OS === 'web'\) return undefined; const p = load\(\); return onItsWay\(p\) \? undefined : p;/, 'a phone draws the page in the first drawing');
+  assert.match(page, /This part could not be loaded\. Check your internet and try again\./);
+  assert.doesNotMatch(read('src/page/areas.ts').replace(/^\/\/.*$/gm, '').replace(/typeof import\(/g, ''), /\bimport\(/, 'nothing on a phone waits for a file');
+  // The words over other apps, the voice, reminders and the alarm are mounted at the start, on every page.
+  for (const w of ['BackgroundVoice', 'OverlayDriver', 'ReminderEngine', 'MiniPlayer']) assert.match(read('app/_layout.tsx'), new RegExp(`<${w} />`), w);
 });
 
 console.log(`\n${n} tests passed`);

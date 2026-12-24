@@ -4,12 +4,13 @@
 // Only its types are imported here, which keeps this file loadable on its own in Node; src/harmonium/hooks.ts joins them up.
 import type { AgeGroup, Experience } from '../learn/logic';
 import type { CourseStep, PartId, Term } from './course';
+import { MIDDLE_SA } from './basics.ts';
 
 // ---------- the keyboard ----------
 // Three octaves and one key: C3 (key 0) to C6 (key 36). Sa is always on the first white key of each octave, like a
 // harmonium with a scale changer: the Sa selector moves the sound, never the fingering.
 export const KEY_COUNT = 37;
-export const MIDDLE_SA = 12; // key of madhya (middle) Sa; notation offsets count from here
+export { MIDDLE_SA };
 export const BASE_MIDI = 48; // C3, the sound of key 0 when Sa is C
 export type Labels = 'sargam' | 'western' | 'none';
 export const LABELS: { id: Labels; label: string }[] = [

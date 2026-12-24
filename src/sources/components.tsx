@@ -19,6 +19,7 @@ import {
   LANGS, PACES, SEARCH_SOURCES, SOURCES, aidsOf, lineMs, problemOf, targetParams,
   type Hit, type Lang, type SearchSource, type SourceId, type SourceVerse, type Target,
 } from './logic';
+import { openTarget, useLoad } from './load';
 import { S } from './strings';
 import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -71,27 +72,14 @@ export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang })
   );
 }
 
-// Data loading with the polite BaniDB messages. `run` is called again on retry.
-export function useLoad<T>(run: () => Promise<T>, deps: unknown[]) {
-  const [data, setData] = useState<T | null>(null);
-  const [err, setErr] = useState<unknown>(null);
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    setData(null); setErr(null);
-    run().then((d) => alive && setData(d)).catch((e) => alive && setErr(e ?? new Error('failed')));
-    return () => { alive = false; };
-  }, [...deps, n]);
-  return { data, err, retry: () => setN((x) => x + 1) };
-}
+// The rows of the Nitnem tab use these too, without the rest of this file.
+export { openTarget, useLoad };
 export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
   const { L } = useStrings();
   const ct = useChrome();
   if (err) return <Message text={L.problems[problemOf(err)]} onRetry={retry} retry={L.retry} />;
   return <StateNote kind="loading" body={ct('Loading…')} />;
 }
-
-export const openTarget = (t: Target, focus?: string) => router.push({ pathname: '/granths/read', params: { ...targetParams(t), ...(focus ? { focus } : {}) } });
 
 // The Reader's extras for these screens: the aids BaniDB returned for this text, Follow along, and labels.
 // The Punjabi, English and Hindi meanings are the switches every reader and Settings share (src/library/kirtanPrefs.ts),

@@ -42,7 +42,7 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { useListen } from '@/listen/PlayerProvider';
 import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/listen/placement';
-import { useScreenReader } from '@/learn/hooks';
+import { useScreenReader } from '@/learn/screenReader';
 import { SectionsPane } from './reader/SectionsPane';
 import { FindPanel } from './reader/FindPanel';
 import { SECTION_TEXT } from './reader/sectionStrings';

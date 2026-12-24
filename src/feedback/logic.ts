@@ -1,10 +1,11 @@
 // Send feedback (feat_feedback, off by default): granthi ji and reviewers suggest changes from inside the app.
-// Pure helpers with no imports, so `npm run test:feedback` can run them directly. The backend checks everything
+// Pure helpers with no app imports, so `npm run test:feedback` can run them directly. The backend checks everything
 // again in backend/feedback.js (same categories, same limits).
 //
 // What is sent: the category, the message, an optional name or contact the person types, and three facts added by
 // the app: the screen they came from, the app version and the phone's language (two letters, no country).
 // Never sent: device identifiers, location, account details or anything else about the phone.
+import { LINK } from './linkText.ts';
 
 export const MAX_TEXT = 1000;
 export const MAX_CONTACT = 120;
@@ -87,5 +88,5 @@ export const TEXT = {
   limited: 'You have sent a lot of feedback in a short time. Please try again a little later.',
   privacy: (screen: string, version: string, language: string) =>
     `What is sent: your choice above, your message and the name or contact you type (if any). The app adds only the screen you came from (${screen}), the app version (${version}) and your phone's language (${language}). No device identifiers, location or account details are sent, and your internet address is not stored with it.`,
-  link: 'Send feedback',
+  link: LINK.en,
 } as const;

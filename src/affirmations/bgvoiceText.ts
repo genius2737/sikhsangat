@@ -1,12 +1,12 @@
 // Words for the background voice and "Run all day" (feat_bg_voice), in English, Punjabi and Hindi.
 // No claim about the mind, health or "subliminal" effect anywhere (a test checks). The voice is a normal, audible voice.
 // The Punjabi and Hindi lines are our own first version: NEEDS CHECK by a native speaker (see notes/120-background-voice-track.md).
-import { t3, type L3 } from './everywhereText.ts';
+import { t3, VOICE_NOTICE, VOICE_TITLE, type L3 } from './notice.ts';
 export { t3 };
 export type { L3 };
 
 export const V = {
-  title: { en: 'Background voice', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼', hi: 'पृष्ठभूमि की आवाज़' },
+  title: VOICE_TITLE,
   off: { en: 'Background voice is switched off.', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼ ਬੰਦ ਹੈ।', hi: 'पृष्ठभूमि की आवाज़ बंद है।' },
   intro: {
     en: 'A calm voice reads your own lines quietly while positive affirmations run. It is an ordinary voice at a low, audible volume. Nothing is hidden, and nothing starts until you press Start.',
@@ -244,7 +244,7 @@ export const V = {
     hi: 'ऐप के इस रूप में वह फ़ोन सहायक नहीं है जो "पूरे दिन चलाएँ" को चाहिए। इसे इस्तेमाल करने के लिए फ़ोन ऐप वाला रूप इंस्टॉल करें।',
   },
   // notification
-  notifTitle: { en: 'Background voice is on', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼ ਚਾਲੂ ਹੈ', hi: 'पृष्ठभूमि की आवाज़ चालू है' },
+  notifTitle: VOICE_NOTICE,
   pause: { en: 'Pause', pa: 'ਰੋਕੋ', hi: 'रोकें' },
   play: { en: 'Play', pa: 'ਚਲਾਓ', hi: 'चलाएँ' },
 };

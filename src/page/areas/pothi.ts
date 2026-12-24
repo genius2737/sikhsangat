@@ -1,0 +1,6 @@
+// Kirtan Pothi: one part that loads when one of these screens is first opened (src/page/LazyPage.tsx, docs/WEB-START.md).
+// Import it only with import(): a plain import puts it all back into the website's first script.
+export { default as pothi } from '../../../app/pothi/index';
+export { default as pothiGutka } from '../../../app/pothi/gutka';
+export { default as pothiList } from '../../../app/pothi/list';
+export { default as pothiShabad } from '../../../app/pothi/shabad';

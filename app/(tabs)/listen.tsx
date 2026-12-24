@@ -19,7 +19,8 @@ import ContinueListening from '@/listen/ContinueListening';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
+import { lazyPiece } from '@/page/LazyPage';
+import { listening } from '@/page/areas';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openInApp } from '@/links/open';
 import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
@@ -33,6 +34,9 @@ import { isDeadHere } from '@/links/useWebDead';
 import { FeatureGate } from '@/page/WayOn';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+
+// The Kirtan library's view, the same one as More > Kirtan library: on the website it loads with the rest of its part.
+const KirtanLibraryView = lazyPiece(() => listening((m) => m.KirtanLibraryView));
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'musical-notes-outline' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },

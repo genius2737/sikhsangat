@@ -13,7 +13,7 @@ import { TIMES, ardasMark, nitnemGroups, startBani, type NitnemTime } from '@/ni
 import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ScrollRow } from '@/ScrollRow';
-import { AddedNitnem, openBani as openListedBani } from '@/gutkas/components';
+import { AddedNitnem, openBani as openListedBani } from '@/gutkas/added';
 import { baniKey, isNitnem } from '@/gutkas/logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { FeatureGate } from '@/page/WayOn';

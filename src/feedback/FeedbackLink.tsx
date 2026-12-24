@@ -6,11 +6,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { MIN_TOUCH, type, useTheme } from '@/ui';
-import { useFeedbackText } from './useFeedbackText';
+import { useChromeLang } from '@/chrome/useChrome';
+import { LINK } from './linkText';
 
 export function FeedbackLink({ screen, onNavy, style }: { screen: string; onNavy?: boolean; style?: ViewStyle }) {
   const t = useTheme();
-  const TEXT = useFeedbackText();
+  const TEXT = { link: LINK[useChromeLang()] };
   const { on } = useContent();
   if (!on('feedback') || !API_URL) return null;
   const color = onNavy ? t.onNavySub : t.sub;

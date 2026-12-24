@@ -17,7 +17,9 @@ let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
 test('Listen > Kirtan shows the Kirtan library view (tracks, search, Karaoke, Play), not only the portal links', () => {
-  assert.match(listen, /import \{ KirtanLibraryView \} from '@\/kirtanlibrary\/KirtanLibraryView'/);
+  // The one view of src/kirtanlibrary, loaded with its part on the website (src/page/areas/listening.ts, docs/WEB-START.md).
+  assert.match(listen, /const KirtanLibraryView = lazyPiece\(\(\) => listening\(\(m\) => m\.KirtanLibraryView\)\);/);
+  assert.match(read('src/page/areas/listening.ts'), /export \{ KirtanLibraryView \} from '@\/kirtanlibrary\/KirtanLibraryView';/);
   assert.match(listen, /tab === 'kirtan' && libraryHere \? \(\s*<KirtanLibraryView embedded playerRagi=\{playerRagi\} \/>/);
   assert.match(listen, /libraryHere = on\('kirtan_library'\)/);
   assert.match(listen, /links\.length && !\(tab === 'kirtan' && libraryHere\)/, 'the old portal links are not shown twice');
