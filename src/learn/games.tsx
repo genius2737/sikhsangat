@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
-import { fonts, GURMUKHI_LINE, MIN_TOUCH, ProgressBar, radius, type, typo } from '@/ui';
+import { fonts, GURMUKHI_LINE, latinText, MIN_TOUCH, ProgressBar, radius, typo } from '@/ui';
 import {
   afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point, pressPick,
   Question, roundMessage, shuffle, traceCheck, Word, isMarked, scoreCount,
@@ -9,7 +9,7 @@ import { Bubble, BubbleState, GameButton, HearIt, LText, PromptCard } from './co
 import { saveRound, useLook } from './hooks';
 import { router } from 'expo-router';
 import { useContent } from '@/content';
-import { useSaid } from '@/chrome/useChrome';
+import { useLesson, useSaid } from '@/chrome/useChrome';
 import { useScrollTop } from '@/scrollTop';
 import { coachBuild, coachMatch, CoachNote, coachPick, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
@@ -35,8 +35,12 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
   const [note, setNote] = useState('');
   const coach = useCoach();
   const say = useSaid('learn');
-  // An answer in the app's own words ("no sign", the answers of the first check); a word's English meaning is what is asked, so it stays.
-  const own = (o: { text: string }) => (o.text === 'no sign' || q.key.startsWith('intro:') ? say(o.text) : o.text);
+  const lesson = useLesson();
+  // An answer in the app's own words ("no sign", the answers of the first check), a word's meaning, or a letter's or sign's name.
+  const own = (o: { text: string; gurmukhi?: boolean }) => (o.gurmukhi ? o.text : o.text === 'no sign' || q.key.startsWith('intro:') ? say(o.text) : lesson.answer(o.text));
+  // A sound told in Punjabi names the letter itself: under "which letter says ...?" that would give the answer, so it is left out.
+  const gives = !!q.prompt.english && /^[\u0A05-\u0A74]\u0A3C?$/.test(q.answer) && !q.prompt.english.includes(q.answer) && lesson.clue(q.prompt.english).includes(q.answer);
+  const prompt = gives ? { ...q.prompt, english: undefined } : q.prompt;
   const [tip, setTip] = useState<CoachNote | null>(null);
   const [shown, setShown] = useState(false);
   const hint = () => { setFaded(pickHint(q, Math.random)); setNote(hintNote(x.age)); };
@@ -61,7 +65,7 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
   };
   return (
     <View>
-      <PromptCard prompt={q.prompt} x={x} speech={speech} />
+      <PromptCard prompt={prompt} x={x} speech={speech} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 * x.textScale, paddingVertical: 8 }}>
         {q.options.map((o, i) => {
           const state: BubbleState = right && o.id === q.answer ? 'right' : shown && o.id === q.answer ? 'hint' : tried.includes(o.id) ? 'tried' : faded.includes(o.id) || (right && o.id !== q.answer) ? 'faded' : 'idle';
@@ -169,6 +173,7 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
 // ---------- Match Pairs: join each Gurmukhi bubble with its partner ----------
 export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>) {
   const say = useSaid('learn');
+  const lesson = useLesson();
   const rights = useMemo(() => shuffle(q.pairs, Math.random), [q]);
   const [pickL, setPickL] = useState<string | null>(null);
   const [pickR, setPickR] = useState<string | null>(null);
@@ -215,7 +220,7 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
           {q.pairs.map((p, i) => <Bubble key={p.id} text={p.left} gurmukhi={p.leftG} x={x} size="sm" delay={i} state={state(p.id, pickL)} onPress={solved ? undefined : () => { const l = pressPick(pickL, p.id); setPickL(l); tryPair(l, pickR); }} />)}
         </View>
         <View style={{ flex: 1, gap: 12, alignItems: 'center' }}>
-          {rights.map((p, i) => <Bubble key={p.id} text={p.right} gurmukhi={p.rightG} x={x} size="sm" delay={i + 2} state={state(p.id, pickR)} onPress={solved ? undefined : () => { const r = pressPick(pickR, p.id); setPickR(r); tryPair(pickL, r); }} label={p.right} />)}
+          {rights.map((p, i) => <Bubble key={p.id} text={p.rightG ? p.right : lesson.answer(p.right)} gurmukhi={p.rightG} x={x} size="sm" delay={i + 2} state={state(p.id, pickR)} onPress={solved ? undefined : () => { const r = pressPick(pickR, p.id); setPickR(r); tryPair(pickL, r); }} label={p.rightG ? p.right : lesson.answer(p.right)} />)}
         </View>
       </View>
       <Note x={x} text={note} />
@@ -303,6 +308,7 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
 export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>) {
   const look = useLook(x);
   const say = useSaid('learn');
+  const lesson = useLesson();
   const heading = say(speech.available ? q.prompt.text : 'Read it, then say it out loud');
   const tutor = useContent().on('gurmukhi_sound'); // Gurmukhi sound (job 118): the tutor is on Alphabet and sounds
   return (
@@ -310,7 +316,7 @@ export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>
       <Text accessibilityRole="header" style={[typo('heading', heading, 18 * x.textScale), { color: look.ink, textAlign: 'center' }]}>{heading}</Text>
       <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 56 * x.textScale, lineHeight: GURMUKHI_LINE(56 * x.textScale), textAlign: 'center' }}>{q.text}</Text>
       <LText x={x} bold center>{q.roman}</LText>
-      {q.prompt.english ? <LText x={x} muted center>{q.prompt.english}</LText> : null}
+      {q.prompt.english ? <LText x={x} muted center>{lesson.clue(q.prompt.english)}</LText> : null}
       {speech.available
         ? <HearIt text={q.text} speech={speech} x={x} />
         : <LText x={x} muted center>{say('Your phone has no Punjabi voice, so read the spelling above out loud.')}</LText>}
@@ -326,6 +332,8 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
   const look = useLook(x);
   const { t } = look;
   const say = useSaid('learn');
+  const { meaning } = useLesson();
+  const titleLine = `${meaning(passage.titleEnglish)}. ${say('Tap any word to see what it means.')}`;
   const noMeaning = say('No meaning added for that word yet.');
   const [roman, setRoman] = useState(x.age === 'little' || x.age === 'seniors');
   const [english, setEnglish] = useState(false);
@@ -335,7 +343,7 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
     <View>
       <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: 14, marginBottom: 14 }}>
         <Text accessibilityRole="header" style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * x.textScale, lineHeight: GURMUKHI_LINE(28 * x.textScale) }}>{passage.title}</Text>
-        <LText x={x} muted>{passage.titleEnglish}. {say('Tap any word to see what it means.')}</LText>
+        <LText x={x} muted>{titleLine}</LText>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <GameButton title={say(roman ? 'Hide roman' : 'Show roman')} onPress={() => setRoman(!roman)} x={x} />
           <GameButton title={say(english ? 'Hide English' : 'Show English')} onPress={() => setEnglish(!english)} x={x} />
@@ -358,7 +366,7 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
             <HearIt text={l.gurmukhi} speech={speech} x={{ ...x, textScale: 0.8 }} label={say('Hear line')} />
           </View>
           {roman && l.roman ? <LText x={x} muted>{l.roman}</LText> : null}
-          {english && l.english ? <LText x={x} muted style={{ fontStyle: 'italic' }}>{l.english}</LText> : null}
+          {english && l.english ? <LText x={x} muted style={latinText(meaning(l.english)) ? { fontStyle: 'italic' } : undefined}>{meaning(l.english)}</LText> : null}
         </View>
       ))}
       {tapped ? (
@@ -367,7 +375,7 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
             ? <Text style={[typo('body', noMeaning, 15 * x.textScale), { color: t.onNavy }]}>{noMeaning}</Text>
             : <>
                 <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.onNavy, fontSize: 26 * x.textScale, lineHeight: GURMUKHI_LINE(26 * x.textScale) }}>{tapped.word}</Text>
-                <Text style={[type.bodyStrong, { color: t.accent, fontSize: 16 * x.textScale }]}>{tapped.meaning}{tapped.roman ? ` (${tapped.roman})` : ''}</Text>
+                <Text style={[typo('bodyStrong', meaning(tapped.meaning), 16 * x.textScale), { color: t.accent }]}>{`${meaning(tapped.meaning)}${tapped.roman ? ` (${tapped.roman})` : ''}`}</Text>
               </>}
         </View>
       ) : null}

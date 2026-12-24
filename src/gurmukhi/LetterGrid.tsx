@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { GText, type, useTheme, radius } from '@/ui';
+import { GText, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useLines, useTextScale } from '@/display/lines';
 import { letterColumns } from '@/display/logic';
@@ -26,7 +26,7 @@ export function LetterGrid({ letters = LETTERS, learned = [], selected, scale = 
             key={l.glyph}
             onPress={() => onOpen(i)}
             accessibilityRole="button"
-            accessibilityLabel={labelOf ? labelOf(l) : say(`${l.name}${known ? ', learned' : ''}`)}
+            accessibilityLabel={labelOf ? labelOf(l) : say(known ? `${l.name}, learned` : l.name)}
             style={({ pressed }) => ({
               width: `${100 / across}%`,
               minHeight: 76 * scale,
@@ -43,8 +43,8 @@ export function LetterGrid({ letters = LETTERS, learned = [], selected, scale = 
             {/* The chosen letter also carries a gold rule, so it is not told by colour alone. */}
             {on ? <View style={{ position: 'absolute', left: 8, right: 8, bottom: 3, height: 3, borderRadius: radius.round, backgroundColor: t.accent }} /> : null}
             <GText size={28 * scale}>{l.glyph}</GText>
-            <Text style={[type.small, { color: t.sub, fontSize: 13, lineHeight: 16 }]} numberOfLines={lines(1)} adjustsFontSizeToFit minimumFontScale={0.92}>
-              {l.name}
+            <Text style={[typo('small', say(l.name), 13, 16), { color: t.sub }]} numberOfLines={lines(1)} adjustsFontSizeToFit minimumFontScale={0.92}>
+              {say(l.name)}
             </Text>
           </Pressable>
         );

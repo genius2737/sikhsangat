@@ -7,7 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, GText, MIN_TOUCH, P, radius, Screen, SwitchRow, typo, useTheme } from '@/ui';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -127,10 +127,10 @@ function Recording({ code, info, setInfo, onSignOut }: { code: string; info: Rec
       {list.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {list.map((i) => (
-            <Pressable key={i.key} onPress={() => setOpen(i.key)} accessibilityRole="button" accessibilityLabel={`${i.name || i.text}. ${say(statusLabel(i))}`}
+            <Pressable key={i.key} onPress={() => setOpen(i.key)} accessibilityRole="button" accessibilityLabel={`${i.name ? say(i.name) : i.text}. ${say(statusLabel(i))}`}
               style={({ pressed }) => ({ minWidth: wide ? 110 : 76, minHeight: 76, flexGrow: wide ? 1 : 0, paddingHorizontal: 10, borderRadius: radius.chip, borderWidth: open === i.key ? 2 : 1, borderColor: open === i.key ? t.primary : t.line, backgroundColor: pressed ? t.sand : i.status === 'approved' ? t.mint : t.card, alignItems: 'center', justifyContent: 'center' })}>
               <GText size={wide ? 24 : 34}>{i.text}</GText>
-              <Text style={[typo('small', i.name), { color: t.sub }]}>{i.status === 'approved' ? ct('In the course') : i.status === 'pending' ? ct('Waiting') : i.name || ' '}</Text>
+              <Text style={[typo('small', say(i.name || ' ')), { color: t.sub }]}>{i.status === 'approved' ? ct('In the course') : i.status === 'pending' ? ct('Waiting') : say(i.name || ' ')}</Text>
             </Pressable>
           ))}
         </View>
@@ -146,6 +146,7 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
   const t = useTheme();
   const ct = useChrome();
   const say = useSaid('learn');
+  const { meaning } = useLesson();
   const most = takeMs(item);
   const rec = useClipRecorder(most);
   const sound = useSound();
@@ -182,7 +183,7 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
   // Matches the server: a recorder who may not publish changes only their own recording that is still waiting.
   const blocked = !info.canPublish && item.status !== 'none' && (!item.mine || item.status === 'approved');
   const src = sound.source(item.text);
-  const nameLine = [item.name, item.roman].filter(Boolean).join(' · ');
+  const nameLine = [say(item.name), item.roman].filter(Boolean).join(' · ');
   const blockedLine = item.mine ? ct('Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.') : ct('This one already has a recording by someone else. Only the owner can replace it.');
   const sayLine = ct('Say it once, clearly, as you would teach it. Recording stops by itself after {n} seconds.', { n: most / 1000 });
   return (
@@ -190,7 +191,7 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
       <View style={{ alignItems: 'center', gap: 4 }}>
         <GText size={item.text.length > 20 ? 30 : item.kind === 'word' || item.kind === 'gurbani' ? 44 : 72} style={{ textAlign: 'center' }}>{item.text}</GText>
         <Text style={[typo('bodyStrong', nameLine), { color: t.ink, textAlign: 'center' }]}>{nameLine}</Text>
-        {item.english ? <P muted style={{ textAlign: 'center' }}>{item.english}</P> : null}
+        {item.english ? <P muted style={{ textAlign: 'center' }}>{meaning(item.english)}</P> : null}
         <P muted style={{ textAlign: 'center' }}>{say(statusLabel(item))}</P>
       </View>
       {sound.enabled && src.kind !== 'none' ? (

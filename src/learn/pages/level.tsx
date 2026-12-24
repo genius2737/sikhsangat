@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, GText, GURMUKHI_LINE, P, Pill, ProgressBar, Row, Screen, type, typo, useTheme } from '@/ui';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
 import { useExperience, useCoursePath, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
@@ -73,6 +73,7 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
   const t = useTheme();
   const ct = useChrome();
   const say = useSaid('learn');
+  const { meaning } = useLesson();
   const x = useExperience();
   const look = useLook(x);
   const d = useLearnData();
@@ -81,9 +82,9 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
   const [theme, setTheme] = useState<string>('');
   const s = x.textScale;
   const themes = useMemo(() => [...new Set((n === 6 ? d.sentences : d.words).map((w) => w.theme))], [d, n]);
-  const row = (key: string, big: string, lines: string[], say: string) => (
+  const row = (key: string, big: string, lines: string[], hear: string) => (
     <LearnRow key={key} x={x} left={<Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 28 * s, lineHeight: GURMUKHI_LINE(28 * s), minWidth: 60 * s, textAlign: 'center' }}>{big}</Text>}
-      title={lines[0] ?? ''} right={<HearIt text={say} speech={speech} x={{ ...x, textScale: 0.85 }} label={ct('Hear')} />}>
+      title={lines[0] ?? ''} right={<HearIt text={hear} speech={speech} x={{ ...x, textScale: 0.85 }} label={ct('Hear')} />}>
       {lines.slice(1).filter(Boolean).map((l, i) => <Text key={i} style={[typo('small', l, 14 * s, 20 * s), { color: look.sub }]}>{l}</Text>)}
     </LearnRow>
   );
@@ -96,8 +97,8 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
         <LHeading x={x}>{ct('The 35 letters')}</LHeading>
         <P muted style={{ ...typo('body', tapLine, 14 * s), marginBottom: 8 }}>{tapLine}</P>
         {n === 1 && tutor ? <Button title={ct('Pronunciation tutor')} icon="volume-high" tone="ghost" onPress={() => router.push('/learn/letters')} style={{ marginBottom: 10 }} /> : null}
-        <LetterGrid letters={d.letters} selected={pick} scale={Math.min(s, 1.3)} labelOf={(le) => ct('{name}, says {sound}', { name: le.name, sound: d.base[le.glyph] })} onOpen={(i) => { setPick(i); speech.speak(d.letters[i].glyph); }} />
-        {l ? row(l.glyph, l.glyph, [`${l.name} (${l.roman})`, ct('Sound: {base}. {sound}', { base: d.base[l.glyph], sound: say(l.sound) }), l.examples.length ? ct('As in {examples}', { examples: l.examples.map((e) => `${e.word} ${e.roman} (${e.meaning})`).join(', ') }) : say(l.note ?? '')], l.glyph) : null}
+        <LetterGrid letters={d.letters} selected={pick} scale={Math.min(s, 1.3)} labelOf={(le) => ct('{name}, says {sound}', { name: say(le.name), sound: d.base[le.glyph] })} onOpen={(i) => { setPick(i); speech.speak(d.letters[i].glyph); }} />
+        {l ? row(l.glyph, l.glyph, [`${say(l.name)} (${l.roman})`, ct('Sound: {base}. {sound}', { base: d.base[l.glyph], sound: say(l.sound) }), l.examples.length ? ct('As in {examples}', { examples: l.examples.map((e) => `${e.word} ${e.roman} (${meaning(e.meaning)})`).join(', ') }) : say(l.note ?? '')], l.glyph) : null}
       </>
     );
   }
@@ -107,7 +108,7 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
       <>
         <LHeading x={x}>{ct('Vowel signs on ਕ')}</LHeading>
         <P muted style={{ ...typo('body', muktaLine, 14 * s), marginBottom: 8 }}>{muktaLine}</P>
-        {d.vowels.map((v) => row(v.name, 'ਕ' + v.sign, [`${v.name}: k${v.roman}`, say(v.sound), `${v.example.word} ${v.example.roman} (${v.example.meaning})`], 'ਕ' + v.sign))}
+        {d.vowels.map((v) => row(v.name, 'ਕ' + v.sign, [`${say(v.name)}: k${v.roman}`, say(v.sound), `${v.example.word} ${v.example.roman} (${meaning(v.example.meaning)})`], 'ਕ' + v.sign))}
       </>
     );
   }
@@ -115,9 +116,9 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
     return (
       <>
         <LHeading x={x}>{ct('Special signs')}</LHeading>
-        {d.signs.map((g) => row(g.id, g.shown, [g.name, say(g.what), g.examples.map((e) => `${e.word} ${e.roman} (${e.meaning})`).join(', ')], g.examples[0]?.word ?? g.shown))}
+        {d.signs.map((g) => row(g.id, g.shown, [say(g.name), say(g.what), g.examples.map((e) => `${e.word} ${e.roman} (${meaning(e.meaning)})`).join(', ')], g.examples[0]?.word ?? g.shown))}
         <LHeading x={x}>{ct('Letters with a dot at the foot')}</LHeading>
-        {d.nukta.map((l) => row(l.glyph, l.glyph, [l.name, say(l.sound), l.examples.map((e) => `${e.word} ${e.roman} (${e.meaning})`).join(', ') || say(l.note ?? '')], l.glyph))}
+        {d.nukta.map((l) => row(l.glyph, l.glyph, [say(l.name), say(l.sound), l.examples.map((e) => `${e.word} ${e.roman} (${meaning(e.meaning)})`).join(', ') || say(l.note ?? '')], l.glyph))}
       </>
     );
   }
@@ -130,12 +131,12 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
           {themes.map((th) => <Pill key={th} label={ct(th === 'home' ? 'The home' : th[0].toUpperCase() + th.slice(1))} active={th === shown} onPress={() => setTheme(th)} />)}
         </Row>
         {n === 5
-          ? d.words.filter((w) => w.theme === shown).map((w) => row(w.id, w.gurmukhi, [w.english, w.roman], w.gurmukhi))
+          ? d.words.filter((w) => w.theme === shown).map((w) => row(w.id, w.gurmukhi, [meaning(w.english), w.roman], w.gurmukhi))
           : d.sentences.filter((w) => w.theme === shown).map((w) => (
             <View key={w.id} style={{ paddingVertical: 12, borderBottomWidth: look.border, borderBottomColor: look.line }}>
               <GText size={22 * s}>{w.gurmukhi + w.end}</GText>
               <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s }]}>{w.roman}</Text>
-              <Text style={[type.body, { color: t.ink, fontSize: 15 * s }]}>{w.english}</Text>
+              <Text style={[typo('body', meaning(w.english), 15 * s), { color: t.ink }]}>{meaning(w.english)}</Text>
               <View style={{ alignSelf: 'flex-start', marginTop: 6 }}><HearIt text={w.gurmukhi} speech={speech} x={{ ...x, textScale: 0.85 }} label={ct('Hear')} /></View>
             </View>
           ))}
@@ -147,7 +148,7 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
       <>
         <LHeading x={x}>{ct('Passages')}</LHeading>
         {d.passages.map((p) => (
-          <LearnRow key={p.id} x={x} title={p.titleEnglish} detail={ct('{n} lines', { n: p.lines.length })} label={ct('Read {title}', { title: p.titleEnglish })} onPress={() => router.push(`/learn/play?level=7&passage=${p.id}`)}>
+          <LearnRow key={p.id} x={x} title={meaning(p.titleEnglish)} detail={ct('{n} lines', { n: p.lines.length })} label={ct('Read {title}', { title: meaning(p.titleEnglish) })} onPress={() => router.push(`/learn/play?level=7&passage=${p.id}`)}>
             <GText size={22 * s}>{p.title}</GText>
           </LearnRow>
         ))}

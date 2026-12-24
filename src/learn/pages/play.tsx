@@ -97,7 +97,7 @@ function Play() {
   // What the learner is told under the question they just solved.
   const [note, setNote] = useState<{ round: number; i: number; lines: string[] } | null>(null);
   const say = (i: number, lines: string[]) => setNote((n) => ({ round, i, lines: [...(n && n.round === round && n.i === i ? n.lines : []), ...lines.filter(Boolean)] }));
-  const label = (k: string) => itemLabel(k, data);
+  const label = (k: string) => said(itemLabel(k, data));
   const onResult = (q: Question, s: Solved, ms: number, i: number) => {
     if (!s.scored) return;
     const answers = s.answers.filter((a) => a.counts !== false).map((a) => ({ key: a.key, correct: a.correct }));

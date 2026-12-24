@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
-import { chromeText, headerTitle, saidIn, wordsIn } from '@/words/words';
+import { askedIn, chromeText, headerTitle, meaningIn, saidIn, wordsIn } from '@/words/words';
 import type { Part } from './said';
 
 // The language the words are in now: English while the switch is off. For dates and for words from other tables.
@@ -27,6 +27,17 @@ export function useChrome() {
 export function useSaid(part?: Part) {
   const lang = useChromeLang();
   return useCallback((text: string) => saidIn(lang, text, part), [lang, part]);
+}
+
+// Learn Gurmukhi (src/learn/lessonText.ts): `meaning('water')` what a word means; `answer('sassa')` a bubble that holds a meaning
+// or a name; `clue(...)` the small line under a question (a meaning, a sound or a sign), each in the app language.
+export function useLesson() {
+  const lang = useChromeLang();
+  return useMemo(() => {
+    const meaning = (en: string) => meaningIn(lang, en);
+    const over = (en: string, other: (s: string) => string) => { const m = meaning(en); return m !== en ? m : other(en); };
+    return { meaning, answer: (s: string) => over(s, (x) => askedIn(lang, x)), clue: (s: string) => over(s, (x) => saidIn(lang, x, 'learn')) };
+  }, [lang]);
 }
 
 // `const T = useWords(TEXT)`: a screen's own table of words (sentence makers too) in the app language.

@@ -2,10 +2,10 @@
 // Every screen that uses these first checks on('gurmukhi_sound'); while it is off none of this is drawn.
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, GText, P, radius, type, typo, useTheme } from '@/ui';
+import { Button, GText, P, radius, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { useClipRecorder } from './clipRecorder';
 import { VOWELS, type Letter } from '@/data/gurmukhi';
 import { LetterGrid } from './LetterGrid';
@@ -13,8 +13,8 @@ import { CONSONANTS, barakhadiRow, mouthHint, nextStep, sourceLabel, type Source
 import type { Sound } from './useSound';
 
 // Every new word on these screens, in English. The screens show them through ct() (feat_chrome_i18n): the Punjabi and Hindi
-// drafts are in src/chrome/learnArea.ts, waiting for a native reader. The mouth-position hints of sound.ts stay English
-// until a Punjabi speaker has checked them (they teach pronunciation).
+// drafts are in src/chrome/learnArea.ts, waiting for a native reader. The mouth-position hints of sound.ts go
+// through say() (drafts in src/learn/lessonText.ts, for a Punjabi speaker to check: they teach pronunciation).
 export const S = {
   hear: 'Hear it', slow: 'Hear it slowly', hearLabel: (w: string) => `Hear ${w}`, slowLabel: (w: string) => `Hear ${w} slowly`,
   none: 'Sound not added yet', loading: 'Looking for recordings', offline: 'Offline: recordings cannot be reached, so the phone\'s own voice is used when it has one.',
@@ -105,6 +105,7 @@ function SpeedPick({ value, onChange }: { value: Speed; onChange: (s: Speed) => 
 export function Barakhadi({ sound }: { sound: Sound }) {
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid('learn');
   const [pick, setPick] = useState(0);
   const [speed, setSpeed] = useState<Speed>('normal');
   if (!sound.enabled) return null;
@@ -114,7 +115,7 @@ export function Barakhadi({ sound }: { sound: Sound }) {
     <View>
       <LHeading>{ct(S.barakhadi)}</LHeading>
       <P muted style={{ marginBottom: 10 }}>{ct(S.barakhadiHelp)}</P>
-      <LetterGrid letters={CONSONANTS} selected={pick} onOpen={setPick} labelOf={(l) => ct('Letter {name}', { name: l.name })} />
+      <LetterGrid letters={CONSONANTS} selected={pick} onOpen={setPick} labelOf={(l) => ct('Letter {name}', { name: say(l.name) })} />
       <SpeedPick value={speed} onChange={setSpeed} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {cells.map((c, i) => {
@@ -122,12 +123,12 @@ export function Barakhadi({ sound }: { sound: Sound }) {
           const body = (
             <>
               <GText size={40}>{c.text}</GText>
-              <Text style={[type.small, { color: t.sub }]}>{VOWELS[i].name}</Text>
+              <Text style={[typo('small', say(VOWELS[i].name)), { color: t.sub }]}>{say(VOWELS[i].name)}</Text>
             </>
           );
           const box = { width: '30%' as const, flexGrow: 1, minHeight: 84, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, alignItems: 'center' as const, justifyContent: 'center' as const };
           return speakable ? (
-            <Pressable key={c.text} onPress={() => sound.play(c.text, speed)} accessibilityRole="button" accessibilityLabel={ct('Hear {name}', { name: ct('{letter} with {sign}', { letter: letter.name, sign: VOWELS[i].name }) })} style={({ pressed }) => [box, { backgroundColor: pressed ? t.sand : t.card }]}>
+            <Pressable key={c.text} onPress={() => sound.play(c.text, speed)} accessibilityRole="button" accessibilityLabel={ct('Hear {name}', { name: ct('{letter} with {sign}', { letter: say(letter.name), sign: say(VOWELS[i].name) }) })} style={({ pressed }) => [box, { backgroundColor: pressed ? t.sand : t.card }]}>
               {body}
             </Pressable>
           ) : (
@@ -145,6 +146,7 @@ export function Barakhadi({ sound }: { sound: Sound }) {
 export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid('learn');
   const [step, setStep] = useState<TutorStep>('hear');
   // The learner's own try, for comparing: kept on this phone or browser only, deleted on leaving, never sent.
   const mine = useClipRecorder();
@@ -152,7 +154,7 @@ export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
   useEffect(() => { setStep('hear'); discard(); }, [letter.glyph, discard]);
   if (!sound.enabled) return null;
   const n = step === 'hear' ? 1 : step === 'repeat' ? 2 : 3;
-  const hint = mouthHint(letter);
+  const hint = say(mouthHint(letter));
   const tutorWord = ct(S.tutor);
   const mouthWord = ct(S.mouth);
   return (
@@ -169,7 +171,7 @@ export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
         </View>
       ) : null}
 
-      {step !== 'repeat' ? <SpeakRow sound={sound} text={letter.glyph} name={letter.name} /> : null}
+      {step !== 'repeat' ? <SpeakRow sound={sound} text={letter.glyph} name={say(letter.name)} /> : null}
 
       {step === 'repeat' ? (
         mine.state === 'unavailable' || !mine.canRecord ? <P muted>{ct(S.noRecord)}</P> : (

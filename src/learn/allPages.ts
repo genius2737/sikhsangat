@@ -1,5 +1,6 @@
 // Every page of Learn, as one part that loads when one of them is first opened (H1, src/page/LazyPage.tsx). Import it only
 // with import(), from the route files in app/learn: a plain import puts it all back into the first script.
+import './lesson'; // the Punjabi and Hindi of the lessons, first
 export { default as barakhadi } from './pages/barakhadi';
 export { default as course } from './pages/course';
 export { default as home } from './pages/index';
