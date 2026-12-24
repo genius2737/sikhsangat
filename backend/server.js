@@ -1338,7 +1338,7 @@ function kirtanEntries(opts) {
 }
 function kirtanBase({ withLibrary, allRows = false }) {
   const index = library();
-  let pothiAt = 0; try { pothiAt = fs.statSync(path.join(DATA_DIR, 'pothi.json')).mtimeMs; } catch {}
+  let pothiAt = 0; try { const ps = fs.statSync(path.join(DATA_DIR, 'pothi.json')); pothiAt = `${ps.mtimeMs}:${ps.size}`; } catch {}
   // The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json.
   const raagAt = raagListAt();
   // Our own copies (backend/kirtanlocal.js, feat_kirtan_local): DATA_DIR/kirtan-local.json, made by npm run kirtan:sort.

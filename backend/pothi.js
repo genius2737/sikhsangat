@@ -158,7 +158,8 @@ function mergeSeed(links, proposals) {
 function store(dataDir) {
   const file = path.join(dataDir, 'pothi.json');
   let cache = { m: -1, data: cleanLinks({}) };
-  const mtime = () => { try { return fs.statSync(file).mtimeMs; } catch { return 0; } };
+  // The size is part of the key: a hand edit within the same timestamp tick as our own write still changes the size.
+  const mtime = () => { try { const s = fs.statSync(file); return `${s.mtimeMs}:${s.size}`; } catch { return 0; } };
   return {
     read() {
       const m = mtime();
