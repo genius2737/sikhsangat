@@ -17,13 +17,15 @@ export type SourceId = 'G' | 'D' | 'B' | 'S' | 'N' | 'A' | 'R';
 export type Lang = 'en' | 'pa' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];
 
-// BaniDB's own names for its sources (GET /v2/sources), unchanged. D is shown as BaniDB names it: Dasam Bani.
+// BaniDB's own names for its sources (GET /v2/sources), unchanged, but for N: BaniDB calls it "Bhai Nand Lal Ji Vaaran",
+// and his writings are not Vaaran (M12). Only the writer's name is shown until a scholar has given the right title.
+// D is shown as BaniDB names it: Dasam Bani.
 export const SOURCES: Record<SourceId, { en: string; pa: string }> = {
   G: { en: 'Sri Guru Granth Sahib Ji', pa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ' },
   D: { en: 'Dasam Bani', pa: 'ਦਸਮ ਬਾਣੀ' },
   B: { en: 'Bhai Gurdas Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ' },
   S: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ' },
-  N: { en: 'Bhai Nand Lal Ji Vaaran', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਵਾਰਾਂ' },
+  N: { en: 'Bhai Nand Lal Ji', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ' },
   A: { en: 'Amrit Keertan', pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ' },
   R: { en: 'Codes of Conduct and Other Panthic Sources', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖ਼ਤਾਂ' },
 };
