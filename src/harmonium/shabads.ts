@@ -87,3 +87,21 @@ export function angText(lines: { ang: number | null }[]): string {
   return !r ? '' : r.lo === r.hi ? `Ang ${r.lo}` : `Angs ${r.lo} to ${r.hi}`;
 }
 export const lineCount = (l: ShabadLesson) => l.lines.filter((x) => x.notation).length;
+
+// Watching the clock while the ragi's line should be sounding (M60). A phone or a browser can say "playing" with no
+// sound at all (a dead link, a refused start), so only a clock that moves forward inside the line counts as heard.
+// `failed`: it never moved, or stopped moving, for CLIP_WAIT_MS. `over`: the line has been sung to its end.
+export const CLIP_WAIT_MS = 15_000;
+export type ClipWatch = { t: number; movedAt: number; heard: boolean };
+export const watchClip = (now: number): ClipWatch => ({ t: -1, movedAt: now, heard: false });
+export function clipTick(w: ClipWatch, clock: number, line: { start: number; end: number }, now: number): { watch: ClipWatch; act: 'wait' | 'heard' | 'over' | 'failed' } {
+  const step = clock - w.t;
+  const forward = w.t >= line.start - 0.5 && step > 0.02 && step < 2; // a jump is a seek, not singing
+  const heard = w.heard || forward;
+  const inLine = clock >= line.start - 0.5 && clock < line.end + 2; // running somewhere else in the recording is not this line
+  const moved = inLine && Math.abs(step) > 0.02;
+  const watch = { t: clock, movedAt: moved ? now : w.movedAt, heard };
+  if (heard && clock >= line.end) return { watch, act: 'over' };
+  if (now - watch.movedAt >= CLIP_WAIT_MS) return { watch, act: 'failed' };
+  return { watch, act: heard ? 'heard' : 'wait' };
+}
