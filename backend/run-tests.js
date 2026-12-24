@@ -31,6 +31,7 @@ const COMMANDS = [
   "node tvsync.test.js",
   "node tvgate.test.js",
   "node names.test.js",
+  "node shabadsearch.test.js",
   "node ragidisplay.test.js",
   "node adminedit.test.js",
   "node adminaudit.test.js",

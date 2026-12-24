@@ -16,7 +16,7 @@
 // No audio is downloaded, stored or proxied: each entry carries the source's own link, and Library tracks keep their
 // own https link on sikhlive.com, which the phone streams directly. Credit is on every entry.
 
-const { filterRows } = require('./searchkey.js');
+const { filterRows, keyOf, soundScore } = require('./searchkey.js');
 const Media = require('./mediaresolve.js');
 const pageAudio = require('./pageaudio.js');
 
@@ -300,7 +300,7 @@ function counts(entries) {
   };
 }
 
-// scoped (feat_search_scopes): q also matches across scripts (Gurmukhi, roman and Hindi spellings meet, so a roman
+// scoped (always, from the public route): q also matches across scripts (Gurmukhi, roman and Hindi spellings meet, so a roman
 // query finds a Gurmukhi first line and the other way round); see searchkey.js.
 // Filters: raga (an id, "unknown" for not known yet, or '' for all), ragi (exact name; '' all), q (every word must
 // appear), from ('list' | 'library' | ''), karaoke (true: only entries with karaoke, see markKaraoke). Sorted by raga
@@ -324,6 +324,14 @@ function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', 
     || (isList(a.e) === 0 ? a.i - b.i : 0)
     || (a.e.ang || 1e9) - (b.e.ang || 1e9) || (!a.e.ragi) - (!b.e.ragi) || a.e.ragi.localeCompare(b.e.ragi) || a.e.title.localeCompare(b.e.title) || a.i - b.i).map((x) => x.e);
   if (SORTS[sort]) hits.sort(SORTS[sort]);
+  // A search with no order chosen: the recordings whose title (or the first line of their Shabad) is what was typed come
+  // first, best first; the others keep the raga order (critique H14).
+  else if (words.length && scoped) {
+    const key = keyOf(q);
+    const score = new Map(hits.map((e) => [e, Math.max(...[e.title, e.gurmukhi, e.shabadFirst].map((x) => soundScore(key, x)))]));
+    const best = (e) => { const v = score.get(e); return v >= 0.6 ? v : 0; };
+    hits = hits.map((e, i) => ({ e, i })).sort((a, b) => best(b.e) - best(a.e) || a.i - b.i).map((x) => x.e);
+  }
   const lim = Math.max(1, Math.min(maxLimit, Number(limit) | 0 || 50));
   const off = Math.max(0, Number(offset) | 0);
   return { total: hits.length, offset: off, limit: lim, items: hits.slice(off, off + lim) };

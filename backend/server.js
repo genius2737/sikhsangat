@@ -1005,7 +1005,7 @@ function libraryRoute(req, res, parts, url) {
     const offset = num('offset', 0), limit = num('limit', MAX_PAGE);
     if (!Number.isInteger(offset) || offset < 0) return send(res, 400, { error: 'offset must be 0 or more', field: 'offset' });
     if (!Number.isInteger(limit) || limit < 1) return send(res, 400, { error: `limit must be 1 to ${MAX_PAGE}`, field: 'limit' });
-    const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE), scoped: loadConfig().feat_search_scopes === 'on' };
+    const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE), scoped: true }; // by sound across the three scripts (critique H14)
     const page = index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] };
     return sendCached(req, res, { version, ...page, tracks: page.tracks.map(withKaraoke) });
   }
@@ -1703,7 +1703,7 @@ const server = http.createServer(async (req, res) => {
       if (config.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The Kirtan library is turned off' });
       const q = kirtanLib.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      q.opts.scoped = config.feat_search_scopes === 'on';
+      q.opts.scoped = true; // by sound across Gurmukhi, roman and Hindi, whatever the search boxes look like (critique H14)
       // Our own copies' paths become full https addresses when asked over https, for apps built before them.
       return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), kirtanLocal.httpsBase(req)) });
     }
