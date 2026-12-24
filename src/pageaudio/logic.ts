@@ -13,7 +13,7 @@ export type Answer = { url: string; site: string; title: string; tracks: Track[]
 
 const SIKHNET = 'play.sikhnet.com';
 const SIKHLIVE = 'sikhlive.com';
-const SIKHNET_PAGE = /^\/(track|album|playlist|collection|artist)\/[^\s?#\\/]+(\/tracks)?\/?$/;
+const SIKHNET_PAGE = /^\/(track|album|playlist|collection|artist)\/[^\s?#\\/]+(\/tracks|\/albums)?\/?$/;
 const PAGE = /(\/|\.html?)$/i;
 const bare = (h: string) => h.toLowerCase().replace(/^www\./, '');
 

@@ -11,7 +11,7 @@ const tests = [];
 const test = (n, f) => tests.push([n, f]);
 
 const SAMPLE = [
-  'https://play.sikhnet.com/track/simran', 'https://play.sikhnet.com/album/x/', 'https://play.sikhnet.com/artist/a/tracks', 'https://play.sikhnet.com/playlist/p?x=1#y',
+  'https://play.sikhnet.com/track/simran', 'https://play.sikhnet.com/album/x/', 'https://play.sikhnet.com/artist/a/tracks', 'https://play.sikhnet.com/artist/a/albums','https://play.sikhnet.com/playlist/p?x=1#y',
   'https://play.sikhnet.com/collection/kirtan-fi', 'http://play.sikhnet.com/track/x', 'https://play.sikhnet.com/browse/artist-directory', 'https://play.sikhnet.com/radio/mixed',
   'https://play.sikhnet.com/', 'https://play.sikhnet.com/track/a/b', 'https://sikhlive.com/Kirtan1.html', 'http://www.sikhlive.com/Kirtan/A/x/x.htm',
   'https://sikhlive.com/katha/j/', 'https://sikhlive.com/a/b.mp3', 'https://sikhlive.com/a/b.pdf', 'https://sikhlive.com', 'https://sikhlive.com:8443/a.htm',

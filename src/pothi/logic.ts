@@ -261,7 +261,7 @@ export function parseTracks(raw: unknown): PothiTrack[] {
 // BaniDB source codes, the same labels as backend/pothi.js. Dasam Bani is its own source, never Guru Granth Sahib.
 export const SOURCES: Record<string, string> = {
   G: 'Sri Guru Granth Sahib', A: 'Amrit Keertan', D: 'Dasam Bani', B: 'Bhai Gurdas Ji Vaaran', S: 'Bhai Gurdas Singh Ji Vaaran',
-  N: 'Bhai Nand Lal Vaaran', R: 'Rehitnamas and Panthic writings',
+  N: 'Bhai Nand Lal Ji Vaaran', R: 'Rehitnamas and Panthic writings',
 };
 export type KirtanShabad = ShabadRef & { source: string; sourceLabel: string; tracks: number };
 export type KirtanList = { sources: { code: string; label: string; count: number }[]; shabads: KirtanShabad[] };
