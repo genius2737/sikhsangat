@@ -3,11 +3,11 @@
 //   export default lazyPage(() => import('@/learn/allPages').then((m) => m.level));
 // Every page of one part is loaded from the part's single allPages.ts, so the part is one file. A file for each page would
 // have the build put what they share back into the first script. The other screens that are not opened every day: ./areas.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { Stack } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import { Card, Screen } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { lazy, onItsWay } from '@/offline/lazy';
 import { StateNote } from './parts';
 
@@ -41,6 +41,15 @@ function lazyView<P extends object>(load: Load<P>, piece = false) {
   };
 }
 
+// The top bar's name while a page waits. When the page comes it goes back to the app's name (app/_layout.tsx), which the page
+// then replaces with its own, or leaves, as one does that is switched off.
+function WaitingName({ name }: { name: string }) {
+  const bar = useNavigation();
+  const appName = useHeaderTitle()('Sangat Saathi');
+  useLayoutEffect(() => { bar.setOptions({ title: name }); return () => bar.setOptions({ title: appName }); }, [bar, name, appName]);
+  return null;
+}
+
 // `title`: the page's name in the top bar while it waits, for a page that app/_layout.tsx gives no name.
 export function lazyPage(load: Load<object>, title?: string): React.ComponentType {
   const useLazyView = lazyView(load);
@@ -50,7 +59,7 @@ export function lazyPage(load: Load<object>, title?: string): React.ComponentTyp
     if (Page) return <Page />;
     return (
       <Screen>
-        {title ? <Stack.Screen options={{ title: ct(title) }} /> : null}
+        {title ? <WaitingName name={ct(title)} /> : null}
         {failed ? <StateNote kind="offline" body={ct('This page could not be loaded. Check your internet and try again.')} action={ct('Try again')} onAction={again} />
           : slow ? <StateNote kind="loading" body={ct('Loading')} /> : null}
       </Screen>
