@@ -21,7 +21,7 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { isStale } from '@/dailyhukamnama/logic';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { FeatureGate } from '@/page/WayOn';
 
@@ -65,7 +65,8 @@ function Names() {
   if (!filtered && !search.loading) allTotal.current = search.total;
 
   const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
-  const shareList = () => { shareWords({ title: ct('Baby name shortlist'), message: shareShortlistText(mine) }); };
+  const say = useSaid();
+  const shareList = () => { shareWords({ title: ct('Baby name shortlist'), message: shareShortlistText(mine, say) }); };
   const clearAll = () => { setQuery(''); setGender('all'); setLetter(''); };
   // Load the next page when the end of the list comes near.
   const nearEnd = (e: { nativeEvent: { layoutMeasurement: { height: number }; contentOffset: { y: number }; contentSize: { height: number } } }) => {
@@ -120,9 +121,9 @@ function Names() {
   const hukamOn = on('names_hukam_letter');
   const hukamNote = hukam ? (
     <View accessibilityLiveRegion="polite" style={{ gap: 2 }}>
-      <Text style={[type.small, { color: t.sub }]}>{hukam.note}</Text>
+      <Text style={[typo('small', hukam.note), { color: t.sub }]}>{hukam.note}</Text>
       {hukam.line ? <GText size={18}>{hukam.line}</GText> : null}
-      {hukam.ang ? <Text style={[type.small, { color: t.sub }]}>{hukam.ang}</Text> : null}
+      {hukam.ang ? <Text style={[typo('small', hukam.ang), { color: t.sub }]}>{hukam.ang}</Text> : null}
     </View>
   ) : null;
   const hukamButton = <Button title={ct("Use today's Hukamnama letter")} tone="ghost" icon="book-outline" onPress={pickHukamLetter} disabled={hukamBusy} />;

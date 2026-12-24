@@ -75,5 +75,5 @@ export function PlayMark({ playing, current, icon }: { playing?: boolean; curren
 // Who the audio or words belong to: small, at the foot of the page, under a hairline.
 export function Credit({ children }: { children: React.ReactNode }) {
   const t = useTheme();
-  return <Text style={[type.small, { color: t.sub, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 20 }]}>{children}</Text>;
+  return <Text style={[typo('small', children), { color: t.sub, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 20 }]}>{children}</Text>;
 }

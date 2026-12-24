@@ -10,7 +10,7 @@ import { PAGE_GROUPS, SAID_ALSO } from './pageStrings.ts';
 // Holes whose words are themselves the app's own words (a level's name, "first" or "next") are looked up too.
 const OWN_WORDS = new Set(['tier', 'title', 'game', 'when', 'where', 'label', 'about', 'sound', 'kind', 'part', 'what', 'lines', 'also']);
 // Holes that only ever hold a number, a score or a clock time.
-const NUMBERS = new Set(['n', 'm', 'total', 'right', 'open', 'done', 'percent', 'shown', 'max', 'min', 'time']);
+const NUMBERS = new Set(['n', 'm', 'total', 'right', 'open', 'done', 'percent', 'shown', 'max', 'min', 'time', 'km']);
 
 // Holes that always hold Gurmukhi (a letter, a word or a line to read). They are never changed.
 const GURMUKHI = new Set(['letter', 'word', 'sentence', 'other']);
@@ -34,10 +34,13 @@ function compile(en: string, only?: Part): Line {
   return { en, re: new RegExp('^' + re + '$'), holes, fixed, bare: Object.hasOwn(SHAPES, en), only };
 }
 
+// A line that is nearly all holes ("{a} to {b}") would fit sentences it was not written for: only a screen's own ct() uses it.
+const ownEnough = (en: string) => en.replace(/\{\w+\}/g, '').replace(/[^A-Za-z]/g, '').length >= 4 || (en.match(/\w+(?=\})/g) ?? []).every((h) => NUMBERS.has(h));
+
 let made: Line[] | null = null;
 // The lines with holes, the one with the most fixed words first.
 const lines = () => (made ??= [...PAGE_GROUPS.flatMap((g) => Object.keys(g.text).map((en) => ({ en, only: g.only }))), ...SAID_ALSO.map((en) => ({ en, only: undefined })), ...Object.keys(SHAPES).map((en) => ({ en, only: 'learn' as const }))]
-  .filter((x) => /\{\w+\}/.test(x.en)).map((x) => compile(x.en, x.only)).sort((a, b) => b.fixed - a.fixed));
+  .filter((x) => /\{\w+\}/.test(x.en) && (x.only || ownEnough(x.en))).map((x) => compile(x.en, x.only)).sort((a, b) => b.fixed - a.fixed));
 
 const exact = (lang: 'pa' | 'hi', s: string) => (Object.hasOwn(CHROME_TEXT, s) ? CHROME_TEXT[s][lang] : null);
 
@@ -77,7 +80,7 @@ export function saidIn(lang: Lang, text: string, part?: Part): string {
 function turn(lang: 'pa' | 'hi', text: string, part?: Part): string {
   const whole = one(lang, text.trim(), part);
   if (whole != null) return whole;
-  const bits = text.trim().split(/(?<=[.!?…])\s+/);
+  const bits = text.trim().replace(/([.!?…])\s+/g, '$1\n').split('\n') /* no look-behind: old Safari */;
   if (bits.length < 2) return text;
   // From each place the longest run of sentences that has a line of its own ("Oops! Try again." is one line).
   const out: string[] = [];

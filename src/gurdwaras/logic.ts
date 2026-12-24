@@ -39,7 +39,7 @@ const defaultFetch: Fetch = (url, init) => globalThis.fetch(url, init);
 
 // The line under the spinner. It states the limit that findGurdwaras keeps (SEARCH_LIMIT_MS from the tap).
 // `tr` (optional): the screen's ct(), so the words follow the app language; English without it.
-type Tr = (en: string, values?: Record<string, string | number>) => string;
+export type Tr = (en: string, values?: Record<string, string | number>) => string;
 const plainTr: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
 export function waitText(secs: number, tr: Tr = plainTr): string {
   const limit = Math.round(SEARCH_LIMIT_MS / 1000);
@@ -169,6 +169,20 @@ export function readableHours(hours: string): string {
     out.push(`${when}: ${read.join(' and ')}`);
   }
   return out.join('; ');
+}
+
+// The same line in the app language: only the words readableHours writes are turned, a line kept as the map has it is not.
+const HOUR_WORDS = /Every day|Public holidays|closed|Mon|Tue|Wed|Thu|Fri|Sat|Sun/g;
+export function hoursIn(hours: string, tr: Tr): string {
+  const h = str(hours), read = readableHours(h);
+  if (read === h) return read === 'Open all day, every day' ? tr(read) : read;
+  const pair = (s: string, word: string, line: string) => s.split(` ${word} `).reduce((a, b) => tr(line, { a, b }));
+  return read.split('; ').map((rule) => {
+    const cut = rule.indexOf(': ');
+    const days = rule.slice(0, cut).split(', ').map((d) => pair(d.replace(HOUR_WORDS, (w) => tr(w)), 'to', '{a} to {b}')).join(', ');
+    const times = rule.slice(cut + 2);
+    return `${days}: ${times === 'closed' ? tr(times) : times.split(' and ').map((x) => pair(x, 'to', '{a} to {b}')).reduce((a, b) => tr('{a} and {b}', { a, b }))}`;
+  }).join('; ');
 }
 
 export const LANGAR_SERVED = 'Langar served';
@@ -393,8 +407,8 @@ export const osmUrl = (p: Pick<Place, 'lat' | 'lon'>) => `https://www.openstreet
 // (Directions to the maps app were removed on 30 Nov 2026: the Map button shows osmUrl in the in-app map instead.)
 
 // Shares the Gurdwara only, never where the person is.
-export function shareText(p: Place): string {
-  return [shownName(p.name), p.address, osmUrl(p), 'Shared from Sangat Saathi · Map data © OpenStreetMap contributors'].filter(Boolean).join('\n');
+export function shareText(p: Place, tr: Tr = plainTr): string {
+  return [shownName(p.name), p.address, osmUrl(p), tr('Shared from Sangat Saathi · Map data © OpenStreetMap contributors')].filter(Boolean).join('\n');
 }
 
 export function savedLabel(s: Pick<Saved, 'savedAt' | 'label' | 'radiusKm'>, now: Date = new Date(), tr: Tr = plainTr): string {

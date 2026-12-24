@@ -1044,6 +1044,80 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/learn/pages/level.tsx (the themes of the words and sentences) (NEW DRAFT) | School | ਸਕੂਲ | स्कूल |
 | src/learn/pages/level.tsx (the themes of the words and sentences) (NEW DRAFT) | Travel | ਸਫ਼ਰ | सफ़र |
 | src/learn/pages/level.tsx (the themes of the words and sentences) (NEW DRAFT) | Greetings | ਸਤਿਕਾਰ ਦੇ ਬੋਲ | अभिवादन |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Headlines from Punjabi and Sikh papers. A tap shows the paper’s own page here in the app. | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਅਖ਼ਬਾਰਾਂ ਦੀਆਂ ਸੁਰਖ਼ੀਆਂ। ਦਬਾਉਣ ਤੇ ਅਖ਼ਬਾਰ ਦਾ ਆਪਣਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ। | पंजाबी और सिख अख़बारों की सुर्खियाँ। दबाने पर अख़बार का अपना पन्ना यहीं ऐप में खुलता है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Headlines and links from each paper. Sangat Saathi does not copy or change their stories. | ਸੁਰਖ਼ੀਆਂ ਅਤੇ ਲਿੰਕ ਹਰ ਅਖ਼ਬਾਰ ਦੇ ਆਪਣੇ ਹਨ। ਸੰਗਤ ਸਾਥੀ ਉਨ੍ਹਾਂ ਦੀਆਂ ਖ਼ਬਰਾਂ ਨਾ ਕਾਪੀ ਕਰਦਾ ਹੈ, ਨਾ ਬਦਲਦਾ ਹੈ। | सुर्खियाँ और लिंक हर अख़बार के अपने हैं। संगत साथी उनकी ख़बरें न कॉपी करता है, न बदलता है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | News is not switched on in this app. | ਇਸ ਐਪ ਵਿੱਚ ਖ਼ਬਰਾਂ ਚਾਲੂ ਨਹੀਂ ਹਨ। | इस ऐप में समाचार चालू नहीं हैं। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | News needs the Sangat Saathi server, which this build does not have. | ਖ਼ਬਰਾਂ ਲਈ ਸੰਗਤ ਸਾਥੀ ਦਾ ਸਰਵਰ ਚਾਹੀਦਾ ਹੈ, ਜੋ ਐਪ ਦੀ ਇਸ ਕਾਪੀ ਵਿੱਚ ਨਹੀਂ ਹੈ। | समाचार के लिए संगत साथी का सर्वर चाहिए, जो ऐप की इस कॉपी में नहीं है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Loading headlines… | ਸੁਰਖ਼ੀਆਂ ਖੁੱਲ੍ਹ ਰਹੀਆਂ ਹਨ… | सुर्खियाँ खुल रही हैं… |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | The headlines could not be loaded. Check the connection and try again. | ਸੁਰਖ਼ੀਆਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | सुर्खियाँ नहीं खुल सकीं। इंटरनेट देखें और फिर कोशिश करें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No headlines to show. Try more topics or sources in Choose what you see. | ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸੁਰਖ਼ੀ ਨਹੀਂ। "ਚੁਣੋ ਕਿ ਕੀ ਵੇਖਣਾ ਹੈ" ਵਿੱਚ ਹੋਰ ਵਿਸ਼ੇ ਜਾਂ ਸਰੋਤ ਚੁਣੋ। | दिखाने के लिए कोई सुर्खी नहीं। "चुनें कि क्या देखना है" में और विषय या स्रोत चुनें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Choose what you see | ਚੁਣੋ ਕਿ ਕੀ ਵੇਖਣਾ ਹੈ | चुनें कि क्या देखना है |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Topics | ਵਿਸ਼ੇ | विषय |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Latest headlines | ਤਾਜ਼ਾ ਸੁਰਖ਼ੀਆਂ | ताज़ा सुर्खियाँ |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Alerts | ਸੂਚਨਾਵਾਂ | सूचनाएँ |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Important alerts | ਜ਼ਰੂਰੀ ਸੂਚਨਾਵਾਂ | ज़रूरी सूचनाएँ |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Rare: official announcements, Gurpurab or Sangrand date changes and emergencies, at most {n} a day, never at night. | ਕਦੇ-ਕਦੇ: ਅਧਿਕਾਰਤ ਐਲਾਨ, ਗੁਰਪੁਰਬ ਜਾਂ ਸੰਗਰਾਂਦ ਦੀ ਤਾਰੀਖ਼ ਬਦਲਣ ਅਤੇ ਸੰਕਟ ਵੇਲੇ, ਦਿਨ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {n}, ਰਾਤ ਨੂੰ ਕਦੇ ਨਹੀਂ। | कभी-कभी: आधिकारिक घोषणाएँ, गुरपुरब या संगरांद की तारीख़ बदलने और संकट के समय, दिन में अधिकतम {n}, रात को कभी नहीं। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Each is the paper’s own headline. | ਹਰ ਇੱਕ ਅਖ਼ਬਾਰ ਦੀ ਆਪਣੀ ਸੁਰਖ਼ੀ ਹੁੰਦੀ ਹੈ। | हर एक अख़बार की अपनी सुर्खी होती है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Your choices stay on this phone. With alerts on, only an anonymous push token is sent to the server; turning alerts off deletes it. | ਤੁਹਾਡੀਆਂ ਚੋਣਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀਆਂ ਹਨ। ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਹੋਣ ਤੇ ਸਰਵਰ ਨੂੰ ਸਿਰਫ਼ ਇੱਕ ਗੁਮਨਾਮ ਨਿਸ਼ਾਨ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ; ਸੂਚਨਾਵਾਂ ਬੰਦ ਕਰਨ ਨਾਲ ਉਹ ਮਿਟ ਜਾਂਦਾ ਹੈ। | आपके चुनाव इसी फ़ोन में रहते हैं। सूचनाएँ चालू होने पर सर्वर को केवल एक गुमनाम निशान भेजा जाता है; सूचनाएँ बंद करने पर वह मिट जाता है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Alerts are not available just now. | ਇਸ ਵੇਲੇ ਸੂਚਨਾਵਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। | अभी सूचनाएँ उपलब्ध नहीं हैं। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Notifications are off for Sangat Saathi. Turn them on in the phone’s settings to get alerts. | Sangat Saathi ਲਈ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ। ਇਨ੍ਹਾਂ ਨੂੰ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਚਾਲੂ ਕਰੋ। | Sangat Saathi के लिए सूचनाएँ बंद हैं। इन्हें फ़ोन की सेटिंग में चालू करें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Alerts could not be changed just now. Please try again. | ਇਸ ਵੇਲੇ ਸੂਚਨਾਵਾਂ ਬਦਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | अभी सूचनाएँ बदली नहीं जा सकीं। कृपया फिर कोशिश करें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Read full story | ਪੂਰੀ ਖ਼ਬਰ ਪੜ੍ਹੋ | पूरी ख़बर पढ़ें |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Opens the full story from {name} in the app reader. | {name} ਦੀ ਪੂਰੀ ਖ਼ਬਰ ਐਪ ਵਿੱਚ ਖੋਲ੍ਹਦਾ ਹੈ। | {name} की पूरी ख़बर ऐप में खोलता है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | If the paper does not allow that, our own card shows the headline and snippet. | ਜੇ ਅਖ਼ਬਾਰ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ, ਤਾਂ ਸਾਡਾ ਆਪਣਾ ਕਾਰਡ ਸੁਰਖ਼ੀ ਅਤੇ ਕੁਝ ਸਤਰਾਂ ਦਿਖਾਉਂਦਾ ਹੈ। | अगर अख़बार इसकी अनुमति न दे, तो हमारा अपना कार्ड सुर्खी और कुछ पंक्तियाँ दिखाता है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No connection. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। | इंटरनेट नहीं है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Showing the headlines saved on this phone {when}. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ {when} ਸੰਭਾਲੀਆਂ ਸੁਰਖ਼ੀਆਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ। | इस फ़ोन में {when} सहेजी सुर्खियाँ दिखाई जा रही हैं। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Try All, or check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੇ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows {name}’s page here in the app | {name} ਦਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ | {name} का पन्ना यहीं ऐप में दिखाता है |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows the full item | ਪੂਰੀ ਖ਼ਬਰ ਦਿਖਾਉਂਦਾ ਹੈ | पूरी ख़बर दिखाता है |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Photo Gallery | ਫ਼ੋਟੋ ਗੈਲਰੀ | फ़ोटो गैलरी |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | 1 photo, each with its credit | 1 ਫ਼ੋਟੋ, ਕਿਸ ਨੇ ਖਿੱਚੀ ਇਹ ਨਾਲ ਲਿਖਿਆ ਹੈ | 1 फ़ोटो, किसने खींची यह साथ लिखा है |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | {n} photos, each with its credit | {n} ਫ਼ੋਟੋਆਂ, ਹਰ ਇੱਕ ਨਾਲ ਲਿਖਿਆ ਹੈ ਕਿ ਕਿਸ ਨੇ ਖਿੱਚੀ | {n} फ़ोटो, हर एक के साथ लिखा है कि किसने खींची |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Photos added by the Sangat Saathi team | ਸੰਗਤ ਸਾਥੀ ਟੀਮ ਵੱਲੋਂ ਪਾਈਆਂ ਫ਼ੋਟੋਆਂ | संगत साथी टीम की डाली फ़ोटो |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No photos yet. | ਅਜੇ ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ। | अभी कोई फ़ोटो नहीं। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Photos added by the Sangat Saathi team, each with the photographer’s credit or the permission it is used with. | ਸੰਗਤ ਸਾਥੀ ਟੀਮ ਵੱਲੋਂ ਪਾਈਆਂ ਫ਼ੋਟੋਆਂ। ਹਰ ਇੱਕ ਨਾਲ ਫ਼ੋਟੋਗ੍ਰਾਫ਼ਰ ਦਾ ਨਾਮ ਜਾਂ ਵਰਤਣ ਦੀ ਇਜਾਜ਼ਤ ਲਿਖੀ ਹੈ। | संगत साथी टीम की डाली फ़ोटो। हर एक के साथ फ़ोटोग्राफ़र का नाम या इस्तेमाल की अनुमति लिखी है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Credit: {name} | ਸ਼੍ਰੇਅ: {name} | श्रेय: {name} |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | This item is no longer in News. | ਇਹ ਖ਼ਬਰ ਹੁਣ ਇੱਥੇ ਨਹੀਂ ਹੈ। | यह ख़बर अब यहाँ नहीं है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Updated {when} | {when} ਤਾਜ਼ਾ ਕੀਤਾ | {when} ताज़ा किया |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Refresh | ਤਾਜ਼ਾ ਕਰੋ | ताज़ा करें |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | This link cannot be shown in the app. | ਇਹ ਲਿੰਕ ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ। | यह लिंक ऐप में नहीं दिखाया जा सकता। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Checking for new headlines… | ਨਵੀਆਂ ਸੁਰਖ਼ੀਆਂ ਵੇਖ ਰਹੇ ਹਾਂ… | नई सुर्खियाँ देख रहे हैं… |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Calm view: leave out politics, crime and violence | ਸ਼ਾਂਤ ਰੂਪ: ਰਾਜਨੀਤੀ, ਅਪਰਾਧ ਅਤੇ ਹਿੰਸਾ ਛੱਡੋ | शांत रूप: राजनीति, अपराध और हिंसा छोड़ें |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Keeps Gurdwara, Gurpurab, seva, kirtan, SGPC, Akal Takht and community news; leaves out headlines about parties, elections, crime, violence and separatism, and keeps only community news from a paper that is mostly about these. It goes by words in the headline, so it can miss some. | ਗੁਰਦੁਆਰਾ, ਗੁਰਪੁਰਬ, ਸੇਵਾ, ਕੀਰਤਨ, SGPC, ਅਕਾਲ ਤਖ਼ਤ ਅਤੇ ਭਾਈਚਾਰੇ ਦੀਆਂ ਖ਼ਬਰਾਂ ਰੱਖਦਾ ਹੈ; ਪਾਰਟੀਆਂ, ਚੋਣਾਂ, ਅਪਰਾਧ, ਹਿੰਸਾ ਅਤੇ ਵੱਖਵਾਦ ਦੀਆਂ ਸੁਰਖ਼ੀਆਂ ਛੱਡਦਾ ਹੈ, ਅਤੇ ਜਿਸ ਅਖ਼ਬਾਰ ਵਿੱਚ ਜ਼ਿਆਦਾ ਇਹੀ ਹੋਵੇ ਉਸ ਦੀਆਂ ਸਿਰਫ਼ ਭਾਈਚਾਰੇ ਦੀਆਂ ਖ਼ਬਰਾਂ ਰੱਖਦਾ ਹੈ। ਇਹ ਸੁਰਖ਼ੀ ਦੇ ਸ਼ਬਦਾਂ ਤੋਂ ਪਛਾਣਦਾ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਰਹਿ ਸਕਦੀਆਂ ਹਨ। | गुरुद्वारा, गुरपुरब, सेवा, कीर्तन, SGPC, अकाल तख़्त और समुदाय की ख़बरें रखता है; पार्टियों, चुनाव, अपराध, हिंसा और अलगाववाद की सुर्खियाँ छोड़ता है, और जिस अख़बार में ज़्यादा यही हो उसकी केवल समुदाय की ख़बरें रखता है। यह सुर्खी के शब्दों से पहचानता है, इसलिए कुछ छूट सकती हैं। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | 1 headline about politics or crime is left out by the calm view. | ਸ਼ਾਂਤ ਰੂਪ ਨੇ ਰਾਜਨੀਤੀ ਜਾਂ ਅਪਰਾਧ ਬਾਰੇ 1 ਸੁਰਖ਼ੀ ਛੱਡੀ ਹੈ। | शांत रूप ने राजनीति या अपराध की 1 सुर्खी छोड़ी है। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | {n} headlines about politics or crime are left out by the calm view. | ਸ਼ਾਂਤ ਰੂਪ ਨੇ ਰਾਜਨੀਤੀ ਜਾਂ ਅਪਰਾਧ ਬਾਰੇ {n} ਸੁਰਖ਼ੀਆਂ ਛੱਡੀਆਂ ਹਨ। | शांत रूप ने राजनीति या अपराध की {n} सुर्खियाँ छोड़ी हैं। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Use the calm view again | ਮੁੜ ਸ਼ਾਂਤ ਰੂਪ ਵਰਤੋ | फिर शांत रूप इस्तेमाल करें |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Search headlines | ਸੁਰਖ਼ੀਆਂ ਖੋਜੋ | सुर्खियाँ खोजें |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Open the link (shown here) | ਲਿੰਕ ਖੋਲ੍ਹੋ (ਇੱਥੇ ਹੀ ਦਿਸੇਗਾ) | लिंक खोलें (यहीं दिखेगा) |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Punjabi and English | ਪੰਜਾਬੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ | पंजाबी और अंग्रेज़ी |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Photo | ਫ਼ੋਟੋ | फ़ोटो |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | just now | ਹੁਣੇ | अभी-अभी |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | {n} min ago | {n} ਮਿੰਟ ਪਹਿਲਾਂ | {n} मिनट पहले |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | {n} h ago | {n} ਘੰਟੇ ਪਹਿਲਾਂ | {n} घंटे पहले |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Gurdwaras and Panth | ਗੁਰਦੁਆਰੇ ਅਤੇ ਪੰਥ | गुरुद्वारे और पंथ |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Punjab | ਪੰਜਾਬ | पंजाब |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Sikhs abroad | ਵਿਦੇਸ਼ਾਂ ਦੇ ਸਿੱਖ | विदेशों के सिख |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Other news | ਹੋਰ ਖ਼ਬਰਾਂ | और समाचार |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | {n} m | {n} ਮੀਟਰ | {n} मीटर |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Directions to {name} | {name} ਦਾ ਰਸਤਾ | {name} का रास्ता |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Directions to {name}, inside the app | {name} ਦਾ ਰਸਤਾ, ਐਪ ਦੇ ਅੰਦਰ | {name} का रास्ता, ऐप के अंदर |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Follow {name}, kept on this phone | {name} ਨੂੰ ਫਾਲੋ ਕਰੋ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ | {name} को फ़ॉलो करें, इसी फ़ोन में रखा जाता है |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Mark {name} as visited today, kept on this phone | ਅੱਜ {name} ਨੂੰ ਜਾ ਚੁੱਕਾ ਚੁਣੋ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ | आज {name} को जा चुका चुनें, इसी फ़ोन में रखा जाता है |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Hide phone and website of {name} | {name} ਦਾ ਫ਼ੋਨ ਅਤੇ ਵੈੱਬਸਾਈਟ ਲੁਕਾਓ | {name} का फ़ोन और वेबसाइट छिपाएँ |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Show phone and website of {name} | {name} ਦਾ ਫ਼ੋਨ ਅਤੇ ਵੈੱਬਸਾਈਟ ਦਿਖਾਓ | {name} का फ़ोन और वेबसाइट दिखाएँ |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Gurdwara website | ਗੁਰਦੁਆਰੇ ਦੀ ਵੈੱਬਸਾਈਟ | गुरुद्वारे की वेबसाइट |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Open all day, every day | ਹਰ ਰੋਜ਼, ਸਾਰਾ ਦਿਨ ਖੁੱਲ੍ਹਾ | हर रोज़, पूरे दिन खुला |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Every day | ਹਰ ਰੋਜ਼ | हर रोज़ |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Public holidays | ਸਰਕਾਰੀ ਛੁੱਟੀਆਂ | सरकारी छुट्टियाँ |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | closed | ਬੰਦ | बंद |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | {a} to {b} | {a} ਤੋਂ {b} | {a} से {b} |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Langar: {text} | ਲੰਗਰ: {text} | लंगर: {text} |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | your last search | ਤੁਹਾਡੀ ਪਿਛਲੀ ਖੋਜ | आपकी पिछली खोज |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Panj Takht | ਪੰਜ ਤਖ਼ਤ | पंज तख़्त |
+| src/gurdwaras/PlaceCard.tsx, src/gurdwaras/logic.ts, app/historic-gurdwaras.tsx (the Gurdwara cards: distance, timings and the names of the buttons for screen readers) (NEW DRAFT) | Shared from Sangat Saathi · Map data © OpenStreetMap contributors | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਸਾਂਝਾ ਕੀਤਾ · ਨਕਸ਼ਾ © OpenStreetMap contributors | संगत साथी से साझा किया · नक्शा © OpenStreetMap contributors |
+| src/names (Baby names: what is shared; the names and their meanings stay as they are) (NEW DRAFT) | Shared from Sangat Saathi | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਸਾਂਝਾ ਕੀਤਾ | संगत साथी से साझा किया |
+| src/names (Baby names: what is shared; the names and their meanings stay as they are) (NEW DRAFT) | Our baby name shortlist | ਸਾਡੀ ਬੱਚੇ ਦੇ ਨਾਮਾਂ ਦੀ ਪਸੰਦ | बच्चे के नामों की हमारी पसंद |
+| src/names (Baby names: what is shared; the names and their meanings stay as they are) (NEW DRAFT) | Say it: {how} | ਇਉਂ ਬੋਲੋ: {how} | ऐसे बोलें: {how} |
 
 ## Listening screens: drafts for a native reader (517)
 
@@ -2152,7 +2226,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/scripts.ts:503 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
 | src/voice/scripts.ts:511 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (209)
+## B. English written straight into a screen, with no Punjabi or Hindi (204)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -2262,7 +2336,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (102)
+### Other screens (97)
 
 | Where | Kind | English |
 |---|---|---|
@@ -2314,12 +2388,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/kirat/[id].tsx:133 | title | Cancel |
 | app/kirat/index.tsx:98 | title | Kirat |
 | app/names.tsx:30 | title | Baby names |
-| app/news-gallery.tsx:34 | body | Loading… |
-| app/news-item.tsx:38 | body | Loading… |
-| app/news-item.tsx:44 | title | Open the link (shown here) |
-| app/news.tsx:172 | placeholder | Search headlines |
-| app/news.tsx:173 | placeholder | Search headlines |
-| app/news.tsx:182 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
+| app/news.tsx:185 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/sakhi/[id].tsx:61 | title | Sakhi |
 | app/sakhis.tsx:28 | title | Sakhis |
 | app/sakhis.tsx:92 | label | ${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body, ct)} |
@@ -2345,7 +2414,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/favourites/FavFolders.tsx:97 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
 | src/favourites/FavFolders.tsx:153 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
-| src/gurdwaras/PlaceCard.tsx:175 | text | OpenStreetMap contributors |
+| src/gurdwaras/PlaceCard.tsx:177 | text | OpenStreetMap contributors |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
 | src/keyboard/LangSwitcher.tsx:17 | accessibilityLabel | Keypad language |
 | src/kirat/Picker.tsx:51 | accessibilityLabel | ${label}: ${value \|\| empty} |

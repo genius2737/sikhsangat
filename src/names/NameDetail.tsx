@@ -3,7 +3,7 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { shareWords } from '@/share';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, GText, MIN_TOUCH, P, column, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { FactChip } from './Layout';
 import { Icon } from '@/art/Icon';
@@ -17,6 +17,7 @@ import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: () => void }) {
   const hideDev = useHideDevNotes();
   const ct = useChrome();
+  const say = useSaid();
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { isFav, toggleFav } = useApp();
@@ -25,7 +26,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
   useEffect(() => { if (name) setShown(name); }, [name]);
   const n = name ?? shown;
   const saved = n ? isFav(favKey(n.id)) : false;
-  const share = () => { if (n) shareWords({ title: n.name, message: shareText(n) }); };
+  const share = () => { if (n) shareWords({ title: n.name, message: shareText(n, say) }); };
   const top = Platform.OS === 'ios' ? 8 : insets.top + 8;
   const { on } = useContent();
   if (on('names_layout')) {
