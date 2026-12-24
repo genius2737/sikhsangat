@@ -165,7 +165,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                   <Ionicons name={now && listen.phase === 'playing' ? 'volume-high' : 'play-outline'} size={20} color={now ? t.accent : t.onNavy} />
                   <View style={{ flex: 1 }}>
                     <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
-                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
+                    <Text style={[typo('small', left ? resume(left) : creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(3)}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
                   </View>
                 </Pressable>
               );
@@ -200,7 +200,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
               {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name="open-outline" size={20} color={t.onNavy} />}
               <View style={{ flex: 1 }}>
                 <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
-                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('small', here && !here.play ? here.words : creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(3)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
               </View>
             </Pressable>
             );

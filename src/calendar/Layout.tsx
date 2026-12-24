@@ -50,7 +50,7 @@ export function DateTile({ date }: { date: Date }) {
   const month = formatDate(date, { month: 'short' }, useChromeLang()).toUpperCase();
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={{ width: 52, paddingVertical: space.xs, borderRadius: radius.chip, backgroundColor: t.sand, alignItems: 'center' }}>
+      style={{ minWidth: 52, paddingVertical: space.xs, paddingHorizontal: 2, borderRadius: radius.chip, backgroundColor: t.sand, alignItems: 'center' }}>
       <Text style={[type.heading, { color: t.ink }]}>{date.getDate()}</Text>
       <Text style={[typo('overline', month), { color: t.sub }]}>{month}</Text>
     </View>

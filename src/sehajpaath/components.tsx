@@ -42,7 +42,7 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 4, opacity: pressed ? 0.7 : 1 })}
       >
         <Text style={[typo('label', name), { color: t.ink }]}>{name}</Text>
-        <Text style={[type.small, { color: t.sub }]}>{detail}</Text>
+        <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text>
         {shared.length ? <Text style={[typo('small', also), { color: t.sub }]}>{also}</Text> : null}
       </Pressable>
       {index >= 0 ? (
@@ -82,7 +82,7 @@ export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: numb
         <>
           <Text accessibilityRole="header" style={[typo('label', title), { color: t.sub }]}>{title}</Text>
           <ListGroup>{tracks.map((x) => <TrackRow key={x.no} track={x} onAng={() => onGo(x.angFrom)} />)}</ListGroup>
-          <Text style={[type.small, { color: t.sub }]}>{(DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
+          <Text style={[typo('small', (DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE), { color: t.sub }]}>{(DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
         </>
       ) : null}
     </View>

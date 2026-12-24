@@ -103,6 +103,7 @@
     "sounds:harmonium": "node scripts/make-harmonium-sounds.js",
     "test:titles": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/titles/logic.test.mjs",
     "test:chrome-i18n": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/chrome/strings.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/chrome/said.test.mjs",
+    "test:shown-words": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/chrome/shownWords.test.mjs",
     "test:listen-words": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/words.test.mjs",
     "test:karaoke-scripts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/rowsLogic.test.mjs",
     "test:reading-review": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/readingReview.test.mjs",

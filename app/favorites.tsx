@@ -6,6 +6,7 @@ import { Button, Card, IconChip, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, S
 import { ScrollRow } from '@/ScrollRow';
 import { QUOTES, SAVED_DESIGN_FLAG, SECTION_ICON, currentPick, pills, quotesShown, shownSections, type Pick } from '@/favourites/savedLayout';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
+import { localDate } from '@/chrome/dates';
 import { Icon } from '@/art/Icon';
 import { confirmAction as askConfirm } from '@/ask';
 import { EmptySaved } from '@/art';
@@ -31,13 +32,14 @@ import { SavedQuotes } from '@/dailyquote/SavedQuotes';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+import { baniIn } from '@/nitnem/baniIn';
 
 type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; legacy?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
 // "2026-10-22" -> "22 Oct 2026"
 function dayLabel(v: string, lang: string) {
   const [y, m, d] = v.split('-').map(Number);
-  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'short', year: 'numeric' }) : v;
+  return y && m && d ? localDate(new Date(y, m - 1, d), dateLocale(lang), { day: 'numeric', month: 'short', year: 'numeric' }) : v;
 }
 
 // Saved items are favourite keys "<kind>:<id>": bani, hukamnama, ang, sakhi, name, src (Granths and Banis).
@@ -106,7 +108,7 @@ export default function Favorites() {
     switch (kind) {
       case 'bani': {
         const title = NITNEM.find((x) => String(x.id) === v)?.title || baniName(Number(v)); // every BaniDB bani has an English name
-        return { key, kind, title, icon: 'book-outline', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
+        return { key, kind, title: baniIn(lang, v, title), icon: 'book-outline', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
       }
       case 'hukamnama': {
         // A dated item opens the shabad kept for that day. The bare key of very old versions has no date to go by.

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { P, fonts, type, useTheme } from '@/ui';
+import { P, fonts, typo, useTheme } from '@/ui';
 import { Divider, EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
@@ -27,7 +27,7 @@ export default function AboutSikhism() {
         {parts.map((p, n) => (
           <View key={p.id} style={{ marginTop: n ? 0 : 20 }}>
             {n ? <Divider /> : null}
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontFamily: lang === 'pa' ? fonts.gurmukhi : type.title.fontFamily, lineHeight: lang === 'pa' ? 48 : type.title.lineHeight }]}>{p.heading}</Text>
+            <Text accessibilityRole="header" style={[typo('title', p.heading), { color: t.ink }]}>{p.heading}</Text>
             {paragraphs(p.text).map((x, i) => <P key={i} style={{ marginTop: 10, fontFamily: body, fontSize: 18, lineHeight: lang === 'pa' ? 35 : 30 }}>{x}</P>)}
             <Sources list={p.sources} />
           </View>

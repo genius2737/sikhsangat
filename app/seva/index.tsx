@@ -12,7 +12,7 @@ import { LangPicker } from '@/paath/components';
 import { keepGuestEvents, moveGuestEvents, sync, usePoints } from '@/points/store';
 import { Calendar } from '@/points/Calendar';
 import { WORDS } from '@/points/strings';
-import { DIARY } from '@/points/diary';
+import { diaryIn } from '@/points/diary';
 import { HomeButton } from '@/page/WayOn';
 
 const PERIODS = ['week', 'month', 'all'] as const;
@@ -23,6 +23,7 @@ export default function Seva() {
   const { on } = useContent();
   const { lang, setLang } = usePaathPrefs();
   const w = WORDS[lang];
+  const DIARY = diaryIn(lang);
   const p = usePoints();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('week');
   const live = on('points');
@@ -79,7 +80,7 @@ export default function Seva() {
       <SectionTitle title={w.today} />
       <Card>
         {diary ? null : <Text style={[typo('heading', w.points(o.today.points)), { color: t.ink }]}>{w.points(o.today.points)}</Text>}
-        <Text style={[typo(diary ? 'heading' : 'body', w.todayDone(o.today.paath, o.today.mala)), { color: diary ? t.ink : t.sub, marginBottom: 12 }]}>{diary ? DIARY.today(o.today.paath, o.today.mala) : w.todayDone(o.today.paath, o.today.mala)}</Text>
+        <Text style={[typo(diary ? 'heading' : 'body', (diary ? DIARY.today : w.todayDone)(o.today.paath, o.today.mala)), { color: diary ? t.ink : t.sub, marginBottom: 12 }]}>{(diary ? DIARY.today : w.todayDone)(o.today.paath, o.today.mala)}</Text>
         <Row>
           <Button title={w.nitnem} tone="ghost" icon="book-outline" onPress={() => router.push('/nitnem')} />
           <Button title={w.simran} tone="ghost" icon="mala" onPress={() => router.push('/simran')} />

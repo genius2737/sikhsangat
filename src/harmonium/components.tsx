@@ -197,7 +197,7 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
   return (
     <View>
       <Label x={x}>{ct('Metronome')}</Label>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <Pill label="" icon="remove" onPress={() => setBpm(bpm - 5)} accessibilityLabel={ct('Slower')} />
         <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Tempo')} accessibilityValue={{ text: ct('{n} beats per minute', { n: bpm }) }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => setBpm(bpm + (e.nativeEvent.actionName === 'increment' ? 5 : -5))}

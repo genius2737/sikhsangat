@@ -202,7 +202,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           </View>
           <Text style={[typo('small', S.creditGurbani), { color: t.sub, marginTop: 12 }]}>{credits(shabad, p, S)}</Text>
           {!list && (shabad.previous || shabad.next) ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
               {shabad.previous ? <Button title={S.prevShabad} tone="ghost" icon="chevron-back" onPress={() => openIn(shabad.previous!)} /> : <View />}
               {shabad.next ? <Button title={S.nextShabad} tone="ghost" icon="chevron-forward" onPress={() => openIn(shabad.next!)} /> : null}
             </View>

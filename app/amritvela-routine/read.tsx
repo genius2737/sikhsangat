@@ -59,9 +59,9 @@ export default function RoutineStep() {
   };
   const bar = (
     <View style={{ marginBottom: 12 }}>
-      <Text accessibilityRole="header" style={[type.small, { color: t.sub }]}>{rt('Amritvela routine')} · {rt('Step {n} of {total}', { n: i + 1, total })}</Text>
+      <Text accessibilityRole="header" style={[typo('small', rt('Amritvela routine')), { color: t.sub }]}>{rt('Amritvela routine')} · {rt('Step {n} of {total}', { n: i + 1, total })}</Text>
       <Text style={[typo('heading', name(step)), { color: t.ink }]}>{name(step)}</Text>
-      <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{rt('{done} of {total} done today', { done: doneCount(r.done), total })}</Text>
+      <Text style={[typo('small', rt('{done} of {total} done today', { done: doneCount(r.done), total })), { color: t.sub, marginBottom: 6 }]}>{rt('{done} of {total} done today', { done: doneCount(r.done), total })}</Text>
       <ProgressBar value={doneCount(r.done) / total} />
       <Row style={{ marginTop: 8, flexWrap: 'wrap' }}>
         <Pill label={rt('Stop')} icon="stop" onPress={stop} accessibilityLabel={rt('Stop for now')} />
@@ -153,11 +153,11 @@ function SimranStep({ step, done, after, hasNext }: { step: Extract<Step, { kind
   return (
     <View>
       <Card>
-        <Text style={[type.bodyStrong, { color: t.ink, textAlign: 'center' }]}>{rt('{n} minutes of simran', { n: step.minutes })}</Text>
+        <Text style={[typo('bodyStrong', rt('{n} minutes of simran', { n: step.minutes })), { color: t.ink, textAlign: 'center' }]}>{rt('{n} minutes of simran', { n: step.minutes })}</Text>
         <Text accessibilityLiveRegion="polite" accessibilityLabel={complete ? rt('Simran time is complete') : rt('{time} left', { time: clock(left) })}
           style={[type.display, { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{complete ? clock(goal) : clock(left)}</Text>
         <View style={{ marginTop: 8 }}><ProgressBar value={goal ? seconds / goal : 0} /></View>
-        {complete ? <Text style={[type.body, { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{rt('Simran time is complete')}</Text> : (
+        {complete ? <Text style={[typo('body', rt('Simran time is complete')), { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{rt('Simran time is complete')}</Text> : (
           <Button title={rt(started === null ? (seconds > 0 ? 'Continue' : 'Start simran') : 'Pause')} icon={started === null ? 'play' : 'pause'} tone={started === null ? 'primary' : 'ghost'}
             style={{ marginTop: 12, minHeight: 56 }} onPress={started === null ? start : pause} />
         )}

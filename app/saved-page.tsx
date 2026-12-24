@@ -61,12 +61,12 @@ export default function SavedPageScreen() {
   const header = (
     <Stack.Screen options={{
       title,
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title), { color: t.ink, fontSize: 17, lineHeight: hasGurmukhi(title) ? 33 : 22, maxWidth: Math.max(120, width - 230) }]}>{title}</Text>,
+      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, 22), { color: t.ink, maxWidth: Math.max(120, width - 230) }]}>{title}</Text>,
       headerLeft: () => (
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={word('back', lang)} hitSlop={6}
           style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
           <Icon name="chevron-back" size={22} color={t.ink} />
-          <Text style={[type.label, { color: t.ink }]}>{word('back', lang)}</Text>
+          <Text style={[typo('label', word('back', lang)), { color: t.ink }]}>{word('back', lang)}</Text>
         </Pressable>
       ),
       headerRight: () => (page ? (
@@ -85,7 +85,7 @@ export default function SavedPageScreen() {
         {header}
         <View style={[column, { padding: 20, gap: 14 }]}>
           {view.state === 'loading' ? <ActivityIndicator color={t.ink} /> : null}
-          <Text testID="saved-page-state" style={[type.body, { color: t.ink }]}>{msg}</Text>
+          <Text testID="saved-page-state" style={[typo('body', msg), { color: t.ink }]}>{msg}</Text>
           {view.state === 'failed' && view.why !== 'notSaved' && view.why !== 'noServer' ? <Button title={word('retry', lang)} icon="refresh" tone="ghost" onPress={retry} /> : null}
           {view.state === 'failed' && (view.why === 'notSaved' || view.why === 'noServer') ? <Button title={word('back', lang)} tone="ghost" onPress={back} /> : null}
         </View>
@@ -111,7 +111,7 @@ export default function SavedPageScreen() {
         }
         ListFooterComponent={
           <View style={{ marginTop: 20, paddingTop: 12, borderTopWidth: 1, borderColor: t.line, gap: 4 }}>
-            <Text style={[type.small, { color: t.sub }]}>{word('original', lang)}</Text>
+            <Text style={[typo('small', word('original', lang)), { color: t.sub }]}>{word('original', lang)}</Text>
             <Text selectable style={[type.small, { color: t.sub }]}>{shown.url}</Text>
           </View>
         }
@@ -126,7 +126,7 @@ function SizeButton({ label, a11y, onPress, disabled }: { label: string; a11y: s
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => ({ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: MIN_TOUCH / 2, backgroundColor: pressed ? t.sand : 'transparent', opacity: disabled ? 0.4 : 1 })}>
-      <Text style={[type.label, { color: t.ink }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.ink }]}>{label}</Text>
     </Pressable>
   );
 }

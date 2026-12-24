@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Pill, space, type, useTheme } from '@/ui';
+import { Button, Pill, space, type, typo, useTheme } from '@/ui';
 import { ScrollRow } from '@/ScrollRow';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
@@ -71,7 +71,7 @@ export function NitnemPlayAll() {
   return (
     <View style={{ gap: space.sm }}>
       <Button title={N.playAll} icon="play" onPress={go} disabled={busy || entries.length === 0} accessibilityLabel={`${N.playAll}. ${N.resumeAt}`} />
-      {msg ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{msg}</Text> : null}
+      {msg ? <Text accessibilityLiveRegion="polite" style={[typo('small', msg), { color: t.sub }]}>{msg}</Text> : null}
     </View>
   );
 }

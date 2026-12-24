@@ -132,7 +132,7 @@ export default function AffirmationSettings() {
         <Label>{S.textSize}</Label>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Button title="A−" tone="ghost" accessibilityLabel={S.smaller} disabled={prefs.textSize <= TEXT_MIN} onPress={() => setPrefs({ textSize: prefs.textSize - TEXT_STEP })} />
-          <Text style={[type.bodyStrong, { color: t.ink, minWidth: 40, textAlign: 'center' }]}>{prefs.textSize}</Text>
+          <Text style={[typo('bodyStrong', prefs.textSize), { color: t.ink, minWidth: 40, textAlign: 'center' }]}>{prefs.textSize}</Text>
           <Button title="A+" tone="ghost" accessibilityLabel={S.bigger} disabled={prefs.textSize >= TEXT_MAX} onPress={() => setPrefs({ textSize: prefs.textSize + TEXT_STEP })} />
         </View>
         <Toggle label={S.showPunjabi} value={prefs.showPunjabi} onChange={(v) => setPrefs({ showPunjabi: v })} detail={hideDev ? undefined : S.punjabiNote} />

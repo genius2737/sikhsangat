@@ -6,7 +6,7 @@
 import { addDays, buildDays, ymdKey, type Ymd } from '../calendar/astro.ts';
 import { nanakshahi } from '../calendar/nanakshahi.ts';
 import { dateIn } from '../chrome/dates.ts';
-import { MONTHS, MONTHS_GURMUKHI } from './logic.ts';
+import { MONTHS, MONTHS_GURMUKHI, MONTHS_HINDI } from './logic.ts';
 
 // `ct` is the screen's translator (src/chrome), plain English without one.
 type Words = (en: string, values?: Record<string, string | number>) => string;
@@ -32,8 +32,7 @@ export const MONTH_LABEL: Record<MonthCalendar, string> = { nanakshahi: '{month}
 const MONTH_LABEL_GURMUKHI: Record<MonthCalendar, string> = { nanakshahi: '{month} (ਨਾਨਕਸ਼ਾਹੀ)', bikrami: '{month} (ਬਿਕ੍ਰਮੀ)', lunar: '{month} (ਚੰਦਰ ਮਹੀਨਾ)' };
 
 // month: 0 (Chet) to 11 (Phagun). adhik: the extra lunar month ("Adhik Jeth"). In Punjabi the month is the Gurmukhi name, in Hindi the Devanagari one.
-// DRAFTS, native check needed (24 Dec 2026): the twelve months in Devanagari, for a page in Hindi.
-export const MONTHS_HINDI = ['चेत', 'वैसाख', 'जेठ', 'हाड़', 'सावन', 'भादों', 'अस्सू', 'कत्तक', 'मग्घर', 'पोह', 'माघ', 'फग्गण'] as const;
+export { MONTHS_HINDI };
 const monthIn = (month: number, lang: string) => (lang === 'pa' ? MONTHS_GURMUKHI : lang === 'hi' ? MONTHS_HINDI : MONTHS)[month];
 const ADHIK: Record<string, string> = { pa: 'ਅਧਿਕ ', hi: 'अधिक ' };
 export function monthLabel(month: number, cal: MonthCalendar, ct: Words = english, lang = 'en', adhik = false): string {

@@ -66,6 +66,7 @@ export const latinText = (s: unknown) => !hasGurmukhi(s) && !(typeof s === 'stri
 // size (optional) sets the font size, for text scaled by the reader's text size; the line height follows it: at least 1.9
 // for Gurmukhi, 1.7 for Devanagari, and latinLine (or the variant's own ratio) for English.
 export function typo(variant: TypeVariant, text?: unknown, size?: number, latinLine?: number): TextStyle {
+  if (Array.isArray(text)) text = text.filter((x) => typeof x === 'string').join(''); // a line given in pieces ({words}{'.'})
   const base = type[variant];
   const heading = variant === 'display' || variant === 'title' || variant === 'heading';
   const fontSize = size ?? base.fontSize;
@@ -409,7 +410,7 @@ export function ListItem({ icon, label, detail, href, onPress, right, a11y }: { 
     <>
       {icon ? <View style={styles.itemIcon}><Icon name={icon} size={22} color={t.icon} /></View> : null}
       <View style={{ flex: 1 }}>
-        <Text style={[typo('label', label), { color: t.ink, fontSize: 16 }]}>{label}</Text>
+        <Text style={[typo('label', label, 16), { color: t.ink }]}>{label}</Text>
         {detail ? <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text> : null}
       </View>
       {right ?? (press ? <Icon name="chevron-forward" size={18} color={t.sub} /> : null)}
@@ -481,7 +482,7 @@ const styles = StyleSheet.create({
   tileWords: { minHeight: 112, justifyContent: 'center', paddingTop: 20 },
   // Words beside an icon in a button or a chip: they wrap inside it at large text and never run past its edge (critique M61).
   words: { flexShrink: 1, textAlign: 'center' },
-  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  btn: { minHeight: 48, maxWidth: '100%', paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, maxWidth: '100%', paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   pillTarget: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center' },
   chip: { minHeight: 36, paddingHorizontal: 11, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },

@@ -71,7 +71,7 @@ export default function SehajPaath() {
           </ListGroup>
         </View>
       ))}
-      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>{licence}</Text>
+      <Text style={[typo('small', licence), { color: t.sub, marginTop: 28 }]}>{licence}</Text>
     </Screen>
   );
 }

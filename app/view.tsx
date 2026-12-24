@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
-import { Card, GURMUKHI_LINE, MIN_TOUCH, P, Screen, hasGurmukhi, type, typo, useTheme } from '@/ui';
+import { Card, MIN_TOUCH, P, Screen, type, typo, useTheme } from '@/ui';
 import { LINK_TEXT, linkKind, siteName, sourceLine } from '@/links/logic';
 import { useChrome, useSaid } from '@/chrome/useChrome';
 import Viewer from '@/links/Viewer';
@@ -52,7 +52,7 @@ export default function View_() {
     <Stack.Screen options={{
       title,
       // One line, inside the room left by Back, so a long title never pushes the screen wider than the phone.
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title), { color: t.ink, fontSize: 17, lineHeight: hasGurmukhi(title) ? GURMUKHI_LINE(17) : type.label.lineHeight, maxWidth: Math.max(120, width - 150) }]}>{title}</Text>,
+      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 150) }]}>{title}</Text>,
       headerLeft: () => (
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={ct(LINK_TEXT.back)} hitSlop={6}
           style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
@@ -86,7 +86,7 @@ export default function View_() {
       {header}
       <View testID="link-viewer-source" style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: t.line, backgroundColor: t.card, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="globe-outline" size={16} color={t.sub} />
-        <Text numberOfLines={2} style={[type.small, { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
+        <Text numberOfLines={2} style={[typo('small', sourceLine(url, one(p.source))), { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
         <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}

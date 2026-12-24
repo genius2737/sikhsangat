@@ -13,12 +13,13 @@ import {
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, MIN_TOUCH, useTheme, radius } from '@/ui';
+import { fonts, latinText, MIN_TOUCH, typo, useTheme, radius } from '@/ui';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { pressedState } from '@/a11y';
 import { useApp } from '@/store';
 import {
-  KB_TEXT, LANG_LABEL, LANG_NAME, backspace, boxKind, isMark, keyFace, keysFor, nextLang, previewOf, scriptOf,
+  KB_TEXT, LANG_LABEL, LANG_NAME, LANG_WORD, backspace, boxKind, isMark, keyFace, keysFor, nextLang, previewOf, scriptOf,
   startFor, state, typeKey, type BoxKind, type EditState, type Lang, type Page, type Prefs,
 } from './logic';
 import { useKeypadPrefs } from './prefs';
@@ -124,6 +125,11 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
     return () => node?.removeEventListener?.('mousedown', keep);
   }, []);
 
+  // The words of the panel follow the app language (drafts in src/chrome/pageStrings.ts); the keys keep their own letters.
+  const ct = useChrome();
+  const appLang = useChromeLang();
+  const nameOf = (l: Lang) => (appLang === 'en' ? LANG_NAME[l] : ct(LANG_WORD[l]));
+  const typing = ct(kb.phonetic && kb.lang !== 'en' ? 'Typing in {language} (Phonetic)' : 'Typing in {language}', { language: nameOf(kb.lang) });
   const rows = keysFor(kb.lang, kb.page, kb.phonetic);
   const keyFont = kb.page === 'symbols' || (kb.phonetic && kb.lang !== 'en') ? fonts.medium : fontFor(kb.lang);
   const st = target.get();
@@ -136,10 +142,10 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
     <View ref={panel} testID="kb-panel" style={[s.panel, { backgroundColor: t.bg, borderTopColor: t.line, paddingBottom: Math.max(insets.bottom, 4) }]}>
       <View style={s.inner}>
         <View style={s.head}>
-          <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: 13 }}>{KB_TEXT.typingIn} {LANG_NAME[kb.lang]}{kb.phonetic && kb.lang !== 'en' ? ' (Phonetic)' : ''}</Text>
+          <Text style={[typo('small', typing), { color: t.sub, fontSize: 13 }, latinText(typing) && { fontFamily: fonts.medium }]}>{typing}</Text>
           <Text testID="kb-preview" numberOfLines={1} accessibilityLabel={info.label ? `${info.label}: ${info.secure ? '' : st.text}` : undefined}
             style={{ flex: 1, color: t.ink, fontFamily: previewFont, fontSize: 16, lineHeight: 26, marginHorizontal: 8 }}>{preview || ' '}</Text>
-          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={KB_TEXT.hide} testID="kb-hide" hitSlop={4}
+          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct(KB_TEXT.hide)} testID="kb-hide" hitSlop={4}
             style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="chevron-down" size={24} color={t.icon} />
           </Pressable>
@@ -150,14 +156,14 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
           return (
             <View key={`${kb.lang}-${kb.page}-${i}`} style={s.row}>
               {last && kb.page !== 'symbols' ? (
-                <KeyButton t={t} baseFont={keyFont} label={icon(kb.page === 'shift' ? 'arrow-up-circle' : 'arrow-up-outline', kb.page === 'shift')} a11y={KB_TEXT.shift} tone="fn" flex={1.4}
+                <KeyButton t={t} baseFont={keyFont} label={icon(kb.page === 'shift' ? 'arrow-up-circle' : 'arrow-up-outline', kb.page === 'shift')} a11y={ct(KB_TEXT.shift)} tone="fn" flex={1.4}
                   active={kb.page === 'shift'} testID="kb-shift" onPress={() => setKb({ ...kb, page: kb.page === 'shift' ? 'base' : 'shift' })} />
               ) : null}
               {r.map((k) => (
-                <KeyButton t={t} baseFont={keyFont} key={k} label={keyFace(k)} a11y={isMark(k) ? `sign ${k}` : k} testID={`kb-key-${k}`} onPress={() => press(k)} />
+                <KeyButton t={t} baseFont={keyFont} key={k} label={keyFace(k)} a11y={isMark(k) ? ct('sign {k}', { k }) : k} testID={`kb-key-${k}`} onPress={() => press(k)} />
               ))}
               {last ? (
-                <KeyButton t={t} baseFont={keyFont} label={icon('backspace-outline')} a11y={KB_TEXT.backspace} tone="fn" flex={1.4} testID="kb-backspace"
+                <KeyButton t={t} baseFont={keyFont} label={icon('backspace-outline')} a11y={ct(KB_TEXT.backspace)} tone="fn" flex={1.4} testID="kb-backspace"
                   onPress={del} onLongPress={() => { stopRepeat(); del(); repeat.current.every = setInterval(del, 80); }} onPressOut={stopRepeat} />
               ) : null}
             </View>
@@ -165,18 +171,18 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
         })}
         <View style={s.row}>
           <KeyButton t={t} baseFont={keyFont} label={kb.page === 'symbols' ? (kb.lang === 'pa' ? 'ਕਖ' : kb.lang === 'hi' ? 'कख' : 'abc') : '?123'} font={kb.page === 'symbols' ? fontFor(kb.lang) : fonts.medium}
-            a11y={kb.page === 'symbols' ? KB_TEXT.letters : KB_TEXT.symbols} tone="fn" flex={1.5} testID="kb-symbols"
+            a11y={ct(kb.page === 'symbols' ? KB_TEXT.letters : KB_TEXT.symbols)} tone="fn" flex={1.5} testID="kb-symbols"
             onPress={() => setKb({ ...kb, page: kb.page === 'symbols' ? 'base' : 'symbols' })} />
           {three ? null : (
             <KeyButton t={t} baseFont={keyFont} label={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{icon('globe-outline')}<Text style={{ color: t.ink, fontFamily: fontFor(nextL), fontSize: 15, lineHeight: lineFor(fontFor(nextL), 15, 24) }}>{LANG_LABEL[nextL]}</Text></View>}
-              a11y={KB_TEXT.lang(LANG_NAME[nextL])} tone="fn" flex={1.6} testID="kb-lang" onPress={() => switchLang(nextL)} />
+              a11y={ct('Language, now changes to {language}', { language: nameOf(nextL) })} tone="fn" flex={1.6} testID="kb-lang" onPress={() => switchLang(nextL)} />
           )}
           {kb.lang !== 'en' ? (
-            <KeyButton t={t} baseFont={keyFont} label={kb.lang === 'pa' ? 'a→ਅ' : 'a→अ'} font={fontFor(kb.lang)} a11y={kb.phonetic ? KB_TEXT.phoneticOn : KB_TEXT.phoneticOff} tone="fn" flex={1.5}
+            <KeyButton t={t} baseFont={keyFont} label={kb.lang === 'pa' ? 'a→ਅ' : 'a→अ'} font={fontFor(kb.lang)} a11y={ct(kb.phonetic ? KB_TEXT.phoneticOn : KB_TEXT.phoneticOff)} tone="fn" flex={1.5}
               active={kb.phonetic} testID="kb-phonetic" onPress={togglePhonetic} />
           ) : null}
-          <KeyButton t={t} baseFont={keyFont} label=" " a11y={KB_TEXT.space} flex={3.5} testID="kb-space" onPress={() => press(' ')} />
-          <KeyButton t={t} baseFont={keyFont} label={icon(info.multiline ? 'return-down-back' : 'arrow-forward-circle-outline')} a11y={info.multiline ? KB_TEXT.newline : KB_TEXT.enter} tone="fn" flex={1.5}
+          <KeyButton t={t} baseFont={keyFont} label=" " a11y={ct(KB_TEXT.space)} flex={3.5} testID="kb-space" onPress={() => press(' ')} />
+          <KeyButton t={t} baseFont={keyFont} label={icon(info.multiline ? 'return-down-back' : 'arrow-forward-circle-outline')} a11y={ct(info.multiline ? KB_TEXT.newline : KB_TEXT.enter)} tone="fn" flex={1.5}
             testID="kb-enter" onPress={enter} />
         </View>
       </View>
@@ -226,6 +232,7 @@ const OUTER = ['flex', 'flexGrow', 'flexShrink', 'flexBasis', 'width', 'minWidth
 let lastId = 0;
 export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ inAppKeyboard = true, ...props }, fwd) {
   const host = useContext(HostCtx);
+  const ct = useChrome();
   const { on } = useContent();
   const { state: app } = useApp();
   const t = useTheme();
@@ -354,7 +361,7 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
       <Pressable
         onPress={toggle}
         accessibilityRole="button"
-        accessibilityLabel={active ? KB_TEXT.globeClose : KB_TEXT.globe}
+        accessibilityLabel={ct(active ? KB_TEXT.globeClose : KB_TEXT.globe)}
         accessibilityState={{ selected: active }} {...pressedState(active)}
         testID="kb-globe"
         style={[s.globe, props.multiline ? { height: MIN_TOUCH } : { bottom: 0 }]}

@@ -8,7 +8,7 @@ import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
-import { Button, Card, Pill, type, typo, useTheme, radius } from '@/ui';
+import { Button, Card, Pill, typo, useTheme, radius } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import type { CourseStep } from '@/harmonium/course';
 import { MIDDLE_SA, SWARA_PA } from '@/harmonium/basics';
@@ -92,7 +92,7 @@ function Transcript({ items, at, lit, scale }: { items: Item[]; at: number; lit:
         const now = i === at && lit;
         return (
           <Text key={i} accessibilityState={{ selected: now }}
-            style={[type.body, { color: now ? t.onAccent : t.ink, opacity: i < at && !now ? 0.6 : 1, backgroundColor: now ? t.accent : 'transparent', borderRadius: radius.mark, paddingHorizontal: 6, paddingVertical: 2, fontSize: 17 * scale, lineHeight: 27 * scale, fontWeight: it.kind === 'next' ? '700' : '400' }]}>
+            style={[typo('body', it.text, 17 * scale, 27 * scale), { color: now ? t.onAccent : t.ink, opacity: i < at && !now ? 0.6 : 1, backgroundColor: now ? t.accent : 'transparent', borderRadius: radius.mark, paddingHorizontal: 6, paddingVertical: 2, fontWeight: it.kind === 'next' ? '700' : '400' }]}>
             {it.text}
           </Text>
         );
@@ -108,9 +108,9 @@ export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () 
   const N = NO_HINDI_VOICE;
   return (
     <View style={{ marginTop: 10, padding: 10, borderRadius: radius.chip, backgroundColor: t.card, gap: 4 }}>
-      <Text style={[type.bodyStrong, { color: t.ink }]}>{N.hi}</Text>
+      <Text style={[typo('bodyStrong', N.hi), { color: t.ink }]}>{N.hi}</Text>
       <Text style={[typo('body', ct(N.en)), { color: t.ink }]}>{ct(N.en)}</Text>
-      <Text style={[type.small, { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>
+      <Text style={[typo('small', Platform.OS === 'ios' ? N.ios : N.android), { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>
       <Text style={[typo('small', ct(N.other)), { color: t.sub }]}>{ct(N.other)}</Text>
       {onEnglish ? <View style={{ marginTop: 6 }}><Button title={ct('Use Indian English')} tone="ghost" icon="language" onPress={onEnglish} /></View> : null}
     </View>

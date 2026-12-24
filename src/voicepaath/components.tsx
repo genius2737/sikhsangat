@@ -2,7 +2,7 @@
 // again, and one calm line saying what is happening. The lit words themselves are drawn by the reader's own verse rows.
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Pill, type, useTheme } from '@/ui';
+import { Pill, type, typo, useTheme } from '@/ui';
 import { ScrollRow } from '@/ScrollRow';
 import { useAppLang } from '@/onboarding/store';
 import { VOICE_TEXT } from './strings';
@@ -14,7 +14,7 @@ export function VoiceBar({ vp }: { vp: VoicePaath }) {
   const note = vp.error ? L[vp.error] : vp.finished ? L.finished : vp.listening ? (vp.lost ? L.lost : L.listening) : vp.started ? L.pausedAt(vp.line + 1) : '';
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} accessibilityLabel={L.button}>
-      {note ? <Text style={[type.small, { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
+      {note ? <Text style={[typo('small', note), { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
       <ScrollRow compact contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
         {vp.listening
           ? <Pill label={L.pause} icon="pause" active onPress={vp.pause} />

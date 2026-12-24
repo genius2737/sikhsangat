@@ -8,7 +8,7 @@ import { Platform, Text, View } from 'react-native';
 import { useContent } from '@/content';
 import { setFastFail } from '@/api/retry';
 import { useAppLang } from '@/onboarding/store';
-import { useTheme, type } from '@/ui';
+import { useTheme, type, typo } from '@/ui';
 import { OFFLINE_TEXT } from './logic';
 
 const WEB = Platform.OS === 'web' && typeof navigator !== 'undefined';
@@ -54,7 +54,7 @@ export function OfflineHost() {
   if (!enabled || !offline) return null;
   return (
     <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.line, paddingHorizontal: 16, paddingVertical: 10, minHeight: 44, justifyContent: 'center' }}>
-      <Text style={[type.small, { color: t.ink, textAlign: 'center' }]}>{OFFLINE_TEXT[lang].banner}</Text>
+      <Text style={[typo('small', OFFLINE_TEXT[lang].banner), { color: t.ink, textAlign: 'center' }]}>{OFFLINE_TEXT[lang].banner}</Text>
     </View>
   );
 }

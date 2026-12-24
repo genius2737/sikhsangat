@@ -108,7 +108,7 @@ export default function Radio() {
       style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={2} style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
+        <Text style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
         {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[typo('small', detailText), { color: t.sub }]}>{detailText}</Text>
       </View>

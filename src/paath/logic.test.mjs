@@ -29,7 +29,7 @@ test('the bani reader is titled by the link, else by the bani, never only "Bani"
   assert.equal(readerTitle(undefined, 'abc'), 'Bani');
   assert.equal(readerTitle(undefined, '99999'), 'Bani');
   const screen = read('../../app/bani/[id].tsx');
-  assert.match(screen, /title: readerTitle\(title, one\)/);
+  assert.match(screen, /title: baniIn\(lang, one, readerTitle\(title, one\)\)/);
   assert.match(screen, /<BaniView id=\{one\} \/>/);
 });
 

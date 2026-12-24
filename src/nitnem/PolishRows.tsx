@@ -5,6 +5,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { Button, GText, MIN_TOUCH, ProgressBar, radius, raised, type, useTheme, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
+import { useTextScale } from '@/display/lines';
+import { LARGE_TEXT } from '@/display/logic';
 
 export function NitnemHero({ title, count, total, onStart }: { title: string; count: number; total: number; onStart: () => void }) {
   const t = useTheme();
@@ -25,6 +27,12 @@ export function NitnemHero({ title, count, total, onStart }: { title: string; co
 export function NitnemRow({ n, gurmukhi, title, when, status, done, progress, onPress }: { n: number; gurmukhi?: string; title?: string; when?: string; status: string; done?: boolean; progress: number; onPress: () => void }) {
   const t = useTheme();
   const ct = useChrome();
+  // At large text the number's circle grows with its number, and the word on the right goes under the name: beside it, a
+  // 320 wide phone left 104 px for the name and broke it inside a word.
+  const k = useTextScale();
+  const under = k >= LARGE_TEXT;
+  const badge = Math.max(36, Math.round(24 * k));
+  const word = <Text style={[typo('label', status || ct('Open')), { color: t.ink }]}>{status || ct('Open')}</Text>;
   return (
     <Pressable
       onPress={onPress}
@@ -32,17 +40,18 @@ export function NitnemRow({ n, gurmukhi, title, when, status, done, progress, on
       accessibilityLabel={`${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''}`}
       style={({ pressed }) => [raised(t), { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: MIN_TOUCH + 28, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 }, pressed && { backgroundColor: t.sand }]}
     >
-      <View style={{ width: 36, height: 36, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: badge, height: badge, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={[type.label, { color: t.onAccent }]}>{n}</Text>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         {gurmukhi ? <GText size={20}>{gurmukhi}</GText> : null}
         {title ? <Text style={[typo('body', title), { color: t.sub }]}>{title}</Text> : null}
         {progress > 0 ? <View style={{ marginTop: 4 }}><ProgressBar value={progress} /></View> : null}
+        {under ? word : null}
       </View>
       {/* "Open", never "Read": on a bani not read yet that looked like "already read" (M5). A tick marks a read one. */}
       {done ? <Icon name="checkmark-circle" size={18} color={t.icon} /> : null}
-      <Text style={[typo('label', status || ct('Open')), { color: t.ink }]}>{status || ct('Open')}</Text>
+      {under ? null : word}
       <Icon name="chevron-forward" size={18} color={t.sub} />
     </Pressable>
   );

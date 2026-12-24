@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ListGroup, ListItem, SectionTitle, column, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, SectionTitle, column, type, typo, useTheme } from '@/ui';
 import { plainRoman } from '@/paath/logic';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -61,14 +61,14 @@ export default function Gutkas() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
       <Stack.Screen options={{ title: regroup ? nameOf(tree.nodes.pothi, lang) : L.title }} />
-      <Text style={[type.body, { color: t.sub, marginBottom: 12 }]}>{L.howTo}</Text>
+      <Text style={[typo('body', L.howTo), { color: t.sub, marginBottom: 12 }]}>{L.howTo}</Text>
       {lang === 'en' ? <TermLink term="Pothi" /> : null}
       {sources ? <SearchBox value={q} onChange={setQ} placeholder={L.search} label={L.searchLabel} clearLabel={L.clear} /> : null}
 
       {searching ? (
         <View accessibilityLiveRegion="polite">
           {banis.err && heads.err ? <Loading err={banis.err} retry={() => { banis.retry(); heads.retry(); }} /> : null}
-          {found.length ? <Text style={[type.small, { color: t.sub }]}>{L.results(found.length)}</Text> : !banis.err || !heads.err ? <Text style={[type.body, { color: t.sub }]}>{banis.data || heads.data ? L.noResults : L.loading}</Text> : null}
+          {found.length ? <Text style={[typo('small', L.results(found.length)), { color: t.sub }]}>{L.results(found.length)}</Text> : !banis.err || !heads.err ? <Text style={[typo('body', banis.data || heads.data ? L.noResults : L.loading), { color: t.sub }]}>{banis.data || heads.data ? L.noResults : L.loading}</Text> : null}
           {found.map((r, i) => r.kind === 'bani'
             ? <BaniRow key={`b${r.id}`} id={r.id} gurmukhi={r.gurmukhi} translit={r.translit} title={regroup && tree.nodes[`bani:${r.id}`]?.renamed ? nameOf(tree.nodes[`bani:${r.id}`], lang) : undefined} L={L} last={i === found.length - 1} />
             : <ListItemKeertan key={`k${r.id}`} gurmukhi={r.gurmukhi} translit={r.translit} L={L} id={r.id} />)}
@@ -78,7 +78,7 @@ export default function Gutkas() {
           {myList.length ? (
             <>
               <SectionTitle title={L.myNitnem} />
-              <Text style={[type.small, { color: t.sub }]}>{L.myNitnemNote}</Text>
+              <Text style={[typo('small', L.myNitnemNote), { color: t.sub }]}>{L.myNitnemNote}</Text>
               {myList.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === myList.length - 1} />)}
             </>
           ) : null}
@@ -89,11 +89,11 @@ export default function Gutkas() {
           {sections.map((s) => (
             <View key={s.id}>
               <SectionTitle title={L.sections[s.id]} />
-              {L.sectionNote[s.id] ? <Text style={[type.small, { color: t.sub }]}>{L.sectionNote[s.id]}</Text> : null}
+              {L.sectionNote[s.id] ? <Text style={[typo('small', L.sectionNote[s.id]), { color: t.sub }]}>{L.sectionNote[s.id]}</Text> : null}
               {s.banis.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === s.banis.length - 1} />)}
             </View>
           ))}
-          {!sources ? <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{L.needsSources}</Text> : null}
+          {!sources ? <Text style={[typo('small', L.needsSources), { color: t.sub, marginTop: 12 }]}>{L.needsSources}</Text> : null}
 
           {sources ? (
             <>
@@ -118,7 +118,7 @@ export default function Gutkas() {
           </>)}
         </>
       )}
-      <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
+      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

@@ -7,6 +7,7 @@ import { resolveMedia } from '../links/embed.ts';
 // The one style for a person's name, as in the Kirtan library, the Library and Vyakhya.
 import { shownName } from '../../backend/ragidisplay.js';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
+import { writtenDate } from '../chrome/dates.ts';
 
 export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links';
 export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string; event?: string; duration?: string };
@@ -170,6 +171,17 @@ export const videosIntroFor = (os: string) => (os === 'web' ? TEXT.videosIntroWe
 // A SikhNet Play or SikhLive.com page plays its recordings in the app's own player (src/pageaudio), so it says Plays here.
 // asPage: the row is a reading page (Sikh History), opened as the page itself.
 export const buttonText = (r: LinkRow, asPage = false) => (tapAction(r) === 'open' && (asPage || !opensAsRecordings(r.url)) ? TEXT.opens : TEXT.plays);
+// "Released 19 Feb 2024", "20 Oct 2020, Chaliya 2020 Day 1", "Oct 2020": the date and these words of ours in the app language;
+// any other event stays as the source wrote it.
+export function eventIn(event: string | undefined, ct: (en: string, v?: Record<string, string | number>) => string, lang: string): string {
+  if (!event || lang === 'en') return event || '';
+  return event.split(', ').map((p) => {
+    const released = /^Released (.+)$/.exec(p), chaliya = /^Chaliya(?: (\d{4}))?(?: Day (\d+))?$/.exec(p);
+    if (released) return ct('Released {date}', { date: writtenDate(released[1], lang) });
+    if (chaliya) return [ct('Chaliya'), chaliya[1], chaliya[2] ? ct('Day {n}', { n: chaliya[2] }) : ''].filter(Boolean).join(' ');
+    return writtenDate(p, lang) === p ? ct(p) : writtenDate(p, lang);
+  }).join(', ');
+}
 export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 
 // The screen that shows each list, for Open player and Continue listening (src/listen/home.ts).

@@ -7,7 +7,7 @@ import { useContent } from '@/content';
 import { Icon } from '@/art/Icon';
 import { searchShabadsPage } from '@/api/banidb';
 import { ScrollRow } from '@/ScrollRow';
-import { Button, GURMUKHI_LINE, Pill, fonts, type, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, typo, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { joinClosingMarks } from '@/reader/closing';
 import { t as tr } from '@/search/logic';
 import { useSearchHistory } from '@/search/hooks';
@@ -71,7 +71,7 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
 
   return (
     <View>
-      <Text style={[type.label, { color: t.sub, marginBottom: 6 }]}>{tr(S.modeLabel, lang)}</Text>
+      <Text style={[typo('label', tr(S.modeLabel, lang)), { color: t.sub, marginBottom: 6 }]}>{tr(S.modeLabel, lang)}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {MODES.map((m) => <Pill key={m} label={tr(S[m], lang)} active={mode === m} onPress={() => pickMode(m)} accessibilityLabel={`${tr(S.modeLabel, lang)}: ${tr(S[m], lang)}`} />)}
       </View>
@@ -121,19 +121,19 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
       ) : null}
 
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
-        {!text.trim() ? <Text style={[type.small, { color: t.sub }]}>{tr(S.hint[mode], lang)}</Text> : null}
-        {message ? <Text style={[type.small, { color: t.sub }]}>{message}</Text> : null}
+        {!text.trim() ? <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub }]}>{tr(S.hint[mode], lang)}</Text> : null}
+        {message ? <Text style={[typo('small', message), { color: t.sub }]}>{message}</Text> : null}
         {p.kind === 'ang' ? <Button title={tr(S.openAng(p.ang), lang)} onPress={go} /> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} /> : null}
         {status.kind === 'error' ? (
           <View>
-            <Text style={[type.body, { color: t.ink, marginBottom: 10 }]}>{tr(S[status.failure], lang)}</Text>
+            <Text style={[typo('body', tr(S[status.failure], lang)), { color: t.ink, marginBottom: 10 }]}>{tr(S[status.failure], lang)}</Text>
             <Button title={tr(S.retry, lang)} tone="ghost" onPress={() => setAttempt((n) => n + 1)} />
           </View>
         ) : null}
-        {status.kind === 'done' && !status.hits.length ? <Text style={[type.body, { color: t.sub }]}>{tr(S.noMatch, lang)}</Text> : null}
+        {status.kind === 'done' && !status.hits.length ? <Text style={[typo('body', tr(S.noMatch, lang)), { color: t.sub }]}>{tr(S.noMatch, lang)}</Text> : null}
         {status.kind === 'done' && status.hits.length ? (
-          <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? tr(S.oneLine, lang) : tr(S.lines(status.hits.length, status.total), lang)}</Text>
+          <Text style={[typo('small', tr(S.oneLine, lang)), { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? tr(S.oneLine, lang) : tr(S.lines(status.hits.length, status.total), lang)}</Text>
         ) : null}
       </View>
 
@@ -148,16 +148,16 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
           >
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
-              {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
+              {h.english ? <Text numberOfLines={2} style={[typo('small', h.english), { color: t.sub }]}>{h.english}</Text> : null}
             </View>
-            <Text style={[type.label, { color: t.sub }]}>{S.angTag(h.ang, lang)}</Text>
+            <Text style={[typo('label', S.angTag(h.ang, lang)), { color: t.sub }]}>{S.angTag(h.ang, lang)}</Text>
           </Pressable>
         ))
         : null}
 
       {status.kind === 'done' && status.page < status.pages ? (
         <View style={{ marginTop: 8 }}>
-          {status.more === 'error' ? <Text style={[type.small, { color: it, marginBottom: 6 }]}>{tr(S.moreFailed, lang)}</Text> : null}
+          {status.more === 'error' ? <Text style={[typo('small', tr(S.moreFailed, lang)), { color: it, marginBottom: 6 }]}>{tr(S.moreFailed, lang)}</Text> : null}
           {status.more === 'loading' ? <ActivityIndicator color={t.icon} /> : <Button title={tr(S.more, lang)} tone="ghost" onPress={more} />}
         </View>
       ) : null}

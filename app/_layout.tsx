@@ -15,7 +15,7 @@ import { DisplayProvider } from '@/display/DisplayProvider';
 import { useDisplay } from '@/display/context';
 import { CapText } from '@/display/Text';
 import { ContentProvider, useContent } from '@/content';
-import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
+import { appFonts, fonts, GURMUKHI_LINE, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
@@ -131,7 +131,7 @@ function Shell() {
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
           animation: stackAnimation(still),
-          headerTitleStyle: { fontFamily: chromeFace(chromeLang, fonts.serif, fonts.devanagariSerif), fontSize: 19 * Math.min(display.appText, 1.3) },
+          headerTitleStyle: { fontFamily: chromeFace(chromeLang, fonts.serif, fonts.devanagariSerif), fontSize: 19 * Math.min(display.appText, 1.3), ...(chromeLang === 'en' ? null : { lineHeight: GURMUKHI_LINE(19 * Math.min(display.appText, 1.3)) }) }, // the serif's own line is only as high as its letters and cut the signs above them
           headerBackButtonDisplayMode: 'minimal',
           // A83-001: our own back arrow, 48 x 48 px (the library's is 30 x 30). Only when there is a screen to go back to.
           headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack /> : null),

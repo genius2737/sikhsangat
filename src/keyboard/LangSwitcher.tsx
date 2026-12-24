@@ -4,7 +4,7 @@ import React from 'react';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { LANG_HINT_IN, LANG_NAME, SWITCHER, SWITCH_LABEL, type Lang } from './logic';
+import { LANG_HINT_IN, LANG_NAME, LANG_WORD, SWITCH_LABEL, SWITCHER, type Lang } from './logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 
 export const fontFor = (lang: Lang) => (lang === 'pa' ? fonts.gurmukhi : lang === 'hi' ? fonts.devanagari : fonts.medium);
@@ -14,6 +14,7 @@ export const lineFor = (font: string, size: number, latin: number) => (font === 
 
 export function LangSwitcher({ value, onChange }: { value: Lang; onChange: (l: Lang) => void }) {
   const ct = useChrome();
+  const appLang = useChromeLang();
   const t = useTheme();
   return (
     <View testID="kb-switcher" accessibilityRole="radiogroup" accessibilityLabel={ct('Keypad language')} style={{ flexDirection: 'row', gap: 6 }}>
@@ -25,7 +26,7 @@ export function LangSwitcher({ value, onChange }: { value: Lang; onChange: (l: L
             testID={`kb-switch-${l}`}
             onPress={() => onChange(l)}
             accessibilityRole="radio"
-            accessibilityLabel={LANG_NAME[l]}
+            accessibilityLabel={appLang === 'en' ? LANG_NAME[l] : ct(LANG_WORD[l])}
             accessibilityState={{ checked: on, selected: on }}
             aria-checked={on}
             style={{ flex: 1, minHeight: MIN_TOUCH, borderBottomWidth: 3, borderBottomColor: on ? t.accent : t.line, alignItems: 'center', justifyContent: 'center' }}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { MIN_TOUCH, type, typo, useTheme } from '@/ui';
 
 // A short "What is a Pothi?" link that opens Sikh terms on that word (app/terms.tsx reads ?q=).
 export function TermLink({ term, label }: { term: string; label?: string }) {
@@ -10,7 +10,7 @@ export function TermLink({ term, label }: { term: string; label?: string }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={text} onPress={() => router.push({ pathname: '/terms', params: { q: term } })}
       style={{ minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' }}>
-      <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>{text}</Text>
+      <Text style={[typo('small', text), { color: t.ink, textDecorationLine: 'underline' }]}>{text}</Text>
     </Pressable>
   );
 }

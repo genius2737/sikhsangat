@@ -3,6 +3,7 @@
 // types, categories and limits, and keeps every post hidden until an admin approves it.
 //
 // Name: Kirat, in Gurmukhi the four letters U+0A15 U+0A3F U+0A30 U+0A24. Subtitle: "Jobs, Businesses, Services".
+import { dateIn } from '../chrome/dates.ts';
 
 export const NAME = 'Kirat';
 export { NAME_GURMUKHI, SUBTITLE } from './name.ts';
@@ -488,7 +489,7 @@ export function satsangWhen(p: { startsOn: string; startTime: string }, w: Words
   const t = dayOf(p.startsOn);
   if (Number.isNaN(t)) return '';
   const d = new Date(t);
-  if (w.lang !== 'en') return `${d.toLocaleDateString(`${w.lang}-IN`, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })}${p.startTime ? `, ${p.startTime}` : ''}`;
+  if (w.lang !== 'en') return `${dateIn({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }, `${w.lang}-IN`, { year: true })}${p.startTime ? `, ${p.startTime}` : ''}`;
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}${p.startTime ? `, ${p.startTime}` : ''}`;
 }
 // The line under a post: when a satsang is (and "Today"), else when it was posted and when it ends.

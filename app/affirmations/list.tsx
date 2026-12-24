@@ -210,7 +210,7 @@ export default function AffirmationList() {
                   ) : null}
                 </View>
                 {/* The buttons move under the line when the two do not fit side by side (phones). */}
-                <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, justifyContent: 'flex-end', marginLeft: 'auto' }}>
                 {CAN_RECORD ? <RoundButton icon="mic-outline" label={`${S.record}: ${l.text}`} onPress={() => setRecordLine({ id: l.id, text: l.text })} /> : null}
                 {targetId ? (
                   <>

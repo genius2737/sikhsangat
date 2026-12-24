@@ -563,7 +563,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       {sideColumn ? <View style={{ width: 300 }}>{sectionsPane}</View> : null}
       <View style={{ flex: 1, minWidth: 0, paddingBottom: floating }} onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setRoom((r) => (r.w === width && r.h === height ? r : { w: width, h: height })); }}>
       {err ? (
-        <StateNote kind="error" art={missing ? undefined : EmptyOffline} body={err} action={missing ? L.back : L.retry} onAction={missing ? goBack : () => setAttempt((n) => n + 1)} style={COLUMN} />
+        <StateNote kind="error" art={missing ? undefined : EmptyOffline} body={ct(err)} action={missing ? L.back : L.retry} onAction={missing ? goBack : () => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {err ? errorExtra : null}
       {!verses && !err ? <StateNote kind="loading" body={ct('Loading…')} /> : null}
@@ -657,7 +657,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       {vp.available && voiceOpen ? <VoiceBar vp={vp} /> : null}
       {along && hl >= 0 ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
-          <Text style={[type.small, { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{along.note}</Text>
+          <Text style={[typo('small', along.note), { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{along.note}</Text>
           <ScrollRow contentContainerStyle={{ gap: 8 }}>
             {along.paces.map((p) => <Pill key={p} label={`${along.paceLabel}: ${along.paceName(p)}`} active={p === along.pace} icon={p === along.pace ? 'checkmark' : undefined} onPress={() => along.setPace(p)} />)}
             <Pill label={along.next} icon="arrow-down" disabled={!verses || hl >= verses.length - 1} onPress={() => { userAt.current = 0; setHl((i) => Math.min(i + 1, (verses?.length ?? 1) - 1)); }} />
@@ -687,8 +687,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             )}
             <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
             <Pill
-              label={ct('Speed: {value}', { value: SPEED_LABELS[speedIdx] })}
-              accessibilityLabel={ct('Auto-scroll speed {value}. Tap to change.', { value: SPEED_LABELS[speedIdx] })}
+              label={ct('Speed: {value}', { value: ct(SPEED_LABELS[speedIdx]) })}
+              accessibilityLabel={ct('Auto-scroll speed {value}. Tap to change.', { value: ct(SPEED_LABELS[speedIdx]) })}
               onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
             />
           </View>

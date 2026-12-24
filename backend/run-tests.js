@@ -140,6 +140,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/links/webFrame.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/strings.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/said.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/shownWords.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/headerTitles.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/audit/audit.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/api/banidb.test.mjs",

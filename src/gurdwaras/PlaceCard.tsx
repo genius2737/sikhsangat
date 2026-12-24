@@ -96,7 +96,7 @@ function Contact({ p }: { p: Place }) {
       {p.website ? (
         <Pressable onPress={() => openLink(p.website!, { title: shownName(p.name), source: ct('Gurdwara website') })} accessibilityRole="link" accessibilityLabel={`${ct('Website')}: ${shownName(p.name)}`} style={row}>
           <Icon name="globe-outline" size={18} color={t.icon} />
-          <Text numberOfLines={1} style={[type.body, { color: t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{p.website.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
+          <Text numberOfLines={1} style={[typo('body', p.website.replace(/^https?:\/\/(www\.)?/i, '')), { color: t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{p.website.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
         </Pressable>
       ) : null}
       <Text style={[typo('small', ct('Details come from OpenStreetMap.')), { color: t.sub }]}>{ct('Details come from OpenStreetMap.')}</Text>
@@ -137,7 +137,7 @@ export function PlaceCard({ p }: { p: Place }) {
       {p.address ? (
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 6 }} accessible accessibilityLabel={`${ct('Address')}: ${p.address}`}>
           <Icon name="location-outline" size={18} color={t.icon} />
-          <Text selectable style={[type.body, { color: t.sub, flex: 1 }]}>{p.address}</Text>
+          <Text selectable style={[typo('body', p.address), { color: t.sub, flex: 1 }]}>{p.address}</Text>
         </View>
       ) : null}
       {details ? <Facts p={p} /> : null}

@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { ListGroup, ListItem, type, useTheme, column } from '@/ui';
+import { ListGroup, ListItem, type, typo, useTheme, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -66,10 +66,10 @@ export default function Banis() {
               />
             ))}
           </ListGroup>
-          {data.fromCache ? <Text style={[type.small, { color: t.sub, marginTop: 10 }]}>{L.offlineCopy}</Text> : null}
+          {data.fromCache ? <Text style={[typo('small', L.offlineCopy), { color: t.sub, marginTop: 10 }]}>{L.offlineCopy}</Text> : null}
         </>
       )}
-      <Text style={[type.small, { color: t.sub, marginTop: 20 }]}>{L.credit}</Text>
+      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 20 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

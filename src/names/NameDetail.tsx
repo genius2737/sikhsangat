@@ -40,7 +40,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
               <Icon name="close" size={26} color={t.ink} />
             </Pressable>
             <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />
-            <Text accessibilityRole="header" style={[type.display, { color: t.ink, textAlign: 'center' }]}>{n.name}</Text>
+            <Text accessibilityRole="header" style={[typo('display', n.name), { color: t.ink, textAlign: 'center' }]}>{n.name}</Text>
             {n.gurmukhi ? <GText size={30} style={{ textAlign: 'center' }}>{n.gurmukhi}</GText> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12, marginBottom: 20 }}>
               <FactChip label={ct(genderLabel(n.gender))} a11y={ct(genderLabel(n.gender))} />
@@ -66,7 +66,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
                 {n.pronunciation ? (
                   <View>
                     <Text accessibilityRole="header" style={[typo('overline', ct('How to say it')), { color: t.sub, textTransform: 'uppercase' }]}>{ct('How to say it')}</Text>
-                    <Text style={[type.title, { color: t.ink, marginTop: 6 }]}>{n.pronunciation}</Text>
+                    <Text style={[typo('title', n.pronunciation), { color: t.ink, marginTop: 6 }]}>{n.pronunciation}</Text>
                     <Text style={[typo('small', ct('A rough English guide. Capitals show the stressed part.')), { color: t.sub, marginTop: 6 }]}>{ct('A rough English guide. Capitals show the stressed part.')}</Text>
                   </View>
                 ) : null}
@@ -96,7 +96,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
               <Icon name="close" size={26} color={t.ink} />
             </Pressable>
             <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />
-            <Text accessibilityRole="header" style={[type.display, { color: t.ink, textAlign: 'center' }]}>{n.name}</Text>
+            <Text accessibilityRole="header" style={[typo('display', n.name), { color: t.ink, textAlign: 'center' }]}>{n.name}</Text>
             {n.gurmukhi ? <GText size={30} style={{ textAlign: 'center' }}>{n.gurmukhi}</GText> : null}
             <Text style={[typo('body', ct(genderLabel(n.gender))), { color: t.sub, textAlign: 'center' }]}>{ct(genderLabel(n.gender))}</Text>
           </View>
@@ -124,7 +124,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             {n.pronunciation ? (
               <View style={{ marginTop: 20 }}>
                 <Text accessibilityRole="header" style={[typo('heading', ct('How to say it')), { color: t.ink }]}>{ct('How to say it')}</Text>
-                <Text style={[type.title, { color: t.ink, marginTop: 4 }]}>{n.pronunciation}</Text>
+                <Text style={[typo('title', n.pronunciation), { color: t.ink, marginTop: 4 }]}>{n.pronunciation}</Text>
                 <Text style={[typo('small', ct('A rough English guide. Capitals show the stressed part.')), { color: t.sub, marginTop: 6 }]}>{ct('A rough English guide. Capitals show the stressed part.')}</Text>
               </View>
             ) : null}

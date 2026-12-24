@@ -106,7 +106,7 @@ function Simran() {
         <ProgressBar value={count / goal} />
         <View style={{ minHeight: 30, marginTop: 8, marginBottom: 12, alignItems: 'center', justifyContent: 'center' }}>
           {reached ? (
-            <Animated.Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, textAlign: 'center', opacity: fade }]}>{ct('Goal reached. Waheguru.')}</Animated.Text>
+            <Animated.Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct('Goal reached. Waheguru.')), { color: t.ink, textAlign: 'center', opacity: fade }]}>{ct('Goal reached. Waheguru.')}</Animated.Text>
           ) : (
             <Text style={[typo('body', ct('{n} to go', { n: goal - count })), { color: t.sub, textAlign: 'center' }]}>{ct('{n} to go', { n: goal - count })}</Text>
           )}
@@ -190,7 +190,7 @@ function NoteLine({ note, editing, setEditing, onSave }: { note: string; editing
   }
   return (
     <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={note ? ct('{note}. Edit your line under the count', { note }) : ct('Add a line under the count')} style={{ minHeight: 48, paddingHorizontal: 12, justifyContent: 'center' }}>
-      <Text style={note ? [typo('heading', note), { color: t.ink, textAlign: 'center' }] : [type.small, { color: t.sub, textDecorationLine: 'underline' }]}>
+      <Text style={note ? [typo('heading', note), { color: t.ink, textAlign: 'center' }] : [typo('small', ct('Add a line under the count')), { color: t.sub, textDecorationLine: 'underline' }]}>
         {note || ct('Add a line under the count')}
       </Text>
     </Pressable>

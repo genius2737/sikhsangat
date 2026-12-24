@@ -7,8 +7,9 @@ import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import { closeFavSheet, getSheetItem, openFavSheet, subscribeSheet, type SheetItem } from './sheet';
-import { addToFavourites as addFav, createFolder, foldersOf, keepTypedFolder, removeFromFavourites } from './logic';
+import { addToFavourites as addFav, createFolder, folderName, foldersOf, keepTypedFolder, removeFromFavourites } from './logic';
 import { useFavWords, type FavWords } from './useFavWords';
+import { useChrome } from '@/chrome/useChrome';
 
 const nameError = (S: FavWords, e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
 
@@ -47,6 +48,7 @@ export function FavSheetHost() {
 function Sheet({ item }: { item: SheetItem }) {
   const t = useTheme();
   const S = useFavWords();
+  const ct = useChrome();
   const lines = useLines();
   const { state, addToFavourites, updateFav } = useApp();
   const [name, setName] = useState('');
@@ -97,10 +99,10 @@ function Sheet({ item }: { item: SheetItem }) {
               {state.favFolders.map((f) => {
                 const has = inIds.includes(f.id);
                 return (
-                  <Pressable key={f.id} onPress={() => toggle(f.id)} accessibilityRole="checkbox" accessibilityLabel={f.name} accessibilityState={{ checked: has }} aria-checked={has}
+                  <Pressable key={f.id} onPress={() => toggle(f.id)} accessibilityRole="checkbox" accessibilityLabel={folderName(f, ct)} accessibilityState={{ checked: has }} aria-checked={has}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
                     <Icon name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
-                    <Text style={[typo('bodyStrong', f.name), { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{f.name}</Text>
+                    <Text style={[typo('bodyStrong', folderName(f, ct)), { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{folderName(f, ct)}</Text>
                     <Text style={[typo('small', S.items(f.keys.length)), { color: t.sub }]}>{S.items(f.keys.length)}</Text>
                   </Pressable>
                 );

@@ -94,7 +94,7 @@ export default function KiratPost() {
       {post.videoUrl ? (
         <Card style={{ marginTop: 16 }}>
           <Text style={[typo('overline', TEXT.videoTitle), { color: t.sub }]}>{TEXT.videoTitle.toUpperCase()}</Text>
-          <Text selectable style={[type.small, { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{post.videoUrl}</Text>
+          <Text selectable style={[typo('small', post.videoUrl), { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{post.videoUrl}</Text>
           <Row>
             <Button title={TEXT.videoWatch} icon="videocam" onPress={() => { if (!openLink(post.videoUrl, { title: post.title })) copy(post.videoUrl, EN.videoCopied); }} />
             <Button title={TEXT.videoCopy} tone="ghost" icon="copy-outline" onPress={() => copy(post.videoUrl, EN.videoCopied)} />
@@ -107,11 +107,11 @@ export default function KiratPost() {
         <>
           <Divider />
           <Text accessibilityRole="header" style={[typo('heading', TEXT.contactTitle), { color: t.ink }]}>{TEXT.contactTitle}</Text>
-          {post.contactName ? <Text style={[type.bodyStrong, { color: t.ink, marginTop: 8 }]}>{post.contactName}</Text> : null}
+          {post.contactName ? <Text style={[typo('bodyStrong', post.contactName), { color: t.ink, marginTop: 8 }]}>{post.contactName}</Text> : null}
           {rows.map((r) => (
             <Card key={r.kind} style={{ marginTop: 12 }}>
               <Text style={[typo('overline', say(r.label)), { color: t.sub }]}>{say(r.label).toUpperCase()}</Text>
-              <Text selectable style={[type.bodyStrong, { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{r.value}</Text>
+              <Text selectable style={[typo('bodyStrong', r.value), { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{r.value}</Text>
               <Button title={say(r.button)} tone="ghost" icon="copy-outline" onPress={() => copy(r.value, r.done)} />
             </Card>
           ))}

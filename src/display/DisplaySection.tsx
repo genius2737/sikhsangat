@@ -21,7 +21,7 @@ function Choice<T extends string | number>({ label, options, value, name, onPick
   const t = useTheme();
   return (
     <View style={{ marginBottom: 16 }}>
-      <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginBottom: 8 }]}>{label}</Text>
+      <Text accessibilityRole="header" style={[typo('label', label), { color: t.ink, marginBottom: 8 }]}>{label}</Text>
       <Row>
         {options.map((o) => <Pill key={o} label={name(o)} accessibilityLabel={`${label}: ${name(o)}`} active={o === value} icon={o === value ? 'checkmark' : undefined} onPress={() => onPick(o)} />)}
       </Row>

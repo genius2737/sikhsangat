@@ -1,7 +1,7 @@
 import React from 'react';
 import { router, Stack } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { Button, ListGroup, ListItem, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, ListGroup, ListItem, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
@@ -64,7 +64,7 @@ export default function KirtanKaraoke() {
       {item ? <NowPlaying words /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
       <SectionTitle title={S.what} />
       <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
-        {can.map((w) => <Text key={w} style={[type.small, { color: t.sub }]}>{`•  ${w}`}</Text>)}
+        {can.map((w) => <Text key={w} style={[typo('small', `•  ${w}`), { color: t.sub }]}>{`•  ${w}`}</Text>)}
       </View>
       <SectionTitle title={`${guide ? S.ready : ct('Recordings with karaoke lines')}${count != null ? ` (${count.toLocaleString()})` : ''}`} />
       {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && lib.fresh && lib.page ? lib.page.total : null} searching={!!q.trim() && lib.state === 'loading'} />

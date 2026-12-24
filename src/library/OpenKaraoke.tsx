@@ -4,7 +4,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { router, usePathname } from 'expo-router';
-import { Button, type, useTheme } from '@/ui';
+import { Button, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines, useWords } from './hooks';
@@ -29,7 +29,7 @@ export default function OpenKaraoke() {
   return (
     <>
       <Button title={ct(OPEN_KARAOKE)} tone="ghost" icon="mic-outline" onPress={() => router.navigate(KARAOKE_SCREEN)} style={{ marginTop: 12 }} />
-      {(DEBUG && !hideDev) && !verified ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>{NOT_VERIFIED_LABEL}</Text> : null}
+      {(DEBUG && !hideDev) && !verified ? <Text style={[typo('small', NOT_VERIFIED_LABEL), { color: t.onNavySub, marginTop: 6 }]}>{NOT_VERIFIED_LABEL}</Text> : null}
     </>
   );
 }

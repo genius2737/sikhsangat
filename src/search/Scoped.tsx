@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pill, type, useTheme } from '@/ui';
+import { Pill, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
@@ -71,22 +71,22 @@ export function ScopedBox({ scope, name, query, setQuery, count, searching, fail
       <SearchBox value={query} onChange={setQuery} placeholder={placeholder ?? searchIn(label, lang)} label={searchIn(label, lang)} clearLabel={SS.clear[lang]} />
       {scope && on('search') && typed ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <Text style={[type.small, { color: t.sub }]}>{`${SS.only[lang]}: ${label[lang]}`}</Text>
+          <Text style={[typo('small', `${SS.only[lang]}: ${label[lang]}`), { color: t.sub }]}>{`${SS.only[lang]}: ${label[lang]}`}</Text>
           <Pill label={SS.all[lang]} accessibilityLabel={SS.everywhere[lang]} icon="search" onPress={() => router.push({ pathname: '/search', params: { q: query.trim(), scope: 'all' } })} />
         </View>
       ) : null}
       <View accessibilityLiveRegion="polite">
         {!typed ? null : failed ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-            <Text style={[type.small, { color: t.sub, flex: 1 }]}>{SS[failed][lang]}</Text>
+            <Text style={[typo('small', SS[failed][lang]), { color: t.sub, flex: 1 }]}>{SS[failed][lang]}</Text>
             {onRetry ? <Pill label={SS.retry[lang]} icon="refresh" onPress={onRetry} /> : null}
           </View>
         ) : searching ? (
-          <Text style={[type.small, { color: t.sub }]}>{SS.searching[lang]}</Text>
+          <Text style={[typo('small', SS.searching[lang]), { color: t.sub }]}>{SS.searching[lang]}</Text>
         ) : count === 0 ? (
           none ?? <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />
         ) : count !== null ? (
-          <Text style={[type.label, { color: t.sub }]}>{resultCount(count, lang)}</Text>
+          <Text style={[typo('label', resultCount(count, lang)), { color: t.sub }]}>{resultCount(count, lang)}</Text>
         ) : null}
       </View>
     </View>

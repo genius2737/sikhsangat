@@ -34,7 +34,7 @@ export function ReminderNote() {
   const canPush = isWeb && typeof window !== 'undefined' && 'PushManager' in window && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
   // 'off' (no reminders yet) can still get them closed once one is added; 'denied' cannot until notifications are allowed.
   const text = !isWeb ? w.phoneNote : webPush === 'on' || (canPush && (webPush === 'unknown' || webPush === 'off')) ? w.webPushNote : w.webNote;
-  return <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{text}</Text>;
+  return <Text style={[typo('small', text), { color: t.sub, marginBottom: 8 }]}>{text}</Text>;
 }
 
 function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
@@ -49,9 +49,9 @@ function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => voi
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 4 }}>
       <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`${w.edit}: ${r.title}. ${rule}. ${nextText}`}
         style={({ pressed }) => [{ flex: 1, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
-        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{r.title}</Text>
-        <Text style={[type.small, { color: t.sub }]}>{rule}</Text>
-        <Text style={[type.small, { color: t.sub }]}>{nextText}</Text>
+        <Text style={[typo('label', r.title, 16), { color: t.ink }]}>{r.title}</Text>
+        <Text style={[typo('small', rule), { color: t.sub }]}>{rule}</Text>
+        <Text style={[typo('small', nextText), { color: t.sub }]}>{nextText}</Text>
       </Pressable>
       <Pressable onPress={onToggle} accessibilityRole="switch" accessibilityState={{ checked: r.on }} aria-checked={r.on} accessibilityLabel={`${r.title}, ${w.when}`}
         style={{ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}>
@@ -100,7 +100,7 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
       <KeyboardArea>
         <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 32, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink, flex: 1 }]}>{editId ? w.edit : w.add}</Text>
+            <Text accessibilityRole="header" style={[typo('title', editId ? w.edit : w.add), { color: t.ink, flex: 1 }]}>{editId ? w.edit : w.add}</Text>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={w.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="close" size={24} color={t.icon} />
             </Pressable>
@@ -134,28 +134,28 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
             </View>
           ) : (
             <View style={{ gap: 8 }}>
-              <Text style={[type.label, { color: t.ink }]}>{w.name}</Text>
+              <Text style={[typo('label', w.name), { color: t.ink }]}>{w.name}</Text>
               <TextBox value={d.title} onChangeText={(v) => put({ title: v.slice(0, TITLE_MAX) })} placeholder={w.namePlaceholder} accessibilityLabel={w.name} maxLength={TITLE_MAX}
                 style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
-              <Text style={[type.label, { color: t.ink }]}>{w.date}</Text>
+              <Text style={[typo('label', w.date), { color: t.ink }]}>{w.date}</Text>
               <TextBox value={d.date} onChangeText={(v) => put({ date: v.slice(0, 10) })} placeholder={w.datePlaceholder} accessibilityLabel={w.date} keyboardType="numbers-and-punctuation" maxLength={10}
                 style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
             </View>
           )}
-          {mode === 'event' && d.eventId ? <Text style={[type.label, { color: t.ink }]}>{d.title}</Text> : null}
-          <Text style={[type.label, { color: t.ink }]}>{w.time}</Text>
+          {mode === 'event' && d.eventId ? <Text style={[typo('label', d.title), { color: t.ink }]}>{d.title}</Text> : null}
+          <Text style={[typo('label', w.time), { color: t.ink }]}>{w.time}</Text>
           <TimePicker label={w.time} hour={d.hour} minute={d.minute} onChange={(hour, minute) => put({ hour, minute })} />
-          <Text style={[type.label, { color: t.ink }]}>{w.when}</Text>
+          <Text style={[typo('label', w.when), { color: t.ink }]}>{w.when}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             {chip(w.dayBefore, d.leadDays === 1, () => put({ leadDays: 1 }))}
             {chip(w.onTheDay, d.leadDays === 0, () => put({ leadDays: 0 }))}
           </View>
           <Pressable onPress={() => put({ yearly: !d.yearly })} accessibilityRole="switch" accessibilityState={{ checked: d.yearly }} aria-checked={d.yearly} accessibilityLabel={w.yearly}
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 }}>
-            <Text style={[type.body, { color: t.ink, flex: 1 }]}>{w.yearly}</Text>
+            <Text style={[typo('body', w.yearly), { color: t.ink, flex: 1 }]}>{w.yearly}</Text>
             <SwitchKnob value={d.yearly} />
           </Pressable>
-          {error ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger ?? t.ink }]}>{error}</Text> : null}
+          {error ? <Text accessibilityLiveRegion="polite" style={[typo('body', error), { color: t.danger ?? t.ink }]}>{error}</Text> : null}
           <Button title={w.save} onPress={submit} disabled={busy} />
           <Button title={w.cancel} tone="ghost" onPress={onClose} />
         </ScrollView>
@@ -182,10 +182,10 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
       <ReminderNote />
       {alerts.map((a) => (
         <Card key={a.key} tone="sand" style={{ marginBottom: 8 }}>
-          <Text accessibilityLiveRegion="polite" style={[type.label, { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
-          <Text style={[type.small, { color: t.sub }]}>{a.body}</Text>
+          <Text accessibilityLiveRegion="polite" style={[typo('label', `${w.missed}${a.title}`), { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
+          <Text style={[typo('small', a.body), { color: t.sub }]}>{a.body}</Text>
           <Pressable onPress={() => dismissAlert(a.key)} accessibilityRole="button" accessibilityLabel={`${w.dismiss}: ${a.title}`} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
-            <Text style={[type.label, { color: t.primary }]}>{w.dismiss}</Text>
+            <Text style={[typo('label', w.dismiss), { color: t.primary }]}>{w.dismiss}</Text>
           </Pressable>
         </Card>
       ))}
@@ -201,7 +201,7 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
         <Button title={w.add} icon="add" onPress={() => setEditing({ draft: { ...EMPTY } })} />
         <Button title={w.test} tone="ghost" icon="notifications-outline" onPress={test} />
       </View>
-      {message ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{message}</Text> : null}
+      {message ? <Text accessibilityLiveRegion="polite" style={[typo('small', message), { color: t.sub, marginBottom: 8 }]}>{message}</Text> : null}
       <ReminderEditor start={editing?.draft ?? null} editId={editing?.id} events={events} onClose={() => setEditing(null)} onDone={(m) => { setEditing(null); setMessage(m); }} />
     </View>
   );

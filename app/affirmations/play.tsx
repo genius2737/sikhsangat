@@ -126,7 +126,7 @@ export default function Play() {
           {under}
         </Text>
 
-        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginTop: 16 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 16 }}>
           <Ctl icon="play-skip-back" label={S.previous} onPress={p.previous} ink={ink} disabled={!lines.length} />
           <Ctl icon={p.playing ? 'pause' : 'play'} label={p.playing ? S.pause : S.play} onPress={p.toggle} ink={ink} big disabled={!lines.length || !prefs.noteSeen || needFlashNote} />
           <Ctl icon="play-skip-forward" label={S.next} onPress={p.next} ink={ink} disabled={!lines.length} />

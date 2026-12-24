@@ -34,7 +34,7 @@ export default function Terms() {
         {list.map((x) => (
           <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, lang)}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
-              <Text style={[type.heading, { color: t.ink }]}>{x.term}</Text>
+              <Text style={[typo('heading', x.term), { color: t.ink }]}>{x.term}</Text>
               <Text style={[typo('body', x.gurmukhi), { color: t.ink }]}>{x.gurmukhi}</Text>
               {x.hindi ? <Text style={[typo('body', x.hindi), { color: t.sub }]}>{x.hindi}</Text> : null}
             </View>

@@ -94,7 +94,7 @@ export default function KirtanLines() {
       accessibilityState={{ disabled }}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, borderRadius: radius.round, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}
     >
-      <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
+      <Text style={[typo('label', label), { color: t.onNavy }]}>{label}</Text>
     </Pressable>
   );
 

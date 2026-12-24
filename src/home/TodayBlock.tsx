@@ -12,6 +12,7 @@ import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import { HomeRow } from './HomeRow';
 import NextUp from './NextUp';
 import { amritvelaOrder, hukamDue, lineForHome, nextHukamLook } from './today';
+import { baniIn } from '@/nitnem/baniIn';
 
 // Home (feat_home_today, on since 21 Dec 2026): the next day of the Calendar (Gurpurab, Sangrand, Puranmashi and the
 // rest; src/home/NextUp.tsx), the first line of today's Hukamnama, and the morning banis. The date and the Nanakshahi
@@ -84,9 +85,9 @@ export default function TodayBlock() {
       {on('nitnem') && morning.length && !on('amritvela_routine') ? (
         <View style={{ marginTop: 12 }}>
           <SectionTitle title={ct('Amritvela')} />
-          <Button title={ct('Start Amritvela')} tone="accent" icon="sunny" onPress={() => open(morning[0])} accessibilityLabel={`${ct('Start Amritvela')}: ${morning.map((b) => b.title).join(', ')}`} />
+          <Button title={ct('Start Amritvela')} tone="accent" icon="sunny" onPress={() => open(morning[0])} accessibilityLabel={`${ct('Start Amritvela')}: ${morning.map((b) => baniIn(words, b.id, b.title)).join(', ')}`} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-            {morning.map((b, i) => <Pill key={b.id} label={`${i + 1}. ${b.title}`} onPress={() => open(b)} />)}
+            {morning.map((b, i) => <Pill key={b.id} label={`${i + 1}. ${baniIn(words, b.id, b.title)}`} onPress={() => open(b)} />)}
           </View>
         </View>
       ) : null}
