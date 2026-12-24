@@ -103,8 +103,8 @@ function TreeView() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: tree.name }} />
-      <View style={{ paddingHorizontal: SIDE, paddingTop: 10, borderBottomWidth: look.border, borderBottomColor: look.line }}>
-        <View style={column}>
+      <View style={{ paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 8, borderBottomWidth: look.border, borderBottomColor: look.line }}>
+        <View style={[column, { alignSelf: 'flex-start' }]}>{/* over the tree, which starts at the left edge */}
         <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
         {!q.trim() ? (
           <>
