@@ -11,7 +11,7 @@ import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { lazy, onItsWay } from '@/offline/lazy';
 import { StateNote } from './parts';
 
-const SAY_LOADING_MS = 250; // a page that is there at once never flashes "Loading"
+export const SAY_LOADING_MS = 250; // a page that is there at once never flashes "Loading"
 
 type Load<P> = () => React.ComponentType<P> | Promise<React.ComponentType<P>>;
 

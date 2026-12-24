@@ -33,6 +33,7 @@ import { useOpenTracker } from '@/search/hooks';
 import { loadSavedPages } from '@/savedpages/store';
 import { SearchButton } from '@/search/SearchButton';
 import { LEARN_TITLE } from '@/learn/section';
+import { FirstWait } from '@/page/FirstWait';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
@@ -124,6 +125,8 @@ function Shell() {
       {/* The Nitnem banis are saved on the phone on Wi-Fi, before they are opened; draws nothing. */}
       <SaveNitnem />
       <Stack
+        // A page whose switch is not known yet waits inside the app, not behind the splash (src/page/waitRules.ts).
+        screenLayout={({ route, children }) => <FirstWait route={route.name} id={(route.params as { id?: string } | undefined)?.id}>{children}</FirstWait>}
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
           title: tr('Sangat Saathi'),
@@ -244,7 +247,8 @@ function Shell() {
     </KeyboardArea>
   );
 }
-// Drawn inside ContentProvider, so the splash stays until there is something true to show.
+// Drawn inside ContentProvider, so the splash stays until there is something true to show: 1 to 2 seconds at most without an
+// answer from the server (src/offline/lazy.ts firstWaitMs).
 function HideSplash() {
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
