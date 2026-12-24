@@ -46,8 +46,8 @@ export function useScoped<T>(key: string, rows: T[], textOf: (row: T) => string)
 }
 
 type BoxProps = {
-  scope?: ScopeId; // a section of the Search screen; or `name` for a list that is not one (no chips then)
-  name?: L;
+  scope?: ScopeId; // a section of the Search screen (its chips show); none for a list that is not one
+  name?: L; // the page's own name, when it is not the section's name
   query: string;
   setQuery: (v: string) => void;
   count: number | null; // null: not known yet, or this box has no count
@@ -55,11 +55,12 @@ type BoxProps = {
   failed?: 'offline' | 'error' | null;
   onRetry?: () => void;
   placeholder?: string;
+  none?: React.ReactNode; // in place of the No results note, when the list knows a better reason
 };
 
 // The box with its count, "No results" with a hint, offline and error notes, and the chips that say where it searches:
 // only here, or everywhere (the Search screen, with the same words).
-export function ScopedBox({ scope, name, query, setQuery, count, searching, failed, onRetry, placeholder }: BoxProps) {
+export function ScopedBox({ scope, name, query, setQuery, count, searching, failed, onRetry, placeholder, none }: BoxProps) {
   const t = useTheme();
   const lang = useAppLang();
   const { on } = useContent();
@@ -83,7 +84,7 @@ export function ScopedBox({ scope, name, query, setQuery, count, searching, fail
         ) : searching ? (
           <Text style={[type.small, { color: t.sub }]}>{SS.searching[lang]}</Text>
         ) : count === 0 ? (
-          <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />
+          none ?? <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />
         ) : count !== null ? (
           <Text style={[type.label, { color: t.sub }]}>{resultCount(count, lang)}</Text>
         ) : null}

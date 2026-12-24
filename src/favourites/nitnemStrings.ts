@@ -1,6 +1,6 @@
 // Every word the Nitnem folder with ragis shows (feat_nitnem_folder). Its one name in the app is "my Nitnem recordings"
-// (the same name as feat_my_nitnem's list, src/paath/logic.ts MY_TEXT), never "Nitnem folder". English first. Punjabi (PA) and Hindi (HI) are
-// marked needs-review until a native speaker has read them (docs/FAVOURITES.md). Bani titles and ragi names come from
+// (the same name as feat_my_nitnem's list, src/paath/logic.ts MY_TEXT), never "Nitnem folder". The Punjabi and Hindi
+// drafts are in ./translations.ts (not yet read by a native speaker). Bani titles and ragi names come from
 // the Library as they are; Gurbani text is not used here.
 export const N = {
   add: 'Add to my Nitnem recordings',
@@ -22,7 +22,3 @@ export const N = {
   tooMany: (n: number) => `The first ${n} recitations play. Take some out to hear the rest.`,
   resumeAt: 'Resumes where you left off',
 };
-export const PA_REVIEW = 'needs-review' as const; // every string below needs a native Punjabi check
-export const PA = { add: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ', in: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ', playAll: 'ਮੇਰੀਆਂ ਸਾਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਚਲਾਓ', ragi: 'ਰਾਗੀ' };
-export const HI_REVIEW = 'needs-review' as const; // every string below needs a native Hindi check
-export const HI = { add: 'मेरी नितनेम रिकॉर्डिंग में जोड़ें', in: 'मेरी नितनेम रिकॉर्डिंग में', playAll: 'मेरी सारी नितनेम रिकॉर्डिंग चलाएँ', ragi: 'रागी' };

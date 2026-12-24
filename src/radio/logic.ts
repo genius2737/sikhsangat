@@ -38,7 +38,7 @@ export type RadioTarget = 'sikhnet' | 'amritvela' | 'web';
 // url: the station's own page, for rows from the dashboard (the built-in rows open SIKHNET_RADIO_URL).
 // stream / embed: the official https stream or embed player from the dashboard (src/listen/logic.ts linkPlay rules).
 // qualities: the same station at each sound quality, best first (the row itself is the best); quality: '128 kbps'.
-export type RadioRow = { id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; region?: string; url?: string; gurmukhi?: string; stream?: string; embed?: string; credit?: string; qualities?: RadioRow[]; quality?: string };
+export type RadioRow = { about?: string; id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; region?: string; url?: string; gurmukhi?: string; stream?: string; embed?: string; credit?: string; qualities?: RadioRow[]; quality?: string };
 export type RadioGroup = { id: string; title: string; rows: RadioRow[] };
 
 // All words are our own, apart from the station names.
@@ -214,7 +214,8 @@ export function stationGroups(rows: unknown, a: AmritvelaParts, amritvelaOn: boo
   if (other.length) out.push({ id: 'other', title: TEXT.otherTitle, rows: other });
   const amritvelaRows = ours.filter((r) => KIND_GROUP[str(r.kind)] === 'amritvela');
   if (amritvelaOn && (!amritvelaRows.length || amritvelaRows.some(isShown))) out.push(amritvelaGroup(a));
-  return out;
+  // about: what kind of station it is, so the search box finds "gurdwara" or "SGPC" as well as the name.
+  return out.map((g) => ({ ...g, rows: g.rows.map((r) => ({ ...r, about: g.title })) }));
 }
 
 // One station listed once per sound quality ('SGPC Live Kirtan (24 kbps)', '(48 kbps)', '(128 kbps)') becomes one row
@@ -351,6 +352,8 @@ export function radioVolumeMode(flagOn: boolean, row: Pick<RadioRow, 'stream' | 
   if (!row.embed) return 'none';
   return os === 'web' && /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(row.embed) ? 'youtube' : 'own';
 }
+// A channel's live stream in YouTube's player (it can be off the air), not one recording.
+export const isLiveEmbed = (url: string) => /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/live_stream\?/.test(url);
 // The same embed address with YouTube's player API switched on (needed to set its volume); nothing else changes.
 export const withJsApi = (url: string) => (/[?&]enablejsapi=1\b/.test(url) ? url : url + (url.includes('?') ? '&' : '?') + 'enablejsapi=1');
 // What YouTube's frame accepts to set its volume (0-100).

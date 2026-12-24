@@ -8,6 +8,8 @@
 // Sound is optional. The voice reads the same words that are on screen; a background sound is a Library track streamed
 // from its own link. The three modes only change volumes (mix): nothing here makes tones, and every volume is capped.
 
+import { readsLikeGurbani } from './gurbani.ts';
+
 export const THEMES = ['calm', 'confidence', 'gratitude', 'health', 'focus', 'sleep', 'courage'] as const;
 export type ThemeId = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is ThemeId => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
@@ -172,6 +174,11 @@ export function flashOpacity(mode: Mode, into: number, duration: number, still: 
 export const MIN_FLASH_GAP_MS = 334;
 export const flashAllowed = (lastStart: number, now: number) => now - lastStart >= MIN_FLASH_GAP_MS;
 
+// Opened by a Start button (?start=1): play at once, but only when there is a line and both notes have been read. Otherwise the
+// page waits with its note and Play button, as before.
+export const playsAtOnce = (start: unknown, o: { lines: number; noteSeen: boolean; needFlashNote: boolean }) =>
+  start === '1' && o.lines > 0 && o.noteSeen && !o.needFlashNote;
+
 export type Position = { index: number; round: number; into: number; done: boolean };
 // Where the player is after `elapsed` ms, with each line taking durations[i]. Without loop it stops after one pass.
 export function positionAt(durations: number[], elapsed: number, loop: boolean): Position {
@@ -232,7 +239,7 @@ export function remaining(ms: number) {
 // Gurbani is read with respect in the Reader; it is never looped here as affirmation text. Lines with its verse
 // marks (॥), the Mool Mantar's opening (ੴ) or the Gurmantar are not accepted in a list (Simran is the place for Naam).
 // The Roman-letter forms of the same lines are caught too, so typing in English letters is not a way round (audit M4).
-const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|ਸਤਿਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
+const GURBANI_MARKS = /[॥ੴ]|ਵਾਹ[ਿੇ]?ਗੁਰੂ|ਸਤਿ? ?ਨਾਮੁ?|व[ाॉ]ह[िे]?गुर[ुू]|सति? ?नामु?|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
 const ROMAN_MOOL_MANTAR = [
   /\b(ik|ek|ikk)\s*o+a?n+g?\s*kaa?r\b/, // ik oankaar, ek onkar, ik onkaar, ikongkar
   /\bsat+i?\s*naa?mu?\b/, // sat naam, sati naamu
@@ -243,11 +250,15 @@ const ROMAN_MOOL_MANTAR = [
   /\bgur\s*pa?ra?saa?di?\b/, // gur prasad
   /\baad\s*sach\s*jugaad\s*sach\b/, // aad sach jugaad sach
 ];
-export const looksLikeGurbani = (text: string) => {
+// A line that carries one of these signs is Gurbani beyond doubt.
+export const hasGurbaniMarks = (text: string) => {
   if (GURBANI_MARKS.test(text)) return true;
   const roman = text.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ');
   return ROMAN_MOOL_MANTAR.some((r) => r.test(roman));
 };
+// The signs, or words that read like Gurbani in Gurmukhi, Devanagari or English letters (./gurbani.ts). Such a line is not
+// accepted, shown, spoken or sent to the TV.
+export const looksLikeGurbani = (text: string) => hasGurbaniMarks(text) || readsLikeGurbani(text);
 
 export const cleanText = (v: unknown, max = MAX_TEXT) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 export type TextCheck = { ok: true; text: string } | { ok: false; why: 'empty' | 'gurbani' };
@@ -379,9 +390,11 @@ function cleanList(v: any): MyList | null {
   const name = cleanText(v?.name, MAX_NAME);
   if (!id || !name) return null;
   const seen = new Set<string>();
+  // Only a line with a sure sign is removed from a saved list. One that only reads like Gurbani stays in the list, where the
+  // person can change it, and is not shown or spoken (playable).
   const items = (Array.isArray(v.items) ? v.items : [])
     .map((i: any) => ({ id: safeId(i?.id), text: cleanText(i?.text), ...(i?.off === true ? { off: true } : {}) }))
-    .filter((i: MyItem) => i.id && i.text && !looksLikeGurbani(i.text) && !seen.has(i.id) && (seen.add(i.id), true))
+    .filter((i: MyItem) => i.id && i.text && !hasGurbaniMarks(i.text) && !seen.has(i.id) && (seen.add(i.id), true))
     .slice(0, MAX_ITEMS);
   const base = isTheme(v?.base) ? v.base : undefined;
   const at = typeof v?.at === 'number' && Number.isFinite(v.at) && v.at > 0 ? Math.floor(v.at) : undefined;
@@ -394,8 +407,19 @@ export function cleanSource(v: any, lists: MyList[]): Source {
   return EMPTY.source;
 }
 
+// The person's recordings are saved by file name only: an iPhone gives the app a new folder on every update, so a full path
+// written before it points nowhere afterwards. `place` turns a name into today's full path. A list written before this rule
+// (24 December 2026) holds full paths: their last part is the name, and the file has moved with the app.
+export const VOICE_FOLDER = 'affirmations-voice';
+export type Place = (name: string) => string;
+const recordingFile = (u: string): string => {
+  const parts = u.split('/'), name = parts.pop()!;
+  return /^[A-Za-z0-9_-]+\.m4a$/.test(name) && (!parts.length || parts.pop() === VOICE_FOLDER) ? name : '';
+};
+export const packState = (s: State): string => JSON.stringify({ ...s, recordings: Object.fromEntries(Object.entries(s.recordings).map(([k, u]) => [k, recordingFile(u) || u])) });
+
 // Whatever is on the phone (old, broken or edited by hand) becomes a valid state.
-export function cleanState(raw: string | null): State {
+export function cleanState(raw: string | null, place?: Place): State {
   let v: any = null;
   try { v = raw ? JSON.parse(raw) : null; } catch { v = null; }
   if (!v || typeof v !== 'object') return EMPTY;
@@ -406,7 +430,10 @@ export function cleanState(raw: string | null): State {
     .slice(0, MAX_LISTS);
   const recordings: Record<string, string> = {};
   if (v.recordings && typeof v.recordings === 'object') {
-    for (const [k, u] of Object.entries(v.recordings)) if (safeId(k) && typeof u === 'string' && /^file:\/\/\S+$/i.test(u)) recordings[k] = u;
+    for (const [k, v0] of Object.entries(v.recordings)) {
+      const name = place && typeof v0 === 'string' ? recordingFile(v0) : '', u = name ? place!(name) : v0;
+      if (safeId(k) && typeof u === 'string' && /^file:\/\/\S+$/i.test(u)) recordings[k] = u;
+    }
   }
   return { prefs: cleanPrefs(v.prefs), lists, recordings, source: cleanSource(v.source, lists), gone: cleanGone(v.gone) };
 }

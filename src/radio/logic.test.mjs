@@ -5,6 +5,8 @@ import { radioVolumeMode, withJsApi, youtubeVolumeMessage } from './logic.ts';
 import { cleanRecent, favouriteRows, pushRecent, RECENT_MAX, recentRows, regionGroups, stationKind } from './logic.ts';
 import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, loadedQuality, mergeStationQualities, pickedQuality, playsHere, stationFavKey, stationIds, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
 import { embedFor } from '../links/embed.ts';
+import { filterRows } from '../search/logic.ts';
+import { TEXT_OF } from '../search/scopes.ts';
 import { PLAY_TEXT, linkItems, linkToItem } from '../listen/logic.ts';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF } from '../amritvela/logic.ts';
 
@@ -34,7 +36,8 @@ test('the Amritvela group reuses the ready-made group from src/amritvela', () =>
   assert.equal(row.label, 'Amritvela live kirtan');
   assert.equal(row.detail, 'Opens the Amritvela screen');
   assert.equal(row.target, 'amritvela');
-  assert.deepEqual({ ...row, target: undefined }, { ...src, target: undefined });
+  assert.equal(row.about, 'Amritvela', 'the kind of station, for the search box');
+  assert.deepEqual({ ...row, about: undefined, target: undefined }, { ...src, about: undefined, target: undefined });
 });
 test('the Amritvela group also follows feat_amritvela', () => {
   assert.deepEqual(visibleGroups(A, true).map((g) => g.id), ['amritvela']);
@@ -193,7 +196,7 @@ test('the screen shows the player for a station it plays, and the embed card', (
 test('a station player that did not load offers Try again, which loads it afresh', () => {
   const src = read('../listen/EmbedCard.tsx');
   assert.match(PLAY_TEXT.embedFailed, /try again/i);
-  assert.match(src, /<Button title="Try again"[^>]*onPress=\{\(\) => \{ setFailed\(false\); setTries\(\(n\) => n \+ 1\); \}\}/);
+  assert.match(src, /<Button title=\{ct\('Try again'\)\}[^>]*onPress=\{\(\) => \{ setFailed\(false\); setTries\(\(n\) => n \+ 1\); \}\}/);
   assert.match(src, /<OfficialEmbed key=\{tries\}/, 'a new try is a new frame');
 });
 test('rows set to the in-app player, or with no kind, are not Radio screen rows', () => {
@@ -312,6 +315,20 @@ test('a station saved under one quality shows as saved and is not saved twice; t
   assert.match(screen, /if \(stationPlaying && next && next\.key !== current\?\.key\) play\(next\)/);
   assert.match(read('../../app/(tabs)/listen.tsx'), /if \(stationPlaying && next && next\.key !== current\?\.key\) play\(next\)/);
   assert.match(read('../../app/favorites.tsx'), /stationIds\(s\)\.includes\(v\)/, 'Saved names a station saved under any quality');
+});
+
+test('the search box meets a station by name, by place and by what kind it is; a hidden station is never found', () => {
+  const seed = JSON.parse(read('../data/seed/radio.json'));
+  const rows = stationGroups(seed, A, true).flatMap((g) => g.rows);
+  const find = (q) => filterRows(rows, q, TEXT_OF.radio).map((r) => r.id);
+  for (const r of rows) assert.ok(r.about, r.id);
+  const sgpc = rows.filter((r) => /SGPC/.test(r.about));
+  assert.ok(sgpc.length && sgpc.every((r) => find('sgpc').includes(r.id)));
+  // The three stations with Nanak in their names are hidden rows (not live round the clock), so they stay out.
+  const named = seed.filter((r) => /nanak/i.test(r.name));
+  assert.ok(named.length && named.every((r) => r.status === 'hidden'));
+  assert.ok(named.every((r) => !find('nanak').includes(r.id)));
+  assert.equal(filterRows(stationGroups(named.map((r) => ({ ...r, status: 'shown' })), A, false).flatMap((g) => g.rows), 'nanak', TEXT_OF.radio).length, named.length);
 });
 
 // docs/DESIGN-RULES.md: 48 px touch targets. The Kind pills set their size on a line of their own, which the

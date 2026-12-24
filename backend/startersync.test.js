@@ -1,0 +1,92 @@
+// M47 and M44: new starter rows reach a server that already has data, waiting for review; the owner's edits, approvals and
+// deletions stay; a shipped text that named a Guru without respect is corrected only where nobody edited it.
+// Run: node backend/startersync.test.js
+const assert = require('assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { syncStarters, mergeStarters, textHash, CORRECTED } = require('./startersync');
+const review = require('./review');
+
+const SEED = path.join(__dirname, '..', 'src', 'data', 'seed');
+const seed = (l) => JSON.parse(fs.readFileSync(path.join(SEED, `${l}.json`), 'utf8'));
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+const inDir = (fn) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-starter-')); try { fn(d); } finally { fs.rmSync(d, { recursive: true, force: true }); } };
+const read = (d, f) => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'));
+const write = (d, f, v) => fs.writeFileSync(path.join(d, f), JSON.stringify(v));
+
+test('a server with the first 49 terms gets the 10 new ones, waiting for review, once', () => inDir((d) => {
+  const all = seed('sikh_terms');
+  assert.equal(all.length, 59);
+  // The owner approved some, reworded one and added one.
+  const mine = all.slice(0, 49).map((r, i) => (i < 5 ? { ...r, review: 'checked' } : i === 5 ? { ...r, en: 'My own words' } : r)).concat({ id: 'own', term: 'Mine', en: 'x' });
+  write(d, 'sikh_terms.json', mine);
+  const r = syncStarters(d, SEED);
+  assert.deepEqual(r.sikh_terms, { added: 10, fixed: 0 });
+  const now = read(d, 'sikh_terms.json');
+  assert.deepEqual(now.slice(0, 50), mine, 'not one stored row is touched');
+  assert.ok(now.slice(50).every((x) => x.review === 'needs review'));
+  assert.equal(review.gateRows('sikh_terms', now, { feat_sikh_terms: 'on' }, {}).filter((x) => now.slice(50).some((y) => y.id === x.id)).length, 0, 'the public sees none of them yet');
+  assert.ok(fs.existsSync(path.join(d, 'version.json')), 'the app is told to refresh');
+  assert.deepEqual(syncStarters(d, SEED), {}, 'the next start changes nothing');
+  // Deleted by the owner: stays away.
+  write(d, 'sikh_terms.json', now.slice(0, 55));
+  assert.deepEqual(syncStarters(d, SEED), {});
+  assert.equal(read(d, 'sikh_terms.json').length, 55);
+}));
+
+test('a new starter row is waiting for review even when the starter file says checked', () => {
+  const r = mergeStarters([], [{ id: 'a', review: 'checked' }], {});
+  assert.equal(r.rows[0].review, 'needs review');
+});
+
+test('a new server: every row counts as delivered, so a row deleted before the next start stays deleted', () => inDir((d) => {
+  assert.deepEqual(syncStarters(d, SEED), {});
+  assert.ok(!fs.existsSync(path.join(d, 'sakhis.json')), 'the server itself copies the list when it is first read');
+  write(d, 'sakhis.json', seed('sakhis').slice(1));
+  assert.deepEqual(syncStarters(d, SEED), {});
+}));
+
+test('an older server without a record: a missing first sakhi was deleted by the owner; the later ones arrive to be reviewed', () => inDir((d) => {
+  write(d, 'sakhis.json', seed('sakhis').slice(2, 10));
+  assert.deepEqual(syncStarters(d, SEED).sakhis, { added: 8, fixed: 0 });
+  const ids = read(d, 'sakhis.json').map((x) => x.id);
+  assert.ok(!ids.includes('s1') && !ids.includes('s2') && ids.includes('s18'));
+}));
+
+test('M44: the shipped texts that said "Nanak" are corrected where nobody edited them, and only there', () => inDir((d) => {
+  const old = 'As a young man, Nanak was given money by his father to start a profitable trade. On the road he met a group of holy men who had gone without food for days. Nanak spent the entire sum feeding them and returned home. He called it the truest bargain he could make, because feeding the hungry carries a return that no market can offer. This story is the root of the langar tradition.';
+  assert.equal(textHash(old), CORRECTED.sakhis.s1.body, 'the hash is of the text we shipped');
+  const s = seed('sakhis').slice(0, 10);
+  write(d, 'sakhis.json', s.map((x) => (x.id === 's1' ? { ...x, body: old + '\r\n', lesson: 'My lesson' } : x.id === 's2' ? { ...x, body: 'Guru Nanak stayed with Bhai Lalo, in my words.' } : x)));
+  assert.equal(syncStarters(d, SEED).sakhis.fixed, 1);
+  const now = read(d, 'sakhis.json');
+  assert.equal(now[0].body, s[0].body);
+  assert.equal(now[0].lesson, 'My lesson');
+  assert.equal(now[1].body, 'Guru Nanak stayed with Bhai Lalo, in my words.');
+}));
+
+test('M44: no starter sakhi names a Guru without "Guru" and "Ji", in the three languages', () => {
+  for (const s of seed('sakhis')) for (const [k, v] of Object.entries(s)) {
+    if (k === 'sources' || typeof v !== 'string') continue;
+    assert.ok(!/(?<!Guru )\bNanak\b/.test(v) && !/(?<!ਗੁਰੂ )ਨਾਨਕ/.test(v) && !/(?<!गुरु )नानक/.test(v), `${s.id} ${k}: Nanak without Guru`);
+    assert.ok(!/\bGuru (Nanak|Angad|Amar Das|Ram Das|Arjan|Hargobind|Har Rai|Har Krishan|Tegh Bahadur|Gobind Singh)(?! (Dev |Sahib )?Ji)/.test(v), `${s.id} ${k}: a Guru without Ji`);
+    assert.ok(!/ਗੁਰੂ (ਨਾਨਕ|ਅੰਗਦ|ਅਰਜਨ)(?! ਦੇਵ ਜੀ)|ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ(?! ਜੀ)|गुरु (नानक|अंगद|अर्जन)(?! देव जी)|गुरु गोबिंद सिंह(?! जी)/.test(v), `${s.id} ${k}`);
+  }
+  for (const [id, f] of Object.entries(CORRECTED.sakhis)) for (const [k, h] of Object.entries(f)) assert.notEqual(textHash(seed('sakhis').find((x) => x.id === id)[k]), h, `${id} ${k} is corrected in the starter file`);
+});
+
+test('a damaged list is left alone, and the others are still checked', () => inDir((d) => {
+  fs.writeFileSync(path.join(d, 'sakhis.json'), '{"half');
+  write(d, 'sikh_terms.json', seed('sikh_terms').slice(0, 49));
+  const err = console.error; console.error = () => {};
+  try { assert.deepEqual(Object.keys(syncStarters(d, SEED)), ['sikh_terms']); } finally { console.error = err; }
+  assert.equal(fs.readFileSync(path.join(d, 'sakhis.json'), 'utf8'), '{"half');
+}));
+
+test('the server does it before it reads any list', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
+  assert.ok(src.indexOf("require('./startersync').syncStarters(DATA_DIR, SEED_DIR)") > 0 && src.indexOf("require('./startersync')") < src.indexOf('function load(c)'));
+});
+console.log(`${n} starter row tests passed`);

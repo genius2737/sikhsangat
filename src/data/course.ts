@@ -6,7 +6,9 @@
 
 export type Term = { term: string; meaning: string };
 // One screen of a lesson. `big` is shown very large; `say` is what Hear it reads (only when the phone has a Punjabi voice).
-export type Page = { title: string; body: string[]; big?: string; roman?: string; say?: string; terms?: Term[] };
+// Gurbani pages have `recording` instead of `say`: the text whose recording by a person may be played there. No computer
+// voice ever reads it (src/learn/sacred.ts), so with no recording the page says so and there is nothing to press.
+export type Page = { title: string; body: string[]; big?: string; roman?: string; say?: string; recording?: string; terms?: Term[] };
 export type StepKind = 'intro' | 'letters' | 'vowel' | 'sign' | 'joining' | 'words' | 'gurbani' | 'moolmantar';
 export type StepSpec = {
   id: string;
@@ -77,7 +79,7 @@ export const COURSE: StepSpec[] = [
       { title: 'The line on top', big: 'ਘਰ', roman: 'ghar (home)', body: ['Most letters have a line along the top. In a word, these lines join up, so the word looks like it hangs from one line.', 'The word above is two letters, ਘ and ਰ, joined by the top line.'] },
       { title: 'Letters and signs', big: 'ਕ  ਕਾ', roman: 'ka   kaa', body: ['There are 35 main letters. Each one is a sound.', 'Small signs added around a letter change its vowel sound, like the line after ਕ that turns "ka" into "kaa".', 'You will learn the letters first, a few at a time, then the signs one by one.'],
         terms: [{ term: 'letter (akhar, ਅੱਖਰ)', meaning: 'one of the 35 main shapes' }, { term: 'vowel sound', meaning: 'a sound like a, ee, oo or o, that you can hold' }] },
-      { title: 'How this course works', body: ['Every step is short. Read the pages, using Back and Repeat as often as you like.', 'Then a quick check of a few questions. Pass it and the next step opens. If not, read the step again; there is no limit and no hurry.', 'After the check, Play a game uses only what you have learned so far. Letters you find hard come back later for review.', 'Everything is saved on this phone and works without the internet.'] },
+      { title: 'How this course works', body: ['Every step is short. Read the pages, using Back and Repeat as often as you like.', 'Then a quick check of a few questions. Pass it and go on to the next step. If not, read the step again; there is no limit and no hurry. Every step is open, so you can also go straight to the one you want.', 'After the check, Play a game uses only what you have learned so far. Letters you find hard come back later for review.', 'Everything is saved on this phone and works without the internet.'] },
     ],
   },
   {
@@ -154,7 +156,7 @@ export const COURSE: StepSpec[] = [
   {
     id: 'moolmantar', kind: 'moolmantar', title: 'Mool Mantar, word by word', gurmukhi: 'ਮੂਲ ਮੰਤਰ', summary: 'The first lines of the Guru Granth Sahib.',
     pages: [
-      { title: 'The Mool Mantar', big: MOOL_MANTAR_TEXT, body: ['These are the first words of the Guru Granth Sahib. Mool Mantar means "the root teaching".', 'You already know every letter and sign in it except the first one, ੴ, which comes next. Then one word at a time, with what it means.', 'Please ask a Giani or teacher to listen to you read it; that is the best way to learn the right sound.'],
+      { title: 'The Mool Mantar', big: MOOL_MANTAR_TEXT, body: ['These are the first words of the Guru Granth Sahib. Mool Mantar means "the root teaching".', 'The steps before this teach every letter and sign in it except the first one, ੴ, which comes next. Then one word at a time, with what it means.', 'Please ask a Giani or teacher to listen to you read it; that is the best way to learn the right sound.'],
         terms: [{ term: 'Mool Mantar (ਮੂਲ ਮੰਤਰ)', meaning: 'the opening lines of the Guru Granth Sahib' }, { term: 'Guru Granth Sahib', meaning: 'the holy book of the Sikhs, honoured as the living Guru' }, { term: 'Giani', meaning: 'a person learned in Gurbani' }] },
       { title: 'The end mark', big: '॥', body: ['Two standing lines mark the end of a line in Gurbani. It is not said out loud; just pause.'], terms: [{ term: 'double danda (॥)', meaning: 'the mark at the end of a line of Gurbani' }] },
     ],

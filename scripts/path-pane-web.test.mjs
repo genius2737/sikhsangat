@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildSections, searchLines, sectionAt } from '../src/reader/sections.ts';
+import { buildSections, searchLines } from '../src/reader/sections.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
@@ -110,7 +110,7 @@ async function main() {
 
   const suk = await bani(31), sm = buildSections(suk);
   const ash = sm.list.filter((x) => suk[x.title].gurmukhi.includes('ਅਸਟਪਦੀ'));
-  const anand = await bani(10), an = buildSections(anand);
+  const anand = await bani(10), an = buildSections(anand, 10);
 
   // ---- phone, 390 px ----
   {
@@ -123,11 +123,11 @@ async function main() {
     });
     await page.getByRole('button', { name: 'Sections' }).first().click();
     await check('phone: the pane lists every section with its number and first line', async () => {
-      await page.getByText(`Sections · ${sm.list.length}`).waitFor({ timeout: 10000 });
+      await page.getByText('Sections · 24 ashtpadis').waitFor({ timeout: 10000 });
       await page.getByText(suk[ash[0].first].gurmukhi, { exact: true }).first().waitFor({ timeout: 5000 });
       const t = await page.evaluate(() => document.body.innerText);
-      assert(/No\. 24/.test(t) || (await page.getByText('No. 24').count()) >= 0, 'own number');
-      assert(await page.getByRole('button', { name: /Section 1\./ }).first().isVisible(), 'row for section 1');
+      assert(t.includes('Ashtpadi 1'), 'called by its own count');
+      assert(await page.getByRole('button', { name: /^Salok 1\./ }).first().isVisible(), 'row for the first salok');
     });
     await shot(page, 'phone-sukhmani-pane.png');
     await check('phone: first-letters search finds the line and jump lands on its section', async () => {
@@ -136,26 +136,26 @@ async function main() {
       const hits = searchLines(suk, initials);
       assert(hits.includes(ash[6].first), 'logic finds it');
       await page.getByRole('textbox').first().fill(initials);
-      const row = page.getByRole('button', { name: new RegExp(`Section ${sectionAt(sm.list, ash[6].first) + 1}\\.`) }).first();
+      const row = page.getByRole('button', { name: /^Ashtpadi 7\./ }).first();
       await row.waitFor({ timeout: 8000 });
       await row.click();
       await page.waitForTimeout(1200);
       assert(await inView(page, line), 'the found line is on screen after the jump');
     });
-    await check('phone: Join at section N lands on that section and closes the pane', async () => {
+    await check('phone: Join at ashtpadi N lands on that ashtpadi and closes the pane', async () => {
       await page.getByRole('button', { name: 'Sections' }).first().click();
-      await page.getByRole('textbox', { name: 'Join at section' }).fill('20');
+      await page.getByRole('textbox', { name: 'Join at ashtpadi' }).fill('10');
       await page.getByRole('button', { name: 'Go' }).click();
       await page.waitForTimeout(1500);
-      const target = suk[sm.list[19].title].gurmukhi;
-      assert(await inView(page, target), `section 20 heading "${target}" is on screen`);
+      const target = suk[ash[9].first].gurmukhi;
+      assert(await inView(page, target), `ashtpadi 10, "${target}", is on screen`);
       assert((await page.getByText('Sections · ').count()) === 0, 'pane closed');
     });
     await check('phone: the pane opens at the section now on screen, marked', async () => {
       await page.getByRole('button', { name: 'Sections' }).first().click();
       await page.getByRole('button', { name: /On screen now/ }).first().waitFor({ timeout: 8000 });
       const label = await page.getByRole('button', { name: /On screen now/ }).first().getAttribute('aria-label');
-      assert(/Section (19|20|21)\./.test(label), 'marked section is near 20: ' + label);
+      assert(/(Salok 10|Ashtpadi 10|Salok 11)\./.test(label), 'marked section is near ashtpadi 10: ' + label);
       await page.keyboard.press('Escape');
     });
     await check('phone: Continue from here is remembered', async () => {
@@ -170,9 +170,9 @@ async function main() {
     const { page, context } = await open(390, 844, '/bani/10?title=Anand%20Sahib');
     await page.getByText(anand[0].gurmukhi, { exact: true }).first().waitFor({ timeout: 45000 });
     await page.getByRole('button', { name: 'Sections' }).first().click();
-    await check('phone: Anand Sahib lists its BaniDB paragraphs', async () => {
-      await page.getByText(`Sections · ${an.list.length}`).waitFor({ timeout: 10000 });
-      await page.getByText('Paragraphs as BaniDB marks them').waitFor({ timeout: 5000 });
+    await check('phone: Anand Sahib counts its pauris', async () => {
+      await page.getByText('Sections · 40 pauris').waitFor({ timeout: 10000 });
+      assert(an.last === 40, 'forty pauris');
     });
     await shot(page, 'phone-anand-pane.png');
     await context.close();
@@ -182,19 +182,19 @@ async function main() {
     const { page, context } = await open(1280, 900, '/bani/31?title=Sukhmani%20Sahib');
     await page.getByText(suk[sm.list[0].first].gurmukhi, { exact: true }).first().waitFor({ timeout: 45000 });
     await check('desktop: the pane is a fixed column beside the text', async () => {
-      await page.getByText(`Sections · ${sm.list.length}`).waitFor({ timeout: 10000 });
-      const box = await page.getByText(`Sections · ${sm.list.length}`).boundingBox();
+      await page.getByText('Sections · 24 ashtpadis').waitFor({ timeout: 10000 });
+      const box = await page.getByText('Sections · 24 ashtpadis').boundingBox();
       assert(box.x < 380, 'column on the left');
     });
     await shot(page, 'desktop-sukhmani-pane.png');
     await check('desktop: a tap on a section jumps the text beside the column', async () => {
-      await page.getByRole('button', { name: /^Section 12\./ }).first().click();
+      await page.getByRole('button', { name: /^Ashtpadi 6\./ }).first().click();
       await page.waitForTimeout(1500);
-      assert(await inView(page, suk[sm.list[11].title].gurmukhi, 380), 'section 12 on screen in the text');
+      assert(await inView(page, suk[ash[5].first].gurmukhi, 380), 'ashtpadi 6 on screen in the text');
     });
     await context.close();
     const b = await open(1280, 900, '/bani/10?title=Anand%20Sahib');
-    await b.page.getByText(`Sections · ${an.list.length}`).waitFor({ timeout: 60000 });
+    await b.page.getByText('Sections · 40 pauris').waitFor({ timeout: 60000 });
     await shot(b.page, 'desktop-anand-pane.png');
     await b.context.close();
   }

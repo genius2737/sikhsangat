@@ -1,15 +1,16 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, MIN_TOUCH, fonts, radius, space, type, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import { closeFavSheet, getSheetItem, openFavSheet, subscribeSheet, type SheetItem } from './sheet';
 import { addToFavourites as addFav, createFolder, foldersOf, keepTypedFolder, removeFromFavourites } from './logic';
-import { HI, PA, S } from './strings';
+import { useFavWords, type FavWords } from './useFavWords';
 
-const nameError = (e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
+const nameError = (S: FavWords, e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
 
 export const useFavFolders = () => useContent().on('fav_folders');
 
@@ -23,6 +24,7 @@ export function useSaveItem() {
 // The heart on any item (only with the switch on). One shared button: shabads, tracks, news, lessons, radio, videos...
 export function FavButton({ item, size = 48 }: { item: SheetItem; size?: number }) {
   const t = useTheme();
+  const S = useFavWords();
   const { isFav } = useApp();
   const folders = useFavFolders();
   if (!folders) return null;
@@ -44,6 +46,8 @@ export function FavSheetHost() {
 
 function Sheet({ item }: { item: SheetItem }) {
   const t = useTheme();
+  const S = useFavWords();
+  const lines = useLines();
   const { state, addToFavourites, updateFav } = useApp();
   const [name, setName] = useState('');
   const [err, setErr] = useState('');
@@ -55,7 +59,7 @@ function Sheet({ item }: { item: SheetItem }) {
   const toggle = (id: string) => addToFavourites(item, inIds.includes(id) ? inIds.filter((x) => x !== id) : [...inIds, id]);
   const make = () => {
     const r = createFolder(slice, name);
-    if (r.error) { setErr(nameError(r.error)); return; }
+    if (r.error) { setErr(nameError(S, r.error)); return; }
     // The new folder gets the item straight away, in the same change, so both use the same folder id.
     updateFav((s) => { const c = createFolder(s, name); return c.error ? s : addFav(c.slice, item, [...foldersOf(c.slice, item.key), c.id]); });
     setName(''); setErr('');
@@ -65,7 +69,7 @@ function Sheet({ item }: { item: SheetItem }) {
   const finish = () => {
     if (name.trim()) {
       const r = keepTypedFolder(slice, item, name);
-      if (r.error) { setErr(nameError(r.error)); return; }
+      if (r.error) { setErr(nameError(S, r.error)); return; }
       updateFav((s) => keepTypedFolder(s, item, name).slice);
     }
     closeFavSheet();
@@ -75,9 +79,9 @@ function Sheet({ item }: { item: SheetItem }) {
       <KeyboardArea>
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
           <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{S.pick}</Text>
-            {item.title ? <Text style={[typo('small', item.title), { color: t.sub, marginTop: 2 }]} numberOfLines={2}>{item.title}</Text> : null}
-            <Text style={[type.small, { color: t.sub, marginBottom: space.sm }]}>{S.pickHelp}</Text>
+            <Text accessibilityRole="header" style={[typo('title', S.pick), { color: t.ink }]}>{S.pick}</Text>
+            {item.title ? <Text style={[typo('small', item.title), { color: t.sub, marginTop: 2 }]} numberOfLines={lines(2)}>{item.title}</Text> : null}
+            <Text style={[typo('small', S.pickHelp), { color: t.sub, marginBottom: space.sm }]}>{S.pickHelp}</Text>
             <ScrollView keyboardShouldPersistTaps="handled">
               {/* No folder: saved all the same, in none of the folders. */}
               {(() => {
@@ -86,7 +90,7 @@ function Sheet({ item }: { item: SheetItem }) {
                   <Pressable onPress={() => addToFavourites(item, [])} accessibilityRole="checkbox" accessibilityLabel={S.notInFolder} accessibilityState={{ checked: none }} aria-checked={none}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
                     <Icon name={none ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
-                    <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{S.notInFolder}</Text>
+                    <Text style={[typo('bodyStrong', S.notInFolder), { color: t.ink, flex: 1 }]}>{S.notInFolder}</Text>
                   </Pressable>
                 );
               })()}
@@ -96,17 +100,17 @@ function Sheet({ item }: { item: SheetItem }) {
                   <Pressable key={f.id} onPress={() => toggle(f.id)} accessibilityRole="checkbox" accessibilityLabel={f.name} accessibilityState={{ checked: has }} aria-checked={has}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
                     <Icon name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
-                    <Text style={[typo('bodyStrong', f.name), { color: t.ink, flex: 1 }]} numberOfLines={1}>{f.name}</Text>
-                    <Text style={[type.small, { color: t.sub }]}>{S.items(f.keys.length)}</Text>
+                    <Text style={[typo('bodyStrong', f.name), { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{f.name}</Text>
+                    <Text style={[typo('small', S.items(f.keys.length)), { color: t.sub }]}>{S.items(f.keys.length)}</Text>
                   </Pressable>
                 );
               })}
               <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', marginTop: space.lg }}>
-                <TextBox value={name} onChangeText={(v: string) => { setName(v); setErr(''); }} onSubmitEditing={make} placeholder={S.newFolderHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={`${S.newFolder} / ${PA.newFolder} / ${HI.newFolder}`}
+                <TextBox value={name} onChangeText={(v: string) => { setName(v); setErr(''); }} onSubmitEditing={make} placeholder={S.newFolderHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newFolder}
                   style={{ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
                 <Button title={S.create} icon="add" onPress={make} />
               </View>
-              {err ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: space.xs }]}>{err}</Text> : null}
+              {err ? <Text accessibilityLiveRegion="polite" style={[typo('small', err), { color: t.danger, marginTop: space.xs }]}>{err}</Text> : null}
             </ScrollView>
             <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
               {saved ? <Button title={S.remove} tone="ghost" onPress={() => { updateFav((s) => removeFromFavourites(s, item.key)); closeFavSheet(); }} style={{ flex: 1 }} /> : null}

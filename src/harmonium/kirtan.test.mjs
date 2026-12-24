@@ -113,7 +113,7 @@ test('the switch: on by default in the app and the server since 19 Dec 2026 (own
   assert.match(read('backend/adminpreview.js'), /flag: 'feat_harmonium_course_v2'/);
   const hooks = read('src/harmonium/hooks.ts');
   assert.match(hooks, /on\('harmonium_course_v2'\)/);
-  const stepUi = read('app/harmonium/step.tsx');
+  const stepUi = read('src/harmonium/pages/step.tsx');
   assert.match(stepUi, /more && !reader && phase === 'try' \? holdFor/, 'holds are checked only with the switch on');
   assert.match(stepUi, /isScreenReaderEnabled/, 'a screen reader press is not held, so holds are not checked then');
   assert.match(stepUi, /nt\.i > before\.i && !reader/, 'evenness is not judged with a screen reader');

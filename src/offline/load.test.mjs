@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  CONTENT_REFRESH_MS, CONTENT_RETRY_MS, dueForRefresh, failureOf, fetchJsonWithin, networkOrSaved, newestOnly, retryDelay,
+  CONTENT_REFRESH_MS, CONTENT_RETRY_MS, dueForRefresh, failureOf, fetchJsonWithin, freeToSave, networkOrSaved, newestOnly, oncePerRun, retryDelay, savedOrNetwork,
 } from './load.ts';
 
 let n = 0;
@@ -96,6 +96,41 @@ await test('a slow network that fails after the grace leaves no unhandled reject
   assert.equal(unhandled, 0);
 });
 
+await test('H4: a saved bani opens at once, and is refreshed quietly behind it', async () => {
+  let asked = 0;
+  const slow = async () => { asked++; await sleep(200); return 'fresh'; };
+  const t0 = Date.now();
+  const r = await savedOrNetwork(slow, async () => 'saved', { refreshAfterMs: 0 });
+  assert.deepEqual(r, { value: 'saved', fromSaved: true });
+  assert.ok(Date.now() - t0 < 100, 'no wait for the network');
+  await sleep(20);
+  assert.equal(asked, 1, 'the network is asked behind it');
+  assert.deepEqual(await savedOrNetwork(slow, async () => null, { refreshAfterMs: 0 }), { value: 'fresh', fromSaved: false }, 'nothing saved: the network');
+  await assert.rejects(savedOrNetwork(async () => { throw new Error('down'); }, async () => null), /down/);
+  await savedOrNetwork(async () => { throw new Error('down'); }, async () => 'saved', { refreshAfterMs: 0 }); // a failed refresh is no error
+  await savedOrNetwork(async () => { asked = 99; }, async () => 'saved', { refreshAfterMs: null });
+  await sleep(20);
+  assert.notEqual(asked, 99, 'no refresh when told not to');
+  const once = oncePerRun();
+  assert.equal(typeof once('bani:2:s'), 'number');
+  assert.equal(once('bani:2:s'), null, 'one download each time the app runs');
+});
+
+await test('H4: the Nitnem banis are saved ahead on Wi-Fi only', () => {
+  assert.equal(freeToSave({ connected: true, type: 'WIFI' }), true);
+  assert.equal(freeToSave({ connected: true, type: 'CELLULAR' }), false);
+  assert.equal(freeToSave({ connected: false, type: 'WIFI' }), false);
+  assert.equal(freeToSave({ connected: true, type: 'UNKNOWN' }), false);
+  assert.equal(freeToSave({ connected: true, web: { type: 'wifi' } }), true);
+  assert.equal(freeToSave({ connected: true, web: { type: 'cellular', effectiveType: '4g' } }), false);
+  assert.equal(freeToSave({ connected: true, web: { effectiveType: '4g' } }), true);
+  assert.equal(freeToSave({ connected: true, web: { effectiveType: '4g', saveData: true } }), false);
+  assert.equal(freeToSave({ connected: true, web: { effectiveType: '3g' } }), false);
+  assert.equal(freeToSave({ connected: true, web: null }), false, 'the browser does not say');
+  assert.match(read('./SaveNitnem.tsx'), /freeToSave\(/);
+  assert.match(read('../../app/_layout.tsx'), /<SaveNitnem \/>/);
+});
+
 await test('offline is no connection or a time out; anything else is a failure', () => {
   assert.equal(failureOf(new TypeError('Network request failed')), 'offline');
   assert.equal(failureOf(Object.assign(new Error('x'), { name: 'AbortError' })), 'offline');
@@ -134,9 +169,10 @@ await test('the content provider uses one time limit, newest-only answers and th
   assert.match(src, /setInterval\(refresh, CONTENT_REFRESH_MS\)/);
   assert.doesNotMatch(src, /clearTimeout\(timer\);\s*\n\s*if \(!r\.ok\)/, 'the limit is not cleared before the body is read');
 });
-await test('BaniDB banis, the Hukamnama and the Granths copies show the saved copy when the network is slow', () => {
-  assert.equal((read('../api/banidb.ts').match(/networkOrSaved\(/g) || []).length, 2);
-  assert.equal((read('../sources/api.ts').match(/networkOrSaved\(/g) || []).length, 1);
+await test('BaniDB banis and the Granths copies open from the phone at once; the Hukamnama, new each day, asks first', () => {
+  assert.equal((read('../api/banidb.ts').match(/networkOrSaved\(/g) || []).length, 1);
+  assert.equal((read('../api/banidb.ts').match(/savedOrNetwork\(/g) || []).length, 1);
+  assert.equal((read('../sources/api.ts').match(/savedOrNetwork\(/g) || []).length, 1);
 });
 await test('the official links search uses the row budget', () => {
   assert.match(read('../officiallinks/OfficialLinks.tsx'), /plan\(groups, open, !!q\.trim\(\)\)/);
@@ -157,8 +193,8 @@ await test('Learn Harmonium shabads offer Try again when they cannot be reached'
   const hook = read('../harmonium/useShabads.ts');
   assert.match(hook, /\[on, attempt\]/);
   assert.match(hook, /if \(shared\?\.ask === ask\) shared = null/);
-  assert.match(read('../../app/harmonium/shabads.tsx'), /onAction=\{state === 'offline' \? retry : undefined\}/);
-  const home = read('../../app/harmonium/index.tsx');
+  assert.match(read('../../src/harmonium/pages/shabads.tsx'), /onAction=\{state === 'offline' \? retry : undefined\}/);
+  const home = read('../../src/harmonium/pages/index.tsx');
   assert.match(home, /shabads\.state === 'offline' \? <Button title=(?:"Try again"|\{chromeT\('Try again'\)\})[^>]*onPress=\{shabads\.retry\}/);
   assert.doesNotMatch(home, /try again when you are online/i);
 });

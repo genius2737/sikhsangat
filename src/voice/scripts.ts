@@ -342,6 +342,7 @@ export const LINES = {
     low: 'नीचे वाला', high: 'ऊपर वाला',
     nextPage: 'अगले पेज के लिए "नेक्स्ट" दबाइए।',
     lastPage: 'तैयार हों तो "क्विक चेक" शुरू कीजिए।',
+    lastRead: 'पढ़ लिया हो तो नीचे वाला बटन दबाइए। यहाँ कोई चेक नहीं है।',
   },
   en: {
     learnNext: 'When you are ready, press Now you try.',
@@ -357,6 +358,7 @@ export const LINES = {
     low: 'low', high: 'high',
     nextPage: 'Press Next for the next page.',
     lastPage: 'When you are ready, start the quick check.',
+    lastRead: 'When you have read along, press the button below. There is no check here.',
   },
 };
 
@@ -391,7 +393,7 @@ export const PUNJABI_HI: Record<string, string[][]> = {
     ['गुरमुखी बाएँ से दाएँ पढ़ी जाती है, हिंदी और अंग्रेज़ी की तरह।', 'इसमें बड़े अक्षर, यानी कैपिटल, नहीं होते। हर अक्षर का एक ही आकार है।'],
     ['ज़्यादातर अक्षरों के ऊपर एक लाइन होती है। शब्द में ये लाइनें जुड़ जाती हैं, जैसे हिंदी में।', 'ऊपर लिखा शब्द दो अक्षरों से बना है, जो ऊपर की लाइन से जुड़े हैं। इसका मतलब है घर।'],
     ['गुरमुखी में पैंतीस मुख्य अक्षर हैं। हर अक्षर एक आवाज़ है।', 'अक्षर के आसपास लगे छोटे निशान उसकी स्वर की आवाज़ बदलते हैं, जैसे हिंदी में मात्रा।', 'पहले आप अक्षर सीखेंगे, थोड़े-थोड़े करके, फिर मात्राएँ, एक-एक करके।'],
-    ['हर स्टेप छोटा है। पेज पढ़िए, और बैक और रिपीट जितनी बार चाहें दबाइए।', 'फिर कुछ सवालों का छोटा सा चेक। पास हुए तो अगला स्टेप खुल जाएगा। नहीं तो स्टेप दोबारा पढ़िए; कोई सीमा नहीं, कोई जल्दी नहीं।', 'चेक के बाद, गेम सिर्फ़ वही इस्तेमाल करते हैं जो आपने अब तक सीखा है। जो अक्षर मुश्किल लगें, वे बाद में दोहराने के लिए वापस आते हैं।', 'सब कुछ इसी फ़ोन पर सेव होता है और बिना इंटरनेट के चलता है।'],
+    ['हर स्टेप छोटा है। पेज पढ़िए, और बैक और रिपीट जितनी बार चाहें दबाइए।', 'फिर कुछ सवालों का छोटा सा चेक। पास हुए तो अगले स्टेप पर जाइए। नहीं तो स्टेप दोबारा पढ़िए; कोई सीमा नहीं, कोई जल्दी नहीं। हर स्टेप खुला है, तो आप सीधे अपनी पसंद के स्टेप पर भी जा सकते हैं।', 'चेक के बाद, गेम सिर्फ़ वही इस्तेमाल करते हैं जो आपने अब तक सीखा है। जो अक्षर मुश्किल लगें, वे बाद में दोहराने के लिए वापस आते हैं।', 'सब कुछ इसी फ़ोन पर सेव होता है और बिना इंटरनेट के चलता है।'],
   ],
   carriers: [
     ['पैंतीस अक्षर इन तीन से शुरू होते हैं। इनके नाम हैं ऊड़ा, ऐड़ा और ईड़ी।', 'ये ख़ास हैं: ये स्वर की आवाज़ उठाते हैं। जब कोई शब्द अ या ई जैसी आवाज़ से शुरू होता है, तो वह इन्हीं में से किसी एक से शुरू होता है।', 'ऐड़ा अकेले छोटा अ बोलता है। ऊड़ा और ईड़ी लगभग हमेशा किसी मात्रा के साथ लिखे जाते हैं, जो आप बाद में सीखेंगे।'],
@@ -425,7 +427,7 @@ export const PUNJABI_HI: Record<string, string[][]> = {
   words: [['आप वे सारे अक्षर और मात्राएँ जानते हैं, जो चाहिए। अब आते हैं रोज़ के शब्द: परिवार, खाना, घर।', 'हर शब्द टुकड़ों में पढ़िए, फिर उसका मतलब देखिए।']],
   gurbani: [['अब कुछ शब्द, जो आपको गुरबाणी में और गुरुद्वारे में मिलेंगे।', 'गुरबाणी आदर से पढ़ी जाती है। बहुत से लोग सिर ढककर और शांत बैठकर पढ़ते हैं।', SACRED_HI]],
   moolmantar: [
-    ['अब गुरबाणी की पहली लाइनें।', 'आप इनका हर अक्षर और मात्रा जानते हैं, सिवाय पहले निशान के, जो आगे आता है। फिर एक-एक शब्द, उसके मतलब के साथ।', SACRED_HI, 'किसी ज्ञानी जी या टीचर से कहिए कि वे आपको पढ़ते हुए सुनें; सही आवाज़ सीखने का यही सबसे अच्छा तरीक़ा है।'],
+    ['अब गुरबाणी की पहली लाइनें।', 'इनका हर अक्षर और मात्रा पिछले स्टेप्स में सिखाई गई है, सिवाय पहले निशान के, जो आगे आता है। फिर एक-एक शब्द, उसके मतलब के साथ।', SACRED_HI, 'किसी ज्ञानी जी या टीचर से कहिए कि वे आपको पढ़ते हुए सुनें; सही आवाज़ सीखने का यही सबसे अच्छा तरीक़ा है।'],
     ['दो खड़ी लाइनें गुरबाणी में लाइन का अंत दिखाती हैं। इन्हें बोला नहीं जाता; बस रुकिए।'],
   ],
 };
@@ -434,7 +436,7 @@ const SACRED_EN = 'These are sacred words, so this voice does not read them. Ple
 export const PUNJABI_EN_FIXED: Record<string, string[][]> = {
   gurbani: [['Now some words you will meet in Gurbani and at the Gurdwara.', 'Gurbani is read with respect. Many people cover their head and sit calmly when they read it.', SACRED_EN]],
   moolmantar: [
-    ['Now the first lines of Gurbani.', 'You already know every letter and sign in them except the first one, which comes next. Then one word at a time, with what it means.', SACRED_EN, 'Please ask a Giani or teacher to listen to you read; that is the best way to learn the right sound.'],
+    ['Now the first lines of Gurbani.', 'The steps before this teach every letter and sign in them except the first one, which comes next. Then one word at a time, with what it means.', SACRED_EN, 'Please ask a Giani or teacher to listen to you read; that is the best way to learn the right sound.'],
     ['Two standing lines mark the end of a line in Gurbani. It is not said out loud; just pause.'],
   ],
 };

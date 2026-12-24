@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, column, GURMUKHI_LINE, MIN_TOUCH, Pill, radius, Row, Screen, SwitchRow, type, typo, useTheme } from '@/ui';
+import { Button, column, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, radius, Row, Screen, SwitchRow, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti, OnboardListen, OnboardRead, OnboardSangat, OnboardWelcome, SangatKirtan, SimranSky } from '@/art';
 import { useApp } from '@/store';
 import { ReminderStep } from '@/onboarding/ReminderStep';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
+import { EasySwitch } from '@/easy/EasySwitch';
 import { useOnboarding } from '@/onboarding/store';
 import { LANGS, LANG_NAMES, STEPS, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
 import { joinClosingMarks } from '@/reader/closing';
@@ -54,6 +55,8 @@ function Size() {
         <Button title={t('size_smaller')} tone="ghost" icon="remove" disabled={f <= MIN_FONT} onPress={() => setSetting('fontSize', stepFont(f, -1, MIN_FONT, MAX_FONT, FONT_STEP))} />
         <Button title={t('size_larger')} tone="ghost" icon="add" disabled={f >= MAX_FONT} onPress={() => setSetting('fontSize', stepFont(f, 1, MIN_FONT, MAX_FONT, FONT_STEP))} />
       </Row>
+      {/* Easy mode is offered here, off until switched on (C1). */}
+      <ListGroup><EasySwitch /></ListGroup>
     </View>
   );
 }

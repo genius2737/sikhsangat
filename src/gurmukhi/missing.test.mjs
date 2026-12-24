@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { buildLookup, pickSource, sourceLabel } from './sound.ts';
 
 const require = createRequire(import.meta.url);
+import { isGurbani } from '../learn/sacred.ts';
 const ITEMS = require('../../backend/gurmukhi-sound-items.json');
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const EMPTY = new Map();
@@ -24,10 +25,10 @@ test('no Gurmukhi recording ships inside the app: every sound comes from the das
   for (const i of ITEMS) assert.equal(pickSource(i.text, EMPTY, '', false, false).kind, 'none', `${i.key}: silent with no recording and no voice`);
 });
 
-test('with only a Hindi voice, the missing ones are exactly the tonal sounds Hindi says another way', () => {
+test('with only a Hindi voice, the missing ones are exactly the tonal sounds Hindi says another way, and Gurbani', () => {
   const TONAL = /[ਘਝਢਧਭ]|੍ਹ|ੴ/;
   assert.ok(silentWithHindi.length > 0);
-  for (const i of ITEMS) assert.equal(silentWithHindi.includes(i), TONAL.test(i.text.normalize('NFC')), i.key);
+  for (const i of ITEMS) assert.equal(silentWithHindi.includes(i), TONAL.test(i.text.normalize('NFC')) || isGurbani(i.text), i.key);
 });
 
 test('a recording, once approved, fills the gap for that item only', () => {
@@ -57,11 +58,11 @@ test('screens: a missing sound shows words, never a button', () => {
   assert.match(parts, /const speakable = sound\.source\(c\.text\)\.kind !== 'none'/);
   assert.match(parts, /return speakable \? \(\s*<Pressable[\s\S]*?\) : \(\s*<View key=\{c\.text\}/);
   // Record the letters: Hear it now only with a sound, and it names a Hindi voice as one.
-  const record = read('../../app/learn/record.tsx');
-  assert.match(record, /sound\.enabled && src\.kind !== 'none' \? \(\s*<Button title=\{`Hear it now/);
+  const record = read('../../src/learn/pages/record.tsx');
+  assert.match(record, /sound\.enabled && src\.kind !== 'none' \? \(\s*<Button title=\{ct\('Hear it now/);
   assert.match(record, /src\.kind === 'hindi' \? 'Hindi computer voice'/);
   // The listening quiz only starts with at least four letters that can be heard.
-  assert.match(read('../../app/learn/letters.tsx'), /soundPool\(sound\)\.length >= 4 \? <Practice/);
+  assert.match(read('../../src/learn/pages/letters.tsx'), /soundPool\(sound\)\.length >= 4 \? <Practice/);
   assert.match(read('./Practice.tsx'), /LETTERS\.filter\(\(l\) => sound\.source\(l\.glyph\)\.kind !== 'none'\)/);
 });
 

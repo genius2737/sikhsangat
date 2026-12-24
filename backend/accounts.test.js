@@ -235,6 +235,22 @@ const one = start(), two = start({ ACCOUNT_SESSION_MS: String(SHORT_MS) });
   r = await k('GET', '/api/account/me', null, tok2); ok(r.s === 401, 'delete: its token no longer works');
   r = await k('GET', '/api/admin/accounts', null, t2); ok(r.j.accounts === 0, 'delete: admin count goes down');
 
+  // A stranger's wrong passwords for somebody's name lock out the stranger, never the person (each has an address).
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-acc-lock-')); tmp.push(dir);
+    const api = require('./accounts').routes({ dataDir: dir, config: () => ({ feat_accounts: 'on' }), clientIp: (q) => q.ip, body: async (q) => q.b, send: (res, s, j) => { res.s = s; res.j = j; } });
+    const from = async (ip, what, b) => { const res = {}; await api.publicRoute({ method: 'POST', ip, b, headers: {} }, res, ['api', 'account', what]); return res; };
+    const person = { username: 'simran', password: PW };
+    const made = await from('home', 'signup', person); ok(made.s === 201, 'lock test: account made at home');
+    let last; for (let i = 0; i < 6; i++) last = await from('stranger', 'signin', { username: 'simran', password: 'guess ' + i });
+    ok(last.s === 429, 'a stranger who guesses waits after 5 tries');
+    ok((await from('home', 'signin', person)).s === 200 && (await from('office', 'signin', person)).s === 200, 'the person still signs in, at home and at a new place');
+    for (let a = 0; a < 11; a++) for (let i = 0; i < 5; i++) await from('net' + a, 'signin', { username: 'simran', password: 'guess ' + i });
+    ok((await from('net99', 'signin', { username: 'simran', password: 'one more' })).s === 429, 'guesses spread over many addresses stop at 50');
+    ok((await from('home', 'signin', person)).s === 200, 'and the person still gets in from a usual place');
+    ok((await from('net99', 'recover', { username: 'simran', code: made.j.recoveryCode, password: PW2 })).s === 200, 'and with the recovery code from anywhere');
+  }
+
   ok(![one.logs, two.logs].some((l) => l.includes(PW) || l.includes(PW2) || l.includes(code)), 'passwords and codes are never logged');
   for (const s of [one, two]) s.srv.kill();
   for (const d of tmp) fs.rmSync(d, { recursive: true, force: true });

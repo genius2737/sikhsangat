@@ -7,11 +7,13 @@
 //   node scripts/gurmukhi-sound-items.mjs --csv <file>   also write the "still to record" CSV (every item without an approved recording)
 //
 // Keys are plain ASCII so they are safe in a web address: l01..l35 letters, n1..n6 dotted letters, v1..v9 vowel signs,
-// c<letter>-<vowel> barakhadi cells (e.g. c04-2 is the 4th letter with the 2nd sign), w_<10 hex> words (hash of the NFC text).
+// c<letter>-<vowel> barakhadi cells (e.g. c04-2 is the 4th letter with the 2nd sign), w_<10 hex> words and
+// g_<10 hex> Gurbani words and the Mool Mantar (hash of the NFC text).
 // The Gurmukhi text is copied from the app's own data and never changed here.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { LETTERS, NUKTA_LETTERS, VOWELS } from '../src/data/gurmukhi.ts';
+import { GURBANI_WORDS, MOOL_MANTAR, MOOL_MANTAR_TEXT } from '../src/data/course.ts';
 
 const here = (p) => new URL(p, import.meta.url);
 const pad = (n) => String(n).padStart(2, '0');
@@ -40,6 +42,17 @@ export function buildItems() {
   for (const v of VOWELS) word(v.example.word, v.example.roman, v.example.meaning);
   const rows = JSON.parse(readFileSync(here('../src/data/seed/learn_words.json'), 'utf8'));
   for (const r of rows) word(r.gurmukhi, r.roman, r.english);
+  // Gurbani: the words of the two Gurbani steps and the whole Mool Mantar. No computer voice ever reads these (src/learn/sacred.ts),
+  // so a respected reader's recording is the only sound they can have. A word already listed above keeps its one place.
+  const gurbani = (text, roman, english) => {
+    const t = nfc(text);
+    if (seen.has(t)) return;
+    seen.add(t);
+    add({ key: 'g_' + createHash('sha1').update(t).digest('hex').slice(0, 10), kind: 'gurbani', text, name: '', roman, english });
+  };
+  for (const g of GURBANI_WORDS) gurbani(g.gurmukhi, g.roman, g.english);
+  for (const m of MOOL_MANTAR) gurbani(m.gurmukhi, m.roman, m.meaning);
+  gurbani(MOOL_MANTAR_TEXT, MOOL_MANTAR.map((m) => m.roman).join(' '), 'The Mool Mantar, read slowly from start to end');
   return items;
 }
 

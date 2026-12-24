@@ -204,7 +204,7 @@ try {
   await check('desktop width, dark: the screens hold together', async () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await go('/seva'); await see('Your points'); await noSideways('seva 1280'); await shot(page, 'app-1280-seva');
-    await go('/settings'); await page.getByRole('switch', { name: /dark/i }).first().click(); await page.waitForTimeout(600);
+    await go('/settings?page=display'); await page.getByRole('switch', { name: /dark/i }).first().click(); await page.waitForTimeout(600);
     await go('/seva'); await see('Your points'); await shot(page, 'app-1280-seva-dark');
     await go('/seva/board'); await see('Chardi Kala'); await shot(page, 'app-1280-board-dark');
     await page.setViewportSize({ width: 390, height: 844 });

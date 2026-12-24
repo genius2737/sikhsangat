@@ -8,7 +8,8 @@ import { Icon, type IconName } from '@/art/Icon';
 import { NitnemDawn, NitnemDusk, NitnemNight, NitnemNoon } from '@/art/headers';
 import { ARDAS, NITNEM as SEVEN } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
-import { fraction } from '@/reader/position';
+import { fraction, localDay } from '@/reader/position';
+import { TIMES, ardasMark, nitnemGroups, startBani, type NitnemTime } from '@/nitnem/now';
 import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ScrollRow } from '@/ScrollRow';
@@ -19,7 +20,7 @@ import { FeatureGate } from '@/page/WayOn';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
-const TIMES = ['Morning', 'Evening', 'Night'] as const;
+type Time = NitnemTime;
 const WHEN_ICON: Record<string, IconName> = { Morning: 'sunny', Evening: 'diya', Night: 'moon' };
 const SKY = { Morning: NitnemDawn, Evening: NitnemDusk, Night: NitnemNight };
 // "All" shows the sky of the hour it is now.
@@ -42,11 +43,16 @@ function Nitnem() {
   const { on } = useContent();
   // Ardas closes the day, after the Night banis (feat_nitnem_ardas, on). It opens exactly as it does from Gutkas and
   // Pothi Sahib: BaniDB bani 24 in the Granths and Banis reader, so its place and "Read today" are shared with that list.
+  // It is shown at the end of every part of the day, as it is done after each (src/nitnem/now.ts nitnemGroups).
   const NITNEM: ReadonlyArray<(typeof SEVEN)[number] | typeof ARDAS> = on('nitnem_ardas') ? [...SEVEN, ARDAS] : SEVEN;
   const keyOf = (b: (typeof NITNEM)[number]) => baniKey(b.id);
   const doneCount = NITNEM.filter((b) => readToday(rs, keyOf(b))).length;
-  const shown = NITNEM.filter((b) => filter === 'All' || b.when === filter);
+  const groups = nitnemGroups(SEVEN, on('nitnem_ardas') ? ARDAS : null);
+  const isRead = (b: (typeof NITNEM)[number], when: Time) => readToday(rs, b.id === ARDAS.id ? ardasMark(when) : keyOf(b));
+  const count = filter === 'All' ? doneCount : groups[filter].filter((b) => isRead(b, filter)).length;
   const openBani = (b: (typeof NITNEM)[number]) => (isNitnem(b.id) ? router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } }) : openListedBani(b.id));
+  // Which version these are, as the source marks it (src/api/banidb.ts asks BaniDB for length s, its SGPC version).
+  const lengthNote = ct('These banis are the SGPC length, as marked by BaniDB.');
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
   return (
     // A grid of tiles takes the wider tile column on a wide screen; the polished list of rows keeps the reading column.
@@ -55,9 +61,9 @@ function Nitnem() {
         <NitnemHero
           // The screen's own heading already says Nitnem, so the card names the day or the part of it.
           title={ct(filter === 'All' ? 'Today' : `${filter} Nitnem`)}
-          count={shown.filter((b) => readToday(rs, keyOf(b))).length}
-          total={shown.length}
-          onStart={() => { const next = shown.find((b) => !readToday(rs, keyOf(b))) ?? shown[0]; if (next) openBani(next); }}
+          count={count}
+          total={filter === 'All' ? NITNEM.length : groups[filter].length}
+          onStart={() => { const next = startBani(groups, isRead, new Date().getHours(), filter === 'All' ? null : filter); if (next) openBani(next); }}
         />
       ) : <Sky style={{ maxWidth: 440, alignSelf: 'center', marginBottom: 12 }} />}
       <ScrollRow style={polish ? { marginTop: 16 } : undefined} contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
@@ -68,19 +74,19 @@ function Nitnem() {
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
           <SectionTitle title={ct(when)} mark={WHEN_ICON[when]} />
-          {polish ? NITNEM.filter((b) => b.when === when).map((b, k) => {
+          {polish ? groups[when].map((b, k) => {
             const key = keyOf(b);
             const pos = rs.pos[key];
-            const pct = pos && !pos.done ? fraction(pos) : 0;
-            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : b.title} when={ct(b.when)} progress={pct}
-              status={readToday(rs, key) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b)} />;
+            const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
+            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : b.title} when={ct(when)} progress={isRead(b, when) ? 0 : pct} done={isRead(b, when)}
+              status={isRead(b, when) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b)} />;
           }) : <ArchGrid>
-            {NITNEM.filter((b) => b.when === when).map((b) => {
+            {groups[when].map((b) => {
               const key = keyOf(b);
-              const done = readToday(rs, key);
+              const done = isRead(b, when);
               const pos = rs.pos[key];
               // Progress only for a reading in progress: a finished one starts again from the top.
-              const pct = pos && !pos.done ? fraction(pos) : 0;
+              const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
               const status = done ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : '';
               const name = pa && b.gurmukhi ? b.gurmukhi : b.title;
               return (
@@ -88,7 +94,7 @@ function Nitnem() {
                   key={b.id}
                   gurmukhi={b.gurmukhi || undefined}
                   label={pa && b.gurmukhi ? '' : b.title}
-                  accessibilityLabel={`${name}, ${ct(b.when)}${status ? ', ' + status : ''}`}
+                  accessibilityLabel={`${name}, ${ct(when)}${status ? ', ' + status : ''}`}
                   onPress={() => openBani(b)}
                   footer={done ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} {...decorative(a11y)}>
@@ -102,6 +108,7 @@ function Nitnem() {
           </ArchGrid>}
         </View>
       ))}
+      <Text style={[typo('small', lengthNote), { color: t.sub, marginTop: 20, textAlign: 'center' }]}>{lengthNote}</Text>
       <AddedNitnem />
       <FeedbackLink screen="nitnem" />
     </Screen>

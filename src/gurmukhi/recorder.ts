@@ -1,13 +1,17 @@
 // Record the letters (feat_gurmukhi_record): the list a recorder works through, cleaned, and what comes next.
 // Pure functions only, tested by src/gurmukhi/recorder.test.mjs.
 
-export type RecordKind = 'letter' | 'vowel' | 'cell' | 'word';
+export type RecordKind = 'letter' | 'vowel' | 'cell' | 'word' | 'gurbani';
 export type RecordStatus = 'none' | 'pending' | 'approved';
 export type RecordItem = { key: string; kind: RecordKind; text: string; name: string; roman: string; english: string; status: RecordStatus; mine: boolean; speaker: string };
 export type RecorderInfo = { name: string; canPublish: boolean; items: RecordItem[] };
 export const KINDS: { id: RecordKind; label: string }[] = [
-  { id: 'letter', label: 'Letters' }, { id: 'vowel', label: 'Vowel signs' }, { id: 'cell', label: 'Barakhadi' }, { id: 'word', label: 'Words' },
+  { id: 'letter', label: 'Letters' }, { id: 'vowel', label: 'Vowel signs' }, { id: 'cell', label: 'Barakhadi' }, { id: 'word', label: 'Words' }, { id: 'gurbani', label: 'Gurbani' },
 ];
+
+// How long one take may run. A letter or a word is over in a moment; the whole Mool Mantar needs longer. Thirteen seconds
+// is the longest that stays under the server's size limit from a browser (WAV, 22,050 Hz; backend/gurmukhisound.js MAX_AUDIO).
+export const takeMs = (i: Pick<RecordItem, 'kind' | 'text'>): number => (i.kind === 'gurbani' && /\s/.test(i.text.trim()) ? 13000 : 5000);
 
 // A code as typed: any case, with or without dashes or spaces. Twelve of the letters and digits a code uses.
 export function cleanCode(v: string): string | null {

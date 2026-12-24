@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
@@ -13,6 +13,8 @@ import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { LISTEN_IN_CONTEXT } from '@/listen/words';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
+import { useUnavailable } from '@/listen/useUnavailable';
+import { UNAVAILABLE_TEXT, isHidden } from '@/listen/unavailable';
 import ContinueListening from '@/listen/ContinueListening';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
@@ -20,7 +22,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openInApp } from '@/links/open';
-import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
+import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { ScrollRow } from '@/ScrollRow';
@@ -66,6 +68,10 @@ function Listen() {
   // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
   const inPage = useStopForInPage(() => setEmbedFor(null));
+  useStopForPlayer(() => setEmbedFor(null));
+  // Leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
+  useFocusEffect(useCallback(() => () => setEmbedFor(null), []));
+  const unavailable = useUnavailable();
   const [pickedQuality, setPickedQuality] = useState<Record<string, string>>({}); // station key -> chosen sound quality
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);
@@ -78,7 +84,7 @@ function Listen() {
     if (!openInApp(l.url, { title: l.title, source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
   };
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
-  const choose = (k: ListenKind) => { setLocalTab(k); setTab(k); };
+  const choose = (k: ListenKind) => { if (k !== tab) setEmbedFor(null); setLocalTab(k); setTab(k); };
 
   const [typed, setTyped] = useState('');
   const scopes = useScopesOn();
@@ -134,7 +140,7 @@ function Listen() {
   // Owner, 30 Nov 2026: a radio row is listed only when it plays inside the app (our player, its official player, or the
   // Amritvela screen); a station with only a website is not shown.
   // On the website, a row that would open a page it cannot show is left out (owner, 20 Dec 2026; deadOnWeb).
-  const links = (tab === 'radio' ? radioLinks.filter((l) => linkPlay(l, radioOn) !== 'page') : kirtanLinks).filter((l) => linkPlay(l, radioOn) !== 'page' || !isDeadHere(l.url));
+  const links = (tab === 'radio' ? radioLinks.filter((l) => linkPlay(l, radioOn) !== 'page') : kirtanLinks).filter((l) => linkPlay(l, radioOn) !== 'page' || !isDeadHere(l.url)).filter((l) => l.id === embedFor?.id || !isHidden(unavailable(l.kind, l.id)));
 
   // A link to the source's own page or player: no play button, it opens there (credit on the line below the name).
   // With Radio on, a link with an official stream plays here (play button and state), one with an official embed
@@ -149,7 +155,7 @@ function Listen() {
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     // Any quality of this station is playing now (not paused): a new quality chosen carries on straight away.
     const stationPlaying = !!playingQ && phase !== 'paused' && phase !== 'error';
-    const state = isCurrent ? ct(phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
+    const state = isCurrent ? ct(phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : unavailable(l.kind, l.id) ? ct(UNAVAILABLE_TEXT) : '';
     const icon = how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
     const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, l.title) : null;
     const playsHere = how === 'embed' && here ? rowPlayOf!(l.url, l.title) : here;
@@ -203,7 +209,7 @@ function Listen() {
             : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search by title')} label={ct('Search kirtan by title')} />}
           {facetRow(lang === 'en' ? 'Theme' : LISTEN_IN_CONTEXT.Theme[lang], themes, theme, setTheme)}
           {facetRow(ct('Artist'), artists, artist, setArtist)}
-          <Text style={[typo('label', ct('Artist')), { color: t.sub, marginVertical: 8 }]}>{filtered ? ct('{n} of {total}', { n: shown.length, total: kirtan.length }) : ct('{n} recordings', { n: kirtan.length })}</Text>
+          <Text style={[typo('label', ct('Artist')), { color: t.sub, marginVertical: 8 }]}>{filtered ? ct('{n} of {total}', { n: shown.length, total: kirtan.length }) : ct(kirtan.length === 1 ? '{n} recording' : '{n} recordings', { n: kirtan.length })}</Text>
           {shown.length ? (
             <ListGroup>{shown.map(row)}</ListGroup>
           ) : scopes && query ? null : (

@@ -2,7 +2,7 @@
 // node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/layout.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterEvents, nextUp, toEvents } from './logic.ts';
+import { dateCaution, filterEvents, nextDay, nextUp, toEvents } from './logic.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 let n = 0;
@@ -28,19 +28,25 @@ test('the screen reads the switch and keeps the earlier layout when it is off', 
   assert.match(screen, /const lay = on\('calendar_layout'\)/);
   assert.match(screen, /\{lay \? null : header\}/);
   assert.match(screen, /lay \? \(\s*<Card[\s\S]*?\) : \(\s*<View style=\{\{ borderColor: t\.line, borderBottomWidth: 1/);
-  assert.match(screen, /lay \? nextUp\(events, now\) : undefined/);
+  // H11 (24 Dec 2026): the next day of all, with its caution, not only the next checked one.
+  assert.match(screen, /lay \? nextDay\(events, now\) : undefined/);
   assert.match(screen, /onOpen=\{\(\) => setOpen\(hero\.event\)\}/, 'the hero opens the event details, not a dead button');
 });
 
-test('the hero shows only a confirmed date and follows the type filter', () => {
+test('the hero shows the next day of all with its caution, and follows the type filter (H11)', () => {
   const evs = toEvents([
     { id: 'a', title: 'A', date: '2026-12-24', category: 'Gurpurab', checked: 'no' },
     { id: 'b', title: 'B', date: '2026-12-25', category: 'Sangrand' },
     { id: 'c', title: 'C', date: '2026-12-27', category: 'Gurpurab' },
   ]);
   const now = new Date(2026, 11, 23, 9);
-  assert.equal(nextUp(evs, now).event.id, 'b');
-  assert.equal(nextUp(filterEvents(evs, 'gurpurab'), now)?.event.id, 'c');
+  assert.equal(nextDay(evs, now).event.id, 'a', 'not passed over for want of a check');
+  assert.equal(dateCaution(nextDay(evs, now).event), 'Date to be confirmed');
+  assert.equal(dateCaution({ checked: false, needsReview: true }), 'Day to be confirmed with your Gurdwara');
+  assert.equal(dateCaution(evs[1]), '', 'a checked day says nothing');
+  assert.equal(nextDay(filterEvents(evs, 'gurpurab'), now)?.event.id, 'a');
+  assert.equal(nextUp(evs, now).event.id, 'b', 'nextUp still names checked days only');
+  assert.match(layout, /const caution = dateCaution\(event\)/);
 });
 
 test('the layout keeps the design rules: no gradient, no shadow, no emoji, theme colours only', () => {

@@ -183,7 +183,7 @@ t('on by default; on the Amritvela screen and on Home in the morning; the Today 
   assert.match(home, /showCalendarLine = on\('calendar'\) \|\| on\('home_today'\)/, 'the Nanakshahi date shows with the Today block');
   const today = read('../home/TodayBlock.tsx');
   assert.match(today, /<NextUp always \/>/, 'the next checked day');
-  assert.match(today, /firstLine\(c\.day\.lines\)/, 'the first line of today\'s Hukamnama');
+  assert.match(today, /lineForHome\(day\.lines, rule\)/, 'the first line of today\'s Hukamnama');
   assert.match(read('../home/NextUp.tsx'), /onPress=\{calendar \? /, 'no Calendar link while the Calendar is off');
   assert.match(read('../calendar/logic.ts'), /export const nextUp = \(events: CalEvent\[\], now: Date\): Occurrence \| undefined => upcoming\(events\.filter\(\(e\) => e\.checked\)/, 'Next up names checked days only');
 });

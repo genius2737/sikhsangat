@@ -11,7 +11,7 @@
 //   amritvela_links Amritvela Trust: recordings of Bhai Gurpreet Singh on the Amritvela screen (feat_amritvela)
 //
 // amritvela_links (owner, 2 Dec 2026; docs/AMRITVELA.md) also keeps each recording's date or event and duration, its
-// licence note is "Permission pending from Amritvela Trust", and two rows are the same only when the link matches, or
+// licence note is "Amritvela Trust", and two rows are the same only when the link matches, or
 // the name and the duration both match.
 //
 // The earlier media_links list (Videos, Speeches, Dhadi Vaar and SikhSong together) was split into videos_links,
@@ -56,7 +56,7 @@ const LISTS = {
     sections: HISTORY_SECTIONS },
   amritvela_links: { label: 'Amritvela Trust: links', flag: 'feat_amritvela', sections: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Other sites'],
     where: 'Amritvela Trust (More > Amritvela Trust), under Recordings',
-    license: 'Permission pending from Amritvela Trust', recordings: true,
+    license: 'Amritvela Trust', recordings: true,
     sites: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Spotify', 'JioSaavn', 'Deezer', 'Amazon Music', 'Other'] },
 };
 const NAMES = Object.keys(LISTS);

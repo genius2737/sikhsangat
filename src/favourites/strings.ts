@@ -1,5 +1,5 @@
-// Every word the Favourites folders show. English first; the Punjabi (PA) and Hindi (HI) labels are marked
-// needs-review until a native speaker has read them (docs/FAVOURITES.md). Folder names the person types are kept as typed.
+// Every word the Favourites folders show, in English. The Punjabi and Hindi drafts are in ./translations.ts (not yet
+// read by a native speaker); a screen takes the right ones through useFavWords(). Folder names the person types are kept as typed.
 export const S = {
   title: 'Saved',
   save: 'Save',
@@ -49,9 +49,4 @@ export const S = {
   nameSame: 'A folder with that name is already here.',
   nameFull: 'You have the most folders allowed.',
   kinds: { bani: 'Nitnem', hukamnama: 'Hukamnama', ang: 'Guru Granth Sahib', sakhi: 'Stories', name: 'Baby names', src: 'Granths and Banis', shabad: 'Shabads', track: 'Tracks', news: 'News', lesson: 'Lessons', radio: 'Radio', video: 'Videos', pothi: 'Pothi', gutka: 'Gutkas', other: 'Other' } as Record<string, string>,
-  seedNames: { 'f-nitnem': 'Nitnem', 'f-kirtan': 'Kirtan' } as Record<string, string>,
 };
-export const PA_REVIEW = 'needs-review' as const; // every string below needs a native Punjabi check
-export const PA = { title: 'ਸੰਭਾਲੇ ਹੋਏ', newFolder: 'ਨਵਾਂ ਫੋਲਡਰ', notInFolder: 'ਫੋਲਡਰ ਤੋਂ ਬਿਨਾਂ', done: 'ਹੋ ਗਿਆ' };
-export const HI_REVIEW = 'needs-review' as const; // every string below needs a native Hindi check
-export const HI = { title: 'सहेजे गए', newFolder: 'नया फ़ोल्डर', notInFolder: 'फ़ोल्डर के बिना', done: 'हो गया' };

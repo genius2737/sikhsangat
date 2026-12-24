@@ -29,7 +29,7 @@ const PASSWORD = 'sweep-' + Math.random().toString(36).slice(2);
 const json = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 const first = (f) => { const v = json(`src/data/seed/${f}.json`); return (Array.isArray(v) ? v : v[f])[0]?.id; };
 const ROUTES = [
-  '/', '/listen', '/more', '/nitnem', '/simran', '/search', '/search?q=amritvela', '/settings', '/onboarding', ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `/onboarding#step${n}`), '/welcome',
+  '/', '/listen', '/more', '/nitnem', '/simran', '/search', '/search?q=amritvela', '/settings', ...['display', 'reading', 'language', 'reminders', 'about'].map((p) => `/settings?page=${p}`), '/onboarding', ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `/onboarding#step${n}`), '/welcome',
   '/about-sikhism', '/account', '/affirmations', '/affirmations/background', '/affirmations/list', '/affirmations/lists',
   '/affirmations/play', '/affirmations/settings', '/amritvela', '/ask', '/bani/2', '/calendar', '/credits', '/daily-hukamnama',
   '/dhadi', '/familytree', '/familytree/edit', '/familytree/person', '/familytree/tree', '/favorites', '/feedback',
@@ -40,7 +40,7 @@ const ROUTES = [
   '/kirtan-library', '/learn', '/learn/course', '/learn/letters', '/learn/level', '/learn/missed', '/learn/placement',
   '/learn/play', '/learn/progress', '/learn/step', '/library', '/library/album', '/library/artist', '/library/artists',
   '/library/karaoke', '/library/saved', '/names', '/news', '/news-gallery', '/news-item', '/paath', '/paath/bani',
-  '/paath/mynitnem', '/personalities', '/pothi', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/radio',
+  '/paath/mynitnem', '/personalities', '/pothi', '/privacy', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/radio',
   `/sakhi/${first('sakhis')}`, '/sakhis', '/sangrand', '/sehaj-paath', '/seva', '/seva/board', '/sggs?ang=1',
   '/sikhnet-play', '/speeches', '/terms', '/videos', '/view', '/voice', '/vyakhya', '/vyakhya/topic', '/no-such-page',
   'admin:preview',

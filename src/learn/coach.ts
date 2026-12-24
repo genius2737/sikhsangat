@@ -228,6 +228,8 @@ export function noteRight(s: CoachState, unit: string | null): CoachState {
   if (n <= 0) delete miss[unit]; else miss[unit] = { ...miss[unit], n };
   return { ...s, miss };
 }
+// Undo of "Clear my list": what was on it comes back, beside anything missed since.
+export const restoreMissed = (s: CoachState, old: CoachState): CoachState => ({ ...s, miss: { ...old.miss, ...s.miss } });
 // The most missed first, then the most recent. With `known`, only units already taught (the course).
 export function missedUnits(s: CoachState, known?: Set<string>, max = 99): string[] {
   return Object.entries(s.miss)
@@ -266,7 +268,9 @@ export function practiceQuestion(id: string, d: CoachData, x: Experience, rand: 
   const kind = id.slice(0, 2);
   const ok = (p: string) => p !== id && p.slice(0, 2) === kind && (!known || known.has(p)) && !!describe(p, d);
   const pool = kind === 'L:' ? d.letters.map((l) => 'L:' + l.glyph) : kind === 'V:' ? ['V:mukta', ...d.vowels.map((v) => 'V:' + v.name)] : d.signs.map((s) => 'S:' + signId(s.id));
-  const sameName = (p: string, chosen: string[]) => [id, ...chosen].some((c) => describe(c, d)?.name === describe(p, d)?.name);
+  // ḍaḍḍa and dadda differ only by their dots, so they count as one name here.
+  const nameOf = (p: string) => describe(p, d)?.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const sameName = (p: string, chosen: string[]) => [id, ...chosen].some((c) => nameOf(c) === nameOf(p));
   const want = Math.max(2, x.bubbles) - 1;
   const others: string[] = [];
   for (const p of [...shuffle(partnersOf(id, d), rand), ...shuffle([...new Set(pool)], rand)]) {

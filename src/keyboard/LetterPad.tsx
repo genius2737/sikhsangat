@@ -5,6 +5,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { edge, fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { LETTER_ROWS, type Lang } from './logic';
+import { useChrome } from '@/chrome/useChrome';
 
 export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear, empty }: {
   empty?: boolean; // nothing typed: Clear and Delete are greyed
@@ -14,6 +15,7 @@ export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear, empty }
   const font = lang === 'pa' ? fonts.gurmukhiBold : lang === 'hi' ? fonts.devanagari : fonts.medium;
   // On the web a click on a key must not take the focus (and the cursor) away from the letters box.
   const pad = useRef<View>(null);
+  const ct = useChrome();
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const node = pad.current as unknown as HTMLElement | null;
@@ -36,7 +38,7 @@ export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear, empty }
     </Pressable>
   );
   return (
-    <View ref={pad} style={{ gap: 6 }} accessibilityLabel={lang === 'pa' ? 'Gurmukhi letters' : lang === 'hi' ? 'Hindi letters' : 'English letters'}>
+    <View ref={pad} style={{ gap: 6 }} accessibilityLabel={ct(lang === 'pa' ? 'Gurmukhi letters' : lang === 'hi' ? 'Hindi letters' : 'English letters')}>
       {LETTER_ROWS[lang].map((row, i) => (
         <View key={`${lang}-${i}`} style={{ flexDirection: 'row', gap: lang === 'en' ? 3 : 6 }}>{row.map((k) => key(k, () => onKey(k), k))}</View>
       ))}

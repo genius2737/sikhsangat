@@ -5,7 +5,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useOnboarding } from '@/onboarding/store';
 import { Help, Toggle } from './components';
 import { useEverywhere } from './everywhereStore';
@@ -62,15 +62,15 @@ export default function OverOtherApps({ showStartLink = false }: { showStartLink
       <Toggle label={L(O.toggle)} detail={L(O.toggleDetail)} value={vp.overOtherApps} onChange={turn} />
       {(asking || needs) && vp.overOtherApps ? (
         <Card tone="sand">
-          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{L(O.whyTitle)}</Text>
-          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(O.why)}</Text>
+          <Text accessibilityRole="header" style={[typo('bodyStrong', L(O.whyTitle)), { color: t.ink }]}>{L(O.whyTitle)}</Text>
+          <Text style={[typo('body', L(O.why)), { color: t.ink, marginTop: 4 }]}>{L(O.why)}</Text>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
             <Button title={L(O.allow)} onPress={() => { openPermission('overlay'); setAsking(false); }} />
             <Button title={L(O.notNow)} tone="ghost" onPress={() => { setBgVoice({ overOtherApps: false }); setAsking(false); }} />
           </View>
         </Card>
       ) : null}
-      {vp.overOtherApps ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{L(granted ? O.allowed : O.notAllowed)}</Text> : null}
+      {vp.overOtherApps ? <Text accessibilityLiveRegion="polite" style={[typo('body', L(granted ? O.allowed : O.notAllowed)), { color: t.ink }]}>{L(granted ? O.allowed : O.notAllowed)}</Text> : null}
       <Help>{L(O.how)}</Help>
       <Help>{L(O.limits)}</Help>
       {showStartLink ? <Button title={L(O.openStart)} tone="ghost" onPress={() => router.push('/affirmations/voice')} /> : null}

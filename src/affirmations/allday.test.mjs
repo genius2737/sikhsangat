@@ -118,7 +118,8 @@ test('service: never restarted by the system, Off remembered, restart only by ch
   assert.match(svc, /FOREGROUND_SERVICE_TYPE_SPECIAL_USE/);
   assert.match(svc, /!fromBoot/, 'no media type when started by the phone booting (Android 15)');
   assert.match(svc, /setDeleteIntent/, 'a swiped-away notification comes back, so Turn off stays in reach (Android 14)');
-  assert.match(svc, /playing && keepAwake/, 'wake lock only while the voice plays');
+  assert.match(svc, /playing && \(keepAwake \|\| sound\)/, 'wake lock only while the voice or a background sound plays');
+  assert.match(svc, /if \(!jsAlive\) sound = keepAwake/, 'started without the app: words alone carry on under other sound');
   assert.match(svc, /getForegroundService\(this, 6/, 'Turn on in the Off notification');
   const boot = read(KT + 'BootReceiver.kt');
   assert.match(boot, /getBoolean\("restart", false\)/, 'restart is off unless chosen');

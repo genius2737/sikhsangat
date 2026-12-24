@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { GText, H, P, Pill, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
@@ -25,7 +25,10 @@ export default function Personalities() {
   const three = on('keypads');
   const all = useMemo(() => toPersonalities(content.personalities), [content.personalities]);
   const kinds = useMemo(() => ['All', ...new Set(all.map((p) => p.kind).filter(Boolean))], [all]);
-  const [q, setQ] = useState('');
+  const params = useLocalSearchParams() as { q?: string }; // from Search: the person to show
+  const asked = typeof params.q === 'string' ? params.q.slice(0, 80) : '';
+  const [q, setQ] = useState(asked);
+  useEffect(() => { if (asked) setQ(asked); }, [asked]);
   const [kind, setKind] = useState('All');
   const [open, setOpen] = useState<string | null>(null);
   const scopes = useScopesOn();

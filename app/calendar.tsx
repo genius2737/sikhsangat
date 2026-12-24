@@ -11,7 +11,7 @@ import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
 import { nanakshahiSpan } from '@/calendar/nanakshahi';
 import { calendarLine, monthsLine } from '@/review/sangrand';
-import { addMonths, calendarOf, linkedDay, type CalEvent, CATEGORIES, countdown, dotColor, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, nextUp, upcoming } from '@/calendar/logic';
+import { addMonths, calendarOf, linkedDay, type CalEvent, CATEGORIES, countdown, dateCaution, dotColor, eventsInMonth, eventTitle, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextDay, nextEvents, upcoming, yearAdded } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -40,18 +40,20 @@ function MonthButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron
 function EventRow({ event, date, days, onOpen, onMessage, tile }: { event: CalEvent; date: Date; days?: number; onOpen: () => void; onMessage: (m: string) => void; tile?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
-  const when = formatDate(date) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
-  const shortWhen = formatDate(date, { weekday: 'long' }) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
+  const lang = useChromeLang();
+  const title = eventTitle(event, lang);
+  const when = formatDate(date, undefined, lang) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
+  const shortWhen = formatDate(date, { weekday: 'long' }, lang) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
   const cal = calendarOf(event.note, ct);
-  const caution = event.needsReview ? ct('Day to be confirmed with your Gurdwara') : event.checked ? '' : ct('Date to be verified');
+  const caution = dateCaution(event) ? ct(dateCaution(event)) : '';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
-      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={[event.title, ct(event.category), when, caution].filter(Boolean).join(', ')}
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={[title, ct(event.category), when, caution].filter(Boolean).join(', ')}
         style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
         {tile ? <DateTile date={date} /> : <CategoryDot event={event} size={10} />}
         <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{event.title}</Text>
-          {event.gurmukhi ? <GText size={15} muted>{event.gurmukhi}</GText> : null}
+          <Text style={[typo('label', title, 16), { color: t.ink }]}>{title}</Text>
+          {event.gurmukhi && title !== event.gurmukhi ? <GText size={15} muted>{event.gurmukhi}</GText> : null}
           <Text style={[typo('small', when), { color: t.sub }]}>{tile ? shortWhen : when}</Text>
           {tile ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -117,12 +119,14 @@ function CalendarScreen() {
   const [message, setMessage] = useState('');
   // feat_search_scopes: every event of the chosen type, each at its next date.
   const find = useScoped('calendar', events, TEXT_OF.event);
+  // A day named in the link shows the month, not the words typed here before (M55).
+  useEffect(() => { if (linkedDay(dateParam)) find.setQuery(''); }, [dateParam]); // eslint-disable-line react-hooks/exhaustive-deps
   const found = useMemo(() => (find.active ? upcoming(find.shown, now, find.shown.length) : []), [find.active, find.shown, now]);
 
   const byDay = useMemo(() => eventsInMonth(events, view.year, view.month), [events, view]);
   const cells = useMemo(() => monthGrid(view.year, view.month), [view]);
   const list = useMemo(() => nextEvents(events, now), [events, now]);
-  const hero = useMemo(() => (lay ? nextUp(events, now) : undefined), [lay, events, now]);
+  const hero = useMemo(() => (lay ? nextDay(events, now) : undefined), [lay, events, now]);
   const shownCats = useMemo(() => CATEGORIES.filter((c) => [...byDay.values()].some((evs) => evs.some((e) => e.category === c))), [byDay]);
   const isThisMonth = view.year === now.getFullYear() && view.month === now.getMonth() + 1;
   const go = (delta: number) => { setView((v) => addMonths(v.year, v.month, delta)); setSelected(null); };
@@ -131,6 +135,7 @@ function CalendarScreen() {
   const selMonths = selected ? monthsLine(new Date(view.year, view.month - 1, selected), ct, lang) : '';
   const span = nsOn ? nanakshahiSpan(view.year, view.month) : null;
   const monthList = useMemo(() => [...byDay].sort(([a], [b]) => a - b).flatMap(([day, evs]) => evs.map((event) => ({ event, date: new Date(view.year, view.month - 1, day) }))), [byDay, view]);
+  const noYear = all.length > 0 && !yearAdded(all, view.year); // L9: said in words, not an empty grid
   const weeks = Array.from({ length: cells.slice(35).some(Boolean) ? 6 : 5 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 
   // feat_calendar_layout: the grid sits on a paper card, so its dots and today ring are measured against the card.
@@ -140,7 +145,7 @@ function CalendarScreen() {
   const header = (<>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <MonthButton icon="chevron-back" label={ct('Previous month')} onPress={() => go(-1)} />
-        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[lay ? type.heading : type.title, { color: t.ink, flex: 1, textAlign: 'center' }]}>{monthTitle(view.year, view.month)}</Text>
+        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typo(lay ? 'heading' : 'title', monthTitle(view.year, view.month, lang)), { color: t.ink, flex: 1, textAlign: 'center' }]}>{monthTitle(view.year, view.month, lang)}</Text>
         <MonthButton icon="chevron-forward" label={ct('Next month')} onPress={() => go(1)} />
       </View>
       {span ? (
@@ -177,7 +182,7 @@ function CalendarScreen() {
               const today = isThisMonth && day === now.getDate();
               const sel = selected === day;
               const date = new Date(view.year, view.month - 1, day);
-              const label = [formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' }), today ? ct('Today') : '', ...(evs.length ? evs.map((e) => e.title) : [ct('No events')])].filter(Boolean).join(', ');
+              const label = [formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' }, lang), today ? ct('Today') : '', ...(evs.length ? evs.map((e) => eventTitle(e, lang)) : [ct('No events')])].filter(Boolean).join(', ');
               return (
                 <Pressable key={i} onPress={() => setSelected(sel ? null : day)} disabled={!evs.length} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: sel, disabled: !evs.length }} {...pressedState(sel)}
                   style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' }}>
@@ -227,10 +232,11 @@ function CalendarScreen() {
       )}
 
       {message ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct(message)), { color: t.sub, marginBottom: 8 }]}>{ct(message)}</Text> : null}
+      {noYear ? <View accessibilityLiveRegion="polite"><P muted>{ct('Dates for this year are not added yet.')}</P></View> : null}
 
       {selected && dayEvents.length ? (
         <>
-          <SectionTitle title={formatDate(new Date(view.year, view.month - 1, selected), { weekday: 'long', day: 'numeric', month: 'long' })} action={ct('Clear')} onAction={() => setSelected(null)} />
+          <SectionTitle title={formatDate(new Date(view.year, view.month - 1, selected), { weekday: 'long', day: 'numeric', month: 'long' }, lang)} action={ct('Clear')} onAction={() => setSelected(null)} />
           <Text style={[typo('small', selLine), { color: t.sub }]}>{selLine}</Text>
           <Text style={[typo('small', selMonths), { color: t.sub, marginBottom: 8 }]}>{selMonths}</Text>
           <ListGroup>
@@ -241,8 +247,8 @@ function CalendarScreen() {
 
       {nsOn ? (
         <>
-          <SectionTitle title={ct('Events in {month}', { month: monthTitle(view.year, view.month) })} />
-          {monthList.length === 0 ? <P muted>{filter === 'all' ? ct('No events this month.') : ct('No events of this type this month.')}</P> : (
+          <SectionTitle title={ct('Events in {month}', { month: monthTitle(view.year, view.month, lang) })} />
+          {monthList.length === 0 ? noYear ? null : <P muted>{filter === 'all' ? ct('No events this month.') : ct('No events of this type this month.')}</P> : (
             <ListGroup>
               {monthList.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
             </ListGroup>

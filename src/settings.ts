@@ -22,6 +22,7 @@ export type Settings = DisplayPrefs & { // DisplayPrefs: Settings > Display (fea
   simranNote: string; // optional line under the Simran circle
   simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
   keepAwake: boolean; // screen stays on while reading (feat_keep_awake)
+  easyMode: boolean; // Easy mode: a short Home with a few big buttons (src/easy); each person's own choice, off until picked
   smallPlayer: boolean; // the reader's player is folded to one small bar (feat_reader_small_player)
   keyboard: 'device' | 'app'; // in-app keyboard (feat_keyboard): the phone's own keyboard, or the in-app one on every box
   // Meaning language by section (feat_meaning_by_section; the Pangti one also by feat_quote_meaning_toggle),
@@ -54,7 +55,8 @@ export const DEFAULT_SETTINGS: Settings = {
   simranBreath: false,
   keyboard: 'device',
   keepAwake: true,
-  smallPlayer: false,
+  easyMode: false,
+  smallPlayer: true,
   quoteMeaning: 'same',
   nitnemMeanings: null,
   ...DISPLAY_DEFAULTS,
@@ -95,20 +97,45 @@ export function cleanSettings(raw: unknown): Settings {
     simranBreath: s.simranBreath === true,
     keyboard: s.keyboard === 'app' ? 'app' : 'device',
     keepAwake: s.keepAwake !== false,
-    smallPlayer: s.smallPlayer === true,
+    easyMode: s.easyMode === true,
+    smallPlayer: s.smallPlayer !== false,
     quoteMeaning: isQuoteMeaning(s.quoteMeaning) ? s.quoteMeaning : d.quoteMeaning,
     nitnemMeanings: cleanOwnMeanings(s.nitnemMeanings),
     ...cleanDisplay(s),
   };
 }
 
-// Settings > Content: the server row. With no server there is nothing to ask, so it is plain words, not a button that
-// does nothing. While it is asking it says so (and is not a button), so a tap is seen to do something.
-export function contentRow(hasApi: boolean, online: boolean, checking: boolean): { label: string; canRefresh: boolean } {
-  if (!hasApi) return { label: 'No server configured. Using built-in content.', canRefresh: false };
-  if (checking) return { label: 'Checking the server…', canRefresh: false };
-  return { label: online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.', canRefresh: true };
+// Settings is a short list of five pages (critique M42), each at its own address, /settings?page=<id>. /settings itself is the
+// list. The words go through ct() in app/settings.tsx (Punjabi and Hindi in src/chrome/shellStrings.ts).
+export const SETTINGS_PAGES = [
+  { id: 'display', icon: 'brush', title: 'Text size and appearance', detail: 'Bigger words, bigger Gurbani, dark mode' },
+  { id: 'reading', icon: 'book', title: 'Reading and Simran', detail: 'Meanings under the Gurbani, Larivaar, Simran goal' },
+  { id: 'language', icon: 'language', title: 'Language and typing', detail: 'The words of the app, and its keyboard' },
+  { id: 'reminders', icon: 'notifications', title: 'Reminders and alarm', detail: 'Hukamnama, Amrit Vela, Nitnem' },
+  { id: 'about', icon: 'information-circle', title: 'About the app', detail: 'Privacy, credits, new content' },
+] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number]['id'];
+
+// The pages that have something on them: Language and typing holds two features that can both be switched off.
+export const shownPages = (has: { language: boolean }) => SETTINGS_PAGES.filter((p) => p.id !== 'language' || has.language);
+
+// The page an address asks for. None, one that is not known or one with nothing on it: null, the list.
+export function settingsPage(raw: unknown, has: { language: boolean }): SettingsPage | null {
+  const id = Array.isArray(raw) ? raw[0] : raw;
+  return shownPages(has).find((p) => p.id === id)?.id ?? null;
 }
+
+// Settings > About the app: the row that asks the server for new content. With no server there is nothing to ask, so there is
+// no row (null). It says nothing about the connection while all is well (M42); after a tap it says what happened (L18), and it
+// says so when the server cannot be reached. While it is asking it is not a button, so a second tap does not ask again.
+export function contentRow(hasApi: boolean, online: boolean, checking: boolean, updated: boolean): { label: string; detail?: string; canRefresh: boolean } | null {
+  if (!hasApi) return null;
+  const label = 'Check for new content';
+  if (checking) return { label, detail: 'Checking the server…', canRefresh: false };
+  if (!online) return { label, detail: 'Server unreachable. Using saved content. Tap to retry.', canRefresh: true };
+  return { label, detail: updated ? 'Updated just now' : undefined, canRefresh: true };
+}
+export const UPDATED_FOR_MS = 60 * 1000; // "just now" stays true: the words go after a minute
 
 // Reader keys (e.g. "bani:2") to finite numbers. Anything else in saved data is dropped.
 export function cleanNumbers(raw: unknown): Record<string, number> {

@@ -2,7 +2,7 @@
 // here, so screens keep importing from 'react-native'.
 import React, { createContext, useContext } from 'react';
 import { StyleSheet, Text as NativeText, TextInput as NativeTextInput, type TextInputProps, type TextProps } from 'react-native';
-import { useDisplay } from './context';
+import { DisplayContext, useDisplay } from './context';
 import { gurmukhiLine, scaledText } from './logic';
 import { GURMUKHI_LINE_RATIO } from '@/theme';
 
@@ -11,6 +11,12 @@ const Fixed = createContext(false);
 
 // Text with its own size control (Gurbani lines follow the Gurbani size, not the App text size).
 export const FixedText = ({ children }: { children: React.ReactNode }) => <Fixed.Provider value>{children}</Fixed.Provider>;
+
+// Words in a strip of fixed height (the mini player over a bani): they follow the App text size up to `max`.
+export function CapText({ max, children }: { max: number; children: React.ReactNode }) {
+  const d = useDisplay();
+  return <DisplayContext.Provider value={d.appText > max ? { ...d, appText: max } : d}>{children}</DisplayContext.Provider>;
+}
 
 function useScale() {
   const { appText } = useDisplay();

@@ -31,6 +31,18 @@ t('a pick keeps how to play it; bad addresses are dropped', () => {
   assert.equal(L.trackItem({ key: 'kirtan:1', title: 'Old' }), null, 'an older alarm has nothing to play by itself');
   assert.equal(L.pickedTrack({ ...lib, key: 'radio-stream:s1', kind: 'radio' }).kind, 'radio');
 });
+t('L8: the alarm page opened with no alarm says so, and never looks for a kirtan nobody chose', () => {
+  const set = L.cleanAlarm({ enabled: true, track, days: [2] });
+  assert.equal(L.alarmPage(null, undefined), 'loading');
+  assert.equal(L.alarmPage(L.DEFAULT_ALARM, undefined), 'none');
+  assert.equal(L.alarmPage({ ...set, enabled: false }, ''), 'none');
+  assert.equal(L.alarmPage(set, undefined), 'set', 'opened by hand: it says when it rings');
+  assert.equal(L.alarmPage(set, track.key), 'ring');
+  assert.equal(L.alarmPage(L.DEFAULT_ALARM, track.key), 'ring', 'a snooze or a test still plays');
+  const page = fs.readFileSync(new URL('../../app/alarm.tsx', import.meta.url), 'utf8');
+  assert.ok(page.indexOf("'No alarm set'") > -1 && page.indexOf("'No alarm set'") < page.indexOf('Looking for your kirtan'), 'said before the search');
+  assert.match(page, /settings\?page=reminders/);
+});
 t('Punjabi and Hindi drafts for every alarm word, used only with the switch on', () => {
   for (const [en, v] of Object.entries(ALARM_TEXT)) {
     assert.ok(/[\u0A00-\u0A7F]/.test(v.pa), `Punjabi has no Gurmukhi: ${en}`);

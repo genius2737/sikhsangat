@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseResume, shouldWrite, resumeAt, makeResume, clock, continueItem, cleanResumeItem, WRITE_EVERY_S } from './resume.ts';
 import { continueTarget } from './continueTarget.ts';
+import { KINDS } from './logic.ts';
+import { playerItems } from '../pageaudio/logic.ts';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -69,6 +71,32 @@ test('Continue: Listen rows only while still listed, other recordings from their
   assert.equal(continueItem({ key: 'kirtan:k1', kind: 'kirtan' }, [], rk, true), null, 'a removed Listen row never comes back');
   assert.equal(continueItem({ key: 'kirtan:k1', kind: 'kirtan' }, [], rk, false).url, lib.url, 'Kirtan library only: from the snapshot');
   assert.equal(continueItem({ key: 'radio:r1', kind: 'radio' }, [], rk, false), null, 'radio is never a snapshot');
+});
+const PAGE_URL = 'https://media.sikhlive.com/' + 'katha/'.repeat(30) + 'part-1.mp3'; // longer than the old 120-letter limit
+test('Continue remembers katha, dhadi, speeches and SikhNet recordings, and goes back to their page (critique H30)', () => {
+  const a = { url: 'https://sikhlive.com/katha/x/', site: 'sikhlive.com', title: 'Katha X', folders: [], tracks: [{ title: 'Part 1', artist: 'Giani X', album: '', duration: '', audio: PAGE_URL, page: 'https://sikhlive.com/katha/x/', kind: 'audio' }] };
+  const [item] = playerItems(a);
+  const r = parseResume(JSON.stringify(makeResume(item.key, item.kind, 120, 3000, 7, item)));
+  assert.equal(r.item.url, PAGE_URL);
+  const s = { listen: true, library: true, kirtanLibrary: true, sehaj: true, vyakhya: true };
+  const to = continueTarget('kirtan', s, item.key, r.item.home);
+  assert.equal(to.href, '/view?url=https%3A%2F%2Fsikhlive.com%2Fkatha%2Fx%2F&title=Katha%20X');
+  assert.equal(continueItem({ key: item.key, kind: 'kirtan' }, [], r, to.listenRow).url, PAGE_URL);
+  assert.equal(continueTarget('kirtan', s, 'link:https://x.org/a.mp3', '/dhadi').href, '/dhadi');
+  assert.equal(continueTarget('kirtan', s, 'link:https://x.org/a.mp3', ''), null, 'no page known: no card');
+});
+test('every kind the player plays is kept, except live radio (critique H30)', () => {
+  for (const k of KINDS) {
+    const r = parseResume(JSON.stringify(makeResume(`${k}:t1`, k, 60, 300, 7, { ...lib, key: `${k}:t1` })));
+    if (k === 'radio') assert.equal(r, null); else assert.equal(r.item.url, lib.url, k);
+  }
+  const on = { listen: true, library: true, kirtanLibrary: true, sehaj: true, vyakhya: true, amritvela: true, hukamnama: true, sangrand: true };
+  for (const k of KINDS) assert.ok(continueTarget(k, on, `${k}:t1`), k);
+  assert.equal(continueTarget('hukamnama', on, 'daily-hukamnama:hukamnama:2026-12-24').href, '/daily-hukamnama?date=2026-12-24');
+});
+test('the private library: its address, which carries a sign-in, is never written here', () => {
+  assert.equal(makeResume('private:t1', 'kirtan', 60, 300, 7, { ...lib, key: 'private:t1' }).item, undefined);
+  assert.equal(continueTarget('kirtan', { listen: true }, 'private:t1'), null);
 });
 test('Continue leads to the section of the recording, and hides while it is off', () => {
   const all = { listen: true, library: true, kirtanLibrary: true, sehaj: true, vyakhya: true };

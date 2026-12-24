@@ -168,7 +168,7 @@ async function keyboardCheck(browser, origin) {
       await page.locator('[data-testid="kb-panel"]').waitFor({ state: 'detached', timeout: 5000 });
     });
     await step('Settings: use the in-app keyboard on every box', async () => {
-      await page.goto(origin + '/settings', { waitUntil: 'load', timeout: 30000 });
+      await page.goto(origin + '/settings?page=language', { waitUntil: 'load', timeout: 30000 });
       await page.waitForTimeout(SETTLE_MS);
       await page.getByText('Use the in-app keyboard on every text box').click();
       await page.waitForTimeout(800); // the store saves after a short pause

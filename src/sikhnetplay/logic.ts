@@ -3,6 +3,7 @@
 // made by scripts/sikhnet-play-links/build-seed.mjs. Plain TypeScript, so logic.test.mjs can load it in Node.
 // Punjabi and Hindi words below are new: they need a native reader's check.
 import type { Lang } from '../kirtanlibrary/logic';
+import { filterRows } from '../../backend/searchkey.js';
 
 export const TRACK_BASE = 'https://play.sikhnet.com/track/';
 export const PAGE = 50;
@@ -21,9 +22,18 @@ export type Pick = { category?: number; artist?: number; query?: string };
 const fold = (s: string) => s.normalize('NFC').toLocaleLowerCase();
 export function filterTracks(c: Catalogue, { category, artist, query }: Pick): TrackRow[] {
   const words = fold(query || '').split(/\s+/).filter(Boolean);
+  // The artist is searched too (critique M21): every word is in the title or the artist's name, or the whole of what was
+  // typed is an artist's name by its sound ("harjindar", ਹਰਜਿੰਦਰ).
+  const named = words.length ? new Set(artistsBySound(c, query || '')) : null;
+  const names = words.length ? c.artists.map(fold) : [];
   return c.tracks.filter((t) => (category == null || t[4].includes(category)) && (artist == null || t[1] === artist)
-    && (!words.length || words.every((w) => fold(t[0]).includes(w))));
+    && (!words.length || named!.has(t[1]) || (() => { const title = fold(t[0]), who = names[t[1]] || ''; return words.every((w) => title.includes(w) || who.includes(w)); })()));
 }
+const artistsBySound = (c: Catalogue, query: string) => filterRows(c.artists.map((name, i) => ({ name, i })).filter((x) => x.name), query, (x) => x.name).map((x) => x.i);
+
+// SikhNet's own menu, which its site lists among the categories: not folders of recordings (critique M20).
+const MENU_LEFTOVERS = [/^your \d{4} replay$/i, /^surprise me\b/i, /^mainstream$/i];
+export const isMenuLeftover = (name: string) => MENU_LEFTOVERS.some((re) => re.test(name.trim()));
 
 // Categories or artists that have tracks, with how many: [number, name, count].
 export type Group = [number, string, number];
@@ -32,7 +42,7 @@ export function groups(c: Catalogue, by: 'category' | 'artist', query = ''): Gro
   const count = new Array<number>(names.length).fill(0);
   for (const t of c.tracks) for (const i of by === 'category' ? t[4] : [t[1]]) count[i]++;
   const q = fold(query.trim());
-  const list = names.map((n, i): Group => [i, n, count[i]]).filter(([, n, k]) => k > 0 && n && fold(n).includes(q));
+  const list = names.map((n, i): Group => [i, n, count[i]]).filter(([, n, k]) => k > 0 && n && fold(n).includes(q) && !(by === 'category' && isMenuLeftover(n)));
   return by === 'artist' ? list.sort((a, b) => a[1].localeCompare(b[1])) : list;
 }
 
@@ -42,27 +52,27 @@ export const TITLE = 'SikhNet Play';
 export const LABELS: Record<Lang, {
   intro: string; categories: string; artists: string; searchTracks: string; searchArtists: string; tracks: string; open: string;
   back: string; more: string; loading: string; failed: string; retry: string; empty: string; noResults: string; offline: string;
-  off: string; credit: string; read: string;
+  off: string; credit: string;
 }> = {
   en: {
     intro: 'Find a track here and play it in this app’s own player.', categories: 'Categories', artists: 'Artists',
-    searchTracks: 'Search track titles', searchArtists: 'Search artists', tracks: 'Tracks', open: 'Plays in the app’s player', back: 'Back',
+    searchTracks: 'Search tracks or artists', searchArtists: 'Search artists', tracks: 'Tracks', open: 'Plays in the app’s player', back: 'Back',
     more: 'Show more', loading: 'Loading the list…', failed: 'The list did not load.', retry: 'Try again', empty: 'There are no tracks in the list yet.',
     noResults: 'Nothing matches.', offline: 'You seem to be offline. The list is here; playing a track needs the internet.',
-    off: 'SikhNet Play is not switched on.', credit: CREDIT, read: 'List read on',
+    off: 'SikhNet Play is not switched on.', credit: CREDIT,
   },
   pa: {
     intro: 'ਇੱਥੇ ਟਰੈਕ ਲੱਭੋ ਅਤੇ ਇਸੇ ਐਪ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚਲਾਓ।', categories: 'ਸ਼੍ਰੇਣੀਆਂ', artists: 'ਕਲਾਕਾਰ',
-    searchTracks: 'ਟਰੈਕ ਦਾ ਨਾਂ ਖੋਜੋ', searchArtists: 'ਕਲਾਕਾਰ ਖੋਜੋ', tracks: 'ਟਰੈਕ', open: 'ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ', back: 'ਪਿੱਛੇ',
+    searchTracks: 'ਟਰੈਕ ਜਾਂ ਕਲਾਕਾਰ ਖੋਜੋ', searchArtists: 'ਕਲਾਕਾਰ ਖੋਜੋ', tracks: 'ਟਰੈਕ', open: 'ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ', back: 'ਪਿੱਛੇ',
     more: 'ਹੋਰ ਦਿਖਾਓ', loading: 'ਸੂਚੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…', failed: 'ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋਈ।', retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', empty: 'ਸੂਚੀ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਟਰੈਕ ਨਹੀਂ।',
     noResults: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।', offline: 'ਲੱਗਦਾ ਹੈ ਇੰਟਰਨੈੱਟ ਬੰਦ ਹੈ। ਸੂਚੀ ਇੱਥੇ ਹੈ; ਟਰੈਕ ਚਲਾਉਣ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।',
-    off: 'SikhNet Play ਲਿੰਕ ਚਾਲੂ ਨਹੀਂ ਹਨ।', credit: 'SikhNet Play ਤੋਂ। ਆਡੀਓ ਉਸ ਦੇ ਮਾਲਕਾਂ ਦੀ ਹੈ ਅਤੇ ਐਪ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ SikhNet ਤੋਂ ਚੱਲਦੀ ਹੈ।', read: 'ਸੂਚੀ ਪੜ੍ਹਨ ਦੀ ਤਾਰੀਖ਼',
+    off: 'SikhNet Play ਲਿੰਕ ਚਾਲੂ ਨਹੀਂ ਹਨ।', credit: 'SikhNet Play ਤੋਂ। ਆਡੀਓ ਉਸ ਦੇ ਮਾਲਕਾਂ ਦੀ ਹੈ ਅਤੇ ਐਪ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ SikhNet ਤੋਂ ਚੱਲਦੀ ਹੈ।',
   },
   hi: {
     intro: 'यहाँ ट्रैक खोजें और इसी ऐप के अपने प्लेयर में चलाएँ।', categories: 'श्रेणियाँ', artists: 'कलाकार',
-    searchTracks: 'ट्रैक का नाम खोजें', searchArtists: 'कलाकार खोजें', tracks: 'ट्रैक', open: 'ऐप के प्लेयर में चलता है', back: 'वापस',
+    searchTracks: 'ट्रैक या कलाकार खोजें', searchArtists: 'कलाकार खोजें', tracks: 'ट्रैक', open: 'ऐप के प्लेयर में चलता है', back: 'वापस',
     more: 'और दिखाएँ', loading: 'सूची लोड हो रही है…', failed: 'सूची लोड नहीं हुई।', retry: 'फिर कोशिश करें', empty: 'सूची में अभी कोई ट्रैक नहीं है।',
     noResults: 'कुछ नहीं मिला।', offline: 'लगता है इंटरनेट बंद है। सूची यहाँ है; ट्रैक चलाने के लिए इंटरनेट चाहिए।',
-    off: 'SikhNet Play लिंक चालू नहीं हैं।', credit: 'SikhNet Play से। ऑडियो उसके मालिकों का है और ऐप के अपने प्लेयर में SikhNet से चलता है।', read: 'सूची पढ़ने की तारीख',
+    off: 'SikhNet Play लिंक चालू नहीं हैं।', credit: 'SikhNet Play से। ऑडियो उसके मालिकों का है और ऐप के अपने प्लेयर में SikhNet से चलता है।',
   },
 };

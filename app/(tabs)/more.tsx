@@ -7,12 +7,14 @@ import { useChrome } from '@/chrome/useChrome';
 import { useRegroup } from '@/structure/tree';
 import { SING_TITLE } from '@/kirtanlibrary/sing';
 import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/logic';
+import { useNewsReady } from '@/news/feed';
 import { shownSections, type MoreRoute } from '@/more/sections';
 
 export default function More() {
   const { on } = useContent();
   const ct = useChrome();
   const regroup = useRegroup();
+  useNewsReady(); // the News list is on the phone before News is opened
   // Every tile, by the place it opens (typed by MoreRoute, so none can be missing from or added past src/more/sections.ts).
   // Each keeps its own switch; Saved and Settings are always there.
   const tiles: Record<MoreRoute, React.ReactNode> = {
@@ -52,7 +54,7 @@ export default function More() {
     '/familytree': on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} detail={ct('Kept on this phone only')} href="/familytree" /> : null,
     '/favorites': <ArchTile icon="heart" label={ct('Saved')} detail={ct('Banis and Angs you saved')} href="/favorites" />,
     '/seva': on('points') ? <ArchTile icon="diya" label={ct('Seva and streak')} detail={ct('Your diya, days and sangat')} href="/seva" /> : null,
-    '/affirmations': on('affirmations') ? <ArchTile icon="heart-outline" label={ct('Positive affirmations')} detail={ct('Short, kind words')} href="/affirmations" /> : null,
+    '/affirmations': on('affirmations') ? <ArchTile icon="leaf" label={ct('Positive affirmations')} detail={ct('Short, kind words')} href="/affirmations" /> : null,
     '/account': on('accounts') && API_URL ? <ArchTile icon="cloud-upload" label={ct('Save my progress online')} detail={ct('Optional: take your lessons to a new phone')} href="/account" /> : null,
     '/settings': <ArchTile icon="settings" label={ct('Settings')} detail={ct('Reading, appearance, reminders')} href="/settings" />,
     // Send feedback (feat_feedback, off by default) needs the server to send to.

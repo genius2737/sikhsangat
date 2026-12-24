@@ -9,6 +9,7 @@ import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { sourceLine } from '@/devnotes/logic';
+import { DEBUG } from '@/debug';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
 import { LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
@@ -40,7 +41,7 @@ export default function Source() {
       <Stack.Screen options={{ title: name }} />
       <LangPicker />
       <GText size={26} bold>{SOURCES[src].pa}</GText>
-      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src].en, hideDev)}</Text>
+      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)}</Text>
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}

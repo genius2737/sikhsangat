@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { shareWords } from '@/share';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, osmUrl, shareText, toSaved } from './logic';
+import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, type Tr, osmUrl, shareText, shownName, toSaved } from './logic';
 import { openLink } from '@/links/open';
 
 // The last results, for offline viewing. Holds Gurdwara names, distances and coordinates only, never the search origin.
@@ -59,7 +59,7 @@ export async function locate(onAllowed?: () => void): Promise<LocateResult> {
 // The place on OpenStreetMap's own embeddable map, inside the app (owner, 30 Nov 2026: nothing opens the maps app or
 // any other app). The viewer turns the OpenStreetMap link into its map embed (src/links/embed.ts).
 export function openMap(p: Place) {
-  openLink(osmUrl(p), { title: p.name, source: 'OpenStreetMap' });
+  openLink(osmUrl(p), { title: shownName(p.name), source: 'OpenStreetMap' });
 }
 
-export const sharePlace = (p: Place) => { shareWords({ title: p.name, message: shareText(p) }); };
+export const sharePlace = (p: Place, tr?: Tr) => { shareWords({ title: shownName(p.name), message: shareText(p, tr) }); };

@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Icon } from '@/art/Icon';
-import { Card, Pill, type, useTheme } from '@/ui';
+import { Card, Pill, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -40,7 +41,8 @@ export function ReviewNote() {
 // A whole screen behind its switch: off says so; in review it shows the note first.
 export function ReviewGate({ flag, name, children }: { flag: string; name: string; children: React.ReactNode }) {
   const { shown, review } = useSection(flag);
-  if (!shown) return <StateNote art={EmptySaved} body={`${name} is not switched on in this version of the app.`}><HomeButton /></StateNote>;
+  const ct = useChrome();
+  if (!shown) return <StateNote art={EmptySaved} body={ct('{name} is not switched on in this version of the app.', { name: ct(name) })}><HomeButton /></StateNote>;
   return <>{review ? <ReviewNote /> : null}{children}</>;
 }
 
@@ -53,11 +55,12 @@ export function useLang(key: string): [Lang, (l: Lang) => void] {
   return [lang, set];
 }
 export function LangPills({ lang, onChange, langs }: { lang: Lang; onChange: (l: Lang) => void; langs?: Lang[] }) {
+  const ct = useChrome();
   const shown = LANGS.filter((l) => !langs || langs.includes(l.key));
   if (shown.length < 2) return null;
   return (
     <ScrollRow contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-      {shown.map((l) => <Pill key={l.key} label={l.label} active={lang === l.key} onPress={() => onChange(l.key)} accessibilityLabel={`Read in ${l.a11y}`} />)}
+      {shown.map((l) => <Pill key={l.key} label={l.label} active={lang === l.key} onPress={() => onChange(l.key)} accessibilityLabel={ct('Read in {language}', { language: ct(l.a11y) })} />)}
     </ScrollRow>
   );
 }
@@ -65,10 +68,11 @@ export function LangPills({ lang, onChange, langs }: { lang: Lang; onChange: (l:
 // Where the facts were checked: shown under every page of these sections.
 export function Sources({ list }: { list: string[] }) {
   const t = useTheme();
+  const ct = useChrome();
   if (!list.length) return null;
   return (
     <View style={{ marginTop: 12 }}>
-      <Text style={[type.overline, { color: t.sub }]}>SOURCES</Text>
+      <Text style={[typo('overline', ct('Sources')), { color: t.sub }]}>{ct('Sources').toUpperCase()}</Text>
       {list.map((s, i) => <Text key={i} selectable style={[type.small, { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
     </View>
   );

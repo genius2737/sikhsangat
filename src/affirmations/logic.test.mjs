@@ -1,11 +1,12 @@
 // Tests for src/affirmations (Subliminal Affirmation): the words, timing, the safe volume mix, colours, saved state and lists.
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/logic.test.mjs (Node 22.18+)
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PREFS, EMPTY, FLASH_MS, FADE_MS, MAX_ITEMS, MODES, SAFE_MAX, SCHEME_IDS, SILENT_BG_MAX, SILENT_VOICE, SLEEP_OPTIONS, SPEEDS, THEMES,
   TEXT_DEFAULT, TEXT_MAX, TEXT_MIN, WHISPER_MIN,
-  NO_BG_HEADINGS, addItem, bgAllowed, checkText, cleanBg, clampTextSize, cleanPrefs, cleanState, colours, contrast, copyTheme, countByTheme, createList, deleteList, durationFor,
-  editItem, effectiveMode, linesFor, locate, looksLikeGurbani, mix, moveItem, moveList, newId, orderFor, positionAt, recordingName, remaining,
+  NO_BG_HEADINGS, addItem, bgAllowed, checkText, cleanBg, clampTextSize, cleanPrefs, cleanState, packState, colours, contrast, copyTheme, countByTheme, createList, deleteList, durationFor,
+  editItem, effectiveMode, linesFor, locate, looksLikeGurbani, mix, moveItem, moveList, newId, orderFor, playsAtOnce, positionAt, recordingName, remaining,
   removeItem, renameList, setRecording, shuffled, sleepDue, startOf, stepVolume, visibleFor, voiceFor,
   NOISE_BED, NOISE_PEAK, MIN_FLASH_GAP_MS, flashAllowed, flashOpacity, noiseBedWav, voiceIn,
 } from './logic.ts';
@@ -279,6 +280,16 @@ test('saved lists drop bad items, Gurbani lines and unsafe recording paths; the 
   assert.deepEqual(s.source, EMPTY.source);
 });
 
+test('recordings are kept by file name, and an old full path is put right after an iPhone update', () => {
+  const place = (n) => `file:///new/Documents/affirmations-voice/${n}`;
+  const old = 'file:///var/mobile/Containers/Data/Application/OLD-ID/Documents/affirmations-voice/mb1-m1.m4a';
+  const s = cleanState(JSON.stringify({ recordings: { m1: old, m2: 'mb2-m2.m4a', m3: '../x.m4a', m4: 'file:///elsewhere/a.m4a' } }), place);
+  assert.deepEqual(s.recordings, { m1: place('mb1-m1.m4a'), m2: place('mb2-m2.m4a'), m4: 'file:///elsewhere/a.m4a' });
+  const kept = packState(s);
+  assert.deepEqual(JSON.parse(kept).recordings, { m1: 'mb1-m1.m4a', m2: 'mb2-m2.m4a', m4: 'file:///elsewhere/a.m4a' });
+  assert.deepEqual(cleanState(kept, place), s);
+});
+
 // ---------- lists ----------
 test('make, rename, reorder and delete lists; deleting one drops its recordings and stops playing it', () => {
   let s = createList(EMPTY, 'Morning', 'la');
@@ -357,6 +368,17 @@ test('Gurbani is never a background sound: Kirtan, Paath, Katha and Dhadi headin
   assert.ok(cleanPrefs({ bg: t({}) }).bg);
 });
 
+test('L10: "Start: Calm" starts playing, unless a note has not been read or there is no line', () => {
+  const ok = { lines: 5, noteSeen: true, needFlashNote: false };
+  assert.equal(playsAtOnce('1', ok), true);
+  assert.equal(playsAtOnce(undefined, ok), false, 'opened any other way it waits for Play');
+  assert.equal(playsAtOnce('1', { ...ok, lines: 0 }), false);
+  assert.equal(playsAtOnce('1', { ...ok, noteSeen: false }), false);
+  assert.equal(playsAtOnce('1', { ...ok, needFlashNote: true }), false);
+  const read = (f) => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  for (const f of ['app/affirmations/index.tsx', 'app/affirmations/list.tsx']) assert.match(read(f), /'\/affirmations\/play', params: \{ start: '1' \}/, f);
+  assert.match(read('app/affirmations/play.tsx'), /if \(startNow\) \{ router\.setParams\(\{ start: undefined \}\); p\.play\(\); \}/);
+});
 test('Roman-letter Mool Mantar is caught like the Gurmukhi (audit M4)', () => {
   for (const s of ['ik oankaar sat naam karta purakh', 'Ek Onkar', 'Ik Onkaar, Satnam', 'sati naamu', 'nirbhau nirvair akaal moorat', 'gur prasad', 'Ajooni Saibhang'])
     assert.ok(looksLikeGurbani(s), s);

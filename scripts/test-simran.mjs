@@ -1,8 +1,9 @@
 // Tests for the Simran day-key, history and streak logic.
 // Run: npm run test:simran   (Node 22.18+ / 24 runs the .ts import directly)
 // Each case sets process.env.TZ so the same checks run in zones ahead of, at, and behind UTC.
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, cleanTimer, timerClock, dayKey, history, parseDayKey, streak, skyWidth, SKY_MIN, SKY_RATIO, SIMRAN_FIXED } from '../src/simran/logic.ts';
+import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, cleanTimer, timerClock, timerSeconds, timerWithGoal, dayKey, history, parseDayKey, streak, skyWidth, SKY_MIN, SKY_RATIO, SIMRAN_FIXED } from '../src/simran/logic.ts';
 import { readFileSync } from 'node:fs';
 
 let passed = 0;
@@ -148,6 +149,20 @@ test('timed Simran (feat_simran_timer): a new day starts at nothing and keeps th
   assert.equal(cleanTimer({ date: '2026-12-14', seconds: -4, goalMin: 7 }, '2026-12-14').goalMin, 5);
   assert.equal(timerClock(130), '2:10');
   assert.equal(timerClock(0), '0:00');
+});
+
+test('M13: changing the minutes while the timer runs keeps the time already counted, once', () => {
+  const t0 = 1000000;
+  const base = { date: '2026-12-24', seconds: 0, goalMin: 5 };
+  assert.equal(timerSeconds(base, t0, t0 + 7000), 7);
+  const changed = timerWithGoal(base, 15, timerSeconds(base, t0, t0 + 7000));
+  assert.equal(changed.shown.goalMin, 15);
+  assert.equal(timerSeconds(changed.shown, t0, t0 + 7000), 7, '0:07 stays 0:07, not 0:14');
+  assert.equal(timerSeconds(changed.shown, t0, t0 + 8000), 8, 'and it runs on');
+  assert.deepEqual(changed.saved, { date: '2026-12-24', seconds: 7, goalMin: 15 }, 'the phone keeps the whole time, in case the app is closed');
+  const paused = timerWithGoal({ ...base, seconds: 7 }, 10, 7);
+  assert.equal(timerSeconds(paused.shown, null, t0), 7);
+  assert.match(fs.readFileSync(new URL('../src/simran/Timer.tsx', import.meta.url), 'utf8'), /timerWithGoal\(data, m, seconds\)/);
 });
 
 test('the counter fits above the mini player (review, 14 Dec 2026)', () => {

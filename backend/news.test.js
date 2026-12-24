@@ -58,6 +58,12 @@ function decryptPush(body, ua, auth) {
   ok(nz.find((i) => i.link.endsWith('900002')).published === at && nz.find((i) => i.link.endsWith('900002')).topic === 'abroad', 'parseFeed: a time in the future becomes the time it was read; Canada is "Sikhs abroad"');
   const ss = N.parseFeed(fixture('sikhsiyasat'), N.SOURCES.find((s) => s.id === 'sikhsiyasat'), at);
   ok(ss[0].snippet === 'Organisers gave the route and the time…', 'parseFeed: the WordPress [...] mark becomes an ellipsis');
+  // M37: the daily Hukamnama post, titled with its date alone, says what it is; nothing else is retitled.
+  const named = (title, over = {}, src = sgpc) => N.shownTitle({ title, snippet: '', link: 'https://sgpc.net/x/', ...over }, src);
+  ok(named('24-Dec-2026') === 'Hukamnama, 24 December' && named('1 December 2026') === 'Hukamnama, 1 December' && named('05/01/2027') === 'Hukamnama, 5 January', 'M37: a date-only post of the SGPC reads "Hukamnama, 24 December"');
+  const other = N.SOURCES.find((s) => s.id === 'spokesman');
+  ok(named('24-Dec-2026', { link: 'https://x.example/a' }, other) === '24-Dec-2026' && named('24-Dec-2026', { snippet: 'Hukamnama from Sri Darbar Sahib' }, other) === 'Hukamnama, 24 December', 'M37: another paper\'s date-only title is changed only when the post names the Hukamnama');
+  ok(named('Fixture: Weekly langar seva roster') === 'Fixture: Weekly langar seva roster' && named('32-Dec-2026') === '32-Dec-2026' && named('24-Dec-2026 meeting notice') === '24-Dec-2026 meeting notice', 'M37: every other headline stays as the paper wrote it');
   ok(N.parseFeed('<html>not a feed</html>', sgpc, at).length === 0 && N.parseFeed('', sgpc, at).length === 0, 'parseFeed: anything else gives nothing');
   ok(N.topicOf('Amritsar traffic') === 'punjab' && N.topicOf('Weather today') === 'other' && N.topicOf('ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ') === 'panth', 'topicOf: neutral topics from the words');
   ok(N.plain('<p>a &amp;lt;b&amp;gt; &#8217;x&#x2019;</p>') === 'a ’x’', 'plain: markup, entities and entity-encoded markup');

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { Button, Card, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { radius } from '@/theme';
 import { useContent } from '@/content';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -20,7 +20,7 @@ import { listChoices } from '@/affirmations/listChoices';
 import {
   BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
-import { setBgVoice, useBgVoice, useSession } from '@/affirmations/bgvoiceStore';
+import { setBgVoice, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
 import { native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
@@ -44,7 +44,7 @@ function Stepper({ label, text, onMinus, onPlus, minusLabel, plusLabel, atMin, a
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }} accessibilityLabel={`${label} ${text}`}>
       <RoundButton icon="remove-circle-outline" label={`${minusLabel}: ${label}`} disabled={atMin} onPress={onMinus} />
-      <Text style={[type.bodyStrong, { color: t.ink, minWidth: 72, textAlign: 'center' }]} accessibilityLiveRegion="polite">{text}</Text>
+      <Text style={[typo('bodyStrong', text), { color: t.ink, minWidth: 72, textAlign: 'center' }]} accessibilityLiveRegion="polite">{text}</Text>
       <RoundButton icon="add-circle-outline" label={`${plusLabel}: ${label}`} disabled={atMax} onPress={onPlus} />
     </View>
   );
@@ -95,7 +95,7 @@ export default function BackgroundVoiceSettings() {
     Speech.stop().catch(() => {});
     setTesting(true);
     Speech.speak(L(V.sampleLine), {
-      volume: effectiveVolume(vp, false), rate: RATE[vp.speed], voice: vp.voiceId || undefined,
+      volume: effectiveVolume(vp), rate: RATE[vp.speed], voice: vp.voiceId || undefined,
       onDone: () => setTesting(false), onStopped: () => setTesting(false), onError: () => setTesting(false),
     });
   };
@@ -105,19 +105,32 @@ export default function BackgroundVoiceSettings() {
   const voiceList = (voices ?? []).filter((v) => v.language.toLowerCase().startsWith(lang) || !voices?.some((x) => x.language.toLowerCase().startsWith(lang))).slice(0, 30);
   const shownLines = listed.filter((l) => !search.trim() || l.text.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 100);
 
+  // What is running, and when it is paused why, with Play. Off is the switch above it.
+  const running = statusText(pool.length, gapSec, vp.voiceOn, lang);
+  const why = L(session.why === 'other' ? V.pausedOther : V.pausedPlain);
+  const runState = (
+    <View style={{ gap: 8 }}>
+      <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', running), { color: t.ink }]}>{running}</Text>
+      {session.paused ? (
+        <>
+          <Text accessibilityLiveRegion="polite" style={[typo('body', why), { color: t.ink }]}>{why}</Text>
+          <View style={{ alignSelf: 'flex-start' }}><Button title={L(V.play)} onPress={() => voiceEvent('play')} /></View>
+        </>
+      ) : null}
+    </View>
+  );
+
   // ----- the sections -----
   const sectionBody = (id: SectionId) => {
     switch (id) {
       case 'start':
         return (
           <>
-            <Text style={[type.body, { color: t.ink }]}>{L(V.intro)}</Text>
+            <Text style={[typo('body', L(V.intro)), { color: t.ink }]}>{L(V.intro)}</Text>
             {/* The one On/Off (with the photosensitivity notice before the first On); Turn off in the notification is the same Off. */}
             <OnOffSwitch />
-            {session.running ? (
-              <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text>
-            ) : null}
-            {session.running && session.waiting ? <Text style={[type.body, { color: t.ink }]}>{L(V.waitingSchedule)}</Text> : null}
+            {session.running ? runState : null}
+            {session.running && session.waiting ? <Text style={[typo('body', L(V.waitingSchedule)), { color: t.ink }]}>{L(V.waitingSchedule)}</Text> : null}
             {caps.minimise ? <Toggle label={L(V.minimise)} value={vp.minimiseOnStart} onChange={(v) => setBgVoice({ minimiseOnStart: v })} /> : null}
             <Help>{L(os === 'android' ? V.screenOffAndroid : os === 'ios' ? V.screenOffIos : V.screenOffWeb)}</Help>
             <OverOtherApps />
@@ -127,7 +140,7 @@ export default function BackgroundVoiceSettings() {
         const cats = categoriesOf(lines);
         return (
           <>
-            <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{`${L(V.selected)}: ${pool.length}`}</Text>
+            <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', `${L(V.selected)}: ${pool.length}`), { color: t.ink }]}>{`${L(V.selected)}: ${pool.length}`}</Text>
             {on('affirm_edit') ? (
               <>
                 <Label>{L(EDIT.source)}</Label>
@@ -173,12 +186,12 @@ export default function BackgroundVoiceSettings() {
               <Text style={{ color: colourFor(ev.colour, dark), opacity: Math.max(op, 0.6), fontSize: sz, lineHeight: sz * 1.9 }}>{L(V.sampleLine)}</Text>
             </View>
             <Label>{L(V.size)}</Label>
-            <Stepper label={L(V.size)} text={`${sz}`} minusLabel={L(V.shorter)} plusLabel={L(V.longer)} atMin={sz <= SIZE_RANGE.min} atMax={sz >= SIZE_RANGE.max}
+            <Stepper label={L(V.size)} text={`${sz}`} minusLabel={L(V.smaller)} plusLabel={L(V.bigger)} atMin={sz <= SIZE_RANGE.min} atMax={sz >= SIZE_RANGE.max}
               onMinus={() => setEverywhere({ size: sz - 2 })} onPlus={() => setEverywhere({ size: sz + 2 })} />
             <Label>{L(V.colour)}</Label>
             <Choice label={L(V.colour)} value={ev.colour} options={COLOURS.map((c) => [c, L(V.colours[c])])} onChange={(c) => setEverywhere({ colour: c })} />
             <Label>{L(V.transparency)}</Label>
-            <Stepper label={L(V.transparency)} text={`${Math.round(op * 100)}%`} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={op <= 0.04} atMax={op >= CAPS.maxOpacity}
+            <Stepper label={L(V.transparency)} text={`${Math.round(op * 100)}%`} minusLabel={L(V.fainter)} plusLabel={L(V.clearer)} atMin={op <= 0.04} atMax={op >= CAPS.maxOpacity}
               onMinus={() => setEverywhere({ opacity: Math.max(0.04, op - 0.02) })} onPlus={() => setEverywhere({ opacity: Math.min(CAPS.maxOpacity, op + 0.02) })} />
             <Help>{L(V.transparencyHelp)}</Help>
           </>
@@ -190,8 +203,8 @@ export default function BackgroundVoiceSettings() {
             <Label>{L(V.everyN)}</Label>
             <Stepper label={L(V.everyN)} text={`${gapSec} ${L(V.secondsUnit)}`} minusLabel={L(V.shorter)} plusLabel={L(V.longer)} atMin={gapSec <= INTERVAL_RANGE.min} atMax={gapSec >= INTERVAL_RANGE.max}
               onMinus={() => setEverywhere({ intervalSec: clampInterval(gapSec - (gapSec > 60 ? 10 : 1)) })} onPlus={() => setEverywhere({ intervalSec: clampInterval(gapSec + (gapSec >= 60 ? 10 : 1)) })} />
-            <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{`${perHour(gapSec)} ${L(V.perHour)}`}</Text>
-            <Text style={[type.body, { color: t.ink }]}>{`${L(V.shownFor)} ${shownText}`}</Text>
+            <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', `${perHour(gapSec)} ${L(V.perHour)}`), { color: t.ink }]}>{`${perHour(gapSec)} ${L(V.perHour)}`}</Text>
+            <Text style={[typo('body', `${L(V.shownFor)} ${shownText}`), { color: t.ink }]}>{`${L(V.shownFor)} ${shownText}`}</Text>
             <Help>{L(V.shownForFloor)}</Help>
           </>
         );
@@ -231,31 +244,32 @@ export default function BackgroundVoiceSettings() {
                 onMinus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume - 0.1, 0.3) })} onPlus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume + 0.1, 0.3) })} />
             ) : <Help>{L(V.mixBgNone)}</Help>}
             <Help>{L(V.duckNote)}</Help>
+            {os !== 'android' ? <Help>{L(V.otherAppsNote)}</Help> : null}
           </>
         );
       }
       case 'guide':
-        return <>{helpLines(lang).map((h, i) => <Text key={i} style={[type.body, { color: t.ink, marginBottom: 8 }]}>{h}</Text>)}</>;
+        return <>{helpLines(lang).map((h, i) => <Text key={i} style={[typo('body', h), { color: t.ink, marginBottom: 8 }]}>{h}</Text>)}</>;
       case 'allday': {
         const a = vp.allDay;
         const setAll = (c: Partial<typeof a>) => setBgVoice({ allDay: { ...a, ...c } });
-        if (os === 'web') return <><Text style={[type.body, { color: t.ink }]}>{L(V.webAllDay)}</Text></>;
-        if (os === 'ios') return <><Text style={[type.body, { color: t.ink }]}>{L(V.iosAllDay)}</Text></>;
-        if (!native) return <><Text style={[type.body, { color: t.ink }]}>{L(V.androidNoNative)}</Text></>;
+        if (os === 'web') return <><Text style={[typo('body', L(V.webAllDay)), { color: t.ink }]}>{L(V.webAllDay)}</Text></>;
+        if (os === 'ios') return <><Text style={[typo('body', L(V.iosAllDay)), { color: t.ink }]}>{L(V.iosAllDay)}</Text></>;
+        if (!native) return <><Text style={[typo('body', L(V.androidNoNative)), { color: t.ink }]}>{L(V.androidNoNative)}</Text></>;
         const keys = permissionKeys();
         const step = (m: number, d: number) => (((m + d) % 1440) + 1440) % 1440;
         return (
           <>
-            <Text style={[type.body, { color: t.ink }]}>{L(V.allDayIntro)}</Text>
-            <Card tone="sand"><Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{L(V.batteryWarn)}</Text></Card>
+            <Text style={[typo('body', L(V.allDayIntro)), { color: t.ink }]}>{L(V.allDayIntro)}</Text>
+            <Card tone="sand"><Text accessibilityLiveRegion="polite" style={[typo('body', L(V.batteryWarn)), { color: t.ink }]}>{L(V.batteryWarn)}</Text></Card>
             <Toggle label={L(V.allDayOn)} value={a.on} onChange={(v) => setAll({ on: v, warningSeen: true })} />
             <SectionTitle title={L(V.permsTitle)} />
             {keys.map((k) => {
               const ok = perms ? perms[k] : false;
               return (
                 <Card key={k}>
-                  <Text style={[type.bodyStrong, { color: t.ink }]}>{`${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`}</Text>
-                  <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(V.perms[k].why)}</Text>
+                  <Text style={[typo('bodyStrong', `${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`), { color: t.ink }]}>{`${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`}</Text>
+                  <Text style={[typo('body', L(V.perms[k].why)), { color: t.ink, marginTop: 4 }]}>{L(V.perms[k].why)}</Text>
                   {!ok ? <View style={{ marginTop: 10 }}><Button title={L(V.openSettings)} tone="ghost" onPress={() => openPermission(k)} /></View> : null}
                 </Card>
               );
@@ -295,31 +309,31 @@ export default function BackgroundVoiceSettings() {
               {ids.map((id) => (
                 <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id }} aria-selected={section === id} accessibilityLabel={title(id)} onPress={() => setOpen(id)}
                   style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.control, backgroundColor: section === id ? t.card : 'transparent', borderWidth: 1, borderColor: section === id ? t.line : 'transparent' }}>
-                  <Text style={[section === id ? type.bodyStrong : type.body, { color: t.ink }]}>{title(id)}</Text>
+                  <Text style={[typo(section === id ? 'bodyStrong' : 'body', title(id)), { color: t.ink }]}>{title(id)}</Text>
                 </Pressable>
               ))}
             </View>
             <View style={{ flex: 1, gap: 12 }}>
-              <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title(section)}</Text>
+              <Text accessibilityRole="header" style={[typo('title', title(section)), { color: t.ink }]}>{title(section)}</Text>
               {sectionBody(section)}
             </View>
           </View>
         ) : open === null ? (
           <View style={{ gap: 8 }}>
             <OnOffSwitch />
-            {session.running ? <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text> : null}
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{L(V.menu)}</Text>
+            {session.running ? runState : null}
+            <Text accessibilityRole="header" style={[typo('title', L(V.menu)), { color: t.ink }]}>{L(V.menu)}</Text>
             {ids.map((id) => (
               <Pressable key={id} accessibilityRole="button" accessibilityLabel={title(id)} onPress={() => setOpen(id)}
                 style={{ minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
-                <Text style={[type.bodyStrong, { color: t.ink }]}>{title(id)}</Text>
+                <Text style={[typo('bodyStrong', title(id)), { color: t.ink }]}>{title(id)}</Text>
               </Pressable>
             ))}
           </View>
         ) : (
           <View style={{ gap: 12 }}>
             <Button title={L(V.back)} tone="ghost" onPress={() => setOpen(null)} accessibilityLabel={L(V.back)} />
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title(open)}</Text>
+            <Text accessibilityRole="header" style={[typo('title', title(open)), { color: t.ink }]}>{title(open)}</Text>
             {sectionBody(open)}
           </View>
         )}

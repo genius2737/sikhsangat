@@ -7,6 +7,7 @@ import { Icon } from '@/art/Icon';
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { Card, GURMUKHI_LINE, MIN_TOUCH, P, Screen, hasGurmukhi, type, typo, useTheme } from '@/ui';
 import { LINK_TEXT, linkKind, siteName, sourceLine } from '@/links/logic';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import Viewer from '@/links/Viewer';
 import { embedFor } from '@/links/embed';
 import { EmbedView } from '@/links/EmbedView';
@@ -25,6 +26,8 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default function View_() {
   const t = useTheme();
+  const ct = useChrome();
+  const say = useSaid();
   const { on } = useContent();
   const saved = useSavedPages();
   const p = useLocalSearchParams<{ url?: string; title?: string; source?: string; snippet?: string; published?: string; page?: string; nosaved?: string }>();
@@ -51,10 +54,10 @@ export default function View_() {
       // One line, inside the room left by Back, so a long title never pushes the screen wider than the phone.
       headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title), { color: t.ink, fontSize: 17, lineHeight: hasGurmukhi(title) ? GURMUKHI_LINE(17) : type.label.lineHeight, maxWidth: Math.max(120, width - 150) }]}>{title}</Text>,
       headerLeft: () => (
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={LINK_TEXT.back} hitSlop={6}
+        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={ct(LINK_TEXT.back)} hitSlop={6}
           style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
           <Icon name="chevron-back" size={22} color={t.ink} />
-          <Text style={[type.label, { color: t.ink }]}>{LINK_TEXT.back}</Text>
+          <Text style={[typo('label', ct(LINK_TEXT.back)), { color: t.ink }]}>{ct(LINK_TEXT.back)}</Text>
         </Pressable>
       ),
     }} />
@@ -76,7 +79,7 @@ export default function View_() {
   if (plan) return <View style={{ flex: 1, backgroundColor: t.bg }}>{header}<ExternalPlayer plan={plan} title={title} url={url} /></View>;
   const embed = linkKind(url) === 'web' && !!embedFor(url);
   if (linkKind(url) !== 'web') {
-    return <Screen wide>{header}<Card><P>{LINK_TEXT.notWeb}</P></Card></Screen>;
+    return <Screen wide>{header}<Card><P>{ct(LINK_TEXT.notWeb)}</P></Card></Screen>;
   }
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -87,7 +90,7 @@ export default function View_() {
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
         <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}
-          fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={LINK_TEXT.storyNote(one(p.source) || source)} /> : undefined} />
+          fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={say(LINK_TEXT.storyNote(one(p.source) || source))} /> : undefined} />
       )}
     </View>
   );

@@ -60,6 +60,7 @@ test('a full current-version save round-trips', () => {
     favFolders: [{ id: 'f-nitnem', name: 'Nitnem', keys: ['hukamnama'] }],
     favMeta: { hukamnama: { title: 'Hukamnama' } },
     favSeeded: true,
+    pothiJoined: true,
     simran: { '2025-03-01': 10 },
     simranGoals: { '2025-03-01': 54 },
     simranOthers: { '2025-03-01': 4 },

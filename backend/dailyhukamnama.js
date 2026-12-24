@@ -184,7 +184,8 @@ function fromBaniDB(j) {
       lines.push({
         id: v.verseId, shabad: Number.isInteger(v.shabadId) ? v.shabadId : null,
         ang: Number.isInteger(v.pageNo) ? v.pageNo : null, line: Number.isInteger(v.lineNo) ? v.lineNo : null,
-        gurmukhi, translit: pick(tl.en, tl.english), translitHi: /[ऀ-ॿ]/.test(translitHi) ? translitHi : '',
+        // BaniDB's mark of a Gurbani line: Prof. Sahib Singh's meaning. A heading has none (src/dailyhukamnama/logic.ts headingFrom).
+        meant: !!str(uni(pu.ss)), gurmukhi, translit: pick(tl.en, tl.english), translitHi: /[ऀ-ॿ]/.test(translitHi) ? translitHi : '',
         english: pick(en.bdb, en.ssk, en.ms), punjabi: pick(uni(pu.ss), uni(pu.ft), uni(pu.bdb), uni(pu.ms)), hindi: pick(hi.ss, hi.sts),
       });
       if (lines.length >= LIMITS.lines) break;

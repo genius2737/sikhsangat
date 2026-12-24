@@ -48,29 +48,29 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // Job 217
   'app/(tabs)/nitnem.tsx', 'app/hukamnama.tsx', 'app/daily-hukamnama.tsx', 'app/affirmations/background.tsx', 'src/Reader.tsx', 'src/nitnem/PolishRows.tsx', 'src/home/PolishHero.tsx', 'src/home/NextUp.tsx', 'src/home/StoryOfTheDay.tsx', 'src/listen/ContinueListening.tsx', 'src/calendar/EventDetail.tsx',
   // Screen names (B3): Learn Gurmukhi / Punjabi
-  'app/learn/index.tsx', 'app/learn/letters.tsx', 'app/learn/progress.tsx', 'app/learn/course.tsx',
+  'src/learn/pages/index.tsx', 'src/learn/pages/letters.tsx', 'src/learn/pages/progress.tsx', 'src/learn/pages/course.tsx',
   // Round 3: a Guru's page and the drawn keyboard of Learn Harmonium
   'app/guru/[id].tsx', 'src/harmonium/tutor.tsx',
   // The Learn / Gurus / History words (src/chrome/learnArea.ts)
   'app/gurus.tsx', 'app/history.tsx', 'app/sakhis.tsx', 'app/sakhi/[id].tsx', 'app/personalities.tsx', 'app/historic-gurdwaras.tsx', 'src/names/NameDetail.tsx', 'src/names/NameRow.tsx', 'src/names/Layout.tsx',
   'src/gurmukhi/LetterDetail.tsx', 'src/gurmukhi/Practice.tsx', 'src/gurmukhi/SoundParts.tsx', 'src/learn/components.tsx', 'src/learn/CoachCard.tsx',
-  'app/learn/placement.tsx', 'app/learn/missed.tsx', 'app/learn/barakhadi.tsx', 'app/learn/level.tsx', 'app/learn/play.tsx', 'app/learn/step.tsx', 'app/learn/record.tsx',
+  'src/learn/pages/placement.tsx', 'src/learn/pages/missed.tsx', 'src/learn/pages/barakhadi.tsx', 'src/learn/pages/level.tsx', 'src/learn/pages/play.tsx', 'src/learn/pages/step.tsx', 'src/learn/pages/record.tsx',
   // Round 3: Gurdwara cards and Baby names
   'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx',
   // My Gurdwaras (feat_gurdwara_follow)
   'app/my-gurdwaras.tsx', 'app/gurdwaras.tsx', 'app/historic-gurdwaras.tsx', 'app/sangrand.tsx', 'app/calendar.tsx', 'src/calendar/Layout.tsx', 'src/simran/WeekBars.tsx', 'src/simran/Timer.tsx',
   // The falling notes game (feat_harm_game); Learn Harmonium home calls it chromeT, as ct there is the 30-day course's
-  'app/harmonium/game.tsx', 'app/harmonium/game-play.tsx', 'app/harmonium/index.tsx',
+  'src/harmonium/pages/game.tsx', 'src/harmonium/pages/game-play.tsx', 'src/harmonium/pages/index.tsx',
   // Learn Harmonium: Drone and practice (feat_harm_drone)
-  'app/harmonium/drone.tsx', 'src/harmonium/droneUi.tsx',
+  'src/harmonium/pages/drone.tsx', 'src/harmonium/droneUi.tsx',
   // Learn Harmonium screens other than the tutor (src/harmonium/screenStrings.ts)
-  'app/harmonium/glossary.tsx', 'app/harmonium/key.tsx', 'app/harmonium/instrument.tsx', 'app/harmonium/lesson.tsx', 'app/harmonium/practice.tsx', 'app/harmonium/play.tsx', 'src/harmonium/screens.tsx',
-  'app/harmonium/missed.tsx', 'app/harmonium/shabads.tsx', 'app/harmonium/shabad.tsx', 'app/harmonium/step.tsx', 'app/sing/[id].tsx',
+  'src/harmonium/pages/glossary.tsx', 'src/harmonium/pages/key.tsx', 'src/harmonium/pages/instrument.tsx', 'src/harmonium/pages/lesson.tsx', 'src/harmonium/pages/practice.tsx', 'src/harmonium/pages/play.tsx', 'src/harmonium/screens.tsx',
+  'src/harmonium/pages/missed.tsx', 'src/harmonium/pages/shabads.tsx', 'src/harmonium/pages/shabad.tsx', 'src/harmonium/pages/step.tsx', 'app/sing/[id].tsx',
   'src/harmonium/components.tsx', 'src/harmonium/coachUi.tsx', 'src/harmonium/Keyboard.tsx', 'src/harmonium/GameBoard.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-  const name = f === 'app/harmonium/index.tsx' ? 'chromeT' : 'ct';
+  const name = f === 'src/harmonium/pages/index.tsx' ? 'chromeT' : 'ct';
   const call = name === 'ct' ? /\bct\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g : /\bchromeT\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
   for (const m of src.matchAll(call)) {
     const key = (m[1] ?? m[2]).replace(/\\'/g, "'");

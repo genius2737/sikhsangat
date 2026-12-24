@@ -1,0 +1,79 @@
+// Brings new starter rows to a server that already has its own content (M47, 24 December 2026: the server showed 49 Sikh
+// terms while the code had 59). The five lists of the Review queue (backend/review.js ITEM_COLLECTIONS) are copied from
+// src/data/seed only the first time a server starts; after that a row added to the code never arrived unless somebody ran
+// `npm run seed:review`. Now each start does it, with the same record (DATA_DIR/<list>-seed.json), so both can be used.
+//
+//   - a new starter row is added WAITING FOR REVIEW, whatever the starter file says: no one but the owner sees it until it
+//     is approved in the dashboard's Review queue;
+//   - a row the list already has is never changed (the owner's edits and approvals stay), with one exception: a field that
+//     is still, letter for letter, a text we shipped and have since corrected (CORRECTED below) takes the corrected text;
+//   - a row the owner deleted does not come back: what was added once is in the record. On a server with no record yet, the
+//     first sakhis (shipped already approved, so without a review value) count as deleted when they are missing. Any other
+//     missing starter row arrives as waiting for review; deleted once more, it stays away.
+// Runs before the server answers anything (server.js). Zero dependencies; tested by backend/startersync.test.js.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { writeAtomic, writeVersion } = require('./atomicjson');
+const { ITEM_COLLECTIONS } = require('./review');
+
+const textHash = (v) => crypto.createHash('sha1').update(String(v == null ? '' : v).replace(/\r\n/g, '\n').trim()).digest('hex').slice(0, 16);
+
+// Texts we shipped that name a Guru without "Guru" and "Ji" (M44): { list: { row: { field: hash of the shipped text } } }.
+const CORRECTED = {
+  sakhis: {
+    s1: { body: '1271d4ac97c88f6e', bodyPa: 'd11d61b25ca2d18c', bodyHi: '098a654d7eb84476' },
+    s2: { body: 'a4783d6ff3a27d6d' },
+    s4: { body: 'cdf27772fe074ef7' },
+    s11: { title: 'a41c02f9cb384b12', titlePa: '24bfde57e14a9128', titleHi: 'ea9821451ec78c17' },
+    s15: { body: 'cf2a5bab0bf6d172', bodyPa: 'cba39a5cdc601cae', bodyHi: '5b471b27c7c7339f' },
+  },
+};
+
+// Pure. stored: the server's rows; seed: the starter rows; applied: { id: true } from earlier runs, or null for none.
+function mergeStarters(stored, seed, applied, corrected = {}) {
+  const rows = (Array.isArray(stored) ? stored : []).map((r) => (r && typeof r === 'object' ? { ...r } : r));
+  const done = { ...(applied || {}) };
+  const at = new Map(rows.map((r, i) => [r && String(r.id), i]));
+  let added = 0, fixed = 0;
+  for (const s of Array.isArray(seed) ? seed : []) {
+    if (!s || !s.id) continue;
+    const i = at.get(String(s.id));
+    if (i !== undefined) {
+      for (const [k, h] of Object.entries(corrected[s.id] || {})) {
+        if (s[k] && rows[i][k] !== s[k] && textHash(rows[i][k]) === h) { rows[i][k] = s[k]; fixed++; }
+      }
+    } else if (!done[s.id] && (applied || s.review)) {
+      rows.push({ ...s, review: 'needs review' });
+      added++;
+    }
+    done[s.id] = true;
+  }
+  return { rows, added, fixed, applied: done };
+}
+
+function readJson(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw e; } }
+
+// Returns { list: { added, fixed } } for the lists that changed. A list with a damaged file is left alone.
+function syncStarters(dataDir, seedDir) {
+  const report = {};
+  for (const list of ITEM_COLLECTIONS) {
+    try {
+      const seed = readJson(path.join(seedDir, `${list}.json`), null);
+      if (!Array.isArray(seed)) continue;
+      const file = path.join(dataDir, `${list}.json`), recFile = path.join(dataDir, `${list}-seed.json`);
+      const rec = readJson(recFile, null);
+      const before = rec && rec.applied && typeof rec.applied === 'object' ? rec.applied : null;
+      const stored = readJson(file, null);
+      // Not stored yet: the server copies the whole starter file when the list is first read, so every row is on record now.
+      const r = stored === null ? { added: 0, fixed: 0, applied: { ...(before || {}), ...Object.fromEntries(seed.filter((s) => s && s.id).map((s) => [s.id, true])) } }
+        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list]) : null;
+      if (!r) continue;
+      if (r.added || r.fixed) { writeAtomic(file, JSON.stringify(r.rows, null, 2)); writeVersion(dataDir); report[list] = { added: r.added, fixed: r.fixed }; }
+      if (!before || Object.keys(r.applied).some((id) => !before[id])) writeAtomic(recFile, JSON.stringify({ applied: r.applied, updatedAt: new Date().toISOString() }));
+    } catch (e) { console.error(`Starter rows of ${list} not checked:`, e.code || e.message); }
+  }
+  return report;
+}
+
+module.exports = { syncStarters, mergeStarters, textHash, CORRECTED };

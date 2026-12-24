@@ -2,7 +2,8 @@
 // The fixture is BaniDB's own structure for nine banis (scripts/sections/make-fixture.mjs).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildSections, paneWorthIt, sectionAt, sectionByNumber, searchLines, gurmukhiInitials, lineIn, HEADING_MIN } from './sections.ts';
+import { SECTION_TEXT, sectionName } from './sectionStrings.ts';
+import { closingNumber, buildSections, paneWorthIt, sectionAt, sectionByNumber, searchLines, gurmukhiInitials, lineIn, HEADING_MIN } from './sections.ts';
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const fx = JSON.parse(read('./sections.fixture.json'));
 const verses = (id) => fx[id].rows.map(([header, paragraph, ang, gurmukhi, translit]) => ({ header, paragraph, ang, gurmukhi, translit }));
@@ -88,6 +89,29 @@ assert.equal(paneWorthIt(buildSections(Array.from({ length: 30 }, (_, i) => ({ g
 assert.equal(paneWorthIt(buildSections([{ gurmukhi: 'ਅ', paragraph: 1 }, { gurmukhi: 'ਅ', paragraph: 2 }])), true, 'two paragraphs of its own');
 assert.equal(paneWorthIt(buildSections([])), false);
 assert.match(read('../Reader.tsx'), /const hasPane = paneOn && paneWorthIt\(model\)/);
+
+// M9: sections are called by the bani's own count, not by their place in a list.
+const japji = buildSections(verses(2), 2), jv = verses(2), E = SECTION_TEXT.en;
+assert.equal(japji.unit, 'pauri'); assert.equal(japji.last, 38, 'Japji Sahib has 38 pauris, not 43 sections');
+const p25 = sectionByNumber(japji, '25');
+assert.equal(closingNumber(jv[p25.end - 1].gurmukhi), 25, 'Join at pauri 25 opens pauri 25');
+assert.equal(sectionName(E, japji, p25), 'Pauri 25');
+for (const s of japji.list) if (s.unit === 'pauri') assert.equal(closingNumber(jv[s.end - 1].gurmukhi), s.num);
+assert.equal(jv[sectionByNumber(japji, '1').first].gurmukhi, 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥');
+assert.equal(sectionName(E, japji, japji.list[0]), 'Opening');
+assert.equal(sectionName(E, japji, japji.list.at(-1)), 'Salok', 'BaniDB\'s own heading over the last one');
+for (const bad of ['0', '39', '43', 'x']) assert.equal(sectionByNumber(japji, bad), null);
+const anand = buildSections(verses(10), 10);
+assert.equal(anand.last, 40); assert.equal(anand.list.length, 40, 'the heading lines stand with the first pauri');
+assert.equal(suk.unit, 'ashtpadi'); assert.equal(suk.last, 24);
+assert.equal(sectionByNumber(suk, '5'), ash[4]); assert.equal(sectionName(E, suk, ash[4]), 'Ashtpadi 5');
+assert.equal(sectionName(E, suk, suk.list[0]), 'Salok 1');
+assert.equal(asa.unit, 'pauri'); assert.equal(asa.last, 24);
+const sidh = buildSections(verses(34), 34);
+assert.equal(sidh.unit, 'verse'); assert.equal(sidh.last, 73); assert.equal(sectionName(E, sidh, sectionByNumber(sidh, '7')), 'No. 7', 'the text has a number and no word for it: only the number');
+const rehras = buildSections(verses(21), 21);
+assert.equal(sectionName(E, rehras, rehras.list[2]), 'Section 3', 'no count of its own: by place');
+assert.equal(closingNumber('ਅ ॥੧॥ ਰਹਾਉ ॥'), 0);
 
 // Script choice shows BaniDB's text unchanged; Gurmukhi where the script has none.
 const one = { gurmukhi: 'ਅ', translit: 'a', hindiTranslit: '', english: 'A' };

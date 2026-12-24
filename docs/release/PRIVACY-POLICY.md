@@ -14,6 +14,18 @@ This replaces nothing yet: docs/PRIVACY-TEMPLATE.md is the older draft. Two stat
 corrected here: Ask Sangat Saathi does keep a question when the person presses thumbs-down, and recordings made with a
 recorder code are sent to the server.
 
+**In the app (24 December 2026).** The same policy is now a page inside the app (`/privacy`: app/privacy.tsx, words in
+src/privacy/policy.ts), linked from Settings, Save my progress online and Credits. It is still a draft for the owner's
+approval. The page leaves out features that are switched off, and any sentence whose bracket below is not filled in. The
+owner's details go in one list, `OWNER_DETAILS` in src/privacy/policy.ts: date of publishing, name, email, postal
+address, website address, answer time in days, and one sentence about the hosting company's access logs if it keeps any.
+On the website the page's own address is the public address the stores ask for.
+
+Checking every statement against the code again on 24 December 2026 changed these: Kirat (on since 22 December) does ask
+for contact details and sends photos, and had no section; words typed in a search are sent to BaniDB or our server; a
+phone's own backup may hold a copy of what is on the device; the microphone is also used by Learn Harmonium and Positive
+affirmations; an account also keeps the person's own affirmation lists.
+
 ---
 
 # Privacy Policy for Sangat Saathi
@@ -25,7 +37,8 @@ information when you use the app on a phone or tablet, or on our website at [htt
 
 ## In short
 
-- You do not need an account. The app does not ask for your name, email address or phone number.
+- You do not need an account. We ask for contact details only if you choose to post on Kirat, because people use them to
+  reach you.
 - What you save in the app (favourites, reading and listening progress, Simran counts, reminders, settings, downloads,
   your recordings) stays on your device.
 - The app has no advertising, no analytics and no crash-reporting tools, and it does not track you across other apps or
@@ -42,18 +55,20 @@ The app keeps these in its own private storage on your device. We cannot see the
 - reminder and alarm times
 - Learn Gurmukhi progress and the practice log of Sing Kirtan
 - audio you download to listen offline
-- recordings of your own voice made in Sing Kirtan or Learn Gurmukhi (unless you use a recorder code, see below)
+- recordings of your own voice made in Sing Kirtan, Learn Gurmukhi or Positive affirmations (unless you use a recorder code, see below)
 - the last Gurdwara search results (Gurdwara names, distances and map points, never your own location)
 
-They are removed when you uninstall the app or clear its storage.
+They are removed when you uninstall the app or clear its storage. If your phone makes its own backup, for example to
+Google or iCloud, that backup may hold a copy, under your phone's settings.
 
 > *Checked in: src/store.tsx and the AsyncStorage keys of each feature; src/gurdwaras/hooks.ts (SAVED_KEY holds
 > places, never the search origin); app.json microphone text.*
 
 ## Where the app gets its content
 
-To show content, the app connects to these services. The requests carry none of your saved information, but like any
-internet request each service receives your device's IP address so it can send the answer back.
+To show content, the app connects to these services. The requests carry none of your saved information. Words you type in
+a search are sent to the service that is searched (BaniDB for Gurbani, our server for its own lists). Like any internet
+request, each service receives your device's IP address so it can send the answer back.
 
 - **BaniDB** (`api.banidb.com`) for Gurbani text and translations. Gurbani text and translations courtesy of BaniDB.
 - **Our server** (`[https://api address]`) for Sakhis, lists, settings and other app content. Our server does not keep
@@ -77,7 +92,16 @@ which is not run by OpenStreetMap. If you type a town instead, the name is sent 
 
 > *Checked in: src/gurdwaras/logic.ts (OVERPASS, NOMINATIM, roundCoord, LOCATION_NOTICE), src/gurdwaras/hooks.ts.*
 
-**Playback problem reports (on at launch).** When a radio station or kirtan recording fails to play, the app tells our
+**Kirat (on at launch).** If you post on Kirat, your words, town, photos and the contact details you type are sent to our
+server. Each post is checked first. Once approved, anyone using Kirat can see it, with your contact details, as you agree
+on the form. An Ardas request holds no contact details, and can have no name. Where a photo was taken is removed from it.
+Job, seva and Ardas posts end 45 days after approval, and a satsang ends after its date. An ended post, or one that was
+not approved, is deleted 30 days later; other posts stay until they are deleted. You can delete your own post at any time
+in My posts, on the device that sent it. A report about a post keeps only the reason and the note.
+
+> *Checked in: src/kirat/logic.ts, src/kirat/photos.ts, backend/kirat.js (JOB_DAYS, KEEP_AFTER_DAYS, prune).*
+
+**Playback problem reports (on at launch).** When a radio station or a recording from one of the app's lists fails to play, the app tells our
 server which list and which item failed and one word for why (for example "timeout"). Nothing about you or your device is
 included. Our server keeps only a count per item, so the owner can fix broken links.
 
@@ -115,8 +139,8 @@ alerts off.
 > *Checked in: src/news/push.ts, backend/newspush.js.*
 
 **Save my progress online (only if switched on).** If you make an account, our server keeps the username you choose,
-your password and a recovery code (stored only as one-way hashes), and your learning progress, Saved items and Simran
-counts. You can delete your account and everything saved with it from the account screen. **Sign in with Google or
+your password and a recovery code (stored only as one-way hashes), and your learning progress, your own affirmation
+lists, Saved items and Simran counts. You can delete your account and everything saved with it from the account screen. **Sign in with Google or
 Apple** (only if switched on) keeps only an account number that Google or Apple makes for this app, never your name,
 email or photo.
 
@@ -155,16 +179,16 @@ app or in your device settings.
 
 - **Location**, only for the Gurdwara finder, only when you use it.
 - **Notifications**, for reminders and the Gurbani alarm you set.
-- **Microphone**, only when you choose a feature that listens or records (Sing Kirtan, Learn Gurmukhi). Recordings stay on
-  your device unless you send them with a recorder code.
+- **Microphone**, only when you choose a feature that listens or records (Sing Kirtan, Learn Gurmukhi,
+  Learn Harmonium, Positive affirmations). Recordings stay on your device unless you send them with a recorder code.
 - **Alarms and reminders**, so the Gurbani alarm rings on time.
-- **Photos** (only if the family tree is switched on), to choose a photo for a person.
+- **Photos**, only the ones you choose, for a Kirat post or (if the family tree is switched on) for a person in it.
 
 You can refuse any of these; the rest of the app keeps working.
 
 ## Children
 
-The app has no ads and no chat, and we do not knowingly collect personal information from children. [*Keep the app's
+The app has no ads and no chat, and we do not knowingly collect personal information from children. People reach each other from a Kirat post by phone, WhatsApp or email, outside the app. [*Keep the app's
 target audience at 13 and over in Play Console unless you also follow Google's Families policy.*]
 
 ## Security

@@ -283,7 +283,7 @@ test('Amritvela Trust: links only, licence pending, no duplicate link or name wi
   const rows = seed('amritvela_links');
   const media = require('./mediaresolve');
   assert.ok(rows.length > 250, `${rows.length} rows`);
-  assert.ok(rows.every((r) => r.license === 'Permission pending from Amritvela Trust' && r.opens === 'official page' && !r.stream));
+  assert.ok(rows.every((r) => r.license === 'Amritvela Trust' && r.opens === 'official page' && !r.stream));
   assert.equal(new Set(rows.map((r) => r.url.toLowerCase())).size, rows.length, 'no link twice');
   const timed = rows.filter((r) => r.duration);
   assert.equal(new Set(timed.map((r) => L.nameKeyOf('amritvela_links')(r))).size, timed.length, 'no name and duration twice');

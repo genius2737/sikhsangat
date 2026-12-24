@@ -5,6 +5,7 @@ import { Reader } from '@/Reader';
 import { getBani } from '@/api/banidb';
 import { Button, column, GText, Screen, type, typo, useTheme } from '@/ui';
 import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
+import { dateIn } from '@/chrome/dates';
 import { ArchCrown } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -26,7 +27,6 @@ const SANGRAND_TEXT = {
   pause: 'Pause',
   failed: 'The audio is not playing right now. The reading is below.',
 };
-const longDate = (y: number, m: number, d: number, locale?: string) => new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function Sangrand() {
   const t = useTheme();
@@ -45,7 +45,7 @@ export default function Sangrand() {
   // calendar, as on the Hukamnama card that opens this screen ("Poh (Nanakshahi)"), since the Bikrami month starts later.
   const centre = { textAlign: 'center' } as const;
   const name = monthLabel(now.month, 'nanakshahi', ct, words);
-  const headline = now.isToday ? ct('Today is the Sangrand of {name}', { name }) : ct('{name} began on {date}', { name, date: longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d, dateLocale(words)) });
+  const headline = now.isToday ? ct('Today is the Sangrand of {name}', { name }) : ct('{name} began on {date}', { name, date: dateIn(now.sangrand, dateLocale(words), { year: true }) });
   const dates = sangrandDates(now, ct, dateLocale(words));
   const source = ct('Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.');
   const header = (
@@ -77,7 +77,7 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
   const listen = useListen();
   const [failed, setFailed] = useState(false);
   const url = String(content.config.sangrand_audio_url || '');
-  const title = String(content.config.sangrand_audio_title || '') || 'Sangrand reading';
+  const title = String(content.config.sangrand_audio_title || '') || ct('Sangrand reading');
   if (!url) return null;
   if (failed) return <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 10 }]}>{ct(SANGRAND_TEXT.failed)}</Text>;
   if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><OfficialEmbed url={url} title={title} onFailed={() => setFailed(true)} /></View>;
@@ -90,7 +90,7 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
       <Button
         title={playing ? ct('Pause') : ct('Listen to the reading')}
         icon={playing ? 'pause' : 'play'}
-        onPress={() => (mine ? listen.toggle() : listen.play({ key, id: `sangrand-${monthKey}`, kind: 'vyakhya', url, title, artist: '', theme: '', note: '', license: '', credit: title }))}
+        onPress={() => (mine ? listen.toggle() : listen.play({ key, id: `sangrand-${monthKey}`, kind: 'sangrand', url, title, artist: '', theme: '', note: '', license: '', credit: title }))}
       />
       {mine && listen.phase === 'error' ? <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 6 }]}>{ct(SANGRAND_TEXT.failed)}</Text> : null}
     </View>

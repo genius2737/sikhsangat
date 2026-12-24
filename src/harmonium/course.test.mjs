@@ -213,7 +213,7 @@ test('the drawn keyboard: whole octaves from Sa, covering every lit key', () => 
 
 // ---------- offline: everything is in the app ----------
 test('Start here needs no network and stores no audio: steps are bundled code, sounds are the existing keys', () => {
-  const src = ['./course.ts', './tutor.tsx', '../../app/harmonium/step.tsx', '../../app/harmonium/glossary.tsx'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
+  const src = ['./course.ts', './tutor.tsx', '../../src/harmonium/pages/step.tsx', '../../src/harmonium/pages/glossary.tsx'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
   assert.ok(!/fetch\(|https?:\/\/|require\([^)]*\.(wav|mp3|m4a|ogg)/.test(src));
 });
 

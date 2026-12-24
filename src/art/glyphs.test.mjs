@@ -15,8 +15,9 @@ try { ionicons = require('@expo/vector-icons/build/vendor/react-native-vector-ic
 const strings = (file, code) => {
   const ts = require('typescript');
   const found = [];
-  const visit = (n) => { if (ts.isStringLiteralLike(n)) found.push(n.text); ts.forEachChild(n, visit); };
-  visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false));
+  // `words: [...]` in src/search are what people type ("help", "watch"), never an icon.
+  const visit = (n) => { if (ts.isPropertyAssignment(n) && n.name.getText?.() === 'words') return; if (ts.isStringLiteralLike(n)) found.push(n.text); ts.forEachChild(n, visit); };
+  visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true));
   return found;
 };
 const used = new Set();
@@ -53,3 +54,19 @@ assert.ok(more.length > 30, 'found the More tiles');
 const drawn = more.map((n) => JSON.stringify(glyphFor(n)));
 assert.deepEqual(more.filter((_, i) => drawn.indexOf(drawn[i]) !== i), [], 'More tiles that repeat an icon');
 console.log(`ok  : ${more.length} More tiles, each with its own drawing`);
+
+// One picture, one meaning on a page (24 Dec 2026): a list never shows the same drawing, filled or outline, for two places.
+// The heart is for Saved only. Bhai Gurdas and Bhai Gurdas Singh (two sets of Vaaran) and the two ways to remove something on the
+// account page are the same kind of thing, so they may match.
+const SAME_KIND = { 'app/granths/index.tsx': ['reader'], 'app/account.tsx': ['trash'] };
+for (const f of ['app/(tabs)/more.tsx', 'app/settings.tsx', 'app/gutkas/index.tsx', 'app/granths/index.tsx', 'app/account.tsx']) {
+  const seen = new Map();
+  for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/<(?:ListItem|ArchTile) [^\n]*?\bicon="([a-z-]+)"[^\n]*?label=\{([^}]*)\}/g)) {
+    const base = m[1].replace(/-outline$/, '');
+    if (/gurmukhi \|\|/.test(m[2]) || SAME_KIND[f]?.includes(base)) continue; // rows of a list of shabads share the list's own picture
+    assert.ok(!seen.has(base) || seen.get(base) === m[2], `${f}: ${base} stands for both ${seen.get(base)} and ${m[2]}`);
+    seen.set(base, m[2]);
+    if (base === 'heart') assert.match(m[2], /Saved|favourites/, `${f}: the heart means Saved, not ${m[2]}`);
+  }
+}
+console.log('ok  : on More, Settings, Gutkas, the granths and the account page one picture stands for one thing');

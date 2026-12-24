@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Button, Pill, ProgressBar, Row, SectionTitle, type, useTheme, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { TIMER_GOALS, cleanTimer, timerClock, type SimranTimer } from './logic';
+import { TIMER_GOALS, cleanTimer, timerClock, timerSeconds, timerWithGoal, type SimranTimer } from './logic';
 
 const KEY = 'sangat-saathi:simran-timer:v1';
 
@@ -18,7 +18,7 @@ export function Timer({ today }: { today: string }) {
   const [started, setStarted] = useState<number | null>(null); // when the running stretch began
   const [now, setNow] = useState(() => Date.now());
   const data = saved ? cleanTimer(saved, today) : cleanTimer(null, today);
-  const seconds = data.seconds + (started === null ? 0 : Math.max(0, Math.floor((now - started) / 1000)));
+  const seconds = timerSeconds(data, started, now);
   const goal = data.goalMin * 60;
 
   useEffect(() => {
@@ -26,6 +26,7 @@ export function Timer({ today }: { today: string }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const keep = (next: SimranTimer) => { setSaved(next); AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {}); };
+  const setGoal = (m: number) => { const next = timerWithGoal(data, m, seconds); setSaved(next.shown); AsyncStorage.setItem(KEY, JSON.stringify(next.saved)).catch(() => {}); };
   const live = useRef({ data, seconds, started });
   live.current = { data, seconds, started };
   const pause = useCallback(() => {
@@ -62,7 +63,7 @@ export function Timer({ today }: { today: string }) {
     <View style={{ alignSelf: 'stretch' }}>
       <SectionTitle title={ct('Timed Simran')} />
       <Row style={{ marginBottom: 12 }}>
-        {TIMER_GOALS.map((m) => <Pill key={m} label={ct('{n} min', { n: m })} active={data.goalMin === m} onPress={() => keep({ ...data, goalMin: m, seconds })} />)}
+        {TIMER_GOALS.map((m) => <Pill key={m} label={ct('{n} min', { n: m })} active={data.goalMin === m} onPress={() => setGoal(m)} />)}
       </Row>
       <Text accessibilityLabel={ct('{time} of {n} minutes today', { time: timerClock(seconds), n: data.goalMin })} style={[type.title, { color: t.ink, textAlign: 'center', marginBottom: 8 }]}>
         {`${timerClock(seconds)} / ${data.goalMin}:00`}

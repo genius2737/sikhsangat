@@ -427,6 +427,15 @@ export function parseRecordings(raw: string | null | undefined): Recording[] {
     .filter((r) => r.events.length > 0)
     .slice(0, MAX_RECORDINGS);
 }
+// The end of a recording, `at` ms after it began: keys still down are let go at that moment. Null when no key was
+// pressed, so the screen can say that nothing was played instead of keeping, or silently dropping, an empty one.
+export function finishTake(events: KeyEvent[], at: number): { ms: number; events: KeyEvent[] } | null {
+  const end = Math.max(0, Math.min(at, MAX_RECORD_MS));
+  const open = new Set<number>();
+  for (const e of events) { if (e.d) open.add(e.k); else open.delete(e.k); }
+  const all = cleanEvents([...events, ...[...open].map((k) => ({ t: end, k, d: 0 as const }))]);
+  return all.some((e) => e.d === 1) ? { ms: all[all.length - 1].t, events: all } : null;
+}
 export function cleanEvents(list: unknown): KeyEvent[] {
   if (!Array.isArray(list)) return [];
   return list.filter((e) => e && typeof e === 'object' && Number.isFinite(e.t) && e.t >= 0 && e.t <= MAX_RECORD_MS && Number.isInteger(e.k) && e.k >= 0 && e.k < KEY_COUNT && (e.d === 0 || e.d === 1))

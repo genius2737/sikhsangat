@@ -61,7 +61,7 @@ explanation teaches technique.
 | 16 | Less than a minute | ਇੱਕ ਮਿੰਟ ਤੋਂ ਘੱਟ | एक मिनट से कम |
 | 17 | {m} min | {m} ਮਿੰਟ | {m} मिनट |
 | 18 | {h} h {m} min | {h} ਘੰਟੇ {m} ਮਿੰਟ | {h} घंटे {m} मिनट |
-| 19 | Kept on this phone only. The time counts while a harmonium screen is open. | ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। ਸਮਾਂ ਉਦੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਦੀ ਕੋਈ ਸਕਰੀਨ ਖੁੱਲ੍ਹੀ ਹੋਵੇ। | केवल इसी फ़ोन में रखा जाता है। समय तब गिना जाता है जब हारमोनियम की कोई स्क्रीन खुली हो। |
+| 19 | Your time and best score are kept on this phone only. Your days of practice are too, unless you save online. The time counts while a harmonium screen is open. | ਤੁਹਾਡਾ ਸਮਾਂ ਅਤੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ। ਅਭਿਆਸ ਦੇ ਦਿਨ ਵੀ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ। ਸਮਾਂ ਉਦੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਦਾ ਕੋਈ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਵੇ। | आपका समय और सबसे अच्छे अंक केवल इसी फ़ोन में रहते हैं। अभ्यास के दिन भी, जब तक आप ऑनलाइन न सहेजें। समय तब गिना जाता है जब हारमोनियम का कोई पन्ना खुला हो। |
 | 20 | A tip for now | ਹੁਣ ਲਈ ਇੱਕ ਸੁਝਾਅ | अभी के लिए एक सुझाव |
 | 21 | More ways to practise | ਅਭਿਆਸ ਦੇ ਹੋਰ ਤਰੀਕੇ | अभ्यास के और तरीके |
 | 22 | Daily practice reminder | ਰੋਜ਼ਾਨਾ ਅਭਿਆਸ ਦੀ ਯਾਦ | रोज़ाना अभ्यास की याद |
@@ -77,7 +77,7 @@ explanation teaches technique.
 | # | English (the key in the code) | Punjabi draft | Hindi draft |
 |---|---|---|---|
 | 1 | Who is learning? | ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ? | कौन सीख रहा है? |
-| 2 | The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is saved on this phone only, shared with Learn Gurmukhi / Punjabi, and you can change it any time. | ਸਬਕ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਹ ਕੁੰਜੀਆਂ ਅਤੇ ਲਿਖਤ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਨਾਲ ਸਾਂਝਾ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ। | पाठ सबके लिए एक-जैसे हैं; यह कुंजियों और लिखावट का आकार, गति और संकेत बदलता है। यह केवल इसी फ़ोन में रखा जाता है, गुरमुखी / पंजाबी सीखें के साथ साझा है, और आप इसे कभी भी बदल सकते हैं। |
+| 2 | The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is kept on this phone unless you save online, shared with Learn Gurmukhi / Punjabi, and you can change it any time. | ਸਬਕ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਹ ਕੁੰਜੀਆਂ ਅਤੇ ਲਿਖਤ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦਾ ਹੈ। ਇਹ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ, ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਨਾਲ ਸਾਂਝਾ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ। | पाठ सबके लिए एक-जैसे हैं; यह कुंजियों और लिखावट का आकार, गति और संकेत बदलता है। यह इसी फ़ोन में रहता है, जब तक आप ऑनलाइन न सहेजें, गुरमुखी / पंजाबी सीखें के साथ साझा है, और आप इसे कभी भी बदल सकते हैं। |
 | 3 | From your first note toward kirtan | ਆਪਣੇ ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਕੀਰਤਨ ਵੱਲ | अपने पहले सुर से कीर्तन की ओर |
 | 4 | From your first note to simple tunes | ਆਪਣੇ ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਸੌਖੀਆਂ ਧੁਨਾਂ ਤੱਕ | अपने पहले सुर से सरल धुनों तक |
 | 5 | {n} of {total} steps done. Practise for a few minutes at a time; little and often works best. | {total} ਵਿੱਚੋਂ {n} ਕਦਮ ਪੂਰੇ ਹੋਏ। ਇੱਕ ਵਾਰ ਵਿੱਚ ਕੁਝ ਮਿੰਟ ਅਭਿਆਸ ਕਰੋ; ਥੋੜ੍ਹਾ-ਥੋੜ੍ਹਾ ਅਤੇ ਅਕਸਰ ਕਰਨਾ ਸਭ ਤੋਂ ਵਧੀਆ ਹੈ। | {total} में से {n} कदम पूरे हुए। एक बार में कुछ मिनट अभ्यास करें; थोड़ा-थोड़ा और अक्सर करना सबसे अच्छा है। |

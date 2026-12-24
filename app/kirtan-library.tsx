@@ -19,7 +19,6 @@ export default function KirtanLibrary() {
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.title }} /><StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
   return (
     <Screen>
-      <Stack.Screen options={{ title: L.title }} />
       <KirtanLibraryView langState={langState} />
     </Screen>
   );

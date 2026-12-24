@@ -1,7 +1,7 @@
 // Calendar reminders (feat_reminders_fix): the pure part. No React Native imports, so `npm run test:reminders` can load it in Node.
 // A reminder follows one calendar event (or is a custom date), fires at a chosen time on the day or 1 day before,
 // and may repeat every year. Dates are plain month/day numbers, so nothing here depends on a time zone.
-import { type CalEvent, dateInYear, parseDate } from './logic.ts';
+import { type CalEvent, nextOccurrence, parseDate } from './logic.ts';
 
 export const MAX_REMINDERS = 50;
 export const TITLE_MAX = 80;
@@ -21,6 +21,11 @@ export type Reminder = {
   minute: number;
   leadDays: Lead;
   on: boolean;
+  // Only for a yearly reminder that follows a calendar day whose rows are for one year each (H12): every date the
+  // calendar has for that day (YYYY-MM-DD), and whether the day moves from year to year (a moon or Bikrami day). A moving
+  // day rings only on dates the calendar has; a fixed one goes on with the same month and day after them.
+  days?: string[];
+  moves?: boolean;
 };
 
 export const yearly = (r: Reminder) => r.year === null;
@@ -28,6 +33,8 @@ export const yearly = (r: Reminder) => r.year === null;
 const clampInt = (v: unknown, min: number, max: number, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback;
 export const cleanTitle = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX) : '');
+
+const isDays = (v: unknown[]) => v.length > 0 && v.every((d) => typeof d === 'string' && parseDate(d)?.year != null);
 
 // One saved row, or null if it cannot be a real reminder. Never trusts what was stored.
 export function cleanReminder(v: any): Reminder | null {
@@ -48,6 +55,7 @@ export function cleanReminder(v: any): Reminder | null {
     minute: clampInt(v.minute, 0, 59, DEFAULT_TIME.minute),
     leadDays: v.leadDays === 0 ? 0 : 1,
     on: v.on !== false,
+    ...(year === null && Array.isArray(v.days) && isDays(v.days) ? { days: v.days.slice(0, 40), moves: v.moves === true } : {}),
   };
 }
 
@@ -88,7 +96,10 @@ export function build(d: Draft, now: Date, id = newId()): { reminder: Reminder }
   return { reminder: r };
 }
 
-export function draftOf(r: Reminder): Draft {
+export function draftOf(r: Reminder, now = new Date()): Draft {
+  // A yearly reminder with the calendar's own dates is edited at its next one, so switching the yearly choice off keeps that year.
+  const next = r.year === null && r.days?.length ? nextFires({ ...r, on: true }, now, 1)[0]?.date : undefined;
+  if (next) return { eventId: r.eventId, title: r.title, date: iso(next), yearly: true, hour: r.hour, minute: r.minute, leadDays: r.leadDays };
   const mm = String(r.month).padStart(2, '0'), dd = String(r.day).padStart(2, '0');
   return { eventId: r.eventId, title: r.title, date: r.year === null ? `${mm}-${dd}` : `${r.year}-${mm}-${dd}`, yearly: r.year === null, hour: r.hour, minute: r.minute, leadDays: r.leadDays };
 }
@@ -106,18 +117,24 @@ export type Fire = { at: Date; date: Date }; // `date` is the day itself; `at` i
 
 const fireAt = (date: Date, r: Reminder) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - r.leadDays, r.hour, r.minute, 0, 0);
 
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 // Firings with from < at <= to, soonest first, at most `limit`.
 export function firesBetween(r: Reminder, from: Date, to: Date, limit = NATIVE_SLOTS): Fire[] {
   if (!r.on) return [];
   const out: Fire[] = [];
+  const known = r.year === null ? r.days ?? [] : [];
+  const add = (date: Date) => { const at = fireAt(date, r); if (at.getTime() > from.getTime() && at.getTime() <= to.getTime()) out.push({ at, date }); };
   // A one-off has its one year, however far ahead; a yearly reminder looks at most 12 years ahead.
   const first = from.getFullYear(), last = r.year !== null ? r.year : Math.min(to.getFullYear() + 1, first + 12);
   for (let y = r.year ?? first; y <= last && out.length < limit; y++) {
     if (r.year !== null && y !== r.year) continue;
+    const mine = known.filter((d) => Number(d.slice(0, 4)) === y);
+    if (mine.length) { for (const d of [...mine].sort()) if (out.length < limit) add(new Date(y, Number(d.slice(5, 7)) - 1, Number(d.slice(8)))); continue; }
+    if (known.length && r.moves) continue; // a moving day: no date is made up for a year the calendar does not have
     if (r.month === 2 && r.day === 29 && new Date(y, 1, 29).getMonth() !== 1) continue; // no 29 Feb this year
     const date = new Date(y, r.month - 1, r.day);
-    const at = fireAt(date, r);
-    if (at.getTime() > from.getTime() && at.getTime() <= to.getTime()) out.push({ at, date });
+    add(date);
     if (r.year !== null) break;
   }
   return out;
@@ -141,18 +158,48 @@ export function scheduleKey(now: Date, permission: string, zone?: string): strin
   return `${name}|${new Date(y, 0, 1).getTimezoneOffset()}|${new Date(y, 6, 1).getTimezoneOffset()}|${permission}`;
 }
 
+// ---- Choosing a day ----
+
+// The days "Add a reminder" offers: only those still ahead, the next one first, each with the year it falls in (H12: the
+// list used to start in the past January and showed no year). Today counts while a reminder on the day could still ring.
+export type Choice = { event: CalEvent; date: Date };
+export const MAX_CHOICES = 30;
+export function reminderChoices(events: CalEvent[], now: Date, query = ''): Choice[] {
+  const s = query.trim().toLowerCase();
+  const out: Choice[] = [];
+  for (const e of events) {
+    if (s && !e.title.toLowerCase().includes(s) && !e.category.toLowerCase().includes(s) && !e.gurmukhi.includes(s)) continue;
+    const date = nextOccurrence(e, now);
+    if (date) out.push({ event: e, date });
+  }
+  return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, MAX_CHOICES);
+}
+
 // ---- Keeping in step with the calendar ----
+
+// Whether the calendar's own note says the day follows the moon or the Bikrami sun, so its date changes from year to year.
+export const movesEachYear = (e: Pick<CalEvent, 'note'>) => {
+  const rule = /Date rule: ([^\n]*)/.exec(e.note)?.[1] ?? '';
+  return !/Nanakshahi/.test(rule) && /tithi|sun and moon|Bikrami/.test(rule);
+};
 
 // A reminder that follows an event takes that event's date and name when the dashboard changes them.
 // An event that has gone keeps its last known date, so the reminder is never lost silently.
 export function refresh(list: Reminder[], events: CalEvent[]): Reminder[] {
   const byId = new Map(events.map((e) => [e.id, e]));
   return list.map((r) => {
-    const e = r.eventId ? byId.get(r.eventId) : undefined;
+    // The day it follows; once that year's row has gone from the calendar, a yearly reminder goes on with the day's other rows.
+    const e = r.eventId ? byId.get(r.eventId) ?? (r.year === null ? events.find((x) => x.year !== null && x.title === r.title) : undefined) : undefined;
     if (!e) return r;
-    // Only a repeating event can keep a reminder yearly; a one-off event's year wins.
+    // "Repeat every year" is the person's choice and is kept (H12). The calendar has one row for each year, so a yearly
+    // reminder takes the dates of every row with that name; a reminder for one year follows its own row.
+    if (r.year === null && e.year !== null) {
+      const same = events.filter((x) => x.year !== null && x.title === e.title && x.category === e.category);
+      const days = [...new Set(same.map((x) => x.date))].sort();
+      return cleanReminder({ ...r, title: e.title, month: e.month, day: e.day, year: null, days, moves: same.some(movesEachYear) }) ?? r;
+    }
     const year = r.year === null && e.year === null ? null : e.year ?? r.year;
-    const next = cleanReminder({ ...r, title: e.title, month: e.month, day: e.day, year });
+    const next = cleanReminder({ ...r, title: e.title, month: e.month, day: e.day, year, days: undefined, moves: undefined });
     return next ?? r;
   });
 }

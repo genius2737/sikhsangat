@@ -34,7 +34,7 @@ function Gurus() {
   const cards = on(GURUS_LAYOUT_FLAG);
   return (
     <Screen>
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: ct('The Ten Gurus') }} />
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <Text accessibilityRole="header" style={[typo('display', ct('The Ten Gurus')), { color: t.ink, textAlign: 'center' }]}>{ct('The Ten Gurus')}</Text>
       <Text style={[typo('body', ct('Ten lives, one light, passed from Guru to Guru.')), { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>{ct('Ten lives, one light, passed from Guru to Guru.')}</Text>

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExtern
 import { Text, View } from 'react-native';
 import { Button, fonts, GURMUKHI_LINE, P, radius, type, typo, hasGurmukhi, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
+import { useHarmSay, useSur } from './useSay';
 import type { Experience } from '@/learn/logic';
 import {
   cheer, CHEER_PA, coachMiss, EMPTY_MISSES, Help, IN_TUNE, judgePitch, listenStep, logFixed, logMiss, logStepClean, MissLog, nearestNote,
@@ -85,8 +86,12 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
   target: number | null; shift: number; paused?: boolean; onHeard?: (key: number) => void; x: Experience; free?: boolean;
 }) {
   const ct = useChrome();
+  const sayIt = useHarmSay();
+  const sur = useSur();
   const ctRef = useRef(ct);
   ctRef.current = ct;
+  const surRef = useRef(sur);
+  surRef.current = sur;
   const t = useTheme();
   const [phase, setPhase] = useState<Phase>('off');
   const [words, setWords] = useState<string | null>(null);
@@ -104,13 +109,13 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
     if (!p) {
       listening.current = listenStep(listening.current, null).next;
       setCents(null);
-      setWords(want == null ? ctRef.current('Listening. Sing or play a note.') : ctRef.current('Listening. Sing or play {name}.', { name: noteName(want) }));
+      setWords(want == null ? ctRef.current('Listening. Sing or play a note.') : ctRef.current('Listening. Sing or play {name}.', { name: surRef.current(noteName(want)) }));
       return;
     }
     if (want == null) {
       const n = nearestNote(p.hz, sa);
       setCents(n.cents);
-      const c = ctRef.current, name = noteName(n.key);
+      const c = ctRef.current, name = surRef.current(noteName(n.key));
       setWords(Math.abs(n.cents) <= IN_TUNE ? c('I hear {name}, in tune.', { name }) : n.cents < 0 ? c('I hear {name}, a little low.', { name }) : c('I hear {name}, a little high.', { name }));
       return;
     }
@@ -139,7 +144,7 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
   const deniedText = phase === 'denied'
     ? ct("No problem: the keys on the screen work just the same. To use Listen to me later, allow the microphone for Sangat Saathi in the phone's Settings.")
     : ct('Listen to me cannot use a microphone here. The keys on the screen work just the same.');
-  const liveText = paused ? ct('Listening waits while the app plays.') : words ?? ct('Listening...');
+  const liveText = paused ? ct('Listening waits while the app plays.') : words ? sayIt(words) : ct('Listening...');
   const tipText = ct('Tip: turn the drone off and hold each note steady. Nothing is recorded.');
 
   return (
@@ -204,10 +209,12 @@ function Meter({ cents }: { cents: number | null }) {
 // The coach's words under Now you try: hint, encouragement, and Show me after three misses.
 export function CoachLine({ say, showMe, onShowMe, showing, x }: { say: string | null; showMe: boolean; onShowMe: () => void; showing: boolean; x: Experience }) {
   const ct = useChrome();
+  const sayIt = useHarmSay();
+  const line = say ? sayIt(say) : '';
   const t = useTheme();
   return (
     <>
-      <Text accessibilityLiveRegion="polite" style={[typo('body', say ?? '', big(x, 17), big(x, 24)), { color: t.ink, marginTop: 8, minHeight: big(x, 24) }]}>{say ?? ''}</Text>
+      <Text accessibilityLiveRegion="polite" style={[typo('body', line, big(x, 17), big(x, 24)), { color: t.ink, marginTop: 8, minHeight: big(x, 24) }]}>{line}</Text>
       {showMe ? <View style={{ marginTop: 8 }}><Button title={showing ? ct('Showing you, slowly...') : ct('Show me')} icon="eye" tone="accent" onPress={onShowMe} /></View> : null}
     </>
   );

@@ -17,19 +17,21 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useTracks, searchReady } from '@/library/hooks';
 import { cleanBg, percent, stepVolume, type BgTrack } from './logic';
 import { CAN_RECORD, deleteRecording, keepRecording, setPrefs, useAffirmations } from './storage';
-import { S } from './strings';
+import { useAffText } from './useText';
 import { HomeButton } from '@/page/WayOn';
 
 export function AffOff() {
+  const { S } = useAffText();
   return <View style={{ padding: 20 }}><StateNote art={EmptySaved} body={S.notOn}><HomeButton /></StateNote></View>;
 }
 
 // Shown once, before anything plays: what this is for, and what it is not.
 export function FirstNote() {
   const t = useTheme();
+  const { S } = useAffText();
   return (
     <Card tone="sand" accessibilityLabel={S.firstNoteTitle}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
+      <Text accessibilityRole="header" style={[typo('heading', S.firstNoteTitle), { color: t.ink, marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
       <P>{S.firstNote}</P>
       <Button title={S.firstNoteOk} icon="checkmark" onPress={() => setPrefs({ noteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </Card>
@@ -39,9 +41,10 @@ export function FirstNote() {
 // Shown once, before Silent mode's flashing words ever play: a photosensitivity warning that must be accepted.
 export function FlashNote() {
   const t = useTheme();
+  const { S } = useAffText();
   return (
     <Card tone="sand" accessibilityLabel={S.flashWarningTitle}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{S.flashWarningTitle}</Text>
+      <Text accessibilityRole="header" style={[typo('heading', S.flashWarningTitle), { color: t.ink, marginBottom: 6 }]}>{S.flashWarningTitle}</Text>
       <P>{S.flashWarning}</P>
       <Button title={S.flashWarningOk} icon="checkmark" onPress={() => setPrefs({ flashNoteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </Card>
@@ -50,11 +53,11 @@ export function FlashNote() {
 
 export function Label({ children }: { children: React.ReactNode }) {
   const t = useTheme();
-  return <Text style={[type.label, { color: t.ink, marginTop: 16, marginBottom: 8 }]}>{children}</Text>;
+  return <Text style={[typo('label', String(children)), { color: t.ink, marginTop: 16, marginBottom: 8 }]}>{children}</Text>;
 }
 export function Help({ children }: { children: React.ReactNode }) {
   const t = useTheme();
-  return <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{children}</Text>;
+  return <Text style={[typo('small', React.Children.toArray(children).join('')), { color: t.sub, marginTop: 6 }]}>{children}</Text>;
 }
 
 export function Choice<K extends string | number>({ value, options, onChange, label }: { value: K; options: [K, string][]; onChange: (k: K) => void; label: string }) {
@@ -83,6 +86,7 @@ export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_
 // When `disabled`, `reason` says why in one line (shown and read out), so a greyed control is never silent.
 export function Volume({ label, value, onChange, disabled, reason }: { label: string; value: number; onChange: (v: number) => void; disabled?: boolean; reason?: string }) {
   const t = useTheme();
+  const { S } = useAffText();
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }} accessibilityLabel={`${label} ${percent(value)}${disabled && reason ? `. ${reason}` : ''}`}>
@@ -90,7 +94,7 @@ export function Volume({ label, value, onChange, disabled, reason }: { label: st
         <Text style={[type.bodyStrong, { color: t.ink, minWidth: 56, textAlign: 'center' }]} accessibilityLiveRegion="polite">{percent(value)}</Text>
         <RoundButton icon="add-circle-outline" label={`${S.volumeUp}: ${label}`} disabled={disabled || value >= 0.8} onPress={() => onChange(stepVolume(value, 1))} />
       </View>
-      {disabled && reason ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{reason}</Text> : null}
+      {disabled && reason ? <Text style={[typo('small', reason), { color: t.sub, marginTop: 4 }]}>{reason}</Text> : null}
     </View>
   );
 }
@@ -105,6 +109,7 @@ export const useBgAvailable = () => {
 // Choose a track from the Library (searched on the server, streamed from its link). Gurbani headings are left out.
 export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useTheme();
+  const { S } = useAffText();
   const insets = useSafeAreaInsets();
   const avail = useBgAvailable();
   const [q, setQ] = useState('');
@@ -120,7 +125,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
       <KeyboardArea style={{ backgroundColor: t.bg }}>
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text accessibilityRole="header" style={[type.title, { color: t.ink, flex: 1 }]}>{S.bgPickerTitle}</Text>
+          <Text accessibilityRole="header" style={[typo('title', S.bgPickerTitle), { color: t.ink, flex: 1 }]}>{S.bgPickerTitle}</Text>
           <RoundButton icon="close" label={S.close} onPress={onClose} />
         </View>
         <Help>{S.bgHelp}</Help>
@@ -158,6 +163,7 @@ const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interr
 // Record one line in the person's own voice. The file stays in the app's private storage on this phone.
 export function RecordSheet({ line, onClose }: { line: { id: string; text: string } | null; onClose: () => void }) {
   const t = useTheme();
+  const { S } = useAffText();
   const listen = useListen();
   const st = useAffirmations();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -203,10 +209,10 @@ export function RecordSheet({ line, onClose }: { line: { id: string; text: strin
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, paddingBottom: 36 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{S.record}</Text>
+            <Text accessibilityRole="header" style={[typo('heading', S.record), { color: t.ink, flex: 1 }]}>{S.record}</Text>
             <RoundButton icon="close" label={S.close} onPress={close} />
           </View>
-          <Text style={[type.title, { color: t.ink, marginVertical: 12 }]}>{line?.text}</Text>
+          <Text style={[typo('title', line?.text), { color: t.ink, marginVertical: 12 }]}>{line?.text}</Text>
           {!CAN_RECORD ? <Help>{S.recordWeb}</Help> : (
             <>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

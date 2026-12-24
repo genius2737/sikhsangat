@@ -13,6 +13,7 @@ import { useAlarmText } from '@/alarm/useAlarmText';
 import { AppProvider, useApp, useDark } from '@/store';
 import { DisplayProvider } from '@/display/DisplayProvider';
 import { useDisplay } from '@/display/context';
+import { CapText } from '@/display/Text';
 import { ContentProvider, useContent } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
@@ -46,6 +47,7 @@ import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
 import OverlayDriver from '@/affirmations/OverlayDriver';
 import { OfflineHost } from '@/offline/web';
+import { SaveNitnem } from '@/offline/SaveNitnem';
 import { OnboardingProvider } from '@/onboarding/store';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
@@ -119,6 +121,8 @@ function Shell() {
       <View style={{ flex: 1, minWidth: 0 }}>
       {/* Website offline (feat_web_offline): the offline banner; renders nothing while the switch is off. */}
       <OfflineHost />
+      {/* The Nitnem banis are saved on the phone on Wi-Fi, before they are opened; draws nothing. */}
+      <SaveNitnem />
       <Stack
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
@@ -144,8 +148,9 @@ function Shell() {
         <Stack.Screen name="seva/index" options={{ title: tr('Seva and streak') }} />
         <Stack.Screen name="seva/board" options={{ title: tr('Sangat leaderboard') }} />
         <Stack.Screen name="settings" options={{ title: tr('Settings') }} />
+        <Stack.Screen name="privacy" options={{ title: tr('Privacy policy') }} />
         <Stack.Screen name="affirmations/background" options={{ title: tr('Positive affirmations') }} />
-        <Stack.Screen name="account" options={{ title: tr('My progress online') }} />
+        <Stack.Screen name="account" options={{ title: tr('Save my progress online') }} />
         <Stack.Screen name="voice" options={{ title: tr('Voice Tutor') }} />
         <Stack.Screen name="amritvela" options={{ title: tr('Amritvela Trust') }} />
         <Stack.Screen name="radio" options={{ title: tr('Radio') }} />
@@ -202,6 +207,7 @@ function Shell() {
         <Stack.Screen name="harmonium/game-play" options={{ title: '' }} />
         <Stack.Screen name="harmonium/tutor" options={{ title: tr('Harmonium') }} />
         <Stack.Screen name="harmonium/tutor-play" options={{ title: '' }} />
+        <Stack.Screen name="player" options={{ title: tr('Now playing') }} />
         <Stack.Screen name="library/index" options={{ title: tr('Library') }} />
         <Stack.Screen name="library/artists" options={{ title: tr('Artists') }} />
         <Stack.Screen name="library/artist" options={{ title: '' }} />
@@ -222,7 +228,8 @@ function Shell() {
       </Stack>
       {/* One official player on the page (feat_inpage_play): nothing until a row's Play is pressed. */}
       <InPageSheet />
-      <MiniPlayer />
+      {/* Over a bani, an Ang or the Hukamnama its words stop growing at 1.3, so Gurbani keeps the height (src/reader/layout.ts). */}
+      <CapText max={/^\/(bani|sggs|hukamnama|sangrand|granths\/read|amritvela-routine\/read)(\/|$)/.test(path) ? 1.3 : 99}><MiniPlayer /></CapText>
       {/* Positive affirmations (feat_affirm_everywhere): faint words behind every screen; nothing while off. Never takes a tap. */}
       <Everywhere />
       {/* Background voice (feat_bg_voice): draws nothing; speaks only after the person presses Start. */}
@@ -266,22 +273,26 @@ export default function Root() {
     return () => clearTimeout(h);
   }, []);
   const ready = loaded || !!error || waited;
-  // Keep the splash up until fonts are ready (if they fail, system fonts are used).
-  if (!ready) return null;
+  // The splash stays up until the fonts are ready (if they fail, system fonts are used) and the content is known. Both are
+  // asked for at once: a slow line no longer waits for one and then the other (L12).
   return (
     <AppProvider>
       <ContentProvider>
-        <HideSplash />
-        <DisplayProvider>
-        <OnboardingProvider>
-          <ReminderEngine />
-          <ListenProvider>
-            <LinksBridge />
-            <Shell />
-            <PreviewStamp />
-          </ListenProvider>
-        </OnboardingProvider>
-        </DisplayProvider>
+        {ready ? (
+          <>
+            <HideSplash />
+            <DisplayProvider>
+              <OnboardingProvider>
+                <ReminderEngine />
+                <ListenProvider>
+                  <LinksBridge />
+                  <Shell />
+                  <PreviewStamp />
+                </ListenProvider>
+              </OnboardingProvider>
+            </DisplayProvider>
+          </>
+        ) : null}
       </ContentProvider>
     </AppProvider>
   );

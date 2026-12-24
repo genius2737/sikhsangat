@@ -265,6 +265,65 @@ test('dueDaily: only enabled times passed since the last look, over midnight, no
   assert.deepEqual(N.dueDaily(N.DEFAULT_REMINDERS, at(14, 3, 59), at(14, 4, 1)), []);
 });
 
+// ---- The app language, and reminders that switch themselves off (critique M48) ----
+const OFF = 'sangat-saathi:reminders-off:v1';
+test('notifications are in the app language; a new language writes them again; your own message stays as written', async () => {
+  await N.applyReminders({ hukam: on(6, 0), amrit: { ...on(4, 0), message: 'Wake up' }, nitnem: on(7, 0) });
+  assert.deepEqual(n.scheduled.map((s) => s.content.title), ['Daily Hukamnama', 'Amrit Vela', 'Nitnem']);
+  for (const [lang, script] of [['pa', /[\u0A00-\u0A7F]/], ['hi', /[\u0900-\u097F]/]]) {
+    fake.reset();
+    await N.setDailyLang(lang);
+    assert.equal(n.scheduled.length, 3, lang);
+    for (const s of n.scheduled) { assert.match(s.content.title, script); if (s.identifier !== 'amrit-vela-reminder') assert.match(s.content.body, script); }
+    assert.equal(n.scheduled.find((s) => s.identifier === 'amrit-vela-reminder').content.body, 'Wake up');
+    assert.match(n.channels[0][1].name, script, "the name in the phone's own notification settings");
+    fake.reset();
+    await N.setDailyLang(lang);
+    assert.equal(n.scheduled.length, 0, 'the same language: nothing to do');
+    await N.syncRemindersOnStart();
+    assert.match(n.scheduled[0].content.body, script, 'after a restart too');
+    await N.sendTestNotification();
+    assert.match(n.scheduled.at(-1).content.body, script);
+  }
+  const at = (h, m, s) => new Date(2026, 11, 14, h, m, s);
+  assert.match(N.dueDaily({ ...N.DEFAULT_REMINDERS, nitnem: on(7, 0) }, at(6, 59, 45), at(7, 0, 15), 'pa')[0].title, /[\u0A00-\u0A7F]/, 'the web clock');
+});
+test('permission taken away: the reminders that were on are remembered, so Settings can say which stopped', async () => {
+  await N.applyReminders({ ...N.DEFAULT_REMINDERS, hukam: on(6, 0), nitnem: on(7, 0) });
+  assert.deepEqual(await N.loadTurnedOff(), []);
+  n.perm = { granted: false, canAskAgain: false };
+  await N.syncRemindersOnStart();
+  assert.deepEqual(await N.loadTurnedOff(), ['hukam', 'nitnem']);
+  await N.syncRemindersOnStart();
+  assert.deepEqual(await N.loadTurnedOff(), ['hukam', 'nitnem'], 'still said after another start');
+  n.perm = { granted: true };
+  await N.applyReminders({ ...(await N.loadReminders()), hukam: on(6, 0) }, true);
+  assert.deepEqual(await N.loadTurnedOff(), ['nitnem'], 'one that is on again is no longer listed');
+  await N.forgetTurnedOff();
+  assert.deepEqual(await N.loadTurnedOff(), []);
+});
+test('switching a reminder on and being refused is not "turned off": the switch says so at once', async () => {
+  n.perm = { granted: false, canAskAgain: false };
+  await N.applyReminders({ ...N.DEFAULT_REMINDERS, hukam: on(6, 0) }, true);
+  assert.deepEqual(await N.loadTurnedOff(), []);
+});
+test('switching one off yourself is not listed either', async () => {
+  await N.applyReminders({ ...N.DEFAULT_REMINDERS, hukam: on(6, 0) });
+  await N.applyReminders(N.DEFAULT_REMINDERS);
+  assert.deepEqual(await N.loadTurnedOff(), []);
+});
+test('no answer about permission at app start: nothing is switched off and nothing already set is cancelled', async () => {
+  await N.applyReminders({ ...N.DEFAULT_REMINDERS, hukam: on(6, 0) });
+  fake.reset(); n.throwOn = 'channel';
+  await N.syncRemindersOnStart();
+  assert.equal((await N.loadReminders()).hukam.enabled, true);
+  assert.equal(n.cancelled.length, 0);
+  assert.deepEqual(await N.loadTurnedOff(), []);
+});
+test('a broken list of turned-off reminders is read as none', async () => {
+  for (const v of ['{', '"x"', '{"a":1}', '["nope"]']) { store.set(OFF, v); assert.deepEqual(await N.loadTurnedOff(), []); }
+});
+
 for (const [name, fn] of tests) {
   fresh();
   try { await fn(); passed++; } catch (e) { console.error(`FAIL ${name}\n`, e); process.exitCode = 1; }

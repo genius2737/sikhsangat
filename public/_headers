@@ -1,0 +1,13 @@
+# How long a browser keeps the files of the web build. Read by Cloudflare (Pages, or a Worker's static assets) when the
+# build folder is served by it directly; other servers ignore this file. The same rule: backend/webstatic.js cacheFor.
+# Files whose name carries their content's number: a year. index.html and the service workers: asked for every time.
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/index.html
+  Cache-Control: no-cache
+/app-sw.js
+  Cache-Control: no-cache
+/news-sw.js
+  Cache-Control: no-cache

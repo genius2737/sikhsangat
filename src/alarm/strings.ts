@@ -80,6 +80,14 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Your Amritvela Nitnem. Tap to start.': { pa: 'ਤੁਹਾਡਾ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨਿਤਨੇਮ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਛੂਹੋ।', hi: 'आपका अमृत वेले का नितनेम। शुरू करने के लिए छुएँ।' },
   'Opening your Amritvela routine…': { pa: 'ਤੁਹਾਡਾ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…', hi: 'आपका अमृत वेले का नियम खुल रहा है…' },
   'The Amritvela routine is not switched on in this app now. Choose a kirtan for the alarm in Settings.': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ ਹੁਣ ਇਸ ਐਪ ਵਿੱਚ ਚਾਲੂ ਨਹੀਂ ਹੈ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਅਲਾਰਮ ਲਈ ਕੋਈ ਕੀਰਤਨ ਚੁਣੋ।', hi: 'अमृत वेले का नियम अभी इस ऐप में चालू नहीं है। सेटिंग्स में अलार्म के लिए कोई कीर्तन चुनें।' },
+  // An alarm that was switched off, one that may ring late, and the alarm screen opened with nothing to ring
+  'The Gurbani alarm was turned off': { pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ ਬੰਦ ਹੋ ਗਿਆ', hi: 'गुरबाणी अलार्म बंद हो गया' },
+  'Notifications are not allowed for Sangat Saathi, so the alarm could not ring and was switched off. Your time, days and kirtan are kept.': { pa: 'ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਅਲਾਰਮ ਵੱਜ ਨਹੀਂ ਸਕਦਾ ਸੀ ਅਤੇ ਬੰਦ ਕਰ ਦਿੱਤਾ ਗਿਆ। ਤੁਹਾਡਾ ਸਮਾਂ, ਦਿਨ ਅਤੇ ਕੀਰਤਨ ਸਾਂਭੇ ਹੋਏ ਹਨ।', hi: 'संगत साथी को सूचनाओं की अनुमति नहीं है, इसलिए अलार्म बज नहीं सकता था और बंद कर दिया गया। आपका समय, दिन और कीर्तन सुरक्षित हैं।' },
+  'This alarm may ring late': { pa: 'ਇਹ ਅਲਾਰਮ ਦੇਰ ਨਾਲ ਵੱਜ ਸਕਦਾ ਹੈ', hi: 'यह अलार्म देर से बज सकता है' },
+  "Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.": { pa: 'ਤੁਹਾਡਾ ਫ਼ੋਨ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਠੀਕ ਮਿੰਟ ਤੇ ਵੱਜਣ ਨਹੀਂ ਦਿੰਦਾ। ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ, ਫਿਰ Apps, ਫਿਰ Special app access, ਫਿਰ Alarms & reminders, ਸੰਗਤ ਸਾਥੀ ਚੁਣੋ ਅਤੇ ਚਾਲੂ ਕਰੋ। ਹਰ ਫ਼ੋਨ ਤੇ ਨਾਮ ਥੋੜ੍ਹੇ ਵੱਖਰੇ ਹੋ ਸਕਦੇ ਹਨ। ਉਦੋਂ ਤੱਕ ਫ਼ੋਨ ਦਾ ਆਪਣਾ ਅਲਾਰਮ ਵੀ ਲਗਾਓ।', hi: 'आपका फ़ोन संगत साथी को ठीक मिनट पर बजने नहीं देता। अनुमति देने के लिए फ़ोन की सेटिंग्स खोलें, फिर Apps, फिर Special app access, फिर Alarms & reminders, संगत साथी चुनें और चालू करें। हर फ़ोन पर नाम थोड़े अलग हो सकते हैं। तब तक फ़ोन का अपना अलार्म भी लगाएँ।' },
+  'No alarm set': { pa: 'ਕੋਈ ਅਲਾਰਮ ਨਹੀਂ ਲੱਗਿਆ', hi: 'कोई अलार्म नहीं लगा है' },
+  'Choose the time, the days and a kirtan in Settings.': { pa: 'ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਮਾਂ, ਦਿਨ ਅਤੇ ਕੀਰਤਨ ਚੁਣੋ।', hi: 'सेटिंग्स में समय, दिन और कीर्तन चुनें।' },
+  'Your alarm is set': { pa: 'ਤੁਹਾਡਾ ਅਲਾਰਮ ਲੱਗਿਆ ਹੋਇਆ ਹੈ', hi: 'आपका अलार्म लगा हुआ है' },
   'Open Settings': { pa: 'ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ', hi: 'सेटिंग्स खोलें' },
 };
 

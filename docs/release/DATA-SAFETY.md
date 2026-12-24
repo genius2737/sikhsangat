@@ -1,7 +1,9 @@
 # Data safety answers (Google Play) and App Privacy (Apple)
 
 Worked out on 23 December 2026 from the code on branch `feature/more-release`. Each row names the file it was checked
-in. These answers must match docs/release/PRIVACY-POLICY.md. They replace the "Data safety answers" table in
+in. **Checked again on 24 December 2026** against every `fetch` in `src/` and `app/`, every address of the backend that
+takes something from the app, and the switches that are on (`MVP_ON`); what changed is listed at the end.
+These answers must match docs/release/PRIVACY-POLICY.md. They replace the "Data safety answers" table in
 docs/STORE-CHECKLIST.md, which still says no data is collected and was written before the Gurdwara finder, Radio and the
 recorder codes were switched on by default.
 
@@ -25,16 +27,29 @@ log, health, financial or file data, no tracking across apps.
 |---|---|---|---|---|---|---|---|
 | Device location rounded to about 100 m (3 decimal places), once per Gurdwara search after the person taps and allows | `overpass-api.de`, else `overpass.private.coffee` (OpenStreetMap search; not our server) | Location: **Precise location** (100 m is finer than Google's 3 km² line), and **Approximate location** because the manifest asks for coarse too | Collected: Yes. Shared: Yes (a third party receives it; see note 1) | Optional | App functionality | Yes | src/gurdwaras/logic.ts, hooks.ts |
 | A town name the person types in the Gurdwara finder | `nominatim.openstreetmap.org` | Location: Approximate location (a typed place) | Collected: Yes. Shared: Yes | Optional | App functionality | Yes | src/gurdwaras/logic.ts (NOMINATIM) |
-| Which radio or kirtan item failed to play and one reason word | our server, counts only | App info and performance: **Diagnostics** | Collected: Yes. Shared: No | Required (sent automatically when playback fails; note 2) | App functionality | No (a count is kept) | src/listen/report.ts, backend/listenfail.js |
+| Words typed in a search: Gurbani search, and the search boxes of the app's own lists (Library, Kirtan library, Baby names, Kirat with its town) | `api.banidb.com` for Gurbani, our server for its own lists | App activity: **In-app search history** | Collected: Yes. Shared: Yes for BaniDB (a third party receives them; note 1 fits here too) | Optional | App functionality | Yes (nothing is kept by our server; backend/server.js writes no search down) | src/api/banidb.ts, src/pothi/api.ts, src/search, src/kirtanlibrary/hooks.ts, app/kirat/index.tsx |
+| Which recording failed to play (Radio, Kirtan, Library, Sehaj Paath, Daily Hukamnama, Amritvela, Vyakhya and the link lists) and one reason word; never a person's private library or an outside page | our server, counts only | App info and performance: **Diagnostics** | Collected: Yes. Shared: No | Required (sent automatically when playback fails; note 2) | App functionality | No (a count is kept) | src/listen/report.ts, backend/listenfail.js |
+| A Kirat post (on since 22 December 2026; added here 24 December): title, words, town, country, the contact name, phone, WhatsApp or email its author types, up to 4 photos, a video link; for an Ardas request a first name or none | our server; once approved, everyone using Kirat | Personal info: **Name, Email address, Phone number, Other info**; Photos: **Photos**; App activity: **Other user-generated content** | Collected: Yes. Shared: No (made public by its author; owner to confirm) | Optional | App functionality | No (deleted by its author, or 30 days after it ends or is refused) | app/kirat/post.tsx, src/kirat/photos.ts, src/kirat/logic.ts, backend/kirat.js |
+| A report about a Kirat post: the reason and a short note the person may add | our server, read by the owner and helpers | App activity: **Other user-generated content** | Collected: Yes. Shared: No | Optional | App functionality, Fraud prevention, security and compliance | No (kept until the post is deleted or the report is dismissed) | app/kirat/[id].tsx, backend/kirat.js |
 | A voice recording of one letter or word, only from a person the owner gave a recorder code, after they press send | our server; once approved it is played to every user of Learn Gurmukhi with the recorder's name | Audio: **Voice or sound recordings** | Collected: Yes. Shared: No (note 3) | Optional | App functionality | No (kept until removed) | src/gurmukhi/recordApi.ts, backend/gurmukhisound.js |
+
+**Saved and Simran in sync, accounts and server reminders** (they were unclear here before). Saving Saved items and Simran
+counts to an account has its switch on (`feat_sync_saved_simran`), but it does nothing without an account, and accounts are
+off (`feat_accounts`), so today nothing of it leaves the phone: it belongs to Part B with accounts. Reminders are made by the
+phone itself in the Android and iPhone app; only the **website** has them sent by our server (src/calendar/remindStore.ts, backend/remindpush.js),
+and store forms are about the store app, not the website. The owner's own page My private library (app/my-library.tsx) sends
+the dashboard password to our server to sign in; it is for the owner alone and holds no user's data.
 
 Not collected in Part A (stays on the phone): favourites, progress, Simran counts, reminders, alarm times, downloads,
 Sing Kirtan and Learn Gurmukhi recordings made without a code, settings (checked in the AsyncStorage keys of each
 feature and the microphone text in app.json).
 
 Content requests (BaniDB, our `/api/content` and lists, radio streams, official players, OpenStreetMap map pages) carry
-no user data. The IP address each server sees is not "collected" by the app for Play's form; our server keeps no request
-log (backend/server.js has no request logging). The feedback and Ask rate limits hold the address in memory only.
+no user data besides the words of a search (the row above). When a page or a recording from one of the app's lists is opened,
+its address may be sent to our server to find its saved copy, its audio, or whether it can be shown inside the app
+(`/api/saved-pages`, `/api/page-audio`, `/api/framecheck`); nothing about the person goes with it and it is not kept. The IP address each server sees is not "collected" by the app for Play's form; our server keeps no request
+log (backend/server.js has no request logging; an error line names the page asked for, never who asked). The limits against
+abuse (sign-in, Kirat, feedback, Ask, failure counts) hold the address in memory only, and a restart forgets it.
 
 **Notes**
 
@@ -46,14 +61,18 @@ log (backend/server.js has no request logging). The feedback and Ask rate limits
 3. Approved recordings are heard by other users, chosen by the owner. They are not passed to another company, so this
    is not "sharing" in Play's sense; it is the purpose the recorder agreed to (`consent: true`).
 
+4. Reminders and the alarm are scheduled by the phone app itself, so nothing about them is sent. Only the website sends a
+   reminder's time, title and the browser's push subscription to our server (`feat_reminders_fix`, backend/remindpush.js,
+   src/calendar/remindStore.ts syncWebPush). The store forms are about the phone app; the privacy policy covers the website.
+
 ### Part A answers, question by question
 
 | Play Console question | Answer |
 |---|---|
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes**. Every address is https and the Android build turns plain http off (plugins/withRadioNetwork.js). The production `EXPO_PUBLIC_API_URL` must be https. |
-| Do you provide a way for users to request that their data is deleted? | **Yes**. A recorder can delete their own recording in the app (app/learn/record.tsx, removeTake); anyone can ask by email (address in the privacy policy). Location is never stored. |
-| Data types | Location: Precise and Approximate. Audio: Voice or sound recordings. App info and performance: Diagnostics. |
+| Do you provide a way for users to request that their data is deleted? | **Yes**. The author of a Kirat post can delete it in My posts, on the phone that sent it (app/kirat/mine.tsx); a recorder can delete their own recording in the app (app/learn/record.tsx, removeTake); anyone can ask by email (address in the privacy policy). Location is never stored. |
+| Data types | Location: Precise and Approximate. Personal info: Name, Email address, Phone number, Other info (Kirat posts). Photos (Kirat posts). App activity: Other user-generated content (Kirat posts and reports), In-app search history. Audio: Voice or sound recordings. App info and performance: Diagnostics. |
 | Account creation | "My app does not allow users to create an account" (accounts are off; change this with Part B) |
 | Independent security review | No |
 
@@ -66,7 +85,7 @@ Answer these only for the switches that will be on. Each "Yes" adds to Part A.
 | `feat_feedback` | Message text, category, optional name or contact, screen name, app version, language | our server | Personal info: Name, Email address (if a contact is given); App activity: Other user-generated content; App info and performance: Diagnostics | Collected, not shared | Optional | App functionality, Developer communications | Until the owner deletes it | app/feedback.tsx, backend/feedback.js |
 | `feat_ask_ai` | The question; on thumbs-down also the answer and source names | our server, then Anthropic (Claude API) to write the answer | App activity: Other user-generated content (and "Messages: Other in-app messages" if Play asks) | Collected; **Shared: Yes** unless you treat Anthropic as a service provider acting for you (Play allows "No" for service providers) | Optional | App functionality | Question not kept; thumbs-down kept until deleted | app/ask.tsx, src/ask/logic.ts, backend/ask.js |
 | `feat_news_alerts` | Expo push token, or the browser's push subscription | our server (and Expo's push service to deliver) | Device or other IDs | Collected, not shared (Expo delivers as a service provider) | Optional | App functionality | While alerts are on | src/news/push.ts, backend/newspush.js |
-| `feat_accounts` | Username (may be an email address), password and recovery code as hashes, learning progress, Saved items, Simran counts | our server | Personal info: User IDs (and Email address if used as username); App activity: Other user-generated content, Other actions | Collected, not shared | Optional | App functionality, Account management | Until deleted in the app | src/accounts/sync.ts, backend/accounts.js |
+| `feat_accounts` | Username (may be an email address), password and recovery code as hashes, learning progress, the person's own affirmation lists, Saved items and Simran counts (`feat_sync_saved_simran`, already on) | our server | Personal info: User IDs (and Email address if used as username); App activity: Other user-generated content, Other actions | Collected, not shared | Optional | App functionality, Account management | Until deleted in the app | src/accounts/sync.ts, backend/accounts.js |
 | `feat_social_login` | An account number from Google or Apple | our server | Personal info: User IDs | Collected, not shared | Optional | Account management | With the account | src/accounts/social.ts, backend/sociallogin.js |
 | `feat_points` | Points events (what was done, when); nickname and country if the person joins the leaderboard | our server; nickname shown to other users | App activity: App interactions, Other actions; Personal info: Name (nickname) | Collected, not shared | Optional | App functionality | With the account | src/points/store.ts, backend/pointsapi.js |
 | `feat_affirmations` (Send to TV) | A copy of one affirmation list (name and lines) under the 6-character code the TV shows | our server, read by that TV | App activity: Other user-generated content | Collected, not shared | Optional | App functionality | 30 days after its last change, then deleted | src/affirmations/tv.ts, backend/tvsync.js |
@@ -82,6 +101,9 @@ deletion without the app: Play requires that web address for apps with accounts.
 | Question | Part A answer |
 |---|---|
 | Do you or your third-party partners collect data from this app? | Yes |
+| Contact Info: Name, Email Address, Phone Number, Other User Contact Info (WhatsApp) | Only what a person types in a Kirat post, to be shown there. App Functionality. Linked to the user: Yes (it names them). Not tracking. |
+| User Content: Photos or Videos, Other User Content | Kirat posts and reports about them. App Functionality. Linked: Yes for a post with contact details. Not tracking. |
+| Search History | Words typed in a search, sent to BaniDB or our server to answer it. App Functionality. Not linked. Not tracking. Not kept by our server. |
 | Location | Precise Location and Coarse Location. Used for App Functionality. Not linked to the user. Not used for tracking. |
 | Audio Data | Only from invited recorders. App Functionality. Linked to the user: No (a recorder name chosen by the owner, no account). Not tracking. |
 | Diagnostics: Other Diagnostic Data | Playback failure counts. App Functionality. Not linked. Not tracking. |
@@ -97,3 +119,22 @@ requires in-app account deletion, which the app has.
 2. Update Play Console > App content > Data safety, and App Store Connect > App Privacy.
 3. Move its section in the privacy policy from "only if switched on" to live, change the date, publish.
 4. Then switch it on in the dashboard.
+
+## What the check of 24 December 2026 changed
+
+- Added: words typed in a search, reports about a Kirat post, and the Kirat and search rows of Apple's form (they were only in
+  Google's part, or missing).
+- Corrected: failures are now counted for every list that plays, not only Radio and Kirtan. The row says so.
+- Corrected: how Saved and Simran in sync, accounts and server reminders stand today, and that an account also keeps the
+  person's own affirmation lists.
+- Corrected: deleting. A Kirat post can be deleted by its author in the app.
+
+**Decisions only the owner can make** (nothing was decided here):
+
+1. Declare Part B now, for every feature that may be switched on during this release, or only when each is switched on.
+2. "Shared: Yes" or "No" for location, searches and Kirat posts (notes 1 and 3). Yes is the careful answer.
+3. Keep or drop the battery permission (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). It is in every build, but only the
+   background voice uses it, which needs Positive affirmations, off by default. Google often questions it
+   (docs/release/RELEASE-CHECKLIST.md, section 5).
+4. Whether a Kirat post, once public, counts as shared by the app or published by its author.
+

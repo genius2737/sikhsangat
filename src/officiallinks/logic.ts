@@ -4,6 +4,8 @@
 // row with an official https stream address plays in the app's player bar. Nothing is downloaded, stored or copied.
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
 import { resolveMedia } from '../links/embed.ts';
+// The one style for a person's name, as in the Kirtan library, the Library and Vyakhya.
+import { shownName } from '../../backend/ragidisplay.js';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
 
 export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links';
@@ -60,11 +62,28 @@ export const TEXT = {
   kirtanHeading: 'Official collections',
   paathHeading: 'Official paath pages',
   amritvelaHeading: 'Recordings',
-  amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Permission for these recordings from Amritvela Trust is pending. Nothing is copied to this app.',
+  amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app.',
 } as const;
+
+// The page each list is on, named in its search box ("Search in Videos"). The words of its title in the top bar.
+export const PAGE_NAMES: Record<ListId, { en: string; pa: string; hi: string }> = {
+  kirtan_links: { en: 'Kirtan', pa: 'ਕੀਰਤਨ', hi: 'कीर्तन' },
+  katha_links: { en: 'Katha', pa: 'ਕਥਾ', hi: 'कथा' },
+  videos_links: { en: 'Videos', pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
+  speeches_links: { en: 'Speeches', pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' },
+  dhadi_links: { en: 'Dhadi Vaar and SikhSong', pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाढ़ी वार और सिख गीत' },
+  paath_links: { en: 'Paath audio', pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' },
+  history_links: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' },
+  amritvela_links: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' },
+};
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
+
+// The artists and orators in one spelling style ("Hazuri Ragi" and "Hazoori Raagi" are both "Hazoori Ragi"). Only in the
+// lists of people, and only a name with Singh or Kaur in it (or a Hazoori jatha): any other title stays exactly as its source gives it.
+const PEOPLE = ['Browse by artist', 'Browse by orator'];
+export const personTitle = (section: string, title: string) => (PEOPLE.includes(section) && /\b(singh|kaur|hazuri)\b/i.test(title) ? shownName(title) || title : title);
 
 // The answer cleaned: rows without a name or an https link left out; a stream only when it is https.
 export function cleanRows(raw: unknown): LinkRow[] {
@@ -80,7 +99,7 @@ export function cleanRows(raw: unknown): LinkRow[] {
     seen.add(id);
     const stream = str(r.stream);
     const year = str(r.year), event = str(r.event), duration = str(r.duration);
-    out.push({ id, title, section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
+    out.push({ id, title: personTitle(str(r.section), title), section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
   }
   return out;
 }
@@ -153,11 +172,16 @@ export const videosIntroFor = (os: string) => (os === 'web' ? TEXT.videosIntroWe
 export const buttonText = (r: LinkRow, asPage = false) => (tapAction(r) === 'open' && (asPage || !opensAsRecordings(r.url)) ? TEXT.opens : TEXT.plays);
 export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 
+// The screen that shows each list, for Open player and Continue listening (src/listen/home.ts).
+export const HOME: Record<ListId, string> = {
+  kirtan_links: '/kirtan-library', katha_links: '/katha', videos_links: '/videos', speeches_links: '/speeches',
+  dhadi_links: '/dhadi', paath_links: '/paath', history_links: '/history', amritvela_links: '/amritvela',
+};
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).
-export function toPlayerItem(r: LinkRow) {
+export function toPlayerItem(r: LinkRow, list?: ListId) {
   return {
     key: `links:${r.id}`, id: r.id, kind: 'kirtan' as const, title: r.title, artist: r.group, theme: r.section, note: '',
-    url: String(r.stream || ''), license: '', page: r.url, credit: r.credit ? `Source: ${r.credit}` : '',
+    url: String(r.stream || ''), license: '', page: r.url, credit: r.credit ? `Source: ${r.credit}` : '', ...(list ? { home: HOME[list] } : {}),
   };
 }
 

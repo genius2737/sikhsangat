@@ -229,7 +229,8 @@ test('wiring: titles and result rows built from BaniDB\'s spelling go through pl
   assert.match(src('../../app/gutkas/index.tsx'), /plainRoman\(translit\)\]/, 'Gutkas search: Amrit Keertan rows');
   assert.match(src('../structure/components.tsx'), /plainRoman\(node\.translit\)/, 'Granths folders: Amrit Keertan rows');
   assert.match(src('../pothi/components.tsx'), /plainRoman\(r\.roman\)/, 'Kirtan Pothi lists and search results');
-  assert.match(src('../../app/pothi/shabad.tsx'), /title: plainRoman\(ref0\.roman\)/, 'a Shabad saved to a folder');
+  assert.match(src('../../app/pothi/shabad.tsx'), /save\(savedItem\(ref0\)\)/, 'a Shabad saved to a folder');
+  assert.match(src('../favourites/savedShabads.ts'), /title: plainRoman\(r\.roman\)/, 'its title');
   assert.match(src('../../app/ask.tsx'), /plainRoman\(s\.translit\)/, 'Ask: Gurbani sources');
   assert.match(src('../../app/favorites.tsx'), /baniName\(Number\(v\)\)/, 'Saved: a bani outside Nitnem by its English name');
 });

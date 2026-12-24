@@ -14,7 +14,7 @@ import {
   RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
 import { MIN_TOUCH, typo, useTheme, radius } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { trTakeFeedback } from '@/listen/words';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
@@ -45,6 +45,7 @@ const MAX_LAG = 0.6;
 export default function KirtanSing({ tm, current, now, onRecording, onHearing }: { tm: KirtanTimings; current: number; now: number; onRecording?: (on: boolean) => void; onHearing?: (on: boolean) => void }) {
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid();
   const listen = useListen();
   const recorder = useAudioRecorder(OPTIONS);
   const takePlayer = useAudioPlayer(null);
@@ -259,7 +260,7 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
   const exportTake = async () => {
     if (!take) return;
     try {
-      const r = await writeExport({ uri: take.uri, title: listen.item?.title || tm.text, at: take.at, choice, events: take.along, voiceLag: lag });
+      const r = await writeExport({ uri: take.uri, title: listen.item?.title || tm.text, at: take.at, choice, events: take.along, shareTitle: ct('Share your practice from Sangat Saathi'), voiceLag: lag });
       setExported(r.tagged ? r.name : ct("{name} (without the Sangat Saathi tags: this phone's file type is not one the app can tag)", { name: r.name }));
     } catch { setProblem(ct('The recording could not be exported on this device.')); }
   };
@@ -316,8 +317,8 @@ export default function KirtanSing({ tm, current, now, onRecording, onHearing }:
           {small(r.leak ? ct('Timing: not scored: the microphone heard the track or the room') : r.score == null ? ct('Timing: not scored') : ct('Timing: {score} / 100 ({sung} of {total} lines sung along)', { score: r.score, sung: r.sungLines, total: r.totalLines }), t.onNavy)}
           {words ? (
             <>
-              {small(`Words: ${words.score == null ? 'not scored' : `${words.score} / 100`}${overall?.score != null ? `. Overall: ${overall.score} / 100` : ''}`, t.onNavy)}
-              {wordFeedback(words).map((f) => <React.Fragment key={f}>{small(f, t.onNavy)}</React.Fragment>)}
+              {small([words.score == null ? ct('Words: not scored') : ct('Words: {score} / 100', { score: words.score }), overall?.score != null ? ct('Overall: {score} / 100', { score: overall.score }) : ''].filter(Boolean).join('. '), t.onNavy)}
+              {wordFeedback(words).map((f) => <React.Fragment key={f}>{small(say(f), t.onNavy)}</React.Fragment>)}
             </>
           ) : small(`${ct('Words: not checked on this device.')} ${overall?.why ? trTakeFeedback(ct, overall.why) : ''}`.trim(), t.onNavySub)}
           {feedbackOf(r).map((f) => <React.Fragment key={f}>{small(trTakeFeedback(ct, f), t.onNavy)}</React.Fragment>)}

@@ -6,7 +6,8 @@ import { Icon } from '@/art/Icon';
 import { OnboardSangat } from '@/art';
 import { StateNote } from '@/page/parts';
 import { BigButton, Block, Choice, DisplayPrefs, FamilyGate, Field, GurmukhiName, Notice, T } from '@/familytree/components';
-import { useFamily, useLook, useWords } from '@/familytree/hooks';
+import { useFamily, useLook, useSavedCopies, useWords } from '@/familytree/hooks';
+import { KeptCopies, SavedTrouble } from '@/familytree/SavedCopies';
 import { createTree, displayName, Gender, nameMissing, Tree } from '@/familytree/logic';
 import { deletePhoto, openBackup } from '@/familytree/files';
 
@@ -16,6 +17,7 @@ export default function FamilyTrees() {
 
 function Trees() {
   const { state, ready, addTree, deleteTree, saveTree } = useFamily();
+  const { trouble } = useSavedCopies();
   const look = useLook();
   const S = useWords();
   const [creating, setCreating] = useState(false);
@@ -48,9 +50,10 @@ function Trees() {
         </View>
       </Card>
       <Notice text={msg.text} bad={msg.bad} />
+      <SavedTrouble />
 
       <SectionTitle title={S.myTrees} />
-      {state.trees.length === 0 && !creating ? <StateNote art={OnboardSangat} body={S.noTrees} /> : null}
+      {state.trees.length === 0 && !creating && !trouble ? <StateNote art={OnboardSangat} body={S.noTrees} /> : null}
       {state.trees.map((t) => <TreeRow key={t.id} tree={t} onDelete={() => { Object.values(t.people).forEach((p) => p.photo && deletePhoto(p.photo)); deleteTree(t.id); }} onRename={(name) => saveTree({ ...t, name, updated: Date.now() })} />)}
 
       {creating ? (
@@ -64,6 +67,7 @@ function Trees() {
 
       <View style={{ height: 16 * look.scale }} />
       <DisplayPrefs />
+      <KeptCopies />
     </Screen>
   );
 }
@@ -112,7 +116,7 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
   const [gender, setGender] = useState<Gender>('');
   const [err, setErr] = useState('');
   const submit = () => {
-    if (nameMissing({ name })) return setErr(S.needName);
+    if (nameMissing({ name, gurmukhi })) return setErr(S.needName);
     onCreate(createTree(treeName, { name, gurmukhi, gender }));
   };
   return (
@@ -123,7 +127,7 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
       <T bold>{S.firstPerson}</T>
       <T muted size={14} style={{ marginBottom: 10 }}>{S.firstPersonHint}</T>
       <Field label={S.nameEnglish} value={name} onChange={(v) => { setName(v); setErr(''); }} error={err} />
-      <GurmukhiName value={gurmukhi} onChange={setGurmukhi} />
+      <GurmukhiName value={gurmukhi} onChange={(v) => { setGurmukhi(v); setErr(''); }} />
       <Choice label={S.gender} value={gender} onChange={setGender} options={[{ value: 'm', label: S.man }, { value: 'f', label: S.woman }, { value: '', label: S.notSet }]} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <BigButton label={S.create} icon="checkmark" tone="primary" onPress={submit} />

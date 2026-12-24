@@ -78,9 +78,13 @@ Rules for `ADMIN_PASSWORD`:
 - The container refuses to start if it is empty or `change-me`. `docker compose` also stops with an error if it is missing.
 - Outside Docker (`node server.js`), an unset password means `change-me`, and the dashboard then accepts sign-ins only from the server itself (localhost).
 - With the default password, sign-in is also refused **through a tunnel or proxy** (owner v5, part 2.8). A Cloudflare quick tunnel, ngrok or a local proxy connects from 127.0.0.1, so the server also checks that the request names `localhost`, `127.0.0.1` or `[::1]` as its host and carries no forwarding header (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`, `CF-Connecting-IP`, `CF-Ray`, `CDN-Loop`, `Via` and similar). To use the dashboard through a tunnel or any public address, set `ADMIN_PASSWORD` first.
-- Wrong passwords are limited to 10 per address and 100 for everyone together in 15 minutes; then sign-in answers "Too many attempts" until the window passes.
+- Wrong passwords slow down the device that types them, never you (`backend/signinlimit.js`). A browser that has signed in before keeps a signed note, and its 10 tries in 15 minutes are its own. Any other device is counted by its address. There is no lock for everyone together any more: after 100 wrong tries from strangers, each unknown device's try is answered 3 seconds later.
 - The server never prints, logs or sends the password. Set it in the environment only (PowerShell: `$env:ADMIN_PASSWORD = "<a long random value>"` before `node server.js`), never in a file in the repo or in `backend/data/`.
 - Anyone who can run `docker inspect` on the server can read it, so keep the `docker` group to people you trust.
+
+**Which web pages may use the dashboard** (`backend/adminorigin.js`): with nothing set, only the dashboard's own page, at whatever address it is on today (a tunnel, the Worker, a domain, localhost). A new tunnel address needs no change. If the app's website is on another address than the server and you use My private library there, name that address: `ADMIN_ORIGINS=https://app.example.org` (more than one: commas between).
+
+**Behind our own Worker** every visitor has Cloudflare's address, so limits per address count everybody as one. Set the same long random `PROXY_KEY` on the backend and in the Worker (`docs/examples/worker-proxy.mjs`), and the backend knows each visitor's own address. Behind a tunnel with no Worker, `TRUST_PROXY=1` does it.
 
 `.env` is in `.gitignore` and `.dockerignore`, so it is not committed and not copied into the image.
 
@@ -95,7 +99,7 @@ curl https://api.example.com/api/version        # {"version":...}
 
 Open `https://api.example.com/admin` and sign in. The dashboard is also served at `/`.
 
-On first start the backend copies the starter content from `src/data/seed/` into the volume. From then on the volume is the source of truth; changing the seed files does not change a running server.
+On first start the backend copies the starter content from `src/data/seed/` into the volume. From then on the volume is the source of truth; changing the seed files does not change what a running server shows. One thing arrives by itself after an update: new starter rows of the five reviewed lists (sakhis, historical Gurdwaras, personalities, Sikh terms, About Sikhism) are added at the next start, waiting in the dashboard's Review queue; nobody sees them until you approve them there (`backend/startersync.js`).
 
 Without `--profile https` only the backend starts (handy on your own computer: `docker compose up --build`, then http://localhost:4000/admin).
 
@@ -236,6 +240,45 @@ Before the first store build, `app.json` needs a real `android.package` / `ios.b
 
 ## 11. Known limits
 
-- **Login rate limit behind Caddy**: the backend limits wrong passwords per IP (10 per 15 minutes), using the connection's address. Behind Caddy every request comes from Caddy's address, so 10 wrong attempts by anyone lock out everyone, including you, for up to 15 minutes. Wait it out, or `docker compose restart backend` (the counter is in memory). A fix is described in `docs/handoff-deploy.md`.
+- **Login rate limit behind Caddy**: with `TRUST_PROXY=1` (section 4) each visitor is counted by their own address. Without it every request comes from Caddy's address, and 10 wrong tries by a stranger make every *new* device wait up to 15 minutes. A browser that has signed in before is not touched.
 - **One server, no database**: fine for the content API (it is small and read-mostly), but the volume backup is your only copy. Keep the backups.
 - **Docker was not available on the computer this guide was written on**, so the image and the Caddy setup have not been run end to end yet. The start-up password check and health check commands were tested with Node directly. Run steps 5 and 7 once on a test server before launch.
+
+## 12. When something goes wrong
+
+### "Error 1101: Worker threw exception" (24 December 2026, 10:32 IST)
+
+Every page of the preview showed Cloudflare's error 1101 while about 17 pages were open.
+
+**Proven**
+- 1101 is Cloudflare's own page. It means that the code of the Worker at the `workers.dev` address hit an error it did not catch. The Worker's code is not in this repo and never was (all files and the whole history were searched), so it could not be read or tested.
+- The backend could be stopped completely by one signed-in dashboard request with an unreadable body (`kirtan-removed`): one route's error was not caught, and Node then ends the whole process. Fixed.
+- With a large library (8,000 tracks, 2,000 timing files, made up for the test) 50 visitors at once waited 9 to 12 seconds for their last answer, and in one of two runs 51 of 900 requests were dropped with no answer. Fixed: about 1.3 seconds and none dropped, and 200 visitors about 3.6 seconds (`backend/loadtest.test.js`, on the test computer, without a tunnel).
+- Node closed quiet connections after 5 seconds, while a tunnel keeps them for 90 and uses them again. A request sent in that moment is dropped. Fixed: the server now waits 95 seconds.
+
+**Only possible, not proven**
+- That dropped or late answers from the backend, or a stopped backend, made the Worker throw. It would, if the Worker reads the answer as JSON or uses `fetch` with no `catch`.
+- That the preview was being rebuilt: `preview-refresher.ps1` stops and starts the backend, the web server and the tunnels every
+  8 hours (docs/PREVIEW-AUTO.md), and for that time the Worker has nothing behind it. `preview-refresh.log` on the PC says
+  whether that was at 10:32.
+- That a new version of the Worker was put up at that minute, or that it had an error of its own that has nothing to do with load.
+- Only the Worker's own log for that minute can settle it: Cloudflare dashboard > Workers > the Worker > Logs.
+
+**What to do with the Worker:** `docs/examples/worker-proxy.mjs` is a short example (not deployed, never run on Cloudflare) of a Worker with the same job. It catches every error and shows a plain "back soon" page.
+
+### What the backend does now
+
+- Every request gets an answer. One that takes longer than 45 seconds, or arrives while 500 others wait, gets "We will be back soon" (a page in a browser, JSON for the app), in place of a broken connection.
+- An error nobody caught is written to the log and the server goes on.
+- One damaged list file no longer takes the whole app's content away: that list keeps its last good rows and the log names it.
+- `node keepalive.js` in place of `node server.js` starts the server again if it ever stops, or if it does not answer four checks in a row. Docker does this by itself (`restart: unless-stopped`).
+
+### Load test before a release
+
+```
+cd backend
+node loadtest.test.js                                       # 50 visitors, prints the numbers
+VISITORS=200 TRACKS=8000 TIMINGS=2000 node loadtest.test.js # heavier
+```
+
+It starts its own server on a free port with a temporary data folder. It never touches `backend/data/` or another website.

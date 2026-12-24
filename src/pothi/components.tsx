@@ -35,10 +35,11 @@ export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: 
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${line || r.first}. ${where}`}
+        accessibilityLabel={`${line || r.first || plainRoman(r.roman)}. ${where}`}
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, opacity: pressed ? 0.7 : 1 })}
       >
-        <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(line || r.first)}</Text>
+        {/* A shabad saved elsewhere has only its title until its first line has been fetched. */}
+        {line || r.first ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(line || r.first)}</Text> : null}
         {r.roman && !line ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{plainRoman(r.roman)}</Text> : null}
         {where ? <Text style={[type.small, { color: t.sub }]}>{where}</Text> : null}
       </Pressable>

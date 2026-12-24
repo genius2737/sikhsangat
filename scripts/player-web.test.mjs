@@ -199,6 +199,7 @@ async function main() {
 
     await page.getByRole('button', { name: 'Play: Track One' }).click();
     await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'More player controls' }).click(); // the queue, Shuffle and Repeat are under More (24 Dec 2026)
     await page.getByRole('button', { name: /tracks in this list to pick one/ }).click();
 
     await check('the text seek buttons are there with accurate names', async () => {
@@ -207,9 +208,10 @@ async function main() {
       assert(await page.getByRole('button', { name: 'Back 10 seconds in this recording' }).count(), 'no accessible name for Back');
     });
 
-    await check('kirtan shuffles by default, and says so', async () => {
-      const sel = page.locator('[role="radio"][aria-checked="true"][aria-label^="When this ends: Shuffle"]');
-      assert(await sel.count(), 'Shuffle is not the selected choice');
+    await check('shuffle is off until it is chosen', async () => {
+      const sel = page.locator('[role="radio"][aria-checked="true"][aria-label^="When this ends: Play next"]');
+      assert(await sel.count(), 'Play next is not the selected choice');
+      await page.getByRole('radio', { name: /^When this ends: Shuffle/ }).click();
     });
 
     let seq = [];

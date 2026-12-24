@@ -35,23 +35,8 @@ on the same domain as the website. Both stores need that address.
 
 ## 4. Data safety notes (Google Play) and App Privacy (Apple)
 
-What the app sends, by feature. Answer for the features that are **on** in the release you upload.
-
-| Feature (switch) | Data | Leaves the phone? | Stored by us? | Play category |
-|---|---|---|---|---|
-| Everything on the phone (favourites, progress, Simran, family tree, recordings, settings) | - | No | No | not collected |
-| Gurdwara finder (`feat_gurdwaras`) | Location, rounded to about 100 m | Yes, to OpenStreetMap (Overpass), once per search | No | Location: approximate and precise; collected and shared; ephemeral; optional; App functionality |
-| Send feedback (`feat_feedback`) | The message text; an optional name or contact; the screen, app version and language | Yes, to our server | Yes, until the owner deletes it | Personal info: name or email (optional); App activity: other user-generated content; App info: diagnostics |
-| Ask Sangat Saathi (`feat_ask_ai`) | The question | Yes, to our server, then to Anthropic for the answer | No (only daily counts) | App activity: other user-generated content; ephemeral; shared with a service provider |
-| News alerts (`feat_news_alerts`) | Anonymous push token or web push subscription | Yes, to our server | Yes, while alerts are on | Device or other IDs |
-| Playback problem reports (`feat_radio`) | Which station or row failed | Yes, to our server | Counts only | App info and performance: diagnostics (no identity) |
-| Save my progress online (`feat_accounts`) | Username, password (hashed), learning progress | Yes, to our server | Yes, until deleted in the app | Personal info: user IDs; App activity; deletion in the app: Yes |
-| Radio, kirtan and the official players | IP address seen by the broadcaster or player | Yes, to the source | No | not collected by us |
-
-For every row: encrypted in transit (https), not used for advertising or tracking, and not sold.
-
-**Apple App Privacy:** "Data Not Linked to You" for location, feedback, questions and diagnostics. "Data Linked to You"
-only for the optional account (user ID and content). Tracking: No.
+See docs/release/DATA-SAFETY.md: every answer, checked against the code on 24 December 2026. The shorter table that stood
+here had no Kirat, no searches and no reports, so it was taken out.
 
 ## 5. Listing text (our own words)
 

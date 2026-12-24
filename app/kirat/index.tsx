@@ -2,14 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Button, Card, GText, P, Row, Screen, radius, type, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
-import { NAME_GURMUKHI, NO_SAVED, SUBTITLE, TABS, TEXT, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId } from '@/kirat/logic';
+import { NAME_GURMUKHI, NO_SAVED, SUBTITLE, TABS, TEXT as EN, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
 import { loadOwnNames } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
 import { HomeButton } from '@/page/WayOn';
+import { useChromeLang, useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
 
 // Kirat (feat_kirat): jobs, businesses and services, and requests, posted by the sangat. The server shows only posts an
 // admin has approved, so a new list starts empty and says so. Opened from More. src/kirat/logic.ts has the words and rules.
@@ -17,22 +19,27 @@ const EMPTY: Listing = { items: [], total: 0, cities: [], next: 0 };
 
 function PostCard({ post }: { post: Post }) {
   const t = useTheme();
-  const who = whoText(post);
-  const meta = [kindLabel(post), who].filter(Boolean).join(' · ');
-  const when = whenText(post);
+  const lines = useLines();
+  const TEXT = useWords(EN);
+  const say = useSaid();
+  const w = { lang: useChromeLang(), say };
+  const kind = kindLabel(post, say);
+  const who = whoText(post, w);
+  const meta = [kind, who].filter(Boolean).join(' · ');
+  const when = whenText(post, undefined, w);
   return (
     <Card onPress={() => router.push({ pathname: '/kirat/[id]', params: { id: post.id } } as never)} accessibilityLabel={`${post.title}. ${meta}. ${when}`} style={{ marginTop: 12 }}>
-      <Text style={[type.overline, { color: t.icon }]}>{kindLabel(post).toUpperCase()}</Text>
+      <Text style={[typo('overline', kind), { color: t.icon }]}>{kind.toUpperCase()}</Text>
       <Text style={[typo('bodyStrong', post.title), { color: t.ink, marginTop: 4 }]}>{post.title}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${who}` : who}</Text>
-      <Text numberOfLines={2} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
+      <Text style={[typo('small', post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${who}` : who), { color: t.sub, marginTop: 4 }]}>{post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${who}` : who}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
       {post.photos.length ? (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           {post.photos.slice(0, 3).map((id, i) => <Image key={id} source={{ uri: photoUrl(API_URL, id) }} accessibilityLabel={TEXT.photoN(i + 1)} style={{ width: 64, height: 64, borderRadius: radius.chip, backgroundColor: t.sunk }} />)}
           {post.photos.length > 3 ? <Text style={[type.small, { color: t.sub, alignSelf: 'center' }]}>{`+${post.photos.length - 3}`}</Text> : null}
         </View>
       ) : null}
-      {when ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{when}</Text> : null}
+      {when ? <Text style={[typo('small', when), { color: t.sub, marginTop: 8 }]}>{when}</Text> : null}
     </Card>
   );
 }
@@ -40,6 +47,9 @@ function PostCard({ post }: { post: Post }) {
 export default function Kirat() {
   const t = useTheme();
   const { on } = useContent();
+  const TEXT = useWords(EN);
+  const say = useSaid();
+  const tr = useHeaderTitle();
   const [tab, setTab] = useState<TabId>('jobs');
   const [kind, setKind] = useState('');
   const [category, setCategory] = useState('');
@@ -48,6 +58,8 @@ export default function Kirat() {
   const [q, setQ] = useState('');
   const [list, setList] = useState<Listing>(EMPTY);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  // How many posts each tab held when it was last asked with no filter (a tab always opens that way): emptyKind.
+  const [totals, setTotals] = useState<Partial<Record<TabId, number>>>({});
   const [more, setMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
   const seq = useRef(0);
@@ -81,6 +93,7 @@ export default function Kirat() {
       if (mine !== seq.current) return;
       setList((old) => (offset === 0 ? next : { ...next, items: [...old.items, ...next.items.filter((p) => !old.items.some((o) => o.id === p.id))] }));
       setState('ready');
+      if (offset === 0 && !(kind || category || city || q)) setTotals((old) => ({ ...old, [tab]: next.total }));
     } catch {
       // A first page that fails clears the old list, so posts from other filters are never shown under the error;
       // a later page that fails says so next to Show more and keeps what is already shown.
@@ -90,7 +103,7 @@ export default function Kirat() {
 
   useEffect(() => { if (enabled) load(0); }, [enabled, load]);
 
-  const title = <Stack.Screen options={{ title: 'Kirat' }} />;
+  const title = <Stack.Screen options={{ title: tr('Kirat') }} />;
   if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
 
@@ -106,7 +119,7 @@ export default function Kirat() {
       {title}
       <View style={{ marginBottom: 4 }}>
         <GText size={34} bold>{NAME_GURMUKHI}</GText>
-        <Text accessibilityRole="header" style={[type.label, { color: t.sub }]}>{SUBTITLE}</Text>
+        <Text accessibilityRole="header" style={[typo('label', say(SUBTITLE)), { color: t.sub }]}>{say(SUBTITLE)}</Text>
       </View>
       <P muted>{TEXT.intro}</P>
       <Row style={{ marginTop: 14 }}>
@@ -114,20 +127,20 @@ export default function Kirat() {
         <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={() => router.push('/kirat/mine' as never)} />
       </Row>
 
-      <Tabs items={TABS.map((x) => ({ key: x.id, label: x.label }))} value={tab} onChange={changeTab} style={{ marginTop: 20 }} />
+      <Tabs items={TABS.map((x) => ({ key: x.id, label: say(x.label) }))} value={tab} onChange={changeTab} style={{ marginTop: 20 }} />
 
       <SearchField value={typed} onChangeText={setTyped} placeholder={TEXT.searchPlaceholder} accessibilityLabel={TEXT.searchPlaceholder} autoCapitalize="none" style={{ marginTop: 16 }} />
 
       {/* Each filter is one line that opens a searchable list. */}
       <View style={{ marginTop: 12 }}>
         {kinds.length > 1 ? (
-          <Picker label={TEXT.kindLine} empty={TEXT.allKinds} value={kinds.find((k) => k.id === kind)?.label ?? ''} selected={kind}
-            options={[{ id: '', label: TEXT.allKinds }, ...kinds.map((k) => ({ id: k.id, label: k.label }))]} onSelect={setKind} />
+          <Picker label={TEXT.kindLine} empty={TEXT.allKinds} value={say(kinds.find((k) => k.id === kind)?.label ?? '')} selected={kind}
+            options={[{ id: '', label: TEXT.allKinds }, ...kinds.map((k) => ({ id: k.id, label: say(k.label) }))]} onSelect={setKind} />
         ) : null}
         {categories.length ? (
           <Picker label={TEXT.category} empty={TEXT.allCategories}
-            value={category.startsWith(CUSTOM_PREFIX) ? category.slice(CUSTOM_PREFIX.length) : categories.find((c) => c.id === category)?.label ?? ''} selected={category}
-            options={[{ id: '', label: TEXT.allCategories }, ...categories.map((c) => ({ id: c.id, label: c.label })), ...namesFor('category', tab === 'seva' ? 'seva' : 'work', saved, own).map((n) => ({ id: customFilter(n), label: n }))]} onSelect={setCategory} />
+            value={category.startsWith(CUSTOM_PREFIX) ? category.slice(CUSTOM_PREFIX.length) : say(categories.find((c) => c.id === category)?.label ?? '')} selected={category}
+            options={[{ id: '', label: TEXT.allCategories }, ...categories.map((c) => ({ id: c.id, label: say(c.label) })), ...namesFor('category', tab === 'seva' ? 'seva' : 'work', saved, own).map((n) => ({ id: customFilter(n), label: n }))]} onSelect={setCategory} />
         ) : null}
         {tab !== 'ardas' && (list.cities.length || city) ? (
           <Picker label={TEXT.city} empty={TEXT.allCities} value={city} selected={city.toLowerCase()}
@@ -135,22 +148,22 @@ export default function Kirat() {
             onSelect={(id) => setCity(id ? (list.cities.find((c) => c.name.toLowerCase() === id)?.name ?? city) : '')} last />
         ) : null}
       </View>
-      {tab === 'seva' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.sevaNote}</Text> : null}
-      {tab === 'satsang' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.satsangNote}</Text> : null}
-      {tab === 'ardas' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.ardasNote}</Text> : null}
+      {tab === 'seva' ? <Text style={[typo('small', TEXT.sevaNote), { color: t.sub, marginTop: 4 }]}>{TEXT.sevaNote}</Text> : null}
+      {tab === 'satsang' ? <Text style={[typo('small', TEXT.satsangNote), { color: t.sub, marginTop: 4 }]}>{TEXT.satsangNote}</Text> : null}
+      {tab === 'ardas' ? <Text style={[typo('small', TEXT.ardasNote), { color: t.sub, marginTop: 4 }]}>{TEXT.ardasNote}</Text> : null}
 
       {state === 'loading' && !list.items.length ? <StateNote kind="loading" body={TEXT.loading} /> : null}
       {state === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={TEXT.failed} action={TEXT.retry} onAction={() => load(0)} /> : null}
       {state === 'ready' && !list.items.length ? (
-        filtered
-          ? <StateNote art={EmptySearch} title={TEXT.emptyTitle} body={TEXT.emptyFiltered} action={TEXT.clear} onAction={clear} />
+        emptyKind(filtered, totals[tab]) === 'filtered'
+          ? <StateNote art={EmptySearch} title={TEXT.noMatchTitle} body={TEXT.emptyFiltered} action={TEXT.clear} onAction={clear} />
           : <StateNote art={EmptySaved} title={TEXT.emptyTitle} body={TEXT.emptyFor(tab)} action={TEXT.post} onAction={post} />
       ) : null}
       {list.items.length ? (
         <>
-          <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginTop: 12 }]}>{TEXT.count(list.total, list.items.length)}</Text>
+          <Text accessibilityLiveRegion="polite" style={[typo('small', TEXT.count(list.total, list.items.length)), { color: t.sub, marginTop: 12 }]}>{TEXT.count(list.total, list.items.length)}</Text>
           {list.items.map((p) => <PostCard key={p.id} post={p} />)}
-          {moreFailed ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 12 }]}>{TEXT.moreFailed}</Text> : null}
+          {moreFailed ? <Text accessibilityLiveRegion="polite" style={[typo('small', TEXT.moreFailed), { color: t.danger, marginTop: 12 }]}>{TEXT.moreFailed}</Text> : null}
           {list.next < list.total ? <View style={{ marginTop: 16 }}><Button title={more ? TEXT.loading : moreFailed ? TEXT.retry : TEXT.more} tone="ghost" disabled={more} onPress={() => load(list.next)} /></View> : null}
         </>
       ) : null}

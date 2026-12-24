@@ -3,24 +3,30 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { GText, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { joinClosingMarks } from '@/reader/closing';
+import { formatDate } from '@/calendar/logic';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
 
 export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
   const th = useTheme();
+  const lines = useLines();
   const title = titleOf(it, lang);
   const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
   // Gurmukhi under the title, unless the title already is the Gurmukhi.
   const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';
-  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : it.detail ?? '';
+  const day = it.kind === 'event' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.detail ?? '') : null; // a calendar day reads as a date
+  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang)
+    : day ? [formatDate(new Date(+day[1], +day[2] - 1, +day[3]), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang), it.unsure ? tr(S.unsure, lang) : ''].filter(Boolean).join(' · ')
+      : it.detail ?? '';
   const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
   const body = (
     <>
       <View style={{ flex: 1 }}>
-        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{joinClosingMarks(title)}</Text>
+        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={lines(2)}>{joinClosingMarks(title)}</Text>
         {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
-        {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={2}>{detail}</Text> : null}
+        {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={lines(2)}>{detail}</Text> : null}
         {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{`↵ ${tr(S.jump, lang)}`}</Text> : null}
       </View>
       {it.target ? <Icon name="chevron-forward" size={18} color={th.sub} /> : null}

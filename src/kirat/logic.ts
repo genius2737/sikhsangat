@@ -88,9 +88,9 @@ export const categoriesOf = (type: string): readonly { id: string; label: string
 export const categoriesOfTab = (tab: string): readonly { id: string; label: string }[] => (tab === 'seva' ? SEVA_CATEGORIES : tab === 'satsang' || tab === 'ardas' ? [] : CATEGORIES);
 export const categoryLabel = (id: string, type?: string) => (type ? categoriesOf(type) : [...CATEGORIES, ...SEVA_CATEGORIES]).find((x) => x.id === id)?.label ?? '';
 // A post's category as shown: the person's own words when they chose Other and typed a name.
-export const categoryText = (p: { category: string; type: string; customCategory?: string }) => (p.category === OTHER_CATEGORY && p.customCategory ? p.customCategory : categoryLabel(p.category, p.type));
+export const categoryText = (p: { category: string; type: string; customCategory?: string }, say = (s: string) => s) => (p.category === OTHER_CATEGORY && p.customCategory ? p.customCategory : say(categoryLabel(p.category, p.type)));
 // A post's kind as shown: the person's own name for it, or the listed kind.
-export const kindLabel = (p: { type: string; customType?: string }) => p.customType || typeLabel(p.type);
+export const kindLabel = (p: { type: string; customType?: string }, say = (s: string) => s) => p.customType || say(typeLabel(p.type));
 export const hasPlace = (type: string) => shapeOf(type) !== 'ardas';
 export const typesOf = (tab: string) => TYPES.filter((x) => x.tab === tab);
 // The kind a tab's Post button starts with.
@@ -480,27 +480,32 @@ export function endsText(expiresAt: number, now = Date.now()): string {
 }
 export const placeText = (p: { city: string; country: string }) => [p.city, p.country].filter(Boolean).join(', ');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// The app language and its translator (useSaid) for the lines below that are put together; plain English without them. Only the
+// app's own words are turned: what people wrote (titles, names, places, their own category) is shown as they wrote it.
+export type Words = { lang: string; say: (s: string) => string };
+const PLAIN: Words = { lang: 'en', say: (s) => s };
 // A satsang's day and time in words: "15 January 2027, 18:30".
-export function satsangWhen(p: { startsOn: string; startTime: string }): string {
+export function satsangWhen(p: { startsOn: string; startTime: string }, w: Words = PLAIN): string {
   const t = dayOf(p.startsOn);
   if (Number.isNaN(t)) return '';
   const d = new Date(t);
+  if (w.lang !== 'en') return `${d.toLocaleDateString(`${w.lang}-IN`, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })}${p.startTime ? `, ${p.startTime}` : ''}`;
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}${p.startTime ? `, ${p.startTime}` : ''}`;
 }
 // The line under a post: when a satsang is (and "Today"), else when it was posted and when it ends.
-export function whenText(p: Pick<Post, 'type' | 'startsOn' | 'startTime' | 'postedAt' | 'expiresAt'>, now = Date.now()): string {
+export function whenText(p: Pick<Post, 'type' | 'startsOn' | 'startTime' | 'postedAt' | 'expiresAt'>, now = Date.now(), w: Words = PLAIN): string {
   if (p.type === 'satsang') {
     const t = dayOf(p.startsOn); const today = dayOf(dateText(now));
-    const rel = t === today ? 'Today · ' : t === today + DAY ? 'Tomorrow · ' : '';
-    return rel + satsangWhen(p);
+    const rel = t === today ? `${w.say('Today')} · ` : t === today + DAY ? `${w.say('Tomorrow')} · ` : '';
+    return rel + satsangWhen(p, w);
   }
-  return [postedText(p.postedAt, now), endsText(p.expiresAt, now)].filter(Boolean).join(' · ');
+  return [postedText(p.postedAt, now), endsText(p.expiresAt, now)].filter(Boolean).map(w.say).join(' · ');
 }
 // What a post says about who and where, for the card: an ardas request has a first name or "Anonymous"; a satsang its venue.
-export function whoText(p: Pick<Post, 'type' | 'category' | 'city' | 'country' | 'venue' | 'firstName' | 'anonymous'> & { customCategory?: string }): string {
-  if (p.type === 'ardas-request') return p.anonymous || !p.firstName ? 'Anonymous' : p.firstName;
+export function whoText(p: Pick<Post, 'type' | 'category' | 'city' | 'country' | 'venue' | 'firstName' | 'anonymous'> & { customCategory?: string }, w: Words = PLAIN): string {
+  if (p.type === 'ardas-request') return p.anonymous || !p.firstName ? w.say('Anonymous') : p.firstName;
   if (p.type === 'satsang') return [p.venue, placeText(p)].filter(Boolean).join(' · ');
-  return [categoryText(p), placeText(p)].filter(Boolean).join(' · ');
+  return [categoryText(p, w.say), placeText(p)].filter(Boolean).join(' · ');
 }
 
 // The ways to reach the author, only those given. Each one is copied, never dialled or opened: Sangat Saathi does not open
@@ -514,13 +519,17 @@ export function contactRows(p: Pick<Post, 'phone' | 'whatsapp' | 'email'>): { ki
   return rows;
 }
 
+// What an empty list says (critique M52): that no post matches is only true of a tab that has posts. `total` is how many the tab
+// held with no filter; unknown (undefined) while that answer has not come.
+export const emptyKind = (filtered: boolean, total: number | undefined): 'none' | 'filtered' => (filtered && total !== 0 ? 'filtered' : 'none');
+
 // The words shared from a post (the contact is what its author agreed to show everyone).
-export function shareMessage(p: Post): string {
-  const head = p.type === 'ardas-request' ? `${typeLabel(p.type)} · ${whoText(p)}` : p.type === 'satsang' ? `${typeLabel(p.type)} · ${satsangWhen(p)} · ${whoText(p)}` : `${kindLabel(p)} · ${categoryText(p)} · ${placeText(p)}`;
+export function shareMessage(p: Post, w: Words = PLAIN): string {
+  const head = p.type === 'ardas-request' ? `${w.say(typeLabel(p.type))} · ${whoText(p, w)}` : p.type === 'satsang' ? `${w.say(typeLabel(p.type))} · ${satsangWhen(p, w)} · ${whoText(p, w)}` : `${kindLabel(p, w.say)} · ${categoryText(p, w.say)} · ${placeText(p)}`;
   const lines = [p.title, head, '', p.description, ''];
-  for (const r of contactRows(p)) lines.push(`${r.label}: ${r.value}`);
-  if (p.videoUrl) lines.push(`Video: ${p.videoUrl}`);
-  lines.push('', 'Shared from Kirat in Sangat Saathi');
+  for (const r of contactRows(p)) lines.push(`${w.say(r.label)}: ${r.value}`);
+  if (p.videoUrl) lines.push(`${w.say('Video')}: ${p.videoUrl}`);
+  lines.push('', w.say('Shared from Kirat in Sangat Saathi'));
   return lines.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
@@ -540,7 +549,8 @@ export const TEXT = {
   failed: 'The posts could not be loaded. Please check your connection and try again.',
   retry: 'Try again',
   more: 'Show more',
-  emptyTitle: 'Nothing here yet',
+  emptyTitle: 'No posts yet',
+  noMatchTitle: 'No post matches',
   emptyFor: (tab: string) => tab === 'jobs' ? 'No jobs are listed yet. Be the first to post one: you can say you are hiring, or that you are looking for work.'
     : tab === 'business' ? 'No businesses or services are listed yet. Be the first to list yours.'
     : tab === 'seva' ? 'No seva is listed yet. You can offer your time, or ask for a helping hand. Seva here is always free.'
@@ -597,7 +607,7 @@ export const TEXT = {
   editedBody: 'Your changes have been received. The post is hidden until it has been read and approved again.',
   viewsLimited: 'You have opened a lot of posts in a short time. Please try again a little later.',
   moreFailed: 'More posts could not be loaded. Please check your connection and try again.',
-  emptyFiltered: 'No post matches. Try other words, or clear the city and category.',
+  emptyFiltered: 'Try other words, or clear the city and category.',
   clear: 'Clear filters',
   count: (n: number, shown: number) => (n === shown ? (n === 1 ? '1 post' : `${n} posts`) : `Showing ${shown} of ${n} posts`),
   // The post form

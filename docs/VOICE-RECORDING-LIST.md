@@ -12,7 +12,7 @@ letter, sign, word or note name. Until then no button shows. **None exist yet.**
 - A quiet room, the phone 20 to 30 cm from the mouth. Mono, 44.1 kHz, AAC (`.m4a`), about 64 kbps. Keep each file under 50 KB.
 - Use the exact file name. Then add a line to `src/voice/recordings.ts`, for example
   `'letter-04-sassa.m4a': require('../../assets/voice/letter-04-sassa.m4a'),`
-- Gurbani and the words of the first lines of Gurbani are **not** on this list and are not recorded for the tutor:
+- Gurbani and the words of the first lines of Gurbani are **not** on this list and are not recorded for the tutor (they have their own places in Record the letters, under Gurbani, for a respected reader):
   learners hear them from a Giani or a teacher.
 - The names, sounds and example words come from `src/data/gurmukhi.ts` (needs review by a Punjabi speaker:
   see docs/CONTENT-REVIEW.md). If the speaker finds a mistake there, fix it first, then re-run this list.
@@ -41,9 +41,9 @@ Say the letter's name as it is said in Punjabi (for example "sassa"). The 35 let
 | 14 | ਝ | the letter's name, jhajja | j with a falling tone (tonal) | `letter-14-jhajja.m4a` |
 | 15 | ਞ | the letter's name, njanja | ny, a nasal n made near the palate | `letter-15-njanja.m4a` |
 | 16 | ਟ | the letter's name, tainka | t with the tongue curled back | `letter-16-tainka.m4a` |
-| 17 | ਠ | the letter's name, thattha | curled-back t with a puff of air | `letter-17-thattha.m4a` |
-| 18 | ਡ | the letter's name, dadda | d with the tongue curled back | `letter-18-dadda.m4a` |
-| 19 | ਢ | the letter's name, dhadda | curled-back d with a falling tone (tonal) | `letter-19-dhadda.m4a` |
+| 17 | ਠ | the letter's name, ṭhaṭṭha | curled-back t with a puff of air | `letter-17-thattha.m4a` |
+| 18 | ਡ | the letter's name, ḍaḍḍa | d with the tongue curled back | `letter-18-dadda.m4a` |
+| 19 | ਢ | the letter's name, ḍhaḍḍa | curled-back d with a falling tone (tonal) | `letter-19-dhadda.m4a` |
 | 20 | ਣ | the letter's name, naana | n with the tongue curled back | `letter-20-naana.m4a` |
 | 21 | ਤ | the letter's name, tatta | t with the tongue on the teeth | `letter-21-tatta.m4a` |
 | 22 | ਥ | the letter's name, thattha | tooth t with a puff of air | `letter-22-thattha.m4a` |

@@ -1,5 +1,6 @@
 // Pure helpers for the Baby names screen. No React Native imports, so Node can test them.
-// akharOf, romanKey and queryNames are copies of backend/names.js (logic.test.mjs checks the two agree).
+// akharOf, romanKey, nameRank and queryNames are copies of backend/names.js (logic.test.mjs checks the two agree).
+import { fold } from '../../backend/searchkey.js';
 
 export type Gender = 'M' | 'F' | 'U';
 export type BabyName = {
@@ -61,9 +62,8 @@ const VERSE_END = /॥\s*[੦-੯]+\s*॥/;
 // A line that names the raag, the Guru or the Bhagat instead of being Gurbani to read, as it opens a Hukamnama: the
 // Mool Mantar opening (ੴ), "ਸੋਰਠਿ ਮਹਲਾ ੫ ॥", "ਸਲੋਕੁ ਮਃ ੩ ॥", "ਪਉੜੀ ॥", a raag alone ("ਬਿਲਾਵਲੁ ॥"), a Bhagat's heading
 // ("ਸੋਰਠਿ ਰਵਿਦਾਸ ਜੀਉ ॥", "ਧਨਾਸਰੀ ਬਾਣੀ ਭਗਤਾਂ ਕੀ ਤ੍ਰਿਲੋਚਨ") and a long section heading ("ਰਾਗੁ ਸੋਰਠਿ ਬਾਣੀ ਭਗਤ ਕਬੀਰ ਜੀ ਕੀ ਘਰੁ ੧").
-// Stricter than isHeading (src/dailyhukamnama/logic.ts), which only makes a line smaller on screen and also takes
-// Gurbani lines that hold ਘਰੁ or ਸਲੋਕ ("ਉਤਮ ਸਲੋਕ ਸਾਧ ਕੇ ਬਚਨ ॥"): here a wrong "heading" would skip the line whose
-// letter is wanted. A Gurbani line that starts with a Bhagat's name ("ਕਬੀਰ ...", a Salok) is never a heading.
+// The Hukamnama page uses the same rule where BaniDB has no mark of its own (headingFrom in src/dailyhukamnama/logic.ts).
+// A Gurbani line that starts with a Bhagat's name ("ਕਬੀਰ ...", a Salok) is never a heading.
 export function isHukamHeading(line: string): boolean {
   const s = String(line || '').normalize('NFC').trim();
   if (s.startsWith('ੴ')) return true;
@@ -77,8 +77,8 @@ export function isHukamHeading(line: string): boolean {
 // Naam Karan: the first letter of the first line of the Hukamnama that is Gurbani, after the raag and mahalla headings,
 // a Bhagat's heading and the Mool Mantar opening (isHukamHeading). When the Hukamnama opens with a Salok, the
 // ਸਲੋਕੁ heading is skipped and the Salok's first line gives the letter. A vowel counts as its carrier (ਆ is ਅ).
-// Returns that letter and the line it came from (BaniDB text, unchanged), or null. The lines' own `heading` mark (from
-// isHeading) is not trusted here, for the reason above.
+// Returns that letter and the line it came from (BaniDB text, unchanged), or null. The lines' own `heading` mark is
+// not needed here.
 export function hukamLetter(lines: readonly { gurmukhi: string; heading: boolean }[]): { letter: string; line: string } | null {
   for (const l of lines) {
     const line = String(l?.gurmukhi || '').normalize('NFC').trim();
@@ -148,13 +148,39 @@ export function filterNames(list: BabyName[], query: string, g: GenderFilter = '
   return list.filter((n) => matchesGender(n, g) && hit(n));
 }
 
+// Where a search found the name (critique M33): 0 the name begins with what was typed, 1 the name holds it, 2 only its
+// meaning or origin does. Any script and any roman spelling, as in the search itself.
+export type Rank = 0 | 1 | 2;
+export function nameRank(n: Pick<BabyName, 'name' | 'gurmukhi'>, q: string): Rank {
+  const typed = q.normalize('NFC').trim(), want = fold(typed), key = romanKey(want);
+  if (!want) return 0;
+  const name = fold(n.name), rk = romanKey(n.name), g = n.gurmukhi.normalize('NFC');
+  if (name.startsWith(want) || g.startsWith(typed) || (key.length >= 3 && rk.startsWith(key))) return 0;
+  return g.includes(typed) || want.split(' ').every((w) => name.includes(w) || (romanKey(w).length >= 3 && rk.includes(romanKey(w)))) ? 1 : 2;
+}
+// The names of a search in those three parts, empty parts left out; the order inside each part is kept.
+export const rankGroups = (list: BabyName[], q: string): { rank: Rank; names: BabyName[] }[] =>
+  ([0, 1, 2] as Rank[]).map((rank) => ({ rank, names: list.filter((n) => nameRank(n, q) === rank) })).filter((g) => g.names.length);
+
+// The other letters of the same row of the alphabet (ਘ: ਕ ਖ ਗ ਘ ਙ) that have names, for a letter that has none
+// (critique M34). It is only how the alphabet is written: which letter a family may use is for their granthi to say.
+export function rowLetters(letter: string, counts: Record<string, number>): string[] {
+  const i = AKHAR.indexOf(letter);
+  if (i < 0) return [];
+  const from = Math.floor(i / 5) * 5;
+  return AKHAR.slice(from, from + 5).filter((l) => l !== letter && counts[l] > 0);
+}
+
 // The same answer as GET /api/names, worked out on the phone (offline, or with no server set up). letters counts the
 // names under each first letter for the current search and gender, so the letter filter can grey out empty letters.
-export function queryNames(list: BabyName[], o: { q?: string; gender?: GenderFilter; letter?: string; offset?: number; limit?: number }): NamesPage {
+// `rankBy`: what was typed, when `list` was already searched for it another way (useNameSearch).
+export function queryNames(list: BabyName[], o: { q?: string; rankBy?: string; gender?: GenderFilter; letter?: string; offset?: number; limit?: number }): NamesPage {
   const inSearch = filterNames(list, o.q || '', o.gender || 'all');
   const letters: Record<string, number> = {};
   for (const n of inSearch) if (n.letter) letters[n.letter] = (letters[n.letter] || 0) + 1;
-  const shown = o.letter ? inSearch.filter((n) => n.letter === o.letter) : inSearch;
+  const ofLetter = o.letter ? inSearch.filter((n) => n.letter === o.letter) : inSearch;
+  const typed = (o.rankBy ?? o.q ?? '').trim();
+  const shown = typed ? rankGroups(ofLetter, typed).flatMap((g) => g.names) : ofLetter;
   const offset = Math.max(0, o.offset || 0);
   return { total: shown.length, names: shown.slice(offset, offset + (o.limit ?? PAGE)), letters };
 }
@@ -243,10 +269,11 @@ export function activeFilters(o: { query: string; gender: GenderFilter; letter: 
 
 const line = (n: BabyName) => n.name + (n.gurmukhi ? ` (${n.gurmukhi})` : '') + (n.meaning ? `: ${n.meaning}` : '');
 
-export function shareText(n: BabyName): string {
-  return [line(n), n.pronunciation ? `Say it: ${n.pronunciation}` : '', 'Shared from Sangat Saathi'].filter(Boolean).join('\n');
+// `say` puts the app's own words in the app language (useSaid); a name and its meaning stay as they are.
+export function shareText(n: BabyName, say: (s: string) => string = (s) => s): string {
+  return [line(n), n.pronunciation ? say(`Say it: ${n.pronunciation}`) : '', say('Shared from Sangat Saathi')].filter(Boolean).join('\n');
 }
 
-export function shareShortlistText(list: BabyName[]): string {
-  return ['Our baby name shortlist', ...list.map((n) => `• ${line(n)}`), '', 'Shared from Sangat Saathi'].join('\n');
+export function shareShortlistText(list: BabyName[], say: (s: string) => string = (s) => s): string {
+  return [say('Our baby name shortlist'), ...list.map((n) => `• ${line(n)}`), '', say('Shared from Sangat Saathi')].join('\n');
 }

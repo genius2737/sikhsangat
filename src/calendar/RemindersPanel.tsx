@@ -5,13 +5,14 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmAction } from '@/ask';
 import { TextBox, KeyboardArea } from '@/keyboard/Keyboard';
-import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, radius, type, useTheme } from '@/ui';
+import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, radius, type, typo, useTheme } from '@/ui';
 import { TimePicker } from '@/TimePicker';
 import { Icon } from '@/art/Icon';
 import { pressedState } from '@/a11y';
 import { useAppLang } from '@/onboarding/store';
-import { type CalEvent, formatDate } from './logic';
-import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, yearly } from './remind';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { type CalEvent, dateCaution, eventTitle, formatDate } from './logic';
+import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, reminderChoices, yearly } from './remind';
 import { askPermission, currentPermission, currentWebPush, sendTestIn1Minute, setReminderLang, useReminderList } from './remindStore';
 import { reminderWords } from './remindStrings';
 
@@ -38,10 +39,11 @@ export function ReminderNote() {
 
 function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
   const w = useWords();
+  const lang = useChromeLang();
   const t = useTheme();
   const next = nextFires(r, new Date(), 1)[0];
   const rule = `${r.leadDays === 1 ? w.dayBefore : w.onTheDay}, ${hhmm(r.hour, r.minute)}, ${yearly(r) ? w.yearlyOn : w.yearlyOff}`;
-  const nextText = r.on ? (next ? w.nextAt(`${formatDate(next.at, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })} ${hhmm(r.hour, r.minute)}`) : w.noNext) : w.paused;
+  const nextText = r.on ? (next ? w.nextAt(`${formatDate(next.at, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang)} ${hhmm(r.hour, r.minute)}`) : w.noNext) : w.paused;
   const btn = { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 4 }}>
@@ -65,6 +67,8 @@ function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => voi
 // Add or edit. `start` is the prefilled draft; `editId` is set when editing.
 export function ReminderEditor({ start, editId, events, onClose, onDone }: { start: Draft | null; editId?: string; events: CalEvent[]; onClose: () => void; onDone: (message: string) => void }) {
   const w = useWords();
+  const ct = useChrome();
+  const lang = useChromeLang();
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { save } = useReminderList();
@@ -79,10 +83,8 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
     setD(start); setMode(start.eventId ? 'event' : 'custom'); setQ(''); setError('');
     currentPermission().then(setPerm);
   }, [start]);
-  const matches = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return events.filter((e) => !s || e.title.toLowerCase().includes(s) || e.category.toLowerCase().includes(s) || e.gurmukhi.includes(s)).slice(0, 30);
-  }, [events, q]);
+  // Only days still ahead, the next one first (H12).
+  const matches = useMemo(() => reminderChoices(events, new Date(), q), [events, q, start]);
   const put = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const submit = async () => {
     setBusy(true); setError('');
@@ -114,14 +116,19 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
               <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               {matches.length === 0 ? <P muted>{w.noMatch}</P> : (
                 <ListGroup>
-                  {matches.map((e) => (
-                    <Pressable key={e.id} onPress={() => setD(draftForEvent(e, new Date()))} accessibilityRole="button" accessibilityState={{ selected: d.eventId === e.id }} {...pressedState(d.eventId === e.id)}
-                      accessibilityLabel={`${e.title}, ${e.category}`}
-                      style={({ pressed }) => [{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 8, borderRadius: radius.chip }, (pressed || d.eventId === e.id) && { backgroundColor: t.sand }]}>
-                      <Text style={[type.label, { color: t.ink }]}>{e.title}</Text>
-                      <Text style={[type.small, { color: t.sub }]}>{e.category} · {formatDate(new Date(2000, e.month - 1, e.day), { day: 'numeric', month: 'long' })}</Text>
-                    </Pressable>
-                  ))}
+                  {matches.map(({ event: e, date }) => {
+                    const when = formatDate(date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang);
+                    const caution = dateCaution(e) ? ct(dateCaution(e)) : '';
+                    const line = [ct(e.category), when, caution].filter(Boolean).join(' · ');
+                    return (
+                      <Pressable key={e.id} onPress={() => setD(draftForEvent(e, new Date()))} accessibilityRole="button" accessibilityState={{ selected: d.eventId === e.id }} {...pressedState(d.eventId === e.id)}
+                        accessibilityLabel={[eventTitle(e, lang), ct(e.category), when, caution].filter(Boolean).join(', ')}
+                        style={({ pressed }) => [{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 8, borderRadius: radius.chip }, (pressed || d.eventId === e.id) && { backgroundColor: t.sand }]}>
+                        <Text style={[typo('label', eventTitle(e, lang)), { color: t.ink }]}>{eventTitle(e, lang)}</Text>
+                        <Text style={[typo('small', line), { color: t.sub }]}>{line}</Text>
+                      </Pressable>
+                    );
+                  })}
                 </ListGroup>
               )}
             </View>

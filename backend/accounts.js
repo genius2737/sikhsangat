@@ -34,12 +34,18 @@ const crypto = require('crypto');
 const progress = require('./progress');
 const sociallogin = require('./sociallogin');
 const httpError = require('./httperror');
+const { writeAtomic } = require('./atomicjson');
 
 const FORMAT = 'sangat-saathi-accounts';
 const SESSION_MS = Number(process.env.ACCOUNT_SESSION_MS) > 0 ? Number(process.env.ACCOUNT_SESSION_MS) : 30 * 24 * 3600 * 1000; // 30 days
 const MAX_SESSIONS = 10; // per account; the oldest is signed out
 const LOCK_MS = 15 * 60 * 1000;
-const NAME_FAILS = 5; // wrong passwords for one username in LOCK_MS, then it is locked for a while
+// Wrong passwords for one username from one address in LOCK_MS; then that address waits. A stranger elsewhere who types
+// wrong passwords for somebody's name therefore locks only themselves out, not the person.
+const NAME_FAILS = 5;
+// All addresses together, for one username: a guess spread over many addresses stops here. An address where that person
+// has signed in since the server started is not held back by it.
+const NAME_FAILS_ALL = 50;
 // Recovery codes have their own count, so wrong passwords (the person's own, or someone else's) never lock the
 // recovery code too: the code is 80 bits, so a separate count of 5 per 15 minutes still makes guessing it hopeless.
 const IP_FAILS = 30; // wrong tries from one address in LOCK_MS, whatever the username
@@ -126,7 +132,7 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
   const sessionsFile = path.join(dataDir, 'account-sessions.json');
   const progressDir = path.join(dataDir, 'progress');
   const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
-  const writeJson = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
+  const writeJson = (f, v) => writeAtomic(f, JSON.stringify(v), { mode: 0o600 });
   const db = readJson(accountsFile, null) || { format: FORMAT, users: {} };
   if (!db.users || typeof db.users !== 'object') db.users = {};
   const ss = readJson(sessionsFile, null) || { format: FORMAT, sessions: {} };
@@ -136,7 +142,10 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
   const byKey = (key) => Object.values(db.users).find((u) => u.key === key) || null;
   const progressFile = (id) => path.join(progressDir, id + '.json');
   const loadProgress = (id) => progress.clean(readJson(progressFile(id), {}));
-  const nameFails = limiter(NAME_FAILS, LOCK_MS), codeFails = limiter(NAME_FAILS, LOCK_MS), ipFails = limiter(IP_FAILS, LOCK_MS), signups = limiter(IP_SIGNUPS, 3600 * 1000);
+  const nameFails = limiter(NAME_FAILS, LOCK_MS), codeFails = limiter(NAME_FAILS, LOCK_MS), spread = limiter(NAME_FAILS_ALL, LOCK_MS), ipFails = limiter(IP_FAILS, LOCK_MS), signups = limiter(IP_SIGNUPS, 3600 * 1000);
+  const usual = new Map(); // username -> the last few addresses it signed in from (memory only, never written down)
+  const isUsual = (key, ip) => (usual.get(key) || []).includes(ip);
+  const signedInFrom = (key, ip) => { const was = usual.get(key) || []; usual.delete(key); usual.set(key, [ip, ...was.filter((x) => x !== ip)].slice(0, 5)); if (usual.size > 10000) usual.delete(usual.keys().next().value); };
   // Unknown usernames still cost one scrypt, so the answer time does not tell which names exist.
   let dummy = null;
   const dummyHash = async () => (dummy ??= await hash(crypto.randomBytes(16).toString('hex')));
@@ -224,18 +233,20 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
     if (!u) throw fieldError('token', M.signIn, 401);
     return { user: u, tokenKey: sha(t) };
   }
-  // Wrong tries count against the username and the address. A locked name answers the same whatever the password.
+  // Wrong tries count against the username at this address, and against the address. While it waits, the answer is the
+  // same whatever the password.
   // Passwords and recovery codes are counted apart (audit M1). status is the answer for a wrong secret: 401 when
   // signing in, 403 when a signed-in person mistypes their password, so the phone keeps them signed in (audit H2).
   async function checkSecret(req, key, secret, field, wrongMsg, status = 401) {
     const ip = clientIp(req);
     const fails = field === 'code' ? codeFails : nameFails;
-    if (fails.blocked(key) || ipFails.blocked(ip)) throw fieldError(field, M.locked, 429);
+    const here = `${key} ${ip}`;
+    if (fails.blocked(here) || ipFails.blocked(ip) || (!isUsual(key, ip) && spread.blocked(`${field} ${key}`))) throw fieldError(field, M.locked, 429);
     const u = byKey(key);
     const good = await verify(secret, u ? u[field === 'code' ? 'rc' : 'pw'] : await dummyHash());
-    if (!u || !good) { fails.hit(key); ipFails.hit(ip); throw fieldError(field, wrongMsg, status); }
-    fails.clear(key);
-    if (field === 'code') nameFails.clear(key); // a new password was just set
+    if (!u || !good) { fails.hit(here); ipFails.hit(ip); if (!isUsual(key, ip)) spread.hit(`${field} ${key}`); throw fieldError(field, wrongMsg, status); }
+    fails.clear(here); signedInFrom(key, ip);
+    if (field === 'code') nameFails.clear(here); // a new password was just set
     return u;
   }
 
@@ -257,7 +268,7 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
         if (byKey(key)) throw fieldError('username', M.taken, 409); // taken while hashing
         const id = crypto.randomBytes(9).toString('hex');
         db.users[id] = { id, name, key, pw, rc, createdAt: Date.now(), syncedAt: 0 };
-        saveUsers(); signups.hit(ip);
+        saveUsers(); signups.hit(ip); signedInFrom(key, ip);
         return reply(201, { ...startSession(db.users[id]), recoveryCode: code });
       }
       if (req.method === 'POST' && what === 'signin') {
@@ -335,7 +346,7 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
         if (user.apple && b.appleCode) await provider.revokeApple(b.appleCode);
         fs.rmSync(progressFile(user.id), { force: true });
         if (hooks.onDelete) hooks.onDelete(user.id);
-        delete db.users[user.id]; saveUsers(); endSessions(user.id);
+        delete db.users[user.id]; usual.delete(user.key); saveUsers(); endSessions(user.id);
         return reply(200, { ok: true });
       }
       return reply(404, { error: 'not found' });

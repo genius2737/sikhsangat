@@ -20,10 +20,10 @@ was copied, and every description is written in our own simple words, with a Gur
   Guru Nanak Dev Ji's Prakash Purab (2026 and 2027), Bandi Chhor Divas (2026 and 2027), Hola Mohalla 2026 and three of
   the four 2026 Bhagat jayantis: 63 of 184 rows. Every other row shows "Date to be verified" until the owner confirms it,
   and rows marked for review (the calendars really differ, or a close call) show "Day to be confirmed with your
-  Gurdwara". Home's Next up card and Next Gurpurab line show only checked rows (audit H3), so on 21 December 2026 Next
-  up is "Puranmashi of Maghar (lunar month)" on 23 December. Between March and October 2027 the next checked row is
-  months away, and after the last one (Guru Nanak Dev Ji's Prakash Purab, 14 November 2027) they show nothing until
-  more jantri days are added (see Adding a year).
+  Gurdwara". Home's Next up row (24 Dec 2026, critique H11; `homeNextUp` in `src/home/today.ts`) shows the soonest of the
+  checked rows and the main days (Gurpurab, Shaheedi, Historical). A main day that is not checked says "Next up, date to be
+  confirmed", with its date, the calendar it comes from and no countdown; other unchecked rows are still passed over. The
+  Calendar's own next-event card shows only checked rows (`nextUp`). A granthi should confirm the main days.
 - **Month names say their calendar.** On one day the Nanakshahi month can be Poh while the Bikrami solar month and the
   lunar month are still Maghar (14 December 2026). So every month name shown beside a date comes from one helper,
   `monthLabel` in `src/review/sangrand.ts`: "Poh (Nanakshahi)", "Maghar (Bikrami)", "Maghar (lunar month)". The
@@ -33,6 +33,12 @@ was copied, and every description is written in our own simple words, with a Gur
   ਸੰਗਰਾਂਦ", "ਮੱਘਰ (ਚੰਦਰ ਮਹੀਨਾ) ਦੀ ਪੰਚਮੀ"). The three label words are in docs/NATIVE-CHECK-217.csv for a native reader
   and show in English until then. `src/calendar/astro.test.mjs` checks that every Sangrand row's title names the month
   `sangrandNow` gives for its day, and that the card, the Calendar and the generator use the helper.
+
+- **A date names both calendars.** Two calendars are called Nanakshahi: the one of 2003 and the SGPC's own jantri. On 24
+  December 2026 the first says 11 Poh 558 and the second 9 Poh 558, the date Sri Darbar Sahib's own post of that day
+  carries. So the line beside a date (`calendarLine`: Home, Easy Home, both Hukamnama pages, the Calendar) reads
+  "Nanakshahi (2003): 11 Poh 558 · SGPC jantri (Bikrami): 9 Poh 558". **Which comes first is open**: the owner decides
+  with a granthi; it is one word, `FIRST` in `src/review/sangrand.ts`.
 
 ## Which calendar: one named rule, the other date in the note
 

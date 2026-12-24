@@ -6,7 +6,7 @@
 // over-other-apps part needs the Android app.
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform, Text, View } from 'react-native';
-import { Button, Card, type, useTheme } from '@/ui';
+import { Button, Card, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useOnboarding } from '@/onboarding/store';
 import { Help, Toggle } from './components';
@@ -57,11 +57,11 @@ export default function OnOffSwitch() {
     <Card tone={session.running ? 'mint' : undefined}>
       <Toggle label={L(A.switchLabel)} detail={L(session.running ? A.onDetail : A.offDetail)} value={session.running} onChange={turn} />
       {!pool.length && !session.running ? <Help>{L(V.cantStart.noLines)}</Help> : null}
-      {session.stopped === 'battery' && !session.running ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{L(V.stoppedBattery)}</Text> : null}
+      {session.stopped === 'battery' && !session.running ? <Text accessibilityLiveRegion="polite" style={[typo('body', L(V.stoppedBattery)), { color: t.ink }]}>{L(V.stoppedBattery)}</Text> : null}
       {asking && !session.running ? (
         <View style={{ marginTop: 8 }}>
-          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{L(TEXT.noticeTitle)}</Text>
-          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(TEXT.notice)}</Text>
+          <Text accessibilityRole="header" style={[typo('bodyStrong', L(TEXT.noticeTitle)), { color: t.ink }]}>{L(TEXT.noticeTitle)}</Text>
+          <Text style={[typo('body', L(TEXT.notice)), { color: t.ink, marginTop: 4 }]}>{L(TEXT.notice)}</Text>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
             <Button title={L(TEXT.accept)} onPress={() => { setEverywhere({ noticeAccepted: true }); begin(); }} />
             <Button title={L(TEXT.cancel)} tone="ghost" onPress={() => setAsking(false)} />
@@ -76,8 +76,8 @@ export default function OnOffSwitch() {
           ) : null}
           {batteryOk === false ? (
             <View style={{ marginTop: 8 }}>
-              <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{L(A.batteryTitle)}</Text>
-              <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(A.batteryWhy)}</Text>
+              <Text accessibilityRole="header" style={[typo('bodyStrong', L(A.batteryTitle)), { color: t.ink }]}>{L(A.batteryTitle)}</Text>
+              <Text style={[typo('body', L(A.batteryWhy)), { color: t.ink, marginTop: 4 }]}>{L(A.batteryWhy)}</Text>
               <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(A.batteryButton)} tone="ghost" onPress={() => openPermission('battery')} /></View>
             </View>
           ) : batteryOk ? <Help>{L(A.batteryDone)}</Help> : null}

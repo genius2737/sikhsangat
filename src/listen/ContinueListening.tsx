@@ -1,6 +1,6 @@
 // Home row: the last radio station or recording played (saved under sangat-saathi:listen:v1).
-// A Listen tab row (radio, kirtan) plays only while it is still in the content. With feat_resume_listening on, a Kirtan
-// library, Library, Sehaj Paath or vyakhya recording plays again from the copy kept with its position (src/listen/resume.ts),
+// A Listen tab row (radio, a station's stream, kirtan) plays only while it is still in the content. With feat_resume_listening on, a Kirtan
+// library, Library, Sehaj Paath, vyakhya, katha, dhadi, speeches, SikhNet or Hukamnama recording plays again from the copy kept with its position (src/listen/resume.ts),
 // unless the owner removed it; a Library track saved for offline plays from the phone. Shows nothing when that section
 // is off, nothing was played yet, or the item is gone.
 import React from 'react';
@@ -15,7 +15,8 @@ import { useRecordingChanges } from '@/library/hooks';
 import { toListenItem } from '@/library/logic';
 import { useListen } from './PlayerProvider';
 import { useListenItems } from './hooks';
-import { subtitle, type ListenItem } from './logic';
+import { linkToItem, subtitle, type ListenItem } from './logic';
+import { FLAG } from '@/review/logic';
 import { resumeAt, clock, continueItem } from './resume';
 import { continueTarget } from './continueTarget';
 import { useChrome } from '@/chrome/useChrome';
@@ -25,7 +26,10 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const t = useTheme();
   const ct = useChrome();
   const { on } = useContent();
-  const { all } = useListenItems();
+  const { all: rows, radioLinks, kirtanLinks } = useListenItems();
+  const radioOn = on('radio');
+  // Stations that play their official stream here are Listen rows too (every sound quality, feat_radio).
+  const all = React.useMemo(() => [...rows, ...(radioOn ? [...radioLinks, ...kirtanLinks].flatMap((l) => l.qualities ?? [l]).map(linkToItem).filter((x): x is ListenItem => !!x) : [])], [rows, radioOn, radioLinks, kirtanLinks]);
   const off = useOffline();
   const { removed, removedLists } = useRecordingChanges();
   const { saved, item: current, phase, play, toggle, resume, playResume } = useListen();
@@ -33,7 +37,8 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const last = saved.last;
   const target = continueTarget(last?.kind ?? null, {
     listen: on('listen'), library: on('library'), kirtanLibrary: on('kirtan_library'), sehaj: on('sehaj'), vyakhya: on('vyakhya'),
-  }, last?.key ?? '');
+    amritvela: on('amritvela'), hukamnama: on('daily_hukamnama'), sangrand: on(FLAG.sangrand),
+  }, last?.key ?? '', resume && resume.key === last?.key ? resume.item?.home : '');
   let it: ListenItem | null = null;
   if (last && target) {
     const found = continueItem(last, all, resumeOn ? resume : null, target.listenRow) as ListenItem | null;
@@ -58,7 +63,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
         <Pressable
           onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item))}
           accessibilityRole="button"
-          accessibilityLabel={playingNow ? `Pause ${item.title}` : from > 0 ? `Resume ${item.title} from ${clock(from)}` : `Play ${item.title}`}
+          accessibilityLabel={playingNow ? ct('Pause {title}', { title: item.title }) : from > 0 ? ct('Resume {title} from {time}', { title: item.title, time: clock(from) }) : ct('Play {title}', { title: item.title })}
           style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }, pressed && { opacity: 0.85 }]}
         >
           <Icon name={playingNow ? 'pause' : 'play'} size={22} color={t.onPrimary} />

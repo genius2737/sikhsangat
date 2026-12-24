@@ -15,7 +15,7 @@ Every Learn Gurmukhi / Punjabi game now changes its difficulty by itself. Still 
 - **Quick** is generous and per step (per pair in Match Pairs, per bubble in the build games): 9 s for little learners, 7 s kids, 5 s teens, 6 s adults, 15 s seniors. A slow answer is still right; it only does not count towards moving up. The time is never shown.
 - **Look-alike wrong answers** come from the coach's confusion table (`src/data/confusions.ts`): ਟ next to ਤ, ਸਿਹਾਰੀ next to ਬਿਹਾਰੀ. Words get words with the most letters in common. Word Builder gets one or two spare look-alike letter bubbles (ਤ for ਟ); Sentence Bubbles gets one spare word from another sentence. Options never contain two letters with the same name (ਡ / ਦ are both dadda), and "Which letter says ...?" never two with the same sound.
 - **Mastered**: an item (a letter, vowel sign, word, sentence or word to spell) is mastered when at least 10 of its last 20 answers were given at Expert and 90% or more of those were right, and the coach no longer has it on the Practice what I missed list. The learner sees "ਕ is mastered. Well done!". A mastered item that is missed twice in its last 4 answers goes back into practice.
-- **Moving on, only after Yes.** In the games from the Games list, only the first few items of each game's list are open at the start (4 letters, 6 for Match Pairs, 3 sentences or vowel signs). When another item is mastered, the learner is asked **"You are doing great, shall we move on to the next step?"** with **Yes** and **Keep practising here**.
+- **Moving on.** A solid round (four in five right at the first try) opens one more item by itself, so nobody stays on the first few. In the games from the Games list, only the first few items of each game's list are open at the start (4 letters, 6 for Match Pairs, 3 sentences or vowel signs). When another item is mastered, the learner is asked **"You are doing great, shall we move on to the next step?"** with **Yes** and **Keep practising here**.
   - **Yes** opens the next 2 items, says which ("New for you: ਗ, ਘ") and they come up in the questions still to come.
   - **Keep practising here** is saved, and the question comes back after 10 more right answers (with "Last time you chose to keep practising here. That is fine too.").
 - **Mixed back in**: about 1 question in 5 is a mastered item, never the first question of a round. Items the coach saw missed come first, then the weakest.
@@ -23,7 +23,7 @@ Every Learn Gurmukhi / Punjabi game now changes its difficulty by itself. Still 
 
 ## Where it applies
 
-| Where | Difficulty adapts | Items open only after Yes | Look-alikes |
+| Where | Difficulty adapts | Items open after a solid round, or a Yes | Look-alikes |
 |---|---|---|---|
 | Games list (`/learn/play?game=`) | yes | yes | yes |
 | Level practice (`/learn/play?level=`) | yes, one track per level | no (the level decides) | yes |

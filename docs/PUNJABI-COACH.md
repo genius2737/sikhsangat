@@ -6,7 +6,7 @@ Everything runs on the phone. The coach is a fixed set of rules and a table: no 
 
 ## What the learner sees
 
-On a wrong answer (Letter Pop and every multiple-choice question, Word Builder, Sentence Bubbles, putting the Mool Mantar in order, Match Pairs), a **Coach** card appears under the game:
+On a wrong answer (Letter Pop and every multiple-choice question, Word Builder, Sentence Bubbles, Match Pairs), a **Coach** card appears under the game:
 
 1. **Why**: what they picked, in plain words ("That one is ਤ, tatta. It says t with the tongue on the teeth.", "ਅੰਬ does not have bindi. It has tippi.", "ਘਰ means "home"").
 2. **Tip**: when the two are in the confusion table, the one tip for telling them apart ("For ਟ curl your tongue back… For ਤ put your tongue on your teeth.").

@@ -7,12 +7,12 @@
 //  - words fade in and out softly (no hard cuts), small and faint, on a dark blue screen: never bright strobing;
 //  - Silent is silent: no sound at all unless Quiet voice is chosen on purpose;
 //  - sound levels are capped; the soft tone is low-passed, so nothing high-pitched or ultrasonic is ever made;
-//  - lines that look like Gurbani are never used.
+//  - lines that look like Gurbani are never used (js/gurbani.js, loaded before this file).
 (function (root, factory) {
-  var api = factory();
+  var api = factory(typeof module === 'object' && module.exports ? require('./gurbani.js') : root.TVGurbani);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.TVLogic = api;
-})(this, function () {
+})(this, function (GURBANI) {
   'use strict';
 
   // Sound. Silent (the default) plays nothing at all. Quiet voice reads each word with the TV's own voice, low.
@@ -60,17 +60,15 @@
   function isArray(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
 
   // ---------- Gurbani is never used as affirmation text ----------
-  var GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
-  var ROMAN_MOOL_MANTAR = [
-    /\b(ik|ek|ikk)\s*o+a?n+g?\s*kaa?r\b/, /\bsat+i?\s*naa?mu?\b/, /\bkart[aā]a?\s*pur[ae]kh/, /\bnirbh[ao]u\b.*\bnirvai?r\b/,
-    /\bakaa?l\s*moo?ra?ti?\b/, /\baj(oo|u)n(i|ee)\s*s(ai|e)bh/, /\bgur\s*pa?ra?saa?di?\b/, /\baad\s*sach\s*jugaad\s*sach\b/
-  ];
+  // The answers are kept, because a slow TV asks about the same lines each time it draws its lists.
+  var asked = {}, askedCount = 0;
   function looksLikeGurbani(text) {
-    var s = String(text);
-    if (GURBANI_MARKS.test(s)) return true;
-    var roman = s.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ');
-    for (var i = 0; i < ROMAN_MOOL_MANTAR.length; i++) if (ROMAN_MOOL_MANTAR[i].test(roman)) return true;
-    return false;
+    var k = 't:' + text;
+    if (asked[k] === undefined) {
+      if (++askedCount > 5000) { asked = {}; askedCount = 1; }
+      asked[k] = GURBANI.looksLikeGurbani(text);
+    }
+    return asked[k];
   }
 
   // ---------- lists ----------
@@ -80,12 +78,14 @@
     return nfc(v).replace(/<[^>]*>/g, ' ').replace(/[<>]/g, ' ').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E]/g, ' ')
       .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, max);
   }
-  function cleanLines(v) {
+  // own: a list written on this TV. Only a line with a sure sign of Gurbani is taken out of it; one that merely reads like
+  // Gurbani is a guess, so it stays in the list to be changed and is not played (listChoices), as on the phone.
+  function cleanLines(v, own) {
     var raw = isArray(v) ? v : typeof v === 'string' ? v.split(/\r?\n/) : [];
     var out = [];
     for (var i = 0; i < raw.length && out.length < MAX_LINES; i++) {
       var t = plain(raw[i], MAX_LINE);
-      if (t && !looksLikeGurbani(t)) out.push(t);
+      if (t && !(own ? GURBANI.hasMarks(t) : looksLikeGurbani(t))) out.push(t);
     }
     return out;
   }
@@ -114,7 +114,7 @@
       var id = cleanId(r.id);
       if (!id || seen[id]) continue;
       seen[id] = true;
-      out.push({ id: id, name: plain(r.name, MAX_NAME) || 'My affirmations', lines: cleanLines(r.lines) });
+      out.push({ id: id, name: plain(r.name, MAX_NAME) || 'My affirmations', lines: cleanLines(r.lines, true) });
     }
     return out;
   }
@@ -124,7 +124,10 @@
   function listChoices(bundled, server, phone, own) {
     var tv = server && server.length ? server : bundled;
     var out = [], i;
-    for (i = 0; i < (own || []).length; i++) if (own[i].lines.length) out.push({ key: 'mine:' + own[i].id, group: 'mine', name: own[i].name, lines: own[i].lines });
+    for (i = 0; i < (own || []).length; i++) {
+      var lines = own[i].lines.filter(function (t) { return !looksLikeGurbani(t); });
+      if (lines.length) out.push({ key: 'mine:' + own[i].id, group: 'mine', name: own[i].name, lines: lines });
+    }
     for (i = 0; i < tv.length; i++) out.push({ key: 'tv:' + tv[i].id, group: 'tv', name: tv[i].name, lines: tv[i].lines });
     for (i = 0; i < (phone || []).length; i++) out.push({ key: 'phone:' + phone[i].id, group: 'phone', name: phone[i].name, lines: phone[i].lines });
     return out;
@@ -143,6 +146,7 @@
     if (looksLikeGurbani(t)) return { ok: false, why: 'gurbani' };
     return { ok: true, text: t };
   }
+  var NOT_SHOWN_TEXT = 'Not shown: it reads like Gurbani';
   var WHY_TEXT = {
     empty: 'Type something first.',
     long: 'An affirmation can be at most ' + MAX_LINE + ' letters.',
@@ -529,7 +533,7 @@
     OVERLAY_STEPS: OVERLAY_STEPS, WEB_AUTO_START_TEXT: WEB_AUTO_START_TEXT, AUTO_START_FIRST: AUTO_START_FIRST, AUTO_START_DEVICES: AUTO_START_DEVICES,
     cleanRunning: cleanRunning, startupAction: startupAction, sleepUntil: sleepUntil, sleepText: sleepText, nightFactor: nightFactor, peakNow: peakNow,
     wordBox: wordBox, cleanAutoStart: cleanAutoStart, autoStartLines: autoStartLines,
-    looksLikeGurbani: looksLikeGurbani, plain: plain, cleanLines: cleanLines, cleanLists: cleanLists, cleanOwnLists: cleanOwnLists,
+    looksLikeGurbani: looksLikeGurbani, NOT_SHOWN_TEXT: NOT_SHOWN_TEXT, plain: plain, cleanLines: cleanLines, cleanLists: cleanLists, cleanOwnLists: cleanOwnLists,
     listChoices: listChoices, findChoice: findChoice,
     checkLine: checkLine, addLine: addLine, editLine: editLine, removeLine: removeLine, moveItem: moveItem, moveLine: moveLine,
     renameList: renameList, newListId: newListId,

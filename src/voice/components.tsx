@@ -7,7 +7,8 @@ import { router } from 'expo-router';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
-import { Button, Card, Pill, type, useTheme, radius } from '@/ui';
+import { Button, Card, Pill, type, typo, useTheme, radius } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import type { CourseStep } from '@/harmonium/course';
 import { SWARA_PA } from '@/harmonium/course';
 import { MIDDLE_SA } from '@/harmonium/logic';
@@ -28,15 +29,17 @@ export const CLIPS: Clip[] = clipList({ letters: LETTERS, vowels: VOWELS, signs:
 const NO_ITEMS: Item[] = [];
 
 // ---------- the bar ----------
-export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips?: Clip[]; scale?: number }) {
+// onSettings: the bar is on the Voice Tutor page itself, so its Settings button (which opens that page) is left out.
+export function VoiceBar({ voice, clips = [], scale = 1, onSettings }: { voice: Voice; clips?: Clip[]; scale?: number; onSettings?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
   const { feature, active, prefs, setPrefs, q, status, playPause, again, waiting } = voice;
   const heard = clips.filter((c) => hasRecording(c.file));
   if (!feature) return null;
   if (!active) {
     return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
-        <Pill label="Voice Tutor (हिंदी)" icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel="Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English." />
+        <Pill label={prefs.lang === 'hi-IN' ? `${ct('Voice Tutor')} (हिंदी)` : ct('Voice Tutor')} icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel={ct('Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English.')} />
         {heard.map((c) => <HearClip key={c.file} clip={c} />)}
       </View>
     );
@@ -45,20 +48,20 @@ export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips
   const playing = q.status === 'playing';
   return (
     <Card tone="sand" style={{ marginTop: 12 }}>
-      <Text style={[type.overline, { color: t.ink }]}>{`VOICE TUTOR · ${lang.native.toUpperCase()}`}</Text>
+      <Text style={[typo('overline', ct('Voice Tutor')), { color: t.ink }]}>{`${ct('Voice Tutor').toUpperCase()} · ${lang.native.toUpperCase()}`}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-        <Pill label={playing ? 'Pause' : 'Play'} icon={playing ? 'pause' : 'play'} active={playing} onPress={playPause} disabled={!voice.allowed || !q.items.length}
-          accessibilityLabel={playing ? 'Pause the voice' : 'Play: read this aloud'} />
-        <Pill label="Repeat" icon="refresh" onPress={again} disabled={!voice.allowed || !q.items.length} accessibilityLabel="Read it again from the start" />
-        <Pill label="Slow" icon="speedometer-outline" active={prefs.speed === 'slow'} onPress={() => setPrefs({ speed: prefs.speed === 'slow' ? 'normal' : 'slow' })}
-          accessibilityLabel={prefs.speed === 'slow' ? 'Speed: slow. Tap for normal speed' : 'Speed: normal. Tap for slow speed'} />
-        <Pill label="Auto-read" icon="reader-outline" active={prefs.auto} onPress={() => setPrefs({ auto: !prefs.auto })}
-          accessibilityLabel={prefs.auto ? 'Auto-read is on: each step is read by itself, then the voice waits for you' : 'Auto-read is off'} />
-        <Pill label="Settings" icon="settings-outline" onPress={() => router.push('/voice')} accessibilityLabel="Voice Tutor settings: language and more" />
-        <Pill label="Off" icon="volume-mute" onPress={() => setPrefs({ on: false })} accessibilityLabel="Turn off the Voice Tutor" />
+        <Pill label={ct(playing ? 'Pause' : 'Play')} icon={playing ? 'pause' : 'play'} active={playing} onPress={playPause} disabled={!voice.allowed || !q.items.length}
+          accessibilityLabel={ct(playing ? 'Pause the voice' : 'Play: read this aloud')} />
+        <Pill label={ct('Repeat')} icon="refresh" onPress={again} disabled={!voice.allowed || !q.items.length} accessibilityLabel={ct('Read it again from the start')} />
+        <Pill label={ct('Slow')} icon="speedometer-outline" active={prefs.speed === 'slow'} onPress={() => setPrefs({ speed: prefs.speed === 'slow' ? 'normal' : 'slow' })}
+          accessibilityLabel={ct(prefs.speed === 'slow' ? 'Speed: slow. Tap for normal speed' : 'Speed: normal. Tap for slow speed')} />
+        <Pill label={ct('Auto-read')} icon="reader-outline" active={prefs.auto} onPress={() => setPrefs({ auto: !prefs.auto })}
+          accessibilityLabel={ct(prefs.auto ? 'Auto-read is on: each step is read by itself, then the voice waits for you' : 'Auto-read is off')} />
+        {onSettings ? null : <Pill label={ct('Settings')} icon="settings-outline" onPress={() => router.push('/voice')} accessibilityLabel={ct('Voice Tutor settings: language and more')} />}
+        <Pill label={ct('Off')} icon="volume-mute" onPress={() => setPrefs({ on: false })} accessibilityLabel={ct('Turn off the Voice Tutor')} />
       </View>
       {status === 'missing' ? <NoVoiceNote lang={prefs.lang} onEnglish={() => setPrefs({ lang: 'en-IN' })} /> : null}
-      {waiting ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{waiting === 'mic' ? 'The voice waits while Listen to me is listening.' : 'The voice waits while the harmonium plays.'}</Text> : null}
+      {waiting ? <Text style={[typo('small', ct('Voice Tutor')), { color: t.sub, marginTop: 8 }]}>{ct(waiting === 'mic' ? 'The voice waits while Listen to me is listening.' : 'The voice waits while the harmonium plays.')}</Text> : null}
       <Transcript items={q.items} at={q.at} lit={playing} scale={scale} />
       {heard.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{heard.map((c) => <HearClip key={c.file} clip={c} />)}</View> : null}
     </Card>
@@ -86,21 +89,23 @@ function Transcript({ items, at, lit, scale }: { items: Item[]; at: number; lit:
 
 export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () => void }) {
   const t = useTheme();
-  if (lang !== 'hi-IN') return <Text style={[type.small, { color: t.ink, marginTop: 8 }]}>{V.NO_ENGLISH_VOICE}</Text>;
+  const ct = useChrome();
+  if (lang !== 'hi-IN') return <Text style={[typo('small', ct(V.NO_ENGLISH_VOICE)), { color: t.ink, marginTop: 8 }]}>{ct(V.NO_ENGLISH_VOICE)}</Text>;
   const N = V.NO_HINDI_VOICE;
   return (
     <View style={{ marginTop: 10, padding: 10, borderRadius: radius.chip, backgroundColor: t.card, gap: 4 }}>
       <Text style={[type.bodyStrong, { color: t.ink }]}>{N.hi}</Text>
-      <Text style={[type.body, { color: t.ink }]}>{N.en}</Text>
+      <Text style={[typo('body', ct(N.en)), { color: t.ink }]}>{ct(N.en)}</Text>
       <Text style={[type.small, { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>
-      <Text style={[type.small, { color: t.sub }]}>{N.other}</Text>
-      {onEnglish ? <View style={{ marginTop: 6 }}><Button title="Use Indian English" tone="ghost" icon="language" onPress={onEnglish} /></View> : null}
+      <Text style={[typo('small', ct(N.other)), { color: t.sub }]}>{ct(N.other)}</Text>
+      {onEnglish ? <View style={{ marginTop: 6 }}><Button title={ct('Use Indian English')} tone="ghost" icon="language" onPress={onEnglish} /></View> : null}
     </View>
   );
 }
 
 // ---------- Hear it: a person's own recording, only when the file exists ----------
 export function HearClip({ clip }: { clip: Clip }) {
+  const ct = useChrome();
   const player = useRef<AudioPlayer | null>(null);
   // The app's Volume and Mute (src/listen/volume.ts) apply to these recordings too.
   const { appVolume, muted, volumeSupport } = useListen();
@@ -116,7 +121,7 @@ export function HearClip({ clip }: { clip: Clip }) {
       player.current.play();
     } catch { /* a missing native module on an old build: nothing plays */ }
   };
-  return <Pill label={`Hear it: ${clip.gurmukhi}`} icon="ear-outline" onPress={play} accessibilityLabel={`Hear it, recorded by a Punjabi speaker: ${clip.say}`} />;
+  return <Pill label={ct('Hear it: {word}', { word: clip.gurmukhi })} icon="ear-outline" onPress={play} accessibilityLabel={ct('Hear it, recorded by a Punjabi speaker: {name}', { name: clip.say })} />;
 }
 
 // ---------- one piece per screen ----------

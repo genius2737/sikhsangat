@@ -1,8 +1,9 @@
 // Where the Continue listening card leads, and whether it is shown at all: each kind of recording belongs to one
 // section, and while that section is off the card is not shown for it. Pure, so plain Node tests run it.
 import type { ListenKind } from './logic.ts';
+import { cleanHome, hukamnamaHome, kindOfKey } from './home.ts';
 
-export type Sections = { listen: boolean; library: boolean; kirtanLibrary: boolean; sehaj: boolean; vyakhya: boolean };
+export type Sections = { listen: boolean; library: boolean; kirtanLibrary: boolean; sehaj: boolean; vyakhya: boolean; amritvela?: boolean; hukamnama?: boolean; sangrand?: boolean };
 // `listenRow`: the item is one of the Listen tab's own rows (radio, kirtan), looked up in the current content.
 export type Target = { href: string; name: string; listenRow: boolean };
 
@@ -10,7 +11,15 @@ export type Target = { href: string; name: string; listenRow: boolean };
 // toPlayerItem); a Listen tab row has `kirtan:<row id>`.
 export const isKirtanLibraryRow = (key: string) => key.startsWith('kirtan:list:');
 
-export function continueTarget(kind: ListenKind | null, s: Sections, key = ''): Target | null {
+// A recording that belongs to no list of the app's own: one on a katha, dhadi, speeches, videos or SikhNet Play page
+// ('page:'), a row of those lists that plays by itself ('links:') and a direct link ('link:'). It goes back to the page
+// it was started from (`home`, src/listen/home.ts).
+const FROM_A_PAGE = /^(page|links|link):/;
+
+export function continueTarget(given: ListenKind | null, s: Sections, key = '', home = ''): Target | null {
+  const kind = given && kindOfKey(given, key);
+  if (FROM_A_PAGE.test(key)) { const href = cleanHome(home); return href ? { href, name: 'its own page', listenRow: false } : null; }
+  if (key.startsWith('private:')) return null; // the owner's private library needs its sign-in, so it is played from there
   if (kind === 'kirtan' && isKirtanLibraryRow(key)) return s.kirtanLibrary ? { href: '/kirtan-library', name: 'Kirtan library', listenRow: false } : null;
   switch (kind) {
     case 'radio':
@@ -27,6 +36,12 @@ export function continueTarget(kind: ListenKind | null, s: Sections, key = ''): 
       return s.sehaj ? { href: '/sehaj-paath', name: 'Sehaj Paath', listenRow: false } : null;
     case 'vyakhya':
       return s.vyakhya ? { href: '/vyakhya', name: 'Vyakhya', listenRow: false } : null;
+    case 'amritvela':
+      return s.amritvela ? { href: '/amritvela', name: 'Amritvela Trust', listenRow: false } : null;
+    case 'hukamnama':
+      return s.hukamnama ? { href: cleanHome(home) || hukamnamaHome(key), name: 'Hukamnama', listenRow: false } : null;
+    case 'sangrand':
+      return s.sangrand ? { href: '/sangrand', name: 'Sangrand', listenRow: false } : null;
     default:
       return null;
   }

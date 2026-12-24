@@ -11,7 +11,7 @@ import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, radius, typo, useA11yPass, useTh
 import { decorative, gurmukhiLang } from '@/a11y';
 import type { Lang } from '@/paath/logic';
 import { SCRIPTS, SEARCH_MAX, lineIn, searchLines, sectionByNumber, type PathSection, type ScriptKey, type SectionList, type SectionVerse } from './sections';
-import { SECTION_TEXT } from './sectionStrings';
+import { SECTION_TEXT, sectionName } from './sectionStrings';
 import { loadScript, saveScript } from './placeStore';
 
 export type PaneProps = {
@@ -49,7 +49,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     onPanResponderRelease: (_, g) => { if (g.dx < -60) onClose(); },
   }), [onClose]);
   const goJoin = () => {
-    const s = sectionByNumber(model.list, join);
+    const s = sectionByNumber(model, join);
     if (!s) { setBad(true); return; }
     setBad(false); onJump(s.index, true); if (!wide) onClose();
   };
@@ -65,10 +65,13 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
       ? <Text {...(gurmukhiLang(a11y) as object)} style={{ ...common, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{s}</Text>
       : <Text style={{ ...common, fontFamily: fonts.body, fontSize: size - 2, lineHeight: Math.ceil((size - 2) * 1.65) }}>{s}</Text>;
   };
+  const nameOf = (s: PathSection | undefined) => sectionName(L, model, s);
+  const most = model.unit ? model.last ?? 0 : model.list.length;
+  const joinLabel = model.unit ? L.joinUnit[model.unit] : L.join;
   const caption = (s: PathSection) => {
     if (model.kind === 'page') return L.page(s.page ?? s.n);
     if (model.kind === 'lines') return L.lines(s.index + 1, s.end);
-    if (model.kind === 'paragraph') return L.paragraph(s.n);
+    if (model.kind === 'paragraph' || (s.unit && s.num)) return nameOf(s);
     return '';
   };
 
@@ -76,29 +79,31 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     if (typeof item === 'number') {
       const si = model.list.find((s) => item >= s.index && item < s.end) ?? model.list[0];
       return (
-        <Pressable onPress={() => jump(item)} accessibilityRole="button" accessibilityLabel={`${L.section(si?.n ?? 1)}. ${lineIn(verses[item], script)}`}
+        <Pressable onPress={() => jump(item)} accessibilityRole="button" accessibilityLabel={`${nameOf(si)}. ${lineIn(verses[item], script)}`}
           style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: 14, gap: 4, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-          <Text style={[typo('small', L.section(si?.n ?? 1)), { color: t.sub }]}>{L.section(si?.n ?? 1)}</Text>
+          {nameOf(si) ? <Text style={[typo('small', nameOf(si)), { color: t.sub }]}>{nameOf(si)}</Text> : null}
           {text(item, 18)}
         </Pressable>
       );
     }
     const s = item, on = model.list[current] === s, mine = placeVerse >= s.index && placeVerse < s.end;
     const head = s.title >= 0 ? text(s.title, 14, true) : null;
+    // The number in the ring is the bani's own (pauri 25 is 25); a part outside its count has none.
+    const mark = model.unit ? (s.num && s.unit === model.unit ? String(s.num) : '') : String(s.n);
     return (
       <Pressable onPress={() => jump(s.index)} accessibilityRole="button"
-        accessibilityLabel={[L.section(s.n), s.own ? L.own(s.own) : '', on ? L.now : '', mine ? L.savePlace : '', s.title >= 0 ? lineIn(verses[s.title], script) : caption(s), lineIn(verses[s.first], script)].filter(Boolean).join('. ')}
+        accessibilityLabel={[nameOf(s), on ? L.now : '', mine ? L.savePlace : '', s.title >= 0 ? lineIn(verses[s.title], script) : caption(s), lineIn(verses[s.first], script)].filter(Boolean).join('. ')}
         accessibilityState={{ selected: on }} aria-selected={on}
         style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: on ? t.sand : 'transparent', borderLeftWidth: 4, borderLeftColor: on ? t.gold : 'transparent', opacity: pressed ? 0.6 : 1 })}>
         <View style={{ minWidth: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: on ? t.gold : t.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
-          <Text style={[typo('small', String(s.n)), { color: t.ink, fontFamily: fonts.medium }]}>{s.n}</Text>
+          <Text style={[typo('small', mark), { color: t.ink, fontFamily: fonts.medium }]}>{mark}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           {head || caption(s) ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               {head}
-              {s.own ? <Text style={[typo('small', L.own(s.own)), { color: t.sub }]}>{L.own(s.own)}</Text> : null}
-              {!head ? <Text style={[typo('small', caption(s)), { color: t.sub }]}>{caption(s)}</Text> : null}
+              {s.own && !s.unit ? <Text style={[typo('small', L.own(s.own)), { color: t.sub }]}>{L.own(s.own)}</Text> : null}
+              {(!head || (s.unit && s.num)) && caption(s) ? <Text style={[typo('small', caption(s)), { color: t.sub }]}>{caption(s)}</Text> : null}
             </View>
           ) : null}
           {text(s.first, 18)}
@@ -112,7 +117,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
   return (
     <View {...swipe.panHandlers} accessibilityViewIsModal={!wide} style={{ flex: 1, backgroundColor: t.bg, borderRightWidth: 1, borderRightColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 16, borderBottomWidth: 1, borderBottomColor: t.line }}>
-        <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink, fontFamily: fonts.medium }]}>{L.title}{model.list.length ? ` · ${model.list.length}` : ''}</Text>
+        <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink, fontFamily: fonts.medium }]}>{L.title}{model.unit ? ` · ${L.count[model.unit](most)}` : model.list.length ? ` · ${model.list.length}` : ''}</Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={L.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.ink} />
         </Pressable>
@@ -128,20 +133,20 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
         {model.list.length > 1 && !hits ? (
           <View style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={[typo('label', L.join), { color: t.ink }]}>{L.join}</Text>
-              <TextBox value={join} onChangeText={(v: string) => { setJoin(v.replace(/[^0-9]/g, '').slice(0, 4)); setBad(false); }} keyboardType="number-pad" inputMode="numeric" placeholder={`1–${model.list.length}`}
-                accessibilityLabel={L.join} placeholderTextColor={t.sub} onSubmitEditing={goJoin} returnKeyType="go"
+              <Text style={[typo('label', joinLabel), { color: t.ink }]}>{joinLabel}</Text>
+              <TextBox value={join} onChangeText={(v: string) => { setJoin(v.replace(/[^0-9]/g, '').slice(0, 4)); setBad(false); }} keyboardType="number-pad" inputMode="numeric" placeholder={`1–${most}`}
+                accessibilityLabel={joinLabel} placeholderTextColor={t.sub} onSubmitEditing={goJoin} returnKeyType="go"
                 style={[typo('body', '1'), { width: 84, minHeight: MIN_TOUCH, color: t.ink, textAlign: 'center', borderWidth: 1, borderColor: bad ? t.danger : t.line, borderRadius: radius.field, backgroundColor: t.sunk }]} />
               <Pill label={L.joinGo} onPress={goJoin} />
             </View>
-            {bad ? <Text accessibilityLiveRegion="polite" style={[typo('small', L.joinBad(model.list.length)), { color: t.danger }]}>{L.joinBad(model.list.length)}</Text> : null}
+            {bad ? <Text accessibilityLiveRegion="polite" style={[typo('small', L.joinBad(most)), { color: t.danger }]}>{L.joinBad(most)}</Text> : null}
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Pill label={saved ? L.placeSaved : L.savePlace} icon={saved ? 'checkmark' : 'bookmark'} onPress={() => { onSavePlace(); setSaved(true); setTimeout(() => setSaved(false), 2000); }} />
-          {placeVerse >= 0 ? <Pill label={L.continueAt((model.list.find((s) => placeVerse >= s.index && placeVerse < s.end)?.n) ?? 1)} icon="arrow-forward" onPress={() => jump(placeVerse)} /> : null}
+          {placeVerse >= 0 ? <Pill label={L.continueAt(nameOf(model.list.find((s) => placeVerse >= s.index && placeVerse < s.end)) || lineIn(verses[placeVerse], script))} icon="arrow-forward" onPress={() => jump(placeVerse)} /> : null}
         </View>
-        {!hits && model.list.length ? <Text style={[typo('small', L.kind[model.kind]), { color: t.sub }]}>{L.kind[model.kind]}</Text> : null}
+        {!hits && model.list.length && !(model.kind === 'paragraph' && model.unit) ? <Text style={[typo('small', L.kind[model.kind]), { color: t.sub }]}>{L.kind[model.kind]}</Text> : null}
       </View>
       {!model.list.length ? <StateNote art={EmptySaved} body={L.noSections} /> : hits && !hits.length ? <StateNote art={EmptySaved} body={L.none} /> : (
         <FlatList

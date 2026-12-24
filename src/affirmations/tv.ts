@@ -2,7 +2,7 @@
 // (backend/tvsync.js). Only the list name and its lines are sent: no ids, recordings, settings or anything else, and
 // no account. The copy is not linked to the phone list, so editing one never changes the other. Sending the same list
 // again replaces the TV's copy with the same name. The server keeps a copy 30 days after its last change.
-import type { MyList } from './logic';
+import { looksLikeGurbani, type MyList } from './logic.ts';
 
 export const TV_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // What a person types: spaces and dashes are ignored and small letters are fine. Codes never use O, 0, I or 1.
@@ -10,7 +10,8 @@ export function cleanTvCode(v: unknown): string {
   const s = typeof v === 'string' ? v.toUpperCase().replace(/[\s-]/g, '') : '';
   return /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(s) ? s : '';
 }
-export const tvPayload = (list: MyList) => ({ name: list.name, lines: list.items.map((i) => i.text) });
+// A line that reads like Gurbani is not looped, so it is not sent. The person is told how many were left out.
+export const tvPayload = (list: MyList) => ({ name: list.name, lines: list.items.map((i) => i.text).filter((x) => !looksLikeGurbani(x)) });
 
 export type TvSendResult = { ok: true; replaced: boolean; dropped: number } | { ok: false; why: 'code' | 'offline' | 'server'; message?: string };
 
@@ -22,7 +23,7 @@ export async function sendToTv(apiUrl: string, code: string, list: MyList, fetch
     const r = await fetcher(`${apiUrl}/api/tv/${c}/lists`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(tvPayload(list)) });
     const j: any = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, why: 'server', message: typeof j?.error === 'string' ? j.error.slice(0, 200) : undefined };
-    return { ok: true, replaced: j?.replaced === true, dropped: Number(j?.dropped) || 0 };
+    return { ok: true, replaced: j?.replaced === true, dropped: (Number(j?.dropped) || 0) + list.items.length - tvPayload(list).lines.length };
   } catch {
     return { ok: false, why: 'offline' };
   }

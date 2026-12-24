@@ -1,8 +1,11 @@
 // Tests for src/listen/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALL, facet, failReason, filterKirtan, formatRemaining, friendlyError, linkItems, linkPlay, linkSubtitle, linkToItem, parseSaved, phaseOf, PLAY_TEXT, resolveLast, sourceLine, subtitle, toItems } from './logic.ts';
+import { createRequire } from 'node:module';
+import { ALL, facet, failReason, filterKirtan, formatRemaining, friendlyError, linkItems, linkPlay, linkSubtitle, linkToItem, parseSaved, phaseOf, PLAY_TEXT, resolveLast, sourceLine, subtitle, toItems, reportOf } from './logic.ts';
+import { stationGroups } from '../radio/logic.ts';
 
+const { LISTS } = createRequire(import.meta.url)('../../backend/listenfail.js');
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
@@ -46,6 +49,14 @@ test('rows set to open the official page are links, never audio; hidden and need
   assert.equal(linkItems('kirtan', dup).length, kirtanSeed.length, 'a repeated row shows once and a hidden one not at all');
   assert.deepEqual(toItems('kirtan', [{ id: 'x', title: 'Hidden', url: 'https://example.org/x.mp3', status: 'hidden' }]), []);
   assert.deepEqual(linkItems('kirtan', [{ id: 'y', title: 'Stream', url: 'https://example.org/y.mp3' }]), [], 'a licensed stream stays a player item');
+});
+
+test('Sri Harmandir Sahib is first on Listen as on the Radio screen, and the rest are in the same order (critique M19)', () => {
+  const radio = JSON.parse(readFileSync(new URL('../data/seed/radio.json', import.meta.url), 'utf8'));
+  const here = linkItems('radio', radio).filter((l) => linkPlay(l, true) !== 'page').map((l) => l.id);
+  const there = stationGroups(radio, { group: { title: 'Amritvela', rows: [] }, href: '/amritvela' }, false).flatMap((g) => g.rows).map((r) => r.id);
+  assert.match(here[0], /^sgpc-live-kirtan/);
+  assert.deepEqual(here, there);
 });
 
 test('Radio on: official https streams play here, embed players show in a frame, the rest open their site', () => {
@@ -93,7 +104,7 @@ test('the player bar shows the Source credit, Open on site, and a plain failure 
   const mini = readFileSync(new URL('./MiniPlayer.tsx', import.meta.url), 'utf8');
   assert.match(mini, /PLAY_TEXT\.openOnSite/);
   const provider = readFileSync(new URL('./PlayerProvider.tsx', import.meta.url), 'utf8');
-  assert.match(provider, /reportFailure\(item\.report, error\)/, 'a failed station stream is counted for the dashboard');
+  assert.match(provider, /reportFailure\(reportOf\(item\), error\)/, 'a failure in any of the app\'s lists is counted for the dashboard');
   // Nothing plays by itself: the embed frame gets no autoplay, and the phone WebView waits for a tap.
   assert.doesNotMatch(readFileSync(new URL('./OfficialEmbed.web.tsx', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''), /autoplay/i);
   assert.match(readFileSync(new URL('./OfficialEmbed.tsx', import.meta.url), 'utf8'), /mediaPlaybackRequiresUserAction/);
@@ -101,6 +112,18 @@ test('the player bar shows the Source credit, Open on site, and a plain failure 
   const rep = readFileSync(new URL('./report.ts', import.meta.url), 'utf8');
   assert.match(rep, /\$\{API_URL\}\/api\/listen\/failed/);
   assert.match(rep, /JSON\.stringify\(\{ list: report\.list, id: report\.id, reason: failReason\(raw\) \}\)/);
+});
+
+test('M58: a failure names its list and row in every list that plays; private and outside recordings are never named', () => {
+  const of = (key, id, report) => reportOf({ key, id, report });
+  assert.deepEqual(of('radio-stream:s1', 's1', { list: 'radio', id: 's1' }), { list: 'radio', id: 's1' });
+  assert.deepEqual(of('sehaj:mehnga-001', 'mehnga-001'), { list: 'sehaj', id: 'mehnga-001' });
+  assert.deepEqual(of('library:ab', 'ab'), { list: 'library', id: 'ab' });
+  assert.deepEqual(of('daily-hukamnama:katha:2026-12-24', 'katha:2026-12-24'), { list: 'hukamnama', id: 'katha:2026-12-24' });
+  for (const l of ['kirtan', 'amritvela', 'vyakhya', 'links']) assert.equal(of(`${l}:x`, 'x').list, l);
+  for (const k of ['private:x', 'page:https://a/b.mp3', 'link:https://a/b.mp3', 'constructor:x', '']) assert.equal(of(k, 'x'), undefined);
+  // The server takes exactly these lists.
+  assert.deepEqual([...LISTS].sort(), ['amritvela', 'hukamnama', 'kirtan', 'library', 'links', 'radio', 'sehaj', 'vyakhya']);
 });
 
 test('facets are distinct and sorted', () => {

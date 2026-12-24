@@ -45,6 +45,7 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'bani', label: 'Nitnem' },
   { kind: 'hukamnama', label: 'Hukamnama' },
   { kind: 'ang', label: 'Guru Granth Sahib' },
+  { kind: 'shabad', label: 'Shabads' },
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
   { kind: 'src', label: 'Granths and Banis' }, // shown as Granths while feat_granths_regroup is on
@@ -79,13 +80,13 @@ export default function Favorites() {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
-  const { state, ready, updateFav } = useApp();
+  const { state, ready, whole, updateFav } = useApp();
   // The note about an old Hukamnama is said only for that row. Titles and notes are already in the app language.
   // The shared confirm box (works on the web too), with its heading and buttons in the app language.
   const confirmAction = (title: string, message: string, okText: string, onOk: () => void, opts: { destructive?: boolean } = {}) =>
     askConfirm(ct(title), message, ct(okText), onOk, { ...opts, cancelText: ct('Cancel') });
   const remove = (x: Saved) => confirmAction('Remove from Saved?', x.legacy ? `${x.title}. ${x.note}` : x.title, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
-  const angs = useSavedAngs(state.favorites, ready);
+  const angs = useSavedAngs(state.favorites, ready && whole);
   const sakhis = useSakhis();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
@@ -149,7 +150,8 @@ export default function Favorites() {
   const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
   if (folders) return <Screen><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
-    const list = items.filter((x) => x.kind === g.kind);
+    // A kind saved while feat_fav_folders was on (a recording, a news item) still shows, under Other.
+    const list = items.filter((x) => x.kind === g.kind || (g.kind === 'other' && !KINDS.some((k) => k.kind === x.kind)));
     // Angs read in book order; everything else in the order it was saved.
     if (g.kind === 'ang') list.sort((a, b) => Number(a.key.slice(4)) - Number(b.key.slice(4)));
     return { ...g, label: ct(regroup && g.kind === 'src' ? 'Granths' : g.label), list };

@@ -6,7 +6,7 @@ import { Letter, LETTERS } from '@/data/gurmukhi';
 import { isCorrect, makeRound, Question, ROUND_LENGTH } from './quiz';
 import { SpeakRow, S } from './SoundParts';
 import { useScrollTop } from '@/scrollTop';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import type { Sound } from './useSound';
 
 // sound: with it, every question is played aloud and the answer is picked from the letters (the sound quiz, feat_gurmukhi_sound).
@@ -21,6 +21,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
   const pool = sound ? soundPool(sound) : undefined;
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid('learn');
   const [round, setRound] = useState<Question[]>(() => makeRound(Math.random, pool, bySound, beginner));
   const [pos, setPos] = useState(0);
   const [score, setScore] = useState(0);
@@ -92,7 +93,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
           <View style={{ alignItems: 'center', marginVertical: 18 }}>
             <Text style={[type.display, { color: t.ink, fontSize: 32, lineHeight: 40 }]}>{q.answer.name}</Text>
             <P muted>
-              {q.answer.roman} · {q.answer.sound}
+              {q.answer.roman} · {say(q.answer.sound)}
             </P>
           </View>
         )}

@@ -12,7 +12,7 @@ const APPROVED = 'Approved';
 const NOT_APPROVED = 'Not approved';
 const EXT = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };
 const MIN_TEXT = 3, MAX_TEXT = 400, MAX_ROWS = 2000;
-const CREDIT = 'Recording by Amritvela Trust, shared with their permission.';
+const CREDIT = 'Recording by Amritvela Trust.';
 
 // RFC 4180 style: quoted fields may hold commas, quotes ("") and line breaks.
 function parseCsv(text) {
