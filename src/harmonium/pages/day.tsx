@@ -9,6 +9,8 @@ import { useContent } from '@/content';
 import { LearnRow, LHeading } from '@/learn/components';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
+import { useHarmSay } from '@/harmonium/useSay';
+import { useLesson } from '@/harmonium/useLesson';
 import { stepOpen } from '@/harmonium/logic';
 import { shabadPiece } from '@/harmonium/shabads';
 import { useShabads } from '@/harmonium/useShabads';
@@ -30,6 +32,8 @@ function DayPage() {
   const on = useContent().on('harm_course');
   const { x } = useFeel();
   const { ct, lang, enabled } = useCourseText();
+  const say = useHarmSay();
+  const L = useLesson();
   const { progress, ready, finish } = useHarmCourse();
   const { state } = useHarmonium();
   const data = useHarmoniumData();
@@ -101,7 +105,8 @@ function DayPage() {
             const ok = !!state.pieces[r.id]?.passed;
             const sp = r.from === 'shabad' ? shabadPiece(shabads.lessons, r.id) : null;
             const lesson = r.shabadId ? shabads.lessons.find((l) => l.id === r.shabadId) : undefined;
-            const name = sp ? sp.title : data.pieces.find((p) => p.id === r.id)?.title ?? r.id;
+            const piece = data.pieces.find((p) => p.id === r.id);
+            const name = sp ? say(sp.title) : piece ? L.title(piece) : r.id;
             const status2 = ok ? ct('Played through') : ct('Not played through yet');
             return (
               <View key={r.id}>

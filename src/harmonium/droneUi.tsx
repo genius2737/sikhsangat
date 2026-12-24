@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
 import { Button, MIN_TOUCH, Pill, radius, type, typo, useTheme } from '@/ui';
+import { Words } from './Words';
 import { Icon } from '@/art/Icon';
 import { useChrome } from '@/chrome/useChrome';
 import { SwitchRow } from '@/learn/screens';
@@ -11,6 +12,7 @@ import type { Experience } from '@/learn/logic';
 import * as audio from './audio';
 import { useContent } from '@/content';
 import { useHarmonium } from './hooks';
+import { useSur } from './useSay';
 import { BPM_MAX, BPM_MIN, clampBpm, MIDDLE_SA, midiOf } from './logic';
 import {
   ALANKARS, alankarOf, DIRECTIONS, groupText, holdMs, noteWord, PACES, paceMs, STYLES,
@@ -22,11 +24,11 @@ const big = (x: Experience, n: number) => n * Math.min(x.textScale, 1.35);
 
 function Heading({ children, x }: { children: React.ReactNode; x: Experience }) {
   const t = useTheme();
-  return <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, marginTop: 16, marginBottom: 6, fontSize: big(x, 16) }]}>{children}</Text>;
+  return <Words accessibilityRole="header" v="bodyStrong" size={big(x, 16)} style={{ color: t.ink, marginTop: 16, marginBottom: 6 }}>{children}</Words>;
 }
 function Hint({ children, x }: { children: React.ReactNode; x: Experience }) {
   const t = useTheme();
-  return <Text style={[type.small, { color: x.highContrast ? t.ink : t.sub, marginTop: 6, fontSize: big(x, 13), lineHeight: big(x, 19) }]}>{children}</Text>;
+  return <Words v="small" size={big(x, 13)} line={big(x, 19)} style={{ color: x.highContrast ? t.ink : t.sub, marginTop: 6 }}>{children}</Words>;
 }
 const Row = ({ children }: { children: React.ReactNode }) => <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{children}</View>;
 
@@ -44,6 +46,7 @@ function Round({ icon, label, onPress, disabled }: { icon: 'remove' | 'add'; lab
 // ---------- the drone ----------
 export function DronePanel({ x, onSounding }: { x: Experience; onSounding: (on: boolean) => void }) {
   const ct = useChrome();
+  const sur = useSur();
   const t = useTheme();
   const { state, settings } = useHarmonium();
   const { shift, droneVolume } = state.settings;
@@ -85,7 +88,7 @@ export function DronePanel({ x, onSounding }: { x: Experience; onSounding: (on: 
       <Hint x={x}>{ct(STYLES.find((s) => s.id === style)?.detail ?? '')}</Hint>
 
       <Heading x={x}>{ct('First string')}</Heading>
-      <Row>{TUNINGS.map((tt) => <Pill key={tt.id} label={tt.name} active={tuning === tt.id} onPress={() => setTuning(tt.id)} accessibilityLabel={ct('First string: {name}', { name: tt.name })} />)}</Row>
+      <Row>{TUNINGS.map((tt) => <Pill key={tt.id} label={tt.name} active={tuning === tt.id} onPress={() => setTuning(tt.id)} accessibilityLabel={ct('First string: {name}', { name: sur(tt.name) })} />)}</Row>
       <Hint x={x}>{ct(tn.detail)}</Hint>
 
       {style === 'tanpura' ? (
@@ -116,6 +119,7 @@ export function DronePanel({ x, onSounding }: { x: Experience; onSounding: (on: 
 // ---------- the pattern trainer ----------
 export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on: boolean) => void }) {
   const ct = useChrome();
+  const sur = useSur();
   const t = useTheme();
   const { state, settings } = useHarmonium();
   const { shift, volume, bpm } = state.settings;
@@ -196,11 +200,11 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12, minHeight: big(x, 44), alignItems: 'center', justifyContent: 'center' }}>
         {(() => {
           if (!word) return null;
-          const words = word.high ? ct('{name}, high', { name: word.name }) : word.name;
+          const words = word.high ? ct('{name}, high', { name: sur(word.name) }) : sur(word.name);
           return <Text style={[typo('title', words, big(x, 30), big(x, 40)), { color: t.ink }]}>{words}</Text>;
         })()}
       </View>
-      <View accessible accessibilityLabel={ct('The notes: {list}', { list: groups.map(groupText).join(', ') })} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+      <View accessible accessibilityLabel={ct('The notes: {list}', { list: sur(groups.map(groupText).join(', ')) })} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
         {groups.map((g, i) => {
           const lit = at >= range[i][0] && at < range[i][1];
           return (

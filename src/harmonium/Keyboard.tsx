@@ -9,7 +9,8 @@ import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
 import { bothNames } from './guided';
 import { webKeyProps } from './webKeys';
-import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, markWord, MIDDLE_SA, type KeyRect } from './logic';
+import { useKeyName } from './useSay';
+import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyX, Labels, markWord, MIDDLE_SA, type KeyRect } from './logic';
 
 // Ivory and navy keys with a soft gold light, the same in both themes: an instrument does not change colour at night.
 export const KEY_COLORS = {
@@ -176,6 +177,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highC
   r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; both: boolean; finger: number | null; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void; onReach: (k: number) => void;
 }) {
   const ct = useChrome();
+  const keyName = useKeyName();
   const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
   const western = both ? bothNames(r.key, shift).western : '';
   const bg = lit ? KEY_COLORS.lit : r.black ? (down ? KEY_COLORS.blackDown : KEY_COLORS.black) : down ? KEY_COLORS.whiteDown : KEY_COLORS.white;

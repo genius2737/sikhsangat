@@ -1,7 +1,8 @@
 // Start here: the step-by-step harmonium tutor for a complete beginner. Ten chapters (H1 to H10) of short numbered steps
 // that open one after another. Each step: a short explanation with a drawing, Listen, Now you try, then a one-line recap.
 // Data only (no imports), so src/harmonium/course.test.mjs can load it in Node; the rules that use it are in
-// src/harmonium/logic.ts, and src/harmonium/hooks.ts joins the two. All text here was written for this app.
+// src/harmonium/logic.ts, and src/harmonium/hooks.ts joins the two. All text here was written for this app. Its Punjabi and
+// Hindi are in ./lessonStrings.ts, by the English sentence: a sentence changed here needs its two drafts there (a test says which).
 
 // Punjabi words here have not been checked by a Punjabi speaker yet. The app shows this beside every Gurmukhi word.
 export const PA_REVIEW = 'needs review';

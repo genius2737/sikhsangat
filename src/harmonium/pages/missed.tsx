@@ -5,6 +5,7 @@ import { Button, MIN_TOUCH, P, radius, type, typo, hasGurmukhi, useTheme } from 
 import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
+import { useLesson } from '@/harmonium/useLesson';
 import { useHarmSay } from '@/harmonium/useSay';
 import { drillTargets, finishWords, harmoniumScore, missedList, missLabel, noteName } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, useMisses, usePulse } from '@/harmonium/coachUi';
@@ -27,6 +28,7 @@ const same = (a: number, b: number, anyOctave: boolean) => (anyOctave ? (((a - b
 function Missed() {
   const ct = useChrome();
   const say = useHarmSay();
+  const L = useLesson();
   const t = useTheme();
   const { x, f } = useFeel();
   const { state } = useHarmonium();
@@ -85,9 +87,9 @@ function Missed() {
                   const idx = COURSE.findIndex((c) => c.id === s.id);
                   if (idx < 0 || !stepOpen(COURSE, state.steps, idx)) return null;
                   return (
-                    <Pressable key={s.id} onPress={() => router.push(`/harmonium/step?id=${s.id}`)} accessibilityRole="button" accessibilityLabel={ct('Step {n}, {title}. Try it again.', { n: idx + 1, title: COURSE[idx].title })}
+                    <Pressable key={s.id} onPress={() => router.push(`/harmonium/step?id=${s.id}`)} accessibilityRole="button" accessibilityLabel={ct('Step {n}, {title}. Try it again.', { n: idx + 1, title: L.line(COURSE[idx].title) })}
                       style={{ minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <Text style={[typo('bodyStrong', ct('Step {n}: {title}', { n: '', title: '' }), big(x, 17)), { flex: 1, color: t.ink }]}>{ct('Step {n}: {title}', { n: idx + 1, title: COURSE[idx].title })}</Text>
+                      <Text style={[typo('bodyStrong', ct('Step {n}: {title}', { n: '', title: '' }), big(x, 17)), { flex: 1, color: t.ink }]}>{ct('Step {n}: {title}', { n: idx + 1, title: L.line(COURSE[idx].title) })}</Text>
                       <Icon name="chevron-forward" size={18} color={t.sub} />
                     </Pressable>
                   );

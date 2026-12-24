@@ -4,7 +4,8 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { GText, P, radius, Screen, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { Para } from '@/harmonium/Words';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
@@ -22,6 +23,7 @@ export default function ShabadsScreen() {
 
 function Shabads() {
   const ct = useChrome();
+  const lang = useChromeLang();
   const t = useTheme();
   const on = useContent().on('harmonium_shabads');
   const { state, lessons, retry } = useShabads();
@@ -45,15 +47,15 @@ function Shabads() {
   return (
     <Screen wide>
       {title}
-      <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys.')}</P>
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 6 }}>{ct('The app worked these notes out from the ragi\'s singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it.')}</P>
+      <Para size={15 * s} line={22 * s}>{ct('Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys.')}</Para>
+      <Para muted size={14 * s} line={20 * s} style={{ marginTop: 6 }}>{ct('The app worked these notes out from the ragi\'s singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it.')}</Para>
       {state === 'offline' ? <P muted style={{ fontSize: 14 * s, marginTop: 6 }}>{ct('Offline: showing the shabads saved on this phone. Hearing the ragi needs the internet.')}</P> : null}
       <LHeading x={x}>{ct(lessons.length === 1 ? '{n} shabad' : '{n} shabads', { n: lessons.length })}</LHeading>
       <View style={{ gap: 12 }}>
         {lessons.map((l) => {
           const n = lineCount(l);
           const played = l.lines.filter((ln, i) => ln.notation && h.pieces[linePieceId(l.id, i + 1)]?.passed).length;
-          const meta = [l.raag ? ct('Raag {name}', { name: l.raag.en }) : null, l.ragi || null, ct(n === 1 ? '{n} line with notes' : '{n} lines with notes', { n }), played ? ct('{n} played', { n: played }) : null].filter(Boolean).join(' · ');
+          const meta = [l.raag ? ct('Raag {name}', { name: (lang === 'pa' && l.raag.pa) || l.raag.en }) : null, l.ragi || null, ct(n === 1 ? '{n} line with notes' : '{n} lines with notes', { n }), played ? ct('{n} played', { n: played }) : null].filter(Boolean).join(' · ');
           const checkedLine = l.checked ? ct('Checked by {name}', { name: l.checkedBy || ct('a teacher') }) : ct('Worked out from a recording, to be checked by a teacher');
           return (
             <Pressable key={l.id} onPress={() => router.push(`/harmonium/shabad?id=${encodeURIComponent(l.id)}`)} accessibilityRole="button"

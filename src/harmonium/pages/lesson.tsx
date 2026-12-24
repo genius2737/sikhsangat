@@ -10,8 +10,7 @@ import { LearnRow, LHeading } from '@/learn/components';
 import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
-import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
-import { chapterName } from '@/devnotes/logic';
+import { useLesson } from '@/harmonium/useLesson';
 import { chapterProgress, lessonProgress, nextStep, Piece, piecesFor, stepsIn } from '@/harmonium/logic';
 import { HarmoniumButton } from '@/learn/wayOn';
 
@@ -20,7 +19,7 @@ export default function LessonScreen() {
 }
 
 function Lesson() {
-  const hideDev = useHideDevNotes(); // chapter codes (H11) read as words on release
+  const L = useLesson(); // the lesson's own words in the app language; chapter codes (H11) read as words on release
   const { code } = useLocalSearchParams<{ code: string }>();
   const ct = useChrome();
   const t = useTheme();
@@ -31,7 +30,7 @@ function Lesson() {
   const { course: COURSE, more } = useCourse();
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
   if (!lesson) return <Screen wide><Stack.Screen options={{ title: ct('Lesson') }} /><StateNote art={LearnPhatti} body={ct('This lesson is not available.')}><HarmoniumButton /></StateNote></Screen>;
-  const cn = chapterName(lesson.code, hideDev);
+  const cn = L.chapterName(lesson.code), title = L.title(lesson), goal = L.goal(lesson);
   // Each chapter's practice opens with the chapter's first step in Start here.
   const ch = chapterProgress(COURSE, state.steps, lesson.code);
   if (!ch.open) {
@@ -47,11 +46,11 @@ function Lesson() {
   const practiceLine = ct('{chapter} practice · {done} of {total} steps done', { chapter: cn, done: ch.done, total: ch.total });
   return (
     <Screen wide>
-      <Stack.Screen options={{ title: `${cn}: ${lesson.title}` }} />
-      <Text accessibilityRole="header" style={[type.display, { color: t.ink, fontSize: 28 * Math.min(s, 1.3), lineHeight: 36 * Math.min(s, 1.3) }]}>{lesson.title}</Text>
+      <Stack.Screen options={{ title: `${cn}: ${title}` }} />
+      <Text accessibilityRole="header" style={[typo('display', title, 28 * Math.min(s, 1.3), 36 * Math.min(s, 1.3)), { color: t.ink }]}>{title}</Text>
       <Text style={[typo('small', practiceLine, 14 * s), { color: look.sub }]}>{practiceLine}</Text>
-      <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s, marginTop: 6 }]}>{lesson.goal}</Text>
-      {lesson.body.map((para, i) => <P key={i} style={{ fontSize: 15 * s, lineHeight: 23 * s, marginTop: 10 }}>{para}</P>)}
+      <Text style={[typo('bodyStrong', goal, 15 * s, 22 * s), { color: t.ink, marginTop: 6 }]}>{goal}</Text>
+      {L.body(lesson).map((para, i) => <P key={i} style={{ ...typo('body', para, 15 * s, 23 * s), marginTop: 10 }}>{para}</P>)}
 
       {has('drone') || has('metronome') || has('taal') ? <ToolCard>{has('drone') ? <DroneControls x={x} /> : null}{has('metronome') || has('taal') ? <Metronome x={x} showTaal={has('taal') || has('metronome')} /> : null}</ToolCard> : null}
       {has('chords') ? (
@@ -84,7 +83,7 @@ function Lesson() {
 
       <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 10 }}>
         <P style={{ fontSize: 15 * s }}>{left ? ct('The steps for {chapter} are in Start here. Practice pieces are extra: play them whenever you like.', { chapter: cn }) : ct('Practice pieces are extra: play them whenever you like, as often as you like.')}</P>
-        {resume ? <Button title={ct('Start here: step {n}, {title}', { n: COURSE.indexOf(resume) + 1, title: resume.title })} icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${resume.id}`)} /> : <HarmoniumButton />}
+        {resume ? <Button title={ct('Start here: step {n}, {title}', { n: COURSE.indexOf(resume) + 1, title: L.line(resume.title) })} icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${resume.id}`)} /> : <HarmoniumButton />}
       </View>
     </Screen>
   );
@@ -98,13 +97,15 @@ function ToolCard({ children }: { children: React.ReactNode }) {
 
 function PieceRow({ p }: { p: Piece }) {
   const ct = useChrome();
+  const L = useLesson();
+  const title = L.title(p);
   const { state } = useHarmonium();
   const { more } = useCourse();
   const { x } = useFeel();
   const ps = state.pieces[p.id];
   return (
-    <LearnRow x={x} icon={ps?.passed ? 'checkmark-circle' : p.kind === 'melody' ? 'musical-note' : 'barbell-outline'} title={p.title} detail={p.about || undefined}
-      label={`${p.title}. ${p.kind === 'melody' ? (more ? ct('Practice melody') : ct('Tune')) : ct('Exercise')}. ${ps?.passed ? ct('Played through.') : ct('Not played yet.')}`}
+    <LearnRow x={x} icon={ps?.passed ? 'checkmark-circle' : p.kind === 'melody' ? 'musical-note' : 'barbell-outline'} title={title} detail={L.about(p) || undefined}
+      label={`${title}. ${p.kind === 'melody' ? (more ? ct('Practice melody') : ct('Tune')) : ct('Exercise')}. ${ps?.passed ? ct('Played through.') : ct('Not played yet.')}`}
       onPress={() => router.push(`/harmonium/play?id=${encodeURIComponent(p.id)}`)} />
   );
 }

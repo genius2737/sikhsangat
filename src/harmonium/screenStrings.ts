@@ -15,9 +15,9 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/glossary.tsx (Words)',
     text: {
-      // The top bar's words (were in src/chrome/headerTitles.ts; the glossary itself is in English). Other draft for the
-      // native reader to weigh: pa 'ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ ਸ਼ਬਦ-ਅਰਥ', hi 'सरल भाषा में शब्द-अर्थ'.
-      'Words in plain English': { pa: 'ਸਾਦੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਸ਼ਬਦ', hi: 'सादी अंग्रेज़ी में शब्द' },
+      // The top bar's words (were in src/chrome/headerTitles.ts). They said "in plain English" until 24 Dec 2026, when the
+      // glossary itself got its Punjabi and Hindi drafts (./lessonStrings.ts).
+      'Words in plain English': { pa: 'ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ ਸ਼ਬਦਾਂ ਦੇ ਅਰਥ', hi: 'सरल भाषा में शब्दों के अर्थ' },
       'Every music word used in Start here, in the order you meet it.': { pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਵਰਤਿਆ ਹਰ ਸੰਗੀਤ ਦਾ ਸ਼ਬਦ, ਉਸੇ ਤਰਤੀਬ ਵਿੱਚ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਉਸ ਨੂੰ ਮਿਲਦੇ ਹੋ।', hi: 'यहाँ से शुरू करें में आया हर संगीत का शब्द, उसी क्रम में जिसमें आप उससे मिलते हैं।' },
       'The seven notes': { pa: 'ਸੱਤ ਸੁਰ', hi: 'सात सुर' },
     },
@@ -341,6 +341,18 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       'Lower Sa by one step': { pa: 'ਸਾ ਇੱਕ ਦਰਜਾ ਨੀਵਾਂ ਕਰੋ', hi: 'सा एक दर्जा नीचे करें' },
       'Raise Sa by one step': { pa: 'ਸਾ ਇੱਕ ਦਰਜਾ ਉੱਚਾ ਕਰੋ', hi: 'सा एक दर्जा ऊँचा करें' },
       'Sa sounds at': { pa: 'ਸਾ ਇਸ ਉੱਤੇ ਵੱਜਦਾ ਹੈ', hi: 'सा इस पर बजता है' },
+      // A key's name and the notes of a line for a screen reader; the Western letter (C, D ...) stays as it is.
+      'low octave': { pa: 'ਨੀਵਾਂ ਸਪਤਕ', hi: 'निचला सप्तक' },
+      'middle octave': { pa: 'ਵਿਚਕਾਰਲਾ ਸਪਤਕ', hi: 'मध्य सप्तक' },
+      'high octave': { pa: 'ਉੱਚਾ ਸਪਤਕ', hi: 'ऊँचा सप्तक' },
+      'top octave': { pa: 'ਸਭ ਤੋਂ ਉੱਚਾ ਸਪਤਕ', hi: 'सबसे ऊँचा सप्तक' },
+      '{note}, {octave}, sounds {pitch}': { pa: '{note}, {octave}, ਆਵਾਜ਼ {pitch}', hi: '{note}, {octave}, आवाज़ {pitch}' },
+      'sharp': { pa: 'ਸ਼ਾਰਪ', hi: 'शार्प' },
+      'chord': { pa: 'ਕੌਰਡ', hi: 'कॉर्ड' },
+      'Dadra': { pa: 'ਦਾਦਰਾ', hi: 'दादरा' },
+      'Rupak': { pa: 'ਰੂਪਕ', hi: 'रूपक' },
+      'Keherva': { pa: 'ਕਹਿਰਵਾ', hi: 'कहरवा' },
+      'Teentaal': { pa: 'ਤੀਨ ਤਾਲ', hi: 'तीनताल' },
       'Sa = {name}': { pa: 'ਸਾ = {name}', hi: 'सा = {name}' },
       'Choose the Sa that suits your voice. The keys stay the same.': { pa: 'ਉਹ ਸਾ ਚੁਣੋ ਜੋ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਦੇ ਅਨੁਕੂਲ ਹੋਵੇ। ਕੁੰਜੀਆਂ ਉਹੀ ਰਹਿੰਦੀਆਂ ਹਨ।', hi: 'वह सा चुनें जो आपकी आवाज़ के अनुकूल हो। कुंजियाँ वही रहती हैं।' },
       'Bellows: pump to add air': { pa: 'ਧੌਂਕਣੀ: ਹਵਾ ਭਰਨ ਲਈ ਚਲਾਓ', hi: 'धौंकनी: हवा भरने के लिए चलाएँ' },

@@ -13,6 +13,7 @@ import { KEY_COLORS } from './Keyboard';
 import { blackKeyNames, drawnName, drawRange, isBlack, keyLabel, markWord, MIDDLE_SA, midiOf, parseSargam, schedule } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 import { useSur } from './useSay';
+import { useLesson } from './useLesson';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -236,7 +237,7 @@ export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: numb
           <Pressable key={i} onPress={() => onTap(i)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} aria-checked={done} accessibilityLabel={c}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 12, borderRadius: radius.card, borderWidth: glow ? 4 : 1, borderColor: glow ? t.accent : t.line, backgroundColor: done ? t.mint : t.card, opacity: pressed ? 0.85 : 1 })}>
             <Icon name={done ? 'checkbox' : 'square-outline'} size={30} color={t.ink} />
-            <Text style={[type.body, { flex: 1, color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 25) }]}>{c}</Text>
+            <Text style={[typo('body', c, big(x, 18), big(x, 25)), { flex: 1, color: t.ink }]}>{c}</Text>
           </Pressable>
         );
       })}
@@ -299,20 +300,26 @@ export function Gurmukhi({ text, x }: { text: string; x: Experience }) {
     </View>
   );
 }
+// A glossary word's Gurmukhi beside it: left out when the word itself is already shown in Punjabi.
+export const termPa = (g: Term, shown: string) => (g.pa && !/[\u0A00-\u0A7F]/.test(shown) ? g.pa : null);
 export function WordsBox({ title, terms, x, link }: { title: string; terms: Term[]; x: Experience; link?: boolean }) {
   const ct = useChrome();
+  const L = useLesson();
   const hideDev = useHideDevNotes();
   const t = useTheme();
   if (!terms.length && !link) return null;
   return (
     <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, marginTop: 12 }}>
       <Text accessibilityRole="header" style={[typo('bodyStrong', title, big(x, 16)), { color: t.ink }]}>{title}</Text>
-      {terms.map((g) => (
-        <View key={g.id} style={{ marginTop: 8 }}>
-          <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 18) }]}>{g.term}{g.pa ? <Text style={{ fontFamily: fonts.gurmukhi }}>{`  ${g.pa}`}</Text> : null}</Text>
-          <Text style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24) }]}>{g.plain}</Text>
-        </View>
-      ))}
+      {terms.map((g) => {
+        const term = L.line(g.term), plain = L.line(g.plain), pa = termPa(g, term);
+        return (
+          <View key={g.id} style={{ marginTop: 8 }}>
+            <Text style={[pa ? { ...typo('bodyStrong', term, big(x, 18)), lineHeight: GURMUKHI_LINE(big(x, 18)) } : typo('bodyStrong', term, big(x, 18)), { color: t.ink }]}>{term}{pa ? <Text style={{ fontFamily: fonts.gurmukhi }}>{`  ${pa}`}</Text> : null}</Text>
+            <Text style={[typo('body', plain, big(x, 17), big(x, 24)), { color: t.ink }]}>{plain}</Text>
+          </View>
+        );
+      })}
       {link ? (
         <Pressable onPress={() => router.push('/harmonium/glossary')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
           <Icon name="book" size={20} color={t.ink} />

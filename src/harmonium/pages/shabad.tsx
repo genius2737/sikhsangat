@@ -5,7 +5,8 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, radius, Screen, type, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { Para } from '@/harmonium/Words';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -15,7 +16,7 @@ import { HarmoniumGate, NotationView } from '@/harmonium/components';
 import { useFeel, useHarmonium } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
 import { useClip } from '@/harmonium/clip';
-import { useHarmSay } from '@/harmonium/useSay';
+import { useHarmSay, usePitch, useSur } from '@/harmonium/useSay';
 import { checkNote, linePieceId, shabadPiece, wholePieceId, type ShabadLesson } from '@/harmonium/shabads';
 import { parseSargam, SA_OPTIONS } from '@/harmonium/logic';
 import { HarmoniumButton } from '@/learn/wayOn';
@@ -41,6 +42,9 @@ function Shabad() {
 }
 
 function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
+  const lang = useChromeLang();
+  const pitch = usePitch();
+  const sur = useSur();
   const ct = useChrome();
   const say = useHarmSay();
   const t = useTheme();
@@ -52,7 +56,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
   const mine = SA_OPTIONS.find((o) => o.shift === state.settings.shift);
   const ragiSa = SA_OPTIONS.find((o) => o.shift === l.sa.shift);
   const same = state.settings.shift === l.sa.shift;
-  const metaLine = [l.raag ? ct('Raag {name}', { name: l.raag.en }) : null, l.ragi ? ct('Sung by {name}', { name: l.ragi }) : null, l.sungBy > 1 ? ct('{n} recordings in the Library', { n: l.sungBy }) : null, ct('{n} beats a minute', { n: l.bpm })].filter(Boolean).join(' · ');
+  const metaLine = [l.raag ? ct('Raag {name}', { name: (lang === 'pa' && l.raag.pa) || l.raag.en }) : null, l.ragi ? ct('Sung by {name}', { name: l.ragi }) : null, l.sungBy > 1 ? ct('{n} recordings in the Library', { n: l.sungBy }) : null, ct('{n} beats a minute', { n: l.bpm })].filter(Boolean).join(' · ');
   return (
     <Screen wide>
       <Stack.Screen options={{ title: ct('Shabad') }} />
@@ -63,14 +67,14 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
 
       <View style={{ backgroundColor: l.checked ? t.mint : t.sand, borderRadius: radius.card, padding: 14, marginTop: 12, flexDirection: 'row', gap: 10 }}>
         <Icon name={l.checked ? 'checkmark-circle' : 'information-circle'} size={22} color={t.ink} />
-        <P style={{ flex: 1, fontSize: 15 * s, lineHeight: 22 * s }}>{say(checkNote(l))}</P>
+        <Para size={15 * s} line={22 * s} style={{ flex: 1 }}>{say(checkNote(l))}</Para>
       </View>
 
-      <LHeading x={x}>Sa</LHeading>
-      <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>
-        {`${ct("In this recording the ragi's Sa is about {sa}.", { sa: ragiSa?.spoken ?? l.sa.name })} `}
-        {same ? ct('Your harmonium is set to the same Sa, so the keys fit the recording (a ragi tunes by ear, so it can sit a little between two keys).') : ct("Your harmonium's Sa is {sa}. The fingering is the same either way; set it to the ragi's Sa to play along with the recording.", { sa: mine?.spoken ?? 'C' })}
-      </P>
+      <LHeading x={x}>{sur('Sa')}</LHeading>
+      <Para size={15 * s} line={22 * s}>
+        {`${ct("In this recording the ragi's Sa is about {sa}.", { sa: ragiSa ? pitch(ragiSa.spoken) : l.sa.name })} `}
+        {same ? ct('Your harmonium is set to the same Sa, so the keys fit the recording (a ragi tunes by ear, so it can sit a little between two keys).') : ct("Your harmonium's Sa is {sa}. The fingering is the same either way; set it to the ragi's Sa to play along with the recording.", { sa: pitch(mine?.spoken ?? 'C') })}
+      </Para>
       {!same ? <Button title={ct('Set my Sa to {name}', { name: ragiSa?.name ?? l.sa.name })} tone="ghost" icon="musical-note" onPress={() => settings({ shift: l.sa.shift })} style={{ marginTop: 8 }} /> : null}
 
       {shabadPiece([l], wholePieceId(l.id)) ? <View style={{ marginTop: 16 }}>
@@ -78,7 +82,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
       </View> : null}
 
       <LHeading x={x}>{ct('Line by line')}</LHeading>
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('Hear the ragi sing a line, then practise it. The rahao is the line the ragi comes back to.')}</P>
+      <Para muted size={14 * s} line={20 * s}>{ct('Hear the ragi sing a line, then practise it. The rahao is the line the ragi comes back to.')}</Para>
       {offline ? <P muted style={{ fontSize: 14 * s, marginTop: 4 }}>{ct('Offline: hearing the ragi needs the internet. Practising works offline.')}</P> : null}
       <View style={{ gap: 12, marginTop: 10 }}>
         {l.lines.map((ln, i) => {
@@ -98,7 +102,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
               {ln.notation ? (
                 <>
                   <NotationView events={parseSargam(ln.notation).events} at={-1} x={x} />
-                  {!ln.sure ? <P muted style={{ fontSize: 13 * s, lineHeight: 19 * s }}>{ct('The ragi sings this line a little differently each time, so these notes are less sure.')}</P> : null}
+                  {!ln.sure ? <Para muted size={13 * s} line={19 * s}>{ct('The ragi sings this line a little differently each time, so these notes are less sure.')}</Para> : null}
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                     {canHear ? (
                       <Button title={hearing ? ct('Stop') : loading ? ct('Loading the recording') : ct('Hear the ragi')} tone="ghost" icon={hearing ? 'stop' : 'play'}
@@ -111,7 +115,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
                   {clip.failed === key ? <P style={{ fontSize: 14 * s }}>{ct('The recording could not be played just now. Check the internet and try again.')}</P> : null}
                 </>
               ) : (
-                <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('No notes for this line: the singing was not clear enough in this recording to work them out.')}</P>
+                <Para muted size={14 * s} line={20 * s}>{ct('No notes for this line: the singing was not clear enough in this recording to work them out.')}</Para>
               )}
             </View>
           );
