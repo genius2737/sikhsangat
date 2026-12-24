@@ -160,8 +160,8 @@ export function upcoming(events: CalEvent[], now: Date, limit = 20): Occurrence[
 export const NEXT_COUNT = 10;
 export const nextEvents = (events: CalEvent[], now: Date) => upcoming(events, now, NEXT_COUNT);
 
-// The next date the owner has checked, for the Calendar's own card (audit H3, M12). The Calendar still lists the others,
-// with "Date to be verified". Home's row has its own rule: homeNextUp in src/home/today.ts.
+// The Home "Next up" card shows only dates the owner has checked, so an unverified starter date is never the first
+// thing people see (audit H3, M12). The Calendar screen still lists them, with "Date to be verified".
 export const nextUp = (events: CalEvent[], now: Date): Occurrence | undefined => upcoming(events.filter((e) => e.checked), now, 1)[0];
 // Owner-only wording that must not reach people, even if it is typed into a note in the dashboard.
 export const publicNote = (note: string) => note.replace(/^\s*starter date:?\s*verify before publishing\.?\s*/i, '');

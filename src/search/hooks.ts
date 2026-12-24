@@ -111,17 +111,19 @@ export function useOpenTracker() {
 
 // Returns getIndex(): the index is built on the first call (the first search), and again only when a list changes.
 export function useLocalIndex() {
-  const { content, on } = useContent();
+  const { content: sent, on } = useContent();
+  // The baby names are loaded with the Search page, not with the app (H1); the index is built again when they arrive.
+  const names = useNameRows(on('names')).rows;
+  const content = useMemo(() => ({ ...sent, names }), [sent, names]);
   const events = useEvents();
   const vyakhya = useVyakhyaItems();
   const { saved } = useOffline();
-  const names = useNameRows(on('names')).rows;
   const flags = ['nitnem', 'sggs', 'sakhis', 'gurus', 'names', 'calendar', 'vyakhya', 'radio', 'amritvela', 'library',
     'hukamnama', 'simran', 'games', 'gurmukhi', 'harmonium', 'pothi', 'affirmations', 'gurdwaras', 'familytree', 'feedback', 'listen', 'voice', 'accounts']
     .map((f) => (on(f) ? '1' : '0')).join('');
   // The same stations the Radio screen lists: only those that play inside the app (owner, 30 Nov 2026).
   const radioRows = useRadioRows();
-  const parts = useMemo(() => ({ content, events, vyakhya, saved, flags, radioRows, names }), [content, events, vyakhya, saved, flags, radioRows, names]);
+  const parts = useMemo(() => ({ content, events, vyakhya, saved, flags, radioRows }), [content, events, vyakhya, saved, flags, radioRows]);
   const built = useRef<{ parts: typeof parts; index: Index } | null>(null);
   return useCallback((): Index => {
     if (built.current?.parts === parts) return built.current.index;
@@ -131,7 +133,7 @@ export function useLocalIndex() {
       ...baniItems(BANIS),
       ...(on('sakhis') ? sakhiItems(content.sakhis) : []),
       ...(on('gurus') ? guruItems(content.gurus) : []),
-      ...(on('names') ? nameItems(names) : []),
+      ...(on('names') ? nameItems(content.names) : []),
       ...(on('calendar') ? eventItems(events) : []),
       ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map((b) => baniTopic(b)), ...SECTIONS.map((s) => sectionTopic(s))], vyakhya) : []),
       ...(on('radio') ? radioItems(stationGroups(radioRows, { group: AMRITVELA_GROUP, href: AMRITVELA_HREF }, on('amritvela'))) : []),
