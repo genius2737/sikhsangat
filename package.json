@@ -99,7 +99,7 @@
     "test:listen-words": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/words.test.mjs",
     "test:karaoke-scripts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/rowsLogic.test.mjs",
     "test:reading-review": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/readingReview.test.mjs",
-    "test:timing": "node scripts/timing/files.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
+    "test:timing": "node scripts/timing/files.test.cjs && node scripts/timing/corrections-intake.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
     "test:karaoke-library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/karaokeLabel.test.mjs",
     "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/roughFollow.test.mjs",
     "test:structure": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/structure.test.js",
