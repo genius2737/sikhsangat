@@ -531,6 +531,7 @@ function routes(deps) {
   const alertMap = (list) => Object.fromEntries(list.map((a) => [a.id, Object.fromEntries(ALERT_KEYS.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]))]));
   const WENT_OUT = 'This alert has gone to phones and browsers, so it cannot be taken back.';
   const MAY_SEND = 'If its sending time is still to come, the alert goes to phones then, as it would have. If not, it waits as Held until you press Approve or Send now.';
+  const GO_ON = 'Alerts go on again, and one that waits may be sent at once.';
   const wentOutId = (id) => alerts.some((a) => a.id === id && ['sending', 'sent'].includes(a.status));
   const wentOut = (x) => (x.item && wentOutId(x.item) ? WENT_OUT : ''); // asked by the Changes page for each line
   async function ownerAction(id, action) {
@@ -623,6 +624,7 @@ function routes(deps) {
       if (['sources', 'paused', 'hidden', 'custom', 'allow', 'deny'].some((k) => parts.has(k))) {
         writeJson(f('news-settings.json'), { sources: v.sources, paused: v.paused, hidden: v.hidden.map((x) => x.id), custom: v.custom, allow: v.allow, deny: v.deny });
         if (parts.has('custom')) rebuildSources();
+        if (v.paused && !beforeSettings.paused) changes.warn(GO_ON);
         changes.note('news', beforeSettings, settingsPart(settings())); note('undone', 'owner', 'Undo in Changes: News settings');
       }
       if (parts.has('items') || parts.has('feeds')) {
@@ -813,6 +815,7 @@ function routes(deps) {
           if (typeof v.paused !== 'boolean') return deps.send(res, 400, { error: 'paused must be true or false', field: 'paused' }, head);
           if (v.paused !== s.paused) note(v.paused ? 'paused' : 'resumed', 'owner', v.paused ? 'Pause all: no alert is sent' : 'Pause all off');
           said.push(v.paused ? 'all alerts paused' : 'alerts go on again');
+          if (v.paused && !s.paused) changes.warn(GO_ON);
           s.paused = v.paused;
         }
         writeJson(f('news-settings.json'), s); saveLog();

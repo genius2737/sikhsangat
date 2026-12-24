@@ -173,7 +173,7 @@ async function server() {
 
     // ---------- news ----------
     const NS = ['news-settings.json'], own = { title: 'Our own news', text: 'A few lines', link: '', topic: 'panth' };
-    const on = await round('a source on', 'PUT', 'news/settings', { sources: { 'c-aa11': true } }, NS, helper); assert.equal((await line(on)).what, 'News: Sikh Paper switched on'); await round('pause', 'PUT', 'news/settings', { paused: true }, NS, helper); await round('the Sikh filter', 'PUT', 'news/sikh', { allow: ['langar'], deny: ['cricket'] }, NS, helper);
+    const on = await round('a source on', 'PUT', 'news/settings', { sources: { 'c-aa11': true } }, NS, helper); assert.equal((await line(on)).what, 'News: Sikh Paper switched on'); const pz = await round('pause', 'PUT', 'news/settings', { paused: true }, NS, helper); assert.match((await line(pz)).warn, /may be sent at once/); await round('the Sikh filter', 'PUT', 'news/sikh', { allow: ['langar'], deny: ['cricket'] }, NS, helper);
     const hide = await round('hide a headline', 'PUT', 'news/hide/head1', { hidden: true }, NS, helper); assert.equal((await line(hide)).what, 'News: "Headline 1" hidden from the app');
     const h1 = await change('PUT', 'news/hide/head1', { hidden: true }); await A('PUT', 'news/hide/head2', { hidden: true }); await undone(h1); assert.deepEqual(data('news-settings.json').hidden, ['head2'], 'the other stays hidden');
     const first = await change('POST', 'news/own', own); assert.equal((await line(first)).what, 'Your own news: "Our own news" added'); await undone(first); assert.deepEqual(data('news-own.json'), []);

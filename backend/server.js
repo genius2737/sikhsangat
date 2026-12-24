@@ -1630,7 +1630,7 @@ function overview() {
   return {
     plays: listenfail.summary(listenFailApi.counts(), (l, id) => safe(() => { const r = playedRow(l, id); return r && (r.title || r.name); }, '')).map((x) => ({ ...x, label: PLAY_LISTS[x.list], on: listenfail.isOn(x.list, config), ...(missing[x.list] || { of: 0, gone: 0 }) })),
     waiting: { review: safe(() => review.queue((c) => load(c), config, load('videos_links')).waiting, 0), kirat: kiratApi.counts().pending, reported: kiratApi.counts().reported, feedback: feedbackApi.counts().new },
-    changes: changes.page({ limit: 5 }).items,
+    changes: changes.page({ limit: 5, stop: newsApi.wentOut }).items,
   };
 }
 
