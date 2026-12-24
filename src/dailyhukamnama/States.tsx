@@ -35,7 +35,9 @@ function Sunrise({ size = 160 }: { size?: number }) {
   );
 }
 
-export function HukamNotYet({ lang, onYesterday, onRemind, reminded }: { lang: Lang; onYesterday: () => void; onRemind: () => void; reminded: boolean | null }) {
+// time: the daily reminder's HH:MM (reminderTime in logic.ts). The button turns on that daily reminder; nothing here
+// watches for the Hukamnama arriving, so the words name the time instead of promising "when it arrives".
+export function HukamNotYet({ lang, time, onYesterday, onRemind, reminded }: { lang: Lang; time: string; onYesterday: () => void; onRemind: () => void; reminded: boolean | null }) {
   const t = useTheme();
   return (
     <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 14, paddingVertical: 24 }}>
@@ -43,7 +45,7 @@ export function HukamNotYet({ lang, onYesterday, onRemind, reminded }: { lang: L
       <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center' }]}>{tr('title', lang)}</Text>
       <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{tr('notYet', lang)}</Text>
       <Button title={tr('yesterday', lang)} tone="accent" onPress={onYesterday} />
-      {reminded ? <Text style={[type.label, { color: t.ink }]} accessibilityLiveRegion="polite">{tr('remindOn', lang)}</Text> : <Button title={tr('remind', lang)} tone="ghost" onPress={onRemind} />}
+      {reminded ? <Text style={[type.label, { color: t.ink }]} accessibilityLiveRegion="polite">{tr('remindOn', lang, { time })}</Text> : <Button title={tr('remind', lang, { time })} tone="ghost" onPress={onRemind} />}
       {reminded === false ? <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]} accessibilityLiveRegion="polite">{permissionHelp()}</Text> : null}
     </View>
   );

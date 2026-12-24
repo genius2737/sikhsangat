@@ -15,7 +15,7 @@ import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { lineStarts, roughLine } from '@/library/roughFollow';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, timingsId, tr,
+  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, reminderTime, timingsId, tr,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -188,6 +188,7 @@ export default function DailyHukamnama() {
         <HukamNotYet
           lang={lang}
           reminded={reminded}
+          time={reminderTime(appState.settings.reminderHour, appState.settings.reminderMinute)}
           onYesterday={() => router.setParams({ date: previousDate(indiaDate()) })}
           onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then(setReminded).catch(() => setReminded(false)); }}
         />

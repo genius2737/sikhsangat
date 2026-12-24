@@ -50,8 +50,10 @@ export const TEXT = {
   // DRAFT, native check needed (job 122): the next four are new in the Duet states.
   bringing: { pa: 'ਹੁਕਮਨਾਮਾ ਲਿਆ ਰਹੇ ਹਾਂ…', en: 'Bringing the Hukamnama, one moment.', hi: 'हुकमनामा ला रहे हैं…' },
   yesterday: { pa: 'ਕੱਲ੍ਹ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', en: "Read yesterday's Hukamnama", hi: 'कल का हुकमनामा पढ़ें' },
-  remind: { pa: 'ਆਉਣ ਤੇ ਯਾਦ ਕਰਾਓ', en: 'Remind me when it arrives', hi: 'आने पर याद दिलाएँ' },
-  remindOn: { pa: 'ਯਾਦ-ਦਹਾਨੀ ਚਾਲੂ ਹੈ।', en: 'The reminder is on.', hi: 'याद दिलाना चालू है।' },
+  // DRAFT, native check needed (24 Dec 2026, old-items): the button turns on the daily Hukamnama reminder at the time
+  // saved in Settings. It used to say "when it arrives", but nothing watches for the Hukamnama arriving. {time} is HH:MM.
+  remind: { pa: 'ਹਰ ਰੋਜ਼ {time} ਵਜੇ ਯਾਦ ਕਰਾਓ', en: 'Remind me every day at {time}', hi: 'हर दिन {time} बजे याद दिलाएँ' },
+  remindOn: { pa: 'ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ {time} ਵਜੇ ਚਾਲੂ ਹੈ।', en: 'The daily reminder is on, at {time}.', hi: 'रोज़ याद दिलाना {time} बजे चालू है।' },
   off: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਚਾਲੂ ਨਹੀਂ।', en: "Today's Hukamnama is not switched on.", hi: 'आज का हुकमनामा चालू नहीं।' },
   // DRAFT, native check needed (24 Dec 2026): the spoken labels of the buttons, for screen readers. {label}, {date} and {n} are filled in.
   hukamAudioLabel: { pa: '{label}: SGPC ਵੱਲੋਂ ਹੁਕਮਨਾਮੇ ਦੀ ਆਡੀਓ', en: '{label}: Hukamnama audio from SGPC', hi: '{label}: एसजीपीसी की ओर से हुकमनामे का ऑडियो' },
@@ -163,6 +165,12 @@ export function previousDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   const p = new Date(Date.UTC(y, m - 1, d - 1));
   return `${p.getUTCFullYear()}-${String(p.getUTCMonth() + 1).padStart(2, '0')}-${String(p.getUTCDate()).padStart(2, '0')}`;
+}
+
+// The saved reminder time as HH:MM for the remind / remindOn words; an unusable value falls back to the default 06:00.
+export function reminderTime(hour: unknown, minute: unknown): string {
+  const whole = (v: unknown, max: number, d: number) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : d);
+  return `${String(whole(hour, 23, 6)).padStart(2, '0')}:${String(whole(minute, 59, 0)).padStart(2, '0')}`;
 }
 
 // Index in `lines` of each BaniDB line id, for lighting the line a timing occurrence names.

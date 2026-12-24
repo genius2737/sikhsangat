@@ -120,8 +120,19 @@ and 5 from recordings that passed, mixed and not labelled. About 30 minutes, for
 
 The re-run's own folders are `L:\timing-work\mehnga-qa`.
 
+## Live state (checked 24 Dec 2026, read only)
+
+The sentences "Nothing was published" above were true on 5 and 6 December when this page was written; they are no
+longer the live state. The live data folder has **119** `wordsync/mehnga-NNN.json` files (55 tier `verified-word`, 64
+`line-level`, every one with `qa.listened: false`), written on 4, 5 and 6 December. The 24 tracks of the retry job
+(docs/MEHNGA-RETRY-REPORT.md) are exactly the 24 with no live file. 15 tracks that the after-rerun table lists as
+needs-review (14) or unverified (`mehnga-013`) are live with a passing tier, written 6 December 16:32 to 16:38, after
+the re-run: `001, 013, 028, 031, 055, 056, 066` (verified-word) and `086, 099, 108, 119, 128, 131, 133, 137`
+(line-level). The tables above were not run again, so they do not show that later run. Nobody has listened to any of
+them yet.
+
 ## Not done
 
-- Nothing is published, so the app shows no new timings.
+- At the time of the run nothing was published (see Live state for today).
 - Nobody has checked any of it by ear.
 - The 66 recordings that passed in the main run were not re-run with the new settings (5 pilot controls were).
