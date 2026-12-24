@@ -170,7 +170,8 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/saved.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/favourites/savedShabads.test.mjs",
-  "node citygurdwaras.test.js"
+  "node citygurdwaras.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../tv/tests/gurbani.test.mjs"
 ];
 
 // CI (scripts/ci/run-checks.mjs) reads this list too, and runs every line as a check of its own.

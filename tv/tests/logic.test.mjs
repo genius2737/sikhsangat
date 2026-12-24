@@ -433,7 +433,7 @@ test('the scripts are plain ES5, so older TV browsers can run them', () => {
   let acorn = null;
   try { acorn = require('acorn'); } catch { /* not installed */ }
   if (!acorn) { console.log('      (acorn not found: ES5 check skipped)'); return; }
-  for (const f of ['js/logic.js', 'js/app.js', 'js/config.js', 'data/lists.js', 'data/keys.js']) {
+  for (const f of ['js/gurbani.js', 'js/logic.js', 'js/app.js', 'js/config.js', 'data/lists.js', 'data/keys.js']) {
     assert.doesNotThrow(() => acorn.parse(readFileSync(join(APP, f), 'utf8'), { ecmaVersion: 5 }), f);
   }
 });

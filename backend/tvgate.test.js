@@ -99,7 +99,7 @@ const noticeShown = (body) => warnTag(body) !== '' && !/\shidden(\s|>|=)/.test(w
     // Caching of the files the page loads.
     const page = first.body;
     const refs = [...page.matchAll(/(?:src|href)="((?:js|data)\/[^"]+\.js|style[^"]*\.css)"/g)].map((m) => m[1]);
-    ok(refs.length === 6 && refs.every((r) => /\.[0-9a-f]{10}\.(js|css)$/.test(r)), `every script and the stylesheet has a content-hashed name (${refs.join(', ')})`);
+    ok(refs.length === 7 && refs.every((r) => /\.[0-9a-f]{10}\.(js|css)$/.test(r)), `every script and the stylesheet has a content-hashed name (${refs.join(', ')})`);
     for (const r of refs) {
       const f = await get('/tv/' + r);
       ok(f.status === 200 && /immutable/.test(f.headers['cache-control']) && /max-age=31536000/.test(f.headers['cache-control']), `${r} is served and cached for a year`);
