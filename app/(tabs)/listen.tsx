@@ -209,7 +209,7 @@ function Listen() {
             : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search by title')} label={ct('Search kirtan by title')} />}
           {facetRow(lang === 'en' ? 'Theme' : LISTEN_IN_CONTEXT.Theme[lang], themes, theme, setTheme)}
           {facetRow(ct('Artist'), artists, artist, setArtist)}
-          <Text style={[typo('label', ct('Artist')), { color: t.sub, marginVertical: 8 }]}>{filtered ? ct('{n} of {total}', { n: shown.length, total: kirtan.length }) : ct('{n} recordings', { n: kirtan.length })}</Text>
+          <Text style={[typo('label', ct('Artist')), { color: t.sub, marginVertical: 8 }]}>{filtered ? ct('{n} of {total}', { n: shown.length, total: kirtan.length }) : ct(kirtan.length === 1 ? '{n} recording' : '{n} recordings', { n: kirtan.length })}</Text>
           {shown.length ? (
             <ListGroup>{shown.map(row)}</ListGroup>
           ) : scopes && query ? null : (

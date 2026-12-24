@@ -55,11 +55,12 @@ type BoxProps = {
   failed?: 'offline' | 'error' | null;
   onRetry?: () => void;
   placeholder?: string;
+  none?: React.ReactNode; // in place of the No results note, when the list knows a better reason
 };
 
 // The box with its count, "No results" with a hint, offline and error notes, and the chips that say where it searches:
 // only here, or everywhere (the Search screen, with the same words).
-export function ScopedBox({ scope, name, query, setQuery, count, searching, failed, onRetry, placeholder }: BoxProps) {
+export function ScopedBox({ scope, name, query, setQuery, count, searching, failed, onRetry, placeholder, none }: BoxProps) {
   const t = useTheme();
   const lang = useAppLang();
   const { on } = useContent();
@@ -83,7 +84,7 @@ export function ScopedBox({ scope, name, query, setQuery, count, searching, fail
         ) : searching ? (
           <Text style={[type.small, { color: t.sub }]}>{SS.searching[lang]}</Text>
         ) : count === 0 ? (
-          <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />
+          none ?? <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />
         ) : count !== null ? (
           <Text style={[type.label, { color: t.sub }]}>{resultCount(count, lang)}</Text>
         ) : null}

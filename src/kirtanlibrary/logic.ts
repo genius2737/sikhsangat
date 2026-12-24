@@ -81,6 +81,13 @@ export const LABELS = {
     allSources: 'All sources',
     allRecordings: 'All recordings',
     notNow: 'Not available now',
+    recording: 'recording',
+    noKaraoke: 'No karaoke match. Show all kirtan?',
+    showAllKirtan: 'Show all kirtan',
+    order: 'Order',
+    orderListed: 'As listed',
+    orderTitle: 'A to Z',
+    orderRagi: 'Ragi A to Z',
   },
   pa: {
     title: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ',
@@ -119,6 +126,13 @@ export const LABELS = {
     allSources: 'ਸਾਰੇ ਸਰੋਤ',
     allRecordings: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ',
     notNow: 'ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ',
+    recording: 'ਰਿਕਾਰਡਿੰਗ',
+    noKaraoke: 'ਕਰਾਓਕੇ ਵਿੱਚ ਨਹੀਂ ਮਿਲਿਆ। ਸਾਰਾ ਕੀਰਤਨ ਦਿਖਾਈਏ?',
+    showAllKirtan: 'ਸਾਰਾ ਕੀਰਤਨ ਦਿਖਾਓ',
+    order: 'ਤਰਤੀਬ',
+    orderListed: 'ਸੂਚੀ ਅਨੁਸਾਰ',
+    orderTitle: 'ਸਿਰਲੇਖ ਅਨੁਸਾਰ',
+    orderRagi: 'ਰਾਗੀ ਦੇ ਨਾਂ ਅਨੁਸਾਰ',
   },
   hi: {
     title: 'कीर्तन लाइब्रेरी',
@@ -157,11 +171,24 @@ export const LABELS = {
     allSources: 'सभी स्रोत',
     allRecordings: 'सभी रिकॉर्डिंग',
     notNow: 'अभी उपलब्ध नहीं',
+    recording: 'रिकॉर्डिंग',
+    noKaraoke: 'कराओके में नहीं मिला। सारा कीर्तन दिखाएँ?',
+    showAllKirtan: 'सारा कीर्तन दिखाएँ',
+    order: 'क्रम',
+    orderListed: 'सूची के अनुसार',
+    orderTitle: 'शीर्षक के अनुसार',
+    orderRagi: 'रागी के नाम के अनुसार',
   },
 } as const;
 
 export type Lang = keyof typeof LABELS;
 export const LANGS: { id: Lang; label: string }[] = [{ id: 'pa', label: 'ਪੰਜਾਬੀ' }, { id: 'en', label: 'English' }, { id: 'hi', label: 'हिन्दी' }];
+// '1 recording', '2 recordings'.
+export const recordingCount = (n: number, lang: Lang) => `${n.toLocaleString()} ${n === 1 ? LABELS[lang].recording : LABELS[lang].recordings}`;
+// The order of a list: as the server lists it (raga order, or best match first for a search), by title, or by ragi.
+export const ORDERS = ['', 'title', 'ragi'] as const;
+export type Order = (typeof ORDERS)[number];
+export const orderLabel = (o: Order, lang: Lang) => LABELS[lang][o === 'title' ? 'orderTitle' : o === 'ragi' ? 'orderRagi' : 'orderListed'];
 export const UNKNOWN = 'unknown';
 export const PAGE = 50;
 
@@ -241,11 +268,11 @@ export function cleanPage(raw: unknown, server = ''): KirtanPage | null {
 // The address of one page: GET /api/kirtan-library?raga=&ragi=&source=&q=&karaoke=1&offset=&limit=
 // Which question a page of rows answers. Rows are shown only while it matches the filters on screen, so one ragi's (or
 // source's, or raga's) recordings are never left under another's name while loading or after a failed load.
-export const filterKey = (f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; tune?: boolean }) =>
-  JSON.stringify([f.raga || '', f.ragi || '', f.source || '', (f.q || '').trim(), !!f.karaoke, ...(f.tune ? [true] : [])]);
+export const filterKey = (f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; tune?: boolean; sort?: string }) =>
+  JSON.stringify([f.raga || '', f.ragi || '', f.source || '', (f.q || '').trim(), !!f.karaoke, ...(f.tune ? [true] : []), ...(f.sort ? [f.sort] : [])]);
 
 // web: the website asks for only the entries it can play or show inside the app (owner, 20 Dec 2026).
-export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; tune?: boolean; offset?: number }, version = 0, web = false) {
+export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; tune?: boolean; sort?: string; offset?: number }, version = 0, web = false) {
   const p = new URLSearchParams();
   if (web) p.set('web', '1');
   if (f.raga) p.set('raga', f.raga);
@@ -254,6 +281,7 @@ export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?
   if (f.karaoke) p.set('karaoke', '1');
   if (f.tune) p.set('tune', '1');
   if (f.q && f.q.trim()) p.set('q', f.q.trim());
+  if (f.sort) p.set('sort', f.sort);
   if (f.offset) p.set('offset', String(f.offset));
   p.set('limit', String(PAGE));
   p.set('v', String(version));

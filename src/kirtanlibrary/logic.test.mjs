@@ -1,7 +1,8 @@
 // Tests for the Kirtan library screen's logic (src/kirtanlibrary/logic.ts). Run: npm run test:kirtan-library
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+import { createRequire } from 'node:module';
+import { ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -142,6 +143,36 @@ test('our own kirtan copies play from our own server; any other path is left out
   assert.deepEqual(cleanPage({ items: [sneaky] }, 'http://192.168.1.5:4000').items, [], 'only our copy path itself');
   const again = cleanPage(JSON.parse(JSON.stringify(p)), 'http://192.168.1.5:4000');
   assert.equal(again.items[0].audio, p.items[0].audio, 'the saved first page still plays');
+});
+
+test('one recording is said in the singular, in the three languages', () => {
+  assert.equal(recordingCount(1, 'en'), '1 recording');
+  assert.equal(recordingCount(2, 'en'), '2 recordings');
+  assert.equal(recordingCount(0, 'en'), '0 recordings');
+  assert.equal(recordingCount(1, 'pa'), `1 ${LABELS.pa.recording}`);
+  assert.notEqual(LABELS.pa.recording, LABELS.pa.recordings);
+});
+
+test('a list can be put A to Z or by ragi: the server knows each order, and rows are kept per order', () => {
+  const K = createRequire(import.meta.url)('../../backend/kirtanlibrary.js');
+  assert.equal(pageUrl('http://x', { raga: 'asa' }).includes('sort='), false);
+  for (const o of ORDERS.filter(Boolean)) {
+    const url = new URL(pageUrl('http://x', { raga: 'asa', sort: o }));
+    assert.equal(url.searchParams.get('sort'), o);
+    assert.equal(K.parseQuery(url.searchParams).opts.sort, o);
+    assert.notEqual(filterKey({ raga: 'asa', sort: o }), filterKey({ raga: 'asa' }));
+    for (const l of ['en', 'pa', 'hi']) assert.ok(orderLabel(o, l));
+  }
+});
+
+test('Back goes up one level everywhere, Karaoke only with no match says so, and one source is no choice', () => {
+  const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
+  assert.match(view, /headerLeft: .*inside \? <StackBack onPress=\{\(\) => backRef\.current\(\)\}/, 'the arrow in the top bar');
+  assert.match(view, /hardwareBackPress', \(\) => \{ if \(!navigation\.isFocused\(\)\) return false; backRef\.current\(\); return true;/, 'Android Back');
+  assert.match(view, /icon="arrow-back" onPress=\{back\}/, 'the button on the page');
+  assert.match(view, /none=\{karaoke \? noKaraoke : undefined\}/);
+  assert.match(view, /action=\{L\.showAllKirtan\} onAction=\{\(\) => setKaraoke\(false\)\}/);
+  assert.match(view, /page\.sources\.length > 1/);
 });
 
 console.log(`\n${n} kirtan library screen tests passed`);

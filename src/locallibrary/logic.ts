@@ -25,6 +25,7 @@ export const TEXT = {
   retry: 'Try again',
   noServer: 'This build has no server address, so the library cannot be reached.',
   play: 'Play',
+  recording: 'recording',
   recordings: 'recordings',
 };
 
