@@ -2161,6 +2161,8 @@ async function adminRoute(req, res, parts, url, by) {
       }
       const i = rows.findIndex((r) => r.id === parts[3]);
       if (i < 0) return send(res, 404, { error: 'not found' });
+      // The dashboard sends the row as it was opened (_was): a row somebody else saved since is not written over without a word.
+      if (req.method === 'PUT' && input && input._was && typeof input._was === 'object' && SCHEMA[c].fields.some((f) => String(rows[i][f.key] ?? '') !== String(input._was[f.key] ?? ''))) return send(res, 409, { error: 'Somebody else changed this item after this page was opened. Nothing was saved. Open the list again to see it as it is now.', now: rows[i] });
       if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); const was = rows[i]; rows[i] = row; save(c, rows); if (c === 'radio') radioCheckApi.ownerSaved(was, row); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
   return send(res, 404, { error: 'not found' });

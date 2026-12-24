@@ -37,14 +37,14 @@ function offerUndo(id) {
   clearTimeout(undoTimer);
   const bar = $('#undoBar'); bar.hidden = false;
   $('#undoText').textContent = 'Changed. You can take it back:'; const b = $('#undoBtn'); b.textContent = aw('Undo'); b.disabled = false;
-  b.onclick = async () => { b.disabled = true; try { await undoChange(id); } finally { hideUndo(); } };
+  b.onclick = async () => { b.disabled = true; try { await undoChange(id); } finally { b.disabled = false; } };
   undoTimer = setTimeout(hideUndo, 60_000);
 }
 async function undoChange(id) {
-  try { await api('POST', '/admin/changes/undo', { id }); } catch (e) { return toastErr(e); }
+  try { await api('POST', '/admin/changes/undo', { id }); } catch (e) { if (e.status) hideUndo(); return toastErr(e); } // the server not reached: Undo stays, to press again
   hideUndo(); // the undoing is a change too; it can be undone from Changes
   toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Undone');
-  await refreshStats(); if (!settingsDirty) openPage(lastPage);
+  await refreshStats(); if (!unsaved()) openPage(lastPage);
 }
 
 // ---------- the first page ----------
@@ -112,19 +112,21 @@ async function showChanges() {
 
 // ---------- Helpers: a name and a password for each (the owner only) ----------
 async function showHelpers() {
+  const keep = redraw('_helpers'); if (!keep) return;
   current = '_helpers'; mark('_helpers');
   const d = await api('GET', '/admin/helpers'), min = Number(d.min) || 10;
   $('#main').innerHTML = `<div class="bar"><div><h1>Helpers</h1><div class="sub">Give each person who helps here a name and password of their own. Every change they make is written down with their name.</div></div></div>
-    <div class="card section"><h2>Add a helper</h2><form id="hpForm" novalidate autocomplete="off"><div class="grid2"><div><label for="hpName">Name</label><input id="hpName" name="name" maxlength="40" autocomplete="off" required><div class="ferr" id="hpName-err" role="alert"></div></div>
+    <div class="card section"><h2>Add a helper</h2><form id="hpForm" data-typed novalidate autocomplete="off"><div class="grid2"><div><label for="hpName">Name</label><input id="hpName" name="name" maxlength="40" autocomplete="off" required><div class="ferr" id="hpName-err" role="alert"></div></div>
       <div><label for="hpPw">Password (at least ${min} characters)</label><input id="hpPw" name="password" type="password" maxlength="200" autocomplete="new-password" required><div class="ferr" id="hpPw-err" role="alert"></div></div></div>
       <p class="hint">Tell them the password yourself. It is kept only as a code that cannot be read back, so nobody, you included, can see it again. If it is forgotten, set a new one.</p><button class="primary" id="hpAdd">Add helper</button></form></div>
     <div class="card section"><h2>Your helpers</h2>${d.helpers.length ? `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">Name</th><th scope="col">Last sign-in</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${d.helpers.map((h) => `<tr data-id="${esc(h.id)}" data-name="${esc(h.name)}"><td data-label="Name"><b>${esc(h.name)}</b></td><td data-label="Last sign-in">${h.lastSeen ? esc(ago(h.lastSeen)) : 'not yet'}</td><td data-label="State">${h.on ? 'Can sign in' : 'Switched off'}</td>
       <td class="act"><div class="wrap"><button type="button" class="sm" data-hp="pw">New password</button><button type="button" class="sm" data-hp="${h.on ? 'off' : 'on'}">${h.on ? 'Switch off' : 'Switch on'}</button><button type="button" class="sm danger" data-hp="rm">Remove</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nobody yet. You sign in with your own password and no name, as before.</p>'}
       <p class="hint">A helper can do everything here except: this page, Import content, Sign out everywhere, and your private library. A new password, Switch off and Remove end their sign-in at once.</p></div>`;
   const err = (e, form) => { for (const [f, id] of [['name', '#hpName'], ['password', '#hpPw']]) { const el = form && $(id); if (el) { $(id + '-err').textContent = e.field === f ? e.message : ''; if (e.field === f) { el.setAttribute('aria-invalid', 'true'); el.focus(); } else el.removeAttribute('aria-invalid'); } } if (!form || !['name', 'password'].includes(e.field)) toastErr(e); };
+  keep();
   $('#hpForm').onsubmit = async (ev) => {
     ev.preventDefault(); $('#hpAdd').disabled = true;
-    try { await api('POST', '/admin/helpers', { name: $('#hpName').value, password: $('#hpPw').value }); toast('Helper added'); openPage(showHelpers); } catch (e) { err(e, true); } finally { const b = $('#hpAdd'); if (b) b.disabled = false; }
+    try { await api('POST', '/admin/helpers', { name: $('#hpName').value, password: $('#hpPw').value }); sentBoxes($('#hpForm')); toast('Helper added'); showHelpers(); } catch (e) { err(e, true); } finally { const b = $('#hpAdd'); if (b) b.disabled = false; }
   };
   $$('[data-hp]').forEach((b) => { b.onclick = async () => {
     const tr = b.closest('tr'), path = '/admin/helpers/' + encodeURIComponent(tr.dataset.id), name = esc(tr.dataset.name), what = b.dataset.hp;
@@ -134,7 +136,7 @@ async function showHelpers() {
         await api('PUT', path, { password: $('#hpNew').value }); $('#hpNew').value = ''; toast('New password set');
       } else if (what === 'rm') { if (!(await ask('Remove this helper?', `<p><b>${name}</b> can no longer sign in. Their changes stay in the list with their name.</p>`, 'Remove', true))) return; await api('DELETE', path); toast('Removed'); }
       else { if (what === 'off' && !(await ask('Switch this helper off?', `<p><b>${name}</b> is signed out and cannot sign in until you switch them on again.</p>`, 'Switch off'))) return; await api('PUT', path, { on: what === 'on' }); toast(what === 'on' ? 'Switched on' : 'Switched off'); }
-      openPage(showHelpers);
+      await showHelpers();
     } catch (e) { toastErr(e); }
   }; });
 }

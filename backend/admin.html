@@ -809,14 +809,25 @@ const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
 // one was opened is dropped (never settled), so it cannot draw over, or break, the page on screen now.
 let pageSeq = 0;
 const ANY_PAGE = /^\/admin\/(schema|stats|library\/track\/)/; // the shell and the bottom player outlive a page
-async function api(method, path, body) {
+// A double press sends one change, not two: while a change is on its way, the same change again is not sent. The second
+// press is never settled, so what follows (the message, the page drawn again) is done once, by the first. A POST that only
+// asks something (a new one belongs in ASKS) always gets its own answer: pages wait for it, and may ask the same twice.
+const sending = new Set(), ASKS = /^\/admin\/(login$|probe$|check-links$|ask\/preview$|points\/preview$)/;
+function api(method, path, body) {
+  const key = method === 'GET' || ASKS.test(path) ? '' : `${method} ${path} ${JSON.stringify(body)}`;
+  if (sending.has(key)) return new Promise(() => {});
+  if (key) sending.add(key);
+  return request(method, path, body).finally(() => sending.delete(key));
+}
+async function request(method, path, body) {
   const seq = pageSeq, left = () => method === 'GET' && seq !== pageSeq && !ANY_PAGE.test(path);
   const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) })
     .catch(() => { if (left()) return null; throw new Error('Could not reach the server. Check the connection and try again.'); });
   const j = r ? await r.json().catch(() => ({})) : {};
   if (left()) return new Promise(() => {});
   if (r.status === 401 && path !== '/admin/login') { logout(); throw new Error('Session expired. Please sign in again.'); }
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { field: j.field, errors: j.errors, conflicts: j.conflicts, config: j.config, status: r.status });
+  const gone = r.status === 404 && method !== 'GET' && j.error === 'not found'; // a row, post or name somebody deleted meanwhile
+  if (!r.ok) throw Object.assign(new Error(gone ? 'This is not there any more: somebody deleted it. Open the page again to see what is there now.' : j.error || 'Request failed'), { field: j.field, errors: j.errors, conflicts: j.conflicts, config: j.config, now: j.now, status: r.status });
   if (r.headers.get('X-Undo') === '1' && !path.startsWith('/admin/changes')) offerUndo(r.headers.get('X-Change')); // Undo for one minute (adminpeople.js)
   return j;
 }
@@ -825,6 +836,32 @@ async function putSettings(shown, next) {
   const keys = Object.keys(next).filter((k) => next[k] !== shown[k]);
   if (keys.length) await api('PUT', '/admin/config', { changes: Object.fromEntries(keys.map((k) => [k, next[k]])), was: Object.fromEntries(keys.map((k) => [k, shown[k]])) });
 }
+// ---------- words typed and not sent yet ----------
+// Boxes inside [data-typed] are sent only by a button of their own. When the page draws itself again because of another
+// button, their words are put back; leaving the page asks first.
+const TYPED = ['input', 'textarea', 'select'].map((t) => `[data-typed] ${t}`).join();
+const boxKey = (el) => el.id || Object.entries(el.dataset).map((x) => x.join('=')).join() || el.name;
+const boxWas = (el) => (el.tagName === 'SELECT' ? ([...el.options].find((o) => o.defaultSelected) || el.options[0] || {}).value : el.defaultValue);
+const notSent = (el) => (el.type === 'file' ? el.files.length > 0 : el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.type !== 'search' && el.value !== boxWas(el));
+const unsaved = () => settingsDirty || $$('#main input, #main textarea, #main select').some((el) => el.closest('[data-typed]') && notSent(el));
+// These boxes were sent (or their words are not wanted any more): what stands in them now is not "typed" from here on.
+const sentBoxes = (root) => root && $$('input,textarea,select', root).forEach((el) => {
+  if (el.type === 'file') el.value = ''; else if (el.type === 'checkbox') el.defaultChecked = el.checked;
+  else if (el.tagName === 'SELECT') [...el.options].forEach((o) => { o.defaultSelected = o.selected; }); else el.defaultValue = el.value;
+});
+// Remembers the typed words under root; the function it gives puts them back into the boxes drawn since.
+function typedIn(root, words = new Map()) {
+  for (const el of $$(TYPED, root)) { const k = boxKey(el); if (notSent(el)) words.set(k, el.type === 'file' ? el.files : el.type === 'checkbox' ? el.checked : el.value); else words.delete(k); }
+  return (now = $('#main')) => { for (const el of $$(TYPED, now)) { const k = boxKey(el); if (words.has(k)) el[el.type === 'file' ? 'files' : el.type === 'checkbox' ? 'checked' : 'value'] = words.get(k); } };
+}
+// A page's own function asks this first. Opened from the menu: nothing to keep. Called again after one of its buttons did
+// its work: null when another page was opened meanwhile (it must not jump back), else what puts the typed words back.
+let opening = false, onScreen = ''; // onScreen: the page that is drawing itself again
+function redraw(k) {
+  onScreen = opening ? '' : current; if (opening) return () => {};
+  return current === k ? typedIn($('#main')) : null;
+}
+
 let toastTimer;
 function toast(html, bad) {
   const t = $('#toast'); t.innerHTML = html; t.classList.toggle('bad', !!bad); t.classList.add('show');
@@ -846,12 +883,19 @@ function ask(title, bodyHtml, okLabel = 'OK', danger = false) {
   });
 }
 
-function logout() {
+// Signed out by the person (byHand, or from the menu, which opens it as a page), or the sign-in ended by itself: 12 hours, a new password, "Sign out on all devices".
+// Then the page and an open edit window are kept as they are, and come back with their words when the same person signs in
+// again (login).
+let leftOpen = null;
+function logout(byHand) {
+  if (byHand || opening) leftOpen = null; else if (token) leftOpen = { by: me.owner ? 'owner' : me.name, dirty: settingsDirty, form: $('#dlg').open };
+  if ($('#askDlg').open) $('#askNo').click(); // an open question would stand in front of the sign-in box
   stopPlayer(); closePreview();
   token = null; try { sessionStorage.removeItem('tok'); } catch {}
   if ($('#dlg').open) $('#dlg').close();
   settingsDirty = false; hideUndo();
   $('#app').style.display = 'none'; $('#login').style.display = 'grid'; $('#pw').value = ''; $('#pw').focus();
+  if (leftOpen) $('#loginErr').textContent = 'Your sign-in has ended. Please sign in again.';
 }
 async function login() {
   $('#loginErr').textContent = ''; $('#loginBtn').disabled = true;
@@ -861,6 +905,16 @@ async function login() {
     token = t; try { sessionStorage.setItem('tok', t); } catch {}
     if (device) store.set('ss_admin_device', device);
     $('#pw').value = '';
+    const was = leftOpen; leftOpen = null;
+    if (was && schema) {
+      await loadMe();
+      if (was.by === (me.owner ? 'owner' : me.name)) {
+        $('#login').style.display = 'none'; $('#app').style.display = 'grid'; settingsDirty = was.dirty; refreshStats();
+        if ($('#main > [data-noload]')) openPage(lastPage); // the page itself did not load any more
+        if (was.form) $('#dlg').showModal();
+        return;
+      }
+    }
     await boot();
   } catch (e) { $('#loginErr').textContent = e.message; }
   finally { $('#loginBtn').disabled = false; }
@@ -885,6 +939,7 @@ const PT_NUMBERS = [
   ['ptMinW', 'Shortest paath: seconds for each unit of weight (banis with no time below)', ['minSecondsPerWeight'], 0, 3600, 1],
 ];
 async function showPoints() {
+  if (!redraw('_points')) return;
   current = '_points'; mark('_points'); settingsDirty = false;
   let d; try { d = await api('GET', '/admin/points/config'); } catch (e) { return pageError(e, showPoints); }
   ptView.data = d;
@@ -1130,8 +1185,9 @@ function groupMenu() {
     none.hidden = !q || any;
   });
 }
+const leave = async () => !unsaved() || ask('Leave without saving?', '<p>Your changes on this page have not been saved.</p>', 'Discard changes', true);
 async function go(fn) {
-  if (settingsDirty && !(await ask('Leave without saving?', '<p>Your changes on this page have not been saved.</p>', 'Discard changes', true))) return;
+  if (!(await leave())) return;
   settingsDirty = false; openPage(fn);
 }
 // A slow page shows as busy; one that cannot load says why and offers Try again.
@@ -1139,10 +1195,14 @@ let lastPage = () => showOverview(); // the page on screen, to draw it again aft
 async function openPage(fn) {
   lastPage = fn;
   const main = $('#main'); main.setAttribute('aria-busy', 'true');
-  try { await fn(); } catch (e) { pageError(e, fn); } finally { main.removeAttribute('aria-busy'); }
+  $$('[data-typed]', main).forEach((el) => el.removeAttribute('data-typed')); // left on purpose: these words are not kept
+  let drawn; onScreen = ''; opening = true; try { drawn = fn(); } catch (e) { drawn = Promise.reject(e); } finally { opening = false; }
+  try { await drawn; } catch (e) { pageError(e, fn); } finally { main.removeAttribute('aria-busy'); }
 }
 function pageError(e, retry) {
-  $('#main').innerHTML = `<div role="alert">${emptyState('EmptyOffline', 'This page did not load', `<p>${esc(e.message)}</p><button type="button" id="retry">Try again</button>`)}</div>`;
+  // Asked again after a button and not answered: the page stays as it is, with what is typed; switches go back to what is saved.
+  if (onScreen && onScreen === current) { $$('#main input[role="switch"]').forEach((el) => { if (!el.closest('[data-typed]')) el.checked = el.defaultChecked; }); return toastErr(e); }
+  $('#main').innerHTML = `<div role="alert" data-noload>${emptyState('EmptyOffline', 'This page did not load', `<p>${esc(e.message)}</p><button type="button" id="retry">Try again</button>`)}</div>`;
   $('#retry').onclick = () => openPage(retry);
 }
 function syncOnline() { $('#offline').hidden = navigator.onLine; }
@@ -1150,7 +1210,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   pageSeq++;
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_locallib' && a.id === 'navLocalLib') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_kirat' && a.id === 'navKirat') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound') || (k === '_hshabads' && a.id === 'navHShabads') || (k === '_banigaps' && a.id === 'navBaniGaps');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_locallib' && a.id === 'navLocalLib') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_titles' && a.id === 'navTitles') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_kirat' && a.id === 'navKirat') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound') || (k === '_hshabads' && a.id === 'navHShabads') || (k === '_banigaps' && a.id === 'navBaniGaps');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -1535,21 +1595,23 @@ function wireChecks(scope, kind, findRow, allRows) {
 async function showAvLocal() {
   current = '_avlocal'; mark('_avlocal');
   let data;
-  try { data = await api('GET', '/admin/amritvela-local'); } catch (e) { $('#main').innerHTML = '<div class="card section"><p role="alert">' + esc(e.message) + '</p></div>'; return; }
+  try { data = await api('GET', '/admin/amritvela-local'); } catch (e) { return pageError(e, showAvLocal); }
   const cell = (r, i) => (r.status === 'Approved'
     ? `<div class="hint">${esc(r.licenceNote)}<br>Proof: ${esc(r.proof)}</div><button type="button" class="sm" data-avun="${i}">Remove approval</button>`
     : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}">Approve this file</button>`);
   const render = () => {
+    const keep = redraw('_avlocal'); if (!keep) return;
     const rows = data.rows;
     const off = stats && stats.config.feat_amritvela_local !== 'on';
     $('#main').innerHTML = `<div class="bar"><div><h1>Amritvela (local files)</h1><div class="sub">Recordings from the Trust's own files, played in the app only after you approve each one.</div></div></div>
       ${off ? '<div class="notice"><div>The app does not play these because <b>Amritvela Trust local recordings</b> is off in App settings.</div></div>' : ''}
       <div class="card section"><p class="hint">${rows.filter((r) => r.status === 'Approved').length} approved of ${rows.length}. Folder: ${esc(data.folder)}. To approve a file, type the licence note and where the written proof is kept. Nothing is downloaded by this page.</p>
       ${rows.length ? '' : '<p>No files are in the index yet. Put the Trust\'s files and amritvela-index.csv in the folder.</p>'}
-      <div class="tablewrap"><table><thead><tr><th scope="col">Recording</th><th scope="col">Status</th><th scope="col">Licence note and proof</th></tr></thead><tbody>
+      <div class="tablewrap"><table><thead><tr><th scope="col">Recording</th><th scope="col">Status</th><th scope="col">Licence note and proof</th></tr></thead><tbody data-typed>
       ${rows.map((r, i) => `<tr><td><b>${esc(r.title)}</b><div class="hint">${esc(r.file)}${r.fileOnServer ? '' : ' (file not in the folder)'}</div></td><td>${esc(r.status)}</td><td>${cell(r, i)}</td></tr>`).join('')}
       </tbody></table></div></div>`;
     const send = async (i, body, done) => { try { data = await api('POST', '/admin/amritvela-local', { file: data.rows[i].file, ...body }); toast(done); render(); } catch (e) { toastErr(e); } };
+    keep();
     $$('#main [data-avap]').forEach((b) => b.onclick = () => send(+b.dataset.avap, { action: 'approve', licenceNote: $('#avn' + b.dataset.avap).value, proof: $('#avp' + b.dataset.avap).value }, 'Approved'));
     $$('#main [data-avun]').forEach((b) => b.onclick = () => send(+b.dataset.avun, { action: 'unapprove' }, 'Approval removed'));
   };
@@ -1561,7 +1623,7 @@ async function showAvLocal() {
 async function showLocalLib() {
   current = '_locallib'; mark('_locallib');
   let data;
-  try { data = await api('GET', '/admin/local-library'); } catch (e) { $('#main').innerHTML = '<div class="card section"><p role="alert">' + esc(e.message) + '</p></div>'; return; }
+  try { data = await api('GET', '/admin/local-library'); } catch (e) { return pageError(e, showLocalLib); }
   $('#llNavCount').textContent = Number(data.total).toLocaleString();
   const mb = (n) => (n ? (n / 1048576).toFixed(1) + ' MB' : '');
   $('#main').innerHTML = `<div class="bar"><div><h1>My private library</h1><div class="sub">Your own kirtan and shabad recordings, by ragi. Only you can see and play them: they are read from your PC's folder when you press Play, and are never public.</div></div></div>
@@ -1960,6 +2022,7 @@ async function runCheck(f, on) {
       } catch (e) { if (!a.fallbacks) throw e; r = null; }
     }
     if (!r) return AV.checkResult(f, 0, null, { on });
+    if (r.status === 403 && a.signedIn && !me.owner) return { state: 'none', status: 0, count: null, note: 'Only the owner can test this one.' };
     return AV.checkResult(f, r.status, j, { on });
   } catch { return AV.checkResult(f, 0, null, { on }); }
   finally { clearTimeout(timer); }
@@ -2150,8 +2213,8 @@ async function showLibrary() {
   libView.credits = libView.data.count ? await api('GET', '/admin/library/credits').catch(() => null) : null;
   renderLibrary();
 }
-async function librarySet(kind, name, value) {
-  try { libView.data = await api('PUT', '/admin/library', { kind, name, value }); await refreshStats(); renderLibrary(); toast(`<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Saved. The app sees it within a minute.`); }
+async function librarySet(kind, name, value, row) { // row: the boxes this sends, so their words are not kept as typed
+  try { libView.data = await api('PUT', '/admin/library', { kind, name, value }); await refreshStats(); if (row) sentBoxes(row); renderLibrary(); toast(`<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Saved. The app sees it within a minute.`); }
   catch (e) { toastErr(e); renderLibrary(); }
 }
 function renderLibrary() {
@@ -2163,6 +2226,7 @@ function renderLibrary() {
     <td>${row.override === null ? '<span class="hint">default</span>' : `<button type="button" data-reset="${kind}" data-i="${i}">Default</button>`}</td>`;
   const q = libView.q.trim().toLowerCase();
   const artists = L.artists.map((a, i) => ({ a, i })).filter(({ a }) => !q || a.name.toLowerCase().includes(q));
+  const keep = redraw('_library'); if (!keep) return;
   $('#main').innerHTML = `
     <div class="bar"><div><h1>Library (SikhLive)</h1>
       <div class="sub">${L.count ? `${n(L.shown)} of ${n(L.count)} tracks shown in the app &middot; imported ${esc(new Date(L.importedAt).toLocaleString())}` : 'Nothing imported yet'}</div></div></div>
@@ -2176,7 +2240,7 @@ function renderLibrary() {
         <div class="tablewrap"><table id="libHeadings"><thead><tr><th scope="col">Heading</th><th scope="col">Shown</th><th scope="col">In app</th><th scope="col"><span class="sr">Reset</span></th></tr></thead><tbody>
         ${L.headings.map((h, i) => `<tr><td>${esc(h.name)}</td><td>${n(h.shown)} / ${n(h.total)}</td>${swCell('heading', h, i, h.override ?? h.defaultOn)}</tr>`).join('')}
         </tbody></table></div></div>
-      <div class="card section"><h2>Licence note per source</h2>
+      <div class="card section" data-typed><h2>Licence note per source</h2>
         <p class="hint">Shown with every track from that source. Record where the permission came from.</p>
         ${L.sources.map((s, i) => `<div class="field"><label for="lic-${i}"><b>${esc(s.credit || '(no credit)')}</b> &middot; ${n(s.count)} tracks</label>
           <input id="lic-${i}" data-lic="${i}" maxlength="300" value="${esc(s.note)}" placeholder="${esc(s.imported || 'e.g. Written permission from SikhLive.com, 2026-10')}">
@@ -2202,14 +2266,14 @@ function renderLibrary() {
   const rowOf = (kind, i) => (kind === 'heading' ? L.headings : L.artists)[Number(i)];
   $$('#main input[data-kind]').forEach((el) => el.onchange = () => librarySet(el.dataset.kind, rowOf(el.dataset.kind, el.dataset.i).name, el.checked));
   $$('#main [data-reset]').forEach((el) => el.onclick = () => librarySet(el.dataset.reset, rowOf(el.dataset.reset, el.dataset.i).name, null));
-  $$('#main [data-savelic]').forEach((el) => el.onclick = () => librarySet('licence', L.sources[Number(el.dataset.savelic)].credit, $(`#lic-${el.dataset.savelic}`).value));
+  $$('#main [data-savelic]').forEach((el) => el.onclick = () => librarySet('licence', L.sources[Number(el.dataset.savelic)].credit, $(`#lic-${el.dataset.savelic}`).value, el.closest('.field')));
   $$('#main input[data-words]').forEach((el) => el.onchange = () => librarySet('words', el.dataset.words, el.checked ? null : false));
   const lq = $('#libq'); if (lq) lq.oninput = (e) => { libView.q = e.target.value; renderLibrary(); const x = $('#libq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
   tableSearch($('#libHeadings'), 'libHeadings', 'Search headings');
   tableSearch($('#libWords'), 'libWords', 'Search word timings by title, ragi or shabad');
   paintLibHealth();
   if ($('#tracksCard')) { if (libView.tracks.data) renderTracks(); else loadTracks(); }
-  wireArtists();
+  wireArtists(); keep();
 }
 // ---------- Library tracks: Play / Preview every track (Kirtan and Shabad included), 50 at a time from the server ----------
 async function loadTracks() {
@@ -2256,7 +2320,7 @@ function renderTracks() {
   $('#noAudio', el).onclick = () => { T.noAudio = !T.noAudio; reload(); };
   $('#noLicence', el).onclick = () => { T.noLicence = !T.noLicence; reload(); };
   $('#trkShown', el).onchange = (e) => { T.shown = e.target.value; reload(); };
-  $$('.tpageGo', el).forEach((x) => x.onchange = () => { const p = Math.round(Number(x.value)); if (p >= 1 && p <= pages) { T.page = p - 1; loadTracks(); } });
+  $$('.tpageGo', el).forEach((x) => x.onchange = () => { const p = Math.round(Number(x.value)); if (p >= 1 && p <= pages) { T.page = p - 1; loadTracks(); } else { x.value = T.page + 1; toast(`There are ${pages} pages: type a number from 1 to ${pages}.`, true); } });
   $('#trkHeading', el).onchange = (e) => { T.heading = e.target.value; reload(); };
   let timer; $('#trkq', el).oninput = (e) => { T.q = e.target.value; clearTimeout(timer); timer = setTimeout(async () => { T.page = 0; await loadTracks(); const x = $('#trkq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); };
   $$('[data-tpage]', el).forEach((b) => b.onclick = () => { T.page += Number(b.dataset.tpage); loadTracks().then(() => { const c = $('#tracksCard'); if (c) c.scrollIntoView(); }); });
@@ -2299,7 +2363,7 @@ function artistsCard() {
       <button type="button" data-cmode="all" aria-pressed="${libView.cmode === 'all'}" class="${libView.cmode === 'all' ? 'primary' : ''}">All tracks</button>
       <div class="search" style="flex:1;min-width:200px"><input id="creditq" type="search" placeholder="Title, artist, listing name or id" aria-label="Search tracks for artists" value="${esc(libView.cq)}"></div>
     </div>
-    <div class="tablewrap"><table><thead><tr><th scope="col">Track</th><th scope="col">Artist (Roman letters)</th><th scope="col">Gurmukhi (optional)</th><th scope="col">Author</th><th scope="col"><span class="sr">Save</span></th></tr></thead><tbody>
+    <div class="tablewrap"><table><thead><tr><th scope="col">Track</th><th scope="col">Artist (Roman letters)</th><th scope="col">Gurmukhi (optional)</th><th scope="col">Author</th><th scope="col"><span class="sr">Save</span></th></tr></thead><tbody data-typed>
     ${page.map(row).join('') || `<tr><td colspan="5">${libView.cmode === 'missing' && !libView.cq.trim() ? 'Every track has an artist.' : 'No track matches.'}</td></tr>`}
     </tbody></table></div>
     ${pages > 1 ? `<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" data-cpage="-1" ${libView.cpage ? '' : 'disabled'}>Previous</button><span class="hint">Page ${libView.cpage + 1} of ${pages} &middot; ${n(rows.length)} tracks</span><button type="button" data-cpage="1" ${libView.cpage < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}
@@ -2311,7 +2375,7 @@ function artistsCard() {
   </div>`;
 }
 async function saveCredit(change, msg) {
-  try { libView.credits = await api('PUT', '/admin/library/credits', change); libView.data = await api('GET', '/admin/library'); renderLibrary(); toast(`<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>${msg}. The app sees it within a minute.`); }
+  try { libView.credits = await api('PUT', '/admin/library/credits', change); const el = $(`#main [data-csave="${change.id}"]`); if (el) sentBoxes(el.closest('tr')); libView.data = await api('GET', '/admin/library'); renderLibrary(); toast(`<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>${msg}. The app sees it within a minute.`); }
   catch (e) { toastErr(e); }
 }
 function wireArtists() {
@@ -2766,7 +2830,7 @@ async function klLoad(soft) {
   for (const k of ['raga', 'ragi', 'source', 'play', 'q', 'from', 'grade', 'sort']) if (klView[k]) p.set(k, klView[k]);
   if (klView.karaoke) p.set('karaoke', '1');
   if (klView.hidden) p.set('hidden', '1');
-  let data; try { data = await api('GET', `/admin/kirtan-library?${p}`); } catch (e) { return klView.data ? toastErr(e) : pageError(e, showKirtanLib); }
+  let data; try { data = await api('GET', `/admin/kirtan-library?${p}`); } catch (e) { return $('#klList') ? toastErr(e) : pageError(e, showKirtanLib); } // the library is on screen: it stays
   if (seq !== klView.seq || current !== '_kirtanlib') return; // an older answer, or another page is open
   klView.data = data;
   renderKirtanLib(soft);
@@ -3009,7 +3073,7 @@ function renderTable(flashId) {
 const approveBtn = (r) => { const on = r.permission === 'approved'; return `<button class="sm${on ? ' on' : ''}" data-approve="${esc(r.id)}" role="switch" aria-checked="${on}" aria-label="Approved for the app: ${esc(r.title)}" title="${on ? 'Approved: shown in the app. Press to set it back to pending.' : 'Pending: not shown in the app. Press once the owner has the permission.'}">${on ? '&#10003; Approved' : 'Approve'}</button>`; };
 async function toggleApprove(id) {
   const row = view.rows.find((r) => r.id === id); if (!row) return;
-  const next = { ...row, permission: row.permission === 'approved' ? 'pending' : 'approved' };
+  const next = { ...row, permission: row.permission === 'approved' ? 'pending' : 'approved', _was: row };
   if (next.permission === 'approved' && !(await ask('Approve for the app?', `<p><b>${esc(row.title)}</b> (${esc(row.artist)}) will show in the app as a Listen link to <b>${esc(row.url)}</b>, credited to ${esc(row.credit)}.</p><p>Approve only once the owner has the permission, and note it in the permission note.</p>`, 'Approve'))) return;
   try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, next); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); renderTable(id); afterSave(next.permission === 'approved' ? 'Approved' : 'Set to pending'); }
   catch (e) { toastErr(e); }
@@ -3025,7 +3089,7 @@ function radioCounter(rows) {
 const reshowBtn = (r) => `<button class="sm" data-reshow="${esc(r.id)}" aria-label="Show ${esc(r.name)} in the app again" title="${esc(r.twentyFourSevenNote || 'Hidden: not a 24/7 station')}">Show</button>`;
 async function reshowStation(id) {
   const row = view.rows.find((r) => r.id === id); if (!row) return;
-  try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, { ...row, status: 'shown' }); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); if (current === 'radio') await loadStationCheck(); renderTable(id); afterSave('Shown in the app again'); }
+  try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, { ...row, status: 'shown', _was: row }); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); if (current === 'radio') await loadStationCheck(); renderTable(id); afterSave('Shown in the app again'); }
   catch (e) { toastErr(e); }
 }
 async function removeRow(id) {
@@ -3108,7 +3172,15 @@ function openForm(def, row) {
     if (Object.keys(errs).length) return;
     saving = true; $('#save').disabled = true;
     try {
-      const saved = await api(row ? 'PUT' : 'POST', `/admin/${current}${row ? '/' + encodeURIComponent(row.id) : ''}`, data);
+      const send = (was) => api(row ? 'PUT' : 'POST', `/admin/${current}${row ? '/' + encodeURIComponent(row.id) : ''}`, row ? { ...data, _was: was } : data);
+      let saved; try { saved = await send(row); } catch (e) {
+        if (!e.now) throw e; // somebody saved this item after it was opened here
+        const other = def.fields.filter((f) => String(e.now[f.key] ?? '') !== String(row[f.key] ?? ''));
+        if (!(await ask('Someone changed this item after you opened it', `<ul>${other.map((f) => `<li><b>${esc(f.label)}</b>: now <b>${esc(e.now[f.key] === '' ? 'empty' : e.now[f.key])}</b>, yours is <b>${esc(data[f.key] === '' ? 'empty' : data[f.key])}</b></li>`).join('')}</ul><p>Nothing is saved yet. Save yours in its place, or press Cancel: your words stay in the form.</p>`, 'Save mine', true))) {
+          $('#formErr').textContent = 'Not saved. To see the newer item, close this form and open the list again.'; return;
+        }
+        saved = await send(e.now);
+      }
       dlg.close();
       if (row) view.rows = view.rows.map((r) => r.id === saved.id ? saved : r); else view.rows.push(saved);
       renderTable(saved.id);
@@ -3124,7 +3196,7 @@ function openForm(def, row) {
   const first = form.elements[def.fields[0].key]; if (first) first.focus();
 }
 window.addEventListener('beforeunload', (e) => {
-  if (($('#dlg').open && $('#dlg').isDirty && $('#dlg').isDirty()) || settingsDirty) { e.preventDefault(); e.returnValue = ''; }
+  if (($('#dlg').open && $('#dlg').isDirty && $('#dlg').isDirty()) || unsaved()) { e.preventDefault(); e.returnValue = ''; }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
@@ -3199,7 +3271,7 @@ function renderSearch() {
   const at = (v) => { const [gi, ii] = v.split(':').map(Number); const g = d.groups[gi]; return { g, it: g && g.items[ii] }; };
   $$('#gsBody [data-gopen]').forEach((b) => b.onclick = () => { const { g, it } = at(b.dataset.gopen); if (it) openHit(g, it); });
   $$('#gsBody [data-gpv]').forEach((b) => b.onclick = () => { const { g, it } = at(b.dataset.gpv); if (it) openPreview(gsPreviewKind(g), gsPreviewRow(g, it)); });
-  $$('#gsBody [data-gtree]').forEach((b) => b.onclick = () => go(async () => { ST.q = ''; await showStructure(); await stFoundAct(b.dataset.gtree, b.dataset.id); }));
+  $$('#gsBody [data-gtree]').forEach((b) => b.onclick = () => go(async () => { ST.q = ''; lastPage = showStructure; await showStructure(); stFoundAct(b.dataset.gtree, b.dataset.id); })); // not waited for: the page is there, its question is open
   $$('#gsBody [data-gall]').forEach((b) => b.onclick = () => openAll(d.groups[Number(b.dataset.gall)], d.q));
   $$('#gsBody [data-pkey]').forEach((b) => b.onclick = () => {
     for (const g of d.groups) { const pk = gsPlayKind(g); const it = pk && g.items.find((x) => x.row && playKey(pk, x.row.id) === b.dataset.pkey); if (it) return playRow(pk, it.row); }
@@ -3211,6 +3283,7 @@ function openHit(g, it) {
   go(async () => {
     if (g.kind === 'tree') { await openInStructure(it.title); } else
     if (g.kind === 'list') {
+      lastPage = () => showList(g.id); // Undo and a change of language draw the list again, not this item's form
       await showList(g.id);
       const row = current === g.id && view.rows.find((r) => r.id === it.id);
       if (row) openForm(schema.collections[g.id], row); else if (current === g.id) toast('That item is not in the list any more.', true);
@@ -3220,7 +3293,7 @@ function openHit(g, it) {
       await showLibrary();
     } else if (g.kind === 'pothi') {
       pothiView.find = String(it.shabadId); pothiView.status = 'all'; pothiView.source = '';
-      await showPothi();
+      lastPage = showPothi; await showPothi();
       const row = current === '_pothi' && pothiView.data && pothiView.data.shabads.find((x) => x.shabadId === it.shabadId);
       if (row) pothiEdit(row);
     } else if (g.kind === 'feedback') {
@@ -3333,12 +3406,13 @@ async function showTvCodes() {
     const code = $('#tvCode').value.toUpperCase().replace(/[\s-]/g, '');
     if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return toast('A TV code is 6 letters and numbers (no O, 0, I or 1).', true);
     if (!(await ask('Delete these lists?', `<p>Everything kept for TV code <b>${esc(code)}</b> will be deleted. This cannot be undone.</p>`, 'Delete', true))) return;
-    try { const r = await api('DELETE', '/admin/tv-codes/' + code); toast(r.removed ? `Deleted ${r.removed} list${r.removed === 1 ? '' : 's'} for ${esc(code)}.` : `Nothing was kept for ${esc(code)}.`); showTvCodes(); } catch (e) { toastErr(e); }
+    try { const r = await api('DELETE', '/admin/tv-codes/' + code); toast(r.removed ? `Deleted ${r.removed} list${r.removed === 1 ? '' : 's'} for ${esc(code)}.` : `Nothing was kept for ${esc(code)}.`); if (current === '_tvcodes') showTvCodes(); } catch (e) { toastErr(e); }
   };
 }
 // Ask Sangat Saathi (backend/ask.js): the switch, the daily limits, usage counts (numbers only) and a Preview that runs
 // the same retrieval and answer as the app. The key is never sent here: only whether one is set.
 async function showAsk() {
+  const keep = redraw('_ask'); if (!keep) return;
   current = '_ask'; mark('_ask');
   let a, cfg; try { [a, cfg] = await Promise.all([api('GET', '/admin/ask'), api('GET', '/admin/config')]); } catch (e) { return pageError(e, showAsk); }
   const COUNT_LABEL = { asked: 'Questions asked', answered: 'Answered with sources', noSource: 'No source found', refused: 'Declined', failed: 'Could not answer (model error or timeout)',
@@ -3350,7 +3424,7 @@ async function showAsk() {
     ${a.keySet ? '' : '<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>No key is set. Put the Anthropic API key in <b>ASK_AI_KEY</b> in the server\'s environment (never in the app or in a file in the repo) and restart the server. Optionally set <b>ASK_AI_MODEL</b>. Until then the app does not show Ask Sangat Saathi, and Preview shows only what retrieval finds.</div></div>'}
     <div class="grid2">
       <div>
-        <div class="card section"><h2>Switch and daily limits</h2>
+        <div class="card section" data-typed><h2>Switch and daily limits</h2>
           <div class="switch-row"><div><b id="askOnL">${esc(flagLabel('feat_ask_ai'))}</b><span class="hint">Off by default. Also hidden while no key is set.</span></div>
             <label class="switch" style="margin:0"><input type="checkbox" role="switch" id="askOn" aria-labelledby="askOnL" ${cfg.feat_ask_ai === 'on' ? 'checked' : ''}><span></span></label></div>
           <label for="askPer">Questions per person per day</label><input id="askPer" inputmode="numeric" value="${esc(cfg.ask_ai_per_person)}" aria-describedby="askPerHint">
@@ -3375,7 +3449,7 @@ async function showAsk() {
     const per = $('#askPer').value.trim(), cap = $('#askCap').value.trim();
     try {
       await putSettings(cfg, { feat_ask_ai: $('#askOn').checked ? 'on' : 'off', ask_ai_per_person: per, ask_ai_daily_cap: cap });
-      await afterSave('Ask Sangat Saathi settings'); showAsk();
+      sentBoxes($('#askPer').closest('.card')); await afterSave('Ask Sangat Saathi settings'); showAsk();
     } catch (e) { $('#askErr').textContent = e.message; }
   };
   const out = $('#askOut');
@@ -3391,14 +3465,16 @@ async function showAsk() {
         ${r.noKey ? '<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>No key is set, so no answer was written. These are the sources it would use.</div></div>' : `<div class="card" style="padding:14px;white-space:pre-wrap" lang="${esc(r.language)}">${esc(r.answer)}</div><p class="hint">${esc(r.note)}</p>`}
         ${r.sources.length ? `<h3 style="margin-top:12px">Sources (${r.sources.length})</h3>${r.sources.map(sourceHtml).join('')}` : '<p class="hint">No source was found.</p>'}`;
     } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-    $('#askGo').disabled = false;
+    if ($('#askGo')) $('#askGo').disabled = false; // another page may be open by now
   };
+  keep();
   $('#askGo').onclick = run;
 }
 // ---------- Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama) ----------
 // Every saved day: the BaniDB text, the SGPC audio links (played here straight from SGPC, never through this server),
 // karaoke timings from the PC, and what went wrong. Refetch asks BaniDB again, and SGPC too for today's date only.
 async function showHukam() {
+  if (!redraw('_hukam')) return;
   current = '_hukam'; mark('_hukam');
   let d; try { d = await api('GET', '/admin/hukamnama'); } catch (e) { return pageError(e, showHukam); }
   const when = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
@@ -3443,7 +3519,9 @@ async function showHukam() {
 // News and alerts (backend/news.js): the two switches, Pause all, each source with its last read, the alert log with
 // Approve, Reject and Send now, the audit log (every step and its reason) and the latest headlines. The keys are never
 // sent here: only whether each is set.
+let nwEdit = ''; // the id of the own item in the form of Your own news, or empty
 async function showNews() {
+  const keep = redraw('_news'); if (!keep) return;
   current = '_news'; mark('_news');
   let v, cfg; try { [v, cfg] = await Promise.all([api('GET', '/admin/news'), api('GET', '/admin/config')]); } catch (e) { return pageError(e, showNews); }
   const when = (s) => (s ? new Date(s).toLocaleString() : '·');
@@ -3470,13 +3548,13 @@ async function showNews() {
     <div class="card section"><h2>Alert log</h2><p class="hint">The model picks; it needs an official source or 2 papers. A new alert waits ${v.limits.cancelMinutes} minutes (and the quiet hours) so you can Reject it. Approve sends one the guardrails held, or one with a single paper. Send now skips the waiting minutes, but never Pause all, the quiet hours, the daily limit or a duplicate. The alert is only the paper's name and headline.</p>
       ${v.alerts.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Found</th><th scope="col">Status</th><th scope="col">Kind</th><th scope="col">Headline</th><th scope="col">Why (model)</th><th scope="col">Actions</th></tr></thead><tbody>${v.alerts.map(alertRow).join('')}</tbody></table></div>` : '<p class="hint">No alerts yet.</p>'}</div>
     <div class="card section"><h2>Sikh filter</h2><p class="hint">With Sikh news only on, a headline shows if its title or snippet has a Sikh word, or it matches an allow word, or it comes from a Sikh source; a deny word always hides it. Punjab or a Punjab city alone never lets a story in. One word or phrase per line, up to ${v.sikh.maxTerms} each, 2 to 40 characters.</p>
-      <form id="nwSkForm" class="grid" style="gap:8px">
+      <form id="nwSkForm" data-typed class="grid" style="gap:8px">
         <label for="nwAllow">Allow words</label><textarea id="nwAllow" rows="3" maxlength="4000">${esc(v.sikh.allow.join('\n'))}</textarea>
         <label for="nwDeny">Deny words</label><textarea id="nwDeny" rows="3" maxlength="4000">${esc(v.sikh.deny.join('\n'))}</textarea>
         <div><button type="submit" class="primary">Save the lists</button></div>
       </form></div>
     <div class="card section"><h2>Add your own source</h2><p class="hint">Only a public RSS or Atom feed on the site's own address. Check the site's robots.txt and terms first, and write the licence or terms note: it is shown in the Sources table. Only the headline, a short snippet, the date and the link are kept. At most ${v.sikh.maxCustom}.</p>
-      <form id="nwSrcForm" class="grid" style="gap:8px">
+      <form id="nwSrcForm" data-typed class="grid" style="gap:8px">
         <label for="nwSrcName">Name of the paper or site</label><input id="nwSrcName" maxlength="60" required>
         <label for="nwSrcLang">Language</label><input id="nwSrcLang" maxlength="40" placeholder="English, Punjabi or Hindi">
         <label for="nwSrcSite">Site address (https://)</label><input id="nwSrcSite" type="url" maxlength="300" required placeholder="https://">
@@ -3493,7 +3571,7 @@ async function showNews() {
     <div class="card section"><h2>Audit log</h2>${v.audit.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Step</th><th scope="col">By</th><th scope="col">Headline</th><th scope="col">Reason</th></tr></thead><tbody>
       ${v.audit.map((e) => `<tr><td>${esc(when(e.at))}</td><td>${esc(e.action)}</td><td>${esc(e.by)}</td><td>${esc(e.title)}</td><td class="hint">${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing yet.</p>'}</div>
     <div class="card section"><h2>Your own news</h2><p class="hint">Your own items show in the app's News list under the name Sangat Saathi, with the text you write here (a tap shows it in the app). The link is optional.</p>
-      <form id="nwOwnForm" class="grid" style="gap:8px">
+      <form id="nwOwnForm" data-typed class="grid" style="gap:8px">
         <input type="hidden" id="nwOwnId">
         <label for="nwOwnTitle">Headline</label><input id="nwOwnTitle" maxlength="300" required>
         <label for="nwOwnText">The news, in a few lines</label><textarea id="nwOwnText" rows="4" maxlength="4000" required></textarea>
@@ -3505,13 +3583,13 @@ async function showNews() {
         <td style="white-space:nowrap"><button type="button" class="sm" data-own-edit="${esc(o.id)}">Edit</button> <button type="button" class="sm" data-hide="${esc(o.id)}" data-hidden="${o.hidden ? 1 : 0}">${o.hidden ? 'Show' : 'Hide'}</button> <button type="button" class="sm danger" data-own-del="${esc(o.id)}">Delete</button> ${historyBtn('news', o.title, o.id)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">None yet.</p>'}</div>
     <div class="card section"><h2>Latest headlines</h2><p class="hint">Hide takes a headline out of the app at once; Show puts it back.</p>${v.headlines.length ? `<ul>${v.headlines.map((h) => `<li>${h.hidden ? '<s>' : ''}${link(h.link, h.title)}${h.hidden ? '</s> <b>hidden</b>' : ''} <span class="hint">${esc(h.sourceName)} · ${esc(when(h.published))} · ${esc(h.topic)}</span> <button type="button" class="sm" data-hide="${esc(h.id)}" data-hidden="${h.hidden ? 1 : 0}" aria-label="${h.hidden ? 'Show' : 'Hide'}: ${esc(h.title)}">${h.hidden ? 'Show' : 'Hide'}</button></li>`).join('')}</ul>` : '<p class="hint">No headlines yet. Switch News on, then Read the feeds now.</p>'}</div>
     <div class="card section"><h2>Photo Gallery</h2><p class="hint">Shown in the app under News. Only you (the dashboard sign-in) can add photos. Add only photos you took, or that you have written permission to use, and say so in the credit: a photo cannot be added without it. JPEG, PNG or WebP, up to ${Math.round(v.galleryLimits.maxBytes / 1e6)} MB. Never use photos from the papers' stories.${v.on ? '' : ' The photos show here and in the app once News is switched on.'}</p>
-      <form id="nwPhForm" class="grid" style="gap:8px">
+      <form id="nwPhForm" data-typed class="grid" style="gap:8px">
         <label for="nwPhFile">Photo</label><input type="file" id="nwPhFile" accept="image/jpeg,image/png,image/webp" required>
         <label for="nwPhCaption">Caption (optional)</label><input id="nwPhCaption" maxlength="300">
         <label for="nwPhCredit">Credit or permission note (required)</label><input id="nwPhCredit" maxlength="400" required placeholder="For example: Photo by the owner, 2026; or: Used with written permission of ...">
         <div><button type="submit" class="primary">Add photo</button></div>
       </form>
-      ${v.gallery.length ? `<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">${v.gallery.map((p) => `<figure style="margin:0;width:180px"><img src="${esc(p.src)}" alt="${esc(p.caption || 'Gallery photo')}" style="width:180px;height:120px;object-fit:cover;border-radius:var(--r-card);background:#eee"><figcaption class="hint">${esc(p.caption)}<br>Credit: ${esc(p.credit)}<br>${esc(when(p.added))}</figcaption>
+      ${v.gallery.length ? `<div data-typed style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">${v.gallery.map((p) => `<figure style="margin:0;width:180px"><img src="${esc(p.src)}" alt="${esc(p.caption || 'Gallery photo')}" style="width:180px;height:120px;object-fit:cover;border-radius:var(--r-card);background:#eee"><figcaption class="hint">${esc(p.caption)}<br>Credit: ${esc(p.credit)}<br>${esc(when(p.added))}</figcaption>
         <label class="hint" for="nwPhC-${esc(p.id)}">Credit</label><input id="nwPhC-${esc(p.id)}" data-ph-credit="${esc(p.id)}" value="${esc(p.credit)}" maxlength="400"> <button type="button" class="sm" data-ph-edit="${esc(p.id)}">Save credit</button> <button type="button" class="sm danger" data-ph-del="${esc(p.id)}">Delete</button></figure>`).join('')}</div>` : '<p class="hint">The gallery is empty.</p>'}</div>`;
   $$('#main .card table').forEach((t, i) => tableSearch(t, `news-${i}`, 'Search this table'));
   const setFlag = async (k, on) => {
@@ -3524,12 +3602,12 @@ async function showNews() {
   $('#nwSkForm').onsubmit = async (e) => {
     e.preventDefault();
     const words = (id) => $(id).value.split('\n').map((x) => x.trim()).filter(Boolean);
-    try { await api('PUT', '/admin/news/sikh', { allow: words('#nwAllow'), deny: words('#nwDeny') }); toast('Saved'); } catch (err) { toastErr(err); }
+    try { await api('PUT', '/admin/news/sikh', { allow: words('#nwAllow'), deny: words('#nwDeny') }); sentBoxes(e.target); toast('Saved'); } catch (err) { toastErr(err); }
     showNews();
   };
   $('#nwSrcForm').onsubmit = async (e) => {
     e.preventDefault();
-    try { await api('POST', '/admin/news/sources', { name: $('#nwSrcName').value, lang: $('#nwSrcLang').value, site: $('#nwSrcSite').value, feed: $('#nwSrcFeed').value, terms: $('#nwSrcTerms').value, robotsChecked: $('#nwSrcRobots').checked }); toast('Source added; it is read at the next poll'); } catch (err) { toastErr(err); }
+    try { await api('POST', '/admin/news/sources', { name: $('#nwSrcName').value, lang: $('#nwSrcLang').value, site: $('#nwSrcSite').value, feed: $('#nwSrcFeed').value, terms: $('#nwSrcTerms').value, robotsChecked: $('#nwSrcRobots').checked }); sentBoxes(e.target); toast('Source added; it is read at the next poll'); } catch (err) { toastErr(err); }
     showNews();
   };
   $$('#main [data-src-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Remove this source?', '<p>Its headlines are taken out of the app.</p>', 'Remove', true))) return; try { await api('DELETE', `/admin/news/sources/${encodeURIComponent(b.dataset.srcDel)}`); toast('Removed'); } catch (err) { toastErr(err); } showNews(); }; });
@@ -3538,13 +3616,16 @@ async function showNews() {
   $('#nwRefresh').onclick = showNews; wireHistory();
   // Your own news, hiding headlines and the Photo Gallery (owner request v4, part 3d and 3e).
   $$('#main [data-hide]').forEach((b) => { b.onclick = async () => { try { await api('PUT', `/admin/news/hide/${encodeURIComponent(b.dataset.hide)}`, { hidden: b.dataset.hidden !== '1' }); toast(b.dataset.hidden === '1' ? 'Shown in the app' : 'Hidden from the app'); } catch (e) { toastErr(e); } showNews(); }; });
-  const ownReset = () => { $('#nwOwnId').value = ''; $('#nwOwnForm').reset(); $('#nwOwnSave').textContent = 'Add to News'; $('#nwOwnCancel').hidden = true; };
+  const ownReset = () => { nwEdit = ''; $('#nwOwnId').value = ''; for (const k of ['Title', 'Text', 'Link']) $('#nwOwn' + k).value = ''; $('#nwOwnTopic').selectedIndex = 0; sentBoxes($('#nwOwnForm')); $('#nwOwnSave').textContent = 'Add to News'; $('#nwOwnCancel').hidden = true; };
+  const ownFill = (o) => { nwEdit = o.id; $('#nwOwnId').value = o.id; $('#nwOwnTitle').value = o.title; $('#nwOwnText').value = o.text; $('#nwOwnLink').value = o.link; $('#nwOwnTopic').value = o.topic; sentBoxes($('#nwOwnForm')); $('#nwOwnSave').textContent = 'Save changes'; $('#nwOwnCancel').hidden = false; };
+  const edited = v.own.find((x) => x.id === nwEdit); if (edited) ownFill(edited); else nwEdit = ''; // still the item being edited, after another button
+  keep();
   $('#nwOwnCancel').onclick = ownReset;
-  $$('#main [data-own-edit]').forEach((b) => { b.onclick = () => { const o = v.own.find((x) => x.id === b.dataset.ownEdit); if (!o) return; $('#nwOwnId').value = o.id; $('#nwOwnTitle').value = o.title; $('#nwOwnText').value = o.text; $('#nwOwnLink').value = o.link; $('#nwOwnTopic').value = o.topic; $('#nwOwnSave').textContent = 'Save changes'; $('#nwOwnCancel').hidden = false; $('#nwOwnTitle').focus(); }; });
+  $$('#main [data-own-edit]').forEach((b) => { b.onclick = () => { const o = v.own.find((x) => x.id === b.dataset.ownEdit); if (!o) return; ownFill(o); $('#nwOwnTitle').focus(); }; });
   $('#nwOwnForm').onsubmit = async (e) => {
     e.preventDefault();
     const id = $('#nwOwnId').value, data = { title: $('#nwOwnTitle').value, text: $('#nwOwnText').value, link: $('#nwOwnLink').value, topic: $('#nwOwnTopic').value };
-    try { await api(id ? 'PUT' : 'POST', id ? `/admin/news/own/${encodeURIComponent(id)}` : '/admin/news/own', data); toast(id ? 'Saved' : 'Added to News'); showNews(); } catch (err) { toastErr(err); }
+    try { await api(id ? 'PUT' : 'POST', id ? `/admin/news/own/${encodeURIComponent(id)}` : '/admin/news/own', data); ownReset(); toast(id ? 'Saved' : 'Added to News'); showNews(); } catch (err) { toastErr(err); }
   };
   $$('#main [data-own-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Delete this item?', '<p>It is taken out of the app at once.</p>', 'Delete', true))) return; try { await api('DELETE', `/admin/news/own/${encodeURIComponent(b.dataset.ownDel)}`); toast('Deleted'); } catch (e) { toastErr(e); } showNews(); }; });
   $('#nwPhForm').onsubmit = async (e) => {
@@ -3554,11 +3635,11 @@ async function showNews() {
     if (!credit) { $('#nwPhCredit').focus(); return toast('Write the credit or permission note first'); }
     if (file.size > v.galleryLimits.maxBytes) return toast(`The photo must be at most ${Math.round(v.galleryLimits.maxBytes / 1e6)} MB`);
     const image = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
-    try { await api('POST', '/admin/news/gallery', { image, caption: $('#nwPhCaption').value, credit }); toast('Photo added'); showNews(); } catch (err) { toastErr(err); }
+    try { await api('POST', '/admin/news/gallery', { image, caption: $('#nwPhCaption').value, credit }); sentBoxes(e.target); toast('Photo added'); showNews(); } catch (err) { toastErr(err); }
   };
-  $$('#main [data-ph-edit]').forEach((b) => { b.onclick = async () => { const id = b.dataset.phEdit, credit = $(`#main [data-ph-credit="${id}"]`).value; try { await api('PUT', `/admin/news/gallery/${encodeURIComponent(id)}`, { credit }); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
+  $$('#main [data-ph-edit]').forEach((b) => { b.onclick = async () => { const id = b.dataset.phEdit, credit = $(`#main [data-ph-credit="${id}"]`).value; try { await api('PUT', `/admin/news/gallery/${encodeURIComponent(id)}`, { credit }); sentBoxes(b.closest('figure')); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
   $$('#main [data-ph-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Delete this photo?', `<p>It is taken out of the app at once.</p>${foreverBox('for example when you may not use it any more')}`, 'Delete', true))) return; try { await api('DELETE', `/admin/news/gallery/${encodeURIComponent(b.dataset.phDel)}${foreverQuery()}`); toast('Deleted'); } catch (e) { toastErr(e); } showNews(); }; });
-  $('#nwFetch').onclick = async () => { $('#nwFetch').disabled = true; try { await api('POST', '/admin/news/fetch'); toast('Feeds read'); } catch (e) { toastErr(e); } showNews(); };
+  $('#nwFetch').onclick = async () => { $('#nwFetch').disabled = true; try { await api('POST', '/admin/news/fetch'); toast('Feeds read'); } catch (e) { toastErr(e); } await showNews(); if ($('#nwFetch')) $('#nwFetch').disabled = !v.on; };
   $$('#main [data-act]').forEach((b) => {
     b.onclick = async () => {
       const act = b.dataset.act;
@@ -3573,6 +3654,7 @@ async function showNews() {
 const obLangs = [['pa', 'Punjabi'], ['hi', 'Hindi'], ['en', 'English']];
 let obLang = 'pa';
 async function showOnboarding() {
+  const keep = redraw('_onboarding'); if (!keep) return;
   current = '_onboarding'; mark('_onboarding');
   let d; try { d = await api('GET', '/admin/onboarding'); } catch (e) { return pageError(e, showOnboarding); }
   const groups = [...new Set(d.keys.map((k) => k.group))];
@@ -3583,13 +3665,14 @@ async function showOnboarding() {
       <div class="acts"><select id="obLang" aria-label="Language">${obLangs.map(([id, n]) => `<option value="${id}" ${id === obLang ? 'selected' : ''}>${n}</option>`).join('')}</select>
       ${historyBtn('onboarding', 'Welcome texts')}<button type="button" class="primary" id="obSave">Save ${obLangs.find(([id]) => id === obLang)[1]}</button></div></div>
     ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The welcome tour is hidden in the app because <b>${esc(flagLabel('feat_onboarding'))}</b> is off. You can still edit the words. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
-    ${groups.map((g) => `<div class="card section"><h2>${esc(g)}</h2>${d.keys.filter((k) => k.group === g).map(row).join('')}</div>`).join('')}`;
+    ${groups.map((g) => `<div class="card section" data-typed><h2>${esc(g)}</h2>${d.keys.filter((k) => k.group === g).map(row).join('')}</div>`).join('')}`;
   wireHistory();
-  $('#obLang').onchange = (e) => { obLang = e.target.value; showOnboarding(); };
-  const gs = $('#goSettings'); if (gs) gs.onclick = () => go(showSettings);
+  $('#obLang').onchange = async (e) => { if (!(await leave())) { e.target.value = obLang; return; } obLang = e.target.value; openPage(showOnboarding); };
+  keep();
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#obSave').onclick = async () => {
     const texts = {}; $$('#main input[data-key]').forEach((i) => { texts[i.dataset.key] = i.value; });
-    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
+    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); $$('#main [data-typed]').forEach(sentBoxes); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
   };
 }
 // Gurmukhi sounds (backend/gurmukhisound.js): the owner's own recordings of letters, vowel signs, barakhadi boxes and words.
@@ -3598,6 +3681,8 @@ const gsView = { kind: '', status: '', q: '', shown: 60, open: '' };
 const gsKinds = [['letter', 'Letters'], ['vowel', 'Vowel signs'], ['cell', 'Barakhadi boxes'], ['word', 'Words'], ['gurbani', 'Gurbani (a respected reader only)']];
 const gsStatus = { none: 'No recording', pending: 'Waiting for Approve', approved: 'Approved' };
 async function showGSound() {
+  const keep = redraw('_gsound'); if (!keep) return;
+  const openForms = opening ? [] : $$('#main .gs-form').filter((f) => !f.hidden).map((f) => f.closest('.fb-item').dataset.key); // upload forms open now, with their words
   current = '_gsound'; mark('_gsound');
   let d; try { d = await api('GET', '/admin/gurmukhi-sound'); } catch (e) { return pageError(e, showGSound); }
   const c = d.counts, q = gsView.q.trim().toLowerCase();
@@ -3611,7 +3696,7 @@ async function showGSound() {
         <button type="button" data-up>${x.status === 'none' ? 'Upload recording' : 'Replace'}</button>
         ${x.status !== 'none' ? `<button type="button" data-play>Play</button><button type="button" data-ok class="${x.status === 'approved' ? '' : 'primary'}">${x.status === 'approved' ? 'Take back to pending' : 'Approve'}</button><button type="button" class="danger" data-del style="margin-left:auto">Remove</button>` : ''}
       </div>
-      <div class="gs-form" hidden></div></div>`;
+      <div class="gs-form" data-typed hidden></div></div>`;
   const sel = (id, name, list, value, all) => `<select id="${id}" aria-label="${esc(name)}" style="width:auto"><option value="">${esc(all)}</option>${list.map(([k, l]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>Gurmukhi sounds</h1><div class="sub"><b>${c.approved}</b> approved · ${c.pending} waiting · ${c.none} still to record, of ${c.total}. Recordings of your own voice, or ones you may use; a short clip of a second or two, up to ${Math.round(d.limits.maxBytes / 1000)} KB (mp3, m4a, ogg, wav or webm). Nothing is taken from other sites.</div></div>
       <div class="tools">${sel('gsKind', 'Kind', gsKinds, gsView.kind, 'All kinds')}${sel('gsStatus', 'Status', Object.entries(gsStatus), gsView.status, 'Any status')}<button type="button" id="gsCsv">Download list still to record (CSV)</button></div></div>
@@ -3639,19 +3724,19 @@ async function showGSound() {
     const key = el.dataset.key, item = d.items.find((x) => x.key === key), form = $('.gs-form', el);
     const act = (sel, fn) => { const b = $(sel, el); if (b) b.onclick = fn; };
     act('[data-up]', () => {
-      form.hidden = !form.hidden; if (form.hidden) return;
+      form.hidden = !form.hidden; if (form.hidden) { form.innerHTML = ''; return; }
       form.innerHTML = `<div class="field"><label for="gsS_${esc(key)}">Who is speaking</label><input id="gsS_${esc(key)}" maxlength="80" value="${esc(item.speaker || '')}" placeholder="owner, or a name"></div>
         <div class="field"><label for="gsL_${esc(key)}">Licence note (who recorded it, and that you may use it)</label><input id="gsL_${esc(key)}" maxlength="300" value="${esc(item.licence || '')}" placeholder="Recorded by me, my own voice"></div>
         <div class="field"><label for="gsF_${esc(key)}">Audio file</label><input id="gsF_${esc(key)}" type="file" accept="audio/*"></div>
         <div class="fb-acts"><button type="button" class="primary" data-save>Save as pending</button><button type="button" data-cancel>Cancel</button></div>`;
-      $('[data-cancel]', form).onclick = () => { form.hidden = true; };
+      $('[data-cancel]', form).onclick = () => { form.hidden = true; form.innerHTML = ''; };
       $('[data-save]', form).onclick = async () => {
         const file = $('input[type=file]', form).files[0];
         if (!file) return toast('Choose an audio file first.', true);
         if (file.size > d.limits.maxBytes) return toast(`That file is ${Math.round(file.size / 1000)} KB. Keep a clip under ${Math.round(d.limits.maxBytes / 1000)} KB.`, true);
         try {
           const buf = new Uint8Array(await file.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
-          await api('PUT', '/admin/gurmukhi-sound/' + key, { audio: btoa(bin), speaker: $('#gsS_' + key).value, licence: $('#gsL_' + key).value });
+          await api('PUT', '/admin/gurmukhi-sound/' + key, { audio: btoa(bin), speaker: $('#gsS_' + key).value, licence: $('#gsL_' + key).value }); form.hidden = true; form.innerHTML = '';
           toast('Saved. It waits as pending until you press Approve.'); showGSound();
         } catch (e) { toastErr(e); }
       };
@@ -3669,13 +3754,14 @@ async function showGSound() {
       try { await api('DELETE', '/admin/gurmukhi-sound/' + key); toast('Removed.'); showGSound(); } catch (e) { toastErr(e); }
     });
   });
-  gsRecorders();
+  openForms.forEach((key) => { const b = $(`#main .fb-item[data-key="${CSS.escape(key)}"] [data-up]`); if (b) b.click(); });
+  keep(); gsRecorders(keep);
 }
 // Recorders (feat_gurmukhi_record): the people the owner lets record in the app or on the website. A code is shown only
 // once, when it is made; only a hash of it is kept on the server.
-async function gsRecorders() {
+async function gsRecorders(keep) {
   const host = document.createElement('div');
-  host.className = 'card section'; host.style.marginTop = '20px'; host.id = 'gsRec';
+  host.className = 'card section'; host.style.marginTop = '20px'; host.id = 'gsRec'; host.dataset.typed = '';
   $('#main').appendChild(host);
   let d; try { d = await api('GET', '/admin/gurmukhi-sound/recorders'); } catch (e) { host.innerHTML = `<h2>Recorders</h2><p class="hint">${esc(e.message || 'Could not load the recorders.')}</p>`; return; }
   const when = (ts) => (ts ? new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'not yet');
@@ -3689,7 +3775,8 @@ async function gsRecorders() {
     <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="gsRPub"> May publish (recordings go straight into the course)</label>
     <div class="fb-acts"><button type="button" class="primary" id="gsRMake">Make a recorder code</button></div>
     `;
-  const reload = () => { host.remove(); gsRecorders(); };
+  if (keep) keep(host);
+  const reload = () => { if (current !== '_gsound') return; const typed = typedIn($('#main')); host.remove(); gsRecorders(typed); };
   $('#gsRMake', host).onclick = async () => {
     try {
       const r = await api('POST', '/admin/gurmukhi-sound/recorders', { name: $('#gsRName', host).value, canPublish: $('#gsRPub', host).checked });
@@ -3721,6 +3808,7 @@ async function gsRecorders() {
 const hsView = { open: '' };
 let hsClip = null;
 async function showHShabads() {
+  const keep = redraw('_hshabads'); if (!keep) return;
   current = '_hshabads'; mark('_hshabads');
   if (hsClip) { hsClip.pause(); hsClip = null; }
   let d; try { d = await api('GET', '/admin/harmonium-shabads'); } catch (e) { return pageError(e, showHShabads); }
@@ -3731,7 +3819,7 @@ async function showHShabads() {
       <div class="fb-meta">${esc([l.raag ? 'Raag ' + l.raag.en : '', l.ragi ? 'Sung by ' + l.ragi : '', (l.sungBy || 1) + ' recording' + ((l.sungBy || 1) === 1 ? '' : 's') + ' in the Library', 'Sa ' + l.sa.name + (l.sa.sure < 0.3 ? ' (not sure)' : ''), l.bpm + ' beats a minute', 'track ' + l.track].filter(Boolean).join(' · '))}</div>
       <div class="fb-acts"><button type="button" data-open>${hsView.open === l.id ? 'Close' : 'Open the notes'}</button>
         ${l.status === 'withdrawn' ? '<button type="button" data-restore>Restore</button>' : '<button type="button" data-withdraw class="danger" style="margin-left:auto">Withdraw</button>'}</div>
-      ${hsView.open === l.id ? `<div class="hs-form">
+      ${hsView.open === l.id ? `<div class="hs-form" data-typed>
         <p class="hint">Listen to each line in the recording (Play line) and correct the notes where needed. Notation: S R G M P D N, komal r g d n, tivra M#, ' after a note for high and , for low, :2 for two beats, - to hold, _ for a rest. A correction marks the shabad "to be checked" again.</p>
         <div class="field"><label for="hsSa_${esc(l.id)}">The ragi's Sa</label><select id="hsSa_${esc(l.id)}" data-sa style="width:auto">${SA.map((n, i) => `<option value="${i - 5}" ${i - 5 === l.sa.shift ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="field"><label for="hsBpm_${esc(l.id)}">Beats a minute</label><input id="hsBpm_${esc(l.id)}" data-bpm type="number" min="30" max="200" step="1" value="${esc(l.bpm)}" style="width:8em"></div>
@@ -3751,11 +3839,12 @@ async function showHShabads() {
     ${gone.length ? `<div class="card section" style="margin-top:20px"><h2>Withdrawn</h2>${gone.map(card).join('')}</div>` : ''}
     <div class="card section" style="margin-top:20px"><h2>How the notes are made</h2><p class="hint">The PC measures the ragi's voice in each recording (the tune guide). The server takes out the recording's tuning, finds the Sa the lines rest on, turns each moment of singing into the nearest note, folds slides and quick ornaments into the notes around them, and keeps the most typical singing of each line. A teacher should listen and check every shabad before learners rely on it. "Work them out again" redoes only the shabads no one has corrected, checked or withdrawn.</p></div>`;
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  keep();
   $('#hsMake').onclick = async () => { try { await api('POST', '/admin/harmonium-shabads/make', {}); toast('Worked out again. Checked and corrected shabads were kept.'); showHShabads(); } catch (e) { toastErr(e); } };
   $$('#main .fb-item').forEach((el) => {
     const id = el.dataset.id, l = d.lessons.find((x) => x.id === id);
     const act = (sel, fn) => { const b = $(sel, el); if (b) b.onclick = fn; };
-    act('[data-open]', () => { hsView.open = hsView.open === id ? '' : id; showHShabads(); });
+    act('[data-open]', async () => { if (!(await leave())) return; hsView.open = hsView.open === id ? '' : id; openPage(showHShabads); });
     act('[data-withdraw]', async () => {
       if (!(await ask('Withdraw this shabad?', 'It leaves Learn Harmonium, and the next shabad takes its place. You can restore it.', 'Withdraw', true))) return;
       try { await api('POST', `/admin/harmonium-shabads/${id}/withdraw`, {}); toast('Withdrawn.'); showHShabads(); } catch (e) { toastErr(e); }
@@ -3773,9 +3862,9 @@ async function showHShabads() {
     });
     act('[data-save]', async () => {
       const lines = $$('textarea[data-line]', el).map((x) => ({ line_id: Number(x.dataset.line), notation: x.value }));
-      try { await api('PUT', `/admin/harmonium-shabads/${id}`, { lines, shift: Number($('[data-sa]', el).value), bpm: Number($('[data-bpm]', el).value) }); toast('Saved. It is marked "to be checked" again.'); showHShabads(); } catch (e) { toastErr(e); }
+      try { await api('PUT', `/admin/harmonium-shabads/${id}`, { lines, shift: Number($('[data-sa]', el).value), bpm: Number($('[data-bpm]', el).value) }); $$('[data-line],[data-sa],[data-bpm]', el).forEach((x) => sentBoxes(x.parentNode)); toast('Saved. It is marked "to be checked" again.'); showHShabads(); } catch (e) { toastErr(e); }
     });
-    act('[data-check]', async () => { try { await api('POST', `/admin/harmonium-shabads/${id}/check`, { by: $('[data-by]', el).value }); toast('Marked as checked. The app shows the teacher\'s name after a refresh.'); showHShabads(); } catch (e) { toastErr(e); } });
+    act('[data-check]', async () => { if ($$('[data-line],[data-sa],[data-bpm]', el).some(notSent)) return toast('Save the corrections first, then mark the shabad as checked.', true); try { await api('POST', `/admin/harmonium-shabads/${id}/check`, { by: $('[data-by]', el).value }); sentBoxes($('[data-by]', el).parentNode); toast('Marked as checked. The app shows the teacher\'s name after a refresh.'); showHShabads(); } catch (e) { toastErr(e); } });
     act('[data-uncheck]', async () => { try { await api('POST', `/admin/harmonium-shabads/${id}/uncheck`, {}); toast('Marked as not checked.'); showHShabads(); } catch (e) { toastErr(e); } });
   });
 }
@@ -3784,6 +3873,7 @@ async function showHShabads() {
 const fbView = { category: '', status: '' };
 const fbQuery = () => { const q = new URLSearchParams(Object.entries(fbView).filter(([, v]) => v)).toString(); return q ? '?' + q : ''; };
 async function showFeedback() {
+  if (!redraw('_feedback')) return;
   current = '_feedback'; mark('_feedback');
   let d; try { d = await api('GET', '/admin/feedback' + fbQuery()); } catch (e) { return pageError(e, showFeedback); }
   const label = (list, id) => (list.find((x) => x.id === id) || { label: id }).label;
@@ -3847,6 +3937,7 @@ const kiView = { status: 'pending', type: '', q: '' };
 const kiQuery = () => new URLSearchParams(Object.entries(kiView).filter(([, v]) => v)).toString();
 const KI_STATUSES = [['pending', 'Waiting for approval'], ['reported', 'Reported'], ['approved', 'Public'], ['expired', 'Ended'], ['rejected', 'Rejected'], ['all', 'All']];
 async function showKirat() {
+  if (!redraw('_kirat')) return;
   current = '_kirat'; mark('_kirat');
   let d; try { d = await api('GET', '/admin/kirat?' + kiQuery()); } catch (e) { return pageError(e, showKirat); }
   let saved = []; try { saved = (await api('GET', '/admin/kirat/saved')).items; } catch { saved = []; }
@@ -3969,9 +4060,11 @@ function kiEdit(d, x, done) {
   $('#ki-category').onchange = () => arrange('keep');
   arrange(true);
   kiLoadPhotos(form);
-  form.onsubmit = (e) => e.preventDefault(); form.oninput = form.onchange = null; dlg.isDirty = null;
-  dlg.oncancel = () => {}; dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
-  $('#cancel').onclick = () => dlg.close();
+  form.onsubmit = (e) => e.preventDefault(); form.oninput = form.onchange = null;
+  const initial = snapshot(form); dlg.isDirty = () => snapshot(form) !== initial;
+  const tryClose = async () => { if (!dlg.isDirty() || await ask('Discard changes?', '<p>You have unsaved changes in this item.</p>', 'Discard', true)) dlg.close(); };
+  dlg.oncancel = (e) => { e.preventDefault(); tryClose(); }; dlg.onclick = (e) => { if (e.target === dlg) tryClose(); };
+  $('#cancel').onclick = tryClose;
   $('#save').onclick = async () => {
     const data = Object.fromEntries(new FormData(form)); $('#formErr').textContent = ''; $$('.ferr', form).forEach((el) => { el.textContent = ''; });
     if (!$('#ki-anonymous').disabled) data.anonymous = $('#ki-anonymous').checked; else delete data.anonymous;
@@ -3981,7 +4074,14 @@ function kiEdit(d, x, done) {
     if ($('#ki-videoUrl').disabled) data.videoUrl = '';
     data.photos = $('#ki-videoUrl').disabled ? [] : $$('.ki-keep', form).filter((c) => c.checked).map((c) => c.value);
     $('#save').disabled = true;
-    try { await api('PUT', '/admin/kirat/' + encodeURIComponent(x.id), data); dlg.close(); toast('Saved'); await done(); }
+    const send = (seen) => api('PUT', '/admin/kirat/' + encodeURIComponent(x.id), { ...data, _seen: seen });
+    try {
+      try { await send(x.updatedAt); } catch (e) {
+        if (!e.now) throw e; // somebody changed this post after it was opened here
+        if (!(await ask('Someone changed this post after you opened it', `<p>Its title is now <b>${esc(e.now.title)}</b>. Nothing is saved yet. Save yours in its place, or press Cancel: your words stay in the form.</p>`, 'Save mine', true))) { $('#formErr').textContent = 'Not saved. To see the newer post, close this window and open the page again.'; return; }
+        await send(e.now.updatedAt);
+      }
+      dlg.close(); toast('Saved'); await done(); }
     catch (e) { const err = e.field && $('#ki-' + e.field + '-err'); if (err) err.textContent = e.message; else $('#formErr').textContent = e.message; }
     finally { const b = $('#save'); if (b) b.disabled = false; }
   };
@@ -4128,7 +4228,7 @@ async function importFile(file) {
   try {
     const r = await api('POST', '/admin/import', data);
     await afterSave(`Imported ${Object.values(r.counts).reduce((a, b) => a + b, 0)} items`);
-    if (current === '_settings') showSettings(); else if (current === '_library') showLibrary(); else showList(current);
+    openPage(lastPage); // the page on screen, with what was imported
   } catch (e) { toast('Import failed, nothing was changed: ' + esc(e.message), true); }
 }
 
@@ -4136,6 +4236,7 @@ async function importFile(file) {
 // Every new history and learning item that waits for the owner: counts per section, Approve, Hide and Approve all.
 // Only approved items of a section whose switch is on reach the public (backend/review.js).
 async function showReviewQueue() {
+  if (!redraw('_reviewq')) return;
   current = '_reviewq'; mark('_reviewq');
   let q; try { q = await api('GET', '/admin/review-queue'); } catch (e) { return pageError(e, showReviewQueue); }
   // Every word through aw(), so the page is there in Punjabi too (backend/adminwords.js, drafts).
@@ -4196,7 +4297,7 @@ async function showTitles() {
   const load = async () => api('GET', '/admin/titles?kind=' + encodeURIComponent(q.kind) + '&q=' + encodeURIComponent(q.q));
   let d; try { d = await load(); } catch (e) { return pageError(e, showTitles); }
   $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub">${d.total} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here.</div></div></div>
-    <div class="card section"><h2>Add or change a title</h2>
+    <div class="card section" data-typed><h2>Add or change a title</h2>
       <label for="tiKind">Kind</label><select id="tiKind">${d.kinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select>
       <label for="tiId">Id: for a track its id; for an album its exact name as the app shows it; for a ragi the name in small letters with dashes (bhai-harjinder-singh-sri-nagar-wale), as in the address of the ragi's page</label><input id="tiId" maxlength="160">
       <label for="tiEn">English</label><input id="tiEn" maxlength="160">
@@ -4208,15 +4309,16 @@ async function showTitles() {
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Kind and id</th><th scope="col">English</th><th scope="col">Punjabi</th><th scope="col">Hindi</th><th scope="col"></th></tr></thead><tbody id="tiBody"></tbody></table></div></div>`;
   const draw = () => { $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint">No titles typed yet.</td></tr>'; };
   draw();
-  $('#tiBody').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = d.rows[+b.dataset.i]; const k = r.key.split(':'); $('#tiKind').value = k[0]; $('#tiId').value = k.slice(1).join(':'); $('#tiEn').value = r.en || ''; $('#tiPa').value = r.pa || ''; $('#tiHi').value = r.hi || ''; $('#tiId').focus(); };
-  $('#tiFind').oninput = async (e) => { q.q = e.target.value; try { d = await load(); draw(); } catch (x) { toastErr(x); } };
+  $('#tiBody').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = d.rows[+b.dataset.i]; const k = r.key.split(':'); $('#tiKind').value = k[0]; $('#tiId').value = k.slice(1).join(':'); $('#tiEn').value = r.en || ''; $('#tiPa').value = r.pa || ''; $('#tiHi').value = r.hi || ''; sentBoxes($('#tiId').parentNode); $('#tiId').focus(); };
+  let finding = 0;
+  $('#tiFind').oninput = async (e) => { const mine = ++finding; q.q = e.target.value; try { const found = await load(); if (mine !== finding) return; d = found; draw(); } catch (x) { toastErr(x); } };
   $('#tiSuggest').onclick = async () => {
     const roman = $('#tiEn').value.trim() || $('#tiId').value.trim();
     try { const r = await api('GET', '/admin/titles?suggest=' + encodeURIComponent(roman)); $('#tiSug').textContent = r.suggest && (r.suggest.pa || r.suggest.hi) ? 'Machine suggestion (not checked by a native reader): Punjabi ' + r.suggest.pa + ' · Hindi ' + r.suggest.hi + '. Type your own above to replace it.' : 'No suggestion for this text.'; } catch (x) { toastErr(x); }
   };
   $('#tiSave').onclick = async () => {
     const body = { kind: $('#tiKind').value, id: $('#tiId').value, en: $('#tiEn').value, pa: $('#tiPa').value, hi: $('#tiHi').value };
-    try { d = await api('PUT', '/admin/titles', body); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
+    try { d = await api('PUT', '/admin/titles', body); sentBoxes($('#tiId').parentNode); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
   };
 }
 async function showCannotPlay() {
@@ -4258,7 +4360,8 @@ async function showBaniGaps() {
   const d = await api('GET', '/admin/bani-audio');
   bgView.rows = d.rows; bgView.gaps = d.gaps; bgView.edit = null; renderBaniGaps();
 }
-function renderBaniGaps() {
+function renderBaniGaps(sent) {
+  const keep = redraw('_banigaps'); if (!keep) return;
   const q = bgView.q.trim().toLowerCase();
   const gaps = bgView.gaps.filter((g) => !q || `${g.baniId} ${g.name} ${g.gurmukhi}`.toLowerCase().includes(q));
   const e = bgView.edit;
@@ -4266,7 +4369,7 @@ function renderBaniGaps() {
   $('#main').innerHTML = `<div class="bar"><div><h1>Bani audio gaps</h1><div class="sub">${bgView.gaps.filter((g) => g.status === 'none').length} of ${bgView.gaps.length} banis have no audio yet. Only recordings you own or have permission for.</div></div></div>
     <div class="card section"><h2>Attach a recording</h2>
       <p class="hint">Paste the https address of a recording you own or have written permission for. It stays hidden in the app until you tick Approved, and Approved needs Proof kept. Nothing is downloaded or stored here, only the link.</p>
-      <form id="bgForm" novalidate>
+      <form id="bgForm" data-typed novalidate>
         ${f('baniId', 'BaniDB bani number (see the table below)', e ? e.baniId : '', 'inputmode="numeric" required aria-required="true" maxlength="4"')}
         ${f('title', 'Title', e ? e.title : '', 'required aria-required="true" maxlength="200"')}
         ${f('artist', 'Reciter', e ? e.artist : '', 'required aria-required="true" maxlength="200"')}
@@ -4282,16 +4385,17 @@ function renderBaniGaps() {
     <div class="card section"><h2>Every bani</h2>
       <div class="field"><label for="bgq">Find a bani</label><input id="bgq" type="search" value="${esc(bgView.q)}" autocomplete="off"></div>
       ${gaps.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">No.</th><th scope="col">Bani</th><th scope="col">Audio</th><th scope="col">Why</th></tr></thead><tbody>${gaps.map((g) => `<tr><td>${esc(g.baniId)}</td><td>${esc(g.name)}<div class="hint">${esc(g.gurmukhi)}</div></td><td>${esc(g.status)}</td><td>${esc(g.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">No bani has that name.</p>'}</div>`;
+  if (!sent) keep(); // typed words stay while a bani is looked for or another recording is removed
   const form = $('#bgForm');
   form.onsubmit = async (ev) => {
     ev.preventDefault();
     const fd = new FormData(form), row = { id: e ? e.id : undefined, proofKept: form.elements.proofKept.checked, approved: form.elements.approved.checked };
     for (const k of ['baniId', 'title', 'artist', 'url', 'credit', 'licenceNote']) row[k] = String(fd.get(k) || '').trim();
-    try { const d = await api('PUT', '/admin/bani-audio', { action: 'save', row }); bgView.rows = d.rows; bgView.gaps = d.gaps; bgView.edit = null; renderBaniGaps(); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Saved. The app sees it within a minute.'); }
+    try { const d = await api('PUT', '/admin/bani-audio', { action: 'save', row }); bgView.rows = d.rows; bgView.gaps = d.gaps; bgView.edit = null; renderBaniGaps(true); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Saved. The app sees it within a minute.'); }
     catch (er) { if (er.field && form.elements[er.field]) { const el = form.elements[er.field]; el.setAttribute('aria-invalid', 'true'); const m = $('#bg-' + er.field + '-err'); if (m) m.textContent = er.message; el.focus(); } toastErr(er); }
   };
-  const cancel = $('#bgCancel'); if (cancel) cancel.onclick = () => { bgView.edit = null; renderBaniGaps(); };
-  $$('#main [data-bgedit]').forEach((b) => b.onclick = () => { bgView.edit = bgView.rows.find((r) => r.id === b.dataset.bgedit) || null; renderBaniGaps(); $('#bgForm').scrollIntoView(); });
+  const cancel = $('#bgCancel'); if (cancel) cancel.onclick = () => { bgView.edit = null; renderBaniGaps(true); };
+  $$('#main [data-bgedit]').forEach((b) => b.onclick = () => { bgView.edit = bgView.rows.find((r) => r.id === b.dataset.bgedit) || null; renderBaniGaps(true); $('#bgForm').scrollIntoView(); });
   $$('#main [data-bgrm]').forEach((b) => b.onclick = async () => {
     const r = bgView.rows.find((x) => x.id === b.dataset.bgrm); if (!r) return;
     if (!(await ask('Remove this recording?', `<p><b>${esc(r.title)}</b> will no longer be linked. The recording itself is not touched.</p>`, 'Remove', true))) return;
@@ -4451,12 +4555,12 @@ $('#navTitles').onclick = () => go(showTitles);
 $('#navAudioClean').onclick = () => go(showAudioClean);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
-$('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };
+$('#importFile').onchange = async (e) => { const f = e.target.files[0]; if (f && await leave()) importFile(f); };
 $('#navOut').onclick = () => go(logout);
 $('#navOutAll').onclick = async () => {
   if (!(await ask('Sign out everywhere?', '<p>Every browser signed in to this dashboard, including this one, will need the password again. Do this if you think someone else has a session, then change <b>ADMIN_PASSWORD</b> on the server.</p>', 'Sign out everywhere', true))) return;
   try { await api('POST', '/admin/logout-all'); } catch (e) { return toastErr(e); }
-  logout(); toast('Signed out on all devices');
+  logout(true); toast('Signed out on all devices');
 };
 
 // Preview build line (feat_preview_stamp): the server sends it only from the preview, so nothing shows anywhere else.

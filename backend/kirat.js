@@ -869,6 +869,8 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
       const input = await body(req, MAX_BODY);
       // Found again: the author may have deleted it while this body was arriving.
       if (!(p = find())) return reply(res, 404, missing);
+      // The dashboard sends when the post it opened was last changed (_seen), so nobody's newer words are written over unasked.
+      if (input._seen && input._seen !== p.updatedAt) return reply(res, 409, { error: 'Somebody else changed this post after you opened it. Nothing was saved.', now: { title: p.title, updatedAt: p.updatedAt } });
       const merged = Object.fromEntries(EDITABLE.map((k) => [k, k in input ? input[k] : p[k]]));
       const clean = cleanPost(merged, { requireConsent: false });
       checkPhotos(clean.photos, p.id);
