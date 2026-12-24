@@ -6,6 +6,8 @@ const { spawnSync } = require('child_process');
 
 const COMMANDS = [
   "node adminprobe.test.js",
+  "node guard.test.js",
+  "node loadtest.test.js",
   "node backendsecurity.test.js",
   "node racewrites.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON structure.test.js",
@@ -155,11 +157,15 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/display/lines.test.mjs"
 ];
 
-for (const cmd of COMMANDS) {
-  const r = spawnSync(cmd, { shell: true, stdio: 'inherit', cwd: __dirname });
-  if (r.status !== 0) {
-    console.error('\nFAILED: ' + cmd);
-    process.exit(r.status || 1);
+// CI (scripts/ci/run-checks.mjs) reads this list too, and runs every line as a check of its own.
+module.exports = { COMMANDS };
+if (require.main === module) {
+  for (const cmd of COMMANDS) {
+    const r = spawnSync(cmd, { shell: true, stdio: 'inherit', cwd: __dirname });
+    if (r.status !== 0) {
+      console.error('\nFAILED: ' + cmd);
+      process.exit(r.status || 1);
+    }
   }
+  console.log('\nAll ' + COMMANDS.length + ' test commands passed.');
 }
-console.log('\nAll ' + COMMANDS.length + ' test commands passed.');

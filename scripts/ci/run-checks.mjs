@@ -3,7 +3,7 @@
 // scripts/ci/known-failing.json (the one skip list).
 //
 //   node scripts/ci/run-checks.mjs web       # the headless-browser journey suites (needs Playwright; see below)
-//   node scripts/ci/run-checks.mjs backend   # every file in backend/package.json "test", one at a time
+//   node scripts/ci/run-checks.mjs backend   # every line of the list in backend/run-tests.js, one at a time
 //
 // Logs go to CI_OUT (default <repo>/ci-out, git-ignored); SHOT_DIR (CI_OUT/screenshots) gets screenshots of failed
 // journeys. Exit code 1 only when a failure is NOT in the skip list. No secrets are read or written.
@@ -11,7 +11,8 @@ import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classify, parseFailures } from './checks.mjs';
+import { createRequire } from 'node:module';
+import { backendSuites, classify, parseFailures } from './checks.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = resolve(process.env.CI_OUT || join(ROOT, 'ci-out'));
@@ -31,11 +32,8 @@ function suites(mode) {
     });
   }
   if (mode === 'backend') {
-    const pkg = JSON.parse(readFileSync(join(ROOT, 'backend', 'package.json'), 'utf8'));
-    return pkg.scripts.test.split('&&').map((s) => s.trim().split(/\s+/)).map((w) => {
-      const file = w.filter((x) => !x.startsWith('--') && x !== 'node').pop();
-      return { name: `backend/${file.replace(/^\.\.\//, '')}`, cmd: process.execPath, args: [...w.slice(1)], cwd: join(ROOT, 'backend') };
-    });
+    const { COMMANDS } = createRequire(import.meta.url)('../../backend/run-tests.js');
+    return backendSuites(COMMANDS).map((x) => ({ ...x, cmd: process.execPath, cwd: join(ROOT, 'backend') }));
   }
   console.error('usage: run-checks.mjs web|backend'); process.exit(2);
 }

@@ -23,3 +23,11 @@ export function classify(suite, exitCode, failNames, known) {
   const stale = mine.filter((k) => !failNames.some((n) => n.includes(k.check))).map((k) => k.check);
   return { status: newFailures.length ? 'fail' : 'known-failing', newFailures, knownHit, stale };
 }
+
+// One suite per line of the backend's test list (backend/run-tests.js COMMANDS): { name: 'backend/<file>', args }.
+export function backendSuites(commands) {
+  return commands.map((c) => c.trim().split(/\s+/)).map((w) => {
+    const file = w.filter((x) => !x.startsWith('--') && x !== 'node').pop();
+    return { name: `backend/${file.replace(/^\.\.\//, '')}`, args: w.slice(1) };
+  });
+}
