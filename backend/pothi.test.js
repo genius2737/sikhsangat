@@ -123,6 +123,9 @@ const lines = encodeURIComponent('meraa man lochai gur dharasan taiee|kuchh hor'
   r = await j('GET', `/api/pothi/shabad/1/tracks?lines=${lines}`);
   ok(!r.j.suggested.some((x) => x.id === m1) && r.j.suggested.some((x) => x.id === m2), 'a rejected track is not suggested by title for that Shabad either');
   fs.writeFileSync(path.join(dir, 'pothi.json'), JSON.stringify(seeded));
+  // The server reloads the file when its modified time changes; a rewrite within the same clock tick as its own
+  // last save would be missed, so give the file a time of its own.
+  const later = new Date(Date.now() + 5000); fs.utimesSync(path.join(dir, 'pothi.json'), later, later);
   await new Promise((res) => setTimeout(res, 30));
   r = await j('POST', '/api/admin/pothi/review', { shabadId: 1, trackId: m1, action: 'accept' }, t);
   ok(r.s === 200 && r.j.shabads.find((s) => s.shabadId === 1).tracks[0].id === m1, 'accept in one click');
