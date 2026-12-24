@@ -909,7 +909,7 @@ async function login() {
       await loadMe();
       if (was.by === (me.owner ? 'owner' : me.name)) {
         $('#login').style.display = 'none'; $('#app').style.display = 'grid'; settingsDirty = was.dirty; refreshStats();
-        if ($('#main > [role="alert"]')) openPage(lastPage); // the page itself did not load any more
+        if ($('#main > [data-noload]')) openPage(lastPage); // the page itself did not load any more
         if (was.form) $('#dlg').showModal();
         return;
       }
@@ -1200,7 +1200,7 @@ async function openPage(fn) {
 function pageError(e, retry) {
   // Asked again after a button and not answered: the page stays as it is, with what is typed; switches go back to what is saved.
   if (onScreen && onScreen === current) { $$('#main input[role="switch"]').forEach((el) => { if (!el.closest('[data-typed]')) el.checked = el.defaultChecked; }); return toastErr(e); }
-  $('#main').innerHTML = `<div role="alert">${emptyState('EmptyOffline', 'This page did not load', `<p>${esc(e.message)}</p><button type="button" id="retry">Try again</button>`)}</div>`;
+  $('#main').innerHTML = `<div role="alert" data-noload>${emptyState('EmptyOffline', 'This page did not load', `<p>${esc(e.message)}</p><button type="button" id="retry">Try again</button>`)}</div>`;
   $('#retry').onclick = () => openPage(retry);
 }
 function syncOnline() { $('#offline').hidden = navigator.onLine; }
