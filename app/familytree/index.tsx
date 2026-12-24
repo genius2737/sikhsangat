@@ -116,7 +116,7 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
   const [gender, setGender] = useState<Gender>('');
   const [err, setErr] = useState('');
   const submit = () => {
-    if (nameMissing({ name })) return setErr(S.needName);
+    if (nameMissing({ name, gurmukhi })) return setErr(S.needName);
     onCreate(createTree(treeName, { name, gurmukhi, gender }));
   };
   return (
@@ -127,7 +127,7 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
       <T bold>{S.firstPerson}</T>
       <T muted size={14} style={{ marginBottom: 10 }}>{S.firstPersonHint}</T>
       <Field label={S.nameEnglish} value={name} onChange={(v) => { setName(v); setErr(''); }} error={err} />
-      <GurmukhiName value={gurmukhi} onChange={setGurmukhi} />
+      <GurmukhiName value={gurmukhi} onChange={(v) => { setGurmukhi(v); setErr(''); }} />
       <Choice label={S.gender} value={gender} onChange={setGender} options={[{ value: 'm', label: S.man }, { value: 'f', label: S.woman }, { value: '', label: S.notSet }]} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <BigButton label={S.create} icon="checkmark" tone="primary" onPress={submit} />

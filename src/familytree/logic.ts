@@ -97,10 +97,10 @@ export function makePerson(id: string, input: PersonInput, added: number): Perso
   return { id, ...cleanInput(input), parents: [], spouses: [], notes: [], added };
 }
 
-// Adding or editing someone: the English name is the only required field. The Gurmukhi name is optional.
-export const nameMissing = (input: PersonInput) => !str(input.name, 80);
+// Adding or editing someone: one name is enough, in English or in Gurmukhi (M35).
+export const nameMissing = (input: PersonInput) => !str(input.name, 80) && !str(input.gurmukhi, 80);
 
-// The name to show; '' when no name is known (the screen then says so). Older files may have only a Gurmukhi name.
+// The name to show; '' when no name is known (the screen then says so).
 export const displayName = (p: Person | undefined) => (p ? p.name || p.gurmukhi || p.nickname : '');
 // "1932 – 2010", "Born 1960", "Died 1990" or ''. `w` gives the words Born and Died in the app language (strings.ts).
 export function lifeYears(p: Person, w: { born: string; died: string } = { born: 'Born', died: 'Died' }) {
@@ -306,6 +306,20 @@ export function unlinkSpouse(t: Tree, a: string, b: string): Tree {
   const x = t.people[a], y = t.people[b];
   if (!x || !y) return t;
   return touch(t, { ...t.people, [a]: { ...x, spouses: x.spouses.filter((s) => s !== b) }, [b]: { ...y, spouses: y.spouses.filter((s) => s !== a) } });
+}
+
+// Takes back an Unlink (M35): the link comes back at its old place in the list. Everything else done since stays; when the
+// link cannot be made any more (another father was added meanwhile), the tree is left as it is.
+export function relinkParent(t: Tree, child: string, parent: string, at: number): Tree {
+  if (canAddParent(t, child, parent)) return t;
+  const c = t.people[child], parents = [...c.parents];
+  parents.splice(at, 0, parent);
+  return touch(t, { ...t.people, [child]: { ...c, parents } });
+}
+export function relinkSpouse(t: Tree, a: string, b: string, atA: number, atB: number): Tree {
+  if (canAddSpouse(t, a, b)) return t;
+  const put = (p: Person, id: string, at: number): Person => { const spouses = [...p.spouses]; spouses.splice(at, 0, id); return { ...p, spouses }; };
+  return touch(t, { ...t.people, [a]: put(t.people[a], b, atA), [b]: put(t.people[b], a, atB) });
 }
 
 export function addNote(t: Tree, id: string, date: string, text: string, noteId = newId('n')): Tree {
