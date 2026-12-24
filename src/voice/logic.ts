@@ -19,18 +19,23 @@ export const LANGS: { id: Lang; label: string; native: string }[] = [
 const short = (lang: Lang): 'hi' | 'en' => (lang === 'hi-IN' ? 'hi' : 'en');
 
 // ---------- saved preferences (on this phone only) ----------
-export type VoicePrefs = { on: boolean; lang: Lang; speed: Speed; auto: boolean };
-export const DEFAULT_PREFS: VoicePrefs = { on: false, lang: 'hi-IN', speed: 'normal', auto: false };
+// lang null: not chosen here, so the voice follows the app language.
+export type VoicePrefs = { on: boolean; lang: Lang | null; speed: Speed; auto: boolean };
+export const DEFAULT_PREFS: VoicePrefs = { on: false, lang: null, speed: 'normal', auto: false };
+// The voice for an app language. There is no Punjabi voice in the tutor; Hindi is the nearest to it.
+export const voiceLangFor = (app: string): Lang => (app === 'hi' || app === 'pa' ? 'hi-IN' : 'en-IN');
 export function parsePrefs(raw: string | null | undefined): VoicePrefs {
   let s: Record<string, unknown> = {};
   try { const v = raw ? JSON.parse(raw) : null; if (v && typeof v === 'object' && !Array.isArray(v)) s = v; } catch { /* bad data: defaults */ }
   return {
     on: s.on === true,
-    lang: s.lang === 'en-IN' ? 'en-IN' : 'hi-IN',
+    // Older versions saved Hindi for everyone who touched any switch, so Hindi counts as chosen only with the mark.
+    lang: s.lang === 'en-IN' ? 'en-IN' : s.lang === 'hi-IN' && s.picked === true ? 'hi-IN' : null,
     speed: s.speed === 'slow' ? 'slow' : 'normal',
     auto: s.auto === true,
   };
 }
+export const savePrefs = (p: VoicePrefs): string => JSON.stringify({ ...p, picked: p.lang !== null });
 export const rateOf = (speed: Speed) => (speed === 'slow' ? 0.72 : 0.95);
 
 // ---------- text to sentences ----------

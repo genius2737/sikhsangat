@@ -11,7 +11,7 @@ import { useVoice } from '@/voice/engine';
 import { NoVoiceNote, VoiceBar } from '@/voice/components';
 import { HomeButton } from '@/page/WayOn';
 
-// Voice Tutor settings, all kept on this phone: on or off, the voice language (Hindi first, Indian English second),
+// Voice Tutor settings, all kept on this phone: on or off, the voice language (the app's own until one is chosen here),
 // speed and Auto-read, with a test line. Uses the phone's own voice: nothing is downloaded or sent.
 export default function VoiceSettings() {
   const t = useTheme();
@@ -37,6 +37,7 @@ export default function VoiceSettings() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {LANGS.map((l) => <Pill key={l.id} label={l.native.startsWith('English') ? l.native : `${l.native} (${l.label})`} active={prefs.lang === l.id} onPress={() => setPrefs({ lang: l.id })} />)}
         </View>
+        <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>The voice follows the app language until you choose one here. For Punjabi it is Hindi, the nearest voice.</Text>
         <Text style={[type.overline, { color: t.sub, marginTop: 14 }]}>SPEED</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           <Pill label="Normal" active={prefs.speed === 'normal'} onPress={() => setPrefs({ speed: 'normal' })} />
@@ -45,7 +46,7 @@ export default function VoiceSettings() {
         {status === 'missing' ? <NoVoiceNote lang={prefs.lang} onEnglish={() => setPrefs({ lang: 'en-IN' })} /> : null}
         {status === 'ok' ? <Text style={[type.small, { color: t.sub, marginTop: 10 }]}>{prefs.lang === 'hi-IN' ? 'A Hindi voice was found on this phone.' : 'An English voice was found on this phone.'}</Text> : null}
       </Card>
-      {prefs.on ? <VoiceBar voice={sample} /> : <P muted style={{ marginTop: 12 }}>Turn on the Voice Tutor above to hear a test line.</P>}
+      {prefs.on ? <VoiceBar voice={sample} onSettings /> : <P muted style={{ marginTop: 12 }}>Turn on the Voice Tutor above to hear a test line.</P>}
       <Card tone="mint" style={{ marginTop: 12 }}>
         <P>Free and on the phone: it uses the phone's own text-to-speech voice. Nothing is downloaded, recorded, stored or sent to a server.</P>
         <P style={{ marginTop: 8 }}>Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher.</P>

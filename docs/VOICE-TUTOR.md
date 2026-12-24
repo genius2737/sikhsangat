@@ -6,7 +6,7 @@ An optional voice that reads each lesson step aloud, step by step, in **Learn Ha
 
 ## What the learner gets
 
-- **Voice language**: **Hindi (hi-IN)** first, in a clear Indian Hindi voice, and **Indian English (en-IN)** second. The default is Hindi. The choice is remembered on the phone.
+- **Voice language**: **Hindi (hi-IN)** first, in a clear Indian Hindi voice, and **Indian English (en-IN)** second. It starts in the app language (English app: Indian English; Hindi or Punjabi app: Hindi) until a voice is chosen here. The choice is remembered on the phone.
 - In each step, a Voice Tutor bar: **Play / Pause**, **Repeat** (from the start), **Slow** (slow or normal speed), **Auto-read**, Settings, Off. Below it are the words being said, one sentence per line, with the current one lit.
 - **Auto-read** reads the explanation by itself, then says what to do next (for example "अब सा दबाइए" / "Now press Sa") and then waits for the learner. Without Auto-read nothing is spoken until Play is pressed.
 - **No Hindi voice on the phone?** A short note in Hindi and English says where to add one (Android: Text-to-speech > Install voice data > Hindi; iPhone: Spoken Content > Voices > Hindi), with a button to use Indian English instead. Hindi text is never given to a voice that cannot speak Hindi.

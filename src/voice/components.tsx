@@ -28,7 +28,8 @@ export const CLIPS: Clip[] = clipList({ letters: LETTERS, vowels: VOWELS, signs:
 const NO_ITEMS: Item[] = [];
 
 // ---------- the bar ----------
-export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips?: Clip[]; scale?: number }) {
+// onSettings: the bar is on the Voice Tutor page itself, so its Settings button (which opens that page) is left out.
+export function VoiceBar({ voice, clips = [], scale = 1, onSettings }: { voice: Voice; clips?: Clip[]; scale?: number; onSettings?: boolean }) {
   const t = useTheme();
   const { feature, active, prefs, setPrefs, q, status, playPause, again, waiting } = voice;
   const heard = clips.filter((c) => hasRecording(c.file));
@@ -36,7 +37,7 @@ export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips
   if (!active) {
     return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
-        <Pill label="Voice Tutor (हिंदी)" icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel="Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English." />
+        <Pill label={prefs.lang === 'hi-IN' ? 'Voice Tutor (हिंदी)' : 'Voice Tutor'} icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel="Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English." />
         {heard.map((c) => <HearClip key={c.file} clip={c} />)}
       </View>
     );
@@ -54,7 +55,7 @@ export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips
           accessibilityLabel={prefs.speed === 'slow' ? 'Speed: slow. Tap for normal speed' : 'Speed: normal. Tap for slow speed'} />
         <Pill label="Auto-read" icon="reader-outline" active={prefs.auto} onPress={() => setPrefs({ auto: !prefs.auto })}
           accessibilityLabel={prefs.auto ? 'Auto-read is on: each step is read by itself, then the voice waits for you' : 'Auto-read is off'} />
-        <Pill label="Settings" icon="settings-outline" onPress={() => router.push('/voice')} accessibilityLabel="Voice Tutor settings: language and more" />
+        {onSettings ? null : <Pill label="Settings" icon="settings-outline" onPress={() => router.push('/voice')} accessibilityLabel="Voice Tutor settings: language and more" />}
         <Pill label="Off" icon="volume-mute" onPress={() => setPrefs({ on: false })} accessibilityLabel="Turn off the Voice Tutor" />
       </View>
       {status === 'missing' ? <NoVoiceNote lang={prefs.lang} onEnglish={() => setPrefs({ lang: 'en-IN' })} /> : null}
