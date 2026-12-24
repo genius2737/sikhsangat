@@ -59,7 +59,8 @@ export function clean(text: string): string {
 }
 // One sentence per spoken item, so the sentence on screen can be lit while it is spoken.
 export function sentences(text: string): string[] {
-  return text.split(/(?<=[।.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  // No look-behind in the pattern: Safari before 16.4 cannot read one, and then no page of the website opens there.
+  return text.replace(/([।.!?])\s+/g, '$1\u0001').split('\u0001').map((s) => s.trim()).filter(Boolean);
 }
 export type Item = { text: string; kind: 'say' | 'next' };
 // Lines to items: split, cleaned, and anything sacred or empty dropped.

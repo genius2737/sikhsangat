@@ -23,8 +23,9 @@ export function headingNumber(gurmukhi: string): number | null {
 }
 
 // The banis a Guru's own text says he composed: a known name in a sentence with "composed".
+// No look-behind in the pattern: Safari before 16.4 cannot read one, and the whole website would stay blank.
 export function namedInText(text: string, rows: BaniRow[], namesOf: (id: number) => string[]): number[] {
-  const said = String(text || '').split(/(?<=[.!?])\s+/).filter((s) => /\bcomposed\b/i.test(s)).join(' ').toLowerCase();
+  const said = String(text || '').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').filter((s) => /\bcomposed\b/i.test(s)).join(' ').toLowerCase();
   if (!said) return [];
   return rows.filter((b) => namesOf(b.id).some((n) => n.length >= 5 && new RegExp(`\\b${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(said))).map((b) => b.id);
 }

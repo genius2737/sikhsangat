@@ -42,7 +42,8 @@ const wide = (s: string) => /[\u0900-\u097F\u0A00-\u0A7F]/.test(s);
 const widthOf = (s: string, size: number) => [...s.normalize('NFC').replace(/[\u0A01\u0A02\u0A3C\u0A41-\u0A4D\u0A70\u0A71\u0900-\u0902\u093C\u0941-\u0948\u094D]/g, '')].length * size * (wide(s) ? 0.72 : 0.56);
 const lineHeight = (labels: string[], size: number) => Math.ceil(size * (labels.some(wide) ? 1.9 : 1.43));
 // Two lines may break at a space or after a hyphen.
-const words = (s: string) => s.split(/\s+|(?<=-)/).filter(Boolean);
+// (No look-behind in the pattern: Safari before 16.4 cannot read one, and then no page of the website opens there.)
+const words = (s: string) => s.match(/[^\s-]+-*|-+/g) ?? [];
 const fits = (label: string, size: number, room: number, lines: 1 | 2) => {
   if (widthOf(label, size) <= room) return true;
   const w = words(label);

@@ -142,7 +142,7 @@ const CRIME_EN = /\b(kill(s|ed|er|ers|ing|ings)?|murder\w*|shot dead|shoot(s|ing
 const CRIME_IN = new RegExp(alt([
   'ਕਤਲ', 'ਗੋਲੀ', 'ਗੋਲੀਆਂ', 'ਗੈਂਗਸਟਰ', 'ਅੱਤਵਾਦ', 'ਅਤਿਵਾਦ', 'ਖਾੜਕੂ', 'ਬੰਬ', 'ਧਮਾਕਾ', 'ਗ੍ਰਨੇਡ', 'ਹਮਲਾ', 'ਹਿੰਸਾ', 'ਦੰਗੇ', 'ਅਗਵਾ', 'ਫਿਰੌਤੀ', 'ਬਲਾਤਕਾਰ', 'ਐਨਕਾਊਂਟਰ', 'ਖ਼ੁਦਕੁਸ਼ੀ', 'ਖੁਦਕੁਸ਼ੀ',
   'हत्या', 'गोली', 'गोलीबारी', 'गैंगस्टर', 'आतंक', 'उग्रवाद', 'चरमपंथ', 'बम', 'धमाका', 'विस्फोट', 'ग्रेनेड', 'हमला', 'हिंसा', 'दंगा', 'दंगे', 'अपहरण', 'फिरौती', 'बलात्कार', 'दुष्कर्म', 'एनकाउंटर', 'आत्महत्या',
-]).split('|').map((w) => `(?<![\\p{L}\\p{M}])${w}`).join('|'), 'u'); // the start of a word: ਬੰਬ, not a part of a longer one
+]).split('|').map((w) => `(?:^|[^\\p{L}\\p{M}])${w}`).join('|'), 'u'); // the start of a word: ਬੰਬ, not a part of a longer one
 const TROUBLE_EN = /\b(police|arrest(s|ed)?|custody|jail(s|ed)?|prison(er|ers)?|accused|raid(s|ed)?|smuggl\w*|heroin|drugs?|weapons?|pistols?|protest(s|ers)?|clash(es|ed)?|threat(s|ens|ened)?|radical(s|ised|ized)?|conspiracy|probe|crime|criminals?|court|chargesheet)\b/i;
 const TROUBLE_CAPS = /\b(FIR|NIA|ISI|UAPA|NSA|CBI)\b/;
 const TROUBLE_IN = new RegExp(alt(['ਪੁਲਿਸ', 'ਪੁਲੀਸ', 'ਗ੍ਰਿਫ਼ਤਾਰ', 'ਗ੍ਰਿਫਤਾਰ', 'ਜੇਲ੍ਹ', 'ਹੈਰੋਇਨ', 'ਨਸ਼ਾ ਤਸਕਰ', 'ਤਸਕਰ', 'ਹਥਿਆਰ', 'ਧਮਕੀ', 'ਮੁਕੱਦਮਾ', 'पुलिस', 'गिरफ्तार', 'गिरफ़्तार', 'जेल', 'हेरोइन', 'तस्कर', 'हथियार', 'धमकी', 'मुकदमा']));
