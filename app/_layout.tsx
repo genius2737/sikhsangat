@@ -47,6 +47,7 @@ import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
 import OverlayDriver from '@/affirmations/OverlayDriver';
 import { OfflineHost } from '@/offline/web';
+import { SaveNitnem } from '@/offline/SaveNitnem';
 import { OnboardingProvider } from '@/onboarding/store';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
@@ -120,6 +121,8 @@ function Shell() {
       <View style={{ flex: 1, minWidth: 0 }}>
       {/* Website offline (feat_web_offline): the offline banner; renders nothing while the switch is off. */}
       <OfflineHost />
+      {/* The Nitnem banis are saved on the phone on Wi-Fi, before they are opened; draws nothing. */}
+      <SaveNitnem />
       <Stack
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.

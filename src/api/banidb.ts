@@ -9,7 +9,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getJson } from './retry';
 import { mapSearch, searchUrl, type Page } from '../search/firstletter';
-import { networkOrSaved } from '../offline/load';
+import { networkOrSaved, oncePerRun, savedOrNetwork } from '../offline/load';
 
 const BASE = 'https://api.banidb.com/v2';
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
@@ -71,11 +71,11 @@ export async function removeOldCache(): Promise<number> {
   } catch { return 0; }
 }
 
-// Network first, cached copy when offline, and also when the network is slow: with a saved copy, a reader waits at
-// most SAVED_GRACE_MS before showing it, and the download carries on to save the fresh copy for the next open
-// (src/offline/load.ts networkOrSaved). An empty result counts as a failure so it never overwrites a good cache.
+// The copy on the phone at once, refreshed behind it once while the app is open (src/offline/load.ts savedOrNetwork);
+// the network when there is none. An empty result counts as a failure so it never overwrites a good cache.
+const refresh = oncePerRun();
 async function cached<T>(key: string, url: string, map: (j: any) => T[], allowEmpty = false): Promise<T[]> {
-  const { value } = await networkOrSaved(async () => {
+  const { value } = await savedOrNetwork(async () => {
     const out = map(await fetchJson(url));
     if (!out.length && !allowEmpty) throw new Error('BaniDB returned no verses');
     write(key, out);
@@ -83,7 +83,7 @@ async function cached<T>(key: string, url: string, map: (j: any) => T[], allowEm
   }, async () => {
     const c = await read<T[]>(key);
     return Array.isArray(c) && (allowEmpty || c.length) ? c : null;
-  });
+  }, { refreshAfterMs: refresh(key) });
   return value;
 }
 
@@ -163,6 +163,14 @@ export const getBani = (id: number, length: BaniLength = 's') =>
     // each item's flags (checked 2026-12-22), so this filter is what makes the Buddha Dal version: Rehras Sahib has
     // 530 items there, 524 of them marked existsBuddhaDal.
     lines((Array.isArray(j?.verses) ? j.verses : []).filter((x: any) => x?.[LENGTH_FLAG[length]] !== 0)));
+
+// The banis already on the phone in the given length (by their keys: the texts themselves are not read).
+export async function savedBanis(length: BaniLength = 's'): Promise<Set<number>> {
+  try {
+    const re = new RegExp(`^banidb:bani:(\\d+):${length}$`);
+    return new Set((await AsyncStorage.getAllKeys()).map((k) => re.exec(k)?.[1]).filter(Boolean).map(Number));
+  } catch { return new Set(); }
+}
 
 // ---------- SGGS reader (app/sggs.tsx) ----------
 // Checked against the live API on 2026-10-21:
