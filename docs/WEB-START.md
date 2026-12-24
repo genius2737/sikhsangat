@@ -43,4 +43,4 @@ Every opening waits for one script. What a plain `import` reaches from `app/` is
 
 The shared file (`__common`, 12 KB) and the loader (4 KB) are in the sums and did not change. This is the change of the words and the icons alone, before the rarely used screens were taken out too.
 
-Left in the first script on purpose: the days of the Calendar, the stations and the kirtan rows (`src/content.tsx`, 164 KB, 18 KB pressed): Home, the player and the phone's reminders read them at once. `src/search/logic.ts` (62 KB, 16 KB pressed) is also read by the search button and by Recently opened. Tables that hold their English too (`{ en, pa, hi }`: reminders, Seva, search, reader sections, about 8% of the script) come with their screen.
+Left in the first script on purpose: the days of the Calendar, the stations and the kirtan rows (`src/content.tsx`, 164 KB, 18 KB pressed): Home, the player and the phone's reminders read them at once. `src/search/logic.ts` (62 KB, 16 KB pressed) is also read by the search button and by Recently opened. Tables that hold their English too (`{ en, pa, hi }`: reminders, Seva, search, reader sections) are read in with the code that uses them.
