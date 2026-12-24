@@ -34,11 +34,12 @@ export function usePothiLists(): PothiState {
   const { state, ready } = useApp();
   const refs = useMemo(() => savedRefs(state.favorites, state.favMeta, st), [state.favorites, state.favMeta, st]);
   useEffect(() => {
-    // An empty Saved list may be one that failed to load, so nothing is cleared for it (as in app/favorites.tsx).
-    if (!ready || !state.favorites.length) return;
+    // An empty Saved list may be one that failed to load, so nothing is cleared for it (as in app/favorites.tsx). Nor is Pothi's
+    // own old list written over before it has joined Saved (joinPothi): what is in it would be lost.
+    if (!ready || !state.pothiJoined || !state.favorites.length) return;
     update((s) => mirrorSaved(s, savedRefs(state.favorites, state.favMeta, s)));
     fill(refs);
-  }, [refs, ready]);
+  }, [refs, ready, state.pothiJoined]);
   return useMemo(() => (ready ? withSaved(st, refs) : st), [st, refs, ready]);
 }
 

@@ -80,13 +80,13 @@ export default function Favorites() {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
-  const { state, ready, updateFav } = useApp();
+  const { state, ready, whole, updateFav } = useApp();
   // The note about an old Hukamnama is said only for that row. Titles and notes are already in the app language.
   // The shared confirm box (works on the web too), with its heading and buttons in the app language.
   const confirmAction = (title: string, message: string, okText: string, onOk: () => void, opts: { destructive?: boolean } = {}) =>
     askConfirm(ct(title), message, ct(okText), onOk, { ...opts, cancelText: ct('Cancel') });
   const remove = (x: Saved) => confirmAction('Remove from Saved?', x.legacy ? `${x.title}. ${x.note}` : x.title, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
-  const angs = useSavedAngs(state.favorites, ready);
+  const angs = useSavedAngs(state.favorites, ready && whole);
   const sakhis = useSakhis();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));

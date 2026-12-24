@@ -28,7 +28,8 @@ function markInstallation(device: string) {
 
 export function useSyncSavedSimran() {
   const { on } = useContent();
-  const { state, ready, applySynced } = useApp();
+  const { state, ready: loaded, whole, applySynced } = useApp();
+  const ready = loaded && whole; // never from a state that may lack what is saved on this phone: the account would drop it
   const enabled = !!API_URL && on('accounts') && on('sync_saved_simran') && ready;
   // The latest state, also moved on at once when an answer is put in, so a copy written straight after holds it.
   const latest = useRef<State>(state);
