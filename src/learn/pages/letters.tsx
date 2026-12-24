@@ -14,7 +14,7 @@ import { Barakhadi, SpeakRow, S as SOUND } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { ROUND_LENGTH } from '@/gurmukhi/quiz';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { saveRound } from '@/learn/hooks';
 import { progressCardSvg, cardFileName } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
@@ -23,6 +23,7 @@ import { LearnButton } from '@/learn/wayOn';
 export default function Letters() {
   const t = useTheme();
   const ct = useChrome();
+  const say = useSaid('learn');
   const { on } = useContent();
   const router = useRouter();
   const { progress, toggleLearned, recordScore } = useGurmukhiProgress();
@@ -51,7 +52,7 @@ export default function Letters() {
           <View><P muted>{ct(sound.state === 'loading' ? SOUND.loading : SOUND.quizNone)}</P><Button title={ct('Back to letters')} tone="ghost" onPress={() => setMode('letters')} style={{ marginTop: 10 }} /></View>
         )
       ) : mode === 'practice' ? (
-        <Practice best={progress.best} beginner={!progress.rounds} onFinish={(n) => { recordScore(n); saveRound('Letter practice', n, ROUND_LENGTH); }} onExit={() => setMode('letters')} />
+        <Practice best={progress.best} beginner={!progress.rounds} onFinish={(n) => { recordScore(n); saveRound(ct('Letter practice'), n, ROUND_LENGTH); }} onExit={() => setMode('letters')} />
       ) : (
         <>
           <P muted style={{ marginBottom: 10 }}>
@@ -65,7 +66,7 @@ export default function Letters() {
           <P muted style={{ marginBottom: 10 }}>{ct('Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka".')}</P>
           <View style={{ borderTopWidth: 1, borderTopColor: t.line }}>
             {VOWELS.map((v) => (
-              <LearnRow key={v.name} left={<GText size={32} style={{ minWidth: 56, textAlign: 'center' }}>ਕ{v.sign}</GText>} title={v.name} detail={v.sound}>
+              <LearnRow key={v.name} left={<GText size={32} style={{ minWidth: 56, textAlign: 'center' }}>ਕ{v.sign}</GText>} title={v.name} detail={say(v.sound)}>
                 <P muted>
                   <Text style={{ fontFamily: GURMUKHI_FONT }}>{v.example.word}</Text> · {v.example.roman} · {v.example.meaning}
                 </P>

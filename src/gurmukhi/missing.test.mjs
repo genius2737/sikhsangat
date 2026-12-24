@@ -59,7 +59,7 @@ test('screens: a missing sound shows words, never a button', () => {
   assert.match(parts, /return speakable \? \(\s*<Pressable[\s\S]*?\) : \(\s*<View key=\{c\.text\}/);
   // Record the letters: Hear it now only with a sound, and it names a Hindi voice as one.
   const record = read('../../src/learn/pages/record.tsx');
-  assert.match(record, /sound\.enabled && src\.kind !== 'none' \? \(\s*<Button title=\{`Hear it now/);
+  assert.match(record, /sound\.enabled && src\.kind !== 'none' \? \(\s*<Button title=\{ct\('Hear it now/);
   assert.match(record, /src\.kind === 'hindi' \? 'Hindi computer voice'/);
   // The listening quiz only starts with at least four letters that can be heard.
   assert.match(read('../../src/learn/pages/letters.tsx'), /soundPool\(sound\)\.length >= 4 \? <Practice/);

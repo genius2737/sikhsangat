@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, raised, Screen, SwitchKnob, type, typo } from '@/ui';
+import { MIN_TOUCH, raised, Screen, SwitchKnob, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -8,14 +8,16 @@ import { useContent } from '@/content';
 import { AGE_GROUPS, AgeGroup, Experience } from './logic';
 import { useLook } from './hooks';
 import { HomeButton } from '@/page/WayOn';
+import { useChrome } from '@/chrome/useChrome';
 
 // Shown instead of a Learn Gurmukhi / Punjabi screen while the feature is switched off (e.g. an old link).
 export function GamesGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
+  const ct = useChrome();
   if (on('games')) return <>{children}</>;
   return (
     <Screen>
-      <StateNote art={LearnPhatti} body="Learn Gurmukhi / Punjabi is not switched on yet."><HomeButton /></StateNote>
+      <StateNote art={LearnPhatti} body={ct('Learn Gurmukhi / Punjabi is not switched on yet.')}><HomeButton /></StateNote>
     </Screen>
   );
 }
@@ -24,18 +26,21 @@ export function GamesGate({ children }: { children: React.ReactNode }) {
 export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick: (a: AgeGroup) => void; x: Experience }) {
   const look = useLook(x);
   const { t } = look;
+  const ct = useChrome();
   return (
     <View accessibilityRole="radiogroup" style={[raised(t), { overflow: 'hidden' }]}>
       <View style={{ marginBottom: -look.border }}>
       {AGE_GROUPS.map((g) => {
         const on = value === g.id;
+        const big = g.id === 'seniors';
+        const label = ct(g.label), range = ct(g.range), blurb = ct(g.blurb);
         return (
           <Pressable
             key={g.id}
             onPress={() => onPick(g.id)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }} aria-checked={on}
-            accessibilityLabel={`${g.label}, ${g.range}. ${g.blurb}`}
+            accessibilityLabel={`${label}, ${range}. ${blurb}`}
             style={({ pressed }) => ({
               flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 20, paddingVertical: 12, paddingHorizontal: 8,
               borderBottomWidth: look.border, borderBottomColor: look.line, backgroundColor: on || pressed ? t.sand : 'transparent',
@@ -43,8 +48,8 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
           >
             <Icon name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? t.ink : t.sub} />
             <View style={{ flex: 1 }}>
-              <Text style={[type.bodyStrong, { color: t.ink, fontSize: g.id === 'seniors' ? 18 : 16 }]}>{g.label} <Text style={[type.body, { color: look.sub }]}>{g.range}</Text></Text>
-              <Text style={[type.small, { color: look.sub, fontSize: g.id === 'seniors' ? 16 : 14, lineHeight: g.id === 'seniors' ? 22 : 20 }]}>{g.blurb}</Text>
+              <Text style={[typo('bodyStrong', label, big ? 18 : 16), { color: t.ink }]}>{label} <Text style={[typo('body', range), { color: look.sub }]}>{range}</Text></Text>
+              <Text style={[typo('small', blurb, big ? 16 : 14, big ? 22 : 20), { color: look.sub }]}>{blurb}</Text>
             </View>
           </Pressable>
         );

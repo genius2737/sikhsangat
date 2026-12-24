@@ -50,7 +50,7 @@ function Placement() {
           </View>
         </View>
       ) : step === 'quiz' ? (
-        <Round name="Placement check" questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onExit={() => backOr('/learn')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
+        <Round name={ct('Placement check')} questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onExit={() => backOr('/learn')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
       ) : (
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
           <P muted>{ct('Suggested start')}</P>

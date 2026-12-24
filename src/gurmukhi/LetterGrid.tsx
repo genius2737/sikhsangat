@@ -5,6 +5,7 @@ import { Icon } from '@/art/Icon';
 import { useLines, useTextScale } from '@/display/lines';
 import { letterColumns } from '@/display/logic';
 import { LETTERS, type Letter } from '@/data/gurmukhi';
+import { useSaid } from '@/chrome/useChrome';
 
 // The 35 letters as the paintee is written: five to a row in a ruled table. At large text four, then three, so that no letter's
 // name is cut under it (critique M61).
@@ -14,6 +15,7 @@ export function LetterGrid({ letters = LETTERS, learned = [], selected, scale = 
   const t = useTheme();
   const across = letterColumns(useTextScale());
   const lines = useLines();
+  const say = useSaid('learn');
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderLeftWidth: 1, borderColor: t.line, marginBottom: 16 }}>
       {letters.map((l, i) => {
@@ -24,7 +26,7 @@ export function LetterGrid({ letters = LETTERS, learned = [], selected, scale = 
             key={l.glyph}
             onPress={() => onOpen(i)}
             accessibilityRole="button"
-            accessibilityLabel={labelOf ? labelOf(l) : `${l.name}${known ? ', learned' : ''}`}
+            accessibilityLabel={labelOf ? labelOf(l) : say(`${l.name}${known ? ', learned' : ''}`)}
             style={({ pressed }) => ({
               width: `${100 / across}%`,
               minHeight: 76 * scale,

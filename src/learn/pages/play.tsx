@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, radius, typo } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useSaid } from '@/chrome/useChrome';
 import { ScrollTop } from '@/scrollTop';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -28,6 +28,7 @@ export default function PlayScreen() {
 
 function Play() {
   const ct = useChrome();
+  const said = useSaid('learn'); // what the coach and the harder and easier games say (src/learn/adapt.ts)
   const { level: rawLevel, game: rawGame, passage, step: rawStep, review } = useLocalSearchParams<{ level?: string; game?: string; passage?: string; step?: string; review?: string }>();
   const game = GAMES.find((g) => g.id === rawGame)?.id as GameId | undefined;
   const level = Math.min(LAST_LEVEL, Math.max(1, Number(rawLevel) || 1));
@@ -116,8 +117,7 @@ function Play() {
     say(i, [addedMessage(added.map(label))]);
     remake(i, tierOf(adaptNow(), trackId));
   };
-  // The coach's other messages (levelUpMessage and the like, src/learn/adapt.ts) are lesson text and stay as they are.
-  const stay = (i: number) => { adapt.decline(trackId, open); say(i, [ct(STAY_MESSAGE)]); };
+  const stay = (i: number) => { adapt.decline(trackId, open); say(i, [STAY_MESSAGE]); };
   // The round is over: a solid one brings one new item in by itself, and says which.
   const roundOver = (results: { correct: boolean }[]) => {
     if (!pool) return;
@@ -136,7 +136,7 @@ function Play() {
   ) : null);
   const notice = (i: number) => {
     const lines = note && note.round === round && note.i === i ? note.lines : [];
-    return <>{lines.map((l, k) => <LText key={k} x={ax} bold center>{l}</LText>)}{offer(i)}</>;
+    return <>{lines.map((l, k) => <LText key={k} x={ax} bold center>{said(l)}</LText>)}{offer(i)}</>;
   };
 
   const gameName = game ? ct(GAMES.find((g) => g.id === game)!.title) : ct('Game');
@@ -186,7 +186,7 @@ function Play() {
             finishExtra={(
               <View style={{ alignSelf: 'stretch', gap: 10 }}>
                 {offer(questions.length - 1)}
-                {note && note.round === round && note.i === questions.length - 1 ? note.lines.map((l, k) => <LText key={k} x={ax} center>{l}</LText>) : null}
+                {note && note.round === round && note.i === questions.length - 1 ? note.lines.map((l, k) => <LText key={k} x={ax} center>{said(l)}</LText>) : null}
                 <GameButton title={ct('See my progress')} icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} x={ax} />
               </View>
             )}
