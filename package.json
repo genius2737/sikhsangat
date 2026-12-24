@@ -115,6 +115,7 @@
     "test:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/content.test.mjs",
     "test:player": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/player.test.mjs",
     "test:player-home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/home.test.mjs",
+    "test:unavailable": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/unavailable.test.mjs",
     "test:nitnem": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/data/nitnem.test.mjs",
     "test:preview-stamp": "node backend/previewstamp.test.js",
     "test:share": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/share.test.mjs",

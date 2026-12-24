@@ -351,6 +351,8 @@ export function radioVolumeMode(flagOn: boolean, row: Pick<RadioRow, 'stream' | 
   if (!row.embed) return 'none';
   return os === 'web' && /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(row.embed) ? 'youtube' : 'own';
 }
+// A channel's live stream in YouTube's player (it can be off the air), not one recording.
+export const isLiveEmbed = (url: string) => /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/live_stream\?/.test(url);
 // The same embed address with YouTube's player API switched on (needed to set its volume); nothing else changes.
 export const withJsApi = (url: string) => (/[?&]enablejsapi=1\b/.test(url) ? url : url + (url.includes('?') ? '&' : '?') + 'enablejsapi=1');
 // What YouTube's frame accepts to set its volume (0-100).

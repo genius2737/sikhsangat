@@ -18,6 +18,7 @@ import { PeopleList } from '@/raginame/PeopleList';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { useUnavailable } from '@/listen/useUnavailable';
 import { InPageMark } from '@/inpage/Mark';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { isDeadHere } from '@/links/useWebDead';
@@ -76,6 +77,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   // player plays on to another Shabad when one ends (the next in this list; src/listen/queue.ts).
   const rowPlayOf = useRowPlay(); // feat_inpage_play
   const inPage = useInPage();
+  const unavailable = useUnavailable();
   const startIn = (e: KirtanEntry, collection: 'kirtan' | 'karaoke' = 'kirtan') => {
     const src = items.some((x) => x.id === e.id) ? items : first;
     const playable = src.filter((x) => tapAction(x) === 'play');
@@ -160,7 +162,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const playing = plays && !!current && current.key === toPlayerItem(e).key;
     const here = rowPlayOf && !plays ? rowPlayOf(e.url, e.title) : null;
     const label = here ? here.words : buttonLabel(e, lang);
-    const open = here ? here.name : `${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? '' : `. ${L.opensNote}`}`;
+    const open = here ? here.name : `${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? (e.trackId && unavailable('library', e.trackId) ? `. ${L.notNow}` : '') : `. ${L.opensNote}`}`;
     const quiet = (icon: 'open-outline' | 'mic-outline', text: string, a11y: string, onPress: () => void) => (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
         style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
@@ -173,7 +175,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', e.title), { color: th.ink }]}>{e.title}</Text>
           {e.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: th.ink }}>{e.gurmukhi}</Text> : null}
-          <Text style={[type.small, { color: th.sub }]}>{entryDetail(e, lang, clean)}</Text>
+          <Text style={[type.small, { color: th.sub }]}>{[plays && e.trackId && unavailable('library', e.trackId) ? L.notNow : '', entryDetail(e, lang, clean)].filter(Boolean).join(' · ')}</Text>
           {!plays || hasKaraoke(e) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
               {plays || here?.play ? null : quiet('open-outline', label, open, () => tap(e))}

@@ -8,7 +8,7 @@ import { Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import {
   modeText, nextMode, nextSoundMode, OUTSIDE_LINKS, SOUND_TEXT, TEXT,
-  type PlayerMode, type PlayerReport, type SoundMode,
+  type PlayerMode, type LiveReport, type SoundMode,
 } from '@/amritvela/logic';
 import { LocalRecordings } from '@/amritvela/LocalRecordings';
 import AmritvelaPlayer from '@/amritvela/Player';
@@ -42,7 +42,7 @@ export default function Amritvela() {
   useStopForPlayer(() => { setMode('idle'); setSound('idle'); });
   if (!on('amritvela')) return <Screen style={column}><Stack.Screen options={{ title: TEXT.title }} /><P style={{ textAlign: 'center' }}>{TEXT.off}</P></Screen>;
 
-  const report = (r: PlayerReport) => setMode((m) => nextMode(m, r));
+  const report = (r: LiveReport) => { if (r !== 'offair') setMode((m) => nextMode(m, r)); };
   // One sound at a time (critique M24): YouTube's player, SoundCloud's player and the app's own player each stop the others.
   const watch = () => { closeInPage(); pause(); setSound('idle'); setMode('loading'); };
   const hear = () => { closeInPage(); pause(); setMode('idle'); setSound('loading'); };

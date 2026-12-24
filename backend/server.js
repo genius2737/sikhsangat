@@ -1493,7 +1493,8 @@ const shabadNotesApi = shabadNotes.create({
 
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
-const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps });
+const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, sendCached,
+  knowsTrack: (id) => { const index = library(); return !!(index && index.track(id)); } });
 
 // Ask Sangat Saathi (backend/ask.js, feat_ask_ai): retrieval from BaniDB and from the lists below, then a short answer
 // from the model named in ASK_AI_MODEL, using the server-side key ASK_AI_KEY. Only lists whose feature is on in the app

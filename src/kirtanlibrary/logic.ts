@@ -80,6 +80,7 @@ export const LABELS = {
     bySource: 'By source',
     allSources: 'All sources',
     allRecordings: 'All recordings',
+    notNow: 'Not available now',
   },
   pa: {
     title: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ',
@@ -117,6 +118,7 @@ export const LABELS = {
     bySource: 'ਸਰੋਤ ਅਨੁਸਾਰ',
     allSources: 'ਸਾਰੇ ਸਰੋਤ',
     allRecordings: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ',
+    notNow: 'ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ',
   },
   hi: {
     title: 'कीर्तन लाइब्रेरी',
@@ -154,6 +156,7 @@ export const LABELS = {
     bySource: 'स्रोत के अनुसार',
     allSources: 'सभी स्रोत',
     allRecordings: 'सभी रिकॉर्डिंग',
+    notNow: 'अभी उपलब्ध नहीं',
   },
 } as const;
 

@@ -19,6 +19,9 @@ export const LISTEN_IN_CONTEXT: Record<string, { pa: string; hi: string }> = {
 export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   // Where Continue listening leads for a katha, dhadi, speech or SikhNet recording (src/listen/continueTarget.ts)
   'its own page': { pa: 'ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ', hi: 'इसका अपना पेज' },
+  // A row that keeps failing, and a live station off the air (src/listen/unavailable.ts, EmbedCard.tsx)
+  'Not available now': { pa: 'ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ', hi: 'अभी उपलब्ध नहीं' },
+  'This station is not live right now. It is offered again in an hour.': { pa: 'ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਲਾਈਵ ਨਹੀਂ ਹੈ। ਇੱਕ ਘੰਟੇ ਬਾਅਦ ਇਹ ਫਿਰ ਦਿਖਾਇਆ ਜਾਵੇਗਾ।', hi: 'यह स्टेशन अभी लाइव नहीं है। एक घंटे बाद यह फिर दिखाया जाएगा।' },
   // The player card's More (src/listen/NowPlaying.tsx)
   'Less': { pa: 'ਘੱਟ', hi: 'कम' },
   'More player controls': { pa: 'ਪਲੇਅਰ ਦੇ ਹੋਰ ਕੰਟਰੋਲ', hi: 'प्लेयर के और नियंत्रण' },

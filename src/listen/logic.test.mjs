@@ -102,7 +102,7 @@ test('the player bar shows the Source credit, Open on site, and a plain failure 
   const mini = readFileSync(new URL('./MiniPlayer.tsx', import.meta.url), 'utf8');
   assert.match(mini, /PLAY_TEXT\.openOnSite/);
   const provider = readFileSync(new URL('./PlayerProvider.tsx', import.meta.url), 'utf8');
-  assert.match(provider, /reportFailure\(item\.report, error\)/, 'a failed station stream is counted for the dashboard');
+  assert.match(provider, /reportFailure\(reportOf\(item\), error\)/, 'a failed station stream is counted for the dashboard');
   // Nothing plays by itself: the embed frame gets no autoplay, and the phone WebView waits for a tap.
   assert.doesNotMatch(readFileSync(new URL('./OfficialEmbed.web.tsx', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''), /autoplay/i);
   assert.match(readFileSync(new URL('./OfficialEmbed.tsx', import.meta.url), 'utf8'), /mediaPlaybackRequiresUserAction/);

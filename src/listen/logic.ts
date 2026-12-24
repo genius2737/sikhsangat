@@ -173,11 +173,16 @@ export function linkToItem(l: ListenLink): ListenItem | null {
     url: l.stream, license: '', page: l.url, credit: sourceLine(l.credit), report: { list: l.kind, id: l.id },
   };
 }
+// Which row a failure is counted for: a station's own row, or a Library recording streamed from its link (not a copy
+// saved on this phone).
+export const reportOf = (it: ListenItem): { list: 'radio' | 'kirtan' | 'library'; id: string } | undefined =>
+  it.report ?? (it.kind === 'library' && /^https:\/\//i.test(it.url) ? { list: 'library', id: it.id } : undefined);
 // The player's raw error, as one word for the failure count (same words as backend/listenfail.js REASONS).
 export function failReason(raw: string | null | undefined): string {
   const r = (raw || '').toLowerCase();
   if (r === 'timeout') return 'timeout';
   if (r === 'embed') return 'embed';
+  if (r === 'offair') return 'offair';
   if (/403|401|forbidden|unauthori|cors|blocked|notallowed/.test(r)) return 'refused';
   if (/404|not found|410/.test(r)) return 'notfound';
   if (/format|codec|unsupported|decod|source error|parser/.test(r)) return 'format';

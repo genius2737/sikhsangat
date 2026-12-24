@@ -98,10 +98,10 @@ test('the player page loads the live embed first, then the uploads embed as the 
   assert.ok(HTML.includes(JSON.stringify(UPLOADS_EMBED_URL).slice(1, -1)));
   assert.match(HTML, /show\(C\.live\)/);
   assert.match(HTML, /mode = 'recent'; show\(C\.recent\)/);
-  assert.match(HTML, /onError: function \(\) \{ if \(mine === attempt\) fail\(\); \}/);
+  assert.match(HTML, /onError: function \(\) \{ if \(mine === attempt\) notLive\(\); \}/);
 });
 test('the player page only reports live when YouTube says the video is live', () => {
-  assert.match(HTML, /d\.video_id && d\.isLive === true\) send\('live'\); else fail\(\)/);
+  assert.match(HTML, /d\.video_id && d\.isLive === true\) send\('live'\); else notLive\(\)/);
 });
 test('the player page never starts playback and holds no other address', () => {
   // The one unmute allowed: taking back a mute the app's own Mute made (byApp), never one the person pressed.
@@ -124,14 +124,14 @@ test('the player page in a real JS engine: its script parses', () => {
 
 // The page's script run against a stand-in for YouTube. Checked against YouTube's real player on 6 Dec 2026: a live
 // embed that is not live says "ready" and then also reports error 150, after the page has moved on to recent videos.
-function runPlayerPage() {
+function runPlayerPage(html = HTML) {
   const sent = [], players = [];
   const iframe = (id) => ({ id, src: '', cloneNode: () => iframe(id), parentNode: { replaceChild: (next) => { frame = next; } } });
   let frame = iframe('yt');
   const window = { parent: { postMessage: (m) => sent.push(JSON.parse(m).mode) }, addEventListener() {} };
   window.YT = { Player: function (el, opts) { const p = { el, events: opts.events, video: {}, getVideoData: () => p.video }; players.push(p); return p; } };
   const document = { getElementById: () => frame, createElement: () => ({}), head: { appendChild() {} } };
-  new Function('window', 'document', 'location', 'setTimeout', 'clearTimeout', HTML.match(/<script>([\s\S]*?)<\/script>/)[1])(
+  new Function('window', 'document', 'location', 'setTimeout', 'clearTimeout', html.match(/<script>([\s\S]*?)<\/script>/)[1])(
     window, document, { origin: 'http://localhost' }, () => 1, () => {});
   window.onYouTubeIframeAPIReady();
   return { sent, players };
@@ -174,6 +174,16 @@ test('one player at a time: YouTube, SoundCloud and the app each close the other
   assert.match(page, /const hear = \(\) => \{ closeInPage\(\); pause\(\); setMode\('idle'\); setSound\('loading'\); \}/);
   assert.equal((page.match(/setSound\('loading'\)/g) || []).length, 1, 'SoundCloud opens in one place only');
   assert.match(page, /useStopForPlayer\(\(\) => \{ setMode\('idle'\); setSound\('idle'\); \}\)/);
+});
+test('a live station with nothing behind it reports off air, or live, and never swaps to other videos (critique M18)', () => {
+  const page = playerHtml('https://www.youtube-nocookie.com/embed/live_stream?channel=UCxxxxxxxxxxxxxxxxxxxxxx&enablejsapi=1');
+  const off = runPlayerPage(page); off.players[0].video = { video_id: 'v', isLive: false }; off.players[0].events.onReady();
+  assert.deepEqual(off.sent, ['offair']);
+  const gone = runPlayerPage(page); gone.players[0].events.onError();
+  assert.deepEqual(gone.sent, ['offair'], 'This video is unavailable');
+  const on = runPlayerPage(page); on.players[0].video = { video_id: 'v', isLive: true }; on.players[0].events.onReady(); on.players[0].events.onError();
+  assert.deepEqual(on.sent, ['live']);
+  assert.equal(readMessage({ source: MESSAGE_SOURCE, mode: 'offair' }), 'offair');
 });
 test('nextMode: loading becomes live, recent or failed; recent stays recent; idle and failed stay put', () => {
   assert.equal(nextMode('loading', 'live'), 'live');
@@ -309,7 +319,7 @@ test('every button is big and named for screen readers', () => {
   assert.match(src, /minHeight: 44/, 'the More from the trust rows are 44 px targets');
   assert.match(src, /accessibilityLabel=\{`\$\{TEXT\.watch\}/);
   assert.match(read('./Player.tsx'), /accessibilityLabel=/);
-  assert.match(read('./Player.web.tsx'), /title: `\$\{TEXT\.title\}: YouTube video player`/);
+  assert.match(read('./Player.web.tsx'), /title: label \|\| `\$\{TEXT\.title\}: YouTube video player`/);
 });
 
 // ---------- the switch ----------

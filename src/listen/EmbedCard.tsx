@@ -10,11 +10,16 @@ import { PLAY_TEXT } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 
 const EMBED_VOLUME_NOTE = "Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player.";
+const OFF_AIR = 'This station is not live right now. It is offered again in an hour.';
 import { reportFailure } from './report';
 import { useListen } from './PlayerProvider';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import { embedSupportOf } from './volume';
-import { RADIO_VOLUME_TEXT, radioVolumeMode, withJsApi } from '@/radio/logic';
+import { markOffAir } from './useUnavailable';
+import { isAllowedEmbed } from '@/links/embed';
+import LivePlayer from '@/amritvela/Player';
+import type { LiveReport } from '@/amritvela/logic';
+import { isLiveEmbed, RADIO_VOLUME_TEXT, radioVolumeMode, withJsApi } from '@/radio/logic';
 
 export type EmbedStation = { list: 'radio' | 'kirtan'; id: string; title: string; credit: string; embed: string; url: string };
 
@@ -30,6 +35,17 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
   const ytLevel = mode === 'youtube' ? (muted ? 0 : support === 'full' ? Math.round(appVolume * 100) : 100) : undefined;
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0); // Try again: a new frame each time
+  // A YouTube live station (critique M18): the player page says when the channel is not live. The card then says so, the
+  // station is left out of the lists for an hour and then offered again, so its link is checked again each hour.
+  const live = isAllowedEmbed(station.embed) && isLiveEmbed(station.embed) ? withJsApi(station.embed) : '';
+  const [offAir, setOffAir] = useState(false);
+  const hear = (r: LiveReport) => {
+    if (r === 'failed') fail();
+    if (r !== 'offair' || offAir) return;
+    setOffAir(true);
+    markOffAir(station.list, station.id);
+    reportFailure({ list: station.list, id: station.id }, 'offair');
+  };
   const fail = () => {
     if (failed) return;
     setFailed(true);
@@ -48,7 +64,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
       {/* The credit is a name: only the word Source is in the app language. */}
       {station.credit ? <Text style={[typo('small', source), { color: t.onNavySub, marginTop: 2 }]}>{source}</Text> : null}
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
-        {failed ? (
+        {offAir ? <Text style={[typo('body', ct(OFF_AIR)), { color: t.onNavy }]}>{ct(OFF_AIR)}</Text> : failed ? (
           <>
             <Text style={[typo('body', ct(PLAY_TEXT.embedFailed)), { color: t.onNavy }]}>{ct(PLAY_TEXT.embedFailed)}</Text>
             {/* The words say try again: this loads the station's player afresh (a new frame). */}
@@ -68,7 +84,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
               /* A station's own frame offers no volume API we can use, so the app's Volume does not reach it (request A). */
               <Text testID="embed-volume-note" style={[typo('small', ct(EMBED_VOLUME_NOTE)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(EMBED_VOLUME_NOTE)}</Text>
             )}
-            <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />
+            {live ? <LivePlayer key={tries} live={live} label={`${station.title}: official player`} volume={ytLevel ?? 100} onReport={hear} /> : <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />}
           </>
         )}
       </View>
