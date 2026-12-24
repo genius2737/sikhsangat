@@ -12,7 +12,7 @@ import { useRecordingChanges } from '@/library/hooks';
 import { useAlarmStations } from '@/alarm/choices';
 import { isKirtanLibraryRow } from '@/listen/continueTarget';
 import { cancelSnooze, loadAlarm, snoozeAlarm } from '@/alarm/schedule';
-import { alarmPlan, trackItem, type Alarm } from '@/alarm/logic';
+import { alarmPage, alarmPlan, alarmSummary, trackItem, type Alarm } from '@/alarm/logic';
 import { ROUTINE_HREF } from '@/amritvela/RoutineCard';
 import { useAlarmText } from '@/alarm/useAlarmText';
 import { HomeButton } from '@/page/WayOn';
@@ -73,6 +73,24 @@ export default function AlarmScreen() {
         <View style={{ gap: 10, marginTop: 12 }}>
           <Button title={at('Open Settings')} icon="settings-outline" onPress={() => router.replace('/settings?page=reminders')} />
           <Button title={at('Stop')} tone="ghost" icon="stop" onPress={() => router.replace('/')} />
+        </View>
+      </Screen>
+    );
+  }
+  // Not opened by the alarm: say what is set, or that nothing is, with the way to set it (L8). Nothing starts to play.
+  const shows = alarmPage(alarm, key);
+  if (shows === 'loading' && !key) return <Screen><H>{at('Gurbani alarm')}</H></Screen>;
+  if (alarm && (shows === 'none' || shows === 'set')) {
+    return (
+      <Screen>
+        <H>{at('Gurbani alarm')}</H>
+        <Card>
+          <Text style={[type.title, { color: t.ink }]} accessibilityRole="header">{at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')}</Text>
+          <P muted>{shows === 'none' ? at('Choose the time, the days and a kirtan in Settings.') : alarmSummary(alarm, at)}</P>
+        </Card>
+        <View style={{ gap: 10, marginTop: 12 }}>
+          <Button title={at('Open Settings')} icon="settings-outline" onPress={() => router.push('/settings?page=reminders')} />
+          <HomeButton />
         </View>
       </Screen>
     );

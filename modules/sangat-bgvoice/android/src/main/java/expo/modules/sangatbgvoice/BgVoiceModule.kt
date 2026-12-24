@@ -1,5 +1,6 @@
 package expo.modules.sangatbgvoice
 
+import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -62,6 +63,12 @@ class BgVoiceModule : Module() {
     // The system's own "stop optimising this app?" question; the person answers it. Nothing is changed without that answer.
     Function("openBatterySettings") {
       open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}")))
+    }
+
+    // For the Gurbani alarm (src/alarm/exact.ts): may this app ring at an exact minute? Only read; the person changes it in the
+    // phone's own settings ("Alarms & reminders").
+    Function("exactAlarmsAllowed") {
+      Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
     }
 
     Function("batteryInfo") {

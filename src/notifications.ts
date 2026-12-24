@@ -128,7 +128,7 @@ const isGranted = (p: Notifications.NotificationPermissionsStatus) =>
 // ask=false only checks (used at app start, never shows a prompt).
 // 'blocked' means the system will not ask again; the person has to use system settings.
 // Throws when the phone gives no answer, which is not the same as a no.
-async function askForPermission(ask: boolean, explain = true): Promise<Permission> {
+export async function askForPermission(ask: boolean, explain = true): Promise<Permission> {
   await ensureChannel();
   let p = await Notifications.getPermissionsAsync();
   if (isGranted(p)) return 'granted';

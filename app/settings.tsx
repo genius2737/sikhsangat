@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -25,7 +25,8 @@ import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, SETTINGS_PAGES, UPDATED_FOR_MS, clampFont, contentRow, settingsPage, shownPages } from '@/settings';
-import { applyAlarm, loadAlarm, testAlarm } from '@/alarm/schedule';
+import { applyAlarm, forgetAlarmStopped, loadAlarm, loadAlarmStopped, testAlarm } from '@/alarm/schedule';
+import { readExact } from '@/alarm/exact';
 import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, pickedTrack, type Alarm } from '@/alarm/logic';
 import { useAlarmChoices } from '@/alarm/choices';
 import type { ListenItem } from '@/listen/logic';
@@ -185,7 +186,19 @@ function AlarmSettings() {
   const [a, setA] = useState<Alarm | null>(null);
   const [picking, setPicking] = useState(false);
   const [note, setNote] = useState('');
-  useEffect(() => { if (Platform.OS !== 'web') loadAlarm().then(setA); }, []);
+  const [stopped, setStopped] = useState(false); // the app had to switch the alarm off
+  const [exact, setExact] = useState(readExact); // may it ring at the exact minute (Android)
+  useEffect(() => { if (Platform.OS !== 'web') { loadAlarm().then(setA); loadAlarmStopped().then(setStopped); } }, []);
+  // Back from the phone's own settings: look again, and set the alarm once more when exact alarms have just been allowed.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      const now = readExact();
+      if (exact === 'late' && now === 'ok') loadAlarm().then((saved) => (saved.enabled ? applyAlarm(saved, false, at, true) : null)).catch(() => {});
+      setExact(now);
+    });
+    return () => sub.remove();
+  }, [exact, at]);
   if (Platform.OS === 'web') {
     return (
       <>
@@ -200,6 +213,7 @@ function AlarmSettings() {
     setA(clean);
     const res = await applyAlarm(clean, ask, at);
     setA(res.alarm);
+    setStopped(await loadAlarmStopped());
     if (res.permission !== 'granted') tell(at('Notifications are off'), ct(permissionHelp()));
     return res;
   };
@@ -220,6 +234,23 @@ function AlarmSettings() {
   return (
     <>
       <SectionTitle title={at('Gurbani alarm')} />
+      {stopped && !a.enabled ? (
+        <Card tone="sand">
+          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{at('The Gurbani alarm was turned off')}</Text>
+          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{at('Notifications are not allowed for Sangat Saathi, so the alarm could not ring and was switched off. Your time, days and kirtan are kept.')}</Text>
+          <Text style={[typo('small', ct(permissionHelp())), { color: t.sub, marginTop: 4 }]}>{ct(permissionHelp())}</Text>
+          <Row style={{ marginTop: 12, flexWrap: 'wrap' }}>
+            <Button title={ct('Turn on again')} icon="notifications" onPress={() => turnOn(true)} />
+            <Button title={ct('Leave off')} tone="ghost" onPress={() => { setStopped(false); forgetAlarmStopped(); }} />
+          </Row>
+        </Card>
+      ) : null}
+      {a.enabled && exact === 'late' ? (
+        <Card tone="sand">
+          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{at('This alarm may ring late')}</Text>
+          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{at("Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.")}</Text>
+        </Card>
+      ) : null}
       <ListGroup>
         <Toggle label={a.enabled ? at('Alarm at {time}', { time }) : at('Alarm at {time} (off)', { time })} value={a.enabled} onChange={turnOn} />
         <View style={{ paddingVertical: 8 }}>
@@ -338,11 +369,12 @@ export default function Settings() {
 
 function SettingsList({ has }: { has: { language: boolean } }) {
   const ct = useChrome();
-  // A reminder that the app had to switch off is said here too, where it is seen first.
-  const [stopped, setStopped] = useState(false);
-  useFocusEffect(useCallback(() => { let alive = true; loadTurnedOff().then((k) => { if (alive) setStopped(k.length > 0); }); return () => { alive = false; }; }, []));
-  const lang = useChromeLang();
   const { on } = useContent();
+  const alarmOn = on('kirtan_alarm') && Platform.OS !== 'web';
+  // A reminder or the alarm that the app had to switch off is said here too, where it is seen first.
+  const [stopped, setStopped] = useState(false);
+  useFocusEffect(useCallback(() => { let alive = true; Promise.all([loadTurnedOff(), alarmOn ? loadAlarmStopped() : false]).then(([k, alarm]) => { if (alive) setStopped(k.length > 0 || alarm); }); return () => { alive = false; }; }, [alarmOn]));
+  const lang = useChromeLang();
   return (
     <Screen>
       <ListGroup>
