@@ -15,6 +15,17 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'This page is in English for now.': { pa: 'ਇਹ ਪੰਨਾ ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ।', hi: 'यह पन्ना अभी अंग्रेज़ी में है।' },
     },
   },
+  {
+    where: 'src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers)',
+    text: {
+      '{time} am': { pa: '{time} ਪੂ.ਦੁ.', hi: '{time} पूर्वाह्न' },
+      '{time} pm': { pa: '{time} ਬਾ.ਦੁ.', hi: '{time} अपराह्न' },
+      '{label} hour': { pa: '{label}: ਘੰਟਾ', hi: '{label}: घंटा' },
+      '{label} minute': { pa: '{label}: ਮਿੰਟ', hi: '{label}: मिनट' },
+      '{name}, later': { pa: '{name}, ਅੱਗੇ', hi: '{name}, आगे' },
+      '{name}, earlier': { pa: '{name}, ਪਿੱਛੇ', hi: '{name}, पीछे' },
+    },
+  },
 ];
 
 export const SHELL_TEXT: DraftGroup['text'] = Object.assign({}, ...SHELL_GROUPS.map((g) => g.text));
