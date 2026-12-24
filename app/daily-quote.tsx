@@ -160,6 +160,8 @@ export default function DailyQuote() {
       ) : null}
 
       <SectionTitle title={tr('reminder', lang)} />
+      {/* A web page cannot remind anyone while it is closed, so the website offers no switch that would do nothing. */}
+      {Platform.OS === 'web' ? <Card><P>{tr('reminderPhone', lang)}</P></Card> : (
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <Pill label={prefs.reminder.enabled ? `${tr('reminder', lang)}: ${formatTime(prefs.reminder.hour, prefs.reminder.minute)}` : tr('reminder', lang)}
@@ -170,6 +172,7 @@ export default function DailyQuote() {
         </View>
         {perm !== 'granted' ? <Text style={[type.small, { color: t.ink, marginTop: 10 }]}>{tr('blocked', lang)}</Text> : null}
       </Card>
+      )}
     </Screen>
   );
 }

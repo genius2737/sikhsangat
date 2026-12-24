@@ -83,6 +83,8 @@ export const TEXT = {
   earlier: { pa: '15 ਮਿੰਟ ਪਹਿਲਾਂ', en: '15 minutes earlier', hi: '15 मिनट पहले' },
   later: { pa: '15 ਮਿੰਟ ਬਾਅਦ', en: '15 minutes later', hi: '15 मिनट बाद' },
   blocked: { pa: 'ਯਾਦ-ਦਿਹਾਨੀ ਲਈ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ।', en: 'Reminders need notification permission.', hi: 'याद दिलाने के लिए अनुमति चाहिए।' },
+  // DRAFT for a native reader (Punjabi, Hindi), 24 Dec 2026: in a browser, in place of the reminder's controls.
+  reminderPhone: { pa: 'ਇਹ ਯਾਦ-ਦਿਹਾਨੀ ਸਿਰਫ਼ ਫ਼ੋਨ ਦੀ ਐਪ ਵਿੱਚ ਚੱਲਦੀ ਹੈ।', en: 'This reminder works only in the phone app.', hi: 'यह याद दिलाना केवल फ़ोन के ऐप में चलता है।' },
   reminderTitle: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंगति' },
   reminderBody: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਤਿਆਰ ਹੈ।', en: 'Today’s Pangti is ready.', hi: 'आज की पंगति तैयार है।' },
   source: { pa: 'ਗੁਰਬਾਣੀ: BaniDB (api.banidb.com)', en: 'Gurbani: BaniDB (api.banidb.com)', hi: 'गुरबाणी: BaniDB (api.banidb.com)' },

@@ -39,4 +39,7 @@ assert.deepEqual(pickPangti(fromBani, 'en'), pickPangti(fromServer, 'en'), 'one 
 assert.equal(fromBani.lines[0].heading, true, 'the heading line is never the Pangti');
 assert.equal(dayFromVerses({ date: null, ang: null, verses: vs }), null, 'an undated BaniDB answer is never taken for today');
 assert(TEXT.older.en.includes('not today'));
+// The website has no reminder switch: only the words that it works in the phone app (M45).
+const rem = screen.slice(screen.indexOf("tr('reminder', lang)} />"));
+assert(/Platform\.OS === 'web' \? <Card><P>\{tr\('reminderPhone', lang\)\}<\/P><\/Card> : \(/.test(rem) && rem.indexOf("'reminderPhone'") < rem.indexOf('setReminder('), 'the switch is drawn on phones only');
 console.log('daily quote ok');
