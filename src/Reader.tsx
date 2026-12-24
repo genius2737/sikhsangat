@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
-import { ROW_LABEL, readerMeaningOrder, scriptsViewOn, shownMeanings, toggleMeaningRow } from './library/rowsLogic';
+import { ROW_LABEL, readerMeaningOrder, scriptsViewOn, shownMeaningKeys, shownMeanings, toggleMeaningRow } from './library/rowsLogic';
 import { setMeaningPrefs, useMeaningChoice } from './library/kirtanPrefs';
 import type { MeaningChoice, MeaningPrefs } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
@@ -179,7 +179,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const saved = isFav(saveKey ?? id);
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
-  const model = useMemo(() => (paneOn && verses ? buildSections(verses) : { kind: 'lines' as const, list: [] }), [paneOn, verses]);
+  const model = useMemo(() => (paneOn && verses ? buildSections(verses, baniId) : { kind: 'lines' as const, list: [] }), [paneOn, verses, baniId]);
   const hasPane = paneOn && paneWorthIt(model); // a short text (one shabad, one Ang) has nothing to go to
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
@@ -187,6 +187,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const has = useMemo(() => ({ hindi: !!verses?.some((v) => v.hindi), hindiTranslit: !!verses?.some((v) => v.hindiTranslit) }), [verses]);
   const haveMeaning = useMemo(() => ({ pa: !!verses?.some((v) => v.punjabi), hi: has.hindi, en: !!verses?.some((v) => v.english) }), [verses, has.hindi]);
   const mp = shownMeanings(meaningChoice, haveMeaning);
+  // The meanings on screen now: named under every line only when there are two or more, else once above the text.
+  const shownNow = shownMeaningKeys(aids ? { pa: !!aids.shown.punjabi, hi: !!aids.shown.hindi, en: aids.shown.english } : mp, haveMeaning);
+  const nameMeanings = shownNow.length > 1;
+  const oneMeaning = shownNow.length === 1 ? ROW_LABEL[shownNow[0]].text : null;
   // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
@@ -593,6 +597,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           </View>
         ) : null}
         {verses && header ? header : null}
+        {oneMeaning ? <Text style={[typo('small', tr(oneMeaning, lang)), { color: t.sub, marginBottom: 12 }]}>{tr(oneMeaning, lang)}</Text> : null}
         {verses?.length && sections?.length && polish && !hasPane ? (
           <PolishSectionsPane
             title={L.sections}
@@ -630,6 +635,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             larivaar={s.larivaar}
             gurmukhi={gurmukhiOn}
             meaningsFirst={on('meanings_punjabi')}
+            nameMeanings={nameMeanings}
             lang={lang}
             lit={(!!along && i === hl) || i === found}
             onLayoutAt={onVerseLayout}
@@ -727,8 +733,8 @@ function PaneSheet({ children, still, closeLabel, onClose }: { children: React.R
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, lang }: {
-  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; lang: Lang;
+const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
+  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -748,7 +754,8 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
     ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8 }}>{words}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
-  // Each meaning under a quiet label naming its language. The first one chosen reads at full strength, the others softer.
+  // With two or three meanings on, each stands under a quiet label naming its language; one alone needs none under every
+  // line (M8), its language is said once above the text. The first one chosen reads at full strength, the others softer.
   const meanings = [
     { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && tidyMeaning(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
     { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
@@ -757,7 +764,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
     <View key={m.key} style={{ marginTop: 14 }}>
-      <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text>
+      {nameMeanings ? <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text> : null}
       <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line) }}>{m.words}</Text>
     </View>
   ));

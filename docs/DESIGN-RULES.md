@@ -75,8 +75,9 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
   chosen) drives every label: `useAppLang()` in `src/onboarding/store.tsx`. A screen with its own language chips (Seva,
   Paath audio, Granths, Daily Hukamnama, search, kirtan library) starts in the app language and keeps a tapped chip for
   that screen only; Home and the readers always follow the app language.
-- Which meanings are shown under Gurbani is a separate setting. Each meaning carries a small label with its language,
-  the first at full strength and the others softer; Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
+- Which meanings are shown under Gurbani is a separate setting. With two or more on, each meaning carries a small label with its
+  language; a single one is named once above the text (M8, 24 December 2026).
+  The first is at full strength and the others softer; Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
 - The closing mark never stands alone: every Text that shows Gurbani goes through `src/reader/closing.ts`.
 
 ## Splash (job 74, website)
