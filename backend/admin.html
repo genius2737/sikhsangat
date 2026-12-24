@@ -810,10 +810,11 @@ const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
 let pageSeq = 0;
 const ANY_PAGE = /^\/admin\/(schema|stats|library\/track\/)/; // the shell and the bottom player outlive a page
 // A double press sends one change, not two: while a change is on its way, the same change again is not sent. The second
-// press is never settled, so what follows (the message, the page drawn again) is done once, by the first.
-const sending = new Set();
+// press is never settled, so what follows (the message, the page drawn again) is done once, by the first. A POST that only
+// asks something (a new one belongs in ASKS) always gets its own answer: pages wait for it, and may ask the same twice.
+const sending = new Set(), ASKS = /^\/admin\/(login$|probe$|check-links$|ask\/preview$|points\/preview$)/;
 function api(method, path, body) {
-  const key = method === 'GET' ? '' : `${method} ${path} ${JSON.stringify(body)}`;
+  const key = method === 'GET' || ASKS.test(path) ? '' : `${method} ${path} ${JSON.stringify(body)}`;
   if (sending.has(key)) return new Promise(() => {});
   if (key) sending.add(key);
   return request(method, path, body).finally(() => sending.delete(key));
@@ -2020,6 +2021,7 @@ async function runCheck(f, on) {
       } catch (e) { if (!a.fallbacks) throw e; r = null; }
     }
     if (!r) return AV.checkResult(f, 0, null, { on });
+    if (r.status === 403 && a.signedIn && !me.owner) return { state: 'none', status: 0, count: null, note: 'Only the owner can test this one.' };
     return AV.checkResult(f, r.status, j, { on });
   } catch { return AV.checkResult(f, 0, null, { on }); }
   finally { clearTimeout(timer); }

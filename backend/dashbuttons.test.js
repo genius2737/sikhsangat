@@ -83,6 +83,8 @@ const browserFetch = (u, o = {}) => new Promise((done, no) => {
     net.up = false; await assert.rejects(run("api('POST', '/admin/announcements', { title: 'Test note 3' })"), /Could not reach the server/); net.up = true;
     await run("api('POST', '/admin/announcements', { title: 'Test note 3' })"); assert.equal(await count(), before + 3, 'after a failure it can be pressed again');
     await assert.rejects(run("api('DELETE', '/admin/announcements/nothere')"), /somebody deleted it/);
+    net.wait = 60; const asks = await Promise.all([1, 2].map(() => run("api('POST', '/admin/probe', { url: '/api/version' })"))); net.wait = 0; assert.deepEqual(asks.map((x) => x.status), [200, 200], 'a question asked twice at once is answered twice (Feature check)');
+    for (const p of ['login', 'probe', 'check-links', 'ask/preview', 'points/preview']) assert.equal(run(`ASKS.test('/admin/${p}')`), true, p); for (const p of ['news/fetch', 'import', 'config']) assert.equal(run(`ASKS.test('/admin/${p}')`), false, p);
     ok('a double press sends one change and does what follows once');
 
     // The sign-in ended: a reason, and the page with its open form comes back for the same person.
