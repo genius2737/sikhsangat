@@ -103,6 +103,36 @@ owner. The official pages found:
   example play.sikhnet.com/track/fareedhaa-galeeeae-chikarr-dhoor-ghar-naal-piaarae-naehau (Bhai Jagjit Singh Yogi and
   Bhai Harpal Singh, 8:00); the artist page play.sikhnet.com/artist/baba-farid-ji. Shabads have no bani id either.
 
+## Moved out of the Paath links list (24 Dec 2026), pending owner approval
+
+`src/data/seed/paath_links.json` had 17 SikhNet `/track/` rows (status "needs review"). Starter link lists may not hold
+track or album links (`backend/officiallinks.test.js`), so the rows moved:
+
+- **Into `src/data/seed/bani_audio.json`** (permission pending, shown only after the owner approves): Akaal Ustat (29) by
+  Giani Bhai Mehtab Singh and by Giani Parwinderpal Singh Buttar, and Jaap Sahib (4), Dussehra Mahattam Paath 2019, by
+  Nihung Santhia. Their titles and links name the bani, which that list requires.
+- **Kept here**, because a Paath audio row needs a BaniDB bani id and the seed tests require the title and link to name
+  that bani (the Chandi Di Vaar title is refused on purpose, see above). Title, credit and link are unchanged, all
+  "SikhNet (play.sikhnet.com)", checked 2026-12-24. Once the owner decides how these are filed (a row kind by source and
+  page), they can be added:
+
+| Title | Link |
+|---|---|
+| Bhai Gurdas Ji Vaaran (Bhai Gurcharan Singh Fakar) | https://play.sikhnet.com/track/vaara-bhai-gurdas-ji-0 |
+| Bhai Gurdas Ji Vaaran, Pauri 19 and 20 (Bhai Gurcharan Singh Fakar) | https://play.sikhnet.com/track/vaara-bhai-gurdas-ji-pauri-19-20 |
+| Bhai Nand Lal Ji, full recording (Sant Sujan Singh) | https://play.sikhnet.com/track/bhai-nand-lal-ji-full-recording |
+| Bhai Nand Lal Ji, Deen Duniya (Bhai Manpreet Singh Mehatpur Wale) | https://play.sikhnet.com/track/deen-duniya-gazal-bhai-nand-lal-ji |
+| Bhai Nand Lal Ji, Dil Agar, Diwan-e-Goya (Parminder Singh, Australia) | https://play.sikhnet.com/track/ghazal-dil-agar-bhai-nand-lal-goya-diwan-e-goya |
+| Bachittar Natak (Giani Bhai Mehtab Singh) | https://play.sikhnet.com/track/bachittar-natak |
+| Bachittar Natak, Dussehra Path Mahatam 3 of 18 (Giani Partap Singh) | https://play.sikhnet.com/track/bachitarnatak-318-dussehra-path-mahatam |
+| Selections from Bachittar Natak, Dussehra Mahattam Paath 2019 (Nihung Santhia) | https://play.sikhnet.com/track/3-selections-sri-bachittar-natak-dussehra-mahattam-paath-2019 |
+| Chandi Di Vaar (Giani Bhai Mehtab Singh) | https://play.sikhnet.com/track/chandi-di-vaar |
+| Chandi Di Vaar, part 1 (Bhai Balbir Singh) | https://play.sikhnet.com/track/chandi-di-vaar-part-1 |
+| Chandi Di Vaar, part 2 (Bhai Balbir Singh) | https://play.sikhnet.com/track/chandi-di-vaar-part-2 |
+| Selections from Giaan Parbodh, Dussehra Mahattam Paath 2019 (Nihung Santhia) | https://play.sikhnet.com/track/7-selections-giaan-parbodh-dussehra-mahattam-paath-2019 |
+| Selections from Chaubis Avtar, Dussehra Mahattam Paath 2019 (Nihung Santhia) | https://play.sikhnet.com/track/8-selections-chaubis-avtar-dussehra-mahattam-paath-2019 |
+| Selections from Raam Avtar, Dussehra Mahattam Paath 2019 (Nihung Santhia) | https://play.sikhnet.com/track/9-selections-raam-avtar-dussehra-mahattam-paath-2019 |
+
 ## Candidates not added: not sure they fit the bani
 
 | Bani (BaniDB id) | Candidate (page opened 24 Dec 2026) | Why not added |

@@ -6,6 +6,9 @@
 const fs = require('fs');
 const path = require('path');
 const pa = require('../backend/pageaudio');
+// RETIRED 24 Dec 2026: starter link lists may not hold /track/ links (backend/officiallinks.test.js), so these rows now
+// live in bani_audio.json and docs/bani-audio-missing.md. Running this would put them back and fail that test.
+if (require.main === module) { console.error('add-play-fix-rows.js is retired, see docs/bani-audio-missing.md'); process.exit(1); }
 const FILE = path.join(__dirname, '..', 'src', 'data', 'seed', 'paath_links.json');
 
 const GROUP = 'SikhNet Play: Vaaran, Bhai Nand Lal Ji and Dasam Bani';
