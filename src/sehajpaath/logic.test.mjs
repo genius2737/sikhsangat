@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LICENCE, TIMING, TITLE, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, sharedAngs, tracksForAng, wordsId } from './logic.ts';
+import { LICENCE, TIMING, TITLE, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
 import { parseSaved, isRecording } from '../listen/logic.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -77,6 +77,21 @@ test('each entry plays inside the app, from our server, as a recording', () => {
   assert.ok(isRecording('sehaj'));
   const last = { key: 'sehaj:mehnga-001', kind: 'sehaj', title: 'SGGS Ang-0001-0013', subtitle: '', at: 1 };
   assert.equal(parseSaved(JSON.stringify({ last })).last.kind, 'sehaj');
+});
+
+test('C3: only the recordings the server says it has are shown; an unknown answer shows none', () => {
+  assert.deepEqual(parseHave({ have: [2, 1, 2, 'x', 0, 1.5] }), [2, 1]);
+  assert.deepEqual(parseHave({ have: [] }), []);
+  for (const bad of [null, undefined, 'x', {}, { have: 'all' }, { error: 'Not found' }]) assert.equal(parseHave(bad), null);
+  assert.deepEqual(onServer(tracks, [3, 1]).map((t) => t.no), [1, 3]);
+  assert.deepEqual(onServer(tracks, []), []);
+  assert.deepEqual(onServer(tracks, null), [], 'not known yet: nothing that may not play');
+  assert.deepEqual(tracksForAng(onServer(tracks, [2]), 22).map((t) => t.no), [2], 'the Ang reader offers only the one that is there');
+  const row = read('./components.tsx'), screen = read('../../app/sehaj-paath.tsx'), sggs = read('../../app/sggs.tsx');
+  assert.match(row, /tracksForAng\(onServer\(TRACKS, have\), ang\)/);
+  assert.match(row, /onServer\(TRACKS, have\)\.map\(\(t\) => listenItem/, 'Next never lands on a missing recording');
+  assert.match(screen, /const READY = onServer\(TRACKS, have\)/);
+  assert.match(sggs, /tracksForAng\(recordings, ang\)/);
 });
 
 test('without a server there is nothing to play', () => {

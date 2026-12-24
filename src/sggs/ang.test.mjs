@@ -2,7 +2,7 @@
 // Run: node src/sggs/ang.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { angParam, clampAng, cleanQuery, isAng, lineParam, parseAng, touch } from './ang.ts';
+import { angBack, angMove, angParam, clampAng, cleanQuery, isAng, lineParam, menuUnder, parseAng, touch } from './ang.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -62,11 +62,25 @@ test('the screen reads its link through angParam', () => {
 
 test('Android Back is set up once per reading, not again on every Ang (it would jump ahead of the Reader\'s own Back)', () => {
   const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
-  const at = s.indexOf("BackHandler.addEventListener('hardwareBackPress', () => { setAng(null)");
+  const at = s.indexOf("BackHandler.addEventListener('hardwareBackPress', () => {");
   assert.ok(at > 0);
-  const deps = s.slice(at, s.indexOf('\n', s.indexOf('});', at) + 1) + 80);
-  assert.doesNotMatch(deps, /\}, \[ang, linkedAng\]\)/, 'a new Ang would register the handler again, above the reading options and Sections pane');
-  assert.match(deps, /\}, \[reading, linkedAng\]\)/);
+  assert.match(s.slice(at, at + 300), /backRef\.current\(\); return true; \}\);\s+return \(\) => sub\.remove\(\);\s+\}, \[reading\]\);/);
+});
+
+test('M10: every Ang has its own address, and Back returns to the Ang menu', () => {
+  const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
+  assert.match(s, /const ang = linkedAng;/, 'the address says which Ang is open');
+  assert.doesNotMatch(s, /useState<number \| null>\(linkedAng\)/, 'no second copy of it');
+  assert.equal(angMove(null), 'push', 'from the menu: a screen over it, so Back returns there');
+  assert.equal(angMove(12), 'replace', 'from Ang to Ang: only the address changes');
+  assert.equal(angBack({ name: '(tabs)' }), 'menu', 'a shared address has only Home under it: the menu first');
+  assert.equal(angBack(undefined), 'menu');
+  assert.equal(angBack({ name: 'sggs' }), 'back');
+  assert.equal(angBack({ name: 'favorites' }), 'back', 'from Saved, back to Saved');
+  assert.equal(menuUnder({ name: 'sggs' }), true);
+  assert.equal(menuUnder({ name: 'sggs', params: { ang: '5' } }), false);
+  assert.equal(menuUnder({ name: '(tabs)' }), false);
+  assert.match(s, /if \(ang != null && angBack\(under\(\)\) === 'menu'\) showMenu\(\); else router\.back\(\)/, 'from the menu itself Back leaves');
 });
 
 test('the Ang slider is at least 48 px tall to touch', () => {

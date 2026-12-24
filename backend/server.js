@@ -107,7 +107,8 @@ const sehajCorrectedDir = process.env.SEHAJ_CORRECTED_DIR || path.join(DATA_DIR,
 const avLocal = require('./amritvelalocal');
 const avLocalDir = process.env.AMRITVELA_LOCAL_DIR || path.join(DATA_DIR, 'amritvela-audio');
 const avLocalAudio = sehaj.audio(avLocalDir, '', () => avLocal.allowedNames(avLocalDir), avLocal.EXT);
-const sehajAudio = sehaj.audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'), sehajCorrectedDir);
+const sehajDir = process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio');
+const sehajAudio = sehaj.audio(sehajDir, sehajCorrectedDir);
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 // Recordings on a SikhNet Play or SikhLive.com page, for the app's own player (backend/pageaudio.js).
@@ -1592,6 +1593,11 @@ const server = http.createServer(async (req, res) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
       const c = loadConfig();
       return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    // Which of its recordings are on this server; the app hides the rest.
+    if (req.method === 'GET' && parts[1] === 'sehaj' && parts[2] === 'tracks' && parts.length === 3) {
+      const c = loadConfig();
+      return send(res, 200, { have: c.feat_sehaj === 'on' ? sehaj.available(sehajDir, sehajCorrectedDir, c.feat_sehaj_speed_fix === 'on') : [] }, { 'Cache-Control': 'no-store' });
     }
     // Titles in the chosen language (feat_titles_i18n): only the owner's Punjabi and Hindi titles; nothing else is sent.
     // Only the preview server lets the app show machine suggestions (flagged), for a native reader to check on a phone.

@@ -67,11 +67,12 @@ function barFor(r: ReaderRoom, most: number): ReaderLayout['bar'] {
 }
 
 export function readerLayout(r: ReaderRoom): ReaderLayout {
-  // While the phone's keyboard is up the reader has much less than the screen: then the share is of what is left.
-  const base = r.area >= r.window * 0.75 ? r.window : r.area;
-  const text = Math.min(r.area, Math.ceil(base * TEXT_SHARE));
-  const controls = Math.max(0, r.area - text);
+  // While the phone's keyboard is up the reader has less than that share of the screen: then the share is of what is left.
+  // Where a screen's own row above the text (the Ang box) leaves only just the share, the bar still gets its one row.
   const least = barHeight(BAR_ROW, r.inset);
+  const share = Math.ceil(r.window * TEXT_SHARE);
+  const text = r.area >= share ? Math.min(share, r.area - least) : Math.ceil(r.area * TEXT_SHARE);
+  const controls = Math.max(0, r.area - text);
   // Another recording plays in the floating mini player: it stands on the same room.
   const floating = r.floating ?? 0;
   return readerLayoutIn(r, text, Math.max(0, controls - floating), least);

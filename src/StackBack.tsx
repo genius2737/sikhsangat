@@ -10,11 +10,11 @@ import { MIN_TOUCH, useTheme } from '@/ui';
 // Punjabi and Hindi: native reader check pending (job 109).
 const BACK = { en: 'Back', pa: 'ਪਿੱਛੇ', hi: 'वापस' };
 
-export function StackBack() {
+export function StackBack({ onPress }: { onPress?: () => void }) {
   const t = useTheme();
   const lang = useAppLang();
   return (
-    <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={BACK[lang] ?? BACK.en}
+    <Pressable onPress={onPress ?? (() => router.back())} accessibilityRole="button" accessibilityLabel={BACK[lang] ?? BACK.en}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: MIN_TOUCH / 2, marginLeft: 4, backgroundColor: pressed ? t.sand : 'transparent' })}>
       <Icon name="chevron-back" size={24} color={t.ink} />
     </Pressable>

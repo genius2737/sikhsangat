@@ -16,8 +16,14 @@ export const TIMING = 'timing: shown in the player when verified';
 export const TEXT = {
   play: 'Play',
   pause: 'Pause',
-  noServer: 'Playing needs the app server',
+  checking: 'Looking for the recordings…',
+  none: 'These recordings are not here yet. You can read every Ang in Guru Granth Sahib.',
+  some: 'Only the recordings that are ready to play are shown.',
+  failed: 'Could not find out which recordings are ready. Check your connection and try again.',
+  retry: 'Try again',
+  read: 'Read Guru Granth Sahib',
   intro: 'The whole of Sri Guru Granth Sahib Ji, Ang 1 to 1430, read by Giani Mehnga Singh. Play an entry, or tap its name to read its Angs.',
+  introSome: 'Sri Guru Granth Sahib Ji, read by Giani Mehnga Singh. Play an entry, or tap its name to read its Angs.',
   off: 'Sehaj Paath is not switched on in this version of the app.',
 } as const;
 
@@ -37,6 +43,15 @@ export function cleanTracks(raw: unknown): Track[] {
   }
   return out;
 }
+
+// The server's answer to "which recordings do you have" (GET /api/sehaj/tracks): their numbers, or null for a bad answer.
+export function parseHave(raw: unknown): number[] | null {
+  const have = raw && typeof raw === 'object' ? (raw as { have?: unknown }).have : null;
+  return Array.isArray(have) ? [...new Set(have.filter((n): n is number => Number.isInteger(n) && n > 0))] : null;
+}
+
+// Only the recordings the server has are ever shown: a row that cannot play is not a row (C3). Unknown is not "there".
+export const onServer = (tracks: Track[], have: readonly number[] | null) => (have ? tracks.filter((t) => have.includes(t.no)) : []);
 
 // Every recording that reads this Ang. A boundary Ang is in two: the one that ends on it comes first.
 export const tracksForAng = (tracks: Track[], ang: number) => tracks.filter((t) => ang >= t.angFrom && ang <= t.angTo);

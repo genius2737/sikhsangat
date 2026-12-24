@@ -127,6 +127,8 @@ test('with the phone keyboard up the share is of what is left', () => {
   const l = readerLayout(roomFor({ area: 250, open: 'panel' }));
   assert.equal(l.text, 150);
   assert.equal(l.panelMax, 100);
+  const ang = readerLayout(roomFor({ area: 412 })); // the Ang reader: its own row stands above the text
+  assert.ok(412 - under(ang) >= 0.6 * 568 && ang.player === 'button');
 });
 
 test('H5: the bars step aside on a scroll down by hand and come back on a scroll up, at the start and at the end', () => {

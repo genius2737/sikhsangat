@@ -1,6 +1,6 @@
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): one entry's row, and the entries that read one Ang.
 // Play uses the app's own player (inside the app); tapping the name reads the Ang text.
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Icon } from '@/art/Icon';
@@ -9,19 +9,22 @@ import { API_URL } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import type { ListenItem } from '@/listen/logic';
 import data from '@/data/seed/sehaj_mehnga.json';
-import { LICENCE, SOURCE_FOLDER, TEXT, TITLE, angHref, angLabel, cleanTracks, listenItem, sharedAngs, tracksForAng, type Track } from './logic';
+import { LICENCE, SOURCE_FOLDER, TEXT, TITLE, angHref, angLabel, cleanTracks, listenItem, onServer, sharedAngs, tracksForAng, type Track } from './logic';
+import { useSehajHave } from './have';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 export const TRACKS = cleanTracks(data);
-// The whole paath in order, so Next and Previous move through it.
-const ITEMS = TRACKS.map((t) => listenItem(API_URL, t)).filter((x): x is ListenItem => !!x);
+// The recordings that are there, in order, so Next and Previous move through them and never onto a missing one.
+const itemsOf = (have: number[] | null) => onServer(TRACKS, have).map((t) => listenItem(API_URL, t)).filter((x): x is ListenItem => !!x);
 
 export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const { item, phase, playList, toggle } = useListen();
-  const shared = sharedAngs(TRACKS, track);
+  const { have } = useSehajHave(true);
+  const ITEMS = useMemo(() => itemsOf(have), [have]);
+  const shared = sharedAngs(onServer(TRACKS, have), track);
   const detail = [angLabel(track), track.duration, (DEBUG && !hideDev) && track.timing].filter(Boolean).join(' · ');
   const index = ITEMS.findIndex((x) => x.title === track.original_name);
   const mine = index >= 0 && item?.key === ITEMS[index].key;
@@ -47,7 +50,7 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
         >
           <Icon name={playing ? 'pause-circle-outline' : 'play-circle-outline'} size={32} color={t.icon} />
         </Pressable>
-      ) : <Text style={[type.small, { color: t.sub, paddingRight: 12 }]}>{TEXT.noServer}</Text>}
+      ) : null}
     </View>
   );
 }
@@ -58,7 +61,8 @@ export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: numb
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const [open, setOpen] = useState(false);
-  const tracks = tracksForAng(TRACKS, ang);
+  const { have } = useSehajHave(true);
+  const tracks = tracksForAng(onServer(TRACKS, have), ang);
   if (!tracks.length) return null;
   const label = `Sehaj Paath: ${tracks.length === 1 ? '1 recording' : `${tracks.length} recordings`} of this Ang`;
   return (
