@@ -17,7 +17,7 @@ Every opening waits for one script. What a plain `import` reaches from `app/` is
 
 Which parts of the app are switched on comes from the server. A phone that has been here before has a saved copy and draws at once. On a first opening there is none, only the starter settings the app carries (`DEFAULT_CONFIG` in `src/content.tsx`), and those have many pages off. A page other than Home therefore stayed behind the splash for up to 8 seconds, so as not to say "not switched on" and then change its mind.
 
-Now the splash goes after 1 second at most without an answer (2 on Home and on the pages made of rows that come and go with the switches, and on a phone set to Punjabi or Hindi, whose words can change with the answer). Fonts may keep it up to 2 seconds, as before. Then:
+Now the splash goes after 1 second at most without an answer (2 on Home and on the pages made of rows that come and go with the switches, and on a phone set to Punjabi or Hindi, whose words can change with the answer). Fonts may keep it up to 2 seconds in all, as before. Then:
 
 | The page | What it shows | Examples |
 |---|---|---|
@@ -31,7 +31,33 @@ Now the splash goes after 1 second at most without an answer (2 on Home and on t
 - The rules are in `src/page/waitRules.ts` (one line for each page), the drawing in `src/page/FirstWait.tsx`, the seconds in `src/offline/lazy.ts`. **A new page behind a switch that is off by default needs a line in `waitRules.ts`**; `npm run test:lazy` fails until it has one.
 - The phone app follows the same rules. It cannot know the address that early, so it always waits 2 seconds, and then a page opened from a link waits inside the app too. Not tried on a phone.
 
-TABLES
+### Measured before and after
+
+Seconds from asking the server to the first sight of the page, on a FIRST opening. "Before" is the build of `b913ee5e`, "after" the build with this change. Test server: Calendar and Learn switched on (the starter settings have them off), the Gurus switched off (the starter settings have them on).
+
+| Page | Server answers | Before | After |
+|---|---|---|---|
+| `/` | at once | 0 | 0 |
+| | after 3 s, after 20 s, never | 2 | 2 |
+| `/nitnem`, `/bani/2`, `/kirtan-library`, `/sakhis` | at once | 0 | 0 |
+| | after 3 s | 3 | **1** |
+| | after 20 s, never | 8 | **1** |
+| `/privacy` | at once | 0 | 0 |
+| | after 3 s | 3 | **2** |
+| | after 20 s, never | 8 | **2** |
+| `/learn` (off in the app, on at the server) | at once | 0 | 0 |
+| | after 3 s | 3, splash until then | the page's name at **1**, the lessons at 3 |
+| | after 20 s, never | 8, splash until then | the page's name at **1**, the letters at 8 |
+| `/calendar` (off in the app, on at the server) | at once | 0 | 0 |
+| | after 3 s | 3, splash until then | the page's name at **1**, the calendar at 3 |
+| | after 20 s, never | 8, then "not switched on" (untrue) | the page's name at **1**, at 8 "could not be loaded" with Try again |
+| `/gurus` (on in the app, off at the server) | at once | "not switched on" at 0 | the same |
+| | after 3 s | "not switched on" at 3 | the Gurus at 1, "not switched on" at 3 |
+| | after 20 s, never | the Gurus at 8 | the Gurus at **1** |
+
+With a server that refuses at once every page draws at 0, as before; Calendar then says "could not be loaded" and not "not switched on". On a REPEAT visit (a saved copy of the settings) every page draws at 0 in all five cases, before and after. "After 20 s" is the same as "never", because an ask is given up after 8 seconds.
+
+**How:** the real web build in jsdom (a page without a screen, in Node) with a clock of its own that moves on only when the page has nothing left to do. So this is the waiting alone: work, drawing and loading count as 0, and every run gives the same number (`/` run 5 times on a first opening, each other case twice, all equal; median and worst are therefore the same). It is not the time of a phone or a browser, which adds the download and the start of the script, and the fonts (the splash waits up to 2 seconds for them, at the same time). With the ordinary clock, on a computer at ten times its load, `/nitnem` with no answer took 8.8 and 9.9 seconds before, 2.4 and 3.0 after (two runs each): too noisy for a table. The scripts need jsdom, which the project does not have, so they are not in the repo.
 
 ## To measure after a build (not done: the packages are not installed where this was written)
 
