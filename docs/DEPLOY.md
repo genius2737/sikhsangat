@@ -253,7 +253,7 @@ Every page of the preview showed Cloudflare's error 1101 while about 17 pages we
 **Proven**
 - 1101 is Cloudflare's own page. It means that the code of the Worker at the `workers.dev` address hit an error it did not catch. The Worker's code is not in this repo and never was (all files and the whole history were searched), so it could not be read or tested.
 - The backend could be stopped completely by one signed-in dashboard request with an unreadable body (`kirtan-removed`): one route's error was not caught, and Node then ends the whole process. Fixed.
-- With a large library (8,000 tracks, 2,000 timing files, made up for the test) 50 visitors at once waited up to 12 seconds and 51 of 900 requests were dropped with no answer. Fixed: at most 1.3 seconds and none dropped (`backend/loadtest.test.js`).
+- With a large library (8,000 tracks, 2,000 timing files, made up for the test) 50 visitors at once waited 9 to 12 seconds for their last answer, and in one of two runs 51 of 900 requests were dropped with no answer. Fixed: about 1.3 seconds and none dropped, and 200 visitors about 3.6 seconds (`backend/loadtest.test.js`, on the test computer, without a tunnel).
 - Node closed quiet connections after 5 seconds, while a tunnel keeps them for 90 and uses them again. A request sent in that moment is dropped. Fixed: the server now waits 95 seconds.
 
 **Only possible, not proven**
