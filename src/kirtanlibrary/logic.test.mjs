@@ -86,7 +86,7 @@ test('karaoke: the badge only on Library tracks graded A or B; it plays the trac
   assert.ok(it.kind === 'library' && it.id === 'k1', 'plays as a Library track, so KirtanLines loads its lines');
   assert.equal(KARAOKE_ROUTE, '/kirtan-karaoke', 'the karaoke screen: the player card with the lines, without the Library screen');
   const karaokeScreen = readFileSync(new URL('../../app/kirtan-karaoke.tsx', import.meta.url), 'utf8');
-  assert.match(karaokeScreen, /<NowPlaying \/>/); assert.match(karaokeScreen, /on\('kirtan_library'\)/);
+  assert.match(karaokeScreen, /<NowPlaying words \/>/); assert.match(karaokeScreen, /on\('kirtan_library'\)/);
   const lines = readFileSync(new URL('../library/KirtanLines.tsx', import.meta.url), 'utf8');
   assert.match(lines, /on\('library'\) \|\| on\('kirtan_library'\)/, 'the lines load while only the Kirtan library is on');
   assert.equal(cleanPage({ items: [] }).karaoke, 0);
@@ -95,8 +95,8 @@ test('karaoke: the badge only on Library tracks graded A or B; it plays the trac
   // More > Kirtan library and Listen > Kirtan share one view (KirtanLibraryView.tsx): check the screen and the view.
   const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   assert.match(screen, /hasKaraoke\(e\)/); assert.match(screen, /router\.navigate\(KARAOKE_ROUTE\)/); assert.match(screen, /karaokeOnly/);
-  const layout = readFileSync(new URL('../library/components.tsx', import.meta.url), 'utf8');
-  assert.match(layout, /item\?\.kind === 'library' \? <NowPlaying ragiPage=\{ragiPage\} \/>/, 'the Library screens show the player card with the kirtan lines');
+  const own = readFileSync(new URL('../../app/player.tsx', import.meta.url), 'utf8');
+  assert.match(own, /<NowPlaying page \/>/, 'the player has its own page, with the kirtan lines under More');
 });
 
 test('Play only where an official direct audio address exists; otherwise the button says Opens official player', () => {

@@ -2,17 +2,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { cleanHome, pageAddress, kindOfKey, playerHome } from './home.ts';
+import { cleanHome, kindOfKey, openPlayer, pageAddress, playerHome } from './home.ts';
 import { KINDS } from './logic.ts';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+const ON = { listen: true, library: true };
+const NO_LISTEN = { listen: false, library: true };
 const it = (kind, key, id, more = {}) => ({ kind, key, id, ...more });
 
 test('the Hukamnama goes back to its own day, the Sangrand reading to Sangrand, never to Vyakhya', () => {
-  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), true), '/daily-hukamnama?date=2026-12-24');
-  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:katha:2026-12-24', 'katha:2026-12-24'), true), '/daily-hukamnama?date=2026-12-24');
-  assert.equal(playerHome(it('sangrand', 'vyakhya:sangrand-2026-12', 'sangrand-2026-12'), true), '/sangrand');
-  assert.equal(playerHome(it('vyakhya', 'vyakhya:x', 'x'), true), '/vyakhya');
+  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/daily-hukamnama?date=2026-12-24');
+  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:katha:2026-12-24', 'katha:2026-12-24'), ON), '/daily-hukamnama?date=2026-12-24');
+  assert.equal(playerHome(it('sangrand', 'vyakhya:sangrand-2026-12', 'sangrand-2026-12'), ON), '/sangrand');
+  assert.equal(playerHome(it('vyakhya', 'vyakhya:x', 'x'), ON), '/vyakhya');
 });
 test('one saved by an older version (kind vyakhya) is told apart by its key', () => {
   assert.equal(kindOfKey('vyakhya', 'daily-hukamnama:hukamnama:2026-12-24'), 'hukamnama');
@@ -20,9 +22,9 @@ test('one saved by an older version (kind vyakhya) is told apart by its key', ()
   assert.equal(kindOfKey('vyakhya', 'vyakhya:abc'), 'vyakhya');
 });
 test('every kind has a page; a station opens Radio while Listen is off', () => {
-  for (const k of KINDS) assert.match(playerHome(it(k, `${k}:1`, '1'), true), /^\/[a-z]/, k);
-  assert.equal(playerHome(it('radio', 'radio-stream:1', '1', { report: {}, page: 'https://x.org' }), false), '/radio');
-  assert.equal(playerHome(it('radio', 'radio-stream:1', '1', { report: {}, page: 'https://x.org' }), true), '/listen');
+  for (const k of KINDS) assert.match(playerHome(it(k, `${k}:1`, '1'), ON), /^\/[a-z]/, k);
+  assert.equal(playerHome(it('radio', 'radio-stream:1', '1', { report: {}, page: 'https://x.org' }), NO_LISTEN), '/radio');
+  assert.equal(playerHome(it('radio', 'radio-stream:1', '1', { report: {}, page: 'https://x.org' }), ON), '/listen');
 });
 test('a page to go back to is only ever inside this app', () => {
   assert.equal(cleanHome('/view?url=https%3A%2F%2Fsikhlive.com%2Fa'), '/view?url=https%3A%2F%2Fsikhlive.com%2Fa');
@@ -36,5 +38,27 @@ test('the address of a screen: its path and what it was opened with', () => {
 test('the Hukamnama and Sangrand pages play with their own kind', () => {
   assert.match(read('../../app/daily-hukamnama.tsx'), /kind: 'hukamnama'/);
   assert.match(read('../../app/sangrand.tsx'), /kind: 'sangrand'/);
-  assert.match(read('./MiniPlayer.tsx'), /playerHome\(item/);
+  assert.match(read('./MiniPlayer.tsx'), /openPlayer\(item/);
+});
+test('the small player opens the player\'s own page for kirtan, Library and katha recordings (critique M16)', () => {
+  assert.equal(openPlayer(it('library', 'library:1', '1'), ON), '/player');
+  assert.equal(openPlayer(it('kirtan', 'page:x', 'x', { home: '/view?url=x' }), ON), '/player');
+  assert.equal(openPlayer(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/daily-hukamnama?date=2026-12-24');
+  assert.equal(playerHome(it('library', 'library:1', '1'), { listen: true, library: false }), '/kirtan-library');
+  assert.equal(playerHome(it('kirtan', 'kirtan:list:1', '1'), ON), '/kirtan-library');
+  assert.match(read('../../app/player.tsx'), /<NowPlaying page \/>/);
+  assert.doesNotMatch(read('../library/components.tsx'), /NowPlaying/, 'it no longer sits on top of the Library');
+  assert.match(read('./placement.ts'), /segments\[0\] !== 'player'/);
+});
+test('eight controls show; Shuffle and Repeat are in one place, under More (critique M16)', () => {
+  const now = read('./NowPlaying.tsx');
+  const card = now.slice(now.indexOf('return (\n    <Card'), now.indexOf('{more ? (\n'));
+  const controls = [/<VolumeButton/g, /onPress=\{stop\}/g, /seekBtn\(SEEK_TEXT\.back/g, /round\('play-skip-back'/g, /toggle, true\)/g, /round\('play-skip-forward'/g, /seekBtn\(SEEK_TEXT\.forward/g, /setMore\(!more\)/g];
+  for (const c of controls) assert.equal((card.match(c) || []).length, 1, String(c));
+  assert.doesNotMatch(card, /RagiPicker|QueueList|modeBtn|textBtn|<Pill/, 'the rest is under More');
+  assert.equal((now.match(/setEndMode\(/g) || []).length, 1, 'one place for Shuffle and Repeat');
+});
+test('Play and Pause stay on screen while the ragi list is open (critique L13)', () => {
+  assert.match(read('./NowPlaying.tsx'), /<RagiPicker [^>]*bar=\{playBar\}/);
+  assert.match(read('../dropdown/Dropdown.tsx'), /\{bar \? <View/);
 });

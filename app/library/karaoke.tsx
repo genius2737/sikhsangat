@@ -31,7 +31,7 @@ export default function LibraryKaraoke() {
       <Stack.Screen options={{ title: ct('Karaoke') }} />
       {!enabled ? <LibraryOff /> : playing ? (
         <>
-          <NowPlaying />
+          <NowPlaying words />
           <Text style={[typo('small', ct('The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it.')), { color: t.sub, marginTop: 8, textAlign: 'center' }]}>
             {ct('The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it.')}
           </Text>

@@ -3,7 +3,7 @@
 // Choosing another ragi on the player card opens that ragi's page (their album of the same name, else all tracks).
 import React, { useEffect } from 'react';
 import { FlatList, Text } from 'react-native';
-import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { trCount } from '@/listen/words';
@@ -27,12 +27,6 @@ export default function Album() {
   const find = useScopeQuery(`album:${artist}:${every ? '' : album}`, 300);
   const q = scopes && searchReady(find.q) ? find.q : '';
   const tracks = useTracks({ artist: String(artist), album: every ? null : String(album), heading: String(heading), ...(q ? { q } : {}) }, enabled);
-  const navigation = useNavigation();
-  const ragiPage = {
-    artist: String(artist),
-    list: { album: every ? null : String(album) },
-    follow: (g: Parameters<typeof ragiAddress>[1]) => { if (navigation.isFocused()) router.push(ragiAddress('album', g)); },
-  };
   // An album this ragi does not have (an old link, an edited address): their albums instead.
   const missing = enabled && !every && !!artist && !q && tracks.answered && !tracks.total;
   useEffect(() => {
@@ -57,7 +51,7 @@ export default function Album() {
           <TrackRow track={tr} queue={tracks.tracks} index={index} first={index === 0} last={index === tracks.tracks.length - 1} showArtist={false} />
         )}
         ListHeaderComponent={
-          <LibraryHeader ragiPage={ragiPage}>
+          <LibraryHeader>
             <Text accessibilityRole="header" style={[typo('title', albumName), { color: t.ink }]}>{albumName}</Text>
             {albumNote ? <Text style={[type.small, { color: t.sub }]}>{albumNote}</Text> : null}
             <Text style={[typo('label', byLine), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{byLine}</Text>

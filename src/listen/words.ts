@@ -19,6 +19,11 @@ export const LISTEN_IN_CONTEXT: Record<string, { pa: string; hi: string }> = {
 export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   // Where Continue listening leads for a katha, dhadi, speech or SikhNet recording (src/listen/continueTarget.ts)
   'its own page': { pa: 'ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ', hi: 'इसका अपना पेज' },
+  // The player card's More (src/listen/NowPlaying.tsx)
+  'Less': { pa: 'ਘੱਟ', hi: 'कम' },
+  'More player controls': { pa: 'ਪਲੇਅਰ ਦੇ ਹੋਰ ਕੰਟਰੋਲ', hi: 'प्लेयर के और नियंत्रण' },
+  'Fewer player controls': { pa: 'ਪਲੇਅਰ ਦੇ ਘੱਟ ਕੰਟਰੋਲ', hi: 'प्लेयर के कम नियंत्रण' },
+  'Open the page it came from': { pa: 'ਉਹ ਪੰਨਾ ਖੋਲ੍ਹੋ ਜਿੱਥੋਂ ਇਹ ਚਲਾਇਆ', hi: 'वह पेज खोलें जहाँ से यह चलाया' },
   // The Listen tab (app/(tabs)/listen.tsx) and the words of the player rows (src/listen/logic.ts)
   "Couldn't play": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ', hi: 'चल नहीं सका' },
   'Connecting…': { pa: 'ਜੁੜ ਰਿਹਾ ਹੈ…', hi: 'जुड़ रहा है…' },

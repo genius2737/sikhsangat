@@ -12,8 +12,6 @@ import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
 import { PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
-import NowPlaying from '@/listen/NowPlaying';
-import type { RagiPage } from '@/listen/useRagi';
 import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
 import { collectionOf } from '@/listen/queue';
@@ -203,15 +201,10 @@ export function PageFooter({ more, canLoadMore, loadMore, shown, total }: { more
   );
 }
 
-// Every Library screen: the player card while a library track is loaded, and a stop sign when the feature is off.
-export function LibraryHeader({ children, ragiPage }: { children?: React.ReactNode; ragiPage?: RagiPage }) {
-  const { item } = useListen();
-  return (
-    <View>
-      {item?.kind === 'library' ? <NowPlaying ragiPage={ragiPage} /> : null}
-      {children}
-    </View>
-  );
+// The top of every Library list. The player has its own page (app/player.tsx, critique M16): the small player at the
+// bottom opens it, so it no longer covers the Library.
+export function LibraryHeader({ children }: { children?: React.ReactNode }) {
+  return <View>{children}</View>;
 }
 // FlatList styling shared by the Library screens (page padding plus room for the mini player).
 export function useListStyle() {

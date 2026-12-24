@@ -59,7 +59,7 @@ export default function KirtanKaraoke() {
   return (
     <Screen>
       <Stack.Screen options={{ title: S.title }} />
-      {item ? <NowPlaying /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
+      {item ? <NowPlaying words /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
       <SectionTitle title={S.what} />
       <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
         {can.map((w) => <Text key={w} style={[type.small, { color: t.sub }]}>{`•  ${w}`}</Text>)}

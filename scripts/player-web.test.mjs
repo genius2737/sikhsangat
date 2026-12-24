@@ -199,6 +199,7 @@ async function main() {
 
     await page.getByRole('button', { name: 'Play: Track One' }).click();
     await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'More player controls' }).click(); // the queue, Shuffle and Repeat are under More (24 Dec 2026)
     await page.getByRole('button', { name: /tracks in this list to pick one/ }).click();
 
     await check('the text seek buttons are there with accurate names', async () => {
