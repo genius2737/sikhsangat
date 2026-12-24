@@ -6,7 +6,7 @@ import {
   AGE_GROUPS, EMPTY_STATE, GAMES, LAST_LEVEL, LEVELS, MASTERY_WINDOW, addDays, applyPlacement, buildOnTrack, checkBuild, checkMatch, checkPick,
   clusters, dueKeys, experience, feedback, gameRound, hintNote, notThisOne, isOpen, makeRound, mastery, meaningOf, nextBuildHint, normalize, parseState, pickHint,
   placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
-  todaySummary, traceCheck, gamePool, addRound, parseRounds, ROUNDS_KEPT, scoreCount, skipTracing, TRACING_LEVEL,
+  todaySummary, traceCheck, gamePool, addRound, pressPick, parseRounds, ROUNDS_KEPT, scoreCount, skipTracing, TRACING_LEVEL,
 } from './logic.ts';
 import { EASY_LETTERS } from '../data/gurmukhi.ts';
 import { makeRound as letterQuiz } from '../gurmukhi/quiz.ts';
@@ -371,6 +371,15 @@ test('tracing never holds a learner back: skipping it opens Level 9 and nothing 
 });
 test('no age group is promised pictures the games do not have (M29)', () => {
   assert.ok(AGE_GROUPS.every((a) => !/picture/i.test(a.blurb)));
+});
+
+test('Match Pairs: pressing a chosen bubble again lets go of it, on both sides (L17)', () => {
+  assert.equal(pressPick(null, 'a'), 'a');
+  assert.equal(pressPick('a', 'b'), 'b');
+  assert.equal(pressPick('a', 'a'), null);
+  const src = readFileSync(new URL('./games.tsx', import.meta.url), 'utf8');
+  assert.match(src, /const l = pressPick\(pickL, p\.id\); setPickL\(l\); tryPair\(l, pickR\)/);
+  assert.match(src, /const r = pressPick\(pickR, p\.id\); setPickR\(r\); tryPair\(pickL, r\)/);
 });
 
 console.log(`${n} learn tests passed`);

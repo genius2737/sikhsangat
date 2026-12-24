@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, ProgressBar, radius, type } from '@/ui';
 import {
-  afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
+  afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point, pressPick,
   Question, roundMessage, shuffle, traceCheck, Word, isMarked, scoreCount,
 } from './logic';
 import { Bubble, BubbleState, GameButton, HearIt, LText, PromptCard } from './components';
@@ -204,10 +204,10 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
       <PromptCard prompt={q.prompt} x={x} speech={speech}><LText x={x} muted center>Tap one on the left, then its partner on the right.</LText></PromptCard>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1, gap: 12, alignItems: 'center' }}>
-          {q.pairs.map((p, i) => <Bubble key={p.id} text={p.left} gurmukhi={p.leftG} x={x} size="sm" delay={i} state={state(p.id, pickL)} onPress={solved ? undefined : () => { setPickL(p.id); tryPair(p.id, pickR); }} />)}
+          {q.pairs.map((p, i) => <Bubble key={p.id} text={p.left} gurmukhi={p.leftG} x={x} size="sm" delay={i} state={state(p.id, pickL)} onPress={solved ? undefined : () => { const l = pressPick(pickL, p.id); setPickL(l); tryPair(l, pickR); }} />)}
         </View>
         <View style={{ flex: 1, gap: 12, alignItems: 'center' }}>
-          {rights.map((p, i) => <Bubble key={p.id} text={p.right} gurmukhi={p.rightG} x={x} size="sm" delay={i + 2} state={state(p.id, pickR)} onPress={solved ? undefined : () => { setPickR(p.id); tryPair(pickL, p.id); }} label={p.right} />)}
+          {rights.map((p, i) => <Bubble key={p.id} text={p.right} gurmukhi={p.rightG} x={x} size="sm" delay={i + 2} state={state(p.id, pickR)} onPress={solved ? undefined : () => { const r = pressPick(pickR, p.id); setPickR(r); tryPair(pickL, r); }} label={p.right} />)}
         </View>
       </View>
       <Note x={x} text={note} />

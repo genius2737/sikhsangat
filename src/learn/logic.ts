@@ -266,6 +266,8 @@ export function checkBuild(q: Extract<Question, { kind: 'build' }>, chosen: stri
 export function buildOnTrack(q: Extract<Question, { kind: 'build' }>, chosen: string[]): boolean {
   return chosen.length <= q.answer.length && chosen.every((t, i) => normalize(t) === normalize(q.answer[i]));
 }
+// Pressing a chosen bubble again lets go of it.
+export const pressPick = (picked: string | null, id: string): string | null => (picked === id ? null : id);
 export function checkMatch(pair: Pair, leftId: string, rightId: string): boolean {
   return leftId === pair.id && rightId === pair.id;
 }
