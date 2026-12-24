@@ -42,7 +42,7 @@ function AffirmRow() {
   const lang = useChromeLang();
   const p = useEverywhere();
   const { pool } = useBackgroundLines(p);
-  return <ListItem icon="heart-outline" label={t3(AFFIRM.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
+  return <ListItem icon="leaf" label={t3(AFFIRM.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
 }
 
 function ReminderSettings() {
@@ -424,7 +424,7 @@ function LanguagePage() {
         <SectionTitle title={ct('App language')} />
         <Row style={{ marginBottom: 8 }}>{LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={tour.saved.lang === l} icon={tour.saved.lang === l ? 'checkmark' : undefined} onPress={() => tour.setLang(l)} />)}</Row>
         <ListGroup>
-          <ListItem icon="refresh" label={ct('Repeat the welcome tour')} detail={ct('Language, text size, reminders and a short tour of the app.')} onPress={tour.restart} />
+          <ListItem icon="repeat" label={ct('Repeat the welcome tour')} detail={ct('Language, text size, reminders and a short tour of the app.')} onPress={tour.restart} />
         </ListGroup>
         </>
       ) : null}
