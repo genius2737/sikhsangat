@@ -6,7 +6,7 @@ import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, MOOL_MANTAR_TEXT, WRIT
 import {
   CHECK_PASS, EMPTY_COURSE, GAMES, canRead, checkResult, checkSize, clusters, courseGame, courseGames, courseQuestion,
   courseReview, courseWords, currentStep, experience, finishCheck, finishReading, gameRound, isReadAlong, knownUnits, normalize, parseCourse, readableWords, recordCourse,
-  seeded, setPage, stepCheck, stepOpen, stepPages, toSentences, toWords, unitsOf, weakKeys,
+  seeded, setPage, stepCheck, stepPages, toSentences, toWords, unitsOf, weakKeys,
 } from './logic.ts';
 
 const seed = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
@@ -157,20 +157,18 @@ test('passing needs three in four of the step\'s own questions; review questions
 });
 
 // ---------- unlocking and progress ----------
-test('steps unlock in order: only the first is open at the start, the next opens on a pass', () => {
+test('every step is open to everyone; a pass only moves Continue to the next step (M25)', () => {
+  for (const f of ['course.tsx', 'step.tsx', 'play.tsx']) assert.ok(!/stepOpen|Pass step \{n\} to open|Opens when you pass step/.test(readFileSync(new URL(`../../app/learn/${f}`, import.meta.url), 'utf8')), `${f} locks no step`);
   let s = EMPTY_COURSE;
-  assert.ok(stepOpen(s, COURSE, 0));
-  assert.ok(!stepOpen(s, COURSE, 1));
   assert.equal(currentStep(s, COURSE), 0);
   const fail = [{ level: 1, correct: false }, { level: 1, correct: true }];
   s = finishCheck(s, COURSE, 0, fail);
-  assert.ok(!stepOpen(s, COURSE, 1), 'a missed check keeps the next step closed');
+  assert.equal(currentStep(s, COURSE), 0, 'a missed check does not move on');
   assert.equal(s.best.intro, 0.5);
   s = finishCheck(s, COURSE, 0, [1, 1, 1, 1].map(() => ({ level: 1, correct: true })));
-  assert.ok(stepOpen(s, COURSE, 1) && !stepOpen(s, COURSE, 2));
   assert.equal(currentStep(s, COURSE), 1);
   s = finishCheck(s, COURSE, 0, fail);
-  assert.deepEqual(s.passed, ['intro'], 'a later miss never closes a step');
+  assert.deepEqual(s.passed, ['intro'], 'a later miss never takes a pass away');
   assert.equal(s.best.intro, 1);
   const all = COURSE.reduce((acc, _, i) => finishCheck(acc, COURSE, i, [{ level: i + 1, correct: true }]), EMPTY_COURSE);
   assert.equal(currentStep(all, COURSE), COURSE.length - 1, 'all passed: stays on the last step');

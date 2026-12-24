@@ -9,7 +9,7 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useCoursePath, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { GameButton, HearIt, LText } from '@/learn/components';
 import { Round, RoundResult } from '@/learn/games';
-import { checkResult, courseGames, GAMES, isReadAlong, stepCheck, stepOpen, stepPages } from '@/learn/logic';
+import { checkResult, courseGames, GAMES, isReadAlong, stepCheck, stepPages } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
 import { MissedCard } from '@/learn/CoachCard';
 import { SpeakRow } from '@/gurmukhi/SoundParts';
@@ -63,13 +63,11 @@ function Step() {
   const title = ct('Step {n}: {title}', { n: index + 1, title: ct(step.title) });
   if (!ready || page == null) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }}><Stack.Screen options={{ title }} /></ScrollView>;
 
-  const open = stepOpen(course, steps, index);
   const passed = course.passed.includes(step.id);
   const go = (p: number) => { sound.stop(); const next = Math.max(0, Math.min(pages.length - 1, p)); setPage(next); savePage(step.id, next); };
   const pg = pages[page];
   const long = pg?.big ? Array.from(pg.big).length > 12 : false;
 
-  const openLine = ct('This step opens when you pass the quick check in step {n}.', { n: index });
   const gamesLine = ct('These games only use what you have learned up to step {n}.', { n: index + 1 });
   const stepLine = `${ct('Step {n} of {total}', { n: index + 1, total: steps.length })}${passed ? ` · ${ct('passed')}` : ''}`;
   const pageLine = ct('Page {n} of {total}', { n: page + 1, total: pages.length });
@@ -105,7 +103,7 @@ function Step() {
         <LText x={x} muted center>{ct('Quick check')}</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{r.right} / {r.total}</Text>
         <LText x={x} center bold>
-          {r.passed ? (last ? ct('Well done. You have finished the course.') : ct('Step {n} passed. Step {next} is open.', { n: index + 1, next: index + 2 })) : ct('Not yet. Read the step again, then try the check once more. There is no limit.')}
+          {r.passed ? (last ? ct('Well done. You have finished the course.') : ct('Step {n} passed. Next is step {next}.', { n: index + 1, next: index + 2 })) : ct('Not yet. Read the step again, then try the check once more. There is no limit.')}
         </LText>
         {r.passed ? null : <LText x={x} center muted>{ct('To pass, get {need} of {total} right at the first try.', { need: Math.ceil(r.total * 0.75), total: r.total })}</LText>}
         <MissedCard step={index} scale={s} />
@@ -124,9 +122,7 @@ function Step() {
   return (
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title, headerRight: () => <FavButton item={{ key: `lesson:${index}`, title }} /> }} />
-      {!open ? (
-        <View style={{ gap: 12 }}><P style={typo('body', openLine, 16 * s, 24 * s)}>{openLine}</P><GameButton title={ct('Go to step 1 of the course')} onPress={() => router.replace('/learn/course')} x={x} /></View>
-      ) : phase === 'check' ? (
+      {phase === 'check' ? (
         <ScrollTop.Provider value={toTop}>
         <Round
           key={attempt}

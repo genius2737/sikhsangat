@@ -10,7 +10,7 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { Round, Solved } from '@/learn/games';
 import {
-  courseGame, courseReview, Experience, GameId, gamePool, gameQuestion, GAMES, gameRound, itemLabel, LAST_LEVEL, LEVELS, makeRound, passageRound, Question, stepOpen,
+  courseGame, courseReview, Experience, GameId, gamePool, gameQuestion, GAMES, gameRound, itemLabel, LAST_LEVEL, LEVELS, makeRound, passageRound, Question,
 } from '@/learn/logic';
 import {
   adaptExperience, AdaptState, addedMessage, isQuick, levelDownMessage, levelUpMessage, lookAlike, masteredIn, masteredMessage, MOVE_ON, offerDue, roundKeys,
@@ -141,7 +141,7 @@ function Play() {
   const gameName = game ? ct(GAMES.find((g) => g.id === game)!.title) : ct('Game');
   const title = inCourse ? (review ? ct('Review') : ct('Step {n}: {game}', { n: step + 1, game: gameName }))
     : game ? gameName : ct('Level {n}: {title}', { n: level, title: ct(LEVELS[level - 1].title) });
-  const locked = inCourse ? !stepOpen(course, cd.steps, step) : !game && level > state.reached;
+  const locked = !inCourse && !game && level > state.reached;
   const openNow = pool ? Math.min(pool.keys.length, track?.intro || open) : 0;
   const tierName = ct(TIERS[tier].name);
   const poolLabel = pool ? ct(pool.label) : '';
@@ -152,7 +152,7 @@ function Play() {
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
-        <StateNote art={LearnPhatti} body={inCourse ? ct('This step is not open yet. Pass the quick check in step {n} first.', { n: step }) : ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })} />
+        <StateNote art={LearnPhatti} body={ct('This level is not open yet. Reach 80% in Level {before} first, or take the placement check.', { before: level - 1 })} />
       ) : (
         <>
           <View

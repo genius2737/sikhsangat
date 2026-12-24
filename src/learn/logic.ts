@@ -864,7 +864,7 @@ export function applyPlacement(s: LearnState, level: number): LearnState {
 }
 
 // ---------- step-by-step course (app/learn/course.tsx and step.tsx) ----------
-// Numbered steps from zero to the Mool Mantar. A step opens when the one before it passes its quick check.
+// Numbered steps from zero to the Mool Mantar. Every step is open to everyone; a passed check only marks the way.
 // Games after a step only use what has been taught so far, and items missed in checks or games come back for review.
 export type CourseData = LearnData & { steps: StepSpec[]; gurbani: GurbaniWord[]; mool: MoolWord[]; introCheck: { q: string; options: string[]; explain: string }[]; writingTip: string };
 
@@ -1219,7 +1219,7 @@ export function stepPages(d: CourseData, index: number): Page[] {
   }
   if (step.kind === 'moolmantar') {
     d.mool.forEach((m, i) => pages.push({ title: `Word ${i + 1} of ${d.mool.length}: ${m.roman}`, big: m.gurmukhi, roman: m.roman, recording: m.gurmukhi, body: [m.meaning, ...(m.note ? [m.note] : []), ...(m.gurmukhi === 'ੴ' ? [] : [`In pieces: ${clusters(m.gurmukhi).join(' + ')}`])] }));
-    pages.push({ title: 'All together', big: d.mool.map((m) => m.gurmukhi).join(' ') + ' ॥', roman: d.mool.map((m) => m.roman).join(' '), recording: d.mool.map((m) => m.gurmukhi).join(' ') + ' ॥', body: ['Read it slowly, one word at a time. You have learned every letter and sign in it.'] });
+    pages.push({ title: 'All together', big: d.mool.map((m) => m.gurmukhi).join(' ') + ' ॥', roman: d.mool.map((m) => m.roman).join(' '), recording: d.mool.map((m) => m.gurmukhi).join(' ') + ' ॥', body: ['Read it slowly, one word at a time. The steps before this teach every letter and sign in it.'] });
   }
   return pages;
 }
@@ -1233,7 +1233,6 @@ export type CourseState = {
   best: Record<string, number>; // best check score per step, 0..1
 };
 export const EMPTY_COURSE: CourseState = { v: 1, passed: [], page: {}, items: {}, best: {} };
-export const stepOpen = (s: CourseState, steps: StepSpec[], index: number) => index === 0 || (index > 0 && index < steps.length && s.passed.includes(steps[index - 1].id));
 // The step to carry on with: the first one not passed yet (the last one when every step is passed).
 export function currentStep(s: CourseState, steps: StepSpec[]): number {
   const i = steps.findIndex((st) => !s.passed.includes(st.id));

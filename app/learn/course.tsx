@@ -4,13 +4,13 @@ import { router, Stack } from 'expo-router';
 import { Button, fonts, GURMUKHI_LINE, MIN_TOUCH, P, ProgressBar, radius, Screen, typo, useTheme } from '@/ui';
 import { LHeading, PathStep } from '@/learn/components';
 import { useCourse, useCourseData, useCourseExperience, useLook, useToday } from '@/learn/hooks';
-import { currentStep, stepOpen, weakKeys } from '@/learn/logic';
+import { currentStep, weakKeys } from '@/learn/logic';
 import type { StepKind } from '@/data/course';
 import { GamesGate } from '@/learn/screens';
 import { useChrome } from '@/chrome/useChrome';
 import { MissedCard } from '@/learn/CoachCard';
 
-// The step-by-step course: numbered steps from "What is Gurmukhi?" to the Mool Mantar. Each opens after the one before.
+// The step-by-step course: numbered steps from "What is Gurmukhi?" to the Mool Mantar. Any step can be opened.
 export default function CourseScreen() {
   return <GamesGate><Course /></GamesGate>;
 }
@@ -38,12 +38,12 @@ function Course() {
   // Words made once, so typo() can give each the face and line height of the script it comes out in.
   // A step's own title and summary come from the course (src/data/course.ts) and are not changed here.
   const headline = allDone ? ct('You have finished every step') : ct('Step {n} of {total}: {title}', { n: now + 1, total: steps.length, title: steps[now].title });
-  const intro = allDone ? ct('You can read the Mool Mantar. Go back to any step to read it again, or play the games.') : ct('Short steps, one after another. Each ends with a quick check and a game. Your progress is saved on this phone.');
+  const intro = allDone ? ct('You can read the Mool Mantar. Go back to any step to read it again, or play the games.') : ct('Short steps. Follow them in order, or open any step you like, the Mool Mantar too. Most end with a quick check and a game. Your progress is saved on this phone.');
   const passedLine = ct('{passed} of {total} steps passed', { passed: done, total: steps.length });
   const reviewWord = ct('Time to review');
   const reviewLine = weak.length === 1 ? ct('One thing you found hard is ready to practise again. A short review helps them stay with you.') : ct('{n} things you found hard are ready to practise again. A short review helps them stay with you.', { n: weak.length });
   const clearLine = ct('Clear my step-by-step progress');
-  const confirmLine = ct('Clear the step-by-step progress on this phone? Only step 1 will be open again. Level and game progress stays.');
+  const confirmLine = ct('Clear the step-by-step progress on this phone? Every step starts again as not passed. Level and game progress stays.');
 
   return (
     <Screen>
@@ -67,7 +67,7 @@ function Course() {
       {/* The course is a path: one thread through the step marks, broken only where a new part starts. */}
       <View accessibilityRole="list">
         {steps.map((st, i) => {
-          const open = stepOpen(course, steps, i), passed = course.passed.includes(st.id);
+          const passed = course.passed.includes(st.id);
           const heading = i === 0 || PART[steps[i - 1].kind] !== PART[st.kind] ? PART[st.kind] : null;
           const last = i === steps.length - 1 || PART[steps[i + 1].kind] !== PART[st.kind];
           const current = i === now && !allDone;
@@ -79,15 +79,15 @@ function Course() {
                 n={i + 1}
                 title={`${i + 1}. ${st.title}`}
                 done={passed}
-                open={open}
+                open
                 current={current}
                 first={!!heading}
                 last={last}
                 onPress={() => router.push(`/learn/step?n=${i}`)}
-                label={`${ct('Step {n}, {title}.', { n: i + 1, title: st.title })} ${passed ? ct('Passed.') : open ? ct('Open.') : ct('Locked. Pass step {n} to open it.', { n: i })} ${st.summary}`}
+                label={`${ct('Step {n}, {title}.', { n: i + 1, title: st.title })} ${passed ? ct('Passed.') : ct('Open.')} ${st.summary}`}
               >
                 {st.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 18 * s, lineHeight: GURMUKHI_LINE(18 * s) }}>{st.gurmukhi}</Text> : null}
-                <Text style={[typo('small', open ? st.summary : ct('Opens when you pass step {n}.', { n: i }), 14 * s, 20 * s), { color: look.sub }]}>{open ? st.summary : ct('Opens when you pass step {n}.', { n: i })}</Text>
+                <Text style={[typo('small', st.summary, 14 * s, 20 * s), { color: look.sub }]}>{st.summary}</Text>
               </PathStep>
             </View>
           );
