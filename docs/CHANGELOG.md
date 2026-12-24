@@ -1,5 +1,16 @@
 # Changelog
 
+## The server and the dashboard after the critique of 24 December (`fix/critique-I`)
+
+The server answers every request (a plain "back soon" when it cannot) and goes on after an error; `keepalive.js` starts it
+again if it stops; big answers are built once and not for every visitor; `loadtest.test.js` sends 50 visitors at once
+(docs/DEPLOY.md, section 12). `webstatic.js` and `public/_headers` let browsers keep the hashed script for a year. Only the
+dashboard's own page may use it (`ADMIN_ORIGINS` for more), and each device is slowed down by its own wrong passwords only.
+Each helper has a name and password (Helpers), every change is written down with a name and time and can mostly be undone
+(Changes), and App settings saves only what was changed and never over somebody else's newer change. The first page shows
+what fails to play in every list. The Review queue is in Punjabi as a draft. The store answers match the code
+(docs/release/DATA-SAFETY.md).
+
 ## Kirat: searchable lists, Other, photos and a video link (`feature/ka-kirat`, `feat_kirat`)
 
 Every chooser in Kirat (what you want to post, the category, and the board's kind, category and city filters) is now one compact line that opens a searchable list instead of blocks of buttons. Each of the kind and category lists ends with Other, which opens a box to type your own name; it is kept on the phone and offered next time, offered to everyone once a post using it is approved, and the owner can see and remove saved names on the dashboard's Kirat page. A post can carry up to 4 photos (JPEG, PNG or WebP, 3 MB each, checked by their bytes on the server, location data removed, shown only once the post is approved) and an optional YouTube or Vimeo link that opens in the app's own viewer. See `docs/KIRAT.md`.

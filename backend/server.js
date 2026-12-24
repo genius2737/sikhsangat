@@ -1248,7 +1248,7 @@ function sendFont(req, res, name) {
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
-const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
+const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminwords.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
 // Put together once and again only when one of its files changes; cut at each <script>, where the nonce goes.
 let adminPage = { state: '', pieces: [] };
 function adminPieces() {
@@ -1268,6 +1268,8 @@ function buildAdmin() {
     .replace('/* adminplay.js */', () => fs.readFileSync(path.join(__dirname, 'adminplay.js'), 'utf8'))
     .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
     .replace('/* adminstructure.js */', () => ['adminstructure.js', 'admintreemore.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n'))
+    .replace('/* adminpeople.js */', () => fs.readFileSync(path.join(__dirname, 'adminpeople.js'), 'utf8'))
+    .replace('/* adminwords.js */', () => fs.readFileSync(path.join(__dirname, 'adminwords.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))
@@ -1572,7 +1574,32 @@ const shabadNotesApi = shabadNotes.create({
 
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
-const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps });
+// The row a failure names, as the app shows it, or null: { title }. Every list that plays has its own ids.
+function playedRow(list, id) {
+  if (list === 'radio') return load('radio').find((r) => r.id === id) || null;
+  if (list === 'kirtan') { const e = kirtanEntries({ withLibrary: true }).find((x) => x.id === id) || load('kirtan').find((r) => r.id === id); return e ? { title: e.title } : null; }
+  if (list === 'library') { const index = library(); return index ? index.track(id) : null; }
+  if (list === 'sehaj') { const m = /^mehnga-(\d{3})$/.exec(id); return m && Number(m[1]) >= 1 && Number(m[1]) <= sehaj.TRACKS.length ? { title: `Sehaj Paath, recording ${Number(m[1])}` } : null; }
+  if (list === 'hukamnama') return /^(hukamnama|katha):\d{4}-\d{2}-\d{2}$/.test(id) && hukamApi.read(id.split(':')[1]) ? { title: id.replace(':', ' ') } : null;
+  if (list === 'amritvela') return avLocal.publicTracks(avLocalDir).find((t) => t.id === id) || null;
+  if (list === 'vyakhya') return vyakhyaView().items.find((x) => String(x.id) === id) || null;
+  if (list === 'links') for (const n of officialLinks.NAMES) { const r = load(n).find((x) => String(x.id) === id); if (r) return r; }
+  return null;
+}
+const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
+const PLAY_LISTS = { radio: 'Radio stations', kirtan: 'Kirtan library', library: 'Library (SikhLive)', sehaj: 'Sehaj Paath', hukamnama: 'Daily Hukamnama and Katha', amritvela: 'Amritvela (local files)', vyakhya: 'Vyakhya', links: 'Katha, videos and other links' };
+// The dashboard's first page (M58): what fails to play in every list, recordings that are not on the server at all, and
+// what waits for somebody.
+function overview() {
+  const config = loadConfig(), have = sehaj.available(sehajDir, sehajCorrectedDir, config.feat_sehaj_speed_fix === 'on').length, av = avLocal.readRows(avLocalDir).rows.filter(avLocal.isApproved).length;
+  const missing = { sehaj: { of: sehaj.TRACKS.length, gone: sehaj.TRACKS.length - have }, amritvela: { of: av, gone: av - avLocal.publicTracks(avLocalDir).length } };
+  const safe = (fn, or) => { try { return fn(); } catch (e) { console.error('overview:', e.message); return or; } };
+  return {
+    plays: listenfail.summary(listenFailApi.counts(), (l, id) => safe(() => { const r = playedRow(l, id); return r && (r.title || r.name); }, '')).map((x) => ({ ...x, label: PLAY_LISTS[x.list], on: listenfail.isOn(x.list, config), ...(missing[x.list] || { of: 0, gone: 0 }) })),
+    waiting: { review: safe(() => review.queue((c) => load(c), config, load('videos_links')).waiting, 0), kirat: kiratApi.counts().pending, reported: kiratApi.counts().reported, feedback: feedbackApi.counts().new },
+    changes: changes.page({ limit: 5 }).items,
+  };
+}
 
 // Ask Sangat Saathi (backend/ask.js, feat_ask_ai): retrieval from BaniDB and from the lists below, then a short answer
 // from the model named in ASK_AI_MODEL, using the server-side key ASK_AI_KEY. Only lists whose feature is on in the app
@@ -1728,6 +1755,7 @@ async function helpersRoute(req, res, parts) {
 // Everything under /api/admin once the person is signed in. by: { id, name, owner }.
 async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'me' && req.method === 'GET') return send(res, 200, { id: by.id, name: by.name, owner: by.owner }, { 'Cache-Control': 'no-store' });
+      if (parts[2] === 'overview' && req.method === 'GET') return send(res, 200, overview(), { 'Cache-Control': 'no-store' });
       if (parts[2] === 'changes') return await changesRoute(req, res, parts, url, by);
       if (parts[2] === 'helpers') return await helpersRoute(req, res, parts);
       // The owner's private local library (feat_local_library, docs/LOCAL-LIBRARY.md): the list by ragi, and one file's audio.

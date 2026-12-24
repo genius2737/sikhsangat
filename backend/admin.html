@@ -21,7 +21,7 @@
     --gold:#BE9546; --mint:#E6ECE4; --danger:#9E3B2E;
     --art-line:#8A6526; --art-fill:#F3E3B8; --art-fill2:#DDB866; --art-sky:#F7E9D8;
     --edge:#D2C5A8; /* the thicker bottom edge of a raised card: depth without a shadow (src/theme.ts edge) */
-    --focus:var(--marigold-ink);
+    --focus:var(--marigold-ink); --z:1;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -330,7 +330,20 @@
 
   .toast { position:fixed; bottom:24px; right:24px; max-width:calc(100vw - 48px); display:flex; gap:10px; align-items:center; background:var(--navy); color:var(--on-navy); padding:12px 18px; border-radius:var(--r-card); box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:opacity .18s, transform .18s; pointer-events:none; z-index:10; }
   .toast.show { opacity:1; transform:none; }
-  body:has(.savebar.show) .toast { bottom:96px; }
+  /* Undo, for one minute after a change (backend/adminpeople.js). */
+  .undobar { position:fixed; bottom:24px; left:24px; max-width:calc(100vw / var(--z) - 48px); display:flex; gap:12px; align-items:center; background:var(--navy); color:var(--on-navy); padding:8px 10px 8px 18px; border-radius:var(--r-card); box-shadow:var(--shadow); z-index:9; --focus:var(--marigold); }
+  .undobar[hidden], .notice[hidden] { display:none; }
+  @media (max-width:820px) { .undobar { left:16px; right:16px; bottom:88px; justify-content:space-between; } }
+  .undobar button { color:var(--on-marigold); background:var(--marigold); border-color:var(--marigold); }
+  .bad { color:var(--danger); }
+  /* Text size (navSize): the whole dashboard grows. Lengths tied to the window are divided by it, or they would outgrow it. */
+  body.zoomed { zoom:var(--z); }
+  body.zoomed nav { height:calc(100vh / var(--z)); }
+  body.zoomed #app, body.zoomed #login { min-height:calc(100vh / var(--z)); }
+  body.zoomed dialog { max-width:calc((100vw - 32px) / var(--z)); max-height:calc((100vh - 32px) / var(--z)); }
+  body.zoomed .dbody { max-height:calc(100vh / var(--z) - 220px); }
+  body.zoomed .pv-panel { max-width:calc(100vw / var(--z)); }
+  body:has(.savebar.show) .toast, body:has(.savebar.show) .undobar { bottom:96px; }
   .toast.bad { background:var(--danger); color:var(--card); }
   .toast .tick { display:inline-flex; color:var(--marigold); }
 
@@ -396,6 +409,7 @@
   .pl-lines .hint { color:var(--on-navy-mute); }
   body.has-player main { padding-bottom:calc(64px + var(--player-h, 120px)); }
   body.has-player .toast { bottom:calc(24px + var(--player-h, 120px)); }
+  body.has-player .undobar { bottom:calc(88px + var(--player-h, 120px)); }
 
   /* Preview: a read-only side panel that draws one item as the app does (backend/adminpreview.js) */
   .pv-panel { position:fixed; top:0; right:0; bottom:0; width:min(460px, 100vw); z-index:8; border-radius:var(--r-sheet) 0 0 var(--r-sheet); background:var(--card); border:1px solid var(--line); border-right:0; box-shadow:var(--shadow); display:flex; flex-direction:column; }
@@ -529,6 +543,8 @@
     <div class="art" id="loginArt"></div>
     <h1>Sangat Saathi admin</h1>
     <p class="hint">Sign in to manage the app's content and settings.</p>
+    <label for="who">Your name (helpers only; the owner leaves it empty)</label>
+    <input id="who" type="text" maxlength="40" autocomplete="username" autocapitalize="words" spellcheck="false">
     <label for="pw">Password</label>
     <input id="pw" type="password" autocomplete="current-password">
     <div class="err" id="loginErr" role="alert"></div>
@@ -542,6 +558,8 @@
     <div class="gsearch" id="gsWrap" role="search" hidden><div class="search"><span class="i i-search" aria-hidden="true"></span>
       <input id="gq" type="search" placeholder="Search everything" aria-label="Search every list" aria-keyshortcuts="/" autocomplete="off" spellcheck="false"><kbd aria-hidden="true" id="gqKey">/</kbd></div></div>
     <div class="menu">
+    <button class="item" id="navOverview" data-k="_overview"><span class="lbl">Overview</span></button>
+    <button class="item" id="navChanges" data-k="_changes"><span class="lbl">Changes</span></button>
     <div class="navhead">Content</div>
     <div id="navList"></div>
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
@@ -571,6 +589,7 @@
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
+    <button class="item" id="navHelpers" data-k="_helpers"><span class="lbl">Helpers</span></button>
     <button class="item" id="navFeatures"><span class="lbl">Feature check</span></button>
     <button class="item" id="navExport"><span class="lbl">Export all content</span></button>
     <button class="item" id="navImport"><span class="lbl">Import content…</span></button>
@@ -578,9 +597,12 @@
     <input type="file" id="importFile" accept="application/json,.json" hidden>
     <div class="spacer"></div>
     <button class="item" id="navTheme"><span class="lbl" id="themeLbl">Theme: auto</span></button>
+    <button class="item" id="navSize"><span class="lbl" id="sizeLbl">Text size: 100%</span></button>
+    <button class="item" id="navLang"><span class="lbl" id="langLbl">Language: English</span></button>
     <button class="item" id="navOut"><span class="lbl">Sign out</span></button>
     <button class="item" id="navOutAll"><span class="lbl">Sign out everywhere</span></button>
     <div class="status" id="status" aria-live="polite"></div>
+    <div class="hint" id="whoami" style="padding:4px 12px"></div>
   </nav>
   <div class="content"><div class="notice offline" id="offline" role="status" hidden><span class="i i-alert-circle" aria-hidden="true"></span><div>You are offline. Nothing can be saved until the connection is back.</div></div>
   <main id="main"></main></div>
@@ -603,6 +625,7 @@
   <div class="dfoot"><button type="button" id="askNo">Cancel</button><button type="button" class="primary" id="askYes">OK</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="undobar" id="undoBar" role="region" aria-label="Undo" hidden><span id="undoText" role="status"></span><button type="button" id="undoBtn">Undo</button></div>
 <aside class="pv-panel" id="pvPanel" aria-labelledby="pvTitle" hidden>
   <div class="pv-head"><div style="min-width:0"><h2 id="pvTitle">Preview</h2><span class="hint">Read-only: as the app shows it</span></div><button type="button" id="pvClose" aria-label="Close the preview"><span class="i i-close" aria-hidden="true"></span></button></div>
   <div class="pv-scroll" id="pvScroll"><div class="pv-tools" id="pvTools"></div><div id="pvExtra"></div><div class="pv-phone" id="pvBody"></div></div>
@@ -630,6 +653,7 @@
 /* keyboard.js */
 /* adminkeyboard.js */
 /* audiocleanpage.js */
+/* adminwords.js */
 const $ = (s, el = document) => el.querySelector(s);
 // The app's icons and pictures (backend/adminart.js, made from src/art).
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: AdminArt.css }));
@@ -791,7 +815,8 @@ async function api(method, path, body) {
   const j = r ? await r.json().catch(() => ({})) : {};
   if (left()) return new Promise(() => {});
   if (r.status === 401 && path !== '/admin/login') { logout(); throw new Error('Session expired. Please sign in again.'); }
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { field: j.field, errors: j.errors });
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { field: j.field, errors: j.errors, conflicts: j.conflicts, config: j.config, status: r.status });
+  if (r.headers.get('X-Undo') === '1' && !path.startsWith('/admin/changes')) offerUndo(r.headers.get('X-Change')); // Undo for one minute (adminpeople.js)
   return j;
 }
 let toastTimer;
@@ -808,6 +833,7 @@ function ask(title, bodyHtml, okLabel = 'OK', danger = false) {
   const yes = $('#askYes'); yes.textContent = okLabel; yes.className = danger ? 'danger solid' : 'primary';
   return new Promise((resolve) => {
     const done = (v) => { d.close(); resolve(v); };
+    $('#askNo').textContent = aw('Cancel');
     yes.onclick = () => done(true); $('#askNo').onclick = () => done(false);
     d.oncancel = (e) => { e.preventDefault(); done(false); };
     d.showModal(); $('#askNo').focus();
@@ -818,14 +844,14 @@ function logout() {
   stopPlayer(); closePreview();
   token = null; try { sessionStorage.removeItem('tok'); } catch {}
   if ($('#dlg').open) $('#dlg').close();
-  settingsDirty = false;
+  settingsDirty = false; hideUndo();
   $('#app').style.display = 'none'; $('#login').style.display = 'grid'; $('#pw').value = ''; $('#pw').focus();
 }
 async function login() {
   $('#loginErr').textContent = ''; $('#loginBtn').disabled = true;
   try {
     // device: a signed note that this browser has signed in before, so a stranger's wrong tries never keep it out.
-    const { token: t, device } = await api('POST', '/admin/login', { password: $('#pw').value, device: store.get('ss_admin_device') || undefined });
+    const { token: t, device } = await api('POST', '/admin/login', { name: $('#who').value.trim() || undefined, password: $('#pw').value, device: store.get('ss_admin_device') || undefined });
     token = t; try { sessionStorage.setItem('tok', t); } catch {}
     if (device) store.set('ss_admin_device', device);
     $('#pw').value = '';
@@ -929,7 +955,9 @@ function ptFormula(cfg) {
   form.onsubmit = async (e) => {
     e.preventDefault();
     try {
-      const r = await api('PUT', '/admin/points/config', ptRead());
+      const next = ptRead();
+      if (!(await ask('Save the points formula?', '<p>Everybody\'s points are worked out with these numbers from now on, in the app too. To go back, type the old numbers in again.</p>', 'Save formula'))) return;
+      const r = await api('PUT', '/admin/points/config', next);
       d.config = r.config; settingsDirty = false; ptFormula(r.config); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Formula saved. The app uses it from now.');
     } catch (x) { $('#ptErr').textContent = x.message; }
   };
@@ -997,6 +1025,7 @@ async function ptRows() {
       ${r.nickname ? `<button type="button" class="sm danger" data-ptremove aria-label="Remove ${esc(name(r))} from the board">Remove</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
   $$('[data-pthide]', box).forEach((b) => b.onclick = async () => {
     const tr = b.closest('tr'), hidden = b.dataset.pthide === '1';
+    if (hidden && !(await ask('Hide from the leaderboard?', `<p><b>${esc(tr.dataset.name)}</b> is no longer shown on the board in the app. You can show them again here.</p>`, 'Hide'))) return;
     try { await api('POST', '/admin/points/hide', { id: tr.dataset.id, hidden }); toast(hidden ? 'Hidden from the board' : 'Shown on the board'); ptRows(); } catch (e) { toastErr(e); }
   });
   $$('[data-ptremove]', box).forEach((b) => b.onclick = async () => {
@@ -1050,12 +1079,13 @@ async function boot() {
   // the 10 Portals in their own section and filter); the Portals list itself opens from there (Edit the Portals).
   const kItem = $('#navList [data-k="kirtan"]'); if (kItem) kItem.replaceWith($('#navKirtanLib'));
   groupMenu();
-  await refreshStats();
-  showList(Object.keys(schema.collections)[0]);
+  await Promise.all([refreshStats(), loadMe()]);
+  openPage(showOverview); // the first page says what does not play and what waits (M58)
 }
 // The menu is about forty-five pages. They sit in seven groups that open and close, and a box finds one by name.
 // Items are moved, not copied, so every click handler, count and dot keeps working. A page not listed lands in "More".
 const MENU_GROUPS = [
+  ['Start', ['navOverview', 'navChanges']],
   ['App structure', ['navTree', 'navParity']],
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound', 'navHShabads']],
@@ -1064,7 +1094,7 @@ const MENU_GROUPS = [
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navKirat', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
   ['Names', ['navTitles']],
-  ['App', ['navSettings', 'navOnboarding', 'navFeatures', 'navExport', 'navImport']],
+  ['App', ['navSettings', 'navOnboarding', 'navHelpers', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
   const menu = $('.menu'); if (!menu || menu.dataset.grouped) return; menu.dataset.grouped = '1';
@@ -1098,7 +1128,9 @@ async function go(fn) {
   settingsDirty = false; openPage(fn);
 }
 // A slow page shows as busy; one that cannot load says why and offers Try again.
+let lastPage = () => showOverview(); // the page on screen, to draw it again after Undo or a change of language
 async function openPage(fn) {
+  lastPage = fn;
   const main = $('#main'); main.setAttribute('aria-busy', 'true');
   try { await fn(); } catch (e) { pageError(e, fn); } finally { main.removeAttribute('aria-busy'); }
 }
@@ -1864,7 +1896,7 @@ async function showPreviews() {
   const state = (f) => `<span class="fc-state ${on(f) ? 'fc-ok' : 'fc-off'}">${on(f) ? 'On' : 'Off'} in the app</span>`;
   const rows = [];
   const add = (group, flag, kind, row, detail) => rows.push({ group, flag, kind, row: { ...row, kind }, detail, key: `${kind}:${row.id}` });
-  AV.NITNEM.forEach((b) => add('Nitnem', 'feat_nitnem', 'nitnem', b, `${b.when} · BaniDB bani ${b.id}`));
+  AV.nitnemList(stats && stats.config).forEach((b) => add('Nitnem', 'feat_nitnem', 'nitnem', b, `${b.when} · BaniDB bani ${b.id}`));
   add('Hukamnama', 'feat_hukamnama', 'hukamnama', { id: 'today', title: "Today's Hukamnama" }, 'From BaniDB');
   add('Simran', 'feat_simran', 'simran', { id: 'counter', title: 'Simran counter' }, 'Tap counter with a daily goal');
   add('Learn Gurmukhi / Punjabi', 'feat_games', 'games', { id: 'round', title: 'A sample game round' }, 'From the Learn: words list');
@@ -2973,7 +3005,7 @@ async function reshowStation(id) {
 async function removeRow(id) {
   const def = schema.collections[current], row = view.rows.find((r) => r.id === id);
   const name = row[def.fields[0].key];
-  if (!(await ask('Delete this item?', `<p><b>${esc(name)}</b> will be removed from the app. This cannot be undone. Export first if you want a backup.</p>`, 'Delete', true))) return;
+  if (!(await ask('Delete this item?', `<p><b>${esc(name)}</b> will be removed from the app. You can take it back with Undo for one minute, and later under Changes.</p>`, 'Delete', true))) return;
   try { await api('DELETE', `/admin/${current}/${encodeURIComponent(id)}`); view.rows = view.rows.filter((r) => r.id !== id); renderTable(); afterSave('Deleted'); }
   catch (e) { toastErr(e); }
 }
@@ -3839,7 +3871,10 @@ async function showKirat() {
   $$('.fb-item').forEach((el) => {
     const id = el.dataset.id, x = d.items.find((i) => i.id === id), path = '/admin/kirat/' + encodeURIComponent(id);
     const act = (name, fn) => { const b = $(`[data-act="${name}"]`, el); if (b) b.onclick = async () => { try { await fn(); } catch (e) { toastErr(e); } }; };
-    act('approve', async () => { await api('POST', path + '/approve'); toast('Approved. It is public now.'); await reload(); });
+    act('approve', async () => {
+      const again = x.status === 'approved';
+      if (!(await ask(again ? 'Make this post public again?' : 'Approve this post?', `<p><b>${esc(x.title)}</b> ${again ? `is shown to everyone for another ${Number(d.limits.jobDays)} days` : 'becomes public in the app'}${x.type === 'ardas-request' ? '' : ', with its contact details'}.</p>`, again ? 'Renew' : 'Approve'))) return;
+      await api('POST', path + '/approve'); toast('Approved. It is public now.'); await reload(); });
     act('reject', async () => {
       if (!(await ask('Reject this post?', '<p>It will not be shown. Say why if you like (the author is not told; it is for your own notes).</p><input id="kiWhy" type="text" maxlength="200" aria-label="Reason" style="width:100%">', 'Reject', true))) return;
       await api('POST', path + '/reject', { reason: $('#kiWhy').value }); toast('Rejected'); await reload();
@@ -3948,6 +3983,7 @@ async function showSettings() {
   const sw = (f) => `<div class="switch-row" data-find="${esc(f.key)}"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}${unchecked(f)}</div>
     <label class="switch" style="margin:0"><input type="checkbox" role="switch" name="${esc(f.key)}" id="${fid(f)}" aria-labelledby="${fid(f)}-l" ${cfg[f.key] === 'on' ? 'checked' : ''}><span></span></label></div>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>App settings</h1><div class="sub">Branding and which features the app shows.</div></div>${findBox('cfgFind', 'Search settings')}</div>
+    <div class="notice" id="cfgNewer" role="alert" hidden><span class="i i-alert-circle" aria-hidden="true"></span><div><span id="cfgNewerText"></span> <button type="button" class="sm" id="cfgReload">Load the newest</button></div></div>
     <form id="cfg" novalidate>
       <div class="grid2">
         <div>
@@ -3998,13 +4034,39 @@ async function showSettings() {
   $('#resetCfg').onclick = () => { settingsDirty = false; showSettings(); };
   const save = async () => {
     $('#cfgErr').textContent = ''; $('#saveCfg').disabled = true;
-    try { const d = read(); if (!d.accent.trim()) d.accent = DEFAULT_ACCENT; await api('PUT', '/admin/config', d); settingsDirty = false; await afterSave('Settings saved'); showSettings(); }
-    catch (e) {
+    try {
+      // Only what was changed on this page is sent, with what it was, so nobody else's newer change is written over (H41).
+      const d = read(), first = JSON.parse(initial); if (!d.accent.trim()) d.accent = DEFAULT_ACCENT;
+      const keys = Object.keys(d).filter((k) => d[k] !== first[k]);
+      const send = (was) => api('PUT', '/admin/config', { changes: Object.fromEntries(keys.map((k) => [k, d[k]])), was: Object.fromEntries(keys.map((k) => [k, was[k]])) });
+      try { if (keys.length) await send(cfg); } catch (e) {
+        if (!e.conflicts) throw e;
+        const show = (v) => esc(v === '' ? 'empty' : v);
+        const over = await ask('Someone changed this after you opened the page', `<ul>${e.conflicts.map((c) => `<li><b>${esc(c.label)}</b>: now <b>${show(c.now)}</b>${c.by ? ` (${esc(c.by)}, ${esc(ago(Date.parse(c.at)))})` : ''}, yours is <b>${show(c.mine)}</b></li>`).join('')}</ul><p>Nothing is saved yet. Save yours in its place, or press Cancel to keep theirs and look again.</p>`, 'Save mine', true);
+        if (!over) { newer(e.config); return; }
+        await send(e.config);
+      }
+      settingsDirty = false; await afterSave('Settings saved'); showSettings();
+    } catch (e) {
       $('#cfgErr').textContent = e.message;
       if (e.field) { const el = form.elements[e.field]; const er = $('#c-' + e.field + '-err'); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } if (er) er.textContent = e.message; }
     } finally { const b = $('#saveCfg'); if (b) b.disabled = false; }
   };
   $('#saveCfg').onclick = save;
+  // Settings that somebody saved elsewhere since this page was opened: said at the top, before anything is typed over.
+  const newer = (now) => {
+    const keys = fields.filter((f) => String(now[f.key] ?? '') !== String(cfg[f.key] ?? '')).map((f) => f.key), box = $('#cfgNewer');
+    if (!box || form !== $('#cfg')) return;
+    box.hidden = !keys.length;
+    if (keys.length) { $('#cfgNewerText').textContent = `These settings were changed after you opened this page: ${keys.slice(0, 5).map(flagLabel).join(', ')}${keys.length > 5 ? ` and ${keys.length - 5} more` : ''}.`; }
+  };
+  $('#cfgReload').onclick = async () => { if (settingsDirty && !(await ask('Load the newest settings?', '<p>What you changed on this page and have not saved is lost.</p>', 'Load the newest', true))) return; settingsDirty = false; openPage(showSettings); };
+  const look = async () => {
+    if (form !== $('#cfg')) { clearInterval(looking); window.removeEventListener('focus', look); return; }
+    if (document.hidden || !token) return;
+    try { newer(await fetch('/api/admin/config', { headers: { Authorization: 'Bearer ' + token } }).then((r) => (r.ok ? r.json() : Promise.reject(r)))); } catch { /* asked again in half a minute */ }
+  };
+  const looking = setInterval(look, 30_000); window.addEventListener('focus', look);
   form.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (settingsDirty) save(); } };
   preview();
 }
@@ -4047,42 +4109,49 @@ async function importFile(file) {
 async function showReviewQueue() {
   current = '_reviewq'; mark('_reviewq');
   let q; try { q = await api('GET', '/admin/review-queue'); } catch (e) { return pageError(e, showReviewQueue); }
-  const SW = { review: 'Preview build only', on: 'On for everyone', off: 'Off' };
-  const LBL = { 'needs review': 'Waiting', checked: 'Approved', hidden: 'Hidden' };
-  const row = (s, i) => `<tr><td><input type="checkbox" data-pick="${esc(s.collection)}" value="${esc(i.id)}" aria-label="Pick ${esc(i.title)}"></td>
-    <td>${esc(i.title || i.id)}${s.collection === 'videos_links' ? `<br><span class="hint">${esc(i.section)} · ${i.permission ? 'permission: ' + esc(i.licence) : '<b style="color:var(--danger)">no permission or licence note yet: cannot be approved</b>'}</span>` : (i.sources === false ? '<br><span class="hint" style="color:var(--danger)">no sources recorded</span>' : '')}</td>
+  // Every word through aw(), so the page is there in Punjabi too (backend/adminwords.js, drafts).
+  const w = (text, vars) => esc(aw(text, vars));
+  const SW = { review: aw('Preview build only'), on: aw('On for everyone'), off: aw('Off') };
+  const LBL = { 'needs review': aw('Waiting'), checked: aw('Approved'), hidden: aw('Hidden') };
+  const nameOf = (x) => { const t = aw(x.key); return t === x.key ? x.label : t; };
+  const row = (s, i) => `<tr><td><input type="checkbox" data-pick="${esc(s.collection)}" value="${esc(i.id)}" aria-label="${w('Pick {name}', { name: i.title })}"></td>
+    <td>${esc(i.title || i.id)}${s.collection === 'videos_links' ? `<br><span class="hint">${esc(i.section)} · ${i.permission ? w('permission: {note}', { note: i.licence }) : `<b style="color:var(--danger)">${w('no permission or licence note yet: cannot be approved')}</b>`}</span>` : (i.sources === false ? `<br><span class="hint" style="color:var(--danger)">${w('no sources recorded')}</span>` : '')}</td>
     <td><b>${esc(LBL[i.review] || i.review)}</b></td>
-    <td class="rq-acts"><button type="button" data-one="approve" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'checked' || i.permission === false ? 'disabled' : ''}>Approve</button>
-      <button type="button" data-one="hide" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'hidden' ? 'disabled' : ''}>Hide</button>
-      ${i.review !== 'needs review' ? `<button type="button" data-one="wait" data-col="${esc(s.collection)}" data-id="${esc(i.id)}">Back to waiting</button>` : ''}</td></tr>`;
-  const section = (s) => `<div class="card section"><div class="bar" style="margin:0 0 8px"><div><h2 style="margin:0">${esc(s.label)}</h2>
-      <div class="sub">${s.total} items · ${s.waiting} waiting · ${s.approved} approved · ${s.hidden} hidden · section switch: <b>${esc(SW[s.value] || s.value)}</b></div></div>
-      <div class="rq-acts"><label class="sr" for="sw-${esc(s.key)}">Switch for ${esc(s.label)}</label><select id="sw-${esc(s.key)}" data-flag="${esc(s.key)}" style="width:auto">${['review', 'on', 'off'].map((v) => `<option value="${v}" ${s.value === v ? 'selected' : ''}>${esc(SW[v])}</option>`).join('')}</select>
-      ${s.waiting ? `<button type="button" class="primary" data-all="${esc(s.collection)}">Approve all ${s.waiting} waiting</button>` : ''}
-      ${s.collection ? `<button type="button" data-picked="approve" data-col="${esc(s.collection)}">Approve picked</button><button type="button" data-picked="hide" data-col="${esc(s.collection)}">Hide picked</button>` : ""}</div></div>
-    ${s.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Pick</span></th><th scope="col">Item</th><th scope="col">Review</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${s.items.map((i) => row(s, i)).join('')}</tbody></table></div>` : '<p class="hint">Nothing in this section yet.</p>'}</div>`;
-  $('#main').innerHTML = `<div class="bar"><div><h1>Review queue</h1><div class="sub">${q.total} new items · <b>${q.waiting} waiting</b> · ${q.approved} approved · ${q.hidden} hidden. The public sees an item only when it is approved and its section is switched on for everyone.${q.reviewServer ? ' This server is the preview build: it shows waiting items too.' : ''}</div></div></div>
-    ${q.sections.map(section).join('')}`;
-  $$('#main .card table').forEach((t, i) => tableSearch(t, `reviewq-${i}`, 'Search this section'));
+    <td class="rq-acts"><button type="button" data-one="approve" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'checked' || i.permission === false ? 'disabled' : ''}>${w('Approve')}</button>
+      <button type="button" data-one="hide" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'hidden' ? 'disabled' : ''}>${w('Hide')}</button>
+      ${i.review !== 'needs review' ? `<button type="button" data-one="wait" data-col="${esc(s.collection)}" data-id="${esc(i.id)}">${w('Back to waiting')}</button>` : ''}</td></tr>`;
+  const section = (s) => `<div class="card section"><div class="bar" style="margin:0 0 8px"><div><h2 style="margin:0">${esc(nameOf(s))}</h2>
+      <div class="sub">${w('{total} items · {waiting} waiting · {approved} approved · {hidden} hidden', s)} · ${w('section switch:')} <b>${esc(SW[s.value] || s.value)}</b></div></div>
+      <div class="rq-acts"><label class="sr" for="sw-${esc(s.key)}">${w('Switch for {name}', { name: nameOf(s) })}</label><select id="sw-${esc(s.key)}" data-flag="${esc(s.key)}" style="width:auto">${['review', 'on', 'off'].map((v) => `<option value="${v}" ${s.value === v ? 'selected' : ''}>${esc(SW[v])}</option>`).join('')}</select>
+      ${s.waiting ? `<button type="button" class="primary" data-all="${esc(s.collection)}">${w('Approve all {n} waiting', { n: s.waiting })}</button>` : ''}
+      ${s.collection ? `<button type="button" data-picked="approve" data-col="${esc(s.collection)}">${w('Approve picked')}</button><button type="button" data-picked="hide" data-col="${esc(s.collection)}">${w('Hide picked')}</button>` : ""}</div></div>
+    ${s.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">${w('Pick')}</span></th><th scope="col">${w('Item')}</th><th scope="col">${w('Review')}</th><th scope="col"><span class="sr">${w('Actions')}</span></th></tr></thead><tbody>${s.items.map((i) => row(s, i)).join('')}</tbody></table></div>` : `<p class="hint">${w('Nothing in this section yet.')}</p>`}</div>`;
+  $('#main').innerHTML = `<div${inPunjabi() ? ' lang="pa"' : ''}><div class="bar"><div><h1>${w('Review queue')}</h1><div class="sub">${w('{total} new items · {waiting} waiting · {approved} approved · {hidden} hidden.', q)} ${w('The public sees an item only when it is approved and its section is switched on for everyone.')}${q.reviewServer ? ' ' + w('This server is the preview build: it shows waiting items too.') : ''}</div></div>
+      <div class="tools"><button type="button" id="rqLang" lang="${pickLang() === 'pa' ? 'en' : 'pa'}">${pickLang() === 'pa' ? 'English' : 'ਪੰਜਾਬੀ'}</button></div></div>${draftNote()}
+    ${q.sections.map(section).join('')}</div>`;
+  $('#rqLang').onclick = () => $('#navLang').click();
+  $$('#main .card table').forEach((t, i) => tableSearch(t, `reviewq-${i}`, aw('Search this section')));
   const act = async (collection, ids, action) => {
     try {
       const r = await api('POST', '/admin/review-queue', { collection, ids, action });
-      toast(`${r.changed} changed${r.refused && r.refused.length ? ` · ${r.refused.length} not approved: no permission or licence note` : ''}`, !!(r.refused && r.refused.length));
+      toast(w('{n} changed', { n: r.changed }) + (r.refused && r.refused.length ? ' · ' + w('{n} not approved: no permission or licence note', { n: r.refused.length }) : ''), !!(r.refused && r.refused.length));
       showReviewQueue();
     } catch (e) { toastErr(e); }
   };
   $$('[data-one]').forEach((b) => { b.onclick = () => act(b.dataset.col, [b.dataset.id], b.dataset.one); });
   $$('[data-all]').forEach((b) => { b.onclick = async () => {
-    if (!(await ask('Approve all waiting items?', '<p>Every waiting item in this section becomes approved. The public sees them once the section is switched on for everyone. Items without a permission note are left waiting.</p>', 'Approve all'))) return;
+    if (!(await ask(aw('Approve all waiting items?'), `<p>${w('Every waiting item in this section becomes approved. The public sees them once the section is switched on for everyone. Items without a permission note are left waiting.')}</p>`, aw('Approve all')))) return;
     act(b.dataset.all, 'all', 'approve');
   }; });
-  $$('[data-picked]').forEach((b) => { b.onclick = () => {
+  $$('[data-picked]').forEach((b) => { b.onclick = async () => {
     const ids = $$(`[data-pick="${b.dataset.col}"]:checked`).map((c) => c.value);
-    if (!ids.length) return toast('Pick one or more items first', true);
+    if (!ids.length) return toast(w('Pick one or more items first'), true);
+    const yes = b.dataset.picked === 'approve', sec = q.sections.find((x) => x.collection === b.dataset.col), names = sec ? sec.items.filter((i) => ids.includes(i.id)).map((i) => i.title || i.id) : [];
+    if (!(await ask(aw(yes ? 'Approve {n} picked items?' : 'Hide {n} picked items?', { n: ids.length }), `<ul>${names.slice(0, 5).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${names.length > 5 ? `<p class="hint">${w('and {n} more', { n: names.length - 5 })}</p>` : ''}<p>${w(yes ? 'The public sees approved items once their section is switched on for everyone.' : 'Nobody sees hidden items. You can approve them again later.')}</p>`, aw(yes ? 'Approve' : 'Hide')))) return;
     act(b.dataset.col, ids, b.dataset.picked);
   }; });
   $$('[data-flag]').forEach((s) => { s.onchange = async () => {
-    try { await api('POST', '/admin/review-queue', { flag: s.dataset.flag, value: s.value }); toast('Switch saved'); showReviewQueue(); } catch (e) { toastErr(e); }
+    try { await api('POST', '/admin/review-queue', { flag: s.dataset.flag, value: s.value }); toast(w('Switch saved')); showReviewQueue(); } catch (e) { toastErr(e); }
   }; });
 }
 
@@ -4204,6 +4273,7 @@ function renderBaniGaps() {
 $('#navBaniGaps').onclick = () => go(showBaniGaps);
 
 /* adminstructure.js */
+/* adminpeople.js */
 
 // ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
 // The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two
@@ -4324,7 +4394,7 @@ $('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
 // Phone width: the menu is about two screens tall and sits above the page, so choosing a page brings the page up.
 $('#app nav').addEventListener('click', (e) => {
   const b = e.target.closest('button.item');
-  if (b && !/^(navTheme|navOut|navOutAll|navExport|navImport)$/.test(b.id) && matchMedia('(max-width:820px)').matches) $('#main').scrollIntoView();
+  if (b && !/^(navTheme|navSize|navLang|navOut|navOutAll|navExport|navImport)$/.test(b.id) && matchMedia('(max-width:820px)').matches) $('#main').scrollIntoView();
 });
 $('#navSettings').onclick = () => go(showSettings);
 $('#navLibrary').onclick = () => go(showLibrary);

@@ -163,6 +163,18 @@ export function linkToItem(l: ListenLink): ListenItem | null {
     url: l.stream, license: '', page: l.url, credit: sourceLine(l.credit), report: { list: l.kind, id: l.id },
   };
 }
+// The row a failed recording belongs to, for the dashboard's count (backend/listenfail.js LISTS): the row itself for a
+// station, else read from the key each list gives its items. A person's private library, an outside page and anything
+// typed or pasted are never counted: they are nobody else's business and the owner has no row for them.
+export type ReportRow = { list: 'radio' | 'kirtan' | 'library' | 'sehaj' | 'hukamnama' | 'amritvela' | 'vyakhya' | 'links'; id: string };
+const REPORTED: Partial<Record<string, ReportRow['list']>> = Object.assign(Object.create(null), {
+  radio: 'radio', kirtan: 'kirtan', library: 'library', sehaj: 'sehaj', 'daily-hukamnama': 'hukamnama', amritvela: 'amritvela', vyakhya: 'vyakhya', links: 'links',
+});
+export function reportOf(item: Pick<ListenItem, 'key' | 'id' | 'report'>): ReportRow | undefined {
+  if (item.report) return item.report;
+  const list = REPORTED[item.key.slice(0, item.key.indexOf(':'))];
+  return list && item.id ? { list, id: item.id } : undefined;
+}
 // The player's raw error, as one word for the failure count (same words as backend/listenfail.js REASONS).
 export function failReason(raw: string | null | undefined): string {
   const r = (raw || '').toLowerCase();

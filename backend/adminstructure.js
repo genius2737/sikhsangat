@@ -134,7 +134,7 @@ async function stAct(act, id, from) {
   if (act === 'hide' || act === 'show') return stChange({ op: 'hide', ids: [id], hidden: act === 'hide' });
   if (act === 'up' || act === 'down') return stChange({ op: 'reorder', folder: from, id, dir: act === 'up' ? -1 : 1 });
   if (act === 'remove') return stChange({ op: 'remove', items });
-  if (act === 'delete') return stChange({ op: 'deleteFolder', id });
+  if (act === 'delete') return (await ask('Delete this folder?', `<p><b>${esc(n.title)}</b> is empty and leaves the app. Undo above brings it back.</p>`, 'Delete folder', true)) ? stChange({ op: 'deleteFolder', id }) : undefined;
   if (act === 'add') { const names = await stNames(`New folder in ${n.title}`); if (names) { ST.open.add(id); await stChange({ op: 'addFolder', parent: id, names }); } return; }
   if (act === 'pastehere' && ST.clip) { const clip = ST.clip; ST.open.add(id); await stChange({ op: clip.op, items: clip.items, to: id }); if (clip.op === 'move') { ST.clip = null; renderTree(); } }
 }
@@ -160,7 +160,11 @@ async function stBar(act) {
   if (!items.length) return toast('Tick one or more items first.', true);
   if (act === 'cut' || act === 'copy') { ST.clip = { op: act === 'cut' ? 'move' : 'copy', items }; ST.sel.clear(); renderTree(); return toast(`${items.length} ${act === 'cut' ? 'cut' : 'copied'}. Press Paste here on a folder.`); }
   if (act === 'moveto' || act === 'copyto') return stMove(act === 'moveto' ? 'move' : 'copy', items);
-  if (act === 'hide' || act === 'show') return stChange({ op: 'hide', ids: [...new Set(items.map((x) => x.id))], hidden: act === 'hide' });
+  if (act === 'hide' || act === 'show') {
+    const ids = [...new Set(items.map((x) => x.id))];
+    if (act === 'hide' && ids.length > 1 && !(await ask(`Hide ${ids.length} items?`, `<ul>${ids.slice(0, 5).map((x) => `<li>${esc(stName(x))}</li>`).join('')}</ul>${ids.length > 5 ? `<p class="hint">and ${ids.length - 5} more</p>` : ''}<p>They are no longer shown in the app. Undo above brings them back.</p>`, 'Hide'))) return;
+    return stChange({ op: 'hide', ids, hidden: act === 'hide' });
+  }
 }
 
 async function stSearch() {
