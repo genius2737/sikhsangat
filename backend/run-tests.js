@@ -12,6 +12,7 @@ const COMMANDS = [
   "node admindoor.test.js",
   "node helpers.test.js",
   "node admindash.test.js",
+  "node dashbuttons.test.js",
   "node storepapers.test.js",
   "node backendsecurity.test.js",
   "node racewrites.test.js",
