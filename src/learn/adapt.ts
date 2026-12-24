@@ -6,6 +6,7 @@
 // run this file in Node. Rule-based and on this phone only: no network, no AI service.
 import type { AgeGroup, Experience, GameId, Option, Question, Rand, Sentence, Tile, Word } from './logic';
 import type { Letter, VowelSign } from '../data/gurmukhi';
+import { asksGurbani, isGurbani } from './sacred.ts';
 
 // ---------- difficulty tiers ----------
 export const TOP = 4; // tiers 0 (gentle) to 4 (no help)
@@ -266,9 +267,11 @@ const keyId = (key: string) => key.slice(key.indexOf(':') + 1);
 export function lookAlike(q: Question, x: Experience, d: AdaptData, rand: Rand): Question {
   const count = x.lookAlike;
   if (count <= 0) return q;
-  if (q.kind === 'pick') return pickLookAlike(q, count, d, rand);
-  if (q.kind === 'build') return buildLookAlike(q, count, d, rand);
-  return q;
+  if (q.kind !== 'pick' && q.kind !== 'build') return q;
+  // Gurbani words are never lent to a puzzle as wrong answers or spare bubbles (src/learn/sacred.ts).
+  const safe = { ...d, words: d.words.filter((w) => !isGurbani(w.gurmukhi)), sentences: d.sentences.filter((s) => !isGurbani(s.gurmukhi)) };
+  const out = q.kind === 'pick' ? pickLookAlike(q, count, safe, rand) : buildLookAlike(q, count, safe, rand);
+  return asksGurbani(out) ? q : out;
 }
 function swap(q: Extract<Question, { kind: 'pick' }>, count: number, fresh: Option[], keep: string[] = []): Extract<Question, { kind: 'pick' }> {
   const wrong = q.options.map((o, i) => ({ o, i })).filter(({ o }) => o.id !== q.answer && !keep.includes(o.id));

@@ -34,7 +34,8 @@ The code and tests for these six features are in `docs/UNCHECKED-AUDIT.md`. Test
 ## A native Punjabi reader or a Gurmukhi teacher
 
 8. **Recordings to make first.** These 74 letters, Barakhadi boxes and words have no sound on a phone with only a Hindi
-   voice, because they are tonal sounds: ਘ ਝ ਢ ਧ ਭ, each with its nine vowel signs, and 24 words. The full list by key
+   voice, because they are tonal sounds: ਘ ਝ ਢ ਧ ਭ, each with its nine vowel signs, and 24 words. Then the 27 Gurbani items (the 15 Gurbani words,
+   each word of the Mool Mantar and the whole of it), by a respected reader: no computer voice may read them. The full list by key
    is in `docs/UNCHECKED-AUDIT.md` (section 5). On the live server, the dashboard's missing.csv export says which items
    still have no approved recording.
 9. **Item names.** In `backend/gurmukhi-sound-items.json`, ਢ (`l19`) and ਧ (`l24`) are both named "dhadda". A teacher

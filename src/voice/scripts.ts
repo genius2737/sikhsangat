@@ -342,6 +342,7 @@ export const LINES = {
     low: 'नीचे वाला', high: 'ऊपर वाला',
     nextPage: 'अगले पेज के लिए "नेक्स्ट" दबाइए।',
     lastPage: 'तैयार हों तो "क्विक चेक" शुरू कीजिए।',
+    lastRead: 'पढ़ लिया हो तो नीचे वाला बटन दबाइए। यहाँ कोई चेक नहीं है।',
   },
   en: {
     learnNext: 'When you are ready, press Now you try.',
@@ -357,6 +358,7 @@ export const LINES = {
     low: 'low', high: 'high',
     nextPage: 'Press Next for the next page.',
     lastPage: 'When you are ready, start the quick check.',
+    lastRead: 'When you have read along, press the button below. There is no check here.',
   },
 };
 

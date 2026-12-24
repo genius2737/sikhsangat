@@ -170,7 +170,8 @@ test('every page of every course step has a script in both voices that ends with
         const items = punjabiPage(s, k, p, last, lang, V, LETTERS);
         assert.ok(items.length >= 2, `${s.id} page ${k} ${lang}`);
         assert.equal(items.at(-1).kind, 'next');
-        assert.equal(texts(items.filter((i) => i.kind === 'next')).join(' '), last ? V.LINES[lang === 'hi-IN' ? 'hi' : 'en'].lastPage : V.LINES[lang === 'hi-IN' ? 'hi' : 'en'].nextPage);
+        const end = s.kind === 'gurbani' || s.kind === 'moolmantar' ? 'lastRead' : 'lastPage'; // the Gurbani steps have no check
+        assert.equal(texts(items.filter((i) => i.kind === 'next')).join(' '), last ? V.LINES[lang === 'hi-IN' ? 'hi' : 'en'][end] : V.LINES[lang === 'hi-IN' ? 'hi' : 'en'].nextPage);
         for (const it of items) assert.ok(!GURMUKHI.test(it.text) && !isSacred(it.text), `${s.id} page ${k}: ${it.text}`);
         if (lang === 'hi-IN') for (const it of items) assert.ok(!LATIN.test(it.text), `${s.id} page ${k}: ${it.text}`);
       }

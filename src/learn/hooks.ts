@@ -8,8 +8,9 @@ import { useDisplay } from '@/display/context';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '@/data/course';
 import { useTheme } from '@/ui';
+import { sayAloud } from './say';
 import {
-  Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, LearnData, LearnState,
+  Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, finishReading, LearnData, LearnState,
   parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
   addRound, FinishedRound, parseRounds, courseFinished, courseOpensLevel, currentStep, dueKeys, LAST_UNIT_LEVEL, syncReached,
 } from './logic';
@@ -67,9 +68,10 @@ export function useCourse() {
   const ready = useSyncExternalStore(subscribeCourse, () => courseLoaded);
   const answer = useCallback((a: Answer) => setCourse(recordCourse(course, a, dayKey())), []);
   const finish = useCallback((index: number, results: { level: number; correct: boolean }[]) => setCourse(finishCheck(course, COURSE, index, results)), []);
+  const read = useCallback((index: number) => setCourse(finishReading(course, COURSE, index)), []);
   const page = useCallback((stepId: string, n: number) => setCourse(setPage(course, stepId, n)), []);
   const reset = useCallback(() => setCourse(EMPTY_COURSE), []);
-  return { course: s, ready, answer, finish, page, reset };
+  return { course: s, ready, answer, finish, read, page, reset };
 }
 // One path (feat_learn_gurmukhi_v2): the step-by-step course leads, and passing a unit opens its game level.
 // Runs where levels are shown or used, so the levels are right whichever screen opens first.
@@ -215,7 +217,7 @@ export function useSpeech(rate = 1) {
   const speak = useCallback((text: string) => {
     if (!available || !text) return;
     Speech.stop();
-    Speech.speak(text, { language: 'pa-IN', rate });
+    sayAloud(text, { language: 'pa-IN', rate }); // Gurbani is refused there
   }, [available, rate]);
   return { available, checked, speak };
 }

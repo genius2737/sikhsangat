@@ -1,11 +1,12 @@
 // Voice Tutor rules: what is said for each step, the speaking queue (play, pause, repeat, wait for the learner),
 // when the voice must stay quiet, the voice choice, saved preferences and the names of human recordings.
-// Pure functions with type-only imports: the scripts come in as an argument (`V`, the ./scripts module), so
+// Pure functions; apart from the guard on sacred words, imports are type-only: the scripts come in as an argument (`V`, the ./scripts module), so
 // src/voice/logic.test.mjs can run this file in Node. Nothing here downloads, records or sends anything.
 import type * as Scripts from './scripts';
 import type { CourseStep } from '../harmonium/course';
 import type { Page, StepSpec } from '../data/course';
 import type { Letter, Sign, VowelSign } from '../data/gurmukhi';
+import { mayVoice } from '../learn/sacred.ts';
 
 export type V = typeof Scripts;
 export type Lang = 'hi-IN' | 'en-IN';
@@ -33,16 +34,9 @@ export const rateOf = (speed: Speed) => (speed === 'slow' ? 0.72 : 0.95);
 
 // ---------- text to sentences ----------
 const GURMUKHI = /[਀-੿]/;
-// Sacred words are never given to the phone voice, in any script or language.
-const SACRED = [
-  /[਀-੿]/, /ੴ/,
-  /wah?[ei]\s*-?guru|vahiguru/i, /वाह[ेि]\s*गुरु|वाहिगुरू|वाहेगुरू/,
-  /\bik\s*oa?n+kaa?r/i, /इक\s*ओं?अं?कार|ओंकार/,
-  /\bsat\s*-?naa?m/i, /सति?\s*नाम/,
-  /guru\s+granth/i, /ग्रंथ\s*साहिब/,
-  /mool\s+mantar/i, /मूल\s*मंत्र|मूल\s*मंतर/,
-];
-export const isSacred = (text: string) => SACRED.some((r) => r.test(text));
+// Sacred words are never given to the phone voice, in any script or language (src/learn/sacred.ts holds the list), and no
+// Gurmukhi at all is given to these Hindi and English voices.
+export const isSacred = (text: string) => GURMUKHI.test(text) || !mayVoice(text);
 
 // Gurmukhi and symbols are taken out of a line before a voice reads it (the Gurmukhi stays on screen).
 export function clean(text: string): string {
@@ -228,7 +222,8 @@ export function punjabiPage(step: StepSpec, index: number, page: Page, last: boo
     lines = lang === 'hi-IN' ? v.BUILT_HI.words : v.BUILT_EN.words;
   }
   const L = v.LINES[s];
-  return [...toItems(lines), ...toItems([last ? L.lastPage : L.nextPage], 'next')];
+  const end = step.kind === 'gurbani' || step.kind === 'moolmantar' ? L.lastRead : L.lastPage; // the Gurbani steps are read along, with no check
+  return [...toItems(lines), ...toItems([last ? end : L.nextPage], 'next')];
 }
 
 // A game's intro, said when it opens.

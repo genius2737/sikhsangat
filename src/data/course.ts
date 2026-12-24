@@ -6,7 +6,9 @@
 
 export type Term = { term: string; meaning: string };
 // One screen of a lesson. `big` is shown very large; `say` is what Hear it reads (only when the phone has a Punjabi voice).
-export type Page = { title: string; body: string[]; big?: string; roman?: string; say?: string; terms?: Term[] };
+// Gurbani pages have `recording` instead of `say`: the text whose recording by a person may be played there. No computer
+// voice ever reads it (src/learn/sacred.ts), so with no recording the page says so and there is nothing to press.
+export type Page = { title: string; body: string[]; big?: string; roman?: string; say?: string; recording?: string; terms?: Term[] };
 export type StepKind = 'intro' | 'letters' | 'vowel' | 'sign' | 'joining' | 'words' | 'gurbani' | 'moolmantar';
 export type StepSpec = {
   id: string;

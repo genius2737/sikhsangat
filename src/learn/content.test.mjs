@@ -6,7 +6,8 @@ import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmu
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, MOOL_MANTAR_TEXT, WRITING_TIP } from '../data/course.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { SWARA_PA } from '../harmonium/course.ts';
-import { GAMES, courseGame, courseWords, experience, isGurbaniKey, seeded, stepPages, toSentences, toWords } from './logic.ts';
+import { GAMES, courseGame, courseWords, experience, seeded, stepPages, toSentences, toWords } from './logic.ts';
+import { asksGurbani } from './sacred.ts';
 
 const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const seed = (f) => json(`../data/seed/${f}.json`);
@@ -55,14 +56,14 @@ test('Gurbani words keep the Gurbani spellings the notes rely on', () => {
 
 // ---------- respect ----------
 test('no Gurbani word or Mool Mantar word is used in any game after any step', () => {
-  // Everyday words spelled the same (ਨਾਮ name, ਸੰਗਤ, ਸੇਵਾ) may still be played.
+  // Also the everyday words the Gurbani step teaches (ਸੇਵਾ, ਸੰਗਤ): the wider walk is in ./sacred.test.mjs.
   const sacred = new Set([...GURBANI_WORDS.map((g) => g.gurmukhi), ...MOOL_MANTAR.map((m) => m.gurmukhi)].filter((t) => !courseWords(d).some((w) => w.gurmukhi === t)));
   for (const age of ['little', 'adults']) {
     const x = experience(age);
     for (let i = 0; i < COURSE.length; i++) {
       for (const g of GAMES) {
         for (const q of courseGame(g.id, i, d, x, seeded(i * 3 + 1))) {
-          assert.ok(!isGurbaniKey(q.key) && !(q.kind === 'match' && q.pairs.some((p) => isGurbaniKey(p.key))), `${COURSE[i].id} ${g.id}: ${q.key}`);
+          assert.ok(!asksGurbani(q), `${COURSE[i].id} ${g.id}: ${q.key}`);
           const texts = q.kind === 'pick' ? q.options.map((o) => o.text).concat(q.prompt.gurmukhi ?? [])
             : q.kind === 'build' ? [q.answer.join(q.joiner)] : q.kind === 'match' ? q.pairs.map((p) => p.left) : q.kind === 'trace' ? [q.text] : [];
           for (const t of texts) assert.ok(!sacred.has(t), `${COURSE[i].id} ${g.id}: ${t}`);

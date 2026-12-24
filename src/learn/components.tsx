@@ -4,6 +4,7 @@ import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, typo, useA11yPass, useTh
 import { Icon, type IconName } from '@/art/Icon';
 import { learnSpace, type Experience, type Prompt } from './logic';
 import { useLook } from './hooks';
+import { mayVoice } from './sacred';
 import { decorative, pressedState } from '@/a11y';
 import { useChrome } from '@/chrome/useChrome';
 
@@ -79,12 +80,12 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
   );
 }
 
-// Round "Hear it" button. Hidden when the phone has no Punjabi voice.
+// Round "Hear it" button. Hidden when the phone has no Punjabi voice, and always for Gurbani (src/learn/sacred.ts).
 export function HearIt({ text, speech, x, label: given }: { text?: string; speech: { available: boolean; speak: (s: string) => void }; x: Experience; label?: string }) {
   const { t } = useLook(x);
   const ct = useChrome();
   const label = given ?? ct('Hear it');
-  if (!speech.available || !text) return null;
+  if (!speech.available || !text || !mayVoice(text)) return null;
   return (
     <Pressable
       onPress={() => speech.speak(text)}

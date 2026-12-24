@@ -283,7 +283,9 @@ test('Word Builder gets look-alike spare letters, and the word can still be buil
 });
 test('Sentence Bubbles gets one spare word that is not in the sentence', () => {
   const hard = adaptExperience(x, TOP);
-  const q = gameQuestion('sentence-bubbles', ['sentence:' + sentences[0].id], 6, data, hard, seeded(2));
+  // Not the first sentence: ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ is never cut into bubbles (src/learn/sacred.ts).
+  assert.equal(gameQuestion('sentence-bubbles', ['sentence:' + sentences[0].id], 6, data, hard, seeded(2)), null);
+  const q = gameQuestion('sentence-bubbles', ['sentence:' + sentences[1].id], 6, data, hard, seeded(2));
   const y = lookAlike(q, hard, ad, seeded(2));
   assert.equal(y.tiles.length, q.tiles.length + 1);
   const spare = y.tiles.find((t) => t.id.startsWith('x'));
