@@ -6,7 +6,7 @@ import { Button, Card, GURMUKHI_LINE, MIN_TOUCH, Pill, Row, fonts, hasGurmukhi, 
 import { Icon, type IconName } from '@/art/Icon';
 import { ArchCrown } from '@/art';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
-import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
+import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, modeOff } from './queue';
 import { useRagi, type RagiNav, type RagiPage } from './useRagi';
 import { filterRagis } from './ragi';
 import { Dropdown, type Choice } from '@/dropdown/Dropdown';
@@ -39,11 +39,8 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const [showQueue, setShowQueue] = React.useState(false);
   const [showVolume, setShowVolume] = React.useState(false);
   const ragi = useRagi(ragiPage);
-  // Turning Shuffle or Repeat off goes back to what was chosen before it (Play next, Shuffle or Stop).
-  const seen = React.useRef<EndMode>(endMode);
-  const before = React.useRef<EndMode>('next');
-  React.useEffect(() => { if (seen.current !== endMode) { before.current = seen.current; seen.current = endMode; } }, [endMode]);
-  const offTo = (leaving: EndMode): EndMode => { const b = before.current; return b !== leaving && b !== 'repeat' ? b : 'next'; };
+  // Turning Shuffle or Repeat off goes back to Play next (src/listen/queue.ts modeOff).
+  const off = modeOff(collection);
   if (!item) return null;
   const shown = item.kind === 'library' ? tt('track', item.id, item.title) : item.title;
   const busy = phase === 'loading' || phase === 'buffering';
@@ -180,8 +177,8 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {/* Row 4: Shuffle, Repeat and the Queue. Shuffle and Repeat are the same setting as "When this ends" below. */}
       {kirtan ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-          {queued ? toggleBtn('Shuffle', endMode === 'shuffle', `${ct(endMode === 'shuffle' ? 'Shuffle on' : 'Shuffle off')}. ${ct(END_TEXT.shuffle.note)}`, () => setEndMode(endMode === 'shuffle' ? offTo('shuffle') : 'shuffle')) : null}
-          {toggleBtn('Repeat', endMode === 'repeat', `${ct(endMode === 'repeat' ? 'Repeat this {what} on' : 'Repeat this {what} off', { what: ct(skip.one) })}. ${ct(END_TEXT.repeat.note)}`, () => setEndMode(endMode === 'repeat' ? (queued ? offTo('repeat') : 'stop') : 'repeat'))}
+          {queued ? toggleBtn('Shuffle', endMode === 'shuffle', `${ct(endMode === 'shuffle' ? 'Shuffle on' : 'Shuffle off')}. ${ct(END_TEXT.shuffle.note)}`, () => setEndMode(endMode === 'shuffle' ? off : 'shuffle')) : null}
+          {toggleBtn('Repeat', endMode === 'repeat', `${ct(endMode === 'repeat' ? 'Repeat this {what} on' : 'Repeat this {what} off', { what: ct(skip.one) })}. ${ct(END_TEXT.repeat.note)}`, () => setEndMode(endMode === 'repeat' ? off : 'repeat'))}
           {queued ? textBtn(showQueue ? ct('Hide queue') : pos >= 0 ? ct('Queue ({pos} of {total})', { pos: pos + 1, total: queue.length }) : ct('Queue ({total})', { total: queue.length }), showQueue ? ct('Hide the list of tracks') : ct('Show the {n} tracks in this list to pick one', { n: queue.length }), () => setShowQueue(!showQueue), false, showQueue) : null}
         </View>
       ) : null}
@@ -216,7 +213,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
             {(queued ? (repeatAll ? END_MODES_ALL : END_MODES) : (['repeat', 'stop'] as const)).map((m) => {
               const sel = queued ? endMode === m : (m === 'repeat') === (endMode === 'repeat');
-              return modeBtn(END_TEXT[m].label, `${ct('When this ends')}: ${ct(END_TEXT[m].label)}. ${ct(END_TEXT[m].note)}`, () => setEndMode(m), sel);
+              return modeBtn(END_TEXT[m].label, `${ct('When this ends')}: ${ct(END_TEXT[m].label)}. ${ct(END_TEXT[m].note)}`, () => setEndMode(!queued && m === 'stop' ? off : m), sel);
             })}
           </View>
           <Text style={[typo('small', ct(END_TEXT.stop.note)), { color: t.onNavySub, marginTop: 8 }]}>{ct(queued || endMode === 'repeat' ? END_TEXT[endMode].note : END_TEXT.stop.note)}</Text>

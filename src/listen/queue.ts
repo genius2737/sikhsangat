@@ -17,11 +17,17 @@ export const END_MODES: EndMode[] = ['next', 'shuffle', 'repeat', 'stop'];
 export const END_MODES_ALL: EndMode[] = ['next', 'shuffle', 'repeat', 'all', 'stop'];
 // Repeat all only exists while feat_repeat_all is on; a saved or stale 'all' plays as Play next otherwise.
 export const effectiveMode = (m: EndMode, allowAll: boolean): EndMode => (m === 'all' && !allowAll ? 'next' : m);
-// Kirtan is for continuous listening, so it shuffles by default. Paath keeps its passage order. Katha, vyakhya and
+// Shuffle is off until the listener turns it on (critique M17), so Next is the next one in the list shown. Paath keeps
+// its passage order. Katha, vyakhya and
 // anything else keep the order they were listed in. Karaoke (a Shabad picked to sing along with, review 14 Dec 2026)
 // plays the one chosen and stops, unless the person chooses Play next, Shuffle or Repeat; that choice is kept for karaoke.
 export type Collection = 'kirtan' | 'paath' | 'karaoke' | 'other';
-export const DEFAULT_END: Record<Collection, EndMode> = { kirtan: 'shuffle', paath: 'next', karaoke: 'stop', other: 'next' };
+export const DEFAULT_END: Record<Collection, EndMode> = { kirtan: 'next', paath: 'next', karaoke: 'stop', other: 'next' };
+
+// What turning Repeat (or Shuffle) off goes back to: Play next, or for karaoke its own rule. Never "Stop" for the whole
+// collection, which made every later kirtan stop after one track (critique H29). The same for "Stop" on a recording that
+// was started on its own: with no list, nothing follows it anyway.
+export const modeOff = (c: Collection): EndMode => DEFAULT_END[c];
 
 export const END_TEXT: Record<EndMode, { label: string; note: string }> = {
   next: { label: 'Play next', note: 'When this ends, the next one in the list plays. The list stops at its end.' },

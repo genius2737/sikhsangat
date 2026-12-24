@@ -23,7 +23,8 @@ import {
 } from './queue';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
-export const MODES_KEY = 'sangat-saathi:listen-modes:v1';
+// v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
+export const MODES_KEY = 'sangat-saathi:listen-modes:v2';
 // Back and Forward inside a recording (the lock screen uses the same step).
 export const SEEK_SECONDS = SEEK_STEP;
 

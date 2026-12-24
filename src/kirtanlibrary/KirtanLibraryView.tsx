@@ -73,7 +73,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const first = useMemo(() => (embedded && fresh && page ? page.items.filter((e) => e.from === 'library').slice(0, 10) : []), [embedded, fresh, page]);
 
   // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
-  // player plays on to another Shabad when one ends (shuffle by default for kirtan, src/listen/queue.ts).
+  // player plays on to another Shabad when one ends (the next in this list; src/listen/queue.ts).
   const rowPlayOf = useRowPlay(); // feat_inpage_play
   const inPage = useInPage();
   const startIn = (e: KirtanEntry, collection: 'kirtan' | 'karaoke' = 'kirtan') => {

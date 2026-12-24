@@ -13,8 +13,15 @@ const it = (k) => ({ key: `library:${k}`, id: k, kind: 'library', title: `T ${k}
 const list = ['a', 'b', 'c', 'd', 'e'].map(it);
 const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
 
-test('defaults: kirtan shuffles, paath and the rest keep their order', () => {
-  assert.equal(Q.DEFAULT_END.kirtan, 'shuffle');
+test('Repeat turned off goes back to Play next, never to Stop for the whole collection (critique H29)', () => {
+  for (const c of ['kirtan', 'paath', 'other']) assert.equal(Q.modeOff(c), 'next', c);
+  assert.equal(Q.modeOff('karaoke'), 'stop', 'a Shabad picked to sing plays and stops, as before');
+  const now = readFileSync(join(ROOT, 'src/listen/NowPlaying.tsx'), 'utf8');
+  assert.doesNotMatch(now, /setEndMode\([^\n]*'stop' : 'repeat'/);
+  assert.match(now, /!queued && m === 'stop' \? off : m/, 'Stop on a recording with no list is not saved for the collection');
+});
+test('defaults: shuffle starts off everywhere (critique M17)', () => {
+  assert.equal(Q.DEFAULT_END.kirtan, 'next');
   assert.equal(Q.DEFAULT_END.paath, 'next');
   assert.equal(Q.DEFAULT_END.other, 'next');
   assert.equal(Q.DEFAULT_END.karaoke, 'stop', 'karaoke starts with Shuffle off: the chosen Shabad plays, then it stops');
@@ -161,7 +168,7 @@ test('repeat all exists only with feat_repeat_all', () => {
   assert.equal(Q.effectiveMode('all', false), 'next');
   assert.equal(Q.effectiveMode('all', true), 'all');
   assert.equal(Q.effectiveMode('shuffle', false), 'shuffle');
-  assert.equal(Q.parseModes('{"kirtan":"all"}').kirtan, 'shuffle', 'rejected while off');
+  assert.equal(Q.parseModes('{"kirtan":"all"}').kirtan, 'next', 'rejected while off');
   assert.equal(Q.parseModes('{"kirtan":"all"}', true).kirtan, 'all');
   assert.ok(!Q.END_MODES.includes('all') && Q.END_MODES_ALL.includes('all'));
   assert.match(readFileSync(join(ROOT, 'src/content.tsx'), 'utf8'), /feat_repeat_all: 'off'/);
