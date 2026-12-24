@@ -113,28 +113,28 @@ await test('H1: Learn Gurmukhi and Learn Harmonium load when opened; every route
 });
 
 // ---------- the Punjabi and Hindi words ----------
-const importsOf = (f, re) => (f.endsWith('.json') ? [] : [...readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').matchAll(re)])
+const readBy = (f, re) => (f.endsWith('.json') ? [] : [...readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').matchAll(re)])
   .map((m) => m[1] || m[2]).map((x) => (x.startsWith('@/') ? find(join(ROOT, 'src', x.slice(2))) : x.startsWith('.') ? find(resolve(dirname(f), x)) : null)).filter(Boolean);
-const PLAIN = /(?:^|\n|;)\s*(?:import|export)\s+(?!type\b)(?:[^'"`;]*?\sfrom\s*)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\)/g;
-const LATER = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
-const reach = (start) => { const s = new Set([start]); for (const f of s) for (const r of importsOf(f, PLAIN)) s.add(r); return s; };
-const nameOf = (f) => relative(ROOT, f).replace(/\\/g, '/');
+const PLAIN_IMPORT = /(?:^|\n|;)\s*(?:import|export)\s+(?!type\b)(?:[^'"`;]*?\sfrom\s*)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\)/g;
+const LATER_IMPORT = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
+const behind = (start) => { const s = new Set([start]); for (const f of s) for (const r of readBy(f, PLAIN_IMPORT)) s.add(r); return s; };
+const shortName = (f) => relative(ROOT, f).replace(/\\/g, '/');
 await test('the Punjabi and Hindi words are one file, read in for a Punjabi or Hindi reader only (src/words)', () => {
   assert.match(read('src/words/words.ts'), /import\('\.\/all\.ts'\)/);
   assert.ok(!first.has('src/words/all.ts'), String(first.get('src/words/all.ts')));
   const own = [...read('src/words/all.ts').matchAll(/from '\.\.\/([^']+)'/g)].map((m) => 'src/' + m[1]);
   assert.ok(own.length >= 8);
-  const words = [...reach(join(ROOT, 'src/words/all.ts'))].map(nameOf);
+  const words = [...behind(join(ROOT, 'src/words/all.ts'))].map(shortName);
   // The tables behind them, down to the one each worker of a screen writes in.
   for (const f of ['chrome/pageStrings', 'chrome/shellStrings', 'chrome/learnArea', 'chrome/readingStrings', 'listen/words', 'harmonium/screenStrings', 'harmonium/gameStrings', 'harmonium/tutor/strings']) assert.ok(words.includes(`src/${f}.ts`), f);
   const back = words.filter((f) => first.has(f) && (own.includes(f) || (read(f).match(/[\u0900-\u0a7f]/g) ?? []).length > 200));
   assert.deepEqual(back.map((f) => `${f}, by ${first.get(f)}`), [], 'imported plainly: use src/words/words.ts instead');
   // A file that two later files share goes into the website's shared file, which every opening loads.
-  const later = new Set([...first.keys()].flatMap((f) => importsOf(join(ROOT, f), LATER)));
-  for (const f of later) for (const g of reach(f)) for (const h of importsOf(g, LATER)) later.add(h);
-  const others = [...later].filter((f) => nameOf(f) !== 'src/words/all.ts');
+  const later = new Set([...first.keys()].flatMap((f) => readBy(join(ROOT, f), LATER_IMPORT)));
+  for (const f of later) for (const g of behind(f)) for (const h of readBy(g, LATER_IMPORT)) later.add(h);
+  const others = [...later].filter((f) => shortName(f) !== 'src/words/all.ts');
   assert.ok(others.length > 10, 'the walk found the files read later');
-  for (const f of others) { const s = [...reach(f)].map(nameOf).filter((x) => words.includes(x) && !first.has(x)); assert.deepEqual(s, [], `${nameOf(f)} shares it with the words`); }
+  for (const f of others) { const s = [...behind(f)].map(shortName).filter((x) => words.includes(x) && !first.has(x)); assert.deepEqual(s, [], `${shortName(f)} shares it with the words`); }
 });
 
 await test('a table of Punjabi and Hindi with the English sentence as its key is not in the first script', () => {
