@@ -125,9 +125,9 @@ export const V = {
   quieter: { en: 'Quieter', pa: 'ਹੌਲੀ', hi: 'धीमा' },
   louder: { en: 'Louder', pa: 'ਉੱਚੀ', hi: 'ऊँचा' },
   duckNote: {
-    en: 'When other sound plays (kirtan or radio in the app, or on Android another app), the voice stops. It stays stopped until you press Play.',
-    pa: 'ਜਦੋਂ ਹੋਰ ਆਵਾਜ਼ ਚੱਲਦੀ ਹੈ (ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਜਾਂ ਰੇਡੀਓ, ਜਾਂ ਐਂਡਰਾਇਡ ਤੇ ਕੋਈ ਹੋਰ ਐਪ), ਇਹ ਆਵਾਜ਼ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ। ਇਹ ਉਦੋਂ ਤੱਕ ਬੰਦ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਚਲਾਓ ਨਹੀਂ ਦਬਾਉਂਦੇ।',
-    hi: 'जब दूसरी आवाज़ चलती है (ऐप में कीर्तन या रेडियो, या एंड्रॉइड पर कोई दूसरा ऐप), यह आवाज़ रुक जाती है। यह तब तक रुकी रहती है जब तक आप चलाएँ न दबाएँ।',
+    en: 'When other sound plays (kirtan or radio in the app, or on Android another app), the voice stops. It stays stopped until you press Play. It also keeps quiet on pages with their own players, and in the lessons.',
+    pa: 'ਜਦੋਂ ਹੋਰ ਆਵਾਜ਼ ਚੱਲਦੀ ਹੈ (ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਜਾਂ ਰੇਡੀਓ, ਜਾਂ ਐਂਡਰਾਇਡ ਤੇ ਕੋਈ ਹੋਰ ਐਪ), ਇਹ ਆਵਾਜ਼ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ। ਇਹ ਉਦੋਂ ਤੱਕ ਬੰਦ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਚਲਾਓ ਨਹੀਂ ਦਬਾਉਂਦੇ। ਆਪਣੇ ਪਲੇਅਰ ਵਾਲੇ ਅਤੇ ਸਿੱਖਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਵੀ ਇਹ ਚੁੱਪ ਰਹਿੰਦੀ ਹੈ।',
+    hi: 'जब दूसरी आवाज़ चलती है (ऐप में कीर्तन या रेडियो, या एंड्रॉइड पर कोई दूसरा ऐप), यह आवाज़ रुक जाती है। यह तब तक रुकी रहती है जब तक आप चलाएँ न दबाएँ। अपने प्लेयर वाले और सीखने वाले पन्नों पर भी यह चुप रहती है।',
   },
   otherAppsNote: {
     en: 'An iPhone or a browser does not tell us when another app is playing. If you play kirtan in another app, press Stop here first.',

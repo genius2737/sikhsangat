@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { CLOSED_PAGES, OPEN_PAGES, pageAllowed, pageOf, pageOfFile } from './pages.ts';
+import { CLOSED_PAGES, OPEN_PAGES, ownSound, pageAllowed, pageOf, pageOfFile } from './pages.ts';
 import { DEFAULT_PREFS, SCREEN_GROUPS, cleanPrefs, groupOf, mayShowHere } from './everywhere.ts';
 import { TEXT } from './everywhereText.ts';
 
@@ -56,5 +56,16 @@ test('the switches "do not show on these screens" are only for pages that can sh
   for (const g of SCREEN_GROUPS) assert.ok(TEXT.groups[g].en && TEXT.groups[g].pa && TEXT.groups[g].hi);
   assert.deepEqual(Object.keys(TEXT.groups).sort(), [...SCREEN_GROUPS].sort());
   assert.deepEqual(cleanPrefs({ excluded: ['learn', 'settings', 'more'] }).excluded, ['affirmations', 'more'], 'an older choice is carried over');
+});
+test('H16: the background voice keeps quiet on every page with a player or sound of its own', () => {
+  const makes = /expo-audio|WebView|from '@\/(amritvela\/(Player|SoundPlayer)|listen\/(OfficialEmbed|EmbedCard)|links\/(Viewer|EmbedView)|gurmukhi\/(useSound|clipRecorder)|harmonium\/(audio|clip|drone|droneUi|screens|tutor\/screens)|library\/KirtanSing|sing\/SingMic|voice\/components|learn\/screens|affirmations\/player)'/;
+  for (const f of files) {
+    const src = fs.readFileSync('app/' + f, 'utf8');
+    if (makes.test(src)) assert.ok(ownSound(pageOfFile(f)), `app/${f} plays sound of its own: name it in OWN_SOUND in src/affirmations/pages.ts`);
+  }
+  for (const path of ['/', '/more', '/affirmations/voice', '/amritvela-routine', '/hukamnama']) assert.equal(ownSound(path), false, path);
+  const voice = fs.readFileSync('src/affirmations/BackgroundVoice.tsx', 'utf8');
+  assert.match(voice, /ownSound\(path\)/);
+  assert.match(voice, /useInPage\(\)/, 'a video or sound opened inside a page counts too');
 });
 console.log(`\n${n} page tests passed`);

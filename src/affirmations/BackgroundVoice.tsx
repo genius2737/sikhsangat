@@ -7,11 +7,14 @@
 // stops and stays stopped until the person presses Play. An iPhone and a browser do not tell an app what other apps play.
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
+import { usePathname } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { useContent } from '@/content';
 import { useOnboarding } from '@/onboarding/store';
 import { useListen } from '@/listen/PlayerProvider';
+import { useInPage } from '@/inpage/hooks';
+import { ownSound } from './pages';
 import { planFor } from './everywhere';
 import { useBackgroundLines, useEverywhere, setEverywhere } from './everywhereStore';
 import { useAffirmations } from './storage';
@@ -23,6 +26,8 @@ import { V, t3 } from './bgvoiceText';
 // Sound settings for the voice: it mixes with other apps (never stops them), plays with the screen off, and still plays
 // with the phone's silent switch on (a deliberate choice: the person pressed Start to hear it).
 export const VOICE_AUDIO_MODE = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'mixWithOthers', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
+// The mode of the app's other players (src/listen/PlayerProvider.tsx), put back when the voice is quiet.
+const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', interruptionModeAndroid: 'doNotMix', allowsRecording: false, shouldRouteThroughEarpiece: false } as any;
 const BEAT_MS = 500;
 const CHECK_MS = 30000; // schedule and battery are looked at twice a minute
 
@@ -41,7 +46,9 @@ export default function BackgroundVoice() {
   const session = useSession();
   const { prefs: aff, recordings } = useAffirmations();
   const phase = useListen().phase;
-  const otherAudio = phase === 'playing' || phase === 'buffering' || phase === 'loading';
+  const inPage = !!useInPage(); // a video or sound opened inside a page
+  const path = usePathname();
+  const otherAudio = phase === 'playing' || phase === 'buffering' || phase === 'loading' || inPage;
   const feature = on('bg_voice') && on('affirm_everywhere');
   const live = feature && session.running;
   const featureNow = useRef(feature);
@@ -53,7 +60,7 @@ export default function BackgroundVoice() {
   const now = useRef({ vp, session, pool, recordings, quiet: false });
   // Nothing sounds before the Android helper has said that nothing else is playing (its "focus-held").
   const [clear, setClear] = useState(!native);
-  const quiet = session.paused || session.waiting || otherAudio || !clear;
+  const quiet = session.paused || session.waiting || otherAudio || !clear || ownSound(path);
   now.current = { vp, session, pool, recordings, quiet };
   const speaking = useRef(0); // the line the computer voice is in the middle of, or 0
   const lineNo = useRef(0);
@@ -95,6 +102,7 @@ export default function BackgroundVoice() {
     }
     return () => {
       off?.remove(); cleanupWeb(); silence();
+      setAudioModeAsync(PLAYBACK).catch(() => {});
       if (native) setClear(false); // the next Start asks the helper again before anything sounds
       // Closing the app unmounts this while the session is still running: the service must carry on then (the words over other
       // apps and the voice go on, with the notification and its Stop button). Only a session that ended, or a feature switched
@@ -105,8 +113,10 @@ export default function BackgroundVoice() {
 
   // Keep the notification's button in step with Pause/Play (the service holds the wake lock only while playing).
   useEffect(() => { if (live) { try { native?.setSound(heard); native?.setPlaying(!session.paused && !session.waiting, ''); } catch {} } }, [live, session.paused, session.waiting, heard]);
-  // After any pause the helper is asked again whether something else plays. Whatever was sounding stops at once.
-  useEffect(() => { if (session.paused || session.waiting) { silence(); if (native) setClear(false); } }, [session.paused, session.waiting]);
+  // Whatever was sounding stops at once, also on a page with a player of its own. The kirtan players get their own sound mode back.
+  useEffect(() => { if (live && quiet) { silence(); if (clear) setAudioModeAsync(PLAYBACK).catch(() => {}); } }, [live, quiet, clear]);
+  // After any pause the helper is asked again whether something else plays.
+  useEffect(() => { if (session.paused || session.waiting) { if (native) setClear(false); } }, [session.paused, session.waiting]);
   // Kirtan, radio or a recording started in this app, or was already playing when Start or Play was pressed.
   useEffect(() => { if (live && heard && otherAudio && !session.paused) { voiceEvent('other-sound'); silence(); } }, [live, heard, otherAudio, session.paused]);
   // "Minimise when started" (Android only; the control is hidden elsewhere).

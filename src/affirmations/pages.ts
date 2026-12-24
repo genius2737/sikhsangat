@@ -4,6 +4,7 @@
 //
 // ADDING A PAGE: put its address in OPEN_PAGES only if it can never show Gurbani in any script, a kirtan or shabad title,
 // a Gurbani word lesson, or text the owner writes that may quote Gurbani. Otherwise put it in CLOSED_PAGES.
+// If it plays sound with a player of its own (YouTube, SoundCloud, an instrument, a letter's sound), OWN_SOUND must cover it.
 // The address is the file's path in app/ without the "(tabs)" folder and "index", with [id] kept as written.
 export const OPEN_PAGES = [
   '/more', '/account', '/feedback', '/privacy', '/credits', '/calendar', '/names', '/news', '/news-gallery',
@@ -46,6 +47,17 @@ export function pageOf(path: string): string | null {
 }
 const open = new Set<string>(OPEN_PAGES);
 export const pageAllowed = (path: string) => { const p = pageOf(path); return p !== null && open.has(p); };
+
+// Pages with players of their own, which the shared kirtan player does not know about: the background voice keeps quiet there
+// (H16). The first part of the address covers a whole section.
+export const OWN_SOUND = [
+  '/amritvela', '/harmonium', '/learn', '/gurmukhi', '/voice', '/listen', '/radio', '/player', '/kirtan-karaoke', '/library/karaoke', '/sing',
+  '/sangrand', '/view', '/affirmations/play',
+] as const;
+export const ownSound = (path: string) => {
+  const clean = '/' + parts(String(path || '/').split(/[?#]/)[0]).join('/');
+  return OWN_SOUND.some((x) => clean === x || clean.startsWith(x + '/'));
+};
 
 // The file in app/ -> its address, for the test.
 export const pageOfFile = (file: string) => '/' + file.replace(/\\/g, '/').replace(/\.tsx$/, '').split('/').filter((s) => !/^\(.+\)$/.test(s) && s !== 'index').join('/');
