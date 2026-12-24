@@ -78,7 +78,7 @@ function Transcript({ items, at, lit, scale }: { items: Item[]; at: number; lit:
         const now = i === at && lit;
         return (
           <Text key={i} accessibilityState={{ selected: now }}
-            style={[type.body, { color: now ? t.onAccent : t.ink, opacity: i < at && !now ? 0.6 : 1, backgroundColor: now ? t.accent : 'transparent', borderRadius: radius.mark, paddingHorizontal: 6, paddingVertical: 2, fontSize: 17 * scale, lineHeight: 27 * scale, fontWeight: it.kind === 'next' ? '700' : '400' }]}>
+            style={[type.body, { color: now ? t.onAccent : i < at ? t.sub : t.ink, backgroundColor: now ? t.accent : 'transparent', borderRadius: radius.mark, paddingHorizontal: 6, paddingVertical: 2, fontSize: 17 * scale, lineHeight: 27 * scale, fontWeight: it.kind === 'next' ? '700' : '400' }]}>
             {it.text}
           </Text>
         );

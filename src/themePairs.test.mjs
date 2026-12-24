@@ -74,6 +74,23 @@ test('the dark-ink "on" colours are only used on their own gold or primary fill'
   assert.deepEqual(bad, []);
 });
 
+test('words are made quiet with the quiet text colour, never by fading them', () => {
+  // A faded ink falls under 4.5:1 (on a white card: 0.5 is 2.99:1, 0.6 is 3.95:1; the quiet colour is 5.76:1), and no pair
+  // of theme colours shows it. Only a control that cannot be used now may fade.
+  assert.ok(contrast('#FFFFFF', PALETTES['polish light'].sub) >= AA_TEXT);
+  const bad = [];
+  for (const f of ALL.filter((x) => !/^src\/art\//.test(x))) {
+    const src = read(f);
+    for (const m of src.matchAll(/<(?:Animated\.)?Text\b[^>]*?\{([^{}]*)\}/g)) {
+      const o = /opacity: *([^,}]*)/.exec(m[1]);
+      if (!o || !/[^a-zA-Z]color:/.test(' ' + m[1]) || /disabled|pressed/.test(o[1])) continue;
+      const least = Math.min(...[...o[1].matchAll(/(?<![\w.])(?:0?\.\d+|1|0)(?![\w.])/g)].map((x) => Number(x[0])));
+      if (least > 0 && least < 0.9) bad.push(`${f}:${src.slice(0, m.index).split('\n').length} opacity ${o[1]}`);
+    }
+  }
+  assert.deepEqual(bad, [], 'color: t.sub instead');
+});
+
 test('the official player frame follows the theme (no white flash in dark mode)', () => {
   for (const f of ['src/listen/OfficialEmbed.tsx', 'src/listen/OfficialEmbed.web.tsx']) {
     const src = read(f);

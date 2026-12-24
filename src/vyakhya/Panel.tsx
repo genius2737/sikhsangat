@@ -200,7 +200,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
               {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name="open-outline" size={20} color={t.onNavy} />}
               <View style={{ flex: 1 }}>
                 <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
-                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(2)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
               </View>
             </Pressable>
             );
