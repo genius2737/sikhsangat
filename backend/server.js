@@ -50,6 +50,8 @@ const zlib = require('zlib');
 // Safe writes (temporary file, then rename) and what a caller is told when a request fails (docs/BACKEND-SECURITY.md).
 const { writeAtomic, writeVersion } = require('./atomicjson');
 const httpError = require('./httperror');
+// Every request gets an answer, an uncaught error never ends the server, built answers are kept (H36).
+const guard = require('./guard');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 const { checkKirtanLines, isKirtanFile, kirtanSummary, servable } = require('./kirtanlines');
 const adminplay = require('./adminplay');
@@ -99,6 +101,7 @@ const pointsApiMod = require('./pointsapi');
 const media = require('./mediaresolve');
 const cannotPlay = require('./cannotplay');
 
+guard.stayUp();
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -857,15 +860,29 @@ function karaokeOf(id) {
   return c.kirtan ? (servable(c.kirtan) ? 'lines' : '') : c.data ? 'words' : '';
 }
 const withKaraoke = (t) => { const k = karaokeOf(t.id); return k ? { ...t, karaoke: k } : t; };
-const wordsFiles = () => { try { return fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}\.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { return []; } };
+// The timings folder is looked through at most once a second, and at once when a file is added or taken away (the
+// folder's own time). One list request used to read the whole folder for every bani: with 2,000 files that was over
+// 150 ms of work per visitor, and 50 visitors stood in line for 12 seconds (H36, loadtest.test.js).
+const TIMINGS_LOOK_MS = 1000;
+let timingsLook = { at: 0, dir: -1, ids: [], byBani: new Map() };
+function lookAtTimings() {
+  const dir = mtimeOf(wordsDir), now = Date.now();
+  if (timingsLook.dir === dir && now - timingsLook.at < TIMINGS_LOOK_MS) return timingsLook;
+  let ids = []; try { ids = fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}\.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { /* no folder */ }
+  const byBani = new Map();
+  for (const id of ids) { const w = trackWords(id), b = w && baniIdOf(w.bani_or_shabad); if (b) byBani.set(b, [...(byBani.get(b) || []), id]); }
+  timingsLook = { at: now, dir, ids, byBani };
+  return timingsLook;
+}
+const wordsFiles = () => lookAtTimings().ids;
+const timedForBani = (baniId) => lookAtTimings().byBani.get(baniId) || [];
 // The reader's audio bar: approved tracks whose timings follow this bani, are valid and are not hidden in the dashboard.
 function baniTracks(index, baniId) {
   const hidden = librarySettings().words;
-  return wordsFiles().map((id) => {
+  return timedForBani(baniId).map((id) => {
     const t = index.track(id);
     if (!t || hidden[id] === false) return null;
-    const w = trackWords(id);
-    return w && baniIdOf(w.bani_or_shabad) === baniId ? { id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit } : null;
+    return trackWords(id) ? { id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit } : null;
   }).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist) || a.id.localeCompare(b.id));
 }
 // feat_bani_audio_fix: the timed tracks first, then Approved Library tracks whose title names this bani (baniaudio.matchTitle), then the
@@ -883,8 +900,7 @@ function baniGaps() {
   const index = library();
   const all = (lib.listed && lib.listed.tracks) || [];
   const shownIds = new Set(all.filter((t) => index && index.track(t.id)).map((t) => t.id));
-  const timedByBani = new Map();
-  for (const id of wordsFiles()) { const w = trackWords(id); const b = w && baniIdOf(w.bani_or_shabad); if (b) timedByBani.set(b, [...(timedByBani.get(b) || []), id]); }
+  const timedByBani = new Map(lookAtTimings().byBani);
   const banis = JSON.parse(fs.readFileSync(path.join(__dirname, 'banis-names.json'), 'utf8'));
   return baniaudio.audit({ banis, all, shownIds, timedByBani, owned: ownedAudio() });
 }
@@ -899,6 +915,35 @@ function wordsAdmin() {
     if (c.kirtan) return { ...base, ...kirtanSummary(c.kirtan) };
     return c.data ? { ...base, ...wordsSummary(c.data) } : { ...base, error: c.error || 'not readable' };
   }).sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+}
+// Built answers (backend/guard.js answers): the big public lists are put together once and sent again until a data file
+// changes, not once per visitor. dataState is the state of those files: name, time, size and number (a rename gives a
+// new one). Files that change with every visitor (accounts, points, posts, counters) are no part of any such list.
+const builtAnswers = guard.answers();
+const PRIVATE_FILES = /^(account|admin-|points|kirat|feedback|news|remind|ask|listen-fail|tv-codes)/;
+function dataState() {
+  let out = '';
+  const add = (name) => { try { const st = fs.statSync(path.join(DATA_DIR, name)); out += `${name}:${st.mtimeMs}:${st.size}:${st.ino};`; } catch { /* gone meanwhile */ } };
+  for (const n of fs.readdirSync(DATA_DIR)) if (n.endsWith('.json') && !PRIVATE_FILES.test(n)) add(n);
+  for (const d of ['wordsync', 'singpitch', 'singbacking', 'singwords']) add(d);
+  return out;
+}
+// key: what the answer depends on besides the files; the address by default. cache: the Cache-Control header.
+function sendBuilt(req, res, build, { key = req.url, cache = 'public, max-age=60' } = {}) {
+  const a = builtAnswers.get(key, dataState(), build);
+  const head = { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*', 'Cache-Control': cache, ETag: a.etag, Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === a.etag) { res.writeHead(304, head); return res.end(); }
+  if (a.gz && /gzip/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, { ...head, 'Content-Encoding': 'gzip', 'Content-Length': a.gz.length }); return res.end(a.gz); }
+  res.writeHead(200, { ...head, 'Content-Length': a.body.length }); res.end(a.body);
+}
+// One part of the content answer. A list whose file is damaged keeps its last good rows (or is empty after a restart)
+// and is named in the log; before, one damaged file gave every visitor an error in place of the whole app's content.
+const lastGood = new Map(), saidDamaged = new Map();
+function part(name, read, empty) {
+  try { const v = read(); lastGood.set(name, v); saidDamaged.delete(name); return v; } catch (e) {
+    if (saidDamaged.get(name) !== e.message) { saidDamaged.set(name, e.message); console.error(`${name} could not be read; its last good copy is served:`, e.message); }
+    return lastGood.has(name) ? lastGood.get(name) : empty;
+  }
 }
 // Library answers are cached by the phone for a minute, revalidated with an ETag and gzipped when the phone accepts it.
 function sendCached(req, res, obj) {
@@ -988,12 +1033,12 @@ function libraryRoute(req, res, parts, url) {
   // /api/library/banis: every bani with a recording and the same tracks as above, so Paath audio lists what the reader plays.
   if (parts.length === 3 && parts[2] === 'banis') {
     const ids = new Set([...baniaudio.TITLE_BANIS, ...ownedAudio().map((o) => o.baniId)]);
-    for (const f of wordsFiles()) { const w = trackWords(f); const b = w && baniIdOf(w.bani_or_shabad); if (b) ids.add(b); }
-    return sendCached(req, res, { version, banis: [...ids].sort((a, b) => a - b).map((baniId) => ({ baniId, tracks: forBani(baniId) })).filter((x) => x.tracks.length) });
+    for (const b of lookAtTimings().byBani.keys()) ids.add(b);
+    return sendBuilt(req, res, () => ({ version, banis: [...ids].sort((a, b) => a - b).map((baniId) => ({ baniId, tracks: forBani(baniId) })).filter((x) => x.tracks.length) }));
   }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
-  if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });
-  if (parts[2] === 'artists') return sendCached(req, res, { version, artists: index ? index.artists({ heading: p('heading') }) : [] });
+  if (parts[2] === 'headings') return sendBuilt(req, res, () => ({ version, headings: index ? index.headings() : [] }));
+  if (parts[2] === 'artists') return sendBuilt(req, res, () => ({ version, artists: index ? index.artists({ heading: p('heading') }) : [] }));
   if (parts[2] === 'albums') {
     if (!p('artist')) return send(res, 400, { error: 'artist is required', field: 'artist' });
     return sendCached(req, res, { version, ...(index ? index.albums({ artist: p('artist'), heading: p('heading') }) : { artist: '', albums: [] }) });
@@ -1006,8 +1051,10 @@ function libraryRoute(req, res, parts, url) {
     if (!Number.isInteger(offset) || offset < 0) return send(res, 400, { error: 'offset must be 0 or more', field: 'offset' });
     if (!Number.isInteger(limit) || limit < 1) return send(res, 400, { error: `limit must be 1 to ${MAX_PAGE}`, field: 'limit' });
     const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE), scoped: loadConfig().feat_search_scopes === 'on' };
-    const page = index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] };
-    return sendCached(req, res, { version, ...page, tracks: page.tracks.map(withKaraoke) });
+    return sendBuilt(req, res, () => {
+      const page = index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] };
+      return { version, ...page, tracks: page.tracks.map(withKaraoke) };
+    });
   }
   if (parts[2] === 'track' && parts[3]) {
     const t = index && index.track(parts[3]);
@@ -1062,6 +1109,9 @@ const DRAIN_EXTRA = 8_000_000;
 function body(req, limit = 1_000_000) {
   return new Promise((resolve, reject) => {
     let n = 0, tooBig = false; const chunks = [];
+    // The person left, or the signal went, before everything arrived: the work ends here instead of waiting for ever.
+    const cut = () => { if (!req.readableEnded) reject(Object.assign(new Error('The request was cut off'), { status: 400 })); };
+    req.on('error', cut); req.on('close', cut);
     // Too large: answer 413 (the dashboard shows the message) instead of cutting the connection, which looked like "Failed to fetch".
     // What is still coming is read and dropped; the connection is cut only if it keeps going far past the limit.
     req.on('data', (c) => {
@@ -1181,11 +1231,18 @@ function sendFont(req, res, name) {
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
-function sendAdmin(res) {
-  const nonce = crypto.randomBytes(16).toString('base64');
+const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
+// Put together once and again only when one of its files changes; cut at each <script>, where the nonce goes.
+let adminPage = { state: '', pieces: [] };
+function adminPieces() {
+  const state = ADMIN_FILES.map((f) => mtimeOf(path.join(__dirname, f))).join();
+  if (state !== adminPage.state) adminPage = { state, pieces: buildAdmin().split('<script>') };
+  return adminPage.pieces;
+}
+function buildAdmin() {
   // Play / Preview (backend/adminplay.js) is inlined, so the dashboard and the server decide playability with one copy.
   // Preview and Feature check (backend/adminpreview.js) too: item previews, the harmonium sound, affirmation timing.
-  const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
+  return fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
     // The app's icons and pictures (backend/adminart.js, made from src/art by scripts/make-admin-art.cjs).
     .replace('/* adminart.js */', () => fs.readFileSync(path.join(__dirname, 'adminart.js'), 'utf8'))
     // The one media resolver (backend/mediaresolve.js; owner v5): window.MediaResolve, used by AdminPlay and the
@@ -1198,14 +1255,19 @@ function sendAdmin(res) {
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))
     // Audio clean (feat_audio_clean): the A and B page's report reader and decisions file (backend/audiocleanpage.js).
-    .replace('/* audiocleanpage.js */', () => fs.readFileSync(path.join(__dirname, 'audiocleanpage.js'), 'utf8'))
-    .replace(/<script>/g, `<script nonce="${nonce}">`);
-  res.writeHead(200, {
+    .replace('/* audiocleanpage.js */', () => fs.readFileSync(path.join(__dirname, 'audiocleanpage.js'), 'utf8'));
+}
+function sendAdmin(req, res) {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const html = Buffer.from(adminPieces().join(`<script nonce="${nonce}">`));
+  const head = {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
-  });
-  res.end(html);
+  };
+  // Pressed small away from the main thread, so other visitors do not wait for it.
+  if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, head); return res.end(req.method === 'HEAD' ? undefined : html); }
+  zlib.gzip(html, { level: 5 }, (err, gz) => { if (err) { res.writeHead(200, head); return res.end(html); } res.writeHead(200, { ...head, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }); res.end(gz); });
 }
 
 // Kirtan Pothi (backend/pothi.js): Shabad to Library track links, and suggestions from track titles.
@@ -1579,7 +1641,7 @@ const adminSearch = adminsearch.createSearch({
 const hukamApi = dailyHukamnama.create({ dataDir: DATA_DIR, config: loadConfig, send, body, log: (m) => console.log(m) });
 if (process.env.HUKAMNAMA_SCHEDULER !== 'off') hukamApi.start();
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer(guard.listener(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
     // "." and ".." in an address (also written %2e) would be folded away by the URL parser, so /api/admin/%2e%2e/x
@@ -1590,7 +1652,7 @@ const server = http.createServer(async (req, res) => {
     let url; try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, { error: 'Bad address' }); }
     const parts = url.pathname.split('/').filter(Boolean);
 
-    if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(res);
+    if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(req, res);
     if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(req, res, parts[2]);
     // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
     if (parts[0] === 'tv' && tvPage.handle(req, res)) return;
@@ -1599,13 +1661,16 @@ const server = http.createServer(async (req, res) => {
     // public
     if (req.method === 'GET' && parts[1] === 'version') return send(res, 200, { version: version() });
     if (req.method === 'GET' && parts[1] === 'content') {
+      // no-cache: a browser asks every time and gets a short "not changed" (304) while it has the newest.
+      return sendBuilt(req, res, () => {
       // Ask Sangat Saathi stays hidden in the app while the server has no ASK_AI_KEY, even with its switch on.
       const config = loadConfig();
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
       if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
-      if (config.feat_granths_regroup === 'on') out.structure = tree.data();
-      for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
-      return send(res, 200, out);
+      if (config.feat_granths_regroup === 'on') { const t = part('structure', () => tree.data(), null); if (t) out.structure = t; }
+      for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = part(c, () => publicRows(c), []);
+      return out;
+      }, { key: 'content', cache: 'no-cache' });
     }
     // Amritvela Trust local recordings (feat_amritvela_local): approved rows only, never the whole folder.
     if (parts[1] === 'amritvela' && (parts[2] === 'local' || parts[2] === 'audio')) {
@@ -1641,8 +1706,8 @@ const server = http.createServer(async (req, res) => {
       if (c.feat_sehaj_speed_fix === 'on') w = sehaj.correctedWords(sehajCorrectedDir, parts[3], w);
       return w ? sendCached(req, res, w) : c.feat_sehaj === 'on' ? send(res, 200, { id: parts[3], none: true }) : send(res, 404, { error: 'Sehaj Paath is turned off' });
     }
-    if (req.method === 'HEAD' && parts[1] === 'library' && parts[2] === 'track' && parts[4] === 'backing' && parts.length === 5) return libraryRoute(req, res, parts, url);
-    if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
+    if (req.method === 'HEAD' && parts[1] === 'library' && parts[2] === 'track' && parts[4] === 'backing' && parts.length === 5) return await libraryRoute(req, res, parts, url);
+    if (req.method === 'GET' && parts[1] === 'library') return await libraryRoute(req, res, parts, url);
     // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
     if (req.method === 'GET' && parts[1] === 'loudness' && parts.length <= 3) {
       const lc = loadConfig();
@@ -1666,20 +1731,20 @@ const server = http.createServer(async (req, res) => {
     // Off: answers 404, and the app then treats every page as not saved (its links work as before).
     if (parts[1] === 'saved-pages') {
       if (loadConfig().feat_saved_pages !== 'on') return send(res, 404, { error: 'Saved pages are turned off', reason: 'off' }, { 'Cache-Control': 'no-store' });
-      return savedPages.route(req, res, parts, url, { send, sendCached });
+      return await savedPages.route(req, res, parts, url, { send, sendCached });
     }
-    if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
+    if (req.method === 'GET' && parts[1] === 'pothi') return await pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
     if (parts[1] === 'points') return await pointsApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'kirat') return await kiratApi.publicRoute(req, res, parts, url);
-    if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
+    if (parts[1] === 'onboarding') return await onboardingApi.publicRoute(req, res, parts);
     if (parts[1] === 'gurmukhi-sound') return await gurmukhiSoundApi.publicRoute(req, res, parts);
-    if (parts[1] === 'harmonium' && parts[2] === 'shabads') return shabadNotesApi.publicRoute(req, res, parts);
+    if (parts[1] === 'harmonium' && parts[2] === 'shabads') return await shabadNotesApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
-    if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
+    if (parts[1] === 'hukamnama') return await hukamApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
     // Calendar reminders sent to a browser while its page is closed (feat_reminders_fix, backend/remindpush.js):
     // GET the key, POST the subscription with the coming reminder times, DELETE to stop.
@@ -1704,34 +1769,37 @@ const server = http.createServer(async (req, res) => {
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       q.opts.scoped = config.feat_search_scopes === 'on';
       // Our own copies' paths become full https addresses when asked over https, for apps built before them.
-      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), kirtanLocal.httpsBase(req)) });
+      const own = kirtanLocal.httpsBase(req);
+      return sendBuilt(req, res, () => ({ version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), own) }), { key: `${own} ${req.url}` });
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
     // address answers the same way, so a switched-off list is never served.
     if (req.method === 'GET' && ((parts[1] === 'links' && isLinkList(parts[2]) && !parts[3]) || (isLinkList(parts[1]) && !parts[2]))) {
       const list = parts[1] === 'links' ? parts[2] : parts[1];
-      const v = officialLinks.appView(list, load(list), loadConfig());
-      if (!v) return send(res, 404, { error: 'This list is turned off' });
-      return sendCached(req, res, { version: version(), ...v });
+      const cfg = loadConfig();
+      if (!officialLinks.appView(list, [], cfg)) return send(res, 404, { error: 'This list is turned off' });
+      return sendBuilt(req, res, () => ({ version: version(), ...officialLinks.appView(list, load(list), cfg) }));
     }
-    if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendCached(req, res, publicRows('events'));
+    if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendBuilt(req, res, () => publicRows('events'));
     // Radio stations (shown rows only, gzip and ETag): the app asks again on every content version change (src/listen/hooks.ts).
-    if (req.method === 'GET' && parts[1] === 'radio' && !parts[2]) return sendCached(req, res, publicRows('radio')); // gzip and ETag: the app asks again on every version change
+    if (req.method === 'GET' && parts[1] === 'radio' && !parts[2]) return sendBuilt(req, res, () => publicRows('radio')); // gzip and ETag: the app asks again on every version change
     if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
       const q = babyNames.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      return sendCached(req, res, { version: version(), ...babyNames.queryNames(shownRows('names'), { ...q.opts, scoped: loadConfig().feat_search_scopes === 'on' }) });
+      return sendBuilt(req, res, () => ({ version: version(), ...babyNames.queryNames(shownRows('names'), { ...q.opts, scoped: loadConfig().feat_search_scopes === 'on' }) }));
     }
     // GET /api/kirtan-removed -> { ids }: the removed Library recordings, so a phone's saved copy says so.
     if (req.method === 'GET' && parts[1] === 'kirtan-removed' && !parts[2]) {
+      return sendBuilt(req, res, () => {
       // names: Library tracks whose ragi was moved or merged, so favourites saved under the old name show the new one.
       const index = library();
       const names = Object.fromEntries(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
       // lists: the Kirtan library's own list rows the owner removed, so the Continue card never plays one again.
       const blocked = [...removedStore.blocked()];
-      return sendCached(req, res, { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names });
+      return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names };
+      });
     }
-    if (req.method === 'GET' && isCollection(parts[1])) return send(res, 200, publicRows(parts[1]));
+    if (req.method === 'GET' && isCollection(parts[1])) return sendBuilt(req, res, () => publicRows(parts[1]), { cache: 'no-cache' });
 
     // admin
     if (parts[1] === 'admin') {
@@ -1781,7 +1849,7 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, await adminProbe.probe(PORT, target));
       }
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
-      if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
+      if (parts[2] === 'tv-codes') return await tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'kirat') return await kiratApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
@@ -1796,7 +1864,7 @@ const server = http.createServer(async (req, res) => {
       // Library kirtan track, even while feat_library is off), counts per raga and per ragi, the live feeds still in the
       // list (they are left out of the app), and each entry's own row for Play and Preview.
       //   GET /api/admin/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=
-      if (parts[2] === 'kirtan-removed') return kirtanRemovedRoute(req, res, parts, url);
+      if (parts[2] === 'kirtan-removed') return await kirtanRemovedRoute(req, res, parts, url);
       if (parts[2] === 'kirtan-ragis') return await kirtanRagisRoute(req, res, parts);
       // ids=1: every id the filters match (Select all N results), with the first titles for the confirm box.
       if (parts[2] === 'kirtan-library' && parts[3] === 'ids' && !parts[4] && req.method === 'GET') {
@@ -2069,8 +2137,20 @@ const server = http.createServer(async (req, res) => {
     const a = httpError.describe(e);
     if (a.internal) console.error(`${req.method} ${String(req.url).split('?')[0].slice(0, 200)} failed:`, e && e.stack ? e.stack : e);
     if (res.headersSent) return res.end();
+    // A person who opened a page in the browser sees a page, not JSON.
+    if (a.internal && guard.wantsPage(req)) return guard.backSoon(req, res, 500);
     send(res, a.status, a.body);
   }
+}));
+// A tunnel or proxy keeps its connections to this server open and uses them again (cloudflared for 90 seconds). Node
+// closes a quiet one after 5 seconds, and a request sent in that very moment is dropped: the visitor sees a broken page.
+// So this server waits longer than they do. (headersTimeout must be the longer of the two on some Node versions.)
+server.keepAliveTimeout = 95_000;
+server.headersTimeout = 100_000;
+server.on('error', (e) => {
+  if (server.listening) return console.error('Server error (it goes on):', e);
+  console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already in use: is the backend running already?` : e);
+  process.exit(1);
 });
 
 // Source page credits shipped with the app: applied once, listed under Moves history so they can be undone.
