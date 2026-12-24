@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LICENCE, TIMING, TITLE, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
+import { LICENCE, TEXT, TIMING, TITLE, TITLE_WORDS, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
+import { CHROME_TEXT } from '../chrome/strings.ts';
 import { parseSaved, isRecording } from '../listen/logic.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -60,6 +61,8 @@ test('a shared boundary Ang gives both recordings, in order; other Angs give one
 test('each entry opens the Ang text at the start of its range', () => {
   assert.equal(angHref(tracks[2]), '/sggs?ang=22');
   assert.equal(angLabel(tracks[2]), 'Ang 22 to 28');
+  assert.equal(angLabel(tracks[0]), 'Ang 1 to 13', 'M11: not "SGGS Ang-0001-0013"');
+  assert.equal(angLabel({ angFrom: 7, angTo: 7 }), 'Ang 7');
 });
 
 test('each entry plays inside the app, from our server, as a recording', () => {
@@ -67,7 +70,8 @@ test('each entry plays inside the app, from our server, as a recording', () => {
   for (const t of tracks) {
     const it = listenItem(SERVER, t);
     assert.equal(it.kind, 'sehaj');
-    assert.equal(it.title, t.original_name);
+    assert.equal(it.title, `Ang ${t.angFrom} to ${t.angTo}`);
+    assert.doesNotMatch(it.title + it.artist + it.theme, /SGGS|-0/, 'no file name is shown');
     assert.equal(it.artist, 'Giani Mehnga Singh');
     assert.equal(it.license, LICENCE);
     assert.equal(it.id, wordsId(t));
@@ -92,6 +96,11 @@ test('C3: only the recordings the server says it has are shown; an unknown answe
   assert.match(row, /onServer\(TRACKS, have\)\.map\(\(t\) => listenItem/, 'Next never lands on a missing recording');
   assert.match(screen, /const READY = onServer\(TRACKS, have\)/);
   assert.match(sggs, /tracksForAng\(recordings, ang\)/);
+});
+
+test('M11: every word of these screens has its Punjabi and Hindi, and no row shows the file name', () => {
+  for (const w of [TITLE_WORDS, ...Object.values(TEXT), 'Ang {from} to {to}']) assert.ok(CHROME_TEXT[w], w);
+  assert.doesNotMatch(read('./components.tsx'), /original_name/);
 });
 
 test('without a server there is nothing to play', () => {

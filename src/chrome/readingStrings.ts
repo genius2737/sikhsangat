@@ -118,4 +118,21 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   'No lines start with those letters. Check the order of the letters.': { pa: 'ਇਨ੍ਹਾਂ ਅੱਖਰਾਂ ਨਾਲ ਕੋਈ ਪੰਗਤੀ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੀ। ਅੱਖਰਾਂ ਦਾ ਕ੍ਰਮ ਦੇਖੋ।', hi: 'इन अक्षरों से कोई पंक्ति शुरू नहीं होती। अक्षरों का क्रम देखें।' },
   // The reader's player and bar (24 Dec 2026)
   'Tap again to play': { pa: 'ਚਲਾਉਣ ਲਈ ਫਿਰ ਛੋਹੋ', hi: 'चलाने के लिए फिर छुएँ' },
+  // Sehaj Paath (app/sehaj-paath.tsx, src/sehajpaath; 24 Dec 2026)
+  'Sehaj Paath - {name}': { pa: 'ਸਹਿਜ ਪਾਠ - {name}', hi: 'सहज पाठ - {name}' },
+  'The whole of Sri Guru Granth Sahib Ji, Ang 1 to 1430, read by {name}. Play an entry, or tap its name to read its Angs.': { pa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦਾ ਪੂਰਾ ਪਾਠ, ਅੰਗ 1 ਤੋਂ 1430, {name} ਦੀ ਆਵਾਜ਼ ਵਿੱਚ। ਸੁਣਨ ਲਈ ਚਲਾਓ, ਜਾਂ ਅੰਗ ਪੜ੍ਹਨ ਲਈ ਨਾਮ ਛੋਹੋ।', hi: 'श्री गुरु ग्रंथ साहिब जी का पूरा पाठ, अंग 1 से 1430, {name} की आवाज़ में। सुनने के लिए चलाएँ, या अंग पढ़ने के लिए नाम छुएँ।' },
+  'Sri Guru Granth Sahib Ji, read by {name}. Play an entry, or tap its name to read its Angs.': { pa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦਾ ਪਾਠ, {name} ਦੀ ਆਵਾਜ਼ ਵਿੱਚ। ਸੁਣਨ ਲਈ ਚਲਾਓ, ਜਾਂ ਅੰਗ ਪੜ੍ਹਨ ਲਈ ਨਾਮ ਛੋਹੋ।', hi: 'श्री गुरु ग्रंथ साहिब जी का पाठ, {name} की आवाज़ में। सुनने के लिए चलाएँ, या अंग पढ़ने के लिए नाम छुएँ।' },
+  'Looking for the recordings…': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭ ਰਹੇ ਹਾਂ…', hi: 'रिकॉर्डिंग खोज रहे हैं…' },
+  'These recordings are not here yet. You can read every Ang in Guru Granth Sahib.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗਾਂ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਹਨ। ਤੁਸੀਂ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਹਰ ਅੰਗ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', hi: 'ये रिकॉर्डिंग अभी यहाँ नहीं हैं। आप गुरु ग्रंथ साहिब में हर अंग पढ़ सकते हैं।' },
+  'Only the recordings that are ready to play are shown.': { pa: 'ਸਿਰਫ਼ ਉਹ ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਖਾਈਆਂ ਹਨ ਜੋ ਚੱਲਣ ਲਈ ਤਿਆਰ ਹਨ।', hi: 'केवल वे रिकॉर्डिंग दिखाई गई हैं जो चलने के लिए तैयार हैं।' },
+  'Could not find out which recordings are ready. Check your connection and try again.': { pa: 'ਪਤਾ ਨਹੀਂ ਲੱਗ ਸਕਿਆ ਕਿ ਕਿਹੜੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤਿਆਰ ਹਨ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'पता नहीं चल सका कि कौन सी रिकॉर्डिंग तैयार हैं। इंटरनेट देखें और फिर से कोशिश करें।' },
+  'Read Guru Granth Sahib': { pa: 'ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਪੜ੍ਹੋ', hi: 'गुरु ग्रंथ साहिब पढ़ें' },
+  'Sehaj Paath is not switched on in this version of the app.': { pa: 'ਐਪ ਦੇ ਇਸ ਵਰਜਨ ਵਿੱਚ ਸਹਿਜ ਪਾਠ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'ऐप के इस संस्करण में सहज पाठ चालू नहीं है।' },
+  'Ang {from} to {to}': { pa: 'ਅੰਗ {from} ਤੋਂ {to}', hi: 'अंग {from} से {to}' },
+  'From Ang {n}': { pa: 'ਅੰਗ {n} ਤੋਂ', hi: 'अंग {n} से' },
+  'Read Ang {n}': { pa: 'ਅੰਗ {n} ਪੜ੍ਹੋ', hi: 'अंग {n} पढ़ें' },
+  'Also in another recording: Ang {n}': { pa: 'ਦੂਜੀ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਵੀ: ਅੰਗ {n}', hi: 'दूसरी रिकॉर्डिंग में भी: अंग {n}' },
+  'Sehaj Paath recording of this Ang': { pa: 'ਇਸ ਅੰਗ ਦੇ ਸਹਿਜ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ', hi: 'इस अंग के सहज पाठ की रिकॉर्डिंग' },
+  'Search by Ang number': { pa: 'ਅੰਗ ਨੰਬਰ ਨਾਲ ਖੋਜੋ', hi: 'अंग संख्या से खोजें' },
+  'Nothing matches.': { pa: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।', hi: 'कुछ नहीं मिला।' },
 };
