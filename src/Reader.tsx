@@ -25,7 +25,7 @@ import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { usePaathPoints } from './points/store';
 import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
-import { asksAgain, autoScrollStep, lastLineSeen, offsetFor, onScreen, openAt, packSeen, positionAt, readThrough, seenBefore, type Position, type VerseBox } from './reader/position';
+import { asksAgain, autoScrollStep, lastLineSeen, offsetFor, onScreen, openAt, packSeen, positionAt, readThrough, seenBefore, startsAgain, type Position, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
@@ -58,8 +58,6 @@ type Target = { verse: number; ratio: number } | { y: number };
 
 // While audio plays the sung verse is kept in view; a hand scroll pauses that for this long.
 const USER_SCROLL_PAUSE_MS = 5000;
-// Reading this many verses from the top answers "Start again or continue?" by itself: start again.
-const ASK_VERSES = 12;
 
 // Optional extras, used only by the Granths and Banis screens (src/sources); without them the reader is as it always was.
 //   aids: the reading-aid switches to show instead of English / Roman (only the ones BaniDB returned for this text).
@@ -313,10 +311,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
 
   // "Start again or continue?" answered. Reading on from the top without answering is starting again (see persist).
   const goOn = (on: boolean) => {
-    const was = earlierRef.current;
+    const was = earlier;
     ask(null);
     if (!was || !verses) return;
-    seen.current = on ? seenBefore(was, verses.length) : new Set();
+    seen.current = on ? new Set([...seenBefore(was, verses.length), ...seen.current]) : new Set();
     userAt.current = 0;
     aimAt(on ? openAt(was, undefined, verses.length) : { y: 0 });
   };
@@ -352,7 +350,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     if (!restored.current || !vs?.length || target.current) return;
     if (key === id) countPaath();
     // Not answered yet: yesterday's place stays kept, until enough of the bani has been read again from the top.
-    if (earlierRef.current) { if (seen.current.size <= ASK_VERSES) return; ask(null); }
+    // The question itself stays above the text: taking it away would move the lines under the person reading them.
+    if (earlierRef.current) { if (!startsAgain(seen.current.size, y.current, view.current.h, isRead())) return; earlierRef.current = null; }
     if (finished.current) return; // read through in this visit: looking back over it does not make it unread
     if (isRead()) {
       markFinished(key);

@@ -97,6 +97,11 @@ export const seenBefore = (saved: Position | undefined, count: number): Set<numb
 export const asksAgain = (key: string, saved: Position | undefined, now = Date.now()): boolean =>
   /^(bani|src:bani):/.test(key) && !!saved && !saved.done && saved.at > 0 && (saved.verse > 0 || saved.ratio > 0) && localDay(saved.at) !== localDay(now);
 
+// Reading on from the top without answering the question is starting again: more than ASK_VERSES seen and a screen further
+// down. A tall screen shows that many as it opens, and a short bani never has that many, so both are needed, or its end.
+export const ASK_VERSES = 12;
+export const startsAgain = (seen: number, y: number, viewport: number, read: boolean): boolean => read || (seen > ASK_VERSES && viewport > 0 && y > viewport);
+
 // Where a text opens: its saved place, an older build's raw offset, or the top. A text read to the end, or never opened,
 // opens at the top: said outright, because the Guru Granth Sahib reader and the Amritvela routine swap one text for the
 // next in the same scroll view, and a scroll view does not have to move back up by itself when its content changes.
