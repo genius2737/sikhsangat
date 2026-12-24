@@ -4699,9 +4699,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/library/components.tsx:109 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/library/ReaderAudio.tsx:221 | label | ${artistName(x.artist)} · ${x.title} |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:119 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:259 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:316 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/NowPlaying.tsx:121 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:261 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:319 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |

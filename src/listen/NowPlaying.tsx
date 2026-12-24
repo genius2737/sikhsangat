@@ -95,7 +95,9 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
   // The ragi / reader / artist word of the Next and Previous buttons, in the app language.
   const ragiWord = ct(ragi.word.one);
-  const nextNote = ct('Next {cap} starts that {word}’s recordings as the list; this choice then applies to them.', { cap: ct(ragi.word.cap), word: ragiWord });
+  // At the start of a label: Ragi in English. Punjabi and Hindi have no capital letters, so theirs is the same word.
+  const ragiCap = ragiWord === ragi.word.one ? ragi.word.cap : ragiWord;
+  const nextNote = ct('Next {cap} starts that {word}’s recordings as the list; this choice then applies to them.', { cap: ragiCap, word: ragiWord });
   const ragiNote = (text: string, live = false, top = 6) => <Text accessibilityLiveRegion={live ? 'polite' : undefined} style={[typo('small', text), { color: t.onNavySub, marginTop: top, textAlign: 'center' }]}>{text}</Text>;
   // Shabad for kirtan, track for everything else (the same Next / Previous, named for what it skips).
   const skip = collection === 'kirtan' || collection === 'karaoke' ? { one: 'Shabad' } : { one: 'track' };
@@ -207,8 +209,8 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
             <View style={{ marginTop: 4 }}>
               <RagiPicker nav={ragi} subtitleText={subtitle(item)} bar={playBar} />
               <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-                {textBtn(ct('Previous {cap}', { cap: ragiWord }), ct(ragi.prevFrom === 'list' ? 'Previous {word}: play the {word} before this one in the list' : 'Previous {word}: play the {word} heard before', { word: ragiWord }), ragi.prev, !ragi.prevOn)}
-                {textBtn(ct('Next {cap}', { cap: ragiWord }), ct(endMode === 'shuffle' ? 'Next {word}: play a different {word}, picked at random' : 'Next {word}: play a different {word}, next in the list', { word: ragiWord }), ragi.next, !ragi.on)}
+                {textBtn(ct('Previous {cap}', { cap: ragiCap }), ct(ragi.prevFrom === 'list' ? 'Previous {word}: play the {word} before this one in the list' : 'Previous {word}: play the {word} heard before', { word: ragiWord }), ragi.prev, !ragi.prevOn)}
+                {textBtn(ct('Next {cap}', { cap: ragiCap }), ct(endMode === 'shuffle' ? 'Next {word}: play a different {word}, picked at random' : 'Next {word}: play a different {word}, next in the list', { word: ragiWord }), ragi.next, !ragi.on)}
               </View>
               {ragi.busy ? ragiNote(ct('Loading the {word}’s recordings…', { word: ragiWord })) : null}
               {ragi.reason ? ragiNote(trRagiLine(ct, ragi.reason)) : null}
@@ -272,6 +274,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 // The ragi box: every ragi in this collection, searchable in three scripts. Choosing one starts their recordings.
 function RagiPicker({ nav, subtitleText, bar }: { nav: RagiNav; subtitleText: string; bar: React.ReactNode }) {
   const ct = useChrome();
+  const word = ct(nav.word.one); // Punjabi and Hindi have no capital letters: the same word as inside a sentence
   const three = useContent().on('keypads');
   const byId = React.useMemo(() => new Map(nav.list.map((r) => [r.id, r])), [nav.list]);
   const choices = React.useMemo(() => nav.list.map((r) => ({ value: r.id, label: r.name, detail: String(r.count) })), [nav.list]);
@@ -282,7 +285,7 @@ function RagiPicker({ nav, subtitleText, bar }: { nav: RagiNav; subtitleText: st
   return (
     <View style={{ marginVertical: 6 }}>
       <Dropdown
-        label={ct(nav.word.cap)}
+        label={word === nav.word.one ? nav.word.cap : word}
         placeholder={subtitleText}
         value={nav.current && byId.has(nav.current.id) ? nav.current.id : null}
         choices={choices}

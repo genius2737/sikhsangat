@@ -1,6 +1,7 @@
 // Tests for the phone's points queue (src/points/queue.ts). Run: npm run test:points (Node 22.18+)
 import assert from 'node:assert/strict';
-import { MAX_EVENTS, afterSend, guestPoints, makeEvent, nextBatch, offerCount, parse, record, empty, unsent, since, spend, timeKey, finish, countMalas, resetMalas, needsOffer, moveTo, keepHere } from './queue.ts';
+import { readFileSync } from 'node:fs';
+import { reading, MAX_EVENTS, afterSend, guestPoints, makeEvent, nextBatch, offerCount, parse, record, empty, unsent, since, spend, timeKey, finish, countMalas, resetMalas, needsOffer, moveTo, keepHere } from './queue.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -51,6 +52,13 @@ test('a paath counts only after enough reading time', () => {
   assert.equal(l.events.length, 1);
   assert.equal(l.time.b2, undefined);
   assert.equal(finish(l, 'paath', 2, undefined, now + 11 * 60000).events.length, 1);
+});
+test('one reading is one paath: a phone left on the last line does not count another', () => {
+  assert.deepEqual(reading(false, false), { counted: false, gathers: true }, 'reading');
+  assert.deepEqual(reading(false, true), { counted: false, gathers: true }, 'at the end, not counted yet');
+  assert.deepEqual(reading(true, true), { counted: true, gathers: false }, 'left open on the last line');
+  assert.deepEqual(reading(true, false), { counted: false, gathers: true }, 'back up to read it again');
+  assert.match(readFileSync(new URL('./store.ts', import.meta.url), 'utf8'), /if \(!r\.gathers\) return;/);
 });
 test('time cannot reach back over the one finished before', () => {
   let l = read(empty(), 'b9', 5);

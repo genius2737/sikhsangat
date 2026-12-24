@@ -101,12 +101,12 @@ for (const width of [390, 1280]) {
 }
 await check('settings: turn on needs the notice, then shows pause and per-screen choices', { width: 390 }, async ({ page }) => {
   await page.goto(origin + '/affirmations/background');
-  await page.getByText('Show background affirmations').waitFor({ timeout: 20000 });
-  await page.getByRole('switch', { name: /Show background affirmations/ }).click();
+  await page.getByText('Show positive affirmations').waitFor({ timeout: 20000 });
+  await page.getByRole('switch', { name: /Show positive affirmations/ }).click();
   await page.getByText('Before you start: moving words').waitFor();
-  assert.equal(await page.getByRole('switch', { name: /Show background affirmations/ }).getAttribute('aria-checked'), 'false');
+  assert.equal(await page.getByRole('switch', { name: /Show positive affirmations/ }).getAttribute('aria-checked'), 'false');
   await page.getByRole('button', { name: 'I understand, start' }).click();
-  assert.equal(await page.getByRole('switch', { name: /Show background affirmations/ }).getAttribute('aria-checked'), 'true');
+  assert.equal(await page.getByRole('switch', { name: /Show positive affirmations/ }).getAttribute('aria-checked'), 'true');
   await page.getByText('Pause affirmations').waitFor();
   await page.getByText('Do not show on these screens').waitFor();
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

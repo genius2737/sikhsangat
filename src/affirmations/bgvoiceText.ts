@@ -9,9 +9,9 @@ export const V = {
   title: VOICE_TITLE,
   off: { en: 'Background voice is switched off.', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼ ਬੰਦ ਹੈ।', hi: 'पृष्ठभूमि की आवाज़ बंद है।' },
   intro: {
-    en: 'A calm voice reads your own lines quietly while positive affirmations run. It is an ordinary voice at a low, audible volume. Nothing is hidden, and nothing starts until you press Start.',
-    pa: 'ਜਦੋਂ ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਚੱਲਦੇ ਹਨ, ਇੱਕ ਸ਼ਾਂਤ ਆਵਾਜ਼ ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਸਤਰਾਂ ਹੌਲੀ ਪੜ੍ਹਦੀ ਹੈ। ਇਹ ਆਮ ਆਵਾਜ਼ ਹੈ, ਘੱਟ ਪਰ ਸੁਣਨਯੋਗ। ਕੁਝ ਲੁਕਿਆ ਨਹੀਂ, ਅਤੇ ਸ਼ੁਰੂ ਦਬਾਉਣ ਤੱਕ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ।',
-    hi: 'जब पृष्ठभूमि के शब्द चलते हैं, एक शांत आवाज़ आपकी अपनी पंक्तियाँ धीरे पढ़ती है। यह सामान्य आवाज़ है, धीमी पर सुनाई देने वाली। कुछ छिपा नहीं है, और शुरू दबाने तक कुछ नहीं चलता।',
+    en: 'A calm voice reads your own lines quietly while positive affirmations run. It is an ordinary voice at a low, audible volume. Nothing is hidden, and nothing starts until you turn it on.',
+    pa: 'ਜਦੋਂ ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਚੱਲਦੇ ਹਨ, ਇੱਕ ਸ਼ਾਂਤ ਆਵਾਜ਼ ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਸਤਰਾਂ ਹੌਲੀ ਪੜ੍ਹਦੀ ਹੈ। ਇਹ ਆਮ ਆਵਾਜ਼ ਹੈ, ਘੱਟ ਪਰ ਸੁਣਨਯੋਗ। ਕੁਝ ਲੁਕਿਆ ਨਹੀਂ, ਅਤੇ ਤੁਹਾਡੇ ਚਾਲੂ ਕਰਨ ਤੱਕ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ।',
+    hi: 'जब पृष्ठभूमि के शब्द चलते हैं, एक शांत आवाज़ आपकी अपनी पंक्तियाँ धीरे पढ़ती है। यह सामान्य आवाज़ है, धीमी पर सुनाई देने वाली। कुछ छिपा नहीं है, और आपके चालू करने तक कुछ नहीं चलता।',
   },
   sections: {
     start: { en: 'Start', pa: 'ਸ਼ੁਰੂ', hi: 'शुरू' },
@@ -188,9 +188,9 @@ export const V = {
   // Run all day
   allDayTitle: { en: 'Run all day', pa: 'ਸਾਰਾ ਦਿਨ ਚਲਾਓ', hi: 'पूरे दिन चलाएँ' },
   allDayIntro: {
-    en: 'For people who want it running on the phone all day. It is off unless you turn it on, and it only starts when you press Start.',
-    pa: 'ਉਹਨਾਂ ਲਈ ਜੋ ਇਸਨੂੰ ਫ਼ੋਨ ਤੇ ਸਾਰਾ ਦਿਨ ਚਲਾਉਣਾ ਚਾਹੁੰਦੇ ਹਨ। ਇਹ ਤੁਹਾਡੇ ਚਾਲੂ ਕੀਤੇ ਬਿਨਾਂ ਬੰਦ ਹੈ, ਅਤੇ ਸ਼ੁਰੂ ਦਬਾਉਣ ਤੇ ਹੀ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।',
-    hi: 'उनके लिए जो इसे फ़ोन पर पूरे दिन चलाना चाहते हैं। यह आपके चालू किए बिना बंद है, और शुरू दबाने पर ही शुरू होता है।',
+    en: 'For people who want it running on the phone all day. It is off until you turn it on.',
+    pa: 'ਉਹਨਾਂ ਲਈ ਜੋ ਇਸਨੂੰ ਫ਼ੋਨ ਤੇ ਸਾਰਾ ਦਿਨ ਚਲਾਉਣਾ ਚਾਹੁੰਦੇ ਹਨ। ਇਹ ਤੁਹਾਡੇ ਚਾਲੂ ਕਰਨ ਤੱਕ ਬੰਦ ਹੈ।',
+    hi: 'उनके लिए जो इसे फ़ोन पर पूरे दिन चलाना चाहते हैं। यह आपके चालू करने तक बंद है।',
   },
   allDayOn: { en: 'Run all day', pa: 'ਸਾਰਾ ਦਿਨ ਚਲਾਓ', hi: 'पूरे दिन चलाएँ' },
   batteryWarn: {

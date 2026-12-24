@@ -34,6 +34,22 @@ function build() {
   else execFileSync('npx', args, { stdio: 'inherit', cwd: ROOT, env });
 }
 
+// The player card shows eight controls; the ragi buttons, the queue, When this ends and the lines are under More (critique M16).
+async function openMore(p) {
+  const more = p.getByRole('button', { name: 'More player controls' }), less = p.getByRole('button', { name: 'Fewer player controls' });
+  await more.or(less).first().waitFor({ timeout: 10000 });
+  await p.waitForTimeout(200);
+  if (await more.count()) await more.first().click();
+  await less.first().waitFor({ timeout: 4000 });
+}
+
+// From a Library page the player opens on its own page (/player), from the small player at the bottom (critique M16, L13).
+async function openPlayer(p) {
+  await p.getByRole('button', { name: /Open player$/ }).filter({ visible: true }).first().click({ timeout: 10000 });
+  await p.waitForURL(/\/player$/, { timeout: 8000 });
+  await openMore(p);
+}
+
 async function playwright() {
   const req = createRequire(join(WORK, 'tools', 'package.json'));
   process.env.PLAYWRIGHT_BROWSERS_PATH = join(WORK, 'browsers');
@@ -393,13 +409,14 @@ async function main() {
       await page.waitForTimeout(1500);
       const dump = async (what) => `${what}; url ${page.url()}; labels: ${(await page.evaluate(() => [...document.querySelectorAll('[aria-label]')].map((e) => `${e.getAttribute('role')}:${e.getAttribute('aria-label')}`).filter((l) => /Track One|harmonium|Record|recording|Export/i.test(l)).join(' | '))).slice(0, 900)}`;
       await page.getByRole('button', { name: /^Play:? Track One/ }).first().click({ timeout: 10000 }).catch(async () => { throw new Error(await dump('no Play Track One')); });
+      await openMore(page);
       const sw = page.getByRole('switch', { name: /^Play harmonium along/ });
       await sw.waitFor({ timeout: 10000 }).catch(async () => { throw new Error(await dump('no switch')); });
       await sw.click();
       const kb = page.getByLabel(/^Harmonium keyboard/).first();
       await kb.waitFor({ timeout: 8000 });
-      const txt = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-      assert(/No notes are mapped to this recording/.test(txt), 'does not say there is no tutor guidance for this recording');
+      // The line waits for the list of shabads with notes, so the page never says one thing and then the other.
+      await page.getByText(/No notes are mapped to this recording/).first().waitFor({ timeout: 12000 }).catch(() => { throw new Error('does not say there is no tutor guidance for this recording'); });
       // Count what starts playing from now on: the harmonium's own sounds, not the track's /audio/ file.
       await page.evaluate(() => { window.__harm = []; const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__harm.push(this.currentSrc || this.src || ''); return p.call(this); }; });
       await page.getByRole('button', { name: /^Play Track One|^Play$|^Resume/ }).first().click().catch(() => {});
@@ -470,8 +487,7 @@ async function main() {
     await check('Library album: Sing karaoke only on the track with timings; it plays that track on the karaoke screen', async () => {
       libOn = true;
       const p3 = await context.newPage();
-      // ?debug=1 (kept for this tab only): the line-timing note is a developer note.
-      await p3.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A&debug=1', { waitUntil: 'load', timeout: 30000 });
+      await p3.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A', { waitUntil: 'load', timeout: 30000 });
       await p3.getByText('Track Two').first().waitFor({ timeout: 10000 });
       const sing = p3.getByRole('button', { name: /^Sing karaoke: / });
       assert((await sing.count()) === 1, `Sing karaoke buttons: ${await sing.count()} (want 1, on Track One only)`);
@@ -486,6 +502,11 @@ async function main() {
       // "lines light up as they are sung" (line timing), which is what a person reads.
       assert(!(await p3.getByText(/Timing is line by line/).count()), 'the developer line-timing note shows without ?debug=1');
       await p3.close();
+      const pd = await context.newPage(); // the same with ?debug=1 (kept for that tab only): the owner sees the note
+      await pd.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A&debug=1', { waitUntil: 'load', timeout: 30000 });
+      await pd.getByRole('button', { name: /^Sing karaoke: / }).click({ timeout: 10000 });
+      await pd.getByText(/Timing is line by line/).first().waitFor({ timeout: 8000 });
+      await pd.close();
       // A fresh browser (no last-played track kept): the screen says how to start, never an empty card.
       const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
       await c2.route('**/*', (r) => {
@@ -501,23 +522,23 @@ async function main() {
       await c2.close();
     });
 
-    await check('Next Ragi plays another ragi of the heading; Previous Ragi goes back; the ragi name opens a searchable list', async () => {
+    await check('Next Ragi plays another ragi of the heading; Previous Ragi goes back; the ragi name opens the list of ragis', async () => {
       const p5 = await context.newPage();
       await p5.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A', { waitUntil: 'load', timeout: 30000 });
       await p5.getByRole('button', { name: /^Play Track Two/ }).first().click();
       const has = (re) => p5.waitForFunction((s) => new RegExp(s).test(document.body.innerText), re.source, { timeout: 8000 });
+      await openPlayer(p5);
       await p5.getByRole('button', { name: /^Next ragi: / }).waitFor({ timeout: 8000 });
       assert(await p5.getByText('Previous Ragi', { exact: true }).count() && await p5.getByText('Next Ragi', { exact: true }).count(), 'the ragi buttons are not labelled in words');
       await p5.getByRole('button', { name: /^Next ragi: / }).click();
       await has(/Other One/).catch(async () => { throw new Error(`Next Ragi did not play Other One: ${(await p5.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`); });
       await p5.getByRole('button', { name: /^Previous ragi: / }).click();
       await p5.waitForFunction(() => !/Other One/.test(document.body.innerText.split('Previous Ragi')[0]), null, { timeout: 8000 });
-      // The ragi name: the picker, searched.
-      await p5.getByRole('button', { name: /Choose another ragi from the list of 2/ }).click();
-      await p5.getByRole('textbox', { name: 'Search the ragi list' }).fill('oth');
-      assert((await p5.getByRole('button', { name: /^Play Other Ragi, 1 recording$/ }).count()) === 1, 'search does not find Other Ragi');
-      assert(!(await p5.getByRole('button', { name: /Test Ragi, 2 recordings/ }).count()), 'search keeps a ragi that does not match');
-      await p5.getByRole('button', { name: /^Play Other Ragi/ }).click();
+      // The ragi name: a drop-down of the heading's ragis with the one playing marked. (Its search box comes above 8 choices;
+      // the search itself is in src/listen/ragi.test.mjs.)
+      await p5.getByRole('button', { name: /^Ragi: / }).filter({ visible: true }).first().click({ timeout: 8000 });
+      await p5.getByRole('option', { name: 'Test Ragi, 2, current choice', exact: true }).waitFor({ timeout: 8000 });
+      await p5.getByRole('option', { name: 'Other Ragi, 1', exact: true }).click();
       await has(/Other One/);
       await p5.close();
     });
@@ -526,28 +547,27 @@ async function main() {
     const shows = (p, name) => p.getByRole('button', { name, exact: true }).first().isVisible();
     const at = (p, re) => p.waitForURL(re, { timeout: 8000 }).catch(() => { throw new Error(`the page did not follow the ragi: ${p.url()}`); });
 
-    await check('album page: another ragi changes the heading, track list, address and queue together; back and forward work', async () => {
+    // Since 24 Dec 2026 the player is a page of its own, so a Library page no longer turns into another ragi's page under it:
+    // the player page changes (name, ragi, queue), and Back is the album it was opened from, unchanged.
+    await check('album page: another ragi changes the player page and its queue together; the album page stays as it was', async () => {
       const p = await context.newPage();
       await p.goto(origin + albumUrl, { waitUntil: 'load', timeout: 30000 });
       await p.getByRole('button', { name: 'Play Track Two', exact: true }).first().click();
+      await openPlayer(p);
+      const reads = (re) => p.waitForFunction((x) => new RegExp(x).test(document.body.innerText.replace(/\s+/g, ' ')), re.source, { timeout: 8000 })
+        .catch(async () => { throw new Error(`the player page does not read ${re}: ${(await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`); });
+      await reads(/Queue \(\d of 2\)/);
       await p.getByRole('button', { name: /^Next ragi: / }).click();
-      await at(p, /artist=other-ragi/);
-      assert(/all=1/.test(p.url()) && !/album=A/.test(p.url()), `Other Ragi has no album A, want all their recordings: ${p.url()}`);
-      await p.getByRole('button', { name: 'Play Other One', exact: true }).or(p.getByRole('button', { name: 'Pause Other One', exact: true })).first().waitFor({ timeout: 8000 });
-      await p.getByText('Other Ragi - 1 track').waitFor({ timeout: 8000 });
-      assert(!(await shows(p, 'Play Track Two')), "the first ragi's tracks are still listed");
+      await reads(/Other One/); await reads(/this was started on its own, with no list/); // their one recording is the whole list
+      assert(!(await p.getByText('Track Two', { exact: true }).filter({ visible: true }).count()), "the first ragi's track is still named on the player");
+      // The picker, back to the first ragi: all of theirs is the queue.
+      await p.getByRole('button', { name: /^Ragi: / }).filter({ visible: true }).first().click({ timeout: 8000 });
+      await p.getByRole('option', { name: /^Test Ragi, 2/ }).click();
+      await reads(/Queue \(\d of 2\)/);
       await p.goBack();
-      await at(p, /artist=test-ragi/);
-      await p.getByRole('button', { name: 'Play Track Two', exact: true }).first().waitFor({ timeout: 8000 });
+      await at(p, /artist=test-ragi.*album=A/);
+      await p.getByRole('button', { name: /^(Play|Pause) Track Two$/ }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
       assert(!(await shows(p, 'Play Other One')), "the second ragi's tracks are listed on the first ragi's page");
-      await p.goForward();
-      await at(p, /artist=other-ragi/);
-      await p.getByText('Other Ragi - 1 track').waitFor({ timeout: 8000 });
-      // The picker, back to the first ragi: Test Ragi has no album named like this "All tracks" page, so all of theirs.
-      await p.getByRole('button', { name: /Choose another ragi/ }).first().click();
-      await p.getByRole('button', { name: /^Play Test Ragi/ }).click();
-      await at(p, /artist=test-ragi/);
-      await p.getByText('Test Ragi - 2 tracks').last().waitFor({ timeout: 8000 });
       await p.close();
     });
 
@@ -559,16 +579,19 @@ async function main() {
       await p.close();
     });
 
-    await check("artist page: another ragi shows that ragi's albums", async () => {
+    await check('artist page: another ragi on the player page; the artist page stays as it was', async () => {
       const p = await context.newPage();
       await p.goto(origin + '/library/artist?artist=test-ragi&name=Test%20Ragi&heading=Kirtan%20and%20Shabads', { waitUntil: 'load', timeout: 30000 });
       // A fresh load has no player: start a track from the album, then come back by the app's own history.
       await p.getByRole('button', { name: 'A, 2 tracks' }).click();
       await p.getByRole('button', { name: 'Play Track Two', exact: true }).first().click();
       await p.goBack();
+      await openPlayer(p);
       await p.getByRole('button', { name: /^Next ragi: / }).first().click();
-      await at(p, /\/library\/artist\?.*artist=other-ragi/);
-      await p.getByRole('button', { name: 'B, 1 track' }).waitFor({ timeout: 8000 });
+      await p.getByText('Other One').filter({ visible: true }).first().waitFor({ timeout: 8000 });
+      await p.goBack();
+      await at(p, /\/library\/artist\?.*artist=test-ragi/);
+      await p.getByRole('button', { name: 'A, 2 tracks' }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
       await p.close();
     });
 
@@ -579,8 +602,10 @@ async function main() {
       await p.getByRole('tab', { name: /Kirtan/ }).click();
       await p.getByText('English', { exact: true }).first().click();
       await p.getByText('By ragi', { exact: false }).first().click();
-      await p.getByRole('button', { name: /^Test Ragi\./ }).click();
+      await p.getByRole('button', { name: /^By ragi:/ }).click(); // the ragis are a drop-down now
+      await p.getByRole('option', { name: /^Test Ragi/ }).click();
       await p.getByRole('button', { name: 'Play: Track Two', exact: true }).click();
+      await openMore(p);
       await p.getByRole('button', { name: /^Next ragi: / }).click();
       await p.getByRole('heading', { name: 'Other Ragi' }).waitFor({ timeout: 8000 })
         .catch(() => { throw new Error('the ragi filter did not follow the player'); });
@@ -594,6 +619,7 @@ async function main() {
       const p6 = await context.newPage();
       await p6.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A', { waitUntil: 'load', timeout: 30000 });
       await p6.getByRole('button', { name: /^Play Track Two/ }).first().click();
+      await openPlayer(p6);
       await p6.getByText(/Only one ragi in this collection/).waitFor({ timeout: 8000 });
       assert(await p6.getByRole('button', { name: /^Next ragi: / }).isDisabled(), 'Next Ragi is not off');
       oneRagi = false;
@@ -606,6 +632,7 @@ async function main() {
         await p7.setViewportSize(vp);
         await p7.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A', { waitUntil: 'load', timeout: 30000 });
         await p7.getByRole('button', { name: /^Play Track Two/ }).first().click();
+        await openPlayer(p7);
         await p7.getByRole('button', { name: /^Next ragi: / }).waitFor({ timeout: 8000 });
         const res = await p7.evaluate(() => {
           const names = ['Back 10 seconds in this recording', 'Previous Shabad', 'Pause', 'Play', 'Next Shabad', 'Forward 10 seconds in this recording'];
@@ -635,6 +662,7 @@ async function main() {
       await p8.getByRole('tab', { name: /Kirtan/ }).click({ timeout: 15000 });
       const before = audioHits.length;
       await p8.getByRole('button', { name: 'Play: Track One' }).click({ timeout: 15000 });
+      await openMore(p8);
       await p8.getByRole('radio', { name: /^When this ends: Play next/ }).click(); // before the 1.5 s track ends
       const notes = [];
       const NOTE = /(Skipped[^\n]*|[0-9] tracks in a row[^\n]*|End of the list\.|Couldn't play[^\n]*|Playing|Paused|Connecting…|Buffering…)/g;
@@ -722,6 +750,7 @@ async function main() {
         const step = (label, pr) => pr.catch((e) => { throw new Error(`${vp.width}x${vp.height} ${label}: ${String(e.message).split(/\r?\n/)[0]}`); });
         await step('Kirtan tab', pa.getByRole('tab', { name: /Kirtan/ }).click({ timeout: 15000 }));
         await step('Play', pa.getByRole('button', { name: 'Play: Track One' }).click({ timeout: 15000 }));
+        await step('More controls', openMore(pa));
         await step('Repeat', pa.getByRole('radio', { name: /^When this ends: Repeat this/ }).click({ timeout: 8000 }));
         // The tab's text starts with its icon's font glyph, so it is matched by the end of its text.
         await step('More tab', pa.locator('[role="tab"]').filter({ hasText: /More\s*$/ }).last().click({ timeout: 8000 }));

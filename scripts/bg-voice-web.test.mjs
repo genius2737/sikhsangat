@@ -88,12 +88,16 @@ await check('390px: list of sections, Start asks for the notice, status card, St
   await page.getByText('360 per hour').waitFor();
   await page.getByRole('button', { name: 'Back to sections' }).click();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
-  await page.getByRole('button', { name: 'Start', exact: true }).last().click();
+  // One On/Off switch took the place of the Start and Stop buttons (it is the same Off as in the Android notification).
+  const sw1 = page.getByRole('switch', { name: /^Positive affirmations/ });
+  await sw1.click();
   await page.getByText('Before you start: moving words').waitFor();
+  assert.equal(await sw1.getAttribute('aria-checked'), 'false', 'on before the notice was accepted');
   await page.getByRole('button', { name: 'I understand, start' }).click();
   await page.getByText('Active: 3 lines, every 10 seconds, voice off').first().waitFor();
-  await page.getByRole('button', { name: 'Stop', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Start', exact: true }).waitFor();
+  assert.equal(await sw1.getAttribute('aria-checked'), 'true');
+  await sw1.click();
+  await page.getByText('Off: nothing shows and nothing runs.').waitFor();
   assert.equal(await page.getByText(/^Active:/).count(), 0);
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(sw <= 0, 'no sideways scroll');

@@ -76,6 +76,11 @@ await context.route(`${API}/**`, async (r) => {
   const res = await fetch(base + u.slice(API.length), { method: m, headers: { 'content-type': 'application/json', ...(headers.authorization ? { authorization: headers.authorization } : {}) }, body: m === 'GET' || m === 'HEAD' ? undefined : r.request().postDataBuffer() });
   return r.fulfill({ status: res.status, body: Buffer.from(await res.arrayBuffer()), headers: { 'Content-Type': res.headers.get('content-type') || 'application/json', ...cors } });
 });
+// POINTS_SAMPLE_BANI=1: no internet here, so the stored BaniDB answer of scripts/samples stands in for the bani's text.
+if (process.env.POINTS_SAMPLE_BANI === '1') {
+  const sample = readFileSync(join(ROOT, 'scripts', 'samples', 'banis-27.json'));
+  await context.route('https://api.banidb.com/**', (r) => (/\/banis\/9(\?|$)/.test(r.request().url()) ? r.fulfill({ status: 200, body: sample, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }) : r.abort()));
+}
 const page = await context.newPage();
 const errors = [];
 const watch = (p) => {
@@ -153,7 +158,11 @@ try {
     await page.waitForTimeout(16500);
     await go('/seva'); await see('Paaths: 0');
     await go('/bani/9'); await see('Text courtesy of BaniDB');
-    await page.evaluate(() => { for (const e of document.querySelectorAll('div')) if (e.scrollHeight > e.clientHeight + 100 && getComputedStyle(e).overflowY === 'auto') e.scrollTop = e.scrollHeight; });
+    // Read through, screen by screen: a jump to the last line is not a paath (H3: most of the lines must have been on screen).
+    for (let left = 1, k = 0; left > 0 && k < 200; k++) {
+      left = await page.evaluate(() => { let l = 0; for (const e of document.querySelectorAll('div')) if (e.scrollHeight > e.clientHeight + 100 && getComputedStyle(e).overflowY === 'auto') { e.scrollTop += e.clientHeight * 0.6; l = Math.max(l, e.scrollHeight - e.clientHeight - e.scrollTop - 2); } return l; });
+      await page.waitForTimeout(350);
+    }
     await page.waitForTimeout(16500);
     await go('/seva'); await see('Paaths: 1'); await see('Malas: 1');
     const all = await body();
@@ -219,7 +228,7 @@ try {
   await dash.goto(base + '/admin', { waitUntil: 'networkidle' });
   await dash.fill('#pw', PASSWORD); await dash.click('#loginBtn');
   await dash.waitForSelector('#app', { state: 'visible' });
-  await dash.waitForSelector('#tbl'); // the first list loads after sign-in
+  await dash.waitForSelector('#mq'); // the dashboard opens on its Overview, with the grouped menu
   await dash.waitForLoadState('networkidle');
   const open = async () => { await dash.fill('#mq', 'Seva'); await dash.click('#navPoints'); await dash.waitForSelector('#ptForm'); };
 
@@ -236,14 +245,14 @@ try {
     await dash.fill('#ptFind', 'zzzz'); await dash.waitForSelector('#ptNone', { state: 'visible' });
     await dash.fill('#ptFind', '');
     await shot(dash, 'admin-1280-formula');
-    await dash.click('#ptForm button[type=submit]');
+    await dash.click('#ptForm button[type=submit]'); await dash.click('#askYes'); // it asks first: everybody's points change
     await dash.waitForFunction(() => /Formula saved/.test(document.querySelector('#toast').textContent));
     assert((await j('GET', '/api/admin/points/config', null, admin)).config.z === 9, 'not saved');
     await dash.fill('#ptX', ''); await dash.click('#ptForm button[type=submit]');
     assert(/Fill in/.test(await dash.textContent('#ptErr')), 'an empty box was accepted');
     await dash.click('#ptReset');
     assert(await dash.inputValue('#ptZ') === '2', 'proposed numbers not back');
-    await dash.click('#ptForm button[type=submit]');
+    await dash.click('#ptForm button[type=submit]'); await dash.click('#askYes'); // it asks first: everybody's points change
     await dash.waitForFunction(() => /Formula saved/.test(document.querySelector('#toast').textContent));
   });
 
@@ -253,9 +262,9 @@ try {
     await dash.fill('#ptQ', 'nobody'); await dash.waitForFunction(() => /Nothing matches/.test(document.querySelector('#ptRows').textContent));
     await dash.fill('#ptQ', 'chardi'); await dash.waitForSelector('#ptRows table');
     await shot(dash, 'admin-1280-board');
-    await dash.click('[data-pthide="1"]'); await dash.waitForSelector('[data-pthide="0"]');
+    await dash.click('[data-pthide="1"]'); if (await dash.isVisible('#askYes')) await dash.click('#askYes'); await dash.waitForSelector('[data-pthide="0"]');
     assert((await j('GET', '/api/points/leaderboard?period=all')).entries.length === 0, 'hidden person still on the board');
-    await dash.click('[data-pthide="0"]'); await dash.waitForSelector('[data-pthide="1"]');
+    await dash.click('[data-pthide="0"]'); if (await dash.isVisible('#askYes')) await dash.click('#askYes'); await dash.waitForSelector('[data-pthide="1"]');
     const [file] = await Promise.all([dash.waitForEvent('download'), dash.click('#ptCsv')]);
     assert(/points-week-.*\.csv$/.test(file.suggestedFilename()), file.suggestedFilename());
     await dash.click('#ptSeason'); await dash.click('#askNo');

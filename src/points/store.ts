@@ -11,7 +11,7 @@ import { signedIn } from '@/accounts/logic';
 import { cleanConfig, compute, DEFAULT_CONFIG, overview, type Overview, type PointsConfig } from '../../backend/points.js';
 import {
   afterSend, countMalas, empty, finish, keepHere, KEY, moveTo, needsOffer, nextBatch, offerCount, parse, resetMalas,
-  since, spend, timeKey, type Local,
+  since, reading, spend, timeKey, type Local,
 } from './queue';
 
 const CACHE_KEY = 'sangat-saathi:points:cache:v1'; // { config, me, meFor }: the server's last answers
@@ -113,12 +113,16 @@ export function usePaathPoints(baniId: number | undefined, isAtEnd: () => boolea
   const atEnd = useRef(isAtEnd);
   atEnd.current = isAtEnd;
   const last = useRef(0);
+  const counted = useRef(false); // this reading's paath has been taken
   const tick = useCallback(() => {
     if (!live || !last.current) return;
     const now = Date.now(), sec = (now - last.current) / 1000, ended = atEnd.current();
     last.current = now;
+    const r = reading(counted.current, ended);
+    counted.current = r.counted;
+    if (!r.gathers) return;
     change((l) => spend(l, timeKey('paath', baniId), sec, now))
-      .then(() => (ended ? change((l) => finish(l, 'paath', baniId, state.config)).then(done) : undefined));
+      .then(() => (ended ? change((l) => finish(l, 'paath', baniId, state.config)).then((taken) => { if (taken) counted.current = true; done(taken); }) : undefined));
   }, [live, baniId]);
   useFocusEffect(useCallback(() => {
     if (!live) return;

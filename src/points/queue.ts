@@ -55,6 +55,14 @@ export const since = (local: Local, key: string, now = Date.now()) => {
   return old ? Math.max(0, Math.min(MAX_STEP, (now - old.at) / 1000)) : 0;
 };
 
+// One reading is one paath. `counted`: this visit's paath has been taken; `ended`: the last line is on screen now. A phone
+// left open on the last line gathers no more time, so it does not turn into a second paath; going back up to read it
+// again starts a new one.
+export const reading = (counted: boolean, ended: boolean): { counted: boolean; gathers: boolean } => {
+  const still = counted && ended;
+  return { counted: still, gathers: !still };
+};
+
 // Finishes a paath or mala with the time gathered for it. The time cannot reach back over the one finished before it
 // (the server refuses two at once). Unchanged when there has not been time enough; the time is used up when it counts.
 export function finish(local: Local, type: 'paath' | 'mala', baniId: number | undefined, cfg: PointsConfig = DEFAULT_CONFIG, now = Date.now()): Local {
