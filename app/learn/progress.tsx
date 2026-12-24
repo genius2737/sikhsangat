@@ -50,7 +50,7 @@ function Progress() {
       <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText>
       <Text style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 25 * s, marginTop: 6, marginBottom: 12 }]}>
         Every game changes by itself as you play. Do well and it gets harder: quicker bubbles, more to choose from, look-alikes, then no help.
-        Find it hard and it gets easier again. New letters and words only come in when you say Yes.
+        Find it hard and it gets easier again. A good round brings one new letter or word in; when the game asks, Yes brings in more.
       </Text>
 
       <LHeading x={x}>Finished rounds</LHeading>

@@ -1,7 +1,7 @@
 // The adaptive games: every Learn Gurmukhi / Punjabi game gets harder by itself when the learner does well and easier when
 // they struggle. A mastery score is kept for each letter, vowel sign, word and sentence (the item) and for each game
 // (the skill), from recent answers: right or not, and quick or not. Fluent items are marked mastered, the learner is
-// asked before new items come in, and mastered items come back now and then so they are not forgotten.
+// asked before a batch of new items comes in (one more comes by itself after a solid round), and mastered items come back now and then so they are not forgotten.
 // Pure functions only, like ./logic.ts and ./coach.ts: data comes in as arguments, so src/learn/adapt.test.mjs can
 // run this file in Node. Rule-based and on this phone only: no network, no AI service.
 import type { AgeGroup, Experience, GameId, Option, Question, Rand, Sentence, Tile, Word } from './logic';
@@ -199,7 +199,7 @@ export function recordQuestion(
 }
 export const tierOf = (s: AdaptState, trackId: string) => s.tracks[trackId]?.tier ?? START_TIER;
 
-// ---------- moving on: only after the learner says Yes ----------
+// ---------- moving on: one item after a solid round, a batch when the learner says Yes ----------
 export const masteredIn = (s: AdaptState, keys: string[]) => keys.filter((k) => s.items[k]?.m).length;
 const openKeys = (t: Track, pool: string[], start: number) => pool.slice(0, Math.max(1, Math.min(pool.length, t.intro || start)));
 // True when there is more to bring in, another item has been mastered since the last Yes, and the learner did not
@@ -216,6 +216,15 @@ export function acceptOffer(s: AdaptState, trackId: string, pool: string[], star
   const intro = Math.min(pool.length, open.length + BATCH);
   const track: Track = { ...t, intro, movedAt: masteredIn(s, open), askAt: 0, choice: 'go' };
   return { state: { ...s, tracks: { ...s.tracks, [trackId]: track } }, added: pool.slice(open.length, intro) };
+}
+// A solid round (four in five right at the first try) opens the next item by itself, so nobody stays on the first few.
+// One at a time, and not while "Keep practising here" is still in force. Returns the new keys, for the message.
+export const SOLID = 0.8;
+export function afterRound(s: AdaptState, trackId: string, pool: string[], start: number, right: number, total: number): { state: AdaptState; added: string[] } {
+  const t = s.tracks[trackId] ?? newTrack(start);
+  const open = openKeys(t, pool, start).length;
+  if (total < 2 || right / total < SOLID || open >= pool.length || t.rights < t.askAt) return { state: s, added: [] };
+  return { state: { ...s, tracks: { ...s.tracks, [trackId]: { ...t, intro: open + 1 } } }, added: pool.slice(open, open + 1) };
 }
 // Keep practising here: remembered, and asked again after ASK_AGAIN more right answers.
 export function declineOffer(s: AdaptState, trackId: string, start: number): AdaptState {
@@ -370,7 +379,7 @@ export function masteredMessage(labels: string[]): string {
   return `${labels.join(', ')} ${labels.length === 1 ? 'is' : 'are'} mastered. Well done!`;
 }
 export function addedMessage(labels: string[]): string {
-  return labels.length ? `New for you: ${labels.join(', ')}. They will come up from now on.` : 'You have opened everything in this game.';
+  return labels.length ? `New for you: ${labels.join(', ')}. ${labels.length === 1 ? 'It' : 'They'} will come up from now on.` : 'You have opened everything in this game.';
 }
 export const STAY_MESSAGE = 'Of course. We will keep practising these, and ask again after a few more right answers.';
 export function slippedMessage(labels: string[]): string {

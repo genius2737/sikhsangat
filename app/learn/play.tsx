@@ -43,7 +43,7 @@ function Play() {
   const courseX = useCourseExperience();
   const x = inCourse ? courseX : plainX;
   const data = useLearnData();
-  // Every game adapts its difficulty. Free play from the Games list also opens new items only after the learner says Yes.
+  // Every game adapts its difficulty. Free play from the Games list also opens new items: one after a solid round, more after a Yes.
   const gated = !!game && !inCourse;
   const pool = useMemo(() => (game && gated ? gamePool(game, state.reached, data, x) : null), [game, gated, state.reached, data, x]);
   const trackId = pool && game ? `${game}:${pool.name}` : inCourse ? `course:${game ?? 'review'}` : `level:${level}`;
@@ -117,6 +117,12 @@ function Play() {
   };
   // The coach's other messages (levelUpMessage and the like, src/learn/adapt.ts) are lesson text and stay as they are.
   const stay = (i: number) => { adapt.decline(trackId, open); say(i, [ct(STAY_MESSAGE)]); };
+  // The round is over: a solid one brings one new item in by itself, and says which.
+  const roundOver = (results: { correct: boolean }[]) => {
+    if (!pool) return;
+    const added = adapt.roundDone(trackId, pool.keys, open, results.filter((r) => r.correct).length, results.length);
+    if (added.length) say(questions.length - 1, [addedMessage(added.map(label))]);
+  };
   const offer = (i: number) => (due ? (
     <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, gap: 10 }}>
       <LText x={ax} bold center>{ct(MOVE_ON)}</LText>
@@ -171,11 +177,12 @@ function Play() {
             words={data.words}
             onAnswer={answer}
             onResult={onResult}
+            onFinish={gated ? roundOver : undefined}
             notice={notice}
             finishExtra={(
               <View style={{ alignSelf: 'stretch', gap: 10 }}>
                 {offer(questions.length - 1)}
-                {note && note.round === round && note.i === questions.length - 1 && !due ? note.lines.map((l, k) => <LText key={k} x={ax} center>{l}</LText>) : null}
+                {note && note.round === round && note.i === questions.length - 1 ? note.lines.map((l, k) => <LText key={k} x={ax} center>{l}</LText>) : null}
                 <GameButton title={ct('See my progress')} icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} x={ax} />
               </View>
             )}

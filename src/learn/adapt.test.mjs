@@ -6,7 +6,7 @@ import { CONFUSIONS } from '../data/confusions.ts';
 import { GAMES, checkBuild, checkPick, clusters, experience, gamePool, gameQuestion, itemLabel, seeded, toSentences, toWords, trackLabel, unitsOf } from './logic.ts';
 import { partnersOf } from './coach.ts';
 import {
-  ASK_AGAIN, BATCH, EMPTY_ADAPT, MASTER_MIN, MIX_BACK, MOVE_ON, START_OPEN, START_TIER, TIERS, TOP, UP_RUN, acceptOffer, adaptExperience, declineOffer,
+  ASK_AGAIN, BATCH, EMPTY_ADAPT, addedMessage, afterRound, MASTER_MIN, MIX_BACK, MOVE_ON, START_OPEN, START_TIER, TIERS, TOP, UP_RUN, acceptOffer, adaptExperience, declineOffer,
   fluent, gameProgress, gameProgressText, isQuick, itemScore, otherTracks, levelUpMessage, lookAlike, masteredIn, newTrack, nextTier, offerDue, parseAdapt, recordQuestion, roundKeys, stepMs, tierOf,
   trackScore,
 } from './adapt.ts';
@@ -290,6 +290,27 @@ test('Sentence Bubbles gets one spare word that is not in the sentence', () => {
   assert.equal(y.tiles.length, q.tiles.length + 1);
   const spare = y.tiles.find((t) => t.id.startsWith('x'));
   assert.ok(!q.answer.includes(spare.text));
+});
+
+test('a solid round opens one more item, so a learner never stays on the first few (H31)', () => {
+  const pool = Array.from({ length: 20 }, (_, i) => 'letter:' + i), id = 'letter-pop:letters';
+  let s = EMPTY_ADAPT;
+  for (let r = 1; r <= 10; r++) {
+    const out = afterRound(s, id, pool, 4, 8, 10);
+    assert.deepEqual(out.added, [pool[3 + r]], `round ${r}`);
+    s = out.state;
+    assert.equal(s.tracks[id].intro, 4 + r);
+    assert.ok(roundKeys(s, id, pool, 4, 10, seeded(r)).includes(pool[3 + r]) || r > 6, 'the new one is asked in the next round');
+  }
+  assert.deepEqual(afterRound(s, id, pool, 4, 7, 10).added, [], 'under four in five: nothing new yet');
+  assert.deepEqual(afterRound(s, id, pool, 4, 1, 1).added, [], 'one question is not a round');
+  assert.equal(afterRound(s, id, pool, 4, 7, 10).state, s);
+  const stay = declineOffer(s, id, 4);
+  assert.deepEqual(afterRound(stay, id, pool, 4, 10, 10).added, [], 'Keep practising here is respected');
+  const all = { ...s, tracks: { [id]: { ...s.tracks[id], intro: 20 } } };
+  assert.deepEqual(afterRound(all, id, pool, 4, 10, 10).added, [], 'everything is open already');
+  assert.match(addedMessage(['ਕ']), /It will come up/);
+  assert.match(readFileSync(new URL('../../app/learn/play.tsx', import.meta.url), 'utf8'), /onFinish=\{gated \? roundOver/, 'the game screen uses it');
 });
 
 // ---------- every game ----------

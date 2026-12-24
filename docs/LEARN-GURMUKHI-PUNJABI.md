@@ -72,7 +72,7 @@ Easy mode removes one bubble and gives a hint after the first miss; in Word Buil
 
 ## Games
 
-Every game adapts its difficulty by itself, and in the Games list new items open only after the learner says Yes. See `docs/ADAPTIVE-GAMES.md`.
+Every game adapts its difficulty by itself, and in the Games list one new item opens after a solid round (four in five right), and two more whenever the learner says Yes. See `docs/ADAPTIVE-GAMES.md`.
 Letter Pop (pick the bubble), Word Builder (letter-cluster bubbles in order), Sentence Bubbles (word bubbles in order), Match Pairs, Trace It. Plus Speak and Reading steps inside levels. All work offline on the bundled or cached content; no ads.
 
 - **Scrambles are never already solved**: tiles are compared by text, so repeated words (ਹੌਲੀ ਹੌਲੀ ਬੋਲੋ) can go in either place, and a word that cannot be scrambled (one cluster) is never used.
