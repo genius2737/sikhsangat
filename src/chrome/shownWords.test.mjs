@@ -86,5 +86,18 @@ for (const [f, want] of [['src/review/components.tsx', 'picked ?? app'], ['app/d
 }
 assert.match(read('src/home/StoryOfTheDay.tsx'), /on\(FLAG\.sakhisMore\) \? app : 'en'/, 'Home shows the Punjabi or Hindi story only where the server sends it');
 ok('screens start in the app language');
+// Words in the app language take their face and line height from typo(): the English line (about 1.4) cuts the signs above and
+// below Punjabi and Hindi letters. The Learn Harmonium pages keep their own sizes and are not read here.
+{
+  const files = (dir) => readdirSync(new URL('../../' + dir + '/', import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.tsx') ? [`${dir}/${e.name}`] : []));
+  const low = [...files('app'), ...files('src')].filter((f) => !/harmonium/.test(f)).filter((f) => /<(?:Animated\.)?Text[^>]*style=\{\[?type\.\w+[^>]*\}>\{(?:ct|at|tr|say)\(/.test(read(f)));
+  assert.deepEqual(low, [], 'use typo(kind, words) here, not type.kind');
+  // The top bars: the platform's own line is 1.0, which cut 2.5 to 4 px off the signs of a 19 px title.
+  for (const f of ['app/_layout.tsx', 'app/(tabs)/_layout.tsx']) assert.match(read(f), /headerTitleStyle: \{[^}]*GURMUKHI_LINE\(/, `${f}: a title in Punjabi or Hindi has room for its signs`);
+  // 320 px wide: the line's three buttons (292 to 296 px) wrap, the player's controls (276 px) fit the 280 px card.
+  assert.match(read('app/affirmations/list.tsx'), /flexWrap: 'wrap', flexShrink: 1, justifyContent: 'flex-end'/);
+  assert.match(read('src/nitnem/PolishRows.tsx'), /under = k >= LARGE_TEXT/, 'at large text the word goes under the name of the bani');
+  ok('line heights and narrow phones');
+}
 assert.ok(Object.keys(CHROME_TEXT).length > 3500);
 console.log(`shown-words: ${n} groups ok`);

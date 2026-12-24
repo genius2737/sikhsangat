@@ -49,7 +49,7 @@ function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => voi
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 4 }}>
       <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`${w.edit}: ${r.title}. ${rule}. ${nextText}`}
         style={({ pressed }) => [{ flex: 1, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
-        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{r.title}</Text>
+        <Text style={[typo('label', r.title, 16), { color: t.ink }]}>{r.title}</Text>
         <Text style={[typo('small', rule), { color: t.sub }]}>{rule}</Text>
         <Text style={[typo('small', nextText), { color: t.sub }]}>{nextText}</Text>
       </Pressable>

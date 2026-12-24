@@ -193,7 +193,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', e.title), { color: th.ink }]}>{e.title}</Text>
           {e.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: th.ink }}>{e.gurmukhi}</Text> : null}
-          <Text style={[type.small, { color: th.sub }]}>{[plays && e.trackId && unavailable('library', e.trackId) ? L.notNow : '', entryDetail(e, lang, clean)].filter(Boolean).join(' · ')}</Text>
+          <Text style={[typo('small', entryDetail(e, lang, clean) || L.notNow), { color: th.sub }]}>{[plays && e.trackId && unavailable('library', e.trackId) ? L.notNow : '', entryDetail(e, lang, clean)].filter(Boolean).join(' · ')}</Text>
           {!plays || hasKaraoke(e) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
               {plays || here?.play ? null : quiet('open-outline', label, open, () => tap(e))}

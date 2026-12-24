@@ -238,7 +238,7 @@ function AlarmSettings() {
       {stopped && !a.enabled ? (
         <Card tone="sand">
           <Text accessibilityRole="header" style={[typo('bodyStrong', at('The Gurbani alarm was turned off')), { color: t.ink }]}>{at('The Gurbani alarm was turned off')}</Text>
-          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{at('Notifications are not allowed for Sangat Saathi, so the alarm could not ring and was switched off. Your time, days and kirtan are kept.')}</Text>
+          <Text style={[typo('body', at('The Gurbani alarm was turned off')), { color: t.ink, marginTop: 4 }]}>{at('Notifications are not allowed for Sangat Saathi, so the alarm could not ring and was switched off. Your time, days and kirtan are kept.')}</Text>
           <Text style={[typo('small', ct(permissionHelp())), { color: t.sub, marginTop: 4 }]}>{ct(permissionHelp())}</Text>
           <Row style={{ marginTop: 12, flexWrap: 'wrap' }}>
             <Button title={ct('Turn on again')} icon="notifications" onPress={() => turnOn(true)} />
@@ -249,7 +249,7 @@ function AlarmSettings() {
       {a.enabled && exact === 'late' ? (
         <Card tone="sand">
           <Text accessibilityRole="header" style={[typo('bodyStrong', at('This alarm may ring late')), { color: t.ink }]}>{at('This alarm may ring late')}</Text>
-          <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{at("Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.")}</Text>
+          <Text style={[typo('body', at('This alarm may ring late')), { color: t.ink, marginTop: 4 }]}>{at("Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.")}</Text>
         </Card>
       ) : null}
       <ListGroup>

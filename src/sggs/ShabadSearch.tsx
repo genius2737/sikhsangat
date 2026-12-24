@@ -7,7 +7,7 @@ import { useContent } from '@/content';
 import { Icon } from '@/art/Icon';
 import { searchShabadsPage } from '@/api/banidb';
 import { ScrollRow } from '@/ScrollRow';
-import { Button, GURMUKHI_LINE, Pill, fonts, type, typo, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, typo, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { joinClosingMarks } from '@/reader/closing';
 import { t as tr } from '@/search/logic';
 import { useSearchHistory } from '@/search/hooks';
@@ -133,7 +133,7 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
         ) : null}
         {status.kind === 'done' && !status.hits.length ? <Text style={[typo('body', tr(S.noMatch, lang)), { color: t.sub }]}>{tr(S.noMatch, lang)}</Text> : null}
         {status.kind === 'done' && status.hits.length ? (
-          <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? tr(S.oneLine, lang) : tr(S.lines(status.hits.length, status.total), lang)}</Text>
+          <Text style={[typo('small', tr(S.oneLine, lang)), { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? tr(S.oneLine, lang) : tr(S.lines(status.hits.length, status.total), lang)}</Text>
         ) : null}
       </View>
 

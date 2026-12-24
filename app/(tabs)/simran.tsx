@@ -106,7 +106,7 @@ function Simran() {
         <ProgressBar value={count / goal} />
         <View style={{ minHeight: 30, marginTop: 8, marginBottom: 12, alignItems: 'center', justifyContent: 'center' }}>
           {reached ? (
-            <Animated.Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, textAlign: 'center', opacity: fade }]}>{ct('Goal reached. Waheguru.')}</Animated.Text>
+            <Animated.Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct('Goal reached. Waheguru.')), { color: t.ink, textAlign: 'center', opacity: fade }]}>{ct('Goal reached. Waheguru.')}</Animated.Text>
           ) : (
             <Text style={[typo('body', ct('{n} to go', { n: goal - count })), { color: t.sub, textAlign: 'center' }]}>{ct('{n} to go', { n: goal - count })}</Text>
           )}
