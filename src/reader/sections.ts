@@ -19,8 +19,14 @@ export type PathSection = {
   first: number; // verse shown as the section's first line (the first line after the heading)
   own: number; // the heading's own count ("ਅਸਟਪਦੀ ॥" the 5th time = 5); 0 when it has none
   page?: number;
+  unit?: SectionUnit; // what the section is, when BaniDB's own heading (or the bani) says so
+  num?: number; // its number in the bani itself: pauri 25 is 25, whatever stands before it
 };
-export type SectionList = { kind: SectionKind; list: PathSection[] };
+// ashtpadi, pauri, salok: said by the heading line, or for Japji Sahib and Anand Sahib known of the bani. verse: numbered
+// in the text (॥੫॥), with no word for what it is, so it is called only by its number.
+export type SectionUnit = 'ashtpadi' | 'pauri' | 'salok' | 'verse';
+// `unit` is the one people count the bani in, with its highest number: what "Join at pauri 25" means (M9).
+export type SectionList = { kind: SectionKind; list: PathSection[]; unit?: SectionUnit; last?: number };
 
 export const HEADING_MIN = 5;
 export const LINES_PER_BLOCK = 10;
@@ -54,6 +60,50 @@ function headingSections(verses: SectionVerse[]): PathSection[] {
   });
 }
 
+// The number a stanza ends with (॥੨੫॥, or ॥੪੦॥੧॥ at the very end), as it stands in the text; 0 for none. A line of rahao is
+// not the end of a stanza.
+export function closingNumber(line: string): number {
+  const m = /॥\s*([੦-੯]+)\s*॥(?:\s*[੦-੯]+\s*॥)?(?:\s*ਸੁਧੁ[^੦-੯]*)?\s*$/.exec(line.normalize('NFC'));
+  return m ? Number([...m[1]].map((d) => d.charCodeAt(0) - 0x0a66).join('')) : 0;
+}
+
+const UNIT_WORD: [RegExp, SectionUnit][] = [[/^ਅਸਟਪਦੀ/, 'ashtpadi'], [/^ਪਉੜੀ/, 'pauri'], [/^ਸਲੋਕੁ?/, 'salok']];
+const unitOf = (heading: string) => UNIT_WORD.find(([re]) => re.test(clean(heading)))?.[1];
+// Japji Sahib and Anand Sahib (BaniDB ids): their numbered stanzas are pauris, though no line says so.
+export const PAURI_BANIS = [2, 10];
+
+// The numbered stanzas of a bani BaniDB gives in paragraphs: 1, 2, 3 ... to the end, each number once. Japji Sahib has a
+// ॥੧॥ before its first pauri and one after its last (a salok); they are not part of the run.
+function numberRun(verses: SectionVerse[], list: PathSection[]): Map<PathSection, number> {
+  const nums = list.map((s) => closingNumber(verses[s.end - 1].gurmukhi));
+  let best: number[] = [];
+  nums.forEach((n, start) => {
+    if (n !== 1) return;
+    const run = [start];
+    for (let i = start + 1; i < nums.length; i++) if (nums[i] === run.length + 1) run.push(i);
+    const span = (r: number[]) => r[r.length - 1] - r[0];
+    if (run.length > best.length || (run.length === best.length && span(run) < span(best))) best = run;
+  });
+  return new Map(best.length >= 3 ? best.map((i, k) => [list[i], k + 1]) : []);
+}
+
+// Heading lines that stand alone in a paragraph ("ਸਲੋਕੁ ॥", a raag line) belong to the stanza under them.
+function joinHeadings(verses: SectionVerse[], list: PathSection[]): PathSection[] {
+  const out: PathSection[] = [];
+  let from = -1, title = -1;
+  for (const s of list) {
+    const onlyHead = verses.slice(s.index, s.end).every((v) => (v.header ?? 0) > 0);
+    if (onlyHead && s !== list[list.length - 1]) {
+      if (from < 0) from = s.index;
+      for (let i = s.index; i < s.end; i++) if (verses[i].header === 2) title = i;
+      continue;
+    }
+    out.push({ ...s, n: out.length + 1, index: from < 0 ? s.index : from, title, own: 0 });
+    from = -1; title = -1;
+  }
+  return out;
+}
+
 function groupSections(verses: SectionVerse[], keyOf: (v: SectionVerse, i: number) => number | string): PathSection[] {
   const out: PathSection[] = [];
   verses.forEach((v, i) => {
@@ -63,14 +113,36 @@ function groupSections(verses: SectionVerse[], keyOf: (v: SectionVerse, i: numbe
   return out;
 }
 
-export function buildSections(verses: SectionVerse[] | null | undefined): SectionList {
+export function buildSections(verses: SectionVerse[] | null | undefined, baniId?: number): SectionList {
+  const m = findSections(verses);
+  const v = verses ?? [];
+  if (m.kind === 'paragraph') {
+    const run = numberRun(v, m.list);
+    const unit: SectionUnit = PAURI_BANIS.includes(baniId ?? 0) ? 'pauri' : 'verse';
+    for (const s of m.list) {
+      const num = run.get(s);
+      if (num) { s.unit = unit; s.num = num; } else if (s.title >= 0) { const u = unitOf(v[s.title].gurmukhi); if (u) s.unit = u; }
+    }
+    return run.size ? { ...m, unit, last: run.size } : m;
+  }
+  if (m.kind === 'heading') {
+    for (const s of m.list) { const u = unitOf(v[s.title].gurmukhi); if (u) { s.unit = u; if (s.own) s.num = s.own; } }
+    for (const unit of ['ashtpadi', 'pauri'] as const) {
+      const last = Math.max(0, ...m.list.filter((s) => s.unit === unit).map((s) => s.num ?? 0));
+      if (last) return { ...m, unit, last };
+    }
+  }
+  return m;
+}
+
+function findSections(verses: SectionVerse[] | null | undefined): SectionList {
   const v = verses ?? [];
   if (!v.length) return { kind: 'lines', list: [] };
   const heading = headingSections(v);
   if (heading.length >= HEADING_MIN) return { kind: 'heading', list: heading };
   const paragraph = v.some((x) => Number.isInteger(x.paragraph)) ? groupSections(v, (x) => x.paragraph ?? 0) : [];
   const best = paragraph.length > heading.length ? paragraph : heading;
-  if (best.length >= 2) return best === heading ? { kind: 'heading', list: heading } : { kind: 'paragraph', list: paragraph };
+  if (best.length >= 2) return best === heading ? { kind: 'heading', list: heading } : { kind: 'paragraph', list: joinHeadings(v, paragraph) };
   if (new Set(v.map((x) => x.ang).filter((a) => Number.isInteger(a))).size >= 2 && v.every((x) => Number.isInteger(x.ang))) {
     const pages = groupSections(v, (x) => x.ang as number);
     pages.forEach((p) => { p.page = v[p.index].ang; });
@@ -96,9 +168,12 @@ export function sectionAt(list: PathSection[], verse: number): number {
   return ans;
 }
 
-// "Join at section N": the section for a typed number, or null when it is not a whole number inside the list.
-export function sectionByNumber(list: PathSection[], typed: string): PathSection | null {
+// "Join at pauri 25" goes to pauri 25, by the bani's own number; "Join at section N" by place where it has none. Null when
+// what was typed is not such a number.
+export function sectionByNumber(m: SectionList | PathSection[], typed: string): PathSection | null {
   const n = Number(String(typed).trim());
+  const list = Array.isArray(m) ? m : m.list;
+  if (!Array.isArray(m) && m.unit) return Number.isInteger(n) && n >= 1 ? list.find((s) => s.unit === m.unit && s.num === n) ?? null : null;
   return Number.isInteger(n) && n >= 1 && n <= list.length ? list[n - 1] : null;
 }
 
