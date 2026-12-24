@@ -29,7 +29,7 @@ function Glossary() {
   const later = new Set(COURSE_MORE.flatMap((st) => st.words));
   const words = more ? GLOSSARY : GLOSSARY.filter((g) => !later.has(g.id));
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: ct('Words in plain English') }} />
       <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26) }}>{ct('Every music word used in Start here, in the order you meet it.')}</P>
       <View>

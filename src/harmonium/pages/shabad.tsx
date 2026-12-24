@@ -31,7 +31,7 @@ function Shabad() {
   const lesson = lessons.find((l) => l.id === id);
   if (!lesson) {
     return (
-      <Screen wide>
+      <Screen>
         <Stack.Screen options={{ title: ct('Shabad') }} />
         {state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This shabad is not available any more.')} action={ct('All shabads')} onAction={() => router.replace('/harmonium/shabads')} />}
       </Screen>
@@ -54,7 +54,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
   const same = state.settings.shift === l.sa.shift;
   const metaLine = [l.raag ? ct('Raag {name}', { name: l.raag.en }) : null, l.ragi ? ct('Sung by {name}', { name: l.ragi }) : null, l.sungBy > 1 ? ct('{n} recordings in the Library', { n: l.sungBy }) : null, ct('{n} beats a minute', { n: l.bpm })].filter(Boolean).join(' · ');
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: ct('Shabad') }} />
       <GText size={24 * Math.min(s, 1.3)}>{l.title}</GText>
       <Text style={[typo('small', metaLine, 14 * s, 20 * s), { color: look.sub, marginTop: 4 }]}>

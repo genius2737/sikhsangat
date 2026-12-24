@@ -36,12 +36,12 @@ function Step() {
   const { x } = useFeel();
   const { course: COURSE } = useCourse();
   const i = COURSE.findIndex((s) => s.id === id);
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: ct('Start here') }} /></Screen>;
-  if (i < 0) return <Screen wide><Stack.Screen options={{ title: ct('Start here') }} /><StateNote art={LearnPhatti} body={ct('This step is not available.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Start here') }} /></Screen>;
+  if (i < 0) return <Screen><Stack.Screen options={{ title: ct('Start here') }} /><StateNote art={LearnPhatti} body={ct('This step is not available.')}><HarmoniumButton /></StateNote></Screen>;
   if (!stepOpen(COURSE, state.steps, i)) {
     const next = nextStep(COURSE, state.steps);
     return (
-      <Screen wide>
+      <Screen>
         <Stack.Screen options={{ title: ct('Step {n}', { n: i + 1 }) }} />
         <View style={{ gap: 14 }}>
           <LearnPhatti style={{ maxWidth: 160, alignSelf: 'center' }} />
@@ -281,5 +281,5 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
 // Steps with no keyboard still make sound (Listen), so they open the instrument too.
 function PlainStep({ title, children }: { title: string; children: React.ReactNode }) {
   useInstrument();
-  return <Screen wide><Stack.Screen options={{ title }} />{children}</Screen>;
+  return <Screen><Stack.Screen options={{ title }} />{children}</Screen>;
 }

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router, Stack } from 'expo-router';
-import { Button, Pill, readingTime, type, typo, useTheme } from '@/ui';
+import { Button, Pill, column, readingTime, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
@@ -63,6 +63,7 @@ function Sakhis() {
     // Pull to refresh fetches the latest admin content (only when a backend is configured).
     <ScrollView
       style={{ flex: 1, backgroundColor: t.bg }}
+      contentContainerStyle={column}
       keyboardShouldPersistTaps="handled"
       refreshControl={API_URL ? <RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={t.icon} colors={[t.icon]} /> : undefined}
     >

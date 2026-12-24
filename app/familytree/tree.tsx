@@ -3,7 +3,7 @@ import { FlatList, PanResponder, Pressable, ScrollView, Text, View, useWindowDim
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
-import { IconName, MIN_TOUCH, radius, type } from '@/ui';
+import { IconName, MIN_TOUCH, column, radius, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, SwitchRow, T, useRelationText } from '@/familytree/components';
 import { currentTree, useFamily, useLook, useWords, type Look } from '@/familytree/hooks';
@@ -104,6 +104,7 @@ function TreeView() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: tree.name }} />
       <View style={{ paddingHorizontal: SIDE, paddingTop: 10, borderBottomWidth: look.border, borderBottomColor: look.line }}>
+        <View style={column}>
         <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
         {!q.trim() ? (
           <>
@@ -129,10 +130,11 @@ function TreeView() {
             <Notice text={msg.text} bad={msg.bad} />
           </>
         ) : null}
+        </View>
       </View>
 
       {q.trim() ? (
-        <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[column, { padding: SIDE, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
           {results.length === 0 ? <T muted>{S.noMatch}</T> : results.map((pid) => {
             const p = tree.people[pid];
             const r = relText(rels.get(pid));

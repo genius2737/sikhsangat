@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
-import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, typo, useTheme } from '@/ui';
+import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, column, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, findGurdwaras, geocodeCity, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
@@ -136,7 +136,7 @@ function Gurdwaras() {
   const find = useScoped('gurdwaras-near', list ?? NO_PLACES, placeText);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <H>{ct('Gurdwaras near you')}</H>
       <P muted style={{ marginBottom: 16 }}>{ct('Find a Gurdwara nearby, see it on the map or share it with family.')}</P>
       {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js). */}

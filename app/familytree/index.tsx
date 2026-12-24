@@ -22,7 +22,7 @@ function Trees() {
   const S = useWords();
   const [creating, setCreating] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
-  if (!ready) return <Screen wide><Stack.Screen options={{ title: S.title }} /></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: S.title }} /></Screen>;
 
   const doImport = async () => {
     setMsg({ text: '' });
@@ -39,7 +39,7 @@ function Trees() {
   };
 
   return (
-    <Screen wide>
+    <Screen>
       <Stack.Screen options={{ title: S.title }} />
       <Card tone="mint" style={{ flexDirection: 'row', gap: 12 }}>
         <Icon name="lock-closed" size={22} color={look.t.icon} />

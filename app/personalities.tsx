@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { GText, H, P, Pill, type, typo, useTheme } from '@/ui';
+import { GText, H, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -37,7 +37,7 @@ export default function Personalities() {
     return scopes && q.trim() ? filterRows(filterPersonalities(all, '', k), q, TEXT_OF.person) : searchAny(three, q, (s) => filterPersonalities(all, s, k));
   }, [scopes, three, all, q, kind, kinds]);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Personalities and martyrs') }} />
       <H>{ct('Sikh personalities and martyrs')}</H>
       <P muted style={{ marginBottom: 12 }}>{ct('Short pages in our own words, with the sources the facts were checked in.')}</P>

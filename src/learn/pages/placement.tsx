@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, fonts, latinText, P, typo } from '@/ui';
+import { Button, column, fonts, latinText, P, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
@@ -37,7 +37,7 @@ function Placement() {
   const levelWord = ct('Level {n}', { n: result });
   const levelLine = `${ct(LEVELS[result - 1].title)}: ${ct(LEVELS[result - 1].about)}`;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: look.t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }}>
+    <ScrollView style={{ flex: 1, backgroundColor: look.t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
       <Stack.Screen options={{ title: ct('Find your level') }} />
       {step === 'intro' ? (
         <View>

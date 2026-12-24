@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, H, P, Row, radius, MIN_TOUCH, type, typo, useTheme } from '@/ui';
+import { Button, H, P, Row, column, radius, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { Icon } from '@/art/Icon';
 import { StateNote } from '@/page/parts';
@@ -68,7 +68,7 @@ export default function MyGurdwaras() {
   const find = on('gurdwaras') ? <Button title={ct('Find a Gurdwara')} icon="location" onPress={() => router.push('/gurdwaras')} /> : null;
   const head = (text: string, n: number) => <Text accessibilityRole="header" style={[typo('label', text), { color: t.sub, marginTop: 16, marginBottom: 2 }]}>{`${text} (${n})`}</Text>;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
       <H>{ct('My Gurdwaras')}</H>
       <P muted style={{ marginBottom: 8 }}>{ct('Gurdwaras you follow or have visited. Kept on this phone only, so they work with no connection.')}</P>
       {!on('gurdwara_follow') ? (

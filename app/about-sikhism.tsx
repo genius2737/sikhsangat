@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { P, fonts, type, useTheme } from '@/ui';
+import { P, column, fonts, type, useTheme } from '@/ui';
 import { Divider, EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
@@ -19,7 +19,7 @@ export default function AboutSikhism() {
   const parts = useMemo(() => aboutIn(content.about_sikhism, lang), [content.about_sikhism, lang]);
   const body = lang === 'pa' ? fonts.gurmukhi : fonts.body;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: lang === 'pa' ? 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ' : lang === 'hi' ? 'सिख धर्म के बारे में' : 'About Sikhism', headerStyle: { backgroundColor: t.reader } }} />
       <ReviewGate flag={FLAG.about} name="About Sikhism">
         <LangPills lang={lang} onChange={setLang} />

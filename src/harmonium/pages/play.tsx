@@ -39,7 +39,7 @@ function Play() {
   const piece: PlayablePiece | null | undefined = useMemo(() => (isShabad ? shabadPiece(shabads.lessons, String(id)) : data.pieces.find((p) => p.id === id)), [isShabad, shabads.lessons, data.pieces, id]);
   if (!piece) {
     return (
-      <Screen wide>
+      <Screen>
         <Stack.Screen options={{ title: ct('Practice') }} />
         {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')}><HarmoniumButton /></StateNote>}
       </Screen>

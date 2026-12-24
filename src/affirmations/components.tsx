@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, typo, useTheme, type IconName, radius } from '@/ui';
+import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, column, fonts, type, typo, useTheme, type IconName, radius } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
@@ -123,7 +123,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       {/* A Modal draws above the app, so it holds its own in-app keyboard (feat_keyboard). */}
       <KeyboardArea style={{ backgroundColor: t.bg }}>
-      <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
+      <View style={[column, { flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text accessibilityRole="header" style={[typo('title', S.bgPickerTitle), { color: t.ink, flex: 1 }]}>{S.bgPickerTitle}</Text>
           <RoundButton icon="close" label={S.close} onPress={onClose} />

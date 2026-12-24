@@ -2,7 +2,7 @@
 // bottom bar lined up with it; from 1024 px (a website, or a tablet held sideways) a side menu and wider columns.
 // Run: npm run test:layout (also part of `cd backend && npm test`).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import {
   GRID_WIDE, PAGE_MAX_WIDTH, READING_WIDE, SECTIONS_PANE_WIDTH, SIDE_NAV_ENTRIES, SIDE_NAV_WIDTH, WIDE_MIN_WIDTH,
   DESKTOP_MIN_WIDTH, DESKTOP_READING, DESKTOP_TEXT_MAX, desktopLayout,
@@ -260,6 +260,46 @@ test('desktop layout: the switch is off by default, listed in the dashboard and 
   assert.match(display, /desktopLayout\(\{ flagOn: desktopOn, os: Platform\.OS, width, layout: base\.layout \}\)/);
   assert.match(display, /sideNav\(\{ flagOn: menuOn, [^}]*desktopOn \}\)/);
   assert.match(display, /columns\(\{ chosen: base\.column, content, side, desktop \}\)/);
+});
+
+// 24 Dec 2026 (job 8): Learn Harmonium, the family tree, About Sikhism, the Gurdwara finder, the event page and others ran
+// their words across the whole window: lines of up to 1,478 px (225 letters) at 1920 px, where a comfortable line is about
+// 780. Every page that scrolls down now keeps its words in the reading column (or the tile column).
+function tags(src, name) { // the opening tags of one component, whole, however many lines and braces they take
+  const out = [];
+  for (let at = src.indexOf('<' + name); at >= 0; at = src.indexOf('<' + name, at + 1)) {
+    if (!/[\s>]/.test(src[at + name.length + 1]) || /[\w)]/.test(src[at - 1] || '')) continue; // useRef<ScrollView>
+    let depth = 0, i = at;
+    for (; i < src.length; i++) { const c = src[i]; if (c === '{') depth++; else if (c === '}') depth--; else if (c === '>' && !depth && src[i - 1] !== '=') break; }
+    out.push({ tag: src.slice(at, i + 1), line: src.slice(0, at).split('\n').length });
+  }
+  return out;
+}
+const screens = () => { const out = []; const walk = (rel) => { for (const f of readdirSync(new URL(rel, import.meta.url))) { const r = `${rel}/${f}`; if (statSync(new URL(r, import.meta.url)).isDirectory()) walk(r); else if (/\.tsx$/.test(f)) out.push(r); } }; walk('../app'); walk('.'); return out; };
+
+test('the words of every page that scrolls down stay in a column on a wide window', () => {
+  // Pages that hold no line of words in the scrolling box itself, each with its reason.
+  const OK = {
+    './learn/pages/step.tsx': 1, // the empty page while the step loads; the step itself has the column
+    './calendar/EventDetail.tsx': 1, // the navy band is as wide as the page; its words and the cards below have the column
+    './harmonium/screens.tsx': 1, // the harmonium held upright: only while the window is taller than it is wide
+  };
+  const bare = {};
+  let seen = 0;
+  for (const f of screens()) {
+    const src = read(f);
+    for (const { tag, line } of tags(src, 'ScrollView')) {
+      if (/\bhorizontal\b/.test(tag) || !/flex: 1\b/.test(tag)) continue; // a sideways row, or a part of a page
+      seen++;
+      if (!/column|COLUMN|maxWidth/.test(tag)) (bare[f] ||= []).push(line);
+    }
+  }
+  assert.ok(seen >= 25, `found ${seen} pages: the test still sees the screens`);
+  for (const [f, lines] of Object.entries(bare)) assert.equal(lines.length, OK[f] ?? 0, `${f}:${lines.join(', ')} scrolls words across the whole window: contentContainerStyle={[column, ...]}`);
+});
+
+test('no screen opts out of the reading column', () => {
+  for (const f of screens()) for (const { tag, line } of tags(read(f), 'Screen')) assert.doesNotMatch(tag, /\swide\b/, `${f}:${line} <Screen wide> stretches its words and cards across a 1920 px window`);
 });
 
 console.log(`

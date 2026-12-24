@@ -3,7 +3,7 @@ import { ScrollTop } from '@/scrollTop';
 import { Platform, ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FavButton } from '@/favourites/FavSheet';
-import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type, typo } from '@/ui';
+import { column, fonts, GURMUKHI_LINE, P, ProgressBar, radius, type, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useCoursePath, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
@@ -121,7 +121,7 @@ function Step() {
   };
 
   return (
-    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title, headerRight: () => <FavButton item={{ key: `lesson:${index}`, title }} /> }} />
       {phase === 'check' ? (
         <ScrollTop.Provider value={toTop}>

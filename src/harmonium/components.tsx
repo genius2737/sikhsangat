@@ -21,7 +21,7 @@ export function HarmoniumGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('harmonium')) return <>{children}</>;
   return (
-    <Screen wide>
+    <Screen>
       <StateNote art={LearnPhatti} body={ct('Learn Harmonium is not switched on yet.')}><HomeButton /></StateNote>
     </Screen>
   );

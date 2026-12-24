@@ -10,7 +10,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, type, typo, useTheme, radius } from '@/ui';
+import { Button, column, type, typo, useTheme, radius } from '@/ui';
 import { LINK_TEXT } from './logic';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 import { router } from 'expo-router';
@@ -64,14 +64,14 @@ export default function Viewer({ url, source, fallback, title }: { url: string; 
       </View>
     );
   }
-  if (fallback) return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>{fallback}</ScrollView>;
+  if (fallback) return <ScrollView style={{ flex: 1 }} contentContainerStyle={[column, { padding: 16 }]}>{fallback}</ScrollView>;
   // Why the page is not shown, in plain words: the site's own refusal when we know it, else the general rule.
   const whyEn = framing === 'blocked' ? LINK_TEXT.blocked(source)
     : framing === 'unknown' ? LINK_TEXT.unknown(source)
     : (chromeLang === 'en' && notFramedReason(url)) || LINK_TEXT.webPages(source); // the site's own reasons are written in English only
   // Scrolls, so everything stays reachable on a short screen (a phone on its side) with a long address (tester).
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[column, { padding: 16 }]}>
       <View testID="link-viewer-card" style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Ionicons name="shield-checkmark-outline" size={22} color={t.ink} />
