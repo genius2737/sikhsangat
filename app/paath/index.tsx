@@ -8,7 +8,7 @@ import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, shownFolders, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
+import { ByReciter, LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useHeadings } from '@/library/hooks';
 import { plural } from '@/library/logic';
 import { useContent } from '@/content';
@@ -56,6 +56,7 @@ export default function PaathAudio() {
       {empty ? (
         <StateNote art={EmptyListen} body={tr('empty', lang)} />
       ) : null}
+      <ByReciter library={library} lang={lang} nameOf={nameOf} />
       {[...new Set(perBani.map((f) => f.folder))].map((folder) => (
         <View key={folder}>
           <SectionTitle title={FOLDER_NAMES[folder][lang]} mark="paath-audio" />

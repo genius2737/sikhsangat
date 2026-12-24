@@ -8,7 +8,7 @@ import { EmptyListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { baniName, folderFor, tr, versionsText } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
+import { BaniLibrary, LangPicker, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
@@ -54,7 +54,7 @@ export default function BaniFolderScreen() {
       {tracks.length ? (
         <View>
           <SectionTitle title={`${tr('libraryRecordings', lang)} · ${versionsText(tracks.length, lang)}`} />
-          <LibraryRows tracks={tracks} />
+          <BaniLibrary tracks={tracks} lang={lang} />
         </View>
       ) : null}
     </Screen>

@@ -1,14 +1,14 @@
 // Paath audio (feat_paath_audio, on by default since 21 Dec 2026): the Listen panel above a bani's text and the Follow along bar under
 // it. Both render nothing while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
+import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, missingNitnem, nitnemCount, reciterSets, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
 import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
 import { useAppLang } from '@/onboarding/store';
@@ -18,6 +18,7 @@ import { InPageMark } from '@/inpage/Mark';
 import { ScrollRow } from '@/ScrollRow';
 import { useBaniTracks, useLibraryBanis, type Load } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
+import { cleanName } from '@/raginame/logic';
 import { StateNote } from '@/page/parts';
 import { EmptyOffline } from '@/art';
 import { TrackRow } from '@/library/components';
@@ -122,6 +123,58 @@ export function RecordingsState({ rec, lang }: { rec: LibraryRecordings; lang: L
 
 export function LibraryRows({ tracks }: { tracks: LibraryTrack[] }) {
   return <View style={{ marginBottom: 8 }}>{tracks.map((x, i) => <TrackRow key={x.id} track={x} queue={tracks} index={i} first={i === 0} last={i === tracks.length - 1} />)}</View>;
+}
+
+// Paath audio, by ragi or reciter: one drop-down (with search when long), then the chosen person's recordings bani by bani,
+// and the Nitnem banis he has none of here. Nothing while no recording names its reciter.
+export function ByReciter({ library, lang, nameOf }: { library: Record<number, LibraryTrack[]>; lang: Lang; nameOf: (id: number) => string }) {
+  const t = useTheme();
+  const [key, setKey] = useState('');
+  const sets = useMemo(() => reciterSets(library), [library]);
+  const set = sets.find((s) => s.key === key);
+  if (!sets.length) return null;
+  const missing = set ? missingNitnem(set) : [];
+  const missingLine = `${tr('notHereYet', lang)}: ${missing.map(nameOf).join(', ')}`;
+  return (
+    <View>
+      <SectionTitle title={tr('byReciter', lang)} mark="paath-audio" />
+      <Dropdown
+        label={tr('byReciter', lang)}
+        placeholder={tr('chooseReciter', lang)}
+        value={set ? set.key : null}
+        choices={sets.map((s) => ({ value: s.key, label: cleanName(s.name), keywords: s.name, detail: s.nitnem ? nitnemCount(s.nitnem, lang) : undefined }))}
+        onChange={setKey}
+      />
+      {set ? set.banis.map((b) => (
+        <View key={b.baniId} style={{ marginTop: 12 }}>
+          <Text accessibilityRole="header" style={[typo('bodyStrong', nameOf(b.baniId)), { color: t.ink, marginBottom: 8 }]}>{nameOf(b.baniId)}</Text>
+          <LibraryRows tracks={b.tracks} />
+        </View>
+      )) : null}
+      {missing.length ? <Text style={[typo('small', missingLine), { color: t.sub, marginBottom: 8 }]}>{missingLine}</Text> : null}
+    </View>
+  );
+}
+
+// A bani's Library recordings, with the reciter picker above them once there are more than a few reciters.
+export function BaniLibrary({ tracks, lang }: { tracks: LibraryTrack[]; lang: Lang }) {
+  const [key, setKey] = useState('');
+  const sets = useMemo(() => reciterSets({ 0: tracks }), [tracks]);
+  const shown = sets.find((s) => s.key === key)?.banis[0].tracks ?? tracks;
+  return (
+    <View>
+      {needsDropdown(sets.length) ? (
+        <Dropdown
+          style={{ marginBottom: 12 }}
+          label={tr('byReciter', lang)}
+          value={key}
+          choices={[{ value: '', label: tr('allReciters', lang) }, ...[...sets].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: cleanName(s.name), keywords: s.name }))]}
+          onChange={setKey}
+        />
+      ) : null}
+      <LibraryRows tracks={shown} />
+    </View>
+  );
 }
 
 // Said once, above the text of a bani, and only when neither place has a recording of it.

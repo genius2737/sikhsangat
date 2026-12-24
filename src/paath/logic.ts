@@ -1,4 +1,4 @@
-// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): pure helpers. One import (the bani names table), so `npm run test:paath` runs them directly.
+// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): pure helpers. Its imports (the bani names, the ragi names) are plain too, so `npm run test:paath` runs them directly.
 //
 // Listen: each bani links to approved recordings on their owner's official page or player (SikhNet, Amritvela Trust,
 // official channels), with the reciter and source named. The app opens the link: audio is NEVER downloaded, stored or
@@ -11,6 +11,7 @@
 //      it together with the official player; it is a clock, not linked to the audio.
 //   3. follow along: a line highlight that moves at a speed the person sets (words a minute). No audio needed.
 import { MORE_BANI_NAMES } from './baniNames.ts';
+import { parseName } from '../raginame/logic.ts';
 
 // ---------- banis and folders ----------
 // Folders follow the bani sources work (feature/bani-sources, src/sources/logic.ts buildFolders): Nitnem first in the
@@ -85,6 +86,11 @@ export const TEXT = {
   baniNoAudioYet: { pa: 'ਇਸ ਬਾਣੀ ਦਾ ਆਡੀਓ ਅਜੇ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', en: 'Audio for this bani is not added yet. You can still read it with auto-scroll.', hi: 'इस बाणी का ऑडियो अभी जोड़ा नहीं गया है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं।' },
   listen: { pa: 'ਸੁਣੋ', en: 'Listen', hi: 'सुनें' },
   // The same words the older "no official recording" line used for Library recordings.
+  // Needs a native-speaker check (Punjabi and Hindi): the reciter picker of Paath audio and a bani's folder.
+  byReciter: { pa: 'ਰਾਗੀ ਜਾਂ ਪਾਠੀ ਅਨੁਸਾਰ', en: 'By ragi or reciter', hi: 'रागी या पाठी अनुसार' },
+  chooseReciter: { pa: 'ਰਾਗੀ ਜਾਂ ਪਾਠੀ ਚੁਣੋ', en: 'Choose a ragi or reciter', hi: 'रागी या पाठी चुनें' },
+  allReciters: { pa: 'ਸਾਰੇ', en: 'All', hi: 'सभी' },
+  notHereYet: { pa: 'ਅਜੇ ਇੱਥੇ ਨਹੀਂ', en: 'Not here yet', hi: 'अभी यहाँ नहीं' },
   libraryRecordings: { pa: 'ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', en: 'Library recordings', hi: 'लाइब्रेरी की रिकॉर्डिंग' },
   listenTitle: { pa: 'ਪਾਠ ਸੁਣੋ', en: 'Listen to the paath', hi: 'पाठ सुनें' },
   opensOfficial: { pa: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ', en: 'Opens in the official player', hi: 'आधिकारिक प्लेयर में खुलता है' },
@@ -214,6 +220,34 @@ export function baniFolders(items: PaathItem[], library: Record<number, number> 
 export const shownFolders = (folders: BaniFolder[], settled: boolean) => (settled ? folders : folders.filter((f) => f.count > 0));
 export const folderFor = (items: PaathItem[], baniId: number, library?: Record<number, number>): BaniFolder | null => baniFolders(items, library).find((f) => f.baniId === baniId) ?? null;
 export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? (n === 1 ? '1 ਰਿਕਾਰਡਿੰਗ' : `${n} ਰਿਕਾਰਡਿੰਗਾਂ`) : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
+
+// ---------- by reciter ----------
+// The Library's recordings of banis, by who reads or sings them: one entry a person, with his recordings of each bani. The
+// ones with the most Nitnem banis come first, then by name; recordings that name nobody are left out of this list (they
+// stay in each bani's own folder). `banis` holds the Nitnem banis in daily order, then the others by id.
+export type ReciterSet<T> = { key: string; name: string; nitnem: number; banis: { baniId: number; tracks: T[] }[] };
+export function reciterSets<T extends { artist: string }>(library: Record<number, T[]>): ReciterSet<T>[] {
+  const by = new Map<string, { name: string; banis: Map<number, T[]> }>();
+  for (const [id, tracks] of Object.entries(library)) {
+    for (const x of tracks) {
+      const p = parseName(x.artist);
+      if (p.unknown) continue;
+      const key = `${p.key}|${p.placeKey}` === '|' ? reciterKey(x.artist) : `${p.key}|${p.placeKey}`; // "Bhai X" and "X" are one person
+      const r = by.get(key) ?? { name: x.artist, banis: new Map<number, T[]>() };
+      r.banis.set(Number(id), [...(r.banis.get(Number(id)) ?? []), x]);
+      by.set(key, r);
+    }
+  }
+  const rank = (id: number) => (NITNEM_IDS.includes(id) ? NITNEM_IDS.indexOf(id) - 1000 : id);
+  return [...by.entries()].map(([key, r]) => ({
+    key, name: r.name, nitnem: NITNEM_IDS.filter((id) => r.banis.has(id)).length,
+    banis: [...r.banis.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([baniId, tracks]) => ({ baniId, tracks })),
+  })).sort((a, b) => b.nitnem - a.nitnem || a.name.localeCompare(b.name));
+}
+// The Nitnem banis a reciter has no recording of here, in daily order: said plainly under his list.
+export const missingNitnem = (set: ReciterSet<unknown>): number[] => (set.nitnem ? NITNEM_IDS.filter((id) => !set.banis.some((b) => b.baniId === id)) : []);
+// "5 of 7 Nitnem banis" beside a reciter's name. Punjabi and Hindi need a native-speaker check.
+export const nitnemCount = (n: number, lang: Lang) => (lang === 'pa' ? `ਨਿਤਨੇਮ ਦੀਆਂ 7 ਵਿੱਚੋਂ ${n} ਬਾਣੀਆਂ` : lang === 'hi' ? `नितनेम की 7 में से ${n} बाणियाँ` : `${n} of 7 Nitnem banis`);
 
 // ---------- my Nitnem (feat_my_nitnem) ----------
 // The person's own daily list: any bani, by any reciter, one chosen recording per entry. Kept on the phone as ids only

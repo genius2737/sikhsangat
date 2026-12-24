@@ -113,6 +113,19 @@ assert.strictEqual(b.titleTracks(shown, 4)[0].timed, false);
 assert.ok(!('follow' in b.titleTracks(shown, 4)[0]) && b.titleTracks(shown, 4)[2].follow === false, 'a part says follow: false, a whole reading says nothing');
 assert.deepStrictEqual(b.titleTracks(shown, 2).map((t) => t.id), ['e']);
 
+// A bani filed with a ragi's kirtan reaches the bani's page; anything that only shares its words does not.
+const K = (title, artist = 'Ravinder Singh (Hazoori Ragi)') => ({ id: 'k', title, artist, heading: 'Kirtan and Shabads', album: 'Japuji Sahib Raehraas Sahib', url: 'https://x.test/k', credit: 'C' });
+for (const [title, id] of [['Jap Ji Saheb', 2], ['Chaupai Sahib', 9], ['Anand Sahib Path', 10], ['Rarhraas Saheb', 21], ['Kirtan Sohela', 23], ['Choupai Sahib Ji Da Paath', 9], ['Paath Shri Anand Sahib', 10]]) {
+  assert.deepStrictEqual(b.kirtanBani(K(title)), { baniId: id, reciter: 'Ravinder Singh (Hazoori Ragi)' }, title);
+}
+assert.deepStrictEqual(b.kirtanBani(K('Anand Sahib Da Paath - Harbans Singh (Jagadhri Wale)', 'International Kirtan Council')), { baniId: 10, reciter: 'Harbans Singh (Jagadhari Wale)' }, 'one person, one name');
+for (const title of ['Dhan Japji Dhan Japji', 'Choupai Sahib Di Mahima', 'Anand Sahib Guldasta', 'Choupai Sakhi', 'Hoay Janam Sohela', 'Jaap', 'Anand Sahib Katha', 'Mitar Pyare Nu', 'Main Chaare Kunda Bhaalia']) assert.strictEqual(b.kirtanBani(K(title)), null, `stays kirtan: ${title}`);
+assert.strictEqual(b.kirtanBani(K('Chopai Sahib', 'Aarti Chopai Sahib Simran')), null, 'nobody is named');
+const both = b.titleTracks([K('Jap Ji Saheb'), T('e', 'Japji Sahib')], 2);
+assert.deepStrictEqual(both.map((t) => t.id), ['e', 'k'], 'kirtan ones come last');
+assert.strictEqual(both[1].follow, false, 'and never move the text along');
+assert.strictEqual(b.matchTitle('Kabio Bach Benti Chapui').baniId, 9);
+
 const good = { baniId: '4', title: 'T', artist: 'R', url: 'https://x.test/a.mp3', credit: 'C', licenceNote: 'Mine', proofKept: true, approved: true };
 assert.strictEqual(b.cleanOwned(good).baniId, 4);
 assert.throws(() => b.cleanOwned({ ...good, proofKept: false }), (e) => e.field === 'approved', 'Approved needs proof kept');

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  BANI_NAMES, baniFolders, baniTitle, readerTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
+  BANI_NAMES, baniFolders, baniTitle, readerTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem, reciterSets, missingNitnem, nitnemCount,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId, shownFolders,
 } from './logic.ts';
@@ -91,6 +91,21 @@ test('groupByFolder: folders in order, Nitnem in daily order, other banis in Ban
   assert.deepEqual(g[4].banis.map((b) => b.baniId), [22, 36]);
   assert.deepEqual(itemsFor(items, 2).map((x) => x.id), ['4', '7']);
   assert.deepEqual(groupByFolder([]), []);
+});
+
+test('by reciter: one entry a person, most Nitnem banis first, nobody named left out, the missing banis said', () => {
+  const x = (id, artist) => ({ id, artist });
+  const lib = { 23: [x('s', 'Ravinder Singh')], 2: [x('a', 'Ravinder Singh'), x('b', 'ravinder  singh'), x('c', '')], 9: [x('d', 'Harbans Singh')], 31: [x('e', 'Harbans Singh'), x('f', 'Amar Singh')] };
+  const sets = reciterSets(lib);
+  assert.deepEqual(sets.map((s) => [s.name, s.nitnem]), [['Ravinder Singh', 2], ['Harbans Singh', 1], ['Amar Singh', 0]]);
+  assert.deepEqual(sets[0].banis.map((b) => [b.baniId, b.tracks.map((t) => t.id)]), [[2, ['a', 'b']], [23, ['s']]]);
+  assert.deepEqual(missingNitnem(sets[0]), [4, 6, 9, 10, 21]);
+  assert.deepEqual(missingNitnem(sets[2]), [], 'someone with no Nitnem bani is not told what is missing');
+  assert.equal(reciterSets({ 2: [x('a', 'Bhai Jarnail Singh (Damdami Taksal Wale)')], 4: [x('b', 'Jarnail Singh (Damdami Taksal Wale)')], 9: [x('c', 'Jarnail Singh (Another Place Wale)')] }).length, 2, 'a missing Bhai is one person; another place is not');
+  assert.deepEqual(reciterSets({}), []);
+  for (const l of LANGS) assert.ok(nitnemCount(5, l).includes('5'), l);
+  assert.match(read('../../app/paath/index.tsx'), /<ByReciter library=\{library\} lang=\{lang\} nameOf=\{nameOf\} \/>/);
+  assert.match(read('../../app/paath/bani.tsx'), /<BaniLibrary tracks=\{tracks\} lang=\{lang\} \/>/);
 });
 
 test('YouTube video links: the app and the dashboard agree', () => {

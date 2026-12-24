@@ -32,7 +32,7 @@ const RULES = [
   { id: 29, re: /\bakaa?l\s?(ustat|ustati|usatat|ustut|usttat)\b/ },
   { id: 7, re: /\b((tav|tva|twa|tv|tavai|tvai)\s?(pr|par)a?sh?aa?dh?[ie]?\s)?(sava?i?y?y?e|savaiye|svaiye|swaiye|swayai|sawaiye)?\s?(deenan|dinan|dheenan)\b(\s(ki|kee))?/ },
   { id: 6, re: /\b(tav|tva|twa|tv|tavai|tvai)\s?(pr|par)a?sh?aa?dh?[ie]?\b(\s(sava?i?y?y?e|savaiye|svaiye|swaiye|swayai|sawaiye|sawaiyey))?/ },
-  { id: 9, re: /\b((kabyo\sbach\s)?(benti|benati|bentee)\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b/ },
+  { id: 9, re: /\b((kab[yi]o\sbach\s)?(benti|benati|bentee)\s)?ch(au|ou|ow|o|a)p(aa?|u|)(i|ee|ie|iee|y|yee|yi|ey)\b/ },
   { id: 90, re: /\baa?saa?\s?(di|dee|ki|kee)\s?(vaa?r|waa?r)\b/, follow: false },
   // Added 24 Dec 2026 for the Paath audio rows of docs/bani-audio-missing.md. Each needs its full name, never one shared
   // word: Shabad Hazare needs "Patshahi 10" or "P 10" (bare "Shabad Hazare" stays unmatched: it may be the Maajh one),
@@ -49,7 +49,7 @@ const RULES = [
   { id: 101, re: /\bra+m?kal(i|ee)\s(ki|kee|di|dee)\s(vaa?r|waa?r)\s(\w+\s)?(rai\s)?balvand\b/ },
   { id: 99, re: /\bra+m?kal(i|ee)\s(ki|kee|di|dee)\s(vaa?r|waa?r)\s(m|mahall?a|mehla)\s?3\b/ },
   { id: 100, re: /\bra+m?kal(i|ee)\s(ki|kee|di|dee)\s(vaa?r|waa?r)\s(m|mahall?a|mehla)\s?5\b/ },
-  { id: 21, re: /\b((sodar|so\sdar)\s)?r[ae]h?[ae]?[ie]?raa?ss?(i|e)?\b/ },
+  { id: 21, re: /\b((sodar|so\sdar)\s)?r[ae]h?[ae]?[ie]?raa?ss?(i|e)?\b|\brarhraas\b/ },
   { id: 23, re: /\b((kirtan|keertan|kirtn)\s)?(sohil+aa?|sohel+i?aa?|soheel+aa?|shoil+aa?|sohela)\b/ },
   { id: 31, re: /\bsukh\s?a?man(i|ee|ie|y)\b/ },
   { id: 10, re: /\baa?n(an|a)d[u]?\s(sahib|saheb|sahab|sahi)\b|\banandu\b/ },
@@ -173,17 +173,45 @@ const ownedFor = (owned, baniId) => owned
   .filter((o) => o.baniId === baniId && o.approved && o.proofKept)
   .map((o) => ({ id: o.id, title: o.title, artist: o.artist, album: '', audioUrl: o.url, credit: o.credit, timed: false }));
 
+// A bani sung or read by a ragi is often filed with his kirtan ("Kirtan and Shabads"), so it never reached the bani's page.
+// There a title counts only when it is the bani and nothing else ("Jap Ji Saheb", "Choupai Sahib Ji Da Paath"), alone or
+// followed by " - <a person>" ("Anand Sahib Da Paath - Harbans Singh (Jagadhri Wale)"), and a person is named. So a Shabad,
+// a "Di Mahima", a Guldasta, a sakhi or a bare "Jaap" stays kirtan. They play, but never move the text along (sung).
+const KIRTAN = 'Kirtan and Shabads';
+const PERSON = /\b(singh|kaur|bhai|bibi|giani|ragi|jatha)\b/i;
+const PLAIN_WORDS = /\b(sri|shri|sree|ji|jee|sahib|saheb|sahab|da|di|paath|path|full|complete|sampuran)\b/g;
+// A name written in a title, as the Library writes the same person.
+const SAME = { 'harbans singh (jagadhri wale)': 'Harbans Singh (Jagadhari Wale)' };
+const sameReciter = (name) => SAME[name.toLowerCase()] || name;
+function kirtanBani(t) {
+  const cut = /^(.*?)\s+-\s+(.+)$/.exec(String(t.title || ''));
+  const named = cut && PERSON.test(cut[2]) ? cut : null;
+  const title = named ? named[1] : t.title;
+  const reciter = named ? sameReciter(named[2].trim()) : String(t.artist || '').trim();
+  const m = PERSON.test(reciter) ? matchTitle(title) : null;
+  if (!m) return null;
+  let rest = norm(title);
+  if (rest === 'jaap' || rest === 'jap') return null;
+  for (const r of RULES) if (r.id === m.baniId) rest = rest.replace(r.re, ' ');
+  return rest.replace(PLAIN_WORDS, ' ').trim() ? null : { baniId: m.baniId, reciter };
+}
+
 // Title matches among the tracks the library shows (index "on": approved, licensed, not hidden). Whole readings come
-// first, then parts and sung ones (follow: false), each group in the library's own order.
+// first, then parts and sung ones (follow: false), then the ones from kirtan, each group in the library's own order.
 function titleTracks(shownTracks, baniId) {
-  const hits = [];
+  const hits = [], sung = [];
   for (const t of shownTracks) {
+    if (t.heading === KIRTAN) {
+      const k = kirtanBani(t);
+      if (k && k.baniId === baniId) sung.push({ id: t.id, title: t.title, artist: k.reciter, album: t.album || '', audioUrl: t.url, credit: t.credit, timed: false, follow: false });
+      continue;
+    }
     if (t.heading !== HEADING) continue;
     const m = matchTitle(t.title, t.album);
     if (!m || m.baniId !== baniId) continue;
     hits.push({ id: t.id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit, timed: false, ...(m.follow ? {} : { follow: false }) });
   }
-  return [...hits.filter((h) => h.follow !== false), ...hits.filter((h) => h.follow === false)];
+  return [...hits.filter((h) => h.follow !== false), ...hits.filter((h) => h.follow === false), ...sung];
 }
 
 // timed (from baniTracks) first, then title matches and the owner's, no repeats.
@@ -225,4 +253,4 @@ function audit({ banis, all, shownIds, timedByBani, owned = [] }) {
   });
 }
 
-module.exports = { TITLE_BANIS, HEADING, norm, matchTitle, baniOfTitle, cleanOwned, cleanOwnedList, ownedFor, titleTracks, mergeTracks, audit, OWNED_FIELDS, MAX_OWNED };
+module.exports = { TITLE_BANIS, HEADING, norm, matchTitle, baniOfTitle, cleanOwned, cleanOwnedList, ownedFor, titleTracks, kirtanBani, mergeTracks, audit, OWNED_FIELDS, MAX_OWNED };

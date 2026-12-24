@@ -53,6 +53,14 @@ everything still missing (Chandi di Vaar, Dukh Bhanjani, the Bhatt and Mukhvak S
 Vaaran and the rest) is in [bani-audio-missing.md](bani-audio-missing.md). Add the others in the dashboard once you have
 an official page (and the permission).
 
+## By ragi or reciter (24 Dec 2026)
+
+A bani a ragi sings is often filed with his kirtan (Bhai Ravinder Singh's Japji Sahib, Chaupai Sahib, Anand Sahib, Rehras Sahib and
+Kirtan Sohila). `kirtanBani` in `backend/baniaudio.js` brings such a recording to the bani's page when its title is the bani
+and nothing else. It stays in Kirtan too. Left out on purpose, to be heard first: his "Jaap" (album Main Chaare Kunda Bhaalia).
+
+Paath audio has a "By ragi or reciter" drop-down (a name with and without its title, "Bhai", is one person); a bani's folder has one once more than 6 people read it.
+
 ## Dashboard
 
 Paath audio list: Add, Edit, Delete, reorder, a Permission filter, and on every row:
