@@ -48,6 +48,8 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Nanakshahi {date} (Bikrami: {bikrami})': { pa: 'ਨਾਨਕਸ਼ਾਹੀ {date} (ਬਿਕ੍ਰਮੀ: {bikrami})', hi: 'नानकशाही {date} (बिक्रमी: {bikrami})' },
       'Loading': { pa: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ', hi: 'खुल रहा है' },
       'Open to read it': { pa: 'ਪੜ੍ਹਨ ਲਈ ਖੋਲ੍ਹੋ', hi: 'पढ़ने के लिए खोलें' },
+      // Home, 24 Dec 2026: the row when the first line of the day is not shown alone (src/home/today.ts lineForHome).
+      "Read today's Hukamnama": { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', hi: 'आज का हुकमनामा पढ़ें' },
       'Morning': { pa: 'ਸਵੇਰ', hi: 'सुबह' },
       'Evening': { pa: 'ਸ਼ਾਮ', hi: 'शाम' },
       'Night': { pa: 'ਰਾਤ', hi: 'रात' },

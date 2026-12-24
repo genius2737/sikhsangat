@@ -1,8 +1,28 @@
 // Pure helpers for the Home "Today" block (feat_home_today); plain TypeScript so `node --test` can load them.
+import { indiaDate, isStale } from '../dailyhukamnama/logic.ts';
+import { aloneLines, NO_RULE, type LineText, type Rule } from '../dailyquote/alone.ts';
 export type TodayLine = { gurmukhi: string; heading: boolean };
 
 // The first line of the Hukamnama that is Gurbani: headings (raag and mahalla lines) are skipped. BaniDB text, unchanged.
 export const firstLine = (lines: TodayLine[]): string | null => lines.find((l) => !l.heading && l.gurmukhi.trim())?.gurmukhi.trim() ?? null;
+
+// The same first line, only when it may stand alone (src/dailyquote/alone.ts: the granthi's list, else the block): Home shows
+// it without its shabad. null: the row then says "Read today's Hukamnama" and shows no line, never a different one.
+export function lineForHome<T extends TodayLine & LineText>(lines: T[], rule: Rule = NO_RULE): string | null {
+  const body = lines.filter((l) => !l.heading && l.gurmukhi.trim());
+  return body.length && aloneLines(body, rule).includes(body[0]) ? firstLine(lines) : null;
+}
+
+// H10: Home stays mounted for days, so the line is asked for again when the day in India has turned over, when the app or
+// Home comes back into view, and, while an earlier day is still shown (today's comes at Amritvela), every ten minutes.
+// `shown` is the day of the line on screen, null when there is none yet or the last ask failed.
+export const hukamDue = (shown: string | null, now = new Date()): boolean => !shown || isStale(shown, now);
+export const HUKAM_AGAIN_MS = 10 * 60 * 1000;
+export function nextHukamLook(shown: string | null, now = new Date()): number {
+  if (hukamDue(shown, now)) return HUKAM_AGAIN_MS;
+  // India's midnight, 18:30 UTC, plus a second so the new date has certainly begun.
+  return Date.parse(indiaDate(now) + 'T18:30:00Z') - now.getTime() + 1000;
+}
 
 // The morning banis in the order they are read at Amritvela.
 export const amritvelaOrder = <T extends { when: string }>(banis: readonly T[]): T[] => banis.filter((b) => b.when === 'Morning');
