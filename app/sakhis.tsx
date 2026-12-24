@@ -91,7 +91,7 @@ function Sakhis() {
         {shown.map((s) => { const x = sakhiIn({ ...s, ...s.extra }, shownLang); return (
           <EntryRow key={s.id} label={`${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
             <Text style={[typo('heading', x.title), { color: t.ink }]}>{x.title}</Text>
-            {x.summary ? <Text numberOfLines={lines(2)} style={[typo('body', x.summary), { color: t.ink }]}>{x.summary}</Text> : null}
+            {x.summary ? <Text numberOfLines={lines(3)} style={[typo('body', x.summary), { color: t.ink }]}>{x.summary}</Text> : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
               {isFav(favKey(s.id)) ? <Icon name="heart" size={14} color={t.icon} accessibilityLabel={ct('Saved')} /> : null}
               <Text style={[typo('small', readingTime(x.body, ct)), { color: t.sub, flex: 1 }]}>{[s.guru && ct(s.guru), readingTime(x.body, ct)].filter(Boolean).join(' · ')}</Text>

@@ -190,7 +190,7 @@ function NoteLine({ note, editing, setEditing, onSave }: { note: string; editing
   }
   return (
     <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={note ? ct('{note}. Edit your line under the count', { note }) : ct('Add a line under the count')} style={{ minHeight: 48, paddingHorizontal: 12, justifyContent: 'center' }}>
-      <Text style={note ? [typo('heading', note), { color: t.ink, textAlign: 'center' }] : [type.small, { color: t.sub, textDecorationLine: 'underline' }]}>
+      <Text style={note ? [typo('heading', note), { color: t.ink, textAlign: 'center' }] : [typo('small', ct('Add a line under the count')), { color: t.sub, textDecorationLine: 'underline' }]}>
         {note || ct('Add a line under the count')}
       </Text>
     </Pressable>

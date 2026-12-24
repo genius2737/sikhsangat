@@ -52,7 +52,7 @@ export default function View_() {
     <Stack.Screen options={{
       title,
       // One line, inside the room left by Back, so a long title never pushes the screen wider than the phone.
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title), { color: t.ink, fontSize: 17, lineHeight: hasGurmukhi(title) ? GURMUKHI_LINE(17) : type.label.lineHeight, maxWidth: Math.max(120, width - 150) }]}>{title}</Text>,
+      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 150) }]}>{title}</Text>,
       headerLeft: () => (
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={ct(LINK_TEXT.back)} hitSlop={6}
           style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
