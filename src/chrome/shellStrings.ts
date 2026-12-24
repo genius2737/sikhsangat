@@ -272,6 +272,25 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Updated just now': { pa: 'ਹੁਣੇ ਤਾਜ਼ਾ ਕੀਤਾ', hi: 'अभी ताज़ा किया' },
     },
   },
+  {
+    where: 'src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off',
+    text: {
+      'Daily Hukamnama': { pa: 'ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ', hi: 'रोज़ का हुकमनामा' },
+      "Today's Hukamnama is ready to read.": { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹਨ ਲਈ ਤਿਆਰ ਹੈ।', hi: 'आज का हुकमनामा पढ़ने के लिए तैयार है।' },
+      'Amrit Vela': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ', hi: 'अमृत वेला' },
+      'A gentle reminder for Amrit Vela. Take a quiet moment for Naam Simran.': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦੀ ਨਿਮਰ ਯਾਦ। ਨਾਮ ਸਿਮਰਨ ਲਈ ਇੱਕ ਸ਼ਾਂਤ ਪਲ ਕੱਢੋ।', hi: 'अमृत वेले की विनम्र याद। नाम सिमरन के लिए एक शांत पल निकालें।' },
+      'Time for your daily Nitnem.': { pa: 'ਤੁਹਾਡੇ ਰੋਜ਼ ਦੇ ਨਿਤਨੇਮ ਦਾ ਵੇਲਾ।', hi: 'आपके रोज़ के नितनेम का समय।' },
+      'This is a test. Your reminders will look like this.': { pa: 'ਇਹ ਇੱਕ ਪਰਖ ਹੈ। ਤੁਹਾਡੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਤਰ੍ਹਾਂ ਦਿਖਣਗੀਆਂ।', hi: 'यह एक परीक्षण है। आपके रिमाइंडर ऐसे दिखेंगे।' },
+      'Reminders': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'रिमाइंडर' },
+      'Calendar reminders, and the daily Hukamnama, Amrit Vela and Nitnem reminders': { pa: 'ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ, ਅਤੇ ਹੁਕਮਨਾਮੇ, ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਤੇ ਨਿਤਨੇਮ ਦੀਆਂ ਰੋਜ਼ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'कैलेंडर के रिमाइंडर, और हुकमनामे, अमृत वेले तथा नितनेम के रोज़ के रिमाइंडर' },
+      'A moment for your affirmations.': { pa: 'ਤੁਹਾਡੇ ਸਕਾਰਾਤਮਕ ਕਥਨਾਂ ਲਈ ਇੱਕ ਪਲ।', hi: 'आपके सकारात्मक कथनों के लिए एक पल।' },
+      'Turned off: {names}': { pa: 'ਬੰਦ ਹੋ ਗਈਆਂ: {names}', hi: 'बंद हो गए: {names}' },
+      'Notifications are not allowed for Sangat Saathi, so these reminders could not reach you and were switched off.': { pa: 'ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਯਾਦ-ਦਹਾਨੀਆਂ ਤੁਹਾਡੇ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੀਆਂ ਸਨ ਅਤੇ ਬੰਦ ਕਰ ਦਿੱਤੀਆਂ ਗਈਆਂ।', hi: 'संगत साथी को सूचनाओं की अनुमति नहीं है, इसलिए ये रिमाइंडर आप तक नहीं पहुँच सकते थे और बंद कर दिए गए।' },
+      'Turn on again': { pa: 'ਮੁੜ ਚਾਲੂ ਕਰੋ', hi: 'फिर चालू करें' },
+      'Leave off': { pa: 'ਬੰਦ ਰਹਿਣ ਦਿਓ', hi: 'बंद रहने दें' },
+      'A reminder was turned off. Tap to see why.': { pa: 'ਇੱਕ ਯਾਦ-ਦਹਾਨੀ ਬੰਦ ਹੋ ਗਈ। ਕਾਰਨ ਦੇਖਣ ਲਈ ਛੂਹੋ।', hi: 'एक रिमाइंडर बंद हो गया। कारण देखने के लिए छुएँ।' },
+    },
+  },
 ];
 
 export const SHELL_TEXT: DraftGroup['text'] = Object.assign({}, ...SHELL_GROUPS.map((g) => g.text));

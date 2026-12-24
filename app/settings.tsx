@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
+import { Button, Card, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
 import { DisplaySection } from '@/display/DisplaySection';
@@ -29,7 +29,7 @@ import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, pickedTrack, ty
 import { useAlarmChoices } from '@/alarm/choices';
 import type { ListenItem } from '@/listen/logic';
 import { useAlarmText } from '@/alarm/useAlarmText';
-import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
+import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, loadTurnedOff, permissionHelp, sendTestNotification, useReminders, type DailyKey, type Permission } from '@/notifications';
 import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
 import { MeaningSettings } from '@/dailyquote/MeaningSettings';
 
@@ -52,7 +52,7 @@ function ReminderSettings() {
   const s = state.settings;
   const remindersFix = useContent().on('reminders_fix'); // feat_reminders_fix
   const words = reminderWords(useAppLang());
-  const { reminders: r, update } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
+  const { reminders: r, update, turnedOff, leaveOff } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
   const [draft, setDraft] = useState<string | null>(null);
   // Keep the store's copy of the Hukamnama reminder in step.
   useEffect(() => {
@@ -82,8 +82,27 @@ function ReminderSettings() {
     update({ ...r, amrit: { ...r.amrit, message: draft } }, { debounce: true });
     setDraft(null);
   };
+  // The phone or browser stopped allowing notifications, so the app had to switch reminders off (critique M48): say which and why.
+  const names = { hukam: ct('Hukamnama reminder'), amrit: ct('Amrit Vela reminder'), nitnem: ct('Nitnem reminder') };
+  const onAgain = async () => {
+    const back = (k: DailyKey) => r[k].enabled || turnedOff.includes(k);
+    explain(await update({ hukam: { ...r.hukam, enabled: back('hukam') }, amrit: { ...r.amrit, enabled: back('amrit') }, nitnem: { ...r.nitnem, enabled: back('nitnem') } }, { ask: true }));
+  };
+  const stopped = ct('Turned off: {names}', { names: turnedOff.map((k) => names[k]).join(', ') });
+  const why = ct('Notifications are not allowed for Sangat Saathi, so these reminders could not reach you and were switched off.');
   return (
     <>
+      {turnedOff.length ? (
+        <Card tone="sand">
+          <Text accessibilityRole="header" style={[typo('bodyStrong', stopped), { color: t.ink }]}>{stopped}</Text>
+          <Text style={[typo('body', why), { color: t.ink, marginTop: 4 }]}>{why}</Text>
+          <Text style={[typo('small', why), { color: t.sub, marginTop: 4 }]}>{Platform.OS === 'web' ? words.blocked : ct(permissionHelp())}</Text>
+          <Row style={{ marginTop: 12, flexWrap: 'wrap' }}>
+            <Button title={ct('Turn on again')} icon="notifications" onPress={onAgain} />
+            <Button title={ct('Leave off')} tone="ghost" onPress={leaveOff} />
+          </Row>
+        </Card>
+      ) : null}
       <SectionTitle title={ct('Daily Hukamnama reminder')} />
       {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webNote}</P> : null}
       <ListGroup>
@@ -104,7 +123,7 @@ function ReminderSettings() {
             onChangeText={setDraft}
             onEndEditing={saveMessage}
             onBlur={saveMessage}
-            placeholder={DEFAULT_AMRIT_MESSAGE}
+            placeholder={ct(DEFAULT_AMRIT_MESSAGE)}
             placeholderTextColor={t.sub}
             maxLength={MESSAGE_MAX}
             multiline
@@ -318,12 +337,15 @@ export default function Settings() {
 
 function SettingsList({ has }: { has: { language: boolean } }) {
   const ct = useChrome();
+  // A reminder that the app had to switch off is said here too, where it is seen first.
+  const [stopped, setStopped] = useState(false);
+  useFocusEffect(useCallback(() => { let alive = true; loadTurnedOff().then((k) => { if (alive) setStopped(k.length > 0); }); return () => { alive = false; }; }, []));
   const lang = useChromeLang();
   const { on } = useContent();
   return (
     <Screen>
       <ListGroup>
-        {shownPages(has).map((p) => <ListItem key={p.id} icon={p.icon} label={ct(p.title)} detail={ct(p.detail)} onPress={() => router.push({ pathname: '/settings', params: { page: p.id } })} />)}
+        {shownPages(has).map((p) => <ListItem key={p.id} icon={p.icon} label={ct(p.title)} detail={p.id === 'reminders' && stopped ? ct('A reminder was turned off. Tap to see why.') : ct(p.detail)} onPress={() => router.push({ pathname: '/settings', params: { page: p.id } })} />)}
       </ListGroup>
       {on('affirm_everywhere') ? (
         <ListGroup>

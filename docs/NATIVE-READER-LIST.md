@@ -689,6 +689,20 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Privacy, credits, new content | ਪਰਦੇਦਾਰੀ, ਧੰਨਵਾਦ ਸੂਚੀ, ਨਵੀਂ ਸਮੱਗਰੀ | गोपनीयता, आभार, नई सामग्री |
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Check for new content | ਨਵੀਂ ਸਮੱਗਰੀ ਦੇਖੋ | नई सामग्री देखें |
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Updated just now | ਹੁਣੇ ਤਾਜ਼ਾ ਕੀਤਾ | अभी ताज़ा किया |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Daily Hukamnama | ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ | रोज़ का हुकमनामा |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Today's Hukamnama is ready to read. | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹਨ ਲਈ ਤਿਆਰ ਹੈ। | आज का हुकमनामा पढ़ने के लिए तैयार है। |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Amrit Vela | ਅੰਮ੍ਰਿਤ ਵੇਲਾ | अमृत वेला |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | A gentle reminder for Amrit Vela. Take a quiet moment for Naam Simran. | ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦੀ ਨਿਮਰ ਯਾਦ। ਨਾਮ ਸਿਮਰਨ ਲਈ ਇੱਕ ਸ਼ਾਂਤ ਪਲ ਕੱਢੋ। | अमृत वेले की विनम्र याद। नाम सिमरन के लिए एक शांत पल निकालें। |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Time for your daily Nitnem. | ਤੁਹਾਡੇ ਰੋਜ਼ ਦੇ ਨਿਤਨੇਮ ਦਾ ਵੇਲਾ। | आपके रोज़ के नितनेम का समय। |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | This is a test. Your reminders will look like this. | ਇਹ ਇੱਕ ਪਰਖ ਹੈ। ਤੁਹਾਡੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਤਰ੍ਹਾਂ ਦਿਖਣਗੀਆਂ। | यह एक परीक्षण है। आपके रिमाइंडर ऐसे दिखेंगे। |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Reminders | ਯਾਦ-ਦਹਾਨੀਆਂ | रिमाइंडर |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Calendar reminders, and the daily Hukamnama, Amrit Vela and Nitnem reminders | ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ, ਅਤੇ ਹੁਕਮਨਾਮੇ, ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਤੇ ਨਿਤਨੇਮ ਦੀਆਂ ਰੋਜ਼ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ | कैलेंडर के रिमाइंडर, और हुकमनामे, अमृत वेले तथा नितनेम के रोज़ के रिमाइंडर |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | A moment for your affirmations. | ਤੁਹਾਡੇ ਸਕਾਰਾਤਮਕ ਕਥਨਾਂ ਲਈ ਇੱਕ ਪਲ। | आपके सकारात्मक कथनों के लिए एक पल। |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Turned off: {names} | ਬੰਦ ਹੋ ਗਈਆਂ: {names} | बंद हो गए: {names} |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Notifications are not allowed for Sangat Saathi, so these reminders could not reach you and were switched off. | ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਯਾਦ-ਦਹਾਨੀਆਂ ਤੁਹਾਡੇ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੀਆਂ ਸਨ ਅਤੇ ਬੰਦ ਕਰ ਦਿੱਤੀਆਂ ਗਈਆਂ। | संगत साथी को सूचनाओं की अनुमति नहीं है, इसलिए ये रिमाइंडर आप तक नहीं पहुँच सकते थे और बंद कर दिए गए। |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Turn on again | ਮੁੜ ਚਾਲੂ ਕਰੋ | फिर चालू करें |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Leave off | ਬੰਦ ਰਹਿਣ ਦਿਓ | बंद रहने दें |
+| src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | A reminder was turned off. Tap to see why. | ਇੱਕ ਯਾਦ-ਦਹਾਨੀ ਬੰਦ ਹੋ ਗਈ। ਕਾਰਨ ਦੇਖਣ ਲਈ ਛੂਹੋ। | एक रिमाइंडर बंद हो गया। कारण देखने के लिए छुएँ। |
 
 ## Listening screens: drafts for a native reader (507)
 
@@ -1944,7 +1958,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/play.tsx:133 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:175 | accessibilityLabel | ${i + 1}. ${l.text}${now ? ', now showing' : ''} |
 | app/affirmations/play.tsx:218 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
-| app/affirmations/settings.tsx:142 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/settings.tsx:144 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:83 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:112 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/amritvela.tsx:131 | title | More from the trust |
@@ -1988,7 +2002,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:184 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:237 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:259 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:278 | text | Promise |
+| app/settings.tsx:297 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:27 | title | Sikh terms |
 | app/terms.tsx:35 | label | ${x.term}: ${termMeaning(x, lang)} |

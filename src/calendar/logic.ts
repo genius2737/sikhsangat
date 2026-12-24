@@ -207,7 +207,9 @@ export function nextReminder(e: CalEvent, now: Date): { at: Date; date: Date } |
   return null;
 }
 
-export function reminderText(e: CalEvent): { title: string; body: string } {
+// `w` is reminderWords(lang) (remindStrings.ts) in Punjabi and Hindi, with the event's name as the calendar shows it.
+export function reminderText(e: CalEvent, lang = 'en', w?: { tomorrow: string; bodyTomorrow: (t: string) => string }): { title: string; body: string } {
+  if (lang !== 'en' && w) return { title: `${w.tomorrow}: ${eventTitle(e, lang)}`, body: w.bodyTomorrow(eventTitle(e, lang)) };
   return { title: `Tomorrow: ${e.title}`, body: e.category === 'Gurpurab' ? `${e.title} is tomorrow.` : `${e.title} is tomorrow. Take a moment to remember.` };
 }
 

@@ -4,7 +4,9 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useContent } from '@/content';
-import { useAppLang } from '@/onboarding/store';
+import { useAppLang, useOnboarding } from '@/onboarding/store';
+import { useChromeLang } from '@/chrome/useChrome';
+import { setDailyLang } from '@/notifications';
 import { useEvents } from './hooks';
 import { migrateOld, rescheduleIfChanged, setReminderLang, startWebClock, syncWithEvents } from './remindStore';
 
@@ -14,11 +16,15 @@ export function ReminderEngine() {
   const events = useEvents();
   const lang = useAppLang();
   useEffect(() => { setReminderLang(lang); }, [lang]);
+  // The daily Hukamnama, Amrit Vela and Nitnem reminders too, once the saved language has been read.
+  const pageLang = useChromeLang();
+  const { ready } = useOnboarding();
+  useEffect(() => { if (ready) setDailyLang(pageLang).catch(() => {}); }, [ready, pageLang]);
   useEffect(() => (enabled ? startWebClock() : undefined), [enabled]);
   useEffect(() => {
     if (!enabled) return;
     migrateOld(events).then(() => syncWithEvents(events)).catch(() => {});
-  }, [enabled, events]);
+  }, [enabled, events, lang]); // a new language writes them again
   useEffect(() => {
     if (!enabled || Platform.OS === 'web') return;
     const sub = AppState.addEventListener('change', (a) => { if (a === 'active') rescheduleIfChanged().catch(() => {}); });
