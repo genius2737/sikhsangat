@@ -915,7 +915,7 @@ async function main() {
       await page.route('https://api.banidb.com/**', (r) => r.abort());
       await page.evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith('hukam:latest')).forEach((k) => localStorage.removeItem(k)));
       await go('/daily-hukamnama');
-      await btn('Remind me when it arrives').click();
+      await btn('Remind me every day at 06:00').click(); // the default reminder time (src/settings.ts)
       await text(/Reminders need the Sangat Saathi app/).waitFor({ timeout: 10000 });
       await page.unroute('https://api.banidb.com/**');
     });

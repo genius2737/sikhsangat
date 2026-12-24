@@ -18,14 +18,15 @@ import { TEXT } from '@/affirmations/everywhereText';
 import { EDIT } from '@/affirmations/editText';
 import { listChoices } from '@/affirmations/listChoices';
 import {
-  BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, mayStart, perHour, shownForMs,
+  BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
-import { setBgVoice, startSession, stopSession, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
+import { setBgVoice, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
 import { native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
 import { useDark } from '@/store';
 import OverOtherApps from '@/affirmations/OverOtherApps';
+import OnOffSwitch from '@/affirmations/OnOffSwitch';
 import { StateNote } from '@/page/parts';
 import { HomeButton } from '@/page/WayOn';
 import { EmptySaved } from '@/art';
@@ -61,7 +62,6 @@ export default function BackgroundVoiceSettings() {
   const { prefs: aff, recordings } = useAffirmations();
   const wide = useWindowDimensions().width >= WIDE;
   const [open, setOpen] = useState<SectionId | null>(null);
-  const [asking, setAsking] = useState(false);
   const [search, setSearch] = useState('');
   const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[] | null>(null);
   const [testing, setTesting] = useState(false);
@@ -91,12 +91,6 @@ export default function BackgroundVoiceSettings() {
     );
   }
 
-  const start = () => {
-    const ok = mayStart(true, pool.length, ev.noticeAccepted);
-    if (ok.ok) { setAsking(false); setEverywhere({ on: true, paused: false }); startSession(); return; }
-    if (ok.why === 'notice') setAsking(true);
-  };
-  const acceptAndStart = () => { setEverywhere({ noticeAccepted: true, on: true, paused: false }); setAsking(false); startSession(); };
   const testVoice = () => {
     Speech.stop().catch(() => {});
     setTesting(true);
@@ -111,15 +105,19 @@ export default function BackgroundVoiceSettings() {
   const voiceList = (voices ?? []).filter((v) => v.language.toLowerCase().startsWith(lang) || !voices?.some((x) => x.language.toLowerCase().startsWith(lang))).slice(0, 30);
   const shownLines = listed.filter((l) => !search.trim() || l.text.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 100);
 
-  // Stop, and when it is paused why, with Play. Shown in the card that says it is running.
-  const runButtons = (
-    <>
-      {session.paused ? <Text accessibilityLiveRegion="polite" style={[typo('body', L(session.why === 'other' ? V.pausedOther : V.pausedPlain)), { color: t.ink, marginTop: 4 }]}>{L(session.why === 'other' ? V.pausedOther : V.pausedPlain)}</Text> : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
-        {session.paused ? <Button title={L(V.play)} onPress={() => voiceEvent('play')} /> : null}
-        <Button title={L(V.stop)} tone="ghost" onPress={() => stopSession('user')} />
-      </View>
-    </>
+  // What is running, and when it is paused why, with Play. Off is the switch above it.
+  const running = statusText(pool.length, gapSec, vp.voiceOn, lang);
+  const why = L(session.why === 'other' ? V.pausedOther : V.pausedPlain);
+  const runState = (
+    <View style={{ gap: 8 }}>
+      <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', running), { color: t.ink }]}>{running}</Text>
+      {session.paused ? (
+        <>
+          <Text accessibilityLiveRegion="polite" style={[typo('body', why), { color: t.ink }]}>{why}</Text>
+          <View style={{ alignSelf: 'flex-start' }}><Button title={L(V.play)} onPress={() => voiceEvent('play')} /></View>
+        </>
+      ) : null}
+    </View>
   );
 
   // ----- the sections -----
@@ -129,29 +127,10 @@ export default function BackgroundVoiceSettings() {
         return (
           <>
             <Text style={[typo('body', L(V.intro)), { color: t.ink }]}>{L(V.intro)}</Text>
-            {session.running ? (
-              <Card tone="mint" accessibilityLabel={statusText(pool.length, gapSec, vp.voiceOn, lang)}>
-                <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', statusText(pool.length, gapSec, vp.voiceOn, lang)), { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text>
-                {session.waiting ? <Text style={[typo('body', L(V.waitingSchedule)), { color: t.ink, marginTop: 4 }]}>{L(V.waitingSchedule)}</Text> : null}
-                {runButtons}
-              </Card>
-            ) : (
-              <>
-                {session.stopped === 'battery' ? <Text accessibilityLiveRegion="polite" style={[typo('body', L(V.stoppedBattery)), { color: t.ink }]}>{L(V.stoppedBattery)}</Text> : null}
-                {!pool.length ? <Help>{L(V.cantStart.noLines)}</Help> : null}
-                <Button title={L(V.start)} onPress={start} disabled={!pool.length} />
-              </>
-            )}
-            {asking && !session.running ? (
-              <Card tone="sand">
-                <Text accessibilityRole="header" style={[typo('bodyStrong', L(TEXT.noticeTitle)), { color: t.ink }]}>{L(TEXT.noticeTitle)}</Text>
-                <Text style={[typo('body', L(TEXT.notice)), { color: t.ink, marginTop: 4 }]}>{L(TEXT.notice)}</Text>
-                <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-                  <Button title={L(TEXT.accept)} onPress={acceptAndStart} />
-                  <Button title={L(TEXT.cancel)} tone="ghost" onPress={() => setAsking(false)} />
-                </View>
-              </Card>
-            ) : null}
+            {/* The one On/Off (with the photosensitivity notice before the first On); Turn off in the notification is the same Off. */}
+            <OnOffSwitch />
+            {session.running ? runState : null}
+            {session.running && session.waiting ? <Text style={[typo('body', L(V.waitingSchedule)), { color: t.ink }]}>{L(V.waitingSchedule)}</Text> : null}
             {caps.minimise ? <Toggle label={L(V.minimise)} value={vp.minimiseOnStart} onChange={(v) => setBgVoice({ minimiseOnStart: v })} /> : null}
             <Help>{L(os === 'android' ? V.screenOffAndroid : os === 'ios' ? V.screenOffIos : V.screenOffWeb)}</Help>
             <OverOtherApps />
@@ -341,7 +320,8 @@ export default function BackgroundVoiceSettings() {
           </View>
         ) : open === null ? (
           <View style={{ gap: 8 }}>
-            {session.running ? <Card tone="mint"><Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', statusText(pool.length, gapSec, vp.voiceOn, lang)), { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text>{runButtons}</Card> : null}
+            <OnOffSwitch />
+            {session.running ? runState : null}
             <Text accessibilityRole="header" style={[typo('title', L(V.menu)), { color: t.ink }]}>{L(V.menu)}</Text>
             {ids.map((id) => (
               <Pressable key={id} accessibilityRole="button" accessibilityLabel={title(id)} onPress={() => setOpen(id)}

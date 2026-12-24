@@ -1,6 +1,6 @@
 // Settings for background affirmations (feat_affirm_everywhere). Every choice is saved on the phone at once.
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Button, Card, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -13,6 +13,8 @@ import { listChoices } from '@/affirmations/listChoices';
 import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
 import { TEXT, t3 } from '@/affirmations/everywhereText';
 import OverOtherApps from '@/affirmations/OverOtherApps';
+import OnOffSwitch from '@/affirmations/OnOffSwitch';
+import { native } from '@/affirmations/bgvoiceNative';
 import { StateNote } from '@/page/parts';
 import { HomeButton } from '@/page/WayOn';
 import { EmptySaved } from '@/art';
@@ -29,6 +31,7 @@ export default function BackgroundAffirmations() {
   const plan = planFor(p.speed, p.intervalSec);
   const L = (x: Parameters<typeof t3>[0]) => t3(x, lang);
   const enabled = on('affirm_everywhere');
+  const allDaySwitch = Platform.OS === 'android' && !!native && on('bg_voice');
 
   const turnOn = (v: boolean) => {
     if (!v) { setAsking(false); setEverywhere({ on: false }); return; }
@@ -45,7 +48,8 @@ export default function BackgroundAffirmations() {
         {!enabled ? <StateNote art={EmptySaved} body={L(TEXT.off)}><HomeButton /></StateNote> : (
           <>
             <Text style={[typo('body', L(TEXT.intro)), { color: t.ink }]}>{L(TEXT.intro)}</Text>
-            <Toggle label={L(TEXT.on)} value={p.on} onChange={turnOn} />
+            {/* In the Android app the one On/Off runs the words all day, over other apps too; elsewhere this switch is for this app only. */}
+            {allDaySwitch ? <OnOffSwitch /> : <Toggle label={L(TEXT.on)} value={p.on} onChange={turnOn} />}
             <Help>{ct(STATUS_TEXT[statusOf(p, pool.length, '/affirmations/background')])}</Help>
             {asking && !p.on ? (
               <Card tone="sand">
@@ -64,7 +68,7 @@ export default function BackgroundAffirmations() {
                   {`${L(EDIT.active)} - ${L(EDIT.showing)} ${pool.length} ${L(EDIT.messages)}, ${L(EDIT.every)} ${everySeconds(plan)} ${L(EDIT.seconds)}`}
                 </Text>
                 <Text style={[typo('body', `${perHour(plan)} ${L(EDIT.perHour)}`), { color: t.ink, marginTop: 4 }]}>{`${perHour(plan)} ${L(EDIT.perHour)}`}</Text>
-                <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(EDIT.stop)} icon="stop" onPress={() => setEverywhere({ on: false })} /></View>
+                {allDaySwitch ? null : <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(EDIT.stop)} icon="stop" onPress={() => setEverywhere({ on: false })} /></View>}
               </Card>
             ) : null}
             {!pool.length ? <Help>{L(own ? EDIT.noneOn : TEXT.noLines)}</Help> : null}

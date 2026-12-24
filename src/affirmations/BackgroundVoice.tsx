@@ -22,6 +22,7 @@ import { RATE, allDayMayRun, effectiveVolume, lineForSlot } from './bgvoice';
 import { getSession, stopSession, useSession, voiceEvent, waitSession, useBgVoice } from './bgvoiceStore';
 import { native, readBattery, type ServiceAction } from './bgvoiceNative';
 import { V, t3 } from './bgvoiceText';
+import { notificationWords } from './allDayText';
 
 // Sound settings for the voice: it mixes with other apps (never stops them), plays with the screen off, and still plays
 // with the phone's silent switch on (a deliberate choice: the person pressed Start to hear it).
@@ -83,11 +84,14 @@ export default function BackgroundVoice() {
     if (!live) return;
     setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {});
     const text = t3(V.notifTitle, lang);
-    if (native) { try { native.setSound(heard); native.start(text, '', t3(V.pause, lang), t3(V.play, lang), t3(V.stop, lang)); } catch {} }
+    // The notification: "Positive affirmations are on", with Pause / Resume and Turn off (allDayText.ts).
+    const w = notificationWords(lang, false);
+    if (native) { try { native.setSound(heard); native.start(w.title, w.text, w.pause, w.play, w.stop); } catch {} }
     const off = native?.addListener('onAction', (e: { action: ServiceAction }) => {
       if (e.action === 'stop') stopSession('user');
       else if (e.action === 'focus-held') setClear(true);
-      else if (e.action !== 'tick') { voiceEvent(e.action); if (getSession().paused) silence(); }
+      // 'on' and 'battery' are OverlayDriver's.
+      else if (e.action !== 'tick' && e.action !== 'on' && e.action !== 'battery') { voiceEvent(e.action); if (getSession().paused) silence(); }
     });
     let cleanupWeb = () => {};
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'mediaSession' in navigator) {

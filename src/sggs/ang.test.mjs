@@ -73,14 +73,14 @@ test('M10: every Ang has its own address, and Back returns to the Ang menu', () 
   assert.doesNotMatch(s, /useState<number \| null>\(linkedAng\)/, 'no second copy of it');
   assert.equal(angMove(null), 'push', 'from the menu: a screen over it, so Back returns there');
   assert.equal(angMove(12), 'replace', 'from Ang to Ang: only the address changes');
-  assert.equal(angBack({ name: '(tabs)' }), 'menu', 'a shared address has only Home under it: the menu first');
-  assert.equal(angBack(undefined), 'menu');
+  assert.equal(angBack({ name: '(tabs)' }), 'angs', 'a shared address has only Home under it: the menu first');
+  assert.equal(angBack(undefined), 'angs');
   assert.equal(angBack({ name: 'sggs' }), 'back');
   assert.equal(angBack({ name: 'favorites' }), 'back', 'from Saved, back to Saved');
   assert.equal(menuUnder({ name: 'sggs' }), true);
   assert.equal(menuUnder({ name: 'sggs', params: { ang: '5' } }), false);
   assert.equal(menuUnder({ name: '(tabs)' }), false);
-  assert.match(s, /if \(ang != null && angBack\(under\(\)\) === 'menu'\) showMenu\(\); else router\.back\(\)/, 'from the menu itself Back leaves');
+  assert.match(s, /if \(ang != null && angBack\(under\(\)\) === 'angs'\) showMenu\(\); else router\.back\(\)/, 'from the menu itself Back leaves');
 });
 
 test('the Ang slider is at least 48 px tall to touch', () => {

@@ -291,6 +291,19 @@ assert.equal(previousDate('2027-01-01'), '2026-12-31');
 for (const k of ['bringing', 'yesterday', 'remind', 'remindOn']) for (const l of LANGS) assert.ok(TEXT[k][l].length > 0, k + ' ' + l);
 console.log('ok  : previous date and the not-yet wording');
 
+// ---------- old-items, 24 Dec 2026: the remind button names the daily time, it does not promise "when it arrives" ----------
+const { reminderTime, tr: say } = await import('./logic.ts');
+assert.equal(reminderTime(6, 0), '06:00');
+assert.equal(reminderTime(18, 5), '18:05');
+assert.equal(reminderTime(undefined, null), '06:00', 'an unusable saved time falls back to the default');
+assert.equal(reminderTime(24, 60), '06:00');
+for (const k of ['remind', 'remindOn']) for (const l of LANGS) assert.ok(say(k, l, { time: '07:30' }).includes('07:30') && !say(k, l, { time: '07:30' }).includes('{time}'), `${k} ${l} names the time`);
+assert.ok(!/arriv/i.test(TEXT.remind.en + TEXT.remindOn.en), 'no promise of a reminder when the Hukamnama arrives');
+const notYetScreen = read('../../app/daily-hukamnama.tsx');
+assert.match(notYetScreen, /time=\{reminderTime\(appState\.settings\.reminderHour, appState\.settings\.reminderMinute\)\}/, 'the screen passes the saved time');
+assert.match(notYetScreen, /setHukamReminder\(true, r\.reminderHour, r\.reminderMinute\)/, 'the button turns on the reminder at that same time');
+console.log('ok  : the remind button names the daily reminder time');
+
 // ---------- job 214: one Hukamnama for both screens ----------
 const { pickCurrent, isStale } = await import('./logic.ts');
 const rec = (date, extra = {}) => ({ day: { date, ang: 692, time: null, lines: [], ...extra }, fromCache: false });

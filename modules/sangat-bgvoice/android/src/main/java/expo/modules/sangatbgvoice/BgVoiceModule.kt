@@ -78,8 +78,11 @@ class BgVoiceModule : Module() {
     }
 
     Function("start") { title: String, text: String, pause: String, play: String, stop: String ->
-      ContextCompat.startForegroundService(context, BgVoiceService.intent(context, BgVoiceService.ACTION_START, title, text, pause, play, stop))
-      true
+      val i = BgVoiceService.intent(context, BgVoiceService.ACTION_START, title, text, pause, play, stop)
+      // Already running (turned on from the notification, or after a restart, and the app picked it up): an ordinary start
+      // call reaches it, which Android allows from the background, unlike a second foreground start.
+      val ok = try { if (BgVoiceService.running) context.startService(i) else ContextCompat.startForegroundService(context, i); true } catch (e: Exception) { false }
+      ok
     }
     Function("setPlaying") { on: Boolean, text: String ->
       if (BgVoiceService.running) context.startService(BgVoiceService.intent(context, if (on) BgVoiceService.ACTION_PLAY else BgVoiceService.ACTION_PAUSE, text = text))
@@ -95,6 +98,14 @@ class BgVoiceModule : Module() {
     Function("overlayClear") { BgVoiceService.setOverlay(null); true }
     // What the running session was started with (its JSON), so a reopened app can pick the session up instead of starting a second.
     Function("overlaySession") { BgVoiceService.overlayConfig }
+    // The words for the notifications (On, Off, Turn on) and the person's "start again after the phone restarts" choice.
+    Function("allDaySetup") { json: String -> BgVoiceService.setup(context, json); true }
+    // True only in a build that has the restart helper (plugins/withAllDay.js); otherwise that choice is not offered.
+    Function("restartInBuild") {
+      val i = Intent(Intent.ACTION_BOOT_COMPLETED).setPackage(context.packageName)
+      @Suppress("DEPRECATION")
+      context.packageManager.queryBroadcastReceivers(i, 0).isNotEmpty()
+    }
     OnCreate { BgVoiceService.jsAlive = true }
     OnDestroy { BgVoiceService.jsAlive = false }
     // While the app is on screen it draws the words itself, so the overlay stays out of the way.

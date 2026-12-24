@@ -44,8 +44,8 @@ export function lineParam(v: unknown): string | null {
 // the menu first, in the same screen. From any other screen (Saved, Search, Sehaj Paath) Back returns to that screen.
 export const angMove = (from: number | null): 'push' | 'replace' => (from == null ? 'push' : 'replace');
 type RouteLike = { name?: string; params?: unknown } | undefined;
-export function angBack(under: RouteLike): 'back' | 'menu' {
-  return !under || under.name === '(tabs)' ? 'menu' : 'back';
+export function angBack(under: RouteLike): 'back' | 'angs' {
+  return !under || under.name === '(tabs)' ? 'angs' : 'back';
 }
 export const menuUnder = (under: RouteLike) => under?.name === 'sggs' && angParam((under.params as { ang?: unknown } | undefined)?.ang) == null;
 

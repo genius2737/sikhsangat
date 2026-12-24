@@ -45,7 +45,15 @@ class OverlayLayer(private val context: Context) {
     val lines: List<String>, val first: Long, val startedAt: Long, val gap: Long, val fade: Long, val hold: Long,
     val peak: Float, val sizeSp: Float, val colour: Int, val from: Float, val span: Float, val still: Boolean, val draw: Boolean,
     val voiceOn: Boolean, val voiceVolume: Float, val voiceRate: Float, val voiceId: String,
+    // Run all day (src/affirmations/bgvoice.ts allDayMayRun): the chosen hours and the battery stop, kept here too so they
+    // still hold once the app has been closed and its JavaScript is gone.
+    val allDay: Boolean, val schedOn: Boolean, val schedStart: Int, val schedEnd: Int, val stopBelow: Int,
   )
+
+  // Called (on the main thread) when the battery stop is reached, so the service can end itself.
+  var onBatteryStop: (() -> Unit)? = null
+  private var lastBatteryCheck = 0L
+  private var failedAt = 0L
 
   private val handler = Handler(Looper.getMainLooper())
   private val windows = context.getSystemService(WindowManager::class.java)
@@ -63,8 +71,11 @@ class OverlayLayer(private val context: Context) {
   private val tick = Runnable {
     val c = cfg
     if (c != null && !released) {
-      val late = System.currentTimeMillis() - (c.startedAt + nextSlot * c.gap)
-      if (late < c.gap / 2) show(c, nextSlot) // a slot that went by while the phone slept is skipped, never shown late
+      val now = System.currentTimeMillis()
+      if (c.allDay && batteryLow(c, now)) { onBatteryStop?.invoke(); return@Runnable }
+      val late = now - (c.startedAt + nextSlot * c.gap)
+      // A slot that went by while the phone slept is skipped, never shown late. Outside the chosen hours nothing shows.
+      if (late < c.gap / 2 && (!c.allDay || inHours(c, now))) show(c, nextSlot)
       schedule()
     }
   }
@@ -101,6 +112,8 @@ class OverlayLayer(private val context: Context) {
       val gap = maxOf(MIN_SLOT_MS, MIN_GAP_MS, fade * 2 + hold, o.optLong("gapMs", MIN_SLOT_MS))
       val reduced = o.optBoolean("still", false) || Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
       val v = o.optJSONObject("voice")
+      val ad = o.optJSONObject("allDay")
+      val sc = ad?.optJSONObject("schedule")
       cfg = Cfg(
         lines, o.optLong("first", 0L), o.getLong("startedAt"), gap, fade, hold,
         o.optDouble("peak", 0.18).toFloat().coerceIn(0f, MAX_OPACITY), o.optDouble("sizeSp", 22.0).toFloat().coerceIn(16f, 40f),
@@ -108,6 +121,9 @@ class OverlayLayer(private val context: Context) {
         reduced, o.optBoolean("draw", false),
         v != null && v.optBoolean("on", false), (v?.optDouble("volume", 0.25) ?: 0.25).toFloat().coerceIn(0.05f, MAX_VOICE_VOLUME),
         (v?.optDouble("rate", 0.95) ?: 0.95).toFloat().coerceIn(0.5f, 1.5f), v?.optString("voiceId", "") ?: "",
+        ad != null && ad.optBoolean("on", false), sc != null && sc.optBoolean("on", false),
+        (sc?.optInt("start", 0) ?: 0).coerceIn(0, 1439), (sc?.optInt("end", 0) ?: 0).coerceIn(0, 1439),
+        (ad?.optInt("stopBelow", 20) ?: 20).coerceIn(0, 100),
       )
       failed = false
       if (!cfg!!.draw) hideNow()
@@ -129,7 +145,31 @@ class OverlayLayer(private val context: Context) {
     handler.postDelayed(tick, maxOf(0L, c.startedAt + nextSlot * c.gap - now))
   }
 
+  // The same rule as inSchedule() in src/affirmations/bgvoice.ts: minutes after midnight, overnight allowed, start == end
+  // means the whole day.
+  private fun inHours(c: Cfg, now: Long): Boolean {
+    if (!c.schedOn || c.schedStart == c.schedEnd) return true
+    val cal = java.util.Calendar.getInstance().apply { timeInMillis = now }
+    val m = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+    return if (c.schedStart < c.schedEnd) m >= c.schedStart && m < c.schedEnd else m >= c.schedStart || m < c.schedEnd
+  }
+
+  // The same rule as batteryStops() in src/affirmations/bgvoice.ts: below the chosen level and not charging; an unknown
+  // level never stops it; 0 means never. Looked at twice a minute.
+  private fun batteryLow(c: Cfg, now: Long): Boolean {
+    if (c.stopBelow <= 0 || now - lastBatteryCheck < 30_000L) return false
+    lastBatteryCheck = now
+    return try {
+      val bm = context.getSystemService(android.os.BatteryManager::class.java)
+      val pct = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+      !bm.isCharging && pct in 0..100 && pct < c.stopBelow
+    } catch (e: Exception) { false }
+  }
+
   private fun allowedToDraw(now: Long): Boolean {
+    // A window that could not be added (permission taken back for a moment, a system dialog) is tried again a minute later,
+    // so one refusal never ends the words for the rest of the day.
+    if (failed && now - failedAt > 60_000L) failed = false
     if (failed || BgVoiceService.appForeground) return false // inside the app the app's own layer does it
     if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(context)) return false
     while (starts.isNotEmpty() && now - starts[0] >= 1000) starts.removeAt(0)
@@ -164,13 +204,18 @@ class OverlayLayer(private val context: Context) {
     lp.gravity = Gravity.TOP or Gravity.START
     lp.x = ((8f + rnd.nextFloat() * 30f) / 100f * dm.widthPixels).toInt()
     lp.y = ((c.from + rnd.nextFloat() * c.span) / 100f * dm.heightPixels).toInt()
-    try { windows.addView(tv, lp) } catch (e: Exception) { failed = true; return } // permission taken back, or no window allowed
+    // Android 12 and later block taps that pass through another app's window unless that window's own alpha is at most 0.8.
+    // The window itself is therefore made no stronger than the opacity cap, and the text inside fades up to peak / cap, so
+    // what is seen is exactly `peak` (never above MAX_OPACITY) and taps on the app underneath always get through.
+    lp.alpha = MAX_OPACITY
+    val inner = (c.peak / MAX_OPACITY).coerceIn(0f, 1f)
+    try { windows.addView(tv, lp) } catch (e: Exception) { failed = true; failedAt = System.currentTimeMillis(); return } // permission taken back, or no window allowed
     view = tv
     if (c.still) {
-      tv.alpha = c.peak // a steady faint line, no fade, for the same total time
+      tv.alpha = inner // a steady faint line, no fade, for the same total time
       handler.postDelayed({ if (view === tv) hideNow() }, c.fade * 2 + c.hold)
     } else {
-      tv.animate().alpha(c.peak).setDuration(c.fade).withEndAction {
+      tv.animate().alpha(inner).setDuration(c.fade).withEndAction {
         handler.postDelayed({
           if (view === tv) tv.animate().alpha(0f).setDuration(c.fade).withEndAction { if (view === tv) hideNow() }.start()
         }, c.hold)

@@ -15,8 +15,9 @@ try { ionicons = require('@expo/vector-icons/build/vendor/react-native-vector-ic
 const strings = (file, code) => {
   const ts = require('typescript');
   const found = [];
-  const visit = (n) => { if (ts.isStringLiteralLike(n)) found.push(n.text); ts.forEachChild(n, visit); };
-  visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false));
+  // `words: [...]` in src/search are what people type ("help", "watch"), never an icon.
+  const visit = (n) => { if (ts.isPropertyAssignment(n) && n.name.getText?.() === 'words') return; if (ts.isStringLiteralLike(n)) found.push(n.text); ts.forEachChild(n, visit); };
+  visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true));
   return found;
 };
 const used = new Set();

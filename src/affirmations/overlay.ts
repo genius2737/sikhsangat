@@ -3,7 +3,7 @@
 // decides whether it may run and builds what the helper is told: the next lines in the order the voice reads them, and the
 // timing. Every value goes through the same clamps as the in-app layer (./everywhere.ts CAPS), and the helper clamps again.
 import { BAND, clampSize, cleanLine, colourFor, planFor, type EverywhereLine, type Prefs } from './everywhere.ts';
-import { lineForSlot } from './bgvoice.ts';
+import { cleanBatteryStop, lineForSlot, type AllDay, type Schedule } from './bgvoice.ts';
 import { looksLikeGurbani } from './logic.ts';
 
 // The helper keeps going on its own for this many lines (and then starts the window over) if the app is closed.
@@ -17,12 +17,19 @@ export type OverlayConfig = {
   peak: number; sizeSp: number; colour: string; bandFrom: number; bandSpan: number; still: boolean;
   draw: boolean; // false: nothing is drawn over other apps (off, not allowed, or the app is playing audio), but the timing still runs
   voice: OverlayVoice; // the phone voice for when the app has been closed (the app speaks it itself while it is open)
+  // Run all day: the chosen hours and the battery stop, which the helper also keeps after the app is closed. null: not chosen.
+  allDay: { on: true; schedule: Schedule; stopBelow: number } | null;
+  // Hold the wake lock (and audio focus) only while the voice is on; words alone need no CPU with the screen off.
+  keepAwake: boolean;
 };
 
 // The slot (one line each) the clock is in, counted from Start: the voice speaks on the same slots.
 export const slotNow = (now: number, startedAt: number, gapMs: number) => Math.max(0, Math.floor((now - startedAt) / Math.max(1, gapMs)));
 
-export function buildOverlay(a: { pool: EverywhereLine[]; seed: number; startedAt: number; now: number; prefs: Prefs; dark: boolean; still: boolean; draw: boolean; voice: OverlayVoice }): OverlayConfig | null {
+export function buildOverlay(a: {
+  pool: EverywhereLine[]; seed: number; startedAt: number; now: number; prefs: Prefs; dark: boolean; still: boolean; draw: boolean; voice: OverlayVoice;
+  allDay?: AllDay; keepAwake?: boolean;
+}): OverlayConfig | null {
   const plan = planFor(a.prefs.speed, a.prefs.intervalSec, a.prefs.opacity);
   const first = Math.max(1, slotNow(a.now, a.startedAt, plan.gap));
   const lines: string[] = [];
@@ -37,6 +44,8 @@ export function buildOverlay(a: { pool: EverywhereLine[]; seed: number; startedA
     lines, first, startedAt: a.startedAt, seed: a.seed, gapMs: plan.gap, fadeMs: plan.fade, holdMs: plan.hold, peak: plan.peak,
     sizeSp: clampSize(a.prefs.size), colour: colourFor(a.prefs.colour, a.dark), bandFrom: from, bandSpan: span, still: a.still,
     draw: a.draw, voice: a.voice,
+    allDay: a.allDay?.on ? { on: true, schedule: { ...a.allDay.schedule }, stopBelow: cleanBatteryStop(a.allDay.stopBelow) } : null,
+    keepAwake: a.keepAwake ?? a.voice.on,
   };
 }
 export const needsRefresh = (c: OverlayConfig, now: number) => slotNow(now, c.startedAt, c.gapMs) >= c.first + REFRESH_AFTER;

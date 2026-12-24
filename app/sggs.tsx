@@ -68,7 +68,7 @@ function Sggs() {
     if (angMove(ang) === 'push') router.push({ pathname: '/sggs', params: { ang: String(n) } });
     else router.setParams({ ang: String(n), line: undefined });
   };
-  const goBack = () => { if (ang != null && angBack(under()) === 'menu') showMenu(); else router.back(); };
+  const goBack = () => { if (ang != null && angBack(under()) === 'angs') showMenu(); else router.back(); };
   const backRef = useRef(goBack);
   backRef.current = goBack;
   // The recordings of Sehaj Paath that are on the server, and whether one reads this Ang.
