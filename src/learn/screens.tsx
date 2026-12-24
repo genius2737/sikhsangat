@@ -5,16 +5,21 @@ import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
-import { AGE_GROUPS, AgeGroup, Experience } from './logic';
+import { AGE_GROUPS, AgeGroup, Experience, lessonsHere } from './logic';
 import { useLook } from './hooks';
 import { HomeButton } from '@/page/WayOn';
 import { useChrome } from '@/chrome/useChrome';
 
-// Shown instead of a Learn Gurmukhi / Punjabi screen while the feature is switched off (e.g. an old link).
+// Shown instead of a Learn Gurmukhi / Punjabi screen while the feature is switched off (e.g. an old link). On the website
+// the words and sentences can still be on their way when a page is opened by its own address (H1): a round made from
+// none of them would stop the page, so it says Loading until they are here.
 export function GamesGate({ children }: { children: React.ReactNode }) {
-  const { on } = useContent();
+  const { on, content } = useContent();
   const ct = useChrome();
-  if (on('games')) return <>{children}</>;
+  if (on('games')) {
+    if (lessonsHere(content.learn_words, content.learn_sentences)) return <>{children}</>;
+    return <Screen><StateNote kind="loading" body={ct('Loading')} /></Screen>;
+  }
   return (
     <Screen>
       <StateNote art={LearnPhatti} body={ct('Learn Gurmukhi / Punjabi is not switched on yet.')}><HomeButton /></StateNote>

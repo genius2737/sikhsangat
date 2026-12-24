@@ -852,6 +852,8 @@ export function parseRounds(raw: string | null | undefined): FinishedRound[] {
 // ---------- placement check ----------
 // Two questions from each of levels 1 to 6. Start at the first level with a miss; all six right starts at level 7.
 export const PLACEMENT_LEVELS = [1, 2, 3, 4, 5, 6];
+// Whether the lists that every round is made from have arrived (GamesGate in src/learn/screens.tsx).
+export const lessonsHere = (words: unknown, sentences: unknown): boolean => Array.isArray(words) && words.length > 0 && Array.isArray(sentences) && sentences.length > 0;
 export function placementQuestions(d: LearnData, x: Experience, rand: Rand = Math.random): Question[] {
   const wide = { ...x, roundLength: 6 }; // enough to find two pick or build questions in every level
   return PLACEMENT_LEVELS.flatMap((lv) => makeRound(lv, d, wide, rand).filter((q) => q.kind === 'pick' || q.kind === 'build').slice(0, 2));

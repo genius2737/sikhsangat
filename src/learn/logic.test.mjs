@@ -5,7 +5,7 @@ import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmu
 import {
   AGE_GROUPS, EMPTY_STATE, GAMES, LAST_LEVEL, LEVELS, MASTERY_WINDOW, addDays, applyPlacement, buildOnTrack, checkBuild, checkMatch, checkPick,
   clusters, dueKeys, experience, feedback, gameRound, hintNote, notThisOne, isOpen, makeRound, mastery, meaningOf, nextBuildHint, normalize, parseState, pickHint,
-  placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
+  lessonsHere, placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
   todaySummary, traceCheck, gamePool, addRound, pressPick, parseRounds, ROUNDS_KEPT, scoreCount, skipTracing, TRACING_LEVEL,
 } from './logic.ts';
 import { EASY_LETTERS } from '../data/gurmukhi.ts';
@@ -288,6 +288,13 @@ test('bad saved data never crashes and falls back field by field', () => {
 });
 
 // ---------- placement ----------
+test('no round is made before its words are here: every Learn page behind GamesGate says Loading (H1)', () => {
+  assert.ok(lessonsHere(seed('learn_words'), seed('learn_sentences')));
+  for (const [w, s] of [[[], []], [seed('learn_words'), []], [[], seed('learn_sentences')], [undefined, undefined]]) assert.equal(lessonsHere(w, s), false);
+  assert.throws(() => placementQuestions({ ...data, words: [], sentences: [], passages: [] }, experience('adults'), seeded(11)), 'without the gate the page would stop');
+  const gate = readFileSync(new URL('./screens.tsx', import.meta.url), 'utf8');
+  assert.match(gate, /if \(lessonsHere\(content\.learn_words, content\.learn_sentences\)\) return <>\{children\}<\/>;/);
+});
 test('placement: two questions per level 1 to 6, starting at the first miss', () => {
   const q = placementQuestions(data, experience('adults'), seeded(11));
   assert.equal(q.length, 12);
