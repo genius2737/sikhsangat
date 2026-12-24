@@ -1148,7 +1148,7 @@ function body(req, limit = 1_000_000) {
       if (n > limit + DRAIN_EXTRA) return req.destroy();
       if (n > limit) { chunks.length = 0; if (!tooBig) { tooBig = true; reject(Object.assign(new Error('Request too large'), { status: 413 })); } } else if (!tooBig) chunks.push(c);
     });
-    req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); req.given = v; resolve(v); }); // audit L8: null or a bare value is refused plainly
+    req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); if (req.stillIn && !req.stillIn()) return reject(Object.assign(new Error('Your sign-in ended. Nothing was saved.'), { status: 401 })); req.given = v; resolve(v); }); // audit L8: null or a bare value is refused plainly
   });
 }
 // Validation errors carry the field key so the dashboard can show them next to the field.
@@ -1765,6 +1765,12 @@ function changesRoute(req, res, parts, url, by) {
       if (!v) return send(res, 409, { error: 'It was changed again since, so nothing was undone. Please change it by hand.' });
       if (earlier) earlier.v = v; else next.push({ doc, d, v });
     }
+    // A row that comes back must still fit the list as it is now: somebody may have used its code again since.
+    for (const { doc, d, v } of next) {
+      const c = doc.startsWith('list:') ? doc.slice(5) : '', k = c && SCHEMA[c].unique;
+      const twice = (rows) => rows.length - new Set(rows.map((r) => r[k])).size;
+      if (k && twice(v) > twice(d.read())) return send(res, 409, { error: `Another item of this list uses the same "${SCHEMA[c].fields.find((f) => f.key === k).label}" now, so nothing was undone. Please change it by hand.` });
+    }
     return changes.run({ by }, () => {
       res.logAs = `Undid: ${x.what}`; res.undoes = x.id; writeDownWhenDone(req, res, parts, by);
       for (const { d, v } of next) d.save(v);
@@ -2313,6 +2319,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const tok = (req.headers.authorization || '').replace('Bearer ', '') || audioToken;
       const by = whoIs(tok);
       if (!by) return send(res, 401, { error: 'Unauthorized' }, { 'Cache-Control': 'no-store' });
+      req.stillIn = () => !!whoIs(tok); // asked again when a slow body has arrived: a helper removed meanwhile changes nothing
       if (!by.owner && helpersMod.OWNER_ONLY.has(parts[2])) return send(res, 403, { error: 'Only the owner can do this.' }, { 'Cache-Control': 'no-store' });
       if (!changelog.isChange(req.method, parts)) return await adminRoute(req, res, parts, url, by);
       return await changes.run({ by }, () => { writeDownWhenDone(req, res, parts, by); return adminRoute(req, res, parts, url, by); });

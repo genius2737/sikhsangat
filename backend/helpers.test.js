@@ -72,6 +72,13 @@ async function server() {
     r = await j(owner, 'POST', 'review-queue', { collection: 'sikh_terms', ids: 'all', action: 'approve' }); assert.ok(r.j.changed > 5); const many = r.h.get('x-change'); assert.equal((await j(owner, 'POST', 'changes/undo', { id: many })).s, 200); assert.ok((await j(owner, 'GET', 'sikh_terms')).j.every((x) => x.review === 'needs review'));
     step('Undo puts back one row, a deleted row in its place, and a whole Approve all; own changes only, the owner any');
 
+    // A lesson is deleted, its code is used again, then Undo: two lessons with one code would open the wrong one.
+    const lesson = (await j(owner, 'GET', 'harmonium_lessons')).j[0], { id: lessonId, ...words } = lesson;
+    const gone = (await j(owner, 'DELETE', 'harmonium_lessons/' + lessonId)).h.get('x-change'); r = await j(helper, 'POST', 'harmonium_lessons', words); assert.equal(r.s, 201); const taken = r.j.id;
+    r = await j(owner, 'POST', 'changes/undo', { id: gone }); assert.equal(r.s, 409); assert.match(r.j.error, /uses the same/); assert.equal((await j(owner, 'GET', 'harmonium_lessons')).j.filter((x) => x.code === lesson.code).length, 1);
+    await j(owner, 'DELETE', 'harmonium_lessons/' + taken); assert.equal((await j(owner, 'POST', 'changes/undo', { id: gone })).s, 200); assert.deepEqual((await j(owner, 'GET', 'harmonium_lessons')).j[0], lesson);
+    step('Undo never puts a second row beside one that uses the same code now');
+
     // H41: two pages open since morning.
     const cfg = (await j(owner, 'GET', 'config')).j;
     r = await j(helper, 'PUT', 'config', { changes: { tagline: 'Noon' }, was: { tagline: cfg.tagline } }); assert.equal(r.s, 200);
@@ -86,11 +93,15 @@ async function server() {
     r = await j(owner, 'PUT', 'helpers/' + hid, { password: 'new words 9090' }); assert.equal(r.s, 200); assert.equal((await j(helper, 'GET', 'me')).s, 401, 'a new password ends the old sign-in'); assert.equal((await j('', 'POST', 'login', { name: 'Harpreet', password: PW1 })).s, 401);
     const again = (await j('', 'POST', 'login', { name: 'Harpreet', password: 'new words 9090' })).j.token; assert.ok(again); await j(owner, 'PUT', 'helpers/' + hid, { on: false }); assert.equal((await j(again, 'GET', 'me')).s, 401); assert.equal((await j('', 'POST', 'login', { name: 'Harpreet', password: 'new words 9090' })).s, 401);
     assert.equal((await j(owner, 'DELETE', 'helpers/' + hid)).s, 200); assert.equal((await j(owner, 'DELETE', 'helpers/' + hid)).s, 404); assert.equal((await j(simran, 'GET', 'me')).s, 200, 'the others stay signed in');
-    r = await j(owner, 'GET', 'changes?limit=5'); assert.equal(r.j.items[0].what, 'Helpers: "Harpreet" removed'); assert.ok(r.j.items.some((x) => x.what === 'Helpers: "Harpreet" got a new password'));
+    // A change whose body is still on its way when the helper is removed is not made.
+    r = await j(owner, 'POST', 'helpers', { name: 'Slow', password: 'late words 4242' }); const slowId = r.j.helpers.find((h) => h.name === 'Slow').id, slow = (await j('', 'POST', 'login', { name: 'Slow', password: 'late words 4242' })).j.token;
+    const late = new Promise((done, no) => { const q = require('http').request(base + '/api/admin/announcements', { method: 'POST', headers: { Authorization: 'Bearer ' + slow } }, (x) => { x.resume(); done(x.statusCode); }); q.on('error', no); q.write('{"title":"Too late",'); setTimeout(async () => { await j(owner, 'DELETE', 'helpers/' + slowId); q.end('"body":"x"}'); }, 200); });
+    assert.equal(await late, 401); assert.ok(!(await j(owner, 'GET', 'announcements')).j.some((x) => x.title === 'Too late'));
+    r = await j(owner, 'GET', 'changes?limit=5'); assert.equal(r.j.items[0].what, 'Helpers: "Slow" removed'); assert.ok(r.j.items.some((x) => x.what === 'Helpers: "Harpreet" removed')); assert.ok(r.j.items.some((x) => x.what === 'Helpers: "Harpreet" got a new password'));
     step('a new password, switching off or removing a helper ends their sign-in at once');
 
     const files = fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isFile()).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') + logs;
-    for (const pw of [OWN, PW1, PW2, 'new words 9090', owner, simran]) assert.ok(!files.includes(pw), 'no password or token in any file or in the log'); assert.match(JSON.parse(fs.readFileSync(path.join(dir, 'admin-helpers.json'), 'utf8')).helpers[0].pw, /^scrypt\$/);
+    for (const pw of [OWN, PW1, PW2, 'new words 9090', 'late words 4242', owner, simran, slow]) assert.ok(!files.includes(pw), 'no password or token in any file or in the log'); assert.match(JSON.parse(fs.readFileSync(path.join(dir, 'admin-helpers.json'), 'utf8')).helpers[0].pw, /^scrypt\$/);
     assert.ok(row.id); step('no password is kept, shown or logged');
   } finally { srv.kill(); await new Promise((r) => setTimeout(r, 200)); fs.rmSync(dir, { recursive: true, force: true }); }
 }
