@@ -225,7 +225,7 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
     const derr = []; d.on('pageerror', (e) => derr.push(e.message));
     await check('dashboard: News page has Your own news, Hide on every headline and the Photo Gallery', async () => {
       await d.goto(preview.base + '/admin', { waitUntil: 'load' });
-      await d.fill('#pw', PW); await d.click('#loginBtn'); await d.waitForSelector('#q', { timeout: 15000 });
+      await d.fill('#pw', PW); await d.click('#loginBtn'); await d.waitForSelector('#mq', { timeout: 15000 }); // the menu is grouped once signed in; the first page is now an overview with no #q box
       await d.click('#navNews'); await d.waitForSelector('#nwOwnForm', { timeout: 15000 });
       assert(await d.locator('#main [data-hide]').count() >= 8, 'Hide buttons');
       assert(await d.locator('#main img[src^="/api/news/gallery/"]').evaluateAll((x) => x.length === 1 && x[0].complete && x[0].naturalWidth > 0), 'gallery thumbnail');
