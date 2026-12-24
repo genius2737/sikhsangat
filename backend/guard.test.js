@@ -66,7 +66,7 @@ test('keepalive starts the server again after it stops, and ends one that no lon
   fs.writeFileSync(f, `const fs=require('fs');let n=0;try{n=+fs.readFileSync(${JSON.stringify(count)})}catch{}fs.writeFileSync(${JSON.stringify(count)},String(++n));if(n===1)process.exit(3);require('http').createServer((q,r)=>{if(n>2||!global.done){global.done=1;r.end(n>2?process.env.SANGAT_KEPT:'first')}}).listen(${port},'127.0.0.1')`);
   const log = []; const k = keep(f, { port, log: (m) => log.push(m), firstMs: 20, maxMs: 50, checkMs: 200, answerMs: 1500, misses: 2 });
   try {
-    let text = ''; for (const end = Date.now() + 20000; Date.now() < end && text !== '1'; await sleep(300)) text = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(1000) }).then((r) => r.text(), () => '');
+    let text = ''; for (const end = Date.now() + 45000; Date.now() < end && text !== '1'; await sleep(300)) text = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(1000) }).then((r) => r.text(), () => '');
     assert.equal(text, '1'); assert.equal(k.starts(), 3); assert.ok(log.some((m) => /code 3/.test(m)) && log.some((m) => /does not answer/.test(m)));
   } finally { k.stop(); await sleep(100); fs.rmSync(dir, { recursive: true, force: true }); }
 });

@@ -1857,8 +1857,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pothi/PlayAlong.tsx:94 | label | Recording |
 | src/pothi/PlayAlong.tsx:96 | label | ${artistName(x.artist)} · ${x.title}${x.attached ? '' : |
 | src/pothi/PlayAlong.tsx:107 | label | ${artistName(x.artist)} · ${x.title} |
-| src/Reader.tsx:95 | text | Promise |
-| src/Reader.tsx:663 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:93 | text | Promise |
+| src/Reader.tsx:662 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:76 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
