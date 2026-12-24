@@ -6,6 +6,7 @@ import { useContent } from '@/content';
 import { audioShown, BANIDB_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
+import { notHereLine } from '@/links/webFrame';
 import { HomeButton } from '@/page/WayOn';
 
 // Credits (jobs 121 and 122, feat_credits_page): the text source, the fonts, every picture and the audio sources with
@@ -19,7 +20,10 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
       <Text style={[type.body, { color: t.sub }]}>{`Licence: ${row.licence}.${row.checked ? ' Checked ' + row.checked + '.' : ''}`}</Text>
       {row.note ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{row.note}</Text> : null}
       {/* On the website, a source page it cannot show gets no link; the credit itself stays (owner, 20 Dec 2026). */}
-      {isDeadHere(row.link) ? null : (
+      {/* 24 Dec 2026: the row then says so plainly, in place of the link. */}
+      {isDeadHere(row.link) ? (
+        <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{notHereLine(row.link)}</Text>
+      ) : (
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`${label} for ${row.title}`}

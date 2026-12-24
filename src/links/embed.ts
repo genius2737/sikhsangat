@@ -6,6 +6,7 @@
 // not media) is the only other frame. Plain TypeScript (no React Native imports) so tests can load it in Node.
 import * as R from '../../backend/mediaresolve.js';
 import type { EmbedHit, MapHit, Resolved, ResolveOpts } from '../../backend/mediaresolve.js';
+import { FRAME_PAGE_SOURCES } from './webFrame.ts';
 
 export type { Resolved, ResolveOpts, MediaKind } from '../../backend/mediaresolve.js';
 export type Embed = EmbedHit | MapHit;
@@ -13,9 +14,12 @@ export type Embed = EmbedHit | MapHit;
 export const { YOUTUBE_CHANNELS, EMBED_ALLOWLIST, EMBED_ORIGINS, FRAME_SANDBOX, FRAME_REFERRER, CSP_FRAME_SRC, CSP_MEDIA_SRC, REASON } = R;
 // The website's Content-Security-Policy (csp.web.ts). Media is https only, except from the app's own server when that is
 // plain http (the preview on this PC): without it the server's own recordings could not play there.
+// Frames: the official players and the map (CSP_FRAME_SRC), then the pages of the sites whose own headers allow being
+// shown inside another site (src/links/webFrame.ts, owner 24 Dec 2026). No other site can be framed.
 export function webCsp(apiUrl: string): string {
   const own = /^http:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(apiUrl) ? ` ${apiUrl.replace(/\/$/, '')}` : '';
-  return `${CSP_FRAME_SRC}; ${CSP_MEDIA_SRC}${own}`;
+  const pages = FRAME_PAGE_SOURCES.length ? ` ${FRAME_PAGE_SOURCES.join(' ')}` : '';
+  return `${CSP_FRAME_SRC}${pages}; ${CSP_MEDIA_SRC}${own}`;
 }
 
 export const youtubeLive = R.youtubeLive;
