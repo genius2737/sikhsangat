@@ -119,6 +119,8 @@ function CalendarScreen() {
   const [message, setMessage] = useState('');
   // feat_search_scopes: every event of the chosen type, each at its next date.
   const find = useScoped('calendar', events, TEXT_OF.event);
+  // A day named in the link shows the month, not the words typed here before (M55).
+  useEffect(() => { if (linkedDay(dateParam)) find.setQuery(''); }, [dateParam]); // eslint-disable-line react-hooks/exhaustive-deps
   const found = useMemo(() => (find.active ? upcoming(find.shown, now, find.shown.length) : []), [find.active, find.shown, now]);
 
   const byDay = useMemo(() => eventsInMonth(events, view.year, view.month), [events, view]);

@@ -1,11 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { shareWords } from '@/share';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Card, GText, MIN_TOUCH, Pill, column, radius, type, typo, useTheme, useReveal } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
@@ -35,7 +35,10 @@ function Names() {
   const { state } = useApp();
   const { refresh, on } = useContent();
   const [refreshing, setRefreshing] = useState(false);
-  const [typed, setTyped] = useState('');
+  // From Search (M55): ?q= is the name tapped and ?open= its id, so that very name opens over the list.
+  const link = useLocalSearchParams() as { q?: string; open?: string };
+  const linkQ = typeof link.q === 'string' ? link.q.slice(0, 100) : '', linkId = typeof link.open === 'string' ? link.open.slice(0, 60) : '';
+  const [typed, setTyped] = useState(linkQ);
   const scopes = useScopesOn();
   const find = useScopeQuery('names', 0); // useNameSearch waits for the pause
   const query = scopes ? find.query : typed;
@@ -43,12 +46,13 @@ function Names() {
   const [gender, setGender] = useState<GenderFilter>('all');
   const [letter, setLetter] = useState('');
   const [view, setView] = useState<'all' | 'shortlist'>('all');
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(linkId || null);
+  useEffect(() => { if (linkQ) setTyped(linkQ); if (linkId) { setOpenId(linkId); setView('all'); setGender('all'); setLetter(''); } }, [linkQ, linkId]);
   // One page of names at a time (50), from the server or the bundled list; more load as you scroll.
   const search = useNameSearch(on('keypads') && !scopes ? toGurmukhi(query) : query, gender, letter);
   const groups = useMemo(() => sections(search.names), [search.names]);
   const favIds = shortlistIds(state.favorites);
-  const byId = useNamesById(favIds);
+  const byId = useNamesById(linkId && !favIds.includes(linkId) ? [...favIds, linkId] : favIds);
   const mine = useMemo(() => shortlist(byId, state.favorites), [byId, state.favorites]);
   const open: BabyName | null = openId ? search.names.find((n) => n.id === openId) ?? byId.get(openId) ?? null : null;
   const filtered = query.trim() !== '' || gender !== 'all' || letter !== '';

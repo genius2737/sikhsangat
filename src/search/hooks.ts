@@ -22,8 +22,8 @@ import { parseTracks, tracksQuery } from '@/library/logic';
 import banisFile from './banis.json';
 import { useOnboarding } from '@/onboarding/store';
 import {
-  BANI_NAMES, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, baniTitleOf, buildIndex, clearHistory, describeRoute, destinationItems, retitleBanis,
-  eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
+  BANI_NAMES, DESTINATIONS, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, baniTitleOf, buildIndex, clearHistory, describeRoute, destinationItems, retitleBanis,
+  eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, personItems, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
   sakhiItems, trackItems, vyakhyaItems, type BaniRow, type Hit, type History, type Index, type Lang, type Opened, type SourceFilter,
 } from './logic';
 import { TEXT_OF } from './scopes';
@@ -108,14 +108,16 @@ export function useOpenTracker() {
 
 // ---------- the local index ----------
 
+// Every switch the index reads: those of the pages (DESTINATIONS) and of the content added below.
+const INDEX_FLAGS = [...new Set([...DESTINATIONS.flatMap((d) => [d.flag, d.alsoFlag]), 'sakhis', 'gurus', 'names', 'personalities', 'calendar', 'vyakhya', 'radio', 'amritvela', 'library', 'granths_regroup'])].filter((f): f is string => !!f);
+
 // Returns getIndex(): the index is built on the first call (the first search), and again only when a list changes.
 export function useLocalIndex() {
   const { content, on } = useContent();
   const events = useEvents();
   const vyakhya = useVyakhyaItems();
   const { saved } = useOffline();
-  const flags = ['nitnem', 'sggs', 'sakhis', 'gurus', 'names', 'calendar', 'vyakhya', 'radio', 'amritvela', 'library',
-    'hukamnama', 'simran', 'games', 'gurmukhi', 'harmonium', 'pothi', 'affirmations', 'gurdwaras', 'familytree', 'feedback', 'listen', 'voice', 'accounts']
+  const flags = INDEX_FLAGS
     .map((f) => (on(f) ? '1' : '0')).join('');
   // The same stations the Radio screen lists: only those that play inside the app (owner, 30 Nov 2026).
   const radioRows = useRadioRows();
@@ -129,6 +131,7 @@ export function useLocalIndex() {
       ...baniItems(BANIS),
       ...(on('sakhis') ? sakhiItems(content.sakhis) : []),
       ...(on('gurus') ? guruItems(content.gurus) : []),
+      ...(on('personalities') ? personItems(content.personalities) : []),
       ...(on('names') ? nameItems(content.names) : []),
       ...(on('calendar') ? eventItems(events) : []),
       ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map((b) => baniTopic(b)), ...SECTIONS.map((s) => sectionTopic(s))], vyakhya) : []),

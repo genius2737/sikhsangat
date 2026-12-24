@@ -79,6 +79,7 @@ export const S = {
   sourceFilter: { en: 'Gurbani from', pa: 'ਗੁਰਬਾਣੀ ਸਰੋਤ', hi: 'गुरबाणी स्रोत' },
   credit: { en: 'Gurbani text from BaniDB.', pa: 'ਗੁਰਬਾਣੀ ਪਾਠ BaniDB ਤੋਂ।', hi: 'गुरबाणी पाठ BaniDB से।' },
   off: { en: 'Search is not switched on in this version of the app.', pa: 'ਇਸ ਐਪ ਵਿੱਚ ਖੋਜ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'इस ऐप में खोज अभी चालू नहीं है।' },
+  unsure: { en: 'Date to be confirmed', pa: 'ਤਾਰੀਖ਼ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ', hi: 'तारीख़ की पुष्टि बाकी' },
   ang: { en: 'Ang', pa: 'ਅੰਗ', hi: 'अंग' },
   noOpen: {
     en: 'This line opens in Kirtan Pothi, which is not switched on yet.',
@@ -89,8 +90,8 @@ export const S = {
 
 export const t = (l: L, lang: Lang) => l[lang] || l.en;
 
-export type Kind = 'go' | 'bani' | 'line' | 'track' | 'name' | 'sakhi' | 'guru' | 'event' | 'vyakhya' | 'radio';
-export const KINDS: Kind[] = ['go', 'bani', 'line', 'track', 'name', 'sakhi', 'guru', 'event', 'vyakhya', 'radio'];
+export type Kind = 'go' | 'bani' | 'line' | 'track' | 'name' | 'sakhi' | 'guru' | 'person' | 'event' | 'vyakhya' | 'radio';
+export const KINDS: Kind[] = ['go', 'bani', 'line', 'track', 'name', 'sakhi', 'guru', 'person', 'event', 'vyakhya', 'radio'];
 export const GROUP: Record<Kind, L> = {
   go: { en: 'App pages', pa: 'ਐਪ ਦੇ ਪੰਨੇ', hi: 'ऐप के पन्ने' }, // not "Screens" (review 14 Dec): plain words
   bani: { en: 'Banis', pa: 'ਬਾਣੀਆਂ', hi: 'बाणियाँ' },
@@ -99,6 +100,7 @@ export const GROUP: Record<Kind, L> = {
   name: { en: 'Baby names', pa: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', hi: 'बच्चों के नाम' },
   sakhi: { en: 'Sakhis', pa: 'ਸਾਖੀਆਂ', hi: 'साखियाँ' },
   guru: { en: 'Gurus', pa: 'ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'गुरु साहिबान' },
+  person: { en: 'Sikh personalities', pa: 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ', hi: 'सिख व्यक्तित्व' },
   event: { en: 'Calendar', pa: 'ਕੈਲੰਡਰ', hi: 'कैलेंडर' },
   vyakhya: { en: 'Vyakhya', pa: 'ਵਿਆਖਿਆ', hi: 'व्याख्या' },
   radio: { en: 'Radio', pa: 'ਰੇਡੀਓ', hi: 'रेडियो' },
@@ -146,6 +148,7 @@ export type Item = {
   hindi?: string;
   detail?: string;
   source?: SourceId | 'mixed';
+  unsure?: boolean; // a calendar day that is not confirmed yet
   target: Target | null; // null: shown, but there is nothing to open
   names: string[]; // what is searched, best first
   extra?: string[]; // searched too, but a match counts for less (artist, meaning, a sakhi's summary)
@@ -153,7 +156,7 @@ export type Item = {
 type Prepared = Item & { keys: Key[]; extraKeys: Key[] };
 export type Hit = { item: Item; score: number };
 
-const KIND_WEIGHT: Record<Kind, number> = { go: 1.04, bani: 1.02, line: 0.96, track: 0.97, name: 0.95, sakhi: 0.97, guru: 0.98, event: 0.96, vyakhya: 0.95, radio: 0.94 };
+const KIND_WEIGHT: Record<Kind, number> = { go: 1.04, bani: 1.02, line: 0.96, track: 0.97, name: 0.95, sakhi: 0.97, guru: 0.98, person: 0.97, event: 0.96, vyakhya: 0.95, radio: 0.94 };
 
 export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) : lang === 'pa' && it.gurmukhi ? it.gurmukhi : lang === 'hi' && it.hindi ? it.hindi : it.title);
 
@@ -185,19 +188,50 @@ export const DESTINATIONS: Dest[] = [
   { id: 'amritvela', href: '/amritvela', flag: 'amritvela', label: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' }, words: ['amritvela', 'amrit vela', 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ', 'अमृत वेला', 'अमृतवेला'] },
   { id: 'names', href: '/names', flag: 'names', label: { en: 'Baby names', pa: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', hi: 'बच्चों के नाम' }, words: ['names', 'naam karan', 'naamkaran', 'sikh names', 'punjabi names', 'ਨਾਮ', 'ਨਾਮਕਰਨ', 'नाम', 'नामकरण'] },
   { id: 'learn', href: '/learn', flag: 'games', alsoFlag: 'gurmukhi', label: { en: 'Learn Gurmukhi / Punjabi', pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ', hi: 'गुरमुखी / पंजाबी सीखें' }, words: ['learn', 'games', 'game', 'learn punjabi', 'learn gurmukhi', 'punjabi games', 'bubble games', 'sikho', 'gurmukhi', 'punjabi', 'painti', 'alphabet', 'letters', 'akhar', 'ਖੇਡਾਂ', 'ਸਿੱਖੋ', 'ਪੈਂਤੀ', 'ਗੁਰਮੁਖੀ', 'ਅੱਖਰ', 'खेल', 'सीखें', 'गुरमुखी', 'पैंती'] },
-  { id: 'harmonium', href: '/harmonium', flag: 'harmonium', label: { en: 'Harmonium', pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' }, words: ['learn harmonium', 'baaja', 'vaja', 'peti', 'keyboard', 'ਵਾਜਾ', 'ਬਾਜਾ', 'बाजा', 'पेटी'] },
-  { id: 'library', href: '/library', flag: 'library', server: true, label: { en: 'Library', pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' }, words: ['kirtan', 'katha', 'dhadi', 'audio', 'sikhlive', 'ਕੀਰਤਨ', 'ਕਥਾ', 'ਢਾਡੀ', 'कीर्तन', 'कथा'] },
+  { id: 'harmonium', href: '/harmonium', flag: 'harmonium', label: { en: 'Harmonium', pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' }, words: ['learn harmonium', 'baaja', 'vaja', 'peti', 'harmonium keys', 'harmonium notes', 'sargam', 'ਵਾਜਾ', 'ਬਾਜਾ', 'बाजा', 'पेटी'] },
+  { id: 'library', href: '/library', flag: 'library', server: true, label: { en: 'Library', pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' }, words: ['audio', 'albums', 'recordings', 'sikhlive', 'downloads', 'ਰਿਕਾਰਡਿੰਗ', 'रिकॉर्डिंग'] },
   { id: 'pothi', href: '/pothi', flag: 'pothi', label: { en: 'Kirtan Pothi', pa: 'ਕੀਰਤਨ ਪੋਥੀ', hi: 'कीर्तन पोथी' }, words: ['pothi', 'find a shabad', 'shabad', 'my gutka', 'ਪੋਥੀ', 'ਸ਼ਬਦ', 'पोथी', 'शबद'] },
-  { id: 'vyakhya', href: '/vyakhya', flag: 'vyakhya', label: { en: 'Vyakhya', pa: 'ਵਿਆਖਿਆ', hi: 'व्याख्या' }, words: ['viakhia', 'vyakhia', 'katha of bani', 'arth', 'meanings', 'ਕਥਾ', 'ਅਰਥ', 'कथा', 'अर्थ'] },
+  { id: 'vyakhya', href: '/vyakhya', flag: 'vyakhya', label: { en: 'Vyakhya', pa: 'ਵਿਆਖਿਆ', hi: 'व्याख्या' }, words: ['viakhia', 'vyakhia', 'katha of bani', 'explanation', 'arth', 'meanings', 'ਅਰਥ', 'अर्थ'] },
   { id: 'affirmations', href: '/affirmations', flag: 'affirmations', label: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' }, words: ['affirmation', 'affirmations', 'subliminal', 'positive words', 'chardi kala', 'ਚੜ੍ਹਦੀ ਕਲਾ', 'चढ़दी कला'] },
   { id: 'gurdwaras', href: '/gurdwaras', flag: 'gurdwaras', label: { en: 'Gurdwaras near me', pa: 'ਨੇੜੇ ਗੁਰਦੁਆਰੇ', hi: 'पास के गुरुद्वारे' }, words: ['gurdwaras', 'gurdwara', 'gurudwara', 'find gurdwara', 'ਗੁਰਦੁਆਰਾ', 'ਗੁਰਦੁਆਰੇ', 'गुरुद्वारा', 'गुरुद्वारे'] },
   { id: 'familytree', href: '/familytree', flag: 'familytree', label: { en: 'Family tree', pa: 'ਪਰਿਵਾਰ ਦਾ ਰੁੱਖ', hi: 'वंश वृक्ष' }, words: ['family', 'vansh', 'ancestors', 'parivar', 'ਪਰਿਵਾਰ', 'ਵੰਸ਼', 'परिवार', 'वंश'] },
   { id: 'feedback', href: '/feedback', params: { from: 'search' }, flag: 'feedback', server: true, label: { en: 'Send feedback', pa: 'ਸੁਝਾਅ ਭੇਜੋ', hi: 'सुझाव भेजें' }, words: ['feedback', 'report a mistake', 'suggestion', 'mistake', 'ਸੁਝਾਅ', 'ਗਲਤੀ', 'सुझाव', 'गलती'] },
-  { id: 'settings', href: '/settings', flag: null, label: { en: 'Settings', pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' }, words: ['options', 'preferences', 'dark mode', 'text size', 'reminders', 'ਸੈਟਿੰਗ', 'सेटिंग'] },
+  { id: 'settings', href: '/settings', flag: null, label: { en: 'Settings', pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' }, words: ['options', 'preferences', 'ਸੈਟਿੰਗ', 'सेटिंग'] },
   { id: 'listen', href: '/listen', flag: 'listen', label: { en: 'Listen', pa: 'ਸੁਣੋ', hi: 'सुनें' }, words: ['kirtan player', 'player', 'ਸੁਣੋ', 'सुनें'] },
   { id: 'saved', href: '/favorites', flag: null, label: { en: 'Saved', pa: 'ਸੰਭਾਲੇ ਹੋਏ', hi: 'सहेजे गए' }, words: ['favourites', 'favorites', 'bookmarks', 'saved banis', 'ਸੰਭਾਲੇ', 'सहेजे'] },
-  { id: 'voice', href: '/voice', flag: 'voice', label: { en: 'Voice Tutor', pa: 'ਆਵਾਜ਼ ਅਧਿਆਪਕ', hi: 'वॉइस ट्यूटर' }, words: ['read aloud', 'voice', 'tutor'] },
-  { id: 'account', href: '/account', flag: 'accounts', server: true, label: { en: 'Save my progress online', pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ', hi: 'मेरी प्रगति ऑनलाइन सहेजें' }, words: ['account', 'sign in', 'login', 'backup'] },
+  { id: 'voice', href: '/voice', flag: 'voice', label: { en: 'Voice Tutor', pa: 'ਆਵਾਜ਼ ਅਧਿਆਪਕ', hi: 'वॉइस ट्यूटर' }, words: ['read aloud', 'voice', 'tutor', 'ਅਧਿਆਪਕ', 'शिक्षक'] },
+  { id: 'account', href: '/account', flag: 'accounts', server: true, label: { en: 'Save my progress online', pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ', hi: 'मेरी प्रगति ऑनलाइन सहेजें' }, words: ['account', 'sign in', 'login', 'backup', 'ਅਕਾਊਂਟ', 'अकाउंट'] },
+  // The rest of More's tiles, and the pages people look for by an everyday word (H35, 24 December 2026). Each label is the
+  // one its own screen or tile shows; test: src/search/pages.test.mjs keeps every tile of More in this list.
+  { id: 'dailyhukamnama', href: '/daily-hukamnama', flag: 'daily_hukamnama', server: true, label: { en: "Today's Hukamnama", pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', hi: 'आज का हुकमनामा' }, words: ['hukamnama audio', 'listen to hukamnama', 'harmandir sahib hukamnama', 'golden temple hukamnama', 'darbar sahib hukamnama', 'ਦਰਬਾਰ ਸਾਹਿਬ ਹੁਕਮਨਾਮਾ', 'दरबार साहिब हुकमनामा'] },
+  { id: 'dailyquote', href: '/daily-quote', flag: 'daily_quote', label: { en: 'Pangti of the day', pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंक्ति' }, words: ['pangti', 'quote', 'daily quote', 'line of the day', 'wallpaper', 'ਪੰਗਤੀ', 'ਵਾਲਪੇਪਰ', 'पंक्ति', 'वॉलपेपर'] },
+  { id: 'statuscards', href: '/status-cards', flag: 'status_cards', label: { en: 'Status cards', pa: 'ਸਟੇਟਸ ਕਾਰਡ', hi: 'स्टेटस कार्ड' }, words: ['status', 'whatsapp status', 'share card', 'cards', 'greeting', 'ਸਟੇਟਸ', 'स्टेटस'] },
+  { id: 'gutkas', href: '/gutkas', flag: 'gutkas_pothi', label: { en: 'Gutkas and Pothi Sahib', pa: 'ਗੁਟਕੇ ਅਤੇ ਪੋਥੀ ਸਾਹਿਬ', hi: 'गुटके और पोथी साहिब' }, words: ['gutkas', 'pothi sahib', 'pothis', 'prayer book', 'ਗੁਟਕੇ', 'ਪੋਥੀਆਂ', 'गुटके', 'पोथियाँ'] },
+  { id: 'kirtanlibrary', href: '/kirtan-library', flag: 'kirtan_library', server: true, label: { en: 'Kirtan library', pa: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', hi: 'कीर्तन लाइब्रेरी' }, words: ['kirtan', 'keertan', 'raag', 'raga', 'ragi', 'ragis', 'shabad kirtan', 'gurbani music', 'ਕੀਰਤਨ', 'ਰਾਗ', 'ਰਾਗੀ', 'कीर्तन', 'राग', 'रागी'] },
+  { id: 'singkirtan', href: '/kirtan-karaoke', flag: 'kirtan_library', server: true, label: { en: 'Sing Kirtan', pa: 'ਕੀਰਤਨ ਗਾਓ', hi: 'कीर्तन गाएँ' }, words: ['karaoke', 'kirtan karaoke', 'sing', 'sing along', 'gaana', 'ਕਰਾਓਕੇ', 'ਗਾਓ', 'कराओके', 'गाएँ'] },
+  { id: 'paath', href: '/paath', flag: 'paath_audio', label: { en: 'Paath audio', pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' }, words: ['paath recording', 'listen to paath', 'bani audio', 'nitnem audio', 'path audio', 'ਪਾਠ ਸੁਣੋ', 'पाठ सुनें'] },
+  { id: 'sikhnetplay', href: '/sikhnet-play', flag: 'sikhnet_links', label: { en: 'SikhNet Play', pa: 'ਸਿੱਖਨੈੱਟ ਪਲੇ', hi: 'सिखनेट प्ले' }, words: ['sikhnet tracks', 'sikhnet music', 'ਸਿੱਖਨੈੱਟ', 'सिखनेट'] },
+  { id: 'katha', href: '/katha', flag: 'katha', label: { en: 'Katha', pa: 'ਕਥਾ', hi: 'कथा' }, words: ['kathavachak', 'kathakar', 'discourse', 'giani', 'ਕਥਾਵਾਚਕ', 'ਗਿਆਨੀ', 'कथावाचक', 'ज्ञानी'] },
+  { id: 'dhadi', href: '/dhadi', flag: 'dhadi', label: { en: 'Dhadi Vaar and SikhSong', pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाढ़ी वार और सिख गीत' }, words: ['dhadi', 'dhadi jatha', 'kavishari', 'sikh songs', 'religious songs', 'ਢਾਡੀ', 'ਕਵੀਸ਼ਰੀ', 'ਧਾਰਮਿਕ ਗੀਤ', 'ढाडी', 'ढाढ़ी', 'धार्मिक गीत'] },
+  { id: 'speeches', href: '/speeches', flag: 'speeches', label: { en: 'Speeches', pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' }, words: ['speech', 'lecture', 'lectures', 'talks', 'ਲੈਕਚਰ', 'लेक्चर'] },
+  { id: 'videos', href: '/videos', flag: 'videos', label: { en: 'Videos', pa: 'ਵੀਡੀਓ', hi: 'वीडियो' }, words: ['video', 'watch', 'youtube', 'live from golden temple', 'live darbar sahib', 'darbar sahib', 'golden temple', 'ਦਰਬਾਰ ਸਾਹਿਬ', 'दरबार साहिब', 'स्वर्ण मंदिर'] },
+  { id: 'ask', href: '/ask', flag: 'ask_ai', server: true, label: { en: 'Ask Sangat Saathi', pa: 'ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ', hi: 'संगत साथी से पूछें' }, words: ['ask', 'question', 'questions', 'help', 'answers', 'ai', 'ਸਵਾਲ', 'ਪੁੱਛੋ', 'सवाल', 'पूछें'] },
+  { id: 'history', href: '/history', flag: 'history', label: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' }, words: ['history', 'itihas', 'bhagats', 'gursikhs', 'sahibzade', 'ਇਤਿਹਾਸ', 'ਭਗਤ', 'इतिहास', 'भगत'] },
+  { id: 'news', href: '/news', flag: 'news', server: true, label: { en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' }, words: ['khabran', 'khabar', 'headlines', 'newspaper', 'akhbar', 'ਖਬਰਾਂ', 'ਅਖ਼ਬਾਰ', 'खबरें', 'ख़बरें', 'अख़बार'] },
+  { id: 'kirat', href: '/kirat', flag: 'kirat', server: true, label: { en: 'Kirat', pa: 'ਕਿਰਤ', hi: 'किरत' }, words: ['jobs', 'job', 'work', 'business', 'businesses', 'services', 'kaam', 'naukri', 'ਕੰਮ', 'ਨੌਕਰੀ', 'ਕਾਰੋਬਾਰ', 'काम', 'नौकरी', 'कारोबार'] },
+  { id: 'seva', href: '/seva', flag: 'points', label: { en: 'Seva and streak', pa: 'ਸੇਵਾ ਅਤੇ ਲਗਾਤਾਰਤਾ', hi: 'सेवा और निरंतरता' }, words: ['seva', 'sewa', 'streak', 'diya', 'points', 'my days', 'ਸੇਵਾ', 'ਦੀਵਾ', 'सेवा', 'दीया'] },
+  { id: 'credits', href: '/credits', flag: 'credits_page', label: { en: 'Credits', pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' }, words: ['sources of the app', 'licences', 'licenses', 'fonts', 'thanks', 'ਧੰਨਵਾਦ', 'धन्यवाद'] },
+  // Pages inside Settings and other sections.
+  { id: 'alarm', href: '/settings', params: { page: 'reminders' }, flag: 'kirtan_alarm', label: { en: 'Gurbani alarm', pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, words: ['alarm', 'alarm clock', 'wake up', 'wake me up', 'ਅਲਾਰਮ', 'अलार्म'] },
+  { id: 'reminders', href: '/settings', params: { page: 'reminders' }, flag: null, label: { en: 'Reminders and alarm', pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ', hi: 'रिमाइंडर और अलार्म' }, words: ['reminders', 'reminder', 'notifications', 'notification', 'ਯਾਦ-ਦਹਾਨੀਆਂ', 'ਸੂਚਨਾਵਾਂ', 'रिमाइंडर', 'सूचनाएँ'] },
+  { id: 'keyboard', href: '/settings', params: { page: 'language' }, flag: 'keyboard', label: { en: 'Language and typing', pa: 'ਭਾਸ਼ਾ ਅਤੇ ਟਾਈਪ ਕਰਨਾ', hi: 'भाषा और टाइप करना' }, words: ['keyboard', 'punjabi keyboard', 'gurmukhi keyboard', 'hindi keyboard', 'typing', 'language', 'app language', 'bhasha', 'ਕੀਬੋਰਡ', 'ਭਾਸ਼ਾ', 'कीबोर्ड', 'भाषा'] },
+  { id: 'display', href: '/settings', params: { page: 'display' }, flag: null, label: { en: 'Text size and appearance', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ', hi: 'अक्षरों का आकार और रूप-रंग' }, words: ['text size', 'font size', 'bigger letters', 'dark mode', 'night mode', 'appearance', 'ਗੂੜ੍ਹਾ ਮੋਡ', 'ਵੱਡੇ ਅੱਖਰ', 'गहरा मोड', 'बड़े अक्षर'] },
+  { id: 'routine', href: '/amritvela-routine', flag: 'amritvela_routine', label: { en: 'Amritvela routine', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ', hi: 'अमृत वेले का नियम' }, words: ['morning routine', 'my morning nitnem', 'ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ', 'सुबह का नितनेम'] },
+  { id: 'sehajpaath', href: '/sehaj-paath', flag: 'sehaj', label: { en: 'Sehaj Paath', pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' }, words: ['sahaj paath', 'sehaj path', 'whole granth audio'] },
+  { id: 'terms', href: '/terms', flag: 'sikh_terms', label: { en: 'Sikh terms', pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' }, words: ['terms', 'glossary', 'dictionary', 'meaning of words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'] },
+  { id: 'personalities', href: '/personalities', flag: 'personalities', label: { en: 'Personalities and martyrs', pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'व्यक्तित्व और शहीद' }, words: ['martyrs', 'shaheed', 'shahid', 'great sikhs', 'personalities', 'ਸ਼ਹੀਦ', 'शहीद'] },
+  { id: 'aboutsikhism', href: '/about-sikhism', flag: 'about_sikhism', label: { en: 'About Sikhism', pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' }, words: ['sikhism', 'sikhi', 'what is sikhism', 'ਸਿੱਖੀ', 'सिखी'] },
+  { id: 'historicgurdwaras', href: '/historic-gurdwaras', flag: 'historic_gurdwaras', label: { en: 'Historical Gurdwaras', pa: 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', hi: 'ऐतिहासिक गुरुद्वारे' }, words: ['historic gurdwaras', 'takht', 'takhts', 'panj takht', 'akal takht', 'ਤਖ਼ਤ', 'तख़्त'] },
 ];
 
 export function destinationItems(on: (flag: string) => boolean, hasServer: boolean): Item[] {
@@ -261,15 +295,51 @@ export const guruItems = (list: unknown): Item[] => rows(list).filter((g) => str
   target: { pathname: '/guru/[id]', params: { id: str(g.id) } }, names: [str(g.name), str(g.name).replace(/^Guru /, '')], extra: [str(g.place), str(g.essence)].filter(Boolean),
 }));
 
-export const nameItems = (list: unknown): Item[] => rows(list).filter((n) => str(n?.id) && str(n?.name)).map((n) => ({
-  id: 'name:' + n.id, kind: 'name' as const, title: str(n.name), gurmukhi: str(n.gurmukhi) || undefined, detail: str(n.meaning),
-  target: { pathname: '/names' }, names: [str(n.name), str(n.gurmukhi)].filter(Boolean), extra: [str(n.meaning)].filter(Boolean),
+// Sikh personalities and martyrs (feat_personalities): the page lists them; the name goes with the link, so it opens at that person.
+export const personItems = (list: unknown): Item[] => rows(list).filter((p) => str(p?.id) && str(p?.name) && str(p?.body)).map((p) => ({
+  id: 'person:' + p.id, kind: 'person' as const, title: str(p.name), gurmukhi: str(p.gurmukhi) || undefined, detail: [str(p.kind), str(p.years)].filter(Boolean).join(' · '),
+  target: { pathname: '/personalities', params: { q: str(p.name) } }, names: [str(p.name), str(p.gurmukhi)].filter(Boolean), extra: [str(p.summary)].filter(Boolean),
 }));
 
-export const eventItems = (list: unknown): Item[] => rows(list).filter((e) => str(e?.id) && str(e?.title)).map((e) => ({
-  id: 'event:' + e.id, kind: 'event' as const, title: str(e.title), gurmukhi: str(e.gurmukhi) || undefined, detail: str(e.date),
-  target: { pathname: '/calendar' }, names: [str(e.title), str(e.gurmukhi)].filter(Boolean), extra: [str(e.category)].filter(Boolean),
+export const nameItems = (list: unknown): Item[] => rows(list).filter((n) => str(n?.id) && str(n?.name)).map((n) => ({
+  id: 'name:' + n.id, kind: 'name' as const, title: str(n.name), gurmukhi: str(n.gurmukhi) || undefined, detail: str(n.meaning),
+  target: { pathname: '/names', params: { q: str(n.name), open: String(n.id) } }, names: [str(n.name), str(n.gurmukhi)].filter(Boolean), extra: [str(n.meaning)].filter(Boolean),
 }));
+
+// Other spellings people type for a day whose own title is written one way (Vaisakhi is ਵੈਸਾਖੀ in the calendar's rows).
+const EVENT_WORDS: [RegExp, string[]][] = [
+  [/^Vaisakhi/, ['Vaisakhi', 'Baisakhi', 'ਵਿਸਾਖੀ', 'ਵੈਸਾਖੀ', 'वैसाखी', 'बैसाखी']],
+  [/^Bandi Chhor/, ['Bandi Chhor', 'Diwali', 'ਦੀਵਾਲੀ', 'दिवाली', 'बंदी छोड़ दिवस']],
+  [/^Hola Mohalla/, ['Hola Mahalla', 'Hola', 'होला मोहल्ला']],
+  [/^Maghi/, ['Maghi', 'Mela Maghi', 'माघी']],
+];
+const two = (n: number) => String(n).padStart(2, '0');
+// The day an event is found at, as YYYY-MM-DD: its own date, or for one that comes every year (MM-DD) the next time it comes.
+export function eventDay(date: string, now: Date): string | null {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  const m = /^(\d{2})-(\d{2})$/.exec(date);
+  if (!m) return null;
+  const today = `${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  for (let y = now.getFullYear() + (date < today ? 1 : 0), i = 0; i < 8; y++, i++) {
+    if (new Date(y, Number(m[1]) - 1, Number(m[2])).getMonth() === Number(m[1]) - 1) return `${y}-${date}`; // 29 February: a leap year
+  }
+  return null;
+}
+// The calendar's days, the next one first. A day that has passed is left out while the same day comes again, so
+// "vaisakhi" shows the coming one. Each opens the calendar at its own day (M55), with a word when it is not confirmed.
+export const eventItems = (list: unknown, now = new Date()): Item[] => {
+  const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const all = rows(list).filter((e) => str(e?.id) && str(e?.title)).map((e) => ({ e, day: eventDay(str(e.date), now) }));
+  const coming = new Set(all.filter((x) => x.day && x.day >= today).map((x) => str(x.e.title)));
+  return all.filter((x) => !x.day || x.day >= today || !coming.has(str(x.e.title)))
+    .sort((a, b) => Number((a.day ?? '') < today) - Number((b.day ?? '') < today) || (a.day ?? '').localeCompare(b.day ?? ''))
+    .map(({ e, day }): Item => ({
+      id: 'event:' + e.id, kind: 'event', title: str(e.title), gurmukhi: str(e.gurmukhi) || undefined, detail: day ?? str(e.date),
+      ...(e.needsReview === true || e.checked === false || str(e.review) === 'needs review' || str(e.checked) === 'no' ? { unsure: true } : {}),
+      target: day ? { pathname: '/calendar', params: { date: day } } : { pathname: '/calendar' },
+      names: [str(e.title), str(e.gurmukhi), ...(EVENT_WORDS.find(([re]) => re.test(str(e.title)))?.[1] ?? [])].filter(Boolean), extra: [str(e.category)].filter(Boolean),
+    }));
+};
 
 // Vyakhya: its topics (Nitnem banis and Ang ranges) and the speakers of its items.
 export function vyakhyaItems(topics: { key: string; title: string; detail: string }[], items: { id: string; title: string; speaker: string; source: string; baniId: number | null; angFrom: number | null; angTo: number | null }[]): Item[] {
@@ -318,7 +388,7 @@ export function searchIndex(idx: Index, query: string, o: { source?: SourceFilte
   }
   return out.sort(byScore).slice(0, o.limit ?? 400);
 }
-const byScore = (a: Hit, b: Hit) => b.score - a.score || a.item.title.length - b.item.title.length || a.item.title.localeCompare(b.item.title);
+const byScore = (a: Hit, b: Hit) => b.score - a.score || (a.item.kind === 'event' && b.item.kind === 'event' ? (a.item.detail ?? '').localeCompare(b.item.detail ?? '') : 0) || a.item.title.length - b.item.title.length || a.item.title.localeCompare(b.item.title);
 
 // Ranks items found elsewhere (BaniDB lines, Library tracks from the server) with the same scorer. Hits the server
 // found by something we do not index keep a low score, so they stay in the list.
@@ -391,13 +461,32 @@ export function dedupe(hits: Hit[]): Hit[] {
 // A list shown under the jump row does not repeat it.
 export const belowJump = (hits: Hit[], jump: Hit | null): Hit[] => (jump ? hits.filter((h) => h.item.id !== jump.item.id) : hits);
 
-// The groups to show: Gurbani first (banis, then Gurbani lines), the rest by their best hit; baby names never above
-// Gurbani. With a jump, its group comes first of all and the jump is its first row. Each thing is shown once.
+// Where a group stands (H35, 24 December 2026: "vaisakhi" must show the day and "nanak" the Guru before any verse).
+//   0  a page, a person, a day or a bani that the text names in whole words, best match first
+//   1  a sakhi named in whole words
+//   2  a page, a person, a day or a bani that the text only begins or nearly spells ("nanak" in Nanakshahi)
+//   3  other banis, 4 Gurbani lines, 5 everything else (recordings, baby names, radio, weak matches)
+const LEADING: Kind[] = ['go', 'guru', 'person', 'event', 'bani'];
+export const NEAR_SCORE = 0.7;
+export function groupRank(q: Key, kind: Kind, hits: Hit[]): number {
+  if (kind === 'line') return 4;
+  const top = hits.filter((h) => h.item.kind === kind).sort(byScore)[0];
+  const lead = LEADING.includes(kind);
+  if (top && (lead || kind === 'sakhi')) {
+    if (top.score >= NEAR_SCORE && clearly(q, top.item)) return lead ? 0 : 1;
+    if (top.score >= NEAR_SCORE) return 2;
+  }
+  return kind === 'bani' ? 3 : 5;
+}
+
+// The groups to show, in the order of groupRank; baby names never above Gurbani. With a jump, its group comes first of all and the jump is its first row. Each thing is shown once.
 export function arrange(hits: Hit[], query: string): { jump: Hit | null; groups: Group[] } {
   const all = dedupe(hits);
   const jump = jumpOf(all, query);
-  let groups = groupHits(withoutStrayNames(all, query, gurbaniFound(all, jump)));
-  groups = [...groups.filter((x) => x.kind === 'bani'), ...groups.filter((x) => x.kind === 'line'), ...groups.filter((x) => x.kind !== 'bani' && x.kind !== 'line')];
+  const groups0 = groupHits(withoutStrayNames(all, query, gurbaniFound(all, jump)));
+  const q = keyOf(query);
+  const rank = new Map(groups0.map((g) => [g.kind, groupRank(q, g.kind, g.hits)]));
+  let groups = [...groups0].sort((a, b) => rank.get(a.kind)! - rank.get(b.kind)!); // sort is stable: the best hit first inside a rank
   if (jump) {
     const g = groups.find((x) => x.kind === jump.item.kind)!;
     g.hits = [jump, ...g.hits.filter((h) => h !== jump)];
