@@ -44,7 +44,13 @@ export function reachWords(want: Lang, say: { show: () => void; without: () => v
   return { ask: () => { if (live) ask(); }, stop: () => { live = false; clearTimeout(wait); clearTimeout(again); } };
 }
 
-const all = (lang: Lang, enabled = true): typeof All | undefined => (lang === 'en' || !enabled ? undefined : file.now());
+let nudged = false; // a word was asked for in a language that nobody read in (a page's own chip): once, so the next drawing has it
+const all = (lang: Lang, enabled = true): typeof All | undefined => {
+  if (lang === 'en' || !enabled) return undefined;
+  const words = file.now();
+  if (!words && !nudged) { nudged = true; file.get().catch(() => {}); }
+  return words;
+};
 const fill = (en: string, values?: Values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
 
 export const chromeText = (lang: Lang, en: string, values?: Values, enabled = true): string => all(lang, enabled)?.chromeText(lang, en, values) ?? fill(en, values);
