@@ -8,7 +8,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme, radius } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import {
-  LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor,
+  LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor, looksLikeGurbani,
   moveItem, newId, originalText, readyId, removeItem, renameList, resetReady, restoreItem, setListLang, toggleItem,
   type Line, type Source, type State,
 } from '@/affirmations/logic';
@@ -191,6 +191,7 @@ export default function AffirmationList() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, paddingRight: 6 }}>
                   <Text style={[type.body, { color: t.ink, opacity: l.off ? 0.5 : 1, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
+                  {looksLikeGurbani(l.text) ? <Text style={[type.small, { color: t.ink }]}>{S.noGurbani}</Text> : null}
                   {list?.base && was(l.id) != null && was(l.id) !== l.text ? <Text style={[type.small, { color: t.sub }]}>{L(EDIT.changedTag)}</Text> : null}
                   {edit && seen[l.id] ? <Text style={[type.small, { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
                   {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}

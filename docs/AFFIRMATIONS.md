@@ -30,7 +30,7 @@ All volumes are capped at 80% of the phone's own volume (`SAFE_MAX`). Nothing in
 
 At first use the app shows a short note, which must be accepted before anything plays: this is for encouragement, not a replacement for professional help, and not to be used while driving. The words and screens make no medical, therapeutic or guaranteed claims (checked by the tests).
 
-**Gurbani is never used as looping affirmation text.** The built-in lines are everyday encouragement. Lines written by the person that contain Gurbani verse marks (॥), ੴ or the Gurmantar are refused with a gentle note (Simran is the place for Naam), and are dropped from saved lists.
+**Gurbani is never used as looping affirmation text.** The built-in lines are everyday encouragement. Lines written by the person that contain Gurbani verse marks (॥), ੴ or the Gurmantar are refused with a gentle note (Simran is the place for Naam), and are dropped from saved lists. A line without those marks is also refused when its words read like Gurbani, in Gurmukhi, Devanagari or English letters (`src/affirmations/gurbani.ts`; tested with the Gurbani lines saved in this project). It is a guard, not a judge: a few lines may pass it. A line saved before this rule stays in its list with the note under it, and is not shown or spoken.
 
 ## For a reviewer
 
