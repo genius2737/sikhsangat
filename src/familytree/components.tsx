@@ -3,7 +3,7 @@ import { Image, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { asciiDigits } from '@/keyboard/logic';
-import { edge, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { edge, fonts, GURMUKHI_LINE, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
@@ -38,9 +38,9 @@ export function Block({ children, style }: { children: React.ReactNode; style?: 
 // Plain text, sized by the Large text setting.
 export function T({ children, size = 15, bold, muted, style, lines, selectable }: { children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; style?: object; lines?: number; selectable?: boolean }) {
   const look = useLook();
-  const base = typo(bold ? 'bodyStrong' : 'body', children);
+  const base = typo(bold ? 'bodyStrong' : 'body', children, look.fs(size), Math.round(look.fs(size) * 1.4));
   return (
-    <Text numberOfLines={lines} selectable={selectable} style={[base, { fontSize: look.fs(size), lineHeight: Math.round(look.fs(size) * (base.fontFamily?.includes('Gurmukhi') ? 1.6 : 1.4)), color: muted ? look.sub : look.ink }, style]}>
+    <Text numberOfLines={lines} selectable={selectable} style={[base, { color: muted ? look.sub : look.ink }, style]}>
       {children}
     </Text>
   );
@@ -188,7 +188,7 @@ export function Notice({ text, bad }: { text: string; bad?: boolean }) {
   if (!text) return null;
   return (
     <View accessibilityLiveRegion="polite" style={{ borderRadius: radius.chip, padding: 12, marginBottom: 12, backgroundColor: bad ? t.sand : t.mint, borderWidth: bad ? look.border : look.highContrast ? 2 : 0, borderColor: bad ? t.danger : t.ink }}>
-      <Text style={[type.body, { color: bad ? t.danger : t.ink, fontSize: look.fs(15), lineHeight: look.fs(21) }]}>{text}</Text>
+      <Text style={[typo('body', text, look.fs(15), look.fs(21)), { color: bad ? t.danger : t.ink }]}>{text}</Text>
     </View>
   );
 }
@@ -254,10 +254,10 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
       >
         {spouse ? <Icon name="heart" size={12 * z} color={t.icon} style={{ position: 'absolute', left: 6 * z, top: 6 * z }} /> : null}
         <Avatar p={p} size={40 * z} />
-        <Text numberOfLines={2} style={[typo('bodyStrong', name), { color: t.ink, fontSize: 14 * z, lineHeight: (/[਀-੿]/.test(name) ? 22 : 18) * z, textAlign: 'center', marginTop: 4 * z }]}>{name}</Text>
-        {p.gurmukhi && p.name ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 13 * z, lineHeight: 21 * z }}>{p.gurmukhi}</Text> : null}
+        <Text numberOfLines={2} style={[typo('bodyStrong', name, 14 * z, 18 * z), { color: t.ink, textAlign: 'center', marginTop: 4 * z }]}>{name}</Text>
+        {p.gurmukhi && p.name ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 13 * z, lineHeight: GURMUKHI_LINE(13 * z) }}>{p.gurmukhi}</Text> : null}
         {years ? <Text numberOfLines={1} style={[typo('small', years, 12 * z, 16 * z), { color: look.sub }]}>{years}</Text> : null}
-        {r.pa ? <Text numberOfLines={1} style={{ fontFamily: r.script === 'hi' ? fonts.devanagari : fonts.gurmukhiBold, color: t.ink, fontSize: 13 * z, lineHeight: 21 * z, marginTop: 2 * z }}>{r.pa}</Text> : null}
+        {r.pa ? <Text numberOfLines={1} style={{ fontFamily: r.script === 'hi' ? fonts.devanagari : fonts.gurmukhiBold, color: t.ink, fontSize: 13 * z, lineHeight: GURMUKHI_LINE(13 * z), marginTop: 2 * z }}>{r.pa}</Text> : null}
         {r.roman || r.english ? <Text numberOfLines={2} style={[typo('small', r.roman || r.english, 13 * z, 17 * z), { color: look.sub, textAlign: 'center' }]}>{r.roman || r.english}</Text> : null}
       </Pressable>
       {hasChildren ? (

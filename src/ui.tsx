@@ -73,7 +73,7 @@ export function typo(variant: TypeVariant, text?: unknown, size?: number, latinL
     const family = variant === 'bodyStrong' ? fonts.gurmukhiBold : fonts.gurmukhi;
     return { ...base, fontFamily: family, fontSize, lineHeight: GURMUKHI_LINE(fontSize) };
   }
-  if (typeof text === 'string' && DEVANAGARI.test(text)) {
+  if (typeof text === 'string' ? DEVANAGARI.test(text) : Array.isArray(text) && text.some((x) => typeof x === 'string' && DEVANAGARI.test(x))) {
     return { ...base, fontFamily: heading ? fonts.devanagariSerif : fonts.devanagari, fontSize, lineHeight: Math.round(fontSize * 1.7) };
   }
   if (size == null) return base;
@@ -409,7 +409,7 @@ export function ListItem({ icon, label, detail, href, onPress, right, a11y }: { 
     <>
       {icon ? <View style={styles.itemIcon}><Icon name={icon} size={22} color={t.icon} /></View> : null}
       <View style={{ flex: 1 }}>
-        <Text style={[typo('label', label), { color: t.ink, fontSize: 16 }]}>{label}</Text>
+        <Text style={[typo('label', label, 16), { color: t.ink }]}>{label}</Text>
         {detail ? <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text> : null}
       </View>
       {right ?? (press ? <Icon name="chevron-forward" size={18} color={t.sub} /> : null)}

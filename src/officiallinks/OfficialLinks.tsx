@@ -108,7 +108,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
-          <Text style={[typo('label', r.title), { color: th.ink, fontSize: 16 }]}>{r.title}</Text>
+          <Text style={[typo('label', r.title, 16), { color: th.ink }]}>{r.title}</Text>
           {/* What a tap does, in words, after the details (the same words as the Listen tab and Radio). */}
           <Text style={[typo('small', words), { color: th.sub }]}>{[detail, words].filter(Boolean).join(' · ')}</Text>
         </View>

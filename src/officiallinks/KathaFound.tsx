@@ -49,7 +49,7 @@ export function KathaFound({ found }: { found: ReturnType<typeof useKathaFound> 
               <Pressable key={it.id} onPress={() => play(it, i)} accessibilityRole="button" accessibilityLabel={`${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}`}
                 style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typo('label', it.title), { color: th.ink, fontSize: 16 }]}>{it.title}</Text>
+                  <Text style={[typo('label', it.title, 16), { color: th.ink }]}>{it.title}</Text>
                   <Text style={[typo('small', creditLine(it)), { color: th.sub }]}>{creditLine(it)}</Text>
                 </View>
                 <PlayMark playing={playing} current={mine} />

@@ -49,7 +49,7 @@ export default function InPageSheet() {
     <View testID="inpage-sheet" style={{ height: Math.min(520, Math.round(height * 0.6)), borderTopWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 4 }}>
         <View style={{ flex: 1, paddingVertical: 6 }}>
-          <Text accessibilityRole="header" numberOfLines={2} style={[typo('label', now.title), { color: t.ink, fontSize: 16 }]}>{now.title}</Text>
+          <Text accessibilityRole="header" numberOfLines={2} style={[typo('label', now.title, 16), { color: t.ink }]}>{now.title}</Text>
           <Text numberOfLines={2} style={[typo('small', notAffiliated(e.provider, lang)), { color: t.sub }]}>{[now.source && now.source !== e.provider ? `${e.provider} · ${now.source}` : e.provider, notAffiliated(e.provider, lang)].join('. ')}</Text>
         </View>
         <Pressable onPress={closeInPage} accessibilityRole="button" accessibilityLabel={closeLabel(lang)}

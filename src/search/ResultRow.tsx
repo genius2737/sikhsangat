@@ -23,7 +23,7 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
   const body = (
     <>
       <View style={{ flex: 1 }}>
-        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={lines(2)}>{joinClosingMarks(title)}</Text>
+        <Text style={[typo('label', title, 16), { color: th.ink }]} numberOfLines={lines(2)}>{joinClosingMarks(title)}</Text>
         {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
         {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={lines(2)}>{detail}</Text> : null}
