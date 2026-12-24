@@ -55,6 +55,15 @@ test('guest path: after Continue as guest (shownThisRun) Welcome never shows aga
   assert.equal(L.showWelcome({ ...g, shownThisRun: false, flagOn: false }), false);
 });
 
+test('M49: the tour starts in the phone\'s own language', () => {
+  const cases = { pa: [['pa'], ['pa-IN', 'en-IN'], ['pa_IN'], ['pa-Guru-IN'], ['pa_IN_#Guru'], ['gu-IN', 'pa-IN']], hi: [['hi-IN', 'en'], ['hi_IN'], ['mr', 'hi']], en: [[], ['en-GB', 'pa'], ['fr'], ['pa-Arab-PK'], ['pa_PK_#Arab'], ['pap'], ['']] };
+  for (const [lang, lists] of Object.entries(cases)) for (const l of lists) assert.equal(L.phoneLang(l), lang, JSON.stringify(l));
+  const store = read('./store.tsx');
+  assert.match(store, /kept \?\? \(ready && flagOn \? \{ \.\.\.DEFAULT_SAVED, lang: phoneLang\(phoneLanguages\(\)\) \} : DEFAULT_SAVED\)/, 'only while there is a tour, and never over a saved choice');
+  assert.match(read('./phoneLang.ts'), /Settings\.get\('AppleLanguages'\)/);
+  assert.match(read('./phoneLang.web.ts'), /navigator\.languages/);
+});
+
 test('H2: a new person who opens a shared page keeps it; the tour and Welcome wait for Home', () => {
   const g = { flagOn: true, ready: true, saved: L.DEFAULT_SAVED };
   for (const path of ['/bani/2', '/nitnem', '/hukamnama', '/sggs', '/daily-quote', '/settings']) assert.equal(L.showOnboarding({ ...g, path }), false, path);

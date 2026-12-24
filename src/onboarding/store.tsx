@@ -8,9 +8,10 @@ import { API_URL, useContent } from '@/content';
 import { useAccount } from '@/accounts/sync';
 import { Button, column, P, radius, shadow, type, useTheme } from '@/ui';
 import { ArchCrown } from '@/art';
-import { cleanEdits, cleanSaved, DEFAULT_SAVED, fill, mergeTexts, needsExplainer, showOnboarding, showWelcome, withPermission, type Lang, type Permission, type Saved } from './logic';
+import { cleanEdits, cleanSaved, DEFAULT_SAVED, fill, mergeTexts, needsExplainer, phoneLang, showOnboarding, showWelcome, withPermission, type Lang, type Permission, type Saved } from './logic';
 import { BUILT_IN, TEXT_KEYS } from './texts';
 import { setExplainHost } from './explain';
+import { phoneLanguages } from './phoneLang';
 
 const KEY = 'sangat-saathi:onboarding:v1';
 const TEXTS_KEY = 'sangat-saathi:onboarding-texts:v1';
@@ -26,15 +27,18 @@ type Ctx = {
 };
 const C = createContext<Ctx>({ ready: false, flagOn: false, saved: DEFAULT_SAVED, t: (k) => k, setLang: () => {}, finish: () => {}, restart: () => {}, welcomeDone: () => {}, explain: async () => true });
 export const useOnboarding = () => useContext(C);
-// The one interface language of every screen: chosen in the welcome tour or Settings (English until chosen). The
+// The one interface language of every screen: chosen in the welcome tour or Settings. Until then the phone's own language
+// where there is a tour to change it in (M49), else English. The
 // meanings shown under Gurbani are their own settings.
 export const useAppLang = () => useContext(C).saved.lang;
 
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const { on, content } = useContent();
   const flagOn = content.config.feat_onboarding === 'on' && on('onboarding');
-  const [saved, setSaved] = useState<Saved>(DEFAULT_SAVED);
+  const [kept, setKept] = useState<Saved | null>(null); // what this phone has saved; null: nothing yet
   const [ready, setReady] = useState(false);
+  // M49: a new person starts in the phone's own language, on the tour's first step and on a shared page before it.
+  const saved = useMemo<Saved>(() => kept ?? (ready && flagOn ? { ...DEFAULT_SAVED, lang: phoneLang(phoneLanguages()) } : DEFAULT_SAVED), [kept, ready, flagOn]);
   const [edits, setEdits] = useState<ReturnType<typeof cleanEdits>>({});
   const [asked, setAsked] = useState(false); // Settings, Repeat the welcome tour
   const [welcome, setWelcome] = useState<{ pending: boolean; shown: boolean }>({ pending: false, shown: false });
@@ -44,9 +48,9 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   savedRef.current = saved;
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY).then((raw) => { if (raw) setSaved(cleanSaved(JSON.parse(raw))); }).catch(() => {}).finally(() => setReady(true));
+    AsyncStorage.getItem(KEY).then((raw) => { if (raw) setKept(cleanSaved(JSON.parse(raw))); }).catch(() => {}).finally(() => setReady(true));
   }, []);
-  const save = useCallback((next: Saved) => { setSaved(next); AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {}); }, []);
+  const save = useCallback((next: Saved) => { setKept(next); savedRef.current = next; AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {}); }, []);
 
   // The dashboard's edited words: cached, refreshed once per start while the switch is on, the built-in words when offline.
   useEffect(() => {

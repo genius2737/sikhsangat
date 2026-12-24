@@ -23,6 +23,17 @@ export function cleanSaved(raw: unknown): Saved {
   };
 }
 
+// The app language a phone's own languages ask for, first choice first ('pa-Guru-IN', 'pa_IN', 'hi', 'en-GB'): the first one
+// the app has, else English. Punjabi written in Shahmukhi (Pakistan, the Arabic script) is not answered with Gurmukhi.
+export function phoneLang(tags: readonly string[]): Lang {
+  for (const tag of tags) {
+    const [base, ...rest] = tag.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    if (base === 'pa' && rest.some((r) => r === 'arab' || r === 'pk')) continue;
+    if (LANGS.includes(base as Lang)) return base as Lang;
+  }
+  return 'en';
+}
+
 export const stepIndex = (step: Step) => STEPS.indexOf(step);
 export const nextStep = (step: Step): Step | null => STEPS[stepIndex(step) + 1] ?? null; // null: the last step, so finish
 export const prevStep = (step: Step): Step | null => STEPS[stepIndex(step) - 1] ?? null; // null: the first step, so leave

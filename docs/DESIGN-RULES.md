@@ -71,8 +71,8 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 
 ## Language (job 74)
 
-- **One interface language per screen.** The app language (welcome tour, or Settings, App language; English until
-  chosen) drives every label: `useAppLang()` in `src/onboarding/store.tsx`. A screen with its own language chips (Seva,
+- **One interface language per screen.** The app language (welcome tour, or Settings, App language; until
+  chosen, the phone's own language where there is a tour to change it in, else English) drives every label: `useAppLang()` in `src/onboarding/store.tsx`. A screen with its own language chips (Seva,
   Paath audio, Granths, Daily Hukamnama, search, kirtan library) starts in the app language and keeps a tapped chip for
   that screen only; Home and the readers always follow the app language.
 - Which meanings are shown under Gurbani is a separate setting. With two or more on, each meaning carries a small label with its
