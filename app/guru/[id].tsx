@@ -140,7 +140,7 @@ function Guru() {
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Related sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Related sakhis')}</Text>
           {related.map((s) => (
-            <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
+            <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
               {s.summary ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
             </EntryRow>

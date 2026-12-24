@@ -75,8 +75,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
   // A list with no rows left but a section with its own top (History's Gurus timeline on the website) still shows it.
   const ownTop = active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null;
-  if (!rows.length && ownTop) return <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}{ownTop}{onPhone ? <P muted>{onPhone}</P> : null}</View>;
-  if (!rows.length) return gatkaEmpty ? <StateNote body={ct(TEXT.reviewEmpty)} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}<P muted>{onPhone}</P></View> : null;
+  if (!rows.length && ownTop) return <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={ct(heading)} /> : null}{ownTop}{onPhone ? <P muted>{onPhone}</P> : null}</View>;
+  if (!rows.length) return gatkaEmpty ? <StateNote body={ct(TEXT.reviewEmpty)} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={ct(heading)} /> : null}<P muted>{onPhone}</P></View> : null;
 
   const reading = list === 'history_links';
   const tap = async (r: LinkRow) => {
@@ -114,8 +114,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
 
   return (
     <View style={{ marginTop: 16 }}>
-      {heading ? <SectionTitle title={heading} /> : null}
-      {intro ? <P muted>{intro}</P> : null}
+      {heading ? <SectionTitle title={ct(heading)} /> : null}
+      {intro ? <P muted>{ct(intro)}</P> : null}
       {sections.length > 1 && !q.trim() ? (
         <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(x, counts[x] || 0), a11y: `${x} section, ${counts[x] || 0}` }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}

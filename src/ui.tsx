@@ -433,7 +433,9 @@ export function ProgressBar({ value, color, track }: { value: number; color?: st
 }
 
 // "3 min read" at about 200 words a minute, never less than one.
-export const readingTime = (text = '') => `${Math.max(1, Math.round(text.trim().split(/\s+/).length / 200))} min read`;
+export const readingMinutes = (text = '') => Math.max(1, Math.round(text.trim().split(/\s+/).length / 200));
+// `tr` is ct of useChrome(), so the words follow the app language.
+export const readingTime = (text = '', tr: (en: string, v?: Record<string, string | number>) => string = (en, v) => en.replace('{n}', String(v?.n))) => tr('{n} min read', { n: readingMinutes(text) });
 
 // ---------- switches (audit M10) ----------
 // The look of a switch, drawn with plain views so it is never a second, unnamed control inside a row.

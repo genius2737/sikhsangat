@@ -5,6 +5,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Card, MIN_TOUCH, fonts, latinText, radius, raised, space, type, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import type { Guru } from './logic';
 import { LifeBar, TimelineStrip } from './Timeline';
@@ -25,14 +26,15 @@ export function GuruNumber({ n, size = 44, strong }: { n: number; size?: number;
 // The timeline in its own card, with a key for the small bars on the list (lifetime, and the years as Guru).
 export function TimelineCard({ gurus, active, legend }: { gurus: Guru[]; active?: string; legend?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <Card style={{ marginBottom: space.lg }}>
-      <Text style={[type.overline, { color: t.sub, marginBottom: space.sm }]}>Timeline</Text>
+      <Text style={[typo('overline', ct('Timeline')), { color: t.sub, marginBottom: space.sm }]}>{ct('Timeline')}</Text>
       <TimelineStrip gurus={gurus} active={active} />
       {legend && showsLifeBars(gurus) ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, marginTop: space.md }}>
-          <Key color={t.ink} faint label="Lifetime" />
-          <Key color={t.accent} label="Years as Guru" />
+          <Key color={t.ink} faint label={ct('Lifetime')} />
+          <Key color={t.accent} label={ct('Years as Guru')} />
         </View>
       ) : null}
     </Card>
@@ -47,7 +49,7 @@ function Key({ color, faint, label }: { color: string; faint?: boolean; label: s
       <View style={{ width: 20, height: 4, borderRadius: radius.round, backgroundColor: t.track, overflow: 'hidden' }}>
         <View style={{ flex: 1, backgroundColor: color, opacity: faint ? 0.25 : 1 }} />
       </View>
-      <Text style={[type.small, { color: t.sub }]}>{label}</Text>
+      <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
     </View>
   );
 }
@@ -121,10 +123,11 @@ export function GuruHero({ guru, index }: { guru: Guru; index: number }) {
 // Key teachings in one card, a hairline between them and a small gold dot at each (a plain dot, not a symbol).
 export function TeachingsCard({ lines }: { lines: string[] }) {
   const t = useTheme();
+  const ct = useChrome();
   if (!lines.length) return null;
   return (
     <View style={{ marginTop: space.xl }}>
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: space.sm }]}>Key teachings</Text>
+      <Text accessibilityRole="header" style={[typo('title', ct('Key teachings')), { color: t.ink, marginBottom: space.sm }]}>{ct('Key teachings')}</Text>
       <View style={[raised(t), { paddingHorizontal: space.lg }]}>
         {lines.map((line, i) => (
           <View key={i} style={[{ flexDirection: 'row', gap: space.md, paddingVertical: space.md }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line }]}>

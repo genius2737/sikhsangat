@@ -14,6 +14,7 @@ import { LIST_SEARCH_FLAG, angTrackMatches } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { filterRows } from '@/search/logic';
 import { DEBUG } from '@/debug';
+import { useChrome } from '@/chrome/useChrome';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj), from the Guru Granth Sahib section: one entry per recording,
@@ -24,12 +25,13 @@ const COLUMN = column;
 export default function SehajPaath() {
   const hideDev = useHideDevNotes();
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const { item } = useListen();
   const [typed, setQ] = useState('');
   const scopes = useScopesOn();
   const find = useScopeQuery('sehaj');
-  if (!on('sehaj')) return <Screen style={COLUMN}><Stack.Screen options={{ title: 'Sehaj Paath' }} /><P>{TEXT.off}</P></Screen>;
+  if (!on('sehaj')) return <Screen style={COLUMN}><Stack.Screen options={{ title: 'Sehaj Paath' }} /><P>{ct(TEXT.off)}</P></Screen>;
   // Search (feat_list_search): by Ang number or by the recording's name.
   const search = scopes || on(LIST_SEARCH_FLAG);
   const q = scopes ? find.q : typed;
@@ -41,15 +43,15 @@ export default function SehajPaath() {
       <Stack.Screen options={{ title: 'Sehaj Paath' }} />
       {item?.kind === 'sehaj' ? <NowPlaying /> : null}
       <Text accessibilityRole="header" style={[typo('title', TITLE), { color: t.ink }]}>{TITLE}</Text>
-      <Text style={[typo('body', TEXT.intro), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{TEXT.intro}</Text>
-      {scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder="Search by Ang number or name" count={q ? shown.length : null} />
-        : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search by Ang number or name" /> : null}
+      <Text style={[typo('body', ct(TEXT.intro)), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{ct(TEXT.intro)}</Text>
+      {scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder={ct('Search by Ang number or name')} count={q ? shown.length : null} />
+        : search ? <SearchBox value={typed} onChange={setQ} placeholder={ct('Search by Ang number or name')} /> : null}
       {!shown.length && !scopes ? (
-        <StateNote art={EmptySearch} body="Nothing matches." />
+        <StateNote art={EmptySearch} body={ct('Nothing matches.')} />
       ) : null}
       {blocks.map((b) => (
         <View key={b} style={{ marginTop: 8 }}>
-          <SectionTitle title={`From Ang ${b * BLOCK + 1}`} />
+          <SectionTitle title={ct('From Ang {n}', { n: b * BLOCK + 1 })} />
           <ListGroup>
             {shown.filter((x) => Math.floor((x.angFrom - 1) / BLOCK) === b).map((x) => <TrackRow key={x.no} track={x} />)}
           </ListGroup>

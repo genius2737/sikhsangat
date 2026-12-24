@@ -57,7 +57,7 @@ function Names() {
   if (!filtered && !search.loading) allTotal.current = search.total;
 
   const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
-  const shareList = () => { shareWords({ title: 'Baby name shortlist', message: shareShortlistText(mine) }); };
+  const shareList = () => { shareWords({ title: ct('Baby name shortlist'), message: shareShortlistText(mine) }); };
   const clearAll = () => { setQuery(''); setGender('all'); setLetter(''); };
   // Load the next page when the end of the list comes near.
   const nearEnd = (e: { nativeEvent: { layoutMeasurement: { height: number }; contentOffset: { y: number }; contentSize: { height: number } } }) => {

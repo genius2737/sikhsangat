@@ -88,7 +88,7 @@ function Sakhi() {
     <Screen bg={t.reader}>
       {header}
       <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>{text.title}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{[s.guru, readingTime(text.body)].filter(Boolean).join(' · ')}</Text>
+      <Text style={[typo('small', readingTime(text.body, ct)), { color: t.sub, marginTop: 4 }]}>{[s.guru, readingTime(text.body, ct)].filter(Boolean).join(' · ')}</Text>
       {langs.length > 1 ? <View style={{ marginTop: 12 }}><LangPills lang={langs.includes(lang) ? lang : 'en'} onChange={setLang} langs={langs} /></View> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 }}>
         <HeaderAction icon="remove" label={ct('Smaller text')} disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />

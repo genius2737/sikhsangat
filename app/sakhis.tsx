@@ -75,24 +75,24 @@ function Sakhis() {
       {more.review ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><ReviewNote /></View> : null}
       {persons.length > 1 && needsDropdown(persons.length + 1) ? (
         <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
-          <Dropdown label="Stories about" value={active} choices={[ALL, ...persons].map((p) => ({ value: p, label: p }))} onChange={setPerson} />
+          <Dropdown label={ct('Stories about')} value={active} choices={[ALL, ...persons].map((p) => ({ value: p, label: p === ALL ? ct('All stories') : p }))} onChange={setPerson} />
         </View>
       ) : persons.length > 1 ? (
         <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 16 }}>
           {[ALL, ...persons].map((p) => (
-            <Pill key={p} label={p} active={active === p} onPress={() => setPerson(p)} accessibilityLabel={p === ALL ? ct('All stories') : ct('Stories about {name}', { name: p })} />
+            <Pill key={p} label={p === ALL ? ct(ALL) : p} active={active === p} onPress={() => setPerson(p)} accessibilityLabel={p === ALL ? ct('All stories') : ct('Stories about {name}', { name: p })} />
           ))}
         </ScrollRow>
       ) : null}
       <View style={{ padding: 20, paddingBottom: 48 }}>
         {filtered && !scoped.on ? <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 12 }]}>{countLine}</Text> : null}
         {shown.map((s) => { const x = sakhiIn({ ...s, ...s.extra }, shownLang); return (
-          <EntryRow key={s.id} label={`${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
+          <EntryRow key={s.id} label={`${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
             <Text style={[type.heading, { color: t.ink }]}>{x.title}</Text>
             {x.summary ? <Text numberOfLines={2} style={[type.body, { color: t.ink }]}>{x.summary}</Text> : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
               {isFav(favKey(s.id)) ? <Icon name="heart" size={14} color={t.icon} accessibilityLabel={ct('Saved')} /> : null}
-              <Text style={[type.small, { color: t.sub, flex: 1 }]}>{[s.guru, readingTime(x.body)].filter(Boolean).join(' · ')}</Text>
+              <Text style={[typo('small', readingTime(x.body, ct)), { color: t.sub, flex: 1 }]}>{[s.guru, readingTime(x.body, ct)].filter(Boolean).join(' · ')}</Text>
             </View>
           </EntryRow>
         ); })}
