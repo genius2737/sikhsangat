@@ -8,7 +8,7 @@
 //        One count per address and row each 10 minutes, and at most 60 a day per address, so a reload loop can't
 //        inflate it. The reason is one word from REASONS (anything else is stored as "other").
 //   GET  /api/listen/unavailable -> { radio: { <id>: 'offair' | 'failing' }, kirtan: {}, library: {} }
-//        The rows that keep failing, so the app says "Not available now" before the tap (or leaves out a live video
+//        The rows that keep failing, and the stations the hourly check hides (backend/radiocheck.js, as 'offair'), so the app says "Not available now" before the tap (or leaves out a live video
 //        station that is off the air). See unavailable() for the rule. No count, date or address is sent.
 // The list 'library' is the recordings of the Library and the Kirtan library (one id for both).
 // Admin API (dashboard sign-in):
@@ -93,7 +93,7 @@ function pruneDaily(daily, now = Date.now(), max = 20000) {
 }
 
 // plays(list, id): does the app show and play this row? (backend/server.js; Radio and Kirtan links are judged here)
-function routes({ dataDir, send, body, clientIp, config, rows, isShown, isHttps, plays = () => false, sendCached = null }) {
+function routes({ dataDir, send, body, clientIp, config, rows, isShown, isHttps, plays = () => false, sendCached = null, hiddenStations = () => [] }) {
   const f = path.join(dataDir, 'listen-failures.json');
   const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
   let counts = addFailure(read(), { list: 'radio', id: '_', reason: 'other' }); delete counts.radio._; // normalised shape
@@ -104,6 +104,7 @@ function routes({ dataDir, send, body, clientIp, config, rows, isShown, isHttps,
   async function publicRoute(req, res, parts) {
     if (parts[2] === 'unavailable' && !parts[3] && req.method === 'GET') {
       const now = unavailable(counts);
+      for (const id of hiddenStations()) now.radio[id] = 'offair'; // the app leaves these out
       return sendCached ? sendCached(req, res, now) : send(res, 200, now);
     }
     if (parts[2] !== 'failed' || parts[3] || req.method !== 'POST') return send(res, 404, { error: 'not found' });

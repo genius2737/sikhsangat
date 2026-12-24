@@ -81,6 +81,8 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/home/today.test.mjs",
   "node linkcheck.test.js",
   "node listenfail.test.js",
+  "node radiocheck.test.js",
+  "node libraryhealth.test.js",
   "node radio24h.test.js",
   "node officiallinks.test.js",
   "node review.test.js",

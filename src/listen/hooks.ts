@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
 import { linkItems, toItems } from './logic';
+import { useAnswering } from './useUnavailable';
 
 // ---- Kirtan library and Radio stations rows ----
 // Neither list is in /api/content, which must stay small: the Kirtan library grows with the recorded collection and
@@ -63,10 +64,13 @@ export function useRadioRows(): unknown[] {
 }
 
 // Radio and kirtan from the admin's content, cleaned (rows without a valid http(s) URL are skipped).
-export function useListenItems() {
+// answering: without the stations that do not answer now (the Listen tab); keep: the one open on the screen stays.
+export function useListenItems(answering = false, keep = '') {
   const { content } = useContent();
   const kirtanRows = useKirtanRows();
-  const radioRows = useRadioRows();
+  const allStations = useRadioRows();
+  const some = useAnswering(allStations, keep);
+  const radioRows = answering ? some : allStations;
   const radio = useMemo(() => toItems('radio', radioRows), [radioRows]);
   const kirtan = useMemo(() => toItems('kirtan', kirtanRows), [kirtanRows]);
   // Rows set to open the official page: links, not audio (see linkItems).

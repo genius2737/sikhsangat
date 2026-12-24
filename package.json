@@ -184,6 +184,8 @@
     "test:admin-play": "node backend/adminplay.test.js && node backend/adminplay.browser.test.mjs && node backend/adminplayvisible.browser.test.mjs",
     "test:radio-24h": "node backend/radio24h.test.js",
     "test:link-check": "node backend/linkcheck.test.js",
+    "test:radio-check": "node backend/radiocheck.test.js",
+    "test:library-health": "node backend/libraryhealth.test.js",
     "test:radio-inapp": "node backend/listenfail.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/radio/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/logic.test.mjs",
     "test:admin-preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminpreview.test.js",
     "preview:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/scripts/make-preview-affirmations.js",

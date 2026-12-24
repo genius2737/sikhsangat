@@ -1,8 +1,8 @@
 // The rows that are not available now (src/listen/unavailable.ts), shared by every screen: asked of our own server at
 // most every ten minutes, and never in the way (no answer means nothing is marked).
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { API_URL } from '@/content';
-import { ASK_EVERY_MS, NONE_UNAVAILABLE, cleanUnavailable, stateOf, type FailList, type Unavailable, type UnavailableMap } from './unavailable';
+import { ASK_EVERY_MS, NONE_UNAVAILABLE, cleanUnavailable, stateOf, withoutHidden, type FailList, type Unavailable, type UnavailableMap } from './unavailable';
 
 let map: UnavailableMap = NONE_UNAVAILABLE;
 let offAir: Record<string, number> = {};
@@ -25,4 +25,11 @@ export function useUnavailable(): (list: FailList, id: string) => Unavailable | 
   useSyncExternalStore(subscribe, () => seen, () => seen);
   useEffect(ask, []);
   return (list, id) => stateOf(map, offAir, list, id);
+}
+
+// The radio rows without the stations left out now (withoutHidden); the same array until that changes.
+export function useAnswering(rows: unknown[], keep = ''): unknown[] {
+  const snap = useSyncExternalStore(subscribe, () => seen, () => seen);
+  useEffect(ask, []);
+  return useMemo(() => withoutHidden(rows, (id) => stateOf(map, offAir, 'radio', id), keep), [rows, keep, snap]); // eslint-disable-line react-hooks/exhaustive-deps
 }

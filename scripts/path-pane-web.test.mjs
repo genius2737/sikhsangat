@@ -47,7 +47,7 @@ async function freePort() {
 async function startBackend(dataDir) {
   const port = await freePort();
   if (port === 4000) throw new Error('refusing port 4000');
-  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', ADMIN_PASSWORD: 'pathpane-test' }, stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', RADIO_CHECK: 'off', LIBRARY_CHECK: 'off', ADMIN_PASSWORD: 'pathpane-test' }, stdio: ['ignore', 'ignore', 'pipe'] });
   const url = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 60; i++) {
     try { const r = await fetch(url + '/api/content'); if (r.ok) return { url, child }; } catch {}

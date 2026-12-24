@@ -2098,6 +2098,7 @@ async function showList(k) {
   if ((schema.hideable || []).includes(k)) { try { view.hidden = new Set((await api('GET', '/admin/hidden'))[k] || []); } catch {} }
   // Radio stations and Kirtan library: how often each row failed to play in the app (backend/listenfail.js).
   if (IN_APP_LISTS.has(k)) { try { appFails = await api('GET', '/admin/listen-failures'); } catch { appFails = {}; } }
+  if (k === 'radio') await loadStationCheck(); // the hourly station check (backend/adminhealth.js)
   const flag = schema.collectionFeature[k];
   const orderable = schema.orderable.includes(k);
   $('#main').innerHTML = `
@@ -2114,6 +2115,7 @@ async function showList(k) {
     ${flag && !featureOn(k) ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>This section is hidden in the app because <b>${esc(flagLabel(flag))}</b> is off. You can still prepare content. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
     ${k === 'kirtan' ? '<div class="notice" role="note"><span class="i i-information-circle" aria-hidden="true"></span><div>These are the <b>Portals</b> of the Kirtan library (official pages and playlists). The recorded kirtan tracks, with Play, Preview, Check link and Karaoke, are in the <a id="goKirtanLib" tabindex="0">Kirtan library</a>.</div></div>' : ''}
     ${def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}
+    ${k === 'radio' ? '<div class="card section" id="stationCheck"></div>' : ''}
     ${PLAY_KINDS[k] ? '<div class="pills" id="playPills"></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
     ${k === 'vyakhya' ? '<div class="card section" id="coverage" aria-live="polite" style="margin-top:20px"><p class="hint">Checking which banis and Ang ranges still lack audio katha…</p></div>' : ''}
@@ -2124,6 +2126,7 @@ async function showList(k) {
   $('#q').oninput = (e) => { view.q = e.target.value; view.shown = PAGE_ROWS; renderTable(); };
   $$('[data-filter]').forEach((el) => el.onchange = () => { view.filters[el.dataset.filter] = el.value; view.shown = PAGE_ROWS; renderTable(); });
   renderTable();
+  if (k === 'radio') { paintStationCheck(); followStationCheck(); }
   if (k === 'vyakhya') renderCoverage();
 }
 // Vyakhya: which Nitnem banis and Guru Granth Sahib Ang ranges have no audio katha yet (hidden rows and sources not counted).
@@ -2165,7 +2168,7 @@ function renderLibrary() {
       <div class="sub">${L.count ? `${n(L.shown)} of ${n(L.count)} tracks shown in the app &middot; imported ${esc(new Date(L.importedAt).toLocaleString())}` : 'Nothing imported yet'}</div></div></div>
     ${off ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The Library is hidden in the app because <b>${esc(flagLabel('feat_library'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
     ${L.error ? `<div class="notice"><span class="i i-alert-circle" aria-hidden="true"></span><div>The last library.json was refused, so the app still gets the previous library: ${esc(L.error)}</div></div>` : ''}
-    ${L.count ? '<div class="card section" id="tracksCard" aria-live="polite"></div>' : ''}
+    ${L.count ? '<div class="card section" id="libHealth"></div><div class="card section" id="tracksCard" aria-live="polite"></div>' : ''}
     ${L.count ? `
     <div class="grid2">
       <div class="card section"><h2>Headings</h2>
@@ -2204,6 +2207,7 @@ function renderLibrary() {
   const lq = $('#libq'); if (lq) lq.oninput = (e) => { libView.q = e.target.value; renderLibrary(); const x = $('#libq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
   tableSearch($('#libHeadings'), 'libHeadings', 'Search headings');
   tableSearch($('#libWords'), 'libWords', 'Search word timings by title, ragi or shabad');
+  paintLibHealth();
   if ($('#tracksCard')) { if (libView.tracks.data) renderTracks(); else loadTracks(); }
   wireArtists();
 }
@@ -2969,7 +2973,7 @@ function renderTable(flashId) {
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}><span class="i i-arrow-up" aria-hidden="true"></span></button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}><span class="i i-arrow-down" aria-hidden="true"></span></button></div></td>` : ''}
       ${cols.map((c, ci) => `<td${loCls(ci)}><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div>${!ci && view.hidden.has(r.id) ? '<span class="badge">Hidden in the app</span>' : ''}</td>`).join('')}
-      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${k === 'radio' && r.status === 'hidden' ? reshowBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button>${(schema.hideable || []).includes(k) && (parityOn() || view.hidden.has(r.id)) ? `<button class="sm" data-hide="${esc(r.id)}" aria-label="${view.hidden.has(r.id) ? 'Show' : 'Hide'} ${esc(r[cols[0].key])}">${view.hidden.has(r.id) ? 'Show' : 'Hide'}</button>` : ''}<button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}</td></tr>`).join('')
+      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${k === 'radio' && r.status === 'hidden' ? reshowBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button>${(schema.hideable || []).includes(k) && (parityOn() || view.hidden.has(r.id)) ? `<button class="sm" data-hide="${esc(r.id)}" aria-label="${view.hidden.has(r.id) ? 'Show' : 'Hide'} ${esc(r[cols[0].key])}">${view.hidden.has(r.id) ? 'Show' : 'Hide'}</button>` : ''}<button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}${k === 'radio' ? stationLine(r) : ''}</td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}">${view.noAudio && !view.q.trim() ? emptyState('EmptySaved', 'Every item here has something to play.') : emptyState('EmptySearch', `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`)}</td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
   const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
@@ -2996,6 +3000,7 @@ function renderTable(flashId) {
   $$('#tbl [data-approve]').forEach((b) => b.onclick = () => toggleApprove(b.dataset.approve));
   $$('#tbl [data-reshow]').forEach((b) => b.onclick = () => reshowStation(b.dataset.reshow));
   $$('#tbl [data-clearfail]').forEach((b) => b.onclick = () => clearFail(b.dataset.clearfail));
+  if (k === 'radio') wireStationLines($('#tbl'));
   $$('[data-up]').forEach((b) => b.onclick = () => move(b.dataset.up, -1));
   $$('[data-down]').forEach((b) => b.onclick = () => move(b.dataset.down, 1));
 }
@@ -3020,7 +3025,7 @@ function radioCounter(rows) {
 const reshowBtn = (r) => `<button class="sm" data-reshow="${esc(r.id)}" aria-label="Show ${esc(r.name)} in the app again" title="${esc(r.twentyFourSevenNote || 'Hidden: not a 24/7 station')}">Show</button>`;
 async function reshowStation(id) {
   const row = view.rows.find((r) => r.id === id); if (!row) return;
-  try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, { ...row, status: 'shown' }); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); renderTable(id); afterSave('Shown in the app again'); }
+  try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, { ...row, status: 'shown' }); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); if (current === 'radio') await loadStationCheck(); renderTable(id); afterSave('Shown in the app again'); }
   catch (e) { toastErr(e); }
 }
 async function removeRow(id) {
@@ -4298,6 +4303,7 @@ $('#navBaniGaps').onclick = () => go(showBaniGaps);
 
 /* adminstructure.js */
 /* adminpeople.js */
+/* adminhealth.js */
 
 // ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
 // The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two

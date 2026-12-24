@@ -69,7 +69,7 @@ async function startBackend() {
   const port = s.address().port;
   await new Promise((ok) => s.close(ok));
   if (port === 4000) throw new Error('refusing port 4000');
-  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: data, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', ADMIN_PASSWORD: PASSWORD }, stdio: 'ignore' });
+  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: data, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', RADIO_CHECK: 'off', LIBRARY_CHECK: 'off', ADMIN_PASSWORD: PASSWORD }, stdio: 'ignore' });
   const url = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 80; i++) {
     try { if ((await fetch(url + '/api/content')).ok) return { url, child }; } catch {}

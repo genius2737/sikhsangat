@@ -54,7 +54,8 @@ function Listen() {
   const lang = useChromeLang();
   // The two halves' names in the app language (feat_chrome_i18n); English while the switch is off.
   const segmentName: Partial<Record<ListenKind, string>> = { radio: ct('Radio'), kirtan: ct('Kirtan') };
-  const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
+  const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
+  const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems(true, embedFor?.id);
   const { on } = useContent();
   const { item: current, phase, saved, play, playList, toggle, pause, setTab } = useListen();
   // Radio (feat_radio) on: official https streams play here, official embed players show in a frame (linkPlay).
@@ -64,7 +65,6 @@ function Listen() {
   // the Kirtan library list rows, so the old list and links below are not shown twice.
   const libraryHere = on('kirtan_library') && !!API_URL;
   const [playerRagi, setPlayerRagi] = useState<{ name: string } | null>(null); // a ragi chosen on the player card
-  const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   // First visit: whichever segment has content. After that, the last one chosen.
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
   // Rows set to open the official page: the source's own page in the browser (the Amritvela row: the in-app screen).
