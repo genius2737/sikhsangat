@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["TrackButtonsModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.sangattrackbuttons.TrackButtonsModule"]
+  }
+}
