@@ -213,11 +213,16 @@ export function reminderText(e: CalEvent): { title: string; body: string } {
 
 // ---- Formatting ----
 
-export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'long' }) =>
-  d.toLocaleDateString(undefined, opts);
+// Dates follow the app language: Punjabi and Hindi month and day names, and the phone's own way of writing dates in English.
+const locale = (lang: string) => (lang === 'en' ? undefined : `${lang}-IN`);
+export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'long' }, lang = 'en') =>
+  d.toLocaleDateString(locale(lang), opts);
 
-export const monthTitle = (year: number, month: number) =>
-  new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+export const monthTitle = (year: number, month: number, lang = 'en') =>
+  new Date(year, month - 1, 1).toLocaleDateString(locale(lang), { month: 'long', year: 'numeric' });
+
+// The name an event is shown by: in Punjabi its own Gurmukhi title, where the list has one. Nothing is translated here.
+export const eventTitle = (e: Pick<CalEvent, 'title' | 'gurmukhi'>, lang = 'en') => (lang === 'pa' && e.gurmukhi ? e.gurmukhi : e.title);
 
 export const repeatLabel = (e: CalEvent, tr: Tr = plain) => (e.year === null ? tr('Every year') : tr('{year} only', { year: e.year }));
 

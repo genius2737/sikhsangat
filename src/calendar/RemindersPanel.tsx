@@ -5,12 +5,13 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmAction } from '@/ask';
 import { TextBox, KeyboardArea } from '@/keyboard/Keyboard';
-import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, radius, type, useTheme } from '@/ui';
+import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, radius, type, typo, useTheme } from '@/ui';
 import { TimePicker } from '@/TimePicker';
 import { Icon } from '@/art/Icon';
 import { pressedState } from '@/a11y';
 import { useAppLang } from '@/onboarding/store';
-import { type CalEvent, formatDate } from './logic';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { type CalEvent, eventTitle, formatDate } from './logic';
 import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, yearly } from './remind';
 import { askPermission, currentPermission, currentWebPush, sendTestIn1Minute, setReminderLang, useReminderList } from './remindStore';
 import { reminderWords } from './remindStrings';
@@ -38,10 +39,11 @@ export function ReminderNote() {
 
 function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
   const w = useWords();
+  const lang = useChromeLang();
   const t = useTheme();
   const next = nextFires(r, new Date(), 1)[0];
   const rule = `${r.leadDays === 1 ? w.dayBefore : w.onTheDay}, ${hhmm(r.hour, r.minute)}, ${yearly(r) ? w.yearlyOn : w.yearlyOff}`;
-  const nextText = r.on ? (next ? w.nextAt(`${formatDate(next.at, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })} ${hhmm(r.hour, r.minute)}`) : w.noNext) : w.paused;
+  const nextText = r.on ? (next ? w.nextAt(`${formatDate(next.at, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang)} ${hhmm(r.hour, r.minute)}`) : w.noNext) : w.paused;
   const btn = { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 4 }}>
@@ -65,6 +67,8 @@ function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => voi
 // Add or edit. `start` is the prefilled draft; `editId` is set when editing.
 export function ReminderEditor({ start, editId, events, onClose, onDone }: { start: Draft | null; editId?: string; events: CalEvent[]; onClose: () => void; onDone: (message: string) => void }) {
   const w = useWords();
+  const ct = useChrome();
+  const lang = useChromeLang();
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { save } = useReminderList();
@@ -116,10 +120,10 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
                 <ListGroup>
                   {matches.map((e) => (
                     <Pressable key={e.id} onPress={() => setD(draftForEvent(e, new Date()))} accessibilityRole="button" accessibilityState={{ selected: d.eventId === e.id }} {...pressedState(d.eventId === e.id)}
-                      accessibilityLabel={`${e.title}, ${e.category}`}
+                      accessibilityLabel={`${eventTitle(e, lang)}, ${ct(e.category)}`}
                       style={({ pressed }) => [{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 8, borderRadius: radius.chip }, (pressed || d.eventId === e.id) && { backgroundColor: t.sand }]}>
-                      <Text style={[type.label, { color: t.ink }]}>{e.title}</Text>
-                      <Text style={[type.small, { color: t.sub }]}>{e.category} · {formatDate(new Date(2000, e.month - 1, e.day), { day: 'numeric', month: 'long' })}</Text>
+                      <Text style={[typo('label', eventTitle(e, lang)), { color: t.ink }]}>{eventTitle(e, lang)}</Text>
+                      <Text style={[typo('small', ct(e.category)), { color: t.sub }]}>{ct(e.category)} · {formatDate(new Date(2000, e.month - 1, e.day), { day: 'numeric', month: 'long' }, lang)}</Text>
                     </Pressable>
                   ))}
                 </ListGroup>

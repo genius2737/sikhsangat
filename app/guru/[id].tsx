@@ -16,7 +16,7 @@ import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalE
 import { ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { toHistoric } from '@/review/logic';
 import { useSection } from '@/review/components';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { FeatureGate } from '@/page/WayOn';
 import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
@@ -71,6 +71,7 @@ function Guru() {
   const sakhis = useSakhis();
   const { content, on } = useContent();
   const ct = useChrome();
+  const lang = useChromeLang();
   const events = useEvents();
   const historic = useSection('historic_gurdwaras');
   const places = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
@@ -152,15 +153,15 @@ function Guru() {
           <Text style={[typo('small', ct('Dates from the Calendar. Tap one to open that day.')), { color: t.sub, marginBottom: 4 }]}>{ct('Dates from the Calendar. Tap one to open that day.')}</Text>
           {days.map((d) => {
             const e = d.event;
-            const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
-            const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now))}`;
+            const when = formatDate(d.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang);
+            const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now), ct)}`;
             const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be verified');
             return (
               <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
                 onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>
                 <Text style={[type.heading, { color: t.ink }]}>{d.kind}</Text>
                 {e.gurmukhi ? <GText size={15} muted>{e.gurmukhi}</GText> : null}
-                <Text style={[type.small, { color: t.sub }]}>{dateLine}</Text>
+                <Text style={[typo('small', dateLine), { color: t.sub }]}>{dateLine}</Text>
                 {e.needsReview ? <ReviewNote compact /> : !e.checked ? <VerifyNote compact /> : null}
               </EntryRow>
             );
