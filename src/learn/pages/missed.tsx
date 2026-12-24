@@ -14,6 +14,7 @@ import { useCoach } from '@/learn/coachStore';
 import { knownUnits } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
 import { backOr } from '@/learn/wayOn';
+import { useUndo } from '@/page/Undo';
 
 // Practice what I missed: the letters and signs the coach saw trip the learner up, each next to its look-alikes.
 // ?step=n (from the course) keeps it to what steps 1..n+1 have taught.
@@ -46,6 +47,7 @@ function Missed() {
   const left = ready ? missedUnits(state, known).length : 0;
   const s = x.textScale;
   const ct = useChrome();
+  const undo = useUndo(ct('Undo')); // the list is cleared at one tap
   const keptLine = ct('The list is kept on this phone unless you save online.');
 
   const finish = (results: RoundResult[]) => {
@@ -91,9 +93,10 @@ function Missed() {
           {Object.keys(state.miss).length ? (
             <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 12, marginTop: 12, gap: 10 }}>
               <P muted style={typo('body', keptLine, 14 * s, 20 * s)}>{keptLine}</P>
-              <Button title={ct('Clear my list')} tone="ghost" onPress={clear} />
+              <Button title={ct('Clear my list')} tone="ghost" onPress={() => undo.offer(ct('Your list was cleared.'), clear())} />
             </View>
           ) : null}
+          {undo.bar}
         </>
       )}
     </ScrollView>

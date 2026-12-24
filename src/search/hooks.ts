@@ -23,7 +23,7 @@ import { parseTracks, tracksQuery } from '@/library/logic';
 import banisFile from './banis.json';
 import { useOnboarding } from '@/onboarding/store';
 import {
-  BANI_NAMES, DESTINATIONS, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, baniTitleOf, buildIndex, clearHistory, describeRoute, destinationItems, retitleBanis,
+  BANI_NAMES, DESTINATIONS, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, baniTitleOf, buildIndex, clearHistory, restoreHistory, describeRoute, destinationItems, retitleBanis,
   eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, personItems, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
   sakhiItems, trackItems, vyakhyaItems, type BaniRow, type Hit, type History, type Index, type Lang, type Opened, type SourceFilter,
 } from './logic';
@@ -84,7 +84,8 @@ export function useSearchHistory() {
     addOpened: useCallback((o: Opened) => update((x) => addOpened(x, o)), []),
     removeRecent: useCallback((q: string) => update((x) => removeRecent(x, q)), []),
     removeOpened: useCallback((key: string) => update((x) => removeOpened(x, key)), []),
-    clear: useCallback(() => update(clearHistory), []),
+    // Clears both lists and gives the step that brings them back.
+    clear: useCallback(() => { const old = history; update(clearHistory); return () => update((x) => restoreHistory(x, old)); }, []),
   };
 }
 

@@ -228,6 +228,8 @@ export function noteRight(s: CoachState, unit: string | null): CoachState {
   if (n <= 0) delete miss[unit]; else miss[unit] = { ...miss[unit], n };
   return { ...s, miss };
 }
+// Undo of "Clear my list": what was on it comes back, beside anything missed since.
+export const restoreMissed = (s: CoachState, old: CoachState): CoachState => ({ ...s, miss: { ...old.miss, ...s.miss } });
 // The most missed first, then the most recent. With `known`, only units already taught (the course).
 export function missedUnits(s: CoachState, known?: Set<string>, max = 99): string[] {
   return Object.entries(s.miss)
