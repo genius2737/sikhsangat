@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { readingTime, type, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { storyOfTheDay } from '@/sakhis/logic';
@@ -11,6 +12,7 @@ import { useChrome } from '@/chrome/useChrome';
 
 export default function StoryOfTheDay() {
   const t = useTheme();
+  const lines = useLines();
   const ct = useChrome();
   const { on } = useContent();
   const sakhis = useSakhis();
@@ -31,7 +33,7 @@ export default function StoryOfTheDay() {
       >
         <Text style={[type.title, { color: t.ink }]}>{s.title}</Text>
         <Text style={[typo('small', ct('Story of the day')), { color: t.sub, marginTop: 4 }]}>{[ct('Story of the day'), s.guru, readingTime(s.body, ct)].filter(Boolean).join(' · ')}</Text>
-        {s.summary ? <Text numberOfLines={3} style={[type.reading, { color: t.ink, marginTop: 12 }]}>{s.summary}</Text> : null}
+        {s.summary ? <Text numberOfLines={lines(3)} style={[type.reading, { color: t.ink, marginTop: 12 }]}>{s.summary}</Text> : null}
       </Pressable>
     </View>
   );

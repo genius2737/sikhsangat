@@ -322,7 +322,7 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed]}
     >
-      <Text style={[typo('bodyStrong', title), { color: look.fg }]}>{title}</Text>
+      <Text style={[typo('bodyStrong', title), styles.words, { color: look.fg }]}>{title}</Text>
       {icon ? <View {...decorative(a11y)}><Icon name={icon} size={18} color={look.fg} /></View> : null}
     </Pressable>
   );
@@ -362,7 +362,7 @@ export function Pill({ label, active, onPress, icon, accessibilityLabel, disable
   const body = (
     <>
       {icon ? <View {...decorative(a11y)}><Icon name={icon} size={16} color={active ? fg : navy ? t.onNavy : disabled ? t.sub : t.icon} /></View> : null}
-      {label ? <Text numberOfLines={compact ? 1 : undefined} style={[typo(compact ? 'small' : 'label', label), { color: fg }]}>{(held ? label : short) + tail}</Text> : null}
+      {label ? <Text numberOfLines={compact ? 1 : undefined} style={[typo(compact ? 'small' : 'label', label), styles.words, { color: fg }]}>{(held ? label : short) + tail}</Text> : null}
     </>
   );
   return (
@@ -478,8 +478,10 @@ const styles = StyleSheet.create({
   tile: { flex: 1, minHeight: 132, borderWidth: edge.line, borderBottomWidth: edge.width, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 22, paddingBottom: 14, paddingHorizontal: 12 },
   // A tile of words only: they sit in the middle, clear of the arch.
   tileWords: { minHeight: 112, justifyContent: 'center', paddingTop: 20 },
+  // Words beside an icon in a button or a chip: they wrap inside it at large text and never run past its edge (critique M61).
+  words: { flexShrink: 1, textAlign: 'center' },
   btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, maxWidth: '100%', paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   pillTarget: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center' },
   chip: { minHeight: 36, paddingHorizontal: 11, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   group: { overflow: 'hidden', marginBottom: 16 },

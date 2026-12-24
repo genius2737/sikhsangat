@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { ScrollRow } from '@/ScrollRow';
 import { Button, MIN_TOUCH, Pill, fonts, radius, space, type, typo, useTheme, type IconName } from '@/ui';
+import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -29,6 +30,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   const t = useTheme();
   const S = useFavWords();
   const N = useNitnemWords();
+  const lines = useLines();
   const { state, updateFav } = useApp();
   const { online } = useContent();
   const slice: FavSlice = state;
@@ -96,8 +98,8 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: pressed ? 0.7 : 1 })}>
         <Icon name={i.icon} size={22} color={t.icon} />
         <View style={{ flex: 1 }}>
-          <Text style={[typo('bodyStrong', i.title), { color: t.ink }]} numberOfLines={2}>{i.title}</Text>
-          <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
+          <Text style={[typo('bodyStrong', i.title), { color: t.ink }]} numberOfLines={lines(2)}>{i.title}</Text>
+          <Text style={[type.small, { color: t.sub }]} numberOfLines={lines(1)}>{isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
         </View>
       </Pressable>
       {isNitnem && !q.trim() ? (
@@ -224,12 +226,13 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
 function MoveSheet({ slice, itemKey, onClose, onMove }: { slice: FavSlice; itemKey: string; onClose: () => void; onMove: (to: string | null) => void }) {
   const t = useTheme();
   const S = useFavWords();
+  const lines = useLines();
   const here = foldersOf(slice, itemKey);
   const opt = (label: string, to: string | null, on: boolean) => (
     <Pressable key={to ?? 'none'} onPress={() => onMove(to)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} aria-selected={on}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
       <Icon name={to ? 'folder' : 'heart-outline'} size={22} color={t.icon} />
-      <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]} numberOfLines={1}>{label}</Text>
+      <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{label}</Text>
       {on ? <Icon name="checkbox" size={22} color={t.icon} /> : null}
     </Pressable>
   );

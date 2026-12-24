@@ -17,6 +17,7 @@ import { ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { toHistoric } from '@/review/logic';
 import { useSection } from '@/review/components';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { FeatureGate } from '@/page/WayOn';
 import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
@@ -39,6 +40,7 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
 
 function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' }) {
   const t = useTheme();
+  const lines = useLines();
   const ct = useChrome();
   if (!guru) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
@@ -54,7 +56,7 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', nextWord), { color: t.sub }]}>{nextWord}</Text>
       </View>
-      <Text numberOfLines={2} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('label', guru.name), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
     </Pressable>
   );
 }
@@ -66,6 +68,7 @@ export default function GuruGated() {
 
 function Guru() {
   const t = useTheme();
+  const lines = useLines();
   const { id } = useLocalSearchParams<{ id: string }>();
   const gurus = useGurus();
   const sakhis = useSakhis();
@@ -142,7 +145,7 @@ function Guru() {
           {related.map((s) => (
             <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
-              {s.summary ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
+              {s.summary ? <Text numberOfLines={lines(2)} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
             </EntryRow>
           ))}
         </View>

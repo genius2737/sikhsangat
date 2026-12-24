@@ -4,6 +4,7 @@ import { searchAny } from '@/keyboard/logic';
 import { router, Stack } from 'expo-router';
 import { Button, Pill, readingTime, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -29,6 +30,7 @@ export default function SakhisGated() {
 
 function Sakhis() {
   const t = useTheme();
+  const lines = useLines();
   const ct = useChrome();
   const { isFav } = useApp();
   // feat_admin_tree_more: the owner's order, without the stories hidden in the App structure editor.
@@ -89,7 +91,7 @@ function Sakhis() {
         {shown.map((s) => { const x = sakhiIn({ ...s, ...s.extra }, shownLang); return (
           <EntryRow key={s.id} label={`${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
             <Text style={[type.heading, { color: t.ink }]}>{x.title}</Text>
-            {x.summary ? <Text numberOfLines={2} style={[type.body, { color: t.ink }]}>{x.summary}</Text> : null}
+            {x.summary ? <Text numberOfLines={lines(2)} style={[type.body, { color: t.ink }]}>{x.summary}</Text> : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
               {isFav(favKey(s.id)) ? <Icon name="heart" size={14} color={t.icon} accessibilityLabel={ct('Saved')} /> : null}
               <Text style={[typo('small', readingTime(x.body, ct)), { color: t.sub, flex: 1 }]}>{[s.guru, readingTime(x.body, ct)].filter(Boolean).join(' · ')}</Text>

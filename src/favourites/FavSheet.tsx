@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, MIN_TOUCH, fonts, radius, space, type, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useApp } from '@/store';
@@ -46,6 +47,7 @@ export function FavSheetHost() {
 function Sheet({ item }: { item: SheetItem }) {
   const t = useTheme();
   const S = useFavWords();
+  const lines = useLines();
   const { state, addToFavourites, updateFav } = useApp();
   const [name, setName] = useState('');
   const [err, setErr] = useState('');
@@ -78,7 +80,7 @@ function Sheet({ item }: { item: SheetItem }) {
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
           <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
             <Text accessibilityRole="header" style={[typo('title', S.pick), { color: t.ink }]}>{S.pick}</Text>
-            {item.title ? <Text style={[typo('small', item.title), { color: t.sub, marginTop: 2 }]} numberOfLines={2}>{item.title}</Text> : null}
+            {item.title ? <Text style={[typo('small', item.title), { color: t.sub, marginTop: 2 }]} numberOfLines={lines(2)}>{item.title}</Text> : null}
             <Text style={[typo('small', S.pickHelp), { color: t.sub, marginBottom: space.sm }]}>{S.pickHelp}</Text>
             <ScrollView keyboardShouldPersistTaps="handled">
               {/* No folder: saved all the same, in none of the folders. */}
@@ -98,7 +100,7 @@ function Sheet({ item }: { item: SheetItem }) {
                   <Pressable key={f.id} onPress={() => toggle(f.id)} accessibilityRole="checkbox" accessibilityLabel={f.name} accessibilityState={{ checked: has }} aria-checked={has}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
                     <Icon name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
-                    <Text style={[typo('bodyStrong', f.name), { color: t.ink, flex: 1 }]} numberOfLines={1}>{f.name}</Text>
+                    <Text style={[typo('bodyStrong', f.name), { color: t.ink, flex: 1 }]} numberOfLines={lines(1)}>{f.name}</Text>
                     <Text style={[typo('small', S.items(f.keys.length)), { color: t.sub }]}>{S.items(f.keys.length)}</Text>
                   </Pressable>
                 );

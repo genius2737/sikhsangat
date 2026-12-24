@@ -5,6 +5,7 @@ import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
+import { useLines } from '@/display/lines';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
@@ -53,6 +54,7 @@ export function MyNitnemButton({ item, lang }: { item: PaathItem; lang: Lang }) 
 
 export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
   const t = useTheme();
+  const lines = useLines();
   const here = useRowPlay()?.(item.url, item.title); // feat_inpage_play
   const inPage = useInPage();
   return (
@@ -67,8 +69,8 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
         <Icon name="headset" size={20} color={t.icon} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[typo('label', item.title), { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
-        <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={2}>{creditLine(item)}</Text>
+        <Text style={[typo('label', item.title), { color: t.ink }]} numberOfLines={lines(2)}>{item.title}</Text>
+        <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={lines(2)}>{creditLine(item)}</Text>
         {here && !here.play ? <Text style={[typo('small', here.words), { color: t.sub }]}>{here.words}</Text> : null}
       </View>
       {here?.play ? <InPageMark current={inPage?.url === item.url} /> : <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>}

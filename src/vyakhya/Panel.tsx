@@ -33,6 +33,7 @@ import { needsDropdown } from '@/dropdown/logic';
 import { isDeadHere } from '@/links/useWebDead';
 import { DEBUG } from '@/debug';
 import { useChrome } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // The items the app may show (server rows, or the bundled seed when offline).
@@ -61,6 +62,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const ct = useChrome();
+  const lines = useLines();
   const { on } = useContent();
   const all = useVyakhyaItems();
   const { saved, setSpeaker } = useVyakhyaSaved();
@@ -121,7 +123,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
             <Ionicons name={playingHere && listen.phase === 'playing' ? 'pause-circle' : 'play-circle'} size={36} color={t.onAccent} />
             <View style={{ flex: 1 }}>
               <Text style={[typo('heading', bigWords), { color: t.onAccent }]}>{bigWords}</Text>
-              <Text style={[typo('small', first ? first.title + resume(at) : ''), { color: t.onAccent }]} numberOfLines={2}>
+              <Text style={[typo('small', first ? first.title + resume(at) : ''), { color: t.onAccent }]} numberOfLines={lines(2)}>
                 {first ? `${first.title}${at ? ` · ${resume(at)}` : ''}` : ''}
               </Text>
             </View>
@@ -159,8 +161,8 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                 >
                   <Ionicons name={now && listen.phase === 'playing' ? 'volume-high' : 'play-outline'} size={20} color={now ? t.accent : t.onNavy} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={2}>{it.title}</Text>
-                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
+                    <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
+                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
                   </View>
                 </Pressable>
               );
@@ -192,8 +194,8 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
             >
               {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name="open-outline" size={20} color={t.onNavy} />}
               <View style={{ flex: 1 }}>
-                <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={2}>{it.title}</Text>
-                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
+                <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(1)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
               </View>
             </Pressable>
             );

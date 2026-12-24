@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Button, Card, GText, P, Row, Screen, radius, type, typo, useTheme } from '@/ui';
+import { useLines } from '@/display/lines';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { Tabs } from '@/listen/page';
@@ -17,6 +18,7 @@ const EMPTY: Listing = { items: [], total: 0, cities: [], next: 0 };
 
 function PostCard({ post }: { post: Post }) {
   const t = useTheme();
+  const lines = useLines();
   const who = whoText(post);
   const meta = [kindLabel(post), who].filter(Boolean).join(' · ');
   const when = whenText(post);
@@ -25,7 +27,7 @@ function PostCard({ post }: { post: Post }) {
       <Text style={[type.overline, { color: t.icon }]}>{kindLabel(post).toUpperCase()}</Text>
       <Text style={[typo('bodyStrong', post.title), { color: t.ink, marginTop: 4 }]}>{post.title}</Text>
       <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${who}` : who}</Text>
-      <Text numberOfLines={2} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
       {post.photos.length ? (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           {post.photos.slice(0, 3).map((id, i) => <Image key={id} source={{ uri: photoUrl(API_URL, id) }} accessibilityLabel={TEXT.photoN(i + 1)} style={{ width: 64, height: 64, borderRadius: radius.chip, backgroundColor: t.sunk }} />)}

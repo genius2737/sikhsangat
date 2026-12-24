@@ -13,6 +13,7 @@ import { LangPills, ReviewNote, Sources, useLang, useSection } from '@/review/co
 import { FLAG, sakhiIn, sakhiLangs, sourcesList } from '@/review/logic';
 import { pressedState } from '@/a11y';
 import { useChrome } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { FeatureGate } from '@/page/WayOn';
 
 // Round icon button for the row of reading controls.
@@ -35,6 +36,7 @@ function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: Icon
 function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }) {
   const t = useTheme();
   const ct = useChrome();
+  const lines = useLines();
   if (!story) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
   const stepWord = next ? ct('Next') : ct('Previous');
@@ -49,7 +51,7 @@ function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', stepWord), { color: t.sub }]}>{stepWord}</Text>
       </View>
-      <Text numberOfLines={2} style={[typo('label', story.title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{story.title}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('label', story.title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{story.title}</Text>
     </Pressable>
   );
 }

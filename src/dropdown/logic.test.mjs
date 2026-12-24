@@ -1,7 +1,7 @@
 // Run: npm run test:dropdown
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterChoices, moveLit, needsDropdown, needsSearch, placeList, shownLabel, ROW_HEIGHT } from './logic.ts';
+import { filterChoices, moveLit, needsDropdown, needsSearch, placeList, rowHeight, shownLabel, ROW_HEIGHT } from './logic.ts';
 
 const cs = Array.from({ length: 12 }, (_, i) => ({ value: 'v' + i, label: 'Name ' + i, detail: i % 2 ? 'odd' : 'even', keywords: i === 3 ? 'three' : '' }));
 assert.equal(needsDropdown(6), false); assert.equal(needsDropdown(7), true);
@@ -11,6 +11,8 @@ assert.equal(filterChoices(cs, 'name 1').length, 3); // 1, 10, 11
 assert.deepEqual(filterChoices(cs, 'THREE').map((c) => c.value), ['v3']);
 assert.equal(filterChoices(cs, 'odd name').length, 6);
 assert.equal(filterChoices(cs, 'zzz').length, 0);
+assert.equal(rowHeight(1), ROW_HEIGHT);
+assert.ok(rowHeight(1.3) >= 2 * 25 * 1.3 && rowHeight(2) >= 2 * 25 * 2, 'two lines of the usual words fit in a row at large text (M61)');
 console.log('ok  : the search finds every word in the label, detail or search words');
 
 assert.equal(moveLit(-1, 'ArrowDown', 5), 0);
