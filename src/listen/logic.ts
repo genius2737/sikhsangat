@@ -106,12 +106,19 @@ export function mergeQualities(links: ListenLink[]): ListenLink[] {
     return { ...best[0], qualities: best };
   });
 }
-// Shown rows with an https link, each source once (same link or same name), in the dashboard's order.
+// The kinds of station in the order both screens list them.
+export const RADIO_ORDER = ['Official Gurbani radio', 'SikhNet channel', 'Live Gurdwara channel', 'Other', 'Amritvela'];
+// Shown rows with an https link, each source once (same link or same name), in the dashboard's order (radio: by kind).
 export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[] {
   if (!Array.isArray(rows)) return [];
   const urls = new Set<string>(), names = new Set<string>();
   const out: ListenLink[] = [];
-  rows.forEach((r: any, i) => {
+  // Radio: Sri Harmandir Sahib (SGPC) first, then the groups in the Radio screen's order, so both screens agree
+  // (critique M19; src/radio/logic.ts KIND_GROUP, stationGroups). Inside a kind the dashboard's own order stays.
+  const at = (r: any) => { const k = RADIO_ORDER.indexOf(str(r && r.kind)); return k < 0 ? RADIO_ORDER.length : k; };
+  const ordered = rows.map((r, i) => [r, i] as const);
+  if (kind === 'radio') ordered.sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]);
+  ordered.forEach(([r, i]: readonly [any, number]) => {
     if (!opensOfficialPage(r) || !isShownRow(r)) return;
     const title = str(kind === 'radio' ? r.name : r.title), url = str(r.url);
     if (!title || !/^https:\/\/\S+$/i.test(url)) return;
