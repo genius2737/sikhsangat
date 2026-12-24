@@ -201,7 +201,7 @@ export function SourceSearch() {
           style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }, NO_OUTLINE]}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={ct('Clear')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}

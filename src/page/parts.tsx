@@ -44,7 +44,7 @@ export function StateNote({ art: Art, title, body, kind = 'empty', action, onAct
   const polish = usePolish();
   return (
     <View accessibilityLiveRegion="polite" style={[{ alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8, gap: 12 }, style]}>
-      {kind === 'loading' && polish ? <Skeleton lines={5} style={{ alignSelf: 'stretch', maxWidth: 420 }} /> : kind === 'loading' ? <ActivityIndicator color={t.icon} accessibilityLabel={body ?? title ?? ct('Loading')} /> : Art ? <View style={{ width: '100%', maxWidth: 180 }}><Art /></View> : null}
+      {kind === 'loading' && polish ? <Skeleton lines={5} label={body ?? title ?? ct('Loading')} style={{ alignSelf: 'stretch', maxWidth: 420 }} /> : kind === 'loading' ? <ActivityIndicator color={t.icon} accessibilityLabel={body ?? title ?? ct('Loading')} /> : Art ? <View style={{ width: '100%', maxWidth: 180 }}><Art /></View> : null}
       {title ? <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, textAlign: 'center' }]}>{title}</Text> : null}
       {body ? <Text style={[typo('body', body), { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{body}</Text> : null}
       {action && onAction ? <Button title={action} tone="ghost" onPress={onAction} /> : null}

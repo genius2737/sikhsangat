@@ -191,10 +191,11 @@ export function usePolish() {
 }
 
 // A quiet placeholder block for a loading state. No shimmer when the device asks for less motion.
-export function Skeleton({ lines = 4, style }: { lines?: number; style?: StyleProp<ViewStyle> }) {
+// `label`: what a screen reader says, in the app language (the caller has the words).
+export function Skeleton({ lines = 4, style, label = 'Loading' }: { lines?: number; style?: StyleProp<ViewStyle>; label?: string }) {
   const t = useTheme();
   return (
-    <View accessible accessibilityLabel="Loading" accessibilityLiveRegion="polite" style={[{ gap: 14, paddingVertical: 12 }, style]}>
+    <View accessible accessibilityLabel={label} accessibilityLiveRegion="polite" style={[{ gap: 14, paddingVertical: 12 }, style]}>
       {Array.from({ length: lines }, (_, i) => (
         <View key={i} style={{ height: i % 2 ? 14 : 22, width: i % 3 === 2 ? "62%" : "100%", borderRadius: radius.field, backgroundColor: t.track, opacity: 0.8 }} />
       ))}
