@@ -149,7 +149,7 @@ export default function DailyHukamnama() {
       artist: 'SGPC, Sri Harmandir Sahib', theme: '', note: '',
     });
   };
-  // Katha is offered only once its file answers: SGPC's page names it hours before the katha is there. Today's is asked
+  // Katha is not offered while its file is known to be missing: SGPC's page names it hours before the katha is there. Today's is asked
   // again every few minutes while the page is open.
   const kathaUrl = day?.audio.katha ?? null;
   const [katha, setKatha] = useState<{ url: string; ready: Ready } | null>(null);
@@ -167,7 +167,7 @@ export default function DailyHukamnama() {
     ask();
     return () => { live = false; clearTimeout(timer); };
   }, [kathaUrl, kathaDay]);
-  const kathaReady = !!kathaUrl && (playing('katha') || (katha?.url === kathaUrl && katha.ready === 'yes'));
+  const kathaReady = !!kathaUrl && (playing('katha') || (katha?.url === kathaUrl && katha.ready !== 'no'));
   const kathaNo = kathaUrl ? !kathaReady && katha?.url === kathaUrl : !!day?.audio.hukamnama && kathaDay === indiaDate();
   const failed = (playing('hukamnama') || playing('katha')) && listen.phase === 'error';
 
