@@ -110,7 +110,8 @@ export const LINK_TEXT = {
   blocked: (s: string) => `${s} does not allow its pages to be shown inside other apps on the web. We respect that, so the page is not copied or shown here.`,
   unknown: (s: string) => `${s} could not be checked just now, so the page is not shown inside the app.`,
   phoneHint: 'On the Sangat Saathi phone app this page opens inside the app.',
-  webPages: (s: string) => `The website shows only official players inside it, never another site’s page, so ${s}’s page is not shown or copied here.`,
+  // 24 Dec 2026: the website now also shows pages of the sites that allow it (src/links/webFrame.ts).
+  webPages: (s: string) => `On the website, Sangat Saathi shows official players and the pages of sites that allow it, never another site’s page without that, so ${s}’s page is not shown or copied here.`,
   storyNote: (s: string) => `${s}’s page cannot be shown inside the app here, so this is the headline as the paper gave it. Sangat Saathi does not copy the story.`,
   notWeb: 'This link would open another app. Sangat Saathi does not open other apps.',
   failed: 'The page did not load. Check the connection and try again.',
