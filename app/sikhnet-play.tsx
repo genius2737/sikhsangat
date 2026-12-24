@@ -136,7 +136,6 @@ export default function SikhnetPlay() {
                   {more(found.length)}
                 </>
               )}
-            <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{`${L.read} ${data.readDate}`}</Text>
           </>
         )}
       <Credit>{L.credit}</Credit>

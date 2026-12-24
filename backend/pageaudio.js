@@ -104,6 +104,8 @@ function sikhnetData(html) {
   try { return JSON.parse(m[1]).props.pageProps || null; } catch { return null; }
 }
 
+// SikhNet's own menu rows, the same names as src/sikhnetplay/logic.ts leaves out (critique M20).
+const SIKHNET_MENU = /^(your \d{4} replay|surprise me\b.*|mainstream)$/i;
 function readSikhnet(html, pageUrl) {
   const props = sikhnetData(html);
   if (!props) return { title: '', tracks: [], folders: [], unreadable: true };
@@ -126,7 +128,7 @@ function readSikhnet(html, pageUrl) {
       }
     } else if (/^(album|playlist|collection|artist)\/[^\s?#\\/]+$/.test(slug) && !seenFolder.has(slug) && folders.length < MAX_FOLDERS) {
       const title = text(o.title);
-      if (title) { seenFolder.add(slug); folders.push({ title, url: `https://${SIKHNET}/${slug}` }); }
+      if (title && !SIKHNET_MENU.test(title)) { seenFolder.add(slug); folders.push({ title, url: `https://${SIKHNET}/${slug}` }); }
     }
     for (const [k, v] of Object.entries(o)) if (k !== 'trackInfo') walk(v, depth + 1);
   };

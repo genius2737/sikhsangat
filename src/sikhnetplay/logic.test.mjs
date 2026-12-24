@@ -41,6 +41,21 @@ test('browse and search', () => {
   assert.deepEqual(groups(small, 'artist').map((g) => [g[1], g[2]]), [['Anu', 2], ['Zed', 1]]);
 });
 
+test('an artist is found from the track search, in any script (critique M21)', () => {
+  const c = { ...small, artists: ['Bhai Harjinder Singh Srinagar', 'Anu', ''] };
+  assert.deepEqual(filterTracks(c, { query: 'harjinder' }).map((t) => t[3]), ['japji']);
+  assert.deepEqual(filterTracks(c, { query: 'japji harjinder' }).map((t) => t[3]), ['japji'], 'one word of the title, one of the artist');
+  for (const q of ['harjindar', 'ਹਰਜਿੰਦਰ', 'हरजिंदर']) assert.deepEqual(filterTracks(c, { query: q }).map((t) => t[3]), ['japji'], q);
+  assert.ok(filterTracks(data, { query: 'harjinder' }).length > 500, 'in the real list');
+  assert.deepEqual(filterTracks(c, { artist: 1, query: 'harjinder' }), [], 'never outside the artist chosen');
+});
+test('the menu of SikhNet is not shown as folders (critique M20), and no read date shows (L5)', () => {
+  const names = groups(data, 'category').map((g) => g[1]);
+  for (const n of ['Your 2025 Replay', 'Mainstream']) assert.ok(data.categories.includes(n) && !names.includes(n), n);
+  assert.ok(!names.some((n) => /^Surprise Me/.test(n)));
+  assert.ok(names.includes('Banis') && names.length >= 25);
+  assert.ok(!/readDate/.test(read('../../app/sikhnet-play.tsx')));
+});
 test('the crawler reads names and page names, never the audio address', () => {
   const page = { pageData: { standardPage: { widgets: [{ rows: { items: [
     { title: 'A, "B"', subtitle: 'Anu', rightTitle: '7:33', action: { pathSlug: 'track/a-b', resource: 'https://sikhnet.com/gurbani/audio/play/1', trackInfo: { name: 'A, "B"', artistName: 'Anu', albumName: 'C', playbackTime: '7:33' } } },
