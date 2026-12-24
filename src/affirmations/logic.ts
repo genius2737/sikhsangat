@@ -407,8 +407,19 @@ export function cleanSource(v: any, lists: MyList[]): Source {
   return EMPTY.source;
 }
 
+// The person's recordings are saved by file name only: an iPhone gives the app a new folder on every update, so a full path
+// written before it points nowhere afterwards. `place` turns a name into today's full path. A list written before this rule
+// (24 December 2026) holds full paths: their last part is the name, and the file has moved with the app.
+export const VOICE_FOLDER = 'affirmations-voice';
+export type Place = (name: string) => string;
+const recordingFile = (u: string): string => {
+  const parts = u.split('/'), name = parts.pop()!;
+  return /^[A-Za-z0-9_-]+\.m4a$/.test(name) && (!parts.length || parts.pop() === VOICE_FOLDER) ? name : '';
+};
+export const packState = (s: State): string => JSON.stringify({ ...s, recordings: Object.fromEntries(Object.entries(s.recordings).map(([k, u]) => [k, recordingFile(u) || u])) });
+
 // Whatever is on the phone (old, broken or edited by hand) becomes a valid state.
-export function cleanState(raw: string | null): State {
+export function cleanState(raw: string | null, place?: Place): State {
   let v: any = null;
   try { v = raw ? JSON.parse(raw) : null; } catch { v = null; }
   if (!v || typeof v !== 'object') return EMPTY;
@@ -419,7 +430,10 @@ export function cleanState(raw: string | null): State {
     .slice(0, MAX_LISTS);
   const recordings: Record<string, string> = {};
   if (v.recordings && typeof v.recordings === 'object') {
-    for (const [k, u] of Object.entries(v.recordings)) if (safeId(k) && typeof u === 'string' && /^file:\/\/\S+$/i.test(u)) recordings[k] = u;
+    for (const [k, v0] of Object.entries(v.recordings)) {
+      const name = place && typeof v0 === 'string' ? recordingFile(v0) : '', u = name ? place!(name) : v0;
+      if (safeId(k) && typeof u === 'string' && /^file:\/\/\S+$/i.test(u)) recordings[k] = u;
+    }
   }
   return { prefs: cleanPrefs(v.prefs), lists, recordings, source: cleanSource(v.source, lists), gone: cleanGone(v.gone) };
 }

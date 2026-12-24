@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_PREFS, EMPTY, FLASH_MS, FADE_MS, MAX_ITEMS, MODES, SAFE_MAX, SCHEME_IDS, SILENT_BG_MAX, SILENT_VOICE, SLEEP_OPTIONS, SPEEDS, THEMES,
   TEXT_DEFAULT, TEXT_MAX, TEXT_MIN, WHISPER_MIN,
-  NO_BG_HEADINGS, addItem, bgAllowed, checkText, cleanBg, clampTextSize, cleanPrefs, cleanState, colours, contrast, copyTheme, countByTheme, createList, deleteList, durationFor,
+  NO_BG_HEADINGS, addItem, bgAllowed, checkText, cleanBg, clampTextSize, cleanPrefs, cleanState, packState, colours, contrast, copyTheme, countByTheme, createList, deleteList, durationFor,
   editItem, effectiveMode, linesFor, locate, looksLikeGurbani, mix, moveItem, moveList, newId, orderFor, playsAtOnce, positionAt, recordingName, remaining,
   removeItem, renameList, setRecording, shuffled, sleepDue, startOf, stepVolume, visibleFor, voiceFor,
   NOISE_BED, NOISE_PEAK, MIN_FLASH_GAP_MS, flashAllowed, flashOpacity, noiseBedWav, voiceIn,
@@ -278,6 +278,16 @@ test('saved lists drop bad items, Gurbani lines and unsafe recording paths; the 
   assert.deepEqual(s.lists, [{ id: 'l1', name: 'Morning', items: [{ id: 'm1', text: 'Good day' }] }]);
   assert.deepEqual(s.recordings, { m1: 'file:///data/voice/m1.m4a' });
   assert.deepEqual(s.source, EMPTY.source);
+});
+
+test('recordings are kept by file name, and an old full path is put right after an iPhone update', () => {
+  const place = (n) => `file:///new/Documents/affirmations-voice/${n}`;
+  const old = 'file:///var/mobile/Containers/Data/Application/OLD-ID/Documents/affirmations-voice/mb1-m1.m4a';
+  const s = cleanState(JSON.stringify({ recordings: { m1: old, m2: 'mb2-m2.m4a', m3: '../x.m4a', m4: 'file:///elsewhere/a.m4a' } }), place);
+  assert.deepEqual(s.recordings, { m1: place('mb1-m1.m4a'), m2: place('mb2-m2.m4a'), m4: 'file:///elsewhere/a.m4a' });
+  const kept = packState(s);
+  assert.deepEqual(JSON.parse(kept).recordings, { m1: 'mb1-m1.m4a', m2: 'mb2-m2.m4a', m4: 'file:///elsewhere/a.m4a' });
+  assert.deepEqual(cleanState(kept, place), s);
 });
 
 // ---------- lists ----------
