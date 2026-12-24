@@ -183,9 +183,9 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const open = here ? here.name : `${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? (e.trackId && unavailable('library', e.trackId) ? `. ${L.notNow}` : '') : `. ${L.opensNote}`}`;
     const quiet = (icon: 'open-outline' | 'mic-outline', text: string, a11y: string, onPress: () => void) => (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
         <Icon name={icon} size={18} color={th.icon} />
-        <Text style={[typo('label', text), { color: th.ink, textDecorationLine: 'underline' }]}>{text}</Text>
+        <Text style={[typo('label', text), { flexShrink: 1, color: th.ink, textDecorationLine: 'underline' }]}>{text}</Text>
       </Pressable>
     );
     return (

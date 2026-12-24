@@ -3,7 +3,7 @@ import { AppState, Platform, Pressable, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Button, Card, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
+import { Button, Card, fonts, GURMUKHI_LINE, ListBlock, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
 import { DisplaySection } from '@/display/DisplaySection';
@@ -40,6 +40,7 @@ import { MeaningSettings } from '@/dailyquote/MeaningSettings';
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
 
 // The row to the background affirmations, saying what they are doing now, or why nothing shows.
+AffirmRow.padsItself = true; // it is a ListItem (src/ui.tsx ListGroup)
 function AffirmRow() {
   const ct = useChrome();
   const lang = useChromeLang();
@@ -342,9 +343,9 @@ function ContentRow({ refresh, online }: { refresh: () => Promise<void>; online:
   const detail = row.detail ? ct(row.detail) : undefined;
   return (
     <ListGroup>
-      <View accessibilityLiveRegion="polite">
+      <ListBlock accessibilityLiveRegion="polite">
         <ListItem icon="refresh" onPress={row.canRefresh ? ask : undefined} label={ct(row.label)} detail={detail} a11y={detail ? `${ct(row.label)}. ${detail}` : undefined} />
-      </View>
+      </ListBlock>
     </ListGroup>
   );
 }

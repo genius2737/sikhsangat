@@ -8,6 +8,7 @@ import { joinClosingMarks } from '@/reader/closing';
 import { formatDate } from '@/calendar/logic';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
 
+ResultRow.padsItself = true; // its own 16 px, and the gold wash of the first answer runs to the card's edges (src/ui.tsx ListGroup)
 export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
   const th = useTheme();
   const lines = useLines();

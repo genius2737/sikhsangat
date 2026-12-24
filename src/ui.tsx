@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { LayoutChangeEvent, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewProps, ViewStyle } from 'react-native';
 import { Icon, IconName } from './art/Icon';
 import { Href, router, useFocusEffect, usePathname } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -388,6 +388,12 @@ export function Row({ children, gap = 10, style }: { children: React.ReactNode; 
   return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap }, style]}>{children}</View>;
 }
 
+// A row that draws a ListItem inside something else: ListBlock, or a component marked `padsItself`. Without the mark ListGroup
+// adds its 14 px to the ListItem's own 14, and the row stands 14 px in from the rows around it.
+const padsItself = (c: React.ReactNode) => React.isValidElement(c) && (c.type === ListItem || !!(c.type as { padsItself?: boolean }).padsItself);
+export function ListBlock(props: ViewProps) { return <View {...props} />; }
+ListBlock.padsItself = true;
+
 // Grouped list: one raised paper card, its rows kept apart by thin dividers (not a box each).
 export function ListGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
@@ -396,7 +402,7 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
     <View style={[styles.group, raised(t)]}>
       {items.map((c, i) => (
         // A ListItem pads itself; any other row (a switch row, say) gets the same inset from the card edge.
-        <View key={i} style={[i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined, React.isValidElement(c) && c.type === ListItem ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
+        <View key={i} style={[i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined, padsItself(c) ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
       ))}
     </View>
   );

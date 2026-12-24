@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router, useFocusEffect } from 'expo-router';
-import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { ListBlock, ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
 import { Credit, PlayMark, Tabs } from '@/listen/page';
@@ -173,9 +173,9 @@ function Listen() {
     );
     if (!station.qualities) return row;
     return (
-      <View key={station.key}>
+      <ListBlock key={station.key}>
         {row}
-        <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+        <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingBottom: 8 }}>
           {station.qualities.map((q) => <Pill key={q.key} label={q.quality || ct('Standard')} active={q.key === l.key} accessibilityLabel={ct('{title}, sound quality {quality}', { title: station.title, quality: q.quality || ct('Standard') })}
             onPress={() => {
               setPickedQuality((p) => ({ ...p, [station.key]: q.key }));
@@ -184,7 +184,7 @@ function Listen() {
               if (stationPlaying && next && next.key !== current?.key) play(next);
             }} />)}
         </ScrollRow>
-      </View>
+      </ListBlock>
     );
   };
 
