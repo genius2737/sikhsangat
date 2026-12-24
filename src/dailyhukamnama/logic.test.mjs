@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  LANGS, TEXT, aidsFor, archiveRows, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId, titleDate,
+  LANGS, TEXT, aidsFor, archiveRows, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, recordingTitle, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId, titleDate,
 } from './logic.ts';
 import { pageLocale } from '../chrome/dates.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
@@ -252,6 +252,13 @@ test('dates: the India date, and labels that do not shift with the phone time zo
   }
 });
 
+test('the recording is named by its day in words, never "2026-12-24" (critique M23)', () => {
+  const d = { date: '2026-12-24', ang: 616 };
+  assert.equal(recordingTitle('hukamnama', d, 'en', 'en-GB'), 'Hukamnama, 24 December, Ang 616');
+  assert.equal(recordingTitle('katha', { date: '2026-12-24', ang: null }, 'en', 'en-GB'), 'Katha, Hukamnama, 24 December');
+  assert.equal(recordingTitle('hukamnama', d, 'pa', 'pa-IN'), 'ਹੁਕਮਨਾਮਾ, 24 ਦਸੰਬਰ, ਅੰਗ 616');
+  assert.equal(recordingTitle('hukamnama', d, 'hi', 'hi-IN'), 'हुकमनामा, 24 दिसंबर, अंग 616');
+});
 test('labels exist in all three languages, and the saved language is checked', () => {
   for (const [k, v] of Object.entries(TEXT)) for (const l of LANGS) assert.ok(typeof v[l] === 'string' && v[l].trim(), `${k} has ${l}`);
   assert.equal(cleanPrefs('{"lang":"hi"}').lang, 'hi'); assert.equal(cleanPrefs('nonsense').lang, 'pa'); assert.equal(cleanPrefs({ lang: 'fr' }).lang, 'pa');

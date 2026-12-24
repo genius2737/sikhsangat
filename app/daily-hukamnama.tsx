@@ -18,7 +18,7 @@ import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { lineStarts, roughLine } from '@/library/roughFollow';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, archiveRows, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, scrollForLine, timingsId, titleDate, tr, USER_SCROLL_PAUSE_MS,
+  LANGS, LANG_NAMES, aidsFor, archiveRows, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, recordingTitle, scrollForLine, timingsId, titleDate, tr, USER_SCROLL_PAUSE_MS,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -145,7 +145,7 @@ export default function DailyHukamnama() {
     if (playing(kind)) return listen.toggle();
     listen.play({
       key: keyOf(kind), id: `${kind}:${day.date}`, kind: 'hukamnama', home: `/daily-hukamnama?date=${day.date}`, url, license: day.credit.audio, credit: day.credit.audio, page: day.credit.page,
-      title: `${kind === 'katha' ? tr('katha', 'en') + ', ' : ''}Hukamnama ${day.date}${day.ang ? ', Ang ' + day.ang : ''}`,
+      title: recordingTitle(kind, day, lang, pageLocale(lang)),
       artist: 'SGPC, Sri Harmandir Sahib', theme: '', note: '',
     });
   };

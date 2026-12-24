@@ -187,6 +187,11 @@ export function dayLabel(date: string, locale?: string, parts: Parts = { weekday
   try { return dateIn({ y, m, d }, locale, parts); }
   catch { return date; }
 }
+// The recording's name in the player and on Continue listening: "Hukamnama, 24 December, Ang 616" (critique M23).
+const RECORDING_NAME = { en: 'Hukamnama', pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' };
+export function recordingTitle(kind: 'hukamnama' | 'katha', day: { date: string; ang?: number | null }, lang: Lang, locale?: string): string {
+  return [kind === 'katha' ? TEXT.katha[lang] : '', RECORDING_NAME[lang], dayLabel(day.date, locale, {}), day.ang ? `${TEXT.ang[lang]} ${day.ang}` : ''].filter(Boolean).join(', ');
+}
 // The date in India now (the Hukamnama changes at Amritvela in Amritsar, not at the phone's midnight).
 export function indiaDate(now = new Date()): string {
   const d = new Date(now.getTime() + 330 * 60000);
