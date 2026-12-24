@@ -160,7 +160,7 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
                   active={kb.page === 'shift'} testID="kb-shift" onPress={() => setKb({ ...kb, page: kb.page === 'shift' ? 'base' : 'shift' })} />
               ) : null}
               {r.map((k) => (
-                <KeyButton t={t} baseFont={keyFont} key={k} label={keyFace(k)} a11y={isMark(k) ? `sign ${k}` : k} testID={`kb-key-${k}`} onPress={() => press(k)} />
+                <KeyButton t={t} baseFont={keyFont} key={k} label={keyFace(k)} a11y={isMark(k) ? ct('sign {k}', { k }) : k} testID={`kb-key-${k}`} onPress={() => press(k)} />
               ))}
               {last ? (
                 <KeyButton t={t} baseFont={keyFont} label={icon('backspace-outline')} a11y={ct(KB_TEXT.backspace)} tone="fn" flex={1.4} testID="kb-backspace"
