@@ -1,8 +1,9 @@
 // Tests for src/reader/position.ts. Run: node scripts/test-reader.mjs (Node 22.6+ strips the TypeScript types).
 import assert from 'node:assert/strict';
 import { BAR_TEXT, SLOW_START_MS, readerLayout, tuckAfterScroll, waitingLong } from '../src/reader/layout.ts';
+import { unfinishedToday } from '../src/reader/continue.ts';
 import { cleanSettings } from '../src/settings.ts';
-import { atEnd, autoScrollStep, openAt, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
+import { asksAgain, lastLineSeen, onScreen, packSeen, readThrough, seenBefore, unpackSeen, atEnd, autoScrollStep, openAt, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -159,6 +160,50 @@ test('L1: a recording that has not started after 5 seconds asks for another tap'
   assert.equal(waitingLong(1000, 5999), false);
   assert.equal(waitingLong(1000, 6000), true);
   assert.equal(waitingLong(0, 99999), false, 'nothing is starting');
+});
+
+// ---------- H3: read today ----------
+const many = Array.from({ length: 100 }, (_, i) => ({ y: 20 + i * 100, h: 90 }));
+const walk = (from, to, step = 200, h = 400) => { const s = new Set(); for (let y = from; y <= to; y += step) { const r = onScreen(many, y, h); if (r) for (let i = r[0]; i <= r[1]; i++) s.add(i); } return s; };
+test('H3: read when the last line is visible and most verses have been on screen', () => {
+  const end = 20 + 99 * 100 + 90 - 400; // the last line stands at the bottom edge; the credit under it is not reached
+  assert.equal(lastLineSeen(many, 100, end, 400), true);
+  assert.equal(atEnd(end, 400, 20 + 100 * 100 + 300), false, 'the old rule: not yet, for what stands under the bani');
+  assert.equal(readThrough(true, walk(0, end).size, 100), true);
+  const jumped = new Set([...walk(0, 200), ...walk(end, end)]);
+  assert.equal(readThrough(true, jumped.size, 100), false, 'a jump to the end is not reading');
+  assert.equal(readThrough(false, 100, 100), false, 'not to the end yet');
+  assert.equal(lastLineSeen(many.slice(0, 50), 100, 99999, 400), false, 'the last line is not laid out yet');
+});
+test('H3: the verses seen are kept in short, and shown as the share read', () => {
+  assert.equal(packSeen([3, 1, 2, 9, 7, 8, 20]), '1-3,7-9,20');
+  assert.deepEqual([...unpackSeen('1-3,7-9,20', 9)], [1, 2, 3, 7, 8]);
+  assert.deepEqual([...unpackSeen('x,5-2,-1,1e9', 9)], []);
+  assert.equal(fraction({ verse: 99, ratio: 0, y: 0, at: 1, of: 100, seen: '0-9,96-99' }), 0.14, 'jumped to the end: not 99%');
+  assert.equal(fraction({ verse: 99, ratio: 0, y: 0, at: 1, of: 100, seen: '0-99' }), 0.99);
+  assert.equal(cleanPosition({ verse: 1, seen: '0-4,9' }).seen, '0-4,9');
+  assert.equal('seen' in cleanPosition({ verse: 1, seen: '<b>' }), false);
+  assert.equal(seenBefore({ verse: 10, ratio: 0, y: 0, at: 1 }, 100).size, 10, 'a place from an older build');
+  assert.equal(seenBefore({ verse: 0, ratio: 0, y: 0, at: 1, done: true, seen: '0-9' }, 100).size, 0);
+});
+
+// ---------- M7: continue ----------
+const day = (d, h = 7) => new Date(2026, 11, d, h).getTime();
+const half = (at, more = {}) => ({ verse: 30, ratio: 0, y: 0, of: 60, at, ...more });
+test('M7: Continue offers only an unfinished bani from today, Sukhmani Sahib and the like included, the latest first', () => {
+  const pos = { 'bani:2': half(day(24, 6)), 'src:bani:31:s': half(day(24, 7)), 'bani:4': half(day(23)), 'bani:9': half(day(24), { done: true }), 'bani:10': half(day(24, 8)), 'ang:12': half(day(24)), 'src:page:D:3': half(day(24)), 'bani:21': { ...half(day(24)), verse: 0 } };
+  const list = unfinishedToday({ pos, read: { '2026-12-24': ['bani:10'] } }, day(24, 9));
+  assert.deepEqual(list.map((x) => [x.key, x.id, x.len]), [['src:bani:31:s', 31, 's'], ['bani:2', 2, null]]);
+  assert.deepEqual(unfinishedToday({ pos, read: {} }, day(25)), [], 'a new day starts fresh');
+});
+test('M7: a half-read bani asks on a new day; an Ang, a finished or a barely opened one does not', () => {
+  assert.equal(asksAgain('bani:2', half(day(23, 22)), day(24, 5)), true);
+  assert.equal(asksAgain('src:bani:31:s', half(day(20)), day(24)), true);
+  assert.equal(asksAgain('bani:2', half(day(24, 5)), day(24, 9)), false, 'the same day: straight to the place');
+  assert.equal(asksAgain('ang:12', half(day(23)), day(24)), false);
+  assert.equal(asksAgain('bani:2', half(day(23), { done: true }), day(24)), false);
+  assert.equal(asksAgain('bani:2', { ...half(day(23)), verse: 0 }, day(24)), false);
+  assert.equal(asksAgain('bani:2', undefined, day(24)), false);
 });
 
 console.log(`${n} tests passed`);

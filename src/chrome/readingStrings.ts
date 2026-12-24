@@ -135,4 +135,7 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   'Sehaj Paath recording of this Ang': { pa: 'ਇਸ ਅੰਗ ਦੇ ਸਹਿਜ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ', hi: 'इस अंग के सहज पाठ की रिकॉर्डिंग' },
   'Search by Ang number': { pa: 'ਅੰਗ ਨੰਬਰ ਨਾਲ ਖੋਜੋ', hi: 'अंग संख्या से खोजें' },
   'Nothing matches.': { pa: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।', hi: 'कुछ नहीं मिला।' },
+  'You read part of this on another day.': { pa: 'ਤੁਸੀਂ ਇਸ ਦਾ ਕੁਝ ਹਿੱਸਾ ਕਿਸੇ ਹੋਰ ਦਿਨ ਪੜ੍ਹਿਆ ਸੀ।', hi: 'आपने इसका कुछ हिस्सा किसी और दिन पढ़ा था।' },
+  'Start again': { pa: 'ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ', hi: 'फिर से शुरू करें' },
+  'Continue where you stopped': { pa: 'ਜਿੱਥੇ ਰੁਕੇ ਸੀ ਉੱਥੋਂ ਜਾਰੀ ਰੱਖੋ', hi: 'जहाँ रुके थे वहाँ से जारी रखें' },
 };

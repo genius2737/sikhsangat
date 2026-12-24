@@ -10,9 +10,7 @@ import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { SING_TITLE } from '@/kirtanlibrary/sing';
 import { useApp, todayKey } from '@/store';
-import { NITNEM } from '@/data/nitnem';
-import { useReaderState } from '@/readerState';
-import { fraction } from '@/reader/position';
+import { useContinueBani } from '@/nitnem/useContinue';
 import { useSggsState } from '@/sggsState';
 import { HomeRow } from '@/home/HomeRow';
 import { DASAM_TILE, dasamTileOn, liveKirtanLinks } from '@/home/liveKirtan';
@@ -63,7 +61,6 @@ function FullHome() {
   const { width } = useWindowDimensions();
   const { content, on } = useContent();
   const { state } = useApp();
-  const { state: rs } = useReaderState();
   const { state: ss, ready: sggsReady } = useSggsState();
   const display = useDisplay();
   const c = content.config;
@@ -82,26 +79,20 @@ function FullHome() {
   // Today block on. It names no event, so it does not wait for the Calendar's days to be checked.
   const showCalendarLine = on('calendar') || on('home_today');
 
-  // Continue reading: the Nitnem bani read most recently. Progress saved before lastRead existed has no time,
-  // so fall back to the last bani with saved progress (insertion order) and show no time.
-  const lastBani = NITNEM.map((b) => ({ b, at: state.lastRead['bani:' + b.id] ?? 0 }))
-    .filter((x) => x.at > 0)
-    .sort((x, y) => y.at - x.at)[0];
-  const oldKey = Object.keys(state.progress).filter((k) => k.startsWith('bani:')).pop();
-  const oldBani = NITNEM.find((b) => 'bani:' + b.id === oldKey);
-  const bani = lastBani?.b ?? oldBani ?? NITNEM[0];
-  const openBani = () => router.push({ pathname: '/bani/[id]', params: { id: String(bani.id), title: bani.title } });
+  // Continue reading: the bani left unfinished today, or the next daily bani of this hour (src/nitnem/useContinue.ts).
+  const cont = useContinueBani(today);
   // In Punjabi the bani is named as BaniDB writes it.
-  const baniName = lang === 'pa' && bani.gurmukhi ? bani.gurmukhi : bani.title;
+  const baniName = cont ? (lang === 'pa' && cont.gurmukhi ? cont.gurmukhi : cont.name) : '';
+  const readLabel = ct(cont?.going ? 'Continue reading' : 'Start reading');
   const openHukamnama = () => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama');
   const showSimran = on('simran');
-  const showContinue = on('nitnem') && !!bani;
-  const pct = fraction(rs.pos['bani:' + bani.id]);
+  const showContinue = on('nitnem') && !!cont;
+  const pct = cont?.pct ?? 0;
 
   // Continue from Ang: only once an Ang has been read. Shown above Continue reading when it was read more
   // recently than the bani.
   const showAng = on('sggs') && sggsReady && ss.lastAng != null;
-  const angFirst = showAng && ss.lastAt > (lastBani?.at ?? 0);
+  const angFirst = showAng && ss.lastAt > (cont?.at ?? 0);
   const angRow = showAng ? (
     <HomeRow
       icon="library"
@@ -124,7 +115,7 @@ function FullHome() {
           greeting={greeting(today.getHours(), ct)}
           date={today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (showCalendarLine ? '\n' + calendarLine(today, ct, lang) : '')}
           hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
-          resume={showContinue && showReading ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: baniName, onPress: openBani, progress: pct } : undefined}
+          resume={showContinue && cont && showReading ? { label: readLabel, title: baniName, onPress: cont.open, progress: pct } : undefined}
         />
         <QuickTiles tiles={[
           ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
@@ -154,11 +145,11 @@ function FullHome() {
     reading: (
       <>
         {angFirst ? angRow : null}
-        {showContinue && !polish ? (
-          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${baniName}${lastBani ? ', ' + readAgo(lastBani.at, ct, locale) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
-            <Text style={[typo('small', ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')), { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
+        {showContinue && cont && !polish ? (
+          <HomeRow icon="bookmark" onPress={cont.open} accessibilityLabel={`${readLabel} ${baniName}${cont.going ? ', ' + readAgo(cont.at, ct, locale) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
+            <Text style={[typo('small', readLabel), { color: t.sub }]}>{readLabel}</Text>
             <Text style={[typo('heading', baniName), { color: t.ink }]}>{baniName}</Text>
-            {lastBani ? <Text style={[typo('small', readAgo(lastBani.at, ct, locale)), { color: t.sub }]}>{readAgo(lastBani.at, ct, locale)}</Text> : null}
+            {cont.going ? <Text style={[typo('small', readAgo(cont.at, ct, locale)), { color: t.sub }]}>{readAgo(cont.at, ct, locale)}</Text> : null}
             {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
           </HomeRow>
         ) : null}

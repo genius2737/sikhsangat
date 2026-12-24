@@ -2,8 +2,9 @@
 
 // Where the reader stopped. `verse` is the index of the verse at the top of the screen and `ratio` how far into
 // that verse (0..1), so the spot survives a text size or toggle change. `y` is the raw offset, used only as a fallback.
+// `seen` says which verses have been on screen (packSeen), so a jump to the end is not taken for reading.
 // `of` is the bani's verse count when saved, for the progress shown in lists. `done` means the end was reached.
-export type Position = { verse: number; ratio: number; y: number; at: number; of?: number; done?: boolean };
+export type Position = { verse: number; ratio: number; y: number; at: number; of?: number; done?: boolean; seen?: string };
 
 // Layout of each verse in the scroll content: top y and height.
 export type VerseBox = { y: number; h: number };
@@ -42,6 +43,60 @@ export function atEnd(y: number, viewport: number, content: number, slack = 80):
   return content > 0 && viewport > 0 && y + viewport >= content - slack;
 }
 
+// The verses on screen at offset `y`: the first and the last with a fair part of them showing, or null.
+export function onScreen(boxes: (VerseBox | undefined)[], y: number, viewport: number): [number, number] | null {
+  let first = -1, last = -1;
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i];
+    if (!b || viewport <= 0) continue;
+    const part = Math.min(b.h, 24);
+    if (b.y + b.h - part < y) continue;
+    if (b.y + part > y + viewport) break;
+    if (first < 0) first = i;
+    last = i;
+  }
+  return first < 0 ? null : [first, last];
+}
+
+// Whether the last line of the text itself can be seen. What stands under it (the credit, a link, a Next button) is not
+// the bani, so reading to the last line is enough (H3).
+export function lastLineSeen(boxes: (VerseBox | undefined)[], count: number, y: number, viewport: number): boolean {
+  const b = count > 0 ? boxes[count - 1] : undefined;
+  return !!b && viewport > 0 && b.y + b.h <= y + viewport + 8;
+}
+
+// Read through: the last line is on screen, and most of the verses have been.
+export const readThrough = (lastLine: boolean, seen: number, count: number) => lastLine && count > 0 && seen > count / 2;
+
+// The verses seen, as short runs ("0-34,40"), and back. Anything outside the text or damaged is dropped.
+export function packSeen(seen: Iterable<number>): string {
+  const s = [...new Set(seen)].sort((a, b) => a - b);
+  const out: string[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const from = s[i];
+    while (i + 1 < s.length && s[i + 1] === s[i] + 1) i++;
+    out.push(from === s[i] ? String(from) : `${from}-${s[i]}`);
+  }
+  return out.join(',');
+}
+export function unpackSeen(text: string | undefined, count: number): Set<number> {
+  const out = new Set<number>();
+  for (const part of (text ?? '').split(',')) {
+    const m = /^(\d{1,5})(?:-(\d{1,5}))?$/.exec(part);
+    if (!m) continue;
+    for (let i = Number(m[1]); i <= Math.min(Number(m[2] ?? m[1]), count - 1); i++) out.add(i);
+  }
+  return out;
+}
+// What was seen before this visit. A place kept by an older build has no list: the verses above it were passed.
+export const seenBefore = (saved: Position | undefined, count: number): Set<number> =>
+  (!saved || saved.done ? new Set<number>() : saved.seen !== undefined ? unpackSeen(saved.seen, count) : unpackSeen(saved.verse > 0 ? `0-${saved.verse - 1}` : '', count));
+
+// A half-read bani opened on a later day: it opens at the top and asks "Start again or continue?" (M7). A Guru Granth
+// Sahib Ang, a page or a shabad is not asked about: those are read on from day to day.
+export const asksAgain = (key: string, saved: Position | undefined, now = Date.now()): boolean =>
+  /^(bani|src:bani):/.test(key) && !!saved && !saved.done && saved.at > 0 && (saved.verse > 0 || saved.ratio > 0) && localDay(saved.at) !== localDay(now);
+
 // Where a text opens: its saved place, an older build's raw offset, or the top. A text read to the end, or never opened,
 // opens at the top: said outright, because the Guru Granth Sahib reader and the Amritvela routine swap one text for the
 // next in the same scroll view, and a scroll view does not have to move back up by itself when its content changes.
@@ -64,6 +119,8 @@ export function fraction(pos: Position | undefined): number {
   if (!pos) return 0;
   if (pos.done) return 1;
   if (!pos.of || pos.of <= 0) return 0;
+  // By the verses seen, not by where the person stopped: a jump to the end is not "99% read". Never 1 until it is done.
+  if (pos.seen !== undefined) return Math.min(0.99, unpackSeen(pos.seen, pos.of).size / pos.of);
   return Math.min(1, Math.max(0, (pos.verse + pos.ratio) / pos.of));
 }
 
@@ -89,6 +146,7 @@ export function cleanPosition(raw: unknown): Position | null {
   };
   if (num(p.of) && (p.of as number) > 0) pos.of = Math.floor(p.of as number);
   if (p.done === true) pos.done = true;
+  if (typeof p.seen === 'string' && p.seen.length <= 2000 && /^[\d,-]*$/.test(p.seen)) pos.seen = p.seen;
   return pos;
 }
 

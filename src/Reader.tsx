@@ -25,7 +25,7 @@ import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { usePaathPoints } from './points/store';
 import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
-import { atEnd, autoScrollStep, offsetFor, openAt, positionAt, type VerseBox } from './reader/position';
+import { asksAgain, autoScrollStep, lastLineSeen, offsetFor, onScreen, openAt, packSeen, positionAt, readThrough, seenBefore, type Position, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
@@ -58,6 +58,8 @@ type Target = { verse: number; ratio: number } | { y: number };
 
 // While audio plays the sung verse is kept in view; a hand scroll pauses that for this long.
 const USER_SCROLL_PAUSE_MS = 5000;
+// Reading this many verses from the top answers "Start again or continue?" by itself: start again.
+const ASK_VERSES = 12;
 
 // Optional extras, used only by the Granths and Banis screens (src/sources); without them the reader is as it always was.
 //   aids: the reading-aid switches to show instead of English / Roman (only the ones BaniDB returned for this text).
@@ -169,6 +171,11 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restored = useRef(false);
   const finished = useRef(false);
+  // The verses that have been on screen (H3), and the place left on an earlier day while the reader asks about it (M7).
+  const seen = useRef(new Set<number>());
+  const [earlier, setEarlier] = useState<Position | null>(null);
+  const earlierRef = useRef<Position | null>(null);
+  const ask = (p: Position | null) => { earlierRef.current = p; setEarlier(p); };
   const saved = isFav(saveKey ?? id);
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
@@ -266,6 +273,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     setVerses(null); setErr(''); setMissing(false);
     boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     setHl(-1); setFollowing(false);
+    seen.current = new Set(); ask(null);
     load().then((v) => { if (alive) { loadedFor.current = id; setVerses(v); } }).catch((e) => { if (!alive) return; setMissing(isNotFound(e)); setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)); });
     // Another text in the same reader (the next Ang, the routine's next bani): the place in this one is kept first, as
     // leaving the screen keeps it. Auto-scroll has no scroll-end event, so without this its place was lost.
@@ -293,8 +301,35 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     if (!verses?.length || !rs.ready || restored.current || loadedFor.current !== id) return;
     restored.current = true;
     markRead(id);
-    aimAt(openAt(rs.state.pos[id], state.progress[id], verses.length));
+    const was = rs.state.pos[id];
+    if (asksAgain(id, was)) { ask(was); aimAt({ y: 0 }); return; } // the top, with the question above the text
+    seen.current = seenBefore(was, verses.length);
+    aimAt(openAt(was, state.progress[id], verses.length));
   }, [verses, rs.ready]);
+
+  // "Start again or continue?" answered. Reading on from the top without answering is starting again (see persist).
+  const goOn = (on: boolean) => {
+    const was = earlierRef.current;
+    ask(null);
+    if (!was || !verses) return;
+    seen.current = on ? seenBefore(was, verses.length) : new Set();
+    userAt.current = 0;
+    aimAt(on ? openAt(was, undefined, verses.length) : { y: 0 });
+  };
+
+  // What is on screen now is noted about twice a second, not on every scroll: a verse that only flies past is not read.
+  // The moment the bani has been read through it is marked, without waiting for the person to leave.
+  const isRead = () => !!versesRef.current?.length && readThrough(lastLineSeen(boxes.current, versesRef.current.length, y.current, view.current.h), seen.current.size, versesRef.current.length);
+  useEffect(() => {
+    if (!verses?.length) return;
+    const h = setInterval(() => {
+      if (!restored.current || target.current) return;
+      const r = onScreen(boxes.current, y.current, view.current.h);
+      if (r) for (let i = r[0]; i <= r[1]; i++) seen.current.add(i);
+      if (!finished.current && isRead()) persistRef.current();
+    }, 600);
+    return () => clearInterval(h);
+  }, [verses]);
 
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
@@ -302,7 +337,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   }, [s.fontSize, s.translit, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp.pa, mp.hi, mp.en]);
 
   // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
-  const countPaath = usePaathPoints(baniId, () => restored.current && !!verses?.length && !target.current && atEnd(y.current, view.current.h, view.current.content));
+  const countPaath = usePaathPoints(baniId, () => restored.current && !target.current && isRead());
 
   // `key` is this text's id, or the text just being left when the reader moves on to another (see the load effect):
   // then the verses, layout and offset in the refs are still the old text's, as its rows have not been replaced yet.
@@ -312,12 +347,14 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     const vs = versesRef.current;
     if (!restored.current || !vs?.length || target.current) return;
     if (key === id) countPaath();
-    if (atEnd(y.current, view.current.h, view.current.content)) {
-      if (!finished.current) markFinished(key);
+    // Not answered yet: yesterday's place stays kept, until enough of the bani has been read again from the top.
+    if (earlierRef.current) { if (seen.current.size <= ASK_VERSES) return; ask(null); }
+    if (finished.current) return; // read through in this visit: looking back over it does not make it unread
+    if (isRead()) {
+      markFinished(key);
       finished.current = true;
     } else {
-      finished.current = false;
-      savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length });
+      savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length, seen: packSeen(seen.current) });
     }
     markRead(key);
   };
@@ -546,6 +583,15 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
         onMomentumScrollEnd={() => persist()}
         contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56 }]}
       >
+        {earlier ? (
+          <View accessibilityLiveRegion="polite" style={{ marginBottom: 24, padding: 16, gap: 12, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
+            <Text style={[typo('body', ct('You read part of this on another day.')), { color: t.ink }]}>{ct('You read part of this on another day.')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Pill label={ct('Start again')} icon="refresh" onPress={() => goOn(false)} />
+              <Pill label={ct('Continue where you stopped')} icon="arrow-forward" onPress={() => goOn(true)} />
+            </View>
+          </View>
+        ) : null}
         {verses && header ? header : null}
         {verses?.length && sections?.length && polish && !hasPane ? (
           <PolishSectionsPane
