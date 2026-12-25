@@ -95,7 +95,7 @@ const FAKE_KEY = 'sk-test-ask-' + 'k3y'.repeat(6);
 
 // ---------- fake model and fake BaniDB ----------
 const seen = []; // every request the fake model received
-let reply = (req) => ({ content: [{ type: 'text', text: 'Seva is selfless service, done with love [1]. A sakhi tells of feeding the hungry [2][7].' }], stop_reason: 'end_turn' });
+let reply = (req) => ({ content: [{ type: 'text', text: 'Seva is selfless service, done with love [1]. A sakhi tells of feeding the hungry [2][99].' }], stop_reason: 'end_turn' });
 let modelDelay = 0;
 const fake = http.createServer((req, res) => {
   let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => {
@@ -168,7 +168,7 @@ fake.listen(0, async () => {
 
     // An answer
     r = await j(base, 'POST', '/api/ask', { question: 'What does Gurbani say about seva?' });
-    ok(r.s === 200 && r.j.noSource === false && r.j.language === 'en' && /\[1\]/.test(r.j.answer) && !/\[7\]/.test(r.j.answer), 'an answer with citations; a number that is not a source is removed');
+    ok(r.s === 200 && r.j.noSource === false && r.j.language === 'en' && /\[1\]/.test(r.j.answer) && !/\[99\]/.test(r.j.answer), 'an answer with citations; a number that is not a source is removed');
     const g = r.j.sources.find((s) => s.kind === 'gurbani');
     ok(g && g.gurmukhi === 'ਸੇਵਾ ਕਰਤ ਹੋਇ ਨਿਹਕਾਮੀ ॥' && g.ang === 286 && g.ref.startsWith('Sri Guru Granth Sahib Ji, Ang 286') && g.cited === true, 'the Gurbani source: exactly as BaniDB gave it, with its source and Ang');
     ok(/can be wrong/.test(r.j.note), 'the answer carries the note that it can be wrong');

@@ -48,7 +48,7 @@ export function sakhiLangs(rows: Record<string, unknown>[]): Lang[] {
 }
 
 // ---------- Historical Gurdwaras ----------
-export type HistoricGurdwara = { id: string; name: string; gurmukhi: string; place: string; country: string; lat: number | null; lon: number | null; guru: string; history: string; sources: string[] };
+export type HistoricGurdwara = { id: string; name: string; gurmukhi: string; place: string; country: string; lat: number | null; lon: number | null; guru: string; history: string; historyPa: string; historyHi: string; sources: string[] };
 const coord = (v: unknown, max: number) => { const n = Number(str(v)); return str(v) && Number.isFinite(n) && Math.abs(n) <= max ? n : null; };
 export function toHistoric(rows: unknown): HistoricGurdwara[] {
   if (!Array.isArray(rows)) return [];
@@ -57,20 +57,22 @@ export function toHistoric(rows: unknown): HistoricGurdwara[] {
   for (const r of rows) {
     if (!r || typeof r !== 'object') continue;
     const o = r as Record<string, unknown>;
-    const g = { id: str(o.id), name: str(o.name), gurmukhi: str(o.gurmukhi), place: str(o.place), country: str(o.country), lat: coord(o.lat, 90), lon: coord(o.lon, 180), guru: str(o.guru), history: str(o.history), sources: sourcesList(o.sources) };
+    const g = { id: str(o.id), name: str(o.name), gurmukhi: str(o.gurmukhi), place: str(o.place), country: str(o.country), lat: coord(o.lat, 90), lon: coord(o.lon, 180), guru: str(o.guru), history: str(o.history), historyPa: str(o.historyPa), historyHi: str(o.historyHi), sources: sourcesList(o.sources) };
     if (!g.id || !g.name || !g.history || seen.has(g.id)) continue;
     seen.add(g.id);
     out.push(g);
   }
   return out;
 }
+// Our own history words in the app language: Punjabi or Hindi when the row has them, else the English (never empty).
+export const inLang = (lang: string, en: string, pa: string, hi: string) => (lang === 'pa' && pa) || (lang === 'hi' && hi) || en;
 export const COUNTRIES = ['All', 'India', 'Pakistan'] as const;
 export function filterHistoric(list: HistoricGurdwara[], q: string, country: string = 'All') {
-  return list.filter((g) => (country === 'All' || g.country === country) && has(q, g.name, g.gurmukhi, g.place, g.country, g.guru, g.history));
+  return list.filter((g) => (country === 'All' || g.country === country) && has(q, g.name, g.gurmukhi, g.place, g.country, g.guru, g.history, g.historyPa, g.historyHi));
 }
 
 // ---------- Sikh personalities and martyrs ----------
-export type Personality = { id: string; name: string; gurmukhi: string; years: string; kind: string; summary: string; body: string; sources: string[] };
+export type Personality = { id: string; name: string; gurmukhi: string; years: string; kind: string; summary: string; body: string; summaryPa: string; summaryHi: string; bodyPa: string; bodyHi: string; sources: string[] };
 export function toPersonalities(rows: unknown): Personality[] {
   if (!Array.isArray(rows)) return [];
   const seen = new Set<string>();
@@ -78,7 +80,7 @@ export function toPersonalities(rows: unknown): Personality[] {
   for (const r of rows) {
     if (!r || typeof r !== 'object') continue;
     const o = r as Record<string, unknown>;
-    const p = { id: str(o.id), name: str(o.name), gurmukhi: str(o.gurmukhi), years: str(o.years), kind: str(o.kind), summary: str(o.summary), body: str(o.body), sources: sourcesList(o.sources) };
+    const p = { id: str(o.id), name: str(o.name), gurmukhi: str(o.gurmukhi), years: str(o.years), kind: str(o.kind), summary: str(o.summary), body: str(o.body), summaryPa: str(o.summaryPa), summaryHi: str(o.summaryHi), bodyPa: str(o.bodyPa), bodyHi: str(o.bodyHi), sources: sourcesList(o.sources) };
     if (!p.id || !p.name || !p.body || seen.has(p.id)) continue;
     seen.add(p.id);
     out.push(p);
@@ -86,7 +88,7 @@ export function toPersonalities(rows: unknown): Personality[] {
   return out;
 }
 export const filterPersonalities = (list: Personality[], q: string, kind = 'All') =>
-  list.filter((p) => (kind === 'All' || p.kind === kind) && has(q, p.name, p.gurmukhi, p.years, p.kind, p.summary, p.body));
+  list.filter((p) => (kind === 'All' || p.kind === kind) && has(q, p.name, p.gurmukhi, p.years, p.kind, p.summary, p.body, p.summaryPa, p.summaryHi, p.bodyPa, p.bodyHi));
 
 // ---------- Sikh terms ----------
 export type Term = { id: string; term: string; gurmukhi: string; hindi: string; en: string; pa: string; hi: string; sources: string[] };

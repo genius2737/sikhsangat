@@ -85,7 +85,7 @@ function runOtherTests() {
   // Baby names: paged endpoint, not in /api/content; first letter, origin and review fields; dashboard filters
   {
     const raw = await fetch(base + '/api/content').then((x) => x.text());
-    ok(!('names' in JSON.parse(raw)) && !('events' in JSON.parse(raw)) && !('kirtan' in JSON.parse(raw)) && !('radio' in JSON.parse(raw)) && raw.length < 150 * 1024, `/api/content leaves names, events, the Kirtan library and Radio stations out and stays under 150 KB (${Math.round(raw.length / 1024)} KB)`);
+    ok(!('names' in JSON.parse(raw)) && !('events' in JSON.parse(raw)) && !('kirtan' in JSON.parse(raw)) && !('radio' in JSON.parse(raw)) && raw.length < 175 * 1024, `/api/content leaves names, events, the Kirtan library and Radio stations out and stays under 175 KB (${Math.round(raw.length / 1024)} KB)`);
     r = await j('GET', '/api/names'); const all = r.j;
     ok(r.s === 200 && all.total >= 1000 && all.names.length === 50 && all.offset === 0 && all.limit === 50, '/api/names: first page of 50, with the total');
     ok(all.names.every((n) => n.letter && n.gurmukhi.normalize('NFC').length) && Object.keys(all.letters).length >= 15, '/api/names: every name has its first Gurmukhi letter; letter counts for the filter');

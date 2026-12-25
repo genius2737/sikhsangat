@@ -89,3 +89,7 @@ The 14 Dec review said a Guru's page had "no banis written, no Gurpurab dates, n
   ids and names only; BaniDB's writer for a bani appears only in a test sample, `scripts/samples/banis-2.json`), and the authorship is not written from memory.
   To add it, a script would read BaniDB's own `baniInfo.writer` for each of the 104 banis and save it with the bani list,
   like `scripts/sources/check-sources.mjs` does for the shabad runs; the page could then list them.
+
+## Three languages (26 Dec 2026)
+
+The pages we write ourselves now carry Punjabi and Hindi beside the English: the 10 Guru Sahib (`essence`, `summary`, `teachings`), Sikh personalities and martyrs (`summary`, `body`) and Historical Gurdwaras (`history`), each with a `Pa` and a `Hi` field. The app shows the language the person picked and falls back to the English when a field is empty. Every field is editable in the dashboard (Edit the app, then the list). The Punjabi and Hindi are drafts written for this release: a native speaker must read them before the lists leave review. The names of the Gurus, the places and the dates are not changed. The official pages in the History folder open from their own sites in the language those sites use. A server that already holds the rows gets the new text once, only into empty fields (backend/startersync.js, FILL_ONCE); text the owner wrote is never touched.

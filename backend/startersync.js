@@ -30,20 +30,30 @@ const CORRECTED = {
   },
 };
 
+// Punjabi and Hindi texts added to rows a server already has (26 Dec 2026, Sikh History in three languages): filled in ONCE,
+// only where the stored row has nothing in that field. A text the owner wrote, or cleared on purpose later, is never touched.
+const FILL_ONCE = {
+  personalities: ['summaryPa', 'summaryHi', 'bodyPa', 'bodyHi'],
+  historic_gurdwaras: ['historyPa', 'historyHi'],
+  gurus: ['essencePa', 'essenceHi', 'summaryPa', 'summaryHi', 'teachingsPa', 'teachingsHi'], // not a Review list: only these fields are filled, no row is ever added
+};
+
 // Pure. stored: the server's rows; seed: the starter rows; applied: { id: true } from earlier runs, or null for none.
-function mergeStarters(stored, seed, applied, corrected = {}) {
+function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], addNew = true) {
   const rows = (Array.isArray(stored) ? stored : []).map((r) => (r && typeof r === 'object' ? { ...r } : r));
   const done = { ...(applied || {}) };
   const at = new Map(rows.map((r, i) => [r && String(r.id), i]));
   let added = 0, fixed = 0;
+  const fillAll = (row, s) => { for (const k of fillOnce) { const mark = `${s.id}#${k}`; if (!done[mark]) { done[mark] = true; if (s[k] && !String(row[k] == null ? '' : row[k]).trim()) { row[k] = s[k]; fixed++; } } } };
   for (const s of Array.isArray(seed) ? seed : []) {
     if (!s || !s.id) continue;
     const i = at.get(String(s.id));
     if (i !== undefined) {
+      fillAll(rows[i], s);
       for (const [k, h] of Object.entries(corrected[s.id] || {})) {
         if (s[k] && rows[i][k] !== s[k] && textHash(rows[i][k]) === h) { rows[i][k] = s[k]; fixed++; }
       }
-    } else if (!done[s.id] && (applied || s.review)) {
+    } else if (addNew && !done[s.id] && (applied || s.review)) {
       rows.push({ ...s, review: 'needs review' });
       added++;
     }
@@ -57,7 +67,7 @@ function readJson(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); }
 // Returns { list: { added, fixed } } for the lists that changed. A list with a damaged file is left alone.
 function syncStarters(dataDir, seedDir) {
   const report = {};
-  for (const list of ITEM_COLLECTIONS) {
+  for (const list of [...ITEM_COLLECTIONS, ...Object.keys(FILL_ONCE).filter((l) => !ITEM_COLLECTIONS.includes(l))]) {
     try {
       const seed = readJson(path.join(seedDir, `${list}.json`), null);
       if (!Array.isArray(seed)) continue;
@@ -67,7 +77,7 @@ function syncStarters(dataDir, seedDir) {
       const stored = readJson(file, null);
       // Not stored yet: the server copies the whole starter file when the list is first read, so every row is on record now.
       const r = stored === null ? { added: 0, fixed: 0, applied: { ...(before || {}), ...Object.fromEntries(seed.filter((s) => s && s.id).map((s) => [s.id, true])) } }
-        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list]) : null;
+        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list], FILL_ONCE[list] || [], ITEM_COLLECTIONS.includes(list)) : null;
       if (!r) continue;
       if (r.added || r.fixed) { writeAtomic(file, JSON.stringify(r.rows, null, 2)); writeVersion(dataDir); report[list] = { added: r.added, fixed: r.fixed }; }
       if (!before || Object.keys(r.applied).some((id) => !before[id])) writeAtomic(recFile, JSON.stringify({ applied: r.applied, updatedAt: new Date().toISOString() }));
@@ -76,4 +86,4 @@ function syncStarters(dataDir, seedDir) {
   return report;
 }
 
-module.exports = { syncStarters, mergeStarters, textHash, CORRECTED };
+module.exports = { syncStarters, mergeStarters, textHash, CORRECTED, FILL_ONCE };

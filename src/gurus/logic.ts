@@ -5,6 +5,7 @@ import { writtenDate } from '../chrome/dates.ts';
 export type Guru = {
   id: string; name: string; years: string; gurgaddi: string; born: string; place: string;
   essence: string; summary: string; teachings: string;
+  summaryEn: string; // the English life summary, kept for finding the banis a summary names
 };
 
 // Axis of the timeline strip: Guru Nanak Dev Ji's birth to Guru Gobind Singh Ji's passing.
@@ -13,16 +14,18 @@ export const TIMELINE = { start: 1469, end: 1708 };
 const str = (v: unknown) => (v == null ? '' : String(v).trim());
 
 // Rows come from the admin dashboard (or the bundled seed); anything without an id or name is skipped.
-export function toGurus(rows: unknown): Guru[] {
+// lang 'pa' or 'hi': the Punjabi or Hindi text of a row where it has one, else its English.
+export function toGurus(rows: unknown, lang = 'en'): Guru[] {
   if (!Array.isArray(rows)) return [];
   const out: Guru[] = [];
   const seen = new Set<string>();
   for (const r of rows) {
     if (!r || typeof r !== 'object') continue;
     const o = r as Record<string, unknown>;
+    const pick = (k: string) => (lang === 'pa' || lang === 'hi') && str(o[k + (lang === 'pa' ? 'Pa' : 'Hi')]) ? str(o[k + (lang === 'pa' ? 'Pa' : 'Hi')]) : str(o[k]);
     const g = {
       id: str(o.id), name: str(o.name), years: str(o.years), gurgaddi: str(o.gurgaddi), born: str(o.born), place: str(o.place),
-      essence: str(o.essence), summary: str(o.summary), teachings: str(o.teachings),
+      essence: pick('essence'), summary: pick('summary'), teachings: pick('teachings'), summaryEn: str(o.summary),
     };
     if (!g.id || !g.name || seen.has(g.id)) continue;
     seen.add(g.id);

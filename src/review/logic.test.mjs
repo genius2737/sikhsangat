@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { aboutIn, filterHistoric, filterPersonalities, filterTerms, LANGS, MONTHS_GURMUKHI, pauriOfMonth, pauriRange, sakhiIn, sakhiLangs, termMeaning, toHistoric, toPersonalities, toTerms } from './logic.ts';
+import { aboutIn, inLang, filterHistoric, filterPersonalities, filterTerms, LANGS, MONTHS_GURMUKHI, pauriOfMonth, pauriRange, sakhiIn, sakhiLangs, termMeaning, toHistoric, toPersonalities, toTerms } from './logic.ts';
 import { buildDays, MONTHS_GURMUKHI as CAL_MONTHS } from '../calendar/astro.ts';
 
 const require = createRequire(import.meta.url);
@@ -103,5 +103,16 @@ test('the screens: each behind its own switch, with the review note; text boxes 
   assert.match(read('../../app/history.tsx'), /about-sikhism[\s\S]*personalities[\s\S]*terms/);
   assert.match(read('../../app/gurdwaras.tsx'), /historic-gurdwaras/);
   assert.match(read('../../app/hukamnama.tsx'), /sangrand/);
+});
+test('Sikh History in three languages: Punjabi and Hindi text on every starter row, English shown when a row has none', () => {
+  assert.equal(inLang('pa', 'en', 'ਪ', 'हि'), 'ਪ');
+  assert.equal(inLang('hi', 'en', 'ਪ', 'हि'), 'हि');
+  assert.equal(inLang('pa', 'en', '', 'हि'), 'en');
+  assert.equal(inLang('en', 'en', 'ਪ', 'हि'), 'en');
+  const seed = (f) => JSON.parse(read('../data/seed/' + f + '.json'));
+  for (const p of toPersonalities(seed('personalities'))) assert.ok(p.summaryPa && p.summaryHi && p.bodyPa && p.bodyHi, p.id);
+  for (const g of toHistoric(seed('historic_gurdwaras'))) assert.ok(g.historyPa && g.historyHi, g.id);
+  assert.match(read('../../app/personalities.tsx'), /inLang\(lang, p\.body, p\.bodyPa, p\.bodyHi\)/);
+  assert.match(read('../../app/historic-gurdwaras.tsx'), /inLang\(lang, g\.history, g\.historyPa, g\.historyHi\)/);
 });
 console.log(`\n${n} review-section tests passed`);

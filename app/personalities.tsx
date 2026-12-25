@@ -3,12 +3,13 @@ import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { GText, H, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
+import { useAppLang } from '@/onboarding/store';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { ReviewGate, Sources } from '@/review/components';
-import { FLAG, filterPersonalities, paragraphs, toPersonalities } from '@/review/logic';
+import { FLAG, filterPersonalities, inLang, paragraphs, toPersonalities } from '@/review/logic';
 import { useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
@@ -21,6 +22,7 @@ import { needsDropdown } from '@/dropdown/logic';
 export default function Personalities() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useAppLang();
   const { content, on } = useContent();
   const three = on('keypads');
   const all = useMemo(() => toPersonalities(content.personalities), [content.personalities]);
@@ -58,11 +60,11 @@ export default function Personalities() {
                 <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
                 {p.gurmukhi ? <GText size={16}>{p.gurmukhi}</GText> : null}
                 <Text style={[typo('small', [p.kind, p.years].filter(Boolean).join(' · ')), { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
-                <Text style={[typo('body', p.summary), { color: t.ink, marginTop: 4 }]}>{p.summary}</Text>
+                <Text style={[typo('body', p.summary), { color: t.ink, marginTop: 4 }]}>{inLang(lang, p.summary, p.summaryPa, p.summaryHi)}</Text>
               </EntryRow>
               {isOpen ? (
                 <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
-                  {paragraphs(p.body).map((x, i) => <P key={i} style={{ marginBottom: 10 }}>{x}</P>)}
+                  {paragraphs(inLang(lang, p.body, p.bodyPa, p.bodyHi)).map((x, i) => <P key={i} style={{ marginBottom: 10 }}>{x}</P>)}
                   <Sources list={p.sources} />
                 </View>
               ) : null}

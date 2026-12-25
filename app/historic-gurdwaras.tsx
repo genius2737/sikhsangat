@@ -7,10 +7,11 @@ import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
+import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
 import { mapPage } from '@/links/embed';
 import { ReviewGate, Sources } from '@/review/components';
-import { COUNTRIES, FLAG, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
+import { COUNTRIES, FLAG, inLang, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
 import { PANJ_TAKHT, historicGroups, historicIn } from '@/review/panjTakht';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -83,6 +84,7 @@ export default function HistoricGurdwaras() {
 function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useAppLang();
   const where = [`${g.place} · ${ct(g.country)}`, g.guru].filter(Boolean).join(' · ');
   return (
     <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
@@ -93,7 +95,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
       </EntryRow>
       {open ? (
         <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
-          {paragraphs(g.history).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}
+          {paragraphs(inLang(lang, g.history, g.historyPa, g.historyHi)).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}
           {g.lat !== null && g.lon !== null ? (
             <Button title={ct('Map')} icon="map-outline" tone="ghost" accessibilityLabel={ct('Map of {name}, shown in the app', { name: g.name })}
               onPress={() => openLink(mapPage(g.lat as number, g.lon as number), { title: g.name, source: 'OpenStreetMap' })} />

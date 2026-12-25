@@ -85,6 +85,24 @@ test('a damaged list is left alone, and the others are still checked', () => inD
   assert.equal(fs.readFileSync(path.join(d, 'sakhis.json'), 'utf8'), '{"half');
 }));
 
+test('Punjabi and Hindi texts fill empty fields once; the owner\'s text and a field cleared later stay', () => {
+  const seedRow = { id: 'p1', summary: 'S', summaryPa: 'ਪ', summaryHi: 'हि', bodyPa: 'ਬ' };
+  const stored = [{ id: 'p1', summary: 'S', summaryPa: 'mine' }];
+  const a = mergeStarters(stored, [seedRow], { p1: true }, {}, ['summaryPa', 'summaryHi', 'bodyPa']);
+  assert.equal(a.rows[0].summaryPa, 'mine');
+  assert.equal(a.rows[0].summaryHi, 'हि');
+  assert.equal(a.rows[0].bodyPa, 'ਬ');
+  const cleared = a.rows.map((r) => ({ ...r, bodyPa: '' }));
+  const b = mergeStarters(cleared, [seedRow], a.applied, {}, ['summaryPa', 'summaryHi', 'bodyPa']);
+  assert.equal(b.rows[0].bodyPa, '', 'filled once only');
+});
+
+test('Gurus (not a Review list): only the Punjabi and Hindi fields are filled, no row is added back', () => {
+  const r = mergeStarters([{ id: 'g1', summary: 'S' }], [{ id: 'g1', summaryPa: 'ਪ' }, { id: 'g2', summary: 'new' }], null, {}, ['summaryPa'], false);
+  assert.equal(r.rows.length, 1);
+  assert.equal(r.rows[0].summaryPa, 'ਪ');
+});
+
 test('the server does it before it reads any list', () => {
   const src = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
   assert.ok(src.indexOf("require('./startersync').syncStarters(DATA_DIR, SEED_DIR)") > 0 && src.indexOf("require('./startersync')") < src.indexOf('function load(c)'));

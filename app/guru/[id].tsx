@@ -92,7 +92,7 @@ function Guru() {
   const g = gurus[index];
   // The Guru's name is the page's title, also in the browser's tab and to a screen reader (M43).
   const header = <Stack.Screen options={{ title: g ? (on('header_i18n') ? ct(g.name) : g.name) : ct('The Ten Gurus'), headerStyle: { backgroundColor: t.reader } }} />;
-  const banis = useMemo(() => (g ? banisOf(index + 1, g.summary, BANI_ROWS, baniTitleOf, (n) => BANI_NAMES[n] ?? []) : []), [g, index]);
+  const banis = useMemo(() => (g ? banisOf(index + 1, g.summaryEn, BANI_ROWS, baniTitleOf, (n) => BANI_NAMES[n] ?? []) : []), [g, index]);
   if (!g) return (
     <Screen>
       {header}

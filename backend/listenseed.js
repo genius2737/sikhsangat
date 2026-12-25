@@ -87,7 +87,7 @@ const s = (v) => (v == null ? '' : String(v)).trim();
 const isShown = (r) => !!r && !['hidden', 'needs review'].includes(s(r.status));
 // The link check and the status are for the dashboard. A row that opens the official page shows its credit, so its
 // permission note stays in the dashboard too, and its empty fields are left out (licensed streams keep every field:
-// the player shows the licence). This keeps /api/content small (it must stay under 150 KB, see backend/test.js).
+// the player shows the licence). This keeps /api/content small (it must stay small, 175 KB, see backend/test.js).
 // stream / embed: the official stream and embed player go to the app only when they are https; the app plays them
 // (listener straight to the broadcaster) only while feat_radio is on. An http address stays in the dashboard.
 // streamFrom / embedFrom (where each was published) are notes for the owner and stay in the dashboard.
