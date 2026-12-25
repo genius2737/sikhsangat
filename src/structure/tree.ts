@@ -26,7 +26,7 @@ export function useTree(active = true) {
 }
 
 // What a link entry needs switched on before it is listed.
-const NEEDS: Record<string, string> = { 'x:sggs': 'sggs', 'x:kirtanpothi': 'pothi', 'x:mygutka': 'pothi', 'x:paath': 'paath_audio', 'x:sehaj': 'sehaj', 'x:kirtanlib': 'kirtan_library' };
+const NEEDS: Record<string, string> = { 'x:sggs': 'sggs', 'x:sidhgosht': 'sggs', 'x:kirtanpothi': 'pothi', 'x:mygutka': 'pothi', 'x:paath': 'paath_audio', 'x:sehaj': 'sehaj', 'x:kirtanlib': 'kirtan_library' };
 export function useEntries(tree: ReturnType<typeof useTree>['tree'], id: string): TreeNode[] {
   const { on } = useContent();
   return childrenOf(tree, id).filter((n) => !NEEDS[n.id] || on(NEEDS[n.id]));

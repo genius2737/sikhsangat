@@ -4,6 +4,8 @@ import { API_URL, useContent } from '@/content';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { TileGroup } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
+import { useAppLang } from '@/onboarding/store';
+import { w as proWord, type Lang as ProLang } from '@/professionals/logic';
 import { useRegroup } from '@/structure/regroup';
 import { SING_TITLE } from '@/kirtanlibrary/singTitle';
 import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/name';
@@ -13,6 +15,7 @@ import { shownSections, type MoreRoute } from '@/more/sections';
 export default function More() {
   const { on } = useContent();
   const ct = useChrome();
+  const proLang = (useAppLang() as ProLang) || 'en';
   const regroup = useRegroup();
   useNewsReady(); // the News list is on the phone before News is opened
   // Every tile, by the place it opens (typed by MoreRoute, so none can be missing from or added past src/more/sections.ts).
@@ -51,6 +54,8 @@ export default function More() {
     '/names': on('names') ? <ArchTile icon="happy" label={ct('Baby names')} detail={ct('Names and meanings')} href="/names" /> : null,
     // Kirat (feat_kirat): jobs, businesses and services posted by the sangat; needs the server for the posts.
     '/kirat': on('kirat') && API_URL ? <ArchTile icon="business" label={ct('Kirat')} gurmukhi={NAME_GURMUKHI} detail={ct(SUBTITLE)} href="/kirat" /> : null,
+    // Punjabi and Sikh Professionals (feat_professionals): a directory, needs the server; its own words in three languages.
+    '/professionals': on('professionals') && API_URL ? <ArchTile icon="person-add" label={proWord('title', proLang)} detail={proWord('detail', proLang)} href="/professionals" /> : null,
     '/familytree': on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} detail={ct('Kept on this phone only')} href="/familytree" /> : null,
     '/favorites': <ArchTile icon="heart" label={ct('Saved')} detail={ct('Banis and Angs you saved')} href="/favorites" />,
     '/seva': on('points') ? <ArchTile icon="diya" label={ct('Seva and streak')} detail={ct('Your diya, days and sangat')} href="/seva" /> : null,

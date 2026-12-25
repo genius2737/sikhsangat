@@ -4,3 +4,5 @@ export { default as kirat } from '../../../app/kirat/index';
 export { default as kiratOne } from '../../../app/kirat/[id]';
 export { default as kiratMine } from '../../../app/kirat/mine';
 export { default as kiratPost } from '../../../app/kirat/post';
+export { default as professionals } from '../../../app/professionals/index';
+export { default as professionalsRegister } from '../../../app/professionals/register';

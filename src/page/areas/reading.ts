@@ -7,6 +7,7 @@ export { default as granthsKeertan } from '../../../app/granths/keertan';
 export { default as granthsRead } from '../../../app/granths/read';
 export { default as granthsRehat } from '../../../app/granths/rehat';
 export { default as granthsSource } from '../../../app/granths/source';
+export { default as granthsSidhGosht } from '../../../app/granths/sidhgosht';
 export { default as gutkas } from '../../../app/gutkas/index';
 export { default as gurus } from '../../../app/gurus';
 export { default as guru } from '../../../app/guru/[id]';

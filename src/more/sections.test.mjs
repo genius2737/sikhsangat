@@ -17,7 +17,7 @@ const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-qu
   '/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/radio', '/amritvela', '/sikhnet-play', '/katha', '/videos', '/speeches', '/dhadi',
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',
-  '/kirat']; // Kirat (feat_kirat), added with its section
+  '/kirat', '/professionals']; // Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections
 const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'Sikh history and life', 'Your things', 'Help and about'];
 
 // The tiles as written in the screen: "'/route': <switch> ? <ArchTile ... href=...> : null," one per line.

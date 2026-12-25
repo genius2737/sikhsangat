@@ -68,6 +68,7 @@ const tvGate = require('./tvgate');
 const babyNames = require('./names');
 const feedback = require('./feedback');
 const kirat = require('./kirat');
+const professionals = require('./professionals');
 const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
 const radioCheck = require('./radiocheck');
@@ -546,6 +547,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_professionals', label: 'Feature: Punjabi and Sikh Professionals (a directory of advocates, doctors, chartered accountants and others; people register with name, profession, city, experience, languages, phone and registration number; nothing shows until you approve it in the Professionals page; you can edit, hide and delete, and change the list of professions)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirat', label: 'Feature: Kirat (jobs, businesses, services, requests, seva, satsang and ardas posted by the sangat; each post is hidden until approved in the Kirat page; job, seva and ardas posts end after 45 days, a satsang after its date)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_social_login', label: 'Feature: Sign in with Google and Apple (another way into the same account; needs the keys in docs/LOGIN-SETUP.md and Save my progress online)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_onboarding', label: 'Feature: Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions)', type: 'select', options: ['on', 'off'] },
@@ -666,6 +668,8 @@ const CONFIG_FIELDS = [
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   // On since 2026-12-22 (Kirat is finished): every post stays hidden until it is approved in the dashboard's Kirat page.
   'feat_kirat',
+  // On since 2026-12-25 (finished): every entry stays hidden until it is approved in the dashboard's Professionals page.
+  'feat_professionals',
   // On since 2026-12-22 (the 30-day course is finished): Learn Harmonium's 30 short days; still nothing while feat_harmonium is off.
   'feat_harm_course',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
@@ -957,7 +961,7 @@ function wordsAdmin() {
 // changes, not once per visitor. dataState is the state of those files: name, time, size and number (a rename gives a
 // new one). Files that change with every visitor (accounts, points, posts, counters) are no part of any such list.
 const builtAnswers = guard.answers();
-const PRIVATE_FILES = /^(account|admin-|points|kirat|feedback|news|remind|ask|listen-fail|tv-codes)/;
+const PRIVATE_FILES = /^(account|admin-|points|kirat|professionals|feedback|news|remind|ask|listen-fail|tv-codes)/;
 function dataState() {
   let out = '';
   const add = (name) => { try { const st = fs.statSync(path.join(DATA_DIR, name)); out += `${name}:${st.mtimeMs}:${st.size}:${st.ino};`; } catch { /* gone meanwhile */ } };
@@ -1593,6 +1597,8 @@ const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, c
 
 // Kirat (backend/kirat.js): posts for work and livelihood, kept in DATA_DIR/kirat.json. Hidden until approved in the dashboard.
 const kiratApi = kirat.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
+// Punjabi and Sikh Professionals (backend/professionals.js): a directory kept in DATA_DIR/professionals.json, hidden until approved in the dashboard.
+const professionalsApi = professionals.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
 
 // Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
 const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, changes });
@@ -1761,7 +1767,7 @@ function writeDownWhenDone(req, res, parts, by) {
       try {
         const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue');
         if (!nothing) {
-          const said = changes.said(), area = res.logArea || changelog.areaFor(parts), ownArea = ['points', 'kirat', 'news', 'feedback', 'onboarding', 'import', 'paste'].includes(area);
+          const said = changes.said(), area = res.logArea || changelog.areaFor(parts), ownArea = ['points', 'kirat', 'professionals', 'news', 'feedback', 'onboarding', 'import', 'paste'].includes(area);
           const x = changes.add({ by, what: res.logAs || said.what || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes,
             area, item: res.logItem || said.item || changelog.itemFor(parts), final: said.final || (ownArea && !steps.length ? changelog.NOTHING : ''), warn: said.warn });
           res.setHeader('X-Change', x.id); if (changes.canUndo(x)) res.setHeader('X-Undo', '1');
@@ -1776,7 +1782,7 @@ function writeDownWhenDone(req, res, parts, by) {
 // such a document may have refuse(steps): why not, asked first; trim(steps): the steps that still matter; and
 // check(v, steps): why the result does not fit any more.
 function undoDoc(doc) {
-  const own = { points: pointsApi, kirat: kiratApi, news: newsApi, feedback: feedbackApi, onboarding: onboardingApi }[doc.split(':')[0]];
+  const own = { points: pointsApi, kirat: kiratApi, professionals: professionalsApi, news: newsApi, feedback: feedbackApi, onboarding: onboardingApi }[doc.split(':')[0]];
   if (own) return own.undoDoc(doc);
   if (doc.startsWith('list:') && isCollection(doc.slice(5))) { const c = doc.slice(5); return { read: () => load(c), save: (v) => save(c, v) }; }
   return { config: { read: loadConfig, save: saveConfig }, hidden: { read: hiddenRows, save: saveHiddenRows }, titles: { read: titleMap, save: saveTitleMap }, credits: { read: libraryCredits, save: saveLibraryCredits }, owned: { read: ownedAudio, save: saveOwnedAudio },
@@ -1858,7 +1864,7 @@ async function adminRoute(req, res, parts, url, by) {
       }
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
-      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, kiratPending: kiratApi.counts().pending, kiratReported: kiratApi.counts().reported, calendarEnds: calendarDates.datesEnd(load('events')), config: loadConfig() });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, kiratPending: kiratApi.counts().pending, kiratReported: kiratApi.counts().reported, professionalsPending: professionalsApi.counts().pending, calendarEnds: calendarDates.datesEnd(load('events')), config: loadConfig() });
       // Feature check (job 71): the dashboard tests a public address through the server (backend/adminprobe.js).
       if (parts[2] === 'probe' && req.method === 'POST') {
         const { url: target = '' } = await body(req);
@@ -1869,6 +1875,7 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'tv-codes') return await tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'kirat') return await kiratApi.adminRoute(req, res, parts, url);
+      if (parts[2] === 'professionals') return await professionalsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
@@ -2274,6 +2281,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'kirat') return await kiratApi.publicRoute(req, res, parts, url);
+    if (parts[1] === 'professionals') return await professionalsApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'onboarding') return await onboardingApi.publicRoute(req, res, parts);
     if (parts[1] === 'gurmukhi-sound') return await gurmukhiSoundApi.publicRoute(req, res, parts);
     if (parts[1] === 'harmonium' && parts[2] === 'shabads') return await shabadNotesApi.publicRoute(req, res, parts);

@@ -25,7 +25,7 @@ const throws = (op, o = {}) => { try { S.apply(base, o, op); return ''; } catch 
 (async () => {
   // ---------- the regroup ----------
   const t = S.resolve(base, {});
-  ok(same(ids(t, 'granths'), ['x:sggs', 'x:dasam', 'bani:13', 'x:vaar-b', 'x:vaar-s', 'x:nandlal', 'x:rehit']), 'Granths holds only the granths and writings, Guru Granth Sahib first');
+  ok(same(ids(t, 'granths'), ['x:sggs', 'x:dasam', 'bani:13', 'x:sidhgosht', 'x:vaar-b', 'x:vaar-s', 'x:nandlal', 'x:rehit']), 'Granths holds only the granths and writings, Guru Granth Sahib first');
   ok(!ids(t, 'granths').some((x) => ['f:banis', 'f:keertan'].includes(x)) && ['f:banis', 'f:keertan'].every((x) => ids(t, 'pothi').includes(x)), 'Banis and Amrit Keertan are folders inside Gutkas and Pothi Sahib');
   ok(banis.length === 104 && banis.every((b) => S.pathsOf(t, `bani:${b.id}`).some((p) => p.includes('f:banis'))), 'all 104 banis are in a Banis folder');
   ok(S.pathsOf(t, 'bani:13').length >= 2, 'an item in more than one folder reports every place');

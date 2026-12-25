@@ -188,6 +188,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // The meanings on screen now: named under every line only when there are two or more, else once above the text.
   const shownNow = shownMeaningKeys(aids ? { pa: !!aids.shown.punjabi, hi: !!aids.shown.hindi, en: aids.shown.english } : mp, haveMeaning);
   const nameMeanings = shownNow.length > 1;
+  // A Hindi meaning is wanted but BaniDB has none for this text: the words show in Hindi letters instead, and the page says so.
+  const hindiFallback = !aids && !!verses?.length && !!mp.hi && !has.hindi && has.hindiTranslit;
   const oneMeaning = shownNow.length === 1 ? ROW_LABEL[shownNow[0]].text : null;
   // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
   const hv = useMemo(() => haveScripts(verses), [verses]);
@@ -596,6 +598,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           </View>
         ) : null}
         {verses && header ? header : null}
+        {hindiFallback ? <Text accessibilityLiveRegion="polite" style={[typo('small', HINDI_FALLBACK[lang === 'pa' || lang === 'hi' ? lang : 'en']), { color: t.sub, marginBottom: 12 }]}>{HINDI_FALLBACK[lang === 'pa' || lang === 'hi' ? lang : 'en']}</Text> : null}
         {oneMeaning ? <Text style={[typo('small', tr(oneMeaning, lang)), { color: t.sub, marginBottom: 12 }]}>{tr(oneMeaning, lang)}</Text> : null}
         {verses?.length && sections?.length && polish && !hasPane ? (
           <PolishSectionsPane
@@ -630,7 +633,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             translit={aids ? aids.shown.translit : s.translit}
             punjabi={aids ? !!aids.shown.punjabi : mp.pa}
             hindi={aids ? !!aids.shown.hindi : mp.hi && has.hindi}
-            hindiTranslit={aids ? !!aids.shown.hindiTranslit : s.hindiTranslit && has.hindiTranslit}
+            hindiTranslit={aids ? !!aids.shown.hindiTranslit : (s.hindiTranslit || hindiFallback) && has.hindiTranslit}
             larivaar={s.larivaar}
             gurmukhi={gurmukhiOn}
             meaningsFirst={on('meanings_punjabi')}
@@ -732,6 +735,12 @@ function PaneSheet({ children, still, closeLabel, onClose }: { children: React.R
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
+// Said once above the text when the Hindi meaning is asked for but BaniDB has none: nothing is made up (src/reader/closing.ts keeps the rule).
+const HINDI_FALLBACK = {
+  en: 'BaniDB has no Hindi meaning for this text. The words are shown in Hindi letters instead.',
+  pa: 'ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਥਾਂ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਹਨ।',
+  hi: 'इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। उसकी जगह शब्द हिंदी अक्षरों में दिखाए गए हैं।',
+};
 const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
   v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;

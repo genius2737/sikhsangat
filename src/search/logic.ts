@@ -221,6 +221,7 @@ export const DESTINATIONS: Dest[] = [
   { id: 'history', href: '/history', flag: 'history', label: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' }, words: ['history', 'itihas', 'bhagats', 'gursikhs', 'sahibzade', 'ਇਤਿਹਾਸ', 'ਭਗਤ', 'इतिहास', 'भगत'] },
   { id: 'news', href: '/news', flag: 'news', server: true, label: { en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' }, words: ['khabran', 'khabar', 'headlines', 'newspaper', 'akhbar', 'ਖਬਰਾਂ', 'ਅਖ਼ਬਾਰ', 'खबरें', 'ख़बरें', 'अख़बार'] },
   { id: 'kirat', href: '/kirat', flag: 'kirat', server: true, label: { en: 'Kirat', pa: 'ਕਿਰਤ', hi: 'किरत' }, words: ['jobs', 'job', 'work', 'business', 'businesses', 'services', 'kaam', 'naukri', 'ਕੰਮ', 'ਨੌਕਰੀ', 'ਕਾਰੋਬਾਰ', 'काम', 'नौकरी', 'कारोबार'] },
+  { id: 'professionals', href: '/professionals', flag: 'professionals', server: true, label: { en: 'Professionals', pa: 'ਪੇਸ਼ੇਵਰ', hi: 'पेशेवर' }, words: ['professionals', 'advocate', 'lawyer', 'doctor', 'accountant', 'vakil', 'ਵਕੀਲ', 'ਡਾਕਟਰ', 'ਪੇਸ਼ਾ', 'वकील', 'डॉक्टर', 'पेशा'] },
   { id: 'seva', href: '/seva', flag: 'points', label: { en: 'Seva and streak', pa: 'ਸੇਵਾ ਅਤੇ ਲਗਾਤਾਰਤਾ', hi: 'सेवा और निरंतरता' }, words: ['seva', 'sewa', 'streak', 'diya', 'points', 'my days', 'ਸੇਵਾ', 'ਦੀਵਾ', 'सेवा', 'दीया'] },
   { id: 'credits', href: '/credits', flag: 'credits_page', label: { en: 'Credits', pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' }, words: ['sources of the app', 'licences', 'licenses', 'fonts', 'thanks', 'ਧੰਨਵਾਦ', 'धन्यवाद'] },
   // Pages inside Settings and other sections.

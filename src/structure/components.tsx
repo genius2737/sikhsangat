@@ -13,7 +13,7 @@ export const openFolder = (id: string) => router.push({ pathname: '/granths/fold
 
 type IconName = React.ComponentProps<typeof ListItem>['icon'];
 const ICONS: Record<string, IconName> = {
-  'x:sggs': 'library', 'x:dasam': 'book', 'bani:13': 'flame', 'x:vaar-b': 'reader', 'x:vaar-s': 'reader', 'x:nandlal': 'document-text', 'x:rehit': 'shield-checkmark',
+  'x:sggs': 'library', 'x:dasam': 'book', 'bani:13': 'flame', 'x:sidhgosht': 'book', 'x:vaar-b': 'reader', 'x:vaar-s': 'reader', 'x:nandlal': 'document-text', 'x:rehit': 'shield-checkmark',
   'x:kirtanpothi': 'book', 'x:mygutka': 'albums', 'x:favorites': 'heart', 'x:paath': 'paath-audio', 'x:kirtanlib': 'tanpura', 'f:keertan': 'musical-notes',
 };
 const iconOf = (n: TreeNode): IconName => ICONS[n.id] ?? (n.kind === 'folder' ? 'albums' : 'musical-notes');

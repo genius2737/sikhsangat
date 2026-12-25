@@ -65,6 +65,7 @@ const src = (s) => ({ pathname: '/granths/source', params: { src: s } });
 const LINKS = [
   ['x:sggs', n('Sri Guru Granth Sahib Ji', 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ', 'श्री गुरु ग्रंथ साहिब जी'), { pathname: '/sggs' }],
   ['x:dasam', n('Dasam Bani', 'ਦਸਮ ਬਾਣੀ', 'दसम बाणी'), src('D')],
+  ['x:sidhgosht', n('Sidh Gosht', 'ਸਿਧ ਗੋਸਟਿ', 'सिध गोसटि'), { pathname: '/granths/sidhgosht' }],
   ['x:vaar-b', n('Bhai Gurdas Ji Vaaran', 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ', 'भाई गुरदास जी वारां'), src('B')],
   ['x:vaar-s', n('Bhai Gurdas Singh Ji Vaaran', 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', 'भाई गुरदास सिंह जी वारां'), src('S')],
   ['x:nandlal', n('Bhai Nand Lal Ji', 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', 'भाई नंद लाल जी'), src('N')],
@@ -92,7 +93,7 @@ function defaultTree(banis = [], headings = []) {
   const pick = (list) => list.filter((id) => byId.has(id)).map(bani);
   const groups = folderGroups(ids);
   for (const g of groups) folder(`b:${g.id}`, BANI_FOLDER_NAMES[g.id], g.ids.map(bani));
-  folder('granths', NAMES.granths, ['x:sggs', 'x:dasam', ...pick([CHANDI]), 'x:vaar-b', 'x:vaar-s', 'x:nandlal', 'x:rehit']);
+  folder('granths', NAMES.granths, ['x:sggs', 'x:dasam', ...pick([CHANDI]), 'x:sidhgosht', 'x:vaar-b', 'x:vaar-s', 'x:nandlal', 'x:rehit']);
   folder('pothi', NAMES.pothi, ['f:nitnem', 'f:prayers', 'f:sukhmani', 'f:banis', 'f:keertan', 'f:pothis']);
   folder('audio', NAMES.audio, ['x:paath', 'x:sehaj', 'x:kirtanlib']);
   folder('f:nitnem', NAMES['f:nitnem'], pick(NITNEM_IDS));

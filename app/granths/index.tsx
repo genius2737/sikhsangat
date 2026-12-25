@@ -14,6 +14,8 @@ import { useEntries, useRegroup, useTree } from '@/structure/tree';
 import { TreeTile } from '@/structure/components';
 import { HomeButton } from '@/page/WayOn';
 
+const sidhName = (lang: string) => (lang === 'pa' ? 'ਸਿਧ ਗੋਸਟਿ' : lang === 'hi' ? 'सिध गोसटि' : 'Sidh Gosht');
+
 export default function Granths() {
   const t = useTheme();
   const { on } = useContent();
@@ -64,6 +66,7 @@ export default function Granths() {
         <ArchTile icon="library" label={L.sggs} detail={last('G') ?? L.sggsDetail} onPress={() => router.push('/sggs')} />
         <ArchTile icon="book" label={L.dasam} detail={last('D') ?? L.dasamDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'D' } })} />
         <ArchTile icon="flame" label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
+        <ArchTile icon="chatbubbles" label={sidhName(lang)} onPress={() => router.push('/granths/sidhgosht')} />
         <ArchTile icon="albums" label={L.banis} detail={last('banis') ?? L.banisDetail(API_BANI_COUNT)} onPress={() => router.push('/granths/banis')} />
       </ArchGrid>
 

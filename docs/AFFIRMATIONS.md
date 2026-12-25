@@ -117,3 +117,13 @@ background voice keeps going after the app is closed.
 - **Web and iPhone** say plainly that this works only in the Android app, and offer nothing to press there.
 - **Not verified on a real phone yet**: the drawing over other apps, the notification buttons, the text-to-speech after the
   app is closed, and what each phone maker's battery settings do. See the report in the pull request.
+
+## Windows program (offline) and the website
+
+- **Windows**: `desktop/affirmations/` (Affirmations.ps1 with Start-Affirmations.cmd; see its README.md). One big Start; theme or your own
+  lines; English, Punjabi or both; position; font, size and colour; faintness; seconds between lines, each line and its fade;
+  a soft panel behind the words; a voice with its own volume; a sound file of your own with its own volume; start with Windows.
+  Soft and faint, slow fades, nothing flashes, no hidden sound. Needs nothing installed. Its lines come from this app's words
+  (`node desktop/affirmations/make-lines.mjs`). Not yet tried by a person on a real Windows desktop over a long time, only started and self-tested.
+- **Website**: the web app has the same screens as the phone (`/affirmations`), behind `feat_affirmations`, which stays off until the owner decides.
+  Words show only inside the page while it is open: over other windows and all day need the Windows program or the Android app.

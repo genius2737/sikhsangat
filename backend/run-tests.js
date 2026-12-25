@@ -47,6 +47,7 @@ const COMMANDS = [
   "node adminaudit.test.js",
   "node adminplay.test.js",
   "node feedback.test.js",
+  "node professionals.test.js",
   "node kirat.test.js",
   "node kirat-extra.test.js",
   "node kirat-qa.test.js",

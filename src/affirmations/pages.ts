@@ -10,7 +10,7 @@ export const OPEN_PAGES = [
   '/more', '/account', '/feedback', '/privacy', '/credits', '/calendar', '/names', '/news', '/news-gallery',
   '/gurdwaras', '/historic-gurdwaras', '/my-gurdwaras',
   '/familytree', '/familytree/edit', '/familytree/person', '/familytree/tree',
-  '/kirat', '/kirat/[id]', '/kirat/mine', '/kirat/post', '/seva', '/seva/board',
+  '/kirat', '/kirat/[id]', '/kirat/mine', '/kirat/post', '/professionals', '/professionals/register', '/seva', '/seva/board',
   '/affirmations', '/affirmations/background', '/affirmations/list', '/affirmations/lists', '/affirmations/settings', '/affirmations/voice',
 ] as const;
 
@@ -18,7 +18,7 @@ export const CLOSED_PAGES = [
   // Gurbani, or a line of it: Home has the Hukamnama line, Settings and the introduction a sample
   '/', '/settings', '/onboarding', '/sggs', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/status-cards', '/sangrand', '/nitnem', '/simran',
   '/bani/[id]', '/sehaj-paath', '/paath', '/paath/bani', '/paath/mynitnem', '/pothi', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/gutkas',
-  '/granths', '/granths/banis', '/granths/folder', '/granths/keertan', '/granths/read', '/granths/rehat', '/granths/source',
+  '/granths', '/granths/banis', '/granths/folder', '/granths/keertan', '/granths/read', '/granths/rehat', '/granths/source', '/granths/sidhgosht',
   '/amritvela', '/amritvela-routine', '/amritvela-routine/read', '/alarm', '/vyakhya', '/vyakhya/topic',
   '/search', '/ask', '/favorites', '/saved-page', '/view',
   // kirtan: its players and lists (a shabad's title is its first line)
