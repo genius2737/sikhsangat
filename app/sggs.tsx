@@ -30,6 +30,7 @@ import { useSehajHave } from '@/sehajpaath/have';
 import { onServer, tracksForAng } from '@/sehajpaath/logic';
 import { TITLE as SEHAJ_TITLE } from '@/sehajpaath/logic';
 import { FeatureGate } from '@/page/WayOn';
+import { AngListen } from '@/officiallinks/AngListen';
 
 // "Last read today" or "Last read 3 Dec" in the app language (the date in the phone's own form while it is English).
 const lastRead = (ms: number, ct: ReturnType<typeof useChrome>, lang: string) => {
@@ -145,6 +146,7 @@ function Sggs() {
           header={
             <>
               <Text style={[typo('small', where), { color: t.sub, textAlign: 'center', marginBottom: 16 }]}>{where}</Text>
+              <AngListen ang={ang} />
               {on('vyakhya') || sehaj ? (
                 <Fold key={ang} label={ct(sehaj && on('vyakhya') ? 'Listen and vyakhya' : sehaj ? 'Listen' : 'Vyakhya')} startOpen={on('vyakhya') && vy.mode === 'vyakhya'}>
                   {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}

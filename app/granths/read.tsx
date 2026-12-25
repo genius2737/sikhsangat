@@ -22,6 +22,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
+import { AngListen } from '@/officiallinks/AngListen';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { useChrome } from '@/chrome/useChrome';
 
@@ -144,6 +145,9 @@ export default function Read() {
                   {info.choices.map((c) => <Pill key={c} label={L.lengths[c]} active={c === len} icon={c === len ? 'checkmark' : undefined} onPress={() => router.setParams({ len: c })} />)}
                 </ScrollRow>
               </View>
+            ) : null}
+            {target.kind === 'page' && (target.src === 'D' || target.src === 'G') ? (
+              <View style={{ marginTop: 12 }}><AngListen dasam={target.src === 'D'} ang={target.src === 'G' ? target.n : undefined} /></View>
             ) : null}
             {pothi && shabadId ? (
               <Pill label={L.readAlongPothi} icon="musical-notes" onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(shabadId) } })} />

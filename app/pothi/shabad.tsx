@@ -197,9 +197,10 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           {!following && pa.track ? <Text style={[typo('small', S.tapLine), { color: t.sub, marginBottom: 8 }]}>{S.tapLine}</Text> : null}
           <View onLayout={(e) => { textTop.current = e.nativeEvent.layout.y; }}>
             {shabad.lines.map((l, i) => (
-              <LineRow key={l.id} l={l} i={i} lit={i === lit} t={t} size={p.size} larivaar={p.larivaar} roman={p.roman} english={p.english} punjabi={p.punjabi} onLayoutAt={onLineLayout} onTap={onTap} />
+              <LineRow key={l.id} l={l} i={i} lit={i === lit} t={t} size={p.size} larivaar={p.larivaar} roman={p.roman} english={p.english} punjabi={p.punjabi} hindi={p.hindi} onLayoutAt={onLineLayout} onTap={onTap} />
             ))}
           </View>
+          {p.hindi && shabad.lines.some((l) => !l.hindi && l.hindiLetters) ? <Text style={[typo('small', S.hindiLetters), { color: t.sub, marginTop: 12 }]}>{S.hindiLetters}</Text> : null}
           <Text style={[typo('small', S.creditGurbani), { color: t.sub, marginTop: 12 }]}>{credits(shabad, p, S)}</Text>
           {!list && (shabad.previous || shabad.next) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
@@ -227,6 +228,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
               <Chip t={t} label={S.roman} active={p.roman} onPress={() => setPref('roman', !p.roman)} />
               <Chip t={t} label={S.english} active={p.english} onPress={() => setPref('english', !p.english)} />
               <Chip t={t} label={S.punjabi} active={p.punjabi} onPress={() => setPref('punjabi', !p.punjabi)} />
+              <Chip t={t} label={S.hindi} active={p.hindi} onPress={() => setPref('hindi', !p.hindi)} />
               <Chip t={t} label={S.night} icon="moon" active={p.night} onPress={() => setPref('night', !p.night)} />
               <Chip t={t} label={S.awake} icon="sunny" active={p.awake} onPress={() => setPref('awake', !p.awake)} />
               <Chip t={t} label={S.speed(S.speeds[p.speed])} icon="speedometer" a11y={S.speedTap(S.speeds[p.speed])} onPress={() => setPref('speed', (p.speed + 1) % SPEEDS.length)} />
@@ -264,8 +266,8 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 }
 
 // One line. Memoised so that moving the highlight re-renders two lines, not the whole Shabad.
-const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, english, punjabi, onLayoutAt, onTap }: {
-  l: PothiLine; i: number; lit: boolean; t: Palette; size: number; larivaar: boolean; roman: boolean; english: boolean; punjabi: boolean;
+const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, english, punjabi, hindi, onLayoutAt, onTap }: {
+  l: PothiLine; i: number; lit: boolean; t: Palette; size: number; larivaar: boolean; roman: boolean; english: boolean; punjabi: boolean; hindi: boolean;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onTap: (i: number) => void;
 }) {
   const sub = Math.max(14, size * 0.6);
@@ -281,6 +283,7 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, eng
       <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{larivaar ? l.larivaar : joinClosingMarks(l.gurmukhi)}</Text>
       {roman && l.roman ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 4 }}>{l.roman}</Text> : null}
       {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{joinClosingMarks(l.punjabi)}</Text> : null}
+      {hindi && (l.hindi || l.hindiLetters) ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 4 }}>{l.hindi || l.hindiLetters}</Text> : null}
       {english && l.english ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{l.english}</Text> : null}
     </Pressable>
   );

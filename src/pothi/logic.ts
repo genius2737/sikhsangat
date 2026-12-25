@@ -13,6 +13,7 @@ import { LETTER_ROWS, asciiDigits, toGurmukhi } from '../../backend/keyboard.js'
 export type PothiLine = {
   id: string; shabadId: number; gurmukhi: string; larivaar: string; roman: string;
   english: string; englishBy: string; punjabi: string; punjabiBy: string;
+  hindi: string; hindiBy: string; hindiLetters: string; // the Hindi meaning, and the words in Hindi letters (shown only when there is no Hindi meaning)
   ang: number | null; line: number | null;
 };
 export type PothiShabad = {
@@ -31,6 +32,8 @@ export const isShabadId = (v: unknown): v is number => posInt(v, 999999) != null
 // The Reader shows English in this order (src/api/banidb.ts); the Pothi keeps the same order and also says who wrote it.
 export const ENGLISH_BY: [string, string][] = [['bdb', 'BaniDB'], ['ssk', 'Dr. Sant Singh Khalsa'], ['ms', 'Bhai Manmohan Singh']];
 export const PUNJABI_BY: [string, string][] = [['ss', 'Prof. Sahib Singh'], ['ft', 'Faridkot Teeka'], ['bdb', 'BaniDB'], ['ms', 'Bhai Manmohan Singh']];
+// BaniDB's Hindi meaning (translation.hi). Only the source's own name is said: BaniDB.
+export const HINDI_BY: [string, string][] = [['ss', 'BaniDB'], ['sts', 'BaniDB']];
 function pickBy(src: any, order: [string, string][], text: (v: unknown) => string): [string, string] {
   for (const [k, by] of order) { const s = text(src?.[k]); if (s) return [s, by]; }
   return ['', ''];
@@ -43,11 +46,13 @@ export function parseLine(raw: unknown): PothiLine | null {
   if (!gurmukhi || !shabadId) return null;
   const [english, englishBy] = pickBy(l.translation?.en, ENGLISH_BY, str);
   const [punjabi, punjabiBy] = pickBy(l.translation?.pu, PUNJABI_BY, (v) => str(obj(v).unicode));
+  const [hindi, hindiBy] = pickBy(l.translation?.hi, HINDI_BY, str);
+  const hl = str(l.transliteration?.hi) || str(l.transliteration?.hindi);
   return {
     id: String(l.verseId ?? `${shabadId}:${gurmukhi}`), shabadId, gurmukhi,
     larivaar: str(l.larivaar?.unicode) || gurmukhi.replace(/\s+/g, ''),
     roman: str(l.transliteration?.en) || str(l.transliteration?.english),
-    english, englishBy, punjabi, punjabiBy,
+    english, englishBy, punjabi, punjabiBy, hindi, hindiBy, hindiLetters: /[\u0900-\u097F]/.test(hl) ? hl : '',
     ang: posInt(l.pageNo, 1430), line: posInt(l.lineNo, 100),
   };
 }
@@ -76,7 +81,7 @@ export function parseSavedShabad(text: string | null): PothiShabad | null {
     const s = (k: string) => str(v[k]);
     return { id, ang: posInt(v.ang, 1430), raag: s('raag'), raagGurmukhi: s('raagGurmukhi'), writer: s('writer'), previous: posInt(v.previous), next: posInt(v.next),
       lines: lines.map((l: any) => ({ id: String(l.id), shabadId: id, gurmukhi: str(l.gurmukhi), larivaar: str(l.larivaar) || str(l.gurmukhi).replace(/\s+/g, ''),
-        roman: str(l.roman), english: str(l.english), englishBy: str(l.englishBy), punjabi: str(l.punjabi), punjabiBy: str(l.punjabiBy), ang: posInt(l.ang, 1430), line: posInt(l.line, 100) })) };
+        roman: str(l.roman), english: str(l.english), englishBy: str(l.englishBy), punjabi: str(l.punjabi), punjabiBy: str(l.punjabiBy), hindi: str(l.hindi), hindiBy: str(l.hindiBy), hindiLetters: str(l.hindiLetters), ang: posInt(l.ang, 1430), line: posInt(l.line, 100) })) };
   } catch {
     return null;
   }
@@ -202,8 +207,8 @@ export const RAAGS: Raag[] = ([
 export const raagById = (id: number) => RAAGS.find((r) => r.id === id) ?? null;
 
 // ---------- reading ----------
-export type Prefs = { size: number; larivaar: boolean; roman: boolean; english: boolean; punjabi: boolean; night: boolean; awake: boolean; speed: number };
-export const DEFAULT_PREFS: Prefs = { size: 26, larivaar: false, roman: true, english: true, punjabi: false, night: false, awake: true, speed: 2 };
+export type Prefs = { size: number; larivaar: boolean; roman: boolean; english: boolean; punjabi: boolean; hindi: boolean; night: boolean; awake: boolean; speed: number };
+export const DEFAULT_PREFS: Prefs = { size: 26, larivaar: false, roman: true, english: true, punjabi: false, hindi: false, night: false, awake: true, speed: 2 };
 export const SIZE_MIN = 16, SIZE_MAX = 48, SIZE_STEP = 2;
 export const SPEEDS = [0.35, 0.6, 0.9, 1.4, 2.1]; // pixels per 40 ms tick
 export const SPEED_NAMES = ['Very slow', 'Slow', 'Medium', 'Fast', 'Very fast'];
@@ -213,7 +218,7 @@ export function cleanPrefs(v: unknown): Prefs {
   const p = obj(v), b = (k: keyof Prefs) => (typeof p[k] === 'boolean' ? p[k] : DEFAULT_PREFS[k]) as boolean;
   return {
     size: typeof p.size === 'number' && isFinite(p.size) ? clampSize(p.size) : DEFAULT_PREFS.size,
-    larivaar: b('larivaar'), roman: b('roman'), english: b('english'), punjabi: b('punjabi'), night: b('night'), awake: b('awake'),
+    larivaar: b('larivaar'), roman: b('roman'), english: b('english'), punjabi: b('punjabi'), hindi: b('hindi'), night: b('night'), awake: b('awake'),
     speed: Number.isInteger(p.speed) && p.speed >= 0 && p.speed < SPEEDS.length ? p.speed : DEFAULT_PREFS.speed,
   };
 }
@@ -224,23 +229,25 @@ export const CREDIT_WORDS = {
   creditGurbani: 'Gurbani and transliteration from BaniDB (banidb.com)',
   creditEnglish: (by: string) => `English translation: ${by}`,
   creditPunjabi: (by: string) => `Punjabi translation: ${by}`,
+  creditHindi: (by: string) => `Hindi translation: ${by}`,
   stop: '.',
   sggs: 'Sri Guru Granth Sahib Ji',
   ang: (n: number) => `Ang ${n}`,
 };
 // Who to thank, from the translations actually shown.
-export function credits(s: PothiShabad, p: Pick<Prefs, 'english' | 'punjabi'>, w: typeof CREDIT_WORDS = CREDIT_WORDS) {
-  const uniq = (k: 'englishBy' | 'punjabiBy') => [...new Set(s.lines.map((l) => l[k]).filter(Boolean))].join(', ');
+export function credits(s: PothiShabad, p: Pick<Prefs, 'english' | 'punjabi'> & { hindi?: boolean }, w: typeof CREDIT_WORDS = CREDIT_WORDS) {
+  const uniq = (k: 'englishBy' | 'punjabiBy' | 'hindiBy') => [...new Set(s.lines.map((l) => l[k]).filter(Boolean))].join(', ');
   const parts: string[] = [w.creditGurbani];
   if (p.english && uniq('englishBy')) parts.push(w.creditEnglish(uniq('englishBy')));
   if (p.punjabi && uniq('punjabiBy')) parts.push(w.creditPunjabi(uniq('punjabiBy')));
+  if (p.hindi && uniq('hindiBy')) parts.push(w.creditHindi(uniq('hindiBy')));
   return parts.join(`${w.stop} `) + w.stop;
 }
 
 // Copy and share as plain text: the Gurmukhi as shown, the chosen lines under it, then where it is and the credit.
 // `w` and `raag` are the words and the raag's name in the app language; the Shabad's own lines are never changed.
-export function shareText(s: PothiShabad, p: Pick<Prefs, 'larivaar' | 'roman' | 'english' | 'punjabi'>, w: typeof CREDIT_WORDS = CREDIT_WORDS, raag = s.raag) {
-  const body = s.lines.map((l) => [p.larivaar ? l.larivaar : l.gurmukhi, p.roman ? l.roman : '', p.punjabi ? l.punjabi : '', p.english ? l.english : ''].filter(Boolean).join('\n')).join('\n\n');
+export function shareText(s: PothiShabad, p: Pick<Prefs, 'larivaar' | 'roman' | 'english' | 'punjabi'> & { hindi?: boolean }, w: typeof CREDIT_WORDS = CREDIT_WORDS, raag = s.raag) {
+  const body = s.lines.map((l) => [p.larivaar ? l.larivaar : l.gurmukhi, p.roman ? l.roman : '', p.punjabi ? l.punjabi : '', p.hindi ? l.hindi || l.hindiLetters : '', p.english ? l.english : ''].filter(Boolean).join('\n')).join('\n\n');
   const where = [s.ang ? w.ang(s.ang) : '', raag, s.writer].filter(Boolean).join(' · ');
   return `${body}\n\n${where ? `${w.sggs}, ${where}\n` : ''}${credits(s, p, w)}`;
 }

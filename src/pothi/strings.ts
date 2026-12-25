@@ -88,6 +88,8 @@ export const S = {
   roman: 'Roman',
   english: 'English',
   punjabi: 'Punjabi',
+  hindi: 'Hindi',
+  hindiLetters: 'BaniDB has no Hindi meaning for some lines. For those the words are shown in Hindi letters.',
   night: 'Night',
   awake: 'Screen on',
   copy: 'Copy',

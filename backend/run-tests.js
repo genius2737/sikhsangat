@@ -88,6 +88,7 @@ const COMMANDS = [
   "node libraryhealth.test.js",
   "node radio24h.test.js",
   "node officiallinks.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/officiallinks/angAudio.test.mjs",
   "node review.test.js",
   "node routes.test.js",
   "node listenkirtan.test.js",
