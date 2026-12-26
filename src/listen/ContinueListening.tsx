@@ -53,6 +53,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const from = resumeOn ? resumeAt(resume, it.key) : 0;
   const isCurrent = current?.key === it.key;
   const playingNow = isCurrent && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
+  if (resumeOnly && isCurrent) return null; // on Listen the player card right above already shows it
   const item = it;
   return (
     <HomeRow

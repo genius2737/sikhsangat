@@ -146,9 +146,9 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       </View>
       {showVolume ? <VolumePanel /> : null}
       <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginTop: 8, marginBottom: 4 }} />
-      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
+      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={3}>{shown}</Text>
       {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[typo('small', flag('track', item.id, item.title)), { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
-      <Text style={[typo('small', subtitle(item, ct)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item, ct)}</Text>
+      <Text style={[typo('small', subtitle(item, ct)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={2}>{subtitle(item, ct)}</Text>
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
         // The singer's Gurmukhi name sits inside this one line, so the line takes the Gurmukhi line height.
         <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center', lineHeight: (item.artist && item.artistGurmukhi) || hasGurmukhi(item.author) ? GURMUKHI_LINE(type.small.fontSize) : type.small.lineHeight }]} numberOfLines={1}>

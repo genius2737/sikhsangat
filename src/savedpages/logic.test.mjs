@@ -74,6 +74,7 @@ test('pictures, dates, credit and text size', () => {
   assert.equal(savedDate('soon'), '');
   assert.equal(creditLine({ siteName: 'Sri Guru Granth Darpan', site: 'gurugranthdarpan.net', savedAt: '2026-12-20T01:00:00Z' }, 'en'),
     'From Sri Guru Granth Darpan (gurugranthdarpan.net), saved on 20 Dec 2026. The text belongs to Sri Guru Granth Darpan.');
+  assert.equal(creditLine({ siteName: 'Sikh History (sikh-history.com)', site: 'sikh-history.com', savedAt: '' }, 'en'), 'From Sikh History (sikh-history.com). The text belongs to Sikh History.', 'the address once');
   assert.ok(creditLine({ siteName: 'SikhNet', site: 'sikhnet.com', savedAt: '' }, 'pa').includes('SikhNet'));
   assert.equal(clampStep(9), 3); assert.equal(clampStep(-9), -2); assert.equal(sizeFor(18, 1), 20);
   assert.equal(word('retry', 'xx'), 'Try again');
