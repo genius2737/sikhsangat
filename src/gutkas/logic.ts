@@ -4,6 +4,7 @@
 import { NITNEM_IDS, readerKey, type BaniEntry, type Folder } from '../sources/logic.ts';
 import { ARDAS } from '../data/nitnem.ts';
 import { ownBaniNames } from '../words/own.ts';
+import { BANI_NAMES } from '../paath/logic.ts';
 
 export type Lang = 'en' | 'pa' | 'hi';
 
@@ -44,11 +45,11 @@ export function rowsOf(banis: BaniEntry[], headings: { id: number; gurmukhi: str
   for (const h of headings) rows.push({ kind: 'keertan', id: h.id, gurmukhi: h.gurmukhi, translit: h.translit, hindi: '' });
   return rows;
 }
-// Every word typed must appear in the Gurmukhi name, the English letters or the Hindi letters (words in any order).
+// Every word typed must appear in the Gurmukhi name, the usual English name ("Asa di Vaar", which BaniDB spells otherwise), the English letters or the Hindi letters (words in any order).
 export function searchRows(rows: Row[], query: string, limit = 60): Row[] {
   const words = fold(query).split(' ').filter(Boolean);
   if (words.length < MIN_SEARCH) return [];
-  const hay = (r: Row) => fold(`${r.gurmukhi} ${r.translit} ${r.hindi}${r.kind === 'bani' ? ` ${ownBaniNames(r.id).join(' ')}` : ''}`);
+  const hay = (r: Row) => fold(`${r.gurmukhi} ${r.translit} ${r.hindi}${r.kind === 'bani' ? ` ${ownBaniNames(r.id).join(' ')} ${BANI_NAMES[r.id] ?? ''}` : ''}`);
   return rows.filter((r) => { const h = hay(r); return words.every((w) => h.includes(w)); }).slice(0, limit);
 }
 

@@ -16,7 +16,7 @@ import banis from '@/search/banis.json';
 import { baniOfTrack, gutkaIds, gutkaParam, nextWithAudio } from './logic';
 
 const EN = new Map((banis.banis as { id: number; en: string }[]).map((b) => [b.id, b.en]));
-const nameOf = (lang: string, id: number) => baniIn(lang, id, baniTitle(id, EN.get(id) ?? ''));
+export const baniLabel = (lang: string, id: number) => baniIn(lang, id, baniTitle(id, EN.get(id) ?? ''));
 
 // Where a bani opens: the seven of Nitnem in their own reader, the others in the Granths and Banis one.
 export const baniHref = (id: number, gutka?: readonly number[]) =>
@@ -42,6 +42,6 @@ export function useGutka(here: number | null | undefined): Gutka | undefined {
   return useMemo(() => {
     if (!on) return undefined;
     const next = nextWithAudio(ids, data, here!);
-    return { ids, here: here!, byBani: data, nextName: next ? nameOf(lang, next) : '' };
+    return { ids, here: here!, byBani: data, nextName: next ? baniLabel(lang, next) : '' };
   }, [on, ids, data, here, lang]);
 }

@@ -2,6 +2,7 @@
 // a native speaker (docs/NATIVE-READER-LIST.md).
 export const READ_AUDIO_TEXT = {
   pages: { en: 'Recordings on their own page (open inside the app)', pa: 'ਆਪਣੇ ਪੰਨੇ ਉੱਤੇ ਰਿਕਾਰਡਿੰਗਾਂ (ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ)', hi: 'अपने पेज पर रिकॉर्डिंग (ऐप के अंदर खुलती हैं)' },
+  more: { en: 'More recordings', pa: 'ਹੋਰ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'और रिकॉर्डिंग' },
   whole: { en: 'Recordings of whole Dasam banis. They are not of this page alone.', pa: 'ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਹ ਸਿਰਫ਼ ਇਸ ਪੰਨੇ ਦੀਆਂ ਨਹੀਂ ਹਨ।', hi: 'पूरी दशम बाणियों की रिकॉर्डिंग। ये केवल इस पेज की नहीं हैं।' },
   wholeFold: { en: 'Listen: whole Dasam banis', pa: 'ਸੁਣੋ: ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ', hi: 'सुनें: पूरी दशम बाणियाँ' },
   none: { en: 'There is no recording of this text here yet. You can read it with auto-scroll.', pa: 'ਇਸ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', hi: 'इस पाठ की रिकॉर्डिंग अभी यहाँ नहीं है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं।' },
