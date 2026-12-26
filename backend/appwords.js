@@ -9,7 +9,7 @@
 // Names and labels only: Gurbani and its meanings come from BaniDB and are not in the list.
 const fs = require('fs');
 const path = require('path');
-const { writeAtomic } = require('./atomicjson');
+const { readStore, writeAtomic } = require('./atomicjson');
 
 const FORMAT = 'sangat-saathi-app-words', LANGS = ['en', 'pa', 'hi'];
 const NAME = { en: 'English', pa: 'Punjabi', hi: 'Hindi' };
@@ -61,9 +61,7 @@ function create(dataDir, { onChange = () => {}, note = () => {}, listFile = path
   }
   // A damaged file is never written over: reading it fails with a clear word, and the app keeps its own words meanwhile.
   function read() {
-    let raw;
-    try { raw = fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return clean({}); throw e; }
-    try { const v = JSON.parse(raw); if (isObj(v) && isObj(v.words)) return clean(v); } catch { /* said below */ }
+    try { const v = readStore(file); if (isObj(v) && isObj(v.words)) return clean(v); } catch (e) { if (e.code === 'ENOENT') return clean({}); if (!(e instanceof SyntaxError)) throw e; }
     throw fault('', 'word-edits.json on the server is damaged. It was left as it is, and nothing was saved. Put a backup of it back, or remove it to start again.', 500);
   }
   function save(next) {

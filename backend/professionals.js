@@ -20,7 +20,8 @@
 // Admin API (dashboard sign-in):
 //   GET    /api/admin/professionals?status=pending|approved|hidden|rejected|all&q=  -> { items, counts, professions, on }
 //   PUT    /api/admin/professionals/:id        edit any field (checked by the same rules)
-//   POST   /api/admin/professionals/:id/approve|hide|show|reject
+//   POST   /api/admin/professionals/:id/approve|show  { _seen }   (409 when the person changed the entry since)
+//   POST   /api/admin/professionals/:id/hide|reject
 //   DELETE /api/admin/professionals/:id        (Undo can put it back for 24 hours; ?forever=1 keeps no copy)
 //   GET    /api/admin/professionals/professions   the editable list of professions
 //   PUT    /api/admin/professionals/professions   { professions: [{ id?, en, pa, hi }] }  (a profession still in use cannot be removed)
@@ -28,7 +29,7 @@
 // An entry that was not approved is deleted for good 30 days later, as in Kirat, so phone numbers do not linger.
 const fs = require('fs');
 const path = require('path');
-const { limiter } = require('./clientip');
+const { limiter, viewLimiter } = require('./clientip');
 const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const { plain } = require('./feedback');
@@ -150,7 +151,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
   const pruneNow = () => { const now = clock(); if (now - prunedAt < HOUR) return; prunedAt = now; if (prune()) save(); };
   const isOn = () => { try { return (config() || {}).feat_professionals === 'on'; } catch { return false; } };
   const reply = (res, code, v) => send(res, code, v);
-  const tries = limiter(TRIES_PER_HOUR, HOUR), stored = limiter(STORED_PER_HOUR, HOUR), views = limiter(VIEWS_PER_HOUR, HOUR), ownerActs = limiter(OWNER_PER_HOUR, HOUR);
+  const tries = limiter(TRIES_PER_HOUR, HOUR), stored = limiter(STORED_PER_HOUR, HOUR), views = viewLimiter(VIEWS_PER_HOUR, HOUR), ownerActs = limiter(OWNER_PER_HOUR, HOUR);
   const LATER = { error: 'Please try again a little later.' };
   const GONE = { error: 'This entry is not there.' };
   const counts = () => ({ pending: state.people.filter((p) => p.status === 'pending').length, approved: state.people.filter((p) => p.status === 'approved').length, hidden: state.people.filter((p) => p.status === 'hidden').length, rejected: state.people.filter((p) => p.status === 'rejected').length, total: state.people.length });
@@ -239,9 +240,9 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
       return reply(res, 200, { items: all.slice(offset, offset + limit).map(publicItem), total: all.length, offset, limit, cities: cityList(profession) });
     }
     if (!parts[3]) {
-      if (!views.take(clientIp(req))) return reply(res, 429, { error: 'Please try again a little later.' });
-      const p = find();
-      return p && isVisible(p) ? reply(res, 200, publicOne(p)) : reply(res, 404, GONE);
+      const p = find(), there = !!p && isVisible(p);
+      if (!views.take(clientIp(req), there && p.id)) return reply(res, 429, { error: 'Please try again a little later.' });
+      return there ? reply(res, 200, publicOne(p)) : reply(res, 404, GONE);
     }
     return reply(res, 404, { error: 'not found' });
   }
@@ -281,9 +282,15 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
       changes.say(`Professionals ${p.id}: changed`, p.id);
       return reply(res, 200, adminItem(p));
     }
+    // Approve and Show again send when the entry on the screen was last changed (_seen): the person may have put other words in it
+    // since, and those nobody has checked.
+    const NEWER = { error: 'The person has changed this entry since you opened this page. Nothing was done. Please read it again.' };
     const set = (status) => { recorded(p.id, () => { p.status = status; p.updatedAt = now; save(); }); changes.say(`Professionals ${p.id}: ${status}`, p.id); return reply(res, 200, adminItem(p)); };
-    if (req.method === 'POST' && action === 'approve') return set('approved');
-    if (req.method === 'POST' && action === 'show') return set('approved');
+    if (req.method === 'POST' && (action === 'approve' || action === 'show')) {
+      const v = await body(req, 2000);
+      if (!(p = find())) return reply(res, 404, { error: 'That entry is not there (it may have been deleted).' });
+      return v && v._seen && v._seen !== p.updatedAt ? reply(res, 409, NEWER) : set('approved');
+    }
     if (req.method === 'POST' && action === 'hide') return set('hidden');
     if (req.method === 'POST' && action === 'reject') return set('rejected');
     if (req.method === 'DELETE' && !action) {

@@ -51,7 +51,7 @@
 // Request bodies are never logged.
 const fs = require('fs');
 const path = require('path');
-const { limiter } = require('./clientip');
+const { limiter, viewLimiter } = require('./clientip');
 const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const zlib = require('zlib');
@@ -555,7 +555,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
   const pruneNow = () => { const now = clock(); if (now - prunedAt < PRUNE_EVERY) return; prunedAt = now; if (pruned(now) | sweepPhotos(now)) save(); };
   const attempts = limiter(ATTEMPTS_PER_HOUR, HOUR), submitHour = limiter(SUBMIT_PER_HOUR, HOUR), submitDay = limiter(SUBMIT_PER_DAY, DAY);
   const reportHour = limiter(REPORT_PER_HOUR, HOUR), reportDay = limiter(REPORT_PER_DAY, DAY), reportOnce = limiter(1, DAY);
-  const views = limiter(VIEWS_PER_HOUR, HOUR), ownerActs = limiter(OWNER_PER_HOUR, HOUR);
+  const views = viewLimiter(VIEWS_PER_HOUR, HOUR), ownerActs = limiter(OWNER_PER_HOUR, HOUR);
   const photoHour = limiter(PHOTO_PER_HOUR, HOUR), photoDay = limiter(PHOTO_PER_DAY, DAY), photoViews = limiter(PHOTO_VIEWS_PER_HOUR, HOUR);
   const isOn = () => config().feat_kirat === 'on';
   const NO_STORE = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -748,7 +748,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
     // Found again once a body has arrived: the post may have been deleted (or ended) meanwhile.
     const again = () => (post = state.posts.find((p) => p.id === parts[3]));
     if (!parts[4] && req.method === 'GET') {
-      if (!views.take(clientIp(req))) return reply(res, 429, { error: 'You have opened a lot of posts in a short time. Please try again a little later.' });
+      if (!views.take(clientIp(req), post && isVisible(post, now) && post.id)) return reply(res, 429, { error: 'You have opened a lot of posts in a short time. Please try again a little later.' });
       if (!post || !isVisible(post, now)) return reply(res, 404, gone);
       return reply(res, 200, publicPost(post));
     }
@@ -876,6 +876,10 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
       return reply(res, 200, adminItem(p, now));
     }
     if (req.method === 'POST' && action === 'approve') {
+      // _seen: when the post on the screen was last changed. The author may have put other words in it since, which nobody has checked.
+      const v = await body(req, 2000);
+      if (!(p = find())) return reply(res, 404, missing);
+      if (v && v._seen && v._seen !== p.updatedAt) return reply(res, 409, { error: 'The author has changed this post since you opened this page. Nothing was done. Please read it again.' });
       const expiresAt = expiryFor(p.type, now, p);
       if (expiresAt > 0 && expiresAt <= now) throw fieldError('startsOn', 'This satsang date has already passed, so it cannot be made public. Edit the date first.');
       recorded(p.id, false, () => { Object.assign(p, { status: 'approved', approvedAt: now, expiresAt, rejectReason: '', updatedAt: now }); learn(p, now); save(); });

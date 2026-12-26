@@ -158,7 +158,7 @@ async function news() {
     await w.go(2 * HOUR); w.web.length = 0; w.story('one', 'Tried again'); w.status.india = 500; assert.equal((await w.go(31 * MIN)).filter((x) => x.to === 'india').length, 1);
     w.status.india = 201; const again = (await w.go(MIN)).filter((x) => x.to === 'india'); assert.equal(again.length, 1); assert.equal(again[0].body, 'Tried again'); assert.deepEqual((await w.go(MIN)).filter((x) => x.to === 'india'), []);
     w.story('one', 'The last one'); w.status.india = 410; await w.go(2 * HOUR); assert.equal(w.A.store.find({ endpoint: w.people.india.endpoint }), null);
-    w.down = true; w.story('one', 'Nobody reachable'); await w.go(2 * HOUR); for (let i = 0; i < 5; i++) await w.go(MIN); w.down = false; assert.deepEqual((await w.go(MIN)).filter((x) => x.to === 'awake'), [], 'given up after 3 tries');
+    w.down = true; w.story('one', 'Nobody reachable'); await w.go(2 * HOUR); for (let i = 0; i < 4; i++) await w.go(HOUR); w.down = false; assert.deepEqual((await w.go(MIN)).filter((x) => x.to === 'awake'), [], 'given up after 5 tries');
   });
   await ok('phones: the same alert through Expo with no access token, and the paper\'s own link for the in-app viewer', async () => {
     const res = {}; await w.A.publicRoute({ method: 'POST', headers: {}, body: { kind: 'expo', token: 'ExponentPushToken[abcdefghij1234]', news: { papers: ['one'] }, tz: 'Asia/Kolkata' } }, res, ['api', 'alerts']); assert.equal(res.code, 200);
@@ -167,7 +167,7 @@ async function news() {
   });
   await ok('all off deletes the row; the file holds the choice and nothing about the person', async () => {
     const raw = JSON.parse(fs.readFileSync(path.join(w.dir, 'news-push.json'), 'utf8')), keys = new Set(raw.web.flatMap((r) => Object.keys(r)));
-    for (const k of keys) assert.ok(['added', 'endpoint', 'p256dh', 'auth', 'news', 'hukamnama', 'quiet', 'tz', 'lang', 'seen', 'day', 'count', 'last', 'tries', 'hukamDay'].includes(k), k);
+    for (const k of keys) assert.ok(['added', 'endpoint', 'p256dh', 'auth', 'news', 'hukamnama', 'quiet', 'tz', 'lang', 'seen', 'day', 'count', 'last', 'tries', 'triesAt', 'hukamDay', 'hukamTries', 'hukamTriesAt'].includes(k), k);
     assert.ok(!JSON.stringify(raw).includes('1.2.3.4')); await w.join('awake', { news: null }); assert.equal(w.A.store.find({ endpoint: w.people.awake.endpoint }), null);
     const res = {}; await w.A.publicRoute({ method: 'DELETE', headers: {}, body: { endpoint: w.people.canada.endpoint } }, res, ['api', 'alerts']); assert.equal(res.code, 200); assert.equal(w.A.store.find({ endpoint: w.people.canada.endpoint }), null);
     await w.A.publicRoute({ method: 'POST', headers: {}, body: { kind: 'web', subscription: { ...w.people.canada.subscription, endpoint: 'https://evil.example/x' }, news: { papers: 'all' } } }, res, ['api', 'alerts']); assert.equal(res.code, 400);
@@ -208,6 +208,46 @@ async function hukamnama() {
     assert.equal((await h.runSlot('06:00')).ran, false); assert.equal(h.ready(), ''); want = true;
     assert.equal((await h.runSlot('06:00')).ran, true); assert.equal(asked.length, 1); assert.match(asked[0], /banidb/); assert.equal(h.ready(), '2026-12-26'); assert.equal((await h.runSlot('06:30')).ran, false, 'one day, one fetch');
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+}
+
+// What a home computer goes through: its internet away for some minutes, a clock put right, a file lost.
+async function rough() {
+  await ok('the internet away for four minutes when the Hukamnama comes: told when it is back, once', async () => {
+    const w = world(); await w.go(); await w.join('h', { news: null, hukamnama: true }); w.T = Date.UTC(2026, 11, 27, 0, 31); w.day = '2026-12-27';
+    w.down = true; for (let i = 0; i < 4; i++) await w.go(MIN); w.down = false; let got = 0; for (let i = 0; i < 60; i++) got += (await w.go(5 * MIN)).length; assert.equal(got, 1); w.end();
+  });
+  await ok('one story, one alert, also when the paper read second says it published first', async () => {
+    const w = world(); w.config.feat_sikh_news = 'on'; await w.go(); await w.join('a'); await w.join('onlyTwo', { news: { papers: ['two'] } });
+    w.story('one', 'Gurdwara Sahib in Surrey opens new langar hall'); assert.deepEqual((await w.go()).map((x) => x.to), ['a']);
+    w.story('two', 'Gurdwara Sahib in Surrey opens a new langar hall', HOUR); assert.deepEqual((await w.go(2 * HOUR)).map((x) => x.to), ['onlyTwo'], 'only somebody who does not read the first paper'); w.end();
+  });
+  await ok('the clock a month ahead and then put right: feeds are read and alerts go on the same day', async () => {
+    const w = world(); await w.go(); await w.join('a', { hukamnama: true }); const T = w.T;
+    w.T += 30 * 24 * HOUR; w.day = '2027-01-25'; w.story('one', 'While the clock was wrong'); await w.go();
+    w.T = T + 24 * HOUR; w.day = '2026-12-27'; w.story('one', 'The clock is right again'); assert.deepEqual((await w.go()).map((x) => x.body).sort(), ['The clock is right again', "Today's Hukamnama is ready to read."]);
+    assert.deepEqual(await w.go(2 * HOUR), []); w.end();
+  });
+  await ok('alerts.json lost: people still hear of the next story, and of nothing old', async () => {
+    const w = world(); await w.go(); await w.join('a'); for (let i = 0; i < 3; i++) { w.story('one', `Seva day ${i}`); assert.equal((await w.go(HOUR)).length, 1); }
+    fs.unlinkSync(path.join(w.dir, 'alerts.json')); w.boot(); assert.deepEqual(await w.go(HOUR), []); w.story('one', 'After the loss'); assert.deepEqual((await w.go(HOUR)).map((x) => x.body), ['After the loss']); w.end();
+  });
+  await ok('the Hukamnama alert switched off in the dashboard: the SGPC\'s post is news again for those who had asked for both', async () => {
+    const w = world(); await w.go(); await w.join('both', { news: { papers: ['sgpc'] }, hukamnama: true }); w.config.feat_hukamnama_alert = 'off'; w.story('sgpc', '26-Dec-2026'); assert.equal((await w.go()).length, 1); w.end();
+  });
+  await ok('one phone token of another Expo project does not take the alert from everybody else', async () => {
+    const rows = Array.from({ length: 20 }, (_, i) => ({ token: `ExponentPushToken[abcdefghij${i}]` })), got = []; let calls = 0;
+    const s = P.sender({ store: { remove() {} }, vapid: {}, env: {}, fetchImpl: async (u, o) => { calls++; const l = JSON.parse(o.body).map((m) => m.to);
+      if (l.length > 1 && l.includes(rows[7].token)) return new Response(JSON.stringify({ errors: [{ code: 'PUSH_TOO_MANY_EXPERIENCE_IDS', details: {} }] }), { status: 400 });
+      got.push(...l); return new Response(JSON.stringify({ data: l.map(() => ({ status: 'ok' })) }), { status: 200 }); } });
+    assert.equal((await s.send({ title: 'T', body: 'B' }, rows)).expo.sent, 20); assert.deepEqual(got.sort(), rows.map((r) => r.token).sort(), 'each once'); assert.ok(calls < 12);
+  });
+  await ok('many people with choices of their own: 400 headlines are compared once, not once per person', async () => {
+    const w = world(); await w.go(); w.config.feat_sikh_news = 'on'; for (let i = 0; i < 400; i++) w.feeds.one.push({ title: `Nagar kirtan and langar seva number ${i} in village ${i * 7}`, slug: 'x' + i, at: w.T - MIN * i }); await w.go(31 * MIN);
+    let compared = 0; const { twins } = require('./sikhnews');
+    w.A.use({ news: { on: () => true, paused: () => false, important: () => false, papers: () => [], list: () => { compared++; return w.N._items().map((i) => ({ ...i, sourceName: i.source, topic: '' })); }, twins } });
+    for (let i = 0; i < 300; i++) w.A.store.put({ token: `ExponentPushToken[abcdefghij${i}]` }, { news: { papers: ['one'], except: ['p' + i], skip: [], calm: true }, tz: 'Asia/Kolkata', quiet: false, seen: 0 }, w.T);
+    w.story('one', 'New seva at Sri Darbar Sahib'); await w.go(); assert.equal(w.phones.length, 300); assert.equal(compared, 1); w.end();
   });
 }
 
@@ -259,4 +299,4 @@ async function server() {
   } finally { srv.kill(); await new Promise((r) => { srv.on('exit', r); setTimeout(r, 3000); }); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 }
 
-(async () => { await news(); await hukamnama(); await important(); await server(); console.log(`\nalerts: ${n} tests passed`); })().catch(() => process.exit(1));
+(async () => { await news(); await hukamnama(); await rough(); await important(); await server(); console.log(`\nalerts: ${n} tests passed`); })().catch(() => process.exit(1));

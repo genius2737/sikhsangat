@@ -237,7 +237,7 @@
   const mapNumber = (n, max) => (typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= max ? String(Math.round(n * 1e5) / 1e5) : '');
   const mapPoint = (p) => { const a = mapNumber(p && p.lat, 90), b = mapNumber(p && p.lon, 180); return a && b ? `${a},${b}` : ''; };
   // A place's name as Google may be told it: one line, no brackets (they mark the name in the address), 100 characters.
-  const mapWords = (v) => s(v).replace(/[\u0000-\u001f\u007f()<>"]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  const mapWords = (v) => s(v).replace(/[\u0000-\u001f\u007f()<>"]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100).replace(/[\ud800-\udbff]$/, ''); // never half of a letter of two parts
   const mapUrl = (parts) => `${GOOGLE}/maps?${parts.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}&output=embed`;
   const googleMap = {
     place: (p, name) => { const at = mapPoint(p), n = mapWords(name); return at ? mapUrl([['q', n ? `${at}(${n})` : at], ['z', '16']]) : ''; },

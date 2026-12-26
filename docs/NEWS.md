@@ -128,7 +128,7 @@ How `backend/alerts.js` keeps it calm:
   two differ. One story told by two papers alerts once (with Sikh news on).
 - **Never old, never twice**: a feed's first read alerts nobody, nor does a story published over 12 hours before it was first
   seen. Up to where each person has been told is saved before anything goes out, so a restart repeats nothing. A send that fails
-  is tried 3 times.
+  is tried 5 times, over about an hour and a half.
 - The owner's own items wait 5 minutes, so they can be corrected or deleted first.
 - **The Hukamnama**: once a day, when this server has the day's text; never Gurbani in the notification. This alert and the
   daily reminder at a fixed time switch each other off, and the SGPC's daily Hukamnama post is left out of the news alerts of

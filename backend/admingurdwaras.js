@@ -24,7 +24,7 @@ async function paintGurdwaraFinder() {
     <p class="hint">When somebody searches a place, this server asks OpenStreetMap once and keeps the map's answer, so the next search there is instant. An area is read again after ${gfNum(d.freshDays)} days. It is kept with no name and no exact place of who asked.</p>
     <p id="gfCount" aria-live="polite"><b>${gfNum(d.areas)}</b> ${d.areas === 1 ? 'area' : 'areas'} and <b>${gfNum(d.places)}</b> looked-up ${d.places === 1 ? 'town' : 'towns'} kept${d.areas ? ` (${d.bytes < 1048576 ? `${gfNum(Math.max(1, Math.round(d.bytes / 1024)))} KB` : `${(d.bytes / 1048576).toFixed(1)} MB`}), read between ${esc(gfDay(d.oldest))} and ${esc(gfDay(d.newest))}` : ''}. Common cities ready: ${gfNum(d.cities.ready)} of ${gfNum(d.cities.of)}${d.reading ? '. Reading one now' : ''}.</p>
     ${d.lastError && d.lastError.at > d.lastAnswer ? `<p class="hint">OpenStreetMap last failed on ${esc(new Date(d.lastError.at).toLocaleString())} (${esc(d.lastError.why)}). People's phones then ask it themselves.</p>` : ''}
-    <button type="button" id="gfWarm">Read the common cities now</button>
+    <button type="button" id="gfWarm" ${d.cities.ready >= d.cities.of ? 'disabled' : ''}>Read the common cities now</button>
     <button type="button" id="gfClear" ${d.areas || d.places ? '' : 'disabled'}>Clear the kept areas</button>`;
   $('#gfSave').onclick = async () => {
     try {

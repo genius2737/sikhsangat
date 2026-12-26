@@ -180,14 +180,21 @@ function sender(deps) {
     const drop = (i, who) => { out[i].gone = true; deps.store.remove(who); };
     const phones = [], browsers = [];
     jobs.forEach((j, i) => (j.row.token ? phones : browsers).push(i));
-    for (let at = 0; at < phones.length; at += EXPO_CHUNK) {
-      const chunk = phones.slice(at, at + EXPO_CHUNK);
+    const chunks = [];
+    for (let at = 0; at < phones.length; at += EXPO_CHUNK) chunks.push(phones.slice(at, at + EXPO_CHUNK));
+    while (chunks.length) {
+      const chunk = chunks.shift();
       const msgs = chunk.map((i) => { const m = jobs[i].message; return { to: jobs[i].row.token, title: m.title, body: m.body, data: bare({ kind: m.kind || KIND, url: m.url, path: m.path }), sound: 'default', priority: 'high', channelId: m.channel || 'news', ttl: WEB_TTL }; });
       try {
         const r = await post(fetchImpl, expoUrl, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(expoToken ? { Authorization: `Bearer ${expoToken}` } : {}) }, body: JSON.stringify(msgs) });
         for (const i of chunk) out[i].status = r.status;
-        if (!r.ok) { console.error(`News: Expo push answered HTTP ${r.status}`); continue; }
         const j = await r.json().catch(() => ({}));
+        // One token of another Expo project (anybody can send us one) makes Expo refuse the whole request. It is sent again in
+        // halves, so everybody else still gets their alert.
+        if (chunk.length > 1 && Array.isArray(j && j.errors) && j.errors.some((e) => e && e.code === 'PUSH_TOO_MANY_EXPERIENCE_IDS')) {
+          const half = chunk.length >> 1; chunks.unshift(chunk.slice(0, half), chunk.slice(half)); continue;
+        }
+        if (!r.ok) { console.error(`News: Expo push answered HTTP ${r.status}`); continue; }
         const tickets = Array.isArray(j && j.data) ? j.data : [];
         chunk.forEach((i, n) => {
           const t = tickets[n] || {};

@@ -20,6 +20,7 @@
 //   - The app's own rules hold: a headline hidden in the dashboard, a source switched off, the Sikh filter, the person's
 //     hidden sources and topics, and the calm view (backend/newscalm.js). One story told by two papers alerts once.
 //   - The SGPC's daily Hukamnama post is not alerted to somebody who has the Hukamnama alert: one Hukamnama, one alert.
+//   - Told once also when the paper that is read later says it published first: what counts is which one came here first.
 //   - Only stories that are new: the first read of a feed, and anything published more than FRESH_MS before it was first
 //     seen, is never an alert. Which story each person has been told of is saved before sending, so a restart repeats nothing.
 // The rare alerts that a small model picks (backend/news.js) go only to people who chose "important news only".
@@ -42,7 +43,9 @@ const KEEP_MS = 24 * HOUR; // a story waiting longer than this (quiet hours, the
 const GAP_MS = HOUR; // between two news alerts of one person
 const HUKAM_MS = 18 * HOUR; // the Hukamnama alert is not sent later than this after the Hukamnama came
 const OWN_WAIT_MS = 5 * 60 * 1000; // the owner's own item: time to correct or delete it first
-const TRIES = 3; // sends to one person that fail (not reached, 5xx) before those stories are given up
+// After a send that fails (not reached, 5xx): how long until the next try. After the last of them it is given up. This
+// computer's own internet may be away for a while, so the tries are spread over an hour and a half.
+const WAITS = [1, 5, 20, 60].map((m) => m * 60 * 1000), TRIES = WAITS.length + 1;
 const TOLD_MS = 60 * 24 * HOUR; // how long the ids of stories are remembered, so one that comes back is not new
 const QUIET_FROM = 22, QUIET_TO = 6; // hours of the person's own clock
 const PER_DAY = 6, PER_DAY_MAX = 48;
@@ -114,10 +117,12 @@ function create({ dataDir, config, send, body, clientIp = () => '', env = proces
   const store = push.tokenStore(path.join(dataDir, 'news-push.json'));
   const vapid = push.vapidKeeper(dataDir, { env, log });
   const delivery = push.sender({ store, vapid, origin: () => S.origin, env, fetchImpl, now });
+  // alerts.json was lost or put back from an old copy: the numbers go on from what people were told, or they would hear nothing more.
+  for (const r of store.rows()) if (r.seen > S.n) S.n = r.seen;
   const written = (what, text, r) => { S.log.push({ at: now(), what, text: String(text || '').slice(0, 160), phones: r.expo, web: r.web }); };
 
   // Where the stories and the Hukamnama come from; set by backend/news.js and backend/server.js.
-  //   news: { on(), paused(), important(), papers(), list() newest first, dedupe(list) }     hukam: { on(), date() }
+  //   news: { on(), paused(), important(), papers(), list() newest first, twins(list, ids) }     hukam: { on(), date() }
   let news = null, hukam = null;
   const use = (x) => { if (x.news) news = x.news; if (x.hukam) hukam = x.hukam; };
   const newsOn = () => !!news && news.on();
@@ -138,33 +143,32 @@ function create({ dataDir, config, send, body, clientIp = () => '', env = proces
     }
     save();
   }
-  // What a person's own News list shows, as alerts see it: story id -> the story. The oldest telling of a story is the one
-  // kept, so a second paper's copy of it is never a second alert. People with the same choice share the answer.
-  function shownTo(choice, cache) {
-    const key = JSON.stringify(choice);
-    if (!cache.has(key)) {
-      const all = cache.get('') || news.list(); cache.set('', all);
-      const mine = all.filter((i) => follows(choice, i.source) && !choice.skip.includes(i.topic));
-      const kept = calm.calmList(mine, choice.calm, all).items;
-      cache.set(key, new Map(news.dedupe([...kept].reverse()).map((i) => [i.id, i])));
-    }
-    return cache.get(key);
+  // The News list as alerts see it, worked out once for everybody: the stories, what the calm view keeps, and which of the
+  // stories in `ids` another paper tells too.
+  function view(ids) {
+    const all = news.list();
+    return { all, by: new Map(all.map((i) => [i.id, i])), calm: new Set(calm.calmList(all, true, all).items.map((i) => i.id)), twins: news.twins(all, ids) };
   }
+  const shows = (v, choice, i) => follows(choice, i.source) && !choice.skip.includes(i.topic) && (!choice.calm || v.calm.has(i.id));
+  // Of two papers' copies of one story the one that came here first is the story; the other is never a second alert.
+  const cameFirst = (a, b) => ((S.told[a.id] || 0) - (S.told[b.id] || 0) || a.published - b.published || (a.id < b.id ? -1 : 1)) < 0;
+  const isNewTo = (v, choice, i) => !!i && shows(v, choice, i) && !(v.twins.get(i.id) || []).some((x) => shows(v, choice, x) && cameFirst(x, i));
   async function tickNews(t) {
     const due = S.soon.filter((x) => x.due <= t);
     if (due.length) { S.soon = S.soon.filter((x) => x.due > t); for (const x of due) S.stories.push({ n: ++S.n, id: x.id, source: x.source, at: t }); save(); }
     if (!newsOn() || news.paused()) return;
     const queue = S.stories.filter((x) => t - x.at < KEEP_MS);
     if (!queue.length) return;
-    const top = S.n, limit = perDay(), cache = new Map(), jobs = [], back = [];
+    const top = S.n, limit = perDay(), ownHukam = hukamOn(), jobs = [], back = [];
+    let v = null; // made only when somebody has something waiting
     for (const row of store.rows()) {
       if (!wantsStories(row) || (row.seen || 0) >= top) continue;
       const waiting = queue.filter((x) => x.n > (row.seen || 0));
-      const shown = waiting.length ? shownTo(row.news, cache) : null;
-      const mine = waiting.map((x) => shown.get(x.id)).filter((i) => i && !(row.hukamnama && i.hukamnama)).sort((a, b) => b.published - a.published);
+      if (waiting.length) v ||= view(new Set(queue.map((x) => x.id)));
+      const mine = waiting.map((x) => v.by.get(x.id)).filter((i) => isNewTo(v, row.news, i) && !(ownHukam && row.hukamnama && i.hukamnama)).sort((a, b) => b.published - a.published);
       if (!mine.length) { row.seen = top; continue; }
       const day = localTime(row.tz, t).day, sent = row.day === day ? row.count || 0 : 0;
-      if (quietAt(row, t) || sent >= limit || t - (row.last || 0) < GAP_MS) continue;
+      if (quietAt(row, t) || sent >= limit || between(row.last, t, GAP_MS) || waits(row, 'tries', t)) continue;
       back.push({ seen: row.seen || 0, day: row.day, count: row.count, last: row.last });
       Object.assign(row, { seen: top, day, count: sent + 1, last: t });
       jobs.push({ row, message: newsMessage(mine, row.lang), n: mine.length });
@@ -172,16 +176,20 @@ function create({ dataDir, config, send, body, clientIp = () => '', env = proces
     if (!jobs.length) return;
     store.save(); // who has been told what is on the disk before anything goes out: a restart now repeats nothing
     const results = await delivery.deliver(jobs);
-    // Not reached, or the push service had trouble: the same stories are tried again at the next look, TRIES times in all.
-    results.forEach((r, i) => again(jobs[i].row, r, 'tries', back[i]));
+    // Not reached, or the push service had trouble: the same stories are tried again after a while (WAITS).
+    results.forEach((r, i) => again(jobs[i].row, r, 'tries', back[i], t));
     store.save();
     const newest = jobs.reduce((a, b) => (b.n > a.n ? b : a)).message;
     written('news', newest.path === '/news' ? newest.title : `${newest.title}: ${newest.body}`, delivery.tally(jobs, results)); save();
   }
-  function again(row, r, key, before) {
-    if (r.ok || r.gone) { delete row[key]; return; }
-    row[key] = (row[key] || 0) + 1;
-    if (row[key] >= TRIES) { delete row[key]; return; }
+  // Whether `at` is less than `ms` ago. A time still to come was written while this computer's clock was wrong: not counted.
+  const between = (at, t, ms) => at > 0 && at <= t && t - at < ms;
+  const waits = (row, key, t) => row[key] > 0 && between(row[key + 'At'], t, WAITS[row[key] - 1]);
+  function again(row, r, key, before, t) {
+    const n = (row[key] || 0) + 1;
+    delete row[key]; delete row[key + 'At'];
+    if (r.ok || r.gone || n >= TRIES) return;
+    row[key] = n; row[key + 'At'] = t;
     for (const [k, v] of Object.entries(before)) if (v === undefined) delete row[k]; else row[k] = v;
   }
 
@@ -211,18 +219,18 @@ function create({ dataDir, config, send, body, clientIp = () => '', env = proces
     if (!hukamOn()) return;
     const date = hukam.date(); // today's date once its text is here, else ''
     if (!date) return;
-    if (date > S.hukam.date) { S.hukam = { date, at: t }; save(); }
+    if (date > S.hukam.date || S.hukam.at > t) { S.hukam = { date, at: t }; save(); }
     if (date !== S.hukam.date || t - S.hukam.at > HUKAM_MS) return;
     const jobs = [], back = [];
     for (const row of store.rows()) {
-      if (!row.hukamnama || row.hukamDay === date || quietAt(row, t)) continue;
+      if (!row.hukamnama || row.hukamDay === date || quietAt(row, t) || waits(row, 'hukamTries', t)) continue;
       back.push({ hukamDay: row.hukamDay }); row.hukamDay = date;
       jobs.push({ row, message: hukamMessage(date, row.lang) });
     }
     if (!jobs.length) return;
     store.save();
     const results = await delivery.deliver(jobs);
-    results.forEach((r, i) => again(jobs[i].row, r, 'hukamTries', back[i]));
+    results.forEach((r, i) => again(jobs[i].row, r, 'hukamTries', back[i], t));
     store.save();
     written('hukamnama', date, delivery.tally(jobs, results)); save();
   }
@@ -243,7 +251,7 @@ function create({ dataDir, config, send, body, clientIp = () => '', env = proces
   // ---------- the app's routes ----------
   const hits = new Map(); // address -> times of the last hour, in memory only
   function tooMany(ip) {
-    const t = now(), list = (hits.get(ip) || []).filter((x) => t - x < HOUR);
+    const t = now(), list = (hits.get(ip) || []).filter((x) => x <= t && t - x < HOUR);
     if (list.length >= CHANGES_PER_HOUR) return true;
     list.push(t); hits.set(ip, list);
     if (hits.size > 5000) hits.clear();
@@ -306,7 +314,7 @@ function create({ dataDir, config, send, body, clientIp = () => '', env = proces
   async function test(v) {
     const sub = push.cleanSubscription(v.subscription);
     if (!sub) throw Object.assign(new Error('This browser gave no push address that is known here'), { status: 400, field: 'subscription' });
-    const newest = v.what === 'news' && newsOn() ? [...shownTo({ papers: 'all', except: [], skip: [], calm: true }, new Map()).values()].pop() : null;
+    const seen = v.what === 'news' && newsOn() ? view(new Set()) : null, newest = seen && seen.all.find((i) => seen.calm.has(i.id));
     const m = v.what === 'news' ? (newest ? newsMessage([newest], 'en') : { kind: NEWS_KIND, title: 'News', body: 'There is no headline to show yet.' }) : hukamMessage('test', 'en');
     const job = { row: sub, message: { kind: m.kind, title: `Test: ${m.title}`, body: m.body, path: '/admin', tag: `test:${now()}` } };
     const [r] = await delivery.deliver([job]);

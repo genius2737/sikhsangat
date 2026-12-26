@@ -121,6 +121,7 @@ const j = async (m, p, b, t) => {
   r = await j('POST', `/api/kirat/posts/${named.id}/report`, { reason: 'spam' }); ok(r.s === 404, 'a pending ardas request cannot be reported');
 
   // approve
+  r = await j('POST', `/api/admin/kirat/${named.id}/approve`, { _seen: 1 }, t); ok(r.s === 409, 'a post changed since the dashboard showed it is not approved unread');
   r = await j('POST', `/api/admin/kirat/${named.id}/approve`, null, t);
   ok(r.s === 200 && Math.abs(r.j.expiresAt - r.j.approvedAt - 45 * DAY) < 1000, 'approve ardas: public for 45 days');
   for (const x of [anon, offer, need]) await j('POST', `/api/admin/kirat/${x.id}/approve`, null, t);

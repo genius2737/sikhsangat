@@ -363,7 +363,7 @@ function routes(deps) {
   A.use({ news: {
     on: () => alertsOn(), paused: () => settings().paused, important: () => !!key, papers: () => [...publicSources().map((s) => ({ id: s.id, name: s.name, lang: s.lang })), { id: OWN_SOURCE, name: OWN_NAME, lang: '' }],
     list: () => shownList().map((i) => ({ ...i, published: Date.parse(i.published), hukamnama: i.source !== OWN_SOURCE && /^Hukamnama, \d/.test(i.title) })),
-    dedupe: (list) => (sikhOn() ? sikh.dedupe(list) : list),
+    twins: (list, ids) => (sikhOn() ? sikh.twins(list, ids) : new Map()),
   } });
 
   // ---------- polling ----------
@@ -371,6 +371,8 @@ function routes(deps) {
   async function readFeed(src, { force = false } = {}) {
     const st = feedState[src.id] = feedState[src.id] || {};
     const t = now();
+    // A last read still to come was written while this computer's clock was wrong: it holds nothing back.
+    if (st.lastFetch > t) st.lastFetch = st.nextAt = 0;
     if (st.lastFetch && t - st.lastFetch < MIN_GAP_MS) return { skipped: 'read less than 10 minutes ago' };
     if (!force && st.nextAt && t < st.nextAt) return { skipped: 'waiting after an error' };
     st.lastFetch = t;
