@@ -6,7 +6,6 @@ import { useContent } from '@/content';
 import { audioShown, BANIDB_CREDIT, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
-import { notHereLine } from '@/links/webFrame';
 import { HomeButton } from '@/page/WayOn';
 import { useChrome } from '@/chrome/useChrome';
 
@@ -15,6 +14,7 @@ import { useChrome } from '@/chrome/useChrome';
 function LinkRow({ row, label }: { row: SourceRow; label: string }) {
   const t = useTheme();
   const ct = useChrome();
+  const inPhoneApp = ct('The source page opens inside the Sangat Saathi phone app.');
   const by = ct('By {name}', { name: ct(row.by) });
   const licence = `${ct('Licence: {name}.', { name: ct(row.licence) })}${row.checked ? ' ' + ct('Checked {date}.', { date: row.checked }) : ''}`;
   return (
@@ -26,7 +26,7 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
       {/* On the website, a source page it cannot show gets no link; the credit itself stays (owner, 20 Dec 2026). */}
       {/* 24 Dec 2026: the row then says so plainly, in place of the link. */}
       {isDeadHere(row.link) ? (
-        <Text style={[typo('small', notHereLine(row.link, ct)), { color: t.sub, marginTop: 4 }]}>{notHereLine(row.link, ct)}</Text>
+        <Text style={[typo('small', inPhoneApp), { color: t.sub, marginTop: 4 }]}>{inPhoneApp}</Text>
       ) : (
       <Pressable
         accessibilityRole="link"

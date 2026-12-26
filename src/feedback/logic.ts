@@ -11,7 +11,7 @@ export const MAX_TEXT = 1000;
 export const MAX_CONTACT = 120;
 
 export const CATEGORY_LABELS = {
-  gurbani: 'Gurbani or text mistake', audio: 'Kirtan or audio problem', translation: 'Translation or meaning', bug: 'Bug', idea: 'Idea',
+  gurbani: 'Gurbani or text mistake', audio: 'Kirtan or audio problem', translation: 'Translation or meaning', bug: 'App problem', idea: 'Idea',
 };
 export const CATEGORIES = (['gurbani', 'audio', 'translation', 'bug', 'idea'] as const).map((id) => ({ id, label: CATEGORY_LABELS[id] }));
 export type CategoryId = (typeof CATEGORIES)[number]['id'];

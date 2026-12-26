@@ -62,7 +62,7 @@ export default function HistoricGurdwaras() {
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: title('Historical Gurdwaras') }} />
-      <P muted style={{ marginBottom: 12 }}>{ct('Gurdwaras of India and Pakistan linked with the Gurus and Sikh history. Tap one to read about it and see the way there.')}</P>
+      {all.length ? <P muted style={{ marginBottom: 12 }}>{ct('Gurdwaras of India and Pakistan linked with the Gurus and Sikh history. Tap one to read about it and see the way there.')}</P> : null}
       <ReviewGate flag={FLAG.historic} name={ct('Historical Gurdwaras')}>
         {all.length ? <>
         {scoped.on ? <ScopedBox scope="gurdwaras" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? list.length : null} /> : (
@@ -78,8 +78,9 @@ export default function HistoricGurdwaras() {
         <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 8 }]}>{countLine}</Text>
         </> : null}
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
-        {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? ct('Nothing matches. Try another word.') : ct('Nothing has been published here yet. Please check back soon.')} />}
-        <Text style={[typo('small', mapsCredit), { color: t.sub, marginTop: 8 }]}>{mapsCredit}</Text>
+        {!all.length ? <StateNote art={EmptySaved} body={ct('Nothing has been published here yet. Please check back soon.')} action={on('gurdwaras') ? ct('Find a Gurdwara') : undefined} onAction={() => router.navigate('/gurdwaras')} />
+          : list.length || scoped.active ? null : <StateNote art={EmptySearch} body={ct('Nothing matches. Try another word.')} />}
+        {all.length ? <Text style={[typo('small', mapsCredit), { color: t.sub, marginTop: 8 }]}>{mapsCredit}</Text> : null}
       </ReviewGate>
     </ScrollView>
   );

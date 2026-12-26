@@ -3493,7 +3493,7 @@ module.exports = {
   'Gurbani or text mistake': 'ਗੁਰਬਾਣੀ ਜਾਂ ਲਿਖਤ ਦੀ ਗ਼ਲਤੀ',
   'Kirtan or audio problem': 'ਕੀਰਤਨ ਜਾਂ ਆਵਾਜ਼ ਦੀ ਸਮੱਸਿਆ',
   'Translation or meaning': 'ਅਨੁਵਾਦ ਜਾਂ ਅਰਥ',
-  'Bug': 'ਐਪ ਵਿੱਚ ਨੁਕਸ',
+  'App problem': 'ਐਪ ਵਿੱਚ ਨੁਕਸ',
   'Idea': 'ਵਿਚਾਰ',
   'Seen': 'ਦਿਖੀ',
   'Done': 'ਹੋ ਗਿਆ',

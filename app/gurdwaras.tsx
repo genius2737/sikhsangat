@@ -83,7 +83,7 @@ function Gurdwaras() {
   const answersAt = useRef(0);
   const toAnswers = () => { setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, answersAt.current - 72), animated: true }), 60); };
   const looking = useRef(''); // the town being searched for
-  const quiet = useRef(false); // the search the page starts by itself does not move the page
+  const quiet = useRef(false); // another distance searches again without moving the page
   const newJob = () => { job.current?.abort(); return (job.current = new AbortController()); };
   const cancel = () => { job.current?.abort(); setBusy(''); setError(errorText('cancelled')); };
 
@@ -112,20 +112,8 @@ function Gurdwaras() {
     }
   };
 
-  // Location allowed earlier: the nearest Gurdwaras show by themselves as the page opens. Nothing is asked for here.
-  useEffect(() => {
-    let live = true;
-    locationPermission().then((perm) => {
-      if (!live || perm !== 'granted' || job.current) return;
-      quiet.current = true;
-      askAndLocate();
-    });
-    return () => { live = false; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   const findNearby = async () => {
     if (busy) return; // one search at a time: a second tap while searching does nothing
-    quiet.current = false;
     setError(''); setCityNote('');
     const perm = await locationPermission();
     if (perm === 'granted') return askAndLocate();
@@ -147,14 +135,14 @@ function Gurdwaras() {
   };
 
   // To the city box, with why when there is a reason.
-  const openCity = (note = '') => { setExplain(false); setCityNote(note); if (!quiet.current) setBoxKey((n) => n + 1); quiet.current = false; };
+  const openCity = (note = '') => { setExplain(false); setCityNote(note); setBoxKey((n) => n + 1); };
 
   const searchCity = () => searchTown(city);
   const searchTown = async (typedTown: string) => {
     Keyboard.dismiss();
     const typed = typedTown.trim();
     if (busy && looking.current === typed) return; // a second tap on the same search; another town takes over the one running
-    looking.current = typed; quiet.current = false;
+    looking.current = typed;
     if (!typed) { setCityNote('Type the name of a city or town first, for example Southall or Amritsar.'); return; }
     setBusy('Looking up the place…'); setError(''); setCityNote(''); setMeant([]);
     again.current = () => searchTown(typed);
@@ -178,8 +166,7 @@ function Gurdwaras() {
   // The page stays where it is: the distance stands with the results it changes.
   const pickRadius = (km: number) => {
     setRadiusKm(km);
-    quiet.current = true;
-    if (search.current && !busy) run(search.current, km);
+    if (search.current && !busy) { quiet.current = true; run(search.current, km); }
   };
 
   // Fresh results from this visit, otherwise the saved ones from last time (not while another place is being searched).

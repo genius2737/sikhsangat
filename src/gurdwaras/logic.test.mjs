@@ -315,7 +315,8 @@ await test('round 3: langar only when a langar tag says so (never assumed for a 
 
 await test('round 3: the card shows the address, timings, langar, Directions and Contact, each only when there is something to show', () => {
   const card = readFileSync(new URL('./PlaceCard.tsx', import.meta.url), 'utf8');
-  assert.match(card, /\{p\.address \?/);
+  assert.match(card, /const address = history \? placeIn\(ct, p\.address\) : p\.address;/);
+  assert.match(card, /\{address \?/);
   assert.match(card, /if \(!hours && !p\.langar\) return null/);
   assert.match(card, /const contact = details && \(!!p\.phone \|\| !!website\)/);
   assert.match(card, /onPress=\{\(\) => openMap\(p, true\)\}/, 'directions open inside the app, on the Gurdwara map screen');
@@ -337,8 +338,16 @@ await test('H18: the word Gurdwara reads the same however the map spells it, and
   assert.ok(shareText(p).startsWith('Gurdwara\n'));
   for (const f of ['./PlaceCard.tsx', '../../app/my-gurdwaras.tsx']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
-    assert.match(src, /shownName\(/, f); assert.match(src, /ct\('Name on the map: \{name\}'/, f);
+    assert.match(src, /const \[name, alt\] = cardNames\((p|m), lang, ct\)/, f); assert.match(src, /ct\('Name on the map: \{name\}'/, f);
   }
+});
+await test('the two names on a card: the readable one first, in Punjabi the Gurmukhi one, never the same name twice', async () => {
+  const { cardNames } = await import('./checked.ts'), tr = (x) => 'tr:' + x;
+  const p = { id: 'node/1', name: 'Gurudwara Singh Sabha', altName: 'ਗੁਰਦੁਆਰਾ ਸਿੰਘ ਸਭਾ' };
+  assert.deepEqual(cardNames(p, 'en', tr), ['Gurdwara Singh Sabha', 'ਗੁਰਦੁਆਰਾ ਸਿੰਘ ਸਭਾ']);
+  assert.deepEqual(cardNames(p, 'pa', tr), ['ਗੁਰਦੁਆਰਾ ਸਿੰਘ ਸਭਾ', '']);
+  assert.deepEqual(cardNames({ ...p, altName: 'Gurdwara Singh Sabha' }, 'pa', tr), ['Gurdwara Singh Sabha', '']);
+  assert.deepEqual(cardNames({ ...p, altName: '' }, 'hi', tr), ['Gurdwara Singh Sabha', '']);
 });
 await test('H18: the owner\'s checked list: starts empty, only whole rows, by distance or by the city typed', () => {
   assert.deepEqual(toChecked(undefined), []);

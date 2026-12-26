@@ -2,7 +2,9 @@
 // the other settings and applied at once. The Gurbani size control is Settings' own, passed in as `gurbani`.
 import React from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
-import { Button, ListGroup, MIN_TOUCH, P, Pill, Row, SectionTitle, SwitchRow, type, useTheme, typo } from '@/ui';
+import { Button, ListGroup, MIN_TOUCH, P, Pill, Row, SwitchRow, useTheme, typo } from '@/ui';
+import { Fold } from '@/reader/Fold';
+import { confirmAction } from '@/ask';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -14,7 +16,7 @@ import { APP_STEPS, DISPLAY_DEFAULTS, LAYOUTS, LINE_STEPS, READING_WIDTHS, TRANS
 const LINE_NAMES = ['Normal', 'Relaxed', 'Wide'];
 const LAYOUT_NAMES = { auto: 'Automatic', phone: 'Phone layout', wide: 'Wide layout' };
 const WIDTH_NAMES: Record<ReadingWidth, string> = { narrow: 'Narrow', normal: 'Normal', wide: 'Wide', full: 'Very wide' };
-const percent = (n: number) => `${Math.round(n * 100)}%`;
+const SIZE_NAMES = ['Normal', 'Large', 'Larger', 'Very large', 'Largest']; // of the five steps of both sizes
 
 // One choice from a few, as chips. The chosen one carries a tick, so it does not rely on colour.
 function Choice<T extends string | number>({ label, options, value, name, onPick }: { label: string; options: readonly T[]; value: T; name: (v: T) => string; onPick: (v: T) => void }) {
@@ -50,16 +52,19 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
   const asCame = (Object.keys(DISPLAY_DEFAULTS) as (keyof DisplayPrefs)[]).every((k) => JSON.stringify(d[k]) === JSON.stringify(DISPLAY_DEFAULTS[k])) && s.fontSize === DEFAULT_SETTINGS.fontSize && s.dark === DEFAULT_SETTINGS.dark;
   return (
     <>
-      <SectionTitle title={ct('Display')} />
-      <Choice label={ct('App text size')} options={APP_STEPS} value={d.appText} name={percent} onPick={(v) => setSetting('appText', v)} />
+      <View style={{ height: 16 }} />
+      <Choice label={ct('Size of the words in the app')} options={APP_STEPS} value={d.appText} name={(v) => ct(SIZE_NAMES[(APP_STEPS as readonly number[]).indexOf(v)])} onPick={(v) => setSetting('appText', v)} />
       {gurbani}
-      <Choice label={ct('Translation size')} options={TRANSLATION_STEPS} value={d.translationSize} name={percent} onPick={(v) => setSetting('translationSize', v)} />
-      <Choice label={ct('Line spacing')} options={LINE_STEPS} value={d.lineSpacing} name={(v) => ct(LINE_NAMES[(LINE_STEPS as readonly number[]).indexOf(v)])} onPick={(v) => setSetting('lineSpacing', v)} />
-      <Choice label={ct('Theme')} options={['light', 'dark', 'system'] as const} value={theme}
+      <View style={{ height: 4 }} />
+      <Choice label={ct('Light or dark')} options={['light', 'dark', 'system'] as const} value={theme}
         name={(v) => ct(v === 'light' ? 'Light' : v === 'dark' ? 'Dark' : 'Same as phone')}
         onPick={(v) => { if (v === 'system') setSetting('themeSystem', true); else setSetting('dark', v === 'dark'); }} />
+      {/* Seldom changed: folded, so the sizes and the colours stand alone. */}
+      <Fold label={ct('More options')} style={{ marginBottom: 0 }}>
+      <Choice label={ct('Size of the meanings')} options={TRANSLATION_STEPS} value={d.translationSize} name={(v) => ct(SIZE_NAMES[(TRANSLATION_STEPS as readonly number[]).indexOf(v)])} onPick={(v) => setSetting('translationSize', v)} />
+      <Choice label={ct('Line spacing')} options={LINE_STEPS} value={d.lineSpacing} name={(v) => ct(LINE_NAMES[(LINE_STEPS as readonly number[]).indexOf(v)])} onPick={(v) => setSetting('lineSpacing', v)} />
       <ListGroup>
-        <SwitchRow label={ct('Reduce motion')} value={d.reduceMotion} onChange={(v) => setSetting('reduceMotion', v)} />
+        <SwitchRow label={ct('Less movement on the screen')} value={d.reduceMotion} onChange={(v) => setSetting('reduceMotion', v)} />
       </ListGroup>
       {/* Layout and width change nothing on a phone-sized screen, so they show on tablets and computers only. */}
       {win >= 600 ? (
@@ -68,10 +73,10 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
           {d.layout === 'phone' ? null : <Choice label={ct('Reading width')} options={Object.keys(READING_WIDTHS) as ReadingWidth[]} value={d.readingWidth} name={(v) => ct(WIDTH_NAMES[v])} onPick={(v) => setSetting('readingWidth', v)} />}
         </>
       ) : null}
+      </Fold>
       {/* Easy Home (Easy mode, chosen above) has its own short page, so there is nothing to arrange then. */}
       {state.settings.easyMode ? null : (
-        <>
-          <Text accessibilityRole="header" style={[typo('label', ct('Home page sections')), { color: t.ink, marginBottom: 4 }]}>{ct('Home page sections')}</Text>
+        <Fold label={ct('Home page sections')} style={{ borderTopWidth: 0 }}>
           <P muted style={{ fontSize: 14, marginBottom: 8 }}>{ct('Choose what Home shows, and in what order.')}</P>
           <ListGroup>
             {listed.map((id, i) => {
@@ -88,9 +93,9 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
               );
             })}
           </ListGroup>
-        </>
+        </Fold>
       )}
-      <Button title={ct('Reset to default')} tone="ghost" icon="refresh" onPress={reset} disabled={asCame} style={{ marginBottom: 8, alignSelf: 'flex-start' }} />
+      <Button title={ct('Reset to default')} tone="ghost" icon="refresh" onPress={() => confirmAction(ct('Reset to default'), ct('The sizes, the colours and the Home page go back to how they were at the start. Continue?'), ct('Reset to default'), reset, { cancelText: ct('Cancel') })} disabled={asCame} style={{ marginBottom: 8, alignSelf: 'flex-start' }} />
     </>
   );
 }

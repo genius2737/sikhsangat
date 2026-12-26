@@ -22,7 +22,7 @@ const CATEGORIES = [
   { id: 'gurbani', label: 'Gurbani or text mistake' },
   { id: 'audio', label: 'Kirtan or audio problem' },
   { id: 'translation', label: 'Translation or meaning' },
-  { id: 'bug', label: 'Bug' },
+  { id: 'bug', label: 'App problem' },
   { id: 'idea', label: 'Idea' },
 ];
 const STATUSES = [{ id: 'new', label: 'New' }, { id: 'seen', label: 'Seen' }, { id: 'done', label: 'Done' }];

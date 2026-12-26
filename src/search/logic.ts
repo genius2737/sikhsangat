@@ -37,7 +37,8 @@ export const S = {
     pa: 'ਕੋਈ ਸਕਰੀਨ, ਬਾਣੀ, ਨਾਮ, ਸਾਖੀ ਜਾਂ ਗੁਰਬਾਣੀ ਦੇ ਕੁਝ ਸ਼ਬਦ ਲਿਖੋ। ਗੁਰਮੁਖੀ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਅਤੇ ਹਿੰਦੀ ਸਭ ਚੱਲਦੇ ਹਨ।',
     hi: 'कोई स्क्रीन, बाणी, नाम, साखी या गुरबाणी के कुछ शब्द लिखें। गुरमुखी, अंग्रेज़ी अक्षर और हिंदी सब चलते हैं।',
   },
-  jump: { en: 'Press Enter to open', pa: 'ਖੋਲ੍ਹਣ ਲਈ Enter ਦਬਾਓ', hi: 'खोलने के लिए Enter दबाएँ' },
+  jump: { en: 'Best match', pa: 'ਸਭ ਤੋਂ ਨੇੜਲਾ ਨਤੀਜਾ', hi: 'सबसे सही नतीजा' },
+  options: { en: 'More search options', pa: 'ਖੋਜ ਦੇ ਹੋਰ ਵਿਕਲਪ', hi: 'खोज के और विकल्प' },
   searching: { en: 'Searching…', pa: 'ਖੋਜ ਹੋ ਰਹੀ ਹੈ…', hi: 'खोज रहे हैं…' },
   none: {
     en: 'Nothing found. Check the spelling or try fewer words.',
