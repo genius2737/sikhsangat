@@ -23,8 +23,8 @@ sikh-history.com and the Amritvela Trust already said yes; for them the text ask
 ## 1. BaniDB (Khalis Foundation)
 
 Their terms, read on 26 December 2026, ask three things: a written credit **with the BaniDB logo**; a copy of the database must be brought up to date
-at least **every 90 days**; and the site's material is for personal, non-commercial use. The app has the written credit but not the logo, and it does not yet
-renew a saved bani by its age.
+at least **every 90 days**; and the site's material is for personal, non-commercial use. The app has the written credit but not the logo, and renews
+a saved bani by its age (from 75 days on, over Wi-Fi). Other saved texts are renewed when they are opened with internet.
 
 **Subject:** Sangat Saathi, a free Gurbani app: may we use BaniDB?
 
