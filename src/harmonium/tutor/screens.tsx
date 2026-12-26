@@ -345,14 +345,12 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
 
   const panel = (
     <View style={{ gap: 12 }}>
-      <Tx accessibilityRole="header" v="heading" size={20 * s} color={t.ink}>{practice ? title : levelTitle}</Tx>
-
       {phase === 'ready' ? (
         <>
           <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{practice ? ct('The notes you missed, each between steady neighbours. Press the key that glows.') : ct(level.goal)}</P>
           {brief ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{brief}</P> : null}
           {practice ? null : <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct(level.tip)}</P>}
-          <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{sayTutor(lang, BELLOWS_WORDS)} {level.bpm && !practice ? ct('Four clicks first, then begin: one note on each click, at {bpm} beats a minute.', { bpm: level.bpm }) : ct('The tutor waits for every key. There is no hurry.')}</P>
+          <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{practice || !/bellows/.test(level.tip) ? `${sayTutor(lang, BELLOWS_WORDS)} ` : ''}{level.bpm && !practice ? ct('Four clicks first, then begin: one note on each click, at {bpm} beats a minute.', { bpm: level.bpm }) : ct('The tutor waits for every key. There is no hurry.')}</P>
           {!practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{passLine(ct, level)}</P> : null}
           {practice && !canPractise
             ? <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{ct('No weak notes to practise now: every note you missed has since been played right.')}</P>

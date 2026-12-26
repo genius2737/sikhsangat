@@ -487,7 +487,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'If the paper does not allow that, our own card shows the headline and snippet.': { pa: 'ਜੇ ਅਖ਼ਬਾਰ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ, ਤਾਂ ਸਾਡਾ ਆਪਣਾ ਕਾਰਡ ਸੁਰਖ਼ੀ ਅਤੇ ਕੁਝ ਸਤਰਾਂ ਦਿਖਾਉਂਦਾ ਹੈ।', hi: 'अगर अख़बार इसकी अनुमति न दे, तो हमारा अपना कार्ड सुर्खी और कुछ पंक्तियाँ दिखाता है।' },
       'No connection.': { pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ।', hi: 'इंटरनेट नहीं है।' },
       'Showing the headlines saved on this phone {when}.': { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ {when} ਸੰਭਾਲੀਆਂ ਸੁਰਖ਼ੀਆਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ।', hi: 'इस फ़ोन में {when} सहेजी सुर्खियाँ दिखाई जा रही हैं।' },
-      'No Sikh news to show just now. Try All, or check again later.': { pa: 'ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੇ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ।', hi: 'अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें।' },
+      'No Sikh news to show just now. Try All, or check again later.': { pa: 'ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੀਆਂ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ।', hi: 'अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें।' },
       'Shows {name}’s page here in the app': { pa: '{name} ਦਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ', hi: '{name} का पन्ना यहीं ऐप में दिखाता है' },
       'Shows the full item': { pa: 'ਪੂਰੀ ਖ਼ਬਰ ਦਿਖਾਉਂਦਾ ਹੈ', hi: 'पूरी ख़बर दिखाता है' },
       'Photo Gallery': { pa: 'ਫ਼ੋਟੋ ਗੈਲਰੀ', hi: 'फ़ोटो गैलरी' },

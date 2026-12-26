@@ -1947,7 +1947,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | If the paper does not allow that, our own card shows the headline and snippet. | ਜੇ ਅਖ਼ਬਾਰ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ, ਤਾਂ ਸਾਡਾ ਆਪਣਾ ਕਾਰਡ ਸੁਰਖ਼ੀ ਅਤੇ ਕੁਝ ਸਤਰਾਂ ਦਿਖਾਉਂਦਾ ਹੈ। | अगर अख़बार इसकी अनुमति न दे, तो हमारा अपना कार्ड सुर्खी और कुछ पंक्तियाँ दिखाता है। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No connection. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। | इंटरनेट नहीं है। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Showing the headlines saved on this phone {when}. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ {when} ਸੰਭਾਲੀਆਂ ਸੁਰਖ਼ੀਆਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ। | इस फ़ोन में {when} सहेजी सुर्खियाँ दिखाई जा रही हैं। |
-| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Try All, or check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੇ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Try All, or check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੀਆਂ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows {name}’s page here in the app | {name} ਦਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ | {name} का पन्ना यहीं ऐप में दिखाता है |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows the full item | ਪੂਰੀ ਖ਼ਬਰ ਦਿਖਾਉਂਦਾ ਹੈ | पूरी ख़बर दिखाता है |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Photo Gallery | ਫ਼ੋਟੋ ਗੈਲਰੀ | फ़ोटो गैलरी |
@@ -4990,8 +4990,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/sources/components.tsx:204 | accessibilityLabel | ${h.gurmukhi}. ${h.source ? sourceName(lang, h.source, SOURCES) : ''} ${where} |
-| src/vyakhya/Panel.tsx:162 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
-| src/vyakhya/Panel.tsx:212 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
+| src/vyakhya/Panel.tsx:163 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
+| src/vyakhya/Panel.tsx:213 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
 ### Learn Gurmukhi / Punjabi (2)
 
@@ -5039,9 +5039,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:292 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:111 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/listen/MiniPlayer.tsx:90 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:121 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:262 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:320 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/NowPlaying.tsx:126 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:268 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:326 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |

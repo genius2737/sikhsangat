@@ -3,7 +3,7 @@
 // sleep timer, the lit words and their tools are under More (critique M16). `words`: a screen that is about the words
 // (karaoke, Sehaj Paath) shows them without More. `page`: the player's own page, with the way back to the recording's list.
 import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Button, Card, GURMUKHI_LINE, MIN_TOUCH, Pill, Row, fonts, hasGurmukhi, type, typo, useTheme, radius } from '@/ui';
 import { Icon, type IconName } from '@/art/Icon';
 import { ArchCrown } from '@/art';
@@ -16,6 +16,7 @@ import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { trRagiLine, trSource } from './say';
+import { useTextScale } from '@/display/lines';
 import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
@@ -47,6 +48,8 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const [showVolume, setShowVolume] = React.useState(false);
   const [more, setMore] = React.useState(false);
   const { on: feature } = useContent();
+  // The narrowest phones, and large app text: five buttons do not fit in one row, so the 10-second pair has its own.
+  const tight = useWindowDimensions().width / useTextScale() < 350;
   const ragi = useRagi(ragiPage);
   // Turning Shuffle or Repeat off goes back to Play next (src/listen/queue.ts modeOff).
   const off = modeOff(collection);
@@ -104,10 +107,12 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   // Back −10 s / Forward +10 s: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone.
   const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: tight ? 220 : 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
       <Text style={[typo('small', ct(label)), { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{ct(label)}</Text>
     </Pressable>
   );
+  const seekBack = seekBtn(SEEK_TEXT.back, ct(SEEK_TEXT.backLabel), () => seekBy(-SEEK_SECONDS), duration <= 0);
+  const seekOn = seekBtn(SEEK_TEXT.forward, ct(SEEK_TEXT.forwardLabel), () => seekBy(SEEK_SECONDS), duration <= 0);
   // Words lit in time, the kirtan lines with their practice tools, and the way to the karaoke screen.
   const texts = (
     <>
@@ -172,13 +177,14 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
       {/* Row 2: Back −10 s, Previous Shabad, Play / Pause (largest, centre), Next Shabad, Forward +10 s. Skipping to
           another track is kept apart from seeking inside this one. The lock screen shows seek back / forward only (expo-audio), never ragi. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan ? 'space-between' : 'center', gap: 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
-        {kirtan ? seekBtn(SEEK_TEXT.back, ct(SEEK_TEXT.backLabel), () => seekBy(-SEEK_SECONDS), duration <= 0) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan && !tight ? 'space-between' : 'center', gap: tight ? 12 : 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+        {kirtan && !tight ? seekBack : null}
         {kirtan || queued ? round('play-skip-back', ct(`Previous ${skip.one}`), prev, false, !queued || (!hasPrev && currentTime <= 3)) : null}
         {round(phase === 'error' ? 'refresh' : on ? 'pause' : 'play', ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play'), toggle, true)}
         {kirtan || queued ? round('play-skip-forward', ct(`Next ${skip.one}`), next, false, !queued || !hasNext) : null}
-        {kirtan ? seekBtn(SEEK_TEXT.forward, ct(SEEK_TEXT.forwardLabel), () => seekBy(SEEK_SECONDS), duration <= 0) : null}
+        {kirtan && !tight ? seekOn : null}
       </View>
+      {kirtan && tight ? <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 8 }}>{seekBack}{seekOn}</View> : null}
       {kirtan && !queued ? <Text style={[typo('small', ct('Previous and Next {what}: this was started on its own, with no list.', { what: ct(skip.one) })), { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>{ct('Previous and Next {what}: this was started on its own, with no list.', { what: ct(skip.one) })}</Text> : null}
 
       {/* What is on, in words, while its control is under More. */}

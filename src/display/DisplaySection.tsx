@@ -78,9 +78,12 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
               const name = ct(HOME_NAMES[id]);
               return (
                 <View key={id} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', columnGap: 8 }}>
-                  <SwitchRow label={name} value={!d.homeHidden.includes(id)} onChange={(v) => show(id, v)} style={{ flexGrow: 1, flexBasis: 170, minHeight: MIN_TOUCH }} />
-                  <Pill label="" icon="arrow-up" accessibilityLabel={ct('Move {name} up', { name })} disabled={i === 0} onPress={() => move(id, -1)} />
-                  <Pill label="" icon="arrow-down" accessibilityLabel={ct('Move {name} down', { name })} disabled={i === listed.length - 1} onPress={() => move(id, 1)} />
+                  <SwitchRow label={name} value={!d.homeHidden.includes(id)} onChange={(v) => show(id, v)} style={{ flexGrow: 1, flexBasis: 130, minHeight: MIN_TOUCH }} />
+                  {/* Together, so on the narrowest phones the pair moves under the name as one. */}
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Pill label="" icon="arrow-up" accessibilityLabel={ct('Move {name} up', { name })} disabled={i === 0} onPress={() => move(id, -1)} />
+                    <Pill label="" icon="arrow-down" accessibilityLabel={ct('Move {name} down', { name })} disabled={i === listed.length - 1} onPress={() => move(id, 1)} />
+                  </View>
                 </View>
               );
             })}

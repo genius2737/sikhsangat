@@ -104,7 +104,7 @@ function Shabads({ src }: { src: 'N' | 'R' }) {
     <>
       {arrange(more, src === 'N' ? 's:nandlal' : 's:rehit', SHABAD_RUNS[src], (run) => ID.run(src, run.from)).map((run) => (
         <View key={run.from} style={{ marginBottom: 6 }}>
-          {run.writer ? <SectionTitle title={renamedAs(more, ID.run(src, run.from), lang) ?? ct(run.writer)} /> : null}
+          {run.writer && run.writer !== SOURCES[src].en ? <SectionTitle title={renamedAs(more, ID.run(src, run.from), lang) ?? ct(run.writer)} /> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {run.ids.map((id) => {
               k += 1;

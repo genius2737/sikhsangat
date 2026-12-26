@@ -305,9 +305,9 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
         {errs.form ? <Text accessibilityLiveRegion="polite" style={[typo('body', errs.form), { color: t.danger, marginBottom: 10 }]}>{errs.form}</Text> : null}
         <Button title={busy ? S.working : mode === 'signup' ? S.signUp : mode === 'recover' ? S.reset : S.signIn} disabled={busy} onPress={submit} />
       </View>
-      {mode === 'signin' ? <Button title={S.forgot} tone="ghost" onPress={() => go('recover')} style={{ marginTop: 4 }} /> : null}
+      {mode === 'signin' ? <Button title={S.forgot} tone="ghost" onPress={() => go('recover')} style={{ marginTop: 10 }} /> : null}
       {mode === 'signin' ? socialButtons : null}
-      <Button title={S.back} tone="ghost" onPress={() => go(mode === 'recover' ? 'signin' : 'start')} style={{ marginTop: 4 }} />
+      <Button title={S.back} tone="ghost" onPress={() => go(mode === 'recover' ? 'signin' : 'start')} style={{ marginTop: 10 }} />
     </>
   );
 }

@@ -26,6 +26,7 @@ import { openLink } from '@/links/open';
 import { useSavedPages } from '@/savedpages/store';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
+import { opensAsRecordings } from '@/pageaudio/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -197,7 +198,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
               accessibilityLabel={here ? `${here.name}. ${creditLine(it)}` : `${it.title}, ${creditLine(it)}. ${ct(TEXT.opensSource)}`}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, opacity: pressed ? 0.8 : 1 })}
             >
-              {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name="open-outline" size={20} color={t.onNavy} />}
+              {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name={opensAsRecordings(it.url) ? 'play-circle-outline' : 'open-outline'} size={20} color={t.onNavy} />}
               <View style={{ flex: 1 }}>
                 <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={lines(2)}>{it.title}</Text>
                 <Text style={[typo('small', here && !here.play ? here.words : creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(3)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
