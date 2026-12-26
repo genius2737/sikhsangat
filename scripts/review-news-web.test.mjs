@@ -146,11 +146,13 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
       });
       await check(`${label}: About Sikhism shows the review note, three languages and sources`, async () => {
         await go('/about-sikhism'); await see('Waiting for review'); await see('Sources');
-        await page.getByText('ਪੰਜਾਬੀ', { exact: true }).first().click(); await see('ਸਿੱਖ ਧਰਮ ਬਾਰੇ');
-        // One, two or all three together (src/reading): Hindi joins the page, and its title comes when Punjabi is let go.
-        await page.getByText('हिंदी', { exact: true }).first().click();
-        for (const l of ['Punjabi', 'Hindi', 'English']) assert(await page.getByRole('button', { name: `Read in: ${l}` }).getAttribute('aria-pressed') !== 'false', `${l} is not on`);
-        await page.getByText('ਪੰਜਾਬੀ', { exact: true }).first().click(); await see('सिख धर्म के बारे में');
+        // One, two or all three together (src/reading): each one chosen joins the page, and the title is in the first of them.
+        const read = (l) => page.getByRole('button', { name: `Read in: ${l}`, exact: true });
+        await read('Punjabi').click(); await see('ਸਿੱਖ ਕੌਣ ਹਨ?'); await see('Who are the Sikhs?');
+        await read('Hindi').click(); await see('सिख कौन हैं?'); await see('ਸਿੱਖ ਕੌਣ ਹਨ?'); await see('Who are the Sikhs?');
+        await read('English').click(); await read('Punjabi').click(); await see('सिख धर्म के बारे में');
+        assert(!(await page.getByText('Who are the Sikhs?').count()), 'English stays after it was let go');
+        await read('English').click(); await read('Hindi').click(); await see('Who are the Sikhs?'); // kept for every page: back to English for the next checks
       });
       await check(`${label}: Sikh terms: search finds a term and shows its meaning`, async () => {
         await go('/terms'); await see('Waiting for review');
