@@ -186,7 +186,9 @@ function create({ dataDir, rows, isShown, isOn = () => true, send, body, now = D
   const shown = () => rows().filter((r) => r && r.id && isShown(r));
   let running = null, progress = { done: 0, of: 0 }, timer = null;
   const born = now();
-  const nextAt = () => Math.max(born + FIRST_MS, state.round ? state.round.at + EVERY_MS : 0);
+  // A time still to come: the computer's clock was put back since. It says nothing about when the last round was.
+  const past = (t) => t <= now() + TICK_MS;
+  const nextAt = () => Math.max(past(born) ? born + FIRST_MS : 0, state.round && past(state.round.at) ? state.round.at + EVERY_MS : 0);
 
   async function round() {
     const jobs = shown().map((r) => ({ id: String(r.id), t: target(r) })).filter((j) => j.t.kind), results = [];
@@ -214,7 +216,7 @@ function create({ dataDir, rows, isShown, isOn = () => true, send, body, now = D
 
   const isHidden = (row) => {
     const r = state.stations[row.id];
-    return !!r && !!r.hidden && !state.keep[row.id] && r.url === addressOf(row) && now() - r.at < STALE_MS;
+    return !!r && !!r.hidden && !state.keep[row.id] && r.url === addressOf(row) && past(r.at) && now() - r.at < STALE_MS;
   };
   const hiddenIds = () => { try { return Object.values(state.stations).some((r) => r.hidden) ? shown().filter(isHidden).map((r) => String(r.id)) : []; } catch (e) { log('station check: the list could not be read: ' + e.message); return []; } };
 

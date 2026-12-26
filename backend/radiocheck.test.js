@@ -92,6 +92,8 @@ const old = net.createServer((sock) => { sock.on('error', () => {}); sock.once('
   ok('three clear failures hide a station, one good answer brings it back, unclear answers change nothing, the state survives a restart');
 
   time += R.STALE_MS; assert.deepEqual(c.hiddenIds(), [], 'no check for six hours: nothing stays hidden'); await c.run(); assert.deepEqual(c.hiddenIds(), ['b']);
+  // The computer's clock was put back a month: nothing stays hidden for a month, and the next round is due now, not in a month.
+  time -= 30 * 24 * 3600e3; assert.deepEqual(c.hiddenIds(), []); c.start(); assert.equal(c.view().next, time); c.stop(); time += 30 * 24 * 3600e3; assert.deepEqual(c.hiddenIds(), ['b']);
   rows = rows.map((r) => (r.id === 'b' ? { ...r, url: base + 'b?new' } : r)); assert.deepEqual([c.hiddenIds(), c.view().stations.b.state], [[], 'new'], 'an edited address starts again');
   await c.run(); assert.equal(c.view().stations.b.fails, 1); rows = rows.filter((r) => r.id !== 'b'); await c.run(); assert.ok(!JSON.parse(fs.readFileSync(path.join(dir, R.FILE), 'utf8')).stations.b, 'a removed station is forgotten');
   ok('an old state hides nothing, an edited station starts from zero, a removed one is forgotten');
