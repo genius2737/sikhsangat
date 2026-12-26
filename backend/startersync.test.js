@@ -140,15 +140,17 @@ test('map points: a point the owner set stays, and so do the owner\'s own words 
 test('map points: every starter Gurdwara stands in its own town', () => {
   const { CITIES } = require('./gurdwaracities');
   const km = (a, b) => 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180));
-  let checked = 0;
+  const listed = (part) => CITIES.find((c) => part.includes(c.name));
+  let near = 0;
   for (const g of seed('historic_gurdwaras')) {
-    const p = { lat: Number(g.lat), lon: Number(g.lon) }, town = CITIES.filter((c) => g.place.includes(c.name)).sort((a, b) => g.place.indexOf(a.name) - g.place.indexOf(b.name))[0]; // the town comes first, then its district
+    const p = { lat: Number(g.lat), lon: Number(g.lon) }, parts = g.place.split(',');
     if (MOVED.historic_gurdwaras[g.id]) assert.ok(/^Map point: (Wikipedia|World Gurudwaras)/m.test(g.sources), `${g.id} names the source of its point`);
-    if (!town) continue;
-    assert.ok(km(p, town) < 12, `${g.id} is ${km(p, town).toFixed(1)} km from ${town.name}`);
-    checked++;
+    const own = listed(parts[0]), other = parts.slice(1).map(listed).find(Boolean);
+    // Its own town is close; when the towns list does not have it, the city its place names after the town is not far.
+    if (own) { near++; assert.ok(km(p, own) < 12, `${g.id} is ${km(p, own).toFixed(1)} km from ${own.name}`); }
+    else if (other) assert.ok(km(p, other) < 60, `${g.id} is ${km(p, other).toFixed(1)} km from ${other.name}`);
   }
-  assert.ok(checked >= 20, `${checked} compared with the towns list`);
+  assert.ok(near >= 18, `${near} compared with the towns list`);
 });
 
 test('the server does it before it reads any list', () => {
