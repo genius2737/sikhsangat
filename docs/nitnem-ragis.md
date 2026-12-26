@@ -56,6 +56,32 @@ the owner decides the test may change or adds them by hand:
 | Bhai Dalbir Singh (Hazoori Ragi) | play.sikhnet.com/track/tav-prasad-sawaiye-5 | 4:49 |
 | Chardikala Jatha | play.sikhnet.com/track/tav-prasad-savaiye | 4:03 |
 
+Two more, opened 26 Dec 2026: Bhai Manpreet Singh Kanpuri, play.sikhnet.com/track/tav-parasad-savaiye (3:37); Bhai Surinder Singh
+Jodhpuri, play.sikhnet.com/track/tav-prasaad-sawaye (3:22). In the catalogue only, page not opened: Parminder Singh (Australia),
+play.sikhnet.com/track/tva-prasad-savaiye-1 (3:58).
+
+### Added 26 Dec 2026 (10 rows, all pending)
+
+Each page was opened and its title, reciter and length read. Nobody has listened.
+
+| Reciter | Added | Still missing from his set |
+|---|---|---|
+| Bhai Manpreet Singh Kanpuri | Japji 19:12, Jaap 16:41, Chaupai 4:33, Anand 15:03 | Tav-Prasad (found, see above); no Rehras or Sohila found |
+| Bhai Surinder Singh Jodhpuri | Benti Chaupai 3:50, Anand 14:27, Rehiraas 29:22 | Japji stands with Shabad Hazare in one track (jap-ji-sahib-shabad-hazarey, 31:56), so it fits no single bani; Tav-Prasad (found, above); no Jaap or Sohila found |
+| Bhai Harbans Singh (Jagadhari) | Chaupai Pathshahi 3:38, a second Rehras 18:26 | **Kirtan Sohila: nothing official found** (SikhNet, SikhLive, search) |
+| Bhai Ram Singh Dhupia (Hazur Sahib) | Kirtan Sohela 6:37 (the earlier pass missed this spelling) | |
+
+**Looked for and not found on an official page** (SikhNet Play's catalogue and pages, SikhLive.com's Paath page, web search in English and Punjabi):
+
+- Bhai Ravinder Singh: Jaap Sahib and Tav-Prasad Savaiye. His "Jaap" is a simran (docs/RAGI-VARIANTS.md).
+- Bhai Nirmal Singh: a full Nitnem. SikhNet has only a 3-minute Anand Sahib, a Sodar and Sukhmani Sahib in two parts.
+- Bhai Harjinder Singh (Srinagar): Jaap, Tav-Prasad, a whole Anand Sahib (SikhNet's is 3:26) and Sohila. Japji, Benti Chaupai and Rehras are in the list.
+- Bhai Joginder Singh Riar: SikhNet has 59 tracks of his and no Nitnem. **He has his own YouTube channel**
+  (youtube.com/channel/UCfeMbb-7jAZnuriKyja6LOw, opened: "This Channel Owner - Bhai Joginder Singh Riar"), whose description names a Jap Sahib
+  and a Rehras Sahib path. The search also gave his label's videos (Jap Mann Record), for example Rehras Sahib watch?v=AGNiAMZyUbA and Japji Sahib
+  watch?v=CQGpFyxUwhg. YouTube turned our reader away, so no video's title, length or channel could be checked and none is in the
+  seed. Also, the seed test wants the bani's name in the link, which a YouTube link never has: add these in the dashboard after a look.
+
 ### Not found, or not added
 
 - **Other reciters on SikhNet** with a whole Nitnem set that were not added to keep the list short: Bhai Gagandeep Singh
@@ -66,8 +92,7 @@ the owner decides the test may change or adds them by hand:
   Sung Nitnem (for example Bhai Harjinder Singh Srinagar's Rehras Sahib) is in the list only where the page names it a
   plain reading. Anand Sahib sung by ragis in raag Ramkali (Bhai Avtar Singh and Gurcharan Singh, Bhai Gurmeet Singh Shant
   and others) exists on SikhNet; it was left out because one row should be one reading.
-- **No Kirtan Sohila or Ardas** by Bhai Harbans Singh Jagadhari, Bhai Ram Singh Dhupia (Sohila) or Chardikala Jatha
-  (Sohila) was found in the catalogue.
+- **No Kirtan Sohila or Ardas** by Bhai Harbans Singh Jagadhari, and no Kirtan Sohila by Chardikala Jatha, was found in the catalogue.
 - **The Ardas rows** are the whole-prayer pages found by title ("Ardaas"); SikhNet does not say on the page which version
   of the prayer is recited.
 - **Other official sites** (Amritvela Trust, SGPC, Hazur Sahib, Akal Takht, a reciter's own channel) were not searched

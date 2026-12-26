@@ -25,6 +25,10 @@ for (const h of (await get('headings')).headings) {
   if (pairs.length) lines.push('');
 }
 lines.push(`Total possible variants: ${total}.`, '');
-const text = lines.join('\n');
+// What was looked up by hand stays below the lists when they are made again.
+const HAND = '## Looked up by hand';
+const before = OUT && fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') : '';
+const at = before.indexOf(HAND);
+const text = lines.join('\n') + (at < 0 ? '' : '\n' + before.slice(at));
 if (OUT) fs.writeFileSync(OUT, text);
 console.log(text);

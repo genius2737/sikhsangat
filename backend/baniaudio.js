@@ -56,6 +56,12 @@ const RULES = [
   { id: 2, re: /\b(jupji|japuji|japujee|japji|japjee|japjio)\b|\bjapu?\s(ji|jee|jio)\b/ },
   { id: 4, re: /\bjaa+pu?\s(sahib|saheb|sahab|sahi|ji|jee)\b|^((sri|shri|sree)\s)?jaa+pu?\b|\bjap\s(sahib|saheb|sahab|sahi)\b/ },
   { id: 24, re: /\baa?r[ah]?dh?aa?ss?\b/, follow: false },
+  // Added 26 Dec 2026 (docs/bani-audio-missing.md): Laavan, Kuchaji, Suchaji and Gunvanti only when the name is the whole
+  // title, since each is also a common word in shabads and talks ("Laavan Anand Karaj", "Gunvanti Gun Sare Nitt").
+  { id: 11, re: /^laa?[vw]aa?n$/, follow: false },
+  { id: 14, re: /^kuchajj?(i|ee)$/, follow: false },
+  { id: 15, re: /^suchajj?(i|ee)$/, follow: false },
+  { id: 16, re: /^gun[vw]ant(i|ee)$/, follow: false },
 ];
 // Talk about a bani, a lesson or a simran is not a reading of it.
 const TALK = /\b(katha|kathaa|viakhya|vyakhya|viakhia|vyakhia|viakheya|vichar|veechar|arth|arath|arthan|meaning|meanings|translation|steek|teeka|tika|santhya|santheya|santhiya|sainchya|interview|lecture|speech|learn|learning|lesson|lessons|intro|introduction|explanation|discourse|simran|simren|sikhya)\b/;

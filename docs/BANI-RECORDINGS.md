@@ -20,27 +20,27 @@ Where nothing is there, the page says so once, in plain words, and shows no Play
 | No. | Bani | Library | Sehaj Paath | Official pages | Waiting |
 |---|---|---|---|---|---|
 | 1 | Gur Mantar (ਗੁਰ ਮੰਤ੍ਰ) | none | no | none |  |
-| 2 | Japji Sahib (ਜਪੁਜੀ ਸਾਹਿਬ) | 30 (13 with words) | by its Angs | 8 | 8 |
+| 2 | Japji Sahib (ਜਪੁਜੀ ਸਾਹਿਬ) | 30 (13 with words) | by its Angs | 8 | 9 |
 | 3 | Shabad Hazare (ਸ਼ਬਦ ਹਜ਼ਾਰੇ) | 2 (2 with words) | no | none |  |
-| 4 | Jaap Sahib (ਜਾਪੁ ਸਾਹਿਬ) | 16 | no | 7 | 9 |
+| 4 | Jaap Sahib (ਜਾਪੁ ਸਾਹਿਬ) | 16 | no | 7 | 10 |
 | 5 | Shabad Hazare Patshahi 10 (ਸ਼ਬਦ ਹਜ਼ਾਰੇ ਪਾਤਿਸ਼ਾਹੀ ੧੦) | none | no | 2 | 3 |
 | 6 | Tav-Prasad Savaiye (ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ)) | 14 (1 with words) | no | 5 |  |
 | 7 | Savaiye (Deenan) (ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)) | none | no | 1 | 1 |
-| 8 | Akal Ustat (Chaupai) (ਅਕਾਲ ਉਸਤਤ ਚੌਪਈ) | none | no | only the whole Dasam banis |  |
-| 9 | Chaupai Sahib (ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ) | 13 (1 with words) | no | 9 | 8 |
-| 10 | Anand Sahib (ਅਨੰਦੁ ਸਾਹਿਬ) | 30 (13 with words) | by its Angs | 8 | 8 |
-| 11 | Laavan (ਲਾਵਾਂ) | none | no | none |  |
+| 8 | Akal Ustat (Chaupai) (ਅਕਾਲ ਉਸਤਤ ਚੌਪਈ) | none | no | only the whole Dasam banis | 1 |
+| 9 | Chaupai Sahib (ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ) | 13 (1 with words) | no | 9 | 11 |
+| 10 | Anand Sahib (ਅਨੰਦੁ ਸਾਹਿਬ) | 30 (13 with words) | by its Angs | 8 | 10 |
+| 11 | Laavan (ਲਾਵਾਂ) | none | no | none | 1 |
 | 12 | Chandi Charitar (ਅਥ ਚੰਡੀਚਰਿਤ੍ਰ) | none | no | only the whole Dasam banis |  |
 | 13 | Chandi di Vaar (ਚੰਡੀ ਦੀ ਵਾਰ) | none | no | only the whole Dasam banis |  |
-| 14 | Kuchaji (ਕੁਚਜੀ) | none | by its Angs | none |  |
-| 15 | Suchaji (ਸੁਚਜੀ) | none | by its Angs | none |  |
-| 16 | Gunvanti (ਗੁਣਵੰਤੀ) | none | by its Angs | none |  |
+| 14 | Kuchaji (ਕੁਚਜੀ) | none | by its Angs | none | 1 |
+| 15 | Suchaji (ਸੁਚਜੀ) | none | by its Angs | none | 1 |
+| 16 | Gunvanti (ਗੁਣਵੰਤੀ) | none | by its Angs | none | 1 |
 | 17 | Phunhe Mahalla 5 (ਫੁਨਹੇ ਮਹਲਾ ੫) | none | by its Angs | none | 1 |
 | 18 | Chaubole (ਚਉਬੋਲੇ) | none | by its Angs | none | 1 |
 | 19 | Shastar Naam Mala (ਸ਼ਸਤ੍ਰ ਨਾਮ ਮਾਲਾ) | none | no | only the whole Dasam banis | 3 |
-| 21 | Rehras Sahib (ਰਹਰਾਸਿ ਸਾਹਿਬ) | 11 | no | 6 | 8 |
+| 21 | Rehras Sahib (ਰਹਰਾਸਿ ਸਾਹਿਬ) | 11 | no | 6 | 10 |
 | 22 | Aarti (ਆਰਤੀ) | none | by its Angs | none | 2 |
-| 23 | Kirtan Sohila (ਸੋਹਿਲਾ ਸਾਹਿਬ) | 13 (6 with words) | by its Angs | 5 | 5 |
+| 23 | Kirtan Sohila (ਸੋਹਿਲਾ ਸਾਹਿਬ) | 13 (6 with words) | by its Angs | 5 | 6 |
 | 24 | Ardas (ਅਰਦਾਸ) | none | no | none | 5 |
 | 25 | Bhagauti Astotar (ਸ੍ਰੀ ਭਗਉਤੀ ਅਸਤੋਤ੍ਰ (ਪੰਥ ਪ੍ਰਕਾਸ਼)) | none | no | only the whole Dasam banis |  |
 | 26 | Bhagauti Astotar (Hazoor Sahib) (ਸ੍ਰੀ ਭਗਉਤੀ ਅਸਤੋਤ੍ਰ (ਸ੍ਰੀ ਹਜ਼ੂਰ ਸਾਹਿਬ)) | none | no | only the whole Dasam banis |  |

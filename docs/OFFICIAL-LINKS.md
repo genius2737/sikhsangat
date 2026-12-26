@@ -30,7 +30,7 @@ ragi, jatha and orator of the official artist indexes became a browse entry.
 | Dashboard list | Rows | Where in the app | Switch |
 |---|---|---|---|
 | Kirtan library: official links (`kirtan_links`) | 1250 | Kirtan library, under **Official collections** (sections Listen, Simran, Browse by artist) | `feat_sources` (and the Kirtan library's own `feat_kirtan_library`) |
-| Katha: official links (`katha_links`) | 83 | **Katha** in More (sections Katha, Browse by orator, Kirtan with katha) | `feat_katha` (off) |
+| Katha: official links (`katha_links`) | 84 (1 in needs review) | **Katha** in More (sections Katha, Browse by orator, Kirtan with katha) | `feat_katha` (off) |
 | Videos: official links (`videos_links`) | 23 | **Videos** in More | `feat_videos` (off) |
 | Speeches: official links (`speeches_links`) | 22 | **Speeches** in More | `feat_speeches` (off) |
 | Dhadi Vaar and SikhSong: official links (`dhadi_links`) | 401 | **Dhadi Vaar and SikhSong** in More (two sections) | `feat_dhadi` (off) |

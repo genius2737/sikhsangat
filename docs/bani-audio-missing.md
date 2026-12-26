@@ -57,6 +57,68 @@ Vaar with M3, M5 or Rai Balvand. New cases are in `backend/baniaudio.test.js`, a
 side effect: with Bani audio fix on, an Approved Library track under "Nitnem and Paths" with one of these names is now
 offered for that bani.
 
+## Third pass, 26 December 2026
+
+Looked at: SikhNet Play (catalogue and pages), SikhLive.com, the Damdami Taksaal's own site (damdamitaksal.com), Gurmat Veechar's
+archive, and web search in English, Punjabi and Hindi spellings. YouTube refused our reader. Nothing was downloaded or listened to.
+
+**Added, all pending** (with ten Nitnem rows, see [nitnem-ragis.md](nitnem-ragis.md)):
+
+| Bani (BaniDB id) | Reciter | Page | Length |
+|---|---|---|---|
+| Laavan (11) | Bhai Jarnail Singh (Damdami Taksal) | damdamitaksal.com, Bani, Bhai Jarnail Singh, Sundar Gutka, 18 Laawan | not on that page; the same recording at Gurmat Veechar: 2:26 |
+| Akal Ustat Chaupai (8) | Parminder Singh (Australia) | play.sikhnet.com/track/akal-ustat-chaupai | 3:33 |
+| Kuchaji (14) | Parminder Singh (Australia) | play.sikhnet.com/track/kuchajji | 7:28 |
+| Suchaji (15) | Parminder Singh (Australia) | play.sikhnet.com/track/suchajji | 4:37 |
+| Gunvanti (16) | Parminder Singh (Australia) | play.sikhnet.com/track/gunwanti | 3:18 |
+
+`backend/baniaudio.js` learned Laavan, Kuchaji, Suchaji and Gunvanti, only as the whole title, so "Laavan Anand Karaj" and the like still match nothing.
+
+**Found, but the owner's test keeps the name out** ("Chandi Di Vaar", "Savaiye Mahalle Pehle Ke", "Sri Mukhvak Savaiye", "Sukhmana Sahib"):
+
+| Bani | Reciter | Page | Length |
+|---|---|---|---|
+| Chandi di Vaar (13) | Giani Partap Singh (Sri Hazoor Sahib) | play.sikhnet.com/track/chandi-di-vaar-618-dussehra-path-mahatam | 19:07 |
+| Savaiye Mukhvak (79, 80) and Savaiye Mahalle 1 to 5 (81 to 85) | Giani Bhupinder Singh | damdamitaksal.com, Bani, Giani Bhupinder Singh, tracks 29 to 34 (one page each; 34 seen only as a link) | not given |
+| Sukhmana Sahib (32) | Bhai Jarnail Singh | Gurmat Veechar, Gurbani Ucharan, Bhai Jarnail Singh, Beant Banis | 45:52 |
+
+Gurmat Veechar is an archive, not the reciter's or the institution's own site, so nothing from it is in Paath audio. The same folder has Phunhe, Chaubole, the Savaiye, Salok
+Mahalla 9 and Aarti by the same reciter. More of the Taksaal's own pages: Salok Mahalla 9 (track 19) and Akaal Ustat by Giani Palwinderpal Singh Buttar.
+
+**Still nothing official:** Gur Mantar (1; Gurmat Veechar has only three long Sarbloh Granth sessions), Ath Chandi Charitar (12), Sri Bhagauti Astotar (25, 26; only the 1:53 track below), Baareh Maha Savaiya
+(28; only the 1:13 track below), Birharhe (42), Ruti (45), and the bhagat bani and Vaaran listed under "Not found". Dukh Bhanjani Sahib (36): only the two Surinder Singh Matharoo pages below;
+podcasts and videos of it by others name no reciter's or label's own page we could open.
+
+### Missing parts of the long katha series
+
+Read from the SikhNet catalogue (parts inside a joined track such as "Pauri 08-09" are not missing):
+
+| Series | Missing | Found |
+|---|---|---|
+| Bhai Pinderpal Singh, Ramkali Ki Vaar, parts 1 to 10 | 7 | **Yes**: Gurmat Veechar has parts 01 to 11, so 7 and also 11: gurmatveechar.com/audios/Katha/02_Present_Day_Katha/Bhai_Pinderpal_Singh_%28Ludhiane_wale%29/Ramkali_Ki_Vaar_Viakhya/Bhai.Pinderpal.Singh--Ramkali.Ki.Vaar.Part.07.mp3 (58.94 MB) |
+| Giani Pooran Singh, Kalki Avtar Katha, 1 to 62 | 52 | No. Gurmat Veechar goes from 51 to 53 as well, so it was probably never published or the numbers skip |
+| Giani Sant Singh Maskeen, Ghallughara 1984, 1 to 19 | 16 | No: the SikhNet album page has the same gap |
+| Gyani Sahib Singh (Markanda), Japji pauris | 23, 24 | No. The album page has three tracks called only "Jap Ji Sahib" (5:45, 27:00, 11:26), which may be them: listen |
+| Giani Hardip Singh, Sahiskriti Saloks, 1 to 21 | 5, 6 | No |
+| Giani Sant Singh Maskeen, Jaap Sahib Katha (Vyakhya list) | 03 | No: the archive's folder has 01, 02, 04, 05, 06, 07 |
+| Dr Surjeet Singh, Bhai Veer Singh Ji, 1 to 84 | 11 to 14, 31 | No |
+| Bhai Sahib Singh, Gurbani Veechaar, 1 to 18 | 3 to 7 | No |
+| Veer Bhupinder Singh, Sohela Vichar, 1 to 61 | 16 to 22, 29 to 33, 36 to 47, 50 to 56 | Not searched part by part |
+
+Part 7 is not in the seed. The Vyakhya list shows a row to everybody while it still "needs review", so a new row there would not
+wait for the owner. To use it: dashboard, Vyakhya, Add, with the link above (Ang 947 to 968).
+
+### The 6 dead Library links and the cut-short dhadi recording
+
+No row was hidden, removed or changed. The replacement pages were opened; the audio itself was not tried.
+
+| Library row | Working official page | State |
+|---|---|---|
+| Brahm Da Gyan Part-02, four times under Giani Thakur Singh (6a0404379e3d, c383ce1e7be6, cc69c3f8decf, dd6e47ca9e98) | **Not his katha at all.** SikhLive's page of his Anand Sahib carries a leftover link to a file of another album, and that link leads nowhere (the other three albums most likely the same). The real recording is Sant Singh Maskeen's: sikhlive.com/sant%20maskeen%20ji/MP3--2045-BRAHM%20DA%20GYAN%20%5BGIANI%20SANT%20SINGH%20MASKIN%5D/Brahmgyan1.html (6 parts) | Added to Katha links as "needs review" (`katha-sikhlive-maskeen-brahm-da-gyan`): shown only once the owner sets it to shown |
+| Anand Sahib Viakhya Part 11, Giani Thakur Singh (282f8ad5ca26) | SikhLive's page still lists the same address that answered 404. Gurmat Veechar has the whole series, 12 parts: gurmatveechar.com/audios/Katha/02_Present_Day_Katha/Giani_Thakur_Singh_%28Patiala_wale%29/Anand_Sahib/Giani.Thakur.Singh--Anand.Sahib.Viakhya.Part.11.mp3 (9.25 MB) | Ready to paste; not in the seed (see Vyakhya above) |
+| "Bhai Nirmal Singh Khalsa - GurmatChanan.com" (92508a50599d), file "Baajigar Dank Bajayee" | play.sikhnet.com/track/baajigar-dank-bajayee: Bhai Nirmal Singh, 12:20 | Ready to paste; the starter Kirtan list takes no waiting rows |
+| Parsang Bibi Rajni, Kavishr Jarnail Singh Sabhrawa (b6b6c10023a0; ends at 1,427 of 3,099 s) | The SikhLive page opens and has this one file only. No whole copy of his on an official page. Others tell the same story: Bhai Pinderpal Singh (play.sikhnet.com/album/bibi-rajni, 54:34 and 55:59) and Dhadi Akal Academy (10:07) | Nothing prepared: a different speaker is not a replacement |
+
 ## Found, but blocked by a test the owner set
 
 `backend/baniaudio.test.js` says these exact titles must match **no** bani: "Chandi Di Vaar", "Dukh Bhanjani Sahib",
@@ -162,7 +224,7 @@ should be one bani.
 
 No official recording of the bani alone was found for these rows of `bani-needs-recording.csv`:
 
-- 1 Gur Mantar (Sarbloh Granth), 15 Suchaji, 32 Sukhmana Sahib (the search found only Sukhmani Sahib);
+- 1 Gur Mantar (Sarbloh Granth) (15 Suchaji and 32 Sukhmana Sahib were found on 26 Dec 2026, see the third pass);
 - 42 Birharhe, 45 Ruti (only shabads that share words with these banis);
 - the bhagat bani of each raag: 55 Sri Raag, 56 Gauri, 57 Asa, 58 Gujri, 61 Jaitsri, 62 Todi, 63 Tilang, 64 Suhi,
   65 Bilaval, 66 Gond, 67 Ramkali, 68 Mali Gaura, 69 Maru, 70 Kedara, 71 Bhairau, 72 Basant, 73 Sarang, 74 Malar,
