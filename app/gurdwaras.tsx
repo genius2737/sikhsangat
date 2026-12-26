@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
-import { Cols, Button, Card, H, ListGroup, ListItem, P, Pill, Row, gridColumn, type, typo, useTheme } from '@/ui';
+import { ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Cols, Button, Card, MIN_TOUCH, P, Pill, Row, gridColumn, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
+import { Icon } from '@/art/Icon';
 import { StateNote, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, MINE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
 import { checkedNear, historicNear, sameTown, toChecked, townOf, withoutChecked } from '@/gurdwaras/checked';
 import { SAY, findNear, findTown } from '@/gurdwaras/find';
 import { cityOf, didYouMean, suggest } from '../backend/gurdwaracities.js';
 import { locate, locationPermission, openAreaMap, useSavedResults } from '@/gurdwaras/hooks';
-import { mapKinds } from '@/gurdwaras/maps';
+import { Action } from '@/gurdwaras/Action';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 import { API_URL, useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -20,6 +22,14 @@ import { FeatureGate } from '@/page/WayOn';
 // town: the ways the searched town is written, for the lists that name a town; empty for the person's own area.
 type Search = { origin: Origin; label: string; town: string[] };
 const NO_PLACES: Place[] = [];
+// The nearest ones first; the rest behind one button, so the page is not sixty cards long.
+const FIRST_SHOWN = 10;
+// More results than this get a search box of their own.
+const SEARCH_FROM = 8;
+// Written steps, not a button: the app never opens another app, Settings included (30 Nov 2026).
+const ALLOW_LATER = Platform.OS === 'web'
+  ? 'To allow location later: press the sign beside the address at the top of your browser, and allow Location for this website.'
+  : 'To allow location later: open your phone\'s Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.';
 // Searching the results finds a Gurdwara by the name shown and by the name on the map.
 const placeText = (p: Place) => TEXT_OF.place({ ...p, name: `${shownName(p.name)} ${mapName(p.name)}` });
 
@@ -46,7 +56,9 @@ function Gurdwaras() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [explain, setExplain] = useState(false);
-  const [cityOpen, setCityOpen] = useState(false);
+  const [how, setHow] = useState(false); // "How your location is used", opened in the explanation
+  const [boxKey, setBoxKey] = useState(0); // a new key puts the cursor in the city box
+  const [all, setAll] = useState(false); // every result, not only the nearest ones
   const [cityNote, setCityNote] = useState('');
   const [blocked, setBlocked] = useState(false);
   const [city, setCity] = useState('');
@@ -70,17 +82,20 @@ function Gurdwaras() {
   const scroller = useRef<ScrollView>(null);
   const answersAt = useRef(0);
   const toAnswers = () => { setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, answersAt.current - 72), animated: true }), 60); };
+  const looking = useRef(''); // the town being searched for
+  const quiet = useRef(false); // the search the page starts by itself does not move the page
   const newJob = () => { job.current?.abort(); return (job.current = new AbortController()); };
   const cancel = () => { job.current?.abort(); setBusy(''); setError(errorText('cancelled')); };
 
   // `deadline`: when the whole search must be over, counted from the tap (finding the location or the city
   // included), so "up to a minute" on the screen holds.
   const run = async (s: Search, km: number, ctl = newJob(), deadline = startClock()) => {
-    if (search.current?.label !== s.label) setPlaces(null); // another place's results are not left standing under this one
+    if (search.current?.label !== s.label) { setPlaces(null); setShownFor(null); } // another place's results are not left standing under this one
     search.current = s;
     again.current = () => run(s, km);
-    setBusy(SAY.search); setError(''); setMeant([]);
-    toAnswers();
+    setBusy(SAY.search); setError(''); setMeant([]); setAll(false);
+    if (!quiet.current) toAnswers();
+    quiet.current = false;
     // At once, before any map answers: the owner's own list and the Historical Gurdwaras of this place.
     setChecked(checkedNear(own, s.origin, km, s.town));
     setHistoric(on(FLAG.historic) ? historicNear(toHistoric(content.historic_gurdwaras), s.origin, km, s.town) : NO_PLACES);
@@ -97,8 +112,20 @@ function Gurdwaras() {
     }
   };
 
+  // Location allowed earlier: the nearest Gurdwaras show by themselves as the page opens. Nothing is asked for here.
+  useEffect(() => {
+    let live = true;
+    locationPermission().then((perm) => {
+      if (!live || perm !== 'granted' || job.current) return;
+      quiet.current = true;
+      askAndLocate();
+    });
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const findNearby = async () => {
     if (busy) return; // one search at a time: a second tap while searching does nothing
+    quiet.current = false;
     setError(''); setCityNote('');
     const perm = await locationPermission();
     if (perm === 'granted') return askAndLocate();
@@ -107,7 +134,7 @@ function Gurdwaras() {
   };
 
   const askAndLocate = async () => {
-    setExplain(false); setBusy('Finding your location…'); setError('');
+    setExplain(false); setBusy('Finding your location…'); setError(''); looking.current = '';
     const ctl = newJob();
     // The clock starts at the tap and again once location is allowed: the system prompt's time does not count.
     let deadline = startClock();
@@ -119,13 +146,15 @@ function Gurdwaras() {
     openCity(noLocationNote(r.reason));
   };
 
-  const openCity = (note = '') => { setExplain(false); setCityOpen(true); setCityNote(note); };
+  // To the city box, with why when there is a reason.
+  const openCity = (note = '') => { setExplain(false); setCityNote(note); if (!quiet.current) setBoxKey((n) => n + 1); quiet.current = false; };
 
   const searchCity = () => searchTown(city);
   const searchTown = async (typedTown: string) => {
     Keyboard.dismiss();
-    if (busy) return;
     const typed = typedTown.trim();
+    if (busy && looking.current === typed) return; // a second tap on the same search; another town takes over the one running
+    looking.current = typed; quiet.current = false;
     if (!typed) { setCityNote('Type the name of a city or town first, for example Southall or Amritsar.'); return; }
     setBusy('Looking up the place…'); setError(''); setCityNote(''); setMeant([]);
     again.current = () => searchTown(typed);
@@ -146,8 +175,10 @@ function Gurdwaras() {
     }
   };
 
+  // The page stays where it is: the distance stands with the results it changes.
   const pickRadius = (km: number) => {
     setRadiusKm(km);
+    quiet.current = true;
     if (search.current && !busy) run(search.current, km);
   };
 
@@ -156,7 +187,6 @@ function Gurdwaras() {
   const mapList = useMemo(() => (places ? withoutChecked(places, [...checked, ...historic]) : null), [places, checked, historic]);
   const list = mapList ?? (showingSaved ? saved!.places : null);
   const already = checked.length + historic.length;
-  const googleFirst = mapKinds(on('gurdwara_google_map'), content.config.gurdwara_map_first)[0] === 'google';
   // While a town is typed: known cities and the owner's own towns that start with it (from the phone, nothing is asked).
   const hints = useMemo(() => {
     const typed = city.trim();
@@ -165,58 +195,51 @@ function Gurdwaras() {
     return [...mine, ...suggest(typed).map((c) => c.label)].slice(0, 5);
   }, [city, own]);
   const find = useScoped('gurdwaras-near', list ?? NO_PLACES, placeText);
+  const shown = all || find.active ? find.shown : find.shown.slice(0, FIRST_SHOWN);
+  const total = already + (mapList?.length ?? 0);
+  const history = useMemo(() => on(FLAG.historic) && toHistoric(content.historic_gurdwaras).length > 0, [on, content.historic_gurdwaras]);
+  const place = (label: string) => (label === MINE ? ct('your location') : label);
 
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
-      <H>{ct('Gurdwaras near you')}</H>
-      <P muted style={{ marginBottom: 16 }}>{ct('Find a Gurdwara nearby, see it on the map or share it with family.')}</P>
-      {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js), and
-          the followed and visited ones (feat_gurdwara_follow): two rows of one card, side by side on a computer. */}
-      {on(FLAG.historic) || on('gurdwara_follow') ? (
-        <ListGroup>
-          {on(FLAG.historic) ? <ListItem icon="business-outline" label={ct('Historical Gurdwaras')} detail={ct('India and Pakistan: their history, search and map')} href={'/historic-gurdwaras' as never} /> : null}
-          {on('gurdwara_follow') ? <ListItem icon="bookmark" label={ct('My Gurdwaras')} detail={ct('Followed and visited, kept on this phone')} href={'/my-gurdwaras' as never} /> : null}
-        </ListGroup>
-      ) : null}
-
-      <Text style={[typo('label', ct('Search within')), { color: t.ink, marginBottom: 8 }]}>{ct('Search within')}</Text>
-      <Row style={{ marginBottom: 16 }}>
-        {RADII.map((km) => (
-          <Pill key={km} label={ct('{km} km', { km })} active={radiusKm === km} onPress={() => pickRadius(km)} accessibilityLabel={ct('Search within {km} kilometres', { km })} />
-        ))}
-      </Row>
-
       {explain ? (
         <Card tone="sand">
           <Text style={[typo('heading', ct('Use your approximate location?')), { color: t.ink }]}>{ct('Use your approximate location?')}</Text>
-          <P style={{ marginTop: 6 }}>{ct(LOCATION_NOTICE)}</P>
+          <P style={{ marginTop: 6 }}>{ct('Your phone will ask you next. About where you are (within 1 km) is used only to find Gurdwaras near you. It is not saved.')}</P>
           <View style={{ gap: 8, marginTop: 12 }}>
             <Button title={ct('Continue')} tone="accent" icon="location" onPress={askAndLocate} />
             <Button title={ct('Type a city instead')} tone="ghost" onPress={() => openCity()} />
           </View>
+          <Pressable onPress={() => setHow(!how)} accessibilityRole="button" accessibilityState={{ expanded: how }} aria-expanded={how} style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+            <Text style={[typo('label', ct('How your location is used')), { color: t.ink, flexShrink: 1 }]}>{ct('How your location is used')}</Text>
+            <Icon name={how ? 'chevron-up' : 'chevron-down'} size={18} color={t.icon} />
+          </Pressable>
+          {how ? <P>{ct(LOCATION_NOTICE)}</P> : null}
         </Card>
       ) : (
-        <View style={{ gap: 8, marginBottom: 12 }}>
-          <Button title={ct('Find nearby')} icon="location" onPress={findNearby} disabled={!!busy} />
-          {!cityOpen ? <Button title={ct('Search by city')} tone="ghost" icon="search" onPress={() => openCity()} /> : null}
-        </View>
+        <Button title={ct('Gurdwaras near me')} icon="location" onPress={findNearby} disabled={!!busy} />
       )}
 
-      {cityOpen ? (
-        <View style={{ marginBottom: 12 }}>
-          {cityNote ? <P style={{ marginBottom: 10 }}>{ct(cityNote)}</P> : null}
-          <SearchField value={city} onChangeText={setCity} onSubmitEditing={searchCity} placeholder={ct('City or town, e.g. Southall')} accessibilityLabel={ct('City or town')} autoFocus={!!cityNote} />
-          {hints.length && !busy && !(hints.length === 1 && sameTown(hints[0], city)) ? (
-            <Row style={{ marginTop: 10 }}>
-              {hints.map((h) => <Pill key={h} label={h} onPress={() => { setCity(h); searchTown(h); }} accessibilityLabel={ct('Search in {place}', { place: h })} />)}
-            </Row>
-          ) : null}
-          <View style={{ gap: 8, marginTop: 10 }}>
-            <Button title={ct('Search')} onPress={searchCity} disabled={!!busy} />
-            {/* Written steps, not a button: the app never opens another app, Settings included (30 Nov 2026). */}
-            {blocked ? <Text style={[typo('small', ct('To allow location later: open your phone\'s Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.')), { color: t.sub }]}>{ct('To allow location later: open your phone\'s Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.')}</Text> : null}
-          </View>
-        </View>
+      <View style={{ marginTop: 16, marginBottom: 16 }}>
+        {cityNote ? <P style={{ marginBottom: 10 }}>{ct(cityNote)}</P>
+          : <Text style={[typo('label', ct('Or type a city or town')), { color: t.ink, marginBottom: 8 }]}>{ct('Or type a city or town')}</Text>}
+        <SearchField key={boxKey} value={city} onChangeText={setCity} onSubmitEditing={searchCity} placeholder={ct('City or town, e.g. Southall')} accessibilityLabel={ct('City or town')} autoFocus={boxKey > 0} />
+        {hints.length && !(busy && looking.current) && !(hints.length === 1 && sameTown(hints[0], city)) ? (
+          <Row style={{ marginTop: 10 }}>
+            {hints.map((h) => <Pill key={h} label={h} onPress={() => { setCity(h); searchTown(h); }} accessibilityLabel={ct('Search in {place}', { place: h })} />)}
+          </Row>
+        ) : null}
+        {city.trim() && city.trim() !== looking.current ? <Button title={ct('Search')} onPress={searchCity} style={{ marginTop: 10 }} /> : null}
+        {blocked ? <Text style={[typo('small', ct(ALLOW_LATER)), { color: t.sub, marginTop: 10 }]}>{ct(ALLOW_LATER)}</Text> : null}
+      </View>
+
+      {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, backend/review.js), offered once there is one to
+          read, and the followed and visited ones (feat_gurdwara_follow). */}
+      {history || on('gurdwara_follow') ? (
+        <Row gap={8} style={{ marginBottom: 12 }}>
+          {history ? <Action icon="business-outline" label={ct('Historical Gurdwaras')} a11y={ct('Historical Gurdwaras')} onPress={() => router.push('/historic-gurdwaras' as never)} /> : null}
+          {on('gurdwara_follow') ? <Action icon="bookmark" label={ct('My Gurdwaras')} a11y={ct('My Gurdwaras')} onPress={() => router.push('/my-gurdwaras' as never)} /> : null}
+        </Row>
       ) : null}
 
       <View onLayout={(e) => { answersAt.current = e.nativeEvent.layout.y; }} />
@@ -249,10 +272,21 @@ function Gurdwaras() {
         </Card>
       ) : null}
 
-      {/* The searched area on Google's or OpenStreetMap's own map (app/gurdwara-map.tsx). */}
+      {/* What was found, how far to look, and the searched area on Google's or OpenStreetMap's own map (app/gurdwara-map.tsx). */}
       {!busy && search.current && (places || already) ? (
-        <Button title={ct(googleFirst ? 'See this area on the Google map' : 'See this area on the map')} icon="map-outline" tone="ghost" style={{ marginBottom: 8 }}
-          onPress={() => { const s = search.current; if (s) openAreaMap(s.origin, s.town.length ? s.label : ''); }} />
+        <View style={{ gap: 10, marginBottom: 8 }}>
+          {shownFor && total ? (
+            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct('Gurdwaras')), { color: t.ink }]}>
+              {total === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: total })} {ct('within {km} km of {label}', { km: shownFor.km, label: place(shownFor.label) })}
+            </Text>
+          ) : null}
+          <Row gap={8}>
+            {RADII.map((km) => (
+              <Pill key={km} label={ct('{km} km', { km })} active={radiusKm === km} onPress={() => pickRadius(km)} accessibilityLabel={ct('Search within {km} kilometres', { km })} />
+            ))}
+            <Action icon="map-outline" label={ct('Map')} a11y={ct('See this area on the map')} onPress={() => { const s = search.current; if (s) openAreaMap(s.origin, s.town.length ? s.label : ''); }} />
+          </Row>
+        </View>
       ) : null}
 
       {checked.length ? (
@@ -280,17 +314,14 @@ function Gurdwaras() {
               <Text style={[typo('label', savedLabel(saved, undefined, ct)), { color: t.ink }]}>{savedLabel(saved, undefined, ct)}</Text>
               <P muted style={{ marginTop: 2 }}>{ct('Distances are from where you searched then. Search again for up-to-date results.')}</P>
             </Card>
-          ) : (
-            <Text style={[typo('label', ct('Gurdwaras')), { color: t.sub, marginBottom: 10 }]}>
-              {list.length === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: list.length })} {shownFor ? ct('within {km} km of {label}', { km: shownFor.km, label: shownFor.label === 'your location' ? ct('your location') : shownFor.label }) : ''}
-            </Text>
-          )}
-          {find.on && list.length ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
+          ) : already ? <Text accessibilityRole="header" style={[typo('label', ct('More Gurdwaras')), { color: t.sub, marginBottom: 2 }]}>{ct('More Gurdwaras')}</Text> : null}
+          {find.on && (list.length > SEARCH_FROM || find.query) ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
           <Cols gap={12}>
-          {find.shown.map((p) => <PlaceCard key={p.id} p={p} about={(showingSaved ? saved?.label : shownFor?.label) === MINE} />)}
+          {shown.map((p) => <PlaceCard key={p.id} p={p} about={(showingSaved ? saved?.label : shownFor?.label) === MINE} />)}
           </Cols>
+          {shown.length < find.shown.length ? <Button title={ct('Show {n} more', { n: find.shown.length - shown.length })} tone="ghost" icon="chevron-down" onPress={() => setAll(true)} style={{ marginTop: 12 }} /> : null}
           {!list.length ? (
-            <StateNote art={EmptySearch} body={showingSaved ? ct('No Gurdwaras found in your last search on OpenStreetMap.') : ct('No Gurdwaras found within {km} km of {label} on OpenStreetMap.', { km: shownFor?.km ?? radiusKm, label: shownFor?.label === 'your location' ? ct('your location') : shownFor?.label ?? '' })}>
+            <StateNote art={EmptySearch} body={showingSaved ? ct('No Gurdwaras were found in your last search.') : ct('No Gurdwaras found within {km} km of {label}.', { km: shownFor?.km ?? radiusKm, label: place(shownFor?.label ?? '') })}>
               {radiusKm < 30 && !showingSaved ? <Button title={ct('Search within 30 km')} tone="ghost" onPress={() => pickRadius(30)} /> : null}
             </StateNote>
           ) : null}

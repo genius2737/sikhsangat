@@ -20,8 +20,8 @@ export const townUrl = (api: string, q: string) => `${api}/api/gurdwaras/place?q
 
 export const SAY = {
   search: 'Searching for Gurdwaras…',
-  first: 'Nobody has searched this area lately, so the map is being asked now…',
-  direct: 'Asking OpenStreetMap directly…',
+  first: 'Looking on the map. The first search of a place takes a little longer…',
+  direct: 'Still looking, in another way…',
 } as const;
 
 type Opts = {

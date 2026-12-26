@@ -66,8 +66,8 @@ function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => voi
   );
 }
 
-// Add or edit. `start` is the prefilled draft; `editId` is set when editing.
-export function ReminderEditor({ start, editId, events, onClose, onDone }: { start: Draft | null; editId?: string; events: CalEvent[]; onClose: () => void; onDone: (message: string) => void }) {
+// Add or edit. `start` is the prefilled draft; `editId` is set when editing; `only`: the day is chosen already (Remind me on it).
+export function ReminderEditor({ start, editId, events, only, onClose, onDone }: { start: Draft | null; editId?: string; events: CalEvent[]; only?: boolean; onClose: () => void; onDone: (message: string) => void }) {
   const w = useWords();
   const ct = useChrome();
   const lang = useChromeLang();
@@ -109,11 +109,11 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
           </View>
           {perm !== 'granted' && perm !== 'blocked' ? <Card tone="sand"><P>{w.why}</P></Card> : null}
           {perm === 'blocked' ? <Card tone="sand"><P>{w.blocked}</P></Card> : null}
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {only ? null : <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             {chip(w.fromCalendar, mode === 'event', () => { setMode('event'); put({ eventId: null }); })}
             {chip(w.custom, mode === 'custom', () => { setMode('custom'); put({ eventId: null }); })}
-          </View>
-          {mode === 'event' ? (
+          </View>}
+          {only ? <Text style={[typo('heading', d.title), { color: t.ink }]}>{d.title}</Text> : mode === 'event' ? (
             <View style={{ gap: 8 }}>
               <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               {matches.length === 0 ? <P muted>{w.noMatch}</P> : (
@@ -144,7 +144,7 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
                 style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
             </View>
           )}
-          {mode === 'event' && d.eventId ? <Text style={[typo('label', d.title), { color: t.ink }]}>{d.title}</Text> : null}
+          {!only && mode === 'event' && d.eventId ? <Text style={[typo('label', d.title), { color: t.ink }]}>{d.title}</Text> : null}
           <Text style={[typo('label', w.time), { color: t.ink }]}>{w.time}</Text>
           <TimePicker label={w.time} hour={d.hour} minute={d.minute} onChange={(hour, minute) => put({ hour, minute })} />
           <Text style={[typo('label', w.when), { color: t.ink }]}>{w.when}</Text>
@@ -212,13 +212,14 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
 // Used by the event sheet: opens the editor already filled for that event.
 export function RemindMeButton({ event }: { event: CalEvent }) {
   const w = useWords();
+  const t = useTheme();
   const [open, setOpen] = useState<Draft | null>(null);
   const [message, setMessage] = useState('');
   return (
     <View>
-      <Button title={w.addForEvent} icon="notifications-outline" tone="ghost" onPress={() => setOpen(draftForEvent(event, new Date()))} style={{ alignSelf: 'flex-start' }} />
-      {message ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 6 }}>{message}</Text> : null}
-      <ReminderEditor start={open} events={[event]} onClose={() => setOpen(null)} onDone={(m) => { setOpen(null); setMessage(m); }} />
+      <Button title={w.addForEvent} icon="notifications-outline" onPress={() => setOpen(draftForEvent(event, new Date()))} />
+      {message ? <Text accessibilityLiveRegion="polite" style={[typo('body', message), { color: t.ink, marginTop: 6 }]}>{message}</Text> : null}
+      <ReminderEditor only start={open} events={[event]} onClose={() => setOpen(null)} onDone={(m) => { setOpen(null); setMessage(m); }} />
     </View>
   );
 }
