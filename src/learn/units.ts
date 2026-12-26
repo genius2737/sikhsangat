@@ -1,5 +1,5 @@
 // The steps of a course, grouped into short units for the learning homes: a person sees a handful of rows, and only the
-// unit they are in stands open. Pure, so src/learn/units.test.mjs can check it. No step is left out and none moves.
+// unit they are in stands open. Pure, so src/learn/easy.test.mjs can check it. No step is left out and none moves.
 import type { StepKind } from '../data/course';
 
 export type Unit = { key: string; title: string; from: number; steps: number[]; done: number; total: number };

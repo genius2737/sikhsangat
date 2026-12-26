@@ -94,4 +94,20 @@ test('the home shows the next step first, the chapters under it, and the rest be
   for (const there of ["'/harmonium/instrument'", "'/harmonium/shabads'", '/harmonium/lesson?code=', '<HarmHomePanel']) assert.ok(home.includes(there), there);
 });
 
+test('the tip, the scores and the reminder (feat_harm_home) never push the chapters down', () => {
+  const home = read('src/harmonium/pages/index.tsx');
+  assert.ok(home.indexOf('CHAPTERS.map(') < home.indexOf('<HarmHomePanel') && home.indexOf('<HarmHomePanel') < home.indexOf("title={h('More practice')}"));
+});
+test('the step before, Quick reminder and its box are there in every phase of a step', () => {
+  const step = read('src/harmonium/pages/step.tsx');
+  for (const [from, to] of [['const learn = (', 'const trying = ('], ['const trying = (', 'const recap = ('], ['const recap = (', 'const body = phase']]) {
+    const part = step.slice(step.indexOf(from), step.indexOf(to));
+    assert.ok(part.includes('{quiet}') && part.includes('{reminderBox}'), from);
+  }
+});
+test('sideways, the bar at the top names the step, because the heading can be scrolled away', () => {
+  assert.match(read('src/harmonium/pages/step.tsx'), /sideTitle=\{ct\('Step \{n\}: \{title\}', \{ n, title \}\)\}/);
+  assert.match(read('src/harmonium/screens.tsx'), /const barTitle = sideTitle \?\? title;/);
+});
+
 console.log(`${n} easier harmonium tests passed`);

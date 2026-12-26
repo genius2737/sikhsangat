@@ -48,9 +48,10 @@ export function useKeySound() {
   return { down, up, setLevel, level };
 }
 
-export function PlayingScreen({ title: given, children, dock, page, lit, onDown, onUp, follow, fingers }: {
+export function PlayingScreen({ title: given, sideTitle, children, dock, page, lit, onDown, onUp, follow, fingers }: {
   title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
   fingers?: Record<number, number>; // feat_harm_guided: finger numbers on lit keys (alankar drills)
+  sideTitle?: string; // the longer name for the bar when sideways: there the page's own heading is often scrolled away
   dock?: React.ReactNode; // buttons that stay just above the keys while the words scroll (./StepBar.tsx)
   page?: string; // a new value puts the words back at their top (a step going from learn to try)
   follow?: boolean; // a lesson step: there is text to read, so follow the phone instead of turning it
@@ -115,6 +116,7 @@ export function PlayingScreen({ title: given, children, dock, page, lit, onDown,
   const L = landscapeLayout({ width, height, insets, minWhite: f.whiteW, panel, fit });
   // Sideways, the buttons come out of the panel's own height when it has room for them; on a phone they lead the panel instead.
   const dockBelow = !!dock && dockFits(L.panelH);
+  const barTitle = sideTitle ?? title;
   const barBtn = (icon: IconName, label: string, a11y: string, onPress: () => void, expanded?: boolean) => (
     <Pressable
       onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
@@ -130,7 +132,7 @@ export function PlayingScreen({ title: given, children, dock, page, lit, onDown,
       <Stack.Screen options={{ title, headerShown: false }} />
       <View style={{ height: BAR_H + insets.top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {barBtn('arrow-back', '', ct('Back'), goBack)}
-        <Text accessibilityRole="header" numberOfLines={1} style={[typo('heading', title), { flex: 1, color: t.ink, fontSize: 17 * s, lineHeight: hasGurmukhi(title) ? GURMUKHI_LINE(17 * s) : type.heading.lineHeight }]}>{title}</Text>
+        <Text accessibilityRole="header" numberOfLines={1} style={[typo('heading', barTitle), { flex: 1, color: t.ink, fontSize: 17 * s, lineHeight: hasGurmukhi(barTitle) ? GURMUKHI_LINE(17 * s) : type.heading.lineHeight }]}>{barTitle}</Text>
         {tutorAvailable ? barBtn('school-outline', ct('Tutor'), tutor ? ct('Turn tutor off') : ct('Turn tutor on'), () => { setTutor((v) => !v); setLastKey(null); }, tutor) : null}
         {barBtn('options-outline', ct('Settings'), panel ? ct('Hide settings and lesson') : ct('Show settings and lesson'), () => setPanel((p) => !p), panel)}
       </View>

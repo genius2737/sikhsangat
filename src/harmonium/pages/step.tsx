@@ -302,11 +302,13 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
       <Text style={[typo('bodyStrong', nextLine, big(x, 18), big(x, 26)), { color: t.ink, marginTop: 14 }]}>{nextLine}</Text>
       {keysStep && tutor.slips > 0 ? <View style={{ marginTop: 12 }}><Button title={ct('Practice what I missed')} icon="barbell" tone="ghost" onPress={() => router.push('/harmonium/missed')} /></View> : null}
       {voiceBar}
+      {quiet}
+      {reminderBox}
     </>
   );
 
   const body = phase === 'learn' ? learn : phase === 'try' ? trying : recap;
-  if (keysStep) return <PlayingScreen title={ct('Step {n}', { n })} follow lit={lit} onDown={onDown} onUp={onUp} dock={bar} page={phase}>{body}</PlayingScreen>;
+  if (keysStep) return <PlayingScreen title={ct('Step {n}', { n })} sideTitle={ct('Step {n}: {title}', { n, title })} follow lit={lit} onDown={onDown} onUp={onUp} dock={bar} page={phase}>{body}</PlayingScreen>;
   return <PlainStep title={ct('Step {n}', { n })} bar={bar} page={phase}>{body}</PlainStep>;
 }
 

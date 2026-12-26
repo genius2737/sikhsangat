@@ -77,7 +77,7 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
   const x = useExperience();
   const look = useLook(x);
   const d = useLearnData();
-  const [pick, setPick] = useState<number | null>(null);
+  const [pick, setPick] = useState(0); // a letter is always shown above the grid, so a tap never moves the grid under the finger
   const tutor = useContent().on('gurmukhi_sound'); // Gurmukhi sound (job 118): the tutor is on Alphabet and sounds
   const [theme, setTheme] = useState<string>('');
   const s = x.textScale;
@@ -90,14 +90,14 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
   );
 
   if (n === 1 || n === 2) {
-    const l = pick == null ? null : d.letters[pick];
+    const l = d.letters[pick];
     const tapLine = ct('Tap a letter to see its name and sound.') + (n === 1 ? ` ${ct(SOUND_COUNT)}` : '');
     return (
       <>
         <LHeading x={x}>{ct('The 35 letters')}</LHeading>
         <P muted style={{ ...typo('body', tapLine, 14 * s), marginBottom: 8 }}>{tapLine}</P>
         {n === 1 && tutor ? <Button title={ct('Pronunciation tutor')} icon="volume-high" tone="ghost" onPress={() => router.push('/learn/letters')} style={{ marginBottom: 10 }} /> : null}
-        {/* Above the grid, so the letter just tapped is in view whichever row it stands in. */}
+        {/* Above the grid, where it stays in place while the letters are gone through. */}
         {l ? row(l.glyph, l.glyph, [`${say(l.name)} (${l.roman})`, ct('Sound: {base}. {sound}', { base: d.base[l.glyph], sound: say(l.sound) }), l.examples.length ? ct('As in {examples}', { examples: l.examples.map((e) => `${e.word} ${e.roman} (${meaning(e.meaning)})`).join(', ') }) : say(l.note ?? '')], l.glyph) : null}
         <LetterGrid letters={d.letters} selected={pick} scale={Math.min(s, 1.3)} labelOf={(le) => ct('{name}, says {sound}', { name: say(le.name), sound: d.base[le.glyph] })} onOpen={(i) => { setPick(i); speech.speak(d.letters[i].glyph); }} />
       </>

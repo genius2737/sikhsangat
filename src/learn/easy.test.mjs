@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmukhi.ts';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '../data/course.ts';
 import {
-  AGE_GROUPS, canRead, checkPick, EMPTY_COURSE, experience, isReadAlong, knownUnits, pageAbout, recordCourse, seeded, splitBody, stepPages, toSentences, toWords,
+  AGE_GROUPS, canRead, checkPick, EMPTY_COURSE, experience, isReadAlong, knownUnits, LEVELS, pageAbout, placementStop, recordCourse, seeded, splitBody, stepPages, toSentences, toWords,
   tryQuestion, TRY_OPTIONS,
 } from './logic.ts';
 import { isGurbani, mayVoice } from './sacred.ts';
@@ -133,8 +133,38 @@ test('the home shows one next step first, and everything else is still one tap a
     assert.ok(fold.includes(there) || home.includes(`const clearWord = ${there}`), `${there} is still there`);
   }
   for (const there of ["'/learn/course'", '<LettersRow', '<BarakhadiRow']) assert.ok(body.includes(there), there);
-  assert.match(home, /rest \?\? \(!lead \|\| !!q\)/, 'See all in Learn (/learn?q=) opens the row with the search box');
+  assert.match(home, /rest \?\? !lead/, 'the row stands open once the levels lead');
+  const search = body.indexOf('{q ? <View style={{ marginBottom: sp.gap }}><LearnSearch /></View> : null}');
+  assert.ok(search > 0 && search < next, 'See all in Learn (/learn?q=): the search box and what it found stand first, above everything');
   assert.match(home, /weak\.length \? \([\s\S]*?\) : <MissedCard/, 'one review card at most');
+});
+test('the large sample on the home is never from the two Gurbani steps, and never holds Gurbani', () => {
+  const home = read('src/learn/pages/index.tsx');
+  assert.match(home, /art=\{step\.gurmukhi && !isReadAlong\(step\) \? sample\(step\.gurmukhi\) : undefined\}/);
+  assert.deepEqual(COURSE.map((s, i) => (isReadAlong(s) ? i + 1 : 0)).filter(Boolean), [26, 27]);
+  for (const s of COURSE) if (!isReadAlong(s)) assert.ok(!isGurbani(s.gurmukhi), s.id);
+  for (const l of LEVELS) assert.ok(!isGurbani(l.gurmukhi), l.title);
+});
+test('a lesson found by the search opens that lesson, not the list', () => {
+  assert.match(read('src/learn/LearnSearch.tsx'), /lessons\.map\([\s\S]*?router\.push\(`\/learn\/step\?n=\$\{r\.step\}`\)/);
+});
+test('stopping the placement check: the question on screen counts as a miss', () => {
+  const r = (level, correct = true) => ({ level, correct });
+  assert.equal(placementStop([], 1), 1);
+  assert.equal(placementStop([r(1), r(1), r(2), r(2), r(3)], 3), 3, 'one right answer in level 3 does not pass level 3');
+  assert.equal(placementStop([r(1), r(1), r(2), r(2)], 3), 3);
+  assert.equal(placementStop([r(1), r(1, false)], 2), 1);
+  assert.equal(placementStop([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6].map((l) => r(l)), undefined), 7);
+  assert.match(read('src/learn/pages/placement.tsx'), /placementStop\(soFar\.current\.results, questions\[soFar\.current\.at\]\?\.level\)/);
+});
+test('a tap on a letter or a sound changes what is shown and never moves what is under the finger', () => {
+  const level = read('src/learn/pages/level.tsx'), chart = read('src/learn/pages/barakhadi.tsx');
+  assert.match(level, /useState\(0\); \/\/ a letter is always shown/); // the row above the grid is there from the start
+  assert.match(chart, /const shown = detail\?\.glyph === one\.glyph \? detail : parseKey\(syllableKey\(one\.glyph, COLUMNS\[0\]\.name\)\)!/);
+  assert.ok(chart.indexOf('COLUMNS.map((c) => syllable(syllableKey(l.glyph') < chart.lastIndexOf('detailCard : null'), 'in the whole chart the large card opens under its row');
+});
+test('a sound is promised only where there is one', () => {
+  for (const f of ['letters', 'barakhadi']) assert.match(read(`src/learn/pages/${f}.tsx`), /const canHear = sound\.enabled && [\s\S]*?kind !== 'none'\);[\s\S]*?ct\(?canHear \?|canHear \? ct\(/, f);
 });
 test('the letters come first on Alphabet and sounds, the scores after them', () => {
   const page = read('src/learn/pages/letters.tsx');

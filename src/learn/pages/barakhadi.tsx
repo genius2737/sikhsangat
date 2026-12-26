@@ -98,12 +98,13 @@ export default function Barakhadi() {
     );
   }
 
+  const signLine = (vowel: string) => `${say(vowel)} (${vowel === 'mukta' ? ct('no sign') : COLUMNS.find((c) => c.name === vowel)!.sign})`;
   const detailCard = detail ? (
         <Card>
           <View style={{ alignItems: 'center' }}>
             <GText size={120}>{detail.text}</GText>
             <Text style={[type.display, { color: t.ink }]}>{detail.roman}</Text>
-            <P muted>{`${say(detail.vowel)} (${detail.vowel === 'mukta' ? ct('no sign') : COLUMNS.find((c) => c.name === detail.vowel)!.sign})`}</P>
+            <P muted>{signLine(detail.vowel)}</P>
             {sound.enabled ? <View style={{ marginVertical: 10 }}><SpeakRow sound={sound} text={detail.text} name={detail.roman} center /></View> : null}
           </View>
           <Button title={ct('Close')} tone="ghost" onPress={() => setPicked(null)} />
@@ -121,11 +122,14 @@ export default function Barakhadi() {
     );
   };
   const one = CONSONANTS[letterAt];
+  // Always there, large, above the ten boxes: a tap changes it and never moves the boxes under the finger.
+  const shown = detail?.glyph === one.glyph ? detail : parseKey(syllableKey(one.glyph, COLUMNS[0].name))!;
+  const canHear = sound.enabled && COLUMNS.some((c) => sound.source(parseKey(syllableKey(one.glyph, c.name))!.text).kind !== 'none');
   const oneLine = ct('{n} of {total} mastered', { n: rowMastered(state, one.glyph), total: COLUMNS.length });
   return (
     <Screen>
       <Stack.Screen options={{ title: ct('Barakhadi') }} />
-      <P style={{ marginBottom: 12 }}>{ct(sound.enabled ? 'Pick a letter, then tap a box to hear it with that vowel sign.' : 'Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet.')}</P>
+      <P style={{ marginBottom: 12 }}>{ct(canHear ? 'Pick a letter, then tap a box to hear it with that vowel sign.' : 'Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet.')}</P>
       <ScrollRow contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
         {CONSONANTS.map((l, i) => (
           <Pressable key={l.glyph} onPress={() => { setLetterAt(i); setPicked(null); }} accessibilityRole="radio" accessibilityState={{ checked: i === letterAt }} aria-checked={i === letterAt} accessibilityLabel={ct('Letter {name}', { name: say(l.name) })}
@@ -138,7 +142,14 @@ export default function Barakhadi() {
         <H style={{ ...typo('title', say(one.name)), flexShrink: 1 }}>{say(one.name)} <GText size={28}>{one.glyph}</GText></H>
         <P muted>{oneLine}</P>
       </View>
-      {detail?.glyph === one.glyph ? detailCard : null}
+      <Card style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+        <GText size={72} style={{ minWidth: 96, textAlign: 'center' }}>{shown.text}</GText>
+        <View accessibilityLiveRegion="polite" style={{ flex: 1, minWidth: 170, gap: 4 }}>
+          <Text style={[type.title, { color: t.ink }]}>{shown.roman}</Text>
+          <P muted>{signLine(shown.vowel)}</P>
+          {sound.enabled ? <SpeakRow sound={sound} text={shown.text} name={shown.roman} /> : null}
+        </View>
+      </Card>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
         {COLUMNS.map((c) => syllable(syllableKey(one.glyph, c.name), c.name, one.name, true))}
       </View>
@@ -156,10 +167,10 @@ export default function Barakhadi() {
             <H style={typo('title', say(l.name))}>{say(l.name)} <GText size={28}>{l.glyph}</GText></H>
             <P muted>{ct('{n} of {total} mastered', { n: rowMastered(state, l.glyph), total: COLUMNS.length })}</P>
           </View>
-          {detail?.glyph === l.glyph && l.glyph !== one.glyph ? detailCard : null}
           <ScrollRow bg={t.card} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
             {COLUMNS.map((c) => syllable(syllableKey(l.glyph, c.name), c.name, l.name))}
           </ScrollRow>
+          {detail?.glyph === l.glyph ? detailCard : null}
           <Button title={ct('Practise {name}', { name: say(l.name) })} tone="ghost" onPress={() => start(l.glyph)} />
         </Card>
       ))}

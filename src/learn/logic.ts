@@ -865,6 +865,10 @@ export function placementLevel(results: { level: number; correct: boolean }[]): 
   }
   return PLACEMENT_LEVELS[PLACEMENT_LEVELS.length - 1] + 1;
 }
+// Stopped before the end ("Too hard now"): the question on screen counts as a miss, so one right answer in a level is never
+// taken for all of it. `next`: the level of that question; none when every question was answered.
+export const placementStop = (results: { level: number; correct: boolean }[], next: number | undefined): number =>
+  placementLevel(next == null ? results : [...results, { level: next, correct: false }]);
 // Placement only ever opens levels; it never closes one that is already open.
 export function applyPlacement(s: LearnState, level: number): LearnState {
   const lv = clampLevel(level);

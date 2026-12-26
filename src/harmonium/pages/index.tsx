@@ -117,8 +117,6 @@ function Home() {
         </View>
       </View>
 
-      {homeOn ? <HarmHomePanel x={x} chapter={finished ? null : next.chapter} /> : null}
-
       {/* The way ahead: one row for each chapter, and only the one in hand open. */}
       <LHeading x={x}>{h('Start here')}</LHeading>
       <Para muted size={15 * s} line={22 * s}>{h('No music knowledge needed. Hear it, see it, then play it. Each step opens when the one before it is done.')}</Para>
@@ -172,6 +170,9 @@ function Home() {
           {shabadsOn && shabads.state === 'offline' ? <Button title={chromeT('Try again')} icon="refresh" tone="ghost" onPress={shabads.retry} /> : null}
         </View>
       ) : null}
+
+      {/* The tip, the practice so far and the reminder: after the way ahead, so the lessons are never pushed down by them. */}
+      {homeOn ? <HarmHomePanel x={x} chapter={finished ? null : next.chapter} /> : null}
 
       {/* Everything else, behind one row. Each line says when it helps. */}
       <Fold x={x} icon="options" title={h('More practice')} detail={h('Exercises, games, music words and settings')} open={moreOpen} onToggle={() => setMoreOpen(!moreOpen)}>

@@ -7,7 +7,7 @@ import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
 import { Round, RoundResult } from '@/learn/games';
-import { LEVELS, placementLevel, placementQuestions } from '@/learn/logic';
+import { LEVELS, placementLevel, placementStop, placementQuestions } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
 import { backOr } from '@/learn/wayOn';
 
@@ -30,7 +30,7 @@ function Placement() {
   const [result, setResult] = useState(1);
   const questions = useMemo(() => placementQuestions(data, x), [data, x]);
   const s = x.textScale;
-  const soFar = useRef<RoundResult[]>([]); // for a learner who stops where the questions get too hard
+  const soFar = useRef<{ results: RoundResult[]; at: number }>({ results: [], at: 0 }); // for a learner who stops where the questions get too hard
   const finish = (r: RoundResult[]) => { setResult(placementLevel(r)); setStep('result'); };
   // Words made once, so typo() can give each the face and line height of its script.
   const checkWord = ct('A short check');
@@ -46,12 +46,12 @@ function Placement() {
           <Text accessibilityRole="header" style={[typo('title', checkWord, 22 * s, 30 * s), { color: look.ink }]}>{checkWord}</Text>
           <P style={{ ...typo('body', introLine, 15 * s, 22 * s), marginVertical: 8 }}>{introLine}</P>
           <View style={{ gap: 10 }}>
-            <Button title={ct('Start the check')} tone="accent" icon="arrow-forward" onPress={() => { soFar.current = []; setStep('quiz'); }} />
+            <Button title={ct('Start the check')} tone="accent" icon="arrow-forward" onPress={() => { soFar.current = { results: [], at: 0 }; setStep('quiz'); }} />
             <Button title={ct('Not now')} tone="ghost" onPress={() => backOr('/learn')} />
           </View>
         </View>
       ) : step === 'quiz' ? (
-        <Round name={ct('Placement check')} questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onResult={(q, done) => { if (done.scored) soFar.current = [...soFar.current, { level: q.level, correct: done.correct }]; }} onExit={() => finish(soFar.current)} exitLabel={ct('Too hard now: show me where to start')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
+        <Round name={ct('Placement check')} questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onResult={(q, done, _ms, i) => { const { results } = soFar.current; soFar.current = { results: done.scored ? [...results, { level: q.level, correct: done.correct }] : results, at: i + 1 }; }} onExit={() => { setResult(placementStop(soFar.current.results, questions[soFar.current.at]?.level)); setStep('result'); }} exitLabel={ct('Too hard now: show me where to start')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
       ) : (
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
           <P muted>{ct('Suggested start')}</P>
