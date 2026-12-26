@@ -5104,7 +5104,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| src/harmonium/pages/index.tsx:133 | detail | ${L.line(c.goal)} ${done ? h('Chapter done') : h('{n} of {total} steps done', { n: pr.done, total: pr.total })} |
+| src/harmonium/pages/index.tsx:131 | detail | ${L.line(c.goal)} ${done ? h('Chapter done') : h('{n} of {total} steps done', { n: pr.done, total: pr.total })} |
 | src/harmonium/pages/play.tsx:174 | label | Listen |
 | src/harmonium/pages/play.tsx:174 | label | Waiting |
 | src/harmonium/pages/play.tsx:174 | label | Slow |

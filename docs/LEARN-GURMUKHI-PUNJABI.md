@@ -22,10 +22,12 @@ Both old sections read the same letter data, and no lesson was removed. The lett
 
 One thing to do next, small lessons, and a try at once. Nothing that was there before was removed; it waits behind one row.
 
-- **Home** (`src/learn/pages/index.tsx`): a large card with the next step and one button (`NextLesson`); a review card only when a letter or word is due; the steps in parts, only the part in hand open (`Fold`, `src/learn/units.ts`); the letters and Barakhadi; then **More practice and settings**, which holds the search, the levels, the games, My progress and the settings. Once the learner is past the course, or placed beyond it, the levels lead and that row stands open.
+- **Home** (`src/learn/pages/index.tsx`): a large card with the next step and one button (`NextLesson`); a review card only when a letter or word is due; the steps in parts, only the part in hand open (`Fold`, `src/learn/units.ts`); the letters and Barakhadi; then **More practice and settings**, which holds the search, the levels, the games, My progress and the settings. Once the learner is past the course, or placed beyond it, the levels lead and that row stands open. From "See all in Learn" (`/learn?q=`) the search box and what it found come first; a lesson found there opens that lesson.
 - **A step** (`step.tsx`): the letter large, Hear it, one line about its sound, then **Try it**: one small question about that page (`tryQuestion`, `TryIt.tsx`). It is not marked, saves nothing, and Next never waits for it. The longer lines wait behind **Read more** (`splitBody`). Back and Next stand in a bar at the bottom that never moves (`LessonBar`). "I know this already" goes straight to the quick check.
 - **After the check**: praise, then one large button to the next step. After a miss: the hard letters first, then the check again. Games are one tap away.
-- **Gurbani**: the two Gurbani steps have no Try it, no check, no game and no computer voice, as before (`src/learn/sacred.ts`).
+- **Gurbani**: the two Gurbani steps have no Try it, no check, no game and no computer voice, as before (`src/learn/sacred.ts`), and no large sample on the home card.
+- **Stopping the placement check** ("Too hard now"): the question on screen counts as a miss (`placementStop`), so one right answer never passes a level.
+- **Letters and Barakhadi**: the letter or sound that was tapped is shown in a place that is always there, so nothing moves under the finger.
 - Tests: `npm run test:learn-easy`. Every new Punjabi and Hindi line is a draft for a native reader.
 
 ## Where things are

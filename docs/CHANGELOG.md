@@ -10,6 +10,7 @@ No lesson, game, switch or saved progress was removed or changed. All new Punjab
 - **Letters page:** the 35 letters come first and a tap plays the letter; scores and sharing are lower down.
 - **Other pages** (30-day course, tutor, exercises, playing, missed notes, barakhadi, levels, placement, progress): the button to begin comes first, long notes later.
 - **Fixed:** the exercise "Octaves" could not be finished by little learners, seniors or in Easy mode, because the second key never counted.
+- **After the separate review, fixed:** "See all in Learn" from Search shows the words it found at the top again, and a lesson found there opens that lesson. Tapping a letter or a Barakhadi box no longer pushes the boxes away from the finger. Stopping the placement check halfway no longer opens a level that was only half answered. The two Gurbani steps have no large heading in Gurmukhi on the home card. On Learn Harmonium the chapters stand above the scores and the reminder. A finished harmonium step keeps Previous step and Quick reminder, and with the phone sideways the bar names the step.
 
 ## The list of 25 December finished as far as a computer can (27 Dec, `fix/finish-27dec`)
 
