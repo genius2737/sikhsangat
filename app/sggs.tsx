@@ -20,7 +20,7 @@ import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
 import { RespectNote } from '@/sggs/RespectNote';
-import { GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, typo, useTheme, column } from '@/ui';
+import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, typo, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -30,6 +30,8 @@ import { useSehajHave } from '@/sehajpaath/have';
 import { onServer } from '@/sehajpaath/logic';
 import { TITLE as SEHAJ_TITLE } from '@/sehajpaath/logic';
 import { FeatureGate } from '@/page/WayOn';
+import { useTextScale } from '@/display/lines';
+import { LARGE_TEXT } from '@/display/logic';
 
 // "Last read today" or "Last read 3 Dec" in the app language (the date in the phone's own form while it is English).
 const lastRead = (ms: number, ct: ReturnType<typeof useChrome>, lang: string) => {
@@ -75,6 +77,7 @@ function Sggs() {
   // The recordings of Sehaj Paath that are on the server, for the row on the index.
   const { have } = useSehajHave(on('sehaj'));
   const recordings = onServer(useSehajTracks(on('sehaj')), have);
+  const large = useTextScale() >= LARGE_TEXT; // there the Index button keeps only its icon
   const [placing, setPlacing] = useState(!!linkedLine);
   const opening = useRef(false);
 
@@ -136,7 +139,7 @@ function Sggs() {
         <AngNavigator
           ang={ang}
           onGo={setAng}
-          right={<Pill label="" icon="search" accessibilityLabel={ct('Search and index')} onPress={() => setAng(null)} />}
+          right={<Pill label={large ? '' : ct('Index')} icon="list" accessibilityLabel={ct('Search and index')} onPress={() => setAng(null)} />}
         />
         <Reader
           id={'ang:' + ang}
@@ -153,7 +156,12 @@ function Sggs() {
               ) : null}
             </>
           }
-          footer={<FeedbackLink screen="ang" />}
+          footer={
+            <>
+              {ang < LAST_ANG ? <Button title={ct('Next: Ang {n}', { n: ang + 1 })} tone="accent" icon="arrow-forward" style={{ marginTop: 24 }} onPress={() => setAng(ang + 1)} /> : null}
+              <FeedbackLink screen="ang" />
+            </>
+          }
           panel={<AngSlider value={ang} onChange={(n) => n !== ang && setAng(n)} />}
         />
       </View>
@@ -167,7 +175,7 @@ function Sggs() {
   const readBy = ct('Read by Ang, 1 to {last}.', { last: LAST_ANG });
   const begin = ready && ss.lastAng ? ct('Continue from Ang {n}', { n: ss.lastAng }) : ct('Begin at Ang 1');
   const last = ready && ss.lastAng && ss.lastAt ? lastRead(ss.lastAt, ct, lang) : '';
-  const bookmarkHint = ct('Tap Save while reading an Ang to bookmark it.');
+  const bookmarkHint = ct('Tap Save while reading an Ang and you will find it here.');
   const courtesy = ct('Text courtesy of BaniDB (banidb.com).');
 
   return (
@@ -216,7 +224,7 @@ function Sggs() {
         </>
       )}
 
-      <SectionTitle title={ct('Bookmarked Angs')} />
+      <SectionTitle title={ct('Saved Angs')} />
       {bookmarks.length ? (
         <Row>{bookmarks.map((n) => <Pill key={n} label={ct('Ang {n}', { n })} icon="bookmark" onPress={() => setAng(n)} />)}</Row>
       ) : (

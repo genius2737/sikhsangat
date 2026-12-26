@@ -9,7 +9,7 @@ export function Fold({ label, startOpen = false, children }: { label: string; st
   const [chosen, setOpen] = useState<boolean | null>(null);
   const open = chosen ?? startOpen; // follows a saved choice that loads late, until the person taps
   return (
-    <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.line, marginBottom: 24 }}>
+    <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.line, marginBottom: 12 }}>
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"

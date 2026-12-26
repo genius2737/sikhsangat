@@ -21,6 +21,7 @@ import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
 import { baniIn } from '@/nitnem/baniIn';
+import { NextBani } from '@/nitnem/NextBani';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
 import { useGutka } from '@/readaudio/useGutka';
@@ -130,7 +131,7 @@ export default function Read() {
             <Pill label={regroup ? ({ pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ', en: 'Granths' })[lang] : L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
           </View>
         }
-        footer={info.prev || info.next ? (
+        footer={gutka ? <NextBani gutka={gutka} /> : info.prev || info.next ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
             <Pill label={L.prev} icon="chevron-back" disabled={!info.prev} onPress={() => go(info.prev)} />
             <Pill label={L.next} icon="chevron-forward" disabled={!info.next} onPress={() => go(info.next)} />

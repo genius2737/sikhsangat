@@ -23,7 +23,7 @@ import { confirmAction, tell } from './ask';
 import { useDisplay } from './display/context';
 import { FixedText } from './display/Text';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
 import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
@@ -50,6 +50,7 @@ import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/l
 import { useScreenReader } from '@/learn/screenReader';
 import { SectionsPane } from './reader/SectionsPane';
 import { FindPanel } from './reader/FindPanel';
+import { MorePanel, type MoreRow } from './reader/MorePanel';
 import { SECTION_TEXT } from './reader/sectionStrings';
 import { buildSections, paneWorthIt, sectionAt } from './reader/sections';
 import { paneBeside } from './layout';
@@ -93,11 +94,13 @@ function AwakeWhileFocused() {
 // is timed, a wash when it is an estimate; while there is one, auto-scroll and Follow along rest. `heading`: which lines are
 // titles, shown smaller and centred. `fromTop`: always opened at its top. `loading`: what stands there while it loads.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings, lead, heading, fromTop, loading }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, version, onShare, meanings: ownMeanings, lead, heading, fromTop, loading }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   // What is being read, for its recordings (src/readaudio): a bani is known by its number; an Ang or a page says its Granth.
   place?: Place; gutka?: Gutka;
   follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
+  version?: string; // which version of the text this is, said with the credit
+  onShare?: (words: string) => void; // Share, for a text that is passed on whole (the Hukamnama): its lines as they are shown
   noSections?: boolean; // a Hukamnama: read whole, one shabad (now and then two), so no Sections pane
   lead?: { id: string; lit: boolean } | null; heading?: (v: Verse) => boolean; fromTop?: boolean; loading?: React.ReactNode;
   // A section's own meaning choice (Nitnem with feat_meaning_by_section): used and changed instead of the shared one.
@@ -129,18 +132,20 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   const [copied, setCopied] = useState(false);
   // Reading options (text size, scripts, Larivaar, speed) wait behind one button, so the text has the page.
   const [options, setOptions] = useState(false);
+  // What is used now and then (Find, Follow along, Read aloud, sharing) waits behind More.
+  const [more, setMore] = useState(false);
   // Follow along's pace and recording choices appear once it is asked for, and then stay.
   const [followAsked, setFollowAsked] = useState(false);
   useEffect(() => {
-    if (!options) return;
+    if (!options && !more) return;
     if (Platform.OS === 'web') {
-      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOptions(false); };
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOptions(false); setMore(false); } };
       window.addEventListener('keydown', key);
       return () => window.removeEventListener('keydown', key);
     }
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setOptions(false); return true; });
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setOptions(false); setMore(false); return true; });
     return () => sub.remove();
-  }, [options]);
+  }, [options, more]);
   // Sections pane (feat_path_side_pane): a side list of the bani's own sections. A column beside the text where the
   // screen's own area has room for both (src/layout.ts paneBeside), a sheet that slides over it otherwise. Closed again
   // by Back, Escape, a swipe or the close button.
@@ -244,7 +249,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // Find in this text (feat_reader_find): the panel, and the line it went to (lit until the panel opens again).
   const [finding, setFinding] = useState(false);
   const [found, setFound] = useState(-1);
-  useEffect(() => { setFinding(false); setFound(-1); untuck(); }, [id]);
+  // How far down the text the screen is, in whole hundredths: the thin line at the top, and More says it in words.
+  const [through, setThrough] = useState(0);
+  useEffect(() => { setFinding(false); setMore(false); setFound(-1); setThrough(0); untuck(); }, [id]);
   // Back (Android) and Escape (web) close the Find panel first, as they close the reading options: before, Back left the
   // reader (or the Guru Granth Sahib Ang) with the panel still open.
   useEffect(() => {
@@ -475,13 +482,16 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       { text: ct('Cancel'), style: 'cancel' },
     ]);
   };
-  const copy = async (v: Verse) => {
+  // A line with the letters and meanings that are on, as Copy and Share pass it on.
+  const wordsOf = (v: Verse) => {
     const words = [letters.roman ? v.translit : '', letters.devanagari ? v.hindiTranslit ?? '' : ''];
     const pa = mp.pa ? v.punjabi ?? '' : '', en = mp.en ? v.english : '', hi = mp.hi ? v.hindi ?? '' : '';
-    const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
+    return [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
       ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
+  };
+  const copy = async (v: Verse) => {
     try {
-      await Clipboard.setStringAsync(text);
+      await Clipboard.setStringAsync(wordsOf(v));
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {}
@@ -537,20 +547,44 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
 
   const followLabel = fa.running ? tr('pause', fa.lang) : fa.started ? tr('resume', fa.lang) : tr('follow', fa.lang);
 
-  // The bar's buttons in order. Drawn below; the layout needs their words first, to keep them on one row.
+  const pickPanel = (which: 'text' | 'find' | 'more' | null) => { setOptions(which === 'text'); setFinding(which === 'find'); setMore(which === 'more'); if (which) setFound(-1); };
+  // The guides: a row in More, and a button in the bar once started.
+  const guides: { icon: IconName; label: string; detail: string; on: boolean; now: BarItem; start: () => void }[] = [
+    ...(fa.enabled && fa.mode !== 'wordsync' && !led ? [{
+      icon: 'footsteps-outline' as IconName, label: tr('follow', fa.lang), detail: ct('One line at a time is marked, at your reading speed'), on: fa.running || fa.started,
+      now: { icon: (fa.running ? 'pause' : 'footsteps-outline') as IconName, label: followLabel, active: fa.running, onPress: () => fa.toggle() },
+      start: () => { setFollowAsked(true); fa.toggle(); },
+    }] : []),
+    ...(along && !led ? [{
+      icon: 'footsteps-outline' as IconName, label: along.start, detail: ct('One line at a time is marked, at your reading speed'), on: hl >= 0,
+      now: { icon: (following ? 'pause' : 'footsteps-outline') as IconName, label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } },
+      start: startFollow,
+    }] : []),
+    ...(vp.available ? [{
+      icon: 'mic' as IconName, label: VOICE_TEXT[lang].button, detail: ct('Read aloud and the words light up as you say them'), on: voiceOpen || vp.listening,
+      now: { icon: 'mic' as IconName, label: VOICE_TEXT[lang].button, active: true, expanded: voiceOpen, onPress: () => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); } },
+      start: () => { setAuto(false); userAt.current = 0; setVoiceOpen(true); },
+    }] : []),
+  ];
+  const moreRows: MoreRow[] = [
+    ...(on('reader_find') && verses?.length ? [{ icon: 'search' as IconName, label: ct('Find in this text'), detail: ct('Type a word, or the first letters of the words'), onPress: () => pickPanel('find') }] : []),
+    ...guides.filter((g) => !g.on).map((g) => ({ icon: g.icon, label: g.label, detail: g.detail, onPress: () => { pickPanel(null); g.start(); } })),
+  ];
+  const moreNotes = [through > 0 ? ct('You are {n}% of the way through.', { n: through }) : '', ct('Press and hold a line to copy it.')].filter(Boolean);
+  // The bar's buttons in order: text size first, because it is what most people look for. Drawn below; the layout needs
+  // their words first, to keep them on one row.
   const buttons: BarItem[] = [
-    { icon: auto ? 'pause' : 'play', label: auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang)), active: auto, onPress: () => { if (!auto) setFollowing(false); setAuto(!auto); } },
-    ...(fa.enabled && fa.mode !== 'wordsync' && !led ? [{ icon: fa.running ? 'pause' : 'footsteps-outline', label: followLabel, active: fa.running, onPress: () => { setFollowAsked(true); fa.toggle(); } } as BarItem] : []),
-    ...(along && !led ? [{ icon: following ? 'pause' : 'footsteps-outline', label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } } as BarItem] : []),
-    ...(vp.available ? [{ icon: 'mic', label: VOICE_TEXT[lang].button, active: voiceOpen || vp.listening, expanded: voiceOpen, onPress: () => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); } } as BarItem] : []),
+    { icon: 'text', label: ct('Text size'), name: `${ct('Text size')}. ${text?.optionsLabel ?? tr('barOptions', lang)}`, active: options, expanded: options, onPress: () => pickPanel(options ? null : 'text') },
     ...(hasPane ? [{ icon: 'list', label: SECTION_TEXT[lang].button, name: SECTION_TEXT[lang].title, active: pane, expanded: pane, onPress: () => setPane(!pane) } as BarItem] : []),
-    ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: ct('Find in this text'), active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
-    { icon: 'text', label: text?.options ?? tr('barText', fa.lang), name: text?.optionsLabel ?? tr('barOptions', lang), active: options, expanded: options, onPress: () => { setFinding(false); setOptions(!options); } },
+    { icon: auto ? 'pause' : 'arrow-down', label: auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang)), active: auto, onPress: () => { if (!auto) setFollowing(false); pickPanel(null); setAuto(!auto); } },
+    ...guides.filter((g) => g.on).map((g) => g.now),
     { icon: saved ? 'heart' : 'heart-outline', label: saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang)), active: saved, onPress: () => save({ key: saveKey ?? id, title: '' }) },
+    ...(onShare && verses?.length ? [{ icon: 'share-outline', label: ct('Share'), active: false, onPress: () => onShare(verses.map(wordsOf).join('\n\n')) } as BarItem] : []),
+    { icon: 'options', label: ct('More'), name: ct('More options'), active: more || finding, expanded: more || finding, onPress: () => pickPanel(more || finding ? null : 'more') },
   ];
   const wordNote = fa.enabled && fa.mode === 'wordsync';
-  const strip = (followAsked && fa.enabled && !wordNote) || (vp.available && voiceOpen) || (!!along && hl >= 0);
-  const panelOpen = options || (finding && !!verses);
+  const strip = (followAsked && fa.enabled && !wordNote) || (vp.available && voiceOpen) || (!!along && hl >= 0) || auto;
+  const panelOpen = options || more || (finding && !!verses);
   const lay = readerLayout({
     window: winH, area: room.h || Math.max(0, winH - 64), width: Math.min(room.w || winW, COLUMN.maxWidth), inset,
     labels: buttons.map((b) => b.label), scale, player: !!audio.track, playLabel: ct('Listen'), strip,
@@ -559,7 +593,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   });
   // The panels: Text and Find. On a short screen a panel takes the bar's place, so it has its own Close.
   const closePanel = lay.bar.show ? null : (
-    <Pressable onPress={() => { setOptions(false); setFinding(false); }} accessibilityRole="button" accessibilityLabel={ct('Close')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable onPress={() => pickPanel(null)} accessibilityRole="button" accessibilityLabel={ct('Close')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="close" size={22} color={t.ink} />
     </Pressable>
   );
@@ -589,8 +623,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
           if (hand) byHand();
           tuck.current = tuckAfterScroll(tuck.current, { y: y.current, viewport: e.nativeEvent.layoutMeasurement.height, content: e.nativeEvent.contentSize.height, controls: controlsH.current, byHand: hand && !reads });
           if (tuck.current.hidden !== tucked) setTucked(tuck.current.hidden);
+          const seenTo = onScreen(boxes.current, y.current, view.current.h);
+          if (seenTo && verses?.length) setThrough(Math.round(((seenTo[1] + 1) / verses.length) * 100));
           if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
-        onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); byHand(); }}
+        onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); setMore(false); byHand(); }}
         onScrollEndDrag={() => persist()}
         onMomentumScrollEnd={() => persist()}
         contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56 }]}
@@ -655,9 +691,14 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
             onTap={along ? onTap : undefined}
           />
         ))}
-        {verses?.length ? <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 12 }]}>{L.credit}</Text> : null}
+        {verses?.length ? <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 12 }]}>{[version, L.credit].filter(Boolean).join('. ')}</Text> : null}
         {verses ? footer : null}
       </ScrollView>
+      {through > 0 ? (
+        <View pointerEvents="none" {...decorative(true)} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, backgroundColor: t.track }}>
+          <View style={{ height: 3, width: `${through}%`, backgroundColor: t.accent }} />
+        </View>
+      ) : null}
       {copied ? (
         <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
           <Text style={[typo('label', ct('Verse copied')), { color: t.onNavy }]}>{ct('Verse copied')}</Text>
@@ -666,6 +707,13 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       {!away && wordNote && lay.spare >= 40 ? <FollowBar fa={fa} /> : null}
       {!away && strip && lay.stripMax > 0 ? (
       <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: lay.stripMax }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+      {auto ? (
+        <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
+          <ScrollRow contentContainerStyle={{ gap: 8 }} accessibilityLabel={ct('Scrolling speed')}>
+            {SPEEDS.map((v, k) => <Pill key={v} label={ct(SPEED_LABELS[k])} accessibilityLabel={ct('Scrolling speed: {value}', { value: ct(SPEED_LABELS[k]) })} active={k === speedIdx} icon={k === speedIdx ? 'checkmark' : undefined} onPress={() => setSpeed(v)} />)}
+          </ScrollRow>
+        </View>
+      ) : null}
       {followAsked && !wordNote ? <FollowBar fa={fa} /> : null}
       {vp.available && voiceOpen ? <VoiceBar vp={vp} /> : null}
       {along && hl >= 0 ? (
@@ -683,22 +731,21 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       {options ? (
         <View style={panelBox}>
         <ScrollView style={{ flex: 1, maxHeight: lay.panelMax }} contentContainerStyle={[COLUMN, { paddingHorizontal: 16, paddingVertical: 12, gap: 12 }]}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Pill label="A−" accessibilityLabel={ct('Smaller text, now {n}', { n: s.fontSize })} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
-            <Pill label="A+" accessibilityLabel={ct('Larger text, now {n}', { n: s.fontSize })} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
-            <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
-            <Pill
-              label={ct('Speed: {value}', { value: ct(SPEED_LABELS[speedIdx]) })}
-              accessibilityLabel={ct('Auto-scroll speed {value}. Tap to change.', { value: ct(SPEED_LABELS[speedIdx]) })}
-              onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
-            />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button title="A−" tone="ghost" style={{ flex: 1 }} accessibilityLabel={ct('Smaller text, now {n}', { n: s.fontSize })} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
+            <Button title="A+" tone="ghost" style={{ flex: 1 }} accessibilityLabel={ct('Larger text, now {n}', { n: s.fontSize })} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
           </View>
           <LanguageChips own={ownMeanings} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
+            <Text style={[typo('small', ct('Words written together, without gaps')), { color: t.sub, flex: 1 }]}>{ct('Words written together, without gaps')}</Text>
+          </View>
           {panel}
         </ScrollView>
         {closePanel}
         </View>
       ) : null}
+      {more ? <View style={panelBox}><MorePanel rows={moreRows} notes={moreNotes} max={lay.panelMax} />{closePanel}</View> : null}
       {finding && verses ? <View style={panelBox}><View style={{ flex: 1 }}><FindPanel id={id} verses={verses} max={lay.panelMax} onPick={goToLine} /></View>{closePanel}</View> : null}
       {lay.bar.show && !away ? (
         <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(inset, 6), paddingTop: 6 }}>
