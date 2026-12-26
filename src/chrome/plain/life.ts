@@ -62,9 +62,9 @@ export const LIFE_GROUPS: DraftGroup[] = [
   },
   {
     where: 'app/sakhis.tsx, app/sakhi/[id].tsx', text: {
-      'Saved stories · {n}': { pa: 'ਸੰਭਾਲੀਆਂ ਸਾਖੀਆਂ · {n}', hi: 'सहेजी साखियाँ · {n}' },
-      'Next story': { pa: 'ਅਗਲੀ ਸਾਖੀ', hi: 'अगली साखी' },
-      'Previous story': { pa: 'ਪਿਛਲੀ ਸਾਖੀ', hi: 'पिछली साखी' },
+      'Saved stories · {n}': { pa: 'ਸੰਭਾਲੀਆਂ ਕਹਾਣੀਆਂ · {n}', hi: 'सहेजी कहानियाँ · {n}' },
+      'Next story': { pa: 'ਅਗਲੀ ਕਹਾਣੀ', hi: 'अगली कहानी' },
+      'Previous story': { pa: 'ਪਿਛਲੀ ਕਹਾਣੀ', hi: 'पिछली कहानी' },
     },
   },
   {
