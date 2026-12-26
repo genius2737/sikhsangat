@@ -31,7 +31,8 @@ const CORRECTED = {
 };
 
 // Punjabi and Hindi texts added to rows a server already has (26 Dec 2026, Sikh History in three languages): filled in ONCE,
-// only where the stored row has nothing in that field. A text the owner wrote, or cleared on purpose later, is never touched.
+// only where the stored row has nothing in that field. A text the owner wrote, or cleared on purpose later, is never touched, and a row whose
+// English the owner changed gets none: the Punjabi and Hindi say what the English said before.
 const FILL_ONCE = {
   personalities: ['summaryPa', 'summaryHi', 'bodyPa', 'bodyHi'],
   historic_gurdwaras: ['historyPa', 'historyHi'],
@@ -44,7 +45,7 @@ function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], add
   const done = { ...(applied || {}) };
   const at = new Map(rows.map((r, i) => [r && String(r.id), i]));
   let added = 0, fixed = 0;
-  const fillAll = (row, s) => { for (const k of fillOnce) { const mark = `${s.id}#${k}`; if (!done[mark]) { done[mark] = true; if (s[k] && !String(row[k] == null ? '' : row[k]).trim()) { row[k] = s[k]; fixed++; } } } };
+  const fillAll = (row, s) => { for (const k of fillOnce) { const mark = `${s.id}#${k}`; if (!done[mark]) { done[mark] = true; if (s[k] && !String(row[k] == null ? '' : row[k]).trim() && textHash(row[k.slice(0, -2)]) === textHash(s[k.slice(0, -2)])) { row[k] = s[k]; fixed++; } } } };
   for (const s of Array.isArray(seed) ? seed : []) {
     if (!s || !s.id) continue;
     const i = at.get(String(s.id));

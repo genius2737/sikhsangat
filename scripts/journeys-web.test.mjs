@@ -147,7 +147,7 @@ async function main() {
   await context.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:onboarding:v1')) localStorage.setItem('sangat-saathi:onboarding:v1', JSON.stringify({ done: true, lang: 'en', permissions: ['notifications', 'location', 'microphone'] })); });
   await context.route('**/*', async (r) => {
     const u = r.request().url();
-    if (!u.startsWith(API)) return r.continue();
+    if (!u.startsWith(API)) return r.fallback();
     try {
       const m = r.request().method();
       const res = await fetch(backend.url + u.slice(API.length), { method: m, headers: { 'content-type': r.request().headers()['content-type'] || 'application/json' }, body: m === 'GET' || m === 'HEAD' ? undefined : r.request().postDataBuffer() });
