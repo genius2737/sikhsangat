@@ -5,7 +5,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { syncStarters, mergeStarters, textHash, CORRECTED } = require('./startersync');
+const { syncStarters, mergeStarters, textHash, CORRECTED, MOVED } = require('./startersync');
 const review = require('./review');
 
 const SEED = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -104,6 +104,51 @@ test('Gurus (not a Review list): only the Punjabi and Hindi fields are filled, n
   const r = mergeStarters([{ id: 'g1', summary: 'S' }], [{ id: 'g1', summary: 'S', summaryPa: 'ਪ' }, { id: 'g2', summary: 'new' }], null, {}, ['summaryPa'], false);
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0].summaryPa, 'ਪ');
+});
+
+// The rows as they were first shipped: today's starter rows with the old point and the old source line put back.
+const shippedPoints = () => seed('historic_gurdwaras').map((r) => {
+  const was = MOVED.historic_gurdwaras[r.id];
+  return was ? { ...r, lat: was[0].toFixed(4), lon: was[1].toFixed(4), sources: r.sources.replace(/Map point:.*$/m, was[2]) } : r;
+});
+
+test('map points: a row nobody edited takes the corrected point and its source line, approved or not', () => inDir((d) => {
+  const old = shippedPoints().map((r) => (r.id === 'hg-muktsar' ? { ...r, review: 'checked', lat: 30.2867, sources: r.sources.replace(/\n/g, '\r\n') } : r));
+  write(d, 'historic_gurdwaras.json', old);
+  write(d, 'historic_gurdwaras-seed.json', { applied: Object.fromEntries(old.map((r) => [r.id, true])) });
+  assert.equal(syncStarters(d, SEED).historic_gurdwaras.fixed, Object.keys(MOVED.historic_gurdwaras).length);
+  const now = read(d, 'historic_gurdwaras.json');
+  assert.deepEqual(now.map((r) => ({ ...r, review: 'needs review' })), seed('historic_gurdwaras'), 'every row reads as the starter file');
+  assert.equal(now.find((r) => r.id === 'hg-muktsar').review, 'checked', 'the approval stays');
+  assert.ok(fs.existsSync(path.join(d, 'version.json')), 'the app is told to refresh');
+  assert.deepEqual(syncStarters(d, SEED), {}, 'the next start changes nothing');
+}));
+
+test('map points: a point the owner set stays, and so do the owner\'s own words and sources', () => inDir((d) => {
+  const mine = shippedPoints().map((r) => (r.id === 'hg-muktsar' ? { ...r, lat: '30.4740', lon: '74.5160' }
+    : r.id === 'hg-ber-sahib' ? { ...r, lon: '75.1851' }
+      : r.id === 'hg-goindwal-sahib' ? { ...r, lat: '', lon: '' }
+        : r.id === 'hg-rori-sahib' ? { ...r, history: 'My words', sources: 'My book' } : r));
+  write(d, 'historic_gurdwaras.json', mine);
+  syncStarters(d, SEED);
+  const now = read(d, 'historic_gurdwaras.json'), at = (id) => now.find((r) => r.id === id), was = (id) => mine.find((r) => r.id === id);
+  for (const id of ['hg-muktsar', 'hg-ber-sahib', 'hg-goindwal-sahib']) assert.deepEqual(at(id), was(id), id);
+  const s = seed('historic_gurdwaras').find((r) => r.id === 'hg-rori-sahib');
+  assert.deepEqual(at('hg-rori-sahib'), { ...was('hg-rori-sahib'), lat: s.lat, lon: s.lon }, 'only the untouched point moved');
+}));
+
+test('map points: every starter Gurdwara stands in its own town', () => {
+  const { CITIES } = require('./gurdwaracities');
+  const km = (a, b) => 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180));
+  let checked = 0;
+  for (const g of seed('historic_gurdwaras')) {
+    const p = { lat: Number(g.lat), lon: Number(g.lon) }, town = CITIES.filter((c) => g.place.includes(c.name)).sort((a, b) => g.place.indexOf(a.name) - g.place.indexOf(b.name))[0]; // the town comes first, then its district
+    if (MOVED.historic_gurdwaras[g.id]) assert.ok(/^Map point: (Wikipedia|World Gurudwaras)/m.test(g.sources), `${g.id} names the source of its point`);
+    if (!town) continue;
+    assert.ok(km(p, town) < 12, `${g.id} is ${km(p, town).toFixed(1)} km from ${town.name}`);
+    checked++;
+  }
+  assert.ok(checked >= 20, `${checked} compared with the towns list`);
 });
 
 test('the server does it before it reads any list', () => {
