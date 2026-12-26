@@ -302,7 +302,8 @@ export default function BackgroundVoiceSettings() {
   return (
     <>
       <Stack.Screen options={{ title: L(V.title) }} />
-      <Screen>
+      {/* A section starts at its top, not where the list of sections was scrolled to. */}
+      <Screen key={wide ? 'wide' : open ?? 'list'}>
         {wide ? (
           <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
             <View accessibilityRole="tablist" style={{ width: 200, gap: 6 }}>
