@@ -16,7 +16,7 @@ import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { trRagiLine } from './say';
-import { useTextScale } from '@/display/lines';
+import { useLines, useTextScale } from '@/display/lines';
 import { useTitles } from '@/titles/useTitles';
 import { creditIn } from '@/library/logic';
 import type { ListenItem } from './logic';
@@ -50,6 +50,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const [more, setMore] = React.useState(false);
   const { on: feature } = useContent();
   // The narrowest phones, and large app text: five buttons do not fit in one row, so the 10-second pair has its own.
+  const lines = useLines(); // at large app text a title is never cut
   const tight = useWindowDimensions().width / useTextScale() < 350;
   const ragi = useRagi(ragiPage);
   // Turning Shuffle or Repeat off goes back to Play next (src/listen/queue.ts modeOff).
@@ -139,16 +140,16 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
         <Text style={[typo('label', kindLabel), { color: t.onNavySub, flex: 1 }]}>{kindLabel}</Text>
-        <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
+        <VolumeButton compact={tight} open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
       {showVolume ? <VolumePanel /> : null}
       <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginTop: 8, marginBottom: 4 }} />
-      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={3}>{shown}</Text>
+      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={lines(3)}>{shown}</Text>
       {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[typo('small', flag('track', item.id, item.title)), { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
-      <Text style={[typo('small', subtitle(item, ct)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={2}>{subtitle(item, ct)}</Text>
+      <Text style={[typo('small', subtitle(item, ct)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={lines(2)}>{subtitle(item, ct)}</Text>
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
         // The singer's Gurmukhi name sits inside this one line, so the line takes the Gurmukhi line height.
         <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center', lineHeight: (item.artist && item.artistGurmukhi) || hasGurmukhi(item.author) ? GURMUKHI_LINE(type.small.fontSize) : type.small.lineHeight }]} numberOfLines={1}>

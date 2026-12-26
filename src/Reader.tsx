@@ -747,7 +747,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
     <View key={m.key} style={{ marginTop: 14 }}>
-      {nameMeanings ? <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text> : null}
+      {nameMeanings ? <Text style={[typo('small', tr(m.key, lang), Math.max(type.small.fontSize ?? 13, Math.round(sub * 0.5))), { color: t.sub }]}>{tr(m.key, lang)}</Text> : null}
       <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line) }}>{m.words}</Text>
     </View>
   ));

@@ -3068,7 +3068,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {n} {month} of the Bikrami solar month, worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: ਬਿਕ੍ਰਮੀ ਸੂਰਜੀ ਮਹੀਨੇ ਦੀ {n} {month}, ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: बिक्रमी सौर महीने की {n} {month}, ऐप ने सूरज और चाँद से निकाली। |
 | Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {month} {half} {n}, worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: {month} {half} {n}, ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: {month} {half} {n}, ऐप ने सूरज और चाँद से निकाली। |
 | Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {day} of {month}, worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: {month} ਦੀ {day}, ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: {month} की {day}, ऐप ने सूरज और चाँद से निकाली। |
-| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {day} of {month} (lunar month), the day that begins with the {tithi} tithi at sunrise in Amritsar (worked out by the app from the sun and moon). | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: {month} (ਚੰਦਰ ਮਹੀਨਾ) ਦੀ {day}, ਯਾਨੀ ਉਹ ਦਿਨ ਜਦੋਂ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਸੂਰਜ ਚੜ੍ਹਨ ਵੇਲੇ ਇਹ ਤਿਥ ਹੋਵੇ (ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ)। | तारीख़ का नियम: {month} (चंद्र मास) की {day}, यानी वह दिन जब अमृतसर में सूरज निकलते समय यह तिथि हो (ऐप ने सूरज और चाँद से निकाली)। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {day} of {month} (lunar month), the day that begins with the {tithi} tithi at sunrise in Amritsar (worked out by the app from the sun and moon). | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: {month} (ਚੰਦਰ ਮਹੀਨਾ) ਦੀ {day}, ਯਾਨੀ ਉਹ ਦਿਨ ਜਦੋਂ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਸੂਰਜ ਚੜ੍ਹਨ ਵੇਲੇ {tithi} ਦੀ ਤਿਥ ਹੋਵੇ (ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ)। | तारीख़ का नियम: {month} (चंद्र मास) की {day}, यानी वह दिन जब अमृतसर में सूरज निकलते समय {tithi} की तिथि हो (ऐप ने सूरज और चाँद से निकाली)। |
 | Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: the evening of Masya in Katak (Diwali), worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: ਕੱਤਕ ਦੀ ਮੱਸਿਆ ਦੀ ਸ਼ਾਮ (ਦੀਵਾਲੀ), ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: कत्तक की मस्सिया की शाम (दीवाली), ऐप ने सूरज और चाँद से निकाली। |
 | Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: the historical date. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: ਇਤਿਹਾਸਕ ਤਾਰੀਖ਼। | तारीख़ का नियम: ऐतिहासिक तारीख़। |
 | Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Other date: {date} in the SGPC jantri (Bikrami) ({month} {half} {n}). | ਹੋਰ ਤਾਰੀਖ਼: SGPC ਜੰਤਰੀ (ਬਿਕ੍ਰਮੀ) ਵਿੱਚ {date} ({month} {half} {n})। | दूसरी तारीख़: SGPC जंत्री (बिक्रमी) में {date} ({month} {half} {n})। |
@@ -5102,10 +5102,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:252 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:292 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:113 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:91 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:127 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:269 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:327 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/MiniPlayer.tsx:94 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:128 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:270 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:328 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |

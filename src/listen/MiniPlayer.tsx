@@ -16,6 +16,7 @@ import { useTitles } from '@/titles/useTitles';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
 import { GRID_WIDE } from '@/layout';
+import { useTextScale } from '@/display/lines';
 import { openLink } from '@/links/open';
 import SeekTen from './SeekTen';
 import { isDeadHere } from '@/links/useWebDead';
@@ -33,6 +34,7 @@ export default function MiniPlayer() {
   const [showVolume, setShowVolume] = React.useState(false);
   const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const scale = useTextScale();
   if (!visible || !item) return null;
   // The same raised card as every box (job 70): a thin line and a gold 3 px bottom edge, on the theme's navy.
   const bar = { backgroundColor: t.navy, borderRadius: radius.card, borderWidth: edge.line, borderColor: t.navy, borderBottomWidth: edge.width, borderBottomColor: t.accent };
@@ -44,8 +46,9 @@ export default function MiniPlayer() {
   const siteLink = station && !isDeadHere(item.page);
   const line = phase === 'error' ? ct("Couldn't play · tap to retry") : station && phase === 'playing' ? creditIn(item.credit ?? '', ct) || ct(phaseLabel[phase]) : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
   // On a phone the five buttons leave little room for the name, so the ornament goes and, while it plays (the pause sign
-  // says so), the name takes both lines. On the narrowest phones the 10-second pair is in the full player only.
+  // says so), the name takes both lines. On the narrowest phones, and with large app text, the 10-second pair is in the full player only.
   const narrow = width < 480;
+  const large = scale > 1.3;
   const nameOnly = narrow && phase === 'playing';
   const home = openPlayer(item, { listen: featureOn('listen'), library: featureOn('library') }); // each kind goes back to its own page (src/listen/home.ts)
   return (
@@ -85,7 +88,7 @@ export default function MiniPlayer() {
         >
           {busy ? <ActivityIndicator color={t.onNavy} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onNavy} />}
         </Pressable>
-        {station || width < 380 ? null : <SeekTen />}
+        {station || width < 380 || (narrow && large) ? null : <SeekTen />}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         {siteLink ? (
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${ct(PLAY_TEXT.openOnSite)}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
