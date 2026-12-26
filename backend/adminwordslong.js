@@ -3761,7 +3761,7 @@ module.exports = {
   'That copy is not kept any more.': 'ਉਹ ਕਾਪੀ ਹੁਣ ਨਹੀਂ ਰੱਖੀ ਹੋਈ।',
   'For a Punjabi or Hindi reader': 'ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਪੜ੍ਹਨ ਵਾਲੇ ਲਈ',
   'Send this file to a person who reads the language well. The words seen most come first. They press OK or write better words, and send it back; you load it here.': 'ਇਹ ਫ਼ਾਈਲ ਉਸ ਨੂੰ ਭੇਜੋ ਜੋ ਭਾਸ਼ਾ ਚੰਗੀ ਤਰ੍ਹਾਂ ਪੜ੍ਹਦਾ ਹੋਵੇ। ਸਭ ਤੋਂ ਵੱਧ ਦਿਸਣ ਵਾਲੇ ਸ਼ਬਦ ਪਹਿਲਾਂ ਹਨ। ਉਹ OK ਦਬਾਏ ਜਾਂ ਬਿਹਤਰ ਸ਼ਬਦ ਲਿਖੇ, ਅਤੇ ਵਾਪਸ ਭੇਜੇ; ਤੁਸੀਂ ਇੱਥੇ ਪਾਓ।',
-  'The reading page works on a phone with no internet. The table opens in Excel.': 'ਪੜ੍ਹਨ ਵਾਲਾ ਪੰਨਾ ਫ਼ੋਨ ਉੱਤੇ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਸਾਰਣੀ Excel ਵਿੱਚ ਖੁੱਲ੍ਹਦੀ ਹੈ।',
+  'The reading page works on a phone with no internet. The table opens in Excel.': 'ਪੜ੍ਹਨ ਵਾਲਾ ਪੰਨਾ ਫ਼ੋਨ ਉੱਤੇ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਸਾਰਣੀ ਐਕਸਲ ਵਿੱਚ ਖੁੱਲ੍ਹਦੀ ਹੈ।',
   'Language of the reader': 'ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਭਾਸ਼ਾ',
   'Download the reading page': 'ਪੜ੍ਹਨ ਵਾਲਾ ਪੰਨਾ ਡਾਊਨਲੋਡ ਕਰੋ',
   'Download the table': 'ਸਾਰਣੀ ਡਾਊਨਲੋਡ ਕਰੋ',

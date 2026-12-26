@@ -17,6 +17,8 @@ const COMMANDS = [
   "node adminwordspage.test.js",
   "node dashbuttons.test.js",
   "node storepapers.test.js",
+  "node storelisting.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/owner-pack/pack.test.mjs",
   "node backendsecurity.test.js",
   "node racewrites.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON structure.test.js",

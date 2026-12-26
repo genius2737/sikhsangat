@@ -2149,7 +2149,8 @@ async function adminRoute(req, res, parts, url, by) {
       //   POST /api/admin/words/reader/check { csv }                what the filled file would change; nothing is saved
       //   POST /api/admin/words/reader       { csv }                the same, and saves it (one line in Changes, one Undo)
       if (parts[2] === 'words' && parts[3] === 'reader' && !(parts[4] && parts[4] !== 'check') && !parts[5]) {
-        const rowsOf = (lang) => readerPack.rows(lang, appWords.rows(), load);
+        const tour = (c) => c === 'welcome', lists = (c) => (tour(c) ? onboardingApi.readerRows() : load(c)), check = (c, r) => (tour(c) ? onboardingApi.checkRow(r) : clean(c, r));
+        const rowsOf = (lang) => readerPack.rows(lang, appWords.rows(), lists);
         if (req.method === 'GET' && !parts[4]) {
           const lang = url.searchParams.get('lang') === 'hi' ? 'hi' : 'pa', asPage = url.searchParams.get('as') === 'page', day = new Date().toISOString().slice(0, 10), list = rowsOf(lang);
           res.writeHead(200, { 'Content-Type': asPage ? 'text/html; charset=utf-8' : 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="sangat-saathi-${readerPack.LANG[lang].toLowerCase()}-${day}.${asPage ? 'html' : 'csv'}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
@@ -2157,7 +2158,7 @@ async function adminRoute(req, res, parts, url, by) {
         }
         if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
         const b = await body(req, 12_000_000); req.given = {}; // the file itself is never written into the change log
-        const a = readerPack.answers(b.csv, [...rowsOf('pa'), ...rowsOf('hi')]), into = readerPack.intoLists(a.changes, load, clean, a.stopped), words = [];
+        const a = readerPack.answers(b.csv, [...rowsOf('pa'), ...rowsOf('hi')]), into = readerPack.intoLists(a.changes, lists, check, a.stopped), words = [];
         for (const x of into.taken) {
           if (x.list) continue;
           try { const w = { key: x.word, [x.lang]: x.to }; appWords.try(w); words.push(w); x.good = true; } catch (e) { if (!e.status) throw e; a.stopped.push({ no: x.no, english: x.english.slice(0, 300), to: x.to.slice(0, 300), why: e.message }); }
@@ -2165,7 +2166,7 @@ async function adminRoute(req, res, parts, url, by) {
         const done = into.taken.filter((x) => x.list || x.good);
         if (!parts[4] && done.length) {
           if (words.length) appWords.changeMany(words);
-          for (const [c, rows] of Object.entries(into.lists)) save(c, rows);
+          for (const [c, rows] of Object.entries(into.lists)) if (tour(c)) onboardingApi.rowsBack(rows); else save(c, rows);
           const langs = [...new Set(done.map((x) => readerPack.LANG[x.lang]))].join(' and ');
           changes.say(`Native reader's file (${langs}): ${done.length} line${done.length === 1 ? '' : 's'} changed`);
         } else if (!parts[4]) throw Object.assign(new Error('There is nothing to change in this file.'), { status: 409 });

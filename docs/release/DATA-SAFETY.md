@@ -136,7 +136,8 @@ requires in-app account deletion, which the app has.
   person's own affirmation lists.
 - Corrected: deleting. A Kirat post can be deleted by its author in the app.
 
-**Decisions only the owner can make** (nothing was decided here):
+**Decisions only the owner can make** (nothing was decided here; a proposed answer to each, with the reason, is in
+[docs/owner-pack/data-safety-answers.md](../owner-pack/data-safety-answers.md)):
 
 1. Declare Part B now, for every feature that may be switched on during this release, or only when each is switched on.
 2. "Shared: Yes" or "No" for location, searches and Kirat posts (notes 1 and 3). Yes is the careful answer.

@@ -64,7 +64,9 @@ while the PC stays the server.
 
 ## Plan and rough costs (web search, December 2026)
 
-Prices are from third-party pages and move often. **Check each provider's own pricing page before paying.**
+Prices are from third-party pages and move often. **Check each provider's own pricing page before paying.** Looked at again on 26 December
+2026: Hetzner's own page (hetzner.com/cloud/cost-optimized) names the CX23 at 5.99 EUR a month without VAT as its cheapest, dearer than the table
+below, and says that it is sold out at the moment.
 
 | Item | Rough cost | Note |
 |---|---|---|

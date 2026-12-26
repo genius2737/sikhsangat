@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const R = require('../../backend/readerpack.js'), W = require('../../backend/appwords.js');
 const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-pack-')); // no owner's changes: the words as the code has them
-const words = W.create(empty).rows(), seed = (c) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/seed', `${c}.json`), 'utf8'));
+const words = W.create(empty).rows(), tour = require('../../backend/onboarding.js').rowsOf({ pa: {}, hi: {} }), seed = (c) => (c === 'welcome' ? tour : JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/seed', `${c}.json`), 'utf8')));
 fs.rmSync(empty, { recursive: true, force: true });
 const all = ['pa', 'hi'].flatMap((l) => R.rows(l, words, seed)), day = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(ROOT, 'docs/native-reader-pack.csv'), R.toCsv(all).replace(/\r\n/g, '\n'));

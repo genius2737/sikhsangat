@@ -2,6 +2,8 @@
 
 One line per file in this folder. Each line says what the doc covers. Feature docs name their switch (`feat_*`) where they have one.
 
+**For the owner:** [owner-pack/README.md](owner-pack/README.md) - papers ready to send, print or follow: permission emails, the granthi's and the readers' sheets, one phone test, the store answers, accounts and keys.
+
 ## App features
 
 - [ACCOUNTS.md](ACCOUNTS.md) - Save progress online (`feat_accounts`).

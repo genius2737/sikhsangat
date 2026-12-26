@@ -19,6 +19,7 @@ const PARTS = [
 // The dashboard's lists: [list, part, { pa: [[field, the English field]], hi: [...] }], after the app's words.
 const both = (list) => ({ pa: list.map(([k, en]) => [k + 'Pa', en]), hi: list.map(([k, en]) => [k + 'Hi', en]) });
 const LISTS = [
+  ['welcome', 'Welcome tour', { pa: [['pa', 'en']], hi: [['hi', 'en']] }], // backend/onboarding.js readerRows(); read right after the first three parts
   ['events', 'Names of the Calendar days', { pa: [['gurmukhi', 'title']], hi: [] }],
   ['learn_words', 'Learn Gurmukhi: words', { pa: [['gurmukhi', 'english']], hi: [] }],
   ['learn_sentences', 'Learn Gurmukhi: sentences', { pa: [['gurmukhi', 'english']], hi: [] }],
@@ -31,7 +32,7 @@ const LISTS = [
   ['historic_gurdwaras', 'Historical Gurdwaras', { pa: [['gurmukhi', 'name'], ['historyPa', 'history']], hi: [['historyHi', 'history']] }],
   ['names', 'Baby names', { pa: [['gurmukhi', 'name']], hi: [] }],
 ];
-const COLLECTIONS = LISTS.map(([c]) => c);
+const FIRST = 3; // the parts that come before the welcome tour
 
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 12);
 const fault = (message, status = 400) => Object.assign(new Error(message), { status });
@@ -45,6 +46,7 @@ function rows(lang, words, lists) {
   const partOf = (it) => { if (it.in.length > 2) return 0; const i = PARTS.findIndex(([, areas]) => areas.some((a) => it.in.includes(a))); return i < 0 ? PARTS.length - 1 : i; };
   const own = words.filter((it) => !it.fixed.includes(lang) && !it.gone).map((it, i) => ({ it, i, p: partOf(it) }));
   own.sort((a, b) => a.p - b.p || (a.p === 0 ? b.it.in.length - a.it.in.length : 0) || a.i - b.i);
+  const welcome = own.findIndex((x) => x.p >= FIRST);
   for (const { it, p } of own) out.push({ part: PARTS[p][0], where: it.in.slice(0, 3).join(' / '), english: it.own.en || it.en, now: it.own[lang] || it[lang] || '', key: `w.${lang}.${hash(it.key)}`, word: it.key });
   for (const [c, part, fields] of LISTS) {
     const seen = new Set(); // the same day stands in the Calendar once for each year: one line, and its answer goes to all
@@ -54,7 +56,9 @@ function rows(lang, words, lists) {
       out.push({ part, where: String(r.title || r.name || r.term || r.heading || part).slice(0, 80), english: String(r[en]), now: String(r[field] || ''), key: `l.${lang}.${c}.${field}.${r.id}`, list: c, field, id: r.id, en });
     }
   }
-  return out.map((r, i) => ({ no: (lang === 'pa' ? 'P' : 'H') + String(i + 1).padStart(4, '0'), lang, ...r }));
+  const tour = out.filter((r) => r.list === 'welcome'), rest = out.filter((r) => r.list !== 'welcome');
+  rest.splice(welcome < 0 ? own.length : welcome, 0, ...tour);
+  return rest.map((r, i) => ({ no: (lang === 'pa' ? 'P' : 'H') + String(i + 1).padStart(4, '0'), lang, ...r }));
 }
 
 // ---------- the table ----------
@@ -163,4 +167,4 @@ parts();pick();
 `;
 }
 
-module.exports = { rows, toCsv, parse, answers, intoLists, page, COLUMNS, COLLECTIONS, LANG, PARTS, LISTS };
+module.exports = { rows, toCsv, parse, answers, intoLists, page, COLUMNS, LANG };
