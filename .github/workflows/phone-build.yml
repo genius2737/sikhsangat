@@ -35,6 +35,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.apk.outputs.cache-hit != 'true'
         with: { node-version: 22, cache: npm }
+      - name: Expo's own check of the packages
+        if: steps.apk.outputs.cache-hit != 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npx expo install --check || true
+          npx --yes expo-doctor@1.21.9 || true
       - name: Gradle's downloads and finished pieces
         if: steps.apk.outputs.cache-hit != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
