@@ -55,6 +55,16 @@ test('H16: other sound stops the voice, and only a press of Play starts it again
   assert.deepEqual(mine, { paused: true, why: 'user' });
   for (const e of ['focus-back', 'other-sound', 'focus-lost', 'tick', 'focus-held']) assert.deepEqual(nextPause(mine, e), mine, e);
 });
+test('kirtan takes the sound "for a moment", as a call does: the helper tells the two apart, and Turn off is in the notification (27 Dec 2026)', () => {
+  const svc = fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/BgVoiceService.kt', 'utf8').replace(/\r\n/g, '\n');
+  assert.match(svc, /lostAt = if \(change == AudioManager\.AUDIOFOCUS_LOSS_TRANSIENT\) SystemClock\.elapsedRealtime\(\) else 0L/, 'a spoken direction is not another player');
+  assert.match(svc, /if \(!interrupted \|\| lostAt == 0L \|\| SystemClock\.elapsedRealtime\(\) - lostAt < TOOK_OVER_MS\) return false/);
+  assert.match(svc, /return am\.mode == AudioManager\.MODE_NORMAL && am\.isMusicActive/);
+  assert.match(svc, /if \(otherPlayerTookOver\(\)\) giveWay\(\)\n\s*onAction\?\.invoke\("tick"\)/);
+  // Android 13 and newer draw a media-style notification from the media session: Play / Pause only.
+  assert.doesNotMatch(svc, /setStyle\(Notification\.MediaStyle/);
+  assert.match(svc, /\.addAction\(toggle\)\.addAction\(stop\)/);
+});
 test('H16: nothing speaks quieter under other sound any more, in the app or in the Android helper', () => {
   const kt = (f) => fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/' + f, 'utf8');
   const tsx = fs.readFileSync('src/affirmations/BackgroundVoice.tsx', 'utf8');

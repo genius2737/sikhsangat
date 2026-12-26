@@ -6,7 +6,9 @@ import { requireOptionalNativeModule } from 'expo';
 import type { AudioPlayer } from 'expo-audio';
 import type { NativeButtons, TrackAction } from './trackButtons';
 
-type Listener = { addListener(event: 'onTrackButton', f: (e: { action: TrackAction | 'unavailable' }) => void): { remove(): void } };
+// 'play' (Android): Play was pressed on the lock screen, in the notification or on a headset.
+export type PhoneAction = TrackAction | 'play' | 'unavailable';
+type Listener = { addListener(event: 'onTrackButton', f: (e: { action: PhoneAction }) => void): { remove(): void } };
 type Ios = Listener & { beforeLockScreen(): void; setTrackButtons(next: boolean, previous: boolean): void };
 type Android = Listener & { setTrackButtons(player: AudioPlayer, next: boolean, previous: boolean): void };
 
@@ -22,7 +24,7 @@ export function nativeButtons(player: AudioPlayer): NativeButtons | null {
   return { before: () => {}, set: (b) => m.setTrackButtons(player, b.next, b.previous) };
 }
 
-export function onTrackButton(f: (action: TrackAction | 'unavailable') => void): () => void {
+export function onTrackButton(f: (action: PhoneAction) => void): () => void {
   const sub = module?.addListener('onTrackButton', (e) => f(e.action));
   return () => sub?.remove();
 }

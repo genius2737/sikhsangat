@@ -43,6 +43,12 @@ internal class TrackButtonsPlayer(
 
   override fun isCommandAvailable(command: Int): Boolean = getAvailableCommands().contains(command)
 
+  // Play from the lock screen, the notification or a headset starts expo-audio's player directly. expo-audio asks the phone
+  // for the sound (audio focus) only when the app calls play, so without this the recording went on through a phone call and
+  // over other music once it had been paused and played from there. The app is told, and calls play itself.
+  override fun play() { super.play(); pressed("play") }
+  override fun setPlayWhenReady(playWhenReady: Boolean) { super.setPlayWhenReady(playWhenReady); if (playWhenReady) pressed("play") }
+
   override fun seekToNext() { if (next) pressed("next") }
   override fun seekToNextMediaItem() { if (next) pressed("next") }
   override fun seekToPrevious() { if (previous) pressed("previous") }

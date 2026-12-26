@@ -71,7 +71,7 @@ async function look(what, pages = 8) {
 const press = (n) => sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
 async function tap(what, pages = 8) {
   const n = await look(what, pages);
-  if (!n) { say(false, `there is ${what} to press`, nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280)); shot('not-found'); tell('the screen', nodes().filter((x) => x.text || x.desc).map((x) => `${x.text} | ${x.desc} | ${x.b}`).join('\n')); return false; }
+  if (!n) { say(false, `there is ${what} to press`, nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280)); shot('not-found'); const l = nodes().filter((x) => x.text || x.desc); tell('the screen', l.map((x) => `${x.text} | ${x.desc} | ${x.b}`).join('\n')); console.log(`scr   ${l.map((x) => `${x.text || x.desc}@${x.b[1]}`).join(' | ').slice(0, 1800)}`); return false; }
   press(n); await wait(1200); return true;
 }
 const open = async (path) => { sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(3000); };
@@ -228,6 +228,22 @@ await part('A phone call during kirtan', async () => {
   key('pause'); await wait(1000);
 });
 
+// A recording that is in no list: expo-audio's own buttons, and a call stops it too after Play on the lock screen.
+await part('One recording on its own', async () => {
+  await open(`library/album?artist=test-alone&name=${encodeURIComponent('Test Alone')}&album=${encodeURIComponent('Album of one')}`);
+  await tap(/^Play: Test tone alone$/);
+  const s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone alone' ? k : null; }, 30000);
+  if (!say(!!s && !s.next && !s.previous, 'it plays, with no Next and no Previous', show(kirtan()))) return;
+  key('pause'); say(!!(await until(() => kirtan()?.state && !kirtan().playing)), 'Pause pauses it', show(kirtan()));
+  key('play'); say(!!(await until(() => kirtan()?.playing)), 'Play plays it again', show(kirtan()));
+  await wait(1000);
+  say(new RegExp(`source:.*pack: ${PKG}`).test(focus()), 'the phone was asked for the sound');
+  await ring();
+  if (!say(!!(await until(() => kirtan() && !kirtan().playing, 12000)), 'it stops for a call', show(kirtan()))) tell('audio focus', focus());
+  adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
+  key('pause'); await wait(1000);
+});
+
 const SWITCH = /^Positive affirmations/;
 await part('The background voice', async () => {
   await open('affirmations/voice');
@@ -335,8 +351,9 @@ await part('The Gurbani alarm', async () => {
   if (await tap(/^Test the alarm$/, 14)) {
     await home();
     say(!!(await until(() => notes().find((n) => /kirtan-alarm/.test(n)), 20000)), 'the test alarm arrives'); sh('cmd statusbar expand-notifications'); await wait(2000); shot('alarm-notification');
-    const n = find(/Test tone 1/);
-    if (n) { press(n); say(!!(await until(() => kirtan()?.playing, 20000)), 'a tap on it starts the kirtan', show(kirtan())); }
+    // The alarm's own line ("Test tone 1. Tap to start."), not the player's title, which can stand in the same place.
+    const n = find(/Test tone 1\. Tap to start/);
+    if (say(!!n, 'it names the kirtan', nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 300))) { press(n); say(!!(await until(() => kirtan()?.playing, 20000)), 'a tap on it starts the kirtan', show(kirtan())); }
   }
   key('pause');
 });

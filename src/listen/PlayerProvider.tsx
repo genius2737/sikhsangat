@@ -800,11 +800,14 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (Platform.OS === 'web') return;
     const offPress = onTrackButton((a) => {
       if (a === 'unavailable') lock.unavailable();
+      // The sound has started already. expo-audio asks the phone for it (audio focus) only in its own play, so that a call or
+      // another player stops it.
+      else if (a === 'play') { if (itemRef.current) playSafely(player); }
       else if (itemRef.current && gate.allow(a)) { if (a === 'next') ctl.current.next(); else ctl.current.prev(); }
     });
     const offTaken = onLockScreenTaken(lock.lost);
     return () => { offPress(); offTaken(); };
-  }, [lock, gate]);
+  }, [lock, gate, player]);
   // Web lock screen / notification controls (feat_lockscreen_controls): the browser Media Session. Title, ragi and state
   // update with the track; the position is refreshed on the 500 ms status, not on every render.
   const lockOn = useContent().on('lockscreen_controls');

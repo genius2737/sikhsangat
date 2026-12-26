@@ -120,7 +120,7 @@ jobs:
         if: always()
         run: |
           [ -f phone-out/checks.txt ] || { echo "::error title=Android ${{ matrix.api }}::the checks did not start"; exit 0; }
-          grep -E '^(ok  |FAIL|== |All checks|[0-9]+ checks)' phone-out/checks.txt | cut -c1-130 | split -l 28 - part-
+          grep -E '^(ok  |FAIL|== |scr  |All checks|[0-9]+ checks)' phone-out/checks.txt | sed -E '/^scr  /!s/^(.{130}).*/\1/' | split -l 28 - part-
           for f in part-*; do awk 'BEGIN{ORS="%0A"}{gsub(/%/,"%25");print}' "$f" | sed "s/^/::notice title=Checks on Android API ${{ matrix.api }}::/"; echo; done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

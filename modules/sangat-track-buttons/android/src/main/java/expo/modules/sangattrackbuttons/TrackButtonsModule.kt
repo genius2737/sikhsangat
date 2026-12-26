@@ -6,7 +6,8 @@ import expo.modules.kotlin.modules.ModuleDefinition
 
 // JavaScript's door to Next and Previous on the lock screen, in the notification and on headsets (docs/LOCK-SCREEN.md).
 // The app says for its player which of the two exist now; a press comes back as the event "onTrackButton" with
-// action "next" or "previous", and the app moves its own list. "unavailable": the buttons could not be put up.
+// action "next" or "previous", and the app moves its own list. "unavailable": the buttons could not be put up. "play": Play
+// was pressed there; the app calls play too, which asks the phone for the sound (audio focus).
 class TrackButtonsModule : Module() {
   private val link = TrackButtonsLink { action ->
     try { sendEvent("onTrackButton", mapOf("action" to action)) } catch (e: Exception) { /* the app is closing */ }

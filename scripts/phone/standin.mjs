@@ -17,10 +17,14 @@ const L = createRequire(import.meta.url)('../../backend/library.js');
 // The library takes SikhLive addresses only, so the rows have one and the answers are given ours on the way out.
 const AS = 'https://sikhlive.com/test-tone/', OURS = `https://localhost:${PORT}/test-tone/`;
 const TONES = [1, 2, 3].map((n) => ({ n, title: `Test tone ${n}`, seconds: n === 2 ? 40 : 90, hz: 220 + 110 * n }));
+const ALONE = { n: 4, title: 'Test tone alone', seconds: 90, hz: 700 }; // the only one of its album: no Next, no Previous
 const data = mkdtempSync(join(tmpdir(), 'ss-phone-'));
 writeFileSync(join(data, 'library.json'), JSON.stringify(L.makeLibrary(TONES.map((t) => L.cleanTrack({
   id: L.trackId(`${AS}${t.n}.mp3`), heading: 'Kirtan and Shabads', artist: 'Test Tone', album: 'Test album', title: t.title,
   url: `${AS}${t.n}.mp3`, page: '', credit: 'Test', license: 'Made by this script', approved: true,
+})).concat(L.cleanTrack({
+  id: L.trackId(`${AS}${ALONE.n}.mp3`), heading: 'Katha', artist: 'Test Alone', album: 'Album of one', title: ALONE.title,
+  url: `${AS}${ALONE.n}.mp3`, page: '', credit: 'Test', license: 'Made by this script', approved: true,
 })))));
 // Positive affirmations over the app is the owner's switch; it is on here so that its background voice can be tried.
 // ALL_ON=1 (scripts/phone/screens-check.mjs opens every page): every feature on, but the welcome tour, which would stand before
@@ -36,7 +40,7 @@ function wav({ seconds, hz }) {
   for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(6000 * Math.sin((2 * Math.PI * hz * i) / rate)), 44 + i * 2);
   return b;
 }
-const sounds = new Map(TONES.map((t) => [`/test-tone/${t.n}.mp3`, wav(t)]));
+const sounds = new Map([...TONES, ALONE].map((t) => [`/test-tone/${t.n}.mp3`, wav(t)]));
 
 const child = spawn(process.execPath, ['server.js'], {
   cwd: backend, stdio: 'inherit',

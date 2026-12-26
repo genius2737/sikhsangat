@@ -191,6 +191,17 @@ test('the background permissions it needs are the ones the app already has', () 
   assert.ok(app.ios.infoPlist.UIBackgroundModes.includes('audio'));
   assert.ok(app.plugins.some((p) => (Array.isArray(p) ? p[0] : p) === 'expo-audio'), 'its plugin adds the Android playback service');
 });
+test('Play from the lock screen, the notification or a headset asks the phone for the sound, so a call stops it (27 Dec 2026)', () => {
+  // expo-audio asks for audio focus in its own play and replace only, and gives it back at every pause.
+  const theirs = read('node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioModule.kt');
+  assert.match(theirs, /Function\("play"\)[\s\S]{0,400}requestAudioFocus\(\)\n\s*\}\n\s*player\.ref\.play\(\)/);
+  const K2 = `${M}/android/src/main/java/expo/modules/sangattrackbuttons`;
+  const buttons = read(`${K2}/TrackButtonsPlayer.kt`), link = read(`${K2}/TrackButtonsLink.kt`);
+  assert.match(buttons, /override fun play\(\) \{ super\.play\(\); pressed\("play"\) \}/);
+  assert.match(buttons, /override fun setPlayWhenReady\(playWhenReady: Boolean\) \{ super\.setPlayWhenReady\(playWhenReady\); if \(playWhenReady\) pressed\("play"\) \}/);
+  assert.ok(link.indexOf('session.player = buttons') < link.indexOf('if (!w.next && !w.previous)'), 'radio and a recording on its own too');
+  assert.match(read('src/listen/PlayerProvider.tsx'), /else if \(a === 'play'\) \{ if \(itemRef\.current\) playSafely\(player\); \}/);
+});
 test('the owner has a list to tick on a phone', () => {
   assert.ok(existsSync(join(ROOT, 'docs/LOCK-SCREEN.md')));
   assert.match(read('docs/PHONE-TEST.md'), /LOCK-SCREEN\.md/);

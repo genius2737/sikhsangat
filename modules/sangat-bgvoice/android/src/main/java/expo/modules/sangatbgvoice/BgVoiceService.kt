@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import org.json.JSONObject
 
 // The foreground service behind Positive affirmations over other apps and the background voice (Android). It does not
@@ -56,6 +57,8 @@ class BgVoiceService : Service() {
     // The wake lock never outlives this; each tick while the voice plays renews it.
     const val WAKE_LOCK_MAX_MS = 10L * 60L * 1000L
     const val TICK_MS = 500L
+    // Long enough for the voice's own last sound to be gone and for a call to show as one.
+    const val TOOK_OVER_MS = 1500L
 
     @Volatile var running = false
     @Volatile var onAction: ((String) -> Unit)? = null
@@ -113,11 +116,13 @@ class BgVoiceService : Service() {
   val isPlaying: Boolean get() = playing
   private var fromBoot = false
   private var interrupted = false // a short interruption (a call): keep the focus request so we hear when it ends
+  private var lostAt = 0L // when the sound was taken for a moment without "may play quieter"; 0: not, or it was a spoken direction
   private val handler = Handler(Looper.getMainLooper())
   private val tick = object : Runnable {
     override fun run() {
       if (!running) return
       if (playing && (keepAwake || sound)) wake?.acquire(WAKE_LOCK_MAX_MS)
+      if (otherPlayerTookOver()) giveWay()
       onAction?.invoke("tick")
       handler.postDelayed(this, TICK_MS)
     }
@@ -243,6 +248,8 @@ class BgVoiceService : Service() {
     return if (keepAwake && !fromBoot && (declared and media) != 0) special or media else special
   }
 
+  // Plain, not in the media player's style: Android 13 and newer draw that style from the media session alone, with only
+  // Play / Pause, so Turn off was missing there, and older phones showed it without its words.
   // Returns false if Android refused to run it in the foreground (then it ends itself at once).
   private fun show(first: Boolean): Boolean {
     val toggle = if (playing) Notification.Action.Builder(null, pauseLabel, pending(ACTION_PAUSE, 1)).build()
@@ -252,7 +259,6 @@ class BgVoiceService : Service() {
       .setOngoing(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PUBLIC)
       .addAction(toggle).addAction(stop)
       .setDeleteIntent(PendingIntent.getService(this, 5, intent(this, ACTION_REPOST), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-      .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
     openApp()?.let { b.setContentIntent(it) }
     if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
     val n = b.build()
@@ -284,6 +290,15 @@ class BgVoiceService : Service() {
     try { getSystemService(NotificationManager::class.java).notify(OFF_ID, b.build()) } catch (e: Exception) {}
   }
 
+  // Kirtan in this app (expo-audio), and some other players, take the sound "for a moment" too, exactly as a call does. A
+  // call shows in the phone's mode and is not on the music stream. So when music is heard and there is no call, another player
+  // has started: the voice then waits for the person's Play, and does not come back in the gap when that player is paused.
+  private fun otherPlayerTookOver(): Boolean {
+    if (!interrupted || lostAt == 0L || SystemClock.elapsedRealtime() - lostAt < TOOK_OVER_MS) return false
+    val am = getSystemService(AudioManager::class.java)
+    return am.mode == AudioManager.MODE_NORMAL && am.isMusicActive
+  }
+
   // Other sound is playing: stop, and wait for the person's Play.
   private fun giveWay() {
     interrupted = false
@@ -303,7 +318,7 @@ class BgVoiceService : Service() {
         when (change) {
           AudioManager.AUDIOFOCUS_LOSS -> { focus = null; giveWay() } // another player started
           AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-            if (playing) { interrupted = true; setPlaying(false); onAction?.invoke("focus-lost") }
+            if (playing) { interrupted = true; lostAt = if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) SystemClock.elapsedRealtime() else 0L; setPlaying(false); onAction?.invoke("focus-lost") }
           }
           AudioManager.AUDIOFOCUS_GAIN -> {
             if (interrupted) { interrupted = false; setPlaying(true); onAction?.invoke("focus-back") }

@@ -1,5 +1,13 @@
 # Changelog
 
+## Android app 1.0.2 (27 December 2026, `duet/apk`)
+
+The first full Android builds were used on emulators (Android 12, 14, 16). Faults found there and fixed: kirtan, paath and radio
+went on through a phone call once they had been paused and played again from the lock screen or a headset (the phone was not asked
+for the sound); the background voice came back by itself when kirtan was paused; and **Turn off** was missing in its notification
+on Android 13 and newer. A push to `duet/apk` builds the APK on GitHub and opens every page of the app once
+(`scripts/phone/screens-check.mjs`). Tried on emulators, not on a real phone.
+
 ## The list of 25 December finished as far as a computer can (27 Dec, `fix/finish-27dec`)
 
 No switch was turned off. All new Punjabi and Hindi are drafts for a native reader.

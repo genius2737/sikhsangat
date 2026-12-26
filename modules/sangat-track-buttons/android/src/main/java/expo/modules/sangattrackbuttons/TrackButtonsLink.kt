@@ -66,11 +66,12 @@ internal class TrackButtonsLink(private val tell: (String) -> Unit) {
       if (service == null || session == null) { later(); return }
       var buttons = session.player as? TrackButtonsPlayer
       if (buttons == null) {
-        // Nothing to add: expo-audio's session stays exactly as it made it.
-        if (!w.next && !w.previous) { oldPhones.stop(); return }
         buttons = TrackButtonsPlayer(session.player, w.player.ref, tell)
         buttons.setButtons(w.next, w.previous)
         session.player = buttons
+        // A recording on its own, or radio: no button is added and expo-audio's own stay as they are. Its player is still
+        // wrapped, so that Play from the lock screen asks the phone for the sound (TrackButtonsPlayer.play).
+        if (!w.next && !w.previous) { oldPhones.stop(); return }
       } else {
         buttons.setButtons(w.next, w.previous)
       }
