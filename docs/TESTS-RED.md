@@ -110,7 +110,8 @@ current code", 19 Dec 2026). On this branch they pass and were checked again:
 3. **`backend/test.js` takes about 4.5 minutes** on this PC (259 s). A runner with a 3-minute limit reports it
    as failed.
 4. **`scripts/ci/known-failing.json`** still lists two player-web karaoke checks ("until job 86 is merged").
-   player-web passed 29/29 here, so CI may report them as STALE. Whether to delete them is the owner's call.
+   player-web passed 29/29 here, so CI may report them as STALE. Both passed again on 26 Dec 2026 and were
+   deleted from the list.
 5. **Dashboard-added History rows never show on the website.** Only a row with a saved copy is listed there
    (owner, 20 Dec 2026). links-web now checks exactly that. If the owner expects new History links to appear on
    the website, the page needs saving (`npm run pages:save`) first.

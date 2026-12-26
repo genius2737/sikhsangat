@@ -78,7 +78,8 @@ async function signIn(browser, opts) {
   await page.goto(base + '/admin', { waitUntil: 'load' });
   await page.fill('#pw', PW);
   await page.click('#loginBtn');
-  await page.waitForSelector('#q', { timeout: 15000 });
+  await page.waitForSelector('#libHealth', { timeout: 15000 }); // the Overview comes first (M58): open a list with a search box
+  await page.evaluate(() => openPage(() => showList('sakhis'))); await page.waitForSelector('#q', { timeout: 15000 });
   await wait(300);
   return { context, page, errors };
 }
@@ -195,7 +196,8 @@ const fn = (page, a) => page.click(`#kbPanel button[data-kb="${a}"]`);
       await page.keyboard.press('Backspace');
       ok(await value(page) === 'Ab 1,.', `${width} px: the real keyboard still types, with the panel open`);
       await page.reload({ waitUntil: 'load' });
-      await page.waitForSelector('#q', { timeout: 15000 });
+      await page.waitForSelector('#libHealth', { timeout: 15000 }); // the Overview comes first (M58): open a list with a search box
+  await page.evaluate(() => openPage(() => showList('sakhis'))); await page.waitForSelector('#q', { timeout: 15000 });
       await wait(300);
       await open();
       ok(await chosen() === 'hi', `${width} px: the choice is remembered in this browser`);

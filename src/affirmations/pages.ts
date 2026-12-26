@@ -10,7 +10,7 @@ export const OPEN_PAGES = [
   '/more', '/account', '/feedback', '/privacy', '/credits', '/calendar', '/names', '/news', '/news-gallery',
   '/gurdwaras', '/historic-gurdwaras', '/my-gurdwaras',
   '/familytree', '/familytree/edit', '/familytree/person', '/familytree/tree',
-  '/kirat', '/kirat/[id]', '/kirat/mine', '/kirat/post', '/professionals', '/professionals/register', '/seva', '/seva/board',
+  '/kirat', '/kirat/[id]', '/kirat/mine', '/kirat/post', '/professionals', '/professionals/register', '/professionals/mine', '/seva', '/seva/board',
   '/affirmations', '/affirmations/background', '/affirmations/list', '/affirmations/lists', '/affirmations/settings', '/affirmations/voice',
 ] as const;
 

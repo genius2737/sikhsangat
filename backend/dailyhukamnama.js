@@ -14,6 +14,7 @@
 // "hukamnama-<date>"; the app gets them only when graded A or B and deployable. See docs/DAILY-HUKAMNAMA.md.
 const fs = require('fs');
 const path = require('path');
+const { writeAtomic } = require('./atomicjson');
 const { checkKirtanLines, servable } = require('./kirtanlines');
 
 const SGPC_PAGE = 'https://hs.sgpc.net/index.php';
@@ -239,14 +240,14 @@ function create({
   fs.mkdirSync(tdir, { recursive: true });
   const file = (date) => path.join(dir, date + '.json');
   const read = (date) => { try { return JSON.parse(fs.readFileSync(file(date), 'utf8')); } catch { return null; } };
-  const write = (rec) => { const f = file(rec.date); fs.writeFileSync(f + '.tmp', JSON.stringify(rec, null, 1)); fs.renameSync(f + '.tmp', f); };
+  const write = (rec) => { writeAtomic(file(rec.date), JSON.stringify(rec, null, 1)); };
   const dates = () => { try { return fs.readdirSync(dir).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).map((n) => n.slice(0, 10)).filter(isDate).sort().reverse(); } catch { return []; } };
   const timings = (date) => { const t = readTimingsFile(path.join(tdir, date + '.json'), date); return t && !t.error ? t : null; };
   const timingsState = (date) => readTimingsFile(path.join(tdir, date + '.json'), date);
   const readLog = () => { try { const l = JSON.parse(fs.readFileSync(logFile, 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } };
   const addLog = (entry) => {
     const l = [entry, ...readLog()].slice(0, LOG_KEEP);
-    fs.writeFileSync(logFile + '.tmp', JSON.stringify(l, null, 1)); fs.renameSync(logFile + '.tmp', logFile);
+    writeAtomic(logFile, JSON.stringify(l, null, 1));
   };
   let lastSgpcAt = 0, running = null;
 

@@ -72,12 +72,12 @@ const api = async (m, p, b, t) => {
       const errors = [];
       page.on('pageerror', (e) => errors.push('page error: ' + e.message));
       page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console error: ' + m.text()); });
-      const openKirtan = async () => { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('#q'); await page.evaluate(() => showKirtanLib()); await page.waitForSelector('#klQ'); };
+      const openKirtan = async () => { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('#libHealth'); await page.evaluate(() => showKirtanLib()); await page.waitForSelector('#klQ'); };
 
       await api('POST', '/api/feedback', { category: 'idea', text: 'Test message', screen: 'test', appVersion: '1', language: 'en' });
       await setSwitch('off');
       await page.goto(base + '/admin', { waitUntil: 'load' });
-      await page.fill('#pw', PW); await page.click('#loginBtn'); await page.waitForSelector('#q');
+      await page.fill('#pw', PW); await page.click('#loginBtn'); await page.waitForSelector('#libHealth');
       await openKirtan();
       ok(!(await page.$('#klGrade')) && !(await page.$('[data-klhide]')) && !!(await page.$('#klQ')), `${w}px: switched off, the page is as before`);
 

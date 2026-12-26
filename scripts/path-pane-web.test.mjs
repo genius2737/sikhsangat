@@ -89,7 +89,7 @@ async function main() {
     await context.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:onboarding:v1')) localStorage.setItem('sangat-saathi:onboarding:v1', JSON.stringify({ done: true, lang: 'en', permissions: {} })); });
     await context.route('**/*', async (r) => {
       const u = r.request().url();
-      if (!u.startsWith(API)) return r.continue();
+      if (!u.startsWith(API)) return r.fallback();
       try {
         const res = await fetch(backend.url + u.slice(API.length), { method: r.request().method(), headers: { 'content-type': 'application/json' } });
         return r.fulfill({ status: res.status, body: Buffer.from(await res.arrayBuffer()), headers: { 'Content-Type': res.headers.get('content-type') || 'application/json', 'Access-Control-Allow-Origin': '*' } });

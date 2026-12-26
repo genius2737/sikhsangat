@@ -33,6 +33,9 @@ test('a small change stays in the log; a large one and a person\'s own words go 
   fs.writeFileSync(path.join(dir, 'admin-undo', 'ffffffffffff.json.gz'), 'x'); fs.writeFileSync(path.join(dir, 'admin-undo', 'half.tmp'), 'x');
   let again = C.create(dir, { now: () => t }); assert.deepEqual(fs.readdirSync(path.join(dir, 'admin-undo')).sort(), [large.id, own.id].map((x) => x + '.json.gz').sort()); assert.ok(again.get(own.id).undo);
   t += HOUR; assert.ok(!again.get(own.id).undo); assert.match(again.get(own.id).why, /24 hours, and that time is over/); assert.equal(again.page().items.find((x) => x.id === own.id).canUndo, false); again.tidy(); assert.ok(!fs.existsSync(f(own)) && fs.existsSync(f(large)));
+  // The computer's clock was a year ahead when the copy was made, and is put right: the copy does not live on for a year.
+  t += 365 * DAY; const ahead = make(st('+91 98765 43210', { keep: { until: t + DAY, subject: 'kirat:p2' } })); assert.ok(fs.existsSync(f(ahead)));
+  t -= 365 * DAY; const back = C.create(dir, { now: () => t }); assert.ok(!back.get(ahead.id).undo && !fs.existsSync(f(ahead)), 'a copy from the future is gone at the next start');
   // Damaged, cut short, and missing copies are each said plainly.
   const z = fs.readFileSync(f(large)); fs.writeFileSync(f(large), z.subarray(0, z.length - 9)); assert.match(again.get(large.id).why, /damaged/); const bad = Buffer.from(z); bad[bad.length - 6] ^= 1; fs.writeFileSync(f(large), bad); assert.match(again.get(large.id).why, /damaged/);
   fs.writeFileSync(f(large), zlib.gzipSync(JSON.stringify({ id: 'another', undo: [] }))); assert.match(again.get(large.id).why, /damaged/, 'the copy of another change is not used'); fs.unlinkSync(f(large)); assert.match(again.get(large.id).why, /not kept any more/); assert.equal(again.page().items.find((x) => x.id === large.id).canUndo, false);

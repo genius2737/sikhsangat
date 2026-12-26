@@ -200,6 +200,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
               <LineRow key={l.id} l={l} i={i} lit={i === lit} t={t} size={p.size} larivaar={p.larivaar} roman={p.roman} english={p.english} punjabi={p.punjabi} hindi={p.hindi} onLayoutAt={onLineLayout} onTap={onTap} />
             ))}
           </View>
+          {p.hindi && !shabad.lines.some((l) => l.hindi || l.hindiLetters) ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.hindiNone), { color: t.sub, marginTop: 12 }]}>{S.hindiNone}</Text> : null}
           {p.hindi && shabad.lines.some((l) => !l.hindi && l.hindiLetters) ? <Text style={[typo('small', S.hindiLetters), { color: t.sub, marginTop: 12 }]}>{S.hindiLetters}</Text> : null}
           <Text style={[typo('small', S.creditGurbani), { color: t.sub, marginTop: 12 }]}>{credits(shabad, p, S)}</Text>
           {!list && (shabad.previous || shabad.next) ? (

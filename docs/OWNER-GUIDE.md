@@ -190,7 +190,8 @@ Things that are known and not yet fixed. None of them is hidden; each is written
    docs/NEEDS-HUMAN-docs.md.
 7. **The BaniDB check script is out of date**: it still expects 7 Nitnem banis and prints one FAIL, because Ardas made
    8. The BaniDB data itself passed.
-8. **Two known-failing browser checks** for karaoke playback in a headless browser (`scripts/ci/known-failing.json`).
+8. **The two known-failing browser checks** for karaoke playback pass now (26 Dec 2026), so `scripts/ci/known-failing.json`
+   is empty.
 9. **A Khanda drawing is shown on Home and on the Guru pages** (public domain, credited). The project rules say "never
    a sacred symbol as decoration". Please decide whether it stays.
 10. **Two colours for the dark navy text**: the code uses #12303F and DESIGN.md says #172A3D. Please say which is right.

@@ -76,3 +76,11 @@ I checked that every rule fires. A throwaway screen with one example of each kin
 
 A throwaway layout naming a missing screen gave the dead-screen failure. Both probes were deleted afterwards, and
 the clean tree passes.
+
+## Swept again (26 Dec 2026, 390 px)
+
+`scripts/dead-controls-sweep.mjs` (now with the Professionals, Kirat, Sidh Gosht and harmonium game screens it left out) pressed
+1,202 controls on 146 screens, BaniDB answered by the stored samples. No page threw. One control did nothing: Settings,
+Display, **Reset to default** while nothing was changed; it is greyed then. The rest it lists are right: a verse is copied by
+a long press, Previous on the first line starts it again, the time boxes take typing, and the harmonium in an upright
+window is under its own "turn sideways" cover.

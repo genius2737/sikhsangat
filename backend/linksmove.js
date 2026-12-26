@@ -12,12 +12,12 @@
 // Safe to run any number of times. Zero dependencies; the sorting itself is in officiallinks.js (splitMoved, placeRows).
 const fs = require('fs');
 const path = require('path');
-const { writeVersion } = require('./atomicjson');
+const { writeAtomic, writeVersion } = require('./atomicjson');
 const { MOVED, NAMES, splitMoved, placeRows } = require('./officiallinks');
 const { fingerprint } = require('./listenseed');
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw new Error(`${f} is not valid JSON: ${e.message}`); } };
-const writeJson = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v, null, 2)); fs.renameSync(f + '.tmp', f); };
+const writeJson = (f, v) => { writeAtomic(f, JSON.stringify(v, null, 2)); };
 
 function moveStoredLinks(dataDir, seedDir) {
   const report = { moved: {}, placed: {} };

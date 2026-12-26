@@ -14,6 +14,7 @@
 // Nothing else is stored: no address, device identifier, location or account. Request bodies are never logged.
 const fs = require('fs');
 const path = require('path');
+const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const { NO_LOG, rowSteps } = require('./changelog');
 
@@ -33,6 +34,7 @@ const MAX_ITEMS = 5000; // the oldest Done items go first when the inbox is full
 const HOUR = 3600 * 1000;
 const IP_PER_HOUR = 10;
 const IP_PER_DAY = 30;
+const TRIES_PER_HOUR = 60; // a form with a mistake counts only here
 const THANKS = 'Thank you. Your feedback has been sent, and it will be read with care.';
 
 const fieldError = (field, msg) => Object.assign(new Error(msg), { field });
@@ -105,11 +107,11 @@ function limiter(max, windowMs) {
 // changes: the dashboard's change log (backend/changelog.js), for Undo and History.
 function routes({ dataDir, send, body, clientIp, config, changes = NO_LOG }) {
   const f = path.join(dataDir, 'feedback.json');
-  const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const read = () => { try { const v = readStore(f); return Array.isArray(v) ? v : []; } catch { return []; } };
   let items = read();
   let rev = 0; // goes up on every change, so the admin search knows when to read the messages again
-  const save = () => { rev++; fs.writeFileSync(f + '.tmp', JSON.stringify(items, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
-  const hourly = limiter(IP_PER_HOUR, HOUR), daily = limiter(IP_PER_DAY, 24 * HOUR);
+  const save = () => { rev++; writeAtomic(f, JSON.stringify(items, null, 1), { mode: 0o600 }); };
+  const tries = limiter(TRIES_PER_HOUR, HOUR), hourly = limiter(IP_PER_HOUR, HOUR), daily = limiter(IP_PER_DAY, 24 * HOUR);
   const isOn = () => config().feat_feedback === 'on';
   // Full: drop the oldest Done item, else the oldest item. It is gone for good, with any copy kept for Undo.
   const makeRoom = () => { if (items.length > MAX_ITEMS) { const done = items.findIndex((x) => x.status === 'done'); for (const x of items.splice(done >= 0 ? done : 0, 1)) changes.forget('feedback:' + x.id); } };
@@ -138,8 +140,11 @@ function routes({ dataDir, send, body, clientIp, config, changes = NO_LOG }) {
     if (req.method === 'GET') return send(res, 200, { on: true, categories: CATEGORIES, maxText: MAX_TEXT, maxContact: MAX_CONTACT });
     if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
     const ip = clientIp(req);
-    if (!hourly.take(ip) || !daily.take(ip)) return send(res, 429, { error: 'You have sent a lot of feedback in a short time. Please try again a little later.' });
-    const row = { id: crypto.randomBytes(6).toString('hex'), createdAt: Date.now(), ...cleanFeedback(await body(req, MAX_BODY)), status: 'new' };
+    const busy = { error: 'You have sent a lot of feedback in a short time. Please try again a little later.' };
+    if (!tries.take(ip)) return send(res, 429, busy);
+    const clean = cleanFeedback(await body(req, MAX_BODY));
+    if (!hourly.take(ip) || !daily.take(ip)) return send(res, 429, busy);
+    const row = { id: crypto.randomBytes(6).toString('hex'), createdAt: Date.now(), ...clean, status: 'new' };
     items.push(row);
     makeRoom();
     save();

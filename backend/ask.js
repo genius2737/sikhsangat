@@ -28,6 +28,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const S = require('./adminsearch');
 
@@ -379,13 +380,13 @@ function personCounter() {
 function usageStore(file) {
   const blank = () => Object.fromEntries(COUNTERS.map((c) => [c, 0]));
   let days = {};
-  try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); if (j && typeof j.days === 'object') days = j.days; } catch {}
+  try { const j = readStore(file); if (j && typeof j.days === 'object') days = j.days; } catch {}
   const clean = (d) => Object.fromEntries(COUNTERS.map((c) => [c, Number.isInteger(d && d[c]) && d[c] >= 0 ? d[c] : 0]));
   for (const k of Object.keys(days)) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) days[k] = clean(days[k]); else delete days[k]; }
   const save = () => {
     const keep = Object.keys(days).sort().slice(-KEEP_DAYS);
     days = Object.fromEntries(keep.map((k) => [k, days[k]]));
-    try { fs.writeFileSync(file + '.tmp', JSON.stringify({ days }, null, 1)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error('Ask: usage counts not saved:', e.code || 'error'); }
+    try { writeAtomic(file, JSON.stringify({ days }, null, 1)); } catch (e) { console.error('Ask: usage counts not saved:', e.code || 'error'); }
   };
   return {
     add(counter, now = Date.now()) { const d = today(now); days[d] = days[d] || blank(); days[d][counter] += 1; save(); },

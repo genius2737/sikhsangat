@@ -90,6 +90,7 @@ export const S = {
   punjabi: 'Punjabi',
   hindi: 'Hindi',
   hindiLetters: 'BaniDB has no Hindi meaning for some lines. For those the words are shown in Hindi letters.',
+  hindiNone: 'There is no Hindi for this Shabad here. A copy kept on this phone before Hindi was added gets it when you open the Shabad with the internet.',
   night: 'Night',
   awake: 'Screen on',
   copy: 'Copy',

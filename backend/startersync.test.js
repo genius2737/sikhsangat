@@ -95,10 +95,13 @@ test('Punjabi and Hindi texts fill empty fields once; the owner\'s text and a fi
   const cleared = a.rows.map((r) => ({ ...r, bodyPa: '' }));
   const b = mergeStarters(cleared, [seedRow], a.applied, {}, ['summaryPa', 'summaryHi', 'bodyPa']);
   assert.equal(b.rows[0].bodyPa, '', 'filled once only');
+  // The owner rewrote the English: a Punjabi text of the old words would say something else, so none is put there.
+  const c = mergeStarters([{ id: 'p1', summary: 'Rewritten by the owner' }], [seedRow], { p1: true }, {}, ['summaryPa', 'summaryHi', 'bodyPa']);
+  assert.ok(!c.rows[0].summaryPa && !c.rows[0].summaryHi && c.rows[0].bodyPa === 'ਬ');
 });
 
 test('Gurus (not a Review list): only the Punjabi and Hindi fields are filled, no row is added back', () => {
-  const r = mergeStarters([{ id: 'g1', summary: 'S' }], [{ id: 'g1', summaryPa: 'ਪ' }, { id: 'g2', summary: 'new' }], null, {}, ['summaryPa'], false);
+  const r = mergeStarters([{ id: 'g1', summary: 'S' }], [{ id: 'g1', summary: 'S', summaryPa: 'ਪ' }, { id: 'g2', summary: 'new' }], null, {}, ['summaryPa'], false);
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0].summaryPa, 'ਪ');
 });

@@ -19,7 +19,7 @@
 // address, device, account or audio. Audio never passes through this server.
 const fs = require('fs');
 const path = require('path');
-const { writeAtomic } = require('./atomicjson');
+const { readStore, writeAtomic } = require('./atomicjson');
 
 // The lists that play in the app (src/listen/logic.ts reportOf), and the switches of which one must be on.
 const GATES = {
@@ -95,7 +95,7 @@ function pruneDaily(daily, now = Date.now(), max = 20000) {
 // plays(list, id): does the app show and play this row? (backend/server.js; Radio and Kirtan links are judged here)
 function routes({ dataDir, send, body, clientIp, config, rows, isShown, isHttps, plays = () => false, sendCached = null, hiddenStations = () => [] }) {
   const f = path.join(dataDir, 'listen-failures.json');
-  const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+  const read = () => { try { const v = readStore(f); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
   let counts = addFailure(read(), { list: 'radio', id: '_', reason: 'other' }); delete counts.radio._; // normalised shape
   const save = () => writeAtomic(f, JSON.stringify(counts, null, 1), { mode: 0o600 });
   const recent = new Map(); // `${ip}|${list}|${id}` -> time of the last counted failure

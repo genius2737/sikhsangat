@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { writeAtomic } = require('./atomicjson');
+const { readStore, writeAtomic } = require('./atomicjson');
 const np = require('./newspush');
 
 const KIND = 'sangat-saathi-reminder';
@@ -52,14 +52,14 @@ function create(dataDir, { env = process.env, fetchImpl = (...a) => fetch(...a),
   const file = path.join(dataDir, 'remind-push.json');
   const keyFile = path.join(dataDir, 'remind-vapid.json');
   let subs = {};
-  try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); subs = j && typeof j.subs === 'object' && j.subs ? j.subs : {}; } catch {}
+  try { const j = readStore(file); subs = j && typeof j.subs === 'object' && j.subs ? j.subs : {}; } catch {}
   // Keep only rows that still pass the checks (a hand-edited or damaged file never sends anywhere it should not).
   for (const [id, s] of Object.entries(subs)) {
     const c = s && np.cleanSubscription({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } });
     if (!c || idOf(c.endpoint) !== id) delete subs[id]; else subs[id] = { ...c, origin: clip(s.origin, 200), fires: Array.isArray(s.fires) ? s.fires.filter((f) => f && Number.isFinite(f.at) && f.title) : [] };
   }
   const save = () => {
-    try { fs.writeFileSync(file + '.tmp', JSON.stringify({ subs })); fs.renameSync(file + '.tmp', file); } catch (e) { log(`Reminders: not saved (${e.code || 'error'})`); }
+    try { writeAtomic(file, JSON.stringify({ subs })); } catch (e) { log(`Reminders: not saved (${e.code || 'error'})`); }
   };
 
   // The VAPID key: from the environment, else made once and kept.

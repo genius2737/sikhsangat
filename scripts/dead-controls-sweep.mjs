@@ -7,7 +7,7 @@
 // It reads the web build that test:journeys-web leaves in <SMOKE_DIR>/web-player and starts this branch's backend on a
 // free port with a fresh data folder and every switch on. Results are appended to <SMOKE_DIR>/sweep.jsonl, one line per
 // screen and width; a second run skips what is there, so it can be stopped at any time (delete the file to start over).
-// SWEEP_ONLY=/search,/settings keeps to those screens.
+// SWEEP_ONLY=/search,/settings keeps to those screens; SWEEP_WIDTH=390 to one width; SWEEP_PER_KIND=2 presses fewer alike.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -21,9 +21,9 @@ const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smok
 const WEB = join(WORK, 'web-player');
 const OUT = join(WORK, 'sweep.jsonl');
 const API = 'http://api.test';
-const PER_KIND = 4; // of a long list's identical rows, this many are pressed
+const PER_KIND = Number(process.env.SWEEP_PER_KIND) || 4; // of a long list's identical rows, this many are pressed
 const MAX_CONTROLS = 70;
-const WIDTHS = [[390, 800], [1280, 800]];
+const WIDTHS = [[390, 800], [1280, 800]].filter(([w]) => !process.env.SWEEP_WIDTH || w === Number(process.env.SWEEP_WIDTH));
 const PASSWORD = 'sweep-' + Math.random().toString(36).slice(2);
 
 const json = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
@@ -43,6 +43,10 @@ const ROUTES = [
   '/paath/mynitnem', '/personalities', '/pothi', '/privacy', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/radio',
   `/sakhi/${first('sakhis')}`, '/sakhis', '/sangrand', '/sehaj-paath', '/seva', '/seva/board', '/sggs?ang=1',
   '/sikhnet-play', '/speeches', '/terms', '/videos', '/view', '/voice', '/vyakhya', '/vyakhya/topic', '/no-such-page',
+  '/professionals', '/professionals/register', '/professionals/mine', '/kirat', '/kirat/post', '/kirat/mine', '/granths/sidhgosht',
+  '/alarm', '/amritvela-routine', '/amritvela-routine/read', '/daily-quote', '/harmonium/days', '/harmonium/day', '/harmonium/drone', '/harmonium/game',
+  '/harmonium/game-play', '/harmonium/shabads', '/harmonium/shabad', '/harmonium/tutor', '/harmonium/tutor-play', '/learn/barakhadi', '/learn/record',
+  '/affirmations/voice', '/my-gurdwaras', '/my-library', '/player', '/saved-page', '/status-cards',
   'admin:preview',
 ];
 const fresh = (route) => route.startsWith('/onboarding') || route === '/welcome';
@@ -151,7 +155,7 @@ async function main() {
     const errors = [];
     await context.route('**/*', async (r) => {
       const u = r.request().url();
-      if (!u.startsWith(API)) return r.continue();
+      if (!u.startsWith(API)) return r.fallback(); // to the internet, or to a stand-in set up before
       try {
         const m = r.request().method();
         const res = await fetch(backend.url + u.slice(API.length), { method: m, headers: { 'content-type': r.request().headers()['content-type'] || 'application/json' }, body: m === 'GET' || m === 'HEAD' ? undefined : r.request().postDataBuffer() });

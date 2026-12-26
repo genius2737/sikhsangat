@@ -51,6 +51,7 @@
 // Request bodies are never logged.
 const fs = require('fs');
 const path = require('path');
+const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { plain } = require('./feedback');
@@ -515,7 +516,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
   const f = path.join(dataDir, 'kirat.json');
   const read = () => {
     try {
-      const v = JSON.parse(fs.readFileSync(f, 'utf8'));
+      const v = readStore(f);
       return {
         posts: Array.isArray(v.posts) ? v.posts.filter((p) => p && p.id) : [], reports: Array.isArray(v.reports) ? v.reports.filter((r) => r && r.id) : [],
         saved: Array.isArray(v.saved) ? v.saved.filter((x) => x && typeof x.id === 'string' && (x.kind === 'category' || x.kind === 'type') && plain(x.label, LIMITS.custom)) : [],
@@ -556,7 +557,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
   };
   const save = () => {
     pruned(clock()); sweepPhotos(clock()); rev++;
-    fs.writeFileSync(f + '.tmp', JSON.stringify(state, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f);
+    writeAtomic(f, JSON.stringify(state, null, 1), { mode: 0o600 });
   };
   sweepStrays();
   if (pruned(clock()) | sweepPhotos(clock())) save();

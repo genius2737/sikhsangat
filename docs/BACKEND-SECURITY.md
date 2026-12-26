@@ -43,6 +43,20 @@ services only), framecheck and pageaudio address checks (lookup inside the conne
 passwords (scrypt, timing-safe, separate limits for codes), the dashboard's HTML escaping (`esc()`) and its
 nonce-only script policy.
 
+## Third review (26 Dec 2026): files that could not be read, and what was added since 24 Dec
+
+| # | Problem | Severity | Fix |
+|---|---------|----------|-----|
+| 18 | **A damaged data file was written over.** Accounts, Professionals, Kirat, feedback, points, news, TV codes, reminders, settings and most other stores count a file they cannot read as empty. The next save then replaced everything that was still in it: one new sign-up could wipe every account. | High | `writeAtomic` looks at the file before the first save, and whenever somebody else changed it: what is not JSON is copied to `<file>.damaged-<time>` first (only the server's account may read it), the log says so without a word of its contents, and the dashboard's Overview names the files. A file that could not be opened at all (locked, no rights) is never saved over until the server has started again. |
+| 19 | **Saves could still fail on Windows** (fix 15 covered only some modules). | Medium (Windows) | Every module saves its JSON through `writeAtomic` now, with the repeated rename. The test fails when any module writes a data file directly. |
+| 20 | **A crash in the middle of a save left its temporary file**, with everything in the store, for good. | Low | Temporary files older than a minute are deleted before a file's first save. |
+| 21 | **A person listed in Professionals could not change or remove their own entry**, and a rejected one was kept for ever with its phone number. | Medium | A key on the phone, as in Kirat (only its SHA-256 on the server), My entry in the app, and 30 days for a rejected entry. |
+| 22 | **Five mistyped forms used up the hourly limit** of Professionals, ten that of Send feedback. | Low | A try with a mistake counts only against a larger limit of its own. |
+| 23 | **A computer clock put back** kept a copy for Undo longer than 24 hours, stopped the hourly station check until that time came again, and kept stations hidden. | Low | A time further away than possible counts as over. |
+
+A `.damaged-` copy may hold phone numbers of people who ask for deletion later. After it was looked at, move it out of the
+data folder. A person's own file (points, progress) takes its damaged copies with it when the account is deleted.
+
 ## Checked and fine as it is
 
 - **Admin sign-in limits** (`backend/signinlimit.js`): 10 wrong passwords per device in 15 minutes. A browser that has signed in before carries a signed note and has its own count; any other device is counted by its address. No count for everyone together can lock the owner out; under attack unknown devices wait 3 seconds per try. `X-Forwarded-For` is believed only from a proxy next to the server with `TRUST_PROXY=1`, and `X-Sangat-Visitor` only with the shared `PROXY_KEY`.
@@ -61,7 +75,6 @@ nonce-only script policy.
 ## Left as is, with the reason
 
 - Gurmukhi sound clips and news photos get a fresh name (a hash or random id) and are written before their index entry. A crash leaves an unlisted file, never a broken listed one. Clips now use `writeAtomic` anyway. News photos were left alone.
-- Other modules (accounts, feedback, points, TV, pothi and others) already wrote `file.tmp` and then renamed it. Their fixed `.tmp` name is safe because each server writes synchronously, one request at a time.
 - The new 500 answer applies only to real faults. A route that used to answer 400 because of an internal TypeError on odd input now answers 500 and logs the stack. That is the honest answer, and the log entry shows where the input check is missing.
 
 ## Test portability (Windows checkouts)
@@ -83,11 +96,7 @@ with and without this review's changes. Each now waits until its server answers 
 2. After deploying this change, look at the server log once for `DATA_DIR/.secret was empty or too short`. If it appears, the old key could have been used to forge tokens. Change `ADMIN_PASSWORD` too, to be safe.
 3. Watch the log for lines ending in `failed:` with a stack trace. Each one is an input the server does not check properly yet, and should be reported as a bug.
 4. Keep `TRUST_PROXY=1` only behind Caddy with `BACKEND_BIND=127.0.0.1` (docs/DEPLOY.md). Otherwise the sign-in limits can be dodged.
-5. (Second review) Other modules still save with their own `file.tmp` and rename: accounts, feedback, Kirat, points,
-   TV codes, Pothi, onboarding, ragi names, removed recordings, shabad notes, App structure, Ask usage, News, reminders,
-   Daily Hukamnama, Amritvela approvals. They are safe against a crash, but on a Windows server the same EPERM can make
-   a save fail with a 500 (nothing is lost; the person can try again). The Docker image (docs/DEPLOY.md) runs on Linux,
-   where this does not happen. Decide whether the Windows preview PC needs them moved to `writeAtomic` too.
+5. (Second review, done 26 Dec 2026) Every module saves its JSON files through `writeAtomic` now (fix 19).
 6. (Second review) News photos are still written in place (`news.js`, gallery upload), as noted above. A crash
    mid-write leaves a broken photo that is listed. It is rare and only the owner uploads photos.
 7. (Second review) Many settings are read from disk on every request (`loadConfig()` several times per request, the

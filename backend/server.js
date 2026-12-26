@@ -48,7 +48,7 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 // Safe writes (temporary file, then rename) and what a caller is told when a request fails (docs/BACKEND-SECURITY.md).
-const { writeAtomic, writeVersion } = require('./atomicjson');
+const { damagedIn, writeAtomic, writeVersion } = require('./atomicjson');
 const httpError = require('./httperror');
 // Every request gets an answer, an uncaught error never ends the server, built answers are kept (H36).
 const guard = require('./guard');
@@ -1674,7 +1674,8 @@ function overview() {
   const safe = (fn, or) => { try { return fn(); } catch (e) { console.error('overview:', e.message); return or; } };
   return {
     plays: listenfail.summary(listenFailApi.counts(), (l, id) => safe(() => { const r = playedRow(l, id); return r && (r.title || r.name); }, '')).map((x) => ({ ...x, label: PLAY_LISTS[x.list], on: listenfail.isOn(x.list, config), ...(missing[x.list] || { of: 0, gone: 0 }) })),
-    waiting: { review: safe(() => review.queue((c) => load(c), config, load('videos_links')).waiting, 0), kirat: kiratApi.counts().pending, reported: kiratApi.counts().reported, feedback: feedbackApi.counts().new },
+    waiting: { review: safe(() => review.queue((c) => load(c), config, load('videos_links')).waiting, 0), kirat: kiratApi.counts().pending, reported: kiratApi.counts().reported, feedback: feedbackApi.counts().new, professionals: professionalsApi.counts().pending },
+    damaged: damagedIn(DATA_DIR, ['', 'points', 'points/users', 'progress', 'gurmukhi-sound', 'hukamnama']),
     changes: changes.page({ limit: 5, stop: newsApi.wentOut }).items,
   };
 }

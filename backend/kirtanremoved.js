@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeAtomic } = require('./atomicjson');
 
 const ID = /^(library|list):[^\s"\\]{1,100}$/;
 const MAX_IDS = 20000; // far above the whole library
@@ -55,8 +56,7 @@ function create(dataDir, { log = (m) => console.log(m) } = {}) {
   function write(data, what, ids) {
     if (read().damaged) throw fieldError('file', 'kirtan-removed.json is damaged. Nothing was changed: repair it from kirtan-removed.json.bak first.', 500);
     if (fs.existsSync(file)) fs.copyFileSync(file, file + '.bak');
-    fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));
-    fs.renameSync(file + '.tmp', file);
+    writeAtomic(file, JSON.stringify(data, null, 2));
     cache = null;
     const shown = ids.slice(0, 50).join(' ');
     log(`${new Date().toISOString()} kirtan library ${what}: ${ids.length} [${shown}${ids.length > 50 ? ' ...' : ''}]`);

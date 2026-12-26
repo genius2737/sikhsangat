@@ -15,6 +15,7 @@
 // Files in DATA_DIR/points (never committed): config.json, state.json (season), users/<account id>.json (events, profile).
 const fs = require('fs');
 const path = require('path');
+const { readStore, removeStore, writeAtomic } = require('./atomicjson');
 const P = require('./points');
 const httpError = require('./httperror');
 const { NO_LOG, diff } = require('./changelog');
@@ -69,8 +70,8 @@ const numberName = (p) => p.map((k) => NUMBER_NAMES[k] || (banis.find((b) => Str
 function routes({ dataDir, send, body, config, who, clientIp, changes = NO_LOG }) {
   const dir = path.join(dataDir, 'points');
   const usersDir = path.join(dir, 'users');
-  const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
-  const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true, mode: 0o700 }); fs.writeFileSync(f + '.tmp', JSON.stringify(v), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
+  const readJson = (f, d) => { try { return readStore(f); } catch { return d; } };
+  const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true, mode: 0o700 }); writeAtomic(f, JSON.stringify(v), { mode: 0o600 }); };
   const on = () => config().feat_points === 'on';
 
   let cfg = P.cleanConfig(readJson(path.join(dir, 'config.json'), {}));
@@ -285,7 +286,7 @@ function routes({ dataDir, send, body, config, who, clientIp, changes = NO_LOG }
 
   // Download my data and Delete account (backend/accounts.js calls these).
   const exportFor = (id) => { const u = users.get(id); return u ? { profile: u.profile, hiddenByAdmin: !!u.hidden, events: u.events.map(({ at, ...e }) => e), points: sums(id) } : null; };
-  const deleteFor = (id) => { if (!ID_FILE.test(id)) return; for (const s of ['points:', 'points-board:']) changes.forget(s + id); users.delete(id); cache.delete(id); boardCache = new Map(); fs.rmSync(path.join(usersDir, id + '.json'), { force: true }); };
+  const deleteFor = (id) => { if (!ID_FILE.test(id)) return; for (const s of ['points:', 'points-board:']) changes.forget(s + id); users.delete(id); cache.delete(id); boardCache = new Map(); removeStore(path.join(usersDir, id + '.json')); };
   const counts = () => ({ on: on(), people: users.size, onBoard: [...users.values()].filter((u) => u.profile.optIn && !u.hidden).length, season: state.seasonNo });
 
   return { publicRoute, adminRoute, undoDoc, exportFor, deleteFor, counts, addEvents, board, topFor, meView, getConfig: () => cfg };

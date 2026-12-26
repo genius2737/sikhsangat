@@ -13,6 +13,7 @@
 'use strict';
 const fs = require('fs');
 const crypto = require('crypto');
+const { readStore, writeAtomic } = require('./atomicjson');
 
 const EXPO_URL = 'https://exp.host/--/api/v2/push/send';
 const EXPO_CHUNK = 100; // Expo takes at most 100 messages per request
@@ -94,11 +95,11 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 function tokenStore(file) {
   let data = { expo: [], web: [] };
   try {
-    const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const j = readStore(file);
     data.expo = (Array.isArray(j.expo) ? j.expo : []).filter((r) => r && cleanExpoToken(r.token));
     data.web = (Array.isArray(j.web) ? j.web : []).map((r) => (r && cleanSubscription({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }) ? r : null)).filter(Boolean);
   } catch {}
-  const save = () => { try { fs.writeFileSync(file + '.tmp', JSON.stringify(data)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error('News: push tokens not saved:', e.code || 'error'); } };
+  const save = () => { try { writeAtomic(file, JSON.stringify(data)); } catch (e) { console.error('News: push tokens not saved:', e.code || 'error'); } };
   return {
     addExpo(token, now) {
       if (data.expo.some((r) => r.token === token)) return false;

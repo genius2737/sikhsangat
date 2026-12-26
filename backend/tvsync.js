@@ -17,6 +17,7 @@
 // File in DATA_DIR (never committed): tv-codes.json { format, codes: { <CODE>: { lists: [...] } } }
 const fs = require('fs');
 const path = require('path');
+const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 
 const FORMAT = 'sangat-saathi-tv-codes';
@@ -107,9 +108,9 @@ function limiter(max, windowMs) {
 function routes({ dataDir, send, body, clientIp, keepMs }) {
   const KEEP = Number(keepMs) > 0 ? Number(keepMs) : KEEP_DAYS * 24 * HOUR;
   const f = path.join(dataDir, 'tv-codes.json');
-  const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return v && v.codes && typeof v.codes === 'object' ? v : null; } catch { return null; } };
+  const read = () => { try { const v = readStore(f); return v && v.codes && typeof v.codes === 'object' ? v : null; } catch { return null; } };
   const db = read() || { format: FORMAT, codes: {} };
-  const save = () => { fs.writeFileSync(f + '.tmp', JSON.stringify(db), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
+  const save = () => { writeAtomic(f, JSON.stringify(db), { mode: 0o600 }); };
   const ipWrites = limiter(IP_WRITES, HOUR), codeWrites = limiter(CODE_WRITES, HOUR), ipReads = limiter(IP_READS, HOUR);
 
   // Copies not changed for KEEP are deleted, then codes with nothing left.

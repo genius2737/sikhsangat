@@ -8,6 +8,7 @@
 //   PUT /api/admin/onboarding { lang, texts: { key: text } }  (an empty text puts the built-in words back)
 const fs = require('fs');
 const path = require('path');
+const { readStore, writeAtomic } = require('./atomicjson');
 const { NO_LOG } = require('./changelog');
 
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'onboarding-texts.json'), 'utf8'));
@@ -39,9 +40,9 @@ const LANG_NAMES = { pa: 'Punjabi', hi: 'Hindi', en: 'English' };
 // changes: the dashboard's change log (backend/changelog.js), for Undo and History.
 function routes({ dataDir, send, body, config, changes = NO_LOG }) {
   const file = path.join(dataDir, 'onboarding.json');
-  const read = () => { try { return cleanEdits(JSON.parse(fs.readFileSync(file, 'utf8'))); } catch { return cleanEdits(null); } };
+  const read = () => { try { return cleanEdits(readStore(file)); } catch { return cleanEdits(null); } };
   let edits = read();
-  const save = () => { fs.writeFileSync(file + '.tmp', JSON.stringify(edits, null, 1), { mode: 0o600 }); fs.renameSync(file + '.tmp', file); };
+  const save = () => { writeAtomic(file, JSON.stringify(edits, null, 1), { mode: 0o600 }); };
   const isOn = () => config().feat_onboarding === 'on';
 
   const changedNames = (a, b) => { const n = DATA.keys.filter((k) => (a[k.key] || '') !== (b[k.key] || '')).map((k) => `"${k.label}"`); return n.slice(0, 3).join(', ') + (n.length > 3 ? ` and ${n.length - 3} more` : '') + (n.length ? ' changed' : ''); };

@@ -61,7 +61,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   });
 
   // Checked in: the AsyncStorage keys of src/store.tsx and of each feature; src/gurdwaras/hooks.ts (SAVED_KEY holds
-  // places, never the search origin) and mineHooks.ts; src/search/hooks.ts (HISTORY_KEY); src/kirat/mine.ts. The backup
+  // places, never the search origin) and mineHooks.ts; src/search/hooks.ts (HISTORY_KEY); src/kirat/mine.ts; src/professionals/mine.ts. The backup
   // sentence: app.json does not switch Android's own app backup off (android.allowBackup is not set).
   add(true, {
     id: 'device', title: 'What stays on your device', paras: ['The app keeps these in its own storage on your phone or in your browser:'],
@@ -74,6 +74,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
       on('gurdwaras') && 'the last Gurdwaras found, and the Gurdwaras you follow or have visited (the places, never where you were)',
       on('familytree') && 'your family tree and its photos',
       kirat && 'the list of Kirat posts you sent from this device, with the key that lets you change or delete them',
+      pros && 'the entry you sent to Professionals from this device, with the key that lets you change or remove it',
     ),
     after: pick(
       'They are removed when you uninstall the app or clear its storage. If your phone makes its own backup, for example to Google or iCloud, that backup may hold a copy, under your phone’s settings.',
@@ -116,13 +117,14 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   });
 
   // Checked in: app/professionals/register.tsx (consent: true), src/professionals/logic.ts (payload), backend/professionals.js
-  // (pending until approved, publicItem without the phone, the registration number never public, no end date).
+  // (pending until approved, publicItem without the phone, the registration number never public, no end date; dueAt:
+  // KEEP_AFTER_DAYS for a rejected one), app/professionals/mine.tsx and src/professionals/mine.ts (the key).
   add(pros, {
     id: 'professionals', title: 'Punjabi and Sikh Professionals',
     paras: [
       'If you list yourself, your name, profession, city, years of experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it is approved, anyone using the app can see it, and can ask for its phone number, as you agree on the form. The registration number is only for us to check and is never shown.',
-      'An entry stays until we hide or delete it.',
-      ...pick(online('feedback') && 'To change or remove your entry, ask us with Send feedback in the app.'),
+      'An entry stays until you, or we, delete it. One that is not approved is deleted 30 days later.',
+      ...pick('You can change or remove your entry at any time in My entry, on the device that sent it. A changed entry is checked again, and is hidden until then.', online('feedback') && 'From another device, ask us with Send feedback in the app.'),
     ],
   });
 
