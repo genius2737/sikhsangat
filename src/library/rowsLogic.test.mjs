@@ -98,8 +98,9 @@ test('ahead-of-time fetch: the current ang and the next ones, SGGS only, once ea
   assert.equal(R.angUrl(12), 'https://api.banidb.com/v2/angs/12/G');
 });
 
-test('the credit names BaniDB and the meaning keys used by the rows that are on', () => {
-  assert.equal(R.rowsCredit(new Set(['en.bdb', 'hi.ss', 'pa.ss']), R.DEFAULT_ROW_PREFS), 'Text and meanings: BaniDB (en.bdb)');
+test('the credit names BaniDB and whose meanings are shown, for the rows that are on', () => {
+  assert.equal(R.rowsCredit(new Set(['en.bdb', 'hi.ss', 'pa.ss']), R.DEFAULT_ROW_PREFS), 'Text and meanings: BaniDB');
+  assert.equal(R.rowsCredit(new Set(['en.ssk', 'pa.ss']), R.DEFAULT_ROW_PREFS), 'Text and meanings: BaniDB (Dr. Sant Singh Khalsa)');
   assert.equal(R.rowsCredit([], { devanagari: true, roman: false, en: false, hi: false }), 'Text and meanings: BaniDB');
 });
 
@@ -209,7 +210,7 @@ test('extra text is asked for when any row or meaning is on; the credit counts t
   assert.equal(R.rowsWanted(R.DEFAULT_ROW_PREFS), true);
   assert.equal(R.rowsWanted(none, R.DEFAULT_MEANING_PREFS), true);
   assert.equal(R.rowsWanted(R.DEFAULT_ROW_PREFS, off), false, 'the meaning switches replace the old English one');
-  assert.equal(R.rowsCredit(new Set(['pa.ss', 'hi.ss', 'en.bdb']), none, { pa: true, hi: false, en: true }), 'Text and meanings: BaniDB (pa.ss, en.bdb)');
+  assert.equal(R.rowsCredit(new Set(['pa.ss', 'hi.ss', 'en.bdb']), none, { pa: true, hi: false, en: true }), 'Text and meanings: BaniDB (Prof. Sahib Singh)');
 });
 
 test('wiring: feat_meanings_punjabi is off by default, listed, remembered on the device, and used by every view', () => {

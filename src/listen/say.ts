@@ -38,7 +38,7 @@ export function trLinks(line: string, tr: Tr): string {
 export const trCount = (tr: Tr, n: number, unit: 'track' | 'album' | 'artist') => tr(n === 1 ? `{n} ${unit}` : `{n} ${unit}s`, { n: n.toLocaleString() });
 
 // The credit line under the karaoke lines (aidsCredit in src/library/kirtanText.ts, rowsCredit in rowsLogic.ts). The
-// translators' names and BaniDB's keys stay as they are.
+// translators' names stay as they are.
 export function trKaraokeCredit(tr: Tr, line: string): string {
   const rows = /^Text and meanings: BaniDB(?: \((.+)\))?$/.exec(line);
   if (rows) return rows[1] ? tr('Text and meanings: BaniDB ({keys})', { keys: rows[1] }) : tr('Text and meanings: BaniDB');

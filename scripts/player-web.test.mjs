@@ -322,7 +322,7 @@ async function main() {
       assert(!(await page.getByText('परख अर्थ').count()), 'Hindi meaning shown without being chosen');
       assert((await nowTitle()) === 'Track One', `track changed to ${await nowTitle()}`);
       assert(await page.getByText('Playing', { exact: true }).count() || await page.getByText('Buffering…').count(), 'playback stopped');
-      assert(/Meanings: .*Prof\. Sahib Singh/.test(await page.locator('body').innerText()), 'no credit for the meanings');
+      assert(/Text and meanings: BaniDB \(.*Prof\. Sahib Singh/.test(await page.locator('body').innerText()), 'no credit for the meanings');
       // None turns every meaning off; the Gurmukhi line stays.
       await page.getByRole('button', { name: 'Meaning under each line: None' }).click();
       await page.waitForTimeout(400);

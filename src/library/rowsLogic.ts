@@ -7,7 +7,7 @@
 // it. The line being sung is lit in every row. Kirtan timing is per line, so the whole line is lit;
 // where the timing is word by word (paath), Roman and Devanagari light word by word, but only when their word count
 // equals the Gurmukhi line's, otherwise the whole line is lit.
-import { norm, type LineAids } from './kirtanText.ts';
+import { TRANSLATORS, norm, type LineAids } from './kirtanText.ts';
 import { isSggsPlace } from './wordsync.ts';
 import type { TextKey } from '../paath/logic.ts';
 
@@ -165,7 +165,9 @@ export function rowsCredit(used: Iterable<string>, prefs: RowPrefs, meanings?: M
   const at = (k: string) => on.indexOf(k.split('.')[0]);
   const keys = [...new Set([...used].filter((k) => at(k) >= 0))];
   if (meanings) keys.sort((a, b) => at(a) - at(b));
-  return keys.length ? `Text and meanings: BaniDB (${keys.join(', ')})` : 'Text and meanings: BaniDB';
+  // Whose meaning it is, by name (never BaniDB's short key); BaniDB itself is named already.
+  const names = [...new Set(keys.map((k) => TRANSLATORS[k]).filter((n) => n && n !== 'BaniDB'))];
+  return names.length ? `Text and meanings: BaniDB (${names.join(', ')})` : 'Text and meanings: BaniDB';
 }
 
 // ---- One switch for every audio screen ----
