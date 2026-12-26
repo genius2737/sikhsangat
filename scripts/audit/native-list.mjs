@@ -19,6 +19,8 @@ import { S as POTHI_EN } from '../../src/pothi/strings.ts';
 import { POTHI_HI, POTHI_PA } from '../../src/pothi/translations.ts';
 import { DRAFT_NOTE, POLICY_TEXT } from '../../src/privacy/translations.ts';
 import { LANG_HINT_IN } from '../../src/keyboard/logic.ts';
+import { WORDS as REMIND } from '../../src/calendar/remindStrings.ts';
+import ALERT_WORDS from '../../backend/alertwords.js';
 
 // The drafts of the daily screens (Round 4 block of src/chrome/strings.ts, each under a comment "<screen>: new drafts (24 Dec 2026)").
 function dailyDrafts() {
@@ -73,6 +75,8 @@ const WORD_TABLES = [
   ...wordTable('src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number)', NITNEM_EN, FAV.NITNEM_PA, FAV.NITNEM_HI),
   ...wordTable('src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number)', POTHI_EN, POTHI_PA, POTHI_HI),
   { where: 'src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads)', en: LANG_HINT_IN.en.join(''), pa: LANG_HINT_IN.pa.join(''), hi: LANG_HINT_IN.hi.join('') },
+  ...['webPushAsk', 'webPushBlocked', 'webPushLater', 'webDaily'].map((k) => ({ where: 'src/calendar/remindStrings.ts (what the website says about reminders while it is closed)', en: REMIND.en[k], pa: REMIND.pa[k], hi: REMIND.hi[k] })),
+  ...Object.values(ALERT_WORDS.WORDS).map((w) => ({ where: 'backend/alertwords.js (the notification itself; {name} is a paper, {n} and {m} are numbers)', ...w })),
 ];
 
 const md =(s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();

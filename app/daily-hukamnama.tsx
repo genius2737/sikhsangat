@@ -37,6 +37,7 @@ import { chromeText } from '@/words/words';
 import { useShownLang } from '@/words/useShownLang';
 import { pageLocale } from '@/chrome/dates';
 import { setHukamReminder } from '@/notifications';
+import { HukamAlert } from '@/alerts/HukamAlert';
 import { isDeadHere } from '@/links/useWebDead';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
@@ -278,6 +279,8 @@ export default function DailyHukamnama() {
         />
       ) : null}
 
+      {problem === 'notyet' && !day && !missing ? <HukamAlert /> : null}
+
       {/* An earlier day the server has no record of: said as such, with the way back to today's. */}
       {missing ? <StateNote kind="error" body={tr('gapDay', lang, { from: dayLabel(want, locale, { year: true }) })} action={tr('backToToday', lang)} onAction={() => router.setParams({ date: '' })} /> : null}
 
@@ -315,6 +318,8 @@ export default function DailyHukamnama() {
             <Text style={[typo('small', tr('credit', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('credit', lang)} · <Text style={{ textDecorationLine: 'underline' }}>{tr('openSgpc', lang)}</Text></Text>
           </Pressable>
           )}
+
+          {want === 'today' ? <View style={{ marginBottom: 8 }}><HukamAlert /></View> : null}
 
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }} accessibilityRole="radiogroup">
             {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={lang === l} icon={lang === l ? 'checkmark' : undefined} onPress={() => setLang(l)} />)}

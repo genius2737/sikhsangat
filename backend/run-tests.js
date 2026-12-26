@@ -74,6 +74,8 @@ const COMMANDS = [
   "node ask.test.js",
   "node audioclean.test.js",
   "node news.test.js",
+  "node alerts.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/alerts/alerts.test.mjs",
   "node newsown.test.js",
   "node sikhnews.test.js",
   "node dailyhukamnama.test.js",

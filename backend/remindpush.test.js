@@ -105,10 +105,10 @@ const sub = (host = 'fcm.googleapis.com', id = 'abc') => ({ endpoint: `https://$
     assert.match(srv, /feat_reminders_fix !== 'on'\) return send\(res, 404/);
     assert.match(srv, /remindPush\.start\(\(\) => loadConfig\(\)\.feat_reminders_fix === 'on'\)/);
     const sw = rd('public/news-sw.js');
-    assert.match(sw, /sangat-saathi-reminder/); assert.match(sw, /data\.path/);
+    assert.match(sw, /sangat-saathi-reminder/); assert.match(sw, /data\.path/); assert.match(sw, /'sangat-saathi-reminder': '\/calendar'/);
     const st = rd('src/calendar/remindStore.ts');
     assert.match(st, /\/api\/reminders\/push/);
-    assert.match(st, /pushManager\.subscribe/);
+    assert.match(st, /await webSubscription\(/); assert.match(rd('src/alerts/webpush.ts'), /pushManager\.subscribe/, 'the one push address of the website');
     assert.match(st, /const pushTag = \(r: Reminder, f: Fire\) => `\$\{r\.id\}:\$\{f\.at\.getTime\(\)\}`/);
     assert.match(st, /const key = `\$\{r\.id\}:\$\{f\.at\.getTime\(\)\}`/, 'the page uses the same tag');
   });

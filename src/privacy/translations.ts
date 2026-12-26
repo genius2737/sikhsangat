@@ -214,13 +214,16 @@ export const POLICY_TEXT: Words = {
     hi: 'आपका सवाल हमारे सर्वर को जाता है, जो स्रोत खोजता है, BaniDB में भी, और जवाब लिखने के लिए सवाल को उन स्रोतों सहित Anthropic के Claude को भेजता है, जो एक AI सेवा है। हम सवाल नहीं रखते। अगर आप किसी जवाब को गलत बताते हैं, तो वह सवाल, वह जवाब और उसके स्रोतों के नाम हमारे सुझावों के इनबॉक्स में रखे जाते हैं, ताकि उसे ठीक किया जा सके।',
   },
 
-  // News alerts
-  'News alerts': { pa: 'ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ', hi: 'समाचार की सूचनाएँ' },
-  'If you turn alerts on, an anonymous address for your device or browser is kept on our server, so that it can send them. It is deleted when you turn alerts off.': {
-    pa: 'ਜੇ ਤੁਸੀਂ ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦਾ ਇੱਕ ਗੁਮਨਾਮ ਪਤਾ ਸਾਡੇ ਸਰਵਰ ਉੱਤੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਜੋ ਉਹ ਸੂਚਨਾਵਾਂ ਭੇਜ ਸਕੇ। ਜਦੋਂ ਤੁਸੀਂ ਸੂਚਨਾਵਾਂ ਬੰਦ ਕਰਦੇ ਹੋ, ਇਹ ਮਿਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।',
-    hi: 'अगर आप सूचनाएँ चालू करते हैं, तो आपके डिवाइस या ब्राउज़र का एक गुमनाम पता हमारे सर्वर पर रखा जाता है, ताकि वह सूचनाएँ भेज सके। जब आप सूचनाएँ बंद करते हैं, यह मिटा दिया जाता है।',
+  // News and Hukamnama alerts
+  'News and Hukamnama alerts': { pa: 'ਖ਼ਬਰਾਂ ਅਤੇ ਹੁਕਮਨਾਮੇ ਦੀਆਂ ਸੂਚਨਾਵਾਂ', hi: 'समाचार और हुकमनामा की सूचनाएँ' },
+  'If you ask to be told of new stories or of the day’s Hukamnama, our server keeps an anonymous address for your device or browser, what you chose (the papers, and what you hide on the News page), your time zone, your language, and up to where you have been told, so that nothing comes twice. All of it is deleted when you turn the alerts off.': {
+    pa: 'ਜੇ ਤੁਸੀਂ ਨਵੀਆਂ ਖ਼ਬਰਾਂ ਜਾਂ ਦਿਨ ਦੇ ਹੁਕਮਨਾਮੇ ਦੀ ਸੂਚਨਾ ਮੰਗਦੇ ਹੋ, ਤਾਂ ਸਾਡਾ ਸਰਵਰ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦਾ ਇੱਕ ਬਿਨਾਂ ਨਾਮ ਦਾ ਪਤਾ, ਤੁਹਾਡੀ ਚੋਣ (ਅਖ਼ਬਾਰ, ਅਤੇ ਜੋ ਤੁਸੀਂ ਖ਼ਬਰਾਂ ਦੇ ਪੰਨੇ ਤੇ ਲੁਕਾਉਂਦੇ ਹੋ), ਤੁਹਾਡਾ ਸਮਾਂ ਖੇਤਰ, ਤੁਹਾਡੀ ਭਾਸ਼ਾ, ਅਤੇ ਤੁਹਾਨੂੰ ਕਿੱਥੋਂ ਤੱਕ ਦੱਸਿਆ ਜਾ ਚੁੱਕਾ ਹੈ ਰੱਖਦਾ ਹੈ, ਤਾਂ ਜੋ ਕੁਝ ਵੀ ਦੋ ਵਾਰ ਨਾ ਆਵੇ। ਸੂਚਨਾਵਾਂ ਬੰਦ ਕਰਨ ਤੇ ਇਹ ਸਭ ਮਿਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।',
+    hi: 'अगर आप नई ख़बरों या दिन के हुकमनामे की सूचना माँगते हैं, तो हमारा सर्वर आपके डिवाइस या ब्राउज़र का एक बिना नाम का पता, आपका चुनाव (अख़बार, और जो आप समाचार पेज पर छिपाते हैं), आपका समय क्षेत्र, आपकी भाषा, और आपको कहाँ तक बताया जा चुका है रखता है, ताकि कुछ भी दो बार न आए। सूचनाएँ बंद करने पर यह सब मिटा दिया जाता है।',
   },
-
+  'On their way they pass through the notification service of your browser (Google, Mozilla, Microsoft or Apple), which cannot read them, or in the phone app through Expo and then Google or Apple.': {
+    pa: 'ਰਸਤੇ ਵਿੱਚ ਇਹ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੂਚਨਾ ਸੇਵਾ (Google, Mozilla, Microsoft ਜਾਂ Apple) ਵਿੱਚੋਂ ਲੰਘਦੀਆਂ ਹਨ, ਜੋ ਇਨ੍ਹਾਂ ਨੂੰ ਪੜ੍ਹ ਨਹੀਂ ਸਕਦੀ, ਜਾਂ ਫ਼ੋਨ ਐਪ ਵਿੱਚ Expo ਅਤੇ ਫਿਰ Google ਜਾਂ Apple ਵਿੱਚੋਂ।',
+    hi: 'रास्ते में ये आपके ब्राउज़र की सूचना सेवा (Google, Mozilla, Microsoft या Apple) से गुज़रती हैं, जो इन्हें पढ़ नहीं सकती, या फ़ोन ऐप में Expo और फिर Google या Apple से।',
+  },
   // Send to TV
   'Send to TV': { pa: 'ਟੀਵੀ ਤੇ ਭੇਜੋ', hi: 'टीवी पर भेजें' },
   'If you send an affirmation list to your TV, a copy of its name and lines is kept on our server under the code your TV shows. Nothing links it to you. It is deleted 30 days after its last change.': {
@@ -249,9 +252,9 @@ export const POLICY_TEXT: Words = {
     pa: 'ਥਾਂ (ਲੋਕੇਸ਼ਨ): ਸਿਰਫ਼ ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਲਈ, ਜਦੋਂ ਤੁਸੀਂ ਕਹੋ।',
     hi: 'लोकेशन: केवल आपके पास के गुरुद्वारे खोजने के लिए, जब आप कहें।',
   },
-  'Notifications and alarms: for the reminders you set.': {
-    pa: 'ਸੂਚਨਾਵਾਂ ਅਤੇ ਅਲਾਰਮ: ਤੁਹਾਡੀਆਂ ਲਗਾਈਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ।',
-    hi: 'सूचनाएँ और अलार्म: आपके लगाए रिमाइंडर के लिए।',
+  'Notifications and alarms: for the reminders and alerts you set.': {
+    pa: 'ਸੂਚਨਾਵਾਂ ਅਤੇ ਅਲਾਰਮ: ਤੁਹਾਡੀਆਂ ਲਗਾਈਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਤੁਹਾਡੀਆਂ ਮੰਗੀਆਂ ਸੂਚਨਾਵਾਂ ਲਈ।',
+    hi: 'सूचनाएँ और अलार्म: आपके लगाए रिमाइंडर और आपकी माँगी सूचनाओं के लिए।',
   },
   'Microphone: only when you choose something that listens or records, such as Sing Kirtan or Learn. What it hears stays on your device, unless you send a recording with a recorder code.': {
     pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ: ਸਿਰਫ਼ ਉਦੋਂ ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਅਜਿਹੀ ਚੀਜ਼ ਚੁਣਦੇ ਹੋ ਜੋ ਸੁਣਦੀ ਜਾਂ ਰਿਕਾਰਡ ਕਰਦੀ ਹੈ, ਜਿਵੇਂ "ਕੀਰਤਨ ਗਾਓ" ਜਾਂ "ਸਿੱਖੋ"। ਜੋ ਇਹ ਸੁਣਦਾ ਹੈ, ਉਹ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਰਿਕਾਰਡਰ ਕੋਡ ਨਾਲ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਭੇਜਦੇ।',

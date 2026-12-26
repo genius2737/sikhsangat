@@ -12,6 +12,10 @@ The screen shows the day's Hukamnama of Sachkhand Sri Harmandir Sahib with:
 - karaoke, where it exists;
 - the archive of earlier days.
 
+**The Hukamnama alert** (`feat_hukamnama_alert`, on since 26 Dec 2026; `backend/alerts.js`): a person can ask to be told once a
+day, when the day's text is on the server. While somebody has asked, the text is fetched from BaniDB at the same times with
+`feat_daily_hukamnama` off too; the SGPC page is then not asked. See docs/NEWS.md, Alerts.
+
 ## Where everything comes from
 
 | What | From | How |

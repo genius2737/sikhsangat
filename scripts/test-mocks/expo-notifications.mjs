@@ -13,6 +13,7 @@ export const setNotificationHandler = (h) => { n.handler = h; };
 export const setNotificationChannelAsync = async (id, c) => { if (n.throwOn === 'channel') throw new Error('x'); n.channels.push([id, c]); };
 export const getPermissionsAsync = async () => n.perm;
 export const requestPermissionsAsync = async () => { n.requests++; return n.requestResult; };
+export const getExpoPushTokenAsync = async ({ projectId }) => ({ data: `ExponentPushToken[${projectId}]` });
 export const scheduleNotificationAsync = async (r) => { n.scheduled.push(r); return r.identifier; };
 export const cancelScheduledNotificationAsync = async (id) => { n.cancelled.push(id); if (n.throwOn === 'cancel') throw new Error('x'); };
 export const getLastNotificationResponse = () => n.last;

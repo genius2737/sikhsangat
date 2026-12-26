@@ -17,6 +17,7 @@ const apiUrl = () => apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 
 import { type CalEvent, reminderId } from './logic.ts';
 import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, draftForEvent, firesBetween, newId, nextFires, refresh, scheduleKey, title as titleOf } from './remind.ts';
 import { reminderWords } from './remindStrings.ts';
+import { webSubscription } from '../alerts/webpush.ts';
 
 const KEY = 'sangat-saathi:reminders-fix:v1';
 const CHECK_KEY = 'sangat-saathi:reminders-fix:checked:v1';
@@ -28,10 +29,13 @@ const isWeb = () => Platform.OS === 'web';
 export type Alert = { key: string; title: string; body: string; missed: boolean };
 // Web only: whether the server sends this browser its reminders while the page is closed.
 export type WebPush = 'on' | 'off' | 'unsupported' | 'denied' | 'failed' | 'unknown';
+export type WebOffer = 'yes' | 'no' | 'failed' | 'unknown';
 
 let list: Reminder[] = [];
 let alerts: Alert[] = [];
 let webPush: WebPush = 'unknown';
+// Web only: whether our server sends reminders at all, asked for the note on the Calendar before notifications are allowed.
+let webOffer: WebOffer = 'unknown';
 let ready = false;
 let loading: Promise<void> | null = null;
 const subs = new Set<() => void>();
@@ -238,12 +242,16 @@ export function pushFires(rs: Reminder[], now: Date, lang: Parameters<typeof rem
   return out.sort((a, b) => a.at - b.at).slice(0, PUSH_MAX);
 }
 
-const b64ToBytes = (s: string) => {
-  const pad = '='.repeat((4 - (s.length % 4)) % 4);
-  const bin = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-};
 const setWebPush = (v: WebPush) => { if (webPush !== v) { webPush = v; emit(); } };
+
+// The server's key, or null when it sends no reminders or did not answer (webOffer says which).
+async function askOffer(url: string): Promise<{ vapidKey: string } | null> {
+  const r = await fetch(`${url}/api/reminders/push`).catch(() => null);
+  const info = r && r.ok ? await r.json().catch(() => null) : null;
+  const next: WebOffer = info?.vapidKey ? 'yes' : !r || r.status >= 500 ? 'failed' : 'no';
+  if (next !== webOffer) { webOffer = next; emit(); }
+  return next === 'yes' ? info : null;
+}
 
 // Sends this browser's push subscription and its reminders' coming times to the server (nothing to send: the server
 // forgets this browser). Needs notifications allowed; it never asks for them itself.
@@ -261,15 +269,12 @@ export function syncWebPush(now = new Date(), extra?: PushFire): Promise<WebPush
     if (!API_URL || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof window === 'undefined' || !('PushManager' in window) || typeof Notification === 'undefined') return 'unsupported';
     if (Notification.permission !== 'granted') return 'denied';
     try {
-      const info = await fetch(`${API_URL}/api/reminders/push`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (!info || !info.vapidKey) return 'unsupported';
-      const reg = (await navigator.serviceWorker.getRegistration('/')) || (await navigator.serviceWorker.register('/app-sw.js', { updateViaCache: 'none' }));
-      await navigator.serviceWorker.ready;
+      const info = await askOffer(API_URL);
+      if (!info) return webOffer === 'failed' ? 'failed' : 'unsupported';
       if (pendingTest && pendingTest.at <= Date.now()) pendingTest = null;
       const fires = pendingTest ? [pendingTest, ...pushFires(list, now, lastLang)].slice(0, PUSH_MAX) : pushFires(list, now, lastLang);
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub && !fires.length) return 'off';
-      sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(info.vapidKey) });
+      const sub = await webSubscription(info.vapidKey, fires.length > 0); // the one push address of this website (src/alerts/webpush.ts)
+      if (!sub) return 'off';
       const json = sub.toJSON();
       const r = await fetch(`${API_URL}/api/reminders/push`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: { endpoint: json.endpoint, keys: json.keys }, fires }) });
       if (!r.ok) return 'failed';
@@ -282,6 +287,12 @@ export function syncWebPush(now = new Date(), extra?: PushFire): Promise<WebPush
   return next;
 }
 export const currentWebPush = () => webPush;
+/** For the note on the Calendar while notifications are not allowed yet: does the server send reminders? Asked once. */
+export function lookForWebPush() {
+  const url = apiUrl();
+  if (!isWeb() || webOffer !== 'unknown') return;
+  if (url) askOffer(url); else { webOffer = 'no'; emit(); }
+}
 
 let timer: ReturnType<typeof setInterval> | null = null;
 export function startWebClock() {
@@ -329,5 +340,5 @@ export function useReminderList() {
     return () => { subs.delete(f); };
   }, []);
   const save = useCallback((d: Draft, editId?: string) => saveDraft(d, editId), []);
-  return { list, alerts, ready, save, setOn, remove, dismissAlert, webPush };
+  return { list, alerts, ready, save, setOn, remove, dismissAlert, webPush, webOffer };
 }

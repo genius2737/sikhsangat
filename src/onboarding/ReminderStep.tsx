@@ -76,7 +76,7 @@ export function ReminderStep() {
             );
           })}
           <Text style={[typo('small', w.why), { color: th.sub }]}>{w.why}</Text>
-          {isWeb ? <Text style={[typo('small', w.webNote), { color: th.sub }]}>{w.webNote}</Text> : null}
+          {isWeb ? <Text style={[typo('small', w.webDaily), { color: th.sub }]}>{w.webDaily}</Text> : null}
           {stage === 'ask' ? <Button title={t('perm_continue')} onPress={allow} /> : null}
         </>
       ) : null}

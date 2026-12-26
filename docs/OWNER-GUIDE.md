@@ -153,7 +153,7 @@ for every screen it covers and for all 8 Nitnem banis.
 | Positive affirmations (affirmations) | `feat_affirmations` | Your decisions in docs/AUDIT-FOLLOWUP.md (background sounds, Silent mode) |
 | Voice Tutor | `feat_voice` | A native Hindi reader checks the scripts |
 | Ask Sangat Saathi | `feat_ask_ai` | An AI key (`ASK_AI_KEY`) on the server; hidden in the app without it |
-| News and News alerts | `feat_news`, `feat_news_alerts` | Your review; alerts also need the AI key and a push key |
+| News | `feat_news` | Your review. Its alerts (`feat_news_alerts`) are on already and start with News; nothing to set up |
 | Today's Hukamnama with SGPC audio | `feat_daily_hukamnama` | Your review, and asking SGPC for permission to link their audio (docs/DAILY-HUKAMNAMA.md) |
 | Accounts, Points, Feedback, Welcome tour, Search, Kirtan Pothi and others | see docs/FEATURE-SWITCHES.md | Your review |
 

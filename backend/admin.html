@@ -770,7 +770,8 @@ const FEATURE_INFO = {
   feat_ask_ai: 'Ask Sangat Saathi: a question about Sikhi in English, Punjabi or Hindi gets a short answer written only from sources this server finds first: Gurbani lines from BaniDB (every source, each named, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar and the BaniDB banis and sources. Every source is cited and opens its screen. With no source it says so and suggests asking a granthi or a Gurdwara. No political, sectarian, medical, legal or fortune answers; a clear note says it can be wrong. Needs ASK_AI_KEY on the server (the app never sees it), and stays hidden without it. A per-person daily limit and a daily cap for everyone keep the cost down; only counts are kept. A thumbs down goes to the Feedback inbox. See Ask Sangat Saathi in the menu for the limits, the counts and a Preview.',
   feat_news: "News: headlines from SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News, read every 30 minutes from each paper's own RSS feed. Title, a short snippet, the paper and the time only: no article text or images are copied, and a tap opens the paper's own page with credit. Topics and sources are chosen in the app and kept on the phone. Sources are switched on or off on the News and alerts page.",
   feat_sikh_news: "Sikh news only: with News on, keeps only stories that name something Sikh (Sikh, Sikhi, Gurdwara, SGPC, Akal Takht, Gurbani and more, in English, Punjabi and Hindi) or come from a Sikh source, minus your deny words. Five categories, no repeats. Off: News is unchanged.",
-  feat_news_alerts: "News alerts: a small model (ASK_AI_NEWS_MODEL, with ASK_AI_KEY) picks only official Akal Takht, SGPC or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies affecting Gurdwaras or Sikh safety, and major community events, from an official source or 2 papers; never opinion, politics, crime gossip or rumours. The alert is the paper's own headline and name. At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject, and Pause all, on the News and alerts page with its log. Needs a push key (EXPO_ACCESS_TOKEN, VAPID keys); only an anonymous push token is kept per phone.",
+  feat_news_alerts: "News alerts: a person chooses all papers, or the papers they want, and gets a notification when new stories come, on the website with the page closed and in the phone app. Stories that come together are one alert; at most as many a day as you set on the News page; none from 10 at night to 6 in the morning in the person's own time unless they turn that off. The calm view, hidden headlines and switched-off papers count here too. Needs News on.",
+  feat_hukamnama_alert: "Hukamnama alert: a person can ask to be told when today's Hukamnama has come. One notification a day, sent when the day's text is on this server. No Gurbani is in the notification.",
   feat_practice_score: 'Practice score: after a sing-along take in Library karaoke, the words you sang are compared with the shabad line by line (BaniDB text, never changed) and the words you missed are named. Words lead the score; timing refines it; pitch is a small optional part. It needs a speech recogniser for Punjabi, which is not part of the app yet: until one is plugged in the words show as not checked and no overall score is given. Nothing is uploaded. Switch on only after a recogniser has been tested on real takes.',
   feat_harm_reed_sound:'Richer reed sound in Learn Harmonium: needs Learn Harmonium on. Still synthesised by the app (scripts/make-harmonium-sounds.js), not recorded and not downloaded. Each key has three reeds (the main reed, a second one tuned a little sharp so they beat gently, and from about D3 up a quiet bass reed an octave below), the air of the bellows, a soft swell when a key is pressed and a trailing release when it is let go, with a short sound of the key opening and closing. Held notes and the drone loop without a click. Off: the first, simpler sound. About 2 MB more in the app. Listen on a real phone before switching on.',
   feat_harm_game:'Falling notes game in Learn Harmonium: needs Learn Harmonium on. Notes fall toward the keys and the learner taps the right key as each reaches them. The notes come from the alankar exercises and from the shabad lines that already have notes (Shabads in Learn Harmonium, still marked "to be checked by a teacher"). Six speeds from 0.25x to 1.5x, a score, accuracy, a result screen and a best score for each piece and speed. Everything is kept on the phone and it works without the internet.',
@@ -3477,13 +3478,56 @@ async function showAsk() {
   keep();
   $('#askGo').onclick = run;
 }
+// ---------- Alerts people asked for (backend/alerts.js): one card on the News page and one on the Daily Hukamnama page ----------
+// Only counts come here, never a subscriber. `what`: 'news' or 'hukamnama'; a: GET /admin/alerts; sources: the News page's list.
+function alertCard(what, a, sources = []) {
+  const x = a[what], count = (n, one, many) => `${n} ${n === 1 ? one : many}`, WHAT = { news: 'New stories', important: 'Important alert', hukamnama: 'Hukamnama', test: 'Test' };
+  const went = (r) => { const all = r.phones.sent + r.phones.failed + r.web.sent + r.web.failed, sent = r.phones.sent + r.web.sent, gone = r.phones.removed + r.web.removed;
+    return `<b>${sent} of ${all} sent</b><br><span class="hint">phones ${r.phones.sent}, browsers ${r.web.sent}${gone ? ` · ${gone} no longer there, taken off` : ''}</span>`; };
+  const log = a.log.filter((r) => (what === 'hukamnama' ? r.what === 'hukamnama' || (r.what === 'test' && /^Hukamnama/.test(r.text)) : r.what !== 'hukamnama' && !/^Hukamnama test/.test(r.text))).slice(0, 20);
+  const names = [...sources.map((s) => [s.id, s.name]), ['own', 'Sangat Saathi (your own news)']];
+  const quiet = `None from ${a.quiet.from}:00 to 0${a.quiet.to}:00 in the person's own time, unless they turned that off.`;
+  return `<div class="card section" id="alertCard"><h2>${what === 'news' ? 'Alerts for new stories' : 'Hukamnama alert'}</h2>
+      <p class="hint">${what === 'news' ? `Stories that come together are one alert, at most one every ${x.gapMinutes} minutes for one person. ${quiet} Nothing has to be set up on this server. The phone app also needs an Expo project number in its build; without one it says so and offers no switch.`
+        : `Sent once a day, when the day's text is on this server. ${quiet} No Gurbani is in it. Somebody who asks for this has their daily reminder at a fixed time switched off, so nobody gets two.`}</p>
+      ${what === 'hukamnama' ? `<div class="switch-row"><div><b id="alHkL">${esc(flagLabel('feat_hukamnama_alert'))}</b><span class="hint">On by default.${x.last ? ` Last Hukamnama told: ${esc(x.last.date)}.` : ''}</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="alHk" aria-labelledby="alHkL" ${x.on ? 'checked' : ''}><span></span></label></div>` : ''}
+      <p><b>${count(x.people, 'person has it on', 'people have it on')}</b>: ${count(x.phones, 'phone', 'phones')}, ${count(x.web, 'browser', 'browsers')}.</p>
+      ${what === 'news' ? `<div class="tablewrap"><table id="alPapers"><thead><tr><th scope="col">Chosen</th><th scope="col">People</th></tr></thead><tbody><tr><td><b>All papers</b></td><td>${x.all}</td></tr>${names.map(([id, name]) => `<tr><td>${esc(name)}</td><td>${x.papers[id] || 0}</td></tr>`).join('')}<tr><td>Important news only</td><td>${x.importantOnly}</td></tr></tbody></table></div>
+      <form id="alDayForm" data-typed><label for="alDay">At most how many alerts a day for one person (1 to ${x.perDayMax})</label><div class="accentrow"><input id="alDay" type="number" min="1" max="${x.perDayMax}" required value="${x.perDay}"><button type="submit">Save</button></div></form>` : ''}
+      <p style="margin-top:12px"><button type="button" id="alTest">Send a test to this browser</button> <span class="hint" id="alTestSaid" role="status"></span></p>
+      <h3>Last sends</h3>${log.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Kind</th><th scope="col">What</th><th scope="col">How it went</th></tr></thead><tbody>${log.map((r) => `<tr><td>${esc(new Date(r.at).toLocaleString())}</td><td>${esc(WHAT[r.what] || r.what)}</td><td>${esc(r.text)}</td><td>${went(r)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing sent yet.</p>'}</div>`;
+}
+// A real push to the browser this dashboard is open in: its own worker (/admin/alert-sw.js, the app's own file) and its own
+// push address, which the server uses once and does not keep.
+async function alertTest(what) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) throw new Error('This browser cannot get notifications from a website. On an iPhone or iPad, use a computer or an Android phone for the test.');
+  if (!window.isSecureContext) throw new Error('Notifications work only when the dashboard is opened at an https address, or on this computer as localhost.');
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications are blocked for this page. Allow them in the browser (the sign beside the address), then press again.');
+  const reg = await navigator.serviceWorker.register('/admin/alert-sw.js', { updateViaCache: 'none' });
+  for (let i = 0; i < 100 && !reg.active; i++) await new Promise((r) => setTimeout(r, 100));
+  const { vapidKey } = await api('GET', '/admin/alerts');
+  const key = Uint8Array.from(atob((vapidKey + '='.repeat((4 - (vapidKey.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+  const sub = (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })).toJSON();
+  return api('POST', '/admin/alerts/test', { subscription: { endpoint: sub.endpoint, keys: sub.keys }, what });
+}
+function wireAlerts(what, again) {
+  const save = async (change) => { try { await putSettings(await api('GET', '/admin/config'), change); await afterSave('Alert settings'); } catch (e) { toastErr(e); } again(); };
+  if ($('#alHk')) $('#alHk').onchange = (e) => save({ feat_hukamnama_alert: e.target.checked ? 'on' : 'off' });
+  if ($('#alDayForm')) $('#alDayForm').onsubmit = (e) => { e.preventDefault(); const v = $('#alDay').value; sentBoxes(e.target); save({ news_alerts_per_day: v }); };
+  $('#alTest').onclick = async () => {
+    const said = $('#alTestSaid'); $('#alTest').disabled = true; said.textContent = 'Sending…';
+    try { const r = await alertTest(what); said.textContent = r.sent ? 'Sent. The browser\'s push service took it, so it should show in a few seconds. If it does not, check that the computer itself allows notifications from this browser.' : `Not sent: the browser's push service answered ${r.status || 'nothing'}. Please try again in a while.`; } catch (e) { said.textContent = e.message || 'The test could not be sent.'; }
+    $('#alTest').disabled = false;
+  };
+}
 // ---------- Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama) ----------
 // Every saved day: the BaniDB text, the SGPC audio links (played here straight from SGPC, never through this server),
 // karaoke timings from the PC, and what went wrong. Refetch asks BaniDB again, and SGPC too for today's date only.
 async function showHukam() {
   if (!redraw('_hukam')) return;
   current = '_hukam'; mark('_hukam');
-  let d; try { d = await api('GET', '/admin/hukamnama'); } catch (e) { return pageError(e, showHukam); }
+  let d, al; try { [d, al] = await Promise.all([api('GET', '/admin/hukamnama'), api('GET', '/admin/alerts')]); } catch (e) { return pageError(e, showHukam); }
   const when = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const chip = (cls, text) => `<span class="fc-state ${cls}">${esc(text)}</span>`;
   const karaoke = (t) => !t ? chip('fc-off', 'Follow along') : t.error ? chip('fc-error', 'Timings refused') : t.served ? chip('fc-ok', 'Grade ' + t.grade) : chip('fc-empty', `Grade ${t.grade}, not shown`);
@@ -3501,6 +3545,7 @@ async function showHukam() {
   $('#main').innerHTML = `<div class="bar"><div><h1>Daily Hukamnama</h1><div class="sub">${d.featureOn ? '<b>On in the app</b>' : '<b>Off in the app</b> (nothing is fetched by the schedule while it is off; Refetch still works here)'} · runs at ${esc(d.slots.join(', '))} ${esc(d.timezone)} · next ${esc(d.nextRun.slot)} on ${esc(d.nextRun.date)} (${esc(when(d.nextRun.at))} here)</div></div></div>
     ${d.featureOn ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${esc(flagLabel('feat_daily_hukamnama'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     <div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> only the date, the Ang and the two audio links are read from <a href="${esc(d.sgpcPage)}" data-inapp>the SGPC page</a>; the text is from BaniDB. The app plays SGPC's own link and names SGPC (${esc(d.credit.audio)}). Audio is never downloaded, stored or proxied by this server. Permission from SGPC to link their audio is the owner's job.</div></div>
+    ${alertCard('hukamnama', al)}
     <div class="card section"><h2>Refetch a day</h2>
       <p class="hint">Asks BaniDB for that day's text again. SGPC is asked too only for today (${esc(d.today)}, IST), because its page shows only the current Hukamnama, and at most once a minute. Good values already saved are kept if an attempt fails.</p>
       <label for="hkDate">Date</label><div class="accentrow"><input id="hkDate" type="date" value="${esc(d.today)}" max="${esc(d.today)}"><button type="button" class="primary" id="hkGo">Refetch</button></div></div>
@@ -3520,6 +3565,7 @@ async function showHukam() {
       showHukam();
     } catch (e) { toastErr(e); if (btn) btn.disabled = false; }
   };
+  wireAlerts('hukamnama', showHukam);
   $('#hkGo').onclick = () => refetch($('#hkDate').value, $('#hkGo'));
   $$('[data-refetch]').forEach((b) => { b.onclick = () => refetch(b.dataset.refetch, b); });
 }
@@ -3535,7 +3581,6 @@ async function showNews() {
   const link = (url, text) => `<a href="${esc(url)}" data-inapp>${esc(text)}</a>`;
   const STATUS = { waiting: 'Waiting for a second paper', pending: 'Will send (Reject to stop it)', approved: 'Approved, will send', sending: 'Sending', sent: 'Sent', rejected: 'Rejected', held: 'Held (not sent)', expired: 'Expired' };
   const live = v.on ? (v.alertsOn ? 'News on in the app · alerts on' : 'News on in the app · alerts off') : 'News hidden in the app (switch off)';
-  const missing = [!v.keySet && '<b>ASK_AI_KEY</b> (the model that picks alerts)', !v.delivery.expo && '<b>EXPO_ACCESS_TOKEN</b> (phones)', !v.delivery.web && '<b>VAPID_PUBLIC_KEY</b>, <b>VAPID_PRIVATE_KEY</b> and <b>VAPID_SUBJECT</b> (web; make them with <code>node backend/newspush.js keys</code>)'].filter(Boolean);
   const alertRow = (a) => {
     const can = { approve: ['waiting', 'pending', 'held'].includes(a.status), reject: ['waiting', 'pending', 'approved', 'held'].includes(a.status), send: ['waiting', 'pending', 'approved', 'held'].includes(a.status) };
     return `<tr><td>${esc(when(a.createdAt))}</td><td><b>${esc(STATUS[a.status] || a.status)}</b>${a.status === 'sent' ? `<br><span class="hint">${esc(when(a.sentAt))}</span>` : a.sendAt && ['pending', 'approved'].includes(a.status) ? `<br><span class="hint">at ${esc(when(a.sendAt))}</span>` : ''}</td>
@@ -3543,16 +3588,17 @@ async function showNews() {
       <td class="hint">${esc(a.reason)}</td>
       <td style="white-space:nowrap">${can.approve ? `<button type="button" class="sm" data-act="approve" data-id="${esc(a.id)}">Approve</button> ` : ''}${can.reject ? `<button type="button" class="sm danger" data-act="reject" data-id="${esc(a.id)}">Reject</button> ` : ''}${can.send ? `<button type="button" class="sm primary" data-act="send" data-id="${esc(a.id)}">Send now</button>` : ''}</td></tr>`;
   };
-  $('#main').innerHTML = `<div class="bar"><div><h1>News and alerts</h1><div class="sub"><b>${esc(live)}</b> · model ${esc(v.model)} · ${v.limits.sentToday} of ${v.limits.perDay} alerts sent today · quiet ${esc(v.limits.quiet)}${v.limits.quietNow ? ' (now)' : ''} · feeds read every ${v.limits.pollMinutes} minutes</div></div>
+  $('#main').innerHTML = `<div class="bar"><div><h1>News and alerts</h1><div class="sub"><b>${esc(live)}</b> · ${v.people.news.people} ${v.people.news.people === 1 ? 'person has' : 'people have'} alerts on · feeds read every ${v.limits.pollMinutes} minutes</div></div>
       <div>${historyBtn('news', 'News and alerts')} <button type="button" id="nwRefresh">Refresh</button> <button type="button" class="primary" id="nwFetch" ${v.on ? '' : 'disabled'}>Read the feeds now</button></div></div>
-    ${missing.length ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Alerts need keys in the server's environment (never in the app or in a file in the repo): ${missing.join('; ')}. Without them nothing is sent. Headlines work without any key.</div></div>` : ''}
     <div class="card section"><h2>Switches</h2>
       <div class="switch-row"><div><b id="nwOnL">${esc(flagLabel('feat_news'))}</b><span class="hint">Off by default.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwOn" aria-labelledby="nwOnL" ${cfg.feat_news === 'on' ? 'checked' : ''}><span></span></label></div>
-      <div class="switch-row"><div><b id="nwAlL">${esc(flagLabel('feat_news_alerts'))}</b><span class="hint">Off by default. Needs News on too.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwAl" aria-labelledby="nwAlL" ${cfg.feat_news_alerts === 'on' ? 'checked' : ''}><span></span></label></div>
+      <div class="switch-row"><div><b id="nwAlL">${esc(flagLabel('feat_news_alerts'))}</b><span class="hint">On by default. Needs News on too.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwAl" aria-labelledby="nwAlL" ${cfg.feat_news_alerts === 'on' ? 'checked' : ''}><span></span></label></div>
       <div class="switch-row"><div><b id="nwSkL">${esc(flagLabel('feat_sikh_news'))}</b><span class="hint">Off by default. Needs News on too.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwSk" aria-labelledby="nwSkL" ${cfg.feat_sikh_news === 'on' ? 'checked' : ''}><span></span></label></div>
-      <div class="switch-row"><div><b id="nwPauseL">Pause all alerts</b><span class="hint">Nothing is sent while this is on; waiting alerts stay in the log until they expire (12 hours).</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwPause" aria-labelledby="nwPauseL" ${v.paused ? 'checked' : ''}><span></span></label></div>
-      <p class="hint">Phones with alerts on: ${v.tokens.expo} · web browsers: ${v.tokens.web}. Only an anonymous push token is kept for each, deleted when alerts are turned off. Model calls today: ${v.today.modelCalls}${v.today.failed ? ` (${v.today.failed} failed: nothing was sent for those)` : ''}.</p></div>
-    <div class="card section"><h2>Alert log</h2><p class="hint">The model picks; it needs an official source or 2 papers. A new alert waits ${v.limits.cancelMinutes} minutes (and the quiet hours) so you can Reject it. Approve sends one the guardrails held, or one with a single paper. Send now skips the waiting minutes, but never Pause all, the quiet hours, the daily limit or a duplicate. The alert is only the paper's name and headline.</p>
+      <div class="switch-row"><div><b id="nwPauseL">Pause all alerts</b><span class="hint">No news alert is sent while this is on. New stories wait up to a day, important alerts 12 hours.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwPause" aria-labelledby="nwPauseL" ${v.paused ? 'checked' : ''}><span></span></label></div>
+    </div>
+    ${alertCard('news', v.people, v.sources)}
+    <div class="card section"><h2>Important alerts</h2><p class="hint">For people who chose "Important news only": ${v.people.news.importantOnly} now. A small model (${esc(v.model)}) picks them, and only while somebody has chosen them. ${v.keySet ? `Model calls today: ${v.today.modelCalls}${v.today.failed ? ` (${v.today.failed} failed: nothing was sent for those)` : ''}. Sent today: ${v.limits.sentToday} of ${v.limits.perDay}. Quiet ${esc(v.limits.quiet)}${v.limits.quietNow ? ' (now)' : ''}.` : '<b>Not offered in the app:</b> it needs <b>ASK_AI_KEY</b> in the server\'s environment. The other alerts need no key.'}</p>
+      <p class="hint">The model picks; it needs an official source or 2 papers. A new alert waits ${v.limits.cancelMinutes} minutes (and the quiet hours) so you can Reject it. Approve sends one the guardrails held, or one with a single paper. Send now skips the waiting minutes, but never Pause all, the quiet hours, the daily limit or a duplicate. The alert is only the paper's name and headline.</p>
       ${v.alerts.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Found</th><th scope="col">Status</th><th scope="col">Kind</th><th scope="col">Headline</th><th scope="col">Why (model)</th><th scope="col">Actions</th></tr></thead><tbody>${v.alerts.map(alertRow).join('')}</tbody></table></div>` : '<p class="hint">No alerts yet.</p>'}</div>
     <div class="card section"><h2>Sikh filter</h2><p class="hint">With Sikh news only on, a headline shows if its title or snippet has a Sikh word, or it matches an allow word, or it comes from a Sikh source; a deny word always hides it. Punjab or a Punjab city alone never lets a story in. One word or phrase per line, up to ${v.sikh.maxTerms} each, 2 to 40 characters.</p>
       <form id="nwSkForm" data-typed class="grid" style="gap:8px">
@@ -3606,6 +3652,7 @@ async function showNews() {
   $('#nwOn').onchange = (e) => setFlag('feat_news', e.target.checked);
   $('#nwAl').onchange = (e) => setFlag('feat_news_alerts', e.target.checked);
   $('#nwSk').onchange = (e) => setFlag('feat_sikh_news', e.target.checked);
+  wireAlerts('news', showNews);
   $('#nwSkForm').onsubmit = async (e) => {
     e.preventDefault();
     const words = (id) => $(id).value.split('\n').map((x) => x.trim()).filter(Boolean);

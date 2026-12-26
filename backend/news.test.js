@@ -191,7 +191,8 @@ async function routesTest() {
   await r.findAlerts();
   ok(calls.model.length === 0 && r._alerts().length === 0, 'with no ASK_AI_KEY no model is asked and nothing is chosen');
   res = await call(r, 'POST', ['news', 'push'], { kind: 'expo', token: 'ExponentPushToken[abcdefghij1234]' });
-  ok(res.code === 404, 'with no push key the app cannot sign up for alerts');
+  ok(res.code === 201 && r.adminView().tokens.expo === 1, 'with no push key set the app can sign up all the same: the server makes its own (26 Dec 2026)');
+  await call(r, 'DELETE', ['news', 'push'], { token: 'ExponentPushToken[abcdefghij1234]' });
 
   // 4. With the key and both push keys.
   T = Date.UTC(2026, 10, 25, 7, 0); // the fixtures' day again, 12:30 IST
@@ -300,7 +301,7 @@ async function routesTest() {
   const all = fs.readdirSync(dir).map((n) => fs.readFileSync(path.join(dir, n), 'utf8')).join('\n');
   ok(!JSON.stringify(v).includes(FAKE_KEY) && !all.includes(FAKE_KEY) && !all.includes(VAPID.privateKey) && !all.includes('expo-test-token'), 'no key is in the dashboard answer or in any file');
   ok(!all.includes('Full article text'), 'no article text is stored');
-  ok(v.keySet && v.delivery.expo && v.delivery.web && v.model === 'claude-haiku-5-5', 'the dashboard sees whether keys are set, never the keys');
+  ok(v.keySet && v.model === 'claude-haiku-5-5', 'the dashboard sees whether keys are set, never the keys');
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
@@ -322,12 +323,12 @@ async function serverTest() {
   try {
     for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const content = await (await fetch(base + '/api/content')).json();
-    ok(content.config.feat_news === 'off' && content.config.feat_news_alerts === 'off', 'both switches are off by default');
+    ok(content.config.feat_news === 'off' && content.config.feat_news_alerts === 'on' && content.config.feat_hukamnama_alert === 'on', 'News is off by default; the alerts are on (26 Dec 2026), and wait for News');
     ok((await fetch(base + '/api/news')).status === 404, 'GET /api/news: 404 on a fresh server');
     const tok = (await (await fetch(base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'testpw' }) })).json()).token;
     const A = { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
     const schema = await (await fetch(base + '/api/admin/schema', { headers: A })).json();
-    ok(['feat_news', 'feat_news_alerts'].every((k) => schema.configFields.some((f) => f.key === k && f.options.join() === 'on,off') && !schema.mvpOn.includes(k)), 'both switches are in App settings and are not MVP switches');
+    ok(['feat_news', 'feat_news_alerts'].every((k) => schema.configFields.some((f) => f.key === k && f.options.join() === 'on,off') && schema.mvpOn.includes(k) === (k === 'feat_news_alerts')), 'both switches are in App settings; only the alerts are on by default');
     ok((await fetch(base + '/api/admin/news')).status === 401, 'the News page needs the dashboard sign-in');
     const cfg = await (await fetch(base + '/api/admin/config', { headers: A })).json();
     await fetch(base + '/api/admin/config', { method: 'PUT', headers: A, body: JSON.stringify({ ...cfg, feat_news: 'on' }) });
@@ -336,8 +337,8 @@ async function serverTest() {
     ok(r.status === 200 && v.sources.every((s) => s.items > 0 && !s.lastError) && v.headlines.length === 13 && !v.keySet, 'POST /api/admin/news/fetch: every fixture feed read, no key set');
     r = await fetch(base + '/api/news');
     const j = await r.json();
-    ok(r.status === 200 && j.items.length === 13 && j.alerts.on === false, 'GET /api/news: the headlines; alerts not offered without keys');
-    ok((await fetch(base + '/api/news/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'expo', token: 'ExponentPushToken[abcdefghij1234]' }) })).status === 404, 'POST /api/news/push: 404 without alerts');
+    ok(r.status === 200 && j.items.length === 13 && j.alerts.on === true && j.alerts.web && j.alerts.vapidKey.length > 80, 'GET /api/news: the headlines, and alerts offered with a key the server made itself');
+    ok((await fetch(base + '/api/news/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'expo', token: 'ExponentPushToken[abcdefghij1234]' }) })).status === 201, 'POST /api/news/push: works with nothing set up');
     const page = await (await fetch(base + '/admin')).text();
     ok(page.includes('id="navNews"') && page.includes('async function showNews()') && page.includes("flag: 'feat_news_alerts'"), 'the dashboard has the News and alerts page and both Feature check rows');
   } finally { srv.kill(); feeds.close(); }

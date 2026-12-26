@@ -146,11 +146,13 @@ handling of API data: [link to Anthropic's commercial terms and privacy policy].
 > *Checked in: app/ask.tsx, src/ask/logic.ts (thumbsDownBody), backend/ask.js (ANTHROPIC_URL; per-person counts keyed
 > by a salted hash of the address).*
 
-**News alerts (only if switched on).** If you turn on alerts, your device's push token (or, on the website, the
-browser's push subscription) is kept on our server so it can send at most two alerts a day. It is deleted when you turn
-alerts off.
+**News and Hukamnama alerts.** If you ask to be told of new stories or of the day's Hukamnama, our server keeps an anonymous
+address for your device or browser (its push token or push subscription), what you chose (the papers, and what you hide on the
+News page), your time zone, your language, and up to where you have been told, so that nothing comes twice. All of it is
+deleted when you turn the alerts off. On their way they pass through the notification service of your browser (Google,
+Mozilla, Microsoft or Apple), which cannot read them, or in the phone app through Expo and then Google or Apple.
 
-> *Checked in: src/news/push.ts, backend/newspush.js.*
+> *Checked in: src/alerts/store.ts, backend/alerts.js, backend/newspush.js.*
 
 **Save my progress online (only if switched on).** If you make an account, our server keeps the username you choose,
 your password and a recovery code (stored only as one-way hashes), and your learning progress, your own affirmation
@@ -181,7 +183,8 @@ app's storage on your device. It is not sent anywhere.
 
 ## Notifications and alarms
 
-Reminders, the Amritvela routine and the Gurbani alarm are scheduled on your device and do not come from a server. On
+Reminders, the Amritvela routine and the Gurbani alarm are scheduled on your device and do not come from a server (news and
+Hukamnama alerts do, see above). On
 the website only, browser reminders are sent by our server at their time: for this the browser's push subscription and
 each reminder's time and title are kept on our server until the reminder is removed. You can turn reminders off in the
 app or in your device settings.
@@ -192,7 +195,7 @@ app or in your device settings.
 ## Permissions the app asks for
 
 - **Location**, only for the Gurdwara finder, only when you use it.
-- **Notifications**, for reminders and the Gurbani alarm you set.
+- **Notifications**, for the reminders, alerts and Gurbani alarm you set.
 - **Microphone**, only when you choose a feature that listens or records (Sing Kirtan, Learn Gurmukhi,
   Learn Harmonium, Positive affirmations). Recordings stay on your device unless you send them with a recorder code.
 - **Alarms and reminders**, so the Gurbani alarm rings on time.

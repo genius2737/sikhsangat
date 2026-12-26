@@ -1,5 +1,6 @@
-// News (feat_news, off by default): headlines from well known Punjabi and Sikh papers, and rare alerts chosen by a
-// small model (feat_news_alerts, off by default).
+// News (feat_news, off by default): headlines from well known Punjabi and Sikh papers, and alerts (feat_news_alerts, on by
+// default; nothing without News). Who is told of new stories, per paper, is backend/alerts.js; this file also keeps the
+// rare alerts chosen by a small model, for people who asked for important news only.
 //
 // Headlines only: title, a short snippet, the link, the paper's name and the time. No article text and no images are
 // copied or kept; every item opens the paper's own page and names the paper. Feeds are read every 30 minutes, one
@@ -8,8 +9,7 @@
 //
 // Public API:
 //   GET    /api/news          -> { sources, topics, items, alerts }   404 while feat_news is off
-//   POST   /api/news/push     { kind: 'expo', token } | { kind: 'web', subscription }   (alerts on: store the token)
-//   DELETE /api/news/push     { token } | { endpoint }                                  (alerts off: delete it)
+//   POST, DELETE /api/news/push   as older apps send them: important alerts only, on or off. Today's app uses /api/alerts.
 // Admin API (dashboard sign-in):
 //   GET  /api/admin/news                       status, sources, the alert log, the audit log, recent headlines
 //   PUT  /api/admin/news/settings              { sources?: { id: true|false }, paused?: true|false }
@@ -25,9 +25,9 @@
 // Only the dashboard sign-in (the owner or an admin) can add a photo, and each needs its credit or permission note.
 // The gallery starts empty. Photos are never taken from the papers' feeds.
 //
-// Alerts (no approval queue: the model picks, the owner can stop it):
+// Important alerts (no approval queue: the model picks, the owner can stop it):
 //   1. New headlines are sent in batches to a small fast Anthropic model (ASK_AI_NEWS_MODEL, default DEFAULT_MODEL)
-//      with the key ASK_AI_KEY, under ALERT_PROMPT. No key: nothing is asked and nothing is sent.
+//      with the key ASK_AI_KEY, under ALERT_PROMPT, while somebody has asked for them. No key: nothing is asked or sent.
 //   2. An alert is only for an official announcement of Sri Akal Takht Sahib, the SGPC or Sri Darbar Sahib, a change of
 //      a Gurpurab or Sangrand date, an emergency affecting Gurdwaras or Sikh safety, or a major community event. Never
 //      opinion, politics, crime gossip, rumours or inflammatory items (the model is told so, and BLOCKED words stop it
@@ -44,6 +44,7 @@ const path = require('path');
 const crypto = require('crypto');
 const push = require('./newspush');
 const sikh = require('./sikhnews');
+const alertsApi = require('./alerts');
 const { personCounter } = require('./ask');
 const { NO_LOG, diff, rowSteps } = require('./changelog');
 
@@ -305,7 +306,7 @@ function readJson(file, dflt) { try { return JSON.parse(fs.readFileSync(file, 'u
 function writeJson(file, v) { try { fs.writeFileSync(file + '.tmp', JSON.stringify(v)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error(`News: ${path.basename(file)} not saved:`, e.code || 'error'); } }
 
 // ---------- the routes ----------
-// deps: { dataDir, send, body, clientIp, config(), env, fetchImpl, now, autoStart, sources, changes }
+// deps: { dataDir, send, body, clientIp, config(), env, fetchImpl, now, autoStart, sources, changes, alerts }
 //   changes: the dashboard's change log (backend/changelog.js), for Undo and History.
 function routes(deps) {
   const env = deps.env || process.env;
@@ -346,8 +347,8 @@ function routes(deps) {
     writeJson(f('news-alerts.json'), { alerts: alerts.slice(-KEEP_ALERTS), audit: audit.slice(-KEEP_AUDIT), checked, usage });
   };
   const note = (action, by, reason, alert) => { audit.push({ at: now(), action, by, reason: String(reason || '').slice(0, 300), alert: alert ? alert.id : '', title: alert ? alert.title : '' }); };
-  const tokens = push.tokenStore(f('news-push.json'));
-  const delivery = push.sender({ store: tokens, env, fetchImpl, now });
+  const A = deps.alerts || alertsApi.create({ dataDir: deps.dataDir, config: deps.config, send: deps.send, body: deps.body, clientIp: deps.clientIp, env, fetchImpl, now }); // backend/alerts.js
+  const tokens = A.store;
   const people = personCounter();
 
   const newsOn = () => deps.config().feat_news === 'on';
@@ -356,8 +357,13 @@ function routes(deps) {
   // `st`: the settings already read for this list, so a list of 400 headlines reads news-settings.json once, not 400 times.
   const rel = (i, st = settings()) => sikh.relevance(i, { trusted: !!(byId.get(i.source) || {}).trusted, allow: st.allow, deny: st.deny });
   const alertsOn = () => newsOn() && deps.config().feat_news_alerts === 'on';
-  const channels = () => delivery.channels();
-  const canDeliver = () => { const c = channels(); return c.expo || c.web; };
+  // What backend/alerts.js asks of News: whether alerts may go, the papers, and the list as the app shows it (before one
+  // person's own choices), newest first.
+  A.use({ news: {
+    on: () => alertsOn(), paused: () => settings().paused, important: () => !!key, papers: () => [...publicSources().map((s) => ({ id: s.id, name: s.name, lang: s.lang })), { id: OWN_SOURCE, name: OWN_NAME, lang: '' }],
+    list: () => shownList().map((i) => ({ ...i, published: Date.parse(i.published), hukamnama: i.source !== OWN_SOURCE && /^Hukamnama, \d/.test(i.title) })),
+    dedupe: (list) => (sikhOn() ? sikh.dedupe(list) : list),
+  } });
 
   // ---------- polling ----------
   let polling = null;
@@ -389,6 +395,7 @@ function routes(deps) {
       const known = new Set(items.map((i) => i.id));
       const fresh = got.filter((i) => !known.has(i.id));
       items = [...fresh, ...items];
+      A.newStories(fresh, { first: !st.lastOk });
       st.failures = 0; st.lastOk = t; st.lastError = ''; st.nextAt = 0; st.count = got.length;
       return { added: fresh.length };
     } catch (e) {
@@ -410,7 +417,7 @@ function routes(deps) {
       const report = {};
       for (const s of sources) if (sourceOn(s.id)) report[s.id] = await readFeed(s, { force });
       prune(); saveItems();
-      if (alertsOn()) await findAlerts();
+      if (alertsOn() && A.wantsImportant()) await findAlerts(); // nobody asked for them: the model is not asked either
       await deliverDue();
       return report;
     })();
@@ -484,7 +491,6 @@ function routes(deps) {
   // Whether an alert may go out now; returns a reason when it may not.
   function blockedReason(a, { owner = false } = {}) {
     if (settings().paused) return 'Pause all is on';
-    if (!canDeliver()) return 'No push key is set on the server (EXPO_ACCESS_TOKEN or the VAPID keys)';
     if (isQuiet(now())) return 'Quiet hours (22:00 to 06:00 IST)';
     if (sentToday() >= MAX_PER_DAY) return `Already ${MAX_PER_DAY} alerts today`;
     const dup = alerts.find((x) => x !== a && x.status === 'sent' && now() - x.sentAt < DUP_MS && (x.event === a.event || x.link === a.link || normTitle(x.title) === normTitle(a.title)));
@@ -494,7 +500,8 @@ function routes(deps) {
   }
   async function sendAlert(a, by) {
     a.status = 'sending'; a.sentAt = now();
-    const res = await delivery.send({ title: sourceName(a.source), body: a.title, url: a.link });
+    const id = (a.items.find((i) => i.link === a.link) || a.items[0]).id;
+    const res = await A.sendImportant({ title: sourceName(a.source), body: a.title, url: a.link, path: `/news-item?id=${id}`, tag: `news:${id}` });
     a.status = 'sent'; a.sentAt = now(); a.result = res;
     const n = (x) => (x ? `${x.sent} sent, ${x.failed} failed` : 'off');
     note('sent', by, `Phones: ${n(res.expo)}; web: ${n(res.web)}`, a);
@@ -669,7 +676,7 @@ function routes(deps) {
         if (own.length >= MAX_OWN) throw bad(`At most ${MAX_OWN} of your own items; delete an old one first`);
         const it = { ...cleanOwn(await deps.body(req, 20000)), id: 'own-' + crypto.randomBytes(6).toString('hex'), published: now() };
         const before = own.slice();
-        own.unshift(it); writeJson(f('news-own.json'), own); note('own-added', 'owner', it.title); saveLog(); ownChanged(before, 'added', it);
+        own.unshift(it); writeJson(f('news-own.json'), own); A.newStories([{ id: it.id, source: OWN_SOURCE, published: it.published }], { own: true }); note('own-added', 'owner', it.title); saveLog(); ownChanged(before, 'added', it);
         return done({ item: publicOwn(it) });
       }
       const i = parts[4] && !parts[5] ? own.findIndex((x) => x.id === parts[4]) : -1;
@@ -714,25 +721,27 @@ function routes(deps) {
     return deps.send(res, 404, { error: 'not found' }, head);
   }
 
+  // The headlines the app may show now, newest first: the owner's own, and those of the sources switched on, without what
+  // the dashboard hides and what the Sikh filter leaves out. With Sikh News each has one of the five categories as its topic.
+  function shownList(st = settings()) {
+    const on = new Set(publicSources(st).map((s) => s.id)), hidden = new Set(st.hidden), sk = sikhOn();
+    const list = [...own.filter((i) => !hidden.has(i.id)).map(publicOwn), ...items.filter((i) => on.has(i.source) && !hidden.has(i.id) && (!sk || rel(i, st).pass)).map(publicItem)]
+      .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
+    return sk ? list.map((i) => ({ ...i, topic: i.own ? sikh.categoryOfTopic(i.topic) : sikh.categoryOf(`${i.title} ${i.snippet}`) })) : list;
+  }
+
   async function publicRoute(req, res, parts) {
     const head = { 'Cache-Control': 'no-store' };
     if (!newsOn()) return deps.send(res, 404, { error: 'News is turned off' }, head);
     if (!parts[2] && req.method === 'GET') {
-      const st = settings();
-      const shownSources = publicSources(st);
-      const on = new Set(shownSources.map((s) => s.id)), hidden = new Set(st.hidden);
-      const c = channels(), aOn = alertsOn() && canDeliver();
+      const st = settings(), sk = sikhOn(), aOn = alertsOn();
       const fetched = Math.max(0, ...Object.values(feedState).map((s) => s.lastOk || 0));
-      const sk = sikhOn();
-      let list = [...own.filter((i) => !hidden.has(i.id)).map(publicOwn), ...items.filter((i) => on.has(i.source) && !hidden.has(i.id) && (!sk || rel(i, st).pass)).map(publicItem)]
-        .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
-      // Sikh News: each headline gets one of five categories, and one story told by two papers shows once.
-      if (sk) list = sikh.dedupe(list.map((i) => ({ ...i, topic: i.own ? sikh.categoryOfTopic(i.topic) : sikh.categoryOf(`${i.title} ${i.snippet}`) })));
+      const all = shownList(st), list = sk ? sikh.dedupe(all) : all; // Sikh News: one story told by two papers shows once
       return deps.send(res, 200, {
-        sources: shownSources, topics: sk ? sikh.CATEGORIES : TOPICS, gallery: gallery.length, sikh: sk,
+        sources: publicSources(st), topics: sk ? sikh.CATEGORIES : TOPICS, gallery: gallery.length, sikh: sk,
         items: list.slice(0, PUBLIC_ITEMS),
         fetchedAt: fetched ? new Date(fetched).toISOString() : '',
-        alerts: { on: aOn, expo: aOn && c.expo, web: aOn && c.web, vapidKey: aOn && c.web ? delivery.vapidPublicKey() : '', perDay: MAX_PER_DAY },
+        alerts: { on: aOn, expo: aOn, web: aOn, vapidKey: aOn ? A.vapidKey() : '', perDay: MAX_PER_DAY }, // for apps from before /api/alerts
       }, { 'Cache-Control': 'public, max-age=60' });
     }
     if (parts[2] === 'gallery' && req.method === 'GET') {
@@ -754,17 +763,14 @@ function routes(deps) {
         tokens.remove({ token, endpoint });
         return deps.send(res, 200, { ok: true, deleted: true }, head); // the same answer whether it was there or not
       }
-      if (!alertsOn() || !canDeliver()) return deps.send(res, 404, { error: 'News alerts are not available' }, head);
-      const c = channels();
+      if (!alertsOn()) return deps.send(res, 404, { error: 'News alerts are not available' }, head);
       if (v.kind === 'expo') {
-        if (!c.expo) return deps.send(res, 404, { error: 'Phone alerts are not available' }, head);
         const token = push.cleanExpoToken(v.token);
         if (!token) return deps.send(res, 400, { error: 'Not an Expo push token', field: 'token' }, head);
         tokens.addExpo(token, now());
         return deps.send(res, 201, { ok: true }, head);
       }
       if (v.kind === 'web') {
-        if (!c.web) return deps.send(res, 404, { error: 'Web alerts are not available' }, head);
         const sub = push.cleanSubscription(v.subscription);
         if (!sub) return deps.send(res, 400, { error: 'Not a push subscription from a known browser push service', field: 'subscription' }, head);
         tokens.addWeb(sub, now());
@@ -776,9 +782,9 @@ function routes(deps) {
   }
 
   function adminView() {
-    const s = settings(), c = channels(), t = now();
+    const s = settings(), t = now();
     return {
-      on: newsOn(), alertsOn: alertsOn(), keySet: !!key, model, paused: s.paused, delivery: c, tokens: tokens.counts(),
+      on: newsOn(), alertsOn: alertsOn(), keySet: !!key, model, paused: s.paused, tokens: tokens.counts(), people: A.adminView(),
       limits: { perDay: MAX_PER_DAY, sentToday: sentToday(), cancelMinutes: CANCEL_MS / 60000, quiet: `${QUIET_FROM}:00 to 0${QUIET_TO}:00 IST`, quietNow: isQuiet(t), pollMinutes: POLL_MS / 60000 },
       today: { date: istDay(t), ...(usage[istDay(t)] || { modelCalls: 0, failed: 0, headlines: 0 }) },
       sources: sources.map((x) => {

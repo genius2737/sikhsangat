@@ -70,7 +70,7 @@ const j = async (m, p, b, t, raw) => {
 
   // Public POST routes: a body that is not an object, or is full of odd keys, never causes a server error or leaks internals
   const bodies = ['[]', 'null', '"x"', '1', 'true', '{"__proto__":{"admin":true}}', '{"constructor":{"prototype":{"x":1}}}', '{"type":"hiring","title":["a"],"description":{"a":1},"phone":5,"consent":"yes"}', '{"reason":["spam"],"note":{"a":1}}', '{"category":{},"text":[]}', '{"username":[],"password":{}}', '{"endpoint":{},"keys":[]}'];
-  const posts = ['/api/kirat/posts', '/api/kirat/posts/abc/report', '/api/feedback', '/api/listen/failed', '/api/account/signup', '/api/account/signin', '/api/account/recover', '/api/ask', '/api/ask/feedback', '/api/news/push', '/api/reminders/push', '/api/gurmukhi-sound/recorder/x', '/api/account/sync'];
+  const posts = ['/api/kirat/posts', '/api/kirat/posts/abc/report', '/api/feedback', '/api/listen/failed', '/api/account/signup', '/api/account/signin', '/api/account/recover', '/api/ask', '/api/ask/feedback', '/api/news/push', '/api/alerts', '/api/reminders/push', '/api/gurmukhi-sound/recorder/x', '/api/account/sync'];
   const broke = [];
   for (const p of posts) for (const b of bodies) {
     const r = await j('POST', p, null, null, b);

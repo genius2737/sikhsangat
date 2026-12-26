@@ -32,7 +32,7 @@ Files in this folder:
 - [ ] Version stays `1.0.0` for the first release; raise `version` in `app.json` for each later release (build numbers
   are raised by EAS).
 - [ ] `app.json` has no `extra.eas.projectId` yet. Run `eas init` once (it writes it). News alerts need it for the push
-  token (src/news/push.ts `projectId()`), and EAS builds need the project linked.
+  token (src/alerts/store.ts `projectId()`), and EAS builds need the project linked.
 
 ## 2. Icon and splash
 

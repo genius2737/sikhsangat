@@ -21,7 +21,8 @@
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
-//              GET /api/news, POST|DELETE /api/news/push (News headlines, feat_news; alerts, feat_news_alerts; see backend/news.js)
+//              GET /api/news (News headlines, feat_news; see backend/news.js)
+//              GET|POST|DELETE /api/alerts (news alerts per paper, feat_news_alerts; the Hukamnama alert, feat_hukamnama_alert; backend/alerts.js)
 //              GET|POST|DELETE /api/reminders/push (calendar reminders to a closed browser page, feat_reminders_fix; backend/remindpush.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats, POST /api/admin/probe,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
@@ -98,6 +99,7 @@ const structureAdmin = require('./structureadmin');
 const structureMore = require('./structuremore');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
+const alerts = require('./alerts');
 const news = require('./news');
 const officialLinks = require('./officiallinks');
 const pointsApiMod = require('./pointsapi');
@@ -663,7 +665,9 @@ const CONFIG_FIELDS = [
   // News (backend/news.js): headlines with links to each paper. Alerts also need ASK_AI_KEY and a push key on the server.
   { key: 'feat_news', label: "Feature: News (headlines from Punjabi and Sikh papers, each opening the paper's own page)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_sikh_news', label: 'Feature: Sikh news only (needs News on: keeps only Sikh, Sikhi, Gurdwara and SGPC stories, in five categories, with no repeats)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_news_alerts', label: 'Feature: News alerts (at most 2 a day, chosen by a small model; needs ASK_AI_KEY and a push key)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_news_alerts', label: 'Feature: News alerts (a notification when new stories come: all papers or the ones a person chooses; needs News on)', type: 'select', options: ['on', 'off'] },
+  { key: 'news_alerts_per_day', label: 'News alerts: at most how many a day for one person', type: 'text', default: String(alerts.PER_DAY), check: alerts.checkPerDay },
+  { key: 'feat_hukamnama_alert', label: "Feature: Hukamnama alert (a notification once a day, when today's Hukamnama has come)", type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_daily_cap', label: 'Ask Sangat Saathi: answers per day for everyone together (cost cap)', type: 'text', default: String(ask.DEFAULT_DAILY_CAP), check: ask.checkLimit },
   // Owner request v4, part 2: each new section has its own switch, "review" (waiting for review) by default. Public users
   // never see a section in review; the preview build (backend started with REVIEW_BUILD=1) does. See backend/review.js.
@@ -733,6 +737,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: "Reminders in calendars are not working"): calendar reminders on the phone, and on the
   // web sent by this server at their time so they arrive with the page closed (backend/remindpush.js).
   'feat_reminders_fix',
+  // On since 2026-12-26 (owner: "in news or Hukamnama it should be an option for subscribing for getting notification"):
+  // alerts for all papers or chosen ones, and when today's Hukamnama comes (backend/alerts.js). Nobody gets one unasked.
+  'feat_news_alerts', 'feat_hukamnama_alert',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
   'feat_saved_pages',
@@ -1326,7 +1333,7 @@ function sendAdmin(req, res) {
   const html = Buffer.from(adminPieces().join(`<script nonce="${nonce}">`));
   const head = {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
   };
   // Pressed small away from the main thread, so other visitors do not wait for it.
@@ -1697,9 +1704,11 @@ const askApi = ask.routes({
   addFeedback: (row) => feedbackApi.addInternal(row),
 });
 
-// News (backend/news.js, feat_news and feat_news_alerts): reads the papers' feeds every 30 minutes while feat_news is on,
-// and sends a rare alert (with its own guardrails) while feat_news_alerts is on.
-const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes });
+// Alerts people asked for (backend/alerts.js): new stories of the papers they chose, and today's Hukamnama. Looked at every minute.
+const alertsApi = alerts.create({ dataDir: DATA_DIR, config: loadConfig, send, body, clientIp });
+if (!process.env.ALERTS_NO_TICK) alertsApi.start();
+// News (backend/news.js, feat_news and feat_news_alerts): reads the papers' feeds every 30 minutes while feat_news is on.
+const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, changes, alerts: alertsApi });
 // Calendar reminders by Web Push (feat_reminders_fix): checked every 30 seconds while the switch is on.
 const remindPush = require('./remindpush').create(DATA_DIR);
 if (!process.env.REMIND_PUSH_NO_TICK) remindPush.start(() => loadConfig().feat_reminders_fix === 'on');
@@ -1760,7 +1769,8 @@ const adminSearch = adminsearch.createSearch({
 // 08:00, one request to the SGPC page for the date, Ang and the Hukamnama and Katha audio links, and the text from
 // BaniDB, kept per date in DATA_DIR/hukamnama. Nothing is fetched while the switch is off. Audio is never downloaded,
 // stored or proxied: the app plays SGPC's own link. HUKAMNAMA_SCHEDULER=off stops the timer (the dashboard still works).
-const hukamApi = dailyHukamnama.create({ dataDir: DATA_DIR, config: loadConfig, send, body, log: (m) => console.log(m) });
+const hukamApi = dailyHukamnama.create({ dataDir: DATA_DIR, config: loadConfig, send, body, log: (m) => console.log(m), textWanted: () => alertsApi.hukamWanted() });
+alertsApi.use({ hukam: { on: () => { const c = loadConfig(); return c.feat_hukamnama === 'on' || c.feat_daily_hukamnama === 'on'; }, date: () => hukamApi.ready() } });
 if (process.env.HUKAMNAMA_SCHEDULER !== 'off') hukamApi.start();
 
 // ---------- the change log and Undo (backend/changelog.js) ----------
@@ -1898,6 +1908,7 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
       if (parts[2] === 'news') return await newsApi.adminRoute(req, res, parts);
+      if (parts[2] === 'alerts') return await alertsApi.adminRoute(req, res, parts);
       // Kirtan library by raga and ragi, for the dashboard: what the app would list (shown list rows and every shown
       // Library kirtan track, even while feat_library is off), counts per raga and per ragi, the live feeds still in the
       // list (they are left out of the app), and each entry's own row for Play and Preview.
@@ -2206,6 +2217,11 @@ const server = http.createServer(guard.listener(async (req, res) => {
     let url; try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, { error: 'Bad address' }); }
     const parts = url.pathname.split('/').filter(Boolean);
 
+    // The worker behind "Send a test to this browser" on the News and Hukamnama pages: the app's own (public/news-sw.js).
+    if (url.pathname === '/admin/alert-sw.js') {
+      let js; try { js = fs.readFileSync(path.join(__dirname, '..', 'public', 'news-sw.js')); } catch { return send(res, 404, { error: 'not found' }); }
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }); return res.end(js);
+    }
     if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(req, res);
     if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(req, res, parts[2]);
     // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
@@ -2301,6 +2317,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return await hukamApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
+    if (parts[1] === 'alerts') return await alertsApi.publicRoute(req, res, parts);
     // Calendar reminders sent to a browser while its page is closed (feat_reminders_fix, backend/remindpush.js):
     // GET the key, POST the subscription with the coming reminder times, DELETE to stop.
     if (parts[1] === 'reminders' && parts[2] === 'push' && !parts[3]) {

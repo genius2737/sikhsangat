@@ -231,7 +231,7 @@ function readTimingsFile(file, date) {
 
 // ---------- the service: fetching, storage, schedule and routes ----------
 function create({
-  dataDir, config, send, body, fetchImpl = (...a) => fetch(...a), now = () => new Date(), log = () => {},
+  dataDir, config, send, body, textWanted = () => false, fetchImpl = (...a) => fetch(...a), now = () => new Date(), log = () => {},
   sgpcUrl = process.env.HUKAMNAMA_SGPC_URL || SGPC_PAGE, banidbBase = (process.env.HUKAMNAMA_BANIDB_URL || BANIDB).replace(/\/$/, ''),
   extraHosts = String(process.env.HUKAMNAMA_AUDIO_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
 }) {
@@ -321,20 +321,24 @@ function create({
   // ---------- schedule ----------
   let timer = null;
   const on = () => (config() || {}).feat_daily_hukamnama === 'on';
-  // What a slot does: nothing while the switch is off or the day is complete.
+  // textWanted: somebody asked to be told when the Hukamnama comes (backend/alerts.js). Then the day's text is fetched from
+  // BaniDB with this switch off too; SGPC is not asked, since only its audio links would be wanted from there.
+  const wanted = () => on() || textWanted();
+  const hasDay = (rec) => (on() ? complete(rec) : !!(rec && Array.isArray(rec.lines) && rec.lines.length));
+  // What a slot does: nothing while nothing is wanted or the day is complete.
   async function runSlot(slot) {
     const date = istDate(now());
-    if (!on()) return { ran: false, why: 'switched off' };
-    if (complete(read(date))) return { ran: false, why: 'already complete' };
-    return { ran: true, record: await once(() => fetchDay(date, `scheduled ${slot} IST`)) };
+    if (!wanted()) return { ran: false, why: 'switched off' };
+    if (hasDay(read(date))) return { ran: false, why: 'already complete' };
+    return { ran: true, record: await once(() => fetchDay(date, `scheduled ${slot} IST`, { askSgpc: on() })) };
   }
   // Server started after 06:00 IST with today missing: one try, at most once an hour.
   async function catchUp() {
     const at = now(), date = istDate(at);
-    if (!on() || at < slotAt(date, SLOTS[0]) || complete(read(date))) return { ran: false };
+    if (!wanted() || at < slotAt(date, SLOTS[0]) || hasDay(read(date))) return { ran: false };
     const last = readLog().find((e) => e.date === date);
     if (last && at.getTime() - Date.parse(last.at) < CATCH_UP_GAP_MS) return { ran: false };
-    return { ran: true, record: await once(() => fetchDay(date, 'catch-up after a server start')) };
+    return { ran: true, record: await once(() => fetchDay(date, 'catch-up after a server start', { askSgpc: on() })) };
   }
   function schedule() {
     const n = nextSlot(now());
@@ -348,6 +352,8 @@ function create({
     if (c.unref) c.unref();
   }
   const stop = () => { if (timer) clearTimeout(timer); timer = null; };
+  // Today's date (IST) once its text is saved, else ''.
+  const ready = () => { const date = istDate(now()), rec = read(date); return rec && Array.isArray(rec.lines) && rec.lines.length ? date : ''; };
 
   // ---------- routes ----------
   const nocache = { 'Cache-Control': 'no-store' };
@@ -412,7 +418,7 @@ function create({
     }, nocache);
   }
 
-  return { fetchDay, runSlot, catchUp, start, stop, schedule, publicRoute, adminRoute, read, dates, timings, dir, timingsDir: tdir };
+  return { fetchDay, runSlot, catchUp, ready, start, stop, schedule, publicRoute, adminRoute, read, dates, timings, dir, timingsDir: tdir };
 }
 
 module.exports = {
