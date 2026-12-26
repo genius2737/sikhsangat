@@ -325,7 +325,7 @@ await part('The Gurbani alarm', async () => {
   console.log(`exact alarms after a fresh install: ${allowed()}`);
   await open('settings?page=reminders');
   await tap(/^Choose a kirtan$/, 14);
-  await tap(/^Use Test tone 1$/);
+  await tap(/^Use Test tone 1$/, 20); // below up to 30 stations and recordings
   await tap(/^Alarm at .*\(off\)/, 14);
   await wait(2500);
   const alarms = () => sh('dumpsys alarm').split(/\n(?=\s+(?:RTC|ELAPSED)\S* #)/).filter((a) => a.includes(PKG) && /NOTIFICATION_EVENT|expo/.test(a));
