@@ -182,7 +182,7 @@ test('a date names both calendars called Nanakshahi, on every screen (H8)', () =
   assert.equal(inOrder('a', 'b', 'sgpc'), 'b · a', 'the order is one word, for the owner and a granthi');
   const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
   for (const k of Object.values(CALENDAR_LABEL)) assert.ok(src('src/chrome/strings.ts').includes(`'${k}': { pa:`), k);
-  for (const f of ['app/(tabs)/index.tsx', 'src/easy/EasyHome.tsx', 'app/hukamnama.tsx', 'app/daily-hukamnama.tsx', 'app/calendar.tsx']) {
+  for (const f of ['app/(tabs)/index.tsx', 'src/easy/EasyHome.tsx', 'app/hukamnama.tsx', 'app/calendar.tsx']) {
     assert.match(src(f), /calendarLine\([^\n]*(ct|pageWords)/, `${f} says the date in the screen's own words`);
     assert.doesNotMatch(src(f), /['"`>]Nanakshahi \$?\{/, f);
   }

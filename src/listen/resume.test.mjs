@@ -92,7 +92,7 @@ test('every kind the player plays is kept, except live radio (critique H30)', ()
   }
   const on = { listen: true, library: true, kirtanLibrary: true, sehaj: true, vyakhya: true, amritvela: true, hukamnama: true, sangrand: true };
   for (const k of KINDS) assert.ok(continueTarget(k, on, `${k}:t1`), k);
-  assert.equal(continueTarget('hukamnama', on, 'daily-hukamnama:hukamnama:2026-12-24').href, '/daily-hukamnama?date=2026-12-24');
+  assert.equal(continueTarget('hukamnama', on, 'daily-hukamnama:hukamnama:2026-12-24').href, '/hukamnama?date=2026-12-24');
 });
 test('the private library: its address, which carries a sign-in, is never written here', () => {
   assert.equal(makeResume('private:t1', 'kirtan', 60, 300, 7, { ...lib, key: 'private:t1' }).item, undefined);

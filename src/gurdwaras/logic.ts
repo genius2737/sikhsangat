@@ -16,7 +16,7 @@ export const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://ove
 export const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 // What the location notice says. It names every server the rounded location can go to (audit M11); a test checks
 // that each OVERPASS host is in it. The app asks our own server first (src/gurdwaras/find.ts), with a coarser area.
-export const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends a rounded area (about 100 m) to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
+export const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your approximate location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends the same rounded area to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
 // Both services ask apps to identify themselves.
 export const USER_AGENT = 'SangatSaathi/1.0 (Gurdwara finder; https://github.com/punjabiworld2737/sangat-saathi)';
 // Time limits. The whole search, from the tap to the answer (finding the location or looking up the city
@@ -77,9 +77,14 @@ export function formatKm(km: number): string {
   return `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
 }
 
-// The search area sent to the servers is rounded to about 100 m; exact distances are worked out on the phone.
+// From the person's own place, which is approximate (locate in hooks.ts), a distance is told as roughly as it is known: to
+// the whole kilometre, and anything closer than that is only "within about 2 km".
+export const aboutKm = (km: number): { say: 'within about 2 km' | 'about {km} km'; km: number } => (km < 1.5 ? { say: 'within about 2 km', km: 2 } : { say: 'about {km} km', km: Math.round(km) });
+export const MINE = 'your location'; // the label of a search from there
+
+// The centre of a town searched for is rounded to about 100 m; distances are worked out on the phone.
 export const roundCoord = (n: number) => Math.round(n * 1000) / 1000;
-// Our own server gets less: 2 decimals, about 1 km (src/gurdwaras/find.ts).
+// 2 decimals, about 1 km: the person's own place always (hooks.ts), and anything our own server gets (src/gurdwaras/find.ts).
 export const coarse = (n: number) => { const v = Math.round(n * 100) / 100; return Object.is(v, -0) ? 0 : v; };
 
 // Places of worship tagged religion=sikh, and also those named as a Gurdwara whose religion tag is missing or wrong
@@ -257,7 +262,7 @@ export function noLocationNote(why: NoLocation): string {
   if (why === 'blocked') return 'Location is turned off for Sangat Saathi. You can type a city instead, or allow location in Settings.';
   if (why === 'denied') return 'No problem. Type a city or town and we will search there.';
   if (why === 'off') return 'Location services are switched off on this phone. Turn them on, or type a city instead.';
-  return "We couldn't get your location just now. Try again outside or near a window, or type a city instead.";
+  return "We couldn't get your approximate location just now. Try again in a moment, or type a city instead.";
 }
 
 // Overpass JSON → named Sikh places, nearest first, each shown once.

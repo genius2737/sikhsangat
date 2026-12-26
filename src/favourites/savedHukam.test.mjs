@@ -61,15 +61,14 @@ await test('a day from Today\'s Hukamnama is kept as the same lines, opened late
   await keepSaved(b, snap);
   assert.deepEqual(await loadSaved(b, '2026-12-14', never), snap);
 });
-await test('Today\'s Hukamnama has Save: the same key, words and heart as the Hukamnama screen, and keeps the copy', () => {
-  const s = src('../../app/daily-hukamnama.tsx');
-  assert.match(s, /hukamKey\(day\.date\)/);
+await test('the Hukamnama has Save in the reader\'s bar, under its date, and keeps the copy', () => {
+  const s = src('../../app/hukamnama.tsx');
+  assert.match(s, /const saveKey = hukamKey\(onDate\);/);
+  assert.match(s, /id=\{saveKey\} saveKey=\{saveKey\}/);
   assert.match(s, /keepSaved\(AsyncStorage, snap\)/);
-  assert.match(s, /snapshotOfDay\(day\)/);
-  assert.match(s, /useSaveItem\(\)/, 'the one save flow (folder sheet when Favourites folders are on, else a toggle that also unsaves)');
-  assert.match(s, /barTr\(isSaved \? 'barSaved' : 'barSave', lang\)/, 'Save / Saved, as the Hukamnama screen\'s bar says');
-  assert.match(s, /icon=\{isSaved \? 'heart' : 'heart-outline'\}/);
-  assert.match(src('../Reader.tsx'), /barSaved.*barSave|icon=\{saved \? 'heart' : 'heart-outline'\}/, 'the Hukamnama screen uses the same words and icon');
+  const r = src('../Reader.tsx');
+  assert.match(r, /useSaveItem\(\)/, 'the one save flow (folder sheet when Favourites folders are on, else a toggle that also unsaves)');
+  assert.match(r, /icon: saved \? 'heart' : 'heart-outline', label: saved \? \(text\?\.saved \?\? tr\('barSaved', fa\.lang\)\)/);
 });
 await test('an old undated saved Hukamnama is shown honestly and can be removed', () => {
   assert.equal(isLegacyKey(LEGACY_KEY), true);
@@ -98,11 +97,9 @@ await test('unsaving on screen drops that day\'s copy, and only on a real saved 
   assert.ok(await readSaved(b, '2026-12-05'), 'other saved days keep their copies');
   await dropSaved(b, '../x');
   assert.equal(b.m.size, 1, 'a key that is not a date is never touched');
-  for (const f of ['../../app/daily-hukamnama.tsx', '../../app/hukamnama.tsx']) {
-    const s = src(f);
-    assert.match(s, /justUnsaved\(lastSave\.current, saveKey, isSaved\)\) dropSaved\(AsyncStorage, /, f + ': unsaving drops the copy');
-  }
-  assert.match(src('../../app/hukamnama.tsx'), /savedDate && kept \? kept/, 'saved again on a saved day\'s page keeps its copy again');
+  const s = src('../../app/hukamnama.tsx');
+  assert.match(s, /justUnsaved\(lastSave\.current, saveKey, isSaved\)\) dropSaved\(AsyncStorage, /, 'unsaving drops the copy');
+  assert.match(s, /const snap = shown \? \{ date: shown\.day\.date, ang: shown\.day\.ang, verses: shown\.verses/, 'saved again on a saved day\'s page keeps its copy again');
 });
 await test('the Remove button of the old item sits beside its row, not inside the row\'s button', () => {
   const f = src('../../app/favorites.tsx');

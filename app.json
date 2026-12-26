@@ -14,7 +14,8 @@
         "UIBackgroundModes": [
           "audio"
         ],
-        "NSLocationWhenInUseUsageDescription": "Used only to find Gurdwaras near you, or the way to one you choose.",
+        "NSLocationWhenInUseUsageDescription": "Used only to find Gurdwaras near you, or the way to one you choose. Your approximate location is enough.",
+        "NSLocationDefaultAccuracyReduced": true,
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -27,9 +28,11 @@
       "scheme": "com.sangatsaathi.app",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION",
         "POST_NOTIFICATIONS",
         "SCHEDULE_EXACT_ALARM"
+      ],
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "plugins": [
@@ -54,7 +57,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Used only to find Gurdwaras near you, or the way to one you choose."
+          "locationWhenInUsePermission": "Used only to find Gurdwaras near you, or the way to one you choose. Your approximate location is enough."
         }
       ],
       "expo-font",
@@ -85,6 +88,9 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "extra": {
+      "askBattery": false
     },
     "icon": "./assets/icon.png",
     "web": {

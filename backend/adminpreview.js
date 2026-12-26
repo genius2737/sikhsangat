@@ -514,7 +514,7 @@
     { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${PROBE_QUERY}`, external: 'OpenStreetMap',
         // The finder tries the main server, then this mirror (src/gurdwaras/logic.ts): the main one often answers 502 when busy, which is not a broken finder.
         fallbacks: [`https://overpass.private.coffee/api/interpreter?data=${PROBE_QUERY}`] },
-      works: ['Asks for location, then lists Gurdwaras nearby', 'Search a city instead: common cities and spellings are known at once', 'Your own checked list and the Historical Gurdwaras of the city show first', 'The search asks this server first (/api/gurdwaras/near), then OpenStreetMap itself'] },
+      works: ['Asks for the approximate location, then lists Gurdwaras nearby ("about 2 km")', 'Search a city instead: common cities and spellings are known at once', 'Your own checked list and the Historical Gurdwaras of the city show first', 'The search asks this server first (/api/gurdwaras/near), then OpenStreetMap itself'] },
     { flag: 'feat_gurdwara_google_map', open: 'gurdwaras', note: 'No API: Google\'s own keyless map in a frame. Nothing is read from it. The switch, which map opens first and the kept areas are on Gurdwaras by city.',
       works: ['Google map on each Gurdwara card, beside OpenStreetMap', 'See this area on the Google map, after a search', 'Directions by car, on foot, or bus and train, from a typed place or where you are', 'Says once what Google receives, before the first Google map', 'If Google\'s map does not load, the OpenStreetMap map is shown'] },
     { flag: 'feat_gurmukhi', open: 'learn/letters', works: ['Every letter of the Gurmukhi script, one by one', 'Progress stays on the phone (no API)'] },
@@ -697,9 +697,9 @@
     // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).
     { flag: 'feat_resume_listening', open: '(tabs)/listen', note: 'No API: the position stays on this phone only.',
       works: ['The last recording is offered again from where it stopped, on Home and Listen', 'Live radio is not resumed', 'Settings, Reset reading progress, forgets the position'] },
-    { flag: 'feat_daily_hukamnama', open: 'daily-hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
+    { flag: 'feat_daily_hukamnama', open: 'hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
       note: 'Fetched at 06:00 IST (retries 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
-      works: ["Today's Hukamnama: date, Ang, Gurmukhi from BaniDB with Punjabi, English or Hindi (transliteration too), and the archive of earlier days",
+      works: ["The Hukamnama page (one page since 27 Dec 2026, with feat_hukamnama): date, Ang, Gurmukhi from BaniDB with Punjabi, English or Hindi (transliteration too), and the archive of earlier days",
         'Play streams the Hukamnama Audio from its SGPC link, Katha the Katha Audio, with SGPC named; if it fails, the text stays',
         'Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace',
         'Nothing but the date, the Ang and the two links is read from the SGPC page; no audio is downloaded, stored or proxied by the server',
@@ -735,7 +735,7 @@
         'News page here: how many people per paper, the daily limit, the last sends, and Send a test to this browser'] },
     { flag: 'feat_hukamnama_alert', open: 'hukamnama', api: { url: '/api/alerts', count: (j) => (j && j.hukamnama ? 1 : 0) },
       note: 'The count is 1 while it is offered. With Today\'s Hukamnama off, the server still fetches the day\'s text from BaniDB while somebody waits for it.',
-      works: ['Hukamnama pages and Settings, Reminders: Tell me when today\'s Hukamnama comes', 'One notification a day, when the day\'s text is on the server; a tap opens the Hukamnama; no Gurbani in it',
+      works: ['The Hukamnama page and Settings, Reminders: Tell me when today\'s Hukamnama comes', 'One notification a day, when the day\'s text is on the server; a tap opens the Hukamnama; no Gurbani in it',
         'The daily reminder at a fixed time and this alert switch each other off, so there is never a second one', 'Daily Hukamnama page here: how many people, the last sends, and Send a test to this browser'] },
     { flag: 'feat_display_settings', open: 'settings', note: 'No API: choices are saved on the phone or in the browser. Punjabi and Hindi words wait for a native reader.', works: ['Settings has a Display section with a live preview', 'App text 100% to 200%, Gurbani size, translation size, line spacing', 'Home: show, hide and reorder sections', 'Wide screens: phone or wide layout, reading width', 'Light, dark or same as the phone; reduced motion', 'Reset to default', 'Switch off: the app looks as before'] },
     { flag: 'feat_home_nitnem_now',open: '(tabs)', note: 'No API: built into the app. Needs Nitnem on.', works: ['Home shows the banis of the hour: Morning 4 AM to 4 PM, Evening 4 PM to 8 PM, Night otherwise', 'A tap opens the bani; View all opens Nitnem; a bani read today says so', 'Switch off: Home is as before'] },
@@ -822,7 +822,7 @@
     { flag: 'feat_daily_quote', open: 'daily-quote', note: 'Uses our server’s record of the day’s Hukamnama when Today’s Hukamnama is on, and BaniDB’s Hukamnama straight from the app otherwise.',
       works: ['One line of the day as a card or a phone wallpaper', 'Save (website) or Save or share (phone)', 'An optional daily reminder'] },
     { flag: 'feat_status_cards', open: 'status-cards', note: 'No API of ours: each line and its Ang come from BaniDB, and the picture is made on the phone. The photo is never kept.',
-      works: ['More shows a Status cards tile', 'Cards for today (a line of the Hukamnama), the next Gurpurab and Shaheedi day of the Calendar within 10 days, Shukrana, Sukh and Dukh Bhanjan', 'Each card shows one Gurbani line with its Ang, the bani name and the BaniDB credit; Another line gives a different one', 'Five colours, three layouts, an optional meaning, the person\'s name and an optional photo', 'Share, and Save (a download on the website, a folder on the phone)', 'Switch off: no tile'] },
+      works: ['More: Pangti of the day opens a page with Status cards beside it (Status cards has its own tile while Pangti of the day is off)', 'Cards for today (a line of the Hukamnama), the next Gurpurab and Shaheedi day of the Calendar within 10 days, Shukrana, Sukh and Dukh Bhanjan', 'Each card shows one Gurbani line with its Ang, the bani name and the BaniDB credit; Another line gives a different one', 'Five colours, three layouts, an optional meaning, the person\'s name and an optional photo', 'Share, and Save (a download on the website, a folder on the phone)', 'Switch off: no tile'] },
     { flag: 'feat_quote_meaning_toggle', open: 'daily-quote', note: 'No API of its own: the meanings are the ones BaniDB gave for the day\'s line (needs Pangti of the day on).',
       works: ['The same Letters and meanings row as on every Gurbani page, one, two or all three', 'What BaniDB does not have for the line is said, never translated', 'The top row then sets only the screen\'s words', 'Switch off: one language row, as before'] },
     { flag: 'feat_saved_quotes', open: 'favorites', note: 'No API: the saved Pangtis are kept on the phone with BaniDB\'s text unchanged (needs Pangti of the day on).',
@@ -858,7 +858,7 @@
     return { state: 'ok', status, count, note: d ? d.note : '' };
   }
   // Gurdwara finder (src/gurdwaras/logic.ts): the location notice and the Overpass query, copied.
-  const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends a rounded area (about 100 m) to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
+  const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your approximate location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends the same rounded area to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
   const OVERPASS = 'https://overpass-api.de/api/interpreter';
   const OVERPASS_MIRROR = 'https://overpass.private.coffee/api/interpreter';
   const roundCoord = (n) => Math.round(n * 1000) / 1000;

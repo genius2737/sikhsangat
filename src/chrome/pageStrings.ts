@@ -562,7 +562,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Show the way': { pa: 'ਰਸਤਾ ਦਿਖਾਓ', hi: 'रास्ता दिखाएँ' },
       'Type where you start, or choose From where I am.': { pa: 'ਲਿਖੋ ਕਿ ਤੁਸੀਂ ਕਿੱਥੋਂ ਚੱਲਣਾ ਹੈ, ਜਾਂ "ਜਿੱਥੇ ਮੈਂ ਹਾਂ, ਉੱਥੋਂ" ਚੁਣੋ।', hi: 'लिखें कि आप कहाँ से चलेंगे, या "जहाँ मैं हूँ, वहाँ से" चुनें।' },
       'No problem. Type where you start instead.': { pa: 'ਕੋਈ ਗੱਲ ਨਹੀਂ। ਇਸ ਦੀ ਥਾਂ ਲਿਖੋ ਕਿ ਤੁਸੀਂ ਕਿੱਥੋਂ ਚੱਲਣਾ ਹੈ।', hi: 'कोई बात नहीं। इसकी जगह लिखें कि आप कहाँ से चलेंगे।' },
-      'Google receives the start (where you are is rounded to about 100 m) and the Gurdwara. We do not keep it.': { pa: 'Google ਨੂੰ ਸ਼ੁਰੂ ਦੀ ਥਾਂ (ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ, ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤੀ) ਅਤੇ ਗੁਰਦੁਆਰਾ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਇਸ ਨੂੰ ਨਹੀਂ ਰੱਖਦੇ।', hi: 'Google को शुरुआत की जगह (जहाँ आप हैं, लगभग 100 मीटर तक गोल की हुई) और गुरुद्वारा भेजा जाता है। हम इसे नहीं रखते।' },
+      'From where I am starts near you, within about 1 to 2 km. For the way from your door, type your street or town. Google receives the start and the Gurdwara. We do not keep it.': { pa: '"ਜਿੱਥੇ ਮੈਂ ਹਾਂ, ਉੱਥੋਂ" ਤੁਹਾਡੇ ਨੇੜਿਓਂ, ਲਗਭਗ 1 ਤੋਂ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਆਪਣੇ ਘਰ ਤੋਂ ਰਸਤੇ ਲਈ ਆਪਣੀ ਗਲੀ ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ। Google ਨੂੰ ਸ਼ੁਰੂ ਦੀ ਥਾਂ ਅਤੇ ਗੁਰਦੁਆਰਾ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਇਸ ਨੂੰ ਨਹੀਂ ਰੱਖਦੇ।', hi: '"जहाँ मैं हूँ, वहाँ से" आपके पास से, लगभग 1 से 2 कि.मी. के भीतर से शुरू होता है। अपने घर से रास्ते के लिए अपनी गली या शहर लिखें। Google को शुरुआत की जगह और गुरुद्वारा भेजा जाता है। हम इसे नहीं रखते।' },
       'From: {place}': { pa: 'ਇੱਥੋਂ: {place}', hi: 'यहाँ से: {place}' },
       "Google's map did not load here, so the way cannot be shown just now. The place is on the OpenStreetMap map below.": { pa: 'Google ਦਾ ਨਕਸ਼ਾ ਇੱਥੇ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ, ਇਸ ਲਈ ਰਸਤਾ ਹੁਣੇ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ। ਹੇਠਾਂ OpenStreetMap ਦੇ ਨਕਸ਼ੇ ਉੱਤੇ ਉਹ ਥਾਂ ਹੈ।', hi: 'Google का नक़्शा यहाँ नहीं खुला, इसलिए रास्ता अभी नहीं दिखाया जा सकता। नीचे OpenStreetMap के नक़्शे पर वह जगह है।' },
       "Google's map did not load here. The OpenStreetMap map is shown below.": { pa: 'Google ਦਾ ਨਕਸ਼ਾ ਇੱਥੇ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਹੇਠਾਂ OpenStreetMap ਦਾ ਨਕਸ਼ਾ ਹੈ।', hi: 'Google का नक़्शा यहाँ नहीं खुला। नीचे OpenStreetMap का नक़्शा है।' },
@@ -1643,6 +1643,16 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       "Shared with the owner's confirmation; source GurmatVeechar.com": { pa: 'ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com', hi: 'मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com' },
       'From an outside site. Not made by Sangat Saathi.': { pa: 'ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ।', hi: 'बाहरी साइट से। संगत साथी का बनाया हुआ नहीं।' },
       'From {site}. Not made by Sangat Saathi.': { pa: '{site} ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ।', hi: '{site} से। संगत साथी का बनाया हुआ नहीं।' },
+    },
+  },
+  {
+    where: 'app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026)',
+    text: {
+      'Card, wallpaper and status cards': { pa: 'ਕਾਰਡ, ਵਾਲਪੇਪਰ ਅਤੇ ਸਟੇਟਸ ਕਾਰਡ', hi: 'कार्ड, वॉलपेपर और स्टेटस कार्ड' },
+      'By orator, and of each bani and Ang': { pa: 'ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ, ਅਤੇ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ', hi: 'कथावाचक के अनुसार, और हर बाणी और अंग की' },
+      'Read and listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से पढ़ें और सुनें' },
+      'within about 2 km': { pa: 'ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ', hi: 'लगभग 2 कि.मी. के भीतर' },
+      'about {km} km': { pa: 'ਲਗਭਗ {km} ਕਿ.ਮੀ.', hi: 'लगभग {km} कि.मी.' },
     },
   },
 ];

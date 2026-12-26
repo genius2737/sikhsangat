@@ -91,7 +91,7 @@ function FullHome() {
   // In Punjabi the bani is named as BaniDB writes it.
   const baniName = cont ? baniIn(lang, cont.id, cont.name) : '';
   const readLabel = ct(cont?.going ? 'Continue reading' : 'Start reading');
-  const openHukamnama = () => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama');
+  const openHukamnama = () => router.push('/hukamnama');
   const showSimran = on('simran');
   const showContinue = on('nitnem') && !!cont;
   const pct = cont?.pct ?? 0;

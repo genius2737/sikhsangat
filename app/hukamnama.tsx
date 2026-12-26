@@ -1,109 +1,191 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Reader } from '@/Reader';
+import { Reader, type ReaderFollow } from '@/Reader';
 import type { Verse } from '@/api/banidb';
-import { getHukamnamaOn } from '@/api/banidb';
-import { dateOfKey, dropSaved, hukamKey, justUnsaved, keepSaved, loadSaved } from '@/favourites/savedHukam';
-import { loadCurrent, type Current } from '@/dailyhukamnama/current';
-import { dayLabel, indiaDate, isStale, tr } from '@/dailyhukamnama/logic';
+import { dateOfKey, dropSaved, hukamKey, justUnsaved, keepSaved } from '@/favourites/savedHukam';
+import { NotYet, loadArchive } from '@/dailyhukamnama/api';
+import { openDate, openToday, type Opened } from '@/dailyhukamnama/current';
+import { dayLabel, indiaDate, isStale, previousDate, reminderTime, titleDate, tr, type ArchiveItem } from '@/dailyhukamnama/logic';
+import { DayAudioRow, EarlierDays } from '@/dailyhukamnama/parts';
+import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
+import { useDayAudio } from '@/dailyhukamnama/useDayAudio';
 import { useAppLang } from '@/onboarding/store';
 import { useApp } from '@/store';
-import { ListGroup, ListItem, type, typo, useTheme } from '@/ui';
+import { column, ListGroup, ListItem, Screen, typo, usePolish, useTheme } from '@/ui';
+import { EmptyOffline } from '@/art/objects';
 import { ArchCrown } from '@/art/ornament';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { HukamAlert } from '@/alerts/HukamAlert';
-import { router } from 'expo-router';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { FLAG } from '@/review/logic';
 import { calendarLine, monthLabel, sangrandDates, sangrandNow } from '@/review/sangrand';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
+import { chromeText } from '@/words/words';
 import { pageLocale } from '@/chrome/dates';
 import { FeatureGate } from '@/page/WayOn';
+import { StateNote } from '@/page/parts';
+import { usePaathPrefs } from '@/paath/hooks';
+import { lineMs, WPM_STEP, MAX_WPM, MIN_WPM } from '@/paath/logic';
+import { setHukamReminder } from '@/notifications';
 
-// Behind feat_hukamnama, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
-// The Sehaj Paath recording that reads these Angs, in the player; SGPC's own audio of the day is on Today's Hukamnama, so
-// nothing is said here about there being none.
+// Hukamnama: the one page for the Hukamnama of Sachkhand Sri Harmandir Sahib, today's or an earlier day's (?date=YYYY-MM-DD).
+// Top to bottom: the date and where it was taken; Play and Katha; the letters and meanings; the shabad in the shared reader
+// (its bar has Save, text size, Find and Follow along); then the alert, the Sangrand and the earlier days.
+// Two switches, and it opens with either: feat_hukamnama (the shabad from BaniDB) and feat_daily_hukamnama (the server's
+// record: the two recordings from SGPC, the time of issue, lines that follow the audio, and the earlier days). With one
+// off, only its own parts are missing. /daily-hukamnama, the address of the page this one took in, comes here too.
+
+// The Sehaj Paath recording that reads these Angs is offered in the reader's bar; the day's own audio is SGPC's, above.
 const HUKAM_PLACE = { granth: 'G', quiet: true };
 
 export default function HukamnamaGated() {
-  return <FeatureGate flag="hukamnama" title="Hukamnama"><Hukamnama /></FeatureGate>;
+  return <FeatureGate flag="hukamnama" or="daily_hukamnama" title="Hukamnama"><Hukamnama /></FeatureGate>;
 }
 
 function Hukamnama() {
   const t = useTheme();
   const ct = useChrome();
   const words = useChromeLang();
+  const polish = usePolish();
   const { on } = useContent();
-  const { isFav } = useApp();
-  // ?date=YYYY-MM-DD opens the saved Hukamnama of that day; without it, today's.
-  const { date } = useLocalSearchParams<{ date?: string }>();
-  const savedDate = typeof date === 'string' ? dateOfKey(hukamKey(date)) : null;
-  // Sangrand (feat_sangrand, waiting for review: backend/review.js): the month's pauri of Barah Maha, on its own screen.
-  const month = on(FLAG.sangrand) && !savedDate ? sangrandNow() : null;
-  const sangrand = month ? (
-    <ListGroup>
-      <ListItem label={ct(month.isToday ? 'Today is the Sangrand of {name}' : 'Sangrand of {name}', { name: monthLabel(month.month, 'nanakshahi', ct, words) })} detail={ct("The month's pauri of Barah Maha Majh. {dates}", { dates: sangrandDates(month, ct, dateLocale(words)) })} onPress={() => router.push('/sangrand' as never)} />
-    </ListGroup>
-  ) : null;
+  const { state: appState, isFav } = useApp();
   const lang = useAppLang();
+  const locale = pageLocale(lang);
+  const pageWords = (en: string, v?: Record<string, string | number>) => chromeText(lang, en, v);
+  const { date } = useLocalSearchParams<{ date?: string }>();
+  const want = typeof date === 'string' ? dateOfKey(hukamKey(date)) : null; // an earlier day; null: today's
   const serverOn = on('daily_hukamnama');
-  const [now, setNow] = useState<Current | null>(null);
-  const [kept, setKept] = useState<{ date: string; ang: number | null; verses: Verse[]; recovered?: boolean } | null>(null);
-  const [shown, setShown] = useState<Verse[] | null>(null);
-  // The same resolver as Today's Hukamnama, so both screens show the same shabad, date and time; a saved one comes from its own copy.
-  // The copy on the phone opens at once (loadCurrent); when another day's then comes from the network, the page opens again on it.
+  const withServer = serverOn && !!API_URL;
+
+  // ---------- the day ----------
+  const [now, setNow] = useState<Opened | null>(null);
+  const [reminded, setReminded] = useState<boolean | null>(null); // false: asked, and reminders cannot be shown here
+  const [problem, setProblem] = useState<'' | 'notyet' | 'error'>('');
+  // The copy on the phone opens at once; when another day's then comes from the network, the page opens again on it.
   const [again, setAgain] = useState(0);
-  const fresh = useRef<Current | null>(null); // that answer itself, so the page opened again shows it without asking a second time
+  const fresh = useRef<Opened | null>(null); // that answer itself, so the page opened again shows it without asking a second time
+  const asked = useRef(0); // an answer for a day that is no longer the one asked for is dropped
+  const wasSaved = useRef(false);
+  wasSaved.current = !!want && isFav(hukamKey(want));
   const load = useCallback(async (): Promise<Verse[]> => {
-    let verses: Verse[];
-    if (savedDate) {
-      const s = await loadSaved(AsyncStorage, savedDate, getHukamnamaOn);
-      setKept(s);
-      verses = s.verses;
-    } else {
-      const came = fresh.current;
-      fresh.current = null;
-      const c: Current = came ?? await loadCurrent(serverOn, (f) => { if (f.day.date !== c.day.date) { fresh.current = f; setAgain((n) => n + 1); } setNow(f); });
-      setNow(c);
-      verses = c.verses ?? c.day.lines.map((l) => ({ id: String(l.id), gurmukhi: l.gurmukhi, english: l.english, translit: l.translit, punjabi: l.punjabi, hindi: l.hindi, hindiTranslit: l.translitHi, ang: l.ang ?? undefined }));
+    const mine = ++asked.current;
+    const live = () => mine === asked.current;
+    let first = fresh.current;
+    fresh.current = null;
+    let early: Opened | null = null; // it came before the first copy was on the page
+    const later = (f: Opened) => {
+      if (!live()) return;
+      if (!first) { early = f; return; }
+      if (f.day.date !== first.day.date) { fresh.current = f; setAgain((n) => n + 1); }
+      setNow(f);
+    };
+    try {
+      first ??= want ? await openDate(want, serverOn, wasSaved.current, later) : await openToday(serverOn, later);
+    } catch (e) {
+      if (live()) { setNow(null); setProblem(e instanceof NotYet ? 'notyet' : 'error'); }
+      throw e;
     }
-    setShown(verses);
-    return verses;
-  }, [serverOn, savedDate]);
-  const day = savedDate ? undefined : now?.day;
-  const onDate = savedDate ?? day?.date;
-  const ang = savedDate ? kept?.ang : day?.ang;
-  // Saving keeps the shabad itself, under the date of the Hukamnama.
-  const saveKey = hukamKey(onDate ?? indiaDate());
+    if (live()) { setNow(first); setProblem(''); }
+    if (early) later(early);
+    return first.verses;
+  }, [serverOn, want]);
+  // The day on screen goes when another is asked for, so no shabad ever stands under another day's date.
+  const shown = now && (want ? now.day.date === want : true) ? now : null;
+  const day = shown?.day ?? null;
+  const onDate = want ?? day?.date ?? indiaDate();
+  useEffect(() => { setNow(null); setProblem(''); return () => { asked.current++; }; }, [want, serverOn]);
+  const retry = () => { setProblem(''); setAgain((n) => n + 1); };
+
+  const [archive, setArchive] = useState<{ items: ArchiveItem[]; asOf: string }>({ items: [], asOf: '' });
+  useEffect(() => { if (withServer) loadArchive().then(setArchive).catch(() => {}); else setArchive({ items: [], asOf: '' }); }, [withServer, want]);
+  const openDay = (d: string) => router.setParams({ date: d });
+
+  // ---------- Save (the reader's bar) keeps the shabad itself, under the date of the Hukamnama ----------
+  const saveKey = hukamKey(onDate);
   const isSaved = isFav(saveKey);
   // Unsaved here (Saved tapped again, or Remove in the folder sheet): its kept copy goes too. Saved again on a saved
   // day's own page, the copy it was opened from is kept again.
   const lastSave = useRef<{ key: string; saved: boolean } | null>(null);
   useEffect(() => {
-    const snap = day && shown ? { date: day.date, ang: day.ang, verses: shown } : savedDate && kept ? kept : null;
+    const snap = shown ? { date: shown.day.date, ang: shown.day.ang, verses: shown.verses, recovered: shown.recovered } : null;
     if (isSaved && snap) keepSaved(AsyncStorage, snap).catch(() => {});
-    else if (onDate && justUnsaved(lastSave.current, saveKey, isSaved)) dropSaved(AsyncStorage, onDate).catch(() => {});
-    lastSave.current = onDate && snap ? { key: saveKey, saved: isSaved } : null;
-  }, [isSaved, day, shown, kept, savedDate, onDate, saveKey]);
-  const centred = { color: t.sub, textAlign: 'center', marginTop: 4 } as const;
-  // The date, Ang, time of issue and source crown the page, as a heading would at the top of a manuscript leaf.
-  const header = onDate && (day || kept) ? (
+    else if (snap && justUnsaved(lastSave.current, saveKey, isSaved)) dropSaved(AsyncStorage, onDate).catch(() => {});
+    lastSave.current = snap ? { key: saveKey, saved: isSaved } : null;
+  }, [isSaved, shown, onDate, saveKey]);
+
+  // ---------- the recordings, and the line they have reached ----------
+  const audio = useDayAudio(serverOn ? day : null, lang);
+  const heads = useMemo(() => new Set(day?.lines.filter((l) => l.heading).map((l) => String(l.id))), [day]);
+  // Follow along at a reading pace, with Paath audio off (with it on, the reader's bar has the same already).
+  const { wpm, setWpm } = usePaathPrefs();
+  const follow: ReaderFollow | undefined = serverOn ? {
+    start: tr('follow', lang), stop: tr('stop', lang), note: tr('followHint', lang), next: pageWords('Next line'), paceLabel: tr('wpm', lang),
+    pace: wpm, paces: [wpm - WPM_STEP, wpm, wpm + WPM_STEP].filter((n) => n >= MIN_WPM && n <= MAX_WPM), paceName: String, setPace: setWpm, lineMs,
+  } : undefined;
+
+  // ---------- the parts ----------
+  // Sangrand (feat_sangrand, waiting for review: backend/review.js): the month's pauri of Barah Maha, on its own screen.
+  // On the day itself it stands above the shabad, on other days below it.
+  const month = on(FLAG.sangrand) && !want ? sangrandNow() : null;
+  const sangrand = month ? (
+    <View style={{ alignSelf: 'stretch', marginTop: 16 }}>
+      <ListGroup>
+        <ListItem label={ct(month.isToday ? 'Today is the Sangrand of {name}' : 'Sangrand of {name}', { name: monthLabel(month.month, 'nanakshahi', ct, words) })} detail={ct("The month's pauri of Barah Maha Majh. {dates}", { dates: sangrandDates(month, ct, dateLocale(words)) })} onPress={() => router.push('/sangrand' as never)} />
+      </ListGroup>
+    </View>
+  ) : null;
+  const earlier = <EarlierDays archive={archive} shown={day?.date ?? null} lang={lang} onOpen={openDay} onToday={want ? () => openDay('') : undefined} />;
+  const alert = want ? null : <View style={{ marginTop: 16 }}><HukamAlert /></View>;
+  // An earlier day is titled by its own date, also while it is still loading.
+  const old = titleDate(day?.date ?? want);
+  const title = old ? dayLabel(old, locale, { year: true }) : tr('title', lang);
+  const head = <Stack.Screen options={{ title }} />;
+  const note = (text: string, live = false) => <Text style={[typo('small', text), { color: t.sub, textAlign: 'center', marginTop: 4 }]} accessibilityLiveRegion={live ? 'polite' : undefined}>{text}</Text>;
+
+  if (problem && !shown) {
+    const missing = problem === 'notyet' && !!want;
+    return (
+      <Screen>
+        {head}
+        {problem === 'notyet' && !want && polish ? (
+          <HukamNotYet
+            lang={lang}
+            reminded={reminded}
+            time={reminderTime(appState.settings.reminderHour, appState.settings.reminderMinute)}
+            onYesterday={() => openDay(previousDate(indiaDate()))}
+            onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then(setReminded).catch(() => setReminded(false)); }}
+          />
+        ) : missing ? <StateNote kind="error" body={tr('gapDay', lang, { from: dayLabel(want, locale, { year: true }) })} />
+          : <StateNote kind="error" art={EmptyOffline} body={tr(problem === 'notyet' ? 'notYet' : 'loadFailed', lang)} action={tr('retry', lang)} onAction={retry} />}
+        {alert}
+        {earlier}
+      </Screen>
+    );
+  }
+
+  // The date, the place, the Ang and the time of issue crown the page, as a heading would at the top of a manuscript leaf.
+  const header = day ? (
     <View style={{ marginBottom: 24, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320 }} />
-      <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center' }]}>{[dayLabel(onDate, pageLocale(lang)), ang ? `${tr('ang', lang)} ${ang}` : null, day?.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
-      <Text style={[typo('small', calendarLine(new Date(onDate + 'T12:00:00'), ct, words)), centred]}>{calendarLine(new Date(onDate + 'T12:00:00'), ct, words)}</Text>
-      <Text style={[typo('small', tr('place', lang)), centred]}>{tr('place', lang)}</Text>
-      {savedDate ? <Text style={[typo('small', ct('Saved Hukamnama')), centred]}>{ct(kept?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama')}</Text> : null}
-      {day && isStale(day.date) ? <Text style={[typo('small', tr(now?.fromCache ? 'offline' : 'older', lang)), centred]} accessibilityLiveRegion="polite">{tr(now?.fromCache ? 'offline' : 'older', lang)}</Text> : null}
+      <Text accessibilityRole="header" style={[typo('title', dayLabel(day.date, locale)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date, locale)}</Text>
+      {note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang))}
+      {note(tr('place', lang))}
+      <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
+      {want && isSaved ? note(ct(shown?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama')) : null}
+      {!want && isStale(day.date) ? note(tr(shown?.fromCache ? 'offline' : 'older', lang), true) : null}
+      {withServer ? <DayAudioRow day={day} audio={audio} lang={lang} /> : null}
+      {month?.isToday ? sangrand : null}
     </View>
   ) : null;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Stack.Screen options={{ title: ct('Hukamnama') }} />
-      {/* Send feedback (feat_feedback, off by default): the link renders nothing while it is off. */}
-      <Reader noSections place={HUKAM_PLACE} key={savedDate ?? `${serverOn}:${again}`} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}{savedDate ? null : <View style={{ marginBottom: 24 }}><HukamAlert /></View>}</>} footer={<FeedbackLink screen="hukamnama" />} />
+      {head}
+      <Reader noSections fromTop place={HUKAM_PLACE} key={`${want ?? 'today'}:${serverOn}:${again}`} id={saveKey} saveKey={saveKey} load={load}
+        lead={audio.lead} follow={follow} heading={(v) => heads.has(v.id)} header={header}
+        loading={polish ? <View style={[column, { paddingHorizontal: 24 }]}><HukamLoading lang={lang} /></View> : undefined}
+        footer={<>{alert}{month && !month.isToday ? sangrand : null}{earlier}<FeedbackLink screen="hukamnama" /></>} />
     </View>
   );
 }

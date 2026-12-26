@@ -21,13 +21,14 @@ export default function More() {
   const regroup = useRegroup();
   useNewsReady(); // the News list is on the phone before News is opened
   // Every tile, by the place it opens (typed by MoreRoute, so none can be missing from or added past src/more/sections.ts).
-  // Each keeps its own switch; Saved and Settings are always there.
+  // Each keeps its own switch; Saved and Settings are always there. A tile that opens a page with a joined one in it
+  // (JOINED in src/more/sections.ts) says so while both are on.
   const tiles: Record<MoreRoute, React.ReactNode> = {
     '/sggs': on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} detail={ct('Read by Ang')} href="/sggs" /> : null,
     '/granths': on('sources') ? <ArchTile icon="albums" label={ct(regroup ? 'Granths' : 'Granths and Banis')} detail={ct(regroup ? 'Guru Granth Sahib and other Granths' : 'Every Gurbani source in one place')} href="/granths" /> : null,
-    '/hukamnama': on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct("Read today's message")} href="/hukamnama" /> : null,
+    '/hukamnama': on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct(on('daily_hukamnama') && API_URL ? 'Read and listen, from Sri Harmandir Sahib' : "Read today's message")} href="/hukamnama" /> : null,
     '/daily-hukamnama': on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen, from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null,
-    '/daily-quote': on('daily_quote') ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct('Card and wallpaper')} href="/daily-quote" /> : null,
+    '/daily-quote': on('daily_quote') ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct(on('status_cards') ? 'Card, wallpaper and status cards' : 'Card and wallpaper')} href="/daily-quote" /> : null,
     '/status-cards': on('status_cards') ? <ArchTile icon="share-outline" label={ct('Status cards')} detail={ct('Gurbani line cards to share')} href="/status-cards" /> : null,
     '/gutkas': on('gutkas_pothi') ? <ArchTile icon="reader" label={ct('Gutkas and Pothi Sahib')} detail={ct('Nitnem, banis, Amrit Keertan, pothis')} href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null,
     '/vyakhya': on('vyakhya') ? <ArchTile icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" /> : null,
@@ -38,7 +39,7 @@ export default function More() {
     '/library': on('library') && API_URL ? <ArchTile icon="disc" label={ct('Library')} detail={ct('Kirtan, katha, dhadi')} href="/library" /> : null,
     '/sikhnet-play': on('sikhnet_links') ? <ArchTile icon="musical-notes" label={ct('SikhNet Play')} detail={ct('SikhNet’s tracks, played in the app')} href={'/sikhnet-play' as never} /> : null,
     '/radio': on('radio') ? <ArchTile icon="radio" label={ct('Radio')} detail={ct('SikhNet and Gurdwara channels')} href="/radio" /> : null,
-    '/katha': on('katha') ? <ArchTile icon="mic-outline" label={ct('Katha')} detail={ct('Every orator, SikhNet and SikhLive.com')} href="/katha" /> : null,
+    '/katha': on('katha') ? <ArchTile icon="mic-outline" label={ct('Katha')} detail={ct(on('vyakhya') ? 'By orator, and of each bani and Ang' : 'Every orator, SikhNet and SikhLive.com')} href="/katha" /> : null,
     '/dhadi': on('dhadi') ? <ArchTile icon="musical-note-outline" label={ct('Dhadi Vaar and SikhSong')} detail={ct('Every dhadi jatha, Sikh songs')} href="/dhadi" /> : null,
     '/speeches': on('speeches') ? <ArchTile icon="megaphone-outline" label={ct('Speeches')} detail={ct('Audio and video speeches')} href="/speeches" /> : null,
     '/videos': on('videos') ? <ArchTile icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href="/videos" /> : null,

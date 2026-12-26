@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import {
+import { withRecord,
   LANGS, TEXT, aidsFor, archiveRows, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, recordingTitle, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId, titleDate,
 } from './logic.ts';
 import { pageLocale } from '../chrome/dates.ts';
@@ -100,13 +100,14 @@ test('no timings: while the Hukamnama Audio plays, the line moves with the audio
   for (let sec = 0; sec <= 300; sec += 5) { const i = at(sec); assert.ok(i >= last, 'never moves back while the audio plays on'); last = i; }
   assert.ok(at(150) > 0 && at(150) < d.lines.length - 1, 'half way through the audio is part way through the text');
   assert.equal(roughLine(starts, 10, 0), -1, 'no length: nothing is marked');
-  const screen = read('../../app/daily-hukamnama.tsx');
+  const screen = read('./useDayAudio.ts');
   assert.match(screen, /karaokeMode\(!!timings, playing\('hukamnama'\) && !failed, listen\.duration\)/);
   assert.match(screen, /lineStarts\(day\.lines\.map\(\(l\) => l\.gurmukhi\)\)/);
   assert.match(screen, /mode === 'rough' && starts\) \{\s*active = roughLine\(starts, listen\.currentTime, listen\.duration\);/, 'the line comes from the audio position');
-  assert.doesNotMatch(screen.slice(screen.indexOf("mode === 'rough' && starts"), screen.indexOf("follow.active >= 0) {")), /lit = true/, 'an estimate is never lit as being read');
-  assert.match(screen, /if \(mode !== 'follow'\) stopFollow\(\);/, 'the reading-pace clock stops once the audio leads');
-  assert.match(screen, /tr\('rough', lang\)/); assert.match(screen, /tr\('roughHint', lang\)/);
+  assert.doesNotMatch(screen.slice(screen.indexOf("mode === 'rough' && starts"), screen.indexOf('const line = active')), /lit = true/, 'an estimate is never lit as being read');
+  assert.match(read('../Reader.tsx'), /if \(led\) \{ setAuto\(false\); setFollowing\(false\); setHl\(-1\); if \(fa\.running\) fa\.toggle\(\); \}/, 'the reading-pace guides stop once the audio leads');
+  assert.match(read('../../app/hukamnama.tsx'), /lead=\{audio\.lead\} follow=\{follow\}/);
+  assert.match(read('./parts.tsx'), /'karaoke' : 'rough', lang\)/); assert.match(read('./parts.tsx'), /tr\('roughHint', lang\)/);
   assert.equal(TEXT.followHint.en, 'Reading pace, not linked to the audio', 'Follow along says honestly that it is not tied to the audio');
 });
 
@@ -156,9 +157,9 @@ test('the saved copy opens at once and the network refreshes it behind (L10)', a
   r = await run(c('2026-12-23'), slow(new Error('offline'), 5)); assert.equal(r.got.day.date, '2026-12-23'); assert.deepEqual(r.fresh, []);
   r = await run(null, slow(new Error('offline'), 5)); assert.equal(r.got.message, 'offline', 'nothing saved: the error is told');
   r = await run(null, slow(c('2026-12-24'), 5)); assert.equal(r.got.day.date, '2026-12-24');
-  const cur = read('./current.ts'), s = read('../../app/daily-hukamnama.tsx');
+  const cur = read('./current.ts'), s = read('../../app/hukamnama.tsx');
   assert.match(cur, /savedFirst<Current>\(/); assert.match(cur, /good: \(c\) => c\.day\.date >= indiaDate\(\)/);
-  assert.match(s, /loadCurrent\(true, show\) : openDay\(want, show\)/);
+  assert.match(s, /want \? await openDate\(want, serverOn, wasSaved\.current, later\) : await openToday\(serverOn, later\)/);
 });
 
 test('the page follows the sung line to the middle of the screen (H6)', () => {
@@ -176,9 +177,9 @@ test('the page follows the sung line to the middle of the screen (H6)', () => {
     const to = scrollForLine(l, { y, h: 600, content: 3000 }); if (to != null) y = to;
     assert.ok(l.y >= y && l.y + l.h <= y + 600, `line at ${l.y} is on the screen (page at ${y})`);
   }
-  const s = read('../../app/daily-hukamnama.tsx');
-  assert.match(s, /const to = scrollForLine\(/); assert.match(s, /lineBoxes\.current\.set\(l\.id/); assert.match(s, /onScrollBeginDrag=\{byHand\}/);
-  assert.match(s, /< USER_SCROLL_PAUSE_MS\) return;/, 'a hand scroll is left alone for a moment');
+  const s = read('../Reader.tsx');
+  assert.match(s, /const to = scrollForLine\(boxes\.current\[leadAt\]/);
+  assert.match(s, /if \(!led \|\| auto \|\| target\.current \|\| Date\.now\(\) - userAt\.current < USER_SCROLL_PAUSE_MS\) return;/, 'a hand scroll is left alone for a moment');
 });
 
 test('Katha is offered only once its file is there (H7)', async () => {
@@ -201,10 +202,10 @@ test('Katha is offered only once its file is there (H7)', async () => {
     assert.equal(await fileReady(KATHA, { newAudio: () => a }), want);
     assert.equal(a.preload, 'metadata'); assert.equal(a.src, KATHA); assert.equal(a.gone, 2);
   }
-  const s = read('../../app/daily-hukamnama.tsx');
-  assert.match(s, /katha\.ready !== 'no'/, 'hidden only when the file is known to be missing');
-  assert.match(s, /\{kathaReady \? <Button title=\{playLabel\('katha'\)\}/);
-  assert.match(s, /tr\(isToday \? 'kathaLater' : 'kathaMissing', lang\)/);
+  assert.match(read('./useDayAudio.ts'), /katha\.ready !== 'no'/, 'hidden only when the file is known to be missing');
+  const s = read('./parts.tsx');
+  assert.match(s, /\{audio\.kathaReady \? <Button title=\{label\('katha'\)\}/);
+  assert.match(s, /tr\(day\.date === indiaDate\(\) \? 'kathaLater' : 'kathaMissing', lang\)/);
 });
 
 test('the archive: newest first, each date once, odd rows dropped', () => {
@@ -222,18 +223,19 @@ test('the archive says which days it does not have (M2)', () => {
   assert.equal(archiveRows(items, '2026-12-23')[0].item.date, '2026-12-23', 'an offline list is judged on the day it was kept');
   assert.deepEqual(archiveRows([], '2026-12-24'), []);
   assert.equal(archiveRows(cleanArchive({ items: [{ date: '2027-01-01' }, { date: '2026-12-31' }] }), '2027-01-01').length, 2, 'no gap over the new year');
-  const s = read('../../app/daily-hukamnama.tsx');
-  assert.match(s, /archiveRows\(archive\.items, archive\.asOf\)/); assert.match(s, /row\.days > 1 \? 'gapDays' : 'gapDay'/);
-  assert.match(s, /\{missing \? <StateNote/, 'a link to a day that is not saved says so, not that today\'s is late');
+  const s = read('./parts.tsx');
+  assert.match(s, /archiveRows\(archive\.items, archive\.asOf\)/); assert.match(s, /r\.days > 1 \? 'gapDays' : 'gapDay'/);
+  assert.match(read('../../app/hukamnama.tsx'), /missing \? <StateNote/, 'a link to a day that is not saved says so, not that today\'s is late');
 });
 
 test('an earlier day opens at its top, under its own date (M3)', () => {
   const now = new Date('2026-12-24T04:00:00Z');
   assert.equal(titleDate('2026-12-05', now), '2026-12-05'); assert.equal(titleDate('2026-12-24', now), null); assert.equal(titleDate(null, now), null);
-  const s = read('../../app/daily-hukamnama.tsx');
-  assert.match(s, /const title = earlier \? dayLabel\(earlier, locale, \{ year: true \}\) : tr\('title', lang\);/);
-  assert.match(s, /useEffect\(\(\) => \{ userAt\.current = 0; toTop\(\); \}, \[want\]\);/);
-  assert.match(s, /setDay\(\(d\) => \(d && \(want === 'today' \? !isStale\(d\.date\) : d\.date === want\) \? d : null\)\);/, 'the day before never stands under the new date');
+  const s = read('../../app/hukamnama.tsx');
+  assert.match(s, /const title = old \? dayLabel\(old, locale, \{ year: true \}\) : tr\('title', lang\);/);
+  assert.match(s, /<Reader noSections fromTop [^>]*key=\{`\$\{want \?\? 'today'\}/, 'each day is opened anew, at its top');
+  assert.match(read('../Reader.tsx'), /if \(fromTop\) \{ aimAt\(\{ y: 0 \}\); return; \}/);
+  assert.match(s, /const shown = now && \(want \? now\.day\.date === want : true\) \? now : null;/, 'the day before never stands under the new date');
 });
 
 test('dates: the India date, and labels that do not shift with the phone time zone', () => {
@@ -248,7 +250,7 @@ test('dates: the India date, and labels that do not shift with the phone time zo
     for (const l of ['pa-IN', 'hi-IN']) assert.doesNotMatch(dayLabel(d, l), /[A-Za-z]|undefined/, `${d} ${l}`);
   }
   assert.equal(pageLocale('pa', 'en-US'), 'pa-IN'); assert.equal(pageLocale('en', 'en-US'), undefined); assert.equal(pageLocale('en', 'pa-IN'), 'en-IN', 'an English page on a Punjabi phone');
-  for (const f of ['daily-hukamnama', 'hukamnama', 'daily-quote']) {
+  for (const f of ['hukamnama', 'daily-quote']) {
     const page = read(`../../app/${f}.tsx`);
     assert.doesNotMatch(page, /dayLabel\([^,()]+\)/, `${f}: every date is given the page's locale`); assert.match(page, /pageLocale\(lang\)/);
   }
@@ -270,13 +272,32 @@ test('wiring: off by default in the app and on the server, a Feature check row, 
   assert.match(read('../content.tsx'), /feat_daily_hukamnama: 'off'/);
   assert.match(read('../../backend/server.js'), /key: 'feat_daily_hukamnama'/);
   assert.ok(!read('../../backend/server.js').match(/const MVP_ON = \[[^\]]*\]/)[0].includes('feat_daily_hukamnama'), 'not an MVP switch');
-  assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_daily_hukamnama', open: 'daily-hukamnama'/);
+  assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_daily_hukamnama', open: 'hukamnama'/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('daily_hukamnama'\)[^\n]*href="\/daily-hukamnama"/);
-  assert.match(read('../../app/(tabs)/index.tsx'), /on\('daily_hukamnama'\) && API_URL \? '\/daily-hukamnama' : '\/hukamnama'/);
-  const screen = read('../../app/daily-hukamnama.tsx');
+  assert.match(read('../../app/(tabs)/index.tsx'), /const openHukamnama = \(\) => router\.push\('\/hukamnama'\);/);
+  const screen = read('./useDayAudio.ts') + read('./parts.tsx') + read('../../app/hukamnama.tsx');
   assert.match(screen, /useListen\(\)/, 'audio plays in the shared player, streamed from the link');
   assert.ok(!/FileSystem|downloadAsync|expo-file-system/.test(screen + read('./api.ts')), 'the app never downloads the audio');
   assert.match(screen, /audioFailed/, 'a failed play says so and leaves the text');
+});
+
+test('one page: either switch opens it, each part has its own, and the old address leads there (27 Dec 2026)', () => {
+  const page = read('../../app/hukamnama.tsx');
+  assert.match(page, /<FeatureGate flag="hukamnama" or="daily_hukamnama" /); assert.match(read('../page/WayOn.tsx'), /if \(on\(flag\) \|\| \(or && on\(or\)\)\) return/);
+  assert.match(page, /const serverOn = on\('daily_hukamnama'\);/); assert.match(page, /\{withServer \? <DayAudioRow /); assert.match(page, /if \(withServer\) loadArchive\(\)/);
+  assert.equal(page.match(/<Reader /g).length, 1, 'the shabad is there once, in the shared reader (Save, text size, Find, letters and meanings)');
+  for (const part of ['<HukamAlert />', '{earlier}', '<FeedbackLink screen="hukamnama" />', 'FLAG.sangrand']) assert.ok(page.includes(part), part);
+  assert.match(read('../../app/daily-hukamnama.tsx'), /<Redirect href=\{\{ pathname: '\/hukamnama', params: date \? \{ date \} : \{\} \}\} \/>/, 'on the same day');
+});
+
+test('a saved day keeps its own lines and takes only the audio, time and timings of the server record', () => {
+  const rec = cleanDay(answer(timings));
+  const own = { ...rec, time: null, timings: null, audio: { hukamnama: null, katha: null }, lines: rec.lines.map((l) => ({ ...l, english: 'kept' })) };
+  const got = withRecord(own, rec);
+  assert.deepEqual(got.audio, rec.audio); assert.ok(got.timings); assert.equal(got.time, rec.time);
+  assert.ok(got.lines.every((l) => l.english === 'kept'));
+  assert.equal(withRecord(own, { ...rec, lines: rec.lines.map((l) => ({ ...l, id: l.id + 100000 })) }), own, 'another shabad under the same date: its audio is not offered');
+  assert.equal(withRecord(own, { ...rec, date: '2026-01-01' }), own);
 });
 
 let failed = 0;
@@ -299,7 +320,7 @@ assert.equal(reminderTime(undefined, null), '06:00', 'an unusable saved time fal
 assert.equal(reminderTime(24, 60), '06:00');
 for (const k of ['remind', 'remindOn']) for (const l of LANGS) assert.ok(say(k, l, { time: '07:30' }).includes('07:30') && !say(k, l, { time: '07:30' }).includes('{time}'), `${k} ${l} names the time`);
 assert.ok(!/arriv/i.test(TEXT.remind.en + TEXT.remindOn.en), 'no promise of a reminder when the Hukamnama arrives');
-const notYetScreen = read('../../app/daily-hukamnama.tsx');
+const notYetScreen = read('../../app/hukamnama.tsx');
 assert.match(notYetScreen, /time=\{reminderTime\(appState\.settings\.reminderHour, appState\.settings\.reminderMinute\)\}/, 'the screen passes the saved time');
 assert.match(notYetScreen, /setHukamReminder\(true, r\.reminderHour, r\.reminderMinute\)/, 'the button turns on the reminder at that same time');
 console.log('ok  : the remind button names the daily reminder time');
@@ -331,8 +352,8 @@ console.log('ok  : one Hukamnama, the newest wins and an old one is marked');
   const alone = pickCurrent(old, null);
   assert.equal(alone.day.date, '2026-12-05');
   assert.equal(isStale(alone.day.date, dec14), true, 'shown with its date and the older note, never as today');
-  const screen = read('../../app/daily-hukamnama.tsx');
-  assert.ok(/want === 'today' && isStale\(day\.date\) \? note\(tr\('older'/.test(screen), 'Today\'s Hukamnama shows the older note for an earlier day');
+  const screen = read('../../app/hukamnama.tsx');
+  assert.ok(/!want && isStale\(day\.date\) \? note\(tr\(shown\?\.fromCache \? 'offline' : 'older'/.test(screen), 'Today\'s Hukamnama shows the older note for an earlier day');
   console.log('ok  : the server\'s latest earlier day keeps its date and is never shown as today');
 }
 

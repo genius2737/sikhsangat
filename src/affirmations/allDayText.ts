@@ -41,6 +41,12 @@ export const A = {
     pa: 'ਕੁਝ ਫ਼ੋਨ ਬੈਟਰੀ ਬਚਾਉਣ ਲਈ ਪਿਛੋਕੜ ਵਿੱਚ ਐਪਾਂ ਬੰਦ ਕਰ ਦਿੰਦੇ ਹਨ, ਜਿਸ ਨਾਲ ਸ਼ਬਦ ਰੁਕ ਜਾਣਗੇ। ਐਂਡਰਾਇਡ ਤੁਹਾਨੂੰ ਪੁੱਛੇਗਾ ਕਿ ਕੀ ਇਸ ਐਪ ਲਈ ਬੈਟਰੀ ਅਨੁਕੂਲਨ ਬੰਦ ਕਰਨਾ ਹੈ; ਜਵਾਬ ਤੁਸੀਂ ਦਿੰਦੇ ਹੋ, ਅਤੇ ਕਦੇ ਵੀ ਐਂਡਰਾਇਡ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਵਾਪਸ ਬਦਲ ਸਕਦੇ ਹੋ।',
     hi: 'कुछ फ़ोन बैटरी बचाने के लिए पृष्ठभूमि में ऐप बंद कर देते हैं, जिससे शब्द रुक जाएँगे। एंड्रॉइड आपसे पूछेगा कि क्या इस ऐप के लिए बैटरी ऑप्टिमाइज़ेशन बंद करना है; जवाब आप देते हैं, और कभी भी एंड्रॉइड सेटिंग्स में वापस बदल सकते हैं।',
   },
+  // DRAFT, native check needed (27 Dec 2026): the person's own way, in a build without Android's battery question.
+  batteryHow: {
+    en: "It runs without any extra permission. Some phones still stop apps in the background to save battery, which would cut the words off. If that happens, open the phone's Settings, then Apps, Sangat Saathi, Battery, and choose Unrestricted or Don't optimise (the names differ from phone to phone).",
+    pa: 'ਇਹ ਕਿਸੇ ਵਾਧੂ ਇਜਾਜ਼ਤ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਫਿਰ ਵੀ ਕੁਝ ਫ਼ੋਨ ਬੈਟਰੀ ਬਚਾਉਣ ਲਈ ਪਿਛੋਕੜ ਵਿੱਚ ਐਪਾਂ ਬੰਦ ਕਰ ਦਿੰਦੇ ਹਨ, ਜਿਸ ਨਾਲ ਸ਼ਬਦ ਰੁਕ ਜਾਣਗੇ। ਜੇ ਇਹ ਹੋਵੇ, ਤਾਂ ਫ਼ੋਨ ਦੀਆਂ Settings ਖੋਲ੍ਹੋ, ਫਿਰ Apps, Sangat Saathi, Battery ਵਿੱਚ ਜਾਓ, ਅਤੇ Unrestricted ਜਾਂ Don’t optimise ਚੁਣੋ (ਹਰ ਫ਼ੋਨ ਵਿੱਚ ਨਾਮ ਵੱਖਰੇ ਹੋ ਸਕਦੇ ਹਨ)।',
+    hi: 'यह किसी अतिरिक्त अनुमति के बिना चलता है। फिर भी कुछ फ़ोन बैटरी बचाने के लिए पृष्ठभूमि में ऐप बंद कर देते हैं, जिससे शब्द रुक जाएँगे। अगर ऐसा हो, तो फ़ोन की Settings खोलें, फिर Apps, Sangat Saathi, Battery में जाएँ, और Unrestricted या Don’t optimise चुनें (हर फ़ोन में नाम अलग हो सकते हैं)।',
+  },
   batteryButton: { en: 'Ask Android', pa: 'ਐਂਡਰਾਇਡ ਤੋਂ ਪੁੱਛੋ', hi: 'एंड्रॉइड से पूछें' },
   batteryDone: {
     en: 'Battery optimisation is off for this app, so it can run all day.',

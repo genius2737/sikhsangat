@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4144), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4176), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -32,7 +32,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Radio stations and the Kirtan library (licensed audio only). | ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਅਤੇ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ (ਸਿਰਫ਼ ਇਜਾਜ਼ਤ ਵਾਲੀ ਆਵਾਜ਼)। |
 | The ten Gurus: timeline, life summaries, key teachings and related sakhis. | ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ: ਸਮੇਂ ਅਨੁਸਾਰ ਲੜੀ, ਜੀਵਨ ਦਾ ਸਾਰ, ਮੁੱਖ ਉਪਦੇਸ਼ ਅਤੇ ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ। |
 | Gurpurabs and other dates in the calendar. | ਕੈਲੰਡਰ ਵਿੱਚ ਗੁਰਪੁਰਬ ਅਤੇ ਹੋਰ ਦਿਹਾੜੇ। |
-| Find Gurdwaras near you or in a city (OpenStreetMap), with directions. Asks for location. | ਆਪਣੇ ਨੇੜੇ ਜਾਂ ਕਿਸੇ ਸ਼ਹਿਰ ਵਿੱਚ ਗੁਰਦੁਆਰੇ ਲੱਭੋ (OpenStreetMap), ਰਸਤੇ ਸਮੇਤ। ਇਸ ਲਈ ਫ਼ੋਨ ਤੋਂ ਤੁਹਾਡੀ ਥਾਂ ਪੁੱਛੀ ਜਾਂਦੀ ਹੈ। |
+| Find Gurdwaras near you or in a city (OpenStreetMap), with directions. Asks only for the approximate location. | ਆਪਣੇ ਨੇੜੇ ਜਾਂ ਕਿਸੇ ਸ਼ਹਿਰ ਵਿੱਚ ਗੁਰਦੁਆਰੇ ਲੱਭੋ (OpenStreetMap), ਰਸਤੇ ਸਮੇਤ। ਇਸ ਲਈ ਫ਼ੋਨ ਤੋਂ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਲਗਭਗ ਥਾਂ ਪੁੱਛੀ ਜਾਂਦੀ ਹੈ। |
 | Learn Gurmukhi / Punjabi, letters only: Alphabet and sounds and letter practice. Not needed when the whole section is on. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ, ਸਿਰਫ਼ ਅੱਖਰ: ਪੈਂਤੀ, ਧੁਨੀਆਂ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਅਭਿਆਸ। ਪੂਰਾ ਭਾਗ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਇਸ ਦੀ ਲੋੜ ਨਹੀਂ। |
 | Baby names with meanings, Gurmukhi, pronunciation and a shortlist. | ਬੱਚਿਆਂ ਦੇ ਨਾਮ: ਅਰਥ, ਗੁਰਮੁਖੀ, ਉਚਾਰਨ ਅਤੇ ਪਸੰਦ ਕੀਤੇ ਨਾਵਾਂ ਦੀ ਸੂਚੀ। |
 | Browse and stream audio from SikhLive.com (with permission). The app keeps text and links only, never the audio. | SikhLive.com ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭੋ ਅਤੇ ਸੁਣੋ (ਇਜਾਜ਼ਤ ਨਾਲ)। ਐਪ ਸਿਰਫ਼ ਲਿਖਤ ਅਤੇ ਲਿੰਕ ਰੱਖਦੀ ਹੈ, ਆਵਾਜ਼ ਕਦੇ ਨਹੀਂ। |
@@ -1392,7 +1392,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Upcoming Gurpurabs with countdown | ਆਉਣ ਵਾਲੇ ਗੁਰਪੁਰਬ, ਬਾਕੀ ਦਿਨਾਂ ਸਮੇਤ |
 | Month view with coloured dots | ਮਹੀਨੇ ਦਾ ਪੰਨਾ ਰੰਗਦਾਰ ਨਿਸ਼ਾਨਾਂ ਸਮੇਤ |
 | Reminders at 8 am | ਸਵੇਰੇ 8 ਵਜੇ ਯਾਦ-ਦਹਾਨੀ |
-| Asks for location, then lists Gurdwaras nearby | ਥਾਂ ਪੁੱਛ ਕੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਦਿਖਾਉਂਦਾ ਹੈ |
+| Asks for the approximate location, then lists Gurdwaras nearby ("about 2 km") | ਲਗਭਗ ਥਾਂ ਪੁੱਛ ਕੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਦਿਖਾਉਂਦਾ ਹੈ ("ਲਗਭਗ 2 ਕਿ.ਮੀ.") |
 | Search a city instead: common cities and spellings are known at once | ਜਾਂ ਸ਼ਹਿਰ ਲੱਭੋ: ਆਮ ਸ਼ਹਿਰ ਅਤੇ ਸ਼ਬਦ-ਜੋੜ ਤੁਰੰਤ ਪਛਾਣੇ ਜਾਂਦੇ ਹਨ |
 | Your own checked list and the Historical Gurdwaras of the city show first | ਤੁਹਾਡੀ ਆਪਣੀ ਜਾਂਚੀ ਸੂਚੀ ਅਤੇ ਉਸ ਸ਼ਹਿਰ ਦੇ ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਪਹਿਲਾਂ ਦਿਸਦੇ ਹਨ |
 | The search asks this server first (/api/gurdwaras/near), then OpenStreetMap itself | ਖੋਜ ਪਹਿਲਾਂ ਇਸ ਸਰਵਰ ਤੋਂ ਪੁੱਛਦੀ ਹੈ (/api/gurdwaras/near), ਫਿਰ ਸਿੱਧਾ OpenStreetMap ਤੋਂ |
@@ -1803,7 +1803,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Live radio is not resumed | ਸਿੱਧਾ ਰੇਡੀਓ ਮੁੜ ਨਹੀਂ ਸ਼ੁਰੂ ਹੁੰਦਾ |
 | Settings, Reset reading progress, forgets the position | ਸੈਟਿੰਗਾਂ, ਪੜ੍ਹਨ ਦੀ ਥਾਂ ਸਾਫ਼ ਕਰੋ ਨਾਲ ਇਹ ਥਾਂ ਵੀ ਭੁੱਲ ਜਾਂਦੀ ਹੈ |
 | Fetched at 06:00 IST (retries 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page. | ਸਵਿੱਚ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਭਾਰਤੀ ਸਮੇਂ 06:00 ਵਜੇ ਆਉਂਦਾ ਹੈ (ਮੁੜ 06:30, 07:00, 08:00); ਕਿਸੇ ਦਿਨ ਦਾ ਮੁੜ ਲਿਆਉਣਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੰਨੇ ਉੱਤੇ। |
-| Today's Hukamnama: date, Ang, Gurmukhi from BaniDB with Punjabi, English or Hindi (transliteration too), and the archive of earlier days | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ: ਤਾਰੀਖ਼, ਅੰਗ, BaniDB ਤੋਂ ਗੁਰਮੁਖੀ, ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ ਹਿੰਦੀ ਅਰਥ (ਰੋਮਨ ਲਿਪੀ ਵੀ), ਅਤੇ ਪਿਛਲੇ ਦਿਨ |
+| The Hukamnama page (one page since 27 Dec 2026, with feat_hukamnama): date, Ang, Gurmukhi from BaniDB with Punjabi, English or Hindi (transliteration too), and the archive of earlier days | ਹੁਕਮਨਾਮੇ ਦਾ ਪੰਨਾ (27 ਦਸੰਬਰ 2026 ਤੋਂ ਇੱਕੋ ਪੰਨਾ, feat_hukamnama ਸਮੇਤ): ਤਾਰੀਖ਼, ਅੰਗ, BaniDB ਤੋਂ ਗੁਰਮੁਖੀ, ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ ਹਿੰਦੀ ਅਰਥ (ਰੋਮਨ ਲਿਪੀ ਵੀ), ਅਤੇ ਪਿਛਲੇ ਦਿਨ |
 | Play streams the Hukamnama Audio from its SGPC link, Katha the Katha Audio, with SGPC named; if it fails, the text stays | ਚਲਾਓ SGPC ਦੇ ਲਿੰਕ ਤੋਂ ਹੁਕਮਨਾਮਾ, ਅਤੇ ਕਥਾ ਉਸ ਦੀ ਕਥਾ ਸੁਣਾਉਂਦਾ ਹੈ, SGPC ਦੇ ਨਾਮ ਸਮੇਤ; ਨਾ ਚੱਲੇ ਤਾਂ ਪਾਠ ਰਹਿੰਦਾ ਹੈ |
 | Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace | ਜਿਸ ਦਿਨ ਦੇ ਦਰਜਾ A ਜਾਂ B ਦੇ ਸਮੇਂ ਕੰਪਿਊਟਰ ਨੇ ਬਣਾਏ ਹੋਣ, ਪੰਗਤੀਆਂ ਨਾਲ-ਨਾਲ ਚਮਕਦੀਆਂ ਹਨ, ਨਹੀਂ ਤਾਂ ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ ਅਨੁਸਾਰ ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ |
 | Nothing but the date, the Ang and the two links is read from the SGPC page; no audio is downloaded, stored or proxied by the server | SGPC ਦੇ ਪੰਨੇ ਤੋਂ ਸਿਰਫ਼ ਤਾਰੀਖ਼, ਅੰਗ ਅਤੇ ਦੋ ਲਿੰਕ ਪੜ੍ਹੇ ਜਾਂਦੇ ਹਨ; ਸਰਵਰ ਕੋਈ ਆਵਾਜ਼ ਡਾਊਨਲੋਡ ਜਾਂ ਸੰਭਾਲ ਕੇ ਨਹੀਂ ਰੱਖਦਾ |
@@ -1832,7 +1832,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Important news only (with ASK_AI_KEY): a small model picks official announcements, date changes and emergencies, at most 2 a day, 10 minutes to Reject on the News page | ਸਿਰਫ਼ ਜ਼ਰੂਰੀ ਖ਼ਬਰਾਂ (ASK_AI_KEY ਨਾਲ): ਛੋਟਾ ਮਾਡਲ ਅਧਿਕਾਰਤ ਐਲਾਨ, ਤਾਰੀਖ਼ਾਂ ਦੀ ਤਬਦੀਲੀ ਅਤੇ ਐਮਰਜੈਂਸੀ ਚੁਣਦਾ ਹੈ, ਦਿਨ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ 2, ਖ਼ਬਰਾਂ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ ਨਾਮਨਜ਼ੂਰ ਕਰਨ ਲਈ 10 ਮਿੰਟ |
 | News page here: how many people per paper, the daily limit, the last sends, and Send a test to this browser | ਇੱਥੇ ਖ਼ਬਰਾਂ ਵਾਲਾ ਪੰਨਾ: ਹਰ ਅਖ਼ਬਾਰ ਲਈ ਕਿੰਨੇ ਲੋਕ, ਰੋਜ਼ਾਨਾ ਹੱਦ, ਪਿਛਲੀਆਂ ਭੇਜੀਆਂ, ਅਤੇ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ ਪਰਖ ਸੂਚਨਾ |
 | The count is 1 while it is offered. With Today's Hukamnama off, the server still fetches the day's text from BaniDB while somebody waits for it. | ਮਿਲਦੀ ਹੋਵੇ ਤਾਂ ਗਿਣਤੀ 1 ਹੈ। ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਬੰਦ ਹੋਵੇ ਤਾਂ ਵੀ, ਜਦੋਂ ਕੋਈ ਉਡੀਕ ਰਿਹਾ ਹੋਵੇ, ਸਰਵਰ ਦਿਨ ਦਾ ਪਾਠ BaniDB ਤੋਂ ਲਿਆਉਂਦਾ ਹੈ। |
-| Hukamnama pages and Settings, Reminders: Tell me when today's Hukamnama comes | ਹੁਕਮਨਾਮੇ ਦੇ ਪੰਨੇ, ਅਤੇ ਸੈਟਿੰਗਾਂ, ਯਾਦ-ਦਹਾਨੀਆਂ: ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਆਵੇ ਤਾਂ ਮੈਨੂੰ ਦੱਸੋ |
+| The Hukamnama page and Settings, Reminders: Tell me when today's Hukamnama comes | ਹੁਕਮਨਾਮੇ ਦਾ ਪੰਨਾ, ਅਤੇ ਸੈਟਿੰਗਾਂ, ਯਾਦ-ਦਹਾਨੀਆਂ: ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਆਵੇ ਤਾਂ ਮੈਨੂੰ ਦੱਸੋ |
 | One notification a day, when the day's text is on the server; a tap opens the Hukamnama; no Gurbani in it | ਦਿਨ ਵਿੱਚ ਇੱਕ ਸੂਚਨਾ, ਜਦੋਂ ਦਿਨ ਦਾ ਪਾਠ ਸਰਵਰ ਉੱਤੇ ਆ ਜਾਵੇ; ਟੈਪ ਕਰਨ ਤੇ ਹੁਕਮਨਾਮਾ ਖੁੱਲ੍ਹਦਾ ਹੈ; ਸੂਚਨਾ ਵਿੱਚ ਗੁਰਬਾਣੀ ਨਹੀਂ |
 | The daily reminder at a fixed time and this alert switch each other off, so there is never a second one | ਪੱਕੇ ਸਮੇਂ ਵਾਲੀ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ ਅਤੇ ਇਹ ਸੂਚਨਾ ਇੱਕ ਦੂਜੇ ਨੂੰ ਬੰਦ ਕਰਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਦੂਜੀ ਕਦੇ ਨਹੀਂ ਆਉਂਦੀ |
 | Daily Hukamnama page here: how many people, the last sends, and Send a test to this browser | ਇੱਥੇ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੰਨਾ: ਕਿੰਨੇ ਲੋਕ, ਪਿਛਲੀਆਂ ਭੇਜੀਆਂ, ਅਤੇ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ ਪਰਖ ਸੂਚਨਾ |
@@ -2030,7 +2030,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Save (website) or Save or share (phone) | ਸੰਭਾਲੋ (ਵੈੱਬਸਾਈਟ), ਜਾਂ ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ (ਫ਼ੋਨ) |
 | An optional daily reminder | ਮਰਜ਼ੀ ਨਾਲ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ |
 | No API of ours: each line and its Ang come from BaniDB, and the picture is made on the phone. The photo is never kept. | ਸਾਡੀ API ਨਹੀਂ: ਹਰ ਪੰਗਤੀ ਅਤੇ ਉਸ ਦਾ ਅੰਗ BaniDB ਤੋਂ, ਅਤੇ ਤਸਵੀਰ ਫ਼ੋਨ ਉੱਤੇ ਬਣਦੀ ਹੈ। ਤਸਵੀਰ ਕਦੇ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ। |
-| More shows a Status cards tile | ਹੋਰ ਵਿੱਚ ਸਟੇਟਸ ਕਾਰਡ ਦਾ ਬਟਨ |
+| More: Pangti of the day opens a page with Status cards beside it (Status cards has its own tile while Pangti of the day is off) | ਹੋਰ: ਅੱਜ ਦੀ ਪੰਗਤੀ ਦੇ ਪੰਨੇ ਉੱਤੇ ਨਾਲ ਹੀ ਸਟੇਟਸ ਕਾਰਡ ਹਨ (ਅੱਜ ਦੀ ਪੰਗਤੀ ਬੰਦ ਹੋਵੇ ਤਾਂ ਸਟੇਟਸ ਕਾਰਡ ਦਾ ਆਪਣਾ ਬਟਨ ਹੁੰਦਾ ਹੈ) |
 | Cards for today (a line of the Hukamnama), the next Gurpurab and Shaheedi day of the Calendar within 10 days, Shukrana, Sukh and Dukh Bhanjan | ਕਾਰਡ: ਅੱਜ (ਹੁਕਮਨਾਮੇ ਦੀ ਪੰਗਤੀ), 10 ਦਿਨਾਂ ਵਿੱਚ ਆਉਣ ਵਾਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ ਅਤੇ ਦੁਖ ਭੰਜਨ |
 | Each card shows one Gurbani line with its Ang, the bani name and the BaniDB credit; Another line gives a different one | ਹਰ ਕਾਰਡ ਉੱਤੇ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਅੰਗ, ਬਾਣੀ ਦੇ ਨਾਮ ਅਤੇ BaniDB ਦੇ ਨਾਮ ਸਮੇਤ; ਹੋਰ ਪੰਗਤੀ ਨਾਲ ਵੱਖਰੀ ਆਉਂਦੀ ਹੈ |
 | Five colours, three layouts, an optional meaning, the person's name and an optional photo | ਪੰਜ ਰੰਗ, ਤਿੰਨ ਰੂਪ, ਮਰਜ਼ੀ ਨਾਲ ਅਰਥ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਤਸਵੀਰ |
@@ -2162,7 +2162,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Give each person who helps here a name and password of their own. Every change they make is written down with their name. | ਇੱਥੇ ਮਦਦ ਕਰਨ ਵਾਲੇ ਹਰ ਵਿਅਕਤੀ ਨੂੰ ਆਪਣਾ ਨਾਮ ਅਤੇ ਪਾਸਵਰਡ ਦਿਓ। ਉਸ ਦੀ ਹਰ ਤਬਦੀਲੀ ਉਸ ਦੇ ਨਾਮ ਨਾਲ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। |
 | Password (at least {n1} characters) | ਪਾਸਵਰਡ (ਘੱਟੋ-ਘੱਟ {n1} ਅੱਖਰ) |
 | Tell them the password yourself. It is kept only as a code that cannot be read back, so nobody, you included, can see it again. If it is forgotten, set a new one. | ਪਾਸਵਰਡ ਉਸ ਨੂੰ ਆਪ ਦੱਸੋ। ਇਹ ਸਿਰਫ਼ ਅਜਿਹੇ ਕੋਡ ਵਜੋਂ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ ਜੋ ਮੁੜ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ, ਇਸ ਲਈ ਕੋਈ ਵੀ, ਤੁਸੀਂ ਵੀ, ਇਸ ਨੂੰ ਮੁੜ ਨਹੀਂ ਵੇਖ ਸਕਦੇ। ਭੁੱਲ ਜਾਵੇ ਤਾਂ ਨਵਾਂ ਰੱਖ ਦਿਓ। |
-| A helper can do everything here except: this page, Import content, Sign out everywhere, and your private library. A new password, Switch off and Remove end their sign-in at once. | ਸਹਾਇਕ ਇੱਥੇ ਸਭ ਕੁਝ ਕਰ ਸਕਦਾ ਹੈ, ਇਨ੍ਹਾਂ ਤੋਂ ਬਿਨਾਂ: ਇਹ ਪੰਨਾ, ਸਮੱਗਰੀ ਅੰਦਰ ਲਿਆਓ, ਹਰ ਥਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ, ਅਤੇ ਤੁਹਾਡੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ। ਨਵਾਂ ਪਾਸਵਰਡ, ਬੰਦ ਕਰੋ ਅਤੇ ਹਟਾਓ ਨਾਲ ਉਸ ਦਾ ਸਾਈਨ ਇਨ ਤੁਰੰਤ ਖ਼ਤਮ ਹੋ ਜਾਂਦਾ ਹੈ। |
+| A helper can do everything here except: this page, Import content, Sign out everywhere, the daily copies, and your private library. A new password, Switch off and Remove end their sign-in at once. | ਸਹਾਇਕ ਇੱਥੇ ਸਭ ਕੁਝ ਕਰ ਸਕਦਾ ਹੈ, ਇਨ੍ਹਾਂ ਤੋਂ ਬਿਨਾਂ: ਇਹ ਪੰਨਾ, ਸਮੱਗਰੀ ਅੰਦਰ ਲਿਆਓ, ਹਰ ਥਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ, ਰੋਜ਼ ਦੀਆਂ ਕਾਪੀਆਂ, ਅਤੇ ਤੁਹਾਡੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ। ਨਵਾਂ ਪਾਸਵਰਡ, ਬੰਦ ਕਰੋ ਅਤੇ ਹਟਾਓ ਨਾਲ ਉਸ ਦਾ ਸਾਈਨ ਇਨ ਤੁਰੰਤ ਖ਼ਤਮ ਹੋ ਜਾਂਦਾ ਹੈ। |
 | Last sign-in | ਪਿਛਲਾ ਸਾਈਨ ਇਨ |
 | New password | ਨਵਾਂ ਪਾਸਵਰਡ |
 | Can sign in | ਸਾਈਨ ਇਨ ਕਰ ਸਕਦਾ ਹੈ |
@@ -4154,6 +4154,38 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Professions, one per line | ਪੇਸ਼ੇ, ਹਰ ਪੰਕਤੀ ਵਿੱਚ ਇੱਕ |
 | UK | ਬਰਤਾਨੀਆ |
 | USA | ਅਮਰੀਕਾ |
+| Daily copy of your work | ਤੁਹਾਡੇ ਕੰਮ ਦੀ ਰੋਜ਼ ਦੀ ਕਾਪੀ |
+| Looking… | ਵੇਖ ਰਹੇ ਹਾਂ… |
+| Once a day the server keeps a copy of your lists, settings, app words, helpers and changes. It is on the same computer, so download one now and then and keep it on another disk. Posts, accounts and messages of other people are not in it. | ਸਰਵਰ ਰੋਜ਼ ਇੱਕ ਵਾਰ ਤੁਹਾਡੀਆਂ ਸੂਚੀਆਂ, ਸੈਟਿੰਗਾਂ, ਐਪ ਦੇ ਸ਼ਬਦਾਂ, ਸਹਾਇਕਾਂ ਅਤੇ ਤਬਦੀਲੀਆਂ ਦੀ ਕਾਪੀ ਰੱਖਦਾ ਹੈ। ਇਹ ਉਸੇ ਕੰਪਿਊਟਰ ਉੱਤੇ ਹੈ, ਇਸ ਲਈ ਕਦੇ ਕਦੇ ਇੱਕ ਡਾਊਨਲੋਡ ਕਰ ਕੇ ਕਿਸੇ ਹੋਰ ਡਿਸਕ ਉੱਤੇ ਰੱਖੋ। ਹੋਰ ਲੋਕਾਂ ਦੀਆਂ ਪੋਸਟਾਂ, ਖਾਤੇ ਅਤੇ ਸੁਨੇਹੇ ਇਸ ਵਿੱਚ ਨਹੀਂ ਹਨ। |
+| Make a copy now | ਹੁਣੇ ਕਾਪੀ ਬਣਾਓ |
+| Newest copy: <1>{x1}</1> ({x2} MB). {n3} kept, the last {n4} at most. | ਸਭ ਤੋਂ ਨਵੀਂ ਕਾਪੀ: <1>{x1}</1> ({x2} MB)। {n3} ਰੱਖੀਆਂ ਹਨ, ਵੱਧ ਤੋਂ ਵੱਧ ਪਿਛਲੀਆਂ {n4}। |
+| No copy is made yet. The first one comes by itself a few minutes after the server starts. | ਅਜੇ ਕੋਈ ਕਾਪੀ ਨਹੀਂ ਬਣੀ। ਪਹਿਲੀ ਕਾਪੀ ਸਰਵਰ ਚੱਲਣ ਤੋਂ ਕੁਝ ਮਿੰਟ ਬਾਅਦ ਆਪਣੇ ਆਪ ਬਣਦੀ ਹੈ। |
+| The last copy could not be made ({x1}). Is the disk full? | ਪਿਛਲੀ ਕਾਪੀ ਨਹੀਂ ਬਣ ਸਕੀ ({x1})। ਕੀ ਡਿਸਕ ਭਰ ਗਈ ਹੈ? |
+| Left out, because the file is damaged or too big: {x1}. The older copies still hold it. | ਇਹ ਛੱਡਿਆ ਗਿਆ, ਕਿਉਂਕਿ ਫ਼ਾਈਲ ਖ਼ਰਾਬ ਜਾਂ ਬਹੁਤ ਵੱਡੀ ਹੈ: {x1}। ਪੁਰਾਣੀਆਂ ਕਾਪੀਆਂ ਵਿੱਚ ਇਹ ਅਜੇ ਵੀ ਹੈ। |
+| Download the newest copy | ਸਭ ਤੋਂ ਨਵੀਂ ਕਾਪੀ ਡਾਊਨਲੋਡ ਕਰੋ |
+| A new copy is made. | ਨਵੀਂ ਕਾਪੀ ਬਣ ਗਈ। |
+| Nothing was changed since the newest copy, so it still holds everything. | ਸਭ ਤੋਂ ਨਵੀਂ ਕਾਪੀ ਤੋਂ ਬਾਅਦ ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ, ਇਸ ਲਈ ਉਸ ਵਿੱਚ ਸਭ ਕੁਝ ਹੈ। |
+| The file could not be fetched. | ਫ਼ਾਈਲ ਨਹੀਂ ਆ ਸਕੀ। |
+| That copy is not kept any more. | ਉਹ ਕਾਪੀ ਹੁਣ ਨਹੀਂ ਰੱਖੀ ਹੋਈ। |
+| For a Punjabi or Hindi reader | ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਪੜ੍ਹਨ ਵਾਲੇ ਲਈ |
+| Send this file to a person who reads the language well. The words seen most come first. They press OK or write better words, and send it back; you load it here. | ਇਹ ਫ਼ਾਈਲ ਉਸ ਨੂੰ ਭੇਜੋ ਜੋ ਭਾਸ਼ਾ ਚੰਗੀ ਤਰ੍ਹਾਂ ਪੜ੍ਹਦਾ ਹੋਵੇ। ਸਭ ਤੋਂ ਵੱਧ ਦਿਸਣ ਵਾਲੇ ਸ਼ਬਦ ਪਹਿਲਾਂ ਹਨ। ਉਹ OK ਦਬਾਏ ਜਾਂ ਬਿਹਤਰ ਸ਼ਬਦ ਲਿਖੇ, ਅਤੇ ਵਾਪਸ ਭੇਜੇ; ਤੁਸੀਂ ਇੱਥੇ ਪਾਓ। |
+| The reading page works on a phone with no internet. The table opens in Excel. | ਪੜ੍ਹਨ ਵਾਲਾ ਪੰਨਾ ਫ਼ੋਨ ਉੱਤੇ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਸਾਰਣੀ ਐਕਸਲ ਵਿੱਚ ਖੁੱਲ੍ਹਦੀ ਹੈ। |
+| Language of the reader | ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਭਾਸ਼ਾ |
+| Download the reading page | ਪੜ੍ਹਨ ਵਾਲਾ ਪੰਨਾ ਡਾਊਨਲੋਡ ਕਰੋ |
+| Download the table | ਸਾਰਣੀ ਡਾਊਨਲੋਡ ਕਰੋ |
+| Load the filled file | ਭਰੀ ਹੋਈ ਫ਼ਾਈਲ ਪਾਓ |
+| Reading the file… | ਫ਼ਾਈਲ ਪੜ੍ਹ ਰਹੇ ਹਾਂ… |
+| <1>{n1} to change</1>, {x2} marked OK, {n3} left out. | <1>{n1} ਬਦਲਣੇ ਹਨ</1>, {x2} ਠੀਕ ਹਨ, {n3} ਛੱਡੇ ਗਏ। |
+| OK only means that the reader left the words as they are. It does not mark a row of a list as checked: do that in the list. | OK ਦਾ ਮਤਲਬ ਸਿਰਫ਼ ਇਹ ਹੈ ਕਿ ਪੜ੍ਹਨ ਵਾਲੇ ਨੇ ਸ਼ਬਦ ਜਿਵੇਂ ਸਨ ਉਵੇਂ ਰਹਿਣ ਦਿੱਤੇ। ਇਸ ਨਾਲ ਸੂਚੀ ਦੀ ਕਤਾਰ ਜਾਂਚੀ ਹੋਈ ਨਹੀਂ ਬਣਦੀ: ਉਹ ਸੂਚੀ ਵਿੱਚ ਕਰੋ। |
+| Now | ਹੁਣ |
+| The first 200 are shown here. Save takes all {n1}. | ਇੱਥੇ ਪਹਿਲੇ 200 ਦਿਸਦੇ ਹਨ। ਸੰਭਾਲੋ ਸਾਰੇ {n1} ਲੈਂਦਾ ਹੈ। |
+| Left out | ਛੱਡੇ ਗਏ |
+| Save {n1} change{s} | {n1} ਤਬਦੀਲੀਆਂ ਸੰਭਾਲੋ |
+| {n1} words saved. The app shows them within five minutes. Undo takes them all back. | {n1} ਸ਼ਬਦ ਸੰਭਾਲੇ ਗਏ। ਐਪ ਪੰਜ ਮਿੰਟਾਂ ਵਿੱਚ ਦਿਖਾਏਗੀ। ਵਾਪਸ ਕਰੋ ਨਾਲ ਸਾਰੇ ਮੁੜ ਆਉਂਦੇ ਹਨ। |
+| Choose Punjabi or Hindi. | ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਚੁਣੋ। |
+| This is not the reader's file: the columns "now", "ok_or_change_to" and "key" must be there. Save the table as "CSV UTF-8" and keep its first line and every column. | ਇਹ ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ: "now", "ok_or_change_to" ਅਤੇ "key" ਵਾਲੇ ਖਾਨੇ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ। ਸਾਰਣੀ ਨੂੰ "CSV UTF-8" ਵਜੋਂ ਸਾਂਭੋ ਅਤੇ ਪਹਿਲੀ ਲਾਈਨ ਤੇ ਹਰ ਖਾਨਾ ਰਹਿਣ ਦਿਓ। |
+| {x1}. Please change this one by hand in its list. | {x1}। ਇਸ ਨੂੰ ਇਸ ਦੀ ਸੂਚੀ ਵਿੱਚ ਹੱਥ ਨਾਲ ਬਦਲੋ। |
+| There is nothing to change in this file. | ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਕੁਝ ਨਹੀਂ ਹੈ। |
 
 ## Short words: menu, headings, buttons, boxes (513), backend/adminwordspage.js
 

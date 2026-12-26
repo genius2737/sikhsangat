@@ -98,20 +98,20 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     ),
   });
 
-  // Checked in: src/gurdwaras/logic.ts (OVERPASS, NOMINATIM, roundCoord, LOCATION_NOTICE), src/gurdwaras/find.ts (coarse,
+  // Checked in: src/gurdwaras/logic.ts (OVERPASS, NOMINATIM, coarse, LOCATION_NOTICE), src/gurdwaras/find.ts (
   // findNear, findTown), backend/gurdwarafind.js (areas and towns only), src/gurdwaras/hooks.ts, app/gurdwara-map.tsx and
   // src/gurdwaras/maps.ts (what Google's map is asked, and the note before it).
   add(on('gurdwaras'), {
     id: 'gurdwaras', title: 'Finding Gurdwaras near you',
     paras: [
       ...(server ? [
-        'Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 1 km and sends that area to our server, which asks OpenStreetMap and keeps only what the map answers for that area, never who asked. If our server does not answer, the app sends an area rounded to about 100 metres to the OpenStreetMap search service at overpass-api.de, or to overpass.private.coffee, a community copy that OpenStreetMap does not run.',
+        'Only when you ask for Gurdwaras near you, and allow it, the app reads your approximate location. It rounds it to about 1 km and sends that area to our server, which asks OpenStreetMap and keeps only what the map answers for that area, never who asked. If our server does not answer, the app sends that same area to the OpenStreetMap search service at overpass-api.de, or to overpass.private.coffee, a community copy that OpenStreetMap does not run.',
         'If you type a town that the app does not know, its name is sent to our server, which asks OpenStreetMap’s place search, nominatim.openstreetmap.org. If our server does not answer, the app asks that search itself. Our server may keep where a town is, never who asked, and your own location is not saved.',
       ] : [
-        'Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 100 metres and sends that area to the OpenStreetMap search service at overpass-api.de. If that does not answer, the same search goes to overpass.private.coffee, a community copy that OpenStreetMap does not run.',
+        'Only when you ask for Gurdwaras near you, and allow it, the app reads your approximate location. It rounds it to about 1 km and sends that area to the OpenStreetMap search service at overpass-api.de. If that does not answer, the same search goes to overpass.private.coffee, a community copy that OpenStreetMap does not run.',
         'If you type a town instead, its name is sent to OpenStreetMap’s place search, nominatim.openstreetmap.org. Your location is not saved and is never sent to our server.',
       ]),
-      ...(on('gurdwara_google_map') ? ['When you open the Google map of a Gurdwara, a town or the area around you (rounded to about 1 km), Google receives that place and your IP address. If you ask it for directions, Google also receives the start you type, or where you are, rounded to about 100 metres. The app says this before the first Google map, and Google handles it under its own privacy policy.'] : []),
+      ...(on('gurdwara_google_map') ? ['When you open the Google map of a Gurdwara, a town or the area around you (rounded to about 1 km), Google receives that place and your IP address. If you ask it for directions, Google also receives the start you type, or your approximate place, rounded to about 1 km. The app says this before the first Google map, and Google handles it under its own privacy policy.'] : []),
     ],
   });
 
@@ -215,7 +215,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   add(true, {
     id: 'permissions', title: 'What the app asks your phone for', paras: ['You can say no to any of these. The rest of the app keeps working.'],
     points: pick(
-      on('gurdwaras') && 'Location: only to find Gurdwaras near you, or the way to one, when you ask.',
+      on('gurdwaras') && 'Approximate location: only to find Gurdwaras near you, or the way to one, when you ask.',
       'Notifications and alarms: for the reminders and alerts you set.',
       'Microphone: only when you choose something that listens or records, such as Sing Kirtan or Learn. What it hears stays on your device, unless you send a recording with a recorder code.',
       kirat && on('familytree') ? 'Photos: only the ones you choose, for a Kirat post or your family tree.'
