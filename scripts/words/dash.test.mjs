@@ -32,6 +32,12 @@ for (const [rows, re] of [[pages, /^Nothing opens outside|opens outside the app/
 for (const t of ['A brand new switch: shows a thing nobody wrote about yet. Off: nothing changes.', 'This page has a long new text that explains a new thing.', '\u0001Press <1>the new button</1> for a new thing.\u0001the new button']) assert.ok(left(t), 'a new line is caught: ' + t);
 ok(`a new switch, page text or line with a link would be caught (${switches} switches read)`);
 
+// App settings shows every switch that is on as one line of some 20,000 letters: read name by name.
+const every = [...read('backend/server.js').matchAll(/key: 'feat_\w+', label: '((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'").replace(/^Feature: /, '')).join(' · ');
+assert.ok(every.length > 3000 && W.say(every)?.split(' · ').length === every.split(' · ').length, 'the list of all switches that are on');
+ok('the long list of switches that are on');
+assert.equal(W.say('Empty · HTTP 200'), `${W.say('Empty')} · HTTP 200`, 'the result of a feature check');
+
 // ---------- the Punjabi lines ----------
 const holes = (t) => [...new Set((t.match(/\{([nx]\d)\}|<\d\/?>/g) || []))].sort();
 for (const [en, pa] of Object.entries(LONG)) {

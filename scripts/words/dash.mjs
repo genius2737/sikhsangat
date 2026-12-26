@@ -68,7 +68,7 @@ function linesOf(html) {
   const go = (e) => {
     if (e.tagName !== 'ROOT' ? ours(e) : true) for (const run of W.lines(e)) { const whole = W.lineOf(run); if (!WORD.test(letters(whole))) continue; const parts = run.map((n) => (n.nodeType === 3 ? n : n.childNodes.length === 1 && n.childNodes[0].nodeType === 3 ? n.childNodes[0] : null)).filter(Boolean); add('\u0001' + whole + '\u0001' + parts.filter((n) => WORD.test(letters(n.data)) && ours(n.parent)).map((n) => n.data.trim()).join('\u0002')); parts.forEach((n) => inRun.add(n)); }
     for (const n of e.childNodes) { if (n.nodeType === 3) { if (!inRun.has(n) && (e.tagName === 'ROOT' || ours(e))) add(n.data); else if (!inRun.has(n) && !e.closest(W.OWN)) add('\u0002' + n.data); } else go(n); }
-    if (e.tagName !== 'ROOT') for (const k of W.NAMES) if (e.attrs[k] && (ours(e) || k === 'data-label')) add(e.attrs[k]);
+    if (e.tagName !== 'ROOT') for (const k of W.NAMES) if (e.attrs[k] && (ours(e.tagName === 'TEXTAREA' ? e.parent : e) || k === 'data-label')) add(e.attrs[k]);
   };
   go(parse(html)); return out;
 }
@@ -185,7 +185,7 @@ export function answers() {
 // Left in Latin letters on purpose: names of products, sites, people's apps, files and formats, units and codes.
 export const KEEP = /\b(Sangat Saathi|AMRITVELA TRUST LIVE|SikhNet Play|SikhNet|SikhLive|SikhSong|Sikh-History|YouTube|SoundCloud|Spotify|Vimeo|WhatsApp|Apple Music|Apple|Google|BaniDB|OpenStreetMap|Anthropic|Expo push token|Expo|Windows|Android|iPhone|iPad|Chrome|Edge|Wi-Fi|WebP|Unicode|Claude|Whisper|Web Audio|Ctrl|Enter|Tab|Esc|Shift|A or B|keys?|[Ii]d|px|dB|k?Hz|mp3|m4a|ogg|wav|webm|csv|sitemap|git|localhost|tunnel|scrypt|hash|hex|https?|zip|InScript|highpass|lowpass|afftdn|loudnorm|singpitch|singbacking|feed|Atom|KEEPME)\b/g;
 // A path, an address, a file, a setting of the server, a command or a code.
-const CODE = /npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json\.bak|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
+const CODE = /\b[0-9a-f]{12} \| [\w ]+|npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json\.bak|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
 // What the owner has to type or read letter by letter: values of a setting or a column, examples of typing, headings of a file in docs.
 const AS_IS = /\b(Shabad OS|X-Frame-Options|frame-ancestors|owner to ask|deployable yes|Subliminal Affirmation|approx\.|week, month, season|all(?= ਹੋਣਾ)|(review|on|off|free|once|signedout|google)(?=\)| =| ਲਈ)|HAR-preet|preet|paani|vaahiguroo|namaste|true|false|null|tag|ids|conf|sung|sequence|trackId|mera man lochai gur darshan taaee|bhai-harjinder-singh-sri-nagar-wale|Start-Affirmations|Harmonium, Nitnem|Chandi di Vaar(?= ਲਿਖ)|Raag list|Our own copies|Tune guide|via list|\bapi|\bhs|urls)/g;
 export function left(en) { // what stays in English of a line, or '' when none of it does
