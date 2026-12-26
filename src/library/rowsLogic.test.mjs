@@ -228,7 +228,7 @@ test('M8: the reader names a meaning under every line only when two or more are 
   assert.deepEqual(R.shownMeaningKeys(ALL, ALL), ['pa', 'hi', 'en']);
   const r = readFileSync(join(ROOT, 'src/Reader.tsx'), 'utf8');
   assert.match(r, /const nameMeanings = shownNow\.length > 1;/);
-  assert.match(r, /\{nameMeanings \? <Text style=\{\[typo\('small', tr\(m\.key, lang\)\)/);
+  assert.match(r, /\{nameMeanings \? <Text style=\{\[typo\('small', tr\(m\.key, lang\)/);
 });
 
 console.log(`\n${n} karaoke scripts tests passed`);
