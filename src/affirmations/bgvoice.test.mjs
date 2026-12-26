@@ -176,10 +176,10 @@ test('no battery permission in the first store release; one setting in app.json 
   assert.deepEqual(names({ askBattery: true }), [...PERMISSIONS, BATTERY]);
   assert.ok(!app.android.permissions.some((p) => /BATTERY/.test(p)));
   assert.match(fs.readFileSync('plugins/withBgVoice.js', 'utf8'), /askBattery: !!cfg\.extra\?\.askBattery/);
-  // Without it the button opens the phone's settings for the app, and the words say what to choose there.
+  // Without it there is no button, and the words say where it is in the phone's settings and what to choose.
   const js = fs.readFileSync('src/affirmations/bgvoiceNative.ts', 'utf8');
   assert.match(js, /ASK_BATTERY = Constants\.expoConfig\?\.extra\?\.askBattery === true/);
-  assert.match(js, /if \(k === 'battery' && !ASK_BATTERY\) \{ Linking\.openSettings\(\)/);
-  assert.match(fs.readFileSync('app/affirmations/voice.tsx', 'utf8'), /setting && !ok \? A\.batteryHow/);
+  const page = fs.readFileSync('app/affirmations/voice.tsx', 'utf8');
+  assert.match(page, /setting && !ok \? A\.batteryHow/); assert.match(page, /\{!ok && !setting \? <View/, 'no dead button');
 });
 console.log(`${n} tests passed`);

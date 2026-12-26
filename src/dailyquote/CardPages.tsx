@@ -15,7 +15,7 @@ export function CardPages({ here, lang }: { here: 'daily-quote' | 'status-cards'
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
       {/* Replaced, not opened on top: Back leaves the two together. */}
-      {pages.map((p) => <Pill key={p.id} label={chromeText(lang as 'en', p.label)} active={p.id === here} onPress={() => { if (p.id !== here) router.replace(`/${p.id}` as never); }} />)}
+      {pages.map((p) => <Pill key={p.id} label={chromeText(lang as 'en', p.label)} active={p.id === here} onPress={() => { if (p.id !== here) router.replace((p.id === 'daily-quote' ? '/daily-quote' : '/status-cards') as never); }} />)}
     </View>
   );
 }

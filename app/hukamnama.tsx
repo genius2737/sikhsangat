@@ -53,6 +53,7 @@ function Hukamnama() {
   const { state: appState, isFav } = useApp();
   const lang = useAppLang();
   const locale = pageLocale(lang);
+  const pageWords = (en: string, v?: Record<string, string | number>) => chromeText(lang, en, v);
   const { date } = useLocalSearchParams<{ date?: string }>();
   const want = typeof date === 'string' ? dateOfKey(hukamKey(date)) : null; // an earlier day; null: today's
   const serverOn = on('daily_hukamnama');
@@ -120,7 +121,7 @@ function Hukamnama() {
   // Follow along at a reading pace, with Paath audio off (with it on, the reader's bar has the same already).
   const { wpm, setWpm } = usePaathPrefs();
   const follow: ReaderFollow | undefined = serverOn ? {
-    start: tr('follow', lang), stop: tr('stop', lang), note: tr('followHint', lang), next: chromeText(lang, 'Next line'), paceLabel: tr('wpm', lang),
+    start: tr('follow', lang), stop: tr('stop', lang), note: tr('followHint', lang), next: pageWords('Next line'), paceLabel: tr('wpm', lang),
     pace: wpm, paces: [wpm - WPM_STEP, wpm, wpm + WPM_STEP].filter((n) => n >= MIN_WPM && n <= MAX_WPM), paceName: String, setPace: setWpm, lineMs,
   } : undefined;
 
@@ -169,7 +170,7 @@ function Hukamnama() {
     <View style={{ marginBottom: 24, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320 }} />
       <Text accessibilityRole="header" style={[typo('title', dayLabel(day.date, locale)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date, locale)}</Text>
-      {note(calendarLine(new Date(day.date + 'T12:00:00'), (en, v) => chromeText(lang, en, v), lang))}
+      {note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang))}
       {note(tr('place', lang))}
       <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
       {want && isSaved ? note(ct(shown?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama')) : null}

@@ -6,7 +6,7 @@
 //   POST_NOTIFICATIONS: the notification itself.
 //   REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is left out (owner, 26 Dec 2026: not in the first store release, Google restricts it).
 //   The voice does not need it: the person can choose Unrestricted in the phone's own settings for the app, and the permission
-//   screen says how. To bring back Android's own question, set "askBattery": true under "extra" in app.json, the one
+//   screen says where. To bring back Android's own question, set "askBattery": true under "extra" in app.json, the one
 //   setting: it adds the permission here and that question's button in src/affirmations/OnOffSwitch.tsx.
 //   SYSTEM_ALERT_WINDOW is added by plugins/withOverlay.js (job 92), not here; this module only reads whether it is granted.
 const PERMISSIONS = [

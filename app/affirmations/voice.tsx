@@ -275,7 +275,7 @@ export default function BackgroundVoiceSettings() {
                 <Card key={k}>
                   <Text style={[typo('bodyStrong', now), { color: t.ink }]}>{now}</Text>
                   <Text style={[typo('body', why), { color: t.ink, marginTop: 4 }]}>{why}</Text>
-                  {!ok ? <View style={{ marginTop: 10 }}><Button title={L(V.openSettings)} tone="ghost" onPress={() => openPermission(k)} /></View> : null}
+                  {!ok && !setting ? <View style={{ marginTop: 10 }}><Button title={L(V.openSettings)} tone="ghost" onPress={() => openPermission(k)} /></View> : null}
                 </Card>
               );
             })}

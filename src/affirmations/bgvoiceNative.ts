@@ -1,7 +1,7 @@
 // The Android helper for the background voice (modules/sangat-bgvoice): a foreground service with a media-style
 // notification (Pause/Play, Stop), audio focus and a partial wake lock, plus the three permission screens.
 // On the web, on iPhone and in Expo Go it is null, and every caller checks for that first.
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { requireOptionalNativeModule } from 'expo';
 
@@ -52,11 +52,11 @@ export function permissionKeys(): PermKey[] {
   return overlay ? ['overlay', 'battery', 'notifications'] : ['battery', 'notifications'];
 }
 // Whether this build may show Android's own battery question (extra.askBattery in app.json, see plugins/withBgVoice.js; not in the
-// first store release). Without it the battery button opens the phone's settings for this app, where the person chooses.
+// first store release). Without it there is no battery button: the words say where
+// the person finds it in the phone's own settings (no screen opens those itself: src/links/open.ts).
 export const ASK_BATTERY = Constants.expoConfig?.extra?.askBattery === true;
 export function openPermission(k: PermKey): boolean {
   if (!native) return false;
-  if (k === 'battery' && !ASK_BATTERY) { Linking.openSettings().catch(() => {}); return true; }
   try { return k === 'overlay' ? native.openOverlaySettings() : k === 'battery' ? native.openBatterySettings() : native.openNotificationSettings(); } catch { return false; }
 }
 export function readBattery(): { level: number | null; charging: boolean } {

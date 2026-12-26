@@ -2,7 +2,7 @@
 // voice and the words over other apps run in (the voice itself can stay off); Off ends everything, the same as Turn off in
 // the Android notification. It runs all day until Off. Before the first On, the photosensitivity notice must be accepted.
 // Android also offers "Start again after the phone restarts" (only in a build that has it) and what the person can do
-// themselves so the phone does not stop it: the phone's own battery setting for this app (or Android's own question, in a build
+// themselves so the phone does not stop it: where the phone's own battery setting for this app is (or Android's own question, in a build
 // with "askBattery", plugins/withBgVoice.js), with the reason shown first. On the web and on iPhone it says plainly that the all-day,
 // over-other-apps part needs the Android app.
 import React, { useCallback, useEffect, useState } from 'react';
@@ -79,7 +79,7 @@ export default function OnOffSwitch() {
             <View style={{ marginTop: 8 }}>
               <Text accessibilityRole="header" style={[typo('bodyStrong', L(A.batteryTitle)), { color: t.ink }]}>{L(A.batteryTitle)}</Text>
               <Text style={[typo('body', L(ASK_BATTERY ? A.batteryWhy : A.batteryHow)), { color: t.ink, marginTop: 4 }]}>{L(ASK_BATTERY ? A.batteryWhy : A.batteryHow)}</Text>
-              <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(ASK_BATTERY ? A.batteryButton : A.batterySettings)} tone="ghost" onPress={() => openPermission('battery')} /></View>
+              {ASK_BATTERY ? <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(A.batteryButton)} tone="ghost" onPress={() => openPermission('battery')} /></View> : null}
             </View>
           ) : batteryOk ? <Help>{L(A.batteryDone)}</Help> : null}
         </>

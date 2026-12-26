@@ -287,7 +287,7 @@ test('plain roman: BaniDB shapes seen in Gurbani (chained verse numbers, Hindi n
 test('the reader\'s own transliteration lines keep BaniDB\'s spelling (they help pronounce)', () => {
   const src = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
   assert.match(src('../../app/pothi/shabad.tsx'), /\{l\.roman\}<\/Text>/, 'Kirtan Pothi reader line');
-  assert.match(src('../../app/daily-hukamnama.tsx'), /<AidLines line=\{aids\[i\]\} reading=\{reading\} raw /, 'Daily Hukamnama transliteration');
+  assert.match(src('../../app/hukamnama.tsx'), /<Reader /, 'the Hukamnama, its audio day too, is in that reader');
   for (const f of ['../../src/Reader.tsx', '../../app/hukamnama.tsx', '../../app/sggs.tsx']) {
     let text = ''; try { text = src(f); } catch { continue; }
     assert.ok(!/plainRoman|plainTitle/.test(text), `${f} shows BaniDB's spelling as it is`);

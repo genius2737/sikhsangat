@@ -84,7 +84,7 @@ test('one On/Off: the notice comes before the first On, Off ends everything, the
   assert.match(ui, /TEXT\.notice/);
   assert.match(ui, /stopSession\('user'\)/);
   assert.ok(ui.indexOf('A.batteryWhy') > -1 && ui.indexOf('A.batteryWhy') < ui.indexOf("openPermission('battery')"), 'reason before the button');
-  assert.match(ui, /ASK_BATTERY \? A\.batteryWhy : A\.batteryHow/); assert.match(ui, /ASK_BATTERY \? A\.batteryButton : A\.batterySettings/, 'never "Ask Android" in a build that cannot');
+  assert.match(ui, /ASK_BATTERY \? A\.batteryWhy : A\.batteryHow/); assert.match(ui, /\{ASK_BATTERY \? <View[^\n]*A\.batteryButton/, 'never "Ask Android" in a build that cannot');
   assert.match(ui, /restartInBuild \?/, 'the restart choice is offered only in a build that has it');
   assert.match(read('app/affirmations/voice.tsx'), /<OnOffSwitch \/>/);
   assert.match(read('app/affirmations/background.tsx'), /<OnOffSwitch \/>/);
