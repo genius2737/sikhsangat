@@ -13,6 +13,7 @@ import { S as EN } from '@/affirmations/strings';
 import { useAffText } from '@/affirmations/useText';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { useAffLayout } from '@/affirmations/layout';
+import ComputerCard from '@/affirmations/ComputerCard';
 
 const ICONS: Record<ThemeId, IconName> = {
   calm: 'leaf', confidence: 'star', gratitude: 'heart', health: 'walk', focus: 'eye', sleep: 'moon', courage: 'flame',
@@ -42,6 +43,8 @@ export default function Affirmations() {
       <Screen>
         <Text accessibilityRole="header" style={[typo('title', S.subtitle), { color: t.ink }]}>{S.subtitle}</Text>
         <P muted style={{ marginTop: 4, marginBottom: 12 }}>{S.intro}</P>
+        {/* On a computer: Start for the small window over other programs, and the Windows program; on a phone one line about it. */}
+        <ComputerCard />
         {!ready ? <FirstNote /> : null}
 
         <SectionTitle title={S.themes} />

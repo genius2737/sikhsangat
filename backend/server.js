@@ -5,6 +5,7 @@
 //              GET /api/library/track/:id/words (word timings; 200 { id, none: true } when the track has none, 404 for an unknown track),
 //              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 200 { id, none: true } otherwise),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
+//              GET /api/affirmations/windows, GET /api/affirmations/windows.zip (Positive affirmations: the program for Windows)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones), GET /api/pothi/shabads?source= (Shabads with kirtan)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
@@ -111,6 +112,7 @@ const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
 const sehaj = require('./sehaj');
+const affirmWindows = require('./affirmwindows');
 const sehajCorrectedDir = process.env.SEHAJ_CORRECTED_DIR || path.join(DATA_DIR, 'sehaj-corrected');
 const avLocal = require('./amritvelalocal');
 const avLocalDir = process.env.AMRITVELA_LOCAL_DIR || path.join(DATA_DIR, 'amritvela-audio');
@@ -546,6 +548,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_bg_voice', label: 'Feature: Background voice for affirmations (a calm voice at a low audible volume, only after the person presses Start; Run all day on Android; needs Positive affirmations on every screen)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_edit', label: 'Feature: Change affirmation lists (edit, reorder, add, duplicate and reset the ready lists and your own; safety limits cannot be changed)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_layout', label: 'Feature: Affirmations layout (each group of choices on a paper card, the player\'s controls grouped under labels, the words on a quiet panel; every notice and safety limit unchanged)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirm_small_window', label: 'Feature: Affirmations on a computer (one Start on the website: a small window that stays over other programs in Chrome and Edge, or the words in the page; needs Positive affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirm_windows', label: 'Feature: Affirmations program for Windows (offers the download on Positive affirmations; the file is made from desktop/affirmations; needs Positive affirmations)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sync_saved_simran', label: 'Feature: Save my progress online also keeps Saved items and Simran counts (needs Save my progress online on; the settings stay on the phone)', type: 'select', options: ['on', 'off'] },
@@ -730,6 +734,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: the Calm, Confidence, Sleep and other lists must be editable, and new lists can be
   // added): every line of a ready list can be changed in place; the original can always be brought back.
   'feat_affirm_edit',
+  // On since 2026-12-26 (owner, 25 Dec: "if somebody opens our link they should be able to start it", "there should be an option
+  // for downloading"): Positive affirmations itself, its Start on a computer and the Windows program's download.
+  'feat_affirmations', 'feat_affirm_small_window', 'feat_affirm_windows',
   // On since 2026-12-20 (owner: "Reminders in calendars are not working"): calendar reminders on the phone, and on the
   // web sent by this server at their time so they arrive with the page closed (backend/remindpush.js).
   'feat_reminders_fix',
@@ -1665,6 +1672,7 @@ const libraryHealthApi = libraryHealth.create({
   own: () => { const i = loadConfig().feat_local_library === 'on' ? privateLibrary() : null; return { state: !i ? 'off' : i.items.length ? 'on' : 'none', key: privateLibCache.at, items: i ? i.items.map((x) => ({ id: x.id, title: x.title, artist: x.ragi, disk: kirtanLocal.fileOf(i.root, x.file) })) : [] }; },
 });
 if (process.env.LIBRARY_CHECK !== 'off') libraryHealthApi.start();
+const affirmWindowsApi = affirmWindows.routes({ send, on: () => { const c = loadConfig(); return c.feat_affirmations === 'on' && c.feat_affirm_windows === 'on'; } });
 const PLAY_LISTS = { radio: 'Radio stations', kirtan: 'Kirtan library', library: 'Library (SikhLive)', sehaj: 'Sehaj Paath', hukamnama: 'Daily Hukamnama and Katha', amritvela: 'Amritvela (local files)', vyakhya: 'Vyakhya', links: 'Katha, videos and other links' };
 // The dashboard's first page (M58): what fails to play in every list, recordings that are not on the server at all, and
 // what waits for somebody.
@@ -2238,6 +2246,8 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const local = localIndex();
       return local.at ? kirtanLocal.serve(req, res, local.index, parts[2]) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
     }
+    // Positive affirmations: the Windows program as a .zip (backend/affirmwindows.js).
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'affirmations' && parts.length === 3) return affirmWindowsApi(req, res, parts[2]);
     // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
     // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {

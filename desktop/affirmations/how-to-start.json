@@ -1,0 +1,32 @@
+{
+ "en": {
+  "title": "Positive affirmations for Windows: how to start",
+  "steps": [
+   "Open your Downloads folder, right-click the zip file and choose Extract All.",
+   "Open the new folder and double-click Start-Affirmations. If Windows shows a warning, choose More info, then Run anyway.",
+   "Read the short note, then press the big Start. To stop, press Stop, or right-click the small icon by the clock."
+  ],
+  "help": "If Windows does not let it open: right-click the zip file, choose Properties, tick Unblock, press OK, and extract it again. A work or school computer may not allow it.",
+  "about": "For Windows 10 and 11. It works without the internet, installs nothing and sends nothing. The words are faint and fade slowly, and these limits cannot be changed. To remove it, untick Start with Windows, choose Quit at the icon by the clock, and delete the folder."
+ },
+ "pa": {
+  "title": "ਵਿੰਡੋਜ਼ ਲਈ ਸਕਾਰਾਤਮਕ ਕਥਨ: ਕਿਵੇਂ ਸ਼ੁਰੂ ਕਰੀਏ",
+  "steps": [
+   "ਆਪਣਾ Downloads ਫੋਲਡਰ ਖੋਲ੍ਹੋ, zip ਫਾਈਲ ਉੱਤੇ ਸੱਜਾ ਕਲਿੱਕ ਕਰੋ ਅਤੇ Extract All ਚੁਣੋ।",
+   "ਨਵਾਂ ਫੋਲਡਰ ਖੋਲ੍ਹੋ ਅਤੇ Start-Affirmations ਉੱਤੇ ਦੋ ਵਾਰ ਕਲਿੱਕ ਕਰੋ। ਜੇ ਵਿੰਡੋਜ਼ ਚੇਤਾਵਨੀ ਦਿਖਾਵੇ ਤਾਂ More info, ਫਿਰ Run anyway ਚੁਣੋ।",
+   "ਛੋਟੀ ਸੂਚਨਾ ਪੜ੍ਹੋ, ਫਿਰ ਵੱਡਾ Start ਦਬਾਓ। ਰੋਕਣ ਲਈ Stop ਦਬਾਓ, ਜਾਂ ਘੜੀ ਕੋਲ ਛੋਟੇ ਨਿਸ਼ਾਨ ਉੱਤੇ ਸੱਜਾ ਕਲਿੱਕ ਕਰੋ।"
+  ],
+  "help": "ਜੇ ਵਿੰਡੋਜ਼ ਇਸਨੂੰ ਖੁੱਲ੍ਹਣ ਨਾ ਦੇਵੇ: zip ਫਾਈਲ ਉੱਤੇ ਸੱਜਾ ਕਲਿੱਕ ਕਰੋ, Properties ਚੁਣੋ, Unblock ਉੱਤੇ ਨਿਸ਼ਾਨ ਲਾਓ, OK ਦਬਾਓ, ਅਤੇ ਫਿਰ ਦੁਬਾਰਾ Extract ਕਰੋ। ਕੰਮ ਜਾਂ ਸਕੂਲ ਦਾ ਕੰਪਿਊਟਰ ਸ਼ਾਇਦ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ।",
+  "about": "ਵਿੰਡੋਜ਼ 10 ਅਤੇ 11 ਲਈ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ, ਕੁਝ ਇੰਸਟਾਲ ਨਹੀਂ ਕਰਦਾ ਅਤੇ ਕੁਝ ਵੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜਦਾ। ਸ਼ਬਦ ਹਲਕੇ ਹਨ ਅਤੇ ਹੌਲੀ-ਹੌਲੀ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਇਹ ਹੱਦਾਂ ਬਦਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕਦੀਆਂ। ਹਟਾਉਣ ਲਈ: Start with Windows ਤੋਂ ਨਿਸ਼ਾਨ ਹਟਾਓ, ਘੜੀ ਕੋਲ ਵਾਲੇ ਨਿਸ਼ਾਨ ਤੋਂ Quit ਚੁਣੋ, ਅਤੇ ਫੋਲਡਰ ਮਿਟਾ ਦਿਓ।"
+ },
+ "hi": {
+  "title": "विंडोज़ के लिए सकारात्मक कथन: कैसे शुरू करें",
+  "steps": [
+   "अपना Downloads फ़ोल्डर खोलें, zip फ़ाइल पर राइट-क्लिक करें और Extract All चुनें।",
+   "नया फ़ोल्डर खोलें और Start-Affirmations पर दो बार क्लिक करें। यदि विंडोज़ चेतावनी दिखाए तो More info, फिर Run anyway चुनें।",
+   "छोटी सूचना पढ़ें, फिर बड़ा Start दबाएँ। रोकने के लिए Stop दबाएँ, या घड़ी के पास वाले छोटे चिह्न पर राइट-क्लिक करें।"
+  ],
+  "help": "यदि विंडोज़ इसे खुलने न दे: zip फ़ाइल पर राइट-क्लिक करें, Properties चुनें, Unblock पर निशान लगाएँ, OK दबाएँ, और फिर से Extract करें। काम या स्कूल का कंप्यूटर शायद अनुमति न दे।",
+  "about": "विंडोज़ 10 और 11 के लिए। यह इंटरनेट के बिना चलता है, कुछ इंस्टॉल नहीं करता और कुछ भी कहीं नहीं भेजता। शब्द हल्के हैं और धीरे-धीरे आते और जाते हैं, और ये सीमाएँ बदली नहीं जा सकतीं। हटाने के लिए: Start with Windows से निशान हटाएँ, घड़ी के पास वाले चिह्न से Quit चुनें, और फ़ोल्डर मिटा दें।"
+ }
+}

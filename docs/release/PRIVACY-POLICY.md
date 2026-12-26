@@ -168,7 +168,7 @@ leave the leaderboard at any time and your entry is hidden at once.
 > *Checked in: src/points/store.ts, backend/pointsapi.js (`PUT /profile { optIn, nickname, country? }`; leaderboard
 > lists only people who opted in).*
 
-**Send to TV (only if switched on).** If you send an affirmation list to your TV, a copy of that list (its name and
+**Send to TV.** If you send an affirmation list to your TV, a copy of that list (its name and
 lines) is kept on our server under the code your TV shows, so the TV can read it. Nothing links it to you. It is deleted
 30 days after its last change, or at once when you delete it.
 

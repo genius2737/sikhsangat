@@ -33,6 +33,7 @@ log, health, financial or file data, no tracking across apps.
 | A Professionals entry (added 25 December 2026): name, profession, city, years of experience, languages, phone number and registration number, typed by the person, with a box agreeing that all but the registration number are shown to everyone | our server; once the owner approves it, everyone using Professionals (the registration number is for the owner only and is never shown) | Personal info: **Name, Phone number, Other info** | Collected: Yes. Shared: No (made public by its author; owner to confirm) | Optional | App functionality, Fraud prevention, security and compliance | Yes: the owner can edit, hide or delete it in the dashboard (the person can ask by email) | app/professionals/register.tsx, src/professionals/logic.ts, backend/professionals.js |
 | A report about a Kirat post: the reason and a short note the person may add | our server, read by the owner and helpers | App activity: **Other user-generated content** | Collected: Yes. Shared: No | Optional | App functionality, Fraud prevention, security and compliance | No (kept until the post is deleted or the report is dismissed) | app/kirat/[id].tsx, backend/kirat.js |
 | A voice recording of one letter or word, only from a person the owner gave a recorder code, after they press send | our server; once approved it is played to every user of Learn Gurmukhi with the recorder's name | Audio: **Voice or sound recordings** | Collected: Yes. Shared: No (note 3) | Optional | App functionality | No (kept until removed) | src/gurmukhi/recordApi.ts, backend/gurmukhisound.js |
+| A copy of one affirmation list (its name and lines), only when the person types the code their TV shows and presses Send (Positive affirmations, `feat_affirmations`, on since 26 December 2026) | our server, read by that TV; deleted 30 days after its last change | App activity: **Other user-generated content** | Collected: Yes. Shared: No | Optional | App functionality | No | src/affirmations/tv.ts, backend/tvsync.js |
 
 **Saved and Simran in sync, accounts and server reminders** (they were unclear here before). Saving Saved items and Simran
 counts to an account has its switch on (`feat_sync_saved_simran`), but it does nothing without an account, and accounts are
@@ -73,7 +74,7 @@ abuse (sign-in, Kirat, feedback, Ask, failure counts) hold the address in memory
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes**. Every address is https and the Android build turns plain http off (plugins/withRadioNetwork.js). The production `EXPO_PUBLIC_API_URL` must be https. |
 | Do you provide a way for users to request that their data is deleted? | **Yes**. The author of a Kirat post can delete it in My posts, on the phone that sent it (app/kirat/mine.tsx); a recorder can delete their own recording in the app (app/learn/record.tsx, removeTake); anyone can ask by email (address in the privacy policy). Location is never stored. |
-| Data types | Location: Precise and Approximate. Personal info: Name, Email address, Phone number, Other info (Kirat posts). Photos (Kirat posts). App activity: Other user-generated content (Kirat posts and reports), In-app search history. Audio: Voice or sound recordings. App info and performance: Diagnostics. |
+| Data types | Location: Precise and Approximate. Personal info: Name, Email address, Phone number, Other info (Kirat posts). Photos (Kirat posts). App activity: Other user-generated content (Kirat posts and reports, an affirmation list sent to a TV), In-app search history. Audio: Voice or sound recordings. App info and performance: Diagnostics. |
 | Account creation | "My app does not allow users to create an account" (accounts are off; change this with Part B) |
 | Independent security review | No |
 
@@ -89,7 +90,6 @@ Answer these only for the switches that will be on. Each "Yes" adds to Part A.
 | `feat_accounts` | Username (may be an email address), password and recovery code as hashes, learning progress, the person's own affirmation lists, Saved items and Simran counts (`feat_sync_saved_simran`, already on) | our server | Personal info: User IDs (and Email address if used as username); App activity: Other user-generated content, Other actions | Collected, not shared | Optional | App functionality, Account management | Until deleted in the app | src/accounts/sync.ts, backend/accounts.js |
 | `feat_social_login` | An account number from Google or Apple | our server | Personal info: User IDs | Collected, not shared | Optional | Account management | With the account | src/accounts/social.ts, backend/sociallogin.js |
 | `feat_points` | Points events (what was done, when); nickname and country if the person joins the leaderboard | our server; nickname shown to other users | App activity: App interactions, Other actions; Personal info: Name (nickname) | Collected, not shared | Optional | App functionality | With the account | src/points/store.ts, backend/pointsapi.js |
-| `feat_affirmations` (Send to TV) | A copy of one affirmation list (name and lines) under the 6-character code the TV shows | our server, read by that TV | App activity: Other user-generated content | Collected, not shared | Optional | App functionality | 30 days after its last change, then deleted | src/affirmations/tv.ts, backend/tvsync.js |
 | `feat_familytree` | Photos the person picks | stays on the phone | not collected | - | - | - | - | src/familytree/files.ts |
 | `feat_harmonium` (Listen to me) | Microphone sound, analysed on the phone, never recorded | stays on the phone | not collected | - | - | - | - | app.json microphone text |
 
@@ -135,7 +135,7 @@ requires in-app account deletion, which the app has.
 1. Declare Part B now, for every feature that may be switched on during this release, or only when each is switched on.
 2. "Shared: Yes" or "No" for location, searches and Kirat posts (notes 1 and 3). Yes is the careful answer.
 3. Keep or drop the battery permission (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). It is in every build, but only the
-   background voice uses it, which needs Positive affirmations, off by default. Google often questions it
+   background voice uses it, which needs Positive affirmations on every screen (`feat_affirm_everywhere`), off by default. Google often questions it
    (docs/release/RELEASE-CHECKLIST.md, section 5).
 4. Whether a Kirat post, once public, counts as shared by the app or published by its author.
 

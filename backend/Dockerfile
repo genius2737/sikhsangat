@@ -9,6 +9,8 @@ COPY src/data/seed/ ./src/data/seed/
 COPY assets/fonts/ ./assets/fonts/
 # /tv: the TV app's page with its photosensitivity notice (backend/tvgate.js reads ../tv/app; TV_WEB_DIR to change)
 COPY tv/app/ ./tv/app/
+# The affirmations program for Windows, offered as a .zip (affirmwindows.js)
+COPY desktop/affirmations/ ./desktop/affirmations/
 # /data must exist and belong to "node" before VOLUME, or a new named volume is root-owned and the server can't write
 RUN mkdir -p /data && chown node:node /data
 ENV PORT=4000 DATA_DIR=/data
