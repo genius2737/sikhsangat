@@ -86,7 +86,7 @@
   const RULES = [
     [/^([\d,]+) items?$/, '{1} ਚੀਜ਼ਾਂ'], [/^([\d,]+) inside$/, 'ਅੰਦਰ {1}'], [/^([\d,]+) changed$/, '{1} ਬਦਲੇ ਹੋਏ'], [/^([\d,]+) selected$/, '{1} ਚੁਣੀਆਂ'], [/^([\d,]+) min ago$/, '{1} ਮਿੰਟ ਪਹਿਲਾਂ'], [/^([\d,]+) to ([\d,]+) of ([\d,]+)$/, '{3} ਵਿੱਚੋਂ {1} ਤੋਂ {2}'],
     [/^([\d,]+) new messages?$/, '{1} ਨਵੇਂ ਸੁਨੇਹੇ'], [/^([\d,]+) posts? to approve$/, '{1} ਪੋਸਟਾਂ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) entries to approve$/, '{1} ਨਾਮ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) posts? reported$/, '{1} ਪੋਸਟਾਂ ਦੀ ਸ਼ਿਕਾਇਤ'], [/^([\d,]+) waiting for you$/, '{1} ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ'], [/^Show ([\d,]+) more \(([\d,]+) not shown\)$/, '{1} ਹੋਰ ਦਿਖਾਓ ({2} ਬਾਕੀ)'],
-    [/^(.+) is on in the app$/, 'ਐਪ ਵਿੱਚ ਚਾਲੂ: {1}'], [/^(.+) is off in the app$/, 'ਐਪ ਵਿੱਚ ਬੰਦ: {1}'], [/^Add · (.+)$/, 'ਜੋੜੋ · {1}'], [/^Edit · (.+)$/, 'ਬਦਲੋ · {1}'], [/^History: (.+)$/, 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ: {1}'],
+    [/^(\d{4}-\d\d-\d\d): (.+)$/, '{1}: {2}'], [/^(.+) is on in the app$/, 'ਐਪ ਵਿੱਚ ਚਾਲੂ: {1}'], [/^(.+) is off in the app$/, 'ਐਪ ਵਿੱਚ ਬੰਦ: {1}'], [/^Add · (.+)$/, 'ਜੋੜੋ · {1}'], [/^Edit · (.+)$/, 'ਬਦਲੋ · {1}'], [/^History: (.+)$/, 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ: {1}'],
     [/^Filter by (\w+)$/, 'ਇਸ ਅਨੁਸਾਰ ਛਾਂਟੋ: {1}'], [/^Filter (.+)$/, 'ਛਾਂਟੋ: {1}'], [/^Search (.+)$/, 'ਲੱਭੋ: {1}'], [/^Select (.+)$/, 'ਚੁਣੋ: {1}'], [/^Open folder (.+)$/, 'ਫੋਲਡਰ ਖੋਲ੍ਹੋ: {1}'], [/^Close folder (.+)$/, 'ਫੋਲਡਰ ਬੰਦ ਕਰੋ: {1}'],
   ];
   const NAMED = [
@@ -121,7 +121,7 @@
       const line = compile(en, pa), first = en.search(HOLE), head = en.slice(0, first), tail = /[^}>]*$/.exec(en)[0];
       const put = (map, k) => { if (!map.has(k)) map.set(k, []); map.get(k).push(line); };
       line.weight = en.replace(HOLE, '').length; line.loose = line.weight < 30 && /^\{x/.test(en);
-      line.weak = line.weight < 16; line.named = /^[A-Z][\w ]*: /.test(en); line.count = /^(Ang|Shabad|Lines|Sa) \{x1\}$/.test(en); // "Play {x1}": tried last, or it would take a whole sentence that begins with Play
+      line.weak = line.weight < 16; line.named = /^[A-Z][\w ]*: |^phone /.test(en); line.count = /^(Ang|Shabad|Lines|Sa) \{x1\}$/.test(en); // "Play {x1}": tried last, or it would take a whole sentence that begins with Play
       if (head.length > 2) put(begins, head.slice(0, 3)); else if (tail.length > 2) put(ends, tail.slice(-3)); else loose.push(line);
     }
     for (const l of [...begins.values(), ...ends.values(), loose]) l.sort((a, b) => b.weight - a.weight); // the closest line first
@@ -141,6 +141,7 @@
     if (line.names.some((n) => n[0] === 'x' && !closed(v[n] || ''))) return null; // a piece that cuts a bold word in two
     if (line.names.some((n) => n[0] === 'x' && /^(not|no|never|none|nothing|cannot)$/i.test((v[n] || '').trim()))) return null; // "Not approved" is no name that was approved
     if (line.names.some((n) => n[0] === 'x' && /[.!?]$/.test((v[n] || '').trim()) && !line.quoted.includes(n) && SENTENCE.test(said(n)))) return null; // a sentence of ours with no Punjabi: the whole line waits
+    if (line.names.some((n) => n[0] === 'x' && !line.quoted.includes(n) && /[.!?] [A-Z][a-z]* [a-z]+ [a-z]+/.test(said(n)))) return null; // a hole that took the start of the next sentence
     if (line.loose && line.names.some((n) => n[0] === 'x' && !line.quoted.includes(n) && SENTENCE.test(said(n)))) return null;
     return line.pa.replace(HOLE, (all, hole, open, shut, single) => (hole ? said(hole) : open ? `<${v['<' + open]}>` : shut ? `</${v['<' + shut]}>` : `<${v['<' + single]}/>`)).replace(/ {2,}/g, ' ').trim();
   }
@@ -153,7 +154,7 @@
   function rule(t, list) {
     for (const [re, to] of list) {
       const m = re.exec(t); if (!m) continue;
-      const own = (x) => has(x) || has(cap(x)) || exact.has(x) || /^[\d,]+$/.test(x);
+      const own = (x) => has(x) || has(cap(x)) || exact.has(x) || /^[\d,-]+$/.test(x);
       if (/^\{1\}/.test(to) && !own(m[1])) continue;
       return to.replace(/\{(\d)\}/g, (_, i) => (has(m[i]) ? PA[m[i]] : has(cap(m[i])) ? PA[cap(m[i])] : word(m[i])));
     }
@@ -192,10 +193,11 @@
 
   // ---------- on the page ----------
   const NAMES = ['placeholder', 'aria-label', 'title', 'data-label'];
-  // Where the owner's own words stand: rows of a table (their buttons, and what is marked data-ours, are the dashboard's),
+  // Where the owner's own words stand: rows of a table (OURS there are the dashboard's: their buttons and signs, and what is marked data-ours),
   // the app preview, code, anything marked with its language.
   const OWN = 'script, style, textarea, code, kbd, .pv-phone, .pv-stage, .pl-meta, .pl-lines, .fb-text, [lang="pa"], [lang="hi"], [contenteditable], [data-own]';
-  const ours = (e) => !!e && !e.closest(OWN) && (!e.closest('tbody') || !!e.closest('button, summary, label, [data-ours]')) && e.id !== 'whoami';
+  const OURS = 'button, summary, label, .badge, .fc-state, .lcheck, .empty, [data-ours]';
+  const ours = (e) => !!e && !e.closest(OWN) && (!e.closest('tbody') || !!e.closest(OURS)) && e.id !== 'whoami';
   // A sentence with a bold word or a link in it is one line: "Press <1>Save</1> to keep it." Its parts are the text beside
   // each other and the small elements between; anything else on the page (a box, a button, a new line) ends it.
   const SMALL = /^(A|B|STRONG|I|EM|SMALL|SPAN|CODE|KBD|U|S|MARK)$/, LATIN = /[A-Za-z]/;
@@ -229,7 +231,7 @@
     const element = (e) => {
       if (e.tagName === 'OPTION' && !e.hasAttribute('value')) e.setAttribute('value', e.value); // its value was its words
       for (const n of NAMES) {
-        const v = e.getAttribute(n); if (!v || !LATIN.test(v) || !ours(e)) continue;
+        const v = e.getAttribute(n); if (!v || !LATIN.test(v) || !(n === 'data-label' ? !e.closest(OWN) : ours(e))) continue; // the name of a column on a small screen is always ours
         let keys = attrs.get(e); if (!keys) attrs.set(e, keys = {});
         put(keys[n] ||= { e, n }, v, (x) => e.setAttribute(n, x));
       }
@@ -298,6 +300,6 @@
     const english = (e) => { let out = ''; for (const [k, [en]] of was) if (k.nodeType === 3 && e.contains(k)) out += ' ' + en; return out; };
     return { look, english, more: (words) => { add(words); if (on) { back(); walk(doc.body); } } }; // look(): call it after the language changed; more(): when the long lines have come
   }
-  const api = { PA, RULES, say, add, start, lines, lineOf, NAMES, OWN };
+  const api = { PA, RULES, say, add, start, lines, lineOf, NAMES, OWN, OURS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AdminPageWords = api;
 })(typeof window !== 'undefined' ? window : globalThis);

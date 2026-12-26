@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (3838), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4138), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -40,7 +40,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Learn Gurmukhi / Punjabi as one path: needs Learn Gurmukhi / Punjabi. The Learn home leads with the step-by-step course (Continue: step N) until it is finished, and the game levels become practice. Passing every step of a unit opens its level: letters open Level 2, vowel signs Level 3, special signs Level 4, words Level 5; no level ever closes. When the phone has no Punjabi voice, the first sound page of a step says how to add one. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਇੱਕੋ ਰਾਹ ਵਜੋਂ: ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਪਹਿਲਾਂ ਕਦਮ-ਕਦਮ ਵਾਲਾ ਕੋਰਸ ਆਉਂਦਾ ਹੈ, ਜਦ ਤੱਕ ਉਹ ਪੂਰਾ ਨਾ ਹੋ ਜਾਵੇ, ਅਤੇ ਖੇਡਾਂ ਦੇ ਪੱਧਰ ਅਭਿਆਸ ਬਣ ਜਾਂਦੇ ਹਨ। ਇਕਾਈ ਦੇ ਸਾਰੇ ਕਦਮ ਪਾਸ ਕਰਨ ਤੇ ਉਸ ਦਾ ਪੱਧਰ ਖੁੱਲ੍ਹਦਾ ਹੈ: ਅੱਖਰਾਂ ਨਾਲ ਪੱਧਰ 2, ਲਗਾਂ ਮਾਤਰਾਂ ਨਾਲ 3, ਖ਼ਾਸ ਚਿੰਨ੍ਹਾਂ ਨਾਲ 4, ਸ਼ਬਦਾਂ ਨਾਲ 5। ਖੁੱਲ੍ਹਿਆ ਪੱਧਰ ਮੁੜ ਬੰਦ ਨਹੀਂ ਹੁੰਦਾ। ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਾ ਹੋਵੇ ਤਾਂ ਕਦਮ ਦਾ ਪਹਿਲਾ ਧੁਨੀ ਵਾਲਾ ਪੰਨਾ ਦੱਸਦਾ ਹੈ ਕਿ ਕਿਵੇਂ ਜੋੜਨੀ ਹੈ। |
 | Record the letters: needs Gurmukhi sound on. A person you give a recorder code (Gurmukhi sounds, Recorders) records every letter, vowel sign, barakhadi box and word in the app or on the website: record, hear it back, redo, then use it. A code that may publish puts it straight into the course; otherwise it waits for your Approve. Approved recordings play before the phone's voice. | ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ: ਗੁਰਮੁਖੀ ਧੁਨੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ। ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਦਿੰਦੇ ਹੋ (ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ, ਰਿਕਾਰਡ ਕਰਨ ਵਾਲੇ), ਉਹ ਐਪ ਜਾਂ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ ਬੋਲ ਕੇ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ: ਰਿਕਾਰਡ ਕਰੋ, ਸੁਣੋ, ਮੁੜ ਕਰੋ, ਫਿਰ ਵਰਤੋ। ਜਿਸ ਕੋਡ ਨੂੰ ਸਿੱਧਾ ਛਾਪਣ ਦੀ ਆਗਿਆ ਹੋਵੇ, ਉਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਸਿੱਧੀ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀ ਹੈ; ਨਹੀਂ ਤਾਂ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਚੱਲਦੀਆਂ ਹਨ। |
 | Gurmukhi sound: tap a letter, vowel sign, barakhadi box or word in Learn Gurmukhi to hear it (slow or normal), a pronunciation tutor and a quiz by sound. Voices, in order: the recordings you upload in Gurmukhi sounds (approved only), then the phone's own Punjabi voice labelled computer voice, else the screen says Sound not added yet. Needs Learn Gurmukhi / Punjabi. | ਗੁਰਮੁਖੀ ਧੁਨੀ: ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਜਾਂ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ (ਹੌਲੀ ਜਾਂ ਆਮ), ਨਾਲ ਉਚਾਰਨ ਸਿਖਾਉਣ ਵਾਲਾ ਅਤੇ ਸੁਣ ਕੇ ਬੁੱਝਣ ਦੀ ਖੇਡ। ਆਵਾਜ਼ਾਂ ਇਸ ਤਰਤੀਬ ਵਿੱਚ: ਪਹਿਲਾਂ ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ ਵਿੱਚ ਪਾਈਆਂ ਤੁਹਾਡੀਆਂ ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ, ਫਿਰ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੰਜਾਬੀ ਆਵਾਜ਼ (ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਲਿਖ ਕੇ), ਨਹੀਂ ਤਾਂ ਪੰਨਾ ਕਹਿੰਦਾ ਹੈ ਕਿ ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ। ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
-| Learn Gurmukhi / Punjabi, the whole section: alphabet and sounds, step by step course, ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them. Still waiting for a native speaker (the app no longer says so to users): the step-by-step course Punjabi, the Voice Tutor Hindi and Punjabi, and the mouth-position words. No licensed letter recordings exist yet. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ, ਪੂਰਾ ਭਾਗ: ਪੈਂਤੀ ਅਤੇ ਧੁਨੀਆਂ, ਕਦਮ-ਕਦਮ ਕੋਰਸ, ਦਸ ਪੱਧਰ ਅਤੇ ਹਰ ਉਮਰ ਲਈ ਪੰਜ ਬੁਲਬੁਲਾ ਖੇਡਾਂ, ਜੋ ਸਿੱਖੋ: ਸ਼ਬਦ, ਵਾਕ ਅਤੇ ਪੈਰੇ ਵਾਲੀਆਂ ਸੂਚੀਆਂ ਵਰਤਦੀਆਂ ਹਨ। ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। ਅਜੇ ਜਾਣਕਾਰ ਦੀ ਉਡੀਕ ਵਿੱਚ (ਐਪ ਹੁਣ ਲੋਕਾਂ ਨੂੰ ਇਹ ਨਹੀਂ ਦੱਸਦੀ): ਕੋਰਸ ਦੀ ਪੰਜਾਬੀ, ਬੋਲ ਕੇ ਸਿਖਾਉਣ ਵਾਲੇ ਦੀ ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ, ਅਤੇ ਮੂੰਹ ਦੀ ਸਥਿਤੀ ਵਾਲੇ ਸ਼ਬਦ। ਅੱਖਰਾਂ ਦੀਆਂ ਇਜਾਜ਼ਤ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਜੇ ਨਹੀਂ ਹਨ। |
+| Learn Gurmukhi / Punjabi, the whole section: alphabet and sounds, step by step course, ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them. Still waiting for a native speaker (the app no longer says so to users): the step-by-step course Punjabi, the Voice Tutor Hindi and Punjabi, and the mouth-position words. No licensed letter recordings exist yet. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ, ਪੂਰਾ ਭਾਗ: ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ, ਕਦਮ-ਕਦਮ ਕੋਰਸ, ਦਸ ਪੱਧਰ ਅਤੇ ਹਰ ਉਮਰ ਲਈ ਪੰਜ ਬੁਲਬੁਲਾ ਖੇਡਾਂ, ਜੋ ਸਿੱਖੋ: ਸ਼ਬਦ, ਵਾਕ ਅਤੇ ਪੈਰੇ ਵਾਲੀਆਂ ਸੂਚੀਆਂ ਵਰਤਦੀਆਂ ਹਨ। ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। ਅਜੇ ਜਾਣਕਾਰ ਦੀ ਉਡੀਕ ਵਿੱਚ (ਐਪ ਹੁਣ ਲੋਕਾਂ ਨੂੰ ਇਹ ਨਹੀਂ ਦੱਸਦੀ): ਕੋਰਸ ਦੀ ਪੰਜਾਬੀ, ਬੋਲ ਕੇ ਸਿਖਾਉਣ ਵਾਲੇ ਦੀ ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ, ਅਤੇ ਮੂੰਹ ਦੀ ਸਥਿਤੀ ਵਾਲੇ ਸ਼ਬਦ। ਅੱਖਰਾਂ ਦੀਆਂ ਇਜਾਜ਼ਤ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਜੇ ਨਹੀਂ ਹਨ। |
 | Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ: ਵਜਾਉਣ ਵਾਲਾ ਕੀ-ਬੋਰਡ, ਡਰੋਨ ਅਤੇ ਤਾਲ ਦੀ ਟਿਕ-ਟਿਕ ਸਮੇਤ, ਅਤੇ ਹਾਰਮੋਨੀਅਮ: ਪਾਠ, ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ ਵਾਲੀਆਂ ਸੂਚੀਆਂ ਤੋਂ ਪਾਠ H1 ਤੋਂ H10। ਆਵਾਜ਼ ਕੰਪਿਊਟਰ ਨਾਲ ਬਣੀ ਹੈ। ਅਸਲੀ ਫ਼ੋਨ ਉੱਤੇ ਪਰਖਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
 | Always on (owner, 19 Dec 2026). Links open inside the app: direct audio and video play in the app player; SikhNet Play and SikhLive.com pages list their recordings, which play in the app player (videos play on the same screen); YouTube, SoundCloud, Spotify and Apple Music show their official player in our screen; other pages open in the viewer with Back. Nothing opens another site or app. | ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। ਲਿੰਕ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦੇ ਹਨ: ਸਿੱਧੀ ਆਵਾਜ਼ ਅਤੇ ਵੀਡੀਓ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ; SikhNet Play ਅਤੇ SikhLive.com ਦੇ ਪੰਨੇ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਖਾਉਂਦੇ ਹਨ, ਜੋ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ (ਵੀਡੀਓ ਉਸੇ ਪੰਨੇ ਉੱਤੇ); YouTube, SoundCloud, Spotify ਅਤੇ Apple Music ਦਾ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਸਾਡੇ ਪੰਨੇ ਵਿੱਚ; ਬਾਕੀ ਪੰਨੇ ਪਿੱਛੇ ਬਟਨ ਸਮੇਤ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਕੋਈ ਹੋਰ ਸਾਈਟ ਜਾਂ ਐਪ ਨਹੀਂ ਖੁੱਲ੍ਹਦੀ। |
 | Website only. Rows in Katha, Videos, Speeches, Dhadi, Amritvela, Paath and the Kirtan library that the website can neither play nor show inside the page are left out (Search too), and one line says how many open in the phone app. History keeps every row. The phone app is unchanged. Always on (owner, 19 Dec 2026). | ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ ਲਈ। ਕਥਾ, ਵੀਡੀਓ, ਭਾਸ਼ਣ, ਢਾਡੀ, ਅੰਮ੍ਰਿਤਵੇਲਾ, ਪਾਠ ਅਤੇ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਉਹ ਕਤਾਰਾਂ, ਜੋ ਵੈੱਬਸਾਈਟ ਨਾ ਚਲਾ ਸਕੇ ਨਾ ਦਿਖਾ ਸਕੇ, ਛੱਡ ਦਿੱਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ (ਖੋਜ ਵਿੱਚੋਂ ਵੀ), ਅਤੇ ਇੱਕ ਪੰਕਤੀ ਦੱਸਦੀ ਹੈ ਕਿ ਫ਼ੋਨ ਐਪ ਵਿੱਚ ਕਿੰਨੀਆਂ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ। ਇਤਿਹਾਸ ਦੀਆਂ ਸਾਰੀਆਂ ਕਤਾਰਾਂ ਰਹਿੰਦੀਆਂ ਹਨ। ਫ਼ੋਨ ਐਪ ਨਹੀਂ ਬਦਲਦੀ। ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। |
@@ -55,11 +55,11 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Positive affirmations (called Subliminal Affirmation before; Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person's own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. The Punjabi lines are drafts: they show only when a person turns "Show Punjabi too" on. | ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ (ਪਹਿਲਾਂ ਨਾਮ Subliminal Affirmation ਸੀ): ਸੱਤ ਵਿਸ਼ਿਆਂ ਵਿੱਚ 100 ਛੋਟੀਆਂ ਪੰਕਤੀਆਂ, ਇੱਕ-ਇੱਕ ਕਰਕੇ, ਜੇ ਚਾਹੋ ਤਾਂ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼, ਆਪਣੀ ਰਿਕਾਰਡ ਕੀਤੀ ਆਵਾਜ਼ ਅਤੇ ਪਿਛੋਕੜ ਵਿੱਚ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਰਿਕਾਰਡਿੰਗ ਨਾਲ (ਸਿੱਧੀ ਚੱਲਦੀ ਹੈ, ਰੱਖੀ ਨਹੀਂ ਜਾਂਦੀ)। ਸੂਚੀਆਂ ਅਤੇ ਰਿਕਾਰਡਿੰਗਾਂ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੀਆਂ ਹਨ। ਗੁਰਬਾਣੀ ਮੁੜ-ਮੁੜ ਨਹੀਂ ਚਲਾਈ ਜਾਂਦੀ। ਪੰਜਾਬੀ ਪੰਕਤੀਆਂ ਖਰੜਾ ਹਨ: ਉਹ ਉਦੋਂ ਹੀ ਦਿਸਦੀਆਂ ਹਨ ਜਦੋਂ ਕੋਈ "ਪੰਜਾਬੀ ਵੀ ਦਿਖਾਓ" ਚਾਲੂ ਕਰੇ। |
 | Sign in with Google (and Apple on iPhone) as another way into the same account. Only the account number Google or Apple gives is kept: no name, email or photo. The buttons work once the keys are in (docs/LOGIN-SETUP.md); making new accounts this way also needs Save my progress online. | Google (ਅਤੇ iPhone ਉੱਤੇ Apple) ਨਾਲ ਸਾਈਨ ਇਨ, ਉਸੇ ਖਾਤੇ ਵਿੱਚ ਜਾਣ ਦਾ ਇੱਕ ਹੋਰ ਰਾਹ। ਸਿਰਫ਼ Google ਜਾਂ Apple ਦਾ ਦਿੱਤਾ ਖਾਤਾ ਨੰਬਰ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ: ਨਾ ਨਾਮ, ਨਾ ਈਮੇਲ, ਨਾ ਤਸਵੀਰ। ਬਟਨ ਉਦੋਂ ਚੱਲਦੇ ਹਨ ਜਦੋਂ keys ਪਾ ਦਿੱਤੀਆਂ ਜਾਣ (docs/LOGIN-SETUP.md); ਇਸ ਤਰ੍ਹਾਂ ਨਵਾਂ ਖਾਤਾ ਬਣਾਉਣ ਲਈ ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ ਵੀ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
 | Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data. | ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ: ਖਾਤਾ ਬਣਾਉਣਾ ਮਰਜ਼ੀ ਉੱਤੇ (ਵਰਤੋਂਕਾਰ ਨਾਮ ਜਾਂ ਈਮੇਲ, ਅਤੇ ਪਾਸਵਰਡ), ਜਿਸ ਨਾਲ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਅਤੇ ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਦੀ ਤਰੱਕੀ ਨਵੇਂ ਫ਼ੋਨ ਉੱਤੇ ਜਾਂਦੀ ਹੈ। ਐਪ ਇਸ ਤੋਂ ਬਿਨਾਂ ਵੀ ਪੂਰੀ ਚੱਲਦੀ ਹੈ। ਕੋਈ ਈਮੇਲ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ, ਪਰਿਵਾਰ ਦਾ ਰੁੱਖ ਕਦੇ ਆਨਲਾਈਨ ਨਹੀਂ ਜਾਂਦਾ, ਅਤੇ ਇਹ ਡੈਸ਼ਬੋਰਡ ਸਿਰਫ਼ ਗਿਣਤੀ ਵੇਖਦਾ ਹੈ। ਬੰਦ: ਨਵੇਂ ਖਾਤੇ ਜਾਂ ਸੰਭਾਲ ਨਹੀਂ, ਪਰ ਲੋਕ ਆਪਣਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਜਾਂ ਮਿਟਾ ਸਕਦੇ ਹਨ। |
-| Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone's own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone. | ਬੋਲ ਕੇ ਸਿਖਾਉਣ ਵਾਲਾ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ (ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ) ਅਤੇ ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਦਾ ਹਰ ਕਦਮ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਮੁਫ਼ਤ ਆਵਾਜ਼ ਵਿੱਚ ਪੜ੍ਹ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ, ਪਹਿਲਾਂ ਹਿੰਦੀ ਵਿੱਚ ਜਾਂ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ, ਸ਼ਬਦ ਪੰਨੇ ਉੱਤੇ ਵੀ। ਕੁਝ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੁੰਦਾ, ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ। ਗੁਰਬਾਣੀ ਅਤੇ ਪਵਿੱਤਰ ਸ਼ਬਦ ਕਦੇ ਨਹੀਂ ਬੋਲੇ ਜਾਂਦੇ। ਹਿੰਦੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਹਿੰਦੀ ਲਿਖਤ (src/voice/scripts.ts) ਜਾਂਚਣ ਅਤੇ ਅਸਲੀ ਫ਼ੋਨ ਉੱਤੇ ਪਰਖਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
+| Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone's own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone. | ਵੌਇਸ ਟਿਊਟਰ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ (ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ) ਅਤੇ ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਦਾ ਹਰ ਕਦਮ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਮੁਫ਼ਤ ਆਵਾਜ਼ ਵਿੱਚ ਪੜ੍ਹ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ, ਪਹਿਲਾਂ ਹਿੰਦੀ ਵਿੱਚ ਜਾਂ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ, ਸ਼ਬਦ ਪੰਨੇ ਉੱਤੇ ਵੀ। ਕੁਝ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੁੰਦਾ, ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ। ਗੁਰਬਾਣੀ ਅਤੇ ਪਵਿੱਤਰ ਸ਼ਬਦ ਕਦੇ ਨਹੀਂ ਬੋਲੇ ਜਾਂਦੇ। ਹਿੰਦੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਹਿੰਦੀ ਲਿਖਤ (src/voice/scripts.ts) ਜਾਂਚਣ ਅਤੇ ਅਸਲੀ ਫ਼ੋਨ ਉੱਤੇ ਪਰਖਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
 | Amritvela Trust: watch the trust's own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube's official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel's latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust's own Amritvela app stay. Also the trust's own SoundCloud account in SoundCloud's official widget (Listen loads it; auto play, download, buying and sharing off) and plain outside links (YouTube, SoundCloud, Apple Music, and SoundCloud's automatic station, labelled as such). On by default since 29 Nov 2026: the owner reports the trust's permission (docs/AMRITVELA.md). Nothing is downloaded or re-hosted; recordings in our own Library need the original files from the trust. | ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ: ਟਰੱਸਟ ਦਾ ਆਪਣਾ YouTube ਚੈਨਲ (AMRITVELA TRUST LIVE) ਐਪ ਦੇ ਅੰਦਰ, ਸਿਰਫ਼ YouTube ਦੇ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ। ਵੇਖੋ ਬਟਨ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ; ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ ਹੋਵੇ ਤਾਂ ਉਹ, ਨਹੀਂ ਤਾਂ ਚੈਨਲ ਦੀਆਂ ਨਵੀਆਂ ਵੀਡੀਓ, ਅਤੇ ਦੱਸਦਾ ਹੈ ਕਿ ਕਿਹੜਾ ਹੈ। ਕੁਝ ਵੀ ਆਪੇ ਨਹੀਂ ਚੱਲਦਾ, ਅਤੇ ਕੁਝ ਵੀ ਖਿੱਚਿਆ, ਡਾਊਨਲੋਡ ਕੀਤਾ ਜਾਂ ਰੱਖਿਆ ਨਹੀਂ ਜਾਂਦਾ। YouTube ਉੱਤੇ ਖੋਲ੍ਹੋ ਅਤੇ ਟਰੱਸਟ ਦੀ ਆਪਣੀ ਅੰਮ੍ਰਿਤਵੇਲਾ ਐਪ ਦਾ ਛੋਟਾ ਲਿੰਕ ਰਹਿੰਦੇ ਹਨ। ਨਾਲ ਟਰੱਸਟ ਦਾ ਆਪਣਾ SoundCloud ਖਾਤਾ, SoundCloud ਦੇ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ (ਸੁਣੋ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ; ਆਪੇ ਚੱਲਣਾ, ਡਾਊਨਲੋਡ, ਖ਼ਰੀਦ ਅਤੇ ਸਾਂਝਾ ਕਰਨਾ ਬੰਦ) ਅਤੇ ਸਾਦੇ ਬਾਹਰੀ ਲਿੰਕ (YouTube, SoundCloud, Apple Music, ਅਤੇ SoundCloud ਦਾ ਆਪੇ ਬਣਿਆ ਸਟੇਸ਼ਨ, ਇਹੀ ਲਿਖ ਕੇ)। 29 ਨਵੰਬਰ 2026 ਤੋਂ ਸ਼ੁਰੂ ਤੋਂ ਚਾਲੂ: ਮਾਲਕ ਅਨੁਸਾਰ ਟਰੱਸਟ ਦੀ ਇਜਾਜ਼ਤ ਹੈ (docs/AMRITVELA.md)। ਕੁਝ ਡਾਊਨਲੋਡ ਜਾਂ ਮੁੜ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ; ਸਾਡੀ ਆਪਣੀ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ ਟਰੱਸਟ ਤੋਂ ਅਸਲੀ ਫ਼ਾਈਲਾਂ ਚਾਹੀਦੀਆਂ ਹਨ। |
 | Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, more stations, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. With Radio on, a station with an official https stream (the address its own page publishes) plays inside the app, on the Radio screen and on Listen > Radio and Kirtan: the app's player bar keeps playing across screens, with the station name, a Source credit and Open on site. The phone or browser connects straight to the broadcaster; nothing is downloaded, recorded, stored or proxied by our server. A station with no stream but an official embed player that allows framing shows that player in a frame; any other station keeps opening its own site, labelled Opens official site. Nothing plays until the listener taps it. If a stream fails, the app says so plainly with Open on site, and the failure is counted beside the row in Radio stations. The Amritvela row opens the in-app Amritvela screen (that row also needs feat_amritvela). The permission note on every starter row still says owner to ask (see docs/RADIO.md). | ਰੇਡੀਓ: ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਸੂਚੀ ਦੇ ਸਟੇਸ਼ਨ, ਸਮੂਹਾਂ ਵਿੱਚ (SGPC ਗੁਰਬਾਣੀ ਰੇਡੀਓ, SikhNet ਚੈਨਲ, ਗੁਰਦੁਆਰਿਆਂ ਦੇ ਸਿੱਧੇ ਚੈਨਲ, ਹੋਰ ਸਟੇਸ਼ਨ, ਅੰਮ੍ਰਿਤਵੇਲਾ); ਲੁਕਾਈਆਂ ਅਤੇ ਜਾਂਚ ਬਾਕੀ ਵਾਲੀਆਂ ਕਤਾਰਾਂ ਨਹੀਂ ਦਿਸਦੀਆਂ, ਅਤੇ ਜੇ ਸੂਚੀ ਵਿੱਚ SikhNet ਦੀ ਕੋਈ ਕਿਸਮ ਨਾ ਹੋਵੇ ਤਾਂ ਪਹਿਲਾਂ ਤੋਂ ਪਾਏ ਨਾਮ ਦਿਸਦੇ ਹਨ। ਰੇਡੀਓ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਅਧਿਕਾਰਤ https ਪ੍ਰਸਾਰਣ ਵਾਲਾ ਸਟੇਸ਼ਨ (ਪਤਾ ਉਸ ਦਾ ਆਪਣਾ ਪੰਨਾ ਛਾਪਦਾ ਹੈ) ਐਪ ਦੇ ਅੰਦਰ ਚੱਲਦਾ ਹੈ, ਰੇਡੀਓ ਪੰਨੇ ਅਤੇ ਸੁਣੋ > ਰੇਡੀਓ ਅਤੇ ਕੀਰਤਨ ਉੱਤੇ: ਪਲੇਅਰ ਪੱਟੀ ਪੰਨੇ ਬਦਲਣ ਤੇ ਵੀ ਚੱਲਦੀ ਰਹਿੰਦੀ ਹੈ, ਸਟੇਸ਼ਨ ਦੇ ਨਾਮ, ਸਰੋਤ ਦੇ ਨਾਮ ਅਤੇ ਸਾਈਟ ਉੱਤੇ ਖੋਲ੍ਹੋ ਸਮੇਤ। ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਸਿੱਧਾ ਪ੍ਰਸਾਰਕ ਨਾਲ ਜੁੜਦਾ ਹੈ; ਸਾਡਾ ਸਰਵਰ ਕੁਝ ਵੀ ਡਾਊਨਲੋਡ, ਰਿਕਾਰਡ ਜਾਂ ਸੰਭਾਲ ਕੇ ਨਹੀਂ ਰੱਖਦਾ। ਜਿਸ ਸਟੇਸ਼ਨ ਦਾ ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ ਨਹੀਂ ਪਰ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਹੈ, ਉਸ ਦਾ ਉਹੀ ਪਲੇਅਰ ਦਿਸਦਾ ਹੈ; ਬਾਕੀ ਆਪਣੀ ਸਾਈਟ ਖੋਲ੍ਹਦੇ ਹਨ, ਅਧਿਕਾਰਤ ਸਾਈਟ ਖੁੱਲ੍ਹਦੀ ਹੈ ਲਿਖ ਕੇ। ਟੈਪ ਕਰਨ ਤੱਕ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। ਪ੍ਰਸਾਰਣ ਨਾ ਚੱਲੇ ਤਾਂ ਐਪ ਸਾਫ਼ ਦੱਸਦੀ ਹੈ, ਸਾਈਟ ਉੱਤੇ ਖੋਲ੍ਹੋ ਸਮੇਤ, ਅਤੇ ਇਹ ਗਿਣਤੀ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਦੀ ਕਤਾਰ ਨਾਲ ਦਿਸਦੀ ਹੈ। ਅੰਮ੍ਰਿਤਵੇਲਾ ਦੀ ਕਤਾਰ ਐਪ ਦਾ ਅੰਮ੍ਰਿਤਵੇਲਾ ਪੰਨਾ ਖੋਲ੍ਹਦੀ ਹੈ (ਉਸ ਲਈ feat_amritvela ਵੀ ਚਾਹੀਦਾ ਹੈ)। ਮੁੱਢਲੀ ਹਰ ਕਤਾਰ ਦੇ ਇਜਾਜ਼ਤ ਨੋਟ ਵਿੱਚ ਅਜੇ owner to ask ਲਿਖਿਆ ਹੈ (docs/RADIO.md ਵੇਖੋ)। |
-| Welcome tour and Welcome screen: the first time the app opens, a short tour (language, text size, an optional Amritvela and Nitnem reminder, five cards about Nitnem, Listen, Simran, Pothi and Learn, and a word on respect) with Skip on every step and Back from step 2, then a Welcome screen with Continue as guest and Sign in with username; Sign in with Google (and Apple on iPhone) shows only once Sign in with Google and Apple is on and its keys are on the server. It can be repeated from Settings. A short explainer with Not now comes before the phone asks for notifications, location or the microphone. Edit every word in Welcome texts. Off: nothing changes. | ਸੁਆਗਤ ਦੀ ਸੈਰ ਅਤੇ ਸੁਆਗਤ ਪੰਨਾ: ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੁੱਲ੍ਹੇ ਤਾਂ ਇੱਕ ਛੋਟੀ ਸੈਰ (ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਮਰਜ਼ੀ ਨਾਲ ਅੰਮ੍ਰਿਤਵੇਲੇ ਅਤੇ ਨਿਤਨੇਮ ਦੀ ਯਾਦ, ਨਿਤਨੇਮ, ਸੁਣੋ, ਸਿਮਰਨ, ਪੋਥੀ ਅਤੇ ਸਿੱਖੋ ਬਾਰੇ ਪੰਜ ਕਾਰਡ, ਅਤੇ ਸਤਿਕਾਰ ਬਾਰੇ ਇੱਕ ਗੱਲ), ਹਰ ਕਦਮ ਉੱਤੇ ਛੱਡੋ ਅਤੇ ਦੂਜੇ ਕਦਮ ਤੋਂ ਪਿੱਛੇ ਬਟਨ। ਫਿਰ ਸੁਆਗਤ ਪੰਨਾ: ਮਹਿਮਾਨ ਵਜੋਂ ਅੱਗੇ ਵਧੋ ਅਤੇ ਵਰਤੋਂਕਾਰ ਨਾਮ ਨਾਲ ਸਾਈਨ ਇਨ; Google (ਅਤੇ iPhone ਉੱਤੇ Apple) ਨਾਲ ਸਾਈਨ ਇਨ ਉਦੋਂ ਹੀ ਦਿਸਦਾ ਹੈ ਜਦੋਂ ਉਸ ਦਾ ਸਵਿੱਚ ਚਾਲੂ ਅਤੇ keys ਸਰਵਰ ਉੱਤੇ ਹੋਣ। ਸੈਰ ਸੈਟਿੰਗਾਂ ਤੋਂ ਮੁੜ ਵੇਖੀ ਜਾ ਸਕਦੀ ਹੈ। ਸੂਚਨਾਵਾਂ, ਥਾਂ ਜਾਂ ਮਾਈਕ ਦੀ ਆਗਿਆ ਤੋਂ ਪਹਿਲਾਂ ਛੋਟੀ ਵਿਆਖਿਆ ਆਉਂਦੀ ਹੈ, ਹੁਣ ਨਹੀਂ ਬਟਨ ਸਮੇਤ। ਹਰ ਸ਼ਬਦ ਸੁਆਗਤ ਦੇ ਸ਼ਬਦ ਵਿੱਚ ਬਦਲੋ। ਬੰਦ: ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ। |
-| Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links. | ਵਿਆਖਿਆ: ਹਰ ਨਿਤਨੇਮ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਚੋਣ: ਸਿਰਫ਼ ਪਾਠ, ਜਾਂ ਪਾਠ ਅਤੇ ਵਿਆਖਿਆ (ਪਹਿਲਾਂ ਬਾਣੀ, ਫਿਰ ਉਸ ਦੀ ਕਥਾ)। ਆਵਾਜ਼ ਵਾਲੀ ਕਥਾ ਪਹਿਲਾਂ: ਸਿੱਧਾ ਲਿੰਕ ਐਪ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ (ਕਥਾਵਾਚਕ ਚੁਣੋ, ਅਗਲੀ ਚਲਾਓ, ਜਿੱਥੇ ਛੱਡੀ ਉੱਥੋਂ, ਸੌਣ ਦਾ ਟਾਈਮਰ); ਪੰਨੇ ਦਾ ਲਿੰਕ ਸਰੋਤ ਦਾ ਆਪਣਾ ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਲਿਖਤੀ ਵਿਆਖਿਆ ਸਿਰਫ਼ ਉਸ ਅੰਗ ਲਈ ਸਰੋਤ ਦੇ ਪੰਨੇ ਦਾ ਛੋਟਾ ਲਿੰਕ ਹੈ। ਹੋਰ ਵਿੱਚ ਵਿਆਖਿਆ ਪੰਨਾ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗਾਂ ਦੀ ਸੂਚੀ ਦਿੰਦਾ ਹੈ। ਹਰ ਚੀਜ਼ ਉੱਤੇ ਕਥਾਵਾਚਕ ਅਤੇ ਸਰੋਤ ਦਾ ਨਾਮ। ਸਿਰਫ਼ ਲਿੰਕ: ਨਾ ਸਾਡੇ ਆਪਣੇ ਅਰਥ, ਨਾ ਕਾਪੀ ਕੀਤੀ ਲਿਖਤ, ਨਾ ਆਵਾਜ਼ ਡਾਊਨਲੋਡ ਜਾਂ ਰੱਖੀ ਜਾਂਦੀ, ਨਾ ਕੁਝ ਆਪੇ ਚੱਲਦਾ। ਮਾਲਕ ਹਰ ਸਰੋਤ ਤੋਂ ਇਜਾਜ਼ਤ ਮੰਗ ਰਿਹਾ ਹੈ (ਵਿਆਖਿਆ: ਸਰੋਤ ਅਤੇ docs/AUDIT-FOLLOWUP.md ਵੇਖੋ); ਗ੍ਰੰਥੀ ਜੀ ਵੱਲੋਂ ਲਿੰਕ ਜਾਂਚਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
+| Welcome tour and Welcome screen: the first time the app opens, a short tour (language, text size, an optional Amritvela and Nitnem reminder, five cards about Nitnem, Listen, Simran, Pothi and Learn, and a word on respect) with Skip on every step and Back from step 2, then a Welcome screen with Continue as guest and Sign in with username; Sign in with Google (and Apple on iPhone) shows only once Sign in with Google and Apple is on and its keys are on the server. It can be repeated from Settings. A short explainer with Not now comes before the phone asks for notifications, location or the microphone. Edit every word in Welcome texts. Off: nothing changes. | ਸੁਆਗਤ ਦੀ ਸੈਰ ਅਤੇ ਸੁਆਗਤ ਪੰਨਾ: ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੁੱਲ੍ਹੇ ਤਾਂ ਇੱਕ ਛੋਟੀ ਸੈਰ (ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਮਰਜ਼ੀ ਨਾਲ ਅੰਮ੍ਰਿਤਵੇਲੇ ਅਤੇ ਨਿਤਨੇਮ ਦੀ ਯਾਦ-ਦਹਾਨੀ, ਨਿਤਨੇਮ, ਸੁਣੋ, ਸਿਮਰਨ, ਪੋਥੀ ਅਤੇ ਸਿੱਖੋ ਬਾਰੇ ਪੰਜ ਕਾਰਡ, ਅਤੇ ਸਤਿਕਾਰ ਬਾਰੇ ਇੱਕ ਗੱਲ), ਹਰ ਕਦਮ ਉੱਤੇ ਛੱਡੋ ਅਤੇ ਦੂਜੇ ਕਦਮ ਤੋਂ ਪਿੱਛੇ ਬਟਨ। ਫਿਰ ਸੁਆਗਤ ਪੰਨਾ: ਮਹਿਮਾਨ ਵਜੋਂ ਅੱਗੇ ਵਧੋ ਅਤੇ ਵਰਤੋਂਕਾਰ ਨਾਮ ਨਾਲ ਸਾਈਨ ਇਨ; Google (ਅਤੇ iPhone ਉੱਤੇ Apple) ਨਾਲ ਸਾਈਨ ਇਨ ਉਦੋਂ ਹੀ ਦਿਸਦਾ ਹੈ ਜਦੋਂ ਉਸ ਦਾ ਸਵਿੱਚ ਚਾਲੂ ਅਤੇ keys ਸਰਵਰ ਉੱਤੇ ਹੋਣ। ਸੈਰ ਸੈਟਿੰਗਾਂ ਤੋਂ ਮੁੜ ਵੇਖੀ ਜਾ ਸਕਦੀ ਹੈ। ਸੂਚਨਾਵਾਂ, ਥਾਂ ਜਾਂ ਮਾਈਕ ਦੀ ਆਗਿਆ ਤੋਂ ਪਹਿਲਾਂ ਛੋਟੀ ਵਿਆਖਿਆ ਆਉਂਦੀ ਹੈ, ਹੁਣ ਨਹੀਂ ਬਟਨ ਸਮੇਤ। ਹਰ ਸ਼ਬਦ ਸੁਆਗਤ ਦੇ ਸ਼ਬਦ ਵਿੱਚ ਬਦਲੋ। ਬੰਦ: ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ। |
+| Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links. | ਵਿਆਖਿਆ: ਹਰ ਨਿਤਨੇਮ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਚੋਣ: ਸਿਰਫ਼ ਪਾਠ, ਜਾਂ ਪਾਠ ਅਤੇ ਵਿਆਖਿਆ (ਪਹਿਲਾਂ ਬਾਣੀ, ਫਿਰ ਉਸ ਦੀ ਕਥਾ)। ਆਵਾਜ਼ ਵਾਲੀ ਕਥਾ ਪਹਿਲਾਂ: ਸਿੱਧਾ ਲਿੰਕ ਐਪ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ (ਕਥਾਵਾਚਕ ਚੁਣੋ, ਅਗਲੀ ਚਲਾਓ, ਜਿੱਥੇ ਛੱਡੀ ਉੱਥੋਂ, ਨੀਂਦ ਟਾਈਮਰ); ਪੰਨੇ ਦਾ ਲਿੰਕ ਸਰੋਤ ਦਾ ਆਪਣਾ ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਲਿਖਤੀ ਵਿਆਖਿਆ ਸਿਰਫ਼ ਉਸ ਅੰਗ ਲਈ ਸਰੋਤ ਦੇ ਪੰਨੇ ਦਾ ਛੋਟਾ ਲਿੰਕ ਹੈ। ਹੋਰ ਵਿੱਚ ਵਿਆਖਿਆ ਪੰਨਾ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗਾਂ ਦੀ ਸੂਚੀ ਦਿੰਦਾ ਹੈ। ਹਰ ਚੀਜ਼ ਉੱਤੇ ਕਥਾਵਾਚਕ ਅਤੇ ਸਰੋਤ ਦਾ ਨਾਮ। ਸਿਰਫ਼ ਲਿੰਕ: ਨਾ ਸਾਡੇ ਆਪਣੇ ਅਰਥ, ਨਾ ਕਾਪੀ ਕੀਤੀ ਲਿਖਤ, ਨਾ ਆਵਾਜ਼ ਡਾਊਨਲੋਡ ਜਾਂ ਰੱਖੀ ਜਾਂਦੀ, ਨਾ ਕੁਝ ਆਪੇ ਚੱਲਦਾ। ਮਾਲਕ ਹਰ ਸਰੋਤ ਤੋਂ ਇਜਾਜ਼ਤ ਮੰਗ ਰਿਹਾ ਹੈ (ਵਿਆਖਿਆ: ਸਰੋਤ ਅਤੇ docs/AUDIT-FOLLOWUP.md ਵੇਖੋ); ਗ੍ਰੰਥੀ ਜੀ ਵੱਲੋਂ ਲਿੰਕ ਜਾਂਚਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
 | Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording's own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show. | ਪਾਠ ਦੀ ਆਵਾਜ਼: ਹਰ ਬਾਣੀ ਉੱਤੇ ਸੁਣੋ, ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਜਾਂ ਪੰਨਾ ਖੋਲ੍ਹਦਾ ਹੈ (SikhNet, ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ, ਅਧਿਕਾਰਤ ਚੈਨਲ), ਪਾਠੀ ਅਤੇ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ, ਅਤੇ ਹੋਰ ਵਿੱਚ ਪਾਠ ਦੀ ਆਵਾਜ਼ ਪੰਨਾ ਇਨ੍ਹਾਂ ਨੂੰ ਬਾਣੀਆਂ ਵਾਲੇ ਫੋਲਡਰਾਂ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ। ਕਰਾਓਕੇ: ਜਿੱਥੇ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਰਿਕਾਰਡਿੰਗ ਦੇ ਸ਼ਬਦਾਂ ਦਾ ਸਮਾਂ ਦਰਜਾ A ਜਾਂ B ਹੋਵੇ, ਸ਼ਬਦ ਨਾਲ-ਨਾਲ ਚਮਕਦੇ ਹਨ; ਬਾਕੀ ਥਾਂ ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ ਤੁਹਾਡੀ ਚੁਣੀ ਰਫ਼ਤਾਰ ਨਾਲ ਪੰਗਤੀ ਚਮਕਾਉਂਦਾ ਹੈ (ਆਵਾਜ਼ ਦੀ ਲੋੜ ਨਹੀਂ), ਜਾਂ ਰਿਕਾਰਡਿੰਗ ਦੇ ਆਪਣੇ ਸਮਿਆਂ ਨਾਲ। ਸਿਰਫ਼ ਲਿੰਕ: ਕੋਈ ਆਵਾਜ਼ ਡਾਊਨਲੋਡ ਜਾਂ ਰੱਖੀ ਨਹੀਂ ਜਾਂਦੀ। ਸਿਰਫ਼ ਪਾਠ ਦੀ ਆਵਾਜ਼ ਵਿੱਚ ਮਨਜ਼ੂਰ ਕਤਾਰਾਂ ਦਿਸਦੀਆਂ ਹਨ। |
 | Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox. | ਸੁਝਾਅ ਭੇਜੋ: ਹੋਰ ਵਿੱਚ ਸੁਝਾਅ ਭੇਜੋ ਅਤੇ ਹਰ ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਇੱਕ ਛੋਟਾ ਲਿੰਕ, ਤਾਂ ਜੋ ਗ੍ਰੰਥੀ ਜੀ ਅਤੇ ਜਾਂਚਣ ਵਾਲੇ ਸੋਧਾਂ ਦੱਸ ਸਕਣ। ਸ਼੍ਰੇਣੀ (ਗੁਰਬਾਣੀ ਜਾਂ ਪਾਠ ਵਿੱਚ ਗ਼ਲਤੀ, ਕੀਰਤਨ ਜਾਂ ਆਵਾਜ਼ ਦੀ ਸਮੱਸਿਆ, ਅਨੁਵਾਦ ਜਾਂ ਅਰਥ, ਐਪ ਵਿੱਚ ਨੁਕਸ, ਵਿਚਾਰ), 1000 ਅੱਖਰਾਂ ਤੱਕ ਸੁਨੇਹਾ, ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਨਾਮ ਜਾਂ ਸੰਪਰਕ। ਐਪ ਸਿਰਫ਼ ਪੰਨਾ, ਐਪ ਦਾ ਵਰਜਨ ਅਤੇ ਫ਼ੋਨ ਦੀ ਭਾਸ਼ਾ ਜੋੜਦੀ ਹੈ: ਨਾ ਫ਼ੋਨ ਦੀ ਪਛਾਣ, ਨਾ ਥਾਂ, ਨਾ ਖਾਤਾ, ਅਤੇ ਇੰਟਰਨੈੱਟ ਪਤਾ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ। ਸਿਰਫ਼ ਸਾਦੀ ਲਿਖਤ, ਭੇਜਣ ਦੀ ਗਿਣਤੀ ਸੀਮਤ। ਇਸ ਨੂੰ ਸੁਝਾਅ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ ਪੜ੍ਹੋ। |
 | Punjabi and Sikh Professionals: a directory in More where advocates, doctors, chartered accountants and others list themselves (name, profession, city, years of experience, languages, phone and registration number) and the sangat searches by profession and city. Every entry stays hidden until you approve it in the Professionals page; there you can also edit, hide and delete an entry and change the list of professions. The registration number is for you to check and is never shown in the app. This app does not verify anyone, and says so. Switched off, the section is gone from the app and the server answers 404. | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ: ਹੋਰ ਵਿੱਚ ਇੱਕ ਸੂਚੀ, ਜਿੱਥੇ ਵਕੀਲ, ਡਾਕਟਰ, ਚਾਰਟਰਡ ਅਕਾਊਂਟੈਂਟ ਅਤੇ ਹੋਰ ਆਪਣਾ ਨਾਮ ਪਾਉਂਦੇ ਹਨ (ਨਾਮ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬੇ ਦੇ ਸਾਲ, ਭਾਸ਼ਾਵਾਂ, ਫ਼ੋਨ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ) ਅਤੇ ਸੰਗਤ ਪੇਸ਼ੇ ਅਤੇ ਸ਼ਹਿਰ ਨਾਲ ਲੱਭਦੀ ਹੈ। ਹਰ ਨਾਮ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੱਕ ਲੁਕਿਆ ਰਹਿੰਦਾ ਹੈ; ਪੇਸ਼ੇਵਰ ਪੰਨੇ ਉੱਤੇ ਤੁਸੀਂ ਨਾਮ ਬਦਲ, ਲੁਕਾ ਜਾਂ ਮਿਟਾ ਸਕਦੇ ਹੋ ਅਤੇ ਪੇਸ਼ਿਆਂ ਦੀ ਸੂਚੀ ਬਦਲ ਸਕਦੇ ਹੋ। ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਤੁਹਾਡੀ ਜਾਂਚ ਲਈ ਹੈ, ਐਪ ਵਿੱਚ ਕਦੇ ਨਹੀਂ ਦਿਸਦਾ। ਇਹ ਐਪ ਕਿਸੇ ਦੀ ਤਸਦੀਕ ਨਹੀਂ ਕਰਦੀ, ਅਤੇ ਇਹ ਗੱਲ ਲਿਖੀ ਹੋਈ ਹੈ। ਬੰਦ ਹੋਵੇ ਤਾਂ ਭਾਗ ਐਪ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦਾ ਹੈ ਅਤੇ ਸਰਵਰ 404 ਜਵਾਬ ਦਿੰਦਾ ਹੈ। |
@@ -71,8 +71,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Sikh History (on by default): one Sikh History folder, opened from Home and from More, with seven sections and a count on each: The 10 Guru Sahib (the Gurus timeline already in the app, with its own text, then the official page of each Guru), the Gurus family and early Sikhs (Mata Tripta, Bebe Nanaki, Bibi Sullakhni and the other family members on the official list), Early Gursikhs, Chronology (events by date, with the year), the Bhakti movement and the Bhagats (Bhagat Jaidev, Baba Sheikh Farid, Bhagat Namdev, Bhagat Kabir, Bhagat Ravidass), Sikh life (part 1, part 2 and part 3, as the SikhLive.com History menu numbers its parts) and warriors and martyrs. Each topic opens its official page with credit; no text is copied. The Sikh-History.com pages answer 403 to automated checks, so their check says they are listed on the live SikhLive.com History menu. The list is Sikh History: official links, with a Section filter. | ਸਿੱਖ ਇਤਿਹਾਸ (ਸ਼ੁਰੂ ਤੋਂ ਚਾਲੂ): ਸਿੱਖ ਇਤਿਹਾਸ ਦਾ ਇੱਕ ਫੋਲਡਰ, ਮੁੱਖ ਪੰਨੇ ਅਤੇ ਹੋਰ ਤੋਂ ਖੁੱਲ੍ਹਦਾ, ਸੱਤ ਭਾਗ, ਹਰ ਇੱਕ ਉੱਤੇ ਗਿਣਤੀ: ਦਸ ਗੁਰੂ ਸਾਹਿਬ (ਐਪ ਦੀ ਆਪਣੀ ਲੜੀ ਅਤੇ ਲਿਖਤ, ਫਿਰ ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਅਧਿਕਾਰਤ ਪੰਨਾ), ਗੁਰੂ ਪਰਿਵਾਰ ਅਤੇ ਮੁੱਢਲੇ ਸਿੱਖ (ਮਾਤਾ ਤ੍ਰਿਪਤਾ, ਬੇਬੇ ਨਾਨਕੀ, ਬੀਬੀ ਸੁਲੱਖਣੀ ਅਤੇ ਅਧਿਕਾਰਤ ਸੂਚੀ ਦੇ ਹੋਰ ਪਰਿਵਾਰਕ ਮੈਂਬਰ), ਮੁੱਢਲੇ ਗੁਰਸਿੱਖ, ਸਮੇਂ ਅਨੁਸਾਰ ਘਟਨਾਵਾਂ (ਸਾਲ ਸਮੇਤ), ਭਗਤੀ ਲਹਿਰ ਅਤੇ ਭਗਤ (ਭਗਤ ਜੈਦੇਵ, ਬਾਬਾ ਸ਼ੇਖ਼ ਫ਼ਰੀਦ, ਭਗਤ ਨਾਮਦੇਵ, ਭਗਤ ਕਬੀਰ, ਭਗਤ ਰਵਿਦਾਸ), ਸਿੱਖ ਜੀਵਨ (ਭਾਗ 1, 2 ਅਤੇ 3, ਜਿਵੇਂ SikhLive.com ਦਾ ਇਤਿਹਾਸ ਮੀਨੂ ਗਿਣਦਾ ਹੈ) ਅਤੇ ਯੋਧੇ ਤੇ ਸ਼ਹੀਦ। ਹਰ ਵਿਸ਼ਾ ਆਪਣਾ ਅਧਿਕਾਰਤ ਪੰਨਾ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ ਖੋਲ੍ਹਦਾ ਹੈ; ਕੋਈ ਲਿਖਤ ਕਾਪੀ ਨਹੀਂ ਕੀਤੀ। Sikh-History.com ਦੇ ਪੰਨੇ ਮਸ਼ੀਨੀ ਜਾਂਚ ਨੂੰ 403 ਜਵਾਬ ਦਿੰਦੇ ਹਨ, ਇਸ ਲਈ ਉਨ੍ਹਾਂ ਦੀ ਜਾਂਚ ਵਿੱਚ ਲਿਖਿਆ ਹੈ ਕਿ ਉਹ SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਵਿੱਚ ਮੌਜੂਦ ਹਨ। ਕਤਾਰਾਂ "ਸਿੱਖ ਇਤਿਹਾਸ: ਅਧਿਕਾਰਤ ਲਿੰਕ" ਸੂਚੀ ਵਿੱਚ ਹਨ, ਭਾਗ ਦੀ ਛਾਂਟੀ ਸਮੇਤ। |
 | Kirtan library (on by default): the recorded kirtan collection in Listen > Kirtan and in More, by raga (the 31 ragas of Sri Guru Granth Sahib in SGGS order, with their Ang ranges) and by ragi, in Punjabi, English or Hindi, with search. It lists the Kirtan library rows (archives, ragi pages, recordings) and the Library's kirtan tracks; a track gets its raga from the Kirtan Pothi Shabad it is attached to (its Ang), or from a raga named in its own title. Library tracks show only while the Library is on. A tap opens the source's own page, or plays a Library track or licensed stream from its own link. Live feeds are never here: they are Radio stations. Nothing is downloaded, stored or proxied; credit is on every row. Check it in the Kirtan library page of this dashboard, and have a Punjabi and a Hindi speaker check the words. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ (ਸ਼ੁਰੂ ਤੋਂ ਚਾਲੂ): ਰਿਕਾਰਡ ਕੀਤਾ ਕੀਰਤਨ, ਸੁਣੋ > ਕੀਰਤਨ ਅਤੇ ਹੋਰ ਵਿੱਚ, ਰਾਗ ਅਨੁਸਾਰ (ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ 31 ਰਾਗ ਆਪਣੀ ਤਰਤੀਬ ਅਤੇ ਅੰਗਾਂ ਸਮੇਤ) ਅਤੇ ਰਾਗੀ ਅਨੁਸਾਰ, ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ, ਖੋਜ ਸਮੇਤ। ਇਸ ਵਿੱਚ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਕਤਾਰਾਂ (ਸੰਗ੍ਰਹਿ, ਰਾਗੀਆਂ ਦੇ ਪੰਨੇ, ਰਿਕਾਰਡਿੰਗਾਂ) ਅਤੇ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ ਹਨ; ਰਾਗ ਕੀਰਤਨ ਪੋਥੀ ਦੇ ਜੁੜੇ ਸ਼ਬਦ (ਉਸ ਦੇ ਅੰਗ) ਤੋਂ ਜਾਂ ਸਿਰਲੇਖ ਵਿੱਚ ਲਿਖੇ ਰਾਗ ਤੋਂ ਆਉਂਦਾ ਹੈ। ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸਿਰਫ਼ ਲਾਇਬ੍ਰੇਰੀ ਚਾਲੂ ਹੋਣ ਤੇ ਦਿਸਦੀਆਂ ਹਨ। ਟੈਪ ਕਰਨ ਤੇ ਸਰੋਤ ਦਾ ਪੰਨਾ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਜਾਂ ਰਿਕਾਰਡਿੰਗ ਆਪਣੇ ਲਿੰਕ ਤੋਂ ਚੱਲਦੀ ਹੈ। ਸਿੱਧੇ ਪ੍ਰਸਾਰਣ ਇੱਥੇ ਨਹੀਂ: ਉਹ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਹਨ। ਕੁਝ ਡਾਊਨਲੋਡ ਜਾਂ ਰੱਖਿਆ ਨਹੀਂ ਜਾਂਦਾ; ਸਰੋਤ ਦਾ ਨਾਮ ਹਰ ਕਤਾਰ ਉੱਤੇ। ਇਸ ਡੈਸ਼ਬੋਰਡ ਦੇ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਪੰਨੇ ਉੱਤੇ ਵੇਖੋ, ਅਤੇ ਪੰਜਾਬੀ ਤੇ ਹਿੰਦੀ ਜਾਣਕਾਰ ਤੋਂ ਸ਼ਬਦ ਜਾਂਚਵਾਓ। |
 | Search: a search button in the top bar of the main screens opens one search for the whole app. Results show while typing (typo tolerant, Gurmukhi, roman or Hindi letters, synonyms in English, Punjabi and Hindi), grouped by type: screens, every BaniDB bani with its source label, Gurbani lines from BaniDB with a source filter (online), Library tracks, baby names, sakhis, gurus, calendar days, Vyakhya and radio stations. When the text clearly names a screen or bani, Enter opens it. Recent searches and recently opened screens stay on the phone only, never sent to the server; the person can remove one or clear all. | ਖੋਜ: ਮੁੱਖ ਪੰਨਿਆਂ ਦੀ ਉੱਪਰਲੀ ਪੱਟੀ ਦਾ ਖੋਜ ਬਟਨ ਸਾਰੀ ਐਪ ਲਈ ਇੱਕੋ ਖੋਜ ਖੋਲ੍ਹਦਾ ਹੈ। ਲਿਖਦੇ-ਲਿਖਦੇ ਨਤੀਜੇ ਆਉਂਦੇ ਹਨ (ਛੋਟੀ ਗ਼ਲਤੀ ਚੱਲ ਜਾਂਦੀ ਹੈ, ਗੁਰਮੁਖੀ, ਰੋਮਨ ਜਾਂ ਹਿੰਦੀ ਅੱਖਰ, ਤਿੰਨੇ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਮਿਲਦੇ-ਜੁਲਦੇ ਸ਼ਬਦ), ਕਿਸਮ ਅਨੁਸਾਰ: ਪੰਨੇ, BaniDB ਦੀ ਹਰ ਬਾਣੀ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ, BaniDB ਤੋਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੰਗਤੀਆਂ (ਇੰਟਰਨੈੱਟ ਨਾਲ), ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਬੱਚਿਆਂ ਦੇ ਨਾਮ, ਸਾਖੀਆਂ, ਗੁਰੂ ਸਾਹਿਬਾਨ, ਕੈਲੰਡਰ ਦੇ ਦਿਹਾੜੇ, ਵਿਆਖਿਆ ਅਤੇ ਰੇਡੀਓ ਸਟੇਸ਼ਨ। ਲਿਖਤ ਸਾਫ਼ ਕਿਸੇ ਪੰਨੇ ਜਾਂ ਬਾਣੀ ਦਾ ਨਾਮ ਹੋਵੇ ਤਾਂ Enter ਨਾਲ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ। ਪਿਛਲੀਆਂ ਖੋਜਾਂ ਅਤੇ ਖੋਲ੍ਹੇ ਪੰਨੇ ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੇ ਹਨ, ਸਰਵਰ ਨੂੰ ਕਦੇ ਨਹੀਂ ਜਾਂਦੇ; ਵਿਅਕਤੀ ਇੱਕ ਜਾਂ ਸਾਰੇ ਹਟਾ ਸਕਦਾ ਹੈ। |
-| Admin search (this dashboard only, not the app): the search box at the top of the menu, shortcut /, searches every list at once: Sakhis, Gurus, Radio stations, Kirtan library, Calendar events, Baby names, Learn words, sentences and passages, Harmonium lessons, exercises and melodies, Vyakhya, Library tracks, Kirtan Pothi, Feedback, Accounts (the page and its counts only; account names are never searched), Announcements, every BaniDB bani and the BaniDB sources. Gurmukhi, roman or Hindi letters, any case, accents and small typos. Results are grouped by list with a count each; a click opens the list and the item for editing, with Play and Preview right in the results. The search runs on this server only; nothing is sent elsewhere and no history is kept. The small box on each list still filters that list. | ਪ੍ਰਬੰਧ ਦੀ ਖੋਜ (ਸਿਰਫ਼ ਇਹ ਡੈਸ਼ਬੋਰਡ, ਐਪ ਨਹੀਂ): ਮੀਨੂ ਦੇ ਉੱਪਰ ਖੋਜ ਦਾ ਡੱਬਾ, ਸਿੱਧੀ ਕੁੰਜੀ /, ਹਰ ਸੂਚੀ ਇਕੱਠੀ ਲੱਭਦਾ ਹੈ: ਸਾਖੀਆਂ, ਗੁਰੂ ਸਾਹਿਬਾਨ, ਰੇਡੀਓ ਸਟੇਸ਼ਨ, ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ, ਕੈਲੰਡਰ, ਬੱਚਿਆਂ ਦੇ ਨਾਮ, ਸਿੱਖੋ ਦੇ ਸ਼ਬਦ, ਵਾਕ ਅਤੇ ਪੈਰੇ, ਹਾਰਮੋਨੀਅਮ ਦੇ ਪਾਠ, ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ, ਵਿਆਖਿਆ, ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਕੀਰਤਨ ਪੋਥੀ, ਸੁਝਾਅ, ਖਾਤੇ (ਸਿਰਫ਼ ਪੰਨਾ ਅਤੇ ਗਿਣਤੀ; ਖਾਤਿਆਂ ਦੇ ਨਾਮ ਕਦੇ ਨਹੀਂ ਲੱਭੇ ਜਾਂਦੇ), ਸੂਚਨਾਵਾਂ, ਅਤੇ BaniDB ਦੀਆਂ ਸਾਰੀਆਂ ਬਾਣੀਆਂ ਤੇ ਸਰੋਤ। ਗੁਰਮੁਖੀ, ਰੋਮਨ ਜਾਂ ਹਿੰਦੀ ਅੱਖਰ, ਛੋਟੀਆਂ ਗ਼ਲਤੀਆਂ ਸਮੇਤ। ਨਤੀਜੇ ਸੂਚੀ ਅਨੁਸਾਰ, ਗਿਣਤੀ ਸਮੇਤ; ਦਬਾਉਣ ਤੇ ਸੂਚੀ ਅਤੇ ਚੀਜ਼ ਬਦਲਣ ਲਈ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਚਲਾਓ ਅਤੇ ਝਲਕ ਨਤੀਜਿਆਂ ਵਿੱਚ ਹੀ। ਖੋਜ ਸਿਰਫ਼ ਇਸ ਸਰਵਰ ਉੱਤੇ ਹੁੰਦੀ ਹੈ; ਕੁਝ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ ਅਤੇ ਰਿਕਾਰਡ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ। ਹਰ ਸੂਚੀ ਦਾ ਛੋਟਾ ਡੱਬਾ ਉਸੇ ਸੂਚੀ ਨੂੰ ਛਾਂਟਦਾ ਹੈ। |
-| Admin parity (this dashboard only): on the Kirtan library page a large search box (title, ragi, raga, Ang, source, album) that filters as you type, a karaoke grade filter (A or B), a sort, Clear, and Hide / Show and Edit artist on every recorded track; a search box on the Library headings, word timings, ragi counts, Review queue, Cannot play inside, Daily Hukamnama and News tables and on the Feedback inbox; and Hide / Show on Gurus, Calendar events, Baby names, Learn words, sentences and passages, and Harmonium exercises and melodies. A hidden item stays hidden if this is switched off again (its Show button stays). Off by default. See ADMIN-PARITY-REPORT. | ਪ੍ਰਬੰਧ ਦੀ ਬਰਾਬਰੀ (ਸਿਰਫ਼ ਇਹ ਡੈਸ਼ਬੋਰਡ): ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਪੰਨੇ ਉੱਤੇ ਖੋਜ ਦਾ ਵੱਡਾ ਡੱਬਾ (ਸਿਰਲੇਖ, ਰਾਗੀ, ਰਾਗ, ਅੰਗ, ਸਰੋਤ, ਐਲਬਮ), ਜੋ ਲਿਖਦੇ-ਲਿਖਦੇ ਛਾਂਟਦਾ ਹੈ, ਕਰਾਓਕੇ ਦੇ ਦਰਜੇ (A ਜਾਂ B) ਦੀ ਛਾਂਟੀ, ਤਰਤੀਬ, ਸਾਫ਼ ਕਰੋ, ਅਤੇ ਹਰ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ ਲੁਕਾਓ / ਦਿਖਾਓ ਤੇ ਕਲਾਕਾਰ ਬਦਲੋ; ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਸਿਰਲੇਖ, ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ, ਰਾਗੀਆਂ ਦੀ ਗਿਣਤੀ, ਜਾਂਚ ਦੀ ਕਤਾਰ, ਐਪ ਵਿੱਚ ਨਹੀਂ ਚੱਲਦਾ, ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਤੇ ਖ਼ਬਰਾਂ ਦੀਆਂ ਸਾਰਣੀਆਂ ਅਤੇ ਸੁਝਾਵਾਂ ਉੱਤੇ ਖੋਜ ਦਾ ਡੱਬਾ; ਅਤੇ ਗੁਰੂ ਸਾਹਿਬਾਨ, ਕੈਲੰਡਰ, ਬੱਚਿਆਂ ਦੇ ਨਾਮ, ਸਿੱਖੋ ਦੇ ਸ਼ਬਦ, ਵਾਕ ਤੇ ਪੈਰੇ, ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਅਭਿਆਸ ਤੇ ਧੁਨਾਂ ਉੱਤੇ ਲੁਕਾਓ / ਦਿਖਾਓ। ਇਹ ਮੁੜ ਬੰਦ ਕਰਨ ਤੇ ਵੀ ਲੁਕਾਈ ਚੀਜ਼ ਲੁਕੀ ਰਹਿੰਦੀ ਹੈ (ਦਿਖਾਓ ਬਟਨ ਰਹਿੰਦਾ ਹੈ)। ਸ਼ੁਰੂ ਤੋਂ ਬੰਦ। ADMIN-PARITY-REPORT ਵੇਖੋ। |
+| Admin search (this dashboard only, not the app): the search box at the top of the menu, shortcut /, searches every list at once: Sakhis, Gurus, Radio stations, Kirtan library, Calendar events, Baby names, Learn words, sentences and passages, Harmonium lessons, exercises and melodies, Vyakhya, Library tracks, Kirtan Pothi, Feedback, Accounts (the page and its counts only; account names are never searched), Announcements, every BaniDB bani and the BaniDB sources. Gurmukhi, roman or Hindi letters, any case, accents and small typos. Results are grouped by list with a count each; a click opens the list and the item for editing, with Play and Preview right in the results. The search runs on this server only; nothing is sent elsewhere and no history is kept. The small box on each list still filters that list. | ਡੈਸ਼ਬੋਰਡ ਦੀ ਖੋਜ (ਸਿਰਫ਼ ਇਹ ਡੈਸ਼ਬੋਰਡ, ਐਪ ਨਹੀਂ): ਮੀਨੂ ਦੇ ਉੱਪਰ ਖੋਜ ਦਾ ਡੱਬਾ, ਸਿੱਧੀ ਕੁੰਜੀ /, ਹਰ ਸੂਚੀ ਇਕੱਠੀ ਲੱਭਦਾ ਹੈ: ਸਾਖੀਆਂ, ਗੁਰੂ ਸਾਹਿਬਾਨ, ਰੇਡੀਓ ਸਟੇਸ਼ਨ, ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ, ਕੈਲੰਡਰ, ਬੱਚਿਆਂ ਦੇ ਨਾਮ, ਸਿੱਖੋ ਦੇ ਸ਼ਬਦ, ਵਾਕ ਅਤੇ ਪੈਰੇ, ਹਾਰਮੋਨੀਅਮ ਦੇ ਪਾਠ, ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ, ਵਿਆਖਿਆ, ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਕੀਰਤਨ ਪੋਥੀ, ਸੁਝਾਅ, ਖਾਤੇ (ਸਿਰਫ਼ ਪੰਨਾ ਅਤੇ ਗਿਣਤੀ; ਖਾਤਿਆਂ ਦੇ ਨਾਮ ਕਦੇ ਨਹੀਂ ਲੱਭੇ ਜਾਂਦੇ), ਸੂਚਨਾਵਾਂ, ਅਤੇ BaniDB ਦੀਆਂ ਸਾਰੀਆਂ ਬਾਣੀਆਂ ਤੇ ਸਰੋਤ। ਗੁਰਮੁਖੀ, ਰੋਮਨ ਜਾਂ ਹਿੰਦੀ ਅੱਖਰ, ਛੋਟੀਆਂ ਗ਼ਲਤੀਆਂ ਸਮੇਤ। ਨਤੀਜੇ ਸੂਚੀ ਅਨੁਸਾਰ, ਗਿਣਤੀ ਸਮੇਤ; ਦਬਾਉਣ ਤੇ ਸੂਚੀ ਅਤੇ ਚੀਜ਼ ਬਦਲਣ ਲਈ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਚਲਾਓ ਅਤੇ ਝਲਕ ਨਤੀਜਿਆਂ ਵਿੱਚ ਹੀ। ਖੋਜ ਸਿਰਫ਼ ਇਸ ਸਰਵਰ ਉੱਤੇ ਹੁੰਦੀ ਹੈ; ਕੁਝ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ ਅਤੇ ਰਿਕਾਰਡ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ। ਹਰ ਸੂਚੀ ਦਾ ਛੋਟਾ ਡੱਬਾ ਉਸੇ ਸੂਚੀ ਨੂੰ ਛਾਂਟਦਾ ਹੈ। |
+| Admin parity (this dashboard only): on the Kirtan library page a large search box (title, ragi, raga, Ang, source, album) that filters as you type, a karaoke grade filter (A or B), a sort, Clear, and Hide / Show and Edit artist on every recorded track; a search box on the Library headings, word timings, ragi counts, Review queue, Cannot play inside, Daily Hukamnama and News tables and on the Feedback inbox; and Hide / Show on Gurus, Calendar events, Baby names, Learn words, sentences and passages, and Harmonium exercises and melodies. A hidden item stays hidden if this is switched off again (its Show button stays). Off by default. See ADMIN-PARITY-REPORT. | ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਪੂਰੀ ਸੰਭਾਲ (ਸਿਰਫ਼ ਇਹ ਡੈਸ਼ਬੋਰਡ): ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਪੰਨੇ ਉੱਤੇ ਖੋਜ ਦਾ ਵੱਡਾ ਡੱਬਾ (ਸਿਰਲੇਖ, ਰਾਗੀ, ਰਾਗ, ਅੰਗ, ਸਰੋਤ, ਐਲਬਮ), ਜੋ ਲਿਖਦੇ-ਲਿਖਦੇ ਛਾਂਟਦਾ ਹੈ, ਕਰਾਓਕੇ ਦੇ ਦਰਜੇ (A ਜਾਂ B) ਦੀ ਛਾਂਟੀ, ਤਰਤੀਬ, ਸਾਫ਼ ਕਰੋ, ਅਤੇ ਹਰ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ ਲੁਕਾਓ / ਦਿਖਾਓ ਤੇ ਕਲਾਕਾਰ ਬਦਲੋ; ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਸਿਰਲੇਖ, ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ, ਰਾਗੀਆਂ ਦੀ ਗਿਣਤੀ, ਜਾਂਚ ਦੀ ਕਤਾਰ, ਐਪ ਵਿੱਚ ਨਹੀਂ ਚੱਲਦਾ, ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਤੇ ਖ਼ਬਰਾਂ ਦੀਆਂ ਸਾਰਣੀਆਂ ਅਤੇ ਸੁਝਾਵਾਂ ਉੱਤੇ ਖੋਜ ਦਾ ਡੱਬਾ; ਅਤੇ ਗੁਰੂ ਸਾਹਿਬਾਨ, ਕੈਲੰਡਰ, ਬੱਚਿਆਂ ਦੇ ਨਾਮ, ਸਿੱਖੋ ਦੇ ਸ਼ਬਦ, ਵਾਕ ਤੇ ਪੈਰੇ, ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਅਭਿਆਸ ਤੇ ਧੁਨਾਂ ਉੱਤੇ ਲੁਕਾਓ / ਦਿਖਾਓ। ਇਹ ਮੁੜ ਬੰਦ ਕਰਨ ਤੇ ਵੀ ਲੁਕਾਈ ਚੀਜ਼ ਲੁਕੀ ਰਹਿੰਦੀ ਹੈ (ਦਿਖਾਓ ਬਟਨ ਰਹਿੰਦਾ ਹੈ)। ਸ਼ੁਰੂ ਤੋਂ ਬੰਦ। ADMIN-PARITY-REPORT ਵੇਖੋ। |
 | Granths and Banis: one place for every text the public BaniDB API serves, each under its own label: Sri Guru Granth Sahib Ji (G), Dasam Bani (D, pages 1 to 1428), Chandi di Vaar, every bani BaniDB lists in folders (Nitnem in its daily order, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha and the rest in BaniDB order), Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A) and Rehitnamas and other Panthic writings (R). One search with a source filter and the source on every result. Punjabi, English and Hindi labels; meanings and transliterations only where BaniDB has them. Follow along at a reading pace. Text is read live from BaniDB and kept on the phone for offline reading; nothing is copied to this server. Neutral labels only. Folder placements BaniDB does not give are listed on the Feature check page for a granthi to confirm; switch on after that, and after a Punjabi and a Hindi speaker have read the labels. The same switch shows the official SikhNet Play and SikhLive.com links (each opening the source's own page, with credit) in the Kirtan library (Official collections, with every ragi and jatha under Browse by artist) and in Paath audio (Official paath pages): the lists Kirtan library: official links and Paath: official links. Sikh history has moved to its own History folder (feat_history). | ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ: BaniDB ਦੀ ਜਨਤਕ ਸੇਵਾ ਦਾ ਹਰ ਪਾਠ ਇੱਕ ਥਾਂ, ਹਰ ਇੱਕ ਆਪਣੇ ਨਾਮ ਹੇਠ: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ (G), ਦਸਮ ਬਾਣੀ (D, ਪੰਨੇ 1 ਤੋਂ 1428), ਚੰਡੀ ਦੀ ਵਾਰ, BaniDB ਦੀ ਸੂਚੀ ਦੀ ਹਰ ਬਾਣੀ ਫੋਲਡਰਾਂ ਵਿੱਚ (ਨਿਤਨੇਮ ਆਪਣੀ ਰੋਜ਼ ਦੀ ਤਰਤੀਬ ਵਿੱਚ, ਸੁਖਮਨੀ ਸਾਹਿਬ, ਦਸਮ ਬਾਣੀ, ਵਾਰਾਂ, ਬਾਰਹ ਮਾਹਾ ਅਤੇ ਬਾਕੀ BaniDB ਦੀ ਤਰਤੀਬ ਵਿੱਚ), ਭਾਈ ਗੁਰਦਾਸ ਜੀ (B), ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ (S), ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ (N), ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ (A) ਅਤੇ ਰਹਿਤਨਾਮੇ ਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ (R)। ਇੱਕੋ ਖੋਜ, ਸਰੋਤ ਦੀ ਛਾਂਟੀ ਅਤੇ ਹਰ ਨਤੀਜੇ ਉੱਤੇ ਸਰੋਤ ਸਮੇਤ। ਨਾਮ ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ; ਅਰਥ ਅਤੇ ਰੋਮਨ ਲਿਪੀ ਸਿਰਫ਼ ਜਿੱਥੇ BaniDB ਕੋਲ ਹਨ। ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ ਅਨੁਸਾਰ ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ। ਪਾਠ ਸਿੱਧਾ BaniDB ਤੋਂ ਆਉਂਦਾ ਹੈ ਅਤੇ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਪੜ੍ਹਨ ਲਈ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦਾ ਹੈ; ਇਸ ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਕਾਪੀ ਨਹੀਂ ਹੁੰਦਾ। ਨਾਮ ਸਿਰਫ਼ ਨਿਰਪੱਖ। ਜਿਹੜੀ ਫੋਲਡਰ ਵੰਡ BaniDB ਨਹੀਂ ਦਿੰਦਾ, ਉਹ ਸਹੂਲਤਾਂ ਦੀ ਜਾਂਚ ਪੰਨੇ ਉੱਤੇ ਗ੍ਰੰਥੀ ਜੀ ਦੀ ਪੁਸ਼ਟੀ ਲਈ ਲਿਖੀ ਹੈ; ਉਸ ਤੋਂ ਬਾਅਦ, ਅਤੇ ਪੰਜਾਬੀ ਤੇ ਹਿੰਦੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਨਾਮ ਪੜ੍ਹਨ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। ਇਹੀ ਸਵਿੱਚ SikhNet Play ਅਤੇ SikhLive.com ਦੇ ਅਧਿਕਾਰਤ ਲਿੰਕ (ਹਰ ਇੱਕ ਸਰੋਤ ਦਾ ਆਪਣਾ ਪੰਨਾ, ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ) ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ (ਅਧਿਕਾਰਤ ਸੰਗ੍ਰਹਿ, ਕਲਾਕਾਰ ਅਨੁਸਾਰ ਹਰ ਰਾਗੀ ਅਤੇ ਜਥਾ) ਅਤੇ ਪਾਠ ਦੀ ਆਵਾਜ਼ (ਪਾਠ ਦੇ ਅਧਿਕਾਰਤ ਪੰਨੇ) ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ: ਸੂਚੀਆਂ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ: ਅਧਿਕਾਰਤ ਲਿੰਕ ਅਤੇ ਪਾਠ: ਅਧਿਕਾਰਤ ਲਿੰਕ। ਸਿੱਖ ਇਤਿਹਾਸ ਹੁਣ ਆਪਣੇ ਫੋਲਡਰ ਵਿੱਚ ਹੈ (feat_history)। |
 | Ask Sangat Saathi: a question about Sikhi in English, Punjabi or Hindi gets a short answer written only from sources this server finds first: Gurbani lines from BaniDB (every source, each named, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar and the BaniDB banis and sources. Every source is cited and opens its screen. With no source it says so and suggests asking a granthi or a Gurdwara. No political, sectarian, medical, legal or fortune answers; a clear note says it can be wrong. Needs ASK_AI_KEY on the server (the app never sees it), and stays hidden without it. A per-person daily limit and a daily cap for everyone keep the cost down; only counts are kept. A thumbs down goes to the Feedback inbox. See Ask Sangat Saathi in the menu for the limits, the counts and a Preview. | ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ: ਸਿੱਖੀ ਬਾਰੇ ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਸਵਾਲ ਦਾ ਛੋਟਾ ਜਵਾਬ, ਜੋ ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਸਰੋਤਾਂ ਤੋਂ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ ਜੋ ਇਹ ਸਰਵਰ ਪਹਿਲਾਂ ਲੱਭਦਾ ਹੈ: BaniDB ਤੋਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੰਗਤੀਆਂ (ਹਰ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ, ਬਿਲਕੁਲ ਉਵੇਂ ਜਿਵੇਂ BaniDB ਦਿੰਦਾ ਹੈ), ਵਿਆਖਿਆ ਸੂਚੀ, ਸਾਖੀਆਂ, ਗੁਰੂ ਸਾਹਿਬਾਨ, ਕੈਲੰਡਰ, ਅਤੇ BaniDB ਦੀਆਂ ਬਾਣੀਆਂ ਤੇ ਸਰੋਤ। ਹਰ ਸਰੋਤ ਲਿਖਿਆ ਹੁੰਦਾ ਹੈ ਅਤੇ ਆਪਣਾ ਪੰਨਾ ਖੋਲ੍ਹਦਾ ਹੈ। ਸਰੋਤ ਨਾ ਮਿਲੇ ਤਾਂ ਇਹੀ ਦੱਸਦਾ ਹੈ ਅਤੇ ਗ੍ਰੰਥੀ ਜੀ ਜਾਂ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛਣ ਲਈ ਕਹਿੰਦਾ ਹੈ। ਰਾਜਨੀਤੀ, ਧੜੇਬੰਦੀ, ਇਲਾਜ, ਕਾਨੂੰਨ ਜਾਂ ਭਵਿੱਖ ਬਾਰੇ ਜਵਾਬ ਨਹੀਂ; ਸਾਫ਼ ਲਿਖਿਆ ਹੈ ਕਿ ਜਵਾਬ ਗ਼ਲਤ ਵੀ ਹੋ ਸਕਦਾ ਹੈ। ਸਰਵਰ ਉੱਤੇ ASK_AI_KEY ਚਾਹੀਦੀ ਹੈ (ਐਪ ਇਸ ਨੂੰ ਕਦੇ ਨਹੀਂ ਵੇਖਦੀ), ਉਸ ਤੋਂ ਬਿਨਾਂ ਲੁਕਿਆ ਰਹਿੰਦਾ ਹੈ। ਹਰ ਵਿਅਕਤੀ ਦੀ ਅਤੇ ਸਭ ਦੀ ਕੁੱਲ ਰੋਜ਼ਾਨਾ ਹੱਦ ਖ਼ਰਚਾ ਘੱਟ ਰੱਖਦੀ ਹੈ; ਸਿਰਫ਼ ਗਿਣਤੀ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਨਾਪਸੰਦ ਵਾਲਾ ਅੰਗੂਠਾ ਸੁਝਾਵਾਂ ਵਿੱਚ ਜਾਂਦਾ ਹੈ। ਹੱਦਾਂ, ਗਿਣਤੀ ਅਤੇ ਝਲਕ ਲਈ ਮੀਨੂ ਵਿੱਚ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ ਵੇਖੋ। |
 | News: headlines from SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News, read every 30 minutes from each paper's own RSS feed. Title, a short snippet, the paper and the time only: no article text or images are copied, and a tap opens the paper's own page with credit. Topics and sources are chosen in the app and kept on the phone. Sources are switched on or off on the News and alerts page. | ਖ਼ਬਰਾਂ: SGPC (ਅਧਿਕਾਰਤ), ਰੋਜ਼ਾਨਾ ਸਪੋਕਸਮੈਨ, ਨਵਾਂ ਜ਼ਮਾਨਾ ਅਤੇ ਸਿੱਖ ਸਿਆਸਤ ਨਿਊਜ਼ ਦੀਆਂ ਸੁਰਖ਼ੀਆਂ, ਹਰ 30 ਮਿੰਟ ਬਾਅਦ ਹਰ ਅਖ਼ਬਾਰ ਦੀ ਆਪਣੀ RSS ਤੋਂ। ਸਿਰਫ਼ ਸਿਰਲੇਖ, ਛੋਟਾ ਅੰਸ਼, ਅਖ਼ਬਾਰ ਅਤੇ ਸਮਾਂ: ਪੂਰੀ ਲਿਖਤ ਜਾਂ ਤਸਵੀਰ ਕਾਪੀ ਨਹੀਂ ਹੁੰਦੀ, ਅਤੇ ਟੈਪ ਕਰਨ ਤੇ ਅਖ਼ਬਾਰ ਦਾ ਆਪਣਾ ਪੰਨਾ, ਉਸ ਦੇ ਨਾਮ ਸਮੇਤ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਵਿਸ਼ੇ ਅਤੇ ਸਰੋਤ ਐਪ ਵਿੱਚ ਚੁਣੇ ਜਾਂਦੇ ਹਨ ਅਤੇ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੇ ਹਨ। ਸਰੋਤ ਖ਼ਬਰਾਂ ਅਤੇ ਸੂਚਨਾਵਾਂ ਪੰਨੇ ਉੱਤੇ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ। |
@@ -82,11 +82,11 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Practice score: after a sing-along take in Library karaoke, the words you sang are compared with the shabad line by line (BaniDB text, never changed) and the words you missed are named. Words lead the score; timing refines it; pitch is a small optional part. It needs a speech recogniser for Punjabi, which is not part of the app yet: until one is plugged in the words show as not checked and no overall score is given. Nothing is uploaded. Switch on only after a recogniser has been tested on real takes. | ਅਭਿਆਸ ਦੇ ਅੰਕ: ਲਾਇਬ੍ਰੇਰੀ ਕਰਾਓਕੇ ਵਿੱਚ ਨਾਲ ਗਾਉਣ ਤੋਂ ਬਾਅਦ, ਤੁਹਾਡੇ ਗਾਏ ਬੋਲ ਸ਼ਬਦ ਦੀ ਹਰ ਪੰਗਤੀ ਨਾਲ ਮਿਲਾਏ ਜਾਂਦੇ ਹਨ (BaniDB ਦਾ ਪਾਠ, ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ) ਅਤੇ ਰਹਿ ਗਏ ਬੋਲ ਦੱਸੇ ਜਾਂਦੇ ਹਨ। ਅੰਕਾਂ ਵਿੱਚ ਪਹਿਲਾਂ ਬੋਲ, ਫਿਰ ਸਮਾਂ; ਸੁਰ ਛੋਟਾ ਹਿੱਸਾ ਹੈ ਅਤੇ ਮਰਜ਼ੀ ਉੱਤੇ। ਇਸ ਲਈ ਪੰਜਾਬੀ ਬੋਲੀ ਪਛਾਣਨ ਵਾਲਾ ਪ੍ਰੋਗਰਾਮ ਚਾਹੀਦਾ ਹੈ, ਜੋ ਅਜੇ ਐਪ ਵਿੱਚ ਨਹੀਂ: ਉਦੋਂ ਤੱਕ ਬੋਲਾਂ ਉੱਤੇ "ਨਹੀਂ ਜਾਂਚੇ" ਲਿਖਿਆ ਦਿਸਦਾ ਹੈ ਅਤੇ ਕੁੱਲ ਅੰਕ ਨਹੀਂ ਮਿਲਦੇ। ਕੁਝ ਵੀ ਬਾਹਰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। ਅਸਲੀ ਰਿਕਾਰਡਿੰਗਾਂ ਉੱਤੇ ਪਰਖਣ ਤੋਂ ਬਾਅਦ ਹੀ ਚਾਲੂ ਕਰੋ। |
 | Richer reed sound in Learn Harmonium: needs Learn Harmonium on. Still synthesised by the app (scripts/make-harmonium-sounds.js), not recorded and not downloaded. Each key has three reeds (the main reed, a second one tuned a little sharp so they beat gently, and from about D3 up a quiet bass reed an octave below), the air of the bellows, a soft swell when a key is pressed and a trailing release when it is let go, with a short sound of the key opening and closing. Held notes and the drone loop without a click. Off: the first, simpler sound. About 2 MB more in the app. Listen on a real phone before switching on. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਭਰਵੀਂ ਆਵਾਜ਼: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਆਵਾਜ਼ ਅਜੇ ਵੀ ਐਪ ਆਪ ਬਣਾਉਂਦੀ ਹੈ (scripts/make-harmonium-sounds.js), ਨਾ ਰਿਕਾਰਡ ਕੀਤੀ, ਨਾ ਡਾਊਨਲੋਡ। ਹਰ ਸੁਰ ਦੀਆਂ ਤਿੰਨ ਰੀਡਾਂ (ਮੁੱਖ, ਦੂਜੀ ਥੋੜ੍ਹੀ ਉੱਚੀ ਤਾਂ ਜੋ ਹਲਕੀ ਲਹਿਰ ਬਣੇ, ਅਤੇ ਲਗਭਗ D3 ਤੋਂ ਉੱਪਰ ਇੱਕ ਸਪਤਕ ਹੇਠਾਂ ਧੀਮੀ ਖਰਜ ਵਾਲੀ ਰੀਡ), ਧੌਂਕਣੀ ਦੀ ਹਵਾ, ਦਬਾਉਣ ਤੇ ਹੌਲੀ ਉੱਠਣਾ ਅਤੇ ਛੱਡਣ ਤੇ ਹੌਲੀ ਮੁੱਕਣਾ, ਅਤੇ ਕੁੰਜੀ ਖੁੱਲ੍ਹਣ-ਬੰਦ ਹੋਣ ਦੀ ਛੋਟੀ ਆਵਾਜ਼। ਲੰਮੇ ਸੁਰ ਅਤੇ ਡਰੋਨ ਬਿਨਾਂ ਟਿਕ ਦੇ ਚੱਲਦੇ ਹਨ। ਬੰਦ: ਪਹਿਲੀ, ਸਾਦੀ ਆਵਾਜ਼। ਐਪ ਲਗਭਗ 2 MB ਵੱਡੀ ਹੁੰਦੀ ਹੈ। ਚਾਲੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਅਸਲੀ ਫ਼ੋਨ ਉੱਤੇ ਸੁਣੋ। |
 | Falling notes game in Learn Harmonium: needs Learn Harmonium on. Notes fall toward the keys and the learner taps the right key as each reaches them. The notes come from the alankar exercises and from the shabad lines that already have notes (Shabads in Learn Harmonium, still marked "to be checked by a teacher"). Six speeds from 0.25x to 1.5x, a score, accuracy, a result screen and a best score for each piece and speed. Everything is kept on the phone and it works without the internet. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਸੁਰ ਕੁੰਜੀਆਂ ਵੱਲ ਡਿੱਗਦੇ ਹਨ ਅਤੇ ਸਿੱਖਣ ਵਾਲਾ ਪਹੁੰਚਣ ਤੇ ਠੀਕ ਕੁੰਜੀ ਟੈਪ ਕਰਦਾ ਹੈ। ਸੁਰ ਅਲੰਕਾਰ ਅਭਿਆਸਾਂ ਅਤੇ ਉਨ੍ਹਾਂ ਸ਼ਬਦ ਪੰਗਤੀਆਂ ਤੋਂ ਆਉਂਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਦੇ ਸੁਰ ਪਹਿਲਾਂ ਹੀ ਹਨ (ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦੇ ਸ਼ਬਦ, ਅਜੇ "ਅਧਿਆਪਕ ਨੇ ਜਾਂਚਣੇ ਹਨ" ਲਿਖੇ ਹੋਏ)। 0.25x ਤੋਂ 1.5x ਤੱਕ ਛੇ ਰਫ਼ਤਾਰਾਂ, ਅੰਕ, ਸ਼ੁੱਧਤਾ, ਨਤੀਜੇ ਦਾ ਪੰਨਾ ਅਤੇ ਹਰ ਧੁਨ ਤੇ ਰਫ਼ਤਾਰ ਦੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ। ਸਭ ਕੁਝ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦਾ ਹੈ ਅਤੇ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ। |
-| Learn Harmonium home with progress and tutor: needs Learn Harmonium on. Adds to the Learn Harmonium home a card with days practised, time practised, the best game score and the practice streak (kept on the phone only), a daily practice reminder (phone app only), a short tip that fits the lesson or pattern being played (rules on the phone, no AI service), and entries to the 30-day course, guided play, drone and patterns and the timing game, each shown only while its own switch is on. With the app language Punjabi or Hindi and Chrome in Punjabi / Hindi on, the home is in that language (drafts, to be checked by a native reader). | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ ਮੁੱਖ ਪੰਨਾ, ਤਰੱਕੀ ਅਤੇ ਅਧਿਆਪਕ ਸਮੇਤ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਇੱਕ ਕਾਰਡ ਜੁੜਦਾ ਹੈ: ਅਭਿਆਸ ਦੇ ਦਿਨ, ਅਭਿਆਸ ਦਾ ਸਮਾਂ, ਖੇਡ ਦੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਅਤੇ ਲਗਾਤਾਰ ਦਿਨ (ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ), ਰੋਜ਼ ਅਭਿਆਸ ਦੀ ਯਾਦ (ਸਿਰਫ਼ ਫ਼ੋਨ ਐਪ), ਪਾਠ ਜਾਂ ਅਲੰਕਾਰ ਅਨੁਸਾਰ ਛੋਟਾ ਸੁਝਾਅ (ਨਿਯਮ ਫ਼ੋਨ ਉੱਤੇ ਹੀ, ਕੋਈ AI ਸੇਵਾ ਨਹੀਂ), ਅਤੇ 30 ਦਿਨਾਂ ਦੇ ਕੋਰਸ, ਸੇਧ ਨਾਲ ਵਜਾਉਣ, ਡਰੋਨ ਤੇ ਅਲੰਕਾਰ ਅਤੇ ਸਮੇਂ ਦੀ ਖੇਡ ਦੇ ਰਾਹ, ਹਰ ਇੱਕ ਆਪਣਾ ਸਵਿੱਚ ਚਾਲੂ ਹੋਣ ਤੇ ਹੀ। ਐਪ ਦੀ ਭਾਸ਼ਾ ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਹੋਵੇ ਅਤੇ ਮੁੱਖ ਪੰਨਿਆਂ ਦੇ ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਸ਼ਬਦ ਚਾਲੂ ਹੋਣ ਤਾਂ ਇਹ ਪੰਨਾ ਉਸੇ ਭਾਸ਼ਾ ਵਿੱਚ ਹੈ (ਖਰੜੇ, ਜਾਣਕਾਰ ਨੇ ਜਾਂਚਣੇ ਹਨ)। |
+| Learn Harmonium home with progress and tutor: needs Learn Harmonium on. Adds to the Learn Harmonium home a card with days practised, time practised, the best game score and the practice streak (kept on the phone only), a daily practice reminder (phone app only), a short tip that fits the lesson or pattern being played (rules on the phone, no AI service), and entries to the 30-day course, guided play, drone and patterns and the timing game, each shown only while its own switch is on. With the app language Punjabi or Hindi and Chrome in Punjabi / Hindi on, the home is in that language (drafts, to be checked by a native reader). | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ ਮੁੱਖ ਪੰਨਾ, ਤਰੱਕੀ ਅਤੇ ਅਧਿਆਪਕ ਸਮੇਤ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਇੱਕ ਕਾਰਡ ਜੁੜਦਾ ਹੈ: ਅਭਿਆਸ ਦੇ ਦਿਨ, ਅਭਿਆਸ ਦਾ ਸਮਾਂ, ਖੇਡ ਦੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਅਤੇ ਲਗਾਤਾਰ ਦਿਨ (ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ), ਰੋਜ਼ ਅਭਿਆਸ ਦੀ ਯਾਦ-ਦਹਾਨੀ (ਸਿਰਫ਼ ਫ਼ੋਨ ਐਪ), ਪਾਠ ਜਾਂ ਅਲੰਕਾਰ ਅਨੁਸਾਰ ਛੋਟਾ ਸੁਝਾਅ (ਨਿਯਮ ਫ਼ੋਨ ਉੱਤੇ ਹੀ, ਕੋਈ AI ਸੇਵਾ ਨਹੀਂ), ਅਤੇ 30 ਦਿਨਾਂ ਦੇ ਕੋਰਸ, ਸੇਧ ਨਾਲ ਵਜਾਉਣ, ਡਰੋਨ ਤੇ ਅਲੰਕਾਰ ਅਤੇ ਸਮੇਂ ਦੀ ਖੇਡ ਦੇ ਰਾਹ, ਹਰ ਇੱਕ ਆਪਣਾ ਸਵਿੱਚ ਚਾਲੂ ਹੋਣ ਤੇ ਹੀ। ਐਪ ਦੀ ਭਾਸ਼ਾ ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਹੋਵੇ ਅਤੇ ਮੁੱਖ ਪੰਨਿਆਂ ਦੇ ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਸ਼ਬਦ ਚਾਲੂ ਹੋਣ ਤਾਂ ਇਹ ਪੰਨਾ ਉਸੇ ਭਾਸ਼ਾ ਵਿੱਚ ਹੈ (ਖਰੜੇ, ਜਾਣਕਾਰ ਨੇ ਜਾਂਚਣੇ ਹਨ)। |
 | Harmonium tutor in landscape: needs Learn Harmonium on. A Tutor button on the sideways playing screens shows one line: the key to press next, and a plain hint when a different key is pressed. Nothing is recorded. | ਫ਼ੋਨ ਲੇਟਵਾਂ ਫੜ ਕੇ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਲੇਟਵੇਂ ਵਜਾਉਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਅਧਿਆਪਕ ਬਟਨ ਇੱਕ ਪੰਕਤੀ ਦਿਖਾਉਂਦਾ ਹੈ: ਅਗਲੀ ਕੁੰਜੀ ਕਿਹੜੀ ਦਬਾਉਣੀ ਹੈ, ਅਤੇ ਗ਼ਲਤ ਕੁੰਜੀ ਦਬਾਉਣ ਤੇ ਸਾਦਾ ਇਸ਼ਾਰਾ। ਕੁਝ ਰਿਕਾਰਡ ਨਹੀਂ ਹੁੰਦਾ। |
 | Harmonium typing-tutor engine and lesson plan: needs Learn Harmonium on. The rules the Harmonium tutor screen uses (src/harmonium/tutor): the next key with the hand and finger, right or wrong, timing, accuracy, notes a minute, weak notes practised again, and 15 levels from the first note to two practice melodies written for this app. The tutor screen has its own switch (Harmonium tutor screen) and uses these rules whatever this one says, so switching this one on or off changes nothing in the app. | ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਦੇ ਨਿਯਮ ਅਤੇ ਪਾਠਾਂ ਦੀ ਯੋਜਨਾ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਉਹ ਨਿਯਮ ਜੋ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨਾ ਵਰਤਦਾ ਹੈ (src/harmonium/tutor): ਅਗਲੀ ਕੁੰਜੀ, ਹੱਥ ਅਤੇ ਉਂਗਲ ਸਮੇਤ, ਠੀਕ ਜਾਂ ਗ਼ਲਤ, ਸਮਾਂ, ਸ਼ੁੱਧਤਾ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਸੁਰ, ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਦਾ ਮੁੜ ਅਭਿਆਸ, ਅਤੇ ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਇਸ ਐਪ ਲਈ ਲਿਖੀਆਂ ਦੋ ਅਭਿਆਸ ਧੁਨਾਂ ਤੱਕ 15 ਪੱਧਰ। ਅਧਿਆਪਕ ਪੰਨੇ ਦਾ ਆਪਣਾ ਸਵਿੱਚ ਹੈ (ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨਾ) ਅਤੇ ਉਹ ਇਹ ਨਿਯਮ ਹਰ ਹਾਲ ਵਰਤਦਾ ਹੈ, ਇਸ ਲਈ ਇਸ ਸਵਿੱਚ ਨਾਲ ਐਪ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ। |
 | Harmonium tutor screen in Learn Harmonium: needs Learn Harmonium on. Learn Harmonium > Practice > Harmonium tutor. 15 levels from the first note to two practice melodies written for this app; the next key glows with the finger to use; accuracy and notes a minute while playing; results with the weak notes; a practice round of weak notes; levels and marks kept on the phone only. Works offline. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨਾ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ > ਅਭਿਆਸ > ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ। ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਇਸ ਐਪ ਲਈ ਲਿਖੀਆਂ ਦੋ ਅਭਿਆਸ ਧੁਨਾਂ ਤੱਕ 15 ਪੱਧਰ; ਅਗਲੀ ਕੁੰਜੀ ਉਂਗਲ ਸਮੇਤ ਚਮਕਦੀ ਹੈ; ਵਜਾਉਂਦੇ ਸਮੇਂ ਸ਼ੁੱਧਤਾ ਅਤੇ ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਸੁਰ; ਨਤੀਜੇ, ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਸਮੇਤ; ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ; ਪੱਧਰ ਅਤੇ ਅੰਕ ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ। ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ। |
-| Harmonium teacher guide in the tutor: needs Learn Harmonium and the Harmonium tutor on. At the top of the tutor a short greeting, then the next lesson picked from the levels passed and the weak notes saved on the phone: what to practise, why, and how, with one button to start it. After each round: what went well, what to work on, and the next step. Fixed rules on the phone: no online service, no key, nothing sent anywhere. Works offline. | ਅਧਿਆਪਕ ਪੰਨੇ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਦੀ ਸੇਧ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਚਾਲੂ ਚਾਹੀਦੇ ਹਨ। ਪੰਨੇ ਦੇ ਉੱਪਰ ਛੋਟਾ ਸੁਆਗਤ, ਫਿਰ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲੇ ਪਾਸ ਪੱਧਰਾਂ ਅਤੇ ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਤੋਂ ਚੁਣਿਆ ਅਗਲਾ ਪਾਠ: ਕੀ ਅਭਿਆਸ ਕਰਨਾ ਹੈ, ਕਿਉਂ, ਅਤੇ ਕਿਵੇਂ, ਸ਼ੁਰੂ ਕਰਨ ਦੇ ਇੱਕ ਬਟਨ ਸਮੇਤ। ਹਰ ਵਾਰੀ ਤੋਂ ਬਾਅਦ: ਕੀ ਵਧੀਆ ਹੋਇਆ, ਕਿਸ ਉੱਤੇ ਮਿਹਨਤ ਕਰਨੀ ਹੈ, ਅਤੇ ਅਗਲਾ ਕਦਮ। ਪੱਕੇ ਨਿਯਮ ਫ਼ੋਨ ਉੱਤੇ ਹੀ: ਕੋਈ ਆਨਲਾਈਨ ਸੇਵਾ ਜਾਂ key ਨਹੀਂ, ਕੁਝ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ। ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ। |
+| Harmonium teacher guide in the tutor: needs Learn Harmonium and the Harmonium tutor on. At the top of the tutor a short greeting, then the next lesson picked from the levels passed and the weak notes saved on the phone: what to practise, why, and how, with one button to start it. After each round: what went well, what to work on, and the next step. Fixed rules on the phone: no online service, no key, nothing sent anywhere. Works offline. | ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨੇ ਵਿੱਚ ਸੇਧ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਚਾਲੂ ਚਾਹੀਦੇ ਹਨ। ਪੰਨੇ ਦੇ ਉੱਪਰ ਛੋਟਾ ਸੁਆਗਤ, ਫਿਰ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲੇ ਪਾਸ ਪੱਧਰਾਂ ਅਤੇ ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਤੋਂ ਚੁਣਿਆ ਅਗਲਾ ਪਾਠ: ਕੀ ਅਭਿਆਸ ਕਰਨਾ ਹੈ, ਕਿਉਂ, ਅਤੇ ਕਿਵੇਂ, ਸ਼ੁਰੂ ਕਰਨ ਦੇ ਇੱਕ ਬਟਨ ਸਮੇਤ। ਹਰ ਵਾਰੀ ਤੋਂ ਬਾਅਦ: ਕੀ ਵਧੀਆ ਹੋਇਆ, ਕਿਸ ਉੱਤੇ ਮਿਹਨਤ ਕਰਨੀ ਹੈ, ਅਤੇ ਅਗਲਾ ਕਦਮ। ਪੱਕੇ ਨਿਯਮ ਫ਼ੋਨ ਉੱਤੇ ਹੀ: ਕੋਈ ਆਨਲਾਈਨ ਸੇਵਾ ਜਾਂ key ਨਹੀਂ, ਕੁਝ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ। ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ। |
 | Drawn harmonium: needs Learn Harmonium on. Every playing screen (pieces, free play, lesson steps), upright and sideways, shows a whole harmonium drawn in the app instead of the plain keys: a wooden case with its grain, black cloth bellows at the back that open while keys sound, a row of brass stops (drone stops at the two ends; part of the drawing, not buttons), ivory and ebony keys, and the front rail. Several fingers at once and sliding work as before. The next key glows gold, gently pulsing unless motion is reduced, with its finger number on the alankar drills. When not every key fits, a button in each wooden end moves the keys lower or higher, and the keys follow the glowing key by themselves. No picture files: everything is drawn in code. | ਚਿੱਤਰ ਵਾਲਾ ਹਾਰਮੋਨੀਅਮ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਵਜਾਉਣ ਵਾਲਾ ਹਰ ਪੰਨਾ (ਧੁਨਾਂ, ਖੁੱਲ੍ਹਾ ਵਜਾਉਣਾ, ਪਾਠ ਦੇ ਕਦਮ), ਖੜ੍ਹਾ ਅਤੇ ਲੇਟਵਾਂ, ਸਾਦੀਆਂ ਕੁੰਜੀਆਂ ਦੀ ਥਾਂ ਐਪ ਵਿੱਚ ਵਾਹਿਆ ਪੂਰਾ ਹਾਰਮੋਨੀਅਮ ਦਿਖਾਉਂਦਾ ਹੈ: ਲੱਕੜ ਦਾ ਡੱਬਾ, ਪਿੱਛੇ ਕਾਲੇ ਕੱਪੜੇ ਦੀ ਧੌਂਕਣੀ, ਜੋ ਸੁਰ ਵੱਜਣ ਤੇ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਪਿੱਤਲ ਦੇ ਸਟਾਪ (ਦੋਵੇਂ ਸਿਰਿਆਂ ਤੇ ਡਰੋਨ ਦੇ; ਸਿਰਫ਼ ਚਿੱਤਰ, ਬਟਨ ਨਹੀਂ), ਚਿੱਟੀਆਂ-ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ ਅਤੇ ਅੱਗੇ ਦੀ ਪੱਟੀ। ਕਈ ਉਂਗਲਾਂ ਇਕੱਠੀਆਂ ਅਤੇ ਖਿਸਕਾਉਣਾ ਪਹਿਲਾਂ ਵਾਂਗ। ਅਗਲੀ ਕੁੰਜੀ ਸੁਨਹਿਰੀ ਚਮਕਦੀ ਹੈ, ਅਲੰਕਾਰਾਂ ਵਿੱਚ ਉਂਗਲ ਦੇ ਨੰਬਰ ਸਮੇਤ; ਘੱਟ ਹਿਲਜੁਲ ਚੁਣੀ ਹੋਵੇ ਤਾਂ ਟਿਕੀ ਰਹਿੰਦੀ ਹੈ। ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਨਾ ਆਉਣ ਤਾਂ ਦੋਵੇਂ ਸਿਰਿਆਂ ਦੇ ਬਟਨ ਉਨ੍ਹਾਂ ਨੂੰ ਹੇਠਾਂ ਜਾਂ ਉੱਪਰ ਸਰਕਾਉਂਦੇ ਹਨ, ਅਤੇ ਕੁੰਜੀਆਂ ਆਪੇ ਚਮਕਦੀ ਕੁੰਜੀ ਪਿੱਛੇ ਜਾਂਦੀਆਂ ਹਨ। ਕੋਈ ਤਸਵੀਰ ਫ਼ਾਈਲ ਨਹੀਂ: ਸਭ ਕੁਝ ਐਪ ਆਪ ਵਾਹੁੰਦੀ ਹੈ। |
 | Shabads in Learn Harmonium: needs Learn Harmonium on. Harmonium notes for about five well-known shabads (those sung by the most ragis in the Library), worked out by the server from each recording's tune guide and line timings. Each line can be heard from the recording and then practised on the keys. Every shabad is marked "worked out from a recording, to be checked by a teacher" until a teacher checks it in Harmonium shabads, where any line, the Sa and the pace can be corrected. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸ਼ਬਦ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਲਗਭਗ ਪੰਜ ਪ੍ਰਸਿੱਧ ਸ਼ਬਦਾਂ ਦੇ ਹਾਰਮੋਨੀਅਮ ਸੁਰ (ਜੋ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਸਭ ਤੋਂ ਵੱਧ ਰਾਗੀਆਂ ਨੇ ਗਾਏ), ਸਰਵਰ ਵੱਲੋਂ ਹਰ ਰਿਕਾਰਡਿੰਗ ਦੀ ਧੁਨ ਅਤੇ ਪੰਗਤੀਆਂ ਦੇ ਸਮੇਂ ਤੋਂ ਕੱਢੇ। ਹਰ ਪੰਗਤੀ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚੋਂ ਸੁਣੋ, ਫਿਰ ਕੁੰਜੀਆਂ ਉੱਤੇ ਅਭਿਆਸ ਕਰੋ। ਹਰ ਸ਼ਬਦ ਉੱਤੇ "ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਕੱਢਿਆ, ਅਧਿਆਪਕ ਨੇ ਜਾਂਚਣਾ ਹੈ" ਲਿਖਿਆ ਰਹਿੰਦਾ ਹੈ, ਜਦ ਤੱਕ ਅਧਿਆਪਕ ਹਾਰਮੋਨੀਅਮ ਸ਼ਬਦ ਪੰਨੇ ਉੱਤੇ ਜਾਂਚ ਨਾ ਲਵੇ, ਜਿੱਥੇ ਕੋਈ ਵੀ ਪੰਗਤੀ, ਸਾ ਅਤੇ ਰਫ਼ਤਾਰ ਠੀਕ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ। |
 | Guided harmonium keyboard: needs Learn Harmonium on. On every piece (exercises, melodies and shabad lines): Demo plays it first with the keys lit, then it is the learner's turn; Learn lights the next key and waits; Play along keeps the beat. A speed of 0.25x, 0.5x, 0.75x or 1x slows the demo and the play-along. The keys can show the Western note beside each sargam name, and can fit all 22 white keys on a wide screen instead of scrolling. Finger numbers show on the alankar drills only (a suggestion, to be checked by a teacher). Everything works offline; choices are kept on the phone only. | ਸੇਧ ਵਾਲਾ ਹਾਰਮੋਨੀਅਮ: ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਹਰ ਧੁਨ ਉੱਤੇ (ਅਭਿਆਸ, ਧੁਨਾਂ ਅਤੇ ਸ਼ਬਦ ਦੀਆਂ ਪੰਗਤੀਆਂ): ਨਮੂਨਾ ਪਹਿਲਾਂ ਕੁੰਜੀਆਂ ਚਮਕਾ ਕੇ ਵਜਾਉਂਦਾ ਹੈ, ਫਿਰ ਸਿੱਖਣ ਵਾਲੇ ਦੀ ਵਾਰੀ; ਸਿੱਖੋ ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਾ ਕੇ ਉਡੀਕਦਾ ਹੈ; ਨਾਲ ਵਜਾਓ ਤਾਲ ਰੱਖਦਾ ਹੈ। 0.25x, 0.5x, 0.75x ਜਾਂ 1x ਰਫ਼ਤਾਰ। ਕੁੰਜੀਆਂ ਉੱਤੇ ਸਰਗਮ ਦੇ ਨਾਲ ਪੱਛਮੀ ਨਾਮ ਵੀ ਦਿਸ ਸਕਦਾ ਹੈ, ਅਤੇ ਚੌੜੇ ਪਰਦੇ ਉੱਤੇ ਸਾਰੀਆਂ 22 ਚਿੱਟੀਆਂ ਕੁੰਜੀਆਂ ਇਕੱਠੀਆਂ ਆ ਸਕਦੀਆਂ ਹਨ। ਉਂਗਲਾਂ ਦੇ ਨੰਬਰ ਸਿਰਫ਼ ਅਲੰਕਾਰਾਂ ਉੱਤੇ (ਸੁਝਾਅ, ਅਧਿਆਪਕ ਨੇ ਜਾਂਚਣਾ ਹੈ)। ਸਭ ਕੁਝ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ; ਚੋਣਾਂ ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ। |
@@ -97,15 +97,15 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | For release. Developer notes (waiting for review, timing or highlighting not verified, native speaker checks, permission reported by the app owner, source folders, the build line, Not yet checked by a granthi) stay hidden even when the website is opened with ?debug=1. Bare BaniDB source letters, karaoke grades, chapter codes such as H11 and titles that are only a file name ending .mp3 read as plain words or go. Sections waiting for review stay hidden from the public exactly as before. The full list is in docs/DEV-NOTES.md. | ਐਪ ਜਾਰੀ ਕਰਨ ਲਈ। ਬਣਾਉਣ ਵਾਲਿਆਂ ਦੇ ਨੋਟ (ਜਾਂਚ ਦੀ ਉਡੀਕ, ਸਮਾਂ ਜਾਂ ਚਮਕ ਨਹੀਂ ਜਾਂਚੀ, ਜਾਣਕਾਰ ਦੀ ਜਾਂਚ, ਮਾਲਕ ਅਨੁਸਾਰ ਇਜਾਜ਼ਤ, ਸਰੋਤ ਫੋਲਡਰ, ਬਣਨ ਦੀ ਤਾਰੀਖ਼, ਗ੍ਰੰਥੀ ਜੀ ਨੇ ਅਜੇ ਨਹੀਂ ਜਾਂਚਿਆ) ਲੁਕੇ ਰਹਿੰਦੇ ਹਨ, ਭਾਵੇਂ ਵੈੱਬਸਾਈਟ ?debug=1 ਨਾਲ ਖੋਲ੍ਹੀ ਜਾਵੇ। BaniDB ਦੇ ਇਕੱਲੇ ਸਰੋਤ ਅੱਖਰ, ਕਰਾਓਕੇ ਦੇ ਦਰਜੇ, H11 ਵਰਗੇ ਕੋਡ ਅਤੇ .mp3 ਵਾਲੇ ਫ਼ਾਈਲ-ਨਾਮ ਸਾਦੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਬਦਲ ਜਾਂਦੇ ਜਾਂ ਹਟ ਜਾਂਦੇ ਹਨ। ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਾਲੇ ਭਾਗ ਪਹਿਲਾਂ ਵਾਂਗ ਲੋਕਾਂ ਤੋਂ ਲੁਕੇ ਰਹਿੰਦੇ ਹਨ। ਪੂਰੀ ਸੂਚੀ docs/DEV-NOTES.md ਵਿੱਚ ਹੈ। |
 | Preview only: shows when the preview was built and from which commit, at the foot of the app and this dashboard, so you can see a refresh brought the update. A normal server shows nothing even when this is on. | ਸਿਰਫ਼ ਅਜ਼ਮਾਇਸ਼ ਲਈ: ਐਪ ਅਤੇ ਇਸ ਡੈਸ਼ਬੋਰਡ ਦੇ ਹੇਠਾਂ ਦਿਸਦਾ ਹੈ ਕਿ ਅਜ਼ਮਾਇਸ਼ ਵਾਲੀ ਐਪ ਕਦੋਂ ਅਤੇ ਕਿਸ ਕੋਡ ਤੋਂ ਬਣੀ, ਤਾਂ ਜੋ ਪਤਾ ਲੱਗੇ ਕਿ ਤਾਜ਼ਾ ਕਰਨ ਨਾਲ ਨਵੀਂ ਆ ਗਈ। ਆਮ ਸਰਵਰ ਇਹ ਚਾਲੂ ਹੋਣ ਤੇ ਵੀ ਕੁਝ ਨਹੀਂ ਦਿਖਾਉਂਦਾ। |
 | Design polish: a hero card on Home with today's Hukamnama and where you left off, four large quick tiles, calmer loading placeholders, a paper-toned reading page and a refined tab bar. Off keeps the earlier look. | ਦਿੱਖ ਦਾ ਨਿਖਾਰ: ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਅਤੇ ਜਿੱਥੇ ਛੱਡਿਆ ਸੀ ਦਾ ਵੱਡਾ ਕਾਰਡ, ਚਾਰ ਵੱਡੇ ਬਟਨ, ਸ਼ਾਂਤ ਉਡੀਕ ਵਾਲੀਆਂ ਥਾਵਾਂ, ਕਾਗ਼ਜ਼ੀ ਰੰਗ ਦਾ ਪੜ੍ਹਨ ਵਾਲਾ ਪੰਨਾ ਅਤੇ ਸੁਥਰੀ ਟੈਬ ਪੱਟੀ। ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ। |
-| Affirmations layout: on the Affirmations screen the themes, your lists and Sound and look each sit on one paper card; in Sound and look every group (voice, background sound, mode, speed, colours, reminder) has its own card; the player groups Speed, Text size and More under small labels and puts the words on a quiet panel. Every button, notice, photosensitivity warning and safety limit stays exactly as it is. Off keeps the earlier layout. | ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦਾਂ ਦੀ ਦਿੱਖ: ਪੰਨੇ ਉੱਤੇ ਵਿਸ਼ੇ, ਤੁਹਾਡੀਆਂ ਸੂਚੀਆਂ, ਅਤੇ ਆਵਾਜ਼ ਤੇ ਦਿੱਖ ਆਪੋ-ਆਪਣੇ ਕਾਰਡ ਉੱਤੇ; ਆਵਾਜ਼ ਤੇ ਦਿੱਖ ਵਿੱਚ ਹਰ ਸਮੂਹ (ਆਵਾਜ਼, ਪਿਛੋਕੜ, ਢੰਗ, ਰਫ਼ਤਾਰ, ਰੰਗ, ਯਾਦ) ਦਾ ਆਪਣਾ ਕਾਰਡ; ਪਲੇਅਰ ਵਿੱਚ ਰਫ਼ਤਾਰ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਹੋਰ ਛੋਟੇ ਸਿਰਲੇਖਾਂ ਹੇਠ, ਅਤੇ ਸ਼ਬਦ ਸ਼ਾਂਤ ਖ਼ਾਨੇ ਵਿੱਚ। ਹਰ ਬਟਨ, ਸੂਚਨਾ, ਝਪਕਦੀ ਰੌਸ਼ਨੀ ਦੀ ਚੇਤਾਵਨੀ ਅਤੇ ਸੁਰੱਖਿਆ ਹੱਦ ਉਵੇਂ ਹੀ। ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ। |
+| Affirmations layout: on the Affirmations screen the themes, your lists and Sound and look each sit on one paper card; in Sound and look every group (voice, background sound, mode, speed, colours, reminder) has its own card; the player groups Speed, Text size and More under small labels and puts the words on a quiet panel. Every button, notice, photosensitivity warning and safety limit stays exactly as it is. Off keeps the earlier layout. | ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦਾਂ ਦੀ ਦਿੱਖ: ਪੰਨੇ ਉੱਤੇ ਵਿਸ਼ੇ, ਤੁਹਾਡੀਆਂ ਸੂਚੀਆਂ, ਅਤੇ ਆਵਾਜ਼ ਤੇ ਦਿੱਖ ਆਪੋ-ਆਪਣੇ ਕਾਰਡ ਉੱਤੇ; ਆਵਾਜ਼ ਤੇ ਦਿੱਖ ਵਿੱਚ ਹਰ ਸਮੂਹ (ਆਵਾਜ਼, ਪਿਛੋਕੜ, ਢੰਗ, ਰਫ਼ਤਾਰ, ਰੰਗ, ਯਾਦ-ਦਹਾਨੀ) ਦਾ ਆਪਣਾ ਕਾਰਡ; ਪਲੇਅਰ ਵਿੱਚ ਰਫ਼ਤਾਰ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਹੋਰ ਛੋਟੇ ਸਿਰਲੇਖਾਂ ਹੇਠ, ਅਤੇ ਸ਼ਬਦ ਸ਼ਾਂਤ ਖ਼ਾਨੇ ਵਿੱਚ। ਹਰ ਬਟਨ, ਸੂਚਨਾ, ਝਪਕਦੀ ਰੌਸ਼ਨੀ ਦੀ ਚੇਤਾਵਨੀ ਅਤੇ ਸੁਰੱਖਿਆ ਹੱਦ ਉਵੇਂ ਹੀ। ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ। |
 | Affirmations on a computer: on the website, Positive affirmations opens with one Start. In Chrome and Edge the words come in a small window that stays over other programs; in other browsers they show in the page, and the page says so. It works while the page is open. Faint, slow fades, at most one line every 4 seconds, and the moving-words notice first: these limits cannot be changed here. | ਕੰਪਿਊਟਰ ਉੱਤੇ ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ: ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਪੰਨਾ ਇੱਕ ਸ਼ੁਰੂ ਬਟਨ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ। Chrome ਅਤੇ Edge ਵਿੱਚ ਸ਼ਬਦ ਇੱਕ ਛੋਟੀ ਖਿੜਕੀ ਵਿੱਚ ਆਉਂਦੇ ਹਨ, ਜੋ ਹੋਰ ਪ੍ਰੋਗਰਾਮਾਂ ਉੱਪਰ ਰਹਿੰਦੀ ਹੈ; ਬਾਕੀ ਬ੍ਰਾਊਜ਼ਰਾਂ ਵਿੱਚ ਪੰਨੇ ਉੱਤੇ ਹੀ, ਅਤੇ ਪੰਨਾ ਇਹ ਦੱਸਦਾ ਹੈ। ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਰਹਿਣ ਤੱਕ ਚੱਲਦਾ ਹੈ। ਹਲਕੇ ਸ਼ਬਦ, ਹੌਲੀ ਆਉਣਾ-ਜਾਣਾ, ਹਰ 4 ਸਕਿੰਟ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ ਇੱਕ ਪੰਕਤੀ, ਅਤੇ ਪਹਿਲਾਂ ਹਿੱਲਦੇ ਸ਼ਬਦਾਂ ਦੀ ਸੂਚਨਾ: ਇਹ ਹੱਦਾਂ ਇੱਥੇ ਨਹੀਂ ਬਦਲੀਆਂ ਜਾ ਸਕਦੀਆਂ। |
 | Affirmations program for Windows: offers the download on Positive affirmations with three steps to start it. The .zip is made by this server from its own copy of the program (desktop/affirmations), so nothing has to be uploaded. Off: the download is not offered and its address answers "not offered". | ਵਿੰਡੋਜ਼ ਲਈ ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦਾਂ ਦਾ ਪ੍ਰੋਗਰਾਮ: ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ ਪੰਨੇ ਉੱਤੇ ਡਾਊਨਲੋਡ, ਸ਼ੁਰੂ ਕਰਨ ਦੇ ਤਿੰਨ ਕਦਮਾਂ ਸਮੇਤ। .zip ਫ਼ਾਈਲ ਇਹ ਸਰਵਰ ਆਪਣੀ ਕਾਪੀ (desktop/affirmations) ਤੋਂ ਆਪ ਬਣਾਉਂਦਾ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਪਾਉਣ ਦੀ ਲੋੜ ਨਹੀਂ। ਬੰਦ: ਡਾਊਨਲੋਡ ਨਹੀਂ ਦਿਸਦਾ ਅਤੇ ਉਸ ਦਾ ਪਤਾ ਦੱਸਦਾ ਹੈ ਕਿ ਇਹ ਨਹੀਂ ਮਿਲਦਾ। |
-| Baby names new layout: needs Baby names on. Search, gender, first letter and the Hukamnama letter button in one card; the count and a chip for each filter in force above the list (tap a chip to remove it); each first letter in its own card; a clearer name sheet with the meaning in its own card. Same names and shortlist. Off keeps the earlier look. | ਬੱਚਿਆਂ ਦੇ ਨਾਮ, ਨਵੀਂ ਦਿੱਖ: ਬੱਚਿਆਂ ਦੇ ਨਾਮ ਚਾਲੂ ਚਾਹੀਦੇ ਹਨ। ਖੋਜ, ਲਿੰਗ, ਪਹਿਲਾ ਅੱਖਰ ਅਤੇ ਹੁਕਮਨਾਮੇ ਦੇ ਅੱਖਰ ਵਾਲਾ ਬਟਨ ਇੱਕੋ ਕਾਰਡ ਵਿੱਚ; ਸੂਚੀ ਦੇ ਉੱਪਰ ਗਿਣਤੀ ਅਤੇ ਹਰ ਲੱਗੀ ਛਾਂਟੀ ਦਾ ਨਿਸ਼ਾਨ (ਹਟਾਉਣ ਲਈ ਟੈਪ ਕਰੋ); ਹਰ ਅੱਖਰ ਆਪਣੇ ਕਾਰਡ ਵਿੱਚ; ਨਾਮ ਦਾ ਵੇਰਵਾ ਸਾਫ਼, ਅਰਥ ਆਪਣੇ ਕਾਰਡ ਵਿੱਚ। ਨਾਮ ਅਤੇ ਪਸੰਦ ਦੀ ਸੂਚੀ ਉਹੀ। ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ। |
+| Baby names new layout: needs Baby names on. Search, gender, first letter and the Hukamnama letter button in one card; the count and a chip for each filter in force above the list (tap a chip to remove it); each first letter in its own card; a clearer name sheet with the meaning in its own card. Same names and shortlist. Off keeps the earlier look. | ਬੱਚਿਆਂ ਦੇ ਨਾਮ ਦੀ ਨਵੀਂ ਦਿੱਖ: ਬੱਚਿਆਂ ਦੇ ਨਾਮ ਚਾਲੂ ਚਾਹੀਦੇ ਹਨ। ਖੋਜ, ਲਿੰਗ, ਪਹਿਲਾ ਅੱਖਰ ਅਤੇ ਹੁਕਮਨਾਮੇ ਦੇ ਅੱਖਰ ਵਾਲਾ ਬਟਨ ਇੱਕੋ ਕਾਰਡ ਵਿੱਚ; ਸੂਚੀ ਦੇ ਉੱਪਰ ਗਿਣਤੀ ਅਤੇ ਹਰ ਲੱਗੀ ਛਾਂਟੀ ਦਾ ਨਿਸ਼ਾਨ (ਹਟਾਉਣ ਲਈ ਟੈਪ ਕਰੋ); ਹਰ ਅੱਖਰ ਆਪਣੇ ਕਾਰਡ ਵਿੱਚ; ਨਾਮ ਦਾ ਵੇਰਵਾ ਸਾਫ਼, ਅਰਥ ਆਪਣੇ ਕਾਰਡ ਵਿੱਚ। ਨਾਮ ਅਤੇ ਪਸੰਦ ਦੀ ਸੂਚੀ ਉਹੀ। ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ। |
 | Credits page: a Credits screen reached from More and Settings listing every picture, font, text source and audio source with its licence. Off hides the screen and both links. | ਧੰਨਵਾਦ ਸੂਚੀ ਦਾ ਪੰਨਾ: ਹੋਰ ਅਤੇ ਸੈਟਿੰਗਾਂ ਤੋਂ ਖੁੱਲ੍ਹਣ ਵਾਲਾ ਪੰਨਾ, ਜਿਸ ਉੱਤੇ ਹਰ ਤਸਵੀਰ, ਅੱਖਰ-ਸ਼ੈਲੀ, ਪਾਠ ਅਤੇ ਆਵਾਜ਼ ਦੇ ਸਰੋਤ ਆਪਣੇ ਲਾਇਸੈਂਸ ਸਮੇਤ ਹਨ। ਬੰਦ: ਪੰਨਾ ਅਤੇ ਦੋਵੇਂ ਲਿੰਕ ਲੁਕ ਜਾਂਦੇ ਹਨ। |
 | Gurus layout: the timeline in a card with a key, the Gurus in one card with their numbers in round seats, and each Guru's page opening with a card of facts at a glance. Uses only the Guru rows you keep here; no pictures. Off keeps the earlier layout. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀ ਦਿੱਖ: ਸਮੇਂ ਦੀ ਲੜੀ ਇੱਕ ਕਾਰਡ ਵਿੱਚ ਸਮਝਾਉਣੀ ਸਮੇਤ, ਗੁਰੂ ਸਾਹਿਬਾਨ ਇੱਕੋ ਕਾਰਡ ਵਿੱਚ, ਨੰਬਰ ਗੋਲ ਥਾਂ ਵਿੱਚ, ਅਤੇ ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਪੰਨਾ ਮੁੱਖ ਜਾਣਕਾਰੀ ਦੇ ਕਾਰਡ ਨਾਲ ਸ਼ੁਰੂ। ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਇੱਥੇ ਰੱਖੀਆਂ ਕਤਾਰਾਂ ਤੋਂ; ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ। ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ। |
 | Guru pictures: shows a Guru picture only when it is on the approved list with a licence record (Credits page). Off, or no approved picture: nothing extra shows, and the page starts with the Guru's name. Needs your OK for each picture. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ: ਤਸਵੀਰ ਉਦੋਂ ਹੀ ਦਿਸਦੀ ਹੈ ਜਦੋਂ ਉਹ ਲਾਇਸੈਂਸ ਦੇ ਰਿਕਾਰਡ ਸਮੇਤ ਮਨਜ਼ੂਰ ਸੂਚੀ ਵਿੱਚ ਹੋਵੇ (ਧੰਨਵਾਦ ਸੂਚੀ ਦਾ ਪੰਨਾ)। ਬੰਦ, ਜਾਂ ਮਨਜ਼ੂਰ ਤਸਵੀਰ ਨਾ ਹੋਵੇ: ਕੁਝ ਵਾਧੂ ਨਹੀਂ ਦਿਸਦਾ, ਅਤੇ ਪੰਨਾ ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਨਾਮ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਹਰ ਤਸਵੀਰ ਲਈ ਤੁਹਾਡੀ ਹਾਂ ਚਾਹੀਦੀ ਹੈ। |
 | Reduced motion: when the phone or browser asks for reduced motion, screen transitions, animated scrolling (reader auto-scroll, follow-along) and CSS pulsing are turned off. Gurbani text is never changed. Does nothing while off or when the device has not asked for it. | ਘੱਟ ਹਿਲਜੁਲ: ਜਦੋਂ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗੇ, ਪੰਨੇ ਬਦਲਣ ਦੀ ਹਰਕਤ, ਆਪੇ ਸਰਕਣਾ (ਪੜ੍ਹਦੇ ਸਮੇਂ, ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ) ਅਤੇ ਧੜਕਣ ਵਾਲੀ ਚਮਕ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ। ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ। ਬੰਦ ਹੋਵੇ ਜਾਂ ਫ਼ੋਨ ਨੇ ਨਾ ਮੰਗਿਆ ਹੋਵੇ ਤਾਂ ਕੁਝ ਨਹੀਂ ਕਰਦਾ। |
-| Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy. | ਵੈੱਬਸਾਈਟ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ: ਵੈੱਬਸਾਈਟ ਆਪਣਾ ਢਾਂਚਾ ਸੰਭਾਲ ਕੇ ਰੱਖਦੀ ਹੈ, ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਵੀ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਇੰਟਰਨੈੱਟ ਨਾ ਹੋਣ ਦੀ ਪੱਟੀ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਜੋੜ ਰੁਕਿਆ ਹੋਵੇ ਤਾਂ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦੀ ਹੈ। ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ; ਫ਼ੋਨ ਐਪ ਨਹੀਂ ਬਦਲਦੀ। ਬੰਦ: ਸੰਭਾਲੀ ਕਾਪੀ ਹਟ ਜਾਂਦੀ ਹੈ। |
+| Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy. | ਵੈੱਬਸਾਈਟ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ: ਵੈੱਬਸਾਈਟ ਆਪਣਾ ਢਾਂਚਾ ਸੰਭਾਲ ਕੇ ਰੱਖਦੀ ਹੈ, ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਵੀ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਇੰਟਰਨੈੱਟ ਨਾ ਹੋਣ ਦੀ ਪੱਟੀ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਜੋੜ ਰੁਕਿਆ ਹੋਵੇ ਤਾਂ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦੀ ਹੈ। ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ; ਫ਼ੋਨ ਐਪ ਨਹੀਂ ਬਦਲਦੀ। ਬੰਦ: ਸੰਭਾਲੀ ਕਾਪੀ ਹਟ ਜਾਂਦੀ ਹੈ। |
 | Three keypads: a Punjabi, English and Hindi switcher on the Pothi letter keypad and on every in-app keyboard (app and this dashboard). Punjabi comes first, the last choice is remembered on the device, and Hindi typing finds Gurbani. The full typing keyboards also need In-app keyboard on. | ਤਿੰਨ ਕੀ-ਪੈਡ: ਪੋਥੀ ਦੇ ਅੱਖਰ ਕੀ-ਪੈਡ ਅਤੇ ਐਪ ਦੇ ਹਰ ਕੀ-ਬੋਰਡ (ਐਪ ਅਤੇ ਇਹ ਡੈਸ਼ਬੋਰਡ) ਉੱਤੇ ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਦੀ ਅਦਲਾ-ਬਦਲੀ। ਪੰਜਾਬੀ ਪਹਿਲਾਂ, ਪਿਛਲੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ, ਅਤੇ ਹਿੰਦੀ ਲਿਖਣ ਨਾਲ ਵੀ ਗੁਰਬਾਣੀ ਲੱਭਦੀ ਹੈ। ਪੂਰੇ ਕੀ-ਬੋਰਡ ਲਈ ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ ਵੀ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
 | In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it. | ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ: ਲਿਖਣ ਵਾਲੇ ਹਰ ਡੱਬੇ ਵਿੱਚ (ਐਪ ਅਤੇ ਇਹ ਡੈਸ਼ਬੋਰਡ) ਛੋਟਾ ਗਲੋਬ ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ (InScript ਵਰਗੀ, ਮਾਤਰਾਂ ਅਤੇ ਜੁੜੇ ਅੱਖਰਾਂ ਸਮੇਤ) ਅਤੇ ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ, ਮਾਤਰਾਂ, ਅੱਧਕ, ਟਿੱਪੀ, ਬਿੰਦੀ ਅਤੇ ਪੈਰ ਬਿੰਦੀ ਵਾਲੇ ਅੱਖਰਾਂ ਸਮੇਤ) ਕੁੰਜੀਆਂ ਖੋਲ੍ਹਦਾ ਹੈ, ਭਾਸ਼ਾ ਕੁੰਜੀ, Shift, ਅੰਕਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਸਮੇਤ। ਬੋਲ ਅਨੁਸਾਰ ਲਿਖਣਾ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਨੂੰ ਨਾਲ-ਨਾਲ ਗੁਰਮੁਖੀ ਜਾਂ ਦੇਵਨਾਗਰੀ ਬਣਾਉਂਦਾ ਹੈ (vaahiguroo ਤੋਂ ਵਾਹਿਗੁਰੂ)। ਐਪ ਵਿੱਚ ਸੈਟਿੰਗਾਂ ਤੋਂ ਇਸ ਨੂੰ ਹਰ ਡੱਬੇ ਦਾ ਕੀ-ਬੋਰਡ ਬਣਾਇਆ ਜਾ ਸਕਦਾ ਹੈ; ਸ਼ੁਰੂ ਤੋਂ ਫ਼ੋਨ ਦਾ ਕੀ-ਬੋਰਡ ਹੀ ਰਹਿੰਦਾ ਹੈ। ਪਿਛਲੀ ਭਾਸ਼ਾ ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ ਯਾਦ ਰਹਿੰਦੀ ਹੈ; ਸਰਵਰ ਨੂੰ ਕੁਝ ਨਹੀਂ ਜਾਂਦਾ। ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਲਿਖ ਕੇ ਪਰਖਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
 | Radio regions and favourites: the Radio screen groups stations by the Region set on each station (India, Canada, UK, USA, Australia; blank is Worldwide) and filters by kind (kirtan, katha, simran). A star keeps a station first and in Saved, and a Recently played row shows the last 10. Off by default. | ਰੇਡੀਓ ਦੇ ਇਲਾਕੇ ਅਤੇ ਮਨਪਸੰਦ: ਰੇਡੀਓ ਪੰਨਾ ਸਟੇਸ਼ਨਾਂ ਨੂੰ ਉਨ੍ਹਾਂ ਦੇ ਇਲਾਕੇ ਅਨੁਸਾਰ (ਭਾਰਤ, ਕੈਨੇਡਾ, ਯੂ.ਕੇ., ਅਮਰੀਕਾ, ਆਸਟ੍ਰੇਲੀਆ; ਖ਼ਾਲੀ ਦਾ ਮਤਲਬ ਸਾਰੀ ਦੁਨੀਆ) ਅਤੇ ਕਿਸਮ ਅਨੁਸਾਰ (ਕੀਰਤਨ, ਕਥਾ, ਸਿਮਰਨ) ਵੰਡਦਾ ਹੈ। ਤਾਰਾ ਲਾਉਣ ਨਾਲ ਸਟੇਸ਼ਨ ਪਹਿਲਾਂ ਅਤੇ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਹਾਲ ਹੀ ਵਿੱਚ ਸੁਣੇ 10 ਇੱਕ ਕਤਾਰ ਵਿੱਚ ਦਿਸਦੇ ਹਨ। ਸ਼ੁਰੂ ਤੋਂ ਬੰਦ। |
@@ -193,7 +193,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Discard changes | ਤਬਦੀਲੀਆਂ ਛੱਡ ਦਿਓ |
 | This page did not load | ਇਹ ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ |
 | {x1} is {x2} in the app | ਐਪ ਵਿੱਚ {x1}: {x2} |
-| <1>The Calendar's dates {x1} on {x2}.</1> Add the next year's days {x3}: without them the app shows no days and calendar reminders stop. <2>Open the Calendar list</2> | <1>ਕੈਲੰਡਰ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ {x2} ਨੂੰ {x1}।</1> ਅਗਲੇ ਸਾਲ ਦੇ ਦਿਹਾੜੇ {x3} ਜੋੜੋ: ਨਹੀਂ ਤਾਂ ਐਪ ਵਿੱਚ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ ਦਿਸੇਗਾ ਅਤੇ ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦਾਂ ਰੁਕ ਜਾਣਗੀਆਂ। <2>ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ</2> |
+| <1>The Calendar's dates {x1} on {x2}.</1> Add the next year's days {x3}: without them the app shows no days and calendar reminders stop. <2>Open the Calendar list</2> | <1>ਕੈਲੰਡਰ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ {x2} ਨੂੰ {x1}।</1> ਅਗਲੇ ਸਾਲ ਦੇ ਦਿਹਾੜੇ {x3} ਜੋੜੋ: ਨਹੀਂ ਤਾਂ ਐਪ ਵਿੱਚ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ ਦਿਸੇਗਾ ਅਤੇ ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਰੁਕ ਜਾਣਗੀਆਂ। <2>ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ</2> |
 | The Calendar's dates {x1} on {x2}. | ਕੈਲੰਡਰ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ {x2} ਨੂੰ {x1}। |
 | Open the Calendar list | ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ |
 | before then | ਉਸ ਤੋਂ ਪਹਿਲਾਂ |
@@ -764,7 +764,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Ask | ਪੁੱਛੋ |
 | Rules the answers follow | ਜਵਾਬਾਂ ਦੇ ਨਿਯਮ |
 | Only from the sources found, each cited with its number. Gurbani lines are never written by the model: the app shows them from BaniDB, and any Gurbani line in the answer that BaniDB did not give is removed. No invented meanings or history. When nothing is found it says so and suggests asking a granthi or a Gurdwara. Respectful and neutral: no political or sectarian takes, no medical, legal or fortune advice, never presented as an authority. It replies in the language of the question, with a note that it can be wrong. | ਸਿਰਫ਼ ਲੱਭੇ ਗਏ ਸਰੋਤਾਂ ਤੋਂ, ਹਰ ਇੱਕ ਆਪਣੇ ਨੰਬਰ ਸਮੇਤ। ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੰਗਤੀਆਂ ਮਾਡਲ ਕਦੇ ਨਹੀਂ ਲਿਖਦਾ: ਐਪ ਉਨ੍ਹਾਂ ਨੂੰ BaniDB ਤੋਂ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਜਵਾਬ ਵਿੱਚ ਜੋ ਪੰਗਤੀ BaniDB ਨੇ ਨਾ ਦਿੱਤੀ ਹੋਵੇ, ਉਹ ਹਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਕੋਈ ਮਨਘੜਤ ਅਰਥ ਜਾਂ ਇਤਿਹਾਸ ਨਹੀਂ। ਕੁਝ ਨਾ ਲੱਭੇ ਤਾਂ ਇਹੀ ਦੱਸਦਾ ਹੈ ਅਤੇ ਗ੍ਰੰਥੀ ਜੀ ਜਾਂ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛਣ ਲਈ ਕਹਿੰਦਾ ਹੈ। ਸਤਿਕਾਰ ਵਾਲਾ ਅਤੇ ਨਿਰਪੱਖ: ਨਾ ਰਾਜਨੀਤੀ, ਨਾ ਧੜੇਬੰਦੀ, ਨਾ ਇਲਾਜ, ਕਾਨੂੰਨ ਜਾਂ ਭਵਿੱਖ ਬਾਰੇ ਸਲਾਹ, ਅਤੇ ਕਦੇ ਆਪਣੇ ਆਪ ਨੂੰ ਪੱਕਾ ਪ੍ਰਮਾਣ ਨਹੀਂ ਦੱਸਦਾ। ਜਵਾਬ ਸਵਾਲ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ, ਇਸ ਨੋਟ ਸਮੇਤ ਕਿ ਇਹ ਗ਼ਲਤ ਵੀ ਹੋ ਸਕਦਾ ਹੈ। |
-| No key is set. Put the Anthropic API key in <1>ASK_AI_KEY</1> in the server's environment (never in the app or in a file in the repo) and restart the server. Optionally set <2>ASK_AI_MODEL</2>. Until then the app does not show Ask Sangat Saathi, and Preview shows only what retrieval finds. | key ਨਹੀਂ ਪਾਈ ਹੋਈ। Anthropic ਦੀ API key ਸਰਵਰ ਦੇ ਮਾਹੌਲ ਵਿੱਚ <1>ASK_AI_KEY</1> ਵਜੋਂ ਪਾਓ (ਐਪ ਜਾਂ ਕੋਡ ਦੀ ਕਿਸੇ ਫ਼ਾਈਲ ਵਿੱਚ ਕਦੇ ਨਹੀਂ) ਅਤੇ ਸਰਵਰ ਮੁੜ ਚਾਲੂ ਕਰੋ। ਚਾਹੋ ਤਾਂ <2>ASK_AI_MODEL</2> ਵੀ ਪਾਓ। ਉਦੋਂ ਤੱਕ ਐਪ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ ਨਹੀਂ ਦਿਖਾਉਂਦੀ, ਅਤੇ ਝਲਕ ਸਿਰਫ਼ ਲੱਭੇ ਸਰੋਤ ਦਿਖਾਉਂਦੀ ਹੈ। |
+| No key is set. Put the Anthropic API key in <1>ASK_AI_KEY</1> in the server's environment (never in the app or in a file in the repo) and restart the server. Optionally set <2>ASK_AI_MODEL</2>. Until then the app does not show Ask Sangat Saathi, and Preview shows only what retrieval finds. | key ਨਹੀਂ ਪਾਈ ਹੋਈ। Anthropic ਦੀ API key ਸਰਵਰ ਚਲਾਉਣ ਵਾਲੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ <1>ASK_AI_KEY</1> ਵਜੋਂ ਪਾਓ (ਐਪ ਜਾਂ ਕੋਡ ਦੀ ਕਿਸੇ ਫ਼ਾਈਲ ਵਿੱਚ ਕਦੇ ਨਹੀਂ) ਅਤੇ ਸਰਵਰ ਮੁੜ ਚਾਲੂ ਕਰੋ। ਚਾਹੋ ਤਾਂ <2>ASK_AI_MODEL</2> ਵੀ ਪਾਓ। ਉਦੋਂ ਤੱਕ ਐਪ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ ਨਹੀਂ ਦਿਖਾਉਂਦੀ, ਅਤੇ ਝਲਕ ਸਿਰਫ਼ ਲੱਭੇ ਸਰੋਤ ਦਿਖਾਉਂਦੀ ਹੈ। |
 | Last days | ਪਿਛਲੇ ਦਿਨ |
 | Day | ਦਿਨ |
 | Asked | ਪੁੱਛੇ |
@@ -794,7 +794,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Alerts for new stories | ਨਵੀਆਂ ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ |
 | Hukamnama alert | ਹੁਕਮਨਾਮੇ ਦੀ ਸੂਚਨਾ |
 | Stories that come together are one alert, at most one every {x1} minutes for one person. {x2} Nothing has to be set up on this server. The phone app also needs an Expo project number in its build; without one it says so and offers no switch. | ਇਕੱਠੀਆਂ ਆਈਆਂ ਖ਼ਬਰਾਂ ਦੀ ਇੱਕੋ ਸੂਚਨਾ, ਇੱਕ ਵਿਅਕਤੀ ਨੂੰ ਹਰ {x1} ਮਿੰਟਾਂ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ ਇੱਕ। {x2} ਇਸ ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਲਾਉਣ ਦੀ ਲੋੜ ਨਹੀਂ। ਫ਼ੋਨ ਐਪ ਨੂੰ ਬਣਾਉਣ ਸਮੇਂ Expo ਦਾ ਪ੍ਰੋਜੈਕਟ ਨੰਬਰ ਵੀ ਚਾਹੀਦਾ ਹੈ; ਉਸ ਤੋਂ ਬਿਨਾਂ ਐਪ ਇਹ ਦੱਸਦੀ ਹੈ ਅਤੇ ਸਵਿੱਚ ਨਹੀਂ ਦਿੰਦੀ। |
-| Sent once a day, when the day's text is on this server. {x1} No Gurbani is in it. Somebody who asks for this has their daily reminder at a fixed time switched off, so nobody gets two. | ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ, ਜਦੋਂ ਦਿਨ ਦਾ ਪਾਠ ਇਸ ਸਰਵਰ ਉੱਤੇ ਆ ਜਾਵੇ। {x1} ਇਸ ਵਿੱਚ ਗੁਰਬਾਣੀ ਨਹੀਂ ਹੁੰਦੀ। ਜੋ ਇਹ ਮੰਗੇ, ਉਸ ਦੀ ਪੱਕੇ ਸਮੇਂ ਵਾਲੀ ਰੋਜ਼ ਦੀ ਯਾਦ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਜੋ ਕਿਸੇ ਨੂੰ ਦੋ ਨਾ ਮਿਲਣ। |
+| Sent once a day, when the day's text is on this server. {x1} No Gurbani is in it. Somebody who asks for this has their daily reminder at a fixed time switched off, so nobody gets two. | ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ, ਜਦੋਂ ਦਿਨ ਦਾ ਪਾਠ ਇਸ ਸਰਵਰ ਉੱਤੇ ਆ ਜਾਵੇ। {x1} ਇਸ ਵਿੱਚ ਗੁਰਬਾਣੀ ਨਹੀਂ ਹੁੰਦੀ। ਜੋ ਇਹ ਮੰਗੇ, ਉਸ ਦੀ ਪੱਕੇ ਸਮੇਂ ਵਾਲੀ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਜੋ ਕਿਸੇ ਨੂੰ ਦੋ ਨਾ ਮਿਲਣ। |
 | On by default.{x1} | ਸ਼ੁਰੂ ਤੋਂ ਚਾਲੂ।{x1} |
 | Last Hukamnama told: {x1}. | ਪਿਛਲੀ ਵਾਰ ਦੱਸਿਆ ਹੁਕਮਨਾਮਾ: {x1}। |
 | person has it on | ਵਿਅਕਤੀ ਨੇ ਚਾਲੂ ਕੀਤਾ ਹੈ |
@@ -1388,10 +1388,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Kirtan library plays licensed links | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਇਜਾਜ਼ਤ ਵਾਲੇ ਲਿੰਕ ਚਲਾਉਂਦੀ ਹੈ |
 | Radio stations stream live | ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਸਿੱਧੇ ਚੱਲਦੇ ਹਨ |
 | Rows set to open the official page open the source’s own page, with credit | ਅਧਿਕਾਰਤ ਪੰਨਾ ਖੋਲ੍ਹਣ ਵਾਲੀਆਂ ਕਤਾਰਾਂ ਸਰੋਤ ਦਾ ਆਪਣਾ ਪੰਨਾ, ਉਸ ਦੇ ਨਾਮ ਸਮੇਤ, ਖੋਲ੍ਹਦੀਆਂ ਹਨ |
-| Sleep timer | ਸੌਣ ਦਾ ਟਾਈਮਰ |
+| Sleep timer | ਨੀਂਦ ਟਾਈਮਰ |
 | Upcoming Gurpurabs with countdown | ਆਉਣ ਵਾਲੇ ਗੁਰਪੁਰਬ, ਬਾਕੀ ਦਿਨਾਂ ਸਮੇਤ |
 | Month view with coloured dots | ਮਹੀਨੇ ਦਾ ਪੰਨਾ ਰੰਗਦਾਰ ਨਿਸ਼ਾਨਾਂ ਸਮੇਤ |
-| Reminders at 8 am | ਸਵੇਰੇ 8 ਵਜੇ ਯਾਦ |
+| Reminders at 8 am | ਸਵੇਰੇ 8 ਵਜੇ ਯਾਦ-ਦਹਾਨੀ |
 | Asks for location, then lists Gurdwaras nearby | ਥਾਂ ਪੁੱਛ ਕੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਦਿਖਾਉਂਦਾ ਹੈ |
 | Search a city instead: common cities and spellings are known at once | ਜਾਂ ਸ਼ਹਿਰ ਲੱਭੋ: ਆਮ ਸ਼ਹਿਰ ਅਤੇ ਸ਼ਬਦ-ਜੋੜ ਤੁਰੰਤ ਪਛਾਣੇ ਜਾਂਦੇ ਹਨ |
 | Your own checked list and the Historical Gurdwaras of the city show first | ਤੁਹਾਡੀ ਆਪਣੀ ਜਾਂਚੀ ਸੂਚੀ ਅਤੇ ਉਸ ਸ਼ਹਿਰ ਦੇ ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਪਹਿਲਾਂ ਦਿਸਦੇ ਹਨ |
@@ -1446,10 +1446,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Speeds 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x | ਰਫ਼ਤਾਰ 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x |
 | Score, accuracy, result and best score for each piece and speed, kept on the phone | ਅੰਕ, ਸ਼ੁੱਧਤਾ, ਨਤੀਜਾ ਅਤੇ ਹਰ ਧੁਨ ਤੇ ਰਫ਼ਤਾਰ ਦੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ, ਫ਼ੋਨ ਉੱਤੇ |
 | Works offline | ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ |
-| No API: the card, tip, entries and reminder are made on the phone. Needs Learn Harmonium on. | API ਨਹੀਂ: ਕਾਰਡ, ਸੁਝਾਅ, ਰਾਹ ਅਤੇ ਯਾਦ ਫ਼ੋਨ ਉੱਤੇ ਹੀ ਬਣਦੇ ਹਨ। ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
+| No API: the card, tip, entries and reminder are made on the phone. Needs Learn Harmonium on. | API ਨਹੀਂ: ਕਾਰਡ, ਸੁਝਾਅ, ਰਾਹ ਅਤੇ ਯਾਦ-ਦਹਾਨੀ ਫ਼ੋਨ ਉੱਤੇ ਹੀ ਬਣਦੇ ਹਨ। ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
 | Your practice card: days, time, best game score, streak | ਤੁਹਾਡੇ ਅਭਿਆਸ ਦਾ ਕਾਰਡ: ਦਿਨ, ਸਮਾਂ, ਖੇਡ ਦੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ, ਲਗਾਤਾਰ ਦਿਨ |
 | A tip for now that fits the next lesson | ਅਗਲੇ ਪਾਠ ਅਨੁਸਾਰ ਹੁਣ ਲਈ ਇੱਕ ਸੁਝਾਅ |
-| Daily practice reminder (phone app) | ਰੋਜ਼ ਅਭਿਆਸ ਦੀ ਯਾਦ (ਫ਼ੋਨ ਐਪ) |
+| Daily practice reminder (phone app) | ਰੋਜ਼ ਅਭਿਆਸ ਦੀ ਯਾਦ-ਦਹਾਨੀ (ਫ਼ੋਨ ਐਪ) |
 | Entries for the course, guided play, drone and game, each only while its own switch is on | ਕੋਰਸ, ਸੇਧ ਨਾਲ ਵਜਾਉਣ, ਡਰੋਨ ਅਤੇ ਖੇਡ ਦੇ ਰਾਹ, ਹਰ ਇੱਕ ਆਪਣਾ ਸਵਿੱਚ ਚਾਲੂ ਹੋਣ ਤੇ ਹੀ |
 | No API: the keys on every harmonium playing screen are drawn as a whole wooden harmonium. Needs Learn Harmonium on. No picture files. | API ਨਹੀਂ: ਹਾਰਮੋਨੀਅਮ ਵਜਾਉਣ ਵਾਲੇ ਹਰ ਪੰਨੇ ਉੱਤੇ ਕੁੰਜੀਆਂ ਪੂਰੇ ਲੱਕੜ ਦੇ ਹਾਰਮੋਨੀਅਮ ਵਜੋਂ ਵਾਹੀਆਂ ਹਨ। ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਕੋਈ ਤਸਵੀਰ ਫ਼ਾਈਲ ਨਹੀਂ। |
 | Wooden case, bellows that open while keys sound, a row of brass stops | ਲੱਕੜ ਦਾ ਡੱਬਾ, ਸੁਰ ਵੱਜਣ ਤੇ ਖੁੱਲ੍ਹਦੀ ਧੌਂਕਣੀ, ਪਿੱਤਲ ਦੇ ਸਟਾਪਾਂ ਦੀ ਕਤਾਰ |
@@ -1519,7 +1519,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Positive affirmations can use these lists; the safety limits stay fixed | ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ ਇਹ ਸੂਚੀਆਂ ਵਰਤ ਸਕਦੇ ਹਨ; ਸੁਰੱਖਿਆ ਹੱਦਾਂ ਪੱਕੀਆਂ ਰਹਿੰਦੀਆਂ ਹਨ |
 | No API: look at Affirmations, its player and Sound and look at phone and desktop width. Needs Positive affirmations on. | API ਨਹੀਂ: ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ, ਉਸ ਦਾ ਪਲੇਅਰ ਅਤੇ ਆਵਾਜ਼ ਤੇ ਦਿੱਖ ਵਾਲਾ ਪੰਨਾ ਫ਼ੋਨ ਅਤੇ ਕੰਪਿਊਟਰ ਦੀ ਚੌੜਾਈ ਉੱਤੇ ਵੇਖੋ। ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ ਚਾਲੂ ਚਾਹੀਦੇ ਹਨ। |
 | Themes, your lists and Sound and look each on one paper card, a round icon seat by each theme | ਵਿਸ਼ੇ, ਤੁਹਾਡੀਆਂ ਸੂਚੀਆਂ, ਅਤੇ ਆਵਾਜ਼ ਤੇ ਦਿੱਖ, ਹਰ ਇੱਕ ਆਪਣੇ ਕਾਰਡ ਉੱਤੇ, ਹਰ ਵਿਸ਼ੇ ਨਾਲ ਗੋਲ ਨਿਸ਼ਾਨ |
-| Sound and look: each group (voice, background sound, mode, speed, colours, text, reminder) on its own card | ਆਵਾਜ਼ ਤੇ ਦਿੱਖ: ਹਰ ਸਮੂਹ (ਬੋਲ, ਪਿਛੋਕੜ, ਢੰਗ, ਰਫ਼ਤਾਰ, ਰੰਗ, ਅੱਖਰ, ਯਾਦ) ਆਪਣੇ ਕਾਰਡ ਉੱਤੇ |
+| Sound and look: each group (voice, background sound, mode, speed, colours, text, reminder) on its own card | ਆਵਾਜ਼ ਤੇ ਦਿੱਖ: ਹਰ ਸਮੂਹ (ਬੋਲ, ਪਿਛੋਕੜ, ਢੰਗ, ਰਫ਼ਤਾਰ, ਰੰਗ, ਅੱਖਰ, ਯਾਦ-ਦਹਾਨੀ) ਆਪਣੇ ਕਾਰਡ ਉੱਤੇ |
 | Player: Speed, Text size and More under small labels, the words on a quiet panel | ਪਲੇਅਰ: ਰਫ਼ਤਾਰ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਹੋਰ ਛੋਟੇ ਸਿਰਲੇਖਾਂ ਹੇਠ, ਸ਼ਬਦ ਸ਼ਾਂਤ ਖ਼ਾਨੇ ਵਿੱਚ |
 | The first-use note, the photosensitivity warning, the volume cap and every button stay as they are | ਪਹਿਲੀ ਵਾਰ ਦਾ ਨੋਟ, ਝਪਕਦੀ ਰੌਸ਼ਨੀ ਦੀ ਚੇਤਾਵਨੀ, ਆਵਾਜ਼ ਦੀ ਹੱਦ ਅਤੇ ਹਰ ਬਟਨ ਉਵੇਂ ਹੀ |
 | Switch off: the earlier layout | ਸਵਿੱਚ ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ |
@@ -1597,7 +1597,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | My entry: the person changes or removes it on the phone that sent it; a change waits here again | ਮੇਰਾ ਨਾਮ: ਵਿਅਕਤੀ ਉਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦਾ ਹੈ ਜਿਸ ਤੋਂ ਭੇਜਿਆ ਸੀ; ਤਬਦੀਲੀ ਮੁੜ ਇੱਥੇ ਉਡੀਕਦੀ ਹੈ |
 | The phone is read only on one entry, and is copied; the registration number is never shown in the app | ਫ਼ੋਨ ਸਿਰਫ਼ ਉਸ ਦੇ ਆਪਣੇ ਪੰਨੇ ਉੱਤੇ ਦਿਸਦਾ ਹੈ ਅਤੇ ਕਾਪੀ ਹੁੰਦਾ ਹੈ; ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਐਪ ਵਿੱਚ ਕਦੇ ਨਹੀਂ ਦਿਸਦਾ |
 | Dashboard: approve, hide, edit, delete, and change the list of professions in the Professionals page | ਡੈਸ਼ਬੋਰਡ: ਪੇਸ਼ੇਵਰ ਪੰਨੇ ਉੱਤੇ ਮਨਜ਼ੂਰ, ਲੁਕਾਓ, ਬਦਲੋ, ਮਿਟਾਓ, ਅਤੇ ਪੇਸ਼ਿਆਂ ਦੀ ਸੂਚੀ ਬਦਲੋ |
-| First launch: language, text size, an optional reminder, five tour cards and a word on respect, with Skip on every step and Back from step 2 | ਪਹਿਲੀ ਵਾਰ: ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਮਰਜ਼ੀ ਨਾਲ ਯਾਦ, ਪੰਜ ਕਾਰਡ ਅਤੇ ਸਤਿਕਾਰ ਬਾਰੇ ਇੱਕ ਗੱਲ, ਹਰ ਕਦਮ ਉੱਤੇ ਛੱਡੋ ਅਤੇ ਦੂਜੇ ਤੋਂ ਪਿੱਛੇ |
+| First launch: language, text size, an optional reminder, five tour cards and a word on respect, with Skip on every step and Back from step 2 | ਪਹਿਲੀ ਵਾਰ: ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਮਰਜ਼ੀ ਨਾਲ ਯਾਦ-ਦਹਾਨੀ, ਪੰਜ ਕਾਰਡ ਅਤੇ ਸਤਿਕਾਰ ਬਾਰੇ ਇੱਕ ਗੱਲ, ਹਰ ਕਦਮ ਉੱਤੇ ਛੱਡੋ ਅਤੇ ਦੂਜੇ ਤੋਂ ਪਿੱਛੇ |
 | Welcome screen: Continue as guest, Sign in with username; Google (and Apple on iPhone) show only once Sign in with Google and Apple is on and has its keys, never as a disabled button | ਸੁਆਗਤ ਪੰਨਾ: ਮਹਿਮਾਨ ਵਜੋਂ ਅੱਗੇ ਵਧੋ, ਵਰਤੋਂਕਾਰ ਨਾਮ ਨਾਲ ਸਾਈਨ ਇਨ; Google (ਅਤੇ iPhone ਉੱਤੇ Apple) ਸਿਰਫ਼ ਉਦੋਂ ਜਦੋਂ ਉਸ ਦਾ ਸਵਿੱਚ ਚਾਲੂ ਅਤੇ keys ਹੋਣ, ਬੰਦ ਬਟਨ ਵਜੋਂ ਕਦੇ ਨਹੀਂ |
 | Repeat the tour from Settings | ਸੈਟਿੰਗਾਂ ਤੋਂ ਸੈਰ ਮੁੜ ਵੇਖੋ |
 | A short explainer with Not now before the phone asks for notifications, location or the microphone | ਸੂਚਨਾਵਾਂ, ਥਾਂ ਜਾਂ ਮਾਈਕ ਦੀ ਆਗਿਆ ਤੋਂ ਪਹਿਲਾਂ ਛੋਟੀ ਵਿਆਖਿਆ, ਹੁਣ ਨਹੀਂ ਬਟਨ ਸਮੇਤ |
@@ -1609,7 +1609,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | A code that may publish puts the recording straight into the course; any other code sends it for your Approve here | ਜਿਸ ਕੋਡ ਨੂੰ ਸਿੱਧਾ ਛਾਪਣ ਦੀ ਆਗਿਆ ਹੈ, ਉਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਸਿੱਧੀ ਕੋਰਸ ਵਿੱਚ; ਬਾਕੀ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਲਈ ਇੱਥੇ ਆਉਂਦੀ ਹੈ |
 | Works on the phone app and the website (microphone asked first) | ਫ਼ੋਨ ਐਪ ਅਤੇ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਚੱਲਦਾ ਹੈ (ਪਹਿਲਾਂ ਮਾਈਕ ਪੁੱਛਦਾ ਹੈ) |
 | Needs Learn Gurmukhi / Punjabi. Zero recordings is normal until you upload and approve some in Gurmukhi sounds; the phone's own Punjabi voice (labelled computer voice) is used meanwhile, or the screen says Sound not added yet. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗਾਂ ਪਾ ਕੇ ਮਨਜ਼ੂਰ ਕਰਨ ਤੱਕ ਸਿਫ਼ਰ ਹੋਣਾ ਆਮ ਗੱਲ ਹੈ; ਉਦੋਂ ਤੱਕ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੰਜਾਬੀ ਆਵਾਜ਼ (ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਲਿਖ ਕੇ) ਵਰਤੀ ਜਾਂਦੀ ਹੈ, ਜਾਂ ਪੰਨਾ ਕਹਿੰਦਾ ਹੈ ਕਿ ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ। |
-| Alphabet and sounds: tap a letter, vowel sign, barakhadi box or example word to hear it, normal or slow | ਪੈਂਤੀ ਅਤੇ ਧੁਨੀਆਂ: ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਜਾਂ ਉਦਾਹਰਨ ਦਾ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ, ਆਮ ਜਾਂ ਹੌਲੀ |
+| Alphabet and sounds: tap a letter, vowel sign, barakhadi box or example word to hear it, normal or slow | ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ: ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਜਾਂ ਉਦਾਹਰਨ ਦਾ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ, ਆਮ ਜਾਂ ਹੌਲੀ |
 | Pronunciation tutor on each letter: listen, say it, compare, with the mouth position in words; a recording of yourself stays on the phone only and is deleted when you leave | ਹਰ ਅੱਖਰ ਦਾ ਉਚਾਰਨ ਸਿਖਾਉਣ ਵਾਲਾ: ਸੁਣੋ, ਬੋਲੋ, ਮਿਲਾਓ, ਮੂੰਹ ਦੀ ਸਥਿਤੀ ਸ਼ਬਦਾਂ ਵਿੱਚ; ਤੁਹਾਡੀ ਆਪਣੀ ਰਿਕਾਰਡਿੰਗ ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਪੰਨਾ ਛੱਡਣ ਤੇ ਮਿਟ ਜਾਂਦੀ ਹੈ |
 | Sound quiz: hear a letter and pick it | ਧੁਨੀ ਦੀ ਬੁਝਾਰਤ: ਅੱਖਰ ਸੁਣੋ ਅਤੇ ਚੁਣੋ |
 | A recording shows its speaker; a phone voice says Computer voice; no sound says Sound not added yet | ਰਿਕਾਰਡਿੰਗ ਨਾਲ ਬੋਲਣ ਵਾਲੇ ਦਾ ਨਾਮ; ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਾਲ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼; ਆਵਾਜ਼ ਨਾ ਹੋਵੇ ਤਾਂ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ |
@@ -1741,14 +1741,14 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Under each Gurmukhi line: Hindi words, Roman words, and the Punjabi, Hindi and English meanings, chosen on the player itself (the same choice as every Gurbani page) | ਹਰ ਗੁਰਮੁਖੀ ਪੰਗਤੀ ਹੇਠ: ਹਿੰਦੀ ਅੱਖਰ, ਰੋਮਨ ਅੱਖਰ, ਅਤੇ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਤੇ ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਪਲੇਅਰ ਉੱਤੇ ਹੀ ਚੁਣੇ (ਉਹੀ ਚੋਣ ਜੋ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਉੱਤੇ) |
 | A meaning BaniDB does not have says not available | ਜਿਹੜਾ ਅਰਥ BaniDB ਕੋਲ ਨਹੀਂ, ਉੱਥੇ ਉਪਲਬਧ ਨਹੀਂ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ |
 | Off: only the Gurmukhi karaoke where the words are timed | ਬੰਦ: ਸਿਰਫ਼ ਗੁਰਮੁਖੀ ਕਰਾਓਕੇ, ਜਿੱਥੇ ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਹਨ |
-| Needs Karaoke in three languages on as well (the reader also takes Three scripts). No API of its own: the meanings come from BaniDB for the same Gurbani line. | ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਾਲਾ ਕਰਾਓਕੇ ਵੀ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ (ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਲਈ ਤਿੰਨ ਲਿਪੀਆਂ ਵੀ ਚੱਲਦਾ ਹੈ)। ਆਪਣੀ API ਨਹੀਂ: ਅਰਥ ਉਸੇ ਗੁਰਬਾਣੀ ਪੰਗਤੀ ਲਈ BaniDB ਤੋਂ ਆਉਂਦੇ ਹਨ। |
+| Needs Karaoke in three languages on as well (the reader also takes Three scripts). No API of its own: the meanings come from BaniDB for the same Gurbani line. | ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਕਰਾਓਕੇ ਵੀ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ (ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਲਈ ਤਿੰਨ ਲਿਪੀਆਂ ਵੀ ਚੱਲਦਾ ਹੈ)। ਆਪਣੀ API ਨਹੀਂ: ਅਰਥ ਉਸੇ ਗੁਰਬਾਣੀ ਪੰਗਤੀ ਲਈ BaniDB ਤੋਂ ਆਉਂਦੇ ਹਨ। |
 | Under each Gurmukhi line: the Punjabi meaning first, then Hindi, then English, in the karaoke views and the reader | ਹਰ ਗੁਰਮੁਖੀ ਪੰਗਤੀ ਹੇਠ: ਪਹਿਲਾਂ ਪੰਜਾਬੀ ਅਰਥ, ਫਿਰ ਹਿੰਦੀ, ਫਿਰ ਅੰਗਰੇਜ਼ੀ, ਕਰਾਓਕੇ ਅਤੇ ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ |
 | Punjabi, Hindi and English each switched on or off, all on at first, remembered on the phone | ਪੰਜਾਬੀ, ਹਿੰਦੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਹਰ ਇੱਕ ਚਾਲੂ ਜਾਂ ਬੰਦ, ਸ਼ੁਰੂ ਵਿੱਚ ਸਾਰੇ ਚਾਲੂ, ਫ਼ੋਨ ਉੱਤੇ ਯਾਦ |
 | A line with no Punjabi meaning in BaniDB says not available | ਜਿਸ ਪੰਗਤੀ ਦਾ ਪੰਜਾਬੀ ਅਰਥ BaniDB ਵਿੱਚ ਨਹੀਂ, ਉੱਥੇ ਉਪਲਬਧ ਨਹੀਂ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ |
 | Off: rows and switches as before | ਬੰਦ: ਕਤਾਰਾਂ ਅਤੇ ਸਵਿੱਚ ਪਹਿਲਾਂ ਵਾਂਗ |
-| No API: the picture is made on the phone. Long press a verse, or use the button on Learn Gurmukhi / Punjabi, Alphabet and sounds. | API ਨਹੀਂ: ਤਸਵੀਰ ਫ਼ੋਨ ਉੱਤੇ ਬਣਦੀ ਹੈ। ਪੰਗਤੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ, ਜਾਂ ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ, ਪੈਂਤੀ ਅਤੇ ਧੁਨੀਆਂ ਵਾਲਾ ਬਟਨ ਵਰਤੋ। |
+| No API: the picture is made on the phone. Long press a verse, or use the button on Learn Gurmukhi / Punjabi, Alphabet and sounds. | API ਨਹੀਂ: ਤਸਵੀਰ ਫ਼ੋਨ ਉੱਤੇ ਬਣਦੀ ਹੈ। ਪੰਗਤੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ, ਜਾਂ ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ, ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ ਵਾਲਾ ਬਟਨ ਵਰਤੋ। |
 | Long press a verse: Copy or Share picture | ਪੰਗਤੀ ਦਬਾ ਕੇ ਰੱਖੋ: ਕਾਪੀ ਕਰੋ ਜਾਂ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ |
-| Alphabet and sounds progress card has Share picture | ਪੈਂਤੀ ਅਤੇ ਧੁਨੀਆਂ ਦੀ ਤਰੱਕੀ ਵਾਲੇ ਕਾਰਡ ਉੱਤੇ ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ ਹੈ |
+| Alphabet and sounds progress card has Share picture | ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ ਦੀ ਤਰੱਕੀ ਵਾਲੇ ਕਾਰਡ ਉੱਤੇ "ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ" ਬਟਨ ਹੈ |
 | Switch off: a long press only copies and there is no button | ਸਵਿੱਚ ਬੰਦ: ਦਬਾ ਕੇ ਰੱਖਣ ਨਾਲ ਸਿਰਫ਼ ਕਾਪੀ, ਅਤੇ ਬਟਨ ਨਹੀਂ |
 | Acts on every outside link; SikhNet Play and SikhLive.com pages are read through /api/page-audio. Needs Katha, Videos or Dhadi on. Always on. | ਹਰ ਬਾਹਰੀ ਲਿੰਕ ਉੱਤੇ ਲਾਗੂ; SikhNet Play ਅਤੇ SikhLive.com ਦੇ ਪੰਨੇ /api/page-audio ਰਾਹੀਂ ਪੜ੍ਹੇ ਜਾਂਦੇ ਹਨ। ਕਥਾ, ਵੀਡੀਓ ਜਾਂ ਢਾਡੀ ਚਾਲੂ ਚਾਹੀਦੇ ਹਨ। ਹਮੇਸ਼ਾਂ ਚਾਲੂ। |
 | A direct audio or video link plays in the app player (mini player, queue, background) | ਸਿੱਧੀ ਆਵਾਜ਼ ਜਾਂ ਵੀਡੀਓ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀ ਹੈ (ਛੋਟਾ ਪਲੇਅਰ, ਕਤਾਰ, ਪਿਛੋਕੜ) |
@@ -1832,9 +1832,9 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Important news only (with ASK_AI_KEY): a small model picks official announcements, date changes and emergencies, at most 2 a day, 10 minutes to Reject on the News page | ਸਿਰਫ਼ ਜ਼ਰੂਰੀ ਖ਼ਬਰਾਂ (ASK_AI_KEY ਨਾਲ): ਛੋਟਾ ਮਾਡਲ ਅਧਿਕਾਰਤ ਐਲਾਨ, ਤਾਰੀਖ਼ਾਂ ਦੀ ਤਬਦੀਲੀ ਅਤੇ ਐਮਰਜੈਂਸੀ ਚੁਣਦਾ ਹੈ, ਦਿਨ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ 2, ਖ਼ਬਰਾਂ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ ਨਾਮਨਜ਼ੂਰ ਕਰਨ ਲਈ 10 ਮਿੰਟ |
 | News page here: how many people per paper, the daily limit, the last sends, and Send a test to this browser | ਇੱਥੇ ਖ਼ਬਰਾਂ ਵਾਲਾ ਪੰਨਾ: ਹਰ ਅਖ਼ਬਾਰ ਲਈ ਕਿੰਨੇ ਲੋਕ, ਰੋਜ਼ਾਨਾ ਹੱਦ, ਪਿਛਲੀਆਂ ਭੇਜੀਆਂ, ਅਤੇ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ ਪਰਖ ਸੂਚਨਾ |
 | The count is 1 while it is offered. With Today's Hukamnama off, the server still fetches the day's text from BaniDB while somebody waits for it. | ਮਿਲਦੀ ਹੋਵੇ ਤਾਂ ਗਿਣਤੀ 1 ਹੈ। ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਬੰਦ ਹੋਵੇ ਤਾਂ ਵੀ, ਜਦੋਂ ਕੋਈ ਉਡੀਕ ਰਿਹਾ ਹੋਵੇ, ਸਰਵਰ ਦਿਨ ਦਾ ਪਾਠ BaniDB ਤੋਂ ਲਿਆਉਂਦਾ ਹੈ। |
-| Hukamnama pages and Settings, Reminders: Tell me when today's Hukamnama comes | ਹੁਕਮਨਾਮੇ ਦੇ ਪੰਨੇ, ਅਤੇ ਸੈਟਿੰਗਾਂ, ਯਾਦਾਂ: ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਆਵੇ ਤਾਂ ਮੈਨੂੰ ਦੱਸੋ |
+| Hukamnama pages and Settings, Reminders: Tell me when today's Hukamnama comes | ਹੁਕਮਨਾਮੇ ਦੇ ਪੰਨੇ, ਅਤੇ ਸੈਟਿੰਗਾਂ, ਯਾਦ-ਦਹਾਨੀਆਂ: ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਆਵੇ ਤਾਂ ਮੈਨੂੰ ਦੱਸੋ |
 | One notification a day, when the day's text is on the server; a tap opens the Hukamnama; no Gurbani in it | ਦਿਨ ਵਿੱਚ ਇੱਕ ਸੂਚਨਾ, ਜਦੋਂ ਦਿਨ ਦਾ ਪਾਠ ਸਰਵਰ ਉੱਤੇ ਆ ਜਾਵੇ; ਟੈਪ ਕਰਨ ਤੇ ਹੁਕਮਨਾਮਾ ਖੁੱਲ੍ਹਦਾ ਹੈ; ਸੂਚਨਾ ਵਿੱਚ ਗੁਰਬਾਣੀ ਨਹੀਂ |
-| The daily reminder at a fixed time and this alert switch each other off, so there is never a second one | ਪੱਕੇ ਸਮੇਂ ਵਾਲੀ ਰੋਜ਼ ਦੀ ਯਾਦ ਅਤੇ ਇਹ ਸੂਚਨਾ ਇੱਕ ਦੂਜੇ ਨੂੰ ਬੰਦ ਕਰਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਦੂਜੀ ਕਦੇ ਨਹੀਂ ਆਉਂਦੀ |
+| The daily reminder at a fixed time and this alert switch each other off, so there is never a second one | ਪੱਕੇ ਸਮੇਂ ਵਾਲੀ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ ਅਤੇ ਇਹ ਸੂਚਨਾ ਇੱਕ ਦੂਜੇ ਨੂੰ ਬੰਦ ਕਰਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਦੂਜੀ ਕਦੇ ਨਹੀਂ ਆਉਂਦੀ |
 | Daily Hukamnama page here: how many people, the last sends, and Send a test to this browser | ਇੱਥੇ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੰਨਾ: ਕਿੰਨੇ ਲੋਕ, ਪਿਛਲੀਆਂ ਭੇਜੀਆਂ, ਅਤੇ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ ਪਰਖ ਸੂਚਨਾ |
 | No API: choices are saved on the phone or in the browser. Punjabi and Hindi words wait for a native reader. | API ਨਹੀਂ: ਚੋਣਾਂ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ। ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਸ਼ਬਦ ਜਾਣਕਾਰ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ। |
 | Settings has a Display section with a live preview | ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਦਿੱਖ ਵਾਲਾ ਭਾਗ, ਨਾਲੋ-ਨਾਲ ਝਲਕ ਸਮੇਤ |
@@ -1909,12 +1909,12 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Each row opens a screen that already exists | ਹਰ ਕਤਾਰ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਪੰਨਾ ਖੋਲ੍ਹਦੀ ਹੈ |
 | Rows follow the app language; Punjabi and Hindi wording waits for a native reader | ਕਤਾਰਾਂ ਐਪ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ; ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਸ਼ਬਦ ਜਾਣਕਾਰ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ |
 | Show the full Home, at the foot, brings the full Home back | ਹੇਠਾਂ ਪੂਰਾ ਮੁੱਖ ਪੰਨਾ ਦਿਖਾਓ ਨਾਲ ਪੂਰਾ ਪੰਨਾ ਵਾਪਸ ਆਉਂਦਾ ਹੈ |
-| No API: reminders are saved on the phone or in the browser. Needs Calendar on. On a phone they are scheduled notifications that survive a restart; in a web browser they show only while the page is open. | API ਨਹੀਂ: ਯਾਦਾਂ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ। ਕੈਲੰਡਰ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਇਹ ਪੱਕੀਆਂ ਸੂਚਨਾਵਾਂ ਹਨ, ਜੋ ਫ਼ੋਨ ਮੁੜ ਚਾਲੂ ਹੋਣ ਤੇ ਵੀ ਰਹਿੰਦੀਆਂ ਹਨ; ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੱਕ ਹੀ ਦਿਸਦੀਆਂ ਹਨ। |
-| My reminders on the Calendar: add, edit, switch off, delete | ਕੈਲੰਡਰ ਉੱਤੇ ਮੇਰੀਆਂ ਯਾਦਾਂ: ਜੋੜੋ, ਬਦਲੋ, ਬੰਦ ਕਰੋ, ਮਿਟਾਓ |
+| No API: reminders are saved on the phone or in the browser. Needs Calendar on. On a phone they are scheduled notifications that survive a restart; in a web browser they show only while the page is open. | API ਨਹੀਂ: ਯਾਦ-ਦਹਾਨੀਆਂ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ। ਕੈਲੰਡਰ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਇਹ ਪੱਕੀਆਂ ਸੂਚਨਾਵਾਂ ਹਨ, ਜੋ ਫ਼ੋਨ ਮੁੜ ਚਾਲੂ ਹੋਣ ਤੇ ਵੀ ਰਹਿੰਦੀਆਂ ਹਨ; ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੱਕ ਹੀ ਦਿਸਦੀਆਂ ਹਨ। |
+| My reminders on the Calendar: add, edit, switch off, delete | ਕੈਲੰਡਰ ਉੱਤੇ ਮੇਰੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ: ਜੋੜੋ, ਬਦਲੋ, ਬੰਦ ਕਰੋ, ਮਿਟਾਓ |
 | On the day or 1 day before, at the chosen time, once or every year | ਉਸੇ ਦਿਨ ਜਾਂ 1 ਦਿਨ ਪਹਿਲਾਂ, ਚੁਣੇ ਸਮੇਂ ਤੇ, ਇੱਕ ਵਾਰ ਜਾਂ ਹਰ ਸਾਲ |
-| Send me a test reminder in 1 minute | 1 ਮਿੰਟ ਵਿੱਚ ਮੈਨੂੰ ਪਰਖ ਯਾਦ ਭੇਜੋ |
-| Daily Nitnem reminder in Settings | ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਰੋਜ਼ ਨਿਤਨੇਮ ਦੀ ਯਾਦ |
-| Switch off: the old one-switch 8 AM reminder returns | ਸਵਿੱਚ ਬੰਦ: ਪੁਰਾਣੀ ਇੱਕ-ਸਵਿੱਚ ਵਾਲੀ ਸਵੇਰੇ 8 ਵਜੇ ਦੀ ਯਾਦ ਵਾਪਸ |
+| Send me a test reminder in 1 minute | 1 ਮਿੰਟ ਵਿੱਚ ਮੈਨੂੰ ਪਰਖ ਯਾਦ-ਦਹਾਨੀ ਭੇਜੋ |
+| Daily Nitnem reminder in Settings | ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਰੋਜ਼ ਨਿਤਨੇਮ ਦੀ ਯਾਦ-ਦਹਾਨੀ |
+| Switch off: the old one-switch 8 AM reminder returns | ਸਵਿੱਚ ਬੰਦ: ਪੁਰਾਣੀ ਇੱਕ-ਸਵਿੱਚ ਵਾਲੀ ਸਵੇਰੇ 8 ਵਜੇ ਦੀ ਯਾਦ-ਦਹਾਨੀ ਵਾਪਸ |
 | No API: two buttons on the mini player and the reader audio bar, for a recording that knows its length (not a live station). The full player already has its own pair. | API ਨਹੀਂ: ਛੋਟੇ ਪਲੇਅਰ ਅਤੇ ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਦੀ ਆਵਾਜ਼ ਪੱਟੀ ਉੱਤੇ ਦੋ ਬਟਨ, ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ ਜਿਨ੍ਹਾਂ ਦੀ ਲੰਬਾਈ ਪਤਾ ਹੈ (ਸਿੱਧੇ ਸਟੇਸ਼ਨ ਲਈ ਨਹੀਂ)। ਪੂਰੇ ਪਲੇਅਰ ਵਿੱਚ ਇਹ ਪਹਿਲਾਂ ਹੀ ਹਨ। |
 | Back 10 s and Forward 10 s while a recording plays | ਰਿਕਾਰਡਿੰਗ ਚੱਲਦੇ ਸਮੇਂ 10 ਸਕਿੰਟ ਪਿੱਛੇ ਅਤੇ 10 ਸਕਿੰਟ ਅੱਗੇ |
 | Switch off: the mini player and the reader audio bar have no such buttons | ਸਵਿੱਚ ਬੰਦ: ਛੋਟੇ ਪਲੇਅਰ ਅਤੇ ਆਵਾਜ਼ ਪੱਟੀ ਉੱਤੇ ਇਹ ਬਟਨ ਨਹੀਂ |
@@ -2028,12 +2028,12 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Uses our server’s record of the day’s Hukamnama when Today’s Hukamnama is on, and BaniDB’s Hukamnama straight from the app otherwise. | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਸਾਡੇ ਸਰਵਰ ਦਾ ਰਿਕਾਰਡ ਵਰਤਦਾ ਹੈ, ਨਹੀਂ ਤਾਂ ਐਪ ਸਿੱਧਾ BaniDB ਦਾ ਹੁਕਮਨਾਮਾ। |
 | One line of the day as a card or a phone wallpaper | ਦਿਨ ਦੀ ਇੱਕ ਪੰਗਤੀ ਕਾਰਡ ਜਾਂ ਫ਼ੋਨ ਦੇ ਵਾਲਪੇਪਰ ਵਜੋਂ |
 | Save (website) or Save or share (phone) | ਸੰਭਾਲੋ (ਵੈੱਬਸਾਈਟ), ਜਾਂ ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ (ਫ਼ੋਨ) |
-| An optional daily reminder | ਮਰਜ਼ੀ ਨਾਲ ਰੋਜ਼ ਦੀ ਯਾਦ |
-| No API of ours: each line and its Ang come from BaniDB, and the picture is made on the phone. The photo is never kept. | ਸਾਡੀ API ਨਹੀਂ: ਹਰ ਪੰਗਤੀ ਅਤੇ ਉਸ ਦਾ ਅੰਗ BaniDB ਤੋਂ, ਅਤੇ ਤਸਵੀਰ ਫ਼ੋਨ ਉੱਤੇ ਬਣਦੀ ਹੈ। ਫ਼ੋਟੋ ਕਦੇ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ। |
+| An optional daily reminder | ਮਰਜ਼ੀ ਨਾਲ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ |
+| No API of ours: each line and its Ang come from BaniDB, and the picture is made on the phone. The photo is never kept. | ਸਾਡੀ API ਨਹੀਂ: ਹਰ ਪੰਗਤੀ ਅਤੇ ਉਸ ਦਾ ਅੰਗ BaniDB ਤੋਂ, ਅਤੇ ਤਸਵੀਰ ਫ਼ੋਨ ਉੱਤੇ ਬਣਦੀ ਹੈ। ਤਸਵੀਰ ਕਦੇ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ। |
 | More shows a Status cards tile | ਹੋਰ ਵਿੱਚ ਸਟੇਟਸ ਕਾਰਡ ਦਾ ਬਟਨ |
 | Cards for today (a line of the Hukamnama), the next Gurpurab and Shaheedi day of the Calendar within 10 days, Shukrana, Sukh and Dukh Bhanjan | ਕਾਰਡ: ਅੱਜ (ਹੁਕਮਨਾਮੇ ਦੀ ਪੰਗਤੀ), 10 ਦਿਨਾਂ ਵਿੱਚ ਆਉਣ ਵਾਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ ਅਤੇ ਦੁਖ ਭੰਜਨ |
 | Each card shows one Gurbani line with its Ang, the bani name and the BaniDB credit; Another line gives a different one | ਹਰ ਕਾਰਡ ਉੱਤੇ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਅੰਗ, ਬਾਣੀ ਦੇ ਨਾਮ ਅਤੇ BaniDB ਦੇ ਨਾਮ ਸਮੇਤ; ਹੋਰ ਪੰਗਤੀ ਨਾਲ ਵੱਖਰੀ ਆਉਂਦੀ ਹੈ |
-| Five colours, three layouts, an optional meaning, the person's name and an optional photo | ਪੰਜ ਰੰਗ, ਤਿੰਨ ਰੂਪ, ਮਰਜ਼ੀ ਨਾਲ ਅਰਥ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਫ਼ੋਟੋ |
+| Five colours, three layouts, an optional meaning, the person's name and an optional photo | ਪੰਜ ਰੰਗ, ਤਿੰਨ ਰੂਪ, ਮਰਜ਼ੀ ਨਾਲ ਅਰਥ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਤਸਵੀਰ |
 | Share, and Save (a download on the website, a folder on the phone) | ਸਾਂਝਾ ਕਰੋ, ਅਤੇ ਸੰਭਾਲੋ (ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਡਾਊਨਲੋਡ, ਫ਼ੋਨ ਉੱਤੇ ਫੋਲਡਰ) |
 | Switch off: no tile | ਸਵਿੱਚ ਬੰਦ: ਬਟਨ ਨਹੀਂ |
 | No API of its own: the meanings are the ones BaniDB gave for the day's line (needs Pangti of the day on). | ਆਪਣੀ API ਨਹੀਂ: ਅਰਥ ਉਹੀ ਜੋ BaniDB ਨੇ ਦਿਨ ਦੀ ਪੰਗਤੀ ਲਈ ਦਿੱਤੇ (ਅੱਜ ਦੀ ਪੰਗਤੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ)। |
@@ -2284,8 +2284,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | {x1}: original | {x1}: ਮੂਲ |
 | {x1}: shown in the app | {x1}: ਐਪ ਵਿੱਚ ਦਿਸਦਾ |
 | The app shows its own words again. You can take this back with Undo. | ਐਪ ਮੁੜ ਆਪਣੇ ਸ਼ਬਦ ਦਿਖਾਉਂਦੀ ਹੈ। ਵਾਪਸ ਕਰੋ ਨਾਲ ਇਹ ਮੋੜਿਆ ਜਾ ਸਕਦਾ ਹੈ। |
-| In-app keyboard: English, Hindi and Punjabi | ਐਪ ਦਾ ਕੀ-ਬੋਰਡ: ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ |
-| In-app keyboard | ਐਪ ਦਾ ਕੀ-ਬੋਰਡ |
+| In-app keyboard: English, Hindi and Punjabi | ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ: ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ |
+| In-app keyboard | ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ |
 | Typing in {x1}{x2} | {x1} ਵਿੱਚ ਲਿਖ ਰਹੇ ਹੋ{x2} |
 | Hide keyboard | ਕੀ-ਬੋਰਡ ਲੁਕਾਓ |
 | sign {n1} | ਨਿਸ਼ਾਨ {n1} |
@@ -2411,7 +2411,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings) | ਅੰਕ, ਲਗਾਤਾਰ ਦਿਨ ਅਤੇ ਅੰਕ-ਸੂਚੀ (ਕੀਤੇ ਪਾਠਾਂ ਅਤੇ ਮਾਲਾਂ ਤੋਂ ਸਰਵਰ ਉੱਤੇ ਕੱਢੇ; ਮਰਜ਼ੀ ਨਾਲ ਉਪਨਾਮ ਵਾਲੀ ਸੂਚੀ; ਫ਼ਾਰਮੂਲਾ ਸੇਵਾ ਅੰਕ ਪੰਨੇ ਉੱਤੇ) |
 | Save my progress online (optional accounts) | ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ (ਖਾਤਾ ਮਰਜ਼ੀ ਉੱਤੇ) |
 | Save my progress online also keeps Saved items and Simran counts (needs Save my progress online on; the settings stay on the phone) | ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ ਵਿੱਚ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਅਤੇ ਸਿਮਰਨ ਦੀ ਗਿਣਤੀ ਵੀ (ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ; ਸੈਟਿੰਗਾਂ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੀਆਂ ਹਨ) |
-| Voice Tutor (lessons read aloud in Hindi) | ਬੋਲ ਕੇ ਸਿਖਾਉਣ ਵਾਲਾ (ਪਾਠ ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹ ਕੇ ਸੁਣਾਏ) |
+| Voice Tutor (lessons read aloud in Hindi) | ਵੌਇਸ ਟਿਊਟਰ (ਪਾਠ ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹ ਕੇ ਸੁਣਾਏ) |
 | Amritvela Trust local recordings (plays only files the owner approved one by one in Amritvela (local); needs Amritvela Trust on; folder AMRITVELA_LOCAL_DIR) | ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ ਦੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ (ਸਿਰਫ਼ ਉਹ ਫ਼ਾਈਲਾਂ ਜੋ ਮਾਲਕ ਨੇ ਅੰਮ੍ਰਿਤਵੇਲਾ (ਆਪਣੀਆਂ ਫ਼ਾਈਲਾਂ) ਵਿੱਚ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਮਨਜ਼ੂਰ ਕੀਤੀਆਂ; ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ; ਫੋਲਡਰ AMRITVELA_LOCAL_DIR) |
 | Amritvela Trust (their YouTube channel, in the official YouTube player) | ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ (ਉਨ੍ਹਾਂ ਦਾ YouTube ਚੈਨਲ, YouTube ਦੇ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ) |
 | SikhNet Play catalogue (always on): their categories, artists and track titles; each track plays in our own player | SikhNet Play ਦੀ ਸੂਚੀ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ): ਉਨ੍ਹਾਂ ਦੀਆਂ ਸ਼੍ਰੇਣੀਆਂ, ਕਲਾਕਾਰ ਅਤੇ ਸਿਰਲੇਖ; ਹਰ ਰਿਕਾਰਡਿੰਗ ਸਾਡੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ |
@@ -2424,7 +2424,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Punjabi and Sikh Professionals (a directory of advocates, doctors, chartered accountants and others; people register with name, profession, city, experience, languages, phone and registration number; nothing shows until you approve it in the Professionals page; you can edit, hide and delete, and change the list of professions) | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ (ਵਕੀਲਾਂ, ਡਾਕਟਰਾਂ, ਚਾਰਟਰਡ ਅਕਾਊਂਟੈਂਟਾਂ ਅਤੇ ਹੋਰਾਂ ਦੀ ਸੂਚੀ; ਲੋਕ ਨਾਮ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬਾ, ਭਾਸ਼ਾਵਾਂ, ਫ਼ੋਨ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਨਾਲ ਨਾਮ ਪਾਉਂਦੇ ਹਨ; ਪੇਸ਼ੇਵਰ ਪੰਨੇ ਉੱਤੇ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੱਕ ਕੁਝ ਨਹੀਂ ਦਿਸਦਾ; ਤੁਸੀਂ ਬਦਲ, ਲੁਕਾ ਅਤੇ ਮਿਟਾ ਸਕਦੇ ਹੋ, ਅਤੇ ਪੇਸ਼ਿਆਂ ਦੀ ਸੂਚੀ ਬਦਲ ਸਕਦੇ ਹੋ) |
 | Kirat (jobs, businesses, services, requests, seva, satsang and ardas posted by the sangat; each post is hidden until approved in the Kirat page; job, seva and ardas posts end after 45 days, a satsang after its date) | ਕਿਰਤ (ਸੰਗਤ ਦੀਆਂ ਪਾਈਆਂ ਨੌਕਰੀਆਂ, ਕਾਰੋਬਾਰ, ਸੇਵਾਵਾਂ, ਬੇਨਤੀਆਂ, ਸੇਵਾ, ਸਤਸੰਗ ਅਤੇ ਅਰਦਾਸ; ਹਰ ਪੋਸਟ ਕਿਰਤ ਪੰਨੇ ਉੱਤੇ ਮਨਜ਼ੂਰੀ ਤੱਕ ਲੁਕੀ; ਨੌਕਰੀ, ਸੇਵਾ ਅਤੇ ਅਰਦਾਸ ਦੀ ਪੋਸਟ 45 ਦਿਨਾਂ ਬਾਅਦ, ਸਤਸੰਗ ਆਪਣੀ ਤਾਰੀਖ਼ ਤੋਂ ਬਾਅਦ ਖ਼ਤਮ) |
 | Sign in with Google and Apple (another way into the same account; needs the keys in docs/LOGIN-SETUP.md and Save my progress online) | Google ਅਤੇ Apple ਨਾਲ ਸਾਈਨ ਇਨ (ਉਸੇ ਖਾਤੇ ਵਿੱਚ ਜਾਣ ਦਾ ਹੋਰ ਰਾਹ; docs/LOGIN-SETUP.md ਵਾਲੀਆਂ keys ਅਤੇ ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ ਚਾਹੀਦੇ ਹਨ) |
-| Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions) | ਸੁਆਗਤ ਦੀ ਸੈਰ ਅਤੇ ਸੁਆਗਤ ਪੰਨਾ (ਪਹਿਲੀ ਵਾਰ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਯਾਦਾਂ ਅਤੇ ਐਪ ਬਾਰੇ ਸੈਰ; ਮਹਿਮਾਨ ਵਜੋਂ ਅੱਗੇ ਵਧੋ, ਸਾਈਨ ਇਨ; ਫ਼ੋਨ ਦੇ ਆਗਿਆ ਮੰਗਣ ਤੋਂ ਪਹਿਲਾਂ ਛੋਟੀਆਂ ਵਿਆਖਿਆਵਾਂ) |
+| Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions) | ਸੁਆਗਤ ਦੀ ਸੈਰ ਅਤੇ ਸੁਆਗਤ ਪੰਨਾ (ਪਹਿਲੀ ਵਾਰ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਐਪ ਬਾਰੇ ਸੈਰ; ਮਹਿਮਾਨ ਵਜੋਂ ਅੱਗੇ ਵਧੋ, ਸਾਈਨ ਇਨ; ਫ਼ੋਨ ਦੇ ਆਗਿਆ ਮੰਗਣ ਤੋਂ ਪਹਿਲਾਂ ਛੋਟੀਆਂ ਵਿਆਖਿਆਵਾਂ) |
 | Welcome screen: show it only after the tour (once), or on every start while signed out (signedout) | ਸੁਆਗਤ ਪੰਨਾ: ਸਿਰਫ਼ ਸੈਰ ਤੋਂ ਬਾਅਦ (once), ਜਾਂ ਸਾਈਨ ਆਊਟ ਹੋਵੇ ਤਾਂ ਹਰ ਵਾਰ (signedout) |
 | Kirtan library (recorded kirtan by raga and by ragi) | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ (ਰਾਗ ਅਤੇ ਰਾਗੀ ਅਨੁਸਾਰ ਰਿਕਾਰਡ ਕੀਤਾ ਕੀਰਤਨ) |
 | our own kirtan copies (the downloads sorted by ragi with npm run kirtan:sort, listed in kirtan-local.json; they play from this server, and the outside link of the same Shabad by the same ragi leaves the Kirtan library) | ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕੀਰਤਨ ਕਾਪੀਆਂ (npm run kirtan:sort ਨਾਲ ਰਾਗੀ ਅਨੁਸਾਰ ਛਾਂਟੇ ਡਾਊਨਲੋਡ, kirtan-local.json ਵਿੱਚ ਲਿਖੇ; ਇਸ ਸਰਵਰ ਤੋਂ ਚੱਲਦੇ ਹਨ, ਅਤੇ ਉਸੇ ਰਾਗੀ ਦੇ ਉਸੇ ਸ਼ਬਦ ਦਾ ਬਾਹਰੀ ਲਿੰਕ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ ਹਟ ਜਾਂਦਾ ਹੈ) |
@@ -2444,12 +2444,12 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Bani audio fix (a bani page also plays Approved Library recordings without word timings, says plainly when a bani has no audio yet, and the Bani audio gaps form in the dashboard) | ਬਾਣੀ ਦੀ ਆਵਾਜ਼ ਦਾ ਸੁਧਾਰ (ਬਾਣੀ ਦਾ ਪੰਨਾ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਤੋਂ ਬਿਨਾਂ ਵੀ ਚਲਾਉਂਦਾ ਹੈ, ਆਵਾਜ਼ ਨਾ ਹੋਵੇ ਤਾਂ ਸਾਫ਼ ਦੱਸਦਾ ਹੈ, ਅਤੇ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਜਿਨ੍ਹਾਂ ਬਾਣੀਆਂ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਵਾਲਾ ਪੰਨਾ) |
 | One folder per bani in Paath audio (every reciter version inside; needs Paath audio on) | ਪਾਠ ਦੀ ਆਵਾਜ਼ ਵਿੱਚ ਹਰ ਬਾਣੀ ਦਾ ਇੱਕ ਫੋਲਡਰ (ਅੰਦਰ ਹਰ ਪਾਠੀ ਦੀ ਰਿਕਾਰਡਿੰਗ; ਪਾਠ ਦੀ ਆਵਾਜ਼ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ) |
 | My Nitnem recordings (the person keeps a list of Nitnem recordings, by bani and reciter; needs Paath audio on) | ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ (ਵਿਅਕਤੀ ਬਾਣੀ ਅਤੇ ਪਾਠੀ ਅਨੁਸਾਰ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਰੱਖਦਾ ਹੈ; ਪਾਠ ਦੀ ਆਵਾਜ਼ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ) |
-| Pangti of the day (one line of the day's Hukamnama as a card or phone wallpaper, with Save, Share and an optional daily reminder) | ਅੱਜ ਦੀ ਪੰਗਤੀ (ਦਿਨ ਦੇ ਹੁਕਮਨਾਮੇ ਦੀ ਇੱਕ ਪੰਗਤੀ ਕਾਰਡ ਜਾਂ ਫ਼ੋਨ ਦੇ ਵਾਲਪੇਪਰ ਵਜੋਂ, ਸੰਭਾਲੋ, ਸਾਂਝਾ ਕਰੋ ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਰੋਜ਼ ਦੀ ਯਾਦ ਸਮੇਤ) |
+| Pangti of the day (one line of the day's Hukamnama as a card or phone wallpaper, with Save, Share and an optional daily reminder) | ਅੱਜ ਦੀ ਪੰਗਤੀ (ਦਿਨ ਦੇ ਹੁਕਮਨਾਮੇ ਦੀ ਇੱਕ ਪੰਗਤੀ ਕਾਰਡ ਜਾਂ ਫ਼ੋਨ ਦੇ ਵਾਲਪੇਪਰ ਵਜੋਂ, ਸੰਭਾਲੋ, ਸਾਂਝਾ ਕਰੋ ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ ਸਮੇਤ) |
 | Pangti of the day, letters and meanings chosen on the page (one, two or all three; what BaniDB does not have for the line is said) | ਅੱਜ ਦੀ ਪੰਗਤੀ, ਅੱਖਰ ਅਤੇ ਅਰਥ ਪੰਨੇ ਉੱਤੇ ਹੀ ਚੁਣੋ (ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ; ਜੋ BaniDB ਕੋਲ ਨਹੀਂ, ਉਹ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ) |
 | Saved quotes (Save on the Pangti of the day card, and a Saved quotes list on the Saved screen, kept on the phone) | ਸੰਭਾਲੀਆਂ ਪੰਗਤੀਆਂ (ਅੱਜ ਦੀ ਪੰਗਤੀ ਦੇ ਕਾਰਡ ਉੱਤੇ ਸੰਭਾਲੋ, ਅਤੇ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਸੂਚੀ, ਫ਼ੋਨ ਉੱਤੇ) |
 | Saved screen layout (a summary card with the count of each kind, filter pills, an icon and count by each section heading; only while Favourites with folders is off) | ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਦੀ ਦਿੱਖ (ਹਰ ਕਿਸਮ ਦੀ ਗਿਣਤੀ ਵਾਲਾ ਸਾਰ ਕਾਰਡ, ਛਾਂਟੀ ਦੇ ਬਟਨ, ਹਰ ਸਿਰਲੇਖ ਨਾਲ ਨਿਸ਼ਾਨ ਅਤੇ ਗਿਣਤੀ; ਸਿਰਫ਼ ਜਦੋਂ ਫੋਲਡਰਾਂ ਵਾਲੇ ਮਨਪਸੰਦ ਬੰਦ ਹੋਣ) |
 | Meaning language by section (Settings: one meaning choice for the Pangti of the day and one for Nitnem, apart from the shared reading choice) | ਭਾਗ ਅਨੁਸਾਰ ਅਰਥਾਂ ਦੀ ਭਾਸ਼ਾ (ਸੈਟਿੰਗਾਂ: ਅੱਜ ਦੀ ਪੰਗਤੀ ਲਈ ਇੱਕ ਚੋਣ ਅਤੇ ਨਿਤਨੇਮ ਲਈ ਇੱਕ, ਬਾਕੀ ਪੜ੍ਹਨ ਤੋਂ ਵੱਖਰੀ) |
-| Status cards (one Gurbani line with its Ang as a picture for a status or message: today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh, Dukh Bhanjan; colours and layouts, the person's name and an optional photo, Share and Save) | ਸਟੇਟਸ ਕਾਰਡ (ਸਟੇਟਸ ਜਾਂ ਸੁਨੇਹੇ ਲਈ ਅੰਗ ਸਮੇਤ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਤਸਵੀਰ ਵਜੋਂ: ਅੱਜ, ਕੈਲੰਡਰ ਦਾ ਅਗਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ, ਦੁਖ ਭੰਜਨ; ਰੰਗ ਅਤੇ ਰੂਪ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਫ਼ੋਟੋ, ਸਾਂਝਾ ਕਰੋ ਅਤੇ ਸੰਭਾਲੋ) |
+| Status cards (one Gurbani line with its Ang as a picture for a status or message: today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh, Dukh Bhanjan; colours and layouts, the person's name and an optional photo, Share and Save) | ਸਟੇਟਸ ਕਾਰਡ (ਸਟੇਟਸ ਜਾਂ ਸੁਨੇਹੇ ਲਈ ਅੰਗ ਸਮੇਤ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਤਸਵੀਰ ਵਜੋਂ: ਅੱਜ, ਕੈਲੰਡਰ ਦਾ ਅਗਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ, ਦੁਖ ਭੰਜਨ; ਰੰਗ ਅਤੇ ਰੂਪ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਤਸਵੀਰ, ਸਾਂਝਾ ਕਰੋ ਅਤੇ ਸੰਭਾਲੋ) |
 | Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive) | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ (ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ: SGPC ਦੀ ਆਵਾਜ਼ ਦਾ ਲਿੰਕ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ, ਪਾਠ BaniDB ਤੋਂ, ਕਰਾਓਕੇ, ਪਿਛਲੇ ਦਿਨ) |
 | Easy Home (changes nothing now: Easy mode is each person's own choice, in Settings and in the welcome tour) | ਸੌਖਾ ਮੁੱਖ ਪੰਨਾ (ਹੁਣ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ: ਸੌਖਾ ਢੰਗ ਹਰ ਵਿਅਕਤੀ ਦੀ ਆਪਣੀ ਚੋਣ ਹੈ, ਸੈਟਿੰਗਾਂ ਅਤੇ ਸੁਆਗਤ ਦੀ ਸੈਰ ਵਿੱਚ) |
 | Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display) | ਦਿੱਖ ਦੀਆਂ ਸੈਟਿੰਗਾਂ (ਹਰ ਵਿਅਕਤੀ ਅੱਖਰਾਂ ਦੇ ਆਕਾਰ, ਪੰਕਤੀਆਂ ਦੀ ਵਿੱਥ, ਮੁੱਖ ਪੰਨੇ ਦੇ ਭਾਗ ਅਤੇ ਤਰਤੀਬ, ਪੜ੍ਹਨ ਦੀ ਚੌੜਾਈ, ਰੰਗ-ਰੂਪ ਅਤੇ ਹਿਲਜੁਲ ਆਪ ਚੁਣਦਾ ਹੈ; ਸੈਟਿੰਗਾਂ, ਦਿੱਖ) |
@@ -2466,7 +2466,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Baby names button that picks the first letter of today's Hukamnama (Naam Karan) | ਬੱਚਿਆਂ ਦੇ ਨਾਮ ਵਿੱਚ ਉਹ ਬਟਨ ਜੋ ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਚੁਣਦਾ ਹੈ (ਨਾਮ ਕਰਨ) |
 | Baby names new layout (search and filters in one card, filter chips you can tap to remove, each letter in its own card, a clearer name sheet, centred on wide screens) | ਬੱਚਿਆਂ ਦੇ ਨਾਮ ਦੀ ਨਵੀਂ ਦਿੱਖ (ਖੋਜ ਅਤੇ ਛਾਂਟੀ ਇੱਕੋ ਕਾਰਡ ਵਿੱਚ, ਟੈਪ ਨਾਲ ਹਟਣ ਵਾਲੇ ਛਾਂਟੀ ਦੇ ਬਟਨ, ਹਰ ਅੱਖਰ ਆਪਣੇ ਕਾਰਡ ਵਿੱਚ, ਨਾਮ ਦਾ ਵੱਧ ਸਾਫ਼ ਪੰਨਾ, ਚੌੜੇ ਪਰਦੇ ਉੱਤੇ ਵਿਚਕਾਰ) |
 | Seva page: hide points and streak, show private diary wording | ਸੇਵਾ ਪੰਨਾ: ਅੰਕ ਅਤੇ ਲਗਾਤਾਰ ਦਿਨ ਲੁਕਾਓ, ਨਿੱਜੀ ਡਾਇਰੀ ਵਾਲੇ ਸ਼ਬਦ ਦਿਖਾਓ |
-| Calendar reminders that work (set, list, edit and delete reminders for any calendar day or your own date, on the day or 1 day before, every year; test reminder; daily Nitnem reminder) | ਕੰਮ ਕਰਦੀਆਂ ਕੈਲੰਡਰ ਯਾਦਾਂ (ਕੈਲੰਡਰ ਦੇ ਕਿਸੇ ਵੀ ਦਿਨ ਜਾਂ ਆਪਣੀ ਤਾਰੀਖ਼ ਲਈ ਯਾਦ ਰੱਖੋ, ਸੂਚੀ ਵੇਖੋ, ਬਦਲੋ ਅਤੇ ਮਿਟਾਓ, ਉਸੇ ਦਿਨ ਜਾਂ 1 ਦਿਨ ਪਹਿਲਾਂ, ਹਰ ਸਾਲ; ਪਰਖ ਵਾਲੀ ਯਾਦ; ਰੋਜ਼ ਦੇ ਨਿਤਨੇਮ ਦੀ ਯਾਦ) |
+| Calendar reminders that work (set, list, edit and delete reminders for any calendar day or your own date, on the day or 1 day before, every year; test reminder; daily Nitnem reminder) | ਕੰਮ ਕਰਦੀਆਂ ਕੈਲੰਡਰ ਯਾਦ-ਦਹਾਨੀਆਂ (ਕੈਲੰਡਰ ਦੇ ਕਿਸੇ ਵੀ ਦਿਨ ਜਾਂ ਆਪਣੀ ਤਾਰੀਖ਼ ਲਈ ਯਾਦ-ਦਹਾਨੀ ਲਾਓ, ਸੂਚੀ ਵੇਖੋ, ਬਦਲੋ ਅਤੇ ਮਿਟਾਓ, ਉਸੇ ਦਿਨ ਜਾਂ 1 ਦਿਨ ਪਹਿਲਾਂ, ਹਰ ਸਾਲ; ਪਰਖ ਵਾਲੀ ਯਾਦ-ਦਹਾਨੀ; ਰੋਜ਼ ਦੇ ਨਿਤਨੇਮ ਦੀ ਯਾਦ-ਦਹਾਨੀ) |
 | Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar | ਛੋਟੇ ਪਲੇਅਰ ਅਤੇ ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਦੀ ਆਵਾਜ਼ ਪੱਟੀ ਉੱਤੇ 10 ਸਕਿੰਟ ਪਿੱਛੇ ਅਤੇ 10 ਸਕਿੰਟ ਅੱਗੇ ਦੇ ਬਟਨ |
 | Lock-screen and notification controls on the website (Play, Pause, Next, Previous, title and ragi) | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਲਾਕ ਪਰਦੇ ਅਤੇ ਸੂਚਨਾ ਦੇ ਬਟਨ (ਚਲਾਓ, ਰੋਕੋ, ਅਗਲਾ, ਪਿਛਲਾ, ਸਿਰਲੇਖ ਅਤੇ ਰਾਗੀ) |
 | Repeat all (the player can loop the whole list; Next and Previous wrap round) | ਸਭ ਦੁਹਰਾਓ (ਪਲੇਅਰ ਪੂਰੀ ਸੂਚੀ ਮੁੜ-ਮੁੜ ਚਲਾ ਸਕਦਾ ਹੈ; ਅਗਲਾ ਅਤੇ ਪਿਛਲਾ ਅੰਤ ਤੋਂ ਮੁੱਢ ਤੇ ਆ ਜਾਂਦੇ ਹਨ) |
@@ -2480,29 +2480,29 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Music only in Sing Kirtan (a backing track made on the PC without the ragi's voice: harmonium, tabla and the rest; needs the singbacking files) | ਕੀਰਤਨ ਗਾਓ ਵਿੱਚ ਸਿਰਫ਼ ਸਾਜ਼ (ਰਾਗੀ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ ਕੰਪਿਊਟਰ ਉੱਤੇ ਬਣੀ ਸਾਜ਼ਾਂ ਦੀ ਆਵਾਜ਼: ਹਾਰਮੋਨੀਅਮ, ਤਬਲਾ ਅਤੇ ਬਾਕੀ; singbacking ਫ਼ਾਈਲਾਂ ਚਾਹੀਦੀਆਂ ਹਨ) |
 | Practice log in kirtan karaoke (your tune-guide and turns sessions, kept on the phone only) | ਕੀਰਤਨ ਕਰਾਓਕੇ ਵਿੱਚ ਅਭਿਆਸ ਦਾ ਰਿਕਾਰਡ (ਧੁਨ ਦੀ ਸੇਧ ਅਤੇ ਵਾਰੀ-ਵਾਰੀ ਗਾਉਣ ਦੇ ਤੁਹਾਡੇ ਅਭਿਆਸ, ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ) |
 | Learn Harmonium 30-day course (30 short lessons in order: note names, hand position, rhythm, komal and tivra, bellows, loud and soft, alankars, then shabads that have tune guides, with 4 review checkpoints; each day opens after the one before; progress on the phone; English, Punjabi and Hindi; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ 30 ਦਿਨਾਂ ਦਾ ਕੋਰਸ (ਤਰਤੀਬ ਵਿੱਚ 30 ਛੋਟੇ ਪਾਠ: ਸੁਰਾਂ ਦੇ ਨਾਮ, ਹੱਥ ਦੀ ਥਾਂ, ਤਾਲ, ਕੋਮਲ ਅਤੇ ਤੀਵਰ, ਧੌਂਕਣੀ, ਉੱਚਾ ਅਤੇ ਹੌਲੀ, ਅਲੰਕਾਰ, ਫਿਰ ਉਹ ਸ਼ਬਦ ਜਿਨ੍ਹਾਂ ਦੀ ਧੁਨ ਦੀ ਸੇਧ ਹੈ, 4 ਦੁਹਰਾਈਆਂ ਸਮੇਤ; ਹਰ ਦਿਨ ਪਿਛਲੇ ਤੋਂ ਬਾਅਦ ਖੁੱਲ੍ਹਦਾ ਹੈ; ਤਰੱਕੀ ਫ਼ੋਨ ਉੱਤੇ; ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
-| Learn Harmonium home with progress and tutor (days practised, time practised, best game score and practice streak kept on the phone; a daily practice reminder; a tip that fits the lesson or pattern being played; entries to the 30-day course, guided play, drone and patterns and the timing game, each shown only while its own switch is on; the home in Punjabi and Hindi; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ ਮੁੱਖ ਪੰਨਾ, ਤਰੱਕੀ ਅਤੇ ਸਿਖਾਉਣ ਵਾਲੇ ਸਮੇਤ (ਅਭਿਆਸ ਦੇ ਦਿਨ, ਸਮਾਂ, ਖੇਡ ਦੇ ਸਭ ਤੋਂ ਵੱਧ ਅੰਕ ਅਤੇ ਲਗਾਤਾਰ ਦਿਨ ਫ਼ੋਨ ਉੱਤੇ; ਰੋਜ਼ ਅਭਿਆਸ ਦੀ ਯਾਦ; ਚੱਲਦੇ ਪਾਠ ਜਾਂ ਅਲੰਕਾਰ ਅਨੁਸਾਰ ਸੁਝਾਅ; 30 ਦਿਨਾਂ ਦੇ ਕੋਰਸ, ਸੇਧ ਵਾਲੇ ਵਜਾਉਣ, ਡਰੋਨ ਅਤੇ ਅਲੰਕਾਰਾਂ, ਅਤੇ ਸਮੇਂ ਵਾਲੀ ਖੇਡ ਦੇ ਰਾਹ, ਹਰ ਇੱਕ ਆਪਣਾ ਸਵਿੱਚ ਚਾਲੂ ਹੋਣ ਤੇ ਹੀ; ਪੰਨਾ ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
-| Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was) | ਲੇਟਵੇਂ ਪਰਦੇ ਉੱਤੇ ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਉਣ ਵਾਲਾ (ਲੇਟਵੇਂ ਵਜਾਉਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਬਟਨ: ਦੱਸਦਾ ਹੈ ਅਗਲੀ ਕਿਹੜੀ ਕੁੰਜੀ ਦਬਾਉਣੀ ਹੈ ਅਤੇ ਗ਼ਲਤ ਕੁੰਜੀ ਕਿਹੜੀ ਸੀ) |
-| Harmonium typing-tutor engine and lesson plan (src/harmonium/tutor: the next key with hand and finger, right or wrong, timing, accuracy, notes a minute, weak notes practised again, 15 levels from the first note to two practice melodies written for this app; the Harmonium tutor screen uses these rules under its own switch, feat_harm_tutor, so switching this one changes nothing in the app; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਦੇ ਕਦਮ-ਕਦਮ ਅਭਿਆਸ ਦੇ ਨੇਮ ਅਤੇ ਪਾਠਾਂ ਦੀ ਤਰਤੀਬ (src/harmonium/tutor: ਅਗਲੀ ਕੁੰਜੀ ਹੱਥ ਅਤੇ ਉਂਗਲ ਸਮੇਤ, ਠੀਕ ਜਾਂ ਗ਼ਲਤ, ਸਮਾਂ, ਸ਼ੁੱਧਤਾ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਸੁਰ, ਕੱਚੇ ਸੁਰਾਂ ਦਾ ਮੁੜ ਅਭਿਆਸ, ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਇਸ ਐਪ ਲਈ ਲਿਖੀਆਂ ਦੋ ਅਭਿਆਸ ਧੁਨਾਂ ਤੱਕ 15 ਪੱਧਰ; ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਉਣ ਵਾਲਾ ਪੰਨਾ ਇਹ ਨੇਮ ਆਪਣੇ ਸਵਿੱਚ feat_harm_tutor ਹੇਠ ਵਰਤਦਾ ਹੈ, ਇਸ ਲਈ ਇਸ ਸਵਿੱਚ ਨਾਲ ਐਪ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
-| Harmonium tutor screen in Learn Harmonium (Learn Harmonium > Practice > Harmonium tutor: 15 levels from the first note to two practice melodies, the next key glows with the finger to use, live accuracy and notes a minute, results with the weak notes, a practice round of weak notes, progress kept on the phone; works offline; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸਿਖਾਉਣ ਵਾਲਾ ਪੰਨਾ (ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ > ਅਭਿਆਸ > ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਉਣ ਵਾਲਾ: ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਦੋ ਅਭਿਆਸ ਧੁਨਾਂ ਤੱਕ 15 ਪੱਧਰ, ਅਗਲੀ ਕੁੰਜੀ ਉਂਗਲ ਸਮੇਤ ਚਮਕਦੀ ਹੈ, ਨਾਲੋ-ਨਾਲ ਸ਼ੁੱਧਤਾ ਅਤੇ ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਸੁਰ, ਨਤੀਜੇ ਵਿੱਚ ਕੱਚੇ ਸੁਰ, ਕੱਚੇ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ, ਤਰੱਕੀ ਫ਼ੋਨ ਉੱਤੇ; ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
-| Harmonium teacher guide in the tutor (greets the learner, picks the next lesson from the levels passed and the weak notes saved on the phone, says what to practise and why, and gives feedback after each round; fixed rules on the phone, no online service and no key; works offline; needs Learn Harmonium and the Harmonium tutor) | ਸਿਖਾਉਣ ਵਾਲੇ ਪੰਨੇ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਦੀ ਸੇਧ (ਸਿੱਖਣ ਵਾਲੇ ਨੂੰ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਆਖਦਾ ਹੈ, ਪਾਸ ਕੀਤੇ ਪੱਧਰਾਂ ਅਤੇ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲੇ ਕੱਚੇ ਸੁਰਾਂ ਤੋਂ ਅਗਲਾ ਪਾਠ ਚੁਣਦਾ ਹੈ, ਦੱਸਦਾ ਹੈ ਕੀ ਅਤੇ ਕਿਉਂ ਅਭਿਆਸ ਕਰਨਾ ਹੈ, ਅਤੇ ਹਰ ਵਾਰ ਤੋਂ ਬਾਅਦ ਰਾਇ ਦਿੰਦਾ ਹੈ; ਫ਼ੋਨ ਉੱਤੇ ਪੱਕੇ ਨੇਮ, ਕੋਈ ਆਨਲਾਈਨ ਸੇਵਾ ਜਾਂ key ਨਹੀਂ; ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਉਣ ਵਾਲਾ ਚਾਹੀਦੇ ਹਨ) |
-| Drawn harmonium on the playing screens (a wooden harmonium drawn in the app around the keys: bellows that open while keys sound, a row of brass stops, ivory and ebony keys; several fingers at once; the next key glows with its finger number; upright and sideways; buttons in the wooden ends move the keys when not all fit; needs Learn Harmonium) | ਵਜਾਉਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਬਣਿਆ ਹੋਇਆ ਹਾਰਮੋਨੀਅਮ (ਕੁੰਜੀਆਂ ਦੁਆਲੇ ਐਪ ਵਿੱਚ ਬਣਾਇਆ ਲੱਕੜ ਦਾ ਹਾਰਮੋਨੀਅਮ: ਆਵਾਜ਼ ਵੇਲੇ ਖੁੱਲ੍ਹਦੀ ਧੌਂਕਣੀ, ਪਿੱਤਲ ਦੇ ਸਟਾਪ, ਚਿੱਟੀਆਂ ਅਤੇ ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ; ਇੱਕੋ ਵੇਲੇ ਕਈ ਉਂਗਲਾਂ; ਅਗਲੀ ਕੁੰਜੀ ਉਂਗਲ ਦੇ ਨੰਬਰ ਸਮੇਤ ਚਮਕਦੀ ਹੈ; ਖੜ੍ਹਵਾਂ ਅਤੇ ਲੇਟਵਾਂ; ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਨਾ ਆਉਣ ਤਾਂ ਲੱਕੜ ਦੇ ਸਿਰਿਆਂ ਉੱਤੇ ਬਟਨ ਉਨ੍ਹਾਂ ਨੂੰ ਸਰਕਾਉਂਦੇ ਹਨ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
-| Richer reed sound in Learn Harmonium (still synthesised by the app, not recorded: three reeds per key with a gentle beat, the air of the bellows, a soft swell when a key is pressed and a trailing release when it is let go, and a seamless loop for held notes and the drone; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸੁਰ ਦੀ ਵਧੇਰੇ ਭਰਵੀਂ ਆਵਾਜ਼ (ਅਜੇ ਵੀ ਐਪ ਆਪ ਬਣਾਉਂਦੀ ਹੈ, ਰਿਕਾਰਡ ਕੀਤੀ ਨਹੀਂ: ਹਰ ਕੁੰਜੀ ਦੀਆਂ ਤਿੰਨ ਰੀਡਾਂ ਹਲਕੀ ਲਹਿਰ ਨਾਲ, ਧੌਂਕਣੀ ਦੀ ਹਵਾ, ਕੁੰਜੀ ਦਬਾਉਣ ਤੇ ਹੌਲੀ ਉਭਾਰ ਅਤੇ ਛੱਡਣ ਤੇ ਹੌਲੀ ਮੁੱਕਣਾ, ਅਤੇ ਲੰਮੇ ਸੁਰਾਂ ਤੇ ਡਰੋਨ ਲਈ ਬਿਨਾਂ ਜੋੜ ਦੁਹਰਾਅ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
+| Learn Harmonium home with progress and tutor (days practised, time practised, best game score and practice streak kept on the phone; a daily practice reminder; a tip that fits the lesson or pattern being played; entries to the 30-day course, guided play, drone and patterns and the timing game, each shown only while its own switch is on; the home in Punjabi and Hindi; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ ਮੁੱਖ ਪੰਨਾ, ਤਰੱਕੀ ਅਤੇ ਅਧਿਆਪਕ ਸਮੇਤ (ਅਭਿਆਸ ਦੇ ਦਿਨ, ਸਮਾਂ, ਖੇਡ ਦੇ ਸਭ ਤੋਂ ਵੱਧ ਅੰਕ ਅਤੇ ਲਗਾਤਾਰ ਦਿਨ ਫ਼ੋਨ ਉੱਤੇ; ਰੋਜ਼ ਅਭਿਆਸ ਦੀ ਯਾਦ-ਦਹਾਨੀ; ਚੱਲਦੇ ਪਾਠ ਜਾਂ ਅਲੰਕਾਰ ਅਨੁਸਾਰ ਸੁਝਾਅ; 30 ਦਿਨਾਂ ਦੇ ਕੋਰਸ, ਸੇਧ ਵਾਲੇ ਵਜਾਉਣ, ਡਰੋਨ ਅਤੇ ਅਲੰਕਾਰਾਂ, ਅਤੇ ਸਮੇਂ ਵਾਲੀ ਖੇਡ ਦੇ ਰਾਹ, ਹਰ ਇੱਕ ਆਪਣਾ ਸਵਿੱਚ ਚਾਲੂ ਹੋਣ ਤੇ ਹੀ; ਪੰਨਾ ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
+| Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was) | ਫ਼ੋਨ ਲੇਟਵਾਂ ਫੜ ਕੇ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ (ਲੇਟਵੇਂ ਵਜਾਉਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਬਟਨ: ਦੱਸਦਾ ਹੈ ਅਗਲੀ ਕਿਹੜੀ ਕੁੰਜੀ ਦਬਾਉਣੀ ਹੈ ਅਤੇ ਗ਼ਲਤ ਕੁੰਜੀ ਕਿਹੜੀ ਸੀ) |
+| Harmonium typing-tutor engine and lesson plan (src/harmonium/tutor: the next key with hand and finger, right or wrong, timing, accuracy, notes a minute, weak notes practised again, 15 levels from the first note to two practice melodies written for this app; the Harmonium tutor screen uses these rules under its own switch, feat_harm_tutor, so switching this one changes nothing in the app; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਦੇ ਨਿਯਮ ਅਤੇ ਪਾਠਾਂ ਦੀ ਯੋਜਨਾ (src/harmonium/tutor: ਅਗਲੀ ਕੁੰਜੀ ਹੱਥ ਅਤੇ ਉਂਗਲ ਸਮੇਤ, ਠੀਕ ਜਾਂ ਗ਼ਲਤ, ਸਮਾਂ, ਸ਼ੁੱਧਤਾ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਸੁਰ, ਕੱਚੇ ਸੁਰਾਂ ਦਾ ਮੁੜ ਅਭਿਆਸ, ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਇਸ ਐਪ ਲਈ ਲਿਖੀਆਂ ਦੋ ਅਭਿਆਸ ਧੁਨਾਂ ਤੱਕ 15 ਪੱਧਰ; ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨਾ ਇਹ ਨੇਮ ਆਪਣੇ ਸਵਿੱਚ feat_harm_tutor ਹੇਠ ਵਰਤਦਾ ਹੈ, ਇਸ ਲਈ ਇਸ ਸਵਿੱਚ ਨਾਲ ਐਪ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
+| Harmonium tutor screen in Learn Harmonium (Learn Harmonium > Practice > Harmonium tutor: 15 levels from the first note to two practice melodies, the next key glows with the finger to use, live accuracy and notes a minute, results with the weak notes, a practice round of weak notes, progress kept on the phone; works offline; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨਾ (ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ > ਅਭਿਆਸ > ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ: ਪਹਿਲੇ ਸੁਰ ਤੋਂ ਦੋ ਅਭਿਆਸ ਧੁਨਾਂ ਤੱਕ 15 ਪੱਧਰ, ਅਗਲੀ ਕੁੰਜੀ ਉਂਗਲ ਸਮੇਤ ਚਮਕਦੀ ਹੈ, ਨਾਲੋ-ਨਾਲ ਸ਼ੁੱਧਤਾ ਅਤੇ ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਸੁਰ, ਨਤੀਜੇ ਵਿੱਚ ਕੱਚੇ ਸੁਰ, ਕੱਚੇ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ, ਤਰੱਕੀ ਫ਼ੋਨ ਉੱਤੇ; ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
+| Harmonium teacher guide in the tutor (greets the learner, picks the next lesson from the levels passed and the weak notes saved on the phone, says what to practise and why, and gives feedback after each round; fixed rules on the phone, no online service and no key; works offline; needs Learn Harmonium and the Harmonium tutor) | ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨੇ ਵਿੱਚ ਸੇਧ (ਸਿੱਖਣ ਵਾਲੇ ਨੂੰ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਆਖਦਾ ਹੈ, ਪਾਸ ਕੀਤੇ ਪੱਧਰਾਂ ਅਤੇ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲੇ ਕੱਚੇ ਸੁਰਾਂ ਤੋਂ ਅਗਲਾ ਪਾਠ ਚੁਣਦਾ ਹੈ, ਦੱਸਦਾ ਹੈ ਕੀ ਅਤੇ ਕਿਉਂ ਅਭਿਆਸ ਕਰਨਾ ਹੈ, ਅਤੇ ਹਰ ਵਾਰ ਤੋਂ ਬਾਅਦ ਰਾਇ ਦਿੰਦਾ ਹੈ; ਫ਼ੋਨ ਉੱਤੇ ਪੱਕੇ ਨੇਮ, ਕੋਈ ਆਨਲਾਈਨ ਸੇਵਾ ਜਾਂ key ਨਹੀਂ; ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਚਾਹੀਦੇ ਹਨ) |
+| Drawn harmonium on the playing screens (a wooden harmonium drawn in the app around the keys: bellows that open while keys sound, a row of brass stops, ivory and ebony keys; several fingers at once; the next key glows with its finger number; upright and sideways; buttons in the wooden ends move the keys when not all fit; needs Learn Harmonium) | ਵਜਾਉਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਚਿੱਤਰ ਵਾਲਾ ਹਾਰਮੋਨੀਅਮ (ਕੁੰਜੀਆਂ ਦੁਆਲੇ ਐਪ ਵਿੱਚ ਬਣਾਇਆ ਲੱਕੜ ਦਾ ਹਾਰਮੋਨੀਅਮ: ਆਵਾਜ਼ ਵੇਲੇ ਖੁੱਲ੍ਹਦੀ ਧੌਂਕਣੀ, ਪਿੱਤਲ ਦੇ ਸਟਾਪ, ਚਿੱਟੀਆਂ ਅਤੇ ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ; ਇੱਕੋ ਵੇਲੇ ਕਈ ਉਂਗਲਾਂ; ਅਗਲੀ ਕੁੰਜੀ ਉਂਗਲ ਦੇ ਨੰਬਰ ਸਮੇਤ ਚਮਕਦੀ ਹੈ; ਖੜ੍ਹਵਾਂ ਅਤੇ ਲੇਟਵਾਂ; ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਨਾ ਆਉਣ ਤਾਂ ਲੱਕੜ ਦੇ ਸਿਰਿਆਂ ਉੱਤੇ ਬਟਨ ਉਨ੍ਹਾਂ ਨੂੰ ਸਰਕਾਉਂਦੇ ਹਨ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
+| Richer reed sound in Learn Harmonium (still synthesised by the app, not recorded: three reeds per key with a gentle beat, the air of the bellows, a soft swell when a key is pressed and a trailing release when it is let go, and a seamless loop for held notes and the drone; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਭਰਵੀਂ ਆਵਾਜ਼ (ਅਜੇ ਵੀ ਐਪ ਆਪ ਬਣਾਉਂਦੀ ਹੈ, ਰਿਕਾਰਡ ਕੀਤੀ ਨਹੀਂ: ਹਰ ਕੁੰਜੀ ਦੀਆਂ ਤਿੰਨ ਰੀਡਾਂ ਹਲਕੀ ਲਹਿਰ ਨਾਲ, ਧੌਂਕਣੀ ਦੀ ਹਵਾ, ਕੁੰਜੀ ਦਬਾਉਣ ਤੇ ਹੌਲੀ ਉਭਾਰ ਅਤੇ ਛੱਡਣ ਤੇ ਹੌਲੀ ਮੁੱਕਣਾ, ਅਤੇ ਲੰਮੇ ਸੁਰਾਂ ਤੇ ਡਰੋਨ ਲਈ ਬਿਨਾਂ ਜੋੜ ਦੁਹਰਾਅ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
 | Falling notes game in Learn Harmonium (notes fall toward the keys and the learner taps the right key as each arrives; alankar patterns and shabad lines that already have notes; six speeds from 0.25x to 1.5x; score, accuracy and best score kept on the phone; works offline; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ (ਸੁਰ ਕੁੰਜੀਆਂ ਵੱਲ ਡਿੱਗਦੇ ਹਨ ਅਤੇ ਪਹੁੰਚਣ ਤੇ ਠੀਕ ਕੁੰਜੀ ਦਬਾਉਣੀ ਹੁੰਦੀ ਹੈ; ਅਲੰਕਾਰ ਅਤੇ ਉਹ ਸ਼ਬਦ ਪੰਗਤੀਆਂ ਜਿਨ੍ਹਾਂ ਦੇ ਸੁਰ ਪਹਿਲਾਂ ਹਨ; 0.25x ਤੋਂ 1.5x ਤੱਕ ਛੇ ਰਫ਼ਤਾਰਾਂ; ਅੰਕ, ਸ਼ੁੱਧਤਾ ਅਤੇ ਸਭ ਤੋਂ ਵੱਧ ਅੰਕ ਫ਼ੋਨ ਉੱਤੇ; ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
-| In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing) | ਐਪ ਦਾ ਕੀ-ਬੋਰਡ (ਹਰ ਲਿਖਣ ਵਾਲੇ ਡੱਬੇ ਉੱਤੇ ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ ਅੱਖਰ, ਬੋਲ ਅਨੁਸਾਰ ਲਿਖਣ ਸਮੇਤ) |
+| In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing) | ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ (ਹਰ ਲਿਖਣ ਵਾਲੇ ਡੱਬੇ ਉੱਤੇ ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ ਅੱਖਰ, ਬੋਲ ਅਨੁਸਾਰ ਲਿਖਣ ਸਮੇਤ) |
 | Website works offline (keeps the app shell, shows an offline banner, and answers in 5 seconds when the network is blocked) | ਵੈੱਬਸਾਈਟ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ (ਐਪ ਦਾ ਢਾਂਚਾ ਸੰਭਾਲ ਕੇ ਰੱਖਦੀ ਹੈ, ਇੰਟਰਨੈੱਟ ਨਾ ਹੋਣ ਦੀ ਪੱਟੀ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਨੈੱਟਵਰਕ ਰੁਕਿਆ ਹੋਵੇ ਤਾਂ 5 ਸਕਿੰਟ ਵਿੱਚ ਜਵਾਬ ਦਿੰਦੀ ਹੈ) |
 | Three keypads (Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard) | ਤਿੰਨ ਕੀ-ਪੈਡ (ਪੋਥੀ ਅਤੇ ਐਪ ਦੇ ਹਰ ਕੀ-ਬੋਰਡ ਉੱਤੇ ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਬਦਲਣ ਦਾ ਬਟਨ) |
-| Timed Simran (choose minutes, start and pause, see the time against today's goal) | ਸਮਾਂ ਰੱਖ ਕੇ ਸਿਮਰਨ (ਮਿੰਟ ਚੁਣੋ, ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਰੋਕੋ, ਅੱਜ ਦੇ ਟੀਚੇ ਮੁਕਾਬਲੇ ਸਮਾਂ ਵੇਖੋ) |
+| Timed Simran (choose minutes, start and pause, see the time against today's goal) | ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ (ਮਿੰਟ ਚੁਣੋ, ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਰੋਕੋ, ਅੱਜ ਦੇ ਟੀਚੇ ਮੁਕਾਬਲੇ ਸਮਾਂ ਵੇਖੋ) |
 | Sections pane in every bani reader (list of ashtpadis, pauris and shabads from BaniDB, first-letter search, join in the middle, continue from here) | ਬਾਣੀ ਪੜ੍ਹਨ ਵਾਲੇ ਹਰ ਪੰਨੇ ਵਿੱਚ ਭਾਗਾਂ ਦੀ ਸੂਚੀ (BaniDB ਤੋਂ ਅਸ਼ਟਪਦੀਆਂ, ਪਉੜੀਆਂ ਅਤੇ ਸ਼ਬਦ, ਪਹਿਲੇ ਅੱਖਰਾਂ ਨਾਲ ਖੋਜ, ਵਿਚਕਾਰੋਂ ਸ਼ਾਮਲ ਹੋਵੋ, ਇੱਥੋਂ ਅੱਗੇ ਚਲਾਓ) |
 | Find in this text (search the open bani, Ang or Hukamnama and jump to the line) | ਇਸ ਪਾਠ ਵਿੱਚ ਲੱਭੋ (ਖੁੱਲ੍ਹੀ ਬਾਣੀ, ਅੰਗ ਜਾਂ ਹੁਕਮਨਾਮੇ ਵਿੱਚ ਖੋਜ ਅਤੇ ਸਿੱਧਾ ਪੰਗਤੀ ਤੇ) |
 | Voice Paath (read aloud and each word lights as it is matched; resume and start again. Shows only on a phone build that has a speech recogniser) | ਬੋਲ ਕੇ ਪਾਠ (ਉੱਚੀ ਪੜ੍ਹੋ ਅਤੇ ਮਿਲਦਾ ਹਰ ਸ਼ਬਦ ਚਮਕਦਾ ਹੈ; ਅੱਗੇ ਤੋਂ ਜਾਂ ਮੁੜ ਮੁੱਢ ਤੋਂ। ਸਿਰਫ਼ ਉਸ ਫ਼ੋਨ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ ਜਿਸ ਵਿੱਚ ਬੋਲ ਪਛਾਣਨ ਦਾ ਸਾਧਨ ਹੈ) |
 | Small player in the reader (the listener can fold the player under the text to one small bar; the choice is remembered) | ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਵਿੱਚ ਛੋਟਾ ਪਲੇਅਰ (ਪਾਠ ਹੇਠਲਾ ਪਲੇਅਰ ਇੱਕ ਛੋਟੀ ਪੱਟੀ ਬਣਾਇਆ ਜਾ ਸਕਦਾ ਹੈ; ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ) |
 | Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank) | ਰਾਗੀਆਂ ਦੇ ਸਾਫ਼ ਨਾਮ (ਹਰ ਵਿਅਕਤੀ ਦਾ ਇੱਕ ਨਾਮ, ਉਪਾਧੀ ਸਮੇਤ, ਬਾਣੀ ਨਾਮ ਤੋਂ ਵੱਖ, ਗਿਣਤੀ ਸਮੇਤ ਸਮੂਹ, ਨਾਮ ਨਾ ਹੋਵੇ ਤਾਂ ਅਣਜਾਣ ਰਾਗੀ) |
 | Three scripts on every Gurbani page (Gurmukhi, Roman and Hindi letters; Gurmukhi can be hidden while another is on) | ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਉੱਤੇ ਤਿੰਨ ਲਿਪੀਆਂ (ਗੁਰਮੁਖੀ, ਰੋਮਨ ਅਤੇ ਹਿੰਦੀ ਅੱਖਰ; ਦੂਜੀ ਲਿਪੀ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਗੁਰਮੁਖੀ ਲੁਕਾਈ ਜਾ ਸਕਦੀ ਹੈ) |
-| Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus) | ਹਰ ਕਿਸੇ ਲਈ ਵਰਤਣ ਯੋਗ (ਪਰਦਾ ਪੜ੍ਹਨ ਵਾਲੇ ਪ੍ਰੋਗਰਾਮਾਂ ਲਈ ਨਾਮ, ਗੁਰਮੁਖੀ ਪਾਠ ਉੱਤੇ ਪੰਜਾਬੀ ਭਾਸ਼ਾ ਦਾ ਨਿਸ਼ਾਨ, ਕੀ-ਬੋਰਡ ਨਾਲ ਚੁਣੀ ਚੀਜ਼ ਸਾਫ਼ ਦਿਸਦੀ) |
-| Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar) | ਸੁਧਰੀ ਦਿੱਖ (ਮੁੱਖ ਪੰਨੇ ਦਾ ਵੱਡਾ ਕਾਰਡ ਅਤੇ ਛੋਟੇ ਬਟਨ, ਖੁੱਲ੍ਹਣ ਵੇਲੇ ਪਰਛਾਵਾਂ, ਕਾਗ਼ਜ਼ ਵਰਗਾ ਪੜ੍ਹਨ ਦਾ ਪੰਨਾ, ਸੁਧਰੀ ਹੇਠਲੀ ਪੱਟੀ) |
-| Credits page (pictures, fonts, text and audio sources, each with its licence) | ਧੰਨਵਾਦ ਸੂਚੀ ਦਾ ਪੰਨਾ (ਤਸਵੀਰਾਂ, ਅੱਖਰ, ਪਾਠ ਅਤੇ ਆਵਾਜ਼ ਦੇ ਸਰੋਤ, ਹਰ ਇੱਕ ਆਪਣੇ ਲਾਇਸੰਸ ਸਮੇਤ) |
+| Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus) | ਸਭ ਲਈ ਸੌਖੀ ਵਰਤੋਂ (ਪਰਦਾ ਪੜ੍ਹਨ ਵਾਲੇ ਪ੍ਰੋਗਰਾਮਾਂ ਲਈ ਨਾਮ, ਗੁਰਮੁਖੀ ਪਾਠ ਉੱਤੇ ਪੰਜਾਬੀ ਭਾਸ਼ਾ ਦਾ ਨਿਸ਼ਾਨ, ਕੀ-ਬੋਰਡ ਨਾਲ ਚੁਣੀ ਚੀਜ਼ ਸਾਫ਼ ਦਿਸਦੀ) |
+| Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar) | ਦਿੱਖ ਦਾ ਨਿਖਾਰ (ਮੁੱਖ ਪੰਨੇ ਦਾ ਵੱਡਾ ਕਾਰਡ ਅਤੇ ਛੋਟੇ ਬਟਨ, ਖੁੱਲ੍ਹਣ ਵੇਲੇ ਪਰਛਾਵਾਂ, ਕਾਗ਼ਜ਼ ਵਰਗਾ ਪੜ੍ਹਨ ਦਾ ਪੰਨਾ, ਸੁਧਰੀ ਹੇਠਲੀ ਪੱਟੀ) |
+| Credits page (pictures, fonts, text and audio sources, each with its licence) | ਧੰਨਵਾਦ ਸੂਚੀ ਦਾ ਪੰਨਾ (ਤਸਵੀਰਾਂ, ਅੱਖਰ, ਪਾਠ ਅਤੇ ਆਵਾਜ਼ ਦੇ ਸਰੋਤ, ਹਰ ਇੱਕ ਆਪਣੇ ਲਾਇਸੈਂਸ ਸਮੇਤ) |
 | Gurus layout in cards (the timeline in a card with a key, the Gurus in one card with number seats; a Guru's page opens with a card of facts at a glance; no pictures; needs Gurus on) | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦਾ ਪੰਨਾ ਕਾਰਡਾਂ ਵਿੱਚ (ਸਮਾਂ-ਰੇਖਾ ਕਾਰਡ ਵਿੱਚ, ਗੁਰੂ ਸਾਹਿਬਾਨ ਇੱਕ ਕਾਰਡ ਵਿੱਚ ਨੰਬਰ ਸਮੇਤ; ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਪੰਨਾ ਮੁੱਖ ਤੱਥਾਂ ਵਾਲੇ ਕਾਰਡ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ; ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ; ਗੁਰੂ ਸਾਹਿਬਾਨ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ) |
-| Guru pictures (only images with a clear licence that the owner has approved by eye; otherwise a text card) | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ (ਸਿਰਫ਼ ਸਾਫ਼ ਲਾਇਸੰਸ ਵਾਲੀਆਂ, ਜੋ ਮਾਲਕ ਨੇ ਆਪ ਵੇਖ ਕੇ ਮਨਜ਼ੂਰ ਕੀਤੀਆਂ; ਨਹੀਂ ਤਾਂ ਲਿਖਤ ਵਾਲਾ ਕਾਰਡ) |
+| Guru pictures (only images with a clear licence that the owner has approved by eye; otherwise a text card) | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ (ਸਿਰਫ਼ ਸਾਫ਼ ਲਾਇਸੈਂਸ ਵਾਲੀਆਂ, ਜੋ ਮਾਲਕ ਨੇ ਆਪ ਵੇਖ ਕੇ ਮਨਜ਼ੂਰ ਕੀਤੀਆਂ; ਨਹੀਂ ਤਾਂ ਲਿਖਤ ਵਾਲਾ ਕਾਰਡ) |
 | Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it) | ਘੱਟ ਹਿਲਜੁਲ (ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ ਕਹੇ ਤਾਂ ਪੰਨੇ ਬਿਨਾਂ ਹਿਲਜੁਲ ਬਦਲਦੇ ਹਨ, ਸਰਕਣਾ ਅਤੇ ਧੜਕਣਾ ਬੰਦ) |
 | Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings) | ਪੜ੍ਹਦੇ ਵੇਲੇ ਪਰਦਾ ਚਾਲੂ ਰੱਖੋ (ਬਾਣੀ, ਅੰਗ ਜਾਂ ਹੁਕਮਨਾਮਾ ਖੁੱਲ੍ਹਾ ਹੋਵੇ ਤਾਂ ਪਰਦਾ ਬੰਦ ਨਹੀਂ ਹੁੰਦਾ; ਹਰ ਵਿਅਕਤੀ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬੰਦ ਕਰ ਸਕਦਾ ਹੈ) |
 | Preview build line ("Built ..., commit ..." at the foot of the app and this dashboard; preview server only) | ਅਜ਼ਮਾਇਸ਼ ਵਾਲੀ ਐਪ ਦੀ ਪੰਕਤੀ (ਐਪ ਅਤੇ ਇਸ ਡੈਸ਼ਬੋਰਡ ਦੇ ਹੇਠਾਂ "Built ..., commit ..."; ਸਿਰਫ਼ ਅਜ਼ਮਾਇਸ਼ ਵਾਲੇ ਸਰਵਰ ਉੱਤੇ) |
@@ -2511,18 +2511,18 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | More sections in the App structure editor (Dasam Bani page, Vaaran, Rehitnamas, Sakhis, Gurus and Learn: rename, hide and reorder; Amrit Keertan shabads read-only; needs Granths regroup on) | ਐਪ ਦੀ ਤਰਤੀਬ ਬਦਲਣ ਵਾਲੇ ਪੰਨੇ ਵਿੱਚ ਹੋਰ ਭਾਗ (ਦਸਮ ਬਾਣੀ ਪੰਨਾ, ਵਾਰਾਂ, ਰਹਿਤਨਾਮੇ, ਸਾਖੀਆਂ, ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖੋ: ਨਾਮ ਬਦਲੋ, ਲੁਕਾਓ ਅਤੇ ਤਰਤੀਬ ਬਦਲੋ; ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੇ ਸ਼ਬਦ ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ; ਗ੍ਰੰਥਾਂ ਦੀ ਨਵੀਂ ਵੰਡ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ) |
 | Admin parity (this dashboard: Kirtan library search, grade and sort; search on long tables; Hide / Show for tracks and rows) | ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਪੂਰੀ ਸੰਭਾਲ (ਇਹ ਡੈਸ਼ਬੋਰਡ: ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਖੋਜ, ਦਰਜਾ ਅਤੇ ਤਰਤੀਬ; ਲੰਮੀਆਂ ਸਾਰਣੀਆਂ ਉੱਤੇ ਖੋਜ; ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਕਤਾਰਾਂ ਲਈ ਲੁਕਾਓ / ਦਿਖਾਓ) |
 | Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies) | ਆਵਾਜ਼ ਦੀ ਸਫ਼ਾਈ (ਇਹ ਡੈਸ਼ਬੋਰਡ: ਪਹਿਲਾਂ ਅਤੇ ਬਾਅਦ ਵਾਲੀ ਸੁਣੋ, ਸਾਫ਼ ਕੀਤੀਆਂ ਕਾਪੀਆਂ ਮਨਜ਼ੂਰ ਜਾਂ ਨਾਮਨਜ਼ੂਰ ਕਰੋ) |
-| Ask Sangat Saathi (answers from Gurbani and app sources, with citations; needs ASK_AI_KEY) | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਪੁੱਛੋ (ਗੁਰਬਾਣੀ ਅਤੇ ਐਪ ਦੇ ਸਰੋਤਾਂ ਤੋਂ ਜਵਾਬ, ਹਵਾਲਿਆਂ ਸਮੇਤ; ASK_AI_KEY ਚਾਹੀਦੀ ਹੈ) |
-| Ask Sangat Saathi: questions per person per day | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਪੁੱਛੋ: ਇੱਕ ਵਿਅਕਤੀ ਦੇ ਇੱਕ ਦਿਨ ਦੇ ਸਵਾਲ |
+| Ask Sangat Saathi (answers from Gurbani and app sources, with citations; needs ASK_AI_KEY) | ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ (ਗੁਰਬਾਣੀ ਅਤੇ ਐਪ ਦੇ ਸਰੋਤਾਂ ਤੋਂ ਜਵਾਬ, ਹਵਾਲਿਆਂ ਸਮੇਤ; ASK_AI_KEY ਚਾਹੀਦੀ ਹੈ) |
+| Ask Sangat Saathi: questions per person per day | ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ: ਇੱਕ ਵਿਅਕਤੀ ਦੇ ਇੱਕ ਦਿਨ ਦੇ ਸਵਾਲ |
 | News (headlines from Punjabi and Sikh papers, each opening the paper's own page) | ਖ਼ਬਰਾਂ (ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਅਖ਼ਬਾਰਾਂ ਦੀਆਂ ਸੁਰਖ਼ੀਆਂ, ਹਰ ਇੱਕ ਅਖ਼ਬਾਰ ਦਾ ਆਪਣਾ ਪੰਨਾ ਖੋਲ੍ਹਦੀ ਹੈ) |
 | Sikh news only (needs News on: keeps only Sikh, Sikhi, Gurdwara and SGPC stories, in five categories, with no repeats) | ਸਿਰਫ਼ ਸਿੱਖ ਖ਼ਬਰਾਂ (ਖ਼ਬਰਾਂ ਚਾਲੂ ਚਾਹੀਦੀਆਂ ਹਨ: ਸਿਰਫ਼ ਸਿੱਖਾਂ, ਸਿੱਖੀ, ਗੁਰਦੁਆਰਿਆਂ ਅਤੇ SGPC ਦੀਆਂ ਖ਼ਬਰਾਂ, ਪੰਜ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ, ਬਿਨਾਂ ਦੁਹਰਾਅ) |
-| News alerts (a notification when new stories come: all papers or the ones a person chooses; needs News on) | ਖ਼ਬਰਾਂ ਦੀ ਸੂਚਨਾ (ਨਵੀਆਂ ਖ਼ਬਰਾਂ ਆਉਣ ਤੇ ਸੂਚਨਾ: ਸਾਰੇ ਅਖ਼ਬਾਰ ਜਾਂ ਵਿਅਕਤੀ ਦੇ ਚੁਣੇ; ਖ਼ਬਰਾਂ ਚਾਲੂ ਚਾਹੀਦੀਆਂ ਹਨ) |
-| News alerts: at most how many a day for one person | ਖ਼ਬਰਾਂ ਦੀ ਸੂਚਨਾ: ਇੱਕ ਵਿਅਕਤੀ ਨੂੰ ਦਿਨ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ ਕਿੰਨੀਆਂ |
+| News alerts (a notification when new stories come: all papers or the ones a person chooses; needs News on) | ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ (ਨਵੀਆਂ ਖ਼ਬਰਾਂ ਆਉਣ ਤੇ ਸੂਚਨਾ: ਸਾਰੇ ਅਖ਼ਬਾਰ ਜਾਂ ਵਿਅਕਤੀ ਦੇ ਚੁਣੇ; ਖ਼ਬਰਾਂ ਚਾਲੂ ਚਾਹੀਦੀਆਂ ਹਨ) |
+| News alerts: at most how many a day for one person | ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ: ਇੱਕ ਵਿਅਕਤੀ ਨੂੰ ਦਿਨ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ ਕਿੰਨੀਆਂ |
 | Hukamnama alert (a notification once a day, when today's Hukamnama has come) | ਹੁਕਮਨਾਮੇ ਦੀ ਸੂਚਨਾ (ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ, ਜਦੋਂ ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਆ ਜਾਵੇ) |
-| Ask Sangat Saathi: answers per day for everyone together (cost cap) | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਪੁੱਛੋ: ਸਾਰਿਆਂ ਲਈ ਮਿਲਾ ਕੇ ਇੱਕ ਦਿਨ ਦੇ ਜਵਾਬ (ਖ਼ਰਚੇ ਦੀ ਹੱਦ) |
+| Ask Sangat Saathi: answers per day for everyone together (cost cap) | ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ: ਸਾਰਿਆਂ ਲਈ ਮਿਲਾ ਕੇ ਇੱਕ ਦਿਨ ਦੇ ਜਵਾਬ (ਖ਼ਰਚੇ ਦੀ ਹੱਦ) |
 | review = waiting for the owner's review: shown only in the preview build, never to public users. Set on once approved. | review = ਮਾਲਕ ਦੀ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ: ਸਿਰਫ਼ ਅਜ਼ਮਾਇਸ਼ ਵਾਲੀ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ, ਆਮ ਲੋਕਾਂ ਨੂੰ ਕਦੇ ਨਹੀਂ। ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
 | Sangrand: audio of the reading (an https file we host, or a YouTube, SoundCloud, Spotify or Apple Music player address) | ਸੰਗਰਾਂਦ: ਪਾਠ ਦੀ ਆਵਾਜ਼ (ਸਾਡੇ ਸਰਵਰ ਉੱਤੇ ਰੱਖੀ https ਫ਼ਾਈਲ, ਜਾਂ YouTube, SoundCloud, Spotify ਜਾਂ Apple Music ਪਲੇਅਰ ਦਾ ਪਤਾ) |
 | Sangrand: audio title (for example the reader's name) | ਸੰਗਰਾਂਦ: ਆਵਾਜ਼ ਦਾ ਸਿਰਲੇਖ (ਜਿਵੇਂ ਪਾਠ ਕਰਨ ਵਾਲੇ ਦਾ ਨਾਮ) |
-| Sangrand: permission or licence note for the audio (who allows it and how; never shown in the app). Without it the audio is not played. | ਸੰਗਰਾਂਦ: ਆਵਾਜ਼ ਦੀ ਆਗਿਆ ਜਾਂ ਲਾਇਸੰਸ ਦਾ ਨੋਟ (ਕਿਸ ਨੇ ਅਤੇ ਕਿਵੇਂ ਆਗਿਆ ਦਿੱਤੀ; ਐਪ ਵਿੱਚ ਕਦੇ ਨਹੀਂ ਦਿਸਦਾ)। ਇਸ ਤੋਂ ਬਿਨਾਂ ਆਵਾਜ਼ ਨਹੀਂ ਚੱਲਦੀ। |
+| Sangrand: permission or licence note for the audio (who allows it and how; never shown in the app). Without it the audio is not played. | ਸੰਗਰਾਂਦ: ਆਵਾਜ਼ ਦੀ ਆਗਿਆ ਜਾਂ ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ (ਕਿਸ ਨੇ ਅਤੇ ਕਿਵੇਂ ਆਗਿਆ ਦਿੱਤੀ; ਐਪ ਵਿੱਚ ਕਦੇ ਨਹੀਂ ਦਿਸਦਾ)। ਇਸ ਤੋਂ ਬਿਨਾਂ ਆਵਾਜ਼ ਨਹੀਂ ਚੱਲਦੀ। |
 | Sakhis: Punjabi and Hindi, and the new sakhis (all ten Gurus, Bhai Mani Singh, Baba Deep Singh, Baba Banda Singh Bahadur) | ਸਾਖੀਆਂ: ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ, ਅਤੇ ਨਵੀਆਂ ਸਾਖੀਆਂ (ਦਸੇ ਗੁਰੂ ਸਾਹਿਬਾਨ, ਭਾਈ ਮਨੀ ਸਿੰਘ, ਬਾਬਾ ਦੀਪ ਸਿੰਘ, ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ) |
 | Historical Gurdwaras of India and Pakistan (list, history in our own words, search, map) | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ (ਸੂਚੀ, ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਇਤਿਹਾਸ, ਖੋਜ, ਨਕਸ਼ਾ) |
 | Sikh personalities and martyrs (our own short pages, in Sikh History) | ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ (ਸਾਡੇ ਆਪਣੇ ਛੋਟੇ ਪੰਨੇ, ਸਿੱਖ ਇਤਿਹਾਸ ਵਿੱਚ) |
@@ -2533,12 +2533,12 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Give one file name | ਇੱਕ ਫ਼ਾਈਲ ਦਾ ਨਾਮ ਦਿਓ |
 | Unknown action | ਅਣਜਾਣ ਕੰਮ |
 | That file is not in the index | ਇਹ ਫ਼ਾਈਲ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ |
-| Type the licence note ({x1} to {x2} characters) | ਲਾਇਸੰਸ ਦਾ ਨੋਟ ਲਿਖੋ ({x1} ਤੋਂ {x2} ਅੱਖਰ) |
+| Type the licence note ({x1} to {x2} characters) | ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ ਲਿਖੋ ({x1} ਤੋਂ {x2} ਅੱਖਰ) |
 | Type where the proof is kept ({x1} to {x2} characters) | ਲਿਖੋ ਕਿ ਸਬੂਤ ਕਿੱਥੇ ਰੱਖਿਆ ਹੈ ({x1} ਤੋਂ {x2} ਅੱਖਰ) |
 | Could not save the index | ਸੂਚੀ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾ ਸਕੀ |
 | Not a Sangat Saathi library credits block | ਇਹ ਸੰਗਤ ਸਾਥੀ ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ ਵਾਲੀ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ |
 | Library credits, track {x1}: {x2} | ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ, ਰਿਕਾਰਡਿੰਗ {x1}: {x2} |
-| Ask Sangat Saathi is not available | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਪੁੱਛੋ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲਦਾ |
+| Ask Sangat Saathi is not available | ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲਦਾ |
 | Thank you, we have your notes for today. | ਧੰਨਵਾਦ, ਅੱਜ ਦੀ ਤੁਹਾਡੀ ਰਾਇ ਸਾਨੂੰ ਮਿਲ ਗਈ ਹੈ। |
 | Thank you. This answer has been sent for a person to check. | ਧੰਨਵਾਦ। ਇਹ ਜਵਾਬ ਜਾਂਚ ਲਈ ਕਿਸੇ ਵਿਅਕਤੀ ਨੂੰ ਭੇਜ ਦਿੱਤਾ ਗਿਆ ਹੈ। |
 | {x1} could not be opened when the server started, so nothing was saved over it. Close what holds the file and start the server again. | ਸਰਵਰ ਚੱਲਣ ਵੇਲੇ {x1} ਨਹੀਂ ਖੁੱਲ੍ਹੀ, ਇਸ ਲਈ ਉਸ ਉੱਤੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ। ਜਿਸ ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਫ਼ਾਈਲ ਖੁੱਲ੍ਹੀ ਹੈ ਉਹ ਬੰਦ ਕਰੋ ਅਤੇ ਸਰਵਰ ਮੁੜ ਚਲਾਓ। |
@@ -2569,10 +2569,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Gurmukhi sound is turned off | ਗੁਰਮੁਖੀ ਧੁਨੀ ਬੰਦ ਹੈ |
 | Too long: at most {x1} notes | ਬਹੁਤ ਲੰਮਾ: ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਸੁਰ |
 | Something went wrong on the server. Please try again. | ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| This photo is not there. | ਇਹ ਫ਼ੋਟੋ ਇੱਥੇ ਨਹੀਂ ਹੈ। |
-| Photos can be JPEG, PNG or WebP pictures. | ਫ਼ੋਟੋ JPEG, PNG ਜਾਂ WebP ਹੋ ਸਕਦੀ ਹੈ। |
-| You have added a lot of photos in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਫ਼ੋਟੋਆਂ ਜੋੜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| Kirat cannot take more photos just now. Please try again later. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਹੋਰ ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਲੈ ਸਕਦੀ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| This photo is not there. | ਇਹ ਤਸਵੀਰ ਇੱਥੇ ਨਹੀਂ ਹੈ। |
+| Photos can be JPEG, PNG or WebP pictures. | ਤਸਵੀਰ JPEG, PNG ਜਾਂ WebP ਹੋ ਸਕਦੀ ਹੈ। |
+| You have added a lot of photos in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਤਸਵੀਰਾਂ ਜੋੜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Kirat cannot take more photos just now. Please try again later. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਹੋਰ ਤਸਵੀਰਾਂ ਨਹੀਂ ਲੈ ਸਕਦੀ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | Please try again a little later. | ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | Kirat is turned off | ਕਿਰਤ ਬੰਦ ਹੈ |
 | This post is not there. It may have ended. | ਇਹ ਪੋਸਟ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਸ਼ਾਇਦ ਇਸ ਦਾ ਸਮਾਂ ਮੁੱਕ ਗਿਆ। |
@@ -2627,17 +2627,17 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | A headline is needed | ਸੁਰਖ਼ੀ ਚਾਹੀਦੀ ਹੈ |
 | Write the news in a few lines | ਖ਼ਬਰ ਕੁਝ ਪੰਕਤੀਆਂ ਵਿੱਚ ਲਿਖੋ |
 | The link must start with https:// | ਲਿੰਕ https:// ਨਾਲ ਸ਼ੁਰੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
-| Write who took the photo, or whose permission you have, before adding it | ਜੋੜਨ ਤੋਂ ਪਹਿਲਾਂ ਲਿਖੋ ਕਿ ਫ਼ੋਟੋ ਕਿਸ ਨੇ ਖਿੱਚੀ, ਜਾਂ ਤੁਹਾਡੇ ਕੋਲ ਕਿਸ ਦੀ ਆਗਿਆ ਹੈ |
+| Write who took the photo, or whose permission you have, before adding it | ਜੋੜਨ ਤੋਂ ਪਹਿਲਾਂ ਲਿਖੋ ਕਿ ਤਸਵੀਰ ਕਿਸ ਨੇ ਖਿੱਚੀ, ਜਾਂ ਤੁਹਾਡੇ ਕੋਲ ਕਿਸ ਦੀ ਆਗਿਆ ਹੈ |
 | No such headline | ਅਜਿਹੀ ਕੋਈ ਸੁਰਖ਼ੀ ਨਹੀਂ |
 | At most {x1} of your own items; delete an old one first | ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਖ਼ਬਰਾਂ; ਪਹਿਲਾਂ ਕੋਈ ਪੁਰਾਣੀ ਮਿਟਾਓ |
 | No such item | ਅਜਿਹੀ ਕੋਈ ਚੀਜ਼ ਨਹੀਂ |
-| At most {x1} photos; delete one first | ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਫ਼ੋਟੋਆਂ; ਪਹਿਲਾਂ ਇੱਕ ਮਿਟਾਓ |
-| Choose a JPEG, PNG or WebP photo | JPEG, PNG ਜਾਂ WebP ਫ਼ੋਟੋ ਚੁਣੋ |
-| The file is not the photo type it says it is | ਫ਼ਾਈਲ ਉਸ ਕਿਸਮ ਦੀ ਫ਼ੋਟੋ ਨਹੀਂ ਜੋ ਉਹ ਦੱਸਦੀ ਹੈ |
-| No such photo | ਅਜਿਹੀ ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ |
+| At most {x1} photos; delete one first | ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਤਸਵੀਰਾਂ; ਪਹਿਲਾਂ ਇੱਕ ਮਿਟਾਓ |
+| Choose a JPEG, PNG or WebP photo | JPEG, PNG ਜਾਂ WebP ਤਸਵੀਰ ਚੁਣੋ |
+| The file is not the photo type it says it is | ਫ਼ਾਈਲ ਉਸ ਕਿਸਮ ਦੀ ਤਸਵੀਰ ਨਹੀਂ ਜੋ ਉਹ ਦੱਸਦੀ ਹੈ |
+| No such photo | ਅਜਿਹੀ ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ |
 | News is turned off | ਖ਼ਬਰਾਂ ਬੰਦ ਹਨ |
 | Too many changes today. Please try again tomorrow. | ਅੱਜ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਗਈਆਂ। ਕੱਲ੍ਹ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| News alerts are not available | ਖ਼ਬਰਾਂ ਦੀ ਸੂਚਨਾ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲਦੀ |
+| News alerts are not available | ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲਦੀ |
 | Not an Expo push token | ਇਹ Expo push token ਨਹੀਂ ਹੈ |
 | Not a push subscription from a known browser push service | ਇਹ ਕਿਸੇ ਜਾਣੀ-ਪਛਾਣੀ ਬ੍ਰਾਊਜ਼ਰ ਸੂਚਨਾ ਸੇਵਾ ਦਾ ਪਤਾ ਨਹੀਂ ਹੈ |
 | Unknown source or value: {x1} | ਅਣਜਾਣ ਸਰੋਤ ਜਾਂ ਮੁੱਲ: {x1} |
@@ -2649,7 +2649,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | The site must be a public https:// address | ਸਾਈਟ ਦਾ ਜਨਤਕ https:// ਪਤਾ ਚਾਹੀਦਾ ਹੈ |
 | The feed must be a public https:// address | ਫ਼ੀਡ ਦਾ ਜਨਤਕ https:// ਪਤਾ ਚਾਹੀਦਾ ਹੈ |
 | The feed must be on the site's own address | ਫ਼ੀਡ ਸਾਈਟ ਦੇ ਆਪਣੇ ਪਤੇ ਉੱਤੇ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ |
-| Write the licence or terms note for this source (at least 10 characters) | ਇਸ ਸਰੋਤ ਲਈ ਲਾਇਸੰਸ ਜਾਂ ਸ਼ਰਤਾਂ ਦਾ ਨੋਟ ਲਿਖੋ (ਘੱਟੋ-ਘੱਟ 10 ਅੱਖਰ) |
+| Write the licence or terms note for this source (at least 10 characters) | ਇਸ ਸਰੋਤ ਲਈ ਲਾਇਸੈਂਸ ਜਾਂ ਸ਼ਰਤਾਂ ਦਾ ਨੋਟ ਲਿਖੋ (ਘੱਟੋ-ਘੱਟ 10 ਅੱਖਰ) |
 | Confirm that you checked the site's robots.txt and terms allow reading this feed | ਪੱਕਾ ਕਰੋ ਕਿ ਤੁਸੀਂ ਵੇਖ ਲਿਆ ਹੈ ਕਿ ਸਾਈਟ ਦੀ robots.txt ਅਤੇ ਸ਼ਰਤਾਂ ਇਹ ਫ਼ੀਡ ਪੜ੍ਹਨ ਦੀ ਆਗਿਆ ਦਿੰਦੀਆਂ ਹਨ |
 | That source is already in the list | ਇਹ ਸਰੋਤ ਪਹਿਲਾਂ ਹੀ ਸੂਚੀ ਵਿੱਚ ਹੈ |
 | Only a source you added can be removed. Switch a built-in source off instead. | ਸਿਰਫ਼ ਤੁਹਾਡਾ ਜੋੜਿਆ ਸਰੋਤ ਹਟਾਇਆ ਜਾ ਸਕਦਾ ਹੈ। ਐਪ ਨਾਲ ਆਏ ਸਰੋਤ ਨੂੰ ਬੰਦ ਕਰੋ। |
@@ -2663,7 +2663,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Many pages are being read just now. Try again in a few minutes. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਪੰਨੇ ਪੜ੍ਹੇ ਜਾ ਰਹੇ ਹਨ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
 | The site no longer has this page | ਸਾਈਟ ਉੱਤੇ ਹੁਣ ਇਹ ਪੰਨਾ ਨਹੀਂ ਹੈ |
 | The page could not be read just now | ਪੰਨਾ ਇਸ ਵੇਲੇ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ |
-| {x1} must be a number from {x2} to {x3}. | {x1} {x2} ਤੋਂ {x3} ਤੱਕ ਦਾ ਅੰਕ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। |
+| {x1} must be a number from {x2} to {x3}. | {x1}: {x2} ਤੋਂ {x3} ਤੱਕ ਦਾ ਨੰਬਰ ਲਿਖੋ। |
 | Weights must be a list of bani id and weight. | ਵਜ਼ਨ ਬਾਣੀ ਦੇ id ਅਤੇ ਵਜ਼ਨ ਦੀ ਸੂਚੀ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ। |
 | Too many weights. | ਬਹੁਤ ਜ਼ਿਆਦਾ ਵਜ਼ਨ। |
 | Bani id "{n1}" is not a number. | ਬਾਣੀ ਦਾ id "{n1}" ਅੰਕ ਨਹੀਂ ਹੈ। |
@@ -2759,10 +2759,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | This recording has not been measured | ਇਹ ਰਿਕਾਰਡਿੰਗ ਮਾਪੀ ਨਹੀਂ ਗਈ |
 | No loudness numbers yet | ਅਜੇ ਆਵਾਜ਼ ਦੀ ਉਚਾਈ ਦੇ ਅੰਕ ਨਹੀਂ |
 | Saved pages are turned off | ਸੰਭਾਲੇ ਪੰਨੇ ਬੰਦ ਹਨ |
-| Reminders are turned off | ਯਾਦਾਂ ਬੰਦ ਹਨ |
+| Reminders are turned off | ਯਾਦ-ਦਹਾਨੀਆਂ ਬੰਦ ਹਨ |
 | Too many changes just now. Please try again in a while. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਰਹੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | The Kirtan library is turned off | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਬੰਦ ਹੈ |
-| Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address). | ਪਹਿਲਾਂ ਸਰਵਰ ਉੱਤੇ ADMIN_PASSWORD ਰੱਖੋ। ਮੁੱਢਲੇ ਪਾਸਵਰਡ ਨਾਲ ਸਾਈਨ ਇਨ ਸਿਰਫ਼ ਉਸੇ ਸਰਵਰ ਉੱਤੇ, http://localhost ਤੇ ਹੁੰਦਾ ਹੈ (tunnel ਜਾਂ ਹੋਰ ਪਤੇ ਤੋਂ ਨਹੀਂ)। |
+| Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address). | ਪਹਿਲਾਂ ਸਰਵਰ ਉੱਤੇ ADMIN_PASSWORD ਰੱਖੋ। ਸ਼ੁਰੂ ਵਾਲੇ ਪਾਸਵਰਡ ਨਾਲ ਸਾਈਨ ਇਨ ਸਿਰਫ਼ ਉਸੇ ਸਰਵਰ ਉੱਤੇ, http://localhost ਤੇ ਹੁੰਦਾ ਹੈ (tunnel ਜਾਂ ਹੋਰ ਪਤੇ ਤੋਂ ਨਹੀਂ)। |
 | Too many attempts. Try later. | ਬਹੁਤ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਹੋਈ। ਬਾਅਦ ਵਿੱਚ ਕਰੋ। |
 | Wrong name or password | ਨਾਮ ਜਾਂ ਪਾਸਵਰਡ ਗ਼ਲਤ ਹੈ |
 | Wrong password | ਪਾਸਵਰਡ ਗ਼ਲਤ ਹੈ |
@@ -2847,8 +2847,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Keep the name under 80 characters. | ਨਾਮ 80 ਅੱਖਰਾਂ ਤੋਂ ਘੱਟ ਰੱਖੋ। |
 | At most {x1} recorder codes. Take one back first. | ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਰਿਕਾਰਡਿੰਗ ਕੋਡ। ਪਹਿਲਾਂ ਇੱਕ ਵਾਪਸ ਲਓ। |
 | Say who is speaking (a name, or "owner"). | ਦੱਸੋ ਕਿ ਕੌਣ ਬੋਲ ਰਿਹਾ ਹੈ (ਨਾਮ, ਜਾਂ "owner")। |
-| Write the licence note: who recorded it and that you may use it (for example "recorded by me, my own voice"). | ਲਾਇਸੰਸ ਦਾ ਨੋਟ ਲਿਖੋ: ਕਿਸ ਨੇ ਰਿਕਾਰਡ ਕੀਤਾ ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਵਰਤ ਸਕਦੇ ਹੋ (ਜਿਵੇਂ "recorded by me, my own voice")। |
-| Keep the licence note under {x1} characters. | ਲਾਇਸੰਸ ਦਾ ਨੋਟ {x1} ਅੱਖਰਾਂ ਤੋਂ ਘੱਟ ਰੱਖੋ। |
+| Write the licence note: who recorded it and that you may use it (for example "recorded by me, my own voice"). | ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ ਲਿਖੋ: ਕਿਸ ਨੇ ਰਿਕਾਰਡ ਕੀਤਾ ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਵਰਤ ਸਕਦੇ ਹੋ (ਜਿਵੇਂ "recorded by me, my own voice")। |
+| Keep the licence note under {x1} characters. | ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ {x1} ਅੱਖਰਾਂ ਤੋਂ ਘੱਟ ਰੱਖੋ। |
 | Upload a recording first. | ਪਹਿਲਾਂ ਰਿਕਾਰਡਿੰਗ ਪਾਓ। |
 | Say approve or not. | ਦੱਸੋ ਕਿ ਮਨਜ਼ੂਰ ਹੈ ਜਾਂ ਨਹੀਂ। |
 | A new recording of this one has just arrived. Listen to it, then approve it. | ਇਸ ਦੀ ਨਵੀਂ ਰਿਕਾਰਡਿੰਗ ਹੁਣੇ ਆਈ ਹੈ। ਪਹਿਲਾਂ ਸੁਣੋ, ਫਿਰ ਮਨਜ਼ੂਰ ਕਰੋ। |
@@ -2871,10 +2871,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | {x1} can be at most {n2} characters. | {x1} ਵੱਧ ਤੋਂ ਵੱਧ {n2} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। |
 | {x1} is required. | {x1} ਭਰਨਾ ਜ਼ਰੂਰੀ ਹੈ। |
 | {x1} needs at least {n2} characters. | {x1} ਘੱਟੋ-ਘੱਟ {n2} ਅੱਖਰਾਂ ਦਾ ਚਾਹੀਦਾ ਹੈ। |
-| The photos must be a list. | ਫ਼ੋਟੋਆਂ ਦੀ ਸੂਚੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ। |
-| A post can have at most {x1} photos. | ਇੱਕ ਪੋਸਟ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਫ਼ੋਟੋਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ। |
-| One of the photos is not valid. Add it again. | ਇੱਕ ਫ਼ੋਟੋ ਠੀਕ ਨਹੀਂ ਹੈ। ਉਸ ਨੂੰ ਮੁੜ ਜੋੜੋ। |
-| A photo can be at most {n1} MB. Choose a smaller one. | ਫ਼ੋਟੋ ਵੱਧ ਤੋਂ ਵੱਧ {n1} MB ਦੀ ਹੋ ਸਕਦੀ ਹੈ। ਛੋਟੀ ਚੁਣੋ। |
+| The photos must be a list. | ਤਸਵੀਰਾਂ ਦੀ ਸੂਚੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ। |
+| A post can have at most {x1} photos. | ਇੱਕ ਪੋਸਟ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਤਸਵੀਰਾਂ ਹੋ ਸਕਦੀਆਂ ਹਨ। |
+| One of the photos is not valid. Add it again. | ਇੱਕ ਤਸਵੀਰ ਠੀਕ ਨਹੀਂ ਹੈ। ਉਸ ਨੂੰ ਮੁੜ ਜੋੜੋ। |
+| A photo can be at most {n1} MB. Choose a smaller one. | ਤਸਵੀਰ ਵੱਧ ਤੋਂ ਵੱਧ {n1} MB ਦੀ ਹੋ ਸਕਦੀ ਹੈ। ਛੋਟੀ ਚੁਣੋ। |
 | The file is not the kind of picture it says it is. | ਫ਼ਾਈਲ ਉਸ ਕਿਸਮ ਦੀ ਤਸਵੀਰ ਨਹੀਂ ਜੋ ਉਹ ਦੱਸਦੀ ਹੈ। |
 | Choose what you want to post. | ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਕੀ ਪਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ। |
 | Choose whether to post without your name. | ਚੁਣੋ ਕਿ ਨਾਮ ਤੋਂ ਬਿਨਾਂ ਪਾਉਣਾ ਹੈ ਜਾਂ ਨਹੀਂ। |
@@ -2891,7 +2891,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Give at least one way to reach you: a phone number, a WhatsApp number or an email address. | ਤੁਹਾਡੇ ਤੱਕ ਪਹੁੰਚਣ ਦਾ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਰਾਹ ਦਿਓ: ਫ਼ੋਨ ਨੰਬਰ, WhatsApp ਨੰਬਰ ਜਾਂ ਈਮੇਲ ਪਤਾ। |
 | Please tick the box to agree that anyone using Kirat can see your contact details. | ਡੱਬੇ ਉੱਤੇ ਨਿਸ਼ਾਨ ਲਾਓ ਜੀ ਕਿ ਤੁਸੀਂ ਸਹਿਮਤ ਹੋ ਕਿ ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਕੋਈ ਵੀ ਤੁਹਾਡਾ ਸੰਪਰਕ ਵੇਖ ਸਕਦਾ ਹੈ। |
 | Paste a YouTube or Vimeo link, for example https://www.youtube.com/watch?v=... | YouTube ਜਾਂ Vimeo ਦਾ ਲਿੰਕ ਪੇਸਟ ਕਰੋ, ਜਿਵੇਂ https://www.youtube.com/watch?v=... |
-| One of the photos is not there any more. Add it again. | ਇੱਕ ਫ਼ੋਟੋ ਹੁਣ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਉਸ ਨੂੰ ਮੁੜ ਜੋੜੋ। |
+| One of the photos is not there any more. Add it again. | ਇੱਕ ਤਸਵੀਰ ਹੁਣ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਉਸ ਨੂੰ ਮੁੜ ਜੋੜੋ। |
 | Choose why you are reporting this post. | ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਇਸ ਪੋਸਟ ਦੀ ਸ਼ਿਕਾਇਤ ਕਿਉਂ ਕਰ ਰਹੇ ਹੋ। |
 | The note can be at most {x1} characters. | ਨੋਟ ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਅੱਖਰਾਂ ਦਾ ਹੋ ਸਕਦਾ ਹੈ। |
 | This satsang date has already passed, so it cannot be made public. Edit the date first. | ਇਸ ਸਤਸੰਗ ਦੀ ਤਾਰੀਖ਼ ਲੰਘ ਚੁੱਕੀ ਹੈ, ਇਸ ਲਈ ਇਹ ਸਭ ਨੂੰ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ। ਪਹਿਲਾਂ ਤਾਰੀਖ਼ ਬਦਲੋ। |
@@ -2910,9 +2910,9 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | {x1}: sung must be true or false | {x1}: sung ਵਿੱਚ true ਜਾਂ false ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
 | {x1}: starts before the word sung before it | {x1}: ਪਿਛਲੇ ਗਾਏ ਸ਼ਬਦ ਤੋਂ ਪਹਿਲਾਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ |
 | Value must be true, false or null | ਮੁੱਲ true, false ਜਾਂ null ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
-| Licence note must be text up to 300 characters | ਲਾਇਸੰਸ ਦਾ ਨੋਟ ਵੱਧ ਤੋਂ ਵੱਧ 300 ਅੱਖਰਾਂ ਦੀ ਲਿਖਤ ਹੋਵੇ |
+| Licence note must be text up to 300 characters | ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ ਵੱਧ ਤੋਂ ਵੱਧ 300 ਅੱਖਰਾਂ ਦੀ ਲਿਖਤ ਹੋਵੇ |
 | Name must be a track id | ਨਾਮ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਦਾ id ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
-| Kind must be heading, artist, licence, words or track | ਕਿਸਮ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਹੋਵੇ: ਸਿਰਲੇਖ, ਕਲਾਕਾਰ, ਲਾਇਸੰਸ, ਸ਼ਬਦ ਜਾਂ ਰਿਕਾਰਡਿੰਗ |
+| Kind must be heading, artist, licence, words or track | ਕਿਸਮ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਹੋਵੇ: ਸਿਰਲੇਖ, ਕਲਾਕਾਰ, ਲਾਇਸੈਂਸ, ਸ਼ਬਦ ਜਾਂ ਰਿਕਾਰਡਿੰਗ |
 | First letter must be one Gurmukhi letter, e.g. ਹ | ਪਹਿਲਾ ਅੱਖਰ ਇੱਕ ਗੁਰਮੁਖੀ ਅੱਖਰ ਹੋਵੇ, ਜਿਵੇਂ ਹ |
 | The Gurmukhi spelling starts with {x1}, not {x2} | ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ {x1} ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ, {x2} ਨਾਲ ਨਹੀਂ |
 | The Gurmukhi spelling must be written in Gurmukhi (no English letters) | ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ ਗੁਰਮੁਖੀ ਵਿੱਚ ਲਿਖਿਆ ਹੋਵੇ (ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਨਹੀਂ) |
@@ -2925,7 +2925,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | If its sending time is still to come, the alert goes to phones then, as it would have. If not, it waits as Held until you press Approve or Send now. | ਜੇ ਭੇਜਣ ਦਾ ਸਮਾਂ ਅਜੇ ਆਉਣਾ ਹੈ, ਤਾਂ ਸੂਚਨਾ ਉਸੇ ਵੇਲੇ ਫ਼ੋਨਾਂ ਨੂੰ ਜਾਵੇਗੀ, ਜਿਵੇਂ ਜਾਣੀ ਸੀ। ਨਹੀਂ ਤਾਂ ਰੋਕੀ ਹੋਈ ਰਹੇਗੀ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਮਨਜ਼ੂਰ ਕਰੋ ਜਾਂ ਹੁਣੇ ਭੇਜੋ ਨਹੀਂ ਦਬਾਉਂਦੇ। |
 | Alerts go on again, and one that waits may be sent at once. | ਸੂਚਨਾਵਾਂ ਮੁੜ ਚਾਲੂ ਹੋ ਜਾਂਦੀਆਂ ਹਨ, ਅਤੇ ਜੋ ਉਡੀਕ ਵਿੱਚ ਹੈ ਉਹ ਤੁਰੰਤ ਜਾ ਸਕਦੀ ਹੈ। |
 | There are {x1} of your own items already, so nothing was undone. Delete an old one first. | ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ {x1} ਖ਼ਬਰਾਂ ਪਹਿਲਾਂ ਹੀ ਹਨ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। ਪਹਿਲਾਂ ਕੋਈ ਪੁਰਾਣੀ ਮਿਟਾਓ। |
-| There are {x1} photos already, so nothing was undone. Delete one first. | {x1} ਫ਼ੋਟੋਆਂ ਪਹਿਲਾਂ ਹੀ ਹਨ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। ਪਹਿਲਾਂ ਇੱਕ ਮਿਟਾਓ। |
+| There are {x1} photos already, so nothing was undone. Delete one first. | {x1} ਤਸਵੀਰਾਂ ਪਹਿਲਾਂ ਹੀ ਹਨ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। ਪਹਿਲਾਂ ਇੱਕ ਮਿਟਾਓ। |
 | That source is in the list again already, or the list is full, so nothing was undone. | ਇਹ ਸਰੋਤ ਮੁੜ ਸੂਚੀ ਵਿੱਚ ਆ ਚੁੱਕਾ ਹੈ, ਜਾਂ ਸੂਚੀ ਭਰੀ ਹੋਈ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
 | Shabad id must be a BaniDB shabad number, e.g. 1233 | ਸ਼ਬਦ ਦਾ id BaniDB ਦਾ ਸ਼ਬਦ ਨੰਬਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਵੇਂ 1233 |
 | tracks must be a list of track ids | ਰਿਕਾਰਡਿੰਗਾਂ ਉਨ੍ਹਾਂ ਦੇ id ਦੀ ਸੂਚੀ ਹੋਣੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ |
@@ -2952,7 +2952,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | No such merge | ਅਜਿਹਾ ਕੋਈ ਮੇਲ ਨਹੀਂ |
 | Nothing to leave | ਵੱਖ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ |
 | Not a browser push subscription | ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੂਚਨਾ ਦਾ ਪਤਾ ਨਹੀਂ ਹੈ |
-| Reminders are full just now. Please try again later. | ਯਾਦਾਂ ਦੀ ਥਾਂ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Reminders are full just now. Please try again later. | ਯਾਦ-ਦਹਾਨੀਆਂ ਦੀ ਥਾਂ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | must be an https audio file or stream, or a YouTube, SoundCloud, Spotify or Apple Music player ({x1}) | https ਵਾਲੀ ਆਵਾਜ਼ ਦੀ ਫ਼ਾਈਲ ਜਾਂ ਪ੍ਰਸਾਰਣ, ਜਾਂ YouTube, SoundCloud, Spotify ਜਾਂ Apple Music ਪਲੇਅਰ ਚਾਹੀਦਾ ਹੈ ({x1}) |
 | cannot play inside the app | ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ |
 | Only facts that can be checked in a reliable source. Name the work (and page or article) for each fact; no invented dates, quotes or Gurbani. | ਸਿਰਫ਼ ਉਹ ਤੱਥ ਜੋ ਕਿਸੇ ਭਰੋਸੇਯੋਗ ਸਰੋਤ ਵਿੱਚ ਜਾਂਚੇ ਜਾ ਸਕਣ। ਹਰ ਤੱਥ ਲਈ ਪੁਸਤਕ (ਅਤੇ ਪੰਨਾ ਜਾਂ ਲੇਖ) ਦਾ ਨਾਮ ਲਿਖੋ; ਆਪ ਬਣਾਈਆਂ ਤਾਰੀਖ਼ਾਂ, ਹਵਾਲੇ ਜਾਂ ਗੁਰਬਾਣੀ ਨਹੀਂ। |
@@ -2995,7 +2995,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | answered {x1} | ਜਵਾਬ {x1} |
 | no answer in time | ਸਮੇਂ ਸਿਰ ਜਵਾਬ ਨਹੀਂ ਆਇਆ |
 | could not be reached | ਉਸ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋਈ |
-| That picture is too small to be a photo. | ਇਹ ਤਸਵੀਰ ਫ਼ੋਟੋ ਲਈ ਬਹੁਤ ਛੋਟੀ ਹੈ। |
+| That picture is too small to be a photo. | ਇਹ ਤਸਵੀਰ ਤਸਵੀਰ ਲਈ ਬਹੁਤ ਛੋਟੀ ਹੈ। |
 | That picture is too large. Choose a smaller one. | ਇਹ ਤਸਵੀਰ ਬਹੁਤ ਵੱਡੀ ਹੈ। ਛੋਟੀ ਚੁਣੋ। |
 | That date has already passed. | ਇਹ ਤਾਰੀਖ਼ ਲੰਘ ਚੁੱਕੀ ਹੈ। |
 | The date can be at most {x1} days ahead. | ਤਾਰੀਖ਼ ਅੱਜ ਤੋਂ ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਦਿਨ ਅੱਗੇ ਦੀ ਹੋ ਸਕਦੀ ਹੈ। |
@@ -3040,7 +3040,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | fetched again | ਮੁੜ ਲਿਆਂਦਾ |
 | fetched | ਲਿਆਂਦਾ |
 | the points formula saved | ਅੰਕਾਂ ਦਾ ਫ਼ਾਰਮੂਲਾ ਸੰਭਾਲਿਆ |
-| a new season started | ਨਵਾਂ ਦੌਰ ਸ਼ੁਰੂ ਕੀਤਾ |
+| a new season started | ਨਵੀਂ ਰੁੱਤ ਸ਼ੁਰੂ ਕੀਤੀ |
 | taken off the leaderboard | ਅੰਕ-ਸੂਚੀ ਤੋਂ ਹਟਾਇਆ |
 | notes made | ਸੁਰ ਬਣਾਏ |
 | many artists changed | ਕਈ ਕਲਾਕਾਰ ਬਦਲੇ |
@@ -3053,7 +3053,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | News alert "{x1}": {x2} | ਖ਼ਬਰ ਦੀ ਸੂਚਨਾ "{x1}": {x2} |
 | Your own news: "{x1}" {x2} | ਤੁਹਾਡੀ ਆਪਣੀ ਖ਼ਬਰ: "{x1}" {x2} |
 | Photo Gallery: "{x1}" {x2} | ਤਸਵੀਰਾਂ: "{x1}" {x2} |
-| Photo Gallery: a photo {x1} | ਤਸਵੀਰਾਂ: ਇੱਕ ਫ਼ੋਟੋ {x1} |
+| Photo Gallery: a photo {x1} | ਤਸਵੀਰਾਂ: ਇੱਕ ਤਸਵੀਰ {x1} |
 | caption or credit changed | ਵੇਰਵਾ ਜਾਂ ਸਰੋਤ ਦਾ ਨਾਮ ਬਦਲਿਆ |
 | sent to phones and browsers | ਫ਼ੋਨਾਂ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰਾਂ ਨੂੰ ਭੇਜੀ |
 | News: "{x1}" {x2} | ਖ਼ਬਰਾਂ: "{x1}" {x2} |
@@ -3072,7 +3072,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Welcome texts, {x1}: {x2} | ਸੁਆਗਤ ਦੇ ਸ਼ਬਦ, {x1}: {x2} |
 | Seva points formula: {x1} | ਸੇਵਾ ਅੰਕਾਂ ਦਾ ਫ਼ਾਰਮੂਲਾ: {x1} |
 | Seva points: a person taken off the leaderboard | ਸੇਵਾ ਅੰਕ: ਇੱਕ ਵਿਅਕਤੀ ਅੰਕ-ਸੂਚੀ ਤੋਂ ਹਟਾਇਆ |
-| Seva points: season {n1} started | ਸੇਵਾ ਅੰਕ: ਦੌਰ {n1} ਸ਼ੁਰੂ ਹੋਇਆ |
+| Seva points: season {n1} started | ਸੇਵਾ ਅੰਕ: ਰੁੱਤ {n1} ਸ਼ੁਰੂ ਹੋਈ |
 | App words: "{x1}" {x2} | ਐਪ ਦੇ ਸ਼ਬਦ: "{x1}" {x2} |
 | changed to "{x1}" | ਬਦਲ ਕੇ "{x1}" ਕੀਤਾ |
 | back to the original | ਮੂਲ ਤੇ ਵਾਪਸ |
@@ -3132,7 +3132,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Album | ਐਲਬਮ |
 | Audio URL (https, streamed, never copied) | ਆਵਾਜ਼ ਦਾ ਪਤਾ (https, ਸਰੋਤ ਤੋਂ ਚੱਲਦੀ, ਕਾਪੀ ਕਦੇ ਨਹੀਂ) |
 | Opens | ਕਿਵੇਂ ਖੁੱਲ੍ਹਦਾ ਹੈ |
-| License: where the permission came from (only licensed audio may be added) | ਲਾਇਸੰਸ: ਆਗਿਆ ਕਿੱਥੋਂ ਮਿਲੀ (ਸਿਰਫ਼ ਆਗਿਆ ਵਾਲੀ ਆਵਾਜ਼ ਜੋੜੀ ਜਾ ਸਕਦੀ ਹੈ) |
+| License: where the permission came from (only licensed audio may be added) | ਲਾਇਸੈਂਸ: ਆਗਿਆ ਕਿੱਥੋਂ ਮਿਲੀ (ਸਿਰਫ਼ ਆਗਿਆ ਵਾਲੀ ਆਵਾਜ਼ ਜੋੜੀ ਜਾ ਸਕਦੀ ਹੈ) |
 | Link check: last result | ਲਿੰਕ ਦੀ ਜਾਂਚ: ਪਿਛਲਾ ਨਤੀਜਾ |
 | Link check: date (YYYY-MM-DD) | ਲਿੰਕ ਦੀ ਜਾਂਚ: ਤਾਰੀਖ਼ (YYYY-MM-DD) |
 | Official stream address (https plays in the app when Radio is on) | ਅਧਿਕਾਰਤ ਪ੍ਰਸਾਰਣ ਦਾ ਪਤਾ (ਰੇਡੀਓ ਚਾਲੂ ਹੋਵੇ ਤਾਂ https ਵਾਲਾ ਐਪ ਵਿੱਚ ਚੱਲਦਾ ਹੈ) |
@@ -3159,7 +3159,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Date or event | ਤਾਰੀਖ਼ ਜਾਂ ਸਮਾਗਮ |
 | Only what the source says, e.g. 22 Oct 2020, Chaliya 2020 Day 3. | ਸਿਰਫ਼ ਉਹ ਜੋ ਸਰੋਤ ਕਹਿੰਦਾ ਹੈ, ਜਿਵੇਂ "22 Oct 2020", "Chaliya 2020 Day 3"। |
 | As the source gives it, e.g. 43:09 or 1:08:07. Blank when it gives none. | ਜਿਵੇਂ ਸਰੋਤ ਦਿੰਦਾ ਹੈ, ਜਿਵੇਂ 43:09 ਜਾਂ 1:08:07। ਨਾ ਦੇਵੇ ਤਾਂ ਖ਼ਾਲੀ। |
-| License: where the permission came from | ਲਾਇਸੰਸ: ਆਗਿਆ ਕਿੱਥੋਂ ਮਿਲੀ |
+| License: where the permission came from | ਲਾਇਸੈਂਸ: ਆਗਿਆ ਕਿੱਥੋਂ ਮਿਲੀ |
 | Official stream address (https, plays in the app) | ਅਧਿਕਾਰਤ ਪ੍ਰਸਾਰਣ ਦਾ ਪਤਾ (https, ਐਪ ਵਿੱਚ ਚੱਲਦਾ ਹੈ) |
 | Title (as the official page names it) | ਸਿਰਲੇਖ (ਜਿਵੇਂ ਅਧਿਕਾਰਤ ਪੰਨਾ ਲਿਖਦਾ ਹੈ) |
 | Nitnem: 2 Japji, 4 Jaap, 6 Tav-Prasad Savaiye, 9 Chaupai, 10 Anand, 21 Rehras, 23 Kirtan Sohila. Also 31 Sukhmani Sahib, 36 Dukh Bhanjani, 13 Chandi di Vaar. Every id: GET https://api.banidb.com/v2/banis. | ਨਿਤਨੇਮ: 2 ਜਪੁਜੀ, 4 ਜਾਪੁ, 6 ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ, 9 ਚੌਪਈ, 10 ਅਨੰਦੁ, 21 ਰਹਿਰਾਸ, 23 ਕੀਰਤਨ ਸੋਹਿਲਾ। ਅਤੇ 31 ਸੁਖਮਨੀ ਸਾਹਿਬ, 36 ਦੁਖ ਭੰਜਨੀ, 13 ਚੰਡੀ ਦੀ ਵਾਰ। ਹਰ id: GET https://api.banidb.com/v2/banis. |
@@ -3178,7 +3178,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Needed to finish the lesson? | ਪਾਠ ਪੂਰਾ ਕਰਨ ਲਈ ਜ਼ਰੂਰੀ ਹੈ? |
 | Lesson pieces must all be played through to finish the lesson. Extra practice is optional. Within a lesson, pieces show in the order of this list. | ਪਾਠ ਪੂਰਾ ਕਰਨ ਲਈ ਪਾਠ ਦੀਆਂ ਸਾਰੀਆਂ ਧੁਨਾਂ ਵਜਾਉਣੀਆਂ ਜ਼ਰੂਰੀ ਹਨ। ਵਾਧੂ ਅਭਿਆਸ ਮਰਜ਼ੀ ਉੱਤੇ ਹੈ। ਪਾਠ ਦੇ ਅੰਦਰ ਇਹ ਇਸੇ ਸੂਚੀ ਦੀ ਤਰਤੀਬ ਵਿੱਚ ਦਿਸਦੀਆਂ ਹਨ। |
 | Tempo (beats per minute, 30 to 200) | ਰਫ਼ਤਾਰ (ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਮਾਤਰਾਂ, 30 ਤੋਂ 200) |
-| Licence: who wrote it and on what terms | ਲਾਇਸੰਸ: ਕਿਸ ਨੇ ਅਤੇ ਕਿਨ੍ਹਾਂ ਸ਼ਰਤਾਂ ਉੱਤੇ ਲਿਖਿਆ |
+| Licence: who wrote it and on what terms | ਲਾਇਸੈਂਸ: ਕਿਸ ਨੇ ਅਤੇ ਕਿਨ੍ਹਾਂ ਸ਼ਰਤਾਂ ਉੱਤੇ ਲਿਖਿਆ |
 | {x1} in {x2} | {x2} ਵਿੱਚ {x1} |
 | List name (up to {x1} letters) | ਸੂਚੀ ਦਾ ਨਾਮ (ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਅੱਖਰ) |
 | Affirmations, one per line (up to {x1} lines, {x2} letters each) | ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ, ਹਰ ਪੰਕਤੀ ਵਿੱਚ ਇੱਕ (ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਪੰਕਤੀਆਂ, ਹਰ ਇੱਕ {x2} ਅੱਖਰ) |
@@ -3205,7 +3205,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Entries of More sections stay on their own screen. Rename, hide or reorder them there. | ਹੋਰ ਭਾਗਾਂ ਦੀਆਂ ਚੀਜ਼ਾਂ ਆਪਣੇ ਪੰਨੇ ਉੱਤੇ ਹੀ ਰਹਿੰਦੀਆਂ ਹਨ। ਉੱਥੇ ਨਾਮ ਬਦਲੋ, ਲੁਕਾਓ ਜਾਂ ਤਰਤੀਬ ਬਦਲੋ। |
 | The Gurus stay in their order. It is set in the Gurus list. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਆਪਣੀ ਤਰਤੀਬ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ। ਇਹ ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀ ਸੂਚੀ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। |
 | The Rehat Maryada texts stay below the writers, as on the screen. | ਰਹਿਤ ਮਰਿਆਦਾ ਦੇ ਪਾਠ ਲੇਖਕਾਂ ਤੋਂ ਹੇਠਾਂ ਰਹਿੰਦੇ ਹਨ, ਜਿਵੇਂ ਐਪ ਦੇ ਪੰਨੇ ਉੱਤੇ। |
-| Alphabet and sounds is the first lesson and is always shown: it can be renamed only. | ਅੱਖਰ ਅਤੇ ਧੁਨੀਆਂ ਪਹਿਲਾ ਪਾਠ ਹੈ ਅਤੇ ਹਮੇਸ਼ਾਂ ਦਿਸਦਾ ਹੈ: ਇਸ ਦਾ ਸਿਰਫ਼ ਨਾਮ ਬਦਲ ਸਕਦਾ ਹੈ। |
+| Alphabet and sounds is the first lesson and is always shown: it can be renamed only. | ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ ਪਹਿਲਾ ਪਾਠ ਹੈ ਅਤੇ ਹਮੇਸ਼ਾਂ ਦਿਸਦਾ ਹੈ: ਇਸ ਦਾ ਸਿਰਫ਼ ਨਾਮ ਬਦਲ ਸਕਦਾ ਹੈ। |
 | The practice levels open one after another, so they cannot be renamed, hidden or reordered. | ਅਭਿਆਸ ਦੇ ਪੱਧਰ ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ ਖੁੱਲ੍ਹਦੇ ਹਨ, ਇਸ ਲਈ ਇਨ੍ਹਾਂ ਦਾ ਨਾਮ ਜਾਂ ਤਰਤੀਬ ਨਹੀਂ ਬਦਲ ਸਕਦੀ ਅਤੇ ਇਹ ਲੁਕ ਨਹੀਂ ਸਕਦੇ। |
 | SikhNet channel | SikhNet ਚੈਨਲ |
 | Live Gurdwara channel | ਗੁਰਦੁਆਰੇ ਤੋਂ ਸਿੱਧਾ ਚੈਨਲ |
@@ -3269,7 +3269,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Short tip in Hindi | ਹਿੰਦੀ ਵਿੱਚ ਛੋਟਾ ਸੁਝਾਅ |
 | original: written for this app | ਆਪਣੀ: ਇਸ ਐਪ ਲਈ ਲਿਖੀ |
 | my own composition | ਮੇਰੀ ਆਪਣੀ ਰਚਨਾ |
-| licensed to me (see licence) | ਮੈਨੂੰ ਵਰਤਣ ਦੀ ਆਗਿਆ ਹੈ (ਲਾਇਸੰਸ ਵੇਖੋ) |
+| licensed to me (see licence) | ਮੈਨੂੰ ਵਰਤਣ ਦੀ ਆਗਿਆ ਹੈ (ਲਾਇਸੈਂਸ ਵੇਖੋ) |
 | Short description in Punjabi (Gurmukhi) | ਪੰਜਾਬੀ ਵਿੱਚ ਛੋਟਾ ਵੇਰਵਾ (ਗੁਰਮੁਖੀ) |
 | Links only, with the speaker and source named. Do not write meanings of your own here, do not copy book text, and do not upload, download or proxy audio. Rows stay "needs review" until a granthi has checked the link. | ਸਿਰਫ਼ ਲਿੰਕ, ਬੁਲਾਰੇ ਅਤੇ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ। ਇੱਥੇ ਆਪਣੇ ਅਰਥ ਨਾ ਲਿਖੋ, ਪੁਸਤਕਾਂ ਦਾ ਪਾਠ ਕਾਪੀ ਨਾ ਕਰੋ, ਅਤੇ ਆਵਾਜ਼ ਨਾ ਪਾਓ, ਨਾ ਡਾਊਨਲੋਡ ਕਰੋ, ਨਾ ਸਾਡੇ ਰਾਹੀਂ ਲੰਘਾਓ। ਗ੍ਰੰਥੀ ਜੀ ਵੱਲੋਂ ਲਿੰਕ ਜਾਂਚਣ ਤੱਕ ਕਤਾਰਾਂ "ਜਾਂਚ ਬਾਕੀ" ਰਹਿੰਦੀਆਂ ਹਨ। |
 | bani | ਬਾਣੀ |
@@ -3357,7 +3357,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Step counter ({n} and {total} are filled in) | ਕਦਮਾਂ ਦੀ ਗਿਣਤੀ ({n} ਅਤੇ {total} ਆਪੇ ਭਰ ਜਾਂਦੇ ਹਨ) |
 | Smaller button | ਛੋਟਾ ਕਰਨ ਦਾ ਬਟਨ |
 | Larger button | ਵੱਡਾ ਕਰਨ ਦਾ ਬਟਨ |
-| Amritvela and Nitnem reminder | ਅੰਮ੍ਰਿਤਵੇਲੇ ਅਤੇ ਨਿਤਨੇਮ ਦੀ ਯਾਦ |
+| Amritvela and Nitnem reminder | ਅੰਮ੍ਰਿਤਵੇਲੇ ਅਤੇ ਨਿਤਨੇਮ ਦੀ ਯਾਦ-ਦਹਾਨੀ |
 | Nitnem card | ਨਿਤਨੇਮ ਦਾ ਕਾਰਡ |
 | Listen card | ਸੁਣੋ ਦਾ ਕਾਰਡ |
 | Simran card | ਸਿਮਰਨ ਦਾ ਕਾਰਡ |
@@ -3366,7 +3366,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Respect | ਸਤਿਕਾਰ |
 | Respect note {n1} | ਸਤਿਕਾਰ ਦਾ ਨੋਟ {n1} |
 | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ |
-| Reminders | ਯਾਦਾਂ |
+| Reminders | ਯਾਦ-ਦਹਾਨੀਆਂ |
 | Notifications | ਸੂਚਨਾਵਾਂ |
 | Location | ਥਾਂ |
 | Microphone | ਮਾਈਕ |
@@ -3436,7 +3436,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Events and printing | ਸਮਾਗਮ ਅਤੇ ਛਪਾਈ |
 | Other | ਹੋਰ |
 | Langar and kitchen | ਲੰਗਰ ਅਤੇ ਰਸੋਈ |
-| Cleaning and upkeep | ਸਫ਼ਾਈ ਅਤੇ ਸੰਭਾਲ-ਸੰਭਾਲ |
+| Cleaning and upkeep | ਸਫ਼ਾਈ ਅਤੇ ਸਾਂਭ-ਸੰਭਾਲ |
 | Driving and lifts | ਗੱਡੀ ਚਲਾਉਣਾ ਅਤੇ ਲੈ ਕੇ ਜਾਣਾ |
 | Visiting and company | ਮਿਲਣ ਜਾਣਾ ਅਤੇ ਸਾਥ ਦੇਣਾ |
 | Shopping and errands | ਖ਼ਰੀਦਦਾਰੀ ਅਤੇ ਛੋਟੇ ਕੰਮ |
@@ -3604,7 +3604,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Points, streak and leaderboard | ਅੰਕ, ਲਗਾਤਾਰ ਦਿਨ ਅਤੇ ਅੰਕ-ਸੂਚੀ |
 | Save my progress online | ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ |
 | Save my progress online also keeps Saved items and Simran counts | ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ ਵਿੱਚ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਅਤੇ ਸਿਮਰਨ ਦੀ ਗਿਣਤੀ ਵੀ |
-| Voice Tutor | ਬੋਲ ਕੇ ਸਿਖਾਉਣ ਵਾਲਾ |
+| Voice Tutor | ਵੌਇਸ ਟਿਊਟਰ |
 | Amritvela Trust | ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ |
 | SikhNet Play catalogue | SikhNet Play ਦੀ ਸੂਚੀ |
 | Radio | ਰੇਡੀਓ |
@@ -3651,7 +3651,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Desktop layout on the website | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਕੰਪਿਊਟਰ ਦੀ ਦਿੱਖ |
 | Baby names button that picks the first letter of today's Hukamnama | ਬੱਚਿਆਂ ਦੇ ਨਾਮ ਵਿੱਚ ਉਹ ਬਟਨ ਜੋ ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਚੁਣਦਾ ਹੈ |
 | Baby names new layout | ਬੱਚਿਆਂ ਦੇ ਨਾਮ ਦੀ ਨਵੀਂ ਦਿੱਖ |
-| Calendar reminders that work | ਕੰਮ ਕਰਦੀਆਂ ਕੈਲੰਡਰ ਯਾਦਾਂ |
+| Calendar reminders that work | ਕੰਮ ਕਰਦੀਆਂ ਕੈਲੰਡਰ ਯਾਦ-ਦਹਾਨੀਆਂ |
 | Lock-screen and notification controls on the website | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਲਾਕ ਪਰਦੇ ਅਤੇ ਸੂਚਨਾ ਦੇ ਬਟਨ |
 | Repeat all | ਸਭ ਦੁਹਰਾਓ |
 | Download manager | ਡਾਊਨਲੋਡ ਸੰਭਾਲ |
@@ -3664,25 +3664,25 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Music only in Sing Kirtan | ਕੀਰਤਨ ਗਾਓ ਵਿੱਚ ਸਿਰਫ਼ ਸਾਜ਼ |
 | Practice log in kirtan karaoke | ਕੀਰਤਨ ਕਰਾਓਕੇ ਵਿੱਚ ਅਭਿਆਸ ਦਾ ਰਿਕਾਰਡ |
 | Learn Harmonium 30-day course | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ 30 ਦਿਨਾਂ ਦਾ ਕੋਰਸ |
-| Learn Harmonium home with progress and tutor | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ ਮੁੱਖ ਪੰਨਾ, ਤਰੱਕੀ ਅਤੇ ਸਿਖਾਉਣ ਵਾਲੇ ਸਮੇਤ |
-| Harmonium tutor in landscape | ਲੇਟਵੇਂ ਪਰਦੇ ਉੱਤੇ ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਉਣ ਵਾਲਾ |
-| Harmonium typing-tutor engine and lesson plan | ਹਾਰਮੋਨੀਅਮ ਦੇ ਕਦਮ-ਕਦਮ ਅਭਿਆਸ ਦੇ ਨੇਮ ਅਤੇ ਪਾਠਾਂ ਦੀ ਤਰਤੀਬ |
-| Harmonium tutor screen in Learn Harmonium | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸਿਖਾਉਣ ਵਾਲਾ ਪੰਨਾ |
-| Harmonium teacher guide in the tutor | ਸਿਖਾਉਣ ਵਾਲੇ ਪੰਨੇ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਦੀ ਸੇਧ |
-| Drawn harmonium on the playing screens | ਵਜਾਉਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਬਣਿਆ ਹੋਇਆ ਹਾਰਮੋਨੀਅਮ |
-| Richer reed sound in Learn Harmonium | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸੁਰ ਦੀ ਵਧੇਰੇ ਭਰਵੀਂ ਆਵਾਜ਼ |
+| Learn Harmonium home with progress and tutor | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਦਾ ਮੁੱਖ ਪੰਨਾ, ਤਰੱਕੀ ਅਤੇ ਅਧਿਆਪਕ ਸਮੇਤ |
+| Harmonium tutor in landscape | ਫ਼ੋਨ ਲੇਟਵਾਂ ਫੜ ਕੇ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ |
+| Harmonium typing-tutor engine and lesson plan | ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਦੇ ਨਿਯਮ ਅਤੇ ਪਾਠਾਂ ਦੀ ਯੋਜਨਾ |
+| Harmonium tutor screen in Learn Harmonium | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨਾ |
+| Harmonium teacher guide in the tutor | ਹਾਰਮੋਨੀਅਮ ਅਧਿਆਪਕ ਪੰਨੇ ਵਿੱਚ ਸੇਧ |
+| Drawn harmonium on the playing screens | ਵਜਾਉਣ ਵਾਲੇ ਪੰਨਿਆਂ ਉੱਤੇ ਚਿੱਤਰ ਵਾਲਾ ਹਾਰਮੋਨੀਅਮ |
+| Richer reed sound in Learn Harmonium | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਭਰਵੀਂ ਆਵਾਜ਼ |
 | Falling notes game in Learn Harmonium | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ |
 | Website works offline | ਵੈੱਬਸਾਈਟ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ |
 | Three keypads | ਤਿੰਨ ਕੀ-ਪੈਡ |
-| Timed Simran | ਸਮਾਂ ਰੱਖ ਕੇ ਸਿਮਰਨ |
+| Timed Simran | ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ |
 | Sections pane in every bani reader | ਬਾਣੀ ਪੜ੍ਹਨ ਵਾਲੇ ਹਰ ਪੰਨੇ ਵਿੱਚ ਭਾਗਾਂ ਦੀ ਸੂਚੀ |
 | Find in this text | ਇਸ ਪਾਠ ਵਿੱਚ ਲੱਭੋ |
 | Voice Paath | ਬੋਲ ਕੇ ਪਾਠ |
 | Small player in the reader | ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਵਿੱਚ ਛੋਟਾ ਪਲੇਅਰ |
 | Clean ragi names | ਰਾਗੀਆਂ ਦੇ ਸਾਫ਼ ਨਾਮ |
 | Three scripts on every Gurbani page | ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਉੱਤੇ ਤਿੰਨ ਲਿਪੀਆਂ |
-| Accessibility pass | ਹਰ ਕਿਸੇ ਲਈ ਵਰਤਣ ਯੋਗ |
-| Design polish | ਸੁਧਰੀ ਦਿੱਖ |
+| Accessibility pass | ਸਭ ਲਈ ਸੌਖੀ ਵਰਤੋਂ |
+| Design polish | ਦਿੱਖ ਦਾ ਨਿਖਾਰ |
 | Credits page | ਧੰਨਵਾਦ ਸੂਚੀ ਦਾ ਪੰਨਾ |
 | Gurus layout in cards | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦਾ ਪੰਨਾ ਕਾਰਡਾਂ ਵਿੱਚ |
 | Guru pictures | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ |
@@ -3695,13 +3695,13 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Admin parity | ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਪੂਰੀ ਸੰਭਾਲ |
 | News | ਖ਼ਬਰਾਂ |
 | Sikh news only | ਸਿਰਫ਼ ਸਿੱਖ ਖ਼ਬਰਾਂ |
-| News alerts | ਖ਼ਬਰਾਂ ਦੀ ਸੂਚਨਾ |
-| Ask Sangat Saathi: answers per day for everyone together | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਪੁੱਛੋ: ਸਾਰਿਆਂ ਲਈ ਮਿਲਾ ਕੇ ਇੱਕ ਦਿਨ ਦੇ ਜਵਾਬ |
+| News alerts | ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ |
+| Ask Sangat Saathi: answers per day for everyone together | ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ: ਸਾਰਿਆਂ ਲਈ ਮਿਲਾ ਕੇ ਇੱਕ ਦਿਨ ਦੇ ਜਵਾਬ |
 | Sangrand: audio of the reading | ਸੰਗਰਾਂਦ: ਪਾਠ ਦੀ ਆਵਾਜ਼ |
 | Sangrand: audio title | ਸੰਗਰਾਂਦ: ਆਵਾਜ਼ ਦਾ ਸਿਰਲੇਖ |
-| Sangrand: permission or licence note for the audio | ਸੰਗਰਾਂਦ: ਆਵਾਜ਼ ਦੀ ਆਗਿਆ ਜਾਂ ਲਾਇਸੰਸ ਦਾ ਨੋਟ |
-| <1>The Calendar's dates ended on {x1}.</1> Add the next year's days now: without them the app shows no days and calendar reminders stop. <2>Open the Calendar list</2> | <1>ਕੈਲੰਡਰ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ {x1} ਨੂੰ ਮੁੱਕ ਗਈਆਂ।</1> ਅਗਲੇ ਸਾਲ ਦੇ ਦਿਹਾੜੇ ਹੁਣੇ ਪਾਓ: ਉਨ੍ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਐਪ ਵਿੱਚ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ ਦਿਸਦਾ ਅਤੇ ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦਾਂ ਰੁਕ ਜਾਂਦੀਆਂ ਹਨ। <2>ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ</2> |
-| <1>The Calendar's dates end on {x1}.</1> Add the next year's days before then: without them the app shows no days and calendar reminders stop. <2>Open the Calendar list</2> | <1>ਕੈਲੰਡਰ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ {x1} ਨੂੰ ਮੁੱਕਣਗੀਆਂ।</1> ਅਗਲੇ ਸਾਲ ਦੇ ਦਿਹਾੜੇ ਉਸ ਤੋਂ ਪਹਿਲਾਂ ਪਾਓ: ਉਨ੍ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਐਪ ਵਿੱਚ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ ਦਿਸਦਾ ਅਤੇ ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦਾਂ ਰੁਕ ਜਾਂਦੀਆਂ ਹਨ। <2>ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ</2> |
+| Sangrand: permission or licence note for the audio | ਸੰਗਰਾਂਦ: ਆਵਾਜ਼ ਦੀ ਆਗਿਆ ਜਾਂ ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ |
+| <1>The Calendar's dates ended on {x1}.</1> Add the next year's days now: without them the app shows no days and calendar reminders stop. <2>Open the Calendar list</2> | <1>ਕੈਲੰਡਰ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ {x1} ਨੂੰ ਮੁੱਕ ਗਈਆਂ।</1> ਅਗਲੇ ਸਾਲ ਦੇ ਦਿਹਾੜੇ ਹੁਣੇ ਪਾਓ: ਉਨ੍ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਐਪ ਵਿੱਚ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ ਦਿਸਦਾ ਅਤੇ ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਰੁਕ ਜਾਂਦੀਆਂ ਹਨ। <2>ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ</2> |
+| <1>The Calendar's dates end on {x1}.</1> Add the next year's days before then: without them the app shows no days and calendar reminders stop. <2>Open the Calendar list</2> | <1>ਕੈਲੰਡਰ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ {x1} ਨੂੰ ਮੁੱਕਣਗੀਆਂ।</1> ਅਗਲੇ ਸਾਲ ਦੇ ਦਿਹਾੜੇ ਉਸ ਤੋਂ ਪਹਿਲਾਂ ਪਾਓ: ਉਨ੍ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਐਪ ਵਿੱਚ ਕੋਈ ਦਿਹਾੜਾ ਨਹੀਂ ਦਿਸਦਾ ਅਤੇ ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਰੁਕ ਜਾਂਦੀਆਂ ਹਨ। <2>ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ</2> |
 | Kirtan lines, grade {x1} (not yet shown in the app) | ਕੀਰਤਨ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਦਰਜਾ {x1} (ਅਜੇ ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦੀਆਂ) |
 | As in the phone app: soft fades, never more than 3 flashes a second, sound never above {x1} of your computer's volume. The preview stops by itself after {n2} minutes. Press Stop or Esc at any time. | ਫ਼ੋਨ ਐਪ ਵਾਂਗ: ਸ਼ਬਦ ਹੌਲੀ-ਹੌਲੀ ਬਦਲਦੇ ਹਨ, ਇੱਕ ਸਕਿੰਟ ਵਿੱਚ 3 ਤੋਂ ਵੱਧ ਝਪਕਾਂ ਕਦੇ ਨਹੀਂ, ਆਵਾਜ਼ ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਦੇ {x1} ਤੋਂ ਉੱਪਰ ਕਦੇ ਨਹੀਂ। ਝਲਕ {n2} ਮਿੰਟਾਂ ਬਾਅਦ ਆਪੇ ਰੁਕ ਜਾਂਦੀ ਹੈ। ਕਿਸੇ ਵੀ ਵੇਲੇ ਰੋਕੋ ਜਾਂ Esc ਦਬਾਓ। |
 | Line {n1} of {n2} · {x3} · voice {x4} · noise {x5} | ਪੰਕਤੀ {n1}, ਕੁੱਲ {n2} · {x3} · ਬੋਲਣ ਦੀ ਆਵਾਜ਼ {x4} · ਪਿਛਲੀ ਆਵਾਜ਼ {x5} |
@@ -3848,6 +3848,306 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | ai as in "hair" | ਐ, ਜਿਵੇਂ "ਪੈਰ" ਵਿੱਚ |
 | o as in "go" | ਓ, ਜਿਵੇਂ "ਮੋਰ" ਵਿੱਚ |
 | au as in "saw" | ਔ, ਜਿਵੇਂ "ਕੌਣ" ਵਿੱਚ |
+| Auto | ਆਪੇ |
+| Shortest time of {x1} | {x1} ਦਾ ਸਭ ਤੋਂ ਛੋਟਾ ਸਮਾਂ |
+| Proof: | ਸਬੂਤ: |
+| YouTube embed | YouTube ਦਾ ਪਲੇਅਰ |
+| Every item here has a link. | ਇੱਥੇ ਹਰ ਚੀਜ਼ ਦਾ ਲਿੰਕ ਹੈ। |
+| No artist matches. | ਕੋਈ ਕਲਾਕਾਰ ਨਹੀਂ ਮਿਲਿਆ। |
+| File refused: {x1} | ਫ਼ਾਈਲ ਨਹੀਂ ਮੰਨੀ ਗਈ: {x1} |
+| Timing check: {x1}. Kirtan lines, grade {x2}. {x3} | ਸਮੇਂ ਦੀ ਜਾਂਚ: {x1}। ਕੀਰਤਨ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਦਰਜਾ {x2}। {x3} |
+| Timing check: {x1}. Kirtan lines, grade {x2} (not shown in the app: needs grade A or B and deployable yes). {x3} | ਸਮੇਂ ਦੀ ਜਾਂਚ: {x1}। ਕੀਰਤਨ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਦਰਜਾ {x2} (ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦੀਆਂ: ਦਰਜਾ A ਜਾਂ B ਅਤੇ deployable yes ਚਾਹੀਦਾ ਹੈ)। {x3} |
+| Timing check: {x1}. {x2} | ਸਮੇਂ ਦੀ ਜਾਂਚ: {x1}। {x2} |
+| {n1} sung line occurrences | ਗਾਈਆਂ ਪੰਗਤੀਆਂ {n1} |
+| {n1} of {n2} ({x3}%) | {n2} ਵਿੱਚੋਂ {n1} ({x3}%) |
+| All papers | ਸਾਰੇ ਅਖ਼ਬਾਰ |
+| Important news only | ਸਿਰਫ਼ ਜ਼ਰੂਰੀ ਖ਼ਬਰਾਂ |
+| (official) | (ਅਧਿਕਾਰਤ) |
+| papers: | ਅਖ਼ਬਾਰ: |
+| Licence and terms: {x1} | ਲਾਇਸੈਂਸ ਅਤੇ ਸ਼ਰਤਾਂ: {x1} |
+| No titles typed yet. | ਅਜੇ ਕੋਈ ਸਿਰਲੇਖ ਨਹੀਂ ਲਿਖਿਆ। |
+| {n1} more: pick one list above. | {n1} ਹੋਰ: ਉੱਪਰੋਂ ਇੱਕ ਸੂਚੀ ਚੁਣੋ। |
+| {x1} links | {x1} ਲਿੰਕ |
+| none can be: they stream from SikhLive.com | ਗੁੰਮ ਨਹੀਂ ਹੋ ਸਕਦੀਆਂ: ਇਹ SikhLive.com ਤੋਂ ਚੱਲਦੀਆਂ ਹਨ |
+| No library has been imported on this server yet. | ਇਸ ਸਰਵਰ ਉੱਤੇ ਅਜੇ ਕੋਈ ਲਾਇਬ੍ਰੇਰੀ ਨਹੀਂ ਲਿਆਂਦੀ ਗਈ। |
+| {x1} files listed | ਸੂਚੀ ਵਿੱਚ {x1} ਫ਼ਾਈਲਾਂ |
+| not checked: only whether the file is there | ਚਲਾ ਕੇ ਨਹੀਂ ਦੇਖੀਆਂ: ਸਿਰਫ਼ ਇਹ ਕਿ ਫ਼ਾਈਲ ਉੱਥੇ ਹੈ ਜਾਂ ਨਹੀਂ |
+| Looked for on the disk {x1}. | ਡਿਸਕ ਉੱਤੇ {x1} ਲੱਭੀਆਂ। |
+| The station publishes no direct audio stream we can play, and no allowed official player. Its own page is a website player, which would mean opening another site. | ਇਹ ਸਟੇਸ਼ਨ ਨਾ ਆਵਾਜ਼ ਦਾ ਕੋਈ ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ ਦਿੰਦਾ ਹੈ ਜੋ ਅਸੀਂ ਚਲਾ ਸਕੀਏ, ਨਾ ਕੋਈ ਮਨਜ਼ੂਰ ਅਧਿਕਾਰਤ ਪਲੇਅਰ। ਇਸ ਦਾ ਪਲੇਅਰ ਇਸ ਦੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਹੀ ਹੈ, ਇਸ ਲਈ ਦੂਜੀ ਸਾਈਟ ਖੋਲ੍ਹਣੀ ਪਵੇਗੀ। |
+| This is a page on another site, not an audio or video file and not one of the four allowed official players. The app shows it as "Read the page here" inside the app; it never says Play. | ਇਹ ਦੂਜੀ ਸਾਈਟ ਦਾ ਪੰਨਾ ਹੈ, ਨਾ ਆਡੀਓ ਜਾਂ ਵੀਡੀਓ ਫ਼ਾਈਲ ਅਤੇ ਨਾ ਚਾਰ ਮਨਜ਼ੂਰ ਅਧਿਕਾਰਤ ਪਲੇਅਰਾਂ ਵਿੱਚੋਂ ਕੋਈ। ਐਪ ਇਸ ਨੂੰ ਆਪਣੇ ਅੰਦਰ "ਪੰਨਾ ਇੱਥੇ ਪੜ੍ਹੋ" ਨਾਲ ਦਿਖਾਉਂਦੀ ਹੈ; "ਚਲਾਓ" ਕਦੇ ਨਹੀਂ ਲਿਖਦੀ। |
+| A reading page, not media. sikh-history.com refuses automated checks (HTTP 403), so it cannot be confirmed that it may be shown inside another site: hidden on the website by design (not a bug). The phone app shows it inside its own viewer. | ਪੜ੍ਹਨ ਵਾਲਾ ਪੰਨਾ ਹੈ, ਆਡੀਓ ਜਾਂ ਵੀਡੀਓ ਨਹੀਂ। sikh-history.com ਆਪਣੇ ਆਪ ਹੋਣ ਵਾਲੀ ਜਾਂਚ ਨੂੰ ਰੋਕਦੀ ਹੈ (HTTP 403), ਇਸ ਲਈ ਪੱਕਾ ਨਹੀਂ ਹੋ ਸਕਦਾ ਕਿ ਇਸ ਨੂੰ ਦੂਜੀ ਸਾਈਟ ਦੇ ਅੰਦਰ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ ਹੈ: ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਜਾਣ-ਬੁੱਝ ਕੇ ਲੁਕਾਇਆ ਹੈ (ਇਹ ਨੁਕਸ ਨਹੀਂ)। ਫ਼ੋਨ ਐਪ ਇਸ ਨੂੰ ਆਪਣੇ ਅੰਦਰ ਹੀ ਦਿਖਾਉਂਦੀ ਹੈ। |
+| The stream is plain http: a secure page cannot play it, and the phone app does not allow plain http. | ਪ੍ਰਸਾਰਣ ਸਾਦੇ http ਵਾਲਾ ਹੈ: ਸੁਰੱਖਿਅਤ ਪੰਨਾ ਇਸ ਨੂੰ ਨਹੀਂ ਚਲਾ ਸਕਦਾ, ਅਤੇ ਫ਼ੋਨ ਐਪ ਵੀ ਸਾਦੇ http ਦੀ ਆਗਿਆ ਨਹੀਂ ਦਿੰਦੀ। |
+| Read the page here | ਪੰਨਾ ਇੱਥੇ ਪੜ੍ਹੋ |
+| Phone app only | ਸਿਰਫ਼ ਫ਼ੋਨ ਐਪ ਵਿੱਚ |
+| Punjabi and English | ਪੰਜਾਬੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ |
+| Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself. | ਜਨਤਕ RSS feed; robots.txt 2026-12-13 ਨੂੰ ਜਾਂਚੀ: feed ਪੜ੍ਹਨ ਦੀ ਕੋਈ ਮਨਾਹੀ ਨਹੀਂ। ਸਿਰਫ਼ ਸੁਰਖ਼ੀ, ਖ਼ਬਰ ਦਾ ਛੋਟਾ ਹਿੱਸਾ, ਤਾਰੀਖ਼ ਅਤੇ ਲਿੰਕ ਰੱਖੇ ਜਾਂਦੇ ਹਨ; ਪੂਰੀ ਖ਼ਬਰ ਸਰੋਤ ਦੀ ਆਪਣੀ ਸਾਈਟ ਉੱਤੇ ਹੀ ਰਹਿੰਦੀ ਹੈ। |
+| Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself. General Punjabi paper: only items with a Sikh word pass the Sikh filter. | ਜਨਤਕ RSS feed; robots.txt 2026-12-13 ਨੂੰ ਜਾਂਚੀ: feed ਪੜ੍ਹਨ ਦੀ ਕੋਈ ਮਨਾਹੀ ਨਹੀਂ। ਸਿਰਫ਼ ਸੁਰਖ਼ੀ, ਖ਼ਬਰ ਦਾ ਛੋਟਾ ਹਿੱਸਾ, ਤਾਰੀਖ਼ ਅਤੇ ਲਿੰਕ ਰੱਖੇ ਜਾਂਦੇ ਹਨ; ਪੂਰੀ ਖ਼ਬਰ ਸਰੋਤ ਦੀ ਆਪਣੀ ਸਾਈਟ ਉੱਤੇ ਹੀ ਰਹਿੰਦੀ ਹੈ। ਇਹ ਪੰਜਾਬੀ ਦਾ ਆਮ ਅਖ਼ਬਾਰ ਹੈ: ਸਿੱਖ ਛਾਂਟੀ ਵਿੱਚੋਂ ਸਿਰਫ਼ ਉਹ ਖ਼ਬਰਾਂ ਲੰਘਦੀਆਂ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਸਿੱਖੀ ਨਾਲ ਜੁੜਿਆ ਕੋਈ ਸ਼ਬਦ ਹੋਵੇ। |
+| {x1}; nothing was sent for these {n2} headlines | {x1}; ਇਹਨਾਂ {n2} ਸੁਰਖ਼ੀਆਂ ਲਈ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ |
+| The model chose "{x1}" ({x2}), but it has a word that is never an alert | ਮਾਡਲ ਨੇ "{x1}" ({x2}) ਚੁਣੀ, ਪਰ ਇਸ ਵਿੱਚ ਅਜਿਹਾ ਸ਼ਬਦ ਹੈ ਜਿਸ ਦੀ ਸੂਚਨਾ ਕਦੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ |
+| {x1} also has it: {x2} | {x1} ਵਿੱਚ ਵੀ ਇਹ ਖ਼ਬਰ ਹੈ: {x2} |
+| Official source; sends {x1} unless rejected | ਅਧਿਕਾਰਤ ਸਰੋਤ; ਨਾਮਨਜ਼ੂਰ ਨਾ ਕੀਤੀ ਤਾਂ {x1} ਭੇਜੀ ਜਾਵੇਗੀ |
+| {n1} papers; sends {x2} unless rejected | {n1} ਅਖ਼ਬਾਰ; ਨਾਮਨਜ਼ੂਰ ਨਾ ਕੀਤੀ ਤਾਂ {x2} ਭੇਜੀ ਜਾਵੇਗੀ |
+| Phones: {n1}; web: {n2} | ਫ਼ੋਨ: {n1}; ਵੈੱਬ: {n2} |
+| Only one paper had it within 24 hours | 24 ਘੰਟਿਆਂ ਵਿੱਚ ਸਿਰਫ਼ ਇੱਕ ਅਖ਼ਬਾਰ ਵਿੱਚ ਆਈ |
+| Not sent within 12 hours | 12 ਘੰਟਿਆਂ ਵਿੱਚ ਨਹੀਂ ਭੇਜੀ ਗਈ |
+| {x1}; moved to {x2} | {x1}; ਹੁਣ {x2} |
+| Rejected in the dashboard | ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਨਾਮਨਜ਼ੂਰ ਕੀਤੀ |
+| Approved in the dashboard (was {x1}); sends {x2} | ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਮਨਜ਼ੂਰ ਕੀਤੀ (ਪਹਿਲਾਂ: {x1}); {x2} ਭੇਜੀ ਜਾਵੇਗੀ |
+| Put back by Undo after its sending time: Approve it or press Send now if it should go out | ਭੇਜਣ ਦਾ ਸਮਾਂ ਲੰਘਣ ਤੋਂ ਬਾਅਦ "ਵਾਪਸ ਕਰੋ" ਨਾਲ ਮੁੜ ਆਈ: ਜੇ ਭੇਜਣੀ ਹੈ ਤਾਂ ਮਨਜ਼ੂਰ ਕਰੋ ਜਾਂ "ਹੁਣੇ ਭੇਜੋ" ਦਬਾਓ |
+| Undo in Changes: {x1} again | ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਵਾਪਸ: ਮੁੜ {x1} |
+| {x1} (credit: {x2}) | {x1} (ਸਰੋਤ: {x2}) |
+| Pause all: no alert is sent | ਸਭ ਰੋਕੋ: ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ |
+| Pause all off | "ਸਭ ਰੋਕੋ" ਬੰਦ |
+| {n1} words | {n1} ਸ਼ਬਦ |
+| The page data block is not readable JSON | ਪੰਨੇ ਦਾ ਡਾਟਾ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾਂਦਾ (JSON ਠੀਕ ਨਹੀਂ) |
+| The date on the page ({x1}-{x2}-{x3}) is not a real date | ਪੰਨੇ ਉੱਤੇ ਲਿਖੀ ਤਾਰੀਖ਼ ({x1}-{x2}-{x3}) ਅਸਲ ਤਾਰੀਖ਼ ਨਹੀਂ |
+| The page shows two dates ({x1} and {x2}); none is used | ਪੰਨੇ ਉੱਤੇ ਦੋ ਤਾਰੀਖ਼ਾਂ ਹਨ ({x1} ਅਤੇ {x2}); ਕੋਈ ਨਹੀਂ ਵਰਤੀ ਗਈ |
+| The page shows two Angs ({x1} and {x2}); none is used | ਪੰਨੇ ਉੱਤੇ ਦੋ ਅੰਗ ਹਨ ({x1} ਅਤੇ {x2}); ਕੋਈ ਨਹੀਂ ਵਰਤਿਆ ਗਿਆ |
+| No date found on the page | ਪੰਨੇ ਉੱਤੇ ਤਾਰੀਖ਼ ਨਹੀਂ ਮਿਲੀ |
+| No Ang found on the page | ਪੰਨੇ ਉੱਤੇ ਅੰਗ ਨਹੀਂ ਮਿਲਿਆ |
+| No "{x1}" label on the page | ਪੰਨੇ ਉੱਤੇ "{x1}" ਨਹੀਂ ਲਿਖਿਆ |
+| "{x1}" has no audio link | "{x1}" ਨਾਲ ਆਡੀਓ ਲਿੰਕ ਨਹੀਂ |
+| "{x1}" links to {x2}, which is not an https address on sgpc.net; not used | "{x1}" ਦਾ ਲਿੰਕ {x2} ਹੈ, ਜੋ sgpc.net ਦਾ https ਪਤਾ ਨਹੀਂ; ਨਹੀਂ ਵਰਤਿਆ ਗਿਆ |
+| Hukamnama Audio and Katha Audio are the same link; neither is used | ਹੁਕਮਨਾਮੇ ਅਤੇ ਕਥਾ ਦੇ ਆਡੀਓ ਦਾ ਇੱਕੋ ਲਿੰਕ ਹੈ; ਕੋਈ ਨਹੀਂ ਵਰਤਿਆ ਗਿਆ |
+| date must look like 2026-11-25 | ਤਾਰੀਖ਼ 2026-11-25 ਵਾਂਗ ਲਿਖੋ |
+| ok, {n1} lines, Ang {x2} | ਠੀਕ, {n1} ਪੰਗਤੀਆਂ, ਅੰਗ {x2} |
+| failed: {x1} | ਨਹੀਂ ਹੋਇਆ: {x1} |
+| not asked: the SGPC page shows only today's Hukamnama ({x1}) | ਨਹੀਂ ਪੁੱਛਿਆ: SGPC ਦੇ ਪੰਨੇ ਉੱਤੇ ਸਿਰਫ਼ ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਹੁੰਦਾ ਹੈ ({x1}) |
+| not asked: asked less than a minute ago | ਨਹੀਂ ਪੁੱਛਿਆ: ਇੱਕ ਮਿੰਟ ਤੋਂ ਘੱਟ ਪਹਿਲਾਂ ਹੀ ਪੁੱਛਿਆ ਸੀ |
+| The SGPC page shows the Hukamnama of {x1}, not {x2} (not updated yet); its links are not used | SGPC ਦੇ ਪੰਨੇ ਉੱਤੇ {x1} ਦਾ ਹੁਕਮਨਾਮਾ ਹੈ, {x2} ਦਾ ਨਹੀਂ (ਅਜੇ ਨਵਾਂ ਨਹੀਂ ਪਾਇਆ); ਇਸ ਦੇ ਲਿੰਕ ਨਹੀਂ ਵਰਤੇ ਗਏ |
+| The SGPC page has no readable date; its links are not used. {x1} | SGPC ਦੇ ਪੰਨੇ ਉੱਤੇ ਤਾਰੀਖ਼ ਨਹੀਂ ਪੜ੍ਹੀ ਗਈ; ਇਸ ਦੇ ਲਿੰਕ ਨਹੀਂ ਵਰਤੇ ਗਏ। {x1} |
+| No Hukamnama Audio link | ਹੁਕਮਨਾਮੇ ਦਾ ਆਡੀਓ ਲਿੰਕ ਨਹੀਂ |
+| The SGPC page could not be read: {x1} | SGPC ਦਾ ਪੰਨਾ ਨਹੀਂ ਪੜ੍ਹਿਆ ਗਿਆ: {x1} |
+| ok, with Katha | ਠੀਕ, ਕਥਾ ਸਮੇਤ |
+| ok, no Katha link | ਠੀਕ, ਕਥਾ ਦਾ ਲਿੰਕ ਨਹੀਂ |
+| Ang differs: BaniDB {x1}, SGPC {x2} | ਅੰਗ ਵੱਖਰਾ ਹੈ: BaniDB {x1}, SGPC {x2} |
+| scheduled {x1} IST | ਮਿਥੇ ਸਮੇਂ {x1} IST |
+| catch-up after a server start | ਸਰਵਰ ਚਾਲੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਰਹਿੰਦਾ ਕੰਮ |
+| refetch from the dashboard | ਡੈਸ਼ਬੋਰਡ ਤੋਂ ਦੁਬਾਰਾ ਮੰਗਵਾਇਆ |
+| Calm | ਸ਼ਾਂਤੀ |
+| Slow down and breathe | ਹੌਲੀ ਹੋਵੋ ਅਤੇ ਸਾਹ ਲਓ |
+| Confidence | ਆਤਮ-ਵਿਸ਼ਵਾਸ |
+| Trust yourself | ਆਪਣੇ ਆਪ ਤੇ ਭਰੋਸਾ ਰੱਖੋ |
+| Gratitude | ਸ਼ੁਕਰਾਨਾ |
+| Notice the good | ਚੰਗੇ ਵੱਲ ਧਿਆਨ ਦਿਓ |
+| Health | ਸਿਹਤ |
+| Gentle daily care | ਰੋਜ਼ ਦੀ ਨਰਮ ਸੰਭਾਲ |
+| Focus | ਧਿਆਨ |
+| One thing at a time | ਇੱਕ ਵੇਲੇ ਇੱਕ ਕੰਮ |
+| Sleep | ਨੀਂਦ |
+| Wind down for the night | ਰਾਤ ਲਈ ਮਨ ਨੂੰ ਆਰਾਮ ਦਿਓ |
+| Courage | ਹਿੰਮਤ |
+| Keep your spirits high | ਹੌਸਲਾ ਬੁਲੰਦ ਰੱਖੋ |
+| Tap counter with a daily goal | ਰੋਜ਼ ਦੇ ਟੀਚੇ ਵਾਲੀ ਗਿਣਤੀ, ਛੋਹ ਕੇ |
+| From the Learn: words list | "ਸਿੱਖੋ: ਸ਼ਬਦ" ਸੂਚੀ ਵਿੱਚੋਂ |
+| OpenStreetMap search | OpenStreetMap ਰਾਹੀਂ ਖੋਜ |
+| From BaniDB | BaniDB ਤੋਂ |
+| Daily Hukamnama and Katha | ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਅਤੇ ਕਥਾ |
+| Katha, videos and other links | ਕਥਾ, ਵੀਡੀਓ ਅਤੇ ਹੋਰ ਲਿੰਕ |
+| Raga not known yet | ਰਾਗ ਅਜੇ ਪਤਾ ਨਹੀਂ |
+| SikhLive.com listing | SikhLive.com ਦੀ ਸੂਚੀ |
+| model-failed | ਮਾਡਲ ਨਹੀਂ ਚੱਲਿਆ |
+| blocked | ਰੋਕੀ ਗਈ |
+| second-source | ਦੂਜਾ ਸਰੋਤ |
+| chosen | ਚੁਣੀ ਗਈ |
+| ready | ਤਿਆਰ |
+| expired | ਸਮਾਂ ਲੰਘ ਗਿਆ |
+| wait | ਉਡੀਕ |
+| send-refused | ਭੇਜਣ ਤੋਂ ਰੋਕਿਆ |
+| held | ਰੋਕੀ ਹੋਈ |
+| own-added | ਆਪਣੀ ਖ਼ਬਰ ਜੋੜੀ |
+| own-edited | ਆਪਣੀ ਖ਼ਬਰ ਬਦਲੀ |
+| own-deleted | ਆਪਣੀ ਖ਼ਬਰ ਮਿਟਾਈ |
+| photo-added | ਤਸਵੀਰ ਜੋੜੀ |
+| photo-deleted | ਤਸਵੀਰ ਮਿਟਾਈ |
+| source-on | ਸਰੋਤ ਚਾਲੂ |
+| source-off | ਸਰੋਤ ਬੰਦ |
+| paused | ਰੋਕਿਆ |
+| resumed | ਮੁੜ ਚਾਲੂ |
+| source-added | ਸਰੋਤ ਜੋੜਿਆ |
+| source-removed | ਸਰੋਤ ਹਟਾਇਆ |
+| sikh-allow | ਸਿੱਖ ਛਾਂਟੀ: ਆਗਿਆ ਵਾਲੇ ਸ਼ਬਦ |
+| sikh-deny | ਸਿੱਖ ਛਾਂਟੀ: ਰੋਕੇ ਸ਼ਬਦ |
+| owner | ਮਾਲਕ |
+| system | ਸਿਸਟਮ |
+| ai | AI ਮਾਡਲ |
+| no answer ({x1}) | ਜਵਾਬ ਨਹੀਂ ਆਇਆ ({x1}) |
+| too many redirects | ਲਿੰਕ ਵਾਰ-ਵਾਰ ਹੋਰ ਪਤੇ ਉੱਤੇ ਭੇਜਦਾ ਹੈ |
+| Channel | ਚੈਨਲ |
+| Audio: no answer ({x1}) | ਆਡੀਓ: ਜਵਾਬ ਨਹੀਂ ਆਇਆ ({x1}) |
+| Page: no answer ({x1}) | ਪੰਨਾ: ਜਵਾਬ ਨਹੀਂ ਆਇਆ ({x1}) |
+| Embed: no answer ({x1}) | ਪਲੇਅਰ: ਜਵਾਬ ਨਹੀਂ ਆਇਆ ({x1}) |
+| Channel: no answer ({x1}) | ਚੈਨਲ: ਜਵਾਬ ਨਹੀਂ ਆਇਆ ({x1}) |
+| Stream: no answer ({x1}) | ਪ੍ਰਸਾਰਣ: ਜਵਾਬ ਨਹੀਂ ਆਇਆ ({x1}) |
+| Link: no answer ({x1}) | ਲਿੰਕ: ਜਵਾਬ ਨਹੀਂ ਆਇਆ ({x1}) |
+| nobody is listening at its address | ਇਸ ਦੇ ਪਤੇ ਉੱਤੇ ਕੋਈ ਸਰਵਰ ਜਵਾਬ ਨਹੀਂ ਦਿੰਦਾ |
+| its web name does not exist | ਇਸ ਦਾ ਵੈੱਬ ਪਤਾ ਹੁਣ ਮੌਜੂਦ ਨਹੀਂ |
+| its security certificate has run out | ਇਸ ਦੇ ਸੁਰੱਖਿਆ ਸਰਟੀਫ਼ਿਕੇਟ ਦੀ ਮਿਆਦ ਮੁੱਕ ਗਈ ਹੈ |
+| its security certificate is for another name | ਇਸ ਦਾ ਸੁਰੱਖਿਆ ਸਰਟੀਫ਼ਿਕੇਟ ਕਿਸੇ ਹੋਰ ਨਾਮ ਦਾ ਹੈ |
+| no address | ਪਤਾ ਨਹੀਂ ਹੈ |
+| the connection did not work ({x1}) | ਕੁਨੈਕਸ਼ਨ ਨਹੀਂ ਬਣਿਆ ({x1}) |
+| HTTP {x1}: refused or busy for this server, it may still play for listeners | HTTP {x1}: ਇਸ ਸਰਵਰ ਨੂੰ ਰੋਕਿਆ ਜਾਂ ਉੱਧਰ ਭੀੜ ਹੈ, ਸੁਣਨ ਵਾਲਿਆਂ ਲਈ ਫਿਰ ਵੀ ਚੱਲਦਾ ਹੋ ਸਕਦਾ ਹੈ |
+| it sends the player on to a plain http address | ਇਹ ਪਲੇਅਰ ਨੂੰ ਅੱਗੇ ਸਾਦੇ http ਪਤੇ ਉੱਤੇ ਭੇਜਦਾ ਹੈ |
+| a web page or text instead of sound | ਆਵਾਜ਼ ਦੀ ਥਾਂ ਵੈੱਬ ਪੰਨਾ ਜਾਂ ਲਿਖਤ ਆਈ |
+| no sound | ਆਵਾਜ਼ ਨਹੀਂ |
+| sound | ਆਵਾਜ਼ ਆ ਰਹੀ ਹੈ |
+| it answered, but no sound came in time | ਜਵਾਬ ਆਇਆ, ਪਰ ਸਮੇਂ ਸਿਰ ਆਵਾਜ਼ ਨਹੀਂ ਆਈ |
+| it closed at once, with almost no sound | ਤੁਰੰਤ ਬੰਦ ਹੋ ਗਿਆ, ਆਵਾਜ਼ ਨਾਂਮਾਤਰ ਆਈ |
+| it answered, then closed with no sound | ਜਵਾਬ ਆਇਆ, ਫਿਰ ਬਿਨਾਂ ਆਵਾਜ਼ ਬੰਦ ਹੋ ਗਿਆ |
+| YouTube says this video is gone | YouTube ਕਹਿੰਦਾ ਹੈ ਕਿ ਇਹ ਵੀਡੀਓ ਹੁਣ ਨਹੀਂ ਹੈ |
+| YouTube gave no clear word | YouTube ਤੋਂ ਸਾਫ਼ ਜਵਾਬ ਨਹੀਂ ਮਿਲਿਆ |
+| No address. | ਪਤਾ ਨਹੀਂ ਹੈ। |
+| Not a web address (another app or a file on the phone): never opened. | ਇਹ ਵੈੱਬ ਪਤਾ ਨਹੀਂ (ਹੋਰ ਐਪ ਜਾਂ ਫ਼ੋਨ ਦੀ ਫ਼ਾਈਲ): ਕਦੇ ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਜਾਂਦਾ। |
+| This site is not an allowed official player and the address is not an audio or video file: it would open another website. | ਇਹ ਸਾਈਟ ਮਨਜ਼ੂਰ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਨਹੀਂ ਅਤੇ ਪਤਾ ਆਡੀਓ ਜਾਂ ਵੀਡੀਓ ਫ਼ਾਈਲ ਦਾ ਨਹੀਂ: ਇਸ ਨਾਲ ਦੂਜੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹੇਗੀ। |
+| A YouTube address that names no video, playlist or known channel: there is no player address for it. | YouTube ਦਾ ਇਹ ਪਤਾ ਕਿਸੇ ਵੀਡੀਓ, ਪਲੇਲਿਸਟ ਜਾਂ ਜਾਣੇ-ਪਛਾਣੇ ਚੈਨਲ ਦਾ ਨਹੀਂ: ਇਸ ਲਈ ਪਲੇਅਰ ਦਾ ਪਤਾ ਨਹੀਂ ਬਣਦਾ। |
+| SoundCloud offers no player for this kind of page (search, discover, stations). | SoundCloud ਇਸ ਤਰ੍ਹਾਂ ਦੇ ਪੰਨੇ ਲਈ ਪਲੇਅਰ ਨਹੀਂ ਦਿੰਦਾ (ਖੋਜ, ਸੁਝਾਅ, ਸਟੇਸ਼ਨ)। |
+| Vimeo is not on the allowed list of official players. | Vimeo ਮਨਜ਼ੂਰ ਅਧਿਕਾਰਤ ਪਲੇਅਰਾਂ ਦੀ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ। |
+| A plain http address: a secure page cannot play it, and the phone app allows it only for the hosts named in docs/RADIO.md. | ਸਾਦਾ http ਪਤਾ: ਸੁਰੱਖਿਅਤ ਪੰਨਾ ਇਸ ਨੂੰ ਨਹੀਂ ਚਲਾ ਸਕਦਾ, ਅਤੇ ਫ਼ੋਨ ਐਪ ਇਸ ਦੀ ਆਗਿਆ ਸਿਰਫ਼ docs/RADIO.md ਵਿੱਚ ਲਿਖੀਆਂ ਸਾਈਟਾਂ ਲਈ ਦਿੰਦੀ ਹੈ। |
+| audio with word timing | ਆਵਾਜ਼ ਹੈ, ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਸਮੇਤ |
+| audio without timing (auto-scroll follows) | ਆਵਾਜ਼ ਹੈ, ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਨਹੀਂ (ਪੰਨਾ ਆਪੇ ਸਰਕਦਾ ਹੈ) |
+| no timing file for this bani: the page shows the recording and auto-scroll, no lit words | ਇਸ ਬਾਣੀ ਲਈ ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ: ਪੰਨੇ ਉੱਤੇ ਰਿਕਾਰਡਿੰਗ ਹੈ ਅਤੇ ਪਾਠ ਆਪੇ ਸਰਕਦਾ ਹੈ, ਪਰ ਸ਼ਬਦ ਨਹੀਂ ਚਮਕਦੇ |
+| a timing file exists but its track is not Approved or is hidden | ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਦੀ ਫ਼ਾਈਲ ਹੈ, ਪਰ ਉਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਮਨਜ਼ੂਰ ਨਹੀਂ ਜਾਂ ਲੁਕਾਈ ਹੋਈ ਹੈ |
+| library rows exist but none is Approved with a licence note | ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗਾਂ ਹਨ, ਪਰ ਲਾਇਸੈਂਸ ਦੇ ਨੋਟ ਨਾਲ ਮਨਜ਼ੂਰ ਕੋਈ ਨਹੀਂ |
+| an attached recording is waiting for the owner to tick Approved with proof kept | ਜੋੜੀ ਹੋਈ ਰਿਕਾਰਡਿੰਗ ਉਡੀਕ ਵਿੱਚ ਹੈ: ਮਾਲਕ ਨੇ ਸਬੂਤ ਸੰਭਾਲ ਕੇ "ਮਨਜ਼ੂਰ" ਉੱਤੇ ਨਿਸ਼ਾਨ ਲਾਉਣਾ ਹੈ |
+| no library row with this title | ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਇਸ ਸਿਰਲੇਖ ਦੀ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ |
+| no library row (title match is only defined for the main banis) | ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ (ਸਿਰਲੇਖ ਨਾਲ ਮੇਲ ਸਿਰਫ਼ ਮੁੱਖ ਬਾਣੀਆਂ ਲਈ ਹੁੰਦਾ ਹੈ) |
+| Library recording, plays in the app | ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਰਿਕਾਰਡਿੰਗ, ਐਪ ਵਿੱਚ ਚੱਲਦੀ ਹੈ |
+| Paath audio link, shown in the app | ਪਾਠ ਦੇ ਆਡੀਓ ਦਾ ਲਿੰਕ, ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ |
+| Paath audio link, pending (not shown) | ਪਾਠ ਦੇ ਆਡੀਓ ਦਾ ਲਿੰਕ, ਉਡੀਕ ਵਿੱਚ (ਨਹੀਂ ਦਿਸਦਾ) |
+| Attached recording, shown in the app | ਜੋੜੀ ਹੋਈ ਰਿਕਾਰਡਿੰਗ, ਐਪ ਵਿੱਚ ਦਿਸਦੀ ਹੈ |
+| Attached recording, not approved (not shown) | ਜੋੜੀ ਹੋਈ ਰਿਕਾਰਡਿੰਗ, ਮਨਜ਼ੂਰ ਨਹੀਂ (ਨਹੀਂ ਦਿਸਦੀ) |
+| Library, Nitnem and Paths (not tied to one bani) | ਲਾਇਬ੍ਰੇਰੀ, ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ (ਕਿਸੇ ਇੱਕ ਬਾਣੀ ਨਾਲ ਨਹੀਂ ਜੁੜੀ) |
+| Library, Nitnem and Paths (not shown in the app) | ਲਾਇਬ੍ਰੇਰੀ, ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ (ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦੀ) |
+| Not in any section | ਕਿਸੇ ਭਾਗ ਵਿੱਚ ਨਹੀਂ |
+| This bani is in no folder | ਇਹ ਬਾਣੀ ਕਿਸੇ ਫੋਲਡਰ ਵਿੱਚ ਨਹੀਂ |
+| In the app before your changes, in no folder now | ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਤੋਂ ਪਹਿਲਾਂ ਐਪ ਵਿੱਚ ਸੀ, ਹੁਣ ਕਿਸੇ ਫੋਲਡਰ ਵਿੱਚ ਨਹੀਂ |
+| Hidden: not shown in the app | ਲੁਕਾਇਆ: ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦਾ |
+| Folder with nothing to show | ਖ਼ਾਲੀ ਫੋਲਡਰ: ਦਿਖਾਉਣ ਲਈ ਕੁਝ ਨਹੀਂ |
+| Has recordings but is not in the tree | ਰਿਕਾਰਡਿੰਗਾਂ ਹਨ, ਪਰ ਤਰਤੀਬ ਵਿੱਚ ਨਹੀਂ |
+| Dasam Bani page {x1} | ਦਸਮ ਬਾਣੀ, ਪੰਨਾ {x1} |
+| BaniDB source {x1}, page {n2} | BaniDB ਸਰੋਤ {x1}, ਪੰਨਾ {n2} |
+| Shabads from {x1}, read live from BaniDB (heading only) | ਸ਼ਬਦ {x1} ਤੋਂ, ਉਸੇ ਵੇਲੇ BaniDB ਤੋਂ ਪੜ੍ਹੇ ਜਾਂਦੇ ਹਨ (ਸਿਰਫ਼ ਸਿਰਲੇਖ) |
+| The list is read live from BaniDB (heading only) | ਸੂਚੀ ਉਸੇ ਵੇਲੇ BaniDB ਤੋਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ (ਸਿਰਫ਼ ਸਿਰਲੇਖ) |
+| It stays beside Alphabet and sounds. | ਇਹ "ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ" ਦੇ ਨਾਲ ਹੀ ਰਹਿੰਦਾ ਹੈ। |
+| Levels 1 to {x1} | ਪੱਧਰ 1 ਤੋਂ {x1} |
+| More sections is not in the tree | "ਹੋਰ ਭਾਗ" ਤਰਤੀਬ ਵਿੱਚ ਨਹੀਂ |
+| In the app, not in the tree | ਐਪ ਵਿੱਚ ਹੈ, ਤਰਤੀਬ ਵਿੱਚ ਨਹੀਂ |
+| In the app, not in {x1} in the tree | ਐਪ ਵਿੱਚ ਹੈ, ਪਰ ਤਰਤੀਬ ਵਿੱਚ "{x1}" ਹੇਠ ਨਹੀਂ |
+| Two rows share one tree id | ਦੋ ਕਤਾਰਾਂ ਦਾ ਤਰਤੀਬ ਵਿੱਚ ਇੱਕੋ id ਹੈ |
+| A change you made is for an entry the app no longer has | ਤੁਹਾਡੀ ਇੱਕ ਤਬਦੀਲੀ ਉਸ ਚੀਜ਼ ਲਈ ਹੈ ਜੋ ਹੁਣ ਐਪ ਵਿੱਚ ਨਹੀਂ |
+| Its screen is switched off in App settings: the app does not show it | ਇਸ ਦਾ ਪੰਨਾ ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬੰਦ ਹੈ: ਐਪ ਇਸ ਨੂੰ ਨਹੀਂ ਦਿਖਾਉਂਦੀ |
+| points for a paath | ਇੱਕ ਪਾਠ ਦੇ ਅੰਕ |
+| points for a day of streak | ਲਗਾਤਾਰ ਹਰ ਦਿਨ ਦੇ ਅੰਕ |
+| points for a mala | ਇੱਕ ਮਾਲਾ ਦੇ ਅੰਕ |
+| default weight | ਆਮ ਵਜ਼ਨ |
+| seconds for each weight | ਹਰ ਵਜ਼ਨ ਦੇ ਸਕਿੰਟ |
+| shortest mala | ਸਭ ਤੋਂ ਛੋਟੀ ਮਾਲਾ |
+| from (minutes after midnight) | ਤੋਂ (ਅੱਧੀ ਰਾਤ ਤੋਂ ਬਾਅਦ ਦੇ ਮਿੰਟ) |
+| to (minutes after midnight) | ਤੱਕ (ਅੱਧੀ ਰਾਤ ਤੋਂ ਬਾਅਦ ਦੇ ਮਿੰਟ) |
+| kind of bonus | ਬੋਨਸ ਦੀ ਕਿਸਮ |
+| multiply by | ਗੁਣਾ |
+| fixed bonus | ਪੱਕਾ ਬੋਨਸ |
+| daily limit | ਰੋਜ਼ ਦੀ ਹੱਦ |
+| of one bani | ਇੱਕ ਬਾਣੀ ਦੀ |
+| of malas | ਮਾਲਾ ਦੀ |
+| streak | ਲਗਾਤਾਰ ਦਿਨ |
+| most days counted | ਵੱਧ ਤੋਂ ਵੱਧ ਗਿਣੇ ਦਿਨ |
+| grace day | ਛੋਟ ਦਾ ਦਿਨ |
+| weight of | ਵਜ਼ਨ: |
+| shortest time of | ਸਭ ਤੋਂ ਛੋਟਾ ਸਮਾਂ: |
+| Start the line with a 12-character track id, then \| and the artist | ਪੰਗਤੀ ਰਿਕਾਰਡਿੰਗ ਦੇ 12 ਅੱਖਰਾਂ ਵਾਲੇ id ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ, ਫਿਰ \| ਅਤੇ ਕਲਾਕਾਰ |
+| No track with id {x1} | {x1} id ਵਾਲੀ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ |
+| Track {x1} is listed twice | ਰਿਕਾਰਡਿੰਗ {x1} ਦੋ ਵਾਰ ਲਿਖੀ ਹੈ |
+| A Gurmukhi spelling needs the Roman name before it | ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ ਤੋਂ ਪਹਿਲਾਂ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਾਲਾ ਨਾਮ ਚਾਹੀਦਾ ਹੈ |
+| not a web address | ਇਹ ਵੈੱਬ ਪਤਾ ਨਹੀਂ |
+| only http and https links are checked | ਸਿਰਫ਼ http ਅਤੇ https ਲਿੰਕ ਜਾਂਚੇ ਜਾਂਦੇ ਹਨ |
+| links with a user name or password are not checked | ਜਿਸ ਲਿੰਕ ਵਿੱਚ ਵਰਤੋਂਕਾਰ ਨਾਮ ਜਾਂ ਪਾਸਵਰਡ ਹੋਵੇ, ਉਹ ਨਹੀਂ ਜਾਂਚਿਆ ਜਾਂਦਾ |
+| a bad redirect | ਲਿੰਕ ਗ਼ਲਤ ਪਤੇ ਉੱਤੇ ਭੇਜਦਾ ਹੈ |
+| The weight of bani {n1} | ਬਾਣੀ {n1} ਦਾ ਵਜ਼ਨ |
+| The minimum time of bani {n1} | ਬਾਣੀ {n1} ਦਾ ਘੱਟੋ-ਘੱਟ ਸਮਾਂ |
+| x (paath) | x (ਪਾਠ) |
+| y (streak) | y (ਲਗਾਤਾਰ ਦਿਨ) |
+| z (mala) | z (ਮਾਲਾ) |
+| Default weight | ਆਮ ਵਜ਼ਨ |
+| Minimum seconds per weight | ਹਰ ਵਜ਼ਨ ਦੇ ਘੱਟੋ-ਘੱਟ ਸਕਿੰਟ |
+| Minimum seconds per mala | ਹਰ ਮਾਲਾ ਦੇ ਘੱਟੋ-ਘੱਟ ਸਕਿੰਟ |
+| Amritvela start (minutes after midnight) | ਅੰਮ੍ਰਿਤਵੇਲੇ ਦਾ ਸ਼ੁਰੂ (ਅੱਧੀ ਰਾਤ ਤੋਂ ਬਾਅਦ ਦੇ ਮਿੰਟ) |
+| Amritvela end (minutes after midnight) | ਅੰਮ੍ਰਿਤਵੇਲੇ ਦਾ ਅੰਤ (ਅੱਧੀ ਰਾਤ ਤੋਂ ਬਾਅਦ ਦੇ ਮਿੰਟ) |
+| Amritvela multiplier | ਅੰਮ੍ਰਿਤਵੇਲੇ ਦਾ ਗੁਣਾ |
+| Amritvela flat bonus | ਅੰਮ੍ਰਿਤਵੇਲੇ ਦਾ ਪੱਕਾ ਬੋਨਸ |
+| Daily cap per bani | ਹਰ ਬਾਣੀ ਦੀ ਰੋਜ਼ ਦੀ ਹੱਦ |
+| Daily cap of malas | ਮਾਲਾ ਦੀ ਰੋਜ਼ ਦੀ ਹੱਦ |
+| Streak bonus cap (days) | ਲਗਾਤਾਰ ਦਿਨਾਂ ਦੇ ਬੋਨਸ ਦੀ ਹੱਦ (ਦਿਨ) |
+| The title | ਸਿਰਲੇਖ |
+| The description | ਵੇਰਵਾ |
+| Your first name | ਪਹਿਲਾ ਨਾਮ |
+| The category | ਸ਼੍ਰੇਣੀ |
+| What you want to post | ਕੀ ਪਾਉਣਾ ਹੈ |
+| The venue | ਥਾਂ |
+| The city | ਸ਼ਹਿਰ |
+| The country | ਦੇਸ਼ |
+| The contact name | ਸੰਪਰਕ ਦਾ ਨਾਮ |
+| The phone number | ਫ਼ੋਨ ਨੰਬਰ |
+| The WhatsApp number | WhatsApp ਨੰਬਰ |
+| Your name | ਨਾਮ |
+| Your city | ਸ਼ਹਿਰ |
+| Your registration number | ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ |
+| Kirat {x1}: changed ({x2}) | ਕਿਰਤ {x1}: ਬਦਲਿਆ ({x2}) |
+| Seva points: season {x1} started | ਸੇਵਾ ਅੰਕ: ਰੁੱਤ {x1} ਸ਼ੁਰੂ ਹੋਈ |
+| Radio stations: "{x1}" stays in the app whatever the hourly check finds | ਰੇਡੀਓ ਸਟੇਸ਼ਨ: "{x1}" ਐਪ ਵਿੱਚ ਰਹੇਗਾ, ਹਰ ਘੰਟੇ ਦੀ ਜਾਂਚ ਭਾਵੇਂ ਕੁਝ ਵੀ ਦੱਸੇ |
+| Radio stations: "{x1}" may be hidden by the hourly check again | ਰੇਡੀਓ ਸਟੇਸ਼ਨ: "{x1}" ਨੂੰ ਹਰ ਘੰਟੇ ਦੀ ਜਾਂਚ ਮੁੜ ਲੁਕਾ ਸਕਦੀ ਹੈ |
+| {x1} could not be read before this change, so there is no Undo. | ਇਸ ਤਬਦੀਲੀ ਤੋਂ ਪਹਿਲਾਂ {x1} ਪੜ੍ਹੀ ਨਹੀਂ ਗਈ, ਇਸ ਲਈ ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦੀ। |
+| App words: "{x1}" changed to "{x2}" ({x3}) | ਐਪ ਦੇ ਸ਼ਬਦ: "{x1}" ਬਦਲ ਕੇ "{x2}" ਕੀਤਾ ({x3}) |
+| App words: "{x1}" changed ({x2}) | ਐਪ ਦੇ ਸ਼ਬਦ: "{x1}" ਬਦਲਿਆ ({x2}) |
+| App words: "{x1}" back to the original ({x2}) | ਐਪ ਦੇ ਸ਼ਬਦ: "{x1}" ਮੁੜ ਮੂਲ ਸ਼ਬਦਾਂ ਵਿੱਚ ({x2}) |
+| nothing was different | ਕੁਝ ਵੱਖਰਾ ਨਹੀਂ ਸੀ |
+| The inbox is full, so nothing was undone. Delete an old message first. | ਸੁਨੇਹਿਆਂ ਦੀ ਥਾਂ ਭਰੀ ਹੋਈ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। ਪਹਿਲਾਂ ਕੋਈ ਪੁਰਾਣਾ ਸੁਨੇਹਾ ਮਿਟਾਓ। |
+| This post ended or was rejected so long ago that it is deleted for good, so nothing was undone. | ਇਹ ਪੋਸਟ ਬਹੁਤ ਪਹਿਲਾਂ ਖ਼ਤਮ ਜਾਂ ਨਾਮਨਜ਼ੂਰ ਹੋਈ ਸੀ ਅਤੇ ਸਦਾ ਲਈ ਮਿਟ ਚੁੱਕੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| Its author has sent this post again since, so nothing was undone. | ਲਿਖਣ ਵਾਲੇ ਨੇ ਇਹ ਪੋਸਟ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਭੇਜੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| Kirat is full just now, so nothing was undone. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| That post is not there any more, so nothing was undone. | ਉਹ ਪੋਸਟ ਹੁਣ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| That name is saved again already, so nothing was undone. | ਉਹ ਨਾਮ ਪਹਿਲਾਂ ਹੀ ਮੁੜ ਸੰਭਾਲਿਆ ਹੋਇਆ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| Somebody else uses that nickname now, so nothing was undone. | ਉਹ ਉਪਨਾਮ ਹੁਣ ਕੋਈ ਹੋਰ ਵਰਤਦਾ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| This entry was rejected so long ago that it is deleted for good, so nothing was undone. | ਇਹ ਐਂਟਰੀ ਬਹੁਤ ਪਹਿਲਾਂ ਨਾਮਨਜ਼ੂਰ ਹੋਈ ਸੀ ਅਤੇ ਸਦਾ ਲਈ ਮਿਟ ਚੁੱਕੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| The person has sent this entry again since, so nothing was undone. | ਉਸ ਵਿਅਕਤੀ ਨੇ ਇਹ ਐਂਟਰੀ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਭੇਜੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। |
+| Its profession is not in the list any more. Add the profession again first, so nothing was undone. | ਇਸ ਦਾ ਪੇਸ਼ਾ ਹੁਣ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ, ਇਸ ਲਈ ਕੁਝ ਵਾਪਸ ਨਹੀਂ ਹੋਇਆ। ਪਹਿਲਾਂ ਪੇਸ਼ਾ ਮੁੜ ਜੋੜੋ। |
+| Id must be 12 hex characters | id 12 ਅੱਖਰਾਂ ਦਾ ਹੋਵੇ (0 ਤੋਂ 9 ਅਤੇ a ਤੋਂ f) |
+| must start with https:// | https:// ਨਾਲ ਸ਼ੁਰੂ ਹੋਵੇ |
+| host {x1} is not allowed (allowed: {x2}) | {x1} ਸਾਈਟ ਦੀ ਆਗਿਆ ਨਹੀਂ (ਇਹਨਾਂ ਦੀ ਹੈ: {x2}) |
+| is not a valid link | ਠੀਕ ਲਿੰਕ ਨਹੀਂ |
+| Write the Gurmukhi name in Gurmukhi (no English letters) | ਗੁਰਮੁਖੀ ਨਾਮ ਗੁਰਮੁਖੀ ਵਿੱਚ ਲਿਖੋ (ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਨਹੀਂ) |
+| Ang must be a number (e.g. 847) or a range (e.g. 847-848) | ਅੰਗ ਇੱਕ ਨੰਬਰ (ਜਿਵੇਂ 847) ਜਾਂ ਦੋ ਨੰਬਰਾਂ ਵਿਚਕਾਰ (ਜਿਵੇਂ 847-848) ਲਿਖੋ |
+| Ang must be from 1 to 1430, the lower one first | ਅੰਗ 1 ਤੋਂ 1430 ਤੱਕ ਹੋਵੇ, ਛੋਟਾ ਪਹਿਲਾਂ |
+| Shabad number must be digits only | ਸ਼ਬਦ ਨੰਬਰ ਵਿੱਚ ਸਿਰਫ਼ ਅੰਕ ਹੋਣ |
+| Use the BaniDB bani id, a whole number (Japji Sahib is 2, Sukhmani Sahib 31) | BaniDB ਵਾਲਾ ਬਾਣੀ id ਲਿਖੋ, ਪੂਰਾ ਨੰਬਰ (ਜਪੁਜੀ ਸਾਹਿਬ 2 ਹੈ, ਸੁਖਮਨੀ ਸਾਹਿਬ 31) |
+| The link is not a valid web address | ਲਿੰਕ ਠੀਕ ਵੈੱਬ ਪਤਾ ਨਹੀਂ |
+| {ang} and {ang4} can be used only in a written (text) row for Angs | {ang} ਅਤੇ {ang4} ਸਿਰਫ਼ ਅੰਗਾਂ ਵਾਲੀ ਲਿਖਤੀ ਵਿਆਖਿਆ ਦੀ ਕਤਾਰ ਵਿੱਚ ਵਰਤੇ ਜਾ ਸਕਦੇ ਹਨ |
+| Use one of the Nitnem bani ids: {x1} | ਨਿਤਨੇਮ ਦੀ ਕਿਸੇ ਬਾਣੀ ਦਾ id ਲਿਖੋ: {x1} |
+| From Ang must be a number from 1 to {x1} | "ਅੰਗ ਤੋਂ" ਵਿੱਚ 1 ਤੋਂ {x1} ਤੱਕ ਦਾ ਨੰਬਰ ਲਿਖੋ |
+| To Ang must be a number from 1 to {x1} | "ਅੰਗ ਤੱਕ" ਵਿੱਚ 1 ਤੋਂ {x1} ਤੱਕ ਦਾ ਨੰਬਰ ਲਿਖੋ |
+| To Ang must not be before From Ang | "ਅੰਗ ਤੱਕ" ਵਾਲਾ ਅੰਗ "ਅੰਗ ਤੋਂ" ਵਾਲੇ ਤੋਂ ਪਹਿਲਾਂ ਦਾ ਨਾ ਹੋਵੇ |
+| The official address must start with https:// | ਅਧਿਕਾਰਤ ਪਤਾ https:// ਨਾਲ ਸ਼ੁਰੂ ਹੋਵੇ |
+| Date must look like 2026-11-09 | ਤਾਰੀਖ਼ 2026-11-09 ਵਾਂਗ ਲਿਖੋ |
+| {x1} (Ang {x2} to {x3}) | {x1} (ਅੰਗ {x2} ਤੋਂ {x3}) |
+| Fill in the BaniDB bani id for a bani | ਬਾਣੀ ਲਈ BaniDB ਵਾਲਾ ਬਾਣੀ id ਭਰੋ |
+| A line can be marked yes only with the name of the granthi who approved it. | ਪੰਗਤੀ ਉੱਤੇ "ਹਾਂ" ਤਾਂ ਹੀ ਲੱਗ ਸਕਦੀ ਹੈ ਜੇ ਉਸ ਗ੍ਰੰਥੀ ਦਾ ਨਾਮ ਲਿਖਿਆ ਹੋਵੇ ਜਿਸ ਨੇ ਮਨਜ਼ੂਰ ਕੀਤੀ। |
+| Line {x1} must look like ਸ਼ਬਦ = meaning | ਪੰਗਤੀ {x1} "ਸ਼ਬਦ = ਅਰਥ" ਵਾਂਗ ਲਿਖੋ |
+| There is no headline to show yet. | ਅਜੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸੁਰਖ਼ੀ ਨਹੀਂ। |
+| {x1} needs {x2} line, one for each Gurmukhi line | {x1}: {x2} ਪੰਗਤੀ ਚਾਹੀਦੀ ਹੈ, ਹਰ ਗੁਰਮੁਖੀ ਪੰਗਤੀ ਲਈ ਇੱਕ |
+| {x1} needs {x2} lines, one for each Gurmukhi line | {x1}: {x2} ਪੰਗਤੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ, ਹਰ ਗੁਰਮੁਖੀ ਪੰਗਤੀ ਲਈ ਇੱਕ |
+| read less than 10 minutes ago | 10 ਮਿੰਟ ਤੋਂ ਘੱਟ ਪਹਿਲਾਂ ਪੜ੍ਹਿਆ ਸੀ |
+| waiting after an error | ਗ਼ਲਤੀ ਤੋਂ ਬਾਅਦ ਉਡੀਕ ਵਿੱਚ |
+| not an RSS feed | ਇਹ RSS feed ਨਹੀਂ |
+| could not be read | ਪੜ੍ਹਿਆ ਨਹੀਂ ਗਿਆ |
+| ways disagree | ਤਰੀਕੇ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ |
+| no match | ਮੇਲ ਨਹੀਂ |
+| must be an https audio file or stream, or a YouTube, SoundCloud, Spotify or Apple Music player | https ਆਡੀਓ ਫ਼ਾਈਲ ਜਾਂ ਪ੍ਰਸਾਰਣ, ਜਾਂ YouTube, SoundCloud, Spotify ਜਾਂ Apple Music ਦਾ ਪਲੇਅਰ ਹੋਵੇ |
+| Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then. | ਗਤਕੇ ਅਤੇ ਦਸਤਾਰ ਸਜਾਉਣ ਦੀਆਂ ਵੀਡੀਓ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਇਜਾਜ਼ਤ ਜਾਂ ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ ਚਾਹੀਦਾ ਹੈ (ਕੌਣ ਆਗਿਆ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਕਿਵੇਂ)। ਓਨਾ ਚਿਰ ਹਾਲਤ "ਜਾਂਚ ਬਾਕੀ" ਰੱਖੋ। |
+| Line {n1} is longer than {x2} letters. | ਪੰਗਤੀ {n1} ਵਿੱਚ {x2} ਤੋਂ ਵੱਧ ਅੱਖਰ ਹਨ। |
+| Line {n1} looks like Gurbani, which is not used as affirmation text. | ਪੰਗਤੀ {n1} ਗੁਰਬਾਣੀ ਜਾਪਦੀ ਹੈ, ਜੋ ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦਾਂ ਵਜੋਂ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ। |
+| Plain text only: no < or > signs. | ਸਿਰਫ਼ ਸਾਦੀ ਲਿਖਤ: < ਜਾਂ > ਨਿਸ਼ਾਨ ਨਹੀਂ। |
+| Fill in From Ang | "ਅੰਗ ਤੋਂ" ਭਰੋ |
+| Fill in To Ang | "ਅੰਗ ਤੱਕ" ਭਰੋ |
 
 ## Short words: menu, headings, buttons, boxes (513), backend/adminwordspage.js
 

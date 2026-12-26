@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { answers, labels, left, plain, sweep } from './dash.mjs';
+import { answers, labels, left, NEWS_STEPS, plain, sweep } from './dash.mjs';
 import { buildDashboardList } from '../audit/native-list.mjs';
 
 const require = createRequire(import.meta.url), ok = (m) => console.log('ok  :', m);
@@ -18,6 +18,10 @@ const pages = sweep(), boxes = labels(), said = answers();
 ok(`${complain('Lines of the pages', pages)} lines of the pages`);
 ok(`${complain('Switches, sections or boxes', boxes)} labels from the server`);
 ok(`${complain('Answers of the server', said)} answers of the server`);
+
+const steps = NEWS_STEPS(); assert.ok(steps.length > 20, 'the steps of the news log are read'); for (const x of steps) assert.ok(!left(x), 'a step of the news log with no Punjabi: ' + x);
+// Words that come from the server and stand in a table: the cell is marked data-ours, or they would stay English.
+for (const [f, re] of [['cannotplay.js', /plain http/], ['radiocheck.js', /no sound/], ['news.js', /^Public RSS feed/], ['structureadmin.js', /in no folder/], ['dailyhukamnama.js', /^not asked/], ['server.js', /^App words: /]]) assert.ok(boxes.some((r) => r.at.startsWith(f) && re.test(plain(r.en))), 'read: ' + f);
 
 // The reading itself: it would be a quiet pass if it stopped seeing whole parts of the dashboard.
 const has = (rows, re) => rows.some((r) => re.test(plain(r.en)));
