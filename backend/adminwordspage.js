@@ -90,7 +90,7 @@
     [/^Filter by (\w+)$/, 'ਇਸ ਅਨੁਸਾਰ ਛਾਂਟੋ: {1}'], [/^Filter (.+)$/, 'ਛਾਂਟੋ: {1}'], [/^Search (.+)$/, 'ਲੱਭੋ: {1}'], [/^Select (.+)$/, 'ਚੁਣੋ: {1}'], [/^Open folder (.+)$/, 'ਫੋਲਡਰ ਖੋਲ੍ਹੋ: {1}'], [/^Close folder (.+)$/, 'ਫੋਲਡਰ ਬੰਦ ਕਰੋ: {1}'],
   ];
   const NAMED = [
-    [/^([^:]{1,34}):$/, '{1}:'], [/^([^:]{1,34}): (.+)$/, '{1}: {2}'], [/^(.{1,34}) \(([\d,]+)\)$/, '{1} ({2})'],
+    [/^([^:]{1,34}):$/, '{1}:'], [/^([^:]{1,34}): (.+)$/, '{1}: {2}'], [/^(.{1,60}) \(([\d,]+)\)$/, '{1} ({2})'],
   ];
   const has = (t) => Object.prototype.hasOwnProperty.call(PA, t);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -101,7 +101,7 @@
   // Punjabi puts it). Lines with {} are kept by how they begin or end, so one line is held against a few of them only.
   const exact = new Map(), begins = new Map(), ends = new Map(), loose = []; let said = new Map();
   const safe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const HOLE = /\{([nxs]\d?)\}|<(\d)>|<\/(\d)>|<(\d)\/>/g;
+  const HOLE = /\{([nx]\d|s)\}|<(\d)>|<\/(\d)>|<(\d)\/>/g;
   function compile(en, pa) {
     let re = '^', at = 0; const names = [], tags = new Map();
     for (const m of en.matchAll(HOLE)) {
@@ -111,27 +111,33 @@
       else if (m[3]) re += `</\\${tags.get(m[3])}>`;
       else { names.push('<' + m[4]); re += '<(\\d)/>'; }
     }
-    return { re: new RegExp(re + safe(en.slice(at)) + '$'), names, pa };
+    return { re: new RegExp(re + safe(en.slice(at)) + '$'), names, pa, quoted: [...en.matchAll(/"\{(x\d?)\}"/g)].map((q) => q[1]) };
   }
   function add(words) {
     for (const [en, pa] of Object.entries(words)) {
-      if (!/\{[nxs]\d?\}|<\d/.test(en)) { exact.set(en, pa); continue; }
+      if (!/\{([nx]\d|s)\}|<\d/.test(en)) { exact.set(en, pa); continue; }
       const line = compile(en, pa), first = en.search(HOLE), head = en.slice(0, first), tail = /[^}>]*$/.exec(en)[0];
       const put = (map, k) => { if (!map.has(k)) map.set(k, []); map.get(k).push(line); };
-      line.weight = en.replace(HOLE, '').length;
+      line.weight = en.replace(HOLE, '').length; line.loose = line.weight < 30 && /^\{x/.test(en);
+      line.weak = line.weight < 16; // "Play {x1}": tried last, or it would take a whole sentence that begins with Play
       if (head.length > 2) put(begins, head.slice(0, 3)); else if (tail.length > 2) put(ends, tail.slice(-3)); else loose.push(line);
     }
     for (const l of [...begins.values(), ...ends.values(), loose]) l.sort((a, b) => b.weight - a.weight); // the closest line first
     said = new Map();
   }
   const word = (x) => { const t = x.trim(); if (!t || !/[A-Za-z]/.test(t)) return x; const w = said1(t); return w === null ? x : x.replace(t, () => w); };
+  // Words in "quotes" are somebody's own: never changed. A short line that begins with any words ("{x1} put back") would match
+  // the end of many an English sentence: with a piece of one in it, it does not count (null).
+  const SENTENCE = /(^|[^A-Za-z"])[a-z]+ [a-z]+ [a-z]+/;
   function fill(line, m) {
     const v = {}; line.names.forEach((n, i) => { v[n] = m[i + 1]; });
-    return line.pa.replace(HOLE, (all, hole, open, shut, single) => (hole ? word(v[hole] ?? '') : open ? `<${v['<' + open]}>` : shut ? `</${v['<' + shut]}>` : `<${v['<' + single]}/>`)).replace(/ {2,}/g, ' ').trim();
+    const inside = (hole) => (line.quoted.includes(hole) ? v[hole] : word(v[hole] ?? ''));
+    if (line.loose && line.names.some((n) => n[0] === 'x' && !line.quoted.includes(n) && SENTENCE.test(inside(n)))) return null;
+    return line.pa.replace(HOLE, (all, hole, open, shut, single) => (hole ? inside(hole) : open ? `<${v['<' + open]}>` : shut ? `</${v['<' + shut]}>` : `<${v['<' + single]}/>`)).replace(/ {2,}/g, ' ').trim();
   }
-  const long = (t) => {
-    if (exact.has(t)) return exact.get(t);
-    for (const list of [begins.get(t.slice(0, 3)), ends.get(t.slice(-3)), loose]) for (const line of list || []) { const m = line.re.exec(t); if (m) return fill(line, m); }
+  const long = (t, weak = false) => {
+    if (weak ? t.length > 160 : exact.has(t)) return weak ? null : exact.get(t);
+    for (const list of [begins.get(t.slice(0, 3)), ends.get(t.slice(-3)), loose]) for (const line of list || []) { if (line.weak !== weak) continue; const m = line.re.exec(t), pa = m && fill(line, m); if (pa) return pa; }
     return null;
   };
   // By a pattern: {1} is said in Punjabi too when it is one of ours; "Name: value" only when the name is.
@@ -157,7 +163,7 @@
   // Whole, or sentence by sentence (joined as long as they can be), when every one of them is known.
   function said1(t) {
     if (said.has(t)) return said.get(t);
-    let out = whole(t);
+    const one = /^<(\d)>([^<]*)<\/\1>$/.exec(t); let out = one ? said1(one[2]) : whole(t); if (one && out !== null) out = `<${one[1]}>${out}</${one[1]}>`;
     if (out === null) {
       const s = sentences(t), got = []; let i = 0;
       if (s.length > 1 && s.length < 30) {
@@ -168,7 +174,8 @@
         if (i === s.length) out = got.join(' ');
       }
     }
-    out ??= rule(t, NAMED);
+    if (out === null) for (const by of [' · ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
+    out ??= long(t, true) ?? rule(t, NAMED);
     if (said.size > 5000) said = new Map(); said.set(t, out); return out;
   }
   // The Punjabi of one line, or null when there is none (the line then stays in English).

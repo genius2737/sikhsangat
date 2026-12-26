@@ -131,10 +131,13 @@ export function sweep() {
   return all;
 }
 // The labels the server gives the dashboard: App settings, the sections with their boxes and choices.
-const LABELS = new Set(['label', 'hint', 'help', 'what', 'placeholder', 'title', 'note', 'desc', 'name']);
+const LABELS = new Set(['label', 'hint', 'help', 'what', 'placeholder', 'title', 'note', 'desc', 'name', 'notice', 'intro']);
 export function labels() {
   const inside = (names) => (n) => { let p = n, key = ''; for (; p; p = p.parent) { if (!key && ts.isPropertyAssignment(p)) key = p.name.text; if (ts.isVariableDeclaration(p) && names.includes(p.name.text)) return LABELS.has(key); } return false; };
-  return [...stringsOf('server.js', readFile('server.js'), inside(['SCHEMA', 'CONFIG_FIELDS', 'ORDERABLE'])), ...stringsOf('review.js', readFile('review.js'), inside(['FLAGS']))].map((l) => ({ ...l, en: l.en.replace(/^Feature: /, '') }));
+  // A section or a box, written in any file: { label, fields } or { key, label }.
+  const box = (n) => { let p = n; while (p && !ts.isPropertyAssignment(p)) p = p.parent; if (!p || !LABELS.has(p.name.text) || !ts.isObjectLiteralExpression(p.parent)) return false; const has = p.parent.properties.map((x) => x.name?.text); return has.includes('fields') || (has.includes('key') && has.includes('label') && has.includes('type')); };
+  const files = fs.readdirSync(BACK).filter((f) => /\.js$/.test(f) && !/test\.js$|^admin|^run-tests/.test(f) && /\b(fields|key): /.test(readFile(f)));
+  return [...stringsOf('server.js', readFile('server.js'), inside(['SCHEMA', 'CONFIG_FIELDS', 'ORDERABLE'])), ...files.flatMap((f) => stringsOf(f, readFile(f), box)), ...stringsOf('structuremore.js', readFile('structuremore.js'), (n) => { for (let p = n; p; p = p.parent) if (ts.isVariableDeclaration(p)) return p.name.getText() === 'WHY'; return false; }), ...stringsOf('review.js', readFile('review.js'), inside(['FLAGS']))].map((l) => ({ ...l, en: l.en.replace(/^Feature: /, '') }));
 }
 // What the server answers when something is refused.
 const FOR_PROGRAMS = /^(SangatSaathiNews|You sort news|fires|offset|limit|lat|url|hidden|paused|kind|action|items|sources|gender|letter|karaoke|tune|play|grade|sort|from|keep|id|target|date|status|model|redirect|page|baniId|GET|not |bad |too |already |lines|switched off|Use \/api|Expected an object|Send )\b|robots only/;
@@ -154,18 +157,13 @@ export const KEEP = /\b(Sangat Saathi|AMRITVELA TRUST LIVE|SikhNet Play|SikhNet|
 const CODE = /npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json\.bak|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
 // What the owner has to type or read letter by letter: values of a setting or a column, examples of typing, headings of a file in docs.
 const AS_IS = /\b(Shabad OS|owner to ask|deployable yes|Subliminal Affirmation|approx\.|week, month, season|all(?= ਹੋਣਾ)|(review|on|off|free|once|signedout|google)(?=\)| =| ਲਈ)|HAR-preet|preet|paani|vaahiguroo|namaste|true|false|null|tag|ids|conf|sung|sequence|trackId|mera man lochai gur darshan taaee|bhai-harjinder-singh-sri-nagar-wale|Start-Affirmations|Harmonium, Nitnem|Chandi di Vaar(?= ਲਿਖ)|Raag list|Our own copies|Tune guide|via list|\bapi|\bhs|urls)/g;
-const SAMPLES = ['12', 'KEEPME', ''];
 export function left(en) { // what stays in English of a line, or '' when none of it does
   const one = (t) => {
-    const holes = [...new Set(t.match(HOLE) || [])]; let best = null;
-    const tries = holes.length ? [...SAMPLES.map(() => null), null] : [null];
-    for (let i = 0; i < tries.length; i++) {
-      const line = holes.reduce((s, h, k) => s.replaceAll(h, kindOf(h) === 'n' ? '12' : kindOf(h) === 's' ? 's' : i < 3 ? SAMPLES[i] : SAMPLES[k % 2]), t).replace(/<(\d)><\/\1>/g, '<$1>KEEPME</$1>').replace(/\s+/g, ' ').trim();
-      if (!WORD.test(line.replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, ''))) { best = ''; break; }
-      const pa = W.say(line); const rest = pa === null ? line : pa.replace(/<\/?\d\/?>/g, ' ').replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, '').match(/[A-Za-z]{2,}[^\u0A00-\u0A7F]*/g)?.join(' … ') || '';
-      if (best === null || rest.length < best.length) best = rest; if (!best) break;
-    }
-    return best;
+    // Somebody's name in every hole: a line that only works while a hole is empty has no Punjabi.
+    const line = t.replace(HOLE, (h) => ({ n: '12', s: 's' }[kindOf(h)] || 'KEEPME')).replace(/\s+/g, ' ').trim();
+    if (!WORD.test(line.replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, ''))) return '';
+    const pa = W.say(line); if (pa === null) return line;
+    return pa.replaceAll('KEEPME', ' ').replace(/<\/?\d\/?>/g, ' ').replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, '').match(/[A-Za-z]{2,}[^\u0A00-\u0A7F]*/g)?.join(' … ') || '';
   };
   if (!en.startsWith('\u0001')) return one(en);
   const [, whole, parts] = en.split('\u0001'); const w = one(whole); if (!w) return '';
