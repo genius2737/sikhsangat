@@ -121,7 +121,7 @@ export function Card({ children, style, onPress, tone = 'default', accessibility
   // A raised paper card: thin line all round and a thicker bottom edge. Depth comes from the edge and the surface step,
   // never a shadow (docs/DESIGN-RULES.md). The navy block is its own step, so it takes no extra edge.
   const surface: ViewStyle =
-    tone === 'navy' ? { backgroundColor: t.navy, borderColor: t.navy }
+    tone === 'navy' ? { backgroundColor: t.navy, borderColor: t.navy, borderRadius: radius.card }
     : tone === 'mint' ? raised(t, t.mint)
     : tone === 'sand' ? raised(t, t.sand)
     : raised(t);

@@ -147,7 +147,7 @@ export default function Kirat() {
         {tab !== 'ardas' && (list.cities.length || city) ? (
           <Picker label={TEXT.city} empty={TEXT.allCities} value={city} selected={city.toLowerCase()}
             options={[{ id: '', label: TEXT.allCities }, ...(list.cities.some((c) => c.name.toLowerCase() === city.toLowerCase()) || !city ? list.cities : [{ name: city, count: 0 }, ...list.cities]).map((c) => ({ id: c.name.toLowerCase(), label: c.count ? `${c.name} (${c.count})` : c.name }))]}
-            onSelect={(id) => setCity(id ? (list.cities.find((c) => c.name.toLowerCase() === id)?.name ?? city) : '')} last />
+            onSelect={(id) => setCity(id ? (list.cities.find((c) => c.name.toLowerCase() === id)?.name ?? city) : '')} />
         ) : null}
       </View>
       {tab === 'seva' ? <Text style={[typo('small', TEXT.sevaNote), { color: t.sub, marginTop: 4 }]}>{TEXT.sevaNote}</Text> : null}

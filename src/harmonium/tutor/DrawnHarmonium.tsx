@@ -17,8 +17,8 @@ import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
 import { bothNames } from '../guided';
 import { webKeyProps } from '../webKeys';
-import { useKeyName } from '../useSay';
-import { KEY_COUNT, keyAt, keyboardLayout, keyLabel, markWord, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from '../logic';
+import { keyFace, useKeyLabel, useKeyName } from '../useSay';
+import { KEY_COUNT, keyAt, keyboardLayout, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from '../logic';
 import { bellowsFolds, canStep, follow, glowRings, grainPaths, harmoniumFrame, snapStart, step, type Frame, type Orientation } from './frame';
 
 export type DrawnHarmoniumProps = {
@@ -265,6 +265,7 @@ const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, tex
 }) {
   const ct = useChrome();
   const keyName = useKeyName();
+  const keyLabel = useKeyLabel();
   const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
   const western = both ? bothNames(r.key, shift).western : '';
   const ink = lit ? C.glowInk : r.black ? C.inkOnEbony : C.inkOnIvory;
@@ -281,8 +282,8 @@ const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, tex
         <View style={{ alignItems: 'center', gap: 2 }}>
           {l.octave === 'taar' || l.octave === 'ati-taar' ? <View style={{ flexDirection: 'row', gap: 2 }}>{dot}{l.octave === 'ati-taar' ? dot : null}</View> : null}
           {l.tivra ? <View style={{ width: 2, height: 7, backgroundColor: ink }} /> : null}
-          {r.black && markWord(l) ? <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.bold, fontSize: 12, color: ink }}>{markWord(l)}</Text> : null}
-          <Text allowFontScaling={false} style={{ fontFamily: fonts.bold, fontSize: size, color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }}>{l.text}</Text>
+          {r.black && l.mark ? <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[keyFace(l.mark, 12), { color: ink }]}>{l.mark}</Text> : null}
+          <Text allowFontScaling={false} style={[keyFace(l.text, size), { color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }]}>{l.text}</Text>
           {l.octave === 'mandra' ? dot : null}
           {western ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: Math.round((r.black ? 10 : 11) * Math.min(textScale, 1.2)), color: ink }}>{western}</Text> : null}
         </View>

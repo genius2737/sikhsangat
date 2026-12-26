@@ -17,6 +17,8 @@ import {
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
+import { sourceName } from '@/sources/strings';
+import { baniIn } from '@/nitnem/baniIn';
 import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
@@ -55,7 +57,7 @@ export default function Read() {
     );
   }
   const key = readerKey(target);
-  const srcName = (s: SourceId) => (lang === 'pa' ? SOURCES[s].pa : s === 'D' ? L.dasam : SOURCES[s].en);
+  const srcName = (s: SourceId) => sourceName(lang, s, SOURCES);
 
   const load = async (): Promise<SourceVerse[]> => {
     let out: SourceVerse[] = [];
@@ -78,7 +80,7 @@ export default function Read() {
       const i = ids.indexOf(target.n);
       out = u.verses;
       next = {
-        ...EMPTY, title: srcName(target.src), sub: [i >= 0 ? L.sectionN(i + 1) : '', u.writer ?? ''].filter(Boolean).join(' · '), source: target.src, fromCache: u.fromCache,
+        ...EMPTY, title: srcName(target.src), sub: [i >= 0 ? L.sectionN(i + 1) : '', ct(u.writer ?? '')].filter(Boolean).join(' · '), source: target.src, fromCache: u.fromCache,
         prev: i > 0 ? { ...target, n: ids[i - 1] } : null,
         next: i >= 0 && i < ids.length - 1 ? { ...target, n: ids[i + 1] } : null,
       };
@@ -88,7 +90,7 @@ export default function Read() {
       const len = b.choices.includes(target.len) ? target.len : b.choices[0] ?? 's';
       out = baniText(b.items, len);
       // The header carries our clean name, the line under the Gurmukhi heading only the source: the name once each.
-      const clean = baniTitle(target.n, b.translit);
+      const clean = lang === 'en' ? baniTitle(target.n, b.translit) : baniIn(lang, target.n, baniTitle(target.n, b.translit));
       next = { ...EMPTY, title: ownBani('pa', target.n) || b.name || ct('Bani {n}', { n: target.n }), head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
       setLast('banis', b.name || String(target.n));
     } else {
@@ -125,7 +127,7 @@ export default function Read() {
         errorOf={extras.errorOf}
         errorExtra={
           <View style={[column, { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }]}>
-            <Pill label={SOURCES.G.en} icon="book-outline" onPress={() => router.push('/sggs')} />
+            <Pill label={srcName('G')} icon="book-outline" onPress={() => router.push('/sggs')} />
             <Pill label={regroup ? ({ pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ', en: 'Granths' })[lang] : L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
           </View>
         }
@@ -139,7 +141,7 @@ export default function Read() {
           <View style={{ marginBottom: 24 }}>
             <GText size={26} bold>{info.title}</GText>
             <Text style={[typo('small', info.fromCache ? L.offlineCopy : ''), { color: t.sub, marginTop: 2 }]}>
-              {[info.source ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
+              {[info.source ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${srcName(info.source)}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
             </Text>
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>

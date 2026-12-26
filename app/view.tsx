@@ -32,6 +32,7 @@ export default function View_() {
   const saved = useSavedPages();
   const p = useLocalSearchParams<{ url?: string; title?: string; source?: string; snippet?: string; published?: string; page?: string; nosaved?: string }>();
   const url = one(p.url);
+  const from = say(sourceLine(url, one(p.source)));
   // A page of the four sites with saved copies: the list of saved pages may still be on its way (a cold start), so the
   // screen waits for it (3 seconds at most) before it decides, and never moves away once it has drawn the page.
   // nosaved=1: the reader found no saved copy and sent the page here (src/savedpages), so it is shown as a page.
@@ -86,7 +87,7 @@ export default function View_() {
       {header}
       <View testID="link-viewer-source" style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: t.line, backgroundColor: t.card, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="globe-outline" size={16} color={t.sub} />
-        <Text numberOfLines={2} style={[typo('small', sourceLine(url, one(p.source))), { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
+        <Text numberOfLines={2} style={[typo('small', from), { color: t.sub, flex: 1 }]}>{from}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
         <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}

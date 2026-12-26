@@ -150,6 +150,7 @@ export type Item = {
   label?: L; // titles of screens, in the three languages
   gurmukhi?: string;
   hindi?: string;
+  own?: { pa?: string; hi?: string }; // our own words for the title in those languages (a story's)
   detail?: string;
   source?: SourceId | 'mixed';
   unsure?: boolean; // a calendar day that is not confirmed yet
@@ -163,7 +164,7 @@ export type Hit = { item: Item; score: number };
 
 const KIND_WEIGHT: Record<Kind, number> = { go: 1.04, bani: 1.02, line: 0.96, track: 0.97, name: 0.95, sakhi: 0.97, guru: 0.98, person: 0.97, event: 0.96, vyakhya: 0.95, radio: 0.94 };
 
-export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) : lang === 'pa' && it.gurmukhi ? it.gurmukhi : lang === 'hi' && it.hindi ? it.hindi : it.title);
+export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) : lang !== 'en' && it.own?.[lang] ? it.own[lang]! : lang === 'pa' && it.gurmukhi ? it.gurmukhi : lang === 'hi' && it.hindi ? it.hindi : it.title);
 
 // ---------- screens (direct jump) ----------
 
@@ -293,6 +294,7 @@ const rows = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 
 export const sakhiItems = (list: unknown): Item[] => rows(list).filter((s) => str(s?.id) && str(s?.title)).map((s) => ({
   id: 'sakhi:' + s.id, kind: 'sakhi' as const, title: str(s.title), detail: str(s.guru),
+  own: { pa: str(s.titlePa ?? s.extra?.titlePa), hi: str(s.titleHi ?? s.extra?.titleHi) },
   target: { pathname: '/sakhi/[id]', params: { id: str(s.id) } }, names: [str(s.title)], extra: [str(s.guru), str(s.summary)].filter(Boolean),
 }));
 

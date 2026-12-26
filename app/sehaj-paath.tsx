@@ -39,7 +39,7 @@ export default function SehajPaath() {
   const tracks = useSehajTracks(on('sehaj'));
   const READY = onServer(tracks, have);
   const intro = READY.length === tracks.length ? ct(TEXT.intro, { name: RECITER }) : ct(TEXT.introSome, { name: RECITER });
-  const title = ct(TITLE_WORDS, { name: RECITER }), some = ct(TEXT.some), licence = (DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE;
+  const title = ct(TITLE_WORDS, { name: RECITER }), some = ct(TEXT.some), licence = (DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : ct(LICENCE);
   const placeholder = ct('Search by Ang number');
   if (!on('sehaj')) return <Screen style={COLUMN}><Stack.Screen options={{ title: header('Sehaj Paath') }} /><P>{ct(TEXT.off)}</P></Screen>;
   // Search (feat_list_search): by Ang number or by the recording's name.

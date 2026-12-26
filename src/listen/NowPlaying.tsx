@@ -15,7 +15,7 @@ import { Dropdown, type Choice } from '@/dropdown/Dropdown';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
-import { trRagiLine } from './say';
+import { trRagiLine, trSource } from './say';
 import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
@@ -127,6 +127,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
   // Amritvela Trust is an organisation's name: kept as written. Sehaj Paath is a screen name, so it follows the top bar.
   const kindLabel = item.kind === 'amritvela' ? 'Amritvela Trust' : item.kind === 'sehaj' ? tr('Sehaj Paath') : item.kind === 'sangrand' ? ct('Sangrand') : item.kind === 'hukamnama' ? ct('Hukamnama') : ct(item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : kirtan ? 'Kirtan' : 'Live radio');
+  const credit = trSource(item.credit ?? '', ct);
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -141,7 +142,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
       <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
       {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[typo('small', flag('track', item.id, item.title)), { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
-      <Text style={[typo('small', subtitle(item)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>
+      <Text style={[typo('small', subtitle(item, ct)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item, ct)}</Text>
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
         // The singer's Gurmukhi name sits inside this one line, so the line takes the Gurmukhi line height.
         <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center', lineHeight: (item.artist && item.artistGurmukhi) || hasGurmukhi(item.author) ? GURMUKHI_LINE(type.small.fontSize) : type.small.lineHeight }]} numberOfLines={1}>
@@ -191,8 +192,8 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {phase === 'error' || stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play next track')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[typo('small', item.credit), { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
-      {station ? <Text style={[typo('small', item.credit), { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
+      {station ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
       {words ? texts : null}
 
       {/* Everything else sits under More, so the card shows eight controls: Volume, Close, Back, Previous, Play, Next,
@@ -207,7 +208,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
           {/* The ragi, and Previous Ragi / Next Ragi in words, so they are never taken for the Shabad skip above. */}
           {ragi.supported ? (
             <View style={{ marginTop: 4 }}>
-              <RagiPicker nav={ragi} subtitleText={subtitle(item)} bar={playBar} />
+              <RagiPicker nav={ragi} subtitleText={subtitle(item, ct)} bar={playBar} />
               <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
                 {textBtn(ct('Previous {cap}', { cap: ragiCap }), ct(ragi.prevFrom === 'list' ? 'Previous {word}: play the {word} before this one in the list' : 'Previous {word}: play the {word} heard before', { word: ragiWord }), ragi.prev, !ragi.prevOn)}
                 {textBtn(ct('Next {cap}', { cap: ragiCap }), ct(endMode === 'shuffle' ? 'Next {word}: play a different {word}, picked at random' : 'Next {word}: play a different {word}, next in the list', { word: ragiWord }), ragi.next, !ragi.on)}

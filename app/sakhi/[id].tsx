@@ -8,7 +8,7 @@ import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { useApp } from '@/store';
 import { Sakhi as Story, TEXT_SIZES, favKey, neighbours, paragraphs, shareText, stepTextSize } from '@/sakhis/logic';
-import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
+import { useSakhiIn, useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
 import { ReviewNote, Sources, useSection } from '@/review/components';
 import { LANG_OWN, WordLangChooser } from '@/reading/LanguageChooser';
 import { useWordLangs } from '@/reading/letters';
@@ -41,21 +41,23 @@ function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }
   const t = useTheme();
   const ct = useChrome();
   const lines = useLines();
+  const sakhiLine = useSakhiIn();
   if (!story) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
+  const title = sakhiLine(story).title;
   const stepWord = next ? ct('Next') : ct('Previous');
   return (
     <Pressable
       style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
       accessibilityRole="button"
-      accessibilityLabel={ct(next ? 'Next story: {title}' : 'Previous story: {title}', { title: story.title })}
+      accessibilityLabel={ct(next ? 'Next story: {title}' : 'Previous story: {title}', { title })}
       onPress={() => router.replace({ pathname: '/sakhi/[id]', params: { id: story.id } })}
     >
       <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', stepWord), { color: t.sub }]}>{stepWord}</Text>
       </View>
-      <Text numberOfLines={lines(2)} style={[typo('label', story.title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{story.title}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('label', title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{title}</Text>
     </Pressable>
   );
 }

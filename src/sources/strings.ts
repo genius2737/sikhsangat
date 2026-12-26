@@ -150,5 +150,6 @@ export const S: Record<Lang, Strings> = {
   },
 };
 
-// The source's name in the chosen language: BaniDB's own English or Gurmukhi name; Hindi readers see the English one.
-export const sourceName = (lang: Lang, src: SourceId, names: Record<SourceId, { en: string; pa: string }>) => (lang === 'pa' ? names[src].pa : names[src].en);
+// The source's name in the chosen language: BaniDB's own English or Gurmukhi name, and the Hindi name this table already has.
+export const sourceName = (lang: Lang, src: SourceId, names: Record<SourceId, { en: string; pa: string }>) => (
+  lang === 'pa' ? names[src].pa : lang === 'hi' ? { G: S.hi.sggs, D: S.hi.dasam, B: S.hi.bhaiGurdas, S: S.hi.bhaiGurdasSingh, N: S.hi.nandLal, A: S.hi.keertan, R: S.hi.rehit }[src] : names[src].en);

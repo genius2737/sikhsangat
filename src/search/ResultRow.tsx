@@ -7,21 +7,27 @@ import { useLines } from '@/display/lines';
 import { joinClosingMarks } from '@/reader/closing';
 import { formatDate } from '@/calendar/logic';
 import { AidLines } from '@/reading/AidLines';
+import { chromeText } from '@/words/words';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
+
+const OWN_WORDS = new Set<Item['kind']>(['go', 'sakhi', 'guru', 'person', 'radio', 'vyakhya']);
 
 ResultRow.padsItself = true; // its own 16 px, and the gold wash of the first answer runs to the card's edges (src/ui.tsx ListGroup)
 export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
   const th = useTheme();
   const lines = useLines();
   const line = it.kind === 'line' && it.gurmukhi ? it.aids : undefined; // a Gurbani line: the Gurmukhi, then the letters and meanings chosen
-  const title = line ? it.gurmukhi! : titleOf(it, lang);
+  // The names and lines the app itself wrote in English (a Guru, a person, "Plays here") by the word tables; a baby name, a
+  // recording and a line of Gurbani stay as they are.
+  const words = (s: string) => (lang === 'en' || !OWN_WORDS.has(it.kind) ? s : s.split(' · ').map((x) => chromeText(lang, x)).join(' · '));
+  const title = line ? it.gurmukhi! : words(titleOf(it, lang));
   const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
   // Gurmukhi under the title, unless the title already is the Gurmukhi.
   const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';
   const day = it.kind === 'event' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.detail ?? '') : null; // a calendar day reads as a date
   const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : line ? ''
     : day ? [formatDate(new Date(+day[1], +day[2] - 1, +day[3]), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang), it.unsure ? tr(S.unsure, lang) : ''].filter(Boolean).join(' · ')
-      : it.detail ?? '';
+      : words(it.detail ?? '');
   const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
   const body = (
     <>

@@ -83,7 +83,7 @@ function Home() {
   const firstGap = x.roomy ? sp.gap + 6 : 14; // above the main button
   const lh = sp.line; // English line height
   // Words of the Today block, made once so typo() can pick the face and line height for the script they come out in.
-  const stepTitle = ct('Step {n} of {total}: {title}', { n: path.now + 1, total: path.total, title: path.title });
+  const stepTitle = ct('Step {n} of {total}: {title}', { n: path.now + 1, total: path.total, title: ct(path.title) });
   const stepIntro = ct('Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part.');
   const stepCount = ct('{passed} of {total} steps passed · {due} letters and words due for review', { passed: path.passed, total: path.total, due: path.due });
   const levelTitle = ct('Level {n}: {title}', { n: state.reached, title: ct(LEVELS[state.reached - 1].title) });

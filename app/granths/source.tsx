@@ -13,6 +13,8 @@ import { DEBUG } from '@/debug';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
 import { LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
+import { sourceName } from '@/sources/strings';
+import { useChrome } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
 // feat_admin_tree_more: the owner's names, hides and order for these lists (src/structure/more.ts); none of it touches a text.
 import { ID, arrange, isHidden, renamedAs, useMoreTree } from '@/structure/more';
@@ -26,7 +28,7 @@ export default function Source() {
   const { L, lang } = useStrings();
   const p = useLocalSearchParams<{ src?: string }>();
   const src: SourceId | null = isSourceId(p.src) && p.src !== 'G' && p.src !== 'A' ? p.src : null;
-  const name = src ? (lang === 'pa' ? SOURCES[src].pa : src === 'D' ? L.dasam : src === 'R' ? L.rehit : SOURCES[src].en) : L.title;
+  const name = src ? (lang === 'en' && src === 'R' ? L.rehit : sourceName(lang, src, SOURCES)) : L.title;
 
   if (!on('sources') || !src) {
     return (
@@ -54,6 +56,7 @@ export default function Source() {
 
 function Dasam() {
   const { L, lang } = useStrings();
+  const ct = useChrome();
   const pages = PAGES.D!;
   const more = useMoreTree();
   const starts = arrange(more, 's:dasam', DASAM_STARTS, (s) => ID.dasam(s.key));
@@ -64,7 +67,7 @@ function Dasam() {
       <SectionTitle title={L.starts} />
       <ListGroup>
         {starts.map((s) => (
-          <ListItem key={s.key} label={renamedAs(more, ID.dasam(s.key), lang) ?? (lang === 'pa' ? s.pa : s.en)} detail={L.pageN(s.page)} onPress={() => openTarget({ kind: 'page', src: 'D', n: s.page })} />
+          <ListItem key={s.key} label={renamedAs(more, ID.dasam(s.key), lang) ?? (lang === 'pa' ? s.pa : ct(s.en))} detail={L.pageN(s.page)} onPress={() => openTarget({ kind: 'page', src: 'D', n: s.page })} />
         ))}
       </ListGroup>
       <SectionTitle title={L.banis} />
@@ -93,13 +96,14 @@ function Vaaran({ src }: { src: 'B' | 'S' }) {
 function Shabads({ src }: { src: 'N' | 'R' }) {
   const t = useTheme();
   const { L, lang } = useStrings();
+  const ct = useChrome();
   const more = useMoreTree();
   let k = 0;
   return (
     <>
       {arrange(more, src === 'N' ? 's:nandlal' : 's:rehit', SHABAD_RUNS[src], (run) => ID.run(src, run.from)).map((run) => (
         <View key={run.from} style={{ marginBottom: 6 }}>
-          {run.writer ? <SectionTitle title={renamedAs(more, ID.run(src, run.from), lang) ?? run.writer} /> : null}
+          {run.writer ? <SectionTitle title={renamedAs(more, ID.run(src, run.from), lang) ?? ct(run.writer)} /> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {run.ids.map((id) => {
               k += 1;

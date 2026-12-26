@@ -70,7 +70,7 @@ function Gurus() {
       {on('history') ? (
         <View style={{ marginTop: 24 }}>
           <ListGroup>
-            <ListItem icon="library-outline" label={LINKS.historyTitle} href="/history" />
+            <ListItem icon="library-outline" label={ct(LINKS.historyTitle)} href="/history" />
           </ListGroup>
         </View>
       ) : null}

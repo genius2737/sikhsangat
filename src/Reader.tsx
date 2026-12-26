@@ -528,7 +528,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     ...(along ? [{ icon: following ? 'pause' : 'footsteps-outline', label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } } as BarItem] : []),
     ...(vp.available ? [{ icon: 'mic', label: VOICE_TEXT[lang].button, active: voiceOpen || vp.listening, expanded: voiceOpen, onPress: () => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); } } as BarItem] : []),
     ...(hasPane ? [{ icon: 'list', label: SECTION_TEXT[lang].button, name: SECTION_TEXT[lang].title, active: pane, expanded: pane, onPress: () => setPane(!pane) } as BarItem] : []),
-    ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: 'Find in this text', active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
+    ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: ct('Find in this text'), active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
     { icon: 'text', label: text?.options ?? tr('barText', fa.lang), name: text?.optionsLabel ?? tr('barOptions', lang), active: options, expanded: options, onPress: () => { setFinding(false); setOptions(!options); } },
     { icon: saved ? 'heart' : 'heart-outline', label: saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang)), active: saved, onPress: () => save({ key: saveKey ?? id, title: '' }) },
   ];

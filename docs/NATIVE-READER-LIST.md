@@ -2678,7 +2678,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Guru Gobind Singh Ji | ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ | गुरु गोबिंद सिंह जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Baba Banda Singh Bahadur | ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ | बाबा बंदा सिंह बहादुर |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Baba Deep Singh Ji | ਬਾਬਾ ਦੀਪ ਸਿੰਘ ਜੀ | बाबा दीप सिंह जी |
-| src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Bhai Kanhaiya Ji | ਭਾਈ ਕਨ੍ਹਈਆ ਜੀ | भाई कन्हैया जी |
+| src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Bhai Kanhaiya Ji | ਭਾਈ ਘਨੱਈਆ ਜੀ | भाई कन्हैया जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Bhai Mani Singh Ji | ਭਾਈ ਮਨੀ ਸਿੰਘ ਜੀ | भाई मनी सिंह जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Mata Khivi Ji | ਮਾਤਾ ਖੀਵੀ ਜੀ | माता खीवी जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Guru {n} – {m} | ਗੁਰਿਆਈ {n} – {m} | गुरिआई {n} – {m} |
@@ -2904,6 +2904,128 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Text | ਲਿਖਤ | पाठ |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Reading options | ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ | पढ़ने के विकल्प |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Playing now | ਹੁਣ ਚੱਲ ਰਿਹਾ | अभी चल रहा |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ | श्री हरमंदिर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Sri Akal Takht Sahib | ਸ੍ਰੀ ਅਕਾਲ ਤਖ਼ਤ ਸਾਹਿਬ | श्री अकाल तख़्त साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sri Kesgarh Sahib | ਤਖ਼ਤ ਸ੍ਰੀ ਕੇਸਗੜ੍ਹ ਸਾਹਿਬ | तख़्त श्री केसगढ़ साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sri Damdama Sahib | ਤਖ਼ਤ ਸ੍ਰੀ ਦਮਦਮਾ ਸਾਹਿਬ | तख़्त श्री दमदमा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sri Harimandir Ji Patna Sahib | ਤਖ਼ਤ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਜੀ ਪਟਨਾ ਸਾਹਿਬ | तख़्त श्री हरमंदिर जी पटना साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sachkhand Sri Hazur Abchalnagar Sahib | ਤਖ਼ਤ ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਜ਼ੂਰ ਅਬਿਚਲਨਗਰ ਸਾਹਿਬ | तख़्त सचखंड श्री हज़ूर अबिचलनगर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Sis Ganj Sahib | ਗੁਰਦੁਆਰਾ ਸੀਸ ਗੰਜ ਸਾਹਿਬ | गुरुद्वारा सीस गंज साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Rakab Ganj Sahib | ਗੁਰਦੁਆਰਾ ਰਕਾਬ ਗੰਜ ਸਾਹਿਬ | गुरुद्वारा रकाब गंज साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Bangla Sahib | ਗੁਰਦੁਆਰਾ ਬੰਗਲਾ ਸਾਹਿਬ | गुरुद्वारा बंगला साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Fatehgarh Sahib | ਗੁਰਦੁਆਰਾ ਫ਼ਤਹਿਗੜ੍ਹ ਸਾਹਿਬ | गुरुद्वारा फ़तेहगढ़ साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Katalgarh Sahib, Chamkaur | ਗੁਰਦੁਆਰਾ ਕਤਲਗੜ੍ਹ ਸਾਹਿਬ, ਚਮਕੌਰ | गुरुद्वारा कत्लगढ़ साहिब, चमकौर |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Baoli Sahib, Goindwal | ਗੁਰਦੁਆਰਾ ਬਾਉਲੀ ਸਾਹਿਬ, ਗੋਇੰਦਵਾਲ | गुरुद्वारा बाउली साहिब, गोइंदवाल |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Khadur Sahib | ਗੁਰਦੁਆਰਾ ਖਡੂਰ ਸਾਹਿਬ | गुरुद्वारा खडूर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Sri Darbar Sahib, Tarn Taran | ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ, ਤਰਨ ਤਾਰਨ | श्री दरबार साहिब, तरन तारन |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Ber Sahib | ਗੁਰਦੁਆਰਾ ਬੇਰ ਸਾਹਿਬ | गुरुद्वारा बेर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Paonta Sahib | ਗੁਰਦੁਆਰਾ ਪਾਉਂਟਾ ਸਾਹਿਬ | गुरुद्वारा पांवटा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Patalpuri Sahib, Kiratpur | ਗੁਰਦੁਆਰਾ ਪਤਾਲਪੁਰੀ ਸਾਹਿਬ, ਕੀਰਤਪੁਰ | गुरुद्वारा पतालपुरी साहिब, कीरतपुर |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Baba Bakala Sahib | ਗੁਰਦੁਆਰਾ ਬਾਬਾ ਬਕਾਲਾ ਸਾਹਿਬ | गुरुद्वारा बाबा बकाला साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Darbar Sahib, Sri Muktsar Sahib | ਗੁਰਦੁਆਰਾ ਦਰਬਾਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ | गुरुद्वारा दरबार साहिब, श्री मुक्तसर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Janam Asthan, Nankana Sahib | ਗੁਰਦੁਆਰਾ ਜਨਮ ਅਸਥਾਨ, ਨਨਕਾਣਾ ਸਾਹਿਬ | गुरुद्वारा जन्म अस्थान, ननकाना साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Darbar Sahib Kartarpur | ਗੁਰਦੁਆਰਾ ਦਰਬਾਰ ਸਾਹਿਬ ਕਰਤਾਰਪੁਰ | गुरुद्वारा दरबार साहिब करतारपुर |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Panja Sahib | ਗੁਰਦੁਆਰਾ ਪੰਜਾ ਸਾਹਿਬ | गुरुद्वारा पंजा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Dera Sahib | ਗੁਰਦੁਆਰਾ ਡੇਰਾ ਸਾਹਿਬ | गुरुद्वारा डेरा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Janam Asthan Guru Ram Das Ji | ਗੁਰਦੁਆਰਾ ਜਨਮ ਅਸਥਾਨ ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ | गुरुद्वारा जन्म अस्थान गुरु राम दास जी |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Rori Sahib, Eminabad | ਗੁਰਦੁਆਰਾ ਰੋੜੀ ਸਾਹਿਬ, ਏਮਨਾਬਾਦ | गुरुद्वारा रोड़ी साहिब, एमनाबाद |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Sacha Sauda | ਗੁਰਦੁਆਰਾ ਸੱਚਾ ਸੌਦਾ | गुरुद्वारा सच्चा सौदा |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Mardana Ji | ਭਾਈ ਮਰਦਾਨਾ ਜੀ | भाई मरदाना जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Baba Buddha Ji | ਬਾਬਾ ਬੁੱਢਾ ਜੀ | बाबा बुड्ढा जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Gurdas Ji | ਭਾਈ ਗੁਰਦਾਸ ਜੀ | भाई गुरदास जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Mata Gujri Ji | ਮਾਤਾ ਗੁਜਰੀ ਜੀ | माता गुजरी जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | The Four Sahibzade | ਚਾਰ ਸਾਹਿਬਜ਼ਾਦੇ | चार साहिबज़ादे |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Mai Bhago Ji | ਮਾਈ ਭਾਗੋ ਜੀ | माई भागो जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Mati Das Ji, Bhai Sati Das Ji and Bhai Dayala Ji | ਭਾਈ ਮਤੀ ਦਾਸ ਜੀ, ਭਾਈ ਸਤੀ ਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਦਿਆਲਾ ਜੀ | भाई मती दास जी, भाई सती दास जी और भाई दयाला जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Taru Singh Ji | ਭਾਈ ਤਾਰੂ ਸਿੰਘ ਜੀ | भाई तारू सिंह जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Maharaja Ranjit Singh | ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ | महाराजा रणजीत सिंह |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhagat Puran Singh Ji | ਭਗਤ ਪੂਰਨ ਸਿੰਘ ਜੀ | भगत पूरन सिंह जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Sevadar | ਸੇਵਾਦਾਰ | सेवादार |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Scholar | ਵਿਦਵਾਨ | विद्वान |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Martyr | ਸ਼ਹੀਦ | शहीद |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Warrior | ਯੋਧਾ | योद्धा |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Leader | ਆਗੂ | नेता |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} | ਅਕਾਲ ਚਲਾਣਾ {n} | निधन {n} |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} (birth year uncertain) | ਅਕਾਲ ਚਲਾਣਾ {n} (ਜਨਮ ਦਾ ਸਾਲ ਪੱਕਾ ਨਹੀਂ) | निधन {n} (जन्म का साल पक्का नहीं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died c. {n} (sources differ) | ਅਕਾਲ ਚਲਾਣਾ ਲਗਭਗ {n} (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਦੱਸਦੇ ਹਨ) | निधन लगभग {n} (स्रोत अलग-अलग बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} or {m} (sources differ) | ਅਕਾਲ ਚਲਾਣਾ {n} ਜਾਂ {m} (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਦੱਸਦੇ ਹਨ) | निधन {n} या {m} (स्रोत अलग-अलग बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | all died {n} or {m} (sources differ) | ਸਾਰਿਆਂ ਦਾ ਅਕਾਲ ਚਲਾਣਾ {n} ਜਾਂ {m} (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਦੱਸਦੇ ਹਨ) | सबका निधन {n} या {m} (स्रोत अलग-अलग बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died in the 1730s (sources give different years) | ਅਕਾਲ ਚਲਾਣਾ 1730 ਦੇ ਦਹਾਕੇ ਵਿੱਚ (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਸਾਲ ਦੱਸਦੇ ਹਨ) | निधन 1730 के दशक में (स्रोत अलग-अलग साल बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | early eighteenth century | ਅਠਾਰ੍ਹਵੀਂ ਸਦੀ ਦਾ ਸ਼ੁਰੂ | अठारहवीं सदी की शुरुआत |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | {n} to {m} | {n} ਤੋਂ {m} | {n} से {m} |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Amritsar | ਅੰਮ੍ਰਿਤਸਰ | अमृतसर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Anandpur Sahib | ਅਨੰਦਪੁਰ ਸਾਹਿਬ | आनंदपुर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Talwandi Sabo | ਤਲਵੰਡੀ ਸਾਬੋ | तलवंडी साबो |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Bathinda | ਬਠਿੰਡਾ | बठिंडा |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Patna | ਪਟਨਾ | पटना |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Bihar | ਬਿਹਾਰ | बिहार |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Nanded | ਨਾਂਦੇੜ | नांदेड़ |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Maharashtra | ਮਹਾਰਾਸ਼ਟਰ | महाराष्ट्र |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Chandni Chowk | ਚਾਂਦਨੀ ਚੌਕ | चाँदनी चौक |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Delhi | ਦਿੱਲੀ | दिल्ली |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | New Delhi | ਨਵੀਂ ਦਿੱਲੀ | नई दिल्ली |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Fatehgarh Sahib (Sirhind) | ਫ਼ਤਹਿਗੜ੍ਹ ਸਾਹਿਬ (ਸਰਹਿੰਦ) | फ़तेहगढ़ साहिब (सरहिंद) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Chamkaur Sahib | ਚਮਕੌਰ ਸਾਹਿਬ | चमकौर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Rupnagar | ਰੂਪਨਗਰ | रूपनगर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Goindwal Sahib | ਗੋਇੰਦਵਾਲ ਸਾਹਿਬ | गोइंदवाल साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Goindval | ਗੋਇੰਦਵਾਲ | गोइंदवाल |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Tarn Taran | ਤਰਨ ਤਾਰਨ | तरन तारन |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Khadur Sahib | ਖਡੂਰ ਸਾਹਿਬ | खडूर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sultanpur Lodhi | ਸੁਲਤਾਨਪੁਰ ਲੋਧੀ | सुलतानपुर लोधी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Kapurthala | ਕਪੂਰਥਲਾ | कपूरथला |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Paonta Sahib | ਪਾਉਂਟਾ ਸਾਹਿਬ | पांवटा साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sirmaur | ਸਿਰਮੌਰ | सिरमौर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Himachal Pradesh | ਹਿਮਾਚਲ ਪ੍ਰਦੇਸ਼ | हिमाचल प्रदेश |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Kiratpur Sahib | ਕੀਰਤਪੁਰ ਸਾਹਿਬ | कीरतपुर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Baba Bakala | ਬਾਬਾ ਬਕਾਲਾ | बाबा बकाला |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sri Muktsar Sahib | ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ | श्री मुक्तसर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Nankana Sahib | ਨਨਕਾਣਾ ਸਾਹਿਬ | ननकाना साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Kartarpur | ਕਰਤਾਰਪੁਰ | करतारपुर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Narowal | ਨਾਰੋਵਾਲ | नारोवाल |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Hasan Abdal | ਹਸਨ ਅਬਦਾਲ | हसन अब्दाल |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Attock | ਅਟਕ | अटक |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Lahore | ਲਾਹੌਰ | लाहौर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Chuna Mandi | ਚੂਨਾ ਮੰਡੀ | चूना मंडी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Eminabad | ਏਮਨਾਬਾਦ | एमनाबाद |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Gujranwala | ਗੁੱਜਰਾਂਵਾਲਾ | गुजराँवाला |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Farooqabad (Chuharkana) | ਫ਼ਾਰੂਕਾਬਾਦ (ਚੂਹੜਕਾਣਾ) | फ़ारूक़ाबाद (चूहड़काना) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sheikhupura | ਸ਼ੇਖ਼ੂਪੁਰਾ | शेख़ूपुरा |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | So Dar, So Purakh (Rehras) | ਸੋ ਦਰੁ, ਸੋ ਪੁਰਖੁ (ਰਹਰਾਸਿ) | सो दरु, सो पुरखु (रहरास) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Saloks, Savaiye and Mundavani | ਸਲੋਕ, ਸਵਈਏ ਅਤੇ ਮੁੰਦਾਵਣੀ | सलोक, सवैये और मुंदावणी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Prakash Purab | ਪ੍ਰਕਾਸ਼ ਪੁਰਬ | प्रकाश पुरब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Jyoti Jot | ਜੋਤੀ ਜੋਤਿ ਦਿਵਸ | ज्योति जोत दिवस |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Gurgaddi | ਗੁਰਗੱਦੀ ਦਿਵਸ | गुरगद्दी दिवस |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Rai Bhoi di Talwandi (now Nankana Sahib, Pakistan) | ਰਾਇ ਭੋਇ ਦੀ ਤਲਵੰਡੀ (ਹੁਣ ਨਨਕਾਣਾ ਸਾਹਿਬ, ਪਾਕਿਸਤਾਨ) | राय भोई दी तलवंडी (अब ननकाना साहिब, पाकिस्तान) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Matte di Sarai (now Sarai Naga), near Sri Muktsar Sahib | ਮੱਤੇ ਦੀ ਸਰਾਇ (ਹੁਣ ਸਰਾਇ ਨਾਗਾ), ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ ਦੇ ਨੇੜੇ | मत्ते दी सराय (अब सराय नागा), श्री मुक्तसर साहिब के पास |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Basarke, near Amritsar | ਬਾਸਰਕੇ, ਅੰਮ੍ਰਿਤਸਰ ਦੇ ਨੇੜੇ | बासरके, अमृतसर के पास |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Guru ki Wadali, near Amritsar | ਗੁਰੂ ਕੀ ਵਡਾਲੀ, ਅੰਮ੍ਰਿਤਸਰ ਦੇ ਨੇੜੇ | गुरु की वडाली, अमृतसर के पास |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Patna (now Takht Sri Patna Sahib) | ਪਟਨਾ (ਹੁਣ ਤਖ਼ਤ ਸ੍ਰੀ ਪਟਨਾ ਸਾਹਿਬ) | पटना (अब तख़्त श्री पटना साहिब) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Zorawar Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਜ਼ੋਰਾਵਰ ਸਿੰਘ ਜੀ | साहिबज़ादा ज़ोरावर सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Fateh Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਫ਼ਤਹਿ ਸਿੰਘ ਜੀ | साहिबज़ादा फ़तेह सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Ajit Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਅਜੀਤ ਸਿੰਘ ਜੀ | साहिबज़ादा अजीत सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Jujhar Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ | साहिबज़ादा जुझार सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | The Chali Mukte (forty liberated ones) | ਚਾਲੀ ਮੁਕਤੇ | चालीस मुक्ते |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Nand Lal Ji | ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ | भाई नंद लाल जी |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Daya Singh Ji | ਭਾਈ ਦਇਆ ਸਿੰਘ ਜੀ | भाई दया सिंह जी |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Jeevan Singh Ji (Bhai Jaita Ji) | ਭਾਈ ਜੀਵਨ ਸਿੰਘ ਜੀ (ਭਾਈ ਜੈਤਾ ਜੀ) | भाई जीवन सिंह जी (भाई जैता जी) |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Prahilad Singh Ji | ਭਾਈ ਪ੍ਰਹਿਲਾਦ ਸਿੰਘ ਜੀ | भाई प्रहलाद सिंह जी |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Desa Singh | ਭਾਈ ਦੇਸਾ ਸਿੰਘ | भाई देसा सिंह |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Giani Gian Singh | ਗਿਆਨੀ ਗਿਆਨ ਸਿੰਘ | ज्ञानी ज्ञान सिंह |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | जापु साहिब |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | बचित्र नाटक |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामा |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Kirtan and Shabads | ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ | कीर्तन और शबद |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Nitnem and Paths | ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ | नितनेम और पाठ |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Katha and Vichar | ਕਥਾ ਅਤੇ ਵਿਚਾਰ | कथा और विचार |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Dhadi and Vaaran | ਢਾਡੀ ਅਤੇ ਵਾਰਾਂ | ढाडी और वारां |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh Songs | ਸਿੱਖ ਗੀਤ | सिख गीत |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app. | SikhNet Play, Apple Music, YouTube ਅਤੇ ਹੋਰ ਸਾਈਟਾਂ ਉੱਤੇ ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਸ ਐਪ ਵਿੱਚ ਕੁਝ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। | SikhNet Play, Apple Music, YouTube और दूसरी साइटों पर भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। इस ऐप में कुछ भी कॉपी नहीं किया गया। |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh-History.com, linked from the SikhLive.com History menu | Sikh-History.com, ਜਿਸ ਦਾ ਲਿੰਕ SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਵਿੱਚ ਹੈ | Sikh-History.com, जिसका लिंक SikhLive.com के इतिहास मेनू में है |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Shared with the owner's confirmation; source GurmatVeechar.com | ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com | मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From an outside site. Not made by Sangat Saathi. | ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | बाहरी साइट से। यह संगत साथी ने नहीं बनाया। |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From {host}. Not made by Sangat Saathi. | {host} ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | {host} से। यह संगत साथी ने नहीं बनाया। |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From {host} ({name}). Not made by Sangat Saathi. | {host} ({name}) ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | {host} ({name}) से। यह संगत साथी ने नहीं बनाया। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -4831,7 +4953,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/notes.ts:15 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 | src/voice/scripts.ts:482 | Punjabi missing | Take your time. If something goes wrong, the coach will help. | (none) | आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (155)
+## B. English written straight into a screen, with no Punjabi or Hindi (156)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -4844,12 +4966,12 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/tree.tsx:98 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (21)
+### Gurbani reading (22)
 
 | Where | Kind | English |
 |---|---|---|
 | app/bani/[id].tsx:27 | text | Promise |
-| app/granths/banis.tsx:64 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
+| app/granths/banis.tsx:65 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
 | app/granths/sidhgosht.tsx:36 | label | ${w('ang')} ${num(a, lang)} |
 | app/hukamnama.tsx:31 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
@@ -4867,6 +4989,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
+| src/sources/components.tsx:204 | accessibilityLabel | ${h.gurmukhi}. ${h.source ? sourceName(lang, h.source, SOURCES) : ''} ${where} |
 | src/vyakhya/Panel.tsx:162 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
 | src/vyakhya/Panel.tsx:212 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
@@ -4874,7 +4997,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| src/learn/pages/progress.tsx:113 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
+| src/learn/pages/progress.tsx:114 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
 | src/learn/pages/record.tsx:130 | accessibilityLabel | ${i.name ? say(i.name) : i.text}. ${say(statusLabel(i))} |
 
 ### Learn Harmonium (another worker's part: listed only) (10)
@@ -4914,11 +5037,11 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:238 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:251 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:291 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:109 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/library/components.tsx:111 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/listen/MiniPlayer.tsx:90 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
 | src/listen/NowPlaying.tsx:121 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:261 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:319 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/NowPlaying.tsx:262 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:320 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
@@ -4959,8 +5082,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwara-map.tsx:25 | title | Gurdwara map |
 | app/gurdwaras.tsx:28 | title | Gurdwaras |
 | app/gurdwaras.tsx:116 | label | your location |
-| app/guru/[id].tsx:76 | title | The Gurus |
-| app/guru/[id].tsx:172 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/guru/[id].tsx:77 | title | The Gurus |
+| app/guru/[id].tsx:174 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:22 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
 | app/history.tsx:20 | label | Sikh personalities and martyrs |
@@ -4973,7 +5096,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/news.tsx:162 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/professionals/index.tsx:43 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:56 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/sakhi/[id].tsx:65 | title | Sakhi |
+| app/sakhi/[id].tsx:67 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:95 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
 | app/search.tsx:140 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
@@ -4999,8 +5122,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/gurdwaras/PlaceCard.tsx:184 | text | OpenStreetMap contributors |
 | src/home/TodayBlock.tsx:90 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
-| src/kirat/Picker.tsx:55 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:109 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:54 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:108 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/names/NameRow.tsx:38 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
 | src/nitnem/PolishRows.tsx:40 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |

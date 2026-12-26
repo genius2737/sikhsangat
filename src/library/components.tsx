@@ -1,12 +1,13 @@
 // Shared pieces for the Library screens. Lists are FlatLists (up to thousands of tracks, loaded 50 at a time), so rows
 // draw their own card frame instead of sitting inside a ListGroup.
 import { FavButton } from '@/favourites/FavSheet';
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
+import { NO_OUTLINE, frame as focusFrame } from '@/focusRing';
 import { useLines } from '@/display/lines';
 import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
@@ -18,6 +19,7 @@ import { collectionOf } from '@/listen/queue';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
+import { trSource } from '@/listen/say';
 import { useTitles } from '@/titles/useTitles';
 import { router } from 'expo-router';
 import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
@@ -129,7 +131,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
         <IconButton icon={active ? 'pause' : 'play'} label={ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
-        <Text style={[typo('small', track.credit), { color: t.sub }]}>{track.credit}</Text>
+        <Text style={[typo('small', trSource(track.credit, ct)), { color: t.sub }]}>{trSource(track.credit, ct)}</Text>
         {track.karaoke ? (
           <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing karaoke: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
@@ -152,9 +154,10 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
 export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'Clear search' }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string; clearLabel?: string }) {
   const t = useTheme();
   const ct = useChrome();
+  const [focused, setFocused] = useState(false); // the frame shows the focus, not the box inside it (src/focusRing.ts)
   return (
     <View style={{ marginBottom: 12 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderColor: t.line, borderWidth: 1, borderRadius: radius.field, paddingLeft: 16, minHeight: MIN_TOUCH + 4 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderRadius: radius.field, minHeight: MIN_TOUCH + 4, ...focusFrame(t, focused, 16) }}>
       <Icon name="search" size={18} color={t.sub} />
       <TextBox
         value={value}
@@ -164,7 +167,8 @@ export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'C
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={label ?? placeholder}
-        style={{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+        style={[{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }, NO_OUTLINE]}
       />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={ct(clearLabel)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

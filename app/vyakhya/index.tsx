@@ -13,13 +13,15 @@ import { useVyakhyaItems } from '@/vyakhya/Panel';
 import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { topicName } from '@/vyakhya/names';
 
 // Vyakhya: every Nitnem bani and every Ang range of Guru Granth Sahib, with how much katha is listed for each,
 // filtered by language and speaker. A row with nothing says so plainly. Tapping a row opens its katha.
 export default function Vyakhya() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   const { on } = useContent();
   const items = useVyakhyaItems();
   const { item } = useListen();
@@ -43,7 +45,7 @@ export default function Vyakhya() {
       <ListItem
         key={topic.key}
         icon={c.audio ? 'headset' : c.text ? 'book-outline' : 'ellipse-outline'}
-        label={topic.title}
+        label={topicName(lang, topic, ct)}
         detail={`${topic.detail} · ${none && filtered ? ct('None for these filters') : countLabel(c, ct)}`}
         onPress={() => router.push({ pathname: '/vyakhya/topic', params: { key: topic.key, ...(f.language !== ALL ? { language: f.language } : {}) } })}
       />

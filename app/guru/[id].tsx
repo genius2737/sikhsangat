@@ -12,12 +12,13 @@ import { banisOf, type BaniRow } from '@/gurus/banis';
 import banisFile from '@/search/banis.json';
 import { BANI_NAMES, baniTitleOf } from '@/search/logic';
 import { TimelineStrip } from '@/gurus/Timeline';
-import { useSakhis } from '@/sakhis/hooks';
+import { useSakhiIn, useSakhis } from '@/sakhis/hooks';
 import { GuruPortrait } from '@/gurus/GuruPortrait';
 import { useEvents } from '@/calendar/hooks';
 import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalEvent } from '@/calendar/logic';
 import { ReviewNote, VerifyNote } from '@/calendar/notes';
 import { toHistoric } from '@/review/logic';
+import { placeIn } from '@/review/names';
 import { useSection } from '@/review/components';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useLines } from '@/display/lines';
@@ -82,6 +83,7 @@ function Guru() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const gurus = useGurus();
   const sakhis = useSakhis();
+  const inApp = useSakhiIn();
   const { content, on } = useContent();
   const ct = useChrome();
   const lang = useChromeLang();
@@ -129,7 +131,7 @@ function Guru() {
       <View style={{ marginTop: 20 }}><InLangs quiet gap={6} texts={g.texts.essence}>{(x) => <Text style={[typo('heading', x), latinText(x) && { fontFamily: fonts.serifItalic }, { color: t.sub }]}>{x}</Text>}</InLangs></View>
       <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>
         <Fact icon="calendar-outline" label={ct('Born')} value={bornText(g.born, ct, lang)} />
-        <Fact icon="location-outline" label={ct('Place of birth')} value={g.place} />
+        <Fact icon="location-outline" label={ct('Place of birth')} value={placeIn(ct, g.place)} />
         <Fact icon="time-outline" label={index === 0 ? ct('Guru (founder)') : ct('Guruship')} value={gurushipLabel(g, ct)} />
       </View>
       </>)}
@@ -168,7 +170,7 @@ function Guru() {
       {related.length ? (
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Related sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Related sakhis')}</Text>
-          {related.map((s) => (
+          {related.map((r) => ({ ...r, ...inApp(r) })).map((s) => (
             <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[typo('heading', s.title), { color: t.ink }]}>{s.title}</Text>
               {s.summary ? <Text numberOfLines={lines(2)} style={[typo('small', s.summary), { color: t.sub }]}>{s.summary}</Text> : null}
@@ -186,9 +188,9 @@ function Guru() {
             const dateLine = d.past ? ct('Last in the calendar: {date}', { date: when }) : `${when} · ${countdown(daysUntil(d.date, now), ct)}`;
             const note = e.needsReview ? ct(', day to be confirmed with your Gurdwara') : e.checked ? '' : ct(', date to be confirmed');
             return (
-              <EntryRow key={e.id} label={`${e.title}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
+              <EntryRow key={e.id} label={`${ct(e.title)}, ${dateLine}${note}. ${ct('Open this day in the Calendar')}`}
                 onPress={() => router.push({ pathname: '/calendar', params: { date: isoDay(d.date) } })}>
-                <Text style={[typo('heading', d.kind), { color: t.ink }]}>{d.kind}</Text>
+                <Text style={[typo('heading', ct(d.kind)), { color: t.ink }]}>{ct(d.kind)}</Text>
                 {e.gurmukhi ? <GText size={15} muted>{e.gurmukhi}</GText> : null}
                 <Text style={[typo('small', dateLine), { color: t.sub }]}>{dateLine}</Text>
                 {e.needsReview ? <ReviewNote compact /> : !e.checked ? <VerifyNote compact /> : null}
@@ -201,11 +203,11 @@ function Guru() {
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Historical Gurdwaras')), { color: t.ink, marginBottom: 4 }]}>{ct('Historical Gurdwaras')}</Text>
           {gurdwaras.map((p) => (
-            <EntryRow key={p.id} label={`${p.name}, ${p.place}, ${p.country}. ${ct('Open its history')}`}
+            <EntryRow key={p.id} label={`${ct(p.name)}, ${placeIn(ct, p.place)}, ${ct(p.country)}. ${ct('Open its history')}`}
               onPress={() => router.push({ pathname: '/historic-gurdwaras', params: { open: p.id } })}>
-              <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
-              {p.gurmukhi ? <GText size={16} muted>{p.gurmukhi}</GText> : null}
-              <Text style={[typo('small', `${p.place} · ${p.country}`), { color: t.sub }]}>{`${p.place} · ${p.country}`}</Text>
+              <Text style={[typo('heading', ct(p.name)), { color: t.ink }]}>{ct(p.name)}</Text>
+              {p.gurmukhi && p.gurmukhi !== ct(p.name) ? <GText size={16} muted>{p.gurmukhi}</GText> : null}
+              <Text style={[typo('small', `${placeIn(ct, p.place)} · ${ct(p.country)}`), { color: t.sub }]}>{`${placeIn(ct, p.place)} · ${ct(p.country)}`}</Text>
             </EntryRow>
           ))}
         </View>

@@ -22,6 +22,10 @@ export function trCredit(credit: string, tr: Tr): string {
   const list = parts.length > 1 ? tr('{a} and {b}', { a: parts.slice(0, -1).join(', '), b: parts[parts.length - 1] }) : parts[0];
   return tr('Radio is provided by {list}. We are not affiliated with them.', { list });
 }
+// A recording's own credit: "Source: SikhLive.com". The site or person named stays as it is.
+export function trSource(credit: string, tr: Tr): string {
+  return credit.startsWith('Source: ') ? tr('Source: {credit}', { credit: tr(credit.slice(8)) }) : credit && tr(credit);
+}
 export function trSpoken(label: string, tr: Tr): string {
   return label.split('. ').map((p) => { const q = /^(\d+) sound qualities$/.exec(p); return q ? tr('{n} sound qualities', { n: q[1] }) : tr(p); }).join('. ');
 }
@@ -30,6 +34,9 @@ export function trSpoken(label: string, tr: Tr): string {
 export function trLinks(line: string, tr: Tr): string {
   const m = /^Links to (.+)\. Each is shown inside the app, with credit\. We are not affiliated with them\.$/.exec(line);
   if (!m) return tr(line);
+  // A comma inside one credit ("Sikh-History.com, linked from the SikhLive.com History menu") does not make it two sites.
+  const said = tr(m[1]);
+  if (said !== m[1]) return tr('Links to {list}. Each is shown inside the app, with credit. We are not affiliated with them.', { list: said });
   const parts = m[1].split(/, | and (?=[^,]*$)/);
   const list = parts.length > 1 ? tr('{a} and {b}', { a: parts.slice(0, -1).join(', '), b: parts[parts.length - 1] }) : parts[0];
   return tr('Links to {list}. Each is shown inside the app, with credit. We are not affiliated with them.', { list });

@@ -130,7 +130,7 @@ export function WordLangChooser({ langs = ['pa', 'hi', 'en'], style }: { langs?:
   const every = langs.every((l) => now.includes(l));
   return (
     <View style={[{ gap: 8 }, style]} accessibilityRole="toolbar" accessibilityLabel={rt('readIn', lang)}>
-      <Hint text={`${rt('readIn', lang)}. ${rt('readInHint', lang)}`} />
+      <Hint text={`${rt('readIn', lang)}${lang === 'en' ? '.' : '।'} ${rt('readInHint', lang)}`} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {langs.map((l) => <Pill key={l} label={LANG_OWN[l]} active={now.includes(l)} icon={now.includes(l) ? 'checkmark' : undefined} accessibilityLabel={`${rt('readIn', lang)}: ${rt(l, lang)}`} onPress={() => toggle(l)} />)}
         {langs.length === 3 ? <Pill label={rt('all', lang)} active={every} icon={every ? 'checkmark' : undefined} accessibilityLabel={`${rt('readIn', lang)}: ${rt('all', lang)}`} onPress={all} /> : null}

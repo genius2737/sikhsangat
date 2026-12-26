@@ -3,11 +3,13 @@
 // and Hindi (critique H22). The English sentence is the key, as in src/chrome/strings.ts, where this table is joined to the
 // main one, so it shows only while Punjabi or Hindi is the app language and feat_chrome_i18n is on. A line with holes ({n},
 // {word}) also turns a sentence the app makes in code into the app language (src/chrome/said.ts).
-// Labels and sentences only: no Gurbani, no meaning of any Gurbani, no person's name.
+// Labels and sentences only: no Gurbani, no meaning of any Gurbani, no person's name
+// (but the names on our own history pages, ./ownPageNames.ts, joined in at the end).
 // EVERY Punjabi and Hindi entry below is a NEW DRAFT (24 Dec 2026) and has NOT been read by a native speaker. Each group is
 // listed in docs/NATIVE-READER-LIST.md (made by scripts/audit/native-list.mjs) for that check. A line another table of the
 // main one already writes is not repeated here (src/chrome/pageStrings.test.mjs).
 import type { DraftGroup } from './shellStrings.ts';
+import { NAME_GROUPS } from './ownPageNames.ts';
 
 /** Lines with holes that another table already writes and that a sentence made in code also uses. */
 export const SAID_ALSO: string[] = [
@@ -1334,7 +1336,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Guru Gobind Singh Ji': { pa: 'ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ', hi: 'गुरु गोबिंद सिंह जी' },
       'Baba Banda Singh Bahadur': { pa: 'ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ', hi: 'बाबा बंदा सिंह बहादुर' },
       'Baba Deep Singh Ji': { pa: 'ਬਾਬਾ ਦੀਪ ਸਿੰਘ ਜੀ', hi: 'बाबा दीप सिंह जी' },
-      'Bhai Kanhaiya Ji': { pa: 'ਭਾਈ ਕਨ੍ਹਈਆ ਜੀ', hi: 'भाई कन्हैया जी' },
+      'Bhai Kanhaiya Ji': { pa: 'ਭਾਈ ਘਨੱਈਆ ਜੀ', hi: 'भाई कन्हैया जी' },
       'Bhai Mani Singh Ji': { pa: 'ਭਾਈ ਮਨੀ ਸਿੰਘ ਜੀ', hi: 'भाई मनी सिंह जी' },
       'Mata Khivi Ji': { pa: 'ਮਾਤਾ ਖੀਵੀ ਜੀ', hi: 'माता खीवी जी' },
       'Guru {n} – {m}': { pa: 'ਗੁਰਿਆਈ {n} – {m}', hi: 'गुरिआई {n} – {m}' },
@@ -1618,6 +1620,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Playing now': { pa: 'ਹੁਣ ਚੱਲ ਰਿਹਾ', hi: 'अभी चल रहा' },
     },
   },
+  ...NAME_GROUPS,
 ];
 
 export const PAGE_TEXT: DraftGroup['text'] = Object.assign({}, ...PAGE_GROUPS.map((g) => g.text));

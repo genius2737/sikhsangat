@@ -14,7 +14,7 @@ import { LIMITS, TEXT as EN, ownNameProblem, pickMatches } from './logic';
 export type PickOption = { id: string; label: string };
 export type PickOther = { title: string; hint: string; onSave: (text: string) => void };
 
-export function Picker({ label, value, empty, options, selected, onSelect, other, invalid, last }: {
+export function Picker({ label, value, empty, options, selected, onSelect, other, invalid }: {
   label: string;
   value: string; // what is chosen, in words ('' = nothing yet)
   empty: string; // the line when nothing is chosen
@@ -23,7 +23,6 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
   onSelect: (id: string) => void;
   other?: PickOther;
   invalid?: boolean;
-  last?: boolean;
 }) {
   const t = useTheme();
   const lines = useLines();
@@ -54,7 +53,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value || empty}`}
         accessibilityHint={TEXT.pickerHint}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginTop: last ? 0 : 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.field, borderWidth: 1, borderColor: invalid ? t.danger : t.line, backgroundColor: t.card, opacity: pressed ? 0.75 : 1 })}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginTop: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.field, borderWidth: 1, borderColor: invalid ? t.danger : t.line, backgroundColor: t.card, opacity: pressed ? 0.75 : 1 })}
       >
         <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
         <Text numberOfLines={lines(2)} style={[typo('bodyStrong', value || empty), { color: value ? t.ink : t.sub, flex: 1, textAlign: 'right' }]}>{value || empty}</Text>

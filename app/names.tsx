@@ -273,7 +273,7 @@ function Names() {
           ) : null}
         </View>
 
-        <View style={{ paddingTop: all ? 4 : 16, gap: 10 }}>
+        <View style={{ paddingTop: all ? 12 : 16, gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20 }}>
             <Pill label={allNamesWord} active={all} onPress={() => setView('all')} />
             <Pill label={shortlistWord} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />

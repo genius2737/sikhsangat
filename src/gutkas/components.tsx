@@ -12,6 +12,7 @@ import { Loading, useLoad } from '@/sources/components';
 import { useApp } from '@/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { baniTitle } from '@/paath/logic';
+import { baniIn } from '@/nitnem/baniIn';
 import { GutkaList, openBani } from './added';
 import { baniKey, inDailyNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
@@ -42,7 +43,9 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
   const key = baniKey(id);
   const fav = isFav(key);
   const added = extra.includes(id);
-  const title = own || baniTitle(id, translit); // own: the name the owner gave it (feat_granths_regroup)
+  // own: the name the owner gave it (feat_granths_regroup). A Punjabi reader has the name in Gurmukhi already, a Hindi reader gets BaniDB's Hindi one.
+  const lang = useAppLang();
+  const title = own || (lang === 'pa' && gurmukhi ? '' : lang === 'en' ? baniTitle(id, translit) : baniIn(lang, id, baniTitle(id, translit)));
   const name = title || gurmukhi || ct('Bani {n}', { n: id });
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>

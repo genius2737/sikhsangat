@@ -27,7 +27,7 @@ test('Live kirtan: the rows open screens that exist, and their words have Punjab
     assert.ok(read(`../../app${l.href}.tsx`).length > 0, l.href);
     for (const w of [l.label, l.detail]) assert.ok(CHROME_TEXT[w], `no Punjabi/Hindi for ${w}`);
   }
-  assert.ok(PENDING_NATIVE.includes(LIVE_KIRTAN_TITLE) && !CHROME_TEXT[LIVE_KIRTAN_TITLE]);
+  assert.ok(CHROME_TEXT[LIVE_KIRTAN_TITLE] && !PENDING_NATIVE.includes(LIVE_KIRTAN_TITLE), 'shown in Punjabi and Hindi, as a draft');
 });
 test('Live kirtan: Home lists the listening section for it even with Listen and Calendar off', () => {
   const o = { polish: true, hasApi: true };
@@ -46,7 +46,7 @@ test('Dasam Granth tile: opens the Dasam Bani source screen (src D), which that 
   assert.equal(DASAM_TILE.params.src, 'D');
   assert.ok(isSourceId(DASAM_TILE.params.src));
   assert.match(read('../../app/granths/source.tsx'), /src === 'D' \? <Dasam \/>/);
-  assert.ok(PENDING_NATIVE.includes(DASAM_TILE.label) && !CHROME_TEXT[DASAM_TILE.label]);
+  assert.ok(CHROME_TEXT[DASAM_TILE.label] && !PENDING_NATIVE.includes(DASAM_TILE.label), 'shown in Punjabi and Hindi, as a draft');
 });
 test('Home uses both, and the switches are off by default in the app and on the server', () => {
   const home = read('../../app/(tabs)/index.tsx');

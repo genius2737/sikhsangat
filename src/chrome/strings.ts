@@ -535,7 +535,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   // Sangrand (app/sangrand.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} began on {date}': { pa: '{name} {date} ਨੂੰ ਸ਼ੁਰੂ ਹੋਇਆ', hi: '{name} {date} को शुरू हुआ' },
   "The month's reading, as read in the gurdwara on Sangrand.": { pa: 'ਮਹੀਨੇ ਦਾ ਪਾਠ, ਜਿਵੇਂ ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'महीने का पाठ, जैसे संगरांद के दिन गुरुद्वारे में पढ़ा जाता है।' },
-  'Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.': { pa: 'Barah Maha Majh, Guru Arjan Dev Ji (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ।', hi: 'Barah Maha Majh, Guru Arjan Dev Ji (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से।' },
+  'Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.': { pa: 'ਬਾਰਹ ਮਾਹਾ ਮਾਂਝ, ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ।', hi: 'बारह माहा माझ, गुरु अर्जन देव जी (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से।' },
   'Listen to the reading': { pa: 'ਪਾਠ ਸੁਣੋ', hi: 'पाठ सुनें' },
   'The audio is not playing right now. The reading is below.': { pa: 'ਆਵਾਜ਼ ਹੁਣ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਪਾਠ ਹੇਠਾਂ ਹੈ।', hi: 'आवाज़ अभी नहीं चल रही। पाठ नीचे है।' },
   // Historical Gurdwaras (app/historic-gurdwaras.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
@@ -567,6 +567,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   // Simran timer (src/simran/Timer.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   'Timed Simran': { pa: 'ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ', hi: 'समयबद्ध सिमरन' },
   '{n} min': { pa: '{n} ਮਿੰਟ', hi: '{n} मिनट' },
+  // Home (src/home/liveKirtan.ts): new drafts (26 Dec 2026), not read by a native speaker; docs/NATIVE-READER-LIST.md.
+  'Live kirtan': { pa: 'ਲਾਈਵ ਕੀਰਤਨ', hi: 'लाइव कीर्तन' },
+  'Dasam Granth': { pa: 'ਦਸਮ ਗ੍ਰੰਥ', hi: 'दसम ग्रंथ' },
   'Goal reached': { pa: 'ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ', hi: 'लक्ष्य पूरा हुआ' },
   // My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers: new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} on the map, inside the app': { pa: '{name} ਨਕਸ਼ੇ ਉੱਤੇ, ਐਪ ਦੇ ਅੰਦਰ', hi: '{name} नक्शे पर, ऐप के अंदर' },
@@ -575,10 +578,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Unmark {name} as visited': { pa: '{name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ', hi: '{name} से जा चुका हटाएँ' },
 };
 
-// Words that stay English until a native reader supplies their Punjabi and Hindi: no draft was ever written for them
-// (docs/NEEDS-HUMAN-gapsA.md; both rows are switched off). The other words of job 217 that waited here are now shown as drafts, as on every other
-// screen (src/chrome/shellStrings.ts, critique H22).
-export const PENDING_NATIVE: readonly string[] = ['Live kirtan', 'Dasam Granth'];
+// Words that stay English until a native reader supplies their Punjabi and Hindi. None now: the last two ('Live kirtan',
+// 'Dasam Granth') stood in English on Home among Punjabi and Hindi tiles, so they are shown as drafts too, like the rest.
+export const PENDING_NATIVE: readonly string[] = [];
 
 export const CHROME_KEYS = Object.keys(D);
 export const CHROME_TEXT = D;

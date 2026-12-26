@@ -1,18 +1,20 @@
 // Pieces the More, Settings, history and knowledge screens share (DESIGN.md): a search box, an empty state with one of
 // our drawings, and a titled group of hairline rows. Colours and type come from '@/ui' only.
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleProp, Text, TextInputProps, View, ViewStyle } from 'react-native';
 import { Icon, type IconName } from '@/art/Icon';
 import type { ArtProps } from '@/art';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useChrome } from '@/chrome/useChrome';
 import { ArchGrid, Button, ListGroup, MIN_TOUCH, radius, SectionTitle, Skeleton, type, typo, usePolish, useTheme } from '@/ui';
+import { NO_OUTLINE, frame } from '@/focusRing';
 
 export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> & { value: string; onChangeText: (v: string) => void; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
   const ct = useChrome();
+  const [focused, setFocused] = useState(false); // the frame shows the focus, not the box inside it (src/focusRing.ts)
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH + 4, paddingLeft: 16, borderRadius: radius.field, backgroundColor: t.sunk, borderWidth: 1, borderColor: t.line }, style]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, backgroundColor: t.sunk }, frame(t, focused, 16), style]}>
       <Icon name="search" size={18} color={t.icon} />
       <TextBox
         value={value}
@@ -21,7 +23,9 @@ export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextIn
         returnKeyType="search"
         autoCorrect={false}
         {...rest}
-        style={[type.body, { flex: 1, minWidth: 0, color: t.ink, paddingVertical: 10, minHeight: MIN_TOUCH }]}
+        onFocus={(e) => { setFocused(true); rest.onFocus?.(e); }}
+        onBlur={(e) => { setFocused(false); rest.onBlur?.(e); }}
+        style={[type.body, { flex: 1, minWidth: 0, color: t.ink, paddingVertical: 10, minHeight: MIN_TOUCH }, NO_OUTLINE]}
       />
       {value ? (
         <Pressable onPress={() => onChangeText('')} accessibilityRole="button" accessibilityLabel={ct('Clear search')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

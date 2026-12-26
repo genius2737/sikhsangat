@@ -207,8 +207,7 @@ export function Avatar({ p, size }: { p: Person; size: number }) {
 }
 
 // The words for a relation. `pa` is the relation name in the script of the app language (Gurmukhi, or Devanagari when
-// the app language is Hindi; `script` says which), `roman` the Roman spelling of the Punjabi name (English and Punjabi
-// only), and `english` the family path ("Father's brother") in the app language.
+// the app language is Hindi; `script` says which), `roman` the Roman spelling of the Punjabi name (English only), and `english` the family path ("Father's brother") in the app language.
 export type RelationText = { pa: string; roman: string; english: string; script: 'pa' | 'hi' };
 export function relationText(r: Relation | undefined, S: Words, lang: 'en' | 'pa' | 'hi' = 'en'): RelationText {
   const script = lang === 'hi' ? 'hi' : 'pa';
@@ -216,8 +215,9 @@ export function relationText(r: Relation | undefined, S: Words, lang: 'en' | 'pa
   if (r.path === '') return { pa: '', roman: '', english: S.you, script };
   return {
     pa: (lang === 'hi' ? r.term?.hi : r.term?.pa) ?? '',
-    roman: lang === 'hi' ? '' : r.term?.roman ?? '',
-    english: relationPath(r, lang),
+    roman: lang === 'en' ? r.term?.roman ?? '' : '',
+    // One step away the path is the relation's own name ("ਪਿਤਾ" after "ਪਿਤਾ ਜੀ"): said once.
+    english: lang !== 'en' && r.term && !r.path.includes('.') ? '' : relationPath(r, lang),
     script,
   };
 }
@@ -246,7 +246,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
       <Pressable
         onPress={() => onPress(p.id)}
         accessibilityRole="button"
-        accessibilityLabel={[name, p.gurmukhi && p.name ? p.gurmukhi : '', r.roman || r.english, years, spouse ? S.spouseMark : ''].filter(Boolean).join(', ')}
+        accessibilityLabel={[name, p.gurmukhi && p.name ? p.gurmukhi : '', r.roman || r.english || r.pa, years, spouse ? S.spouseMark : ''].filter(Boolean).join(', ')}
         style={({ pressed }) => ({
           minHeight: MIN_TOUCH, borderRadius: radius.control * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line, borderBottomWidth: me ? 4 : edge.width, borderBottomColor: me ? t.accent : look.highContrast ? look.line : t.edge,
           backgroundColor: spouse ? t.sand : t.card, padding: 8 * z, alignItems: 'center', opacity: pressed ? 0.85 : 1,
