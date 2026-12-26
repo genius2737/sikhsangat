@@ -5,7 +5,7 @@ of it was guessed. The documents are in docs/release (start with RELEASE-CHECKLI
 
 ## Native Punjabi and Hindi readers
 
-- **Punjabi (pa) and Hindi (hi) Play listings were not drafted.** A store listing is public text, and the owner's rules
+- **Punjabi (pa) and Hindi (hi) Play listings: drafts since 27 December 2026** (docs/release/PLAY-LISTING.md), not read by anybody yet. A store listing is public text, and the owner's rules
   ask for no guessed translations. A native reader writes or checks the Punjabi and Hindi versions of the app name line,
   the short description (80 characters) and the full description in docs/release/PLAY-LISTING.md, keeping to what the
   English says. Do not use machine translation for these. Count characters with `[...text].length` in Node, because

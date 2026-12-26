@@ -2,6 +2,8 @@
 
 One line per file in this folder. Each line says what the doc covers. Feature docs name their switch (`feat_*`) where they have one.
 
+**For the owner:** [owner-pack/README.md](owner-pack/README.md) - papers ready to send, print or follow: permission emails, the granthi's and the readers' sheets, one phone test, the store answers, accounts and keys.
+
 ## App features
 
 - [ACCOUNTS.md](ACCOUNTS.md) - Save progress online (`feat_accounts`).
@@ -70,6 +72,7 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 - [PHONE-TEST-redesign.md](PHONE-TEST-redesign.md) - 45-minute check of the redesign preview on an Android phone and an iPhone.
 - [NATIVE-READER-LIST-DASHBOARD.md](NATIVE-READER-LIST-DASHBOARD.md) - Every Punjabi line of the dashboard, for a native reader to check.
 - [NATIVE-READER-PACK.html](NATIVE-READER-PACK.html) / [native-reader-pack.csv](native-reader-pack.csv) - Punjabi and Hindi text for a native reader. Send parts 1 and 2 (the HTML) or the CSV; a later job reads the filled `ok_or_change_to` column.
+- [NATIVE-READER-PACK.html](NATIVE-READER-PACK.html) / [native-reader-pack.csv](native-reader-pack.csv) - Punjabi and Hindi text for a native reader (made by `npm run words:reader-pack`), the most seen words first. The filled file is loaded in the dashboard, App words.
 
 ## Setup, hosting and release
 

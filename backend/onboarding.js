@@ -36,6 +36,7 @@ function cleanEdits(raw) {
   return out;
 }
 
+const rowsOf = (edits) => DATA.keys.map((k) => ({ id: k.key, title: k.label, en: DATA.texts.en[k.key], pa: edits.pa[k.key] || DATA.texts.pa[k.key], hi: edits.hi[k.key] || DATA.texts.hi[k.key] }));
 const LANG_NAMES = { pa: 'Punjabi', hi: 'Hindi', en: 'English' };
 // changes: the dashboard's change log (backend/changelog.js), for Undo and History.
 function routes({ dataDir, send, body, config, changes = NO_LOG }) {
@@ -48,6 +49,22 @@ function routes({ dataDir, send, body, config, changes = NO_LOG }) {
   const changedNames = (a, b) => { const n = DATA.keys.filter((k) => (a[k.key] || '') !== (b[k.key] || '')).map((k) => `"${k.label}"`); return n.slice(0, 3).join(', ') + (n.length > 3 ? ` and ${n.length - 3} more` : '') + (n.length ? ' changed' : ''); };
   // Undo (backend/server.js undoDoc): cleanEdits puts the words back in their fixed order, so the file is as it was.
   const undoDoc = () => ({ read: () => edits, save: (v) => { const before = edits; edits = cleanEdits(v); save(); changes.note('onboarding', before, edits); } });
+
+  // The words of the tour as rows, for the native reader's file (backend/readerpack.js), and its way back: rowsBack saves what
+  // differs from the built-in words, checkRow says why a line cannot be taken.
+  const readerRows = () => rowsOf(edits);
+  function checkRow(r) {
+    for (const l of ['pa', 'hi']) {
+      if (plain(r[l]).length > MAX_TEXT) throw fieldError(l, `Keep each text under ${MAX_TEXT} characters`);
+      const gone = (r.en.match(/\{\w+\}/g) || []).filter((h) => !r[l].includes(h)); if (gone.length) throw fieldError(l, `${gone.join(' and ')} must stay in the words`);
+    }
+    return r;
+  }
+  function rowsBack(rows) {
+    const next = { ...edits, pa: {}, hi: {} };
+    for (const r of rows) for (const l of ['pa', 'hi']) if (plain(r[l]) && plain(r[l]) !== DATA.texts[l][r.id]) next[l][r.id] = plain(r[l]);
+    undoDoc().save(next);
+  }
 
   function publicRoute(req, res, parts) {
     if (parts[2] || req.method !== 'GET') return send(res, 404, { error: 'not found' });
@@ -78,7 +95,7 @@ function routes({ dataDir, send, body, config, changes = NO_LOG }) {
     return send(res, 200, { ok: true, edits });
   }
 
-  return { publicRoute, adminRoute, undoDoc, edits: () => edits };
+  return { publicRoute, adminRoute, undoDoc, edits: () => edits, readerRows, checkRow, rowsBack };
 }
 
-module.exports = { routes, cleanEdits, plain, LANGS, KEYS, MAX_TEXT };
+module.exports = { routes, rowsOf, cleanEdits, plain, LANGS, KEYS, MAX_TEXT };

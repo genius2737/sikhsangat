@@ -20,6 +20,15 @@ Good to know:
 - A name given in the **Structure editor** is kept in the Granths and Gutkas lists; the row shows it.
 - Gurbani and its meanings are never in this list.
 
+## A native reader's file, there and back
+
+**Names > App words > For a Punjabi or Hindi reader.** Download the reading page (one file that works on a phone with no
+internet) or the table (CSV), send it, and load the filled file in the same place. The page first says what would change and
+what is left out and why; Save changes it all in one step, and one Undo takes it all back. It covers App words and the
+Punjabi and Hindi of the lists (Sakhis, Gurus, Calendar names, Learn, Baby names and the rest). How a reader works through it:
+[owner-pack/readers-sheet.md](owner-pack/readers-sheet.md). Code: `backend/readerpack.js`, test `backend/readerpack.test.js`. The
+same pack without a server: `npm run words:reader-pack` (docs/native-reader-pack.csv, docs/NATIVE-READER-PACK.html).
+
 ## Not in this list
 
 - The rows of the dashboard's own lists (Sakhis, Gurus, Calendar, Radio, Learn, Kirtan library, official links): change

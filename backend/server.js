@@ -96,6 +96,8 @@ const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
 const structure = require('./structure');
 const appWordsMod = require('./appwords');
+const readerPack = require('./readerpack');
+const dailyCopy = require('./dailycopy');
 const structureStore = require('./structurestore');
 const structureAdmin = require('./structureadmin');
 const structureMore = require('./structuremore');
@@ -1775,6 +1777,9 @@ const tree = structureStore.create(DATA_DIR, {
   onChange: bumpVersion,
 });
 // App words (backend/appwords.js): the owner's own wording of any word of the app; the app gets the changed ones with the content.
+// The owner's own work, copied once a day into DATA_DIR/daily-copies (backend/dailycopy.js). DAILY_COPY=off stops the timer.
+const dailyCopies = dailyCopy.create(DATA_DIR, { lists: Object.keys(SCHEMA) });
+if (process.env.DAILY_COPY !== 'off') dailyCopies.start();
 const appWords = appWordsMod.create(DATA_DIR, { onChange: bumpVersion, note: (before, after) => changes.note('words', before, after) });
 // What the App structure editor calls an entry, by the word of the app it stands for: it is shown in its own lists there.
 function treeNames() {
@@ -1909,6 +1914,18 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'overview' && req.method === 'GET') return send(res, 200, overview(), { 'Cache-Control': 'no-store' });
       if (parts[2] === 'changes') return await changesRoute(req, res, parts, url, by);
       if (parts[2] === 'helpers') return await helpersRoute(req, res, parts);
+      // The daily copy (backend/dailycopy.js), the owner only: GET (what is kept), POST (make one now), GET /<day> (the .zip).
+      if (parts[2] === 'daily-copy' && !parts[4]) {
+        if (req.method === 'GET' && parts[3]) {
+          const file = dailyCopies.file(parts[3]); if (!file) return send(res, 404, { error: 'That copy is not kept any more.' });
+          const data = fs.readFileSync(file);
+          res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': data.length, 'Content-Disposition': `attachment; filename="sangat-saathi-copy-${parts[3]}.zip"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+          return res.end(data);
+        }
+        if (parts[3] || !['GET', 'POST'].includes(req.method)) return send(res, 404, { error: 'not found' });
+        const made = req.method === 'POST' ? dailyCopies.make().made : undefined;
+        return send(res, 200, { ...dailyCopies.view(), ...(made === undefined ? {} : { made }) }, { 'Cache-Control': 'no-store' });
+      }
       // The owner's private local library (feat_local_library, docs/LOCAL-LIBRARY.md): the list by ragi, and one file's audio.
       //   GET /api/admin/local-library                  -> { total, unknown, ragis: [{ name, count, items: [{ id, title, ragi, bytes, audio }] }] }
       //   GET|HEAD /api/admin/local-library/audio/<id>  -> the file, with byte ranges. Only the owner; there is no public address.
@@ -2126,6 +2143,34 @@ async function adminRoute(req, res, parts, url, by) {
           return send(res, 200, { ok: true, updated: changes.length, ...library().credits() });
         } else if (req.method !== 'GET' || parts[4]) return send(res, 404, { error: 'not found' });
         return send(res, 200, library().credits());
+      }
+      // The native reader's file (backend/readerpack.js): the words of one language, the most seen first, and its way back.
+      //   GET  /api/admin/words/reader?lang=pa|hi&as=csv|page        the file, as a table or as a page that works with no internet
+      //   POST /api/admin/words/reader/check { csv }                what the filled file would change; nothing is saved
+      //   POST /api/admin/words/reader       { csv }                the same, and saves it (one line in Changes, one Undo)
+      if (parts[2] === 'words' && parts[3] === 'reader' && !(parts[4] && parts[4] !== 'check') && !parts[5]) {
+        const tour = (c) => c === 'welcome', lists = (c) => (tour(c) ? onboardingApi.readerRows() : load(c)), check = (c, r) => (tour(c) ? onboardingApi.checkRow(r) : clean(c, r));
+        const rowsOf = (lang) => readerPack.rows(lang, appWords.rows(), lists);
+        if (req.method === 'GET' && !parts[4]) {
+          const lang = url.searchParams.get('lang') === 'hi' ? 'hi' : 'pa', asPage = url.searchParams.get('as') === 'page', day = new Date().toISOString().slice(0, 10), list = rowsOf(lang);
+          res.writeHead(200, { 'Content-Type': asPage ? 'text/html; charset=utf-8' : 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="sangat-saathi-${readerPack.LANG[lang].toLowerCase()}-${day}.${asPage ? 'html' : 'csv'}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+          return res.end(asPage ? readerPack.page(list, day) : readerPack.toCsv(list));
+        }
+        if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
+        const b = await body(req, 12_000_000); req.given = {}; // the file itself is never written into the change log
+        const a = readerPack.answers(b.csv, [...rowsOf('pa'), ...rowsOf('hi')]), into = readerPack.intoLists(a.changes, lists, check, a.stopped), words = [];
+        for (const x of into.taken) {
+          if (x.list) continue;
+          try { const w = { key: x.word, [x.lang]: x.to }; appWords.try(w); words.push(w); x.good = true; } catch (e) { if (!e.status) throw e; a.stopped.push({ no: x.no, english: x.english.slice(0, 300), to: x.to.slice(0, 300), why: e.message }); }
+        }
+        const done = into.taken.filter((x) => x.list || x.good);
+        if (!parts[4] && done.length) {
+          if (words.length) appWords.changeMany(words);
+          for (const [c, rows] of Object.entries(into.lists)) if (tour(c)) onboardingApi.rowsBack(rows); else save(c, rows);
+          const langs = [...new Set(done.map((x) => readerPack.LANG[x.lang]))].join(' and ');
+          changes.say(`Native reader's file (${langs}): ${done.length} line${done.length === 1 ? '' : 's'} changed`);
+        } else if (!parts[4]) throw Object.assign(new Error('There is nothing to change in this file.'), { status: 409 });
+        return send(res, 200, { read: a.read, ok: a.ok, saved: !parts[4], changes: done.map((x) => ({ no: x.no, lang: x.lang, part: x.part, english: x.english.slice(0, 300), now: x.now.slice(0, 600), to: x.to.slice(0, 600) })), stopped: a.stopped }, { 'Cache-Control': 'no-store' });
       }
       // App words (backend/appwords.js).
       //   GET /api/admin/words?q=&area=&changed=1&offset=&limit=   one page of the words, with the app's own and the owner's
