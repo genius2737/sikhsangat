@@ -1,13 +1,14 @@
 # News and news alerts
 
-Two switches, both **off** by default (App settings in the dashboard, and the Feature check page):
+Two switches (App settings in the dashboard, and the Feature check page):
 
-- `feat_news`: the News screen. It shows headlines from Punjabi and Sikh papers, and each one opens the paper's own page.
-- `feat_news_alerts`: rare, important alerts chosen by a small AI model, with strict guardrails. The owner can stop any alert.
+- `feat_news`, **off** by default: the News screen. It shows headlines from Punjabi and Sikh papers, and each one opens the paper's own page.
+- `feat_news_alerts`, **on** by default since 26 Dec 2026, and waiting for News: a person asks to be told of new stories, of all
+  papers or of the ones they choose. See Alerts below.
 
-Code: `backend/news.js` (feeds, alerts, routes), `backend/newspush.js` (Expo push and Web Push), `app/news.tsx`,
-`src/news/logic.ts`, `src/news/push.ts`, `public/news-sw.js`. Dashboard: **News and alerts**.
-Tests: `npm run test:news` (also part of `cd backend && npm test`). They use fixture feeds in `scripts/samples/news/` (invented
+Code: `backend/news.js` (feeds, important alerts, routes), `backend/alerts.js` (who is told what, and when), `backend/newspush.js`
+(Expo push and Web Push), `app/news.tsx`, `src/news/logic.ts`, `src/alerts`, `public/news-sw.js`. Dashboard: **News and alerts**.
+Tests: `npm run test:alerts` and `npm run test:news` (also part of `cd backend && npm test`). They use fixture feeds in `scripts/samples/news/` (invented
 headlines), a fake model and fake push services.
 
 ## Sources
@@ -50,7 +51,7 @@ Papers without a feed are not scraped. If one starts a feed, add it to `SOURCES`
 - Every item names its paper. A tap shows the paper's own page **inside the app** (the in-app viewer,
   docs/OPEN-INSIDE-APP.md). Where the page cannot be shown there (the paper forbids framing on the web, or it fails
   to load on a phone), the viewer shows **our own story card**: the headline, the snippet, the paper's name and the
-  date and time, with no button that leaves the app (`src/news/StoryCard.tsx`; owner request v4, part 3b). On the website a news alert's tap opens the News screen (20 Dec 2026), whose rows show that card. There are no editorial labels; topics
+  date and time, with no button that leaves the app (`src/news/StoryCard.tsx`; owner request v4, part 3b). On the website a news alert's tap opens that story on our own card (`app/news-item.tsx`), with Read full story under it. There are no editorial labels; topics
   (Gurdwaras and Panth, Punjab, Sikhs abroad, Other news) are worked out from plain words in the headline.
 - **Polite polling**: every 30 minutes, never less than 10 minutes apart for one feed. Each read sends ETag and
   If-Modified-Since and a plain User-Agent, and honours Retry-After. After an error the wait grows, up to 6 hours.
@@ -109,7 +110,42 @@ Under News in the app (`app/news-gallery.tsx`; its row on the News screen shows 
   papers' feeds or stories.
 - It starts empty.
 
-## AI alerts
+## Alerts (26 Dec 2026)
+
+A person switches them on under the News page's own **News alerts** row, which always says what is on now ("On: SGPC
+(official)"). They pick **All papers** or papers one by one from a searchable list, and change or stop it at any time. The
+Hukamnama pages have a **Hukamnama alert** row of the same kind; Settings, Reminders has both. Nothing has to be set up on the
+server: it makes its own Web Push key once (`DATA_DIR/remind-vapid.json`, the one the calendar reminders use).
+
+How `backend/alerts.js` keeps it calm:
+
+- The new stories of one look (feeds are read every 30 minutes) are **one** alert: "Paper: 3 new stories" and the newest
+  headline. At least an hour between two alerts of one person, and at most `news_alerts_per_day` in their own day (6; the News
+  page of the dashboard changes it). What is over the limit is part of the next alert, for up to a day.
+- **Quiet from 22:00 to 06:00 in the person's own time zone** unless they turn that off; what comes then waits for 06:00.
+- The dashboard's hidden headlines and switched-off papers, the Sikh filter, and the person's own hidden sources, hidden topics
+  and calm view all count. The calm view's words are copied into `backend/newscalm.js`; `src/news/logic.test.mjs` fails when the
+  two differ. One story told by two papers alerts once (with Sikh news on).
+- **Never old, never twice**: a feed's first read alerts nobody, nor does a story published over 12 hours before it was first
+  seen. Up to where each person has been told is saved before anything goes out, so a restart repeats nothing. A send that fails
+  is tried 3 times.
+- The owner's own items wait 5 minutes, so they can be corrected or deleted first.
+- **The Hukamnama**: once a day, when this server has the day's text; never Gurbani in the notification. This alert and the
+  daily reminder at a fixed time switch each other off, and the SGPC's daily Hukamnama post is left out of the news alerts of
+  somebody who has it, so there is never a second alert for one Hukamnama.
+
+What cannot work says so in place of a switch: an iPhone or iPad browser (add the app to the Home Screen first), a browser that
+blocks notifications for the website, and a phone build without an Expo project number (`extra.eas.projectId` in app.json, or
+`EXPO_PUBLIC_EAS_PROJECT_ID` at build time), where the daily Hukamnama reminder at a fixed time still works. The papers without
+a feed (Ajit, Jagbani and the others above) cannot be chosen, because nothing of theirs is read.
+
+Dashboard, News and alerts page and Daily Hukamnama page: how many people (all papers, each paper), the daily limit, the last
+sends with how they went, and **Send a test to this browser**, a real push to the browser the dashboard is open in.
+
+## Important alerts (chosen by a model)
+
+Offered in the app as "Important news only" while the server has `ASK_AI_KEY`. The model is asked only while somebody has
+chosen it. (Until 26 Dec 2026 these were the only alerts.)
 
 There is no approval queue. The server sends new headlines in batches to a small, fast Anthropic model (`ASK_AI_KEY`;
 model `ASK_AI_NEWS_MODEL`, default `claude-haiku-5-5`). Each request uses a fixed set of rules and a JSON schema. The
@@ -148,32 +184,29 @@ chosen. The audit log records why.
 
 ## Delivery
 
-- **Phone app**: Expo push (`https://exp.host/--/api/v2/push/send`). Set `EXPO_ACCESS_TOKEN` if the Expo project
-  requires one. The app needs an EAS project id (`extra.eas.projectId` in app config, or `EXPO_PUBLIC_EAS_PROJECT_ID`);
-  without one, the screen says alerts are not available. Android uses a `news` notification channel. A tap opens the
-  paper's page.
+- **Phone app**: Expo push (`https://exp.host/--/api/v2/push/send`), with `EXPO_ACCESS_TOKEN` only if the Expo account asks for
+  one. The build needs an EAS project id, and for Android its own FCM key in the Expo project. Android channel `news`
+  (`reminders` for the Hukamnama). A tap opens the paper's page in the in-app viewer, News, or the Hukamnama.
 - **Web**: Web Push with VAPID (RFC 8291 encryption and RFC 8292 tokens, written in plain Node with no packages), through
-  the service worker `public/news-sw.js`. Make keys with `node backend/newspush.js keys` and set `VAPID_PUBLIC_KEY`,
-  `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` or `https:`).
-- Keys come **only from environment variables** and are never written to files or shown in the dashboard. While a
-  channel has no key, it is off. While there is no push key at all, the app does not offer alerts.
+  the service worker `public/news-sw.js`. A browser has one push address for the whole website (`src/alerts/webpush.ts`), so
+  alerts and calendar reminders share it and none of them takes it away.
 - Tokens that the push service reports as gone (Expo `DeviceNotRegistered`, web 404 or 410) are deleted.
 
 ## Privacy
 
-- The app's choices (topics, sources, alerts on or off) are kept **on the phone only**.
-- With alerts on, the only thing sent to the server is an **anonymous push token** (Expo token or browser push
-  subscription), stored with the day it was added. Turning alerts off deletes it (`DELETE /api/news/push`). Nothing else
-  about the person is stored. The address is used only in memory, salted daily, to limit sign-ups.
+- The page's choices are kept on the phone. With an alert on, the server has the **anonymous push address**, the choice (papers,
+  what is hidden, calm view, quiet nights), the time zone, the language, and up to where the person has been told
+  (`news-push.json`). Everything off deletes the row (`DELETE /api/alerts`). The IP address is used only in memory, to limit
+  changes. The dashboard sees counts only.
 
 ## Environment variables
 
 | Name | What |
 |---|---|
-| `ASK_AI_KEY` | Anthropic API key (shared with Ask Sangat Saathi). Without it no alert is chosen. |
+| `ASK_AI_KEY` | Anthropic API key (shared with Ask Sangat Saathi). Without it "Important news only" is not offered. |
 | `ASK_AI_NEWS_MODEL` | Model for choosing alerts; default `claude-haiku-5-5`. |
-| `EXPO_ACCESS_TOKEN` | Expo push access token (phone alerts). |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push keys (web alerts). |
+| `EXPO_ACCESS_TOKEN` | Optional: Expo push access token (phone alerts). |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional: Web Push keys of your own. Without them the server makes a pair itself. |
 | `NEWS_FIRST_POLL_MS` | Delay before the first read after start (default 20 s). |
 | `NEWS_FEEDS_OVERRIDE`, `NEWS_AI_URL`, `NEWS_EXPO_URL` | For tests only. |
 
@@ -185,12 +218,13 @@ Added for owner request v4 (see also the header of `backend/news.js`): `GET /api
 `backend/newsown.test.js`.
 
 - `GET /api/news`: sources, topics, headlines, and what alerts are offered (`404` while `feat_news` is off).
-- `POST /api/news/push`: `{kind:'expo', token}` or `{kind:'web', subscription}` (`404` while alerts are off or there is no push key).
-- `DELETE /api/news/push`: `{token}` or `{endpoint}`.
+- `GET /api/alerts`: what is offered, and the key. `POST /api/alerts`: one phone's or browser's whole choice. `DELETE /api/alerts`:
+  everything off (see the head of `backend/alerts.js`). `POST` and `DELETE /api/news/push` stay for older apps (important alerts only).
 - Dashboard (signed in): `GET /api/admin/news`, `PUT /api/admin/news/settings` (`{sources:{id:bool}, paused}`),
-  `POST /api/admin/news/fetch`, `POST /api/admin/news/alerts/:id/approve|reject|send`.
+  `POST /api/admin/news/fetch`, `POST /api/admin/news/alerts/:id/approve|reject|send`, `GET /api/admin/alerts`,
+  `POST /api/admin/alerts/test`.
 
-Files in `DATA_DIR` (never committed): `news.json`, `news-settings.json`, `news-alerts.json`, `news-push.json`.
+Files in `DATA_DIR` (never committed): `news.json`, `news-settings.json`, `news-alerts.json`, `news-push.json`, `alerts.json`.
 
 ## Sikh news only (feat_sikh_news, off by default; job 101)
 

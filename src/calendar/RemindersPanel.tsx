@@ -12,8 +12,8 @@ import { pressedState } from '@/a11y';
 import { useAppLang } from '@/onboarding/store';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { type CalEvent, dateCaution, eventTitle, formatDate } from './logic';
-import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, reminderChoices, yearly } from './remind';
-import { askPermission, currentPermission, currentWebPush, sendTestIn1Minute, setReminderLang, useReminderList } from './remindStore';
+import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, reminderChoices, webNoteFor, yearly } from './remind';
+import { askPermission, currentPermission, currentWebPush, lookForWebPush, sendTestIn1Minute, setReminderLang, useReminderList, webPermission } from './remindStore';
 import { reminderWords } from './remindStrings';
 
 const isWeb = Platform.OS === 'web';
@@ -29,11 +29,13 @@ function useWords() {
 export function ReminderNote() {
   const w = useWords();
   const t = useTheme();
-  const { webPush } = useReminderList();
+  const { webPush, webOffer } = useReminderList();
   // On the web it says whether the server sends this browser its reminders while the page is closed (syncWebPush).
   const canPush = isWeb && typeof window !== 'undefined' && 'PushManager' in window && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
-  // 'off' (no reminders yet) can still get them closed once one is added; 'denied' cannot until notifications are allowed.
-  const text = !isWeb ? w.phoneNote : webPush === 'on' || (canPush && (webPush === 'unknown' || webPush === 'off')) ? w.webPushNote : w.webNote;
+  const note = isWeb ? webNoteFor(canPush, webPush, webOffer, webPermission()) : null;
+  useEffect(() => { if (canPush && note === null) lookForWebPush(); }, [canPush, note]);
+  if (isWeb && !note) return null;
+  const text = !note ? w.phoneNote : { closed: w.webPushNote, ask: w.webPushAsk, blocked: w.webPushBlocked, later: w.webPushLater, open: w.webNote }[note];
   return <Text style={[typo('small', text), { color: t.sub, marginBottom: 8 }]}>{text}</Text>;
 }
 

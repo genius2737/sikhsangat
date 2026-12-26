@@ -1,6 +1,6 @@
 // News (feat_news, off by default): the pure pieces of app/news.tsx. No imports, so `npm run test:news` runs them
 // directly. The server (backend/news.js) reads the papers' feeds; this file checks what comes back, keeps the phone's
-// own choices (topics, sources, alerts) and filters the list. Every item opens the paper's own page.
+// own choices (topics, sources) and filters the list. Every item opens the paper's own page.
 
 import { localDate } from '../chrome/dates.ts';
 
@@ -10,18 +10,17 @@ export type Source = { id: string; name: string; lang: string; site: string; off
 export type Item = { id: string; title: string; snippet: string; link: string; source: string; sourceName: string; published: string; topic: string; own?: boolean; text?: string };
 // Photo Gallery (owner request v4, part 3e): photos added in the dashboard, each with its credit or permission note.
 export type Photo = { id: string; caption: string; credit: string; added: string; src: string };
-export type AlertsInfo = { on: boolean; expo: boolean; web: boolean; vapidKey: string; perDay: number };
 // sikh: the server is keeping only Sikh news (feat_sikh_news), and the topics are its five categories.
-export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; alerts: AlertsInfo; gallery: number; sikh: boolean };
+export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; gallery: number; sikh: boolean };
 
-// The phone's own choices, kept on the phone only (AsyncStorage), never sent to the server.
+// The phone's own choices for the page, kept on the phone (AsyncStorage). While news alerts are on, the server is told of them
+// too (src/alerts/store.ts), so that an alert never brings what the page leaves out.
 // calm: the calm view (on unless the person turned it off): party-political headlines are left out, see calmKind.
-export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; alerts: boolean; calm: boolean };
-export const DEFAULT_PREFS: Prefs = { hiddenTopics: [], hiddenSources: [], alerts: false, calm: true };
+export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; calm: boolean };
+export const DEFAULT_PREFS: Prefs = { hiddenTopics: [], hiddenSources: [], calm: true };
 export const PREFS_KEY = 'sangat-saathi:news:v1';
 export const CACHE_KEY = 'sangat-saathi:news-cache:v1'; // the last list that loaded, for when the phone is offline
 export const CACHE_ITEMS = 60; // never an unbounded cache
-export const PUSH_KEY = 'sangat-saathi:news-push:v1'; // the token this phone gave the server, so it can be deleted
 
 const s = (v: unknown, max = 500): string => (typeof v === 'string' ? v.slice(0, max) : '');
 // Only plain https links to a page open from the list (no javascript:, no app links).
@@ -41,15 +40,13 @@ export function parseNews(j: unknown): News | null {
     source: s(x?.source, 40), sourceName: s(x?.sourceName, 80), published: s(x?.published, 40), topic: s(x?.topic, 20) || 'other',
     ...(x?.own === true ? { own: true, text: s(x?.text, 4000).trim() } : {}),
   })).filter((x: Item) => x.id && x.title && (x.link || (x.own && x.text)) && x.sourceName);
-  const a = o.alerts && typeof o.alerts === 'object' ? o.alerts : {};
-  const alerts: AlertsInfo = { on: a.on === true, expo: a.expo === true, web: a.web === true, vapidKey: s(a.vapidKey, 200), perDay: Number.isInteger(a.perDay) ? a.perDay : 2 };
-  return { sources, topics, items, fetchedAt: s(o.fetchedAt, 40), alerts, gallery: Number.isInteger(o.gallery) && o.gallery > 0 ? o.gallery : 0, sikh: o.sikh === true };
+  return { sources, topics, items, fetchedAt: s(o.fetchedAt, 40), gallery: Number.isInteger(o.gallery) && o.gallery > 0 ? o.gallery : 0, sikh: o.sikh === true };
 }
 
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length <= 40).slice(0, 50) : []);
 export function cleanPrefs(v: unknown): Prefs {
   const o = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
-  return { hiddenTopics: [...new Set(ids(o.hiddenTopics))], hiddenSources: [...new Set(ids(o.hiddenSources))], alerts: o.alerts === true, calm: o.calm !== false };
+  return { hiddenTopics: [...new Set(ids(o.hiddenTopics))], hiddenSources: [...new Set(ids(o.hiddenSources))], calm: o.calm !== false };
 }
 export const toggle = (list: string[], id: string): string[] => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -258,13 +255,6 @@ export const TEXT = {
   topics: 'Topics',
   latest: 'Latest headlines',
   sources: 'Sources',
-  alertsTitle: 'Alerts',
-  alertsLabel: 'Important alerts',
-  alertsDetail: (n: number) => `Rare: official announcements, Gurpurab or Sangrand date changes and emergencies, at most ${n} a day, never at night. Each is the paper’s own headline.`,
-  alertsPrivacy: 'Your choices stay on this phone. With alerts on, only an anonymous push token is sent to the server; turning alerts off deletes it.',
-  alertsUnavailable: 'Alerts are not available just now.',
-  alertsDenied: 'Notifications are off for Sangat Saathi. Turn them on in the phone’s settings to get alerts.',
-  alertsFailed: 'Alerts could not be changed just now. Please try again.',
   readFull: 'Read full story',
   readFullHint: (name: string) => `Opens the full story from ${name} in the app reader. If the paper does not allow that, our own card shows the headline and snippet.`,
   offlineNote: (when: string) => `No connection. Showing the headlines saved on this phone ${when}.`,
@@ -277,6 +267,7 @@ export const TEXT = {
   galleryIntro: 'Photos added by the Sangat Saathi team, each with the photographer’s credit or the permission it is used with.',
   credit_: (c: string) => `Credit: ${c}`,
   ownGone: 'This item is no longer in News.',
+  toNews: 'All headlines',
   updated: (when: string) => `Updated ${when}`,
   retry: 'Try again',
   refresh: 'Refresh',

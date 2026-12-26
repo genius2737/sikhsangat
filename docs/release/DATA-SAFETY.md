@@ -33,6 +33,7 @@ log, health, financial or file data, no tracking across apps.
 | A Kirat post (on since 22 December 2026; added here 24 December): title, words, town, country, the contact name, phone, WhatsApp or email its author types, up to 4 photos, a video link; for an Ardas request a first name or none | our server; once approved, everyone using Kirat | Personal info: **Name, Email address, Phone number, Other info**; Photos: **Photos**; App activity: **Other user-generated content** | Collected: Yes. Shared: No (made public by its author; owner to confirm) | Optional | App functionality | No (deleted by its author, or 30 days after it ends or is refused) | app/kirat/post.tsx, src/kirat/photos.ts, src/kirat/logic.ts, backend/kirat.js |
 | A Professionals entry (added 25 December 2026): name, profession, city, years of experience, languages, phone number and registration number, typed by the person, with a box agreeing that all but the registration number are shown to everyone | our server; once the owner approves it, everyone using Professionals (the registration number is for the owner only and is never shown) | Personal info: **Name, Phone number, Other info** | Collected: Yes. Shared: No (made public by its author; owner to confirm) | Optional | App functionality, Fraud prevention, security and compliance | Yes: in My entry, on the phone that sent it (the phone keeps a key, the server only its hash); the owner can edit, hide or delete it in the dashboard, and one not approved is deleted after 30 days | app/professionals/register.tsx, app/professionals/mine.tsx, src/professionals/logic.ts, backend/professionals.js |
 | A report about a Kirat post: the reason and a short note the person may add | our server, read by the owner and helpers | App activity: **Other user-generated content** | Collected: Yes. Shared: No | Optional | App functionality, Fraud prevention, security and compliance | No (kept until the post is deleted or the report is dismissed) | app/kirat/[id].tsx, backend/kirat.js |
+| News alerts and the Hukamnama alert (on since 26 December 2026; nothing is sent until a person switches one on): the phone's Expo push token, or the browser's push subscription; which papers they chose and what they hide on the News page; quiet at night or not; time zone; app language | our server, and Expo's push service (then Google or Apple) to deliver | **Device or other IDs**; App activity: **Other actions** (the choice of papers) | Collected: Yes. Shared: No (Expo delivers as a service provider) | Optional | App functionality | No (kept while an alert is on, deleted when all are off or when the push service says the device is gone) | src/alerts/store.ts, backend/alerts.js, backend/newspush.js |
 | A voice recording of one letter or word, only from a person the owner gave a recorder code, after they press send | our server; once approved it is played to every user of Learn Gurmukhi with the recorder's name | Audio: **Voice or sound recordings** | Collected: Yes. Shared: No (note 3) | Optional | App functionality | No (kept until removed) | src/gurmukhi/recordApi.ts, backend/gurmukhisound.js |
 
 **Saved and Simran in sync, accounts and server reminders** (they were unclear here before). Saving Saved items and Simran
@@ -74,7 +75,7 @@ abuse (sign-in, Kirat, feedback, Ask, failure counts) hold the address in memory
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes**. Every address is https and the Android build turns plain http off (plugins/withRadioNetwork.js). The production `EXPO_PUBLIC_API_URL` must be https. |
 | Do you provide a way for users to request that their data is deleted? | **Yes**. The author of a Kirat post can delete it in My posts, on the phone that sent it (app/kirat/mine.tsx), and a person listed in Professionals their entry in My entry (app/professionals/mine.tsx); a recorder can delete their own recording in the app (app/learn/record.tsx, removeTake); anyone can ask by email (address in the privacy policy). Location is never stored. |
-| Data types | Location: Precise and Approximate. Personal info: Name, Email address, Phone number, Other info (Kirat posts). Photos (Kirat posts). App activity: Other user-generated content (Kirat posts and reports), In-app search history. Audio: Voice or sound recordings. App info and performance: Diagnostics. |
+| Data types | Location: Precise and Approximate. Personal info: Name, Email address, Phone number, Other info (Kirat posts). Photos (Kirat posts). App activity: Other user-generated content (Kirat posts and reports), In-app search history, Other actions (papers chosen for alerts). Audio: Voice or sound recordings. App info and performance: Diagnostics. Device or other IDs (the push address of someone who switched an alert on). |
 | Account creation | "My app does not allow users to create an account" (accounts are off; change this with Part B) |
 | Independent security review | No |
 
@@ -86,7 +87,6 @@ Answer these only for the switches that will be on. Each "Yes" adds to Part A.
 |---|---|---|---|---|---|---|---|---|
 | `feat_feedback` | Message text, category, optional name or contact, screen name, app version, language | our server | Personal info: Name, Email address (if a contact is given); App activity: Other user-generated content; App info and performance: Diagnostics | Collected, not shared | Optional | App functionality, Developer communications | Until the owner deletes it | app/feedback.tsx, backend/feedback.js |
 | `feat_ask_ai` | The question; on thumbs-down also the answer and source names | our server, then Anthropic (Claude API) to write the answer | App activity: Other user-generated content (and "Messages: Other in-app messages" if Play asks) | Collected; **Shared: Yes** unless you treat Anthropic as a service provider acting for you (Play allows "No" for service providers) | Optional | App functionality | Question not kept; thumbs-down kept until deleted | app/ask.tsx, src/ask/logic.ts, backend/ask.js |
-| `feat_news_alerts` | Expo push token, or the browser's push subscription | our server (and Expo's push service to deliver) | Device or other IDs | Collected, not shared (Expo delivers as a service provider) | Optional | App functionality | While alerts are on | src/news/push.ts, backend/newspush.js |
 | `feat_accounts` | Username (may be an email address), password and recovery code as hashes, learning progress, the person's own affirmation lists, Saved items and Simran counts (`feat_sync_saved_simran`, already on) | our server | Personal info: User IDs (and Email address if used as username); App activity: Other user-generated content, Other actions | Collected, not shared | Optional | App functionality, Account management | Until deleted in the app | src/accounts/sync.ts, backend/accounts.js |
 | `feat_social_login` | An account number from Google or Apple | our server | Personal info: User IDs | Collected, not shared | Optional | Account management | With the account | src/accounts/social.ts, backend/sociallogin.js |
 | `feat_points` | Points events (what was done, when); nickname and country if the person joins the leaderboard | our server; nickname shown to other users | App activity: App interactions, Other actions; Personal info: Name (nickname) | Collected, not shared | Optional | App functionality | With the account | src/points/store.ts, backend/pointsapi.js |
@@ -108,11 +108,11 @@ deletion without the app: Play requires that web address for apps with accounts.
 | Search History | Words typed in a search, sent to BaniDB or our server to answer it. App Functionality. Not linked. Not tracking. Not kept by our server. |
 | Location | Precise Location and Coarse Location. Used for App Functionality. Not linked to the user. Not used for tracking. |
 | Audio Data | Only from invited recorders. App Functionality. Linked to the user: No (a recorder name chosen by the owner, no account). Not tracking. |
+| Identifiers: Device ID | The push token of a phone whose owner switched a news or Hukamnama alert on. App Functionality. Not linked. Not tracking. |
 | Diagnostics: Other Diagnostic Data | Playback failure counts. App Functionality. Not linked. Not tracking. |
 | Tracking (App Tracking Transparency) | No tracking: no ATT prompt needed. |
 
-Part B on Apple: Feedback and Ask add "User Content: Other User Content" (not linked), news alerts add "Identifiers:
-Device ID" (not linked), accounts add "Identifiers: User ID" and "User Content" **linked to the user**. Apple already
+Part B on Apple: Feedback and Ask add "User Content: Other User Content" (not linked), accounts add "Identifiers: User ID" and "User Content" **linked to the user**. Apple already
 requires in-app account deletion, which the app has.
 
 ## Before you switch on a feature
@@ -121,6 +121,11 @@ requires in-app account deletion, which the app has.
 2. Update Play Console > App content > Data safety, and App Store Connect > App Privacy.
 3. Move its section in the privacy policy from "only if switched on" to live, change the date, publish.
 4. Then switch it on in the dashboard.
+
+## Changed on 26 December 2026
+
+- News alerts moved from Part B to Part A, together with the new Hukamnama alert: both are on by default, and send nothing until a
+  person switches one on.
 
 ## What the check of 24 December 2026 changed
 

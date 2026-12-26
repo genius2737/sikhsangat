@@ -3,7 +3,7 @@
 import type { Lang } from '@/onboarding/logic';
 
 type W = {
-  heading: string; intro: string; webNote: string; webPushNote: string; phoneNote: string; why: string;
+  heading: string; intro: string; webNote: string; webPushNote: string; webPushAsk: string; webPushBlocked: string; webPushLater: string; webDaily: string; phoneNote: string; why: string;
   add: string; addForEvent: string; empty: string; loading: string;
   edit: string; remove: string; save: string; cancel: string; close: string;
   name: string; namePlaceholder: string; date: string; datePlaceholder: string; time: string; when: string;
@@ -25,6 +25,10 @@ export const WORDS: Record<Lang, W> = {
     intro: 'Choose a day from the calendar or your own date, the time, and whether to be reminded on the day or 1 day before.',
     webNote: 'This browser cannot get reminders while this page is closed, so they show only while it is open. On iPhone, add Sangat Saathi to the Home Screen first (Share, then Add to Home Screen). For reminders that always arrive, use the Sangat Saathi app on your phone.',
     webPushNote: 'Reminders reach this browser even when this page is closed, as long as the browser itself is running. The name and time of each reminder are kept on the Sangat Saathi server so it can send them.',
+    webPushAsk: 'Reminders reach this browser even when this page is closed, once you allow notifications. You are asked when you add a reminder. The name and time of each reminder are then kept on the Sangat Saathi server so it can send them.',
+    webPushBlocked: 'Notifications are blocked for this website, so reminders show here only while this page is open. Allow them in the browser’s settings for this website, and reminders come even when this page is closed.',
+    webPushLater: 'Our server could not be reached just now, so for the moment reminders show only while this page is open.',
+    webDaily: 'In a browser, a daily reminder at a fixed time shows only while Sangat Saathi is open in it. The Sangat Saathi app on your phone reminds you when it is closed too.',
     phoneNote: 'Reminders are saved on this phone and still arrive after you restart it.',
     why: 'To remind you, Sangat Saathi needs your permission to show notifications. It is used only for the reminders you set here. You can turn it off at any time.',
     add: 'Add a reminder', addForEvent: 'Remind me', empty: 'No reminders yet. Add one to be reminded of a gurpurab, sangrand, masya, puranmashi, panchami or your own date.',
@@ -47,6 +51,10 @@ export const WORDS: Record<Lang, W> = {
     intro: 'ਕੈਲੰਡਰ ਵਿੱਚੋਂ ਕੋਈ ਦਿਨ ਜਾਂ ਆਪਣੀ ਤਾਰੀਖ਼ ਚੁਣੋ, ਸਮਾਂ ਚੁਣੋ, ਅਤੇ ਉਸੇ ਦਿਨ ਜਾਂ 1 ਦਿਨ ਪਹਿਲਾਂ ਯਾਦ ਕਰਵਾਉਣ ਲਈ ਕਹੋ।',
     webNote: 'ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਯਾਦ-ਦਹਾਨੀਆਂ ਨਹੀਂ ਲੈ ਸਕਦਾ, ਇਸ ਲਈ ਇਹ ਸਿਰਫ਼ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। iPhone ਤੇ ਪਹਿਲਾਂ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਹੋਮ ਸਕਰੀਨ ਤੇ ਜੋੜੋ (Share, ਫਿਰ Add to Home Screen)। ਹਮੇਸ਼ਾ ਮਿਲਣ ਵਾਲੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਆਪਣੇ ਫ਼ੋਨ ਤੇ ਸੰਗਤ ਸਾਥੀ ਐਪ ਵਰਤੋ।',
     webPushNote: 'ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੱਕ ਪਹੁੰਚਦੀਆਂ ਹਨ, ਜਦ ਤੱਕ ਬ੍ਰਾਊਜ਼ਰ ਆਪ ਚੱਲ ਰਿਹਾ ਹੋਵੇ। ਭੇਜਣ ਲਈ ਹਰ ਯਾਦ-ਦਹਾਨੀ ਦਾ ਨਾਂ ਅਤੇ ਸਮਾਂ ਸੰਗਤ ਸਾਥੀ ਸਰਵਰ ਤੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।',
+    webPushAsk: 'ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਤੋਂ ਬਾਅਦ, ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੱਕ ਪਹੁੰਚਦੀਆਂ ਹਨ। ਯਾਦ-ਦਹਾਨੀ ਜੋੜਨ ਵੇਲੇ ਤੁਹਾਡੇ ਤੋਂ ਇਜਾਜ਼ਤ ਮੰਗੀ ਜਾਂਦੀ ਹੈ। ਫਿਰ ਭੇਜਣ ਲਈ ਹਰ ਯਾਦ-ਦਹਾਨੀ ਦਾ ਨਾਂ ਅਤੇ ਸਮਾਂ ਸੰਗਤ ਸਾਥੀ ਸਰਵਰ ਤੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।',
+    webPushBlocked: 'ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਸੂਚਨਾਵਾਂ ਰੋਕੀਆਂ ਹੋਈਆਂ ਹਨ, ਇਸ ਲਈ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਿਰਫ਼ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਆਉਣਗੀਆਂ।',
+    webPushLater: 'ਇਸ ਵੇਲੇ ਸਾਡੇ ਸਰਵਰ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ, ਇਸ ਲਈ ਹਾਲੇ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਿਰਫ਼ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ।',
+    webDaily: 'ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਤੈਅ ਸਮੇਂ ਦੀ ਰੋਜ਼ਾਨਾ ਯਾਦ-ਦਹਾਨੀ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਖਦੀ ਹੈ ਜਦੋਂ ਉਸ ਵਿੱਚ ਸੰਗਤ ਸਾਥੀ ਖੁੱਲ੍ਹਾ ਹੋਵੇ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਸੰਗਤ ਸਾਥੀ ਐਪ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ ਕਰਵਾਉਂਦੀ ਹੈ।',
     phoneNote: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸਾਂਭੀਆਂ ਜਾਂਦੀਆਂ ਹਨ ਅਤੇ ਫ਼ੋਨ ਮੁੜ ਚਾਲੂ ਕਰਨ ਤੋਂ ਬਾਅਦ ਵੀ ਆਉਂਦੀਆਂ ਹਨ।',
     why: 'ਯਾਦ ਕਰਵਾਉਣ ਲਈ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਸੂਚਨਾਵਾਂ ਦਿਖਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ। ਇਹ ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਇੱਥੇ ਬਣਾਈਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਿਸੇ ਵੀ ਸਮੇਂ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।',
     add: 'ਯਾਦ-ਦਹਾਨੀ ਜੋੜੋ', addForEvent: 'ਮੈਨੂੰ ਯਾਦ ਕਰਵਾਓ', empty: 'ਹਾਲੇ ਕੋਈ ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ। ਗੁਰਪੁਰਬ, ਸੰਗਰਾਂਦ, ਮੱਸਿਆ, ਪੂਰਨਮਾਸ਼ੀ, ਪੰਚਮੀ ਜਾਂ ਆਪਣੀ ਤਾਰੀਖ਼ ਲਈ ਇੱਕ ਜੋੜੋ।',
@@ -69,6 +77,10 @@ export const WORDS: Record<Lang, W> = {
     intro: 'कैलेंडर से कोई दिन या अपनी तारीख़ चुनें, समय चुनें, और उसी दिन या 1 दिन पहले याद दिलाने के लिए कहें।',
     webNote: 'यह पेज बंद होने पर यह ब्राउज़र रिमाइंडर नहीं ले सकता, इसलिए वे केवल पेज खुला होने पर दिखते हैं। iPhone पर पहले संगत साथी को होम स्क्रीन पर जोड़ें (Share, फिर Add to Home Screen)। हमेशा मिलने वाले रिमाइंडर के लिए अपने फ़ोन पर संगत साथी ऐप इस्तेमाल करें।',
     webPushNote: 'यह पेज बंद होने पर भी रिमाइंडर इस ब्राउज़र तक पहुँचते हैं, जब तक ब्राउज़र खुद चल रहा हो। भेजने के लिए हर रिमाइंडर का नाम और समय संगत साथी सर्वर पर रखा जाता है।',
+    webPushAsk: 'सूचनाओं की अनुमति देने के बाद, यह पेज बंद होने पर भी रिमाइंडर इस ब्राउज़र तक पहुँचते हैं। रिमाइंडर जोड़ते समय आपसे अनुमति माँगी जाती है। फिर भेजने के लिए हर रिमाइंडर का नाम और समय संगत साथी सर्वर पर रखा जाता है।',
+    webPushBlocked: 'इस वेबसाइट के लिए सूचनाएँ रोकी हुई हैं, इसलिए रिमाइंडर केवल यह पेज खुला होने पर दिखते हैं। ब्राउज़र की सेटिंग में इस वेबसाइट के लिए अनुमति दें, फिर पेज बंद होने पर भी रिमाइंडर आएँगे।',
+    webPushLater: 'अभी हमारे सर्वर तक पहुँच नहीं हो सकी, इसलिए फ़िलहाल रिमाइंडर केवल यह पेज खुला होने पर दिखते हैं।',
+    webDaily: 'ब्राउज़र में तय समय का रोज़ का रिमाइंडर केवल तब दिखता है जब उसमें संगत साथी खुला हो। आपके फ़ोन का संगत साथी ऐप बंद होने पर भी याद दिलाता है।',
     phoneNote: 'रिमाइंडर इस फ़ोन में सहेजे जाते हैं और फ़ोन दोबारा चालू करने के बाद भी आते हैं।',
     why: 'याद दिलाने के लिए संगत साथी को सूचनाएँ दिखाने की अनुमति चाहिए। इसका उपयोग केवल यहाँ बनाए आपके रिमाइंडर के लिए होता है। आप इसे कभी भी बंद कर सकते हैं।',
     add: 'रिमाइंडर जोड़ें', addForEvent: 'मुझे याद दिलाएँ', empty: 'अभी कोई रिमाइंडर नहीं। गुरपुरब, संग्रांद, मस्या, पूर्णमासी, पंचमी या अपनी तारीख़ के लिए एक जोड़ें।',

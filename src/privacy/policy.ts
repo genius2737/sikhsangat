@@ -184,10 +184,14 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     paras: ['Your question goes to our server, which looks for sources, in BaniDB too, and sends the question with them to Anthropic’s Claude, an AI service, to write the answer. We do not keep questions. If you mark an answer as wrong, that question, the answer and the names of its sources are kept in our feedback inbox so that it can be put right.'],
   });
 
-  // Checked in: src/news/push.ts, backend/newspush.js.
-  add(online('news') && on('news_alerts'), {
-    id: 'news', title: 'News alerts',
-    paras: ['If you turn alerts on, an anonymous address for your device or browser is kept on our server, so that it can send them. It is deleted when you turn alerts off.'],
+  // Checked in: src/alerts/store.ts (what is sent), backend/alerts.js (what is kept: choose()), backend/newspush.js (Web Push
+  // is encrypted for the browser, RFC 8291; Expo is given the words). Tested by backend/alerts.test.js.
+  add((online('news') && on('news_alerts')) || online('hukamnama_alert'), {
+    id: 'news', title: 'News and Hukamnama alerts',
+    paras: [
+      'If you ask to be told of new stories or of the day’s Hukamnama, our server keeps an anonymous address for your device or browser, what you chose (the papers, and what you hide on the News page), your time zone, your language, and up to where you have been told, so that nothing comes twice. All of it is deleted when you turn the alerts off.',
+      'On their way they pass through the notification service of your browser (Google, Mozilla, Microsoft or Apple), which cannot read them, or in the phone app through Expo and then Google or Apple.',
+    ],
   });
 
   // Checked in: src/affirmations/tv.ts, backend/tvsync.js (KEEP_DAYS = 30).
@@ -212,7 +216,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     id: 'permissions', title: 'What the app asks your phone for', paras: ['You can say no to any of these. The rest of the app keeps working.'],
     points: pick(
       on('gurdwaras') && 'Location: only to find Gurdwaras near you, or the way to one, when you ask.',
-      'Notifications and alarms: for the reminders you set.',
+      'Notifications and alarms: for the reminders and alerts you set.',
       'Microphone: only when you choose something that listens or records, such as Sing Kirtan or Learn. What it hears stays on your device, unless you send a recording with a recorder code.',
       kirat && on('familytree') ? 'Photos: only the ones you choose, for a Kirat post or your family tree.'
         : kirat ? 'Photos: only the ones you choose, for a Kirat post.'

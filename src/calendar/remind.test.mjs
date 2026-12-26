@@ -108,6 +108,14 @@ test('a one-off far ahead is not called "already passed" (docs/CALENDAR-AUDIT.md
   // A yearly reminder still gives its next few years only.
   assert.equal(R.nextFires(R.build(base, now, 'a16').reminder, now, 20).length, 13);
 });
+test('the note on the website is true for every browser (reported 23 Dec 2026): before notifications are allowed it says that they come once allowed', () => {
+  const note = R.webNoteFor;
+  assert.equal(note(true, 'denied', 'yes', 'default'), 'ask'); assert.equal(note(true, 'denied', 'yes', 'denied'), 'blocked');
+  assert.equal(note(true, 'on', 'yes', 'granted'), 'closed'); assert.equal(note(true, 'off', 'yes', 'granted'), 'closed'); assert.equal(note(true, 'unknown', 'unknown', 'granted'), 'closed');
+  assert.equal(note(true, 'denied', 'unknown', 'default'), null, 'nothing is claimed before the server has answered');
+  assert.equal(note(true, 'denied', 'no', 'default'), 'open'); assert.equal(note(true, 'unsupported', 'no', 'granted'), 'open'); assert.equal(note(false, 'unknown', 'unknown', 'default'), 'open');
+  assert.equal(note(true, 'failed', 'yes', 'granted'), 'later'); assert.equal(note(true, 'denied', 'failed', 'default'), 'later');
+});
 test('the device time zone key changes with the zone, not with the season', () => {
   const k = R.scheduleKey(new Date(2026, 0, 10), 'granted');
   assert.equal(R.scheduleKey(new Date(2026, 6, 10), 'granted'), k, 'daylight saving alone does not need a reschedule');

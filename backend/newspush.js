@@ -1,17 +1,21 @@
-// News alerts delivery (feat_news_alerts): Expo push for the phone app and Web Push (VAPID) for the web app.
+// Alerts delivery (news, feat_news_alerts; Hukamnama, feat_hukamnama_alert): Expo push for the phone app and Web Push
+// (VAPID) for the web app. Who gets what and when is decided in backend/alerts.js.
 // Zero dependencies: Web Push payload encryption (RFC 8291, aes128gcm) and the VAPID token (RFC 8292, ES256) are made
 // with Node's own crypto.
 //
-// Keys come only from the server's environment, never from a file or the app:
-//   EXPO_ACCESS_TOKEN                                   Expo push (phone). Without it, phone delivery is off.
-//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT  Web Push (web). Without all three, web delivery is off.
-// Make a VAPID key pair once with: node backend/newspush.js keys
+// Nothing has to be set up. The keys can still come from the server's environment:
+//   EXPO_ACCESS_TOKEN                                   optional: sent with Expo pushes when the Expo account asks for it.
+//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT  Web Push. Without them the server makes a key pair of its own once
+//                                                       and keeps it in DATA_DIR/remind-vapid.json (calendar reminders use the same
+//                                                       pair: a browser has one push address for the whole app, made for one key).
+// Make a VAPID key pair by hand with: node backend/newspush.js keys
 //
 // What is stored (DATA_DIR/news-push.json): the anonymous push token (Expo) or push subscription (web: endpoint and
-// its two public keys), and the day it was added. Nothing about the person. A token is deleted when the app turns
-// alerts off, or when the push service says it is no longer valid.
+// its two public keys), the day it was added, and what its owner asked to be told about (backend/alerts.js). No name, no
+// account, no address. A row is deleted when everything is turned off, or when the push service says it is no longer valid.
 'use strict';
 const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const { readStore, writeAtomic } = require('./atomicjson');
 
@@ -63,6 +67,26 @@ function vapidFromEnv(env) {
     return { publicKey: b64u(p), key, subject };
   } catch { console.error('News: VAPID keys are not valid; web alerts are off'); return null; }
 }
+// The key this server signs with: from the environment, else its own pair, made once and kept. The subject is VAPID_SUBJECT,
+// or the https address of the app the subscription came from.
+function vapidKeeper(dataDir, { env = process.env, log = (m) => console.log(m) } = {}) {
+  const keyFile = path.join(dataDir, 'remind-vapid.json');
+  let own = null;
+  const get = (origin) => {
+    const fromEnv = vapidFromEnv(env);
+    if (fromEnv) return fromEnv;
+    if (!own) {
+      try { own = readStore(keyFile); } catch { own = null; }
+      if (!own || !own.publicKey || !own.privateKey) {
+        own = makeVapidKeys();
+        try { writeAtomic(keyFile, JSON.stringify(own), { mode: 0o600 }); } catch (e) { log(`Alerts: key not saved (${e.code || 'error'})`); }
+      }
+    }
+    const subject = String(env.VAPID_SUBJECT || '').trim() || (/^https:\/\//.test(origin || '') ? origin : 'https://github.com/genius2737/sikhsangat');
+    return vapidFromEnv({ VAPID_PUBLIC_KEY: own.publicKey, VAPID_PRIVATE_KEY: own.privateKey, VAPID_SUBJECT: subject });
+  };
+  return { get, publicKey: () => { const v = get(''); return v ? v.publicKey : ''; } };
+}
 function vapidToken(vapid, endpoint, nowMs) {
   const aud = new URL(endpoint).origin;
   const head = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
@@ -91,6 +115,8 @@ function encryptPayload(sub, plaintext, { salt = crypto.randomBytes(16), ecdh = 
 }
 
 // ---------- the token store ----------
+// A row: { token } or { endpoint, p256dh, auth }, with { added }, and what backend/alerts.js keeps beside it (its own
+// fields, checked there when they are written). A row with none of those fields signed up before papers could be chosen.
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 function tokenStore(file) {
   let data = { expo: [], web: [] };
@@ -100,18 +126,21 @@ function tokenStore(file) {
     data.web = (Array.isArray(j.web) ? j.web : []).map((r) => (r && cleanSubscription({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }) ? r : null)).filter(Boolean);
   } catch {}
   const save = () => { try { writeAtomic(file, JSON.stringify(data)); } catch (e) { console.error('News: push tokens not saved:', e.code || 'error'); } };
+  const same = (r, who) => (who.token ? r.token === who.token : r.endpoint === who.endpoint);
+  const listOf = (who) => (who.token ? data.expo : data.web);
+  const find = (who) => listOf(who).find((r) => same(r, who)) || null;
+  // Adds or refreshes a phone ({ token }) or browser (its subscription); `extra` are the fields of backend/alerts.js.
+  function put(who, extra, now) {
+    const old = find(who);
+    if (!old && data.expo.length + data.web.length >= MAX_TOKENS) throw Object.assign(new Error('Alerts are full just now. Please try again later.'), { status: 503 });
+    const row = Object.assign(old || { added: dayOf(now) }, who, extra);
+    if (!old) listOf(who).push(row);
+    save(); return !old;
+  }
   return {
-    addExpo(token, now) {
-      if (data.expo.some((r) => r.token === token)) return false;
-      if (data.expo.length + data.web.length >= MAX_TOKENS) throw Object.assign(new Error('Alerts are full just now. Please try again later.'), { status: 503 });
-      data.expo.push({ token, added: dayOf(now) }); save(); return true;
-    },
-    addWeb(sub, now) {
-      const i = data.web.findIndex((r) => r.endpoint === sub.endpoint);
-      if (i >= 0) { data.web[i] = { ...sub, added: data.web[i].added }; save(); return false; }
-      if (data.expo.length + data.web.length >= MAX_TOKENS) throw Object.assign(new Error('Alerts are full just now. Please try again later.'), { status: 503 });
-      data.web.push({ ...sub, added: dayOf(now) }); save(); return true;
-    },
+    addExpo: (token, now) => (find({ token }) ? false : put({ token }, null, now)),
+    addWeb: (sub, now) => put(sub, null, now),
+    put, find, save,
     remove({ token, endpoint }) {
       const n = data.expo.length + data.web.length;
       if (token) data.expo = data.expo.filter((r) => r.token !== token);
@@ -120,8 +149,7 @@ function tokenStore(file) {
       if (removed) save();
       return removed;
     },
-    expo: () => data.expo.map((r) => r.token),
-    web: () => data.web.slice(),
+    rows: () => [...data.expo, ...data.web],
     counts: () => ({ expo: data.expo.length, web: data.web.length }),
   };
 }
@@ -133,73 +161,78 @@ async function post(fetchImpl, url, opts) {
   try { return await fetchImpl(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(timer); }
 }
 
-// deps: { store, env, fetchImpl, now }. message: { title, body, url } (the paper's name, its own headline, its own link).
+// deps: { store, vapid (vapidKeeper), origin(), env, fetchImpl, now }.
+// message: { title, body, kind, url?, path?, tag?, channel?, topic? }. url: the paper's own page (phones open it in the app's
+// viewer). path: the app's own screen for it.
+const WEB_AT_ONCE = 20;
 function sender(deps) {
   const env = deps.env || process.env;
   const fetchImpl = deps.fetchImpl || fetch;
   const now = deps.now || Date.now;
   const expoToken = String(env.EXPO_ACCESS_TOKEN || '').trim();
   const expoUrl = String(env.NEWS_EXPO_URL || '').trim() || EXPO_URL; // for tests only
-  const vapid = vapidFromEnv(env);
-  const channels = () => ({ expo: !!expoToken, web: !!vapid });
+  const bare = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
 
-  async function sendExpo(message) {
-    const tokens = deps.store.expo();
-    const out = { sent: 0, failed: 0, removed: 0 };
-    for (let i = 0; i < tokens.length; i += EXPO_CHUNK) {
-      const chunk = tokens.slice(i, i + EXPO_CHUNK);
-      const msgs = chunk.map((to) => ({ to, title: message.title, body: message.body, data: { kind: KIND, url: message.url }, sound: 'default', priority: 'high', channelId: 'news' }));
+  // jobs: [{ row, message }] -> for each job { ok, gone, status }. A phone or browser the push service no longer knows is
+  // taken off the list here.
+  async function deliver(jobs) {
+    const out = jobs.map(() => ({ ok: false, gone: false, status: 0 }));
+    const drop = (i, who) => { out[i].gone = true; deps.store.remove(who); };
+    const phones = [], browsers = [];
+    jobs.forEach((j, i) => (j.row.token ? phones : browsers).push(i));
+    for (let at = 0; at < phones.length; at += EXPO_CHUNK) {
+      const chunk = phones.slice(at, at + EXPO_CHUNK);
+      const msgs = chunk.map((i) => { const m = jobs[i].message; return { to: jobs[i].row.token, title: m.title, body: m.body, data: bare({ kind: m.kind || KIND, url: m.url, path: m.path }), sound: 'default', priority: 'high', channelId: m.channel || 'news', ttl: WEB_TTL }; });
       try {
-        const r = await post(fetchImpl, expoUrl, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${expoToken}` }, body: JSON.stringify(msgs) });
-        if (!r.ok) { out.failed += chunk.length; console.error(`News: Expo push answered HTTP ${r.status}`); continue; }
+        const r = await post(fetchImpl, expoUrl, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(expoToken ? { Authorization: `Bearer ${expoToken}` } : {}) }, body: JSON.stringify(msgs) });
+        for (const i of chunk) out[i].status = r.status;
+        if (!r.ok) { console.error(`News: Expo push answered HTTP ${r.status}`); continue; }
         const j = await r.json().catch(() => ({}));
         const tickets = Array.isArray(j && j.data) ? j.data : [];
-        chunk.forEach((token, n) => {
+        chunk.forEach((i, n) => {
           const t = tickets[n] || {};
-          if (t.status === 'ok') out.sent++;
-          else { out.failed++; if (t.details && t.details.error === 'DeviceNotRegistered') out.removed += deps.store.remove({ token }); }
+          if (t.status === 'ok') out[i].ok = true;
+          else if (t.details && t.details.error === 'DeviceNotRegistered') drop(i, { token: jobs[i].row.token });
         });
-      } catch { out.failed += chunk.length; console.error('News: Expo push not reached'); }
+      } catch { console.error('News: Expo push not reached'); }
     }
-    return out;
-  }
-
-  async function sendWeb(message) {
-    const subs = deps.store.web();
-    const out = { sent: 0, failed: 0, removed: 0 };
-    const payload = JSON.stringify({ kind: KIND, title: message.title, body: message.body, url: message.url });
+    const vapid = browsers.length ? deps.vapid.get(deps.origin ? deps.origin() : '') : null;
     let next = 0;
     const worker = async () => {
-      while (next < subs.length) {
-        const sub = subs[next++];
+      while (next < browsers.length) {
+        const i = browsers[next++], { row, message: m } = jobs[i];
         try {
-          const r = await post(fetchImpl, sub.endpoint, {
+          const r = await post(fetchImpl, row.endpoint, {
             method: 'POST',
-            headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(WEB_TTL), Urgency: 'high',
-              Authorization: `vapid t=${vapidToken(vapid, sub.endpoint, now())}, k=${vapid.publicKey}` },
-            body: encryptPayload(sub, payload),
+            headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(WEB_TTL), Urgency: 'high', ...(m.topic ? { Topic: m.topic } : {}),
+              Authorization: `vapid t=${vapidToken(vapid, row.endpoint, now())}, k=${vapid.publicKey}` },
+            body: encryptPayload(row, JSON.stringify(bare({ kind: m.kind || KIND, title: m.title, body: m.body, url: m.url, path: m.path, tag: m.tag }))),
           });
-          if (r.status === 404 || r.status === 410) { out.failed++; out.removed += deps.store.remove({ endpoint: sub.endpoint }); }
-          else if (r.ok) out.sent++; else out.failed++;
-        } catch { out.failed++; }
+          out[i].status = r.status;
+          if (r.status === 404 || r.status === 410) drop(i, { endpoint: row.endpoint }); else out[i].ok = !!r.ok;
+        } catch { /* not reached: neither ok nor gone */ }
       }
     };
-    await Promise.all(Array.from({ length: Math.min(5, subs.length) }, worker));
+    if (vapid) await Promise.all(Array.from({ length: Math.min(WEB_AT_ONCE, browsers.length) }, worker));
     return out;
   }
-
-  async function send(message) {
-    const c = channels();
-    const expo = c.expo ? await sendExpo(message) : null;
-    const web = c.web ? await sendWeb(message) : null;
-    return { expo, web };
+  // How it went, by phones and browsers: { expo: { sent, failed, removed }, web: { ... } }.
+  function tally(jobs, results) {
+    const t = { expo: { sent: 0, failed: 0, removed: 0 }, web: { sent: 0, failed: 0, removed: 0 } };
+    results.forEach((r, i) => { const x = t[jobs[i].row.token ? 'expo' : 'web']; if (r.ok) x.sent++; else x.failed++; if (r.gone) x.removed++; });
+    return t;
   }
-  return { send, channels, vapidPublicKey: () => (vapid ? vapid.publicKey : '') };
+  // One message to everybody in `rows`.
+  async function send(message, rows = deps.store.rows()) {
+    const jobs = rows.map((row) => ({ row, message }));
+    return tally(jobs, await deliver(jobs));
+  }
+  return { send, deliver, tally };
 }
 
-module.exports = { EXPO_URL, KIND, PUSH_HOSTS, cleanExpoToken, cleanEndpoint, cleanSubscription, makeVapidKeys, vapidFromEnv, vapidToken, encryptPayload, tokenStore, sender };
+module.exports = { EXPO_URL, KIND, PUSH_HOSTS, cleanExpoToken, cleanEndpoint, cleanSubscription, makeVapidKeys, vapidFromEnv, vapidKeeper, vapidToken, encryptPayload, tokenStore, sender };
 
 if (require.main === module && process.argv[2] === 'keys') {
   const k = makeVapidKeys();
-  console.log(`Put these in the server's environment (not in the repo):\nVAPID_PUBLIC_KEY=${k.publicKey}\nVAPID_PRIVATE_KEY=${k.privateKey}\nVAPID_SUBJECT=mailto:you@example.com`);
+  console.log(`Only if you want keys of your own: put these in the server's environment (not in the repo):\nVAPID_PUBLIC_KEY=${k.publicKey}\nVAPID_PRIVATE_KEY=${k.privateKey}\nVAPID_SUBJECT=mailto:you@example.com`);
 }

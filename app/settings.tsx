@@ -35,6 +35,7 @@ import { useAlarmText } from '@/alarm/useAlarmText';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, loadTurnedOff, permissionHelp, sendTestNotification, useReminders, type DailyKey, type Permission } from '@/notifications';
 import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
 import { MeaningSettings } from '@/dailyquote/MeaningSettings';
+import { SettingsAlerts } from '@/alerts/SettingsAlerts';
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
@@ -108,7 +109,8 @@ function ReminderSettings() {
         </Card>
       ) : null}
       <SectionTitle title={ct('Daily Hukamnama reminder')} />
-      {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webNote}</P> : null}
+      <SettingsAlerts onHukam={() => { update({ ...r, hukam: { ...r.hukam, enabled: false } }); }} />
+      {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webDaily}</P> : null}
       <ListGroup>
         <Toggle label={ct('Remind me at {time}', { time: formatTime(r.hukam.hour, r.hukam.minute) })} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
         <View style={{ paddingVertical: 8 }}>

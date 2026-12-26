@@ -1,4 +1,4 @@
-// Local reminders. (News alerts, feat_news_alerts, are pushed by the server; see src/news/push.ts. Their taps are handled here too.)
+// Local reminders. (News and Hukamnama alerts are pushed by the server; see src/alerts/store.ts. Their taps are handled here too.)
 // Owns its own saved prefs so reminders can be rescheduled at app start without the store.
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { alertLink } from '@/news/logic';
+import { alertPath } from '@/alerts/logic';
 import { openLink } from '@/links/open';
 import { explainFirst } from '@/onboarding/explain';
 import { chromeText, loadWords } from '@/words/words';
@@ -108,6 +109,11 @@ export async function loadTurnedOff(): Promise<DailyKey[]> {
 }
 const saveTurnedOff = (keys: DailyKey[]) => AsyncStorage.setItem(OFF_KEY, JSON.stringify(keys)).catch(() => {});
 export const forgetTurnedOff = () => saveTurnedOff([]);
+
+// Called when the daily Hukamnama reminder at a fixed time is on: the alert "when today's Hukamnama comes"
+// (src/alerts/store.ts) then goes off, so nobody is told twice of one Hukamnama.
+let hukamTimeOn: (() => void) | null = null;
+export const watchHukamTime = (f: () => void) => { hukamTimeOn = f; };
 
 // ---- Permission ----
 
@@ -291,6 +297,7 @@ export function applyReminders(r: Reminders, ask = false): Promise<{ reminders: 
       await scheduleDaily(c.id, clean[key], c.title, c.body, c.url);
     }
     await saveReminders(clean);
+    if (clean.hukam.enabled) hukamTimeOn?.();
     const known = await loadTurnedOff();
     if (known.some((k) => wanted.includes(k))) await saveTurnedOff(known.filter((k) => !wanted.includes(k))); // on again
     return { reminders: clean, permission };
@@ -392,8 +399,10 @@ export function handleNotificationResponse(response: Notifications.NotificationR
   const data = request.content.data as { kind?: string; url?: string } | undefined;
   const key = `${request.identifier}:${date}`;
   if (key === lastHandled) return; // cold start delivers the same tap twice (news alerts included)
-  const newsUrl = alertLink(data); // a News alert (feat_news_alerts): the paper's page in the in-app viewer
+  const newsUrl = alertLink(data); // a News alert about one story: the paper's page in the in-app viewer
   if (newsUrl) { lastHandled = key; openLink(newsUrl); return; }
+  const path = alertPath(data); // several stories (News), the owner's own item, or today's Hukamnama
+  if (path) { lastHandled = key; setTimeout(() => { try { router.push(path as never); } catch {} }, 0); return; }
   if (data?.kind !== KIND) return;
   lastHandled = key;
   const url: Route = ROUTES.includes(data.url as Route) ? (data.url as Route) : '/hukamnama';

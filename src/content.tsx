@@ -138,7 +138,7 @@ const DEFAULT_CONFIG: Config = {
   feat_admin_tree_more: 'off', // the owner's renames, hides and order for Dasam Bani, Vaaran, Rehitnamas, Sakhis, Gurus and Learn (src/structure/more.ts)
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_web_offline: 'off', // the website keeps its app shell for offline, an offline banner, and a 5 s limit with a clear message (src/offline)
-  feat_news: 'off', feat_news_alerts: 'off', feat_sikh_news: 'off', // News headlines, the rare AI-chosen alerts (docs/NEWS.md), and Sikh-only filtering with five categories
+  feat_news: 'off', feat_news_alerts: 'on', feat_hukamnama_alert: 'on', feat_sikh_news: 'off', // News headlines, alerts for new stories and for the day's Hukamnama (docs/NEWS.md), and Sikh-only filtering with five categories
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
   feat_preview_stamp: 'off', // preview server only: the build line at the foot of the screen (src/PreviewStamp.tsx)
   feat_hide_dev_notes: 'off', // release: developer notes hidden from everyone, even with ?debug=1; codes and file names read as plain words (src/devnotes, docs/DEV-NOTES.md)

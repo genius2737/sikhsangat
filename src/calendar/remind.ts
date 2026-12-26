@@ -3,6 +3,20 @@
 // and may repeat every year. Dates are plain month/day numbers, so nothing here depends on a time zone.
 import { type CalEvent, nextOccurrence, parseDate } from './logic.ts';
 
+// What the web page says about reminders while it is closed (RemindersPanel.tsx ReminderNote). push: the last sync with our
+// server (remindStore.ts); offer: whether the server sends reminders; allowed: the browser's word on notifications.
+//   closed   they come with the page closed          ask       they will, once notifications are allowed
+//   blocked  the browser blocks notifications         later     the server was not reached just now
+//   open     this browser or this server cannot: only while the page is open        null: not known yet
+export type WebNote = 'closed' | 'ask' | 'blocked' | 'later' | 'open' | null;
+export function webNoteFor(canPush: boolean, push: string, offer: string, allowed: string): WebNote {
+  if (!canPush || push === 'unsupported' || offer === 'no') return 'open';
+  if (push === 'on' || (allowed === 'granted' && push !== 'failed')) return 'closed';
+  if (offer === 'unknown') return null;
+  if (push === 'failed' || offer === 'failed') return 'later';
+  return allowed === 'denied' ? 'blocked' : 'ask';
+}
+
 export const MAX_REMINDERS = 50;
 export const TITLE_MAX = 80;
 export const LEADS = [0, 1] as const; // on the day, 1 day before

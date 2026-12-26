@@ -217,6 +217,8 @@
     "test:admin-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminsearch.test.js",
     "test:admin-lists": "node backend/adminlists.test.js",
     "test:ask-ai": "node backend/ask.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ask/logic.test.mjs",
+    "test:alerts": "node backend/alerts.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/alerts/alerts.test.mjs",
+    "test:alerts-web": "node scripts/alerts-web.test.mjs",
     "test:news": "node backend/news.test.js && node backend/newsown.test.js && node backend/sikhnews.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/news/logic.test.mjs",
     "search:admin-banis": "node -e \"require('fs').copyFileSync('src/search/banis.json', 'backend/search-banis.json')\"",
     "test:gurmukhisound": "node backend/gurmukhisound.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/gurmukhi-sound-items.mjs --check && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurmukhi/sound.test.mjs",

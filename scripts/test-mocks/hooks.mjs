@@ -12,6 +12,7 @@ const FAKES = {
   'expo-router': 'expo-router.mjs',
   'react-native': 'react-native.mjs',
   react: 'react.mjs',
+  'expo-constants': 'expo-constants.mjs',
   '@/links/open': 'links-open.mjs',
 };
 

@@ -54,7 +54,7 @@ Status key:
 | Paath and Library pages | `src/paath/components.tsx:12`, `src/library/components.tsx:32` | already fine | In-app viewer. |
 | Reader, Pothi play-along, karaoke takes | `src/Reader.tsx:323`, `app/pothi/shabad.tsx:193`, `src/library/KirtanSing.tsx:40` | already fine | The app's player and bundled files. |
 | Affirmations, voice, harmonium | `src/affirmations/player.ts:28`, `src/voice/components.tsx:115`, `src/harmonium/audio.ts:22` | already fine | Bundled or locally recorded audio. |
-| News and alerts | `app/news.tsx:57`, `app/news-item.tsx:34`, `src/news/push.ts:91`, `src/notifications.ts:280` | already fine | In-app viewer. |
+| News and alerts | `app/news.tsx:57`, `app/news-item.tsx:34`, `src/notifications.ts:280` | already fine | In-app viewer. |
 | Historic Gurdwaras map, Gurdwara finder | `app/historic-gurdwaras.tsx:70`, `src/gurdwaras/hooks.ts:60` | already fine | The OpenStreetMap embed in the viewer. |
 | Website CSP | `app/_layout.tsx:24`, `src/links/csp.web.ts` | fixed | A meta CSP is installed: `frame-src` is the allowlist plus the map; `media-src` is `'self' https: blob: data:`. |
 | Family tree print frame | `src/familytree/files.ts:64` | already fine | Not media: a same-origin frame used to print. |

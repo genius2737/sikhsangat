@@ -13,6 +13,7 @@ import { useApp } from '@/store';
 import { ListGroup, ListItem, type, typo, useTheme } from '@/ui';
 import { ArchCrown } from '@/art/ornament';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { HukamAlert } from '@/alerts/HukamAlert';
 import { router } from 'expo-router';
 import { useContent } from '@/content';
 import { FLAG } from '@/review/logic';
@@ -98,7 +99,7 @@ function Hukamnama() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: ct('Hukamnama') }} />
       {/* Send feedback (feat_feedback, off by default): the link renders nothing while it is off. */}
-      <Reader noSections key={savedDate ?? `${serverOn}:${again}`} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}</>} footer={<FeedbackLink screen="hukamnama" />} />
+      <Reader noSections key={savedDate ?? `${serverOn}:${again}`} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}{savedDate ? null : <View style={{ marginBottom: 24 }}><HukamAlert /></View>}</>} footer={<FeedbackLink screen="hukamnama" />} />
     </View>
   );
 }

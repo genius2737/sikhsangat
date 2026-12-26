@@ -21,6 +21,8 @@ import { ANG_LISTEN, SIDH_GOSHT_WORDS } from '../../src/officiallinks/words.ts';
 import { WORDS as PROFESSIONAL_WORDS } from '../../src/professionals/logic.ts';
 import { DRAFT_NOTE, POLICY_TEXT } from '../../src/privacy/translations.ts';
 import { LANG_HINT_IN } from '../../src/keyboard/logic.ts';
+import { WORDS as REMIND } from '../../src/calendar/remindStrings.ts';
+import ALERT_WORDS from '../../backend/alertwords.js';
 
 // The drafts of the daily screens (Round 4 block of src/chrome/strings.ts, each under a comment "<screen>: new drafts (24 Dec 2026)").
 function dailyDrafts() {
@@ -77,6 +79,8 @@ const WORD_TABLES = [
   ...[...Object.values(SIDH_GOSHT_WORDS), ANG_LISTEN].map((x) => ({ where: 'src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang)', ...x })),
   ...Object.values(PROFESSIONAL_WORDS).map((x) => ({ where: 'src/professionals/logic.ts (Punjabi and Sikh Professionals)', ...x })),
   { where: 'src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads)', en: LANG_HINT_IN.en.join(''), pa: LANG_HINT_IN.pa.join(''), hi: LANG_HINT_IN.hi.join('') },
+  ...['webPushAsk', 'webPushBlocked', 'webPushLater', 'webDaily'].map((k) => ({ where: 'src/calendar/remindStrings.ts (what the website says about reminders while it is closed)', en: REMIND.en[k], pa: REMIND.pa[k], hi: REMIND.hi[k] })),
+  ...Object.values(ALERT_WORDS.WORDS).map((w) => ({ where: 'backend/alertwords.js (the notification itself; {name} is a paper, {n} and {m} are numbers)', ...w })),
 ];
 
 const md =(s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();

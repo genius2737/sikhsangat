@@ -101,7 +101,7 @@ The full draft is docs/PRIVACY-TEMPLATE.md. Fixed hosting adds these points to i
 
 1. **Who we are and contact:** owner name, email, postal address if required.
 2. **What is stored on the phone only:** settings, favourites, progress, family tree, recordings.
-3. **What our server holds:** feedback, optional account (hashes only), news-alert tokens, daily counts. Nothing else.
+3. **What our server holds:** feedback, optional account (hashes only), the push address and choice of people who asked for alerts, daily counts. Nothing else.
 4. **Server logs (new):** the host and Caddy see IP addresses. State the retention (for example 30 days) and set it.
 5. **Third parties:** BaniDB, OpenStreetMap services, official players, Anthropic (Ask feature), the hosting
    provider and Cloudflare (DNS, tunnel or Pages). Name each and link its policy.

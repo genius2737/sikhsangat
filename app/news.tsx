@@ -1,12 +1,13 @@
 // News (feat_news, off by default): headlines from Punjabi and Sikh papers, read by the server from each paper's feed.
 // Headlines only; a tap shows the paper's own page inside the app (src/links/open.ts), or our own story card when it
 // cannot be shown. The owner's own items open our card with their text. Photo Gallery: app/news-gallery.tsx.
-// The person's choices (topics, sources, alerts on or off, the calm view) are kept on this phone only.
+// The person's choices (topics, sources, the calm view) are kept on this phone; with news alerts on (src/alerts/NewsAlerts.tsx)
+// the server has them too, so an alert never brings what the page leaves out.
 // Opening the screen shows the list saved on this phone at once and loads the new one behind it (stale-while-revalidate;
 // 14 Dec review: "loads after about 10 seconds"). The calm view (on by default) leaves out party-political headlines.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useLines } from '@/display/lines';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, latinText, type, typo, useTheme } from '@/ui';
@@ -17,7 +18,8 @@ import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, shownTopic, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { loadNews } from '@/news/feed';
-import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
+import { NewsAlerts } from '@/alerts/NewsAlerts';
+import { syncAlerts } from '@/alerts/store';
 import { openLink } from '@/links/open';
 import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
@@ -44,8 +46,6 @@ export default function NewsScreen() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [chosen, setTopic] = useState<string | null>(null);
   const [showChoices, setShowChoices] = useState(false);
-  const [alertNote, setAlertNote] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [linkError, setLinkError] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null); // set while the list shown is the saved one (offline)
   const fresh = useRef(false); // a fresh list has arrived, so the saved one must not replace it
@@ -53,6 +53,7 @@ export default function NewsScreen() {
   const scopes = useScopesOn();
   const find = useScopeQuery('news');
   const enabled = on('news') && !!API_URL;
+  const { alerts: showAlerts } = useLocalSearchParams<{ alerts?: string }>(); // from Settings, Reminders: the alerts open
 
   const refresh = useCallback(async (force = false) => {
     setState('loading');
@@ -75,7 +76,7 @@ export default function NewsScreen() {
     refresh();
   }, [enabled, refresh]);
 
-  const save = (p: Prefs) => { setPrefs(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).catch(() => {}); };
+  const save = (p: Prefs) => { setPrefs(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).then(() => syncAlerts()).catch(() => {}); };
   const title = <Stack.Screen options={{ title: tr(TEXT.title) }} />;
 
   if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off}><HomeButton /></StateNote></Screen>;
@@ -87,20 +88,6 @@ export default function NewsScreen() {
     if (!openLink(i.link, { title: i.title, source: i.sourceName, snippet: i.snippet, published: i.published })) setLinkError(true);
   };
 
-  const setAlerts = async (v: boolean) => {
-    if (!news || busy) return;
-    setBusy(true); setAlertNote(null);
-    try {
-      if (v) {
-        const r = await turnOnAlerts(news.alerts);
-        if (r === 'on') save({ ...prefs, alerts: true });
-        else setAlertNote(r === 'denied' ? T.alertsDenied : r === 'unavailable' ? T.alertsUnavailable : T.alertsFailed);
-      } else {
-        if (await turnOffAlerts()) save({ ...prefs, alerts: false }); else setAlertNote(T.alertsFailed);
-      }
-    } finally { setBusy(false); }
-  };
-
   const search = scopes || on(LIST_SEARCH_FLAG);
   const q = scopes ? find.q : typed;
   const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
@@ -109,12 +96,12 @@ export default function NewsScreen() {
   const calm = calmList(news ? visibleItems(news.items, prefs, topic) : [], prefs.calm, news?.items);
   const visible = calm.items;
   const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
-  const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
 
   return (
     <Screen>
       {title}
       <P muted>{T.intro}</P>
+      <NewsAlerts open={showAlerts === '1'} />
 
       {/* M40: the Photo Gallery row shows once the owner has added a photo in the dashboard. */}
       {news && news.gallery > 0 ? (
@@ -146,16 +133,6 @@ export default function NewsScreen() {
             <SwitchRow key={x.id} label={ct(x.name)} detail={ct(x.lang)} value={!prefs.hiddenSources.includes(x.id)}
               onChange={() => save({ ...prefs, hiddenSources: toggle(prefs.hiddenSources, x.id) })} />
           ))}
-          {on('news_alerts') ? (
-            <>
-              <Text accessibilityRole="header" style={[typo('bodyStrong', T.alertsTitle), { color: t.ink, marginTop: 12 }]}>{T.alertsTitle}</Text>
-              {alertsPossible || prefs.alerts ? (
-                <SwitchRow label={T.alertsLabel} detail={T.alertsDetail(news.alerts.perDay)} value={prefs.alerts} disabled={busy} onChange={setAlerts} />
-              ) : <P muted>{T.alertsUnavailable}</P>}
-              {alertNote ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', alertNote, type.small.fontSize, type.small.lineHeight), { color: t.ink }]}>{alertNote}</Text> : null}
-              <Text style={[typo('small', T.alertsPrivacy), { color: t.sub, marginTop: 6 }]}>{T.alertsPrivacy}</Text>
-            </>
-          ) : null}
         </View>
       ) : null}
 

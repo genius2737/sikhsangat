@@ -153,11 +153,7 @@ const TOO_BIG = 'This change is too big to keep what was there before. A backup 
 const NOT_KEPT = 'What was there before could not be kept on the server, so there is no Undo.';
 const NOTHING = 'Nothing was different, so there is nothing to put back.';
 // The parts of the dashboard with a History of their own, as the Changes page lists them.
-<<<<<<< HEAD
-const HISTORY = [{ id: 'points', label: 'Seva points' }, { id: 'kirat', label: 'Kirat' }, { id: 'professionals', label: 'Professionals' }, { id: 'news', label: 'News and alerts' }, { id: 'feedback', label: 'Feedback' }, { id: 'onboarding', label: 'Welcome texts' }, { id: 'import', label: 'Imports and pasted lists' }, { id: 'config', label: 'App settings' }];
-=======
-const HISTORY = [{ id: 'points', label: 'Seva points' }, { id: 'kirat', label: 'Kirat' }, { id: 'news', label: 'News and alerts' }, { id: 'feedback', label: 'Feedback' }, { id: 'onboarding', label: 'Welcome texts' }, { id: 'words', label: 'App words' }, { id: 'import', label: 'Imports and pasted lists' }, { id: 'config', label: 'App settings' }];
->>>>>>> duet26/words
+const HISTORY = [{ id: 'points', label: 'Seva points' }, { id: 'kirat', label: 'Kirat' }, { id: 'professionals', label: 'Professionals' }, { id: 'news', label: 'News and alerts' }, { id: 'feedback', label: 'Feedback' }, { id: 'onboarding', label: 'Welcome texts' }, { id: 'words', label: 'App words' }, { id: 'import', label: 'Imports and pasted lists' }, { id: 'config', label: 'App settings' }];
 // The part and the item a request is about, from its address only.
 // 'paste': a pasted list of artists; a helper may do that, but not an import.
 const areaFor = (parts) => (parts[2] === 'library' && parts[3] === 'credits' && parts[4] === 'bulk' ? 'paste' : parts[2] || '');

@@ -77,7 +77,7 @@ const PAGES = [all, none, ...FLAGS.flatMap((f) => [(x) => x === f, (x) => x !== 
 // FULL's hosting sentence is this test's own, so it has no Punjabi or Hindi: it stays as the owner typed it.
 const OWN = Object.values(FULL);
 // What must be the same in every language: numbers, web and mail addresses, and names in Latin letters.
-const NAMES = ['BaniDB', 'SikhLive.com', 'SGPC', 'SikhNet', 'YouTube', 'SoundCloud', 'Spotify', 'Apple Music', 'Google', 'Apple', 'iCloud', 'OpenStreetMap', 'Anthropic', 'Claude', 'Android', 'https', 'timeout', 'IP', 'AI'];
+const NAMES = ['BaniDB', 'SikhLive.com', 'SGPC', 'SikhNet', 'YouTube', 'SoundCloud', 'Spotify', 'Apple Music', 'Google', 'Apple', 'iCloud', 'OpenStreetMap', 'Anthropic', 'Claude', 'Android', 'https', 'timeout', 'IP', 'AI', 'Mozilla', 'Microsoft', 'Expo'];
 const fixed = (s) => ({
   numbers: (s.match(/\d+/g) ?? []).sort(), links: (s.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:de|coffee|org|com)\b/gi) ?? []).sort(),
   names: NAMES.map((n) => [n, s.split(new RegExp(`(?<![A-Za-z])${n.replace('.', '\\.')}(?![A-Za-z])`)).length - 1]).filter(([, c]) => c),

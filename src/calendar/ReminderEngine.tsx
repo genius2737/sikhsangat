@@ -7,6 +7,7 @@ import { useContent } from '@/content';
 import { useAppLang, useOnboarding } from '@/onboarding/store';
 import { useChromeLang } from '@/chrome/useChrome';
 import { setDailyLang } from '@/notifications';
+import { syncAlerts } from '@/alerts/store';
 import { useEvents } from './hooks';
 import { migrateOld, rescheduleIfChanged, setReminderLang, startWebClock, syncWithEvents } from './remindStore';
 
@@ -20,6 +21,8 @@ export function ReminderEngine() {
   const pageLang = useChromeLang();
   const { ready } = useOnboarding();
   useEffect(() => { if (ready) setDailyLang(pageLang).catch(() => {}); }, [ready, pageLang]);
+  // News and Hukamnama alerts (src/alerts): the server is told of this phone's or browser's choice again, once a day.
+  useEffect(() => { if (ready) syncAlerts(pageLang).catch(() => {}); }, [ready, pageLang]);
   useEffect(() => (enabled ? startWebClock() : undefined), [enabled]);
   useEffect(() => {
     if (!enabled) return;

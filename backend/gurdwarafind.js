@@ -17,7 +17,7 @@
 // redirects are refused and an answer over MAX_BYTES is dropped. Zero dependencies. Tests: backend/gurdwarafind.test.js.
 const fs = require('fs');
 const path = require('path');
-const { writeAtomic } = require('./atomicjson');
+const { readStore, writeAtomic } = require('./atomicjson');
 const { CITIES, cityOf, fold } = require('./gurdwaracities');
 
 const SOURCES = {
@@ -129,7 +129,7 @@ function create({ dataDir, sources = SOURCES, fetchImpl = (...a) => fetch(...a),
   function placeList() {
     if (places) return places;
     places = new Map();
-    try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(placesFile, 'utf8')))) if (v && Number.isFinite(v.lat) && Number.isFinite(v.lon) && v.label) places.set(k, v); } catch { /* none yet */ }
+    try { for (const [k, v] of Object.entries(readStore(placesFile))) if (v && Number.isFinite(v.lat) && Number.isFinite(v.lon) && v.label) places.set(k, v); } catch { /* none yet */ }
     return places;
   }
   function savePlaces() {

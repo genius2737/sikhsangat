@@ -50,7 +50,6 @@ function cleanFires(raw, now) {
 
 function create(dataDir, { env = process.env, fetchImpl = (...a) => fetch(...a), now = Date.now, log = (m) => console.log(m) } = {}) {
   const file = path.join(dataDir, 'remind-push.json');
-  const keyFile = path.join(dataDir, 'remind-vapid.json');
   let subs = {};
   try { const j = readStore(file); subs = j && typeof j.subs === 'object' && j.subs ? j.subs : {}; } catch {}
   // Keep only rows that still pass the checks (a hand-edited or damaged file never sends anywhere it should not).
@@ -62,22 +61,9 @@ function create(dataDir, { env = process.env, fetchImpl = (...a) => fetch(...a),
     try { writeAtomic(file, JSON.stringify({ subs })); } catch (e) { log(`Reminders: not saved (${e.code || 'error'})`); }
   };
 
-  // The VAPID key: from the environment, else made once and kept.
-  let own = null;
-  function vapid(origin) {
-    const fromEnv = np.vapidFromEnv(env);
-    if (fromEnv) return fromEnv;
-    if (!own) {
-      try { own = JSON.parse(fs.readFileSync(keyFile, 'utf8')); } catch { own = null; }
-      if (!own || !own.publicKey || !own.privateKey) {
-        own = np.makeVapidKeys();
-        try { writeAtomic(keyFile, JSON.stringify(own), { mode: 0o600 }); } catch (e) { log(`Reminders: key not saved (${e.code || 'error'})`); }
-      }
-    }
-    const subject = String(env.VAPID_SUBJECT || '').trim() || (/^https:\/\//.test(origin || '') ? origin : 'https://github.com/genius2737/sikhsangat');
-    return np.vapidFromEnv({ VAPID_PUBLIC_KEY: own.publicKey, VAPID_PRIVATE_KEY: own.privateKey, VAPID_SUBJECT: subject });
-  }
-  const publicKey = () => { const v = vapid(''); return v ? v.publicKey : ''; };
+  // The VAPID key: from the environment, else made once and kept (newspush.js vapidKeeper; alerts use the same one).
+  const keys = np.vapidKeeper(dataDir, { env, log });
+  const vapid = keys.get, publicKey = keys.publicKey;
 
   // The page's subscription and its coming reminders, replacing what was kept for it. No reminders: forgotten.
   function sync(body, origin) {

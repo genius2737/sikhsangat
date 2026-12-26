@@ -1,6 +1,7 @@
 // Tests for News in the app (src/news/logic.ts, app/news.tsx). Run: npm run test:news
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { createRequire, stripTypeScriptTypes } from 'node:module';
 import * as L from './logic.ts';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -17,7 +18,6 @@ const reply = {
     { id: 'd', title: 'Plain http', snippet: '', link: 'http://sgpc.net/x', source: 'sgpc', sourceName: 'SGPC (official)', published: '2026-11-25T06:00:00.000Z', topic: 'panth' },
   ],
   fetchedAt: '2026-11-25T06:30:00.000Z',
-  alerts: { on: true, expo: true, web: false, vapidKey: '', perDay: 2 },
 };
 
 test('parseNews: keeps what the screen uses; items without a safe https link are dropped', () => {
@@ -25,8 +25,6 @@ test('parseNews: keeps what the screen uses; items without a safe https link are
   assert.equal(v.items.length, 2);
   assert.deepEqual(v.items.map((i) => i.id), ['a', 'b']);
   assert.equal(v.sources[0].official, true);
-  assert.equal(v.alerts.on, true);
-  assert.equal(v.alerts.perDay, 2);
   assert.equal(L.parseNews({}), null);
   assert.equal(L.parseNews(null), null);
 });
@@ -37,7 +35,7 @@ test('isSafeLink: https pages only', () => {
 });
 
 test('cleanPrefs: only lists of ids and a true/false, nothing else is kept', () => {
-  assert.deepEqual(L.cleanPrefs({ hiddenTopics: ['punjab', 'punjab', 7], hiddenSources: ['sgpc'], alerts: 'yes', name: 'x' }), { hiddenTopics: ['punjab'], hiddenSources: ['sgpc'], alerts: false, calm: true });
+  assert.deepEqual(L.cleanPrefs({ hiddenTopics: ['punjab', 'punjab', 7], hiddenSources: ['sgpc'], name: 'x' }), { hiddenTopics: ['punjab'], hiddenSources: ['sgpc'], calm: true });
   assert.equal(L.cleanPrefs({ calm: false }).calm, false, 'the calm view stays off once turned off');
   assert.equal(L.cleanPrefs({ calm: 'no' }).calm, true, 'anything else keeps the calm default');
   assert.equal(L.DEFAULT_PREFS.calm, true, 'the calm view is on by default');
@@ -192,14 +190,22 @@ test('alertLink: a tap on an alert opens only the paper\'s own https link', () =
   assert.equal(L.alertLink({ kind: 'other', url: 'https://sgpc.net/a/' }), null);
 });
 
-test('the screen, the web worker and the wiring', () => {
+test('the server\'s copy of the calm view (backend/newscalm.js) is the same words and the same rules', () => {
+  const ts = read('./logic.ts').replace(/\r\n/g, '\n'), js = read('../../backend/newscalm.js').replace(/\r\n/g, '\n');
+  const bare = (s) => s.replace(/^export /gm, '').replace(/\s+/g, '');
+  const mine = bare(stripTypeScriptTypes(ts.slice(ts.indexOf('const alt = '), ts.indexOf('// The list as the person chose it'))));
+  assert.equal(bare(js.slice(js.indexOf('const alt = '), js.indexOf('module.exports'))), mine, 'copy the calm view of src/news/logic.ts into backend/newscalm.js');
+  const { calmList } = createRequire(import.meta.url)('../../backend/newscalm.js');
+  const items = ['Langar seva on Gurpurab', 'BJP wins the polls', 'Khalistan referendum', 'Weather today', 'SGPC president election'].map((title, i) => ({ id: String(i), title, source: 's' }));
+  assert.deepEqual(calmList(items, true).items, L.calmList(items, true).items);
+});
+
+test('the screen and the wiring', () => {
   const screen = read('../../app/news.tsx');
   assert.ok(screen.includes("on('news')") && screen.includes('openLink(i.link') && !/TextInput/.test(screen), 'the screen is behind feat_news, opens papers in the in-app viewer and has no TextInput');
   assert.ok(read('../../app/(tabs)/more.tsx').includes("on('news')"), 'More has the News card');
   assert.ok(read('../../app/_layout.tsx').includes('name="news"'), 'the stack knows the News screen');
-  assert.ok(/feat_news: 'off'/.test(read('../content.tsx')) && /feat_news_alerts: 'off'/.test(read('../content.tsx')), 'both switches are off in the bundled config');
-  const sw = read('../../public/news-sw.js');
-  assert.ok(sw.includes("addEventListener('push'") && sw.includes("addEventListener('notificationclick'") && sw.includes("startsWith('https://')"), 'the web worker shows the alert and opens only https links');
+  assert.ok(/feat_news: 'off'/.test(read('../content.tsx')) && /feat_news_alerts: 'on'/.test(read('../content.tsx')), 'News is off in the bundled config; its alerts are on and wait for it (26 Dec 2026)');
   assert.ok(existsSync(new URL('../../docs/NEWS.md', import.meta.url)), 'docs/NEWS.md exists');
 });
 
@@ -231,7 +237,7 @@ test('own items, the gallery and the story card time (owner request v4, part 3)'
 test('Sikh news (feat_sikh_news): the flag, the offline cache and the Read full story label', () => {
   const base = { sources: [{ id: 's', name: 'S', lang: 'English', site: 'https://s.example/', official: false }], topics: [{ id: 'sikh-news', label: 'Sikh news' }],
     items: Array.from({ length: 80 }, (_, i) => ({ id: 'i' + i, title: 'Gurdwara ' + i, snippet: '', link: 'https://s.example/' + i, source: 's', sourceName: 'S', published: '2026-12-01T08:30:00Z', topic: 'sikh-news' })),
-    fetchedAt: '', alerts: {}, gallery: 0 };
+    fetchedAt: '', gallery: 0 };
   assert.equal(L.parseNews(base).sikh, false, 'sikh is false unless the server says true');
   const n = L.parseNews({ ...base, sikh: true });
   assert.equal(n.sikh, true);
