@@ -24,7 +24,7 @@ type Input = {
 // A row whose feature is switched off is left out, never greyed.
 export function easyItems({ on, hasApi, lastBaniId }: Input): EasyItem[] {
   const out: EasyItem[] = [];
-  if (on('hukamnama')) out.push({ id: 'hukamnama', icon: 'sunny', href: on('daily_hukamnama') && hasApi ? '/daily-hukamnama' : '/hukamnama' });
+  if (on('hukamnama')) out.push({ id: 'hukamnama', icon: 'sunny', href: '/hukamnama' });
   if (on('nitnem')) {
     // One tap back to the bani being read; the list of all banis is the next row.
     if (lastBaniId != null) out.push({ id: 'continue', icon: 'bookmark', href: `/bani/${lastBaniId}` });

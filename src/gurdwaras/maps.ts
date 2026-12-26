@@ -2,7 +2,7 @@
 // The addresses Google's map may have are built and checked in one place, backend/mediaresolve.js. Pure, so Node can test
 // it (maps.test.mjs).
 import { googleMap, mapEmbed } from '../links/embed.ts';
-import { coarse, roundCoord, type Origin } from './logic.ts';
+import { coarse, type Origin } from './logic.ts';
 import type { MapParams } from './params.ts';
 
 export { placeParams, type MapParams } from './params.ts';
@@ -42,8 +42,8 @@ export function googleFor(t: Target): string {
   if (t.kind === 'place') return googleMap.place(t, t.name);
   return t.kind === 'near' ? googleMap.near(t.label) : googleMap.area(t);
 }
-// The start is a town or address typed by the person, or where they are, rounded to about 100 m.
-export const googleWay = (from: string | Origin, to: Origin, by: By) => googleMap.route(typeof from === 'string' ? from : { lat: roundCoord(from.lat), lon: roundCoord(from.lon) }, to, by);
+// The start is a town or address typed by the person, or where they are, already rounded to about 1 km (locate in hooks.ts).
+export const googleWay = (from: string | Origin, to: Origin, by: By) => googleMap.route(typeof from === 'string' ? from : { lat: coarse(from.lat), lon: coarse(from.lon) }, to, by);
 
 // OpenStreetMap: the place with its pin, or the area with none (a pin in the middle of a town would mark nothing).
 export function osmFor(t: Target): string {

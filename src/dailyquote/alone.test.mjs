@@ -74,7 +74,7 @@ assert.deepEqual(aloneLines([G(F)], NO_RULE), [G(F)]);
 
 // The whole shabad is one tap away: the Hukamnama page, the bani, or the Ang.
 const on = (...f) => (x) => f.includes(x);
-assert.deepEqual(fullShabad({ ang: 5 }, on('hukamnama', 'daily_hukamnama'), true), { pathname: '/daily-hukamnama' });
+assert.deepEqual(fullShabad({ ang: 5 }, on('hukamnama', 'daily_hukamnama'), true), { pathname: '/hukamnama' });
 assert.deepEqual(fullShabad({ ang: 5 }, on('hukamnama', 'daily_hukamnama'), false), { pathname: '/hukamnama' });
 assert.deepEqual(fullShabad({ ang: 5 }, on('sggs'), true), { pathname: '/sggs', params: { ang: '5' } });
 assert.deepEqual(fullShabad({ ang: 5, bani: { id: 2, name: 'Japji Sahib' } }, on('nitnem', 'hukamnama'), true), { pathname: '/bani/[id]', params: { id: '2', title: 'Japji Sahib' } });

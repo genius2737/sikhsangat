@@ -11,8 +11,8 @@ const NO_LISTEN = { listen: false, library: true };
 const it = (kind, key, id, more = {}) => ({ kind, key, id, ...more });
 
 test('the Hukamnama goes back to its own day, the Sangrand reading to Sangrand, never to Vyakhya', () => {
-  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/daily-hukamnama?date=2026-12-24');
-  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:katha:2026-12-24', 'katha:2026-12-24'), ON), '/daily-hukamnama?date=2026-12-24');
+  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/hukamnama?date=2026-12-24');
+  assert.equal(playerHome(it('hukamnama', 'daily-hukamnama:katha:2026-12-24', 'katha:2026-12-24'), ON), '/hukamnama?date=2026-12-24');
   assert.equal(playerHome(it('sangrand', 'vyakhya:sangrand-2026-12', 'sangrand-2026-12'), ON), '/sangrand');
   assert.equal(playerHome(it('vyakhya', 'vyakhya:x', 'x'), ON), '/vyakhya');
 });
@@ -36,14 +36,14 @@ test('the address of a screen: its path and what it was opened with', () => {
   assert.equal(pageAddress('/dhadi', {}), '/dhadi');
 });
 test('the Hukamnama and Sangrand pages play with their own kind', () => {
-  assert.match(read('../../app/daily-hukamnama.tsx'), /kind: 'hukamnama'/);
+  assert.match(read('../dailyhukamnama/useDayAudio.ts'), /kind: 'hukamnama'/);
   assert.match(read('../../app/sangrand.tsx'), /kind: 'sangrand'/);
   assert.match(read('./MiniPlayer.tsx'), /openPlayer\(item/);
 });
 test('the small player opens the player\'s own page for kirtan, Library and katha recordings (critique M16)', () => {
   assert.equal(openPlayer(it('library', 'library:1', '1'), ON), '/player');
   assert.equal(openPlayer(it('kirtan', 'page:x', 'x', { home: '/view?url=x' }), ON), '/player');
-  assert.equal(openPlayer(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/daily-hukamnama?date=2026-12-24');
+  assert.equal(openPlayer(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/hukamnama?date=2026-12-24');
   assert.equal(playerHome(it('library', 'library:1', '1'), { listen: true, library: false }), '/kirtan-library');
   assert.equal(playerHome(it('kirtan', 'kirtan:list:1', '1'), ON), '/kirtan-library');
   assert.match(read('../../app/player.tsx'), /<NowPlaying page \/>/);

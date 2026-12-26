@@ -172,7 +172,7 @@ function fakeNet(routes) {
 
   // ---------- Feature check ----------
   const row = AV.FEATURES.find((f) => f.flag === 'feat_daily_hukamnama');
-  ok(row && row.open === 'daily-hukamnama' && row.offStatus === 404 && fs.existsSync(path.join(__dirname, '..', 'app', 'daily-hukamnama.tsx')), 'Feature check: a row that opens the Today\'s Hukamnama screen');
+  ok(row && row.open === 'hukamnama' && row.offStatus === 404 && fs.existsSync(path.join(__dirname, '..', 'app', 'hukamnama.tsx')), 'Feature check: a row that opens the Hukamnama page');
   ok(AV.checkResult(row, 404, {}, { on: false }).state === 'off' && AV.checkResult(row, 200, { total: 3 }).count === 3 && AV.checkResult(row, 200, { total: 0 }).state === 'empty', 'Feature check: off answers Off, the archive count is shown');
 
   // ---------- the server, against a local stub for SGPC and BaniDB ----------

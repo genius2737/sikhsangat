@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {
   CACHE_MS, FinderError, GEOCODE_TIMEOUT_MS, GURDWARA_NAME_RE, LOCATE_TIMEOUT_MS, LOCATION_NOTICE, MIN_ATTEMPT_MS, OVERPASS, SEARCH_LIMIT_MS,
-  SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, formatKm,
+  SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, aboutKm, formatKm,
   geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
   contactOf, hoursOf, langarOf, readableHours, LANGAR_SERVED, mapName, shownName,
 } from './logic.ts';
@@ -45,6 +45,8 @@ await test('distance and formatting', () => {
   assert.equal(formatKm(0.42), '400 m');
   assert.equal(formatKm(3.456), '3.5 km');
   assert.equal(formatKm(23.6), '24 km');
+  // From the person's own approximate place: whole kilometres, never closer than about 2.
+  assert.deepEqual([0.01, 1.4, 2.4, 2.6, 9.9, 23.6].map(aboutKm), ['2', '2', '2', '3', '10', '24']);
 });
 await test('query rounds the location and uses the radius', () => {
   const q = overpassQuery({ lat: 51.511123, lon: -0.375567 }, 5);
@@ -351,6 +353,19 @@ await test('H18: the owner\'s checked list: starts empty, only whole rows, by di
   const map = [{ id: 'node/1', name: 'Grudwara', altName: '', address: '', lat: 0.0101, lon: 0, km: 1 }, { id: 'node/3', name: 'Another', altName: '', address: '', lat: 0.0101, lon: 0, km: 1 }, { id: 'node/2', name: 'B', altName: '', address: '', lat: 0.03, lon: 0, km: 3 }];
   assert.deepEqual(withoutChecked(map, checkedNear(rows, at, 5)).map((p) => p.id), ['node/3', 'node/2'], 'not shown twice, and a neighbour stays');
   assert.deepEqual(withoutChecked(map, []), map);
+});
+await test('only the approximate location: permission, accuracy, rounding and words (owner, 26 Dec 2026)', () => {
+  const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+  const app = JSON.parse(read('app.json')).expo;
+  assert.ok(app.android.permissions.includes('ACCESS_COARSE_LOCATION') && !app.android.permissions.some((p) => /FINE_LOCATION/.test(p)));
+  assert.ok(app.android.blockedPermissions.includes('android.permission.ACCESS_FINE_LOCATION'), 'expo-location adds it: taken out again');
+  assert.equal(app.ios.infoPlist.NSLocationDefaultAccuracyReduced, true);
+  const hooks = read('src/gurdwaras/hooks.ts');
+  assert.match(hooks, /accuracy: Location\.Accuracy\.Low \}/);
+  assert.match(hooks, /origin: \{ lat: coarse\(pos\.coords\.latitude\), lon: coarse\(pos\.coords\.longitude\) \}/, 'rounded before anything uses it');
+  assert.match(LOCATION_NOTICE, /share your approximate location/); assert.doesNotMatch(LOCATION_NOTICE, /100 m/);
+  assert.match(read('src/gurdwaras/PlaceCard.tsx'), /about \? ct\('about \{km\} km', \{ km: aboutKm\(p\.km\) \}\)/);
+  assert.equal(read('app/gurdwaras.tsx').match(/<PlaceCard [^>]*=== MINE\}/g).length, 3, 'every list says about when it is measured from the person');
 });
 await test('the location notice names every server the rounded location can go to (audit M11)', () => {
   for (const u of OVERPASS) assert.ok(LOCATION_NOTICE.includes(new URL(u).host), u);

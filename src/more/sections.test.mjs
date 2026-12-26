@@ -3,7 +3,7 @@
 // switched off is hidden. Run: npm run test:more (also part of cd backend && npm test).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MORE_ROUTES, MORE_SECTIONS, sectionOf, shownSections } from './sections.ts';
+import { JOINED, MORE_ROUTES, MORE_SECTIONS, sectionOf, shownSections } from './sections.ts';
 import { CHROME_TEXT } from '../chrome/strings.ts';
 import { S as AFF } from '../affirmations/strings.ts';
 
@@ -66,6 +66,24 @@ test('shownSections: only tiles that are on, and a section with none is hidden',
   assert.deepEqual(shown.map((s) => s.routes), [['/sggs'], ['/favorites', '/settings']], 'order kept within a section');
   assert.deepEqual(shownSections(() => false), []);
   assert.match(read('../page/parts.tsx'), /export function TileGroup[^\n]*\n\s*if \(!React\.Children\.toArray\(children\)\.length\) return null;/, 'TileGroup draws nothing for an empty section too');
+});
+
+test('near copies are one tile; with the tile that took it in off, a joined one is back (owner, 26 Dec 2026)', () => {
+  assert.deepEqual(JOINED, { '/daily-hukamnama': '/hukamnama', '/status-cards': '/daily-quote', '/vyakhya': '/katha', '/gurus': '/history' });
+  const all = shownSections(() => true).flatMap((s) => s.routes);
+  assert.equal(all.length, MORE_ROUTES.length - 4);
+  for (const [gone, into] of Object.entries(JOINED)) {
+    assert.ok(all.includes(into) && !all.includes(gone), gone);
+    assert.equal(sectionOf(gone), sectionOf(into), `${gone} was beside ${into}`);
+    assert.ok(shownSections((r) => r !== into).flatMap((s) => s.routes).includes(gone), `${gone} has its own tile while ${into} is off`);
+    assert.ok(!shownSections((r) => r !== gone).flatMap((s) => s.routes).includes(gone), 'switched off stays off');
+  }
+  // Where each is found: a page of its own beside, or inside, the one its tile opens.
+  assert.match(read('../../app/daily-hukamnama.tsx'), /pathname: '\/hukamnama'/);
+  assert.match(read('../../app/katha.tsx'), /on\('vyakhya'\) \? \([\s\S]*href="\/vyakhya"/);
+  assert.match(read('../../app/history.tsx'), /on\('gurus'\) && gurus\.length \?[^\n]*router\.push\('\/gurus'\)/);
+  assert.match(read('../../app/daily-quote.tsx'), /<CardPages here="daily-quote"/); assert.match(read('../../app/status-cards.tsx'), /<CardPages here="status-cards"/);
+  for (const w of ['Card, wallpaper and status cards', 'By orator, and of each bani and Ang', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
 });
 
 test('the sections hold what their names say', () => {

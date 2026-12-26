@@ -21,7 +21,8 @@ import {
   BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
 import { setBgVoice, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
-import { native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
+import { A } from '@/affirmations/allDayText';
+import { ASK_BATTERY, native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
 import { useDark } from '@/store';
@@ -266,10 +267,14 @@ export default function BackgroundVoiceSettings() {
             <SectionTitle title={L(V.permsTitle)} />
             {keys.map((k) => {
               const ok = perms ? perms[k] : false;
+              // Battery is the phone's own setting for the app, not a permission this build asks for (plugins/withBgVoice.js).
+              const setting = k === 'battery' && !ASK_BATTERY;
+              const now = `${L(V.perms[k].name)}: ${L(setting ? (ok ? V.batteryFree : V.batteryLimited) : ok ? V.granted : V.denied)}`;
+              const why = L(setting && !ok ? A.batteryHow : V.perms[k].why);
               return (
                 <Card key={k}>
-                  <Text style={[typo('bodyStrong', `${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`), { color: t.ink }]}>{`${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`}</Text>
-                  <Text style={[typo('body', L(V.perms[k].why)), { color: t.ink, marginTop: 4 }]}>{L(V.perms[k].why)}</Text>
+                  <Text style={[typo('bodyStrong', now), { color: t.ink }]}>{now}</Text>
+                  <Text style={[typo('body', why), { color: t.ink, marginTop: 4 }]}>{why}</Text>
                   {!ok ? <View style={{ marginTop: 10 }}><Button title={L(V.openSettings)} tone="ghost" onPress={() => openPermission(k)} /></View> : null}
                 </Card>
               );

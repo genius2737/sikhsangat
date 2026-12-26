@@ -3,7 +3,7 @@ import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-nativ
 import { Cols, Button, Card, H, ListGroup, ListItem, P, Pill, Row, gridColumn, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
-import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
+import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, MINE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
 import { checkedNear, historicNear, sameTown, toChecked, townOf, withoutChecked } from '@/gurdwaras/checked';
 import { SAY, findNear, findTown } from '@/gurdwaras/find';
 import { cityOf, didYouMean, suggest } from '../backend/gurdwaracities.js';
@@ -113,7 +113,7 @@ function Gurdwaras() {
     let deadline = startClock();
     const r = await locate(() => { deadline = startClock(); });
     if (ctl.signal.aborted) return;
-    if (r.ok) return run({ origin: r.origin, label: 'your location', town: [] }, radiusKm, ctl, deadline);
+    if (r.ok) return run({ origin: r.origin, label: MINE, town: [] }, radiusKm, ctl, deadline);
     setBusy('');
     if (r.reason === 'denied') setBlocked((await locationPermission()) === 'blocked');
     openCity(noLocationNote(r.reason));
@@ -188,7 +188,7 @@ function Gurdwaras() {
 
       {explain ? (
         <Card tone="sand">
-          <Text style={[typo('heading', ct('Use your location?')), { color: t.ink }]}>{ct('Use your location?')}</Text>
+          <Text style={[typo('heading', ct('Use your approximate location?')), { color: t.ink }]}>{ct('Use your approximate location?')}</Text>
           <P style={{ marginTop: 6 }}>{ct(LOCATION_NOTICE)}</P>
           <View style={{ gap: 8, marginTop: 12 }}>
             <Button title={ct('Continue')} tone="accent" icon="location" onPress={askAndLocate} />
@@ -259,7 +259,7 @@ function Gurdwaras() {
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Checked by us')), { color: t.sub }]}>{ct('Checked by us')}</Text>
           <Cols gap={12}>
-          {checked.map((p) => <PlaceCard key={p.id} p={p} />)}
+          {checked.map((p) => <PlaceCard key={p.id} p={p} about={search.current?.label === MINE} />)}
           </Cols>
         </View>
       ) : null}
@@ -268,7 +268,7 @@ function Gurdwaras() {
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Historical Gurdwaras')), { color: t.sub }]}>{ct('Historical Gurdwaras')}</Text>
           <Cols gap={12}>
-          {historic.map((p) => <PlaceCard key={p.id} p={p} />)}
+          {historic.map((p) => <PlaceCard key={p.id} p={p} about={search.current?.label === MINE} />)}
           </Cols>
         </View>
       ) : null}
@@ -287,7 +287,7 @@ function Gurdwaras() {
           )}
           {find.on && list.length ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
           <Cols gap={12}>
-          {find.shown.map((p) => <PlaceCard key={p.id} p={p} />)}
+          {find.shown.map((p) => <PlaceCard key={p.id} p={p} about={(showingSaved ? saved?.label : shownFor?.label) === MINE} />)}
           </Cols>
           {!list.length ? (
             <StateNote art={EmptySearch} body={showingSaved ? ct('No Gurdwaras found in your last search on OpenStreetMap.') : ct('No Gurdwaras found within {km} km of {label} on OpenStreetMap.', { km: shownFor?.km ?? radiusKm, label: shownFor?.label === 'your location' ? ct('your location') : shownFor?.label ?? '' })}>

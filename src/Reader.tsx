@@ -57,6 +57,7 @@ import { loadPlace, savePlace } from './reader/placeStore';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
+import { scrollForLine } from '@/dailyhukamnama/logic';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -88,13 +89,17 @@ function AwakeWhileFocused() {
 
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
+// `lead`: a line lit by the screen's own recording (the Hukamnama's audio, src/dailyhukamnama/useDayAudio.ts): `lit` when it
+// is timed, a wash when it is an estimate; while there is one, auto-scroll and Follow along rest. `heading`: which lines are
+// titles, shown smaller and centred. `fromTop`: always opened at its top. `loading`: what stands there while it loads.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings, lead, heading, fromTop, loading }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   // What is being read, for its recordings (src/readaudio): a bani is known by its number; an Ang or a page says its Granth.
   place?: Place; gutka?: Gutka;
   follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
   noSections?: boolean; // a Hukamnama: read whole, one shabad (now and then two), so no Sections pane
+  lead?: { id: string; lit: boolean } | null; heading?: (v: Verse) => boolean; fromTop?: boolean; loading?: React.ReactNode;
   // A section's own meaning choice (Nitnem with feat_meaning_by_section): used and changed instead of the shared one.
   meanings?: { choice: MeaningChoice; set: (p: MeaningPrefs) => void };
 }) {
@@ -299,6 +304,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (!verses?.length || !rs.ready || restored.current || loadedFor.current !== id) return;
     restored.current = true;
     markRead(id);
+    if (fromTop) { aimAt({ y: 0 }); return; }
     const was = rs.state.pos[id];
     if (asksAgain(id, was)) { ask(was); aimAt({ y: 0 }); return; } // the top, with the question above the text
     seen.current = seenBefore(was, verses.length);
@@ -401,6 +407,16 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (b.y >= y.current + h * 0.08 && b.y + Math.min(b.h, h * 0.4) <= y.current + h * 0.7) return;
     scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
   }, [vp.line, vp.started, follow]);
+  // The screen's own recording leads: the reading-pace guides rest, and its line is kept in the middle of the screen
+  // (a hand scroll pauses that for a moment, as for the others).
+  const leadAt = lead && verses ? verses.findIndex((v) => v.id === lead.id) : -1;
+  const led = leadAt >= 0;
+  useEffect(() => { if (led) { setAuto(false); setFollowing(false); setHl(-1); if (fa.running) fa.toggle(); } }, [led]);
+  useEffect(() => {
+    if (!led || auto || target.current || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const to = scrollForLine(boxes.current[leadAt], { y: y.current, h: view.current.h, content: view.current.content });
+    if (to != null) scrollOwn(to, true);
+  }, [leadAt, led, auto, follow]);
   // If Paath audio's Follow along turns on for this text, the reading-pace highlight is cleared.
   useEffect(() => { if (!along) { setFollowing(false); setHl(-1); } }, [along]);
 
@@ -524,8 +540,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // The bar's buttons in order. Drawn below; the layout needs their words first, to keep them on one row.
   const buttons: BarItem[] = [
     { icon: auto ? 'pause' : 'play', label: auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang)), active: auto, onPress: () => { if (!auto) setFollowing(false); setAuto(!auto); } },
-    ...(fa.enabled && fa.mode !== 'wordsync' ? [{ icon: fa.running ? 'pause' : 'footsteps-outline', label: followLabel, active: fa.running, onPress: () => { setFollowAsked(true); fa.toggle(); } } as BarItem] : []),
-    ...(along ? [{ icon: following ? 'pause' : 'footsteps-outline', label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } } as BarItem] : []),
+    ...(fa.enabled && fa.mode !== 'wordsync' && !led ? [{ icon: fa.running ? 'pause' : 'footsteps-outline', label: followLabel, active: fa.running, onPress: () => { setFollowAsked(true); fa.toggle(); } } as BarItem] : []),
+    ...(along && !led ? [{ icon: following ? 'pause' : 'footsteps-outline', label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } } as BarItem] : []),
     ...(vp.available ? [{ icon: 'mic', label: VOICE_TEXT[lang].button, active: voiceOpen || vp.listening, expanded: voiceOpen, onPress: () => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); } } as BarItem] : []),
     ...(hasPane ? [{ icon: 'list', label: SECTION_TEXT[lang].button, name: SECTION_TEXT[lang].title, active: pane, expanded: pane, onPress: () => setPane(!pane) } as BarItem] : []),
     ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: 'Find in this text', active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
@@ -559,7 +575,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
         <StateNote kind="error" art={missing ? undefined : EmptyOffline} body={ct(err)} action={missing ? L.back : L.retry} onAction={missing ? goBack : () => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {err ? errorExtra : null}
-      {!verses && !err ? <StateNote kind="loading" body={ct('Loading…')} /> : null}
+      {!verses && !err ? loading ?? <StateNote kind="loading" body={ct('Loading…')} /> : null}
       <ScrollView
         ref={ref}
         scrollEventThrottle={100}
@@ -618,7 +634,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
             v={v}
             i={i}
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
-            followed={fa.line === i || audio.line === i || markAt === i || (!gurmukhiOn && audio.word?.[0] === i) || (vp.started && vp.line === i)}
+            followed={(led ? leadAt === i && !!lead?.lit : fa.line === i) || audio.line === i || markAt === i || (!gurmukhiOn && audio.word?.[0] === i) || (vp.started && vp.line === i)}
+            wash={led && leadAt === i && !lead?.lit}
+            heading={heading?.(v)}
             heard={vp.started && vp.line === i ? vp.lit : undefined}
             fontSize={s.fontSize}
             english={mp.en}
@@ -716,14 +734,15 @@ function PaneSheet({ children, still, closeLabel, onClose }: { children: React.R
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
-  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
+const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, heading, fontSize: size, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
+  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; wash?: boolean; heading?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
   const ct = useChrome();
   const a11y = useA11yPass();
   const { translationSize, lineSpacing } = useDisplay(); // Settings > Display; 1 and 1 while it is off
+  const fontSize = heading ? size * 0.8 : size;
   const sub = Math.max(14, fontSize * 0.6 * translationSize);
   const spaced = (line: number) => Math.ceil(line * lineSpacing);
   const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
@@ -732,9 +751,10 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   // Voice Paath: every word heard so far in this line stays lit (indexes are those of the same word split).
   const spoken = heard?.length && shown.length === verseWords(v.gurmukhi).length ? heard : null;
   const soft = followed || lineLit ? t.ink : t.sub;
+  const centre = heading ? { textAlign: 'center' as const } : null;
   // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
   const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
-    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8 }}>{words}</Text> : null);
+    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{words}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
   // With two or three meanings on, each stands under a quiet label naming its language; one alone needs none under every
@@ -748,22 +768,22 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
     <View key={m.key} style={{ marginTop: 14 }}>
       {nameMeanings ? <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text> : null}
-      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line) }}>{m.words}</Text>
+      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line), ...centre }}>{m.words}</Text>
     </View>
   ));
   // FixedText: verse lines follow the Gurbani and translation sizes, not the App text size.
   return (
     <FixedText>
     <Pressable
-      style={[{ marginBottom: 28 },(followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
+      style={[{ marginBottom: 28 },(followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }, wash && { marginHorizontal: -12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: t.mint }]}
       onPress={onTap ? () => onTap(i) : undefined}
-      accessibilityState={followed || lineLit ? { selected: true } : undefined}
+      accessibilityState={followed || lineLit || wash ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
       {...verseRowRole(a11y, !!onTap)}
       accessibilityHint={ct('Long press to copy this verse')}
       onLayout={(e) => onLayoutAt(i, e)}
     >
-      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)) }}>
+      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: heading ? t.sub : t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)), ...centre }}>
         {lit < 0 && !spoken
           ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
           : shown.map((w, k) => (

@@ -46,6 +46,6 @@ export default function History() {
     </EntryRow>
   );
   const ownCards = own.length ? <View style={{ marginBottom: 16 }}><Cols gap={24}>{own.map((p) => row(p.href, p.icon, ct(p.label), ct(p.detail), ct(p.detail), () => router.push(p.href as never)))}</Cols></View> : null;
-  const gurusCard = gurus.length ? row('gurus', 'people-outline', ct(TEXT.historyGurus), `${ct(TEXT.historyGurusDetail)} · ${gurus.length}`, ct(TEXT.historyGurusDetail), () => router.push('/gurus')) : null;
+  const gurusCard = on('gurus') && gurus.length ? row('gurus', 'people-outline', ct(TEXT.historyGurus), `${ct(TEXT.historyGurusDetail)} · ${gurus.length}`, ct(TEXT.historyGurusDetail), () => router.push('/gurus')) : null;
   return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={ownCards} sectionTop={{ 'The 10 Guru Sahib': gurusCard }} />;
 }

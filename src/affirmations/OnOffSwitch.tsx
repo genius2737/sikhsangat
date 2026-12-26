@@ -1,8 +1,9 @@
 // The one On/Off for Positive affirmations (feat_bg_voice + feat_affirm_everywhere). On starts the session the background
 // voice and the words over other apps run in (the voice itself can stay off); Off ends everything, the same as Turn off in
 // the Android notification. It runs all day until Off. Before the first On, the photosensitivity notice must be accepted.
-// Android also offers "Start again after the phone restarts" (only in a build that has it) and Android's own question
-// about battery optimisation, with the reason shown first. On the web and on iPhone it says plainly that the all-day,
+// Android also offers "Start again after the phone restarts" (only in a build that has it) and what the person can do
+// themselves so the phone does not stop it: the phone's own battery setting for this app (or Android's own question, in a build
+// with "askBattery", plugins/withBgVoice.js), with the reason shown first. On the web and on iPhone it says plainly that the all-day,
 // over-other-apps part needs the Android app.
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform, Text, View } from 'react-native';
@@ -13,7 +14,7 @@ import { Help, Toggle } from './components';
 import { setEverywhere, useBackgroundLines, useEverywhere } from './everywhereStore';
 import { mayStart } from './bgvoice';
 import { setBgVoice, startSession, stopSession, useBgVoice, useSession } from './bgvoiceStore';
-import { native, openPermission, readPermissions } from './bgvoiceNative';
+import { ASK_BATTERY, native, openPermission, readPermissions } from './bgvoiceNative';
 import { TEXT } from './everywhereText';
 import { V } from './bgvoiceText';
 import { A, t3 } from './allDayText';
@@ -35,7 +36,7 @@ export default function OnOffSwitch() {
   const recheck = useCallback(() => { const p = readPermissions(); setBatteryOk(p ? p.battery : null); }, []);
   useEffect(() => {
     recheck();
-    // Back from Android's battery question: look again.
+    // Back from the phone's settings: look again.
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') recheck(); });
     return () => sub.remove();
   }, [recheck]);
@@ -77,8 +78,8 @@ export default function OnOffSwitch() {
           {batteryOk === false ? (
             <View style={{ marginTop: 8 }}>
               <Text accessibilityRole="header" style={[typo('bodyStrong', L(A.batteryTitle)), { color: t.ink }]}>{L(A.batteryTitle)}</Text>
-              <Text style={[typo('body', L(A.batteryWhy)), { color: t.ink, marginTop: 4 }]}>{L(A.batteryWhy)}</Text>
-              <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(A.batteryButton)} tone="ghost" onPress={() => openPermission('battery')} /></View>
+              <Text style={[typo('body', L(ASK_BATTERY ? A.batteryWhy : A.batteryHow)), { color: t.ink, marginTop: 4 }]}>{L(ASK_BATTERY ? A.batteryWhy : A.batteryHow)}</Text>
+              <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(ASK_BATTERY ? A.batteryButton : A.batterySettings)} tone="ghost" onPress={() => openPermission('battery')} /></View>
             </View>
           ) : batteryOk ? <Help>{L(A.batteryDone)}</Help> : null}
         </>

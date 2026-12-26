@@ -19,13 +19,14 @@ import { useReading } from '@/reading/useReading';
 import { isSavedQuote, quoteKey, toSaved } from '@/dailyquote/saved';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
 import { fullShabad } from '@/dailyquote/alone';
+import { CardPages } from '@/dailyquote/CardPages';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { useApp } from '@/store';
 import { useChromeLang } from '@/chrome/useChrome';
 
 // Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a card or a phone wallpaper, saved or shared
 // as a picture, with an optional daily reminder. Gurbani text is BaniDB's, unchanged. The day comes from loadCurrent
-// (src/dailyhukamnama/current.ts), the same resolver as both Hukamnama screens, so all of them show one day: our
+// (src/dailyhukamnama/current.ts), the same resolver as the Hukamnama page, so all of them show one day: our
 // server's record while Today's Hukamnama is on, or BaniDB's today, whichever is newer. An earlier day keeps its date.
 // A line is offered only when it may stand alone (src/dailyquote/alone.ts), for the card, the wallpaper and the screen the
 // reminder opens alike, and Read the full shabad is always under it.
@@ -106,6 +107,7 @@ export default function DailyQuote() {
   return (
     <Screen>
       <Stack.Screen options={{ title }} />
+      <CardPages here="daily-quote" lang={lang} />
       <SectionTitle title={tr(pills ? 'screenLanguage' : 'language', lang)} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {LANGS.map((l: Lang) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}

@@ -167,9 +167,10 @@ export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) :
 
 // ---------- screens (direct jump) ----------
 
-type Dest = { id: string; label: L; href: string; params?: Record<string, string>; flag: string | null; alsoFlag?: string; server?: boolean; source?: SourceId; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
+type Dest = { id: string; label: L; href: string; params?: Record<string, string>; flag: string | null; alsoFlag?: string; server?: boolean; source?: SourceId; within?: string; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
 // `flag` is the switch the screen needs (feat_<flag>); `server` means it also needs EXPO_PUBLIC_API_URL in this build.
 // `withSources` is where the row opens instead while Granths and Banis (feat_sources) is on.
+// `within`: the row whose page this one is too; while that row shows, it answers to these names as well and there is no second row.
 // `words` are other names people use, in English, Punjabi and Hindi (and roman Punjabi).
 export const DESTINATIONS: Dest[] = [
   { id: 'home', href: '/', flag: null, label: { en: 'Home', pa: 'ਮੁੱਖ ਪੰਨਾ', hi: 'होम' }, words: ['start', 'main', 'ghar', 'mukh panna', 'ਘਰ', 'मुख्य पृष्ठ'] },
@@ -208,7 +209,7 @@ export const DESTINATIONS: Dest[] = [
   { id: 'account', href: '/account', flag: 'accounts', server: true, label: { en: 'Save my progress online', pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ', hi: 'मेरी प्रगति ऑनलाइन सहेजें' }, words: ['account', 'sign in', 'login', 'backup', 'ਅਕਾਊਂਟ', 'अकाउंट'] },
   // The rest of More's tiles, and the pages people look for by an everyday word (H35, 24 December 2026). Each label is the
   // one its own screen or tile shows; test: src/search/pages.test.mjs keeps every tile of More in this list.
-  { id: 'dailyhukamnama', href: '/daily-hukamnama', flag: 'daily_hukamnama', server: true, label: { en: "Today's Hukamnama", pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', hi: 'आज का हुकमनामा' }, words: ['hukamnama audio', 'listen to hukamnama', 'harmandir sahib hukamnama', 'golden temple hukamnama', 'darbar sahib hukamnama', 'ਦਰਬਾਰ ਸਾਹਿਬ ਹੁਕਮਨਾਮਾ', 'दरबार साहिब हुकमनामा'] },
+  { id: 'dailyhukamnama', href: '/daily-hukamnama', flag: 'daily_hukamnama', server: true, within: 'hukamnama', label: { en: "Today's Hukamnama", pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', hi: 'आज का हुकमनामा' }, words: ['hukamnama audio', 'listen to hukamnama', 'harmandir sahib hukamnama', 'golden temple hukamnama', 'darbar sahib hukamnama', 'ਦਰਬਾਰ ਸਾਹਿਬ ਹੁਕਮਨਾਮਾ', 'दरबार साहिब हुकमनामा'] },
   { id: 'dailyquote', href: '/daily-quote', flag: 'daily_quote', label: { en: 'Pangti of the day', pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंक्ति' }, words: ['pangti', 'quote', 'daily quote', 'line of the day', 'wallpaper', 'ਪੰਗਤੀ', 'ਵਾਲਪੇਪਰ', 'पंक्ति', 'वॉलपेपर'] },
   { id: 'statuscards', href: '/status-cards', flag: 'status_cards', label: { en: 'Status cards', pa: 'ਸਟੇਟਸ ਕਾਰਡ', hi: 'स्टेटस कार्ड' }, words: ['status', 'whatsapp status', 'share card', 'cards', 'greeting', 'ਸਟੇਟਸ', 'स्टेटस'] },
   { id: 'gutkas', href: '/gutkas', flag: 'gutkas_pothi', label: { en: 'Gutkas and Pothi Sahib', pa: 'ਗੁਟਕੇ ਅਤੇ ਪੋਥੀ ਸਾਹਿਬ', hi: 'गुटके और पोथी साहिब' }, words: ['gutkas', 'pothi sahib', 'pothis', 'prayer book', 'ਗੁਟਕੇ', 'ਪੋਥੀਆਂ', 'गुटके', 'पोथियाँ'] },
@@ -243,12 +244,14 @@ export const DESTINATIONS: Dest[] = [
 export function destinationItems(on: (flag: string) => boolean, hasServer: boolean): Item[] {
   const sources = on('sources');
   const regroup = on('granths_regroup') && sources && on('gutkas_pothi'); // then "Granths and Banis" is "Granths"
-  return DESTINATIONS.filter((d) => (!d.flag || on(d.flag) || (!!d.alsoFlag && on(d.alsoFlag))) && (!d.server || hasServer)).map((d) => {
+  const shown = DESTINATIONS.filter((d) => (!d.flag || on(d.flag) || (!!d.alsoFlag && on(d.alsoFlag))) && (!d.server || hasServer));
+  return shown.filter((d) => !d.within || !shown.some((x) => x.id === d.within)).map((d) => {
+    const inside = DESTINATIONS.filter((x) => x.within === d.id).flatMap((x) => [x.label.en, x.label.pa, x.label.hi, ...x.words]);
     const label = regroup && d.id === 'granths' ? { en: 'Granths', pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ' } : d.label;
     const w = sources ? d.withSources : undefined;
     const target: Target = w ? { pathname: w.href, ...(w.params ? { params: w.params } : {}) }
       : d.source ? { source: d.source } : { pathname: d.href, ...(d.params ? { params: d.params } : {}) };
-    return { id: 'go:' + d.id, kind: 'go' as const, title: label.en, label, target, names: [...new Set([label.en, label.pa, label.hi, ...firstWords(label), ...(label === d.label ? [] : [d.label.en, d.label.pa, d.label.hi]), ...d.words])] };
+    return { id: 'go:' + d.id, kind: 'go' as const, title: label.en, label, target, names: [...new Set([label.en, label.pa, label.hi, ...firstWords(label), ...(label === d.label ? [] : [d.label.en, d.label.pa, d.label.hi]), ...d.words, ...inside])] };
   });
 }
 

@@ -167,4 +167,19 @@ test('Android helper: no boot receiver, foreground service of media type, wake l
   assert.equal(twice['uses-permission'].length, PERMISSIONS.length, 'safe to run twice');
   assert.equal(twice.application[0].service.length, 1);
 });
+test('no battery permission in the first store release; one setting in app.json brings it back (owner, 26 Dec 2026)', () => {
+  const { apply, BATTERY, PERMISSIONS } = createRequire(import.meta.url)('../../plugins/withBgVoice.js');
+  const app = JSON.parse(fs.readFileSync('app.json', 'utf8')).expo;
+  assert.equal(app.extra.askBattery, false);
+  const names = (o) => apply({ 'uses-permission': [], application: [{}] }, o)['uses-permission'].map((p) => p.$['android:name']);
+  assert.ok(!names({ askBattery: app.extra.askBattery }).includes(BATTERY) && !names().includes(BATTERY) && !PERMISSIONS.includes(BATTERY));
+  assert.deepEqual(names({ askBattery: true }), [...PERMISSIONS, BATTERY]);
+  assert.ok(!app.android.permissions.some((p) => /BATTERY/.test(p)));
+  assert.match(fs.readFileSync('plugins/withBgVoice.js', 'utf8'), /askBattery: !!cfg\.extra\?\.askBattery/);
+  // Without it the button opens the phone's settings for the app, and the words say what to choose there.
+  const js = fs.readFileSync('src/affirmations/bgvoiceNative.ts', 'utf8');
+  assert.match(js, /ASK_BATTERY = Constants\.expoConfig\?\.extra\?\.askBattery === true/);
+  assert.match(js, /if \(k === 'battery' && !ASK_BATTERY\) \{ Linking\.openSettings\(\)/);
+  assert.match(fs.readFileSync('app/affirmations/voice.tsx', 'utf8'), /setting && !ok \? A\.batteryHow/);
+});
 console.log(`${n} tests passed`);

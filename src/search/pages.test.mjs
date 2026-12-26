@@ -39,6 +39,13 @@ test('a tile found by its own label in each language is the first row', () => {
     assert.equal(top?.kind, 'go', `${d.id} ${lang}: ${top?.id}`);
   }
 });
+test("one Hukamnama page, one row: it answers to the names of both pages it was; Today's Hukamnama alone still has its row", () => {
+  const ids = (on, server = true) => L.destinationItems(on, server).filter((x) => /hukamnama/.test(x.id)).map((x) => x.id);
+  assert.deepEqual(ids(() => true), ['go:hukamnama']);
+  assert.deepEqual(ids((f) => f !== 'hukamnama'), ['go:dailyhukamnama']);
+  for (const q of ["Today's Hukamnama", 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', 'आज का हुकमनामा', 'hukamnama audio', 'darbar sahib hukamnama']) assert.equal(run(q).groups[0].hits[0].item.id, 'go:hukamnama', q);
+  for (const [q, id] of [['Status cards', 'go:statuscards'], ['The Gurus', 'go:gurus'], ['Vyakhya', 'go:vyakhya']]) assert.equal(run(q).groups[0].hits[0].item.id, id, `${q}: found though its tile is joined`);
+});
 test('the everyday words of the critique open the right page', () => {
   const want = { alarm: 'go:alarm', 'ਅਲਾਰਮ': 'go:alarm', 'अलार्म': 'go:alarm', keyboard: 'go:keyboard', 'ਕੀਬੋਰਡ': 'go:keyboard', 'कीबोर्ड': 'go:keyboard',
     jobs: 'go:kirat', 'नौकरी': 'go:kirat', news: 'go:news', 'ਖ਼ਬਰਾਂ': 'go:news', katha: 'go:katha', kirtan: 'go:kirtanlibrary', karaoke: 'go:singkirtan', 'dark mode': 'go:display', reminders: 'go:reminders',

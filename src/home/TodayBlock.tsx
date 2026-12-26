@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Button, GText, Pill, SectionTitle, typo, useTheme } from '@/ui';
-import { API_URL, useContent } from '@/content';
+import { useContent } from '@/content';
 import { NITNEM } from '@/data/nitnem';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { dayLabel, isStale, type HukamDay } from '@/dailyhukamnama/logic';
@@ -66,7 +66,7 @@ export default function TodayBlock() {
 
   const morning = amritvelaOrder(NITNEM);
   const open = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
-  const openHukamnama = () => router.push(serverOn && API_URL ? '/daily-hukamnama' : '/hukamnama');
+  const openHukamnama = () => router.push('/hukamnama');
   const old = !!day && isStale(day.date, now);
   const hukamTitle = day && old ? ct('Hukamnama of {date}', { date: dayLabel(day.date, dateLocale(words)) }) : ct("Today's Hukamnama");
   // No line to show: still loading, not reachable, or its first line is not one to read without its shabad.

@@ -1,4 +1,4 @@
-// Today's Hukamnama (feat_daily_hukamnama, off by default): pure helpers, no React Native imports, so
+// The Hukamnama page's day, recordings and earlier days (feat_daily_hukamnama, off by default): pure helpers, no React Native imports, so
 // `npm run test:daily-hukamnama` runs them under plain Node.
 //
 // The server (backend/dailyhukamnama.js) keeps one record per date: the text from BaniDB (Gurmukhi, transliteration,
@@ -30,7 +30,6 @@ export const TEXT = {
   kathaLater: { pa: 'ਅੱਜ ਦੀ ਕਥਾ ਆਮ ਤੌਰ ’ਤੇ ਬਾਅਦ ਵਿੱਚ ਆਉਂਦੀ ਹੈ।', en: 'Today’s katha usually comes later.', hi: 'आज की कथा आम तौर पर बाद में आती है।' },
   kathaMissing: { pa: 'ਇਸ ਦਿਨ ਦੀ ਕਥਾ ਨਹੀਂ ਮਿਲੀ।', en: 'The katha of this day was not found.', hi: 'इस दिन की कथा नहीं मिली।' },
   credit: { pa: 'ਆਡੀਓ: ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ (SGPC), ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ', en: 'Audio: SGPC, Sri Harmandir Sahib', hi: 'ऑडियो: एसजीपीसी, श्री हरिमंदर साहिब' },
-  textCredit: { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਅਰਥ: BaniDB', en: 'Gurbani and translations: BaniDB', hi: 'गुरबाणी और अर्थ: BaniDB' },
   openSgpc: { pa: 'SGPC ਦਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', en: 'Open the SGPC page', hi: 'एसजीपीसी का पेज खोलें' },
   karaoke: { pa: 'ਆਡੀਓ ਨਾਲ ਪੰਕਤੀਆਂ ਜਗਦੀਆਂ ਹਨ', en: 'Lines light with the audio', hi: 'ऑडियो के साथ पंक्तियाँ जगती हैं' },
   follow: { pa: 'ਨਾਲ ਪੜ੍ਹੋ', en: 'Follow along', hi: 'साथ पढ़ें' },
@@ -38,10 +37,7 @@ export const TEXT = {
   // DRAFT, native check needed (round 3, 21 Dec 2026): shown while the Hukamnama Audio plays without line timings.
   rough: { pa: 'ਪੰਕਤੀ ਆਡੀਓ ਦੇ ਨਾਲ ਚੱਲਦੀ ਹੈ (ਅੰਦਾਜ਼ਾ)', en: 'The line moves with the audio (an estimate)', hi: 'पंक्ति ऑडियो के साथ चलती है (अनुमान)' },
   roughHint: { pa: 'ਆਡੀਓ ਕਿੰਨੀ ਚੱਲੀ ਹੈ, ਉਸ ਤੋਂ ਅੰਦਾਜ਼ਾ; ਇੱਕ-ਦੋ ਪੰਕਤੀਆਂ ਦਾ ਫ਼ਰਕ ਹੋ ਸਕਦਾ ਹੈ', en: 'Worked out from how far the audio has played, so it can be a line or two out', hi: 'ऑडियो कितना चला है, उससे अनुमान; एक-दो पंक्तियों का फ़र्क हो सकता है' },
-  start: { pa: 'ਸ਼ੁਰੂ', en: 'Start', hi: 'शुरू' },
   stop: { pa: 'ਰੋਕੋ', en: 'Stop', hi: 'रोकें' },
-  slower: { pa: 'ਹੌਲੀ', en: 'Slower', hi: 'धीमा' },
-  faster: { pa: 'ਤੇਜ਼', en: 'Faster', hi: 'तेज़' },
   wpm: { pa: 'ਸ਼ਬਦ ਪ੍ਰਤੀ ਮਿੰਟ', en: 'words a minute', hi: 'शब्द प्रति मिनट' },
   archive: { pa: 'ਪਿਛਲੇ ਹੁਕਮਨਾਮੇ', en: 'Earlier Hukamnamas', hi: 'पिछले हुकमनामे' },
   today: { pa: 'ਅੱਜ', en: 'Today', hi: 'आज' },
@@ -51,8 +47,6 @@ export const TEXT = {
   backToToday: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: "Back to today's", hi: 'आज का हुकमनामा' },
   offline: { pa: 'ਆਫ਼ਲਾਈਨ: ਆਖ਼ਰੀ ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ।', en: 'Offline: showing the last saved Hukamnama.', hi: 'ऑफ़लाइन: आख़िरी सहेजा हुकमनामा।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਸਵੇਰੇ 6 ਵਜੇ (ਭਾਰਤ) ਤੋਂ ਬਾਅਦ ਦੇਖੋ।', en: "Today's Hukamnama is not here yet. Look again after 6 am India time.", hi: 'आज का हुकमनामा अभी नहीं आया। सुबह 6 बजे (भारत) के बाद देखें।' },
-  needsServer: { pa: 'ਇਸ ਲਈ ਐਪ ਦਾ ਸਰਵਰ ਚਾਹੀਦਾ ਹੈ। BaniDB ਵਾਲਾ ਹੁਕਮਨਾਮਾ ਖੋਲ੍ਹੋ।', en: 'This needs the app server. Open the BaniDB Hukamnama instead.', hi: 'इसके लिए ऐप का सर्वर चाहिए। BaniDB वाला हुकमनामा खोलें।' },
-  openBanidb: { pa: 'ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', en: 'Read the Hukamnama', hi: 'हुकमनामा पढ़ें' },
   retry: { pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼', en: 'Try again', hi: 'फिर कोशिश' },
   loadFailed: { pa: 'ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਆਇਆ। ਇੰਟਰਨੈੱਟ ਦੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: 'The Hukamnama could not load. Check the connection and try again.', hi: 'हुकमनामा नहीं आया। इंटरनेट देखकर फिर कोशिश करें।' },
   // DRAFT, native check needed (job 214): shown when the Hukamnama on screen is from an earlier day.
@@ -64,11 +58,9 @@ export const TEXT = {
   // saved in Settings. It used to say "when it arrives", but nothing watches for the Hukamnama arriving. {time} is HH:MM.
   remind: { pa: 'ਹਰ ਰੋਜ਼ {time} ਵਜੇ ਯਾਦ ਕਰਾਓ', en: 'Remind me every day at {time}', hi: 'हर दिन {time} बजे याद दिलाएँ' },
   remindOn: { pa: 'ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ {time} ਵਜੇ ਚਾਲੂ ਹੈ।', en: 'The daily reminder is on, at {time}.', hi: 'रोज़ याद दिलाना {time} बजे चालू है।' },
-  off: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਚਾਲੂ ਨਹੀਂ।', en: "Today's Hukamnama is not switched on.", hi: 'आज का हुकमनामा चालू नहीं।' },
   // DRAFT, native check needed (24 Dec 2026): the spoken labels of the buttons, for screen readers. {label}, {date} and {n} are filled in.
   hukamAudioLabel: { pa: '{label}: SGPC ਵੱਲੋਂ ਹੁਕਮਨਾਮੇ ਦੀ ਆਡੀਓ', en: '{label}: Hukamnama audio from SGPC', hi: '{label}: एसजीपीसी की ओर से हुकमनामे का ऑडियो' },
   kathaAudioLabel: { pa: '{label}: SGPC ਵੱਲੋਂ ਕਥਾ ਦੀ ਆਡੀਓ', en: '{label}: Katha audio from SGPC', hi: '{label}: एसजीपीसी की ओर से कथा का ऑडियो' },
-  saveLabel: { pa: '{label}: ਹੁਕਮਨਾਮਾ, {date}', en: '{label}: Hukamnama, {date}', hi: '{label}: हुकमनामा, {date}' },
   angLabel: { pa: 'ਅੰਗ {n}', en: 'Ang {n}', hi: 'अंग {n}' },
 } as const;
 export type TextKey = keyof typeof TEXT;
@@ -256,6 +248,13 @@ export function dayFromVerses(m: { date: string | null; ang: number | null; vers
     // The app's own mapper (src/api/banidb.ts) takes the Punjabi meaning from Prof. Sahib Singh alone, so it is the mark.
     lines: m.verses.map((v) => ({ id: Number(v.id), header: v.header, meant: !!v.punjabi, ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
   });
+}
+// A saved day (its own kept copy) with what the server's record adds to it: the audio, the time of issue and the line
+// timings, only when both are the same shabad. The kept lines stay as they are.
+export function withRecord(own: HukamDay, record: HukamDay): HukamDay {
+  const ids = new Set(record.lines.map((l) => l.id));
+  if (own.date !== record.date || !own.lines.some((l) => ids.has(l.id))) return own;
+  return { ...own, ang: own.ang ?? record.ang, time: record.time, audio: record.audio, credit: record.credit, timings: record.timings };
 }
 // The newer of the server's record and BaniDB's. On the same day the server's wins: it has the audio and the time.
 export function pickCurrent<T extends { day: { date: string } }>(server: T | null, banidb: T | null): T | null {

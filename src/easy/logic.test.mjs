@@ -27,7 +27,7 @@ test('Continue reading only appears once a bani has been read', () => {
 });
 test('Hukamnama opens the audio page only when it is on and the server is set', () => {
   const href = (o) => easyItems(o).find((i) => i.id === 'hukamnama').href;
-  assert.equal(href({ on: all, hasApi: true }), '/daily-hukamnama');
+  assert.equal(href({ on: all, hasApi: true }), '/hukamnama');
   assert.equal(href({ on: all, hasApi: false }), '/hukamnama');
   assert.equal(href({ on: only('hukamnama'), hasApi: true }), '/hukamnama');
 });
