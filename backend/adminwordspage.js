@@ -1,5 +1,6 @@
 // The rest of the dashboard in Punjabi: the menu, headings, buttons, field labels, table headings, choices and the common
-// messages of every page. The pages go on writing English; while Punjabi is chosen, this file puts the Punjabi over the
+// messages of every page. The explanations, the switches and the server's answers are in adminwordslong.js, fetched only
+// when Punjabi is chosen. The pages go on writing English; while Punjabi is chosen, this file puts the Punjabi over the
 // words it knows, and only where the dashboard itself speaks. What the owner typed (table rows, boxes, the app preview) is
 // left as it is, a choice keeps its value, and a line with no Punjabi stays in English.
 // EVERY PUNJABI LINE HERE IS A DRAFT: no Punjabi reader has checked it. The menu says so while Punjabi is chosen.
@@ -63,7 +64,8 @@
     'All changes': 'ਸਾਰੀਆਂ ਤਬਦੀਲੀਆਂ', 'Last changes': 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ', 'Every part': 'ਹਰ ਹਿੱਸਾ', Everybody: 'ਹਰ ਕੋਈ', 'All sources': 'ਸਾਰੇ ਸਰੋਤ', 'Any status': 'ਕੋਈ ਵੀ ਹਾਲਤ', 'All categories': 'ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ', 'Every kind': 'ਹਰ ਕਿਸਮ', 'All kinds': 'ਸਾਰੀਆਂ ਕਿਸਮਾਂ', 'All ragis': 'ਸਾਰੇ ਰਾਗੀ', 'All ragas': 'ਸਾਰੇ ਰਾਗ', 'All lists': 'ਸਾਰੀਆਂ ਸੂਚੀਆਂ', 'Any grade': 'ਕੋਈ ਵੀ ਦਰਜਾ', 'Every bani': 'ਹਰ ਬਾਣੀ',
     'Not checked yet': 'ਅਜੇ ਜਾਂਚਿਆ ਨਹੀਂ', 'Waiting for review': 'ਜਾਂਚ ਦੀ ਉਡੀਕ', 'Waiting for Approve': 'ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ', 'No recording': 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ', 'no link': 'ਲਿੰਕ ਨਹੀਂ', 'shown in app': 'ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'hidden in app': 'ਐਪ ਵਿੱਚ ਲੁਕਾਇਆ', 'official page': 'ਅਧਿਕਾਰਤ ਪੰਨਾ', 'just now': 'ਹੁਣੇ',
     // Messages
-    'Punjabi is chosen: a draft that no Punjabi reader has checked yet. Longer explanations stay in English.': 'ਪੰਜਾਬੀ ਚੁਣੀ ਗਈ ਹੈ: ਇਹ ਖਰੜਾ ਹੈ, ਅਜੇ ਕਿਸੇ ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਨੇ ਨਹੀਂ ਜਾਂਚਿਆ। ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ।',
+    'Punjabi is chosen: a draft that no Punjabi reader has checked yet.': 'ਪੰਜਾਬੀ ਚੁਣੀ ਗਈ ਹੈ: ਇਹ ਖਰੜਾ ਹੈ, ਅਜੇ ਕਿਸੇ ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਨੇ ਨਹੀਂ ਜਾਂਚਿਆ।',
+    'The longer explanations could not be fetched, so they stay in English. Press Language twice to try again.': 'ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਨਹੀਂ ਆ ਸਕੀਆਂ, ਇਸ ਲਈ ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਲਈ ਭਾਸ਼ਾ ਦੋ ਵਾਰ ਦਬਾਓ।',
     'No results.': 'ਕੁਝ ਨਹੀਂ ਲੱਭਿਆ।', 'Nothing here yet': 'ਅਜੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ', 'Nothing yet.': 'ਅਜੇ ਕੁਝ ਨਹੀਂ।', 'None yet.': 'ਅਜੇ ਕੋਈ ਨਹੀਂ।', 'No posts yet': 'ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ', 'No feedback yet': 'ਅਜੇ ਕੋਈ ਸੁਝਾਅ ਨਹੀਂ', 'No alerts yet.': 'ਅਜੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ।', 'No bani matches.': 'ਕੋਈ ਬਾਣੀ ਨਹੀਂ ਮਿਲੀ।', 'No difference found.': 'ਕੋਈ ਫ਼ਰਕ ਨਹੀਂ ਮਿਲਿਆ।', 'No library yet': 'ਅਜੇ ਲਾਇਬ੍ਰੇਰੀ ਨਹੀਂ', 'Nothing attached yet.': 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ।',
     'Choose Add new to create the first item.': 'ਪਹਿਲੀ ਚੀਜ਼ ਬਣਾਉਣ ਲਈ ਨਵਾਂ ਜੋੜੋ ਚੁਣੋ।', 'You are offline. Nothing can be saved until the connection is back.': 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਜੋੜ ਮੁੜ ਆਉਣ ਤੱਕ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।', 'Unsaved changes': 'ਨਾ ਸੰਭਾਲੀਆਂ ਤਬਦੀਲੀਆਂ', 'Last saved': 'ਪਿਛਲੀ ਵਾਰ ਸੰਭਾਲਿਆ', 'Published to app': 'ਐਪ ਵਿੱਚ ਭੇਜਿਆ', 'Publishing…': 'ਐਪ ਵਿੱਚ ਭੇਜ ਰਹੇ ਹਾਂ…',
     'Save the points formula?': 'ਅੰਕਾਂ ਦਾ ਫ਼ਾਰਮੂਲਾ ਸੰਭਾਲਣਾ ਹੈ?', 'will be removed from the app. You can take it back with Undo for one minute, and later under Changes.': 'ਐਪ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗਾ। ਇੱਕ ਮਿੰਟ ਤੱਕ ਵਾਪਸ ਕਰੋ ਨਾਲ, ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਮੁੜ ਲਿਆ ਸਕਦੇ ਹੋ।',
@@ -86,69 +88,207 @@
     [/^([\d,]+) new messages?$/, '{1} ਨਵੇਂ ਸੁਨੇਹੇ'], [/^([\d,]+) posts? to approve$/, '{1} ਪੋਸਟਾਂ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) entries to approve$/, '{1} ਨਾਂ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) posts? reported$/, '{1} ਪੋਸਟਾਂ ਦੀ ਸ਼ਿਕਾਇਤ'], [/^([\d,]+) waiting for you$/, '{1} ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ'], [/^Show ([\d,]+) more \(([\d,]+) not shown\)$/, '{1} ਹੋਰ ਦਿਖਾਓ ({2} ਬਾਕੀ)'],
     [/^(.+) is on in the app$/, 'ਐਪ ਵਿੱਚ ਚਾਲੂ: {1}'], [/^(.+) is off in the app$/, 'ਐਪ ਵਿੱਚ ਬੰਦ: {1}'], [/^Add · (.+)$/, 'ਜੋੜੋ · {1}'], [/^Edit · (.+)$/, 'ਬਦਲੋ · {1}'], [/^History: (.+)$/, 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ: {1}'],
     [/^Filter by (\w+)$/, 'ਇਸ ਅਨੁਸਾਰ ਛਾਂਟੋ: {1}'], [/^Filter (.+)$/, 'ਛਾਂਟੋ: {1}'], [/^Search (.+)$/, 'ਲੱਭੋ: {1}'], [/^Select (.+)$/, 'ਚੁਣੋ: {1}'], [/^Open folder (.+)$/, 'ਫੋਲਡਰ ਖੋਲ੍ਹੋ: {1}'], [/^Close folder (.+)$/, 'ਫੋਲਡਰ ਬੰਦ ਕਰੋ: {1}'],
-    [/^([^:]{1,34}):$/, '{1}:'], [/^([^:]{1,34}): (.+)$/, '{1}: {2}'], [/^(.{1,34}) \(([\d,]+)\)$/, '{1} ({2})'],
+  ];
+  const NAMED = [
+    [/^([^:]{1,34}):$/, '{1}:'], [/^([^:]{1,34}): (.+)$/, '{1}: {2}'], [/^(.{1,60}) \(([\d,]+)\)$/, '{1} ({2})'],
   ];
   const has = (t) => Object.prototype.hasOwnProperty.call(PA, t);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  // The Punjabi of one line, or null when there is none (the line then stays in English).
-  function say(text) {
-    const t = String(text).replace(/\s+/g, ' ').trim();
-    if (!t || t.length > 400) return null;
-    if (has(t)) return PA[t];
-    for (const [re, to] of RULES) {
+  const squash = (t) => String(t).replace(/\s+/g, ' ').trim();
+
+  // The long lines (backend/adminwordslong.js) come in when Punjabi is chosen: add(). A key may hold {n} (a number), {s} (the s of
+  // many), {x} (any words; said in Punjabi when they are ours) and <1>words</1> (the first bold, link or code in the line, wherever the
+  // Punjabi puts it). Lines with {} are kept by how they begin or end, so one line is held against a few of them only.
+  const exact = new Map(), begins = new Map(), ends = new Map(), loose = []; let said = new Map();
+  const safe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const HOLE = /\{([nx]\d|s)\}|<(\d)>|<\/(\d)>|<(\d)\/>/g;
+  function compile(en, pa) {
+    let re = '^', at = 0; const names = [], tags = new Map();
+    for (const m of en.matchAll(HOLE)) {
+      re += safe(en.slice(at, m.index)); at = m.index + m[0].length;
+      if (m[1]) { names.push(m[1]); re += { n: '([\\d,.%:–-]*)', s: '(s|es|y|ies|)', x: '(.*?)' }[m[1][0]]; }
+      else if (m[2]) { names.push('<' + m[2]); tags.set(m[2], names.length); re += '<(\\d)>'; }
+      else if (m[3]) re += `</\\${tags.get(m[3])}>`;
+      else { names.push('<' + m[4]); re += '<(\\d)/>'; }
+    }
+    return { re: new RegExp(re + safe(en.slice(at)) + '$'), names, pa, quoted: [...en.matchAll(/"\{(x\d?)\}"/g)].map((q) => q[1]) };
+  }
+  function add(words) {
+    for (const [en, pa] of Object.entries(words)) {
+      if (!/\{([nx]\d|s)\}|<\d/.test(en)) { exact.set(en, pa); continue; }
+      const line = compile(en, pa), first = en.search(HOLE), head = en.slice(0, first), tail = /[^}>]*$/.exec(en)[0];
+      const put = (map, k) => { if (!map.has(k)) map.set(k, []); map.get(k).push(line); };
+      line.weight = en.replace(HOLE, '').length; line.loose = line.weight < 30 && /^\{x/.test(en);
+      line.weak = line.weight < 16; // "Play {x1}": tried last, or it would take a whole sentence that begins with Play
+      if (head.length > 2) put(begins, head.slice(0, 3)); else if (tail.length > 2) put(ends, tail.slice(-3)); else loose.push(line);
+    }
+    for (const l of [...begins.values(), ...ends.values(), loose]) l.sort((a, b) => b.weight - a.weight); // the closest line first
+    said = new Map();
+  }
+  const word = (x) => { const t = x.trim(); if (!t || !/[A-Za-z]/.test(t)) return x; const w = said1(t); return w === null ? x : x.replace(t, () => w); };
+  // Words in "quotes" are somebody's own: never changed. A short line that begins with any words ("{x1} put back") would match
+  // the end of many an English sentence: with a piece of one in it, it does not count (null).
+  const SENTENCE = /(^|[^A-Za-z"])[a-z]+ [a-z]+ [a-z]+/;
+  function fill(line, m) {
+    const v = {}; line.names.forEach((n, i) => { v[n] = m[i + 1]; });
+    const inside = (hole) => (line.quoted.includes(hole) ? v[hole] : word(v[hole] ?? ''));
+    if (line.loose && line.names.some((n) => n[0] === 'x' && !line.quoted.includes(n) && SENTENCE.test(inside(n)))) return null;
+    return line.pa.replace(HOLE, (all, hole, open, shut, single) => (hole ? inside(hole) : open ? `<${v['<' + open]}>` : shut ? `</${v['<' + shut]}>` : `<${v['<' + single]}/>`)).replace(/ {2,}/g, ' ').trim();
+  }
+  const long = (t, weak = false) => {
+    if (weak ? t.length > 160 : exact.has(t)) return weak ? null : exact.get(t);
+    for (const list of [begins.get(t.slice(0, 3)), ends.get(t.slice(-3)), loose]) for (const line of list || []) { if (line.weak !== weak) continue; const m = line.re.exec(t), pa = m && fill(line, m); if (pa) return pa; }
+    return null;
+  };
+  // By a pattern: {1} is said in Punjabi too when it is one of ours; "Name: value" only when the name is.
+  function rule(t, list) {
+    for (const [re, to] of list) {
       const m = re.exec(t); if (!m) continue;
-      let known = !/^\{1\}/.test(to) || /^[\d,]+$/.test(m[1]); // "Name: value": only when the name is one of ours
-      const part = (x) => { const w = has(x) ? PA[x] : has(cap(x)) ? PA[cap(x)] : null; if (w) known = true; return w || x; };
-      const first = has(m[1]) || has(cap(m[1])) || /^[\d,]+$/.test(m[1]);
-      const out = to.replace(/\{(\d)\}/g, (_, i) => part(m[i]));
-      if (known && (first || !/^\{1\}/.test(to))) return out;
+      const own = (x) => has(x) || has(cap(x)) || exact.has(x) || /^[\d,]+$/.test(x);
+      if (/^\{1\}/.test(to) && !own(m[1])) continue;
+      return to.replace(/\{(\d)\}/g, (_, i) => (has(m[i]) ? PA[m[i]] : has(cap(m[i])) ? PA[cap(m[i])] : said1(m[i]) ?? m[i]));
     }
     return null;
   }
+  const whole = (t) => (has(t) ? PA[t] : long(t) ?? rule(t, RULES));
+  // The sentences of a line; one inside <1>…</1> stays with its line.
+  function sentences(t) {
+    const out = []; let from = 0;
+    for (const m of t.matchAll(/[.!?:)…](<\/\d>)? (?=[^a-z])/g)) {
+      const upTo = t.slice(0, m.index + m[0].length - 1); if ((upTo.match(/<\d>/g) || []).length !== (upTo.match(/<\/\d>/g) || []).length) continue;
+      out.push(t.slice(from, upTo.length)); from = m.index + m[0].length;
+    }
+    out.push(t.slice(from)); return out.filter(Boolean);
+  }
+  // Whole, or sentence by sentence (joined as long as they can be), when every one of them is known.
+  function said1(t) {
+    if (said.has(t)) return said.get(t);
+    const one = /^<(\d)>([^<]*)<\/\1>$/.exec(t); let out = one ? said1(one[2]) : whole(t); if (one && out !== null) out = `<${one[1]}>${out}</${one[1]}>`;
+    if (out === null) {
+      const s = sentences(t), got = []; let i = 0;
+      if (s.length > 1 && s.length < 30) {
+        while (i < s.length) {
+          let j = s.length, w = null; for (; j > i; j--) { if (i === 0 && j === s.length) continue; const part = s.slice(i, j).join(' '); w = /[A-Za-z]/.test(part.replace(/<\/?\d\/?>/g, '')) ? whole(part) ?? rule(part, NAMED.slice(0, 1)) : part; if (w !== null) break; }
+          if (w === null) break; got.push(w); i = j;
+        }
+        if (i === s.length) out = got.join(' ');
+      }
+    }
+    if (out === null) for (const by of [' · ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
+    out ??= long(t, true) ?? rule(t, NAMED);
+    if (said.size > 5000) said = new Map(); said.set(t, out); return out;
+  }
+  // The Punjabi of one line, or null when there is none (the line then stays in English).
+  function say(text) { const t = squash(text); return !t || t.length > 3000 ? null : said1(t); }
 
   // ---------- on the page ----------
   const NAMES = ['placeholder', 'aria-label', 'title', 'data-label'];
-  // Where the owner's own words stand: rows of a table (their buttons are ours), the app preview, code, anything marked with its language.
+  // Where the owner's own words stand: rows of a table (their buttons, and what is marked data-ours, are the dashboard's),
+  // the app preview, code, anything marked with its language.
   const OWN = 'script, style, textarea, code, kbd, .pv-phone, .pv-stage, .pl-meta, .pl-lines, [lang="pa"], [lang="hi"], [contenteditable], [data-own]';
-  const ours = (e) => !!e && !e.closest(OWN) && (!e.closest('tbody') || !!e.closest('button, summary, label')) && e.id !== 'whoami';
+  const ours = (e) => !!e && !e.closest(OWN) && (!e.closest('tbody') || !!e.closest('button, summary, label, [data-ours]')) && e.id !== 'whoami';
+  // A sentence with a bold word or a link in it is one line: "Press <1>Save</1> to keep it." Its parts are the text beside
+  // each other and the small elements between; anything else on the page (a box, a button, a new line) ends it.
+  const SMALL = /^(A|B|STRONG|I|EM|SMALL|SPAN|CODE|KBD|U|S|MARK)$/, LATIN = /[A-Za-z]/;
+  const small = (n) => n.nodeType === 1 && SMALL.test(n.tagName) && /\S/.test(n.textContent) && !n.querySelector('button, input, select, div, p, ul, table');
+  const oneText = (e) => e.childNodes.length === 1 && e.childNodes[0].nodeType === 3 && !e.matches(OWN);
+  function lines(e) {
+    const out = []; let run = [];
+    const end = () => {
+      while (run.length && run[0].nodeType === 3 && !/\S/.test(run[0].data)) run.shift();
+      while (run.length && run[run.length - 1].nodeType === 3 && !/\S/.test(run[run.length - 1].data)) run.pop();
+      if (run.length > 1 && run.some((n) => n.nodeType === 1) && run.filter((n) => n.nodeType === 1).length < 10 && run.some((n) => n.nodeType === 3 && LATIN.test(n.data))) out.push(run); run = [];
+    };
+    for (const n of e.childNodes) { if (n.nodeType === 3 || small(n)) run.push(n); else if (n.nodeType !== 8) end(); }
+    end(); return out;
+  }
+  function lineOf(run) {
+    let k = 0;
+    return squash(run.map((n) => { if (n.nodeType === 3) return n.data.replace(/[<>]/g, ' '); k++; return oneText(n) ? `<${k}>${n.childNodes[0].data.replace(/[<>]/g, ' ').trim()}</${k}>` : `<${k}/>`; }).join(''));
+  }
   function start(doc, isPunjabi) {
-    const was = new Map(); // node or element|name -> [English, Punjabi put there]
+    const was = new Map(); // text node, or element and name -> [English, Punjabi put there]
+    const moved = new Map(); // a node of a line that was put together again -> { nodes: as the page made them, now: as they stand }
     const put = (key, now, set) => {
       const old = was.get(key);
       if (old && now === old[1]) return; // ours already
-      const pa = say(now); if (!pa) { if (old) was.delete(key); return; }
+      const pa = say(now); if (!pa) { if (old) was.delete(key); if (api.missed) api.missed(squash(now), key); return; }
       const line = now.replace(/\S[\s\S]*\S|\S/, () => pa); if (line === now) return;
-      was.set(key, [now, line]); set(line);
+      was.set(key, [now, line]); set(line); if (api.missed && LATIN.test(line)) api.missed(squash(now), key, pa);
     };
     const attrs = new WeakMap();
     const element = (e) => {
       if (e.tagName === 'OPTION' && !e.hasAttribute('value')) e.setAttribute('value', e.value); // its value was its words
       for (const n of NAMES) {
-        const v = e.getAttribute(n); if (!v || !ours(e)) continue;
+        const v = e.getAttribute(n); if (!v || !LATIN.test(v) || !ours(e)) continue;
         let keys = attrs.get(e); if (!keys) attrs.set(e, keys = {});
         put(keys[n] ||= { e, n }, v, (x) => e.setAttribute(n, x));
       }
     };
-    const walk = (root) => {
-      if (root.nodeType === 3) { if (/[A-Za-z]/.test(root.data) && ours(root.parentElement)) { if (root.parentElement.tagName === 'OPTION') element(root.parentElement); put(root, root.data, (x) => { root.data = x; }); } return; }
-      if (root.nodeType !== 1) return;
-      element(root);
-      const w = doc.createTreeWalker(root, 5); // elements and text
-      while (w.nextNode()) { const n = w.currentNode; if (n.nodeType === 1) element(n); else if (/[A-Za-z]/.test(n.data) && ours(n.parentElement)) put(n, n.data, (x) => { n.data = x; }); }
+    const text = (n) => { if (LATIN.test(n.data) && ours(n.parentElement)) { if (n.parentElement.tagName === 'OPTION') element(n.parentElement); put(n, n.data, (x) => { n.data = x; }); } };
+    // Puts a line back as the page made it (words the page changed since stay).
+    const undo = (rec) => {
+      const here = rec.now.filter((n) => n.parentNode === rec.parent), after = here.length ? here[here.length - 1].nextSibling : null;
+      for (const n of rec.own) n.remove();
+      if (here.length) for (const n of rec.nodes) if (here.includes(n)) rec.parent.insertBefore(n, after);
+      for (const n of rec.texts) { const w = was.get(n); if (w) { if (n.data === w[1]) n.data = w[0]; was.delete(n); } }
+      for (const n of rec.now) moved.delete(n); for (const n of rec.nodes) moved.delete(n);
     };
-    const back = () => { for (const [k, [en, pa]] of was) { if (k.nodeType === 3) { if (k.data === pa) k.data = en; } else if (k.e.getAttribute(k.n) === pa) k.e.setAttribute(k.n, en); } was.clear(); };
+    const whole = (rec) => rec.now.every((n, i) => n.parentNode === rec.parent && (!i || rec.now[i - 1].nextSibling === n)) && rec.texts.every((n) => n.data === was.get(n)?.[1]);
+    const line = (run, parent) => {
+      const rec = moved.get(run[0]); if (rec && whole(rec)) return true;
+      const en = lineOf(run), pa = say(en); if (pa === null) return false;
+      const parts = pa.split(/(<\d>.*?<\/\d>|<\d\/>)/).filter((x) => x !== ''), els = run.filter((n) => n.nodeType === 1), free = run.filter((n) => n.nodeType === 3);
+      const used = parts.map((p) => +(/^<(\d)/.exec(p) || [])[1] || 0).filter(Boolean); if (used.length !== els.length || new Set(used).size !== els.length || Math.max(...used) > els.length) return false;
+      const r = { parent, nodes: run, now: [], own: [], texts: [] }, after = run[run.length - 1].nextSibling;
+      const tell = (n, words) => { was.set(n, [n.data, words]); n.data = words; r.texts.push(n); };
+      const lead = /^\s*/.exec(run[0].nodeType === 3 ? run[0].data : '')[0], last = run[run.length - 1], trail = /\s*$/.exec(last.nodeType === 3 ? last.data : '')[0];
+      parts.forEach((p, i) => {
+        const k = +(/^<(\d)/.exec(p) || [])[1];
+        if (k) { const e = els[k - 1]; if (!p.endsWith('/>')) { tell(e.childNodes[0], p.slice(3, -4)); } r.now.push(e); return; }
+        let n = free.shift(); if (!n) { n = doc.createTextNode(''); r.own.push(n); }
+        tell(n, (i ? '' : lead) + p + (i === parts.length - 1 ? trail : '')); r.now.push(n);
+      });
+      for (const n of free) { tell(n, ''); r.now.push(n); }
+      for (const n of r.now) { parent.insertBefore(n, after); moved.set(n, r); }
+      for (const n of run) moved.set(n, r);
+      if (api.missed && LATIN.test(pa.replace(/<[^>]*>/g, ''))) api.missed(en, run[0], pa);
+      return true;
+    };
+    const linesOf = (e) => { if (e.childNodes.length > 1 && LATIN.test(e.textContent) && ours(e)) for (const run of lines(e)) if (!line(run, e) && api.missed) api.missed(lineOf(run), run[0], null, 'line'); };
+    const inLine = (n) => { const r = moved.get(n) || (n.parentNode && moved.get(n.parentNode)); return r && whole(r) ? r : null; };
+    const walk = (root) => {
+      if (root.nodeType === 3) { if (!inLine(root)) text(root); return; }
+      if (root.nodeType !== 1) return;
+      const all = [root], w = doc.createTreeWalker(root, 5); while (w.nextNode()) all.push(w.currentNode); // elements and text
+      for (const n of all) if (n.nodeType === 1) { element(n); linesOf(n); } else if (!inLine(n)) text(n);
+    };
+    const back = () => {
+      for (const r of new Set(moved.values())) undo(r); moved.clear();
+      for (const [k, [en, pa]] of was) { if (k.nodeType === 3) { if (k.data === pa) k.data = en; } else if (k.e.getAttribute(k.n) === pa) k.e.setAttribute(k.n, en); } was.clear();
+    };
+    // Something changed in or beside a line: the line goes back to English as it now stands, and is said again.
+    const changed = (n) => {
+      const p = n.nodeType === 3 ? n.parentElement : n; if (!p) return;
+      const r = moved.get(n) || moved.get(p);
+      if (r) { if (whole(r)) return; undo(r); if (r.parent.isConnected) walk(r.parent); return; }
+      walk(n); if (n.nodeType === 3) { linesOf(p); if (p.parentElement && SMALL.test(p.tagName)) linesOf(p.parentElement); }
+    };
     let on = false;
     const seen = new MutationObserver((list) => {
       if (!on) return;
-      for (const m of list) { if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'characterData') walk(m.target); else element(m.target); }
-      if (was.size > 4000) for (const k of was.keys()) if (!(k.e || k).isConnected) was.delete(k);
+      for (const m of list) {
+        if (m.type === 'attributes') element(m.target); else if (m.type === 'characterData') { if (m.target.isConnected) changed(m.target); }
+        else for (const n of m.addedNodes) { if (!n.isConnected || inLine(n)) continue; walk(n); if (n.nodeType === 3 || small(n)) linesOf(n.parentNode); }
+      }
+      if (was.size > 6000) { for (const k of was.keys()) if (!(k.e || k).isConnected) was.delete(k); for (const k of moved.keys()) if (!k.isConnected) moved.delete(k); }
     });
     const look = () => { const want = isPunjabi(); if (want === on) return; on = want; if (on) walk(doc.body); else back(); };
     seen.observe(doc.body, { childList: true, characterData: true, attributes: true, attributeFilter: NAMES, subtree: true });
     look();
     const english = (e) => { let out = ''; for (const [k, [en]] of was) if (k.nodeType === 3 && e.contains(k)) out += ' ' + en; return out; };
-    return { look, english }; // look(): call it after the language changed
+    return { look, english, more: (words) => { add(words); if (on) { back(); walk(doc.body); } } }; // look(): call it after the language changed; more(): when the long lines have come
   }
-  const api = { PA, RULES, say, start };
+  const api = { PA, RULES, say, add, start, lines, lineOf, NAMES, OWN };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AdminPageWords = api;
 })(typeof window !== 'undefined' ? window : globalThis);
