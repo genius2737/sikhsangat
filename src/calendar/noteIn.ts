@@ -44,6 +44,7 @@ function part(name: string, v: string, lang: 'pa' | 'hi', tr: Tr): string {
   if (name === 'month') return v.split(' ').map((w) => HALF[w]?.[i] ?? (lang === 'pa' ? MONTHS_GURMUKHI : MONTHS_HINDI)[(MONTHS as readonly string[]).indexOf(w)]).join(' ');
   if (name === 'half') return HALF[v][i];
   if (name === 'day') return tr(v);
+  if (name === 'tithi') return tr(v === 'new moon' ? 'Masya' : v === 'full moon' ? 'Puranmashi' : 'Panchami');
   if (name.startsWith('date')) return writtenDate(v.replace(/^[A-Z][a-z]{2}, /, '').replace(' in ', ' '), lang);
   return v;
 }
