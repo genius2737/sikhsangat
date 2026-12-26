@@ -6,7 +6,7 @@ name: Phone build
 on:
   workflow_dispatch:
   push:
-    branches: ['ci/phone-*']
+    branches: ['ci/phone-*', 'duet/apk']
 concurrency:
   group: phone-build-${{ github.ref }}
   cancel-in-progress: true
@@ -18,7 +18,7 @@ env:
   # The address inside the APK that is kept as this run's file (the same one as in eas.json, preview).
   PUBLIC_API: https://sangat-saathi.genius2737.workers.dev
 jobs:
-  # A branch ending in -android or -ios builds only that phone.
+  # A branch ending in -android or -ios builds only that phone; duet/apk builds only Android.
   android:
     if: ${{ !endsWith(github.ref, '-ios') }}
     runs-on: ubuntu-latest
@@ -53,20 +53,34 @@ jobs:
           npx expo prebuild --platform android --no-install
           mkdir -p apk
           cd android
-          # New phones (arm64) and the emulator (x86_64).
-          build() { ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=arm64-v8a,x86_64 "$@"; }
-          EXPO_PUBLIC_API_URL="$PUBLIC_API" build
+          # The kept APK is for phones, new (arm64) and older (armeabi-v7a); the emulator's copy is for the emulator (x86_64).
+          build() { ./gradlew :app:assembleRelease --build-cache --console=plain "$@"; }
+          EXPO_PUBLIC_API_URL="$PUBLIC_API" build -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
           cp app/build/outputs/apk/release/app-release.apk ../apk/sangat-saathi-test.apk
           # The emulator's copy: the same app, its server on the emulator's own machine, and that server's certificate trusted.
           sh ../scripts/phone/certs.sh ../apk/server
           cp ../apk/server/ca.crt app/src/main/res/raw/test_server.crt
           sed -i 's|</network-security-config>|<domain-config><domain includeSubdomains="false">localhost</domain><trust-anchors><certificates src="@raw/test_server" /></trust-anchors></domain-config></network-security-config>|' app/src/main/res/xml/network_security_config.xml
           rm -rf app/build/generated/assets app/build/intermediates/assets
-          EXPO_PUBLIC_API_URL=https://localhost:8790 build
+          EXPO_PUBLIC_API_URL=https://localhost:8790 build -PreactNativeArchitectures=x86_64
           cp app/build/outputs/apk/release/app-release.apk ../apk/emulator.apk
           has() { unzip -p "../apk/$1" assets/index.android.bundle | grep -ac "$2" || true; }
           [ "$(has emulator.apk localhost:8790)" != 0 ] && [ "$(has emulator.apk sangat-saathi.genius2737.workers.dev)" = 0 ] || { echo "::error::the emulator's app has the wrong server address"; exit 1; }
           [ "$(has sangat-saathi-test.apk sangat-saathi.genius2737.workers.dev)" != 0 ] || { echo "::error::the kept APK has the wrong server address"; exit 1; }
+      # What is really inside the kept APK, read from the file itself and shown on the run's page.
+      - name: Look inside the APK
+        run: |
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; f=apk/sangat-saathi-test.apk
+          { echo "size $(stat -c %s $f), sha256 $(sha256sum $f | cut -d' ' -f1)"
+            "$bt/aapt2" dump badging $f | grep -E "^package|dkVersion|^application-label:|native-code|^launchable" | cut -c1-200
+            "$bt/apksigner" verify --verbose --print-certs $f | grep -E "^Verifie|SHA-256 digest" ; } > inside.txt
+          "$bt/aapt2" dump permissions $f | grep uses-permission | sed "s/.*name='//;s/'.*//;s/android.permission.//" | sort | paste -sd' ' > permissions.txt
+          unzip -l $f | awk '{print $4}' | grep -E '^lib/[^/]+/(libreactnative|libhermes[a-z]*|libappmodules)\.so$|^assets/index.android.bundle$' | paste -sd' ' > files.txt
+          say() { awk 'BEGIN{ORS="%0A"}{gsub(/%/,"%25");print}' "$2" | sed "s/^/::notice title=$1::/"; echo; }
+          say "Inside the APK" inside.txt; say "Permissions" permissions.txt; say "Code in it" files.txt
+          grep -q "^package: name='com.sangatsaathi.app'" inside.txt
+          grep -q '^Verified using v2 scheme (APK Signature Scheme v2): true' inside.txt
+          grep -q 'assets/index.android.bundle' files.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with: { name: sangat-saathi-test-apk, path: apk/sangat-saathi-test.apk, retention-days: 7 }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -101,12 +115,19 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
           script: sh scripts/phone/emulator.sh
+      # Every check's own line on the run's page too, the good ones as well as the failed.
+      - name: What was checked
+        if: always()
+        run: |
+          [ -f phone-out/checks.txt ] || { echo "::error title=Android ${{ matrix.api }}::the checks did not start"; exit 0; }
+          grep -E '^(ok  |FAIL|== |All checks|[0-9]+ checks)' phone-out/checks.txt | cut -c1-130 | split -l 28 - part-
+          for f in part-*; do awk 'BEGIN{ORS="%0A"}{gsub(/%/,"%25");print}' "$f" | sed "s/^/::notice title=Checks on Android API ${{ matrix.api }}::/"; echo; done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with: { name: "emulator-${{ matrix.api }}", path: phone-out, retention-days: 7, if-no-files-found: ignore }
 
   ios:
-    if: ${{ !endsWith(github.ref, '-android') }}
+    if: ${{ startsWith(github.ref, 'refs/heads/ci/phone-') && !endsWith(github.ref, '-android') }}
     # An Intel Mac: the newer ones are often all taken, and GitHub drops a job that waits 15 minutes.
     runs-on: macos-26-intel
     timeout-minutes: 120
