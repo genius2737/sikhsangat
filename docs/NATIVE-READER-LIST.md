@@ -5046,7 +5046,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 |---|---|---|
 | app/bani/[id].tsx:27 | text | Promise |
 | app/granths/banis.tsx:67 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
-| app/hukamnama.tsx:44 | title | Hukamnama |
+| app/hukamnama.tsx:45 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:50 | label | ${S.moveDown}: ${l.name} |
