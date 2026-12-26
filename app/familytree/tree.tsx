@@ -147,7 +147,7 @@ function TreeView() {
               <Pressable key={pid} onPress={() => openPerson(pid)} accessibilityRole="button"
                 style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: look.line, opacity: pressed ? 0.8 : 1 })}>
                 <T bold>{displayName(p) || S.unknownName}{p.gurmukhi && p.name ? `  ${p.gurmukhi}` : ''}</T>
-                <T muted size={13}>{[r.pa && `${r.pa} ${r.roman}`, r.english, lifeYears(p, S), p.place].filter(Boolean).join(' · ')}</T>
+                <T muted size={13}>{[[r.pa, r.roman].filter(Boolean).join(' '), r.english, lifeYears(p, S), p.place].filter(Boolean).join(' · ')}</T>
               </Pressable>
             );
           })}

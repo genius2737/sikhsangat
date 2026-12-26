@@ -30,7 +30,7 @@ export default function Artists() {
   if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
-      <Stack.Screen options={{ title: String(heading) || ct('Artists') }} />
+      <Stack.Screen options={{ title: ct(String(heading) || 'Artists') }} />
       <FlatList
         key={list.numColumns} {...list}
         keyboardShouldPersistTaps="handled"

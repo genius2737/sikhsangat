@@ -20,6 +20,7 @@ import { useReaderExtras, useStrings } from '@/sources/components';
 import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
+import { baniIn } from '@/nitnem/baniIn';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
 import { useGutka } from '@/readaudio/useGutka';
@@ -55,7 +56,7 @@ export default function Read() {
     );
   }
   const key = readerKey(target);
-  const srcName = (s: SourceId) => (lang === 'pa' ? SOURCES[s].pa : s === 'D' ? L.dasam : SOURCES[s].en);
+  const srcName = (s: SourceId) => (s === 'D' && lang !== 'pa' ? L.dasam : SOURCES[s][lang]);
 
   const load = async (): Promise<SourceVerse[]> => {
     let out: SourceVerse[] = [];
@@ -88,7 +89,7 @@ export default function Read() {
       const len = b.choices.includes(target.len) ? target.len : b.choices[0] ?? 's';
       out = baniText(b.items, len);
       // The header carries our clean name, the line under the Gurmukhi heading only the source: the name once each.
-      const clean = baniTitle(target.n, b.translit);
+      const clean = baniIn(lang, target.n, baniTitle(target.n, b.translit));
       next = { ...EMPTY, title: ownBani('pa', target.n) || b.name || ct('Bani {n}', { n: target.n }), head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
       setLast('banis', b.name || String(target.n));
     } else {
@@ -139,7 +140,7 @@ export default function Read() {
           <View style={{ marginBottom: 24 }}>
             <GText size={26} bold>{info.title}</GText>
             <Text style={[typo('small', info.fromCache ? L.offlineCopy : ''), { color: t.sub, marginTop: 2 }]}>
-              {[info.source ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
+              {[info.source ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${srcName(info.source)}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
             </Text>
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>

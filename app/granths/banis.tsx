@@ -12,6 +12,7 @@ import { Loading, openTarget, useLoad, useStrings } from '@/sources/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { baniText } from '@/search/hooks';
 import { baniTitle } from '@/paath/logic';
+import { baniIn } from '@/nitnem/baniIn';
 import { useRegroup } from '@/structure/tree';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
@@ -22,7 +23,7 @@ export default function Banis() {
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const { on } = useContent();
-  const { L } = useStrings();
+  const { L, lang } = useStrings();
   const ct = useChrome();
   const regroup = useRegroup();
   const { folder, q } = useLocalSearchParams<{ folder?: string; q?: string }>();
@@ -31,11 +32,13 @@ export default function Banis() {
   // feat_search_scopes: every bani of the folder shown, or of all folders, once each.
   const rows = useMemo(() => [...new Map((open ? open.banis : data?.folders.flatMap((f) => f.banis) ?? []).map((b) => [b.id, b])).values()], [data, open]);
   const find = useScoped('banis', rows, baniText);
+  // Under the Gurmukhi: the bani's name in the app language, unless that is the Gurmukhi again.
+  const nameOf = (b: (typeof rows)[number]) => { const n = lang === 'en' ? baniTitle(b.id, b.translit) : baniIn(lang, b.id, baniTitle(b.id, b.translit)); return n === b.gurmukhi ? '' : n; };
   const bani = (b: (typeof rows)[number]) => (
     <ListItem
       key={b.id}
       label={b.gurmukhi || ct('Bani {n}', { n: b.id })}
-      detail={[baniTitle(b.id, b.translit), (DEBUG && !hideDev) && b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
+      detail={[nameOf(b), (DEBUG && !hideDev) && b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
       onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
     />
   );

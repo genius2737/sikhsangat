@@ -201,7 +201,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
         <Icon name="phone-landscape-outline" size={40} color={t.icon} />
         <Text accessibilityRole="header" style={[typo('title', ct('Turn your phone sideways'), 24 * s), { color: t.ink, textAlign: 'center' }]}>{ct('Turn your phone sideways')}</Text>
         <Text style={[typo('body', ct('The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.'), 16 * s, 23 * s), { color: t.sub, textAlign: 'center', maxWidth: 420 }]}>{ct('The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.')}</Text>
-        <View style={{ gap: 10, alignSelf: 'stretch', maxWidth: 420, width: '100%' }}>
+        <View style={{ gap: 10, maxWidth: 420, width: '100%' }}>
           {side.turn ? <Button title={ct('Full screen, sideways')} icon="expand-outline" onPress={side.turn} /> : null}
           <Button title={ct('Play upright anyway')} tone="ghost" onPress={side.dismiss} />
           <Button title={ct('Back')} tone="ghost" icon="arrow-back" onPress={back} />

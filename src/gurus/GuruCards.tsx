@@ -62,7 +62,7 @@ export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Gur
   const ct = useChrome();
   if (!gurus.length) return null;
   return (
-    <ListGroup>
+    <ListGroup top>
       {gurus.map((g) => {
         const n = number(g);
         const line = listLine(g, ct);

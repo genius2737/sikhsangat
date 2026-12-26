@@ -10,7 +10,7 @@ import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, shownFolde
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { ByReciter, LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useHeadings } from '@/library/hooks';
-import { plural } from '@/library/logic';
+import { trCount } from '@/listen/say';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
@@ -92,7 +92,7 @@ export default function PaathAudio() {
       ))}
       {on('library') && paths ? (
         <View style={{ marginTop: 16 }}>
-          <ListGroup><ListItem icon="library" label={paths.name} detail={plural(paths.count, 'track')} onPress={() => router.push({ pathname: '/library/artists', params: { heading: paths.name } })} /></ListGroup>
+          <ListGroup><ListItem icon="library" label={ct(paths.name)} detail={trCount(ct, paths.count, 'track')} onPress={() => router.push({ pathname: '/library/artists', params: { heading: paths.name } })} /></ListGroup>
         </View>
       ) : null}
       {/* The remaining paath pages from SikhNet Play and SikhLive.com, as official links (feat_sources; src/officiallinks). */}

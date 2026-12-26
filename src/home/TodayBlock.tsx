@@ -80,7 +80,7 @@ export default function TodayBlock() {
           accessibilityLabel={line ? `${hukamTitle}: ${line}` : hukamTitle}>
           <Text style={[typo('small', hukamTitle), { color: t.sub }]}>{hukamTitle}{day?.ang ? ', ' + ct('Ang {n}', { n: day.ang }) : ''}</Text>
           {line ? <GText size={20}>{line}</GText>
-            : <Text style={[typo('body', waitLine), { color: t.sub }]}>{waitLine}</Text>}
+            : <Text style={[typo('heading', waitLine), { color: t.ink }]}>{waitLine}</Text>}
         </HomeRow>
       ) : null}
       </HomeRows>

@@ -46,10 +46,10 @@ export default function Personalities() {
       <ReviewGate flag={FLAG.personalities} name={ct('Sikh personalities and martyrs')}>
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search names')} accessibilityLabel={ct('Search personalities and martyrs')} style={{ marginBottom: 12 }} />
         {needsDropdown(kinds.length) ? (
-          <Dropdown style={{ marginBottom: 12 }} label={ct('Kind')} value={kind} choices={kinds.map((k) => ({ value: k, label: k === 'All' ? ct('All') : k }))} onChange={setKind} />
+          <Dropdown style={{ marginBottom: 12 }} label={ct('Kind')} value={kind} choices={kinds.map((k) => ({ value: k, label: ct(k) }))} onChange={setKind} />
         ) : (
           <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
-            {kinds.map((k) => <Pill key={k} label={k === 'All' ? ct('All') : k} active={kind === k} onPress={() => setKind(k)} />)}
+            {kinds.map((k) => <Pill key={k} label={ct(k)} active={kind === k} onPress={() => setKind(k)} />)}
           </ScrollRow>
         )}
         <WordLangChooser style={{ marginBottom: 12 }} />
@@ -60,7 +60,7 @@ export default function Personalities() {
               <EntryRow label={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? ct('Hide the page') : ct('Read the page')}`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
                 <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
                 {p.gurmukhi ? <GText size={16}>{p.gurmukhi}</GText> : null}
-                <Text style={[typo('small', [p.kind, p.years].filter(Boolean).join(' · ')), { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
+                <Text style={[typo('small', [ct(p.kind), p.years].filter(Boolean).join(' · ')), { color: t.sub }]}>{[ct(p.kind), p.years].filter(Boolean).join(' · ')}</Text>
                 <View style={{ marginTop: 4 }}><InLangs quiet gap={4} texts={{ en: p.summary, pa: p.summaryPa, hi: p.summaryHi }}>{(x) => <Text style={[typo('body', x), { color: t.ink }]}>{x}</Text>}</InLangs></View>
               </EntryRow>
               {isOpen ? (

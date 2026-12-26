@@ -41,7 +41,7 @@ export function MeaningSettings() {
         ))}
       </Row>
       <P muted>{q === 'same' ? w('sameNote') : w('langNote')}</P>
-      <P>{w('nitnem')}</P>
+      <P style={{ marginTop: 12 }}>{w('nitnem')}</P>
       <Row style={{ marginBottom: 8 }}>
         <Pill label={w('shared')} active={!own} icon={!own ? 'checkmark' : undefined} onPress={() => setSetting('nitnemMeanings', null)} />
         {/* Starts from the meanings shown now, so choosing it changes nothing until a meaning is switched. */}

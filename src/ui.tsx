@@ -399,16 +399,19 @@ ListBlock.padsItself = true;
 // Grouped list: one raised paper card, its rows kept apart by thin dividers (not a box each).
 // In the wide `gridColumn` of a computer window the rows stand two or three across (src/layout.ts listColumns), read
 // left to right, with the same dividers between them; in a reading column and on a phone it is the one column it was.
-export function ListGroup({ children }: { children: React.ReactNode }) {
+// The card cuts off what is drawn outside it, so the keyboard ring of a row is drawn inside the row (src/a11y.ts).
+const ROWS = { dataSet: { rows: '1' } } as object;
+// `top`: rows of several lines (a headline, a Guru's card) start at the top of their cell, so a line of them reads straight across.
+export function ListGroup({ children, top }: { children: React.ReactNode; top?: boolean }) {
   const t = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
   const { cols, onLayout } = useListColumns(items.length);
   const line = { borderColor: t.line };
   return (
-    <View onLayout={onLayout} style={[styles.group, raised(t), cols > 1 && styles.across]}>
+    <View {...ROWS} onLayout={onLayout} style={[styles.group, raised(t), cols > 1 && styles.across]}>
       {items.map((c, i) => (
         // A ListItem pads itself; any other row (a switch row, say) gets the same inset from the card edge.
-        <View key={i} style={[line, i >= cols && { borderTopWidth: StyleSheet.hairlineWidth }, cols > 1 && { width: `${100 / cols}%`, justifyContent: 'center' }, i % cols > 0 && { borderLeftWidth: StyleSheet.hairlineWidth }, padsItself(c) ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
+        <View key={i} style={[line, i >= cols && { borderTopWidth: StyleSheet.hairlineWidth }, cols > 1 && { width: `${100 / cols}%`, justifyContent: top ? 'flex-start' : 'center' }, i % cols > 0 && { borderLeftWidth: StyleSheet.hairlineWidth }, padsItself(c) ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
       ))}
       {items.length % cols ? <View style={[line, { flexGrow: 1, borderTopWidth: StyleSheet.hairlineWidth, borderLeftWidth: StyleSheet.hairlineWidth }]} /> : null}
     </View>

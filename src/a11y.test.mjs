@@ -30,6 +30,8 @@ test('focus ring is added once and removed', () => {
   setFocusRing(true, doc); setFocusRing(true, doc);
   assert.equal(nodes.size, 1);
   assert.ok(nodes.get(FOCUS_STYLE_ID).textContent.includes(':focus-visible'));
+  assert.match(nodes.get(FOCUS_STYLE_ID).textContent, /input:focus-visible,textarea:focus-visible\{[^}]*outline-offset:-2px/, 'a text box has its ring inside its own edge');
+  assert.match(nodes.get(FOCUS_STYLE_ID).textContent, /\[data-rows\] :focus-visible\{outline-offset:-3px/, 'a row in a card too, or the card cuts it');
   setFocusRing(false, doc);
   assert.equal(nodes.size, 0);
   setFocusRing(true, null); // no document (phone): does nothing

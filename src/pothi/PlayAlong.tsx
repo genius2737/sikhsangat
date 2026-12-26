@@ -14,7 +14,7 @@ import SeekBar from '@/listen/SeekBar';
 import { useWords } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
 import { useChrome } from '@/chrome/useChrome';
-import { artistName, artistSpoken, toListenItem, type LibraryTrack } from '@/library/logic';
+import { artistName, artistSpoken, creditIn, toListenItem, type LibraryTrack } from '@/library/logic';
 import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
 import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
 import { fetchTracks } from './api';
@@ -83,7 +83,6 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
   const { S, lang } = usePothiWords();
   const singer = (name: string) => (name ? artistName(name) : ct(artistName('')));
   // "Source: SikhLive.com": the site's name stays as it is, the word before it is in the app language.
-  const creditIn = (c: string) => (c.startsWith('Source: ') ? ct('Source: {credit}', { credit: c.slice(8) }) : c);
   const { track, tracks, mine } = pa;
   useInlinePlayer(mine && track ? `library:${track.id}` : null);
   // This bar stands in for the mini player here, so it carries the Volume button too (request A).
@@ -146,7 +145,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[typo('small', S.listen), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
-        {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)} · {creditIn(track.credit)}{pa.synced ? ` · ${S.follows}` : ''}
+        {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)} · {creditIn(track.credit, ct)}{pa.synced ? ` · ${S.follows}` : ''}
       </Text>
     </View>
   );

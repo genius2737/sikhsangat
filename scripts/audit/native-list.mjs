@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARM_SCREEN_GROUPS } from '../../src/harmonium/screenStrings.ts';
 import { HARM_LESSON_GROUPS } from '../../src/harmonium/lessonStrings.ts';
+import { DASAM_STARTS } from '../../src/sources/logic.ts';
 import { SHELL_GROUPS } from '../../src/chrome/shellStrings.ts';
 import { PAGE_GROUPS } from '../../src/chrome/pageStrings.ts';
 import { LESSON_GROUPS, LESSON_LETTERS, LESSON_MEANINGS, LESSON_SIGNS } from '../../src/learn/lessonText.ts';
@@ -70,7 +71,8 @@ const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'
 const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...HARM_LESSON_GROUPS, ...SHELL_GROUPS, ...PAGE_GROUPS, ...LESSON_GROUPS,
   { where: 'src/learn/lessonText.ts: the names of the letters', text: LESSON_LETTERS },
   { where: 'src/learn/lessonText.ts: the names of the vowel signs and signs', text: LESSON_SIGNS },
-  { where: 'src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself)', text: LESSON_MEANINGS }];
+  { where: 'src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself)', text: LESSON_MEANINGS },
+  { where: 'src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB\'s page heading)', text: Object.fromEntries(DASAM_STARTS.map((s) => [s.en, { pa: s.pa, hi: s.hi }])) }];
 
 // Tables with one object of words for each language ({ key: words }): a line made by a function is shown with sample values.
 const said = (v) => (typeof v === 'function' ? v(...Array.from({ length: v.length }, (_, i) => 3 + i)) : v);

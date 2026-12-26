@@ -99,7 +99,7 @@ function Person() {
               <Avatar p={tree.people[x]} size={look.fs(36)} />
               <View style={{ flex: 1 }}>
                 <T>{nameOf(x)}{half?.has(x) ? ` (${S.half})` : ''}</T>
-                <T muted size={13}>{[r.pa && `${r.pa} · ${r.roman}`, r.english, lifeYears(tree.people[x], S)].filter(Boolean).join(' · ')}</T>
+                <T muted size={13}>{[r.pa, r.roman, r.english, lifeYears(tree.people[x], S)].filter(Boolean).join(' · ')}</T>
               </View>
               <Icon name="chevron-forward" size={18} color={look.sub} />
             </Pressable>

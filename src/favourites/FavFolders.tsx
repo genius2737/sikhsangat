@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSheet } from '@/page/sheet';
 import { ScrollRow } from '@/ScrollRow';
 import { Cols, Button, MIN_TOUCH, Pill, fonts, radius, space, typo, useTheme, type IconName } from '@/ui';
 import { useLines } from '@/display/lines';
@@ -189,12 +190,13 @@ function IconBtn({ icon, label, onPress }: { icon: IconName; label: string; onPr
 }
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const sheet = useSheet();
   const t = useTheme();
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardArea>
-        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
-          <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.md }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
+          <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.md }}>
             <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>
             {children}
           </View>

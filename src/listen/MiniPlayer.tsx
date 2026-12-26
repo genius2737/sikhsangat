@@ -14,6 +14,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
+import { GRID_WIDE } from '@/layout';
 import { openLink } from '@/links/open';
 import SeekTen from './SeekTen';
 import { isDeadHere } from '@/links/useWebDead';
@@ -54,7 +55,7 @@ export default function MiniPlayer() {
         </View>
       ) : null}
       {/* At least this tall: a Gurmukhi title or large app text makes it grow instead of being cut. */}
-      <View style={[bar, { minHeight: MINI_PLAYER_HEIGHT, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }]}>
+      <View style={[bar, { width: '100%', maxWidth: GRID_WIDE, alignSelf: 'center', minHeight: MINI_PLAYER_HEIGHT, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }]}>
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"

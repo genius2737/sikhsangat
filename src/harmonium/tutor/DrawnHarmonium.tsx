@@ -86,14 +86,19 @@ export function DrawnHarmonium({ height, minWhite, fit, orientation, labels, shi
             accessibilityLabel={sr ? undefined : ct('Harmonium keyboard, three octaves. Touch keys to play; several at once is fine. The next key glows.')}
           >
             <View pointerEvents={sr ? 'box-none' : 'none'} style={{ width: layout.width, height: F.keysH, transform: [{ translateX: -x }] }}>
-              <Keys layout={layout} down={touch.down} lit={lit} highContrast={!!highContrast} />
+              {/* The light of a white key lies under the black keys beside it, as on the instrument. */}
+              {[false, true].map((black) => (
+                <React.Fragment key={String(black)}>
+                  <Keys layout={layout} black={black} down={touch.down} lit={lit} highContrast={!!highContrast} />
+                  {lit.map((k) => layout.keys[k]?.black === black ? <Glow key={k} r={layout.keys[k]} /> : null)}
+                </React.Fragment>
+              ))}
               {layout.keys.map((r) => (
                 <KeyFace
                   key={r.key} r={r} labels={labels} shift={shift} lit={lit.includes(r.key)} both={!!both && labels !== 'none'}
                   finger={fingers?.[r.key] ?? null} textScale={textScale} sr={sr} onTap={touch.tap} onReach={reach}
                 />
               ))}
-              {lit.map((k) => layout.keys[k] ? <Glow key={k} r={layout.keys[k]} /> : null)}
             </View>
           </View>
           {F.fitsAll ? null : (
@@ -225,7 +230,7 @@ const Body = memo(function Body({ F, open }: { F: Frame; open: number }) {
 });
 
 // The keys: ivory with a front lip and fine edges, ebony with a lighter top. A pressed key sinks a little.
-const Keys = memo(function Keys({ layout, down, lit, highContrast }: { layout: KeyboardLayout; down: number[]; lit: number[]; highContrast: boolean }) {
+const Keys = memo(function Keys({ layout, black, down, lit, highContrast }: { layout: KeyboardLayout; black: boolean; down: number[]; lit: number[]; highContrast: boolean }) {
   const H = layout.height;
   const edge = highContrast ? C.inkOnIvory : C.ivoryEdge;
   const one = (k: KeyRect) => {
@@ -252,8 +257,7 @@ const Keys = memo(function Keys({ layout, down, lit, highContrast }: { layout: K
   };
   return (
     <Svg width={layout.width} height={H} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {layout.keys.filter((k) => !k.black).map(one)}
-      {layout.keys.filter((k) => k.black).map(one)}
+      {layout.keys.filter((k) => k.black === black).map(one)}
     </Svg>
   );
 });
@@ -321,7 +325,7 @@ function Glow({ r }: { r: KeyRect }) {
     return () => loop.stop();
   }, [still, pulse]);
   return (
-    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, opacity: pulse, zIndex: 3 }}>
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, opacity: pulse }}>
       {glowRings({ x: r.x, y: r.y, w: r.w, h: r.h }).map((g, i) => (
         <View key={i} style={{ position: 'absolute', left: g.x, top: g.y - g.width, width: g.w, height: g.h + g.width, borderWidth: g.width, borderColor: C.glow, borderRadius: radius.mark, opacity: g.opacity }} />
       ))}

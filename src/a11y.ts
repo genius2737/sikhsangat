@@ -17,7 +17,12 @@ export function gurmukhiLang(on: boolean) {
 }
 
 // A clear ring around whatever has keyboard focus (web only; mouse and touch clicks keep the look they had).
-export const FOCUS_CSS = ':focus-visible{outline:3px solid #172A3D;outline-offset:2px;box-shadow:0 0 0 5px #E3C06E;}';
+export const FOCUS_CSS = ':focus-visible{outline:3px solid #172A3D;outline-offset:2px;box-shadow:0 0 0 5px #E3C06E;}'
+  // A text box usually stands inside a rounded field with the search and globe icons: its ring is drawn inside its own edge,
+  // with the field's corners, or it cuts across the icons and the field as a square box.
+  + 'input:focus-visible,textarea:focus-visible{outline-width:2px;outline-offset:-2px;border-radius:12px;box-shadow:inset 0 0 0 4px #E3C06E;}'
+  // A row inside a card (src/ui.tsx ListGroup): the card would cut the ring off, so it is drawn inside the row.
+  + '[data-rows] :focus-visible{outline-offset:-3px;box-shadow:none;}';
 export const FOCUS_STYLE_ID = 'ss-a11y-focus';
 
 export function setFocusRing(on: boolean, doc: any = typeof document !== 'undefined' ? document : null) {

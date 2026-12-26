@@ -40,7 +40,7 @@ export default function Library() {
   if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 
   const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.map((h: LibraryHeading) => ({
-    name: h.name, detail: trCount(ct, h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
+    name: ct(h.name), detail: trCount(ct, h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
     go: () => router.push({ pathname: '/library/artists', params: { heading: h.name } }),
   }));
   // Every artist across all headings, with track counts (Unknown artist last).

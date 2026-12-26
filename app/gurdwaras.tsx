@@ -170,16 +170,12 @@ function Gurdwaras() {
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <H>{ct('Gurdwaras near you')}</H>
       <P muted style={{ marginBottom: 16 }}>{ct('Find a Gurdwara nearby, see it on the map or share it with family.')}</P>
-      {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js). */}
-      {on(FLAG.historic) ? (
+      {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js), and
+          the followed and visited ones (feat_gurdwara_follow): two rows of one card, side by side on a computer. */}
+      {on(FLAG.historic) || on('gurdwara_follow') ? (
         <ListGroup>
-          <ListItem icon="business-outline" label={ct('Historical Gurdwaras')} detail={ct('India and Pakistan: their history, search and map')} href={'/historic-gurdwaras' as never} />
-        </ListGroup>
-      ) : null}
-
-      {on('gurdwara_follow') ? (
-        <ListGroup>
-          <ListItem icon="bookmark" label={ct('My Gurdwaras')} detail={ct('Followed and visited, kept on this phone')} href={'/my-gurdwaras' as never} />
+          {on(FLAG.historic) ? <ListItem icon="business-outline" label={ct('Historical Gurdwaras')} detail={ct('India and Pakistan: their history, search and map')} href={'/historic-gurdwaras' as never} /> : null}
+          {on('gurdwara_follow') ? <ListItem icon="bookmark" label={ct('My Gurdwaras')} detail={ct('Followed and visited, kept on this phone')} href={'/my-gurdwaras' as never} /> : null}
         </ListGroup>
       ) : null}
 

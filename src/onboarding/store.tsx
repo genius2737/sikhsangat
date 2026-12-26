@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { Modal, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname, useRouter } from 'expo-router';
+import { useSheet } from '@/page/sheet';
 import { API_URL, useContent } from '@/content';
 import { useAccount } from '@/accounts/sync';
 import { Button, column, P, radius, shadow, type, typo, useTheme } from '@/ui';
@@ -138,12 +139,13 @@ function Gate({ welcome, asked }: { welcome: { pending: boolean; shown: boolean 
 
 // One short screen before the phone's own prompt, with Not now. A sheet over whatever screen asked.
 function Explainer({ asking, onAnswer }: { asking: Permission | null; onAnswer: (ok: boolean) => void }) {
+  const sheet = useSheet();
   const { t } = useOnboarding();
   const th = useTheme();
   return (
     <Modal visible={!!asking} transparent animationType="fade" onRequestClose={() => onAnswer(false)} accessibilityViewIsModal>
-      <View style={{ flex: 1, backgroundColor: 'rgba(15,21,32,0.55)', justifyContent: 'flex-end' }}>
-        <View style={[{ backgroundColor: th.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 24, gap: 12, ...column }, shadow]}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(15,21,32,0.55)', ...sheet.place }}>
+        <View style={[{ backgroundColor: th.card, ...sheet.corners, padding: 24, gap: 12, ...column }, shadow]}>
           <ArchCrown style={{ alignSelf: 'center', width: 120 }} />
           <Text accessibilityRole="header" style={[typo('title', asking ? t(`perm_${asking}_title`) : ''), { color: th.ink }]}>{asking ? t(`perm_${asking}_title`) : ''}</Text>
           <P>{asking ? t(`perm_${asking}_body`) : ''}</P>

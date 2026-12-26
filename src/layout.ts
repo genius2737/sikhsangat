@@ -80,6 +80,9 @@ export function columns(opts: { chosen: number; content: number; side: boolean; 
 // window. `k`: the app text size, larger words need more room.
 export const listColumns = (available: number, k = 1) => (available >= 1240 * k ? 3 : available >= 860 * k ? 2 : 1);
 
+// A dialog stands along the bottom edge of a phone and in the middle of anything wider (src/page/sheet.ts).
+export const sheetCentred = (width: number) => width >= 700;
+
 // How far the bar's buttons and the header's title and search button move in from the frame's edges so they line up
 // with a screen's column (the bar is as wide as the frame; the screen's column is narrower).
 export const barInset = (frame: number, column: number) => Math.max(0, Math.round((frame - column) / 2));
