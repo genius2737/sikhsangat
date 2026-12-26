@@ -177,7 +177,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   const ask = (p: Position | null) => { earlierRef.current = p; setEarlier(p); };
   const saved = isFav(saveKey ?? id);
   const speed = rs.state.speed;
-  const place = useMemo<Place>(() => placeOf(baniId ?? null, placeProp), [baniId, placeProp?.baniId, placeProp?.granth, placeProp?.ang, placeProp?.quiet]);
+  const place = useMemo<Place>(() => placeOf(baniId ?? null, placeProp), [baniId, placeProp?.baniId, placeProp?.granth, placeProp?.ang, placeProp?.quiet, placeProp?.part]);
   const audio = useReaderAudio(place, verses);
   const model = useMemo(() => (paneOn && verses ? buildSections(verses, baniId) : { kind: 'lines' as const, list: [] }), [paneOn, verses, baniId]);
   const hasPane = paneOn && paneWorthIt(model); // a short text (one shabad, one Ang) has nothing to go to

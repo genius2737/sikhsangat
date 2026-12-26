@@ -53,7 +53,7 @@ export default function RegisterProfessional() {
   if (ready === 'loading') return <Screen>{title}<StateNote kind="loading" body="" /></Screen>;
   if (ready === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={w(editId ? 'mineFailed' : 'failed', lang)} action={w('retry', lang)} onAction={load} /></Screen>;
   if (ready === 'gone') return <Screen>{title}<StateNote art={EmptyOffline} body={w('gone', lang)} action={w('title', lang)} onAction={() => router.replace('/professionals' as never)} /></Screen>;
-  if (state === 'sent') return <Screen>{title}<StateNote body={`${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w('keyLost', lang) : ''}`} action={w(keyLost ? 'title' : 'mine', lang)} onAction={() => router.replace((keyLost ? '/professionals' : '/professionals/mine') as never)} /></Screen>;
+  if (state === 'sent') return <Screen>{title}<StateNote body={`${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''}`} action={w(keyLost ? 'title' : 'mine', lang)} onAction={() => router.replace((keyLost ? '/professionals' : '/professionals/mine') as never)} /></Screen>;
   const set = (k: keyof Draft) => (v: string) => setD((x) => ({ ...x, [k]: v }));
   const input = { minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 14, color: t.ink } as const;
   const label = (k: string) => <Text style={[typo('overline', w(k, lang)), { color: t.icon, marginTop: 14, marginBottom: 6 }]}>{w(k, lang)}</Text>;

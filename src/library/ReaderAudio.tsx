@@ -19,7 +19,7 @@ import { barText, waitingLong } from '@/reader/layout';
 import { useBaniTracks, useWordsState } from './hooks';
 import { useOffline } from './offline';
 import { artistLine, artistName, artistSpoken, readerBaniTracks, toListenItem } from './logic';
-import { angSpan, gutkaQueue, onPage, pageTimes, sehajFor, sehajTrack, timingsOf, trackKey, type Place, type ReaderTrack } from '@/readaudio/logic';
+import { angSpan, followsByLength, gutkaQueue, onPage, pageTimes, sehajFor, sehajTrack, timingsOf, trackKey, type Place, type ReaderTrack } from '@/readaudio/logic';
 import { rat } from '@/readaudio/text';
 import type { Gutka } from '@/readaudio/useGutka';
 import { useSehajTracks } from '@/sehajpaath/lazyTracks';
@@ -58,6 +58,7 @@ export type ReaderAudio = {
   // A Sehaj Paath recording reads more than this page. Where the page begins in it (null: not known, and `unplaced` once
   // that is certain), whether it is playing somewhere else in it now, and the whole reading in order, so it plays on.
   pageAt: number | null; unplaced: boolean; away: boolean; startHere: () => void; reading: ListenItem[];
+  part: boolean; // the page shows only a part of the bani these recordings read
   rough: boolean; // a recording without word timings is playing: the text keeps up with it by its length (roughFollow.ts)
 };
 
@@ -80,7 +81,7 @@ export function useReaderAudio(place: Place, verses: Verse[] | null): ReaderAudi
   const sehaj = useMemo(() => sehajFor(there, span).flatMap((x) => sehajTrack(API_URL, x) ?? []), [there, span]);
   const reading = useMemo(() => (sehaj.length ? there.flatMap((x) => sehajItem(API_URL, x) ?? []) : []), [sehaj, there]);
   const tracks = useMemo<ReaderTrack[]>(() => [...library, ...sehaj], [library, sehaj]);
-  const known = !!verses && (!baniId || load === 'ready') && (!span || (asked !== 'asking' && !!whole.length));
+  const known = !!verses && (!baniId || load === 'ready') && (!span || (asked === 'ready' && !!whole.length));
   const { item, phase, currentTime, duration, seekTo } = useListen();
   const [picked, setPicked] = useState<string | null>(null);
   // A pick wins; else the track already loaded from the Library; else the first.
@@ -125,12 +126,12 @@ export function useReaderAudio(place: Place, verses: Verse[] | null): ReaderAudi
   // A recording without word timings (found by its title, feat_bani_audio_fix): the text keeps the part being read on
   // screen by how far the recording has played. Nothing is lit as "being read": the estimate can be a line or two out.
   // A part of the bani or a sung one (follow: false) only plays: its length says nothing about where the reading is.
-  const untimed = !!track && track.timed === false && track.follow !== false;
+  const untimed = followsByLength(track, place);
   const starts = useMemo(() => (untimed && verses?.length ? lineStarts(verses.map((v) => v.gurmukhi)) : null), [untimed, verses]);
   const rough = mine && untimed && !!starts && duration > 0;
   const roughFocus = rough ? roughLine(starts!, currentTime, duration) : -1;
   const timeOf = (verse: number) => (mine && tm && match ? timeOfVerse(tm, match, verse) : rough ? roughTime(starts!, verse, duration) : null);
-  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: rough ? roughFocus : lit.focus, line: lit.line, tier: tm?.tier ?? null, timeOf, rough, known, pageAt: times ? times[0] : null, unplaced: isSehaj && mine && (none || (!!all && !!verses?.length && !times)), away, startHere, reading };
+  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: rough ? roughFocus : lit.focus, line: lit.line, tier: tm?.tier ?? null, timeOf, rough, part: !!place.part, known, pageAt: times ? times[0] : null, unplaced: isSehaj && mine && (none || (!!all && !!verses?.length && !times)), away, startHere, reading };
 }
 
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -227,7 +228,7 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
   const headline = mine ? status : `${status}${several ? '' : ` · ${titleOf(track)}`}`;
   const credits = `${artistLine(track)} · ${track.credit}`;
   const angs = titleOf(track);
-  const timedNote = track.sehaj ? rat(audio.pageAt != null ? 'sehajAt' : audio.unplaced ? 'sehajFind' : 'sehajIn', lang, { angs }) : ct(track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE);
+  const timedNote = track.sehaj ? rat(audio.pageAt != null ? 'sehajAt' : audio.unplaced ? 'sehajFind' : 'sehajIn', lang, { angs }) : audio.part ? rat('part', lang) : ct(track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE);
 
   if (!open) {
     const line = `${status} · ${titleOf(track)}`;
@@ -293,7 +294,7 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[typo('small', credits), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{credits}</Text>
-      {track.timed === false ? <Text style={[typo('small', timedNote), { color: t.onNavySub }]}>{timedNote}</Text> : null}
+      {track.timed === false || audio.part ? <Text style={[typo('small', timedNote), { color: t.onNavySub }]}>{timedNote}</Text> : null}
       {(DEBUG && !hideDev) && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       {audio.away ? <View style={{ alignItems: 'flex-start', marginTop: 6 }}><RowContext.Provider value={{ navy: true }}><Pill label={rat('fromHere', lang)} icon="play" onPress={audio.startHere} /></RowContext.Provider></View> : null}
       {gutka?.nextName && !track.sehaj ? <Text style={[typo('small', gutka.nextName), { color: t.onNavySub }]}>{rat('then', lang, { name: gutka.nextName })}</Text> : null}

@@ -73,6 +73,7 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
     if (o === null || target.kind !== 'place') return;
     start.current = o;
     const url = googleWay(o, target, how);
+    if (failed || url !== route?.url) { setFailed(false); setLoading(true); } // the same map again does not say "loaded" twice
     setNote(url ? '' : ct('Type where you start, or choose From where I am.'));
     setRoute(url ? { url, from: typeof o === 'string' ? o : '', mine: typeof o !== 'string' } : null);
   };
@@ -87,7 +88,9 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const [loading, setLoading] = useState(true);
-  const pick = (k: MapKind) => { setPicked(k); setFailed(false); setLoading(true); };
+  // A press on the map that is already open changes nothing: it would not load again, and the "loading" sign would stay on it.
+  const pick = (k: MapKind) => { if (k === kind && !failed) return; setPicked(k); setFailed(false); setLoading(true); };
+  const turn = (w: boolean) => { if (w === doWay) return; setDoWay(w); if (w) setPicked(null); setFailed(false); setLoading(true); };
   const mapHeight = Math.round(Math.max(300, Math.min(640, height - (doWay ? 420 : 300))));
 
   const place = target.kind === 'place' ? target.name || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');
@@ -108,8 +111,8 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
 
       {canWay ? (
         <Row>
-          <Pill label={ct('Map')} active={!doWay} onPress={() => { setDoWay(false); setFailed(false); setLoading(true); }} />
-          <Pill label={ct('Directions')} active={doWay} onPress={() => { setDoWay(true); setPicked(null); setFailed(false); setLoading(true); }} />
+          <Pill label={ct('Map')} active={!doWay} onPress={() => turn(false)} />
+          <Pill label={ct('Directions')} active={doWay} onPress={() => turn(true)} />
         </Row>
       ) : null}
       {kinds.length > 1 ? (

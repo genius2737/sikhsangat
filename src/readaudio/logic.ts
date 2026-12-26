@@ -14,8 +14,11 @@ import { ANG_AUDIO, BANI_LINKS, DASAM_AUDIO } from './links.ts';
 
 // What is being read. `granth` is BaniDB's source letter (G Sri Guru Granth Sahib, D Dasam, B and S Bhai Gurdas Ji, N Bhai
 // Nand Lal Ji, R Rehatname); null: mixed or not known, so nothing is said by page. `ang` is one page of it.
-// `quiet`: only the player; the screen has audio of its own to speak of.
-export type Place = { baniId?: number | null; granth?: string | null; ang?: number | null; quiet?: boolean };
+// `quiet`: only the player; the screen has audio of its own to speak of. `part`: the page shows only a part of the bani (the
+// month's pauri on Sangrand), so how far a recording of the whole bani has played says nothing about the place in the text.
+export type Place = { baniId?: number | null; granth?: string | null; ang?: number | null; quiet?: boolean; part?: boolean };
+// The text keeps up with a recording without word timings by its length: only when both are the whole bani.
+export const followsByLength = (t: Pick<LibraryTrack, 'timed' | 'follow'> | null, place: Place) => !!t && t.timed === false && t.follow !== false && !place.part;
 export type Span = [number, number];
 
 // The Angs of a text of Sri Guru Granth Sahib that reads on without a gap (a bani, a shabad, an Ang). A text gathered from

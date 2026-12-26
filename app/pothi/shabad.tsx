@@ -33,11 +33,13 @@ import { pressedState } from '@/a11y';
 import { joinClosingMarks } from '@/reader/closing';
 import { LanguageChips, LanguageChooser } from '@/reading/LanguageChooser';
 import { useReading } from '@/reading/useReading';
+import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/listen/placement';
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from '@/library/ReaderAudio';
 import { Recordings } from '@/readaudio/Recordings';
 
 
 const USER_SCROLL_PAUSE_MS = 5000;
+const NO_PLACE = {};
 type Box = { y: number; h: number };
 
 function Awake() { useSafeKeepAwake('pothi-shabad'); return null; }
@@ -54,6 +56,8 @@ export default function ShabadScreen() {
 function Reading({ id, listId }: { id: number; listId: string }) {
   const { S, lang } = usePothiWords();
   const insets = useSafeAreaInsets();
+  // Another recording's floating mini player stands under this page's buttons, not over them (as in src/Reader.tsx).
+  const under = useMiniPlayerPlacement().visible ? insets.bottom + MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : Math.max(insets.bottom, 6);
   const st = usePothiLists();
   // The letters and meanings are the app's one choice (src/reading); the pothi keeps its own size, night, speed and larivaar.
   const [shabad, setShabad] = useState<PothiShabad | null>(null);
@@ -85,7 +89,9 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const pa = usePlayAlong(shabad);
   // With no kirtan of this shabad, the Sehaj Paath recording that reads its Ang plays here, as in every reader.
   const place = useMemo(() => ({ granth: shabad?.source ?? null }), [shabad]); // a search may open a shabad of another Granth here
-  const paath = useReaderAudio(place, aids);
+  // With a kirtan (or before the server has said) it is not asked for: its bar is not on the page then, and the floating
+  // mini player must stay the way to stop it.
+  const paath = useReaderAudio(pa.track || !pa.known ? NO_PLACE : place, aids);
   const ctl = useReaderPlay(paath, () => { userAt.current = 0; setAuto(false); });
   const [barOpen, setBarOpen] = useState(false);
   const byPaath = !pa.track && paath.mine && paath.focus >= 0;
@@ -258,7 +264,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
         </ScrollView>
       ) : null}
       {shabad ? (
-        <View style={{ paddingTop: 6, paddingBottom: Math.max(insets.bottom, 6), backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.line }}>
+        <View style={{ paddingTop: 6, paddingBottom: under, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.line }}>
           <View style={[COLUMN, { paddingHorizontal: 8, gap: 4 }]}>
             {list ? (
               <View style={{ flexDirection: 'row', gap: 4 }}>

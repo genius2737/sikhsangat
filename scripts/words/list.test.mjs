@@ -54,6 +54,13 @@ assert.equal(before(), 'Keep / ਰੱਖੋ / 1 day left / still 3 days / 3 ਹ�
 own.setOwnWords(undefined); assert.equal(before(), first);
 ok('the build puts tables, made lines and words on a screen through the owner\'s words, and icons and language names not');
 
+// What came from BaniDB or the owner's lists is put together while the app runs: a meaning that reads like a changed word stays as it came.
+const data = run("export const meanings = (l) => ({ en: l.english, pa: l.punjabi ?? '', hi: l.hindi ?? '' }); export const inside = (l) => ({ en: 'Pause', pa: 'ਰੋਕੋ', hi: 'रोकें' })[l];");
+own.setOwnWords({ k: { Pause: { en: 'Stop here', pa: 'ਬੱਸ' } }, v: {} });
+assert.deepEqual({ ...data.meanings({ english: 'Pause', punjabi: 'ਵਿਸਰਾਮ' }) }, { en: 'Pause', pa: 'ਵਿਸਰਾਮ', hi: '' }); assert.equal(data.inside('en'), 'Stop here');
+own.setOwnWords(undefined);
+ok('a meaning from BaniDB is never taken for a word of the app');
+
 // Files that are not the app's own words are left alone, and the two files the server shares keep working in Node.
 for (const f of ['src/data/course.ts', 'src/words/words.ts', 'backend/server.js', 'src/a.test.ts']) assert.deepEqual({ ...run("export const W = { en: 'Go', pa: 'ਜਾਓ', hi: 'जाएँ' };", f).W }, { en: 'Go', pa: 'ਜਾਓ', hi: 'जाएँ' });
 assert.match(fs.readFileSync(`${ROOT}/babel.config.js`, 'utf8'), /appText\.js', '\.\/babel\/appWords\.js'/);

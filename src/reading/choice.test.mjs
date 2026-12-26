@@ -81,6 +81,7 @@ test('our own pages: the app language until chosen, then one, two or all three, 
   assert.deepEqual(C.written(['hi'], { en: 'E', pa: '', hi: '' }), { shown: [{ lang: 'en', text: 'E' }], missing: ['hi'] }, 'not written yet: the English, and the page says so');
   assert.deepEqual(C.written(['en', 'hi'], { en: 'E' }), { shown: [{ lang: 'en', text: 'E' }], missing: ['hi'] }, 'never the same words twice');
   assert.deepEqual(C.written(['pa'], {}), { shown: [], missing: [] });
+  assert.deepEqual(C.written(['en'], { pa: 'P' }), { shown: [{ lang: 'pa', text: 'P' }], missing: ['en'] }, 'only Punjabi is written: that, never an empty page');
 });
 
 test('words on screen in three languages, plain and without a long dash', () => {

@@ -50,6 +50,7 @@ test('the note comes before the first Google map, and a map that fails leaves Op
   const src = read('app/gurdwara-map.tsx');
   assert.match(src, /kind === 'google' && read === false \?/); assert.match(src, /Google receives this place, your internet \(IP\) address/);
   assert.ok([...src.matchAll(/<GoogleMap/g)].length === 1 && /kind === 'google' && read && googleUrl \?/.test(src), 'no Google map before the note is read');
+  assert.match(src, /if \(k === kind && !failed\) return;/, 'a second press on the open map does not put a "loading" sign over it that never goes');
   assert.match(src, /failed \? \([\s\S]{0,700}\{osm\}/);
   assert.doesNotMatch(src + read('src/gurdwaras/hooks.ts'), /Linking|maps\.app|geo:/);
 });
