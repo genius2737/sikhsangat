@@ -68,6 +68,9 @@ export function screenFlags(file) {
   // A route whose page is loaded when it is opened (src/page/LazyPage.tsx): the page itself is src/<part>/pages/<same name>.
   const part = /import\('@\/([a-z]+)\/allPages'\)/.exec(s)?.[1];
   if (part) s = fs.readFileSync(path.join(ROOT, 'src', part, 'pages', path.basename(file)), 'utf8');
+  // An old address that only leads to another page (app/daily-hukamnama.tsx): that page's switches.
+  const to = /return <Redirect href=\{\{ pathname: '(\/[a-z-]+)'/.exec(s)?.[1];
+  if (to && screenFile(to)) s = fs.readFileSync(screenFile(to), 'utf8');
   const out = new Set();
   for (const m of s.matchAll(/\bon\(\s*'([a-z_0-9]+)'\s*\)|\bflag=["']([a-z_0-9]+)["']|useSection\(\s*'([a-z_0-9]+)'/g)) out.add(m[1] || m[2] || m[3]);
   // <ReviewGate flag={FLAG.terms}>: the switch named in src/review/logic.ts.

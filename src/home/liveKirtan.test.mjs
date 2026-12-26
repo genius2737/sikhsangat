@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DASAM_TILE, LIVE_KIRTAN_TITLE, dasamTileOn, liveKirtanLinks } from './liveKirtan.ts';
 import { listedSections } from '../display/home.ts';
-import { CHROME_TEXT, PENDING_NATIVE } from '../chrome/strings.ts';
+import { CHROME_TEXT } from '../chrome/strings.ts';
 import { isSourceId } from '../sources/logic.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -22,12 +22,12 @@ test('Live kirtan: one row per screen that is on, Radio first', () => {
   assert.deepEqual(liveKirtanLinks(onOf(['home_live_kirtan', 'amritvela'])).map((l) => l.key), ['amritvela']);
   assert.deepEqual(liveKirtanLinks(onOf(['home_live_kirtan'])), [], 'both screens off: no row');
 });
-test('Live kirtan: the rows open screens that exist, and their words have Punjabi and Hindi or wait for a reader', () => {
+test('Live kirtan: the rows open screens that exist, and their words have Punjabi and Hindi drafts', () => {
   for (const l of liveKirtanLinks(onOf(['home_live_kirtan', 'radio', 'amritvela']))) {
     assert.ok(read(`../../app${l.href}.tsx`).length > 0, l.href);
     for (const w of [l.label, l.detail]) assert.ok(CHROME_TEXT[w], `no Punjabi/Hindi for ${w}`);
   }
-  assert.ok(PENDING_NATIVE.includes(LIVE_KIRTAN_TITLE) && !CHROME_TEXT[LIVE_KIRTAN_TITLE]);
+  assert.ok(CHROME_TEXT[LIVE_KIRTAN_TITLE]?.pa && CHROME_TEXT[LIVE_KIRTAN_TITLE]?.hi, 'no English heading on a Punjabi or Hindi Home');
 });
 test('Live kirtan: Home lists the listening section for it even with Listen and Calendar off', () => {
   const o = { polish: true, hasApi: true };
@@ -46,7 +46,7 @@ test('Dasam Granth tile: opens the Dasam Bani source screen (src D), which that 
   assert.equal(DASAM_TILE.params.src, 'D');
   assert.ok(isSourceId(DASAM_TILE.params.src));
   assert.match(read('../../app/granths/source.tsx'), /src === 'D' \? <Dasam \/>/);
-  assert.ok(PENDING_NATIVE.includes(DASAM_TILE.label) && !CHROME_TEXT[DASAM_TILE.label]);
+  assert.ok(CHROME_TEXT[DASAM_TILE.label]?.pa && CHROME_TEXT[DASAM_TILE.label]?.hi);
 });
 test('Home uses both, and the switches are off by default in the app and on the server', () => {
   const home = read('../../app/(tabs)/index.tsx');

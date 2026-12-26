@@ -155,6 +155,13 @@ Copy backups off the server now and then (`scp deploy@<server-ip>:backups/*.tgz 
 
 A second, content-only copy: dashboard → **Export** downloads `sangat-saathi-content.json` (all collections and settings, no secret). **Import** puts it back and checks the whole file before writing anything.
 
+**The server's own daily copy** (`backend/dailycopy.js`, since 27 Dec 2026): once a day the lists, settings, App words, titles,
+structure, helpers and the change log are kept in `DATA_DIR/daily-copies/<day>.zip`, the last 14. Overview > Daily copy of your work
+shows it and downloads the newest one (owner only). It is on the same disk, so it does not replace the backup above, and it
+leaves out what belongs to other people (accounts, Kirat, Professionals, feedback, alerts), the Library list and the keys. To
+go back: stop the server, copy the file you need out of the .zip into the data folder, start the server. `DAILY_COPY=off`
+stops the timer.
+
 ### Restore
 
 ```

@@ -74,15 +74,15 @@ async function paintLibHealth(fresh) {
       `Checked ${hcNum(L.checked)} of ${hcNum(L.of)} links${L.unclear ? `; ${hcNum(L.unclear)} more gave no clear answer` : ''}.`, L.at ? `Last one: ${esc(hcWhen(L.at))}.` : '',
       !L.running ? 'The check is not running now (switched off on this server, or the Library is off in the app).' : L.resting ? `SikhLive.com did not answer, so it goes on after ${esc(hcWhen(L.resting))}.` : left ? `It goes on by itself, one link at a time: about ${hcNum(days)} more day${days === 1 ? '' : 's'}.` : 'Every link is looked at again about once a month.',
       L.reportedLess ? `${hcNum(L.reportedLess)} more failed once or twice for a listener; they are checked first.` : ''].filter(Boolean).join(' ');
-    rows.push(`<td data-label="Recordings"><b>Library (SikhLive)</b><div class="hint">${hcNum(L.of)} links</div></td><td data-label="Broken">${L.broken === null ? '<span class="hint">not checked yet</span>' : L.broken ? `<b class="bad">${hcNum(L.broken)}</b>${see('broken', 'broken recordings')}` : `none among the ${hcNum(L.checked)} checked`}</td>
-      <td data-label="Missing"><span class="hint">none can be: they stream from SikhLive.com</span></td><td data-label="How it is known" class="hint">${how}</td>`);
-  } else rows.push('<td data-label="Recordings"><b>Library (SikhLive)</b></td><td colspan="3"><span class="hint">No library has been imported on this server yet.</span></td>');
+    rows.push(`<td data-ours data-label="Recordings"><b>Library (SikhLive)</b><div class="hint">${hcNum(L.of)} links</div></td><td data-ours data-label="Broken">${L.broken === null ? '<span class="hint">not checked yet</span>' : L.broken ? `<b class="bad">${hcNum(L.broken)}</b>${see('broken', 'broken recordings')}` : `none among the ${hcNum(L.checked)} checked`}</td>
+      <td data-ours data-label="Missing"><span class="hint">none can be: they stream from SikhLive.com</span></td><td data-ours data-label="How it is known" class="hint">${how}</td>`);
+  } else rows.push('<td data-ours data-label="Recordings"><b>Library (SikhLive)</b></td><td data-ours colspan="3"><span class="hint">No library has been imported on this server yet.</span></td>');
   const files = (x, name, of) => {
     if (!x) return;
     const none = x.state === 'off' ? 'switched off in App settings, so not counted' : x.state === 'none' ? 'no list of them on this server' : '';
-    rows.push(none ? `<td data-label="Recordings"><b>${name}</b></td><td colspan="3"><span class="hint">${none}</span></td>`
-      : `<td data-label="Recordings"><b>${name}</b><div class="hint">${hcNum(x.of)} files listed</div></td><td data-label="Broken"><span class="hint">not checked: only whether the file is there</span></td>
-        <td data-label="Missing">${x.missing ? `<b class="bad">${hcNum(x.missing)}</b>${see(of, 'missing files')}` : `none: all ${hcNum(x.of)} are there`}</td><td data-label="How it is known" class="hint">Looked for on the disk ${esc(hcWhen(x.at))}. <button type="button" class="sm" data-lookagain="${of}">Look again</button></td>`);
+    rows.push(none ? `<td data-ours data-label="Recordings"><b>${name}</b></td><td data-ours colspan="3"><span class="hint">${none}</span></td>`
+      : `<td data-ours data-label="Recordings"><b>${name}</b><div class="hint">${hcNum(x.of)} files listed</div></td><td data-ours data-label="Broken"><span class="hint">not checked: only whether the file is there</span></td>
+        <td data-ours data-label="Missing">${x.missing ? `<b class="bad">${hcNum(x.missing)}</b>${see(of, 'missing files')}` : `none: all ${hcNum(x.of)} are there`}</td><td data-ours data-label="How it is known" class="hint">Looked for on the disk ${esc(hcWhen(x.at))}. <button type="button" class="sm" data-lookagain="${of}">Look again</button></td>`);
   };
   files(d.copies, 'Our own kirtan copies', 'copies'); files(d.own, 'Your private library', 'own');
   box.innerHTML = `<h2>Library recordings: broken and missing</h2>
@@ -95,8 +95,8 @@ async function showHealthList(of, offset = 0) {
   current = '_overview'; mark('_overview');
   const d = await api('GET', `/admin/library-health/list?${new URLSearchParams({ of, offset })}`), [title, sub] = HEALTH_LISTS[of];
   const why = (x) => [x.byCheck ? `Link check: ${esc(x.why)}` : '', x.byListeners ? `Failed ${hcTimes(x.reports)} for listeners` : ''].filter(Boolean).join('<br>');
-  const row = (x) => `<tr><td data-label="Recording"><b>${esc(x.title)}</b><div class="hint">${esc(x.artist || 'Unknown artist')}${x.shown === false ? ' · not shown in the app' : ''}</div></td>
-    ${of === 'broken' ? `<td data-label="Why">${why(x)}</td><td data-label="Last known">${esc(hcWhen(x.at))}</td><td class="act"><div class="wrap"><button type="button" class="sm" data-again="${esc(x.id)}" aria-label="Check ${esc(x.title)} again">Check again</button><button type="button" class="sm" data-openlib="${esc(x.id)}" aria-label="Open ${esc(x.title)} in the Library">Open in the Library</button></div></td>`
+  const row = (x) => `<tr><td data-label="Recording"><b>${esc(x.title)}</b><div class="hint">${x.artist ? esc(x.artist) : '<span data-ours>Unknown artist</span>'}${x.shown === false ? ' · <span data-ours>not shown in the app</span>' : ''}</div></td>
+    ${of === 'broken' ? `<td data-label="Why" data-ours>${why(x)}</td><td data-label="Last known">${esc(hcWhen(x.at))}</td><td class="act"><div class="wrap"><button type="button" class="sm" data-again="${esc(x.id)}" aria-label="Check ${esc(x.title)} again">Check again</button><button type="button" class="sm" data-openlib="${esc(x.id)}" aria-label="Open ${esc(x.title)} in the Library">Open in the Library</button></div></td>`
       : of === 'copies' ? `<td data-label="File">${esc(x.file)}</td>` : ''}</tr>`;
   const head = of === 'broken' ? ['Recording', 'Why', 'Last known', ''] : of === 'copies' ? ['Recording', 'File, inside its folder'] : ['Recording'];
   $('#main').innerHTML = `<div class="bar"><div><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div></div><div class="tools"><button type="button" id="healthBack">Back to Overview</button></div></div>

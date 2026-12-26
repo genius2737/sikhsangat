@@ -53,6 +53,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const from = resumeOn ? resumeAt(resume, it.key) : 0;
   const isCurrent = current?.key === it.key;
   const playingNow = isCurrent && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
+  if (resumeOnly && isCurrent) return null; // on Listen the player card right above already shows it
   const item = it;
   return (
     <HomeRow
@@ -64,7 +65,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
           onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item))}
           accessibilityRole="button"
           accessibilityLabel={playingNow ? ct('Pause {title}', { title: item.title }) : from > 0 ? ct('Resume {title} from {time}', { title: item.title, time: clock(from) }) : ct('Play {title}', { title: item.title })}
-          style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }, pressed && { opacity: 0.85 }]}
+          style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12, marginRight: 16 }, pressed && { opacity: 0.85 }]}
         >
           <Icon name={playingNow ? 'pause' : 'play'} size={22} color={t.onPrimary} />
         </Pressable>
@@ -72,7 +73,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
     >
       <Text style={[typo('small', ct(playingNow ? 'Now playing' : 'Continue listening')), { color: t.sub }]}>{ct(playingNow ? 'Now playing' : 'Continue listening')}</Text>
       <Text numberOfLines={2} style={[typo('heading', item.title), { color: t.ink }]}>{item.title}</Text>
-      <Text numberOfLines={1} style={[typo('small', subtitle(item)), { color: t.sub }]}>{from > 0 && !playingNow ? `${resume && resume.dur > 0 ? ct('From {time} of {length}', { time: clock(from), length: clock(resume.dur) }) : ct('From {time}', { time: clock(from) })} · ` : ''}{subtitle(item)}</Text>
+      <Text numberOfLines={1} style={[typo('small', subtitle(item, ct)), { color: t.sub }]}>{from > 0 && !playingNow ? `${resume && resume.dur > 0 ? ct('From {time} of {length}', { time: clock(from), length: clock(resume.dur) }) : ct('From {time}', { time: clock(from) })} · ` : ''}{subtitle(item, ct)}</Text>
     </HomeRow>
   );
 }

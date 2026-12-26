@@ -47,7 +47,8 @@ test('the facts it states are still what the code does', () => {
   assert.match(text, /end 45 days after approval/); assert.match(text, /deleted 30 days later/);
   assert.match(read('backend/tvsync.js'), /const KEEP_DAYS = 30;/);
   assert.match(read('src/gurdwaras/logic.ts'), /OVERPASS = \['https:\/\/overpass-api\.de\/api\/interpreter', 'https:\/\/overpass\.private\.coffee\/api\/interpreter'\]/);
-  assert.match(read('src/gurdwaras/logic.ts'), /roundCoord = \(n: number\) => Math\.round\(n \* 1000\) \/ 1000/);
+  assert.match(read('src/gurdwaras/logic.ts'), /coarse = \(n: number\) => \{ const v = Math\.round\(n \* 100\) \/ 100;/);
+  assert.match(read('src/gurdwaras/hooks.ts'), /lat: coarse\(pos\.coords\.latitude\)/, 'the person\'s own place, always about 1 km');
   assert.match(read('plugins/withRadioNetwork.js'), /<base-config cleartextTrafficPermitted="false">/);
   const deps = Object.keys(JSON.parse(read('package.json')).dependencies).join(' ');
   assert.doesNotMatch(deps, /analytics|sentry|bugsnag|crashlytics|firebase|admob|ads\b|segment|amplitude|mixpanel|facebook|appsflyer/i, 'no advertising, analytics or crash package');

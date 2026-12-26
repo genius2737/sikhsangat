@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { shareWords } from '@/share';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, type Tr, shareText, shownName, toSaved } from './logic';
+import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, type Tr, coarse, shareText, shownName, toSaved } from './logic';
 import { router } from 'expo-router';
 import { placeParams, townParams, aroundParams, setAround } from './maps';
 
@@ -38,7 +38,9 @@ export async function locationPermission(): Promise<Permission> {
 
 export type LocateResult = { ok: true; origin: Origin } | { ok: false; reason: 'denied' | 'off' | 'unavailable' };
 
-// Shows the system prompt if needed, then gets one position. The position stays in memory for this visit only.
+// Shows the system prompt if needed, then gets one approximate position (owner, 26 Dec 2026): the Android app asks only for the
+// approximate permission and the iPhone for reduced accuracy (app.json), and whatever the phone or browser gives is rounded here
+// to about 1 km before anything uses it. The position stays in memory for this visit only.
 // `onAllowed` runs once permission is there, so the screen starts its search clock after the prompt, not before.
 export async function locate(onAllowed?: () => void): Promise<LocateResult> {
   try {
@@ -46,12 +48,12 @@ export async function locate(onAllowed?: () => void): Promise<LocateResult> {
     if (!p.granted) return { ok: false, reason: 'denied' };
     onAllowed?.();
     if (!(await Location.hasServicesEnabledAsync())) return { ok: false, reason: 'off' };
-    const fresh = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    const fresh = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
     const late = new Promise<null>((r) => setTimeout(() => r(null), LOCATE_TIMEOUT_MS));
     const pos = (await Promise.race([fresh, late]).catch(() => null))
       ?? (await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 }).catch(() => null));
     if (!pos) return { ok: false, reason: 'unavailable' };
-    return { ok: true, origin: { lat: pos.coords.latitude, lon: pos.coords.longitude } };
+    return { ok: true, origin: { lat: coarse(pos.coords.latitude), lon: coarse(pos.coords.longitude) } };
   } catch {
     return { ok: false, reason: 'unavailable' };
   }

@@ -8,7 +8,7 @@ import { EmptyListen, OnboardListen } from '@/art';
 import { Credit, Opener, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { trCredit, trDetail, trSpoken } from '@/listen/say';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
@@ -43,6 +43,7 @@ export default function Radio() {
   const t = useTheme();
   const a11y = useA11yPass();
   const ct = useChrome();
+  const lang = useChromeLang(); // a Hindi reader does not get the station's name in Gurmukhi under the English one
   const { on, content } = useContent();
   const radioRows = useRadioRows();
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
@@ -66,7 +67,7 @@ export default function Radio() {
     .map((g) => ({ ...g, rows: g.rows.filter((r) => r.id === embedFor?.id || !isHidden(unavailable('radio', r.id))) })).filter((g) => g.rows.length);
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
-  if (!on('radio')) return <Screen><Stack.Screen options={{ title: ct(TEXT.title) }} /><StateNote art={EmptyListen} body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
+  if (!on('radio')) return <Screen grid><Stack.Screen options={{ title: ct(TEXT.title) }} /><StateNote art={EmptyListen} body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
 
 
   const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
@@ -110,7 +111,7 @@ export default function Radio() {
     >
       <View style={{ flex: 1 }}>
         <Text style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
-        {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
+        {row.gurmukhi && lang !== 'hi' ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[typo('small', detailText), { color: t.sub }]}>{detailText}</Text>
       </View>
       {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
@@ -152,7 +153,7 @@ export default function Radio() {
   const favRows = regionsOn ? favouriteRows(groups, favIds) : [];
   const recentList = regionsOn ? recentRows(groups, recent.ids) : [];
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct(TEXT.title) }} />
       {current?.report ? <NowPlaying /> : null}
       {volumeOn && current?.kind === 'radio' && !embedFor ? (

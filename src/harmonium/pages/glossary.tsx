@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { fonts, GURMUKHI_LINE, P, Screen, type, typo, useTheme } from '@/ui';
+import { Cols, fonts, GURMUKHI_LINE, P, Screen, type, typo, useTheme } from '@/ui';
 import { useLook } from '@/learn/hooks';
 import { LHeading } from '@/learn/components';
 import { HarmoniumGate } from '@/harmonium/components';
@@ -33,10 +33,11 @@ function Glossary() {
   const later = new Set(COURSE_MORE.flatMap((st) => st.words));
   const words = more ? GLOSSARY : GLOSSARY.filter((g) => !later.has(g.id));
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct('Words in plain English') }} />
       <P style={typo('body', ct('Every music word used in Start here, in the order you meet it.'), big(x, 18), big(x, 26))}>{ct('Every music word used in Start here, in the order you meet it.')}</P>
       <View>
+        <Cols gap={24}>
         {words.map((g) => {
           const term = L.line(g.term), plain = L.line(g.plain), pa = termPa(g, term);
           return (
@@ -48,6 +49,7 @@ function Glossary() {
           </View>
           );
         })}
+        </Cols>
       </View>
       <LHeading x={x}>{ct('The seven notes')}</LHeading>
       <View>

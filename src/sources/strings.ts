@@ -149,6 +149,3 @@ export const S: Record<Lang, Strings> = {
     readAlongPothi: 'कीर्तन पोथी में कीर्तन के साथ पढ़ें', keertanNote: 'BaniDB के क्रम में अमृत कीर्तन के शीर्षक। हर शबद अपना स्रोत बताता है।',
   },
 };
-
-// The source's name in the chosen language: BaniDB's own English or Gurmukhi name; Hindi readers see the English one.
-export const sourceName = (lang: Lang, src: SourceId, names: Record<SourceId, { en: string; pa: string }>) => (lang === 'pa' ? names[src].pa : names[src].en);

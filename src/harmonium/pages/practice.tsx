@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { P, Screen } from '@/ui';
+import { Cols, P, Screen } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useLook } from '@/learn/hooks';
 import { LearnRow, LHeading } from '@/learn/components';
@@ -45,12 +45,13 @@ function Practice() {
   const g = groups.find((gg) => gg.id === group) ?? groups[0];
   const list = data.pieces.filter(g.match);
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: more ? ct('Exercises and practice melodies') : ct('Exercises and tunes') }} />
       <Tabs items={groups.map((gg) => ({ key: gg.id, label: `${ct(gg.title)} (${data.pieces.filter(gg.match).length})` }))} value={group} onChange={setGroup} />
       <LHeading x={x}>{ct(g.title)}</LHeading>
       <Para size={15 * s} line={22 * s} style={{ marginBottom: 8 }}>{ct(g.about)}</Para>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
+        <Cols gap={24}>
         {list.map((p) => {
           const done = state.pieces[p.id]?.passed, title = L.title(p), about = L.about(p);
           return (
@@ -59,6 +60,7 @@ function Practice() {
               onPress={() => router.push(`/harmonium/play?id=${encodeURIComponent(p.id)}`)} />
           );
         })}
+        </Cols>
       </View>
       {!list.length ? <P muted>{ct('Nothing in this group yet.')}</P> : null}
       <P muted style={{ fontSize: 14 * s, marginTop: 16 }}>{more ? ct('Everything here is open, whichever step you are on. The exercises and practice melodies were written for this app to train the fingers and the ear. They are not shabads.') : ct('Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app.')}</P>

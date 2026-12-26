@@ -16,12 +16,19 @@ const aw = (text, vars) => AdminWords.say(pickLang(), current, text, vars);
 const inPunjabi = () => pickLang() === 'pa' && AdminWords.READY.includes(current);
 const draftNote = () => (inPunjabi() ? `<div class="notice" role="note"><span class="i i-information-circle" aria-hidden="true"></span><div>${esc(aw('Draft translation: no Punjabi reader has checked these words yet.'))}<br><span lang="en">Draft translation: no Punjabi reader has checked these words yet.</span></div></div>` : '');
 // Every page's own words in Punjabi (backend/adminwordspage.js). english(e): what a line said before, for the menu's search.
-const pageWords = { look: () => {}, english: () => '', begin() { if (document.body && document.createTreeWalker) Object.assign(this, AdminPageWords.start(document, () => pickLang() === 'pa')); } };
+const pageWords = { look: () => {}, english: () => '', begin() { if (document.body && document.createTreeWalker) { Object.assign(this, AdminPageWords.start(document, () => pickLang() === 'pa')); longWords(); } } };
+// The long lines (backend/adminwordslong.js) are fetched once, and only for a reader of Punjabi.
+let longAsked = false;
+async function longWords() {
+  if (longAsked || pickLang() !== 'pa' || !pageWords.more) return; longAsked = true;
+  try { const r = await fetch('/admin/words.json'); if (!r.ok) throw new Error(r.status); pageWords.more(await r.json()); }
+  catch { longAsked = false; toast('The longer explanations could not be fetched, so they stay in English. Press Language twice to try again.', true); }
+}
 function paintLang() { $('#langLbl').innerHTML = pickLang() === 'pa' ? 'Language: <span lang="pa">ਪੰਜਾਬੀ</span>' : 'Language: English'; }
 $('#navLang').onclick = () => {
-  store.set('ss_admin_lang', pickLang() === 'pa' ? 'en' : 'pa'); paintLang(); pageWords.look();
+  store.set('ss_admin_lang', pickLang() === 'pa' ? 'en' : 'pa'); paintLang(); pageWords.look(); longWords();
   if (AdminWords.READY.includes(current)) return go(lastPage);
-  toast(pickLang() === 'pa' ? 'Punjabi is chosen: a draft that no Punjabi reader has checked yet. Longer explanations stay in English.' : 'English is chosen.');
+  toast(pickLang() === 'pa' ? 'Punjabi is chosen: a draft that no Punjabi reader has checked yet.' : 'English is chosen.');
 };
 const SIZES = [100, 115, 130, 150];
 function applySize(v) {
@@ -56,9 +63,9 @@ async function showOverview() {
   const n = (x) => Number(x).toLocaleString(), day = (t) => (t ? new Date(t).toLocaleDateString() : '');
   const bad = o.plays.filter((x) => x.failures || x.gone), w = o.waiting;
   const wait = [['Review queue', w.review, 'waiting for you', showReviewQueue], ['Kirat', w.kirat, 'posts to approve', showKirat], ['Kirat reports', w.reported, 'posts reported', () => { kiView.status = 'reported'; return showKirat(); }], ['Professionals', w.professionals, 'entries to approve', () => { prView.status = 'pending'; return showProfessionals(); }], ['Feedback', w.feedback, 'new messages', showFeedback]];
-  const row = (x) => `<tr><td><b>${esc(x.label)}</b>${x.on ? '' : '<div class="hint">switched off in the app</div>'}</td>
+  const row = (x) => `<tr data-ours><td><b>${esc(x.label)}</b>${x.on ? '' : '<div class="hint">switched off in the app</div>'}</td>
     <td>${x.of ? (x.gone ? `<b class="bad">${n(x.gone)} of ${n(x.of)} not on the server</b>` : `all ${n(x.of)} there`) : '<span class="hint">streamed from their source</span>'}</td>
-    <td>${x.failures ? `<b class="bad">${n(x.failures)}</b> in ${n(x.rows)} recording${x.rows === 1 ? '' : 's'}, last ${esc(day(x.last))}<div class="hint">${x.worst.map((r) => `${esc(r.title)} (${n(r.count)})`).join(' · ')}</div>` : 'none'}</td>
+    <td>${x.failures ? `<b class="bad">${n(x.failures)}</b> in ${n(x.rows)} recording${x.rows === 1 ? '' : 's'}, last ${esc(day(x.last))}<div class="hint">${x.worst.map((r) => `<span data-own>${esc(r.title)}</span> (${n(r.count)})`).join(' · ')}</div>` : 'none'}</td>
     <td class="act">${x.failures ? `<button type="button" class="sm" data-clearlist="${esc(x.list)}" data-name="${esc(x.label)}">Clear the count</button>` : ''}</td></tr>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>Overview</h1><div class="sub">What does not play in the app, and what waits for somebody.</div></div></div>
     ${bad.some((x) => x.gone && x.on) ? `<div class="notice" role="alert"><span class="i i-alert-circle" aria-hidden="true"></span><div>${bad.filter((x) => x.gone && x.on).map((x) => `<b>${esc(x.label)}: ${n(x.gone)} of ${n(x.of)} recordings are missing on this server.</b>`).join('<br>')}<br>The app hides a missing recording. Put the files in their folder on the server and they show by themselves.</div></div>` : ''}
@@ -68,13 +75,36 @@ async function showOverview() {
       <div class="tablewrap"><table class="stack"><thead><tr><th scope="col">List</th><th scope="col">Files</th><th scope="col">Failed to play</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${o.plays.map(row).join('')}</tbody></table></div></div>
     <div class="card section" id="libHealth"><h2>Library recordings: broken and missing</h2><p class="hint">Counting…</p></div>
     <div class="card section"><h2>Waiting</h2>${wait.map(([name, c, what], i) => `<div class="switch-row"><div><b>${esc(name)}</b><span class="hint">${n(c)} ${esc(what)}</span></div><button type="button" class="sm${c ? ' primary' : ''}" data-wait="${i}">Open</button></div>`).join('')}</div>
+    ${me.owner ? '<div class="card section" id="dailyCopy"><h2>Daily copy of your work</h2><p class="hint">Looking…</p></div>' : ''}
     <div class="card section"><h2>Last changes</h2>${o.changes.length ? changeTable(o.changes) : '<p class="hint">No change has been written down yet.</p>'}<p><button type="button" class="sm" id="allChanges">All changes</button></p></div>`;
   $$('[data-wait]').forEach((b) => { b.onclick = () => go(wait[Number(b.dataset.wait)][3]); });
   $$('[data-clearlist]').forEach((b) => { b.onclick = async () => {
     if (!(await ask('Clear this count?', `<p>The failures of <b>${esc(b.dataset.name)}</b> start again from zero. Do this after you have mended the links or files.</p>`, 'Clear'))) return;
     try { await api('DELETE', '/admin/listen-failures/' + encodeURIComponent(b.dataset.clearlist)); toast('Cleared'); showOverview(); } catch (e) { toastErr(e); }
   }; });
-  $('#allChanges').onclick = () => go(showChanges); wireChanges(); paintLibHealth();
+  $('#allChanges').onclick = () => go(showChanges); wireChanges(); paintLibHealth(); paintDailyCopy();
+}
+// The daily copy (backend/dailycopy.js): what is kept on the server, one more now, and the newest to keep somewhere else.
+async function paintDailyCopy(said = '') {
+  const box = $('#dailyCopy'); if (!box) return;
+  let d; try { d = await api('GET', '/admin/daily-copy'); } catch (e) { box.innerHTML = `<h2>Daily copy of your work</h2><p class="hint" role="alert">Could not be read: ${esc(e.message)}</p>`; return; }
+  if ($('#dailyCopy') !== box) return;
+  const top = d.copies[0], day = (x) => new Date(x + 'T12:00:00').toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+  box.innerHTML = `<h2>Daily copy of your work</h2>
+    <p id="dcSay" role="status">${said ? `${esc(said)} ` : ''}${top ? `Newest copy: <b>${esc(day(top.day))}</b> (${esc((top.bytes / 1048576).toFixed(1))} MB). ${d.copies.length} kept, the last ${Number(d.keep)} at most.` : 'No copy is made yet. The first one comes by itself a few minutes after the server starts.'}</p>
+    ${d.error ? `<div class="notice" role="alert"><span class="i i-alert-circle" aria-hidden="true"></span><div>The last copy could not be made (${esc(d.error)}). Is the disk full?</div></div>` : ''}
+    ${d.left.length ? `<div class="notice" role="alert"><span class="i i-alert-circle" aria-hidden="true"></span><div>Left out, because the file is damaged or too big: ${d.left.map(esc).join(', ')}. The older copies still hold it.</div></div>` : ''}
+    <p class="hint">Once a day the server keeps a copy of your lists, settings, app words, helpers and changes. It is on the same computer, so download one now and then and keep it on another disk. Posts, accounts and messages of other people are not in it.</p>
+    <p><button type="button" id="dcMake">Make a copy now</button> ${top ? '<button type="button" id="dcGet">Download the newest copy</button>' : ''}</p>`;
+  $('#dcMake').onclick = async () => { $('#dcMake').disabled = true; try { const r = await api('POST', '/admin/daily-copy'); await paintDailyCopy(r.made ? 'A new copy is made.' : 'Nothing was changed since the newest copy, so it still holds everything.'); } catch (e) { toastErr(e); if ($('#dcMake')) $('#dcMake').disabled = false; } };
+  if (top) $('#dcGet').onclick = async () => { try { await download('/admin/daily-copy/' + top.day, `sangat-saathi-copy-${top.day}.zip`); } catch (e) { toastErr(e); } };
+}
+// A file of the server, saved by the browser under this name.
+async function download(path, name) {
+  const r = await fetch('/api' + path, { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The file could not be fetched.');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ---------- Changes: who changed what, and when ----------
@@ -87,11 +117,11 @@ function wireHistory() { $$('[data-history]').forEach((b) => { b.onclick = () =>
 // "Delete it for good" in the Delete question of a person's own words: no copy is kept for Undo.
 const foreverBox = (when) => `<p>You can take it back with Undo: here for one minute, or under Changes for 24 hours. A copy is kept on the server for those 24 hours, then it is gone for good.</p><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="askForever" style="width:auto;margin-top:4px"> <span>Delete it for good now, with no copy and no Undo (${esc(when)})</span></label>`;
 const foreverQuery = () => ($('#askForever') && $('#askForever').checked ? '?forever=1' : '');
-const changeTable = (items) => `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col"><span class="sr">Undo</span></th></tr></thead><tbody>${items.map((x) => `<tr><td data-label="When">${esc(new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td><td data-label="Who">${esc(x.by)}</td><td data-label="What">${esc(x.what)}</td>
-  <td class="act">${x.undone ? '<span class="hint">undone</span>' : x.canUndo && (me.owner || x.by === me.name) ? `<button type="button" class="sm" data-undo="${esc(x.id)}" aria-label="Undo: ${esc(x.what)}" data-warn="${esc(x.warn || '')}">Undo</button>${x.until ? `<div class="hint">until ${esc(new Date(x.until).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}` : x.why ? `<span class="hint">${esc(x.why)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+const changeTable = (items) => `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col"><span class="sr">Undo</span></th></tr></thead><tbody>${items.map((x) => `<tr><td data-label="When">${esc(new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td><td data-label="Who"${x.by === 'Owner' ? ' data-ours' : ''}>${esc(x.by)}</td><td data-label="What" data-ours>${esc(x.what)}</td>
+  <td class="act" data-ours>${x.undone ? '<span class="hint">undone</span>' : x.canUndo && (me.owner || x.by === me.name) ? `<button type="button" class="sm" data-undo="${esc(x.id)}" data-what="${esc(x.what)}" aria-label="Undo: ${esc(x.what)}" data-warn="${esc(x.warn || '')}">Undo</button>${x.until ? `<div class="hint">until ${esc(new Date(x.until).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}` : x.why ? `<span class="hint">${esc(x.why)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 function wireChanges() {
   $$('[data-undo]').forEach((b) => { b.onclick = async () => {
-    const what = b.getAttribute('aria-label').slice(6);
+    const what = b.dataset.what;
     if (await ask('Undo this change?', `<p>${esc(what)}</p>${b.dataset.warn ? `<p><b>${esc(b.dataset.warn)}</b></p>` : ''}<p class="hint">What was there before comes back, in the app too. If somebody changed the same thing again since, nothing happens and you are told.</p>`, 'Undo')) await undoChange(b.dataset.undo);
   }; });
 }
@@ -122,9 +152,9 @@ async function showHelpers() {
     <div class="card section"><h2>Add a helper</h2><form id="hpForm" data-typed novalidate autocomplete="off"><div class="grid2"><div><label for="hpName">Name</label><input id="hpName" name="name" maxlength="40" autocomplete="off" required><div class="ferr" id="hpName-err" role="alert"></div></div>
       <div><label for="hpPw">Password (at least ${min} characters)</label><input id="hpPw" name="password" type="password" maxlength="200" autocomplete="new-password" required><div class="ferr" id="hpPw-err" role="alert"></div></div></div>
       <p class="hint">Tell them the password yourself. It is kept only as a code that cannot be read back, so nobody, you included, can see it again. If it is forgotten, set a new one.</p><button class="primary" id="hpAdd">Add helper</button></form></div>
-    <div class="card section"><h2>Your helpers</h2>${d.helpers.length ? `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">Name</th><th scope="col">Last sign-in</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${d.helpers.map((h) => `<tr data-id="${esc(h.id)}" data-name="${esc(h.name)}"><td data-label="Name"><b>${esc(h.name)}</b></td><td data-label="Last sign-in">${h.lastSeen ? esc(ago(h.lastSeen)) : 'not yet'}</td><td data-label="State">${h.on ? 'Can sign in' : 'Switched off'}</td>
+    <div class="card section"><h2>Your helpers</h2>${d.helpers.length ? `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">Name</th><th scope="col">Last sign-in</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${d.helpers.map((h) => `<tr data-id="${esc(h.id)}" data-name="${esc(h.name)}"><td data-label="Name"><b>${esc(h.name)}</b></td><td data-label="Last sign-in" data-ours>${h.lastSeen ? esc(ago(h.lastSeen)) : 'not yet'}</td><td data-label="State" data-ours>${h.on ? 'Can sign in' : 'Switched off'}</td>
       <td class="act"><div class="wrap"><button type="button" class="sm" data-hp="pw">New password</button><button type="button" class="sm" data-hp="${h.on ? 'off' : 'on'}">${h.on ? 'Switch off' : 'Switch on'}</button><button type="button" class="sm danger" data-hp="rm">Remove</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nobody yet. You sign in with your own password and no name, as before.</p>'}
-      <p class="hint">A helper can do everything here except: this page, Import content, Sign out everywhere, and your private library. A new password, Switch off and Remove end their sign-in at once.</p></div>`;
+      <p class="hint">A helper can do everything here except: this page, Import content, Sign out everywhere, the daily copies, and your private library. A new password, Switch off and Remove end their sign-in at once.</p></div>`;
   const err = (e, form) => { for (const [f, id] of [['name', '#hpName'], ['password', '#hpPw']]) { const el = form && $(id); if (el) { $(id + '-err').textContent = e.field === f ? e.message : ''; if (e.field === f) { el.setAttribute('aria-invalid', 'true'); el.focus(); } else el.removeAttribute('aria-invalid'); } } if (!form || !['name', 'password'].includes(e.field)) toastErr(e); };
   keep();
   $('#hpForm').onsubmit = async (ev) => {

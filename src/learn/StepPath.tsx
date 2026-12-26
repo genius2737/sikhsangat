@@ -35,7 +35,7 @@ export function StepPath({ steps, show, passed, now, x }: { steps: StepSpec[]; s
             onPress={() => router.push(`/learn/step?n=${i}`)}
             label={`${ct('Step {n}, {title}.', { n: i + 1, title })} ${done ? ct('Passed.') : ct('Open.')} ${summary}`}
           >
-            {st.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 18 * s, lineHeight: GURMUKHI_LINE(18 * s) }}>{st.gurmukhi}</Text> : null}
+            {st.gurmukhi && !title.includes(st.gurmukhi) ? <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 18 * s, lineHeight: GURMUKHI_LINE(18 * s) }}>{st.gurmukhi}</Text> : null}
             <Text style={[typo('small', summary, 14 * s, 20 * s), { color: look.sub }]}>{summary}</Text>
           </PathStep>
         );

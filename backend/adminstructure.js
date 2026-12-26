@@ -61,7 +61,7 @@ function renderTree() {
   const rows = (ids, parent) => ids.map((id, i) => {
     const n = stNode(id), folder = n.kind === 'folder', key = `${parent}|${id}`, open = ST.open.has(id), places = stPlaces(id).length;
     const lock = n.lock || [], can = (a) => !lock.includes(a);
-    const b = (act, label, extra = '') => `<button type="button" class="sm" data-st="${act}" data-id="${esc(id)}" data-from="${esc(parent)}" aria-label="${esc(label)}: ${esc(n.title)}" ${extra}>${esc(label)}</button>`;
+    const b = (act, label, extra = '') => `<button type="button" class="sm" data-st="${act}" data-id="${esc(id)}" data-from="${esc(parent)}" aria-label="${esc({ up: 'Move up', down: 'Move down' }[act] || label)}: ${esc(n.title)}" ${extra}>${esc(label)}</button>`;
     const href = stHref(id);
     return `<li><div class="st-row">
       ${parent ? `<input type="checkbox" class="st-check" data-key="${esc(key)}" ${ST.sel.has(key) ? 'checked' : ''} aria-label="Select ${esc(n.title)}">` : ''}

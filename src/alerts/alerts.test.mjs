@@ -133,7 +133,7 @@ await test('the web worker shows the alert, and a tap opens the right screen ins
 
 await test('wired: both switches on in the bundled settings, the pages, Settings and the app start', () => {
   const c = read('../content.tsx'); assert.match(c, /feat_news_alerts: 'on'/); assert.match(c, /feat_hukamnama_alert: 'on'/);
-  assert.match(read('../../app/news.tsx'), /<NewsAlerts /); for (const f of ['../../app/hukamnama.tsx', '../../app/daily-hukamnama.tsx']) assert.match(read(f), /<HukamAlert \/>/, f); assert.match(read('../../app/settings.tsx'), /<SettingsAlerts /); assert.match(read('../calendar/ReminderEngine.tsx'), /syncAlerts\(pageLang\)/);
+  assert.match(read('../../app/news.tsx'), /<NewsAlerts /); for (const f of ['../../app/hukamnama.tsx']) assert.match(read(f), /<HukamAlert \/>/, f); assert.match(read('../../app/settings.tsx'), /<SettingsAlerts /); assert.match(read('../calendar/ReminderEngine.tsx'), /syncAlerts\(pageLang\)/);
   assert.match(read('./NewsAlerts.tsx'), /<Dropdown /);
 });
 console.log(`alerts (app): ${passed} tests passed`);

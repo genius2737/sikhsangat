@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { GText, ListGroup, ListItem, type, typo, useTheme, column } from '@/ui';
+import { GText, ListGroup, ListItem, type, typo, useTheme, gridColumn } from '@/ui';
 import { plainRoman } from '@/paath/logic';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -41,10 +41,10 @@ export default function Keertan() {
   const none = !!query.trim() && (header ? !!index.data && !shabads.length : !!heads.data && !headings.length);
   // feat_granths_regroup: the list of headings is the Amrit Keertan folder; one heading's shabads stay here.
   if (regroup && !header) return <Redirect href={{ pathname: '/granths/folder', params: { id: 'f:keertan' } } as unknown as Href} />;
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
   const title = header ? heads.data?.value.find((h) => h.id === header)?.gurmukhi : null;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: L.keertan }} />
       <GText size={26} bold>{title || 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ'}</GText>
       <Text style={[typo('small', L.keertanNote), { color: t.sub, marginBottom: 14 }]}>{L.keertanNote}</Text>

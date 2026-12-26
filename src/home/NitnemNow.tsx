@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { GText, SectionTitle, typo, useTheme } from '@/ui';
-import { HomeRow } from '@/home/HomeRow';
+import { HomeRow, HomeRows } from '@/home/HomeRow';
 import { NITNEM } from '@/data/nitnem';
 import { nitnemNow } from '@/nitnem/now';
 import { readToday, useReaderState } from '@/readerState';
@@ -24,6 +24,7 @@ export default function NitnemNow() {
   return (
     <View style={{ marginTop: 24 }}>
       <SectionTitle title={title} action={ct('View all')} onAction={() => router.push('/nitnem')} />
+      <HomeRows>
       {NITNEM.filter((b) => b.when === when).map((b) => {
         const done = readToday(rs, 'bani:' + b.id) ? ct('Read today') : '';
         const name = baniIn(lang, b.id, b.title);
@@ -31,11 +32,12 @@ export default function NitnemNow() {
           <HomeRow key={b.id} icon="book" accessibilityLabel={done ? `${name}, ${done}` : name}
             onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}>
             {pa && b.gurmukhi ? null : <Text style={[typo('heading', name), { color: t.ink }]}>{name}</Text>}
-            <GText size={16} muted>{b.gurmukhi}</GText>
+            {pa ? <GText size={20}>{b.gurmukhi}</GText> : <GText size={16} muted>{b.gurmukhi}</GText>}
             {done ? <Text style={[typo('small', done), { color: t.sub }]}>{done}</Text> : null}
           </HomeRow>
         );
       })}
+      </HomeRows>
     </View>
   );
 }

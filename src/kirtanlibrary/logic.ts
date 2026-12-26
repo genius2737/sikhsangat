@@ -3,7 +3,7 @@
 // The raga table and the words in Punjabi, English and Hindi are copies of RAGAS and LABELS in backend/kirtanlibrary.js
 // (the test checks they match). Ang ranges: BaniDB /v2/raags, cross-checked with Shabad OS (see docs/KIRTAN-LIBRARY.md).
 // Nothing here downloads, stores or proxies audio: an entry either opens its source's own page or streams its own link.
-import { cleanName, splitPerformer } from '../raginame/logic.ts';
+import { UNKNOWN_RAGI, cleanName, splitPerformer } from '../raginame/logic.ts';
 
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order.
 export const RAGAS = [
@@ -314,7 +314,8 @@ export function entryDetail(e: KirtanEntry, lang: Lang, clean = false) {
   const raga = e.raga ? `${ragaName(e.raga, lang)}${e.ang ? ` · ${L.ang} ${e.ang}` : ''}` : '';
   // Clean names: what was sung (a bani in the artist field) is its own piece, never part of the name.
   const sung = clean ? splitPerformer(e.ragi).sung : '';
-  return [ragiName(e, lang, clean), sung, raga, e.credit || e.source].filter(Boolean).join(' · ');
+  const who = ragiName(e, lang, clean);
+  return [who === UNKNOWN_RAGI[lang] ? '' : who, sung, raga, e.credit || e.source].filter(Boolean).join(' · ');
 }
 // What a tap does: a direct link the phone may stream (a Library track, or a stream the owner has written permission
 // for) plays in the app's player; everything else opens the source's own page in the browser.

@@ -17,7 +17,7 @@ import { getHukamnamaOn } from '@/api/banidb';
 import { LEGACY_NOTE, dateOfKey, isLegacyKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
 import { baniName, plainRoman } from '@/paath/logic';
-import { useSakhis } from '@/sakhis/hooks';
+import { useSakhiIn, useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
 import FavFolders from '@/favourites/FavFolders';
@@ -90,6 +90,7 @@ export default function Favorites() {
   const remove = (x: Saved) => confirmAction('Remove from Saved?', x.legacy ? `${x.title}. ${x.note}` : x.title, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
   const angs = useSavedAngs(state.favorites, ready && whole);
   const sakhis = useSakhis();
+  const sakhiIn = useSakhiIn();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
   const changes = useRecordingChanges();
@@ -119,9 +120,11 @@ export default function Favorites() {
       }
       case 'ang':
         return { key, kind, title: ct('Ang {n}', { n: v }), icon: 'book', open: () => router.push({ pathname: '/sggs', params: { ang: v } }) };
-      case 'sakhi':
+      case 'sakhi': {
+        const story = sakhis.find((s) => s.id === v);
         // A story deleted in the admin opens the detail screen's "not available" message, which links back.
-        return { key, kind, title: sakhis.find((s) => s.id === v)?.title || ct('Story (no longer available)'), icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
+        return { key, kind, title: (story && sakhiIn(story).title) || ct('Story (no longer available)'), icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
+      }
       case 'name':
         return { key, kind, title: names.get(v)?.name || ct('Baby name (removed)'), icon: 'heart-outline', open: () => router.push('/names') };
       case 'src': {
@@ -150,7 +153,7 @@ export default function Favorites() {
 
   // The old Hukamnama's note is put in the app language here, once (its English stays LEGACY_NOTE in savedHukam.ts).
   const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
-  if (folders) return <Screen><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /><SavedQuotes /></Screen>;
+  if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
     // A kind saved while feat_fav_folders was on (a recording, a news item) still shows, under Other.
     const list = items.filter((x) => x.kind === g.kind || (g.kind === 'other' && !KINDS.some((k) => k.kind === x.kind)));
@@ -183,7 +186,7 @@ export default function Favorites() {
     };
     const choices = pills(groups, nQuotes).map((c) => (c.id === 'all' || c.id === QUOTES ? { ...c, label: ct(c.label) } : c));
     return (
-      <Screen>
+      <Screen grid>
         {items.length === 0 && !hasQuotes ? (
           <StateNote art={EmptySaved} title={ct('Nothing saved yet')} body={ct('Tap “Save” inside any reader or story, and it waits for you here.')}>
             <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} />
@@ -220,7 +223,7 @@ export default function Favorites() {
   }
 
   return (
-    <Screen>
+    <Screen grid>
       {items.length === 0 && !hasQuotes ? (
         <StateNote art={EmptySaved} body={ct('Nothing saved yet. Tap “Save” inside any reader or story.')}>
           {on('nitnem') ? <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} /> : null}

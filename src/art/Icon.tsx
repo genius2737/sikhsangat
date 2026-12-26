@@ -15,7 +15,7 @@ export function Icon({ name, size = 24, color, style, accessibilityLabel }: {
   const g = glyphFor(name);
   const stroke = color ?? 'currentColor';
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" style={style} accessibilityLabel={accessibilityLabel}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" style={[{ flexShrink: 0 }, style]} accessibilityLabel={accessibilityLabel}>
       {g.fill ? <Path d={g.fill} fill={stroke} stroke={stroke} strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /> : null}
       {g.line ? <Path d={g.line} fill="none" stroke={g.knockout ?? stroke} strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /> : null}
     </Svg>

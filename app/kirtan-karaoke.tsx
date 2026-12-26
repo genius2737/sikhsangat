@@ -57,9 +57,9 @@ export default function KirtanKaraoke() {
   const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke && !!e.trackId);
   // A row opens its Sing screen (app/sing/[id].tsx): the song page, then singing over the music with the words filling.
   const sing = (e: (typeof tracks)[number]) => router.push({ pathname: '/sing/[id]', params: { id: e.trackId } });
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: S.title }} /><StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
+  if (!on('kirtan_library')) return <Screen grid><Stack.Screen options={{ title: S.title }} /><StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: S.title }} />
       {item ? <NowPlaying words /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
       <SectionTitle title={S.what} />

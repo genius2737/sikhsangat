@@ -1,4 +1,4 @@
-// "Tell me when today's Hukamnama comes" (feat_hukamnama_alert): on both Hukamnama pages and in Settings, Reminders. Where
+// "Tell me when today's Hukamnama comes" (feat_hukamnama_alert): on the Hukamnama page and in Settings, Reminders. Where
 // this phone or browser cannot be told, it says why in place of a switch. With this on, the daily reminder at a fixed time is off.
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';

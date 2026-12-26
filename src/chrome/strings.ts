@@ -120,7 +120,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Every BaniDB source': { pa: 'ਬਾਣੀਡੀਬੀ ਦਾ ਹਰ ਸਰੋਤ', hi: 'बाणीडीबी का हर स्रोत' },
   'Hukamnama': { pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' },
   "Today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼', hi: 'आज का संदेश' },
-  'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
+  'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरिमंदिर साहिब से सुनें' },
   'Pangti of the day': { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंक्ति' },
   'Card and wallpaper': { pa: 'ਕਾਰਡ ਅਤੇ ਵਾਲਪੇਪਰ', hi: 'कार्ड और वॉलपेपर' },
   'Status cards': { pa: 'ਸਟੇਟਸ ਕਾਰਡ', hi: 'स्टेटस कार्ड' },
@@ -137,7 +137,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Paath audio': { pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' },
   'Listen, and follow along on every bani': { pa: 'ਸੁਣੋ, ਅਤੇ ਹਰ ਬਾਣੀ ਨਾਲ ਪੜ੍ਹਦੇ ਜਾਓ', hi: 'सुनें, और हर बाणी के साथ पढ़ते जाएँ' },
   'Library': { pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' },
-  'Kirtan, katha, dhadi': { pa: 'ਕੀਰਤਨ, ਕਥਾ, ਢਾਡੀ', hi: 'कीर्तन, कथा, ढाढ़ी' },
+  'Kirtan, katha, dhadi': { pa: 'ਕੀਰਤਨ, ਕਥਾ, ਢਾਡੀ', hi: 'कीर्तन, कथा, ढाडी' },
   'Radio': { pa: 'ਰੇਡੀਓ', hi: 'रेडियो' },
   'SikhNet and Gurdwara channels': { pa: 'SikhNet ਅਤੇ ਗੁਰਦੁਆਰਾ ਚੈਨਲ', hi: 'SikhNet और गुरुद्वारा चैनल' },
   'Amritvela Trust': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' },
@@ -147,11 +147,11 @@ const D: Record<string, { pa: string; hi: string }> = {
   'SikhNet’s tracks, played in the app': { pa: 'ਸਿੱਖਨੈੱਟ ਦੇ ਟਰੈਕ, ਐਪ ਵਿੱਚ ਚੱਲਦੇ ਹਨ', hi: 'सिखनेट के ट्रैक, ऐप में चलते हैं' },
   'Every orator, SikhNet and SikhLive.com': { pa: 'ਹਰ ਕਥਾਵਾਚਕ, SikhNet ਅਤੇ SikhLive.com', hi: 'हर कथावाचक, SikhNet और SikhLive.com' },
   'Videos': { pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
-  'Golden Temple, katha and Sikh song videos': { pa: 'ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ', hi: 'हरमंदिर साहिब, कथा और सिख गीतों के वीडियो' },
+  'Golden Temple, katha and Sikh song videos': { pa: 'ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ', hi: 'हरिमंदिर साहिब, कथा और सिख गीतों के वीडियो' },
   'Speeches': { pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' },
   'Audio and video speeches': { pa: 'ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਭਾਸ਼ਣ', hi: 'ऑडियो और वीडियो भाषण' },
-  'Dhadi Vaar and SikhSong': { pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाढ़ी वार और सिख गीत' },
-  'Every dhadi jatha, Sikh songs': { pa: 'ਹਰ ਢਾਡੀ ਜੱਥਾ, ਸਿੱਖ ਗੀਤ', hi: 'हर ढाढ़ी जत्था, सिख गीत' },
+  'Dhadi Vaar and SikhSong': { pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाडी वार और सिख गीत' },
+  'Every dhadi jatha, Sikh songs': { pa: 'ਹਰ ਢਾਡੀ ਜੱਥਾ, ਸਿੱਖ ਗੀਤ', hi: 'हर ढाडी जत्था, सिख गीत' },
   'Stories to learn from': { pa: 'ਸਿੱਖਿਆ ਦੇਣ ਵਾਲੀਆਂ ਕਹਾਣੀਆਂ', hi: 'सीख देने वाली कहानियाँ' },
   'Gurus': { pa: 'ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'गुरु साहिबान' },
   'The ten Gurus': { pa: 'ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'दस गुरु साहिबान' },
@@ -174,7 +174,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Settings': { pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' },
   'Every Gurbani source in one place': { pa: 'ਇੱਕ ਥਾਂ ਹਰ ਗੁਰਬਾਣੀ ਸਰੋਤ', hi: 'हर गुरबाणी स्रोत एक जगह' },
   "Read today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼ ਪੜ੍ਹੋ', hi: 'आज का संदेश पढ़ें' },
-  'Listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
+  'Listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरिमंदिर साहिब से सुनें' },
   'Text size, language, reminders': { pa: 'ਲਿਖਤ ਦਾ ਆਕਾਰ, ਭਾਸ਼ਾ, ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'लिखावट का आकार, भाषा, रिमाइंडर' },
   'View all': { pa: 'ਸਭ ਵੇਖੋ', hi: 'सभी देखें' },
   'Credits': { pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' },
@@ -295,7 +295,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Start': { pa: 'ਸ਼ੁਰੂ', hi: 'शुरू' }, // src/dailyhukamnama/logic.ts TEXT.start
   'Today': { pa: 'ਅੱਜ', hi: 'आज' }, // TEXT.today
   'Tomorrow': { pa: 'ਕੱਲ੍ਹ', hi: 'कल' }, // src/calendar/remindStrings.ts
-  'All': { pa: 'ਸਾਰੀਆਂ', hi: 'सभी' }, // src/affirmations/everywhereText.ts
+  'All': { pa: 'ਸਭ', hi: 'सभी' }, // src/affirmations/everywhereText.ts
   // Screen names of Learn Gurmukhi / Punjabi and the Listen tab's Kirtan (status list B3). NEW: none of these has been
   // read by a native speaker yet. Drafts and notes for that check: docs/NATIVE-CHECK-SCREEN-NAMES.csv.
   'Learn Gurmukhi / Punjabi': { pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ', hi: 'गुरमुखी / पंजाबी सीखें' }, // same words as the search page (src/search/logic.ts)
@@ -326,7 +326,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'The same notes held steady, with no pulse.': { pa: 'ਇਹੀ ਸੁਰ ਬਿਨਾਂ ਧੜਕਣ ਦੇ ਟਿਕੇ ਰਹਿੰਦੇ ਹਨ।', hi: 'यही स्वर बिना धड़कन के ठहरे रहते हैं।' },
   'First string': { pa: 'ਪਹਿਲੀ ਤਾਰ', hi: 'पहली तार' },
   'First string: {name}': { pa: 'ਪਹਿਲੀ ਤਾਰ: {name}', hi: 'पहली तार: {name}' },
-  'The usual tuning: Pa, Sa, Sa, low Sa.': { pa: 'ਆਮ ਸੁਰ-ਮੇਲ: ਪਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ।', hi: 'आम सुर-मेल: पा, सा, सा, मंद्र सा।' },
+  'The usual tuning: Pa, Sa, Sa, low Sa.': { pa: 'ਆਮ ਸੁਰ-ਮੇਲ: ਪਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ।', hi: 'आम सुर-मेल: प, सा, सा, मंद्र सा।' },
   'Ma, Sa, Sa, low Sa, for a tune that leaves out Pa.': { pa: 'ਮਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ, ਉਸ ਧੁਨ ਲਈ ਜਿਸ ਵਿੱਚ ਪਾ ਨਹੀਂ ਲੱਗਦਾ।', hi: 'मा, सा, सा, मंद्र सा, उस धुन के लिए जिसमें पा नहीं लगता।' },
   'Ni, Sa, Sa, low Sa, for a tune that leaves out Pa.': { pa: 'ਨੀ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ, ਉਸ ਧੁਨ ਲਈ ਜਿਸ ਵਿੱਚ ਪਾ ਨਹੀਂ ਲੱਗਦਾ।', hi: 'नी, सा, सा, मंद्र सा, उस धुन के लिए जिसमें पा नहीं लगता।' },
   'How fast': { pa: 'ਕਿੰਨੀ ਤੇਜ਼', hi: 'कितनी तेज़' },
@@ -348,12 +348,12 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Five notes': { pa: 'ਪੰਜ ਸੁਰ', hi: 'पाँच स्वर' },
   'Every other note': { pa: 'ਇੱਕ ਛੱਡ ਕੇ ਇੱਕ ਸੁਰ', hi: 'एक छोड़कर एक स्वर' },
   'Step and back': { pa: 'ਇੱਕ ਕਦਮ ਅੱਗੇ, ਫਿਰ ਪਿੱਛੇ', hi: 'एक कदम आगे, फिर पीछे' },
-  'Sa-Re, Re-Ga, Ga-Ma, and on up the scale.': { pa: 'ਸਾ-ਰੇ, ਰੇ-ਗਾ, ਗਾ-ਮਾ, ਅਤੇ ਇਸੇ ਤਰ੍ਹਾਂ ਸਰਗਮ ਉੱਤੇ ਤੱਕ।', hi: 'सा-रे, रे-गा, गा-मा, और इसी तरह सरगम में ऊपर तक।' },
-  'Sa-Re-Ga, Re-Ga-Ma, Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ, ਰੇ-ਗਾ-ਮਾ, ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा, रे-गा-मा, गा-मा-पा, और आगे।' },
-  'Sa-Re-Ga-Ma, Re-Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा-मा, रे-गा-मा-पा, और आगे।' },
-  'Sa-Re-Ga-Ma-Pa, Re-Ga-Ma-Pa-Dha, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ-ਧਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा-मा-पा, रे-गा-मा-पा-धा, और आगे।' },
+  'Sa-Re, Re-Ga, Ga-Ma, and on up the scale.': { pa: 'ਸਾ-ਰੇ, ਰੇ-ਗਾ, ਗਾ-ਮਾ, ਅਤੇ ਇਸੇ ਤਰ੍ਹਾਂ ਸਰਗਮ ਉੱਤੇ ਤੱਕ।', hi: 'सा-रे, रे-ग, ग-म, और इसी तरह सरगम में ऊपर तक।' },
+  'Sa-Re-Ga, Re-Ga-Ma, Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ, ਰੇ-ਗਾ-ਮਾ, ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग, रे-ग-म, ग-म-प, और आगे।' },
+  'Sa-Re-Ga-Ma, Re-Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग-म, रे-ग-म-प, और आगे।' },
+  'Sa-Re-Ga-Ma-Pa, Re-Ga-Ma-Pa-Dha, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ-ਧਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग-म-प, रे-ग-म-प-ध, और आगे।' },
   'Sa-Ga, Re-Ma, Ga-Pa, and on.': { pa: 'ਸਾ-ਗਾ, ਰੇ-ਮਾ, ਗਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-गा, रे-मा, गा-पा, और आगे।' },
-  'Sa-Re-Sa, Re-Ga-Re, Ga-Ma-Ga, and on.': { pa: 'ਸਾ-ਰੇ-ਸਾ, ਰੇ-ਗਾ-ਰੇ, ਗਾ-ਮਾ-ਗਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-सा, रे-गा-रे, गा-मा-गा, और आगे।' },
+  'Sa-Re-Sa, Re-Ga-Re, Ga-Ma-Ga, and on.': { pa: 'ਸਾ-ਰੇ-ਸਾ, ਰੇ-ਗਾ-ਰੇ, ਗਾ-ਮਾ-ਗਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-सा, रे-ग-रे, ग-म-ग, और आगे।' },
   'Direction': { pa: 'ਦਿਸ਼ਾ', hi: 'दिशा' },
   'Direction: {name}': { pa: 'ਦਿਸ਼ਾ: {name}', hi: 'दिशा: {name}' },
   'Going up': { pa: 'ਉੱਪਰ ਵੱਲ', hi: 'ऊपर की ओर' },
@@ -471,8 +471,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Search within': { pa: 'ਇੰਨੀ ਦੂਰੀ ਤੱਕ ਲੱਭੋ', hi: 'इतनी दूरी तक खोजें' },
   '{km} km': { pa: '{km} ਕਿ.ਮੀ.', hi: '{km} कि.मी.' },
   'Search within {km} kilometres': { pa: '{km} ਕਿਲੋਮੀਟਰ ਤੱਕ ਲੱਭੋ', hi: '{km} किलोमीटर तक खोजें' },
-  'Use your location?': { pa: 'ਆਪਣੀ ਥਾਂ ਵਰਤਣੀ ਹੈ?', hi: 'अपनी लोकेशन इस्तेमाल करें?' },
-  'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends a rounded area (about 100 m) to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.': { pa: 'ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਤੁਹਾਡੀ ਥਾਂ ਸਾਂਝੀ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਮੰਗੇਗਾ। ਇਹ ਸਿਰਫ਼ ਇਸ ਖੋਜ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ: ਲਗਭਗ 1 ਕਿ.ਮੀ. ਤੱਕ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ, ਜੋ OpenStreetMap ਤੋਂ ਪੁੱਛਦਾ ਹੈ ਅਤੇ ਉਸ ਇਲਾਕੇ ਲਈ ਸਿਰਫ਼ ਨਕਸ਼ੇ ਦਾ ਜਵਾਬ ਰੱਖਦਾ ਹੈ, ਇਹ ਕਦੇ ਨਹੀਂ ਕਿ ਕਿਸ ਨੇ ਪੁੱਛਿਆ। ਜੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਾ ਦੇਵੇ, ਤਾਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ (ਲਗਭਗ 100 ਮੀਟਰ) overpass-api.de ਉੱਤੇ OpenStreetMap ਦੀ ਨਕਸ਼ਾ ਸੇਵਾ ਨੂੰ, ਜਾਂ ਉਸ ਦੇ ਭਾਈਚਾਰਕ ਮਿਰਰ overpass.private.coffee ਨੂੰ ਭੇਜਦਾ ਹੈ, ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। ਤੁਹਾਡੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ।', hi: 'आपके पास के गुरुद्वारे खोजने के लिए आपका फ़ोन आपकी लोकेशन साझा करने की अनुमति माँगेगा। यह केवल इसी खोज के लिए इस्तेमाल होती है: लगभग 1 कि.मी. तक गोल किया हुआ इलाक़ा हमारे सर्वर को भेजा जाता है, जो OpenStreetMap से पूछता है और उस इलाक़े के लिए केवल नक्शे का जवाब रखता है, यह कभी नहीं कि किसने पूछा। अगर हमारा सर्वर जवाब न दे, तो आपका फ़ोन गोल किया हुआ इलाक़ा (लगभग 100 मीटर) overpass-api.de पर OpenStreetMap की नक्शा सेवा को, या उसके सामुदायिक मिरर overpass.private.coffee को भेजता है, जिसे OpenStreetMap नहीं चलाता। आपकी लोकेशन सहेजी नहीं जाती।' },
+  'Use your approximate location?': { pa: 'ਆਪਣੀ ਲਗਭਗ ਥਾਂ ਵਰਤਣੀ ਹੈ?', hi: 'अपनी लगभग लोकेशन इस्तेमाल करें?' },
+  'To find Gurdwaras near you, your phone will ask to share your approximate location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends the same rounded area to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.': { pa: 'ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਤੁਹਾਡੀ ਲਗਭਗ ਥਾਂ ਸਾਂਝੀ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਮੰਗੇਗਾ। ਇਹ ਸਿਰਫ਼ ਇਸ ਖੋਜ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ: ਲਗਭਗ 1 ਕਿ.ਮੀ. ਤੱਕ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ, ਜੋ OpenStreetMap ਤੋਂ ਪੁੱਛਦਾ ਹੈ ਅਤੇ ਉਸ ਇਲਾਕੇ ਲਈ ਸਿਰਫ਼ ਨਕਸ਼ੇ ਦਾ ਜਵਾਬ ਰੱਖਦਾ ਹੈ, ਇਹ ਕਦੇ ਨਹੀਂ ਕਿ ਕਿਸ ਨੇ ਪੁੱਛਿਆ। ਜੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਾ ਦੇਵੇ, ਤਾਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਉਹੀ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ overpass-api.de ਉੱਤੇ OpenStreetMap ਦੀ ਨਕਸ਼ਾ ਸੇਵਾ ਨੂੰ, ਜਾਂ ਉਸ ਦੇ ਭਾਈਚਾਰਕ ਮਿਰਰ overpass.private.coffee ਨੂੰ ਭੇਜਦਾ ਹੈ, ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। ਤੁਹਾਡੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ।', hi: 'आपके पास के गुरुद्वारे खोजने के लिए आपका फ़ोन आपकी लगभग लोकेशन साझा करने की अनुमति माँगेगा। यह केवल इसी खोज के लिए इस्तेमाल होती है: लगभग 1 कि.मी. तक गोल किया हुआ इलाक़ा हमारे सर्वर को भेजा जाता है, जो OpenStreetMap से पूछता है और उस इलाक़े के लिए केवल नक्शे का जवाब रखता है, यह कभी नहीं कि किसने पूछा। अगर हमारा सर्वर जवाब न दे, तो आपका फ़ोन वही गोल किया हुआ इलाक़ा overpass-api.de पर OpenStreetMap की नक्शा सेवा को, या उसके सामुदायिक मिरर overpass.private.coffee को भेजता है, जिसे OpenStreetMap नहीं चलाता। आपकी लोकेशन सहेजी नहीं जाती।' },
   'Type a city instead': { pa: 'ਇਸ ਦੀ ਥਾਂ ਸ਼ਹਿਰ ਲਿਖੋ', hi: 'इसके बजाय शहर लिखें' },
   'Find nearby': { pa: 'ਨੇੜੇ ਲੱਭੋ', hi: 'पास में खोजें' },
   'Search by city': { pa: 'ਸ਼ਹਿਰ ਰਾਹੀਂ ਲੱਭੋ', hi: 'शहर से खोजें' },
@@ -527,7 +527,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Location is turned off for Sangat Saathi. You can type a city instead, or allow location in Settings.': { pa: 'Sangat Saathi ਲਈ ਥਾਂ ਬੰਦ ਹੈ। ਤੁਸੀਂ ਸ਼ਹਿਰ ਲਿਖ ਸਕਦੇ ਹੋ, ਜਾਂ Settings ਵਿੱਚ ਥਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇ ਸਕਦੇ ਹੋ।', hi: 'Sangat Saathi के लिए लोकेशन बंद है। आप शहर लिख सकते हैं, या Settings में लोकेशन की अनुमति दे सकते हैं।' },
   'No problem. Type a city or town and we will search there.': { pa: 'ਕੋਈ ਗੱਲ ਨਹੀਂ। ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ ਲਿਖੋ ਅਤੇ ਅਸੀਂ ਉੱਥੇ ਲੱਭਾਂਗੇ।', hi: 'कोई बात नहीं। शहर या कस्बा लिखें और हम वहीं खोजेंगे।' },
   'Location services are switched off on this phone. Turn them on, or type a city instead.': { pa: 'ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਲੋਕੇਸ਼ਨ ਸੇਵਾਵਾਂ ਬੰਦ ਹਨ। ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ।', hi: 'इस फ़ोन पर लोकेशन सेवाएँ बंद हैं। उन्हें चालू करें, या शहर लिखें।' },
-  "We couldn't get your location just now. Try again outside or near a window, or type a city instead.": { pa: 'ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡੀ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਬਾਹਰ ਜਾਂ ਖਿੜਕੀ ਕੋਲ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ।', hi: 'हम अभी आपकी लोकेशन नहीं पा सके। बाहर या खिड़की के पास फिर से कोशिश करें, या शहर लिखें।' },
+  "We couldn't get your approximate location just now. Try again in a moment, or type a city instead.": { pa: 'ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡੀ ਲਗਭਗ ਥਾਂ ਨਹੀਂ ਲੱਭ ਸਕੇ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ।', hi: 'हम अभी आपकी लगभग लोकेशन नहीं पा सके। थोड़ी देर में फिर से कोशिश करें, या शहर लिखें।' },
   'Type the name of a city or town first, for example Southall or Amritsar.': { pa: 'ਪਹਿਲਾਂ ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖੋ, ਜਿਵੇਂ Southall ਜਾਂ ਅੰਮ੍ਰਿਤਸਰ।', hi: 'पहले शहर या कस्बे का नाम लिखें, जैसे Southall या अमृतसर।' },
   // The two calendars beside a date (src/review/sangrand.ts CALENDAR_LABEL): new drafts (24 Dec 2026), not read by a native speaker.
   'Nanakshahi (2003): {date}': { pa: 'ਨਾਨਕਸ਼ਾਹੀ (2003): {date}', hi: 'नानकशाही (2003): {date}' },
@@ -535,7 +535,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   // Sangrand (app/sangrand.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} began on {date}': { pa: '{name} {date} ਨੂੰ ਸ਼ੁਰੂ ਹੋਇਆ', hi: '{name} {date} को शुरू हुआ' },
   "The month's reading, as read in the gurdwara on Sangrand.": { pa: 'ਮਹੀਨੇ ਦਾ ਪਾਠ, ਜਿਵੇਂ ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'महीने का पाठ, जैसे संगरांद के दिन गुरुद्वारे में पढ़ा जाता है।' },
-  'Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.': { pa: 'Barah Maha Majh, Guru Arjan Dev Ji (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ।', hi: 'Barah Maha Majh, Guru Arjan Dev Ji (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से।' },
+  'Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.': { pa: 'ਬਾਰਹ ਮਾਹਾ ਮਾਂਝ, ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ।', hi: 'बारह माहा माझ, गुरु अर्जन देव जी (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से।' },
   'Listen to the reading': { pa: 'ਪਾਠ ਸੁਣੋ', hi: 'पाठ सुनें' },
   'The audio is not playing right now. The reading is below.': { pa: 'ਆਵਾਜ਼ ਹੁਣ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਪਾਠ ਹੇਠਾਂ ਹੈ।', hi: 'आवाज़ अभी नहीं चल रही। पाठ नीचे है।' },
   // Historical Gurdwaras (app/historic-gurdwaras.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
@@ -567,6 +567,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   // Simran timer (src/simran/Timer.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   'Timed Simran': { pa: 'ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ', hi: 'समयबद्ध सिमरन' },
   '{n} min': { pa: '{n} ਮਿੰਟ', hi: '{n} मिनट' },
+  // Home (src/home/liveKirtan.ts): new drafts (26 Dec 2026), not read by a native speaker; docs/NATIVE-READER-LIST.md.
   'Goal reached': { pa: 'ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ', hi: 'लक्ष्य पूरा हुआ' },
   // My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers: new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} on the map, inside the app': { pa: '{name} ਨਕਸ਼ੇ ਉੱਤੇ, ਐਪ ਦੇ ਅੰਦਰ', hi: '{name} नक्शे पर, ऐप के अंदर' },
@@ -575,10 +576,10 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Unmark {name} as visited': { pa: '{name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ', hi: '{name} से जा चुका हटाएँ' },
 };
 
-// Words that stay English until a native reader supplies their Punjabi and Hindi: no draft was ever written for them
-// (docs/NEEDS-HUMAN-gapsA.md; both rows are switched off). The other words of job 217 that waited here are now shown as drafts, as on every other
-// screen (src/chrome/shellStrings.ts, critique H22).
-export const PENDING_NATIVE: readonly string[] = ['Live kirtan', 'Dasam Granth'];
+// Words that stay English until a native reader supplies their Punjabi and Hindi. None now: the last two ("Live kirtan"
+// and "Dasam Granth" on Home) were seen in English on a Punjabi and a Hindi Home, so they are shown as drafts like every
+// other word (src/chrome/pageStrings.ts, 26 Dec 2026; listed in docs/NATIVE-READER-LIST.md for a native reader).
+export const PENDING_NATIVE: readonly string[] = [];
 
 export const CHROME_KEYS = Object.keys(D);
 export const CHROME_TEXT = D;

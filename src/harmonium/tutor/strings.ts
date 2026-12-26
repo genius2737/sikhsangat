@@ -15,8 +15,8 @@ export const TUTOR_NEEDS_REVIEW = true;
 
 export const TUTOR_TEXT: Record<string, { pa: string; hi: string }> = {
   // ---------- the list of levels ----------
-  'Harmonium tutor': { pa: 'ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਂਦਰੂ', hi: 'हारमोनियम शिक्षक' },
-  'The harmonium tutor is not switched on.': { pa: 'ਹਾਰਮੋਨੀਅਮ ਸਿਖਾਂਦਰੂ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'हारमोनियम शिक्षक चालू नहीं है।' },
+  'Harmonium tutor': { pa: 'ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ', hi: 'हारमोनियम शिक्षक' },
+  'The harmonium tutor is not switched on.': { pa: 'ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'हारमोनियम शिक्षक चालू नहीं है।' },
   'Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet.': {
     pa: 'ਕੁੰਜੀਆਂ ਉਵੇਂ ਸਿੱਖੋ ਜਿਵੇਂ ਟਾਈਪਿੰਗ ਸਿਖਾਉਣ ਵਾਲਾ ਅੱਖਰ ਸਿਖਾਉਂਦਾ ਹੈ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਹੀ ਵਰਤਣ ਵਾਲੀ ਉਂਗਲ ਵੀ। ਸਹੀ ਸੁਰ ਅਤੇ ਸਥਿਰ ਚਾਲ ਰਫ਼ਤਾਰ ਨਾਲੋਂ ਵੱਧ ਮਾਇਨੇ ਰੱਖਦੇ ਹਨ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ।',
     hi: 'कुंजियाँ वैसे सीखें जैसे टाइपिंग सिखाने वाला अक्षर सिखाता है: अगली कुंजी चमकती है, साथ में इस्तेमाल करने वाली उँगली भी। सही सुर और स्थिर चाल गति से ज़्यादा मायने रखते हैं। यह इंटरनेट के बिना चलता है।',
@@ -48,12 +48,12 @@ export const TUTOR_TEXT: Record<string, { pa: string; hi: string }> = {
   'Open.': { pa: 'ਖੁੱਲ੍ਹਾ।', hi: 'खुला।' },
   'Level {n}, {title}. {state}': { pa: 'ਪੱਧਰ {n}, {title}। {state}', hi: 'स्तर {n}, {title}। {state}' },
   "Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that.": {
-    pa: 'ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਸਿਖਾਂਦਰੂ ਦੇ ਪੱਧਰ, ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਅਤੇ ਕਮਜ਼ੋਰ ਸੁਰ ਮਿਟਾਉਣੇ ਹਨ? ਉਸ ਤੋਂ ਬਾਅਦ ਸਿਰਫ਼ ਪੱਧਰ 1 ਖੁੱਲ੍ਹਾ ਰਹੇਗਾ।',
+    pa: 'ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਟਿਊਟਰ ਦੇ ਪੱਧਰ, ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਅਤੇ ਕਮਜ਼ੋਰ ਸੁਰ ਮਿਟਾਉਣੇ ਹਨ? ਉਸ ਤੋਂ ਬਾਅਦ ਸਿਰਫ਼ ਪੱਧਰ 1 ਖੁੱਲ੍ਹਾ ਰਹੇਗਾ।',
     hi: 'क्या इस फ़ोन से शिक्षक के स्तर, सबसे अच्छे अंक और कमज़ोर सुर मिटाने हैं? उसके बाद केवल स्तर 1 खुला रहेगा।',
   },
-  'Clear tutor progress': { pa: 'ਸਿਖਾਂਦਰੂ ਦੀ ਤਰੱਕੀ ਮਿਟਾਓ', hi: 'शिक्षक की प्रगति मिटाएँ' },
+  'Clear tutor progress': { pa: 'ਟਿਊਟਰ ਦੀ ਤਰੱਕੀ ਮਿਟਾਓ', hi: 'शिक्षक की प्रगति मिटाएँ' },
   'Keep it': { pa: 'ਰੱਖੋ', hi: 'रखें' },
-  'Clear my tutor progress': { pa: 'ਮੇਰੀ ਸਿਖਾਂਦਰੂ ਤਰੱਕੀ ਮਿਟਾਓ', hi: 'मेरी शिक्षक प्रगति मिटाएँ' },
+  'Clear my tutor progress': { pa: 'ਮੇਰੀ ਟਿਊਟਰ ਤਰੱਕੀ ਮਿਟਾਓ', hi: 'मेरी शिक्षक प्रगति मिटाएँ' },
   'Your levels and marks are kept on this phone only. The finger numbers are a plan for the right hand and have not been checked by a teacher yet. The two practice melodies were written for Sangat Saathi; they are exercises, not shabads.': {
     pa: 'ਤੁਹਾਡੇ ਪੱਧਰ ਅਤੇ ਅੰਕ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਜਾਂਦੇ ਹਨ। ਉਂਗਲਾਂ ਦੇ ਨੰਬਰ ਸੱਜੇ ਹੱਥ ਲਈ ਇੱਕ ਯੋਜਨਾ ਹਨ ਅਤੇ ਅਜੇ ਕਿਸੇ ਉਸਤਾਦ ਨੇ ਨਹੀਂ ਜਾਂਚੇ। ਅਭਿਆਸ ਦੀਆਂ ਦੋ ਧੁਨਾਂ ਸੰਗਤ ਸਾਥੀ ਲਈ ਲਿਖੀਆਂ ਗਈਆਂ ਹਨ; ਇਹ ਅਭਿਆਸ ਹਨ, ਸ਼ਬਦ ਨਹੀਂ।',
     hi: 'आपके स्तर और अंक केवल इसी फ़ोन में रखे जाते हैं। उँगलियों के नंबर दाएँ हाथ के लिए एक योजना हैं और अभी किसी उस्ताद ने नहीं जाँचे। अभ्यास की दो धुनें संगत साथी के लिए लिखी गई हैं; ये अभ्यास हैं, शबद नहीं।',
@@ -75,7 +75,7 @@ export const TUTOR_TEXT: Record<string, { pa: string; hi: string }> = {
     pa: 'ਪਹਿਲਾਂ ਚਾਰ ਕਲਿੱਕ, ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ: ਹਰ ਕਲਿੱਕ ਉੱਤੇ ਇੱਕ ਸੁਰ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ {bpm} ਤਾਲਾਂ ਦੀ ਚਾਲ ਨਾਲ।',
     hi: 'पहले चार क्लिक, फिर शुरू करें: हर क्लिक पर एक सुर, एक मिनट में {bpm} ताल की चाल से।',
   },
-  'The tutor waits for every key. There is no hurry.': { pa: 'ਸਿਖਾਂਦਰੂ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।', hi: 'शिक्षक हर कुंजी का इंतज़ार करता है। कोई जल्दी नहीं।' },
+  'The tutor waits for every key. There is no hurry.': { pa: 'ਟਿਊਟਰ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।', hi: 'शिक्षक हर कुंजी का इंतज़ार करता है। कोई जल्दी नहीं।' },
   'To pass: {accuracy}% of presses right.': { pa: 'ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ।', hi: 'पास होने के लिए: {accuracy}% दबाव सही।' },
   'To pass: {accuracy}% of presses right, about {speed} notes a minute.': {
     pa: 'ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਲਗਭਗ {speed} ਸੁਰ।',

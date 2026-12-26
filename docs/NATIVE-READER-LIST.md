@@ -5,7 +5,7 @@ It reads the code only: nothing here was checked by a native reader, and nothing
 
 How the app shows languages: most screens are English in code; the main screens follow the app language through `feat_chrome_i18n` (src/chrome/strings.ts), and some features keep their own `{ en, pa, hi }` tables. A string in part B stays English when the app language is Punjabi or Hindi.
 
-Already written but still waiting for a native check (not repeated here): docs/NATIVE-READER-PACK.html, docs/native-reader-pack.csv, docs/NATIVE-CHECK-217.csv, docs/NATIVE-CHECK-ALARM.csv, docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv, docs/NATIVE-CHECK-SCREEN-NAMES.csv, and `PENDING_NATIVE` in src/chrome/strings.ts.
+Already written but still waiting for a native check (not repeated here): docs/NATIVE-READER-LIST-DASHBOARD.md (the dashboard in Punjabi), docs/NATIVE-READER-PACK.html, docs/native-reader-pack.csv, docs/NATIVE-CHECK-217.csv, docs/NATIVE-CHECK-ALARM.csv, docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv, docs/NATIVE-CHECK-SCREEN-NAMES.csv, and `PENDING_NATIVE` in src/chrome/strings.ts.
 
 ## New in this audit: drafts to check
 
@@ -307,7 +307,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Added to 3 | "3" ਵਿੱਚ ਜੋੜਿਆ ਗਿਆ | "3" में जोड़ा गया |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Removed from 3 | "3" ਵਿੱਚੋਂ ਹਟਾਇਆ ਗਿਆ | "3" में से हटाया गया |
 | src/officiallinks/words.ts (Sidh Gosht) (NEW DRAFT) | Sidh Gosht | ਸਿਧ ਗੋਸਟਿ | सिध गोसटि |
-| src/officiallinks/words.ts (Sidh Gosht) (NEW DRAFT) | The talk of Guru Nanak Dev Ji with the Siddhs, in Raag Ramkali, Ang 938 to 946. The words and their meanings are read from BaniDB in Punjabi, English and Hindi. | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀ ਸਿੱਧਾਂ ਨਾਲ ਗੋਸ਼ਟਿ, ਰਾਗ ਰਾਮਕਲੀ, ਅੰਗ ੯੩੮ ਤੋਂ ੯੪੬। ਸ਼ਬਦ ਅਤੇ ਅਰਥ ਬਾਣੀਡੀਬੀ ਤੋਂ ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹੇ ਜਾਂਦੇ ਹਨ। | गुरु नानक देव जी की सिद्धों से गोसटि, राग रामकली, अंग 938 से 946। शब्द और अर्थ बानीडीबी से पंजाबी, अंग्रेज़ी और हिंदी में पढ़े जाते हैं। |
+| src/officiallinks/words.ts (Sidh Gosht) (NEW DRAFT) | The talk of Guru Nanak Dev Ji with the Siddhs, in Raag Ramkali, Ang 938 to 946. The words and their meanings are read from BaniDB in Punjabi, English and Hindi. | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀ ਸਿੱਧਾਂ ਨਾਲ ਗੋਸ਼ਟਿ, ਰਾਗ ਰਾਮਕਲੀ, ਅੰਗ 938 ਤੋਂ 946। ਸ਼ਬਦ ਅਤੇ ਅਰਥ ਬਾਣੀਡੀਬੀ ਤੋਂ ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹੇ ਜਾਂਦੇ ਹਨ। | गुरु नानक देव जी की सिद्धों से गोसटि, राग रामकली, अंग 938 से 946। शब्द और अर्थ बानीडीबी से पंजाबी, अंग्रेज़ी और हिंदी में पढ़े जाते हैं। |
 | src/officiallinks/words.ts (Sidh Gosht) (NEW DRAFT) | Read, Ang by Ang | ਅੰਗ ਅੰਗ ਕਰਕੇ ਪੜ੍ਹੋ | अंग-अंग करके पढ़ें |
 | src/officiallinks/words.ts (Sidh Gosht) (NEW DRAFT) | Ang | ਅੰਗ | अंग |
 | src/officiallinks/words.ts (Sidh Gosht) (NEW DRAFT) | Listen (SikhLive, official page) | ਸੁਣੋ (ਸਿੱਖਲਾਈਵ, ਅਧਿਕਾਰਤ ਪੰਨਾ) | सुनें (सिखलाइव, आधिकारिक पृष्ठ) |
@@ -384,6 +384,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/calendar/remindStrings.ts (what the website says about reminders while it is closed) (NEW DRAFT) | Notifications are blocked for this website, so reminders show here only while this page is open. Allow them in the browser’s settings for this website, and reminders come even when this page is closed. | ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਸੂਚਨਾਵਾਂ ਰੋਕੀਆਂ ਹੋਈਆਂ ਹਨ, ਇਸ ਲਈ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਿਰਫ਼ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਆਉਣਗੀਆਂ। | इस वेबसाइट के लिए सूचनाएँ रोकी हुई हैं, इसलिए रिमाइंडर केवल यह पेज खुला होने पर दिखते हैं। ब्राउज़र की सेटिंग में इस वेबसाइट के लिए अनुमति दें, फिर पेज बंद होने पर भी रिमाइंडर आएँगे। |
 | src/calendar/remindStrings.ts (what the website says about reminders while it is closed) (NEW DRAFT) | Our server could not be reached just now, so for the moment reminders show only while this page is open. | ਇਸ ਵੇਲੇ ਸਾਡੇ ਸਰਵਰ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ, ਇਸ ਲਈ ਹਾਲੇ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਿਰਫ਼ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। | अभी हमारे सर्वर तक पहुँच नहीं हो सकी, इसलिए फ़िलहाल रिमाइंडर केवल यह पेज खुला होने पर दिखते हैं। |
 | src/calendar/remindStrings.ts (what the website says about reminders while it is closed) (NEW DRAFT) | In a browser, a daily reminder at a fixed time shows only while Sangat Saathi is open in it. The Sangat Saathi app on your phone reminds you when it is closed too. | ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਤੈਅ ਸਮੇਂ ਦੀ ਰੋਜ਼ਾਨਾ ਯਾਦ-ਦਹਾਨੀ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਖਦੀ ਹੈ ਜਦੋਂ ਉਸ ਵਿੱਚ ਸੰਗਤ ਸਾਥੀ ਖੁੱਲ੍ਹਾ ਹੋਵੇ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਸੰਗਤ ਸਾਥੀ ਐਪ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ ਕਰਵਾਉਂਦੀ ਹੈ। | ब्राउज़र में तय समय का रोज़ का रिमाइंडर केवल तब दिखता है जब उसमें संगत साथी खुला हो। आपके फ़ोन का संगत साथी ऐप बंद होने पर भी याद दिलाता है। |
+| src/affirmations/allDayText.ts and bgvoiceText.ts (the phone's own battery setting for the app) (NEW DRAFT) | It runs without any extra permission. Some phones still stop apps in the background to save battery, which would cut the words off. If that happens, open the phone's Settings, then Apps, Sangat Saathi, Battery, and choose Unrestricted or Don't optimise (the names differ from phone to phone). | ਇਹ ਕਿਸੇ ਵਾਧੂ ਇਜਾਜ਼ਤ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਫਿਰ ਵੀ ਕੁਝ ਫ਼ੋਨ ਬੈਟਰੀ ਬਚਾਉਣ ਲਈ ਪਿਛੋਕੜ ਵਿੱਚ ਐਪਾਂ ਬੰਦ ਕਰ ਦਿੰਦੇ ਹਨ, ਜਿਸ ਨਾਲ ਸ਼ਬਦ ਰੁਕ ਜਾਣਗੇ। ਜੇ ਇਹ ਹੋਵੇ, ਤਾਂ ਫ਼ੋਨ ਦੀਆਂ Settings ਖੋਲ੍ਹੋ, ਫਿਰ Apps, Sangat Saathi, Battery ਵਿੱਚ ਜਾਓ, ਅਤੇ Unrestricted ਜਾਂ Don’t optimise ਚੁਣੋ (ਹਰ ਫ਼ੋਨ ਵਿੱਚ ਨਾਮ ਵੱਖਰੇ ਹੋ ਸਕਦੇ ਹਨ)। | यह किसी अतिरिक्त अनुमति के बिना चलता है। फिर भी कुछ फ़ोन बैटरी बचाने के लिए पृष्ठभूमि में ऐप बंद कर देते हैं, जिससे शब्द रुक जाएँगे। अगर ऐसा हो, तो फ़ोन की Settings खोलें, फिर Apps, Sangat Saathi, Battery में जाएँ, और Unrestricted या Don’t optimise चुनें (हर फ़ोन में नाम अलग हो सकते हैं)। |
+| src/affirmations/allDayText.ts and bgvoiceText.ts (the phone's own battery setting for the app) (NEW DRAFT) | not limited | ਕੋਈ ਰੋਕ ਨਹੀਂ | कोई रोक नहीं |
+| src/affirmations/allDayText.ts and bgvoiceText.ts (the phone's own battery setting for the app) (NEW DRAFT) | the phone may limit it | ਫ਼ੋਨ ਇਸ ਨੂੰ ਰੋਕ ਸਕਦਾ ਹੈ | फ़ोन इसे रोक सकता है |
 | backend/alertwords.js (the notification itself; {name} is a paper, {n} and {m} are numbers) (NEW DRAFT) | {name}: {n} new stories | {name}: {n} ਨਵੀਆਂ ਖ਼ਬਰਾਂ | {name}: {n} नई ख़बरें |
 | backend/alertwords.js (the notification itself; {name} is a paper, {n} and {m} are numbers) (NEW DRAFT) | {name} and {m} more: {n} new stories | {name} ਅਤੇ {m} ਹੋਰ: {n} ਨਵੀਆਂ ਖ਼ਬਰਾਂ | {name} और {m} अन्य: {n} नई ख़बरें |
 | backend/alertwords.js (the notification itself; {name} is a paper, {n} and {m} are numbers) (NEW DRAFT) | Daily Hukamnama | ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ | रोज़ का हुकमनामा |
@@ -415,6 +418,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/key.tsx (Notation key) (NEW DRAFT) | Bar line and end line (only for reading; they take no time) | ਬਾਰ ਲਕੀਰ ਅਤੇ ਅੰਤ ਲਕੀਰ (ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ; ਇਹ ਕੋਈ ਸਮਾਂ ਨਹੀਂ ਲੈਂਦੀਆਂ) | बार रेखा और अंत रेखा (सिर्फ़ पढ़ने के लिए; ये कोई समय नहीं लेतीं) |
 | app/harmonium/key.tsx (Notation key) (NEW DRAFT) | apostrophe | ਅਪੌਸਟ੍ਰਫ਼ੀ | एपॉस्ट्रॉफ़ी |
 | app/harmonium/key.tsx (Notation key) (NEW DRAFT) | comma | ਕੌਮਾ | अल्पविराम |
+| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Press any key to play. Everything here is extra: use it when you want it. | ਵਜਾਉਣ ਲਈ ਕੋਈ ਵੀ ਕੁੰਜੀ ਦਬਾਓ। ਇੱਥੇ ਬਾਕੀ ਸਭ ਵਾਧੂ ਹੈ: ਜਦੋਂ ਚਾਹੋ ਵਰਤੋ। | बजाने के लिए कोई भी कुंजी दबाएँ। यहाँ बाकी सब अतिरिक्त है: जब चाहें इस्तेमाल करें। |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Harmonium | ਹਾਰਮੋਨੀਅਮ | हारमोनियम |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Record (on this phone only) | ਰਿਕਾਰਡ ਕਰੋ (ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ) | रिकॉर्ड करें (केवल इसी फ़ोन में) |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time. | ਇਹ ਤੁਹਾਡੀਆਂ ਦਬਾਈਆਂ ਕੁੰਜੀਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ। ਜੇ ਤੁਸੀਂ ਇਹ ਪੰਨਾ ਛੱਡੋ, ਤਾਂ ਜੋ ਵਜਾਇਆ ਹੈ ਉਹ ਸਾਂਭਿਆ ਜਾਂਦਾ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਇਨ੍ਹਾਂ ਨੂੰ ਕਦੇ ਵੀ ਮਿਟਾ ਸਕਦੇ ਹੋ। | यह आपकी दबाई कुंजियाँ और उनका समय रिकॉर्ड करता है, माइक्रोफ़ोन नहीं। अगर आप यह पन्ना छोड़ें, तो जो बजाया है वह सहेजा जाता है। रिकॉर्डिंग इसी फ़ोन में रहती हैं और कभी अपलोड नहीं होतीं। इन्हें कभी भी मिटा सकते हैं। |
@@ -457,6 +461,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Exercise | ਅਭਿਆਸ | अभ्यास |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Played through. | ਪੂਰਾ ਵਜਾਇਆ। | पूरा बजाया। |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Not played yet. | ਹਾਲੇ ਨਹੀਂ ਵਜਾਇਆ। | अभी नहीं बजाया। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Short melodies to play once your fingers know the way. | ਛੋਟੀਆਂ ਧੁਨਾਂ, ਜਦੋਂ ਤੁਹਾਡੀਆਂ ਉਂਗਲਾਂ ਰਾਹ ਪਛਾਣ ਲੈਣ। | छोटी धुनें, जब आपकी उँगलियाँ रास्ता पहचान लें। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Small patterns that climb and come down the notes, one step at a time. Start with the first one. | ਛੋਟੇ ਪੈਟਰਨ ਜੋ ਸੁਰਾਂ ਉੱਤੇ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਚੜ੍ਹਦੇ ਅਤੇ ਉਤਰਦੇ ਹਨ। ਪਹਿਲੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। | छोटे पैटर्न जो सुरों पर एक-एक करके चढ़ते और उतरते हैं। पहले से शुरू करें। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | One finger for each key, slowly, up and down. | ਹਰ ਕੁੰਜੀ ਲਈ ਇੱਕ ਉਂਗਲ, ਹੌਲੀ-ਹੌਲੀ, ਉੱਪਰ ਅਤੇ ਹੇਠਾਂ। | हर कुंजी के लिए एक उँगली, धीरे-धीरे, ऊपर और नीचे। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Reading the written notes, and keeping an even beat. | ਲਿਖੇ ਹੋਏ ਸੁਰ ਪੜ੍ਹਨਾ, ਅਤੇ ਤਾਲ ਇੱਕੋ ਜਿਹੀ ਰੱਖਣਾ। | लिखे हुए सुर पढ़ना, और ताल एक-सी रखना। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | The soft and sharp notes on the black keys. | ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ ਉੱਤੇ ਕੋਮਲ ਅਤੇ ਤੀਵਰ ਸੁਰ। | काली कुंजियों पर कोमल और तीव्र सुर। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Playing under your own singing, and pressing notes together. | ਆਪਣੇ ਗਾਉਣ ਦੇ ਨਾਲ ਵਜਾਉਣਾ, ਅਤੇ ਇਕੱਠੇ ਸੁਰ ਦਬਾਉਣਾ। | अपने गाने के साथ बजाना, और एक साथ सुर दबाना। |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Tunes | ਧੁਨਾਂ | धुनें |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Alankars | ਅਲੰਕਾਰ | अलंकार |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Fingers and scales | ਉਂਗਲਾਂ ਅਤੇ ਸਕੇਲ | उँगलियाँ और स्केल |
@@ -470,6 +480,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app. | ਇੱਥੇ ਸਭ ਕੁਝ ਖੁੱਲ੍ਹਾ ਹੈ, ਤੁਸੀਂ ਭਾਵੇਂ ਕਿਸੇ ਵੀ ਸਬਕ ਉੱਤੇ ਹੋਵੋ। ਸਾਰੇ ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ ਇਸ ਐਪ ਲਈ ਲਿਖੀਆਂ ਗਈਆਂ ਹਨ। | यहाँ सब कुछ खुला है, आप चाहे किसी भी पाठ पर हों। सभी अभ्यास और धुनें इस ऐप के लिए लिखी गई हैं। |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | {title}, lesson {lesson}. {state} | {title}, ਸਬਕ {lesson}। {state} | {title}, पाठ {lesson}। {state} |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Nothing in this group yet. | ਇਸ ਹਿੱਸੇ ਵਿੱਚ ਹਾਲੇ ਕੁਝ ਨਹੀਂ। | इस समूह में अभी कुछ नहीं। |
+| app/harmonium/play.tsx (one piece) (NEW DRAFT) | Next: {title} | ਅੱਗੇ: {title} | आगे: {title} |
+| app/harmonium/play.tsx (one piece) (NEW DRAFT) | Play the next one | ਅਗਲਾ ਵਜਾਓ | अगला बजाएँ |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Practice | ਅਭਿਆਸ | अभ्यास |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Waiting | ਉਡੀਕ | प्रतीक्षा |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Slow | ਹੌਲੀ | धीमा |
@@ -551,6 +563,10 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Checked by {name} | {name} ਨੇ ਜਾਂਚਿਆ | {name} ने जाँचा |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | a teacher | ਉਸਤਾਦ | उस्ताद |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Worked out from a recording, to be checked by a teacher | ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਕੱਢਿਆ, ਉਸਤਾਦ ਵੱਲੋਂ ਜਾਂਚ ਬਾਕੀ | एक रिकॉर्डिंग से निकाला, उस्ताद द्वारा जाँच बाकी |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Read more | ਹੋਰ ਪੜ੍ਹੋ | और पढ़ें |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | New words: {list} | ਨਵੇਂ ਸ਼ਬਦ: {list} | नए शब्द: {list} |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Previous step | ਪਿਛਲਾ ਕਦਮ | पिछला कदम |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | There is no hurry. Would you like to hear it again, slowly? | ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। ਕੀ ਤੁਸੀਂ ਇਸ ਨੂੰ ਦੁਬਾਰਾ, ਹੌਲੀ-ਹੌਲੀ ਸੁਣਨਾ ਚਾਹੋਗੇ? | कोई जल्दी नहीं। क्या आप इसे फिर से, धीरे-धीरे सुनना चाहेंगे? |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Start here | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ | यहाँ से शुरू करें |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | This step is not available. | ਇਹ ਕਦਮ ਮੌਜੂਦ ਨਹੀਂ ਹੈ। | यह कदम उपलब्ध नहीं है। |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Step {n} | ਕਦਮ {n} | कदम {n} |
@@ -570,7 +586,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Well done! | ਸ਼ਾਬਾਸ਼! | शाबाश! |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Well done, you got there. | ਸ਼ਾਬਾਸ਼, ਤੁਸੀਂ ਪਹੁੰਚ ਗਏ। | शाबाश, आप पहुँच गए। |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Next: step {n}, {title} | ਅਗਲਾ: ਕਦਮ {n}, {title} | अगला: कदम {n}, {title} |
-| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | All steps done: back to Start here | ਸਾਰੇ ਕਦਮ ਪੂਰੇ: ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਤੇ ਵਾਪਸ | सभी कदम पूरे: यहाँ से शुरू करें पर वापस |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Repeat this step | ਇਹ ਕਦਮ ਦੁਹਰਾਓ | यह कदम दोहराएँ |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Learn Harmonium is not switched on yet. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | हारमोनियम सीखें अभी चालू नहीं है। |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Sargam | ਸਰਗਮ | सरगम |
@@ -676,7 +691,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | Harmonium keys for the falling notes game. Touch a key as its note reaches the keys. | ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ ਲਈ ਹਾਰਮੋਨੀਅਮ ਦੀਆਂ ਕੁੰਜੀਆਂ। ਸੁਰ ਦੇ ਕੁੰਜੀਆਂ ਤੱਕ ਪਹੁੰਚਦਿਆਂ ਹੀ ਉਸ ਦੀ ਕੁੰਜੀ ਛੂਹੋ। | गिरते सुरों के खेल के लिए हारमोनियम की कुंजियाँ। सुर के कुंजियों तक पहुँचते ही उसकी कुंजी छुएँ। |
 | app/harmonium/index.tsx (Learn Harmonium home: the shabads card and the row to the tutor) (NEW DRAFT) | Try again | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर से कोशिश करें |
 | app/harmonium/index.tsx (Learn Harmonium home: the shabads card and the row to the tutor) (NEW DRAFT) | Harmonium tutor | ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ | हारमोनियम ट्यूटर |
-| app/harmonium/index.tsx (Learn Harmonium home: the shabads card and the row to the tutor) (NEW DRAFT) | 15 levels: the next key glows, with your accuracy and speed | 15 ਪੱਧਰ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਤੁਹਾਡੀ ਸ਼ੁੱਧਤਾ ਅਤੇ ਰਫ਼ਤਾਰ | 15 स्तर: अगली कुंजी चमकती है, साथ में आपकी सटीकता और रफ़्तार |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Sing | ਗਾਓ | गाएँ |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | This recording could not be found. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਲੱਭ ਸਕੀ। | यह रिकॉर्डिंग नहीं मिल सकी। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The Kirtan library is not switched on in this version of the app. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਐਪ ਦੇ ਇਸ ਵਰਜ਼ਨ ਵਿੱਚ ਚਾਲੂ ਨਹੀਂ ਹੈ। | कीर्तन लाइब्रेरी ऐप के इस संस्करण में चालू नहीं है। |
@@ -822,6 +836,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | Press the glowing key and keep your finger on it. Lift your finger and the sound ends. | ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ ਅਤੇ ਉਂਗਲ ਉੱਤੇ ਹੀ ਰੱਖੋ। ਉਂਗਲ ਚੁੱਕੋਗੇ ਤਾਂ ਆਵਾਜ਼ ਬੰਦ ਹੋ ਜਾਵੇਗੀ। | चमकती कुंजी दबाएँ और उँगली उसी पर रखे रहें। उँगली उठाएँगे तो आवाज़ बंद हो जाएगी। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | The glowing key is the yellow one. Press it with one finger. | ਚਮਕਦੀ ਕੁੰਜੀ ਪੀਲੀ ਵਾਲੀ ਹੈ। ਇਸ ਨੂੰ ਇੱਕ ਉਂਗਲ ਨਾਲ ਦਬਾਓ। | चमकती कुंजी पीली वाली है। उसे एक उँगली से दबाएँ। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | The sound lasts as long as you hold the key down. | ਜਿੰਨੀ ਦੇਰ ਕੁੰਜੀ ਦੱਬੀ ਰਹੇਗੀ, ਆਵਾਜ਼ ਓਨੀ ਦੇਰ ਰਹੇਗੀ। | जितनी देर कुंजी दबी रहेगी, आवाज़ उतनी देर रहेगी। |
+| src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | Press a key and the harmonium sings one note. | ਇੱਕ ਕੁੰਜੀ ਦਬਾਓ ਤਾਂ ਹਾਰਮੋਨੀਅਮ ਇੱਕ ਸੁਰ ਕੱਢਦਾ ਹੈ। | एक कुंजी दबाएँ तो हारमोनियम एक सुर निकालता है। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | A harmonium is a box of reeds: air from the bellows makes them sing when you press a key. | ਹਾਰਮੋਨੀਅਮ ਰੀਡਾਂ ਦਾ ਡੱਬਾ ਹੈ: ਕੁੰਜੀ ਦਬਾਉਣ ਤੇ ਧੌਂਕਣੀ ਦੀ ਹਵਾ ਨਾਲ ਰੀਡ ਵੱਜਦੀ ਹੈ। | हारमोनियम रीडों का डिब्बा है: कुंजी दबाने पर धौंकनी की हवा से रीड बजती है। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | Bellows give air. Keys choose the note. Hold a key to keep the sound. | ਧੌਂਕਣੀ ਹਵਾ ਦਿੰਦੀ ਹੈ। ਕੁੰਜੀ ਸੁਰ ਚੁਣਦੀ ਹੈ। ਆਵਾਜ਼ ਰੱਖਣ ਲਈ ਕੁੰਜੀ ਦੱਬੀ ਰੱਖੋ। | धौंकनी हवा देती है। कुंजी सुर चुनती है। आवाज़ बनाए रखने के लिए कुंजी दबाए रखें। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | The four parts | ਚਾਰ ਹਿੱਸੇ | चार हिस्से |
@@ -872,6 +887,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Play low Sa, then middle Sa, then high Sa. Follow the glow. | ਨੀਵਾਂ ਸਾ ਵਜਾਓ, ਫਿਰ ਵਿਚਕਾਰਲਾ ਸਾ, ਫਿਰ ਉੱਚਾ ਸਾ। ਚਮਕ ਦੇ ਪਿੱਛੇ ਚੱਲੋ। | नीचा सा बजाएँ, फिर बीच का सा, फिर ऊँचा सा। चमक के पीछे चलें। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Use the Low, Middle and High buttons under the keys to move along the keyboard. | ਕੀ-ਬੋਰਡ ਉੱਤੇ ਅੱਗੇ-ਪਿੱਛੇ ਜਾਣ ਲਈ ਕੁੰਜੀਆਂ ਹੇਠਲੇ "ਨੀਵਾਂ", "ਵਿਚਕਾਰਲਾ" ਅਤੇ "ਉੱਚਾ" ਬਟਨ ਵਰਤੋ। | कीबोर्ड पर आगे-पीछे जाने के लिए कुंजियों के नीचे के "नीचा", "बीच का" और "ऊँचा" बटन इस्तेमाल करें। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | The glow moves for you. Press it, then look for the next one. | ਚਮਕ ਆਪਣੇ ਆਪ ਅੱਗੇ ਜਾਂਦੀ ਹੈ। ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ, ਫਿਰ ਅਗਲੀ ਵੇਖੋ। | चमक अपने आप आगे बढ़ती है। चमकती कुंजी दबाएँ, फिर अगली देखें। |
+| src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Sa comes again and again along the keys: low, middle and high. | ਕੁੰਜੀਆਂ ਉੱਤੇ ਸਾ ਵਾਰ-ਵਾਰ ਆਉਂਦਾ ਹੈ: ਨੀਵਾਂ, ਵਿਚਕਾਰਲਾ ਅਤੇ ਉੱਚਾ। | कुंजियों पर सा बार-बार आता है: नीचा, बीच का और ऊँचा। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Every Sa sounds like home; the octave tells you how high or low. | ਹਰ ਸਾ ਘਰ ਵਰਗਾ ਲੱਗਦਾ ਹੈ; ਸਪਤਕ ਦੱਸਦਾ ਹੈ ਕਿ ਉਹ ਕਿੰਨਾ ਉੱਚਾ ਜਾਂ ਨੀਵਾਂ ਹੈ। | हर सा घर जैसा लगता है; सप्तक बताता है कि वह कितना ऊँचा या नीचा है। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Twelve keys up from Sa is Sa again: one octave higher. | ਸਾ ਤੋਂ ਬਾਰਾਂ ਕੁੰਜੀਆਂ ਉੱਪਰ ਫਿਰ ਸਾ ਹੈ: ਇੱਕ ਸਪਤਕ ਉੱਚਾ। | सा से बारह कुंजियाँ ऊपर फिर सा है: एक सप्तक ऊँचा। |
 | src/harmonium/course.ts, H4 The seven notes (NEW DRAFT) | Sa, Re, Ga | ਸਾ, ਰੇ, ਗਾ | सा, रे, ग |
@@ -908,6 +924,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Komal is one key to the left: the black key just before the white one. | ਕੋਮਲ ਇੱਕ ਕੁੰਜੀ ਖੱਬੇ ਹੈ: ਚਿੱਟੀ ਕੁੰਜੀ ਤੋਂ ਬਿਲਕੁਲ ਪਹਿਲਾਂ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ। | कोमल एक कुंजी बाईं ओर है: सफ़ेद कुंजी से ठीक पहले की काली कुंजी। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | The underlined name is the komal note. | ਜਿਸ ਨਾਮ ਹੇਠਾਂ ਲਕੀਰ ਹੈ, ਉਹ ਕੋਮਲ ਸੁਰ ਹੈ। | जिस नाम के नीचे रेखा है, वह कोमल सुर है। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Shuddh notes are the white keys; komal Re, Ga, Dha and Ni are one key to the left. | ਸ਼ੁੱਧ ਸੁਰ ਚਿੱਟੀਆਂ ਕੁੰਜੀਆਂ ਹਨ; ਕੋਮਲ ਰੇ, ਗਾ, ਧਾ ਅਤੇ ਨੀ ਇੱਕ ਕੁੰਜੀ ਖੱਬੇ ਹਨ। | शुद्ध सुर सफ़ेद कुंजियाँ हैं; कोमल रे, ग, ध और नि एक कुंजी बाईं ओर हैं। |
+| src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Komal means soft: the key just to the left, a little lower. | ਕੋਮਲ ਦਾ ਮਤਲਬ ਹੈ ਨਰਮ: ਬਿਲਕੁਲ ਖੱਬੇ ਵਾਲੀ ਕੁੰਜੀ, ਆਵਾਜ਼ ਥੋੜ੍ਹੀ ਨੀਵੀਂ। | कोमल का मतलब है नरम: ठीक बाईं ओर की कुंजी, आवाज़ थोड़ी नीची। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Komal = soft = one key left. Only Re, Ga, Dha and Ni can be komal. | ਕੋਮਲ = ਨਰਮ = ਇੱਕ ਕੁੰਜੀ ਖੱਬੇ। ਸਿਰਫ਼ ਰੇ, ਗਾ, ਧਾ ਅਤੇ ਨੀ ਕੋਮਲ ਹੋ ਸਕਦੇ ਹਨ। | कोमल = नरम = एक कुंजी बाईं ओर। सिर्फ़ रे, ग, ध और नि कोमल हो सकते हैं। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra Ma | ਤੀਵਰ ਮਾ | तीव्र म |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Ma is different. Its other form is one key to the right, on a black key, and sounds a little higher. It is called tivra Ma, which means sharp Ma. | ਮਾ ਵੱਖਰਾ ਹੈ। ਇਸ ਦਾ ਦੂਜਾ ਰੂਪ ਇੱਕ ਕੁੰਜੀ ਸੱਜੇ, ਕਾਲੀ ਕੁੰਜੀ ਉੱਤੇ ਹੈ ਅਤੇ ਥੋੜ੍ਹਾ ਉੱਚਾ ਵੱਜਦਾ ਹੈ। ਇਸ ਨੂੰ ਤੀਵਰ ਮਾ ਕਹਿੰਦੇ ਹਨ, ਯਾਨੀ ਤਿੱਖਾ ਮਾ। | म अलग है। इसका दूसरा रूप एक कुंजी दाईं ओर, काली कुंजी पर है और थोड़ा ऊँचा बजता है। इसे तीव्र म कहते हैं, यानी तीखा म। |
@@ -916,6 +933,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Play Ma, then tivra Ma, then Ma again. | ਮਾ ਵਜਾਓ, ਫਿਰ ਤੀਵਰ ਮਾ, ਫਿਰ ਮੁੜ ਮਾ। | म बजाएँ, फिर तीव्र म, फिर दोबारा म। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra Ma is the black key just to the right of Ma. | ਤੀਵਰ ਮਾ, ਮਾ ਦੇ ਬਿਲਕੁਲ ਸੱਜੇ ਪਾਸੇ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ ਹੈ। | तीव्र म, म के ठीक दाईं ओर की काली कुंजी है। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Back to Ma: the white key just to the left. | ਮਾ ਉੱਤੇ ਵਾਪਸ: ਬਿਲਕੁਲ ਖੱਬੇ ਪਾਸੇ ਵਾਲੀ ਚਿੱਟੀ ਕੁੰਜੀ। | म पर वापस: ठीक बाईं ओर की सफ़ेद कुंजी। |
+| src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra means sharp: tivra Ma is the key just to the right of Ma, a little higher. | ਤੀਵਰ ਦਾ ਮਤਲਬ ਹੈ ਤਿੱਖਾ: ਤੀਵਰ ਮਾ, ਮਾ ਦੇ ਬਿਲਕੁਲ ਸੱਜੇ ਵਾਲੀ ਕੁੰਜੀ ਹੈ, ਆਵਾਜ਼ ਥੋੜ੍ਹੀ ਉੱਚੀ। | तीव्र का मतलब है तीखा: तीव्र म, म के ठीक दाईं ओर की कुंजी है, आवाज़ थोड़ी ऊँची। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra Ma is one key to the right of Ma; Sa and Pa never change. | ਤੀਵਰ ਮਾ, ਮਾ ਤੋਂ ਇੱਕ ਕੁੰਜੀ ਸੱਜੇ ਹੈ; ਸਾ ਅਤੇ ਪਾ ਕਦੇ ਨਹੀਂ ਬਦਲਦੇ। | तीव्र म, म से एक कुंजी दाईं ओर है; सा और प कभी नहीं बदलते। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra = sharp = one key right. Only Ma can be tivra. | ਤੀਵਰ = ਤਿੱਖਾ = ਇੱਕ ਕੁੰਜੀ ਸੱਜੇ। ਸਿਰਫ਼ ਮਾ ਤੀਵਰ ਹੋ ਸਕਦਾ ਹੈ। | तीव्र = तीखा = एक कुंजी दाईं ओर। सिर्फ़ म तीव्र हो सकता है। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | All twelve keys | ਸਾਰੀਆਂ ਬਾਰਾਂ ਕੁੰਜੀਆਂ | सारी बारह कुंजियाँ |
@@ -924,6 +942,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Play every key from middle Sa to high Sa, white and black, moving right. | ਵਿਚਕਾਰਲੇ ਸਾ ਤੋਂ ਉੱਚੇ ਸਾ ਤੱਕ ਹਰ ਕੁੰਜੀ ਵਜਾਓ, ਚਿੱਟੀ ਅਤੇ ਕਾਲੀ, ਸੱਜੇ ਪਾਸੇ ਜਾਂਦੇ ਹੋਏ। | बीच के सा से ऊँचे सा तक हर कुंजी बजाएँ, सफ़ेद और काली, दाईं ओर जाते हुए। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Every next key is the very next one to the right, black or white. | ਹਰ ਵਾਰ ਬਿਲਕੁਲ ਨਾਲ ਵਾਲੀ ਸੱਜੀ ਕੁੰਜੀ ਆਉਂਦੀ ਹੈ, ਭਾਵੇਂ ਕਾਲੀ ਹੋਵੇ ਜਾਂ ਚਿੱਟੀ। | हर बार ठीक साथ वाली दाईं कुंजी आती है, चाहे काली हो या सफ़ेद। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Missed one? Just press the glowing key; nothing is lost. | ਕੋਈ ਖੁੰਝ ਗਈ? ਬੱਸ ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ; ਕੁਝ ਨਹੀਂ ਵਿਗੜਿਆ। | कोई छूट गई? बस चमकती कुंजी दबाएँ; कुछ नहीं बिगड़ा। |
+| src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | From Sa up to the next Sa there are twelve keys, white and black. | ਸਾ ਤੋਂ ਅਗਲੇ ਸਾ ਤੱਕ ਬਾਰਾਂ ਕੁੰਜੀਆਂ ਹਨ, ਚਿੱਟੀਆਂ ਅਤੇ ਕਾਲੀਆਂ। | सा से अगले सा तक बारह कुंजियाँ हैं, सफ़ेद और काली। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Twelve keys make an octave: seven shuddh, four komal and one tivra. | ਬਾਰਾਂ ਕੁੰਜੀਆਂ ਨਾਲ ਇੱਕ ਸਪਤਕ ਬਣਦਾ ਹੈ: ਸੱਤ ਸ਼ੁੱਧ, ਚਾਰ ਕੋਮਲ ਅਤੇ ਇੱਕ ਤੀਵਰ। | बारह कुंजियों से एक सप्तक बनता है: सात शुद्ध, चार कोमल और एक तीव्र। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | White and black, every key in turn: S r R g G M M# P d D n N S'. | ਚਿੱਟੀ ਅਤੇ ਕਾਲੀ, ਹਰ ਕੁੰਜੀ ਵਾਰੀ ਸਿਰ: S r R g G M M# P d D n N S'। | सफ़ेद और काली, हर कुंजी बारी-बारी से: S r R g G M M# P d D n N S'। |
 | src/harmonium/course.ts, H6 Up and down the scale (NEW DRAFT) | Going up: aroh | ਉੱਪਰ ਜਾਣਾ: ਆਰੋਹ | ऊपर जाना: आरोह |
@@ -1947,7 +1966,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | If the paper does not allow that, our own card shows the headline and snippet. | ਜੇ ਅਖ਼ਬਾਰ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ, ਤਾਂ ਸਾਡਾ ਆਪਣਾ ਕਾਰਡ ਸੁਰਖ਼ੀ ਅਤੇ ਕੁਝ ਸਤਰਾਂ ਦਿਖਾਉਂਦਾ ਹੈ। | अगर अख़बार इसकी अनुमति न दे, तो हमारा अपना कार्ड सुर्खी और कुछ पंक्तियाँ दिखाता है। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No connection. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। | इंटरनेट नहीं है। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Showing the headlines saved on this phone {when}. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ {when} ਸੰਭਾਲੀਆਂ ਸੁਰਖ਼ੀਆਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ। | इस फ़ोन में {when} सहेजी सुर्खियाँ दिखाई जा रही हैं। |
-| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Try All, or check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੇ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Try All, or check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੀਆਂ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows {name}’s page here in the app | {name} ਦਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ | {name} का पन्ना यहीं ऐप में दिखाता है |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows the full item | ਪੂਰੀ ਖ਼ਬਰ ਦਿਖਾਉਂਦਾ ਹੈ | पूरी ख़बर दिखाता है |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Photo Gallery | ਫ਼ੋਟੋ ਗੈਲਰੀ | फ़ोटो गैलरी |
@@ -2011,7 +2030,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | Show the way | ਰਸਤਾ ਦਿਖਾਓ | रास्ता दिखाएँ |
 | app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | Type where you start, or choose From where I am. | ਲਿਖੋ ਕਿ ਤੁਸੀਂ ਕਿੱਥੋਂ ਚੱਲਣਾ ਹੈ, ਜਾਂ "ਜਿੱਥੇ ਮੈਂ ਹਾਂ, ਉੱਥੋਂ" ਚੁਣੋ। | लिखें कि आप कहाँ से चलेंगे, या "जहाँ मैं हूँ, वहाँ से" चुनें। |
 | app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | No problem. Type where you start instead. | ਕੋਈ ਗੱਲ ਨਹੀਂ। ਇਸ ਦੀ ਥਾਂ ਲਿਖੋ ਕਿ ਤੁਸੀਂ ਕਿੱਥੋਂ ਚੱਲਣਾ ਹੈ। | कोई बात नहीं। इसकी जगह लिखें कि आप कहाँ से चलेंगे। |
-| app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | Google receives the start (where you are is rounded to about 100 m) and the Gurdwara. We do not keep it. | Google ਨੂੰ ਸ਼ੁਰੂ ਦੀ ਥਾਂ (ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ, ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤੀ) ਅਤੇ ਗੁਰਦੁਆਰਾ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਇਸ ਨੂੰ ਨਹੀਂ ਰੱਖਦੇ। | Google को शुरुआत की जगह (जहाँ आप हैं, लगभग 100 मीटर तक गोल की हुई) और गुरुद्वारा भेजा जाता है। हम इसे नहीं रखते। |
+| app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | From where I am starts near you, within about 1 to 2 km. For the way from your door, type your street or town. Google receives the start and the Gurdwara. We do not keep it. | "ਜਿੱਥੇ ਮੈਂ ਹਾਂ, ਉੱਥੋਂ" ਤੁਹਾਡੇ ਨੇੜਿਓਂ, ਲਗਭਗ 1 ਤੋਂ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਆਪਣੇ ਘਰ ਤੋਂ ਰਸਤੇ ਲਈ ਆਪਣੀ ਗਲੀ ਜਾਂ ਸ਼ਹਿਰ ਲਿਖੋ। Google ਨੂੰ ਸ਼ੁਰੂ ਦੀ ਥਾਂ ਅਤੇ ਗੁਰਦੁਆਰਾ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਇਸ ਨੂੰ ਨਹੀਂ ਰੱਖਦੇ। | "जहाँ मैं हूँ, वहाँ से" आपके पास से, लगभग 1 से 2 कि.मी. के भीतर से शुरू होता है। अपने घर से रास्ते के लिए अपनी गली या शहर लिखें। Google को शुरुआत की जगह और गुरुद्वारा भेजा जाता है। हम इसे नहीं रखते। |
 | app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | From: {place} | ਇੱਥੋਂ: {place} | यहाँ से: {place} |
 | app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | Google's map did not load here, so the way cannot be shown just now. The place is on the OpenStreetMap map below. | Google ਦਾ ਨਕਸ਼ਾ ਇੱਥੇ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ, ਇਸ ਲਈ ਰਸਤਾ ਹੁਣੇ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ। ਹੇਠਾਂ OpenStreetMap ਦੇ ਨਕਸ਼ੇ ਉੱਤੇ ਉਹ ਥਾਂ ਹੈ। | Google का नक़्शा यहाँ नहीं खुला, इसलिए रास्ता अभी नहीं दिखाया जा सकता। नीचे OpenStreetMap के नक़्शे पर वह जगह है। |
 | app/gurdwara-map.tsx, app/credits.tsx (the Gurdwara map: Google and OpenStreetMap maps, and directions; 26 Dec 2026) (NEW DRAFT) | Google's map did not load here. The OpenStreetMap map is shown below. | Google ਦਾ ਨਕਸ਼ਾ ਇੱਥੇ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਹੇਠਾਂ OpenStreetMap ਦਾ ਨਕਸ਼ਾ ਹੈ। | Google का नक़्शा यहाँ नहीं खुला। नीचे OpenStreetMap का नक़्शा है। |
@@ -2475,7 +2494,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Keep your hand still. The new notes are {surs}: say the name in your head before you press. | ਆਪਣਾ ਹੱਥ ਟਿਕਾ ਕੇ ਰੱਖੋ। ਨਵੇਂ ਸੁਰ {surs} ਹਨ: ਦਬਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਮਨ ਵਿੱਚ ਨਾਮ ਬੋਲੋ। | अपना हाथ टिकाए रखें। नए सुर {surs} हैं: दबाने से पहले मन में नाम बोलें। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Play it slowly the first time. Right notes first; the speed comes by itself. | ਪਹਿਲੀ ਵਾਰ ਹੌਲੀ ਵਜਾਓ। ਪਹਿਲਾਂ ਸਹੀ ਸੁਰ; ਰਫ਼ਤਾਰ ਆਪਣੇ ਆਪ ਆਉਂਦੀ ਹੈ। | पहली बार धीरे बजाएँ। पहले सही सुर; गति अपने आप आती है। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Listen to the four clicks first, then press one note on each click, at {n} beats a minute. | ਪਹਿਲਾਂ ਚਾਰ ਕਲਿੱਕ ਸੁਣੋ, ਫਿਰ ਹਰ ਕਲਿੱਕ ਤੇ ਇੱਕ ਸੁਰ ਦਬਾਓ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ {n} ਤਾਲਾਂ ਤੇ। | पहले चार क्लिक सुनें, फिर हर क्लिक पर एक सुर दबाएँ, एक मिनट में {n} ताल पर। |
-| src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | The tutor waits for every key, so there is no hurry. | ਸਿਖਾਂਦਰੂ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। | शिक्षक हर कुंजी का इंतज़ार करता है, इसलिए कोई जल्दी नहीं। |
+| src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | The tutor waits for every key, so there is no hurry. | ਟਿਊਟਰ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। | शिक्षक हर कुंजी का इंतज़ार करता है, इसलिए कोई जल्दी नहीं। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Keep the bellows moving gently with your left hand. | ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ। | बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Every note on the harmonium is found from Sa, so Sa comes first. | ਹਾਰਮੋਨੀਅਮ ਦਾ ਹਰ ਸੁਰ ਸਾ ਤੋਂ ਲੱਭਿਆ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਸਾ ਪਹਿਲਾਂ ਆਉਂਦਾ ਹੈ। | हारमोनियम का हर सुर सा से ढूँढा जाता है, इसलिए सा पहले आता है। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | It brings in {surs}, next to the notes you already know. | ਇਸ ਵਿੱਚ {surs} ਜੁੜਦਾ ਹੈ, ਉਨ੍ਹਾਂ ਸੁਰਾਂ ਦੇ ਨਾਲ ਜੋ ਤੁਸੀਂ ਜਾਣਦੇ ਹੋ। | इसमें {surs} जुड़ता है, उन सुरों के साथ जो आप जानते हैं। |
@@ -2661,11 +2680,11 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Recording by Amritvela Trust. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦੀ ਰਿਕਾਰਡਿੰਗ। | अमृत वेला ट्रस्ट की रिकॉर्डिंग। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loading the recordings… | ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ… | रिकॉर्डिंग लोड हो रही हैं… |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | No recordings are available here yet. | ਇੱਥੇ ਹਾਲੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। | यहाँ अभी कोई रिकॉर्डिंग उपलब्ध नहीं है। |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The recordings could not be loaded. The trust's online players below still work. | ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਔਨਲਾਈਨ ਪਲੇਅਰ ਅਜੇ ਵੀ ਚੱਲਦੇ ਹਨ। | रिकॉर्डिंग लोड नहीं हो सकीं। नीचे ट्रस्ट के ऑनलाइन प्लेयर अब भी चलते हैं। |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | You are offline. The trust's online players below work when you are back online. | ਤੁਸੀਂ ਔਫ਼ਲਾਈਨ ਹੋ। ਇੰਟਰਨੈੱਟ ਵਾਪਸ ਆਉਣ ਤੇ ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਔਨਲਾਈਨ ਪਲੇਅਰ ਚੱਲਣਗੇ। | आप ऑफ़लाइन हैं। इंटरनेट वापस आने पर नीचे ट्रस्ट के ऑनलाइन प्लेयर चलेंगे। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The recordings could not be loaded. The trust's online players below still work. | ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਆਨਲਾਈਨ ਪਲੇਅਰ ਅਜੇ ਵੀ ਚੱਲਦੇ ਹਨ। | रिकॉर्डिंग लोड नहीं हो सकीं। नीचे ट्रस्ट के ऑनलाइन प्लेयर अब भी चलते हैं। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | You are offline. The trust's online players below work when you are back online. | ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਇੰਟਰਨੈੱਟ ਵਾਪਸ ਆਉਣ ਤੇ ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਆਨਲਾਈਨ ਪਲੇਅਰ ਚੱਲਣਗੇ। | आप ऑफ़लाइन हैं। इंटरनेट वापस आने पर नीचे ट्रस्ट के ऑनलाइन प्लेयर चलेंगे। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Search recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਖੋਜੋ | रिकॉर्डिंग खोजें |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | No recording matches. | ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ। | कोई रिकॉर्डिंग मेल नहीं खाती। |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | This recording could not be played here. Use the trust's online player below. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕੀ। ਹੇਠਾਂ ਟਰੱਸਟ ਦਾ ਔਨਲਾਈਨ ਪਲੇਅਰ ਵਰਤੋ। | यह रिकॉर्डिंग यहाँ नहीं चल सकी। नीचे ट्रस्ट का ऑनलाइन प्लेयर इस्तेमाल करें। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | This recording could not be played here. Use the trust's online player below. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕੀ। ਹੇਠਾਂ ਟਰੱਸਟ ਦਾ ਆਨਲਾਈਨ ਪਲੇਅਰ ਵਰਤੋ। | यह रिकॉर्डिंग यहाँ नहीं चल सकी। नीचे ट्रस्ट का ऑनलाइन प्लेयर इस्तेमाल करें। |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Guru Nanak Dev Ji | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ | गुरु नानक देव जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Guru Angad Dev Ji | ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ | गुरु अंगद देव जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Guru Amar Das Ji | ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ | गुरु अमर दास जी |
@@ -2678,7 +2697,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Guru Gobind Singh Ji | ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ | गुरु गोबिंद सिंह जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Baba Banda Singh Bahadur | ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ | बाबा बंदा सिंह बहादुर |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Baba Deep Singh Ji | ਬਾਬਾ ਦੀਪ ਸਿੰਘ ਜੀ | बाबा दीप सिंह जी |
-| src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Bhai Kanhaiya Ji | ਭਾਈ ਕਨ੍ਹਈਆ ਜੀ | भाई कन्हैया जी |
+| src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Bhai Kanhaiya Ji | ਭਾਈ ਘਨੱਈਆ ਜੀ | भाई कन्हैया जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Bhai Mani Singh Ji | ਭਾਈ ਮਨੀ ਸਿੰਘ ਜੀ | भाई मनी सिंह जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Mata Khivi Ji | ਮਾਤਾ ਖੀਵੀ ਜੀ | माता खीवी जी |
 | src/gurus, src/sakhis (the names of the Gurus and of the people of the stories, above their pages) (NEW DRAFT) | Guru {n} – {m} | ਗੁਰਿਆਈ {n} – {m} | गुरिआई {n} – {m} |
@@ -2904,6 +2923,206 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Text | ਲਿਖਤ | पाठ |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Reading options | ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ | पढ़ने के विकल्प |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Playing now | ਹੁਣ ਚੱਲ ਰਿਹਾ | अभी चल रहा |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ | श्री हरिमंदिर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Sri Akal Takht Sahib | ਸ੍ਰੀ ਅਕਾਲ ਤਖ਼ਤ ਸਾਹਿਬ | श्री अकाल तख़्त साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sri Kesgarh Sahib | ਤਖ਼ਤ ਸ੍ਰੀ ਕੇਸਗੜ੍ਹ ਸਾਹਿਬ | तख़्त श्री केसगढ़ साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sri Damdama Sahib | ਤਖ਼ਤ ਸ੍ਰੀ ਦਮਦਮਾ ਸਾਹਿਬ | तख़्त श्री दमदमा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sri Harimandir Ji Patna Sahib | ਤਖ਼ਤ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਜੀ ਪਟਨਾ ਸਾਹਿਬ | तख़्त श्री हरिमंदिर जी पटना साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Takht Sachkhand Sri Hazur Abchalnagar Sahib | ਤਖ਼ਤ ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਜ਼ੂਰ ਅਬਿਚਲਨਗਰ ਸਾਹਿਬ | तख़्त सचखंड श्री हज़ूर अबिचलनगर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Sis Ganj Sahib | ਗੁਰਦੁਆਰਾ ਸੀਸ ਗੰਜ ਸਾਹਿਬ | गुरुद्वारा सीस गंज साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Rakab Ganj Sahib | ਗੁਰਦੁਆਰਾ ਰਕਾਬ ਗੰਜ ਸਾਹਿਬ | गुरुद्वारा रकाब गंज साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Bangla Sahib | ਗੁਰਦੁਆਰਾ ਬੰਗਲਾ ਸਾਹਿਬ | गुरुद्वारा बंगला साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Fatehgarh Sahib | ਗੁਰਦੁਆਰਾ ਫ਼ਤਹਿਗੜ੍ਹ ਸਾਹਿਬ | गुरुद्वारा फ़तेहगढ़ साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Katalgarh Sahib, Chamkaur | ਗੁਰਦੁਆਰਾ ਕਤਲਗੜ੍ਹ ਸਾਹਿਬ, ਚਮਕੌਰ | गुरुद्वारा कत्लगढ़ साहिब, चमकौर |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Baoli Sahib, Goindwal | ਗੁਰਦੁਆਰਾ ਬਾਉਲੀ ਸਾਹਿਬ, ਗੋਇੰਦਵਾਲ | गुरुद्वारा बाउली साहिब, गोइंदवाल |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Khadur Sahib | ਗੁਰਦੁਆਰਾ ਖਡੂਰ ਸਾਹਿਬ | गुरुद्वारा खडूर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Sri Darbar Sahib, Tarn Taran | ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ, ਤਰਨ ਤਾਰਨ | श्री दरबार साहिब, तरन तारन |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Ber Sahib | ਗੁਰਦੁਆਰਾ ਬੇਰ ਸਾਹਿਬ | गुरुद्वारा बेर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Paonta Sahib | ਗੁਰਦੁਆਰਾ ਪਾਉਂਟਾ ਸਾਹਿਬ | गुरुद्वारा पांवटा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Patalpuri Sahib, Kiratpur | ਗੁਰਦੁਆਰਾ ਪਤਾਲਪੁਰੀ ਸਾਹਿਬ, ਕੀਰਤਪੁਰ | गुरुद्वारा पतालपुरी साहिब, कीरतपुर |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Baba Bakala Sahib | ਗੁਰਦੁਆਰਾ ਬਾਬਾ ਬਕਾਲਾ ਸਾਹਿਬ | गुरुद्वारा बाबा बकाला साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Darbar Sahib, Sri Muktsar Sahib | ਗੁਰਦੁਆਰਾ ਦਰਬਾਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ | गुरुद्वारा दरबार साहिब, श्री मुक्तसर साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Janam Asthan, Nankana Sahib | ਗੁਰਦੁਆਰਾ ਜਨਮ ਅਸਥਾਨ, ਨਨਕਾਣਾ ਸਾਹਿਬ | गुरुद्वारा जन्म अस्थान, ननकाना साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Darbar Sahib Kartarpur | ਗੁਰਦੁਆਰਾ ਦਰਬਾਰ ਸਾਹਿਬ ਕਰਤਾਰਪੁਰ | गुरुद्वारा दरबार साहिब करतारपुर |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Panja Sahib | ਗੁਰਦੁਆਰਾ ਪੰਜਾ ਸਾਹਿਬ | गुरुद्वारा पंजा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Dera Sahib | ਗੁਰਦੁਆਰਾ ਡੇਰਾ ਸਾਹਿਬ | गुरुद्वारा डेरा साहिब |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Janam Asthan Guru Ram Das Ji | ਗੁਰਦੁਆਰਾ ਜਨਮ ਅਸਥਾਨ ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ | गुरुद्वारा जन्म अस्थान गुरु राम दास जी |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Rori Sahib, Eminabad | ਗੁਰਦੁਆਰਾ ਰੋੜੀ ਸਾਹਿਬ, ਏਮਨਾਬਾਦ | गुरुद्वारा रोड़ी साहिब, एमनाबाद |
+| src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has) (NEW DRAFT) | Gurdwara Sacha Sauda | ਗੁਰਦੁਆਰਾ ਸੱਚਾ ਸੌਦਾ | गुरुद्वारा सच्चा सौदा |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Mardana Ji | ਭਾਈ ਮਰਦਾਨਾ ਜੀ | भाई मरदाना जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Baba Buddha Ji | ਬਾਬਾ ਬੁੱਢਾ ਜੀ | बाबा बुड्ढा जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Gurdas Ji | ਭਾਈ ਗੁਰਦਾਸ ਜੀ | भाई गुरदास जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Mata Gujri Ji | ਮਾਤਾ ਗੁਜਰੀ ਜੀ | माता गुजरी जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | The Four Sahibzade | ਚਾਰ ਸਾਹਿਬਜ਼ਾਦੇ | चार साहिबज़ादे |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Mai Bhago Ji | ਮਾਈ ਭਾਗੋ ਜੀ | माई भागो जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Mati Das Ji, Bhai Sati Das Ji and Bhai Dayala Ji | ਭਾਈ ਮਤੀ ਦਾਸ ਜੀ, ਭਾਈ ਸਤੀ ਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਦਿਆਲਾ ਜੀ | भाई मती दास जी, भाई सती दास जी और भाई दयाला जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Taru Singh Ji | ਭਾਈ ਤਾਰੂ ਸਿੰਘ ਜੀ | भाई तारू सिंह जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Maharaja Ranjit Singh | ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ | महाराजा रणजीत सिंह |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhagat Puran Singh Ji | ਭਗਤ ਪੂਰਨ ਸਿੰਘ ਜੀ | भगत पूरन सिंह जी |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} | ਅਕਾਲ ਚਲਾਣਾ {n} | निधन {n} |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} (birth year uncertain) | ਅਕਾਲ ਚਲਾਣਾ {n} (ਜਨਮ ਦਾ ਸਾਲ ਪੱਕਾ ਨਹੀਂ) | निधन {n} (जन्म का साल पक्का नहीं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died c. {n} (sources differ) | ਅਕਾਲ ਚਲਾਣਾ ਲਗਭਗ {n} (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਦੱਸਦੇ ਹਨ) | निधन लगभग {n} (स्रोत अलग-अलग बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} or {m} (sources differ) | ਅਕਾਲ ਚਲਾਣਾ {n} ਜਾਂ {m} (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਦੱਸਦੇ ਹਨ) | निधन {n} या {m} (स्रोत अलग-अलग बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | all died {n} or {m} (sources differ) | ਸਾਰਿਆਂ ਦਾ ਅਕਾਲ ਚਲਾਣਾ {n} ਜਾਂ {m} (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਦੱਸਦੇ ਹਨ) | सबका निधन {n} या {m} (स्रोत अलग-अलग बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died in the 1730s (sources give different years) | ਅਕਾਲ ਚਲਾਣਾ 1730 ਦੇ ਦਹਾਕੇ ਵਿੱਚ (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਸਾਲ ਦੱਸਦੇ ਹਨ) | निधन 1730 के दशक में (स्रोत अलग-अलग साल बताते हैं) |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | early eighteenth century | ਅਠਾਰ੍ਹਵੀਂ ਸਦੀ ਦਾ ਸ਼ੁਰੂ | अठारहवीं सदी की शुरुआत |
+| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | {n} to {m} | {n} ਤੋਂ {m} | {n} से {m} |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Amritsar | ਅੰਮ੍ਰਿਤਸਰ | अमृतसर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Anandpur Sahib | ਅਨੰਦਪੁਰ ਸਾਹਿਬ | आनंदपुर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Talwandi Sabo | ਤਲਵੰਡੀ ਸਾਬੋ | तलवंडी साबो |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Bathinda | ਬਠਿੰਡਾ | बठिंडा |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Patna | ਪਟਨਾ | पटना |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Bihar | ਬਿਹਾਰ | बिहार |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Nanded | ਨਾਂਦੇੜ | नांदेड़ |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Maharashtra | ਮਹਾਰਾਸ਼ਟਰ | महाराष्ट्र |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Chandni Chowk | ਚਾਂਦਨੀ ਚੌਕ | चाँदनी चौक |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Delhi | ਦਿੱਲੀ | दिल्ली |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | New Delhi | ਨਵੀਂ ਦਿੱਲੀ | नई दिल्ली |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Fatehgarh Sahib (Sirhind) | ਫ਼ਤਹਿਗੜ੍ਹ ਸਾਹਿਬ (ਸਰਹਿੰਦ) | फ़तेहगढ़ साहिब (सरहिंद) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Chamkaur Sahib | ਚਮਕੌਰ ਸਾਹਿਬ | चमकौर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Rupnagar | ਰੂਪਨਗਰ | रूपनगर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Goindwal Sahib | ਗੋਇੰਦਵਾਲ ਸਾਹਿਬ | गोइंदवाल साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Goindval | ਗੋਇੰਦਵਾਲ | गोइंदवाल |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Tarn Taran | ਤਰਨ ਤਾਰਨ | तरन तारन |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Khadur Sahib | ਖਡੂਰ ਸਾਹਿਬ | खडूर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sultanpur Lodhi | ਸੁਲਤਾਨਪੁਰ ਲੋਧੀ | सुलतानपुर लोधी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Kapurthala | ਕਪੂਰਥਲਾ | कपूरथला |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Paonta Sahib | ਪਾਉਂਟਾ ਸਾਹਿਬ | पांवटा साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sirmaur | ਸਿਰਮੌਰ | सिरमौर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Himachal Pradesh | ਹਿਮਾਚਲ ਪ੍ਰਦੇਸ਼ | हिमाचल प्रदेश |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Kiratpur Sahib | ਕੀਰਤਪੁਰ ਸਾਹਿਬ | कीरतपुर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Baba Bakala | ਬਾਬਾ ਬਕਾਲਾ | बाबा बकाला |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sri Muktsar Sahib | ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ | श्री मुक्तसर साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Nankana Sahib | ਨਨਕਾਣਾ ਸਾਹਿਬ | ननकाना साहिब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Kartarpur | ਕਰਤਾਰਪੁਰ | करतारपुर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Narowal | ਨਾਰੋਵਾਲ | नारोवाल |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Hasan Abdal | ਹਸਨ ਅਬਦਾਲ | हसन अब्दाल |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Attock | ਅਟਕ | अटक |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Lahore | ਲਾਹੌਰ | लाहौर |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Chuna Mandi | ਚੂਨਾ ਮੰਡੀ | चूना मंडी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Eminabad | ਏਮਨਾਬਾਦ | एमनाबाद |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Gujranwala | ਗੁੱਜਰਾਂਵਾਲਾ | गुजराँवाला |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Farooqabad (Chuharkana) | ਫ਼ਾਰੂਕਾਬਾਦ (ਚੂਹੜਕਾਣਾ) | फ़ारूक़ाबाद (चूहड़काना) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sheikhupura | ਸ਼ੇਖ਼ੂਪੁਰਾ | शेख़ूपुरा |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Prakash Purab | ਪ੍ਰਕਾਸ਼ ਪੁਰਬ | प्रकाश पुरब |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Jyoti Jot | ਜੋਤੀ ਜੋਤਿ ਦਿਵਸ | ज्योति जोत दिवस |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Gurgaddi | ਗੁਰਗੱਦੀ ਦਿਵਸ | गुरगद्दी दिवस |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Rai Bhoi di Talwandi (now Nankana Sahib, Pakistan) | ਰਾਇ ਭੋਇ ਦੀ ਤਲਵੰਡੀ (ਹੁਣ ਨਨਕਾਣਾ ਸਾਹਿਬ, ਪਾਕਿਸਤਾਨ) | राय भोई दी तलवंडी (अब ननकाना साहिब, पाकिस्तान) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Matte di Sarai (now Sarai Naga), near Sri Muktsar Sahib | ਮੱਤੇ ਦੀ ਸਰਾਇ (ਹੁਣ ਸਰਾਇ ਨਾਗਾ), ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ ਦੇ ਨੇੜੇ | मत्ते दी सराय (अब सराय नागा), श्री मुक्तसर साहिब के पास |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Basarke, near Amritsar | ਬਾਸਰਕੇ, ਅੰਮ੍ਰਿਤਸਰ ਦੇ ਨੇੜੇ | बासरके, अमृतसर के पास |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Guru ki Wadali, near Amritsar | ਗੁਰੂ ਕੀ ਵਡਾਲੀ, ਅੰਮ੍ਰਿਤਸਰ ਦੇ ਨੇੜੇ | गुरु की वडाली, अमृतसर के पास |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Patna (now Takht Sri Patna Sahib) | ਪਟਨਾ (ਹੁਣ ਤਖ਼ਤ ਸ੍ਰੀ ਪਟਨਾ ਸਾਹਿਬ) | पटना (अब तख़्त श्री पटना साहिब) |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Zorawar Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਜ਼ੋਰਾਵਰ ਸਿੰਘ ਜੀ | साहिबज़ादा ज़ोरावर सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Fateh Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਫ਼ਤਹਿ ਸਿੰਘ ਜੀ | साहिबज़ादा फ़तेह सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Ajit Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਅਜੀਤ ਸਿੰਘ ਜੀ | साहिबज़ादा अजीत सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sahibzada Jujhar Singh Ji | ਸਾਹਿਬਜ਼ਾਦਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ | साहिबज़ादा जुझार सिंह जी |
+| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | The Chali Mukte (forty liberated ones) | ਚਾਲੀ ਮੁਕਤੇ | चालीस मुक्ते |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Nand Lal Ji | ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ | भाई नंद लाल जी |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Daya Singh Ji | ਭਾਈ ਦਇਆ ਸਿੰਘ ਜੀ | भाई दया सिंह जी |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Jeevan Singh Ji (Bhai Jaita Ji) | ਭਾਈ ਜੀਵਨ ਸਿੰਘ ਜੀ (ਭਾਈ ਜੈਤਾ ਜੀ) | भाई जीवन सिंह जी (भाई जैता जी) |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Prahilad Singh Ji | ਭਾਈ ਪ੍ਰਹਿਲਾਦ ਸਿੰਘ ਜੀ | भाई प्रहलाद सिंह जी |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bhai Desa Singh | ਭਾਈ ਦੇਸਾ ਸਿੰਘ | भाई देसा सिंह |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Giani Gian Singh | ਗਿਆਨੀ ਗਿਆਨ ਸਿੰਘ | ज्ञानी ज्ञान सिंह |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | जापु साहिब |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | बचित्र नाटक |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामा |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app. | SikhNet Play, Apple Music, YouTube ਅਤੇ ਹੋਰ ਸਾਈਟਾਂ ਉੱਤੇ ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਸ ਐਪ ਵਿੱਚ ਕੁਝ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। | SikhNet Play, Apple Music, YouTube और दूसरी साइटों पर भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। इस ऐप में कुछ भी कॉपी नहीं किया गया। |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh-History.com, linked from the SikhLive.com History menu | Sikh-History.com (SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਰਾਹੀਂ) | Sikh-History.com (SikhLive.com के इतिहास मेनू से) |
+| The app's own name, at the top of Home, of the easy Home and of the wide menu (as 'Ask Sangat Saathi' already writes it) (NEW DRAFT) | Sangat Saathi | ਸੰਗਤ ਸਾਥੀ | संगत साथी |
+| src/data/seed/radio.json (the place or kind of a station, under its name in Radio) (NEW DRAFT) | Surrey, BC, Canada | ਸਰੀ, ਬੀ.ਸੀ., ਕੈਨੇਡਾ | सरी, बी.सी., कनाडा |
+| src/data/seed/radio.json (the place or kind of a station, under its name in Radio) (NEW DRAFT) | Punjabi community radio, Australia | ਪੰਜਾਬੀ ਭਾਈਚਾਰੇ ਦਾ ਰੇਡੀਓ, ਆਸਟ੍ਰੇਲੀਆ | पंजाबी समुदाय का रेडियो, ऑस्ट्रेलिया |
+| src/data/seed/radio.json (the place or kind of a station, under its name in Radio) (NEW DRAFT) | Gurbani kirtan, Brampton, Ontario, Canada | ਗੁਰਬਾਣੀ ਕੀਰਤਨ, ਬਰੈਂਪਟਨ, ਓਂਟਾਰੀਓ, ਕੈਨੇਡਾ | गुरबाणी कीर्तन, ब्रैम्पटन, ओंटारियो, कनाडा |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The full moon day. Many sangats hold a diwan or an Akhand Path, and many Gurdwaras keep it as a special day of kirtan. | ਪੂਰੇ ਚੰਦ ਦਾ ਦਿਨ। ਕਈ ਸੰਗਤਾਂ ਦੀਵਾਨ ਜਾਂ ਅਖੰਡ ਪਾਠ ਕਰਵਾਉਂਦੀਆਂ ਹਨ, ਅਤੇ ਕਈ ਗੁਰਦੁਆਰੇ ਇਸ ਨੂੰ ਕੀਰਤਨ ਦੇ ਖ਼ਾਸ ਦਿਨ ਵਜੋਂ ਮਨਾਉਂਦੇ ਹਨ। | पूरे चाँद का दिन। कई संगतें दीवान या अखंड पाठ करवाती हैं, और कई गुरुद्वारे इसे कीर्तन के ख़ास दिन के रूप में मनाते हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The new moon day. Many sangats gather for kirtan, and large melas are held at places such as Sri Tarn Taran Sahib. | ਮੱਸਿਆ ਦਾ ਦਿਨ। ਕਈ ਸੰਗਤਾਂ ਕੀਰਤਨ ਲਈ ਇਕੱਠੀਆਂ ਹੁੰਦੀਆਂ ਹਨ, ਅਤੇ ਸ੍ਰੀ ਤਰਨ ਤਾਰਨ ਸਾਹਿਬ ਵਰਗੀਆਂ ਥਾਵਾਂ ਤੇ ਵੱਡੇ ਮੇਲੇ ਲੱਗਦੇ ਹਨ। | अमावस्या का दिन। कई संगतें कीर्तन के लिए इकट्ठी होती हैं, और श्री तरन तारन साहिब जैसी जगहों पर बड़े मेले लगते हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The fifth day of the bright half of the month. Some Gurdwaras hold a special diwan on Panchami. | ਮਹੀਨੇ ਦੇ ਚਾਨਣੇ ਪੱਖ ਦਾ ਪੰਜਵਾਂ ਦਿਨ। ਕੁਝ ਗੁਰਦੁਆਰੇ ਪੰਚਮੀ ਤੇ ਖ਼ਾਸ ਦੀਵਾਨ ਸਜਾਉਂਦੇ ਹਨ। | महीने के उजले पक्ष का पाँचवाँ दिन। कुछ गुरुद्वारे पंचमी पर ख़ास दीवान सजाते हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The first day of {month}. Sangats gather to hear the Barah Maha (the twelve months) for {month} and the Hukamnama for the new month. | {month} ਦਾ ਪਹਿਲਾ ਦਿਨ। ਸੰਗਤਾਂ {month} ਦਾ ਬਾਰਹ ਮਾਹਾ (ਬਾਰਾਂ ਮਹੀਨੇ) ਅਤੇ ਨਵੇਂ ਮਹੀਨੇ ਦਾ ਹੁਕਮਨਾਮਾ ਸੁਣਨ ਲਈ ਇਕੱਠੀਆਂ ਹੁੰਦੀਆਂ ਹਨ। | {month} का पहला दिन। संगतें {month} का बारह माहा (बारह महीने) और नए महीने का हुकमनामा सुनने के लिए इकट्ठी होती हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Gobind Singh Ji, the tenth Guru, at Patna Sahib in 1666. He created the Khalsa and passed the Guruship to Guru Granth Sahib Ji. | ਦਸਵੇਂ ਗੁਰੂ, ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਦਾ ਜਨਮ 1666 ਵਿੱਚ ਪਟਨਾ ਸਾਹਿਬ ਵਿਖੇ ਹੋਇਆ। ਉਨ੍ਹਾਂ ਨੇ ਖ਼ਾਲਸਾ ਸਾਜਿਆ ਅਤੇ ਗੁਰਗੱਦੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਨੂੰ ਸੌਂਪੀ। | दसवें गुरु, गुरु गोबिंद सिंह जी का जन्म 1666 में पटना साहिब में हुआ। उन्होंने ख़ालसा सजाया और गुरगद्दी गुरु ग्रंथ साहिब जी को सौंपी। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Remembering the forty Singhs who had left Anandpur Sahib, came back with Mai Bhago Ji and gave their lives at Khidrana in 1705. Guru Gobind Singh Ji tore up their letter and called them the Chali Mukte; the place is now Sri Muktsar Sahib. | ਉਨ੍ਹਾਂ ਚਾਲੀ ਸਿੰਘਾਂ ਦੀ ਯਾਦ ਜੋ ਅਨੰਦਪੁਰ ਸਾਹਿਬ ਛੱਡ ਗਏ ਸਨ, ਮਾਈ ਭਾਗੋ ਜੀ ਨਾਲ ਮੁੜ ਆਏ ਅਤੇ 1705 ਵਿੱਚ ਖਿਦਰਾਣਾ ਵਿਖੇ ਜਾਨਾਂ ਵਾਰ ਗਏ। ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਨੇ ਉਨ੍ਹਾਂ ਦੀ ਚਿੱਠੀ ਪਾੜ ਦਿੱਤੀ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਚਾਲੀ ਮੁਕਤੇ ਕਿਹਾ; ਇਹ ਥਾਂ ਹੁਣ ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ ਹੈ। | उन चालीस सिंहों की याद जो आनंदपुर साहिब छोड़ गए थे, माई भागो जी के साथ लौटे और 1705 में खिदराणा में अपनी जान दे दी। गुरु गोबिंद सिंह जी ने उनकी चिट्ठी फाड़ दी और उन्हें चालीस मुक्ते कहा; यह जगह अब श्री मुक्तसर साहिब है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Har Rai Sahib Ji, the seventh Guru, at Kiratpur Sahib in 1630. He is remembered for his gentleness, his herbal dispensary and his care for all living things. | ਸੱਤਵੇਂ ਗੁਰੂ, ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ ਦਾ ਜਨਮ 1630 ਵਿੱਚ ਕੀਰਤਪੁਰ ਸਾਹਿਬ ਵਿਖੇ ਹੋਇਆ। ਉਨ੍ਹਾਂ ਨੂੰ ਕੋਮਲ ਸੁਭਾਅ, ਜੜੀ-ਬੂਟੀਆਂ ਦੇ ਦਵਾਖ਼ਾਨੇ ਅਤੇ ਹਰ ਜੀਵ ਦੀ ਸੰਭਾਲ ਲਈ ਯਾਦ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। | सातवें गुरु, गुरु हर राय साहिब जी का जन्म 1630 में कीरतपुर साहिब में हुआ। उन्हें कोमल स्वभाव, जड़ी-बूटियों के दवाख़ाने और हर जीव की देखभाल के लिए याद किया जाता है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Bhagat Ravidas Ji of Banaras, whose 41 shabads are in Guru Granth Sahib, sang of a city without sorrow, Begumpura, where no one is held low by caste. | ਬਨਾਰਸ ਦੇ ਭਗਤ ਰਵਿਦਾਸ ਜੀ, ਜਿਨ੍ਹਾਂ ਦੇ 41 ਸ਼ਬਦ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਹਨ, ਨੇ ਦੁੱਖ ਤੋਂ ਰਹਿਤ ਸ਼ਹਿਰ ਬੇਗਮਪੁਰਾ ਦਾ ਗੀਤ ਗਾਇਆ, ਜਿੱਥੇ ਜਾਤ ਕਰਕੇ ਕੋਈ ਨੀਵਾਂ ਨਹੀਂ ਸਮਝਿਆ ਜਾਂਦਾ। | बनारस के भगत रविदास जी, जिनके 41 शबद गुरु ग्रंथ साहिब में हैं, ने दुख से रहित शहर बेगमपुरा का गीत गाया, जहाँ जाति के कारण कोई नीचा नहीं माना जाता। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Begun by Guru Gobind Singh Ji at Anandpur Sahib in 1701, the day after Holi: mock battles, gatka, horse riding and kavi darbars, with the Nihang Singhs leading the procession. | ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਨੇ 1701 ਵਿੱਚ ਅਨੰਦਪੁਰ ਸਾਹਿਬ ਵਿਖੇ ਸ਼ੁਰੂ ਕੀਤਾ, ਹੋਲੀ ਤੋਂ ਅਗਲੇ ਦਿਨ: ਨਕਲੀ ਜੰਗਾਂ, ਗਤਕਾ, ਘੋੜਸਵਾਰੀ ਅਤੇ ਕਵੀ ਦਰਬਾਰ, ਅਤੇ ਜਲੂਸ ਦੇ ਅੱਗੇ ਨਿਹੰਗ ਸਿੰਘ। | गुरु गोबिंद सिंह जी ने 1701 में आनंदपुर साहिब में शुरू किया, होली के अगले दिन: नक़ली युद्ध, गतका, घुड़सवारी और कवि दरबार, और जुलूस के आगे निहंग सिंह। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Har Rai Sahib Ji became the seventh Guru in 1644. In the 2003 Nanakshahi calendar this is also the first day of the year. | ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ 1644 ਵਿੱਚ ਸੱਤਵੇਂ ਗੁਰੂ ਬਣੇ। 2003 ਦੇ ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ ਵਿੱਚ ਇਹ ਸਾਲ ਦਾ ਪਹਿਲਾ ਦਿਨ ਵੀ ਹੈ। | गुरु हर राय साहिब जी 1644 में सातवें गुरु बने। 2003 के नानकशाही कैलेंडर में यह साल का पहला दिन भी है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Hargobind Sahib Ji merged with the Divine Light at Kiratpur Sahib in 1644, having named his grandson Guru Har Rai Sahib Ji as Guru. | ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ 1644 ਵਿੱਚ ਕੀਰਤਪੁਰ ਸਾਹਿਬ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ, ਆਪਣੇ ਪੋਤਰੇ ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ ਨੂੰ ਗੁਰੂ ਥਾਪ ਕੇ। | गुरु हरगोबिंद साहिब जी 1644 में कीरतपुर साहिब में ज्योति जोत समाए, अपने पोते गुरु हर राय साहिब जी को गुरु नियुक्त करके। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | At Anandpur Sahib in 1699 Guru Gobind Singh Ji asked who would give their head, gave Amrit to the Panj Pyare and created the Khalsa. It is also the harvest festival of Punjab. | 1699 ਵਿੱਚ ਅਨੰਦਪੁਰ ਸਾਹਿਬ ਵਿਖੇ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਨੇ ਪੁੱਛਿਆ ਕਿ ਕੌਣ ਆਪਣਾ ਸੀਸ ਭੇਟ ਕਰੇਗਾ, ਪੰਜ ਪਿਆਰਿਆਂ ਨੂੰ ਅੰਮ੍ਰਿਤ ਛਕਾਇਆ ਅਤੇ ਖ਼ਾਲਸਾ ਸਾਜਿਆ। ਇਹ ਪੰਜਾਬ ਵਿੱਚ ਫ਼ਸਲ ਦਾ ਤਿਉਹਾਰ ਵੀ ਹੈ। | 1699 में आनंदपुर साहिब में गुरु गोबिंद सिंह जी ने पूछा कि कौन अपना शीश भेंट करेगा, पंज प्यारों को अमृत छकाया और ख़ालसा सजाया। यह पंजाब में फ़सल का त्योहार भी है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Angad Dev Ji merged with the Divine Light at Khadur Sahib in 1552, having chosen Guru Amar Das Ji to follow him. | ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ 1552 ਵਿੱਚ ਖਡੂਰ ਸਾਹਿਬ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ, ਆਪਣੇ ਤੋਂ ਬਾਅਦ ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ ਨੂੰ ਚੁਣ ਕੇ। | गुरु अंगद देव जी 1552 में खडूर साहिब में ज्योति जोत समाए, अपने बाद गुरु अमर दास जी को चुनकर। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Amar Das Ji became the third Guru in 1552, after years of humble service to Guru Angad Dev Ji. | ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ ਦੀ ਕਈ ਸਾਲ ਨਿਮਰਤਾ ਨਾਲ ਸੇਵਾ ਕਰਨ ਤੋਂ ਬਾਅਦ ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ 1552 ਵਿੱਚ ਤੀਜੇ ਗੁਰੂ ਬਣੇ। | गुरु अंगद देव जी की कई साल विनम्र सेवा करने के बाद गुरु अमर दास जी 1552 में तीसरे गुरु बने। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Har Krishan Sahib Ji merged with the Divine Light in Delhi in 1664, after caring for people struck by smallpox. His last words pointed to "Baba Bakale", where Guru Tegh Bahadur Sahib Ji was found. | ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ ਚੇਚਕ ਦੇ ਰੋਗੀਆਂ ਦੀ ਸੇਵਾ ਕਰਨ ਤੋਂ ਬਾਅਦ 1664 ਵਿੱਚ ਦਿੱਲੀ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ। ਉਨ੍ਹਾਂ ਦੇ ਆਖ਼ਰੀ ਸ਼ਬਦਾਂ ਨੇ "ਬਾਬਾ ਬਕਾਲੇ" ਵੱਲ ਇਸ਼ਾਰਾ ਕੀਤਾ, ਜਿੱਥੇ ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ ਮਿਲੇ। | गुरु हर कृष्ण साहिब जी चेचक के रोगियों की सेवा करने के बाद 1664 में दिल्ली में ज्योति जोत समाए। उनके आख़िरी शब्दों ने "बाबा बकाले" की ओर इशारा किया, जहाँ गुरु तेग बहादुर साहिब जी मिले। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Tegh Bahadur Sahib Ji became the ninth Guru in 1664. Makhan Shah Lubana found him at Baba Bakala and called out "Guru ladho re". | ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ 1664 ਵਿੱਚ ਨੌਵੇਂ ਗੁਰੂ ਬਣੇ। ਮੱਖਣ ਸ਼ਾਹ ਲੁਬਾਣਾ ਨੇ ਉਨ੍ਹਾਂ ਨੂੰ ਬਾਬਾ ਬਕਾਲਾ ਵਿਖੇ ਲੱਭਿਆ ਅਤੇ ਪੁਕਾਰਿਆ "ਗੁਰੂ ਲਾਧੋ ਰੇ"। | गुरु तेग बहादुर साहिब जी 1664 में नौवें गुरु बने। मक्खन शाह लुबाणा ने उन्हें बाबा बकाला में खोजा और पुकारा "गुरु लाधो रे"। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Angad Dev Ji, the second Guru, in 1504. He gave the Gurmukhi script its settled form and kept the langar and the sangat growing at Khadur Sahib. | ਦੂਜੇ ਗੁਰੂ, ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ ਦਾ ਜਨਮ 1504 ਵਿੱਚ ਹੋਇਆ। ਉਨ੍ਹਾਂ ਨੇ ਗੁਰਮੁਖੀ ਲਿਪੀ ਨੂੰ ਪੱਕਾ ਰੂਪ ਦਿੱਤਾ ਅਤੇ ਖਡੂਰ ਸਾਹਿਬ ਵਿਖੇ ਲੰਗਰ ਅਤੇ ਸੰਗਤ ਨੂੰ ਵਧਾਇਆ। | दूसरे गुरु, गुरु अंगद देव जी का जन्म 1504 में हुआ। उन्होंने गुरमुखी लिपि को पक्का रूप दिया और खडूर साहिब में लंगर और संगत को बढ़ाया। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Tegh Bahadur Sahib Ji, the ninth Guru, in Amritsar in 1621. His bani in Guru Granth Sahib speaks of courage and of letting go of fear and attachment. | ਨੌਵੇਂ ਗੁਰੂ, ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ ਦਾ ਜਨਮ 1621 ਵਿੱਚ ਅੰਮ੍ਰਿਤਸਰ ਵਿਖੇ ਹੋਇਆ। ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਉਨ੍ਹਾਂ ਦੀ ਬਾਣੀ ਹਿੰਮਤ ਦੀ, ਅਤੇ ਡਰ ਤੇ ਮੋਹ ਛੱਡਣ ਦੀ ਗੱਲ ਕਰਦੀ ਹੈ। | नौवें गुरु, गुरु तेग बहादुर साहिब जी का जन्म 1621 में अमृतसर में हुआ। गुरु ग्रंथ साहिब में उनकी बाणी साहस की, और डर व मोह छोड़ने की बात करती है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Bhagat Dhanna Ji, a farmer from Rajasthan, found the Divine through simple, loving devotion. Four of his shabads are in Guru Granth Sahib. | ਰਾਜਸਥਾਨ ਦੇ ਕਿਸਾਨ ਭਗਤ ਧੰਨਾ ਜੀ ਨੇ ਸਾਦੀ, ਪਿਆਰ ਭਰੀ ਭਗਤੀ ਨਾਲ ਪਰਮਾਤਮਾ ਨੂੰ ਪਾਇਆ। ਉਨ੍ਹਾਂ ਦੇ ਚਾਰ ਸ਼ਬਦ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਹਨ। | राजस्थान के किसान भगत धन्ना जी ने सादी, प्रेम भरी भक्ति से परमात्मा को पाया। उनके चार शबद गुरु ग्रंथ साहिब में हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Arjan Dev Ji, the fifth Guru, at Goindval Sahib in 1563. He built Sri Harmandir Sahib and gathered the Adi Granth. | ਪੰਜਵੇਂ ਗੁਰੂ, ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦਾ ਜਨਮ 1563 ਵਿੱਚ ਗੋਇੰਦਵਾਲ ਸਾਹਿਬ ਵਿਖੇ ਹੋਇਆ। ਉਨ੍ਹਾਂ ਨੇ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਬਣਵਾਇਆ ਅਤੇ ਆਦਿ ਗ੍ਰੰਥ ਦਾ ਸੰਕਲਨ ਕੀਤਾ। | पाँचवें गुरु, गुरु अर्जन देव जी का जन्म 1563 में गोइंदवाल साहिब में हुआ। उन्होंने श्री हरिमंदिर साहिब बनवाया और आदि ग्रंथ का संकलन किया। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Amar Das Ji, the third Guru, in 1479. At Goindval Sahib he asked everyone to eat together in the langar before meeting him, and he spoke against sati and purdah. | ਤੀਜੇ ਗੁਰੂ, ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ ਦਾ ਜਨਮ 1479 ਵਿੱਚ ਹੋਇਆ। ਗੋਇੰਦਵਾਲ ਸਾਹਿਬ ਵਿਖੇ ਉਨ੍ਹਾਂ ਨੇ ਸਭ ਨੂੰ ਕਿਹਾ ਕਿ ਮਿਲਣ ਤੋਂ ਪਹਿਲਾਂ ਲੰਗਰ ਵਿੱਚ ਇਕੱਠੇ ਬੈਠ ਕੇ ਛਕਣ, ਅਤੇ ਉਹ ਸਤੀ ਅਤੇ ਪਰਦੇ ਦੇ ਵਿਰੁੱਧ ਬੋਲੇ। | तीसरे गुरु, गुरु अमर दास जी का जन्म 1479 में हुआ। गोइंदवाल साहिब में उन्होंने सबसे कहा कि मिलने से पहले लंगर में साथ बैठकर छकें, और वे सती और पर्दे के विरुद्ध बोले। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Hargobind Sahib Ji became the sixth Guru in 1606, at eleven years of age, after the martyrdom of Guru Arjan Dev Ji. | ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੀ ਸ਼ਹੀਦੀ ਤੋਂ ਬਾਅਦ ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ 1606 ਵਿੱਚ ਗਿਆਰਾਂ ਸਾਲ ਦੀ ਉਮਰ ਵਿੱਚ ਛੇਵੇਂ ਗੁਰੂ ਬਣੇ। | गुरु अर्जन देव जी की शहीदी के बाद गुरु हरगोबिंद साहिब जी 1606 में ग्यारह साल की उम्र में छठे गुरु बने। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Arjan Dev Ji was tortured and martyred in Lahore in 1606, the first Sikh martyr. Sangats set up chhabeels and serve cold sweet water to everyone who passes. | ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੂੰ 1606 ਵਿੱਚ ਲਾਹੌਰ ਵਿਖੇ ਤਸੀਹੇ ਦੇ ਕੇ ਸ਼ਹੀਦ ਕੀਤਾ ਗਿਆ; ਉਹ ਸਿੱਖਾਂ ਦੇ ਪਹਿਲੇ ਸ਼ਹੀਦ ਸਨ। ਸੰਗਤਾਂ ਛਬੀਲਾਂ ਲਾਉਂਦੀਆਂ ਹਨ ਅਤੇ ਹਰ ਲੰਘਣ ਵਾਲੇ ਨੂੰ ਠੰਢਾ ਮਿੱਠਾ ਜਲ ਛਕਾਉਂਦੀਆਂ ਹਨ। | गुरु अर्जन देव जी को 1606 में लाहौर में यातनाएँ देकर शहीद किया गया; वे सिखों के पहले शहीद थे। संगतें छबीलें लगाती हैं और हर गुज़रने वाले को ठंडा मीठा जल पिलाती हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Baba Banda Singh Bahadur, sent to Punjab by Guru Gobind Singh Ji, ended the rule of Sirhind and gave land to those who worked it. He was martyred in Delhi in 1716 with his young son and hundreds of Singhs. | ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਵੱਲੋਂ ਪੰਜਾਬ ਭੇਜੇ ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ ਨੇ ਸਰਹਿੰਦ ਦਾ ਰਾਜ ਖ਼ਤਮ ਕੀਤਾ ਅਤੇ ਜ਼ਮੀਨ ਵਾਹੁਣ ਵਾਲਿਆਂ ਨੂੰ ਦਿੱਤੀ। ਉਨ੍ਹਾਂ ਨੂੰ 1716 ਵਿੱਚ ਦਿੱਲੀ ਵਿਖੇ ਆਪਣੇ ਛੋਟੇ ਪੁੱਤਰ ਅਤੇ ਸੈਂਕੜੇ ਸਿੰਘਾਂ ਸਮੇਤ ਸ਼ਹੀਦ ਕੀਤਾ ਗਿਆ। | गुरु गोबिंद सिंह जी द्वारा पंजाब भेजे गए बाबा बंदा सिंह बहादुर ने सरहिंद का राज ख़त्म किया और ज़मीन जोतने वालों को दी। उन्हें 1716 में दिल्ली में अपने छोटे पुत्र और सैकड़ों सिंहों सहित शहीद किया गया। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Bhagat Kabir Ji, a weaver of Banaras, has more bani in Guru Granth Sahib than any other Bhagat. He spoke plainly against empty ritual and caste. | ਬਨਾਰਸ ਦੇ ਜੁਲਾਹੇ ਭਗਤ ਕਬੀਰ ਜੀ ਦੀ ਬਾਣੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਹੋਰ ਕਿਸੇ ਵੀ ਭਗਤ ਨਾਲੋਂ ਵੱਧ ਹੈ। ਉਹ ਫੋਕੇ ਕਰਮ-ਕਾਂਡ ਅਤੇ ਜਾਤ-ਪਾਤ ਦੇ ਵਿਰੁੱਧ ਸਾਫ਼ ਬੋਲੇ। | बनारस के जुलाहे भगत कबीर जी की बाणी गुरु ग्रंथ साहिब में किसी भी और भगत से ज़्यादा है। वे खोखले कर्मकांड और जात-पात के विरुद्ध साफ़ बोले। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Hargobind Sahib Ji, the sixth Guru, at Guru ki Wadali in 1595. He wore two swords, of Miri and Piri, and built the Akal Takht. | ਛੇਵੇਂ ਗੁਰੂ, ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ ਦਾ ਜਨਮ 1595 ਵਿੱਚ ਗੁਰੂ ਕੀ ਵਡਾਲੀ ਵਿਖੇ ਹੋਇਆ। ਉਨ੍ਹਾਂ ਨੇ ਮੀਰੀ ਅਤੇ ਪੀਰੀ ਦੀਆਂ ਦੋ ਤਲਵਾਰਾਂ ਪਹਿਨੀਆਂ ਅਤੇ ਅਕਾਲ ਤਖ਼ਤ ਬਣਵਾਇਆ। | छठे गुरु, गुरु हरगोबिंद साहिब जी का जन्म 1595 में गुरु की वडाली में हुआ। उन्होंने मीरी और पीरी की दो तलवारें धारण कीं और अकाल तख़्त बनवाया। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Har Krishan Sahib Ji, the eighth Guru, at Kiratpur Sahib in 1656. Guru at five, he served the sick of Delhi during an epidemic; Gurdwara Bangla Sahib stands where he stayed. | ਅੱਠਵੇਂ ਗੁਰੂ, ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ ਦਾ ਜਨਮ 1656 ਵਿੱਚ ਕੀਰਤਪੁਰ ਸਾਹਿਬ ਵਿਖੇ ਹੋਇਆ। ਪੰਜ ਸਾਲ ਦੀ ਉਮਰ ਵਿੱਚ ਗੁਰੂ ਬਣੇ, ਉਨ੍ਹਾਂ ਨੇ ਮਹਾਂਮਾਰੀ ਵੇਲੇ ਦਿੱਲੀ ਦੇ ਰੋਗੀਆਂ ਦੀ ਸੇਵਾ ਕੀਤੀ; ਜਿੱਥੇ ਉਹ ਠਹਿਰੇ ਸਨ, ਉੱਥੇ ਗੁਰਦੁਆਰਾ ਬੰਗਲਾ ਸਾਹਿਬ ਹੈ। | आठवें गुरु, गुरु हर कृष्ण साहिब जी का जन्म 1656 में कीरतपुर साहिब में हुआ। पाँच साल की उम्र में गुरु बने, उन्होंने महामारी के समय दिल्ली के रोगियों की सेवा की; जहाँ वे ठहरे थे, वहाँ गुरुद्वारा बंगला साहिब है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | In 1604 Guru Arjan Dev Ji installed the newly written Adi Granth at Sri Harmandir Sahib, with Baba Buddha Ji as the first granthi. | 1604 ਵਿੱਚ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੇ ਨਵੇਂ ਲਿਖੇ ਆਦਿ ਗ੍ਰੰਥ ਦਾ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਵਿਖੇ ਪ੍ਰਕਾਸ਼ ਕੀਤਾ, ਅਤੇ ਬਾਬਾ ਬੁੱਢਾ ਜੀ ਪਹਿਲੇ ਗ੍ਰੰਥੀ ਬਣੇ। | 1604 में गुरु अर्जन देव जी ने नए लिखे आदि ग्रंथ का श्री हरिमंदिर साहिब में प्रकाश किया, और बाबा बुड्ढा जी पहले ग्रंथी बने। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Amar Das Ji merged with the Divine Light at Goindval Sahib in 1574, after naming Guru Ram Das Ji as the fourth Guru. | ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ 1574 ਵਿੱਚ ਗੋਇੰਦਵਾਲ ਸਾਹਿਬ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ, ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ ਨੂੰ ਚੌਥਾ ਗੁਰੂ ਥਾਪਣ ਤੋਂ ਬਾਅਦ। | गुरु अमर दास जी 1574 में गोइंदवाल साहिब में ज्योति जोत समाए, गुरु राम दास जी को चौथा गुरु नियुक्त करने के बाद। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Ram Das Ji became the fourth Guru in 1574. | ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ 1574 ਵਿੱਚ ਚੌਥੇ ਗੁਰੂ ਬਣੇ। | गुरु राम दास जी 1574 में चौथे गुरु बने। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Ram Das Ji merged with the Divine Light at Goindval Sahib in 1581, with Guru Arjan Dev Ji as the fifth Guru. | ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ 1581 ਵਿੱਚ ਗੋਇੰਦਵਾਲ ਸਾਹਿਬ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ, ਅਤੇ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਪੰਜਵੇਂ ਗੁਰੂ ਹੋਏ। | गुरु राम दास जी 1581 में गोइंदवाल साहिब में ज्योति जोत समाए, और गुरु अर्जन देव जी पाँचवें गुरु हुए। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Arjan Dev Ji became the fifth Guru in 1581. | ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ 1581 ਵਿੱਚ ਪੰਜਵੇਂ ਗੁਰੂ ਬਣੇ। | गुरु अर्जन देव जी 1581 में पाँचवें गुरु बने। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Nanak Dev Ji bowed before Bhai Lehna Ji, named him Angad (a part of himself) and made him the second Guru in 1539. | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਨੇ ਭਾਈ ਲਹਿਣਾ ਜੀ ਅੱਗੇ ਸੀਸ ਨਿਵਾਇਆ, ਉਨ੍ਹਾਂ ਦਾ ਨਾਮ ਅੰਗਦ (ਆਪਣਾ ਅੰਗ) ਰੱਖਿਆ ਅਤੇ 1539 ਵਿੱਚ ਉਨ੍ਹਾਂ ਨੂੰ ਦੂਜਾ ਗੁਰੂ ਥਾਪਿਆ। | गुरु नानक देव जी ने भाई लहणा जी के आगे शीश झुकाया, उनका नाम अंगद (अपना अंग) रखा और 1539 में उन्हें दूसरा गुरु नियुक्त किया। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Nanak Dev Ji merged with the Divine Light at Kartarpur in 1539, after passing the Guruship to Guru Angad Dev Ji. | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ 1539 ਵਿੱਚ ਕਰਤਾਰਪੁਰ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ, ਗੁਰਗੱਦੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ ਨੂੰ ਸੌਂਪਣ ਤੋਂ ਬਾਅਦ। | गुरु नानक देव जी 1539 में करतारपुर में ज्योति जोत समाए, गुरगद्दी गुरु अंगद देव जी को सौंपने के बाद। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Ram Das Ji, the fourth Guru, in Lahore in 1534. He founded the city of Amritsar (then Ramdaspur) and wrote the Laavan sung at every Anand Karaj. | ਚੌਥੇ ਗੁਰੂ, ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ ਦਾ ਜਨਮ 1534 ਵਿੱਚ ਲਾਹੌਰ ਵਿਖੇ ਹੋਇਆ। ਉਨ੍ਹਾਂ ਨੇ ਅੰਮ੍ਰਿਤਸਰ ਸ਼ਹਿਰ (ਉਦੋਂ ਰਾਮਦਾਸਪੁਰ) ਵਸਾਇਆ ਅਤੇ ਲਾਵਾਂ ਰਚੀਆਂ, ਜੋ ਹਰ ਅਨੰਦ ਕਾਰਜ ਵਿੱਚ ਗਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ। | चौथे गुरु, गुरु राम दास जी का जन्म 1534 में लाहौर में हुआ। उन्होंने अमृतसर शहर (तब रामदासपुर) बसाया और लावाँ की रचना की, जो हर आनंद कारज में गाई जाती हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Har Rai Sahib Ji merged with the Divine Light at Kiratpur Sahib in 1661, naming his young son Guru Har Krishan Sahib Ji as Guru. | ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ 1661 ਵਿੱਚ ਕੀਰਤਪੁਰ ਸਾਹਿਬ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ, ਆਪਣੇ ਛੋਟੇ ਪੁੱਤਰ ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ ਨੂੰ ਗੁਰੂ ਥਾਪ ਕੇ। | गुरु हर राय साहिब जी 1661 में कीरतपुर साहिब में ज्योति जोत समाए, अपने छोटे पुत्र गुरु हर कृष्ण साहिब जी को गुरु नियुक्त करके। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Har Krishan Sahib Ji became the eighth Guru in 1661, at five years of age. | ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ 1661 ਵਿੱਚ ਪੰਜ ਸਾਲ ਦੀ ਉਮਰ ਵਿੱਚ ਅੱਠਵੇਂ ਗੁਰੂ ਬਣੇ। | गुरु हर कृष्ण साहिब जी 1661 में पाँच साल की उम्र में आठवें गुरु बने। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | At Hazur Sahib in 1708 Guru Gobind Singh Ji gave the Guruship for ever to Guru Granth Sahib Ji. Since then the Sikhs have had no human Guru: the Guru is the Shabad. | 1708 ਵਿੱਚ ਹਜ਼ੂਰ ਸਾਹਿਬ ਵਿਖੇ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਨੇ ਸਦਾ ਲਈ ਗੁਰਗੱਦੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਨੂੰ ਸੌਂਪੀ। ਉਦੋਂ ਤੋਂ ਸਿੱਖਾਂ ਦਾ ਕੋਈ ਦੇਹਧਾਰੀ ਗੁਰੂ ਨਹੀਂ: ਗੁਰੂ ਸ਼ਬਦ ਹੈ। | 1708 में हज़ूर साहिब में गुरु गोबिंद सिंह जी ने सदा के लिए गुरगद्दी गुरु ग्रंथ साहिब जी को सौंपी। तब से सिखों का कोई देहधारी गुरु नहीं: गुरु शबद है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Gobind Singh Ji merged with the Divine Light at Hazur Sahib, Nanded, in 1708, after giving the Guruship to Guru Granth Sahib Ji. | ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ 1708 ਵਿੱਚ ਹਜ਼ੂਰ ਸਾਹਿਬ, ਨਾਂਦੇੜ ਵਿਖੇ ਜੋਤੀ ਜੋਤ ਸਮਾਏ, ਗੁਰਗੱਦੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਨੂੰ ਸੌਂਪਣ ਤੋਂ ਬਾਅਦ। | गुरु गोबिंद सिंह जी 1708 में हज़ूर साहिब, नांदेड़ में ज्योति जोत समाए, गुरगद्दी गुरु ग्रंथ साहिब जी को सौंपने के बाद। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Hargobind Sahib Ji came back to Amritsar from Gwalior fort, bringing 52 imprisoned kings out with him. Sri Harmandir Sahib is lit up and the sangat gathers on the evening of Diwali. | ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ ਗਵਾਲੀਅਰ ਦੇ ਕਿਲ੍ਹੇ ਤੋਂ 52 ਕੈਦੀ ਰਾਜਿਆਂ ਨੂੰ ਆਪਣੇ ਨਾਲ ਛੁਡਾ ਕੇ ਅੰਮ੍ਰਿਤਸਰ ਮੁੜੇ। ਦੀਵਾਲੀ ਦੀ ਸ਼ਾਮ ਨੂੰ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਵਿਖੇ ਰੌਸ਼ਨੀ ਕੀਤੀ ਜਾਂਦੀ ਹੈ ਅਤੇ ਸੰਗਤ ਜੁੜਦੀ ਹੈ। | गुरु हरगोबिंद साहिब जी ग्वालियर के क़िले से 52 क़ैदी राजाओं को अपने साथ छुड़ाकर अमृतसर लौटे। दीवाली की शाम को श्री हरिमंदिर साहिब में रोशनी की जाती है और संगत जुड़ती है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Baba Deep Singh Ji, a scholar who wrote out copies of Guru Granth Sahib, fought his way to Amritsar in 1757 to free Sri Harmandir Sahib and gave his life at its parikrama. | ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਉਤਾਰੇ ਲਿਖਣ ਵਾਲੇ ਵਿਦਵਾਨ ਬਾਬਾ ਦੀਪ ਸਿੰਘ ਜੀ 1757 ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਨੂੰ ਆਜ਼ਾਦ ਕਰਵਾਉਣ ਲਈ ਲੜਦੇ ਹੋਏ ਅੰਮ੍ਰਿਤਸਰ ਪਹੁੰਚੇ ਅਤੇ ਉਸ ਦੀ ਪਰਿਕਰਮਾ ਵਿੱਚ ਜਾਨ ਵਾਰ ਦਿੱਤੀ। | गुरु ग्रंथ साहिब की प्रतियाँ लिखने वाले विद्वान बाबा दीप सिंह जी 1757 में श्री हरिमंदिर साहिब को आज़ाद कराने के लिए लड़ते हुए अमृतसर पहुँचे और उसकी परिक्रमा में अपनी जान दे दी। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Bhagat Namdev Ji, a calico printer from Maharashtra, spent his last years in Punjab at Ghuman. Sixty-one of his shabads are in Guru Granth Sahib. | ਮਹਾਰਾਸ਼ਟਰ ਦੇ ਛੀਂਬੇ ਭਗਤ ਨਾਮਦੇਵ ਜੀ ਨੇ ਆਪਣੇ ਆਖ਼ਰੀ ਸਾਲ ਪੰਜਾਬ ਵਿੱਚ ਘੁਮਾਣ ਵਿਖੇ ਬਿਤਾਏ। ਉਨ੍ਹਾਂ ਦੇ ਇਕਾਹਠ ਸ਼ਬਦ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ ਹਨ। | महाराष्ट्र के कपड़ा छापने वाले भगत नामदेव जी ने अपने आख़िरी साल पंजाब में घुमाण में बिताए। उनके इकसठ शबद गुरु ग्रंथ साहिब में हैं। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | The birth of Guru Nanak Dev Ji, the first Guru, at Rai Bhoi di Talwandi (now Nankana Sahib) in 1469. Sangats hold Akhand Paths, Nagar Kirtans and kirtan through the night; it is kept on the full moon of Katak. | ਪਹਿਲੇ ਗੁਰੂ, ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦਾ ਜਨਮ 1469 ਵਿੱਚ ਰਾਇ ਭੋਇ ਦੀ ਤਲਵੰਡੀ (ਹੁਣ ਨਨਕਾਣਾ ਸਾਹਿਬ) ਵਿਖੇ ਹੋਇਆ। ਸੰਗਤਾਂ ਅਖੰਡ ਪਾਠ, ਨਗਰ ਕੀਰਤਨ ਅਤੇ ਸਾਰੀ ਰਾਤ ਕੀਰਤਨ ਕਰਦੀਆਂ ਹਨ; ਇਹ ਕੱਤਕ ਦੀ ਪੂਰਨਮਾਸ਼ੀ ਨੂੰ ਮਨਾਇਆ ਜਾਂਦਾ ਹੈ। | पहले गुरु, गुरु नानक देव जी का जन्म 1469 में राय भोई दी तलवंडी (अब ननकाना साहिब) में हुआ। संगतें अखंड पाठ, नगर कीर्तन और रात भर कीर्तन करती हैं; यह कत्तक की पूरनमाशी को मनाया जाता है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Gobind Singh Ji became the tenth Guru in 1675, at nine years of age, when his father went to Delhi to give his life. | ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ 1675 ਵਿੱਚ ਨੌਂ ਸਾਲ ਦੀ ਉਮਰ ਵਿੱਚ ਦਸਵੇਂ ਗੁਰੂ ਬਣੇ, ਜਦੋਂ ਉਨ੍ਹਾਂ ਦੇ ਪਿਤਾ ਜੀ ਸੀਸ ਦੇਣ ਲਈ ਦਿੱਲੀ ਗਏ। | गुरु गोबिंद सिंह जी 1675 में नौ साल की उम्र में दसवें गुरु बने, जब उनके पिता जी शीश देने के लिए दिल्ली गए। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Guru Tegh Bahadur Sahib Ji gave his life in Delhi in 1675 for the freedom of others to follow their own faith. Gurdwara Sis Ganj Sahib marks the place. | ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ ਨੇ 1675 ਵਿੱਚ ਦਿੱਲੀ ਵਿਖੇ ਦੂਜਿਆਂ ਦੀ ਆਪਣਾ ਧਰਮ ਮੰਨਣ ਦੀ ਆਜ਼ਾਦੀ ਲਈ ਆਪਣੀ ਜਾਨ ਦਿੱਤੀ। ਉਸ ਥਾਂ ਤੇ ਗੁਰਦੁਆਰਾ ਸੀਸ ਗੰਜ ਸਾਹਿਬ ਹੈ। | गुरु तेग बहादुर साहिब जी ने 1675 में दिल्ली में दूसरों की अपना धर्म मानने की आज़ादी के लिए अपनी जान दी। उस जगह पर गुरुद्वारा सीस गंज साहिब है। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Sahibzada Ajit Singh Ji and Sahibzada Jujhar Singh Ji, the elder sons of Guru Gobind Singh Ji, fell fighting at Chamkaur Sahib in 1704, aged 17 and 13. | ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਦੇ ਵੱਡੇ ਸਾਹਿਬਜ਼ਾਦੇ, ਸਾਹਿਬਜ਼ਾਦਾ ਅਜੀਤ ਸਿੰਘ ਜੀ ਅਤੇ ਸਾਹਿਬਜ਼ਾਦਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ, 1704 ਵਿੱਚ ਚਮਕੌਰ ਸਾਹਿਬ ਵਿਖੇ ਲੜਦੇ ਹੋਏ ਸ਼ਹੀਦ ਹੋਏ; ਉਨ੍ਹਾਂ ਦੀ ਉਮਰ 17 ਅਤੇ 13 ਸਾਲ ਸੀ। | गुरु गोबिंद सिंह जी के बड़े साहिबज़ादे, साहिबज़ादा अजीत सिंह जी और साहिबज़ादा जुझार सिंह जी, 1704 में चमकौर साहिब में लड़ते हुए शहीद हुए; उनकी उम्र 17 और 13 साल थी। |
+| Calendar, a day opened (what the day is; src/data/seed/events.json) (NEW DRAFT) | Sahibzada Zorawar Singh Ji (9) and Sahibzada Fateh Singh Ji (7) would not give up their faith and were bricked up alive at Sirhind in 1704; Mata Gujri Ji left the world the same day. Fatehgarh Sahib marks the place. | ਸਾਹਿਬਜ਼ਾਦਾ ਜ਼ੋਰਾਵਰ ਸਿੰਘ ਜੀ (9) ਅਤੇ ਸਾਹਿਬਜ਼ਾਦਾ ਫ਼ਤਹਿ ਸਿੰਘ ਜੀ (7) ਨੇ ਆਪਣਾ ਧਰਮ ਨਹੀਂ ਛੱਡਿਆ ਅਤੇ 1704 ਵਿੱਚ ਸਰਹਿੰਦ ਵਿਖੇ ਜਿਉਂਦੇ ਨੀਂਹਾਂ ਵਿੱਚ ਚਿਣ ਦਿੱਤੇ ਗਏ; ਉਸੇ ਦਿਨ ਮਾਤਾ ਗੁਜਰੀ ਜੀ ਵੀ ਸੰਸਾਰ ਤੋਂ ਵਿਦਾ ਹੋਏ। ਉਸ ਥਾਂ ਤੇ ਫ਼ਤਹਿਗੜ੍ਹ ਸਾਹਿਬ ਹੈ। | साहिबज़ादा ज़ोरावर सिंह जी (9) और साहिबज़ादा फ़तेह सिंह जी (7) ने अपना धर्म नहीं छोड़ा और 1704 में सरहिंद में ज़िंदा दीवार में चुन दिए गए; उसी दिन माता गुजरी जी भी संसार से विदा हुईं। उस जगह पर फ़तेहगढ़ साहिब है। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Checked: the published SGPC jantri for {year} gives the same Bikrami Sangrand. | ਜਾਂਚਿਆ: {year} ਦੀ ਛਪੀ SGPC ਜੰਤਰੀ ਵਿੱਚ ਵੀ ਇਹੀ ਬਿਕ੍ਰਮੀ ਸੰਗਰਾਂਦ ਹੈ। | जाँचा गया: {year} की छपी SGPC जंत्री में भी यही बिक्रमी संगरांद है। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Checked: the published SGPC jantri for {year} gives this day. | ਜਾਂਚਿਆ: {year} ਦੀ ਛਪੀ SGPC ਜੰਤਰੀ ਵਿੱਚ ਇਹੀ ਦਿਨ ਹੈ। | जाँचा गया: {year} की छपी SGPC जंत्री में यही दिन है। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | The SGPC jantri (Bikrami) gives the same day. | SGPC ਜੰਤਰੀ (ਬਿਕ੍ਰਮੀ) ਵਿੱਚ ਵੀ ਇਹੀ ਦਿਨ ਹੈ। | SGPC जंत्री (बिक्रमी) में भी यही दिन है। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {n} {month} of the Nanakshahi ({year}) calendar. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: ਨਾਨਕਸ਼ਾਹੀ ({year}) ਕੈਲੰਡਰ ਦੀ {n} {month}। | तारीख़ का नियम: नानकशाही ({year}) कैलेंडर की {n} {month}। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {n} {month} of the Bikrami solar month, worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: ਬਿਕ੍ਰਮੀ ਸੂਰਜੀ ਮਹੀਨੇ ਦੀ {n} {month}, ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: बिक्रमी सौर महीने की {n} {month}, ऐप ने सूरज और चाँद से निकाली। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {month} {half} {n}, worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: {month} {half} {n}, ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: {month} {half} {n}, ऐप ने सूरज और चाँद से निकाली। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {day} of {month}, worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: {month} ਦੀ {day}, ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: {month} की {day}, ऐप ने सूरज और चाँद से निकाली। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: {day} of {month} (lunar month), the day that begins with the {tithi} tithi at sunrise in Amritsar (worked out by the app from the sun and moon). | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: {month} (ਚੰਦਰ ਮਹੀਨਾ) ਦੀ {day}, ਯਾਨੀ ਉਹ ਦਿਨ ਜਦੋਂ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਸੂਰਜ ਚੜ੍ਹਨ ਵੇਲੇ {tithi} ਦੀ ਤਿਥ ਹੋਵੇ (ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ)। | तारीख़ का नियम: {month} (चंद्र मास) की {day}, यानी वह दिन जब अमृतसर में सूरज निकलते समय {tithi} की तिथि हो (ऐप ने सूरज और चाँद से निकाली)। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: the evening of Masya in Katak (Diwali), worked out by the app from the sun and moon. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: ਕੱਤਕ ਦੀ ਮੱਸਿਆ ਦੀ ਸ਼ਾਮ (ਦੀਵਾਲੀ), ਐਪ ਨੇ ਸੂਰਜ ਅਤੇ ਚੰਦ ਤੋਂ ਕੱਢੀ। | तारीख़ का नियम: कत्तक की मस्सिया की शाम (दीवाली), ऐप ने सूरज और चाँद से निकाली। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Date rule: the historical date. | ਤਾਰੀਖ਼ ਦਾ ਨਿਯਮ: ਇਤਿਹਾਸਕ ਤਾਰੀਖ਼। | तारीख़ का नियम: ऐतिहासिक तारीख़। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Other date: {date} in the SGPC jantri (Bikrami) ({month} {half} {n}). | ਹੋਰ ਤਾਰੀਖ਼: SGPC ਜੰਤਰੀ (ਬਿਕ੍ਰਮੀ) ਵਿੱਚ {date} ({month} {half} {n})। | दूसरी तारीख़: SGPC जंत्री (बिक्रमी) में {date} ({month} {half} {n})। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Other date: {date} in the SGPC jantri (Bikrami) ({n} {month} of the Bikrami solar month). | ਹੋਰ ਤਾਰੀਖ਼: SGPC ਜੰਤਰੀ (ਬਿਕ੍ਰਮੀ) ਵਿੱਚ {date} (ਬਿਕ੍ਰਮੀ ਸੂਰਜੀ ਮਹੀਨੇ ਦੀ {n} {month})। | दूसरी तारीख़: SGPC जंत्री (बिक्रमी) में {date} (बिक्रमी सौर महीने की {n} {month})। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Other date: {date} in the SGPC jantri (Bikrami) ({day} of {month}). | ਹੋਰ ਤਾਰੀਖ਼: SGPC ਜੰਤਰੀ (ਬਿਕ੍ਰਮੀ) ਵਿੱਚ {date} ({month} ਦੀ {day})। | दूसरी तारीख़: SGPC जंत्री (बिक्रमी) में {date} ({month} की {day})। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Other date: {date} in the SGPC jantri (Bikrami), when the sun enters the next sign of the zodiac. | ਹੋਰ ਤਾਰੀਖ਼: SGPC ਜੰਤਰੀ (ਬਿਕ੍ਰਮੀ) ਵਿੱਚ {date}, ਜਦੋਂ ਸੂਰਜ ਅਗਲੀ ਰਾਸ਼ੀ ਵਿੱਚ ਜਾਂਦਾ ਹੈ। | दूसरी तारीख़: SGPC जंत्री (बिक्रमी) में {date}, जब सूरज अगली राशि में जाता है। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Needs review: The calendars differ on this day. | ਜਾਂਚ ਬਾਕੀ: ਇਸ ਦਿਨ ਬਾਰੇ ਕੈਲੰਡਰ ਵੱਖ-ਵੱਖ ਹਨ। | जाँच बाकी: इस दिन के बारे में कैलेंडर अलग-अलग हैं। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Needs review: The tithi changes close to sunrise, so some calendars may show the day next to it. | ਜਾਂਚ ਬਾਕੀ: ਤਿਥ ਸੂਰਜ ਚੜ੍ਹਨ ਦੇ ਨੇੜੇ ਬਦਲਦੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਕੈਲੰਡਰ ਇਸ ਦੇ ਨਾਲ ਦਾ ਦਿਨ ਦਿਖਾ ਸਕਦੇ ਹਨ। | जाँच बाकी: तिथि सूरज निकलने के आसपास बदलती है, इसलिए कुछ कैलेंडर इसके साथ का दिन दिखा सकते हैं। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Needs review: The moment that sets this day is close to sunrise, so some calendars may show the day next to it. | ਜਾਂਚ ਬਾਕੀ: ਇਹ ਦਿਨ ਤੈਅ ਕਰਨ ਵਾਲਾ ਪਲ ਸੂਰਜ ਚੜ੍ਹਨ ਦੇ ਨੇੜੇ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਕੈਲੰਡਰ ਇਸ ਦੇ ਨਾਲ ਦਾ ਦਿਨ ਦਿਖਾ ਸਕਦੇ ਹਨ। | जाँच बाकी: यह दिन तय करने वाला पल सूरज निकलने के आसपास है, इसलिए कुछ कैलेंडर इसके साथ का दिन दिखा सकते हैं। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Needs review: Kept on {n} {month} of the Bikrami solar month, as the SGPC observed it in {year}; we found no {year2} Nanakshahi date for it. | ਜਾਂਚ ਬਾਕੀ: ਬਿਕ੍ਰਮੀ ਸੂਰਜੀ ਮਹੀਨੇ ਦੀ {n} {month} ਨੂੰ ਮਨਾਇਆ ਜਾਂਦਾ ਹੈ, ਜਿਵੇਂ SGPC ਨੇ {year} ਵਿੱਚ ਮਨਾਇਆ; ਸਾਨੂੰ ਇਸ ਲਈ {year2} ਦੀ ਕੋਈ ਨਾਨਕਸ਼ਾਹੀ ਤਾਰੀਖ਼ ਨਹੀਂ ਮਿਲੀ। | जाँच बाकी: बिक्रमी सौर महीने की {n} {month} को मनाया जाता है, जैसे SGPC ने {year} में मनाया; हमें इसके लिए {year2} की कोई नानकशाही तारीख़ नहीं मिली। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Needs review: Published calendars for {year} put this day both in the regular and in the extra (adhik) month of Jeth. | ਜਾਂਚ ਬਾਕੀ: {year} ਦੇ ਛਪੇ ਕੈਲੰਡਰ ਇਸ ਦਿਨ ਨੂੰ ਜੇਠ ਦੇ ਆਮ ਮਹੀਨੇ ਵਿੱਚ ਵੀ ਅਤੇ ਵਾਧੂ (ਅਧਿਕ) ਮਹੀਨੇ ਵਿੱਚ ਵੀ ਰੱਖਦੇ ਹਨ। | जाँच बाकी: {year} के छपे कैलेंडर इस दिन को जेठ के आम महीने में भी और अतिरिक्त (अधिक) महीने में भी रखते हैं। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Needs review: This is the historical date ({date}). We found no {year} Nanakshahi date for it, and the SGPC marks it on a day that moves each year ({date2}). | ਜਾਂਚ ਬਾਕੀ: ਇਹ ਇਤਿਹਾਸਕ ਤਾਰੀਖ਼ ਹੈ ({date})। ਸਾਨੂੰ ਇਸ ਲਈ {year} ਦੀ ਕੋਈ ਨਾਨਕਸ਼ਾਹੀ ਤਾਰੀਖ਼ ਨਹੀਂ ਮਿਲੀ, ਅਤੇ SGPC ਇਸ ਨੂੰ ਅਜਿਹੇ ਦਿਨ ਮਨਾਉਂਦੀ ਹੈ ਜੋ ਹਰ ਸਾਲ ਬਦਲਦਾ ਹੈ ({date2})। | जाँच बाकी: यह ऐतिहासिक तारीख़ है ({date})। हमें इसके लिए {year} की कोई नानकशाही तारीख़ नहीं मिली, और SGPC इसे ऐसे दिन मनाती है जो हर साल बदलता है ({date2})। |
+| Calendar, a day opened (how its date was found; src/data/seed/events.json) (NEW DRAFT) | Please ask your Gurdwara or a granthi which day your sangat keeps. | ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਜਾਂ ਗ੍ਰੰਥੀ ਤੋਂ ਪੁੱਛੋ ਕਿ ਤੁਹਾਡੀ ਸੰਗਤ ਕਿਹੜਾ ਦਿਨ ਮਨਾਉਂਦੀ ਹੈ। | कृपया अपने गुरुद्वारे या ग्रंथी से पूछें कि आपकी संगत कौन-सा दिन मनाती है। |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Live kirtan | ਲਾਈਵ ਕੀਰਤਨ | लाइव कीर्तन |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Dasam Granth | ਦਸਮ ਗ੍ਰੰਥ | दसम ग्रंथ |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Kirtan and Shabads | ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ | कीर्तन और शबद |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Nitnem and Paths | ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ | नितनेम और पाठ |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Katha and Vichar | ਕਥਾ ਅਤੇ ਵਿਚਾਰ | कथा और विचार |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Dhadi and Vaaran | ਢਾਡੀ ਅਤੇ ਵਾਰਾਂ | ढाडी और वारां |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Sikh Songs | ਸਿੱਖ ਗੀਤ | सिख गीत |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Sevadar | ਸੇਵਾਦਾਰ | सेवादार |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Scholar | ਵਿਦਵਾਨ | विद्वान |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Martyr | ਸ਼ਹੀਦ | शहीद |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Warrior | ਯੋਧਾ | योद्धा |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Leader | ਆਗੂ | नेता |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | So Dar, So Purakh (Rehras) | ਸੋ ਦਰੁ, ਸੋ ਪੁਰਖੁ (ਰਹਰਾਸਿ) | सो दर, सो पुरख (रहरासि) |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Saloks, Savaiye and Mundavani | ਸਲੋਕ, ਸਵਈਏ ਅਤੇ ਮੁੰਦਾਵਣੀ | सलोक, सवैये और मुंदावणी |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Shared with the owner's confirmation; source GurmatVeechar.com | ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com | मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | From an outside site. Not made by Sangat Saathi. | ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ। | बाहरी साइट से। संगत साथी का बनाया हुआ नहीं। |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | From {site}. Not made by Sangat Saathi. | {site} ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ। | {site} से। संगत साथी का बनाया हुआ नहीं। |
+| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | Card, wallpaper and status cards | ਕਾਰਡ, ਵਾਲਪੇਪਰ ਅਤੇ ਸਟੇਟਸ ਕਾਰਡ | कार्ड, वॉलपेपर और स्टेटस कार्ड |
+| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | By orator, and of each bani and Ang | ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ, ਅਤੇ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ | कथावाचक के अनुसार, और हर बाणी और अंग की |
+| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | Read and listen, from Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ | श्री हरमंदिर साहिब से पढ़ें और सुनें |
+| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | within about 2 km | ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | लगभग 2 कि.मी. के भीतर |
+| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | about {km} km | ਲਗਭਗ {km} ਕਿ.ਮੀ. | लगभग {km} कि.मी. |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -3608,6 +3827,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | patience | ਕਾਹਲੀ ਨਾ ਕਰਨਾ, ਧੀਰਜ | सब्र |
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | plant | ਪੌਦਾ | पौधा |
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | grows | ਵੱਡਾ ਹੁੰਦਾ | बढ़ता |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | जापु साहिब |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | बचित्र नाटक |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 
 ## Listening screens: drafts for a native reader (517)
 
@@ -3668,16 +3890,16 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Delete all downloads | ਸਾਰੇ ਡਾਊਨਲੋਡ ਮਿਟਾਓ | सभी डाउनलोड मिटाएँ | draft, needs a native reader |
 | Delete all downloads? | ਸਾਰੇ ਡਾਊਨਲੋਡ ਮਿਟਾਉਣੇ ਹਨ? | सभी डाउनलोड मिटाने हैं? | draft, needs a native reader |
 | Delete all | ਸਭ ਮਿਟਾਓ | सब मिटाएँ | draft, needs a native reader |
-| {n} track will be removed from this phone. You can still stream them. | {n} ਟ੍ਰੈਕ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਸ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} ट्रैक इस फ़ोन से हटा दिया जाएगा। आप फिर भी इसे इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
-| {n} tracks will be removed from this phone. You can still stream them. | {n} ਟ੍ਰੈਕ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਨ੍ਹਾਂ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} ट्रैक इस फ़ोन से हटा दिए जाएँगे। आप फिर भी इन्हें इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
+| {n} track will be removed from this phone. You can still stream them. | {n} ਟਰੈਕ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਸ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} ट्रैक इस फ़ोन से हटा दिया जाएगा। आप फिर भी इसे इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
+| {n} tracks will be removed from this phone. You can still stream them. | {n} ਟਰੈਕ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਨ੍ਹਾਂ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} ट्रैक इस फ़ोन से हटा दिए जाएँगे। आप फिर भी इन्हें इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
 | This recording was removed. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੈ। | यह रिकॉर्डिंग हटा दी गई है। | draft, needs a native reader |
 | Delete from this phone | ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਮਿਟਾਓ | इस फ़ोन से मिटाएँ | draft, needs a native reader |
-| {n} track on this phone. It plays without internet. Tap the bin to delete it. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ {n} ਟ੍ਰੈਕ ਹੈ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਉੱਤੇ ਛੋਹੋ। | इस फ़ोन पर {n} ट्रैक है। यह इंटरनेट के बिना चलता है। मिटाने के लिए कूड़ेदान को छुएँ। | draft, needs a native reader |
-| {n} tracks on this phone. They play without internet. Tap the bin to delete one. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ {n} ਟ੍ਰੈਕ ਹਨ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੇ ਹਨ। ਇੱਕ ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਉੱਤੇ ਛੋਹੋ। | इस फ़ोन पर {n} ट्रैक हैं। ये इंटरनेट के बिना चलते हैं। एक मिटाने के लिए कूड़ेदान को छुएँ। | draft, needs a native reader |
-| Nothing saved yet. Tap the download button on a track to keep it on this phone. | ਅਜੇ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਕਿਸੇ ਟ੍ਰੈਕ ਨੂੰ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖਣ ਲਈ ਉਸ ਦੇ ਡਾਊਨਲੋਡ ਬਟਨ ਉੱਤੇ ਛੋਹੋ। | अभी कुछ भी सहेजा नहीं गया। किसी ट्रैक को इस फ़ोन पर रखने के लिए उसके डाउनलोड बटन को छुएँ। | draft, needs a native reader |
-| Saving for offline works in the Android and iPhone apps. | ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਣਾ Android ਅਤੇ iPhone ਐਪਾਂ ਵਿੱਚ ਕੰਮ ਕਰਦਾ ਹੈ। | ऑफ़लाइन के लिए सहेजना Android और iPhone ऐप्स में काम करता है। | draft, needs a native reader |
+| {n} track on this phone. It plays without internet. Tap the bin to delete it. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ {n} ਟਰੈਕ ਹੈ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਉੱਤੇ ਛੋਹੋ। | इस फ़ोन पर {n} ट्रैक है। यह इंटरनेट के बिना चलता है। मिटाने के लिए कूड़ेदान को छुएँ। | draft, needs a native reader |
+| {n} tracks on this phone. They play without internet. Tap the bin to delete one. | ਇਸ ਫ਼ੋਨ ਉੱਤੇ {n} ਟਰੈਕ ਹਨ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੇ ਹਨ। ਇੱਕ ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਉੱਤੇ ਛੋਹੋ। | इस फ़ोन पर {n} ट्रैक हैं। ये इंटरनेट के बिना चलते हैं। एक मिटाने के लिए कूड़ेदान को छुएँ। | draft, needs a native reader |
+| Nothing saved yet. Tap the download button on a track to keep it on this phone. | ਅਜੇ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਕਿਸੇ ਟਰੈਕ ਨੂੰ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖਣ ਲਈ ਉਸ ਦੇ ਡਾਊਨਲੋਡ ਬਟਨ ਉੱਤੇ ਛੋਹੋ। | अभी कुछ भी सहेजा नहीं गया। किसी ट्रैक को इस फ़ोन पर रखने के लिए उसके डाउनलोड बटन को छुएँ। | draft, needs a native reader |
+| Saving for offline works in the Android and iPhone apps. | ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਣਾ Android ਅਤੇ iPhone ਐਪਾਂ ਵਿੱਚ ਕੰਮ ਕਰਦਾ ਹੈ। | ऑफ़लाइन के लिए सहेजना Android और iPhone ऐप्स में काम करता है। | draft, needs a native reader |
 | Not available | ਉਪਲਬਧ ਨਹੀਂ | उपलब्ध नहीं | draft, needs a native reader |
-| Delete offline copy? | ਔਫ਼ਲਾਈਨ ਕਾਪੀ ਮਿਟਾਉਣੀ ਹੈ? | ऑफ़लाइन कॉपी मिटानी है? | draft, needs a native reader |
+| Delete offline copy? | ਆਫ਼ਲਾਈਨ ਕਾਪੀ ਮਿਟਾਉਣੀ ਹੈ? | ऑफ़लाइन कॉपी मिटानी है? | draft, needs a native reader |
 | "{title}" will be removed from this phone. You can still stream it. | "{title}" ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਇਸ ਨੂੰ ਇੰਟਰਨੈੱਟ ਤੋਂ ਸੁਣ ਸਕਦੇ ਹੋ। | "{title}" इस फ़ोन से हटा दी जाएगी। आप फिर भी इसे इंटरनेट से सुन सकते हैं। | draft, needs a native reader |
 | Delete | ਮਿਟਾਓ | मिटाएँ | draft, needs a native reader |
 | Bani: {author} | ਬਾਣੀ: {author} | बाणी: {author} | draft, needs a native reader |
@@ -3686,8 +3908,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Couldn't save | ਸੰਭਾਲ ਨਹੀਂ ਸਕਿਆ | सहेज नहीं सका | draft, needs a native reader |
 | Pause {title} | {title} ਰੋਕੋ | {title} रोकें | draft, needs a native reader |
 | Play {title} | {title} ਚਲਾਓ | {title} चलाएँ | draft, needs a native reader |
-| Delete offline copy of {title} | {title} ਦੀ ਔਫ਼ਲਾਈਨ ਕਾਪੀ ਮਿਟਾਓ | {title} की ऑफ़लाइन कॉपी मिटाएँ | draft, needs a native reader |
-| Save {title} for offline | {title} ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੋ | {title} ऑफ़लाइन के लिए सहेजें | draft, needs a native reader |
+| Delete offline copy of {title} | {title} ਦੀ ਆਫ਼ਲਾਈਨ ਕਾਪੀ ਮਿਟਾਓ | {title} की ऑफ़लाइन कॉपी मिटाएँ | draft, needs a native reader |
+| Save {title} for offline | {title} ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੋ | {title} ऑफ़लाइन के लिए सहेजें | draft, needs a native reader |
 | Sing karaoke: {title} | ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ: {title} | कराओके के साथ गाएँ: {title} | draft, needs a native reader |
 | lines light up as they are sung | ਗਾਉਂਦੇ ਸਮੇਂ ਸਤਰਾਂ ਰੌਸ਼ਨ ਹੁੰਦੀਆਂ ਹਨ | गाते समय पंक्तियाँ रोशन होती हैं | draft, needs a native reader |
 | words light up as they are read | ਪੜ੍ਹਦੇ ਸਮੇਂ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ | पढ़ते समय शब्द रोशन होते हैं | draft, needs a native reader |
@@ -3697,12 +3919,12 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Clear search | ਖੋਜ ਸਾਫ਼ ਕਰੋ | खोज साफ़ करें | draft, needs a native reader |
 | search results | ਖੋਜ ਦੇ ਨਤੀਜੇ | खोज के नतीजे | draft, needs a native reader |
 | the Library | ਲਾਇਬ੍ਰੇਰੀ | लाइब्रेरी | draft, needs a native reader |
-| tracks | ਟ੍ਰੈਕ | ट्रैक | draft, needs a native reader |
+| tracks | ਟਰੈਕ | ट्रैक | draft, needs a native reader |
 | albums | ਐਲਬਮਾਂ | एल्बम | draft, needs a native reader |
 | artists | ਕਲਾਕਾਰ | कलाकार | draft, needs a native reader |
 | Loading {what}… | {what} ਲੋਡ ਹੋ ਰਹੇ ਹਨ… | {what} लोड हो रहे हैं… | draft, needs a native reader |
 | No internet connection | ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ | इंटरनेट नहीं है | draft, needs a native reader |
-| Connect to load {what}. Tracks saved for offline still play from Saved for offline. | {what} ਲੋਡ ਕਰਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੇ ਟ੍ਰੈਕ ਫਿਰ ਵੀ "ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਿਆ" ਵਿੱਚੋਂ ਚੱਲਦੇ ਹਨ। | {what} लोड करने के लिए इंटरनेट से जुड़ें। ऑफ़लाइन के लिए सहेजे ट्रैक फिर भी "ऑफ़लाइन के लिए सहेजा" में से चलते हैं। | draft, needs a native reader |
+| Connect to load {what}. Tracks saved for offline still play from Saved for offline. | {what} ਲੋਡ ਕਰਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੇ ਟਰੈਕ ਫਿਰ ਵੀ "ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਿਆ" ਵਿੱਚੋਂ ਚੱਲਦੇ ਹਨ। | {what} लोड करने के लिए इंटरनेट से जुड़ें। ऑफ़लाइन के लिए सहेजे ट्रैक फिर भी "ऑफ़लाइन के लिए सहेजा" में से चलते हैं। | draft, needs a native reader |
 | Couldn't load {what} | {what} ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ | {what} लोड नहीं हो सके | draft, needs a native reader |
 | The server didn't answer properly. Try again in a moment. | ਸਰਵਰ ਨੇ ਠੀਕ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | सर्वर ने ठीक से जवाब नहीं दिया। थोड़ी देर बाद फिर कोशिश करें। | draft, needs a native reader |
 | Couldn't load more. Check your connection. | ਹੋਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਦੇਖੋ। | और लोड नहीं हो सका। अपना कनेक्शन देखें। | draft, needs a native reader |
@@ -3710,8 +3932,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Audio streamed from SikhLive.com with permission. | ਆਵਾਜ਼ SikhLive.com ਤੋਂ ਇਜਾਜ਼ਤ ਨਾਲ ਚਲਾਈ ਜਾਂਦੀ ਹੈ। | ऑडियो SikhLive.com से अनुमति के साथ चलाया जाता है। | draft, needs a native reader |
 | Library is not available | ਲਾਇਬ੍ਰੇਰੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ | लाइब्रेरी उपलब्ध नहीं है | draft, needs a native reader |
 | The Library is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਲਾਇਬ੍ਰੇਰੀ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में लाइब्रेरी चालू नहीं है। | draft, needs a native reader |
-| {n} track | {n} ਟ੍ਰੈਕ | {n} ट्रैक | draft, needs a native reader |
-| {n} tracks | {n} ਟ੍ਰੈਕ | {n} ट्रैक | draft, needs a native reader |
+| {n} track | {n} ਟਰੈਕ | {n} ट्रैक | draft, needs a native reader |
+| {n} tracks | {n} ਟਰੈਕ | {n} ट्रैक | draft, needs a native reader |
 | {n} album | {n} ਐਲਬਮ | {n} एल्बम | draft, needs a native reader |
 | {n} albums | {n} ਐਲਬਮਾਂ | {n} एल्बम | draft, needs a native reader |
 | {n} artist | {n} ਕਲਾਕਾਰ | {n} कलाकार | draft, needs a native reader |
@@ -3722,16 +3944,16 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Search titles, artists and albums | ਸਿਰਲੇਖ, ਕਲਾਕਾਰ ਅਤੇ ਐਲਬਮਾਂ ਖੋਜੋ | शीर्षक, कलाकार और एल्बम खोजें | draft, needs a native reader |
 | Nothing matches "{query}". | "{query}" ਨਾਲ ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। | "{query}" से कुछ नहीं मिला। | draft, needs a native reader |
 | Nothing in the Library yet. Recordings will appear here as they are added. | ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਅਜੇ ਕੁਝ ਨਹੀਂ। ਰਿਕਾਰਡਿੰਗਾਂ ਜੋੜੀਆਂ ਜਾਣ ਤੇ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੀਆਂ। | लाइब्रेरी में अभी कुछ नहीं। रिकॉर्डिंग जोड़े जाने पर यहाँ दिखाई देंगी। | draft, needs a native reader |
-| Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline. | ਆਵਾਜ਼ SikhLive.com ਤੋਂ ਇਜਾਜ਼ਤ ਨਾਲ ਚਲਾਈ ਜਾਂਦੀ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਔਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੋ" ਉੱਤੇ ਨਾ ਛੋਹੋ, ਕੁਝ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੁੰਦਾ। | ऑडियो SikhLive.com से अनुमति के साथ चलाया जाता है। जब तक आप "ऑफ़लाइन के लिए सहेजें" को न छुएँ, कुछ डाउनलोड नहीं होता। | draft, needs a native reader |
+| Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline. | ਆਵਾਜ਼ SikhLive.com ਤੋਂ ਇਜਾਜ਼ਤ ਨਾਲ ਚਲਾਈ ਜਾਂਦੀ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੋ" ਉੱਤੇ ਨਾ ਛੋਹੋ, ਕੁਝ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੁੰਦਾ। | ऑडियो SikhLive.com से अनुमति के साथ चलाया जाता है। जब तक आप "ऑफ़लाइन के लिए सहेजें" को न छुएँ, कुछ डाउनलोड नहीं होता। | draft, needs a native reader |
 | Nothing here right now. | ਇਸ ਵੇਲੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ। | अभी यहाँ कुछ नहीं। | draft, needs a native reader |
-| All tracks by {name} | {name} ਦੇ ਸਾਰੇ ਟ੍ਰੈਕ | {name} के सभी ट्रैक | draft, needs a native reader |
-| All tracks | ਸਾਰੇ ਟ੍ਰੈਕ | सभी ट्रैक | draft, needs a native reader |
+| All tracks by {name} | {name} ਦੇ ਸਾਰੇ ਟਰੈਕ | {name} के सभी ट्रैक | draft, needs a native reader |
+| All tracks | ਸਾਰੇ ਟਰੈਕ | सभी ट्रैक | draft, needs a native reader |
 | Find an artist | ਕਲਾਕਾਰ ਲੱਭੋ | कलाकार खोजें | draft, needs a native reader |
 | No artist matches that name. | ਇਸ ਨਾਮ ਦਾ ਕੋਈ ਕਲਾਕਾਰ ਨਹੀਂ ਮਿਲਿਆ। | इस नाम का कोई कलाकार नहीं मिला। | draft, needs a native reader |
 | Karaoke | ਕਰਾਓਕੇ | कराओके | draft, needs a native reader |
-| The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it. | ਸਤਰਾਂ ਜਾਂ ਸ਼ਬਦ ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਦਿੱਤਾ ਹੋਵੇ। ਪਲੇਅਰ ਇਸ ਟ੍ਰੈਕ ਨੂੰ ਰੱਖਦਾ ਹੈ, ਇਸ ਲਈ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਵਾਪਸ ਜਾਣ ਨਾਲ ਇਹ ਨਹੀਂ ਰੁਕਦਾ। | पंक्तियाँ या शब्द केवल उन्हीं रिकॉर्डिंग में रोशन होते हैं जिनका समय दिया हो। प्लेयर इस ट्रैक को रखता है, इसलिए लाइब्रेरी में वापस जाने से यह नहीं रुकता। | draft, needs a native reader |
+| The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it. | ਸਤਰਾਂ ਜਾਂ ਸ਼ਬਦ ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਦਿੱਤਾ ਹੋਵੇ। ਪਲੇਅਰ ਇਸ ਟਰੈਕ ਨੂੰ ਰੱਖਦਾ ਹੈ, ਇਸ ਲਈ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਵਾਪਸ ਜਾਣ ਨਾਲ ਇਹ ਨਹੀਂ ਰੁਕਦਾ। | पंक्तियाँ या शब्द केवल उन्हीं रिकॉर्डिंग में रोशन होते हैं जिनका समय दिया हो। प्लेयर इस ट्रैक को रखता है, इसलिए लाइब्रेरी में वापस जाने से यह नहीं रुकता। | draft, needs a native reader |
 | Nothing playing | ਕੁਝ ਨਹੀਂ ਚੱਲ ਰਿਹਾ | कुछ नहीं चल रहा | draft, needs a native reader |
-| Open the Library and tap Sing karaoke on a track to sing or read along with it. | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਟ੍ਰੈਕ ਉੱਤੇ "ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ" ਛੋਹੋ, ਤਾਂ ਜੋ ਉਸ ਨਾਲ ਗਾ ਜਾਂ ਪੜ੍ਹ ਸਕੋ। | लाइब्रेरी खोलें और किसी ट्रैक पर "कराओके के साथ गाएँ" छुएँ, ताकि उसके साथ गा या पढ़ सकें। | draft, needs a native reader |
+| Open the Library and tap Sing karaoke on a track to sing or read along with it. | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਟਰੈਕ ਉੱਤੇ "ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ" ਛੋਹੋ, ਤਾਂ ਜੋ ਉਸ ਨਾਲ ਗਾ ਜਾਂ ਪੜ੍ਹ ਸਕੋ। | लाइब्रेरी खोलें और किसी ट्रैक पर "कराओके के साथ गाएँ" छुएँ, ताकि उसके साथ गा या पढ़ सकें। | draft, needs a native reader |
 | Open the Library | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ | लाइब्रेरी खोलें | draft, needs a native reader |
 | Open the Kirtan library and play a recording with karaoke lines, then tap {button} on its player card. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਰਾਓਕੇ ਸਤਰਾਂ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ, ਫਿਰ ਉਸ ਦੇ ਪਲੇਅਰ ਕਾਰਡ ਉੱਤੇ "{button}" ਛੋਹੋ। | कीर्तन लाइब्रेरी खोलें और कराओके पंक्तियों वाली रिकॉर्डिंग चलाएँ, फिर उसके प्लेयर कार्ड पर "{button}" छुएँ। | draft, needs a native reader |
 | Open the Kirtan library | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ | कीर्तन लाइब्रेरी खोलें | draft, needs a native reader |
@@ -3757,8 +3979,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Shuffle off | ਮਿਲਾ ਕੇ ਚਲਾਓ ਬੰਦ | मिलाकर चलाएँ बंद | draft, needs a native reader |
 | Repeat this {what} on | ਇਹ {what} ਦੁਹਰਾਓ ਚਾਲੂ | यह {what} दोहराएँ चालू | draft, needs a native reader |
 | Repeat this {what} off | ਇਹ {what} ਦੁਹਰਾਓ ਬੰਦ | यह {what} दोहराएँ बंद | draft, needs a native reader |
-| Hide the list of tracks | ਟ੍ਰੈਕਾਂ ਦੀ ਸੂਚੀ ਲੁਕਾਓ | ट्रैकों की सूची छिपाएँ | draft, needs a native reader |
-| Show the {n} tracks in this list to pick one | ਇੱਕ ਚੁਣਨ ਲਈ ਇਸ ਸੂਚੀ ਦੇ {n} ਟ੍ਰੈਕ ਦਿਖਾਓ | एक चुनने के लिए इस सूची के {n} ट्रैक दिखाएँ | draft, needs a native reader |
+| Hide the list of tracks | ਟਰੈਕਾਂ ਦੀ ਸੂਚੀ ਲੁਕਾਓ | ट्रैकों की सूची छिपाएँ | draft, needs a native reader |
+| Show the {n} tracks in this list to pick one | ਇੱਕ ਚੁਣਨ ਲਈ ਇਸ ਸੂਚੀ ਦੇ {n} ਟਰੈਕ ਦਿਖਾਓ | एक चुनने के लिए इस सूची के {n} ट्रैक दिखाएँ | draft, needs a native reader |
 | Details: | ਵੇਰਵਾ: | विवरण: | draft, needs a native reader |
 | Stop and close player | ਰੋਕੋ ਅਤੇ ਪਲੇਅਰ ਬੰਦ ਕਰੋ | रोकें और प्लेयर बंद करें | draft, needs a native reader |
 | Library | ਲਾਇਬ੍ਰੇਰੀ | लाइब्रेरी | draft, needs a native reader |
@@ -3771,10 +3993,10 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Forward 10 seconds in this recording | ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ 10 ਸਕਿੰਟ ਅੱਗੇ | इस रिकॉर्डिंग में 10 सेकंड आगे | draft, needs a native reader |
 | Previous Shabad | ਪਿਛਲਾ ਸ਼ਬਦ | पिछला शबद | draft, needs a native reader |
 | Next Shabad | ਅਗਲਾ ਸ਼ਬਦ | अगला शबद | draft, needs a native reader |
-| Previous track | ਪਿਛਲਾ ਟ੍ਰੈਕ | पिछला ट्रैक | draft, needs a native reader |
-| Next track | ਅਗਲਾ ਟ੍ਰੈਕ | अगला ट्रैक | draft, needs a native reader |
+| Previous track | ਪਿਛਲਾ ਟਰੈਕ | पिछला ट्रैक | draft, needs a native reader |
+| Next track | ਅਗਲਾ ਟਰੈਕ | अगला ट्रैक | draft, needs a native reader |
 | Shabad | ਸ਼ਬਦ | शबद | draft, needs a native reader |
-| track | ਟ੍ਰੈਕ | ट्रैक | draft, needs a native reader |
+| track | ਟਰੈਕ | ट्रैक | draft, needs a native reader |
 | Previous and Next {what}: this was started on its own, with no list. | ਪਿਛਲਾ ਅਤੇ ਅਗਲਾ ({what}): ਇਹ ਇਕੱਲਾ ਸ਼ੁਰੂ ਕੀਤਾ ਗਿਆ ਸੀ, ਕਿਸੇ ਸੂਚੀ ਤੋਂ ਬਿਨਾਂ। | पिछला और अगला ({what}): यह अकेला शुरू किया गया था, किसी सूची के बिना। | draft, needs a native reader |
 | Shuffle | ਮਿਲਾ ਕੇ ਚਲਾਓ | मिलाकर चलाएँ | draft, needs a native reader |
 | Shuffle on | ਮਿਲਾ ਕੇ ਚਲਾਓ ਚਾਲੂ | मिलाकर चलाएँ चालू | draft, needs a native reader |
@@ -3783,7 +4005,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Hide queue | ਸੂਚੀ ਲੁਕਾਓ | सूची छिपाएँ | draft, needs a native reader |
 | Queue ({pos} of {total}) | ਸੂਚੀ ({total} ਵਿੱਚੋਂ {pos}) | सूची ({total} में से {pos}) | draft, needs a native reader |
 | Queue ({total}) | ਸੂਚੀ ({total}) | सूची ({total}) | draft, needs a native reader |
-| Play next track | ਅਗਲਾ ਟ੍ਰੈਕ ਚਲਾਓ | अगला ट्रैक चलाएँ | draft, needs a native reader |
+| Play next track | ਅਗਲਾ ਟਰੈਕ ਚਲਾਓ | अगला ट्रैक चलाएँ | draft, needs a native reader |
 | When this ends | ਜਦੋਂ ਇਹ ਖ਼ਤਮ ਹੋਵੇ | जब यह समाप्त हो | draft, needs a native reader |
 | Katha recordings | ਕਥਾ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | कथा की रिकॉर्डिंग | draft, needs a native reader |
 | Show all {n} parts | ਸਾਰੇ {n} ਭਾਗ ਦਿਖਾਓ | सभी {n} भाग दिखाएँ | draft, needs a native reader |
@@ -3838,7 +4060,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Not applied on this browser: it ignores volume settings. | ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਉੱਤੇ ਲਾਗੂ ਨਹੀਂ: ਇਹ ਆਵਾਜ਼ ਸੈਟਿੰਗਾਂ ਨਹੀਂ ਮੰਨਦਾ। | इस ब्राउज़र पर लागू नहीं: यह आवाज़ सेटिंग नहीं मानता। | draft, needs a native reader |
 | Only Library recordings are measured. This one plays at its own level. | ਸਿਰਫ਼ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਮਾਪੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਇਹ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | केवल लाइब्रेरी की रिकॉर्डिंग मापी जाती हैं। यह अपने स्तर पर चलती है। | draft, needs a native reader |
 | Checking this recording… | ਇਹ ਰਿਕਾਰਡਿੰਗ ਜਾਂਚੀ ਜਾ ਰਹੀ ਹੈ… | यह रिकॉर्डिंग जाँची जा रही है… | draft, needs a native reader |
-| Its numbers could not be fetched (offline or no answer), so it plays at its own level. | ਇਸ ਦੇ ਅੰਕੜੇ ਨਹੀਂ ਮਿਲ ਸਕੇ (ਔਫ਼ਲਾਈਨ ਜਾਂ ਕੋਈ ਜਵਾਬ ਨਹੀਂ), ਇਸ ਲਈ ਇਹ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | इसके आँकड़े नहीं मिल सके (ऑफ़लाइन या कोई जवाब नहीं), इसलिए यह अपने स्तर पर चलती है। | draft, needs a native reader |
+| Its numbers could not be fetched (offline or no answer), so it plays at its own level. | ਇਸ ਦੇ ਅੰਕੜੇ ਨਹੀਂ ਮਿਲ ਸਕੇ (ਆਫ਼ਲਾਈਨ ਜਾਂ ਕੋਈ ਜਵਾਬ ਨਹੀਂ), ਇਸ ਲਈ ਇਹ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | इसके आँकड़े नहीं मिल सके (ऑफ़लाइन या कोई जवाब नहीं), इसलिए यह अपने स्तर पर चलती है। | draft, needs a native reader |
 | This recording has not been measured yet, so it plays at its own level. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਮਾਪੀ ਨਹੀਂ ਗਈ, ਇਸ ਲਈ ਇਹ ਆਪਣੇ ਪੱਧਰ ਤੇ ਚੱਲਦੀ ਹੈ। | यह रिकॉर्डिंग अभी मापी नहीं गई, इसलिए यह अपने स्तर पर चलती है। | draft, needs a native reader |
 | Measured at {lv}: turned down to {pct}% to match the others ({target} LUFS). | {lv} ਮਾਪੀ ਗਈ: ਬਾਕੀਆਂ ਦੇ ਬਰਾਬਰ ਕਰਨ ਲਈ {pct}% ਤੱਕ ਹੌਲੀ ਕੀਤੀ ({target} LUFS)। | {lv} मापी गई: बाकियों के बराबर करने के लिए {pct}% तक धीमी की गई ({target} LUFS)। | draft, needs a native reader |
 | Measured at {lv}: quieter than the others ({target} LUFS). It cannot be made louder here. | {lv} ਮਾਪੀ ਗਈ: ਬਾਕੀਆਂ ਨਾਲੋਂ ਹੌਲੀ ({target} LUFS)। ਇਸ ਨੂੰ ਇੱਥੇ ਉੱਚਾ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। | {lv} मापी गई: बाकियों से धीमी ({target} LUFS)। इसे यहाँ तेज़ नहीं किया जा सकता। | draft, needs a native reader |
@@ -4288,7 +4510,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/letters.tsx | Hear {name} slowly | {name} ਹੌਲੀ ਸੁਣੋ | {name} धीरे सुनें |
 | app/learn/letters.tsx | Sound not added yet | ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਗਈ | आवाज़ अभी नहीं जोड़ी गई |
 | app/learn/letters.tsx | Looking for recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭ ਰਹੇ ਹਾਂ | रिकॉर्डिंग ढूँढ रहे हैं |
-| app/learn/letters.tsx | Offline: recordings cannot be reached, so the phone's own voice is used when it has one. | ਔਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। | ऑफ़लाइन: रिकॉर्डिंग तक नहीं पहुँच सकते, इसलिए फ़ोन की अपनी आवाज़ हो तो वही इस्तेमाल होती है। |
+| app/learn/letters.tsx | Offline: recordings cannot be reached, so the phone's own voice is used when it has one. | ਆਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। | ऑफ़लाइन: रिकॉर्डिंग तक नहीं पहुँच सकते, इसलिए फ़ोन की अपनी आवाज़ हो तो वही इस्तेमाल होती है। |
 | app/learn/letters.tsx | Barakhadi: a letter with each vowel sign | ਬਾਰਾਖੜੀ: ਹਰ ਲਗ ਨਾਲ ਇੱਕ ਅੱਖਰ | बारहखड़ी: हर मात्रा के साथ एक अक्षर |
 | app/learn/letters.tsx | Pick a letter, then tap each box to hear it. | ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਸੁਣਨ ਲਈ ਹਰ ਖ਼ਾਨਾ ਦਬਾਓ। | एक अक्षर चुनें, फिर सुनने के लिए हर खाना दबाएँ। |
 | app/learn/letters.tsx | {letter} with {sign} | {sign} ਨਾਲ {letter} | {sign} के साथ {letter} |
@@ -4604,7 +4826,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/names.tsx | All names | ਸਾਰੇ ਨਾਮ | सभी नाम |
 | app/names.tsx | My shortlist | ਮੇਰੀ ਪਸੰਦ ਦੀ ਸੂਚੀ | मेरी पसंद की सूची |
 | app/names.tsx | My shortlist · {n} | ਮੇਰੀ ਪਸੰਦ ਦੀ ਸੂਚੀ · {n} | मेरी पसंद की सूची · {n} |
-| app/names.tsx | Offline: showing the names saved in the app. | ਔਫ਼ਲਾਈਨ: ਐਪ ਵਿੱਚ ਸੰਭਾਲੇ ਨਾਮ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। | ऑफ़लाइन: ऐप में सहेजे गए नाम दिखाए जा रहे हैं। |
+| app/names.tsx | Offline: showing the names saved in the app. | ਆਫ਼ਲਾਈਨ: ਐਪ ਵਿੱਚ ਸੰਭਾਲੇ ਨਾਮ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। | ऑफ़लाइन: ऐप में सहेजे गए नाम दिखाए जा रहे हैं। |
 | app/names.tsx | Loading names… | ਨਾਮ ਲੋਡ ਹੋ ਰਹੇ ਹਨ… | नाम लोड हो रहे हैं… |
 | app/names.tsx | At Naam Karan the Hukamnama gives the first letter of the name. | ਨਾਮ ਕਰਨ ਵੇਲੇ ਹੁਕਮਨਾਮਾ ਨਾਮ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਦੱਸਦਾ ਹੈ। | नाम करण के समय हुकमनामा नाम का पहला अक्षर बताता है। |
 | app/names.tsx | First letter (from the Hukamnama at Naam Karan) | ਪਹਿਲਾ ਅੱਖਰ (ਨਾਮ ਕਰਨ ਵੇਲੇ ਹੁਕਮਨਾਮੇ ਤੋਂ) | पहला अक्षर (नाम करण के समय हुकमनामे से) |
@@ -4709,10 +4931,10 @@ Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native spea
 | Google, for the map and directions you open for a Gurdwara. | Google, ਉਸ ਨਕਸ਼ੇ ਅਤੇ ਰਸਤੇ ਲਈ ਜੋ ਤੁਸੀਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਲਈ ਖੋਲ੍ਹਦੇ ਹੋ। | Google, उस नक़्शे और रास्ते के लिए जो आप किसी गुरुद्वारे के लिए खोलते हैं। |
 | OpenStreetMap, for maps and directions shown inside the app. | OpenStreetMap, ਐਪ ਦੇ ਅੰਦਰ ਦਿਖਾਏ ਨਕਸ਼ਿਆਂ ਅਤੇ ਰਸਤਿਆਂ ਲਈ। | OpenStreetMap, ऐप के अंदर दिखाए गए नक़्शों और रास्तों के लिए। |
 | Finding Gurdwaras near you | ਤੁਹਾਡੇ ਨੇੜੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣਾ | आपके पास गुरुद्वारे खोजना |
-| Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 1 km and sends that area to our server, which asks OpenStreetMap and keeps only what the map answers for that area, never who asked. If our server does not answer, the app sends an area rounded to about 100 metres to the OpenStreetMap search service at overpass-api.de, or to overpass.private.coffee, a community copy that OpenStreetMap does not run. | ਐਪ ਤੁਹਾਡੀ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜਦੀ ਹੈ, ਜੋ OpenStreetMap ਤੋਂ ਪੁੱਛਦਾ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਉਹੀ ਰੱਖਦਾ ਹੈ ਜੋ ਨਕਸ਼ਾ ਉਸ ਇਲਾਕੇ ਲਈ ਦੱਸਦਾ ਹੈ, ਇਹ ਕਦੇ ਨਹੀਂ ਕਿ ਕਿਸ ਨੇ ਪੁੱਛਿਆ। ਜੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਾ ਦੇਵੇ, ਤਾਂ ਐਪ ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ, ਜਾਂ overpass.private.coffee ਨੂੰ ਭੇਜਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। | ऐप आपकी लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 1 किलोमीटर तक गोल करके वह इलाक़ा हमारे सर्वर को भेजता है, जो OpenStreetMap से पूछता है और केवल वही रखता है जो नक़्शा उस इलाक़े के लिए बताता है, यह कभी नहीं कि किसने पूछा। अगर हमारा सर्वर जवाब न दे, तो ऐप लगभग 100 मीटर तक गोल किया हुआ इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को, या overpass.private.coffee को भेजता है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता। |
+| Only when you ask for Gurdwaras near you, and allow it, the app reads your approximate location. It rounds it to about 1 km and sends that area to our server, which asks OpenStreetMap and keeps only what the map answers for that area, never who asked. If our server does not answer, the app sends that same area to the OpenStreetMap search service at overpass-api.de, or to overpass.private.coffee, a community copy that OpenStreetMap does not run. | ਐਪ ਤੁਹਾਡੀ ਲਗਭਗ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜਦੀ ਹੈ, ਜੋ OpenStreetMap ਤੋਂ ਪੁੱਛਦਾ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਉਹੀ ਰੱਖਦਾ ਹੈ ਜੋ ਨਕਸ਼ਾ ਉਸ ਇਲਾਕੇ ਲਈ ਦੱਸਦਾ ਹੈ, ਇਹ ਕਦੇ ਨਹੀਂ ਕਿ ਕਿਸ ਨੇ ਪੁੱਛਿਆ। ਜੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਾ ਦੇਵੇ, ਤਾਂ ਐਪ ਉਹੀ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ, ਜਾਂ overpass.private.coffee ਨੂੰ ਭੇਜਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। | ऐप आपकी लगभग लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 1 किलोमीटर तक गोल करके वह इलाक़ा हमारे सर्वर को भेजता है, जो OpenStreetMap से पूछता है और केवल वही रखता है जो नक़्शा उस इलाक़े के लिए बताता है, यह कभी नहीं कि किसने पूछा। अगर हमारा सर्वर जवाब न दे, तो ऐप वही इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को, या overpass.private.coffee को भेजता है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता। |
 | If you type a town that the app does not know, its name is sent to our server, which asks OpenStreetMap’s place search, nominatim.openstreetmap.org. If our server does not answer, the app asks that search itself. Our server may keep where a town is, never who asked, and your own location is not saved. | ਜੇ ਤੁਸੀਂ ਕੋਈ ਅਜਿਹਾ ਸ਼ਹਿਰ ਲਿਖਦੇ ਹੋ ਜੋ ਐਪ ਨੂੰ ਪਤਾ ਨਹੀਂ, ਤਾਂ ਉਸ ਦਾ ਨਾਮ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ, ਜੋ OpenStreetMap ਦੀ ਥਾਵਾਂ ਦੀ ਖੋਜ nominatim.openstreetmap.org ਤੋਂ ਪੁੱਛਦਾ ਹੈ। ਜੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਾ ਦੇਵੇ, ਤਾਂ ਐਪ ਆਪ ਉਸ ਖੋਜ ਤੋਂ ਪੁੱਛਦੀ ਹੈ। ਸਾਡਾ ਸਰਵਰ ਇਹ ਰੱਖ ਸਕਦਾ ਹੈ ਕਿ ਕੋਈ ਸ਼ਹਿਰ ਕਿੱਥੇ ਹੈ, ਇਹ ਕਦੇ ਨਹੀਂ ਕਿ ਕਿਸ ਨੇ ਪੁੱਛਿਆ, ਅਤੇ ਤੁਹਾਡੀ ਆਪਣੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ। | अगर आप कोई ऐसा शहर लिखते हैं जो ऐप को पता नहीं, तो उसका नाम हमारे सर्वर को भेजा जाता है, जो OpenStreetMap की जगहों की खोज nominatim.openstreetmap.org से पूछता है। अगर हमारा सर्वर जवाब न दे, तो ऐप ख़ुद उस खोज से पूछता है। हमारा सर्वर यह रख सकता है कि कोई शहर कहाँ है, यह कभी नहीं कि किसने पूछा, और आपकी अपनी लोकेशन सहेजी नहीं जाती। |
-| When you open the Google map of a Gurdwara, a town or the area around you (rounded to about 1 km), Google receives that place and your IP address. If you ask it for directions, Google also receives the start you type, or where you are, rounded to about 100 metres. The app says this before the first Google map, and Google handles it under its own privacy policy. | ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ, ਸ਼ਹਿਰ ਜਾਂ ਆਪਣੇ ਆਲੇ-ਦੁਆਲੇ ਦੇ ਇਲਾਕੇ (ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤਾ) ਦਾ Google ਨਕਸ਼ਾ ਖੋਲ੍ਹਦੇ ਹੋ, ਤਾਂ Google ਨੂੰ ਉਹ ਥਾਂ ਅਤੇ ਤੁਹਾਡਾ IP ਪਤਾ ਮਿਲਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਉਸ ਤੋਂ ਰਸਤਾ ਪੁੱਛਦੇ ਹੋ, ਤਾਂ Google ਨੂੰ ਤੁਹਾਡੀ ਲਿਖੀ ਸ਼ੁਰੂ ਦੀ ਥਾਂ, ਜਾਂ ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ, ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤੀ, ਵੀ ਮਿਲਦੀ ਹੈ। ਐਪ ਇਹ ਪਹਿਲੇ Google ਨਕਸ਼ੇ ਤੋਂ ਪਹਿਲਾਂ ਦੱਸਦੀ ਹੈ, ਅਤੇ Google ਇਸ ਨੂੰ ਆਪਣੀ ਪਰਦੇਦਾਰੀ ਨੀਤੀ ਅਨੁਸਾਰ ਵਰਤਦਾ ਹੈ। | जब आप किसी गुरुद्वारे, शहर या अपने आसपास के इलाक़े (लगभग 1 किलोमीटर तक गोल किया हुआ) का Google नक़्शा खोलते हैं, तो Google को वह जगह और आपका IP पता मिलता है। अगर आप उससे रास्ता पूछते हैं, तो Google को आपकी लिखी शुरुआत की जगह, या जहाँ आप हैं, लगभग 100 मीटर तक गोल की हुई, भी मिलती है। ऐप यह पहले Google नक़्शे से पहले बताता है, और Google इसे अपनी निजता नीति के अनुसार इस्तेमाल करता है। |
-| Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 100 metres and sends that area to the OpenStreetMap search service at overpass-api.de. If that does not answer, the same search goes to overpass.private.coffee, a community copy that OpenStreetMap does not run. | ਐਪ ਤੁਹਾਡੀ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ ਭੇਜਦੀ ਹੈ। ਜੇ ਉੱਥੋਂ ਜਵਾਬ ਨਾ ਆਵੇ, ਤਾਂ ਉਹੀ ਖੋਜ overpass.private.coffee ਨੂੰ ਜਾਂਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। | ऐप आपकी लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 100 मीटर तक गोल करके वह इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को भेजता है। अगर वहाँ से जवाब न आए, तो वही खोज overpass.private.coffee को जाती है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता। |
+| When you open the Google map of a Gurdwara, a town or the area around you (rounded to about 1 km), Google receives that place and your IP address. If you ask it for directions, Google also receives the start you type, or your approximate place, rounded to about 1 km. The app says this before the first Google map, and Google handles it under its own privacy policy. | ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ, ਸ਼ਹਿਰ ਜਾਂ ਆਪਣੇ ਆਲੇ-ਦੁਆਲੇ ਦੇ ਇਲਾਕੇ (ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤਾ) ਦਾ Google ਨਕਸ਼ਾ ਖੋਲ੍ਹਦੇ ਹੋ, ਤਾਂ Google ਨੂੰ ਉਹ ਥਾਂ ਅਤੇ ਤੁਹਾਡਾ IP ਪਤਾ ਮਿਲਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਉਸ ਤੋਂ ਰਸਤਾ ਪੁੱਛਦੇ ਹੋ, ਤਾਂ Google ਨੂੰ ਤੁਹਾਡੀ ਲਿਖੀ ਸ਼ੁਰੂ ਦੀ ਥਾਂ, ਜਾਂ ਤੁਹਾਡੀ ਲਗਭਗ ਥਾਂ, ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤੀ, ਵੀ ਮਿਲਦੀ ਹੈ। ਐਪ ਇਹ ਪਹਿਲੇ Google ਨਕਸ਼ੇ ਤੋਂ ਪਹਿਲਾਂ ਦੱਸਦੀ ਹੈ, ਅਤੇ Google ਇਸ ਨੂੰ ਆਪਣੀ ਪਰਦੇਦਾਰੀ ਨੀਤੀ ਅਨੁਸਾਰ ਵਰਤਦਾ ਹੈ। | जब आप किसी गुरुद्वारे, शहर या अपने आसपास के इलाक़े (लगभग 1 किलोमीटर तक गोल किया हुआ) का Google नक़्शा खोलते हैं, तो Google को वह जगह और आपका IP पता मिलता है। अगर आप उससे रास्ता पूछते हैं, तो Google को आपकी लिखी शुरुआत की जगह, या आपकी लगभग जगह, लगभग 1 किलोमीटर तक गोल की हुई, भी मिलती है। ऐप यह पहले Google नक़्शे से पहले बताता है, और Google इसे अपनी निजता नीति के अनुसार इस्तेमाल करता है। |
+| Only when you ask for Gurdwaras near you, and allow it, the app reads your approximate location. It rounds it to about 1 km and sends that area to the OpenStreetMap search service at overpass-api.de. If that does not answer, the same search goes to overpass.private.coffee, a community copy that OpenStreetMap does not run. | ਐਪ ਤੁਹਾਡੀ ਲਗਭਗ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ ਭੇਜਦੀ ਹੈ। ਜੇ ਉੱਥੋਂ ਜਵਾਬ ਨਾ ਆਵੇ, ਤਾਂ ਉਹੀ ਖੋਜ overpass.private.coffee ਨੂੰ ਜਾਂਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। | ऐप आपकी लगभग लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 1 किलोमीटर तक गोल करके वह इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को भेजता है। अगर वहाँ से जवाब न आए, तो वही खोज overpass.private.coffee को जाती है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता। |
 | If you type a town instead, its name is sent to OpenStreetMap’s place search, nominatim.openstreetmap.org. Your location is not saved and is never sent to our server. | ਜੇ ਤੁਸੀਂ ਇਸ ਦੇ ਬਦਲੇ ਕਿਸੇ ਸ਼ਹਿਰ ਦਾ ਨਾਮ ਲਿਖਦੇ ਹੋ, ਤਾਂ ਉਹ ਨਾਮ OpenStreetMap ਦੀ ਥਾਵਾਂ ਦੀ ਖੋਜ nominatim.openstreetmap.org ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਡੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ ਅਤੇ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਕਦੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। | अगर आप इसके बदले किसी शहर का नाम लिखते हैं, तो वह नाम OpenStreetMap की जगहों की खोज nominatim.openstreetmap.org को भेजा जाता है। आपकी लोकेशन सहेजी नहीं जाती और हमारे सर्वर को कभी नहीं भेजी जाती। |
 | We ask for contact details only if you choose to post on Kirat or list yourself in Professionals, because people use them to reach you. | ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਕਿਰਤ ਵਿੱਚ ਪੋਸਟ ਪਾਉਂਦੇ ਹੋ ਜਾਂ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ। | हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से किरत में पोस्ट डालते हैं या पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं। |
 | We ask for contact details only if you choose to list yourself in Professionals, because people use them to reach you. | ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ। | हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं। |
@@ -4752,7 +4974,7 @@ Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native spea
 | On the website, calendar reminders are sent by our server at their time, so it keeps an anonymous address for your browser, with the time and words of each reminder, until you remove them. | ਵੈੱਬਸਾਈਟ ਉੱਤੇ, ਕੈਲੰਡਰ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਾਡਾ ਸਰਵਰ ਉਨ੍ਹਾਂ ਦੇ ਸਮੇਂ ਤੇ ਭੇਜਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਦਾ ਇੱਕ ਗੁਮਨਾਮ ਪਤਾ, ਹਰ ਯਾਦ-ਦਹਾਨੀ ਦੇ ਸਮੇਂ ਅਤੇ ਸ਼ਬਦਾਂ ਸਮੇਤ, ਉਦੋਂ ਤੱਕ ਰੱਖਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਉਨ੍ਹਾਂ ਨੂੰ ਹਟਾ ਨਹੀਂ ਦਿੰਦੇ। | वेबसाइट पर, कैलेंडर के रिमाइंडर हमारा सर्वर उनके समय पर भेजता है, इसलिए यह आपके ब्राउज़र का एक गुमनाम पता, हर रिमाइंडर के समय और शब्दों सहित, तब तक रखता है जब तक आप उन्हें हटा नहीं देते। |
 | What the app asks your phone for | ਐਪ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੋਂ ਕੀ ਮੰਗਦੀ ਹੈ | ऐप आपके फ़ोन से क्या माँगता है |
 | You can say no to any of these. The rest of the app keeps working. | ਤੁਸੀਂ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਲਈ ਵੀ ਨਾਂਹ ਕਰ ਸਕਦੇ ਹੋ। ਬਾਕੀ ਐਪ ਚੱਲਦੀ ਰਹਿੰਦੀ ਹੈ। | आप इनमें से किसी के लिए भी मना कर सकते हैं। बाकी ऐप चलता रहता है। |
-| Location: only to find Gurdwaras near you, or the way to one, when you ask. | ਥਾਂ (ਲੋਕੇਸ਼ਨ): ਸਿਰਫ਼ ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ, ਜਾਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਦਾ ਰਸਤਾ ਲੱਭਣ ਲਈ, ਜਦੋਂ ਤੁਸੀਂ ਕਹੋ। | लोकेशन: केवल आपके पास के गुरुद्वारे, या किसी गुरुद्वारे का रास्ता खोजने के लिए, जब आप कहें। |
+| Approximate location: only to find Gurdwaras near you, or the way to one, when you ask. | ਲਗਭਗ ਥਾਂ (ਲੋਕੇਸ਼ਨ): ਸਿਰਫ਼ ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ, ਜਾਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਦਾ ਰਸਤਾ ਲੱਭਣ ਲਈ, ਜਦੋਂ ਤੁਸੀਂ ਕਹੋ। | लगभग लोकेशन: केवल आपके पास के गुरुद्वारे, या किसी गुरुद्वारे का रास्ता खोजने के लिए, जब आप कहें। |
 | Notifications and alarms: for the reminders and alerts you set. | ਸੂਚਨਾਵਾਂ ਅਤੇ ਅਲਾਰਮ: ਤੁਹਾਡੀਆਂ ਲਗਾਈਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਤੁਹਾਡੀਆਂ ਮੰਗੀਆਂ ਸੂਚਨਾਵਾਂ ਲਈ। | सूचनाएँ और अलार्म: आपके लगाए रिमाइंडर और आपकी माँगी सूचनाओं के लिए। |
 | Microphone: only when you choose something that listens or records, such as Sing Kirtan or Learn. What it hears stays on your device, unless you send a recording with a recorder code. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ: ਸਿਰਫ਼ ਉਦੋਂ ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਅਜਿਹੀ ਚੀਜ਼ ਚੁਣਦੇ ਹੋ ਜੋ ਸੁਣਦੀ ਜਾਂ ਰਿਕਾਰਡ ਕਰਦੀ ਹੈ, ਜਿਵੇਂ "ਕੀਰਤਨ ਗਾਓ" ਜਾਂ "ਸਿੱਖੋ"। ਜੋ ਇਹ ਸੁਣਦਾ ਹੈ, ਉਹ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਰਿਕਾਰਡਰ ਕੋਡ ਨਾਲ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਭੇਜਦੇ। | माइक्रोफ़ोन: केवल तब जब आप कोई ऐसी चीज़ चुनते हैं जो सुनती या रिकॉर्ड करती है, जैसे "कीर्तन गाएँ" या "सीखें"। जो यह सुनता है, वह आपके डिवाइस में रहता है, जब तक आप रिकॉर्डर कोड से कोई रिकॉर्डिंग नहीं भेजते। |
 | Photos: only the ones you choose, for a Kirat post or your family tree. | ਤਸਵੀਰਾਂ: ਸਿਰਫ਼ ਉਹ ਜੋ ਤੁਸੀਂ ਚੁਣਦੇ ਹੋ, ਕਿਰਤ ਦੀ ਪੋਸਟ ਜਾਂ ਤੁਹਾਡੇ ਪਰਿਵਾਰ ਦੇ ਰੁੱਖ ਲਈ। | तस्वीरें: केवल वे जो आप चुनते हैं, किरत की पोस्ट या आपके परिवार के वृक्ष के लिए। |
@@ -4783,7 +5005,7 @@ Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are i
 | Screen | English | Punjabi draft | Hindi draft |
 |---|---|---|---|
 
-## A. Tables with a Punjabi or Hindi line missing or still English (36)
+## A. Tables with a Punjabi or Hindi line missing or still English (26)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
 
@@ -4819,22 +5041,6 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/keyboard/logic.ts:52 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 | src/reading/text.ts:40 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
 
-### Gurbani reading (11)
-
-| Where | Problem | English | Punjabi now | Hindi now |
-|---|---|---|---|---|
-| src/sources/logic.ts:25 | Hindi missing | Sri Guru Granth Sahib Ji | ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ | (none) |
-| src/sources/logic.ts:26 | Hindi missing | Dasam Bani | ਦਸਮ ਬਾਣੀ | (none) |
-| src/sources/logic.ts:27 | Hindi missing | Bhai Gurdas Ji Vaaran | ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ | (none) |
-| src/sources/logic.ts:28 | Hindi missing | Bhai Gurdas Singh Ji Vaaran | ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ | (none) |
-| src/sources/logic.ts:29 | Hindi missing | Bhai Nand Lal Ji | ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ | (none) |
-| src/sources/logic.ts:30 | Hindi missing | Amrit Keertan | ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ | (none) |
-| src/sources/logic.ts:31 | Hindi missing | Codes of Conduct and Other Panthic Sources | ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖ਼ਤਾਂ | (none) |
-| src/sources/logic.ts:76 | Hindi missing | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | (none) |
-| src/sources/logic.ts:77 | Hindi missing | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | (none) |
-| src/sources/logic.ts:78 | Hindi missing | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | (none) |
-| src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
-
 ### Voice Tutor (3)
 
 | Where | Problem | English | Punjabi now | Hindi now |
@@ -4843,7 +5049,13 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/notes.ts:15 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 | src/voice/scripts.ts:482 | Punjabi missing | Take your time. If something goes wrong, the coach will help. | (none) | आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (155)
+### Gurbani reading (1)
+
+| Where | Problem | English | Punjabi now | Hindi now |
+|---|---|---|---|---|
+| src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
+
+## B. English written straight into a screen, with no Punjabi or Hindi (156)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -4853,17 +5065,16 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 |---|---|---|
 | app/familytree/person.tsx:107 | accessibilityLabel | ${S.unlink} ${nameOf(x)} |
 | app/familytree/person.tsx:186 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
-| app/familytree/tree.tsx:98 | text | Promise |
+| app/familytree/tree.tsx:103 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (21)
+### Gurbani reading (20)
 
 | Where | Kind | English |
 |---|---|---|
 | app/bani/[id].tsx:27 | text | Promise |
-| app/granths/banis.tsx:64 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
-| app/granths/sidhgosht.tsx:36 | label | ${w('ang')} ${num(a, lang)} |
-| app/hukamnama.tsx:31 | title | Hukamnama |
+| app/granths/banis.tsx:67 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
+| app/hukamnama.tsx:45 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:50 | label | ${S.moveDown}: ${l.name} |
@@ -4874,35 +5085,36 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:246 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/sggs.tsx:45 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
-| src/Reader.tsx:93 | text | Promise |
-| src/Reader.tsx:657 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:97 | text | Promise |
+| src/Reader.tsx:675 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
-| src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
+| src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
-| src/vyakhya/Panel.tsx:162 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
-| src/vyakhya/Panel.tsx:212 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
+| src/vyakhya/Panel.tsx:163 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
+| src/vyakhya/Panel.tsx:213 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
 ### Learn Gurmukhi / Punjabi (2)
 
 | Where | Kind | English |
 |---|---|---|
-| src/learn/pages/progress.tsx:116 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
+| src/learn/pages/progress.tsx:118 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
 | src/learn/pages/record.tsx:130 | accessibilityLabel | ${i.name ? say(i.name) : i.text}. ${say(statusLabel(i))} |
 
-### Learn Harmonium (another worker's part: listed only) (10)
+### Learn Harmonium (another worker's part: listed only) (11)
 
 | Where | Kind | English |
 |---|---|---|
-| src/harmonium/pages/play.tsx:172 | label | Listen |
-| src/harmonium/pages/play.tsx:172 | label | Waiting |
-| src/harmonium/pages/play.tsx:172 | label | Slow |
-| src/harmonium/pages/practice.tsx:17 | title | Tunes |
-| src/harmonium/pages/practice.tsx:18 | title | Alankars |
-| src/harmonium/pages/practice.tsx:19 | title | Fingers and scales |
-| src/harmonium/pages/practice.tsx:20 | title | Reading and rhythm |
-| src/harmonium/pages/practice.tsx:21 | title | Komal and tivra |
-| src/harmonium/pages/practice.tsx:22 | title | Singing and chords |
-| src/harmonium/pages/practice.tsx:39 | title | Practice melodies |
+| src/harmonium/pages/index.tsx:133 | detail | ${L.line(c.goal)} ${done ? h('Chapter done') : h('{n} of {total} steps done', { n: pr.done, total: pr.total })} |
+| src/harmonium/pages/play.tsx:174 | label | Listen |
+| src/harmonium/pages/play.tsx:174 | label | Waiting |
+| src/harmonium/pages/play.tsx:174 | label | Slow |
+| src/harmonium/pages/practice.tsx:18 | title | Tunes |
+| src/harmonium/pages/practice.tsx:19 | title | Alankars |
+| src/harmonium/pages/practice.tsx:20 | title | Fingers and scales |
+| src/harmonium/pages/practice.tsx:21 | title | Reading and rhythm |
+| src/harmonium/pages/practice.tsx:22 | title | Komal and tivra |
+| src/harmonium/pages/practice.tsx:23 | title | Singing and chords |
+| src/harmonium/pages/practice.tsx:40 | title | Practice melodies |
 
 ### Listen, Library and Sing (27)
 
@@ -4920,28 +5132,28 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sing/[id].tsx:60 | label | Soft |
 | app/sing/[id].tsx:60 | label | Middle |
 | app/sing/[id].tsx:60 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:150 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:151 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:165 | accessibilityLabel | ${title}. ${detail}. ${recordingCount(count, lang)} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:238 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:251 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:291 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:110 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:121 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:261 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:319 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:151 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:152 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:166 | accessibilityLabel | ${title}. ${detail}. ${recordingCount(count, lang)} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:239 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:252 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:292 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/library/components.tsx:113 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/listen/MiniPlayer.tsx:94 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:128 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:270 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:328 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:50 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (88)
+### Other screens (89)
 
 | Where | Kind | English |
 |---|---|---|
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
-| app/(tabs)/nitnem.tsx:104 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
+| app/(tabs)/nitnem.tsx:103 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:24 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
@@ -4958,7 +5170,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:123 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
-| app/calendar.tsx:96 | title | Calendar |
+| app/calendar.tsx:97 | title | Calendar |
 | app/favorites.tsx:47 | label | Nitnem |
 | app/favorites.tsx:48 | label | Hukamnama |
 | app/favorites.tsx:49 | label | Guru Granth Sahib |
@@ -4970,9 +5182,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/favorites.tsx:55 | label | Other |
 | app/gurdwara-map.tsx:25 | title | Gurdwara map |
 | app/gurdwaras.tsx:28 | title | Gurdwaras |
-| app/gurdwaras.tsx:116 | label | your location |
-| app/guru/[id].tsx:76 | title | The Gurus |
-| app/guru/[id].tsx:172 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/guru/[id].tsx:77 | title | The Gurus |
+| app/guru/[id].tsx:174 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:22 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
 | app/history.tsx:20 | label | Sikh personalities and martyrs |
@@ -4983,42 +5194,44 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:22 | detail | Searchable, in three languages |
 | app/names.tsx:30 | title | Baby names |
 | app/news.tsx:162 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
-| app/professionals/index.tsx:43 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
-| app/professionals/register.tsx:56 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/sakhi/[id].tsx:65 | title | Sakhi |
+| app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
+| app/professionals/register.tsx:57 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
+| app/sakhi/[id].tsx:66 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
-| app/sakhis.tsx:95 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
+| app/sakhis.tsx:96 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
 | app/search.tsx:140 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
 | app/search.tsx:189 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:243 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:265 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
 | app/settings.tsx:333 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
-| app/terms.tsx:38 | label | ${x.term}: ${termMeaning(x, langs[0])} |
+| app/terms.tsx:39 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:93 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:94 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:96 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:94 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:95 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:97 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:52 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
 | src/content.tsx:178 | text | Promise |
+| src/dailyquote/CardPages.tsx:14 | label | Pangti of the day |
+| src/dailyquote/CardPages.tsx:14 | label | Status cards |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:37 | text | Choice |
-| src/favourites/FavFolders.tsx:99 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:155 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/FavFolders.tsx:100 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:156 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
-| src/gurdwaras/PlaceCard.tsx:184 | text | OpenStreetMap contributors |
-| src/home/TodayBlock.tsx:90 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
+| src/gurdwaras/PlaceCard.tsx:187 | text | OpenStreetMap contributors |
+| src/home/TodayBlock.tsx:92 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
-| src/kirat/Picker.tsx:55 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:109 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:56 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:110 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/names/NameRow.tsx:38 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
 | src/nitnem/PolishRows.tsx:40 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
-| src/onboarding/store.tsx:33 | text | Promise |
+| src/onboarding/store.tsx:34 | text | Promise |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
 | src/pageaudio/Recordings.tsx:95 | title | ${words('playAll', lang)} (${items.length}) |
 | src/pageaudio/Recordings.tsx:102 | title | ${words('recordings', lang)} · ${audio.length} |
@@ -5027,13 +5240,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/search/SectionResults.tsx:75 | text | Promise |
 | src/store.tsx:33 | text | Partial |
-| src/ui.tsx:196 | label | Loading |
+| src/ui.tsx:197 | label | Loading |
 
 ### Voice Tutor (3)
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:46 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:48 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:185 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
+| app/affirmations/voice.tsx:48 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:50 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:187 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 

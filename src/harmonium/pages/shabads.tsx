@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { GText, P, radius, Screen, type, typo, useTheme } from '@/ui';
+import { Cols, GText, P, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Para } from '@/harmonium/Words';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
@@ -32,11 +32,11 @@ function Shabads() {
   const look = useLook(x);
   const s = x.textScale;
   const title = <Stack.Screen options={{ title: ct('Shabads') }} />;
-  if (!on) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('Shabads in Learn Harmonium are not switched on.')}><HarmoniumButton /></StateNote></Screen>;
-  if (state === 'loading' && !lessons.length) return <Screen>{title}<StateNote kind="loading" body={ct('Looking for shabads with notes')} /></Screen>;
+  if (!on) return <Screen grid>{title}<StateNote art={LearnPhatti} body={ct('Shabads in Learn Harmonium are not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (state === 'loading' && !lessons.length) return <Screen grid>{title}<StateNote kind="loading" body={ct('Looking for shabads with notes')} /></Screen>;
   if (!lessons.length) {
     return (
-      <Screen>
+      <Screen grid>
         {title}
         <StateNote art={LearnPhatti} kind={state === 'offline' ? 'offline' : 'empty'}
           body={state === 'offline' ? ct('The shabads cannot be reached right now. Connect to the internet, then tap Try again.') : ct('No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves.')}
@@ -45,13 +45,14 @@ function Shabads() {
     );
   }
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <Para size={15 * s} line={22 * s}>{ct('Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys.')}</Para>
       <Para muted size={14 * s} line={20 * s} style={{ marginTop: 6 }}>{ct('The app worked these notes out from the ragi\'s singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it.')}</Para>
       {state === 'offline' ? <P muted style={{ fontSize: 14 * s, marginTop: 6 }}>{ct('Offline: showing the shabads saved on this phone. Hearing the ragi needs the internet.')}</P> : null}
       <LHeading x={x}>{ct(lessons.length === 1 ? '{n} shabad' : '{n} shabads', { n: lessons.length })}</LHeading>
       <View style={{ gap: 12 }}>
+        <Cols gap={12} rowGap={12}>
         {lessons.map((l) => {
           const n = lineCount(l);
           const played = l.lines.filter((ln, i) => ln.notation && h.pieces[linePieceId(l.id, i + 1)]?.passed).length;
@@ -67,6 +68,7 @@ function Shabads() {
             </Pressable>
           );
         })}
+        </Cols>
       </View>
       <HarmoniumButton />
     </Screen>

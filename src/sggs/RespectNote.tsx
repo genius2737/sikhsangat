@@ -22,7 +22,7 @@ export function RespectNote({ visible, onClose }: { visible: boolean; onClose: (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>
         <View accessibilityViewIsModal style={{ backgroundColor: t.card, borderRadius: radius.sheet, padding: 24, maxHeight: '85%', width: '100%', maxWidth: 480, alignSelf: 'center' }}>
-          <ScrollView>
+          <ScrollView contentContainerStyle={{ padding: 6 }} style={{ margin: -6 }}>
             <GText size={22} bold style={{ textAlign: 'center' }}>ਸਤਿਕਾਰ ਸਹਿਤ</GText>
             <Text accessibilityRole="header" style={[typo('title', heading), { color: t.ink, textAlign: 'center', marginBottom: 0 }]}>{heading}</Text>
             <Divider style={{ marginVertical: 16 }} />

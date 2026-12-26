@@ -45,7 +45,7 @@ function LevelPage() {
       <Stack.Screen options={{ title: ct('Level {n}: {title}', { n, title: levelTitle }) }} />
       <View>
         <Text accessibilityRole="header" style={[typo('title', levelTitle, 26 * s, 34 * s), { color: t.ink }]}>{levelTitle}</Text>
-        <GText size={22 * s} muted>{level.gurmukhi}</GText>
+        {levelTitle === level.gurmukhi ? null : <GText size={22 * s} muted>{level.gurmukhi}</GText>}
         <Text style={[typo('small', metaLine, 14 * s, 20 * s), { color: look.sub, marginBottom: 8 }]}>{metaLine}</Text>
         <P style={typo('body', levelAbout, 16 * s, 25 * s)}>{levelAbout}</P>
         {open ? (

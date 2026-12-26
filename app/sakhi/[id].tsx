@@ -37,25 +37,26 @@ function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: Icon
   );
 }
 
-function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }) {
+function StoryLink({ story, dir, lang }: { story: Story | null; dir: 'prev' | 'next'; lang: 'en' | 'pa' | 'hi' }) {
   const t = useTheme();
   const ct = useChrome();
   const lines = useLines();
   if (!story) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
+  const { title } = sakhiIn({ ...story, ...story.extra }, lang); // in the language the story above is read in
   const stepWord = next ? ct('Next') : ct('Previous');
   return (
     <Pressable
       style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
       accessibilityRole="button"
-      accessibilityLabel={ct(next ? 'Next story: {title}' : 'Previous story: {title}', { title: story.title })}
+      accessibilityLabel={ct(next ? 'Next story: {title}' : 'Previous story: {title}', { title })}
       onPress={() => router.replace({ pathname: '/sakhi/[id]', params: { id: story.id } })}
     >
       <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', stepWord), { color: t.sub }]}>{stepWord}</Text>
       </View>
-      <Text numberOfLines={lines(2)} style={[typo('label', story.title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{story.title}</Text>
+      <Text numberOfLines={lines(2)} style={[typo('label', title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -130,8 +131,8 @@ function Sakhi() {
       {more.shown ? <Sources list={sourcesList(s.extra?.sources)} /> : null}
       {prev || next ? (
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 28 }}>
-          <StoryLink story={prev} dir="prev" />
-          <StoryLink story={next} dir="next" />
+          <StoryLink story={prev} dir="prev" lang={text.lang} />
+          <StoryLink story={next} dir="next" lang={text.lang} />
         </View>
       ) : null}
       <Pressable onPress={() => router.dismissTo('/sakhis')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.control }}>

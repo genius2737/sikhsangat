@@ -12,7 +12,7 @@ import { StateNote } from '@/page/parts';
 import { searchReady, useTracks } from '@/library/hooks';
 import { albumLabel } from '@/library/logic';
 import { ragiAddress } from '@/listen/ragi';
-import { LibraryHeader, LibraryOff, LoadState, PageFooter, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
+import { LibraryHeader, LibraryOff, ListCell, LoadState, PageFooter, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { useTitles } from '@/titles/useTitles';
 
@@ -39,16 +39,16 @@ export default function Album() {
   const albumName = every ? ct('All tracks') : String(album) ? tt('album', String(album), albumLabel(String(album))) : ct(albumLabel(''));
   const albumNote = !every && String(album) ? flag('album', String(album), albumLabel(String(album))) : '';
   const byLine = [String((by && artist ? tt('ragi', String(artist), by) : by) || '').trim(), tracks.load === 'ready' && !q ? trCount(ct, tracks.total, 'track') : ''].filter(Boolean).join(' - ');
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
       <FlatList
-        {...list}
+        key={list.numColumns} {...list}
         data={tracks.tracks}
         keyExtractor={(tr) => tr.id}
         renderItem={({ item: tr, index }) => (
-          <TrackRow track={tr} queue={tracks.tracks} index={index} first={index === 0} last={index === tracks.tracks.length - 1} showArtist={false} />
+          <ListCell><TrackRow track={tr} queue={tracks.tracks} index={index} first={index < list.numColumns} last={index === tracks.tracks.length - 1} showArtist={false} /></ListCell>
         )}
         ListHeaderComponent={
           <LibraryHeader>

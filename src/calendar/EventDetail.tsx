@@ -8,6 +8,7 @@ import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useEventReminders } from './hooks';
 import { RemindMeButton } from './RemindersPanel';
 import { CategoryDot, ReviewNote, VerifyNote } from './notes';
+import { noteIn } from './noteIn';
 import { calendarOf, type CalEvent, countdown, daysUntil, eventTitle, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
 // Switch for the day-before reminder. Shows why if it could not be turned on.
@@ -54,7 +55,7 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
   const top = Platform.OS === 'ios' ? 8 : insets.top + 8;
   const dateLine = when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, lang)} · ${countdown(daysUntil(when, now), ct)}` : ct('This date has passed');
   const calLine = e ? calendarOf(e.note, ct, lang) : '';
-  const noteText = (e && publicNote(e.note)) || ct('No note added yet.');
+  const noteText = (e && noteIn(publicNote(e.note), lang, ct)) || ct('No note added yet.');
   return (
     <Modal visible={!!event} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {e ? (

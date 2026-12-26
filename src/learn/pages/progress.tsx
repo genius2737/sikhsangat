@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, radius, Screen, typo, useTheme } from '@/ui';
+import { Cols, Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, radius, Screen, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
 import { ReadMore } from '@/learn/home';
@@ -10,7 +10,7 @@ import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/log
 import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, START_OPEN, TIERS, TOP } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 import { LearnButton } from '@/learn/wayOn';
 
 // My progress in the games: how hard each game has become, and the score for every letter, sign and word in it.
@@ -21,6 +21,7 @@ export default function ProgressScreen() {
 function Progress() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   const say = useSaid('learn'); // sentences made in src/learn/adapt.ts and logic.ts
   const x = useExperience();
   const look = useLook(x);
@@ -36,7 +37,7 @@ function Progress() {
     const pool = gamePool(g.id, learn.reached, d, x);
     return { g, pool, id: `${g.id}:${pool.name}` };
   }), [learn.reached, d, x]);
-  if (!ready || !learnReady) return <Screen><Stack.Screen options={{ title: ct('My progress') }} /></Screen>;
+  if (!ready || !learnReady) return <Screen grid><Stack.Screen options={{ title: ct('My progress') }} /></Screen>;
   // A game's card counts its free play and its rounds in the step-by-step course; the rest are listed below it.
   const cards = games.map((y) => ({ ...y, gp: gameProgress(state.tracks, y.g.id, y.pool.name) }));
   const others = otherTracks(state.tracks, cards.flatMap((c) => c.gp.ids));
@@ -53,10 +54,10 @@ function Progress() {
   const kept = ct('These scores are kept on this phone unless you save online.');
   const again = ct("Start the games' scores again from the beginning and clear the finished rounds? Your levels and the course are not changed.");
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct('My progress') }} />
       {/* NEEDS REVIEW BY A PUNJABI SPEAKER: the Gurmukhi title below. */}
-      <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText>
+      {lang === 'en' ? <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText> : null}
       <Text style={[typo('body', short, 16 * s, 25 * s), { color: t.ink, marginTop: 6 }]}>{short}</Text>
       <ReadMore x={x} words={{ more: ct('Read more'), less: ct('Show less') }}><Text style={[typo('body', intro, 16 * s, 25 * s), { color: t.ink }]}>{intro}</Text></ReadMore>
 
@@ -76,6 +77,7 @@ function Progress() {
 
       <LHeading x={x}>{ct('Games')}</LHeading>
       {games.some(({ pool }) => pool.name === 'sounds') ? <P muted style={{ ...typo('body', ct(SOUND_COUNT), 14 * s, 20 * s), marginBottom: 8 }}>{ct(SOUND_COUNT)}</P> : null}
+      <Cols gap={24}>
       {cards.map(({ g, pool, id, gp }) => {
         const tr = gp.free;
         const { tier, played } = gp;
@@ -117,6 +119,7 @@ function Progress() {
           </View>
         );
       })}
+      </Cols>
 
       {others.length ? (
         <>

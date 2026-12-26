@@ -61,12 +61,12 @@ function Home() {
   const chromeT = useChrome();
   const shabads = useShabads();
   const title = h('Learn Harmonium');
-  if (!ready || !learn.ready) return <Screen><Stack.Screen options={{ title }} /></Screen>;
+  if (!ready || !learn.ready) return <Screen grid><Stack.Screen options={{ title }} /></Screen>;
 
   // First open: the same question as Learn Gurmukhi / Punjabi, and the answer is shared with it. One tap and the first step is there.
   if (!learn.state.age) {
     return (
-      <Screen>
+      <Screen grid>
         <Stack.Screen options={{ title }} />
         <Opener art={OnboardListen} width={280} />
         <LHeading x={x} style={{ marginTop: 0 }}>{h('Who is learning?')}</LHeading>
@@ -88,7 +88,7 @@ function Home() {
   const play = () => router.push('/harmonium/instrument');
   const missedLine = h(missed === 1 ? '{n} note to practise' : '{n} notes to practise', { n: missed });
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title }} />
 
       {/* The one thing to do: the next step, with its keys drawn. */}

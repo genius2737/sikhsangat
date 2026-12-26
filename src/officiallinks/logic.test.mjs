@@ -129,7 +129,8 @@ test('the screens: one folder each, behind its own switch; kirtan and paath insi
   // History is built on the existing Gurus history: it opens the Gurus screen, and Gurus no longer holds the list.
   const hist = read('../../app/history.tsx');
   assert.match(hist, /useGurus\(\)[\s\S]*router\.push\('\/gurus'\)/);
-  assert.match(hist, /sectionTop=\{\{ 'The 10 Guru Sahib': gurusCard \}\}/, 'the Gurus timeline is the first thing in The 10 Guru Sahib');
+  assert.match(hist, /\{\[\.\.\.\(gurusCard \? \[gurusCard\] : \[\]\), \.\.\.own\.map\(/, 'the Gurus timeline is the first row of Sikh History, above our own pages');
+  assert.equal(hist.match(/\bgurusCard\b/g).length, 4, 'and it is there once');
   assert.doesNotMatch(read('../../app/gurus.tsx'), /list="history_links"/);
   // One Sikh History folder, reachable from Home and More.
   assert.match(read('../../app/(tabs)/index.tsx'), /on\('history'\) \? <ArchTile[^>]*label=\{ct\(.Sikh History.\)\} href="\/history"/, 'Sikh History on Home');

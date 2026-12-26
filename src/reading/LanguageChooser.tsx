@@ -123,14 +123,15 @@ function Hint({ text, navy }: { text: string; navy?: boolean }) {
 
 // Pages of our own words (Sikh History, the Gurus, personalities, sakhis, terms): the languages to read in, one, two or
 // all three. `langs` are those the page is written in at all; with one there is nothing to choose.
-export function WordLangChooser({ langs = ['pa', 'hi', 'en'], style }: { langs?: readonly ('pa' | 'hi' | 'en')[]; style?: StyleProp<ViewStyle> }) {
+export function WordLangChooser({ langs: given, style }: { langs?: readonly ('pa' | 'hi' | 'en')[]; style?: StyleProp<ViewStyle> }) {
   const lang = useAppLang();
   const [now, toggle, all] = useWordLangs();
+  const langs = (['pa', 'hi', 'en'] as const).filter((l) => !given || given.includes(l)); // in one order on every page
   if (langs.length < 2) return null;
   const every = langs.every((l) => now.includes(l));
   return (
     <View style={[{ gap: 8 }, style]} accessibilityRole="toolbar" accessibilityLabel={rt('readIn', lang)}>
-      <Hint text={`${rt('readIn', lang)}. ${rt('readInHint', lang)}`} />
+      <Hint text={`${rt('readIn', lang)}${lang === 'en' ? '.' : '।'} ${rt('readInHint', lang)}`} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {langs.map((l) => <Pill key={l} label={LANG_OWN[l]} active={now.includes(l)} icon={now.includes(l) ? 'checkmark' : undefined} accessibilityLabel={`${rt('readIn', lang)}: ${rt(l, lang)}`} onPress={() => toggle(l)} />)}
         {langs.length === 3 ? <Pill label={rt('all', lang)} active={every} icon={every ? 'checkmark' : undefined} accessibilityLabel={`${rt('readIn', lang)}: ${rt('all', lang)}`} onPress={all} /> : null}

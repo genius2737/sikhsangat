@@ -9,8 +9,8 @@ import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
 import { bothNames } from './guided';
 import { webKeyProps } from './webKeys';
-import { useKeyName } from './useSay';
-import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyX, Labels, markWord, MIDDLE_SA, type KeyRect } from './logic';
+import { keyFace, useKeyLabel, useKeyName } from './useSay';
+import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyX, Labels, MIDDLE_SA, type KeyRect } from './logic';
 
 // Ivory and navy keys with a soft gold light, the same in both themes: an instrument does not change colour at night.
 export const KEY_COLORS = {
@@ -178,6 +178,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highC
 }) {
   const ct = useChrome();
   const keyName = useKeyName();
+  const keyLabel = useKeyLabel();
   const l = keyLabel(r.key, both ? 'sargam' : labels, shift);
   const western = both ? bothNames(r.key, shift).western : '';
   const bg = lit ? KEY_COLORS.lit : r.black ? (down ? KEY_COLORS.blackDown : KEY_COLORS.black) : down ? KEY_COLORS.whiteDown : KEY_COLORS.white;
@@ -197,10 +198,10 @@ const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highC
         <View style={{ alignItems: 'center', gap: 2 }}>
           {l.octave === 'taar' || l.octave === 'ati-taar' ? <View style={{ flexDirection: 'row', gap: 2 }}>{dot}{l.octave === 'ati-taar' ? dot : null}</View> : null}
           {l.tivra ? <View style={{ width: 2, height: 7, backgroundColor: ink }} /> : null}
-          {r.black && markWord(l) ? <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.bold, fontSize: 12, color: ink }}>{markWord(l)}</Text> : null}
+          {r.black && l.mark ? <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[keyFace(l.mark, 12), { color: ink }]}>{l.mark}</Text> : null}
           <Text
             allowFontScaling={false}
-            style={{ fontFamily: fonts.bold, fontSize: size, color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }}
+            style={[keyFace(l.text, size), { color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }]}
           >
             {l.text}
           </Text>

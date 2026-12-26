@@ -47,7 +47,7 @@ the row says "own check only". Nothing in this file claims an independent pass t
 | F-09 | Kirtan Pothi | `pothi/index`, `pothi/list`, `pothi/shabad`, `pothi/gutka` |
 | F-10 | Granths and sources | `granths/index`, `granths/banis`, `granths/keertan` (Amrit Keertan), `granths/read`, `granths/rehat`, `granths/source` |
 | F-11 | SGGS by Ang | `sggs` |
-| F-12 | Hukamnama | `hukamnama`, `daily-hukamnama` |
+| F-12 | Hukamnama | `hukamnama` (`daily-hukamnama` leads there) |
 | F-13 | Harmonium | `harmonium/index`, `instrument`, `play`, `practice`, `lesson`, `step`, `key`, `glossary`, `missed` |
 | F-14 | Learn Punjabi / Gurmukhi | `learn/*` (8 screens), `gurmukhi` |
 | F-15 | Sakhis, Gurus, History | `sakhis`, `sakhi/[id]`, `gurus`, `guru/[id]`, `history` |

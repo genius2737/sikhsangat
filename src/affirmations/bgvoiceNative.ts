@@ -2,6 +2,7 @@
 // notification (Pause/Play, Stop), audio focus and a partial wake lock, plus the three permission screens.
 // On the web, on iPhone and in Expo Go it is null, and every caller checks for that first.
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import { requireOptionalNativeModule } from 'expo';
 
 // 'other-sound': another player started, or was already playing. 'focus-held': nothing else plays, so the voice may sound.
@@ -50,6 +51,10 @@ export function permissionKeys(): PermKey[] {
   try { overlay = !!native?.overlayInBuild(); } catch {}
   return overlay ? ['overlay', 'battery', 'notifications'] : ['battery', 'notifications'];
 }
+// Whether this build may show Android's own battery question (extra.askBattery in app.json, see plugins/withBgVoice.js; not in the
+// first store release). Without it there is no battery button: the words say where
+// the person finds it in the phone's own settings (no screen opens those itself: src/links/open.ts).
+export const ASK_BATTERY = Constants.expoConfig?.extra?.askBattery === true;
 export function openPermission(k: PermKey): boolean {
   if (!native) return false;
   try { return k === 'overlay' ? native.openOverlaySettings() : k === 'battery' ? native.openBatterySettings() : native.openNotificationSettings(); } catch { return false; }

@@ -30,15 +30,15 @@ function Days() {
   const [asking, setAsking] = useState(false);
   const [picked, setPicked] = useState<string | null>(null); // the part the learner opened; null: the one today is in
   const title = <Stack.Screen options={{ title: ct('30-day course') }} />;
-  if (!on) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
-  if (!ready) return <Screen>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
+  if (!on) return <Screen grid>{title}<StateNote art={LearnPhatti} body={ct('The 30-day course is not switched on.')}><HarmoniumButton /></StateNote></Screen>;
+  if (!ready) return <Screen grid>{title}<StateNote kind="loading" body={ct('Loading')} /></Screen>;
 
   const done = daysDone(progress), today = todayDay(progress), finished = courseFinished(progress);
   const todayPart = PHASES.find((ph) => today && today >= ph.from && today <= ph.to)?.id ?? '';
   const openPart = picked ?? todayPart;
   const open = (n: number) => router.push(`/harmonium/day?n=${n}`);
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <Head x={x}>{ct('30-day harmonium course')}</Head>
       <Body x={x} bold style={{ marginTop: 14 }}>{ct('{n} of 30 days done', { n: done })}</Body>

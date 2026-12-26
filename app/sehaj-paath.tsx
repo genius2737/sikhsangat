@@ -39,9 +39,9 @@ export default function SehajPaath() {
   const tracks = useSehajTracks(on('sehaj'));
   const READY = onServer(tracks, have);
   const intro = READY.length === tracks.length ? ct(TEXT.intro, { name: RECITER }) : ct(TEXT.introSome, { name: RECITER });
-  const title = ct(TITLE_WORDS, { name: RECITER }), some = ct(TEXT.some), licence = (DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE;
+  const title = ct(TITLE_WORDS, { name: RECITER }), some = ct(TEXT.some), licence = (DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : ct(LICENCE);
   const placeholder = ct('Search by Ang number');
-  if (!on('sehaj')) return <Screen style={COLUMN}><Stack.Screen options={{ title: header('Sehaj Paath') }} /><P>{ct(TEXT.off)}</P></Screen>;
+  if (!on('sehaj')) return <Screen grid><Stack.Screen options={{ title: header('Sehaj Paath') }} /><P>{ct(TEXT.off)}</P></Screen>;
   // Search (feat_list_search): by Ang number or by the recording's name.
   const search = scopes || on(LIST_SEARCH_FLAG);
   const q = scopes ? find.q : typed;
@@ -49,7 +49,7 @@ export default function SehajPaath() {
   const shown = !search || !q.trim() ? READY : scopes && !/^[\d੦-੯\s]+$/.test(q) ? filterRows(READY, q, (x) => `${ct(...angWords(x))} ${x.original_name}`) : READY.filter((x) => angTrackMatches(q, x));
   const blocks = [...new Set(shown.map((x) => Math.floor((x.angFrom - 1) / BLOCK)))];
   return (
-    <Screen style={COLUMN}>
+    <Screen grid>
       <Stack.Screen options={{ title: header('Sehaj Paath') }} />
       {item?.kind === 'sehaj' ? <NowPlaying words /> : null}
       <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>

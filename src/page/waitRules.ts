@@ -31,7 +31,6 @@ const PAGE: Record<string, Rule> = {
   'affirmations/voice': { needs: ['bg_voice', 'affirm_everywhere'], title: 'Positive affirmations' },
   ask: { needs: ['ask_ai'] },
   calendar: { needs: ['calendar'] },
-  'daily-hukamnama': { needs: ['daily_hukamnama'], title: "Today's Hukamnama" },
   dhadi: { needs: ['dhadi'], title: 'Dhadi Vaar and SikhSong' },
   feedback: { needs: ['feedback'] },
   'guru/[id]': { lists: true, row: 'gurus', title: 'The Gurus' },

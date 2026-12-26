@@ -246,12 +246,14 @@ export const MIN_TOUCH = 48; // touch targets: at least 48 px (owner v5, part 2.
 // A page's reading column: full width on a phone, centred and narrow enough to read on a wide web screen.
 // The reading width is a person's choice (Settings > Display); DisplayProvider sets it, 640 otherwise.
 // With the side menu on a wide screen (src/layout.ts) the reading column is wider, and screens of tiles use `gridColumn`,
-// wider again, so their tiles fall into three columns. Without it `gridColumn` is the reading column.
+// wider again, so their tiles and rows stand side by side. Without it `gridColumn` is the reading column.
 let columnWidth = 640;
 let gridWidth = 640;
 export const setColumnWidth = (w: number, grid = w) => { columnWidth = w; gridWidth = grid; };
 export const column = { width: '100%' as const, get maxWidth() { return columnWidth; }, alignSelf: 'center' as const };
 export const gridColumn = { width: '100%' as const, get maxWidth() { return gridWidth; }, alignSelf: 'center' as const };
+// The longest line of plain text on a screen as wide as `gridColumn` (an introduction over a list): about 100 letters.
+export const TEXT_MAX = 760;
 // One calm shadow, only for things that float above the page (sheets, menus, a raised card). Never on lists.
 export const shadow = { boxShadow: '0px 8px 24px rgba(42, 33, 14, 0.10)' };
 

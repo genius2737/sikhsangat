@@ -2,25 +2,23 @@
 // approved. A phone number is read only when the person asks for one entry (the list never holds it). Words: src/professionals/logic.ts.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { TextBox } from '@/keyboard/Keyboard';
-import { Button, Card, MIN_TOUCH, Screen, radius, typo, useTheme } from '@/ui';
-import { StateNote } from '@/page/parts';
+import { Button, Card, Cols, Pill, Row, Screen, typo, useTheme } from '@/ui';
+import { Dropdown } from '@/dropdown/Dropdown';
+import { needsDropdown } from '@/dropdown/logic';
+import { SearchField, StateNote } from '@/page/parts';
 import { EmptyOffline } from '@/art';
 import { API_URL, useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { HomeButton } from '@/page/WayOn';
 import { LANGUAGES, listPath, nameIn, parseList, w, type City, type Lang, type Person, type Profession } from '@/professionals/logic';
 
-function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={label}
-      style={{ minHeight: MIN_TOUCH, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1, borderColor: on ? t.icon : t.line, backgroundColor: on ? t.sunk : 'transparent', marginRight: 8, marginBottom: 8 }}>
-      <Text style={[typo('small', label), { color: t.ink }]}>{label}</Text>
-    </Pressable>
-  );
+// One filter: a row of chips, or the drop-down when the choices are many (docs/DESIGN-RULES.md).
+function Choose({ label, value, all, choices, onChange }: { label: string; value: string; all: string; choices: { value: string; label: string }[]; onChange: (v: string) => void }) {
+  const list = [{ value: '', label: all }, ...choices];
+  if (needsDropdown(list.length)) return <Dropdown style={{ marginBottom: 12 }} label={label} value={value} choices={list} onChange={onChange} />;
+  return <Row gap={8} style={{ marginBottom: 12 }}>{list.map((c) => <Pill key={c.value} label={c.label} active={value === c.value} onPress={() => onChange(c.value)} accessibilityLabel={`${label}: ${c.label}`} />)}</Row>;
 }
 
 function PersonCard({ p, lang, professions }: { p: Person; lang: Lang; professions: Profession[] }) {
@@ -97,33 +95,22 @@ export default function Professionals() {
   };
   useEffect(() => { if (API_URL && on('professionals')) { const id = setTimeout(load, q ? 350 : 0); return () => clearTimeout(id); } return undefined; }, [load, on, q]);
 
-  if (!on('professionals')) return <Screen>{title}<StateNote art={EmptyOffline} body={w('off', lang)}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={w('noServer', lang)}><HomeButton /></StateNote></Screen>;
+  if (!on('professionals')) return <Screen grid>{title}<StateNote art={EmptyOffline} body={w('off', lang)}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen grid>{title}<StateNote art={EmptyOffline} body={w('noServer', lang)}><HomeButton /></StateNote></Screen>;
   const filtered = !!(q.trim() || profession || city);
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <ScrollView contentContainerStyle={{ paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
         <Text style={[typo('body', w('intro', lang)), { color: t.sub, marginBottom: 12 }]}>{w('intro', lang)}</Text>
-        <TextBox value={q} onChangeText={setQ} placeholder={w('search', lang)} placeholderTextColor={t.sub} accessibilityLabel={w('search', lang)} maxLength={80}
-          style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 14, color: t.ink }} />
-        <Text style={[typo('overline', w('profession', lang)), { color: t.icon, marginTop: 14, marginBottom: 6 }]}>{w('profession', lang).toUpperCase()}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          <Chip label={w('anyProfession', lang)} on={!profession} onPress={() => { setProfession(''); setCity(''); }} />
-          {professions.map((p) => <Chip key={p.id} label={nameIn(p, lang)} on={profession === p.id} onPress={() => { setProfession(p.id); setCity(''); }} />)}
-        </View>
-        {cities.length ? (
-          <>
-            <Text style={[typo('overline', w('city', lang)), { color: t.icon, marginTop: 14, marginBottom: 6 }]}>{w('city', lang).toUpperCase()}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-              <Chip label={w('anyCity', lang)} on={!city} onPress={() => setCity('')} />
-              {cities.map((c) => <Chip key={c.name} label={`${c.name} (${c.count})`} on={city === c.name} onPress={() => setCity(c.name)} />)}
-            </View>
-          </>
-        ) : null}
+        <SearchField value={q} onChangeText={setQ} placeholder={w('search', lang)} accessibilityLabel={w('search', lang)} maxLength={80} style={{ marginBottom: 12 }} />
+        <Choose label={w('profession', lang)} value={profession} all={w('anyProfession', lang)} choices={professions.map((p) => ({ value: p.id, label: nameIn(p, lang) }))} onChange={(v) => { setProfession(v); setCity(''); }} />
+        {cities.length ? <Choose label={w('city', lang)} value={city} all={w('anyCity', lang)} choices={cities.map((c) => ({ value: c.name, label: `${c.name} (${c.count})` }))} onChange={setCity} /> : null}
         {state === 'loading' ? <StateNote kind="loading" body="" /> : state === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={w('failed', lang)} action={w('retry', lang)} onAction={() => { loadProfessions(); load(); }} /> :
           items.length ? <>
+            <Cols gap={12}>
             {items.map((p) => <PersonCard key={p.id} p={p} lang={lang} professions={professions} />)}
+            </Cols>
             {more === 'failed' ? <Text accessibilityLiveRegion="polite" style={[typo('small', w('moreFailed', lang)), { color: t.ink, marginTop: 12 }]}>{w('moreFailed', lang)}</Text> : null}
             {items.length < total ? <View style={{ marginTop: 16 }}><Button title={w('more', lang)} tone="ghost" disabled={more === 'loading'} onPress={loadMore} /></View> : null}
           </> : (

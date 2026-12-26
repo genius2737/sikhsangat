@@ -107,6 +107,8 @@ test('the names of the letters, the vowel signs and the signs', () => {
   for (const v of ['mukta', ...VOWELS.map((x) => x.name), ...SIGNS.map((s) => s.name)]) assert.ok(LESSON_SIGNS[v], v);
   // One spelling in the app: the Voice Tutor says the same names.
   for (const l of LETTERS) assert.equal(LESSON_LETTERS[l.name].hi, LETTER_NAME_HI[l.glyph], l.name);
+  // A name with dotted letters (ḍaḍḍa) turns like the others, in both languages.
+  for (const l of LETTERS) for (const lang of ['pa', 'hi']) assert.equal(saidIn(lang, l.name, 'learn'), LESSON_LETTERS[l.name][lang], l.name);
   for (const [k, hi] of Object.entries(VOWEL_NAME_HI)) assert.equal(LESSON_SIGNS[k].hi, hi, k);
   for (const k of ['bindi', 'tippi', 'adhak']) assert.equal(LESSON_SIGNS[k].hi, SIGN_NAME_HI[k], k);
   assert.equal(saidIn('pa', 'Kakka', 'learn'), 'ਕੱਕਾ', 'the title of a letter\'s page');

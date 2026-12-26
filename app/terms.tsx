@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { H, P, column, type, typo, useTheme } from '@/ui';
+import { Cols, P, gridColumn, type, typo, useTheme } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { useContent } from '@/content';
@@ -9,7 +9,7 @@ import { ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
 import { useWordLangs } from '@/reading/letters';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { FLAG, filterTerms, termMeaning, toTerms } from '@/review/logic';
 
 // Sikh terms and meanings (feat_sikh_terms, waiting for review: backend/review.js). Searchable in English, Punjabi and
@@ -17,6 +17,7 @@ import { FLAG, filterTerms, termMeaning, toTerms } from '@/review/logic';
 export default function Terms() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   const { content } = useContent();
   const all = useMemo(() => toTerms(content.sikh_terms), [content.sikh_terms]);
   const params = useLocalSearchParams<{ q?: string }>(); // from a TermLink: the word to look up
@@ -26,25 +27,27 @@ export default function Terms() {
   const list = useMemo(() => filterTerms(all, q), [all, q]);
   const count = list.length === 1 ? ct('1 term') : ct('{n} terms', { n: list.length });
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Sikh terms and meanings') }} />
-      <H>{ct('Sikh terms and meanings')}</H>
       <P muted style={{ marginBottom: 12 }}>{ct('Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.')}</P>
       <ReviewGate flag={FLAG.terms} name="Sikh terms">
         <WordLangChooser />
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search a word')} accessibilityLabel={ct('Search Sikh terms')} autoCapitalize="none" style={{ marginVertical: 12 }} />
         <Text accessibilityLiveRegion="polite" style={[typo('small', count), { color: t.sub, marginBottom: 8 }]}>{count}</Text>
+        <Cols gap={24}>
         {list.map((x) => (
           <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, langs[0])}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
-              <Text style={[typo('heading', x.term), { color: t.ink }]}>{x.term}</Text>
-              <Text style={[typo('body', x.gurmukhi), { color: t.ink }]}>{x.gurmukhi}</Text>
-              {x.hindi ? <Text style={[typo('body', x.hindi), { color: t.sub }]}>{x.hindi}</Text> : null}
+              {/* The word in the reader's own letters first, large; then the other spellings. */}
+              {(lang === 'pa' ? [x.gurmukhi, x.term, x.hindi] : lang === 'hi' ? [x.hindi, x.gurmukhi, x.term] : [x.term, x.gurmukhi, x.hindi]).filter(Boolean).map((w, i) => (
+                <Text key={i} style={[typo(i ? 'body' : 'heading', w), { color: i === 2 ? t.sub : t.ink }]}>{w}</Text>
+              ))}
             </View>
             <View style={{ marginTop: 4 }}><InLangs gap={6} texts={{ en: x.en, pa: x.pa, hi: x.hi }}>{(m) => <Text style={[typo('body', m), { color: t.ink }]}>{m}</Text>}</InLangs></View>
             {open === x.id ? <Sources list={x.sources} /> : null}
           </EntryRow>
         ))}
+        </Cols>
         {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={ct(all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.')} />}
       </ReviewGate>
     </ScrollView>

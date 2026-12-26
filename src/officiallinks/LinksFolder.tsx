@@ -23,7 +23,7 @@ export function LinksFolder({ list, title, intro, off, top, sectionTop }: { list
   const ct = useChrome();
   if (!on(LISTS[list].flag)) return <Screen><Stack.Screen options={{ title: ct(title) }} /><StateNote art={EmptyListen} body={ct(off)}><HomeButton /></StateNote></Screen>;
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct(title) }} />
       {top}
       <Opener art={PICTURE[list]} width={240}>{ct(intro)}</Opener>

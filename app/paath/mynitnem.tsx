@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { column, ListGroup, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { ListGroup, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
@@ -21,10 +21,10 @@ export default function MyNitnemScreen() {
   const { enabled, items } = usePaathItems();
   const { list } = useMyNitnem();
   const { lang, setLang } = usePaathPrefs();
-  if (!enabled || !on('my_nitnem')) return <Screen style={column}><Stack.Screen options={{ title: MY_TEXT.title[lang] }} /><StateNote art={EmptySaved} body={ct('My Nitnem recordings is not switched on.')}><HomeButton /></StateNote></Screen>;
+  if (!enabled || !on('my_nitnem')) return <Screen grid><Stack.Screen options={{ title: MY_TEXT.title[lang] }} /><StateNote art={EmptySaved} body={ct('My Nitnem recordings is not switched on.')}><HomeButton /></StateNote></Screen>;
   const view = myNitnemView(list, items);
   return (
-    <Screen style={column}>
+    <Screen grid>
       <Stack.Screen options={{ title: MY_TEXT.title[lang] }} />
       <View style={{ alignItems: 'center' }}><LangPicker lang={lang} setLang={setLang} /></View>
       {!view.length ? (

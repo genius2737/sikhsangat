@@ -4,6 +4,7 @@ import { Stack, router, useNavigation } from 'expo-router';
 import { StackBack } from '@/StackBack';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { chromeText } from '@/words/words';
+import { opensAsRecordings } from '@/pageaudio/logic';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch, SangatKirtan } from '@/art';
 import { Credit, Opener, PlayMark, Tabs } from '@/listen/page';
@@ -182,7 +183,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const here = rowPlayOf && !plays ? rowPlayOf(e.url, e.title) : null;
     const label = here ? here.words : buttonLabel(e, lang);
     const open = here ? here.name : `${plays ? (playing ? chromeText(lang, 'Pause') : L.play) : L.opensPlayer}: ${e.title}${plays ? (e.trackId && unavailable('library', e.trackId) ? `. ${L.notNow}` : '') : `. ${L.opensNote}`}`;
-    const quiet = (icon: 'open-outline' | 'mic-outline', text: string, a11y: string, onPress: () => void) => (
+    const quiet = (icon: 'open-outline' | 'play-circle-outline' | 'mic-outline', text: string, a11y: string, onPress: () => void) => (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
         style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
         <Icon name={icon} size={18} color={th.icon} />
@@ -197,7 +198,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           <Text style={[typo('small', entryDetail(e, lang, clean) || L.notNow), { color: th.sub }]}>{[plays && e.trackId && unavailable('library', e.trackId) ? L.notNow : '', entryDetail(e, lang, clean)].filter(Boolean).join(' · ')}</Text>
           {!plays || hasKaraoke(e) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
-              {plays || here?.play ? null : quiet('open-outline', label, open, () => tap(e))}
+              {plays || here?.play ? null : quiet(opensAsRecordings(e.url) ? 'play-circle-outline' : 'open-outline', label, open, () => tap(e))}
               {hasKaraoke(e) ? quiet('mic-outline', L.karaoke, `${L.karaoke}: ${e.title}. ${L.karaokeNote}`, () => sing(e)) : null}
             </View>
           ) : null}

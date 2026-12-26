@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, column, P, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { Button, P, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { NitnemDawn } from '@/art/headers';
 import { Divider } from '@/art/ornament';
@@ -45,7 +45,7 @@ export default function Amritvela() {
   const inPage = useStopForInPage(() => { setMode('idle'); setSound('idle'); });
   const { pause } = useListen();
   useStopForPlayer(() => { setMode('idle'); setSound('idle'); });
-  if (!on('amritvela')) return <Screen style={column}><Stack.Screen options={{ title: tr(EN.title) }} /><P style={{ textAlign: 'center' }}>{TEXT.off}</P></Screen>;
+  if (!on('amritvela')) return <Screen grid><Stack.Screen options={{ title: tr(EN.title) }} /><P style={{ textAlign: 'center' }}>{TEXT.off}</P></Screen>;
 
   const report = (r: LiveReport) => { if (r !== 'offair') setMode((m) => nextMode(m, r)); };
   // One sound at a time (critique M24): YouTube's player, SoundCloud's player and the app's own player each stop the others.
@@ -71,14 +71,14 @@ export default function Amritvela() {
 
   // Opens at dawn: the picture, who it is, then the one thing to do (Watch); listening and links follow.
   return (
-    <Screen style={column}>
+    <Screen grid>
       <Stack.Screen options={{ title: tr(EN.title) }} />
       <NitnemDawn style={{ maxWidth: 360, alignSelf: 'center' }} />
       {/* The person's own morning Nitnem (feat_amritvela_routine): renders nothing while it is off. */}
       <RoutineCard />
       <Text accessibilityRole="header" style={[typo('title', TEXT.title), { color: t.ink, textAlign: 'center', marginTop: on('amritvela_routine') ? 32 : 8 }]}>{TEXT.title}</Text>
       <Text style={[typo('small', TEXT.subtitle), { color: t.sub, textAlign: 'center' }]}>{TEXT.subtitle}</Text>
-      <P style={{ marginTop: 16, maxWidth: 480 }}>{TEXT.about}</P>
+      <P style={{ marginTop: 16, textAlign: 'center' }}>{TEXT.about}</P>
 
       <View style={{ marginTop: 20 }}>
         {mode === 'idle' ? (

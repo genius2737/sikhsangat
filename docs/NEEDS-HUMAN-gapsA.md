@@ -30,8 +30,8 @@ For the owner:
 
 ## 2. Punjabi and Hindi for two new Home words
 
-These show in English until a native reader supplies them. They are in `PENDING_NATIVE` (`src/chrome/strings.ts`) and
-have empty draft columns at the end of `docs/NATIVE-CHECK-217.csv`. No draft was written for them.
+Both are on in the app, and showed in English on a Punjabi or Hindi Home. Since 26 Dec 2026 they are drafts like every
+other word (`src/chrome/pageStrings.ts`, listed in `docs/NATIVE-READER-LIST.md`): please have a native reader check them.
 
 - `Live kirtan`: the small heading on the Radio and Amritvela Trust rows on Home.
 - `Dasam Granth`: the Explore tile on Home. The screen it opens is titled with the existing source name, "Dasam Bani"

@@ -25,7 +25,7 @@ export default function LearnHome() {
   const { on } = useContent();
   const ct = useChrome();
   // Only the letters switched on (feat_gurmukhi without feat_games): the section holds just Alphabet and sounds.
-  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
+  if (!on('games') && on('gurmukhi')) return <Screen grid><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
   return <GamesGate><Home /></GamesGate>;
 }
 
@@ -69,18 +69,18 @@ function Home() {
   const weak = useMemo(() => (path.ready && path.lead ? weakKeys(course, d, path.now, today) : []), [path.ready, path.lead, path.now, course, d, today]);
   const [unit, setUnit] = useState<number | null>(null); // the open part of the path; until one is chosen, the one in hand
   const [rest, setRest] = useState<boolean | null>(null); // everything else, once the learner has opened or closed it
-  if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
+  if (!ready || (path.on && !path.ready)) return <Screen grid><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
   const lead = path.lead;
 
   // First open: who is learning? Learn's search (lessons and words, the same for every age) is here too, so
   // "See all in Learn" from the Search screen (/learn?q=) shows its words before a learner is chosen.
   if (!state.age) {
     return (
-      <Screen>
+      <Screen grid>
         <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
         {q ? <LearnSearch /> : null}
         <Opener art={LearnPhatti} width={220} />
-        <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
+        {lang !== 'en' ? null : <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>}
         <LHeading x={x} style={{ marginTop: 16 }}>{ct('Who is learning?')}</LHeading>
         <P style={{ marginBottom: 14 }}>{ct('Tap one to begin. It sets the size of the letters and the pace.')}</P>
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
@@ -124,7 +124,7 @@ function Home() {
   const placementWord = state.placed ? ct('Take the placement check (last result: Level {n})', { n: state.placed }) : ct('Take the placement check');
   const clearWord = ct('Clear my progress');
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
 
       {/* One thing to do next, large, and how far the learner has come. */}
@@ -213,7 +213,7 @@ function Home() {
               x={x}
               left={<StepMark n={l.n} done={open && done} open={open} />}
               title={ct(l.title)}
-              extra={<Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
+              extra={ct(l.title).includes(l.gurmukhi) ? undefined : <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
               detail={open ? undefined : path.on && unitLevel(l.n) ? ct('Opens with the steps, or at 80% in level {n}', { n: l.n - 1 }) : ct('Opens at 80% in level {n}', { n: l.n - 1 })}
               disabled={!open}
               onPress={() => router.push(`/learn/level?n=${l.n}`)}
