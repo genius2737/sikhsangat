@@ -3,7 +3,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { GText, ListGroup, ListItem, Pill, SectionTitle, type, typo, useTheme, column } from '@/ui';
+import { GText, ListGroup, ListItem, Pill, SectionTitle, type, typo, useTheme, gridColumn } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -26,22 +26,22 @@ export default function Source() {
   const { L, lang } = useStrings();
   const p = useLocalSearchParams<{ src?: string }>();
   const src: SourceId | null = isSourceId(p.src) && p.src !== 'G' && p.src !== 'A' ? p.src : null;
-  const name = src ? (lang === 'pa' ? SOURCES[src].pa : src === 'D' ? L.dasam : src === 'R' ? L.rehit : SOURCES[src].en) : L.title;
+  const name = src ? (lang === 'pa' ? SOURCES[src].pa : src === 'D' ? L.dasam : src === 'R' ? L.rehit : SOURCES[src][lang]) : L.title;
 
   if (!on('sources') || !src) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
         <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn}><HomeButton /></StateNote>
       </ScrollView>
     );
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: name }} />
       <LangPicker />
       <GText size={26} bold>{SOURCES[src].pa}</GText>
-      <Text style={[typo('small', sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)}</Text>
+      {lang === 'pa' && (hideDev || !DEBUG) ? null : <Text style={[typo('small', sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)}</Text>}
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}
@@ -64,7 +64,7 @@ function Dasam() {
       <SectionTitle title={L.starts} />
       <ListGroup>
         {starts.map((s) => (
-          <ListItem key={s.key} label={renamedAs(more, ID.dasam(s.key), lang) ?? (lang === 'pa' ? s.pa : s.en)} detail={L.pageN(s.page)} onPress={() => openTarget({ kind: 'page', src: 'D', n: s.page })} />
+          <ListItem key={s.key} label={renamedAs(more, ID.dasam(s.key), lang) ?? s[lang]} detail={L.pageN(s.page)} onPress={() => openTarget({ kind: 'page', src: 'D', n: s.page })} />
         ))}
       </ListGroup>
       <SectionTitle title={L.banis} />

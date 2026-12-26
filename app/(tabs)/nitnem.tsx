@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArchGrid, ArchTile, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme, typo } from '@/ui';
+import { Cols, ArchGrid, ArchTile, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme, typo } from '@/ui';
 import { NitnemHero, NitnemRow } from '@/nitnem/PolishRows';
 import { decorative } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
@@ -62,8 +62,7 @@ function Nitnem() {
   const lengthNote = ct('These banis are the SGPC length, as marked by BaniDB.');
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
   return (
-    // A grid of tiles takes the wider tile column on a wide screen; the polished list of rows keeps the reading column.
-    <Screen grid={!polish}>
+    <Screen grid>
       {polish ? (
         <NitnemHero
           // The screen's own heading already says Nitnem, so the card names the day or the part of it.
@@ -81,13 +80,13 @@ function Nitnem() {
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
           <SectionTitle title={ct(when)} mark={WHEN_ICON[when]} />
-          {polish ? groups[when].map((b, k) => {
+          {polish ? <Cols>{groups[when].map((b, k) => {
             const key = keyOf(b);
             const pos = rs.pos[key];
             const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
             return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : baniIn(lang, b.id, b.title)} when={ct(when)} progress={isRead(b, when) ? 0 : pct} done={isRead(b, when)}
               status={isRead(b, when) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b, when)} />;
-          }) : <ArchGrid>
+          })}</Cols> : <ArchGrid>
             {groups[when].map((b) => {
               const key = keyOf(b);
               const done = isRead(b, when);

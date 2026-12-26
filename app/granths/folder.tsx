@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { column, type, typo, useTheme } from '@/ui';
+import { Cols, gridColumn, type, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useAppLang } from '@/onboarding/store';
@@ -58,12 +58,14 @@ export default function Folder() {
   const shown = !q ? all : filterRows(banisBox ? banisUnder(tree, id) : all, q, textOf);
   const title = node ? nameOf(node, lang) : '';
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]}>
       <Stack.Screen options={{ title }} />
       {banisBox ? (waiting ? null : <ScopedBox scope="banis" query={scoped.query} setQuery={scoped.setQuery} count={q ? shown.length : null} />)
         : all.length > 12 ? <SearchBox value={typed} onChange={setQ} placeholder={src.filterList} label={src.filterList} clearLabel={L.clear} /> : null}
       <GutkaList.Provider value={all.flatMap((n) => (n.kind === 'bani' ? n.baniId! : []))}>
+        <Cols gap={24}>
         {shown.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === shown.length - 1} />)}
+        </Cols>
       </GutkaList.Provider>
       {waiting ? <Loading err={banis.err || heads.err} retry={() => { banis.retry(); heads.retry(); }} />
         : !node || node.hidden ? <StateNote art={EmptySaved} body={src.badLink}><HomeButton /></StateNote>

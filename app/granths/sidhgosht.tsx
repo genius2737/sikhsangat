@@ -5,7 +5,7 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, ListGroup, ListItem, SectionTitle, column, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, ListGroup, ListItem, SectionTitle, gridColumn, typo, useTheme } from '@/ui';
 import { useAppLang } from '@/onboarding/store';
 import { useOfficialLinks } from '@/officiallinks/hooks';
 import { openLink } from '@/links/open';
@@ -27,7 +27,7 @@ export default function SidhGosht() {
   const { rows, state } = useOfficialLinks('paath_links');
   const recs = SIDH_GOSHT_RECORDINGS.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as typeof rows;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: w('title') }} />
       <Text style={[typo('body', w('intro')), { color: t.sub, marginBottom: 8 }]}>{w('intro')}</Text>
       <SectionTitle title={w('read')} />

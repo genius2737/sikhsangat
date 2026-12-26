@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { P, Screen, type, typo, useTheme } from '@/ui';
+import { Cols, P, Screen, type, typo, useTheme } from '@/ui';
 import { Para } from '@/harmonium/Words';
 import { useLook } from '@/learn/hooks';
 import { LHeading } from '@/learn/components';
@@ -26,11 +26,12 @@ function NotationKey() {
   const look = useLook(x);
   const s = x.textScale;
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct('Notation key') }} />
       <Para size={15 * s} line={22 * s}>{ct('This is the simple way sargam is written in Sangat Saathi. On the keys and in the lessons, komal notes are underlined, tivra Ma has a small line above, and a dot above or below a note means the high or low octave.')}</Para>
       <LHeading x={x}>{ct('Signs')}</LHeading>
       <View>
+        <Cols gap={24}>
         {NOTATION_KEY.map((k, i) => {
           const meaning = ct(k.meaning);
           return (
@@ -41,9 +42,11 @@ function NotationKey() {
             </View>
           );
         })}
+        </Cols>
       </View>
       <LHeading x={x}>{ct('The twelve notes from Sa')}</LHeading>
       <View>
+        <Cols gap={24}>
         {SWARAS.map((w, i) => {
           const note = sur(w.name);
           const name = w.komal ? ct('komal {name}', { name: note }) : w.tivra ? ct('tivra {name}', { name: note }) : w.semi === 0 ? ct('{name} (home)', { name: note }) : w.semi === 7 ? ct('{name} (never komal or tivra)', { name: note }) : note;
@@ -56,6 +59,7 @@ function NotationKey() {
             </View>
           );
         })}
+        </Cols>
       </View>
       <LHeading x={x}>{ct('Example')}</LHeading>
       <View>

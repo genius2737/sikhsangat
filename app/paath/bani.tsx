@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, column, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { Button, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { EmptyListen } from '@/art/objects';
@@ -28,13 +28,13 @@ export default function BaniFolderScreen() {
   const name = NITNEM.find((b) => b.id === baniId)?.title ?? baniName(baniId);
   const shown = baniIn(lang, baniId, name);
   // "Bani folder" is a top bar name (src/chrome/headerTitles.ts), as the root layout shows it.
-  if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: ht('Bani folder') }} /><StateNote art={EmptySaved} body={ct('Bani folders are not switched on.')}><HomeButton /></StateNote></Screen>;
+  if (!enabled || !on('bani_folders')) return <Screen grid><Stack.Screen options={{ title: ht('Bani folder') }} /><StateNote art={EmptySaved} body={ct('Bani folders are not switched on.')}><HomeButton /></StateNote></Screen>;
   // An address without a bani (a cut-off link) said "Bani NaN".
-  if (!(baniId > 0)) return <Screen style={column}><Stack.Screen options={{ title: ht('Bani folder') }} /><P style={{ textAlign: 'center' }}>{ct('Choose a bani from Paath audio.')}</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label={tr('paathAudio', lang)} icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
+  if (!(baniId > 0)) return <Screen grid><Stack.Screen options={{ title: ht('Bani folder') }} /><P style={{ textAlign: 'center' }}>{ct('Choose a bani from Paath audio.')}</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label={tr('paathAudio', lang)} icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
   const tracks = rec.data[baniId] ?? [];
   const folder = folderFor(items, baniId, tracks.length ? { [baniId]: tracks.length } : undefined);
   return (
-    <Screen style={column}>
+    <Screen grid>
       <Stack.Screen options={{ title: shown }} />
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Button title={tr('read', lang)} icon="book-outline" tone="accent" style={{ minWidth: 200 }} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(baniId), title: name } })} />

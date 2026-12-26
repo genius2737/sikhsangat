@@ -100,7 +100,7 @@ for (const f of [...walk('app'), ...walk('src')]) {
 assert.match(read('src/review/components.tsx'), /if \(hideDev\) return null;/);
 assert.doesNotMatch(read('src/review/components.tsx'), /hideDev[^\n]*useSection|useSection[^\n]*hideDev/, 'the switch never changes which sections show');
 // Bare codes that everyone saw now go through the rules.
-assert.match(read('app/granths/source.tsx'), /sourceLine\(src, SOURCES\[src\]\.en, hideDev \|\| !DEBUG\)/, 'the source letter only with ?debug=1');
+assert.match(read('app/granths/source.tsx'), /sourceLine\(src, SOURCES\[src\]\[lang\], hideDev \|\| !DEBUG\)/, 'the source letter only with ?debug=1');
 assert.match(read('src/sources/components.tsx'), /sourceChipLabel\(s,/);
 assert.match(read('src/sources/components.tsx'), /unknownSource\(hideDev\)/);
 assert.match(read('app/kirtan-karaoke.tsx'), /karaokeGrade\(String\(e\.karaoke\), hideDev\)/);

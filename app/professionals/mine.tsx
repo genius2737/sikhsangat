@@ -41,11 +41,11 @@ export default function MyProfessionalEntry() {
   useFocusEffect(useCallback(() => { if (enabled) load(); }, [enabled, load]));
 
   const title = <Stack.Screen options={{ title: w('mine', lang) }} />;
-  if (!on('professionals')) return <Screen>{title}<StateNote art={EmptyOffline} body={w('off', lang)}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={w('noServer', lang)}><HomeButton /></StateNote></Screen>;
-  if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body="" /></Screen>;
-  if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={w(why, lang)} action={w('retry', lang)} onAction={load} /></Screen>;
-  if (!kept.length) return <Screen>{title}<StateNote art={EmptySaved} body={note ? w(note, lang) : w('mineEmpty', lang)} action={w('list', lang)} onAction={() => router.replace('/professionals/register' as never)} /></Screen>;
+  if (!on('professionals')) return <Screen grid>{title}<StateNote art={EmptyOffline} body={w('off', lang)}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen grid>{title}<StateNote art={EmptyOffline} body={w('noServer', lang)}><HomeButton /></StateNote></Screen>;
+  if (state === 'loading') return <Screen grid>{title}<StateNote kind="loading" body="" /></Screen>;
+  if (state === 'failed') return <Screen grid>{title}<StateNote kind="error" art={EmptyOffline} body={w(why, lang)} action={w('retry', lang)} onAction={load} /></Screen>;
+  if (!kept.length) return <Screen grid>{title}<StateNote art={EmptySaved} body={note ? w(note, lang) : w('mineEmpty', lang)} action={w('list', lang)} onAction={() => router.replace('/professionals/register' as never)} /></Screen>;
 
   const forget = async (id: string) => { setKept(await dropMine(id).catch(() => kept.filter((x) => x.id !== id))); };
   const remove = async (e: MineEntry) => {
@@ -57,7 +57,7 @@ export default function MyProfessionalEntry() {
     setBusy(false); setAsking('');
   };
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <Text style={[typo('body', w('mineIntro', lang)), { color: t.sub }]}>{w('mineIntro', lang)}</Text>
       {note ? <Text accessibilityLiveRegion="polite" style={[typo('body', w(note, lang)), { color: t.ink, marginTop: 12 }]}>{w(note, lang)}</Text> : null}

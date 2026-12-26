@@ -100,4 +100,4 @@ export const linesShown = (n: number, k: number): number | undefined => (k >= LA
 export const letterColumns = (k: number) => (k < LARGE_TEXT ? 5 : k < 1.75 ? 4 : 3);
 
 // How many entry tiles fit across: larger words take fewer columns.
-export const tileColumns = (available: number, k: number) => (available >= 520 * k ? 3 : k === 1 || available >= 300 * k ? 2 : 1);
+export const tileColumns = (available: number, k: number) => (available >= 1240 * k ? 5 : available >= 860 * k ? 4 : available >= 520 * k ? 3 : k === 1 || available >= 300 * k ? 2 : 1);

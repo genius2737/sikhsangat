@@ -17,9 +17,9 @@ import { shortLabel } from './scrollRowLogic';
 
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
-import { accentPalette, column, gridColumn, dark, edge, polishDark, polishLight, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
+import { accentPalette, column, gridColumn, dark, edge, polishDark, polishLight, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, TEXT_MAX, tileArch, type, TypeVariant } from './theme';
 import { joinClosingMarks } from './reader/closing';
-import { activeEntry } from './layout';
+import { activeEntry, listColumns } from './layout';
 export * from './theme';
 
 const themes = new Map<string, Palette>();
@@ -121,7 +121,7 @@ export function Card({ children, style, onPress, tone = 'default', accessibility
   // A raised paper card: thin line all round and a thicker bottom edge. Depth comes from the edge and the surface step,
   // never a shadow (docs/DESIGN-RULES.md). The navy block is its own step, so it takes no extra edge.
   const surface: ViewStyle =
-    tone === 'navy' ? { backgroundColor: t.navy, borderColor: t.navy }
+    tone === 'navy' ? { backgroundColor: t.navy, borderColor: t.navy, borderRadius: radius.card }
     : tone === 'mint' ? raised(t, t.mint)
     : tone === 'sand' ? raised(t, t.sand)
     : raised(t);
@@ -146,7 +146,8 @@ export function H({ children, style }: { children: React.ReactNode; style?: Styl
 
 export function P({ children, muted, style }: { children: React.ReactNode; muted?: boolean; style?: object }) {
   const c = useInk();
-  return <Text style={[typo('body', children), { color: muted ? c.sub : c.ink }, style]}>{children}</Text>;
+  const own = StyleSheet.flatten(style) as TextStyle | undefined;
+  return <Text style={[typo('body', children), { color: muted ? c.sub : c.ink }, own?.textAlign === 'center' ? null : { maxWidth: TEXT_MAX }, style]}>{children}</Text>;
 }
 
 // Any Gurmukhi text: Noto Sans Gurmukhi with room for matras above and below.
@@ -396,14 +397,45 @@ export function ListBlock(props: ViewProps) { return <View {...props} />; }
 ListBlock.padsItself = true;
 
 // Grouped list: one raised paper card, its rows kept apart by thin dividers (not a box each).
-export function ListGroup({ children }: { children: React.ReactNode }) {
+// In the wide `gridColumn` of a computer window the rows stand two or three across (src/layout.ts listColumns), read
+// left to right, with the same dividers between them; in a reading column and on a phone it is the one column it was.
+// The card cuts off what is drawn outside it, so the keyboard ring of a row is drawn inside the row (src/a11y.ts).
+const ROWS = { dataSet: { rows: '1' } } as object;
+// `top`: rows of several lines (a headline, a Guru's card) start at the top of their cell, so a line of them reads straight across.
+export function ListGroup({ children, top }: { children: React.ReactNode; top?: boolean }) {
   const t = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
+  const { cols, onLayout } = useListColumns(items.length);
+  const line = { borderColor: t.line };
   return (
-    <View style={[styles.group, raised(t)]}>
+    <View {...ROWS} onLayout={onLayout} style={[styles.group, raised(t), cols > 1 && styles.across]}>
       {items.map((c, i) => (
         // A ListItem pads itself; any other row (a switch row, say) gets the same inset from the card edge.
-        <View key={i} style={[i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined, padsItself(c) ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
+        <View key={i} style={[line, i >= cols && { borderTopWidth: StyleSheet.hairlineWidth }, cols > 1 && { width: `${100 / cols}%`, justifyContent: top ? 'flex-start' : 'center' }, i % cols > 0 && { borderLeftWidth: StyleSheet.hairlineWidth }, padsItself(c) ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
+      ))}
+      {items.length % cols ? <View style={[line, { flexGrow: 1, borderTopWidth: StyleSheet.hairlineWidth, borderLeftWidth: StyleSheet.hairlineWidth }]} /> : null}
+    </View>
+  );
+}
+
+export function useListColumns(count: number) {
+  const { appText } = useDisplay();
+  const [width, setWidth] = useState(0);
+  const cols = Math.max(1, Math.min(count, listColumns(width, appText)));
+  return { cols, onLayout: (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width) };
+}
+
+// Rows or cards that are not in one ListGroup (each its own card, or a row with its own line): one under the other on a
+// phone, two or three across in the wide `gridColumn`, the cards of a line equally tall.
+export function Cols({ children, gap = 12, rowGap }: { children: React.ReactNode; gap?: number; rowGap?: number }) {
+  const items = React.Children.toArray(children).filter(Boolean);
+  const { cols, onLayout } = useListColumns(items.length);
+  return (
+    <View onLayout={onLayout} style={[{ rowGap }, cols > 1 && [styles.across, { marginHorizontal: -gap / 2 }]]}>
+      {items.map((c, i) => cols === 1 ? <React.Fragment key={i}>{c}</React.Fragment> : (
+        <View key={i} style={{ width: `${100 / cols}%`, paddingHorizontal: gap / 2 }}>
+          {React.isValidElement<{ style?: StyleProp<ViewStyle> }>(c) && c.type === Card ? React.cloneElement(c, { style: [c.props.style, { flexGrow: 1 }] }) : c}
+        </View>
       ))}
     </View>
   );
@@ -493,6 +525,7 @@ const styles = StyleSheet.create({
   pillTarget: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center' },
   chip: { minHeight: 36, paddingHorizontal: 11, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   group: { overflow: 'hidden', marginBottom: 16 },
+  across: { flexDirection: 'row', flexWrap: 'wrap' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 14, paddingVertical: 12 },
   itemIcon: { width: 28, alignItems: 'center' },
 });

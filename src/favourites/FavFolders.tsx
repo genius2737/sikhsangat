@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSheet } from '@/page/sheet';
 import { ScrollRow } from '@/ScrollRow';
-import { Button, MIN_TOUCH, Pill, fonts, radius, space, typo, useTheme, type IconName } from '@/ui';
+import { Cols, Button, MIN_TOUCH, Pill, fonts, radius, space, typo, useTheme, type IconName } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { EmptySaved, EmptySearch } from '@/art';
@@ -158,7 +159,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
       ) : null}
       {items.length === 0 ? <StateNote art={EmptySaved} body={S.emptyAll} />
         : list.length === 0 ? <StateNote art={EmptySearch} body={q.trim() ? S.noMatch : isNitnem ? N.empty : S.emptyFolder} />
-        : <View>{list.map(row)}</View>}
+        : <Cols gap={24}>{list.map(row)}</Cols>}
       {undo || note ? (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: t.sand, borderRadius: radius.card, paddingLeft: space.lg, minHeight: MIN_TOUCH }}>
           <Text style={[typo('small', undo ? undo.text : note), { color: t.ink, flex: 1 }]}>{undo ? undo.text : note}</Text>
@@ -189,12 +190,13 @@ function IconBtn({ icon, label, onPress }: { icon: IconName; label: string; onPr
 }
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const sheet = useSheet();
   const t = useTheme();
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardArea>
-        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
-          <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.md }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
+          <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.md }}>
             <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>
             {children}
           </View>

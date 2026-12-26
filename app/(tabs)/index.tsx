@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius, typo, latinText } from '@/ui';
+import { ArchGrid, ArchTile, Button, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius, typo, latinText } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { PolishHero, QuickTiles } from '@/home/PolishHero';
 import { calendarLine } from '@/review/sangrand';
@@ -12,7 +12,7 @@ import { SING_TITLE } from '@/kirtanlibrary/singTitle';
 import { useApp, todayKey } from '@/store';
 import { useContinueBani } from '@/nitnem/useContinue';
 import { useSggsState } from '@/sggsState';
-import { HomeRow } from '@/home/HomeRow';
+import { HomeRow, HomeRows } from '@/home/HomeRow';
 import { DASAM_TILE, dasamTileOn, liveKirtanLinks } from '@/home/liveKirtan';
 import NextUp from '@/home/NextUp';
 import NitnemNow from '@/home/NitnemNow';
@@ -248,7 +248,7 @@ function FullHome() {
     if (ROW_SECTIONS.includes(id)) {
       const group = [id];
       while (ROW_SECTIONS.includes(listed[i + 1])) group.push(listed[++i]);
-      blocks.push(<View key={id} style={{ marginTop: 36 }}>{group.map((g) => <React.Fragment key={g}>{sections[g]}</React.Fragment>)}</View>);
+      blocks.push(<View key={id} style={{ marginTop: 36 }}><HomeRows>{group.map((g) => <React.Fragment key={g}>{sections[g]}</React.Fragment>)}</HomeRows></View>);
     } else blocks.push(<React.Fragment key={id}>{sections[id]}</React.Fragment>);
   }
   blocks.splice(1, 0, messages);
@@ -259,7 +259,7 @@ function FullHome() {
   if (on('home_today')) blocks.splice(1, 0, <TodayBlock key="today" />);
 
   return (
-    <Screen top style={column}>
+    <Screen top grid>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={[typo('heading', c.appName), { color: t.ink }]}>{c.appName}</Text>

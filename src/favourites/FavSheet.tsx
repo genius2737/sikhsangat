@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSheet } from '@/page/sheet';
 import { Button, MIN_TOUCH, fonts, radius, space, type, typo, useTheme } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
@@ -46,6 +47,7 @@ export function FavSheetHost() {
 }
 
 function Sheet({ item }: { item: SheetItem }) {
+  const sheet = useSheet();
   const t = useTheme();
   const S = useFavWords();
   const ct = useChrome();
@@ -79,8 +81,8 @@ function Sheet({ item }: { item: SheetItem }) {
   return (
     <Modal visible transparent animationType="fade" onRequestClose={finish}>
       <KeyboardArea>
-        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
-          <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
+          <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
             <Text accessibilityRole="header" style={[typo('title', S.pick), { color: t.ink }]}>{S.pick}</Text>
             {item.title ? <Text style={[typo('small', item.title), { color: t.sub, marginTop: 2 }]} numberOfLines={lines(2)}>{item.title}</Text> : null}
             <Text style={[typo('small', S.pickHelp), { color: t.sub, marginBottom: space.sm }]}>{S.pickHelp}</Text>

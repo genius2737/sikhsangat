@@ -1618,6 +1618,28 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Playing now': { pa: 'ਹੁਣ ਚੱਲ ਰਿਹਾ', hi: 'अभी चल रहा' },
     },
   },
+  {
+    where: 'Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026)',
+    text: {
+      'Live kirtan': { pa: 'ਲਾਈਵ ਕੀਰਤਨ', hi: 'लाइव कीर्तन' },
+      'Dasam Granth': { pa: 'ਦਸਮ ਗ੍ਰੰਥ', hi: 'दसम ग्रंथ' },
+      'Kirtan and Shabads': { pa: 'ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ', hi: 'कीर्तन और शबद' },
+      'Nitnem and Paths': { pa: 'ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ', hi: 'नितनेम और पाठ' },
+      'Katha and Vichar': { pa: 'ਕਥਾ ਅਤੇ ਵਿਚਾਰ', hi: 'कथा और विचार' },
+      'Dhadi and Vaaran': { pa: 'ਢਾਡੀ ਅਤੇ ਵਾਰਾਂ', hi: 'ढाडी और वारां' },
+      'Sikh Songs': { pa: 'ਸਿੱਖ ਗੀਤ', hi: 'सिख गीत' },
+      'Sevadar': { pa: 'ਸੇਵਾਦਾਰ', hi: 'सेवादार' },
+      'Scholar': { pa: 'ਵਿਦਵਾਨ', hi: 'विद्वान' },
+      'Martyr': { pa: 'ਸ਼ਹੀਦ', hi: 'शहीद' },
+      'Warrior': { pa: 'ਯੋਧਾ', hi: 'योद्धा' },
+      'Leader': { pa: 'ਆਗੂ', hi: 'नेता' },
+      'So Dar, So Purakh (Rehras)': { pa: 'ਸੋ ਦਰੁ, ਸੋ ਪੁਰਖੁ (ਰਹਰਾਸਿ)', hi: 'सो दर, सो पुरख (रहरासि)' },
+      'Saloks, Savaiye and Mundavani': { pa: 'ਸਲੋਕ, ਸਵਈਏ ਅਤੇ ਮੁੰਦਾਵਣੀ', hi: 'सलोक, सवैये और मुंदावणी' },
+      "Shared with the owner's confirmation; source GurmatVeechar.com": { pa: 'ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com', hi: 'मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com' },
+      'From an outside site. Not made by Sangat Saathi.': { pa: 'ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ।', hi: 'बाहरी साइट से। संगत साथी का बनाया हुआ नहीं।' },
+      'From {site}. Not made by Sangat Saathi.': { pa: '{site} ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ।', hi: '{site} से। संगत साथी का बनाया हुआ नहीं।' },
+    },
+  },
 ];
 
 export const PAGE_TEXT: DraftGroup['text'] = Object.assign({}, ...PAGE_GROUPS.map((g) => g.text));

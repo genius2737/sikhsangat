@@ -79,8 +79,8 @@ export default function NewsScreen() {
   const save = (p: Prefs) => { setPrefs(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).then(() => syncAlerts()).catch(() => {}); };
   const title = <Stack.Screen options={{ title: tr(TEXT.title) }} />;
 
-  if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
+  if (!on('news')) return <Screen grid>{title}<StateNote art={EmptySearch} body={T.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen grid>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
 
   const open = (i: Item) => {
     setLinkError(false);
@@ -98,7 +98,7 @@ export default function NewsScreen() {
   const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
 
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <P muted>{T.intro}</P>
       <NewsAlerts open={showAlerts === '1'} />
@@ -154,7 +154,7 @@ export default function NewsScreen() {
           {calm.hidden ? <CalmNote text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
           {!prefs.calm ? <CalmNote action={T.calmBack} onPress={() => save({ ...prefs, calm: true })} /> : null}
           {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? ct('Nothing matches.') : news.sikh ? T.sikhEmpty : T.empty} /> : (
-            <ListGroup>
+            <ListGroup top>
               {items.map((i) => {
                 const g = hasGurmukhi(i.title);
                 const when = say(timeAgo(i.published, Date.now()));

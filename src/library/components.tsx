@@ -1,12 +1,12 @@
 // Shared pieces for the Library screens. Lists are FlatLists (up to thousands of tracks, loaded 50 at a time), so rows
 // draw their own card frame instead of sitting inside a ListGroup.
 import { FavButton } from '@/favourites/FavSheet';
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, gridColumn, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
@@ -17,10 +17,11 @@ import { phaseLabel } from '@/listen/logic';
 import { collectionOf } from '@/listen/queue';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
+import { NO_OUTLINE, frame as fieldFrame } from '@/focusRing';
 import { useChrome } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
 import { router } from 'expo-router';
-import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
+import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, creditIn, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { timingLabel } from './karaokeLabel';
 import { cleanName, splitPerformer } from '@/raginame/logic';
 import { useUnavailable } from '@/listen/useUnavailable';
@@ -32,6 +33,7 @@ import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
+import { useRowColumns } from '@/display/across';
 
 // One row of a long list: on the page, between hairlines (the FlatList form of ListGroup).
 export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
@@ -89,6 +91,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
     else if (phase === 'paused' || phase === 'error') toggle(); // toggle() restarts a failed track
     router.navigate(KARAOKE_SCREEN);
   };
+  const credit = creditIn(track.credit, ct);
   const sub = [state, notNow, track.author ? ct('Bani: {author}', { author: track.author }) : '', file ? ct('Saved for offline') : off.hasFailed(track.id) ? ct("Couldn't save") : ''].filter(Boolean).join(' - ');
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
   // feat_clean_names: one display name with the title kept, a bani in the artist field shown as its own line, never blank.
@@ -130,7 +133,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
         <IconButton icon={active ? 'pause' : 'play'} label={ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
-        <Text style={[typo('small', track.credit), { color: t.sub }]}>{track.credit}</Text>
+        <Text style={[typo('small', credit), { color: t.sub }]}>{credit}</Text>
         {track.karaoke ? (
           <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing karaoke: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
@@ -153,9 +156,10 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
 export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'Clear search' }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string; clearLabel?: string }) {
   const t = useTheme();
   const ct = useChrome();
+  const [focused, setFocused] = useState(false); // shown once, on the frame of the whole field (src/focusRing.ts)
   return (
     <View style={{ marginBottom: 12 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderColor: t.line, borderWidth: 1, borderRadius: radius.field, paddingLeft: 16, minHeight: MIN_TOUCH + 4 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderRadius: radius.field, minHeight: MIN_TOUCH + 4, ...fieldFrame(t, focused) }}>
       <Icon name="search" size={18} color={t.sub} />
       <TextBox
         value={value}
@@ -165,7 +169,9 @@ export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'C
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={label ?? placeholder}
-        style={{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={[{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }, NO_OUTLINE]}
       />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={ct(clearLabel)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -213,10 +219,17 @@ export function LibraryHeader({ children }: { children?: React.ReactNode }) {
   return <View>{children}</View>;
 }
 // FlatList styling shared by the Library screens (page padding plus room for the mini player).
+// Two or three rows stand side by side in a computer window (src/display/across.ts); each row is a <ListCell>, and the
+// list takes key={list.numColumns}, as a FlatList cannot change its columns once drawn.
 export function useListStyle() {
   const t = useTheme();
   const space = useMiniPlayerSpace();
-  return { style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: [column, { padding: 20, paddingBottom: 48 + space }], keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
+  const cols = useRowColumns();
+  return { numColumns: cols, columnWrapperStyle: cols > 1 ? { marginHorizontal: -12 } : undefined, style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: [gridColumn, { padding: 20, paddingBottom: 48 + space }], keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
+}
+export function ListCell({ children }: { children: React.ReactNode }) {
+  const cols = useRowColumns();
+  return cols > 1 ? <View style={{ width: `${100 / cols}%`, paddingHorizontal: 12 }}>{children}</View> : <>{children}</>;
 }
 export function useLibraryOn() {
   const { on } = useContent();

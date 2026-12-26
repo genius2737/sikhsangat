@@ -380,7 +380,7 @@ function SettingsList({ has }: { has: { language: boolean } }) {
   useFocusEffect(useCallback(() => { let alive = true; Promise.all([loadTurnedOff(), alarmOn ? loadAlarmStopped() : false]).then(([k, alarm]) => { if (alive) setStopped(k.length > 0 || alarm); }); return () => { alive = false; }; }, [alarmOn]));
   const lang = useChromeLang();
   return (
-    <Screen>
+    <Screen grid>
       <ListGroup>
         {shownPages(has).map((p) => <ListItem key={p.id} icon={p.icon} label={ct(p.title)} detail={p.id === 'reminders' && stopped ? ct('A reminder was turned off. Tap to see why.') : ct(p.detail)} onPress={() => router.push({ pathname: '/settings', params: { page: p.id } })} />)}
       </ListGroup>

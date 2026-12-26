@@ -63,7 +63,7 @@ export function Message({ text, onRetry, retry }: { text: string; onRetry?: () =
 export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
-  const name = src ? (lang === 'pa' ? SOURCES[src].pa : SOURCES[src].en) : unknownSource(hideDev);
+  const name = src ? SOURCES[src][lang] : unknownSource(hideDev);
   if (!name) return null; // Hide developer notes: no bare '?' badge
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
@@ -154,15 +154,15 @@ export function SourceSearch() {
           <Dropdown
             label={L.search}
             value={src}
-            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev || !DEBUG) }))}
+            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, SOURCES[s][lang], hideDev || !DEBUG) }))}
             onChange={setSrc}
           />
         </View>
       ) : (
         <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
           {SEARCH_SOURCES.map((s) => (
-            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en, hideDev || !DEBUG)} active={s === src} icon={s === src ? 'checkmark' : undefined}
-              accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
+            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, SOURCES[s][lang], hideDev || !DEBUG)} active={s === src} icon={s === src ? 'checkmark' : undefined}
+              accessibilityLabel={s === 'all' ? L.all : SOURCES[s][lang]} onPress={() => setSrc(s)} />
           ))}
         </ScrollRow>
       )}

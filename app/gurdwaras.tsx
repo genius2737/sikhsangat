@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
-import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, column, type, typo, useTheme } from '@/ui';
+import { Cols, Button, Card, H, ListGroup, ListItem, P, Pill, Row, gridColumn, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
@@ -167,19 +167,15 @@ function Gurdwaras() {
   const find = useScoped('gurdwaras-near', list ?? NO_PLACES, placeText);
 
   return (
-    <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <H>{ct('Gurdwaras near you')}</H>
       <P muted style={{ marginBottom: 16 }}>{ct('Find a Gurdwara nearby, see it on the map or share it with family.')}</P>
-      {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js). */}
-      {on(FLAG.historic) ? (
+      {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js), and
+          the followed and visited ones (feat_gurdwara_follow): two rows of one card, side by side on a computer. */}
+      {on(FLAG.historic) || on('gurdwara_follow') ? (
         <ListGroup>
-          <ListItem icon="business-outline" label={ct('Historical Gurdwaras')} detail={ct('India and Pakistan: their history, search and map')} href={'/historic-gurdwaras' as never} />
-        </ListGroup>
-      ) : null}
-
-      {on('gurdwara_follow') ? (
-        <ListGroup>
-          <ListItem icon="bookmark" label={ct('My Gurdwaras')} detail={ct('Followed and visited, kept on this phone')} href={'/my-gurdwaras' as never} />
+          {on(FLAG.historic) ? <ListItem icon="business-outline" label={ct('Historical Gurdwaras')} detail={ct('India and Pakistan: their history, search and map')} href={'/historic-gurdwaras' as never} /> : null}
+          {on('gurdwara_follow') ? <ListItem icon="bookmark" label={ct('My Gurdwaras')} detail={ct('Followed and visited, kept on this phone')} href={'/my-gurdwaras' as never} /> : null}
         </ListGroup>
       ) : null}
 
@@ -262,14 +258,18 @@ function Gurdwaras() {
       {checked.length ? (
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Checked by us')), { color: t.sub }]}>{ct('Checked by us')}</Text>
+          <Cols gap={12}>
           {checked.map((p) => <PlaceCard key={p.id} p={p} />)}
+          </Cols>
         </View>
       ) : null}
 
       {historic.length ? (
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Historical Gurdwaras')), { color: t.sub }]}>{ct('Historical Gurdwaras')}</Text>
+          <Cols gap={12}>
           {historic.map((p) => <PlaceCard key={p.id} p={p} />)}
+          </Cols>
         </View>
       ) : null}
 
@@ -286,7 +286,9 @@ function Gurdwaras() {
             </Text>
           )}
           {find.on && list.length ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
+          <Cols gap={12}>
           {find.shown.map((p) => <PlaceCard key={p.id} p={p} />)}
+          </Cols>
           {!list.length ? (
             <StateNote art={EmptySearch} body={showingSaved ? ct('No Gurdwaras found in your last search on OpenStreetMap.') : ct('No Gurdwaras found within {km} km of {label} on OpenStreetMap.', { km: shownFor?.km ?? radiusKm, label: shownFor?.label === 'your location' ? ct('your location') : shownFor?.label ?? '' })}>
               {radiusKm < 30 && !showingSaved ? <Button title={ct('Search within 30 km')} tone="ghost" onPress={() => pickRadius(30)} /> : null}

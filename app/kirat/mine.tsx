@@ -46,13 +46,13 @@ export default function KiratMine() {
   useEffect(() => { setAsking(''); }, [items]);
 
   const title = <Stack.Screen options={{ title: tr(EN.mine) }} />;
-  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
-  if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.mineLoading} /></Screen>;
-  if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={say(failText)} action={TEXT.retry} onAction={load} /></Screen>;
+  if (!on('kirat')) return <Screen grid>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen grid>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
+  if (state === 'loading') return <Screen grid>{title}<StateNote kind="loading" body={TEXT.mineLoading} /></Screen>;
+  if (state === 'failed') return <Screen grid>{title}<StateNote kind="error" art={EmptyOffline} body={say(failText)} action={TEXT.retry} onAction={load} /></Screen>;
   if (!entries.length) {
     return (
-      <Screen>
+      <Screen grid>
         {title}
         <StateNote art={EmptySaved} title={TEXT.mine} body={TEXT.mineEmpty} action={TEXT.post} onAction={() => router.replace('/kirat/post' as never)} />
       </Screen>
@@ -73,7 +73,7 @@ export default function KiratMine() {
   };
 
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <P muted>{TEXT.mineIntro}</P>
       {note && !note.id ? <Text accessibilityLiveRegion="polite" style={[typo('body', say(note.msg)), { color: t.ink, marginTop: 12 }]}>{say(note.msg)}</Text> : null}

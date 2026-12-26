@@ -9,7 +9,8 @@ import { NITNEM } from '@/data/nitnem';
 import { ALL, LANGUAGE_LABEL, TEXT, itemsFor, languages, parseTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel, useVyakhyaItems } from '@/vyakhya/Panel';
 import { ScrollRow } from '@/ScrollRow';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { topicTitle } from '@/vyakhya/titleIn';
 
 // The katha of one Nitnem bani or one Ang range: /vyakhya/topic?key=bani:2 or ?key=ang:14-93.
 export default function VyakhyaTopic() {
@@ -17,6 +18,7 @@ export default function VyakhyaTopic() {
   const ct = useChrome();
   const { on } = useContent();
   const params = useLocalSearchParams<{ key?: string; language?: string }>();
+  const lang = useChromeLang();
   const topic = useMemo(() => parseTopic(String(params.key ?? ''), NITNEM, ct), [params.key, ct]);
   const items = useVyakhyaItems();
   const { item } = useListen();
@@ -32,13 +34,14 @@ export default function VyakhyaTopic() {
       </Screen>
     );
   }
-  const read = () => (topic.baniId != null ? router.push({ pathname: '/bani/[id]', params: { id: String(topic.baniId), title: topic.title } }) : router.push({ pathname: '/sggs', params: { ang: String(topic.from) } }));
+  const title = topicTitle(topic, lang, ct);
+  const read = () => (topic.baniId != null ? router.push({ pathname: '/bani/[id]', params: { id: String(topic.baniId), title } }) : router.push({ pathname: '/sggs', params: { ang: String(topic.from) } }));
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: topic.title }} />
+      <Stack.Screen options={{ title }} />
       {item?.kind === 'vyakhya' ? <NowPlaying /> : null}
-      <H>{topic.title}</H>
+      <H>{title}</H>
       {topic.detail ? <Text style={[typo('body', topic.detail), { color: t.sub, marginBottom: 12 }]}>{topic.detail}</Text> : null}
       {langs.length > 1 ? (
         <>
