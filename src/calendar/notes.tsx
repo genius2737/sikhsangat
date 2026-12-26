@@ -19,10 +19,11 @@ export function CategoryDot({ event, size = 8, on = 'card' }: { event: CalEvent;
 export function VerifyNote({ compact }: { compact?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
+  const text = ct(compact ? 'Date to be confirmed' : 'We have not checked this date yet. Please ask your Gurdwara which day they keep.');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name="alert-circle-outline" size={14} color={t.icon} />
-      <Text style={[typo('small', ct(compact ? 'Date to be confirmed' : 'Starter date, not yet verified. Please check it with your Gurdwara.')), { color: t.sub }]}>{ct(compact ? 'Date to be confirmed' : 'Starter date, not yet verified. Please check it with your Gurdwara.')}</Text>
+      <Text style={[typo('small', text), { color: t.sub, flexShrink: 1 }]}>{text}</Text>
     </View>
   );
 }

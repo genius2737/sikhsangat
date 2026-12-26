@@ -52,4 +52,21 @@ export const PLACES_GROUPS: DraftGroup[] = [
       'Directions are on the Google map: choose it below.': { pa: 'ਰਸਤਾ Google ਦੇ ਨਕਸ਼ੇ ਉੱਤੇ ਹੈ: ਉਸ ਨੂੰ ਹੇਠਾਂ ਚੁਣੋ।', hi: 'रास्ता Google के नक्शे पर है: उसे नीचे चुनें।' },
     },
   },
+  {
+    where: 'app/calendar.tsx', text: {
+      'By the SGPC calendar: {date}': { pa: 'SGPC ਜੰਤਰੀ ਅਨੁਸਾਰ: {date}', hi: 'SGPC जंत्री के अनुसार: {date}' },
+      'Show the days that have passed ({n})': { pa: 'ਲੰਘ ਚੁੱਕੇ ਦਿਨ ਦਿਖਾਓ ({n})', hi: 'बीत चुके दिन दिखाएँ ({n})' },
+      'Hide the days that have passed': { pa: 'ਲੰਘ ਚੁੱਕੇ ਦਿਨ ਲੁਕਾਓ', hi: 'बीत चुके दिन छिपाएँ' },
+      'Nothing more this month.': { pa: 'ਇਸ ਮਹੀਨੇ ਹੋਰ ਕੁਝ ਨਹੀਂ।', hi: 'इस महीने और कुछ नहीं।' },
+      'Coming up': { pa: 'ਅੱਗੇ ਆਉਣ ਵਾਲੇ ਦਿਨ', hi: 'आगे आने वाले दिन' },
+      'About these dates': { pa: 'ਇਨ੍ਹਾਂ ਤਾਰੀਖ਼ਾਂ ਬਾਰੇ', hi: 'इन तारीख़ों के बारे में' },
+      'Today in each calendar: {months}': { pa: 'ਅੱਜ ਹਰ ਕੈਲੰਡਰ ਵਿੱਚ: {months}', hi: 'आज हर कैलेंडर में: {months}' },
+    },
+  },
+  {
+    where: 'src/calendar/EventDetail.tsx', text: {
+      'How this date is worked out': { pa: 'ਇਹ ਤਾਰੀਖ਼ ਕਿਵੇਂ ਕੱਢੀ ਗਈ ਹੈ', hi: 'यह तारीख़ कैसे निकाली गई है' },
+      'We have not checked this date yet. Please ask your Gurdwara which day they keep.': { pa: 'ਅਸੀਂ ਅਜੇ ਇਹ ਤਾਰੀਖ਼ ਜਾਂਚੀ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛੋ ਕਿ ਉਹ ਕਿਹੜਾ ਦਿਨ ਮਨਾਉਂਦੇ ਹਨ।', hi: 'हमने अभी यह तारीख़ जाँची नहीं है। कृपया अपने गुरुद्वारे से पूछें कि वे कौन सा दिन मनाते हैं।' },
+    },
+  },
 ];

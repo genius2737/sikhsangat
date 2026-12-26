@@ -16,7 +16,7 @@ import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
 import { nanakshahiSpan } from '@/calendar/nanakshahi';
 import { calendarLine, monthsLine } from '@/review/sangrand';
-import { addMonths, calendarOf, linkedDay, type CalEvent, CATEGORIES, countdown, dateCaution, dotColor, eventsInMonth, eventTitle, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextDay, nextEvents, upcoming, yearAdded } from '@/calendar/logic';
+import { addMonths, linkedDay, type CalEvent, CATEGORIES, countdown, dateCaution, dotColor, eventsInMonth, eventTitle, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, nextDay, nextEvents, otherDay, upcoming, yearAdded } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -25,6 +25,7 @@ import { FeatureGate } from '@/page/WayOn';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 
+const FIRST_NEXT = 5;
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 // In Punjabi or Hindi the grid heads show the short day names (one Latin letter is no help there).
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -49,28 +50,40 @@ function EventRow({ event, date, days, onOpen, onMessage, tile }: { event: CalEv
   const title = eventTitle(event, lang);
   const when = formatDate(date, undefined, lang) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
   const shortWhen = formatDate(date, { weekday: 'long' }, lang) + (days === undefined ? '' : ` · ${countdown(days, ct)}`);
-  const cal = calendarOf(event.note, ct, lang);
+  const cat = ct(event.category);
+  const other = otherDay(event.note, lang), otherLine = other ? ct('By the SGPC calendar: {date}', { date: other }) : '';
   const caution = dateCaution(event) ? ct(dateCaution(event)) : '';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
-      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={[title, ct(event.category), when, caution].filter(Boolean).join(', ')}
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={[title, ct(event.category), when, otherLine, caution].filter(Boolean).join(', ')}
         style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
         {tile ? <DateTile date={date} /> : <CategoryDot event={event} size={10} />}
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', title, 16), { color: t.ink }]}>{title}</Text>
           {event.gurmukhi && title !== event.gurmukhi ? <GText size={15} muted>{event.gurmukhi}</GText> : null}
-          <Text style={[typo('small', when), { color: t.sub }]}>{tile ? shortWhen : when}</Text>
-          {tile ? (
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              <View style={{ height: typo('small', cal).lineHeight, justifyContent: 'center' }}><CategoryDot event={event} size={8} /></View>
-              <Text style={[typo('small', cal), { color: t.sub, flexShrink: 1 }]}>{cal}</Text>
-            </View>
-          ) : <Text style={[typo('small', cal), { color: t.sub }]}>{cal}</Text>}
+          {/* What kind of day it is, and when; which calendar set the date is in its details. */}
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {tile ? <View style={{ height: typo('small', cat).lineHeight, justifyContent: 'center' }}><CategoryDot event={event} size={8} /></View> : null}
+            <Text style={[typo('small', when), { color: t.sub, flexShrink: 1 }]}>{`${cat} · ${tile ? shortWhen : when}`}</Text>
+          </View>
+          {otherLine ? <Text style={[typo('small', otherLine), { color: t.sub }]}>{otherLine}</Text> : null}
           {event.needsReview ? <ReviewNote compact /> : !event.checked ? <VerifyNote compact /> : null}
         </View>
       </Pressable>
       <ReminderSwitch event={event} onMessage={onMessage} />
     </View>
+  );
+}
+
+// A quiet line that shows or hides more.
+function Fold({ open, label, onPress }: { open: boolean; label: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
+      <Text style={[typo('label', label), { color: t.ink, flexShrink: 1 }]}>{label}</Text>
+      <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={t.icon} />
+    </Pressable>
   );
 }
 
@@ -124,6 +137,9 @@ function CalendarScreen() {
   }, [dateParam]);
   const [open, setOpen] = useState<CalEvent | null>(null);
   const [message, setMessage] = useState('');
+  const [earlier, setEarlier] = useState(false);
+  const [more, setMore] = useState(false); // all of the next ten, not only the first five
+  const [how, setHow] = useState(false); // "About these dates"
   // feat_search_scopes: every event of the chosen type, each at its next date.
   const find = useScoped('calendar', events, TEXT_OF.event);
   // A day named in the link shows the month, not the words typed here before (M55).
@@ -143,6 +159,10 @@ function CalendarScreen() {
   const span = nsOn ? nanakshahiSpan(view.year, view.month) : null;
   const spanText = span ? (lang === 'pa' ? span.pa : lang === 'hi' ? span.hi : span.latin) : '';
   const monthList = useMemo(() => [...byDay].sort(([a], [b]) => a - b).flatMap(([day, evs]) => evs.map((event) => ({ event, date: new Date(view.year, view.month - 1, day) }))), [byDay, view]);
+  const today = ct('Today: {date}', { date: formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' }, lang) }), todayLine = calendarLine(now, ct, lang);
+  // The days of this month that have passed wait behind one row, so the list begins with what is still to come.
+  const past = isThisMonth ? monthList.filter((o) => o.date.getDate() < now.getDate()).length : 0;
+  const monthShown = earlier ? monthList : monthList.slice(past);
   const noYear = all.length > 0 && !yearAdded(all, view.year); // L9: said in words, not an empty grid
   const weeks = Array.from({ length: cells.slice(35).some(Boolean) ? 6 : 5 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 
@@ -160,12 +180,6 @@ function CalendarScreen() {
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
           <Text style={[typo('small', ct('Nanakshahi: {date}', { date: spanText })), { color: t.sub }]}>{ct('Nanakshahi: {date}', { date: spanText })}</Text>
           {lang === 'pa' ? null : <GText size={16} muted>{span.gurmukhi}</GText>}
-        </View>
-      ) : null}
-      {isThisMonth ? (
-        <View style={{ alignItems: 'center', marginBottom: 8 }}>
-          <Text style={[typo('small', ct('Today: {date}', { date: calendarLine(now, ct, lang) })), { color: t.sub, textAlign: 'center' }]}>{ct('Today: {date}', { date: calendarLine(now, ct, lang) })}</Text>
-          <Text style={[typo('small', monthsLine(now, ct, lang)), { color: t.sub, textAlign: 'center' }]}>{monthsLine(now, ct, lang)}</Text>
         </View>
       ) : null}
       {!isThisMonth ? (
@@ -218,17 +232,15 @@ function CalendarScreen() {
 
   return (
     <Screen grid>
+      <Text accessibilityRole="header" style={[typo('heading', today), { color: t.ink }]}>{today}</Text>
+      <Text style={[typo('small', todayLine), { color: t.sub, marginBottom: 12 }]}>{todayLine}</Text>
       {lay && hero && !find.active ? <NextHero occ={hero} onOpen={() => setOpen(hero.event)} /> : null}
       {lay ? null : header}
 
-      <TypeFilter value={filter} onChange={(k) => { setFilter(k); setSelected(null); }} />
-      {find.on ? <ScopedBox scope="calendar" query={find.query} setQuery={find.setQuery} count={find.active ? found.length : null} /> : null}
-      {find.active ? (found.length ? (
-        <ListGroup>
-          {found.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
-        </ListGroup>
-      ) : null) : (<View style={across && { flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
-      <View style={across && { flex: 1 }}>
+      {/* The month first, then the type of day and the search, which go with the lists. The box keeps its place in the page while
+          words are typed: only the month above it goes away. */}
+      <View style={across && { flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
+      {find.active ? null : <View style={across && { flex: 1 }}>
       {lay ? (
         <Card style={{ paddingHorizontal: 8, paddingTop: 8 }}>
           {header}
@@ -239,14 +251,10 @@ function CalendarScreen() {
           {grid}
         </View>
       )}
-      </View>
+      </View>}
       {/* A computer window: the days of the month beside the month, not far under it. */}
-      <View style={across && { flex: 1, marginTop: -16 }}>
-
-      {message ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct(message)), { color: t.sub, marginBottom: 8 }]}>{ct(message)}</Text> : null}
-      {noYear ? <View accessibilityLiveRegion="polite"><P muted>{ct('Dates for this year are not added yet.')}</P></View> : null}
-
-      {selected && dayEvents.length ? (
+      <View key="lists" style={across && { flex: 1 }}>
+      {selected && dayEvents.length && !find.active ? (
         <>
           <SectionTitle title={formatDate(new Date(view.year, view.month - 1, selected), { weekday: 'long', day: 'numeric', month: 'long' }, lang)} action={ct('Clear')} onAction={() => setSelected(null)} />
           <Text style={[typo('small', selLine), { color: t.sub }]}>{selLine}</Text>
@@ -254,32 +262,48 @@ function CalendarScreen() {
           <ListGroup>
             {dayEvents.map((e) => <EventRow key={e.id} event={e} date={new Date(view.year, view.month - 1, selected)} onOpen={() => setOpen(e)} onMessage={setMessage} tile={lay} />)}
           </ListGroup>
+          <View style={{ height: 16 }} />
         </>
       ) : null}
+      <TypeFilter value={filter} onChange={(k) => { setFilter(k); setSelected(null); }} />
+      {find.on ? <ScopedBox scope="calendar" query={find.query} setQuery={find.setQuery} count={find.active ? found.length : null} /> : null}
 
+      {message ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct(message)), { color: t.sub, marginBottom: 8 }]}>{ct(message)}</Text> : null}
+      {noYear ? <View accessibilityLiveRegion="polite"><P muted>{ct('Dates for this year are not added yet.')}</P></View> : null}
+
+      {find.active ? (found.length ? (
+        <ListGroup>
+          {found.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
+        </ListGroup>
+      ) : null) : (<>
       {nsOn ? (
         <>
           <SectionTitle title={ct('Events in {month}', { month: monthTitle(view.year, view.month, lang) })} />
-          {monthList.length === 0 ? noYear ? null : <P muted>{filter === 'all' ? ct('No events this month.') : ct('No events of this type this month.')}</P> : (
-            <ListGroup>
-              {monthList.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
-            </ListGroup>
-          )}
+          {monthList.length === 0 ? noYear ? null : <P muted>{filter === 'all' ? ct('No events this month.') : ct('No events of this type this month.')}</P> : (<>
+            {past ? <Fold open={earlier} onPress={() => setEarlier(!earlier)} label={earlier ? ct('Hide the days that have passed') : ct('Show the days that have passed ({n})', { n: past })} /> : null}
+            {monthShown.length ? <ListGroup>
+              {monthShown.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={isThisMonth && o.date.getDate() >= now.getDate() ? o.date.getDate() - now.getDate() : undefined} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
+            </ListGroup> : <P muted>{ct('Nothing more this month.')}</P>}
+          </>)}
         </>
       ) : null}
 
-      <SectionTitle title={ct('Next {n}', { n: NEXT_COUNT })} />
+      <SectionTitle title={ct('Coming up')} />
       {list.length === 0 ? <P muted>{filter === 'all' ? ct('No upcoming events.') : ct('No upcoming events of this type.')}</P> : (
         <ListGroup>
-          {list.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
+          {(more ? list : list.slice(0, FIRST_NEXT)).map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
         </ListGroup>
       )}
+      {!more && list.length > FIRST_NEXT ? <Fold open={false} onPress={() => setMore(true)} label={ct('Show more')} /> : null}
+      </>)}
       </View>
-      </View>)}
+      </View>
       {remindersFix ? <RemindersPanel events={all} /> : null}
-      <P muted style={{ marginTop: 12 }}>
+      <Fold open={how} onPress={() => setHow(!how)} label={ct('About these dates')} />
+      {how ? <P muted>{ct('Today in each calendar: {months}', { months: monthsLine(now, ct, lang) })}</P> : null}
+      {how ? <P muted style={{ marginTop: 8 }}>
         {ct('Dates are the day in India. Main calendar: Nanakshahi (2003), with the Bikrami date given beside it. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara.') + (remindersFix ? '' : ' ' + ct('The switch reminds you at 8 AM the day before.'))}
-      </P>
+      </P> : null}
 
       <EventDetail event={open} onClose={() => setOpen(null)} />
     </Screen>
