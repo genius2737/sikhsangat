@@ -82,7 +82,7 @@ jobs:
           grep -q '^Verified using v2 scheme (APK Signature Scheme v2): true' inside.txt
           grep -q 'assets/index.android.bundle' files.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with: { name: sangat-saathi-test-apk, path: apk/sangat-saathi-test.apk, retention-days: 7 }
+        with: { name: sangat-saathi-test-apk, path: apk/sangat-saathi-test.apk, retention-days: 30 }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with: { name: emulator-apk, path: "apk\n!apk/sangat-saathi-test.apk", retention-days: 1 }
 

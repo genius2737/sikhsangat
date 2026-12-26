@@ -57,12 +57,12 @@ for (const f of files) {
   const path = (WITH[f] || f).replace(/^\(tabs\)\//, '').replace(/(^|\/)index$/, '');
   const before = crashes().length;
   sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`);
-  let w = [];
+  let w = [], text = '', off = false;
   const need = GURBANI.has(f), has = () => w.some((x) => /[\u0A00-\u0A7F]{2}/.test(x));
-  for (let i = 0; i < (need ? 9 : 5); i++) { await wait(1500); w = words(); if (w.length >= (off ? 1 : 3) && (!need || has()) && i > 0) break; }
+  for (let i = 0; i < (need ? 9 : 5); i++) { await wait(1500); w = words(); text = w.join(' | '); off = /is not switched on in this version/.test(text); if (w.length >= (off ? 1 : 3) && (!need || has()) && i > 0) break; }
   try { writeFileSync(join(out, `${f.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
-  const text = w.join(' | '), fell = crashes().length > before || !alive();
-  const off = /is not switched on in this version/.test(text), not = (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text);
+  const fell = crashes().length > before || !alive();
+  const not = (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text);
   say(!fell && !not && w.length >= (off ? 1 : 3) && (!need || has()), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
   if (fell) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
 }
