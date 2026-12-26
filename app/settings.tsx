@@ -27,7 +27,7 @@ import { clearResume } from '@/listen/resumeStore';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, SETTINGS_PAGES, UPDATED_FOR_MS, clampFont, contentRow, settingsPage, shownPages } from '@/settings';
 import { applyAlarm, forgetAlarmStopped, loadAlarm, loadAlarmStopped, testAlarm } from '@/alarm/schedule';
-import { readExact } from '@/alarm/exact';
+import { openExact, readExact } from '@/alarm/exact';
 import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, pickedTrack, type Alarm } from '@/alarm/logic';
 import { useAlarmChoices } from '@/alarm/choices';
 import type { ListenItem } from '@/listen/logic';
@@ -253,6 +253,7 @@ function AlarmSettings() {
         <Card tone="sand">
           <Text accessibilityRole="header" style={[typo('bodyStrong', at('This alarm may ring late')), { color: t.ink }]}>{at('This alarm may ring late')}</Text>
           <Text style={[typo('body', at('This alarm may ring late')), { color: t.ink, marginTop: 4 }]}>{at("Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.")}</Text>
+          <Row style={{ marginTop: 12 }}><Button title={at('Open Settings')} icon="alarm" onPress={openExact} /></Row>
         </Card>
       ) : null}
       <ListGroup>

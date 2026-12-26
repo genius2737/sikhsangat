@@ -6,3 +6,6 @@ import { exactState, type ExactState } from './logic';
 export function readExact(): ExactState {
   try { return exactState(native?.exactAlarmsAllowed ? native.exactAlarmsAllowed() : null); } catch { return 'unknown'; }
 }
+
+// The phone's own "Alarms & reminders" page for this app, where the person allows it.
+export function openExact() { try { native?.openExactAlarmSettings(); } catch {} }
