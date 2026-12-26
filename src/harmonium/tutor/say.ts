@@ -9,6 +9,8 @@
 // docs/HARMONIUM-NATIVE-READER-LIST.md (section "Harmonium tutor"), with the note names, octaves and finger names, which
 // also need a harmonium teacher. The note names follow Learn Harmonium home (src/harmhome/strings.ts).
 
+import { ownWord } from '../../words/own.ts';
+
 export const SAY_NEEDS_REVIEW = true;
 
 type Lang = 'en' | 'pa' | 'hi';
@@ -148,7 +150,7 @@ export function sayTutor(lang: Lang, en: string, enabled = true): string {
   while (rest) {
     const fixed = FIXED_ORDER.find((f) => rest.startsWith(f));
     let say: string | null = null, used = 0;
-    if (fixed) { say = FIXED_SAY[fixed][lang]; used = fixed.length; }
+    if (fixed) { say = ownWord(lang, fixed) ?? FIXED_SAY[fixed][lang]; used = fixed.length; }
     else {
       for (const r of RULES) { const got = r(lang, rest); if (got) { say = got.say; used = got.used; break; } }
     }

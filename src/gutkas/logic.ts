@@ -3,6 +3,7 @@
 // placement of a bani in a section follows src/sources/logic.ts (buildFolders), which is the single source of folders.
 import { NITNEM_IDS, readerKey, type BaniEntry, type Folder } from '../sources/logic.ts';
 import { ARDAS } from '../data/nitnem.ts';
+import { ownBaniNames } from '../words/own.ts';
 
 export type Lang = 'en' | 'pa' | 'hi';
 
@@ -47,7 +48,7 @@ export function rowsOf(banis: BaniEntry[], headings: { id: number; gurmukhi: str
 export function searchRows(rows: Row[], query: string, limit = 60): Row[] {
   const words = fold(query).split(' ').filter(Boolean);
   if (words.length < MIN_SEARCH) return [];
-  const hay = (r: Row) => fold(`${r.gurmukhi} ${r.translit} ${r.hindi}`);
+  const hay = (r: Row) => fold(`${r.gurmukhi} ${r.translit} ${r.hindi}${r.kind === 'bani' ? ` ${ownBaniNames(r.id).join(' ')}` : ''}`);
   return rows.filter((r) => { const h = hay(r); return words.every((w) => h.includes(w)); }).slice(0, limit);
 }
 

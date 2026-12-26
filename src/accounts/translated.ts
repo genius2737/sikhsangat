@@ -223,4 +223,5 @@ export function whenIn(ts: number, lang: 'en' | 'pa' | 'hi', now = Date.now()): 
   return d < 30 ? (hi ? `${d} दिन पहले` : `${d} ਦਿਨ ਪਹਿਲਾਂ`) : en;
 }
 
-export const accountWords =(lang: 'en' | 'pa' | 'hi'): AccountWords => (lang === 'pa' ? ACCOUNT_PA : lang === 'hi' ? ACCOUNT_HI : S);
+const ACCOUNT: Record<'en' | 'pa' | 'hi', AccountWords> = { en: S, pa: ACCOUNT_PA, hi: ACCOUNT_HI };
+export const accountWords = (lang: 'en' | 'pa' | 'hi'): AccountWords => ACCOUNT[lang] ?? S;

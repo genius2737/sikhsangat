@@ -12,6 +12,7 @@
 //   hi: { ss, sts } }, transliteration: { en, hi }, pageNo, lineNo, source: { sourceId } }
 
 import { DASAM_IDS, DASAM_REVIEW_IDS, NITNEM_IDS, folderGroups } from '../../backend/structure.js';
+import { liveBani } from '../words/own.ts';
 
 export type SourceId = 'G' | 'D' | 'B' | 'S' | 'N' | 'A' | 'R';
 export type Lang = 'en' | 'pa' | 'hi';
@@ -187,7 +188,7 @@ export function buildFolders(list: unknown, dasamIds: number[] = DASAM_IDS): Fol
   const banis = (Array.isArray(list) ? list : []).filter((b): b is ApiBani => Number.isInteger(b?.ID));
   const byId = new Map(banis.map((b) => [b.ID, b]));
   return folderGroups(banis.map((b) => b.ID), dasamIds).map((g) => {
-    const b = g.ids.map((id) => entry(byId.get(id)!, g.review.has(id)));
+    const b = g.ids.map((id) => liveBani(entry(byId.get(id)!, g.review.has(id))));
     return { id: g.id as FolderId, banis: b, needsReview: b.some((x) => x.needsReview) };
   });
 }

@@ -46,7 +46,7 @@ const j = async (m, p, b, t, raw) => {
   // Admin routes: nothing answers without the sign-in token, whatever the method
   const adminPaths = ['stats', 'schema', 'config', 'export', 'import', 'accounts', 'feedback', 'feedback/export.csv', 'feedback/abc', 'kirat', 'kirat/abc', 'kirat/abc/approve', 'kirat/abc/reject', 'kirat/abc/clear-reports',
     'points', 'tv-codes', 'ask', 'news', 'library', 'search?q=a', 'hukamnama', 'gurmukhi-sound/recorders', 'listen-failures', 'harmonium-shabads', 'onboarding', 'kirtan-removed', 'review-queue', 'cannot-play', 'structure',
-    'titles', 'hidden', 'bani-audio', 'amritvela-local', 'pothi', 'logout-all', 'probe', 'check-links', 'sakhis', 'sakhis/abc', 'announcements', 'nonsense'];
+    'titles', 'words', 'hidden', 'bani-audio', 'amritvela-local', 'pothi', 'logout-all', 'probe', 'check-links', 'sakhis', 'sakhis/abc', 'announcements', 'nonsense'];
   let open = [];
   for (const p of adminPaths) for (const m of ['GET', 'POST', 'PUT', 'DELETE']) { const r = await j(m, '/api/admin/' + p, m === 'GET' ? null : {}); if (r.s !== 401) open.push(`${m} ${p} -> ${r.s}`); }
   ok(open.length === 0, 'every admin route answers 401 without a token (GET, POST, PUT, DELETE)' + (open.length ? ': ' + open.join('; ') : ''));

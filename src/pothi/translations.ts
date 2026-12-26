@@ -324,7 +324,8 @@ export const POTHI_HI: PothiWords = {
   removed: (name) => `"${name}" में से हटाया गया`,
 };
 
-export const pothiWords = (lang: Lang): PothiWords => (lang === 'pa' ? POTHI_PA : lang === 'hi' ? POTHI_HI : S);
+const POTHI: Record<Lang, PothiWords> = { en: S, pa: POTHI_PA, hi: POTHI_HI };
+export const pothiWords = (lang: Lang): PothiWords => POTHI[lang] ?? S;
 
 // ---------- names the app already has in the three languages: nothing new is written here ----------
 // A raag as the app names it: the Gurmukhi of the Pothi's own list, and the Hindi of the Kirtan library's list of the same 31.

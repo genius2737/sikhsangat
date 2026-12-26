@@ -11,6 +11,7 @@
 //      it together with the official player; it is a clock, not linked to the audio.
 //   3. follow along: a line highlight that moves at a speed the person sets (words a minute). No audio needed.
 import { MORE_BANI_NAMES } from './baniNames.ts';
+import { ownBani } from '../words/own.ts';
 import { parseName } from '../raginame/logic.ts';
 
 // ---------- banis and folders ----------
@@ -45,7 +46,7 @@ export const BANI_NAMES: Record<number, string> = {
   22: 'Aarti', 24: 'Ardas', 34: 'Sidh Gosht', 38: 'Raagmala', 90: 'Asa di Vaar', 11: 'Laavan', 1: 'Gur Mantar',
   ...MORE_BANI_NAMES, // the other 74 banis BaniDB lists (src/paath/baniNames.ts)
 };
-export const baniName = (id: number) => BANI_NAMES[id] ?? `Bani ${id}`;
+export const baniName = (id: number) => ownBani('en', id) ?? BANI_NAMES[id] ?? `Bani ${id}`; // the owner's name first (dashboard, App words)
 // BaniDB's ASCII transliteration ("baa(n)Te", "ana(n)dh saahib || 1 ||") as plain reading text for a title or a search
 // result: "(n)" (tippi or bindi) is written n, the capitals BaniDB uses for some sounds (T, D, N, R, O) become small
 // letters, "^" goes, and the verse marks (|| and ॥, with the numbers between them, also chained as "|| 4 || 1 ||") go,
@@ -63,14 +64,16 @@ export const plainTitle = (raw: unknown) => plainRoman(raw).replace(/(^|\s)(\p{L
 
 // The name a list or header shows: ours where there is one (every bani BaniDB lists has one). BaniDB's spelling
 // ("aradhaas", "ana(n)dh saahib") is for typing, not a title; for an id we do not know it is shown as plain words.
-export const baniTitle = (id: number, translit: string) => BANI_NAMES[id] ?? plainTitle(translit);
+export const baniTitle = (id: number, translit: string) => ownBani('en', id) ?? BANI_NAMES[id] ?? plainTitle(translit);
 
 // The header of the bani reader (app/bani/[id].tsx): the title the link gave (the first, if the link gave it twice), else
 // the bani's own name. Gutkas and some saved links open a bani with no title, and the header said only "Bani".
 export function readerTitle(param: unknown, id: unknown): string {
   const given = Array.isArray(param) ? param[0] : param;
-  if (typeof given === 'string' && given.trim()) return given.trim();
   const n = Number(Array.isArray(id) ? id[0] : id);
+  const own = ownBani('en', n);
+  if (own) return own; // a link made before the owner changed the name still says the old one
+  if (typeof given === 'string' && given.trim()) return given.trim();
   return Number.isInteger(n) && n > 0 && BANI_NAMES[n] ? BANI_NAMES[n] : 'Bani';
 }
 

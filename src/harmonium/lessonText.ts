@@ -6,10 +6,11 @@
 import type { Lang } from '../onboarding/logic';
 import type { Lesson, Piece } from './logic';
 import { LESSON_TEXT } from './lessonStrings.ts';
+import { sayWord } from '../words/own.ts';
 
 const own = (text: string) => (Object.hasOwn(LESSON_TEXT, text) ? LESSON_TEXT[text] : null);
 /** One line of a lesson in `lang`: its draft, or the English line itself when there is none. */
-export const lessonLine = (lang: Lang, en: string): string => (lang === 'en' ? en : own(en)?.[lang] ?? en);
+export const lessonLine = (lang: Lang, en: string): string => sayWord(lang, en, (l, s) => own(s)?.[l as 'pa' | 'hi'] ?? s);
 export const rowTitle = (lang: Lang, r: Pick<Lesson | Piece, 'title' | 'own'>) => (lang !== 'en' && r.own?.[lang]?.title) || lessonLine(lang, r.title);
 export const rowAbout = (lang: Lang, r: Pick<Piece, 'about' | 'own'>) => (lang !== 'en' && r.own?.[lang]?.about) || lessonLine(lang, r.about);
 export const rowGoal = (lang: Lang, r: Pick<Lesson, 'goal' | 'own'>) => (lang !== 'en' && r.own?.[lang]?.goal) || lessonLine(lang, r.goal);

@@ -15,6 +15,7 @@ import { setExplainHost } from './explain';
 import { phoneLanguages } from './phoneLang';
 import { loadWords } from '@/words/words';
 import { useShownLang } from '@/words/useShownLang';
+import { setOwnLang } from '@/words/own';
 
 const KEY = 'sangat-saathi:onboarding:v1';
 const TEXTS_KEY = 'sangat-saathi:onboarding-texts:v1';
@@ -47,6 +48,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const chosen = useMemo<Saved>(() => kept ?? (ready && flagOn ? { ...DEFAULT_SAVED, lang: phoneLang(phoneLanguages()) } : DEFAULT_SAVED), [kept, ready, flagOn]);
   const { lang: shown, late } = useShownLang(chosen.lang, ready);
   const saved = useMemo<Saved>(() => (shown === null || shown === chosen.lang ? chosen : { ...chosen, lang: shown }), [chosen, shown]);
+  setOwnLang(on('chrome_i18n') ? saved.lang : 'en'); // for the words written straight on a screen; before any of them is drawn
   const texts = useTexts(); // the words themselves: read in for the tour, Welcome and the note before a phone prompt (loadTexts.ts)
   const [raw, setRaw] = useState<unknown>(null); // the dashboard's edits as they came
   const edits = useMemo(() => cleanEdits(raw, texts?.TEXT_KEYS ?? []), [raw, texts]);

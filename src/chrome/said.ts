@@ -7,6 +7,7 @@ import type { Lang } from '@/onboarding/logic';
 import { CHROME_TEXT } from './strings.ts';
 import { PAGE_GROUPS, SAID_ALSO } from './pageStrings.ts';
 import { noteWord, OCTAVE_WORDS } from '../harmonium/tutor/say.ts';
+import { eachWord, ownVersion, ownWord } from '../words/own.ts';
 
 // Holes whose words are themselves the app's own words (a level's name, "first" or "next") are looked up too.
 const OWN_WORDS = new Set(['tier', 'title', 'game', 'when', 'where', 'label', 'about', 'sound', 'kind', 'part', 'what', 'lines', 'also']);
@@ -36,7 +37,7 @@ type Words = Record<string, { pa: string; hi: string }>;
 export type Lesson = { text: Words; letters: Words; signs: Words; meanings: Words };
 let lesson: Lesson = { text: {}, letters: {}, signs: {}, meanings: {} };
 export function addLesson(l: Lesson) { lesson = l; made = null; seen.clear(); }
-const pickOf = (t: Words, lang: 'pa' | 'hi', s: string) => (Object.hasOwn(t, s) ? t[s][lang] : null);
+const pickOf = (t: Words, lang: 'pa' | 'hi', s: string) => (Object.hasOwn(t, s) ? ownWord(lang, s) ?? t[s][lang] : null);
 // 'kakka', and 'Kakka' as the title of its page.
 const nameOf = (lang: 'pa' | 'hi', s: string) => pickOf(lesson.letters, lang, s.toLowerCase()) ?? pickOf(lesson.signs, lang, s.toLowerCase());
 /** What a word, sentence or line means, in `lang`: the English itself when no words are written for it (the owner's own row). */
@@ -76,7 +77,7 @@ let made: Line[] | null = null;
 const lines = () => (made ??= [...PAGE_GROUPS.flatMap((g) => Object.keys(g.text).map((en) => ({ en, only: g.only }))), ...SAID_ALSO.map((en) => ({ en, only: undefined })), ...Object.keys(SHAPES).map((en) => ({ en, only: 'learn' as const })), ...Object.keys(lesson.text).map((en) => ({ en, only: 'learn' as const }))]
   .filter((x) => /\{\w+\}/.test(x.en) && (x.only || ownEnough(x.en))).map((x) => compile(x.en, x.only)).sort((a, b) => b.fixed - a.fixed));
 
-const exact = (lang: 'pa' | 'hi', s: string) => (Object.hasOwn(CHROME_TEXT, s) ? CHROME_TEXT[s][lang] : null);
+const exact = (lang: 'pa' | 'hi', s: string) => ownWord(lang, s) ?? (Object.hasOwn(CHROME_TEXT, s) ? CHROME_TEXT[s][lang] : null);
 
 function one(lang: 'pa' | 'hi', s: string, part?: Part, deep = 0): string | null {
   const whole = (part === 'learn' ? pickOf(lesson.text, lang, s) : null) ?? exact(lang, s) ?? (part === 'learn' ? nameOf(lang, s) : null);
@@ -96,15 +97,17 @@ function one(lang: 'pa' | 'hi', s: string, part?: Part, deep = 0): string | null
       v[h] = own ?? m[i + 1];
     });
     if (l.bare && missed) continue;
-    return (l.bare ? SHAPES[l.en] : (lesson.text[l.en] ?? CHROME_TEXT[l.en])[lang]).replace(/\{(\w+)\}/g, (x, k) => v[k] ?? x);
+    return (l.bare ? SHAPES[l.en] : ownWord(lang, l.en) ?? (lesson.text[l.en] ?? CHROME_TEXT[l.en])[lang]).replace(/\{(\w+)\}/g, (x, k) => v[k] ?? x);
   }
   return null;
 }
 
 const seen = new Map<string, string>(); // the same few sentences are drawn again and again
+let seenIn = 0; // the owner's words they were made with
 /** `text` in `lang`, or `text` itself when any of its sentences has no line in the table (never half and half). */
 export function saidIn(lang: Lang, text: string, part?: Part): string {
   if (lang === 'en' || !text || !/[A-Za-z]{2}/.test(text)) return text;
+  if (seenIn !== ownVersion()) { seen.clear(); seenIn = ownVersion(); }
   const key = `${lang}|${part ?? ''}|${text}`;
   let out = seen.get(key);
   if (out === undefined) {
@@ -134,10 +137,5 @@ function turn(lang: 'pa' | 'hi', text: string, part?: Part): string {
 /** A table of a screen's words with every word and every made sentence in `lang`: { save: 'Save', left: (n) => `${n} left` }. */
 export function wordsIn<T>(lang: Lang, words: T): T {
   if (lang === 'en') return words;
-  const each = (v: unknown): unknown =>
-    typeof v === 'string' ? saidIn(lang, v)
-      : typeof v === 'function' ? (...a: unknown[]) => each(v(...a))
-        : Array.isArray(v) ? v.map(each)
-          : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, each(x)])) : v;
-  return each(words) as T;
+  return eachWord(words, (s) => saidIn(lang, s));
 }

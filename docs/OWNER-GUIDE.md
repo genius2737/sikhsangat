@@ -64,6 +64,8 @@ What you can do there:
 - **Text size** and **Language** (foot of the menu). Punjabi is ready for the Review queue page only, as a draft.
 - **Content lists** (left menu): add, edit or delete sakhis, Gurus, radio stations, kirtan, calendar days, baby
   names, announcements, Learn and Harmonium content, official links and more.
+- **App words** (under Names): change any word the app shows, in English, Punjabi or Hindi, the names of the Granths and
+  banis among them. The original stays beside yours, with **Back to the original**. See docs/APP-WORDS.md.
 - **App settings**: the feature switches (see section 5), the app name, the accent colour and a maintenance banner.
   Press **Save settings** after a change. Only what you changed is saved, and you are told when somebody else changed the
   same setting meanwhile.

@@ -385,6 +385,14 @@
   .fb-tag.new { background:var(--marigold); color:var(--on-marigold); }
   .fb-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0; font-size:16px; line-height:1.6; }
   .fb-text[lang="pa"] { font-family:var(--gurmukhi); line-height:1.9; }
+  /* App words (backend/adminappwords.js): the word now and the original beside it; one under the other on a phone. */
+  .wd-find { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr) auto; gap:8px 16px; align-items:end; }
+  .wd-find .field { margin:0; } .wd-only { display:flex; gap:8px; align-items:center; min-height:44px; }
+  .wd-words { display:grid; grid-template-columns:auto minmax(0, 1fr) minmax(0, 1fr); gap:4px 16px; margin:10px 0; } .wd-words dt { color:var(--mute); font-size:14px; }
+  .wd-words dd { margin:0; overflow-wrap:anywhere; } .wd-words [lang="pa"], .wd-orig [lang="pa"] { font-family:var(--gurmukhi); line-height:1.9; } .wd-was, .wd-orig { color:var(--mute); }
+  .wd-side { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:4px 16px; margin-top:12px; } .wd-lbl { display:block; font-weight:600; } .wd-orig { padding:8px 0; overflow-wrap:anywhere; }
+  .wd-side input, .wd-side textarea { width:100%; } .wd-pages { display:flex; gap:8px; margin:12px 0; }
+  @media (max-width:820px) { .wd-find, .wd-side { grid-template-columns:minmax(0, 1fr); } .wd-words { grid-template-columns:auto minmax(0, 1fr); } .wd-was { grid-column:2; } .wd-was:empty { display:none; } }
   .fb-acts { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .badge { display:inline-block; font-size:13px; padding:0 9px; border-radius:var(--r-mark); background:var(--sunk); color:var(--mute); white-space:nowrap; }
   .badge.ok { background:var(--ok-soft); color:var(--ok); }
@@ -584,6 +592,7 @@
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
     <button class="item" id="navReviewQ"><span class="lbl">Review queue</span></button>
     <button class="item" id="navCannotPlay"><span class="lbl">Cannot play inside</span></button>
+    <button class="item" id="navWords" data-k="_words"><span class="lbl">App words</span></button>
   <button class="item" id="navTitles"><span class="lbl">Titles in Punjabi and Hindi</span></button>
     <button class="item" id="navBaniGaps" hidden><span class="lbl">Bani audio gaps</span></button>
     <button class="item" id="navTree" data-k="_tree" hidden><span class="lbl">Structure editor</span></button>
@@ -1158,7 +1167,7 @@ const MENU_GROUPS = [
   ['Daily and news', ['navHukam', 'pangti_lines', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navKirat', 'navProfessionals', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
-  ['Names', ['navTitles']],
+  ['Names', ['navWords', 'navTitles']],
   ['App', ['navSettings', 'navOnboarding', 'navHelpers', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
@@ -4497,6 +4506,7 @@ $('#navBaniGaps').onclick = () => go(showBaniGaps);
 /* adminstructure.js */
 /* adminpeople.js */
 /* adminhealth.js */
+/* adminappwords.js */
 
 // ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
 // The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two

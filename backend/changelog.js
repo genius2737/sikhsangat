@@ -153,7 +153,11 @@ const TOO_BIG = 'This change is too big to keep what was there before. A backup 
 const NOT_KEPT = 'What was there before could not be kept on the server, so there is no Undo.';
 const NOTHING = 'Nothing was different, so there is nothing to put back.';
 // The parts of the dashboard with a History of their own, as the Changes page lists them.
+<<<<<<< HEAD
 const HISTORY = [{ id: 'points', label: 'Seva points' }, { id: 'kirat', label: 'Kirat' }, { id: 'professionals', label: 'Professionals' }, { id: 'news', label: 'News and alerts' }, { id: 'feedback', label: 'Feedback' }, { id: 'onboarding', label: 'Welcome texts' }, { id: 'import', label: 'Imports and pasted lists' }, { id: 'config', label: 'App settings' }];
+=======
+const HISTORY = [{ id: 'points', label: 'Seva points' }, { id: 'kirat', label: 'Kirat' }, { id: 'news', label: 'News and alerts' }, { id: 'feedback', label: 'Feedback' }, { id: 'onboarding', label: 'Welcome texts' }, { id: 'words', label: 'App words' }, { id: 'import', label: 'Imports and pasted lists' }, { id: 'config', label: 'App settings' }];
+>>>>>>> duet26/words
 // The part and the item a request is about, from its address only.
 // 'paste': a pasted list of artists; a helper may do that, but not an import.
 const areaFor = (parts) => (parts[2] === 'library' && parts[3] === 'credits' && parts[4] === 'bulk' ? 'paste' : parts[2] || '');
@@ -168,7 +172,7 @@ const areaOf = (x) => { if (x.area) return x.area; const w = String(x.what || ''
 const NO_CHANGE = [/^probe$/, /^check-links$/, /^radio-check$/, /^library-health\/check$/, /^ask\/preview$/, /^points\/preview$/, /^login$/, /^changes\//];
 const isChange = (method, parts) => method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && !NO_CHANGE.some((r) => r.test(parts.slice(2).join('/')));
 const AREAS = { feedback: 'Feedback', kirat: 'Kirat', professionals: 'Professionals', points: 'Seva points', onboarding: 'Welcome texts', 'gurmukhi-sound': 'Gurmukhi sounds', 'harmonium-shabads': 'Harmonium shabads', 'listen-failures': 'Failure counts', 'radio-check': 'Station check', hukamnama: 'Daily Hukamnama', news: 'News and alerts',
-  'kirtan-removed': 'Kirtan library', 'kirtan-ragis': 'Ragi names', library: 'Library', structure: 'Structure editor', 'bani-audio': 'Bani audio', hidden: 'Hidden rows', titles: 'Titles', pothi: 'Kirtan Pothi tracks', 'review-queue': 'Review queue', 'amritvela-local': 'Amritvela (local files)', 'tv-codes': 'TV codes', helpers: 'Helpers', ask: 'Ask Sangat Saathi' };
+  'kirtan-removed': 'Kirtan library', 'kirtan-ragis': 'Ragi names', library: 'Library', structure: 'Structure editor', 'bani-audio': 'Bani audio', hidden: 'Hidden rows', titles: 'Titles', words: 'App words', pothi: 'Kirtan Pothi tracks', 'review-queue': 'Review queue', 'amritvela-local': 'Amritvela (local files)', 'tv-codes': 'TV codes', helpers: 'Helpers', ask: 'Ask Sangat Saathi' };
 const DID = { POST: 'added or did', PUT: 'changed', DELETE: 'deleted' };
 const ACTIONS = { approve: 'approved', reject: 'rejected', 'clear-reports': 'reports cleared', hide: 'hidden', delete: 'removed', restore: 'restored', forever: 'deleted for ever', move: 'tracks moved to a ragi', undo: 'a move undone', merge: 'names merged', unmerge: 'names taken apart', leave: 'left as it is', send: 'sent', refetch: 'fetched again', fetch: 'fetched', settings: 'settings saved', config: 'the points formula saved', season: 'a new season started', board: 'taken off the leaderboard', make: 'notes made', review: 'reviewed', bulk: 'many artists changed', credits: 'an artist changed', wait: 'put back to waiting', undohide: 'shown again' };
 const nameOf = (r) => String((r && (r.title || r.name || r.term || r.heading || r.gurmukhi || r.line || r.english || r.code || r.id)) || '').replace(/\s+/g, ' ').slice(0, 60);

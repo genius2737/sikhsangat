@@ -10,13 +10,10 @@ import { LINK } from './linkText.ts';
 export const MAX_TEXT = 1000;
 export const MAX_CONTACT = 120;
 
-export const CATEGORIES = [
-  { id: 'gurbani', label: 'Gurbani or text mistake' },
-  { id: 'audio', label: 'Kirtan or audio problem' },
-  { id: 'translation', label: 'Translation or meaning' },
-  { id: 'bug', label: 'Bug' },
-  { id: 'idea', label: 'Idea' },
-] as const;
+export const CATEGORY_LABELS = {
+  gurbani: 'Gurbani or text mistake', audio: 'Kirtan or audio problem', translation: 'Translation or meaning', bug: 'Bug', idea: 'Idea',
+};
+export const CATEGORIES = (['gurbani', 'audio', 'translation', 'bug', 'idea'] as const).map((id) => ({ id, label: CATEGORY_LABELS[id] }));
 export type CategoryId = (typeof CATEGORIES)[number]['id'];
 export const isCategory = (v: unknown): v is CategoryId => CATEGORIES.some((c) => c.id === v);
 

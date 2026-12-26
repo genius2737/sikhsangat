@@ -1,8 +1,8 @@
-// Punjabi (Gurmukhi) and Hindi for ./strings.ts (S) and ./nitnemStrings.ts (N), one for one. No imports but types, so the
+// Punjabi (Gurmukhi) and Hindi for ./strings.ts (S) and ./nitnemStrings.ts (N), one for one. The only imports are those two English tables, so the
 // tests and the native reader list read it in plain node. EVERY line is a NEW DRAFT (24 Dec 2026), NOT read by a native
 // speaker (docs/NATIVE-READER-LIST.md). No Gurbani; folder names, bani titles and ragi names are put in as they are.
-import type { S } from './strings.ts';
-import type { N } from './nitnemStrings.ts';
+import { S } from './strings.ts';
+import { N } from './nitnemStrings.ts';
 
 export const FAV_PA: typeof S = {
   title: 'ਸੰਭਾਲੇ ਹੋਏ',
@@ -147,3 +147,7 @@ export const NITNEM_HI: typeof N = {
   tooMany: (n) => `पहले ${n} पाठ चलते हैं। बाकी सुनने के लिए कुछ हटाएँ।`,
   resumeAt: 'जहाँ छोड़ा था वहीं से चलता है',
 };
+
+// Each table beside its English, so the owner's words (dashboard, App words) reach all three.
+export const FAV: Record<'en' | 'pa' | 'hi', typeof S> = { en: S, pa: FAV_PA, hi: FAV_HI };
+export const NITNEM: Record<'en' | 'pa' | 'hi', typeof N> = { en: N, pa: NITNEM_PA, hi: NITNEM_HI };

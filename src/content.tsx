@@ -12,6 +12,7 @@ import { firstWaitMs, isHome, lazy } from './offline/lazy';
 import { phoneLang } from './onboarding/logic';
 import { phoneLanguages } from './onboarding/phoneLang';
 import type { Word } from './page/waitRules';
+import { setOwnWords } from './words/own';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
 export const API_URL = apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
@@ -31,6 +32,7 @@ export type Content = {
   // Sections waiting for review (owner request v4, part 2; backend/review.js), cleaned in src/review/logic.ts. They come
   // only from the server, which sends them once their switch shows them: the app carries none of them itself.
   historic_gurdwaras: any[]; personalities: any[]; sikh_terms: any[]; about_sikhism: any[];
+  words?: unknown; // the owner's own words (dashboard, App words), only the changed ones; read in by src/words/own.ts
 };
 
 // Switched on for good (matches ALWAYS_ON in backend/server.js): on() reads these as on whatever a copy of the settings says.
@@ -249,6 +251,8 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const on = useCallback((f: string) => ALWAYS_ON.includes(`feat_${f}`) || (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
+  // Before any screen is drawn with this content, so the saved copy shows the owner's words too, with no internet.
+  useMemo(() => setOwnWords(content.words), [content]);
   const value = useMemo(() => ({ content, refresh, online, on, word, lists }), [content, refresh, online, on, word, lists]);
   return <C.Provider value={value}>{known ? children : null}</C.Provider>;
 }

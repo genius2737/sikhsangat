@@ -23,7 +23,8 @@ const known = JSON.parse(readFileSync(join(ROOT, 'scripts', 'ci', 'known-failing
 
 // smoke goes first: it installs Playwright and Chromium into SMOKE_DIR (outside the repo) for the others.
 const WEB = ['smoke-web', 'journeys-web', 'flaky-web', 'points-web', 'professionals-web', 'links-web', 'review-news-web', 'onboarding-web', 'social-login-web', 'louder-web', 'player-web',
-  'path-pane-web', 'offline-web', 'sikhnet-play-web', 'inapp-player-web', 'reminders-web', 'bg-voice-web', 'affirm-everywhere-web', 'inpage-play-web'];
+  'path-pane-web', 'offline-web', 'sikhnet-play-web', 'inapp-player-web', 'reminders-web', 'bg-voice-web', 'affirm-everywhere-web', 'inpage-play-web',
+  'app-words-web', 'gurdwaras-web', 'alerts-web'];
 
 function suites(mode) {
   if (mode === 'web') {

@@ -3,6 +3,7 @@
 // EVERY Punjabi and Hindi entry is a NEW DRAFT that no native reader has checked (WORKER-REPORT.md, TEACHER TO CHECK).
 // Labels only: no Gurbani is written here.
 import type { Lang } from '../onboarding/logic.ts';
+import { fillHoles, sayWord } from '../words/own.ts';
 
 const D: Record<string, { pa: string; hi: string }> = {
   '30-day harmonium course': { pa: '30 ਦਿਨਾਂ ਦਾ ਹਾਰਮੋਨੀਅਮ ਕੋਰਸ', hi: '30 दिन का हारमोनियम कोर्स' },
@@ -57,6 +58,5 @@ export const COURSE_TEXT = D;
 
 /** The course's words for `en` in `lang`: English when the language is English, the switch is off, or no draft is written. */
 export function courseText(lang: Lang, en: string, values?: Record<string, string | number>, enabled = true): string {
-  const s = enabled && lang !== 'en' ? D[en]?.[lang] ?? en : en;
-  return values ? s.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : s;
+  return fillHoles(sayWord(enabled ? lang : 'en', en, (l, s) => D[s]?.[l as 'pa' | 'hi'] ?? s), values);
 }
