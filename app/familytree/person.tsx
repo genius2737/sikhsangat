@@ -1,11 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { MIN_TOUCH, Screen, SectionTitle, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { dayKey } from '@/simran/logic';
 import { Avatar, BigButton, Block, FamilyGate, Field, More, Notice, NotFound, T, TakeBack, useRelationText } from '@/familytree/components';
-import { currentTree, offerBack, useFamily, useLook, useWords } from '@/familytree/hooks';
+import { currentTree, offerBack, takeNews, useFamily, useLook, useWords } from '@/familytree/hooks';
 import { useUndo } from '@/page/Undo';
 import {
   addNote, canAddParent, canAddSpouse, childrenOf, cleanDate, dateText, displayName, indexTree, lifeYears, putBack, relationsFrom, removeNote, relinkParent, relinkSpouse, removePerson, siblingsOf, unlinkParent, unlinkSpouse, type LinkError, type Note, type Tree,
@@ -35,6 +35,7 @@ function Person() {
   const [confirm, setConfirm] = useState(false);
   const links = useUndo(S.undo), notes = useUndo(S.undo); // Undo stands under the list it belongs to
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
+  useFocusEffect(useCallback(() => { const text = takeNews(); if (text) setMsg({ text }); }, []));
   if (!ready) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || !p || !idx || !rels) return <NotFound />;
 
