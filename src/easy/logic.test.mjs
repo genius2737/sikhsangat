@@ -64,7 +64,7 @@ test('C1: Easy mode is the person\'s own choice, off until picked, whatever the 
   assert.match(read('../../app/settings.tsx'), /<ListGroup><EasySwitch \/><\/ListGroup>/, 'in Settings');
   assert.match(read('../../app/onboarding.tsx'), /<ListGroup><EasySwitch \/><\/ListGroup>/, 'and in the tour');
   assert.match(read('./EasyHome.tsx'), /setSetting\('easyMode', false\)/, 'the full Home is one tap away on Easy Home itself');
-  for (const l of ['en', 'pa', 'hi']) assert.ok(EASY_CHOICE[l].title && EASY_CHOICE[l].detail && EASY_CHOICE[l].full, l);
+  for (const l of ['en', 'pa', 'hi']) assert.ok(EASY_CHOICE[l].title && EASY_CHOICE[l].detail && EASY_CHOICE[l].full && EASY_CHOICE[l].now && EASY_CHOICE[l].back.includes(EASY_CHOICE[l].title), l);
 });
 test('the greeting follows the app language: Punjabi where strings.ts has it, English otherwise', () => {
   assert.deepEqual([5, 11, 12, 16, 17, 23].map(greetingFor), ['Good morning', 'Good morning', 'Good afternoon', 'Good afternoon', 'Good evening', 'Good evening']);

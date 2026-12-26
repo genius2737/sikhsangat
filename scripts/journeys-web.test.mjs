@@ -421,15 +421,15 @@ async function main() {
       await fits('calendar');
     });
 
-    await check('Gurdwaras: Search by city opens a text box; no map search is sent until the person searches', async () => {
+    await check('Gurdwaras: the city box is on the page; no map search is sent until the person searches', async () => {
       const asked = [];
       const watch = (r) => { if (/openstreetmap|overpass|nominatim/i.test(r.url())) asked.push(r.url()); };
       page.on('request', watch);
       await go('/gurdwaras');
-      await btn(/^Search by city/).click();
-      const box = page.getByRole('textbox').first();
+      const box = page.getByRole('textbox', { name: 'City or town' }).first();
       await box.waitFor({ timeout: 5000 });
-      assert(await btn(/Find nearby/).count(), 'no Find nearby');
+      assert(await btn(/^Gurdwaras near me/).count(), 'no Gurdwaras near me');
+      await page.waitForTimeout(1500); // the page starts no search of its own, wherever the phone is
       page.off('request', watch);
       assert(!asked.length, `a map search was sent before the person searched: ${asked[0]}`);
       await fits('gurdwaras');
@@ -584,8 +584,8 @@ async function main() {
       // The screen's own background (the largest element's colour), before and after.
       const bg = () => page.evaluate(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e).backgroundColor; return c && c !== 'rgba(0, 0, 0, 0)'; }); const big = all.sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]; return big ? getComputedStyle(big).backgroundColor : ''; });
       const bg0 = await bg();
-      // "Theme: Dark" / "Theme: Light" are the choices in Settings > Display (feat_display_settings).
-      const dark = page.getByRole('button', { name: /^(Theme: )?Dark/ }).or(page.getByRole('radio', { name: /^Dark/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      // "Light or dark: Dark" / "Light or dark: Light" are the choices in Settings > Display (feat_display_settings).
+      const dark = page.getByRole('button', { name: /^(Light or dark: )?Dark/ }).or(page.getByRole('radio', { name: /^Dark/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
       await dark.click();
       await page.waitForTimeout(500);
       const bg1 = await bg();
@@ -596,7 +596,7 @@ async function main() {
       assert(bg1 === bg2, `theme changed after a reload: ${bg1} -> ${bg2}`);
       await fits('settings');
       // Back to how it was, for the checks after this one.
-      const back = page.getByRole('radio', { name: /^(Light|System|Automatic|Match)/ }).or(page.getByRole('button', { name: /^(Theme: )?(Light|System|Automatic|Match)/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      const back = page.getByRole('radio', { name: /^(Light$|System|Automatic|Match)/ }).or(page.getByRole('button', { name: /^(Light or dark: )?(Light$|System|Automatic|Match)/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
       await back.click();
       await page.waitForTimeout(300);
       assert(await bg() === bg0, 'could not switch Dark off again');
@@ -869,6 +869,9 @@ async function main() {
           await box.fill('gobind');
           await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });
           await until(async () => (await others()).length > 0, 'gobind finds nothing but Gurbani');
+          // The chips wait behind one row, so the results stand right under the box.
+          assert((await chip(nand).count()) === 0, 'the source chips stand open over the results');
+          await btn('More search options').click();
           await chip(nand).click();
           assert(await pressed(nand), 'the chip shows pressed');
           await until(async () => (await others()).length === 0, 'results that are not from Bhai Nand Lal Ji stay');

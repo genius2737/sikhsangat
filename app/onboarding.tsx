@@ -1,6 +1,6 @@
 // First-launch tour (feat_onboarding, off by default): language, text size, reminders, a short tour and a word on respect.
 // Skip is on every step and ends the tour; Back goes one step back. Shown once, and again from Settings.
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { BackHandler, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -15,6 +15,7 @@ import { ReminderStep } from '@/onboarding/ReminderStep';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { EasySwitch } from '@/easy/EasySwitch';
 import { useOnboarding } from '@/onboarding/store';
+import { ScrollTop } from '@/scrollTop';
 import { LangNote } from '@/onboarding/LangNote';
 import { LANGS, LANG_NAMES, STEPS, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
 import { joinClosingMarks } from '@/reader/closing';
@@ -94,12 +95,20 @@ function Respect() {
   );
 }
 
+// Each step is read from its top, also when Next stood below the fold of the one before.
+function TopOnStep({ step }: { step: Step }) {
+  const toTop = useContext(ScrollTop);
+  useEffect(() => { toTop?.(); }, [step, toTop]);
+  return null;
+}
+
 export default function Onboarding() {
   const th = useTheme();
   const { t, flagOn, ready, finish } = useOnboarding();
   const [step, setStep] = useState<Step>('language');
   const before = prevStep(step), after = nextStep(step);
   const { height } = useWindowDimensions(), insets = useSafeAreaInsets();
+  const big = useApp().state.settings.appText >= 1.5;
   const back = () => { if (before) setStep(before); };
   // The phone's Back button and the keyboard's Escape move one step back; on the first step they do nothing.
   useEffect(() => {
@@ -115,6 +124,7 @@ export default function Onboarding() {
   const edge = { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' as const };
   return (
     <Screen top>
+      <TopOnStep step={step} />
       {/* As tall as the screen (12 above and 48 below, the page's own margins), so Next stays under the thumb in one place. */}
       <View style={[column, { gap: 16, width: '100%', minHeight: height - insets.top - insets.bottom - 12 - 48 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -133,8 +143,8 @@ export default function Onboarding() {
             <Text style={[typo('label', t('skip')), { color: th.ink }]}>{t('skip')}</Text>
           </Pressable>
         </View>
-        {/* The size step shows a line of Gurbani of its own, and needs the room for its buttons. */}
-        {step === 'size' ? null : <Picture style={{ alignSelf: 'center', maxWidth: 320 }} />}
+        {/* The size step shows a line of Gurbani of its own and needs the room for its buttons, as large words do on every step. */}
+        {step === 'size' || big ? null : <Picture style={{ alignSelf: 'center', maxWidth: 320 }} />}
         <Text accessibilityRole="header" style={[typo('title', title), { color: th.ink }]}>{title}</Text>
         {body ? <Text style={[typo('reading', body), { color: th.sub }]}>{body}</Text> : null}
         {step === 'language' ? <Language /> : step === 'size' ? <Size /> : step === 'reminders' ? <ReminderStep /> : step === 'respect' ? <Respect /> : null}
