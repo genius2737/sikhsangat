@@ -21,6 +21,10 @@ export function joinClosingMarks(line: string) {
 // drawn by no font) stands between them. For the text on the screen only, after the join above.
 export const keepMark = (text: string) => text.replace(/([॥।])(?=[੦-੯०-९0-9])/g, '$1\u2060');
 
+// Larivaar: the words joined, as in a hand-written Saroop. A line that is too long breaks between two words (a space of no
+// width), never inside one, and the closing mark goes with the last word.
+export const larivaarLine = (line: string) => keepMark(line.trim().replace(/\s+(?=[॥।])/g, '\u2060').replace(/\s+/g, '\u200b'));
+
 // A Punjabi or Hindi meaning as it is shown (job 214). BaniDB's Hindi text has "~" where a comma belongs and no space
 // after a danda, and a few meanings lack their last closing bracket. Display only: the stored and copied text is untouched.
 export function tidyMeaning(text: string) {

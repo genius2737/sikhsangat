@@ -1,7 +1,7 @@
 // The closing mark never wraps alone (job 71). Run: node src/reader/closing.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isClosingMark, joinClosingMarks, keepMark, spaceBefore, tidyMeaning } from './closing.ts';
+import { isClosingMark, joinClosingMarks, keepMark, larivaarLine, spaceBefore, tidyMeaning } from './closing.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -28,6 +28,10 @@ test('the mark never breaks between ॥ and its number, and nothing else is touc
   assert.equal(keepMark('ਲਗਾ ॥੨ ॥'), 'ਲਗਾ ॥\u2060੨ ॥');
   assert.equal(keepMark('ਸਚੁ ॥੪॥੧॥'), 'ਸਚੁ ॥\u2060੪॥\u2060੧॥');
   assert.equal(keepMark('ਸਤਿ ਨਾਮੁ ॥'), 'ਸਤਿ ਨਾਮੁ ॥');
+});
+test('larivaar: the words join, break only between two words, and the mark stays with the last word', () => {
+  assert.equal(larivaarLine('ਕਰਿ ਕਿਰਪਾ ਮੇਲਹੁ ਰਾਮ ॥'), 'ਕਰਿ\u200bਕਿਰਪਾ\u200bਮੇਲਹੁ\u200bਰਾਮ\u2060॥');
+  assert.equal(larivaarLine('ਸਚੁ ॥੨ ॥'), 'ਸਚੁ\u2060॥\u2060੨\u2060॥');
 });
 test('a line without a mark is unchanged, and the letters are never touched', () => {
   assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ'), 'ਸਤਿ ਨਾਮੁ');

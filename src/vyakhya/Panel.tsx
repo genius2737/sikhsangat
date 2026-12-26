@@ -122,7 +122,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
             onPress={() => (playingHere ? listen.toggle() : play(start, inReader === true && !!baniId))}
             accessibilityRole="button"
             accessibilityLabel={playingHere ? ct(listen.phase === 'playing' ? 'Pause vyakhya' : 'Play vyakhya') : `${listenWords}, ${s.speaker}${at ? `, ${resume(at)}` : ''}`}
-            style={({ pressed }) => ({ minHeight: 64, borderRadius: radius.card, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({ minHeight: 64, borderRadius: radius.card, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}
           >
             <Ionicons name={playingHere && listen.phase === 'playing' ? 'pause-circle' : 'play-circle'} size={36} color={t.onAccent} />
             <View style={{ flex: 1 }}>

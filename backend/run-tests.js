@@ -65,6 +65,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON adminpreview.test.js",
   "node calendar.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/calendar/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/calendar/noteIn.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/calendar/astro.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/calendar/remind.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/calendar/remindStore.test.mjs",

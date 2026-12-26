@@ -10,6 +10,7 @@
 // main one already writes is not repeated here (src/chrome/pageStrings.test.mjs).
 import type { DraftGroup } from './shellStrings.ts';
 import { NAME_GROUPS } from './ownPageNames.ts';
+import { CALENDAR_NOTE_GROUPS } from './calendarNotes.ts';
 
 /** Lines with holes that another table already writes and that a sentence made in code also uses. */
 export const SAID_ALSO: string[] = [
@@ -1621,6 +1622,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
     },
   },
   ...NAME_GROUPS,
+  ...CALENDAR_NOTE_GROUPS,
   {
     where: 'Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026)',
     text: {

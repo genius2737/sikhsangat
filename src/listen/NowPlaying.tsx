@@ -145,7 +145,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
         </Pressable>
       </View>
       {showVolume ? <VolumePanel /> : null}
-      <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
+      <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginTop: 8, marginBottom: 4 }} />
       <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
       {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[typo('small', flag('track', item.id, item.title)), { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
       <Text style={[typo('small', subtitle(item, ct)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item, ct)}</Text>

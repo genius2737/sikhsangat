@@ -6,7 +6,7 @@ import { GText, typo, useTheme } from '@/ui';
 import { useLines } from '@/display/lines';
 import { joinClosingMarks } from '@/reader/closing';
 import { eventTitle, formatDate } from '@/calendar/logic';
-import { baniIn } from '@/nitnem/baniIn';
+import { topicTitle } from '@/vyakhya/titleIn';
 import { AidLines } from '@/reading/AidLines';
 import { chromeText } from '@/words/words';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
@@ -21,9 +21,9 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
   // The names and lines the app itself wrote in English (a Guru, a person, "Plays here") by the word tables; a baby name, a
   // recording and a line of Gurbani stay as they are.
   const words = (s: string) => (lang === 'en' || !OWN_WORDS.has(it.kind) ? s : s.split(' · ').map((x) => { const a = /^Ang (\d+) to (\d+)$/.exec(x); return a ? chromeText(lang, 'Ang {from} to {to}', { from: a[1], to: a[2] }) : chromeText(lang, x); }).join(' · '));
-  const vyakhyaBani = /^vyakhya:bani:(\d+)$/.exec(it.id); // the katha of a whole bani goes by the bani's own name
+  const vyakhya = /^vyakhya:(bani|ang):(\d+)(?:-(\d+))?$/.exec(it.id); // the katha of a bani or a raag goes by its own name (src/vyakhya/titleIn.ts)
   const title = line ? it.gurmukhi! : it.kind === 'event' ? eventTitle({ title: it.title, gurmukhi: it.gurmukhi ?? '' }, lang) // a day as the Calendar names it
-    : lang !== 'en' && vyakhyaBani ? baniIn(lang, vyakhyaBani[1], it.title) : words(titleOf(it, lang));
+    : vyakhya ? topicTitle({ title: it.title, baniId: vyakhya[1] === 'bani' ? +vyakhya[2] : null, from: +vyakhya[2] }, lang, (en) => chromeText(lang, en)) : words(titleOf(it, lang));
   const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
   // Gurmukhi under the title, unless the title already is the Gurmukhi.
   const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';

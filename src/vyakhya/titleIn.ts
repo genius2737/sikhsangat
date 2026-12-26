@@ -7,7 +7,7 @@ import type { Topic } from './logic';
 
 const BANI_OF: Record<string, number> = { 'Japji Sahib': 2, Sohila: 23 }; // the two parts that are a whole bani
 
-export function topicTitle(topic: Topic, lang: 'en' | 'pa' | 'hi', ct: (en: string) => string): string {
+export function topicTitle(topic: Pick<Topic, 'title' | 'baniId' | 'from'>, lang: 'en' | 'pa' | 'hi', ct: (en: string) => string): string {
   const { title, baniId, from } = topic;
   if (lang === 'en') return title;
   const bani = baniId ?? BANI_OF[title];

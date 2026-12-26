@@ -172,7 +172,7 @@ function Home() {
               x={x}
               left={<StepMark n={l.n} done={open && done} open={open} />}
               title={ct(l.title)}
-              extra={<Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
+              extra={ct(l.title) === l.gurmukhi ? undefined : <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
               detail={open ? undefined : path.on && unitLevel(l.n) ? ct('Opens with the steps, or at 80% in level {n}', { n: l.n - 1 }) : ct('Opens at 80% in level {n}', { n: l.n - 1 })}
               disabled={!open}
               onPress={() => router.push(`/learn/level?n=${l.n}`)}
