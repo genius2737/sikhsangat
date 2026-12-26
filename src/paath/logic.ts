@@ -224,6 +224,10 @@ export const shownFolders = (folders: BaniFolder[], settled: boolean) => (settle
 export const folderFor = (items: PaathItem[], baniId: number, library?: Record<number, number>): BaniFolder | null => baniFolders(items, library).find((f) => f.baniId === baniId) ?? null;
 export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? (n === 1 ? '1 ਰਿਕਾਰਡਿੰਗ' : `${n} ਰਿਕਾਰਡਿੰਗਾਂ`) : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
 
+// "7 parts" on a ragi's drop-down, and "Part 3" on its rows. Punjabi and Hindi need a native-speaker check.
+export const partsText = (n: number, lang: Lang) => (lang === 'pa' ? `${n} ਭਾਗ` : lang === 'hi' ? `${n} भाग` : `${n} parts`);
+export const partText = (n: number, lang: Lang) => `${lang === 'pa' ? 'ਭਾਗ' : lang === 'hi' ? 'भाग' : 'Part'} ${n}`;
+
 // ---------- by reciter ----------
 // The Library's recordings of banis, by who reads or sings them: one entry a person, with his recordings of each bani. The
 // ones with the most Nitnem banis come first, then by name; recordings that name nobody are left out of this list (they

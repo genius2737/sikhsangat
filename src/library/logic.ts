@@ -11,6 +11,8 @@ export const DEFAULT_CREDIT = 'Source: SikhLive.com';
 export const UNKNOWN_ARTIST_ID = 'unknown-artist';
 export const UNKNOWN_ARTIST = 'Unknown artist';
 
+import { nameParts } from '../paath/parts.ts';
+
 export type LibraryHeading = { name: string; count: number };
 export type LibraryArtist = { id: string; name: string; gurmukhi: string; count: number; albums: number };
 export type LibraryAlbum = { name: string; count: number };
@@ -51,7 +53,7 @@ export const parseAlbums = (raw: unknown): LibraryAlbum[] =>
 
 export function parseTrack(t: any): LibraryTrack | null {
   if (!t || typeof t !== 'object') return null;
-  const url = str(t.url), title = str(t.title), id = str(t.id);
+  const url = str(t.url), title = str(t.title).replace(/^\((.+)\)$/, '$1'), id = str(t.id); // "(Anand sahib)" is Anand sahib
   if (!id || !title || !isHttps(url)) return null;
   const page = str(t.page);
   return {
@@ -71,7 +73,7 @@ export function parseTracks(raw: unknown): TrackPage {
 
 // /api/library/bani/:baniId/tracks: [{ id, title, artist, audioUrl, credit }], the tracks with word timings for one bani.
 export const parseBaniTracks = (raw: unknown): LibraryTrack[] =>
-  list(raw).map((t) => parseTrack({ ...t, url: t.audioUrl })).filter((x): x is LibraryTrack => !!x);
+  nameParts(list(raw).map((t) => parseTrack({ ...t, url: t.audioUrl })).filter((x): x is LibraryTrack => !!x));
 
 // /api/library/banis: the same tracks for every bani that has any, by BaniDB bani id (Paath audio).
 export const parseLibraryBanis = (raw: unknown): Record<number, LibraryTrack[]> =>

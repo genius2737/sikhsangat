@@ -210,6 +210,7 @@
     "test:search-firstletter": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/firstletter.test.mjs",
     "test:search-scopes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/scopes.test.mjs",
     "search:banis": "node scripts/search/make-banis.mjs",
+    "test:paath-parts-web": "node scripts/paath-parts-web.test.mjs",
     "test:path-pane-web": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/path-pane-web.test.mjs",
     "test:path-pane": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/sections.test.mjs",
     "test:three-scripts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/scripts/logic.test.mjs",

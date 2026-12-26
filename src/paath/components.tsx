@@ -8,7 +8,9 @@ import { MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, missingNitnem, nitnemCount, reciterSets, tr, type Lang, type PaathItem } from './logic';
+import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, missingNitnem, nitnemCount, partText, partsText, reciterSets, tr, versionsText, type Lang, type PaathItem } from './logic';
+import { partRows } from './parts';
+import { useListen } from '@/listen/PlayerProvider';
 import { useContent } from '@/content';
 import { useMyNitnem, type FollowAlong } from './hooks';
 import { openLink } from '@/links/open';
@@ -141,11 +143,54 @@ export function ByReciter({ library, lang, nameOf }: { library: Record<number, L
   );
 }
 
-// A bani's Library recordings, with the reciter picker above them once there are more than a few reciters.
+// One ragi's recordings, folded under his name: "Amrik Singh Zakhmi, 7 parts". Open, the rows say Part 1, Part 2 and play on
+// in that order.
+function RagiFold({ name, tracks, lang, open, onOpen }: { name: string; tracks: LibraryTrack[]; lang: Lang; open: boolean; onOpen: () => void }) {
+  const t = useTheme();
+  const { rows, parts } = useMemo(() => partRows(tracks), [tracks]);
+  const count = parts ? partsText(rows.length, lang) : versionsText(rows.length, lang);
+  const queue = useMemo(() => rows.map((r) => r.track), [rows]);
+  return (
+    <View style={{ borderWidth: 1, borderColor: t.line, borderRadius: radius.card, backgroundColor: t.card, marginBottom: 12, overflow: 'hidden' }}>
+      <Pressable
+        onPress={onOpen}
+        accessibilityRole="button"
+        accessibilityLabel={`${name}, ${count}`}
+        accessibilityState={{ expanded: open }} aria-expanded={open}
+        style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, opacity: pressed ? 0.7 : 1 })}
+      >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[typo('bodyStrong', name), { color: t.ink }]}>{name}</Text>
+          <Text style={[typo('small', count), { color: t.sub }]}>{count}</Text>
+        </View>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color={t.icon} />
+      </Pressable>
+      {open ? (
+        <View style={{ paddingHorizontal: 8, paddingBottom: 8 }}>
+          {rows.map((r, i) => <TrackRow key={r.track.id} track={r.track} queue={queue} index={i} first={i === 0} last={i === rows.length - 1} showArtist={false} name={[r.part ? partText(r.part, lang) : r.track.title, r.album && r.album !== r.track.title ? r.album : ''].filter(Boolean).join(' · ')} />)}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// A bani's Library recordings: a drop-down for each ragi with more than one (his parts inside), one open at a time, and a
+// plain row for each who has one. The reciter picker stands above them once there are more than a few reciters.
 export function BaniLibrary({ tracks, lang }: { tracks: LibraryTrack[]; lang: Lang }) {
   const [key, setKey] = useState('');
+  const { item } = useListen();
   const sets = useMemo(() => reciterSets({ 0: tracks }), [tracks]);
-  const shown = sets.find((s) => s.key === key)?.banis[0].tracks ?? tracks;
+  // What plays now is open when the page opens; after that, what the person opened or closed.
+  const playing = sets.find((s) => s.banis[0].tracks.some((x) => item?.key === `library:${x.id}`))?.key ?? '';
+  const [chosen, setChosen] = useState<string | null>(null);
+  const open = chosen ?? (sets.length === 1 ? sets[0].key : playing);
+  const picked = sets.find((s) => s.key === key);
+  const groups = (picked ? [picked] : sets).map((s) => ({ key: s.key, name: cleanName(s.name), tracks: s.banis[0].tracks }));
+  // The order of the list itself: the first recording of each ragi.
+  groups.sort((a, b) => tracks.indexOf(a.tracks[0]) - tracks.indexOf(b.tracks[0]));
+  const many = groups.filter((g) => g.tracks.length > 1), named = new Set(sets.flatMap((s) => s.banis[0].tracks.map((x) => x.id)));
+  // One recording each, and recordings that name nobody.
+  const single = [...groups.filter((g) => g.tracks.length === 1).map((g) => g.tracks[0]), ...(picked ? [] : tracks.filter((x) => !named.has(x.id)))];
   return (
     <View>
       {needsDropdown(sets.length) ? (
@@ -154,10 +199,11 @@ export function BaniLibrary({ tracks, lang }: { tracks: LibraryTrack[]; lang: La
           label={tr('byReciter', lang)}
           value={key}
           choices={[{ value: '', label: tr('allReciters', lang) }, ...[...sets].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: cleanName(s.name), keywords: s.name }))]}
-          onChange={setKey}
+          onChange={(k) => { setKey(k); setChosen(k || null); }}
         />
       ) : null}
-      <LibraryRows tracks={shown} />
+      {many.map((g) => <RagiFold key={g.key} name={g.name} tracks={g.tracks} lang={lang} open={open === g.key} onOpen={() => setChosen(open === g.key ? '' : g.key)} />)}
+      {single.length ? <LibraryRows tracks={single} /> : null}
     </View>
   );
 }

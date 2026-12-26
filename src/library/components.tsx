@@ -56,7 +56,7 @@ function IconButton({ icon, label, onPress, color, busy, mark }: { icon: IconNam
 
 // Title, artist, the grey source line with "Open original page", play/pause and Save for offline.
 // `queue` is the album (or saved list) the track belongs to, for next/previous; leave it out for single tracks.
-export function TrackRow({ track, queue, index, first, last, showArtist = true }: { track: LibraryTrack; queue?: LibraryTrack[]; index: number; first: boolean; last: boolean; showArtist?: boolean }) {
+export function TrackRow({ track, queue, index, first, last, showArtist = true, name }: { track: LibraryTrack; queue?: LibraryTrack[]; index: number; first: boolean; last: boolean; showArtist?: boolean; name?: string }) {
   const hideDev = useHideDevNotes();
   const { on } = useContent();
   const t = useTheme();
@@ -96,7 +96,8 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const who = clean ? cleanName(splitPerformer(track.artist).performer) : track.artist;
   const sung = clean ? splitPerformer(track.artist).sung : '';
   const { tt, flag } = useTitles();
-  const shownTitle = tt('track', track.id, track.title);
+  const given = tt('track', track.id, track.title);
+  const shownTitle = name && given === track.title ? name : given; // `name`: "Part 3" under its ragi; the owner's own title wins
   const lines = useLines();
   const titleNote = flag('track', track.id, track.title);
   const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist, ct)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
