@@ -33,6 +33,8 @@ export default function NextUp({ always = false }: { always?: boolean }) {
   const when = !confirmed ? ct('date to be confirmed') : lang === 'en' ? countdown(days) : days === 0 ? ct('Today') : days === 1 ? ct('Tomorrow') : ct(days < 0 ? '{n} days ago' : 'in {n} days', { n: Math.abs(days) });
   // In Punjabi the event is named by its own Gurmukhi title, in Hindi by the draft of src/chrome/pageStrings.ts, where there is one.
   const title = eventTitle(e, lang);
+  // The note below the day already says that it is to be confirmed: once is enough.
+  const head = e.needsReview ? ct('Coming up') : ct('Next up, {when}', { when });
   // `date` is the day itself (a Date at local midnight), so it is formatted as it is in every language.
   const day = lang === 'en' ? formatDate(date) : localDate(date, dateLocale(lang), { day: 'numeric', month: 'long' });
   const category = ct(e.category);
@@ -41,8 +43,8 @@ export default function NextUp({ always = false }: { always?: boolean }) {
   const caution = e.needsReview ? ct('Day to be confirmed with your Gurdwara') : '';
   const spokenCaution = caution ? ', ' + (/^[\x20-\x7E]+$/.test(caution) ? caution.charAt(0).toLowerCase() + caution.slice(1) : caution) : '';
   return (
-    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${category}, ${day}${spokenCaution}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
-      <Text style={[typo('small', ct('Next up, {when}', { when })), { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
+    <HomeRow icon="calendar-outline" accessibilityLabel={`${head}: ${title}, ${category}, ${day}${spokenCaution}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
+      <Text style={[typo('small', head), { color: t.sub }]}>{head}</Text>
       <Text style={[typo('heading', title), { color: t.ink }]}>{title}</Text>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         <View style={{ height: typo('small', which).lineHeight, justifyContent: 'center' }}><CategoryDot event={e} /></View>
