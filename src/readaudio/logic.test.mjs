@@ -26,6 +26,19 @@ test('every recording named here is in the Paath list and is shown', () => {
   }
 });
 
+// Sangrand shows one month of Barah Maha: the length of the whole bani's recording says nothing about the place in it.
+test('a page with a part of the bani does not follow a recording of the whole bani by its length', () => {
+  const whole = { timed: false, follow: true };
+  assert.equal(A.followsByLength(whole, { baniId: 27 }), true);
+  assert.equal(A.followsByLength(whole, { baniId: 27, part: true }), false);
+  assert.equal(A.followsByLength({ timed: false, follow: false }, { baniId: 27 }), false); assert.equal(A.followsByLength(null, {}), false);
+  assert.match(read('../../app/sangrand.tsx'), /baniId: BARAH_MAHA_BANI, granth: 'G', part: true/);
+});
+test('"no recording yet" waits for the server\'s answer about Sehaj Paath, and a pothi shabad with a kirtan leaves the mini player alone', () => {
+  assert.match(read('../library/ReaderAudio.tsx'), /asked === 'ready' && !!whole\.length/);
+  assert.match(read('../../app/pothi/shabad.tsx'), /useReaderAudio\(pa\.track \|\| !pa\.known \? NO_PLACE : place, aids\)/);
+});
+
 // Jaitsri Ki Vaar runs to the end of Raag Jaitsri (Ang 710); Basant Ki Vaar is on Ang 1193 alone, and the bani of the Bhagats follows it.
 test('the two Vaars that were on the wrong Angs', () => {
   const at = (name) => { const r = ANG_AUDIO.find((x) => x.name === name); return [r.first, r.last]; };

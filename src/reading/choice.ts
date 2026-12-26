@@ -99,11 +99,12 @@ export function toggleWordLang(now: readonly WordLang[], l: WordLang): WordLangs
   return { en: keep.includes('en'), pa: keep.includes('pa'), hi: keep.includes('hi') };
 }
 // One text in the chosen languages. A language it is not written in yet is named in `missing`; when that leaves nothing,
-// the English shows. The same words are never shown twice.
+// the English shows, or the one language there is. The same words are never shown twice.
 export type Written = { shown: { lang: WordLang; text: string }[]; missing: WordLang[] };
 export function written(langs: readonly WordLang[], t: Partial<Record<WordLang, string>>): Written {
   const shown = langs.filter((l) => t[l]).map((lang) => ({ lang, text: t[lang]! }));
   const missing = langs.filter((l) => !t[l]);
-  if (!shown.length && t.en) shown.push({ lang: 'en', text: t.en });
-  return { shown, missing: t.en || shown.length ? missing : [] };
+  const other = shown.length ? undefined : (['en', 'pa', 'hi'] as const).find((l) => t[l]);
+  if (other) shown.push({ lang: other, text: t[other]! });
+  return { shown, missing: shown.length ? missing : [] };
 }

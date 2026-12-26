@@ -190,7 +190,7 @@ $form.BackColor = [Drawing.Color]::FromArgb(245, 239, 228); $form.FormBorderStyl
 $y = 14
 $btn = New-Object Windows.Forms.Button; $btn.Text = 'Start'; $btn.Font = New-Object Drawing.Font('Segoe UI', 22, [Drawing.FontStyle]::Bold); $btn.SetBounds(20, $y, 520, 84)
 $btn.BackColor = [Drawing.Color]::FromArgb(18, 48, 63); $btn.ForeColor = [Drawing.Color]::FromArgb(245, 239, 228); $btn.FlatStyle = 'Flat'; $form.Controls.Add($btn); $y += 98
-$note = New-Object Windows.Forms.Label; $note.SetBounds(20, $y, 520, 38); $note.Text = 'Soft words that fade in and out over your windows. Clicks go straight through them.'; $form.Controls.Add($note); $y += 44
+$note = New-Object Windows.Forms.Label; $note.SetBounds(20, $y, 520, 38); $note.Text = 'Soft words that fade in and out over your windows. Clicks go straight through them. A change made below is used from the next Start.'; $form.Controls.Add($note); $y += 44
 function Row([string]$label, $ctl, [int]$h = 28) { $l = New-Object Windows.Forms.Label; $l.Text = $label; $l.SetBounds(20, $script:y + 4, 200, [Math]::Max(24, [Math]::Min(44, $h))); $form.Controls.Add($l); $ctl.SetBounds(225, $script:y, 315, $h); $form.Controls.Add($ctl); $script:y += [Math]::Max(34, $h + 6) }
 # A list to choose from: what is kept => what is shown. A kept value that is not in the list becomes the first.
 function Combo($pairs, $sel) {

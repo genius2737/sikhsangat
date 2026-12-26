@@ -22,7 +22,7 @@ import { monthLabel, monthLabelGurmukhi, sangrandDates, sangrandNow } from '@/re
 // Audio (owner v5, part 2.3): the dashboard can set a hosted file or an allowed official player for the reading; the
 // server sends it only once a permission or licence note is recorded (backend/review.js, sangrandAudio). Without one,
 // the text alone is shown, as before. The text always stays.
-const SANGRAND_PLACE = { baniId: BARAH_MAHA_BANI, granth: 'G' }; // its recordings, as on the bani's own page
+const SANGRAND_PLACE = { baniId: BARAH_MAHA_BANI, granth: 'G', part: true }; // the whole bani's recordings, over one month of it
 const SANGRAND_TEXT = {
   listen: 'Listen to the reading',
   pause: 'Pause',

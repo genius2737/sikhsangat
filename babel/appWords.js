@@ -34,6 +34,9 @@ function setUp(t) {
     if (e === null && p === null) return !!hi && !(t.isObjectExpression(en) && t.isObjectExpression(pa) && en.properties.some((x) => { const y = keyOf(x) && prop(pa, keyOf(x)); return t.isObjectProperty(x) && t.isObjectProperty(y) && twoWords(textOf(bare(x.value)), textOf(bare(y.value))); }));
     return e !== null && LETTERS.test(e) && !twoWords(e, p) && (hi ? true : GURMUKHI.test(p ?? ''));
   }
+  // { en: line.english, pa: line.punjabi, hi: line.hindi } put together while the app runs: what came from BaniDB, the owner's
+  // lists or a switch, never the app's own words. A meaning that reads like a changed word ("Pause") must stay as it came.
+  const isData = (q) => !!q.getFunctionParent() && ['en', 'pa', 'hi'].every((k) => { const p = prop(q.node, k), v = p && bare(p.value); return !v || (textOf(v) === null && !t.isObjectExpression(v)); });
   // f('Home', '…', '…'): three languages as arguments, in the project's order.
   const isCall = (n) => t.isCallExpression(n) && n.arguments.length >= 3 && [0, 1, 2].every((i) => textOf(bare(n.arguments[i])) !== null)
     && GURMUKHI.test(textOf(bare(n.arguments[1]))) && DEVANAGARI.test(textOf(bare(n.arguments[2]))) && !GURMUKHI.test(textOf(bare(n.arguments[0])));
@@ -171,6 +174,7 @@ function setUp(t) {
           'ObjectExpression|CallExpression'(q) {
             if (done.has(q.node) || !(isWords(q.node) || isCall(q.node))) return;
             done.add(q.node);
+            if (isWords(q.node) && isData(q)) return;
             if (isWords(q.node)) for (const f of functionsOf(q.node)) if (!done.has(f)) { done.add(f); made(f).forEach(wrap('made')); }
             q.replaceWith(t.callExpression(own('live'), [q.node]));
           },

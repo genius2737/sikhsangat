@@ -38,6 +38,7 @@ await test('a language nobody wrote falls back to the owner\'s English; an Engli
 await test('sentences made in the code: English and Punjabi, whole and with their values, and again after a new change', () => {
   set({ '{n} more to go': { en: 'Only {n} still' }, 'Try again.': { en: 'Once more.' } });
   assert.equal(W.saidIn('en', '3 more to go'), 'Only 3 still'); assert.equal(W.saidIn('en', '3 more to go. Try again.'), '3 more to go. Once more.');
+  assert.equal(W.saidIn('en', 'One line.\n\n3 more to go'), 'One line.\n\nOnly 3 still', 'paragraphs stay apart');
   O.setOwnWords(undefined);
   const before = W.saidIn('pa', 'Home'); set({ Home: { pa: 'ਘਰ' } });
   assert.equal(W.saidIn('pa', 'Home'), 'ਘਰ', `was ${before}`);

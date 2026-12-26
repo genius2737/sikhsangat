@@ -39,4 +39,8 @@ test('the key stays on the phone and in requests to our own server', () => {
   for (const f of ['index', 'register', 'mine']) assert.ok(!/Linking|window\.open|Alert\.alert|\bTextInput\b/.test(read(`app/professionals/${f}.tsx`)), f);
   assert.match(read('src/professionals/mine.ts'), /AsyncStorage\.setItem\(KEY/); assert.match(read('src/page/areas/kirat.ts'), /professionalsMine/); assert.match(read('routes/professionals/mine.tsx'), /m\.professionalsMine/);
 });
+test('nobody is sent to Send feedback while it is off', () => {
+  for (const k of ['mineKeyOnly', 'keyLostOnly']) assert.ok(!/Send feedback/.test(L.w(k, 'en')) && L.w(k, 'pa') !== L.w(k, 'en') && L.w(k, 'hi') !== L.w(k, 'en'), k);
+  assert.match(read('app/professionals/mine.tsx'), /on\('feedback'\) \? 'mineKey' : 'mineKeyOnly'/); assert.match(read('app/professionals/register.tsx'), /on\('feedback'\) \? 'keyLost' : 'keyLostOnly'/);
+});
 console.log(`\n${n} professionals tests passed`);

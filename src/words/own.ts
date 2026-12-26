@@ -73,8 +73,9 @@ export function saidOwn(text: string): string {
   };
   const whole = one(text);
   if (whole !== undefined) return whole;
-  const bits = text.replace(/([.!?…])\s+/g, '$1\n').split('\n');
-  return bits.length < 2 ? text : bits.map((b) => one(b) ?? b).join(' ');
+  // Sentence, the space or empty line after it, sentence: the spaces stay as they were, so paragraphs stay apart.
+  const bits = text.replace(/([.!?…])(\s+)/g, '$1\0$2\0').split('\0');
+  return bits.length < 2 ? text : bits.map((b, i) => (i % 2 ? b : one(b) ?? b)).join('');
 }
 
 /** Every word and every made sentence of a table, through `say`: { save: 'Save', left: (n) => `${n} left` }. */

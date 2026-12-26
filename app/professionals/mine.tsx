@@ -24,6 +24,7 @@ export default function MyProfessionalEntry() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const enabled = on('professionals') && !!API_URL;
+  const keyNote = on('feedback') ? 'mineKey' : 'mineKeyOnly';
 
   const load = useCallback(async () => {
     setState('loading'); setAsking('');
@@ -87,7 +88,7 @@ export default function MyProfessionalEntry() {
           </Card>
         );
       })}
-      <Text style={[typo('small', w('mineKey', lang)), { color: t.sub, marginTop: 20 }]}>{w('mineKey', lang)}</Text>
+      <Text style={[typo('small', w(keyNote, lang)), { color: t.sub, marginTop: 20 }]}>{w(keyNote, lang)}</Text>
     </Screen>
   );
 }
