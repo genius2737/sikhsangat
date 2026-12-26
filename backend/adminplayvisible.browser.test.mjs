@@ -156,7 +156,7 @@ const headOf = (l) => l.head || '#main .bar';
       await page.goto(base + '/admin', { waitUntil: 'load' });
       await page.fill('#pw', PW);
       await page.click('#loginBtn');
-      await page.waitForSelector('#q', { timeout: 15000 });
+      await page.waitForSelector('#mq', { state: 'attached', timeout: 15000 }); // the dashboard opens on Overview, not on a list
       await wait(300);
 
       for (const l of LISTS) {

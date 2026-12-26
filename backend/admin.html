@@ -2185,9 +2185,9 @@ async function showList(k) {
     ${flag && !featureOn(k) ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>This section is hidden in the app because <b>${esc(flagLabel(flag))}</b> is off. You can still prepare content. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
     ${k === 'kirtan' ? '<div class="notice" role="note"><span class="i i-information-circle" aria-hidden="true"></span><div>These are the <b>Portals</b> of the Kirtan library (official pages and playlists). The recorded kirtan tracks, with Play, Preview, Check link and Karaoke, are in the <a id="goKirtanLib" tabindex="0">Kirtan library</a>.</div></div>' : ''}
     ${def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}
-    ${k === 'radio' ? '<div class="card section" id="stationCheck"></div>' : ''}
     ${PLAY_KINDS[k] ? '<div class="pills" id="playPills"></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
+    ${k === 'radio' ? '<div class="card section" id="stationCheck" style="margin-top:20px"></div>' : ''}
     ${k === 'vyakhya' ? '<div class="card section" id="coverage" aria-live="polite" style="margin-top:20px"><p class="hint">Checking which banis and Ang ranges still lack audio katha…</p></div>' : ''}
     <p class="hint foot">${PLAY_KINDS[k] ? `Play (next to Preview): ${esc(AP.PLAY_HOW[PLAY_KINDS[k]])} Nothing is copied to our server. ` : ''}${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}${searchOn() ? 'Press <kbd>/</kbd> to search every list; the small box filters this one.' : 'Press <kbd>/</kbd> to search.'} Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
@@ -2239,7 +2239,7 @@ function renderLibrary() {
       <div class="sub">${L.count ? `${n(L.shown)} of ${n(L.count)} tracks shown in the app &middot; imported ${esc(new Date(L.importedAt).toLocaleString())}` : 'Nothing imported yet'}</div></div></div>
     ${off ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The Library is hidden in the app because <b>${esc(flagLabel('feat_library'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
     ${L.error ? `<div class="notice"><span class="i i-alert-circle" aria-hidden="true"></span><div>The last library.json was refused, so the app still gets the previous library: ${esc(L.error)}</div></div>` : ''}
-    ${L.count ? '<div class="card section" id="libHealth"></div><div class="card section" id="tracksCard" aria-live="polite"></div>' : ''}
+    ${L.count ? '<div class="card section" id="tracksCard" aria-live="polite"></div><div class="card section" id="libHealth"></div>' : ''}
     ${L.count ? `
     <div class="grid2">
       <div class="card section"><h2>Headings</h2>

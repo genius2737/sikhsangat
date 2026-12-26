@@ -412,9 +412,11 @@ async function main() {
       await choose('All events', 'Show events of type', 'All');
       // No day twice under two names (the first release's placeholder rows; backend/calendar.js).
       const labels = await page.getByRole('button', { name: /Chhote Sahibzade|Guru Gobind Singh Ji|Vaisakhi/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
-      // List rows only ("... \u00b7 in N days"); the month grid's day cell names the same event once more.
-      const chhote = labels.filter((l) => /Chhote Sahibzade/.test(l) && /December 26 \u00b7 in/.test(l) && !/^Remind/.test(l));
-      assert(chhote.length === 1, `the Chhote Sahibzade are listed ${chhote.length} times: ${chhote.join(' | ')}`);
+      // List rows only ("... \u00b7 in N days", "Tomorrow" or "Today"); the month grid's day cell names the same event once more.
+      const chhote = labels.filter((l) => /Chhote Sahibzade/.test(l) && /December 26 \u00b7 (in |Today|Tomorrow)/.test(l) && !/^Remind/.test(l));
+      // After 26 December 2026 the day has passed and is no longer in the coming list; it is never there twice.
+      const passed = new Date() >= new Date(2026, 11, 27);
+      assert(chhote.length === (passed ? 0 : 1), `the Chhote Sahibzade are listed ${chhote.length} times: ${chhote.join(' | ')}`);
       await fits('calendar');
     });
 

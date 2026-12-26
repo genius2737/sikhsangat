@@ -74,7 +74,7 @@ const api = async (m, p, b, t) => {
       page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console error: ' + m.text()); });
       await page.goto(base + '/admin', { waitUntil: 'load' });
       await page.fill('#pw', PW); await page.click('#loginBtn');
-      await page.waitForSelector('#q', { timeout: 15000 });
+      await page.waitForSelector('#mq', { state: 'attached', timeout: 15000 }); // the dashboard opens on Overview, not on a list
       const openList = async (k) => {
         await page.evaluate(() => { const x = document.querySelector('#tbl'); if (x) x.dataset.old = '1'; });
         await page.click(`nav [data-k="${k}"]`);
@@ -111,7 +111,7 @@ const api = async (m, p, b, t) => {
       await page.click('#cancel'); await wait(250);
       const yes = await page.$('dialog[open] #askYes'); if (yes) { await yes.click(); await wait(250); }
 
-      await page.reload({ waitUntil: 'load' }); await page.waitForSelector('#q');
+      await page.reload({ waitUntil: 'load' }); await page.waitForSelector('#mq', { state: 'attached' });
       await openList('sakhis'); await page.fill('#q', tag); await wait(200);
       ok(await page.isVisible(row), `${w}px: after a reload the row is still there`);
       await page.click(`${row} button[data-d]`); await wait(250);
