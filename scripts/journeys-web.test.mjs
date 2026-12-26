@@ -227,15 +227,17 @@ async function main() {
       await btn(/^Larger text/).click();
       await btn(new RegExp(`^Larger text, now ${n + 2}`)).waitFor({ timeout: 3000 });
       await btn(/^Smaller text/).click();
+      // The meanings sit under the page's own Letters and meanings row (src/reading/LanguageChooser.tsx).
+      await btn(/^Change the letters and meanings/).click();
       const before = await body();
       // BaniDB's English for this Hukamnama: lines of English words between the Gurmukhi lines.
       const english = (before.split(/ANG \d+/i)[1] || '').split(/[਀-੿]+/).filter((x) => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(x)).length;
       assert(english >= 3, `no English translation shown (${english} English lines)`);
-      await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
+      await btn('Meaning under each line: English').click();
       await page.waitForTimeout(500);
       const after = await body();
       assert(after.length < before.length - 200, 'English off did not hide the translation');
-      await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
+      await btn('Meaning under each line: English').click();
       await fits('hukamnama');
       const save = page.getByRole('button', { name: /(^|\s)(Save|\u0A38\u0A70\u0A2D\u0A3E\u0A32\u0A4B|\u0938\u0939\u0947\u091C\u0947\u0902)$/ }).last();
       await save.click();
@@ -553,11 +555,11 @@ async function main() {
       const fold = btn(/^(\u0A2A\u0A3E\u0A20 \u0A38\u0A41\u0A23\u0A4B|Listen to the paath)/);
       if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
       const t = await body();
-      // The official-recording note (the official link rows) says "official", in any of its three languages, and
+      // The box says the rows are recordings on their own page, opened inside the app (src/readaudio/text.ts `pages`), and
       // never the old "no recording for this bani" line.
       assert(!/No recording for this bani yet|\u0A07\u0A38 \u0A2C\u0A3E\u0A23\u0A40 \u0A32\u0A08 \u0A05\u0A1C\u0A47/.test(t), 'the old "no recording for this bani" line is shown');
       const listen = /\u0A2A\u0A3E\u0A20 \u0A38\u0A41\u0A23\u0A4B|Listen to the paath/.test(t);
-      if (listen) assert(/\u0A05\u0A27\u0A3F\u0A15\u0A3E\u0A30\u0A24|official|\u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915/i.test(t), 'the Listen box does not say "official"');
+      if (listen) assert(/Recordings on their own page \(open inside the app\)/.test(t), 'the Listen box does not say where its rows open');
       await fits('bani');
     });
 
