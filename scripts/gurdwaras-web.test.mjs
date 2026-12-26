@@ -26,7 +26,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const quote = (a) => (/^[\w@./:=-]+$/.test(a) ? a : `"${a.replace(/"/g, '\\"')}"`);
 function build() {
   if ([process.env.SMOKE_SKIP_BUILD, process.env.LINKS_SKIP_BUILD].includes('1') && existsSync(join(WEB, 'index.html'))) return;
-  const env = { ...process.env, EXPO_PUBLIC_API_URL: API }, args = ['expo', 'export', '--platform', 'web', '--output-dir', WEB];
+  const env = { ...process.env, EXPO_PUBLIC_API_URL: API }, args = ['expo', 'export', '--platform', 'web', '--clear', '--output-dir', WEB];
   if (isWin) execFileSync(['npx', ...args].map(quote).join(' '), { stdio: 'inherit', shell: true, cwd: ROOT, env });
   else execFileSync('npx', args, { stdio: 'inherit', cwd: ROOT, env });
 }

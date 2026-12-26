@@ -1,5 +1,22 @@
 # Changelog
 
+## Everything left open, finished and reviewed (26 Dec, `fix/complete-26dec`)
+
+- **App words:** any word of the app, the names of Granths and banis too, is changed in the dashboard (Names, App words;
+  docs/APP-WORDS.md). Text that comes from BaniDB is never touched.
+- **Alerts:** a news alert for the papers a person picks and one for the daily Hukamnama, quiet from 22:00 to 06:00 and
+  limited per day (docs/NEWS.md). They survive an internet cut, a wrong clock and a lost file, and no story is sent twice.
+- **Gurdwaras:** search goes through our own server, spelling mistakes are understood, and Google's map and directions open
+  inside the app; the dashboard has a page for it.
+- **Reading:** letters and meanings (Punjabi, Hindi, English) are chosen on the page, one, two or all three, and kept for
+  every page (docs/READING-LANGUAGES.md). Our recordings are offered on every reading page that has one
+  (docs/BANI-RECORDINGS.md). Affirmations run on a computer in a small window or as the Windows program.
+- **Professionals:** My entry can be changed or removed from the same phone, search works in three scripts, and Show more
+  goes past the first twenty.
+- **Server:** a damaged data file is kept and never written over; Approve in News answers 409 when the story changed after
+  it was read; visitors the server cannot tell apart share a wider limit, so one busy person does not lock out the rest
+  (docs/BACKEND-SECURITY.md).
+
 ## The dashboard in Punjabi on every page, and every kind of button pressed (25 Dec)
 
 The language button now puts the menu, headings, buttons, labels and common messages of every page in Punjabi (drafts,

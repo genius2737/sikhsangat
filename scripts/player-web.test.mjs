@@ -313,10 +313,10 @@ async function main() {
       const txt = await page.locator('body').innerText();
       // The timing note is a developer note since job 218 (e1884d3): shown only with ?debug=1 (src/debug.test.mjs).
       assert(!/line by line, not word by word/.test(txt), 'the developer timing note shows without ?debug=1');
-      await page.getByRole('checkbox', { name: 'English transliteration in Roman letters' }).click();
-      await page.getByRole('checkbox', { name: 'Hindi transliteration in Devanagari' }).click();
-      await page.getByRole('checkbox', { name: 'English meaning' }).click();
-      await page.getByRole('checkbox', { name: 'Punjabi meaning' }).click();
+      // The letters and meanings sit under one quiet row (src/reading/LanguageChooser.tsx). None first, then the ones wanted.
+      await page.getByRole('button', { name: /^Change the letters and meanings/ }).click();
+      await page.getByRole('button', { name: 'Meaning under each line: None' }).click();
+      for (const want of ['Roman', 'Hindi letters', 'Meaning under each line: English', 'Meaning under each line: Punjabi']) await page.getByRole('button', { name: want, exact: true }).click();
       await page.getByText('kakh gagh').first().waitFor({ timeout: 8000 });
       for (const want of ['कख गघ', 'test meaning in English', 'ਪਰਖ ਅਰਥ']) await page.getByText(want).first().waitFor({ timeout: 4000 });
       assert(!(await page.getByText('परख अर्थ').count()), 'Hindi meaning shown without being chosen');
@@ -324,14 +324,14 @@ async function main() {
       assert(await page.getByText('Playing', { exact: true }).count() || await page.getByText('Buffering…').count(), 'playback stopped');
       assert(/Meanings: .*Prof\. Sahib Singh/.test(await page.locator('body').innerText()), 'no credit for the meanings');
       // None turns every meaning off; the Gurmukhi line stays.
-      await page.getByRole('checkbox', { name: 'No meanings' }).click();
+      await page.getByRole('button', { name: 'Meaning under each line: None' }).click();
       await page.waitForTimeout(400);
       assert(!(await page.getByText('test meaning in English').count()), 'meaning still shown after None');
       assert(bani >= 1 && bani <= 2, `BaniDB asked ${bani} times`);
     });
 
     await check('practise a part: the line repeats and the track never ends until Stop repeating', async () => {
-      await page.getByRole('checkbox', { name: 'English transliteration in Roman letters' }).click(); // fewer rows
+      await page.getByRole('button', { name: 'Roman', exact: true }).click(); // fewer rows
       await page.getByRole('radio', { name: /^When this ends: Stop/ }).click();
       longT0 = true;
       await page.getByRole('button', { name: /^Play Track Two/ }).click();

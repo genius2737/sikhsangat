@@ -147,7 +147,10 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
       await check(`${label}: About Sikhism shows the review note, three languages and sources`, async () => {
         await go('/about-sikhism'); await see('Waiting for review'); await see('Sources');
         await page.getByText('ਪੰਜਾਬੀ', { exact: true }).first().click(); await see('ਸਿੱਖ ਧਰਮ ਬਾਰੇ');
-        await page.getByText('हिंदी', { exact: true }).first().click(); await see('सिख धर्म के बारे में');
+        // One, two or all three together (src/reading): Hindi joins the page, and its title comes when Punjabi is let go.
+        await page.getByText('हिंदी', { exact: true }).first().click();
+        for (const l of ['Punjabi', 'Hindi', 'English']) assert(await page.getByRole('button', { name: `Read in: ${l}` }).getAttribute('aria-pressed') !== 'false', `${l} is not on`);
+        await page.getByText('ਪੰਜਾਬੀ', { exact: true }).first().click(); await see('सिख धर्म के बारे में');
       });
       await check(`${label}: Sikh terms: search finds a term and shows its meaning`, async () => {
         await go('/terms'); await see('Waiting for review');
