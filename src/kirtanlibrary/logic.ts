@@ -62,7 +62,7 @@ export const LABELS = {
     open: 'Open the source',
     play: 'Play',
     noResults: 'Nothing matches.',
-    intro: 'Recorded kirtan, by the raga of Sri Guru Granth Sahib and by ragi. Live kirtan is in Radio.',
+    intro: 'Kirtan recordings to play at any time. Choose a ragi or a raga, or search. Live kirtan is in Radio.',
     more: 'Show more',
     offline: 'You are offline. The saved list is shown.',
     off: 'The Kirtan library is not switched on in this version of the app.',
@@ -73,17 +73,17 @@ export const LABELS = {
     opensNote: 'Opens on the source’s own website.',
     creditNote: 'Each recording is credited to its source. We are not affiliated with them.',
     back: 'Back',
-    karaoke: 'Karaoke',
-    karaokeOnly: 'Karaoke only',
+    karaoke: 'Sing along',
+    karaokeOnly: 'Only those to sing along',
     karaokeNote: 'The lines light up as they are sung.',
-    portals: 'Official kirtan portals',
+    portals: 'More kirtan collections',
     opensPlayer: 'Opens official player',
     bySource: 'By source',
     allSources: 'All sources',
     allRecordings: 'All recordings',
     notNow: 'Not available now',
     recording: 'recording',
-    noKaraoke: 'No karaoke match. Show all kirtan?',
+    noKaraoke: 'None of these to sing along with. Show all kirtan?',
     showAllKirtan: 'Show all kirtan',
     order: 'Order',
     orderListed: 'As listed',
@@ -108,7 +108,7 @@ export const LABELS = {
     open: 'ਸਰੋਤ ਖੋਲ੍ਹੋ',
     play: 'ਚਲਾਓ',
     noResults: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।',
-    intro: 'ਰਿਕਾਰਡ ਕੀਤਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਰਾਗ ਅਤੇ ਰਾਗੀ ਅਨੁਸਾਰ। ਸਿੱਧਾ ਕੀਰਤਨ ਰੇਡੀਓ ਵਿੱਚ ਹੈ।',
+    intro: 'ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਜਦੋਂ ਚਾਹੋ ਸੁਣੋ। ਰਾਗੀ ਜਾਂ ਰਾਗ ਚੁਣੋ, ਜਾਂ ਲੱਭੋ। ਸਿੱਧਾ ਕੀਰਤਨ ਰੇਡੀਓ ਵਿੱਚ ਹੈ।',
     more: 'ਹੋਰ ਵੇਖੋ',
     offline: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਸੰਭਾਲੀ ਸੂਚੀ ਵਿਖਾਈ ਗਈ ਹੈ।',
     off: 'ਇਸ ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।',
@@ -119,17 +119,17 @@ export const LABELS = {
     opensNote: 'ਸਰੋਤ ਦੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
     creditNote: 'ਹਰ ਰਿਕਾਰਡਿੰਗ ਉਸ ਦੇ ਸਰੋਤ ਦੇ ਨਾਂ ਨਾਲ ਹੈ। ਸਾਡਾ ਉਹਨਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ।',
     back: 'ਪਿੱਛੇ',
-    karaoke: 'ਕਰਾਓਕੇ',
-    karaokeOnly: 'ਸਿਰਫ਼ ਕਰਾਓਕੇ',
+    karaoke: 'ਨਾਲ ਗਾਓ',
+    karaokeOnly: 'ਸਿਰਫ਼ ਨਾਲ ਗਾਉਣ ਵਾਲੇ',
     karaokeNote: 'ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।',
-    portals: 'ਅਧਿਕਾਰਤ ਕੀਰਤਨ ਪੋਰਟਲ',
+    portals: 'ਕੀਰਤਨ ਦੇ ਹੋਰ ਸੰਗ੍ਰਹਿ',
     opensPlayer: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ',
     bySource: 'ਸਰੋਤ ਅਨੁਸਾਰ',
     allSources: 'ਸਾਰੇ ਸਰੋਤ',
     allRecordings: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ',
     notNow: 'ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ',
     recording: 'ਰਿਕਾਰਡਿੰਗ',
-    noKaraoke: 'ਕਰਾਓਕੇ ਵਿੱਚ ਨਹੀਂ ਮਿਲਿਆ। ਸਾਰਾ ਕੀਰਤਨ ਦਿਖਾਈਏ?',
+    noKaraoke: 'ਨਾਲ ਗਾਉਣ ਵਾਲਾ ਕੋਈ ਨਹੀਂ ਮਿਲਿਆ। ਸਾਰਾ ਕੀਰਤਨ ਦਿਖਾਈਏ?',
     showAllKirtan: 'ਸਾਰਾ ਕੀਰਤਨ ਦਿਖਾਓ',
     order: 'ਤਰਤੀਬ',
     orderListed: 'ਸੂਚੀ ਅਨੁਸਾਰ',
@@ -154,7 +154,7 @@ export const LABELS = {
     open: 'स्रोत खोलें',
     play: 'चलाएँ',
     noResults: 'कुछ नहीं मिला।',
-    intro: 'रिकॉर्ड किया गया कीर्तन, श्री गुरु ग्रंथ साहिब के राग और रागी के अनुसार। सीधा कीर्तन रेडियो में है।',
+    intro: 'कीर्तन की रिकॉर्डिंग, जब चाहें सुनें। रागी या राग चुनें, या खोजें। सीधा कीर्तन रेडियो में है।',
     more: 'और देखें',
     offline: 'आप ऑफ़लाइन हैं। सहेजी गई सूची दिखाई गई है।',
     off: 'इस ऐप में कीर्तन लाइब्रेरी अभी चालू नहीं है।',
@@ -165,17 +165,17 @@ export const LABELS = {
     opensNote: 'स्रोत की अपनी वेबसाइट पर खुलता है।',
     creditNote: 'हर रिकॉर्डिंग उसके स्रोत के नाम के साथ है। हमारा उनसे कोई संबंध नहीं।',
     back: 'पीछे',
-    karaoke: 'कराओके',
-    karaokeOnly: 'सिर्फ़ कराओके',
+    karaoke: 'साथ गाएँ',
+    karaokeOnly: 'सिर्फ़ साथ गाने वाले',
     karaokeNote: 'गाई जा रही पंक्ति साथ-साथ चमकती है।',
-    portals: 'आधिकारिक कीर्तन पोर्टल',
+    portals: 'कीर्तन के और संग्रह',
     opensPlayer: 'आधिकारिक प्लेयर खोलता है',
     bySource: 'स्रोत के अनुसार',
     allSources: 'सभी स्रोत',
     allRecordings: 'सभी रिकॉर्डिंग',
     notNow: 'अभी उपलब्ध नहीं',
     recording: 'रिकॉर्डिंग',
-    noKaraoke: 'कराओके में नहीं मिला। सारा कीर्तन दिखाएँ?',
+    noKaraoke: 'साथ गाने वाला कोई नहीं मिला। सारा कीर्तन दिखाएँ?',
     showAllKirtan: 'सारा कीर्तन दिखाएँ',
     order: 'क्रम',
     orderListed: 'सूची के अनुसार',
@@ -308,14 +308,15 @@ export const ragiName = (e: { ragi: string; ragiGurmukhi?: string }, lang: Lang,
   return lang === 'pa' && e.ragiGurmukhi ? cleanName(e.ragiGurmukhi, 'pa') : cleanName(who, lang);
 };
 
-// The line under an entry's title: ragi, raga with the Ang, and the credit (always shown).
+// The line under an entry's title: ragi, then raga with the Ang. The sources are named at the end of the page, and the
+// player names the source of what plays.
 export function entryDetail(e: KirtanEntry, lang: Lang, clean = false) {
   const L = t(lang);
   const raga = e.raga ? `${ragaName(e.raga, lang)}${e.ang ? ` · ${L.ang} ${e.ang}` : ''}` : '';
   // Clean names: what was sung (a bani in the artist field) is its own piece, never part of the name.
   const sung = clean ? splitPerformer(e.ragi).sung : '';
   const who = ragiName(e, lang, clean);
-  return [who === UNKNOWN_RAGI[lang] ? '' : who, sung, raga, e.credit || e.source].filter(Boolean).join(' · ');
+  return [who === UNKNOWN_RAGI[lang] ? '' : who, sung, raga].filter(Boolean).join(' · ');
 }
 // What a tap does: a direct link the phone may stream (a Library track, or a stream the owner has written permission
 // for) plays in the app's player; everything else opens the source's own page in the browser.

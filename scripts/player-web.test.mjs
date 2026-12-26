@@ -249,7 +249,7 @@ async function main() {
       while (Date.now() < end) {
         const t = await nowTitle(); if (t && s[s.length - 1] !== t) s.push(t);
         // Playing, or buffering for a moment while it seeks back to the start: not paused at the end.
-        samples++; if (await page.getByText('Playing', { exact: true }).count() || await page.getByText('Buffering…', { exact: true }).count()) playingSamples++;
+        samples++; if (await page.getByText('Playing', { exact: true }).count() || await page.getByText('Loading…', { exact: true }).count()) playingSamples++;
         await page.waitForTimeout(150);
       }
       assert(s.length === 1 && s[0] === t0, `moved on while repeating: ${s.join(' > ')}`);
@@ -300,7 +300,7 @@ async function main() {
     await check('a link that never answers ends in an error with Retry, not Playing for ever', async () => {
       hang.add('t3');
       await page.getByRole('button', { name: /^Play:? Track Four/ }).first().click();
-      await page.getByText("Couldn't play").first().waitFor({ timeout: 30000 }).catch(async () => { throw new Error('still: ' + /(Playing|Paused|Buffering…|Connecting…)/.exec(await page.locator('body').innerText())?.[0]); });
+      await page.getByText("Couldn't play").first().waitFor({ timeout: 30000 }).catch(async () => { throw new Error('still: ' + /(Playing|Paused|Loading…|Connecting…)/.exec(await page.locator('body').innerText())?.[0]); });
       assert(await page.getByRole('button', { name: /Retry|Try again|Play next track/ }).count(), 'no way on');
       hang.clear();
     });
@@ -321,7 +321,7 @@ async function main() {
       for (const want of ['कख गघ', 'test meaning in English', 'ਪਰਖ ਅਰਥ']) await page.getByText(want).first().waitFor({ timeout: 4000 });
       assert(!(await page.getByText('परख अर्थ').count()), 'Hindi meaning shown without being chosen');
       assert((await nowTitle()) === 'Track One', `track changed to ${await nowTitle()}`);
-      assert(await page.getByText('Playing', { exact: true }).count() || await page.getByText('Buffering…').count(), 'playback stopped');
+      assert(await page.getByText('Playing', { exact: true }).count() || await page.getByText('Loading…').count(), 'playback stopped');
       assert(/Text and meanings: BaniDB \(.*Prof\. Sahib Singh/.test(await page.locator('body').innerText()), 'no credit for the meanings');
       // None turns every meaning off; the Gurmukhi line stays.
       await page.getByRole('button', { name: 'Meaning under each line: None' }).click();
@@ -346,7 +346,7 @@ async function main() {
       const phases = [];
       for (let i = 0; i < 16; i++) {
         const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-        phases.push(/(Playing|Paused|Buffering…|Connecting…)/.exec(body)?.[0]?.slice(0, 3) || '?');
+        phases.push(/(Playing|Paused|Loading…|Connecting…)/.exec(body)?.[0]?.slice(0, 3) || '?');
         await page.waitForTimeout(250);
       }
       const s = await watch(4000);
@@ -358,7 +358,7 @@ async function main() {
       const state = async () => {
         const checked = await page.locator('[role="radio"][aria-checked="true"]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').split('.')[0]));
         const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-        const ph = /(Playing|Paused|Buffering…|Connecting…|Couldn't play)/.exec(body)?.[0];
+        const ph = /(Playing|Paused|Loading…|Connecting…|Couldn't play)/.exec(body)?.[0];
         return `checked ${checked.join(',')}; phase ${ph}`;
       };
       assert(after.length > 1 && after[1] === 'Track Two', `did not play on after Stop repeating: ${after.join(' > ')}; ${await state()}`);
@@ -666,7 +666,7 @@ async function main() {
       await openMore(p8);
       await p8.getByRole('radio', { name: /^When this ends: Play next/ }).click(); // before the 1.5 s track ends
       const notes = [];
-      const NOTE = /(Skipped[^\n]*|[0-9] tracks in a row[^\n]*|End of the list\.|Couldn't play[^\n]*|Playing|Paused|Connecting…|Buffering…)/g;
+      const NOTE = /(Skipped[^\n]*|[0-9] tracks in a row[^\n]*|End of the list\.|Couldn't play[^\n]*|Playing|Paused|Connecting…|Loading…)/g;
       for (let k = 0; k < 30; k++) {
         const m = ((await p8.locator('body').innerText()).match(NOTE) || []).join('|');
         const line = `${audioHits.slice(before).join(',')} :: ${m}`;

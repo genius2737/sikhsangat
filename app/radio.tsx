@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect } from 'expo-router';
-import { Card, fonts, GURMUKHI_LINE, ListGroup, P, Pill, radius, Screen, SectionTitle, type, typo, useA11yPass, useTheme } from '@/ui';
+import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle, type, typo, useA11yPass, useTheme } from '@/ui';
 import { decorative, gurmukhiLang, pressedState } from '@/a11y';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, OnboardListen } from '@/art';
@@ -11,8 +11,11 @@ import { useContent } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { trCredit, trDetail, trSpoken } from '@/listen/say';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
-import { creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
+import { aboutStation, creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, WORLDWIDE, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
+import { LiveKirtan } from '@/radio/LiveKirtan';
+import { QualityChoice } from '@/radio/QualityChoice';
+import { useQualities } from '@/radio/quality';
 import { useApp } from '@/store';
 import { FavButton, useFavFolders } from '@/favourites/FavSheet';
 import { useListen } from '@/listen/PlayerProvider';
@@ -24,10 +27,9 @@ import { useAnswering, useUnavailable } from '@/listen/useUnavailable';
 import { UNAVAILABLE_TEXT, isHidden } from '@/listen/unavailable';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
-import { phaseLabel } from '@/listen/logic';
+import { isDarbarSahib, phaseLabel } from '@/listen/logic';
 import { VolumeButton, VolumePanel } from '@/listen/VolumeControl';
 import { ScopedBox, useScoped } from '@/search/Scoped';
-import { ScrollRow } from '@/ScrollRow';
 import { TEXT_OF } from '@/search/scopes';
 import { HomeButton } from '@/page/WayOn';
 
@@ -54,7 +56,7 @@ export default function Radio() {
   const { state, toggleFav } = useApp();
   const recent = useRecentStations(regionsOn);
   const [kind, setKind] = useState<RadioKind | 'all'>('all');
-  const [quality, setQuality] = useState<Record<string, string>>({}); // station id -> the sound quality chosen
+  const qualities = useQualities(); // a station's name -> the sound quality chosen for it
   // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
   const inPage = useStopForInPage(() => setEmbedFor(null));
@@ -71,13 +73,25 @@ export default function Radio() {
 
 
   const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
+  // The quality that plays: the one playing, else the one chosen before, else the best.
+  const chosenOf = (st: RadioRow, playingQ?: string) => pickedQuality(st, playingQ ?? qualities[st.label]);
+  const qualityOf = (st: RadioRow, row: RadioRow, playing: boolean) => (st.qualities ? (
+    <QualityChoice title={st.label} ids={st.qualities.map((q) => q.id)} value={row.id} onPick={(id) => {
+      // Playing now: carry on in the chosen quality straight away.
+      const next = stationItem(pickedQuality(st, id));
+      if (playing && next && next.key !== current?.key) play(next);
+    }} />
+  ) : null);
+  // Live kirtan from Sri Harmandir Sahib: the first card while nothing plays.
+  const darbar = !current && !embedFor ? all.flatMap((g) => g.rows).find((r) => isDarbarSahib(r, r.label) && !unavailable('radio', r.id)) : undefined;
+  const playDarbar = () => { const it = darbar && stationItem(chosenOf(darbar)); if (it) { if (regionsOn) recent.add(darbar.id); setEmbedFor(null); play(it); } };
   // One row per station; a station with several sound qualities plays the chosen one (the best until one is chosen).
   const station = (st: RadioRow) => {
     // Until one is chosen here, a quality already playing (chosen on the Listen tab) is the one shown.
     const playingQ = loadedQuality(st, current?.key);
     // Any quality of this station is playing now (not paused): a new quality chosen carries on straight away.
     const stationPlaying = !!playingQ && phase !== 'paused' && phase !== 'error';
-    let row = pickedQuality(st, quality[st.id] ?? playingQ);
+    let row = chosenOf(st, playingQ);
     const it = stationItem(row);
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
@@ -90,8 +104,9 @@ export default function Radio() {
     const here = rowPlayOf && !it && row.target !== 'amritvela' ? rowPlayOf(row.embed || row.url || '', row.label) : null;
     row = { ...row, accessibilityLabel: here ? here.name : trSpoken(row.accessibilityLabel, ct) };
     const stName = row.target === 'amritvela' ? ct(st.label) : st.label; // only the ready-made Amritvela row; a station's name stays as written
-    const detailShown = trDetail(row.detail, ct);
-    const detailText = state ? `${state} · ${detailShown}` : here && !here.play ? `${detailShown} · ${here.words}` : detailShown;
+    // What it is and where from; a channel's name said in Punjabi or Hindi where there is one. The play mark says the rest.
+    const detailShown = [ct(st.label) !== st.label && stName === st.label ? ct(st.label) : '', trDetail(aboutStation(row.detail), ct)].filter(Boolean).join(' · ');
+    const detailText = [state, detailShown, !state && here && !here.play ? here.words : ''].filter(Boolean).join(' · ');
     return (
     <View key={st.id}>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -112,7 +127,7 @@ export default function Radio() {
       <View style={{ flex: 1 }}>
         <Text style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
         {row.gurmukhi && lang !== 'hi' ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
-        <Text style={[typo('small', detailText), { color: t.sub }]}>{detailText}</Text>
+        {detailText ? <Text style={[typo('small', detailText), { color: t.sub }]}>{detailText}</Text> : null}
       </View>
       {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
@@ -131,19 +146,7 @@ export default function Radio() {
       </Pressable>
     ) : null}
     </View>
-    {st.qualities ? (
-      <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 6, paddingBottom: 8 }}>
-        {st.qualities.map((q) => (
-          <Pill key={q.id} label={q.quality || ct('Standard')} active={q.id === row.id} accessibilityLabel={ct('{title}, sound quality {quality}', { title: st.label, quality: q.quality || ct('Standard') })}
-            onPress={() => {
-              setQuality((p) => ({ ...p, [st.id]: q.id }));
-              // Playing now: carry on in the chosen quality straight away.
-              const next = stationItem(q);
-              if (stationPlaying && next && next.key !== current?.key) play(next);
-            }} />
-        ))}
-      </ScrollRow>
-    ) : null}
+    {st.qualities ? <View style={{ paddingHorizontal: 6 }}>{qualityOf(st, row, stationPlaying)}</View> : null}
     </View>
     );
   };
@@ -166,7 +169,7 @@ export default function Radio() {
         </Card>
       ) : null}
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
-      {current || embedFor ? null : <Opener art={OnboardListen} width={220}>{ct(TEXT.intro)}</Opener>}
+      {darbar ? <LiveKirtan onPlay={playDarbar} /> : current || embedFor ? null : <Opener art={OnboardListen} width={220}>{ct(TEXT.intro)}</Opener>}
       {find.on ? <ScopedBox scope="radio" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
       {regionsOn ? (
         <View accessibilityRole="radiogroup" accessibilityLabel={ct(REGION_TEXT.kindLabel)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
@@ -190,7 +193,7 @@ export default function Radio() {
       {regionsOn && shown.length === 0 ? <Card><P muted>{ct(REGION_TEXT.empty)}</P></Card> : null}
       {shown.map((g) => (
         <View key={g.id}>
-          <SectionTitle title={ct(g.title)} />
+          <SectionTitle title={ct(g.title === WORLDWIDE && !shown.some((x) => x.id.startsWith('region-') && x.title !== WORLDWIDE) ? 'Radio stations' : g.title)} />
           <ListGroup>{g.rows.map(station)}</ListGroup>
         </View>
       ))}

@@ -45,10 +45,9 @@ export default function MiniPlayer() {
   // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
   const siteLink = station && !isDeadHere(item.page);
   const line = phase === 'error' ? ct("Couldn't play · tap to retry") : station && phase === 'playing' ? creditIn(item.credit ?? '', ct) || ct(phaseLabel[phase]) : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
-  // On a phone the five buttons leave little room for the name, so the ornament goes and, while it plays (the pause sign
-  // says so), the name takes both lines. On the narrowest phones, and with large app text, the 10-second pair is in the full player only.
-  const narrow = width < 480;
-  const large = scale > 1.3;
+  // On a phone the name and three plain buttons (Pause, Volume, Close) are all there is room to read and press, so the
+  // ornament goes, the 10-second pair is in the full player only, and while it plays (the pause sign says so) the name takes both lines.
+  const narrow = width < 480 || scale > 1.3;
   const nameOnly = narrow && phase === 'playing';
   const home = openPlayer(item, { listen: featureOn('listen'), library: featureOn('library') }); // each kind goes back to its own page (src/listen/home.ts)
   return (
@@ -84,19 +83,19 @@ export default function MiniPlayer() {
           accessibilityRole="button"
           accessibilityLabel={ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}
           hitSlop={4}
-          style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}
         >
-          {busy ? <ActivityIndicator color={t.onNavy} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onNavy} />}
+          {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onAccent} />}
         </Pressable>
-        {station || width < 380 || (narrow && large) ? null : <SeekTen />}
+        {station || narrow ? null : <SeekTen />}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
-        {siteLink ? (
+        {siteLink && !narrow ? (
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${ct(PLAY_TEXT.openOnSite)}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="open-outline" size={20} color={t.onNavySub} />
           </Pressable>
         ) : null}
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="close" size={22} color={t.onNavySub} />
+          <Ionicons name="close" size={24} color={t.onNavy} />
         </Pressable>
       </View>
     </View>

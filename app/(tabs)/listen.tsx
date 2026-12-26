@@ -2,13 +2,17 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router, useFocusEffect } from 'expo-router';
-import { ListBlock, ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { Button, ListBlock, ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
 import { Credit, PlayMark, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
+import { SING_TITLE } from '@/kirtanlibrary/singTitle';
+import { LiveKirtan } from '@/radio/LiveKirtan';
+import { QualityChoice } from '@/radio/QualityChoice';
+import { useQualities } from '@/radio/quality';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { listenInContext } from '@/words/words';
 import { useListen } from '@/listen/PlayerProvider';
@@ -21,7 +25,7 @@ import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { lazyPiece } from '@/page/LazyPage';
 import { listening } from '@/page/areas';
-import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
+import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, isDarbarSahib, linkToItem, plainNote, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openInApp } from '@/links/open';
 import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
@@ -42,6 +46,8 @@ const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'music
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },
   { key: 'kirtan', label: 'Kirtan', icon: 'musical-notes-outline' },
 ];
+
+const FIRST_STATIONS = 5; // the rest under Show all, so More to listen is in reach
 
 // Behind feat_listen, like its tab: the address cannot open it while the tab is hidden.
 export default function ListenGated() {
@@ -76,7 +82,8 @@ function Listen() {
   // Leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
   useFocusEffect(useCallback(() => () => setEmbedFor(null), []));
   const unavailable = useUnavailable();
-  const [pickedQuality, setPickedQuality] = useState<Record<string, string>>({}); // station key -> chosen sound quality
+  const qualities = useQualities(); // a station's name -> the sound quality chosen for it
+  const [allStations, setAllStations] = useState(false);
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);
     const how = linkPlay(l, radioOn);
@@ -146,13 +153,27 @@ function Listen() {
   // On the website, a row that would open a page it cannot show is left out (owner, 20 Dec 2026; deadOnWeb).
   const links = (tab === 'radio' ? radioLinks.filter((l) => linkPlay(l, radioOn) !== 'page') : kirtanLinks).filter((l) => linkPlay(l, radioOn) !== 'page' || !isDeadHere(l.url)).filter((l) => l.id === embedFor?.id || !isHidden(unavailable(l.kind, l.id)));
 
+  // The quality that plays: the one playing, else the one chosen before, else the best.
+  const chosenOf = (s: ListenLink, playingQ?: string) => s.qualities?.find((q) => q.key === playingQ) ?? s.qualities?.find((q) => q.id === qualities[s.title]) ?? s;
+  const qualityOf = (s: ListenLink, l: ListenLink, playing: boolean) => (s.qualities ? (
+    <QualityChoice title={s.title} ids={s.qualities.map((q) => q.id)} value={l.id} onPick={(id) => {
+      // Playing now: carry on in the chosen quality straight away.
+      const q = s.qualities!.find((x) => x.id === id), next = q ? linkToItem(q) : null;
+      if (playing && next && next.key !== current?.key) play(next);
+    }} />
+  ) : null);
+  // Live kirtan from Sri Harmandir Sahib: the first card while nothing plays, and then not a row as well.
+  const darbar = radioOn && !current && !embedFor ? radioLinks.find((l) => isDarbarSahib(l, l.title) && !unavailable('radio', l.id)) : undefined;
+  const stations = tab === 'radio' ? links.filter((l) => l !== darbar) : links;
+  const shownLinks = tab === 'radio' && !allStations && stations.length > FIRST_STATIONS + 1 ? stations.slice(0, FIRST_STATIONS) : stations;
+
   // A link to the source's own page or player: no play button, it opens there (credit on the line below the name).
   // With Radio on, a link with an official stream plays here (play button and state), one with an official embed
   // player opens it above the list; the rest open their own site.
   const linkRow = (station: ListenLink) => {
     // The chosen quality; until one is chosen, a quality already playing (perhaps chosen on the Radio screen), else the best.
     const playingQ = station.qualities?.find((q) => current && linkToItem(q)?.key === current.key)?.key;
-    const l = station.qualities?.find((q) => q.key === (pickedQuality[station.key] ?? playingQ)) ?? station;
+    const l = chosenOf(station, playingQ);
     const how = linkPlay(l, radioOn);
     const it = how === 'stream' ? linkToItem(l) : null;
     const isCurrent = !!it && current?.key === it.key;
@@ -163,11 +184,14 @@ function Listen() {
     const icon = how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
     const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, l.title) : null;
     const playsHere = how === 'embed' && here ? rowPlayOf!(l.url, l.title) : here;
+    // A radio row says what it is and where from; the play mark says the rest, and who provides it is at the end of the list.
+    const name = station.kind === 'radio' && lang === 'pa' && l.gurmukhi ? l.gurmukhi : station.title;
+    const about = station.kind === 'radio' ? [state, name === station.title && ct(station.title) !== station.title ? ct(station.title) : '', plainNote(l.detail) ? ct(plainNote(l.detail)) : ''] : null;
     const row = (
       <ListItem
         key={station.key}
-        label={station.title}
-        detail={[state, lang === 'hi' ? '' : l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
+        label={name}
+        detail={about ? about.filter(Boolean).join(' · ') : [state, lang === 'hi' ? '' : l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
         a11y={here?.name}
         onPress={() => openLink(l)}
         right={here?.play ? <InPageMark current={inPage?.url === (how === 'embed' ? l.embed : l.url)} />
@@ -179,15 +203,7 @@ function Listen() {
     return (
       <ListBlock key={station.key}>
         {row}
-        <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingBottom: 8 }}>
-          {station.qualities.map((q) => <Pill key={q.key} label={q.quality || ct('Standard')} active={q.key === l.key} accessibilityLabel={ct('{title}, sound quality {quality}', { title: station.title, quality: q.quality || ct('Standard') })}
-            onPress={() => {
-              setPickedQuality((p) => ({ ...p, [station.key]: q.key }));
-              // Playing now: carry on in the chosen quality straight away.
-              const next = linkToItem(q);
-              if (stationPlaying && next && next.key !== current?.key) play(next);
-            }} />)}
-        </ScrollRow>
+        <View style={{ paddingHorizontal: 14 }}>{qualityOf(station, l, stationPlaying)}</View>
       </ListBlock>
     );
   };
@@ -195,6 +211,7 @@ function Listen() {
   return (
     <Screen grid>
       <NowPlaying ragiPage={{ follow: setPlayerRagi }} />
+      {darbar ? <LiveKirtan onPlay={() => openLink(chosenOf(darbar))}>{qualityOf(darbar, chosenOf(darbar), false)}</LiveKirtan> : null}
       <ContinueListening resumeOnly />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
@@ -223,21 +240,29 @@ function Listen() {
       )}
       {links.length && !(tab === 'kirtan' && libraryHere) ? (
         <>
-          <SectionTitle title={ct(tab === 'radio' ? (radioOn ? 'Stations from their broadcasters' : 'Stations on their own sites') : 'Kirtan on official sites')} />
+          <SectionTitle title={ct(tab === 'radio' ? 'Radio stations' : 'Kirtan on official sites')} />
           {linkFailed ? (
             <Text accessibilityLiveRegion="polite" style={[typo('body', linkFailed), { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
           ) : null}
-          <ListGroup>{links.map(linkRow)}</ListGroup>
-          <Credit>{Platform.OS === 'web' ? '' : `${ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} `}{ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>
+          <ListGroup>{shownLinks.map(linkRow)}</ListGroup>
+          {tab === 'radio' && stations.length > FIRST_STATIONS + 1 ? <Button title={allStations ? ct('Show less') : ct('Show all {n} stations', { n: stations.length })} tone="ghost" onPress={() => setAllStations(!allStations)} style={{ marginTop: 8 }} /> : null}
+          <Credit>{tab === 'radio' ? ct('Radio is provided by {list}. We are not affiliated with them.', { list: [...new Set(links.map((l) => l.credit).filter(Boolean))].join(' · ') })
+            : `${Platform.OS === 'web' ? '' : `${ct('These open on the source’s own website or player.')} `}${ct('Each is provided by the source named under it. We are not affiliated with them.')}`}</Credit>
         </>
       ) : null}
-      {/* More to listen: SikhNet Play, the Katha and Videos folders (feat_sikhnet_links, feat_katha, feat_videos), also in More. */}
-      {on('katha') || on('videos') || on('sikhnet_links') ? (
+      {/* More to listen: every other place with something to hear, each with what it is for in plain words. All are in More too. */}
+      {on('katha') || on('videos') || on('sikhnet_links') || on('paath_audio') || on('library') || on('kirtan_library') ? (
         <>
           <SectionTitle title={ct('More to listen')} />
           <ListGroup>
-            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('SikhNet’s tracks, played in the app')} href={'/sikhnet-play' as never} /> : null}
-            {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Every orator, SikhNet and SikhLive.com')} href={'/katha' as never} /> : null}
+            {on('paath_audio') ? <ListItem icon="paath-audio" label={ct('Paath audio')} detail={ct('Japji Sahib, Sukhmani Sahib and other banis, read aloud')} href="/paath" /> : null}
+            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Thousands of kirtan recordings, by ragi and by kind')} href={'/sikhnet-play' as never} /> : null}
+            {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Gurbani explained, by many speakers')} href={'/katha' as never} /> : null}
+            {on('kirtan_library') && API_URL ? <ListItem icon="recording" label={ct(SING_TITLE)} detail={ct('Sing along: the words fill as the ragi sings')} href="/kirtan-karaoke" /> : null}
+            {on('library') && API_URL ? <ListItem icon="disc" label={ct('Library')} detail={ct('Recordings by singer and album')} href="/library" /> : null}
+            {on('dhadi') ? <ListItem icon="musical-note-outline" label={ct('Dhadi Vaar and SikhSong')} detail={ct('Every dhadi jatha, Sikh songs')} href="/dhadi" /> : null}
+            {on('speeches') ? <ListItem icon="megaphone-outline" label={ct('Speeches')} detail={ct('Audio and video speeches')} href="/speeches" /> : null}
+            {on('amritvela') ? <ListItem icon="sunrise" label={ct('Amritvela Trust')} detail={ct('Watch their live kirtan')} href="/amritvela" /> : null}
             {on('videos') ? <ListItem icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href={'/videos' as never} /> : null}
           </ListGroup>
         </>
