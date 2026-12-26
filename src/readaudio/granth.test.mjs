@@ -130,6 +130,7 @@ test('the pages use it: a section of Bhai Nand Lal Ji says its number, "none" is
   assert.match(read('./Recordings.tsx'), /granth\.state === 'ready'/);
   assert.match(read('../../app/paath/index.tsx'), /granth\.state === 'ready' && !granth\.items\.length/);
   assert.match(read('./granthHooks.ts'), /filter\(\(x\) => !isDeadHere\(x\.url\)\)/);
+  assert.match(read('../paath/components.tsx'), /openLink\(x\.url, \{ title: x\.title, source: creditLine\(x\) \}\)/, 'the player names the recording and its reciter');
   // The list is long, so it is a request of its own and never part of the first content the app loads.
   assert.match(read('./granthHooks.ts'), /\/api\/granth_audio\?v=/);
   assert.doesNotMatch(read('../data/starter.ts') + read('../content.tsx'), /granth_audio/);

@@ -25,7 +25,8 @@ import { EmptyOffline } from '@/art';
 import { TrackRow } from '@/library/components';
 import { savedBanis, type LibraryTrack } from '@/library/logic';
 
-const open = (url: string) => { openLink(url); };
+// With its name and reciter, so the player says what is playing and not only the site it comes from.
+const open = (x: { title: string; artist: string; url: string; credit: string }) => { openLink(x.url, { title: x.title, source: creditLine(x) }); };
 
 export function LangPicker({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   return (
@@ -72,7 +73,7 @@ export function SourceRow({ item, lang, notes }: { item: { title: string; artist
   const about = [creditLine(item), notes].filter(Boolean).join('. ');
   return (
     <Pressable
-      onPress={() => open(item.url)}
+      onPress={() => open(item)}
       accessibilityRole={here?.play ? 'button' : 'link'}
       accessibilityLabel={here ? `${here.name}. ${about}` : `${tr('listen', lang)}: ${item.title}, ${about}. ${tr('opensOfficial', lang)}`}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
