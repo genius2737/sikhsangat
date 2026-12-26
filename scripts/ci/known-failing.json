@@ -1,17 +1,4 @@
 {
   "about": "THE skip list for CI. A check named here may fail without turning CI red, but it is still run and still printed as KNOWN-FAILING with its reason. Nothing else is skipped. When a check starts passing, CI says so (STALE): delete its entry. suite = web suite name or backend/<file>; check = text the failing check's name contains, or * for a whole suite that fails as one piece.",
-  "knownFailing": [
-    {
-      "suite": "player-web",
-      "check": "Library album: Sing karaoke only on the track with timings",
-      "reason": "Headless Chromium shows Paused, not Playing, on the karaoke screen (notes 81-flaky-features-sweep, section 4). Fails the same on clean redesign/base.",
-      "until": "job 86 is merged"
-    },
-    {
-      "suite": "player-web",
-      "check": "Play harmonium along",
-      "reason": "Same headless karaoke playback problem: the karaoke track does not keep playing (notes 81). To be confirmed against a real run on GitHub.",
-      "until": "job 86 is merged"
-    }
-  ]
+  "knownFailing": []
 }
