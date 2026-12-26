@@ -36,6 +36,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
   const online = (flag: string) => server && on(flag); // features that need our server
   const accounts = online('accounts');
   const kirat = online('kirat');
+  const pros = online('professionals');
   const pick = (...lines: (string | false)[]) => lines.filter((l): l is string => !!l);
   const out: PolicySection[] = [];
   const said = (lines?: string[]) => (lines?.length ? lines.map((x) => t(x)) : undefined);
@@ -48,7 +49,10 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     points: pick(
       accounts ? 'You do not need an account. An account is only for saving your progress online.' : 'You do not need an account.',
       [
-        kirat ? 'We ask for contact details only if you choose to post on Kirat, because people use them to reach you.' : 'The app does not ask for your name, email address or phone number.',
+        kirat && pros ? 'We ask for contact details only if you choose to post on Kirat or list yourself in Professionals, because people use them to reach you.'
+          : kirat ? 'We ask for contact details only if you choose to post on Kirat, because people use them to reach you.'
+            : pros ? 'We ask for contact details only if you choose to list yourself in Professionals, because people use them to reach you.'
+              : 'The app does not ask for your name, email address or phone number.',
         online('feedback') && 'Send feedback has a box for your name or contact, which you can leave empty.', // app/feedback.tsx
       ].filter((x): x is string => !!x).map((x) => t(x)).join(' '),
       'What you save in the app stays on your device, unless you choose one of the features described below that send it.',
@@ -108,6 +112,17 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     paras: [
       'If you post on Kirat, your words, town, photos and the contact details you type are sent to our server. We check each post first. Once it is approved, anyone using Kirat can see it, with your contact details, as you agree on the form. An Ardas request holds no contact details, and can have no name.',
       'Where a photo was taken is removed from it. Job, seva and Ardas posts end 45 days after approval, and a satsang ends after its date. An ended post, or one that was not approved, is deleted 30 days later. Other posts stay until they are deleted. You can delete your own post at any time in My posts, on the device that sent it. If you report a post, only the reason and your note are kept.',
+    ],
+  });
+
+  // Checked in: app/professionals/register.tsx (consent: true), src/professionals/logic.ts (payload), backend/professionals.js
+  // (pending until approved, publicItem without the phone, the registration number never public, no end date).
+  add(pros, {
+    id: 'professionals', title: 'Punjabi and Sikh Professionals',
+    paras: [
+      'If you list yourself, your name, profession, city, years of experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it is approved, anyone using the app can see it, and can ask for its phone number, as you agree on the form. The registration number is only for us to check and is never shown.',
+      'An entry stays until we hide or delete it.',
+      ...pick(online('feedback') && 'To change or remove your entry, ask us with Send feedback in the app.'),
     ],
   });
 
@@ -213,7 +228,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
             : kirat && 'You can delete a Kirat post in My posts.',
       ),
       // Checked in: backend/changelog.js (Undo keeps a person's own words for 24 hours), backend/adminpeople.js (the owner's choice of no copy).
-      ...pick((kirat || accounts || online('feedback')) && 'When we delete something you sent us, a copy can stay on our server for up to 24 hours, so that a mistake can be put right. Then it is gone. When you delete it yourself, no copy is kept.'),
+      ...pick((kirat || pros || accounts || online('feedback')) && 'When we delete something you sent us, a copy can stay on our server for up to 24 hours, so that a mistake can be put right. Then it is gone. When you delete it yourself, no copy is kept.'),
       ...(write ? [[write, has(d.answerDays) && t('We answer within {days} days.', { days: d.answerDays.trim() })].filter(Boolean).join(' ')] : []),
     ],
   });

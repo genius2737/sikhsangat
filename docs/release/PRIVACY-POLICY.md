@@ -44,7 +44,7 @@ information when you use the app on a phone or tablet, or on our website at [htt
 
 ## In short
 
-- You do not need an account. We ask for contact details only if you choose to post on Kirat, because people use them to
+- You do not need an account. We ask for contact details only if you choose to post on Kirat or list yourself in Professionals, because people use them to
   reach you. Send feedback has a box for your name or contact, which you can leave empty.
 - What you save in the app (favourites, reading and listening progress, Simran counts, reminders, settings, downloads,
   your recordings) stays on your device.
@@ -98,6 +98,12 @@ which is not run by OpenStreetMap. If you type a town instead, the name is sent 
 (`nominatim.openstreetmap.org`). Your location is not saved and is never sent to our server.
 
 > *Checked in: src/gurdwaras/logic.ts (OVERPASS, NOMINATIM, roundCoord, LOCATION_NOTICE), src/gurdwaras/hooks.ts.*
+
+**Punjabi and Sikh Professionals (on since 25 December 2026).** If you list yourself, your name, profession, city, years of
+experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it
+is approved, anyone using the app can see it, and can ask for its phone number, as you agree on the form. The registration
+number is only for us to check and is never shown. An entry stays until we hide or delete it. To change or remove your
+entry, ask us with Send feedback in the app.
 
 **Kirat (on at launch).** If you post on Kirat, your words, town, photos and the contact details you type are sent to our
 server. Each post is checked first. Once approved, anyone using Kirat can see it, with your contact details, as you agree

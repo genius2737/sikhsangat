@@ -4045,6 +4045,7 @@ async function showProfessionals() {
       <div class="fb-acts"><button type="button" class="primary" id="prSaveList">Save the professions</button></div></div>
     <div class="card section" style="margin-top:20px"><h2>Rules</h2><p class="hint">Nothing is public until you press Approve. Check the registration number with the body that issued it (a bar council, a medical council, the Institute of Chartered Accountants and so on) before you approve: this app verifies nobody and says so on its screen. Only the name, profession, city, years of experience, languages and phone are shown to the public; the phone only on one entry's own page. Delete takes an entry out for good after 24 hours at most; Undo in Changes can put it back before that.</p></div>`;
   const reload = async () => { await refreshStats(); showProfessionals(); };
+  wireHistory();
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#prStatus').onchange = (e) => { prView.status = e.target.value; showProfessionals(); };
   $('#prQ').onkeydown = (e) => { if (e.key === 'Enter') { prView.q = e.target.value.trim(); showProfessionals(); } };

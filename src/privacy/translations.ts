@@ -127,6 +127,23 @@ export const POLICY_TEXT: Words = {
     hi: 'अगर आप इसके बदले किसी शहर का नाम लिखते हैं, तो वह नाम OpenStreetMap की जगहों की खोज nominatim.openstreetmap.org को भेजा जाता है। आपकी लोकेशन सहेजी नहीं जाती और हमारे सर्वर को कभी नहीं भेजी जाती।',
   },
 
+  // Punjabi and Sikh Professionals
+  'We ask for contact details only if you choose to post on Kirat or list yourself in Professionals, because people use them to reach you.': {
+    pa: 'ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਕਿਰਤ ਵਿੱਚ ਪੋਸਟ ਪਾਉਂਦੇ ਹੋ ਜਾਂ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ।',
+    hi: 'हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से किरत में पोस्ट डालते हैं या पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं।',
+  },
+  'We ask for contact details only if you choose to list yourself in Professionals, because people use them to reach you.': {
+    pa: 'ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ।',
+    hi: 'हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं।',
+  },
+  'Punjabi and Sikh Professionals': { pa: 'ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ', hi: 'पंजाबी और सिख पेशेवर' },
+  'If you list yourself, your name, profession, city, years of experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it is approved, anyone using the app can see it, and can ask for its phone number, as you agree on the form. The registration number is only for us to check and is never shown.': {
+    pa: 'ਜੇ ਤੁਸੀਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬੇ ਦੇ ਸਾਲ, ਭਾਸ਼ਾਵਾਂ, ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ। ਅਸੀਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਵੇਖਦੇ ਹਾਂ। ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ, ਐਪ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਸ ਨੂੰ ਵੇਖ ਸਕਦਾ ਹੈ, ਅਤੇ ਇਸ ਦਾ ਫ਼ੋਨ ਨੰਬਰ ਮੰਗ ਸਕਦਾ ਹੈ, ਜਿਵੇਂ ਤੁਸੀਂ ਫ਼ਾਰਮ ਉੱਤੇ ਸਹਿਮਤੀ ਦਿੰਦੇ ਹੋ। ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਿਰਫ਼ ਸਾਡੀ ਜਾਂਚ ਲਈ ਹੈ ਅਤੇ ਕਦੇ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ।',
+    hi: 'अगर आप अपना नाम दर्ज करते हैं, तो आपका नाम, पेशा, शहर, अनुभव के साल, भाषाएँ, फ़ोन नंबर और रजिस्ट्रेशन नंबर हमारे सर्वर को भेजे जाते हैं। हम पहले हर नाम देखते हैं। मंज़ूर होने के बाद, ऐप इस्तेमाल करने वाला हर कोई उसे देख सकता है, और उसका फ़ोन नंबर माँग सकता है, जैसी सहमति आप फ़ॉर्म पर देते हैं। रजिस्ट्रेशन नंबर केवल हमारी जाँच के लिए है और कभी नहीं दिखाया जाता।',
+  },
+  'An entry stays until we hide or delete it.': { pa: 'ਦਰਜ ਕੀਤਾ ਨਾਂ ਉਦੋਂ ਤੱਕ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਅਸੀਂ ਇਸ ਨੂੰ ਲੁਕਾ ਜਾਂ ਮਿਟਾ ਨਹੀਂ ਦਿੰਦੇ।', hi: 'दर्ज नाम तब तक रहता है जब तक हम उसे छिपा या मिटा नहीं देते।' },
+  'To change or remove your entry, ask us with Send feedback in the app.': { pa: 'ਆਪਣਾ ਨਾਂ ਬਦਲਵਾਉਣ ਜਾਂ ਹਟਵਾਉਣ ਲਈ, ਐਪ ਵਿੱਚ “ਸੁਝਾਅ ਭੇਜੋ” ਰਾਹੀਂ ਸਾਨੂੰ ਕਹੋ।', hi: 'अपना नाम बदलवाने या हटवाने के लिए, ऐप में “सुझाव भेजें” से हमें कहें।' },
+
   // Kirat posts
   'Kirat posts': { pa: 'ਕਿਰਤ ਦੀਆਂ ਪੋਸਟਾਂ', hi: 'किरत की पोस्ट' },
   'If you post on Kirat, your words, town, photos and the contact details you type are sent to our server. We check each post first. Once it is approved, anyone using Kirat can see it, with your contact details, as you agree on the form. An Ardas request holds no contact details, and can have no name.': {

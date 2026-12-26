@@ -62,6 +62,7 @@ const j = async (m, p, b, t) => {
   r = await j('DELETE', `/api/admin/professionals/${id2}`, null, t); ok(r.s === 200 && (await j('GET', '/api/professionals/list')).j.total === 1, 'delete');
   const page = await (await fetch(base + '/admin')).text();
   ok(page.includes('id="navProfessionals"') && page.includes('function showProfessionals'), 'the dashboard has the Professionals page');
+  ok(/function showProfessionals\(\)(?:(?!function prEdit)[\s\S])*wireHistory\(\);/.test(page), 'its History buttons are connected');
   ok(!/Harpreet|9876|P\/1234|testpw/.test(logs), 'the server log holds no names, phones or passwords');
   srv.kill(); fs.rmSync(dir, { recursive: true, force: true });
   if (fail) { console.error(logs.slice(-2000)); process.exit(1); }

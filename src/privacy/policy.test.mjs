@@ -30,12 +30,15 @@ test('the same details, once given, are shown', () => {
 test('a feature that is off, or needs a server this build has not got, is not described', () => {
   const ids = (on, server) => policy(on, server).map((s) => s.id);
   assert.deepEqual(ids(none, true), ['short', 'device', 'sources', 'reminders', 'permissions', 'children', 'security', 'choices', 'changes']);
-  for (const id of ['kirat', 'account', 'points', 'feedback', 'ask', 'news', 'tv', 'recorder', 'playback', 'gurdwaras']) {
+  for (const id of ['kirat', 'professionals', 'account', 'points', 'feedback', 'ask', 'news', 'tv', 'recorder', 'playback', 'gurdwaras']) {
     assert.ok(ids(all, true).includes(id), id);
     if (id !== 'gurdwaras') assert.ok(!ids(all, false).includes(id), `${id} needs the server`);
   }
-  assert.match(words(policy((f) => f !== 'kirat', true)), /does not ask for your name/);
-  assert.match(words(policy(all, true)), /contact details only if you choose to post on Kirat/, 'Kirat is on by default and asks for a phone number or email');
+  assert.match(words(policy((f) => f !== 'kirat' && f !== 'professionals', true)), /does not ask for your name/);
+  assert.match(words(policy(all, true)), /post on Kirat or list yourself in Professionals/, 'both are on by default and ask for a phone number');
+  assert.match(words(policy((f) => f !== 'kirat', true)), /contact details only if you choose to list yourself in Professionals/);
+  assert.match(words(policy(all, true)), /registration number are sent to our server/);
+  assert.doesNotMatch(words(policy((f) => f !== 'professionals', true)), /Professionals/);
 });
 test('the facts it states are still what the code does', () => {
   const text = words(policy(all, true));
