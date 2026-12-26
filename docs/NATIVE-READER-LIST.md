@@ -2928,6 +2928,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | Card, wallpaper and status cards | ਕਾਰਡ, ਵਾਲਪੇਪਰ ਅਤੇ ਸਟੇਟਸ ਕਾਰਡ | कार्ड, वॉलपेपर और स्टेटस कार्ड |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | By orator, and of each bani and Ang | ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ, ਅਤੇ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ | कथावाचक के अनुसार, और हर बाणी और अंग की |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | Read and listen, from Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ | श्री हरमंदिर साहिब से पढ़ें और सुनें |
+| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | within about 2 km | ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | लगभग 2 कि.मी. के भीतर |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | about {km} km | ਲਗਭਗ {km} ਕਿ.ਮੀ. | लगभग {km} कि.मी. |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
@@ -5015,7 +5016,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/favourites/FavFolders.tsx:100 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
 | src/favourites/FavFolders.tsx:156 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
-| src/gurdwaras/PlaceCard.tsx:186 | text | OpenStreetMap contributors |
+| src/gurdwaras/PlaceCard.tsx:187 | text | OpenStreetMap contributors |
 | src/home/TodayBlock.tsx:92 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
 | src/kirat/Picker.tsx:57 | accessibilityLabel | ${label}: ${value \|\| empty} |

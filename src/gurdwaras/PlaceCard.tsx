@@ -129,7 +129,8 @@ export function PlaceCard({ p, about }: { p: Place; about?: boolean }) {
   const followed = isFollowed(mine.list, p.id);
   const visited = visitDay(mine.list, p.id);
   const said = useSaid();
-  const far = about ? ct('about {km} km', { km: aboutKm(p.km) }) : said(formatKm(p.km));
+  const near = aboutKm(p.km);
+  const far = about ? ct(near.say, { km: near.km }) : said(formatKm(p.km));
   const lang = useChromeLang();
   const visitedLine = visited ? ct('Visited on {date}', { date: visitText(visited, dateLocale(lang)) }) : '';
   return (

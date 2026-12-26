@@ -1646,6 +1646,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Card, wallpaper and status cards': { pa: 'ਕਾਰਡ, ਵਾਲਪੇਪਰ ਅਤੇ ਸਟੇਟਸ ਕਾਰਡ', hi: 'कार्ड, वॉलपेपर और स्टेटस कार्ड' },
       'By orator, and of each bani and Ang': { pa: 'ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ, ਅਤੇ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ', hi: 'कथावाचक के अनुसार, और हर बाणी और अंग की' },
       'Read and listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से पढ़ें और सुनें' },
+      'within about 2 km': { pa: 'ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ', hi: 'लगभग 2 कि.मी. के भीतर' },
       'about {km} km': { pa: 'ਲਗਭਗ {km} ਕਿ.ਮੀ.', hi: 'लगभग {km} कि.मी.' },
     },
   },

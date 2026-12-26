@@ -45,8 +45,8 @@ await test('distance and formatting', () => {
   assert.equal(formatKm(0.42), '400 m');
   assert.equal(formatKm(3.456), '3.5 km');
   assert.equal(formatKm(23.6), '24 km');
-  // From the person's own approximate place: whole kilometres, never closer than about 2.
-  assert.deepEqual([0.01, 1.4, 2.4, 2.6, 9.9, 23.6].map(aboutKm), ['2', '2', '2', '3', '10', '24']);
+  // From the person's own approximate place: whole kilometres, and what is nearer is only "within about 2 km".
+  assert.deepEqual([0.01, 1.4, 1.6, 2.6, 9.9, 23.6].map((k) => { const a = aboutKm(k); return a.say.replace('{km}', a.km); }), ['within about 2 km', 'within about 2 km', 'about 2 km', 'about 3 km', 'about 10 km', 'about 24 km']);
 });
 await test('query rounds the location and uses the radius', () => {
   const q = overpassQuery({ lat: 51.511123, lon: -0.375567 }, 5);
@@ -364,7 +364,7 @@ await test('only the approximate location: permission, accuracy, rounding and wo
   assert.match(hooks, /accuracy: Location\.Accuracy\.Low \}/);
   assert.match(hooks, /origin: \{ lat: coarse\(pos\.coords\.latitude\), lon: coarse\(pos\.coords\.longitude\) \}/, 'rounded before anything uses it');
   assert.match(LOCATION_NOTICE, /share your approximate location/); assert.doesNotMatch(LOCATION_NOTICE, /100 m/);
-  assert.match(read('src/gurdwaras/PlaceCard.tsx'), /about \? ct\('about \{km\} km', \{ km: aboutKm\(p\.km\) \}\)/);
+  assert.match(read('src/gurdwaras/PlaceCard.tsx'), /about \? ct\(near\.say, \{ km: near\.km \}\)/);
   assert.equal(read('app/gurdwaras.tsx').match(/<PlaceCard [^>]*=== MINE\}/g).length, 3, 'every list says about when it is measured from the person');
 });
 await test('the location notice names every server the rounded location can go to (audit M11)', () => {
