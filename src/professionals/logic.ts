@@ -1,15 +1,14 @@
 // Punjabi and Sikh Professionals (feat_professionals): the words in Punjabi, English and Hindi, and the rules the form checks
 // before it sends. The server checks everything again (backend/professionals.js). No Punjabi or Hindi line was read by a native
 // reader yet: every one is a draft (docs/PROFESSIONALS.md).
-export type Lang = 'en' | 'pa' | 'hi';
-export type L3 = { en: string; pa: string; hi: string };
+import { NAME, type L3, type Lang } from './name.ts';
+export type { L3, Lang };
 export type Profession = { id: string; en: string; pa: string; hi: string };
 export type Person = { id: string; name: string; profession: string; city: string; experience: number; languages: string[]; phone?: string };
 export type City = { name: string; count: number };
 
 export const WORDS: Record<string, L3> = {
-  title: { en: 'Punjabi and Sikh Professionals', pa: 'ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ', hi: 'पंजाबी और सिख पेशेवर' },
-  detail: { en: 'Advocates, doctors, accountants and more', pa: 'ਵਕੀਲ, ਡਾਕਟਰ, ਅਕਾਊਂਟੈਂਟ ਅਤੇ ਹੋਰ', hi: 'वकील, डॉक्टर, अकाउंटेंट और अन्य' },
+  ...NAME,
   intro: { en: 'Find a Punjabi or Sikh professional by profession and city. Everyone listed has been looked at by us before showing, but we do not check their work or their papers. Please ask for their registration yourself.', pa: 'ਪੇਸ਼ੇ ਅਤੇ ਸ਼ਹਿਰ ਨਾਲ ਪੰਜਾਬੀ ਜਾਂ ਸਿੱਖ ਪੇਸ਼ੇਵਰ ਲੱਭੋ। ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਸਾਡੇ ਵੱਲੋਂ ਵੇਖਿਆ ਜਾਂਦਾ ਹੈ, ਪਰ ਅਸੀਂ ਉਨ੍ਹਾਂ ਦੇ ਕੰਮ ਜਾਂ ਕਾਗਜ਼ਾਂ ਦੀ ਪੜਤਾਲ ਨਹੀਂ ਕਰਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਆਪ ਪੁੱਛੋ।', hi: 'पेशे और शहर से पंजाबी या सिख पेशेवर खोजें। दिखाने से पहले हर नाम हम देखते हैं, पर उनके काम या कागज़ों की जाँच नहीं करते। कृपया रजिस्ट्रेशन खुद पूछें।' },
   search: { en: 'Search by name, city or profession', pa: 'ਨਾਂ, ਸ਼ਹਿਰ ਜਾਂ ਪੇਸ਼ੇ ਨਾਲ ਲੱਭੋ', hi: 'नाम, शहर या पेशे से खोजें' },
   anyProfession: { en: 'All professions', pa: 'ਸਾਰੇ ਪੇਸ਼ੇ', hi: 'सभी पेशे' },

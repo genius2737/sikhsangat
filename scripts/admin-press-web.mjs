@@ -40,6 +40,10 @@ try {
   await api('POST', '/api/admin/announcements', { title: 'Test note', body: 'Test words' }, tok);
   for (const text of ['A test message for the owner', 'A second test message']) await seed('/api/feedback', { category: 'gurbani', text, contact: '', screen: 'bani', appVersion: '1.0.0', language: 'en' });
   for (const title of ['Cook needed', 'Tabla teacher needed', 'Driver needed']) await seed('/api/kirat/posts', { type: 'hiring', title, description: 'Part time, weekends. Experience preferred.', category: 'food', city: 'Surrey', country: 'Canada', contactName: 'Test Singh', phone: '+1 604 555 0123', whatsapp: '', email: '', consent: true });
+  for (const [i, status] of ['', 'approve', 'hide', 'reject'].entries()) {
+    const r = await api('POST', '/api/professionals', { name: 'Test Person ' + i, profession: 'doctor', city: 'Surrey', experience: i, languages: ['pa'], phone: '900000000' + i, registration: 'TEST-' + i, consent: true });
+    if (r.s !== 201) console.log('NOT SEEDED professionals', r.s); else if (status) await api('POST', `/api/admin/professionals/${r.j.id}/${status}`, null, tok);
+  }
   await seed('/api/account/signup', { username: 'testperson', password: 'a-test-password-1' });
   browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });

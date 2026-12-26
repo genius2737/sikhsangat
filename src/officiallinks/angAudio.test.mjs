@@ -28,6 +28,12 @@ test('an Ang finds its recordings, and Ang 938 finds both neighbours', () => {
   assert.ok(both.ids.includes('paath-sikhlive-sidh-gosht'));
 });
 
+// Jaitsri Ki Vaar runs to the end of Raag Jaitsri (Ang 710); Basant Ki Vaar is on Ang 1193 alone, and the bani of the Bhagats follows it.
+test('the two Vaars that were on the wrong Angs', () => {
+  assert.deepEqual([704, 705, 710, 711].map((n) => audioForAng(n).names.length), [0, 1, 1, 0]);
+  assert.deepEqual([1192, 1193, 1194].map((n) => audioForAng(n).names.length), [0, 1, 0]);
+});
+
 let bad = 0;
 for (const [n, f] of tests) { try { f(); console.log('ok  ', n); } catch (e) { bad++; console.log('FAIL', n, '\n', e.message); } }
 if (bad) process.exit(1);

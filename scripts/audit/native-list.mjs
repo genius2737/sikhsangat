@@ -17,6 +17,7 @@ import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
 import { CHROME_TEXT } from '../../src/chrome/strings.ts';
 import { S as POTHI_EN } from '../../src/pothi/strings.ts';
 import { POTHI_HI, POTHI_PA } from '../../src/pothi/translations.ts';
+import { ANG_LISTEN, SIDH_GOSHT_WORDS } from '../../src/officiallinks/words.ts';
 import { WORDS as PROFESSIONAL_WORDS } from '../../src/professionals/logic.ts';
 import { DRAFT_NOTE, POLICY_TEXT } from '../../src/privacy/translations.ts';
 import { LANG_HINT_IN } from '../../src/keyboard/logic.ts';
@@ -73,6 +74,7 @@ const WORD_TABLES = [
   ...wordTable('src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number)', FAV_EN, FAV.FAV_PA, FAV.FAV_HI),
   ...wordTable('src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number)', NITNEM_EN, FAV.NITNEM_PA, FAV.NITNEM_HI),
   ...wordTable('src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number)', POTHI_EN, POTHI_PA, POTHI_HI),
+  ...[...Object.values(SIDH_GOSHT_WORDS), ANG_LISTEN].map((x) => ({ where: 'src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang)', ...x })),
   ...Object.values(PROFESSIONAL_WORDS).map((x) => ({ where: 'src/professionals/logic.ts (Punjabi and Sikh Professionals)', ...x })),
   { where: 'src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads)', en: LANG_HINT_IN.en.join(''), pa: LANG_HINT_IN.pa.join(''), hi: LANG_HINT_IN.hi.join('') },
 ];

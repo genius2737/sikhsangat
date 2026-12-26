@@ -176,6 +176,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Punjabi | ਪੰਜਾਬੀ | पंजाबी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | BaniDB has no Hindi meaning for some lines. For those the words are shown in Hindi letters. | ਕੁਝ ਪੰਕਤੀਆਂ ਦਾ ਹਿੰਦੀ ਅਰਥ BaniDB ਕੋਲ ਨਹੀਂ ਹੈ। ਉਨ੍ਹਾਂ ਦੇ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ। | कुछ पंक्तियों का हिंदी अर्थ BaniDB के पास नहीं है। उनके शब्द हिंदी अक्षरों में दिखाए गए हैं। |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | There is no Hindi for this Shabad here. A copy kept on this phone before Hindi was added gets it when you open the Shabad with the internet. | ਇੱਥੇ ਇਸ ਸ਼ਬਦ ਦੀ ਹਿੰਦੀ ਨਹੀਂ ਹੈ। ਜਿਹੜੀ ਕਾਪੀ ਹਿੰਦੀ ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੀ ਗਈ ਸੀ, ਉਸ ਵਿੱਚ ਹਿੰਦੀ ਇੰਟਰਨੈੱਟ ਨਾਲ ਸ਼ਬਦ ਖੋਲ੍ਹਣ ਉੱਤੇ ਆਵੇਗੀ। | यहाँ इस शबद की हिंदी नहीं है। जो प्रति हिंदी आने से पहले इस फ़ोन में सहेजी गई थी, उसमें हिंदी इंटरनेट के साथ शबद खोलने पर आएगी। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Night | ਰਾਤ | रात |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Screen on | ਸਕਰੀਨ ਚਾਲੂ | स्क्रीन चालू |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Copy | ਕਾਪੀ ਕਰੋ | कॉपी करें |
@@ -247,6 +248,13 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Add to which list? | ਕਿਸ ਸੂਚੀ ਵਿੱਚ ਜੋੜਨਾ ਹੈ? | किस सूची में जोड़ना है? |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Added to 3 | "3" ਵਿੱਚ ਜੋੜਿਆ ਗਿਆ | "3" में जोड़ा गया |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Removed from 3 | "3" ਵਿੱਚੋਂ ਹਟਾਇਆ ਗਿਆ | "3" में से हटाया गया |
+| src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang) (NEW DRAFT) | Sidh Gosht | ਸਿਧ ਗੋਸਟਿ | सिध गोसटि |
+| src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang) (NEW DRAFT) | The talk of Guru Nanak Dev Ji with the Siddhs, in Raag Ramkali, Ang 938 to 946. The words and their meanings are read from BaniDB in Punjabi, English and Hindi. | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀ ਸਿੱਧਾਂ ਨਾਲ ਗੋਸ਼ਟਿ, ਰਾਗ ਰਾਮਕਲੀ, ਅੰਗ ੯੩੮ ਤੋਂ ੯੪੬। ਸ਼ਬਦ ਅਤੇ ਅਰਥ ਬਾਣੀਡੀਬੀ ਤੋਂ ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹੇ ਜਾਂਦੇ ਹਨ। | गुरु नानक देव जी की सिद्धों से गोसटि, राग रामकली, अंग 938 से 946। शब्द और अर्थ बानीडीबी से पंजाबी, अंग्रेज़ी और हिंदी में पढ़े जाते हैं। |
+| src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang) (NEW DRAFT) | Read, Ang by Ang | ਅੰਗ ਅੰਗ ਕਰਕੇ ਪੜ੍ਹੋ | अंग-अंग करके पढ़ें |
+| src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang) (NEW DRAFT) | Ang | ਅੰਗ | अंग |
+| src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang) (NEW DRAFT) | Listen (SikhLive, official page) | ਸੁਣੋ (ਸਿੱਖਲਾਈਵ, ਅਧਿਕਾਰਤ ਪੰਨਾ) | सुनें (सिखलाइव, आधिकारिक पृष्ठ) |
+| src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang) (NEW DRAFT) | The recordings are not loaded yet. | ਰਿਕਾਰਡਿੰਗਾਂ ਹਾਲੇ ਨਹੀਂ ਆਈਆਂ। | रिकॉर्डिंग अभी नहीं आई हैं। |
+| src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang) (NEW DRAFT) | Listen (official page, opens in the app) | ਸੁਣੋ (ਅਧਿਕਾਰਤ ਪੰਨਾ, ਐਪ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ) | सुनें (आधिकारिक पृष्ठ, ऐप में खुलता है) |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Punjabi and Sikh Professionals | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ | पंजाबी और सिख पेशेवर |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Advocates, doctors, accountants and more | ਵਕੀਲ, ਡਾਕਟਰ, ਅਕਾਊਂਟੈਂਟ ਅਤੇ ਹੋਰ | वकील, डॉक्टर, अकाउंटेंट और अन्य |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Find a Punjabi or Sikh professional by profession and city. Everyone listed has been looked at by us before showing, but we do not check their work or their papers. Please ask for their registration yourself. | ਪੇਸ਼ੇ ਅਤੇ ਸ਼ਹਿਰ ਨਾਲ ਪੰਜਾਬੀ ਜਾਂ ਸਿੱਖ ਪੇਸ਼ੇਵਰ ਲੱਭੋ। ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਸਾਡੇ ਵੱਲੋਂ ਵੇਖਿਆ ਜਾਂਦਾ ਹੈ, ਪਰ ਅਸੀਂ ਉਨ੍ਹਾਂ ਦੇ ਕੰਮ ਜਾਂ ਕਾਗਜ਼ਾਂ ਦੀ ਪੜਤਾਲ ਨਹੀਂ ਕਰਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਆਪ ਪੁੱਛੋ। | पेशे और शहर से पंजाबी या सिख पेशेवर खोजें। दिखाने से पहले हर नाम हम देखते हैं, पर उनके काम या कागज़ों की जाँच नहीं करते। कृपया रजिस्ट्रेशन खुद पूछें। |
@@ -4709,7 +4717,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 |---|---|---|
 | app/bani/[id].tsx:27 | text | Promise |
 | app/granths/banis.tsx:64 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
-| app/granths/sidhgosht.tsx:48 | label | ${w('ang')} ${num(a, lang)} |
+| app/granths/sidhgosht.tsx:36 | label | ${w('ang')} ${num(a, lang)} |
 | app/hukamnama.tsx:26 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
