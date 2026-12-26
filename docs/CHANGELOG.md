@@ -1,5 +1,16 @@
 # Changelog
 
+## Learn Gurmukhi / Punjabi and Learn Harmonium made easier (27 Dec, `duet/easier-learning`)
+
+No lesson, game, switch or saved progress was removed or changed. All new Punjabi and Hindi are drafts for a native reader.
+
+- **One next step** on both homes: a large card with one button. The steps stand in parts that open, and everything else is in one row, More practice.
+- **Gurmukhi lessons:** the letter large, Hear it, and a small question to try at once under every letter, vowel sign, sign and word page (not marked). Back and Next never move; long text waits behind Read more. Never on the Gurbani steps.
+- **Harmonium lessons:** hear it, see the keys, then play, with the buttons just above the keyboard. The app offers to play it again slowly after four slips.
+- **Letters page:** the 35 letters come first and a tap plays the letter; scores and sharing are lower down.
+- **Other pages** (30-day course, tutor, exercises, playing, missed notes, barakhadi, levels, placement, progress): the button to begin comes first, long notes later.
+- **Fixed:** the exercise "Octaves" could not be finished by little learners, seniors or in Easy mode, because the second key never counted.
+
 ## The list of 25 December finished as far as a computer can (27 Dec, `fix/finish-27dec`)
 
 No switch was turned off. All new Punjabi and Hindi are drafts for a native reader.

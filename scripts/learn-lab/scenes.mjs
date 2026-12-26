@@ -16,7 +16,7 @@ export const SCENES = {
   'learn-first': { path: '/learn', age: null },
   'learn-home': { path: '/learn', age: 'adults' },
   'learn-home-going': { path: '/learn', age: 'adults', storage: learnSome },
-  'learn-home-more': { path: '/learn', age: 'adults', storage: learnSome, then: openRow('More practice') },
+  'learn-home-more': { path: '/learn', age: 'adults', storage: learnSome, then: openRow('More practice and settings') },
   course: { path: '/learn/course', age: 'adults', storage: learnSome },
   letters: { path: '/learn/letters', age: 'adults' },
   step1: { path: '/learn/step?n=0', age: 'adults' },

@@ -15,6 +15,13 @@ A playable harmonium on the phone and ten lessons that take a beginner from the 
 | Lessons, exercises, tunes | `src/data/seed/harmonium_*.json`, edited in the dashboard as **Harmonium: lessons / exercises / melodies** |
 | Dashboard checks | `backend/harmonium.js` (the same notation rules as the app) |
 
+## The easy way in (27 December 2026)
+
+- **Home** (`src/harmonium/pages/index.tsx`): one card with the next step, its keys drawn on it and one button; then the keys themselves; then the chapters as rows, only the one in hand open; the shabads as the goal; and **More practice** for the tutor, the 30-day course, the exercises, the game, the drone, the words, the notation key and the settings, each with one line that says when it helps.
+- **A step** (`step.tsx`): hear, see, try. One short line (`leadLine`: the step's own `lead`, otherwise its recap), the keys drawn, and Listen and **Now you try** in a bar just above the keyboard (`StepBar.tsx`). The explanation, the Punjabi and the new words wait behind Read more; on a step without keys they stand open, because there the words are the lesson. While trying, what to play, the notes and the coach come first; after four slips the app offers to play it again slowly (`offerSlow`). Then praise, and Next step.
+- **Practice pieces**: a piece played through offers the next one not played yet (`nextPiece`).
+- The order of the steps, what opens what, the saved progress and every switch are as before. Rules: `src/harmonium/path.ts`; tests: `npm run test:harmonium-path`.
+
 ## The instrument
 - **Keyboard**: 37 keys, three octaves (low, middle, high) and the top Sa. Scrolls sideways with the strip under the keys (drag or tap it) and the Low / Middle / High buttons. White keys are 64 px wide (black keys 45 px), larger for little learners and seniors. Every finger is followed, so chords and fast changes work, and sliding a finger moves to the next key. With VoiceOver or TalkBack on, each key becomes its own button ("komal Re, middle octave, sounds C sharp 4"); a double tap plays it.
 - **Key names**: Sargam (komal underlined, tivra Ma with a mark above, a dot above for the high octave and below for the low one), Western (the pitch that actually sounds), or none. Middle Sa has a marigold band.

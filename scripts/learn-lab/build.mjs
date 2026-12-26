@@ -72,4 +72,4 @@ ${[...(anyShim.get(a.path) ?? [])].map((n) => (n === 'default' ? `export default
     }
   }
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { console.time('bundle'); const f = await bundle(process.argv[2] ?? '/home/user/sikhsangat'); console.timeEnd('bundle'); console.log(f, (fs.statSync(f).size / 1e6).toFixed(1) + ' MB'); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { console.time('bundle'); const f = await bundle(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')); console.timeEnd('bundle'); console.log(f, (fs.statSync(f).size / 1e6).toFixed(1) + ' MB'); }

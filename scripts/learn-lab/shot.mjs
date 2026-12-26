@@ -17,7 +17,7 @@ export async function shoot(page, base, { full = true, first = true } = {}) {
 }
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] === undefined ? true : process.argv[i + 1]; };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = path.resolve(process.argv[2] ?? '/home/user/sikhsangat'), out = path.resolve(process.argv[3] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', path.basename(root)));
+  const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')), out = path.resolve(process.argv[3] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', path.basename(root)));
   fs.mkdirSync(out, { recursive: true });
   if (!process.env.LAB_JOBS) {
     const t0 = Date.now(), file = await bundle(root);

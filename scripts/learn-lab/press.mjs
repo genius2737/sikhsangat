@@ -5,7 +5,7 @@ import { bundle } from './build.mjs'; import { open, SHABADS } from './run.mjs';
 import { answer, buttons, ev, FORWARD, forward, goThrough, keyboard, nameOf, playKey, press, question, says, scope, sign, walk } from './walk.mjs';
 const ME = fileURLToPath(import.meta.url);
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const root = path.resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : '/home/user/sikhsangat');
+const root = path.resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 const DAY = '2026-12-26';
 
 // ---------- what is written down ----------
@@ -91,7 +91,7 @@ const JOBS = {
     for (let i = job.from; i < Math.min(steps.length, job.to); i++) {
       const id = steps[i].id, where = `/harmonium/step?id=${id} (${i + 1})${job.wrong ? ' wrong keys' : ''}`;
       const p = await open(S(job, { path: `/harmonium/step?id=${id}`, storage: done(steps.slice(0, i).map((s) => s.id)) }));
-      let last = ''; const r = await goThrough(p, { wrong: job.wrong, hold: 3200, on: async (q) => { const f = sign(q).length + ''; if (f !== last) { last = f; await spot(q, notes, where); } } });
+      let last = ''; const r = await goThrough(p, { wrong: job.wrong, hold: 9000, on: async (q) => { const f = sign(q).length + ''; if (f !== last) { last = f; await spot(q, notes, where); } } });
       const saved = JSON.parse(p.storage.get('sangat-saathi:harmonium:v1') ?? '{}'), passed = (saved.steps ?? []).includes(id);
       if (!r.ok) notes.add('stuck', where, r.why + ' after ' + r.log.slice(-3).join(', '));
       else if (!passed) notes.add('stuck', where, 'gone through to the end, but the step is not saved as done');
@@ -103,7 +103,7 @@ const JOBS = {
     const all = steps.map((s) => s.id), weak = { 'letter:ਕ': { box: 0, due: DAY, seen: 3, right: 1 }, 'vowel:kanna': { box: 0, due: DAY, seen: 2, right: 0 }, 'letter:ਖ': { box: 0, due: DAY, seen: 2, right: 0 } };
     const list = [...Array.from({ length: 10 }, (_, i) => `/learn/play?level=${i + 1}`), ...games.map((g) => `/learn/play?game=${g}`), ...games.flatMap((g) => [6, 20].map((n) => `/learn/play?step=${n}&game=${g}`)), '/learn/placement', '/learn/play?review=1&step=20', '/learn/missed'];
     for (const url of list.filter((_, i) => i % job.of === job.part)) {
-      const p = await open(S(job, { path: url, learn: { reached: 10, answers: {}, items: {}, days: [], today: { day: '', answered: 0, right: 0 } }, storage: coursePassed(all.slice(0, 22), weak) }));
+      const p = await open(S(job, { path: url, learn: { reached: 10, answers: {}, items: {}, days: [], today: { day: '', answered: 0, right: 0 } }, storage: { ...coursePassed(all.slice(0, 22), weak), 'sangat-saathi:learn:coach:v1': { v: 1, miss: { 'L:ਕ': { n: 2, last: DAY }, 'L:ਖ': { n: 1, last: DAY }, 'V:kanna': { n: 1, last: DAY } } } } }));
       let slip = 0; const table = ['Start', 'Begin', 'Start the check', 'Start the short check', 'Ready', ...FORWARD.filter((f) => f !== 'Done')];
       const r = await goThrough(p, { max: 160, table, on: (q) => spot(q, notes, url), until: (q) => !!forward(q, ['Play again', 'Start at Level {n}', 'Practise again', 'Go to Level {n}', 'Start Level {n}', 'Open Level {n}']) });
       const here = p.tree().map(textOf).join(' ').slice(0, 160);
@@ -115,8 +115,8 @@ const JOBS = {
     const p0 = await open(S(job, { path: '/harmonium' })); const E = p0.exports; const levels = E.tutorLessons.LEVELS.map((l) => l.id); await p0.close();
     const list = [...levels.map((l) => `/harmonium/tutor-play?level=${l}`), `/harmonium/tutor-play?level=${levels[3]}&practice=1`, ...job.pieces.map((id) => `/harmonium/play?id=${id}`)];
     for (const url of list.filter((_, i) => i % job.of === job.part)) {
-      const p = await open(S(job, { path: url, net: { '/api/harmonium/shabads': SHABADS }, storage: { ...done(E.harmCourse.courseFor(true).map((s) => s.id)), 'sangat-saathi:harmonium:tutor:v1': { v: 1, reached: 15, best: {}, weak: { notes: { 4: { n: 3, at: DAY } } } } } }));
-      const end = ['Play again', 'Play this level again', 'Try again', 'Practise again', 'Next: level {n}, {title}']; const start = forward(p, ['Start', 'Start practice']); if (start) await press(p, start, 4500);
+      const p = await open(S(job, { path: url, net: { '/api/harmonium/shabads': SHABADS }, storage: { ...done(E.harmCourse.courseFor(true).map((s) => s.id)), 'sangat-saathi:harmonium:tutor:v1': { v: 1, reached: 15, best: {}, weak: { v: 1, notes: { 4: 3, 16: 2 }, steps: {} } } } }));
+      const end = ['Play again', 'Play this level again', 'Try again', 'Practise again', 'Next: level {n}, {title}', 'Try level {n}: {title}']; const start = forward(p, ['Start', 'Start practice']); if (start) await press(p, start, 4500);
       let last = 0; const r = await goThrough(p, { hold: 200, max: 500, table: [], on: async (q) => { if (last++ % 40 === 0) await spot(q, notes, url); }, until: (q) => !!forward(q, end) });
       if (!r.ok) notes.add('stuck', url, r.why); else { await spot(p, notes, url); await sizes(p, notes, url + ' result'); }
       notes.page(p, url); notes.lessons.push({ where: url, ok: r.ok, did: r.log.length }); await p.close();
@@ -150,14 +150,14 @@ const routeExists = (p) => { const base = path.join(root, 'routes'); const parts
 
 const some = coursePassed(['intro', 'carriers', 'row-1', 'row-2'], { 'letter:ਕ': { box: 0, due: DAY, seen: 3, right: 1 }, 'letter:ਖ': { box: 0, due: DAY, seen: 2, right: 0 } });
 const FIRST = ['what', 'parts', 'sit', 'pump', 'find-sa', 'octaves', 'sa-re-ga'];
-const missH = { 'sangat-saathi:harmonium:misses:v1': { v: 1, notes: { 4: { n: 3, at: DAY }, 16: { n: 2, at: DAY } } } };
+const missH = { 'sangat-saathi:harmonium:misses:v1': { v: 1, notes: { 4: 3, 16: 2 }, steps: { 'sa-re-ga': 2 } } };
 /** Pages pressed all over. A new page or state of a page: one line here. */
 const toCheck = async (p) => { for (let i = 0; i < 40 && !question(p); i++) { const f = forward(p, ['Start the quick check', 'Quick check', 'Next page', 'Next']); if (!f) return; await press(p, f); } };
 const PAGES = {
   '/learn': { path: '/learn' }, '/learn first open': { path: '/learn', age: null }, '/learn under way': { path: '/learn', storage: some, learn: { reached: 3, placed: 2, mode: 'normal', answers: { 1: [1, 1, 1, 0, 1, 1] }, items: {}, days: [DAY], today: { day: DAY, answered: 6, right: 5 } } },
   '/learn finished': { path: '/learn', learn: { reached: 8, placed: 6, answers: {}, items: {}, days: [], today: { day: '', answered: 0, right: 0 } } },
   '/learn/course': { path: '/learn/course', storage: some }, '/learn/letters': { path: '/learn/letters' }, '/learn/barakhadi': { path: '/learn/barakhadi' }, '/learn/progress': { path: '/learn/progress' }, '/learn/record': { path: '/learn/record' },
-  '/learn/level 1': { path: '/learn/level?n=1' }, '/learn/level 5': { path: '/learn/level?n=5', learn: { reached: 6, answers: {}, items: {}, days: [], today: { day: '', answered: 0, right: 0 } } }, '/learn/placement': { path: '/learn/placement' }, '/learn/missed': { path: '/learn/missed' }, '/learn/play': { path: '/learn/play?game=letter-pop' },
+  '/learn/level 1': { path: '/learn/level?n=1' }, '/learn/level 5': { path: '/learn/level?n=5', learn: { reached: 6, answers: {}, items: {}, days: [], today: { day: '', answered: 0, right: 0 } } }, '/learn/placement': { path: '/learn/placement' }, '/learn/missed': { path: '/learn/missed' }, '/learn/missed some': { path: '/learn/missed', storage: { 'sangat-saathi:learn:coach:v1': { v: 1, miss: { 'L:ਕ': { n: 2, last: DAY }, 'V:kanna': { n: 1, last: DAY } } } } }, '/learn/play': { path: '/learn/play?game=letter-pop' },
   '/learn/step 1': { path: '/learn/step?n=0' }, '/learn/step 2': { path: '/learn/step?n=1' }, '/learn/step 12': { path: '/learn/step?n=11' }, '/learn/step 27': { path: '/learn/step?n=26' }, '/learn/step check': { path: '/learn/step?n=2', then: toCheck },
   '/learn no voice': { path: '/learn/step?n=1', voices: ['en-IN'] },
   '/harmonium': { path: '/harmonium' }, '/harmonium first open': { path: '/harmonium', age: null }, '/harmonium under way': { path: '/harmonium', storage: { ...done(FIRST), ...missH } },
