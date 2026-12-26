@@ -22,7 +22,7 @@ export const READ_AUDIO_TEXT = {
   readsMore: { en: 'A recording can read more than this page. Its name says what it reads.', pa: 'ਰਿਕਾਰਡਿੰਗ ਇਸ ਪੰਨੇ ਤੋਂ ਵੱਧ ਪੜ੍ਹ ਸਕਦੀ ਹੈ। ਉਸ ਦਾ ਨਾਂ ਦੱਸਦਾ ਹੈ ਕਿ ਉਹ ਕੀ ਪੜ੍ਹਦੀ ਹੈ।', hi: 'रिकॉर्डिंग इस पेज से ज़्यादा पढ़ सकती है। उसका नाम बताता है कि वह क्या पढ़ती है।' },
   noName: { en: 'Reciter not named', pa: 'ਪਾਠੀ ਦਾ ਨਾਂ ਨਹੀਂ ਲਿਖਿਆ', hi: 'पाठी का नाम नहीं लिखा' },
   granthsTitle: { en: 'Vaaran and Granths', pa: 'ਵਾਰਾਂ ਅਤੇ ਗ੍ਰੰਥ', hi: 'वारां और ग्रंथ' },
-  otherBanis: { en: 'More banis', pa: 'ਹੋਰ ਬਾਣੀਆਂ', hi: 'और बाणियाँ' },
+  otherBanis: { en: 'More banis', pa: 'ਹੋਰ ਬਾਣੀਆਂ', hi: 'और बाणियां' },
   fromHere: { en: 'Play from this page', pa: 'ਇਸ ਪੰਨੇ ਤੋਂ ਚਲਾਓ', hi: 'इस पेज से चलाएँ' },
   then: { en: 'Next in this gutka: {name}', pa: 'ਇਸ ਗੁਟਕੇ ਵਿੱਚ ਅਗਲੀ: {name}', hi: 'इस गुटके में अगली: {name}' },
 } as const;

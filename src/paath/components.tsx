@@ -64,7 +64,7 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
 }
 
 // The row itself: the name, who reads it and from where, and `notes`, what must be known before it is played (sung, not read).
-export function SourceRow({ item, lang, notes }: { item: Pick<PaathItem, 'title' | 'artist' | 'url' | 'credit'>; lang: Lang; notes?: string }) {
+export function SourceRow({ item, lang, notes }: { item: { title: string; artist: string; url: string; credit: string }; lang: Lang; notes?: string }) {
   const t = useTheme();
   const lines = useLines();
   const here = useRowPlay()?.(item.url, item.title); // feat_inpage_play
