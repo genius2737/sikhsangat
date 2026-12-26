@@ -121,7 +121,6 @@ function TutorList() {
   return (
     <Screen>
       <Stack.Screen options={{ title: ct('Harmonium tutor') }} />
-      <Tx accessibilityRole="header" v="title" size={25 * s} color={t.ink}>{ct('Harmonium tutor')}</Tx>
       <P style={{ fontSize: 16 * s, lineHeight: 24 * s, marginTop: 6 }}>
         {ct('Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet.')}
       </P>

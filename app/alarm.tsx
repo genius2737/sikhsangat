@@ -4,7 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, Card, H, P, Screen, useTheme, type, typo } from '@/ui';
+import { Button, Card, P, Screen, useTheme, type, typo } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
@@ -62,13 +62,12 @@ export default function AlarmScreen() {
     listen.play(item);
   }, [item, on, listen]);
 
-  if (!on('kirtan_alarm')) return <Screen><H>{at('Gurbani alarm')}</H><P muted>{at('This feature is not switched on.')}</P><HomeButton /></Screen>;
-  if (plan?.routine === 'open') return <Screen><H>{at('Gurbani alarm')}</H><P muted>{at('Opening your Amritvela routine…')}</P></Screen>;
+  if (!on('kirtan_alarm')) return <Screen><P muted>{at('This feature is not switched on.')}</P><HomeButton /></Screen>;
+  if (plan?.routine === 'open') return <Screen><P muted>{at('Opening your Amritvela routine…')}</P></Screen>;
   // The alarm was set to open the routine, but the routine is switched off in this app now, and no kirtan was chosen.
   if (plan && !plan.kirtan && plan.routine === 'off') {
     return (
       <Screen>
-        <H>{at('Gurbani alarm')}</H>
         <P muted>{at('The Amritvela routine is not switched on in this app now. Choose a kirtan for the alarm in Settings.')}</P>
         <View style={{ gap: 10, marginTop: 12 }}>
           <Button title={at('Open Settings')} icon="settings-outline" onPress={() => router.replace('/settings?page=reminders')} />
@@ -79,11 +78,10 @@ export default function AlarmScreen() {
   }
   // Not opened by the alarm: say what is set, or that nothing is, with the way to set it (L8). Nothing starts to play.
   const shows = alarmPage(alarm, key);
-  if (shows === 'loading' && !key) return <Screen><H>{at('Gurbani alarm')}</H></Screen>;
+  if (shows === 'loading' && !key) return <Screen>{null}</Screen>;
   if (alarm && (shows === 'none' || shows === 'set')) {
     return (
       <Screen>
-        <H>{at('Gurbani alarm')}</H>
         <Card>
           <Text style={[typo('title', at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')), { color: t.ink }]} accessibilityRole="header">{at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')}</Text>
           <P muted>{shows === 'none' ? at('Choose the time, the days and a kirtan in Settings.') : alarmSummary(alarm, at)}</P>
@@ -104,7 +102,6 @@ export default function AlarmScreen() {
   };
   return (
     <Screen>
-      <H>{at('Gurbani alarm')}</H>
       <Card>
         <Text style={[typo('title', item?.title ?? alarm?.track?.title ?? at('Kirtan')), { color: t.ink }]} accessibilityRole="header">{item?.title ?? alarm?.track?.title ?? at('Kirtan')}</Text>
         {!item ? <P muted>{!online ? at("You are offline, so the kirtan cannot start. Use your phone's own alarm as a back-up.") : waited ? at('This kirtan is no longer in the list. Choose another in Settings.') : at('Looking for your kirtan…')}</P> : null}

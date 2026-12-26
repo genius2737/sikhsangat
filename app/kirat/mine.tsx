@@ -54,7 +54,7 @@ export default function KiratMine() {
     return (
       <Screen>
         {title}
-        <StateNote art={EmptySaved} title={TEXT.mine} body={TEXT.mineEmpty} action={TEXT.post} onAction={() => router.replace('/kirat/post' as never)} />
+        <StateNote art={EmptySaved} body={TEXT.mineEmpty} action={TEXT.post} onAction={() => router.replace('/kirat/post' as never)} />
       </Screen>
     );
   }

@@ -81,7 +81,7 @@ export function EntryRow({ label, onPress, children, mark = 'chevron-forward', e
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded }} aria-expanded={expanded}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 14, paddingHorizontal: 4, borderRadius: radius.chip, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
       <View style={{ flex: 1 }}>{children}</View>
       <Icon name={mark} size={18} color={t.sub} />
     </Pressable>

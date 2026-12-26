@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { GText, H, P, Pill, column, type, typo, useTheme } from '@/ui';
+import { GText, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -40,8 +40,7 @@ export default function Personalities() {
   }, [scopes, three, all, q, kind, kinds]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: ct('Personalities and martyrs') }} />
-      <H>{ct('Sikh personalities and martyrs')}</H>
+      <Stack.Screen options={{ title: ct('Sikh personalities and martyrs') }} />
       <P muted style={{ marginBottom: 12 }}>{ct('Short pages in our own words, with the sources the facts were checked in.')}</P>
       <ReviewGate flag={FLAG.personalities} name={ct('Sikh personalities and martyrs')}>
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search names')} accessibilityLabel={ct('Search personalities and martyrs')} style={{ marginBottom: 12 }} />
