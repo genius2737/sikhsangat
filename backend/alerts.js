@@ -159,10 +159,12 @@ function create({ dataDir, config, send, body, clientIp = () => '', env = proces
     if (!newsOn() || news.paused()) return;
     const queue = S.stories.filter((x) => t - x.at < KEEP_MS);
     if (!queue.length) return;
-    const top = S.n, limit = perDay(), v = view(new Set(queue.map((x) => x.id))), ownHukam = hukamOn(), jobs = [], back = [];
+    const top = S.n, limit = perDay(), ownHukam = hukamOn(), jobs = [], back = [];
+    let v = null; // made only when somebody has something waiting
     for (const row of store.rows()) {
       if (!wantsStories(row) || (row.seen || 0) >= top) continue;
       const waiting = queue.filter((x) => x.n > (row.seen || 0));
+      if (waiting.length) v ||= view(new Set(queue.map((x) => x.id)));
       const mine = waiting.map((x) => v.by.get(x.id)).filter((i) => isNewTo(v, row.news, i) && !(ownHukam && row.hukamnama && i.hukamnama)).sort((a, b) => b.published - a.published);
       if (!mine.length) { row.seen = top; continue; }
       const day = localTime(row.tz, t).day, sent = row.day === day ? row.count || 0 : 0;
