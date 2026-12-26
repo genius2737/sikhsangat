@@ -23,7 +23,7 @@ import { useChrome } from '@/chrome/useChrome';
 
 // `resumeOnly`: the Listen tab shows it only with feat_resume_listening on (Home always had this card). There a press
 // anywhere on it plays: before, the words of a station led to Listen itself, so that press did nothing.
-export default function ContinueListening({ resumeOnly = false }: { resumeOnly?: boolean }) {
+export default function ContinueListening({ resumeOnly = false, except }: { resumeOnly?: boolean; except?: (string | undefined)[] }) {
   const t = useTheme();
   const ct = useChrome();
   const { on } = useContent();
@@ -54,6 +54,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const from = resumeOn ? resumeAt(resume, it.key) : 0;
   const isCurrent = current?.key === it.key;
   const playingNow = isCurrent && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
+  if (except?.includes(it.key)) return null; // `except`: what a card above this one plays already
   if (resumeOnly && isCurrent) return null; // on Listen the player card right above already shows it
   const item = it, title = readableTitle(item.title);
   const start = () => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item));

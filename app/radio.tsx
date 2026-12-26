@@ -159,7 +159,8 @@ export default function Radio() {
     <Screen grid>
       <Stack.Screen options={{ title: ct(TEXT.title) }} />
       {current?.report ? <NowPlaying /> : null}
-      {volumeOn && current?.kind === 'radio' && !embedFor ? (
+      {/* The player card above has its own Volume. */}
+      {volumeOn && current?.kind === 'radio' && !current.report && !embedFor ? (
         <Card tone="navy" style={{ marginBottom: 20 }}>
           <View testID="radio-stream-volume" style={{ gap: 8 }}>
             <Text style={[typo('small', current.title), { color: t.onNavySub }]} numberOfLines={1}>{current.title}</Text>

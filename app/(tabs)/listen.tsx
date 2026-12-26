@@ -212,7 +212,7 @@ function Listen() {
     <Screen grid>
       <NowPlaying ragiPage={{ follow: setPlayerRagi }} />
       {darbar ? <LiveKirtan onPlay={() => openLink(chosenOf(darbar))}>{qualityOf(darbar, chosenOf(darbar), false)}</LiveKirtan> : null}
-      <ContinueListening resumeOnly />
+      <ContinueListening resumeOnly except={darbar && (darbar.qualities ?? [darbar]).map((q) => linkToItem(q)?.key)} />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
       <Tabs items={SEGMENTS.map((sg) => ({ ...sg, label: segmentName[sg.key] ?? sg.label }))} value={tab} onChange={choose} fill style={{ marginBottom: 16 }} />
