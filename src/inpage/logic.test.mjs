@@ -33,6 +33,7 @@ test('the note says honestly what a tap does', () => {
   assert.equal(noPlayerNote('https://sikhlive.com/Kirtan1.html', { platform: 'web' }, 'en'), 'Plays in the app’s player');
   assert.equal(noPlayerNote('https://sikh-history.com/x.html', { platform: 'ios' }, 'en'), 'Opens Sikh History (sikh-history.com) inside the app (no player available)');
   assert.equal(noPlayerNote('https://sikh-history.com/x.html', { platform: 'web' }, 'en'), 'No player available. Sikh History (sikh-history.com)’s page cannot be shown on the website');
+  for (const platform of ['web', 'android']) assert.equal(noPlayerNote('https://gurmatveechar.com/audios/A_%28B%29/001--Paath.mp3', { platform }, 'en'), 'Plays in the app’s player', 'a direct audio address plays, so its row never says there is no player');
   assert.ok(!/linked on the next screen|website is linked/.test(noPlayerNote('https://sikh-history.com/x.html', { platform: 'web' }, 'en')), 'no word of a way out');
 });
 

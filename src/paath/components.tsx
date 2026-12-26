@@ -15,6 +15,7 @@ import { useContent } from '@/content';
 import { useMyNitnem, type FollowAlong } from './hooks';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { playLabel, playsDirect } from '@/inpage/logic';
 import { InPageMark } from '@/inpage/Mark';
 import { ScrollRow } from '@/ScrollRow';
 import { useLibraryBanis, type Load } from '@/library/hooks';
@@ -70,12 +71,15 @@ export function SourceRow({ item, lang, notes }: { item: { title: string; artist
   const lines = useLines();
   const here = useRowPlay()?.(item.url, item.title); // feat_inpage_play
   const inPage = useInPage();
+  // A direct audio address plays in the app's own player on this very press, so it has the Play mark too.
+  const { item: playing } = useListen();
+  const direct = !!here && playsDirect(item.url);
   const about = [creditLine(item), notes].filter(Boolean).join('. ');
   return (
     <Pressable
       onPress={() => open(item)}
-      accessibilityRole={here?.play ? 'button' : 'link'}
-      accessibilityLabel={here ? `${here.name}. ${about}` : `${tr('listen', lang)}: ${item.title}, ${about}. ${tr('opensOfficial', lang)}`}
+      accessibilityRole={here?.play || direct ? 'button' : 'link'}
+      accessibilityLabel={here ? `${direct ? playLabel(item.title, lang) : here.name}. ${about}` : `${tr('listen', lang)}: ${item.title}, ${about}. ${tr('opensOfficial', lang)}`}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
     >
       <View style={{ width: 40, height: 40, borderRadius: radius.round, borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
@@ -87,7 +91,7 @@ export function SourceRow({ item, lang, notes }: { item: { title: string; artist
         {notes ? <Text style={[typo('small', notes), { color: t.sub }]}>{notes}</Text> : null}
         {here && !here.play ? <Text style={[typo('small', here.words), { color: t.sub }]}>{here.words}</Text> : null}
       </View>
-      {here?.play ? <InPageMark current={inPage?.url === item.url} /> : <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>}
+      {here?.play || direct ? <InPageMark current={direct ? playing?.url === item.url : inPage?.url === item.url} /> : <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>}
     </Pressable>
   );
 }

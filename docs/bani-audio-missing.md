@@ -119,6 +119,31 @@ No row was hidden, removed or changed. The replacement pages were opened; the au
 | "Bhai Nirmal Singh Khalsa - GurmatChanan.com" (92508a50599d), file "Baajigar Dank Bajayee" | play.sikhnet.com/track/baajigar-dank-bajayee: Bhai Nirmal Singh, 12:20 | Ready to paste; the starter Kirtan list takes no waiting rows |
 | Parsang Bibi Rajni, Kavishr Jarnail Singh Sabhrawa (b6b6c10023a0; ends at 1,427 of 3,099 s) | The SikhLive page opens and has this one file only. No whole copy of his on an official page. Others tell the same story: Bhai Pinderpal Singh (play.sikhnet.com/album/bibi-rajni, 54:34 and 55:59) and Dhadi Akal Academy (10:07) | Nothing prepared: a different speaker is not a replacement |
 
+## Fourth pass, 27 December 2026: the Vaaran and the Granths
+
+A list of its own, Vaaran and Granth audio (`src/data/seed/granth_audio.json`, docs/PAATH-AUDIO.md): **223 rows, every one pending**. The pages were
+opened or their addresses read on the site's own lists; nothing was downloaded, and **nobody has listened to any of them**.
+
+| Text | Rows | What they cover |
+|---|---|---|
+| Bhai Gurdas Ji's Vaaran | 71 | Vaar 1 to 40, each by two readers: Bhai Bagicha Singh (40) and S. Manjit Singh (31, some with two Vaaran together) |
+| Vaar of Bhai Gurdas Singh Ji | 1 | all 28 pauris |
+| Dasam Bani | 116 | every page, 1 to 1428: Bhai Onkar Singh (93), Bhai Kabaal Singh (21), and two of the Zafarnama |
+| Bhai Nand Lal Ji | 14 | ghazals 1 to 9 and 57, chosen couplets of the Zindagi Nama, one part of the Ganj Nama |
+| Rehatname | 4 | Tankhahnama (2), Khalsa Rehitnama, Bhai Prahilad Singh Ji |
+| Banis | 17 | 8, 12, 13, 32, 36, 79 to 85, 96, 101, 103, 104 (28 stands with its pages of Dasam Bani). They are here because the owner's test keeps some of these names out of Paath audio, or the source is an archive |
+
+**Listen to these first** (marked "not checked"; each row says for what): Vaar 21, 38 and 39 by Bhai Bagicha Singh, the Vaar of Bhai Gurdas Singh Ji,
+the two parts of Nihkalanki Avtar, the Zafarnama in Persian, Chandi Charitar (two short ones), Dukh Bhanjani, Ramkali Ki Vaar, ghazal 57, the
+two sung ghazals, the Ganj Nama, the second Tankhahnama, the Khalsa Rehitnama and the Rehatnama of Bhai Prahilad Singh Ji.
+
+**Still nothing:** Gur Mantar (1); a clear version for the two Bhagauti Astotar (25, 26); ghazals 10 to 56 and 58 to 63; the Rubaiyat; a whole Zindagi
+Nama or Ganj Nama; Jot Bigas in Persian; the Rehatname of Bhai Daya Singh Ji, Bhai Desa Singh, Bhai Chaupa Singh and Bhai Jeevan Singh Ji, Giani Gian
+Singh, and the texts from 43000; the two opening lines before Vaar 1.
+
+**Permission:** Gurmat Veechar (129 rows) says nothing about reuse, so keep its written permission on file. SikhNet pages (5) say all rights reserved. The 89
+YouTube videos play only in YouTube's own player.
+
 ## Found, but blocked by a test the owner set
 
 `backend/baniaudio.test.js` says these exact titles must match **no** bani: "Chandi Di Vaar", "Dukh Bhanjani Sahib",

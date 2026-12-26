@@ -1,5 +1,16 @@
 # Changelog
 
+## Recordings for the Vaaran and the Granths, waiting for approval (27 Dec, `duet/vaar-audio`)
+
+No switch was changed, and nothing new is shown in the app until the owner approves it.
+
+- **New dashboard list, Vaaran and Granth audio:** 223 recordings found for texts that had none: Bhai Gurdas Ji's Vaaran 1 to 40 by two readers, every page of
+  Dasam Bani, Bhai Nand Lal Ji, the Rehatname and some banis. All pending. Play, Preview, Approve, and "Approve these N" for one voice at a time, with Undo.
+- **In the app** an approved one stands above its text and in Paath audio, says when it is sung or not the whole text, and plays inside the app.
+- **Paath audio rows:** the player now names the recording and its reciter; a direct audio address has the Play mark and no longer says there is no player.
+- New starter recordings reach a server that already has data by themselves, always pending. A dashboard list with long filters no longer runs off the page.
+- docs/PAATH-AUDIO.md, docs/bani-audio-missing.md, docs/BANI-RECORDINGS.md; `npm run test:granth-audio`. New Punjabi and Hindi are drafts for a native reader.
+
 ## The list of 25 December finished as far as a computer can (27 Dec, `fix/finish-27dec`)
 
 No switch was turned off. All new Punjabi and Hindi are drafts for a native reader.

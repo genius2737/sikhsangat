@@ -169,7 +169,7 @@ test('wiring: switch on by default (21 Dec 2026), Reader and bani screen use it,
   assert.match(read('../readaudio/Recordings.tsx'), /<ListenRow key=\{x\.id\} item=\{x\} lang=\{lang\} \/>/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('paath_audio'\)/);
   const app = read('./components.tsx') + read('./hooks.ts') + read('../../app/paath/index.tsx');
-  assert.match(read('./components.tsx'), /openLink\(url\)/, 'official pages open in the in-app viewer (request D)');
+  assert.match(read('./components.tsx'), /openLink\(x\.url, \{ title: x\.title, source: creditLine\(x\) \}\)/, 'official pages open in the in-app viewer (request D)');
   assert.doesNotMatch(app, /expo-file-system|downloadAsync|createDownloadResumable|useAudioPlayer|expo-audio/);
   assert.doesNotMatch(read('../../backend/paathaudio.js'), /require\(['"](https?|fs|child_process)['"]\)/);
 });
