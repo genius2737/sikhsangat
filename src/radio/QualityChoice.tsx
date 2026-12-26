@@ -5,7 +5,8 @@ import { Pressable, Text, View } from 'react-native';
 import { MIN_TOUCH, Pill, Row, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useChrome } from '@/chrome/useChrome';
-import { chooseQuality, qualityWords } from './quality';
+import { qualityWords } from './logic';
+import { chooseQuality } from './quality';
 
 export function QualityChoice({ title, ids, value, onPick }: { title: string; ids: string[]; value: string; onPick: (id: string) => void }) {
   const t = useTheme();

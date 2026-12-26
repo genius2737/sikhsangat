@@ -92,7 +92,7 @@ export default function PaathAudio() {
       ))}
       {on('library') && paths ? (
         <View style={{ marginTop: 16 }}>
-          <ListGroup><ListItem icon="library" label={ct(paths.name)} detail={trCount(ct, paths.count, 'track')} onPress={() => router.push({ pathname: '/library/artists', params: { heading: paths.name } })} /></ListGroup>
+          <ListGroup><ListItem icon="library" label={ct(paths.name)} detail={trCount(ct, paths.count, 'recording')} onPress={() => router.push({ pathname: '/library/artists', params: { heading: paths.name } })} /></ListGroup>
         </View>
       ) : null}
       {/* The remaining paath pages from SikhNet Play and SikhLive.com, as official links (feat_sources; src/officiallinks). */}

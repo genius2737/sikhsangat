@@ -141,6 +141,9 @@ export const linkSubtitle = (l: ListenLink, radioOn = false, tr: Tr = sameTr) =>
   return [l.credit || l.detail, where].filter(Boolean).join(' · ');
 };
 
+// A track title as a person reads it: no file extension, underscores as spaces, one space between words. Never changes the data.
+export const readableTitle = (title: string): string => title.replace(/\.(mp3|m4a|wav|ogg|aac)\s*$/i, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+
 // ---------- in-app play of official streams (feat_radio) ----------
 // How a link plays: its official https stream in the app's player bar, else its official embed player (only where the
 // broadcaster allows framing; the dashboard checks that) in a frame, else its own site in the browser. With Radio off

@@ -100,21 +100,22 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const linkRow = (r: LinkRow) => {
     const plays = tapAction(r) === 'play';
     const playing = plays && !!current && current.key === toPlayerItem(r).key;
-    const detail = detailOf({ ...r, group: '', event: eventIn(r.event, ct, chromeLang) }); // the group is already the heading above the row
+    const detail = detailOf({ ...r, group: '', site: reading ? r.site : '', event: eventIn(r.event, ct, chromeLang) }); // the group is the heading above the row, and every site is named at the end of the list
     const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, r.title) : null;
     const words = here ? here.words : ct(buttonText(r, reading));
+    const listens = !reading && !plays && !here?.play && opensAsRecordings(r.url); // opens the recordings of this name
+    const under = [detail, reading || (!plays && !here?.play && !listens) ? words : ''].filter(Boolean).join(' · '); // the mark says the rest
     return (
       <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
         accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', r.title, 16), { color: th.ink }]}>{r.title}</Text>
-          {/* What a tap does, in words, after the details (the same words as the Listen tab and Radio). */}
-          <Text style={[typo('small', words), { color: th.sub }]}>{[detail, words].filter(Boolean).join(' · ')}</Text>
+          {under ? <Text style={[typo('small', under), { color: th.sub }]}>{under}</Text> : null}
         </View>
         {here?.play ? <InPageMark current={inPage?.url === r.url} />
           : plays ? <PlayMark playing={playing} current={playing} />
-          : <Icon name={tapAction(r) === 'embed' || (!reading && opensAsRecordings(r.url)) ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
+          : <Icon name={listens ? 'chevron-forward' : tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
       </Pressable>
     );
   };
@@ -132,7 +133,6 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={ct(TEXT.search)} /></View> : null}
       {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[typo('body', failed), { color: th.ink }]}>{failed}</Text></View> : null}
       {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={ct(TEXT.none)} /> : null}
-      {gatkaEmpty && !q.trim() ? <StateNote body={ct(TEXT.reviewEmpty)} /> : null}
       {groups.map((g, k) => {
         const opened = !!open[g.name];
         const { shown, more } = drawn[k];
@@ -148,6 +148,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         );
       })}
       {recordings.q ? <KathaFound found={recordings} /> : null}
+      {gatkaEmpty && !q.trim() ? <P muted>{ct(TEXT.reviewEmpty)}</P> : null}
       {onPhone ? <P muted>{onPhone}</P> : null}
       <Credit>{trLinks(creditLine(rows), ct)}</Credit>
     </View>

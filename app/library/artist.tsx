@@ -45,14 +45,14 @@ export default function Artist() {
             <Pressable
               onPress={() => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, album: a.name, heading: String(heading) } })}
               accessibilityRole="button"
-              accessibilityLabel={`${albumName(a.name)}, ${trCount(ct, a.count, 'track')}`}
+              accessibilityLabel={`${albumName(a.name)}, ${trCount(ct, a.count, 'recording')}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <Icon name="albums-outline" size={22} color={t.icon} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={2} style={[typo('bodyStrong', albumName(a.name)), { color: t.ink }]}>{albumName(a.name)}</Text>
                 {albumNote(a.name) ? <Text numberOfLines={1} style={[typo('small', albumNote(a.name)), { color: t.sub }]}>{albumNote(a.name)}</Text> : null}
-                <Text style={[typo('small', trCount(ct, a.count, 'track')), { color: t.sub }]}>{trCount(ct, a.count, 'track')}</Text>
+                <Text style={[typo('small', trCount(ct, a.count, 'recording')), { color: t.sub }]}>{trCount(ct, a.count, 'recording')}</Text>
               </View>
               <Icon name="chevron-forward" size={18} color={t.sub} />
             </Pressable>
@@ -66,7 +66,7 @@ export default function Artist() {
             {albums.load === 'ready' ? (
               <>
                 <Text style={[typo('label', ct('Nothing here right now.')), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
-                  {rows.length ? `${trCount(ct, rows.length, 'album')} - ${trCount(ct, total, 'track')}` : ct('Nothing here right now.')}
+                  {rows.length ? `${trCount(ct, rows.length, 'album')} - ${trCount(ct, total, 'recording')}` : ct('Nothing here right now.')}
                 </Text>
                 {scoped.on && rows.length > 1 ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
                 {rows.length > 1 && !scoped.active ? (
@@ -74,13 +74,13 @@ export default function Artist() {
                     <Pressable
                       onPress={openAll}
                       accessibilityRole="button"
-                      accessibilityLabel={`${ct('All tracks by {name}', { name: shownName })}, ${trCount(ct, total, 'track')}`}
+                      accessibilityLabel={`${ct('All recordings by {name}', { name: shownName })}, ${trCount(ct, total, 'recording')}`}
                       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
                     >
                       <Icon name="list" size={22} color={t.icon} />
                       <View style={{ flex: 1 }}>
-                        <Text style={[typo('bodyStrong', ct('All tracks')), { color: t.ink }]}>{ct('All tracks')}</Text>
-                        <Text style={[typo('small', trCount(ct, total, 'track')), { color: t.sub }]}>{trCount(ct, total, 'track')}</Text>
+                        <Text style={[typo('bodyStrong', ct('All recordings')), { color: t.ink }]}>{ct('All recordings')}</Text>
+                        <Text style={[typo('small', trCount(ct, total, 'recording')), { color: t.sub }]}>{trCount(ct, total, 'recording')}</Text>
                       </View>
                       <Icon name="chevron-forward" size={18} color={t.sub} />
                     </Pressable>

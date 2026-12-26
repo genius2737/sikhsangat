@@ -19,7 +19,7 @@ import { Dropdown } from '@/dropdown/Dropdown';
 export default function Artists() {
   const t = useTheme();
   const ct = useChrome();
-  const detailOf = (a: LibraryArtist) => `${trCount(ct, a.count, 'track')}${a.albums > 1 ? ` - ${trCount(ct, a.albums, 'album')}` : ''}`;
+  const detailOf = (a: LibraryArtist) => `${trCount(ct, a.count, 'recording')}${a.albums > 1 ? ` - ${trCount(ct, a.albums, 'album')}` : ''}`;
   const enabled = useLibraryOn();
   const list = useListStyle();
   const { heading = '' } = useLocalSearchParams<{ heading: string }>();

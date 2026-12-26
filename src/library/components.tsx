@@ -135,10 +135,10 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
         <Text style={[typo('small', credit), { color: t.sub }]}>{credit}</Text>
         {track.karaoke ? (
-          <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing karaoke: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
+          <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing along: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
             <Icon name="mic-outline" size={16} color={t.icon} />
-            <Text style={[typo('small', ct('Sing karaoke')), { color: t.ink, textDecorationLine: 'underline' }]}>{ct('Sing karaoke')}</Text>
+            <Text style={[typo('small', ct('Sing along')), { color: t.ink, textDecorationLine: 'underline' }]}>{ct('Sing along')}</Text>
           </Pressable>
         ) : null}
         {(DEBUG && !hideDev) && track.karaoke && on('karaoke_library') ? <Text style={[typo('small', timingLabel(track.karaoke, false)), { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
@@ -194,7 +194,7 @@ export function LoadState({ load, retry, what }: { load: Load; retry: () => void
   const ct = useChrome();
   const thing = ct(what);
   if (load === 'loading') return <StateNote kind="loading" body={ct('Loading {what}…', { what: thing })} />;
-  if (load === 'offline') return <Notice art={EmptyOffline} title={ct('No internet connection')} body={ct('Connect to load {what}. Tracks saved for offline still play from Saved for offline.', { what: thing })} action={ct('Try again')} onAction={retry} />;
+  if (load === 'offline') return <Notice art={EmptyOffline} title={ct('No internet connection')} body={ct('Connect to load {what}. Recordings saved on this phone still play from Saved for offline.', { what: thing })} action={ct('Try again')} onAction={retry} />;
   if (load === 'error') return <Notice art={EmptyOffline} title={ct("Couldn't load {what}", { what: thing })} body={ct("The server didn't answer properly. Try again in a moment.")} action={ct('Try again')} onAction={retry} />;
   return null;
 }

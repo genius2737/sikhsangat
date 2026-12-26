@@ -157,11 +157,11 @@ async function main() {
       await check(`${tag}: a SoundCloud address opens our player with Back, Previous, Play and Next`, async () => {
         await view(GOOD, 'SoundCloud: Amritvela Trust');
         await page.getByTestId('inapp-player').waitFor({ timeout: 10000 });
-        for (const n of ['Back', 'Previous track', 'Play', 'Next track']) assert(await page.getByRole('button', { name: n }).first().isVisible(), `no ${n} button`);
+        for (const n of ['Back', 'Previous recording', 'Play', 'Next recording']) assert(await page.getByRole('button', { name: n }).first().isVisible(), `no ${n} button`);
         const f = page.locator('[data-testid="inapp-player"] iframe').first();
         assert(String(await f.getAttribute('src')).startsWith('https://w.soundcloud.com/player/?url='), 'the frame is not SoundCloud\'s widget');
         assert(!/allow-popups|allow-top-navigation/.test((await f.getAttribute('sandbox')) || ''), 'the frame may open popups');
-        for (const n of ['Previous track', 'Play', 'Next track']) {
+        for (const n of ['Previous recording', 'Play', 'Next recording']) {
           const b = await page.getByRole('button', { name: n }).first().boundingBox();
           assert(b && b.width >= 44 && b.height >= 44, `${n} is smaller than 44 px: ${JSON.stringify(b)}`);
         }
@@ -172,7 +172,7 @@ async function main() {
       await check(`${tag}: Play shows Playing, Next changes the title, nothing leaves`, async () => {
         await page.getByRole('button', { name: 'Play' }).first().click();
         await page.getByText('Playing', { exact: true }).waitFor({ timeout: 8000 });
-        await page.getByRole('button', { name: 'Next track' }).first().click();
+        await page.getByRole('button', { name: 'Next recording' }).first().click();
         await page.getByText('Stand-in track 2').first().waitFor({ timeout: 8000 });
         await page.getByRole('button', { name: 'Pause' }).first().click();
         await page.getByText('Paused', { exact: true }).waitFor({ timeout: 8000 });

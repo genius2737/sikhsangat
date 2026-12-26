@@ -155,11 +155,11 @@ function Listen() {
 
   // The quality that plays: the one playing, else the one chosen before, else the best.
   const chosenOf = (s: ListenLink, playingQ?: string) => s.qualities?.find((q) => q.key === playingQ) ?? s.qualities?.find((q) => q.id === qualities[s.title]) ?? s;
-  const qualityOf = (s: ListenLink, l: ListenLink, playing: boolean) => (s.qualities ? (
+  const qualityOf = (s: ListenLink, l: ListenLink, stationPlaying: boolean) => (s.qualities ? (
     <QualityChoice title={s.title} ids={s.qualities.map((q) => q.id)} value={l.id} onPick={(id) => {
       // Playing now: carry on in the chosen quality straight away.
       const q = s.qualities!.find((x) => x.id === id), next = q ? linkToItem(q) : null;
-      if (playing && next && next.key !== current?.key) play(next);
+      if (stationPlaying && next && next.key !== current?.key) play(next);
     }} />
   ) : null);
   // Live kirtan from Sri Harmandir Sahib: the first card while nothing plays, and then not a row as well.

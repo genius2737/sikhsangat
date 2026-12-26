@@ -102,7 +102,7 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         const row = page.getByRole('button', { name: /Plays in the app’s player$/ });
         await row.first().waitFor();
         assert((await row.count()) <= 50, 'more than 50 rows at once');
-        await page.getByRole('textbox', { name: 'Search tracks or artists' }).fill(first[0]);
+        await page.getByRole('textbox', { name: 'Search recordings or artists' }).fill(first[0]);
         await row.first().waitFor();
         await page.screenshot({ path: join(WEB, `tracks-${label}.png`) });
         await row.first().click();

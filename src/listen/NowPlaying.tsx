@@ -34,7 +34,7 @@ import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, 
 import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
 import { isDeadHere } from '@/links/useWebDead';
-import { DEBUG } from '@/debug';
+import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // The kirtan lines bring the practice tools and the harmonium with them, so on the website they load with the first recording.
 const KirtanLines = lazyPiece(() => sing((m) => m.KirtanLines), true);
@@ -51,6 +51,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const [showSleep, setShowSleep] = React.useState(false);
   const [more, setMore] = React.useState(false);
   const { on: feature } = useContent();
+  const hideDev = useHideDevNotes(); // the raw words of an error are for the people who build the app
   // The narrowest phones, and large app text: five buttons do not fit in one row, so the 10-second pair has its own.
   const lines = useLines(); // at large app text a title is never cut
   const tight = useWindowDimensions().width / useTextScale() < 350;
@@ -106,7 +107,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const ragiCap = ragiWord === ragi.word.one ? ragi.word.cap : ragiWord;
   const ragiNote = (text: string, live = false, top = 6) => <Text accessibilityLiveRegion={live ? 'polite' : undefined} style={[typo('small', text), { color: t.onNavySub, marginTop: top, textAlign: 'center' }]}>{text}</Text>;
   // Shabad for kirtan, track for everything else (the same Next / Previous, named for what it skips).
-  const skip = collection === 'kirtan' || collection === 'karaoke' ? { one: 'Shabad' } : { one: 'track' };
+  const skip = collection === 'kirtan' || collection === 'karaoke' ? { one: 'Shabad' } : { one: 'recording' };
   // Back 10 sec / Forward 10 sec: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone, and the number
   // stays beside its unit.
   const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
@@ -184,7 +185,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
           <View style={{ gap: 6 }}>
             <Text style={[typo('bodyStrong', ct(phaseLabel.error)), { color: t.accent }]}>{ct(phaseLabel.error)}</Text>
             <Text style={[typo('body', ct(PLAY_TEXT.failed)), { color: t.onNavy }]}>{ct(station ? (retrying ? PLAY_TEXT.retrying : PLAY_TEXT.failed) : friendlyError(error, item.kind))}</Text>
-            {DEBUG && error && error !== 'timeout' ? <Text style={[typo('small', ct('Details:')), { color: t.onNavySub }]} numberOfLines={2}>{ct('Details:')} {error}</Text> : null}
+            {!hideDev && error && error !== 'timeout' ? <Text style={[typo('small', ct('Details:')), { color: t.onNavySub }]} numberOfLines={2}>{ct('Details:')} {error}</Text> : null}
           </View>
         ) : (
           <Text style={[typo('label', ct(phaseLabel[phase])), { color: t.onNavySub, textAlign: 'center' }]}>
@@ -223,7 +224,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {showVolume ? <VolumePanel /> : null}
       {showSleep ? sleepPanel : null}
       {phase !== 'error' && stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
-      {phase === 'error' && queued && hasNext ? <Button title={ct('Play next track')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
+      {phase === 'error' && queued && hasNext ? <Button title={ct('Play the next recording')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
       {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
       {station ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
@@ -241,7 +242,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
           {/* The list this one is in: open it to pick another. */}
           {kirtan && queued ? (
             <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 12 }}>
-              {textBtn(showQueue ? ct('Hide the list') : pos >= 0 ? ct('See the list ({pos} of {total})', { pos: pos + 1, total: queue.length }) : ct('See the list ({total})', { total: queue.length }), showQueue ? ct('Hide the list of tracks') : ct('Show the {n} tracks in this list to pick one', { n: queue.length }), () => setShowQueue(!showQueue), false, showQueue)}
+              {textBtn(showQueue ? ct('Hide the list') : pos >= 0 ? ct('See the list ({pos} of {total})', { pos: pos + 1, total: queue.length }) : ct('See the list ({total})', { total: queue.length }), showQueue ? ct('Hide the list of recordings') : ct('Show the {n} recordings in this list to pick one', { n: queue.length }), () => setShowQueue(!showQueue), false, showQueue)}
             </View>
           ) : null}
           {kirtan && queued && showQueue ? <QueueList queue={queue} currentKey={item.key} onPick={playAt} /> : null}
@@ -347,7 +348,7 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
         );
       })}
       {!all && queue.length > rows.length ? (
-        <Pressable onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={ct('Show all {n} tracks', { n: queue.length })}
+        <Pressable onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={ct('Show all {n} recordings', { n: queue.length })}
           style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
           <Text style={[typo('label', ct('Show all {n}', { n: queue.length })), { color: t.accent }]}>{ct('Show all {n}', { n: queue.length })}</Text>
         </Pressable>
