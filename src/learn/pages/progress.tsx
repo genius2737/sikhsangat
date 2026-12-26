@@ -4,6 +4,7 @@ import { router, Stack } from 'expo-router';
 import { Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, radius, Screen, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
+import { ReadMore } from '@/learn/home';
 import { clearRounds, useExperience, useLearn, useLearnData, useLook, useRounds, useToday } from '@/learn/hooks';
 import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/logic';
 import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, START_OPEN, TIERS, TOP } from '@/learn/adapt';
@@ -47,6 +48,7 @@ function Progress() {
 
   // Lines made once, so typo() can give each the face and line height of its script.
   const intro = ct('Every game changes by itself as you play. Do well and it gets harder: quicker bubbles, more to choose from, look-alikes, then no help. Find it hard and it gets easier again. A good round brings one new letter or word in; when the game asks, Yes brings in more.');
+  const short = ct('How far you have come in each game.');
   const noRounds = ct('No finished rounds yet. Finish any round and it is listed here.');
   const kept = ct('These scores are kept on this phone unless you save online.');
   const again = ct("Start the games' scores again from the beginning and clear the finished rounds? Your levels and the course are not changed.");
@@ -55,7 +57,8 @@ function Progress() {
       <Stack.Screen options={{ title: ct('My progress') }} />
       {/* NEEDS REVIEW BY A PUNJABI SPEAKER: the Gurmukhi title below. */}
       <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText>
-      <Text style={[typo('body', intro, 16 * s, 25 * s), { color: t.ink, marginTop: 6, marginBottom: 12 }]}>{intro}</Text>
+      <Text style={[typo('body', short, 16 * s, 25 * s), { color: t.ink, marginTop: 6 }]}>{short}</Text>
+      <ReadMore x={x} words={{ more: ct('Read more'), less: ct('Show less') }}><Text style={[typo('body', intro, 16 * s, 25 * s), { color: t.ink }]}>{intro}</Text></ReadMore>
 
       <LHeading x={x}>{ct('Finished rounds')}</LHeading>
       {rounds?.length === 0 ? <P muted style={{ ...typo('body', noRounds, 14 * s, 20 * s), marginBottom: 12 }}>{noRounds}</P> : null}

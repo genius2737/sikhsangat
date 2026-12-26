@@ -52,7 +52,7 @@ function LevelPage() {
           <View style={{ marginTop: 14 }}>
             <ProgressBar value={m} />
             <Text style={[typo('small', answersLine, 14 * s, 20 * s), { color: look.sub, marginTop: 6 }]}>{answersLine}</Text>
-            <View style={{ marginTop: 14 }}><Button title={n === 7 ? ct('Read and answer') : ct('Practise this level')} icon="play" onPress={() => router.push(`/learn/play?level=${n}`)} /></View>
+            <View style={{ marginTop: 14 }}><Button title={n === 7 ? ct('Read and answer') : ct('Practise this level')} icon="play" tone="accent" onPress={() => router.push(`/learn/play?level=${n}`)} /></View>
             {n === TRACING_LEVEL && state.reached === TRACING_LEVEL ? <View style={{ marginTop: 10 }}><Button title={ct('Skip tracing and open Level {n}', { n: n + 1 })} icon="arrow-forward" tone="ghost" onPress={() => { skipTrace(); router.replace(`/learn/level?n=${n + 1}`); }} /></View> : null}
           </View>
         ) : (
@@ -97,8 +97,9 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
         <LHeading x={x}>{ct('The 35 letters')}</LHeading>
         <P muted style={{ ...typo('body', tapLine, 14 * s), marginBottom: 8 }}>{tapLine}</P>
         {n === 1 && tutor ? <Button title={ct('Pronunciation tutor')} icon="volume-high" tone="ghost" onPress={() => router.push('/learn/letters')} style={{ marginBottom: 10 }} /> : null}
-        <LetterGrid letters={d.letters} selected={pick} scale={Math.min(s, 1.3)} labelOf={(le) => ct('{name}, says {sound}', { name: say(le.name), sound: d.base[le.glyph] })} onOpen={(i) => { setPick(i); speech.speak(d.letters[i].glyph); }} />
+        {/* Above the grid, so the letter just tapped is in view whichever row it stands in. */}
         {l ? row(l.glyph, l.glyph, [`${say(l.name)} (${l.roman})`, ct('Sound: {base}. {sound}', { base: d.base[l.glyph], sound: say(l.sound) }), l.examples.length ? ct('As in {examples}', { examples: l.examples.map((e) => `${e.word} ${e.roman} (${meaning(e.meaning)})`).join(', ') }) : say(l.note ?? '')], l.glyph) : null}
+        <LetterGrid letters={d.letters} selected={pick} scale={Math.min(s, 1.3)} labelOf={(le) => ct('{name}, says {sound}', { name: say(le.name), sound: d.base[le.glyph] })} onOpen={(i) => { setPick(i); speech.speak(d.letters[i].glyph); }} />
       </>
     );
   }

@@ -1197,13 +1197,13 @@ export function stepPages(d: CourseData, index: number): Page[] {
   const step = d.steps[index];
   if (!step) return [];
   const pages = [...step.pages];
-  const list = (title: string, ws: Word[], first: string): Page => ({ title, big: ws.map((w) => w.gurmukhi).join('   '), say: ws.map((w) => w.gurmukhi).join(' '), body: [first, ...ws.map((w) => `${w.gurmukhi}  ${w.roman}: ${w.english}`)] });
+  const list = (title: string, ws: Word[], first: string): Page => ({ title, big: ws.map((w) => w.gurmukhi).join('   '), say: ws.map((w) => w.gurmukhi).join(' '), body: [first, ...ws.map((w) => `${w.gurmukhi}  ${w.roman}: ${w.english}`)], about: ws.map((w) => 'word:' + w.id) });
   if (step.kind === 'letters') {
     for (const l of d.letters.filter((y) => step.letters?.includes(y.glyph))) {
       const ex = l.examples[0];
       pages.push({
         title: cap(l.name), big: l.glyph, roman: `${l.name}: says "${d.base[l.glyph] ?? l.roman}"`, say: l.glyph,
-        body: [`Sound: ${l.sound}.`, ...(ex ? [`Everyday word: ${ex.word} (${ex.roman}), ${ex.meaning}. You will be able to read words like this after the vowel signs.`] : []), ...(l.note ? [l.note] : []), d.writingTip],
+        body: [`Sound: ${l.sound}.`, ...(ex ? [`Everyday word: ${ex.word} (${ex.roman}), ${ex.meaning}. You will be able to read words like this after the vowel signs.`] : []), ...(l.note ? [l.note] : []), d.writingTip], about: ['letter:' + l.glyph],
       });
     }
   }
@@ -1211,7 +1211,7 @@ export function stepPages(d: CourseData, index: number): Page[] {
     const v = [MUKTA, ...d.vowels].find((y) => y.name === step.vowel);
     if (v) {
       const bases = syllableBases(d, index).slice(0, 5);
-      pages.push({ title: `${cap(v.name)} on letters you know`, big: bases.map((b) => b.glyph + v.sign).join('  '), roman: bases.map((b) => sayOf(d, b.glyph, v)).join('   '), say: bases.map((b) => b.glyph + v.sign).join(' '), body: ['Read each one: the letter\'s sound, then the vowel.'] });
+      pages.push({ title: `${cap(v.name)} on letters you know`, big: bases.map((b) => b.glyph + v.sign).join('  '), roman: bases.map((b) => sayOf(d, b.glyph, v)).join('   '), say: bases.map((b) => b.glyph + v.sign).join(' '), body: ['Read each one: the letter\'s sound, then the vowel.'], about: ['vowel:' + v.name] });
     }
   }
   if (step.kind === 'vowel' || step.kind === 'sign') {
@@ -1230,6 +1230,55 @@ export function stepPages(d: CourseData, index: number): Page[] {
     pages.push({ title: 'All together', big: d.mool.map((m) => m.gurmukhi).join(' ') + ' ॥', roman: d.mool.map((m) => m.roman).join(' '), recording: d.mool.map((m) => m.gurmukhi).join(' ') + ' ॥', body: ['Read it slowly, one word at a time. The steps before this teach every letter and sign in it.'] });
   }
   return pages;
+}
+
+// ---------- Try it: one small question on the page itself ----------
+// Hear, see, then do at once: under each letter, vowel sign, sign and word page stands one question about what that page
+// has just shown, made by the same builders as the quick check. It is never marked or saved, and Next never waits for it.
+// Never on the Gurbani steps, and orNull() drops anything that holds Gurbani, as everywhere (src/learn/sacred.ts).
+export type PickQuestion = Extract<Question, { kind: 'pick' }>;
+export const TRY_OPTIONS = 3; // at most, so the bubbles stay large and in one row
+// What a page is about: the pages built from the data say it themselves; the written first page of a vowel or sign step is
+// about that sign. The other pages (Welcome, a row of letters, how to read in pieces) only tell something.
+export function pageAbout(step: StepSpec, pages: Page[], page: number): string[] {
+  if (!step || isReadAlong(step) || !pages[page]) return [];
+  if (pages[page].about) return pages[page].about!;
+  if (page > 0) return [];
+  return step.kind === 'vowel' && step.vowel ? ['vowel:' + step.vowel] : step.kind === 'sign' && step.sign ? ['sign:' + step.sign] : [];
+}
+export function tryQuestion(d: CourseData, index: number, page: number, x: Experience, rand: Rand = Math.random): PickQuestion | null {
+  const step = d.steps[index];
+  const about = pageAbout(step, stepPages(d, index), page);
+  if (!about.length) return null;
+  const q = orNull(buildTry(playable(d), index, about, { ...x, bubbles: Math.min(TRY_OPTIONS, Math.max(2, x.bubbles)) }, rand));
+  return q?.kind === 'pick' ? q : null;
+}
+function buildTry(d: CourseData, index: number, about: string[], x: Experience, rand: Rand): Question | null {
+  const step = d.steps[index], key = about[Math.floor(rand() * about.length)];
+  const kind = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1);
+  if (kind === 'letter') {
+    const l = d.letters.find((y) => y.glyph === id);
+    if (!l) return null;
+    // Next to letters already met: those of the steps before and the pages before. The very first letters stand next to their row.
+    const upTo = (step.letters ?? []).slice(0, (step.letters ?? []).indexOf(id) + 1);
+    const met = d.letters.filter((y) => upTo.includes(y.glyph) || knownLetters(d, index - 1).includes(y));
+    const q = cLetter(d, l, met, x, rand, false, 0) ?? cLetter(d, l, knownLetters(d, index), x, rand, false, 0);
+    return q && { ...q, prompt: { ...q.prompt, english: undefined } }; // the page above has just told the sound
+  }
+  if (kind === 'vowel') { const v = [MUKTA, ...d.vowels].find((y) => y.name === id); return v ? cSyllable(d, index, v, x, rand, 0) : null; }
+  if (kind === 'sign') return cSignWord(id, readableWords(d, index).slice(0, 120), x, rand, 0, glyphs(d));
+  const w = courseWords(d).find((y) => y.id === id);
+  return w ? cWord(w, readableWords(d, index), x, rand, 0, rand() < 0.5) : null;
+}
+
+// The lines of a page that stand open, and those that wait behind Read more. A list of words, a page that only tells
+// something short, and the two Gurbani steps are always shown whole.
+export const OPEN_LINES = 2;
+export function splitBody(step: StepSpec, page: Page): { open: number; more: boolean } {
+  const list = !!page.about?.some((k) => k.startsWith('word:'));
+  if (list || isReadAlong(step)) return { open: page.body.length, more: false };
+  const open = Math.min(OPEN_LINES, page.body.length);
+  return { open, more: page.body.length > open || !!page.terms?.length };
 }
 
 // ---------- course progress, saved on the phone ----------

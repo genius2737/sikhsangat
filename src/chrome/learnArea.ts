@@ -10,25 +10,21 @@ type Words = Record<string, { pa: string; hi: string }>;
 export const LEARN_AREA: Record<string, Words> = {
   // Learn Gurmukhi / Punjabi home (app/learn/index.tsx) and its shared pieces (src/learn/screens.tsx, components.tsx)
   'app/learn/index.tsx': {
+    'Tap one to begin. It sets the size of the letters and the pace.': { pa: 'ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਇੱਕ ਨੂੰ ਦਬਾਓ। ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਰਫ਼ਤਾਰ ਤੈਅ ਹੁੰਦੀ ਹੈ।', hi: 'शुरू करने के लिए एक को दबाएँ। इससे अक्षरों का आकार और गति तय होती है।' },
+    'You can change this any time. It is kept on this phone unless you save online, and needs no account.': { pa: 'ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ। ਜਦ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਕੋਈ ਖਾਤਾ ਨਹੀਂ ਚਾਹੀਦਾ।', hi: 'आप इसे कभी भी बदल सकते हैं। जब तक आप ऑनलाइन नहीं सहेजते, यह इसी फ़ोन में रहता है, और किसी खाते की ज़रूरत नहीं।' },
+    'You are on page {n} of {total}.': { pa: 'ਤੁਸੀਂ {total} ਵਿੱਚੋਂ ਪੰਨੇ {n} ਤੇ ਹੋ।', hi: 'आप {total} में से पन्ने {n} पर हैं।' },
+    'Take a short check of about 12 questions.': { pa: 'ਲਗਭਗ 12 ਸਵਾਲਾਂ ਦੀ ਇੱਕ ਛੋਟੀ ਜਾਂਚ ਕਰੋ।', hi: 'लगभग 12 सवालों की एक छोटी जाँच करें।' },
+    'Your path': { pa: 'ਤੁਹਾਡਾ ਰਾਹ', hi: 'आपकी राह' },
+    '{done} of {total} done': { pa: '{total} ਵਿੱਚੋਂ {done} ਪੂਰੇ', hi: '{total} में से {done} पूरे' },
+    'More practice and settings': { pa: 'ਹੋਰ ਅਭਿਆਸ ਅਤੇ ਸੈਟਿੰਗਾਂ', hi: 'और अभ्यास और सेटिंग' },
+    'Levels, games, your scores, search and who is learning': { pa: 'ਪੱਧਰ, ਖੇਡਾਂ, ਤੁਹਾਡੇ ਅੰਕ, ਖੋਜ ਅਤੇ ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ', hi: 'स्तर, खेल, आपके अंक, खोज और कौन सीख रहा है' },
+    'The letters and signs that were hard': { pa: 'ਉਹ ਅੱਖਰ ਅਤੇ ਲਗਾਂ ਜੋ ਔਖੇ ਲੱਗੇ', hi: 'वे अक्षर और मात्राएँ जो कठिन लगे' },
     'Who is learning?': { pa: 'ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ?', hi: 'कौन सीख रहा है?' },
-    'The levels are the same for everyone; this changes text size, pace and hints. It is kept on this phone unless you save online, needs no account, and you can change it any time.': {
-      pa: 'ਪੱਧਰ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦੇ ਹਨ। ਇਹ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ, ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
-      hi: 'स्तर सबके लिए एक जैसे हैं; इससे अक्षरों का आकार, गति और संकेत बदलते हैं। यह इसी फ़ोन में रहता है, जब तक आप ऑनलाइन न सहेजें, खाते की ज़रूरत नहीं, और आप इसे कभी भी बदल सकते हैं।',
-    },
     'Or start with the letters': { pa: 'ਜਾਂ ਅੱਖਰਾਂ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'या अक्षरों से शुरू करें' },
     'Step {n} of {total}: {title}': { pa: '{total} ਵਿੱਚੋਂ ਕਦਮ {n}: {title}', hi: '{total} में से कदम {n}: {title}' },
-    'Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part.': {
-      pa: 'ਪਹਿਲੇ ਅੱਖਰ ਤੋਂ ਮੂਲ ਮੰਤਰ ਤੱਕ, ਇੱਕ-ਇੱਕ ਛੋਟਾ ਕਦਮ ਕਰਕੇ ਗੁਰਮੁਖੀ ਪੜ੍ਹਨੀ ਸਿੱਖੋ। ਹੇਠਾਂ ਅਭਿਆਸ ਦੇ ਪੱਧਰ ਹਰ ਹਿੱਸਾ ਪਾਸ ਕਰਨ ਨਾਲ ਖੁੱਲ੍ਹਦੇ ਜਾਂਦੇ ਹਨ।',
-      hi: 'पहले अक्षर से मूल मंत्र तक, एक-एक छोटा कदम करके गुरमुखी पढ़ना सीखें। नीचे अभ्यास के स्तर हर हिस्सा पास करने पर खुलते जाते हैं।',
-    },
-    '{passed} of {total} steps passed · {due} letters and words due for review': {
-      pa: '{total} ਵਿੱਚੋਂ {passed} ਕਦਮ ਪਾਸ · {due} ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ ਦੁਹਰਾਉਣ ਲਈ',
-      hi: '{total} में से {passed} कदम पास · {due} अक्षर और शब्द दोहराने के लिए',
-    },
     'Continue: step {n}': { pa: 'ਜਾਰੀ ਰੱਖੋ: ਕਦਮ {n}', hi: 'जारी रखें: कदम {n}' },
     'Start step 1': { pa: 'ਕਦਮ 1 ਸ਼ੁਰੂ ਕਰੋ', hi: 'कदम 1 शुरू करें' },
     'See all the steps': { pa: 'ਸਾਰੇ ਕਦਮ ਵੇਖੋ', hi: 'सारे कदम देखें' },
-    'Practise: Level {n}, {title}': { pa: 'ਅਭਿਆਸ: ਪੱਧਰ {n}, {title}', hi: 'अभ्यास: स्तर {n}, {title}' },
     'Level {n}: {title}': { pa: 'ਪੱਧਰ {n}: {title}', hi: 'स्तर {n}: {title}' },
     'Whenever you are ready, a short round is waiting.': { pa: 'ਜਦੋਂ ਵੀ ਤੁਸੀਂ ਤਿਆਰ ਹੋਵੋ, ਇੱਕ ਛੋਟਾ ਗੇੜ ਉਡੀਕ ਰਿਹਾ ਹੈ।', hi: 'जब भी आप तैयार हों, एक छोटा दौर इंतज़ार कर रहा है।' },
     'Ready to play?': { pa: 'ਖੇਡਣ ਲਈ ਤਿਆਰ ਹੋ?', hi: 'खेलने के लिए तैयार हो?' },
@@ -42,16 +38,6 @@ export const LEARN_AREA: Record<string, Words> = {
     '. One missed day was forgiven. Two in a row end the streak.': { pa: '। ਇੱਕ ਖੁੰਝਿਆ ਦਿਨ ਮਾਫ਼ ਕੀਤਾ ਗਿਆ। ਲਗਾਤਾਰ ਦੋ ਦਿਨ ਖੁੰਝਣ ਨਾਲ ਲੜੀ ਟੁੱਟ ਜਾਂਦੀ ਹੈ।', hi: '। एक छूटा दिन माफ़ किया गया। लगातार दो दिन छूटने पर सिलसिला टूट जाता है।' },
     'Continue: Level {n}': { pa: 'ਜਾਰੀ ਰੱਖੋ: ਪੱਧਰ {n}', hi: 'जारी रखें: स्तर {n}' },
     'Already read some Gurmukhi?': { pa: 'ਕੀ ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਕੁਝ ਗੁਰਮੁਖੀ ਪੜ੍ਹ ਲੈਂਦੇ ਹੋ?', hi: 'क्या आप पहले से कुछ गुरमुखी पढ़ लेते हैं?' },
-    'A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are.': {
-      pa: 'ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਉਹ ਅਭਿਆਸ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ ਜਿਨ੍ਹਾਂ ਲਈ ਤੁਸੀਂ ਤਿਆਰ ਹੋ। ਉੱਪਰਲੇ ਕਦਮ ਫਿਰ ਵੀ ਉੱਥੋਂ ਹੀ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ।',
-      hi: 'एक छोटी जाँच (लगभग 12 सवाल) वे अभ्यास स्तर खोलती है जिनके लिए आप तैयार हैं। ऊपर के कदम फिर भी वहीं से शुरू होते हैं जहाँ आप हैं।',
-    },
-    'Take the short check': { pa: 'ਛੋਟੀ ਜਾਂਚ ਕਰੋ', hi: 'छोटी जाँच करें' },
-    'New here?': { pa: 'ਇੱਥੇ ਨਵੇਂ ਹੋ?', hi: 'यहाँ नए हैं?' },
-    'Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open.': {
-      pa: 'ਆਪਣਾ ਪੱਧਰ ਲੱਭਣ ਲਈ ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਕਰੋ, ਜਾਂ ਸਿੱਧਾ ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਪਹਿਲੇ ਪੱਧਰ ਹਮੇਸ਼ਾ ਖੁੱਲ੍ਹੇ ਰਹਿੰਦੇ ਹਨ।',
-      hi: 'अपना स्तर जानने के लिए एक छोटी जाँच (लगभग 12 सवाल) करें, या सीधे स्तर 1 से शुरू करें। पहले के स्तर हमेशा खुले रहते हैं।',
-    },
     'Start at Level 1': { pa: 'ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'स्तर 1 से शुरू करें' },
     'Practice levels': { pa: 'ਅਭਿਆਸ ਦੇ ਪੱਧਰ', hi: 'अभ्यास के स्तर' },
     'Your levels': { pa: 'ਤੁਹਾਡੇ ਪੱਧਰ', hi: 'आपके स्तर' },
@@ -162,6 +148,9 @@ export const LEARN_AREA: Record<string, Words> = {
   // example words come from src/data/gurmukhi.ts and are not changed; the letters' names, what the words mean and the
   // mouth-position hints of sound.ts are in src/learn/lessonText.ts.
   'app/learn/letters.tsx': {
+    'Tap a letter to hear it and see it large.': { pa: 'ਅੱਖਰ ਨੂੰ ਦਬਾਓ, ਸੁਣੋ ਅਤੇ ਵੱਡਾ ਵੇਖੋ।', hi: 'अक्षर को दबाएँ, सुनें और बड़ा देखें।' },
+    'Your practice': { pa: 'ਤੁਹਾਡਾ ਅਭਿਆਸ', hi: 'आपका अभ्यास' },
+    'Listen, say it, then compare': { pa: 'ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਮਿਲਾ ਕੇ ਵੇਖੋ', hi: 'सुनें, बोलें, फिर मिलाकर देखें' },
     '{n} of {total} learned': { pa: '{total} ਵਿੱਚੋਂ {n} ਸਿੱਖੇ', hi: '{total} में से {n} सीखे' },
     'Best practice score: {best} / {total}': { pa: 'ਅਭਿਆਸ ਦਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ: {best} / {total}', hi: 'अभ्यास का सबसे अच्छा स्कोर: {best} / {total}' },
     'No practice rounds yet.': { pa: 'ਅਜੇ ਕੋਈ ਅਭਿਆਸ ਗੇੜ ਨਹੀਂ।', hi: 'अभी कोई अभ्यास दौर नहीं।' },
@@ -277,6 +266,7 @@ export const LEARN_AREA: Record<string, Words> = {
   // Step by step (app/learn/course.tsx) and the coach's cards (src/learn/CoachCard.tsx). A step's title and summary, and the
   // coach's tips, are lesson text: src/chrome/pageStrings.ts and src/learn/lessonText.ts.
   'app/learn/course.tsx': {
+    'How far you have come in each game.': { pa: 'ਹਰ ਖੇਡ ਵਿੱਚ ਤੁਸੀਂ ਕਿੱਥੇ ਤੱਕ ਪਹੁੰਚੇ ਹੋ।', hi: 'हर खेल में आप कहाँ तक पहुँचे हैं।' },
     'You have finished every step': { pa: 'ਤੁਸੀਂ ਹਰ ਕਦਮ ਪੂਰਾ ਕਰ ਲਿਆ ਹੈ', hi: 'आपने हर कदम पूरा कर लिया है' },
     'You can read the Mool Mantar. Go back to any step to read it again, or play the games.': {
       pa: 'ਤੁਸੀਂ ਮੂਲ ਮੰਤਰ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। ਇਸ ਨੂੰ ਫਿਰ ਪੜ੍ਹਨ ਲਈ ਕਿਸੇ ਵੀ ਕਦਮ ਤੇ ਵਾਪਸ ਜਾਓ, ਜਾਂ ਖੇਡਾਂ ਖੇਡੋ।',
@@ -335,6 +325,7 @@ export const LEARN_AREA: Record<string, Words> = {
   },
   // Find your level (app/learn/placement.tsx). The screen name was drafted first in src/chrome/headerTitles.ts, same words.
   'app/learn/placement.tsx': {
+    'Too hard now: show me where to start': { pa: 'ਹੁਣ ਔਖਾ ਹੈ: ਦੱਸੋ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਕਰਾਂ', hi: 'अब कठिन है: बताइए कहाँ से शुरू करूँ' },
     'Find your level': { pa: 'ਆਪਣਾ ਪੱਧਰ ਲੱਭੋ', hi: 'अपना स्तर जानें' },
     'A short check': { pa: 'ਇੱਕ ਛੋਟੀ ਜਾਂਚ', hi: 'एक छोटी जाँच' },
     'About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open.': {
@@ -374,6 +365,10 @@ export const LEARN_AREA: Record<string, Words> = {
   },
   // Barakhadi (app/learn/barakhadi.tsx). A letter's name, a vowel sign's name and the roman sound are data and are not changed.
   'app/learn/barakhadi.tsx': {
+    'Pick a letter, then tap a box to hear it with that vowel sign.': { pa: 'ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਖ਼ਾਨਾ ਦਬਾ ਕੇ ਉਸ ਨੂੰ ਉਸ ਲਗ ਨਾਲ ਸੁਣੋ।', hi: 'एक अक्षर चुनें, फिर खाना दबाकर उसे उस मात्रा के साथ सुनें।' },
+    'Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet.': { pa: 'ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਖ਼ਾਨਾ ਦਬਾ ਕੇ ਉਸ ਨੂੰ ਵੱਡਾ ਵੇਖੋ, ਨਾਲ ਉਸ ਦੀ ਧੁਨੀ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ। ਇਨ੍ਹਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਹੈ।', hi: 'एक अक्षर चुनें, फिर खाना दबाकर उसे बड़ा देखें, साथ में उसकी ध्वनि अंग्रेज़ी अक्षरों में। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है।' },
+    'The whole chart': { pa: 'ਪੂਰਾ ਚਾਰਟ', hi: 'पूरा चार्ट' },
+    'Every letter with every vowel sign.': { pa: 'ਹਰ ਅੱਖਰ, ਹਰ ਲਗ ਨਾਲ।', hi: 'हर अक्षर, हर मात्रा के साथ।' },
     'Barakhadi': { pa: 'ਬਾਰਾਖੜੀ', hi: 'बारहखड़ी' },
     'The Barakhadi chart is not switched on yet.': { pa: 'ਬਾਰਾਖੜੀ ਦਾ ਚਾਰਟ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'बारहखड़ी का चार्ट अभी चालू नहीं है।' },
     'Loading your progress…': { pa: 'ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…', hi: 'आपकी प्रगति लोड हो रही है…' },
@@ -386,14 +381,6 @@ export const LEARN_AREA: Record<string, Words> = {
     'Question {n} of {total}. How does this sound?': { pa: '{total} ਵਿੱਚੋਂ ਸਵਾਲ {n}। ਇਹ ਕਿਵੇਂ ਬੋਲਿਆ ਜਾਂਦਾ ਹੈ?', hi: '{total} में से सवाल {n}। यह कैसे बोला जाता है?' },
     'Syllable {text}': { pa: 'ਅੱਖਰ-ਧੁਨੀ {text}', hi: 'अक्षर-ध्वनि {text}' },
     'Stop and go back': { pa: 'ਰੁਕੋ ਅਤੇ ਵਾਪਸ ਜਾਓ', hi: 'रुकें और वापस जाएँ' },
-    '{section}: each letter with every vowel sign. Tap a sound to see it large and hear it, or practise one row.': {
-      pa: '{section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਅਤੇ ਸੁਣਨ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ।',
-      hi: '{section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने और सुनने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें।',
-    },
-    '{section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.': {
-      pa: '{section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ। ਇਹਨਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ।',
-      hi: '{section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है, इसलिए ये अंग्रेज़ी अक्षरों में दिखाई गई हैं।',
-    },
     'no sign': { pa: 'ਕੋਈ ਲਗ ਨਹੀਂ', hi: 'कोई मात्रा नहीं' },
     '{n} of {total} mastered': { pa: '{total} ਵਿੱਚੋਂ {n} ਪੱਕੇ', hi: '{total} में से {n} पक्के' },
   },
@@ -484,12 +471,18 @@ export const LEARN_AREA: Record<string, Words> = {
   },
   // One step of the course (app/learn/step.tsx). A page's own title, big letters, lines and new words are lesson content and are not changed.
   'app/learn/step.tsx': {
+    'Try it (not marked)': { pa: 'ਅਜ਼ਮਾਓ (ਇਸ ਦੇ ਕੋਈ ਅੰਕ ਨਹੀਂ)', hi: 'आज़माएँ (इसके कोई अंक नहीं)' },
+    'Read more': { pa: 'ਹੋਰ ਪੜ੍ਹੋ', hi: 'और पढ़ें' },
+    'Show less': { pa: 'ਘੱਟ ਵਿਖਾਓ', hi: 'कम दिखाएँ' },
+    'You stopped here last time.': { pa: 'ਪਿਛਲੀ ਵਾਰ ਤੁਸੀਂ ਇੱਥੇ ਰੁਕੇ ਸੀ।', hi: 'पिछली बार आप यहाँ रुके थे।' },
+    'Start from the first page': { pa: 'ਪਹਿਲੇ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'पहले पन्ने से शुरू करें' },
+    'I know this already: take the quick check': { pa: 'ਮੈਨੂੰ ਇਹ ਆਉਂਦਾ ਹੈ: ਛੋਟੀ ਜਾਂਚ ਕਰੋ', hi: 'मुझे यह आता है: छोटी जाँच करें' },
+    'Well done. Step {n} is finished.': { pa: 'ਸ਼ਾਬਾਸ਼। ਕਦਮ {n} ਪੂਰਾ ਹੋਇਆ।', hi: 'शाबाश। कदम {n} पूरा हुआ।' },
+    'Nearly there. There is no hurry and no limit.': { pa: 'ਲਗਭਗ ਪਹੁੰਚ ਗਏ। ਨਾ ਕੋਈ ਕਾਹਲੀ ਹੈ ਅਤੇ ਨਾ ਕੋਈ ਹੱਦ।', hi: 'लगभग पहुँच गए। न कोई जल्दी है और न कोई सीमा।' },
     'Step {n}: {title}': { pa: 'ਕਦਮ {n}: {title}', hi: 'कदम {n}: {title}' },
     'Games start after the first letters, in the next step.': { pa: 'ਖੇਡਾਂ ਪਹਿਲੇ ਅੱਖਰਾਂ ਤੋਂ ਬਾਅਦ, ਅਗਲੇ ਕਦਮ ਵਿੱਚ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ।', hi: 'खेल पहले अक्षरों के बाद, अगले कदम में शुरू होते हैं।' },
     'Quick check': { pa: 'ਛੋਟੀ ਜਾਂਚ', hi: 'छोटी जाँच' },
     'Well done. You have finished the course.': { pa: 'ਸ਼ਾਬਾਸ਼। ਤੁਸੀਂ ਕੋਰਸ ਪੂਰਾ ਕਰ ਲਿਆ ਹੈ।', hi: 'शाबाश। आपने कोर्स पूरा कर लिया है।' },
-    'Step {n} passed. Next is step {next}.': { pa: 'ਕਦਮ {n} ਪਾਸ। ਅਗਲਾ ਕਦਮ {next} ਹੈ।', hi: 'कदम {n} पास। अगला कदम {next} है।' },
-    'Not yet. Read the step again, then try the check once more. There is no limit.': { pa: 'ਅਜੇ ਨਹੀਂ। ਕਦਮ ਨੂੰ ਫਿਰ ਪੜ੍ਹੋ, ਫਿਰ ਜਾਂਚ ਇੱਕ ਵਾਰ ਹੋਰ ਕਰੋ। ਕੋਈ ਹੱਦ ਨਹੀਂ ਹੈ।', hi: 'अभी नहीं। कदम को फिर पढ़ें, फिर जाँच एक बार और करें। कोई सीमा नहीं है।' },
     'To pass, get {need} of {total} right at the first try.': { pa: 'ਪਾਸ ਹੋਣ ਲਈ, ਪਹਿਲੀ ਕੋਸ਼ਿਸ਼ ਵਿੱਚ {total} ਵਿੱਚੋਂ {need} ਸਹੀ ਕਰੋ।', hi: 'पास होने के लिए, पहली कोशिश में {total} में से {need} सही करें।' },
     'Play a game': { pa: 'ਇੱਕ ਖੇਡ ਖੇਡੋ', hi: 'एक खेल खेलें' },
     'Next: step {n}': { pa: 'ਅਗਲਾ: ਕਦਮ {n}', hi: 'अगला: कदम {n}' },
@@ -502,8 +495,6 @@ export const LEARN_AREA: Record<string, Words> = {
     'Page {n} of {total}': { pa: '{total} ਵਿੱਚੋਂ ਪੰਨਾ {n}', hi: '{total} में से पृष्ठ {n}' },
     'Step {n} quick check': { pa: 'ਕਦਮ {n} ਦੀ ਛੋਟੀ ਜਾਂਚ', hi: 'कदम {n} की छोटी जाँच' },
     'Back to the lesson': { pa: 'ਪਾਠ ਤੇ ਵਾਪਸ', hi: 'पाठ पर वापस' },
-    'Repeat goes back to the first page of this step.': { pa: '"ਦੁਹਰਾਓ" ਇਸ ਕਦਮ ਦੇ ਪਹਿਲੇ ਪੰਨੇ ਤੇ ਲੈ ਜਾਂਦਾ ਹੈ।', hi: '"दोहराएँ" इस कदम के पहले पृष्ठ पर ले जाता है।' },
-    'It says the page again.': { pa: 'ਇਹ ਪੰਨਾ ਫਿਰ ਬੋਲਦਾ ਹੈ।', hi: 'यह पृष्ठ फिर बोलता है।' },
     'This phone has no Punjabi voice yet': { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅਜੇ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ', hi: 'इस फ़ोन में अभी पंजाबी आवाज़ नहीं है' },
     'Until it has one, a Hindi computer voice reads the sounds Hindi shares with Punjabi: close, but not exact. The tonal letters (ਘ ਝ ਢ ਧ ਭ) are left for a recording.': {
       pa: 'ਜਦੋਂ ਤੱਕ ਇਹ ਨਹੀਂ ਮਿਲਦੀ, ਇੱਕ ਹਿੰਦੀ ਕੰਪਿਊਟਰ ਆਵਾਜ਼ ਉਹ ਧੁਨੀਆਂ ਪੜ੍ਹਦੀ ਹੈ ਜੋ ਹਿੰਦੀ ਪੰਜਾਬੀ ਨਾਲ ਸਾਂਝੀਆਂ ਕਰਦੀ ਹੈ: ਨੇੜੇ ਦੀਆਂ, ਪਰ ਬਿਲਕੁਲ ਨਹੀਂ। ਸੁਰ ਵਾਲੇ ਅੱਖਰ (ਘ ਝ ਢ ਧ ਭ) ਰਿਕਾਰਡਿੰਗ ਲਈ ਛੱਡੇ ਗਏ ਹਨ।',

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Button, column, fonts, latinText, P, typo } from '@/ui';
@@ -30,6 +30,7 @@ function Placement() {
   const [result, setResult] = useState(1);
   const questions = useMemo(() => placementQuestions(data, x), [data, x]);
   const s = x.textScale;
+  const soFar = useRef<RoundResult[]>([]); // for a learner who stops where the questions get too hard
   const finish = (r: RoundResult[]) => { setResult(placementLevel(r)); setStep('result'); };
   // Words made once, so typo() can give each the face and line height of its script.
   const checkWord = ct('A short check');
@@ -45,12 +46,12 @@ function Placement() {
           <Text accessibilityRole="header" style={[typo('title', checkWord, 22 * s, 30 * s), { color: look.ink }]}>{checkWord}</Text>
           <P style={{ ...typo('body', introLine, 15 * s, 22 * s), marginVertical: 8 }}>{introLine}</P>
           <View style={{ gap: 10 }}>
-            <Button title={ct('Start the check')} onPress={() => setStep('quiz')} />
+            <Button title={ct('Start the check')} tone="accent" icon="arrow-forward" onPress={() => { soFar.current = []; setStep('quiz'); }} />
             <Button title={ct('Not now')} tone="ghost" onPress={() => backOr('/learn')} />
           </View>
         </View>
       ) : step === 'quiz' ? (
-        <Round name={ct('Placement check')} questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onExit={() => backOr('/learn')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
+        <Round name={ct('Placement check')} questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onResult={(q, done) => { if (done.scored) soFar.current = [...soFar.current, { level: q.level, correct: done.correct }]; }} onExit={() => finish(soFar.current)} exitLabel={ct('Too hard now: show me where to start')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
       ) : (
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
           <P muted>{ct('Suggested start')}</P>
@@ -58,7 +59,7 @@ function Placement() {
           <P style={{ ...typo('body', levelLine, 16 * s), textAlign: 'center' }}>{levelLine}</P>
           {state.reached > result ? <P muted style={{ textAlign: 'center', marginTop: 6 }}>{ct('You already have up to Level {n} open; that stays as it is.', { n: state.reached })}</P> : null}
           <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 16 }}>
-            <Button title={ct('Start at Level {n}', { n: result })} onPress={() => { place(result); router.replace(`/learn/level?n=${result}`); }} />
+            <Button title={ct('Start at Level {n}', { n: result })} tone="accent" icon="arrow-forward" onPress={() => { place(result); router.replace(`/learn/level?n=${result}`); }} />
             <Button title={ct('Start at Level 1 instead')} tone="ghost" onPress={() => { place(1); router.replace('/learn/level?n=1'); }} />
           </View>
         </View>

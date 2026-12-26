@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, fonts, GURMUKHI_LINE, MIN_TOUCH, P, ProgressBar, radius, Screen, typo, useTheme } from '@/ui';
-import { LHeading, PathStep } from '@/learn/components';
+import { Button, MIN_TOUCH, P, ProgressBar, radius, Screen, typo, useTheme } from '@/ui';
+import { LHeading } from '@/learn/components';
 import { useCourse, useCourseData, useCourseExperience, useLook, useToday } from '@/learn/hooks';
 import { currentStep, weakKeys } from '@/learn/logic';
-import type { StepKind } from '@/data/course';
+import { COURSE_PART as PART, unitsOf } from '@/learn/units';
+import { StepPath } from '@/learn/StepPath';
 import { GamesGate } from '@/learn/screens';
 import { useChrome, useSaid } from '@/chrome/useChrome';
 import { MissedCard } from '@/learn/CoachCard';
@@ -15,10 +16,6 @@ import { LearnButton } from '@/learn/wayOn';
 export default function CourseScreen() {
   return <GamesGate><Course /></GamesGate>;
 }
-
-const PART: Record<StepKind, string> = {
-  intro: 'Start here', letters: 'The 35 letters', vowel: 'Vowel signs (lagan matra)', sign: 'More signs', joining: 'Reading words', words: 'Reading words', gurbani: 'Gurbani', moolmantar: 'Gurbani',
-};
 
 function Course() {
   const t = useTheme();
@@ -67,35 +64,12 @@ function Course() {
       <MissedCard step={now} scale={s} />
 
       {/* The course is a path: one thread through the step marks, broken only where a new part starts. */}
-      <View accessibilityRole="list">
-        {steps.map((st, i) => {
-          const passed = course.passed.includes(st.id);
-          const heading = i === 0 || PART[steps[i - 1].kind] !== PART[st.kind] ? PART[st.kind] : null;
-          const last = i === steps.length - 1 || PART[steps[i + 1].kind] !== PART[st.kind];
-          const current = i === now && !allDone;
-          const title = say(st.title), summary = say(st.summary);
-          return (
-            <View key={st.id}>
-              {heading ? <LHeading x={x}>{ct(heading)}</LHeading> : null}
-              <PathStep
-                x={x}
-                n={i + 1}
-                title={`${i + 1}. ${title}`}
-                done={passed}
-                open
-                current={current}
-                first={!!heading}
-                last={last}
-                onPress={() => router.push(`/learn/step?n=${i}`)}
-                label={`${ct('Step {n}, {title}.', { n: i + 1, title })} ${passed ? ct('Passed.') : ct('Open.')} ${summary}`}
-              >
-                {st.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 18 * s, lineHeight: GURMUKHI_LINE(18 * s) }}>{st.gurmukhi}</Text> : null}
-                <Text style={[typo('small', summary, 14 * s, 20 * s), { color: look.sub }]}>{summary}</Text>
-              </PathStep>
-            </View>
-          );
-        })}
-      </View>
+      {unitsOf(steps, (st) => PART[st.kind], (st) => course.passed.includes(st.id)).map((u) => (
+        <View key={u.key}>
+          <LHeading x={x}>{ct(u.title)}</LHeading>
+          <StepPath steps={steps} show={u.steps} passed={course.passed} now={allDone ? null : now} x={x} />
+        </View>
+      ))}
 
       <LHeading x={x}>{ct('Start over')}</LHeading>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 8 }}>

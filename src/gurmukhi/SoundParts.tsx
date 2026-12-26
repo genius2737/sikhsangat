@@ -155,11 +155,9 @@ export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
   if (!sound.enabled) return null;
   const n = step === 'hear' ? 1 : step === 'repeat' ? 2 : 3;
   const hint = say(mouthHint(letter));
-  const tutorWord = ct(S.tutor);
   const mouthWord = ct(S.mouth);
   return (
-    <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginBottom: 12 }}>
-      <Text accessibilityRole="header" style={[typo('heading', tutorWord), { color: t.ink }]}>{tutorWord}</Text>
+    <View style={{ paddingTop: 12, paddingHorizontal: 6 }}>
       <P muted>{ct('Step {n} of 3', { n })}: {ct(step === 'hear' ? S.s1 : step === 'repeat' ? S.s2 : S.s3)}</P>
       <P style={{ marginVertical: 8 }}>{ct(step === 'hear' ? S.s1Help : step === 'repeat' ? S.s2Help : S.s3Help)}</P>
 

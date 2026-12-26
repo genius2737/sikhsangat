@@ -1,7 +1,7 @@
 // The pieces that Learn Gurmukhi / Punjabi and Learn Harmonium share, so both open the same easy way: one large card with
 // the next lesson, a row that opens in place for everything else, and a bar at the bottom of a lesson whose Next never
 // moves. The words come in already in the app language; these pieces only draw them.
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, column, MIN_TOUCH, ProgressBar, radius, raised, typo, useA11yPass } from '@/ui';
@@ -84,8 +84,9 @@ export function UnitMark({ x, n, done, current }: { x: Experience; n: number; do
 
 /** The bar at the bottom of a lesson: Back on the left, one large button on the right, always in the same place. It
  *  stands above the player when one is playing, so nothing covers it. */
-export function LessonBar({ x, back, onBack, next, onNext, icon = 'arrow-forward' }: {
+export function LessonBar({ x, back, onBack, next, onNext, icon = 'arrow-forward', children }: {
   x: Experience; back: string; onBack: () => void; next: string; onNext: () => void; icon?: IconName;
+  children?: React.ReactNode; // a button of the page's own in the place of Next (the last page of a step that is read along)
 }) {
   const look = useLook(x);
   const { t } = look;
@@ -95,8 +96,27 @@ export function LessonBar({ x, back, onBack, next, onNext, icon = 'arrow-forward
     <View style={{ backgroundColor: t.bg, borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 10, paddingBottom: 10 + insets.bottom + player, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
       <View style={[column, { flexDirection: 'row', gap: 10 }]}>
         <View style={{ flex: 1 }}><GameButton title={back} icon="arrow-back" onPress={onBack} x={x} /></View>
-        <View style={{ flex: 2 }}><GameButton title={next} icon={icon} tone="accent" onPress={onNext} x={x} /></View>
+        <View style={{ flex: 2 }}>{children ?? <GameButton title={next} icon={icon} tone="accent" onPress={onNext} x={x} />}</View>
       </View>
+    </View>
+  );
+}
+
+/** The longer words of a page, out of the way until they are asked for. `words`: what it says closed and open. */
+export function ReadMore({ x, words, children }: { x: Experience; words: { more: string; less: string }; children: React.ReactNode }) {
+  const look = useLook(x);
+  const { t } = look;
+  const [open, setOpen] = useState(false);
+  const s = x.textScale;
+  const word = open ? words.less : words.more;
+  return (
+    <View style={{ gap: 10 }}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open} accessibilityLabel={word}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, alignSelf: 'flex-start', paddingRight: 12, borderRadius: radius.chip, backgroundColor: pressed ? t.sand : 'transparent' })}>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color={t.icon} />
+        <Text style={[typo('bodyStrong', word, 16 * s), { color: t.ink, flexShrink: 1 }]}>{word}</Text>
+      </Pressable>
+      {open ? children : null}
     </View>
   );
 }
