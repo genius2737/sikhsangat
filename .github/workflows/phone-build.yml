@@ -126,6 +126,43 @@ jobs:
         if: always()
         with: { name: "emulator-${{ matrix.api }}", path: phone-out, retention-days: 7, if-no-files-found: ignore }
 
+  # Every page of the app opened once (duet/apk only): scripts/phone/screens-check.mjs.
+  screens:
+    if: ${{ github.ref == 'refs/heads/duet/apk' }}
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: emulator-apk, path: apk }
+      - name: Allow the fast emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open every page
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
+          script: sh scripts/phone/screens.sh
+      - name: What was opened
+        if: always()
+        run: |
+          [ -f phone-out/screens.txt ] || { echo "::error title=Every page::the check did not start"; exit 0; }
+          grep -E '^FAIL|^errors the app|^All |pages failed' phone-out/screens.txt | cut -c1-900 | split -l 8 - part-
+          grep -E '^ok  |^--' phone-out/screens.txt | cut -c1-110 | split -l 34 - part-ok-
+          for f in part-*; do awk 'BEGIN{ORS="%0A"}{gsub(/%/,"%25");print}' "$f" | sed "s/^/::notice title=Every page::/"; echo; done | head -40
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: { name: every-page, path: phone-out, retention-days: 7, if-no-files-found: ignore }
+
   ios:
     if: ${{ startsWith(github.ref, 'refs/heads/ci/phone-') && !endsWith(github.ref, '-android') }}
     # An Intel Mac: the newer ones are often all taken, and GitHub drops a job that waits 15 minutes.

@@ -23,7 +23,10 @@ writeFileSync(join(data, 'library.json'), JSON.stringify(L.makeLibrary(TONES.map
   url: `${AS}${t.n}.mp3`, page: '', credit: 'Test', license: 'Made by this script', approved: true,
 })))));
 // Positive affirmations over the app is the owner's switch; it is on here so that its background voice can be tried.
-writeFileSync(join(data, 'config.json'), JSON.stringify({ feat_affirm_everywhere: 'on' }));
+// ALL_ON=1 (scripts/phone/screens-check.mjs opens every page): every feature on, but the welcome tour, which would stand before
+// each page, and Ask, which needs a paid key.
+const ALL = process.env.ALL_ON === '1' ? Object.fromEntries([...readFileSync(new URL('server.js', backend), 'utf8').matchAll(/key: '(feat_\w+)'/g)].map((m) => [m[1], 'on'])) : {};
+writeFileSync(join(data, 'config.json'), JSON.stringify({ ...ALL, feat_affirm_everywhere: 'on', ...(process.env.ALL_ON === '1' ? { feat_onboarding: 'off', feat_ask_ai: 'off', feat_easy_mode: 'off' } : {}) }));
 
 function wav({ seconds, hz }) {
   const rate = 16000, n = rate * seconds, b = Buffer.alloc(44 + n * 2);
