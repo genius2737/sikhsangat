@@ -69,7 +69,7 @@ data folder. A person's own file (points, progress) takes its damaged copies wit
 - **CORS `*`** is for the public addresses only since 24 Dec 2026 (the dashboard's: next to the sign-in limits above). Admin calls use a `Bearer` token the dashboard sends itself, not a cookie, so another site cannot act as the signed-in owner. The one cookie (the TV page's notice acknowledgement) grants nothing.
 - **Body size**: 1 MB by default (import 20 MB, bulk credits 2 MB). Too large answers 413. Bad JSON answers a plain `Invalid JSON` (never Node's message, which quotes the input). `null` or a bare value is refused.
 - **Path traversal**: the font, Sehaj, Amritvela, our own kirtan copies, Gurmukhi sound and saved pages routes only serve names from an allow-list or an index. The TV page resolves the path and checks it stays inside its folder. Encoded `../` attempts on each route answer 4xx with nothing internal (tested).
-- **Public write routes** (accounts, points, TV codes, feedback, Gurmukhi sound, listen failures, Ask, news, reminders) each have their own per-address limits and body caps.
+- **Public write routes** (accounts, points, TV codes, feedback, Gurmukhi sound, listen failures, Ask, news, reminders) each have their own per-address limits and body caps. Visitors who all arrive under one shared address (the Worker without `PROXY_KEY`, a proxy on this computer) are counted as one group with a ceiling ten times as wide (`backend/clientip.js`); `PROXY_KEY` on the server and in the Worker (docs/examples/worker-proxy.mjs) counts each one alone.
 - **Dashboard page**: `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `no-store`.
 
 ## Left as is, with the reason
