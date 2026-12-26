@@ -72,6 +72,7 @@ export type CourseStep = {
   doing: string; // what to do in Now you try
   tryIt: TryIt;
   hints: string[]; // gentle hints, shown one at a time after a slip
+  lead?: string; // the line the step opens with, where the recap does not suit a first look (src/harmonium/path.ts)
   recap: string; // one line
   reminder: string; // the Quick reminder
   words: string[]; // glossary ids explained in this step
@@ -104,6 +105,7 @@ export const COURSE: CourseStep[] = [
     doing: 'Press the glowing key and keep your finger on it. Lift your finger and the sound ends.',
     tryIt: { kind: 'keys', notation: 'S' },
     hints: ['The glowing key is the yellow one. Press it with one finger.', 'The sound lasts as long as you hold the key down.'],
+    lead: 'Press a key and the harmonium sings one note.',
     recap: 'A harmonium is a box of reeds: air from the bellows makes them sing when you press a key.',
     reminder: 'Bellows give air. Keys choose the note. Hold a key to keep the sound.',
     words: ['harmonium', 'reed', 'bellows', 'key', 'note', 'kirtan'],
@@ -182,6 +184,7 @@ export const COURSE: CourseStep[] = [
     doing: 'Play low Sa, then middle Sa, then high Sa. Follow the glow.',
     tryIt: { kind: 'keys', notation: "S, S S'" },
     hints: ['Use the Low, Middle and High buttons under the keys to move along the keyboard.', 'The glow moves for you. Press it, then look for the next one.'],
+    lead: 'Sa comes again and again along the keys: low, middle and high.',
     recap: 'Every Sa sounds like home; the octave tells you how high or low.',
     reminder: 'Twelve keys up from Sa is Sa again: one octave higher.',
     words: ['octave'],
@@ -243,6 +246,7 @@ export const COURSE: CourseStep[] = [
     doing: 'Play Re, then komal Re, then Ga, then komal Ga.',
     tryIt: { kind: 'keys', notation: 'R r G g' },
     hints: ['Komal is one key to the left: the black key just before the white one.', 'The underlined name is the komal note.'],
+    lead: 'Komal means soft: the key just to the left, a little lower.',
     recap: 'Shuddh notes are the white keys; komal Re, Ga, Dha and Ni are one key to the left.',
     reminder: 'Komal = soft = one key left. Only Re, Ga, Dha and Ni can be komal.',
     words: ['shuddh', 'komal'],
@@ -258,6 +262,7 @@ export const COURSE: CourseStep[] = [
     doing: 'Play Ma, then tivra Ma, then Ma again.',
     tryIt: { kind: 'keys', notation: 'M M# M' },
     hints: ['Tivra Ma is the black key just to the right of Ma.', 'Back to Ma: the white key just to the left.'],
+    lead: 'Tivra means sharp: tivra Ma is the key just to the right of Ma, a little higher.',
     recap: 'Tivra Ma is one key to the right of Ma; Sa and Pa never change.',
     reminder: 'Tivra = sharp = one key right. Only Ma can be tivra.',
     words: ['tivra'],
@@ -272,6 +277,7 @@ export const COURSE: CourseStep[] = [
     doing: 'Play every key from middle Sa to high Sa, white and black, moving right.',
     tryIt: { kind: 'keys', notation: "S r R g G M M# P d D n N S'" },
     hints: ['Every next key is the very next one to the right, black or white.', 'Missed one? Just press the glowing key; nothing is lost.'],
+    lead: 'From Sa up to the next Sa there are twelve keys, white and black.',
     recap: 'Twelve keys make an octave: seven shuddh, four komal and one tivra.',
     reminder: 'White and black, every key in turn: S r R g G M M# P d D n N S\'.',
     words: [],
@@ -491,6 +497,7 @@ export const COURSE: CourseStep[] = [
     doing: 'Play the whole line, following the lit note.',
     tryIt: { kind: 'keys', notation: 'S S R G | M - G - | R G R S | S - - -' },
     hints: ['Watch the line: the lit box is the next note.', 'Listen again whenever you like.'],
+    lead: 'Listen, then play. The glow waits for you.',
     recap: 'You read and played a whole line of sargam. Well done!',
     reminder: 'Listen, then play. The glow waits for you.',
     words: [],
@@ -561,6 +568,7 @@ export const COURSE_MORE: CourseStep[] = [
     doing: 'Play one note on each click: 16 notes, two rounds of Keherva.',
     tryIt: { kind: 'keys', notation: 'S S R R | G G M M | P P M M | G G R R', count: true },
     hints: ['Each note comes twice: Sa Sa, Re Re, and so on.', 'Wait for the click, then press.'],
+    lead: 'One note per click. Two rounds of 8.',
     recap: 'You played sargam in Keherva: notes on the beat, two rounds.',
     reminder: 'One note per click. Two rounds of 8.',
     words: [],

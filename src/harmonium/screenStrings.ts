@@ -299,6 +299,10 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/step.tsx (a step of Start here)',
     text: {
+      'Read more': { pa: 'ਹੋਰ ਪੜ੍ਹੋ', hi: 'और पढ़ें' },
+      'New words: {list}': { pa: 'ਨਵੇਂ ਸ਼ਬਦ: {list}', hi: 'नए शब्द: {list}' },
+      'Previous step': { pa: 'ਪਿਛਲਾ ਕਦਮ', hi: 'पिछला कदम' },
+      'There is no hurry. Would you like to hear it again, slowly?': { pa: 'ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। ਕੀ ਤੁਸੀਂ ਇਸ ਨੂੰ ਦੁਬਾਰਾ, ਹੌਲੀ-ਹੌਲੀ ਸੁਣਨਾ ਚਾਹੋਗੇ?', hi: 'कोई जल्दी नहीं। क्या आप इसे फिर से, धीरे-धीरे सुनना चाहेंगे?' },
       'Start here': { pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'यहाँ से शुरू करें' },
       'This step is not available.': { pa: 'ਇਹ ਕਦਮ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।', hi: 'यह कदम उपलब्ध नहीं है।' },
       'Step {n}': { pa: 'ਕਦਮ {n}', hi: 'कदम {n}' },
@@ -324,7 +328,6 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       'Well done!': { pa: 'ਸ਼ਾਬਾਸ਼!', hi: 'शाबाश!' },
       'Well done, you got there.': { pa: 'ਸ਼ਾਬਾਸ਼, ਤੁਸੀਂ ਪਹੁੰਚ ਗਏ।', hi: 'शाबाश, आप पहुँच गए।' },
       'Next: step {n}, {title}': { pa: 'ਅਗਲਾ: ਕਦਮ {n}, {title}', hi: 'अगला: कदम {n}, {title}' },
-      'All steps done: back to Start here': { pa: 'ਸਾਰੇ ਕਦਮ ਪੂਰੇ: ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਤੇ ਵਾਪਸ', hi: 'सभी कदम पूरे: यहाँ से शुरू करें पर वापस' },
       'Repeat this step': { pa: 'ਇਹ ਕਦਮ ਦੁਹਰਾਓ', hi: 'यह कदम दोहराएँ' },
     },
   },
@@ -478,10 +481,6 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
     text: {
       'Try again': { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' },
       'Harmonium tutor': { pa: 'ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ', hi: 'हारमोनियम ट्यूटर' },
-      '15 levels: the next key glows, with your accuracy and speed': {
-        pa: '15 ਪੱਧਰ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਤੁਹਾਡੀ ਸ਼ੁੱਧਤਾ ਅਤੇ ਰਫ਼ਤਾਰ',
-        hi: '15 स्तर: अगली कुंजी चमकती है, साथ में आपकी सटीकता और रफ़्तार',
-      },
     },
   },
   {
