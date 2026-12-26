@@ -1,0 +1,69 @@
+// The server for the phone build's emulator test (.github/workflows/phone-build.yml): the app's own backend with a fresh, empty
+// data folder, behind https on this machine, and three test tones in its Kirtan library (made here, not recordings). The
+// live server is never asked. Run: node scripts/phone/standin.mjs <folder with server.key and server.crt> [port]
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:https';
+import { request } from 'node:http';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const [certs, portArg] = process.argv.slice(2);
+const PORT = Number(portArg) || 8790, BACK = PORT + 1;
+const backend = new URL('../../backend/', import.meta.url);
+const L = createRequire(import.meta.url)('../../backend/library.js');
+
+// The library takes SikhLive addresses only, so the rows have one and the answers are given ours on the way out.
+const AS = 'https://sikhlive.com/test-tone/', OURS = `https://localhost:${PORT}/test-tone/`;
+const TONES = [1, 2, 3].map((n) => ({ n, title: `Test tone ${n}`, seconds: n === 2 ? 40 : 90, hz: 220 + 110 * n }));
+const data = mkdtempSync(join(tmpdir(), 'ss-phone-'));
+writeFileSync(join(data, 'library.json'), JSON.stringify(L.makeLibrary(TONES.map((t) => L.cleanTrack({
+  id: L.trackId(`${AS}${t.n}.mp3`), heading: 'Kirtan and Shabads', artist: 'Test Tone', album: 'Test album', title: t.title,
+  url: `${AS}${t.n}.mp3`, page: '', credit: 'Test', license: 'Made by this script', approved: true,
+})))));
+// Positive affirmations over the app is the owner's switch; it is on here so that its background voice can be tried.
+writeFileSync(join(data, 'config.json'), JSON.stringify({ feat_affirm_everywhere: 'on' }));
+
+function wav({ seconds, hz }) {
+  const rate = 16000, n = rate * seconds, b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32);
+  b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(6000 * Math.sin((2 * Math.PI * hz * i) / rate)), 44 + i * 2);
+  return b;
+}
+const sounds = new Map(TONES.map((t) => [`/test-tone/${t.n}.mp3`, wav(t)]));
+
+const child = spawn(process.execPath, ['server.js'], {
+  cwd: backend, stdio: 'inherit',
+  env: { ...process.env, DATA_DIR: data, PORT: String(BACK), HUKAMNAMA_SCHEDULER: 'off', GURDWARA_WARM: 'off', LIBRARY_CHECK: 'off', RADIO_CHECK: 'off', ALERTS_NO_TICK: '1', REMIND_PUSH_NO_TICK: '1' },
+});
+const end = () => { child.kill(); process.exit(); };
+process.on('SIGTERM', end); process.on('SIGINT', end);
+child.on('exit', (c) => process.exit(c ?? 1));
+
+createServer({ key: readFileSync(join(certs, 'server.key')), cert: readFileSync(join(certs, 'server.crt')) }, (q, res) => {
+  console.log(q.method, q.url, q.headers.range || '');
+  const sound = sounds.get(q.url.split('?')[0]);
+  if (sound) {
+    const m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
+    const from = m ? Number(m[1]) : 0, to = m && m[2] ? Math.min(Number(m[2]), sound.length - 1) : sound.length - 1;
+    res.writeHead(m ? 206 : 200, { 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', 'Content-Length': to - from + 1, ...(m ? { 'Content-Range': `bytes ${from}-${to}/${sound.length}` } : {}) });
+    res.end(q.method === 'HEAD' ? undefined : sound.subarray(from, to + 1));
+    return;
+  }
+  const r = request({ host: '127.0.0.1', port: BACK, method: q.method, path: q.url, headers: { ...q.headers, 'accept-encoding': 'identity' } }, (a) => {
+    const parts = [];
+    a.on('data', (d) => parts.push(d)).on('end', () => {
+      let body = Buffer.concat(parts);
+      const headers = { ...a.headers };
+      if (/json/.test(headers['content-type'] || '')) body = Buffer.from(body.toString('utf8').replaceAll(AS, OURS));
+      delete headers['transfer-encoding'];
+      if (q.method !== 'HEAD' && a.statusCode !== 304) headers['content-length'] = body.length;
+      res.writeHead(a.statusCode, headers); res.end(body);
+    });
+  });
+  r.on('error', () => { res.writeHead(502); res.end(); });
+  q.pipe(r);
+}).listen(PORT, () => console.log(`The test server is on https://localhost:${PORT}`));

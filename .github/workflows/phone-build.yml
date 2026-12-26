@@ -1,7 +1,8 @@
 name: Phone build
 # The phone apps built on GitHub's own machines: a real Android APK (then started on an emulator) and the iPhone app for
 # the simulator. No secrets, no signing key of ours (the APK carries Expo's public debug key) and nothing is released.
-# The live server is never called: the emulator's copy of the app talks to a server on the same machine.
+# The live server is never called: the emulator's copy of the app talks to a server on the same machine
+# (scripts/phone/standin.mjs). What it checks is in scripts/phone/emulator-check.mjs.
 on:
   workflow_dispatch:
   push:
@@ -28,7 +29,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apk
-          key: apk-${{ hashFiles('app/**', 'routes/**', 'src/**', 'assets/**', 'public/**', 'babel/**', 'modules/**', 'plugins/**', 'app.json', 'package-lock.json', 'babel.config.js', 'metro.config.js', '.github/workflows/phone-build.yml') }}
+          key: apk-${{ hashFiles('app/**', 'routes/**', 'src/**', 'assets/**', 'public/**', 'babel/**', 'modules/**', 'plugins/**', 'app.json', 'package-lock.json', 'babel.config.js', 'metro.config.js', 'scripts/phone/certs.sh', '.github/workflows/phone-build.yml') }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.apk.outputs.cache-hit != 'true'
         with: { node-version: 22, cache: npm }
@@ -49,23 +50,58 @@ jobs:
           npm ci --no-audit --no-fund
           npx expo prebuild --platform android --no-install
           mkdir -p apk
-          cp android/app/src/main/AndroidManifest.xml apk/AndroidManifest.xml
           cd android
           # New phones (arm64) and the emulator (x86_64).
           build() { ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=arm64-v8a,x86_64 "$@"; }
           EXPO_PUBLIC_API_URL="$PUBLIC_API" build
           cp app/build/outputs/apk/release/app-release.apk ../apk/sangat-saathi-test.apk
-          # The emulator's copy: the server is on this machine, over plain http, which the app itself never allows.
-          sed -i 's|</network-security-config>|<domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">localhost</domain></domain-config></network-security-config>|' app/src/main/res/xml/network_security_config.xml
-          rm -rf app/build/generated/assets app/build/ASSETS app/build/intermediates/assets
-          EXPO_PUBLIC_API_URL="http://localhost:8790" build
+          # The emulator's copy: the same app, its server on the emulator's own machine, and that server's certificate trusted.
+          sh ../scripts/phone/certs.sh ../apk/server
+          cp ../apk/server/ca.crt app/src/main/res/raw/test_server.crt
+          sed -i 's|</network-security-config>|<domain-config><domain includeSubdomains="false">localhost</domain><trust-anchors><certificates src="@raw/test_server" /></trust-anchors></domain-config></network-security-config>|' app/src/main/res/xml/network_security_config.xml
+          rm -rf app/build/generated/assets app/build/intermediates/assets
+          EXPO_PUBLIC_API_URL=https://localhost:8790 build
           cp app/build/outputs/apk/release/app-release.apk ../apk/emulator.apk
-          unzip -p ../apk/emulator.apk assets/index.android.bundle | grep -aq "localhost:8790" || { echo "::error::the emulator's APK has another server address"; exit 1; }
-          unzip -p ../apk/sangat-saathi-test.apk assets/index.android.bundle | grep -aq "localhost:8790" && { echo "::error::the kept APK has the test address"; exit 1; } || true
+          has() { unzip -p "../apk/$1" assets/index.android.bundle | grep -ac "$2" || true; }
+          [ "$(has emulator.apk localhost:8790)" != 0 ] && [ "$(has emulator.apk sangat-saathi.genius2737.workers.dev)" = 0 ] || { echo "::error::the emulator's app has the wrong server address"; exit 1; }
+          [ "$(has sangat-saathi-test.apk sangat-saathi.genius2737.workers.dev)" != 0 ] || { echo "::error::the kept APK has the wrong server address"; exit 1; }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with: { name: sangat-saathi-test-apk, path: apk/sangat-saathi-test.apk, retention-days: 7 }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with: { name: emulator-apk, path: "apk/emulator.apk\napk/AndroidManifest.xml", retention-days: 1 }
+        with: { name: emulator-apk, path: "apk\n!apk/sangat-saathi-test.apk", retention-days: 1 }
+
+  emulator:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Android 12 (the old notification), 14 (exact alarms are off for new apps) and 16 (what the app is built for).
+    strategy:
+      fail-fast: false
+      matrix: { api: [32, 34, 36] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: emulator-apk, path: apk }
+      - name: Allow the fast emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Use the app
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
+          script: sh scripts/phone/emulator.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: { name: "emulator-${{ matrix.api }}", path: phone-out, retention-days: 7, if-no-files-found: ignore }
 
   ios:
     runs-on: macos-latest

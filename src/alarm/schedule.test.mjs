@@ -73,5 +73,8 @@ await test('H24: exact alarms: warned only when the phone says no', async () => 
   assert.match(set, /loadAlarmStopped/);
   const mod = fs.readFileSync(new URL('../../modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/BgVoiceModule.kt', import.meta.url), 'utf8');
   assert.match(mod, /canScheduleExactAlarms\(\)/);
+  // One tap from the warning to the phone's own page where it is allowed.
+  assert.match(set, /onPress=\{openExact\}/);
+  assert.match(mod, /Function\("openExactAlarmSettings"\)[\s\S]{0,120}ACTION_REQUEST_SCHEDULE_EXACT_ALARM/);
 });
 console.log(`alarm schedule: ${count} tests passed`);

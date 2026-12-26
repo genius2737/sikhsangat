@@ -70,6 +70,10 @@ class BgVoiceModule : Module() {
     Function("exactAlarmsAllowed") {
       Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
     }
+    // "Alarms & reminders" for this app, where the person allows it. False when this phone has no such screen.
+    Function("openExactAlarmSettings") {
+      Build.VERSION.SDK_INT >= 31 && open(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+    }
 
     Function("batteryInfo") {
       val bm = context.getSystemService(BatteryManager::class.java)

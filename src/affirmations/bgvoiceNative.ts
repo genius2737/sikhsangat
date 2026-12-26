@@ -20,6 +20,7 @@ type NativeBgVoice = {
   openNotificationSettings(): boolean;
   openBatterySettings(): boolean;
   exactAlarmsAllowed(): boolean; // for the Gurbani alarm (src/alarm/exact.ts)
+  openExactAlarmSettings(): boolean;
   batteryInfo(): { level: number; charging: boolean };
   start(title: string, text: string, pause: string, play: string, stop: string): boolean;
   setPlaying(on: boolean, text: string): boolean;
