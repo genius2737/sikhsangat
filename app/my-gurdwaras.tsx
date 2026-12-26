@@ -12,6 +12,7 @@ import { Mine, asPlace, followedList, visitText, visitedList } from '@/gurdwaras
 import { mapName, shownName } from '@/gurdwaras/logic';
 import { useMyGurdwaras } from '@/gurdwaras/mineHooks';
 import { openMap, sharePlace } from '@/gurdwaras/hooks';
+import { mapKinds } from '@/gurdwaras/maps';
 import { OsmCredit } from '@/gurdwaras/PlaceCard';
 
 // My Gurdwaras (feat_gurdwara_follow): the places followed and the places visited, with the visit date. Kept on this
@@ -32,6 +33,8 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
   const ct = useChrome();
   const lang = useChromeLang();
   const mine = useMyGurdwaras();
+  const { on, content } = useContent();
+  const googleFirst = mapKinds(on('gurdwara_google_map'), content.config.gurdwara_map_first)[0] === 'google';
   const p = asPlace(m);
   const name = shownName(m.name), onMap = mapName(m.name), alt = shownName(m.altName);
   const visit = m.visitedOn ? ct('Visited on {date}', { date: visitText(m.visitedOn, dateLocale(lang)) }) : '';
@@ -48,7 +51,7 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
       ) : null}
       {visit ? <Text style={[typo('body', visit), { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}
       <Row style={{ flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <Btn icon="map-outline" label={ct('Map')} a11y={ct('{name} on the map, inside the app', { name })} onPress={() => openMap(p)} />
+        <Btn icon="map-outline" label={ct(googleFirst ? 'Google map' : 'Map')} a11y={ct('{name} on the map, inside the app', { name })} onPress={() => openMap(p)} />
         <Btn icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name })} onPress={() => sharePlace(p, ct)} />
         {kind === 'followed'
           ? <Btn icon="bookmark-filled" label={ct('Unfollow')} a11y={ct('Unfollow {name}', { name })} onPress={() => mine.unfollow(m.id)} />

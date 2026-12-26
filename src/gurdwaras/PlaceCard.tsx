@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LANGAR_SERVED, Place, directionsUrl, formatKm, hoursIn, mapName, shownName } from './logic';
 import { openMap, sharePlace } from './hooks';
+import { HISTORIC_ID } from './checked';
+import { mapKinds } from './maps';
 import { openLink } from '@/links/open';
 import { useContent } from '@/content';
 import { isDeadHere } from '@/links/useWebDead';
@@ -29,9 +32,9 @@ function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string;
 
 // What OpenStreetMap knows about the place, on the card itself (feat_gurdwara_details): the address, the timings in
 // plain words and langar, each only when the map has that tag (langar is never assumed). Calm layout with no photo: no
-// licensed picture source is approved. Directions open OpenStreetMap's route page inside the app (owner rule
-// 30 Nov 2026: nothing sends the person to another app); on the website, where that page cannot be shown, the button
-// is left out. Phone and website are under Details, and only when the map has them: the phone number is text to read
+// licensed picture source is approved. Map and Directions open our Gurdwara map screen (app/gurdwara-map.tsx) with Google's
+// and OpenStreetMap's own maps, inside the app (owner rule 30 Nov 2026: nothing sends the person to another app); on the
+// website, with the Google map switched off, there are no directions to show and that button is left out. Phone and website are under Details, and only when the map has them: the phone number is text to read
 // and copy, the app never opens the dialler.
 function Facts({ p }: { p: Place }) {
   const t = useTheme();
@@ -110,12 +113,15 @@ export function PlaceCard({ p }: { p: Place }) {
   const name = shownName(p.name);
   const onMap = mapName(p.name);
   const alt = shownName(p.altName);
-  const { on } = useContent();
+  const { on, content } = useContent();
+  const google = on('gurdwara_google_map');
+  const googleFirst = mapKinds(google, content.config.gurdwara_map_first)[0] === 'google';
+  const history = p.id.startsWith(HISTORIC_ID) ? p.id.slice(HISTORIC_ID.length) : '';
   const details = on('gurdwara_details');
   const [open, setOpen] = useState(false);
   const website = p.website && !isDeadHere(p.website) ? p.website : '';
   const contact = details && (!!p.phone || !!website);
-  const route = details && !isDeadHere(directionsUrl(p));
+  const route = details && (google || !isDeadHere(directionsUrl(p)));
   // Follow and Mark visited (feat_gurdwara_follow): kept on this phone only; see My Gurdwaras.
   const mine = useMyGurdwaras();
   const keep = on('gurdwara_follow');
@@ -148,8 +154,9 @@ export function PlaceCard({ p }: { p: Place }) {
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <Action icon="map-outline" label={ct('Map')} a11y={ct('{name} on the map, inside the app', { name })} onPress={() => openMap(p)} />
-        {route ? <Action icon="navigate-outline" label={ct('Directions')} a11y={ct('Directions to {name}, inside the app', { name })} onPress={() => openLink(directionsUrl(p), { title: ct('Directions to {name}', { name }), source: 'OpenStreetMap' })} /> : null}
+        <Action icon="map-outline" label={ct(googleFirst ? 'Google map' : 'Map')} a11y={ct('{name} on the map, inside the app', { name })} onPress={() => openMap(p)} />
+        {route ? <Action icon="navigate-outline" label={ct('Directions')} a11y={ct('Directions to {name}, inside the app', { name })} onPress={() => openMap(p, true)} /> : null}
+        {history ? <Action icon="book-outline" label={ct('History')} a11y={ct('The history of {name}', { name })} onPress={() => router.push({ pathname: '/historic-gurdwaras', params: { open: history } } as never)} /> : null}
         <Action icon="share-outline" label={ct('Share')} a11y={ct('Share {name}', { name })} onPress={() => sharePlace(p, ct)} />
         {keep ? <Action icon={followed ? 'bookmark-filled' : 'bookmark'} label={followed ? ct('Unfollow') : ct('Follow')} a11y={followed ? ct('Unfollow {name}', { name }) : ct('Follow {name}, kept on this phone', { name })} onPress={() => (followed ? mine.unfollow(p.id) : mine.follow(p))} /> : null}
         {keep ? <Action icon={visited ? 'close' : 'checkmark-circle'} label={visited ? ct('Unmark visited') : ct('Mark visited')} a11y={visited ? ct('Unmark {name} as visited', { name }) : ct('Mark {name} as visited today, kept on this phone', { name })} onPress={() => (visited ? mine.unmarkVisited(p.id) : mine.markVisited(p))} /> : null}

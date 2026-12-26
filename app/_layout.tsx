@@ -186,6 +186,7 @@ function Shell() {
         <Stack.Screen name="names" options={{ title: tr('Baby names') }} />
         <Stack.Screen name="gurdwaras" options={{ title: tr('Gurdwaras') }} />
         <Stack.Screen name="my-gurdwaras" options={{ title: tr('My Gurdwaras') }} />
+        <Stack.Screen name="gurdwara-map" options={{ title: tr('Gurdwara map') }} />
         <Stack.Screen name="gurmukhi" options={{ headerShown: false }} />
         <Stack.Screen name="learn/index" options={{ title: LEARN_TITLE }} />
         <Stack.Screen name="learn/letters" options={{ title: tr('Alphabet and sounds') }} />

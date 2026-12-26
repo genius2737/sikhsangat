@@ -85,6 +85,7 @@ request, each service receives your device's IP address so it can send the answe
   (`youtube-nocookie.com`), SoundCloud, Spotify or Apple Music players shown inside the app. Some pages also open inside
   the app's own viewer. These services receive your IP address and may use cookies under their own privacy policies.
 - **OpenStreetMap** for maps and directions shown inside the app. Map data © OpenStreetMap contributors.
+- **Google**, for the map and directions you open for a Gurdwara, in Google's own frame.
 
 > *Checked in: src/api/banidb.ts, src/content.tsx (`/api/content`), backend/server.js (no request logging),
 > src/links/embed.ts, src/inapp/logic.ts, src/credits/records.ts, src/gurdwaras/PlaceCard.tsx.*
@@ -92,12 +93,20 @@ request, each service receives your device's IP address so it can send the answe
 ## Features that send information, only when you use them
 
 **Gurdwara finder (on at launch).** Only when you tap to find Gurdwaras near you and allow location access, the app reads
-your location once. It rounds it to about 100 metres and sends that area to the OpenStreetMap search service at
-`overpass-api.de`; if that does not answer, the same search goes to its community mirror at `overpass.private.coffee`,
-which is not run by OpenStreetMap. If you type a town instead, the name is sent to OpenStreetMap's place search
-(`nominatim.openstreetmap.org`). Your location is not saved and is never sent to our server.
+your location once. It rounds it to about 1 km and sends that area to our server, which asks OpenStreetMap
+(`overpass-api.de`, or its community mirror `overpass.private.coffee`, which is not run by OpenStreetMap) and keeps only
+what the map answers for that area, never who asked. If our server does not answer, the app sends an area rounded to
+about 100 metres to those two services itself. If you type a town that the app does not know, its name is sent to our
+server, which asks OpenStreetMap's place search (`nominatim.openstreetmap.org`), or the app asks that search itself. Our
+server may keep where a town is, never who asked. Your own location is not saved.
 
-> *Checked in: src/gurdwaras/logic.ts (OVERPASS, NOMINATIM, roundCoord, LOCATION_NOTICE), src/gurdwaras/hooks.ts.*
+**Google map (on since 26 December 2026).** When you open the Google map of a Gurdwara, a town or the area around you
+(rounded to about 1 km), Google receives that place and your IP address. If you ask it for directions, Google also
+receives the start you type, or where you are, rounded to about 100 metres. The app says this before the first Google
+map. Google handles it under its own privacy policy. You can use the OpenStreetMap map instead.
+
+> *Checked in: src/gurdwaras/logic.ts (OVERPASS, NOMINATIM, roundCoord, coarse, LOCATION_NOTICE), src/gurdwaras/find.ts,
+> backend/gurdwarafind.js (areas and towns only, no visitor), src/gurdwaras/hooks.ts, app/gurdwara-map.tsx, src/gurdwaras/maps.ts.*
 
 **Punjabi and Sikh Professionals (on since 25 December 2026).** If you list yourself, your name, profession, city, years of
 experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it
@@ -191,7 +200,7 @@ app or in your device settings.
 
 ## Permissions the app asks for
 
-- **Location**, only for the Gurdwara finder, only when you use it.
+- **Location**, only to find Gurdwaras near you, or the way to one, only when you ask.
 - **Notifications**, for reminders and the Gurbani alarm you set.
 - **Microphone**, only when you choose a feature that listens or records (Sing Kirtan, Learn Gurmukhi,
   Learn Harmonium, Positive affirmations). Recordings stay on your device unless you send them with a recorder code.

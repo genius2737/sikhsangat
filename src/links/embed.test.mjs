@@ -60,5 +60,7 @@ ok(embedFor(directionsUrl({ lat: 31.62, lon: 74.8765 })) === null, 'directions o
 // The website cannot show OpenStreetMap's route page, so the card leaves Directions out there (no button that only says
 // it cannot open); the phone app shows it in its own viewer.
 ok(deadOnWeb('web', directionsUrl({ lat: 31.62, lon: 74.8765 })) && !deadOnWeb('android', directionsUrl({ lat: 31.62, lon: 74.8765 })) && !deadOnWeb('ios', directionsUrl({ lat: 31.62, lon: 74.8765 })), 'Directions: phone app only');
+// Google's own map (owner, 25 Dec 2026): the website may frame its two exact addresses and no other page of Google's.
+ok(webCsp('').includes(' https://www.google.com/maps https://www.google.com/maps/embed ') && !/google\.com(?!\/maps(\/embed)? )/.test(webCsp('')) , 'the website frames Google\'s map address, never the rest of Google');
 if (fail) process.exit(1);
 console.log('\nembed: passed');

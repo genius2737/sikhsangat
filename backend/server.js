@@ -500,6 +500,9 @@ const CONFIG_FIELDS = [
   { key: 'feat_resume_listening', label: 'Feature: Continue where I left off (the last track resumes at its saved position, on this phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurdwara_details', label: 'Feature: Gurdwara details (directions, phone and website when OpenStreetMap has them)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurdwara_google_map', label: 'Feature: Google map for Gurdwaras (Google\'s own map, area search and directions, shown inside the app beside OpenStreetMap; Google receives the place and, for directions, the start point)', type: 'select', options: ['on', 'off'] },
+  // Which map opens first on the Gurdwara map screen (src/gurdwaras/maps.ts); the other is one tap away.
+  { key: 'gurdwara_map_first', label: 'Gurdwara map: which one opens first (google needs the Google map switch on)', type: 'select', options: ['google', 'openstreetmap'], default: 'google' },
   { key: 'feat_gurdwara_follow', label: 'Feature: Follow and Mark visited on Gurdwaras, and My Gurdwaras (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_barakhadi', label: 'Feature: Barakhadi chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio)', type: 'select', options: ['on', 'off'] },
@@ -747,6 +750,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',
   // On since 2026-12-22: Follow and Mark visited on Gurdwaras, with My Gurdwaras (phone only, no account).
   'feat_gurdwara_follow',
+  // On since 2026-12-26 (owner, 25 Dec 2026: "you have to activate with Google links so that all options should work").
+  'feat_gurdwara_google_map',
   // On since 2026-12-21 (14 Dec review: "No button to use today's Hukamnama letter for Naam Karan"): Baby names picks the
   // first letter of the first Gurbani line of the current Hukamnama (src/names/logic.ts hukamLetter) and shows that line.
   'feat_names_hukam_letter',
@@ -1290,7 +1295,7 @@ function sendFont(req, res, name) {
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
-const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'adminwords.js', 'adminwordspage.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
+const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'admingurdwaras.js', 'adminwords.js', 'adminwordspage.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
 // Put together once and again only when one of its files changes; cut at each <script>, where the nonce goes.
 let adminPage = { state: '', pieces: [] };
 function adminPieces() {
@@ -1313,6 +1318,8 @@ function buildAdmin() {
     .replace('/* adminpeople.js */', () => fs.readFileSync(path.join(__dirname, 'adminpeople.js'), 'utf8'))
     // The hourly station check, and broken and missing Library recordings (backend/radiocheck.js, backend/libraryhealth.js).
     .replace('/* adminhealth.js */', () => fs.readFileSync(path.join(__dirname, 'adminhealth.js'), 'utf8'))
+    // Gurdwaras by city: the maps, the kept areas, and help with the place on the map (backend/gurdwarafind.js).
+    .replace('/* admingurdwaras.js */', () => fs.readFileSync(path.join(__dirname, 'admingurdwaras.js'), 'utf8'))
     .replace('/* adminwords.js */', () => fs.readFileSync(path.join(__dirname, 'adminwords.js'), 'utf8'))
     .replace('/* adminwordspage.js */', () => fs.readFileSync(path.join(__dirname, 'adminwordspage.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
@@ -1651,6 +1658,11 @@ function playedRow(list, id) {
 }
 // The hourly station check (backend/radiocheck.js): a station that gives a clear no three times in a row is left out of the
 // app until it answers. The owner's list is never written. RADIO_CHECK=off stops the timer (Check now still works).
+// The Gurdwara finder's kept areas (backend/gurdwarafind.js). GURDWARA_WARM=off stops reading the common cities ahead.
+const gurdwaraFind = require('./gurdwarafind');
+const gurdwaraFindApi = gurdwaraFind.routes({ dataDir: DATA_DIR, send, sendCached, clientIp, config: loadConfig, sources: gurdwaraFind.sourcesFrom(process.env),
+  moreCities: () => load('city_gurdwaras').filter((r) => r.active !== 'no').map((r) => r.city), log: (m) => console.warn(m) });
+if (process.env.GURDWARA_WARM !== 'off') gurdwaraFindApi.finder.warm(gurdwaraFind.WARM_FIRST_MS);
 const radioCheckApi = radioCheck.create({ dataDir: DATA_DIR, rows: () => load('radio'), isShown: listen.isShown, isOn: () => { const c = loadConfig(); return c.feat_radio === 'on' || c.feat_listen === 'on'; }, send, body });
 if (process.env.RADIO_CHECK !== 'off') radioCheckApi.start();
 const listenFailApi = listenfail.routes({ hiddenStations: radioCheckApi.hiddenIds, dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps, sendCached, plays: (list, id) => list !== 'radio' && !!playedRow(list, id) });
@@ -1892,6 +1904,7 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
       if (parts[2] === 'harmonium-shabads') return await shabadNotesApi.adminRoute(req, res, parts);
+      if (parts[2] === 'gurdwara-search') return gurdwaraFindApi.adminRoute(req, res, parts);
       if (parts[2] === 'radio-check') return await radioCheckApi.adminRoute(req, res, parts);
       if (parts[2] === 'library-health') return await libraryHealthApi.adminRoute(req, res, parts, url, by);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
@@ -2269,6 +2282,8 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const v = parts[2] ? loudness.one(parts[2]) : loudness.summary();
       return v ? sendCached(req, res, v) : send(res, 404, { error: parts[2] ? 'This recording has not been measured' : 'No loudness numbers yet' });
     }
+    // The Gurdwara finder (backend/gurdwarafind.js): Gurdwaras of an area, and where a town is.
+    if (parts[1] === 'gurdwaras') return await gurdwaraFindApi.publicRoute(req, res, parts, url);
     // Outside pages in the app (request D): may this page be framed on the web? Headers only (backend/framecheck.js).
     if (req.method === 'GET' && parts[1] === 'framecheck' && parts.length === 2) {
       const r = await frameCheck.check(url.searchParams.get('url'));

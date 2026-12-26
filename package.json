@@ -27,6 +27,8 @@
     "calendar:generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/calendar/generate.mjs",
     "seed:calendar": "node backend/scripts/seed-calendar.js",
     "test:gurdwara-follow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurdwaras/mine.test.mjs",
+    "test:gurdwara-find": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurdwaras/find.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurdwaras/maps.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/gurdwarafind.test.js",
+    "test:gurdwaras-web": "node scripts/gurdwaras-web.test.mjs",
     "test:gurdwaras":"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurdwaras/logic.test.mjs",
     "test:gurus": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurus/logic.test.mjs",
     "test:gurus-layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurus/cards.test.mjs",

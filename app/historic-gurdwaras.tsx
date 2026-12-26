@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
@@ -8,8 +8,7 @@ import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
-import { openLink } from '@/links/open';
-import { mapPage } from '@/links/embed';
+import { placeParams } from '@/gurdwaras/params';
 import { ReviewGate, Sources } from '@/review/components';
 import { COUNTRIES, FLAG, inLang, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
 import { PANJ_TAKHT, historicGroups, historicIn } from '@/review/panjTakht';
@@ -20,7 +19,7 @@ import { needsDropdown } from '@/dropdown/logic';
 
 // Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js).
 // Part of the Gurdwaras folder (src/gurdwaras): opened from the Gurdwaras screen and from Sikh History. History in our own
-// words with its sources; Map shows OpenStreetMap's own map of the place inside the app (the viewer's official embed).
+// words with its sources; Map opens the place on Google's or OpenStreetMap's own map inside the app (app/gurdwara-map.tsx).
 // Panj Takht (feat_panj_takht, off by default): one more chip that gathers the five Takht entries already in the list.
 export default function HistoricGurdwaras() {
   const t = useTheme();
@@ -98,7 +97,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
           {paragraphs(inLang(lang, g.history, g.historyPa, g.historyHi)).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}
           {g.lat !== null && g.lon !== null ? (
             <Button title={ct('Map')} icon="map-outline" tone="ghost" accessibilityLabel={ct('Map of {name}, shown in the app', { name: g.name })}
-              onPress={() => openLink(mapPage(g.lat as number, g.lon as number), { title: g.name, source: 'OpenStreetMap' })} />
+              onPress={() => router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name: g.name }) } as never)} />
           ) : null}
           <Sources list={g.sources} />
         </View>

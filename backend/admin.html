@@ -716,7 +716,8 @@ const PAGE_ROWS = 200; // rows drawn at a time, so a list of 1000+ names stays q
 const FEATURE_INFO = {
   feat_hukamnama: "Today's Hukamnama from Sri Harmandir Sahib, via BaniDB.",
   feat_nitnem: 'Daily banis to read, with your place remembered.',
-  feat_gurdwara_details: 'Gurdwara details: each Gurdwara in the finder gets a Details panel with Get directions (OpenStreetMap route page inside the app), and the phone number and website only when OpenStreetMap has them. No photos. Does nothing while off.',
+  feat_gurdwara_details: 'Gurdwara details: each Gurdwara in the finder shows its timings and langar, Directions inside the app, and the phone number and website only when OpenStreetMap has them. No photos. Does nothing while off.',
+  feat_gurdwara_google_map: "Google map for Gurdwaras: Google's own map of a Gurdwara, of the Gurdwaras of a city, and directions, shown inside the app beside OpenStreetMap. The app says once, before the first Google map, that Google receives the place and, for directions, the start point. No key, no Google ratings, photos or lists. Off: OpenStreetMap only. Which map opens first is set on Gurdwaras by city.",
   feat_simran: 'A tap counter for Naam Simran with daily history.',
   feat_sakhis: 'Short stories from Sikh history, written in your own words.',
   feat_sggs: 'Read Sri Guru Granth Sahib Ji by Ang, with bookmarks, first-letter search and recent Angs offline.',
@@ -1959,18 +1960,19 @@ function gurdwarasScreen(row, seq) {
   const at = { lat: 31.62, lon: 74.877, label: 'Sri Harmandir Sahib, Amritsar' };
   $('#pvBody').innerHTML = `<div class="pv-body"><div class="pv-over ink">FIND A GURDWARA</div><h2 class="pv-title">Gurdwaras near you</h2><div class="pv-box"><p style="margin:0">${esc(AV.LOCATION_NOTICE)}</p></div><div id="pvPlaces"></div></div>`;
   $('#pvTools').innerHTML = `<button type="button" class="primary" id="pvPlay">Test a search: 5 km around ${esc(at.label)}</button>`;
-  $('#pvExtra').innerHTML = '<p class="pv-status" id="pvStatus">Runs the same OpenStreetMap search the app runs, for a fixed place (your own location is never used here).</p>';
+  $('#pvExtra').innerHTML = '<p class="pv-status" id="pvStatus">Runs the same search the app runs, for a fixed place (your own location is never used here).</p>';
   $('#pvPlay').onclick = async () => {
-    $('#pvPlay').disabled = true; pvStatus('Asking OpenStreetMap (overpass-api.de)…');
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 35000);
+    $('#pvPlay').disabled = true; pvStatus('Asking this server…');
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 35000), from = Date.now();
     try {
-      const r = await fetch(AV.OVERPASS, { method: 'POST', body: new URLSearchParams({ data: AV.overpassQuery(at, 5) }), signal: ctl.signal });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const places = AV.overpassPlaces(await r.json(), at);
+      // The same address the app asks first (backend/gurdwarafind.js).
+      const r = await fetch(`/api/gurdwaras/near?lat=${at.lat}&lon=${at.lon}&km=5`, { signal: ctl.signal }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      const places = AV.overpassPlaces(j, at).filter((p) => p.km <= 5);
       if (!pvLive(seq)) return;
       $('#pvPlaces').innerHTML = places.length ? `<ol class="pv-list">${places.slice(0, 15).map((p) => `<li><b>${esc(p.name)}</b> <span class="pv-mute">${p.km < 1 ? `${Math.round(p.km * 1000)} m` : `${p.km.toFixed(1)} km`}</span></li>`).join('')}</ol>` : '<div class="pv-off">No Gurdwaras found.</div>';
-      pvStatus(`OpenStreetMap answered: ${places.length} places within 5 km.`);
-    } catch (e) { if (pvLive(seq)) pvStatus(`OpenStreetMap did not answer (${e.name === 'AbortError' ? 'timed out' : e.message}). The app would try its mirror next.`); }
+      pvStatus(`Answered in ${((Date.now() - from) / 1000).toFixed(1)} seconds: ${places.length} places within 5 km, read from OpenStreetMap on ${new Date(j.at).toLocaleDateString()}.`);
+    } catch (e) { if (pvLive(seq)) pvStatus(`This server has no answer (${e.name === 'AbortError' ? 'timed out' : e.message}). The app would then ask OpenStreetMap itself.`); }
     finally { clearTimeout(timer); const b = $('#pvPlay'); if (b) b.disabled = false; }
   };
 }
@@ -2188,6 +2190,7 @@ async function showList(k) {
     ${PLAY_KINDS[k] ? '<div class="pills" id="playPills"></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
     ${k === 'radio' ? '<div class="card section" id="stationCheck" style="margin-top:20px"></div>' : ''}
+    ${k === 'city_gurdwaras' ? '<div class="card section" id="gurdwaraFinder" style="margin-top:20px"></div>' : ''}
     ${k === 'vyakhya' ? '<div class="card section" id="coverage" aria-live="polite" style="margin-top:20px"><p class="hint">Checking which banis and Ang ranges still lack audio katha…</p></div>' : ''}
     <p class="hint foot">${PLAY_KINDS[k] ? `Play (next to Preview): ${esc(AP.PLAY_HOW[PLAY_KINDS[k]])} Nothing is copied to our server. ` : ''}${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}${searchOn() ? 'Press <kbd>/</kbd> to search every list; the small box filters this one.' : 'Press <kbd>/</kbd> to search.'} Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
@@ -2197,6 +2200,7 @@ async function showList(k) {
   $$('[data-filter]').forEach((el) => el.onchange = () => { view.filters[el.dataset.filter] = el.value; view.shown = PAGE_ROWS; renderTable(); });
   renderTable();
   if (k === 'radio') { paintStationCheck(); followStationCheck(); }
+  if (k === 'city_gurdwaras') paintGurdwaraFinder(); // search and maps (backend/admingurdwaras.js)
   if (k === 'vyakhya') renderCoverage();
 }
 // Vyakhya: which Nitnem banis and Guru Granth Sahib Ang ranges have no audio katha yet (hidden rows and sources not counted).
@@ -3160,6 +3164,7 @@ function openForm(def, row) {
       <div class="err" id="formErr" role="alert"></div></div>
     <div class="dfoot"><div class="left"><span class="dirty" id="dirty">Unsaved changes</span><span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span></div>
       <button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">${row ? 'Save changes' : 'Add item'}</button></div>`;
+  if (current === 'city_gurdwaras') wireGurdwaraForm(form); // paste a map link, see the pin (backend/admingurdwaras.js)
   const initial = snapshot(form);
   const isDirty = () => snapshot(form) !== initial;
   form.oninput = form.onchange = () => $('#dirty').classList.toggle('show', isDirty());
@@ -4486,6 +4491,7 @@ $('#navBaniGaps').onclick = () => go(showBaniGaps);
 /* adminstructure.js */
 /* adminpeople.js */
 /* adminhealth.js */
+/* admingurdwaras.js */
 
 // ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
 // The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two

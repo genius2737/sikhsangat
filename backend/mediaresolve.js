@@ -8,6 +8,7 @@
 // embed.music.apple.com. A youtube.com, youtu.be, soundcloud.com, open.spotify.com or music.apple.com address is turned
 // into that provider's allowed embed address; nothing is downloaded, proxied or copied, and nothing autoplays.
 // A map (OpenStreetMap's own embeddable map, for Gurdwaras) is not media: mapFor gives it; it never plays anything.
+// Google's own map (feat_gurdwara_google_map) is framed only by the Gurdwara map screen, in the exact forms googleMap builds.
 // Zero dependencies. Used by server.js (Node), inlined into admin.html (browser: window.MediaResolve), and imported by
 // the app through src/links/embed.ts (types in mediaresolve.d.ts). Tests: backend/mediaresolve.test.js.
 (function (root, factory) {
@@ -21,6 +22,7 @@
     module.exports.resolveMedia = M.resolveMedia; module.exports.officialEmbed = M.officialEmbed; module.exports.isAllowedEmbed = M.isAllowedEmbed;
     module.exports.isMapEmbed = M.isMapEmbed; module.exports.playsOn = M.playsOn; module.exports.embedMayLoad = M.embedMayLoad;
     module.exports.mapEmbed = M.mapEmbed; module.exports.mapPage = M.mapPage; module.exports.mapFor = M.mapFor;
+    module.exports.GOOGLE_MAP_SRC = M.GOOGLE_MAP_SRC; module.exports.googleMap = M.googleMap; module.exports.isGoogleMapEmbed = M.isGoogleMapEmbed; module.exports.googleMapMayLoad = M.googleMapMayLoad;
     module.exports.youtubeLive = M.youtubeLive; module.exports.youtubeUploads = M.youtubeUploads; module.exports.youtubeVideo = M.youtubeVideo;
   } else root.MediaResolve = factory();
 }(typeof self !== 'undefined' ? self : this, function () {
@@ -222,6 +224,62 @@
     return null;
   }
 
+  // ---------- Google's own map frame (feat_gurdwara_google_map; the Gurdwara map screen only) ----------
+  // Google Maps' keyless embed: a map to look at, no key, nothing read from it or copied. Four forms and nothing else:
+  //   place   ?q=<lat>,<lon>(<name>)&z=<zoom>&output=embed
+  //   near    ?q=gurdwara near <place>&z=<zoom>&output=embed
+  //   area    ?q=gurdwara&ll=<lat>,<lon>&z=<zoom>&output=embed
+  //   route   ?saddr=<start>&daddr=<lat>,<lon>&dirflg=<d, w or r>&output=embed
+  // Google answers each with a redirect to /maps/embed?origin=mfe&pb=... (seen 26 Dec 2026), which works in a frame only.
+  // Not on EMBED_ALLOWLIST or in CSP_FRAME_SRC: the TV page and the media frames can never show it.
+  const GOOGLE = 'https://www.google.com';
+  const GOOGLE_MAP_SRC = `${GOOGLE}/maps ${GOOGLE}/maps/embed`;
+  const mapNumber = (n, max) => (typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= max ? String(Math.round(n * 1e5) / 1e5) : '');
+  const mapPoint = (p) => { const a = mapNumber(p && p.lat, 90), b = mapNumber(p && p.lon, 180); return a && b ? `${a},${b}` : ''; };
+  // A place's name as Google may be told it: one line, no brackets (they mark the name in the address), 100 characters.
+  const mapWords = (v) => s(v).replace(/[\u0000-\u001f\u007f()<>"]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  const mapUrl = (parts) => `${GOOGLE}/maps?${parts.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}&output=embed`;
+  const googleMap = {
+    place: (p, name) => { const at = mapPoint(p), n = mapWords(name); return at ? mapUrl([['q', n ? `${at}(${n})` : at], ['z', '16']]) : ''; },
+    near: (place) => { const n = mapWords(place); return n ? mapUrl([['q', `gurdwara near ${n}`], ['z', '12']]) : ''; },
+    area: (p) => { const at = mapPoint(p); return at ? mapUrl([['q', 'gurdwara'], ['ll', at], ['z', '12']]) : ''; },
+    // from: a place typed by the person, or a point.
+    route: (from, to, by) => {
+      const a = from && typeof from === 'object' ? mapPoint(from) : mapWords(from), b = mapPoint(to);
+      return a && b ? mapUrl([['saddr', a], ['daddr', b], ['dirflg', by === 'w' || by === 'r' ? by : 'd']]) : '';
+    },
+  };
+  const POINT = /^-?\d{1,2}(\.\d{1,5})?,-?\d{1,3}(\.\d{1,5})?$/, WORDS = /^[^\u0000-\u001f\u007f()<>"]{1,100}$/, ZOOM = /^([1-9]|1\d|2[01])$/;
+  function googleParams(url, path) {
+    const u = parse(url);
+    if (!u || u.origin !== GOOGLE || u.pathname !== path || u.username || u.password || u.hash) return null;
+    const out = {};
+    for (const [k, v] of u.searchParams) { if (Object.prototype.hasOwnProperty.call(out, k)) return null; out[k] = v; }
+    return out;
+  }
+  // True only for the four forms above, whole: every part known, none twice, nothing added.
+  function isGoogleMapEmbed(url) {
+    const p = googleParams(url, '/maps');
+    if (!p || p.output !== 'embed') return false;
+    const has = (...keys) => Object.keys(p).sort().join() === [...keys, 'output'].sort().join();
+    if (has('q', 'z')) {
+      if (!ZOOM.test(p.z)) return false;
+      const m = /^([^(]*)(?:\((.*)\))?$/.exec(p.q);
+      if (m && POINT.test(m[1])) return m[2] === undefined || WORDS.test(m[2]);
+      return p.q.startsWith('gurdwara near ') && WORDS.test(p.q.slice(14));
+    }
+    if (has('q', 'll', 'z')) return p.q === 'gurdwara' && POINT.test(p.ll) && ZOOM.test(p.z);
+    return has('saddr', 'daddr', 'dirflg') && (POINT.test(p.saddr) || WORDS.test(p.saddr)) && POINT.test(p.daddr) && /^[dwr]$/.test(p.dirflg);
+  }
+  // What the phone's map WebView may load at all, in any frame: our own small page that holds the frame, the forms above,
+  // and the address Google answers them with. A larger map, a place page, a sign-in or another app's link is dropped.
+  function googleMapMayLoad(url) {
+    const req = s(url);
+    if (req === 'about:blank' || req === 'about:srcdoc' || isGoogleMapEmbed(req)) return true;
+    const p = googleParams(req, '/maps/embed');
+    return !!p && Object.keys(p).sort().join() === 'origin,pb' && p.origin === 'mfe';
+  }
+
   // ---------- enforcement shared by every frame and embed WebView ----------
   // Web: the only sandbox a media frame gets. No allow-popups, no allow-top-navigation: nothing inside can open a tab,
   // a window or move our page.
@@ -251,5 +309,6 @@
   return {
     EMBED_ALLOWLIST, EMBED_ORIGINS, MAP_ORIGIN, REASON, YOUTUBE_CHANNELS, FRAME_SANDBOX, FRAME_REFERRER, CSP_FRAME_SRC, CSP_MEDIA_SRC,
     resolveMedia, officialEmbed, isAllowedEmbed, isMapEmbed, playsOn, embedMayLoad, mapEmbed, mapPage, mapFor, youtubeLive, youtubeUploads, youtubeVideo,
+    GOOGLE_MAP_SRC, googleMap, isGoogleMapEmbed, googleMapMayLoad,
   };
 }));

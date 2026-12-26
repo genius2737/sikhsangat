@@ -154,13 +154,14 @@ const looseFrames = frameFiles.filter((f) => (code(read(f)).match(FRAME) || []).
 for (const f of looseFrames) console.error('  frame without sandbox and referrer policy:', rel(f));
 ok(frameFiles.length >= 4 && looseFrames.length === 0, `every app frame (${frameFiles.length} files) has a sandbox without popups or top navigation, and a referrer policy`);
 // 3. The embed WebViews (players) never fall back to another page: no openLink, one window, every address checked.
-const PLAYERS = ['src/listen/OfficialEmbed.tsx', 'src/amritvela/Player.tsx', 'src/amritvela/SoundPlayer.tsx'];
+const PLAYERS = ['src/listen/OfficialEmbed.tsx', 'src/amritvela/Player.tsx', 'src/amritvela/SoundPlayer.tsx', 'src/gurdwaras/GoogleMap.tsx'];
 for (const f of PLAYERS) {
   const t = code(read(path.join(ROOT, f)));
   ok(!/openLink|Linking\./.test(t) && /setSupportMultipleWindows=\{false\}/.test(t) && /onShouldStartLoadWithRequest=\{allow\}/.test(t), `${f}: no openLink, one window, every address decided by allow`);
 }
 ok(/embedMayLoad\(url, req\.url, req\.isTopFrame\)/.test(read(path.join(ROOT, 'src/listen/OfficialEmbed.tsx'))), 'OfficialEmbed.tsx: the top frame may load only the player\'s own address (embedMayLoad)');
 ok(/isAllowedEmbed\(url\)/.test(read(path.join(ROOT, 'src/listen/OfficialEmbed.tsx'))) && /isAllowedEmbed\(url\)/.test(read(path.join(ROOT, 'src/listen/OfficialEmbed.web.tsx'))), 'both embed components refuse an address off the allowlist');
+ok(/googleMapMayLoad\(r\.url\)/.test(read(path.join(ROOT, 'src/gurdwaras/GoogleMap.tsx'))) && ['', '.web'].every((x) => /isGoogleMapEmbed\(url\)/.test(read(path.join(ROOT, `src/gurdwaras/GoogleMap${x}.tsx`)))), 'Google\'s map: only its own exact addresses are framed, and the phone\'s WebView may load nothing else');
 // 4. No media control falls back to opening a page when something does not play.
 ok(!/Open original page/.test(code(read(path.join(ROOT, 'src/listen/NowPlaying.tsx')))), 'the player offers no page to open when a track fails');
 // 5. The website, the dashboard and /tv carry the frame allowlist as their CSP.

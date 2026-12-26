@@ -80,7 +80,7 @@ explorer) and answer each declaration Play asks for.
 
 | Permission | From | Used by | Play needs |
 |---|---|---|---|
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | app.json, expo-location | Gurdwara finder, foreground only | Data safety (done). No background location is asked. |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | app.json, expo-location | Gurdwara finder and directions to a Gurdwara, foreground only | Data safety (done). No background location is asked. |
 | `POST_NOTIFICATIONS` | app.json | Reminders, Gurbani alarm | Nothing extra |
 | `SCHEDULE_EXACT_ALARM` | app.json | Gurbani alarm (feat_kirtan_alarm, on) | On Android 14+ this is off for new installs until the person allows it in system settings. **Phone test:** does the alarm still ring on time, or does the app need to send the person to that setting? (NEEDS-HUMAN) |
 | `RECORD_AUDIO` | expo-audio plugin | Sing Kirtan takes, Learn Gurmukhi recordings | Data safety: Audio only for recorder codes (done) |

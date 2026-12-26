@@ -55,12 +55,12 @@ Learn and grow
 For the family and the Sangat
 - Sakhis and the lives of the ten Gurus, in plain words, with the sources they draw on.
 - Baby names, with the first letter of today's Hukamnama for Naam Karan.
-- A Gurdwara finder: find Gurdwaras near you on OpenStreetMap, with directions inside the app.
+- A Gurdwara finder: find Gurdwaras near you or in any city, with maps and directions inside the app.
 
 Made with respect
 - No ads and no account needed.
 - What you save stays on your phone: favourites, progress, Simran counts and reminders.
-- Your location is used only when you search for Gurdwaras, and is never saved.
+- Your location is used only when you search for Gurdwaras or ask the way to one, and is never saved.
 - Gurbani from BaniDB. Map data © OpenStreetMap contributors.
 
 New sections are added over time, once they have been checked.

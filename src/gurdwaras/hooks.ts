@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { shareWords } from '@/share';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, type Tr, osmUrl, shareText, shownName, toSaved } from './logic';
-import { openLink } from '@/links/open';
+import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, type Tr, shareText, shownName, toSaved } from './logic';
+import { router } from 'expo-router';
+import { placeParams, townParams, aroundParams, setAround } from './maps';
 
 // The last results, for offline viewing. Holds Gurdwara names, distances and coordinates only, never the search origin.
 const SAVED_KEY = 'sangat-saathi:gurdwaras:last:v1';
@@ -56,10 +57,29 @@ export async function locate(onAllowed?: () => void): Promise<LocateResult> {
   }
 }
 
-// The place on OpenStreetMap's own embeddable map, inside the app (owner, 30 Nov 2026: nothing opens the maps app or
-// any other app). The viewer turns the OpenStreetMap link into its map embed (src/links/embed.ts).
-export function openMap(p: Place) {
-  openLink(osmUrl(p), { title: shownName(p.name), source: 'OpenStreetMap' });
+// The place on Google's or OpenStreetMap's own map, inside the app (owner, 30 Nov 2026: nothing opens the maps app or
+// any other app): our Gurdwara map screen (app/gurdwara-map.tsx). `way`: it opens on Directions.
+export function openMap(p: Origin & { name: string }, way = false) {
+  router.push({ pathname: '/gurdwara-map', params: placeParams({ ...p, name: shownName(p.name) }, way) } as never);
+}
+// The Gurdwaras of a searched area on the map: a town by its name; the person's own area is handed over in memory only.
+export function openAreaMap(origin: Origin, town: string) {
+  if (!town) setAround(origin);
+  router.push({ pathname: '/gurdwara-map', params: town ? townParams(town, origin) : aroundParams() } as never);
+}
+
+// "Google receives..." is read once, before the first Google map (app/gurdwara-map.tsx). Kept on this phone only.
+const GOOGLE_READ_KEY = 'sangat-saathi:gurdwaras:google-map:v1';
+let googleRead: boolean | null = null;
+export function useGoogleNote(): [boolean | null, () => void] {
+  const [read, setRead] = useState<boolean | null>(googleRead);
+  useEffect(() => {
+    if (googleRead !== null) return;
+    let live = true;
+    AsyncStorage.getItem(GOOGLE_READ_KEY).then((v) => v === 'yes', () => false).then((v) => { googleRead ??= v; if (live) setRead(googleRead); });
+    return () => { live = false; };
+  }, []);
+  return [read, useCallback(() => { googleRead = true; setRead(true); AsyncStorage.setItem(GOOGLE_READ_KEY, 'yes').catch(() => {}); }, [])];
 }
 
 export const sharePlace = (p: Place, tr?: Tr) => { shareWords({ title: shownName(p.name), message: shareText(p, tr) }); };

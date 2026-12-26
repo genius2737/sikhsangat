@@ -40,3 +40,12 @@ export function mapFor(url: string): MapHit | null;
 export function youtubeLive(channelId: string): string;
 export function youtubeUploads(channelId: string): string;
 export function youtubeVideo(id: string): string;
+// Google's own map frame (feat_gurdwara_google_map): '' when a point or a name is missing.
+type MapPoint = { lat: number; lon: number };
+export const GOOGLE_MAP_SRC: string;
+export const googleMap: {
+  place(p: MapPoint, name?: string): string; near(place: string): string; area(p: MapPoint): string;
+  route(from: string | MapPoint, to: MapPoint, by?: 'd' | 'w' | 'r'): string;
+};
+export function isGoogleMapEmbed(url: string): boolean;
+export function googleMapMayLoad(url: string): boolean;

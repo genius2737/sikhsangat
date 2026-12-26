@@ -54,6 +54,9 @@ export const BANIDB_CREDIT = 'Gurbani text and translations courtesy of BaniDB (
 // wherever its data is shown (openstreetmap.org/copyright).
 export const OSM_CREDIT = 'Maps and Gurdwara details © OpenStreetMap contributors, under the Open Database Licence (openstreetmap.org/copyright).';
 
+// Google's own map on the Gurdwara map screen (feat_gurdwara_google_map): Google's frame, with Google's own credit inside it.
+export const GOOGLE_MAP_CREDIT = 'The Google map is Google’s own, shown in Google’s frame with Google’s credit. Nothing from it is copied or kept in the app.';
+
 // Fonts bundled in assets/fonts, each under the SIL Open Font Licence 1.1. Fraunces, DM Sans and Noto Sans Gurmukhi
 // are named in the design brief but are not in the app yet; they are added here when their files are.
 export const FONTS: SourceRow[] = [

@@ -75,5 +75,20 @@ ok(M.embedMayLoad(P, 'about:blank', true), 'about:blank');
 ok(M.mapFor('https://www.openstreetmap.org/?mlat=31.62&mlon=74.8765#map=15/31.62/74.8765').url.startsWith('https://www.openstreetmap.org/export/embed.html?bbox='), 'OpenStreetMap link -> its embeddable map');
 ok(kind('https://www.openstreetmap.org/?mlat=31.62&mlon=74.8765') === 'blocked', 'a map is not media');
 
+// Google's own map (feat_gurdwara_google_map): four exact forms, nothing else of Google's.
+const G = M.googleMap, spot = { lat: 31.62, lon: 74.8765 };
+ok(G.place(spot, 'Sri (Test) "Sahib"') === 'https://www.google.com/maps?q=31.62%2C74.8765(Sri%20Test%20Sahib)&z=16&output=embed', 'Google map of a place, its name without brackets');
+const forms = [G.place(spot, 'A & B, ਗੁਰਦੁਆਰਾ'), G.place(spot), G.near('Hyderabad, India'), G.area({ lat: 17.39, lon: 78.49 }), G.route('Amritsar Junction', spot, 'w'), G.route({ lat: 31.633, lon: 74.867 }, spot, 'r'), G.route('10 High St', spot)];
+ok(forms.every((u) => M.isGoogleMapEmbed(u) && M.googleMapMayLoad(u)), 'every address we build is one we allow');
+ok(forms[6].includes('dirflg=d') && G.route('', spot) === '' && G.route('x', { lat: 91, lon: 0 }) === '' && G.place({ lat: NaN, lon: 1 }) === '' && G.near(' () ') === '', 'by car unless asked otherwise; nothing without a start, a place or a name');
+const bad = ['https://www.google.com/maps?q=1,2&z=16', 'https://www.google.com/maps?q=1,2&z=16&output=embed&output=x', 'https://www.google.com/maps?q=1,2&z=16&output=embed&continue=https://a.b', 'http://www.google.com/maps?q=1,2&z=16&output=embed',
+  'https://maps.google.com/maps?q=1,2&z=16&output=embed', 'https://www.google.com.evil.org/maps?q=1,2&z=16&output=embed', 'https://a:b@www.google.com/maps?q=1,2&z=16&output=embed', 'https://www.google.com/maps/place/x?q=1,2&z=16&output=embed',
+  'https://www.google.com/maps?q=pizza&z=16&output=embed', 'https://www.google.com/maps?q=gurdwara near <b>&z=12&output=embed', 'https://www.google.com/maps?saddr=x&daddr=somewhere&dirflg=d&output=embed', 'https://www.google.com/url?q=1,2&z=16&output=embed', 'https://www.google.com/maps?q=1,2&z=99&output=embed', '', 'javascript:alert(1)'];
+ok(bad.every((u) => !M.isGoogleMapEmbed(u) && !M.googleMapMayLoad(u)), 'anything else is refused, whatever it looks like');
+ok(M.googleMapMayLoad('https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s31.62,74.8765!6i16') && M.googleMapMayLoad('about:blank'), 'the phone loads our own page and the address Google answers with');
+ok(['https://www.google.com/maps/embed?origin=mfe&pb=x&next=y', 'https://www.google.com/maps/@31.6,74.8,15z', 'https://accounts.google.com/', 'https://www.google.com/', 'intent://maps.google.com/#Intent;scheme=https;end', 'geo:1,2', 'comgooglemaps://?q=1', 'maps://'].every((u) => !M.googleMapMayLoad(u)), 'a larger map, a sign-in, the Maps app: never');
+ok(!M.isAllowedEmbed(forms[0]) && !M.isMapEmbed(forms[0]) && M.mapFor(forms[0]) === null && kind(forms[0]) === 'blocked' && !/google/.test(M.CSP_FRAME_SRC), 'the media frames, the TV page and the dashboard cannot show it');
+ok(M.GOOGLE_MAP_SRC === 'https://www.google.com/maps https://www.google.com/maps/embed', 'the two exact addresses the website may frame');
+
 if (fail) { console.error(`\n${fail} failed`); process.exit(1); }
 console.log('\nmediaresolve: all passed');

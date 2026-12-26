@@ -316,12 +316,12 @@ await test('round 3: the card shows the address, timings, langar, Directions and
   assert.match(card, /\{p\.address \?/);
   assert.match(card, /if \(!hours && !p\.langar\) return null/);
   assert.match(card, /const contact = details && \(!!p\.phone \|\| !!website\)/);
-  assert.match(card, /openLink\(directionsUrl\(p\)/, 'directions open inside the app');
+  assert.match(card, /onPress=\{\(\) => openMap\(p, true\)\}/, 'directions open inside the app, on the Gurdwara map screen');
   assert.match(card, /openLink\(p\.website!/, 'the website opens inside the app');
   assert.doesNotMatch(card, /Linking|tel:/, 'the phone number is text, never the dialler');
   assert.match(card, /Clipboard\.setStringAsync\(p\.phone \?\? ''\)/, 'a Copy button copies the number, on the phone and the website');
   assert.match(card, /<Text selectable[^>]*>\{p\.phone\}/, 'the number can also be selected');
-  assert.match(card, /const route = details && !isDeadHere\(directionsUrl\(p\)\)/, 'on the website, where the route page cannot be shown, there is no Directions button');
+  assert.match(card, /const route = details && \(google \|\| !isDeadHere\(directionsUrl\(p\)\)\)/, 'on the website with the Google map off, where no directions can be shown, there is no Directions button');
 });
 
 await test('H18: the word Gurdwara reads the same however the map spells it, and the map\'s own name stays reachable', () => {

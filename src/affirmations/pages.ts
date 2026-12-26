@@ -8,7 +8,7 @@
 // The address is the file's path in app/ without the "(tabs)" folder and "index", with [id] kept as written.
 export const OPEN_PAGES = [
   '/more', '/account', '/feedback', '/privacy', '/credits', '/calendar', '/names', '/news', '/news-gallery',
-  '/gurdwaras', '/historic-gurdwaras', '/my-gurdwaras',
+  '/gurdwaras', '/historic-gurdwaras', '/my-gurdwaras', '/gurdwara-map',
   '/familytree', '/familytree/edit', '/familytree/person', '/familytree/tree',
   '/kirat', '/kirat/[id]', '/kirat/mine', '/kirat/post', '/professionals', '/professionals/register', '/seva', '/seva/board',
   '/affirmations', '/affirmations/background', '/affirmations/list', '/affirmations/lists', '/affirmations/settings', '/affirmations/voice',
@@ -52,7 +52,7 @@ export const pageAllowed = (path: string) => { const p = pageOf(path); return p 
 // (H16). The first part of the address covers a whole section.
 export const OWN_SOUND = [
   '/amritvela', '/harmonium', '/learn', '/gurmukhi', '/voice', '/listen', '/radio', '/player', '/kirtan-karaoke', '/library/karaoke', '/sing',
-  '/sangrand', '/view', '/affirmations/play',
+  '/sangrand', '/view', '/affirmations/play', '/gurdwara-map', // the map was shown at /view before, and keeps its quiet
 ] as const;
 export const ownSound = (path: string) => {
   const clean = '/' + parts(String(path || '/').split(/[?#]/)[0]).join('/');
