@@ -72,7 +72,6 @@ function GameList() {
   return (
     <Screen grid>
       {title}
-      <Text accessibilityRole="header" style={[typo('title', ct('Falling notes'), 25 * s, 34 * s), { color: t.ink }]}>{ct('Falling notes')}</Text>
       <Para size={16 * s} line={24 * s} style={{ marginTop: 6 }}>{ct('Notes fall toward the keys. Tap the right key at the moment each note touches them. It works without the internet.')}</Para>
 
       <LHeading x={x}>{ct('Speed')}</LHeading>

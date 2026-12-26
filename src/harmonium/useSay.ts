@@ -4,7 +4,8 @@
 import { useCallback } from 'react';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { saidIn, sayTutor, surIn } from '@/words/words';
-import { keyName } from './logic';
+import { fonts, typo } from '@/ui';
+import { keyLabel, keyName, markWord, type Labels } from './logic';
 
 export function useHarmSay() {
   const lang = useChromeLang();
@@ -18,6 +19,17 @@ export function useSur() {
   const lang = useChromeLang();
   return useCallback((names: string) => surIn(lang, names), [lang]);
 }
+/** What a drawn key shows, in the letters of the app language, so the key says the same as the lesson beside it ("ਕੋਮਲ ਰੇ"):
+ *  keyLabel() with its name in those letters, and `mark`, its "komal" or "tivra". Western names (C4) stay as they are. */
+export function useKeyLabel() {
+  const sur = useSur();
+  return useCallback((key: number, labels: Labels, shift: number) => {
+    const l = keyLabel(key, labels, shift), mark = markWord(l), full = sur(mark ? `${mark} ${l.text}` : l.text);
+    return { ...l, text: sur(l.text), mark: mark && full.slice(0, full.lastIndexOf(' ')) };
+  }, [sur]);
+}
+/** The letters of a name on a key: Gurmukhi and Devanagari in their own fonts, with room for their signs. */
+export const keyFace = (text: string, size: number) => (/^[\x20-\u024F\u266F\u266D]*$/.test(text) ? { fontFamily: fonts.bold, fontSize: size } : typo('bodyStrong', text, size));
 // The words the names below are put together from; each is in src/harmonium/screenStrings.ts.
 const OCTAVES: Record<string, string> = { low: 'low octave', middle: 'middle octave', high: 'high octave', top: 'top octave' };
 /** A Western pitch as a screen reader says it, "C sharp 4": the letter stays, "sharp" is said in the app language. */

@@ -29,6 +29,7 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { AidLines } from '@/reading/AidLines';
 import { LanguageChooser } from '@/reading/LanguageChooser';
+import { SS } from '@/search/scopes';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { dropSourceCodes, sourceChipLabel, unknownSource } from '@/devnotes/logic';
@@ -152,7 +153,7 @@ export function SourceSearch() {
       {needsDropdown(SEARCH_SOURCES.length) ? (
         <View style={{ paddingBottom: 10 }}>
           <Dropdown
-            label={L.search}
+            label={SS.chips[lang]}
             value={src}
             choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, SOURCES[s][lang], hideDev || !DEBUG) }))}
             onChange={setSrc}
@@ -201,7 +202,7 @@ export function SourceSearch() {
             onPress={to ? () => openTarget(to, h.id) : undefined}
             disabled={!to}
             accessibilityRole="button"
-            accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source].en : ''} ${where}`}
+            accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source][lang] : ''} ${where}`}
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>

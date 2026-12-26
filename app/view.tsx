@@ -32,6 +32,7 @@ export default function View_() {
   const saved = useSavedPages();
   const p = useLocalSearchParams<{ url?: string; title?: string; source?: string; snippet?: string; published?: string; page?: string; nosaved?: string }>();
   const url = one(p.url);
+  const from = sourceLine(url, one(p.source), ct);
   // A page of the four sites with saved copies: the list of saved pages may still be on its way (a cold start), so the
   // screen waits for it (3 seconds at most) before it decides, and never moves away once it has drawn the page.
   // nosaved=1: the reader found no saved copy and sent the page here (src/savedpages), so it is shown as a page.
@@ -52,10 +53,10 @@ export default function View_() {
     <Stack.Screen options={{
       title,
       // One line, inside the room left by Back, so a long title never pushes the screen wider than the phone.
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 150) }]}>{title}</Text>,
+      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 160) }]}>{title}</Text>,
       headerLeft: () => (
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={ct(LINK_TEXT.back)} hitSlop={6}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
+          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12, paddingRight: 8 }}>
           <Icon name="chevron-back" size={22} color={t.ink} />
           <Text style={[typo('label', ct(LINK_TEXT.back)), { color: t.ink }]}>{ct(LINK_TEXT.back)}</Text>
         </Pressable>
@@ -86,7 +87,7 @@ export default function View_() {
       {header}
       <View testID="link-viewer-source" style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: t.line, backgroundColor: t.card, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="globe-outline" size={16} color={t.sub} />
-        <Text numberOfLines={2} style={[typo('small', sourceLine(url, one(p.source), ct)), { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source), ct)}</Text>
+        <Text numberOfLines={2} style={[typo('small', from), { color: t.sub, flex: 1 }]}>{from}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
         <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}

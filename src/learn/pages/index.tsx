@@ -61,7 +61,7 @@ function Home() {
         <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
         <LearnSearch />
         <Opener art={LearnPhatti} width={260} />
-        <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
+        {lang !== 'en' ? null : <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>}
         <LHeading x={x}>{ct('Who is learning?')}</LHeading>
         <P muted style={{ marginBottom: 14 }}>{ct('The levels are the same for everyone; this changes text size, pace and hints. It is kept on this phone unless you save online, needs no account, and you can change it any time.')}</P>
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
@@ -83,7 +83,7 @@ function Home() {
   const firstGap = x.roomy ? sp.gap + 6 : 14; // above the main button
   const lh = sp.line; // English line height
   // Words of the Today block, made once so typo() can pick the face and line height for the script they come out in.
-  const stepTitle = ct('Step {n} of {total}: {title}', { n: path.now + 1, total: path.total, title: path.title });
+  const stepTitle = ct('Step {n} of {total}: {title}', { n: path.now + 1, total: path.total, title: ct(path.title) });
   const stepIntro = ct('Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part.');
   const stepCount = ct('{passed} of {total} steps passed · {due} letters and words due for review', { passed: path.passed, total: path.total, due: path.due });
   const levelTitle = ct('Level {n}: {title}', { n: state.reached, title: ct(LEVELS[state.reached - 1].title) });
@@ -172,7 +172,7 @@ function Home() {
               x={x}
               left={<StepMark n={l.n} done={open && done} open={open} />}
               title={ct(l.title)}
-              extra={<Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
+              extra={ct(l.title).includes(l.gurmukhi) ? undefined : <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
               detail={open ? undefined : path.on && unitLevel(l.n) ? ct('Opens with the steps, or at 80% in level {n}', { n: l.n - 1 }) : ct('Opens at 80% in level {n}', { n: l.n - 1 })}
               disabled={!open}
               onPress={() => router.push(`/learn/level?n=${l.n}`)}

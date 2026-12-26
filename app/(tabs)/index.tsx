@@ -262,7 +262,7 @@ function FullHome() {
     <Screen top grid>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={[typo('heading', c.appName), { color: t.ink }]}>{c.appName}</Text>
+          <Text accessibilityRole="header" style={[typo('heading', ct(c.appName)), { color: t.ink }]}>{ct(c.appName)}</Text>
           <Text style={[typo('small', ct(c.tagline)), { color: t.sub }]}>{ct(c.tagline)}</Text>
         </View>
         {/* Search (feat_search): renders nothing while it is off. */}

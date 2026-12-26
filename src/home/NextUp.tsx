@@ -44,8 +44,8 @@ export default function NextUp({ always = false }: { always?: boolean }) {
     <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${category}, ${day}${spokenCaution}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
       <Text style={[typo('small', ct('Next up, {when}', { when })), { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
       <Text style={[typo('heading', title), { color: t.ink }]}>{title}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <CategoryDot event={e} />
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ height: typo('small', which).lineHeight, justifyContent: 'center' }}><CategoryDot event={e} /></View>
         <Text style={[typo('small', which), { color: t.sub, flex: 1 }]}>{which}</Text>
       </View>
       {e.needsReview ? <View style={{ marginTop: 4 }}><ReviewNote compact /></View> : null}

@@ -88,7 +88,7 @@ export function DronePanel({ x, onSounding }: { x: Experience; onSounding: (on: 
       <Hint x={x}>{ct(STYLES.find((s) => s.id === style)?.detail ?? '')}</Hint>
 
       <Heading x={x}>{ct('First string')}</Heading>
-      <Row>{TUNINGS.map((tt) => <Pill key={tt.id} label={tt.name} active={tuning === tt.id} onPress={() => setTuning(tt.id)} accessibilityLabel={ct('First string: {name}', { name: sur(tt.name) })} />)}</Row>
+      <Row>{TUNINGS.map((tt) => <Pill key={tt.id} label={sur(tt.name)} active={tuning === tt.id} onPress={() => setTuning(tt.id)} accessibilityLabel={ct('First string: {name}', { name: sur(tt.name) })} />)}</Row>
       <Hint x={x}>{ct(tn.detail)}</Hint>
 
       {style === 'tanpura' ? (

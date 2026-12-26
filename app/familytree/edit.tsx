@@ -95,7 +95,6 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
   return (
     <Screen>
       <Stack.Screen options={{ title }} />
-      <T bold size={20} style={{ marginBottom: 12 }}>{title}</T>
       <Notice text={err.top ?? ''} bad />
 
       <Field label={S.nameEnglish} value={f.name} onChange={set('name')} error={err.name} autoFocus={!editing} maxLength={80} />

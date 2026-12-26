@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { GText, H, P, Pill, column, type, typo, useTheme } from '@/ui';
+import { GText, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -11,6 +11,7 @@ import { ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
 import { FLAG, filterPersonalities, paragraphs, toPersonalities } from '@/review/logic';
+import { yearsIn } from '@/review/names';
 import { useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
@@ -40,8 +41,7 @@ export default function Personalities() {
   }, [scopes, three, all, q, kind, kinds]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: ct('Personalities and martyrs') }} />
-      <H>{ct('Sikh personalities and martyrs')}</H>
+      <Stack.Screen options={{ title: ct('Sikh personalities and martyrs') }} />
       <P muted style={{ marginBottom: 12 }}>{ct('Short pages in our own words, with the sources the facts were checked in.')}</P>
       <ReviewGate flag={FLAG.personalities} name={ct('Sikh personalities and martyrs')}>
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search names')} accessibilityLabel={ct('Search personalities and martyrs')} style={{ marginBottom: 12 }} />
@@ -55,12 +55,14 @@ export default function Personalities() {
         <WordLangChooser style={{ marginBottom: 12 }} />
         {list.map((p) => {
           const isOpen = open === p.id;
+          const name = ct(p.name), years = p.years && yearsIn(ct, p.years);
+          const about = [p.kind && ct(p.kind), years].filter(Boolean).join(' · ');
           return (
             <View key={p.id}>
-              <EntryRow label={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? ct('Hide the page') : ct('Read the page')}`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
-                <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
-                {p.gurmukhi ? <GText size={16}>{p.gurmukhi}</GText> : null}
-                <Text style={[typo('small', [ct(p.kind), p.years].filter(Boolean).join(' · ')), { color: t.sub }]}>{[ct(p.kind), p.years].filter(Boolean).join(' · ')}</Text>
+              <EntryRow label={`${name}${years ? ', ' + years : ''}. ${isOpen ? ct('Hide the page') : ct('Read the page')}`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
+                <Text style={[typo('heading', name), { color: t.ink }]}>{name}</Text>
+                {p.gurmukhi && p.gurmukhi !== name ? <GText size={16}>{p.gurmukhi}</GText> : null}
+                <Text style={[typo('small', about), { color: t.sub }]}>{about}</Text>
                 <View style={{ marginTop: 4 }}><InLangs quiet gap={4} texts={{ en: p.summary, pa: p.summaryPa, hi: p.summaryHi }}>{(x) => <Text style={[typo('body', x), { color: t.ink }]}>{x}</Text>}</InLangs></View>
               </EntryRow>
               {isOpen ? (

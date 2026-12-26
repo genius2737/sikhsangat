@@ -10,9 +10,9 @@ import { useScreenReader } from '@/learn/hooks';
 import { useChrome } from '@/chrome/useChrome';
 import { KEY_COLORS } from './Keyboard';
 import { webKeyProps } from './webKeys';
-import { useKeyName } from './useSay';
+import { keyFace, useKeyLabel, useKeyName } from './useSay';
 import { LOOKAHEAD_MS, type BoardPlan, type Run, type Song } from './game';
-import { keyAt, keyboardLayout, keyLabel, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from './logic';
+import { keyAt, keyboardLayout, MIDDLE_SA, type KeyboardLayout, type KeyRect, type Labels } from './logic';
 
 export const NOTE_H = 44;
 
@@ -32,6 +32,7 @@ export function FallingBoard({ song, run, now, height, labels, shift, highContra
   const ct = useChrome();
   const t = useTheme();
   const layout = useMemo(() => planLayout(song.plan, 10), [song.plan]);
+  const keyLabel = useKeyLabel();
   const shown = labels === 'none' ? 'sargam' : labels;
   const size = Math.round(15 * Math.min(textScale, 1.3));
   return (
@@ -56,7 +57,7 @@ export function FallingBoard({ song, run, now, height, labels, shift, highContra
             style={{ position: 'absolute', left: x, top: bottom - NOTE_H, width: w, height: NOTE_H, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center',
               backgroundColor: dark ? KEY_COLORS.black : KEY_COLORS.lit, borderWidth: highContrast ? 2 : 1, borderColor: dark ? KEY_COLORS.lit : KEY_COLORS.black, opacity: res ? 0.35 : 1 }}
           >
-            <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: size, color: dark ? KEY_COLORS.inkOnBlack : KEY_COLORS.litInk, textDecorationLine: l.komal ? 'underline' : 'none' }}>
+            <Text allowFontScaling={false} numberOfLines={1} style={[keyFace(l.text, size), { color: dark ? KEY_COLORS.inkOnBlack : KEY_COLORS.litInk, textDecorationLine: l.komal ? 'underline' : 'none' }]}>
               {l.text}{l.octave === 'taar' ? ' ·' : l.octave === 'ati-taar' ? ' ··' : ''}
             </Text>
           </View>
@@ -147,6 +148,7 @@ const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContras
 }) {
   const ct = useChrome();
   const keyName = useKeyName();
+  const keyLabel = useKeyLabel();
   const l = keyLabel(r.key, labels, shift);
   const bg = lit ? KEY_COLORS.lit : r.black ? (down ? KEY_COLORS.blackDown : KEY_COLORS.black) : down ? KEY_COLORS.whiteDown : KEY_COLORS.white;
   const ink = lit ? KEY_COLORS.litInk : r.black ? KEY_COLORS.inkOnBlack : KEY_COLORS.inkOnWhite;
@@ -155,7 +157,7 @@ const GameKey = memo(function GameKey({ r, labels, shift, down, lit, highContras
     <>
       {r.key === MIDDLE_SA ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: KEY_COLORS.sa }} /> : null}
       {l.text ? (
-        <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: size, color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }}>
+        <Text allowFontScaling={false} numberOfLines={1} style={[keyFace(l.text, size), { color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }]}>
           {l.text}{l.octave === 'taar' ? ' ·' : l.octave === 'ati-taar' ? ' ··' : ''}
         </Text>
       ) : null}

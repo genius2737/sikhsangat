@@ -93,7 +93,7 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
   const turn = (w: boolean) => { if (w === doWay) return; setDoWay(w); if (w) setPicked(null); setFailed(false); setLoading(true); };
   const mapHeight = Math.round(Math.max(300, Math.min(640, height - (doWay ? 420 : 300))));
 
-  const place = target.kind === 'place' ? target.name || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');
+  const place = target.kind === 'place' ? (target.name && ct(target.name)) || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');
   const title = doWay ? ct('Directions to {name}', { name: place }) : place;
   const googleUrl = doWay ? route?.url ?? '' : googleFor(target);
 

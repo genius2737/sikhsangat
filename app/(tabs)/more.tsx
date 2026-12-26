@@ -3,7 +3,7 @@ import { ArchTile, Screen } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { TileGroup } from '@/page/parts';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useAppLang } from '@/onboarding/store';
 import { NAME as PRO, type Lang as ProLang } from '@/professionals/name';
 import { useRegroup } from '@/structure/regroup';
@@ -16,6 +16,7 @@ import { shownSections, type MoreRoute } from '@/more/sections';
 export default function More() {
   const { on } = useContent();
   const ct = useChrome();
+  const lang = useChromeLang();
   const proLang = (useAppLang() as ProLang) || 'en';
   const regroup = useRegroup();
   useNewsReady(); // the News list is on the phone before News is opened
@@ -54,7 +55,7 @@ export default function More() {
     '/news': on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} detail={ct('Headlines from Punjabi and Sikh papers')} href="/news" /> : null,
     '/names': on('names') ? <ArchTile icon="happy" label={ct('Baby names')} detail={ct('Names and meanings')} href="/names" /> : null,
     // Kirat (feat_kirat): jobs, businesses and services posted by the sangat; needs the server for the posts.
-    '/kirat': on('kirat') && API_URL ? <ArchTile icon="business" label={ct('Kirat')} gurmukhi={ownWord('pa', 'Kirat') ?? NAME_GURMUKHI} detail={ct(SUBTITLE)} href="/kirat" /> : null,
+    '/kirat': on('kirat') && API_URL ? <ArchTile icon="business" label={ct('Kirat')} gurmukhi={lang === 'en' ? ownWord('pa', 'Kirat') ?? NAME_GURMUKHI : undefined} detail={ct(SUBTITLE)} href="/kirat" /> : null,
     // Punjabi and Sikh Professionals (feat_professionals): a directory, needs the server; its own words in three languages.
     '/professionals': on('professionals') && API_URL ? <ArchTile icon="person-add" label={PRO.title[proLang]} detail={PRO.detail[proLang]} href="/professionals" /> : null,
     '/familytree': on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} detail={ct('Kept on this phone only')} href="/familytree" /> : null,

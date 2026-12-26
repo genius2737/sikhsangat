@@ -79,7 +79,7 @@ export default function Read() {
       const i = ids.indexOf(target.n);
       out = u.verses;
       next = {
-        ...EMPTY, title: srcName(target.src), sub: [i >= 0 ? L.sectionN(i + 1) : '', u.writer ?? ''].filter(Boolean).join(' · '), source: target.src, fromCache: u.fromCache,
+        ...EMPTY, title: srcName(target.src), sub: [i >= 0 ? L.sectionN(i + 1) : '', ct(u.writer ?? '')].filter(Boolean).join(' · '), source: target.src, fromCache: u.fromCache,
         prev: i > 0 ? { ...target, n: ids[i - 1] } : null,
         next: i >= 0 && i < ids.length - 1 ? { ...target, n: ids[i + 1] } : null,
       };
@@ -126,7 +126,7 @@ export default function Read() {
         errorOf={extras.errorOf}
         errorExtra={
           <View style={[column, { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }]}>
-            <Pill label={SOURCES.G.en} icon="book-outline" onPress={() => router.push('/sggs')} />
+            <Pill label={srcName('G')} icon="book-outline" onPress={() => router.push('/sggs')} />
             <Pill label={regroup ? ({ pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ', en: 'Granths' })[lang] : L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
           </View>
         }
@@ -140,7 +140,7 @@ export default function Read() {
           <View style={{ marginBottom: 24 }}>
             <GText size={26} bold>{info.title}</GText>
             <Text style={[typo('small', info.fromCache ? L.offlineCopy : ''), { color: t.sub, marginTop: 2 }]}>
-              {[info.source ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${srcName(info.source)}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
+              {[info.source && ((DEBUG && !hideDev) || srcName(info.source) !== info.title) ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${srcName(info.source)}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
             </Text>
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>

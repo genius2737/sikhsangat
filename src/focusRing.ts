@@ -6,8 +6,8 @@ import type { Palette } from '@/ui';
 export const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0, boxShadow: 'none' } as object;
 
 // Frame style for a field: a hairline when idle, the deep gold line while focused (same width, so nothing jumps).
-export const frame = (t: Palette, focused: boolean) => ({
+export const frame = (t: Palette, focused: boolean, pad = 14) => ({
   borderWidth: focused ? 2 : 1,
   borderColor: focused ? t.icon : t.line,
-  paddingLeft: focused ? 13 : 14,
+  paddingLeft: focused ? pad - 1 : pad,
 });

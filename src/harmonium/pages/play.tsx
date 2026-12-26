@@ -215,7 +215,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
       {finger != null && lit.length === 1 && mode !== 'slow' ? <FingerNote name={sur(swaraName(lit[0]))} finger={finger} /> : null}
 
       <TutorTip x={x} where="piece" pieceType={piece.type} chapter={piece.lesson} slips={match.slips} />
-      <NotationView events={piece.parsed.events} at={at} x={x} />
+      <View style={{ marginTop: 10 }}><NotationView events={piece.parsed.events} at={at} x={x} /></View>
       {mode === 'slow' && tl ? <TaalGuide id={tl.id} beat={beat} x={x} /> : null}
 
       {match.done ? (

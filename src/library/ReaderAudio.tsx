@@ -18,7 +18,7 @@ import type { Verse } from '@/api/banidb';
 import { barText, waitingLong } from '@/reader/layout';
 import { useBaniTracks, useWordsState } from './hooks';
 import { useOffline } from './offline';
-import { artistLine, artistName, artistSpoken, readerBaniTracks, toListenItem } from './logic';
+import { artistLine, artistName, artistSpoken, creditIn, readerBaniTracks, toListenItem } from './logic';
 import { angSpan, followsByLength, gutkaQueue, onPage, pageTimes, sehajFor, sehajTrack, timingsOf, trackKey, type Place, type ReaderTrack } from '@/readaudio/logic';
 import { rat } from '@/readaudio/text';
 import type { Gutka } from '@/readaudio/useGutka';
@@ -226,7 +226,7 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
   const nameIn = (x: ReaderTrack) => (x.sehaj ? `${titleOf(x)} · ${artistName(x.artist)}` : `${artistName(x.artist)} · ${titleOf(x)}`);
   // A Gurmukhi title, singer or credit takes the 1.9 line height (typo), so one-line rows never cut its vowel signs.
   const headline = mine ? status : `${status}${several ? '' : ` · ${titleOf(track)}`}`;
-  const credits = `${artistLine(track)} · ${track.credit}`;
+  const credits = `${artistLine(track)} · ${creditIn(track.credit, ct)}`;
   const angs = titleOf(track);
   const timedNote = track.sehaj ? rat(audio.pageAt != null ? 'sehajAt' : audio.unplaced ? 'sehajFind' : 'sehajIn', lang, { angs }) : audio.part ? rat('part', lang) : ct(track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE);
 

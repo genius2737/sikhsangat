@@ -50,7 +50,8 @@ assert.equal(subtitle({ kind: 'library', artist: '', theme: '' }, pa), LISTEN_TE
 // Every ct('...') with a plain string in the listening screens has a Punjabi and Hindi line (or one written elsewhere).
 // Radio: every fixed English line of src/radio/logic.ts that the screen shows has a draft; names and places stay as written.
 for (const s of [RADIO.title, RADIO.intro, RADIO.off, RADIO.credit, RADIO.sgpcTitle, RADIO.otherTitle, RADIO.sikhnetDetail, RADIO.sgpcDetail, RADIO.sgpcYoutubeDetail, RADIO.otherDetail, ...Object.values(REGION_TEXT), ...KINDS.map((k) => k.label), ...REGIONS, WORLDWIDE, ...SIKHNET_GROUPS.map((g) => g.title)]) assert.ok(CHROME_TEXT[s], `no draft: ${s}`);
-assert.equal(trDetail('Amritsar · Plays here', pa), 'Amritsar · ' + LISTEN_TEXT['Plays here'].pa, 'a place stays, the phrase is written');
+assert.equal(trDetail('Amritsar · Plays here', pa), 'ਅੰਮ੍ਰਿਤਸਰ · ' + LISTEN_TEXT['Plays here'].pa, 'a place the word table has, and the phrase');
+assert.equal(trDetail('Some Town · Plays here', pa), 'Some Town · ' + LISTEN_TEXT['Plays here'].pa, 'a place it does not have stays, the phrase is written');
 assert.equal(trDetail('Plays here', (x) => x), 'Plays here');
 assert.equal(trSpoken('Station. Plays here. 3 sound qualities', pa), 'Station. ' + LISTEN_TEXT['Plays here'].pa + '. ' + chromeText('pa', '{n} sound qualities', { n: 3 }));
 assert.equal(creditText([{ id: 'sgpc', title: '', rows: [] }, { id: 'sikhnet', title: '', rows: [] }]), 'Radio is provided by SikhNet and the SGPC (Shiromani Gurdwara Parbandhak Committee). We are not affiliated with them.');

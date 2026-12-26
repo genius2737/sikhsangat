@@ -13,6 +13,7 @@ import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
 import { COUNTRIES, FLAG, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
 import { PANJ_TAKHT, historicGroups, historicIn } from '@/review/panjTakht';
+import { peopleIn, placeIn } from '@/review/names';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -85,20 +86,21 @@ export default function HistoricGurdwaras() {
 function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
-  const where = [`${g.place} · ${ct(g.country)}`, g.guru].filter(Boolean).join(' · ');
+  const name = ct(g.name), town = placeIn(ct, g.place);
+  const where = [`${town} · ${ct(g.country)}`, g.guru && peopleIn(ct, g.guru)].filter(Boolean).join(' · ');
   return (
     <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
-      <EntryRow label={`${g.name}, ${g.place}, ${ct(g.country)}. ${open ? ct('Hide its history') : ct('Show its history')}`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
-        <Text style={[typo('heading', g.name), { color: t.ink }]}>{g.name}</Text>
-        {g.gurmukhi ? <GText size={16}>{g.gurmukhi}</GText> : null}
+      <EntryRow label={`${name}, ${town}, ${ct(g.country)}. ${open ? ct('Hide its history') : ct('Show its history')}`} onPress={onToggle} expanded={open} mark={open ? 'chevron-up' : 'chevron-down'}>
+        <Text style={[typo('heading', name), { color: t.ink }]}>{name}</Text>
+        {g.gurmukhi && g.gurmukhi !== name ? <GText size={16}>{g.gurmukhi}</GText> : null}
         <Text style={[typo('small', where), { color: t.sub }]}>{where}</Text>
       </EntryRow>
       {open ? (
         <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
           <InLangs texts={{ en: g.history, pa: g.historyPa, hi: g.historyHi }}>{(text) => paragraphs(text).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}</InLangs>
           {g.lat !== null && g.lon !== null ? (
-            <Button title={ct('Map')} icon="map-outline" tone="ghost" accessibilityLabel={ct('Map of {name}, shown in the app', { name: g.name })}
-              onPress={() => router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name: g.name }) } as never)} />
+            <Button title={ct('Map')} icon="map-outline" tone="ghost" accessibilityLabel={ct('Map of {name}, shown in the app', { name })}
+              onPress={() => router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name }) } as never)} />
           ) : null}
           <Sources list={g.sources} />
         </View>

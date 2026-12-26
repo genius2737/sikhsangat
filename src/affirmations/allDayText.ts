@@ -7,7 +7,7 @@ export { notificationWords, type NotificationWords } from './notice.ts';
 export { t3 };
 
 export const A = {
-  switchLabel: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਪੁਸ਼ਟੀਆਂ', hi: 'सकारात्मक पुष्टियाँ' },
+  switchLabel: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' },
   onDetail: {
     en: 'On: faint words show on every screen, also over other apps and after you close this app, all day until you turn them Off here or in the notification.',
     pa: 'ਚਾਲੂ: ਹਲਕੇ ਸ਼ਬਦ ਹਰ ਸਕਰੀਨ ਉੱਤੇ ਦਿਖਦੇ ਹਨ, ਹੋਰ ਐਪਾਂ ਉੱਤੇ ਵੀ ਅਤੇ ਇਹ ਐਪ ਬੰਦ ਕਰਨ ਮਗਰੋਂ ਵੀ, ਸਾਰਾ ਦਿਨ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇੱਥੇ ਜਾਂ ਸੂਚਨਾ ਵਿੱਚ ਬੰਦ ਨਾ ਕਰੋ।',

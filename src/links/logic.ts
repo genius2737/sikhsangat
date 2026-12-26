@@ -95,6 +95,8 @@ export function sourceLine(url: string, given?: string, tr: (en: string, v?: Rec
   // The host comes first, and a given name is capped (40 characters), so a long name can never hide the address or
   // push the screen wider (tester, 2bb085f).
   const raw = known || g;
+  // A known name that has the address in it ("Sikh History (sikh-history.com)") says both.
+  if (known && known.toLowerCase().includes(host)) return tr('From {site}. Not made by Sangat Saathi.', { site: known });
   const name = raw.length > 40 ? `${raw.slice(0, 39)}…` : raw;
   if (!host) return tr('From an outside site. Not made by Sangat Saathi.');
   return tr('From {site}. Not made by Sangat Saathi.', { site: !name || name === host ? host : `${host} (${name})` });

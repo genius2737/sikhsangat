@@ -17,7 +17,7 @@ import { getHukamnamaOn } from '@/api/banidb';
 import { LEGACY_NOTE, dateOfKey, isLegacyKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
 import { baniName, plainRoman } from '@/paath/logic';
-import { useSakhis } from '@/sakhis/hooks';
+import { useSakhiIn, useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
 import FavFolders from '@/favourites/FavFolders';
@@ -90,6 +90,7 @@ export default function Favorites() {
   const remove = (x: Saved) => confirmAction('Remove from Saved?', x.legacy ? `${x.title}. ${x.note}` : x.title, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
   const angs = useSavedAngs(state.favorites, ready && whole);
   const sakhis = useSakhis();
+  const sakhiIn = useSakhiIn();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
   const changes = useRecordingChanges();
@@ -119,9 +120,11 @@ export default function Favorites() {
       }
       case 'ang':
         return { key, kind, title: ct('Ang {n}', { n: v }), icon: 'book', open: () => router.push({ pathname: '/sggs', params: { ang: v } }) };
-      case 'sakhi':
+      case 'sakhi': {
+        const story = sakhis.find((s) => s.id === v);
         // A story deleted in the admin opens the detail screen's "not available" message, which links back.
-        return { key, kind, title: sakhis.find((s) => s.id === v)?.title || ct('Story (no longer available)'), icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
+        return { key, kind, title: (story && sakhiIn(story).title) || ct('Story (no longer available)'), icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
+      }
       case 'name':
         return { key, kind, title: names.get(v)?.name || ct('Baby name (removed)'), icon: 'heart-outline', open: () => router.push('/names') };
       case 'src': {

@@ -110,7 +110,7 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
                 onPress={() => typeLetter(c)}
                 accessibilityRole="button"
                 accessibilityLabel={c}
-                style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card })}
+                style={({ pressed }) => ({ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card })}
               >
                 <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 22, lineHeight: GURMUKHI_LINE(22) }}>{c}</Text>
               </Pressable>

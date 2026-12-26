@@ -153,7 +153,7 @@ test('chip labels are plain words: no "Other", "Screens" or bare letter codes (r
   const sec = read('./SectionResults.tsx');
   assert.match(sec, /const once = dedupe\(s\.hits\);\s*const kept = withoutStrayNames\(once, query, gurbani\)/);
   assert.match(sec, /const trimmed = kept\.length < once\.length;/, 'a copy taken out keeps the count; only names left out hide it');
-  assert.match(sec, /s\.trimmed \? `\$\{SS\.openIn\[lang\]\}/);
+  assert.match(sec, /s\.trimmed \|\| s\.total <= shown\.length [^?]*\? `\$\{SS\.openIn\[lang\]\}/, 'and no \"See all 1\" when every row is here');
 });
 
 test('Banis with the regroup on: "See all in Banis" keeps its words and the folder has the Banis box (testsred, 23 Dec 2026)', () => {

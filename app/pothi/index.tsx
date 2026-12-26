@@ -75,7 +75,7 @@ export default function Pothi() {
     <>
       <Stack.Screen options={{ title: S.title }} />
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
-        {lang === 'hi' ? <Text style={[typo('title', S.title), { color: t.ink, textAlign: 'center' }]}>{S.title}</Text> : <GText size={28} bold style={{ textAlign: 'center' }}>{PA.title}</GText>}
+        {lang === 'en' ? <GText size={28} bold style={{ textAlign: 'center' }}>{PA.title}</GText> : null}
         <Text style={[typo('body', S.intro), { color: t.sub, textAlign: 'center' }]}>{S.intro}</Text>
         <Divider style={{ marginVertical: 16 }} />
         <ListGroup>

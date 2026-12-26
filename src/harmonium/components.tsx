@@ -277,7 +277,7 @@ export function NotationView({ events, at, x }: { events: NoteEvent[]; at: numbe
   );
 }
 function NoteText({ e, color, size }: { e: NoteEvent; color: string; size: number }) {
-  const ct = useChrome();
+  const ct = useChrome(), sur = useSur();
   if (e.kind === 'rest') return <Text style={[typo('bodyStrong', ct('rest'), size), { color }]}>{ct('rest')}</Text>;
   return (
     <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -289,7 +289,7 @@ function NoteText({ e, color, size }: { e: NoteEvent; color: string; size: numbe
               {oct > 0 ? Array.from({ length: oct }, (_, k) => <View key={k} style={{ width: 4, height: 4, borderRadius: radius.round, backgroundColor: color }} />) : null}
               {s.tivra ? <View style={{ width: 2, height: 6, backgroundColor: color }} /> : null}
             </View>
-            <Text style={[type.bodyStrong, { color, fontSize: size, lineHeight: size + 4, textDecorationLine: s.komal ? 'underline' : 'none' }]}>{s.name}</Text>
+            <Text style={[sur(s.name) === s.name ? { ...type.bodyStrong, fontSize: size, lineHeight: size + 4 } : typo('bodyStrong', sur(s.name), size), { color, textDecorationLine: s.komal ? 'underline' : 'none' }]}>{sur(s.name)}</Text>
             <View style={{ height: 6, flexDirection: 'row', gap: 2 }}>
               {oct < 0 ? Array.from({ length: -oct }, (_, k) => <View key={k} style={{ width: 4, height: 4, borderRadius: radius.round, backgroundColor: color }} />) : null}
             </View>

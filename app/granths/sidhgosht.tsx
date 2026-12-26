@@ -16,8 +16,6 @@ export const SIDH_GOSHT_LAST = 946;
 // The ids of the two SikhLive recordings already in the Paath list (src/data/seed/paath_links.json).
 export const SIDH_GOSHT_RECORDINGS = ['paath-sikhlive-sidh-gosht', 'paath-sikhlive-sidh-gost'];
 
-const num = (n: number, lang: string) => (lang === 'pa' ? String(n).replace(/\d/g, (d) => '੦੧੨੩੪੫੬੭੮੯'[+d]) : String(n));
-
 export const sidhGoshtAngs = () => Array.from({ length: SIDH_GOSHT_LAST - SIDH_GOSHT_FIRST + 1 }, (_, i) => SIDH_GOSHT_FIRST + i);
 
 export default function SidhGosht() {
@@ -33,7 +31,7 @@ export default function SidhGosht() {
       <SectionTitle title={w('read')} />
       <ArchGrid>
         {sidhGoshtAngs().map((a) => (
-          <ArchTile key={a} icon="book" label={`${w('ang')} ${num(a, lang)}`} onPress={() => router.push({ pathname: '/sggs', params: { ang: String(a) } })} />
+          <ArchTile key={a} icon="book" label={`${w('ang')} ${a}`} onPress={() => router.push({ pathname: '/sggs', params: { ang: String(a) } })} />
         ))}
       </ArchGrid>
       {/* The Paath list switched off by the owner, or its two rows hidden there: no heading over nothing. */}

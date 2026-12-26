@@ -3,7 +3,7 @@
 // sleep timer, the lit words and their tools are under More (critique M16). `words`: a screen that is about the words
 // (karaoke, Sehaj Paath) shows them without More. `page`: the player's own page, with the way back to the recording's list.
 import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Button, Card, GURMUKHI_LINE, MIN_TOUCH, Pill, Row, fonts, hasGurmukhi, type, typo, useTheme, radius } from '@/ui';
 import { Icon, type IconName } from '@/art/Icon';
 import { ArchCrown } from '@/art';
@@ -16,7 +16,9 @@ import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { trRagiLine } from './say';
+import { useLines, useTextScale } from '@/display/lines';
 import { useTitles } from '@/titles/useTitles';
+import { creditIn } from '@/library/logic';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import { router } from 'expo-router';
@@ -47,6 +49,9 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const [showVolume, setShowVolume] = React.useState(false);
   const [more, setMore] = React.useState(false);
   const { on: feature } = useContent();
+  // The narrowest phones, and large app text: five buttons do not fit in one row, so the 10-second pair has its own.
+  const lines = useLines(); // at large app text a title is never cut
+  const tight = useWindowDimensions().width / useTextScale() < 350;
   const ragi = useRagi(ragiPage);
   // Turning Shuffle or Repeat off goes back to Play next (src/listen/queue.ts modeOff).
   const off = modeOff(collection);
@@ -104,10 +109,12 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   // Back −10 s / Forward +10 s: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone.
   const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: tight ? 220 : 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
       <Text style={[typo('small', ct(label)), { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{ct(label)}</Text>
     </Pressable>
   );
+  const seekBack = seekBtn(SEEK_TEXT.back, ct(SEEK_TEXT.backLabel), () => seekBy(-SEEK_SECONDS), duration <= 0);
+  const seekOn = seekBtn(SEEK_TEXT.forward, ct(SEEK_TEXT.forwardLabel), () => seekBy(SEEK_SECONDS), duration <= 0);
   // Words lit in time, the kirtan lines with their practice tools, and the way to the karaoke screen.
   const texts = (
     <>
@@ -127,21 +134,22 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
   // Amritvela Trust is an organisation's name: kept as written. Sehaj Paath is a screen name, so it follows the top bar.
   const kindLabel = item.kind === 'amritvela' ? 'Amritvela Trust' : item.kind === 'sehaj' ? tr('Sehaj Paath') : item.kind === 'sangrand' ? ct('Sangrand') : item.kind === 'hukamnama' ? ct('Hukamnama') : ct(item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : kirtan ? 'Kirtan' : 'Live radio');
+  const credit = creditIn(item.credit ?? '', ct);
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
         <Text style={[typo('label', kindLabel), { color: t.onNavySub, flex: 1 }]}>{kindLabel}</Text>
-        <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
+        <VolumeButton compact={tight} open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
       {showVolume ? <VolumePanel /> : null}
-      <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
-      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
+      <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginTop: 8, marginBottom: 4 }} />
+      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={lines(3)}>{shown}</Text>
       {item.kind === 'library' && flag('track', item.id, item.title) ? <Text style={[typo('small', flag('track', item.id, item.title)), { color: t.onNavySub, textAlign: 'center' }]}>{flag('track', item.id, item.title)}</Text> : null}
-      <Text style={[typo('small', subtitle(item)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>
+      <Text style={[typo('small', subtitle(item, ct)), { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={lines(2)}>{subtitle(item, ct)}</Text>
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
         // The singer's Gurmukhi name sits inside this one line, so the line takes the Gurmukhi line height.
         <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center', lineHeight: (item.artist && item.artistGurmukhi) || hasGurmukhi(item.author) ? GURMUKHI_LINE(type.small.fontSize) : type.small.lineHeight }]} numberOfLines={1}>
@@ -171,13 +179,14 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
       {/* Row 2: Back −10 s, Previous Shabad, Play / Pause (largest, centre), Next Shabad, Forward +10 s. Skipping to
           another track is kept apart from seeking inside this one. The lock screen shows seek back / forward only (expo-audio), never ragi. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan ? 'space-between' : 'center', gap: 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
-        {kirtan ? seekBtn(SEEK_TEXT.back, ct(SEEK_TEXT.backLabel), () => seekBy(-SEEK_SECONDS), duration <= 0) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan && !tight ? 'space-between' : 'center', gap: tight ? 12 : 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+        {kirtan && !tight ? seekBack : null}
         {kirtan || queued ? round('play-skip-back', ct(`Previous ${skip.one}`), prev, false, !queued || (!hasPrev && currentTime <= 3)) : null}
         {round(phase === 'error' ? 'refresh' : on ? 'pause' : 'play', ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play'), toggle, true)}
         {kirtan || queued ? round('play-skip-forward', ct(`Next ${skip.one}`), next, false, !queued || !hasNext) : null}
-        {kirtan ? seekBtn(SEEK_TEXT.forward, ct(SEEK_TEXT.forwardLabel), () => seekBy(SEEK_SECONDS), duration <= 0) : null}
+        {kirtan && !tight ? seekOn : null}
       </View>
+      {kirtan && tight ? <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 8 }}>{seekBack}{seekOn}</View> : null}
       {kirtan && !queued ? <Text style={[typo('small', ct('Previous and Next {what}: this was started on its own, with no list.', { what: ct(skip.one) })), { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>{ct('Previous and Next {what}: this was started on its own, with no list.', { what: ct(skip.one) })}</Text> : null}
 
       {/* What is on, in words, while its control is under More. */}
@@ -191,8 +200,8 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {phase === 'error' || stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play next track')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[typo('small', item.credit), { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
-      {station ? <Text style={[typo('small', item.credit), { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
+      {station ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
       {words ? texts : null}
 
       {/* Everything else sits under More, so the card shows eight controls: Volume, Close, Back, Previous, Play, Next,
@@ -207,7 +216,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
           {/* The ragi, and Previous Ragi / Next Ragi in words, so they are never taken for the Shabad skip above. */}
           {ragi.supported ? (
             <View style={{ marginTop: 4 }}>
-              <RagiPicker nav={ragi} subtitleText={subtitle(item)} bar={playBar} />
+              <RagiPicker nav={ragi} subtitleText={subtitle(item, ct)} bar={playBar} />
               <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
                 {textBtn(ct('Previous {cap}', { cap: ragiCap }), ct(ragi.prevFrom === 'list' ? 'Previous {word}: play the {word} before this one in the list' : 'Previous {word}: play the {word} heard before', { word: ragiWord }), ragi.prev, !ragi.prevOn)}
                 {textBtn(ct('Next {cap}', { cap: ragiCap }), ct(endMode === 'shuffle' ? 'Next {word}: play a different {word}, picked at random' : 'Next {word}: play a different {word}, next in the list', { word: ragiWord }), ragi.next, !ragi.on)}

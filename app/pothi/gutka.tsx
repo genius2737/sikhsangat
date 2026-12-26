@@ -31,7 +31,7 @@ export default function Gutka() {
     <>
       <Stack.Screen options={{ title: S.myGutka }} />
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
-        {lang === 'hi' ? <Text style={[typo('heading', S.myGutka), { color: t.ink }]}>{S.myGutka}</Text> : <GText size={20} bold>{PA.myGutka}</GText>}
+        {lang === 'en' ? <GText size={20} bold>{PA.myGutka}</GText> : null}
         <Text style={[typo('body', S.myGutkaIntro), { color: t.sub, marginBottom: 16 }]}>{S.myGutkaIntro}</Text>
         {st.lists.map((l, i) => (
           <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>

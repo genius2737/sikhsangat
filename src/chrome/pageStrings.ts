@@ -3,11 +3,14 @@
 // and Hindi (critique H22). The English sentence is the key, as in src/chrome/strings.ts, where this table is joined to the
 // main one, so it shows only while Punjabi or Hindi is the app language and feat_chrome_i18n is on. A line with holes ({n},
 // {word}) also turns a sentence the app makes in code into the app language (src/chrome/said.ts).
-// Labels and sentences only: no Gurbani, no meaning of any Gurbani, no person's name.
+// Labels and sentences only: no Gurbani, no meaning of any Gurbani, no person's name
+// (but the names on our own history pages, ./ownPageNames.ts, joined in at the end).
 // EVERY Punjabi and Hindi entry below is a NEW DRAFT (24 Dec 2026) and has NOT been read by a native speaker. Each group is
 // listed in docs/NATIVE-READER-LIST.md (made by scripts/audit/native-list.mjs) for that check. A line another table of the
 // main one already writes is not repeated here (src/chrome/pageStrings.test.mjs).
 import type { DraftGroup } from './shellStrings.ts';
+import { NAME_GROUPS } from './ownPageNames.ts';
+import { CALENDAR_NOTE_GROUPS } from './calendarNotes.ts';
 
 /** Lines with holes that another table already writes and that a sentence made in code also uses. */
 export const SAID_ALSO: string[] = [
@@ -485,7 +488,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'If the paper does not allow that, our own card shows the headline and snippet.': { pa: 'ਜੇ ਅਖ਼ਬਾਰ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ, ਤਾਂ ਸਾਡਾ ਆਪਣਾ ਕਾਰਡ ਸੁਰਖ਼ੀ ਅਤੇ ਕੁਝ ਸਤਰਾਂ ਦਿਖਾਉਂਦਾ ਹੈ।', hi: 'अगर अख़बार इसकी अनुमति न दे, तो हमारा अपना कार्ड सुर्खी और कुछ पंक्तियाँ दिखाता है।' },
       'No connection.': { pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ।', hi: 'इंटरनेट नहीं है।' },
       'Showing the headlines saved on this phone {when}.': { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ {when} ਸੰਭਾਲੀਆਂ ਸੁਰਖ਼ੀਆਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ।', hi: 'इस फ़ोन में {when} सहेजी सुर्खियाँ दिखाई जा रही हैं।' },
-      'No Sikh news to show just now. Try All, or check again later.': { pa: 'ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੇ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ।', hi: 'अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें।' },
+      'No Sikh news to show just now. Try All, or check again later.': { pa: 'ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੀਆਂ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ।', hi: 'अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें।' },
       'Shows {name}’s page here in the app': { pa: '{name} ਦਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ', hi: '{name} का पन्ना यहीं ऐप में दिखाता है' },
       'Shows the full item': { pa: 'ਪੂਰੀ ਖ਼ਬਰ ਦਿਖਾਉਂਦਾ ਹੈ', hi: 'पूरी ख़बर दिखाता है' },
       'Photo Gallery': { pa: 'ਫ਼ੋਟੋ ਗੈਲਰੀ', hi: 'फ़ोटो गैलरी' },
@@ -1104,7 +1107,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Keep your hand still. The new notes are {surs}: say the name in your head before you press.': { pa: 'ਆਪਣਾ ਹੱਥ ਟਿਕਾ ਕੇ ਰੱਖੋ। ਨਵੇਂ ਸੁਰ {surs} ਹਨ: ਦਬਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਮਨ ਵਿੱਚ ਨਾਮ ਬੋਲੋ।', hi: 'अपना हाथ टिकाए रखें। नए सुर {surs} हैं: दबाने से पहले मन में नाम बोलें।' },
       'Play it slowly the first time. Right notes first; the speed comes by itself.': { pa: 'ਪਹਿਲੀ ਵਾਰ ਹੌਲੀ ਵਜਾਓ। ਪਹਿਲਾਂ ਸਹੀ ਸੁਰ; ਰਫ਼ਤਾਰ ਆਪਣੇ ਆਪ ਆਉਂਦੀ ਹੈ।', hi: 'पहली बार धीरे बजाएँ। पहले सही सुर; गति अपने आप आती है।' },
       'Listen to the four clicks first, then press one note on each click, at {n} beats a minute.': { pa: 'ਪਹਿਲਾਂ ਚਾਰ ਕਲਿੱਕ ਸੁਣੋ, ਫਿਰ ਹਰ ਕਲਿੱਕ ਤੇ ਇੱਕ ਸੁਰ ਦਬਾਓ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ {n} ਤਾਲਾਂ ਤੇ।', hi: 'पहले चार क्लिक सुनें, फिर हर क्लिक पर एक सुर दबाएँ, एक मिनट में {n} ताल पर।' },
-      'The tutor waits for every key, so there is no hurry.': { pa: 'ਸਿਖਾਂਦਰੂ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।', hi: 'शिक्षक हर कुंजी का इंतज़ार करता है, इसलिए कोई जल्दी नहीं।' },
+      'The tutor waits for every key, so there is no hurry.': { pa: 'ਟਿਊਟਰ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।', hi: 'शिक्षक हर कुंजी का इंतज़ार करता है, इसलिए कोई जल्दी नहीं।' },
       'Keep the bellows moving gently with your left hand.': { pa: 'ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ।', hi: 'बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें।' },
       'Every note on the harmonium is found from Sa, so Sa comes first.': { pa: 'ਹਾਰਮੋਨੀਅਮ ਦਾ ਹਰ ਸੁਰ ਸਾ ਤੋਂ ਲੱਭਿਆ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਸਾ ਪਹਿਲਾਂ ਆਉਂਦਾ ਹੈ।', hi: 'हारमोनियम का हर सुर सा से ढूँढा जाता है, इसलिए सा पहले आता है।' },
       'It brings in {surs}, next to the notes you already know.': { pa: 'ਇਸ ਵਿੱਚ {surs} ਜੁੜਦਾ ਹੈ, ਉਨ੍ਹਾਂ ਸੁਰਾਂ ਦੇ ਨਾਲ ਜੋ ਤੁਸੀਂ ਜਾਣਦੇ ਹੋ।', hi: 'इसमें {surs} जुड़ता है, उन सुरों के साथ जो आप जानते हैं।' },
@@ -1311,11 +1314,11 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Recording by Amritvela Trust.': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦੀ ਰਿਕਾਰਡਿੰਗ।', hi: 'अमृत वेला ट्रस्ट की रिकॉर्डिंग।' },
       'Loading the recordings…': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ…', hi: 'रिकॉर्डिंग लोड हो रही हैं…' },
       'No recordings are available here yet.': { pa: 'ਇੱਥੇ ਹਾਲੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।', hi: 'यहाँ अभी कोई रिकॉर्डिंग उपलब्ध नहीं है।' },
-      "The recordings could not be loaded. The trust's online players below still work.": { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਔਨਲਾਈਨ ਪਲੇਅਰ ਅਜੇ ਵੀ ਚੱਲਦੇ ਹਨ।', hi: 'रिकॉर्डिंग लोड नहीं हो सकीं। नीचे ट्रस्ट के ऑनलाइन प्लेयर अब भी चलते हैं।' },
-      "You are offline. The trust's online players below work when you are back online.": { pa: 'ਤੁਸੀਂ ਔਫ਼ਲਾਈਨ ਹੋ। ਇੰਟਰਨੈੱਟ ਵਾਪਸ ਆਉਣ ਤੇ ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਔਨਲਾਈਨ ਪਲੇਅਰ ਚੱਲਣਗੇ।', hi: 'आप ऑफ़लाइन हैं। इंटरनेट वापस आने पर नीचे ट्रस्ट के ऑनलाइन प्लेयर चलेंगे।' },
+      "The recordings could not be loaded. The trust's online players below still work.": { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਆਨਲਾਈਨ ਪਲੇਅਰ ਅਜੇ ਵੀ ਚੱਲਦੇ ਹਨ।', hi: 'रिकॉर्डिंग लोड नहीं हो सकीं। नीचे ट्रस्ट के ऑनलाइन प्लेयर अब भी चलते हैं।' },
+      "You are offline. The trust's online players below work when you are back online.": { pa: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਇੰਟਰਨੈੱਟ ਵਾਪਸ ਆਉਣ ਤੇ ਹੇਠਾਂ ਟਰੱਸਟ ਦੇ ਆਨਲਾਈਨ ਪਲੇਅਰ ਚੱਲਣਗੇ।', hi: 'आप ऑफ़लाइन हैं। इंटरनेट वापस आने पर नीचे ट्रस्ट के ऑनलाइन प्लेयर चलेंगे।' },
       'Search recordings': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਖੋਜੋ', hi: 'रिकॉर्डिंग खोजें' },
       'No recording matches.': { pa: 'ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ।', hi: 'कोई रिकॉर्डिंग मेल नहीं खाती।' },
-      "This recording could not be played here. Use the trust's online player below.": { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕੀ। ਹੇਠਾਂ ਟਰੱਸਟ ਦਾ ਔਨਲਾਈਨ ਪਲੇਅਰ ਵਰਤੋ।', hi: 'यह रिकॉर्डिंग यहाँ नहीं चल सकी। नीचे ट्रस्ट का ऑनलाइन प्लेयर इस्तेमाल करें।' },
+      "This recording could not be played here. Use the trust's online player below.": { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕੀ। ਹੇਠਾਂ ਟਰੱਸਟ ਦਾ ਆਨਲਾਈਨ ਪਲੇਅਰ ਵਰਤੋ।', hi: 'यह रिकॉर्डिंग यहाँ नहीं चल सकी। नीचे ट्रस्ट का ऑनलाइन प्लेयर इस्तेमाल करें।' },
     },
   },
   // Job 8 (24 Dec 2026): English found on the screens when each was opened in Punjabi and in Hindi. New drafts.
@@ -1334,7 +1337,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Guru Gobind Singh Ji': { pa: 'ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ', hi: 'गुरु गोबिंद सिंह जी' },
       'Baba Banda Singh Bahadur': { pa: 'ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ', hi: 'बाबा बंदा सिंह बहादुर' },
       'Baba Deep Singh Ji': { pa: 'ਬਾਬਾ ਦੀਪ ਸਿੰਘ ਜੀ', hi: 'बाबा दीप सिंह जी' },
-      'Bhai Kanhaiya Ji': { pa: 'ਭਾਈ ਕਨ੍ਹਈਆ ਜੀ', hi: 'भाई कन्हैया जी' },
+      'Bhai Kanhaiya Ji': { pa: 'ਭਾਈ ਘਨੱਈਆ ਜੀ', hi: 'भाई कन्हैया जी' },
       'Bhai Mani Singh Ji': { pa: 'ਭਾਈ ਮਨੀ ਸਿੰਘ ਜੀ', hi: 'भाई मनी सिंह जी' },
       'Mata Khivi Ji': { pa: 'ਮਾਤਾ ਖੀਵੀ ਜੀ', hi: 'माता खीवी जी' },
       'Guru {n} – {m}': { pa: 'ਗੁਰਿਆਈ {n} – {m}', hi: 'गुरिआई {n} – {m}' },
@@ -1618,6 +1621,8 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Playing now': { pa: 'ਹੁਣ ਚੱਲ ਰਿਹਾ', hi: 'अभी चल रहा' },
     },
   },
+  ...NAME_GROUPS,
+  ...CALENDAR_NOTE_GROUPS,
   {
     where: 'Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026)',
     text: {

@@ -61,8 +61,8 @@ function EventRow({ event, date, days, onOpen, onMessage, tile }: { event: CalEv
           {event.gurmukhi && title !== event.gurmukhi ? <GText size={15} muted>{event.gurmukhi}</GText> : null}
           <Text style={[typo('small', when), { color: t.sub }]}>{tile ? shortWhen : when}</Text>
           {tile ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <CategoryDot event={event} size={8} />
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              <View style={{ height: typo('small', cal).lineHeight, justifyContent: 'center' }}><CategoryDot event={event} size={8} /></View>
               <Text style={[typo('small', cal), { color: t.sub, flexShrink: 1 }]}>{cal}</Text>
             </View>
           ) : <Text style={[typo('small', cal), { color: t.sub }]}>{cal}</Text>}

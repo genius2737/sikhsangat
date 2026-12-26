@@ -120,7 +120,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Every BaniDB source': { pa: 'ਬਾਣੀਡੀਬੀ ਦਾ ਹਰ ਸਰੋਤ', hi: 'बाणीडीबी का हर स्रोत' },
   'Hukamnama': { pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' },
   "Today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼', hi: 'आज का संदेश' },
-  'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
+  'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरिमंदिर साहिब से सुनें' },
   'Pangti of the day': { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंक्ति' },
   'Card and wallpaper': { pa: 'ਕਾਰਡ ਅਤੇ ਵਾਲਪੇਪਰ', hi: 'कार्ड और वॉलपेपर' },
   'Status cards': { pa: 'ਸਟੇਟਸ ਕਾਰਡ', hi: 'स्टेटस कार्ड' },
@@ -137,7 +137,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Paath audio': { pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' },
   'Listen, and follow along on every bani': { pa: 'ਸੁਣੋ, ਅਤੇ ਹਰ ਬਾਣੀ ਨਾਲ ਪੜ੍ਹਦੇ ਜਾਓ', hi: 'सुनें, और हर बाणी के साथ पढ़ते जाएँ' },
   'Library': { pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' },
-  'Kirtan, katha, dhadi': { pa: 'ਕੀਰਤਨ, ਕਥਾ, ਢਾਡੀ', hi: 'कीर्तन, कथा, ढाढ़ी' },
+  'Kirtan, katha, dhadi': { pa: 'ਕੀਰਤਨ, ਕਥਾ, ਢਾਡੀ', hi: 'कीर्तन, कथा, ढाडी' },
   'Radio': { pa: 'ਰੇਡੀਓ', hi: 'रेडियो' },
   'SikhNet and Gurdwara channels': { pa: 'SikhNet ਅਤੇ ਗੁਰਦੁਆਰਾ ਚੈਨਲ', hi: 'SikhNet और गुरुद्वारा चैनल' },
   'Amritvela Trust': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' },
@@ -147,11 +147,11 @@ const D: Record<string, { pa: string; hi: string }> = {
   'SikhNet’s tracks, played in the app': { pa: 'ਸਿੱਖਨੈੱਟ ਦੇ ਟਰੈਕ, ਐਪ ਵਿੱਚ ਚੱਲਦੇ ਹਨ', hi: 'सिखनेट के ट्रैक, ऐप में चलते हैं' },
   'Every orator, SikhNet and SikhLive.com': { pa: 'ਹਰ ਕਥਾਵਾਚਕ, SikhNet ਅਤੇ SikhLive.com', hi: 'हर कथावाचक, SikhNet और SikhLive.com' },
   'Videos': { pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
-  'Golden Temple, katha and Sikh song videos': { pa: 'ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ', hi: 'हरमंदिर साहिब, कथा और सिख गीतों के वीडियो' },
+  'Golden Temple, katha and Sikh song videos': { pa: 'ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ', hi: 'हरिमंदिर साहिब, कथा और सिख गीतों के वीडियो' },
   'Speeches': { pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' },
   'Audio and video speeches': { pa: 'ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਭਾਸ਼ਣ', hi: 'ऑडियो और वीडियो भाषण' },
-  'Dhadi Vaar and SikhSong': { pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाढ़ी वार और सिख गीत' },
-  'Every dhadi jatha, Sikh songs': { pa: 'ਹਰ ਢਾਡੀ ਜੱਥਾ, ਸਿੱਖ ਗੀਤ', hi: 'हर ढाढ़ी जत्था, सिख गीत' },
+  'Dhadi Vaar and SikhSong': { pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाडी वार और सिख गीत' },
+  'Every dhadi jatha, Sikh songs': { pa: 'ਹਰ ਢਾਡੀ ਜੱਥਾ, ਸਿੱਖ ਗੀਤ', hi: 'हर ढाडी जत्था, सिख गीत' },
   'Stories to learn from': { pa: 'ਸਿੱਖਿਆ ਦੇਣ ਵਾਲੀਆਂ ਕਹਾਣੀਆਂ', hi: 'सीख देने वाली कहानियाँ' },
   'Gurus': { pa: 'ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'गुरु साहिबान' },
   'The ten Gurus': { pa: 'ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'दस गुरु साहिबान' },
@@ -174,7 +174,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Settings': { pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' },
   'Every Gurbani source in one place': { pa: 'ਇੱਕ ਥਾਂ ਹਰ ਗੁਰਬਾਣੀ ਸਰੋਤ', hi: 'हर गुरबाणी स्रोत एक जगह' },
   "Read today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼ ਪੜ੍ਹੋ', hi: 'आज का संदेश पढ़ें' },
-  'Listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
+  'Listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरिमंदिर साहिब से सुनें' },
   'Text size, language, reminders': { pa: 'ਲਿਖਤ ਦਾ ਆਕਾਰ, ਭਾਸ਼ਾ, ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'लिखावट का आकार, भाषा, रिमाइंडर' },
   'View all': { pa: 'ਸਭ ਵੇਖੋ', hi: 'सभी देखें' },
   'Credits': { pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' },
@@ -295,7 +295,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Start': { pa: 'ਸ਼ੁਰੂ', hi: 'शुरू' }, // src/dailyhukamnama/logic.ts TEXT.start
   'Today': { pa: 'ਅੱਜ', hi: 'आज' }, // TEXT.today
   'Tomorrow': { pa: 'ਕੱਲ੍ਹ', hi: 'कल' }, // src/calendar/remindStrings.ts
-  'All': { pa: 'ਸਾਰੀਆਂ', hi: 'सभी' }, // src/affirmations/everywhereText.ts
+  'All': { pa: 'ਸਭ', hi: 'सभी' }, // src/affirmations/everywhereText.ts
   // Screen names of Learn Gurmukhi / Punjabi and the Listen tab's Kirtan (status list B3). NEW: none of these has been
   // read by a native speaker yet. Drafts and notes for that check: docs/NATIVE-CHECK-SCREEN-NAMES.csv.
   'Learn Gurmukhi / Punjabi': { pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ', hi: 'गुरमुखी / पंजाबी सीखें' }, // same words as the search page (src/search/logic.ts)
@@ -326,7 +326,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'The same notes held steady, with no pulse.': { pa: 'ਇਹੀ ਸੁਰ ਬਿਨਾਂ ਧੜਕਣ ਦੇ ਟਿਕੇ ਰਹਿੰਦੇ ਹਨ।', hi: 'यही स्वर बिना धड़कन के ठहरे रहते हैं।' },
   'First string': { pa: 'ਪਹਿਲੀ ਤਾਰ', hi: 'पहली तार' },
   'First string: {name}': { pa: 'ਪਹਿਲੀ ਤਾਰ: {name}', hi: 'पहली तार: {name}' },
-  'The usual tuning: Pa, Sa, Sa, low Sa.': { pa: 'ਆਮ ਸੁਰ-ਮੇਲ: ਪਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ।', hi: 'आम सुर-मेल: पा, सा, सा, मंद्र सा।' },
+  'The usual tuning: Pa, Sa, Sa, low Sa.': { pa: 'ਆਮ ਸੁਰ-ਮੇਲ: ਪਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ।', hi: 'आम सुर-मेल: प, सा, सा, मंद्र सा।' },
   'Ma, Sa, Sa, low Sa, for a tune that leaves out Pa.': { pa: 'ਮਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ, ਉਸ ਧੁਨ ਲਈ ਜਿਸ ਵਿੱਚ ਪਾ ਨਹੀਂ ਲੱਗਦਾ।', hi: 'मा, सा, सा, मंद्र सा, उस धुन के लिए जिसमें पा नहीं लगता।' },
   'Ni, Sa, Sa, low Sa, for a tune that leaves out Pa.': { pa: 'ਨੀ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ, ਉਸ ਧੁਨ ਲਈ ਜਿਸ ਵਿੱਚ ਪਾ ਨਹੀਂ ਲੱਗਦਾ।', hi: 'नी, सा, सा, मंद्र सा, उस धुन के लिए जिसमें पा नहीं लगता।' },
   'How fast': { pa: 'ਕਿੰਨੀ ਤੇਜ਼', hi: 'कितनी तेज़' },
@@ -348,12 +348,12 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Five notes': { pa: 'ਪੰਜ ਸੁਰ', hi: 'पाँच स्वर' },
   'Every other note': { pa: 'ਇੱਕ ਛੱਡ ਕੇ ਇੱਕ ਸੁਰ', hi: 'एक छोड़कर एक स्वर' },
   'Step and back': { pa: 'ਇੱਕ ਕਦਮ ਅੱਗੇ, ਫਿਰ ਪਿੱਛੇ', hi: 'एक कदम आगे, फिर पीछे' },
-  'Sa-Re, Re-Ga, Ga-Ma, and on up the scale.': { pa: 'ਸਾ-ਰੇ, ਰੇ-ਗਾ, ਗਾ-ਮਾ, ਅਤੇ ਇਸੇ ਤਰ੍ਹਾਂ ਸਰਗਮ ਉੱਤੇ ਤੱਕ।', hi: 'सा-रे, रे-गा, गा-मा, और इसी तरह सरगम में ऊपर तक।' },
-  'Sa-Re-Ga, Re-Ga-Ma, Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ, ਰੇ-ਗਾ-ਮਾ, ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा, रे-गा-मा, गा-मा-पा, और आगे।' },
-  'Sa-Re-Ga-Ma, Re-Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा-मा, रे-गा-मा-पा, और आगे।' },
-  'Sa-Re-Ga-Ma-Pa, Re-Ga-Ma-Pa-Dha, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ-ਧਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा-मा-पा, रे-गा-मा-पा-धा, और आगे।' },
+  'Sa-Re, Re-Ga, Ga-Ma, and on up the scale.': { pa: 'ਸਾ-ਰੇ, ਰੇ-ਗਾ, ਗਾ-ਮਾ, ਅਤੇ ਇਸੇ ਤਰ੍ਹਾਂ ਸਰਗਮ ਉੱਤੇ ਤੱਕ।', hi: 'सा-रे, रे-ग, ग-म, और इसी तरह सरगम में ऊपर तक।' },
+  'Sa-Re-Ga, Re-Ga-Ma, Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ, ਰੇ-ਗਾ-ਮਾ, ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग, रे-ग-म, ग-म-प, और आगे।' },
+  'Sa-Re-Ga-Ma, Re-Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग-म, रे-ग-म-प, और आगे।' },
+  'Sa-Re-Ga-Ma-Pa, Re-Ga-Ma-Pa-Dha, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ-ਧਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग-म-प, रे-ग-म-प-ध, और आगे।' },
   'Sa-Ga, Re-Ma, Ga-Pa, and on.': { pa: 'ਸਾ-ਗਾ, ਰੇ-ਮਾ, ਗਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-गा, रे-मा, गा-पा, और आगे।' },
-  'Sa-Re-Sa, Re-Ga-Re, Ga-Ma-Ga, and on.': { pa: 'ਸਾ-ਰੇ-ਸਾ, ਰੇ-ਗਾ-ਰੇ, ਗਾ-ਮਾ-ਗਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-सा, रे-गा-रे, गा-मा-गा, और आगे।' },
+  'Sa-Re-Sa, Re-Ga-Re, Ga-Ma-Ga, and on.': { pa: 'ਸਾ-ਰੇ-ਸਾ, ਰੇ-ਗਾ-ਰੇ, ਗਾ-ਮਾ-ਗਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-सा, रे-ग-रे, ग-म-ग, और आगे।' },
   'Direction': { pa: 'ਦਿਸ਼ਾ', hi: 'दिशा' },
   'Direction: {name}': { pa: 'ਦਿਸ਼ਾ: {name}', hi: 'दिशा: {name}' },
   'Going up': { pa: 'ਉੱਪਰ ਵੱਲ', hi: 'ऊपर की ओर' },
@@ -535,7 +535,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   // Sangrand (app/sangrand.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} began on {date}': { pa: '{name} {date} ਨੂੰ ਸ਼ੁਰੂ ਹੋਇਆ', hi: '{name} {date} को शुरू हुआ' },
   "The month's reading, as read in the gurdwara on Sangrand.": { pa: 'ਮਹੀਨੇ ਦਾ ਪਾਠ, ਜਿਵੇਂ ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'महीने का पाठ, जैसे संगरांद के दिन गुरुद्वारे में पढ़ा जाता है।' },
-  'Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.': { pa: 'ਬਾਰਹ ਮਾਹਾ ਮਾਂਝ, ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ।', hi: 'बारह माहा मांझ, गुरु अर्जन देव जी (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से।' },
+  'Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.': { pa: 'ਬਾਰਹ ਮਾਹਾ ਮਾਂਝ, ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ (ਅੰਗ 133 ਤੋਂ 136): ਇਸ ਮਹੀਨੇ ਦੀ ਪਉੜੀ। ਪਾਠ BaniDB ਤੋਂ।', hi: 'बारह माहा माझ, गुरु अर्जन देव जी (अंग 133 से 136): इस महीने की पउड़ी। पाठ BaniDB से।' },
   'Listen to the reading': { pa: 'ਪਾਠ ਸੁਣੋ', hi: 'पाठ सुनें' },
   'The audio is not playing right now. The reading is below.': { pa: 'ਆਵਾਜ਼ ਹੁਣ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਪਾਠ ਹੇਠਾਂ ਹੈ।', hi: 'आवाज़ अभी नहीं चल रही। पाठ नीचे है।' },
   // Historical Gurdwaras (app/historic-gurdwaras.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
@@ -567,6 +567,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   // Simran timer (src/simran/Timer.tsx): new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   'Timed Simran': { pa: 'ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ', hi: 'समयबद्ध सिमरन' },
   '{n} min': { pa: '{n} ਮਿੰਟ', hi: '{n} मिनट' },
+  // Home (src/home/liveKirtan.ts): new drafts (26 Dec 2026), not read by a native speaker; docs/NATIVE-READER-LIST.md.
   'Goal reached': { pa: 'ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ', hi: 'लक्ष्य पूरा हुआ' },
   // My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers: new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} on the map, inside the app': { pa: '{name} ਨਕਸ਼ੇ ਉੱਤੇ, ਐਪ ਦੇ ਅੰਦਰ', hi: '{name} नक्शे पर, ऐप के अंदर' },

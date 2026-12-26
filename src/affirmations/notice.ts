@@ -15,7 +15,7 @@ export const VOICE_NOTICE: L3 = { en: 'Background voice is on', pa: 'ਪਿਛ�
 
 export const NOTICE = {
   // The Android notification.
-  notifOn: { en: 'Positive affirmations are on', pa: 'ਸਕਾਰਾਤਮਕ ਪੁਸ਼ਟੀਆਂ ਚਾਲੂ ਹਨ', hi: 'सकारात्मक पुष्टियाँ चालू हैं' },
+  notifOn: { en: 'Positive affirmations are on', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ ਚਾਲੂ ਹਨ', hi: 'सकारात्मक कथन चालू हैं' },
   notifText: {
     en: 'Faint words show until you turn them off.',
     pa: 'ਹਲਕੇ ਸ਼ਬਦ ਤਦ ਤੱਕ ਦਿਖਦੇ ਹਨ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਬੰਦ ਨਾ ਕਰੋ।',
@@ -24,7 +24,7 @@ export const NOTICE = {
   pause: { en: 'Pause', pa: 'ਰੋਕੋ', hi: 'रोकें' },
   resume: { en: 'Resume', pa: 'ਫਿਰ ਚਲਾਓ', hi: 'फिर चलाएँ' },
   turnOff: { en: 'Turn off', pa: 'ਬੰਦ ਕਰੋ', hi: 'बंद करें' },
-  offTitle: { en: 'Positive affirmations are off', pa: 'ਸਕਾਰਾਤਮਕ ਪੁਸ਼ਟੀਆਂ ਬੰਦ ਹਨ', hi: 'सकारात्मक पुष्टियाँ बंद हैं' },
+  offTitle: { en: 'Positive affirmations are off', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ ਬੰਦ ਹਨ', hi: 'सकारात्मक कथन बंद हैं' },
   offText: {
     en: 'Nothing is showing. Tap Turn on to start them again.',
     pa: 'ਕੁਝ ਨਹੀਂ ਦਿਖ ਰਿਹਾ। ਫਿਰ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਚਾਲੂ ਕਰੋ ਦਬਾਓ।',

@@ -9,7 +9,7 @@ import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/log
 import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, START_OPEN, TIERS, TOP } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 import { LearnButton } from '@/learn/wayOn';
 
 // My progress in the games: how hard each game has become, and the score for every letter, sign and word in it.
@@ -20,6 +20,7 @@ export default function ProgressScreen() {
 function Progress() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   const say = useSaid('learn'); // sentences made in src/learn/adapt.ts and logic.ts
   const x = useExperience();
   const look = useLook(x);
@@ -54,7 +55,7 @@ function Progress() {
     <Screen grid>
       <Stack.Screen options={{ title: ct('My progress') }} />
       {/* NEEDS REVIEW BY A PUNJABI SPEAKER: the Gurmukhi title below. */}
-      <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText>
+      {lang === 'en' ? <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText> : null}
       <Text style={[typo('body', intro, 16 * s, 25 * s), { color: t.ink, marginTop: 6, marginBottom: 12 }]}>{intro}</Text>
 
       <LHeading x={x}>{ct('Finished rounds')}</LHeading>

@@ -77,7 +77,7 @@ function howFor(level: Level): string[] {
   if (level.kind === 'pattern') out.push('Play it slowly the first time. Right notes first; the speed comes by itself.');
   if (level.bpm) out.push(`Listen to the four clicks first, then press one note on each click, at ${level.bpm} beats a minute.`);
   else out.push('The tutor waits for every key, so there is no hurry.');
-  out.push('Keep the bellows moving gently with your left hand.');
+  if (!/bellows/.test(level.tip)) out.push('Keep the bellows moving gently with your left hand.'); // the first level's own tip says it already
   return out;
 }
 

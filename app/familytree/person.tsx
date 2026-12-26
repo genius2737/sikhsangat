@@ -131,7 +131,7 @@ function Person() {
             <>
               <T muted size={13}>{S.relationTo(meName)}</T>
               {rel.pa ? <T bold size={20}>{rel.pa}</T> : null}
-              <T>{[rel.roman, rel.english].filter(Boolean).join(' · ') || '—'}</T>
+              <T>{[rel.roman, rel.english].filter(Boolean).join(' · ') || (rel.pa ? '' : '—')}</T>
             </>
           )}
           {(DEBUG && !hideDev) ? <T muted size={12} style={{ textAlign: 'center', marginTop: 4 }}>{S.reviewNote}</T> : null}

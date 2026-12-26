@@ -53,7 +53,10 @@ test('the small player opens the player\'s own page for kirtan, Library and kath
 test('eight controls show; Shuffle and Repeat are in one place, under More (critique M16)', () => {
   const now = read('./NowPlaying.tsx');
   const card = now.slice(now.indexOf('return (\n    <Card'), now.indexOf('{more ? (\n'));
-  const controls = [/<VolumeButton/g, /onPress=\{stop\}/g, /seekBtn\(SEEK_TEXT\.back/g, /round\('play-skip-back'/g, /toggle, true\)/g, /round\('play-skip-forward'/g, /seekBtn\(SEEK_TEXT\.forward/g, /setMore\(!more\)/g];
+  // The 10-second pair is made once and stands in the row, or in a row of its own on the narrowest phones: never both.
+  assert.equal((now.match(/seekBtn\(SEEK_TEXT\.(back|forward)/g) || []).length, 2);
+  assert.match(card, /\{kirtan && !tight \? seekBack : null\}[\s\S]*\{kirtan && !tight \? seekOn : null\}[\s\S]*\{kirtan && tight \? <View[^>]*>\{seekBack\}\{seekOn\}<\/View> : null\}/);
+  const controls = [/<VolumeButton/g, /onPress=\{stop\}/g, /round\('play-skip-back'/g, /toggle, true\)/g, /round\('play-skip-forward'/g, /setMore\(!more\)/g];
   for (const c of controls) assert.equal((card.match(c) || []).length, 1, String(c));
   assert.doesNotMatch(card, /RagiPicker|QueueList|modeBtn|textBtn|<Pill/, 'the rest is under More');
   assert.equal((now.match(/setEndMode\(/g) || []).length, 1, 'one place for Shuffle and Repeat');

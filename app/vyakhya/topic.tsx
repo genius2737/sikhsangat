@@ -16,9 +16,9 @@ import { topicTitle } from '@/vyakhya/titleIn';
 export default function VyakhyaTopic() {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   const { on } = useContent();
   const params = useLocalSearchParams<{ key?: string; language?: string }>();
-  const lang = useChromeLang();
   const topic = useMemo(() => parseTopic(String(params.key ?? ''), NITNEM, ct), [params.key, ct]);
   const items = useVyakhyaItems();
   const { item } = useListen();
@@ -39,7 +39,7 @@ export default function VyakhyaTopic() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title: ct(TEXT.screenTitle) }} />
       {item?.kind === 'vyakhya' ? <NowPlaying /> : null}
       <H>{title}</H>
       {topic.detail ? <Text style={[typo('body', topic.detail), { color: t.sub, marginBottom: 12 }]}>{topic.detail}</Text> : null}

@@ -10,9 +10,9 @@ import * as audio from './audio';
 import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
 import { useHarmonium } from './hooks';
 import { KEY_COLORS } from './Keyboard';
-import { blackKeyNames, drawnName, drawRange, isBlack, keyLabel, markWord, MIDDLE_SA, midiOf, parseSargam, schedule } from './logic';
+import { blackKeyNames, drawnName, drawRange, isBlack, MIDDLE_SA, midiOf, parseSargam, schedule } from './logic';
 import { useChrome } from '@/chrome/useChrome';
-import { useSur } from './useSay';
+import { keyFace, useKeyLabel, useSur } from './useSay';
 import { useLesson } from './useLesson';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -86,20 +86,21 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
     const left = black ? white * whiteW - (whiteW * 0.6) / 2 : (white++) * whiteW;
     return { k, black, left };
   });
+  const keyLabel = useKeyLabel();
   const label = (k: number, black: boolean) => {
     const l = keyLabel(k, 'sargam', 0);
     const ink = on(k) ? KEY_COLORS.inkOnBlack : KEY_COLORS.litInk;
     // The word only where it fits on the key; the caption under the drawing names every lit black key in full.
-    const word = black && whiteW * 0.6 >= 40 ? markWord(l) : '';
+    const word = black && whiteW * 0.6 >= 40 ? l.mark : '';
     return (
       <>
       {/* As on the playable keyboard and in the notation key: a dot above for the high octave (two for the top one),
           a short line above for tivra Ma, a dot below for the low octave. */}
       {l.octave === 'taar' || l.octave === 'ati-taar' ? <View style={{ flexDirection: 'row', gap: 2, marginBottom: 2 }}>{dot(ink)}{l.octave === 'ati-taar' ? dot(ink) : null}</View> : null}
       {l.tivra ? <View style={{ width: 2, height: 6, backgroundColor: ink, marginBottom: 2 }} /> : null}
-      {word ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, color: ink, fontSize: 12 }}>{word}</Text> : null}
+      {word ? <Text allowFontScaling={false} numberOfLines={1} style={[keyFace(word, 12), { color: ink }]}>{word}</Text> : null}
       <Text allowFontScaling={false} numberOfLines={1}
-        style={{ fontFamily: fonts.bold, color: ink, fontSize: Math.max(10, Math.min(black ? 13 : 17, whiteW * (black ? 0.32 : 0.42))), textDecorationLine: l.komal ? 'underline' : 'none' }}>
+        style={[keyFace(l.text, Math.max(10, Math.min(black ? 13 : 17, whiteW * (black ? 0.32 : 0.42)))), { color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }]}>
         {l.text}
       </Text>
       {l.octave === 'mandra' ? <View style={{ marginTop: 2 }}>{dot(ink)}</View> : null}

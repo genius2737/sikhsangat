@@ -41,7 +41,7 @@ import { VOICE_TEXT } from './voicepaath/strings';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
 import { useChrome } from './chrome/useChrome';
-import { joinClosingMarks, spaceBefore, tidyMeaning } from './reader/closing';
+import { isClosingMark, joinClosingMarks, keepMark, larivaarLine, spaceBefore, tidyMeaning } from './reader/closing';
 import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
@@ -528,7 +528,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     ...(along ? [{ icon: following ? 'pause' : 'footsteps-outline', label: following ? along.stop : along.start, active: hl >= 0, onPress: () => (following ? setFollowing(false) : startFollow()), onLongPress: () => { setFollowing(false); setHl(-1); } } as BarItem] : []),
     ...(vp.available ? [{ icon: 'mic', label: VOICE_TEXT[lang].button, active: voiceOpen || vp.listening, expanded: voiceOpen, onPress: () => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); } } as BarItem] : []),
     ...(hasPane ? [{ icon: 'list', label: SECTION_TEXT[lang].button, name: SECTION_TEXT[lang].title, active: pane, expanded: pane, onPress: () => setPane(!pane) } as BarItem] : []),
-    ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: 'Find in this text', active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
+    ...(on('reader_find') && verses?.length ? [{ icon: 'search', label: ct('Find'), name: ct('Find in this text'), active: finding, expanded: finding, onPress: () => { setOptions(false); setFound(-1); setFinding(!finding); } } as BarItem] : []),
     { icon: 'text', label: text?.options ?? tr('barText', fa.lang), name: text?.optionsLabel ?? tr('barOptions', lang), active: options, expanded: options, onPress: () => { setFinding(false); setOptions(!options); } },
     { icon: saved ? 'heart' : 'heart-outline', label: saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang)), active: saved, onPress: () => save({ key: saveKey ?? id, title: '' }) },
   ];
@@ -747,7 +747,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
     <View key={m.key} style={{ marginTop: 14 }}>
-      {nameMeanings ? <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text> : null}
+      {nameMeanings ? <Text style={[typo('small', tr(m.key, lang), Math.max(type.small.fontSize ?? 13, Math.round(sub * 0.5))), { color: t.sub }]}>{tr(m.key, lang)}</Text> : null}
       <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line) }}>{m.words}</Text>
     </View>
   ));
@@ -765,11 +765,11 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
     >
       {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)) }}>
         {lit < 0 && !spoken
-          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
+          ? (larivaar ? larivaarLine(v.gurmukhi) : keepMark(joinClosingMarks(v.gurmukhi)))
           : shown.map((w, k) => (
             <React.Fragment key={k}>
-              {k > 0 && !larivaar ? spaceBefore(shown, k) : null}
-              <Text style={k === lit || spoken?.includes(k) ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
+              {k > 0 ? (larivaar ? (isClosingMark(w) ? '\u2060' : '\u200b') : spaceBefore(shown, k)) : null}
+              <Text style={k === lit || spoken?.includes(k) ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{keepMark(w)}</Text>
             </React.Fragment>
           ))}
       </Text> : null}

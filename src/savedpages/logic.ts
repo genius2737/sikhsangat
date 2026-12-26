@@ -149,7 +149,8 @@ export type WordKey = keyof typeof W;
 export const word = (k: WordKey, lang: string) => (W[k] as L3)[(lang === 'pa' || lang === 'hi' ? lang : 'en') as Lang];
 export function creditLine(p: { siteName: string; site: string; savedAt: string }, lang: string): string {
   const date = writtenDate(savedDate(p.savedAt), lang);
-  return word(date ? 'credit' : 'creditNoDate', lang).replace(/\{site\}/g, p.siteName).replace('{host}', p.site).replace('{date}', date);
+  const name = p.siteName.replace(` (${p.site})`, ''); // "Sikh History (sikh-history.com)" has the address already
+  return word(date ? 'credit' : 'creditNoDate', lang).replace(/\{site\}/g, name).replace('{host}', p.site).replace('{date}', date);
 }
 
 // The reader's text sizes (a step of the reader's own A- and A+): 0 is the normal size.

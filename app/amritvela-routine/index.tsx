@@ -75,6 +75,7 @@ export default function AmritvelaRoutine() {
 
       <SectionTitle title={rt('Banis, in order')} />
       <ListGroup>
+        {/* ListGroup draws the line between rows. */}
         {r.steps.map((s, i) => {
           const label = name(s);
           const status = r.done[i] ? rt(s.kind === 'bani' ? 'Read today' : 'Done today') : '';
@@ -82,7 +83,7 @@ export default function AmritvelaRoutine() {
           return (
             <Pressable key={`${s.kind}-${i}`} onPress={() => open(i)} accessibilityRole="button"
               accessibilityLabel={`${rt('Step {n} of {total}', { n: i + 1, total })}, ${label}${status ? ', ' + status : ''}. ${rt('Open {name}', { name: label })}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH, paddingVertical: 10, backgroundColor: pressed ? t.sand : 'transparent' })}>
               <Text style={[type.label, { color: t.sub, width: 24, textAlign: 'center' }]}>{i + 1}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[typo(here ? 'bodyStrong' : 'body', label), { color: t.ink }]}>{label}</Text>
@@ -107,7 +108,7 @@ export default function AmritvelaRoutine() {
               const label = baniName(b);
               const only = inIt && r.routine.banis.length === 1;
               return (
-                <View key={b.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: MIN_TOUCH, borderTopWidth: k ? 1 : 0, borderTopColor: t.line }}>
+                <View key={b.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: MIN_TOUCH }}>
                   <Pressable onPress={() => change(toggleBani(r.routine, b.id))} disabled={only} accessibilityRole="checkbox" accessibilityState={{ checked: inIt, disabled: only }} aria-checked={inIt}
                     accessibilityLabel={`${label}. ${rt(inIt ? 'In the routine' : 'Not in the routine')}${only ? '. ' + rt('At least one bani stays in the routine.') : ''}`}
                     style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, paddingVertical: 8 }}>

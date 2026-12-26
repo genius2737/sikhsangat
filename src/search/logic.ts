@@ -150,6 +150,7 @@ export type Item = {
   label?: L; // titles of screens, in the three languages
   gurmukhi?: string;
   hindi?: string;
+  own?: { pa?: string; hi?: string }; // our own words for the title in those languages (a story's)
   detail?: string;
   source?: SourceId | 'mixed';
   unsure?: boolean; // a calendar day that is not confirmed yet
@@ -163,7 +164,7 @@ export type Hit = { item: Item; score: number };
 
 const KIND_WEIGHT: Record<Kind, number> = { go: 1.04, bani: 1.02, line: 0.96, track: 0.97, name: 0.95, sakhi: 0.97, guru: 0.98, person: 0.97, event: 0.96, vyakhya: 0.95, radio: 0.94 };
 
-export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) : lang === 'pa' && it.gurmukhi ? it.gurmukhi : lang === 'hi' && it.hindi ? it.hindi : it.title);
+export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) : lang !== 'en' && it.own?.[lang] ? it.own[lang]! : lang === 'pa' && it.gurmukhi ? it.gurmukhi : lang === 'hi' && it.hindi ? it.hindi : it.title);
 
 // ---------- screens (direct jump) ----------
 
@@ -217,7 +218,7 @@ export const DESTINATIONS: Dest[] = [
   { id: 'paath', href: '/paath', flag: 'paath_audio', label: { en: 'Paath audio', pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' }, words: ['paath recording', 'listen to paath', 'bani audio', 'nitnem audio', 'path audio', 'ਪਾਠ ਸੁਣੋ', 'पाठ सुनें'] },
   { id: 'sikhnetplay', href: '/sikhnet-play', flag: 'sikhnet_links', label: { en: 'SikhNet Play', pa: 'ਸਿੱਖਨੈੱਟ ਪਲੇ', hi: 'सिखनेट प्ले' }, words: ['sikhnet tracks', 'sikhnet music', 'ਸਿੱਖਨੈੱਟ', 'सिखनेट'] },
   { id: 'katha', href: '/katha', flag: 'katha', label: { en: 'Katha', pa: 'ਕਥਾ', hi: 'कथा' }, words: ['kathavachak', 'kathakar', 'discourse', 'giani', 'ਕਥਾਵਾਚਕ', 'ਗਿਆਨੀ', 'कथावाचक', 'ज्ञानी'] },
-  { id: 'dhadi', href: '/dhadi', flag: 'dhadi', label: { en: 'Dhadi Vaar and SikhSong', pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाढ़ी वार और सिख गीत' }, words: ['dhadi', 'dhadi jatha', 'kavishari', 'sikh songs', 'religious songs', 'ਢਾਡੀ', 'ਕਵੀਸ਼ਰੀ', 'ਧਾਰਮਿਕ ਗੀਤ', 'ढाडी', 'ढाढ़ी', 'धार्मिक गीत'] },
+  { id: 'dhadi', href: '/dhadi', flag: 'dhadi', label: { en: 'Dhadi Vaar and SikhSong', pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाडी वार और सिख गीत' }, words: ['dhadi', 'dhadi jatha', 'kavishari', 'sikh songs', 'religious songs', 'ਢਾਡੀ', 'ਕਵੀਸ਼ਰੀ', 'ਧਾਰਮਿਕ ਗੀਤ', 'ढाडी', 'ढाडी', 'धार्मिक गीत'] },
   { id: 'speeches', href: '/speeches', flag: 'speeches', label: { en: 'Speeches', pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' }, words: ['speech', 'lecture', 'lectures', 'talks', 'ਲੈਕਚਰ', 'लेक्चर'] },
   { id: 'videos', href: '/videos', flag: 'videos', label: { en: 'Videos', pa: 'ਵੀਡੀਓ', hi: 'वीडियो' }, words: ['video', 'watch', 'youtube', 'live from golden temple', 'live darbar sahib', 'darbar sahib', 'golden temple', 'ਦਰਬਾਰ ਸਾਹਿਬ', 'दरबार साहिब', 'स्वर्ण मंदिर'] },
   { id: 'ask', href: '/ask', flag: 'ask_ai', server: true, label: { en: 'Ask Sangat Saathi', pa: 'ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ', hi: 'संगत साथी से पूछें' }, words: ['ask', 'question', 'questions', 'help', 'answers', 'ai', 'ਸਵਾਲ', 'ਪੁੱਛੋ', 'सवाल', 'पूछें'] },
@@ -293,6 +294,7 @@ const rows = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 
 export const sakhiItems = (list: unknown): Item[] => rows(list).filter((s) => str(s?.id) && str(s?.title)).map((s) => ({
   id: 'sakhi:' + s.id, kind: 'sakhi' as const, title: str(s.title), detail: str(s.guru),
+  own: { pa: str(s.titlePa ?? s.extra?.titlePa), hi: str(s.titleHi ?? s.extra?.titleHi) },
   target: { pathname: '/sakhi/[id]', params: { id: str(s.id) } }, names: [str(s.title)], extra: [str(s.guru), str(s.summary)].filter(Boolean),
 }));
 

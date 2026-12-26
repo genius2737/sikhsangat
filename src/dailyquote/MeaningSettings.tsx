@@ -12,10 +12,10 @@ import { MEANING_LANGS, QUOTE_MEANINGS } from './meaning';
 // DRAFT for a native reader (Punjabi, Hindi), docs/NEEDS-HUMAN-gapsB.md. Screen words only, never Gurbani or its meaning.
 const TEXT = {
   title: { en: 'Meaning language by section', pa: 'ਹਰ ਹਿੱਸੇ ਲਈ ਅਰਥ ਦੀ ਭਾਸ਼ਾ', hi: 'हर हिस्से के लिए अर्थ की भाषा' },
-  quote: { en: 'Pangti of the day', pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंगति' },
+  quote: { en: 'Pangti of the day', pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंक्ति' },
   same: { en: 'Same as now', pa: 'ਜਿਵੇਂ ਹੁਣ ਹੈ', hi: 'जैसा अभी है' },
-  sameNote: { en: 'Same as now: the meaning in the Pangti screen’s language, or English where that one is missing.', pa: 'ਜਿਵੇਂ ਹੁਣ ਹੈ: ਪੰਗਤੀ ਵਾਲੀ ਸਕ੍ਰੀਨ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ, ਜਾਂ ਜਿੱਥੇ ਉਹ ਨਹੀਂ ਹੈ ਉੱਥੇ ਅੰਗਰੇਜ਼ੀ।', hi: 'जैसा अभी है: पंगति वाली स्क्रीन की भाषा में अर्थ, या जहाँ वह नहीं है वहाँ अंग्रेज़ी।' },
-  langNote: { en: 'A Pangti with no meaning in this language shows the one it has; nothing is translated.', pa: 'ਜਿਸ ਪੰਗਤੀ ਦਾ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ ਨਹੀਂ ਹੈ, ਉਸ ਦਾ ਜੋ ਅਰਥ ਹੈ ਉਹੀ ਦਿਖਦਾ ਹੈ; ਕੁਝ ਵੀ ਅਨੁਵਾਦ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ।', hi: 'जिस पंगति का इस भाषा में अर्थ नहीं है, उसका जो अर्थ है वही दिखता है; कुछ भी अनुवाद नहीं किया जाता।' },
+  sameNote: { en: 'Same as now: the meaning in the Pangti screen’s language, or English where that one is missing.', pa: 'ਜਿਵੇਂ ਹੁਣ ਹੈ: ਪੰਗਤੀ ਵਾਲੀ ਸਕ੍ਰੀਨ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ, ਜਾਂ ਜਿੱਥੇ ਉਹ ਨਹੀਂ ਹੈ ਉੱਥੇ ਅੰਗਰੇਜ਼ੀ।', hi: 'जैसा अभी है: पंक्ति वाली स्क्रीन की भाषा में अर्थ, या जहाँ वह नहीं है वहाँ अंग्रेज़ी।' },
+  langNote: { en: 'A Pangti with no meaning in this language shows the one it has; nothing is translated.', pa: 'ਜਿਸ ਪੰਗਤੀ ਦਾ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ ਨਹੀਂ ਹੈ, ਉਸ ਦਾ ਜੋ ਅਰਥ ਹੈ ਉਹੀ ਦਿਖਦਾ ਹੈ; ਕੁਝ ਵੀ ਅਨੁਵਾਦ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ।', hi: 'जिस पंक्ति का इस भाषा में अर्थ नहीं है, उसका जो अर्थ है वही दिखता है; कुछ भी अनुवाद नहीं किया जाता।' },
   nitnem: { en: 'Nitnem', pa: 'ਨਿਤਨੇਮ', hi: 'नितनेम' },
   shared: { en: 'Same as all reading', pa: 'ਸਾਰੇ ਪਾਠ ਵਾਂਗ', hi: 'सारे पाठ की तरह' },
   ownChoice: { en: 'Own choice for Nitnem', pa: 'ਨਿਤਨੇਮ ਲਈ ਵੱਖਰੀ ਚੋਣ', hi: 'नितनेम के लिए अलग चुनाव' },

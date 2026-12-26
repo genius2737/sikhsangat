@@ -52,6 +52,7 @@ export default function Kirat() {
   const { on } = useContent();
   const TEXT = useWords(EN);
   const say = useSaid();
+  const lang = useChromeLang();
   const tr = useHeaderTitle();
   const [tab, setTab] = useState<TabId>('jobs');
   const [kind, setKind] = useState('');
@@ -121,7 +122,7 @@ export default function Kirat() {
     <Screen grid>
       {title}
       <View style={{ marginBottom: 4 }}>
-        <GText size={34} bold>{ownWord('pa', 'Kirat') ?? NAME_GURMUKHI}</GText>
+        {lang === 'en' ? <GText size={34} bold>{ownWord('pa', 'Kirat') ?? NAME_GURMUKHI}</GText> : null}
         <Text accessibilityRole="header" style={[typo('label', say(SUBTITLE)), { color: t.sub }]}>{say(SUBTITLE)}</Text>
       </View>
       <P muted>{TEXT.intro}</P>

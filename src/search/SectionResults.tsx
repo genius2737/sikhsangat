@@ -216,7 +216,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
             ) : null}
             {shown.length ? <ListGroup>{shown.map((x) => <ResultRow key={x.item.id} it={x.item} lang={lang} onOpen={onOpen} />)}</ListGroup> : null}
             {to && s.total ? (
-              <Button tone="ghost" onPress={to} title={s.scope.id === 'granths' || s.trimmed ? `${SS.openIn[lang]} ${s.scope.label[lang]}` : seeAll(s.total, s.scope.label, lang)} />
+              <Button tone="ghost" onPress={to} title={s.scope.id === 'granths' || s.trimmed || s.total <= shown.length /* all are here already */ ? `${SS.openIn[lang]} ${s.scope.label[lang]}` : seeAll(s.total, s.scope.label, lang)} />
             ) : null}
           </View>
         );

@@ -133,8 +133,8 @@ export const albumSubtitle = (name: string, count: number | null) =>
 // What a screen shows while it waits for something to load: a page with nothing to ask for (no artist in the address)
 // is never "loading", or it would spin for ever.
 export const loadingFor = (path: string | null, cached: boolean): 'loading' | 'ready' => (!path || cached ? 'ready' : 'loading');
-// The credit line in the app language: "Source: SikhLive.com" is our own word and the name of the site.
-export const creditIn = (credit: string, ct: (en: string, v?: Record<string, string>) => string) => (credit.startsWith('Source: ') ? ct('Source: {credit}', { credit: credit.slice(8) }) : credit);
+// The credit line in the app language: "Source: SikhLive.com" is our own word and the name of the site; a credit the word table has is said whole.
+export const creditIn = (credit: string, ct: (en: string, v?: Record<string, string>) => string) => (credit.startsWith('Source: ') ? ct('Source: {credit}', { credit: ct(credit.slice(8)) }) : credit && ct(credit));
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${a.albums > 1 ? ` - ${plural(a.albums, 'album')}` : ''}`;
 
