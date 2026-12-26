@@ -152,7 +152,7 @@
   .bar h1 { font-size:28px; line-height:1.3; }
   .bar h2 { font-size:21px; }
   .bar .sub { color:var(--mute); max-width:75ch; }
-  .tools { display:flex; gap:8px; align-items:center; flex:none; }
+  .tools { display:flex; gap:8px; align-items:center; flex:none; flex-wrap:wrap; max-width:100%; }
   .search { position:relative; width:min(300px, 100%); }
   .search input { padding-left:40px; }
   .search svg, .search .i-search { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--mute); pointer-events:none; }
@@ -2191,7 +2191,7 @@ async function showList(k) {
       <div class="tools">
         <div class="search${searchOn() ? ' small' : ''}"><span class="i i-search" aria-hidden="true"></span>
           <input id="q" type="search" placeholder="${searchOn() ? 'Filter this list' : `Search ${esc(def.label.toLowerCase())}`}" aria-label="${searchOn() ? 'Filter' : 'Search'} ${esc(def.label)}"></div>
-        ${(def.filters || []).map((x) => `<select data-filter="${esc(x.key)}" aria-label="Filter by ${esc(x.label.toLowerCase())}" style="width:auto">
+        ${(def.filters || []).map((x) => `<select data-filter="${esc(x.key)}" aria-label="Filter by ${esc(x.label.toLowerCase())}" style="width:auto${x.fromRows ? ';max-width:240px' : ''}">
           <option value="">${esc(x.label)}: all</option>${(x.fromRows ? [...new Set(view.rows.map((r) => r[x.key]).filter(Boolean))] : x.options).map((o) => `<option value="${esc(o)}">${esc(x.label)}: ${esc((x.names && x.names[o]) || o)}</option>`).join('')}</select>`).join('')}
         <button class="primary" id="add"><span class="i i-add" aria-hidden="true"></span>Add new</button>
       </div>

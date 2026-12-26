@@ -423,7 +423,7 @@ const SCHEMA = {
   bani_audio: { label: 'Paath audio', private: true, notice: paathaudio.NOTICE, columns: ['title', 'artist', 'baniId', 'permission'],
     filters: [{ key: 'permission', label: 'Permission', options: paathaudio.PERMISSIONS }], fields: paathaudio.FIELDS },
   // Granth audio (feat_paath_audio): the Vaaran, Dasam Bani, Bhai Nand Lal Ji and the Rehatname, by place. private, as above.
-  granth_audio: { label: 'Vaaran and Granth audio', private: true, notice: granthaudio.NOTICE, columns: ['title', 'artist', 'length', 'covers', 'permission'],
+  granth_audio: { label: 'Vaaran and Granth audio', private: true, notice: granthaudio.NOTICE, columns: ['title', 'artist', 'covers', 'length', 'permission'],
     filters: [{ key: 'permission', label: 'Permission', options: paathaudio.PERMISSIONS }, { key: 'covers', label: 'How much', options: granthaudio.COVERS }, { key: 'set', label: 'Set', options: [], fromRows: true }], fields: granthaudio.FIELDS },
   // Official links (backend/officiallinks.js): deep links to SikhNet Play and SikhLive.com pages, with credit, one list per
   // folder of the app (Kirtan library, Katha, Videos, Speeches, Dhadi Vaar and SikhSong, Paath, History). adminList: the dashboard reads every
