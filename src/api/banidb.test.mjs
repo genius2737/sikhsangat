@@ -306,4 +306,31 @@ await test('Dasam Bani folder: DASAM_IDS are the banis BaniDB gives source D; th
   for (const id of [...structure.DASAM_IDS, ...structure.DASAM_REVIEW_IDS]) assert.ok(paath.DASAM_IDS.includes(id), `paath Dasam folder has ${id}`);
 });
 
+await test('saved banis nobody opens are renewed before 90 days: oldest first, a few at a time, on Wi-Fi only, and a failure keeps the old copy', async () => {
+  const Storage = (await import('../../scripts/test-mocks/async-storage.mjs')).default, store = globalThis.__store;
+  const DAY = 86_400_000, t0 = Date.now(), url = (id) => `${API}/banis/${id}?length=s`;
+  Storage.getAllKeys = async () => [...store.keys()];
+  const dates = () => JSON.parse(store.get('banidb-dates:v1'));
+  for (const k of [...store.keys()]) if (k.startsWith('banidb:bani:')) store.delete(k);
+  for (const id of [2, 9, 21]) store.set(`banidb:bani:${id}:s`, '"old"');
+  store.set('banidb:hukam:latest', '"other"');
+  answers = { [url(2)]: bani2, [url(21)]: bani21 };
+  assert.equal(await B.renewOldBanis(undefined, t0), 0, 'a copy with no date starts its count now');
+  assert.deepEqual(Object.keys(dates()).sort(), ['bani:21:s', 'bani:2:s', 'bani:9:s']);
+  assert.equal(await B.renewOldBanis(undefined, t0 + 74 * DAY), 0, 'not yet');
+  assert.equal(await B.renewOldBanis(async () => false, t0 + 80 * DAY), 0, 'no Wi-Fi: nothing is asked');
+  answers[url(9)] = 404;
+  asked.length = 0;
+  assert.equal(await B.renewOldBanis(undefined, t0 + 80 * DAY), 2, 'one BaniDB refuses does not hold up the others');
+  assert.equal(asked.length, 3);
+  assert.deepEqual(JSON.parse(store.get('banidb:bani:2:s')), (await B.getBani(2, 's')), 'saved as the readers save it');
+  assert.equal(store.get('banidb:bani:9:s'), '"old"', 'the old copy stays');
+  answers = {};
+  assert.equal(await B.renewOldBanis(undefined, t0 + 81 * DAY), 0);
+  assert.equal(store.get('banidb:bani:9:s'), '"old"', 'offline: the old copy stays');
+  store.delete('banidb:bani:9:s');
+  await B.renewOldBanis(undefined, t0 + 82 * DAY);
+  assert.ok(!('bani:9:s' in dates()), 'a removed copy is forgotten');
+});
+
 console.log(`\n${n} tests passed`);

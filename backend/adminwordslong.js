@@ -4233,5 +4233,7 @@ module.exports = {
   'Choose Punjabi or Hindi.': 'ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਚੁਣੋ।',
   'This is not the reader\'s file: the columns "now", "ok_or_change_to" and "key" must be there. Save the table as "CSV UTF-8" and keep its first line and every column.': 'ਇਹ ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ: "now", "ok_or_change_to" ਅਤੇ "key" ਵਾਲੇ ਖਾਨੇ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ। ਸਾਰਣੀ ਨੂੰ "CSV UTF-8" ਵਜੋਂ ਸਾਂਭੋ ਅਤੇ ਪਹਿਲੀ ਲਾਈਨ ਤੇ ਹਰ ਖਾਨਾ ਰਹਿਣ ਦਿਓ।',
   '{x1}. Please change this one by hand in its list.': '{x1}। ਇਸ ਨੂੰ ਇਸ ਦੀ ਸੂਚੀ ਵਿੱਚ ਹੱਥ ਨਾਲ ਬਦਲੋ।',
+  '{x1} Newest copy: <1>{x2}</1> ({x3} MB). {n4} kept, the last {n5} at most.': '{x1} ਸਭ ਤੋਂ ਨਵੀਂ ਕਾਪੀ: <1>{x2}</1> ({x3} MB)। {n4} ਸੰਭਾਲੀਆਂ ਹਨ, ਵੱਧ ਤੋਂ ਵੱਧ ਪਿਛਲੀਆਂ {n5}।',
+  'Native reader\'s file ({x1}): {n2} line{s} changed': 'ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਫ਼ਾਈਲ ({x1}): {n2} ਲਾਈਨਾਂ ਬਦਲੀਆਂ',
   'There is nothing to change in this file.': 'ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਕੁਝ ਨਹੀਂ ਹੈ।',
 };

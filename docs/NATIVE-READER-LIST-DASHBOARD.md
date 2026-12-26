@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4176), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4178), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4185,6 +4185,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Choose Punjabi or Hindi. | ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਚੁਣੋ। |
 | This is not the reader's file: the columns "now", "ok_or_change_to" and "key" must be there. Save the table as "CSV UTF-8" and keep its first line and every column. | ਇਹ ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ: "now", "ok_or_change_to" ਅਤੇ "key" ਵਾਲੇ ਖਾਨੇ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ। ਸਾਰਣੀ ਨੂੰ "CSV UTF-8" ਵਜੋਂ ਸਾਂਭੋ ਅਤੇ ਪਹਿਲੀ ਲਾਈਨ ਤੇ ਹਰ ਖਾਨਾ ਰਹਿਣ ਦਿਓ। |
 | {x1}. Please change this one by hand in its list. | {x1}। ਇਸ ਨੂੰ ਇਸ ਦੀ ਸੂਚੀ ਵਿੱਚ ਹੱਥ ਨਾਲ ਬਦਲੋ। |
+| {x1} Newest copy: <1>{x2}</1> ({x3} MB). {n4} kept, the last {n5} at most. | {x1} ਸਭ ਤੋਂ ਨਵੀਂ ਕਾਪੀ: <1>{x2}</1> ({x3} MB)। {n4} ਸੰਭਾਲੀਆਂ ਹਨ, ਵੱਧ ਤੋਂ ਵੱਧ ਪਿਛਲੀਆਂ {n5}। |
+| Native reader's file ({x1}): {n2} line{s} changed | ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਫ਼ਾਈਲ ({x1}): {n2} ਲਾਈਨਾਂ ਬਦਲੀਆਂ |
 | There is nothing to change in this file. | ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਕੁਝ ਨਹੀਂ ਹੈ। |
 
 ## Short words: menu, headings, buttons, boxes (513), backend/adminwordspage.js

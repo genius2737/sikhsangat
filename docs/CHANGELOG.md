@@ -1,5 +1,20 @@
 # Changelog
 
+## The list of 25 December finished as far as a computer can (27 Dec, `fix/finish-27dec`)
+
+No switch was turned off. All new Punjabi and Hindi are drafts for a native reader.
+
+- **One Hukamnama page:** the recordings, katha, earlier days, Sangrand and the alert stand around the day's shabad; old links lead there.
+- **More:** four near-copy tiles joined: Today's Hukamnama into Hukamnama, Status cards into Pangti of the day, Vyakhya into Katha, the Gurus into Sikh History. Search finds the old names.
+- **Location:** only the approximate place is asked for; distances say "about 3 km". **Battery:** the first store release asks for no battery permission (`extra.askBattery` in app.json brings it back).
+- **Dashboard in Punjabi throughout:** long explanations, switches, confirms, messages, server answers, table rows and logs; a test stops new English lines (`scripts/words/dash.test.mjs`).
+- **Phone screens** in Punjabi and Hindi, light, dark and at the largest text: calendar notes, place names, credits and search results in the chosen language; no doubled headings; larivaar breaks only between words; verse marks stay whole; Seva follows the phone's own day.
+- **Wide screens** (tablet and computer): lists and tiles use the width, dialogs open in the middle, the keyboard ring is clear, the path pane was used on every kind of text.
+- **Historical Gurdwaras:** 11 map points corrected (Muktsar was 20 km off), docs/MAP-POINTS.md; servers that hold the untouched rows get them.
+- **Readers' file:** App words gives a Punjabi or Hindi reader one file and loads the answers back, with Undo. **Daily copy:** the server keeps a copy of the owner's work each day, the last 14, and Overview offers the newest.
+- **Saved banis** nobody opens are renewed from BaniDB on Wi-Fi before they are 90 days old.
+- **Papers ready to use:** docs/owner-pack.
+
 ## A ragi's parts under his own name, and second copies taken off (26 Dec, `fix/parts-dropdown`)
 
 On a bani's page (Asa di Vaar and every other), each ragi with more than one recording is a drop-down: open him and Part 1,
