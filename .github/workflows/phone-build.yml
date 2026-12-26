@@ -128,7 +128,7 @@ jobs:
         run: cd ios && xcodebuild -version && pod install
       - name: Build for the simulator, unsigned
         env:
-          EXPO_PUBLIC_API_URL: http://localhost:8790
+          EXPO_PUBLIC_API_URL: https://localhost:8790
         run: |
           cd ios
           set -o pipefail
@@ -138,3 +138,23 @@ jobs:
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build > ../xcodebuild.log 2>&1 \
             || { grep -nE "error:|fatal|FAILED" ../xcodebuild.log | sort -u | head -60; tail -60 ../xcodebuild.log; exit 1; }
           tail -3 ../xcodebuild.log; ls build/Build/Products/Release-iphonesimulator | head
+      - name: Start it on a simulated iPhone
+        run: |
+          node scripts/phone/standin.mjs "$(sh scripts/phone/certs.sh /tmp/server && echo /tmp/server)" > /tmp/server.txt 2>&1 &
+          app=$(ls -d ios/build/Build/Products/Release-iphonesimulator/*.app | head -1)
+          id=$(xcrun simctl list devices available | grep -E "iPhone" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b | tail -1
+          xcrun simctl keychain "$id" add-root-cert /tmp/server/ca.crt
+          xcrun simctl install "$id" "$app"
+          pid=$(xcrun simctl launch "$id" com.sangatsaathi.app | grep -oE "[0-9]+$")
+          sleep 45
+          mkdir -p phone-out; xcrun simctl io "$id" screenshot phone-out/iphone-start.png
+          xcrun simctl openurl "$id" "sangatsaathi://kirtan-library" || true; sleep 10
+          xcrun simctl io "$id" screenshot phone-out/iphone-kirtan.png
+          grep -c "/api/content" /tmp/server.txt && echo "ok  it asked the test server for its content" || echo "::error::the iPhone app never asked the server for its content"
+          if kill -0 "$pid"; then echo "ok  it is still running after a minute"; else
+            echo "::error::the iPhone app stopped by itself"
+            for r in $(ls -t ~/Library/Logs/DiagnosticReports/*angat* | head -1); do head -c 6000 "$r"; done; exit 1; fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with: { name: iphone, path: phone-out, retention-days: 7, if-no-files-found: ignore }
