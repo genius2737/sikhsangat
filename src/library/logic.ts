@@ -11,6 +11,8 @@ export const DEFAULT_CREDIT = 'Source: SikhLive.com';
 export const UNKNOWN_ARTIST_ID = 'unknown-artist';
 export const UNKNOWN_ARTIST = 'Unknown artist';
 
+import { nameParts } from '../paath/parts.ts';
+
 export type LibraryHeading = { name: string; count: number };
 export type LibraryArtist = { id: string; name: string; gurmukhi: string; count: number; albums: number };
 export type LibraryAlbum = { name: string; count: number };
@@ -51,7 +53,7 @@ export const parseAlbums = (raw: unknown): LibraryAlbum[] =>
 
 export function parseTrack(t: any): LibraryTrack | null {
   if (!t || typeof t !== 'object') return null;
-  const url = str(t.url), title = str(t.title), id = str(t.id);
+  const url = str(t.url), title = str(t.title).replace(/^\((.+)\)$/, '$1'), id = str(t.id); // "(Anand sahib)" is Anand sahib
   if (!id || !title || !isHttps(url)) return null;
   const page = str(t.page);
   return {
@@ -71,7 +73,7 @@ export function parseTracks(raw: unknown): TrackPage {
 
 // /api/library/bani/:baniId/tracks: [{ id, title, artist, audioUrl, credit }], the tracks with word timings for one bani.
 export const parseBaniTracks = (raw: unknown): LibraryTrack[] =>
-  list(raw).map((t) => parseTrack({ ...t, url: t.audioUrl })).filter((x): x is LibraryTrack => !!x);
+  nameParts(list(raw).map((t) => parseTrack({ ...t, url: t.audioUrl })).filter((x): x is LibraryTrack => !!x));
 
 // /api/library/banis: the same tracks for every bani that has any, by BaniDB bani id (Paath audio).
 export const parseLibraryBanis = (raw: unknown): Record<number, LibraryTrack[]> =>
@@ -131,6 +133,8 @@ export const albumSubtitle = (name: string, count: number | null) =>
 // What a screen shows while it waits for something to load: a page with nothing to ask for (no artist in the address)
 // is never "loading", or it would spin for ever.
 export const loadingFor = (path: string | null, cached: boolean): 'loading' | 'ready' => (!path || cached ? 'ready' : 'loading');
+// The credit line in the app language: "Source: SikhLive.com" is our own word and the name of the site; a credit the word table has is said whole.
+export const creditIn = (credit: string, ct: (en: string, v?: Record<string, string>) => string) => (credit.startsWith('Source: ') ? ct('Source: {credit}', { credit: ct(credit.slice(8)) }) : credit && ct(credit));
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${a.albums > 1 ? ` - ${plural(a.albums, 'album')}` : ''}`;
 

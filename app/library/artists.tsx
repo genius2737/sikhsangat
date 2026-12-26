@@ -27,12 +27,12 @@ export default function Artists() {
   const three = useContent().on('keypads');
   const { tt, flag, match, enabled: titlesOn } = useTitles();
   // Titles in the chosen language (feat_titles_i18n): the name is searched in all three spellings.
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
       <Stack.Screen options={{ title: ct(String(heading) || 'Artists') }} />
       <FlatList
-        {...list}
+        key={list.numColumns} {...list}
         keyboardShouldPersistTaps="handled"
         data={[]}
         renderItem={null}

@@ -17,11 +17,10 @@ import {
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
-import { sourceName } from '@/sources/strings';
-import { baniIn } from '@/nitnem/baniIn';
 import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
+import { baniIn } from '@/nitnem/baniIn';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
 import { useGutka } from '@/readaudio/useGutka';
@@ -57,7 +56,7 @@ export default function Read() {
     );
   }
   const key = readerKey(target);
-  const srcName = (s: SourceId) => sourceName(lang, s, SOURCES);
+  const srcName = (s: SourceId) => (s === 'D' && lang !== 'pa' ? L.dasam : SOURCES[s][lang]);
 
   const load = async (): Promise<SourceVerse[]> => {
     let out: SourceVerse[] = [];
@@ -90,7 +89,7 @@ export default function Read() {
       const len = b.choices.includes(target.len) ? target.len : b.choices[0] ?? 's';
       out = baniText(b.items, len);
       // The header carries our clean name, the line under the Gurmukhi heading only the source: the name once each.
-      const clean = lang === 'en' ? baniTitle(target.n, b.translit) : baniIn(lang, target.n, baniTitle(target.n, b.translit));
+      const clean = baniIn(lang, target.n, baniTitle(target.n, b.translit));
       next = { ...EMPTY, title: ownBani('pa', target.n) || b.name || ct('Bani {n}', { n: target.n }), head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
       setLast('banis', b.name || String(target.n));
     } else {

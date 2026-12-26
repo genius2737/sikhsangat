@@ -2288,6 +2288,8 @@ const server = http.createServer(guard.listener(async (req, res) => {
       let js; try { js = fs.readFileSync(path.join(__dirname, '..', 'public', 'news-sw.js')); } catch { return send(res, 404, { error: 'not found' }); }
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }); return res.end(js);
     }
+    // The dashboard's long lines in Punjabi, asked for only while Punjabi is chosen (words of the public code, no data).
+    if (req.method === 'GET' && url.pathname === '/admin/words.json') return sendBuilt(req, res, () => require('./adminwordslong'), { key: 'admin-words', cache: 'no-cache' });
     if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(req, res);
     if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(req, res, parts[2]);
     // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.

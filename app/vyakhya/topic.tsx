@@ -10,7 +10,7 @@ import { ALL, LANGUAGE_LABEL, TEXT, itemsFor, languages, parseTopic } from '@/vy
 import { VyakhyaPanel, useVyakhyaItems } from '@/vyakhya/Panel';
 import { ScrollRow } from '@/ScrollRow';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { topicName } from '@/vyakhya/names';
+import { topicTitle } from '@/vyakhya/titleIn';
 
 // The katha of one Nitnem bani or one Ang range: /vyakhya/topic?key=bani:2 or ?key=ang:14-93.
 export default function VyakhyaTopic() {
@@ -34,13 +34,14 @@ export default function VyakhyaTopic() {
       </Screen>
     );
   }
-  const read = () => (topic.baniId != null ? router.push({ pathname: '/bani/[id]', params: { id: String(topic.baniId), title: topic.title } }) : router.push({ pathname: '/sggs', params: { ang: String(topic.from) } }));
+  const title = topicTitle(topic, lang, ct);
+  const read = () => (topic.baniId != null ? router.push({ pathname: '/bani/[id]', params: { id: String(topic.baniId), title } }) : router.push({ pathname: '/sggs', params: { ang: String(topic.from) } }));
 
   return (
     <Screen>
       <Stack.Screen options={{ title: ct(TEXT.screenTitle) }} />
       {item?.kind === 'vyakhya' ? <NowPlaying /> : null}
-      <H>{topicName(lang, topic, ct)}</H>
+      <H>{title}</H>
       {topic.detail ? <Text style={[typo('body', topic.detail), { color: t.sub, marginBottom: 12 }]}>{topic.detail}</Text> : null}
       {langs.length > 1 ? (
         <>

@@ -34,7 +34,7 @@ function Course() {
   const now = currentStep(course, steps);
   const weak = useMemo(() => (ready ? weakKeys(course, d, now, today) : []), [ready, course, d, now, today]);
   const s = x.textScale;
-  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Step by step') }} /></Screen>;
+  if (!ready) return <Screen grid><Stack.Screen options={{ title: ct('Step by step') }} /></Screen>;
   const done = steps.filter((st) => course.passed.includes(st.id)).length;
   const allDone = done === steps.length;
   // Words made once, so typo() can give each the face and line height of the script it comes out in.
@@ -48,7 +48,7 @@ function Course() {
   const confirmLine = ct('Clear the step-by-step progress on this phone? Every step starts again as not passed. Level and game progress stays.');
 
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct('Step by step') }} />
       <Text accessibilityRole="header" style={[typo('title', headline, 25 * s, 34 * s), { color: t.ink }]}>{headline}</Text>
       <Text style={[typo('body', intro, 16 * s, 25 * s), { color: t.ink, marginTop: 8 }]}>{intro}</Text>

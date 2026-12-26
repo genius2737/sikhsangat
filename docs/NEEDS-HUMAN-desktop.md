@@ -1,8 +1,8 @@
 # Needs a human: desktop layout (feat_desktop_layout)
 
-The layout rules are pure functions with tests (`src/layout.ts`, `src/layout.test.mjs`). Nobody has looked at the
-result in a real browser yet: this worker had no browser to render the website. Please check these by eye with the
-switch on, on the website.
+The layout rules are pure functions with tests (`src/layout.ts`, `src/layout.test.mjs`). On 26 Dec 2026 every screen was
+opened in a real browser (Chromium) at 820, 1280 and 1920 px with sample content, looked at and corrected. What is left
+is a person's own judgement, on the live website with its real content.
 
 1. **1280 px, every main screen.** Home, Nitnem, Listen, Simran, More, Hukamnama, a Nitnem bani, an Ang of Sri Guru
    Granth Sahib Ji, Sakhis. The side menu at the left, no bottom bar, the text column centred in the space beside the

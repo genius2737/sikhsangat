@@ -32,7 +32,7 @@ export default function View_() {
   const saved = useSavedPages();
   const p = useLocalSearchParams<{ url?: string; title?: string; source?: string; snippet?: string; published?: string; page?: string; nosaved?: string }>();
   const url = one(p.url);
-  const from = say(sourceLine(url, one(p.source)));
+  const from = sourceLine(url, one(p.source), ct);
   // A page of the four sites with saved copies: the list of saved pages may still be on its way (a cold start), so the
   // screen waits for it (3 seconds at most) before it decides, and never moves away once it has drawn the page.
   // nosaved=1: the reader found no saved copy and sent the page here (src/savedpages), so it is shown as a page.

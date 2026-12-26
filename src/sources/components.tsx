@@ -20,7 +20,7 @@ import {
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
 import { openTarget, useLoad } from './load';
-import { S, sourceName } from './strings';
+import { S } from './strings';
 import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
 import { joinClosingMarks } from '@/reader/closing';
@@ -63,7 +63,7 @@ export function Message({ text, onRetry, retry }: { text: string; onRetry?: () =
 export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
-  const name = src ? sourceName(lang, src, SOURCES) : unknownSource(hideDev);
+  const name = src ? SOURCES[src][lang] : unknownSource(hideDev);
   if (!name) return null; // Hide developer notes: no bare '?' badge
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
@@ -154,15 +154,15 @@ export function SourceSearch() {
           <Dropdown
             label={L.search}
             value={src}
-            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, sourceName(lang, s, SOURCES), hideDev || !DEBUG) }))}
+            choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, SOURCES[s][lang], hideDev || !DEBUG) }))}
             onChange={setSrc}
           />
         </View>
       ) : (
         <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
           {SEARCH_SOURCES.map((s) => (
-            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, sourceName(lang, s, SOURCES), hideDev || !DEBUG)} active={s === src} icon={s === src ? 'checkmark' : undefined}
-              accessibilityLabel={s === 'all' ? L.all : sourceName(lang, s, SOURCES)} onPress={() => setSrc(s)} />
+            <Pill key={s} label={s === 'all' ? L.all : sourceChipLabel(s, SOURCES[s][lang], hideDev || !DEBUG)} active={s === src} icon={s === src ? 'checkmark' : undefined}
+              accessibilityLabel={s === 'all' ? L.all : SOURCES[s][lang]} onPress={() => setSrc(s)} />
           ))}
         </ScrollRow>
       )}
@@ -201,7 +201,7 @@ export function SourceSearch() {
             onPress={to ? () => openTarget(to, h.id) : undefined}
             disabled={!to}
             accessibilityRole="button"
-            accessibilityLabel={`${h.gurmukhi}. ${h.source ? sourceName(lang, h.source, SOURCES) : ''} ${where}`}
+            accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source][lang] : ''} ${where}`}
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>

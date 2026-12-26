@@ -14,7 +14,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { topicName } from '@/vyakhya/names';
+import { topicTitle } from '@/vyakhya/titleIn';
 
 // Vyakhya: every Nitnem bani and every Ang range of Guru Granth Sahib, with how much katha is listed for each,
 // filtered by language and speaker. A row with nothing says so plainly. Tapping a row opens its katha.
@@ -34,7 +34,7 @@ export default function Vyakhya() {
   const langs = useMemo(() => languages(shownItems), [shownItems]);
   // Speakers for the chosen language, so the two filters never combine into nothing.
   const names = useMemo(() => speakers(filterItems(shownItems, { language })), [shownItems, language]);
-  if (!on('vyakhya')) return <Screen><Stack.Screen options={{ title: ct(TEXT.screenTitle) }} /><Card><P>{ct(TEXT.off)}</P></Card></Screen>;
+  if (!on('vyakhya')) return <Screen grid><Stack.Screen options={{ title: ct(TEXT.screenTitle) }} /><Card><P>{ct(TEXT.off)}</P></Card></Screen>;
   const f = { language, speaker: names.includes(speaker) ? speaker : ALL };
   const filtered = f.language !== ALL || f.speaker !== ALL;
 
@@ -45,7 +45,7 @@ export default function Vyakhya() {
       <ListItem
         key={topic.key}
         icon={c.audio ? 'headset' : c.text ? 'book-outline' : 'ellipse-outline'}
-        label={topicName(lang, topic, ct)}
+        label={topicTitle(topic, lang, ct)}
         detail={`${topic.detail} · ${none && filtered ? ct('None for these filters') : countLabel(c, ct)}`}
         onPress={() => router.push({ pathname: '/vyakhya/topic', params: { key: topic.key, ...(f.language !== ALL ? { language: f.language } : {}) } })}
       />
@@ -53,7 +53,7 @@ export default function Vyakhya() {
   };
 
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct(TEXT.screenTitle) }} />
       {item?.kind === 'vyakhya' ? <NowPlaying /> : null}
       <Card>

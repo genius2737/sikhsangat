@@ -43,6 +43,7 @@ test('links that open other apps are named, web links are not', () => {
 test('the source line always names the real address and says it is not ours', () => {
   assert.equal(sourceLine('https://sgpc.net/x'), 'From sgpc.net (SGPC). Not made by Sangat Saathi.');
   assert.equal(sourceLine('https://a.com/x'), 'From a.com. Not made by Sangat Saathi.');
+  assert.equal(sourceLine('https://sgpc.net/x', undefined, (en, v) => en.replace('From {site}. Not made by Sangat Saathi.', `[${v?.site}]`)), '[sgpc.net (SGPC)]', 'the line goes through the word table whole');
   assert.equal(sourceLine(''), 'From an outside site. Not made by Sangat Saathi.');
 });
 test('a long given name is capped so it cannot hide the address', () => {

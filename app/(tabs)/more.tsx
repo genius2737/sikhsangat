@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArchTile, column, Screen } from '@/ui';
+import { ArchTile, Screen } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { TileGroup } from '@/page/parts';
@@ -69,7 +69,7 @@ export default function More() {
     '/credits': on('credits_page') ? <ArchTile icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts and text sources')} href="/credits" /> : null,
   };
   return (
-    <Screen style={column}>
+    <Screen grid>
       {/* More, in sections (14 Dec review: "40 buttons with no grouping"): src/more/sections.ts. A section whose tiles are
           all off is not shown. */}
       {shownSections((r) => !!tiles[r]).map((s) => (

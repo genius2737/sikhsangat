@@ -106,6 +106,7 @@ const seen = new Map<string, string>(); // the same few sentences are drawn agai
 let seenIn = 0; // the owner's words they were made with
 /** `text` in `lang`, or `text` itself when any of its sentences has no line in the table (never half and half). */
 export function saidIn(lang: Lang, text: string, part?: Part): string {
+  // The dotted letters too: the name of ਡ ("ḍaḍḍa") has no two plain letters side by side, and stayed Roman.
   if (lang === 'en' || !text || !/[A-Za-z\u1E00-\u1EFF]{2}/.test(text)) return text;
   if (seenIn !== ownVersion()) { seen.clear(); seenIn = ownVersion(); }
   const key = `${lang}|${part ?? ''}|${text}`;

@@ -568,8 +568,6 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Timed Simran': { pa: 'ਸਮਾਂ-ਬੱਧ ਸਿਮਰਨ', hi: 'समयबद्ध सिमरन' },
   '{n} min': { pa: '{n} ਮਿੰਟ', hi: '{n} मिनट' },
   // Home (src/home/liveKirtan.ts): new drafts (26 Dec 2026), not read by a native speaker; docs/NATIVE-READER-LIST.md.
-  'Live kirtan': { pa: 'ਲਾਈਵ ਕੀਰਤਨ', hi: 'लाइव कीर्तन' },
-  'Dasam Granth': { pa: 'ਦਸਮ ਗ੍ਰੰਥ', hi: 'दसम ग्रंथ' },
   'Goal reached': { pa: 'ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ', hi: 'लक्ष्य पूरा हुआ' },
   // My Gurdwaras (app/my-gurdwaras.tsx), labels for screen readers: new drafts (24 Dec 2026), not read by a native speaker; see docs/NATIVE-CHECK-DAILY.csv.
   '{name} on the map, inside the app': { pa: '{name} ਨਕਸ਼ੇ ਉੱਤੇ, ਐਪ ਦੇ ਅੰਦਰ', hi: '{name} नक्शे पर, ऐप के अंदर' },
@@ -578,8 +576,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Unmark {name} as visited': { pa: '{name} ਤੋਂ ਜਾ ਚੁੱਕਾ ਹਟਾਓ', hi: '{name} से जा चुका हटाएँ' },
 };
 
-// Words that stay English until a native reader supplies their Punjabi and Hindi. None now: the last two ('Live kirtan',
-// 'Dasam Granth') stood in English on Home among Punjabi and Hindi tiles, so they are shown as drafts too, like the rest.
+// Words that stay English until a native reader supplies their Punjabi and Hindi. None now: the last two ("Live kirtan"
+// and "Dasam Granth" on Home) were seen in English on a Punjabi and a Hindi Home, so they are shown as drafts like every
+// other word (src/chrome/pageStrings.ts, 26 Dec 2026; listed in docs/NATIVE-READER-LIST.md for a native reader).
 export const PENDING_NATIVE: readonly string[] = [];
 
 export const CHROME_KEYS = Object.keys(D);

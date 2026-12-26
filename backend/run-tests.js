@@ -174,6 +174,8 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/onboarding/reminder.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurdwaras/order.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/paath/audio.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/paath/parts.test.mjs",
+  "node removecopies.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurmukhi/missing.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/themePairs.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/home/liveKirtan.test.mjs",

@@ -264,7 +264,7 @@ test('switched off by default and wired like the other features', () => {
   assert.match(more, /on\('vyakhya'\) \? <ArchTile[^>]+href="\/vyakhya"/);
   assert.match(layout, /name="vyakhya\/index"/);
   assert.match(panel, /if \(!on\('vyakhya'\)\) return null;/);
-  for (const s of [index, topicScreen]) assert.match(s, /if \(!on\('vyakhya'\)\) return <Screen>/);
+  for (const s of [index, topicScreen]) assert.match(s, /if \(!on\('vyakhya'\)\) return <Screen( grid)?>/);
 });
 test('on every Nitnem bani and in the Guru Granth Sahib reader', () => {
   assert.match(bani, /<VyakhyaPanel topic=\{baniTopic\(bani\)\} baniId=\{bani\.id\} inReader \/>/);

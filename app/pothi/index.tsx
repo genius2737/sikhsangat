@@ -76,7 +76,7 @@ export default function Pothi() {
       <Stack.Screen options={{ title: S.title }} />
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
         {lang === 'en' ? <GText size={28} bold style={{ textAlign: 'center' }}>{PA.title}</GText> : null}
-        <Text style={[typo('body', S.intro), { color: t.sub, maxWidth: 480 }]}>{S.intro}</Text>
+        <Text style={[typo('body', S.intro), { color: t.sub, textAlign: 'center' }]}>{S.intro}</Text>
         <Divider style={{ marginVertical: 16 }} />
         <ListGroup>
           <ListItem icon="heart" label={S.favourites} detail={lang === 'en' ? `${PA.favourites} · ${S.shabads(fav?.items.length ?? 0)}` : S.shabads(fav?.items.length ?? 0)} onPress={() => router.push({ pathname: '/pothi/list', params: { id: FAV_ID } })} />

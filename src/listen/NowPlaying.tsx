@@ -15,9 +15,10 @@ import { Dropdown, type Choice } from '@/dropdown/Dropdown';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
-import { trRagiLine, trSource } from './say';
+import { trRagiLine } from './say';
 import { useTextScale } from '@/display/lines';
 import { useTitles } from '@/titles/useTitles';
+import { creditIn } from '@/library/logic';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import { router } from 'expo-router';
@@ -132,7 +133,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
   // Amritvela Trust is an organisation's name: kept as written. Sehaj Paath is a screen name, so it follows the top bar.
   const kindLabel = item.kind === 'amritvela' ? 'Amritvela Trust' : item.kind === 'sehaj' ? tr('Sehaj Paath') : item.kind === 'sangrand' ? ct('Sangrand') : item.kind === 'hukamnama' ? ct('Hukamnama') : ct(item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : kirtan ? 'Kirtan' : 'Live radio');
-  const credit = trSource(item.credit ?? '', ct);
+  const credit = creditIn(item.credit ?? '', ct);
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

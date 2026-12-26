@@ -207,7 +207,8 @@ export function Avatar({ p, size }: { p: Person; size: number }) {
 }
 
 // The words for a relation. `pa` is the relation name in the script of the app language (Gurmukhi, or Devanagari when
-// the app language is Hindi; `script` says which), `roman` the Roman spelling of the Punjabi name (English only), and `english` the family path ("Father's brother") in the app language.
+// the app language is Hindi; `script` says which), `roman` the Roman spelling of the Punjabi name (English only:
+// a Punjabi reader has it in Gurmukhi), and `english` the family path ("Father's brother") in the app language.
 export type RelationText = { pa: string; roman: string; english: string; script: 'pa' | 'hi' };
 export function relationText(r: Relation | undefined, S: Words, lang: 'en' | 'pa' | 'hi' = 'en'): RelationText {
   const script = lang === 'hi' ? 'hi' : 'pa';

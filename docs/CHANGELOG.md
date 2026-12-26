@@ -1,5 +1,13 @@
 # Changelog
 
+## A ragi's parts under his own name, and second copies taken off (26 Dec, `fix/parts-dropdown`)
+
+On a bani's page (Asa di Vaar and every other), each ragi with more than one recording is a drop-down: open him and Part 1,
+Part 2 and so on are inside, playing on in that order; one is open at a time. Bhai Gurmail Singh's files are named 1, 1, 2, 2
+but are four different recordings (30:37, 30:01, 32:48, 29:06), so none was removed: they are Part 1 to Part 4 everywhere.
+`backend/scripts/remove-copies.js` takes 24 true copies off the lists (same reader, same bani, same length to a thousandth of a
+second); Kirtan library > Removed restores any of them. `npm run test:paath-parts-web`.
+
 ## Everything left open, finished and reviewed (26 Dec, `fix/complete-26dec`)
 
 - **App words:** any word of the app, the names of Granths and banis too, is changed in the dashboard (Names, App words;

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { useSheet } from '@/page/sheet';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { Button, MIN_TOUCH, radius, space, type, typo, useTheme } from '@/ui';
 import { useLines } from '@/display/lines';
@@ -24,6 +25,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
   other?: PickOther;
   invalid?: boolean;
 }) {
+  const sheet = useSheet();
   const t = useTheme();
   const lines = useLines();
   const TEXT = useWords(EN);
@@ -62,9 +64,9 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <KeyboardArea>
-          <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
             <Pressable accessibilityLabel={TEXT.pickerClose} onPress={close} style={{ flex: 1 }} />
-            <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, maxHeight: '85%', minHeight: '55%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm }}>
+            <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.lg, maxHeight: '85%', minHeight: '55%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text accessibilityRole="header" style={[typo('heading', label), { color: t.ink, flex: 1 }]}>{label}</Text>
                 <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={TEXT.pickerClose} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -140,6 +142,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
                 </View>
               )}
             </View>
+            {sheet.centred ? <Pressable accessibilityLabel={TEXT.pickerClose} onPress={close} style={{ flex: 1 }} /> : null}
           </View>
         </KeyboardArea>
       </Modal>

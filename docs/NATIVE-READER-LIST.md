@@ -2940,11 +2940,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhai Taru Singh Ji | ਭਾਈ ਤਾਰੂ ਸਿੰਘ ਜੀ | भाई तारू सिंह जी |
 | src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Maharaja Ranjit Singh | ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ | महाराजा रणजीत सिंह |
 | src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Bhagat Puran Singh Ji | ਭਗਤ ਪੂਰਨ ਸਿੰਘ ਜੀ | भगत पूरन सिंह जी |
-| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Sevadar | ਸੇਵਾਦਾਰ | सेवादार |
-| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Scholar | ਵਿਦਵਾਨ | विद्वान |
-| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Martyr | ਸ਼ਹੀਦ | शहीद |
-| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Warrior | ਯੋਧਾ | योद्धा |
-| src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | Leader | ਆਗੂ | नेता |
 | src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} | ਅਕਾਲ ਚਲਾਣਾ {n} | निधन {n} |
 | src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died {n} (birth year uncertain) | ਅਕਾਲ ਚਲਾਣਾ {n} (ਜਨਮ ਦਾ ਸਾਲ ਪੱਕਾ ਨਹੀਂ) | निधन {n} (जन्म का साल पक्का नहीं) |
 | src/data/seed/personalities.json (names, what each is remembered as, and years; Punjabi names: the ones the content already has) (NEW DRAFT) | died c. {n} (sources differ) | ਅਕਾਲ ਚਲਾਣਾ ਲਗਭਗ {n} (ਸਰੋਤ ਵੱਖ-ਵੱਖ ਦੱਸਦੇ ਹਨ) | निधन लगभग {n} (स्रोत अलग-अलग बताते हैं) |
@@ -2990,8 +2985,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Gujranwala | ਗੁੱਜਰਾਂਵਾਲਾ | गुजराँवाला |
 | src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Farooqabad (Chuharkana) | ਫ਼ਾਰੂਕਾਬਾਦ (ਚੂਹੜਕਾਣਾ) | फ़ारूक़ाबाद (चूहड़काना) |
 | src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Sheikhupura | ਸ਼ੇਖ਼ੂਪੁਰਾ | शेख़ूपुरा |
-| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | So Dar, So Purakh (Rehras) | ਸੋ ਦਰੁ, ਸੋ ਪੁਰਖੁ (ਰਹਰਾਸਿ) | सो दरु, सो पुरखु (रहरास) |
-| src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Saloks, Savaiye and Mundavani | ਸਲੋਕ, ਸਵਈਏ ਅਤੇ ਮੁੰਦਾਵਣੀ | सलोक, सवैये और मुंदावणी |
 | src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Prakash Purab | ਪ੍ਰਕਾਸ਼ ਪੁਰਬ | प्रकाश पुरब |
 | src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Jyoti Jot | ਜੋਤੀ ਜੋਤਿ ਦਿਵਸ | ज्योति जोत दिवस |
 | src/data/seed/historic_gurdwaras.json and gurus.json (towns, districts and states, who each place is linked with, the kinds of Gurpurab on a Guru's page, and two parts in the Vyakhya list) (NEW DRAFT) | Gurgaddi | ਗੁਰਗੱਦੀ ਦਿਵਸ | गुरगद्दी दिवस |
@@ -3014,18 +3007,28 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | जापु साहिब |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | बचित्र नाटक |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामा |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Kirtan and Shabads | ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ | कीर्तन और शबद |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Nitnem and Paths | ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ | नितनेम और पाठ |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Katha and Vichar | ਕਥਾ ਅਤੇ ਵਿਚਾਰ | कथा और विचार |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Dhadi and Vaaran | ਢਾਡੀ ਅਤੇ ਵਾਰਾਂ | ढाडी और वारां |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh Songs | ਸਿੱਖ ਗੀਤ | सिख गीत |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app. | SikhNet Play, Apple Music, YouTube ਅਤੇ ਹੋਰ ਸਾਈਟਾਂ ਉੱਤੇ ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਸ ਐਪ ਵਿੱਚ ਕੁਝ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। | SikhNet Play, Apple Music, YouTube और दूसरी साइटों पर भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। इस ऐप में कुछ भी कॉपी नहीं किया गया। |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh-History.com, linked from the SikhLive.com History menu | Sikh-History.com (SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਰਾਹੀਂ) | Sikh-History.com (SikhLive.com के इतिहास मेनू से) |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Shared with the owner's confirmation; source GurmatVeechar.com | ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com | मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From an outside site. Not made by Sangat Saathi. | ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | बाहरी साइट से। यह संगत साथी ने नहीं बनाया। |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From {host}. Not made by Sangat Saathi. | {host} ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | {host} से। यह संगत साथी ने नहीं बनाया। |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From {host} ({name}). Not made by Sangat Saathi. | {host} ({name}) ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | {host} ({name}) से। यह संगत साथी ने नहीं बनाया। |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Live kirtan | ਲਾਈਵ ਕੀਰਤਨ | लाइव कीर्तन |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Dasam Granth | ਦਸਮ ਗ੍ਰੰਥ | दसम ग्रंथ |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Kirtan and Shabads | ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ | कीर्तन और शबद |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Nitnem and Paths | ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ | नितनेम और पाठ |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Katha and Vichar | ਕਥਾ ਅਤੇ ਵਿਚਾਰ | कथा और विचार |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Dhadi and Vaaran | ਢਾਡੀ ਅਤੇ ਵਾਰਾਂ | ढाडी और वारां |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Sikh Songs | ਸਿੱਖ ਗੀਤ | सिख गीत |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Sevadar | ਸੇਵਾਦਾਰ | सेवादार |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Scholar | ਵਿਦਵਾਨ | विद्वान |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Martyr | ਸ਼ਹੀਦ | शहीद |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Warrior | ਯੋਧਾ | योद्धा |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Leader | ਆਗੂ | नेता |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | So Dar, So Purakh (Rehras) | ਸੋ ਦਰੁ, ਸੋ ਪੁਰਖੁ (ਰਹਰਾਸਿ) | सो दर, सो पुरख (रहरासि) |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Saloks, Savaiye and Mundavani | ਸਲੋਕ, ਸਵਈਏ ਅਤੇ ਮੁੰਦਾਵਣੀ | सलोक, सवैये और मुंदावणी |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Shared with the owner's confirmation; source GurmatVeechar.com | ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com | मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | From an outside site. Not made by Sangat Saathi. | ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ। | बाहरी साइट से। संगत साथी का बनाया हुआ नहीं। |
+| Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | From {site}. Not made by Sangat Saathi. | {site} ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ। | {site} से। संगत साथी का बनाया हुआ नहीं। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -3730,6 +3733,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | patience | ਕਾਹਲੀ ਨਾ ਕਰਨਾ, ਧੀਰਜ | सब्र |
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | plant | ਪੌਦਾ | पौधा |
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | grows | ਵੱਡਾ ਹੁੰਦਾ | बढ़ता |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | जापु साहिब |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | बचित्र नाटक |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 
 ## Listening screens: drafts for a native reader (517)
 
@@ -4893,7 +4899,7 @@ Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are i
 | Screen | English | Punjabi draft | Hindi draft |
 |---|---|---|---|
 
-## A. Tables with a Punjabi or Hindi line missing or still English (36)
+## A. Tables with a Punjabi or Hindi line missing or still English (26)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
 
@@ -4929,22 +4935,6 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/keyboard/logic.ts:52 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 | src/reading/text.ts:40 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
 
-### Gurbani reading (11)
-
-| Where | Problem | English | Punjabi now | Hindi now |
-|---|---|---|---|---|
-| src/sources/logic.ts:25 | Hindi missing | Sri Guru Granth Sahib Ji | ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ | (none) |
-| src/sources/logic.ts:26 | Hindi missing | Dasam Bani | ਦਸਮ ਬਾਣੀ | (none) |
-| src/sources/logic.ts:27 | Hindi missing | Bhai Gurdas Ji Vaaran | ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ | (none) |
-| src/sources/logic.ts:28 | Hindi missing | Bhai Gurdas Singh Ji Vaaran | ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ | (none) |
-| src/sources/logic.ts:29 | Hindi missing | Bhai Nand Lal Ji | ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ | (none) |
-| src/sources/logic.ts:30 | Hindi missing | Amrit Keertan | ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ | (none) |
-| src/sources/logic.ts:31 | Hindi missing | Codes of Conduct and Other Panthic Sources | ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖ਼ਤਾਂ | (none) |
-| src/sources/logic.ts:76 | Hindi missing | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | (none) |
-| src/sources/logic.ts:77 | Hindi missing | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | (none) |
-| src/sources/logic.ts:78 | Hindi missing | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | (none) |
-| src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
-
 ### Voice Tutor (3)
 
 | Where | Problem | English | Punjabi now | Hindi now |
@@ -4953,7 +4943,13 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/notes.ts:15 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 | src/voice/scripts.ts:482 | Punjabi missing | Take your time. If something goes wrong, the coach will help. | (none) | आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (156)
+### Gurbani reading (1)
+
+| Where | Problem | English | Punjabi now | Hindi now |
+|---|---|---|---|---|
+| src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
+
+## B. English written straight into a screen, with no Punjabi or Hindi (155)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -4963,15 +4959,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 |---|---|---|
 | app/familytree/person.tsx:107 | accessibilityLabel | ${S.unlink} ${nameOf(x)} |
 | app/familytree/person.tsx:186 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
-| app/familytree/tree.tsx:98 | text | Promise |
+| app/familytree/tree.tsx:103 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (22)
+### Gurbani reading (21)
 
 | Where | Kind | English |
 |---|---|---|
 | app/bani/[id].tsx:27 | text | Promise |
-| app/granths/banis.tsx:65 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
+| app/granths/banis.tsx:67 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
 | app/granths/sidhgosht.tsx:36 | label | ${w('ang')} ${num(a, lang)} |
 | app/hukamnama.tsx:31 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
@@ -4987,9 +4983,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/Reader.tsx:93 | text | Promise |
 | src/Reader.tsx:657 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
-| src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
+| src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
-| src/sources/components.tsx:204 | accessibilityLabel | ${h.gurmukhi}. ${h.source ? sourceName(lang, h.source, SOURCES) : ''} ${where} |
 | src/vyakhya/Panel.tsx:163 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
 | src/vyakhya/Panel.tsx:213 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
@@ -4997,7 +4992,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| src/learn/pages/progress.tsx:114 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
+| src/learn/pages/progress.tsx:115 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
 | src/learn/pages/record.tsx:130 | accessibilityLabel | ${i.name ? say(i.name) : i.text}. ${say(statusLabel(i))} |
 
 ### Learn Harmonium (another worker's part: listed only) (10)
@@ -5037,22 +5032,22 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:239 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:252 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:292 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:111 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:90 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:126 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:268 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:326 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/library/components.tsx:113 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/listen/MiniPlayer.tsx:91 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:127 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:269 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:327 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
+| src/paath/components.tsx:50 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
 ### Other screens (88)
 
 | Where | Kind | English |
 |---|---|---|
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
-| app/(tabs)/nitnem.tsx:104 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
+| app/(tabs)/nitnem.tsx:103 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:24 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
@@ -5069,7 +5064,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:123 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
-| app/calendar.tsx:96 | title | Calendar |
+| app/calendar.tsx:97 | title | Calendar |
 | app/favorites.tsx:47 | label | Nitnem |
 | app/favorites.tsx:48 | label | Hukamnama |
 | app/favorites.tsx:49 | label | Guru Granth Sahib |
@@ -5094,42 +5089,42 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:22 | detail | Searchable, in three languages |
 | app/names.tsx:30 | title | Baby names |
 | app/news.tsx:162 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
-| app/professionals/index.tsx:43 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
-| app/professionals/register.tsx:56 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/sakhi/[id].tsx:67 | title | Sakhi |
+| app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
+| app/professionals/register.tsx:57 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
+| app/sakhi/[id].tsx:66 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
-| app/sakhis.tsx:95 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
+| app/sakhis.tsx:96 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
 | app/search.tsx:140 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
 | app/search.tsx:189 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:243 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:265 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
 | app/settings.tsx:333 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
-| app/terms.tsx:38 | label | ${x.term}: ${termMeaning(x, langs[0])} |
+| app/terms.tsx:39 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:93 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:94 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:96 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:94 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:95 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:97 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:52 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
 | src/content.tsx:178 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:37 | text | Choice |
-| src/favourites/FavFolders.tsx:99 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:155 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/FavFolders.tsx:100 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:156 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:184 | text | OpenStreetMap contributors |
-| src/home/TodayBlock.tsx:90 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
+| src/home/TodayBlock.tsx:92 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
-| src/kirat/Picker.tsx:54 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:108 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:56 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:110 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/names/NameRow.tsx:38 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
 | src/nitnem/PolishRows.tsx:40 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
-| src/onboarding/store.tsx:33 | text | Promise |
+| src/onboarding/store.tsx:34 | text | Promise |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
 | src/pageaudio/Recordings.tsx:95 | title | ${words('playAll', lang)} (${items.length}) |
 | src/pageaudio/Recordings.tsx:102 | title | ${words('recordings', lang)} · ${audio.length} |
@@ -5138,7 +5133,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/search/SectionResults.tsx:75 | text | Promise |
 | src/store.tsx:33 | text | Partial |
-| src/ui.tsx:196 | label | Loading |
+| src/ui.tsx:197 | label | Loading |
 
 ### Voice Tutor (3)
 

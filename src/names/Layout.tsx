@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { GText, MIN_TOUCH, radius, raised, space, type, typo, useA11yPass, useTheme } from '@/ui';
+import { useListColumns, GText, MIN_TOUCH, radius, raised, space, type, typo, useA11yPass, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { decorative } from '@/a11y';
 import type { ActiveFilter } from './logic';
@@ -39,10 +39,11 @@ export function LetterHead({ letter }: { letter: string }) {
 export function NameCard({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
+  const { cols, onLayout } = useListColumns(items.length);
   return (
-    <View style={[raised(t), { overflow: 'hidden' }]}>
+    <View onLayout={onLayout} style={[raised(t), { overflow: 'hidden' }, cols > 1 && { flexDirection: 'row', flexWrap: 'wrap' }]}>
       {items.map((c, i) => (
-        <View key={i} style={[{ paddingLeft: space.md }, i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined]}>{c}</View>
+        <View key={i} style={[{ paddingLeft: space.md, borderColor: t.line }, cols > 1 && { width: `${100 / cols}%` }, i >= cols && { borderTopWidth: StyleSheet.hairlineWidth }, i % cols > 0 && { borderLeftWidth: StyleSheet.hairlineWidth }]}>{c}</View>
       ))}
     </View>
   );

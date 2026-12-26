@@ -8,7 +8,7 @@ import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { useApp } from '@/store';
 import { Sakhi as Story, TEXT_SIZES, favKey, neighbours, paragraphs, shareText, stepTextSize } from '@/sakhis/logic';
-import { useSakhiIn, useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
+import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
 import { ReviewNote, Sources, useSection } from '@/review/components';
 import { LANG_OWN, WordLangChooser } from '@/reading/LanguageChooser';
 import { useWordLangs } from '@/reading/letters';
@@ -37,14 +37,13 @@ function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: Icon
   );
 }
 
-function StoryLink({ story, dir }: { story: Story | null; dir: 'prev' | 'next' }) {
+function StoryLink({ story, dir, lang }: { story: Story | null; dir: 'prev' | 'next'; lang: 'en' | 'pa' | 'hi' }) {
   const t = useTheme();
   const ct = useChrome();
   const lines = useLines();
-  const sakhiLine = useSakhiIn();
   if (!story) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
-  const title = sakhiLine(story).title;
+  const { title } = sakhiIn({ ...story, ...story.extra }, lang); // in the language the story above is read in
   const stepWord = next ? ct('Next') : ct('Previous');
   return (
     <Pressable
@@ -132,8 +131,8 @@ function Sakhi() {
       {more.shown ? <Sources list={sourcesList(s.extra?.sources)} /> : null}
       {prev || next ? (
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 28 }}>
-          <StoryLink story={prev} dir="prev" />
-          <StoryLink story={next} dir="next" />
+          <StoryLink story={prev} dir="prev" lang={text.lang} />
+          <StoryLink story={next} dir="next" lang={text.lang} />
         </View>
       ) : null}
       <Pressable onPress={() => router.dismissTo('/sakhis')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.control }}>

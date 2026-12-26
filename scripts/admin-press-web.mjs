@@ -3,7 +3,9 @@
 // folder. For each: did anything happen (a request, a window, a message, a change on the page), and did the page throw?
 //   node scripts/admin-press-web.mjs            (SMOKE_DIR as for npm run test:smoke; ONLY=navNews for one page;
 //                                                IN_PUNJABI=1 with the dashboard in Punjabi;
-//                                                WORDS=<file.json> also writes down every word of the pages' own parts)
+//                                                WORDS=<file.json> also writes down every word of the pages' own parts;
+//                                                with IN_PUNJABI, the lines of the dashboard's own that stayed in English,
+//                                                messages too, and beside them what stands in the rows of tables)
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -49,6 +51,11 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
   await context.route((u) => u.hostname !== 'localhost', (r) => r.abort());
   if (process.env.IN_PUNJABI) await context.addInitScript(() => { try { localStorage.setItem('ss_admin_lang', 'pa'); } catch {} });
+  // In Punjabi the page itself tells which of its lines it has no Punjabi for (AdminPageWords.missed), messages included.
+  if (process.env.IN_PUNJABI && process.env.WORDS) await context.addInitScript(() => {
+    let words; window.leftInEnglish = new Map();
+    Object.defineProperty(window, 'AdminPageWords', { configurable: true, get: () => words, set: (w) => { words = w; w.missed = (en, node, pa, how) => { if (how !== 'line') window.leftInEnglish.set(en, pa || ''); }; } });
+  });
   const page = await context.newPage();
   let errors = [], reqs = 0, busy = 0, extra = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -93,8 +100,13 @@ try {
     if (row.errors.length || row.missing || !row.happened.length) console.log((row.errors.length ? 'ERROR ' : row.missing ? 'MISSING ' : 'NOTHING ') + where + ' > ' + row.button + ' [' + k.sig + '] ' + row.errors.join(' / ').slice(0, 300));
     return b;
   };
-  const collect = (where) => page.evaluate(() => { const out = new Set(); const add = (t) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(t) && t.length < 400) out.add(t); };
-    for (const s of ['nav', '#main', 'dialog[open]', '#pvPanel']) document.querySelectorAll(s).forEach((r) => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (p.closest('td .cell, tbody, .pv-phone, script, [data-value]') && !p.closest('button')) continue; add(w.currentNode.data); } r.querySelectorAll('[placeholder],[aria-label],[title]').forEach((e) => { if (!e.closest('tbody')) ['placeholder', 'aria-label', 'title'].forEach((n) => add(e.getAttribute(n))); }); }); return [...out]; }).then((l) => { words[where] = [...new Set([...(words[where] || []), ...l])]; });
+  const left = (where) => page.evaluate(() => {
+    const own = [...window.leftInEnglish.keys()].filter((en) => { const pa = AdminPageWords.say(en); return pa === null || /[A-Za-z]{2}/.test(pa); }); window.leftInEnglish.clear();
+    const rows = new Set(); for (const b of document.querySelectorAll('#main tbody, dialog[open] tbody')) { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); while (w.nextNode() && rows.size < 80) { const t = w.currentNode.data.replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(t) && !w.currentNode.parentElement.closest('button, code, [lang]')) rows.add(t); } }
+    return { own, rows: [...rows] };
+  }).then(({ own, rows }) => { for (const [k, l] of [[where, own], [where + ' (in tables)', rows]]) words[k] = [...new Set([...(words[k] || []), ...l])]; });
+  const collect = (where) => (process.env.IN_PUNJABI ? left(where) : page.evaluate(() => { const out = new Set(); const add = (t) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(t) && t.length < 400) out.add(t); };
+    for (const s of ['nav', '#main', 'dialog[open]', '#pvPanel']) document.querySelectorAll(s).forEach((r) => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (p.closest('td .cell, tbody, .pv-phone, script, [data-value]') && !p.closest('button')) continue; add(w.currentNode.data); } r.querySelectorAll('[placeholder],[aria-label],[title]').forEach((e) => { if (!e.closest('tbody')) ['placeholder', 'aria-label', 'title'].forEach((n) => add(e.getAttribute(n))); }); }); return [...out]; }).then((l) => { words[where] = [...new Set([...(words[where] || []), ...l])]; }));
 
   await signIn();
   await page.evaluate(() => document.querySelectorAll('details.grp').forEach((d) => { d.open = true; }));
@@ -107,6 +119,7 @@ try {
     for (const k of list) {
       await open(n.i); const now = (await kinds(main)).find((x) => x.sig === k.sig); if (!now) { results.push({ where: n.text, button: k.text, sig: k.sig, happened: ['not there any more'], errors: [] }); continue; }
       const b = await one(n.text, main, now); if (!b) { await signIn(); continue; }
+      if (process.env.WORDS && process.env.IN_PUNJABI) await collect(n.text);
       const dlg = b.dialogs.split(',').filter(Boolean).pop(); if (!dlg) continue;
       if (process.env.WORDS) await collect(n.text + ' > window');
       const inner = await kinds('#' + dlg); count += inner.length;

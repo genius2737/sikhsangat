@@ -14,8 +14,7 @@ import SeekBar from '@/listen/SeekBar';
 import { useWords } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
 import { useChrome } from '@/chrome/useChrome';
-import { trSource } from '@/listen/say';
-import { artistName, artistSpoken, toListenItem, type LibraryTrack } from '@/library/logic';
+import { artistName, artistSpoken, creditIn, toListenItem, type LibraryTrack } from '@/library/logic';
 import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
 import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
 import { fetchTracks } from './api';
@@ -146,7 +145,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[typo('small', S.listen), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
-        {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)} · {trSource(track.credit, ct)}{pa.synced ? ` · ${S.follows}` : ''}
+        {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)} · {creditIn(track.credit, ct)}{pa.synced ? ` · ${S.follows}` : ''}
       </Text>
     </View>
   );

@@ -48,6 +48,7 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 - [AUDIO-HOSTING.md](AUDIO-HOSTING.md) - Audio hosting (owner request v5, part 2.5).
 - [LISTEN-SOURCES.md](LISTEN-SOURCES.md) - Radio stations and Kirtan library sources; link, credit, never host.
 - [LOCK-SCREEN.md](LOCK-SCREEN.md) - Next and Previous on the lock screen, the notification and headsets; the phone test list.
+- [MAP-POINTS.md](MAP-POINTS.md) - Map points of the Historical Gurdwaras: checked against a page of each one, and what was moved.
 - [OFFICIAL-LINKS.md](OFFICIAL-LINKS.md) - Official links: SikhNet Play and SikhLive.com.
 - [OPEN-INSIDE-APP.md](OPEN-INSIDE-APP.md) - Rule that everything opens inside the app (owner request D).
 - [PLAY-INVENTORY.md](PLAY-INVENTORY.md) - Every play, listen, watch, radio and open path, with its status.

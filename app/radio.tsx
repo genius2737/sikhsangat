@@ -66,7 +66,7 @@ export default function Radio() {
     .map((g) => ({ ...g, rows: g.rows.filter((r) => r.id === embedFor?.id || !isHidden(unavailable('radio', r.id))) })).filter((g) => g.rows.length);
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
-  if (!on('radio')) return <Screen><Stack.Screen options={{ title: ct(TEXT.title) }} /><StateNote art={EmptyListen} body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
+  if (!on('radio')) return <Screen grid><Stack.Screen options={{ title: ct(TEXT.title) }} /><StateNote art={EmptyListen} body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
 
 
   const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
@@ -152,7 +152,7 @@ export default function Radio() {
   const favRows = regionsOn ? favouriteRows(groups, favIds) : [];
   const recentList = regionsOn ? recentRows(groups, recent.ids) : [];
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct(TEXT.title) }} />
       {current?.report ? <NowPlaying /> : null}
       {volumeOn && current?.kind === 'radio' && !embedFor ? (

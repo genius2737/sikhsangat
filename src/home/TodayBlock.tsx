@@ -9,7 +9,7 @@ import { dayLabel, isStale, type HukamDay } from '@/dailyhukamnama/logic';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { newestOnly } from '@/offline/load';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
-import { HomeRow } from './HomeRow';
+import { HomeRow, HomeRows } from './HomeRow';
 import NextUp from './NextUp';
 import { amritvelaOrder, hukamDue, lineForHome, nextHukamLook } from './today';
 import { baniIn } from '@/nitnem/baniIn';
@@ -73,15 +73,17 @@ export default function TodayBlock() {
   const waitLine = !day && !failed ? ct('Loading') : day && !old ? ct("Read today's Hukamnama") : ct('Open to read it');
   return (
     <View style={{ marginTop: 24 }}>
+      <HomeRows>
       <NextUp always />
       {on('hukamnama') ? (
         <HomeRow icon="book" onPress={openHukamnama}
           accessibilityLabel={line ? `${hukamTitle}: ${line}` : hukamTitle}>
           <Text style={[typo('small', hukamTitle), { color: t.sub }]}>{hukamTitle}{day?.ang ? ', ' + ct('Ang {n}', { n: day.ang }) : ''}</Text>
           {line ? <GText size={20}>{line}</GText>
-            : <Text style={[typo('body', waitLine), { color: t.sub }]}>{waitLine}</Text>}
+            : <Text style={[typo('heading', waitLine), { color: t.ink }]}>{waitLine}</Text>}
         </HomeRow>
       ) : null}
+      </HomeRows>
       {on('nitnem') && morning.length && !on('amritvela_routine') ? (
         <View style={{ marginTop: 12 }}>
           <SectionTitle title={ct('Amritvela')} />

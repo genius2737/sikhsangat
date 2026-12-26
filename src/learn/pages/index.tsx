@@ -22,7 +22,7 @@ export default function LearnHome() {
   const { on } = useContent();
   const ct = useChrome();
   // Only the letters switched on (feat_gurmukhi without feat_games): the section holds just Alphabet and sounds.
-  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
+  if (!on('games') && on('gurmukhi')) return <Screen grid><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
   return <GamesGate><Home /></GamesGate>;
 }
 
@@ -50,14 +50,14 @@ function Home() {
   const content = useContent();
   const more = useMoreTree();
   const lang = useChromeLang();
-  if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
+  if (!ready || (path.on && !path.ready)) return <Screen grid><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
   const lead = path.lead;
 
   // First open: who is learning? Learn's search (lessons and words, the same for every age) is here too, so
   // "See all in Learn" from the Search screen (/learn?q=) shows its words before a learner is chosen.
   if (!state.age) {
     return (
-      <Screen>
+      <Screen grid>
         <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
         <LearnSearch />
         <Opener art={LearnPhatti} width={260} />
@@ -99,7 +99,7 @@ function Home() {
   const placementWord = state.placed ? ct('Take the placement check (last result: Level {n})', { n: state.placed }) : ct('Take the placement check');
   const clearWord = ct('Clear my progress');
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
 
       <LearnSearch />

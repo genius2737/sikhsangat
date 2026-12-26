@@ -33,7 +33,7 @@ function Gurus() {
   const scoped = useScoped('gurus', gurus, TEXT_OF.guru);
   const cards = on(GURUS_LAYOUT_FLAG);
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct('The Ten Gurus') }} />
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <Text accessibilityRole="header" style={[typo('display', ct('The Ten Gurus')), { color: t.ink, textAlign: 'center' }]}>{ct('The Ten Gurus')}</Text>

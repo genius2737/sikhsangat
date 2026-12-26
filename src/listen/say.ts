@@ -22,10 +22,6 @@ export function trCredit(credit: string, tr: Tr): string {
   const list = parts.length > 1 ? tr('{a} and {b}', { a: parts.slice(0, -1).join(', '), b: parts[parts.length - 1] }) : parts[0];
   return tr('Radio is provided by {list}. We are not affiliated with them.', { list });
 }
-// A recording's own credit: "Source: SikhLive.com". The site or person named stays as it is.
-export function trSource(credit: string, tr: Tr): string {
-  return credit.startsWith('Source: ') ? tr('Source: {credit}', { credit: tr(credit.slice(8)) }) : credit && tr(credit);
-}
 export function trSpoken(label: string, tr: Tr): string {
   return label.split('. ').map((p) => { const q = /^(\d+) sound qualities$/.exec(p); return q ? tr('{n} sound qualities', { n: q[1] }) : tr(p); }).join('. ');
 }
