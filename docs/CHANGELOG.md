@@ -16,6 +16,9 @@
 - **Server:** a damaged data file is kept and never written over; Approve in News answers 409 when the story changed after
   it was read; visitors the server cannot tell apart share a wider limit, so one busy person does not lock out the rest
   (docs/BACKEND-SECURITY.md).
+- **Updates:** `metro.config.js` names the build cache after our babel plugins and the server address, so a rebuild on the
+  PC never mixes old and new pieces. `backend/scripts/switch-on.js` switches on what was saved as off, old settings kept.
+- **Credit:** under the lines, a meaning is credited by its translator's name, not BaniDB's short key.
 
 ## The dashboard in Punjabi on every page, and every kind of button pressed (25 Dec)
 
