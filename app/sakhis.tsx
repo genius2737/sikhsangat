@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router, Stack } from 'expo-router';
-import { Button, Pill, readingTime, typo, useTheme, column } from '@/ui';
+import { Cols, Button, Pill, readingTime, typo, useTheme, gridColumn } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
@@ -65,7 +65,7 @@ function Sakhis() {
     // Pull to refresh fetches the latest admin content (only when a backend is configured).
     <ScrollView
       style={{ flex: 1, backgroundColor: t.bg }}
-      contentContainerStyle={column}
+      contentContainerStyle={gridColumn}
       keyboardShouldPersistTaps="handled"
       refreshControl={API_URL ? <RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={t.icon} colors={[t.icon]} /> : undefined}
     >
@@ -91,6 +91,7 @@ function Sakhis() {
       ) : null}
       <View style={{ padding: 20, paddingBottom: 48 }}>
         {filtered && !scoped.on ? <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 12 }]}>{countLine}</Text> : null}
+        <Cols gap={24}>
         {shown.map((s) => { const x = sakhiIn({ ...s, ...s.extra }, shownLang); return (
           <EntryRow key={s.id} label={`${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
             <Text style={[typo('heading', x.title), { color: t.ink }]}>{x.title}</Text>
@@ -101,6 +102,7 @@ function Sakhis() {
             </View>
           </EntryRow>
         ); })}
+        </Cols>
         {shown.length === 0 && !scoped.active ? (
           <StateNote art={EmptySearch} body={sakhis.length ? ct('No stories match your search.') : ct('No stories yet.')}>
             {filtered ? <Button title={ct('Show all stories')} tone="ghost" onPress={() => { setQuery(''); scoped.setQuery(''); setPerson(ALL); }} /> : null}

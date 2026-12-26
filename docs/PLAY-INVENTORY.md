@@ -46,7 +46,7 @@ Status key:
 | Amritvela live (web) | `src/amritvela/Player.web.tsx:33` | fixed | Sandboxed frame. |
 | Amritvela SoundCloud (phone, web) | `src/amritvela/SoundPlayer.tsx:28`, `SoundPlayer.web.tsx:44` | fixed | As above. |
 | Amritvela links row | `app/amritvela.tsx:35` | already fine | In-app viewer. |
-| Daily Hukamnama audio | `app/daily-hukamnama.tsx:91` | already fine | The app's player. The credit page goes to the in-app viewer (`:153`). |
+| Daily Hukamnama audio | `src/dailyhukamnama/useDayAudio.ts` | already fine | The app's player. The credit page goes to the in-app viewer (`:153`). |
 | Kirtan library | `src/kirtanlibrary/KirtanLibraryView.tsx:61`, `:66` | fixed | `tapAction`: play, embed, or "Read the page here". |
 | Official link lists (Kirtan, Katha, Videos, Speeches, Dhadi, Paath, Sikh History) | `src/officiallinks/OfficialLinks.tsx:37`, `:42` | fixed | Button text is "Plays here" or "Read the page here". Page rows stay as pages (the owner's choice). |
 | Kirtan karaoke | `app/kirtan-karaoke.tsx:24` | already fine | Only rows that play in the app's player. |

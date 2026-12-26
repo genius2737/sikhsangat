@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARM_SCREEN_GROUPS } from '../../src/harmonium/screenStrings.ts';
 import { HARM_LESSON_GROUPS } from '../../src/harmonium/lessonStrings.ts';
+import { DASAM_STARTS } from '../../src/sources/logic.ts';
 import { SHELL_GROUPS } from '../../src/chrome/shellStrings.ts';
 import { PAGE_GROUPS } from '../../src/chrome/pageStrings.ts';
 import { LESSON_GROUPS, LESSON_LETTERS, LESSON_MEANINGS, LESSON_SIGNS } from '../../src/learn/lessonText.ts';
@@ -25,7 +26,11 @@ import { WORDS as PROFESSIONAL_WORDS } from '../../src/professionals/logic.ts';
 import { DRAFT_NOTE, POLICY_TEXT } from '../../src/privacy/translations.ts';
 import { LANG_HINT_IN } from '../../src/keyboard/logic.ts';
 import { WORDS as REMIND } from '../../src/calendar/remindStrings.ts';
+import { A as ALL_DAY } from '../../src/affirmations/allDayText.ts';
+import { V as BG_VOICE } from '../../src/affirmations/bgvoiceText.ts';
 import ALERT_WORDS from '../../backend/alertwords.js';
+import DASH_LONG from '../../backend/adminwordslong.js';
+import DASH_WORDS from '../../backend/adminwordspage.js';
 
 // The drafts of the daily screens (Round 4 block of src/chrome/strings.ts, each under a comment "<screen>: new drafts (24 Dec 2026)").
 function dailyDrafts() {
@@ -70,7 +75,8 @@ const areaOf = (f) => (AREA.find(([re]) => re.test(f)) || [null, 'Other screens'
 const DRAFT_GROUPS = [...HARM_SCREEN_GROUPS, ...HARM_LESSON_GROUPS, ...SHELL_GROUPS, ...PAGE_GROUPS, ...LESSON_GROUPS,
   { where: 'src/learn/lessonText.ts: the names of the letters', text: LESSON_LETTERS },
   { where: 'src/learn/lessonText.ts: the names of the vowel signs and signs', text: LESSON_SIGNS },
-  { where: 'src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself)', text: LESSON_MEANINGS }];
+  { where: 'src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself)', text: LESSON_MEANINGS },
+  { where: 'src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB\'s page heading)', text: Object.fromEntries(DASAM_STARTS.map((s) => [s.en, { pa: s.pa, hi: s.hi }])) }];
 
 // Tables with one object of words for each language ({ key: words }): a line made by a function is shown with sample values.
 const said = (v) => (typeof v === 'function' ? v(...Array.from({ length: v.length }, (_, i) => 3 + i)) : v);
@@ -91,6 +97,7 @@ const WORD_TABLES = [
   ...Object.values(PROFESSIONAL_WORDS).map((x) => ({ where: 'src/professionals/logic.ts (Punjabi and Sikh Professionals)', ...x })),
   { where: 'src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads)', en: LANG_HINT_IN.en.join(''), pa: LANG_HINT_IN.pa.join(''), hi: LANG_HINT_IN.hi.join('') },
   ...['webPushAsk', 'webPushBlocked', 'webPushLater', 'webDaily'].map((k) => ({ where: 'src/calendar/remindStrings.ts (what the website says about reminders while it is closed)', en: REMIND.en[k], pa: REMIND.pa[k], hi: REMIND.hi[k] })),
+  ...[ALL_DAY.batteryHow, BG_VOICE.batteryFree, BG_VOICE.batteryLimited].map((w) => ({ where: 'src/affirmations/allDayText.ts and bgvoiceText.ts (the phone\'s own battery setting for the app)', ...w })),
   ...Object.values(ALERT_WORDS.WORDS).map((w) => ({ where: 'backend/alertwords.js (the notification itself; {name} is a paper, {n} and {m} are numbers)', ...w })),
 ];
 
@@ -107,7 +114,7 @@ export function buildList() {
   out.push('');
   out.push('How the app shows languages: most screens are English in code; the main screens follow the app language through `feat_chrome_i18n` (src/chrome/strings.ts), and some features keep their own `{ en, pa, hi }` tables. A string in part B stays English when the app language is Punjabi or Hindi.');
   out.push('');
-  out.push('Already written but still waiting for a native check (not repeated here): docs/NATIVE-READER-PACK.html, docs/native-reader-pack.csv, docs/NATIVE-CHECK-217.csv, docs/NATIVE-CHECK-ALARM.csv, docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv, docs/NATIVE-CHECK-SCREEN-NAMES.csv, and `PENDING_NATIVE` in src/chrome/strings.ts.');
+  out.push('Already written but still waiting for a native check (not repeated here): docs/NATIVE-READER-LIST-DASHBOARD.md (the dashboard in Punjabi), docs/NATIVE-READER-PACK.html, docs/native-reader-pack.csv, docs/NATIVE-CHECK-217.csv, docs/NATIVE-CHECK-ALARM.csv, docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv, docs/NATIVE-CHECK-SCREEN-NAMES.csv, and `PENDING_NATIVE` in src/chrome/strings.ts.');
   out.push('');
   out.push('## New in this audit: drafts to check');
   out.push('');
@@ -194,8 +201,20 @@ export function buildList() {
   return { text: out.join('\n'), problems: problems.length, english: english.length };
 }
 
+// The dashboard in Punjabi (backend/adminwordslong.js, backend/adminwordspage.js): a file of its own, since it has no Hindi and
+// is as long as the rest together.
+export function buildDashboardList() {
+  const long = Object.entries(DASH_LONG), short = Object.entries(DASH_WORDS.PA).filter(([en]) => !(en in DASH_LONG)), cell = (t) => md(t).replace(/<(?=[a-z])/g, '&lt;'), rows = (l) => l.map(([en, pa]) => `| ${cell(en)} | ${cell(pa)} |`);
+  return ['# Native reader list: the dashboard in Punjabi', '', 'Made by `node scripts/audit/native-list.mjs`. Run it again after any change; do not edit by hand.', '',
+    'Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his helpers see these lines, and only with Punjabi chosen in the menu of the dashboard. Please check the meaning first: these are instructions, so a line that says something else than the English is worse than an English line ("only", "never", "off", numbers, what is deleted). Then the language: plain Punjabi, one word for one thing on every page.', '',
+    'In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.', '',
+    `## Long lines: explanations, switches, questions, answers of the server (${long.length}), backend/adminwordslong.js`, '', '| English | Punjabi draft |', '|---|---|', ...rows(long), '',
+    `## Short words: menu, headings, buttons, boxes (${short.length}), backend/adminwordspage.js`, '', '| English | Punjabi draft |', '|---|---|', ...rows(short), ''].join('\n');
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const r = buildList();
   fs.writeFileSync(path.join(ROOT, 'docs', 'NATIVE-READER-LIST.md'), r.text + '\n');
+  fs.writeFileSync(path.join(ROOT, 'docs', 'NATIVE-READER-LIST-DASHBOARD.md'), buildDashboardList());
   console.log(`docs/NATIVE-READER-LIST.md: ${r.problems} table entries, ${r.english} English strings`);
 }

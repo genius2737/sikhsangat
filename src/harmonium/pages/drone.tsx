@@ -64,7 +64,7 @@ function Drone() {
       <Para muted size={15 * s} line={22 * s}>{ct('Choose a note, sing it, and the phone tells you if it matches. Stop the drone and the pattern first: the phone would hear them instead of you.')}</Para>
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
         {SCALE.slice(0, 7).map((semis) => (
-          <Pill key={semis} label={SWARAS[semis].name} active={target === semis} onPress={() => setTarget(semis)} accessibilityLabel={ct('Check the note {name}', { name: sur(SWARAS[semis].name) })} />
+          <Pill key={semis} label={sur(SWARAS[semis].name)} active={target === semis} onPress={() => setTarget(semis)} accessibilityLabel={ct('Check the note {name}', { name: sur(SWARAS[semis].name) })} />
         ))}
       </View>
       {(() => { const saLine = ct('Sa is {sa} on this phone. The same note in another octave also counts.', { sa: saName(state.settings.shift) }); return (

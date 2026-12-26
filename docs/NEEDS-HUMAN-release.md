@@ -5,7 +5,7 @@ of it was guessed. The documents are in docs/release (start with RELEASE-CHECKLI
 
 ## Native Punjabi and Hindi readers
 
-- **Punjabi (pa) and Hindi (hi) Play listings were not drafted.** A store listing is public text, and the owner's rules
+- **Punjabi (pa) and Hindi (hi) Play listings: drafts since 27 December 2026** (docs/release/PLAY-LISTING.md), not read by anybody yet. A store listing is public text, and the owner's rules
   ask for no guessed translations. A native reader writes or checks the Punjabi and Hindi versions of the app name line,
   the short description (80 characters) and the full description in docs/release/PLAY-LISTING.md, keeping to what the
   English says. Do not use machine translation for these. Count characters with `[...text].length` in Node, because
@@ -23,9 +23,8 @@ of it was guessed. The documents are in docs/release (start with RELEASE-CHECKLI
 3. **Remote switches and the store forms.** Declare in Play's Data safety form only what is on now (Part A of
    DATA-SAFETY.md), or also every off-by-default feature you may switch on during this release (Part B). Switching a
    feature on without updating the form first breaks Play's User Data policy.
-4. **`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`** is added to every Android build by plugins/withBgVoice.js, though only
-   the background voice (off) uses it. Play restricts this permission. Decide: have a developer remove it for this
-   release, or keep it and justify it in Play Console. (Checklist section 5.)
+4. **`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`**: decided on 26 December 2026, left out of the first store release
+   (`extra.askBattery` in app.json brings it back). (Checklist section 5.)
 5. **The Khanda on the Home hero** (src/home/PolishHero.tsx, on by default) against the project rule "never a sacred
    symbol as decoration". Decide before screenshots are taken. (Checklist section 6.)
 6. **Ask Sangat Saathi's provider.** If Ask is switched on, decide whether Anthropic is declared as "shared" or as a

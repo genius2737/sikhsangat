@@ -130,15 +130,15 @@ export function pageMayLoad(url: string, isTopFrame: boolean | undefined): boole
 type L3 = Record<Lang, string>;
 export const TEXT = {
   back: { en: 'Back', pa: 'ਪਿੱਛੇ', hi: 'वापस' } as L3,
-  previous: { en: 'Previous track', pa: 'ਪਿਛਲਾ ਟ੍ਰੈਕ', hi: 'पिछला ट्रैक' } as L3,
-  next: { en: 'Next track', pa: 'ਅਗਲਾ ਟ੍ਰੈਕ', hi: 'अगला ट्रैक' } as L3,
+  previous: { en: 'Previous track', pa: 'ਪਿਛਲਾ ਟਰੈਕ', hi: 'पिछला ट्रैक' } as L3,
+  next: { en: 'Next track', pa: 'ਅਗਲਾ ਟਰੈਕ', hi: 'अगला ट्रैक' } as L3,
   play: { en: 'Play', pa: 'ਚਲਾਓ', hi: 'चलाएँ' } as L3,
   pause: { en: 'Pause', pa: 'ਰੋਕੋ', hi: 'रोकें' } as L3,
   loading: { en: 'Loading the player…', pa: 'ਪਲੇਅਰ ਆ ਰਿਹਾ ਹੈ…', hi: 'प्लेयर आ रहा है…' } as L3,
   hint: { en: 'Nothing plays until you press Play.', pa: 'ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਚਲਾਓ ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ।', hi: 'जब तक आप चलाएँ नहीं दबाते, कुछ नहीं चलता।' } as L3,
   playing: { en: 'Playing', pa: 'ਚੱਲ ਰਿਹਾ ਹੈ', hi: 'चल रहा है' } as L3,
   paused: { en: 'Paused', pa: 'ਰੁਕਿਆ ਹੈ', hi: 'रुका है' } as L3,
-  cannot: { en: 'This track cannot play inside the app', pa: 'ਇਹ ਟ੍ਰੈਕ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ', hi: 'यह ट्रैक ऐप के अंदर नहीं चल सकता' } as L3,
+  cannot: { en: 'This track cannot play inside the app', pa: 'ਇਹ ਟਰੈਕ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ', hi: 'यह ट्रैक ऐप के अंदर नहीं चल सकता' } as L3,
   cannotWhy: { en: 'The provider does not allow it to be played here, or the connection failed.', pa: 'ਪ੍ਰਦਾਤਾ ਇਸਨੂੰ ਇੱਥੇ ਚਲਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੰਦਾ, ਜਾਂ ਕਨੈਕਸ਼ਨ ਟੁੱਟ ਗਿਆ।', hi: 'प्रदाता इसे यहाँ चलाने की अनुमति नहीं देता, या कनेक्शन टूट गया।' } as L3,
   retry: { en: 'Try again', pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' } as L3,
   search: { en: 'Search the app for this', pa: 'ਇਸ ਨੂੰ ਐਪ ਵਿੱਚ ਖੋਜੋ', hi: 'इसे ऐप में खोजें' } as L3,

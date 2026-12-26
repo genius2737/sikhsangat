@@ -81,6 +81,7 @@ test('the web version asks to turn the phone only while it is upright and not di
   assert.equal(needsTurnOverlay({ web: true, width: 390, height: 844, dismissed: false }), true);
   assert.equal(needsTurnOverlay({ web: true, width: 844, height: 390, dismissed: false }), false);
   assert.equal(needsTurnOverlay({ web: true, width: 390, height: 844, dismissed: true }), false);
+  assert.equal(needsTurnOverlay({ web: true, width: 820, height: 1180, dismissed: false }), false, 'a tablet held upright has room for the keys');
   assert.equal(needsTurnOverlay({ web: false, width: 390, height: 844, dismissed: false }), false);
 });
 

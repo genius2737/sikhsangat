@@ -9,6 +9,8 @@ import { Choice, Help, Label, Toggle } from '@/affirmations/components';
 import { PLACES, SCREEN_GROUPS, SIZES, SIZE_PX, SPEEDS, STRENGTH, STRENGTHS, categoriesOf, everySeconds, perHour, planFor, statusOf, STATUS_TEXT, type ScreenGroup } from '@/affirmations/everywhere';
 import { useChrome } from '@/chrome/useChrome';
 import { EDIT } from '@/affirmations/editText';
+import { THEME_TEXT } from '@/affirmations/strings';
+import type { ThemeId } from '@/affirmations/logic';
 import { listChoices } from '@/affirmations/listChoices';
 import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
 import { TEXT, t3 } from '@/affirmations/everywhereText';
@@ -101,7 +103,7 @@ export default function BackgroundAffirmations() {
               <>
                 <Label>{L(TEXT.list)}</Label>
                 <Choice label={L(TEXT.list)} value={p.category}
-                  options={[['all', L(TEXT.all)], ...categoriesOf(lines).map((c) => [c, c] as [string, string])]}
+                  options={[['all', L(TEXT.all)], ...categoriesOf(lines).map((c) => [c, c in THEME_TEXT ? ct(THEME_TEXT[c as ThemeId].label) : c] as [string, string])]}
                   onChange={(c) => setEverywhere({ category: c })} />
               </>
             ) : null}

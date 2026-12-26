@@ -5,7 +5,7 @@
 // its own random salt (backend/accounts.js hash); the password itself is never kept, shown again or written to a log.
 // ver changes with a new password or when the helper is switched off, and every sign-in made before then ends at once.
 //
-// Only the owner may: open Helpers, Import content, Sign out everywhere, and My private library.
+// Only the owner may: open Helpers, Import content, Sign out everywhere, My private library, and the daily copies.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -14,7 +14,7 @@ const accounts = require('./accounts');
 
 const PW_MIN = 10, PW_MAX = 200, MAX_HELPERS = 50;
 const OWNER = Object.freeze({ id: 'owner', name: 'Owner', owner: true });
-const OWNER_ONLY = new Set(['helpers', 'import', 'logout-all', 'local-library']);
+const OWNER_ONLY = new Set(['helpers', 'import', 'logout-all', 'local-library', 'daily-copy']);
 const fieldError = (field, msg, status = 400) => Object.assign(new Error(msg), { field, status });
 const keyOf = (name) => name.normalize('NFC').toLowerCase();
 

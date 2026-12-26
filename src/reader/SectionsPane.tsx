@@ -6,6 +6,7 @@ import { FlatList, PanResponder, Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { SearchField, StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
+import { ScrollRow } from '@/ScrollRow';
 import { EmptySaved } from '@/art';
 import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, radius, typo, useA11yPass, useTheme } from '@/ui';
 import { decorative, gurmukhiLang } from '@/a11y';
@@ -126,9 +127,9 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
         <SearchField value={q} onChangeText={setQ} placeholder={L.search} accessibilityLabel={L.search} />
         <Text style={[typo('small', L.searchHint), { color: t.sub }]}>{L.searchHint}</Text>
         {scripts.length > 1 ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {scripts.map((s) => <Pill key={s} label={L.scripts[s]} active={s === script} icon={s === script ? 'checkmark' : undefined} onPress={() => pick(s)} />)}
-          </View>
+          <ScrollRow compact contentContainerStyle={{ gap: 6 }}>{/* one line, so the sections themselves stay in sight */}
+            {scripts.map((s) => <Pill key={s} label={L.scripts[s]} active={s === script} onPress={() => pick(s)} />)}
+          </ScrollRow>
         ) : null}
         {model.list.length > 1 && !hits ? (
           <View style={{ gap: 6 }}>

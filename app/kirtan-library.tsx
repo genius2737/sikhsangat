@@ -16,9 +16,9 @@ export default function KirtanLibrary() {
   const { on } = useContent();
   const langState = useKirtanLang();
   const L = words(langState[0]);
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.title }} /><StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
+  if (!on('kirtan_library')) return <Screen grid><Stack.Screen options={{ title: L.title }} /><StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
   return (
-    <Screen>
+    <Screen grid>
       <KirtanLibraryView langState={langState} />
     </Screen>
   );

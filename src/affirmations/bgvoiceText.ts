@@ -213,6 +213,9 @@ export const V = {
       why: { en: 'Needed to show the Stop button while it runs.', pa: 'ਚੱਲਦੇ ਸਮੇਂ ਬੰਦ ਕਰੋ ਬਟਨ ਦਿਖਾਉਣ ਲਈ ਲੋੜੀਂਦੀ।', hi: 'चलते समय रोकें बटन दिखाने के लिए ज़रूरी।' },
     },
   },
+  // DRAFT, native check needed (27 Dec 2026): how the phone treats the app's battery use; it is a setting, not a permission here.
+  batteryFree: { en: 'not limited', pa: 'ਕੋਈ ਰੋਕ ਨਹੀਂ', hi: 'कोई रोक नहीं' },
+  batteryLimited: { en: 'the phone may limit it', pa: 'ਫ਼ੋਨ ਇਸ ਨੂੰ ਰੋਕ ਸਕਦਾ ਹੈ', hi: 'फ़ोन इसे रोक सकता है' },
   granted: { en: 'Granted', pa: 'ਮਿਲ ਗਈ', hi: 'मिल गई' },
   denied: { en: 'Denied', pa: 'ਨਹੀਂ ਮਿਲੀ', hi: 'नहीं मिली' },
   openSettings: { en: 'Open settings', pa: 'ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ', hi: 'सेटिंग्स खोलें' },

@@ -93,7 +93,7 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
   const turn = (w: boolean) => { if (w === doWay) return; setDoWay(w); if (w) setPicked(null); setFailed(false); setLoading(true); };
   const mapHeight = Math.round(Math.max(300, Math.min(640, height - (doWay ? 420 : 300))));
 
-  const place = target.kind === 'place' ? target.name || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');
+  const place = target.kind === 'place' ? (target.name && ct(target.name)) || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');
   const title = doWay ? ct('Directions to {name}', { name: place }) : place;
   const googleUrl = doWay ? route?.url ?? '' : googleFor(target);
 
@@ -142,7 +142,7 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
           <Button title={ct('Show the way')} icon="navigate-outline" onPress={typed} disabled={finding} />
           {finding ? <ActivityIndicator color={t.icon} accessibilityLabel={ct('Finding your location…')} /> : null}
           {note ? <View accessibilityLiveRegion="polite"><P>{note}</P></View> : null}
-          {small(ct('Google receives the start (where you are is rounded to about 100 m) and the Gurdwara. We do not keep it.'))}
+          {small(ct('From where I am starts near you, within about 1 to 2 km. For the way from your door, type your street or town. Google receives the start and the Gurdwara. We do not keep it.'))}
           {route ? <Text accessibilityLiveRegion="polite" style={[typo('body', title), { color: t.ink }]}>{ct('From: {place}', { place: route.mine ? ct('your location') : route.from })}</Text> : null}
         </View>
       ) : null}

@@ -169,7 +169,7 @@ export function LearnRow({ x, icon, left, title, extra, detail, children, label,
       {right ?? (onPress && !disabled ? <Icon name="chevron-forward" size={18} color={sub} /> : null)}
     </>
   );
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: MIN_TOUCH + sp.rowExtra, paddingVertical: sp.rowPad, paddingHorizontal: x?.roomy ? 8 : 4, borderRadius: radius.chip, borderBottomWidth: x?.highContrast ? 2 : 1, borderBottomColor: x?.highContrast ? t.ink : t.line };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: MIN_TOUCH + sp.rowExtra, paddingVertical: sp.rowPad, paddingHorizontal: x?.roomy ? 8 : 4, borderBottomWidth: x?.highContrast ? 2 : 1, borderBottomColor: x?.highContrast ? t.ink : t.line };
   if (!onPress) return <View style={row}>{body}</View>;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} accessibilityLabel={label ?? (detail ? `${title}. ${detail}` : title)}

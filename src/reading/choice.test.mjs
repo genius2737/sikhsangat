@@ -96,7 +96,7 @@ test('words on screen in three languages, plain and without a long dash', () => 
 test('every reading screen has the choice on the page itself', () => {
   const doc = read('docs/READING-LANGUAGES.md');
   const has = (f, re) => { assert.match(read(f), re, f); assert.ok(doc.includes(`\`${f}\``), `${f} is in docs/READING-LANGUAGES.md`); };
-  for (const f of ['src/Reader.tsx', 'app/pothi/shabad.tsx', 'app/daily-hukamnama.tsx', 'app/daily-quote.tsx', 'src/library/KirtanLines.tsx', 'src/library/SyncedText.tsx',
+  for (const f of ['src/Reader.tsx', 'app/pothi/shabad.tsx', 'app/daily-quote.tsx', 'src/library/KirtanLines.tsx', 'src/library/SyncedText.tsx',
     'src/sources/components.tsx', 'src/sggs/Search.tsx', 'src/sggs/ShabadSearch.tsx', 'app/search.tsx', 'app/pothi/index.tsx', 'app/ask.tsx']) has(f, /<LanguageChooser/);
   for (const f of ['app/about-sikhism.tsx', 'app/personalities.tsx', 'app/historic-gurdwaras.tsx', 'app/terms.tsx', 'app/sakhis.tsx', 'app/sakhi/[id].tsx', 'app/guru/[id].tsx']) has(f, /<WordLangChooser/);
   for (const f of ['app/bani/[id].tsx', 'app/sggs.tsx', 'app/granths/read.tsx', 'app/hukamnama.tsx', 'app/sangrand.tsx']) has(f, /<Reader\b/);

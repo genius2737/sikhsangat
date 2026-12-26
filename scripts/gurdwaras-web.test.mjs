@@ -164,7 +164,7 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
     const q = async () => Object.fromEntries(new URL(await frame('[data-testid="google-map"]').getAttribute('src')).searchParams);
     assert(JSON.stringify(await q()) === JSON.stringify({ saddr: 'Test Station', daddr: '17.4,78.49', dirflg: 'd', output: 'embed' }), JSON.stringify(await q())); await shot('8-directions');
     await btn(/^On foot/).click(); await page.waitForTimeout(200); assert((await q()).dirflg === 'w', 'on foot');
-    await btn(/^From where I am/).click(); await see('From: your location'); assert((await q()).saddr === '17.412,78.477' && (await q()).dirflg === 'w', JSON.stringify(await q()));
+    await btn(/^From where I am/).click(); await see('From: your location'); assert((await q()).saddr === '17.41,78.48' && (await q()).dirflg === 'w', JSON.stringify(await q()));
     assert(!page.url().includes('17.41'), 'where the person is stands in the address bar'); await fits();
   });
   await check(`${label}: Google cannot be reached: a plain message, OpenStreetMap's map, and Try again that works`, async () => {

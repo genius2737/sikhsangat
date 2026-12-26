@@ -8,10 +8,10 @@ export type Tr = (en: string, values?: Record<string, string | number>) => strin
 export const sameTr: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
 
 // Radio rows are built in src/radio/logic.ts in English. These two read the fixed phrase at the end of a row's line
-// ("Amritsar · Plays here", "Station. Plays here. 3 sound qualities") and leave a name or place as it was.
+// ("Amritsar · Plays here", "Station. Plays here. 3 sound qualities") and leave a name or place that the word table does not have as it was.
 export function trDetail(detail: string, tr: Tr): string {
   const i = detail.lastIndexOf(' · ');
-  return i < 0 ? tr(detail) : `${detail.slice(0, i)} · ${tr(detail.slice(i + 3))}`;
+  return i < 0 ? tr(detail) : `${tr(detail.slice(0, i))} · ${tr(detail.slice(i + 3))}`;
 }
 // The credit line of creditText() (src/radio/logic.ts): the fixed sentence, with the names it lists kept as they are.
 export function trCredit(credit: string, tr: Tr): string {
@@ -30,6 +30,9 @@ export function trSpoken(label: string, tr: Tr): string {
 export function trLinks(line: string, tr: Tr): string {
   const m = /^Links to (.+)\. Each is shown inside the app, with credit\. We are not affiliated with them\.$/.exec(line);
   if (!m) return tr(line);
+  // A comma inside one credit ("Sikh-History.com, linked from the SikhLive.com History menu") does not make it two sites.
+  const said = tr(m[1]);
+  if (said !== m[1]) return tr('Links to {list}. Each is shown inside the app, with credit. We are not affiliated with them.', { list: said });
   const parts = m[1].split(/, | and (?=[^,]*$)/);
   const list = parts.length > 1 ? tr('{a} and {b}', { a: parts.slice(0, -1).join(', '), b: parts[parts.length - 1] }) : parts[0];
   return tr('Links to {list}. Each is shown inside the app, with credit. We are not affiliated with them.', { list });

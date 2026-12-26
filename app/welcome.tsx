@@ -37,7 +37,7 @@ export default function Welcome() {
       <View style={[column, { gap: 16 }]}>
         <OnboardWelcome style={{ alignSelf: 'center', maxWidth: 320 }} />
         <Text accessibilityRole="header" style={[typo('title', greeting), { color: th.ink, textAlign: 'center' }]}>{greeting}</Text>
-        <P muted>{t('welcome_body')}</P>
+        <P muted style={{ textAlign: 'center' }}>{t('welcome_body')}</P>
         <Button title={t('welcome_guest')} onPress={guest} />
         <Button title={t('welcome_username')} tone="ghost" icon="person" onPress={username} />
         {providers.map((p) => (

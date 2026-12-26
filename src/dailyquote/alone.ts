@@ -91,12 +91,11 @@ export function aloneLines<T extends LineText>(lines: readonly T[], rule: Rule =
   return approved.length ? approved : ok;
 }
 
-// Where the whole shabad is read. A Hukamnama line: the Hukamnama page (both pages, and the card, take their day from
+// Where the whole shabad is read. A Hukamnama line: the Hukamnama page (it and the card take their day from
 // loadCurrent, so it is the same day). A bani line: that bani. Else its Ang. null only when none of those is switched on.
 export type Href = { pathname: string; params?: Record<string, string> };
 export function fullShabad(from: { bani?: { id: number; name: string } | null; ang: number | null }, on: (flag: string) => boolean, hasServer: boolean): Href | null {
   if (from.bani && on('nitnem')) return { pathname: '/bani/[id]', params: { id: String(from.bani.id), title: from.bani.name } };
-  if (!from.bani && on('daily_hukamnama') && hasServer) return { pathname: '/daily-hukamnama' };
-  if (!from.bani && on('hukamnama')) return { pathname: '/hukamnama' };
+  if (!from.bani && (on('hukamnama') || (on('daily_hukamnama') && hasServer))) return { pathname: '/hukamnama' };
   return from.ang && on('sggs') ? { pathname: '/sggs', params: { ang: String(from.ang) } } : null;
 }

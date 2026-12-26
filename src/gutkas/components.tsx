@@ -12,11 +12,12 @@ import { Loading, useLoad } from '@/sources/components';
 import { useApp } from '@/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { baniTitle } from '@/paath/logic';
+import { baniIn } from '@/nitnem/baniIn';
 import { GutkaList, openBani } from './added';
 import { baniKey, inDailyNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
 import { S, type Strings } from './strings';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 
 export { openBani };
 
@@ -42,7 +43,10 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
   const key = baniKey(id);
   const fav = isFav(key);
   const added = extra.includes(id);
-  const title = own || baniTitle(id, translit); // own: the name the owner gave it (feat_granths_regroup)
+  const lang = useChromeLang();
+  // own: the name the owner gave it (feat_granths_regroup); else the bani's name in the app language
+  const known = own || (lang === 'en' ? baniTitle(id, translit) : baniIn(lang, id, baniTitle(id, translit)));
+  const title = known === joinClosingMarks(gurmukhi) || known === gurmukhi ? '' : known; // the Gurmukhi above already says it
   const name = title || gurmukhi || ct('Bani {n}', { n: id });
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>

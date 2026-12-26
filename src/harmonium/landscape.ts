@@ -85,9 +85,11 @@ export function uprightLayout(o: { height: number; want: number; bottomInset?: n
 }
 
 // Web: browsers allow an orientation lock only in some cases (usually full screen on Android, never in iOS Safari).
-// When the phone is still upright, ask the person to turn it, unless they chose to play upright.
+// When the phone is still upright, ask the person to turn it, unless they chose to play upright. A tablet held upright is
+// already as wide as a phone on its side, so it is not asked.
+const ROOMY_W = 700;
 export const needsTurnOverlay = (o: { web: boolean; width: number; height: number; dismissed: boolean }) =>
-  o.web && o.height > o.width && !o.dismissed;
+  o.web && o.height > o.width && o.width < ROOMY_W && !o.dismissed;
 
 // The orientation lock. Each playing screen holds it while focused; it is landscape only while someone holds it and
 // the app is in front, and goes back to the normal (upright) lock otherwise. A failed call falls back to upright,

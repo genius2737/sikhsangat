@@ -88,17 +88,18 @@ export function otherAppName(url: string): string | null {
 
 // The line under the header. The name a link row gives is shown only next to the page's real site, so a made-up
 // address (sangatsaathi://view?url=…&source=SGPC) can never pass a page off as someone else's (review of 8181f90).
-export function sourceLine(url: string, given?: string) {
+export function sourceLine(url: string, given?: string, tr: (en: string, v?: Record<string, string>) => string = (en, v) => en.replace('{site}', v?.site ?? '')) {
   const host = hostOf(url);
   const known = NAMES[host];
   const g = String(given || '').trim();
   // The host comes first, and a given name is capped (40 characters), so a long name can never hide the address or
   // push the screen wider (tester, 2bb085f).
   const raw = known || g;
+  // A known name that has the address in it ("Sikh History (sikh-history.com)") says both.
+  if (known && known.toLowerCase().includes(host)) return tr('From {site}. Not made by Sangat Saathi.', { site: known });
   const name = raw.length > 40 ? `${raw.slice(0, 39)}…` : raw;
-  if (!host) return 'From an outside site. Not made by Sangat Saathi.';
-  if (!name || name === host) return `From ${host}. Not made by Sangat Saathi.`;
-  return `From ${host} (${name}). Not made by Sangat Saathi.`;
+  if (!host) return tr('From an outside site. Not made by Sangat Saathi.');
+  return tr('From {site}. Not made by Sangat Saathi.', { site: !name || name === host ? host : `${host} (${name})` });
 }
 
 export const LINK_TEXT = {

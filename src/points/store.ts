@@ -10,7 +10,7 @@ import { call, currentSession, useAccount } from '@/accounts/sync';
 import { signedIn } from '@/accounts/logic';
 import { cleanConfig, compute, DEFAULT_CONFIG, overview, type Overview, type PointsConfig } from '../../backend/points.js';
 import {
-  afterSend, countMalas, empty, finish, keepHere, KEY, moveTo, needsOffer, nextBatch, offerCount, parse, resetMalas,
+  afterSend, countMalas, empty, finish, keepHere, KEY, moveTo, needsOffer, nextBatch, offerCount, parse, phoneZone, resetMalas,
   since, reading, spend, timeKey, type Local,
 } from './queue';
 
@@ -153,7 +153,7 @@ export function usePoints() {
   const { session, signedIn: inNow } = useAccount();
   const me = inNow && session && s.meFor === session.username ? s.me : null;
   const minute = Math.floor(Date.now() / 60000); // a new day shows without a new event
-  const mine = useMemo(() => me?.overview ?? overview(compute(s.local.events, s.config)), [me, s.local.events, s.config, minute]);
+  const mine = useMemo(() => me?.overview ?? overview(compute(s.local.events, s.config, phoneZone())), [me, s.local.events, s.config, minute]);
   return {
     ready: s.ready, offline: s.offline, syncing: s.syncing, config: s.config, me, overview: mine,
     username: inNow && session ? session.username : '',

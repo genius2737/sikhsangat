@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import {
-  GRID_WIDE, PAGE_MAX_WIDTH, READING_WIDE, SECTIONS_PANE_WIDTH, SIDE_NAV_ENTRIES, SIDE_NAV_WIDTH, WIDE_MIN_WIDTH,
+  GRID_WIDE, listColumns, sheetCentred, PAGE_MAX_WIDTH, READING_WIDE, SECTIONS_PANE_WIDTH, SIDE_NAV_ENTRIES, SIDE_NAV_WIDTH, WIDE_MIN_WIDTH,
   DESKTOP_MIN_WIDTH, DESKTOP_READING, DESKTOP_TEXT_MAX, desktopLayout,
   activeEntry, barInset, columns, contentWidth, isTablet, menuShown, miniPlayerBottom, normalOrientation, tabBarHeight, pageFrame, paneBeside, sideNav, sideNavEntries,
 } from './layout.ts';
@@ -73,6 +73,27 @@ test('columns: a comfortable reading width and a wider one for screens of tiles,
   assert.deepEqual(columns({ chosen: 720, content: 960, side: false }), { reading: 720, grid: 720 }, 'no menu: as chosen');
 });
 
+test('rows of a list: one across on a phone and in the reading column, two on a laptop, three on a big screen', () => {
+  assert.equal(listColumns(350), 1);
+  assert.equal(listColumns(READING_WIDE), 1, 'the reading column keeps one');
+  assert.equal(listColumns(1280 - SIDE_NAV_WIDTH - 48), 2);
+  assert.equal(listColumns(GRID_WIDE - 40), 3, 'the tile column of a 1920 px window, inside its padding');
+  assert.equal(listColumns(1280 - SIDE_NAV_WIDTH - 48, 1.5), 1, 'large words need the whole line');
+  // The rows of a card and loose rows both ask it, with the width they really have.
+  const ui = read('./ui.tsx');
+  assert.match(ui, /export function ListGroup\([\s\S]{0,260}useListColumns\(items\.length\)/);
+  assert.match(ui, /export function Cols\([\s\S]{0,260}useListColumns\(items\.length\)/);
+});
+
+test('a dialog stands in the middle of a tablet or computer window, never stuck to the bottom edge', () => {
+  assert.equal(sheetCentred(390), false);
+  assert.ok(sheetCentred(820) && sheetCentred(1280));
+  for (const f of ['./favourites/FavSheet.tsx', './favourites/FavFolders.tsx', './kirat/Picker.tsx', './onboarding/store.tsx', './affirmations/components.tsx']) {
+    assert.match(read(f), /\.\.\.sheet\.place/, f);
+    assert.match(read(f), /\.\.\.sheet\.corners/, f);
+  }
+});
+
 test('the bottom bar lines up with the column below 1024 px (never wider than the content)', () => {
   // A 1000 px website window: the 960 frame, the 640 column: the bar's buttons sit 160 px in on each side.
   const frame = contentWidth({ os: 'web', width: 1000, page: PAGE_MAX_WIDTH, side: false });
@@ -122,7 +143,7 @@ test('the menu is not drawn over the welcome tour', () => {
   assert.equal(menuShown('/hukamnama'), true);
   assert.equal(menuShown('/'), true);
   // The harmonium's playing screens size the key row to the window: no menu there, so no key runs under it.
-  for (const p of ['/harmonium/play', '/harmonium/instrument', '/harmonium/step', '/harmonium/missed']) assert.equal(menuShown(p), false, p);
+  for (const p of ['/harmonium/play', '/harmonium/instrument', '/harmonium/step', '/harmonium/missed', '/harmonium/tutor-play', '/harmonium/game-play']) assert.equal(menuShown(p), false, p);
   assert.equal(menuShown('/harmonium'), true, 'the Harmonium home and its lists keep the menu');
   assert.equal(menuShown('/harmonium/shabads'), true);
 });
@@ -291,10 +312,10 @@ test('the words of every page that scrolls down stay in a column on a wide windo
     for (const { tag, line } of tags(src, 'ScrollView')) {
       if (/\bhorizontal\b/.test(tag) || !/flex: 1\b/.test(tag)) continue; // a sideways row, or a part of a page
       seen++;
-      if (!/column|COLUMN|maxWidth/.test(tag)) (bare[f] ||= []).push(line);
+      if (!/[cC]olumn|COLUMN|maxWidth/.test(tag)) (bare[f] ||= []).push(line);
     }
   }
-  assert.match(read('./library/components.tsx'), /function useListStyle\(\)[\s\S]{0,300}contentContainerStyle: \[column, /, 'the Library lists');
+  assert.match(read('./library/components.tsx'), /function useListStyle\(\)[\s\S]{0,300}contentContainerStyle: \[gridColumn, /, 'the Library lists');
   assert.ok(seen >= 25, `found ${seen} pages: the test still sees the screens`);
   for (const [f, lines] of Object.entries(bare)) assert.equal(lines.length, OK[f] ?? 0, `${f}:${lines.join(', ')} scrolls words across the whole window: contentContainerStyle={[column, ...]}`);
 });

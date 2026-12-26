@@ -28,10 +28,10 @@ test('an address made by somebody else shows nothing odd', () => {
   assert.equal(targetOf({ lat: ['1', '9'], lon: '2', name: 'n'.repeat(500) }).name.length, 120);
   assert.ok(isGoogleMapEmbed(googleFor(targetOf({ lat: '1', lon: '2', name: '"><script>(x)&output=x' }))));
 });
-test('directions: a typed start as it is, the person\'s own place rounded to about 100 m', () => {
+test('directions: a typed start as it is, the person\'s own place rounded to about 1 km', () => {
   const u = new URL(googleWay('Amritsar Junction', spot, 'w'));
   assert.deepEqual([u.searchParams.get('saddr'), u.searchParams.get('daddr'), u.searchParams.get('dirflg')], ['Amritsar Junction', '31.62,74.8765', 'w']);
-  assert.equal(new URL(googleWay({ lat: 31.63345, lon: 74.86789 }, spot, 'd')).searchParams.get('saddr'), '31.633,74.868');
+  assert.equal(new URL(googleWay({ lat: 31.63345, lon: 74.86789 }, spot, 'd')).searchParams.get('saddr'), '31.63,74.87');
   assert.equal(googleWay('  ', spot, 'd'), '');
 });
 test('the dashboard\'s switch and choice decide which maps there are and which is first', () => {

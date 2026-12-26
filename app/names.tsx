@@ -6,7 +6,7 @@ import { shareWords } from '@/share';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Card, GText, MIN_TOUCH, Pill, column, radius, type, typo, useTheme, useReveal } from '@/ui';
+import { Button, Card, GText, MIN_TOUCH, Pill, gridColumn, radius, type, typo, useTheme, useReveal } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
@@ -192,7 +192,7 @@ function Names() {
     return (
       <>
         <Stack.Screen options={{ title: '' }} />
-        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 48 + playerSpace }]}
+        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { paddingHorizontal: 20, paddingBottom: 48 + playerSpace }]}
           keyboardShouldPersistTaps="handled" onScroll={nearEnd} scrollEventThrottle={200} refreshControl={refreshControl}>
           <Text accessibilityRole="header" style={[typo('display', titleWord), { color: t.ink }]}>{titleWord}</Text>
           <Text style={[typo('body', subtitle), { color: t.sub }]}>{subtitle}</Text>
@@ -254,7 +254,7 @@ function Names() {
       {/* Pull to refresh fetches the latest admin content (only when a backend is configured). */}
       <ScrollView
         style={{ flex: 1, backgroundColor: t.bg }}
-        contentContainerStyle={column}
+        contentContainerStyle={gridColumn}
         keyboardShouldPersistTaps="handled"
         onScroll={nearEnd}
         scrollEventThrottle={200}
@@ -273,7 +273,7 @@ function Names() {
           ) : null}
         </View>
 
-        <View style={{ paddingTop: all ? 4 : 16, gap: 10 }}>
+        <View style={{ paddingTop: all ? 12 : 16, gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20 }}>
             <Pill label={allNamesWord} active={all} onPress={() => setView('all')} />
             <Pill label={shortlistWord} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />

@@ -33,7 +33,7 @@ export default function AboutSikhism() {
               {(text, l) => (
                 <>
                   <Text accessibilityRole="header" style={[typo('title', p.heading[l] || p.heading.en), { color: t.ink }]}>{p.heading[l] || p.heading.en}</Text>
-                  {paragraphs(text).map((x, i) => <P key={i} style={{ marginTop: 10, fontFamily: l === 'pa' ? fonts.gurmukhi : fonts.body, fontSize: 18, lineHeight: l === 'en' ? 30 : 35 }}>{x}</P>)}
+                  {paragraphs(text).map((x, i) => <P key={i} style={{ marginTop: 10, fontSize: 18, lineHeight: l === 'en' ? 30 : 35 }}>{x}</P>)}
                 </>
               )}
             </InLangs>

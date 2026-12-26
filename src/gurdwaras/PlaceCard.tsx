@@ -4,7 +4,7 @@ import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { LANGAR_SERVED, Place, directionsUrl, formatKm, hoursIn, mapName, shownName } from './logic';
+import { LANGAR_SERVED, Place, aboutKm, directionsUrl, formatKm, hoursIn, mapName, shownName } from './logic';
 import { openMap, sharePlace } from './hooks';
 import { HISTORIC_ID } from './checked';
 import { mapKinds } from './maps';
@@ -107,7 +107,8 @@ function Contact({ p }: { p: Place }) {
   );
 }
 
-export function PlaceCard({ p }: { p: Place }) {
+// `about`: measured from the person's own approximate place, so the distance says about.
+export function PlaceCard({ p, about }: { p: Place; about?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
   const name = shownName(p.name);
@@ -127,7 +128,9 @@ export function PlaceCard({ p }: { p: Place }) {
   const keep = on('gurdwara_follow');
   const followed = isFollowed(mine.list, p.id);
   const visited = visitDay(mine.list, p.id);
-  const far = useSaid()(formatKm(p.km));
+  const said = useSaid();
+  const near = aboutKm(p.km);
+  const far = about ? ct(near.say, { km: near.km }) : said(formatKm(p.km));
   const lang = useChromeLang();
   const visitedLine = visited ? ct('Visited on {date}', { date: visitText(visited, dateLocale(lang)) }) : '';
   return (

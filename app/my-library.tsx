@@ -92,11 +92,11 @@ export default function MyLibrary() {
   };
 
   const head = <Stack.Screen options={{ title: TEXT.title }} />;
-  if (!on('local_library') || state === 'off') return <Screen>{head}<StateNote body={TEXT.off}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{head}<StateNote body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
+  if (!on('local_library') || state === 'off') return <Screen grid>{head}<StateNote body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen grid>{head}<StateNote body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
 
   return (
-    <Screen>
+    <Screen grid>
       {head}
       <P style={{ marginBottom: 12 }}>{TEXT.intro}</P>
       {note ? <Text accessibilityLiveRegion="polite" selectable style={[typo('body', note), { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{note}</Text> : null}

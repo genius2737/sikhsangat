@@ -6,6 +6,7 @@ import { Stack } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { Button, Card, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { radius } from '@/theme';
+import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useOnboarding } from '@/onboarding/store';
@@ -21,7 +22,8 @@ import {
   BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
 import { setBgVoice, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
-import { native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
+import { A } from '@/affirmations/allDayText';
+import { ASK_BATTERY, native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
 import { useDark } from '@/store';
@@ -266,11 +268,15 @@ export default function BackgroundVoiceSettings() {
             <SectionTitle title={L(V.permsTitle)} />
             {keys.map((k) => {
               const ok = perms ? perms[k] : false;
+              // Battery is the phone's own setting for the app, not a permission this build asks for (plugins/withBgVoice.js).
+              const setting = k === 'battery' && !ASK_BATTERY;
+              const now = `${L(V.perms[k].name)}: ${L(setting ? (ok ? V.batteryFree : V.batteryLimited) : ok ? V.granted : V.denied)}`;
+              const why = L(setting && !ok ? A.batteryHow : V.perms[k].why);
               return (
                 <Card key={k}>
-                  <Text style={[typo('bodyStrong', `${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`), { color: t.ink }]}>{`${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`}</Text>
-                  <Text style={[typo('body', L(V.perms[k].why)), { color: t.ink, marginTop: 4 }]}>{L(V.perms[k].why)}</Text>
-                  {!ok ? <View style={{ marginTop: 10 }}><Button title={L(V.openSettings)} tone="ghost" onPress={() => openPermission(k)} /></View> : null}
+                  <Text style={[typo('bodyStrong', now), { color: t.ink }]}>{now}</Text>
+                  <Text style={[typo('body', why), { color: t.ink, marginTop: 4 }]}>{why}</Text>
+                  {!ok && !setting ? <View style={{ marginTop: 10 }}><Button title={L(V.openSettings)} tone="ghost" onPress={() => openPermission(k)} /></View> : null}
                 </Card>
               );
             })}
@@ -326,8 +332,9 @@ export default function BackgroundVoiceSettings() {
             <Text accessibilityRole="header" style={[typo('title', L(V.menu)), { color: t.ink }]}>{L(V.menu)}</Text>
             {ids.map((id) => (
               <Pressable key={id} accessibilityRole="button" accessibilityLabel={title(id)} onPress={() => setOpen(id)}
-                style={{ minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
-                <Text style={[typo('bodyStrong', title(id)), { color: t.ink }]}>{title(id)}</Text>
+                style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
+                <Text style={[typo('bodyStrong', title(id)), { color: t.ink, flex: 1 }]}>{title(id)}</Text>
+                <Icon name="chevron-forward" size={18} color={t.sub} />
               </Pressable>
             ))}
           </View>

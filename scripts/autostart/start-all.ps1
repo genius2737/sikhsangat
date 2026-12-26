@@ -1,6 +1,6 @@
 ﻿# Runs at logon (started by the scheduled task). Starts, only if not already listening:
 #   1. backend helper   (node backend/keepalive.js, which starts server.js again if it ever stops; port backendPort)
-#   2. web helper       (preview-static.js, port webPort)
+#   2. web helper       (backend/webstatic.js of the repo: small, pressed files; preview-static.js when the repo has none; port webPort)
 #   3. two quick tunnels (cloudflared) to those ports
 #   4. share-watch      (share-watch.ps1) which writes the new address to SHARE-LINK
 # Never kills anything. Does nothing unless feat_autostart is true.
@@ -24,7 +24,9 @@ if (-not (Test-Port $cfg.backendPort)) {
     Log "backend started on $($cfg.backendPort)"
 }
 if (-not (Test-Port $cfg.webPort)) {
-    Start-Hidden $node "preview-static.js `"$($cfg.previewDir)\web`" $($cfg.webPort)" "$($cfg.previewDir)\web.log" "$($cfg.previewDir)\web-error.log" $cfg.previewDir
+    $webHelper = "$($cfg.repoDir)\backend\webstatic.js"
+    if (-not (Test-Path -LiteralPath $webHelper)) { $webHelper = "$($cfg.previewDir)\preview-static.js" }
+    Start-Hidden $node "`"$webHelper`" `"$($cfg.previewDir)\web`" $($cfg.webPort)" "$($cfg.previewDir)\web.log" "$($cfg.previewDir)\web-error.log" $cfg.previewDir
     Log "web helper started on $($cfg.webPort)"
 }
 # Fresh logs so share-watch only sees this boot's addresses.

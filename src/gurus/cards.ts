@@ -2,6 +2,7 @@
 // Pure helpers, no React Native imports, so Node can test them. Every word shown comes from the Guru rows the owner
 // keeps in the dashboard (or the bundled seed); nothing about the Gurus is written here. No picture of any Guru.
 import { type Guru, type Tr, bornText, guruship, gurushipLabel, lifeYears, plain } from './logic.ts';
+import { placeIn } from '../review/names.ts';
 
 export const GURUS_LAYOUT_FLAG = 'gurus_layout';
 
@@ -32,7 +33,7 @@ export type GlanceFact = { key: 'born' | 'place' | 'guruship'; icon: 'calendar-o
 export function glanceFacts(g: Guru, index: number, tr: Tr = plain, lang = 'en'): GlanceFact[] {
   const facts: GlanceFact[] = [
     { key: 'born', icon: 'calendar-outline', label: 'Born', value: bornText(g.born, tr, lang) },
-    { key: 'place', icon: 'location-outline', label: 'Place of birth', value: g.place },
+    { key: 'place', icon: 'location-outline', label: 'Place of birth', value: placeIn(tr, g.place) },
     { key: 'guruship', icon: 'time-outline', label: index === 0 ? 'Guru (founder)' : 'Guruship', value: gurushipLabel(g, tr) },
   ];
   return facts.filter((f) => f.value.trim() !== '');

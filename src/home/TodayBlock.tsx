@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Button, GText, Pill, SectionTitle, typo, useTheme } from '@/ui';
-import { API_URL, useContent } from '@/content';
+import { useContent } from '@/content';
 import { NITNEM } from '@/data/nitnem';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { dayLabel, isStale, type HukamDay } from '@/dailyhukamnama/logic';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { newestOnly } from '@/offline/load';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
-import { HomeRow } from './HomeRow';
+import { HomeRow, HomeRows } from './HomeRow';
 import NextUp from './NextUp';
 import { amritvelaOrder, hukamDue, lineForHome, nextHukamLook } from './today';
 import { baniIn } from '@/nitnem/baniIn';
@@ -66,22 +66,24 @@ export default function TodayBlock() {
 
   const morning = amritvelaOrder(NITNEM);
   const open = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
-  const openHukamnama = () => router.push(serverOn && API_URL ? '/daily-hukamnama' : '/hukamnama');
+  const openHukamnama = () => router.push('/hukamnama');
   const old = !!day && isStale(day.date, now);
   const hukamTitle = day && old ? ct('Hukamnama of {date}', { date: dayLabel(day.date, dateLocale(words)) }) : ct("Today's Hukamnama");
   // No line to show: still loading, not reachable, or its first line is not one to read without its shabad.
   const waitLine = !day && !failed ? ct('Loading') : day && !old ? ct("Read today's Hukamnama") : ct('Open to read it');
   return (
     <View style={{ marginTop: 24 }}>
+      <HomeRows>
       <NextUp always />
       {on('hukamnama') ? (
         <HomeRow icon="book" onPress={openHukamnama}
           accessibilityLabel={line ? `${hukamTitle}: ${line}` : hukamTitle}>
           <Text style={[typo('small', hukamTitle), { color: t.sub }]}>{hukamTitle}{day?.ang ? ', ' + ct('Ang {n}', { n: day.ang }) : ''}</Text>
           {line ? <GText size={20}>{line}</GText>
-            : <Text style={[typo('body', waitLine), { color: t.sub }]}>{waitLine}</Text>}
+            : <Text style={[typo('heading', waitLine), { color: t.ink }]}>{waitLine}</Text>}
         </HomeRow>
       ) : null}
+      </HomeRows>
       {on('nitnem') && morning.length && !on('amritvela_routine') ? (
         <View style={{ marginTop: 12 }}>
           <SectionTitle title={ct('Amritvela')} />

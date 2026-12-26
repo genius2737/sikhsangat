@@ -61,10 +61,10 @@ export default function SavedPageScreen() {
   const header = (
     <Stack.Screen options={{
       title,
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, 22), { color: t.ink, maxWidth: Math.max(120, width - 230) }]}>{title}</Text>,
+      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, 22), { color: t.ink, maxWidth: Math.max(120, width - 240) }]}>{title}</Text>,
       headerLeft: () => (
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={word('back', lang)} hitSlop={6}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
+          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12, paddingRight: 8 }}>
           <Icon name="chevron-back" size={22} color={t.ink} />
           <Text style={[typo('label', word('back', lang)), { color: t.ink }]}>{word('back', lang)}</Text>
         </Pressable>

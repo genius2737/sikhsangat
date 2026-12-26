@@ -231,7 +231,7 @@ const call = async (method, p, body, token = tok) => {
       const home = fs.readFileSync(path.join(ROOT, 'app', '(tabs)', 'index.tsx'), 'utf8');
       assert.match(home, /c\.maintenance \?/); assert.match(home, /\{c\.maintenance\}/);
       assert.match(home, /content\.announcements\.filter\(\(a\) => a\.active !== 'no'\)/);
-      assert.match(home, /\{c\.appName\}/); assert.match(home, /\{ct\(c\.tagline\)\}/); // in the reader's own language, where the tagline has a translation
+      assert.match(home, /\{ct\(c\.appName\)\}/); assert.match(home, /\{ct\(c\.tagline\)\}/); // in the reader's own language, where the tagline has a translation
       const ui = fs.readFileSync(path.join(ROOT, 'src', 'ui.tsx'), 'utf8');
       assert.match(ui, /const \{ accent, feat_design_polish \} = useContent\(\)\.content\.config/);
       assert.match(ui, /accentPalette\(/);

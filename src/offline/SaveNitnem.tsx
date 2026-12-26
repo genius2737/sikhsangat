@@ -4,7 +4,7 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import * as Network from 'expo-network';
-import { getBani, savedBanis } from '@/api/banidb';
+import { getBani, renewOldBanis, savedBanis } from '@/api/banidb';
 import { ARDAS, NITNEM } from '@/data/nitnem';
 import { useContent } from '@/content';
 import { useExtraNitnem } from '@/gutkas/store';
@@ -39,6 +39,7 @@ async function run(listed: number[], alive: () => boolean) {
       await save();
       await wait(GAP_MS);
     }
+    await renewOldBanis(async () => alive() && freeToSave(await net())); // the saved banis nobody has opened for long
   } catch {} finally { running = false; } // a failed one is tried again at the next chance
 }
 

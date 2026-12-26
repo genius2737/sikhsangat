@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { useSheet } from '@/page/sheet';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { Button, MIN_TOUCH, radius, space, type, typo, useTheme } from '@/ui';
 import { useLines } from '@/display/lines';
@@ -14,7 +15,7 @@ import { LIMITS, TEXT as EN, ownNameProblem, pickMatches } from './logic';
 export type PickOption = { id: string; label: string };
 export type PickOther = { title: string; hint: string; onSave: (text: string) => void };
 
-export function Picker({ label, value, empty, options, selected, onSelect, other, invalid, last }: {
+export function Picker({ label, value, empty, options, selected, onSelect, other, invalid }: {
   label: string;
   value: string; // what is chosen, in words ('' = nothing yet)
   empty: string; // the line when nothing is chosen
@@ -23,8 +24,8 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
   onSelect: (id: string) => void;
   other?: PickOther;
   invalid?: boolean;
-  last?: boolean;
 }) {
+  const sheet = useSheet();
   const t = useTheme();
   const lines = useLines();
   const TEXT = useWords(EN);
@@ -54,7 +55,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value || empty}`}
         accessibilityHint={TEXT.pickerHint}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginTop: last ? 0 : 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.field, borderWidth: 1, borderColor: invalid ? t.danger : t.line, backgroundColor: t.card, opacity: pressed ? 0.75 : 1 })}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginTop: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.field, borderWidth: 1, borderColor: invalid ? t.danger : t.line, backgroundColor: t.card, opacity: pressed ? 0.75 : 1 })}
       >
         <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
         <Text numberOfLines={lines(2)} style={[typo('bodyStrong', value || empty), { color: value ? t.ink : t.sub, flex: 1, textAlign: 'right' }]}>{value || empty}</Text>
@@ -63,9 +64,9 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <KeyboardArea>
-          <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
             <Pressable accessibilityLabel={TEXT.pickerClose} onPress={close} style={{ flex: 1 }} />
-            <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.lg, maxHeight: '85%', minHeight: '55%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm }}>
+            <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.lg, maxHeight: '85%', minHeight: '55%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text accessibilityRole="header" style={[typo('heading', label), { color: t.ink, flex: 1 }]}>{label}</Text>
                 <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={TEXT.pickerClose} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -141,6 +142,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
                 </View>
               )}
             </View>
+            {sheet.centred ? <Pressable accessibilityLabel={TEXT.pickerClose} onPress={close} style={{ flex: 1 }} /> : null}
           </View>
         </KeyboardArea>
       </Modal>

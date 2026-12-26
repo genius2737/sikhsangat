@@ -8,7 +8,7 @@ import { trCount } from '@/listen/say';
 import { Icon } from '@/art/Icon';
 import { useAlbums } from '@/library/hooks';
 import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel } from '@/library/logic';
-import { LibraryHeader, LibraryOff, LoadState, frame, useLibraryOn, useListStyle } from '@/library/components';
+import { LibraryHeader, LibraryOff, ListCell, LoadState, frame, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { useTitles } from '@/titles/useTitles';
@@ -32,16 +32,16 @@ export default function Artist() {
   const total = rows.reduce((n, a) => n + a.count, 0);
   const scoped = useScoped(`albums:${artist}`, rows, TEXT_OF.album);
   const openAll = () => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, all: '1', heading: String(heading) } });
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
       <FlatList
-        {...list}
+        key={list.numColumns} {...list}
         data={albums.load === 'ready' ? scoped.shown : []}
         keyExtractor={(a, i) => `${i}:${a.name}`}
         renderItem={({ item: a, index }) => (
-          <View style={frame(t, index === 0, index === scoped.shown.length - 1)}>
+          <ListCell><View style={frame(t, index < list.numColumns, index === scoped.shown.length - 1)}>
             <Pressable
               onPress={() => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, album: a.name, heading: String(heading) } })}
               accessibilityRole="button"
@@ -56,7 +56,7 @@ export default function Artist() {
               </View>
               <Icon name="chevron-forward" size={18} color={t.sub} />
             </Pressable>
-          </View>
+          </View></ListCell>
         )}
         ListHeaderComponent={
           <LibraryHeader>

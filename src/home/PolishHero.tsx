@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { Khanda } from '@/art/Symbols';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon, type IconName } from '@/art/Icon';
+import { useAcross } from '@/display/across';
 import { Button, fonts, IconChip, latinText, MIN_TOUCH, ProgressBar, radius, raised, typo, useTheme } from '@/ui';
 
 export type HeroProps = {
@@ -19,15 +20,16 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
   const t = useTheme();
   const ct = useChrome();
   const wide = useWindowDimensions().width >= 600;
+  const across = useAcross(); // a computer window: the photograph beside the words, so the tiles stay in sight
   return (
-    <View style={[raised(t), styles.hero, { backgroundColor: t.navy, borderColor: t.navy, borderBottomColor: t.navy }]}>
+    <View style={[raised(t), styles.hero, across && { flexDirection: 'row' }, { backgroundColor: t.navy, borderColor: t.navy, borderBottomColor: t.navy }]}>
       <Image
         source={require('../../assets/images/darbar-sahib-01.jpg')}
         accessibilityLabel={ct('Sri Harmandir Sahib, Amritsar')}
         resizeMode="cover"
-        style={[styles.photo, wide && { height: 250 }]}
+        style={[styles.photo, wide && { height: 250 }, across && styles.beside]}
       />
-      <View style={styles.body}>
+      <View style={[styles.body, across && { flex: 1, justifyContent: 'center', padding: 24 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Khanda size={44} color={t.accent} />
           <View style={{ flex: 1 }}>
@@ -62,6 +64,7 @@ export type QuickTile = { icon: IconName; label: string; href: string };
 // Four large tiles in a 2 x 2 block on a phone and one row of four on a wide screen.
 export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
   const t = useTheme();
+  const across = useAcross();
   if (!tiles.length) return null;
   return (
     <View style={styles.tiles}>
@@ -71,7 +74,7 @@ export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
           onPress={() => router.push(q.href as never)}
           accessibilityRole="button"
           accessibilityLabel={q.label}
-          style={({ pressed }) => [styles.tile, { backgroundColor: pressed ? t.sand : t.card, borderColor: t.line, borderBottomColor: t.edge }]}
+          style={({ pressed }) => [styles.tile, across && { flexBasis: '20%' }, { backgroundColor: pressed ? t.sand : t.card, borderColor: t.line, borderBottomColor: t.edge }]}
         >
           <View style={{ width: 24, height: 3, borderRadius: radius.mark, backgroundColor: t.accent }} />
           <IconChip icon={q.icon} size={48} />
@@ -85,6 +88,7 @@ export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
 const styles = StyleSheet.create({
   hero: { overflow: 'hidden', marginTop: 16, padding: 0 },
   photo: { width: '100%', height: 150 },
+  beside: { width: '52%', height: 'auto', minHeight: 290 },
   body: { padding: 16, gap: 14 },
   resume: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.field, borderWidth: 1 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 20 },

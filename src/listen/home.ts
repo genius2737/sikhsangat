@@ -18,7 +18,7 @@ export function pageAddress(path: string, params: Record<string, string | string
 // The Hukamnama of the day it was played for ("hukamnama:2026-12-24", "katha:2026-12-24").
 export const hukamnamaHome = (id: string): string => {
   const d = /(\d{4}-\d{2}-\d{2})$/.exec(id);
-  return d ? `/daily-hukamnama?date=${d[1]}` : '/daily-hukamnama';
+  return d ? `/hukamnama?date=${d[1]}` : '/hukamnama';
 };
 
 // Recordings saved by an older version of the app carried the kind 'vyakhya' for these two.

@@ -1,9 +1,11 @@
 # Today's Hukamnama (daily Hukamnama of Sri Harmandir Sahib)
 
-Behind `feat_daily_hukamnama`, **off by default**. It has a Feature check row in the dashboard. The existing BaniDB
-Hukamnama screen (`/hukamnama`, MVP, `feat_hukamnama`) does not change.
+Behind `feat_daily_hukamnama`, **off by default**. It has a Feature check row in the dashboard. Since
+27 December 2026 the app has one Hukamnama page (`/hukamnama`, `app/hukamnama.tsx`) for this and for the BaniDB
+Hukamnama (`feat_hukamnama`): either switch opens it, and each part shows with its own switch. `/daily-hukamnama`, the
+address the second page had, leads to it on the same day.
 
-The screen shows the day's Hukamnama of Sachkhand Sri Harmandir Sahib with:
+With this switch on the page shows the day's Hukamnama of Sachkhand Sri Harmandir Sahib with:
 
 - its date and Ang;
 - **Play**, which streams the Hukamnama Audio from SGPC's own link;
@@ -130,38 +132,41 @@ with `-Unregister`.
 The script needs `node` (18 or later) and `ffmpeg` on PATH, `emis.cjs` in `-Tools`, and the model in `-Assets`. It
 stops with a message if any of them is missing.
 
-## App screen (`app/daily-hukamnama.tsx`)
+## App screen (`app/hukamnama.tsx`)
 
-- Opens from **More → Today's Hukamnama**. On Home, **Read now** opens it while the switch is on, and the BaniDB
-  Hukamnama screen while it is off. Both need the server URL (`EXPO_PUBLIC_API_URL`); without it the screen offers the
-  BaniDB Hukamnama.
-- A navy card shows the place, the date (a calendar date, not shifted by the phone's time zone), the Ang and time,
-  **Play** and **Katha**, and the SGPC credit with a link to the SGPC page.
+One page, in this order:
+
+1. The date, the Nanakshahi day, the place, the Ang and the time of issue. An earlier day is titled by its date.
+2. With `feat_daily_hukamnama`: **Play** and **Katha**, what the audio is doing, and the SGPC credit with a link to the
+   SGPC page (`src/dailyhukamnama/parts.tsx`, `useDayAudio.ts`). On the day of a Sangrand, its row (`feat_sangrand`).
+3. **Letters and meanings**, then the shabad in the shared reader (`src/Reader.tsx`), always opened at its top. Its bar has
+   Save, text size, Larivaar, Find, auto-scroll and Follow along at a reading pace; a long press copies a line or makes a picture.
+4. After the shabad: the Hukamnama alert (`feat_hukamnama_alert`), the Sangrand on other days, the earlier days
+   (`feat_daily_hukamnama`) and Send feedback.
+
+- Opens from Home, More, Easy Home, Search, the player, Continue listening, Saved, the reminder and the alert.
+- With `feat_daily_hukamnama` off (or no server), the text comes from BaniDB and the recordings and the earlier days
+  are not there. With `feat_hukamnama` off, the page still opens from its own More tile, Today's Hukamnama.
 - **Katha** shows only once its file answers (`src/dailyhukamnama/audioReady.ts`): SGPC's page names the file hours before
   the katha is there. Until then the page says "Today’s katha usually comes later" and asks again every five minutes.
-- The line being sung or followed is kept in the middle of the screen (`scrollForLine`); a hand scroll pauses that for 5 s.
+- While the Hukamnama Audio plays, its line is lit (with timings) or washed as an estimate, and kept in the middle of the
+  screen (`lead` of the reader, `scrollForLine`); a hand scroll pauses that for 5 s. Follow along and auto-scroll rest meanwhile.
 - The saved copy opens at once and the server's answer takes its place (`savedFirst`).
-- Both buttons play in the app's shared player (lock-screen controls, mini player). If the audio fails, a line says
+- Both recordings play in the app's shared player (lock-screen controls, mini player). If the audio fails, a line says
   so, and the text stays.
-- **Language:** ਪੰਜਾਬੀ, English or हिन्दी, kept on the phone.
-  - Punjabi shows the Punjabi meaning.
-  - English shows the English transliteration and meaning.
-  - Hindi shows the Devanagari transliteration and the Hindi meaning.
-
-  Where BaniDB has no meaning in that language, the English one shows. Headings are shown smaller and have no meaning
-  line. A heading is BaniDB's own mark (`headingFrom`): the line it gives no meaning by Prof. Sahib Singh for, which the
-  server keeps as `meant: false`.
+- **Headings** are shown smaller and centred. A heading is BaniDB's own mark (`headingFrom`): the line it gives no meaning
+  by Prof. Sahib Singh for, which the server keeps as `meant: false`.
 - Dates follow the page's language (`src/chrome/dates.ts`).
-- **Save:** the heart button by Play and Katha (Save, Saved: the same words and item as the Hukamnama screen) saves
-  `hukamnama:<date>` and keeps that day's lines on the phone (`src/favourites/savedHukam.ts`), so Saved opens that
-  shabad later, not today's. Tapping Saved unsaves it; with Favourites folders on, the folder sheet opens, with Remove.
-  Unsaving on either Hukamnama screen also removes that day's kept lines (`dropSaved`); Saved clears any others it finds.
-- **One day everywhere:** this screen, the Hukamnama screen, Home and Pangti of the day all take today's Hukamnama from
+- **Save** keeps `hukamnama:<date>` and that day's lines on the phone (`src/favourites/savedHukam.ts`), so Saved opens that
+  shabad later, not today's. A saved day gets its audio from the server's record when it is the same shabad (`withRecord`).
+  Unsaving also removes that day's kept lines (`dropSaved`); Saved clears any others it finds.
+- **One day everywhere:** this page, Home and Pangti of the day all take today's Hukamnama from
   `loadCurrent` (`src/dailyhukamnama/current.ts`). Where that day is an earlier one, Home names it by its date
   ("Hukamnama of …"), never "Today's Hukamnama".
-- **Archive:** earlier days (60 at most) as date and Ang chips. A chip opens that day (`/daily-hukamnama?date=YYYY-MM-DD`).
+- **Earlier days** (60 at most): buttons for a few, one drop-down with search for more than six (`/hukamnama?date=YYYY-MM-DD`).
   The last copies are kept on the phone for offline. Days between two saved ones are listed as "not saved"; the owner can
   fetch the text of such a day with Refetch on the dashboard's Daily Hukamnama page (SGPC's audio of a past day cannot be).
+  A link to a day the server does not have asks BaniDB for that date.
 - **Needs review:** the Punjabi and Hindi screen words in `src/dailyhukamnama/logic.ts` (`TEXT`) need a Punjabi
   speaker and a Hindi speaker to check them before the switch goes on.
 

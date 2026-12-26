@@ -17,9 +17,8 @@ The rule is `src/reading/choice.ts` (tested in `choice.test.mjs`), the row on th
 | Banis of Nitnem, Gutkas, Pothi Sahib, Sidh Gosht | `app/bani/[id].tsx` | Reader |
 | Sri Guru Granth Sahib by Ang | `app/sggs.tsx` | Reader |
 | Granths: Dasam pages and Zafarnama, Vaaran Bhai Gurdas, Kabit Savaiye, Bhai Nand Lal, Rehatnama, bani lengths, Amrit Keertan | `app/granths/read.tsx` | Reader |
-| Hukamnama | `app/hukamnama.tsx` | Reader |
+| Hukamnama, with SGPC's audio | `app/hukamnama.tsx` | Reader |
 | Sangrand (Barah Maha) | `app/sangrand.tsx` | Reader |
-| Today's Hukamnama with audio | `app/daily-hukamnama.tsx` | The row above the lines |
 | Pangti of the day, and saved Pangtis | `app/daily-quote.tsx` | The row under the card; the picture has room for the first meaning only |
 | Kirtan Pothi shabad | `app/pothi/shabad.tsx` | The row above the text (Kirtan Pothi is off by default) |
 | Kirtan karaoke lines (player, karaoke page, Sing) | `src/library/KirtanLines.tsx` | The row on the player's card |

@@ -50,12 +50,12 @@ export function webDeadEnd(platform: string, url: string, o: { plays: boolean; s
 }
 const ON_PHONE = {
   en: '{n} more pages open inside the Sangat Saathi phone app. The website cannot show them.',
-  pa: '{n} ਹੋਰ ਪੰਨੇ Sangat Saathi ਫ਼ੋਨ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਵੈੱਬਸਾਈਟ ਉਹਨਾਂ ਨੂੰ ਨਹੀਂ ਦਿਖਾ ਸਕਦੀ।',
-  hi: '{n} और पेज Sangat Saathi फ़ोन ऐप के अंदर खुलते हैं। वेबसाइट उन्हें नहीं दिखा सकती।',
+  pa: '{n} ਹੋਰ ਪੰਨੇ ਸੰਗਤ ਸਾਥੀ ਫ਼ੋਨ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਵੈੱਬਸਾਈਟ ਉਹਨਾਂ ਨੂੰ ਨਹੀਂ ਦਿਖਾ ਸਕਦੀ।',
+  hi: '{n} और पेज संगत साथी फ़ोन ऐप के अंदर खुलते हैं। वेबसाइट उन्हें नहीं दिखा सकती।',
 } as L3;
 const ON_PHONE_ONE = {
   en: 'One more page opens inside the Sangat Saathi phone app. The website cannot show it.',
-  pa: 'ਇੱਕ ਹੋਰ ਪੰਨਾ Sangat Saathi ਫ਼ੋਨ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਵੈੱਬਸਾਈਟ ਉਸ ਨੂੰ ਨਹੀਂ ਦਿਖਾ ਸਕਦੀ।',
-  hi: 'एक और पेज Sangat Saathi फ़ोन ऐप के अंदर खुलता है। वेबसाइट उसे नहीं दिखा सकती।',
+  pa: 'ਇੱਕ ਹੋਰ ਪੰਨਾ ਸੰਗਤ ਸਾਥੀ ਫ਼ੋਨ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਵੈੱਬਸਾਈਟ ਉਸ ਨੂੰ ਨਹੀਂ ਦਿਖਾ ਸਕਦੀ।',
+  hi: 'एक और पेज संगत साथी फ़ोन ऐप के अंदर खुलता है। वेबसाइट उसे नहीं दिखा सकती।',
 } as L3;
 export const onPhoneNote = (n: number, lang: string) => (n === 1 ? pick(ON_PHONE_ONE, lang) : n > 1 ? pick(ON_PHONE, lang).replace('{n}', n.toLocaleString('en-US')) : '');

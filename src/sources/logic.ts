@@ -21,14 +21,15 @@ export const LANGS: Lang[] = ['pa', 'en', 'hi'];
 // BaniDB's own names for its sources (GET /v2/sources), unchanged, but for N: BaniDB calls it "Bhai Nand Lal Ji Vaaran",
 // and his writings are not Vaaran (M12). Only the writer's name is shown until a scholar has given the right title.
 // D is shown as BaniDB names it: Dasam Bani.
-export const SOURCES: Record<SourceId, { en: string; pa: string }> = {
-  G: { en: 'Sri Guru Granth Sahib Ji', pa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ' },
-  D: { en: 'Dasam Bani', pa: 'ਦਸਮ ਬਾਣੀ' },
-  B: { en: 'Bhai Gurdas Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ' },
-  S: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ' },
-  N: { en: 'Bhai Nand Lal Ji', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ' },
-  A: { en: 'Amrit Keertan', pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ' },
-  R: { en: 'Codes of Conduct and Other Panthic Sources', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖ਼ਤਾਂ' },
+// The Hindi names are the ones the Search screen already shows (SOURCE_LABEL in src/search/logic.ts).
+export const SOURCES: Record<SourceId, { en: string; pa: string; hi: string }> = {
+  G: { en: 'Sri Guru Granth Sahib Ji', pa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ', hi: 'श्री गुरु ग्रंथ साहिब जी' },
+  D: { en: 'Dasam Bani', pa: 'ਦਸਮ ਬਾਣੀ', hi: 'दसम बाणी' },
+  B: { en: 'Bhai Gurdas Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ', hi: 'भाई गुरदास जी वारां' },
+  S: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', hi: 'भाई गुरदास सिंह जी वारां' },
+  N: { en: 'Bhai Nand Lal Ji', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', hi: 'भाई नंद लाल जी' },
+  A: { en: 'Amrit Keertan', pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' },
+  R: { en: 'Codes of Conduct and Other Panthic Sources', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖ਼ਤਾਂ', hi: 'रहितनामे और पंथक लिखतें' },
 };
 export const SOURCE_IDS = Object.keys(SOURCES) as SourceId[];
 export const isSourceId = (v: unknown): v is SourceId => typeof v === 'string' && (SOURCE_IDS as string[]).includes(v);
@@ -72,10 +73,10 @@ export const API_BANI_COUNT = 104;
 // Where some well-known Dasam Bani texts start, as Dasam Bani page numbers. Each one was checked against the live API:
 // the page's own heading line names it (Bachittar Natak: "ਅਥ ਬਚਿਤ੍ਰ ਨਾਟਕ ਗ੍ਰੰਥ ਲਿਖ੍ਯਤੇ" on page 39; Zafarnama: "ਜ਼ਫ਼ਰਨਾਮਹ" on page 1389).
 // BaniDB serves these as pages of source D only; they are not in its /banis list.
-export const DASAM_STARTS: { key: string; en: string; pa: string; page: number }[] = [
-  { key: 'jaap', en: 'Jaap Sahib', pa: 'ਜਾਪੁ ਸਾਹਿਬ', page: 1 },
-  { key: 'bachittar', en: 'Bachittar Natak', pa: 'ਬਚਿਤ੍ਰ ਨਾਟਕ', page: 39 },
-  { key: 'zafarnama', en: 'Zafarnama', pa: 'ਜ਼ਫ਼ਰਨਾਮਹ', page: 1389 },
+export const DASAM_STARTS: { key: string; en: string; pa: string; hi: string; page: number }[] = [
+  { key: 'jaap', en: 'Jaap Sahib', pa: 'ਜਾਪੁ ਸਾਹਿਬ', hi: 'जापु साहिब', page: 1 },
+  { key: 'bachittar', en: 'Bachittar Natak', pa: 'ਬਚਿਤ੍ਰ ਨਾਟਕ', hi: 'बचित्र नाटक', page: 39 },
+  { key: 'zafarnama', en: 'Zafarnama', pa: 'ਜ਼ਫ਼ਰਨਾਮਹ', hi: 'ज़फ़रनामह', page: 1389 },
 ];
 
 // Chandi di Vaar and the Dasam Bani banis named beside it, as BaniDB bani ids (GET /v2/banis).

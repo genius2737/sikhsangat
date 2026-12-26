@@ -79,6 +79,7 @@ async function cached<T>(key: string, url: string, map: (j: any) => T[], allowEm
     const out = map(await fetchJson(url));
     if (!out.length && !allowEmpty) throw new Error('BaniDB returned no verses');
     write(key, out);
+    if (key.startsWith('bani:')) noteSaved(key);
     return out;
   }, async () => {
     const c = await read<T[]>(key);
@@ -163,12 +164,14 @@ const LENGTH_FLAG: Record<BaniLength, string> = { s: 'existsSGPC', m: 'existsMed
 
 // BaniDB answers 404 for a bani id it does not have (checked live 2026-12-23 for 999999, 0 and NaN). An id that cannot be
 // one (/bani/abc gives NaN) gets the same not-found answer here, without asking, so the reader never blames the connection.
+const baniUrl = (id: number, length: BaniLength) => `${BASE}/banis/${id}?length=${length}`;
+// ?length=s, m and t come back already filtered (no flags on the items). ?length=xt comes back as the full list with
+// each item's flags (checked 2026-12-22), so this filter is what makes the Buddha Dal version: Rehras Sahib has
+// 530 items there, 524 of them marked existsBuddhaDal.
+const baniLines = (length: BaniLength) => (j: any) => lines((Array.isArray(j?.verses) ? j.verses : []).filter((x: any) => x?.[LENGTH_FLAG[length]] !== 0));
+const askBani = async (id: number, length: BaniLength) => baniLines(length)(await fetchJson(baniUrl(id, length)));
 export const getBani = (id: number, length: BaniLength = 's') =>
-  !Number.isInteger(id) || id < 1 ? Promise.reject(Object.assign(new Error('No such bani'), { status: 404 })) : cached(`bani:${id}:${length}`, `${BASE}/banis/${id}?length=${length}`, (j) =>
-    // ?length=s, m and t come back already filtered (no flags on the items). ?length=xt comes back as the full list with
-    // each item's flags (checked 2026-12-22), so this filter is what makes the Buddha Dal version: Rehras Sahib has
-    // 530 items there, 524 of them marked existsBuddhaDal.
-    lines((Array.isArray(j?.verses) ? j.verses : []).filter((x: any) => x?.[LENGTH_FLAG[length]] !== 0)));
+  !Number.isInteger(id) || id < 1 ? Promise.reject(Object.assign(new Error('No such bani'), { status: 404 })) : cached(`bani:${id}:${length}`, baniUrl(id, length), baniLines(length));
 
 // The banis already on the phone in the given length (by their keys: the texts themselves are not read).
 export async function savedBanis(length: BaniLength = 's'): Promise<Set<number>> {
@@ -176,6 +179,39 @@ export async function savedBanis(length: BaniLength = 's'): Promise<Set<number>>
     const re = new RegExp(`^banidb:bani:(\\d+):${length}$`);
     return new Set((await AsyncStorage.getAllKeys()).map((k) => re.exec(k)?.[1]).filter(Boolean).map(Number));
   } catch { return new Set(); }
+}
+
+// BaniDB asks that copies kept on a device are renewed at least every 90 days, so corrections reach everybody. Opening a
+// bani renews it already (cached above); this renews the ones nobody opened, from 75 days on, a few at a time, oldest
+// first. A copy with no date yet (saved before 27 Dec 2026) starts its count today. When BaniDB cannot be reached the old
+// copy stays and is asked for again another time. Called on Wi-Fi only, after the Nitnem banis are saved (src/offline/SaveNitnem.tsx).
+const DATES_KEY = 'banidb-dates:v1', DAY = 86_400_000;
+export const RENEW_AFTER_DAYS = 75, RENEW_AT_ONCE = 10;
+let dates: Promise<Record<string, number>> | null = null;
+const datesOf = () => (dates ??= AsyncStorage.getItem(DATES_KEY).then((s) => { const v = s ? JSON.parse(s) : {}; return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }).catch(() => ({})));
+const keepDates = (d: Record<string, number>) => AsyncStorage.setItem(DATES_KEY, JSON.stringify(d)).catch(() => {});
+function noteSaved(key: string) { datesOf().then((d) => { d[key] = Date.now(); return keepDates(d); }).catch(() => {}); }
+export async function renewOldBanis(go: () => Promise<boolean> = async () => true, now = Date.now()): Promise<number> {
+  try {
+    const d = await datesOf(), keys = (await AsyncStorage.getAllKeys()).filter((k) => /^banidb:bani:\d+:(s|m|t|xt)$/.test(k)).map((k) => k.slice(7));
+    let changed = false;
+    // No date, or one from a clock that was ahead: the count starts now.
+    for (const k of keys) if (!Number.isFinite(d[k]) || d[k] > now) { d[k] = now; changed = true; }
+    for (const k of Object.keys(d)) if (!keys.includes(k)) { delete d[k]; changed = true; }
+    if (changed) await keepDates(d);
+    const old = keys.filter((k) => now - d[k] >= RENEW_AFTER_DAYS * DAY).sort((a, b) => d[a] - d[b]).slice(0, RENEW_AT_ONCE);
+    let done = 0;
+    for (const k of old) {
+      if (!(await go())) break;
+      const [, id, length] = k.split(':');
+      const got: Verse[] | number = await askBani(Number(id), length as BaniLength).catch((e) => Number(e?.status) || 0);
+      if (typeof got === 'number') { if (got >= 400 && got < 500 && got !== 429) continue; break; } // refused: the next one; no connection, or BaniDB is away: another time
+      if (!got.length) continue;
+      write(k, got); d[k] = now; done++;
+      await keepDates(d);
+    }
+    return done;
+  } catch { return 0; }
 }
 
 // ---------- SGGS reader (app/sggs.tsx) ----------

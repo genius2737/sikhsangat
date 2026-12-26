@@ -23,7 +23,7 @@ export const HEADER_REUSED: Words = {
 
 /** New drafts written for this list (23 Dec 2026). */
 export const HEADER_NEW: Words = {
-  'Sangat Saathi': { pa: 'ਸੰਗਤ ਸਾਥੀ', hi: 'संगत साथी' }, // the app's name, as in 'Ask Sangat Saathi'
+  // The app's name: in src/chrome/ownPageNames.ts, so Home and the wide menu show it too.
   'Sangat leaderboard': { pa: 'ਸੰਗਤ ਦੀ ਅੰਕ-ਸੂਚੀ', hi: 'संगत की अंक-सूची' },
   // Post to Kirat and My posts: now in src/chrome/pageStrings.ts (same words; Kirat's screens use them too), taken from strings.ts.
   // Photo Gallery: now in src/chrome/pageStrings.ts (same words; the screen uses them too), so taken from src/chrome/strings.ts.

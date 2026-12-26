@@ -50,6 +50,8 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 - **Columns**: a reading column is the `column` token (`src/theme.ts`), never a written `maxWidth: 640`.
 - **Wide screens**: widths and breakpoints come from `src/layout.ts` (side menu from 1024 px, reading column about
   820 px beside it, the wider `gridColumn` for a grid of tiles via `<Screen grid>`), never a width written in a screen.
+  A list of rows or cards on a wide screen stands two or three across (`ListGroup`, `Cols`), not in one thin column, and
+  a dialog stands in the middle of the window, not along its bottom edge (`useSheet`, `src/page/sheet.ts`).
   The bottom bar never stands wider than the content column. Menu rows keep the 48 px touch target.
 - **Dark mode**: every surface takes its colours from the theme (`useTheme`), so it follows light and dark; no screen
   reads the system colour scheme itself or uses a fixed navy or white.

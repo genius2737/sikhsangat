@@ -56,12 +56,12 @@ function Home() {
   const chromeT = useChrome();
   const shabads = useShabads();
   const title = h('Learn Harmonium');
-  if (!ready || !learn.ready) return <Screen><Stack.Screen options={{ title }} /></Screen>;
+  if (!ready || !learn.ready) return <Screen grid><Stack.Screen options={{ title }} /></Screen>;
 
   // First open: the same question as Learn Gurmukhi / Punjabi, and the answer is shared with it.
   if (!learn.state.age) {
     return (
-      <Screen>
+      <Screen grid>
         <Stack.Screen options={{ title }} />
         <Opener art={OnboardListen} width={280} />
         <LHeading x={x} style={{ marginTop: 0 }}>{h('Who is learning?')}</LHeading>
@@ -78,7 +78,7 @@ function Home() {
   const ageLabel = chromeT(AGE_GROUPS.find((g) => g.id === learn.state.age)?.label ?? '');
   const pace = 'Practise for a few minutes at a time; little and often works best.';
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title }} />
 
       <View style={{ alignItems: 'center' }}>

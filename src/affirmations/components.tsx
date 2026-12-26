@@ -2,6 +2,7 @@
 // sound picker and the voice recorder.
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { useSheet } from '@/page/sheet';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -163,6 +164,7 @@ const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interr
 
 // Record one line in the person's own voice. The file stays in the app's private storage on this phone.
 export function RecordSheet({ line, onClose }: { line: { id: string; text: string } | null; onClose: () => void }) {
+  const sheet = useSheet();
   const t = useTheme();
   const { S } = useAffText();
   const listen = useListen();
@@ -207,8 +209,8 @@ export function RecordSheet({ line, onClose }: { line: { id: string; text: strin
 
   return (
     <Modal visible={!!line} transparent animationType="fade" onRequestClose={close}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, paddingBottom: 36 }}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', ...sheet.place }}>
+        <View style={{ backgroundColor: t.bg, ...sheet.corners, padding: 20, paddingBottom: 36, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text accessibilityRole="header" style={[typo('heading', S.record), { color: t.ink, flex: 1 }]}>{S.record}</Text>
             <RoundButton icon="close" label={S.close} onPress={close} />

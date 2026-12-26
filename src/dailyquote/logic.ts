@@ -60,7 +60,7 @@ export function pickPangti(day: HukamDay | null, lang: Lang, pref: QuoteMeaning 
 export const toCardVerse = (p: Pangti): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined });
 
 export const TEXT = {
-  title: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंगति' },
+  title: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंक्ति' },
   ang: { pa: 'ਅੰਗ', en: 'Ang', hi: 'अंग' },
   card: { pa: 'ਕਾਰਡ', en: 'Card', hi: 'कार्ड' },
   wallpaper: { pa: 'ਵਾਲਪੇਪਰ', en: 'Wallpaper', hi: 'वॉलपेपर' },
@@ -69,18 +69,18 @@ export const TEXT = {
   // DRAFT for a native reader (Punjabi, Hindi): the one button on a phone, which opens the share sheet (save or send).
   saveShare: { pa: 'ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ', en: 'Save or share', hi: 'सहेजें या साझा करें' },
   language: { pa: 'ਅਰਥ ਦੀ ਭਾਸ਼ਾ', en: 'Meaning language', hi: 'अर्थ की भाषा' },
-  loading: { pa: 'ਪੰਗਤੀ ਆ ਰਹੀ ਹੈ…', en: 'Loading today’s Pangti…', hi: 'पंगति आ रही है…' },
+  loading: { pa: 'ਪੰਗਤੀ ਆ ਰਹੀ ਹੈ…', en: 'Loading today’s Pangti…', hi: 'पंक्ति आ रही है…' },
   retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर कोशिश करें' },
-  offline: { pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਪਿਛਲੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਦਿਖਾਈ ਗਈ ਹੈ।', en: 'You are offline. Showing the last saved Pangti.', hi: 'इंटरनेट नहीं है। पिछली सहेजी पंगति दिखाई गई है।' },
+  offline: { pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਪਿਛਲੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਦਿਖਾਈ ਗਈ ਹੈ।', en: 'You are offline. Showing the last saved Pangti.', hi: 'इंटरनेट नहीं है। पिछली सहेजी पंक्ति दिखाई गई है।' },
   // DRAFT for a native reader (Punjabi, Hindi): shown when the day's Hukamnama is not here yet and an earlier day's is.
-  older: { pa: 'ਇਹ ਅੱਜ ਦੀ ਪੰਗਤੀ ਨਹੀਂ ਹੈ। ਇਹ ਉੱਪਰ ਲਿਖੀ ਤਾਰੀਖ਼ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚੋਂ ਹੈ।', en: 'This is not today’s Pangti. It is from the Hukamnama of the date shown.', hi: 'यह आज की पंगति नहीं है। यह ऊपर लिखी तारीख़ के हुकमनामे से है।' },
-  needsServer: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', en: 'The Pangti of the day needs an internet connection.', hi: 'आज की पंगति के लिए इंटरनेट चाहिए।' },
+  older: { pa: 'ਇਹ ਅੱਜ ਦੀ ਪੰਗਤੀ ਨਹੀਂ ਹੈ। ਇਹ ਉੱਪਰ ਲਿਖੀ ਤਾਰੀਖ਼ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚੋਂ ਹੈ।', en: 'This is not today’s Pangti. It is from the Hukamnama of the date shown.', hi: 'यह आज की पंक्ति नहीं है। यह ऊपर लिखी तारीख़ के हुकमनामे से है।' },
+  needsServer: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', en: 'The Pangti of the day needs an internet connection.', hi: 'आज की पंक्ति के लिए इंटरनेट चाहिए।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਵੇਖੋ।', en: 'Today’s Hukamnama is not here yet. Please check again later.', hi: 'आज का हुकमनामा अभी नहीं आया। थोड़ी देर बाद देखें।' },
-  failed: { pa: 'ਪੰਗਤੀ ਨਹੀਂ ਆ ਸਕੀ।', en: 'Could not load the Pangti.', hi: 'पंगति नहीं आ सकी।' },
-  empty: { pa: 'ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚ ਕੋਈ ਪੰਗਤੀ ਨਹੀਂ ਮਿਲੀ।', en: 'No Pangti could be chosen from today’s Hukamnama.', hi: 'आज के हुकमनामे में कोई पंगति नहीं मिली।' },
+  failed: { pa: 'ਪੰਗਤੀ ਨਹੀਂ ਆ ਸਕੀ।', en: 'Could not load the Pangti.', hi: 'पंक्ति नहीं आ सकी।' },
+  empty: { pa: 'ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚ ਕੋਈ ਪੰਗਤੀ ਨਹੀਂ ਮਿਲੀ।', en: 'No Pangti could be chosen from today’s Hukamnama.', hi: 'आज के हुकमनामे में कोई पंक्ति नहीं मिली।' },
   // DRAFT for a native reader (Punjabi, Hindi), 24 Dec 2026: the link under every card, and the words when no line of the day is offered alone.
   fullShabad: { pa: 'ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ', en: 'Read the full shabad', hi: 'पूरा शबद पढ़ें' },
-  held: { pa: 'ਇਸ ਹੁਕਮਨਾਮੇ ਦੀ ਕੋਈ ਪੰਗਤੀ ਇਕੱਲੀ ਨਹੀਂ ਦਿਖਾਈ ਜਾ ਰਹੀ। ਕਿਰਪਾ ਕਰਕੇ ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ।', en: 'No line of this Hukamnama is offered alone. Please read the full shabad.', hi: 'इस हुकमनामे की कोई पंगति अकेली नहीं दिखाई जा रही। कृपया पूरा शबद पढ़ें।' },
+  held: { pa: 'ਇਸ ਹੁਕਮਨਾਮੇ ਦੀ ਕੋਈ ਪੰਗਤੀ ਇਕੱਲੀ ਨਹੀਂ ਦਿਖਾਈ ਜਾ ਰਹੀ। ਕਿਰਪਾ ਕਰਕੇ ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ।', en: 'No line of this Hukamnama is offered alone. Please read the full shabad.', hi: 'इस हुकमनामे की कोई पंक्ति अकेली नहीं दिखाई जा रही। कृपया पूरा शबद पढ़ें।' },
   imageFailed: { pa: 'ਤਸਵੀਰ ਨਹੀਂ ਬਣ ਸਕੀ।', en: 'Could not make the picture.', hi: 'तस्वीर नहीं बन सकी।' },
   reminder: { pa: 'ਰੋਜ਼ ਯਾਦ ਦਿਵਾਓ', en: 'Daily reminder', hi: 'रोज़ याद दिलाएँ' },
   earlier: { pa: '15 ਮਿੰਟ ਪਹਿਲਾਂ', en: '15 minutes earlier', hi: '15 मिनट पहले' },
@@ -88,17 +88,17 @@ export const TEXT = {
   blocked: { pa: 'ਯਾਦ-ਦਿਹਾਨੀ ਲਈ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ।', en: 'Reminders need notification permission.', hi: 'याद दिलाने के लिए अनुमति चाहिए।' },
   // DRAFT for a native reader (Punjabi, Hindi), 24 Dec 2026: in a browser, in place of the reminder's controls.
   reminderPhone: { pa: 'ਇਹ ਯਾਦ-ਦਿਹਾਨੀ ਸਿਰਫ਼ ਫ਼ੋਨ ਦੀ ਐਪ ਵਿੱਚ ਚੱਲਦੀ ਹੈ।', en: 'This reminder works only in the phone app.', hi: 'यह याद दिलाना केवल फ़ोन के ऐप में चलता है।' },
-  reminderTitle: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंगति' },
-  reminderBody: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਤਿਆਰ ਹੈ।', en: 'Today’s Pangti is ready.', hi: 'आज की पंगति तैयार है।' },
+  reminderTitle: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंक्ति' },
+  reminderBody: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਤਿਆਰ ਹੈ।', en: 'Today’s Pangti is ready.', hi: 'आज की पंक्ति तैयार है।' },
   source: { pa: 'ਗੁਰਬਾਣੀ: BaniDB (api.banidb.com)', en: 'Gurbani: BaniDB (api.banidb.com)', hi: 'गुरबाणी: BaniDB (api.banidb.com)' },
-  off: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', en: 'Pangti of the day is not switched on.', hi: 'आज की पंगति अभी चालू नहीं है।' },
+  off: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', en: 'Pangti of the day is not switched on.', hi: 'आज की पंक्ति अभी चालू नहीं है।' },
   // DRAFT for a native reader (Punjabi, Hindi), docs/NEEDS-HUMAN-gapsB.md: the words below are screen words, never
   // Gurbani or its meaning.
   // feat_quote_meaning_toggle: the top row then sets only the screen's words, the pills on the card set the meaning.
   screenLanguage: { pa: 'ਸਕ੍ਰੀਨ ਦੀ ਭਾਸ਼ਾ', en: 'Screen language', hi: 'स्क्रीन की भाषा' },
-  meaningMissing: { pa: 'ਇਸ ਪੰਗਤੀ ਦਾ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ ਨਹੀਂ ਹੈ।', en: 'This Pangti has no meaning in that language.', hi: 'इस पंगति का इस भाषा में अर्थ नहीं है।' },
+  meaningMissing: { pa: 'ਇਸ ਪੰਗਤੀ ਦਾ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ ਨਹੀਂ ਹੈ।', en: 'This Pangti has no meaning in that language.', hi: 'इस पंक्ति का इस भाषा में अर्थ नहीं है।' },
   // feat_saved_quotes
-  saveQuote: { pa: 'ਪੰਗਤੀ ਸੰਭਾਲੋ', en: 'Save Pangti', hi: 'पंगति सहेजें' },
+  saveQuote: { pa: 'ਪੰਗਤੀ ਸੰਭਾਲੋ', en: 'Save Pangti', hi: 'पंक्ति सहेजें' },
   savedQuote: { pa: 'ਸੰਭਾਲੀ ਹੋਈ', en: 'Saved', hi: 'सहेजी गई' },
 } as const;
 export type TextKey = keyof typeof TEXT;

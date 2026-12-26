@@ -24,13 +24,23 @@ export type MoreRoute = MoreSection['routes'][number];
 // Every place More can open, in the order the sections show them.
 export const MORE_ROUTES: readonly MoreRoute[] = MORE_SECTIONS.flatMap((s) => [...s.routes]);
 
+// Tiles that were near copies of another (owner, 26 Dec 2026): the second opens a page where both are found, so while its
+// tile shows, the first is not drawn beside it. With the second switched off the first has its own tile again.
+//   Today's Hukamnama: the same page as Hukamnama (app/hukamnama.tsx).
+//   Status cards: the other half of Pangti of the day, one Gurbani line as a picture (src/dailyquote/CardPages.tsx).
+//   Vyakhya: katha by bani and Ang, the first row of Katha, whose search lists its recordings already (app/katha.tsx).
+//   Gurus: the first thing in Sikh History (app/history.tsx).
+export const JOINED: Partial<Record<MoreRoute, MoreRoute>> = {
+  '/daily-hukamnama': '/hukamnama', '/status-cards': '/daily-quote', '/vyakhya': '/katha', '/gurus': '/history',
+};
+
 // Which section a place is in (null for a place More does not show).
 export function sectionOf(route: string): MoreSectionId | null {
   const s = MORE_SECTIONS.find((x) => (x.routes as readonly string[]).includes(route));
   return s ? s.id : null;
 }
 
-// The sections as they show: only the tiles that are on (has(route) is true), and no empty section.
+// The sections as they show: only the tiles that are on (has(route) is true) and not joined into another that is on, and no empty section.
 export function shownSections(has: (route: MoreRoute) => boolean): { id: MoreSectionId; title: string; routes: MoreRoute[] }[] {
-  return MORE_SECTIONS.map((s) => ({ id: s.id, title: s.title, routes: (s.routes as readonly MoreRoute[]).filter(has) })).filter((s) => s.routes.length > 0);
+  return MORE_SECTIONS.map((s) => ({ id: s.id, title: s.title, routes: (s.routes as readonly MoreRoute[]).filter((r) => has(r) && !(JOINED[r] && has(JOINED[r]!))) })).filter((s) => s.routes.length > 0);
 }
