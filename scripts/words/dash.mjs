@@ -33,8 +33,8 @@ class Node0 {
   closest(sel) { for (let e = this; e; e = e.parent) if (e.matches(sel)) return e; return null; }
   querySelector(sel) { for (const n of this.childNodes) { if (n.matches(sel)) return n; const q = n.querySelector(sel); if (q) return q; } return null; }
 }
-const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', times: '×', hellip: '…', ndash: '–', larr: '←', rarr: '→', uarr: '↑', darr: '↓', '#39': "'" };
-const entity = (t) => t.replace(/&([a-z]+|#39);/g, (all, k) => ENTITY[k] ?? all);
+const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', times: '×', hellip: '…', ndash: '–', larr: '←', rarr: '→', uarr: '↑', darr: '↓' };
+const entity = (t) => t.replace(/&([a-z]+|#\d+);/g, (all, k) => ENTITY[k] ?? (k[0] === '#' ? String.fromCodePoint(+k.slice(1)) : all));
 function parse(html) {
   const root = new Node0(1, 'root'); let at = root; const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|[^<]+|</g;
   for (const m of html.matchAll(re)) {
@@ -84,20 +84,24 @@ const looksCode = (t) => !/\s/.test(t.trim()) ? !/^[A-Z][a-z]+[.…:!?]?$/.test(
 function stringsOf(file, src, want = () => true) {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS), out = [];
   const line = (n) => sf.getLineAndCharacterOfPosition(n.getStart()).line + 1;
+  // The words as they can stand: a choice between words ("on" or "off", a sentence that is there or not) is read both ways, so
+  // the whole line is known in each of them.
+  const words = (n) => (ts.isParenthesizedExpression(n) ? words(n.expression) : ts.isConditionalExpression(n) ? words(n.whenTrue) && words(n.whenFalse) : joinsText(n));
+  const both = (l, r) => (l.length * r.length > 24 ? [l[0] + r[0], l[l.length - 1] + r[r.length - 1]] : l.flatMap((x) => r.map((y) => x + y)));
   const read = (n, holes) => {
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return n.text;
-    if (ts.isTemplateExpression(n)) return n.head.text + n.templateSpans.map((s) => hole(s.expression, holes) + s.literal.text).join('');
-    if (isJoin(n)) return read(n.left, holes) + read(n.right, holes);
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return [n.text];
+    if (ts.isTemplateExpression(n)) return n.templateSpans.reduce((l, s) => both(l, read(s.expression, holes).map((t) => t + s.literal.text)), [n.head.text]);
+    if (isJoin(n) && joinsText(n)) return both(read(n.left, holes), read(n.right, holes));
     if (ts.isParenthesizedExpression(n)) return read(n.expression, holes);
-    return hole(n, holes);
+    if (ts.isConditionalExpression(n) && holeKind(n) !== 2 && words(n)) return [...new Set([...read(n.whenTrue, holes), ...read(n.whenFalse, holes)])];
+    return [hole(n, holes)];
   };
   const hole = (n, holes) => { holes.push(n); return String.fromCharCode(0xE000 + holeKind(n) * 80 + ((holes.length - 1) % 80)); };
   const visit = (n) => {
     if (joinsText(n) && !ts.isPropertyAssignment(n.parent) || joinsText(n) && n.parent.initializer === n) {
-      const holes = []; const text = read(n, holes);
+      const holes = [], seen = new Set(); const texts = read(n, holes);
       if (codeAt(n) || inPreview(n) || !want(n, sf)) { holes.forEach(visit); return; }
-      if (NOT_WORDS.test(text.trim())) { holes.forEach(visit); return; }
-      if (/</.test(text) || !looksCode(text.replace(HOLE, 'x'))) for (const l of linesOf(text)) out.push({ en: l, at: `${file}:${line(n)}` });
+      for (const text of texts) if (!NOT_WORDS.test(text.trim()) && (/</.test(text) || !looksCode(text.replace(HOLE, 'x')))) for (const l of linesOf(text)) if (!seen.has(l)) { seen.add(l); out.push({ en: l, at: `${file}:${line(n)}` }); }
       holes.forEach(visit); return;
     }
     ts.forEachChild(n, visit);
@@ -115,7 +119,7 @@ function stringsOf(file, src, want = () => true) {
 }
 
 // Strings of more than one word that are no words: styles, headers, names of boxes.
-const NOT_WORDS = /^(use strict|danger solid|card section|8px 0|dot none|encrypted-media; .*|Bearer \uE000|GET \uE000|dot \uE000|\(ਪੰਜਾਬੀ, English, हिन्दी\))$|^(class|id|type|inputmode|required)\b[^<]*="/;
+const NOT_WORDS = /^(use strict|danger solid|card section|8px 0|dot \w+|# \uE000[^]*\||encrypted-media; .*|Bearer \uE000|GET \uE000|dot \uE000|\(ਪੰਜਾਬੀ, English, हिन्दी\))$|^(class|id|type|inputmode|required)\b[^<]*="/;
 // Not the dashboard's own words: what the app preview shows (adminpreview.js previewHtml, App screens in admin.html), and
 // lists of names the app itself shows.
 const APP_PREVIEW = /^(previewHtml|gurbaniScreen|simranScreen|gamesScreen|gurdwarasScreen|countdown|readingTime|gurushipLabel|LOCATION_NOTICE)$/;
@@ -131,7 +135,7 @@ export function sweep() {
   return all;
 }
 // The labels the server gives the dashboard: App settings, the sections with their boxes and choices.
-const LABELS = new Set(['label', 'hint', 'help', 'what', 'placeholder', 'title', 'note', 'desc', 'name', 'notice', 'intro']);
+const LABELS = new Set(['label', 'hint', 'help', 'what', 'placeholder', 'title', 'note', 'desc', 'name', 'notice', 'intro', 'blankLabel']);
 export function labels() {
   const inside = (names) => (n) => { let p = n, key = ''; for (; p; p = p.parent) { if (!key && ts.isPropertyAssignment(p)) key = p.name.text; if (ts.isVariableDeclaration(p) && names.includes(p.name.text)) return LABELS.has(key); } return false; };
   // A section or a box, written in any file: { label, fields } or { key, label }.
@@ -146,7 +150,7 @@ export function answers() {
   const CHECKS = /^(server|names|harmonium|changelog|undostore|news|review|structure|structuremore)\.js$/, reason = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p)) p = p.parent; return CHECKS.test(n.getSourceFile().fileName) && (ts.isReturnStatement(p) || ts.isArrowFunction(p) || (ts.isVariableDeclaration(p) && /^[A-Z_]+$/.test(p.name.getText()))) && / [a-z]+ /.test(n.getText()); };
   // Not for the owner's eyes: what only a program or the app's own screens ask for, and what a script prints.
   const files = fs.readdirSync(BACK).filter((f) => f.endsWith('.js') && !/(^|\.)test\.js$|^admin|^run-tests|^(alerts|accounts|sociallogin|kirtanlines|singpitch|singwords|loudness|linksmove|savedpages|framecheck|shabadnotes|onboarding|affirmwindows|kirtanlocal)\.js$/.test(f));
-  const want = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p) || ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) p = p.parent; if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && /^(Error|HttpError|httpError|fieldError|badPhoto|fault|bad|fail|refuse|err|oops|problem)$/.test(calleeName(p))) return true; if (reason(n)) return true; for (let q = p, i = 0; q && i < 4; q = q.parent, i++) if (ts.isPropertyAssignment(q)) return /^(error|message|problem|why)$/.test(q.name.text || ''); return false; };
+  const want = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p) || ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) p = p.parent; if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && /^(Error|HttpError|httpError|fieldError|badPhoto|fault|bad|fail|refuse|err|oops|problem)$/.test(calleeName(p))) return true; if (reason(n)) return true; if (ts.isBinaryExpression(n.parent) && n.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken && n.parent.left.getText() === 'what') return true; for (let q = p, i = 0; q && i < 4; q = q.parent, i++) if (ts.isPropertyAssignment(q)) return /^(error|message|problem|why)$/.test(q.name.text || ''); return false; };
   return files.flatMap((f) => stringsOf(f, readFile(f), want)).filter((l) => !FOR_PROGRAMS.test(l.en));
 }
 
@@ -160,7 +164,7 @@ const AS_IS = /\b(Shabad OS|owner to ask|deployable yes|Subliminal Affirmation|a
 export function left(en) { // what stays in English of a line, or '' when none of it does
   const one = (t) => {
     // Somebody's name in every hole: a line that only works while a hole is empty has no Punjabi.
-    const line = t.replace(HOLE, (h) => ({ n: '12', s: 's' }[kindOf(h)] || 'KEEPME')).replace(/\s+/g, ' ').trim();
+    const line = t.replace(HOLE, (h) => ({ n: '12', s: 's' }[kindOf(h)] || (/^(Ang|Shabad|Lines|Sa) .$/.test(t) ? '12' : 'KEEPME'))).replace(/\s+/g, ' ').trim();
     if (!WORD.test(line.replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, ''))) return '';
     const pa = W.say(line); if (pa === null) return line;
     return pa.replaceAll('KEEPME', ' ').replace(/<\/?\d\/?>/g, ' ').replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, '').match(/[A-Za-z]{2,}[^\u0A00-\u0A7F]*/g)?.join(' … ') || '';

@@ -1296,7 +1296,7 @@ function showCalendarEnd() {
   if (!show) return;
   const [y, m, d] = e.last.split('-').map(Number);
   const day = new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-  $('#calEndsText').innerHTML = `<b>The Calendar's dates ${e.ended ? 'ended' : 'end'} on ${esc(day)}.</b> Add the next year's days ${e.ended ? 'now' : 'before then'}: without them the app shows no days and calendar reminders stop. <a id="goCalendar" role="button" tabindex="0">Open the Calendar list</a>`;
+  $('#calEndsText').innerHTML = (e.ended ? `<b>The Calendar's dates ended on ${esc(day)}.</b> Add the next year's days now:` : `<b>The Calendar's dates end on ${esc(day)}.</b> Add the next year's days before then:`) + ' without them the app shows no days and calendar reminders stop. <a id="goCalendar" role="button" tabindex="0">Open the Calendar list</a>';
   const link = $('#goCalendar');
   link.onclick = () => go(() => showList('events'));
   link.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); link.onclick(); } };
@@ -3658,7 +3658,7 @@ async function showNews() {
       ${v.sources.map((s) => `<tr><td>${link(s.site, s.name)}${s.official ? ' <span class="hint">official</span>' : ''}<br><span class="hint">${esc(s.feed)}</span><br><span class="hint">Licence and terms: ${esc(s.terms || 'Not written')}</span>${s.custom ? `<br><button type="button" class="sm danger" data-src-del="${esc(s.id)}">Remove ${esc(s.name)}</button>` : ''}</td><td>${esc(s.lang)}</td>
         <td>${esc(when(s.lastFetch))}${s.lastError ? `<br><span class="err">${esc(s.lastError)}</span>` : s.lastStatus ? `<br><span class="hint">HTTP ${s.lastStatus}</span>` : ''}</td><td>${s.items}</td>
         <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-src="${esc(s.id)}" aria-label="Show ${esc(s.name)} in the app" ${s.on ? 'checked' : ''}><span></span></label></td></tr>`).join('')}</tbody></table></div>
-      <p class="hint">Checked and left out: ${v.notIncluded.map((x) => `${link(x.site, x.name)} (${esc(x.why)})`).join('; ')}.</p></div>
+      <p class="hint">Checked and left out:</p><ul class="hint">${v.notIncluded.map((x) => `<li>${link(x.site, x.name)}<div>${esc(x.why)}</div></li>`).join('')}</ul></div>
     <div class="card section"><h2>Audit log</h2>${v.audit.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Step</th><th scope="col">By</th><th scope="col">Headline</th><th scope="col">Reason</th></tr></thead><tbody>
       ${v.audit.map((e) => `<tr><td>${esc(when(e.at))}</td><td>${esc(e.action)}</td><td>${esc(e.by)}</td><td>${esc(e.title)}</td><td class="hint">${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing yet.</p>'}</div>
     <div class="card section"><h2>Your own news</h2><p class="hint">Your own items show in the app's News list under the name Sangat Saathi, with the text you write here (a tap shows it in the app). The link is optional.</p>
@@ -3781,7 +3781,7 @@ async function showGSound() {
   const rows = d.items.filter((x) => (!gsView.kind || x.kind === gsView.kind) && (!gsView.status || x.status === gsView.status)
     && (!q || [x.text, x.name, x.roman, x.english, x.key].join(' ').toLowerCase().includes(q)));
   const row = (x) => `<div class="fb-item" data-key="${esc(x.key)}">
-      <div class="fb-meta"><b lang="pa" style="color:var(--ink);font-size:1.4em">${esc(x.text)}</b><span>${esc([x.name, x.roman, x.english].filter(Boolean).join(' · '))}</span>
+      <div class="fb-meta"><b lang="pa" style="color:var(--ink);font-size:1.4em">${esc(x.text)}</b><span>${esc([x.name, x.roman].filter(Boolean).join(' · '))}</span>${x.english ? `<span>${esc(x.english)}</span>` : ''}
         <span class="fb-tag ${x.status === 'approved' ? '' : 'new'}">${esc(gsStatus[x.status])}</span></div>
       ${x.status !== 'none' ? `<div class="fb-meta">${x.inApp ? 'Recorded in the app · ' : ''}Speaker: <b style="color:var(--ink)">${esc(x.speaker)}</b> · Licence note: ${esc(x.licence)} · ${Math.round(x.bytes / 1000)} KB</div>` : ''}
       <div class="fb-acts">
