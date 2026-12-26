@@ -1,0 +1,1 @@
+{"name":"lab","private":true,"type":"module","dependencies":{"@napi-rs/canvas":"^1.2.1","esbuild":"^0.28.2","react":"^19.2.3","react-test-renderer":"^19.2.3","yoga-layout":"^3.2.1"}}

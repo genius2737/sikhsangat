@@ -80,7 +80,7 @@ function Step() {
   const pg = pages[page];
   // One letter or sign alone is drawn as large as the page allows; a row of letters or a line of words, smaller.
   const size = pg?.big ? Array.from(pg.big).length : 0;
-  const bigSize = (size > 12 ? 30 : size > 4 ? 60 : 104) * Math.min(s, 1.3);
+  const bigSize = (size > 12 ? 30 : size > 4 ? 60 : 88) * Math.min(s, 1.3);
 
   const gamesLine = ct('These games only use what you have learned up to step {n}.', { n: index + 1 });
   const stepLine = `${ct('Step {n} of {total}', { n: index + 1, total: steps.length })}${passed ? ` · ${ct('passed')}` : ''}`;

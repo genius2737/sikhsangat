@@ -230,8 +230,9 @@ const same = (a: number, b: number, anyOctave?: boolean) => (anyOctave ? (((a - 
 export function press(steps: Step[], m: Match, key: number, atMs: number, o: MatchOptions = {}): Match {
   if (m.done || m.i >= steps.length) return { ...m, done: true };
   const step = steps[m.i];
-  const want = step.keys.filter((k) => !m.got.some((g) => same(g, k, o.anyOctave)));
-  const hit = want.find((k) => same(key, k, o.anyOctave));
+  // `got` holds the step's own keys, so one note in two octaves (Sa with high Sa) is two keys to press, also when any octave counts.
+  const want = step.keys.filter((k) => !m.got.includes(k));
+  const hit = want.find((k) => k === key) ?? want.find((k) => same(key, k, o.anyOctave));
   if (hit === undefined) {
     // Pressing a key of the chord again is not a slip.
     return step.keys.some((k) => same(key, k, o.anyOctave)) ? m : { ...m, slips: m.slips + 1 };

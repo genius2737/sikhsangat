@@ -1277,7 +1277,8 @@ export const OPEN_LINES = 2;
 export function splitBody(step: StepSpec, page: Page): { open: number; more: boolean } {
   const list = !!page.about?.some((k) => k.startsWith('word:'));
   if (list || isReadAlong(step)) return { open: page.body.length, more: false };
-  const open = Math.min(OPEN_LINES, page.body.length);
+  // A letter page keeps one line (its sound) open, so that hearing, seeing and trying the letter fit on one phone screen.
+  const open = Math.min(page.about?.some((k) => k.startsWith('letter:')) ? 1 : OPEN_LINES, page.body.length);
   return { open, more: page.body.length > open || !!page.terms?.length };
 }
 

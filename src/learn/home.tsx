@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, column, MIN_TOUCH, ProgressBar, radius, raised, typo, useA11yPass } from '@/ui';
+import { column, MIN_TOUCH, ProgressBar, radius, raised, typo, useA11yPass } from '@/ui';
 import { Icon, type IconName } from '@/art/Icon';
 import { decorative } from '@/a11y';
 import { useMiniPlayerSpace } from '@/listen/placement';
@@ -20,6 +20,7 @@ export function NextLesson({ x, kicker, title, detail, art, value, count, action
 }) {
   const look = useLook(x);
   const { t } = look;
+  const a11y = useA11yPass();
   const sp = learnSpace(x);
   const s = x.textScale;
   return (
@@ -28,7 +29,14 @@ export function NextLesson({ x, kicker, title, detail, art, value, count, action
       {art ? <View style={{ alignItems: 'center' }}>{art}</View> : null}
       <Text accessibilityRole="header" style={[typo('title', title, 25 * s, 34 * s * sp.line), { color: t.ink, textAlign: 'center' }]}>{title}</Text>
       {detail ? <Text style={[typo('body', detail, 16 * s, 24 * s * sp.line), { color: t.ink, textAlign: 'center' }]}>{detail}</Text> : null}
-      <Button title={action} tone="accent" icon={icon} onPress={onAction} style={{ minHeight: MIN_TOUCH + 12, marginTop: 4 }} />
+      <Pressable
+        onPress={onAction}
+        accessibilityRole="button"
+        style={({ pressed }) => ({ width: '100%', maxWidth: 460, alignSelf: 'center', marginTop: 4, minHeight: MIN_TOUCH + 12, paddingHorizontal: 18, paddingVertical: 8, borderRadius: radius.control, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.85 : 1 })}
+      >
+        <Text style={[typo('bodyStrong', action, 17 * s), { color: t.onAccent, flexShrink: 1, textAlign: 'center' }]}>{action}</Text>
+        <View {...decorative(a11y)}><Icon name={icon} size={20 * s} color={t.onAccent} /></View>
+      </Pressable>
       <View style={{ gap: 6, marginTop: 2 }}>
         <ProgressBar value={value} />
         <Text style={[typo('small', count, 14 * s, 20 * s * sp.line), { color: look.sub, textAlign: 'center' }]}>{count}</Text>

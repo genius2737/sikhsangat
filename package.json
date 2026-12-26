@@ -92,6 +92,7 @@
     "test:harmonium-start": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/course.test.mjs",
     "test:gurmukhi-record": "node backend/gurmukhisound.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurmukhi/recorder.test.mjs",
     "test:harmonium-shabads": "node backend/shabadnotes.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/shabads.test.mjs",
+    "test:harmonium-path": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/path.test.mjs",
     "test:harmonium-kirtan": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/kirtan.test.mjs",
     "test:harmonium-guided": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/guided.test.mjs",
     "test:harmonium-coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/coach.test.mjs",
