@@ -100,7 +100,7 @@ async function signIn(context) {
   await page.goto(base + '/admin', { waitUntil: 'load' });
   await page.fill('#pw', PW);
   await page.click('#loginBtn');
-  await page.waitForSelector('#q', { timeout: 15000 });
+  await page.waitForSelector('#app nav', { timeout: 15000 }); await page.waitForSelector('#libHealth'); // the Overview comes first (M58)
   await wait(300);
   return { page, errors, sent };
 }
