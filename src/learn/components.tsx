@@ -142,7 +142,7 @@ export function GameButton({ title, icon, onPress, x, tone = 'ghost', disabled }
       style={({ pressed }) => ({ minHeight: Math.max(x.roomy ? 56 : 48, 48 * x.textScale * 0.9), paddingHorizontal: x.roomy ? 22 : 18, borderRadius: radius.control, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
     >
       {icon ? <Icon name={icon} size={18 * x.textScale} color={c.fg} /> : null}
-      <Text style={[typo('bodyStrong', title, 15 * x.textScale), { color: c.fg }]}>{title}</Text>
+      <Text style={[typo('bodyStrong', title, 15 * x.textScale), { color: c.fg, flexShrink: 1, textAlign: 'center' }]}>{title}</Text>
     </Pressable>
   );
 }
