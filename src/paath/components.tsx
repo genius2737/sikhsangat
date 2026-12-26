@@ -55,16 +55,26 @@ export function MyNitnemButton({ item, lang }: { item: PaathItem; lang: Lang }) 
 }
 
 export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
+  return (
+    <View>
+      <SourceRow item={item} lang={lang} />
+      <MyNitnemButton item={item} lang={lang} />
+    </View>
+  );
+}
+
+// The row itself: the name, who reads it and from where, and `notes`, what must be known before it is played (sung, not read).
+export function SourceRow({ item, lang, notes }: { item: Pick<PaathItem, 'title' | 'artist' | 'url' | 'credit'>; lang: Lang; notes?: string }) {
   const t = useTheme();
   const lines = useLines();
   const here = useRowPlay()?.(item.url, item.title); // feat_inpage_play
   const inPage = useInPage();
+  const about = [creditLine(item), notes].filter(Boolean).join('. ');
   return (
-    <View>
     <Pressable
       onPress={() => open(item.url)}
       accessibilityRole={here?.play ? 'button' : 'link'}
-      accessibilityLabel={here ? `${here.name}. ${creditLine(item)}` : `${tr('listen', lang)}: ${item.title}, ${creditLine(item)}. ${tr('opensOfficial', lang)}`}
+      accessibilityLabel={here ? `${here.name}. ${about}` : `${tr('listen', lang)}: ${item.title}, ${about}. ${tr('opensOfficial', lang)}`}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
     >
       <View style={{ width: 40, height: 40, borderRadius: radius.round, borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
@@ -73,12 +83,11 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[typo('label', item.title), { color: t.ink }]} numberOfLines={lines(2)}>{item.title}</Text>
         <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={lines(2)}>{creditLine(item)}</Text>
+        {notes ? <Text style={[typo('small', notes), { color: t.sub }]}>{notes}</Text> : null}
         {here && !here.play ? <Text style={[typo('small', here.words), { color: t.sub }]}>{here.words}</Text> : null}
       </View>
       {here?.play ? <InPageMark current={inPage?.url === item.url} /> : <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>}
     </Pressable>
-    <MyNitnemButton item={item} lang={lang} />
-    </View>
   );
 }
 

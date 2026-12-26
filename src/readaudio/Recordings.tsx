@@ -13,6 +13,9 @@ import { usePaathItems } from '@/paath/hooks';
 import { ListenRow } from '@/paath/components';
 import { tr } from '@/paath/logic';
 import { Fold } from '@/reader/Fold';
+import { asksGranth, granthFor, readsMore } from './granth';
+import { useGranthAudio } from './granthHooks';
+import { GranthRow } from './GranthRow';
 import { linksFor, type Place } from './logic';
 import { rat } from './text';
 
@@ -21,12 +24,16 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
   const lang = useAppLang();
   const { on } = useContent();
   // Paath audio rows the owner approved for this bani, then the rows of our Paath list that name it.
-  const { items: approved } = usePaathItems(place.baniId || -1);
+  const { items: ofBani } = usePaathItems(place.baniId || -1);
+  // Then the approved recordings of this very Vaar, page or work (./granth.ts).
+  const granth = useGranthAudio(asksGranth(place));
+  const ofPage = granthFor(granth.items, place);
+  const approved = [...ofBani, ...ofPage];
   const { rows, state } = useOfficialLinks('paath_links');
   const { ids, whole } = linksFor(place);
   const links = whole && (plays || approved.length) ? [] : ids.flatMap((id) => rows.find((r) => r.id === id && !isDeadHere(r.url)) ?? []);
   // Said once, and only when every place has answered and none has a recording of this very text.
-  const none = (on('paath_audio') || on('bani_audio_fix')) && known && state !== 'loading' && !plays && !approved.length && (!links.length || whole);
+  const none = (on('paath_audio') || on('bani_audio_fix')) && known && state !== 'loading' && !plays && !approved.length && (!links.length || whole) && granth.state !== 'loading';
   if (!none && !approved.length && !links.length) return null;
   const note = place.baniId ? tr('baniNoAudioYet', lang) : rat('none', lang);
   const small = (s: string) => <Text style={[typo('small', s), { color: t.sub }]}>{s}</Text>;
@@ -36,7 +43,9 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
       {approved.length || links.length ? (
         <Fold label={whole ? rat('wholeFold', lang) : `${tr('listenTitle', lang)} (${approved.length + links.length})`}>
           <View style={{ gap: 8, marginBottom: 16 }}>
-            {approved.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
+            {ofBani.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
+            {ofPage.map((x) => <GranthRow key={x.id} item={x} lang={lang} />)}
+            {ofPage.some((x) => readsMore(x, place)) ? small(rat('readsMore', lang)) : null}
             {links.length ? (
               <>
                 {small(rat(whole ? 'whole' : 'pages', lang))}

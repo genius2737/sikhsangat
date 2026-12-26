@@ -8,6 +8,8 @@ import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, shownFolders, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
+import { GranthList } from '@/readaudio/GranthList';
+import { useGranthAudio } from '@/readaudio/granthHooks';
 import { ByReciter, LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useHeadings } from '@/library/hooks';
 import { trCount } from '@/listen/say';
@@ -27,6 +29,7 @@ export default function PaathAudio() {
   const t = useTheme();
   const ct = useChrome();
   const { enabled, items } = usePaathItems();
+  const granth = useGranthAudio(); // the Vaaran, Dasam Bani, Bhai Nand Lal Ji and the Rehatname
   const { lang, setLang } = usePaathPrefs();
   const { on } = useContent();
   const title = tr('paathAudio', lang);
@@ -43,7 +46,7 @@ export default function PaathAudio() {
   const perBani = folders ? shownFolders(baniFolders(items, Object.fromEntries(Object.entries(library).map(([id, x]) => [id, x.length]))), settled) : [];
   const nameOf = (id: number) => NITNEM.find((x) => x.id === id)?.title ?? baniName(id);
   const read = (id: number) => router.push({ pathname: '/bani/[id]', params: { id: String(id), title: nameOf(id) } });
-  const empty = settled && !items.length && !Object.keys(library).length;
+  const empty = settled && granth.state !== 'loading' && !granth.items.length && !items.length && !Object.keys(library).length;
   return (
     <Screen grid>
       <Stack.Screen options={{ title }} />
@@ -51,7 +54,7 @@ export default function PaathAudio() {
         {empty ? null : <OnboardListen style={{ maxWidth: 220 }} />}
         <LangPicker lang={lang} setLang={setLang} />
         {on('my_nitnem') ? <Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
-        {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
+        {items.length || granth.items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
       </View>
       <RecordingsState rec={rec} lang={lang} />
       {empty ? (
@@ -90,6 +93,7 @@ export default function PaathAudio() {
           ))}
         </View>
       ))}
+      <GranthList items={granth.items} lang={lang} />
       {on('library') && paths ? (
         <View style={{ marginTop: 16 }}>
           <ListGroup><ListItem icon="library" label={ct(paths.name)} detail={trCount(ct, paths.count, 'track')} onPress={() => router.push({ pathname: '/library/artists', params: { heading: paths.name } })} /></ListGroup>

@@ -129,6 +129,7 @@
         if (isDirectAudio(url)) return audio(url, base);
         return isPlayableUrl(url) ? out('link', { ...base, open: url, note: NOTE.page }) : out('none', { ...base, note: NOTE.badLink });
       }
+      case 'granth_audio': // the Vaaran and Granth audio rows play by the same rule (backend/granthaudio.js)
       case 'bani_audio': {
         // Paath audio (backend/paathaudio.js): the official page or player. A direct audio file streams; a YouTube video
         // shows in YouTube's own embed (nothing plays until its play button); any other page opens at the source.
@@ -181,7 +182,7 @@
 
   // Every dashboard list whose rows can be played: editable lists (collection id -> play kind) and the other pages.
   // admin.html draws its Play buttons from these, and the Feature check lists them.
-  const LIST_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya', bani_audio: 'bani_audio', harmonium_melodies: 'harmonium', harmonium_exercises: 'harmonium', tv_lists: 'tv',
+  const LIST_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya', bani_audio: 'bani_audio', granth_audio: 'granth_audio', harmonium_melodies: 'harmonium', harmonium_exercises: 'harmonium', tv_lists: 'tv',
     // Official links (backend/officiallinks.js): one list per folder of the app.
     kirtan_links: 'links', katha_links: 'links', videos_links: 'links', speeches_links: 'links', dhadi_links: 'links', paath_links: 'links', history_links: 'links', amritvela_links: 'links' };
   const PLAY_PAGES = [
@@ -198,6 +199,7 @@
     'kirtan-library': 'Library tracks stream in the player bar; Kirtan library rows play by their own rule.',
     amritvela: "YouTube's official player, shown in the player bar.",
     bani_audio: "The official audio address the track's page publishes, or a direct audio file, streams in the player bar; a YouTube video shows in YouTube's own player in the bar; any other page shows inside the dashboard.",
+    granth_audio: "A YouTube video shows in YouTube's own player in the bar, a direct audio address streams in the bar, and any other page shows inside the dashboard.",
     vyakhya: 'A direct audio file streams in the player bar; a page link or written vyakhya shows the source inside the dashboard.',
     harmonium: "The app's own harmonium sound, made in the browser from the notation: no sound file.",
     tv: "The TV app's affirmation flashes in the player bar, with its limits and a warning before the first run.",

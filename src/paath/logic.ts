@@ -307,7 +307,7 @@ export function youtubeId(url: string): string {
   return m ? m[1] : '';
 }
 // Where the source name in the credit comes from when the dashboard left it empty: the link's own site.
-export function creditLine(x: PaathItem): string {
+export function creditLine(x: Pick<PaathItem, 'artist' | 'credit' | 'url'>): string {
   let host = '';
   try { host = new URL(x.url).hostname.replace(/^www\./, ''); } catch {}
   return [x.artist, x.credit || host].filter(Boolean).join(' · ');

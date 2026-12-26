@@ -449,6 +449,16 @@
           <p class="pv-mute">${n ? `${n} line times: Follow along can use this recording's timing.` : 'No line times: Follow along uses a reading speed.'}</p>
           ${s(r.permission) === 'approved' ? '' : hidden('Pending: not shown in the app until it is approved.')}</div>`;
       }
+      case 'granth_audio': {
+        const how = s(r.kind) === 'sung' ? 'Sung, not read' : s(r.kind) === 'santhya' ? 'Santhya: teaching, with repetition' : '';
+        const much = s(r.covers) === 'part' ? 'Only a part of the text' : s(r.covers) === 'not checked' ? 'How much of the text it holds is not checked yet' : '';
+        return `<div class="pv-body"><div class="pv-over ink">RECORDING OF ${esc(r.place)}${r.language ? ` · ${esc(s(r.language).toUpperCase())}` : ''}</div>
+          <h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc([r.artist, r.length].map(s).filter(Boolean).join(' · '))}</p>${r.credit ? `<p class="pv-mute">${esc(r.credit)}</p>` : ''}
+          ${how || much ? `<p class="pv-mute">${esc([how, much].filter(Boolean).join('. '))}.</p>` : ''}
+          ${r.matchNote ? `<p class="pv-mute">Dashboard only: ${esc(r.matchNote)}</p>` : ''}
+          <p class="pv-mute">The app plays it from ${esc(r.url)}</p>
+          ${s(r.permission) === 'approved' ? '' : hidden('Pending: not shown in the app until it is approved.')}</div>`;
+      }
       case 'radio':
       case 'kirtan': {
         const radio = kind === 'radio', gm = s(radio ? r.name_gurmukhi : r.title_gurmukhi);
@@ -618,7 +628,7 @@
       note: 'The Sikh-History.com topics wait in needs review until the owner has opened a few in a browser (that site refuses automated checks).',
       works: ['History in More: the Sikh Gurus (the existing Gurus timeline, not a second one), Early Gursikhs, the Bhakti movement and the Bhagats (Bhagat Jaidev and the others), the chronology, Sikh life and times, warriors and martyrs',
         'Every topic opens its own page, with credit', 'Dashboard: Play and Check link on every row of History: official links'] },
-    { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
+    { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio', 'granth_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
     { flag: 'feat_granths_regroup', open: 'granths', note: 'Needs Granths and Banis and Gutkas and Pothi Sahib on. The app gets your changes with the content (/api/content).',
       works: ['Granths lists only the granths and writings; Banis and Amrit Keertan are folders in Gutkas and Pothi Sahib', 'Dashboard: App structure renames, reorders, hides, adds folders, moves and copies, with Undo, History and a Parity check', 'Switch off: the screens are as before'] },

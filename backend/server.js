@@ -20,6 +20,7 @@
 //                see backend/officiallinks.js)
 //              GET /api/gurmukhi-sound (approved recordings of letters and words, feat_gurmukhi_sound; see backend/gurmukhisound.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
+//              GET /api/granth_audio (the Vaaran, Dasam Bani, Bhai Nand Lal Ji and the Rehatname by place, the same switch and the same rule; see backend/granthaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
 //              GET /api/news (News headlines, feat_news; see backend/news.js)
@@ -76,6 +77,7 @@ const listenfail = require('./listenfail');
 const radioCheck = require('./radiocheck');
 const libraryHealth = require('./libraryhealth');
 const paathaudio = require('./paathaudio');
+const granthaudio = require('./granthaudio');
 const gurmukhiSound = require('./gurmukhisound');
 const baniaudio = require('./baniaudio');
 const calendarDates = require('./calendar');
@@ -178,8 +180,8 @@ const GROUP_CHANGES = limiter(600, 3600000, { group: 10 }); // changes an hour: 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
 { const m = require('./linksmove').moveStoredLinks(DATA_DIR, SEED_DIR); if (m.changed) console.log('Official links moved to their folders:', JSON.stringify({ moved: m.moved, placed: m.placed })); }
-// New starter rows of the Review queue's lists reach a server that already has data, waiting for review (backend/startersync.js).
-{ const r = require('./startersync').syncStarters(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('New starter rows, waiting in the Review queue:', JSON.stringify(r)); }
+// New starter rows of the Review queue's lists and of the recordings reach a server that already has data, waiting for the owner (backend/startersync.js).
+{ const r = require('./startersync').syncStarters(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('New starter rows, waiting for the owner:', JSON.stringify(r)); }
 
 // Learn Gurmukhi / Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
@@ -420,6 +422,9 @@ const SCHEMA = {
   // every row (pending ones and permission notes too) from /api/admin/bani_audio; the app gets approved rows only.
   bani_audio: { label: 'Paath audio', private: true, notice: paathaudio.NOTICE, columns: ['title', 'artist', 'baniId', 'permission'],
     filters: [{ key: 'permission', label: 'Permission', options: paathaudio.PERMISSIONS }], fields: paathaudio.FIELDS },
+  // Granth audio (feat_paath_audio): the Vaaran, Dasam Bani, Bhai Nand Lal Ji and the Rehatname, by place. private, as above.
+  granth_audio: { label: 'Vaaran and Granth audio', private: true, notice: granthaudio.NOTICE, columns: ['title', 'artist', 'length', 'covers', 'permission'],
+    filters: [{ key: 'permission', label: 'Permission', options: paathaudio.PERMISSIONS }, { key: 'covers', label: 'How much', options: granthaudio.COVERS }, { key: 'set', label: 'Set', options: [], fromRows: true }], fields: granthaudio.FIELDS },
   // Official links (backend/officiallinks.js): deep links to SikhNet Play and SikhLive.com pages, with credit, one list per
   // folder of the app (Kirtan library, Katha, Videos, Speeches, Dhadi Vaar and SikhSong, Paath, History). adminList: the dashboard reads every
   // row; the app gets the shown ones from /api/links/:list while the list's switch is on (docs/OFFICIAL-LINKS.md).
@@ -463,17 +468,17 @@ const SCHEMA = {
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
 };
 // Collections whose order the admin can change (the app shows them in stored order).
-const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists', 'bani_audio'];
+const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists', 'bani_audio', 'granth_audio'];
 // Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from
 // /api/names; the calendar, a few hundred dated rows, comes from /api/events; the Kirtan library list, which grows with
 // the recorded collection, comes from /api/kirtan, and by raga and ragi from /api/kirtan-library; Radio stations, with
 // their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
-const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio', ...officialLinks.NAMES]; // official links: /api/links/:list
+const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio', 'granth_audio', ...officialLinks.NAMES]; // official links: /api/links/:list
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
-  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote', city_gurdwaras: 'feat_gurdwaras',
+  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', granth_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote', city_gurdwaras: 'feat_gurdwaras',
   ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, officialLinks.LISTS[n].flag])) };
 
 // ---------- storage ----------
@@ -1252,6 +1257,7 @@ function publicRows(c) {
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
   if (c === 'bani_audio') return paathaudio.publicView(load(c)); // approved only, no permission notes
+  if (c === 'granth_audio') return granthaudio.publicView(load(c)); // the same
   if (c === 'radio' || c === 'kirtan') return listen.publicView(c === 'kirtan' ? listedKirtan() : load(c), c);
   if (officialLinks.LISTS[c]) return officialLinks.publicView(load(c));
   // Sections waiting for review (backend/review.js): left out unless their switch shows them on this server.
@@ -2289,6 +2295,13 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'import' && req.method === 'POST') return send(res, 200, importAll(await body(req, 20_000_000)));
       const c = parts[2]; if (!isCollection(c)) return send(res, 404, { error: 'unknown collection' });
       if (parts[3] === 'order' && req.method === 'PUT') return send(res, 200, reorder(c, await body(req)));
+      // Vaaran and Granth audio: Approve (or set back to pending) every row shown, in one save (backend/granthaudio.js).
+      if (c === 'granth_audio' && parts[3] === 'permission' && req.method === 'PUT') {
+        const b = await body(req), r = granthaudio.setPermission(load(c), b && b.ids, b && b.permission);
+        if (r.error) return send(res, 400, { error: r.error });
+        if (r.changed) save(c, r.rows);
+        return send(res, 200, r.rows);
+      }
       // The body first, then the list as it is now: a row saved or deleted while a slow body was still arriving is never
       // written over with an older copy of the list (docs/BACKEND-SECURITY.md, lost updates).
       const input = req.method === 'POST' || (req.method === 'PUT' && parts[3]) ? await body(req) : null;
