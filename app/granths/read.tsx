@@ -141,7 +141,7 @@ export default function Read() {
           <View style={{ marginBottom: 24 }}>
             <GText size={26} bold>{info.title}</GText>
             <Text style={[typo('small', info.fromCache ? L.offlineCopy : ''), { color: t.sub, marginTop: 2 }]}>
-              {[info.source ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${srcName(info.source)}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
+              {[info.source && ((DEBUG && !hideDev) || srcName(info.source) !== info.title) ? `${(DEBUG && !hideDev) ? `${info.source} · ` : ''}${srcName(info.source)}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
             </Text>
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>

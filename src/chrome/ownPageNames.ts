@@ -142,7 +142,7 @@ export const NAME_GROUPS: DraftGroup[] = [
       'Sikh Songs': { pa: 'ਸਿੱਖ ਗੀਤ', hi: 'सिख गीत' },
       'Recordings': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'रिकॉर्डिंग' },
       'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app.': { pa: 'SikhNet Play, Apple Music, YouTube ਅਤੇ ਹੋਰ ਸਾਈਟਾਂ ਉੱਤੇ ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਸ ਐਪ ਵਿੱਚ ਕੁਝ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।', hi: 'SikhNet Play, Apple Music, YouTube और दूसरी साइटों पर भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। इस ऐप में कुछ भी कॉपी नहीं किया गया।' },
-      'Sikh-History.com, linked from the SikhLive.com History menu': { pa: 'Sikh-History.com, ਜਿਸ ਦਾ ਲਿੰਕ SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਵਿੱਚ ਹੈ', hi: 'Sikh-History.com, जिसका लिंक SikhLive.com के इतिहास मेनू में है' },
+      'Sikh-History.com, linked from the SikhLive.com History menu': { pa: 'Sikh-History.com (SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਰਾਹੀਂ)', hi: 'Sikh-History.com (SikhLive.com के इतिहास मेनू से)' },
       "Shared with the owner's confirmation; source GurmatVeechar.com": { pa: 'ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com', hi: 'मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com' },
       'From an outside site. Not made by Sangat Saathi.': { pa: 'ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ।', hi: 'बाहरी साइट से। यह संगत साथी ने नहीं बनाया।' },
       'From {host}. Not made by Sangat Saathi.': { pa: '{host} ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ।', hi: '{host} से। यह संगत साथी ने नहीं बनाया।' },

@@ -3021,7 +3021,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh Songs | ਸਿੱਖ ਗੀਤ | सिख गीत |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app. | SikhNet Play, Apple Music, YouTube ਅਤੇ ਹੋਰ ਸਾਈਟਾਂ ਉੱਤੇ ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਸ ਐਪ ਵਿੱਚ ਕੁਝ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। | SikhNet Play, Apple Music, YouTube और दूसरी साइटों पर भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। इस ऐप में कुछ भी कॉपी नहीं किया गया। |
-| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh-History.com, linked from the SikhLive.com History menu | Sikh-History.com, ਜਿਸ ਦਾ ਲਿੰਕ SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਵਿੱਚ ਹੈ | Sikh-History.com, जिसका लिंक SikhLive.com के इतिहास मेनू में है |
+| src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Sikh-History.com, linked from the SikhLive.com History menu | Sikh-History.com (SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਰਾਹੀਂ) | Sikh-History.com (SikhLive.com के इतिहास मेनू से) |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | Shared with the owner's confirmation; source GurmatVeechar.com | ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com | मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From an outside site. Not made by Sangat Saathi. | ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | बाहरी साइट से। यह संगत साथी ने नहीं बनाया। |
 | src/sources/logic.ts, src/library, src/officiallinks/logic.ts, src/links/logic.ts, src/sehajpaath/logic.ts (fixed names of lists, writers and credits) (NEW DRAFT) | From {host}. Not made by Sangat Saathi. | {host} ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ। | {host} से। यह संगत साथी ने नहीं बनाया। |
@@ -5031,12 +5031,12 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sing/[id].tsx:60 | label | Soft |
 | app/sing/[id].tsx:60 | label | Middle |
 | app/sing/[id].tsx:60 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:150 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:151 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:165 | accessibilityLabel | ${title}. ${detail}. ${recordingCount(count, lang)} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:238 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:251 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:291 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:151 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:152 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:166 | accessibilityLabel | ${title}. ${detail}. ${recordingCount(count, lang)} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:239 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:252 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:292 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:111 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/listen/MiniPlayer.tsx:90 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
 | src/listen/NowPlaying.tsx:121 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |

@@ -72,7 +72,7 @@ export const PAGE_NAMES: Record<ListId, { en: string; pa: string; hi: string }> 
   katha_links: { en: 'Katha', pa: 'ਕਥਾ', hi: 'कथा' },
   videos_links: { en: 'Videos', pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
   speeches_links: { en: 'Speeches', pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' },
-  dhadi_links: { en: 'Dhadi Vaar and SikhSong', pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाढ़ी वार और सिख गीत' },
+  dhadi_links: { en: 'Dhadi Vaar and SikhSong', pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाडी वार और सिख गीत' },
   paath_links: { en: 'Paath audio', pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' },
   history_links: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' },
   amritvela_links: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' },

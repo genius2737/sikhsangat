@@ -43,7 +43,8 @@ export default function Source() {
       <Stack.Screen options={{ title: name }} />
       <LangPicker />
       <GText size={26} bold>{SOURCES[src].pa}</GText>
-      <Text style={[typo('small', sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src].en, hideDev || !DEBUG)}</Text>
+      {/* The name in the reader's language under the Gurmukhi one; a Punjabi reader has it already. */}
+      {lang === 'pa' && (hideDev || !DEBUG) ? null : <Text style={[typo('small', sourceLine(src, sourceName(lang, src, SOURCES), hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, sourceName(lang, src, SOURCES), hideDev || !DEBUG)}</Text>}
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}
