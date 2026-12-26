@@ -104,6 +104,10 @@ for (const title of ['Shabad Hazare', 'Sadd', 'Sad Song', 'Aarti', 'Ramkali Ki V
   'Salok Vaaran Te Vadeek', 'Salok Mahalla 9 Katha', 'Salok Sheikh Farid Viakhya', 'Gauri Ki Vaar Mahalla 5']) {
   assert.strictEqual(b.baniOfTitle(title), null, `still no bani: "${title}"`);
 }
+// Laavan, Kuchaji, Suchaji and Gunvanti: only as the whole title (26 Dec 2026).
+for (const [title, id] of [['Laawan', 11], ['Laavan', 11], ['18 laawan', 11], ['Kuchajji', 14], ['Suchajji', 15], ['Gunwanti', 16]]) assert.deepStrictEqual(b.matchTitle(title), { baniId: id, follow: false }, title);
+for (const title of ['Laavan Anand Karaj', 'Laavaan (Anand Karaj) 01', 'Lavan - Palley Thaindey Lagee', 'Katha Lavan - 91', 'Lavan Har Pehilaree', 'Dakhni Onkar 17. Gunvanti Gunn Sare Nitt', 'Gunvantee - Jo Dheesai Gursikharaa - Bhai Harpreet Singh (Toronto)',
+  'Suchajee - Jaa Too Taa Mai Sabh Ko - Bhai Harpreet Singh (Toronto)', 'Kuchaji Suchaji Gunvanti', 'Kathoo Suchet Hoye Ke']) assert.strictEqual(b.baniOfTitle(title), null, `still no bani: "${title}"`);
 for (const id of [5, 17, 18, 19, 22, 30, 46, 53, 78, 99, 100, 101]) assert.ok(b.TITLE_BANIS.includes(id), `title matches defined for bani ${id}`);
 
 const T = (id, title, heading = b.HEADING) => ({ id, title, heading, artist: 'A', url: 'https://x.test/' + id, credit: 'C' });

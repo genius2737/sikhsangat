@@ -35,7 +35,11 @@ ok(P.toggled(rows[0]).permission === 'pending' && P.toggled(rows[1]).permission 
 // Seed: every row pending, every link an https page on an official host (no audio files, never a copy).
 const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'seed', 'bani_audio.json'), 'utf8'));
 ok(seed.length > 0 && seed.every((r) => r.permission === 'pending'), 'seed: every row is pending (the owner gets the permissions)');
-ok(seed.every((r) => /^https:\/\/play\.sikhnet\.com\/(track|playlist|album)\//.test(r.url) && !AP.isDirectAudio(r.url)), 'seed: only official SikhNet Play pages, never an audio file');
+// The official hosts, each by the exact shape of its recording pages. The Damdami Taksaal's own site joined on 26 Dec 2026 (the
+// Laavan by its reciter Bhai Jarnail Singh, docs/bani-audio-missing.md); its download address has a "?" and never passes.
+const OFFICIAL = [/^https:\/\/play\.sikhnet\.com\/(track|playlist|album)\//, /^https:\/\/www\.damdamitaksal\.com\/audio\/listen(\/[\w-]+){4}$/];
+ok(seed.every((r) => OFFICIAL.some((re) => re.test(r.url)) && !AP.isDirectAudio(r.url)), 'seed: only official pages (SikhNet Play, Damdami Taksaal), never an audio file');
+ok(!OFFICIAL.some((re) => re.test('https://www.damdamitaksal.com/audio/listen?view=file&format=raw&id=18')), 'seed: a download address is not a page');
 ok(seed.every((r) => P.FIELDS.every((f) => !f.required || r[f.key]) && !P.checkBaniId(r.baniId) && r.credit), 'seed: every required field is filled, with credit');
 ok(new Set(seed.map((r) => r.id)).size === seed.length, 'seed: ids are unique');
 
