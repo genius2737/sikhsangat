@@ -18,9 +18,9 @@ const n = (en, pa = '', hi = '') => ({ en, pa, hi });
 // ---------- the app's lists, as the screens have them (the test fails if they differ) ----------
 // src/sources/logic.ts DASAM_STARTS (the page numbers are Dasam Bani pages BaniDB serves).
 const DASAM_STARTS = [
-  { key: 'jaap', en: 'Jaap Sahib', pa: 'ਜਾਪੁ ਸਾਹਿਬ', page: 1 },
-  { key: 'bachittar', en: 'Bachittar Natak', pa: 'ਬਚਿਤ੍ਰ ਨਾਟਕ', page: 39 },
-  { key: 'zafarnama', en: 'Zafarnama', pa: 'ਜ਼ਫ਼ਰਨਾਮਹ', page: 1389 },
+  { key: 'jaap', en: 'Jaap Sahib', pa: 'ਜਾਪੁ ਸਾਹਿਬ', hi: 'जापु साहिब', page: 1 },
+  { key: 'bachittar', en: 'Bachittar Natak', pa: 'ਬਚਿਤ੍ਰ ਨਾਟਕ', hi: 'बचित्र नाटक', page: 39 },
+  { key: 'zafarnama', en: 'Zafarnama', pa: 'ਜ਼ਫ਼ਰਨਾਮਹ', hi: 'ज़फ़रनामह', page: 1389 },
 ];
 // src/sources/logic.ts PAGES for B and S: one entry per Vaar (B page 0 is the opening lines).
 const VAARAN = { B: { first: 0, last: 40 }, S: { first: 1, last: 28 } };
@@ -71,7 +71,7 @@ function moreNodes({ sakhis = [], gurus = [] } = {}) {
   const section = (id, en, href, children, extra = {}) => put(id, 'folder', n(en), { children, href, lock: ALL, why: { rename: WHY.section, hide: WHY.section, reorder: WHY.section }, ...extra });
   const page = (src, k) => `/granths/read?kind=page&src=${src}&n=${k}`;
 
-  const dasam = DASAM_STARTS.map((s) => put(ID.dasam(s.key), 'entry', n(s.en, s.pa), { href: page('D', s.page), detail: `Dasam Bani page ${s.page}` }));
+  const dasam = DASAM_STARTS.map((s) => put(ID.dasam(s.key), 'entry', n(s.en, s.pa, s.hi), { href: page('D', s.page), detail: `Dasam Bani page ${s.page}` }));
   const vaaran = (src) => {
     const out = [];
     for (let k = VAARAN[src].first; k <= VAARAN[src].last; k++) out.push(put(ID.vaar(src, k), 'entry', k === 0 ? { ...OPENING } : n(VAAR.en(k), VAAR.pa(k), VAAR.hi(k)), { href: page(src, k), detail: `BaniDB source ${src}, page ${k}` }));

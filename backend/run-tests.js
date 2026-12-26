@@ -15,6 +15,7 @@ const COMMANDS = [
   "node undoareas.test.js",
   "node admindash.test.js",
   "node adminwordspage.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/words/dash.test.mjs",
   "node dashbuttons.test.js",
   "node storepapers.test.js",
   "node backendsecurity.test.js",

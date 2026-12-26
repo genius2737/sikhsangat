@@ -1003,7 +1003,7 @@ function ptFormula(cfg) {
       <div style="overflow:auto;max-height:420px;position:relative"><table><thead><tr><th>Bani</th><th>Weight</th><th>Shortest time (seconds)</th></tr></thead>
         <tbody>${d.banis.map((b) => `<tr data-bani="${Number(b.id)}" data-find="${esc(`${b.id} ${b.en} ${b.gurmukhi} ${b.hi}`.toLowerCase())}"><td>${esc(b.en)}<div class="hint">${esc(b.gurmukhi)} · ${Number(b.id)}</div></td>
           <td><input type="number" class="ptW" min="0" max="100" step="1" value="${esc(cfg.weights[b.id] ?? cfg.defaultWeight)}" aria-label="Weight of ${esc(b.en)}" style="width:92px" required></td>
-          <td><input type="number" class="ptS" min="0" max="86400" step="1" value="${esc(cfg.minSeconds[b.id] ?? '')}" aria-label="Shortest time of ${esc(b.en)}" placeholder="from weight" style="width:130px"></td></tr>`).join('')}</tbody></table></div>
+          <td><input type="number" class="ptS" min="0" max="86400" step="1" value="${esc(cfg.minSeconds[b.id] ?? '')}" aria-label="Shortest time of ${esc(b.en)}" placeholder="Auto" data-ours style="width:130px"></td></tr>`).join('')}</tbody></table></div>
       <p class="hint" id="ptNone" hidden>No bani matches.</p></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px"><button type="submit" class="primary">Save formula</button>
       <button type="button" id="ptReset">Put back the proposed numbers</button><span class="ferr" id="ptErr" role="alert"></span></div>
@@ -1296,7 +1296,7 @@ function showCalendarEnd() {
   if (!show) return;
   const [y, m, d] = e.last.split('-').map(Number);
   const day = new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-  $('#calEndsText').innerHTML = `<b>The Calendar's dates ${e.ended ? 'ended' : 'end'} on ${esc(day)}.</b> Add the next year's days ${e.ended ? 'now' : 'before then'}: without them the app shows no days and calendar reminders stop. <a id="goCalendar" role="button" tabindex="0">Open the Calendar list</a>`;
+  $('#calEndsText').innerHTML = (e.ended ? `<b>The Calendar's dates ended on ${esc(day)}.</b> Add the next year's days now:` : `<b>The Calendar's dates end on ${esc(day)}.</b> Add the next year's days before then:`) + ' without them the app shows no days and calendar reminders stop. <a id="goCalendar" role="button" tabindex="0">Open the Calendar list</a>';
   const link = $('#goCalendar');
   link.onclick = () => go(() => showList('events'));
   link.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); link.onclick(); } };
@@ -1617,7 +1617,7 @@ async function showAvLocal() {
   let data;
   try { data = await api('GET', '/admin/amritvela-local'); } catch (e) { return pageError(e, showAvLocal); }
   const cell = (r, i) => (r.status === 'Approved'
-    ? `<div class="hint">${esc(r.licenceNote)}<br>Proof: ${esc(r.proof)}</div><button type="button" class="sm" data-avun="${i}">Remove approval</button>`
+    ? `<div class="hint">${esc(r.licenceNote)}<br><span data-ours>Proof:</span> ${esc(r.proof)}</div><button type="button" class="sm" data-avun="${i}">Remove approval</button>`
     : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}">Approve this file</button>`);
   const render = () => {
     const keep = redraw('_avlocal'); if (!keep) return;
@@ -1628,7 +1628,7 @@ async function showAvLocal() {
       <div class="card section"><p class="hint">${rows.filter((r) => r.status === 'Approved').length} approved of ${rows.length}. Folder: ${esc(data.folder)}. To approve a file, type the licence note and where the written proof is kept. Nothing is downloaded by this page.</p>
       ${rows.length ? '' : '<p>No files are in the index yet. Put the Trust\'s files and amritvela-index.csv in the folder.</p>'}
       <div class="tablewrap"><table><thead><tr><th scope="col">Recording</th><th scope="col">Status</th><th scope="col">Licence note and proof</th></tr></thead><tbody data-typed>
-      ${rows.map((r, i) => `<tr><td><b>${esc(r.title)}</b><div class="hint">${esc(r.file)}${r.fileOnServer ? '' : ' (file not in the folder)'}</div></td><td>${esc(r.status)}</td><td>${cell(r, i)}</td></tr>`).join('')}
+      ${rows.map((r, i) => `<tr><td><b>${esc(r.title)}</b><div class="hint">${esc(r.file)}${r.fileOnServer ? '' : ' <span data-ours>(file not in the folder)</span>'}</div></td><td data-ours>${esc(r.status)}</td><td>${cell(r, i)}</td></tr>`).join('')}
       </tbody></table></div></div>`;
     const send = async (i, body, done) => { try { data = await api('POST', '/admin/amritvela-local', { file: data.rows[i].file, ...body }); toast(done); render(); } catch (e) { toastErr(e); } };
     keep();
@@ -1675,7 +1675,7 @@ async function showAmritvela() {
       ${off ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Amritvela is hidden in the app because <b>${esc(flagLabel('feat_amritvela'))}</b> is off. You can still preview it here.</div></div>` : ''}
       <div class="card section"><div class="pills">${noAudioBtn(view.noAudio, AP.countPlayable(kind, rows).none)}${playCountLine(AP.countPlayable(kind, rows))}${checkAllBtn(kind)}</div>
         <div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Item</th><th scope="col">Source</th></tr></thead><tbody>
-        ${list.map((r) => `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, r, AP.playInfo(kind, r)) || noPlayBadge(AP.playInfo(kind, r))}<button type="button" class="sm" data-avpv="${esc(r.id)}" aria-label="Preview ${esc(r.title)} as the app shows it">Preview</button>${checkBtn(kind, r)}</div>${checkLine(kind, r)}</td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint">YouTube embed</td></tr>`).join('') || '<tr><td colspan="3">Every item here has a link.</td></tr>'}
+        ${list.map((r) => `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, r, AP.playInfo(kind, r)) || noPlayBadge(AP.playInfo(kind, r))}<button type="button" class="sm" data-avpv="${esc(r.id)}" aria-label="Preview ${esc(r.title)} as the app shows it">Preview</button>${checkBtn(kind, r)}</div>${checkLine(kind, r)}</td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint" data-ours>YouTube embed</td></tr>`).join('') || '<tr><td colspan="3" data-ours>Every item here has a link.</td></tr>'}
         </tbody></table></div>
         <p class="hint">Nothing loads until you press Play (the video then shows in the player bar), and nothing plays until you press play inside the video. Play, pause and seeking are YouTube's own controls. Credit: ${esc(AP.AMRITVELA.credit)}.</p></div>`;
     $('#noAudio').onclick = () => { view.noAudio = !view.noAudio; render(); };
@@ -2011,7 +2011,7 @@ async function showPreviews() {
   let lastGroup = '';
   $('#main').innerHTML = `<div class="bar"><div><h1>App screens (Preview)</h1><div class="sub">Screens that have no list here, drawn from the same source the app uses. Read-only: nothing is saved.</div></div></div>
     <div class="card section"><div class="tablewrap"><table><thead><tr><th scope="col">Screen</th><th scope="col">What it shows</th><th scope="col">In the app</th><th scope="col"><span class="sr">Preview</span></th></tr></thead><tbody>
-    ${rows.map((x) => { const head = x.group !== lastGroup; lastGroup = x.group; return `<tr><td>${head ? `<b>${esc(x.group)}</b><div class="hint">` : '<div class="hint">'}${esc(x.row.title)}</div></td><td class="hint">${esc(x.detail)}</td><td>${head ? state(x.flag) : ''}</td>
+    ${rows.map((x) => { const head = x.group !== lastGroup; lastGroup = x.group; return `<tr data-ours><td>${head ? `<b>${esc(x.group)}</b><div class="hint">` : '<div class="hint">'}${esc(x.row.title)}</div></td><td class="hint">${esc(x.detail)}</td><td>${head ? state(x.flag) : ''}</td>
       <td class="act"><button class="sm" data-screen="${esc(x.key)}" aria-label="Preview ${esc(x.row.title)}">Preview</button></td></tr>`; }).join('')}
     </tbody></table></div>
     ${aff.error ? `<p class="hint" style="color:var(--danger)">Could not load the phone affirmations: ${esc(aff.error)}</p>` : ''}
@@ -2094,7 +2094,7 @@ async function showFeatureCheck() {
       <div class="tools">${findBox('fcFind', 'Search features')}<button id="fcAgain">Test again</button></div></div>
     <div class="fc-sum" id="fcSum" aria-live="polite">${summary()}</div>
     <div class="card" id="fcTable"><div class="tablewrap"><table><thead><tr><th scope="col">Feature</th><th scope="col">Switch</th><th scope="col">Items</th><th scope="col">Live test</th><th scope="col">What should work</th></tr></thead><tbody>
-    ${list.map((f, i) => `<tr><td><b>${esc(f.tv ? 'TV app: affirmation lists' : flagLabel(f.flag))}</b>${f.open ? `<div><a href="${esc(AV.openLink(f.open))}" title="Opens this screen on a phone or emulator with the app installed">Open in app</a></div>` : f.tv ? '<div class="hint">On the TV app</div>' : f.admin ? '<div class="hint">In this dashboard</div>' : ''}</td>
+    ${list.map((f, i) => `<tr data-ours><td><b>${esc(f.tv ? 'TV app: affirmation lists' : flagLabel(f.flag))}</b>${f.open ? `<div><a href="${esc(AV.openLink(f.open))}" title="Opens this screen on a phone or emulator with the app installed">Open in app</a></div>` : f.tv ? '<div class="hint">On the TV app</div>' : f.admin ? '<div class="hint">In this dashboard</div>' : ''}</td>
       <td>${f.tv ? '<span class="hint">No switch</span>' : `<span class="fc-state ${isOn(f) ? 'fc-ok' : 'fc-off'}">${isOn(f) ? 'On' : 'Off'}</span>`}</td>
       <td>${items(f)}</td><td id="fc-${i}" style="min-width:200px">${cell(i)}</td>
       <td>${f.works && f.works.length ? `<ul class="fc-works">${f.works.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<span class="hint">No checklist for this switch yet.</span>'}</td></tr>`).join('')}
@@ -2268,7 +2268,7 @@ function renderLibrary() {
   const swId = (kind, i) => `lib-${kind}-${i}`;
   // One switch per heading or artist. "Default" puts it back to what the import set.
   const swCell = (kind, row, i, on) => `<td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-kind="${kind}" data-i="${i}" aria-label="Show ${esc(row.name)} in the app" ${on ? 'checked' : ''}><span></span></label></td>
-    <td>${row.override === null ? '<span class="hint">default</span>' : `<button type="button" data-reset="${kind}" data-i="${i}">Default</button>`}</td>`;
+    <td>${row.override === null ? '<span class="hint" data-ours>default</span>' : `<button type="button" data-reset="${kind}" data-i="${i}">Default</button>`}</td>`;
   const q = libView.q.trim().toLowerCase();
   const artists = L.artists.map((a, i) => ({ a, i })).filter(({ a }) => !q || a.name.toLowerCase().includes(q));
   const keep = redraw('_library'); if (!keep) return;
@@ -2297,7 +2297,7 @@ function renderLibrary() {
       <p class="hint">An artist switch wins over its heading. ${n(L.artists.length)} artists.</p>
       <div class="search" style="margin:8px 0 12px"><input id="libq" type="search" placeholder="Search artists" aria-label="Search artists" value="${esc(libView.q)}"></div>
       <div class="tablewrap"><table><thead><tr><th scope="col">Artist</th><th scope="col">Headings</th><th scope="col">Shown</th><th scope="col">In app</th><th scope="col"><span class="sr">Reset</span></th></tr></thead><tbody>
-      ${artists.map(({ a, i }) => `<tr><td>${esc(a.name)}</td><td>${esc(a.headings.join(', '))}</td><td>${n(a.shown)} / ${n(a.total)}</td>${swCell('artist', a, i, a.shown > 0)}</tr>`).join('') || '<tr><td colspan="5">No artist matches.</td></tr>'}
+      ${artists.map(({ a, i }) => `<tr><td>${esc(a.name)}</td><td>${esc(a.headings.join(', '))}</td><td>${n(a.shown)} / ${n(a.total)}</td>${swCell('artist', a, i, a.shown > 0)}</tr>`).join('') || '<tr><td colspan="5" data-ours>No artist matches.</td></tr>'}
       </tbody></table></div>
     </div>` : `<div class="card">${emptyState('EmptySaved', 'No library yet', 'Run the import on the server (below).')}</div>`}
     ${L.count ? artistsCard() : ''}
@@ -2338,7 +2338,7 @@ function renderTracks() {
   const row = (t) => {
     const info = AP.playInfo(kind, t, playOpts());
     return `<tr><td style="width:1%;vertical-align:top"><div class="row-acts">${playBtn(kind, t, info) || noPlayBadge(info)}<button type="button" class="sm" data-pvt="${esc(t.id)}" aria-label="Preview ${esc(t.title)}">Preview</button>${checkBtn(kind, t)}</div>${checkLine(kind, t)}</td>
-      <td><b>${esc(t.title)}</b><div class="hint">${esc([t.artist || t.listedAs || 'Unknown artist', t.album, t.shown ? '' : 'not shown in the app'].filter(Boolean).join(' · '))}</div></td>
+      <td><b>${esc(t.title)}</b><div class="hint">${[t.artist || t.listedAs ? esc(t.artist || t.listedAs) : '<span data-ours>Unknown artist</span>', esc(t.album || ''), t.shown ? '' : '<span data-ours>not shown in the app</span>'].filter(Boolean).join(' · ')}</div></td>
       <td>${esc(t.heading)}${t.lines ? `<div><span class="badge${AP.showsLines(t.lines) ? ' ok' : ''}">Lines ${esc(t.lines)}</span></div>` : ''}</td>
       <td class="hint">${esc(t.credit || '')}</td></tr>`;
   };
@@ -2358,7 +2358,7 @@ function renderTracks() {
     <p id="trkCount" aria-live="polite"><b>${d.matches ? `${n(from)}&ndash;${n(to)} of ${n(d.matches)}` : '0'}</b> track${d.matches === 1 ? '' : 's'}${d.matches !== d.total ? ` match <span class="hint">(${n(d.total)} in the Library, ${n(d.shown)} shown in the app)</span>` : ` <span class="hint">(the whole Library; ${n(d.shown)} shown in the app)</span>`}</p>
     ${pager('top')}
     <div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Track</th><th scope="col">Heading</th><th scope="col">Source</th></tr></thead><tbody>
-    ${d.tracks.map(row).join('') || `<tr><td colspan="4">${T.noAudio && !T.q.trim() && !T.heading && !T.shown ? 'Every track has something to play.' : 'No track matches.'}</td></tr>`}
+    ${d.tracks.map(row).join('') || `<tr><td colspan="4" data-ours>${T.noAudio && !T.q.trim() && !T.heading && !T.shown ? 'Every track has something to play.' : 'No track matches.'}</td></tr>`}
     </tbody></table></div>
     ${pager('bottom')}`;
   const reload = () => { T.page = 0; loadTracks(); };
@@ -2409,7 +2409,7 @@ function artistsCard() {
       <div class="search" style="flex:1;min-width:200px"><input id="creditq" type="search" placeholder="Title, artist, listing name or id" aria-label="Search tracks for artists" value="${esc(libView.cq)}"></div>
     </div>
     <div class="tablewrap"><table><thead><tr><th scope="col">Track</th><th scope="col">Artist (Roman letters)</th><th scope="col">Gurmukhi (optional)</th><th scope="col">Author</th><th scope="col"><span class="sr">Save</span></th></tr></thead><tbody data-typed>
-    ${page.map(row).join('') || `<tr><td colspan="5">${libView.cmode === 'missing' && !libView.cq.trim() ? 'Every track has an artist.' : 'No track matches.'}</td></tr>`}
+    ${page.map(row).join('') || `<tr><td colspan="5" data-ours>${libView.cmode === 'missing' && !libView.cq.trim() ? 'Every track has an artist.' : 'No track matches.'}</td></tr>`}
     </tbody></table></div>
     ${pages > 1 ? `<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" data-cpage="-1" ${libView.cpage ? '' : 'disabled'}>Previous</button><span class="hint">Page ${libView.cpage + 1} of ${pages} &middot; ${n(rows.length)} tracks</span><button type="button" data-cpage="1" ${libView.cpage < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}
     <h3 style="margin-top:20px">Fill many at once</h3>
@@ -2461,11 +2461,11 @@ function wordsCard(L) {
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
   const rows = W.map((w) => {
     const name = w.title ? `${esc(w.title)}<div class="hint">${esc(w.artist)}</div>` : `<span class="hint">${esc(w.id)} (not in the library)</span>`;
-    if (w.error) return `<tr><td>${name}</td><td colspan="3"><span class="hint">File refused: ${esc(w.error)}</span></td><td></td></tr>`;
+    if (w.error) return `<tr><td>${name}</td><td colspan="3"><span class="hint" data-ours>File refused: ${esc(w.error)}</span></td><td></td></tr>`;
     // Kirtan line timings (the kirtan batch): one line lit at a time; only grade A or B and deployable reach the app.
-    if (w.kind === 'kirtan') return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Timing check: ${esc(w.tier)}. Kirtan lines, grade ${esc(w.grade)}${w.served ? '' : ' (not shown in the app: needs grade A or B and deployable yes)'}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${Number(w.occurrences).toLocaleString()} sung line occurrences</td>
+    if (w.kind === 'kirtan') return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint" data-ours>Timing check: ${esc(w.tier)}. Kirtan lines, grade ${esc(w.grade)}${w.served ? '' : ' (not shown in the app: needs grade A or B and deployable yes)'}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td data-ours>${Number(w.occurrences).toLocaleString()} sung line occurrences</td>
       <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Show kirtan lines for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
-    return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Timing check: ${esc(w.tier)}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${w.notSung.toLocaleString()} of ${w.words.toLocaleString()} (${pct(w.notSung, w.words)}%)</td>
+    return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint" data-ours>Timing check: ${esc(w.tier)}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td data-ours>${w.notSung.toLocaleString()} of ${w.words.toLocaleString()} (${pct(w.notSung, w.words)}%)</td>
       <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Highlight words for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
   }).join('');
   return `<div class="card section"><h2>Word timings</h2>
@@ -2541,8 +2541,8 @@ function renderPothi() {
     ptMap.set(x.id, x);
     return `<span style="white-space:nowrap">${playBtn('library', x, AP.playInfo('library', x, playOpts()))} <button type="button" class="sm" data-pothipv="${esc(x.id)}" aria-label="Preview ${esc(x.title || x.id)}">Preview</button></span>`;
   };
-  const pickRows = (list, empty) => list.length ? `<table><tbody>${list.map((x) => `<tr><td style="width:1%">${pPlay(x)}</td><td>${name(x)}<div class="hint">${tags(x)}</div></td>
-    <td style="text-align:right">${has(x.id) ? '<span class="hint">attached</span>' : `<button type="button" data-attach="${esc(x.id)}">Attach</button>`}</td></tr>`).join('')}</tbody></table>` : `<p class="hint">${empty}</p>`;
+  const pickRows = (list, empty) => list.length ? `<table><tbody>${list.map((x) => `<tr><td style="width:1%">${pPlay(x)}</td><td>${name(x)}<div class="hint" data-ours>${tags(x)}</div></td>
+    <td style="text-align:right">${has(x.id) ? '<span class="hint" data-ours>attached</span>' : `<button type="button" data-attach="${esc(x.id)}">Attach</button>`}</td></tr>`).join('')}</tbody></table>` : `<p class="hint">${empty}</p>`;
   $('#main').innerHTML = `
     <div class="bar"><div><h1>Kirtan Pothi tracks</h1><div class="sub">${Number(D.linked).toLocaleString()} Shabad${D.linked === 1 ? '' : 's'} with tracks &middot; ${Number(D.waiting).toLocaleString()} suggestion${D.waiting === 1 ? '' : 's'} need review &middot; ${Number(D.libraryCount).toLocaleString()} Library tracks shown</div></div>
       ${E ? '' : '<button class="primary" id="pothiAdd">+ Attach tracks to a Shabad</button>'}</div>
@@ -2555,7 +2555,7 @@ function renderPothi() {
       <div class="field"><label for="pothiSource">Source (BaniDB)</label><select id="pothiSource"><option value="">Not set</option>${D.sources.map((x) => `<option value="${esc(x.code)}" ${x.code === E.source ? 'selected' : ''}>${esc(x.code)}: ${esc(x.label)}</option>`).join('')}</select>
         <p class="hint">The app's filter. Set it only when you know it: Amrit Keertan (A) for the Amrit Kirtan collection; Dasam Bani (D) is always its own source, never Guru Granth Sahib.</p></div>
       <h3 style="margin-top:14px">Attached, in the order the app offers them</h3>
-      ${E.tracks.length ? `<table><tbody>${E.tracks.map((x, i) => `<tr><td style="width:1%">${pPlay(x)}</td><td>${name(x)}<div class="hint">${tags(x)}</div></td><td style="text-align:right;white-space:nowrap">
+      ${E.tracks.length ? `<table><tbody>${E.tracks.map((x, i) => `<tr><td style="width:1%">${pPlay(x)}</td><td>${name(x)}<div class="hint" data-ours>${tags(x)}</div></td><td style="text-align:right;white-space:nowrap">
         <button type="button" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Move up">&uarr;</button> <button type="button" data-down="${i}" ${i < E.tracks.length - 1 ? '' : 'disabled'} aria-label="Move down">&darr;</button>
         <button type="button" data-remove="${i}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint">None yet. Without attached tracks the app offers the suggestions below.</p>'}
       <div class="grid2" style="margin-top:14px">
@@ -2572,8 +2572,8 @@ function renderPothi() {
         <div class="search" style="flex:1;min-width:200px"><input id="pothiFindList" type="search" placeholder="Shabad number, line, track title or artist" aria-label="Search the Pothi" value="${esc(pothiView.find)}"></div>
       </div>
       ${rows.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Shabad</th><th scope="col">Tracks</th><th scope="col"><span class="sr">Edit</span></th></tr></thead><tbody>
-      ${page.map((s) => `<tr><td><b>${s.shabadId}</b>${s.ang ? ` <span class="hint">Ang ${s.ang}</span>` : ''}${s.source ? ` <span class="badge">${esc(srcLabel(s.source))}</span>` : ''}${s.first ? `<div lang="pa">${esc(s.first)}</div>` : ''}<div class="hint">${esc(s.label)}</div></td>
-        <td>${s.tracks.map((x) => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">${pPlay(x)}<span>${esc(x.title || x.id)}${tags(x) ? ` <span class="hint">(${tags(x)})</span>` : ''}</span></div>`).join('') || '<span class="hint">Nothing attached yet</span>'}
+      ${page.map((s) => `<tr><td><b>${s.shabadId}</b>${s.ang ? ` <span class="hint" data-ours>Ang ${s.ang}</span>` : ''}${s.source ? ` <span class="badge">${esc(srcLabel(s.source))}</span>` : ''}${s.first ? `<div lang="pa">${esc(s.first)}</div>` : ''}<div class="hint">${esc(s.label)}</div></td>
+        <td>${s.tracks.map((x) => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">${pPlay(x)}<span>${esc(x.title || x.id)}${tags(x) ? ` <span class="hint" data-ours>(${tags(x)})</span>` : ''}</span></div>`).join('') || '<span class="hint" data-ours>Nothing attached yet</span>'}
           ${s.suggested.length ? `<div style="margin-top:8px"><span class="badge">Needs review</span>${s.suggested.map((x) => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
             <span style="flex:1;min-width:180px">${esc(x.title || x.id)}<span class="hint"> &middot; ${esc(x.artist || 'Unknown artist')} &middot; ${esc(why(x))}${tags({ ...x, score: null }) ? ` &middot; ${tags({ ...x, score: null })}` : ''}</span></span>
             ${pPlay(x)}
@@ -2782,7 +2782,7 @@ async function klToolLoad() {
   };
   if (tool === 'moves') {
     $('#main').innerHTML = head(D.history.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Action</th><th scope="col">When</th><th scope="col">Tracks</th><th scope="col">From</th><th scope="col">To</th></tr></thead><tbody>
-      ${D.history.map((h) => `<tr><td style="width:1%">${h.undone ? '<span class="hint">Restored</span>' : `<button type="button" data-klhid="${esc(h.hid)}" aria-label="Restore the move of ${esc(new Date(h.at).toLocaleString())}">Restore</button>`}</td><td>${esc(new Date(h.at).toLocaleString())}${h.kind === 'source' ? '<div class="hint">From the source page, shipped with the app</div>' : ''}</td><td>${h.count.toLocaleString()}</td><td>${h.from.map((x) => esc(x || 'Not known')).join('<br>')}</td><td>${h.to.map(esc).join('<br>')}</td></tr>`).join('')}
+      ${D.history.map((h) => `<tr><td style="width:1%">${h.undone ? '<span class="hint" data-ours>Restored</span>' : `<button type="button" data-klhid="${esc(h.hid)}" aria-label="Restore the move of ${esc(new Date(h.at).toLocaleString())}">Restore</button>`}</td><td>${esc(new Date(h.at).toLocaleString())}${h.kind === 'source' ? '<div class="hint" data-ours>From the source page, shipped with the app</div>' : ''}</td><td>${h.count.toLocaleString()}</td><td>${h.from.map((x) => (x ? esc(x) : '<span data-ours>Not known</span>')).join('<br>')}</td><td>${h.to.map(esc).join('<br>')}</td></tr>`).join('')}
     </tbody></table></div>` : emptyState('EmptySearch', 'No moves yet', 'Moves made with Move to ragi are listed here.'));
     back();
     $$('#main [data-klhid]').forEach((b) => b.onclick = () => post('undo', { hid: b.dataset.klhid }, (r) => `${klCount(r.done)} put back.`));
@@ -2829,9 +2829,9 @@ async function klToolLoad() {
     const page = hits.slice(klView.tpage * KL_PAGE, (klView.tpage + 1) * KL_PAGE);
     $('#klRows').innerHTML = page.length ? `<p class="hint">${hits.length.toLocaleString()} to check</p><div class="tablewrap"><table><thead><tr><th scope="col">Action</th><th scope="col">Ragi value</th><th scope="col">Tracks</th><th scope="col">Example titles</th><th scope="col">Suggested</th></tr></thead><tbody>
       ${page.map((r, i) => `<tr><td style="width:1%"><div class="row-acts">${r.suggested ? `<button type="button" class="sm" data-klok="${i}">Accept suggestion</button>` : ''}<button type="button" class="sm" data-klother="${i}">Move to other ragi</button><button type="button" class="sm" data-klleave="${i}">Leave as is</button></div></td>
-        <td><b>${esc(r.value)}</b><div class="hint">${esc(r.why.join('; '))}</div></td><td>${r.count.toLocaleString()}</td>
-        <td>${r.titles.map(esc).join('<br>')}${r.page ? `<div><a href="${esc(r.page)}" data-inapp class="hint">Source page <span class="i i-open-outline" aria-hidden="true"></span></a></div>` : ''}</td>
-        <td>${r.suggested ? `${esc(r.suggested)}<div class="hint">${r.confidence === 'high' ? 'High: the source page says so' : 'Medium: the other tracks of the page'}</div>` : '<span class="hint">none</span>'}</td></tr>`).join('')}
+        <td><b>${esc(r.value)}</b><div class="hint" data-ours>${esc(r.why.join('; '))}</div></td><td>${r.count.toLocaleString()}</td>
+        <td>${r.titles.map(esc).join('<br>')}${r.page ? `<div><a href="${esc(r.page)}" data-inapp class="hint" data-ours>Source page <span class="i i-open-outline" aria-hidden="true"></span></a></div>` : ''}</td>
+        <td>${r.suggested ? `${esc(r.suggested)}<div class="hint" data-ours>${r.confidence === 'high' ? 'High: the source page says so' : 'Medium: the other tracks of the page'}</div>` : '<span class="hint" data-ours>none</span>'}</td></tr>`).join('')}
     </tbody></table></div>${pages > 1 ? `<div class="pills"><button type="button" data-kltp="-1" ${klView.tpage ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.tpage + 1} of ${pages}</span><button type="button" data-kltp="1" ${klView.tpage < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}` : '<p class="hint">No results.</p>';
     $$('#klRows [data-klok]').forEach((b) => b.onclick = () => { const r = page[b.dataset.klok]; post('move', { ids: r.ids, name: r.suggested }, (x) => `${klCount(x.done)} moved.`); });
     $$('#klRows [data-klother]').forEach((b) => b.onclick = () => klMove(page[b.dataset.klother].ids));
@@ -2907,8 +2907,8 @@ function renderKirtanLib(soft) {
   // The Portals (the Kirtan library list's official pages) come after the recorded tracks: the first screen shows tracks.
   const portalBlock = portals.length && !filtered && !klView.page ? `<h2 id="klPortalsHead">Portals <span class="hint">${n(portals.length)} official pages and playlists, in their own section of the app's Kirtan library</span> <button type="button" class="sm" id="klEditPortals">Edit the Portals</button></h2>
       <div class="tablewrap"><table id="klPortals"><thead><tr><th scope="col" class="kl-pick"><span class="sr">Select</span></th><th scope="col"><span class="sr">Play</span></th><th scope="col">Portal</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
-        ${portals.map((e, i) => `${klTr(e, i, 'klpvp')}<td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}</td><td>${esc(e.ragi || 'Many ragis')}</td>
-          <td>${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint">Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`).join('')}
+        ${portals.map((e, i) => `${klTr(e, i, 'klpvp')}<td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}</td><td>${e.ragi ? esc(e.ragi) : '<span data-ours>Many ragis</span>'}</td>
+          <td>${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint" data-ours>Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`).join('')}
       </tbody></table></div>` : '';
   const max = Math.max(1, ...D.ragas.map((r) => r.count));
   const head = `<h2>${filtered ? 'Entries' : 'Recorded kirtan tracks, grouped by raga'}${portalBlock ? ` <button type="button" class="sm" id="klToPortals">Portals (${n(portals.length)}) below &darr;</button>` : ''}</h2>`;
@@ -2942,12 +2942,12 @@ function renderKirtanLib(soft) {
       ${D.items.length ? `<div class="kl-allm"><label><input type="checkbox" data-klall> Select all on this page</label></div><div class="tablewrap"><table><thead><tr><th scope="col" class="kl-pick"><label><input type="checkbox" data-klall aria-label="Select all on this page" title="Select all on this page"></label></th><th scope="col"><span class="sr">Play</span></th><th scope="col">Shabad or title</th><th scope="col">Raga</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
         ${D.items.map((e, i) => { const prev = D.items[i - 1]; const head = grouped && (!prev || prev.raga !== e.raga);
           const r = byId.get(e.raga);
-          return `${head ? `<tr><th colspan="6" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint">Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `${esc(L.unknownRaga)} <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
+          return `${head ? `<tr><th colspan="6" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint" data-ours>Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `<span data-ours>${esc(L.unknownRaga)}</span> <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
           ${klTr(e, i, 'klpv')}
-            <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint">Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
-            <td style="min-width:110px">${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
-            <td>${esc(e.ragi || 'Not known')}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
-            <td><span class="badge">${e.from === 'library' ? 'Library' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint">Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`; }).join('')}
+            <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint" data-ours>Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
+            <td style="min-width:110px">${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint" data-ours>not known yet</span>'}${e.ang ? `<div class="hint" data-ours>Ang ${e.ang}</div>` : ''}<div class="hint" data-ours>${esc(viaLabel[e.via] || '')}</div></td>
+            <td>${e.ragi ? esc(e.ragi) : '<span data-ours>Not known</span>'}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
+            <td><span class="badge">${e.from === 'library' ? 'Library' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint" data-ours>Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`; }).join('')}
       </tbody></table></div>
       <p class="hint">${n(D.total)} entr${D.total === 1 ? 'y' : 'ies'}${filtered ? ' match' : ''}. Play streams a Library track (or a licensed stream) in the browser from its own link; Preview shows it as the app does. Rows set to open the official page open the source's own page, with credit.</p>
       ${pages > 1 ? `<div class="pills"><button type="button" data-klpage="-1" ${klView.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.page + 1} of ${n(pages)}</span><button type="button" data-klpage="1" ${klView.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
@@ -3081,7 +3081,7 @@ function renderTable(flashId) {
       ${orderable ? `<td class="ord"><div class="wrap"><span class="n">${i + 1}</span>
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}><span class="i i-arrow-up" aria-hidden="true"></span></button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}><span class="i i-arrow-down" aria-hidden="true"></span></button></div></td>` : ''}
-      ${cols.map((c, ci) => `<td${loCls(ci)}><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div>${!ci && view.hidden.has(r.id) ? '<span class="badge">Hidden in the app</span>' : ''}</td>`).join('')}
+      ${cols.map((c, ci) => `<td${loCls(ci)}><div class="cell"${c.type === 'select' ? ' data-ours' : ''} title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div>${!ci && view.hidden.has(r.id) ? '<span class="badge">Hidden in the app</span>' : ''}</td>`).join('')}
       <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${k === 'radio' && r.status === 'hidden' ? reshowBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button>${(schema.hideable || []).includes(k) && (parityOn() || view.hidden.has(r.id)) ? `<button class="sm" data-hide="${esc(r.id)}" aria-label="${view.hidden.has(r.id) ? 'Show' : 'Hide'} ${esc(r[cols[0].key])}">${view.hidden.has(r.id) ? 'Show' : 'Hide'}</button>` : ''}<button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}${k === 'radio' ? stationLine(r) : ''}</td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}">${view.noAudio && !view.q.trim() ? emptyState('EmptySaved', 'Every item here has something to play.') : emptyState('EmptySearch', `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`)}</td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
@@ -3530,10 +3530,10 @@ function alertCard(what, a, sources = []) {
         : `Sent once a day, when the day's text is on this server. ${quiet} No Gurbani is in it. Somebody who asks for this has their daily reminder at a fixed time switched off, so nobody gets two.`}</p>
       ${what === 'hukamnama' ? `<div class="switch-row"><div><b id="alHkL">${esc(flagLabel('feat_hukamnama_alert'))}</b><span class="hint">On by default.${x.last ? ` Last Hukamnama told: ${esc(x.last.date)}.` : ''}</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="alHk" aria-labelledby="alHkL" ${x.on ? 'checked' : ''}><span></span></label></div>` : ''}
       <p><b>${count(x.people, 'person has it on', 'people have it on')}</b>: ${count(x.phones, 'phone', 'phones')}, ${count(x.web, 'browser', 'browsers')}.</p>
-      ${what === 'news' ? `<div class="tablewrap"><table id="alPapers"><thead><tr><th scope="col">Chosen</th><th scope="col">People</th></tr></thead><tbody><tr><td><b>All papers</b></td><td>${x.all}</td></tr>${names.map(([id, name]) => `<tr><td>${esc(name)}</td><td>${x.papers[id] || 0}</td></tr>`).join('')}<tr><td>Important news only</td><td>${x.importantOnly}</td></tr></tbody></table></div>
+      ${what === 'news' ? `<div class="tablewrap"><table id="alPapers"><thead><tr><th scope="col">Chosen</th><th scope="col">People</th></tr></thead><tbody><tr data-ours><td><b>All papers</b></td><td>${x.all}</td></tr>${names.map(([id, name]) => `<tr><td>${esc(name)}</td><td>${x.papers[id] || 0}</td></tr>`).join('')}<tr data-ours><td>Important news only</td><td>${x.importantOnly}</td></tr></tbody></table></div>
       <form id="alDayForm" data-typed><label for="alDay">At most how many alerts a day for one person (1 to ${x.perDayMax})</label><div class="accentrow"><input id="alDay" type="number" min="1" max="${x.perDayMax}" required value="${x.perDay}"><button type="submit">Save</button></div></form>` : ''}
       <p style="margin-top:12px"><button type="button" id="alTest">Send a test to this browser</button> <span class="hint" id="alTestSaid" role="status"></span></p>
-      <h3>Last sends</h3>${log.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Kind</th><th scope="col">What</th><th scope="col">How it went</th></tr></thead><tbody>${log.map((r) => `<tr><td>${esc(new Date(r.at).toLocaleString())}</td><td>${esc(WHAT[r.what] || r.what)}</td><td>${esc(r.text)}</td><td>${went(r)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing sent yet.</p>'}</div>`;
+      <h3>Last sends</h3>${log.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Kind</th><th scope="col">What</th><th scope="col">How it went</th></tr></thead><tbody>${log.map((r) => `<tr><td>${esc(new Date(r.at).toLocaleString())}</td><td data-ours>${esc(WHAT[r.what] || r.what)}</td><td>${esc(r.text)}</td><td data-ours>${went(r)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing sent yet.</p>'}</div>`;
 }
 // A real push to the browser this dashboard is open in: its own worker (/admin/alert-sw.js, the app's own file) and its own
 // push address, which the server uses once and does not keep.
@@ -3569,17 +3569,17 @@ async function showHukam() {
   const when = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const chip = (cls, text) => `<span class="fc-state ${cls}">${esc(text)}</span>`;
   const karaoke = (t) => !t ? chip('fc-off', 'Follow along') : t.error ? chip('fc-error', 'Timings refused') : t.served ? chip('fc-ok', 'Grade ' + t.grade) : chip('fc-empty', `Grade ${t.grade}, not shown`);
-  const link = (u, label) => (u ? `<div><a href="${esc(u)}" data-inapp>${esc(label)}</a></div><audio controls preload="none" src="${esc(u)}" style="width:220px;height:32px;margin-top:4px"></audio>` : '<span class="hint">none</span>');
+  const link = (u, label) => (u ? `<div><a href="${esc(u)}" data-inapp>${esc(label)}</a></div><audio controls preload="none" src="${esc(u)}" style="width:220px;height:32px;margin-top:4px"></audio>` : '<span class="hint" data-ours>none</span>');
   const rows = d.days.map((x) => `<tr>
-      <th scope="row">${esc(x.date)}${x.date === d.today ? ' <span class="hint">(today)</span>' : ''}</th>
+      <th scope="row">${esc(x.date)}${x.date === d.today ? ' <span class="hint" data-ours>(today)</span>' : ''}</th>
       <td>${x.ang ? esc(x.ang) : '–'}${x.angCheck === 'differs' ? ' ' + chip('fc-error', 'SGPC shows another Ang') : x.angCheck === 'same' ? ' ' + chip('fc-ok', 'same on SGPC') : ''}</td>
-      <td>${x.lines ? chip('fc-ok', x.lines + ' lines') : chip('fc-error', 'no text')}${x.banidbError ? `<div class="hint">BaniDB: ${esc(x.banidbError)}</div>` : ''}</td>
-      <td>${link(x.audio, 'Hukamnama Audio')}${x.sgpcError ? `<div class="hint">SGPC: ${esc(x.sgpcError)}</div>` : ''}</td>
-      <td>${link(x.katha, 'Katha Audio')}</td>
+      <td>${x.lines ? chip('fc-ok', x.lines + ' lines') : chip('fc-error', 'no text')}${x.banidbError ? `<div class="hint" data-ours>BaniDB: ${esc(x.banidbError)}</div>` : ''}</td>
+      <td data-ours>${link(x.audio, 'Hukamnama Audio')}${x.sgpcError ? `<div class="hint" data-ours>SGPC: ${esc(x.sgpcError)}</div>` : ''}</td>
+      <td data-ours>${link(x.katha, 'Katha Audio')}</td>
       <td>${karaoke(x.timings)}</td>
       <td class="hint">${esc(when(x.fetchedAt))}</td>
       <td><button type="button" class="sm" data-refetch="${esc(x.date)}" aria-label="Refetch ${esc(x.date)}">Refetch</button></td></tr>`).join('');
-  const logRows = d.log.map((e) => `<tr><td class="hint">${esc(when(e.at))}</td><td>${esc(e.date)}</td><td>${esc(e.reason)}</td><td>${esc(e.banidb)}</td><td>${esc(e.sgpc)}${e.note ? `<div class="hint">${esc(e.note)}</div>` : ''}</td><td>${e.complete ? chip('fc-ok', 'complete') : chip('fc-empty', 'not complete')}</td></tr>`).join('');
+  const logRows = d.log.map((e) => `<tr data-ours><td class="hint">${esc(when(e.at))}</td><td>${esc(e.date)}</td><td>${esc(e.reason)}</td><td>${esc(e.banidb)}</td><td>${esc(e.sgpc)}${e.note ? `<div class="hint">${esc(e.note)}</div>` : ''}</td><td>${e.complete ? chip('fc-ok', 'complete') : chip('fc-empty', 'not complete')}</td></tr>`).join('');
   $('#main').innerHTML = `<div class="bar"><div><h1>Daily Hukamnama</h1><div class="sub">${d.featureOn ? '<b>On in the app</b>' : '<b>Off in the app</b> (nothing is fetched by the schedule while it is off; Refetch still works here)'} · runs at ${esc(d.slots.join(', '))} ${esc(d.timezone)} · next ${esc(d.nextRun.slot)} on ${esc(d.nextRun.date)} (${esc(when(d.nextRun.at))} here)</div></div></div>
     ${d.featureOn ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${esc(flagLabel('feat_daily_hukamnama'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     <div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> only the date, the Ang and the two audio links are read from <a href="${esc(d.sgpcPage)}" data-inapp>the SGPC page</a>; the text is from BaniDB. The app plays SGPC's own link and names SGPC (${esc(d.credit.audio)}). Audio is never downloaded, stored or proxied by this server. Permission from SGPC to link their audio is the owner's job.</div></div>
@@ -3621,9 +3621,9 @@ async function showNews() {
   const live = v.on ? (v.alertsOn ? 'News on in the app · alerts on' : 'News on in the app · alerts off') : 'News hidden in the app (switch off)';
   const alertRow = (a) => {
     const can = { approve: ['waiting', 'pending', 'held'].includes(a.status), reject: ['waiting', 'pending', 'approved', 'held'].includes(a.status), send: ['waiting', 'pending', 'approved', 'held'].includes(a.status) };
-    return `<tr><td>${esc(when(a.createdAt))}</td><td><b>${esc(STATUS[a.status] || a.status)}</b>${a.status === 'sent' ? `<br><span class="hint">${esc(when(a.sentAt))}</span>` : a.sendAt && ['pending', 'approved'].includes(a.status) ? `<br><span class="hint">at ${esc(when(a.sendAt))}</span>` : ''}</td>
-      <td>${esc(a.categoryLabel)}</td><td>${link(a.link, a.title)}<br><span class="hint">${esc(a.sourceName)}${a.official ? ' (official)' : ''} · papers: ${esc(a.papers.join(', '))}</span></td>
-      <td class="hint">${esc(a.reason)}</td>
+    return `<tr><td>${esc(when(a.createdAt))}</td><td data-ours><b>${esc(STATUS[a.status] || a.status)}</b>${a.status === 'sent' ? `<br><span class="hint">${esc(when(a.sentAt))}</span>` : a.sendAt && ['pending', 'approved'].includes(a.status) ? `<br><span class="hint">at ${esc(when(a.sendAt))}</span>` : ''}</td>
+      <td data-ours>${esc(a.categoryLabel)}</td><td>${link(a.link, a.title)}<br><span class="hint">${esc(a.sourceName)}${a.official ? ' <span data-ours>(official)</span>' : ''} · <span data-ours>papers:</span> ${esc(a.papers.join(', '))}</span></td>
+      <td class="hint" data-ours>${esc(a.reason)}</td>
       <td style="white-space:nowrap">${can.approve ? `<button type="button" class="sm" data-act="approve" data-id="${esc(a.id)}">Approve</button> ` : ''}${can.reject ? `<button type="button" class="sm danger" data-act="reject" data-id="${esc(a.id)}">Reject</button> ` : ''}${can.send ? `<button type="button" class="sm primary" data-act="send" data-id="${esc(a.id)}">Send now</button>` : ''}</td></tr>`;
   };
   $('#main').innerHTML = `<div class="bar"><div><h1>News and alerts</h1><div class="sub"><b>${esc(live)}</b> · ${v.people.news.people} ${v.people.news.people === 1 ? 'person has' : 'people have'} alerts on · feeds read every ${v.limits.pollMinutes} minutes</div></div>
@@ -3655,12 +3655,12 @@ async function showNews() {
         <div><button type="submit" class="primary">Add source</button></div>
       </form></div>
     <div class="card section"><h2>Sources</h2><div class="tablewrap"><table><thead><tr><th scope="col">Source</th><th scope="col">Language</th><th scope="col">Last read</th><th scope="col">Headlines</th><th scope="col">On</th></tr></thead><tbody>
-      ${v.sources.map((s) => `<tr><td>${link(s.site, s.name)}${s.official ? ' <span class="hint">official</span>' : ''}<br><span class="hint">${esc(s.feed)}</span><br><span class="hint">Licence and terms: ${esc(s.terms || 'Not written')}</span>${s.custom ? `<br><button type="button" class="sm danger" data-src-del="${esc(s.id)}">Remove ${esc(s.name)}</button>` : ''}</td><td>${esc(s.lang)}</td>
-        <td>${esc(when(s.lastFetch))}${s.lastError ? `<br><span class="err">${esc(s.lastError)}</span>` : s.lastStatus ? `<br><span class="hint">HTTP ${s.lastStatus}</span>` : ''}</td><td>${s.items}</td>
+      ${v.sources.map((s) => `<tr><td>${link(s.site, s.name)}${s.official ? ' <span class="hint" data-ours>official</span>' : ''}<br><span class="hint">${esc(s.feed)}</span><br><span class="hint" data-ours>Licence and terms: ${esc(s.terms || 'Not written')}</span>${s.custom ? `<br><button type="button" class="sm danger" data-src-del="${esc(s.id)}">Remove ${esc(s.name)}</button>` : ''}</td><td data-ours>${esc(s.lang)}</td>
+        <td>${esc(when(s.lastFetch))}${s.lastError ? `<br><span class="err" data-ours>${esc(s.lastError)}</span>` : s.lastStatus ? `<br><span class="hint" data-ours>HTTP ${s.lastStatus}</span>` : ''}</td><td>${s.items}</td>
         <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-src="${esc(s.id)}" aria-label="Show ${esc(s.name)} in the app" ${s.on ? 'checked' : ''}><span></span></label></td></tr>`).join('')}</tbody></table></div>
-      <p class="hint">Checked and left out: ${v.notIncluded.map((x) => `${link(x.site, x.name)} (${esc(x.why)})`).join('; ')}.</p></div>
+      <p class="hint">Checked and left out:</p><ul class="hint">${v.notIncluded.map((x) => `<li>${link(x.site, x.name)}<div>${esc(x.why)}</div></li>`).join('')}</ul></div>
     <div class="card section"><h2>Audit log</h2>${v.audit.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Step</th><th scope="col">By</th><th scope="col">Headline</th><th scope="col">Reason</th></tr></thead><tbody>
-      ${v.audit.map((e) => `<tr><td>${esc(when(e.at))}</td><td>${esc(e.action)}</td><td>${esc(e.by)}</td><td>${esc(e.title)}</td><td class="hint">${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing yet.</p>'}</div>
+      ${v.audit.map((e) => `<tr><td>${esc(when(e.at))}</td><td data-ours>${esc(e.action)}</td><td data-ours>${esc(e.by)}</td><td>${esc(e.title)}</td><td class="hint"${/^(hidden|shown|own-|photo-|source-)/.test(e.action) ? '' : ' data-ours'}>${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing yet.</p>'}</div>
     <div class="card section"><h2>Your own news</h2><p class="hint">Your own items show in the app's News list under the name Sangat Saathi, with the text you write here (a tap shows it in the app). The link is optional.</p>
       <form id="nwOwnForm" data-typed class="grid" style="gap:8px">
         <input type="hidden" id="nwOwnId">
@@ -3670,7 +3670,7 @@ async function showNews() {
         <label for="nwOwnTopic">Topic</label><select id="nwOwnTopic">${(v.topics || []).map((x) => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select>
         <div><button type="submit" class="primary" id="nwOwnSave">Add to News</button> <button type="button" id="nwOwnCancel" hidden>Cancel</button></div>
       </form>
-      ${v.own.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Added</th><th scope="col">Headline</th><th scope="col">Actions</th></tr></thead><tbody>${v.own.map((o) => `<tr><td>${esc(when(o.published))}</td><td><b>${esc(o.title)}</b>${o.hidden ? ' <span class="hint">(hidden)</span>' : ''}<br><span class="hint">${esc(o.snippet)}</span></td>
+      ${v.own.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Added</th><th scope="col">Headline</th><th scope="col">Actions</th></tr></thead><tbody>${v.own.map((o) => `<tr><td>${esc(when(o.published))}</td><td><b>${esc(o.title)}</b>${o.hidden ? ' <span class="hint" data-ours>(hidden)</span>' : ''}<br><span class="hint">${esc(o.snippet)}</span></td>
         <td style="white-space:nowrap"><button type="button" class="sm" data-own-edit="${esc(o.id)}">Edit</button> <button type="button" class="sm" data-hide="${esc(o.id)}" data-hidden="${o.hidden ? 1 : 0}">${o.hidden ? 'Show' : 'Hide'}</button> <button type="button" class="sm danger" data-own-del="${esc(o.id)}">Delete</button> ${historyBtn('news', o.title, o.id)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">None yet.</p>'}</div>
     <div class="card section"><h2>Latest headlines</h2><p class="hint">Hide takes a headline out of the app at once; Show puts it back.</p>${v.headlines.length ? `<ul>${v.headlines.map((h) => `<li>${h.hidden ? '<s>' : ''}${link(h.link, h.title)}${h.hidden ? '</s> <b>hidden</b>' : ''} <span class="hint">${esc(h.sourceName)} · ${esc(when(h.published))} · ${esc(h.topic)}</span> <button type="button" class="sm" data-hide="${esc(h.id)}" data-hidden="${h.hidden ? 1 : 0}" aria-label="${h.hidden ? 'Show' : 'Hide'}: ${esc(h.title)}">${h.hidden ? 'Show' : 'Hide'}</button></li>`).join('')}</ul>` : '<p class="hint">No headlines yet. Switch News on, then Read the feeds now.</p>'}</div>
     <div class="card section"><h2>Photo Gallery</h2><p class="hint">Shown in the app under News. Only you (the dashboard sign-in) can add photos. Add only photos you took, or that you have written permission to use, and say so in the credit: a photo cannot be added without it. JPEG, PNG or WebP, up to ${Math.round(v.galleryLimits.maxBytes / 1e6)} MB. Never use photos from the papers' stories.${v.on ? '' : ' The photos show here and in the app once News is switched on.'}</p>
@@ -3781,7 +3781,7 @@ async function showGSound() {
   const rows = d.items.filter((x) => (!gsView.kind || x.kind === gsView.kind) && (!gsView.status || x.status === gsView.status)
     && (!q || [x.text, x.name, x.roman, x.english, x.key].join(' ').toLowerCase().includes(q)));
   const row = (x) => `<div class="fb-item" data-key="${esc(x.key)}">
-      <div class="fb-meta"><b lang="pa" style="color:var(--ink);font-size:1.4em">${esc(x.text)}</b><span>${esc([x.name, x.roman, x.english].filter(Boolean).join(' · '))}</span>
+      <div class="fb-meta"><b lang="pa" style="color:var(--ink);font-size:1.4em">${esc(x.text)}</b><span>${esc([x.name, x.roman].filter(Boolean).join(' · '))}</span>${x.english ? `<span>${esc(x.english)}</span>` : ''}
         <span class="fb-tag ${x.status === 'approved' ? '' : 'new'}">${esc(gsStatus[x.status])}</span></div>
       ${x.status !== 'none' ? `<div class="fb-meta">${x.inApp ? 'Recorded in the app · ' : ''}Speaker: <b style="color:var(--ink)">${esc(x.speaker)}</b> · Licence note: ${esc(x.licence)} · ${Math.round(x.bytes / 1000)} KB</div>` : ''}
       <div class="fb-acts">
@@ -4125,7 +4125,7 @@ async function showProfessionals() {
   const tag = { pending: 'Waiting for approval', approved: 'Public', hidden: 'Hidden', rejected: 'Rejected' };
   const item = (x) => `<div class="fb-item ${x.status === 'pending' ? 'is-new' : ''}" data-id="${esc(x.id)}">
       <div class="fb-meta"><span class="fb-tag ${x.status === 'pending' ? 'new' : ''}">${esc(tag[x.status])}</span><b style="color:var(--ink)">${esc(name(x.profession))}</b><span>· ${esc(x.city)}</span><span>· sent ${esc(new Date(x.createdAt).toLocaleDateString())}</span></div>
-      <div class="fb-text"><b>${esc(x.name)}</b>\n${Number(x.experience)} years · ${esc(langs(x.languages))}</div>
+      <div class="fb-text" style="margin-bottom:0"><b>${esc(x.name)}</b></div><div style="margin-bottom:8px">${Number(x.experience)} years · ${esc(langs(x.languages))}</div>
       <div class="fb-meta" style="margin-bottom:10px">Phone (shown to everyone once public; they agreed): <b style="color:var(--ink);user-select:all">${esc(x.phone)}</b> · Registration number (only you see it, check it before you approve): <b style="color:var(--ink);user-select:all">${esc(x.registration)}</b></div>
       <div class="fb-acts">
         ${x.status === 'approved' ? '<button type="button" data-act="hide">Hide</button>' : x.status === 'hidden' ? '<button type="button" class="primary" data-act="show">Show again</button>' : '<button type="button" class="primary" data-act="approve">Approve</button>'}
@@ -4485,7 +4485,7 @@ async function showTitles() {
       <button id="tiSuggest" type="button">Show machine suggestion</button> <button id="tiSave" type="button" class="primary">Save</button></div>
     <div class="card section"><label for="tiFind">Search typed titles</label><input id="tiFind" type="search" aria-label="Search typed titles" value="${esc(q.q)}"></div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Kind and id</th><th scope="col">English</th><th scope="col">Punjabi</th><th scope="col">Hindi</th><th scope="col"></th></tr></thead><tbody id="tiBody"></tbody></table></div></div>`;
-  const draw = () => { $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint">No titles typed yet.</td></tr>'; };
+  const draw = () => { $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint" data-ours>No titles typed yet.</td></tr>'; };
   draw();
   $('#tiBody').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = d.rows[+b.dataset.i]; const k = r.key.split(':'); $('#tiKind').value = k[0]; $('#tiId').value = k.slice(1).join(':'); $('#tiEn').value = r.en || ''; $('#tiPa').value = r.pa || ''; $('#tiHi').value = r.hi || ''; sentBoxes($('#tiId').parentNode); $('#tiId').focus(); };
   let finding = 0;
@@ -4513,9 +4513,9 @@ async function showCannotPlay() {
     const f = $('#cpList').value;
     const words = ($('#cpQ') ? $('#cpQ').value : '').trim().toLowerCase().split(/\s+/).filter(Boolean);
     const rows = d.items.filter((i) => (!f || i.listLabel === f) && words.every((w) => `${i.listLabel} ${i.title} ${i.host} ${i.reason}`.toLowerCase().includes(w)));
-    $('#cpBody').innerHTML = rows.slice(0, 500).map((i) => `<tr><td>${esc(i.listLabel)}</td><td><b>${esc(i.title)}</b><br><span class="hint">${esc(i.host)}</span></td><td>${esc(i.reason)}</td><td class="hint">${esc(where(i))}</td></tr>`).join('')
-      + (rows.length > 500 ? `<tr><td colspan="4" class="hint">${rows.length - 500} more: pick one list above.</td></tr>` : '')
-      + (words.length && !rows.length ? '<tr><td colspan="4">No results.</td></tr>' : '');
+    $('#cpBody').innerHTML = rows.slice(0, 500).map((i) => `<tr><td data-ours>${esc(i.listLabel)}</td><td><b>${esc(i.title)}</b><br><span class="hint">${esc(i.host)}</span></td><td data-ours>${esc(i.reason)}</td><td class="hint" data-ours>${esc(where(i))}</td></tr>`).join('')
+      + (rows.length > 500 ? `<tr data-ours><td colspan="4" class="hint">${rows.length - 500} more: pick one list above.</td></tr>` : '')
+      + (words.length && !rows.length ? '<tr data-ours><td colspan="4">No results.</td></tr>' : '');
   };
   $('#cpList').onchange = draw; if ($('#cpQ')) $('#cpQ').oninput = draw; draw();
 }
@@ -4559,10 +4559,10 @@ function renderBaniGaps(sent) {
         <div style="margin-top:8px"><button type="submit" class="primary">${e ? 'Save changes' : 'Attach recording'}</button>${e ? ' <button type="button" id="bgCancel">Cancel</button>' : ''}</div>
       </form></div>
     <div class="card section"><h2>Attached recordings (${bgView.rows.length})</h2>
-      ${bgView.rows.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Bani</th><th scope="col">Title</th><th scope="col">Reciter</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${bgView.rows.map((r) => `<tr><td>${esc(r.baniId)}</td><td>${esc(r.title)}<div class="hint">${esc(r.licenceNote)}</div></td><td>${esc(r.artist)}</td><td>${r.approved ? 'Approved, shown' : 'Not approved, hidden'}</td><td><div class="row-acts"><button type="button" class="sm" data-bgedit="${esc(r.id)}" aria-label="Edit ${esc(r.title)}">Edit</button><button type="button" class="sm" data-bgrm="${esc(r.id)}" aria-label="Remove ${esc(r.title)}">Remove</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing attached yet.</p>'}</div>
+      ${bgView.rows.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Bani</th><th scope="col">Title</th><th scope="col">Reciter</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${bgView.rows.map((r) => `<tr><td>${esc(r.baniId)}</td><td>${esc(r.title)}<div class="hint">${esc(r.licenceNote)}</div></td><td>${esc(r.artist)}</td><td data-ours>${r.approved ? 'Approved, shown' : 'Not approved, hidden'}</td><td><div class="row-acts"><button type="button" class="sm" data-bgedit="${esc(r.id)}" aria-label="Edit ${esc(r.title)}">Edit</button><button type="button" class="sm" data-bgrm="${esc(r.id)}" aria-label="Remove ${esc(r.title)}">Remove</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing attached yet.</p>'}</div>
     <div class="card section"><h2>Every bani</h2>
       <div class="field"><label for="bgq">Find a bani</label><input id="bgq" type="search" value="${esc(bgView.q)}" autocomplete="off"></div>
-      ${gaps.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">No.</th><th scope="col">Bani</th><th scope="col">Audio</th><th scope="col">Why</th></tr></thead><tbody>${gaps.map((g) => `<tr><td>${esc(g.baniId)}</td><td>${esc(g.name)}<div class="hint">${esc(g.gurmukhi)}</div></td><td>${esc(g.status)}</td><td>${esc(g.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">No bani has that name.</p>'}</div>`;
+      ${gaps.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">No.</th><th scope="col">Bani</th><th scope="col">Audio</th><th scope="col">Why</th></tr></thead><tbody>${gaps.map((g) => `<tr><td>${esc(g.baniId)}</td><td>${esc(g.name)}<div class="hint">${esc(g.gurmukhi)}</div></td><td data-ours>${esc(g.status)}</td><td data-ours>${esc(g.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">No bani has that name.</p>'}</div>`;
   if (!sent) keep(); // typed words stay while a bani is looked for or another recording is removed
   const form = $('#bgForm');
   form.onsubmit = async (ev) => {
@@ -4669,15 +4669,15 @@ function renderAudioClean() {
   const { num, signed } = AC;
   $('#acTbl').innerHTML = `<table><thead><tr><th scope="col">File</th><th scope="col">Before &rarr; after</th><th scope="col">Listen</th><th scope="col">Decision</th></tr></thead><tbody>
     ${items.map((it, i) => { const r = it.row, st = AC_STATUS[r.status] || ['fc-off', r.status]; return `<tr>
-      <td><b>${esc(r.file)}</b><div><span class="fc-state ${st[0]}">${esc(st[1])}</span></div>${r.reason ? `<div class="hint">${esc(r.reason)}</div>` : ''}</td>
-      <td class="ac-num">${r.status === 'skipped' || r.status === 'failed' ? '<span class="hint">—</span>' : `Length ${num(r.duration_before_s, ' s')} &rarr; ${num(r.duration_after_s, ' s')} (${num(r.duration_change_pct, '%')})<br>
+      <td><b>${esc(r.file)}</b><div><span class="fc-state ${st[0]}">${esc(st[1])}</span></div>${r.reason ? `<div class="hint" data-ours>${esc(r.reason)}</div>` : ''}</td>
+      <td class="ac-num" data-ours>${r.status === 'skipped' || r.status === 'failed' ? '<span class="hint">—</span>' : `Length ${num(r.duration_before_s, ' s')} &rarr; ${num(r.duration_after_s, ' s')} (${num(r.duration_change_pct, '%')})<br>
         Loudness ${num(r.loudness_before_lufs)} &rarr; ${num(r.loudness_after_lufs)} LUFS<br>Noise floor ${num(r.noise_floor_before_db)} &rarr; ${num(r.noise_floor_after_db)} dB<br>
         Voice band ${num(r.voice_band_before_db)} &rarr; ${num(r.voice_band_after_db)} dB, share ${signed(r.voice_share_change_db, ' dB')}<br>Above the noise ${signed(r.noise_gap_change_db, ' dB')}`}</td>
-      <td>${r.status === 'skipped' ? '<span class="hint">Not played</span>' : `<div class="ac-ab">
-        <b>A</b>${it.a ? `<audio controls preload="metadata" data-ab="a${i}" src="${esc(url(it.a))}" aria-label="A, before: ${esc(r.file)}"></audio>` : '<span class="hint">Original not in the opened folder</span>'}
-        <b>B</b>${it.b ? `<audio controls preload="metadata" data-ab="b${i}" src="${esc(url(it.b))}" aria-label="B, after: ${esc(r.file)}"></audio>` : `<span class="hint">${it.reviewable ? 'Cleaned copy not in the opened folder' : 'No cleaned copy: keep the original'}</span>`}</div>
+      <td>${r.status === 'skipped' ? '<span class="hint" data-ours>Not played</span>' : `<div class="ac-ab">
+        <b>A</b>${it.a ? `<audio controls preload="metadata" data-ab="a${i}" src="${esc(url(it.a))}" aria-label="A, before: ${esc(r.file)}"></audio>` : '<span class="hint" data-ours>Original not in the opened folder</span>'}
+        <b>B</b>${it.b ? `<audio controls preload="metadata" data-ab="b${i}" src="${esc(url(it.b))}" aria-label="B, after: ${esc(r.file)}"></audio>` : `<span class="hint" data-ours>${it.reviewable ? 'Cleaned copy not in the opened folder' : 'No cleaned copy: keep the original'}</span>`}</div>
         ${it.a && it.b ? `<button type="button" data-swap="${i}" style="margin-top:6px">Switch A / B here</button>` : ''}`}</td>
-      <td id="ac-d-${i}">${it.reviewable ? acDecisionCell(i, r, map) : '<span class="hint">Nothing to decide</span>'}</td></tr>`; }).join('')}
+      <td id="ac-d-${i}">${it.reviewable ? acDecisionCell(i, r, map) : '<span class="hint" data-ours>Nothing to decide</span>'}</td></tr>`; }).join('')}
     </tbody></table>`;
   const audios = $$('#acTbl audio');
   // One sound at a time: starting A or B pauses every other player on the page, and the dashboard's player bar.

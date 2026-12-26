@@ -8,15 +8,15 @@
 (function (root) {
   const PA = {
     // App words (adminappwords.js)
-    'App words': 'ਐਪ ਦੇ ਸ਼ਬਦ', 'Every word the app shows: names of tabs, screens, buttons, Granths and banis. Change one here and the app shows yours, everywhere it stands.': 'ਐਪ ਦਾ ਹਰ ਸ਼ਬਦ: ਟੈਬਾਂ, ਪੰਨਿਆਂ, ਬਟਨਾਂ, ਗ੍ਰੰਥਾਂ ਅਤੇ ਬਾਣੀਆਂ ਦੇ ਨਾਂ। ਇੱਥੇ ਬਦਲੋ ਤਾਂ ਐਪ ਹਰ ਥਾਂ ਤੁਹਾਡਾ ਸ਼ਬਦ ਦਿਖਾਉਂਦੀ ਹੈ।',
+    'App words': 'ਐਪ ਦੇ ਸ਼ਬਦ', 'Every word the app shows: names of tabs, screens, buttons, Granths and banis. Change one here and the app shows yours, everywhere it stands.': 'ਐਪ ਦਾ ਹਰ ਸ਼ਬਦ: ਟੈਬਾਂ, ਪੰਨਿਆਂ, ਬਟਨਾਂ, ਗ੍ਰੰਥਾਂ ਅਤੇ ਬਾਣੀਆਂ ਦੇ ਨਾਮ। ਇੱਥੇ ਬਦਲੋ ਤਾਂ ਐਪ ਹਰ ਥਾਂ ਤੁਹਾਡਾ ਸ਼ਬਦ ਦਿਖਾਉਂਦੀ ਹੈ।',
     'Find a word in English, Punjabi or Hindi': 'ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਸ਼ਬਦ ਲੱਭੋ', 'Part of the app': 'ਐਪ ਦਾ ਹਿੱਸਾ', 'Only changed': 'ਸਿਰਫ਼ ਬਦਲੇ ਹੋਏ', 'Changed': 'ਬਦਲਿਆ', 'Original:': 'ਮੂਲ:', 'Nothing matches': 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ', 'No word is changed': 'ਕੋਈ ਸ਼ਬਦ ਨਹੀਂ ਬਦਲਿਆ',
     'Back to the original': 'ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ', 'Back to the original?': 'ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ ਲਿਆਉਣਾ ਹੈ?', 'the original': 'ਮੂਲ ਸ਼ਬਦ', 'Not used by the app any more': 'ਐਪ ਹੁਣ ਇਹ ਨਹੀਂ ਵਰਤਦੀ', 'English: original': 'ਅੰਗਰੇਜ਼ੀ: ਮੂਲ', 'Punjabi: original': 'ਪੰਜਾਬੀ: ਮੂਲ', 'Hindi: original': 'ਹਿੰਦੀ: ਮੂਲ',
     'English: shown in the app': 'ਅੰਗਰੇਜ਼ੀ: ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'Punjabi: shown in the app': 'ਪੰਜਾਬੀ: ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'Hindi: shown in the app': 'ਹਿੰਦੀ: ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'An empty box goes back to the original.': 'ਡੱਬਾ ਖ਼ਾਲੀ ਛੱਡੋ ਤਾਂ ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ।',
     'Keep these as written, the app fills them in:': 'ਇਹ ਇਵੇਂ ਹੀ ਰੱਖੋ, ਐਪ ਇਨ੍ਹਾਂ ਨੂੰ ਆਪ ਭਰਦੀ ਹੈ:', 'Not written: the app shows the English.': 'ਨਹੀਂ ਲਿਖਿਆ: ਐਪ ਅੰਗਰੇਜ਼ੀ ਦਿਖਾਉਂਦੀ ਹੈ।', 'The app writes no words of its own here.': 'ਇੱਥੇ ਐਪ ਦੇ ਆਪਣੇ ਸ਼ਬਦ ਨਹੀਂ ਹਨ।',
-    'Some screens word it another way:': 'ਕੁਝ ਪੰਨੇ ਇਸ ਨੂੰ ਹੋਰ ਤਰ੍ਹਾਂ ਲਿਖਦੇ ਹਨ:', 'Your word replaces these too.': 'ਤੁਹਾਡਾ ਸ਼ਬਦ ਇਨ੍ਹਾਂ ਦੀ ਥਾਂ ਵੀ ਆਵੇਗਾ।', 'The Granths and Gutkas lists show the name given in the Structure editor:': 'ਗ੍ਰੰਥ ਅਤੇ ਗੁਟਕੇ ਦੀਆਂ ਸੂਚੀਆਂ ਤਰਤੀਬ ਵਾਲੇ ਪੰਨੇ ਤੇ ਦਿੱਤਾ ਨਾਂ ਦਿਖਾਉਂਦੀਆਂ ਹਨ:',
-    'Open the Structure editor': 'ਤਰਤੀਬ ਵਾਲਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', 'Good to know': 'ਜਾਣਨ ਵਾਲੀ ਗੱਲ', 'Try one word, or another part of the app.': 'ਇੱਕ ਸ਼ਬਦ ਨਾਲ ਲੱਭੋ, ਜਾਂ ਐਪ ਦਾ ਹੋਰ ਹਿੱਸਾ ਚੁਣੋ।',
-    'Saved. The app shows it within five minutes.': 'ਸਾਂਭਿਆ ਗਿਆ। ਐਪ ਪੰਜ ਮਿੰਟਾਂ ਵਿੱਚ ਦਿਖਾਏਗੀ।', 'The original is back. The app shows it within five minutes.': 'ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ ਆ ਗਿਆ। ਐਪ ਪੰਜ ਮਿੰਟਾਂ ਵਿੱਚ ਦਿਖਾਏਗੀ।', 'Nothing was different.': 'ਕੁਝ ਵੱਖਰਾ ਨਹੀਂ ਸੀ।',
-    'Somebody else changed this word after you opened it. Nothing was saved.': 'ਤੁਹਾਡੇ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਇਹ ਸ਼ਬਦ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਨਹੀਂ ਸਾਂਭਿਆ ਗਿਆ।', 'It is now:': 'ਹੁਣ ਇਹ ਹੈ:', 'Press Save again to put yours in its place.': 'ਆਪਣਾ ਸ਼ਬਦ ਰੱਖਣ ਲਈ ਮੁੜ ਸਾਂਭੋ ਦਬਾਓ।',
+    'Some screens word it another way:': 'ਕੁਝ ਪੰਨੇ ਇਸ ਨੂੰ ਹੋਰ ਤਰ੍ਹਾਂ ਲਿਖਦੇ ਹਨ:', 'Your word replaces these too.': 'ਤੁਹਾਡਾ ਸ਼ਬਦ ਇਨ੍ਹਾਂ ਦੀ ਥਾਂ ਵੀ ਆਵੇਗਾ।', 'The Granths and Gutkas lists show the name given in the Structure editor:': 'ਗ੍ਰੰਥ ਅਤੇ ਗੁਟਕੇ ਦੀਆਂ ਸੂਚੀਆਂ ਤਰਤੀਬ ਬਦਲੋ ਪੰਨੇ ਉੱਤੇ ਦਿੱਤਾ ਨਾਮ ਦਿਖਾਉਂਦੀਆਂ ਹਨ:',
+    'Open the Structure editor': 'ਤਰਤੀਬ ਬਦਲੋ ਪੰਨਾ ਖੋਲ੍ਹੋ', 'Good to know': 'ਜਾਣਨ ਵਾਲੀ ਗੱਲ', 'Try one word, or another part of the app.': 'ਇੱਕ ਸ਼ਬਦ ਨਾਲ ਲੱਭੋ, ਜਾਂ ਐਪ ਦਾ ਹੋਰ ਹਿੱਸਾ ਚੁਣੋ।',
+    'Saved. The app shows it within five minutes.': 'ਸੰਭਾਲਿਆ ਗਿਆ। ਐਪ ਪੰਜ ਮਿੰਟਾਂ ਵਿੱਚ ਦਿਖਾਏਗੀ।', 'The original is back. The app shows it within five minutes.': 'ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ ਆ ਗਿਆ। ਐਪ ਪੰਜ ਮਿੰਟਾਂ ਵਿੱਚ ਦਿਖਾਏਗੀ।', 'Nothing was different.': 'ਕੁਝ ਵੱਖਰਾ ਨਹੀਂ ਸੀ।',
+    'Somebody else changed this word after you opened it. Nothing was saved.': 'ਤੁਹਾਡੇ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਇਹ ਸ਼ਬਦ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ।', 'It is now:': 'ਹੁਣ ਇਹ ਹੈ:', 'Press Save again to put yours in its place.': 'ਆਪਣਾ ਸ਼ਬਦ ਰੱਖਣ ਲਈ ਮੁੜ ਸੰਭਾਲੋ ਦਬਾਓ।',
     // Menu
     Overview: 'ਇੱਕ ਨਜ਼ਰ', Changes: 'ਤਬਦੀਲੀਆਂ', Content: 'ਸਮੱਗਰੀ', App: 'ਐਪ', 'Admin dashboard': 'ਪ੍ਰਬੰਧ ਡੈਸ਼ਬੋਰਡ', 'Library (SikhLive)': 'ਲਾਇਬ੍ਰੇਰੀ (SikhLive)', 'Kirtan Pothi tracks': 'ਕੀਰਤਨ ਪੋਥੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ',
     'Kirtan library': 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (local files)': 'ਅੰਮ੍ਰਿਤਵੇਲਾ (ਆਪਣੀਆਂ ਫ਼ਾਈਲਾਂ)', 'My private library': 'ਮੇਰੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (YouTube)': 'ਅੰਮ੍ਰਿਤਵੇਲਾ (YouTube)', 'App screens (Preview)': 'ਐਪ ਦੇ ਪੰਨੇ (ਝਲਕ)',
@@ -46,7 +46,7 @@
     // Column heads, field labels and choices
     Title: 'ਸਿਰਲੇਖ', Name: 'ਨਾਮ', Names: 'ਨਾਮ', Kind: 'ਕਿਸਮ', Type: 'ਕਿਸਮ', Section: 'ਭਾਗ', 'Sub-section': 'ਉਪ-ਭਾਗ', Status: 'ਹਾਲਤ', Source: 'ਸਰੋਤ', Sources: 'ਸਰੋਤ', Actions: 'ਕੰਮ', Item: 'ਚੀਜ਼', Items: 'ਚੀਜ਼ਾਂ', Order: 'ਤਰਤੀਬ', When: 'ਕਦੋਂ', Who: 'ਕਿਸ ਨੇ', What: 'ਕੀ', Why: 'ਕਿਉਂ', Date: 'ਤਾਰੀਖ਼', Years: 'ਸਾਲ', Country: 'ਦੇਸ਼',
     Permission: 'ਇਜਾਜ਼ਤ', Review: 'ਜਾਂਚ', Gender: 'ਲਿੰਗ', Category: 'ਸ਼੍ਰੇਣੀ', Address: 'ਪਤਾ', Meaning: 'ਅਰਥ', Message: 'ਸੁਨੇਹਾ', Photo: 'ਤਸਵੀਰ', Topic: 'ਵਿਸ਼ਾ', Reason: 'ਕਾਰਨ', Question: 'ਸਵਾਲ', Recording: 'ਰਿਕਾਰਡਿੰਗ', Recordings: 'ਰਿਕਾਰਡਿੰਗਾਂ', Reciter: 'ਪਾਠੀ', 'Reciter or jatha': 'ਪਾਠੀ ਜਾਂ ਜਥਾ', 'Ragi or jatha': 'ਰਾਗੀ ਜਾਂ ਜਥਾ',
-    Raga: 'ਰਾਗ', Ragas: 'ਰਾਗ', Bani: 'ਬਾਣੀ', Banis: 'ਬਾਣੀਆਂ', Nitnem: 'ਨਿਤਨੇਮ', Granths: 'ਗ੍ਰੰਥ', History: 'ਇਤਿਹਾਸ', Numbers: 'ਗਿਣਤੀਆਂ', Counts: 'ਗਿਣਤੀ', Feature: 'ਸਹੂਲਤ', Switch: 'ਸਵਿੱਚ', Switches: 'ਸਵਿੱਚ', Password: 'ਪਾਸਵਰਡ', Volume: 'ਆਵਾਜ਼', Speed: 'ਰਫ਼ਤਾਰ', Notation: 'ਸਵਰ ਲਿਪੀ', Duration: 'ਮਿਆਦ', Icon: 'ਨਿਸ਼ਾਨ',
+    Raga: 'ਰਾਗ', Ragas: 'ਰਾਗ', Bani: 'ਬਾਣੀ', Banis: 'ਬਾਣੀਆਂ', Nitnem: 'ਨਿਤਨੇਮ', Granths: 'ਗ੍ਰੰਥ', History: 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ', Numbers: 'ਗਿਣਤੀਆਂ', Counts: 'ਗਿਣਤੀ', Feature: 'ਸਹੂਲਤ', Switch: 'ਸਵਿੱਚ', Switches: 'ਸਵਿੱਚ', Password: 'ਪਾਸਵਰਡ', Volume: 'ਆਵਾਜ਼', Speed: 'ਰਫ਼ਤਾਰ', Notation: 'ਸਵਰ ਲਿਪੀ', Duration: 'ਮਿਆਦ', Icon: 'ਨਿਸ਼ਾਨ',
     Headline: 'ਸੁਰਖ਼ੀ', Headlines: 'ਸੁਰਖ਼ੀਆਂ', 'Latest headlines': 'ਤਾਜ਼ਾ ਸੁਰਖ਼ੀਆਂ', Formula: 'ਫ਼ਾਰਮੂਲਾ', Weight: 'ਵਜ਼ਨ', Privacy: 'ਨਿੱਜਤਾ', Leaderboard: 'ਅੰਕ-ਸੂਚੀ', Owner: 'ਮਾਲਕ', List: 'ਸੂਚੀ', From: 'ਇੱਥੋਂ', To: 'ਇੱਥੇ ਤੱਕ', Site: 'ਸਾਈਟ', Files: 'ਫ਼ਾਈਲਾਂ', Text: 'ਪਾਠ', Sort: 'ਤਰਤੀਬ', Tagline: 'ਛੋਟੀ ਪੰਕਤੀ', 'App name': 'ਐਪ ਦਾ ਨਾਮ', Branding: 'ਦਿੱਖ',
     Punjabi: 'ਪੰਜਾਬੀ', Hindi: 'ਹਿੰਦੀ', English: 'ਅੰਗਰੇਜ਼ੀ', 'Punjabi (Gurmukhi)': 'ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)', 'Hindi (Devanagari)': 'ਹਿੰਦੀ (ਦੇਵਨਾਗਰੀ)', 'Title in Hindi': 'ਹਿੰਦੀ ਸਿਰਲੇਖ', 'Title in English': 'ਅੰਗਰੇਜ਼ੀ ਸਿਰਲੇਖ', 'Title in Gurmukhi': 'ਗੁਰਮੁਖੀ ਸਿਰਲੇਖ', 'Title in Punjabi (Gurmukhi)': 'ਪੰਜਾਬੀ ਸਿਰਲੇਖ (ਗੁਰਮੁਖੀ)', 'Title in Gurmukhi (optional)': 'ਗੁਰਮੁਖੀ ਸਿਰਲੇਖ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',
     'Name in Gurmukhi': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਨਾਮ', 'Name in Gurmukhi (optional)': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਨਾਮ (ਜ਼ਰੂਰੀ ਨਹੀਂ)', 'Term in Gurmukhi': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਸ਼ਬਦ', 'Word in Gurmukhi': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਸ਼ਬਦ', 'Term (roman spelling)': 'ਸ਼ਬਦ (ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ)', 'Term in Hindi (Devanagari)': 'ਹਿੰਦੀ ਵਿੱਚ ਸ਼ਬਦ (ਦੇਵਨਾਗਰੀ)', 'Roman spelling': 'ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ', 'Gurmukhi spelling (optional)': 'ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',
@@ -55,7 +55,7 @@
     'What it teaches (optional)': 'ਕੀ ਸਿੱਖਿਆ ਮਿਲਦੀ ਹੈ (ਜ਼ਰੂਰੀ ਨਹੀਂ)', 'What it teaches, in Punjabi': 'ਕੀ ਸਿੱਖਿਆ ਮਿਲਦੀ ਹੈ, ਪੰਜਾਬੀ ਵਿੱਚ', 'What it teaches, in Hindi': 'ਕੀ ਸਿੱਖਿਆ ਮਿਲਦੀ ਹੈ, ਹਿੰਦੀ ਵਿੱਚ', 'What it offers': 'ਇੱਥੇ ਕੀ ਹੈ', 'What it explains': 'ਕਿਸ ਬਾਰੇ ਹੈ', 'What it shows': 'ਕੀ ਦਿਖਾਉਂਦਾ ਹੈ', 'What the app does': 'ਐਪ ਕੀ ਕਰਦੀ ਹੈ', 'What should work': 'ਕੀ ਚੱਲਣਾ ਚਾਹੀਦਾ ਹੈ',
     'Guru / Person': 'ਗੁਰੂ ਸਾਹਿਬ / ਸ਼ਖ਼ਸੀਅਤ', 'Linked with (Guru or person)': 'ਕਿਸ ਨਾਲ ਸੰਬੰਧਿਤ (ਗੁਰੂ ਸਾਹਿਬ ਜਾਂ ਸ਼ਖ਼ਸੀਅਤ)', 'Place of birth': 'ਜਨਮ ਅਸਥਾਨ', 'Key teachings (one per line)': 'ਮੁੱਖ ਉਪਦੇਸ਼ (ਹਰ ਪੰਕਤੀ ਵਿੱਚ ਇੱਕ)', 'Sources (one per line)': 'ਸਰੋਤ (ਹਰ ਪੰਕਤੀ ਵਿੱਚ ਇੱਕ)', Guruship: 'ਗੁਰਗੱਦੀ', 'Name of the Gurdwara': 'ਗੁਰਦੁਆਰੇ ਦਾ ਨਾਮ', 'City or town, as people type it': 'ਸ਼ਹਿਰ ਜਾਂ ਕਸਬਾ, ਜਿਵੇਂ ਲੋਕ ਲਿਖਦੇ ਹਨ', 'Town or city, state or province': 'ਸ਼ਹਿਰ, ਸੂਬਾ',
     'Station name': 'ਸਟੇਸ਼ਨ ਦਾ ਨਾਮ', 'Station check': 'ਸਟੇਸ਼ਨ ਦੀ ਜਾਂਚ', 'Official address': 'ਅਧਿਕਾਰਤ ਪਤਾ', 'Official page (https)': 'ਅਧਿਕਾਰਤ ਪੰਨਾ (https)', 'How it plays': 'ਕਿਵੇਂ ਚੱਲਦਾ ਹੈ', 'Show in app?': 'ਐਪ ਵਿੱਚ ਦਿਖਾਉਣਾ ਹੈ?', 'Show on the TV?': 'ਟੀਵੀ ਉੱਤੇ ਦਿਖਾਉਣਾ ਹੈ?', 'Approve for the app?': 'ਐਪ ਲਈ ਮਨਜ਼ੂਰ ਕਰਨਾ ਹੈ?', 'Checked by a Punjabi speaker?': 'ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਨੇ ਜਾਂਚਿਆ?', 'Checked by a granthi?': 'ਗ੍ਰੰਥੀ ਜੀ ਨੇ ਜਾਂਚਿਆ?',
-    'Credit shown in the app': 'ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਧੰਨਵਾਦ', 'Credit to the source (shown in the app)': 'ਸਰੋਤ ਦਾ ਧੰਨਵਾਦ (ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ)', 'Licence note and proof': 'ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ ਅਤੇ ਸਬੂਤ', 'Proof kept': 'ਸਬੂਤ ਰੱਖਿਆ ਹੈ', 'Licence or terms note (required)': 'ਲਾਇਸੈਂਸ ਜਾਂ ਸ਼ਰਤਾਂ ਦਾ ਨੋਟ (ਜ਼ਰੂਰੀ)', 'Caption (optional)': 'ਤਸਵੀਰ ਬਾਰੇ (ਜ਼ਰੂਰੀ ਨਹੀਂ)', 'Name of the paper or site': 'ਅਖ਼ਬਾਰ ਜਾਂ ਸਾਈਟ ਦਾ ਨਾਮ',
+    'Credit shown in the app': 'ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਸਰੋਤ ਦਾ ਨਾਮ', 'Credit to the source (shown in the app)': 'ਸਰੋਤ ਦਾ ਨਾਮ (ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ)', 'Licence note and proof': 'ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ ਅਤੇ ਸਬੂਤ', 'Proof kept': 'ਸਬੂਤ ਰੱਖਿਆ ਹੈ', 'Licence or terms note (required)': 'ਲਾਇਸੈਂਸ ਜਾਂ ਸ਼ਰਤਾਂ ਦਾ ਨੋਟ (ਜ਼ਰੂਰੀ)', 'Caption (optional)': 'ਤਸਵੀਰ ਬਾਰੇ (ਜ਼ਰੂਰੀ ਨਹੀਂ)', 'Name of the paper or site': 'ਅਖ਼ਬਾਰ ਜਾਂ ਸਾਈਟ ਦਾ ਨਾਮ',
     'Password (at least 10 characters)': 'ਪਾਸਵਰਡ (ਘੱਟੋ-ਘੱਟ 10 ਅੱਖਰ)', 'Accent colour (hex)': 'ਮੁੱਖ ਰੰਗ (hex)', 'Pick accent colour': 'ਮੁੱਖ ਰੰਗ ਚੁਣੋ', 'In the menu': 'ਮੀਨੂ ਵਿੱਚ', 'In the app': 'ਐਪ ਵਿੱਚ', 'Live preview': 'ਨਾਲੋ-ਨਾਲ ਝਲਕ', Extras: 'ਵਾਧੂ ਸਹੂਲਤਾਂ', 'Always on': 'ਹਮੇਸ਼ਾਂ ਚਾਲੂ', 'MVP features': 'ਮੁੱਢਲੀਆਂ ਸਹੂਲਤਾਂ',
     'Kind of post': 'ਪੋਸਟ ਦੀ ਕਿਸਮ', 'Kind of bonus': 'ਬੋਨਸ ਦੀ ਕਿਸਮ', 'Add a fixed number': 'ਪੱਕੀ ਗਿਣਤੀ ਜੋੜੋ', 'Multiply the points': 'ਅੰਕਾਂ ਨੂੰ ਗੁਣਾ ਕਰੋ', 'Multiply by': 'ਇੰਨੇ ਨਾਲ ਗੁਣਾ', 'Add this many': 'ਇੰਨੇ ਜੋੜੋ', 'Weight of each bani': 'ਹਰ ਬਾਣੀ ਦਾ ਵਜ਼ਨ', 'What would this person score?': 'ਇਸ ਵਿਅਕਤੀ ਨੂੰ ਕਿੰਨੇ ਅੰਕ ਮਿਲਣਗੇ?',
     // States and choices
@@ -72,25 +72,25 @@
     'What you see here is what the app shows. Changes appear in the app after a refresh.': 'ਜੋ ਇੱਥੇ ਦਿਸਦਾ ਹੈ, ਉਹੀ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ। ਤਬਦੀਲੀਆਂ ਐਪ ਤਾਜ਼ਾ ਕਰਨ ਤੋਂ ਬਾਅਦ ਆਉਂਦੀਆਂ ਹਨ।', 'Who changed what in this dashboard, newest first. Kept: the last 1,500 or more.': 'ਇਸ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਕਿਸ ਨੇ ਕੀ ਬਦਲਿਆ, ਨਵਾਂ ਪਹਿਲਾਂ। ਘੱਟੋ-ਘੱਟ ਪਿਛਲੀਆਂ 1,500 ਰੱਖੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।',
     'Read-only: as the app shows it': 'ਸਿਰਫ਼ ਵੇਖਣ ਲਈ: ਜਿਵੇਂ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ', 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). Press': 'ਐਪ ਚੀਜ਼ਾਂ ਇਸੇ ਤਰਤੀਬ ਵਿੱਚ ਦਿਖਾਉਂਦੀ ਹੈ। ਥਾਂ ਬਦਲਣ ਲਈ ਤੀਰ ਵਰਤੋ (ਪਹਿਲਾਂ ਖੋਜ ਅਤੇ ਛਾਂਟੀ ਹਟਾਓ)। ਦਬਾਓ', 'to save': 'ਸੰਭਾਲਣ ਲਈ',
     // Professionals (feat_professionals): the menu and the page
-    "Professionals": "ਪੇਸ਼ੇਵਰ", "Entries waiting for approval": "ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਨਾਂ", "Waiting for approval": "ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ", "Hidden": "ਲੁਕਾਇਆ ਹੋਇਆ", "Show again": "ਮੁੜ ਦਿਖਾਓ", "Professions": "ਪੇਸ਼ੇ", "Save the professions": "ਪੇਸ਼ਿਆਂ ਦੀ ਸੂਚੀ ਸੰਭਾਲੋ", "Search entries": "ਨਾਂ ਲੱਭੋ", "Search name, city or profession": "ਨਾਂ, ਸ਼ਹਿਰ ਜਾਂ ਪੇਸ਼ਾ ਲੱਭੋ", "Languages": "ਭਾਸ਼ਾਵਾਂ", "Profession": "ਪੇਸ਼ਾ", "City": "ਸ਼ਹਿਰ", "Phone": "ਫ਼ੋਨ", "Years of experience": "ਤਜਰਬੇ ਦੇ ਸਾਲ", "Registration number (never shown in the app)": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ (ਐਪ ਵਿੱਚ ਕਦੇ ਨਹੀਂ ਦਿਸਦਾ)", "Edit · Professional": "ਸੋਧ · ਪੇਸ਼ੇਵਰ", "Approve this entry?": "ਇਹ ਨਾਂ ਮਨਜ਼ੂਰ ਕਰਨਾ ਹੈ?", "Reject this entry?": "ਇਹ ਨਾਂ ਨਾਮਨਜ਼ੂਰ ਕਰਨਾ ਹੈ?", "Delete this entry?": "ਇਹ ਨਾਂ ਮਿਟਾਉਣਾ ਹੈ?", "Nothing here": "ਇੱਥੇ ਕੁਝ ਨਹੀਂ", "No entries yet": "ਅਜੇ ਕੋਈ ਨਾਂ ਨਹੀਂ",
+    "Professionals": "ਪੇਸ਼ੇਵਰ", "Entries waiting for approval": "ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਨਾਮ", "Waiting for approval": "ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ", "Hidden": "ਲੁਕਾਇਆ ਹੋਇਆ", "Show again": "ਮੁੜ ਦਿਖਾਓ", "Professions": "ਪੇਸ਼ੇ", "Save the professions": "ਪੇਸ਼ਿਆਂ ਦੀ ਸੂਚੀ ਸੰਭਾਲੋ", "Search entries": "ਨਾਮ ਲੱਭੋ", "Search name, city or profession": "ਨਾਮ, ਸ਼ਹਿਰ ਜਾਂ ਪੇਸ਼ਾ ਲੱਭੋ", "Languages": "ਭਾਸ਼ਾਵਾਂ", "Profession": "ਪੇਸ਼ਾ", "City": "ਸ਼ਹਿਰ", "Phone": "ਫ਼ੋਨ", "Years of experience": "ਤਜਰਬੇ ਦੇ ਸਾਲ", "Registration number (never shown in the app)": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ (ਐਪ ਵਿੱਚ ਕਦੇ ਨਹੀਂ ਦਿਸਦਾ)", "Edit · Professional": "ਸੋਧ · ਪੇਸ਼ੇਵਰ", "Approve this entry?": "ਇਹ ਨਾਮ ਮਨਜ਼ੂਰ ਕਰਨਾ ਹੈ?", "Reject this entry?": "ਇਹ ਨਾਮ ਨਾਮਨਜ਼ੂਰ ਕਰਨਾ ਹੈ?", "Delete this entry?": "ਇਹ ਨਾਮ ਮਿਟਾਉਣਾ ਹੈ?", "Nothing here": "ਇੱਥੇ ਕੁਝ ਨਹੀਂ", "No entries yet": "ਅਜੇ ਕੋਈ ਨਾਮ ਨਹੀਂ",
     // Overview, Kirat, Feedback, Ask
     More: 'ਹੋਰ', none: 'ਕੋਈ ਨਹੀਂ', 'Playing in the app': 'ਐਪ ਵਿੱਚ ਚੱਲਣਾ', 'How it is known': 'ਕਿਵੇਂ ਪਤਾ ਲੱਗਾ', 'What does not play in the app, and what waits for somebody.': 'ਐਪ ਵਿੱਚ ਕੀ ਨਹੀਂ ਚੱਲਦਾ, ਅਤੇ ਕੀ ਕਿਸੇ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।', 'Library recordings: broken and missing': 'ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ: ਖ਼ਰਾਬ ਅਤੇ ਗ਼ਾਇਬ',
     'The app hides a missing recording. Put the files in their folder on the server and they show by themselves.': 'ਜਿਹੜੀ ਰਿਕਾਰਡਿੰਗ ਗ਼ਾਇਬ ਹੋਵੇ, ਐਪ ਉਸ ਨੂੰ ਲੁਕਾ ਦਿੰਦੀ ਹੈ। ਫ਼ਾਈਲਾਂ ਸਰਵਰ ਦੇ ਫੋਲਡਰ ਵਿੱਚ ਰੱਖੋ, ਤਾਂ ਆਪੇ ਦਿਸਣਗੀਆਂ।',
     'Search changes': 'ਤਬਦੀਲੀਆਂ ਵਿੱਚ ਲੱਭੋ', 'Search posts': 'ਪੋਸਟਾਂ ਵਿੱਚ ਲੱਭੋ', 'Search settings': 'ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਲੱਭੋ', 'Search this table': 'ਇਸ ਸਾਰਣੀ ਵਿੱਚ ਲੱਭੋ', 'Search ragi or jatha': 'ਰਾਗੀ ਜਾਂ ਜਥਾ ਲੱਭੋ', 'Filter this list': 'ਇਹ ਸੂਚੀ ਛਾਂਟੋ',
     'Every entry': 'ਹਰ ਚੀਜ਼', 'New feedback': 'ਨਵੇਂ ਸੁਝਾਅ', 'Posts waiting for approval': 'ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਪੋਸਟਾਂ', 'Kirat reports': 'ਕਿਰਤ ਦੀਆਂ ਸ਼ਿਕਾਇਤਾਂ', 'Failed to play': 'ਨਹੀਂ ਚੱਲੀਆਂ', Rules: 'ਨਿਯਮ', 'I am hiring': 'ਮੈਨੂੰ ਕਾਮੇ ਚਾਹੀਦੇ ਹਨ', 'I am looking for work': 'ਮੈਂ ਕੰਮ ਲੱਭ ਰਿਹਾ/ਰਹੀ ਹਾਂ', 'I offer a service': 'ਮੈਂ ਸੇਵਾ ਦਿੰਦਾ/ਦਿੰਦੀ ਹਾਂ', 'I run a business': 'ਮੇਰਾ ਕਾਰੋਬਾਰ ਹੈ',
     'A data file on the server was damaged.': 'ਸਰਵਰ ਦੀ ਇੱਕ ਡਾਟਾ ਫ਼ਾਈਲ ਖ਼ਰਾਬ ਹੋ ਗਈ ਸੀ।', 'What was in it is kept beside it, and the app went on with a new file. Give these files to whoever looks after the server, then move them out of the data folder:': 'ਉਸ ਵਿੱਚ ਜੋ ਸੀ, ਉਹ ਨਾਲ ਹੀ ਸੰਭਾਲਿਆ ਹੋਇਆ ਹੈ, ਅਤੇ ਐਪ ਨਵੀਂ ਫ਼ਾਈਲ ਨਾਲ ਚੱਲ ਰਹੀ ਹੈ। ਇਹ ਫ਼ਾਈਲਾਂ ਸਰਵਰ ਦੇਖਣ ਵਾਲੇ ਨੂੰ ਦਿਓ, ਫਿਰ ਇਨ੍ਹਾਂ ਨੂੰ ਡਾਟਾ ਫੋਲਡਰ ਵਿੱਚੋਂ ਹਟਾ ਦਿਓ:',
-    Idea: 'ਵਿਚਾਰ', Bug: 'ਖ਼ਰਾਬੀ', 'Gurbani or text mistake': 'ਗੁਰਬਾਣੀ ਜਾਂ ਪਾਠ ਵਿੱਚ ਗਲਤੀ', 'Translation or meaning': 'ਅਨੁਵਾਦ ਜਾਂ ਅਰਥ', 'Kirtan or audio problem': 'ਕੀਰਤਨ ਜਾਂ ਆਵਾਜ਼ ਦੀ ਸਮੱਸਿਆ', 'Questions asked': 'ਪੁੱਛੇ ਗਏ ਸਵਾਲ', 'No source found': 'ਸਰੋਤ ਨਹੀਂ ਮਿਲਿਆ', 'Answered with sources': 'ਸਰੋਤਾਂ ਸਮੇਤ ਜਵਾਬ', 'Your helpers': 'ਤੁਹਾਡੇ ਸਹਾਇਕ', 'Notes for the owner': 'ਮਾਲਕ ਲਈ ਨੋਟ',
-    'Which Shabads': 'ਕਿਹੜੇ ਸ਼ਬਦ', Shabads: 'ਸ਼ਬਦ', Portals: 'ਪੋਰਟਲ', Entries: 'ਚੀਜ਼ਾਂ', results: 'ਨਤੀਜੇ', 'Selected tracks': 'ਚੁਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', 'Selected items': 'ਚੁਣੀਆਂ ਚੀਜ਼ਾਂ', 'Source and credit': 'ਸਰੋਤ ਅਤੇ ਧੰਨਵਾਦ', 'Alert log': 'ਸੂਚਨਾਵਾਂ ਦਾ ਰਿਕਾਰਡ', 'Photo Gallery': 'ਤਸਵੀਰਾਂ', 'Your own news': 'ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਖ਼ਬਰਾਂ', 'TV code': 'ਟੀਵੀ ਕੋਡ',
+    Idea: 'ਵਿਚਾਰ', Bug: 'ਐਪ ਵਿੱਚ ਨੁਕਸ', 'Gurbani or text mistake': 'ਗੁਰਬਾਣੀ ਜਾਂ ਪਾਠ ਵਿੱਚ ਗ਼ਲਤੀ', 'Translation or meaning': 'ਅਨੁਵਾਦ ਜਾਂ ਅਰਥ', 'Kirtan or audio problem': 'ਕੀਰਤਨ ਜਾਂ ਆਵਾਜ਼ ਦੀ ਸਮੱਸਿਆ', 'Questions asked': 'ਪੁੱਛੇ ਗਏ ਸਵਾਲ', 'No source found': 'ਸਰੋਤ ਨਹੀਂ ਮਿਲਿਆ', 'Answered with sources': 'ਸਰੋਤਾਂ ਸਮੇਤ ਜਵਾਬ', 'Your helpers': 'ਤੁਹਾਡੇ ਸਹਾਇਕ', 'Notes for the owner': 'ਮਾਲਕ ਲਈ ਨੋਟ',
+    'Which Shabads': 'ਕਿਹੜੇ ਸ਼ਬਦ', Shabads: 'ਸ਼ਬਦ', Portals: 'ਪੋਰਟਲ', Entries: 'ਚੀਜ਼ਾਂ', results: 'ਨਤੀਜੇ', 'Selected tracks': 'ਚੁਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', 'Selected items': 'ਚੁਣੀਆਂ ਚੀਜ਼ਾਂ', 'Source and credit': 'ਸਰੋਤ ਅਤੇ ਉਸ ਦਾ ਨਾਮ', 'Alert log': 'ਸੂਚਨਾਵਾਂ ਦਾ ਰਿਕਾਰਡ', 'Photo Gallery': 'ਤਸਵੀਰਾਂ', 'Your own news': 'ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਖ਼ਬਰਾਂ', 'TV code': 'ਟੀਵੀ ਕੋਡ',
   };
   // Lines with a number or a name in them. {x} is said in Punjabi when it is one of the words above, else as it stands.
   const RULES = [
     [/^([\d,]+) items?$/, '{1} ਚੀਜ਼ਾਂ'], [/^([\d,]+) inside$/, 'ਅੰਦਰ {1}'], [/^([\d,]+) changed$/, '{1} ਬਦਲੇ ਹੋਏ'], [/^([\d,]+) selected$/, '{1} ਚੁਣੀਆਂ'], [/^([\d,]+) min ago$/, '{1} ਮਿੰਟ ਪਹਿਲਾਂ'], [/^([\d,]+) to ([\d,]+) of ([\d,]+)$/, '{3} ਵਿੱਚੋਂ {1} ਤੋਂ {2}'],
-    [/^([\d,]+) new messages?$/, '{1} ਨਵੇਂ ਸੁਨੇਹੇ'], [/^([\d,]+) posts? to approve$/, '{1} ਪੋਸਟਾਂ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) entries to approve$/, '{1} ਨਾਂ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) posts? reported$/, '{1} ਪੋਸਟਾਂ ਦੀ ਸ਼ਿਕਾਇਤ'], [/^([\d,]+) waiting for you$/, '{1} ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ'], [/^Show ([\d,]+) more \(([\d,]+) not shown\)$/, '{1} ਹੋਰ ਦਿਖਾਓ ({2} ਬਾਕੀ)'],
-    [/^(.+) is on in the app$/, 'ਐਪ ਵਿੱਚ ਚਾਲੂ: {1}'], [/^(.+) is off in the app$/, 'ਐਪ ਵਿੱਚ ਬੰਦ: {1}'], [/^Add · (.+)$/, 'ਜੋੜੋ · {1}'], [/^Edit · (.+)$/, 'ਬਦਲੋ · {1}'], [/^History: (.+)$/, 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ: {1}'],
+    [/^([\d,]+) new messages?$/, '{1} ਨਵੇਂ ਸੁਨੇਹੇ'], [/^([\d,]+) posts? to approve$/, '{1} ਪੋਸਟਾਂ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) entries to approve$/, '{1} ਨਾਮ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) posts? reported$/, '{1} ਪੋਸਟਾਂ ਦੀ ਸ਼ਿਕਾਇਤ'], [/^([\d,]+) waiting for you$/, '{1} ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ'], [/^Show ([\d,]+) more \(([\d,]+) not shown\)$/, '{1} ਹੋਰ ਦਿਖਾਓ ({2} ਬਾਕੀ)'],
+    [/^Signed in as (.+)$/, '{=1} ਵਜੋਂ ਸਾਈਨ ਇਨ'], [/^(.+) → (.+) and (\d+) more$/, '{1} → {2} ਅਤੇ {3} ਹੋਰ'], [/^(.+) → (.+)$/, '{1} → {2}'], [/^(\d{4}-\d\d-\d\d|HTTP \d{3}): (.+)$/, '{1}: {2}'], [/^(.+) is on in the app$/, 'ਐਪ ਵਿੱਚ ਚਾਲੂ: {1}'], [/^(.+) is off in the app$/, 'ਐਪ ਵਿੱਚ ਬੰਦ: {1}'], [/^Add · (.+)$/, 'ਜੋੜੋ · {1}'], [/^Edit · (.+)$/, 'ਬਦਲੋ · {1}'], [/^History: (.+)$/, 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ: {1}'],
     [/^Filter by (\w+)$/, 'ਇਸ ਅਨੁਸਾਰ ਛਾਂਟੋ: {1}'], [/^Filter (.+)$/, 'ਛਾਂਟੋ: {1}'], [/^Search (.+)$/, 'ਲੱਭੋ: {1}'], [/^Select (.+)$/, 'ਚੁਣੋ: {1}'], [/^Open folder (.+)$/, 'ਫੋਲਡਰ ਖੋਲ੍ਹੋ: {1}'], [/^Close folder (.+)$/, 'ਫੋਲਡਰ ਬੰਦ ਕਰੋ: {1}'],
   ];
   const NAMED = [
-    [/^([^:]{1,34}):$/, '{1}:'], [/^([^:]{1,34}): (.+)$/, '{1}: {2}'], [/^(.{1,60}) \(([\d,]+)\)$/, '{1} ({2})'],
+    [/^([^:]{1,34}):$/, '{1}:'], [/^([^:]{1,34}: [^:]{1,34}): (.+)$/, '{1}: {2}'], [/^([^:]{1,34}): (.+)$/, '{1}: {2}'], [/^(.{1,60}) \(([\d,]+)\)$/, '{1} ({2})'],
   ];
   const has = (t) => Object.prototype.hasOwnProperty.call(PA, t);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -103,10 +103,12 @@
   const safe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const HOLE = /\{([nx]\d|s)\}|<(\d)>|<\/(\d)>|<(\d)\/>/g;
   function compile(en, pa) {
-    let re = '^', at = 0; const names = [], tags = new Map();
+    let re = '^', at = 0; const names = [], tags = new Map(), full = en.replace(HOLE, '').length >= 40;
     for (const m of en.matchAll(HOLE)) {
       re += safe(en.slice(at, m.index)); at = m.index + m[0].length;
-      if (m[1]) { names.push(m[1]); re += { n: '([\\d,.%:–-]*)', s: '(s|es|y|ies|)', x: '(.*?)' }[m[1][0]]; }
+      // Words that may be missing ("Sources{x1} stay") take the space beside them along: a sentence without them is the same line.
+      if (m[1] && m[1][0] === 'x' && full && / $/.test(re) && /^(?: |$)/.test(en.slice(at))) { names.push(m[1]); re = re.slice(0, -1) + '(?: (.*?))?'; }
+      else if (m[1]) { names.push(m[1]); re += { n: '([\\d,.%:–-]*)', s: '(s|es|y|ies|)', x: '(.*?)' }[m[1][0]]; }
       else if (m[2]) { names.push('<' + m[2]); tags.set(m[2], names.length); re += '<(\\d)>'; }
       else if (m[3]) re += `</\\${tags.get(m[3])}>`;
       else { names.push('<' + m[4]); re += '<(\\d)/>'; }
@@ -119,34 +121,42 @@
       const line = compile(en, pa), first = en.search(HOLE), head = en.slice(0, first), tail = /[^}>]*$/.exec(en)[0];
       const put = (map, k) => { if (!map.has(k)) map.set(k, []); map.get(k).push(line); };
       line.weight = en.replace(HOLE, '').length; line.loose = line.weight < 30 && /^\{x/.test(en);
-      line.weak = line.weight < 16; // "Play {x1}": tried last, or it would take a whole sentence that begins with Play
+      line.weak = line.weight < 16; line.named = /^[A-Z][\w ]*: |^phone /.test(en); line.count = /^(Ang|Shabad|Lines|Sa) \{x1\}$/.test(en); // "Play {x1}": tried last, or it would take a whole sentence that begins with Play
       if (head.length > 2) put(begins, head.slice(0, 3)); else if (tail.length > 2) put(ends, tail.slice(-3)); else loose.push(line);
     }
     for (const l of [...begins.values(), ...ends.values(), loose]) l.sort((a, b) => b.weight - a.weight); // the closest line first
     said = new Map();
   }
-  const word = (x) => { const t = x.trim(); if (!t || !/[A-Za-z]/.test(t)) return x; const w = said1(t); return w === null ? x : x.replace(t, () => w); };
+  // Inside a line the short patterns ("{x1} in {x2}") do not count: a title such as Kirtan in Raag Asa is somebody's own words.
+  let inside = 0;
+  const word = (x) => { const t = x.trim(); if (!t || !/[A-Za-z]/.test(t)) return x; inside++; const w = said1(t); inside--; return w === null ? x.replace(/\bphone (?=\+?\d[\d ()-]{5})/g, 'ਫ਼ੋਨ ') : x.replace(t, () => w); };
   // Words in "quotes" are somebody's own: never changed. A short line that begins with any words ("{x1} put back") would match
   // the end of many an English sentence: with a piece of one in it, it does not count (null).
+  const closed = (x) => { const at = []; for (const m of x.matchAll(/<(\/?)(\d)>/g)) if (!m[1]) at.push(m[2]); else if (at.pop() !== m[2]) return false; return !at.length; };
   const SENTENCE = /(^|[^A-Za-z"])[a-z]+ [a-z]+ [a-z]+/;
   function fill(line, m) {
     const v = {}; line.names.forEach((n, i) => { v[n] = m[i + 1]; });
-    const inside = (hole) => (line.quoted.includes(hole) ? v[hole] : word(v[hole] ?? ''));
-    if (line.loose && line.names.some((n) => n[0] === 'x' && !line.quoted.includes(n) && SENTENCE.test(inside(n)))) return null;
-    return line.pa.replace(HOLE, (all, hole, open, shut, single) => (hole ? inside(hole) : open ? `<${v['<' + open]}>` : shut ? `</${v['<' + shut]}>` : `<${v['<' + single]}/>`)).replace(/ {2,}/g, ' ').trim();
+    const said = (hole) => (line.quoted.includes(hole) ? v[hole] : word(v[hole] ?? ''));
+    if (line.count && !/^[\dA-G]\S*$|^\d/.test(v.x1 || '')) return null; // "Shabad 12" and "Sa C#", not the bani Shabad Hazare
+    if (line.names.some((n) => n[0] === 'x' && !closed(v[n] || ''))) return null; // a piece that cuts a bold word in two
+    if (line.names.some((n) => n[0] === 'x' && /^(not|no|never|none|nothing|cannot)$/i.test((v[n] || '').trim()))) return null; // "Not approved" is no name that was approved
+    if (line.names.some((n) => n[0] === 'x' && /[.!?]$/.test((v[n] || '').trim()) && !line.quoted.includes(n) && SENTENCE.test(said(n)))) return null; // a sentence of ours with no Punjabi: the whole line waits
+    if (line.names.some((n) => n[0] === 'x' && !line.quoted.includes(n) && /[.!?] [A-Z][a-z]* [a-z]+ [a-z]+/.test(said(n)))) return null; // a hole that took the start of the next sentence
+    if (line.loose && line.names.some((n) => n[0] === 'x' && !line.quoted.includes(n) && SENTENCE.test(said(n)))) return null;
+    return line.pa.replace(HOLE, (all, hole, open, shut, single) => (hole ? said(hole) : open ? `<${v['<' + open]}>` : shut ? `</${v['<' + shut]}>` : `<${v['<' + single]}/>`)).replace(/ {2,}/g, ' ').trim();
   }
   const long = (t, weak = false) => {
     if (weak ? t.length > 160 : exact.has(t)) return weak ? null : exact.get(t);
-    for (const list of [begins.get(t.slice(0, 3)), ends.get(t.slice(-3)), loose]) for (const line of list || []) { if (line.weak !== weak) continue; const m = line.re.exec(t), pa = m && fill(line, m); if (pa) return pa; }
+    for (const list of [begins.get(t.slice(0, 3)), ends.get(t.slice(-3)), loose]) for (const line of list || []) { if (line.weak !== weak || (weak && inside && !line.named)) continue; const m = line.re.exec(t), pa = m && fill(line, m); if (pa) return pa; }
     return null;
   };
   // By a pattern: {1} is said in Punjabi too when it is one of ours; "Name: value" only when the name is.
   function rule(t, list) {
     for (const [re, to] of list) {
       const m = re.exec(t); if (!m) continue;
-      const own = (x) => has(x) || has(cap(x)) || exact.has(x) || /^[\d,]+$/.test(x);
+      const own = (x) => has(x) || has(cap(x)) || exact.has(x) || /^(HTTP )?[\d,-]+$/.test(x);
       if (/^\{1\}/.test(to) && !own(m[1])) continue;
-      return to.replace(/\{(\d)\}/g, (_, i) => (has(m[i]) ? PA[m[i]] : has(cap(m[i])) ? PA[cap(m[i])] : said1(m[i]) ?? m[i]));
+      return to.replace(/\{(=?)(\d)\}/g, (_, raw, i) => (raw ? m[i] : has(m[i]) ? PA[m[i]] : has(cap(m[i])) ? PA[cap(m[i])] : word(m[i])));
     }
     return null;
   }
@@ -162,7 +172,7 @@
   }
   // Whole, or sentence by sentence (joined as long as they can be), when every one of them is known.
   function said1(t) {
-    if (said.has(t)) return said.get(t);
+    const key = inside ? '\u0001' + t : t; if (said.has(key)) return said.get(key);
     const one = /^<(\d)>([^<]*)<\/\1>$/.exec(t); let out = one ? said1(one[2]) : whole(t); if (one && out !== null) out = `<${one[1]}>${out}</${one[1]}>`;
     if (out === null) {
       const s = sentences(t), got = []; let i = 0;
@@ -174,19 +184,25 @@
         if (i === s.length) out = got.join(' ');
       }
     }
-    if (out === null) for (const by of [' · ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
+    if (out === null) for (const by of [' · ', ' > ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) && !/^HTTP \d{3}$/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
     out ??= long(t, true) ?? rule(t, NAMED);
-    if (said.size > 5000) said = new Map(); said.set(t, out); return out;
+    if (said.size > 5000) said = new Map(); said.set(key, out); return out;
   }
   // The Punjabi of one line, or null when there is none (the line then stays in English).
-  function say(text) { const t = squash(text); return !t || t.length > 3000 ? null : said1(t); }
+  // A very long line is a list (every switch that is on, one after another): name by name, each kept once it is known.
+  function say(text) {
+    const t = squash(text); if (!t) return null; if (t.length <= 3000) return said1(t);
+    const s = t.split(' · '); if (s.length < 5 || s.some((x) => x.length > 3000)) return null;
+    const got = s.map((x) => (/[A-Za-z]/.test(x) ? said1(x) : x)); return got.every((x) => x !== null) ? got.join(' · ') : null;
+  }
 
   // ---------- on the page ----------
   const NAMES = ['placeholder', 'aria-label', 'title', 'data-label'];
-  // Where the owner's own words stand: rows of a table (their buttons, and what is marked data-ours, are the dashboard's),
+  // Where the owner's own words stand: rows of a table (OURS there are the dashboard's: their buttons and signs, and what is marked data-ours),
   // the app preview, code, anything marked with its language.
-  const OWN = 'script, style, textarea, code, kbd, .pv-phone, .pv-stage, .pl-meta, .pl-lines, [lang="pa"], [lang="hi"], [contenteditable], [data-own]';
-  const ours = (e) => !!e && !e.closest(OWN) && (!e.closest('tbody') || !!e.closest('button, summary, label, [data-ours]')) && e.id !== 'whoami';
+  const OWN = 'script, style, textarea, code, kbd, .pv-phone, .pv-stage, .pl-meta, .pl-lines, .fb-text, [lang="pa"], [lang="hi"], [contenteditable], [data-own]';
+  const OURS = 'button, summary, label, .badge, .fc-state, .lcheck, .empty, [data-ours]';
+  const ours = (e) => !!e && !e.closest(OWN) && (!e.closest('tbody') || !!e.closest(OURS));
   // A sentence with a bold word or a link in it is one line: "Press <1>Save</1> to keep it." Its parts are the text beside
   // each other and the small elements between; anything else on the page (a box, a button, a new line) ends it.
   const SMALL = /^(A|B|STRONG|I|EM|SMALL|SPAN|CODE|KBD|U|S|MARK)$/, LATIN = /[A-Za-z]/;
@@ -220,7 +236,7 @@
     const element = (e) => {
       if (e.tagName === 'OPTION' && !e.hasAttribute('value')) e.setAttribute('value', e.value); // its value was its words
       for (const n of NAMES) {
-        const v = e.getAttribute(n); if (!v || !LATIN.test(v) || !ours(e)) continue;
+        const v = e.getAttribute(n); if (!v || !LATIN.test(v) || !(n === 'data-label' ? !e.closest(OWN) : ours(e.tagName === 'TEXTAREA' ? e.parentElement : e))) continue; // the name of a column on a small screen is always ours
         let keys = attrs.get(e); if (!keys) attrs.set(e, keys = {});
         put(keys[n] ||= { e, n }, v, (x) => e.setAttribute(n, x));
       }
@@ -289,6 +305,6 @@
     const english = (e) => { let out = ''; for (const [k, [en]] of was) if (k.nodeType === 3 && e.contains(k)) out += ' ' + en; return out; };
     return { look, english, more: (words) => { add(words); if (on) { back(); walk(doc.body); } } }; // look(): call it after the language changed; more(): when the long lines have come
   }
-  const api = { PA, RULES, say, add, start, lines, lineOf, NAMES, OWN };
+  const api = { PA, RULES, say, add, start, lines, lineOf, NAMES, OWN, OURS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AdminPageWords = api;
 })(typeof window !== 'undefined' ? window : globalThis);

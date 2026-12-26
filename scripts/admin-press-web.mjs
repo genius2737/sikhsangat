@@ -102,7 +102,7 @@ try {
   };
   const left = (where) => page.evaluate(() => {
     const own = [...window.leftInEnglish.keys()].filter((en) => { const pa = AdminPageWords.say(en); return pa === null || /[A-Za-z]{2}/.test(pa); }); window.leftInEnglish.clear();
-    const rows = new Set(); for (const b of document.querySelectorAll('#main tbody, dialog[open] tbody')) { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); while (w.nextNode() && rows.size < 80) { const t = w.currentNode.data.replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(t) && !w.currentNode.parentElement.closest('button, code, [lang]')) rows.add(t); } }
+    const rows = new Set(); for (const b of document.querySelectorAll('#main tbody, dialog[open] tbody')) { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); while (w.nextNode() && rows.size < 80) { const t = w.currentNode.data.replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(t) && !w.currentNode.parentElement.closest('button, code, [lang]:not(html)')) rows.add(t); } }
     return { own, rows: [...rows] };
   }).then(({ own, rows }) => { for (const [k, l] of [[where, own], [where + ' (in tables)', rows]]) words[k] = [...new Set([...(words[k] || []), ...l])]; });
   const collect = (where) => (process.env.IN_PUNJABI ? left(where) : page.evaluate(() => { const out = new Set(); const add = (t) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2}/.test(t) && t.length < 400) out.add(t); };

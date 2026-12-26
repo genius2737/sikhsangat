@@ -33,8 +33,8 @@ class Node0 {
   closest(sel) { for (let e = this; e; e = e.parent) if (e.matches(sel)) return e; return null; }
   querySelector(sel) { for (const n of this.childNodes) { if (n.matches(sel)) return n; const q = n.querySelector(sel); if (q) return q; } return null; }
 }
-const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', times: '×', hellip: '…', ndash: '–', larr: '←', rarr: '→', uarr: '↑', darr: '↓', '#39': "'" };
-const entity = (t) => t.replace(/&([a-z]+|#39);/g, (all, k) => ENTITY[k] ?? all);
+const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', times: '×', hellip: '…', ndash: '–', larr: '←', rarr: '→', uarr: '↑', darr: '↓' };
+const entity = (t) => t.replace(/&([a-z]+|#\d+);/g, (all, k) => ENTITY[k] ?? (k[0] === '#' ? String.fromCodePoint(+k.slice(1)) : all));
 function parse(html) {
   const root = new Node0(1, 'root'); let at = root; const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|[^<]+|</g;
   for (const m of html.matchAll(re)) {
@@ -49,7 +49,7 @@ function parse(html) {
   return root;
 }
 const inBody = (e) => { for (let x = e; x; x = x.parent) if (x.inBody || x.tagName === 'TBODY') return true; return false; };
-const ours = (e) => !e.closest(W.OWN) && (!inBody(e) || !!e.closest('button, summary, label, [data-ours]'));
+const ours = (e) => !e.closest(W.OWN) && (!inBody(e) || !!e.closest(W.OURS));
 
 // ---------- the lines of one template ----------
 const HOLE = /[\uE000-\uE0FF]/g, WORD = /[A-Za-z]{2}/;
@@ -67,8 +67,8 @@ function linesOf(html) {
   const inRun = new Set();
   const go = (e) => {
     if (e.tagName !== 'ROOT' ? ours(e) : true) for (const run of W.lines(e)) { const whole = W.lineOf(run); if (!WORD.test(letters(whole))) continue; const parts = run.map((n) => (n.nodeType === 3 ? n : n.childNodes.length === 1 && n.childNodes[0].nodeType === 3 ? n.childNodes[0] : null)).filter(Boolean); add('\u0001' + whole + '\u0001' + parts.filter((n) => WORD.test(letters(n.data)) && ours(n.parent)).map((n) => n.data.trim()).join('\u0002')); parts.forEach((n) => inRun.add(n)); }
-    for (const n of e.childNodes) { if (n.nodeType === 3) { if (!inRun.has(n) && (e.tagName === 'ROOT' || ours(e))) add(n.data); } else go(n); }
-    if (e.tagName !== 'ROOT' && ours(e)) for (const k of W.NAMES) if (e.attrs[k]) add(e.attrs[k]);
+    for (const n of e.childNodes) { if (n.nodeType === 3) { if (!inRun.has(n) && (e.tagName === 'ROOT' || ours(e))) add(n.data); else if (!inRun.has(n) && !e.closest(W.OWN)) add('\u0002' + n.data); } else go(n); }
+    if (e.tagName !== 'ROOT') for (const k of W.NAMES) if (e.attrs[k] && (ours(e.tagName === 'TEXTAREA' ? e.parent : e) || k === 'data-label')) add(e.attrs[k]);
   };
   go(parse(html)); return out;
 }
@@ -84,20 +84,24 @@ const looksCode = (t) => !/\s/.test(t.trim()) ? !/^[A-Z][a-z]+[.…:!?]?$/.test(
 function stringsOf(file, src, want = () => true) {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS), out = [];
   const line = (n) => sf.getLineAndCharacterOfPosition(n.getStart()).line + 1;
+  // The words as they can stand: a choice between words ("on" or "off", a sentence that is there or not) is read both ways, so
+  // the whole line is known in each of them.
+  const words = (n) => (ts.isParenthesizedExpression(n) ? words(n.expression) : ts.isConditionalExpression(n) ? words(n.whenTrue) && words(n.whenFalse) : joinsText(n));
+  const both = (l, r) => (l.length * r.length > 24 ? [l[0] + r[0], l[l.length - 1] + r[r.length - 1]] : l.flatMap((x) => r.map((y) => x + y)));
   const read = (n, holes) => {
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return n.text;
-    if (ts.isTemplateExpression(n)) return n.head.text + n.templateSpans.map((s) => hole(s.expression, holes) + s.literal.text).join('');
-    if (isJoin(n)) return read(n.left, holes) + read(n.right, holes);
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return [n.text];
+    if (ts.isTemplateExpression(n)) return n.templateSpans.reduce((l, s) => both(l, read(s.expression, holes).map((t) => t + s.literal.text)), [n.head.text]);
+    if (isJoin(n) && joinsText(n)) return both(read(n.left, holes), read(n.right, holes));
     if (ts.isParenthesizedExpression(n)) return read(n.expression, holes);
-    return hole(n, holes);
+    if (ts.isConditionalExpression(n) && holeKind(n) !== 2 && words(n)) return [...new Set([...read(n.whenTrue, holes), ...read(n.whenFalse, holes)])];
+    return [hole(n, holes)];
   };
   const hole = (n, holes) => { holes.push(n); return String.fromCharCode(0xE000 + holeKind(n) * 80 + ((holes.length - 1) % 80)); };
   const visit = (n) => {
     if (joinsText(n) && !ts.isPropertyAssignment(n.parent) || joinsText(n) && n.parent.initializer === n) {
-      const holes = []; const text = read(n, holes);
-      if (codeAt(n) || inPreview(n) || !want(n, sf)) { holes.forEach(visit); return; }
-      if (NOT_WORDS.test(text.trim())) { holes.forEach(visit); return; }
-      if (/</.test(text) || !looksCode(text.replace(HOLE, 'x'))) for (const l of linesOf(text)) out.push({ en: l, at: `${file}:${line(n)}` });
+      const holes = [], seen = new Set(); const texts = read(n, holes);
+      if ((!want.all && codeAt(n)) || inPreview(n) || !want(n, sf)) { holes.forEach(visit); return; }
+      for (const text of texts) if (!NOT_WORDS.test(text.trim()) && (/</.test(text) || !looksCode(text.replace(HOLE, 'x')))) for (const l of linesOf(text)) if (!seen.has(l)) { seen.add(l); out.push({ en: l, at: `${file}:${line(n)}` }); }
       holes.forEach(visit); return;
     }
     ts.forEachChild(n, visit);
@@ -115,7 +119,7 @@ function stringsOf(file, src, want = () => true) {
 }
 
 // Strings of more than one word that are no words: styles, headers, names of boxes.
-const NOT_WORDS = /^(use strict|danger solid|card section|8px 0|dot none|encrypted-media; .*|Bearer \uE000|GET \uE000|dot \uE000|\(ਪੰਜਾਬੀ, English, हिन्दी\))$|^(class|id|type|inputmode|required)\b[^<]*="/;
+const NOT_WORDS = /^(use strict|Mozilla\/.*|danger solid|card section|8px 0|dot \w+|# \uE000[^]*\||encrypted-media; .*|Bearer \uE000|GET \uE000|dot \uE000|\(ਪੰਜਾਬੀ, English, हिन्दी\))$|^(class|id|type|inputmode|required)\b[^<]*="/;
 // Not the dashboard's own words: what the app preview shows (adminpreview.js previewHtml, App screens in admin.html), and
 // lists of names the app itself shows.
 const APP_PREVIEW = /^(previewHtml|gurbaniScreen|simranScreen|gamesScreen|gurdwarasScreen|countdown|readingTime|gurushipLabel|LOCATION_NOTICE)$/;
@@ -131,22 +135,49 @@ export function sweep() {
   return all;
 }
 // The labels the server gives the dashboard: App settings, the sections with their boxes and choices.
-const LABELS = new Set(['label', 'hint', 'help', 'what', 'placeholder', 'title', 'note', 'desc', 'name', 'notice', 'intro']);
+const LABELS = new Set(['label', 'hint', 'help', 'what', 'placeholder', 'title', 'note', 'desc', 'name', 'notice', 'intro', 'blankLabel']);
 export function labels() {
   const inside = (names) => (n) => { let p = n, key = ''; for (; p; p = p.parent) { if (!key && ts.isPropertyAssignment(p)) key = p.name.text; if (ts.isVariableDeclaration(p) && names.includes(p.name.text)) return LABELS.has(key); } return false; };
   // A section or a box, written in any file: { label, fields } or { key, label }.
   const box = (n) => { let p = n; while (p && !ts.isPropertyAssignment(p)) p = p.parent; if (!p || !LABELS.has(p.name.text) || !ts.isObjectLiteralExpression(p.parent)) return false; const has = p.parent.properties.map((x) => x.name?.text); return has.includes('fields') || (has.includes('key') && has.includes('label') && has.includes('type')); };
   const files = fs.readdirSync(BACK).filter((f) => /\.js$/.test(f) && !/test\.js$|^admin|^run-tests/.test(f) && /\b(fields|key): /.test(readFile(f)));
-  return [...stringsOf('server.js', readFile('server.js'), inside(['SCHEMA', 'CONFIG_FIELDS', 'ORDERABLE'])), ...files.flatMap((f) => stringsOf(f, readFile(f), box)), ...stringsOf('structuremore.js', readFile('structuremore.js'), (n) => { for (let p = n; p; p = p.parent) if (ts.isVariableDeclaration(p)) return p.name.getText() === 'WHY'; return false; }), ...stringsOf('review.js', readFile('review.js'), inside(['FLAGS']))].map((l) => ({ ...l, en: l.en.replace(/^Feature: /, '') }));
+  return [...stringsOf('server.js', readFile('server.js'), inside(['SCHEMA', 'CONFIG_FIELDS', 'ORDERABLE'])), ...files.flatMap((f) => stringsOf(f, readFile(f), box)), ...stringsOf('structuremore.js', readFile('structuremore.js'), (n) => { for (let p = n; p; p = p.parent) if (ts.isVariableDeclaration(p)) return p.name.getText() === 'WHY'; return false; }), ...stringsOf('review.js', readFile('review.js'), inside(['FLAGS'])), ...LOGS.flatMap(([f, want]) => stringsOf(f, readFile(f), want)), ...affirmations()].map((l) => ({ ...l, en: l.en.replace(/^Feature: /, '') }));
 }
+// What the server writes down and a page then shows in a table: why a source cannot play, the news log and its sources, the
+// attempts for the daily Hukamnama. And the names of the ready affirmations in App screens.
+const upTo = (n, is) => { let p = n; for (let q = n.parent; q; p = q, q = q.parent) if (is(q, p)) return true; return false; };
+const named = (q, p, re) => (ts.isPropertyAssignment(q) && q.initializer === p && re.test(q.name.text)) || (ts.isVariableDeclaration(q) && re.test(q.name.text)) || (ts.isBinaryExpression(q) && q.operatorToken.kind === ts.SyntaxKind.EqualsToken && q.right === p && re.test(ts.isPropertyAccessExpression(q.left) ? q.left.name.text : q.left.getText()));
+const all = (f) => Object.assign(f, { all: true }); // these calls are read though their name (add) is one of the page's own
+const LOGS = [
+  ['cannotplay.js', (n) => upTo(n, (q, p) => named(q, p, /^(WHY|shownAs)$/))],
+  ['news.js', (n) => upTo(n, (q, p) => named(q, p, /^(terms|lang)$/) || (ts.isCallExpression(q) && calleeName(q) === 'note' && !/^changes\./.test(q.getText()) && q.arguments.indexOf(p) === 2))],
+  ['radiocheck.js', (n) => upTo(n, (q, p) => named(q, p, /^(why|DEAD_CODES)$/) || (ts.isCallExpression(q) && /^(dead|unknown)$/.test(calleeName(q)) && q.arguments[0] === p))],
+  ['baniaudio.js', (n) => upTo(n, (q, p) => named(q, p, /^(why|audio)$/))],
+  ['mediaresolve.js', (n) => upTo(n, (q, p) => named(q, p, /^(WHY|REASONS?|empty|notWeb|notAllowed|unknownChannel|noWidget|vimeo|insecure)$/))],
+  ['structureadmin.js', all((n) => upTo(n, (q, p) => named(q, p, /^(detail|section)$/) || (ts.isCallExpression(q) && calleeName(q) === 'rec' && q.arguments[4] === p) || (ts.isCallExpression(q) && calleeName(q) === 'add' && q.arguments[0] === p && q.arguments.length === 2) || (ts.isPropertyAssignment(q) && q.name.text === 'problem')))],
+  ['structuremore.js', all((n) => upTo(n, (q, p) => named(q, p, /^(detail|offNote)$/) || (ts.isPropertyAssignment(q) && q.name.text === 'reorder') || (ts.isCallExpression(q) && calleeName(q) === 'add' && q.arguments[0] === p)))],
+  ['points.js', (n) => upTo(n, (q, p) => ts.isCallExpression(q) && /^(wholeNum|num)$/.test(calleeName(q)) && q.arguments[4] === p)],
+  ['kirat.js', all((n) => upTo(n, (q, p) => ts.isCallExpression(q) && /^(text|cleanPhone)$/.test(calleeName(q)) && q.arguments[2] === p))],
+  ['pointsapi.js', (n) => upTo(n, (q, p) => named(q, p, /^NUMBER_NAMES$/))],
+  ['artists.js', (n) => upTo(n, (q, p) => named(q, p, /^reason$/))],
+  ['linkcheck.js', (n) => upTo(n, (q, p) => named(q, p, /^(error|why)$/) || ts.isReturnStatement(q))],
+  ['dailyhukamnama.js', (n) => !/warn|log\(/.test(n.parent.getText().slice(0, 12)) && upTo(n, (q, p) => named(q, p, /^(banidb|sgpc|sgpcError|banidbError|note|reason)$/) || (ts.isCallExpression(q) && /^(fetchDay|push)$/.test(calleeName(q)) && q.arguments.includes(p) && !ts.isObjectLiteralExpression(p)) || (ts.isNewExpression(q) && calleeName(q) === 'Error'))],
+];
+// What the change log says was done, in every file of the server: changes.say, changes.final and res.logAs.
+const DONE = fs.readdirSync(BACK).filter((f) => /\.js$/.test(f) && !/test\.js$|^admin|^run-tests/.test(f));
+const done = (n) => upTo(n, (q, p) => (ts.isBinaryExpression(q) && q.right === p && /\.logAs$/.test(q.left.getText())) || (ts.isCallExpression(q) && /^changes\.(say|final)$/.test(q.expression.getText()) && q.arguments[0] === p));
+LOGS.push(...DONE.map((f) => [f, done]));
+const affirmations = () => JSON.parse(readFile('preview-affirmations.json')).themes.flatMap((t) => [t.label, t.detail].map((en) => ({ en, at: 'preview-affirmations.json' })));
+// The steps in the news log, each one word.
+export const NEWS_STEPS = () => [...new Set([...readFile('news.js').matchAll(/(?<!changes\.)\bnote\(([^,]+), '(?:owner|system|ai)'/g)].flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1])))];
 // What the server answers when something is refused.
-const FOR_PROGRAMS = /^(SangatSaathiNews|You sort news|fires|offset|limit|lat|url|hidden|paused|kind|action|items|sources|gender|letter|karaoke|tune|play|grade|sort|from|keep|id|target|date|status|model|redirect|page|baniId|GET|not |bad |too |already |lines|switched off|Use \/api|Expected an object|Send )\b|robots only/;
+const FOR_PROGRAMS = /^(SangatSaathiNews|You sort news|fires|offset|limit|lat|url|hidden|paused|kind|action|items|sources|gender|letter|karaoke|tune|play|grade|sort|from|keep|id|target|date|status|model|redirect|page|baniId|GET|not |bad |too |already |lines|switched off|Use \/api|Expected an object|Send )\b|robots only|^(Thank you\. Your|Your (changes|post|entry) ha(ve|s) been|Your changes are with us)|^keep must|^not found$/;
 export function answers() {
   // What a check of a box answers, and why a change cannot be taken back: words given by return, or kept under a name.
-  const CHECKS = /^(server|names|harmonium|changelog|undostore|news|review|structure|structuremore)\.js$/, reason = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p)) p = p.parent; return CHECKS.test(n.getSourceFile().fileName) && (ts.isReturnStatement(p) || ts.isArrowFunction(p) || (ts.isVariableDeclaration(p) && /^[A-Z_]+$/.test(p.name.getText()))) && / [a-z]+ /.test(n.getText()); };
+  const CHECKS = /^(server|names|harmonium|changelog|undostore|news|review|structure|structuremore|listenseed|vyakhya|paathaudio|library|kirat|professionals|pointsapi|feedback)\.js$/, reason = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p)) p = p.parent; return CHECKS.test(n.getSourceFile().fileName) && (ts.isReturnStatement(p) || ts.isArrowFunction(p) || (ts.isVariableDeclaration(p) && /^[A-Z_]+$/.test(p.name.getText()))) && / [a-z]+ /.test(n.getText()); };
   // Not for the owner's eyes: what only a program or the app's own screens ask for, and what a script prints.
   const files = fs.readdirSync(BACK).filter((f) => f.endsWith('.js') && !/(^|\.)test\.js$|^admin|^run-tests|^(alerts|accounts|sociallogin|kirtanlines|singpitch|singwords|loudness|linksmove|savedpages|framecheck|shabadnotes|onboarding|affirmwindows|kirtanlocal)\.js$/.test(f));
-  const want = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p) || ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) p = p.parent; if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && /^(Error|HttpError|httpError|fieldError|badPhoto|fault|bad|fail|refuse|err|oops|problem)$/.test(calleeName(p))) return true; if (reason(n)) return true; for (let q = p, i = 0; q && i < 4; q = q.parent, i++) if (ts.isPropertyAssignment(q)) return /^(error|message|problem|why)$/.test(q.name.text || ''); return false; };
+  const want = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p) || ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) p = p.parent; if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && /^(Error|HttpError|httpError|fieldError|badPhoto|fault|bad|fail|refuse|err|oops|problem)$/.test(calleeName(p))) return true; if (reason(n)) return true; if (ts.isBinaryExpression(n.parent) && n.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken && n.parent.left.getText() === 'what') return true; for (let q = p, i = 0; q && i < 4; q = q.parent, i++) if (ts.isPropertyAssignment(q)) return /^(error|message|msg|problem|why)$/.test(q.name.text || ''); return false; };
   return files.flatMap((f) => stringsOf(f, readFile(f), want)).filter((l) => !FOR_PROGRAMS.test(l.en));
 }
 
@@ -154,22 +185,23 @@ export function answers() {
 // Left in Latin letters on purpose: names of products, sites, people's apps, files and formats, units and codes.
 export const KEEP = /\b(Sangat Saathi|AMRITVELA TRUST LIVE|SikhNet Play|SikhNet|SikhLive|SikhSong|Sikh-History|YouTube|SoundCloud|Spotify|Vimeo|WhatsApp|Apple Music|Apple|Google|BaniDB|OpenStreetMap|Anthropic|Expo push token|Expo|Windows|Android|iPhone|iPad|Chrome|Edge|Wi-Fi|WebP|Unicode|Claude|Whisper|Web Audio|Ctrl|Enter|Tab|Esc|Shift|A or B|keys?|[Ii]d|px|dB|k?Hz|mp3|m4a|ogg|wav|webm|csv|sitemap|git|localhost|tunnel|scrypt|hash|hex|https?|zip|InScript|highpass|lowpass|afftdn|loudnorm|singpitch|singbacking|feed|Atom|KEEPME)\b/g;
 // A path, an address, a file, a setting of the server, a command or a code.
-const CODE = /npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json\.bak|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
+const CODE = /\b[0-9a-f]{12} \| [\w ]+|npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json\.bak|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
 // What the owner has to type or read letter by letter: values of a setting or a column, examples of typing, headings of a file in docs.
-const AS_IS = /\b(Shabad OS|owner to ask|deployable yes|Subliminal Affirmation|approx\.|week, month, season|all(?= ਹੋਣਾ)|(review|on|off|free|once|signedout|google)(?=\)| =| ਲਈ)|HAR-preet|preet|paani|vaahiguroo|namaste|true|false|null|tag|ids|conf|sung|sequence|trackId|mera man lochai gur darshan taaee|bhai-harjinder-singh-sri-nagar-wale|Start-Affirmations|Harmonium, Nitnem|Chandi di Vaar(?= ਲਿਖ)|Raag list|Our own copies|Tune guide|via list|\bapi|\bhs|urls)/g;
+const AS_IS = /\b(Shabad OS|X-Frame-Options|frame-ancestors|owner to ask|deployable yes|Subliminal Affirmation|approx\.|week, month, season|all(?= ਹੋਣਾ)|(review|on|off|free|once|signedout|google)(?=\)| =| ਲਈ)|HAR-preet|preet|paani|vaahiguroo|namaste|true|false|null|tag|ids|conf|sung|sequence|trackId|mera man lochai gur darshan taaee|bhai-harjinder-singh-sri-nagar-wale|Start-Affirmations|Harmonium, Nitnem|Chandi di Vaar(?= ਲਿਖ)|Raag list|Our own copies|Tune guide|via list|\bapi|\bhs|urls)/g;
 export function left(en) { // what stays in English of a line, or '' when none of it does
   const one = (t) => {
     // Somebody's name in every hole: a line that only works while a hole is empty has no Punjabi.
-    const line = t.replace(HOLE, (h) => ({ n: '12', s: 's' }[kindOf(h)] || 'KEEPME')).replace(/\s+/g, ' ').trim();
+    const line = t.replace(HOLE, (h) => ({ n: '12', s: 's' }[kindOf(h)] || (/^(Ang|Shabad|Lines|Sa) .$/.test(t) ? '12' : 'KEEPME'))).replace(/\s+/g, ' ').trim();
     if (!WORD.test(line.replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, ''))) return '';
     const pa = W.say(line); if (pa === null) return line;
     return pa.replaceAll('KEEPME', ' ').replace(/<\/?\d\/?>/g, ' ').replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, '').match(/[A-Za-z]{2,}[^\u0A00-\u0A7F]*/g)?.join(' … ') || '';
   };
+  if (en.startsWith('\u0002')) return one(en.slice(1)) || 'in a table row, without data-ours';
   if (!en.startsWith('\u0001')) return one(en);
   const [, whole, parts] = en.split('\u0001'); const w = one(whole); if (!w) return '';
   const p = parts.split('\u0002').filter(Boolean).map(one).filter(Boolean); return p.length ? w : '';
 }
-export const plain = (en) => shown(en.startsWith('\u0001') ? en.split('\u0001')[1] : en);
+export const plain = (en) => (en.startsWith('\u0002') ? 'A row of a table: ' : '') + shown(en.startsWith('\u0001') ? en.split('\u0001')[1] : en);
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const all = process.argv.includes('--all'), seen = new Map();
