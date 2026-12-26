@@ -180,7 +180,7 @@ function Aside({ text, action, onPress }: { text?: string; action: string; onPre
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
       {text ? <Text style={[typo('small', text), { color: t.sub, flexShrink: 1 }]}>{text}</Text> : null}
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text ? `${action}. ${text}` : action} hitSlop={8}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
         <Text style={[typo('bodyStrong', action, type.small.fontSize, type.small.lineHeight), { color: t.ink, textDecorationLine: 'underline' }]}>{action}</Text>
       </Pressable>
     </View>
