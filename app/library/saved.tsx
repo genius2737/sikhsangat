@@ -3,6 +3,7 @@
 // downloads that failed (with Retry), and the "Download only on Wi-Fi" switch.
 import React from 'react';
 import { FlatList, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { Button, SwitchRow, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { confirmAction } from '@/ask';
@@ -88,7 +89,7 @@ export default function Saved() {
           {off.saved.length ? (
             <Text style={[typo('label', ct('{n} recordings on this phone. They play without internet. Tap the bin to delete one.')), { color: t.sub, marginBottom: 12 }]}>{ct(off.saved.length === 1 ? '{n} recording on this phone. It plays without internet. Tap the bin to delete it.' : '{n} recordings on this phone. They play without internet. Tap the bin to delete one.', { n: off.saved.length.toLocaleString() })}</Text>
           ) : (
-            <StateNote art={EmptySaved} body={ct(off.supported ? 'Nothing saved yet. Tap the download button on a recording to keep it on this phone.' : 'Saving for offline works in the Android and iPhone apps.')} />
+            <StateNote art={EmptySaved} body={ct(off.supported ? 'Nothing saved yet. Tap the download button on a recording to keep it on this phone.' : 'Saving for offline works in the Android and iPhone apps.')} action={ct('Open the Library')} onAction={() => router.navigate('/library')} />
           )}
           {manager && off.supported ? <Manager /> : null}
         </LibraryHeader>

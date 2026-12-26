@@ -58,7 +58,7 @@ export default function Library() {
         ) : <LoadState load={search.load} retry={search.reload} what="search results" />
       ) : (
         <>
-          {headings.load === 'ready' && headings.data.length ? <Opener art={SangatKirtan} width={260} /> : null}
+          {headings.load === 'ready' && headings.data.length ? <Opener art={SangatKirtan} width={180} /> : null}
           {headings.load === 'ready' && !headings.data.length ? (
             <StateNote art={EmptyListen} body={ct('Nothing in the Library yet. Recordings will appear here as they are added.')} />
           ) : null}

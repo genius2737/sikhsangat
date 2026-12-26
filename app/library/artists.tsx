@@ -55,7 +55,7 @@ export default function Artists() {
                     }}
                     onChange={(id) => { const a = artists.data.find((x) => x.id === id); if (a) router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } }); }}
                   />
-                ) : <StateNote art={EmptyListen} body={ct('Nothing here right now.')} />}
+                ) : <StateNote art={EmptyListen} body={ct('Nothing here right now.')} action={ct('Open the Library')} onAction={() => router.replace('/library')} />}
               </>
             ) : <LoadState load={artists.load} retry={artists.reload} what="artists" />}
           </LibraryHeader>

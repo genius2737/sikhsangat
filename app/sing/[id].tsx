@@ -16,7 +16,7 @@
 // Not copied from StarMaker on purpose: posting to a feed, duets, gifts and followers (a social app's), voice effects
 // and key change (the app's player cannot process the sound on a phone). Nothing is uploaded. Text: BaniDB.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { useAudioPlayer } from 'expo-audio';
@@ -63,6 +63,8 @@ const LEVELS = [{ v: 0.4, label: 'Soft' }, { v: 0.7, label: 'Middle' }, { v: 1, 
 function Tx({ v, text, style, polite }: { v: 'small' | 'label' | 'body' | 'heading' | 'title'; text: string; style?: object; polite?: boolean }) {
   return <Text accessibilityLiveRegion={polite ? 'polite' : undefined} style={[typo(v, text), style]}>{text}</Text>;
 }
+
+const others = () => router.replace('/kirtan-karaoke');
 
 export default function Sing() {
   useAwakeWhileFocused('sing');
@@ -320,17 +322,17 @@ export default function Sing() {
   };
 
   // ---------- what is shown ----------
-  if (!trackId) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><StateNote art={EmptyListen} body={ct('This recording could not be found.')}><HomeButton /></StateNote></Screen>;
+  if (!trackId) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><StateNote art={EmptyListen} body={ct('This recording could not be found.')} action={ct('Choose another one')} onAction={others} /></Screen>;
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><StateNote art={EmptyListen} body={ct('The Kirtan library is not switched on in this version of the app.')}><HomeButton /></StateNote></Screen>;
   if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{linesState === 'failed'
     ? <StateNote kind="error" art={EmptyListen} body={ct('The words could not be loaded. Check the connection, then tap Try again.')} action={ct('Try again')} onAction={retryLines} />
-    : <StateNote art={EmptyListen} body={ct('This recording has no karaoke lines to sing with yet.')} />}</Screen>;
+    : <StateNote art={EmptyListen} body={ct('The words of this recording are not ready to sing with yet.')} action={ct('Choose another one')} onAction={others} />}</Screen>;
   const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
   if (loading) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><ActivityIndicator accessibilityLabel={ct('Loading')} style={{ marginTop: 40 }} /></Screen>;
   if (!entry) return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{gaveUp || lib.state === 'offline' || lib.state === 'error'
     // Try again starts the looking over: the first page again, then each next page until this recording is found.
     ? <StateNote kind="error" art={EmptyListen} body={ct('The recording could not be loaded. Check the connection, then tap Try again.')} action={ct('Try again')} onAction={() => { pagedAt.current = -1; setGaveUp(false); lib.retry(); }} />
-    : <StateNote art={EmptyListen} body={ct('This recording has no karaoke lines to sing with.')} />}</Screen>;
+    : <StateNote art={EmptyListen} body={ct('The words of this recording are not ready to sing with yet.')} action={ct('Choose another one')} onAction={others} />}</Screen>;
   const title = entry.title;
   const mySession = session.current;
 

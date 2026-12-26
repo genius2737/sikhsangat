@@ -135,4 +135,11 @@ export const LISTENING_GROUPS: DraftGroup[] = [
       'More paath recordings': { pa: 'ਪਾਠ ਦੀਆਂ ਹੋਰ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'पाठ की और रिकॉर्डिंग' },
     },
   },
+  {
+    where: 'app/sing/[id].tsx (the singing page)',
+    text: {
+      'Choose another one': { pa: 'ਕੋਈ ਹੋਰ ਚੁਣੋ', hi: 'कोई और चुनें' },
+      'The words of this recording are not ready to sing with yet.': { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੇ ਸ਼ਬਦ ਅਜੇ ਨਾਲ ਗਾਉਣ ਲਈ ਤਿਆਰ ਨਹੀਂ ਹਨ।', hi: 'इस रिकॉर्डिंग के शब्द अभी साथ गाने के लिए तैयार नहीं हैं।' },
+    },
+  },
 ];

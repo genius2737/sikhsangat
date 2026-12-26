@@ -2,7 +2,7 @@
 import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { trCount } from '@/listen/say';
 import { Icon } from '@/art/Icon';
@@ -68,6 +68,7 @@ export default function Artist() {
                 <Text style={[typo('label', ct('Nothing here right now.')), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
                   {rows.length ? `${trCount(ct, rows.length, 'album')} - ${trCount(ct, total, 'recording')}` : ct('Nothing here right now.')}
                 </Text>
+                {rows.length ? null : <Button title={ct('Open the Library')} tone="ghost" style={{ alignSelf: 'flex-start' }} onPress={() => router.replace('/library')} />}
                 {scoped.on && rows.length > 1 ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
                 {rows.length > 1 && !scoped.active ? (
                   <View style={frame(t, true, true)}>
