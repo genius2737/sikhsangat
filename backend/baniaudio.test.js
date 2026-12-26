@@ -153,6 +153,7 @@ const rd = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 assert.match(rd('src/content.tsx'), /feat_bani_audio_fix: 'on'/); // on by default since 20 Dec 2026 (owner)
 assert.match(rd('backend/server.js'), /'feat_bani_audio_fix',/);
 assert.match(rd('backend/server.js'), /key: 'feat_bani_audio_fix'/);
-assert.match(rd('app/bani/[id].tsx'), /NoBaniAudioNote/);
+assert.match(rd('app/bani/[id].tsx'), /baniId=\{Number\(id\)/); // the reader finds the recordings and says it when there are none
+assert.match(rd('src/readaudio/Recordings.tsx'), /on\('bani_audio_fix'\)[\s\S]*tr\('baniNoAudioYet', lang\)/);
 assert.match(rd('backend/admin.html'), /navBaniGaps/);
 console.log('baniaudio wiring ok');

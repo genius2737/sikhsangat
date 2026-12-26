@@ -80,9 +80,17 @@ App settings has the switch; the Feature check page has a row for it (`/api/bani
 
 ## App
 
-- **Listen** (`src/paath/components.tsx` `ListenPanel`): above the text of every bani (`app/bani/[id].tsx`), one row per
-  approved recording: title, reciter and credit; a tap opens the official page or player. With none, it says so and
-  points to Follow along. A language picker switches the labels between Punjabi, English and Hindi (kept on the phone).
+- **On every reading page** (banis, Gutkas and Pothi Sahib, Granths, Sri Guru Granth Sahib by Ang, Sangrand, Kirtan
+  Pothi): one rule, `src/readaudio/logic.ts`, finds the recordings of what is on the page.
+  - The player at the foot of the reader (`src/library/ReaderAudio.tsx`) plays the Library's recordings of the bani and
+    the Sehaj Paath recording of its Angs, with the words lit where their times are known, and a drop-down of the others.
+    A Sehaj Paath recording starts at the page when its times are known ("Play from this page").
+  - Opened from a gutka, the next bani that has a recording follows by itself and the page follows the reading. The same
+    reciter goes on where there is one.
+  - Above the text (`src/readaudio/Recordings.tsx`), folded: the approved rows of this list and the official SikhLive
+    pages whose title names this very bani (`src/readaudio/links.ts`). A tap opens them inside the app.
+  - With nothing at all, one plain line says so and there is no Play button.
+  - Which text has which: [BANI-RECORDINGS.md](BANI-RECORDINGS.md), made by `node scripts/audit/bani-recordings.mjs`.
 - **Paath audio screen** (`app/paath/index.tsx`, in More while the switch is on): every approved recording, in the same
   folders and order as the bani sources work (`feature/bani-sources`, `src/sources/logic.ts`): Nitnem (daily order),
   Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha, then Other banis, Saloks, Banis by raag and Savaiye in BaniDB order.

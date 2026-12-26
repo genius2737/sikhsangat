@@ -12,6 +12,10 @@ import { linesFor } from './scripts/logic';
 import { ROW_LABEL, scriptsViewOn, shownMeaningKeys } from './library/rowsLogic';
 import { LanguageChips, LanguageChooser } from './reading/LanguageChooser';
 import { useReading } from './reading/useReading';
+import { Recordings } from './readaudio/Recordings';
+import { placeOf } from './readaudio/place';
+import type { Place } from './readaudio/logic';
+import type { Gutka } from './readaudio/useGutka';
 import type { MeaningChoice, MeaningPrefs } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
@@ -85,8 +89,10 @@ function AwakeWhileFocused() {
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
+  // What is being read, for its recordings (src/readaudio): a bani is known by its number; an Ang or a page says its Granth.
+  place?: Place; gutka?: Gutka;
   follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
   noSections?: boolean; // a Hukamnama: read whole, one shabad (now and then two), so no Sections pane
   // A section's own meaning choice (Nitnem with feat_meaning_by_section): used and changed instead of the shared one.
@@ -171,7 +177,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, follo
   const ask = (p: Position | null) => { earlierRef.current = p; setEarlier(p); };
   const saved = isFav(saveKey ?? id);
   const speed = rs.state.speed;
-  const audio = useReaderAudio(baniId ?? null, verses);
+  const place = useMemo<Place>(() => placeOf(baniId ?? null, placeProp), [baniId, placeProp?.baniId, placeProp?.granth, placeProp?.ang, placeProp?.quiet]);
+  const audio = useReaderAudio(place, verses);
   const model = useMemo(() => (paneOn && verses ? buildSections(verses, baniId) : { kind: 'lines' as const, list: [] }), [paneOn, verses, baniId]);
   const hasPane = paneOn && paneWorthIt(model); // a short text (one shabad, one Ang) has nothing to go to
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
@@ -505,7 +512,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, follo
   const [room, setRoom] = useState({ w: 0, h: 0 }); // the reader's own area, once measured
   const [playerOpen, setPlayerOpen] = useState(on('reader_small_player') && !s.smallPlayer); // the player starts as one line
   const openPlayer = (open: boolean) => { setPlayerOpen(open); if (on('reader_small_player')) setSetting('smallPlayer', !open); };
-  const ctl = useReaderPlay(audio, () => { userAt.current = 0; setAuto(false); setFollowing(false); });
+  const ctl = useReaderPlay(audio, () => { userAt.current = 0; setAuto(false); setFollowing(false); }, gutka);
   const mini = useMiniPlayerPlacement();
   // Another recording's floating mini player stands under the reader's bar, not over it.
   const floating = mini.visible ? insets.bottom + MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : 0;
@@ -582,6 +589,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, follo
           </View>
         ) : null}
         {verses && header ? header : null}
+        {verses?.length && !place.quiet && (place.baniId || place.granth) ? <Recordings place={place} plays={audio.tracks.length} known={audio.known} /> : null}
         {verses?.length ? <LanguageChooser have={have} own={ownMeanings} /> : null}
         {oneMeaning ? <Text style={[typo('small', tr(oneMeaning, lang)), { color: t.sub, marginBottom: 12 }]}>{tr(oneMeaning, lang)}</Text> : null}
         {verses?.length && sections?.length && polish && !hasPane ? (
@@ -653,7 +661,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, follo
       ) : null}
       </ScrollView>
       ) : null}
-      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={audio} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} /> : null}
+      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={audio} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} gutka={gutka} /> : null}
       {options ? (
         <View style={panelBox}>
         <ScrollView style={{ flex: 1, maxHeight: lay.panelMax }} contentContainerStyle={[COLUMN, { paddingHorizontal: 16, paddingVertical: 12, gap: 12 }]}>

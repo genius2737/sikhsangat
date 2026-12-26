@@ -1,5 +1,5 @@
-// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): the Listen panel above a bani's text and the Follow along bar under
-// it. Both render nothing while the switch is off. Listen only opens the official page or player (the in-app viewer):
+// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): a recording's row (above a bani's text it stands in
+// src/readaudio/Recordings.tsx) and the Follow along bar under the text. Nothing shows while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -10,19 +10,18 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, missingNitnem, nitnemCount, reciterSets, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
-import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
-import { useAppLang } from '@/onboarding/store';
+import { useMyNitnem, type FollowAlong } from './hooks';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { ScrollRow } from '@/ScrollRow';
-import { useBaniTracks, useLibraryBanis, type Load } from '@/library/hooks';
+import { useLibraryBanis, type Load } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
 import { cleanName } from '@/raginame/logic';
 import { StateNote } from '@/page/parts';
 import { EmptyOffline } from '@/art';
 import { TrackRow } from '@/library/components';
-import { readerBaniTracks, savedBanis, type LibraryTrack } from '@/library/logic';
+import { savedBanis, type LibraryTrack } from '@/library/logic';
 
 const open = (url: string) => { openLink(url); };
 
@@ -85,26 +84,12 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
 // server serves the bani lists then too: backend/server.js baniCall). One rule for the reader and Paath audio.
 export const libraryAudioOn = (on: (f: string) => boolean) => on('library') || on('bani_audio_fix');
 
-// The recordings of one bani from both places: the official links (Paath audio) and the Library tracks the reader's
-// player has (the same list the reader uses, saved copies included without internet). The one source for "is there a
-// recording": `none` is true only once both are known to be empty.
-export function useBaniRecordings(baniId: number) {
-  const { on } = useContent();
-  const { enabled, items } = usePaathItems(baniId);
-  const library = libraryAudioOn(on) && baniId > 0;
-  const { data, load } = useBaniTracks(library ? baniId : null);
-  const { saved } = useOffline();
-  const tracks = readerBaniTracks(load, data, saved, baniId);
-  const official = enabled && baniId > 0 ? items : [];
-  return { items: official, none: !official.length && !tracks.length && (!library || load === 'ready') };
-}
-
 // Every Library recording that belongs to a bani (Paath audio and its folders), with how its loading went. `load` is
 // 'ready' when the Library is no source here. Without internet the copies saved for offline stand in (offline: true).
 export type LibraryRecordings = { data: Record<number, LibraryTrack[]>; load: Load; reload: () => void; source: boolean; offline: boolean };
-export function useLibraryRecordings(): LibraryRecordings {
+export function useLibraryRecordings(wanted = true): LibraryRecordings {
   const { on } = useContent();
-  const source = on('paath_audio') && libraryAudioOn(on);
+  const source = wanted && on('paath_audio') && libraryAudioOn(on);
   const { data, load, reload } = useLibraryBanis(source);
   const { saved } = useOffline();
   const offline = source && load === 'offline';
@@ -173,28 +158,6 @@ export function BaniLibrary({ tracks, lang }: { tracks: LibraryTrack[]; lang: La
         />
       ) : null}
       <LibraryRows tracks={shown} />
-    </View>
-  );
-}
-
-// Said once, above the text of a bani, and only when neither place has a recording of it.
-export function NoBaniAudioNote({ baniId }: { baniId: number }) {
-  const t = useTheme();
-  const lang = useAppLang();
-  if (!useBaniRecordings(baniId).none) return null;
-  return <Text accessibilityRole="text" style={[typo('small', tr('baniNoAudioYet', lang)), { color: t.sub, paddingVertical: 8 }]}>{tr('baniNoAudioYet', lang)}</Text>;
-}
-
-// Above the text of a bani: Listen to each approved official recording. The Library's own play from the bar below.
-export function ListenPanel({ baniId }: { baniId: number }) {
-  const t = useTheme();
-  const { items } = useBaniRecordings(baniId);
-  const lang = useAppLang();
-  if (!items.length) return null;
-  return (
-    <View style={{ gap: 8, marginBottom: 16 }}>
-      {items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
-      <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub }]}>{tr('linksOnly', lang)}</Text>
     </View>
   );
 }

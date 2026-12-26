@@ -14,6 +14,7 @@ import { S } from '@/gutkas/strings';
 import { childrenOf, nameOf, type TreeNode } from '../../backend/structure.js';
 import { useEntries, useRegroup, useTree } from '@/structure/tree';
 import { TreeRow } from '@/structure/components';
+import { GutkaList } from '@/gutkas/added';
 import { filterRows } from '@/search/logic';
 import { HomeButton } from '@/page/WayOn';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
@@ -60,7 +61,9 @@ export default function Folder() {
       <Stack.Screen options={{ title }} />
       {banisBox ? (waiting ? null : <ScopedBox scope="banis" query={scoped.query} setQuery={scoped.setQuery} count={q ? shown.length : null} />)
         : all.length > 12 ? <SearchBox value={typed} onChange={setQ} placeholder={src.filterList} label={src.filterList} clearLabel={L.clear} /> : null}
-      {shown.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === shown.length - 1} />)}
+      <GutkaList.Provider value={all.flatMap((n) => (n.kind === 'bani' ? n.baniId! : []))}>
+        {shown.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === shown.length - 1} />)}
+      </GutkaList.Provider>
       {waiting ? <Loading err={banis.err || heads.err} retry={() => { banis.retry(); heads.retry(); }} />
         : !node || node.hidden ? <StateNote art={EmptySaved} body={src.badLink}><HomeButton /></StateNote>
           : !shown.length && !(banisBox && q) ? <Text accessibilityLiveRegion="polite" style={[typo('body', src.filterNone), { color: t.sub }]}>{src.filterNone}</Text> : null}

@@ -288,8 +288,8 @@ await test('what two parts share comes back to the start (__common), so it stays
   for (const [name, f] of asked) for (const [g] of firstScript([f])) if (!first.has(g)) users.set(g, [...(users.get(g) ?? []), name]);
   const large = [...users].filter(([f, by]) => by.length > 1 && /\.(tsx?|js|json)$/.test(f) && statSync(join(ROOT, f)).size > 14_000).map(([f]) => f).sort();
   // Learn Gurmukhi, Learn Harmonium and the Voice Tutor share the lessons' rules; three parts play the Kirtan library, two draw
-  // the lists of links and the keys that hear a note. A new name here is read in by everybody at the start.
-  assert.deepEqual(large, ['backend/structuremore.js', 'src/data/course.ts', 'src/data/gurmukhi.ts', 'src/harmonium/coach.ts', 'src/kirtanlibrary/logic.ts', 'src/learn/logic.ts', 'src/officiallinks/logic.ts', 'src/voice/logic.ts']);
+  // the keys that hear a note. (The rules of the lists of links are in the start now: every reader names its official recordings.) A new name here is read in by everybody at the start.
+  assert.deepEqual(large, ['backend/structuremore.js', 'src/data/course.ts', 'src/data/gurmukhi.ts', 'src/harmonium/coach.ts', 'src/kirtanlibrary/logic.ts', 'src/learn/logic.ts', 'src/voice/logic.ts']);
 });
 
 await test('while a part is on its way: at once on a phone, a calm wait and Try again on the website', () => {

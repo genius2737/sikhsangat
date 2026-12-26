@@ -33,6 +33,9 @@ import { pressedState } from '@/a11y';
 import { joinClosingMarks } from '@/reader/closing';
 import { LanguageChips, LanguageChooser } from '@/reading/LanguageChooser';
 import { useReading } from '@/reading/useReading';
+import { ReaderAudioBar, useReaderAudio, useReaderPlay } from '@/library/ReaderAudio';
+import { Recordings } from '@/readaudio/Recordings';
+
 
 const USER_SCROLL_PAUSE_MS = 5000;
 type Box = { y: number; h: number };
@@ -54,7 +57,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const st = usePothiLists();
   // The letters and meanings are the app's one choice (src/reading); the pothi keeps its own size, night, speed and larivaar.
   const [shabad, setShabad] = useState<PothiShabad | null>(null);
-  const aids = useMemo(() => shabad?.lines.map(aidsOfLine) ?? null, [shabad]);
+  const aids = useMemo(() => shabad?.lines.map((l) => ({ ...aidsOfLine(l), id: l.id, gurmukhi: l.gurmukhi, ang: l.ang ?? undefined, line: l.line ?? undefined, english: l.english, translit: l.roman })) ?? null, [shabad]);
   const reading = useReading(aids);
   const p = { ...st.prefs, gurmukhi: reading.letters.gurmukhi, roman: reading.letters.roman, letters: reading.letters.devanagari, english: reading.meanings.en, punjabi: reading.meanings.pa, hindi: reading.meanings.hi };
   const t = useReadingTheme(p.night);
@@ -80,6 +83,12 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const [hl, setHl] = useState(-1); // highlighted line without timings (tap or auto-scroll)
   const [auto, setAuto] = useState(false);
   const pa = usePlayAlong(shabad);
+  // With no kirtan of this shabad, the Sehaj Paath recording that reads its Ang plays here, as in every reader.
+  const place = useMemo(() => ({ granth: shabad?.source ?? null }), [shabad]); // a search may open a shabad of another Granth here
+  const paath = useReaderAudio(place, aids);
+  const ctl = useReaderPlay(paath, () => { userAt.current = 0; setAuto(false); });
+  const [barOpen, setBarOpen] = useState(false);
+  const byPaath = !pa.track && paath.mine && paath.focus >= 0;
 
   const ref = useRef<ScrollView>(null);
   const y = useRef(0);
@@ -114,7 +123,8 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 
   // Timings, while they play, decide the highlight; otherwise the person's tap or the auto-scroll does.
   const following = pa.mine && pa.synced;
-  const lit = following ? pa.focus : hl;
+  const sung = following ? pa.focus : byPaath ? paath.focus : -1;
+  const lit = sung >= 0 || following ? sung : hl;
 
   useEffect(() => { if (pa.playing && pa.synced) setAuto(false); }, [pa.playing, pa.synced]);
   useEffect(() => {
@@ -131,12 +141,12 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 
   // Keep the sung line in view, unless the reader scrolled by hand in the last few seconds.
   useEffect(() => {
-    if (!following || pa.focus < 0 || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
-    const b = abs(boxes.current[pa.focus]), h = view.current.h;
+    if (sung < 0 || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const b = abs(boxes.current[sung]), h = view.current.h;
     if (!b || !h) return;
     if (b.y >= y.current + h * 0.08 && b.y + Math.min(b.h, h * 0.4) <= y.current + h * 0.7) return;
     scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
-  }, [pa.focus, following]);
+  }, [sung]);
 
   const layoutRef = useRef((_i: number, _e: LayoutChangeEvent) => {});
   layoutRef.current = (i, e) => { const { y: top, height } = e.nativeEvent.layout; boxes.current[i] = { y: top, h: height }; };
@@ -199,6 +209,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
               <Text style={[typo('small', S.creditGurbani), { color: t.sub }]}>{credits(shabad, p, S)}</Text>
             </View>
           ) : null}
+          <Recordings place={place} plays={pa.tracks.length + paath.tracks.length} known={pa.known && paath.known} />
           <LanguageChooser have={reading.have} navy={p.night} />
           {!following && pa.track ? <Text style={[typo('small', S.tapLine), { color: t.sub, marginBottom: 8 }]}>{S.tapLine}</Text> : null}
           <View onLayout={(e) => { textTop.current = e.nativeEvent.layout.y; }}>
@@ -223,6 +234,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
       ) : null}
 
       <KirtanBar pa={pa} t={t} onPlay={() => { userAt.current = 0; }} />
+      {!pa.track && pa.known && paath.track ? <ReaderAudioBar audio={paath} ctl={ctl} open={barOpen} max={260} scale={1} onOpen={setBarOpen} /> : null}
       {shabad && panel ? (
         <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[COLUMN, { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 }]}>
           {panel === 'text' ? (

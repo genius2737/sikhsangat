@@ -1,6 +1,6 @@
 // Gutkas and Pothi Sahib: the one row every list uses, so the controls look and work the same everywhere:
 // the name opens the reader, the heart keeps it in Favourites, the plus adds it to the person's Nitnem.
-import React from 'react';
+import React, { useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { pressedState } from '@/a11y';
@@ -12,7 +12,7 @@ import { Loading, useLoad } from '@/sources/components';
 import { useApp } from '@/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { baniTitle } from '@/paath/logic';
-import { openBani } from './added';
+import { GutkaList, openBani } from './added';
 import { baniKey, inDailyNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
 import { S, type Strings } from './strings';
@@ -35,6 +35,7 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
   const t = useTheme();
   const { isFav, toggleFav } = useApp();
   const extra = useExtraNitnem();
+  const gutka = useContext(GutkaList);
   const { on } = useContent();
   const ct = useChrome();
   const daily = inDailyNitnem(id, on('nitnem_ardas'));
@@ -45,7 +46,7 @@ export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: n
   const name = title || gurmukhi || ct('Bani {n}', { n: id });
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
-      <Pressable onPress={() => openBani(id)} accessibilityRole="button" accessibilityLabel={L.open(name)}
+      <Pressable onPress={() => openBani(id, gutka)} accessibilityRole="button" accessibilityLabel={L.open(name)}
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH + 8, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 4, opacity: pressed ? 0.7 : 1 })}>
         {gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(gurmukhi)}</Text> : null}
         {title ? <Text style={[typo('small', title), { color: t.sub }]}>{title}</Text> : null}
@@ -75,7 +76,7 @@ export function AddedNitnem() {
   return (
     <View>
       <SectionTitle title={L.addedByYou} />
-      {!list.data ? <Loading err={list.err} retry={list.retry} /> : shown.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === shown.length - 1} />)}
+      {!list.data ? <Loading err={list.err} retry={list.retry} /> : <GutkaList.Provider value={shown.map((b) => b.id)}>{shown.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === shown.length - 1} />)}</GutkaList.Provider>}
     </View>
   );
 }

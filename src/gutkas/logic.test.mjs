@@ -90,7 +90,7 @@ test('Ardas in Nitnem: the same BaniDB bani and reader key as Gutkas; not offere
   assert.equal(inDailyNitnem(22, true), false);
   const tab = readFileSync(new URL('../../app/(tabs)/nitnem.tsx', import.meta.url), 'utf8');
   assert.match(tab, /baniKey\(b\.id\)/, 'read-today and progress use the same key as Gutkas');
-  assert.match(tab, /openListedBani\(b\.id\)/, 'Ardas opens as Gutkas opens it');
+  assert.match(tab, /openListedBani\(b\.id, gutka\)/, 'Ardas opens as Gutkas opens it');
   assert.doesNotMatch(tab, /'bani:' \+ b\.id/);
   assert.doesNotMatch(tab, /ct\(filter === 'All' \? 'Nitnem'/, 'the screen heading already says Nitnem');
   const server = readFileSync(new URL('../../backend/server.js', import.meta.url), 'utf8');

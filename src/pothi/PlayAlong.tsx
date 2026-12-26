@@ -31,6 +31,7 @@ export type PlayAlong = {
   mine: boolean; playing: boolean;
   synced: boolean; // the playing track has word timings that match this Shabad
   focus: number; // line being sung, -1 for none
+  known: boolean; // the server has answered, so an empty list is really empty
 };
 
 const asLibrary = (t: PothiTrack): LibraryTrack => ({ id: t.id, title: t.title, artist: t.artist, artistId: '', album: '', heading: '', url: t.url, page: t.page, credit: t.credit, license: t.license, artistGurmukhi: '', artistSource: '', author: '', karaoke: '' });
@@ -39,10 +40,12 @@ export function usePlayAlong(shabad: PothiShabad | null): PlayAlong {
   const { on } = useContent();
   const enabled = on('library') && !!API_URL && !!shabad;
   const [tracks, setTracks] = useState<PothiTrack[]>([]);
+  const [known, setKnown] = useState(false);
   useEffect(() => {
+    setKnown(!enabled && !!shabad);
     if (!enabled || !shabad) { setTracks([]); return; }
     let live = true;
-    fetchTracks(shabad).then((t) => { if (live) setTracks(t); }, () => { if (live) setTracks([]); });
+    fetchTracks(shabad).then((t) => { if (live) { setTracks(t); setKnown(true); } }, () => { if (live) setTracks([]); });
     return () => { live = false; };
   }, [enabled, shabad?.id]);
 
@@ -68,7 +71,7 @@ export function usePlayAlong(shabad: PothiShabad | null): PlayAlong {
     return () => clearInterval(id);
   }, [mine, tm, match, synced, playing, currentTime]);
 
-  return { tracks, track, pick: setPicked, mine, playing, synced, focus };
+  return { tracks, track, pick: setPicked, mine, playing, synced, focus, known };
 }
 
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };

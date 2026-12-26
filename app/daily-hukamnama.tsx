@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useMotionOff, useTheme } from '@/ui';
+import { Button, column, usePolish, GText, GURMUKHI_LINE, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useMotionOff, useTheme } from '@/ui';
 import { scrollAnimated } from '@/a11y';
 import { ScrollTop } from '@/scrollTop';
 import { useMiniPlayerSpace } from '@/listen/placement';

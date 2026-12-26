@@ -41,6 +41,15 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in Punjabi yet. | ਅਜੇ ਪੰਜਾਬੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी पंजाबी में नहीं लिखा गया। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in Hindi yet. | ਅਜੇ ਹਿੰਦੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी हिंदी में नहीं लिखा गया। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in English yet. | ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी अंग्रेज़ी में नहीं लिखा गया। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Recordings on their own page (open inside the app) | ਆਪਣੇ ਪੰਨੇ ਉੱਤੇ ਰਿਕਾਰਡਿੰਗਾਂ (ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ) | अपने पेज पर रिकॉर्डिंग (ऐप के अंदर खुलती हैं) |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Recordings of whole Dasam banis. They are not of this page alone. | ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਹ ਸਿਰਫ਼ ਇਸ ਪੰਨੇ ਦੀਆਂ ਨਹੀਂ ਹਨ। | पूरी दशम बाणियों की रिकॉर्डिंग। ये केवल इस पेज की नहीं हैं। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Listen: whole Dasam banis | ਸੁਣੋ: ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ | सुनें: पूरी दशम बाणियाँ |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | There is no recording of this text here yet. You can read it with auto-scroll. | ਇਸ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। | इस पाठ की रिकॉर्डिंग अभी यहाँ नहीं है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | This recording reads {angs}, and this page is inside it. | ਇਹ ਰਿਕਾਰਡਿੰਗ {angs} ਦਾ ਪਾਠ ਹੈ ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਦੇ ਅੰਦਰ ਹੈ। | यह रिकॉर्डिंग {angs} का पाठ है और यह पेज इसके अंदर है। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | This recording reads {angs}, and this page is inside it. It starts at this page and the words light up as they are read. | ਇਹ ਰਿਕਾਰਡਿੰਗ {angs} ਦਾ ਪਾਠ ਹੈ ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਦੇ ਅੰਦਰ ਹੈ। ਇਹ ਇਸ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ ਅਤੇ ਪੜ੍ਹੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ। | यह रिकॉर्डिंग {angs} का पाठ है और यह पेज इसके अंदर है। यह इस पेज से शुरू होती है और पढ़े जा रहे शब्द रोशन होते हैं। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | This recording reads {angs}, and this page is inside it. The time of this page is not known, so it starts at the beginning: move the slider to find your place. | ਇਹ ਰਿਕਾਰਡਿੰਗ {angs} ਦਾ ਪਾਠ ਹੈ ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਦੇ ਅੰਦਰ ਹੈ। ਇਸ ਪੰਨੇ ਦਾ ਸਮਾਂ ਪਤਾ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਸ਼ੁਰੂ ਤੋਂ ਚੱਲਦੀ ਹੈ: ਆਪਣੀ ਥਾਂ ਲੱਭਣ ਲਈ ਸਲਾਈਡਰ ਹਿਲਾਓ। | यह रिकॉर्डिंग {angs} का पाठ है और यह पेज इसके अंदर है। इस पेज का समय पता नहीं है, इसलिए यह शुरू से चलती है: अपनी जगह ढूँढने के लिए स्लाइडर हिलाएँ। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Play from this page | ਇਸ ਪੰਨੇ ਤੋਂ ਚਲਾਓ | इस पेज से चलाएँ |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Next in this gutka: {name} | ਇਸ ਗੁਟਕੇ ਵਿੱਚ ਅਗਲੀ: {name} | इस गुटके में अगली: {name} |
 | src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | On this computer | ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ | इस कंप्यूटर पर |
 | src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Press Start: soft, faint words come and go in a small window that stays over your other programs while this page is open. | “ਸ਼ੁਰੂ ਕਰੋ” ਦਬਾਓ: ਨਰਮ, ਹਲਕੇ ਸ਼ਬਦ ਇੱਕ ਛੋਟੀ ਖਿੜਕੀ ਵਿੱਚ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ, ਜੋ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਰਹਿਣ ਤੱਕ ਤੁਹਾਡੇ ਹੋਰ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਉੱਪਰ ਰਹਿੰਦੀ ਹੈ। | “शुरू करें” दबाएँ: कोमल, हल्के शब्द एक छोटी खिड़की में आते और जाते हैं, जो यह पन्ना खुला रहने तक आपके दूसरे प्रोग्रामों के ऊपर रहती है। |
 | src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Press Start: soft, faint words come and go here, in this page, while it is open. This browser cannot keep a small window over other programs; Chrome and Edge on a computer can. | “ਸ਼ੁਰੂ ਕਰੋ” ਦਬਾਓ: ਨਰਮ, ਹਲਕੇ ਸ਼ਬਦ ਇੱਥੇ, ਇਸੇ ਪੰਨੇ ਵਿੱਚ, ਇਸਦੇ ਖੁੱਲ੍ਹੇ ਰਹਿਣ ਤੱਕ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ। ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਹੋਰ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਉੱਪਰ ਛੋਟੀ ਖਿੜਕੀ ਨਹੀਂ ਰੱਖ ਸਕਦਾ; ਕੰਪਿਊਟਰ ਉੱਤੇ Chrome ਅਤੇ Edge ਰੱਖ ਸਕਦੇ ਹਨ। | “शुरू करें” दबाएँ: कोमल, हल्के शब्द यहीं, इसी पन्ने में, इसके खुले रहने तक आते और जाते हैं। यह ब्राउज़र दूसरे प्रोग्रामों के ऊपर छोटी खिड़की नहीं रख सकता; कंप्यूटर पर Chrome और Edge रख सकते हैं। |
@@ -4692,7 +4701,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/bani/[id].tsx:27 | text | Promise |
 | app/granths/banis.tsx:64 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
 | app/granths/sidhgosht.tsx:48 | label | ${w('ang')} ${num(a, lang)} |
-| app/hukamnama.tsx:26 | title | Hukamnama |
+| app/hukamnama.tsx:30 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:50 | label | ${S.moveDown}: ${l.name} |
@@ -4701,10 +4710,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:240 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/pothi/index.tsx:245 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:246 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/sggs.tsx:46 | title | Guru Granth Sahib |
+| app/sggs.tsx:45 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
-| src/Reader.tsx:89 | text | Promise |
-| src/Reader.tsx:649 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:93 | text | Promise |
+| src/Reader.tsx:657 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
@@ -4756,7 +4765,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:251 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:291 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:109 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/library/ReaderAudio.tsx:221 | label | ${artistName(x.artist)} · ${x.title} |
+| src/library/ReaderAudio.tsx:267 | label | ${artistName(x.artist)} · ${titleOf(x)} |
 | src/listen/MiniPlayer.tsx:85 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
 | src/listen/NowPlaying.tsx:121 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
 | src/listen/NowPlaying.tsx:261 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
@@ -4764,14 +4773,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:49 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
+| src/paath/components.tsx:48 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
 ### Other screens (86)
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/nitnem.tsx:33 | title | Nitnem |
-| app/(tabs)/nitnem.tsx:99 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
+| app/(tabs)/nitnem.tsx:34 | title | Nitnem |
+| app/(tabs)/nitnem.tsx:104 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:24 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |

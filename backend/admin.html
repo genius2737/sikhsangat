@@ -2213,7 +2213,7 @@ async function paintAffirmParts() {
   const el = $('#affirmParts'); if (!el || current !== 'affirm_lines') return;
   const offered = cfg.feat_affirmations === 'on' && cfg.feat_affirm_windows === 'on';
   el.innerHTML = `<h2>What people get</h2>
-    ${AFFIRM_PARTS.map(([key, label]) => `<label class="switch"><input type="checkbox" role="switch" data-affirm="${key}" ${cfg[key] === 'on' ? 'checked' : ''}><span></span>${esc(label)}</label>`).join('')}
+    ${AFFIRM_PARTS.map(([key, label]) => `<div class="switch-row"><div><b id="ap_${key}">${esc(label)}</b></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-affirm="${key}" aria-labelledby="ap_${key}" ${cfg[key] === 'on' ? 'checked' : ''}><span></span></label></div>`).join('')}
     ${win ? `<p style="margin-top:10px"><a class="btn" id="affirmZip" href="/api/affirmations/windows.zip" download="${esc(win.file)}">Download the Windows program</a></p><p class="hint">The same file people get: ${Math.ceil(win.bytes / 1024)} KB, made from the program on this server.</p>`
       : offered ? '<p class="hint" style="color:var(--danger);font-weight:600">The program\'s files (desktop/affirmations) are not on this server, so the app offers no download.</p>' : '<p class="hint">The Windows program is not offered now.</p>'}
     <p class="hint">The safe limits (faint words, slow fades, never flashing) are fixed and are the same for everybody.</p>`;

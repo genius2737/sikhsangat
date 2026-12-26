@@ -17,6 +17,7 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { MORE_FOLDERS, buildSections, inDailyNitnem, rowsOf, searchRows } from '@/gutkas/logic';
 import { useExtraNitnem } from '@/gutkas/store';
 import { BaniRow } from '@/gutkas/components';
+import { GutkaList } from '@/gutkas/added';
 import { S } from '@/gutkas/strings';
 import { TermLink } from '@/review/TermLink';
 import { nameOf } from '../../backend/structure.js';
@@ -79,7 +80,9 @@ export default function Gutkas() {
             <>
               <SectionTitle title={L.myNitnem} />
               <Text style={[typo('small', L.myNitnemNote), { color: t.sub }]}>{L.myNitnemNote}</Text>
-              {myList.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === myList.length - 1} />)}
+              <GutkaList.Provider value={myList.map((b) => b.id)}>
+                {myList.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === myList.length - 1} />)}
+              </GutkaList.Provider>
             </>
           ) : null}
 
@@ -90,7 +93,9 @@ export default function Gutkas() {
             <View key={s.id}>
               <SectionTitle title={L.sections[s.id]} />
               {L.sectionNote[s.id] ? <Text style={[typo('small', L.sectionNote[s.id]), { color: t.sub }]}>{L.sectionNote[s.id]}</Text> : null}
-              {s.banis.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === s.banis.length - 1} />)}
+              <GutkaList.Provider value={s.banis.map((b) => b.id)}>
+                {s.banis.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === s.banis.length - 1} />)}
+              </GutkaList.Provider>
             </View>
           ))}
           {!sources ? <Text style={[typo('small', L.needsSources), { color: t.sub, marginTop: 12 }]}>{L.needsSources}</Text> : null}
@@ -129,7 +134,9 @@ function OpenSection({ tree, id, lang, L }: { tree: ReturnType<typeof useTree>['
   return (
     <View>
       <SectionTitle title={nameOf(tree.nodes[id], lang)} />
-      {list.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === list.length - 1} />)}
+      <GutkaList.Provider value={list.flatMap((n) => (n.kind === 'bani' ? n.baniId! : []))}>
+        {list.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === list.length - 1} />)}
+      </GutkaList.Provider>
     </View>
   );
 }

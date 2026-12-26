@@ -16,7 +16,7 @@ import type { ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, useSources } from './api';
 import {
-  LANGS, PACES, SEARCH_SOURCES, SOURCES, lineMs, problemOf, targetParams,
+  LANGS, PACES, SEARCH_SOURCES, SOURCES, lineMs, problemOf,
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
 import { openTarget, useLoad } from './load';

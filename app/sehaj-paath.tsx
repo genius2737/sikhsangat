@@ -7,7 +7,8 @@ import { EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
 import NowPlaying from '@/listen/NowPlaying';
 import { useListen } from '@/listen/PlayerProvider';
-import { TRACKS, TrackRow } from '@/sehajpaath/components';
+import { TrackRow } from '@/sehajpaath/components';
+import { useSehajTracks } from '@/sehajpaath/lazyTracks';
 import { LICENCE, SOURCE_FOLDER, RECITER, TEXT, TITLE_WORDS, angWords, onServer } from '@/sehajpaath/logic';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { useSehajHave } from '@/sehajpaath/have';
@@ -35,8 +36,9 @@ export default function SehajPaath() {
   const find = useScopeQuery('sehaj');
   // Only the recordings the server really has (C3): a row whose file is missing is not shown.
   const { have, load, retry } = useSehajHave(on('sehaj'));
-  const READY = onServer(TRACKS, have);
-  const intro = READY.length === TRACKS.length ? ct(TEXT.intro, { name: RECITER }) : ct(TEXT.introSome, { name: RECITER });
+  const tracks = useSehajTracks(on('sehaj'));
+  const READY = onServer(tracks, have);
+  const intro = READY.length === tracks.length ? ct(TEXT.intro, { name: RECITER }) : ct(TEXT.introSome, { name: RECITER });
   const title = ct(TITLE_WORDS, { name: RECITER }), some = ct(TEXT.some), licence = (DEBUG && !hideDev) ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE;
   const placeholder = ct('Search by Ang number');
   if (!on('sehaj')) return <Screen style={COLUMN}><Stack.Screen options={{ title: header('Sehaj Paath') }} /><P>{ct(TEXT.off)}</P></Screen>;
@@ -53,11 +55,11 @@ export default function SehajPaath() {
       <Text accessibilityRole="header" style={[typo('title', title), { color: t.ink }]}>{title}</Text>
       {READY.length ? <Text style={[typo('body', intro), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{intro}</Text> : null}
       {!READY.length ? (
-        load === 'asking' ? <StateNote kind="loading" body={ct(TEXT.checking)} />
+        load === 'asking' || !tracks.length ? <StateNote kind="loading" body={ct(TEXT.checking)} />
           : load === 'failed' ? <StateNote kind="error" body={ct(TEXT.failed)} action={ct(TEXT.retry)} onAction={retry} />
             : <StateNote art={EmptySearch} body={ct(TEXT.none)} action={ct(TEXT.read)} onAction={() => router.push('/sggs')} />
       ) : null}
-      {READY.length && READY.length < TRACKS.length ? <Text style={[typo('small', some), { color: t.sub, marginBottom: 12 }]}>{some}</Text> : null}
+      {READY.length && READY.length < tracks.length ? <Text style={[typo('small', some), { color: t.sub, marginBottom: 12 }]}>{some}</Text> : null}
       {!READY.length ? null : scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder={placeholder} count={q ? shown.length : null} />
         : search ? <SearchBox value={typed} onChange={setQ} placeholder={placeholder} /> : null}
       {READY.length && !shown.length && !scopes ? (

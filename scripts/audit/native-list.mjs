@@ -2,6 +2,7 @@
 // offline scanners in scripts/audit/translations.mjs. Run: node scripts/audit/native-list.mjs  (no network, no packages)
 import { READING_TEXT } from '../../src/reading/text.ts';
 import { COMPUTER } from '../../src/affirmations/computerText.ts';
+import { READ_AUDIO_TEXT } from '../../src/readaudio/text.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,6 +77,7 @@ function wordTable(where, en, pa, hi) {
 const sideBySide = (where, table) => Object.values(table).map((v) => ({ where, en: v.en, pa: v.pa, hi: v.hi }));
 const WORD_TABLES = [
   ...sideBySide('src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages)', READING_TEXT),
+  ...sideBySide('src/readaudio/text.ts (recordings on every reading page)', READ_AUDIO_TEXT),
   ...sideBySide('src/affirmations/computerText.ts (Positive affirmations on a computer)', COMPUTER),
   ...wordTable('desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder)', ...['en', 'pa', 'hi'].map((l) => ({ ...HOW_TO_START[l], steps: { ...HOW_TO_START[l].steps } }))),
   ...wordTable('src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number)', FAV_EN, FAV.FAV_PA, FAV.FAV_HI),

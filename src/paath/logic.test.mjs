@@ -163,7 +163,10 @@ test('wiring: switch on by default (21 Dec 2026), Reader and bani screen use it,
   const reader = read('../Reader.tsx');
   assert.match(reader, /useFollowAlong\(baniId, lines, audio\.tracks\.some\(\(x\) => x\.timed !== false\)\)/);
   assert.match(reader, /<FollowBar fa=\{fa\} \/>/);
-  assert.match(read('../../app/bani/[id].tsx'), /<ListenPanel baniId=\{Number\(id\)\} \/>/);
+  // The official recordings stand above the text of every reading page (src/readaudio/Recordings.tsx), a bani's too.
+  assert.match(reader, /<Recordings place=\{place\}/);
+  assert.match(read('../readaudio/Recordings.tsx'), /usePaathItems\(place\.baniId \|\| -1\)/);
+  assert.match(read('../readaudio/Recordings.tsx'), /<ListenRow key=\{x\.id\} item=\{x\} lang=\{lang\} \/>/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('paath_audio'\)/);
   const app = read('./components.tsx') + read('./hooks.ts') + read('../../app/paath/index.tsx');
   assert.match(read('./components.tsx'), /openLink\(url\)/, 'official pages open in the in-app viewer (request D)');
@@ -327,8 +330,6 @@ test('wiring: load state, Try again, and the Library as a source with Bani audio
   const c = read('./components.tsx');
   assert.match(c, /on\('library'\) \|\| on\('bani_audio_fix'\)/);
   assert.match(c, /useLibraryBanis\(source\)/);
-  assert.match(c, /const library = libraryAudioOn\(on\) && baniId > 0/);
-  assert.match(c, /readerBaniTracks\(load, data, saved, baniId\)/);
   assert.match(c, /onAction=\{rec\.reload\}/);
   const index = read('../../app/paath/index.tsx'), folder = read('../../app/paath/bani.tsx');
   for (const screen of [index, folder]) assert.match(screen, /<RecordingsState rec=\{rec\} lang=\{lang\} \/>/);

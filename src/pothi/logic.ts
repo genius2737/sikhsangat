@@ -20,6 +20,7 @@ export type PothiLine = {
 export type PothiShabad = {
   id: number; ang: number | null; raag: string; raagGurmukhi: string; writer: string;
   lines: PothiLine[]; previous: number | null; next: number | null;
+  source?: string; // BaniDB's source letter; not known in a copy saved before it was kept
 };
 // What a list, the recent list and a search result keep about a Shabad (the text itself is fetched or saved apart).
 export type ShabadRef = { id: number; first: string; roman: string; ang: number | null; raag: string };
@@ -69,6 +70,7 @@ export function parseShabad(raw: unknown): PothiShabad | null {
     id, ang: posInt(info.pageNo, 1430) ?? lines[0].ang, raag: str(info.raag?.english), raagGurmukhi: str(info.raag?.unicode),
     writer: str(info.writer?.english), lines,
     previous: posInt(r.navigation?.previous), next: posInt(r.navigation?.next),
+    ...(str(info.source?.sourceId) ? { source: str(info.source?.sourceId) } : null),
   };
 }
 
@@ -80,7 +82,7 @@ export function parseSavedShabad(text: string | null): PothiShabad | null {
     const lines = (Array.isArray(v.lines) ? v.lines : []).filter((l: any) => l && str(l.gurmukhi) && l.shabadId === id);
     if (!id || !lines.length) return null;
     const s = (k: string) => str(v[k]);
-    return { id, ang: posInt(v.ang, 1430), raag: s('raag'), raagGurmukhi: s('raagGurmukhi'), writer: s('writer'), previous: posInt(v.previous), next: posInt(v.next),
+    return { id, ang: posInt(v.ang, 1430), raag: s('raag'), raagGurmukhi: s('raagGurmukhi'), writer: s('writer'), previous: posInt(v.previous), next: posInt(v.next), ...(s('source') ? { source: s('source') } : null),
       lines: lines.map((l: any) => ({ id: String(l.id), shabadId: id, gurmukhi: str(l.gurmukhi), larivaar: str(l.larivaar) || str(l.gurmukhi).replace(/\s+/g, ''),
         roman: str(l.roman), english: str(l.english), englishBy: str(l.englishBy), punjabi: str(l.punjabi), punjabiBy: str(l.punjabiBy), hindi: str(l.hindi), hindiBy: str(l.hindiBy), hindiLetters: str(l.hindiLetters), ang: posInt(l.ang, 1430), line: posInt(l.line, 100) })) };
   } catch {

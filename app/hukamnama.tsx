@@ -22,6 +22,10 @@ import { pageLocale } from '@/chrome/dates';
 import { FeatureGate } from '@/page/WayOn';
 
 // Behind feat_hukamnama, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
+// The Sehaj Paath recording that reads these Angs, in the player; SGPC's own audio of the day is on Today's Hukamnama, so
+// nothing is said here about there being none.
+const HUKAM_PLACE = { granth: 'G', quiet: true };
+
 export default function HukamnamaGated() {
   return <FeatureGate flag="hukamnama" title="Hukamnama"><Hukamnama /></FeatureGate>;
 }
@@ -98,7 +102,7 @@ function Hukamnama() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: ct('Hukamnama') }} />
       {/* Send feedback (feat_feedback, off by default): the link renders nothing while it is off. */}
-      <Reader noSections key={savedDate ?? `${serverOn}:${again}`} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}</>} footer={<FeedbackLink screen="hukamnama" />} />
+      <Reader noSections place={HUKAM_PLACE} key={savedDate ?? `${serverOn}:${again}`} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}</>} footer={<FeedbackLink screen="hukamnama" />} />
     </View>
   );
 }
