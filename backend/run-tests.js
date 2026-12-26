@@ -10,6 +10,7 @@ const COMMANDS = [
   "node loadtest.test.js",
   "node webstatic.test.js",
   "node admindoor.test.js",
+  "node switchon.test.js",
   "node helpers.test.js",
   "node undoareas.test.js",
   "node admindash.test.js",
